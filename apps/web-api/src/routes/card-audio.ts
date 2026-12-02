@@ -15,7 +15,7 @@ import {
   type User,
   type VocabularyEntryWithTranslations,
 } from "@polyglot/core";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { langCode } from "./lang-code.js";
@@ -70,6 +70,47 @@ function remember(key: string, bytes: Uint8Array): void {
   if (audioCache.size > AUDIO_CACHE_SIZE) audioCache.delete(audioCache.keys().next().value ?? "");
 }
 
+/** Synthesizes text the server resolved itself (never client text) and answers with the mp3. */
+export async function speak(
+  services: WebServices,
+  user: User,
+  reply: FastifyReply,
+  lang: string,
+  rawText: string,
+): Promise<FastifyReply> {
+  const access = await audioAccess(services, user);
+  if (access === "locked") return reply.status(403).send({ code: "locked" });
+  if (access === "off") return reply.status(503).send({ code: "tts_off" });
+
+  const text = normalizeTtsText(rawText);
+  const config = await services.settings.getTtsConfig();
+  if (text.length > config.maxChars) return reply.status(422).send({ code: "too_long" });
+
+  const key = hashTtsText([lang, config.modelId, config.voice, text].join("\n"));
+  let bytes = audioCache.get(key);
+  const cached = bytes !== undefined;
+  if (!bytes) {
+    try {
+      const speech = await services.ai.generateSpeech({
+        text,
+        modelId: config.modelId,
+        voice: config.voice,
+        userId: user.id,
+      });
+      bytes = speech.bytes;
+    } catch {
+      logEvent("card.tts_failed", { lang, reason: "synthesis_failed", channel: "web" }, "error");
+      return reply.status(502).send({ code: "tts_failed" });
+    }
+  }
+  remember(key, bytes);
+  logEvent("card.tts_played", { lang, cached, chars: text.length, channel: "web" });
+  return reply
+    .header("content-type", "audio/mpeg")
+    .header("cache-control", "private, max-age=604800")
+    .send(Buffer.from(bytes));
+}
+
 const params = z.object({ entryId: z.coerce.number().int().positive(), lang: z.string().min(2).max(8) });
 
 export function cardAudioRoutes(app: FastifyInstance, services: WebServices): void {
@@ -82,41 +123,11 @@ export function cardAudioRoutes(app: FastifyInstance, services: WebServices): vo
     const entry = await services.vocabularyRepository.findById(parsed.data.entryId);
     if (!entry || entry.userId !== user.id || !entry.isActive) return reply.status(404).send({ code: "not_found" });
 
-    const access = await audioAccess(services, user);
-    if (access === "locked") return reply.status(403).send({ code: "locked" });
-    if (access === "off") return reply.status(503).send({ code: "tts_off" });
-
     const order = await languageOrder(services, user.id);
     const card = speakableCard(services, entry);
     if (!selectPronounceableLangs(card, order).includes(parsed.data.lang)) {
       return reply.status(404).send({ code: "not_found" });
     }
-    const text = normalizeTtsText(resolvePronounceableText(card, parsed.data.lang, order));
-    const config = await services.settings.getTtsConfig();
-    if (text.length > config.maxChars) return reply.status(422).send({ code: "too_long" });
-
-    const key = hashTtsText([parsed.data.lang, config.modelId, config.voice, text].join("\n"));
-    let bytes = audioCache.get(key);
-    const cached = bytes !== undefined;
-    if (!bytes) {
-      try {
-        const speech = await services.ai.generateSpeech({
-          text,
-          modelId: config.modelId,
-          voice: config.voice,
-          userId: user.id,
-        });
-        bytes = speech.bytes;
-      } catch {
-        logEvent("card.tts_failed", { lang: parsed.data.lang, reason: "synthesis_failed", channel: "web" }, "error");
-        return reply.status(502).send({ code: "tts_failed" });
-      }
-    }
-    remember(key, bytes);
-    logEvent("card.tts_played", { lang: parsed.data.lang, cached, chars: text.length, channel: "web" });
-    return reply
-      .header("content-type", "audio/mpeg")
-      .header("cache-control", "private, max-age=604800")
-      .send(Buffer.from(bytes));
+    return speak(services, user, reply, parsed.data.lang, resolvePronounceableText(card, parsed.data.lang, order));
   });
 }

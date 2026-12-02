@@ -214,42 +214,7 @@
                     </DropdownMenuContent>
                   </DropdownMenuPortal>
                 </DropdownMenuRoot>
-                <button
-                  v-else-if="saveState === 'unsaved'"
-                  type="button"
-                  :class="SAVE_BTN"
-                  :disabled="savePending"
-                  :title="t('web.translate.save')"
-                  :aria-label="t('web.translate.save')"
-                  @click="save()"
-                >
-                  <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" /><span class="hidden sm:inline">{{ t("web.translate.save") }}</span>
-                </button>
-                <!-- Removed: the save button comes back, and pressing it is the undo — no extra pill to reflow the header. -->
-                <template v-else-if="saveState === 'removed'">
-                  <button
-                    type="button"
-                    :class="SAVE_BTN"
-                    :disabled="savePending"
-                    :title="t('web.translate.undo')"
-                    :aria-label="t('web.translate.undo')"
-                    @click="setSaved(true)"
-                  >
-                    <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" /><span class="hidden sm:inline">{{ t("web.translate.save") }}</span>
-                  </button>
-                </template>
-                <!-- Saved: the button turns into the opposite action, in red, so the two states never look alike. -->
-                <button
-                  v-else
-                  type="button"
-                  :class="SAVED_BTN"
-                  :disabled="savePending"
-                  :title="t('web.translate.removeFromDictionary')"
-                  :aria-label="t('web.translate.removeFromDictionary')"
-                  @click="setSaved(false)"
-                >
-                  <Trash2 class="size-4" aria-hidden="true" /><span class="hidden sm:inline">{{ t("web.translate.removeFromDictionary") }}</span>
-                </button>
+                <SaveToggle v-else :state="saveState" :pending="savePending" @save="save()" @restore="setSaved(true)" @remove="setSaved(false)" />
               </template>
               <DropdownMenuRoot v-if="!pending && explore && explore.actions.length > 0">
                 <DropdownMenuTrigger :class="EXPLORE_BTN" :title="explore.menuLabel" :aria-label="explore.menuLabel">
@@ -353,10 +318,11 @@
 </template>
 
 <script setup lang="ts">
+import SaveToggle from "./word/SaveToggle.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { BookmarkPlus, History, Sparkles, Mic, Square, Trash2, TriangleAlert } from "lucide-vue-next";
+import { BookmarkPlus, History, Sparkles, Mic, Square, TriangleAlert } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -380,6 +346,7 @@ import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import type { Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
 import { startWavRecording, type WavRecording } from "../lib/wav-recorder";
 import { MENU } from "../lib/action-bar";
+import { SAVE_BTN, type SaveState } from "../lib/save-button";
 import ActionMenuItem from "./ActionMenuItem.vue";
 import CardExplore from "./CardExplore.vue";
 import ComposerCard from "./ComposerCard.vue";
@@ -452,7 +419,7 @@ const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null
 const history = ref<TranslateResult[]>([]);
 // Bumped per shown result so each card opens folded, even when the same word is shown again.
 const resultSeq = ref(0);
-const saveState = ref<"unsaved" | "saved" | "removed">("unsaved");
+const saveState = ref<SaveState>("unsaved");
 const savePending = ref(false);
 
 const split = computed(() => splitNative(card.value?.translations ?? [], settings.value?.nativeLang));
@@ -561,9 +528,6 @@ function openFromSheet(entry: TranslateResult): void {
   openHistory(entry);
 }
 
-// Unsaved and saved must read apart at a glance (two teal tints did not): a filled Save, then a red Remove.
-const SAVE_BTN = "btn-primary !min-h-9 min-w-9 gap-1.5 !px-2 !text-sm sm:!px-3";
-const SAVED_BTN = "btn-secondary !min-h-9 min-w-9 gap-1.5 !px-2 !text-sm sm:!px-3 !border-danger !text-danger hover:!bg-danger-soft";
 // Icon-only on a phone, labelled where there is room: the sparkles say "more about this word".
 const EXPLORE_BTN = "btn-secondary !min-h-9 min-w-9 gap-1.5 !px-2 !text-sm";
 const explore = ref<InstanceType<typeof CardExplore> | null>(null);
