@@ -31,6 +31,24 @@
 }
 
 @layer components {
+  /* Placeholders shaped like what is coming, so the real content lands in place. */
+  .skeleton,
+  .skeleton-on-muted {
+    background: linear-gradient(90deg, var(--sk-base) 0%, var(--sk-base) 35%, var(--sk-shine) 50%, var(--sk-base) 65%, var(--sk-base) 100%);
+    background-size: 300% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+
+  .skeleton {
+    --sk-base: var(--color-surface-muted);
+    --sk-shine: var(--color-line);
+  }
+
+  .skeleton-on-muted {
+    --sk-base: var(--color-line);
+    --sk-shine: var(--color-surface);
+  }
+
   .card {
     @apply rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-6;
   }
@@ -141,4 +159,9 @@
   .sidebar-collapsed .app-backdrop {
     left: 68px;
   }
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
 }

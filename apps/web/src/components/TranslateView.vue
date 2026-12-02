@@ -2,6 +2,19 @@
   <section>
     <!-- The page needs no visible title: the greeting and the box say what it is for. -->
     <h1 class="sr-only">{{ t("web.translate.title") }}</h1>
+    <!-- The mentor and check modes are their Learn pages' own components, so they work and look the same wherever opened.
+         Kept mounted while translating, so switching back returns to the same conversation or result. -->
+    <MentorChat v-show="mode === 'mentor'" id="translate-mentor-input" ref="mentorChat" v-model:question="text">
+      <template #tools="{ busy: asking }">
+        <ModeMenu :model-value="mode" :disabled="asking" @update:model-value="setMode" @chosen="focusInput()" />
+      </template>
+    </MentorChat>
+    <GrammarCheck v-show="mode === 'grammar'" id="translate-grammar-input" ref="grammarCheck" v-model:text="text">
+      <template #tools="{ busy: checking }">
+        <ModeMenu :model-value="mode" :disabled="checking" @update:model-value="setMode" @chosen="focusInput()" />
+      </template>
+    </GrammarCheck>
+    <template v-if="mode === 'translate'">
     <div v-if="phone" class="flex justify-end">
       <!-- Phones keep the page to the card alone; history waits behind this button, as chat apps do. -->
       <button
@@ -15,36 +28,23 @@
       </button>
     </div>
 
-    <TranslateGreeting v-if="!phone && !mentorMode && !card && !busy" inline />
+    <TranslateGreeting v-if="!phone && !card && !busy" inline />
     <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start" :class="{ 'mt-2': phone }">
       <ComposerCard
         id="translate-input"
         ref="composer"
         v-model="text"
         class="xl:col-start-1 xl:row-start-1"
-        :placeholder="mentorMode ? t('web.translate.mentorPlaceholder') : t('web.translate.placeholder')"
-        :submit-label="mentorMode ? t('web.explore.send') : t('web.translate.submit')"
-        :max-length="mentorMode ? MAX_MENTOR_QUESTION : MAX_LENGTH"
-        :busy="busy || mentor.busy.value"
+        :placeholder="t('web.translate.placeholder')"
+        :submit-label="t('web.translate.submit')"
+        :max-length="MAX_LENGTH"
+        :busy="busy"
         :voice="recording ? 'recording' : transcribing ? 'processing' : null"
         @submit="submit()"
         @voice-send="finishRecording(true)"
       >
         <template #tools>
-          <!-- One box, two jobs: the switch turns it from a translator into a question to the mentor. -->
-          <button
-            type="button"
-            role="switch"
-            :aria-checked="mentorMode"
-            class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-            :class="mentorMode ? 'bg-primary-soft text-primary-soft-fg' : 'text-ink-muted hover:bg-surface-muted hover:text-ink'"
-            :title="t('web.translate.mentorModeHint')"
-            :disabled="busy || mentor.busy.value || recording || transcribing"
-            @mousedown.prevent
-            @click="setMentorMode(!mentorMode)"
-          >
-            <GraduationCap class="size-5" aria-hidden="true" />{{ t("web.learn.mentor") }}
-          </button>
+          <ModeMenu :model-value="mode" :disabled="busy || recording || transcribing" @update:model-value="setMode" @chosen="focusInput()" />
           <!-- Idle: the mic. Recording: Stop puts the words into the box to check first; the send button sends at once. -->
           <button
             v-if="voiceAvailable"
@@ -68,13 +68,7 @@
           />
         </template>
         <template #notice>
-          <MentorNotice
-            v-if="mentorMode"
-            :locked-hint="mentor.lockedHint.value"
-            :limit="mentor.limit.value"
-            :error-text="mentor.errorText.value"
-          />
-          <LimitNotice v-else-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
+          <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
           <div v-else-if="clarification" class="card space-y-4" role="alert">
             <p class="text-sm">{{ clarification.view.message }}</p>
             <div v-if="languageChoices.length > 0" class="flex flex-wrap gap-2">
@@ -172,30 +166,16 @@
           </p>
         </template>
         <!-- Touch keyboards have no Shift+Enter, so the hint only misleads there. -->
-        <p v-if="!mentorMode" class="mt-2 hidden truncate px-3 text-sm text-ink-muted md:block [@media(pointer:coarse)]:hidden">{{ t("web.translate.hint") }}</p>
+        <p class="mt-2 hidden truncate px-3 text-sm text-ink-muted md:block [@media(pointer:coarse)]:hidden">{{ t("web.translate.hint") }}</p>
       </ComposerCard>
 
-      <section v-if="mentorMode" ref="mentorPane" class="min-w-0 space-y-4 xl:col-start-1 xl:row-start-2" :aria-label="t('web.learn.mentor')">
-        <p v-if="mentor.current.value.turns.length === 0 && !mentor.busy.value" class="card text-base">{{ t("web.learn.mentor.intro") }}</p>
-        <template v-else>
-          <MentorTurns :turns="mentor.current.value.turns" :busy="mentor.busy.value" />
-          <button
-            type="button"
-            class="btn-secondary"
-            :disabled="mentor.busy.value || mentor.current.value.turns.length === 0"
-            @click="mentor.startNew()"
-          >
-            {{ t("web.learn.mentor.newTopic") }}
-          </button>
-        </template>
-      </section>
-      <div v-else class="min-w-0 xl:col-start-1 xl:row-start-2" aria-live="polite">
+      <div class="min-w-0 xl:col-start-1 xl:row-start-2" aria-live="polite">
 
         <TranslateSkeleton v-if="busy && !preview" :label="loaderText || t('web.translate.loading')" />
 
         <article v-else-if="card" class="card space-y-5" :aria-busy="pending">
           <header class="space-y-3">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex min-h-9 items-center justify-between gap-2">
             <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
               <LangBadge :code="card.sourceLang" />
               <!-- Target languages as an overlapping stack: names live in the tooltip and for screen readers. -->
@@ -206,7 +186,12 @@
                 </span>
               </span>
             </div>
-            <div class="flex shrink-0 items-center gap-2 text-sm">
+            <!-- Save and "more" arrive with the final card; until then their shapes hold the place, so nothing shifts. -->
+            <div v-if="pending" class="flex shrink-0 items-center gap-2" aria-hidden="true">
+              <div class="skeleton h-9 w-9 rounded-full sm:w-24" />
+              <div class="skeleton h-9 w-9 rounded-full sm:w-28" />
+            </div>
+            <div v-else class="flex shrink-0 items-center gap-2 text-sm">
               <template v-if="saveControls">
                 <!-- Several dictionaries: Save asks where to; with only one it saves straight away. -->
                 <DropdownMenuRoot v-if="saveState === 'unsaved' && dictionaries.length > 1">
@@ -347,16 +332,8 @@
         <TranslateGreeting v-else-if="phone" />
       </div>
 
-      <template v-if="!phone && mentorMode">
-        <MentorTopics
-          v-if="mentor.earlier.value.length > 0"
-          class="card xl:col-start-2 xl:row-span-2 xl:row-start-1"
-          :threads="mentor.earlier.value"
-          @open="mentor.resume"
-        />
-      </template>
       <TranslateHistory
-        v-else-if="!phone"
+        v-if="!phone"
         class="card xl:col-start-2 xl:row-span-2 xl:row-start-1"
         titled
         :items="history"
@@ -368,13 +345,10 @@
     </div>
 
     <BottomSheet :open="historyOpen" @close="historyOpen = false">
-      <template #title>{{ mentorMode ? t("web.learn.mentor.history") : t("web.translate.recent") }}</template>
-      <template v-if="mentorMode">
-        <MentorTopics v-if="mentor.earlier.value.length > 0" :threads="mentor.earlier.value" @open="openTopicFromSheet" />
-        <p v-else class="text-base text-ink-muted">{{ t("web.learn.mentor.intro") }}</p>
-      </template>
-      <TranslateHistory v-else :items="history" :key-of="historyKey" @open="openFromSheet" @forget="forget" @clear="clearHistory" />
+      <template #title>{{ t("web.translate.recent") }}</template>
+      <TranslateHistory :items="history" :key-of="historyKey" @open="openFromSheet" @forget="forget" @clear="clearHistory" />
     </BottomSheet>
+    </template>
   </section>
 </template>
 
@@ -382,7 +356,7 @@
 import WordHeadline from "./word/WordHeadline.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { ArrowRight, BookmarkPlus, GraduationCap, History, Sparkles, Mic, Square, Trash2, TriangleAlert } from "lucide-vue-next";
+import { BookmarkPlus, History, Sparkles, Mic, Square, Trash2, TriangleAlert } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -420,51 +394,36 @@ import TranslateGreeting from "./TranslateGreeting.vue";
 import TranslationBlock from "./TranslationBlock.vue";
 import TranslateHistory from "./TranslateHistory.vue";
 import BottomSheet from "./BottomSheet.vue";
-import MentorNotice from "./MentorNotice.vue";
-import MentorTopics from "./MentorTopics.vue";
-import MentorTurns from "./MentorTurns.vue";
-import type { MentorThread } from "../lib/mentor-threads";
-import { MAX_MENTOR_QUESTION, useMentorChat } from "../lib/use-mentor-chat";
+import MentorChat from "./MentorChat.vue";
+import GrammarCheck from "./GrammarCheck.vue";
+import ModeMenu from "./ModeMenu.vue";
+import type { ComposerMode } from "../lib/composer-modes";
 
 const MAX_LENGTH = 500;
 const HISTORY_SIZE = 10;
 const HISTORY_KEY = "polyglot.translate.history";
-const MODE_KEY = "polyglot.translate.mode";
 
 const composer = ref<InstanceType<typeof ComposerCard> | null>(null);
-const mentor = useMentorChat();
-const mentorPane = ref<HTMLElement | null>(null);
-const mentorMode = ref(loadMentorMode());
+const mentorChat = ref<InstanceType<typeof MentorChat> | null>(null);
+const grammarCheck = ref<InstanceType<typeof GrammarCheck> | null>(null);
+// Every visit opens as a translator: the other modes are one tap away, and a remembered mode surprised learners.
+const mode = ref<ComposerMode>("translate");
 
-// The learner's last choice comes back with the page; the switch is in plain sight to undo it.
-function loadMentorMode(): boolean {
-  try {
-    return localStorage.getItem(MODE_KEY) === "mentor";
-  } catch {
-    return false;
-  }
-}
-
-function setMentorMode(on: boolean): void {
-  mentorMode.value = on;
-  try {
-    localStorage.setItem(MODE_KEY, on ? "mentor" : "translate");
-  } catch {
-    // Storage off: the mode lasts for this page only.
-  }
+async function setMode(next: ComposerMode): Promise<void> {
+  mode.value = next;
+  await nextTick();
   focusInput();
 }
 
-function openTopicFromSheet(thread: MentorThread): void {
-  historyOpen.value = false;
-  mentor.resume(thread);
-}
 const historyOpen = ref(false);
 const phone = usePhoneLayout();
 // Text typed into the loading page's early input carries over, caret and all.
 captureEarlyInput();
 const text = ref(earlyText.value);
-const { focus: focusInput } = useMainInput(() => composer.value?.el ?? null);
+const { focus: focusInput } = useMainInput(() => {
+  const box = { translate: composer, mentor: mentorChat, grammar: grammarCheck }[mode.value];
+  return box.value?.el ?? null;
+});
 const busy = ref(false);
 const loaderText = useLoaderText(busy);
 const result = ref<TranslateResult | null>(null);
@@ -699,7 +658,7 @@ async function finishRecording(sendNow: boolean): Promise<void> {
   try {
     const { text: spoken } = await api.transcribe(await active.stop());
     text.value = spoken;
-    if (sendNow) await send(spoken);
+    if (sendNow) await answer(spoken, {});
     else focusInput();
   } catch (error) {
     if (error instanceof ApiError && error.code === "voice_off") voiceAvailable.value = false;
@@ -741,19 +700,7 @@ async function keepLanguage(lang: string): Promise<void> {
 }
 
 async function submit(): Promise<void> {
-  await send(text.value.trim());
-}
-
-async function send(value: string): Promise<void> {
-  if (!mentorMode.value) {
-    await answer(value, {});
-    return;
-  }
-  if (!(await mentor.ask(value))) return;
-  text.value = "";
-  await nextTick();
-  mentorPane.value?.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  focusInput();
+  await answer(text.value.trim(), {});
 }
 
 /** Mirrors the bot's clarify buttons: each answer re-runs the translation with what the user chose. */
@@ -848,7 +795,6 @@ onMounted(() => {
   }
   const handed = new URLSearchParams(window.location.search).get("q")?.trim();
   if (handed) {
-    mentorMode.value = false;
     text.value = handed;
     void submit();
   }

@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import { QUICK_TARGETS, quickTargetFor } from "./mobile-dock";
 
 describe("quick buttons", () => {
-  it("offers translate, dictionary, review and the mentor, in that order", () => {
-    expect(QUICK_TARGETS).toEqual(["translate", "dictionary", "review", "mentor"]);
+  it("offers translate, dictionary, review and expressions, in that order", () => {
+    expect(QUICK_TARGETS).toEqual(["translate", "dictionary", "review", "expressions"]);
   });
 
   it("lights the button of the page the learner is on", () => {
     expect(quickTargetFor("translate")).toBe("translate");
     expect(quickTargetFor("review")).toBe("review");
-    expect(quickTargetFor("mentor")).toBe("mentor");
+    expect(quickTargetFor("expressions")).toBe("expressions");
   });
 
   it("keeps the dictionary lit while asking about one of its words", () => {
@@ -19,5 +19,6 @@ describe("quick buttons", () => {
   it("lights nothing on other pages", () => {
     expect(quickTargetFor("settings")).toBeNull();
     expect(quickTargetFor("grammar")).toBeNull();
+    expect(quickTargetFor("mentor")).toBeNull();
   });
 });

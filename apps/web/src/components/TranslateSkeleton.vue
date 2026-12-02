@@ -3,12 +3,15 @@
        so the real card lands in place instead of pushing the page around. The monster dances by the word. -->
   <div class="card space-y-5" aria-busy="true">
     <div class="space-y-3">
-      <div class="flex items-center justify-between gap-2" aria-hidden="true">
+      <div class="flex min-h-9 items-center justify-between gap-2" aria-hidden="true">
         <div class="flex items-center gap-2.5">
-          <div class="skeleton h-9 w-28 rounded-full" />
+          <div class="skeleton h-7 w-28 rounded-full" />
           <div class="skeleton size-6 rounded-full" />
         </div>
-        <div class="skeleton size-11 rounded-full" />
+        <div class="flex items-center gap-2">
+          <div class="skeleton h-9 w-9 rounded-full sm:w-24" />
+          <div class="skeleton h-9 w-9 rounded-full sm:w-28" />
+        </div>
       </div>
       <div class="flex items-center gap-3" aria-hidden="true">
         <div class="skeleton size-9 shrink-0 rounded-xl" />
@@ -42,26 +45,3 @@ defineProps<{ label: string }>();
 const CHIPS = ["w-16", "w-20", "w-14"];
 </script>
 
-<style scoped>
-.skeleton,
-.skeleton-on-muted {
-  background: linear-gradient(90deg, var(--sk-base) 0%, var(--sk-base) 35%, var(--sk-shine) 50%, var(--sk-base) 65%, var(--sk-base) 100%);
-  background-size: 300% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
-}
-
-.skeleton {
-  --sk-base: var(--color-surface-muted);
-  --sk-shine: var(--color-line);
-}
-
-.skeleton-on-muted {
-  --sk-base: var(--color-line);
-  --sk-shine: var(--color-surface);
-}
-
-@keyframes shimmer {
-  from { background-position: 100% 0; }
-  to { background-position: 0 0; }
-}
-</style>

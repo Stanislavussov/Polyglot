@@ -6,9 +6,10 @@ import type { PageName } from "./types";
 // which iOS Chrome with Gboard misreports on the first focus of a visit, and four fixes built on it never held.
 export const dockHeight = ref(0);
 
-export type QuickTarget = "translate" | "dictionary" | "review" | "mentor";
+// The mentor is not here: it is a mode of the translate box, one tap from the first button.
+export type QuickTarget = "translate" | "dictionary" | "review" | "expressions";
 
-export const QUICK_TARGETS: readonly QuickTarget[] = ["translate", "dictionary", "review", "mentor"];
+export const QUICK_TARGETS: readonly QuickTarget[] = ["translate", "dictionary", "review", "expressions"];
 
 // A page reached from a quick button keeps that button lit (asking about a word is still the dictionary).
 export function quickTargetFor(page: PageName): QuickTarget | null {

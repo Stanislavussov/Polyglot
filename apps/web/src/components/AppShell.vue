@@ -126,6 +126,7 @@ import { Menu, PanelLeft, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
+import { navigationStep } from "../lib/navigation";
 import { t } from "../lib/i18n";
 import {
   decideAutoSwitch,
@@ -234,9 +235,13 @@ function show(target: PageName): void {
 }
 
 function navigate(target: PageName): void {
-  if (target !== page.value || window.location.search !== "") {
-    window.history.pushState({ page: target }, "", PAGE_PATH[target]);
+  if (navigationStep(target, page.value, window.location.search) === "top") {
+    drawerOpen.value = false;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    return;
   }
+  window.history.pushState({ page: target }, "", PAGE_PATH[target]);
   show(target);
 }
 

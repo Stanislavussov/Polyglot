@@ -119,3 +119,8 @@
 - When a word is in a language you don't study, you can now translate it just once — and then decide whether to keep that language for good.
 - The sound button now always sits on the same line as the word — a long word gets a touch smaller instead of pushing the button down.
 - The translate page now has a Mentor switch: flip it and the same box asks the mentor about grammar and usage instead of translating.
+- The translate box now does three jobs: pick Translate, Mentor or Grammar check from one button, and each works just like its own page.
+- The bottom menu now takes you to Expressions; the mentor lives right in the translate box.
+- Tap the menu button of the page you're already on to jump straight back to the top.
+- A translation card no longer jumps while it loads: its buttons keep their place from the very start.
+- Copied a word somewhere else? The new paste button in the corner of the text box drops it in with one tap.
