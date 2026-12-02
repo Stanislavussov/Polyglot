@@ -124,3 +124,5 @@
 - Tap the menu button of the page you're already on to jump straight back to the top.
 - A translation card no longer jumps while it loads: its buttons keep their place from the very start.
 - Copied a word somewhere else? The new paste button in the corner of the text box drops it in with one tap.
+- New expressions now load with the same friendly monster placeholder as the rest of the app, instead of a bare line of text.
+- The bottom menu on your phone now has a word-pick button, so fresh words on a topic you like are one tap away.
