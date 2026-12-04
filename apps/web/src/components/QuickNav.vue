@@ -10,7 +10,7 @@
           :aria-current="current === item.page ? 'page' : undefined"
           :class="[
             'mx-auto grid h-11 w-16 place-items-center rounded-full transition-colors',
-            current === item.page ? 'bg-primary text-primary-fg' : 'text-primary-soft-fg hover:bg-surface',
+            current === item.page ? HUE_SOLID[item.hue] : [HUE_ICON[item.hue], 'hover:bg-surface-muted'],
           ]"
           @click="onClick($event, item.page)"
         >
@@ -24,6 +24,7 @@
 <script setup lang="ts">
 import { BookOpen, GraduationCap, Languages, MessageSquareQuote } from "lucide-vue-next";
 import { computed } from "vue";
+import { HUE_ICON, HUE_SOLID, type Hue } from "../lib/hues";
 import { t } from "../lib/i18n";
 import { type QuickTarget, quickTargetFor } from "../lib/mobile-dock";
 import type { PageName } from "../lib/types";
@@ -33,11 +34,11 @@ const emit = defineEmits<{ navigate: [page: PageName] }>();
 
 const current = computed(() => quickTargetFor(props.page));
 
-const ITEMS: readonly { page: QuickTarget; href: string; label: string; icon: typeof Languages }[] = [
-  { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages },
-  { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen },
-  { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap },
-  { page: "expressions", href: "/learn/expressions/", label: "web.learn.expressions", icon: MessageSquareQuote },
+const ITEMS: readonly { page: QuickTarget; href: string; label: string; icon: typeof Languages; hue: Hue }[] = [
+  { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
+  { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
+  { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
+  { page: "expressions", href: "/learn/expressions/", label: "web.learn.expressions", icon: MessageSquareQuote, hue: "violet" },
 ];
 
 // A plain tap switches the view in place; modified clicks keep normal link behaviour.

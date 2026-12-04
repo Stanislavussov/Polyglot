@@ -124,3 +124,4 @@
 - Tap the menu button of the page you're already on to jump straight back to the top.
 - A translation card no longer jumps while it loads: its buttons keep their place from the very start.
 - Copied a word somewhere else? The new paste button in the corner of the text box drops it in with one tap.
+- The app has fresh colours: every section now has its own colour, so Translate, Dictionary, Review, Learn and Progress are easy to tell apart, in light and dark mode.

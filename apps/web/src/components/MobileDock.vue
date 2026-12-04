@@ -2,7 +2,7 @@
   <!-- Phones only: the quick buttons in a compact panel that is always on screen; the text box sits at the top of the page. -->
   <div
     ref="dock"
-    class="fixed inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-line bg-primary-soft pb-[env(safe-area-inset-bottom)] pt-1 shadow-dock md:hidden"
+    class="fixed inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] pt-1 shadow-dock md:hidden"
   >
     <QuickNav :page="page" @navigate="emit('navigate', $event)" />
   </div>

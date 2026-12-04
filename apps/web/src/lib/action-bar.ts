@@ -1,4 +1,5 @@
 import type { Component } from "vue";
+import type { Hue } from "./hues";
 
 /** One action for ActionBar: a button, a link, or a submenu of further actions. */
 export interface BarAction {
@@ -6,6 +7,8 @@ export interface BarAction {
   label: string;
   icon: Component;
   danger?: boolean;
+  /** Tints the icon only: the button stays neutral so a row of actions is not a rainbow. */
+  hue?: Hue;
   href?: string;
   onSelect?: () => void;
   children?: BarAction[];

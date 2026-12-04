@@ -14,7 +14,7 @@
       <span
         :class="[
           'grid size-8 shrink-0 place-items-center rounded-full transition-colors',
-          item.page === page ? 'bg-accent text-accent-fg' : 'bg-sidebar-hover',
+          item.page === page ? HUE_SOLID[item.hue] : HUE_SOFT[item.hue],
         ]"
       >
         <component :is="item.icon" class="size-[18px]" aria-hidden="true" />
@@ -27,6 +27,7 @@
 
 <script setup lang="ts">
 import { BookOpen, GraduationCap, Languages, Sparkles, TrendingUp } from "lucide-vue-next";
+import { HUE_SOFT, HUE_SOLID } from "../lib/hues";
 import { t } from "../lib/i18n";
 import SidebarTip from "./SidebarTip.vue";
 import type { PageName } from "../lib/types";
@@ -53,10 +54,10 @@ function onClick(event: MouseEvent, target: PageName): void {
 }
 
 const items = [
-  { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages },
-  { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen },
-  { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap },
-  { page: "learn", href: "/learn/", label: "web.nav.learn", icon: Sparkles },
-  { page: "progress", href: "/progress/", label: "web.nav.progress", icon: TrendingUp },
+  { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
+  { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
+  { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
+  { page: "learn", href: "/learn/", label: "web.nav.learn", icon: Sparkles, hue: "violet" },
+  { page: "progress", href: "/progress/", label: "web.nav.progress", icon: TrendingUp, hue: "red" },
 ] as const;
 </script>

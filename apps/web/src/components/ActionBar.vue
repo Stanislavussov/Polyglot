@@ -9,7 +9,7 @@
     <template v-for="action in inline" :key="action.key">
       <DropdownMenuRoot v-if="action.children">
         <DropdownMenuTrigger :class="[BTN, action.danger && '!text-danger']" :aria-label="action.label" :title="action.label">
-          <component :is="action.icon" class="size-5 lg:size-4" aria-hidden="true" /><span class="hidden lg:inline">{{ action.label }}</span>
+          <component :is="action.icon" :class="['size-5 lg:size-4', action.hue && !action.danger && HUE_ICON[action.hue]]" aria-hidden="true" /><span class="hidden lg:inline">{{ action.label }}</span>
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
           <DropdownMenuContent align="start" :side-offset="6" :class="MENU">
@@ -27,7 +27,7 @@
         :title="action.label"
         @click="action.onSelect?.()"
       >
-        <component :is="action.icon" class="size-5 lg:size-4" aria-hidden="true" /><span class="hidden lg:inline">{{ action.label }}</span>
+        <component :is="action.icon" :class="['size-5 lg:size-4', action.hue && !action.danger && HUE_ICON[action.hue]]" aria-hidden="true" /><span class="hidden lg:inline">{{ action.label }}</span>
       </component>
     </template>
 
@@ -49,6 +49,7 @@ import { Ellipsis } from "lucide-vue-next";
 import { DropdownMenuContent, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuTrigger } from "reka-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { type BarAction, MENU } from "../lib/action-bar";
+import { HUE_ICON } from "../lib/hues";
 import { t } from "../lib/i18n";
 import ActionMenuItem from "./ActionMenuItem.vue";
 

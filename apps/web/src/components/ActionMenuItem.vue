@@ -1,7 +1,7 @@
 <template>
   <DropdownMenuSub v-if="action.children">
     <DropdownMenuSubTrigger :class="[MENU_ITEM, action.danger && 'text-danger']">
-      <component :is="action.icon" class="size-4" aria-hidden="true" />{{ action.label }}
+      <component :is="action.icon" :class="['size-4', action.hue && !action.danger && HUE_ICON[action.hue]]" aria-hidden="true" />{{ action.label }}
       <ChevronRight class="ml-auto size-4" aria-hidden="true" />
     </DropdownMenuSubTrigger>
     <DropdownMenuPortal>
@@ -17,7 +17,7 @@
     :class="[MENU_ITEM, action.danger && 'text-danger']"
     @select="action.onSelect?.()"
   >
-    <component :is="action.icon" class="size-4" aria-hidden="true" />{{ action.label }}
+    <component :is="action.icon" :class="['size-4', action.hue && !action.danger && HUE_ICON[action.hue]]" aria-hidden="true" />{{ action.label }}
   </DropdownMenuItem>
 </template>
 
@@ -25,6 +25,7 @@
 import { ChevronRight } from "lucide-vue-next";
 import { DropdownMenuItem, DropdownMenuPortal, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "reka-ui";
 import { type BarAction, MENU, MENU_ITEM } from "../lib/action-bar";
+import { HUE_ICON } from "../lib/hues";
 
 defineProps<{ action: BarAction }>();
 </script>
