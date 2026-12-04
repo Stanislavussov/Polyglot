@@ -614,6 +614,20 @@ describe("sense anchor", () => {
     expect(word).not.toContain("return one item by default");
   });
 
+  it("offers another meaning only when it is common and translates differently", () => {
+    const prompt = buildMetadataPrompt({
+      text: "bank",
+      sourceLang: "en",
+      targetLangs: ["ru", "cs"],
+      nativeLang: "ru",
+      offerSenses: true,
+      inputType: "word",
+    });
+    expect(prompt).toContain("common in everyday or general use today");
+    expect(prompt).toContain('its translation into at least one of "ru" (Russian), "cs" (Czech) is a DIFFERENT word');
+    expect(prompt).toContain("Usually that leaves one item");
+  });
+
   it("asks a sentence for no meanings to pick from", () => {
     const prompt = buildMetadataPrompt({
       text: "I went to the bank.",

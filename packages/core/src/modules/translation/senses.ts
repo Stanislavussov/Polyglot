@@ -34,6 +34,7 @@ function toSense(value: unknown, langs: readonly string[]): WordSense | undefine
 
 /**
  * The meanings as a card shows them: the card's own sense first, so the client can mark it.
+ * A meaning whose translations all match the card's own is dropped: picking it would change nothing.
  * Nothing when the word has one meaning, or when the card's sense is not in the list —
  * marking the wrong option as current would be worse than offering no choice.
  */
@@ -56,6 +57,14 @@ export function normalizeSenses(
   }
   const current = items.findIndex((sense) => key(sense.anchor) === key(primary));
   if (current < 0) return undefined;
-  const ordered = [items[current], ...items.filter((_, index) => index !== current)].slice(0, MAX_SENSES);
+  const own = items[current];
+  // A meaning that translates exactly like the card's own changes nothing on the card, so it is no choice at all.
+  const translations = (sense: WordSense) =>
+    langs
+      .slice(1)
+      .map((lang) => key(sense.labels[lang] ?? ""))
+      .join("|");
+  const alternatives = items.filter((sense, index) => index !== current && translations(sense) !== translations(own));
+  const ordered = [own, ...alternatives].slice(0, MAX_SENSES);
   return ordered.length > 1 ? { langs: [...langs], items: ordered } : undefined;
 }
