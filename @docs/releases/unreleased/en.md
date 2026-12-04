@@ -131,4 +131,4 @@
 - Picked words now play their sound, look just like a translation card, and the Save button turns into Remove with a short confirmation.
 - Switching a card to another meaning of the word is now part of the Plus and Pro plans — on Free you still see all the meanings at a glance.
 - The app has fresh colours: every section now has its own colour, so Translate, Dictionary, Review, Learn and Progress are easy to tell apart, in light and dark mode.
-- The Learn page now explains every mode in a line, with an icon and an ⓘ button that tells you how it works.
+- The Learn page got a makeover: every mode has its own colour and icon, a one-line explanation, and an ⓘ button that tells you how it works.
