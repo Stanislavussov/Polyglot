@@ -3,7 +3,7 @@
     <a href="/learn/" class="-my-2 inline-flex min-h-11 items-center text-sm text-ink-muted hover:underline">{{ t("web.learn.back") }}</a>
     <h1 class="text-2xl font-bold tracking-tight">{{ t("web.learn.expressions") }}</h1>
 
-    <p v-if="busy" class="text-sm text-ink-muted" role="status">{{ t("web.learn.expr.generating") }}</p>
+    <div v-if="busy" class="card"><MonsterLoader :label="t('web.learn.expr.generating')" /></div>
     <LimitNotice v-else-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
     <p v-else-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.learn.expr.failed") }}</p>
 
@@ -28,6 +28,7 @@ import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
 import { type Expression, learnApi } from "../lib/learn-api";
 import LimitNotice from "./LimitNotice.vue";
+import MonsterLoader from "./MonsterLoader.vue";
 
 const SOURCE_ICONS: Record<string, string> = {
   film: "🎬",

@@ -1,42 +1,43 @@
 <template>
-  <WordCard as="li" padding="md">
-    <WordHeadline class="pt-2" :size="headlineSizeFor(item.word)" :text="item.word" :emoji="item.emoji" />
-
-    <!-- Same place and shape as the translate card's save: the word column keeps the full width on a phone. -->
-    <template #aside>
-      <button v-if="item.saved" type="button" :class="SAVED_BTN" disabled :title="t('web.common.saved')" :aria-label="t('web.common.saved')">
-        <BookmarkCheck class="size-4" stroke-width="2.5" aria-hidden="true" /><span class="hidden sm:inline">{{ t("web.common.saved") }}</span>
-      </button>
-      <button v-else type="button" :class="SAVE_BTN" :disabled="saving" :title="t('web.translate.save')" :aria-label="t('web.translate.save')" @click="emit('save')">
-        <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" /><span class="hidden sm:inline">{{ t("web.translate.save") }}</span>
-      </button>
-    </template>
-
-    <template #body>
-      <TranslationLines :lines="[{ lang: nativeLang, text: item.nativeTranslation }]" size="xl" />
-      <p v-if="item.note" class="text-base text-ink-muted">{{ item.note }}</p>
+  <!-- Laid out as the translate card: language and sound on the left, the save toggle on the right. -->
+  <article class="card space-y-3">
+    <div class="flex min-h-9 items-center justify-between gap-2">
+      <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
+        <LangBadge :code="lang" />
+        <SpeakButton v-if="audio !== 'off'" :pick-item-id="item.id" :lang="lang" :text="item.word" :access="audio" @notice="emit('notice', $event)" />
+      </div>
+      <SaveToggle :state="state" :pending="pending" @save="emit('save')" @remove="emit('remove')" @restore="emit('restore')" />
+    </div>
+    <WordHeadline as="h3" :text="item.word" :emoji="item.emoji" />
+    <TranslationLines :lines="[{ lang: nativeLang, text: item.nativeTranslation }]" size="xl" />
+    <div v-if="item.note || examples.length > 0" class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-sm">
+      <p v-if="item.note">{{ item.note }}</p>
       <ExampleList :examples="examples" />
-    </template>
-  </WordCard>
+    </div>
+  </article>
 </template>
 
 <script setup lang="ts">
-import { BookmarkCheck, BookmarkPlus } from "lucide-vue-next";
 import { computed } from "vue";
-import { t } from "../lib/i18n";
 import type { PickItem } from "../lib/learn-api";
-import type { TranslateExample } from "../lib/types";
-import { headlineSizeFor } from "../lib/word-card";
+import type { SaveState } from "../lib/save-button";
+import type { AudioAccess, TranslateExample } from "../lib/types";
 import ExampleList from "./ExampleList.vue";
+import LangBadge from "./LangBadge.vue";
+import SpeakButton from "./SpeakButton.vue";
+import SaveToggle from "./word/SaveToggle.vue";
 import TranslationLines from "./word/TranslationLines.vue";
-import WordCard from "./word/WordCard.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
-const props = defineProps<{ item: PickItem; nativeLang: string; saving?: boolean }>();
-const emit = defineEmits<{ save: [] }>();
-
-const SAVE_BTN = "btn-primary !min-h-9 min-w-9 gap-1.5 !px-2 !text-sm sm:!px-3";
-const SAVED_BTN = "btn-secondary !min-h-9 min-w-9 gap-1.5 !px-2 !text-sm sm:!px-3";
+const props = defineProps<{
+  item: PickItem;
+  lang: string;
+  nativeLang: string;
+  audio: AudioAccess;
+  state: SaveState;
+  pending?: boolean;
+}>();
+const emit = defineEmits<{ save: []; remove: []; restore: []; notice: [key: string] }>();
 
 const examples = computed<TranslateExample[]>(() =>
   props.item.exampleTarget ? [{ target: props.item.exampleTarget, native: props.item.exampleNative, context: "" }] : [],

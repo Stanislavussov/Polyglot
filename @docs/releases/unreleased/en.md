@@ -126,3 +126,6 @@
 - Copied a word somewhere else? The new paste button in the corner of the text box drops it in with one tap.
 - A word with several meanings now lists them right under it, in your language and the one you're learning — tap one and the card is translated for exactly that meaning.
 - On your phone, the page now slides down to the translation as soon as it starts to appear, so you're not left looking at the text box.
+- New expressions now load with the same friendly monster placeholder as the rest of the app, instead of a bare line of text.
+- The bottom menu on your phone now has a word-pick button, so fresh words on a topic you like are one tap away.
+- Picked words now play their sound, look just like a translation card, and the Save button turns into Remove with a short confirmation.

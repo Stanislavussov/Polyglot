@@ -140,6 +140,15 @@ async function translateProgressive(
   }
 }
 
+async function fetchAudio(path: string): Promise<Blob> {
+  const response = await fetch(path, { credentials: "same-origin" });
+  if (!response.ok) {
+    const parsed: ErrorBody = await response.json().catch(() => ({}));
+    throw new ApiError(response.status, parsed);
+  }
+  return response.blob();
+}
+
 export const api = {
   authConfig: () => request<{ botId: number; devLogin: boolean; googleClientId: string | null }>("GET", "/auth/config"),
   loginWithGoogle: (credential: string) => request<Me>("POST", "/auth/google", { credential }),
@@ -211,16 +220,10 @@ export const api = {
   restoreEntry: (entryId: number, dictionary?: number) =>
     request<void>("POST", `/dictionary/${entryId}/restore${dictionary ? `?dictionary=${dictionary}` : ""}`),
   /** The spoken word as audio bytes; the server picks the text from the saved entry. */
-  audio: async (entryId: number, lang: string): Promise<Blob> => {
-    const response = await fetch(`/api/dictionary/${entryId}/audio/${encodeURIComponent(lang)}`, {
-      credentials: "same-origin",
-    });
-    if (!response.ok) {
-      const parsed: ErrorBody = await response.json().catch(() => ({}));
-      throw new ApiError(response.status, parsed);
-    }
-    return response.blob();
-  },
+  audio: (entryId: number, lang: string): Promise<Blob> =>
+    fetchAudio(`/api/dictionary/${entryId}/audio/${encodeURIComponent(lang)}`),
+  /** A word picker item, spoken before it is saved; the server reads the word from the stored item. */
+  pickAudio: (itemId: number): Promise<Blob> => fetchAudio(`/api/word-picker/items/${itemId}/audio`),
   onboarding: () =>
     request<{ onboarded: boolean; step: number; hookWords: Record<string, string[]> }>("GET", "/onboarding"),
   onboardingStep: (step: "native" | "languages" | "demo") => request<void>("POST", "/onboarding/step", { step }),
