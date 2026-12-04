@@ -199,6 +199,19 @@ export interface TranslateTarget {
   examples: TranslateExample[];
 }
 
+export interface TranslateSense {
+  /** Sent back as the picked sense; never shown. */
+  anchor: string;
+  learning: string;
+  native: string;
+}
+
+export interface TranslateSenses {
+  learningLang: string;
+  nativeLang: string;
+  items: TranslateSense[];
+}
+
 export interface TranslateResult {
   original: string;
   sourceLang: string;
@@ -215,6 +228,8 @@ export interface TranslateResult {
     examples: TranslateExample[];
   } | null;
   translations: TranslateTarget[];
+  /** The word's meanings to pick from, the card's own first; absent on older history and for one-meaning words. */
+  senses?: TranslateSenses | null;
   savedEntryId: number | null;
   /** Signed card for the Save button; null for a sentence, absent on stored history. */
   saveToken?: string | null;
@@ -357,4 +372,5 @@ export interface TranslateAnswer {
   negativeConstraints?: Record<string, string[]>;
   addLanguage?: string;
   once?: boolean;
+  sense?: string;
 }

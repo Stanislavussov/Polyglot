@@ -237,6 +237,7 @@ export function buildMetadataSchema(
   requireExampleNative = false,
   assessExistence = false,
   includeSenseAnchor = false,
+  includeSenses = false,
 ) {
   const includeNativeSynonyms = config?.includeNativeSynonyms !== false;
   const includeEmoji = config?.includeEmoji !== false;
@@ -254,6 +255,11 @@ export function buildMetadataSchema(
       // generate unanchored, instead of failing schema validation and taking a
       // whole otherwise-good translation down with it.
       primarySense: z.string().nullable(),
+    }),
+    ...(includeSenses && {
+      // Loose on purpose: a malformed list costs the card its meaning chips
+      // (normalizeSenses drops it), never the translation itself.
+      senses: z.array(z.object({ anchor: z.string(), learning: z.string(), native: z.string() })),
     }),
     ...(assessExistence && {
       // Task 70 — defense-in-depth existence guard. `sourceWordRecognized`

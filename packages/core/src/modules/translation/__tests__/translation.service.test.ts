@@ -2015,6 +2015,80 @@ describe("sense anchor", () => {
     expect(JSON.stringify(output)).not.toContain("primarySense");
   });
 
+  const drunk = { anchor: "drunk (slang)", learning: "after a party", native: "пьяный" };
+  const squandered = { anchor: "squandered, used up in vain", learning: "time, money", native: "потраченный зря" };
+
+  it("lists the word's meanings on the card, its own sense first", async () => {
+    const mockGenerate = vi.fn().mockImplementation(async (prompt: string) => {
+      if (isMetadataPrompt(prompt)) {
+        return { ...metadataFixture, primarySense: "drunk (slang)", senses: [squandered, drunk] };
+      }
+      return cleanBlockFor(targetLangOf(prompt));
+    });
+
+    const output = unwrap(await translate({ ...wordInput, offerSenses: true }, mockGenerate));
+
+    expect(output.senses).toEqual({ learningLang: "en", nativeLang: "ru", items: [drunk, squandered] });
+  });
+
+  it("asks for meanings labelled in both of the learner's languages", async () => {
+    const prompts: string[] = [];
+    const mockGenerate = vi.fn().mockImplementation(async (prompt: string) => {
+      prompts.push(prompt);
+      if (isMetadataPrompt(prompt)) return { ...metadataFixture, primarySense: "drunk (slang)", senses: [] };
+      return cleanBlockFor(targetLangOf(prompt));
+    });
+
+    const output = unwrap(await translate({ ...wordInput, offerSenses: true }, mockGenerate));
+
+    const metadataPrompt = prompts.find(isMetadataPrompt) ?? "";
+    expect(metadataPrompt).toContain('"senses"');
+    expect(metadataPrompt).toContain("1-4 words in English");
+    expect(metadataPrompt).toContain("1-4 words in Russian");
+    // One meaning, or none the model could list: nothing to choose.
+    expect(output.senses).toBeUndefined();
+  });
+
+  it("does not ask a batch caller for meanings", async () => {
+    const prompts: string[] = [];
+    const mockGenerate = vi.fn().mockImplementation(async (prompt: string) => {
+      prompts.push(prompt);
+      if (isMetadataPrompt(prompt)) return { ...metadataFixture, primarySense: "drunk (slang)" };
+      return cleanBlockFor(targetLangOf(prompt));
+    });
+
+    await translate(wordInput, mockGenerate);
+
+    expect(prompts.find(isMetadataPrompt)).not.toContain('"senses"');
+  });
+
+  it("re-makes the card for the meaning the learner picked", async () => {
+    const prompts: string[] = [];
+    const mockGenerate = vi.fn().mockImplementation(async (prompt: string) => {
+      prompts.push(prompt);
+      // The model rewords the picked sense; the learner's pick still anchors every block.
+      if (isMetadataPrompt(prompt)) {
+        return {
+          ...metadataFixture,
+          primarySense: "wasted (squandered)",
+          senses: [drunk, { ...squandered, anchor: "wasted (squandered)" }],
+        };
+      }
+      return cleanBlockFor(targetLangOf(prompt));
+    });
+
+    const output = unwrap(
+      await translate({ ...wordInput, offerSenses: true, chosenSense: squandered.anchor }, mockGenerate),
+    );
+
+    expect(prompts.find(isMetadataPrompt)).toContain(
+      `picked this sense from the card's list of meanings: "${squandered.anchor}"`,
+    );
+    const languagePrompt = prompts.find((p) => !isMetadataPrompt(p)) ?? "";
+    expect(languagePrompt.split("\n").find((line) => line.startsWith("SENSE ANCHOR"))).toContain(squandered.anchor);
+    expect(output.senses?.items.map((sense) => sense.native)).toEqual(["потраченный зря", "пьяный"]);
+  });
+
   it("translates unanchored when the metadata call returns no sense", async () => {
     const metadata = metadataFixture;
     const prompts: string[] = [];

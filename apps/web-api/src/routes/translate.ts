@@ -41,6 +41,8 @@ const bodySchema = z.object({
   addLanguage: z.string().min(2).max(8).optional(),
   // "Translate once": `sourceLang` from outside the learning set, for this request only — nothing is saved.
   once: z.boolean().optional(),
+  // A meaning picked from the card's own list: the card is re-made for that sense.
+  sense: z.string().trim().min(1).max(200).optional(),
 });
 
 const texts = (items: { text: string }[] | null | undefined) => (items ?? []).map((item) => item.text);
@@ -89,6 +91,13 @@ export function toTranslateResult(
       synonyms: texts(t.synonyms),
       examples: examples(t.examples),
     })),
+    senses: output.senses
+      ? {
+          learningLang: output.senses.learningLang,
+          nativeLang: output.senses.nativeLang,
+          items: output.senses.items.map(({ anchor, learning, native }) => ({ anchor, learning, native })),
+        }
+      : null,
     savedEntryId,
   };
 }

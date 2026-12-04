@@ -169,7 +169,7 @@
         <p class="mt-2 hidden truncate px-3 text-sm text-ink-muted md:block [@media(pointer:coarse)]:hidden">{{ t("web.translate.hint") }}</p>
       </ComposerCard>
 
-      <div class="min-w-0 xl:col-start-1 xl:row-start-2" aria-live="polite">
+      <div ref="cardArea" class="min-w-0 scroll-mt-4 xl:col-start-1 xl:row-start-2" aria-live="polite">
 
         <TranslateSkeleton v-if="busy && !preview" :label="loaderText || t('web.translate.loading')" />
 
@@ -235,6 +235,8 @@
                 {{ synonym }}
               </li>
             </ul>
+            <!-- With the word, above any translation: which meaning this card is about decides everything below it. -->
+            <CardSenses :senses="card.senses" :disabled="busy || explore?.retranslating" @pick="pickSense" />
             <TranslationBlock
               v-if="leadNative && !explore?.retranslating"
               :key="`${resultSeq}:${leadNative.lang}`"
@@ -341,7 +343,8 @@ import { useMainInput } from "../lib/use-main-input";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { splitNative } from "../lib/card-order";
-import { languageName, saveSettings, settings } from "../lib/settings-store";
+import { isOwnLanguage, languageName, saveSettings, settings } from "../lib/settings-store";
+import { showsTranslation } from "../lib/card-reveal";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import type { Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
 import { startWavRecording, type WavRecording } from "../lib/wav-recorder";
@@ -349,6 +352,7 @@ import { MENU } from "../lib/action-bar";
 import { SAVE_BTN, type SaveState } from "../lib/save-button";
 import ActionMenuItem from "./ActionMenuItem.vue";
 import CardExplore from "./CardExplore.vue";
+import CardSenses from "./CardSenses.vue";
 import ComposerCard from "./ComposerCard.vue";
 import VoiceWave from "./VoiceWave.vue";
 import StreamText from "./StreamText.vue";
@@ -682,6 +686,27 @@ function pick(option: ClarificationOption): void {
   }
 }
 
+/** A meaning picked on the card: the same word again, made for that sense, in the language the card was in. */
+function pickSense(anchor: string): void {
+  const current = result.value;
+  if (!current) return;
+  // A card translated once, from a language the learner did not save, re-runs once too.
+  const once = isOwnLanguage(current.sourceLang) ? {} : { once: true };
+  void answer(current.original, { sourceLang: current.sourceLang, ...once, sense: anchor });
+}
+
+const cardArea = ref<HTMLElement | null>(null);
+
+// On a phone the box fills the screen and the card starts below it: once there is a translation to read, bring the card
+// up and let the keyboard go, or the learner keeps looking at their own text.
+function revealCard(): void {
+  composer.value?.el?.blur();
+  void nextTick(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    cardArea.value?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  });
+}
+
 async function answer(value: string, choice: TranslateAnswer): Promise<void> {
   if (busy.value || value === "") return;
   busy.value = true;
@@ -689,15 +714,25 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
   resetNotices();
   // A new word starts with fresh blocks, so no state (an open "more", a copied tick) carries over.
   resultSeq.value += 1;
+  // Once per answer: a learner who scrolls on while the card streams in is not pulled back.
+  let revealed = false;
   try {
     const fresh = await api.translateProgressive(value, choice, (partial) => {
       preview.value = partial;
       hapticTick();
+      if (phone.value && !revealed && showsTranslation(partial)) {
+        revealed = true;
+        revealCard();
+      }
     });
     show(fresh, true);
     hapticTick();
     remember(fresh);
-    scrollToTop();
+    if (!phone.value) scrollToTop();
+    else if (!revealed) {
+      revealed = true;
+      revealCard();
+    }
     // Only on success: a failed or clarifying answer keeps the text so the user can retry or edit it.
     text.value = "";
   } catch (error) {
@@ -745,7 +780,8 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
   } finally {
     busy.value = false;
     preview.value = null;
-    focusInput();
+    // Focusing the box again would raise the phone's keyboard over the card just brought into view.
+    if (!revealed) focusInput();
   }
 }
 
