@@ -151,8 +151,8 @@ describe("web translate", () => {
       },
     });
     const telegramId = uniqueTelegramId();
-    // Picking a meaning is a paid re-run, as "Other meaning" is.
-    await arrangeOnboardedTranslator(telegramId, { nativeLang: "en", learningLangs: ["cs"], plan: "pro" });
+    // Free plan on purpose: picking one of the listed meanings is open to everyone.
+    await arrangeOnboardedTranslator(telegramId, { nativeLang: "en", learningLangs: ["cs"] });
     const { cookie } = await web.login(telegramId);
 
     const first = await web.call(cookie, "POST", "/api/translate", { text: "hello" });

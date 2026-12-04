@@ -598,6 +598,34 @@ describe("sense anchor", () => {
     expect(prompt).toContain("primarySense");
   });
 
+  it("holds a phrase to one meaning unless another is real, and never offers an idiom's literal reading", () => {
+    const request = {
+      text: "a grain of salt",
+      sourceLang: "en",
+      targetLangs: ["ru"],
+      nativeLang: "ru",
+      offerSenses: true,
+    };
+    const phrase = buildMetadataPrompt({ ...request, inputType: "phrase" });
+    const word = buildMetadataPrompt({ ...request, text: "bank", inputType: "word" });
+    expect(phrase).toContain("return one item by default");
+    expect(phrase).toContain("literal reading of an idiom");
+    expect(word).toContain('"senses"');
+    expect(word).not.toContain("return one item by default");
+  });
+
+  it("asks a sentence for no meanings to pick from", () => {
+    const prompt = buildMetadataPrompt({
+      text: "I went to the bank.",
+      sourceLang: "en",
+      targetLangs: ["ru"],
+      nativeLang: "ru",
+      offerSenses: true,
+      inputType: "sentence",
+    });
+    expect(prompt).not.toContain('"senses"');
+  });
+
   it("does not ask for a primarySense on sentence input", () => {
     const prompt = buildMetadataPrompt({
       ...wordRequest,

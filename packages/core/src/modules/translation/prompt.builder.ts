@@ -395,7 +395,7 @@ export function buildMetadataPrompt(
 - Include top-level "primarySense": a short descriptor, WRITTEN IN ENGLISH (3-10 words), of the single sense of "${text}" this card is about. It anchors every target language to one sense, so it must name the sense precisely enough to rule the others out — e.g. for English "wasted": "intoxicated by alcohol or drugs (slang)", NOT "wasted".${senseChoiceRule}${
         anchoredFields.length > 0 ? `\n  * ${anchoredFields.join(", ")} must describe THIS sense.` : ""
       }
-  * Set it to null only when the input has no nameable sense at all.${meaningLangs ? buildSensesRule(text, sourceLang, meaningLangs) : ""}`;
+  * Set it to null only when the input has no nameable sense at all.${meaningLangs ? buildSensesRule(text, sourceLang, meaningLangs, inputType === "phrase") : ""}`;
 
   const existenceRule = assessExistence
     ? `
@@ -475,7 +475,7 @@ Please fix these issues and return a corrected JSON response.`;
  * the word, in the others that sense's translation — so "bank" for a Russian
  * learner of English and Czech reads "money · банк · banka" / "river side · берег · břeh".
  */
-function buildSensesRule(text: string, sourceLang: string, langs: readonly string[]): string {
+function buildSensesRule(text: string, sourceLang: string, langs: readonly string[], phrase: boolean): string {
   const sourceName = getLanguageName(sourceLang);
   const others = langs.filter((lang) => lang !== sourceLang).map((lang) => `"${lang}" (${getLanguageName(lang)})`);
   return `
@@ -485,7 +485,12 @@ function buildSensesRule(text: string, sourceLang: string, langs: readonly strin
   * "labels": an object with exactly these keys: "${sourceLang}", ${others.join(", ")}. Each value is 1-4 words.
   * "labels"."${sourceLang}" (${sourceName}, the language "${text}" is written in): a short hint that tells this sense apart (a context, a domain, a typical partner word) — never "${text}" itself.
   * Every other label: the word or phrase in that language that translates THIS sense.
-  * Return only the one item when "${text}" has a single meaning. Never split one meaning into near-synonyms, registers, parts of speech of the same idea, or grammatical forms; never invent rare or archaic senses.`;
+  * Return only the one item when "${text}" has a single meaning. Never split one meaning into near-synonyms, registers, parts of speech of the same idea, or grammatical forms; never invent rare or archaic senses.${
+    phrase
+      ? `
+  * "${text}" is a phrase: a phrase or fixed expression almost always means ONE thing, so return one item by default. Add another only when learners really meet "${text}" in this exact wording with a clearly different meaning. The literal reading of an idiom (salt in a recipe for "a grain of salt") is NOT another meaning.`
+      : ""
+  }`;
 }
 
 export function buildMetadataStrictPrompt(
