@@ -9,7 +9,8 @@
       <SaveToggle :state="state" :pending="pending" @save="emit('save')" @remove="emit('remove')" @restore="emit('restore')" />
     </div>
     <WordHeadline as="h3" :text="item.word" :emoji="item.emoji" />
-    <TranslationLines :lines="[{ lang: nativeLang, text: item.nativeTranslation }]" size="xl" />
+    <!-- The translation reads as on the translate card: a headline in the primary colour, right under the word. -->
+    <WordHeadline tone="primary" :text="item.nativeTranslation" />
     <div v-if="item.note || examples.length > 0" class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-sm">
       <p v-if="item.note">{{ item.note }}</p>
       <ExampleList :examples="examples" />
@@ -26,7 +27,6 @@ import ExampleList from "./ExampleList.vue";
 import LangBadge from "./LangBadge.vue";
 import SpeakButton from "./SpeakButton.vue";
 import SaveToggle from "./word/SaveToggle.vue";
-import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
 const props = defineProps<{
