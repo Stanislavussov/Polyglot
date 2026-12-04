@@ -43,6 +43,7 @@ import {
   buildTranslationResultSchema,
   translationResultSchema,
 } from "./schemas/translation.schema.js";
+import { normalizeSenses, senseLabelLangs } from "./senses.js";
 import type {
   InputCorrection,
   LanguageTranslation,
@@ -61,6 +62,7 @@ import type {
   TranslationPreviewObserver,
   TranslationRequest,
   TranslationResult,
+  WordSenses,
 } from "./types.js";
 
 const MAX_FULL_RETRIES = 2;
@@ -127,7 +129,7 @@ export async function translate(
       reportPhase(hooks, phase, ctx.budget.now() - phaseStartedAt);
     }
     if (outcome.kind === "exit") {
-      return outcome.decision;
+      return withSenses(outcome.decision, ctx.senses);
     }
   }
 
@@ -200,6 +202,12 @@ interface PipelineContext {
   readonly onPreview?: TranslationPreviewObserver;
   /** Bumped per generation attempt: a late call from a failed attempt must not paint over the next one. */
   previewAttempt: number;
+  /** The word's meanings from the latest metadata call; repair and judge rebuild the result, so they ride here. */
+  senses?: WordSenses;
+}
+
+function withSenses(decision: TranslationDecision, senses: WordSenses | undefined): TranslationDecision {
+  return senses && "output" in decision ? { ...decision, output: { ...decision.output, senses } } : decision;
 }
 
 /** A step either continues (context updated in place) or exits with a decision. */
@@ -294,6 +302,7 @@ function emitPreview(ctx: PipelineContext, partial: TranslationResult, languageC
     );
     // Sanitized here, not via toOutput: that logs a warning, and previews repeat.
     if (partial.emoji !== undefined) output.emoji = sanitizeEmoji(partial.emoji);
+    if (ctx.senses) output.senses = ctx.senses;
     onPreview(output);
   } catch (error) {
     logEvent(
@@ -385,6 +394,8 @@ async function generateStep(ctx: PipelineContext, generateObjectFn: GenerateObje
     outputConfig: normalizedInput.outputConfig,
     inputType: normalizedInput.inputType,
     negativeConstraints: normalizedInput.negativeConstraints,
+    chosenSense: normalizedInput.chosenSense,
+    offerSenses: normalizedInput.offerSenses,
   };
   ctx.request = request;
 
@@ -428,6 +439,8 @@ async function generateStep(ctx: PipelineContext, generateObjectFn: GenerateObje
     normalizedInput.correctionPolicy?.assessSourceExistence === true && normalizedInput.inputType !== "sentence";
 
   // Generation runs as 1 metadata call followed by N parallel per-language calls.
+  // Mirrors the prompt's own check, so the schema never forbids a field the prompt asks for.
+  const senseLangs = senseLabelLangs(request);
   const metadataSchemaWith = (includeSenseAnchor: boolean) =>
     buildMetadataSchema(
       normalizedInput.outputConfig,
@@ -436,6 +449,7 @@ async function generateStep(ctx: PipelineContext, generateObjectFn: GenerateObje
       requiresNativeOutput,
       assessExistence,
       includeSenseAnchor,
+      includeSenseAnchor && senseLangs !== undefined,
     );
   const baseMetadataSchema = metadataSchemaWith(false);
   // Sentence output disables every top-level metadata field (emoji, nativeMeaning,
@@ -502,7 +516,14 @@ async function generateStep(ctx: PipelineContext, generateObjectFn: GenerateObje
       // inherit the previous attempt's anchor, or the language blocks would be
       // anchored to one attempt while the emoji and nativeMeaning come from
       // another — the very mismatch this exists to prevent.
-      const senseAnchor = readSenseAnchor(metadataResult);
+      const modelSense = readSenseAnchor(metadataResult);
+      // A sense the learner picked is the anchor even if the model reworded it.
+      const chosenSense = resolveSenseAnchor ? request.chosenSense?.trim() || undefined : undefined;
+      const senseAnchor = chosenSense ?? modelSense;
+      ctx.senses =
+        senseLangs && "senses" in metadataResult
+          ? normalizeSenses((metadataResult as { senses?: unknown }).senses, modelSense ?? chosenSense, senseLangs)
+          : undefined;
       if (senseAnchor !== request.senseAnchor) {
         request = { ...request, senseAnchor };
         ctx.request = request;

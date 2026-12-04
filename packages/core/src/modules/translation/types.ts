@@ -141,6 +141,27 @@ export interface TranslationRequest {
    * metadata call did not run.
    */
   senseAnchor?: string;
+  /** The sense the learner picked from a card's list of meanings; the card is re-made for exactly that sense. */
+  chosenSense?: string;
+  /** Ask for the word's meanings to pick from: a card a person looks at, never a batch. */
+  offerSenses?: boolean;
+}
+
+/** One meaning of a word, labelled in both of the learner's languages so they can tell the meanings apart. */
+export interface WordSense {
+  /** English descriptor of the sense; sent back as the chosen sense to anchor a re-translation. */
+  anchor: string;
+  /** A few words in the studied language. */
+  learning: string;
+  /** A few words in the learner's native language. */
+  native: string;
+}
+
+/** The meanings a word has; the first item is the sense the card shows. Absent when there is nothing to choose. */
+export interface WordSenses {
+  learningLang: string;
+  nativeLang: string;
+  items: WordSense[];
 }
 
 /**
@@ -210,6 +231,10 @@ export interface TranslateInput {
   modelRouting?: TranslationModelRoutingPolicy;
   /** Previous translations to avoid — for "other meaning" regeneration */
   negativeConstraints?: Record<string, string[]>;
+  /** A meaning the learner picked from a card's senses: the new card renders exactly that sense. */
+  chosenSense?: string;
+  /** List the word's meanings on the card. Off for batch flows, which nobody picks a meaning in. */
+  offerSenses?: boolean;
   /**
    * Correction / source-verification policy (Fable T23). Groups the dictionary
    * hit signal and the input-correction / existence-assessment toggles.
@@ -308,6 +333,7 @@ export interface TranslateOutput {
   sourceUsage?: SourceUsage;
   nativeSynonyms: Synonym[];
   translations: Record<string, LanguageTranslation>;
+  senses?: WordSenses;
   dictionaryContext?: DictionaryContext;
   /**
    * Set when the input was silently corrected before translation.

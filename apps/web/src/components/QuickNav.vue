@@ -22,7 +22,7 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, GraduationCap, Languages, MessageSquareQuote } from "lucide-vue-next";
+import { BookOpen, GraduationCap, Languages, Sparkles } from "lucide-vue-next";
 import { computed } from "vue";
 import { HUE_ICON, HUE_SOLID, type Hue } from "../lib/hues";
 import { t } from "../lib/i18n";
@@ -38,7 +38,7 @@ const ITEMS: readonly { page: QuickTarget; href: string; label: string; icon: ty
   { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
   { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
   { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
-  { page: "expressions", href: "/learn/expressions/", label: "web.learn.expressions", icon: MessageSquareQuote, hue: "violet" },
+  { page: "pick", href: "/learn/pick/", label: "web.learn.pick", icon: Sparkles, hue: "violet" },
 ];
 
 // A plain tap switches the view in place; modified clicks keep normal link behaviour.

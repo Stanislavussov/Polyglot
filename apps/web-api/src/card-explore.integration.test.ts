@@ -3,7 +3,8 @@
  *
  * 1. A translated card says which paid actions the plan includes and whether etymology applies.
  * 2. Clarify re-runs the translation with the user's context; Free gets 403 feature_locked.
- * 3. Other meaning sends the shown translations as constraints; Free gets 403 feature_locked.
+ * 3. Other meaning sends the shown translations as constraints; Free gets 403 feature_locked,
+ *    and so does picking one of the card's listed meanings.
  *    (No sense left → no_more_meanings is pinned in core's run-translation spec: an answered
  *    re-run skips the existence guard the AI mock could otherwise use to ask a question.)
  * 4. Etymology answers for an eligible word, 422 for native-language input, 403 on Free.
@@ -72,6 +73,13 @@ describe("web card explore", () => {
         text: "hello",
         sourceLang: "en",
         negativeConstraints: { cs: ["ahoj"] },
+      }),
+    ).toEqual({ status: 403, body: { ...locked, feature: "clarification" } });
+    expect(
+      await web.call(cookie, "POST", "/api/translate", {
+        text: "hello",
+        sourceLang: "en",
+        sense: "a call to get attention on the phone",
       }),
     ).toEqual({ status: 403, body: { ...locked, feature: "clarification" } });
     expect(

@@ -41,6 +41,8 @@ const bodySchema = z.object({
   addLanguage: z.string().min(2).max(8).optional(),
   // "Translate once": `sourceLang` from outside the learning set, for this request only — nothing is saved.
   once: z.boolean().optional(),
+  // A meaning picked from the card's own list: the card is re-made for that sense.
+  sense: z.string().trim().min(1).max(200).optional(),
 });
 
 const texts = (items: { text: string }[] | null | undefined) => (items ?? []).map((item) => item.text);
@@ -89,6 +91,13 @@ export function toTranslateResult(
       synonyms: texts(t.synonyms),
       examples: examples(t.examples),
     })),
+    senses: output.senses
+      ? {
+          learningLang: output.senses.learningLang,
+          nativeLang: output.senses.nativeLang,
+          items: output.senses.items.map(({ anchor, learning, native }) => ({ anchor, learning, native })),
+        }
+      : null,
     savedEntryId,
   };
 }
@@ -150,8 +159,9 @@ export function translateRoutes(app: FastifyInstance, services: WebServices, sav
       }
       answer.sourceLang = addLanguage;
     }
+    // A picked meaning is the same paid re-run as "Other meaning", just aimed at a named sense.
     if (
-      (clarify === true || answer.negativeConstraints) &&
+      (clarify === true || answer.negativeConstraints || answer.sense !== undefined) &&
       !(await hasFeature(services, user, FEATURE_KEYS.clarification))
     ) {
       return featureLocked(reply, FEATURE_KEYS.clarification);

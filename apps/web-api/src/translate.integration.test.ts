@@ -136,4 +136,48 @@ describe("web translate", () => {
     expect(body.original).toBe("helo");
     expect(body.unverified).toBe(true);
   });
+
+  it("lists the word's meanings, and a picked one re-makes the card for that sense", async () => {
+    const ai = deterministicTranslateAi();
+    const prompts: string[] = [];
+    const generateObject = ai.generateObject!;
+    const web = await createWebHarness({
+      ai: {
+        ...ai,
+        generateObject: (prompt, ...rest) => {
+          prompts.push(prompt);
+          return generateObject(prompt, ...rest);
+        },
+      },
+    });
+    const telegramId = uniqueTelegramId();
+    // Picking a meaning is a paid re-run, as "Other meaning" is.
+    await arrangeOnboardedTranslator(telegramId, { nativeLang: "en", learningLangs: ["cs"], plan: "pro" });
+    const { cookie } = await web.login(telegramId);
+
+    const first = await web.call(cookie, "POST", "/api/translate", { text: "hello" });
+
+    expect(first.status).toBe(200);
+    const senses = (first.body as { senses: { learningLang: string; nativeLang: string; items: { anchor: string }[] } })
+      .senses;
+    expect(senses).toMatchObject({ learningLang: "cs", nativeLang: "en" });
+    expect(senses.items.map((sense) => sense.anchor)).toEqual([
+      "a spoken greeting on meeting someone",
+      "a call to get attention on the phone",
+    ]);
+
+    prompts.length = 0;
+    const picked = await web.call(cookie, "POST", "/api/translate", {
+      text: "hello",
+      sourceLang: "en",
+      sense: "a call to get attention on the phone",
+    });
+
+    expect(picked.status).toBe(200);
+    expect(
+      prompts.some(
+        (prompt) => prompt.includes("SENSE ANCHOR") && prompt.includes("a call to get attention on the phone"),
+      ),
+    ).toBe(true);
+  });
 });

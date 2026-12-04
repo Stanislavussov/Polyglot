@@ -47,6 +47,8 @@ export interface TranslationAnswer {
   negativeConstraints?: Record<string, string[]>;
   /** "Translate once": `sourceLang` may be any supported language; the user's set stays untouched. */
   once?: boolean;
+  /** A meaning picked from a shown card's list: the card is re-made for exactly that sense. */
+  sense?: string;
 }
 
 export interface RunTranslationRequest {
@@ -204,7 +206,8 @@ export async function runTranslation(
     (answer.sourceLang !== undefined ||
       answer.asWritten === true ||
       answer.context !== undefined ||
-      answer.negativeConstraints !== undefined);
+      answer.negativeConstraints !== undefined ||
+      answer.sense !== undefined);
 
   if (answer?.sourceLang !== undefined) {
     // The answer came back through the client, so it is checked, never trusted.
@@ -328,6 +331,9 @@ export async function runTranslation(
           correctionPolicy: { assessSourceExistence: true, ...(answered ? { skipInputCorrection: true } : {}) },
           deadlineAt: aiStart + TRANSLATION_PIPELINE_BUDGET_MS,
           ...(answer?.negativeConstraints ? { negativeConstraints: answer.negativeConstraints } : {}),
+          ...(answer?.sense ? { chosenSense: answer.sense } : {}),
+          // Every card here is one a person reads, so it may offer the word's other meanings.
+          offerSenses: true,
         },
         {
           lookupContext: classification.type === "sentence" ? async () => [] : deps.contextLookup,

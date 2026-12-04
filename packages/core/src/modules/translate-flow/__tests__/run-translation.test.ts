@@ -20,6 +20,8 @@
  *    unless its correction is in an unstudied language's alphabet → `add_language`.
  * 8. "Other meaning" passes the shown translations as negative constraints; a pipeline
  *    that then wants clarification has `no_more_meanings` left to offer.
+ * 9. Every card may list the word's meanings; a meaning picked from that list
+ *    (`answer.sense`) re-makes the card for exactly that sense, asking nothing again.
  * 7. An AI timeout is `timeout`; a result is `done`, logged once in the ledger, and
  *    `needs_review` results carry `needsReview: true`.
  */
@@ -193,6 +195,28 @@ describe("runTranslation", () => {
     );
     expect(outcome).toMatchObject({ status: "done" });
     expect(vi.mocked(translateWithContext).mock.calls[0]![0].negativeConstraints).toEqual(negativeConstraints);
+  });
+
+  it("re-makes the card for a picked meaning without asking about the input again", async () => {
+    const { deps } = makeDeps();
+    vi.mocked(translateWithContext).mockResolvedValue(accepted(output("bank")));
+    const outcome = await runTranslation(
+      { user, text: "bank", channel: "web", answer: { sourceLang: "en", sense: "land along a river" } },
+      deps,
+    );
+    expect(outcome).toMatchObject({ status: "done" });
+    const input = vi.mocked(translateWithContext).mock.calls[0]![0];
+    expect(input).toMatchObject({ chosenSense: "land along a river", offerSenses: true });
+    expect(input.correctionPolicy).toEqual({ assessSourceExistence: true, skipInputCorrection: true });
+  });
+
+  it("lets every card it makes offer the word's meanings", async () => {
+    const { deps } = makeDeps();
+    vi.mocked(translateWithContext).mockResolvedValue(accepted(output("bank")));
+    await runTranslation({ user, text: "bank", channel: "web", answer: { sourceLang: "en" } }, deps);
+    const input = vi.mocked(translateWithContext).mock.calls[0]![0];
+    expect(input.offerSenses).toBe(true);
+    expect(input.chosenSense).toBeUndefined();
   });
 
   it("has no more meanings when the pipeline asks instead of finding another sense", async () => {

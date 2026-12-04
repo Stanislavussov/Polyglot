@@ -1,5 +1,5 @@
 import { request } from "./api";
-import type { MentorTurn } from "./types";
+import type { AudioAccess, MentorTurn } from "./types";
 
 export interface GrammarIssue {
   fragment: string;
@@ -54,9 +54,12 @@ export interface PickItem {
   exampleNative: string | null;
   note: string | null;
   saved: boolean;
+  /** The dictionary entry it was saved as: what Remove and Restore act on. */
+  entryId: number | null;
 }
 
 export interface PickedSet {
+  audio: AudioAccess;
   run: { id: number; presetId: number | null; title: string; emoji: string; lang: LangOption };
   items: PickItem[];
 }
@@ -136,8 +139,12 @@ export const learnApi = {
   expression: (avoid: string[]) => request<{ expression: Expression }>("POST", "/expressions", { avoid }),
   pickPresets: () => request<{ presets: PickPreset[]; noLanguage: boolean }>("GET", "/word-picker/presets"),
   pickSet: (presetId: number, lang: string) => request<PickOutcome>("POST", "/word-picker/sets", { presetId, lang }),
-  pickSave: (itemId: number) => request<SaveResult>("POST", `/word-picker/items/${itemId}/save`),
-  pickSaveAll: (runId: number) => request<SaveResult>("POST", `/word-picker/runs/${runId}/save-all`),
+  pickSave: (itemId: number) => request<SaveResult & { entryId: number }>("POST", `/word-picker/items/${itemId}/save`),
+  pickSaveAll: (runId: number) =>
+    request<SaveResult & { entries: { itemId: number; entryId: number }[] }>(
+      "POST",
+      `/word-picker/runs/${runId}/save-all`,
+    ),
   videos: (page: number) =>
     request<{ videos: Video[]; page: number; totalPages: number; suggestions: VideoSuggestion[] }>(
       "GET",
