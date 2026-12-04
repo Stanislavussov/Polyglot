@@ -28,6 +28,15 @@ const config: Config = {
         ring: "var(--color-ring)",
         // The dim behind dialogs: dark in both themes (ink turns light in dark mode and lit the page up).
         scrim: "var(--color-scrim)",
+        // One per app section (src/lib/hues.ts); fg is the text on a solid hue.
+        hue: {
+          blue: { DEFAULT: "var(--color-hue-blue)", soft: "var(--color-hue-blue-soft)" },
+          yellow: { DEFAULT: "var(--color-hue-yellow)", soft: "var(--color-hue-yellow-soft)" },
+          green: { DEFAULT: "var(--color-hue-green)", soft: "var(--color-hue-green-soft)" },
+          violet: { DEFAULT: "var(--color-hue-violet)", soft: "var(--color-hue-violet-soft)" },
+          red: { DEFAULT: "var(--color-hue-red)", soft: "var(--color-hue-red-soft)" },
+          fg: "var(--color-hue-fg)",
+        },
         sidebar: {
           DEFAULT: "var(--color-sidebar)",
           fg: "var(--color-sidebar-fg)",

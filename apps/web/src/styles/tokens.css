@@ -1,6 +1,9 @@
 /*
- * Blue-teal palette: the owl logo's teal turned toward blue (#1F708A / #2E849E), with a sky
- * accent and a cool white canvas. This is the only file that holds colour values.
+ * Material 3 "Tonal Spot" scheme generated from the brand teal #1F708A with Google's
+ * material-color-utilities (light and dark), so every role keeps M3's tone contrast (WCAG AA).
+ * The hue-* colours are Google's brand blue/yellow/green/violet/red at M3 custom-colour tones
+ * (text 40 light / 80 dark; soft 92 / 25 with chroma capped at 28 so tinted pills stay calm).
+ * Each section of the app owns one hue. This is the only file that holds colour values.
  * Light is the default; dark applies by [data-theme=dark] or, with no explicit choice,
  * by the system preference.
  */
@@ -8,90 +11,123 @@
   color-scheme: light dark;
   --font-sans: "DM Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --font-display: "Manrope", "DM Sans", system-ui, sans-serif;
-  --shadow-card: 0 10px 30px rgb(16 58 70 / 0.08);
-  --shadow-soft: 0 20px 60px rgb(16 58 70 / 0.1);
-  --shadow-primary: 0 8px 24px rgb(31 112 138 / 0.2);
-  --shadow-dock: 0 -10px 30px rgb(16 58 70 / 0.08);
+  --shadow-card: 0 10px 30px rgb(23 28 31 / 0.08);
+  --shadow-soft: 0 20px 60px rgb(23 28 31 / 0.1);
+  --shadow-primary: 0 8px 24px rgb(12 103 128 / 0.2);
+  --shadow-dock: 0 -10px 30px rgb(23 28 31 / 0.08);
 
-  --color-canvas: #f6fafa;
+  --color-canvas: #f5fafd;
   --color-surface: #ffffff;
-  --color-surface-muted: #edf6f7;
-  --color-line: #d9ebed;
-  --color-ink: #10252b;
-  --color-scrim: #040e11;
-  --color-ink-muted: #4b6267;
-  --color-primary: #1f708a;
-  --color-primary-hover: #185a70;
+  --color-surface-muted: #eaeef2;
+  --color-line: #c0c8cc;
+  --color-ink: #171c1f;
+  --color-scrim: #0a0f11;
+  --color-ink-muted: #40484c;
+  --color-primary: #0c6780;
+  --color-primary-hover: #004d62;
   --color-primary-fg: #ffffff;
-  --color-primary-soft: #ddf0f3;
-  --color-primary-soft-fg: #0f3e4d;
-  --color-danger: #b3261e;
-  --color-danger-soft: #fbe6e3;
-  --color-warning-soft: #fff1cf;
-  --color-warning-fg: #6a4700;
-  --color-accent: #8bd5e3;
-  --color-accent-fg: #082e3a;
-  --color-ring: #2e849e;
-  --color-sidebar: #0c222a;
-  --color-sidebar-fg: #ddf0f3;
-  --color-sidebar-muted: #8fcad6;
-  --color-sidebar-hover: #14313b;
-  --color-sidebar-active: #173b47;
+  --color-primary-soft: #cfe6f1;
+  --color-primary-soft-fg: #354a53;
+  --color-danger: #ba1a1a;
+  --color-danger-soft: #ffdad6;
+  --color-warning-soft: #ffe5b6;
+  --color-warning-fg: #5c4300;
+  --color-accent: #5b5b7e;
+  --color-accent-fg: #ffffff;
+  --color-ring: #0c6780;
+  --color-sidebar: #f0f4f7;
+  --color-sidebar-fg: #171c1f;
+  --color-sidebar-muted: #40484c;
+  --color-sidebar-hover: #e4e9ec;
+  --color-sidebar-active: #dee3e6;
+  --color-hue-blue: #005ac1;
+  --color-hue-blue-soft: #e0e8ff;
+  --color-hue-yellow: #795900;
+  --color-hue-yellow-soft: #ffe5b6;
+  --color-hue-green: #006e2c;
+  --color-hue-green-soft: #c9f3c8;
+  --color-hue-violet: #881fda;
+  --color-hue-violet-soft: #f4e2ff;
+  --color-hue-red: #b91e17;
+  --color-hue-red-soft: #ffe2dd;
+  --color-hue-fg: #ffffff;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #0b1416;
-  --color-surface: #101f22;
-  --color-surface-muted: #16282c;
-  --color-line: #233b41;
-  --color-ink: #e2eff1;
+  --color-canvas: #0f1417;
+  --color-surface: #1b2023;
+  --color-surface-muted: #252b2d;
+  --color-line: #40484c;
+  --color-ink: #dee3e6;
   --color-scrim: #000000;
-  --color-ink-muted: #97b0b5;
-  --color-primary: #3ca8c4;
-  --color-primary-hover: #63bed5;
-  --color-primary-fg: #041b22;
-  --color-primary-soft: #12333d;
-  --color-primary-soft-fg: #a6dce8;
-  --color-danger: #ff8d83;
-  --color-danger-soft: #3b1d1b;
-  --color-warning-soft: #3a2f10;
-  --color-warning-fg: #f2d58a;
-  --color-accent: #8bd5e3;
-  --color-accent-fg: #082e3a;
-  --color-ring: #3ca8c4;
-  --color-sidebar: #071012;
-  --color-sidebar-fg: #bcd4d8;
-  --color-sidebar-muted: #86a3a9;
-  --color-sidebar-hover: #0e1d20;
-  --color-sidebar-active: #12333d;
+  --color-ink-muted: #c0c8cc;
+  --color-primary: #89d0ed;
+  --color-primary-hover: #baeaff;
+  --color-primary-fg: #003545;
+  --color-primary-soft: #354a53;
+  --color-primary-soft-fg: #cfe6f1;
+  --color-danger: #ffb4ab;
+  --color-danger-soft: #93000a;
+  --color-warning-soft: #4e3800;
+  --color-warning-fg: #ffdfa0;
+  --color-accent: #c4c3eb;
+  --color-accent-fg: #2d2d4d;
+  --color-ring: #89d0ed;
+  --color-sidebar: #0a0f11;
+  --color-sidebar-fg: #dee3e6;
+  --color-sidebar-muted: #c0c8cc;
+  --color-sidebar-hover: #171c1f;
+  --color-sidebar-active: #303638;
+  --color-hue-blue: #adc6ff;
+  --color-hue-blue-soft: #293b5e;
+  --color-hue-yellow: #fbbc05;
+  --color-hue-yellow-soft: #4d3803;
+  --color-hue-green: #6ddd81;
+  --color-hue-green-soft: #1f4325;
+  --color-hue-violet: #deb7ff;
+  --color-hue-violet-soft: #473359;
+  --color-hue-red: #ffb4a9;
+  --color-hue-red-soft: #5d2e27;
+  --color-hue-fg: #171c1f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-canvas: #0b1416;
-    --color-surface: #101f22;
-    --color-surface-muted: #16282c;
-    --color-line: #233b41;
-    --color-ink: #e2eff1;
+    --color-canvas: #0f1417;
+    --color-surface: #1b2023;
+    --color-surface-muted: #252b2d;
+    --color-line: #40484c;
+    --color-ink: #dee3e6;
     --color-scrim: #000000;
-    --color-ink-muted: #97b0b5;
-    --color-primary: #3ca8c4;
-    --color-primary-hover: #63bed5;
-    --color-primary-fg: #041b22;
-    --color-primary-soft: #12333d;
-    --color-primary-soft-fg: #a6dce8;
-    --color-danger: #ff8d83;
-    --color-danger-soft: #3b1d1b;
-    --color-warning-soft: #3a2f10;
-    --color-warning-fg: #f2d58a;
-    --color-accent: #8bd5e3;
-    --color-accent-fg: #082e3a;
-    --color-ring: #3ca8c4;
-    --color-sidebar: #071012;
-    --color-sidebar-fg: #bcd4d8;
-    --color-sidebar-muted: #86a3a9;
-    --color-sidebar-hover: #0e1d20;
-    --color-sidebar-active: #12333d;
+    --color-ink-muted: #c0c8cc;
+    --color-primary: #89d0ed;
+    --color-primary-hover: #baeaff;
+    --color-primary-fg: #003545;
+    --color-primary-soft: #354a53;
+    --color-primary-soft-fg: #cfe6f1;
+    --color-danger: #ffb4ab;
+    --color-danger-soft: #93000a;
+    --color-warning-soft: #4e3800;
+    --color-warning-fg: #ffdfa0;
+    --color-accent: #c4c3eb;
+    --color-accent-fg: #2d2d4d;
+    --color-ring: #89d0ed;
+    --color-sidebar: #0a0f11;
+    --color-sidebar-fg: #dee3e6;
+    --color-sidebar-muted: #c0c8cc;
+    --color-sidebar-hover: #171c1f;
+    --color-sidebar-active: #303638;
+    --color-hue-blue: #adc6ff;
+    --color-hue-blue-soft: #293b5e;
+    --color-hue-yellow: #fbbc05;
+    --color-hue-yellow-soft: #4d3803;
+    --color-hue-green: #6ddd81;
+    --color-hue-green-soft: #1f4325;
+    --color-hue-violet: #deb7ff;
+    --color-hue-violet-soft: #473359;
+    --color-hue-red: #ffb4a9;
+    --color-hue-red-soft: #5d2e27;
+    --color-hue-fg: #171c1f;
   }
 }

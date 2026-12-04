@@ -104,10 +104,10 @@ const visible = computed(
 
 // The card's header menu lists these; the answers render here, under the card.
 const actions = computed<BarAction[]>(() => [
-  { key: "clarify", label: t("web.explore.clarify"), icon: Crosshair, onSelect: () => toggle("clarify") },
-  { key: "mentor", label: t("web.explore.mentor"), icon: MessageCircleQuestion, onSelect: () => toggle("mentor") },
+  { key: "clarify", label: t("web.explore.clarify"), icon: Crosshair, hue: "blue", onSelect: () => toggle("clarify") },
+  { key: "mentor", label: t("web.explore.mentor"), icon: MessageCircleQuestion, hue: "violet", onSelect: () => toggle("mentor") },
   ...(props.result.etymologyEligible && !etymology.value
-    ? [{ key: "etymology", label: t("web.explore.etymology"), icon: History, onSelect: () => void loadEtymology() }]
+    ? [{ key: "etymology", label: t("web.explore.etymology"), icon: History, hue: "yellow" as const, onSelect: () => void loadEtymology() }]
     : []),
 ]);
 

@@ -86,6 +86,7 @@ const actions = computed<BarAction[]>(() => [
           key: "place",
           label: t("web.dictionaries.toOther"),
           icon: FolderInput,
+          hue: "blue" as const,
           children: props.others.flatMap((other) => [
             { key: `add-${other.id}`, label: t("web.dictionaries.addTo", { name: other.name }), icon: FolderPlus, onSelect: () => emit("place", other.id, false) },
             { key: `move-${other.id}`, label: t("web.dictionaries.moveTo", { name: other.name }), icon: FolderInput, onSelect: () => emit("place", other.id, true) },
@@ -93,11 +94,12 @@ const actions = computed<BarAction[]>(() => [
         },
       ]
     : []),
-  { key: "ask", label: t("web.dictionary.ask"), icon: MessageCircleQuestion, href: mentorHref.value },
+  { key: "ask", label: t("web.dictionary.ask"), icon: MessageCircleQuestion, hue: "violet", href: mentorHref.value },
   {
     key: "copy",
     label: props.copied ? t("web.dictionary.copied") : t("web.dictionary.copy"),
     icon: props.copied ? Check : Copy,
+    hue: "green",
     onSelect: () => emit("copy"),
   },
   { key: "remove", label: t("web.dictionary.remove"), icon: Trash2, danger: true, onSelect: () => emit("remove") },

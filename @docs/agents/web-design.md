@@ -24,9 +24,17 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 
 ## Colour
 
-Blue-teal: the owl logo's teal turned toward blue (`#1F708A`), a light sky accent, a cool white
-canvas. Every value lives in `apps/web/src/styles/tokens.css`; components use the tokens only.
-Avoid sliding back into green and going all the way to plain blue.
+Material 3 "Tonal Spot" scheme generated from the brand teal (`#1F708A`) with Google's
+`material-color-utilities`, light and dark: neutral (not teal-tinted) surfaces, a teal primary,
+a muted lavender accent. Every value lives in `apps/web/src/styles/tokens.css`; components use
+the tokens only. Regenerate from the seed instead of hand-picking a value, and keep every
+text/background pair at WCAG AA (4.5:1 text, 3:1 large text and controls).
+
+Each section owns one of Google's brand hues (`hue-*` tokens, `apps/web/src/lib/hues.ts`):
+Translate blue, Dictionary yellow, Review green, Learn violet, Progress red. The hue marks the
+section in the sidebar and the phone tabs, and tints only the *icon* of a secondary action
+(`BarAction.hue`); buttons, cards and text stay neutral. Colour never carries meaning alone:
+an icon and a label always come with it.
 
 ## Type scale — the only allowed sizes
 
@@ -89,7 +97,7 @@ Every free-text box (translate, asking about a word, the mentor, the grammar che
 `ComposerCard`, shaped like a chat app's: one rounded box that grows with the text, icon tools
 on the left (`tools` slot), Clear, and a round send button on the right; Enter sends. The counter
 appears only near the limit. On phones the box moves (Teleport) into `MobileDock`, the shell's
-bottom panel with its own mint background, and the panel rides on top of the keyboard while
+bottom panel (neutral surface, so the coloured tabs read), and the panel rides on top of the keyboard while
 typing (`lib/mobile-dock.ts`, moved with `transform` only, so scrolling never re-lays it out);
 wider screens keep the box in the page. Errors, limits and questions about what was typed go in
 its `notice` slot: above the box in the phone panel, under it in the page.
