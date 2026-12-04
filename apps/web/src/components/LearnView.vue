@@ -9,61 +9,36 @@
         <li
           v-for="(mode, index) in group.modes"
           :key="mode.key"
-          :class="[
-            'card relative overflow-hidden bg-gradient-to-br via-surface to-surface p-5 transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-lg sm:p-6',
-            HUE_WASH[mode.hue],
-            group.modes.length % 2 === 1 && index === group.modes.length - 1 ? 'sm:col-span-2' : '',
-          ]"
+          :class="group.modes.length % 2 === 1 && index === group.modes.length - 1 ? 'sm:col-span-2' : ''"
         >
-          <span :class="['grid size-14 place-items-center rounded-2xl shadow-sm', HUE_SOLID[mode.hue]]">
-            <component :is="mode.icon" class="size-7" :stroke-width="2" aria-hidden="true" />
-          </span>
-          <!-- The link's ::after covers the whole tile, so the tile is one big tap target; the ⓘ button sits above it. -->
-          <a :href="mode.href" class="mt-4 block text-xl font-semibold outline-none after:absolute after:inset-0">
-            {{ t(`web.learn.hub.${mode.key}.title`) }}
-          </a>
-          <p class="mt-1 text-base text-ink-muted">{{ t(`web.learn.hub.${mode.key}.desc`) }}</p>
-          <button
-            type="button"
-            class="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink sm:right-4 sm:top-4"
-            :aria-label="`${t('web.learn.hub.info')}: ${t(`web.learn.hub.${mode.key}.title`)}`"
-            :title="t('web.learn.hub.info')"
-            @click="info = mode"
+          <a
+            :href="mode.href"
+            :class="[
+              'card block h-full bg-gradient-to-br via-surface to-surface p-5 outline-none transition-shadow hover:shadow-lg focus-visible:ring-2 focus-visible:ring-ring sm:p-6',
+              HUE_WASH[mode.hue],
+            ]"
           >
-            <Info class="size-5" aria-hidden="true" />
-          </button>
+            <span :class="['grid size-14 place-items-center rounded-2xl shadow-sm', HUE_SOLID[mode.hue]]">
+              <component :is="mode.icon" class="size-7" aria-hidden="true" />
+            </span>
+            <span class="mt-4 block text-xl font-semibold">{{ t(`web.learn.hub.${mode.key}.title`) }}</span>
+            <span class="mt-1 block text-base text-ink-muted">{{ t(`web.learn.hub.${mode.key}.desc`) }}</span>
+          </a>
         </li>
       </ul>
     </div>
-
-    <BottomSheet :open="info !== null" @close="info = null">
-      <template #title>
-        <span v-if="info" class="flex items-center gap-3">
-          <span :class="['grid size-10 shrink-0 place-items-center rounded-xl', HUE_SOLID[info.hue]]">
-            <component :is="info.icon" class="size-5" aria-hidden="true" />
-          </span>
-          {{ t(`web.learn.hub.${info.key}.title`) }}
-        </span>
-      </template>
-      <p v-if="info" class="text-base">{{ t(`web.learn.hub.${info.key}.about`) }}</p>
-      <template #footer>
-        <a v-if="info" :href="info.href" class="btn-primary w-full py-3 text-center sm:w-auto sm:py-2">{{ t("web.learn.hub.open") }}</a>
-      </template>
-    </BottomSheet>
   </section>
 </template>
 
 <script setup lang="ts">
-import { Info, Layers, MessageSquareQuote, MessagesSquare, MonitorPlay, Newspaper, SpellCheck2, WandSparkles } from "lucide-vue-next";
-import { ref } from "vue";
+import { Layers, MessageSquareQuote, MessagesSquare, MonitorPlay, Newspaper, SpellCheck2, WandSparkles } from "lucide-vue-next";
 import { HUE_SOLID, HUE_WASH, type Hue } from "../lib/hues";
 import { t } from "../lib/i18n";
-import BottomSheet from "./BottomSheet.vue";
 
 interface Mode {
   key: string;
   href: string;
-  icon: typeof Info;
+  icon: typeof Layers;
   hue: Hue;
 }
 
@@ -88,6 +63,4 @@ const groups: readonly { key: "discover" | "practice"; modes: readonly Mode[] }[
     ],
   },
 ];
-
-const info = ref<Mode | null>(null);
 </script>

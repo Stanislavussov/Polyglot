@@ -130,6 +130,6 @@
 - The bottom menu on your phone now has a word-pick button, so fresh words on a topic you like are one tap away.
 - Picked words now play their sound, look just like a translation card, and the Save button turns into Remove with a short confirmation.
 - The app has fresh colours: every section now has its own colour, so Translate, Dictionary, Review, Learn and Progress are easy to tell apart, in light and dark mode.
-- The Learn page got a makeover: every mode has its own colour and icon, a one-line explanation, and an ⓘ button that tells you how it works.
+- The Learn page got a makeover: every mode has its own colour and icon, and a one-line explanation of what it does.
 - When a word really has meanings worth telling apart, they now open from one small button under it, each explained in every language on your card.
 - Switching a card to another meaning of the word is free for everyone: pick it from the list under the word instead of the old “Other meaning” button.
