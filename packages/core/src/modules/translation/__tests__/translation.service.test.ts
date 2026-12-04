@@ -2015,8 +2015,11 @@ describe("sense anchor", () => {
     expect(JSON.stringify(output)).not.toContain("primarySense");
   });
 
-  const drunk = { anchor: "drunk (slang)", learning: "after a party", native: "пьяный" };
-  const squandered = { anchor: "squandered, used up in vain", learning: "time, money", native: "потраченный зря" };
+  const drunk = { anchor: "drunk (slang)", labels: { en: "after a party", cs: "sjetý", ru: "пьяный" } };
+  const squandered = {
+    anchor: "squandered, used up in vain",
+    labels: { en: "time, money", cs: "promarněný", ru: "потраченный зря" },
+  };
 
   it("lists the word's meanings on the card, its own sense first", async () => {
     const mockGenerate = vi.fn().mockImplementation(async (prompt: string) => {
@@ -2028,10 +2031,13 @@ describe("sense anchor", () => {
 
     const output = unwrap(await translate({ ...wordInput, offerSenses: true }, mockGenerate));
 
-    expect(output.senses).toEqual({ learningLang: "en", nativeLang: "ru", items: [drunk, squandered] });
+    expect(output.senses).toEqual({ langs: ["en", "cs"], items: [drunk, squandered].map(onCard) });
   });
 
-  it("asks for meanings labelled in both of the learner's languages", async () => {
+  // The card here is English → Czech: a meaning is explained in exactly those two languages.
+  const onCard = (sense: typeof drunk) => ({ ...sense, labels: { en: sense.labels.en, cs: sense.labels.cs } });
+
+  it("asks for meanings explained in every language on the card", async () => {
     const prompts: string[] = [];
     const mockGenerate = vi.fn().mockImplementation(async (prompt: string) => {
       prompts.push(prompt);
@@ -2043,8 +2049,7 @@ describe("sense anchor", () => {
 
     const metadataPrompt = prompts.find(isMetadataPrompt) ?? "";
     expect(metadataPrompt).toContain('"senses"');
-    expect(metadataPrompt).toContain("1-4 words in English");
-    expect(metadataPrompt).toContain("1-4 words in Russian");
+    expect(metadataPrompt).toContain('exactly these keys: "en", "cs" (Czech)');
     // One meaning, or none the model could list: nothing to choose.
     expect(output.senses).toBeUndefined();
   });
@@ -2086,7 +2091,7 @@ describe("sense anchor", () => {
     );
     const languagePrompt = prompts.find((p) => !isMetadataPrompt(p)) ?? "";
     expect(languagePrompt.split("\n").find((line) => line.startsWith("SENSE ANCHOR"))).toContain(squandered.anchor);
-    expect(output.senses?.items.map((sense) => sense.native)).toEqual(["потраченный зря", "пьяный"]);
+    expect(output.senses?.items.map((sense) => sense.labels.cs)).toEqual(["promarněný", "sjetý"]);
   });
 
   it("translates unanchored when the metadata call returns no sense", async () => {

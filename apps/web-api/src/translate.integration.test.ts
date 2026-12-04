@@ -151,16 +151,18 @@ describe("web translate", () => {
       },
     });
     const telegramId = uniqueTelegramId();
-    // Picking a meaning is a paid re-run, as "Other meaning" is.
-    await arrangeOnboardedTranslator(telegramId, { nativeLang: "en", learningLangs: ["cs"], plan: "pro" });
+    // Free plan on purpose: picking one of the listed meanings is open to everyone.
+    await arrangeOnboardedTranslator(telegramId, { nativeLang: "en", learningLangs: ["cs"] });
     const { cookie } = await web.login(telegramId);
 
     const first = await web.call(cookie, "POST", "/api/translate", { text: "hello" });
 
     expect(first.status).toBe(200);
-    const senses = (first.body as { senses: { learningLang: string; nativeLang: string; items: { anchor: string }[] } })
-      .senses;
-    expect(senses).toMatchObject({ learningLang: "cs", nativeLang: "en" });
+    const senses = (
+      first.body as { senses: { langs: string[]; items: { anchor: string; labels: Record<string, string> }[] } }
+    ).senses;
+    expect(senses.langs).toEqual(["en", "cs"]);
+    expect(senses.items[0]?.labels).toEqual({ en: "meeting (en)", cs: "meeting (cs)" });
     expect(senses.items.map((sense) => sense.anchor)).toEqual([
       "a spoken greeting on meeting someone",
       "a call to get attention on the phone",

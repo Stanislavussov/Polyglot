@@ -147,20 +147,18 @@ export interface TranslationRequest {
   offerSenses?: boolean;
 }
 
-/** One meaning of a word, labelled in both of the learner's languages so they can tell the meanings apart. */
+/** One meaning of a word, explained in every language on the card so the meanings can be told apart. */
 export interface WordSense {
   /** English descriptor of the sense; sent back as the chosen sense to anchor a re-translation. */
   anchor: string;
-  /** A few words in the studied language. */
-  learning: string;
-  /** A few words in the learner's native language. */
-  native: string;
+  /** Per language code: in the word's own language a short hint, in the others the word for this sense. */
+  labels: Record<string, string>;
 }
 
 /** The meanings a word has; the first item is the sense the card shows. Absent when there is nothing to choose. */
 export interface WordSenses {
-  learningLang: string;
-  nativeLang: string;
+  /** The card's languages, the word's own first: the order a client lists the labels in. */
+  langs: string[];
   items: WordSense[];
 }
 

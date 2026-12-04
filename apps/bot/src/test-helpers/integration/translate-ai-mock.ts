@@ -22,6 +22,8 @@ const PREFLIGHT_PROCEED = {
   options: [],
 };
 const JUDGE_CLEAN = { issues: [], summary: null };
+const MOCK_LANGS = ["en", "cs", "ru", "de", "uk", "es", "pl", "sw", "fr", "it", "pt", "kk"];
+const everyLanguage = (label: string) => Object.fromEntries(MOCK_LANGS.map((lang) => [lang, `${label} (${lang})`]));
 const METADATA_FAT = {
   emoji: "👋",
   nativeMeaning: "greeting",
@@ -33,9 +35,10 @@ const METADATA_FAT = {
   },
   nativeSynonyms: [{ text: "hi" }],
   primarySense: "a spoken greeting on meeting someone",
+  // A label in every language a test may put on a card; Zod keeps only the ones the card asks for.
   senses: [
-    { anchor: "a spoken greeting on meeting someone", learning: "meeting", native: "привет" },
-    { anchor: "a call to get attention on the phone", learning: "phone", native: "алло" },
+    { anchor: "a spoken greeting on meeting someone", labels: everyLanguage("meeting") },
+    { anchor: "a call to get attention on the phone", labels: everyLanguage("phone") },
   ],
   sourceWordRecognized: true,
   suggestedCorrection: null,

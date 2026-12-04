@@ -237,7 +237,8 @@ export function buildMetadataSchema(
   requireExampleNative = false,
   assessExistence = false,
   includeSenseAnchor = false,
-  includeSenses = false,
+  /** The card's languages when it lists the word's meanings; each meaning is explained in all of them. */
+  senseLangs?: readonly string[],
 ) {
   const includeNativeSynonyms = config?.includeNativeSynonyms !== false;
   const includeEmoji = config?.includeEmoji !== false;
@@ -256,10 +257,15 @@ export function buildMetadataSchema(
       // whole otherwise-good translation down with it.
       primarySense: z.string().nullable(),
     }),
-    ...(includeSenses && {
-      // Loose on purpose: a malformed list costs the card its meaning chips
+    ...(senseLangs && {
+      // Loose on purpose: a malformed list costs the card its meanings
       // (normalizeSenses drops it), never the translation itself.
-      senses: z.array(z.object({ anchor: z.string(), learning: z.string(), native: z.string() })),
+      senses: z.array(
+        z.object({
+          anchor: z.string(),
+          labels: z.object(Object.fromEntries(senseLangs.map((lang) => [lang, z.string()]))),
+        }),
+      ),
     }),
     ...(assessExistence && {
       // Task 70 — defense-in-depth existence guard. `sourceWordRecognized`
