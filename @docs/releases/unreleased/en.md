@@ -124,3 +124,5 @@
 - Tap the menu button of the page you're already on to jump straight back to the top.
 - A translation card no longer jumps while it loads: its buttons keep their place from the very start.
 - Copied a word somewhere else? The new paste button in the corner of the text box drops it in with one tap.
+- A word with several meanings now lists them right under it, in your language and the one you're learning — tap one and the card is translated for exactly that meaning.
+- On your phone, the page now slides down to the translation as soon as it starts to appear, so you're not left looking at the text box.

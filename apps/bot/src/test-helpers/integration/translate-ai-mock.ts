@@ -9,7 +9,7 @@
  *
  * The fixtures follow the verified schema contract in
  * `packages/core/src/modules/translation` (metadata requires `sourceWordRecognized`
- * and, for word input, `primarySense`; per-language requires `text` + `examples`;
+ * and, for word input, `primarySense` and `senses`; per-language requires `text` + `examples`;
  * preflight requires `outcome`).
  */
 import type { AIPort } from "@polyglot/core";
@@ -33,6 +33,10 @@ const METADATA_FAT = {
   },
   nativeSynonyms: [{ text: "hi" }],
   primarySense: "a spoken greeting on meeting someone",
+  senses: [
+    { anchor: "a spoken greeting on meeting someone", learning: "meeting", native: "привет" },
+    { anchor: "a call to get attention on the phone", learning: "phone", native: "алло" },
+  ],
   sourceWordRecognized: true,
   suggestedCorrection: null,
 };

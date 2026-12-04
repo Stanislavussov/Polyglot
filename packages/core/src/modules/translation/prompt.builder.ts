@@ -7,6 +7,7 @@
 
 import { getLanguageName } from "../i18n/language-registry.js";
 import { buildLanguageTraitsHint, getLanguageTraits } from "./language-traits.js";
+import { MAX_SENSES, senseLabelLangs } from "./senses.js";
 import type { DictionaryContext, TranslationOutputConfig, TranslationRequest } from "./types.js";
 
 /**
@@ -366,6 +367,10 @@ export function buildMetadataPrompt(
   if (resolveSenseAnchor) {
     requestedFields.push("primarySense");
   }
+  const senseLangs = resolveSenseAnchor ? senseLabelLangs(request) : undefined;
+  if (senseLangs) {
+    requestedFields.push("senses");
+  }
   if (assessExistence) {
     requestedFields.push("sourceWordRecognized (boolean) and suggestedCorrection (string or null)");
   }
@@ -375,10 +380,14 @@ export function buildMetadataPrompt(
     ...(nativeLangName && cfg.includeNativeMeaning ? ['"nativeMeaning"'] : []),
     ...(isLearningSource && !isSentence ? ['the "sourceUsage" examples'] : []),
   ];
-  const senseChoiceRule = request.negativeConstraints
+  const chosenSense = normalizeSenseAnchor(request.chosenSense);
+  const senseChoiceRule = chosenSense
     ? `
+  * The learner picked this sense from the card's list of meanings: "${chosenSense}". Set "primarySense" to exactly that text.`
+    : request.negativeConstraints
+      ? `
   * Choose a sense NOT represented by the already-shown translations listed above — the user asked for a different meaning, and this descriptor is what makes the whole card switch to it.`
-    : `
+      : `
   * Choose the sense a learner most likely means${topic ? " — the user context hint above decides it" : ""}${dictionaryContext ? ", weighing the dictionary reference above" : ""}.`;
   const senseAnchorRule = !resolveSenseAnchor
     ? ""
@@ -386,7 +395,7 @@ export function buildMetadataPrompt(
 - Include top-level "primarySense": a short descriptor, WRITTEN IN ENGLISH (3-10 words), of the single sense of "${text}" this card is about. It anchors every target language to one sense, so it must name the sense precisely enough to rule the others out — e.g. for English "wasted": "intoxicated by alcohol or drugs (slang)", NOT "wasted".${senseChoiceRule}${
         anchoredFields.length > 0 ? `\n  * ${anchoredFields.join(", ")} must describe THIS sense.` : ""
       }
-  * Set it to null only when the input has no nameable sense at all.`;
+  * Set it to null only when the input has no nameable sense at all.${senseLangs ? buildSensesRule(text, sourceLang, senseLangs) : ""}`;
 
   const existenceRule = assessExistence
     ? `
@@ -460,6 +469,25 @@ Please fix these issues and return a corrected JSON response.`;
 /**
  * Builds a strict retry prompt for the metadata call after validation failure.
  */
+/**
+ * The list a learner picks a meaning from. Each meaning is labelled in both of
+ * their languages: the label in the word's own language must not repeat the
+ * word, and the other label is that sense's translation — so "bank" reads
+ * "money · банк" / "river side · берег" and "ключ" reads "key · от двери" / "spring · родник".
+ */
+function buildSensesRule(text: string, sourceLang: string, langs: { learning: string; native: string }): string {
+  const learningName = getLanguageName(langs.learning);
+  const nativeName = getLanguageName(langs.native);
+  const sourceName = getLanguageName(sourceLang);
+  return `
+- Include top-level "senses": the clearly distinct meanings "${text}" commonly has, most common first, at most ${MAX_SENSES}. A learner picks one to re-translate the card for it.
+  * The item for the card's own sense MUST be in the list, with "anchor" equal to "primarySense" exactly.
+  * "anchor": an English descriptor in the same style as "primarySense", naming that one sense.
+  * "learning": 1-4 words in ${learningName}; "native": 1-4 words in ${nativeName}.
+  * In ${sourceName}, the language "${text}" is written in, write a short hint that tells this sense apart (a context, a domain, a typical partner word) — never "${text}" itself. In a label in any other language, write the word or phrase that translates THIS sense.
+  * Return only the one item when "${text}" has a single meaning. Never split one meaning into near-synonyms, registers, parts of speech of the same idea, or grammatical forms; never invent rare or archaic senses.`;
+}
+
 export function buildMetadataStrictPrompt(
   request: TranslationRequest,
   errors: string[],
