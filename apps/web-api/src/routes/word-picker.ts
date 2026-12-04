@@ -13,6 +13,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
+import { type AudioAccess, audioAccess, speak } from "./card-audio.js";
 import { learnerSettings, meterCredits } from "./learn-shared.js";
 
 const setBody = z.object({ presetId: z.number().int().positive(), lang: z.string().min(2).max(8) });
@@ -31,8 +32,15 @@ function presetView(services: WebServices, preset: WordPickerPreset, learningLan
   };
 }
 
-function setView(services: WebServices, run: WordPickerRun, items: WordPickerItem[], lang: SupportedLang) {
+function setView(
+  services: WebServices,
+  run: WordPickerRun,
+  items: WordPickerItem[],
+  lang: SupportedLang,
+  audio: AudioAccess,
+) {
   return {
+    audio,
     run: {
       id: run.id,
       presetId: run.presetId,
@@ -51,6 +59,7 @@ function setView(services: WebServices, run: WordPickerRun, items: WordPickerIte
       exampleNative: item.exampleNative,
       note: item.note,
       saved: item.savedEntryId !== null,
+      entryId: item.savedEntryId,
     })),
   };
 }
@@ -102,21 +111,38 @@ export function wordPickerRoutes(app: FastifyInstance, services: WebServices): v
           .map((other) => presetView(services, other, settings?.learningLangs ?? [], lang)),
       };
     }
-    return { status: "generated", ...setView(services, outcome.run, outcome.items, lang) };
+    const audio = await audioAccess(services, user);
+    return { status: "generated", ...setView(services, outcome.run, outcome.items, lang, audio) };
   });
 
+  async function ownItem(user: { id: number }, id: number) {
+    const item = await services.wordPickerRunRepository.findItemById(id);
+    const run = item ? await services.wordPickerRunRepository.findRunById(item.runId) : null;
+    return item && run && run.userId === user.id ? { item, run } : null;
+  }
+
+  // The entry id lets the card remove and restore the word exactly as the translate card does.
   app.post("/api/word-picker/items/:id/save", async (request, reply) => {
     const params = idParam.safeParse(request.params);
     if (!params.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    const item = await services.wordPickerRunRepository.findItemById(params.data.id);
-    const run = item ? await services.wordPickerRunRepository.findRunById(item.runId) : null;
-    if (!item || !run || run.userId !== user.id) return reply.status(404).send({ code: "stale" });
-    if (item.savedEntryId) return { saved: 0, alreadySaved: true };
+    const owned = await ownItem(user, params.data.id);
+    if (!owned) return reply.status(404).send({ code: "stale" });
+    const { item, run } = owned;
+    if (item.savedEntryId) return { saved: 0, alreadySaved: true, entryId: item.savedEntryId };
     const sourceLang = services.languageCache.getLang(run.langCode);
     if (!sourceLang) return reply.status(404).send({ code: "stale" });
-    await savePickedItem(services, user.id, run, item, sourceLang.id, { plan: user.subscriptionPlan });
-    return { saved: 1, alreadySaved: false };
+    const entryId = await savePickedItem(services, user.id, run, item, sourceLang.id, { plan: user.subscriptionPlan });
+    return { saved: 1, alreadySaved: false, entryId };
+  });
+
+  // Speaks before saving: the word comes from the stored item, so no client text reaches the TTS bill.
+  app.get("/api/word-picker/items/:id/audio", async (request, reply) => {
+    const params = idParam.safeParse(request.params);
+    if (!params.success) return reply.status(400).send({ code: "invalid_request" });
+    const owned = await ownItem(request.learner, params.data.id);
+    if (!owned) return reply.status(404).send({ code: "not_found" });
+    return speak(services, request.learner, reply, owned.run.langCode, owned.item.word);
   });
 
   app.post("/api/word-picker/runs/:id/save-all", async (request, reply) => {
@@ -128,9 +154,13 @@ export function wordPickerRoutes(app: FastifyInstance, services: WebServices): v
     const sourceLang = services.languageCache.getLang(run.langCode);
     if (!sourceLang) return reply.status(404).send({ code: "stale" });
     const unsaved = await services.wordPickerRunRepository.findUnsavedItemsByRun(run.id);
+    const entries: { itemId: number; entryId: number }[] = [];
     for (const item of unsaved) {
-      await savePickedItem(services, user.id, run, item, sourceLang.id, { plan: user.subscriptionPlan });
+      const entryId = await savePickedItem(services, user.id, run, item, sourceLang.id, {
+        plan: user.subscriptionPlan,
+      });
+      entries.push({ itemId: item.id, entryId });
     }
-    return { saved: unsaved.length, alreadySaved: false };
+    return { saved: unsaved.length, alreadySaved: false, entries };
   });
 }

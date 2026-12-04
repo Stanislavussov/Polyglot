@@ -145,6 +145,7 @@ export interface SavePickedItemOptions {
 /**
  * Saves one picked item into the default dictionary — or links the entry the user
  * already has for that word — and upgrades a new entry to a full card in the background.
+ * Returns the entry the item now points at.
  */
 export async function savePickedItem(
   deps: WordPickDeps,
@@ -153,11 +154,11 @@ export async function savePickedItem(
   item: SavableItem,
   sourceLangId: number,
   options: SavePickedItemOptions = {},
-): Promise<void> {
+): Promise<number> {
   const existing = await deps.vocabularyRepository.findByOriginalAndSource(userId, item.word, sourceLangId);
   if (existing) {
     await deps.wordPickerRunRepository.markItemSaved(item.id, existing.id);
-    return;
+    return existing.id;
   }
 
   const inputType = item.itemType === "word" ? ("word" as const) : ("phrase" as const);
@@ -191,4 +192,5 @@ export async function savePickedItem(
     ...(options.plan ? { plan: options.plan } : {}),
     ...(options.onEnriched ? { onOutcome: options.onEnriched } : {}),
   });
+  return entry.id;
 }

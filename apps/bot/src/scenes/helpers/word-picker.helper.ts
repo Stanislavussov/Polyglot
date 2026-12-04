@@ -360,7 +360,7 @@ function saveItem(
   run: WordPickerRun,
   item: WordPickerItem,
   sourceLangId: number,
-): Promise<void> {
+): Promise<number> {
   return savePickedItem(ctx.services, userId, run, item, sourceLangId, {
     plan: ctx.user.subscriptionPlan,
     onEnriched: (status) => wordPickEnrichmentCounter.inc({ status }),

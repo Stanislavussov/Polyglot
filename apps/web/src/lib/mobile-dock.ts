@@ -7,9 +7,9 @@ import type { PageName } from "./types";
 export const dockHeight = ref(0);
 
 // The mentor is not here: it is a mode of the translate box, one tap from the first button.
-export type QuickTarget = "translate" | "dictionary" | "review" | "expressions";
+export type QuickTarget = "translate" | "dictionary" | "review" | "pick";
 
-export const QUICK_TARGETS: readonly QuickTarget[] = ["translate", "dictionary", "review", "expressions"];
+export const QUICK_TARGETS: readonly QuickTarget[] = ["translate", "dictionary", "review", "pick"];
 
 // A page reached from a quick button keeps that button lit (asking about a word is still the dictionary).
 export function quickTargetFor(page: PageName): QuickTarget | null {

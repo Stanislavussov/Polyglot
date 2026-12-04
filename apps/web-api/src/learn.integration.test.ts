@@ -10,7 +10,11 @@
  *    credit meter refuses with 429 limit before any AI call.
  * 4. Word picker lists the angles for the learner's languages, generates a set,
  *    saves an item into the dictionary (idempotently) and saves the rest at once;
- *    another user's set is not theirs to save.
+ *    another user's set is not theirs to save. Each item carries the dictionary entry it
+ *    was saved as (null before) — single save and save-all both hand it back — so the card
+ *    can remove and restore it like a translation.
+ * 4a. A picked item speaks before it is saved: the server reads the word from the stored
+ *    item (never from the client) and answers with audio; another user's item is 404.
  * 5. Videos: a plan with no allowance is refused (429 video_limit) — except a curated
  *    starter video, which a Free user gets once as a trial; confirm bills "[video]",
  *    the extraction completes in the background, and a phrase saves into the dictionary.
@@ -96,7 +100,10 @@ function learnAi(detectedLanguage = "cs") {
     return translate.generateObject!(prompt, schema, model, options);
   };
   const generateChat = vi.fn().mockResolvedValue("Use <b>do</b> with the genitive.");
-  return { ai: { ...translate, generateObject, generateChat }, calls, generateChat };
+  const generateSpeech = vi
+    .fn<AIPort["generateSpeech"]>()
+    .mockResolvedValue({ bytes: new Uint8Array([1, 2, 3]), generationId: null });
+  return { ai: { ...translate, generateObject, generateChat, generateSpeech }, calls, generateChat, generateSpeech };
 }
 
 async function arrange(plan?: string, detectedLanguage?: string) {
@@ -246,7 +253,12 @@ describe("web word picker", () => {
     return preset.id;
   }
 
-  type PickedSet = { status: string; run: { id: number }; items: { id: number; word: string; saved: boolean }[] };
+  type PickedSet = {
+    status: string;
+    audio: string;
+    run: { id: number };
+    items: { id: number; word: string; saved: boolean; entryId: number | null }[];
+  };
 
   it("lists angles, generates a set, saves an item into the dictionary and the rest at once", async () => {
     const { web, cookie, userId, billed } = await arrange();
@@ -265,27 +277,57 @@ describe("web word picker", () => {
     expect(await billed("[wordPick]")).toBe(1);
 
     const first = picked.items[0]!;
-    expect(await web.call(cookie, "POST", `/api/word-picker/items/${first.id}/save`)).toEqual({
-      status: 200,
-      body: { saved: 1, alreadySaved: false },
-    });
-    expect(await web.call(cookie, "POST", `/api/word-picker/items/${first.id}/save`)).toEqual({
-      status: 200,
-      body: { saved: 0, alreadySaved: true },
-    });
+    expect(first.entryId).toBeNull();
     const cs = getLang("cs")!;
-    expect(await vocabularyRepository.findByOriginalAndSource(userId, "prozvonit", cs.id)).not.toBeNull();
-
-    expect(await web.call(cookie, "POST", `/api/word-picker/runs/${picked.run.id}/save-all`)).toEqual({
+    const saved = await web.call(cookie, "POST", `/api/word-picker/items/${first.id}/save`);
+    const entry = await vocabularyRepository.findByOriginalAndSource(userId, "prozvonit", cs.id);
+    expect(entry).not.toBeNull();
+    expect(saved).toEqual({ status: 200, body: { saved: 1, alreadySaved: false, entryId: entry!.id } });
+    expect(await web.call(cookie, "POST", `/api/word-picker/items/${first.id}/save`)).toEqual({
       status: 200,
-      body: { saved: 1, alreadySaved: false },
+      body: { saved: 0, alreadySaved: true, entryId: entry!.id },
     });
-    expect(await vocabularyRepository.findByOriginalAndSource(userId, "vyzvánět", cs.id)).not.toBeNull();
+
+    const all = await web.call(cookie, "POST", `/api/word-picker/runs/${picked.run.id}/save-all`);
+    const second = await vocabularyRepository.findByOriginalAndSource(userId, "vyzvánět", cs.id);
+    expect(second).not.toBeNull();
+    expect(all).toEqual({
+      status: 200,
+      body: { saved: 1, alreadySaved: false, entries: [{ itemId: picked.items[1]!.id, entryId: second!.id }] },
+    });
 
     const stranger = await arrange();
     expect(
       (await stranger.web.call(stranger.cookie, "POST", `/api/word-picker/runs/${picked.run.id}/save-all`)).status,
     ).toBe(404);
+  });
+
+  it("speaks a picked item from the stored word, and only to its owner", async () => {
+    const { web, cookie, userId, generateSpeech } = await arrange("pro");
+    const presetId = await arrangeAngle(`web-angle-audio-${userId}`);
+    const picked = (await web.call(cookie, "POST", "/api/word-picker/sets", { presetId, lang: "cs" }))
+      .body as PickedSet;
+    expect(picked.audio).toBe("ok");
+    const item = picked.items[0]!;
+
+    const res = await web.app.inject({
+      method: "GET",
+      url: `/api/word-picker/items/${item.id}/audio`,
+      headers: { cookie },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-type"]).toBe("audio/mpeg");
+    expect(res.rawPayload).toEqual(Buffer.from([1, 2, 3]));
+    expect(generateSpeech).toHaveBeenCalledWith(expect.objectContaining({ text: "prozvonit", userId }));
+
+    const stranger = await arrange("pro");
+    const foreign = await stranger.web.app.inject({
+      method: "GET",
+      url: `/api/word-picker/items/${item.id}/audio`,
+      headers: { cookie: stranger.cookie },
+    });
+    expect(foreign.statusCode).toBe(404);
   });
 
   it("refuses a set once the credit meter is spent", async () => {
