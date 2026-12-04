@@ -93,9 +93,8 @@ export function toTranslateResult(
     })),
     senses: output.senses
       ? {
-          learningLang: output.senses.learningLang,
-          nativeLang: output.senses.nativeLang,
-          items: output.senses.items.map(({ anchor, learning, native }) => ({ anchor, learning, native })),
+          langs: output.senses.langs,
+          items: output.senses.items.map(({ anchor, labels }) => ({ anchor, labels })),
         }
       : null,
     savedEntryId,

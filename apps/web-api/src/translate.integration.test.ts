@@ -158,9 +158,11 @@ describe("web translate", () => {
     const first = await web.call(cookie, "POST", "/api/translate", { text: "hello" });
 
     expect(first.status).toBe(200);
-    const senses = (first.body as { senses: { learningLang: string; nativeLang: string; items: { anchor: string }[] } })
-      .senses;
-    expect(senses).toMatchObject({ learningLang: "cs", nativeLang: "en" });
+    const senses = (
+      first.body as { senses: { langs: string[]; items: { anchor: string; labels: Record<string, string> }[] } }
+    ).senses;
+    expect(senses.langs).toEqual(["en", "cs"]);
+    expect(senses.items[0]?.labels).toEqual({ en: "meeting (en)", cs: "meeting (cs)" });
     expect(senses.items.map((sense) => sense.anchor)).toEqual([
       "a spoken greeting on meeting someone",
       "a call to get attention on the phone",

@@ -1,46 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { MAX_SENSES, normalizeSenses, senseLabelLangs } from "../senses.js";
+import { MAX_SENSES, normalizeSenses, senseLangs } from "../senses.js";
 
-const langs = { learning: "en", native: "ru" };
-const river = { anchor: "land along a river", learning: "river side", native: "берег" };
-const money = { anchor: "financial institution", learning: "money", native: "банк" };
-const tilt = { anchor: "tilt an aircraft in a turn", learning: "plane turn", native: "крен" };
+const langs = ["en", "ru", "cs"];
+const river = { anchor: "land along a river", labels: { en: "river side", ru: "берег", cs: "břeh" } };
+const money = { anchor: "financial institution", labels: { en: "money", ru: "банк", cs: "banka" } };
+const tilt = { anchor: "tilt an aircraft in a turn", labels: { en: "plane turn", ru: "крен", cs: "náklon" } };
 
-describe("senseLabelLangs", () => {
-  it("labels a studied word in its own language and the native one", () => {
-    expect(
-      senseLabelLangs({ sourceLang: "en", targetLangs: ["ru", "cs"], nativeLang: "ru", offerSenses: true }),
-    ).toEqual(langs);
+describe("senseLangs", () => {
+  it("explains a meaning in every language on the card, the word's own first", () => {
+    expect(senseLangs({ sourceLang: "en", targetLangs: ["ru", "cs"], offerSenses: true })).toEqual(langs);
+    expect(senseLangs({ sourceLang: "ru", targetLangs: ["cs", "ru"], offerSenses: true })).toEqual(["ru", "cs"]);
   });
 
-  it("labels a native word in the first studied target", () => {
-    expect(
-      senseLabelLangs({ sourceLang: "ru", targetLangs: ["cs", "en"], nativeLang: "ru", offerSenses: true }),
-    ).toEqual({
-      learning: "cs",
-      native: "ru",
-    });
-  });
-
-  it("has no labels without a native language or a studied one", () => {
-    expect(senseLabelLangs({ sourceLang: "en", targetLangs: ["ru"], offerSenses: true })).toBeUndefined();
-    expect(
-      senseLabelLangs({ sourceLang: "ru", targetLangs: ["ru"], nativeLang: "ru", offerSenses: true }),
-    ).toBeUndefined();
-  });
-
-  it("has no labels for a caller that did not ask for meanings", () => {
-    expect(senseLabelLangs({ sourceLang: "en", targetLangs: ["ru"], nativeLang: "ru" })).toBeUndefined();
+  it("has nothing for a card in one language or a caller that did not ask", () => {
+    expect(senseLangs({ sourceLang: "ru", targetLangs: ["ru"], offerSenses: true })).toBeUndefined();
+    expect(senseLangs({ sourceLang: "en", targetLangs: ["ru"] })).toBeUndefined();
   });
 });
 
 describe("normalizeSenses", () => {
   it("puts the card's own sense first", () => {
-    expect(normalizeSenses([river, money], "Financial institution ", langs)).toEqual({
-      learningLang: "en",
-      nativeLang: "ru",
-      items: [money, river],
-    });
+    expect(normalizeSenses([river, money], "Financial institution ", langs)).toEqual({ langs, items: [money, river] });
   });
 
   it("offers no choice for a word with one meaning", () => {
@@ -52,17 +32,35 @@ describe("normalizeSenses", () => {
     expect(normalizeSenses([river, money], undefined, langs)).toBeUndefined();
   });
 
-  it("drops blank, malformed and repeated senses", () => {
+  it("drops a meaning missing a language, malformed ones and repeats", () => {
     const result = normalizeSenses(
-      [money, { ...river, native: " " }, "bank", { ...money, anchor: "a bank (finance)" }, river],
+      [
+        money,
+        { ...tilt, labels: { en: "plane turn", ru: "крен" } },
+        { ...river, labels: { ...river.labels, cs: " " } },
+        "bank",
+        { ...money, anchor: "a bank (finance)" },
+        river,
+      ],
       money.anchor,
       langs,
     );
     expect(result?.items).toEqual([money, river]);
   });
 
+  it("keeps only the card's languages, trimmed", () => {
+    const extra = {
+      anchor: " land along a river ",
+      labels: { en: " river side", ru: "берег ", cs: "břeh", de: "Ufer" },
+    };
+    expect(normalizeSenses([money, extra], money.anchor, langs)?.items[1]).toEqual(river);
+  });
+
   it(`keeps at most ${MAX_SENSES} meanings`, () => {
-    const many = Array.from({ length: 8 }, (_, i) => ({ anchor: `sense ${i}`, learning: `l${i}`, native: `n${i}` }));
+    const many = Array.from({ length: 8 }, (_, i) => ({
+      anchor: `sense ${i}`,
+      labels: { en: `e${i}`, ru: `r${i}`, cs: `c${i}` },
+    }));
     expect(normalizeSenses(many, "sense 7", langs)?.items.map((s) => s.anchor)).toEqual([
       "sense 7",
       "sense 0",

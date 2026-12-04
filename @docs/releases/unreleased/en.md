@@ -130,3 +130,4 @@
 - The bottom menu on your phone now has a word-pick button, so fresh words on a topic you like are one tap away.
 - Picked words now play their sound, look just like a translation card, and the Save button turns into Remove with a short confirmation.
 - Switching a card to another meaning of the word is now part of the Plus and Pro plans — on Free you still see all the meanings at a glance.
+- The meanings of a word now open from one small button under it, and each one is explained in every language on your card.

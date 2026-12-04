@@ -202,13 +202,13 @@ export interface TranslateTarget {
 export interface TranslateSense {
   /** Sent back as the picked sense; never shown. */
   anchor: string;
-  learning: string;
-  native: string;
+  /** Per language: a hint in the word's own language, the translation of this sense in the others. */
+  labels: Record<string, string>;
 }
 
 export interface TranslateSenses {
-  learningLang: string;
-  nativeLang: string;
+  /** The card's languages, the word's own first. */
+  langs: string[];
   items: TranslateSense[];
 }
 
