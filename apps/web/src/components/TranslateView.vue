@@ -271,7 +271,12 @@
               </li>
             </ul>
             <!-- With the word, above any translation: which meaning this card is about decides everything below it. -->
-            <CardSenses :senses="card.senses" :disabled="busy || explore?.retranslating" @pick="pickSense" />
+            <CardSenses
+              :senses="card.senses"
+              :disabled="busy || explore?.retranslating"
+              :locked="card.features?.clarification === false"
+              @pick="pickSense"
+            />
             <TranslationBlock
               v-if="leadNative && !explore?.retranslating"
               :key="`${resultSeq}:${leadNative.lang}`"
@@ -810,6 +815,8 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
       errorKey.value = "web.translate.clarify";
     } else if (error instanceof ApiError && error.code === "timeout") {
       errorKey.value = "web.translate.timeout";
+    } else if (error instanceof ApiError && error.code === "feature_locked") {
+      errorKey.value = "web.explore.lockedHint";
     } else {
       errorKey.value = "web.common.error";
     }

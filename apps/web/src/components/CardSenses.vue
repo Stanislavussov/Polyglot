@@ -10,23 +10,42 @@
           :class="index === 0 ? 'border-primary bg-primary-soft text-primary-soft-fg' : 'border-line hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60'"
           :aria-pressed="index === 0"
           :disabled="index === 0 ? undefined : disabled"
-          @click="index === 0 ? undefined : emit('pick', sense.anchor)"
+          @click="index === 0 ? undefined : choose(sense.anchor)"
         >
-          <span class="flex items-center gap-1.5 font-semibold"><LangFlag :code="senses.learningLang" />{{ sense.learning }}</span>
+          <span class="flex items-center gap-1.5 font-semibold">
+            <LangFlag :code="senses.learningLang" />{{ sense.learning }}
+            <!-- The plan does not include re-runs: the lock says so before the tap, the hint after it. -->
+            <Lock v-if="locked && index !== 0" class="size-3.5 text-ink-muted" :aria-label="t('web.explore.lockedHint')" />
+          </span>
           <span class="flex items-center gap-1.5" :class="index === 0 ? '' : 'text-ink-muted'"><LangFlag :code="senses.nativeLang" />{{ sense.native }}</span>
         </button>
       </li>
     </ul>
+    <p v-if="hint" role="alert" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t("web.explore.lockedHint") }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useId } from "vue";
+import { Lock } from "lucide-vue-next";
+import { ref, useId, watch } from "vue";
 import { t } from "../lib/i18n";
 import type { TranslateSenses } from "../lib/types";
 import LangFlag from "./LangFlag.vue";
 
-defineProps<{ senses: TranslateSenses | null | undefined; disabled?: boolean }>();
+const props = defineProps<{ senses: TranslateSenses | null | undefined; disabled?: boolean; locked?: boolean }>();
 const emit = defineEmits<{ pick: [anchor: string] }>();
 const labelId = useId();
+const hint = ref(false);
+
+watch(
+  () => props.senses,
+  () => {
+    hint.value = false;
+  },
+);
+
+function choose(anchor: string): void {
+  if (props.locked) hint.value = true;
+  else emit("pick", anchor);
+}
 </script>

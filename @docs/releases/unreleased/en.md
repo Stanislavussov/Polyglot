@@ -126,3 +126,4 @@
 - Copied a word somewhere else? The new paste button in the corner of the text box drops it in with one tap.
 - A word with several meanings now lists them right under it, in your language and the one you're learning — tap one and the card is translated for exactly that meaning.
 - On your phone, the page now slides down to the translation as soon as it starts to appear, so you're not left looking at the text box.
+- Switching a card to another meaning of the word is now part of the Plus and Pro plans — on Free you still see all the meanings at a glance.

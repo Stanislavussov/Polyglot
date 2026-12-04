@@ -159,8 +159,9 @@ export function translateRoutes(app: FastifyInstance, services: WebServices, sav
       }
       answer.sourceLang = addLanguage;
     }
+    // A picked meaning is the same paid re-run as "Other meaning", just aimed at a named sense.
     if (
-      (clarify === true || answer.negativeConstraints) &&
+      (clarify === true || answer.negativeConstraints || answer.sense !== undefined) &&
       !(await hasFeature(services, user, FEATURE_KEYS.clarification))
     ) {
       return featureLocked(reply, FEATURE_KEYS.clarification);
