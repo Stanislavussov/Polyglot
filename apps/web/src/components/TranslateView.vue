@@ -239,7 +239,6 @@
             <CardSenses
               :senses="card.senses"
               :disabled="busy || explore?.retranslating"
-              :locked="card.features?.clarification === false"
               @pick="pickSense"
             />
             <TranslationBlock

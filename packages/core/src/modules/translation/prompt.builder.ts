@@ -7,7 +7,7 @@
 
 import { getLanguageName } from "../i18n/language-registry.js";
 import { buildLanguageTraitsHint, getLanguageTraits } from "./language-traits.js";
-import { MAX_SENSES, senseLabelLangs } from "./senses.js";
+import { MAX_SENSES, senseLangs } from "./senses.js";
 import type { DictionaryContext, TranslationOutputConfig, TranslationRequest } from "./types.js";
 
 /**
@@ -367,8 +367,8 @@ export function buildMetadataPrompt(
   if (resolveSenseAnchor) {
     requestedFields.push("primarySense");
   }
-  const senseLangs = resolveSenseAnchor ? senseLabelLangs(request) : undefined;
-  if (senseLangs) {
+  const meaningLangs = resolveSenseAnchor ? senseLangs(request) : undefined;
+  if (meaningLangs) {
     requestedFields.push("senses");
   }
   if (assessExistence) {
@@ -395,7 +395,7 @@ export function buildMetadataPrompt(
 - Include top-level "primarySense": a short descriptor, WRITTEN IN ENGLISH (3-10 words), of the single sense of "${text}" this card is about. It anchors every target language to one sense, so it must name the sense precisely enough to rule the others out — e.g. for English "wasted": "intoxicated by alcohol or drugs (slang)", NOT "wasted".${senseChoiceRule}${
         anchoredFields.length > 0 ? `\n  * ${anchoredFields.join(", ")} must describe THIS sense.` : ""
       }
-  * Set it to null only when the input has no nameable sense at all.${senseLangs ? buildSensesRule(text, sourceLang, senseLangs) : ""}`;
+  * Set it to null only when the input has no nameable sense at all.${meaningLangs ? buildSensesRule(text, sourceLang, meaningLangs, inputType === "phrase") : ""}`;
 
   const existenceRule = assessExistence
     ? `
@@ -470,22 +470,31 @@ Please fix these issues and return a corrected JSON response.`;
  * Builds a strict retry prompt for the metadata call after validation failure.
  */
 /**
- * The list a learner picks a meaning from. Each meaning is labelled in both of
- * their languages: the label in the word's own language must not repeat the
- * word, and the other label is that sense's translation — so "bank" reads
- * "money · банк" / "river side · берег" and "ключ" reads "key · от двери" / "spring · родник".
+ * The list a learner picks a meaning from, each meaning explained in every
+ * language on the card: in the word's own language a hint that never repeats
+ * the word, in the others that sense's translation — so "bank" for a Russian
+ * learner of English and Czech reads "money · банк · banka" / "river side · берег · břeh".
  */
-function buildSensesRule(text: string, sourceLang: string, langs: { learning: string; native: string }): string {
-  const learningName = getLanguageName(langs.learning);
-  const nativeName = getLanguageName(langs.native);
+function buildSensesRule(text: string, sourceLang: string, langs: readonly string[], phrase: boolean): string {
   const sourceName = getLanguageName(sourceLang);
+  const others = langs.filter((lang) => lang !== sourceLang).map((lang) => `"${lang}" (${getLanguageName(lang)})`);
   return `
-- Include top-level "senses": the clearly distinct meanings "${text}" commonly has, most common first, at most ${MAX_SENSES}. A learner picks one to re-translate the card for it.
+- Include top-level "senses": the meanings of "${text}" a learner could pick to re-translate the card. The list exists ONLY to fix a wrong guess, so it must stay short and every extra item must earn its place.
   * The item for the card's own sense MUST be in the list, with "anchor" equal to "primarySense" exactly.
+  * Add another meaning ONLY when ALL of these hold:
+    - it is common in everyday or general use today — a meaning a learner who typed "${text}" could well have meant (no technical, regional, archaic, rare or invented senses unless "${text}" is mainly known for them);
+    - it is clearly a different meaning, not a near-synonym, register, nuance, grammatical form or part of speech of the same idea;
+    - its translation into at least one of ${others.join(", ")} is a DIFFERENT word or phrase from the card's sense. A meaning that translates the same in every one of these languages is useless to pick — leave it out.
+  * Usually that leaves one item. Two or three when "${text}" is genuinely ambiguous; never more than ${MAX_SENSES}. Order: the card's sense first, then by how common each meaning is.
   * "anchor": an English descriptor in the same style as "primarySense", naming that one sense.
-  * "learning": 1-4 words in ${learningName}; "native": 1-4 words in ${nativeName}.
-  * In ${sourceName}, the language "${text}" is written in, write a short hint that tells this sense apart (a context, a domain, a typical partner word) — never "${text}" itself. In a label in any other language, write the word or phrase that translates THIS sense.
-  * Return only the one item when "${text}" has a single meaning. Never split one meaning into near-synonyms, registers, parts of speech of the same idea, or grammatical forms; never invent rare or archaic senses.`;
+  * "labels": an object with exactly these keys: "${sourceLang}", ${others.join(", ")}. Each value is 1-4 words.
+  * "labels"."${sourceLang}" (${sourceName}, the language "${text}" is written in): a short hint that tells this sense apart (a context, a domain, a typical partner word) — never "${text}" itself.
+  * Every other label: the word or phrase in that language that translates THIS sense.${
+    phrase
+      ? `
+  * "${text}" is a phrase: a phrase or fixed expression almost always means ONE thing, so return one item by default. Add another only when learners really meet "${text}" in this exact wording with a clearly different meaning. The literal reading of an idiom (salt in a recipe for "a grain of salt") is NOT another meaning.`
+      : ""
+  }`;
 }
 
 export function buildMetadataStrictPrompt(

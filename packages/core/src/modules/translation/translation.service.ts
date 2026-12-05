@@ -43,7 +43,7 @@ import {
   buildTranslationResultSchema,
   translationResultSchema,
 } from "./schemas/translation.schema.js";
-import { normalizeSenses, senseLabelLangs } from "./senses.js";
+import { normalizeSenses, senseLangs } from "./senses.js";
 import type {
   InputCorrection,
   LanguageTranslation,
@@ -440,7 +440,7 @@ async function generateStep(ctx: PipelineContext, generateObjectFn: GenerateObje
 
   // Generation runs as 1 metadata call followed by N parallel per-language calls.
   // Mirrors the prompt's own check, so the schema never forbids a field the prompt asks for.
-  const senseLangs = senseLabelLangs(request);
+  const meaningLangs = senseLangs(request);
   const metadataSchemaWith = (includeSenseAnchor: boolean) =>
     buildMetadataSchema(
       normalizedInput.outputConfig,
@@ -449,7 +449,7 @@ async function generateStep(ctx: PipelineContext, generateObjectFn: GenerateObje
       requiresNativeOutput,
       assessExistence,
       includeSenseAnchor,
-      includeSenseAnchor && senseLangs !== undefined,
+      includeSenseAnchor ? meaningLangs : undefined,
     );
   const baseMetadataSchema = metadataSchemaWith(false);
   // Sentence output disables every top-level metadata field (emoji, nativeMeaning,
@@ -521,8 +521,8 @@ async function generateStep(ctx: PipelineContext, generateObjectFn: GenerateObje
       const chosenSense = resolveSenseAnchor ? request.chosenSense?.trim() || undefined : undefined;
       const senseAnchor = chosenSense ?? modelSense;
       ctx.senses =
-        senseLangs && "senses" in metadataResult
-          ? normalizeSenses((metadataResult as { senses?: unknown }).senses, modelSense ?? chosenSense, senseLangs)
+        meaningLangs && "senses" in metadataResult
+          ? normalizeSenses((metadataResult as { senses?: unknown }).senses, modelSense ?? chosenSense, meaningLangs)
           : undefined;
       if (senseAnchor !== request.senseAnchor) {
         request = { ...request, senseAnchor };

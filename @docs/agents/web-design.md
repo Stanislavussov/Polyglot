@@ -33,7 +33,9 @@ text/background pair at WCAG AA (4.5:1 text, 3:1 large text and controls).
 Each section owns one of Google's brand hues (`hue-*` tokens, `apps/web/src/lib/hues.ts`):
 Translate blue, Dictionary yellow, Review green, Learn violet, Progress red. The hue marks the
 section in the sidebar and the phone tabs, and tints only the *icon* of a secondary action
-(`BarAction.hue`); buttons, cards and text stay neutral. Colour never carries meaning alone:
+(`BarAction.hue`); buttons, cards and text stay neutral. One exception: the Learn hub's mode tiles
+(`LearnView`) each wear their own hue — a solid icon tile and a soft corner wash (`HUE_WASH`) — so the
+modes read apart at a glance. Colour never carries meaning alone:
 an icon and a label always come with it.
 
 ## Type scale — the only allowed sizes

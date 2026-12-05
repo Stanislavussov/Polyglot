@@ -129,7 +129,8 @@
 - New expressions now load with the same friendly monster placeholder as the rest of the app, instead of a bare line of text.
 - The bottom menu on your phone now has a word-pick button, so fresh words on a topic you like are one tap away.
 - Picked words now play their sound, look just like a translation card, and the Save button turns into Remove with a short confirmation.
-- Switching a card to another meaning of the word is now part of the Plus and Pro plans — on Free you still see all the meanings at a glance.
 - The app has fresh colours: every section now has its own colour, so Translate, Dictionary, Review, Learn and Progress are easy to tell apart, in light and dark mode.
-- The Learn page now explains every mode in a line, with an icon and an ⓘ button that tells you how it works.
+- The Learn page got a makeover: every mode has its own colour and icon, and a one-line explanation of what it does.
+- When a word really has meanings worth telling apart, they now open from one small button under it, each explained in every language on your card.
+- Switching a card to another meaning of the word is free for everyone: pick it from the list under the word instead of the old “Other meaning” button.
 - On the Videos page you can now pick a popular podcaster, streamer or journalist in the language you're learning — or search for anything — and learn phrases from their full-length videos.

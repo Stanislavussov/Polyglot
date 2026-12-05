@@ -67,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { Crosshair, History, MessageCircleQuestion, RefreshCw } from "lucide-vue-next";
+import { Crosshair, History, MessageCircleQuestion } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import type { BarAction } from "../lib/action-bar";
 import { ApiError, api } from "../lib/api";
@@ -87,7 +87,7 @@ const emit = defineEmits<{ replace: [result: TranslateResult] }>();
 
 
 const panel = ref<"clarify" | "mentor" | null>(null);
-const busy = ref<"clarify" | "other" | "etymology" | "mentor" | null>(null);
+const busy = ref<"clarify" | "etymology" | "mentor" | null>(null);
 const clarifyText = ref("");
 const question = ref("");
 const etymology = ref<string | null>(null);
@@ -96,9 +96,6 @@ const lockedHint = ref(false);
 const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
 const errorKey = ref<string | null>(null);
 const errorParams = ref<Record<string, string | number>>({});
-// Every translation shown for this word, so "Other meaning" keeps finding new senses.
-let seen: Record<string, string[]> = {};
-let keepSeen = false;
 
 // Shown under the card only once an action has something to say.
 const visible = computed(
@@ -108,15 +105,14 @@ const visible = computed(
 // The card's header menu lists these; the answers render here, under the card.
 const actions = computed<BarAction[]>(() => [
   { key: "clarify", label: t("web.explore.clarify"), icon: Crosshair, hue: "blue", onSelect: () => toggle("clarify") },
-  { key: "other", label: t("web.explore.otherMeaning"), icon: RefreshCw, hue: "green", onSelect: otherMeaning },
   { key: "mentor", label: t("web.explore.mentor"), icon: MessageCircleQuestion, hue: "violet", onSelect: () => toggle("mentor") },
   ...(props.result.etymologyEligible && !etymology.value
     ? [{ key: "etymology", label: t("web.explore.etymology"), icon: History, hue: "yellow" as const, onSelect: () => void loadEtymology() }]
     : []),
 ]);
 
-// A new meaning of the same word: the card keeps the word and swaps only the translations.
-const retranslating = computed(() => busy.value === "other" || busy.value === "clarify");
+// A clarified card keeps the word and swaps only the translations. Other meanings live in the card's own list.
+const retranslating = computed(() => busy.value === "clarify");
 
 defineExpose({ actions, retranslating, menuLabel: computed(() => t(exploreKey.value)) });
 
@@ -132,8 +128,6 @@ const exploreKey = computed(() =>
 watch(
   () => props.result,
   () => {
-    if (!keepSeen) seen = {};
-    keepSeen = false;
     panel.value = null;
     etymology.value = null;
     thread.value = [];
@@ -179,8 +173,6 @@ function showError(error: unknown): void {
   } else if (error.code === "mentor_limit") {
     errorKey.value = "web.explore.mentorLimit";
     errorParams.value = { limit: error.body.limit ?? 0 };
-  } else if (error.code === "no_more_meanings") {
-    errorKey.value = "web.explore.noMoreMeanings";
   } else if (error.status === 504) {
     errorKey.value = "web.translate.timeout";
   } else {
@@ -188,14 +180,13 @@ function showError(error: unknown): void {
   }
 }
 
-async function retranslate(kind: "clarify" | "other", answer: TranslateAnswer): Promise<void> {
+async function retranslate(kind: "clarify", answer: TranslateAnswer): Promise<void> {
   busy.value = kind;
   resetNotices();
   try {
     // A card translated once, from a language the learner did not save, re-runs once too.
     const once = isOwnLanguage(props.result.sourceLang) ? {} : { once: true };
     const fresh = await api.translate(props.result.original, { sourceLang: props.result.sourceLang, ...once, ...answer });
-    keepSeen = kind === "other";
     emit("replace", fresh);
   } catch (error) {
     showError(error);
@@ -206,21 +197,6 @@ async function retranslate(kind: "clarify" | "other", answer: TranslateAnswer): 
 
 function clarify(): void {
   void retranslate("clarify", { context: clarifyText.value.trim(), clarify: true });
-}
-
-function otherMeaning(): void {
-  if (locked("clarification")) {
-    resetNotices();
-    lockedHint.value = true;
-    return;
-  }
-  for (const translation of props.result.translations) {
-    seen[translation.lang] = [...(seen[translation.lang] ?? []), translation.text];
-  }
-  void retranslate("other", {
-    negativeConstraints: seen,
-    ...(props.result.context ? { context: props.result.context } : {}),
-  });
 }
 
 async function loadEtymology(): Promise<void> {
