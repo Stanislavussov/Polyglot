@@ -130,6 +130,7 @@ export type {
   UserLearningLanguage,
 } from "./ports/user.repository.js";
 export { ACTIVATION_NUDGE_SOURCE } from "./ports/user.repository.js";
+export type { FoundVideo, VideoSearchPort } from "./ports/video-search.port.js";
 export type {
   VideoPhrase,
   VideoProcess,
@@ -361,6 +362,17 @@ export {
   extractionResultSchema,
   extractPhrasesFromTranscript,
 } from "./modules/video-vocabulary/index.js";
+export {
+  findVideos,
+  getVideoCreatorGroups,
+  getVideoCreatorLanguages,
+  MAX_FOUND_VIDEOS,
+  VIDEO_CREATOR_GROUPS,
+  type VideoCreator,
+  type VideoCreatorGroup,
+  type VideoCreatorGroupId,
+  type VideoSearchRequest,
+} from "./modules/video-vocabulary/video-creators.js";
 export {
   checkVideoAllowance,
   processVideo,

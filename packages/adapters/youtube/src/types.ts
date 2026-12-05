@@ -23,3 +23,11 @@ export interface VideoMetadata {
   /** Duration in seconds (0 if unknown) */
   durationSeconds: number;
 }
+
+export interface SearchedVideo {
+  videoId: string;
+  title: string;
+  channel: string;
+  /** Null when YouTube shows no length (a live stream, a premiere). */
+  durationSeconds: number | null;
+}

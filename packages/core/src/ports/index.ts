@@ -32,6 +32,7 @@ export type {
   UserRepository,
 } from "./user.repository.js";
 export { ACTIVATION_NUDGE_SOURCE } from "./user.repository.js";
+export type { FoundVideo, VideoSearchPort } from "./video-search.port.js";
 export type {
   CreateVideoProcessInput,
   SaveVideoPhraseInput,

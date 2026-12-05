@@ -1,0 +1,106 @@
+/**
+ * Spec — browsing videos by creator:
+ *
+ * 1. Each learning language offers popular native creators — podcasters and interviewers,
+ *    streamers and bloggers, journalists — grouped by audience, every group non-empty and
+ *    every creator id unique within the language. Kazakh has none, for the reason it has
+ *    no curated starter videos (YouTube has no Kazakh ASR).
+ * 2. Picking a creator searches by their name in that language; their own channel's
+ *    videos come first.
+ * 3. A free-text search runs as typed (trimmed); a blank one searches nothing.
+ * 4. Only full-length videos, 20 minutes to 2 hours, are offered — extraction is tuned
+ *    for that range, a short clip yields too few phrases, and longer ones get slow and
+ *    costly. Unknown durations are dropped too, along with duplicates, and the list is capped.
+ * 5. An unknown creator or a language without creators returns null without searching.
+ */
+import { describe, expect, it, vi } from "vitest";
+import type { FoundVideo, VideoSearchPort } from "../../../ports/video-search.port.js";
+import {
+  findVideos,
+  getVideoCreatorGroups,
+  getVideoCreatorLanguages,
+  MAX_FOUND_VIDEOS,
+  VIDEO_CREATOR_GROUPS,
+} from "../video-creators.js";
+
+function video(id: string, durationSeconds: number | null = 3600, channel = "Someone"): FoundVideo {
+  return { videoId: id.padEnd(11, "x"), title: `Video ${id}`, channel, durationSeconds };
+}
+
+function fakeSearch(results: FoundVideo[]): VideoSearchPort & { search: ReturnType<typeof vi.fn> } {
+  return { search: vi.fn().mockResolvedValue(results) };
+}
+
+describe("video creators — catalogue", () => {
+  it("covers the curated starter languages and leaves Kazakh out", () => {
+    expect([...getVideoCreatorLanguages()].sort()).toEqual([
+      "cs",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "it",
+      "pl",
+      "pt",
+      "ru",
+      "uk",
+    ]);
+    expect(getVideoCreatorGroups("kk")).toEqual([]);
+  });
+
+  it("groups every language's creators by known audience, none empty, ids unique", () => {
+    for (const lang of getVideoCreatorLanguages()) {
+      const groups = getVideoCreatorGroups(lang);
+      expect(groups.length, lang).toBeGreaterThan(0);
+      const ids = groups.flatMap((group) => group.creators.map((creator) => creator.id));
+      expect(new Set(ids).size, lang).toBe(ids.length);
+      for (const group of groups) {
+        expect(VIDEO_CREATOR_GROUPS, lang).toContain(group.group);
+        expect(group.creators.length, `${lang}/${group.group}`).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe("video creators — findVideos", () => {
+  it("searches a creator by name and puts their own channel first", async () => {
+    const search = fakeSearch([video("other"), video("own", 3600, "Gronkh")]);
+    const found = await findVideos(search, "de", { creator: "gronkh" });
+    expect(search.search).toHaveBeenCalledWith("Gronkh", "de");
+    expect(found?.map((v) => v.title)).toEqual(["Video own", "Video other"]);
+  });
+
+  it("searches free text as typed, trimmed", async () => {
+    const search = fakeSearch([video("a")]);
+    await findVideos(search, "cs", { query: "  hokej  " });
+    expect(search.search).toHaveBeenCalledWith("hokej", "cs");
+  });
+
+  it("keeps only 20 minute – 2 hour videos, once each, capped", async () => {
+    const many = Array.from({ length: MAX_FOUND_VIDEOS + 3 }, (_, i) => video(`v${i}`));
+    const search = fakeSearch([
+      video("short", 1199),
+      video("long", 7201),
+      video("unknown", null),
+      video("edge-low", 1200),
+      video("edge-low"),
+      video("edge-high", 7200),
+      ...many,
+    ]);
+    const found = await findVideos(search, "en", { query: "travel" });
+    expect(found?.map((v) => v.videoId)).toEqual(
+      ["edge-low", "edge-high", ...many.map((v) => v.videoId)]
+        .map((id) => id.padEnd(11, "x"))
+        .slice(0, MAX_FOUND_VIDEOS),
+    );
+  });
+
+  it("returns null without searching for an unknown creator, a creatorless language or a blank query", async () => {
+    const search = fakeSearch([video("a")]);
+    expect(await findVideos(search, "en", { creator: "nope" })).toBeNull();
+    expect(await findVideos(search, "kk", { creator: "gronkh" })).toBeNull();
+    expect(await findVideos(search, "kk", { query: "тамақ" })).toBeNull();
+    expect(await findVideos(search, "en", { query: "   " })).toBeNull();
+    expect(search.search).not.toHaveBeenCalled();
+  });
+});

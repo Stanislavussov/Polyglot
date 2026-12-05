@@ -84,6 +84,21 @@ export interface VideoSuggestion {
   flag: string | null;
 }
 
+export type VideoCreatorGroupId = "talk" | "streamers" | "news";
+
+export interface VideoCreatorLang {
+  lang: string;
+  groups: { group: VideoCreatorGroupId; creators: { id: string; name: string }[] }[];
+}
+
+export interface FoundVideo {
+  videoId: string;
+  title: string;
+  channel: string;
+  durationSeconds: number | null;
+  url: string;
+}
+
 export interface VideoPhrase {
   id: number;
   phrase: string;
@@ -146,10 +161,15 @@ export const learnApi = {
       `/word-picker/runs/${runId}/save-all`,
     ),
   videos: (page: number) =>
-    request<{ videos: Video[]; page: number; totalPages: number; suggestions: VideoSuggestion[] }>(
-      "GET",
-      `/videos?page=${page}`,
-    ),
+    request<{
+      videos: Video[];
+      page: number;
+      totalPages: number;
+      suggestions: VideoSuggestion[];
+      creators: VideoCreatorLang[];
+    }>("GET", `/videos?page=${page}`),
+  searchVideos: (lang: string, by: { creator: string } | { q: string }) =>
+    request<{ videos: FoundVideo[] }>("GET", `/videos/search?${new URLSearchParams({ lang, ...by })}`),
   submitVideo: (body: { url: string } | { suggestion: { lang: string; index: number } }) =>
     request<VideoSubmit>("POST", "/videos", body),
   confirmVideo: (id: number) => request<{ status: "processing" }>("POST", `/videos/${id}/confirm`),

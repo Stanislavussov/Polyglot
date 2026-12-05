@@ -18,9 +18,13 @@
  * 5. Videos: a plan with no allowance is refused (429 video_limit) — except a curated
  *    starter video, which a Free user gets once as a trial; confirm bills "[video]",
  *    the extraction completes in the background, and a phrase saves into the dictionary.
+ * 6. Videos by creator: the listing offers popular creators for the learner's languages; a
+ *    creator search returns only full-length (20 min – 2 h) videos, a provider failure
+ *    answers 502 search_failed, and a found video goes through the same submit flow as a
+ *    pasted link.
  */
 import { getLang, vocabularyRepository, wordPickerPresetRepository } from "@polyglot/adapter-db";
-import { fetchMetadata, fetchTranscript } from "@polyglot/adapter-youtube";
+import { fetchMetadata, fetchTranscript, searchVideos } from "@polyglot/adapter-youtube";
 import { type AIPort, getVideoSuggestionsForLangs, grammarCheckResultSchema } from "@polyglot/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
@@ -32,6 +36,7 @@ vi.mock("@polyglot/adapter-youtube", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@polyglot/adapter-youtube")>()),
   fetchMetadata: vi.fn(),
   fetchTranscript: vi.fn(),
+  searchVideos: vi.fn(),
 }));
 
 const MISTAKE = {
@@ -131,6 +136,7 @@ async function arrange(plan?: string, detectedLanguage?: string) {
 beforeEach(() => {
   vi.mocked(fetchMetadata).mockReset();
   vi.mocked(fetchTranscript).mockReset();
+  vi.mocked(searchVideos).mockReset();
 });
 
 describe("web mentor chat", () => {
@@ -404,5 +410,40 @@ describe("web videos", () => {
     // Past the giveaway, a link of its own meets the plan again.
     const again = await web.call(cookie, "POST", "/api/videos", { url: `https://youtu.be/${uniqueVideoId()}` });
     expect(again).toEqual({ status: 429, body: { code: "video_limit" } });
+  });
+
+  it("finds a creator's videos in the learning language and submits a found one like a link", async () => {
+    const { web, cookie } = await arrange("plus");
+    const listing = (await web.call(cookie, "GET", "/api/videos")).body as {
+      creators: { lang: string; groups: { creators: { id: string; name: string }[] }[] }[];
+    };
+    expect(listing.creators.map((entry) => entry.lang)).toEqual(["cs"]);
+    const creator = listing.creators[0]!.groups[0]!.creators[0]!;
+
+    const fitting = uniqueVideoId();
+    vi.mocked(searchVideos).mockResolvedValue([
+      { videoId: uniqueVideoId(), title: "Too short", channel: "@c", durationSeconds: 600 },
+      { videoId: fitting, title: "Rozhovor", channel: "@c", durationSeconds: 3600 },
+    ]);
+    const res = await web.call(cookie, "GET", `/api/videos/search?lang=cs&creator=${creator.id}`);
+    expect(searchVideos).toHaveBeenCalledWith(creator.name, "cs");
+    const found = (res.body as { videos: { videoId: string; url: string }[] }).videos;
+    expect(found.map((video) => video.videoId)).toEqual([fitting]);
+
+    vi.mocked(fetchMetadata).mockResolvedValue({ title: "Rozhovor", durationSeconds: 3600 } as Awaited<
+      ReturnType<typeof fetchMetadata>
+    >);
+    const submitted = await web.call(cookie, "POST", "/api/videos", { url: found[0]!.url });
+    expect((submitted.body as { status: string }).status).toBe("confirm");
+  });
+
+  it("answers 502 when the search provider fails, and 400 for an unknown creator", async () => {
+    const { web, cookie } = await arrange("plus");
+    vi.mocked(searchVideos).mockRejectedValue(new Error("down"));
+    expect(await web.call(cookie, "GET", "/api/videos/search?lang=cs&q=hokej")).toEqual({
+      status: 502,
+      body: { code: "search_failed" },
+    });
+    expect((await web.call(cookie, "GET", "/api/videos/search?lang=cs&creator=nope")).status).toBe(400);
   });
 });

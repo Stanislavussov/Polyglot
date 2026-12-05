@@ -3,11 +3,14 @@ import {
   fetchMetadata,
   fetchTranscript,
   formatSegmentedTranscript,
+  searchVideos,
   TranscriptNotAvailableError,
 } from "@polyglot/adapter-youtube";
 import {
   buildQuotaPorts,
   checkVideoAllowance,
+  findVideos,
+  getVideoCreatorGroups,
   getVideoSuggestionsForLangs,
   logEvent,
   processVideo,
@@ -18,6 +21,7 @@ import {
   type TranscriptSource,
   type User,
   type VideoProcess,
+  type VideoSearchPort,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
@@ -41,6 +45,14 @@ const youtubeTranscripts: TranscriptSource = {
   },
   isPermanent: (error) => error instanceof TranscriptNotAvailableError,
 };
+
+// Looked up through the package export at call time so a test's module mock of it takes effect.
+const youtubeSearch: VideoSearchPort = { search: (query, lang) => searchVideos(query, lang) };
+
+const searchQuery = z.union([
+  z.object({ lang: z.string().min(2).max(8), creator: z.string().min(1).max(80) }),
+  z.object({ lang: z.string().min(2).max(8), q: z.string().trim().min(1).max(100) }),
+]);
 
 const submitBody = z.union([
   z.object({ url: z.string().trim().min(1).max(500) }),
@@ -88,6 +100,33 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
         title: s.title,
         channel: s.channel,
         flag: services.languageCache.getLangFlag(s.lang),
+      })),
+      // Per learning language, in the learner's order; a language with no creators is left out.
+      creators: (settings?.learningLangs ?? [])
+        .map((lang) => ({ lang, groups: getVideoCreatorGroups(lang) }))
+        .filter((entry) => entry.groups.length > 0),
+    };
+  });
+
+  app.get("/api/videos/search", async (request, reply) => {
+    const parsed = searchQuery.safeParse(request.query);
+    if (!parsed.success) return reply.status(400).send({ code: "invalid_request" });
+    const { lang } = parsed.data;
+    let found: Awaited<ReturnType<typeof findVideos>>;
+    try {
+      found = await findVideos(
+        youtubeSearch,
+        lang,
+        "creator" in parsed.data ? { creator: parsed.data.creator } : { query: parsed.data.q },
+      );
+    } catch {
+      return reply.status(502).send({ code: "search_failed" });
+    }
+    if (found === null) return reply.status(400).send({ code: "invalid_request" });
+    return {
+      videos: found.map((video) => ({
+        ...video,
+        url: `https://www.youtube.com/watch?v=${video.videoId}`,
       })),
     };
   });
