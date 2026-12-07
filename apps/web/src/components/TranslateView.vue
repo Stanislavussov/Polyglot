@@ -223,7 +223,7 @@
                 <DropdownMenuPortal>
                   <DropdownMenuContent align="end" :side-offset="8" :collision-padding="16" :class="MENU" @close-auto-focus.prevent>
                     <!-- First: a wrong meaning is the first thing to fix, and the model already offered the others. -->
-                    <CardSensesMenu :senses="card.senses" :disabled="busy || explore.retranslating" @pick="pickSense" />
+                    <ActionMenuItem v-if="sensesAction" :action="sensesAction" />
                     <ActionMenuItem v-for="action in explore.actions" :key="action.key" :action="action" />
                   </DropdownMenuContent>
                 </DropdownMenuPortal>
@@ -311,6 +311,15 @@
       />
     </div>
 
+    <CardSensesSheet
+      v-if="card"
+      :open="sensesOpen"
+      :word="card.sourceUsage?.headword ?? card.original"
+      :senses="card.senses"
+      :disabled="busy || explore?.retranslating"
+      @pick="onSensePicked"
+      @close="sensesOpen = false"
+    />
     <BottomSheet :open="historyOpen" @close="historyOpen = false">
       <template #title>{{ t("web.translate.recent") }}</template>
       <TranslateHistory :items="history" :key-of="historyKey" @open="openFromSheet" @forget="forget" @clear="clearHistory" />
@@ -324,7 +333,7 @@ import SaveToggle from "./word/SaveToggle.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { BookmarkPlus, History, Sparkles, Mic, Square, TriangleAlert } from "lucide-vue-next";
+import { BookmarkPlus, History, Mic, RefreshCw, Sparkles, Square, TriangleAlert } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -348,11 +357,11 @@ import { showsTranslation } from "../lib/card-reveal";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import type { Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
 import { startWavRecording, type WavRecording } from "../lib/wav-recorder";
-import { MENU } from "../lib/action-bar";
+import { type BarAction, MENU } from "../lib/action-bar";
 import { SAVE_BTN, type SaveState } from "../lib/save-button";
 import ActionMenuItem from "./ActionMenuItem.vue";
 import CardExplore from "./CardExplore.vue";
-import CardSensesMenu from "./CardSensesMenu.vue";
+import CardSensesSheet from "./CardSensesSheet.vue";
 import ComposerCard from "./ComposerCard.vue";
 import VoiceWave from "./VoiceWave.vue";
 import StreamText from "./StreamText.vue";
@@ -402,6 +411,13 @@ const result = ref<TranslateResult | null>(null);
 const preview = ref<TranslateResult | null>(null);
 const pending = computed(() => busy.value && preview.value !== null);
 const card = computed(() => (busy.value ? preview.value : result.value));
+const sensesOpen = ref(false);
+// First in the card's menu: a wrong meaning is the first thing to fix, and the model already offered the others.
+const sensesAction = computed<BarAction | null>(() =>
+  (card.value?.senses?.items.length ?? 0) > 1
+    ? { key: "senses", label: t("web.translate.otherSenses"), icon: RefreshCw, hue: "green", onSelect: () => (sensesOpen.value = true) }
+    : null,
+);
 const errorKey = ref<string | null>(null);
 const errorParams = ref<Record<string, string | number>>({});
 const languageQuestion = ref<{ text: string; kind: "ambiguous" | "unrecognized"; languages: string[] } | null>(null);
@@ -684,6 +700,11 @@ function pick(option: ClarificationOption): void {
   } else {
     void answer(pending.text, { sourceLang, context: `${option.label ?? option.value}: ${option.value}` });
   }
+}
+
+function onSensePicked(anchor: string): void {
+  sensesOpen.value = false;
+  pickSense(anchor);
 }
 
 /** A meaning picked on the card: the same word again, made for that sense, in the language the card was in. */
