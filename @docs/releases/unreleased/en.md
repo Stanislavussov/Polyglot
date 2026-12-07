@@ -131,6 +131,6 @@
 - Picked words now play their sound, look just like a translation card, and the Save button turns into Remove with a short confirmation.
 - The app has fresh colours: every section now has its own colour, so Translate, Dictionary, Review, Learn and Progress are easy to tell apart, in light and dark mode.
 - The Learn page got a makeover: every mode has its own colour and icon, and a one-line explanation of what it does.
-- When a word really has meanings worth telling apart, they now open from one small button under it, each explained in every language on your card.
+- A small button under a word now shows it from every side — its other meanings, slang, figurative uses and how it can sound rude or affectionate — each explained in every language on your card, and it shows up for many more words.
 - Switching a card to another meaning of the word is free for everyone: pick it from the list under the word instead of the old “Other meaning” button.
 - On the Videos page you can now pick a popular podcaster, streamer or journalist in the language you're learning — or search for anything — and learn phrases from their full-length videos.

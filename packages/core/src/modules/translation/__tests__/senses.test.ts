@@ -48,10 +48,12 @@ describe("normalizeSenses", () => {
     expect(result?.items).toEqual([money, river]);
   });
 
-  it("drops a meaning that translates just like the card's own, since picking it changes nothing", () => {
-    const sameWords = { anchor: "a bank building", labels: { en: "the building", ru: "Банк", cs: "banka" } };
-    expect(normalizeSenses([money, sameWords, river], money.anchor, langs)?.items).toEqual([money, river]);
-    expect(normalizeSenses([money, sameWords], money.anchor, langs)).toBeUndefined();
+  it("keeps a slang or figurative side even when it translates like the card's own", () => {
+    const slang = {
+      anchor: "a reliable source of money (slang)",
+      labels: { en: "slang: cash cow", ru: "банк", cs: "banka" },
+    };
+    expect(normalizeSenses([money, slang, river], money.anchor, langs)?.items).toEqual([money, slang, river]);
   });
 
   it("keeps only the card's languages, trimmed", () => {

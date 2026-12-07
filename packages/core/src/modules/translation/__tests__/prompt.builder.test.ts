@@ -614,7 +614,7 @@ describe("sense anchor", () => {
     expect(word).not.toContain("return one item by default");
   });
 
-  it("offers another meaning only when it is common and translates differently", () => {
+  it("shows the word from every side a learner meets: meanings, slang, figurative uses, connotations", () => {
     const prompt = buildMetadataPrompt({
       text: "bank",
       sourceLang: "en",
@@ -623,9 +623,13 @@ describe("sense anchor", () => {
       offerSenses: true,
       inputType: "word",
     });
-    expect(prompt).toContain("common in everyday or general use today");
-    expect(prompt).toContain('its translation into at least one of "ru" (Russian), "cs" (Czech) is a DIFFERENT word');
-    expect(prompt).toContain("Usually that leaves one item");
+    expect(prompt).toContain("List EVERY other side of the word in ordinary use");
+    expect(prompt).toContain("slang or informal use");
+    expect(prompt).toContain("figurative use");
+    expect(prompt).toContain("connotation");
+    expect(prompt).not.toContain("translates the same in every one of");
+    expect(prompt).not.toContain("Usually that leaves one item");
+    expect(prompt).not.toContain("earn its place");
   });
 
   it("asks a sentence for no meanings to pick from", () => {

@@ -479,16 +479,18 @@ function buildSensesRule(text: string, sourceLang: string, langs: readonly strin
   const sourceName = getLanguageName(sourceLang);
   const others = langs.filter((lang) => lang !== sourceLang).map((lang) => `"${lang}" (${getLanguageName(lang)})`);
   return `
-- Include top-level "senses": the meanings of "${text}" a learner could pick to re-translate the card. The list exists ONLY to fix a wrong guess, so it must stay short and every extra item must earn its place.
+- Include top-level "senses": the sides of "${text}" a learner should know to really understand it — its different meanings, and also how people use it beyond its plain meaning. A learner opens the list to see the word from every side and picks one to re-translate the card for it.
   * The item for the card's own sense MUST be in the list, with "anchor" equal to "primarySense" exactly.
-  * Add another meaning ONLY when ALL of these hold:
-    - it is common in everyday or general use today — a meaning a learner who typed "${text}" could well have meant (no technical, regional, archaic, rare or invented senses unless "${text}" is mainly known for them);
-    - it is clearly a different meaning, not a near-synonym, register, nuance, grammatical form or part of speech of the same idea;
-    - its translation into at least one of ${others.join(", ")} is a DIFFERENT word or phrase from the card's sense. A meaning that translates the same in every one of these languages is useless to pick — leave it out.
-  * Usually that leaves one item. Two or three when "${text}" is genuinely ambiguous; never more than ${MAX_SENSES}. Order: the card's sense first, then by how common each meaning is.
+  * List EVERY other side of the word in ordinary use, each as its own item:
+    - another meaning;
+    - a slang or informal use;
+    - a figurative use;
+    - a use with a strong connotation that changes how it lands (rude, ironic, affectionate, pejorative).
+  * Leave out archaic, obsolete, very rare or narrowly technical senses, and plain near-synonyms or grammatical forms of the same idea.
+  * Return only the one item when "${text}" really has a single side worth knowing. Never more than ${MAX_SENSES}. Order: the card's sense first, then by how often learners meet each one.
   * "anchor": an English descriptor in the same style as "primarySense", naming that one sense.
   * "labels": an object with exactly these keys: "${sourceLang}", ${others.join(", ")}. Each value is 1-4 words.
-  * "labels"."${sourceLang}" (${sourceName}, the language "${text}" is written in): a short hint that tells this sense apart (a context, a domain, a typical partner word) — never "${text}" itself.
+  * "labels"."${sourceLang}" (${sourceName}, the language "${text}" is written in): a short hint that tells this sense apart (a context, a domain, a typical partner word; for slang, a figurative use or a connotation, start with that word: "slang: …") — never "${text}" itself.
   * Every other label: the word or phrase in that language that translates THIS sense.${
     phrase
       ? `
