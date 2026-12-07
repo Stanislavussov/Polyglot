@@ -222,6 +222,8 @@
                 </DropdownMenuTrigger>
                 <DropdownMenuPortal>
                   <DropdownMenuContent align="end" :side-offset="8" :collision-padding="16" :class="MENU" @close-auto-focus.prevent>
+                    <!-- First: a wrong meaning is the first thing to fix, and the model already offered the others. -->
+                    <CardSensesMenu :senses="card.senses" :disabled="busy || explore.retranslating" @pick="pickSense" />
                     <ActionMenuItem v-for="action in explore.actions" :key="action.key" :action="action" />
                   </DropdownMenuContent>
                 </DropdownMenuPortal>
@@ -235,12 +237,6 @@
                 {{ synonym }}
               </li>
             </ul>
-            <!-- With the word, above any translation: which meaning this card is about decides everything below it. -->
-            <CardSenses
-              :senses="card.senses"
-              :disabled="busy || explore?.retranslating"
-              @pick="pickSense"
-            />
             <TranslationBlock
               v-if="leadNative && !explore?.retranslating"
               :key="`${resultSeq}:${leadNative.lang}`"
@@ -356,7 +352,7 @@ import { MENU } from "../lib/action-bar";
 import { SAVE_BTN, type SaveState } from "../lib/save-button";
 import ActionMenuItem from "./ActionMenuItem.vue";
 import CardExplore from "./CardExplore.vue";
-import CardSenses from "./CardSenses.vue";
+import CardSensesMenu from "./CardSensesMenu.vue";
 import ComposerCard from "./ComposerCard.vue";
 import VoiceWave from "./VoiceWave.vue";
 import StreamText from "./StreamText.vue";
