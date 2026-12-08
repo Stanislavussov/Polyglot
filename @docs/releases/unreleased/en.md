@@ -134,3 +134,4 @@
 - “Other meanings” in a card's ✨ menu now shows the word from every side — its other meanings, slang, figurative uses and how it can sound rude or affectionate — in a list that slides up, each explained in every language on your card; tap one and the card switches to it, and it shows up for many more words.
 - Switching a card to another meaning of the word is free for everyone.
 - On the Videos page you can now pick a popular podcaster, streamer or journalist in the language you're learning — or search for anything — and learn phrases from their full-length videos.
+- Polyglot is now a real app: install it from Settings, open it instantly from your home screen even without internet, share a word to it from any app to translate it, and get a gentle “Update” button when a new version is ready.

@@ -94,6 +94,17 @@
           </button>
         </div>
       </div>
+      <div v-if="updateReady || offline" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
+        <div v-if="updateReady" class="flex flex-wrap items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
+          <RefreshCw class="size-5 shrink-0" aria-hidden="true" />
+          <span class="min-w-0 flex-1">{{ t("web.pwa.updateText") }}</span>
+          <button type="button" class="btn-primary" @click="applyUpdate">{{ t("web.pwa.updateButton") }}</button>
+        </div>
+        <p v-else role="status" class="flex items-center gap-2 rounded-2xl bg-surface-muted px-4 py-3 text-sm text-ink-muted">
+          <WifiOff class="size-5 shrink-0" aria-hidden="true" />
+          <span class="min-w-0 flex-1">{{ t("web.pwa.offline") }}</span>
+        </p>
+      </div>
       <div v-if="pushOffer || pushSwitched" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
         <div v-if="pushOffer" class="flex flex-wrap items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
           <span class="min-w-0 flex-1">{{ t("web.push.bannerText") }}</span>
@@ -122,7 +133,7 @@
 
 <script setup lang="ts">
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
-import { Menu, PanelLeft, X } from "lucide-vue-next";
+import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
@@ -136,10 +147,10 @@ import {
   offerDismissed,
   pushPermission,
   pushSupported,
-  registerServiceWorker,
   subscribeThisDevice,
   switchNoticeShown,
 } from "../lib/push";
+import { applyUpdate, offline, registerServiceWorker, updateReady } from "../lib/pwa-runtime";
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName, ProgressGoal } from "../lib/types";
 import { useProgressBar } from "../lib/use-progress-bar";
@@ -281,7 +292,7 @@ onMounted(async () => {
     }
   }
   ready.value = true;
-  registerServiceWorker();
+  void registerServiceWorker();
   void autoSwitchToApp();
 });
 

@@ -1,7 +1,103 @@
-// Push-only service worker: no fetch handler, so it never serves stale pages.
+// The app shell (every page and its scripts) is precached per build, so the installed app opens
+// instantly and offline. The API is never cached: answers are personal and must stay fresh.
 
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+// Replaced at build by scripts/service-worker.ts with { version, precache }; null in dev,
+// where caching would serve stale Vite modules, so the worker then only handles push.
+const BUILD = null;
+
+const SHELL_PREFIX = "shell-";
+const SHELL = BUILD ? `${SHELL_PREFIX}${BUILD.version}` : null;
+// Content-hashed files (flags, fonts) never change under one URL, so they outlive a version.
+const RUNTIME = "runtime-v1";
+const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
+
+self.addEventListener("install", (event) => {
+  if (!SHELL) return;
+  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(BUILD.precache)));
+  // No skipWaiting here: an open page may still load chunks of its own version. The page
+  // offers "Update" and sends SKIP_WAITING; closing every window updates too.
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(
+        names.filter((name) => name.startsWith(SHELL_PREFIX) && name !== SHELL).map((name) => caches.delete(name)),
+      );
+      await self.clients.claim();
+    })(),
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
+
+/** Which strategy answers a request; null leaves it to the network untouched. */
+function strategyFor(request) {
+  if (!SHELL || request.method !== "GET") return null;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return FONT_HOSTS.includes(url.hostname) ? "runtime" : null;
+  if (url.pathname.startsWith("/api/") || url.pathname === "/sw.js") return null;
+  if (request.mode === "navigate") return "page";
+  if (url.pathname.startsWith("/_astro/")) return "immutable";
+  return "runtime";
+}
+
+// Astro writes /translate/index.html; a link may say /translate or /translate/?q=word.
+function pageKey(url) {
+  const path = url.pathname.endsWith("/") || url.pathname.includes(".") ? url.pathname : `${url.pathname}/`;
+  return new URL(path, self.location.origin).href;
+}
+
+async function page(request) {
+  const shell = await caches.open(SHELL);
+  const cached = await shell.match(pageKey(new URL(request.url)));
+  if (cached) return cached;
+  try {
+    return await fetch(request);
+  } catch (error) {
+    // Offline on a path the build never made: the root page sends the learner on to Translate.
+    const root = await shell.match(new URL("/", self.location.origin).href);
+    if (root) return root;
+    throw error;
+  }
+}
+
+async function immutable(request) {
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) {
+    const runtime = await caches.open(RUNTIME);
+    await runtime.put(request, response.clone());
+  }
+  return response;
+}
+
+// Serves the saved copy at once and refreshes it behind the scenes (icons, manifest, fonts).
+async function runtime(request, event) {
+  const cache = await caches.open(RUNTIME);
+  const cached = await cache.match(request);
+  const fresh = fetch(request).then(async (response) => {
+    // Opaque (status 0) is how a no-cors font stylesheet arrives; it is still the right bytes.
+    if (response.ok || response.type === "opaque") await cache.put(request, response.clone());
+    return response;
+  });
+  if (cached) {
+    event.waitUntil(fresh.catch(() => undefined));
+    return cached;
+  }
+  return fresh;
+}
+
+self.addEventListener("fetch", (event) => {
+  const strategy = strategyFor(event.request);
+  if (strategy === "page") event.respondWith(page(event.request));
+  else if (strategy === "immutable") event.respondWith(immutable(event.request));
+  else if (strategy === "runtime") event.respondWith(runtime(event.request, event));
+});
 
 self.addEventListener("push", (event) => {
   let message = {};
