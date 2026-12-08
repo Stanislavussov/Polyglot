@@ -243,7 +243,10 @@ export const api = {
   },
   progress: () => request<Progress>("GET", "/progress"),
   progressGoal: () => request<ProgressGoal>("GET", "/progress/goal"),
-  reviewNext: () => request<ReviewState>("GET", "/review/next"),
+  // `seen`: the words this session already showed, so the server neither repeats one nor runs forever.
+  reviewNext: (seen: readonly number[]) =>
+    request<ReviewState>("GET", seen.length > 0 ? `/review/next?seen=${seen.join(",")}` : "/review/next"),
   reviewCard: (entryId: number) => request<ReviewState>("GET", `/review/card/${entryId}`),
-  rate: (entryId: number, rating: Rating) => request<ReviewState>("POST", `/review/${entryId}`, { rating }),
+  rate: (entryId: number, rating: Rating, seen: readonly number[]) =>
+    request<ReviewState>("POST", `/review/${entryId}`, { rating, seen }),
 };

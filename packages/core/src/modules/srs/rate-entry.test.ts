@@ -40,4 +40,18 @@ describe("rateEntry", () => {
     expect(written?.size).toBe(0);
     expect(p.vocabulary.updateSrsState).not.toHaveBeenCalled();
   });
+
+  it("keeps the word's grade when a practice-ahead rating changes nothing, so a starred word stays starred", async () => {
+    const p = ports(true, [{ translationId: 10, srsDueDate: new Date("2026-12-01T00:00:00Z") }]);
+    const written = await rateEntry(p, 1, 9, "easy", "web", {}, NOW);
+    expect(written?.size).toBe(0);
+    expect(p.vocabulary.setDifficulty).not.toHaveBeenCalled();
+    expect(p.reviews.logReview).toHaveBeenCalledWith(1, 9, "web");
+  });
+
+  it("still grades a practice-ahead word rated hard, because that rating pulls it closer", async () => {
+    const p = ports(true, [{ translationId: 10, srsDueDate: new Date("2026-12-01T00:00:00Z") }]);
+    await rateEntry(p, 1, 9, "hard", "web", {}, NOW);
+    expect(p.vocabulary.setDifficulty).toHaveBeenCalledWith(9, 1, "hard");
+  });
 });

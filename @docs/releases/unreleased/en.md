@@ -135,3 +135,8 @@
 - Switching a card to another meaning of the word is free for everyone.
 - On the Videos page you can now pick a popular podcaster, streamer or journalist in the language you're learning — or search for anything — and learn phrases from their full-length videos.
 - Polyglot is now a real app: install it from Settings, open it instantly from your home screen even without internet, share a word to it from any app to translate it, and get a gentle “Update” button when a new version is ready.
+- Review on the website no longer shows the same word over and over: each round goes through your words once and then tells you you're done.
+- With no saved words yet, Review now shows how to add your first one instead of telling you to come back later.
+- The “to review” number now counts words, not every language a word is saved in.
+- Practising a word ahead of time no longer takes away its “more often” star.
+- On a computer, press Space to show the answer and 1–4 to rate it; if something goes wrong, a “Try again” button brings the card back.

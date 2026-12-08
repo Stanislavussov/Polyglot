@@ -213,7 +213,7 @@ export interface VocabularyRepository {
   findAheadForSrs(userId: number, now: Date, limit: number): Promise<SrsDueVocabularyCard[]>;
   /** Translations at or past the "stuck" SRS interval — the counter behind `mature` (momentum §3.10). */
   countMatureTranslations(userId: number, minInterval: number): Promise<number>;
-  /** `findDueForSrs`'s predicate without materialising the cards. */
+  /** Words (entries) with at least one row matching `findDueForSrs`'s predicate. */
   countDueForSrs(userId: number, now: Date): Promise<number>;
   updateSrsState(translationId: number, state: UpdateSrsStateInput): Promise<void>;
   /** Live SRS rows of one owned entry — a rating grades the word, so every language row is rescheduled. */

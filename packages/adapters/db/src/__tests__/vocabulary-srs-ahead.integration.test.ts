@@ -98,3 +98,39 @@ describe("review card queries skip unverified words (integration)", () => {
     expect(await vocabularyRepository.findEntrySrsCard(userId, dueGuess)).toBeNull();
   });
 });
+
+describe("vocabularyRepository.countDueForSrs (integration)", () => {
+  it("counts due words, not language rows: a word due in two languages is one card", async () => {
+    const userId = await freshUserId();
+    const de = await langId("de");
+    const ru = await langId("ru");
+    const en = await langId("en");
+    const due = new Date(NOW.getTime() - DAY_MS);
+
+    const twoLangs = await vocabularyRepository.create(userId, {
+      original: "Brücke",
+      sourceLangId: de,
+      inputType: "word",
+      translations: [
+        { targetLangId: ru, text: "мост", details: { synonyms: [], examples: [] } },
+        { targetLangId: en, text: "bridge", details: { synonyms: [], examples: [] } },
+      ],
+    });
+    const oneLang = await vocabularyRepository.create(userId, {
+      original: "Haus",
+      sourceLangId: de,
+      inputType: "word",
+      translations: [{ targetLangId: ru, text: "дом", details: { synonyms: [], examples: [] } }],
+    });
+    for (const translation of [...twoLangs.translations, ...oneLang.translations]) {
+      await vocabularyRepository.updateSrsState(translation.id, {
+        easeFactor: 2.5,
+        interval: 1,
+        dueDate: due,
+        reviewCount: 1,
+      });
+    }
+
+    expect(await vocabularyRepository.countDueForSrs(userId, NOW)).toBe(2);
+  });
+});

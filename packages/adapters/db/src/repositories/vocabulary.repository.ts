@@ -20,6 +20,7 @@ import {
   and,
   asc,
   count,
+  countDistinct,
   desc,
   eq,
   exists,
@@ -677,8 +678,9 @@ export const vocabularyRepository = {
 
   async countDueForSrs(userId: number, now: Date): Promise<number> {
     const db = getDb();
+    // Per entry: one rating reschedules every language row, so a word due in three languages is one card.
     const result = await db
-      .select({ value: count() })
+      .select({ value: countDistinct(vocabularyTranslations.entryId) })
       .from(vocabularyTranslations)
       .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
       .where(dueForSrsFilter(userId, now));
