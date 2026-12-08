@@ -491,7 +491,7 @@ function buildSensesRule(text: string, langs: readonly string[], phrase: boolean
   * Return only the one item when "${text}" really has a single side worth knowing. Never more than ${MAX_SENSES}. Order: the card's sense first, then by how often learners meet each one.
   * "anchor": an English descriptor in the same style as "primarySense", naming that one sense.
   * "labels": an object with exactly these keys: ${keys}.
-  * "labels"."${explainLang}" (${explainName}, the learner's own language): explain this meaning so a learner who reads only ${explainName} understands it at once — the meaning in 1-4 words of ${explainName}, plus a context if the words alone are ambiguous. Never just "${text}" itself. For slang, a figurative use or a connotation, it ends with that kind in parentheses, in ${explainName}: e.g. "крутой, классный (сленг)" for Russian.${
+  * "labels"."${explainLang}" (${explainName}, the learner's own language): explain this meaning so a learner who reads only ${explainName} understands it at once — the meaning in 1-4 words of ${explainName}, plus a context if the words alone are ambiguous. Never just "${text}" itself. For slang, a figurative use or a connotation, it ends with that kind in parentheses, in ${explainName}: e.g. "крутой, классный (сленг)" or "тупой, упрямый человек (разг., неодобр.)" for Russian. The meaning always comes first — never the kind of use alone ("разговорное, неодобрительное" says nothing about what the word means).${
     translated.length > 0
       ? `
   * Every other label (${translated.map((lang) => getLanguageName(lang)).join(", ")}): the word or phrase (1-4 words) in that language that translates THIS sense.`
