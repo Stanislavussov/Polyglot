@@ -168,6 +168,9 @@ export interface EntryDetail {
   difficulty: "hard" | "normal" | "easy" | null;
   sourceUsage: TranslateResult["sourceUsage"];
   details: EntryDetailTarget[];
+  /** The saved word history, once asked; null until then. */
+  etymology: string | null;
+  etymologyEligible: boolean;
 }
 
 export type DictionarySort = "recent" | "alpha";

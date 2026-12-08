@@ -7,7 +7,7 @@
     :disabled="pending"
     :title="t(state === 'removed' ? 'web.translate.undo' : 'web.translate.save')"
     :aria-label="t(state === 'removed' ? 'web.translate.undo' : 'web.translate.save')"
-    @click="emit(state === 'removed' ? 'restore' : 'save')"
+    @click="state === 'removed' ? emit('restore') : emit('save')"
   >
     <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" /><span class="hidden sm:inline">{{ t("web.translate.save") }}</span>
   </button>
