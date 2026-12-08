@@ -4,7 +4,6 @@
       <section class="card px-6 py-8 text-center sm:px-8 sm:py-10" aria-labelledby="login-title">
         <MonsterMark class="mx-auto size-14" />
         <h1 id="login-title" class="mt-6 text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
-        <p class="mt-2 text-base text-ink-muted">{{ t("web.login.subtitle") }}</p>
 
         <div class="mt-8">
           <button v-if="devLogin" type="button" class="btn-primary w-full" @click="enter(() => api.devLogin())">
@@ -42,7 +41,6 @@
           <p v-else-if="config && config.botId !== null" class="text-sm text-ink-muted">{{ t("web.login.botHint") }}</p>
         </div>
       </section>
-      <p class="mt-6 px-2 text-center text-sm text-ink-muted">{{ t("web.login.privacy") }}</p>
     </div>
   </main>
 </template>
