@@ -1,8 +1,16 @@
-import type { MomentumEventKind, PlanDays, ProductEvent, TranslateOutput } from "@polyglot/core";
+import type {
+  IssueArea,
+  MomentumEventKind,
+  PlanDays,
+  ProductEvent,
+  ScreenshotMime,
+  TranslateOutput,
+} from "@polyglot/core";
 import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  customType,
   date,
   doublePrecision,
   index,
@@ -567,6 +575,8 @@ export const reportedIssues = pgTable(
       .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
     type: text("type").$type<IssueType>().notNull(),
+    /** The product area the reporter picked; null for reports from the bot, which does not ask. */
+    area: text("area").$type<IssueArea>(),
     description: text("description").notNull(),
     status: text("status").$type<IssueStatus>().default("open").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -576,6 +586,20 @@ export const reportedIssues = pgTable(
 );
 
 export type ReportedIssue = typeof reportedIssues.$inferSelect;
+
+const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({ dataType: () => "bytea" });
+
+// A table of its own so listing reports never reads the pictures; the project has no object
+// storage, and a report carries at most one screenshot of a few megabytes.
+export const reportedIssueScreenshots = pgTable("reported_issue_screenshots", {
+  issueId: integer("issue_id")
+    .primaryKey()
+    .references(() => reportedIssues.id, { onDelete: "cascade" }),
+  /** Sniffed from the bytes on upload, never taken from the client: the admin panel serves it back. */
+  mime: text("mime").$type<ScreenshotMime>().notNull(),
+  data: bytea("data").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
 
 // ─────────────────────────────────────────────
 // Web Push subscriptions — one row per installed web app (browser/device).

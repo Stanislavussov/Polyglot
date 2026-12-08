@@ -24,7 +24,8 @@ export default defineConfig({
       directives: [
         "default-src 'self'",
         `connect-src 'self' ${apiOrigin}`,
-        "img-src 'self' data:",
+        // blob: shows a report's screenshot, fetched with the session cookie and handed to <img> as an object URL.
+        "img-src 'self' data: blob:",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

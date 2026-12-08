@@ -1,26 +1,49 @@
-import { logger } from "@polyglot/core";
+import {
+  checkScreenshot,
+  ISSUE_AREAS,
+  ISSUE_DESCRIPTION_MAX_LENGTH,
+  ISSUE_SCREENSHOT_MAX_BYTES,
+  type IssueScreenshot,
+  logger,
+} from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 
-/** The bot's report dialog limit (`MAX_DESCRIPTION_LENGTH`), so both channels accept the same reports. */
-const MAX_DESCRIPTION_LENGTH = 1000;
+// base64 grows a file by a third; the rest is room for the JSON around it.
+const BODY_LIMIT = Math.ceil((ISSUE_SCREENSHOT_MAX_BYTES * 4) / 3) + 64 * 1024;
 
 const bodySchema = z
   .object({
     type: z.enum(["bug", "suggestion", "other"]),
-    description: z.string().trim().min(1).max(MAX_DESCRIPTION_LENGTH),
+    // Optional so a page loaded before the area picker shipped can still send its report.
+    area: z.enum(ISSUE_AREAS).optional(),
+    description: z.string().trim().min(1).max(ISSUE_DESCRIPTION_MAX_LENGTH),
+    screenshot: z.string().min(1).max(BODY_LIMIT).optional(),
   })
   .strict();
 
 // Lands in the same table as the bot's /report-issue, where the admin panel reads it.
 export function reportRoutes(app: FastifyInstance, services: WebServices): void {
-  app.post("/api/report", async (request, reply) => {
+  // Each report may carry megabytes into the database, so a loop cannot be allowed to fill it.
+  const limits = { bodyLimit: BODY_LIMIT, config: { rateLimit: { max: 10, timeWindow: "1 hour" } } };
+  app.post("/api/report", limits, async (request, reply) => {
     const parsed = bodySchema.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ code: "invalid_report" });
+    const { type, area, description, screenshot } = parsed.data;
+    let picture: IssueScreenshot | undefined;
+    if (screenshot) {
+      const bytes = new Uint8Array(Buffer.from(screenshot, "base64"));
+      const check = checkScreenshot(bytes);
+      if (!check.ok) return reply.status(400).send({ code: "invalid_screenshot", reason: check.reason });
+      picture = { mime: check.mime, bytes };
+    }
     const userId = request.learner.id;
-    await services.reportedIssueRepository.create(userId, parsed.data.type, parsed.data.description);
-    logger.info({ userId, type: parsed.data.type, channel: "web" }, "User submitted a report");
+    await services.reportedIssueRepository.create(userId, type, description, {
+      ...(area ? { area } : {}),
+      ...(picture ? { screenshot: picture } : {}),
+    });
+    logger.info({ userId, type, area, screenshot: picture !== undefined, channel: "web" }, "User submitted a report");
     return reply.status(204).send();
   });
 }

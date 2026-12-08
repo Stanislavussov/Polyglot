@@ -45,6 +45,20 @@ export async function reportedIssueRoutes(app: FastifyInstance) {
     return reportedIssueRepository.list(filters);
   });
 
+  app.get("/reported-issues/:id/screenshot", async (request: FastifyRequest, reply: FastifyReply) => {
+    const params = updateIssueParamsSchema.safeParse(request.params);
+    if (!params.success) return reply.status(400).send({ error: "Invalid request" });
+    const screenshot = await reportedIssueRepository.getScreenshot(params.data.id);
+    if (!screenshot) return reply.status(404).send({ error: "Screenshot not found" });
+    // User-supplied bytes: never let a browser treat them as anything but the picture they were checked to be.
+    return reply
+      .type(screenshot.mime)
+      .header("x-content-type-options", "nosniff")
+      .header("content-security-policy", "default-src 'none'; sandbox")
+      .header("cache-control", "private, max-age=3600")
+      .send(Buffer.from(screenshot.data));
+  });
+
   app.put("/reported-issues/:id/status", async (request: FastifyRequest, reply: FastifyReply) => {
     const paramsResult = updateIssueParamsSchema.safeParse(request.params);
     const bodyResult = updateIssueBodySchema.safeParse(request.body);

@@ -193,8 +193,49 @@ describe("web issue report", () => {
 
   it("refuses an empty or over-long report", async () => {
     const { web, cookie } = await arrange();
-    for (const description of ["   ", "x".repeat(1001)]) {
+    for (const description of ["   ", "x".repeat(4001)]) {
       expect((await web.call(cookie, "POST", "/api/report", { type: "bug", description })).status).toBe(400);
     }
   });
+
+  it("keeps a detailed report with the area the reporter picked and their screenshot", async () => {
+    const { web, cookie, userId } = await arrange();
+    const steps = `Open a saved word, tap play.\n${"Nothing is heard. ".repeat(100)}`;
+
+    const res = await web.call(cookie, "POST", "/api/report", {
+      type: "bug",
+      area: "dictionary",
+      description: steps,
+      screenshot: Buffer.from(PNG).toString("base64"),
+    });
+
+    expect(res.status).toBe(204);
+    const [issue] = await reportedIssueRepository.findByUser(userId);
+    expect(issue).toMatchObject({ type: "bug", area: "dictionary", description: steps.trim() });
+    const stored = await reportedIssueRepository.getScreenshot(issue!.id);
+    expect(stored?.mime).toBe("image/png");
+    expect(Buffer.from(stored!.data).equals(Buffer.from(PNG))).toBe(true);
+  });
+
+  it("refuses an unknown area and a screenshot that is not a picture, storing nothing", async () => {
+    const { web, cookie, userId } = await arrange();
+
+    const unknownArea = await web.call(cookie, "POST", "/api/report", {
+      type: "bug",
+      area: "kitchen",
+      description: "Broken",
+    });
+    const notAPicture = await web.call(cookie, "POST", "/api/report", {
+      type: "bug",
+      area: "translation",
+      description: "Broken",
+      screenshot: Buffer.from("<svg onload=alert(1)>").toString("base64"),
+    });
+
+    expect(unknownArea.status).toBe(400);
+    expect(notAPicture).toMatchObject({ status: 400, body: { code: "invalid_screenshot" } });
+    expect(await reportedIssueRepository.findByUser(userId)).toEqual([]);
+  });
 });
+
+const PNG = Uint8Array.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 0x49, 0x48, 0x44, 0x52]);

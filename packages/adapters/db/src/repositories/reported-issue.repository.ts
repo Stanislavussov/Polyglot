@@ -1,9 +1,10 @@
+import type { IssueArea, IssueReportExtras, ScreenshotMime } from "@polyglot/core";
 import type { SQL } from "drizzle-orm";
 import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { escapeLikePattern } from "../like-escape.js";
 import type { IssueStatus, IssueType, ReportedIssue } from "../schema.js";
-import { reportedIssues, users } from "../schema.js";
+import { reportedIssueScreenshots, reportedIssues, users } from "../schema.js";
 
 export interface ReportedIssueListFilters {
   page: number;
@@ -16,10 +17,12 @@ export interface ReportedIssueListItem {
   id: number;
   userId: number;
   type: IssueType;
+  area: IssueArea | null;
   description: string;
   status: IssueStatus;
   createdAt: Date;
   updatedAt: Date;
+  hasScreenshot: boolean;
   user: {
     id: number;
     telegramId: number | null;
@@ -59,10 +62,36 @@ function buildListWhere(filters: ReportedIssueListFilters): SQL | undefined {
 }
 
 export const reportedIssueRepository = {
-  async create(userId: number, type: IssueType, description: string): Promise<ReportedIssue> {
+  async create(
+    userId: number,
+    type: IssueType,
+    description: string,
+    extras: IssueReportExtras = {},
+  ): Promise<ReportedIssue> {
     const db = getDb();
-    const rows = await db.insert(reportedIssues).values({ userId, type, description }).returning();
-    return rows[0]!;
+    const values = { userId, type, description, ...(extras.area ? { area: extras.area } : {}) };
+    const screenshot = extras.screenshot;
+    if (!screenshot) {
+      const rows = await db.insert(reportedIssues).values(values).returning();
+      return rows[0]!;
+    }
+    // One transaction: a report never lands without the picture its text refers to.
+    return db.transaction(async (tx) => {
+      const issue = (await tx.insert(reportedIssues).values(values).returning())[0]!;
+      await tx
+        .insert(reportedIssueScreenshots)
+        .values({ issueId: issue.id, mime: screenshot.mime, data: screenshot.bytes });
+      return issue;
+    });
+  },
+
+  async getScreenshot(issueId: number): Promise<{ mime: ScreenshotMime; data: Uint8Array } | null> {
+    const db = getDb();
+    const rows = await db
+      .select({ mime: reportedIssueScreenshots.mime, data: reportedIssueScreenshots.data })
+      .from(reportedIssueScreenshots)
+      .where(eq(reportedIssueScreenshots.issueId, issueId));
+    return rows[0] ?? null;
   },
 
   async findByUser(userId: number): Promise<ReportedIssue[]> {
@@ -93,10 +122,12 @@ export const reportedIssueRepository = {
         id: reportedIssues.id,
         userId: reportedIssues.userId,
         type: reportedIssues.type,
+        area: reportedIssues.area,
         description: reportedIssues.description,
         status: reportedIssues.status,
         createdAt: reportedIssues.createdAt,
         updatedAt: reportedIssues.updatedAt,
+        hasScreenshot: sql<boolean>`exists (select 1 from ${reportedIssueScreenshots} where ${reportedIssueScreenshots.issueId} = ${reportedIssues.id})`,
         user: {
           id: users.id,
           telegramId: users.telegramId,

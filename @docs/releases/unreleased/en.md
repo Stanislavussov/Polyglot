@@ -149,3 +149,4 @@
 - The little monster that shows while a page loads is now easy to see in the dark theme too.
 
 - “My videos” got a cleaner look: each video is its own card with its length and a clear Open button, and the section only appears once you have a video.
+- On the website, Settings now has a Feedback form: pick what your message is about, describe it in as much detail as you like and attach a screenshot.

@@ -18,7 +18,13 @@ export type {
   OnboardingDemoCardRepository,
   UpsertOnboardingDemoCardInput,
 } from "./onboarding-demo-card.repository.js";
-export type { IssueType, ReportedIssue, ReportedIssueRepository } from "./reported-issue.repository.js";
+export type {
+  IssueReportExtras,
+  IssueScreenshot,
+  IssueType,
+  ReportedIssue,
+  ReportedIssueRepository,
+} from "./reported-issue.repository.js";
 export type { RecordRequestTimingInput, RequestTimingRepository } from "./request-timing.repository.js";
 export type { TranslationRequestRepository } from "./translation-request.repository.js";
 export type { TranslationTemplateRepository } from "./translation-template.repository.js";
