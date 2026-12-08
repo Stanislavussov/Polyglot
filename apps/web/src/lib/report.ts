@@ -13,9 +13,14 @@ export const ISSUE_AREAS: IssueArea[] = [
 ];
 export const MAX_DESCRIPTION_LENGTH = 4000;
 const MAX_SCREENSHOT_BYTES = 3 * 1024 * 1024;
-// Sharp enough to read any text on a desktop screenshot, small enough to stay under the byte limit as JPEG.
-const MAX_EDGE = 2560;
 const SENDABLE = ["image/png", "image/jpeg", "image/webp"];
+// Tried in order until one is light enough. A full-HD long edge keeps every UI label readable;
+// the second step is for photos of a screen, which stay heavy at the first one.
+const COMPRESSION_STEPS = [
+  { maxEdge: 1920, quality: 0.8 },
+  { maxEdge: 1280, quality: 0.6 },
+];
+const GOOD_ENOUGH_BYTES = 400 * 1024;
 
 export function fitWithin(width: number, height: number, maxEdge: number): { width: number; height: number } {
   const scale = Math.min(1, maxEdge / Math.max(width, height));
@@ -26,26 +31,54 @@ export function pastedImage(files: File[]): File | null {
   return files.find((file) => file.type.startsWith("image/")) ?? null;
 }
 
-async function reencode(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const { width, height } = fitWithin(bitmap.width, bitmap.height, MAX_EDGE);
+/** The lightest version the server accepts; the original stays in the running, since a flat PNG can beat any re-encoding. */
+export function smallestSendable(candidates: Blob[], maxBytes: number): Blob | null {
+  const sendable = candidates.filter((blob) => SENDABLE.includes(blob.type) && blob.size <= maxBytes);
+  return sendable.reduce<Blob | null>((best, blob) => (best === null || blob.size < best.size ? blob : best), null);
+}
+
+function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+}
+
+async function encode(bitmap: ImageBitmap, step: { maxEdge: number; quality: number }): Promise<Blob | null> {
+  const { width, height } = fitWithin(bitmap.width, bitmap.height, step.maxEdge);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
-  if (!blob || blob.size > MAX_SCREENSHOT_BYTES) throw new Error("screenshot_too_large");
-  return blob;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  // JPEG has no transparency: without a backdrop, a transparent PNG would turn black.
+  context.fillStyle = "white";
+  context.fillRect(0, 0, width, height);
+  context.drawImage(bitmap, 0, 0, width, height);
+  const webp = await toBlob(canvas, "image/webp", step.quality);
+  // A browser that cannot write WebP (older Safari) silently hands back a PNG instead.
+  if (webp?.type === "image/webp") return webp;
+  return toBlob(canvas, "image/jpeg", step.quality);
 }
 
 /**
- * The picture as it will be sent: kept as is when the server accepts it, otherwise re-drawn as a
- * smaller JPEG — a phone's HEIC photo or a 5K screen capture would be refused as it is.
+ * Every screenshot is compressed before it is sent: a phone or 4K capture weighs megabytes, which is
+ * slow on mobile data and is stored for good. A file the browser cannot decode goes as it is, if allowed.
  */
 export async function prepareScreenshot(file: File): Promise<Blob> {
-  if (SENDABLE.includes(file.type) && file.size <= MAX_SCREENSHOT_BYTES) return file;
-  return reencode(file);
+  const candidates: Blob[] = [file];
+  const bitmap = await createImageBitmap(file).catch(() => null);
+  if (bitmap) {
+    try {
+      for (const step of COMPRESSION_STEPS) {
+        const compressed = await encode(bitmap, step);
+        if (compressed) candidates.push(compressed);
+        if (compressed && compressed.size <= GOOD_ENOUGH_BYTES) break;
+      }
+    } finally {
+      bitmap.close();
+    }
+  }
+  const best = smallestSendable(candidates, MAX_SCREENSHOT_BYTES);
+  if (!best) throw new Error("screenshot_unusable");
+  return best;
 }
 
 export async function toBase64(blob: Blob): Promise<string> {
