@@ -25,7 +25,7 @@
           </div>
         </div>
 
-        <!-- Reserved height: a message appears without moving the buttons. -->
+        <!-- One slot: the hint for bot users, replaced by a message when there is one, so nothing jumps. -->
         <div class="mt-4 min-h-11" aria-live="polite">
           <p v-if="notice === 'signing-in'" class="flex items-center justify-center gap-2 text-sm text-ink-muted">
             <LoaderCircle class="size-4 animate-spin" aria-hidden="true" />
@@ -39,6 +39,7 @@
           >
             {{ noticeText }}
           </p>
+          <p v-else-if="config && config.botId !== null" class="text-sm text-ink-muted">{{ t("web.login.botHint") }}</p>
         </div>
       </section>
       <p class="mt-6 px-2 text-center text-sm text-ink-muted">{{ t("web.login.privacy") }}</p>
