@@ -10,6 +10,8 @@
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
       @pointercancel="endScrub"
+      @touchstart.passive="ticker.begin()"
+      @touchmove.passive="ticker.flush()"
     >
       <li v-for="(item, index) in ITEMS" :key="item.page">
         <a
@@ -36,6 +38,7 @@
 import { BookOpen, GraduationCap, Languages, Sparkles } from "lucide-vue-next";
 import { computed, ref, useTemplateRef } from "vue";
 import { dockSlotAt, scrubTicks } from "../lib/dock-scrub";
+import { createGestureTicker } from "../lib/gesture-ticker";
 import { haptic } from "../lib/haptics";
 import { HUE_ICON, HUE_SOLID, type Hue } from "../lib/hues";
 import { t } from "../lib/i18n";
@@ -53,6 +56,11 @@ const ITEMS: readonly { page: QuickTarget; href: string; label: string; icon: ty
   { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
   { page: "pick", href: "/learn/pick/", label: "web.learn.pick", icon: Sparkles, hue: "violet" },
 ];
+
+// Where the Vibration API exists a tick plays at once; on iOS it waits for a moment that counts as a gesture.
+const ticker = createGestureTicker(() => haptic("tick"), {
+  immediate: typeof navigator !== "undefined" && typeof navigator.vibrate === "function",
+});
 
 const bar = useTemplateRef<HTMLUListElement>("bar");
 // The button under a sliding thumb lights up in place of the current page, so the learner sees where letting go lands.
@@ -84,7 +92,7 @@ function onPointerDown(event: PointerEvent): void {
 function onPointerMove(event: PointerEvent): void {
   if (!scrubbing.value || !event.isPrimary) return;
   const next = slotFor(event);
-  if (scrubTicks(pressed.value, next)) haptic("tick");
+  if (scrubTicks(pressed.value, next)) ticker.request();
   pressed.value = next;
 }
 
@@ -100,6 +108,7 @@ function onPointerUp(event: PointerEvent): void {
 }
 
 function endScrub(): void {
+  ticker.end();
   scrubbing.value = false;
   pressed.value = null;
 }
