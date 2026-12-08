@@ -16,6 +16,7 @@
     "renew-now": "pnpm --filter @polyglot/bot run renew-now",
     "landing": "pnpm --filter @polyglot/landing run dev",
     "translation:benchmark": "pnpm --filter @polyglot/translation-benchmark run benchmark",
+    "voice:benchmark": "pnpm --filter @polyglot/voice-benchmark run benchmark",
     "dev": "pnpm -r --parallel run dev",
     "build": "pnpm lint:docker && pnpm -r run build",
     "test": "vitest run",

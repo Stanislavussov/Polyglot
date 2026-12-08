@@ -1,0 +1,19 @@
+{
+  "name": "@polyglot/voice-benchmark",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "benchmark": "NODE_OPTIONS='--conditions source' tsx src/cli.ts",
+    "build": "tsc",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "dependencies": {
+    "@polyglot/adapter-ai": "workspace:*",
+    "@polyglot/core": "workspace:*",
+    "dotenv": "^17.3.1"
+  },
+  "devDependencies": {
+    "tsx": "^4.21.0"
+  }
+}

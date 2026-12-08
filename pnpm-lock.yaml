@@ -238,6 +238,22 @@ importers:
         specifier: ^4.21.0
         version: 4.21.0
 
+  apps/voice-benchmark:
+    dependencies:
+      '@polyglot/adapter-ai':
+        specifier: workspace:*
+        version: link:../../packages/adapters/ai
+      '@polyglot/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      dotenv:
+        specifier: ^17.3.1
+        version: 17.3.1
+    devDependencies:
+      tsx:
+        specifier: ^4.21.0
+        version: 4.21.0
+
   apps/web:
     dependencies:
       '@astrojs/vue':

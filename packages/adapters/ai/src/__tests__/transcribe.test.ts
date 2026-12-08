@@ -66,6 +66,18 @@ describe("transcribeAudio", () => {
     expect("language" in withoutHint).toBe(false);
   });
 
+  it("passes the style prompt through and omits the field when unset", async () => {
+    vi.mocked(fetch).mockImplementation(async () => jsonResponse({ text: "I goed home" }));
+
+    await transcribeAudio({ audio, format: "mp3", modelId: "openai/whisper-1", prompt: "Keep mistakes verbatim." });
+    const withPrompt = JSON.parse(vi.mocked(fetch).mock.calls[0][1]?.body as string);
+    expect(withPrompt.prompt).toBe("Keep mistakes verbatim.");
+
+    await transcribeAudio({ audio, format: "mp3", modelId: "openai/whisper-1" });
+    const withoutPrompt = JSON.parse(vi.mocked(fetch).mock.calls[1][1]?.body as string);
+    expect("prompt" in withoutPrompt).toBe(false);
+  });
+
   it("returns trimmed text plus seconds, cost, and generation id on success", async () => {
     vi.mocked(fetch).mockResolvedValue(
       jsonResponse(

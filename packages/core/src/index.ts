@@ -198,6 +198,15 @@ export {
   saveArticlePhrase,
 } from "./modules/article-vocabulary/index.js";
 export * from "./modules/context-enrichment/index.js";
+export {
+  buildTurnEndPrompt,
+  plainlyUnfinished,
+  TURN_END_REASONS,
+  type TurnEndPromptInput,
+  type TurnEndReason,
+  type TurnEndVerdict,
+  turnEndSchema,
+} from "./modules/conversation/turn-end.js";
 export * from "./modules/entitlements/index.js";
 export * from "./modules/expressions/index.js";
 export * from "./modules/grammar-check/index.js";

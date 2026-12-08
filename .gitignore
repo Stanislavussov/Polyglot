@@ -18,3 +18,5 @@ coverage
 **/.astro/
 .omc/
 **/.omc/
+voice-benchmark-out/
+

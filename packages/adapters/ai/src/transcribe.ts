@@ -32,6 +32,12 @@ export interface TranscribeAudioOptions {
    * authoritative, so callers must only set it when the spoken language is known.
    */
   language?: string;
+  /**
+   * Style hint passed through as the endpoint's `prompt` field. Whisper-family models tidy speech
+   * ("I goed" → "I went"), which erases exactly the mistakes a speaking tutor must see; the voice
+   * benchmark measures whether a "keep it verbatim" hint changes that.
+   */
+  prompt?: string;
   /** Attributed in the metric sink so STT latency is trendable per user cohort. */
   userId?: number;
 }
@@ -79,6 +85,7 @@ export async function transcribeAudio(options: TranscribeAudioOptions): Promise<
           format: options.format,
         },
         ...(options.language ? { language: options.language } : {}),
+        ...(options.prompt ? { prompt: options.prompt } : {}),
       }),
       signal: timeout.signal,
     });
