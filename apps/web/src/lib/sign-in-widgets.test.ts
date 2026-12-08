@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { providerButtonWidth, readTelegramRedirect } from "./sign-in-widgets";
+import { readTelegramRedirect } from "./sign-in-widgets";
 
 const user = { id: 42, first_name: "Ann", username: "ann", auth_date: 1_700_000_000, hash: "a".repeat(64) };
 
@@ -30,17 +30,5 @@ describe("readTelegramRedirect", () => {
     expect(readTelegramRedirect("#tgAuthResult=%%%")).toBeNull();
     expect(readTelegramRedirect(`#tgAuthResult=${base64url({ id: 42 })}`)).toBeNull();
     expect(readTelegramRedirect(`#tgAuthResult=${base64url(false)}`)).toBeNull();
-  });
-});
-
-describe("providerButtonWidth", () => {
-  it("matches the container so Telegram's and Google's buttons are equally wide", () => {
-    expect(providerButtonWidth(320)).toBe(320);
-  });
-
-  it("stays inside the 200–400px Google draws its button at", () => {
-    expect(providerButtonWidth(0)).toBe(400);
-    expect(providerButtonWidth(150)).toBe(200);
-    expect(providerButtonWidth(900)).toBe(400);
   });
 });

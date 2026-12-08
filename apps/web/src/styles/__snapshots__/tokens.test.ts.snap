@@ -5,6 +5,10 @@ exports[`theme tokens > keeps the token names and values stable 1`] = `
   "dark": {
     "--color-accent": "#c4c3eb",
     "--color-accent-fg": "#2d2d4d",
+    "--color-brand-google-blue": "#4285f4",
+    "--color-brand-google-green": "#34a853",
+    "--color-brand-google-red": "#ea4335",
+    "--color-brand-google-yellow": "#fbbc05",
     "--color-brand-telegram": "#26a5e4",
     "--color-canvas": "#0f1417",
     "--color-danger": "#ffb4ab",
@@ -46,6 +50,10 @@ exports[`theme tokens > keeps the token names and values stable 1`] = `
   "light": {
     "--color-accent": "#5b5b7e",
     "--color-accent-fg": "#ffffff",
+    "--color-brand-google-blue": "#4285f4",
+    "--color-brand-google-green": "#34a853",
+    "--color-brand-google-red": "#ea4335",
+    "--color-brand-google-yellow": "#fbbc05",
     "--color-brand-telegram": "#26a5e4",
     "--color-canvas": "#f5fafd",
     "--color-danger": "#ba1a1a",
@@ -93,6 +101,10 @@ exports[`theme tokens > keeps the token names and values stable 1`] = `
   "system": {
     "--color-accent": "#c4c3eb",
     "--color-accent-fg": "#2d2d4d",
+    "--color-brand-google-blue": "#4285f4",
+    "--color-brand-google-green": "#34a853",
+    "--color-brand-google-red": "#ea4335",
+    "--color-brand-google-yellow": "#fbbc05",
     "--color-brand-telegram": "#26a5e4",
     "--color-canvas": "#0f1417",
     "--color-danger": "#ffb4ab",

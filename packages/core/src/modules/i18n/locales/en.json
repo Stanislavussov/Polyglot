@@ -559,6 +559,7 @@
   "web.login.title": "Sign in to Polyglot",
   "web.login.subtitle": "Already use the bot? Sign in with Telegram — your words and progress are there. New here? Google works too.",
   "web.login.button": "Continue with Telegram",
+  "web.login.google": "Continue with Google",
   "web.login.failed": "Sign-in did not work. Please try again.",
   "web.login.signingIn": "Signing you in…",
   "web.login.cancelled": "Telegram didn't confirm the sign-in. Try again and press “Accept” in the Telegram window.",

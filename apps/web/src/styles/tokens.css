@@ -4,8 +4,8 @@
  * The hue-* colours are Google's brand blue/yellow/green/violet/red at M3 custom-colour tones
  * (text 40 light / 80 dark; soft 92 / 25 with chroma capped at 28 so tinted pills stay calm).
  * Each section of the app owns one hue. This is the only file that holds colour values.
- * provider-* copy Google's sign-in button (developers.google.com/identity/branding-guidelines),
- * so our Telegram button sits beside Google's own one as its twin; brand-telegram is Telegram's blue.
+ * provider-* are the sign-in buttons, after Google's branding guidelines
+ * (developers.google.com/identity/branding-guidelines); brand-* are the providers' own logo colours.
  * Light is the default; dark applies by [data-theme=dark] or, with no explicit choice,
  * by the system preference.
  */
@@ -57,6 +57,10 @@
   --color-provider-line: #747775;
   --color-provider-fg: #1f1f1f;
   --color-brand-telegram: #26a5e4;
+  --color-brand-google-blue: #4285f4;
+  --color-brand-google-red: #ea4335;
+  --color-brand-google-yellow: #fbbc05;
+  --color-brand-google-green: #34a853;
 }
 
 :root[data-theme="dark"] {
@@ -100,6 +104,10 @@
   --color-provider-line: #8e918f;
   --color-provider-fg: #e3e3e3;
   --color-brand-telegram: #26a5e4;
+  --color-brand-google-blue: #4285f4;
+  --color-brand-google-red: #ea4335;
+  --color-brand-google-yellow: #fbbc05;
+  --color-brand-google-green: #34a853;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -143,5 +151,9 @@
   --color-provider-line: #8e918f;
   --color-provider-fg: #e3e3e3;
   --color-brand-telegram: #26a5e4;
+  --color-brand-google-blue: #4285f4;
+  --color-brand-google-red: #ea4335;
+  --color-brand-google-yellow: #fbbc05;
+  --color-brand-google-green: #34a853;
   }
 }

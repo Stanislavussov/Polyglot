@@ -112,12 +112,13 @@ Mentor (names in `aria-label`/`title`). Desktop shows neither the panel nor the 
 ## Sign-in buttons (`SignInButtons`)
 
 Every place that signs in or adds a way to sign in (the login page, Settings → Ways to sign in)
-uses `SignInButtons`: Telegram first, then Google, stacked, equally wide. Google draws its own
-button (its branding rules) as a 40px pill with the logo on the left and "Continue with Google";
-our Telegram button (`.provider-btn`, `provider-*` tokens) is its exact twin, so the two read as
-one set. That 40px height is the one exception to `min-h-11`: Google's button cannot be resized.
-Brand logos (`TelegramLogo`) are the one exception to "icons come from lucide". A new provider
-gets the same `.provider-btn`, never a coloured button of its own.
+uses `SignInButtons`: Telegram first, then Google, stacked, equally wide, one style
+(`.provider-btn`, `provider-*` tokens, after Google's branding guidelines): a 40px pill, the
+provider's logo on the left, "Continue with …" centred, light and dark. Google's button is ours
+too (Google's token client opens its window on our click), never the one Google draws, so the
+two always match. The 40px height is the one exception to `min-h-11`, set by those guidelines.
+Brand logos (`TelegramLogo`, `GoogleLogo`) are the one exception to "icons come from lucide".
+A new provider gets the same `.provider-btn`, never a coloured button of its own.
 
 ## Loading inside a card
 

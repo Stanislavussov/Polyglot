@@ -3,10 +3,6 @@ const GOOGLE_SRC = "https://accounts.google.com/gsi/client";
 const TELEGRAM_REDIRECT_KEY = "tgAuthResult";
 const POPUP_MESSAGE = "polyglot:telegram-login";
 
-// Google draws its button only between these widths.
-const GOOGLE_MIN_WIDTH = 200;
-const GOOGLE_MAX_WIDTH = 400;
-
 const loaded = new Map<string, Promise<void>>();
 
 function loadScript(src: string): Promise<void> {
@@ -29,11 +25,6 @@ function loadScript(src: string): Promise<void> {
 }
 
 export const loadTelegramWidget = () => loadScript(TELEGRAM_SRC);
-
-export function providerButtonWidth(containerWidth: number): number {
-  if (containerWidth <= 0) return GOOGLE_MAX_WIDTH;
-  return Math.min(GOOGLE_MAX_WIDTH, Math.max(GOOGLE_MIN_WIDTH, Math.round(containerWidth)));
-}
 
 function isTelegramUser(value: unknown): value is TelegramLoginUser {
   if (typeof value !== "object" || value === null) return false;
@@ -102,33 +93,32 @@ export function openTelegramLogin(
   return true;
 }
 
-function prefersDark(): boolean {
-  const theme = document.documentElement.dataset.theme;
-  if (theme) return theme === "dark";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
+const GOOGLE_SCOPE = "openid profile";
 
 /**
- * Google draws its own button (its branding rules). The options match the look of our
- * Telegram button: pill, logo on the left, "Continue with", light or dark like the page.
+ * Our own Google button instead of the one Google draws, so every sign-in button looks
+ * the same: Google's token client opens its popup on our click and hands back an access
+ * token, which the server checks with Google (it must have been issued to our client id).
+ * Returns the function to call from the click handler — the popup must open within it.
  */
-export async function renderGoogleButton(
-  parent: HTMLElement,
-  clientId: string,
-  lang: string,
-  onCredential: (credential: string) => void,
-): Promise<void> {
+export async function loadGoogleLogin(clientId: string): Promise<(onResult: (token: string | null) => void) => void> {
   await loadScript(GOOGLE_SRC);
-  const google = window.google;
-  if (!google) throw new Error("google identity services missing");
-  google.accounts.id.initialize({ client_id: clientId, callback: (response) => onCredential(response.credential) });
-  google.accounts.id.renderButton(parent, {
-    theme: prefersDark() ? "filled_black" : "outline",
-    size: "large",
-    shape: "pill",
-    text: "continue_with",
-    logo_alignment: "left",
-    width: providerButtonWidth(parent.clientWidth),
-    locale: lang,
+  const oauth2 = window.google?.accounts.oauth2;
+  if (!oauth2) throw new Error("google identity services missing");
+  let pending: ((token: string | null) => void) | null = null;
+  const finish = (token: string | null) => {
+    const handler = pending;
+    pending = null;
+    handler?.(token);
+  };
+  const client = oauth2.initTokenClient({
+    client_id: clientId,
+    scope: GOOGLE_SCOPE,
+    callback: (response) => finish(response.access_token ?? null),
+    error_callback: () => finish(null),
   });
+  return (onResult) => {
+    pending = onResult;
+    client.requestAccessToken();
+  };
 }

@@ -559,6 +559,7 @@
   "web.login.title": "Accedi a Polyglot",
   "web.login.subtitle": "Usi già il bot? Accedi con Telegram: lì ci sono le tue parole e i tuoi progressi. Sei nuovo? Va bene anche Google.",
   "web.login.button": "Continua con Telegram",
+  "web.login.google": "Continua con Google",
   "web.login.failed": "L’accesso non è riuscito. Riprova.",
   "web.login.signingIn": "Accesso in corso…",
   "web.login.cancelled": "Telegram non ha confermato l’accesso. Riprova e premi «Accetta» nella finestra di Telegram.",
