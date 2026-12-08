@@ -166,6 +166,7 @@ import { Eye, Settings2, Trash2, Undo2 } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
+import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { splitAnswer } from "../lib/card-order";
 import { languageName, settings } from "../lib/settings-store";
@@ -272,6 +273,7 @@ async function rate(rating: Rating): Promise<void> {
   busy.value = true;
   picked.value = false;
   removed.value = null;
+  haptic("tap");
   try {
     await show(
       api.rate(current.entryId, rating).catch((error: unknown) => {
