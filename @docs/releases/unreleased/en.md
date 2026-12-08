@@ -147,3 +147,5 @@
 - On a review card the sound and settings buttons are now the same size, and the eye on the “Show answer” button stands out clearly.
 - In the dictionary filters each option is now its own button, the one you picked is marked with a tick, and a big Apply button confirms your choice.
 - The little monster that shows while a page loads is now easy to see in the dark theme too.
+
+- “My videos” got a cleaner look: each video is its own card with its length and a clear Open button, and the section only appears once you have a video.

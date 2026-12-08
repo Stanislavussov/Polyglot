@@ -18,9 +18,10 @@
         {{ t("web.learn.videos.duration") }}: {{ duration(pending.video.durationSeconds) }}
         <template v-if="pending.limit !== null"> · {{ t("web.learn.videos.remaining") }}: {{ pending.remaining }}/{{ pending.limit }}</template>
       </p>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-primary" :disabled="busy" @click="confirm">{{ t("web.learn.videos.extract") }}</button>
         <button type="button" class="btn-secondary" :disabled="busy" @click="cancel">{{ t("web.learn.videos.cancel") }}</button>
+        <YouTubeLink :url="pending.video.url" />
       </div>
     </article>
 
@@ -56,6 +57,28 @@
       </div>
     </article>
 
+    <!-- Drawn with the list, not before it: the creators arrive in the same answer and would push it down. -->
+    <div v-if="!listing" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
+    <section v-if="listing && listing.videos.length > 0" class="space-y-4">
+      <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.mine") }}</h2>
+      <ul class="space-y-3">
+        <VideoCard v-for="video in listing.videos" :key="video.id" :title="video.title ?? video.url" :meta="videoMeta(video)">
+          <YouTubeLink :url="video.url" />
+          <button v-if="video.status === 'completed'" type="button" class="btn-primary" @click="openVideo(video.id, 1)">{{ t("web.learn.videos.open") }}</button>
+        </VideoCard>
+      </ul>
+    </section>
+
+    <section v-else-if="listing && listing.suggestions.length > 0" class="space-y-4">
+      <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.tryThese") }}</h2>
+      <ul class="space-y-3">
+        <VideoCard v-for="suggestion in listing.suggestions" :key="`${suggestion.lang}:${suggestion.index}`" :title="suggestion.title" :meta="`${languageName(suggestion.lang)} · ${suggestion.channel}`">
+          <YouTubeLink :url="suggestion.url" />
+          <button type="button" class="btn-primary" :disabled="busy" @click="submit({ suggestion })">{{ t("web.learn.videos.creators.choose") }}</button>
+        </VideoCard>
+      </ul>
+    </section>
+
     <section v-if="listing && listing.creators.length > 0" class="space-y-4" aria-live="polite">
       <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.creators.title") }}</h2>
       <template v-if="found === null && !searching">
@@ -89,13 +112,10 @@
       <template v-if="found !== null && !searching">
         <p v-if="found.length === 0" class="card text-base">{{ t("web.learn.videos.creators.nothing") }}</p>
         <ul class="space-y-3">
-          <li v-for="video in found" :key="video.videoId" class="card flex items-center justify-between gap-3">
-            <div class="min-w-0 space-y-1">
-              <a :href="video.url" target="_blank" rel="noopener noreferrer" class="block text-xl font-semibold hover:underline">{{ video.title }}</a>
-              <p class="text-sm text-ink-muted">{{ video.channel }} · {{ duration(video.durationSeconds) }}</p>
-            </div>
-            <button type="button" class="btn-primary shrink-0" :disabled="busy" @click="submit({ url: video.url })">{{ t("web.learn.videos.creators.choose") }}</button>
-          </li>
+          <VideoCard v-for="video in found" :key="video.videoId" :title="video.title" :meta="`${video.channel} · ${duration(video.durationSeconds)}`">
+            <YouTubeLink :url="video.url" />
+            <button type="button" class="btn-primary" :disabled="busy" @click="submit({ url: video.url })">{{ t("web.learn.videos.creators.choose") }}</button>
+          </VideoCard>
         </ul>
         <div class="flex sm:justify-end">
           <button type="button" class="btn-secondary" @click="found = null">{{ t("web.learn.videos.creators.back") }}</button>
@@ -103,37 +123,11 @@
       </template>
     </section>
 
-    <!-- Drawn with the list, not before it: the creators arrive in the same answer and would push it down. -->
-    <div v-if="!listing" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
-    <section v-else class="space-y-2">
-      <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.learn.videos.mine") }}</h2>
-      <p v-if="listing.videos.length === 0" class="text-sm">{{ t("web.learn.videos.none") }}</p>
-      <ul class="space-y-1">
-        <LibraryRow
-          v-for="video in listing.videos"
-          :key="video.id"
-          :status="video.status"
-          :title="video.title ?? video.url"
-          @open="openVideo(video.id, 1)"
-        />
-      </ul>
-      <template v-if="listing.videos.length === 0 && listing.suggestions.length > 0">
-        <p class="text-sm">{{ t("web.learn.videos.tryThese") }}</p>
-        <ul class="space-y-1">
-          <li v-for="suggestion in listing.suggestions" :key="`${suggestion.lang}:${suggestion.index}`">
-            <button type="button" class="min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-muted" :disabled="busy" @click="submit({ suggestion })">
-              <LangFlag :code="suggestion.lang" /> {{ suggestion.title }}
-            </button>
-          </li>
-        </ul>
-      </template>
-    </section>
   </section>
 </template>
 
 <script setup lang="ts">
 import BackLink from "./BackLink.vue";
-import LibraryRow from "./LibraryRow.vue";
 import { ChevronLeft, ChevronRight, Gamepad2, Mic, Newspaper } from "lucide-vue-next";
 import { type Component, computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
@@ -141,9 +135,10 @@ import { t } from "../lib/i18n";
 import { type FoundVideo, learnApi, type VideoCreatorGroupId, type Video, type VideoPhrase, type VideoSuggestion } from "../lib/learn-api";
 import { languageName } from "../lib/settings-store";
 import AppSelect from "./AppSelect.vue";
-import LangFlag from "./LangFlag.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import VideoCard from "./VideoCard.vue";
+import YouTubeLink from "./YouTubeLink.vue";
 
 const POLL_MS = 3000;
 
@@ -174,6 +169,13 @@ function duration(seconds: number | null): string {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds % 60)}` : `${minutes}:${pad(seconds % 60)}`;
+}
+
+function videoMeta(video: Video): string | null {
+  if (video.status === "pending" || video.status === "processing") return t("web.learn.videos.status.processing");
+  if (video.status === "failed") return t("web.learn.videos.status.failed");
+  // oEmbed gives no duration, so a link that was pasted may have none to show.
+  return video.durationSeconds ? duration(video.durationSeconds) : null;
 }
 
 function clearNotices(): void {

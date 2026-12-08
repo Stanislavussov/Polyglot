@@ -113,7 +113,9 @@ only for the English string is broken.
 - **Twice means shared.** A piece of UI needed on a second screen moves into its own
   component; do not paste it and restyle it in place.
 - **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
-  free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`. A new
+  free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`, a link to a
+  video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise), a video
+  in a list is `VideoCard` (title, one meta line, actions flush right). A new
   shared component that others should reach for gets a line in this file.
 
 ## Word card kit (`apps/web/src/components/word/`)
@@ -177,7 +179,7 @@ uses `SignInButtons`: Telegram first, then Google, stacked, equally wide, one st
 provider's logo on the left, "Continue with …" centred, light and dark. Google's button is ours
 too (Google's token client opens its window on our click), never the one Google draws, so the
 two always match. The 40px height is the one exception to `min-h-11`, set by those guidelines.
-Brand logos (`TelegramLogo`, `GoogleLogo`) are the one exception to "icons come from lucide".
+Brand logos (`TelegramLogo`, `GoogleLogo`, `YouTubeLogo`) are the one exception to "icons come from lucide".
 A new provider gets the same `.provider-btn`, never a coloured button of its own.
 
 ## Loading inside a card
