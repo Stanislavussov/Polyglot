@@ -1,6 +1,10 @@
 import { ref, shallowRef } from "vue";
 import { isStandalone } from "./push";
-import { type InstallMethod, installMethod, isAppleMobile } from "./pwa";
+import { type InstallMethod, installMethod, isAppleMobile, launchTarget } from "./pwa";
+
+interface LaunchQueue {
+  setConsumer(consumer: (params: { targetURL?: string }) => void): void;
+}
 
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -22,6 +26,13 @@ if (typeof window !== "undefined") {
   window.addEventListener("appinstalled", () => {
     installPrompt.value = null;
     installed.value = true;
+  });
+  // launch_handler focus-existing brings an open window to the front instead of opening another one;
+  // the launch's own address (a shortcut, a shared word) arrives here and is ours to open.
+  (window as Window & { launchQueue?: LaunchQueue }).launchQueue?.setConsumer(({ targetURL }) => {
+    const start = new URL("/translate/", window.location.origin).href;
+    const target = targetURL ? launchTarget(targetURL, window.location.href, start) : null;
+    if (target) window.location.assign(target);
   });
   window.addEventListener("online", () => (offline.value = false));
   window.addEventListener("offline", () => (offline.value = true));
