@@ -2031,13 +2031,13 @@ describe("sense anchor", () => {
 
     const output = unwrap(await translate({ ...wordInput, offerSenses: true }, mockGenerate));
 
-    expect(output.senses).toEqual({ langs: ["en", "cs"], items: [drunk, squandered].map(onCard) });
+    expect(output.senses).toEqual({ langs: ["ru", "cs"], items: [drunk, squandered].map(onCard) });
   });
 
-  // The card here is English → Czech: a meaning is explained in exactly those two languages.
-  const onCard = (sense: typeof drunk) => ({ ...sense, labels: { en: sense.labels.en, cs: sense.labels.cs } });
+  // A Russian speaker's English → Czech card: a meaning is explained in Russian and translated into Czech.
+  const onCard = (sense: typeof drunk) => ({ ...sense, labels: { ru: sense.labels.ru, cs: sense.labels.cs } });
 
-  it("asks for meanings explained in every language on the card", async () => {
+  it("asks for meanings explained in the learner's language and translated into the studied ones", async () => {
     const prompts: string[] = [];
     const mockGenerate = vi.fn().mockImplementation(async (prompt: string) => {
       prompts.push(prompt);
@@ -2049,7 +2049,7 @@ describe("sense anchor", () => {
 
     const metadataPrompt = prompts.find(isMetadataPrompt) ?? "";
     expect(metadataPrompt).toContain('"senses"');
-    expect(metadataPrompt).toContain('exactly these keys: "en", "cs" (Czech)');
+    expect(metadataPrompt).toContain('exactly these keys: "ru", "cs".');
     // One meaning, or none the model could list: nothing to choose.
     expect(output.senses).toBeUndefined();
   });

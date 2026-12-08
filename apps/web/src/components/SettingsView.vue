@@ -45,6 +45,7 @@
     <p v-else class="mt-6 text-sm text-ink-muted" role="alert">{{ t("web.common.error") }}</p>
 
     <template v-if="settings">
+      <InstallApp />
       <NotificationSettings />
       <SignInMethods />
       <TemplateEditor />
@@ -63,6 +64,7 @@ import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import { t } from "../lib/i18n";
 import { languageName, saveSettings, settings } from "../lib/settings-store";
 import ChangesList from "./ChangesList.vue";
+import InstallApp from "./InstallApp.vue";
 import NotificationSettings from "./NotificationSettings.vue";
 import ReportIssue from "./ReportIssue.vue";
 import SignInMethods from "./SignInMethods.vue";

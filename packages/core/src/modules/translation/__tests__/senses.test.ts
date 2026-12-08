@@ -7,14 +7,28 @@ const money = { anchor: "financial institution", labels: { en: "money", ru: "б�
 const tilt = { anchor: "tilt an aircraft in a turn", labels: { en: "plane turn", ru: "крен", cs: "náklon" } };
 
 describe("senseLangs", () => {
-  it("explains a meaning in every language on the card, the word's own first", () => {
-    expect(senseLangs({ sourceLang: "en", targetLangs: ["ru", "cs"], offerSenses: true })).toEqual(langs);
-    expect(senseLangs({ sourceLang: "ru", targetLangs: ["cs", "ru"], offerSenses: true })).toEqual(["ru", "cs"]);
+  it("explains a meaning in the learner's own language first, then translates it into the languages they study", () => {
+    expect(senseLangs({ sourceLang: "en", targetLangs: ["ru", "cs"], nativeLang: "ru", offerSenses: true })).toEqual([
+      "ru",
+      "cs",
+    ]);
+    expect(senseLangs({ sourceLang: "ru", targetLangs: ["cs", "en"], nativeLang: "ru", offerSenses: true })).toEqual([
+      "ru",
+      "cs",
+      "en",
+    ]);
   });
 
-  it("has nothing for a card in one language or a caller that did not ask", () => {
-    expect(senseLangs({ sourceLang: "ru", targetLangs: ["ru"], offerSenses: true })).toBeUndefined();
-    expect(senseLangs({ sourceLang: "en", targetLangs: ["ru"] })).toBeUndefined();
+  it("explains a word whose card has no other language in the learner's language alone", () => {
+    expect(senseLangs({ sourceLang: "en", targetLangs: ["ru"], nativeLang: "ru", offerSenses: true })).toEqual(["ru"]);
+  });
+
+  it("falls back to the word's own language when the learner's is unknown", () => {
+    expect(senseLangs({ sourceLang: "en", targetLangs: ["ru", "cs"], offerSenses: true })).toEqual(["en", "ru", "cs"]);
+  });
+
+  it("has nothing for a caller that did not ask", () => {
+    expect(senseLangs({ sourceLang: "en", targetLangs: ["ru"], nativeLang: "ru" })).toBeUndefined();
   });
 });
 

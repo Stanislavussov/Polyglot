@@ -23,6 +23,10 @@ const { title } = Astro.props;
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Polyglot" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="application-name" content="Polyglot Monster" />
+    <meta name="description" content="Translate, save and remember words in the languages you learn." />
+    <meta name="theme-color" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -43,6 +47,10 @@ const { title } = Astro.props;
   </head>
   <body class="min-h-dvh">
     <slot />
+    <!-- The installed app's title bar takes the phone header's colour, in whichever theme is showing. -->
+    <script is:inline>
+      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--color-sidebar").trim();
+    </script>
     <script is:inline>
       try {
         const title = localStorage.getItem("pageTitle:" + location.pathname);

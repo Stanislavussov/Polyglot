@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import vue from "@astrojs/vue";
+import { serviceWorker } from "./scripts/service-worker.ts";
 
 // Tailwind 3 runs through postcss.config.mjs: @astrojs/tailwind stopped at astro 5.
 
@@ -10,7 +11,7 @@ export default defineConfig({
   trailingSlash: "ignore",
   // astro 7 defaults to "jsx", which drops whitespace between inline elements.
   compressHTML: true,
-  integrations: [vue()],
+  integrations: [vue(), serviceWorker()],
   vite: {
     server: {
       // In production the API shares the origin; in dev web-api listens on its own port.
