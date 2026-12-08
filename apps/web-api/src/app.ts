@@ -4,6 +4,7 @@ import { originGuard } from "./auth/origin-guard.js";
 import { installSessionGuard, PAYMENT_NOTIFY_PATHS } from "./auth/session.js";
 import { SESSION_TTL_SECONDS } from "./auth/session-cookie.js";
 import type { WebApiConfig } from "./config.js";
+import { contentSecurityPolicy } from "./csp.js";
 import { articleRoutes } from "./routes/articles.js";
 import { authRoutes } from "./routes/auth.js";
 import { cardAudioRoutes } from "./routes/card-audio.js";
@@ -29,24 +30,6 @@ import { voiceRoutes } from "./routes/voice.js";
 import { wordPickerRoutes } from "./routes/word-picker.js";
 import type { WebServices } from "./services.js";
 import { inlineScriptHashes } from "./static-csp.js";
-
-// The sign-in widgets are the only third parties: Telegram's, and Google Identity
-// Services (its script, button iframe, stylesheet and status calls under /gsi/).
-function contentSecurityPolicy(scriptHashes: string[]): string {
-  return [
-    "default-src 'self'",
-    ["script-src 'self' https://telegram.org https://accounts.google.com/gsi/client", ...scriptHashes].join(" "),
-    "frame-src https://oauth.telegram.org https://accounts.google.com/gsi/",
-    "img-src 'self' data: https://t.me https://*.telegram.org",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
-    "font-src 'self' https://fonts.gstatic.com",
-    // The service worker re-fetches the font files to keep them for offline use.
-    "connect-src 'self' https://accounts.google.com/gsi/ https://fonts.googleapis.com https://fonts.gstatic.com",
-    // Pronunciation arrives as fetched bytes played from a blob: URL.
-    "media-src 'self' blob:",
-    "frame-ancestors 'none'",
-  ].join("; ");
-}
 
 export interface BuildOptions {
   logger?: boolean;

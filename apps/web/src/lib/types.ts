@@ -202,7 +202,7 @@ export interface TranslateTarget {
 export interface TranslateSense {
   /** Sent back as the picked sense; never shown. */
   anchor: string;
-  /** Per language: a hint in the word's own language, the translation of this sense in the others. */
+  /** Per language: an explanation in the first of `langs` (the learner's own), the translation of this sense in the others. */
   labels: Record<string, string>;
 }
 

@@ -1,84 +1,113 @@
 <template>
-  <main class="grid min-h-screen place-items-center px-4 py-10">
-    <div class="card w-full max-w-md text-center">
-      <h1 class="page-title">{{ t("web.login.title") }}</h1>
-      <p class="mt-2 text-sm text-ink-muted">{{ t("web.login.subtitle") }}</p>
-      <button
-        v-if="!devLogin"
-        type="button"
-        class="btn-primary mt-6 w-full"
-        :disabled="botId === null"
-        @click="openTelegramLogin"
-      >
-        {{ t("web.login.button") }}
-      </button>
-      <!-- Fixed height: Google's button arrives after its script loads, and nothing may jump. -->
-      <div v-if="!devLogin && googleClientId" ref="googleSlot" class="mt-3 flex h-11 w-full justify-center"></div>
-      <button v-if="devLogin" type="button" class="btn-primary mt-6 w-full" @click="signInDev">Dev login</button>
-      <p v-if="failed" role="alert" class="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
-        {{ t("web.login.failed") }}
-      </p>
+  <main class="grid min-h-dvh place-items-center bg-canvas px-4 py-10">
+    <div class="w-full max-w-sm">
+      <section class="card px-6 py-8 text-center sm:px-8 sm:py-10" aria-labelledby="login-title">
+        <MonsterMark class="mx-auto size-14" />
+        <h1 id="login-title" class="mt-6 text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
+        <p class="mt-2 text-base text-ink-muted">{{ t("web.login.subtitle") }}</p>
+
+        <div class="mt-8">
+          <button v-if="devLogin" type="button" class="btn-primary w-full" @click="enter(() => api.devLogin())">
+            Dev login
+          </button>
+          <SignInButtons
+            v-else-if="config"
+            :bot-id="config.botId"
+            :google-client-id="config.googleClientId"
+            :busy="notice === 'signing-in'"
+            @telegram="onTelegram"
+            @google="(credential) => enter(() => api.loginWithGoogle(credential))"
+            @unavailable="notice = 'unavailable'"
+          />
+          <div v-else-if="notice !== 'failed'" class="flex flex-col gap-3" aria-hidden="true">
+            <div class="skeleton h-10 rounded-full"></div>
+            <div class="skeleton h-10 rounded-full"></div>
+          </div>
+        </div>
+
+        <!-- One slot: the hint for bot users, replaced by a message when there is one, so nothing jumps. -->
+        <div class="mt-4 min-h-11" aria-live="polite">
+          <p v-if="notice === 'signing-in'" class="flex items-center justify-center gap-2 text-sm text-ink-muted">
+            <LoaderCircle class="size-4 animate-spin" aria-hidden="true" />
+            {{ t("web.login.signingIn") }}
+          </p>
+          <p
+            v-else-if="noticeText"
+            role="alert"
+            class="rounded-xl px-4 py-3 text-sm"
+            :class="notice === 'cancelled' ? 'bg-surface-muted text-ink-muted' : 'bg-danger-soft text-danger'"
+          >
+            {{ noticeText }}
+          </p>
+          <p v-else-if="config && config.botId !== null" class="text-sm text-ink-muted">{{ t("web.login.botHint") }}</p>
+        </div>
+      </section>
+      <p class="mt-6 px-2 text-center text-sm text-ink-muted">{{ t("web.login.privacy") }}</p>
     </div>
   </main>
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from "vue";
+import { LoaderCircle } from "lucide-vue-next";
+import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
-import { lang, setLang, t } from "../lib/i18n";
-import { loadTelegramWidget, openTelegramLogin as openWidget, renderGoogleButton } from "../lib/sign-in-widgets";
+import { setLang, t } from "../lib/i18n";
+import { takeTelegramRedirect } from "../lib/sign-in-widgets";
+import MonsterMark from "./MonsterMark.vue";
+import SignInButtons from "./SignInButtons.vue";
 
-const botId = ref<number | null>(null);
-const googleClientId = ref<string | null>(null);
-const googleSlot = ref<HTMLElement | null>(null);
-const failed = ref(false);
+type Notice = "signing-in" | "failed" | "cancelled" | "unavailable";
+const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
+  failed: "web.login.failed",
+  cancelled: "web.login.cancelled",
+  unavailable: "web.login.unavailable",
+};
+
+const config = ref<{ botId: number | null; googleClientId: string | null } | null>(null);
 const devLogin = ref(false);
+const notice = ref<Notice | null>(null);
+const noticeText = computed(() =>
+  notice.value && notice.value !== "signing-in" ? t(NOTICE_TEXT[notice.value]) : null,
+);
 
 async function enter(login: () => Promise<{ interfaceLang: string }>): Promise<void> {
-  failed.value = false;
+  notice.value = "signing-in";
   try {
     const me = await login();
     await setLang(me.interfaceLang);
     window.location.replace("/translate/");
   } catch {
-    failed.value = true;
+    notice.value = "failed";
   }
 }
 
-function openTelegramLogin(): void {
-  if (botId.value === null || !openWidget(botId.value, (user) => void enter(() => api.loginWithTelegram(user)))) {
-    failed.value = true;
-  }
-}
-
-async function signInDev(): Promise<void> {
-  await enter(() => api.devLogin());
+// null: the Telegram window was closed before the learner confirmed.
+function onTelegram(user: TelegramLoginUser | null): void {
+  if (user) void enter(() => api.loginWithTelegram(user));
+  else notice.value = "cancelled";
 }
 
 onMounted(async () => {
+  // Before anything else: inside Telegram's popup this hands the login back and closes the window.
+  const redirected = takeTelegramRedirect();
+  await setLang(navigator.language.slice(0, 2));
+  if (redirected) {
+    await enter(() => api.loginWithTelegram(redirected));
+    return;
+  }
   // An open session skips the login; the lookup is silent on 401 because this is the login page.
   const existing = await api.me().catch(() => null);
   if (existing) {
     window.location.replace("/translate/");
     return;
   }
-  await setLang(navigator.language.slice(0, 2));
   try {
-    const config = await api.authConfig();
-    devLogin.value = config.devLogin;
+    const auth = await api.authConfig();
+    devLogin.value = auth.devLogin;
     // A local run cannot use Telegram (it refuses localhost as a bot domain), so dev login replaces it.
-    if (config.devLogin) return;
-    googleClientId.value = config.googleClientId;
-    await loadTelegramWidget();
-    botId.value = config.botId;
-    await nextTick();
-    if (googleSlot.value && config.googleClientId) {
-      await renderGoogleButton(googleSlot.value, config.googleClientId, lang.value, (credential) => {
-        void enter(() => api.loginWithGoogle(credential));
-      });
-    }
+    if (!auth.devLogin) config.value = { botId: auth.botId, googleClientId: auth.googleClientId };
   } catch {
-    failed.value = true;
+    notice.value = "failed";
   }
 });
 </script>

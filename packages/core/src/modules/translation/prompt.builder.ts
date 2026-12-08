@@ -395,7 +395,7 @@ export function buildMetadataPrompt(
 - Include top-level "primarySense": a short descriptor, WRITTEN IN ENGLISH (3-10 words), of the single sense of "${text}" this card is about. It anchors every target language to one sense, so it must name the sense precisely enough to rule the others out — e.g. for English "wasted": "intoxicated by alcohol or drugs (slang)", NOT "wasted".${senseChoiceRule}${
         anchoredFields.length > 0 ? `\n  * ${anchoredFields.join(", ")} must describe THIS sense.` : ""
       }
-  * Set it to null only when the input has no nameable sense at all.${meaningLangs ? buildSensesRule(text, sourceLang, meaningLangs, inputType === "phrase") : ""}`;
+  * Set it to null only when the input has no nameable sense at all.${meaningLangs ? buildSensesRule(text, meaningLangs, inputType === "phrase") : ""}`;
 
   const existenceRule = assessExistence
     ? `
@@ -475,9 +475,10 @@ Please fix these issues and return a corrected JSON response.`;
  * the word, in the others that sense's translation — so "bank" for a Russian
  * learner of English and Czech reads "money · банк · banka" / "river side · берег · břeh".
  */
-function buildSensesRule(text: string, sourceLang: string, langs: readonly string[], phrase: boolean): string {
-  const sourceName = getLanguageName(sourceLang);
-  const others = langs.filter((lang) => lang !== sourceLang).map((lang) => `"${lang}" (${getLanguageName(lang)})`);
+function buildSensesRule(text: string, langs: readonly string[], phrase: boolean): string {
+  const [explainLang = "en", ...translated] = langs;
+  const explainName = getLanguageName(explainLang);
+  const keys = langs.map((lang) => `"${lang}"`).join(", ");
   return `
 - Include top-level "senses": the sides of "${text}" a learner should know to really understand it — its different meanings, and also how people use it beyond its plain meaning. A learner opens the list to see the word from every side and picks one to re-translate the card for it.
   * The item for the card's own sense MUST be in the list, with "anchor" equal to "primarySense" exactly.
@@ -489,9 +490,13 @@ function buildSensesRule(text: string, sourceLang: string, langs: readonly strin
   * Leave out archaic, obsolete, very rare or narrowly technical senses, and plain near-synonyms or grammatical forms of the same idea.
   * Return only the one item when "${text}" really has a single side worth knowing. Never more than ${MAX_SENSES}. Order: the card's sense first, then by how often learners meet each one.
   * "anchor": an English descriptor in the same style as "primarySense", naming that one sense.
-  * "labels": an object with exactly these keys: "${sourceLang}", ${others.join(", ")}. Each value is 1-4 words.
-  * "labels"."${sourceLang}" (${sourceName}, the language "${text}" is written in): a short hint that tells this sense apart (a context, a domain, a typical partner word; for slang, a figurative use or a connotation, start with that word: "slang: …") — never "${text}" itself.
-  * Every other label: the word or phrase in that language that translates THIS sense.${
+  * "labels": an object with exactly these keys: ${keys}.
+  * "labels"."${explainLang}" (${explainName}, the learner's own language): explain this meaning so a learner who reads only ${explainName} understands it at once — the meaning in 1-4 words of ${explainName}, plus a context if the words alone are ambiguous. Never just "${text}" itself. For slang, a figurative use or a connotation, it ends with that kind in parentheses, in ${explainName}: e.g. "крутой, классный (сленг)" or "тупой, упрямый человек (разг., неодобр.)" for Russian. The meaning always comes first — never the kind of use alone ("разговорное, неодобрительное" says nothing about what the word means).${
+    translated.length > 0
+      ? `
+  * Every other label (${translated.map((lang) => getLanguageName(lang)).join(", ")}): the word or phrase (1-4 words) in that language that translates THIS sense.`
+      : ""
+  }${
     phrase
       ? `
   * "${text}" is a phrase: a phrase or fixed expression almost always means ONE thing, so return one item by default. Add another only when learners really meet "${text}" in this exact wording with a clearly different meaning. The literal reading of an idiom (salt in a recipe for "a grain of salt") is NOT another meaning.`

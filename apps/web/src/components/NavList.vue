@@ -1,5 +1,5 @@
 <template>
-  <nav class="flex flex-col gap-1 px-3 py-4" :aria-label="'Polyglot'">
+  <nav class="flex flex-col gap-1 px-3 py-4" aria-label="Polyglot Monster">
     <SidebarTip v-for="item in items" :key="item.page" :text="t(item.label)" :collapsed="collapsed">
     <a
       :href="item.href"

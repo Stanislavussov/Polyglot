@@ -109,7 +109,7 @@ self.addEventListener("push", (event) => {
   // Always show something: Safari revokes push permission from a worker that
   // receives a push without displaying a notification.
   event.waitUntil(
-    self.registration.showNotification(message.title || "Polyglot", {
+    self.registration.showNotification(message.title || "Polyglot Monster", {
       body: message.body || "",
       icon: "/icon-192.png",
       badge: "/icon-192.png",
