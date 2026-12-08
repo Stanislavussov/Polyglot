@@ -1,14 +1,25 @@
 <template>
-  <!-- Phones show the icon alone, like ActionBar; the name stays for screen readers and the tooltip. -->
-  <a :href="url" target="_blank" rel="noopener noreferrer" class="btn-secondary shrink-0" :title="t('web.learn.videos.openOnYouTube')">
-    <ExternalLink class="size-5" aria-hidden="true" />
-    <span class="sr-only sm:not-sr-only">{{ t("web.learn.videos.openOnYouTube") }}</span>
+  <!-- Phones show the logo alone, like ActionBar; the name stays for screen readers and the tooltip. -->
+  <a
+    :href="link.href"
+    :target="link.newTab ? '_blank' : undefined"
+    rel="noopener noreferrer"
+    class="btn-secondary shrink-0"
+    :aria-label="t('web.learn.videos.openOnYouTube')"
+    :title="t('web.learn.videos.openOnYouTube')"
+  >
+    <YouTubeLogo class="size-6 shrink-0" />
+    <span class="hidden sm:inline" aria-hidden="true">{{ t("web.learn.videos.openOnYouTube") }}</span>
   </a>
 </template>
 
 <script setup lang="ts">
-import { ExternalLink } from "lucide-vue-next";
+import { computed } from "vue";
 import { t } from "../lib/i18n";
+import { youtubeLink } from "../lib/youtube-link";
+import YouTubeLogo from "./YouTubeLogo.vue";
 
-defineProps<{ url: string }>();
+const props = defineProps<{ url: string }>();
+
+const link = computed(() => youtubeLink(props.url, navigator.userAgent));
 </script>
