@@ -25,6 +25,9 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from "vue";
 import { api } from "../lib/api";
+import { claimDevice } from "../lib/device-data";
+import { afterLogin } from "../lib/return-path";
+import type { Me } from "../lib/types";
 import { lang, setLang, t } from "../lib/i18n";
 import { loadTelegramWidget, openTelegramLogin as openWidget, renderGoogleButton } from "../lib/sign-in-widgets";
 
@@ -34,12 +37,13 @@ const googleSlot = ref<HTMLElement | null>(null);
 const failed = ref(false);
 const devLogin = ref(false);
 
-async function enter(login: () => Promise<{ interfaceLang: string }>): Promise<void> {
+async function enter(login: () => Promise<Me>): Promise<void> {
   failed.value = false;
   try {
     const me = await login();
+    claimDevice(me.id);
     await setLang(me.interfaceLang);
-    window.location.replace("/translate/");
+    window.location.replace(afterLogin(window.location.search));
   } catch {
     failed.value = true;
   }
@@ -59,7 +63,7 @@ onMounted(async () => {
   // An open session skips the login; the lookup is silent on 401 because this is the login page.
   const existing = await api.me().catch(() => null);
   if (existing) {
-    window.location.replace("/translate/");
+    window.location.replace(afterLogin(window.location.search));
     return;
   }
   await setLang(navigator.language.slice(0, 2));
@@ -69,14 +73,23 @@ onMounted(async () => {
     // A local run cannot use Telegram (it refuses localhost as a bot domain), so dev login replaces it.
     if (config.devLogin) return;
     googleClientId.value = config.googleClientId;
-    await loadTelegramWidget();
-    botId.value = config.botId;
     await nextTick();
-    if (googleSlot.value && config.googleClientId) {
-      await renderGoogleButton(googleSlot.value, config.googleClientId, lang.value, (credential) => {
-        void enter(() => api.loginWithGoogle(credential));
-      });
-    }
+    // Each provider on its own: where telegram.org is blocked, Google must still appear, and the reverse.
+    const telegram = loadTelegramWidget().then(() => {
+      botId.value = config.botId;
+    });
+    const slot = googleSlot.value;
+    const google =
+      slot && config.googleClientId
+        ? renderGoogleButton(slot, config.googleClientId, lang.value, (credential) => {
+            void enter(() => api.loginWithGoogle(credential));
+          })
+        : Promise.resolve();
+    const results = await Promise.allSettled([telegram, google]);
+    // One working provider is enough; say something only when the learner has no way in.
+    const telegramOk = results[0].status === "fulfilled";
+    const googleOk = results[1].status === "fulfilled" && config.googleClientId !== null;
+    if (!telegramOk && !googleOk) failed.value = true;
   } catch {
     failed.value = true;
   }

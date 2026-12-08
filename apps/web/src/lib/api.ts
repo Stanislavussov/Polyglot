@@ -1,3 +1,4 @@
+import { loginUrl } from "./return-path";
 import type {
   CardFrontFields,
   ClarificationOption,
@@ -73,8 +74,9 @@ export async function request<T>(method: string, path: string, body?: unknown): 
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
+  // Back to the same page after signing in: a lost session should cost a login, not the learner's place.
   if (response.status === 401 && window.location.pathname !== LOGIN_PATH) {
-    window.location.replace(LOGIN_PATH);
+    window.location.replace(loginUrl(window.location.pathname, window.location.search));
   }
 
   if (!response.ok) {
@@ -163,6 +165,7 @@ export const api = {
   updateSettings: (patch: SettingsPatch) => request<Settings>("PATCH", "/settings", patch),
   updateNotifications: (patch: NotificationPatch) => request<Settings>("PATCH", "/settings/notifications", patch),
   pushSubscribe: (body: PushSubscriptionBody) => request<Settings>("POST", "/push/subscribe", body),
+  pushUnsubscribe: (endpoint: string) => request<Settings>("POST", "/push/unsubscribe", { endpoint }),
   cardFront: () => request<CardFrontFields>("GET", "/settings/card"),
   setCardFront: (field: keyof CardFrontFields, enabled: boolean) =>
     request<CardFrontFields>("PATCH", "/settings/card", { field, enabled }),

@@ -33,14 +33,6 @@ export async function restoreSettings(): Promise<boolean> {
   }
 }
 
-export function forgetSettings(): void {
-  try {
-    localStorage.removeItem(CACHE_KEY);
-  } catch {
-    // nothing cached
-  }
-}
-
 export async function loadSettings(): Promise<void> {
   await apply(await api.settings());
 }

@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { forgetSettings } from "../lib/settings-store";
+import { signOut } from "../lib/sign-out";
 import { ChevronsUpDown, Gem, LogOut, Settings } from "lucide-vue-next";
 import {
   DropdownMenuContent,
@@ -73,11 +73,4 @@ const plan = computed(() => {
 onMounted(async () => {
   me.value = await api.me().catch(() => null);
 });
-
-async function signOut(): Promise<void> {
-  // Even if the call fails the cookie may be gone; the login page re-checks the session either way.
-  await api.logout().catch(() => undefined);
-  forgetSettings();
-  window.location.replace("/login/");
-}
 </script>

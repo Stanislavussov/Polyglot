@@ -58,16 +58,23 @@ onMounted(async () => {
     const [config, current] = await Promise.all([api.authConfig(), api.signInMethods()]);
     methods.value = current.methods;
     googleClientId.value = config.googleClientId;
-    if (!current.methods.includes("telegram") && !config.devLogin) {
-      await loadTelegramWidget();
-      botId.value = config.botId;
-    }
     await nextTick();
-    if (googleSlot.value && config.googleClientId) {
-      await renderGoogleButton(googleSlot.value, config.googleClientId, lang.value, (credential) => {
-        void link(() => api.linkGoogle(credential));
-      });
-    }
+    // Independent loads: a blocked telegram.org must not hide the Google button, and the reverse.
+    const telegram =
+      !current.methods.includes("telegram") && !config.devLogin
+        ? loadTelegramWidget().then(() => {
+            botId.value = config.botId;
+          })
+        : Promise.resolve();
+    const slot = googleSlot.value;
+    const google =
+      slot && config.googleClientId
+        ? renderGoogleButton(slot, config.googleClientId, lang.value, (credential) => {
+            void link(() => api.linkGoogle(credential));
+          })
+        : Promise.resolve();
+    const results = await Promise.allSettled([telegram, google]);
+    if (results.some((result) => result.status === "rejected")) error.value = t("web.common.error");
   } catch {
     error.value = t("web.common.error");
   }

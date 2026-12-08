@@ -140,3 +140,8 @@
 - The “to review” number now counts words, not every language a word is saved in.
 - Practising a word ahead of time no longer takes away its “more often” star.
 - On a computer, press Space to show the answer and 1–4 to rate it; if something goes wrong, a “Try again” button brings the card back.
+- The website keeps you signed in as long as you open it every few days, and if you do have to sign in again, you land back on the page you were on.
+- Signing out now also stops reminders on that device and clears your history and mentor chats from it, so the next person sees nothing of yours.
+- If Telegram doesn't load on your network, you can still sign in with Google.
+- A failed attempt to connect Telegram or Google in Settings no longer signs you out.
+- People on the same Wi-Fi no longer run into “too many requests” because of each other.

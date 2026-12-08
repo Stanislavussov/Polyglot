@@ -41,8 +41,8 @@ export interface WebClient {
 export interface WebHarness {
   app: FastifyInstance;
   services: WebServices;
-  /** A browser signed in as this user. */
-  as(userId: number): WebClient;
+  /** A browser signed in as this user; `issuedSecondsAgo` ages its session. */
+  as(userId: number, options?: { issuedSecondsAgo?: number }): WebClient;
   /** A browser with no session. */
   anonymous(): WebClient;
 }
@@ -81,7 +81,10 @@ export async function createWebHarness(overrides: Partial<WebServices> = {}): Pr
   return {
     app,
     services,
-    as: (userId) => client(sessionCookie(app.jwt.sign({ sub: userId }), false).split(";")[0] ?? ""),
+    as: (userId, options = {}) => {
+      const iat = Math.floor(Date.now() / 1000) - (options.issuedSecondsAgo ?? 0);
+      return client(sessionCookie(app.jwt.sign({ sub: userId, iat }), false).split(";")[0] ?? "");
+    },
     anonymous: () => client(null),
   };
 }
