@@ -1,0 +1,218 @@
+/**
+ * Canned /api answers for the visual audit (audit.mjs): every page renders without web-api or a database.
+ * `long` swaps every word, name and sentence for an extreme one, to catch text that breaks a layout.
+ * Keys are "METHOD /path" without the /api prefix; a page that calls something missing gets a 404 and the
+ * audit prints MISSING, so add the answer here when a page grows a new request.
+ */
+export function fixtures(long, ui = "en") {
+  const W = long
+    ? {
+        word: "Donaudampfschifffahrtsgesellschaftskapitänswitwenrentenversicherung",
+        tr: "пенсионноестраховкавдовыкапитанадунайскогопароходства",
+        tr2: "Rechtsschutzversicherungsgesellschaften und Unabhängigkeitserklärungen",
+        sentence:
+          "Gleichberechtigungsgrundsatzverletzungen werden von Bundesverfassungsgerichtsentscheidungen regelmäßig thematisiert, insbesondere wenn Verwaltungsvorschriften unverhältnismäßig erscheinen.",
+        dict: "Мой очень длинный словарь для путешествий по Европе и работы",
+        user: "maximilian_alexander_von_hohenzollern_sigmaringen",
+        url: "https://www.example-very-long-domain-name-for-testing.com/articles/2026/12/08/how-to-learn-languages-without-ever-stopping-forever",
+      }
+    : { word: "Hund", tr: "собака", tr2: "dog", sentence: "Der Hund schläft.", dict: "Travel", user: "anna", url: "https://example.com/a" };
+
+  const languages = [
+    { code: "en", name: "English", flag: "🇬🇧" },
+    { code: "ru", name: "Русский", flag: "🇷🇺" },
+    { code: "de", name: "Deutsch", flag: "🇩🇪" },
+    { code: "cs", name: "Čeština", flag: "🇨🇿" },
+    { code: "kk", name: "Қазақ тілі", flag: "🇰🇿" },
+  ];
+  const settings = {
+    interfaceLang: ui,
+    nativeLang: "ru",
+    learningLangs: long ? ["de", "en", "cs", "kk"] : ["de", "en"],
+    interfaceLanguages: ["en", "ru", "de", "cs", "kk"],
+    languages,
+    notifications: {
+      enabled: true,
+      times: ["09:00", "18:30"],
+      type: "srs",
+      batchSize: 5,
+      timezone: "Europe/Prague",
+      context: long ? W.sentence : null,
+      channel: "bot",
+      pushPublicKey: null,
+      options: { types: ["suggested", "srs", "contextual", "expressions"], batchSizes: [3, 5, 10], maxTimes: 4 },
+    },
+  };
+  const ex = { context: W.sentence, target: W.sentence, native: long ? W.tr + " " + W.tr : "Собака спит." };
+  const target = (lang, text) => ({
+    lang,
+    text,
+    expressionType: long ? "сложносоставноесуществительное" : "noun",
+    equivalentNote: long ? W.sentence : null,
+    usageNote: long ? W.sentence : "Common word.",
+    connotationWarning: long ? W.sentence : null,
+    alternatives: long ? [W.tr, W.tr2] : ["пёс"],
+    synonyms: long ? [W.tr, W.tr2, W.word] : ["пёс", "собачка"],
+    examples: [ex, ex],
+  });
+  const card = {
+    original: W.word,
+    sourceLang: "de",
+    targetLangs: ["ru", "en"],
+    sentence: false,
+    emoji: "🐕",
+    nativeMeaning: W.tr,
+    unverified: long,
+    correction: long ? { original: W.word + "x", corrected: W.word, explanation: W.sentence } : null,
+    sourceUsage: { headword: W.word, explanation: W.sentence, synonyms: long ? [W.word, W.tr2] : ["Köter"], examples: [ex] },
+    translations: [target("ru", W.tr), target("en", W.tr2)],
+    senses: null,
+    savedEntryId: null,
+    saveToken: "tok",
+    inputType: "word",
+    context: null,
+    etymologyEligible: true,
+    features: { clarification: true, mentor: true, etymology: true },
+  };
+  const review = { dueAt: "2026-12-10T00:00:00Z", intervalDays: 3, reviewCount: 2, mature: false };
+  const entry = {
+    id: 1,
+    original: W.word,
+    sourceLang: "de",
+    emoji: "🐕",
+    createdAt: "2026-12-01T10:00:00Z",
+    translations: [
+      { lang: "ru", text: W.tr },
+      { lang: "en", text: W.tr2 },
+    ],
+    inputType: "word",
+    nativeMeaning: W.tr,
+    difficulty: "normal",
+    sourceUsage: card.sourceUsage,
+    details: [
+      { ...target("ru", W.tr), review },
+      { ...target("en", W.tr2), review },
+    ],
+  };
+  const item = (i) => ({
+    id: i,
+    original: i % 3 === 0 ? W.sentence : i % 2 ? W.word : "Katze",
+    sourceLang: i % 4 === 0 ? "cs" : "de",
+    emoji: i % 2 ? "🐕" : null,
+    createdAt: "2026-12-01T10:00:00Z",
+    etymology: i === 1 && long ? W.sentence : null,
+    etymologyEligible: true,
+    speakLangs: ["de", "en"],
+    translations: [
+      { lang: "ru", text: i % 2 ? W.tr : "кошка" },
+      { lang: "en", text: i % 2 ? W.tr2 : "cat" },
+    ],
+  });
+  const dictionaries = [
+    { id: 1, name: "Main", icon: "📘", isDefault: true, count: 128 },
+    { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345 },
+  ];
+  const plans = [
+    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: ["Translate", "Dictionary"], current: true, buyable: false },
+    {
+      name: "pro",
+      label: long ? "Professional Unlimited Plus" : "Pro",
+      priceUsdCents: 499,
+      translationLimit: null,
+      video: true,
+      features: long ? ["Unlimited translations in every language", "Mentor chat", W.sentence, "Voice"] : ["Unlimited", "Mentor", "Voice"],
+      current: false,
+      buyable: true,
+    },
+  ];
+  const ladder = {
+    day: { reviews: 3, target: 10, done: false },
+    week: { days: 2, target: 5, met: false },
+    month: { activeDays: 6, minActiveDays: 12, mature: 4, saved: 20, minNewWords: 30, counted: false },
+    cycleMonths: 3,
+    monthsForReward: 1,
+    rewardDays: 7,
+    milestone: { target: 100, remaining: 37 },
+  };
+  const video = { id: 1, title: long ? W.sentence : "Morning routine", url: W.url, durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
+  const article = { id: 1, title: long ? W.sentence : "Short news", url: W.url, siteName: long ? "Frankfurter Allgemeine Zeitung Online Edition" : "FAZ", language: "de", wordCount: 1234, truncated: long, status: "completed", createdAt: "2026-12-01T10:00:00Z" };
+  const phrase = (i) => ({ id: i, phrase: i % 2 ? W.word : "gut", nativeTranslation: W.tr, emoji: "🙂", type: "noun", level: "B2", context: W.sentence, timestampSeconds: 61 * i, saved: i === 2 });
+
+  return {
+    "GET /auth/config": { botId: 1, devLogin: true, googleClientId: null },
+    "GET /auth/methods": { methods: ["telegram"] },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui },
+    "GET /settings": settings,
+    "GET /settings/card": { synonyms: true, example: true, hint: false },
+    "GET /template": { fields: { synonyms: true, examples: true, alternatives: true, equivalentNote: false, connotationWarning: true }, custom: false },
+    "GET /plan": {
+      current: { name: "free", label: "Free", translationLimit: 30, features: ["Translate"], periodEnd: "2027-01-01T00:00:00Z", trial: long },
+      plans,
+      checkout: true,
+      upgradeUrl: "https://t.me/bot",
+    },
+    "GET /changes": { notes: long ? [W.sentence, W.sentence] : ["Cards now pick the words you forget."] },
+    "GET /dictionaries": { items: dictionaries },
+    "GET /dictionary": { items: [1, 2, 3, 4, 5, 6].map(item), audio: "ok", dictionary: dictionaries[0], total: long ? 12345 : 6, page: 1, pageSize: 20 },
+    "GET /dictionary/1": entry,
+    "GET /loader/translate": { emoji: ["🤔"], stages: [["Thinking…"]] },
+    "POST /translate": card,
+    "POST /translate/etymology": { etymology: W.sentence },
+    "GET /progress/goal": { nearest: long ? W.sentence : "3 more reviews today", rewards: [] },
+    "GET /progress": {
+      enabled: true,
+      title: long ? "Неутомимый исследователь иностранных языков" : "Explorer",
+      level: 7,
+      phrase: long ? W.sentence : "Keep going!",
+      recovery: long ? W.sentence : null,
+      stats: ["128 words", "12 learned"],
+      reviewLabel: "Review",
+      metrics: { band: "steady", words: long ? 123456 : 128, mature: long ? 98765 : 12, due: long ? 4321 : 5, activeDays: 14, ladder },
+      ladder: { lines: ["a", "b"], nearest: "3 more", rewards: [] },
+    },
+    "GET /review/next": {
+      card: {
+        entryId: 1,
+        ahead: false,
+        front: { headword: W.word, synonyms: long ? [W.word, W.tr2] : ["Köter"], example: W.sentence, hint: long ? W.sentence : "animal", available: { synonyms: true, example: true, hint: true } },
+        detail: entry,
+        audio: { langs: ["de"], access: "ok" },
+      },
+      dueCount: long ? 4321 : 5,
+    },
+    "GET /onboarding": { onboarded: false, step: 0, hookWords: { de: ["Hund", "Katze"] } },
+    "GET /word-picker/presets": {
+      presets: [
+        { id: 1, emoji: "✈️", title: long ? "Путешествия, аэропорты, гостиницы и общественный транспорт" : "Travel", langs: [{ code: "de", flag: "🇩🇪", name: "Deutsch" }] },
+        { id: 2, emoji: "🍕", title: "Food", langs: [{ code: "de", flag: "🇩🇪", name: "Deutsch" }] },
+        { id: 3, emoji: "💼", title: "Work", langs: [{ code: "de", flag: "🇩🇪", name: "Deutsch" }] },
+      ],
+      noLanguage: false,
+    },
+    "POST /word-picker/sets": {
+      status: "generated",
+      audio: "ok",
+      run: { id: 1, presetId: 1, title: "Travel", emoji: "✈️", lang: { code: "de", flag: "🇩🇪", name: "Deutsch" } },
+      items: [1, 2, 3].map((i) => ({ id: i, word: i % 2 ? W.word : "Zug", nativeTranslation: W.tr, emoji: "🚆", type: "noun", level: "A2", exampleTarget: W.sentence, exampleNative: W.tr, note: long ? W.sentence : null, saved: i === 2, entryId: i === 2 ? 5 : null })),
+    },
+    "GET /videos": {
+      videos: [video, { ...video, id: 2, status: "processing", title: null }],
+      page: 1,
+      totalPages: 2,
+      suggestions: [{ lang: "de", index: 0, title: long ? W.sentence : "Easy German", channel: long ? "Easy Languages Channel Official" : "Easy German", flag: "🇩🇪" }],
+      creators: [{ lang: "de", groups: [{ group: "talk", creators: [{ id: "a", name: long ? "Very Long Creator Name Channel" : "Easy German" }] }] }],
+    },
+    "GET /videos/1": { video, page: 1, totalPages: 3, phrases: [1, 2, 3].map(phrase) },
+    "GET /articles": { articles: [article, { ...article, id: 2, status: "failed" }], page: 1, totalPages: 1 },
+    "GET /articles/1": { article, page: 1, totalPages: 1, phrases: [1, 2, 3].map(phrase) },
+    "POST /expressions": { expression: { expression: long ? W.sentence : "Daumen drücken", translation: W.tr, meaning: W.sentence, sourceKind: "idiom", sourceTitle: null, example: W.sentence, lang: "de" } },
+    "POST /grammar-check": {
+      status: "checked",
+      language: "de",
+      correctedText: W.sentence,
+      naturalAlternative: long ? W.sentence : null,
+      errors: [{ fragment: W.word, correction: W.word, category: "spelling", categoryLabel: "Spelling", explanation: W.sentence, example: W.sentence }],
+    },
+    "POST /mentor/chat": { question: "q", answer: long ? `<p>${W.sentence}</p><p><b>${W.word}</b></p>` : "<p>Hello!</p>" },
+  };
+}

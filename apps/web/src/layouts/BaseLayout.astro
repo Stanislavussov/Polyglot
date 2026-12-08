@@ -39,6 +39,17 @@ const { title } = Astro.props;
         if (typeof s.width === "number") root.style.setProperty("--sidebar-w", Math.min(420, Math.max(220, s.width)) + "px");
         if (s.collapsed === true) root.classList.add("sidebar-collapsed");
       } catch {}
+      // The goal bar of the last visit, drawn by CSS from the first frame (tailwind.css, [data-early-goal]), so the page
+      // does not drop when the app draws it. Keys and the 30-day snooze mirror lib/progress-bar.ts; Progress has no bar.
+      try {
+        const text = (localStorage.getItem("polyglot.progressBar.text") || "").trim();
+        const hiddenAt = Number(localStorage.getItem("polyglot.progressBar.dismissed"));
+        const snoozed = hiddenAt > 0 && hiddenAt <= Date.now() && Date.now() - hiddenAt < 30 * 24 * 60 * 60 * 1000;
+        if (text && !snoozed && !/^\/progress\/?$/.test(location.pathname)) {
+          document.documentElement.dataset.goalRemembered = "";
+          document.documentElement.style.setProperty("--early-goal", JSON.stringify(text));
+        }
+      } catch {}
     </script>
     <slot name="head" />
   </head>

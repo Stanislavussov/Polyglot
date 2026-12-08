@@ -14,13 +14,19 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    go one step bigger and remove something rather than add.
 2. **One thing is the focus.** Each screen and each card has one obvious main element
    (the word, the rating block, the primary button). Everything else is quieter.
-3. **No decoration for its own sake.** No arrows, emoji, or ornaments as UI. Icons come
+3. **No decoration for its own sake.** No arrows, emoji, or ornaments as UI — in templates and in
+   `web.*` strings alike. Icons come
    from `lucide-vue-next`; language flags only through `LangFlag` / `LangBadge`.
 4. **Nothing jumps.** Opening a setting, saving, or reloading a card must not shift the
    layout. Settings open in a popover or sheet, never as an inline block that pushes content.
 5. **Same thing, same look.** Reuse the shared component instead of restyling in place:
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
-   `.page-title`, `BottomSheet`.
+   `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
+   sub-page's title, `LibraryRow` for a saved video or article, `GoalBar`, `BottomSheet`.
+6. **Appear and leave smoothly.** A block that comes or goes above other content (a banner, the
+   greeting) sits in `<Transition name="collapse">` with `.collapse-box`, so what is below glides.
+   Something the next visit will show again is remembered and drawn by the loading page
+   (`ShellSkeleton`, BaseLayout's head script), like the page title and the goal bar.
 
 ## Colour
 
@@ -97,12 +103,14 @@ right-handed thumb. A destructive action goes last, so it is the first to fold a
 
 Every free-text box (translate, asking about a word, the mentor, the grammar check) is a
 `ComposerCard`, shaped like a chat app's: one rounded box that grows with the text, icon tools
-on the left (`tools` slot), Clear, and a round send button on the right; Enter sends. The counter
-appears only near the limit. On phones the box moves (Teleport) into `MobileDock`, the shell's
-bottom panel (neutral surface, so the coloured tabs read), and the panel rides on top of the keyboard while
-typing (`lib/mobile-dock.ts`, moved with `transform` only, so scrolling never re-lays it out);
-wider screens keep the box in the page. Errors, limits and questions about what was typed go in
-its `notice` slot: above the box in the phone panel, under it in the page.
+on the left (`tools` slot), Clear, and a round send button on the right; Enter sends. It always sits in
+the page flow, never docked to the keyboard. Errors, limits and questions about what was typed go in
+its `notice` slot, under the box.
+
+The translate page's box has three modes (translate, mentor, check — `ModeMenu`). All three share one
+frame in `TranslateView`: an action row (`min-h-11`: history on phones, "New topic" for the mentor),
+then on desktop the greeting while the mode is empty, then the box. So the box never moves when the
+mode changes; the visual audit checks this.
 
 ## Quick buttons (`QuickNav`)
 
@@ -116,3 +124,14 @@ beside text-shaped lines), never a bare "Working…".
 The translate card waits in `TranslateSkeleton` (its own shape, block for block) with `MonsterThinking`
 (the animated monster and the wait phrase in a fixed slot); arriving text types itself out via
 `StreamText`.
+
+## Visual audit (`apps/web/scripts/visual-audit/`)
+
+Run it after any visual change: `pnpm --filter @polyglot/web visual` builds the site and shoots every
+page at 390/820/1180/1440, light and dark, with short and with extreme words (`fixtures.mjs` mocks the
+whole `/api`, no web-api or database needed). It prints what a screenshot hides: horizontal scroll,
+layout shift on a first and a repeat visit, font sizes off the scale, other fonts, and the translate box
+moving between modes. Screenshots land in `apps/web/.visual-audit/` (git-ignored); look at them too.
+Narrow a run with `PAGES=review VIEWS=390x844 THEMES=dark LENS=long UI=ru`. `pnpm --filter
+@polyglot/web visual:serve` serves the same mocked site at `http://localhost:4399` to click through by hand.
+A page that starts calling a new endpoint needs its answer in `fixtures.mjs` (the run prints `MISSING`).

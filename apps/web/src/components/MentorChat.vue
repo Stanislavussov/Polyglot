@@ -1,15 +1,13 @@
 <template>
   <!-- One mentor chat for the Mentor page and the translate box's mentor mode: same order, same look in both. -->
   <section class="space-y-4">
-    <div class="flex min-h-11 items-center justify-between gap-3">
+    <!-- The translate box draws this row itself, the same row in every mode, so the box never moves when the mode changes. -->
+    <div v-if="toolbar" class="flex min-h-11 items-center justify-between gap-3">
       <slot name="title" />
-      <button type="button" class="btn-secondary ml-auto" :disabled="chat.busy.value || chat.current.value.turns.length === 0" @click="chat.startNew()">
-        {{ t("web.learn.mentor.newTopic") }}
-      </button>
+      <MentorNewTopic class="ml-auto" :chat="chat" />
     </div>
 
-    <p v-if="chat.current.value.turns.length === 0" class="card text-base">{{ t("web.learn.mentor.intro") }}</p>
-    <MentorTurns :turns="chat.current.value.turns" :busy="chat.busy.value" />
+    <MentorTurns v-if="chat.current.value.turns.length > 0 || chat.busy.value" :turns="chat.current.value.turns" :busy="chat.busy.value" />
 
     <!-- A chat reads top to bottom, so the question box follows the conversation instead of the page top. -->
     <div ref="box">
@@ -30,6 +28,8 @@
       </ComposerCard>
     </div>
 
+    <!-- Under the box, not above it: an empty chat starts where every other box starts. -->
+    <p v-if="chat.current.value.turns.length === 0" class="card text-base">{{ t("web.learn.mentor.intro") }}</p>
     <MentorTopics v-if="chat.earlier.value.length > 0" class="border-t border-line pt-4" :threads="chat.earlier.value" @open="chat.resume" />
   </section>
 </template>
@@ -39,18 +39,20 @@ import { computed, nextTick, ref } from "vue";
 import { t } from "../lib/i18n";
 import { MAX_MENTOR_QUESTION, useMentorChat } from "../lib/use-mentor-chat";
 import ComposerCard from "./ComposerCard.vue";
+import MentorNewTopic from "./MentorNewTopic.vue";
 import MentorNotice from "./MentorNotice.vue";
 import MentorTopics from "./MentorTopics.vue";
 import MentorTurns from "./MentorTurns.vue";
 
-defineProps<{ id: string }>();
+withDefaults(defineProps<{ id: string; toolbar?: boolean }>(), { toolbar: true });
 const question = defineModel<string>("question", { default: "" });
 
 const chat = useMentorChat();
 const box = ref<HTMLElement | null>(null);
 const composer = ref<InstanceType<typeof ComposerCard> | null>(null);
 const el = computed(() => composer.value?.el ?? null);
-defineExpose({ el });
+const empty = computed(() => !chat.busy.value && chat.current.value.turns.length === 0);
+defineExpose({ el, empty, chat });
 
 async function ask(): Promise<void> {
   if (!(await chat.ask(question.value))) return;

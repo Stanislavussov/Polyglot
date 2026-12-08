@@ -1,6 +1,6 @@
 <template>
-  <section class="space-y-5">
-    <a href="/learn/" class="-mb-2 flex w-fit min-h-11 items-center text-sm text-ink-muted hover:underline">{{ t("web.learn.back") }}</a>
+  <section class="space-y-4">
+    <BackLink href="/learn/" :label="t('web.learn.back')" />
     <h1 class="page-title">{{ t("web.learn.pick") }}</h1>
 
     <MonsterLoader v-if="loading" compact :label="t('web.common.loading')" />
@@ -61,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import BackLink from "./BackLink.vue";
 import { computed, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";

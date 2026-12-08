@@ -1,7 +1,7 @@
 <template>
   <main class="grid min-h-screen place-items-center px-4 py-10">
     <div class="card w-full max-w-md text-center">
-      <h1 class="text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
+      <h1 class="page-title">{{ t("web.login.title") }}</h1>
       <p class="mt-2 text-sm text-ink-muted">{{ t("web.login.subtitle") }}</p>
       <button
         v-if="!devLogin"

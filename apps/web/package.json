@@ -8,7 +8,9 @@
     "dev": "pnpm run i18n && astro dev",
     "build": "pnpm run i18n && astro build",
     "preview": "astro preview",
-    "clean": "rm -rf dist .astro node_modules/.astro src/i18n/generated"
+    "clean": "rm -rf dist .astro node_modules/.astro src/i18n/generated",
+    "visual": "pnpm run build && node scripts/visual-audit/audit.mjs",
+    "visual:serve": "pnpm run build && node scripts/visual-audit/audit.mjs --serve"
   },
   "dependencies": {
     "@astrojs/vue": "^7.0.3",

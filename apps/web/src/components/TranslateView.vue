@@ -2,22 +2,11 @@
   <section>
     <!-- The page needs no visible title: the greeting and the box say what it is for. -->
     <h1 class="sr-only">{{ t("web.translate.title") }}</h1>
-    <!-- The mentor and check modes are their Learn pages' own components, so they work and look the same wherever opened.
-         Kept mounted while translating, so switching back returns to the same conversation or result. -->
-    <MentorChat v-show="mode === 'mentor'" id="translate-mentor-input" ref="mentorChat" v-model:question="text">
-      <template #tools="{ busy: asking }">
-        <ModeMenu :model-value="mode" :disabled="asking" @update:model-value="setMode" @chosen="focusInput()" />
-      </template>
-    </MentorChat>
-    <GrammarCheck v-show="mode === 'grammar'" id="translate-grammar-input" ref="grammarCheck" v-model:text="text">
-      <template #tools="{ busy: checking }">
-        <ModeMenu :model-value="mode" :disabled="checking" @update:model-value="setMode" @chosen="focusInput()" />
-      </template>
-    </GrammarCheck>
-    <template v-if="mode === 'translate'">
-    <div v-if="phone" class="flex justify-end">
-      <!-- Phones keep the page to the card alone; history waits behind this button, as chat apps do. -->
+    <!-- One frame for all three modes: the action row, the greeting and then the box, so the box stays exactly where it
+         was when the mode changes. Only the row's button differs: history (phones), a new mentor topic, or none. -->
+    <div class="flex min-h-11 items-center justify-end gap-2">
       <button
+        v-if="mode === 'translate' && phone"
         type="button"
         class="btn-secondary min-h-11 w-11 shrink-0 px-0"
         :aria-label="t('web.translate.recent')"
@@ -26,10 +15,30 @@
       >
         <History class="size-5" aria-hidden="true" />
       </button>
+      <MentorNewTopic v-else-if="mode === 'mentor' && mentorChat" :chat="mentorChat.chat" />
     </div>
+    <!-- Desktop greets above an empty box; the first answer folds it away smoothly instead of yanking the box up. -->
+    <Transition name="collapse">
+      <div v-if="!phone && modeEmpty" class="collapse-box">
+        <div><TranslateGreeting inline :mode="mode" /></div>
+      </div>
+    </Transition>
 
-    <TranslateGreeting v-if="!phone && !card && !busy" inline />
-    <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start" :class="{ 'mt-2': phone }">
+    <!-- The mentor and check modes are their Learn pages' own components, so they work and look the same wherever opened.
+         Kept mounted while translating, so switching back returns to the same conversation or result. -->
+    <MentorChat v-show="mode === 'mentor'" id="translate-mentor-input" ref="mentorChat" v-model:question="text" class="mt-4" :toolbar="false">
+      <template #tools="{ busy: asking }">
+        <ModeMenu :model-value="mode" :disabled="asking" @update:model-value="setMode" @chosen="focusInput()" />
+      </template>
+    </MentorChat>
+    <GrammarCheck v-show="mode === 'grammar'" id="translate-grammar-input" ref="grammarCheck" v-model:text="text" class="mt-4">
+      <template #tools="{ busy: checking }">
+        <ModeMenu :model-value="mode" :disabled="checking" @update:model-value="setMode" @chosen="focusInput()" />
+      </template>
+    </GrammarCheck>
+    <template v-if="mode === 'translate'">
+    <!-- grid-cols-1, not an implicit column: that one grows to the longest unbreakable word and pushed the page past the screen. -->
+    <div class="mt-4 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start">
       <ComposerCard
         id="translate-input"
         ref="composer"
@@ -376,6 +385,7 @@ import TranslateHistory from "./TranslateHistory.vue";
 import BottomSheet from "./BottomSheet.vue";
 import MentorChat from "./MentorChat.vue";
 import GrammarCheck from "./GrammarCheck.vue";
+import MentorNewTopic from "./MentorNewTopic.vue";
 import ModeMenu from "./ModeMenu.vue";
 import type { ComposerMode } from "../lib/composer-modes";
 import { sharedText } from "../lib/pwa";
@@ -397,6 +407,11 @@ async function setMode(next: ComposerMode): Promise<void> {
 }
 
 const historyOpen = ref(false);
+const modeEmpty = computed(() => {
+  if (mode.value === "mentor") return mentorChat.value?.empty ?? true;
+  if (mode.value === "grammar") return grammarCheck.value?.empty ?? true;
+  return !card.value && !busy.value;
+});
 const phone = usePhoneLayout();
 // Text typed into the loading page's early input carries over, caret and all.
 captureEarlyInput();

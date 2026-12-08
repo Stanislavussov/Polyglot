@@ -18,3 +18,5 @@ coverage
 **/.astro/
 .omc/
 **/.omc/
+# Screenshots of the web visual audit (apps/web/scripts/visual-audit)
+.visual-audit/

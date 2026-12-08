@@ -1,6 +1,6 @@
 <template>
-  <section class="mx-auto max-w-xl">
-    <h1 class="text-2xl font-bold tracking-tight">{{ t("web.welcome.title") }}</h1>
+  <section class="max-w-xl">
+    <h1 class="page-title">{{ t("web.welcome.title") }}</h1>
     <p v-if="failed" role="alert" class="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
 
     <div v-if="step === 'native' && settings" class="card mt-6 space-y-4">

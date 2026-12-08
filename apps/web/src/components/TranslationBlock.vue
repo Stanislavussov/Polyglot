@@ -4,7 +4,8 @@
     <div :class="[lead ? '' : 'mt-1', 'flex items-center justify-between gap-3']">
       <WordHeadline class="flex-1" tone="primary" :text="translation.text" :stream="stream">
         <template #after>
-          <span v-if="translation.expressionType" class="inline-block rounded-full bg-primary-soft px-2 py-0.5 text-sm font-medium text-primary-soft-fg">{{ translation.expressionType }}</span>
+          <!-- Capped: it sits in the headline's unbreakable tail, and a long label pushed the card past a phone screen. -->
+          <span v-if="translation.expressionType" class="inline-block max-w-40 truncate rounded-full bg-primary-soft px-2 py-0.5 align-middle text-sm font-medium text-primary-soft-fg" :title="translation.expressionType">{{ translation.expressionType }}</span>
           <!-- Sound sits right after the word, the same as on the review card's headword. -->
           <slot name="speak" />
         </template>

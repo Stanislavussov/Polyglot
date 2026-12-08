@@ -1,6 +1,6 @@
 <template>
-  <section class="space-y-5">
-    <a href="/learn/" class="-mb-2 flex w-fit min-h-11 items-center text-sm text-ink-muted hover:underline">{{ t("web.learn.back") }}</a>
+  <section class="space-y-4">
+    <BackLink href="/learn/" :label="t('web.learn.back')" />
     <h1 class="page-title">{{ t("web.learn.articles") }}</h1>
     <p class="text-base text-ink-muted">{{ t("web.learn.articles.hint") }}</p>
 
@@ -81,29 +81,23 @@
       <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.learn.articles.mine") }}</h2>
       <p v-if="listing && listing.articles.length === 0" class="text-base">{{ t("web.learn.articles.none") }}</p>
       <ul v-if="listing" class="space-y-1">
-        <li
+        <LibraryRow
           v-for="article in listing.articles"
           :key="article.id"
-          class="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-muted"
-        >
-          <span class="flex min-w-0 items-center gap-2">
-            <Check v-if="article.status === 'completed'" class="size-4 shrink-0 text-primary" aria-hidden="true" />
-            <X v-else-if="article.status === 'failed'" class="size-4 shrink-0 text-danger" aria-hidden="true" />
-            <Loader2 v-else class="size-4 shrink-0 animate-spin" aria-hidden="true" />
-            <span class="truncate">{{ article.title }}</span>
-            <span v-if="article.siteName" class="hidden shrink-0 text-ink-muted sm:inline">· {{ article.siteName }}</span>
-          </span>
-          <button v-if="article.status === 'completed'" type="button" class="btn-secondary shrink-0" @click="openArticle(article.id, 1)">
-            {{ t("web.learn.videos.open") }}
-          </button>
-        </li>
+          :status="article.status"
+          :title="article.title"
+          :meta="article.siteName"
+          @open="openArticle(article.id, 1)"
+        />
       </ul>
     </section>
   </section>
 </template>
 
 <script setup lang="ts">
-import { Check, ChevronLeft, ChevronRight, Loader2, X } from "lucide-vue-next";
+import BackLink from "./BackLink.vue";
+import LibraryRow from "./LibraryRow.vue";
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";

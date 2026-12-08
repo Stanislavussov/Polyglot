@@ -105,9 +105,36 @@
     animation: stream-fade 420ms ease-out both;
   }
 
+  /* A block that appears or leaves above content: its height glides (grid rows 0fr ↔ 1fr), so what is
+     below slides instead of jumping. Wrap the content in one child; pair with <Transition name="collapse">. */
+  .collapse-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+
+  .collapse-box > * {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .field {
     @apply min-h-11 w-full rounded-2xl border border-line bg-surface px-4 py-2 text-base transition-colors focus:border-ring text-ink placeholder:text-ink-muted;
   }
+}
+
+.collapse-enter-active,
+.collapse-leave-active {
+  transition:
+    grid-template-rows 320ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 220ms ease-out;
+}
+
+.collapse-enter-from,
+.collapse-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
 }
 
 @keyframes stream-fade {
@@ -136,6 +163,16 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* The loading page's goal bar (ShellSkeleton), shown and filled before first paint by BaseLayout's head script
+   (the flag on <html> has its own name: [data-early-goal] there would fill the app's bar too). */
+html[data-goal-remembered] [data-early-goal] {
+  display: block;
+}
+
+[data-early-goal] [data-early-goal-text]::before {
+  content: var(--early-goal);
 }
 
 /* Desktop menu: width is dragged by the learner; below md the menu is a drawer and none of this applies. */

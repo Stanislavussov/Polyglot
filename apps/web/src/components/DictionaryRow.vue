@@ -1,7 +1,7 @@
 <template>
   <li v-if="removed" class="card !p-4">
     <div class="flex flex-wrap items-center justify-between gap-3 text-sm" role="status">
-      <span class="min-w-0 break-words text-ink-muted">{{ t("web.dictionary.removed", { word: item.original }) }}</span>
+      <span class="min-w-0 text-ink-muted">{{ t("web.dictionary.removed", { word: item.original }) }}</span>
       <button type="button" class="btn-secondary" :disabled="busy" @click="emit('undo')">
         <Undo2 class="size-4" aria-hidden="true" />{{ t("web.dictionary.undo") }}
       </button>

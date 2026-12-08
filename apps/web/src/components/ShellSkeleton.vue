@@ -3,7 +3,7 @@
     <p class="sr-only" role="status">{{ label }}</p>
 
     <aside class="app-sidebar hidden shrink-0 flex-col overflow-hidden bg-sidebar md:flex md:h-screen" aria-hidden="true">
-      <div class="flex h-16 items-center gap-2.5 whitespace-nowrap px-5 text-xl font-bold tracking-tight text-sidebar-fg"><img src="/favicon.svg" alt="" class="size-8 rounded-lg" /> Polyglot Monster</div>
+      <div class="flex h-16 items-center gap-2.5 whitespace-nowrap px-5 font-display text-xl font-extrabold tracking-tight text-sidebar-fg"><img src="/favicon.svg" alt="" class="size-8 rounded-lg" /> Polyglot Monster</div>
       <div class="space-y-2 px-3 pt-2">
         <div v-for="width in navWidths" :key="width" class="flex h-11 items-center gap-3 rounded-xl px-3">
           <div class="skeleton-dark size-5 rounded-md" />
@@ -20,11 +20,13 @@
     </aside>
 
     <header class="flex h-14 items-center gap-3 bg-sidebar px-3 text-sidebar-fg md:hidden" aria-hidden="true">
-      <span class="flex items-center gap-2 pl-1 text-xl font-bold tracking-tight"><img src="/favicon.svg" alt="" class="size-7 rounded-lg" /> Polyglot Monster</span>
+      <span class="flex items-center gap-2 pl-1 font-display text-xl font-extrabold tracking-tight"><img src="/favicon.svg" alt="" class="size-7 rounded-lg" /> Polyglot Monster</span>
       <div class="ml-auto grid size-11 place-items-center"><div class="skeleton-dark h-4 w-6 rounded" /></div>
     </header>
 
     <main class="min-w-0 flex-1" :aria-hidden="placeholder ? undefined : 'true'">
+      <!-- The app's goal bar, shown before first paint by BaseLayout's inline script when one is remembered. -->
+      <GoalBar text="" hidden data-early-goal aria-hidden="true" />
       <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8 md:py-10">
         <!-- Same line as the page's own title; the inline script in BaseLayout fills it before the app loads. -->
         <h1 :class="placeholder ? 'sr-only' : 'page-title'" data-early-title>{{ title || "\u00a0" }}</h1>
@@ -32,14 +34,14 @@
         <!-- A copy of the translate page's ComposerCard, box for box, so nothing moves when the app takes over. -->
         <!-- Desktop holds the greeting's line, so the box does not drop when the app takes over. -->
         <template v-if="placeholder">
-          <!-- Phones: the history button above the box, as the app draws it. -->
-          <div class="flex justify-end md:hidden" aria-hidden="true"><span class="skeleton size-11 rounded-full" /></div>
-          <div class="hidden items-center justify-center gap-3 pb-8 pt-[12vh] md:flex" aria-hidden="true">
+          <!-- The action row every mode keeps above the box; phones hold the history button in it. -->
+          <div class="flex min-h-11 justify-end" aria-hidden="true"><span class="skeleton size-11 rounded-full md:hidden" /></div>
+          <div class="hidden items-center gap-3 pb-4 pl-5 pt-[8vh] md:flex" aria-hidden="true">
             <MonsterMark class="size-10" />
             <span class="skeleton h-9 w-72 rounded" />
           </div>
         </template>
-        <div v-if="placeholder" class="grid gap-6 max-md:mt-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start">
+        <div v-if="placeholder" class="mt-4 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start">
           <div class="xl:col-start-1 xl:row-start-1">
             <div class="rounded-3xl border border-line bg-surface p-3 transition-colors focus-within:border-ring shadow-card">
               <label class="sr-only" :for="EARLY_INPUT_ID">{{ placeholder }}</label>
@@ -73,7 +75,7 @@
     </main>
 
     <!-- The quick buttons of the loaded app, shape for shape. -->
-    <div class="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-line bg-primary-soft pb-[env(safe-area-inset-bottom)] pt-1 shadow-dock md:hidden" aria-hidden="true">
+    <div class="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] pt-1 shadow-dock md:hidden" aria-hidden="true">
       <div class="grid h-14 grid-cols-4 items-center gap-1 px-2">
         <div v-for="n in 4" :key="n" class="mx-auto grid h-11 w-16 place-items-center"><div class="skeleton size-6 rounded-md" /></div>
       </div>
@@ -87,6 +89,7 @@ import { onMounted } from "vue";
 import MonsterMark from "./MonsterMark.vue";
 import { EARLY_INPUT_ID, earlyFocused, earlyText, rememberedTitle } from "../lib/early-input";
 import MonsterLoader from "./MonsterLoader.vue";
+import GoalBar from "./GoalBar.vue";
 
 // Rendered as static HTML by Astro before the app's JS loads, so it cannot rely on the
 // loaded interface language: the caller passes the label in.

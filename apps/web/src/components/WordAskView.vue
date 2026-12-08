@@ -1,8 +1,6 @@
 <template>
   <section class="space-y-4">
-    <a href="/dictionary/" class="-my-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-muted hover:underline">
-      <ChevronLeft class="size-4" aria-hidden="true" />{{ t("web.ask.back") }}
-    </a>
+    <BackLink href="/dictionary/" :label="t('web.ask.back')" />
 
     <p v-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <div v-else-if="!entry" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
@@ -41,7 +39,7 @@
             v-for="(turn, index) in thread"
             :key="index"
             :class="turn.role === 'user' ? 'ml-8 bg-primary-soft text-primary-soft-fg' : 'mr-8 bg-surface-muted'"
-            class="whitespace-pre-line break-words rounded-xl px-4 py-3 text-base"
+            class="whitespace-pre-line rounded-xl px-4 py-3 text-base"
           >
             <!-- Safe: mentorHtml escapes everything but bare <b>/<i>. -->
             <span v-if="turn.role === 'assistant'" v-html="mentorHtml(turn.content)" />
@@ -58,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronLeft } from "lucide-vue-next";
+import BackLink from "./BackLink.vue";
 import { onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";

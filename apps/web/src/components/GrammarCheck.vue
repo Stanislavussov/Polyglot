@@ -36,7 +36,7 @@
             <p>
               {{ index + 1 }}. <s>{{ issue.fragment }}</s> → <b>{{ issue.correction }}</b>
             </p>
-            <p>🏷 {{ issue.categoryLabel }}</p>
+            <p><span class="inline-block rounded-full bg-primary-soft px-2 py-0.5 font-medium text-primary-soft-fg">{{ issue.categoryLabel }}</span></p>
             <p>{{ t("web.learn.grammar.why") }} {{ issue.explanation }}</p>
             <p>{{ t("web.learn.grammar.example") }} <i>{{ issue.example }}</i></p>
           </li>
@@ -63,9 +63,10 @@ defineProps<{ id: string }>();
 const text = defineModel<string>("text", { default: "" });
 const composer = ref<InstanceType<typeof ComposerCard> | null>(null);
 const el = computed(() => composer.value?.el ?? null);
-defineExpose({ el });
 const busy = ref(false);
 const result = ref<GrammarResult | null>(null);
+const empty = computed(() => !busy.value && result.value === null);
+defineExpose({ el, empty });
 const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
 const errorText = ref<string | null>(null);
 

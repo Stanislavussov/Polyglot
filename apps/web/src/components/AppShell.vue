@@ -80,20 +80,12 @@
         <div class="backdrop-dot bottom-[16%] right-[9%] size-1.5 opacity-60" />
       </div>
       <!-- Hidden means gone from every page: bringing it back lives on the Progress page, not in a leftover icon. -->
-      <div v-if="goalText && page !== 'progress' && !bar.snoozed.value" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
-        <div class="flex items-center gap-2 rounded-full bg-primary-soft py-1 pl-4 pr-1 text-sm text-primary-soft-fg">
-          <a href="/progress/" class="min-w-0 flex-1 truncate hover:underline" @click.prevent="navigate('progress')">{{ goalText }}</a>
-          <button
-            type="button"
-            class="grid size-8 shrink-0 place-items-center rounded-full hover:bg-surface"
-            :aria-label="t('web.progress.barHide')"
-            :title="t('web.progress.barHide')"
-            @click="bar.hide()"
-          >
-            <X class="size-4" aria-hidden="true" />
-          </button>
+      <!-- The last text shows from the first frame (the loading page drew it too); a new or vanished goal glides in or out. -->
+      <Transition name="collapse">
+        <div v-if="goalText && page !== 'progress' && !bar.snoozed.value" class="collapse-box">
+          <div><GoalBar :text="goalText" @open="navigate('progress')" @hide="bar.hide()" /></div>
         </div>
-      </div>
+      </Transition>
       <div v-if="updateReady || offline" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
         <div v-if="updateReady" class="flex flex-wrap items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
           <RefreshCw class="size-5 shrink-0" aria-hidden="true" />
@@ -154,7 +146,7 @@ import { applyUpdate, offline, registerServiceWorker, updateReady } from "../lib
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName, ProgressGoal } from "../lib/types";
 import { useProgressBar } from "../lib/use-progress-bar";
-import { barText } from "../lib/progress-bar";
+import { barText, rememberedGoal, rememberGoal } from "../lib/progress-bar";
 import { dockHeight } from "../lib/mobile-dock";
 import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
@@ -169,6 +161,7 @@ import ReviewView from "./ReviewView.vue";
 import SettingsView from "./SettingsView.vue";
 import { captureEarlyInput, rememberTitle } from "../lib/early-input";
 import AppToast from "./AppToast.vue";
+import GoalBar from "./GoalBar.vue";
 import ShellSkeleton from "./ShellSkeleton.vue";
 import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";
@@ -268,9 +261,11 @@ const drawerOpen = ref(false);
 const { collapsed, dragging, toggle: toggleSidebar, startDrag } = useSidebar();
 const bar = useProgressBar();
 const goal = ref<ProgressGoal | null>(null);
-// A gift granted by this very open outranks the next step: it is announced exactly once.
+const lastGoal = rememberedGoal(safeStorage());
+// A gift granted by this very open outranks the next step: it is announced exactly once, so only the step is remembered.
 const goalText = computed(() => {
-  const line = goal.value?.rewards[0] ?? goal.value?.nearest;
+  if (!goal.value) return lastGoal;
+  const line = goal.value.rewards[0] ?? goal.value.nearest;
   return line ? barText(line) : null;
 });
 
@@ -352,10 +347,21 @@ watch(
   async ([isReady, current]) => {
     if (!isReady || current === "progress" || goalRequested) return;
     goalRequested = true;
-    goal.value = await api.progressGoal().catch(() => null);
+    const fetched = await api.progressGoal().catch(() => null);
+    if (!fetched) return;
+    goal.value = fetched;
+    rememberGoal(safeStorage(), fetched.nearest ? barText(fetched.nearest) : null);
   },
   { immediate: true },
 );
+
+function safeStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 let swipeStart: SwipePoint | null = null;
 

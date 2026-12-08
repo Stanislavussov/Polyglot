@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
-    <a href="/learn/" class="-my-2 inline-flex min-h-11 items-center text-sm text-ink-muted hover:underline">{{ t("web.learn.back") }}</a>
-    <h1 class="text-2xl font-bold tracking-tight">{{ t("web.learn.videos") }}</h1>
+    <BackLink href="/learn/" :label="t('web.learn.back')" />
+    <h1 class="page-title">{{ t("web.learn.videos") }}</h1>
 
     <form class="flex flex-col gap-2 sm:flex-row" @submit.prevent="submit({ url: url.trim() })">
       <label class="sr-only" for="video-url">{{ t("web.learn.videos.urlLabel") }}</label>
@@ -45,9 +45,13 @@
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" class="btn-secondary" :disabled="open.phrases.every((p) => p.saved)" @click="saveAll">{{ t("web.learn.videos.saveAll") }}</button>
         <template v-if="open.totalPages > 1">
-          <button type="button" class="btn-secondary" :disabled="open.page <= 1" @click="openVideo(open.video.id, open.page - 1)">‹</button>
+          <button type="button" class="btn-secondary" :disabled="open.page <= 1" :aria-label="t('web.dictionary.previous')" @click="openVideo(open.video.id, open.page - 1)">
+            <ChevronLeft class="size-4" aria-hidden="true" />
+          </button>
           <span class="text-sm">{{ t("web.learn.videos.page", { page: open.page, total: open.totalPages }) }}</span>
-          <button type="button" class="btn-secondary" :disabled="open.page >= open.totalPages" @click="openVideo(open.video.id, open.page + 1)">›</button>
+          <button type="button" class="btn-secondary" :disabled="open.page >= open.totalPages" :aria-label="t('web.dictionary.next')" @click="openVideo(open.video.id, open.page + 1)">
+            <ChevronRight class="size-4" aria-hidden="true" />
+          </button>
         </template>
       </div>
     </article>
@@ -99,18 +103,21 @@
       </template>
     </section>
 
-    <section class="space-y-2">
+    <!-- Drawn with the list, not before it: the creators arrive in the same answer and would push it down. -->
+    <div v-if="!listing" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
+    <section v-else class="space-y-2">
       <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.learn.videos.mine") }}</h2>
-      <p v-if="listing && listing.videos.length === 0" class="text-sm">{{ t("web.learn.videos.none") }}</p>
-      <ul v-if="listing" class="space-y-1">
-        <li v-for="video in listing.videos" :key="video.id" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-muted">
-          <span class="min-w-0 truncate">{{ statusIcon(video.status) }} {{ video.title }}</span>
-          <button v-if="video.status === 'completed'" type="button" class="btn-secondary shrink-0" @click="openVideo(video.id, 1)">
-            {{ t("web.learn.videos.open") }}
-          </button>
-        </li>
+      <p v-if="listing.videos.length === 0" class="text-sm">{{ t("web.learn.videos.none") }}</p>
+      <ul class="space-y-1">
+        <LibraryRow
+          v-for="video in listing.videos"
+          :key="video.id"
+          :status="video.status"
+          :title="video.title ?? video.url"
+          @open="openVideo(video.id, 1)"
+        />
       </ul>
-      <template v-if="listing && listing.videos.length === 0 && listing.suggestions.length > 0">
+      <template v-if="listing.videos.length === 0 && listing.suggestions.length > 0">
         <p class="text-sm">{{ t("web.learn.videos.tryThese") }}</p>
         <ul class="space-y-1">
           <li v-for="suggestion in listing.suggestions" :key="`${suggestion.lang}:${suggestion.index}`">
@@ -125,7 +132,9 @@
 </template>
 
 <script setup lang="ts">
-import { Gamepad2, Mic, Newspaper } from "lucide-vue-next";
+import BackLink from "./BackLink.vue";
+import LibraryRow from "./LibraryRow.vue";
+import { ChevronLeft, ChevronRight, Gamepad2, Mic, Newspaper } from "lucide-vue-next";
 import { type Component, computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
@@ -165,10 +174,6 @@ function duration(seconds: number | null): string {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds % 60)}` : `${minutes}:${pad(seconds % 60)}`;
-}
-
-function statusIcon(status: Video["status"]): string {
-  return { completed: "✅", failed: "❌", pending: "⏳", processing: "⏳" }[status];
 }
 
 function clearNotices(): void {
