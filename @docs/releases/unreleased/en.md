@@ -151,3 +151,4 @@
 - “My videos” got a cleaner look: each video is its own card with its length and a clear Open button, and the section only appears once you have a video.
 - On the website, Settings now has a Feedback form: pick what your message is about, describe it in as much detail as you like and attach a screenshot.
 - Progress now shows what you have actually learned: every word sits on a stage — new, learning, known, long-term memory — and after each round of cards you see which words moved up.
+- On the site, when you ask where a word comes from, the page now scrolls straight to the answer instead of leaving it out of sight below the translation.

@@ -1,18 +1,28 @@
 <template>
   <div v-if="visible" class="space-y-4 border-t border-line pt-4">
-    <section v-if="etymology" class="space-y-1 rounded-xl bg-surface-muted px-4 py-3 text-sm">
-      <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.explore.etymology") }}</h3>
+    <section
+      v-if="etymology"
+      id="explore-etymology"
+      tabindex="-1"
+      aria-labelledby="explore-etymology-title"
+      class="scroll-mt-20 space-y-1 rounded-xl bg-surface-muted md:scroll-mt-6 px-4 py-3 text-sm"
+    >
+      <h3 id="explore-etymology-title" class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.explore.etymology") }}</h3>
       <p class="whitespace-pre-line">{{ etymology }}</p>
     </section>
 
-    <MonsterLoader v-if="busy === 'etymology'" inline :label="t('web.translate.working')" />
-    <p v-if="lockedHint" role="alert" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+    <div v-if="busy === 'etymology'" id="explore-etymology-loading">
+      <MonsterLoader inline :label="t('web.translate.working')" />
+    </div>
+    <div v-if="lockedHint || limit || errorKey" id="explore-notice">
+      <p v-if="lockedHint" role="alert" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
         {{ t("web.explore.lockedHint") }}
       </p>
       <LimitNotice v-else-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
       <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
         {{ t(errorKey, errorParams) }}
       </p>
+    </div>
 
       <form v-if="panel === 'clarify'" class="space-y-2" @submit.prevent="clarify">
         <label class="text-sm" for="explore-clarify">{{ t("web.explore.clarifyPrompt") }}</label>
@@ -147,20 +157,31 @@ function resetNotices(): void {
   errorParams.value = {};
 }
 
+// Picked from the header menu, whatever an action shows opens far below it, past every translation: bring it to the
+// learner, or it looks as if nothing happened. After the menu's close, which otherwise takes focus (and the page) back
+// to its trigger.
+function bringIntoView(id: string, block: ScrollLogicalPosition = "center"): void {
+  window.setTimeout(() => {
+    const target = document.getElementById(id);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block });
+    target?.focus({ preventScroll: true });
+  }, 150);
+}
+
+function showLocked(): void {
+  lockedHint.value = true;
+  bringIntoView("explore-notice");
+}
+
 function toggle(next: "clarify" | "mentor"): void {
   resetNotices();
   if (locked(next === "clarify" ? "clarification" : "mentor")) {
-    lockedHint.value = true;
+    showLocked();
     return;
   }
   panel.value = next;
-  // Picked from the header menu, the input opens far below: bring it to the learner.
-  // After the menu's close, which otherwise takes focus (and the page) back to its trigger.
-  window.setTimeout(() => {
-    const input = document.getElementById(next === "mentor" ? "explore-question" : "explore-clarify");
-    input?.scrollIntoView({ behavior: "smooth", block: "center" });
-    input?.focus({ preventScroll: true });
-  }, 150);
+  bringIntoView(next === "mentor" ? "explore-question" : "explore-clarify");
 }
 
 function showError(error: unknown): void {
@@ -202,10 +223,11 @@ function clarify(): void {
 async function loadEtymology(): Promise<void> {
   resetNotices();
   if (locked("etymology")) {
-    lockedHint.value = true;
+    showLocked();
     return;
   }
   busy.value = "etymology";
+  bringIntoView("explore-etymology-loading");
   try {
     const { etymology: text } = await api.etymology({
       original: props.result.original,
@@ -213,8 +235,11 @@ async function loadEtymology(): Promise<void> {
       inputType: props.result.inputType === "phrase" ? "phrase" : "word",
     });
     etymology.value = text;
+    // From its first line: a long answer centred would hide its start above the screen.
+    bringIntoView("explore-etymology", "start");
   } catch (error) {
     showError(error);
+    bringIntoView("explore-notice");
   } finally {
     busy.value = null;
   }
