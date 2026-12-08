@@ -135,3 +135,4 @@
 - Switching a card to another meaning of the word is free for everyone.
 - On the Videos page you can now pick a popular podcaster, streamer or journalist in the language you're learning — or search for anything — and learn phrases from their full-length videos.
 - Polyglot is now a real app: install it from Settings, open it instantly from your home screen even without internet, share a word to it from any app to translate it, and get a gentle “Update” button when a new version is ready.
+- Tapping the Polyglot icon again now brings back the window you already have open, instead of opening one more.
