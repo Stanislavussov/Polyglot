@@ -1,5 +1,5 @@
 <template>
-  <section class="space-y-4">
+  <section class="flex flex-1 flex-col gap-4">
     <BackLink href="/dictionary/" :label="t('web.ask.back')" />
 
     <p v-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
@@ -17,7 +17,14 @@
         </template>
       </WordCard>
 
-      <div class="space-y-3">
+      <p v-if="thread.length === 0" class="text-base text-ink-muted">{{ t("web.ask.mentorIntro") }}</p>
+      <MentorTurns v-if="thread.length > 0 || busy" :turns="thread" :busy="busy" />
+
+      <!-- A chat: the conversation above, the box at the foot of the screen, the one-tap starters right over it. -->
+      <div ref="box" class="mt-auto space-y-3">
+        <div v-if="thread.length === 0" class="flex flex-wrap gap-2">
+          <button v-for="key in STARTERS" :key="key" type="button" class="btn-secondary" :disabled="busy" @click="ask(t(key))">{{ t(key) }}</button>
+        </div>
         <ComposerCard
           id="ask-question"
           v-model="question"
@@ -28,28 +35,11 @@
           @submit="ask(question)"
         >
           <template #notice>
-          <p v-if="lockedHint" role="alert" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t("web.explore.lockedHint") }}</p>
-          <LimitNotice v-else-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
-          <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey, errorParams) }}</p>
+            <p v-if="lockedHint" role="alert" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t("web.explore.lockedHint") }}</p>
+            <LimitNotice v-else-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
+            <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey, errorParams) }}</p>
           </template>
         </ComposerCard>
-        <p v-if="thread.length === 0" class="text-base text-ink-muted">{{ t("web.ask.mentorIntro") }}</p>
-        <ul class="space-y-2" aria-live="polite">
-          <li
-            v-for="(turn, index) in thread"
-            :key="index"
-            :class="turn.role === 'user' ? 'ml-8 bg-primary-soft text-primary-soft-fg' : 'mr-8 bg-surface-muted'"
-            class="whitespace-pre-line rounded-xl px-4 py-3 text-base"
-          >
-            <!-- Safe: mentorHtml escapes everything but bare <b>/<i>. -->
-            <span v-if="turn.role === 'assistant'" v-html="mentorHtml(turn.content)" />
-            <span v-else>{{ turn.content }}</span>
-          </li>
-          <li v-if="busy" class="mr-8 rounded-xl bg-surface-muted px-4 py-3 text-base text-ink-muted" role="status">{{ t("web.explore.thinking") }}</li>
-        </ul>
-        <div v-if="thread.length === 0" class="flex flex-wrap gap-2">
-          <button v-for="key in STARTERS" :key="key" type="button" class="btn-secondary" :disabled="busy" @click="ask(t(key))">{{ t(key) }}</button>
-        </div>
       </div>
     </template>
   </section>
@@ -57,16 +47,16 @@
 
 <script setup lang="ts">
 import BackLink from "./BackLink.vue";
-import { onMounted, ref } from "vue";
+import { nextTick, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
-import { mentorHtml } from "../lib/mentor-html";
 import type { EntryDetail, MentorTurn } from "../lib/types";
 import { headlineSizeFor } from "../lib/word-card";
 import ComposerCard from "./ComposerCard.vue";
 import EtymologyFold from "./EtymologyFold.vue";
 import LangBadge from "./LangBadge.vue";
 import LimitNotice from "./LimitNotice.vue";
+import MentorTurns from "./MentorTurns.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordCard from "./word/WordCard.vue";
@@ -81,6 +71,7 @@ const entry = ref<EntryDetail | null>(null);
 const failed = ref(false);
 const busy = ref(false);
 const question = ref("");
+const box = ref<HTMLElement | null>(null);
 const thread = ref<MentorTurn[]>([]);
 const lockedHint = ref(false);
 const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
@@ -117,6 +108,8 @@ async function ask(text: string): Promise<void> {
   try {
     const reply = await api.entryMentor(entryId, { question: asked, history });
     thread.value = [...thread.value, { role: "assistant", content: reply.answer }];
+    await nextTick();
+    box.value?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   } catch (error) {
     thread.value = history;
     question.value = asked;

@@ -8,9 +8,15 @@
       @click="focusField"
     >
       <label class="sr-only" :for="id">{{ placeholder }}</label>
-      <!-- While a voice note is recorded or read, the page's wave takes the text's place; the box keeps its height. -->
-      <div v-if="voice" class="flex min-h-32 items-center px-2 py-2 md:min-h-20"><slot name="voice" /></div>
-      <div v-show="!voice" class="relative">
+      <!-- While a voice note is recorded or read, the wave takes the text's place; the box keeps its height. -->
+      <div v-if="voice.recording.value || voice.transcribing.value" class="flex min-h-32 items-center px-2 py-2 md:min-h-20">
+        <VoiceWave
+          :level="voice.level"
+          :processing="voice.transcribing.value"
+          :label="voice.transcribing.value ? t('web.voice.processing') : t('web.voice.listening')"
+        />
+      </div>
+      <div v-show="!voice.recording.value && !voice.transcribing.value" class="relative">
         <textarea
           :id="id"
           :class="{ 'pr-12': canPaste || modelValue !== '' }"
@@ -51,7 +57,21 @@
         </button>
       </div>
       <div class="flex items-center gap-1 sm:gap-2">
-        <slot name="tools" />
+        <slot name="tools" :voice-busy="voice.recording.value || voice.transcribing.value" />
+        <!-- Idle: the mic. Recording: Stop puts the words into the box to check first; the send button sends at once. -->
+        <button
+          v-if="voiceAvailable"
+          type="button"
+          class="grid size-11 shrink-0 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+          :class="voice.recording.value ? 'bg-surface-muted text-ink hover:bg-primary-soft' : 'text-ink-muted hover:bg-surface-muted hover:text-ink'"
+          :aria-label="voice.recording.value ? t('web.voice.stop') : t('web.voice.record')"
+          :title="voice.recording.value ? t('web.voice.stop') : t('web.voice.record')"
+          :disabled="busy || voice.transcribing.value"
+          @mousedown.prevent
+          @click="voice.recording.value ? finishVoice(false) : voice.start()"
+        >
+          <Square v-if="voice.recording.value" class="size-5" fill="currentColor" aria-hidden="true" /><Mic v-else class="size-5" aria-hidden="true" />
+        </button>
         <!-- mousedown.prevent: a tap must not pull focus off the text box — the button turns disabled while busy,
              the browser then drops focus to <body>, and on phones the keyboard would fold mid-answer. -->
         <button
@@ -69,15 +89,22 @@
     </div>
     <slot />
     <!-- Errors and questions about what was typed sit right by the box. -->
-    <div class="mt-4 space-y-2 empty:hidden" aria-live="polite"><slot name="notice" /></div>
+    <div class="mt-4 space-y-2 empty:hidden" aria-live="polite">
+      <p v-if="voice.errorKey.value" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+        {{ t(voice.errorKey.value, voice.errorParams.value) }}
+      </p>
+      <slot name="notice" />
+    </div>
   </form>
 </template>
 
 <script setup lang="ts">
-import { ArrowUp, ClipboardPaste, LoaderCircle, X } from "lucide-vue-next";
+import { ArrowUp, ClipboardPaste, LoaderCircle, Mic, Square, X } from "lucide-vue-next";
 import { pastedText } from "../lib/clipboard-paste";
-import { computed, nextTick, onMounted, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 import { t } from "../lib/i18n";
+import { joinSpoken, useVoiceInput, voiceAvailable } from "../lib/use-voice-input";
+import VoiceWave from "./VoiceWave.vue";
 
 const props = defineProps<{
   id: string;
@@ -86,21 +113,34 @@ const props = defineProps<{
   submitLabel: string;
   maxLength: number;
   busy: boolean;
-  /** A voice note in progress: "recording" makes the send button stop and send it at once. */
-  voice?: "recording" | "processing" | null;
 }>();
-const emit = defineEmits<{ "update:modelValue": [value: string]; submit: []; voiceSend: [] }>();
+const emit = defineEmits<{ "update:modelValue": [value: string]; submit: [] }>();
 
 const el = useTemplateRef<HTMLTextAreaElement>("el");
 defineExpose({ el });
 
 
-const working = computed(() => props.busy || props.voice === "processing");
-const canSend = computed(() => props.voice === "recording" || (!working.value && props.modelValue.trim() !== ""));
+const voice = useVoiceInput();
+onBeforeUnmount(voice.cancel);
+
+const working = computed(() => props.busy || voice.transcribing.value);
+const canSend = computed(() => voice.recording.value || (!working.value && props.modelValue.trim() !== ""));
 
 function send(): void {
-  if (props.voice === "recording") emit("voiceSend");
+  if (voice.recording.value) void finishVoice(true);
   else if (canSend.value) emit("submit");
+}
+
+// The words join what was typed, so a misheard word can be fixed before sending; the send button skips that step.
+async function finishVoice(sendNow: boolean): Promise<void> {
+  const spoken = await voice.finish();
+  if (spoken === null) return;
+  emit("update:modelValue", joinSpoken(props.modelValue, spoken, props.maxLength));
+  // A tick first: a parent holding the text through its own v-model sees the words only after the next render.
+  if (sendNow) {
+    await nextTick();
+    emit("submit");
+  } else el.value?.focus();
 }
 
 function clear(): void {

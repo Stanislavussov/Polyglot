@@ -71,7 +71,7 @@
       </DialogPortal>
     </DialogRoot>
 
-    <main class="relative isolate min-w-0 flex-1">
+    <main class="relative isolate flex min-w-0 flex-1 flex-col">
       <!-- Own GPU layer: its blurred circles are costly to paint, and phones repainted them on every scroll. -->
       <div class="pointer-events-none app-backdrop fixed inset-0 -z-10 [transform:translateZ(0)]" aria-hidden="true">
         <div class="backdrop-blob -right-40 -top-40 size-[32rem]" />
@@ -110,9 +110,10 @@
           </button>
         </p>
       </div>
-      <!-- Phones: room under the page for the quick buttons. -->
+      <!-- Phones: room under the page for the quick buttons. A flex column that fills the screen, so a chat page can
+           set its question box at the foot of the screen even when the conversation is short. -->
       <div
-        class="mx-auto max-w-6xl px-4 pb-[calc(var(--dock-h)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
+        class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-[calc(var(--dock-h)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
         <component :is="content" :key="page" />
