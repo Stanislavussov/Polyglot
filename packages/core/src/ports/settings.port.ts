@@ -135,6 +135,36 @@ export interface MentorConfig {
   maxTokens: number;
 }
 
+/**
+ * Live voice conversation (Task 88). Every model id lives here so a slug OpenRouter
+ * rejects is fixable without a redeploy, as for TTS/STT (Task 73).
+ */
+export interface ConversationConfig {
+  /** Transcribes the learner's turn; must keep their mistakes (see the voice benchmark). */
+  sttModelId: string;
+  /** The tutor's replies. Empty = the mentor model chain. */
+  chatModelId: string;
+  /** End-of-turn check and the live mistake check: cheap and fast. */
+  checkModelId: string;
+  /** Post-call review: runs once per conversation, so it may be the stronger model. Empty = chatModelId. */
+  reviewModelId: string;
+  ttsModelId: string;
+  /** Voices the learner can pick from; the first is the default. */
+  voices: string[];
+  /** Send U+0301 stress marks to the TTS. Off until the benchmark shows the voice obeys them. */
+  ttsStressMarks: boolean;
+  /** Silence after which the browser sends what it has, for the end-of-turn check. */
+  pauseMs: number;
+  /** Silence after an unfinished turn before the tutor offers help. */
+  helpAfterMs: number;
+  /** Longest single recording the server accepts. */
+  maxTurnSec: number;
+  /** The tutor wraps up after this many minutes of speech in one conversation. */
+  maxSessionMin: number;
+  /** Minutes of speech per calendar month (UTC) by plan name. null = unlimited; a missing plan = 0. */
+  minutesPerMonth: Record<string, number | null>;
+}
+
 export interface SettingsPort {
   getPlanLimits(): Promise<PlanLimitConfig[]>;
   getPlanLimit(plan: SubscriptionPlan): Promise<PlanLimitConfig | null>;
@@ -158,5 +188,6 @@ export interface SettingsPort {
   getTtsConfig(): Promise<TtsConfig>;
   getSttConfig(): Promise<SttConfig>;
   getMentorConfig(): Promise<MentorConfig>;
+  getConversationConfig(): Promise<ConversationConfig>;
   getMotivationConfig(): Promise<MotivationConfig>;
 }

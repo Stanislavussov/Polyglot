@@ -99,6 +99,8 @@ export interface TranscribeOptions {
    * or foreign speech comes back mangled into the hinted language.
    */
   language?: string;
+  /** Style hint for the transcriber, e.g. "keep the learner's mistakes verbatim". */
+  prompt?: string;
   userId?: number;
 }
 

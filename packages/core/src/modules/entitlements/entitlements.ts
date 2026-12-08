@@ -25,14 +25,20 @@ export const FEATURE_KEYS = {
   voiceInput: "voiceInput",
   /** AI language mentor chat (`/mentor` + reply-thread continuations). */
   mentor: "mentor",
+  /** Live voice conversation with the tutor (Task 88). */
+  liveConversation: "liveConversation",
 } as const;
 
 export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS];
 
 export const ALL_FEATURES: readonly string[] = Object.values(FEATURE_KEYS);
 
-/** Features only internal roles (admin/tester) ever get — never unlocked by a plan. Empty for now. */
-export const ROLE_ONLY_FEATURES: readonly string[] = [];
+/**
+ * Features only internal roles (admin/tester) ever get — never unlocked by a plan. Live
+ * conversation is tested in production by testers first; releasing it means removing it
+ * here and granting it to plans.
+ */
+export const ROLE_ONLY_FEATURES: readonly string[] = [FEATURE_KEYS.liveConversation];
 
 /** Audience groups that bypass every plan limit. */
 const UNLIMITED_ROLES: readonly AudienceGroup[] = ["admin", "tester"];

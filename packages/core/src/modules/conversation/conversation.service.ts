@@ -1,0 +1,396 @@
+import type { AIPort, ChatMessage } from "../../ports/ai.port.js";
+import type {
+  ConversationRepository,
+  ConversationReview,
+  ConversationSession,
+  ConversationTurn,
+} from "../../ports/conversation.repository.js";
+import type { LearningMistake, LearningMistakeRepository } from "../../ports/learning-mistake.repository.js";
+import type { ConversationConfig } from "../../ports/settings.port.js";
+import { buildAiFailover } from "../../shared/ai-model.js";
+import { shouldWrapUp } from "./minutes.js";
+import { buildOralCheckPrompt, keepLocatableIssues, type OralIssue, oralCheckSchema } from "./oral-check.js";
+import { buildConversationReviewPrompt, conversationReviewSchema, trimReview } from "./review.js";
+import { estimateSpeechSec, splitSentences, stripStressMarks } from "./speech-text.js";
+import { buildTurnEndPrompt, plainlyUnfinished, type TurnEndReason, turnEndSchema } from "./turn-end.js";
+import { buildTutorSystemPrompt, HELP_CUE, OPENING_CUE, WRAP_UP_CUE } from "./tutor.prompt.js";
+
+/** The hint every transcription carries: a tidied transcript hides exactly what the tutor must show. */
+export const VERBATIM_TRANSCRIPTION_PROMPT =
+  "Transcribe exactly what the speaker says, word for word. The speaker is a language learner: keep every grammar mistake, wrong ending and wrong word order as spoken. Never correct the speaker.";
+
+// Enough context for a coherent chat, small enough to keep the reply fast and cheap.
+const HISTORY_TURNS = 24;
+const REPLY_MAX_TOKENS = 220;
+const REPLY_BUDGET_MS = 15_000;
+const CHECK_BUDGET_MS = 8_000;
+const REVIEW_BUDGET_MS = 30_000;
+const CHECK_GRACE_MS = 1_500;
+
+export interface ConversationDeps {
+  ai: Pick<AIPort, "transcribe" | "generateChat" | "generateObject" | "generateSpeech">;
+  conversations: ConversationRepository;
+  mistakes: LearningMistakeRepository;
+}
+
+export interface ConversationContext {
+  session: ConversationSession;
+  userId: number;
+  nativeLang: string;
+  interfaceLang: string;
+  level?: string;
+  config: ConversationConfig;
+  chatModel: string;
+  reviewModel: string;
+  fallbackModel: string | null;
+  /** Seconds left this month before the turn; null = no cap. */
+  remainingSec: number | null;
+}
+
+export interface TurnMistake {
+  id: number;
+  fragment: string;
+  correction: string;
+  category: string;
+  explanation: string;
+  example: string;
+}
+
+export type ConversationEvent =
+  | { type: "heard"; turnId: number; text: string }
+  | { type: "wait"; reason: TurnEndReason | "silence" }
+  | { type: "mistakes"; turnId: number; items: TurnMistake[] }
+  | { type: "say"; turnId: number; text: string; audio: Uint8Array | null }
+  | { type: "done"; remainingSec: number | null; wrapUp: boolean };
+
+export type Emit = (event: ConversationEvent) => void;
+
+export interface LearnerAudio {
+  audio: Uint8Array;
+  durationSec: number;
+  /**
+   * Append to the learner's last turn instead of starting one: after a "wait", or when the
+   * learner spoke again within a second of the tutor starting (the tutor's line is dropped).
+   */
+  merge: boolean;
+  /** The learner pressed "I'm done": skip the end-of-turn check. */
+  final: boolean;
+}
+
+function toMistake(m: LearningMistake): TurnMistake {
+  return {
+    id: m.id,
+    fragment: m.fragment,
+    correction: m.correction,
+    category: m.category,
+    explanation: m.explanation,
+    example: m.example,
+  };
+}
+
+function remainingAfter(ctx: ConversationContext, spentSec: number): number | null {
+  return ctx.remainingSec === null ? null : Math.max(0, ctx.remainingSec - spentSec);
+}
+
+async function chatMessages(deps: ConversationDeps, ctx: ConversationContext, cue?: string): Promise<ChatMessage[]> {
+  const turns = await deps.conversations.getTurns(ctx.session.id);
+  const system = buildTutorSystemPrompt({
+    lang: ctx.session.lang,
+    nativeLang: ctx.nativeLang,
+    ...(ctx.level ? { level: ctx.level } : {}),
+    topic: ctx.session.topic,
+  });
+  return [
+    { role: "system", content: system },
+    ...turns.slice(-HISTORY_TURNS).map((turn): ChatMessage => ({ role: turn.role, content: turn.text })),
+    ...(cue ? [{ role: "user" as const, content: cue }] : []),
+  ];
+}
+
+async function generateReply(deps: ConversationDeps, ctx: ConversationContext, cue?: string): Promise<string> {
+  const messages = await chatMessages(deps, ctx, cue);
+  const failover = buildAiFailover(REPLY_BUDGET_MS, ctx.fallbackModel);
+  return (
+    await deps.ai.generateChat(messages, ctx.chatModel, {
+      maxTokens: REPLY_MAX_TOKENS,
+      userId: ctx.userId,
+      budgetMs: REPLY_BUDGET_MS,
+      ...(failover ? { failover } : {}),
+    })
+  ).trim();
+}
+
+/** Voices each sentence as soon as it is ready, in order; a failed sentence still shows as text. */
+async function speak(deps: ConversationDeps, ctx: ConversationContext, turnId: number, text: string, emit: Emit) {
+  const sentences = splitSentences(text);
+  const clips = sentences.map((sentence) =>
+    deps.ai
+      .generateSpeech({
+        text: ctx.config.ttsStressMarks ? sentence : stripStressMarks(sentence),
+        modelId: ctx.config.ttsModelId,
+        voice: ctx.session.voice,
+        userId: ctx.userId,
+      })
+      .then((speech) => speech.bytes)
+      .catch(() => null),
+  );
+  for (const [index, sentence] of sentences.entries()) {
+    emit({ type: "say", turnId, text: sentence, audio: await (clips[index] ?? Promise.resolve(null)) });
+  }
+}
+
+async function tutorSays(
+  deps: ConversationDeps,
+  ctx: ConversationContext,
+  reply: string,
+  spentSec: number,
+  emit: Emit,
+): Promise<void> {
+  const turn = await deps.conversations.appendTurn({ sessionId: ctx.session.id, role: "assistant", text: reply });
+  await speak(deps, ctx, turn.id, reply, emit);
+  const tutorSec = estimateSpeechSec(reply);
+  await deps.conversations.addSpeech(ctx.session.id, spentSec + tutorSec);
+  const remainingSec = remainingAfter(ctx, spentSec + tutorSec);
+  emit({
+    type: "done",
+    remainingSec,
+    wrapUp: shouldWrapUp({
+      remainingSec,
+      sessionSpeechSec: ctx.session.speechSec + spentSec + tutorSec,
+      maxSessionMin: ctx.config.maxSessionMin,
+    }),
+  });
+}
+
+function wrapUpCue(ctx: ConversationContext, spentSec: number): string | undefined {
+  const wrap = shouldWrapUp({
+    remainingSec: remainingAfter(ctx, spentSec),
+    sessionSpeechSec: ctx.session.speechSec + spentSec,
+    maxSessionMin: ctx.config.maxSessionMin,
+  });
+  return wrap ? WRAP_UP_CUE : undefined;
+}
+
+/** The tutor opens the call: a greeting and a first question, voiced. */
+export async function openConversation(deps: ConversationDeps, ctx: ConversationContext, emit: Emit): Promise<void> {
+  const reply = await generateReply(deps, ctx, OPENING_CUE);
+  await tutorSays(deps, ctx, reply, 0, emit);
+}
+
+/** The learner went quiet mid-sentence: the tutor offers a word or two ways to go on. */
+export async function offerHelp(deps: ConversationDeps, ctx: ConversationContext, emit: Emit): Promise<void> {
+  const reply = await generateReply(deps, ctx, HELP_CUE);
+  await tutorSays(deps, ctx, reply, 0, emit);
+}
+
+async function checkTurn(deps: ConversationDeps, ctx: ConversationContext, text: string): Promise<OralIssue[]> {
+  const result = await deps.ai.generateObject(
+    buildOralCheckPrompt({
+      utterance: text,
+      lang: ctx.session.lang,
+      ...(ctx.level ? { level: ctx.level } : {}),
+      interfaceLang: ctx.interfaceLang,
+    }),
+    oralCheckSchema,
+    ctx.config.checkModelId,
+    { userId: ctx.userId, budgetMs: CHECK_BUDGET_MS, temperature: 0 },
+  );
+  return keepLocatableIssues(text, result.errors);
+}
+
+async function saveMistakes(
+  deps: ConversationDeps,
+  ctx: ConversationContext,
+  turn: Pick<ConversationTurn, "id" | "text">,
+  issues: OralIssue[],
+): Promise<TurnMistake[]> {
+  if (issues.length === 0) return [];
+  const saved = await deps.mistakes.addMany(
+    issues.map((issue) => ({
+      userId: ctx.userId,
+      source: "conversation" as const,
+      sessionId: ctx.session.id,
+      turnId: turn.id,
+      lang: ctx.session.lang,
+      context: turn.text,
+      ...issue,
+    })),
+  );
+  return saved.map(toMistake);
+}
+
+/**
+ * Check and reply start together; the mistakes are emitted as soon as they are known — before
+ * the voice where the check wins the race — and a failed check never blocks the reply.
+ */
+async function answer(
+  deps: ConversationDeps,
+  ctx: ConversationContext,
+  turn: ConversationTurn,
+  spentSec: number,
+  started: { reply: Promise<string>; check: Promise<OralIssue[]> },
+  emit: Emit,
+): Promise<void> {
+  const delivered = started.check
+    .then((issues) => saveMistakes(deps, ctx, turn, issues))
+    .then((items) => emit({ type: "mistakes", turnId: turn.id, items }))
+    .catch(() => emit({ type: "mistakes", turnId: turn.id, items: [] }));
+  const reply = await started.reply;
+  // Give a slow check a moment so the highlight lands with the voice, but never hold the voice
+  // hostage: a later check still arrives on the same stream before it closes.
+  await Promise.race([delivered, new Promise((resolve) => setTimeout(resolve, CHECK_GRACE_MS))]);
+  await tutorSays(deps, ctx, reply, spentSec, emit);
+  await delivered;
+}
+
+function start(deps: ConversationDeps, ctx: ConversationContext, text: string, spentSec: number) {
+  const reply = generateReply(deps, ctx, wrapUpCue(ctx, spentSec));
+  const check = checkTurn(deps, ctx, text);
+  // Speculative work may be dropped when the learner turns out not to be done: never unhandled.
+  reply.catch(() => undefined);
+  check.catch(() => undefined);
+  return { reply, check };
+}
+
+async function modelSaysFinished(
+  deps: ConversationDeps,
+  ctx: ConversationContext,
+  text: string,
+  turns: ConversationTurn[],
+) {
+  const tutorLine = [...turns].reverse().find((t) => t.role === "assistant")?.text;
+  try {
+    const verdict = await deps.ai.generateObject(
+      buildTurnEndPrompt({ utterance: text, lang: ctx.session.lang, ...(tutorLine ? { tutorLine } : {}) }),
+      turnEndSchema,
+      ctx.config.checkModelId,
+      { userId: ctx.userId, budgetMs: CHECK_BUDGET_MS, maxTokens: 60, temperature: 0 },
+    );
+    return { finished: verdict.complete, reason: verdict.reason } as const;
+  } catch {
+    // The pre-check found nothing and the learner was already silent past the pause: answering
+    // beats a call that freezes whenever the check model is down.
+    return { finished: true, reason: "complete" } as const;
+  }
+}
+
+async function transcribe(deps: ConversationDeps, ctx: ConversationContext, audio: Uint8Array): Promise<string> {
+  const request = {
+    audio,
+    format: "wav" as const,
+    modelId: ctx.config.sttModelId,
+    language: ctx.session.lang,
+    userId: ctx.userId,
+  };
+  try {
+    return (await deps.ai.transcribe({ ...request, prompt: VERBATIM_TRANSCRIPTION_PROMPT })).text.trim();
+  } catch {
+    // Not every transcriber on OpenRouter takes a prompt; a plain transcript beats a dead call.
+    return (await deps.ai.transcribe(request)).text.trim();
+  }
+}
+
+/**
+ * One chunk of learner speech: transcribe it, add it to their turn, and either wait for the
+ * rest of the thought or answer. Learner seconds are metered whether or not the tutor answers.
+ */
+export async function takeLearnerTurn(
+  deps: ConversationDeps,
+  ctx: ConversationContext,
+  input: LearnerAudio,
+  emit: Emit,
+): Promise<void> {
+  const heard = await transcribe(deps, ctx, input.audio);
+  const spentSec = Math.ceil(input.durationSec);
+
+  let turns = await deps.conversations.getTurns(ctx.session.id);
+  let turn: ConversationTurn | undefined;
+  if (input.merge) {
+    // The tutor's line the learner talked over is dropped: they never heard it out.
+    const last = turns.at(-1);
+    if (last?.role === "assistant") {
+      await deps.conversations.deleteTurn(last.id);
+      turns = turns.slice(0, -1);
+    }
+    const previous = turns.at(-1);
+    if (previous?.role === "user") {
+      const text = heard ? `${previous.text} ${heard}` : previous.text;
+      await deps.conversations.updateTurnText(previous.id, text);
+      await deps.mistakes.deleteForTurn(previous.id);
+      turn = { ...previous, text };
+      turns[turns.length - 1] = turn;
+    }
+  }
+  if (!turn) {
+    if (!heard) {
+      await deps.conversations.addSpeech(ctx.session.id, spentSec);
+      emit({ type: "wait", reason: "silence" });
+      return;
+    }
+    turn = await deps.conversations.appendTurn({ sessionId: ctx.session.id, role: "user", text: heard });
+    turns = [...turns, turn];
+  }
+  emit({ type: "heard", turnId: turn.id, text: turn.text });
+
+  const rule = input.final ? null : plainlyUnfinished(turn.text, ctx.session.lang);
+  if (rule) {
+    await deps.conversations.addSpeech(ctx.session.id, spentSec);
+    emit({ type: "wait", reason: rule });
+    return;
+  }
+  // The reply is drafted while the model decides whether the learner is done, so a finished
+  // turn costs no extra pause; an unfinished one only wastes a draft.
+  const started = start(deps, ctx, turn.text, spentSec);
+  if (!input.final) {
+    const verdict = await modelSaysFinished(deps, ctx, turn.text, turns.slice(0, -1));
+    if (!verdict.finished) {
+      await deps.conversations.addSpeech(ctx.session.id, spentSec);
+      emit({ type: "wait", reason: verdict.reason });
+      return;
+    }
+  }
+  await answer(deps, ctx, turn, spentSec, started, emit);
+}
+
+/** "I'm done" after a wait, or a retry after a failed reply: answer the learner's last turn as it stands. */
+export async function answerLastTurn(deps: ConversationDeps, ctx: ConversationContext, emit: Emit): Promise<boolean> {
+  const turns = await deps.conversations.getTurns(ctx.session.id);
+  const last = turns.at(-1);
+  if (last?.role !== "user") return false;
+  await deps.mistakes.deleteForTurn(last.id);
+  await answer(deps, ctx, last, 0, start(deps, ctx, last.text, 0), emit);
+  return true;
+}
+
+/** Ends the call and writes its review. A talk with no learner turn is closed without one. */
+export async function finishConversation(
+  deps: ConversationDeps,
+  ctx: ConversationContext,
+): Promise<ConversationReview | null> {
+  if (ctx.session.status === "reviewed") return ctx.session.review;
+  const [turns, mistakes] = await Promise.all([
+    deps.conversations.getTurns(ctx.session.id),
+    deps.mistakes.listForSession(ctx.session.id, ctx.userId),
+  ]);
+  if (!turns.some((turn) => turn.role === "user")) {
+    await deps.conversations.finish(ctx.session.id, { status: "ended", review: null });
+    return null;
+  }
+  const review = trimReview(
+    await deps.ai.generateObject(
+      buildConversationReviewPrompt({
+        turns,
+        mistakes,
+        lang: ctx.session.lang,
+        nativeLang: ctx.nativeLang,
+        interfaceLang: ctx.interfaceLang,
+        ...(ctx.level ? { level: ctx.level } : {}),
+      }),
+      conversationReviewSchema,
+      ctx.reviewModel,
+      { userId: ctx.userId, budgetMs: REVIEW_BUDGET_MS },
+    ),
+  );
+  await deps.conversations.finish(ctx.session.id, { status: "reviewed", review });
+  return review;
+}

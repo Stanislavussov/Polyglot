@@ -24,6 +24,16 @@ export type {
 // Ports — service container for dependency injection
 export type { CardTemplateRepository } from "./ports/card-template.repository.js";
 export type { ServiceContainer } from "./ports/container.js";
+export type {
+  ConversationListItem,
+  ConversationPhrase,
+  ConversationRepository,
+  ConversationReview,
+  ConversationRole,
+  ConversationSession,
+  ConversationStatus,
+  ConversationTurn,
+} from "./ports/conversation.repository.js";
 export type { FeatureAccessPort, FeatureAccessResult, FeatureAccessSubject } from "./ports/feature-access.port.js";
 export { defaultFeatureAccess } from "./ports/feature-access.port.js";
 export type { IdentityRepository } from "./ports/identity.repository.js";
@@ -32,6 +42,14 @@ export type {
   LanguageDetectionRepository,
   RecordLanguageDetectionEventInput,
 } from "./ports/language-detection.repository.js";
+export type {
+  LearningMistake,
+  LearningMistakeRepository,
+  MistakeCategoryCount,
+  MistakeSource,
+  MistakeSrsState,
+  NewLearningMistake,
+} from "./ports/learning-mistake.repository.js";
 export type { LoginVerifier, VerifiedLogin } from "./ports/login-verifier.port.js";
 export type {
   MentorHistoryMessage,
@@ -94,6 +112,7 @@ export type {
 } from "./ports/request-timing.repository.js";
 export type {
   AIGenerationDefaults,
+  ConversationConfig,
   DictionaryConfig,
   MentorConfig,
   NotificationDefaults,
@@ -198,6 +217,37 @@ export {
   saveArticlePhrase,
 } from "./modules/article-vocabulary/index.js";
 export * from "./modules/context-enrichment/index.js";
+export {
+  answerLastTurn,
+  type ConversationContext,
+  type ConversationDeps,
+  type ConversationEvent,
+  type Emit as ConversationEmit,
+  finishConversation,
+  type LearnerAudio,
+  offerHelp,
+  openConversation,
+  type TurnMistake,
+  takeLearnerTurn,
+  VERBATIM_TRANSCRIPTION_PROMPT,
+} from "./modules/conversation/conversation.service.js";
+export { DEFAULT_CONVERSATION_CONFIG } from "./modules/conversation/conversation-config.js";
+export {
+  checkConversationMinutes,
+  type MinutesDecision,
+  monthStartUtc,
+  shouldWrapUp,
+  WRAP_UP_SEC,
+} from "./modules/conversation/minutes.js";
+export { answerMistake, RESOLVE_STREAK } from "./modules/conversation/mistake-review.js";
+export { ORAL_ISSUE_CATEGORIES } from "./modules/conversation/oral-check.js";
+export { topMistakes } from "./modules/conversation/review.js";
+export {
+  estimateSpeechSec,
+  splitSentences,
+  stripStressMarks,
+  wavDurationSec,
+} from "./modules/conversation/speech-text.js";
 export {
   buildTurnEndPrompt,
   plainlyUnfinished,

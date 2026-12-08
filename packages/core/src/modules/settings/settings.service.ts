@@ -1,6 +1,7 @@
 import type { AIModel } from "../../ports/ai.port.js";
 import type {
   AIGenerationDefaults,
+  ConversationConfig,
   DictionaryConfig,
   MentorConfig,
   NotificationDefaults,
@@ -435,6 +436,14 @@ export class SettingsService implements SettingsPort {
     if (cached) return cached;
     const config = await this.port.getMentorConfig();
     this.setCache("mentor", config);
+    return config;
+  }
+
+  async getConversationConfig(): Promise<ConversationConfig> {
+    const cached = this.getCached<ConversationConfig>("conversation");
+    if (cached) return cached;
+    const config = await this.port.getConversationConfig();
+    this.setCache("conversation", config);
     return config;
   }
 

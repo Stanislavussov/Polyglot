@@ -281,12 +281,13 @@ module.exports = {
     },
     {
       name: "core-conversation-allowlist",
-      comment: "conversation may import only i18n (language names) among core modules",
+      comment:
+        "conversation may import i18n (language names), entitlements (role overrides for the minutes pool) and srs (the mistake review schedule)",
       severity: "error",
       from: { path: "^packages/core/src/modules/conversation/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(conversation|i18n)/",
+        pathNot: "^packages/core/src/modules/(conversation|i18n|entitlements|srs)/",
       },
     },
     {
