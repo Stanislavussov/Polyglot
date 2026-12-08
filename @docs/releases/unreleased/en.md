@@ -165,3 +165,4 @@
 - On phones the menu no longer repeats the buttons at the bottom and now opens Plans and Settings directly; tab titles are in your language.
 - Reminder times are easier to set: pick a time from a list instead of a grid of 48 buttons, and set your own time zone in one tap.
 - Tapping a reminder now always opens the right page, and Settings always shows your latest choices.
+- On a review card the sound and settings buttons are now the same size, and the eye on the “Show answer” button stands out clearly.

@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    :class="['btn-secondary shrink-0 !rounded-full !p-0 !text-primary', small ? '-my-2 !min-h-0 size-10 sm:-my-1.5 sm:size-8' : '!min-h-0 size-11 sm:size-9']"
+    :class="['btn-icon', small && '-my-1.5 size-8']"
     :aria-label="t('web.audio.listenLabel', { text })"
     :title="access === 'locked' ? t('web.audio.locked') : t('web.audio.listen')"
     :aria-busy="loading"

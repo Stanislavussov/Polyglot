@@ -51,7 +51,7 @@
             </template>
           </WordHeadline>
           <PopoverRoot :open="frontOpen" @update:open="setFrontPanel">
-            <PopoverTrigger class="btn-secondary shrink-0 !px-3" :aria-label="t('web.review.frontSettings')" :title="t('web.review.frontSettings')">
+            <PopoverTrigger class="btn-icon" :aria-label="t('web.review.frontSettings')" :title="t('web.review.frontSettings')">
               <Settings2 class="size-4" aria-hidden="true" />
             </PopoverTrigger>
             <PopoverPortal>
