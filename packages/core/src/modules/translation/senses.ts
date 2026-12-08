@@ -4,15 +4,17 @@ import type { TranslationRequest, WordSense, WordSenses } from "./types.js";
 export const MAX_SENSES = 5;
 
 /**
- * Every language on the card, the word's own first: each meaning is explained in all of them.
- * None when the caller did not ask for meanings or the card has no other language.
+ * The languages a meaning is shown in: first the one it is explained in — the learner's own, so every meaning reads
+ * at a glance whatever word they look up — then the languages they study, each with that meaning's translation.
+ * The word's own language explains it only when the learner's is unknown. None when the caller did not ask.
  */
 export function senseLangs(
-  request: Pick<TranslationRequest, "sourceLang" | "targetLangs" | "offerSenses">,
+  request: Pick<TranslationRequest, "sourceLang" | "targetLangs" | "nativeLang" | "offerSenses">,
 ): string[] | undefined {
   if (request.offerSenses !== true) return undefined;
-  const langs = [request.sourceLang, ...request.targetLangs].filter((lang, index, all) => all.indexOf(lang) === index);
-  return langs.length > 1 ? langs : undefined;
+  const explainedIn = request.nativeLang ?? request.sourceLang;
+  const translated = request.targetLangs.filter((lang) => lang !== explainedIn && lang !== request.sourceLang);
+  return [explainedIn, ...translated].filter((lang, index, all) => all.indexOf(lang) === index);
 }
 
 const key = (text: string) => text.trim().toLocaleLowerCase();

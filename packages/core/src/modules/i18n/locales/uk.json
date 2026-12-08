@@ -584,6 +584,7 @@
   "web.translate.saved": "Збережено",
   "web.translate.synonyms": "Синоніми",
   "web.translate.otherSenses": "Інші значення",
+  "web.translate.sensesSubtitle": "Значення, сленг і відтінки",
   "web.translate.examples": "Приклади",
   "web.translate.clarify": "Додайте трохи більше контексту, щоб я зміг це перекласти.",
   "web.translate.timeout": "Переклад тривав надто довго. Спробуйте ще раз.",
