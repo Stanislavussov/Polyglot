@@ -2,36 +2,44 @@
   <div class="space-y-5">
     <fieldset v-for="group in groups" :key="group.key">
       <legend class="mb-2 text-sm font-semibold">{{ t(group.label) }}</legend>
-      <!-- Options that do not fit move to a new row whole; their text never breaks inside a button. -->
-      <div class="flex flex-wrap gap-1 rounded-xl border border-line bg-surface p-1">
+      <!-- Separate chips in an even grid, the chosen one outlined, tinted and ticked: a segmented bar read as tabs, and
+           its last option dropped alone onto a second row. The tick says "chosen" without relying on colour. -->
+      <div class="grid grid-cols-2 gap-2">
         <button
           v-for="option in group.options"
           :key="option.value"
           type="button"
           :aria-pressed="modelValue[group.key] === option.value"
           :class="[
-            'min-h-10 flex-auto whitespace-nowrap rounded-lg px-3 text-sm font-medium transition-colors',
-            modelValue[group.key] === option.value ? 'bg-primary text-primary-fg' : 'text-ink-muted hover:bg-surface-muted',
+            'flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-center text-sm font-medium transition-colors',
+            modelValue[group.key] === option.value
+              ? 'border-primary bg-primary-soft text-primary-soft-fg'
+              : 'border-line text-ink hover:bg-surface-muted',
           ]"
           @click="emit('update', group.key, option.value)"
         >
-          {{ t(option.label) }}
+          <Check v-if="modelValue[group.key] === option.value" class="size-4 shrink-0" aria-hidden="true" />
+          <span class="min-w-0 break-words">{{ t(option.label) }}</span>
         </button>
       </div>
     </fieldset>
-    <button type="button" class="btn-secondary w-full" :disabled="activeCount === 0" @click="emit('reset')">
-      {{ t("web.dictionary.filterReset") }}
-    </button>
+    <!-- A quiet text button: undoing every choice is the rare step, so it must not compete with the choices. -->
+    <div v-if="inlineReset" class="flex justify-end">
+      <button type="button" class="filter-reset" :disabled="activeCount === 0" @click="emit('reset')">
+        {{ t("web.dictionary.filterReset") }}
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Check } from "lucide-vue-next";
 import { t } from "../lib/i18n";
 import type { DictionaryFilterState } from "../lib/types";
 
 type Key = "type" | "difficulty" | "review";
 
-defineProps<{ modelValue: DictionaryFilterState; activeCount: number }>();
+withDefaults(defineProps<{ modelValue: DictionaryFilterState; activeCount: number; inlineReset?: boolean }>(), { inlineReset: true });
 const emit = defineEmits<{ update: [key: Key, value: string]; reset: [] }>();
 
 const all = { value: "", label: "web.dictionary.filterAll" };

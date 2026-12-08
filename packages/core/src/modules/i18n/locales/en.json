@@ -694,6 +694,7 @@
   "web.dictionary.filterType": "Type",
   "web.dictionary.filterReview": "Review status",
   "web.dictionary.filterReset": "Reset",
+  "web.dictionary.filterApply": "Apply",
   "web.dictionary.typeWord": "Words",
   "web.dictionary.typePhrase": "Phrases",
   "web.dictionary.typeSentence": "Sentences",

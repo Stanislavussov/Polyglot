@@ -694,6 +694,7 @@
   "web.dictionary.filterType": "Tipo",
   "web.dictionary.filterReview": "Repaso",
   "web.dictionary.filterReset": "Restablecer",
+  "web.dictionary.filterApply": "Aplicar",
   "web.dictionary.typeWord": "Palabras",
   "web.dictionary.typePhrase": "Frases",
   "web.dictionary.typeSentence": "Oraciones",

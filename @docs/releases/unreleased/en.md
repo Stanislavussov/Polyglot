@@ -144,3 +144,5 @@
 - The site now feels calmer: pages no longer jump while they load, the text box stays put when you switch between translating, asking the mentor and checking grammar, and very long words wrap neatly instead of stretching the page.
 - When you ask about a word or chat with the mentor, the question box now sits at the bottom under the conversation, like in a messenger, and you can dictate your question by voice in every text box.
 - On your phone you can now slide your thumb along the bottom menu: each button gives a light tap as you pass it, and letting go opens the one under your finger.
+- In the dictionary filters each option is now its own button, the one you picked is marked with a tick, and a big Apply button confirms your choice.
+- The little monster that shows while a page loads is now easy to see in the dark theme too.
