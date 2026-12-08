@@ -51,10 +51,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "reka-ui";
-import { computed, onMounted, ref } from "vue";
-import { api } from "../lib/api";
+import { computed, onMounted } from "vue";
+import { loadMe, me } from "../lib/me-store";
 import { t } from "../lib/i18n";
-import type { Me, PageName } from "../lib/types";
+import type { PageName } from "../lib/types";
 
 defineProps<{ active: boolean; collapsed?: boolean }>();
 const emit = defineEmits<{ navigate: [page: PageName] }>();
@@ -62,7 +62,6 @@ const emit = defineEmits<{ navigate: [page: PageName] }>();
 const menuItem =
   "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink outline-none data-[highlighted]:bg-surface-muted";
 
-const me = ref<Me | null>(null);
 const name = computed(() => (me.value?.username ? `@${me.value.username}` : "Polyglot"));
 const initial = computed(() => (me.value?.username ?? "P").charAt(0).toUpperCase());
 const plan = computed(() => {
@@ -70,7 +69,5 @@ const plan = computed(() => {
   return value.charAt(0).toUpperCase() + value.slice(1);
 });
 
-onMounted(async () => {
-  me.value = await api.me().catch(() => null);
-});
+onMounted(() => void loadMe());
 </script>

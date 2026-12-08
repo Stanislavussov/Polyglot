@@ -10,7 +10,8 @@ export const settings = shallowRef<Settings | null>(null);
 // that is swapped out (and blinks) when the server answers; the server's copy still wins.
 const CACHE_KEY = "settings";
 
-async function apply(next: Settings): Promise<void> {
+/** Every fresh copy from the server goes through here, so the cache a repeat visit starts from is never stale. */
+export async function applySettings(next: Settings): Promise<void> {
   settings.value = next;
   await setLang(next.interfaceLang || "en");
   try {
@@ -34,15 +35,15 @@ export async function restoreSettings(): Promise<boolean> {
 }
 
 export async function loadSettings(): Promise<void> {
-  await apply(await api.settings());
+  await applySettings(await api.settings());
 }
 
 export async function saveSettings(patch: SettingsPatch): Promise<void> {
-  await apply(await api.updateSettings(patch));
+  await applySettings(await api.updateSettings(patch));
 }
 
 export async function saveNotifications(patch: NotificationPatch): Promise<void> {
-  settings.value = await api.updateNotifications(patch);
+  await applySettings(await api.updateNotifications(patch));
 }
 
 export function languageName(code: string): string {

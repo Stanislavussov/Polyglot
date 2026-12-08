@@ -4,6 +4,8 @@ export interface Me {
   plan: string;
   onboarded: boolean;
   interfaceLang: string;
+  /** What the shell may offer this learner. */
+  features: { changes: boolean; progress: boolean };
 }
 
 export interface Language {

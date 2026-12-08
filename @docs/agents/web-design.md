@@ -97,17 +97,19 @@ right-handed thumb. A destructive action goes last, so it is the first to fold a
 
 Every free-text box (translate, asking about a word, the mentor, the grammar check) is a
 `ComposerCard`, shaped like a chat app's: one rounded box that grows with the text, icon tools
-on the left (`tools` slot), Clear, and a round send button on the right; Enter sends. The counter
-appears only near the limit. On phones the box moves (Teleport) into `MobileDock`, the shell's
-bottom panel (neutral surface, so the coloured tabs read), and the panel rides on top of the keyboard while
-typing (`lib/mobile-dock.ts`, moved with `transform` only, so scrolling never re-lays it out);
-wider screens keep the box in the page. Errors, limits and questions about what was typed go in
-its `notice` slot: above the box in the phone panel, under it in the page.
+on the left (`tools` slot), Clear, and a round send button on the right; Enter sends. The
+"length / limit" counter is always shown, so the room left is never a surprise. The box sits in
+the page flow on every screen size — never docked to the keyboard, so nothing breaks when a
+browser misreports it. A long request offers Stop in the send button's place (`cancellable`).
+Errors, limits and questions about what was typed go in its `notice` slot, under the box.
 
 ## Quick buttons (`QuickNav`)
 
-Phones show four icon-only tabs in the bottom panel of every page: Translate, Dictionary, Review,
-Mentor (names in `aria-label`/`title`). Desktop shows neither the panel nor the tabs. The current page's tab is filled. The row hides while the keyboard is up.
+Phones show four icon-only tabs in the bottom panel (`MobileDock`) of every page: Translate,
+Dictionary, Review, Pick words (names in `aria-label`/`title`). The current page's tab is filled.
+The phone drawer holds only what the dock lacks — Learn, Progress, Plan, Settings — never a
+second copy of a tab. Desktop shows neither the panel nor the tabs. Every tab and menu item has
+its own icon: two places never share one.
 
 ## Loading inside a card
 
