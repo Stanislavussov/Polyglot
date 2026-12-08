@@ -144,3 +144,4 @@
 - The site now feels calmer: pages no longer jump while they load, the text box stays put when you switch between translating, asking the mentor and checking grammar, and very long words wrap neatly instead of stretching the page.
 - When you ask about a word or chat with the mentor, the question box now sits at the bottom under the conversation, like in a messenger, and you can dictate your question by voice in every text box.
 - On your phone you can now slide your thumb along the bottom menu: each button gives a light tap as you pass it, and letting go opens the one under your finger.
+- On a review card the sound and settings buttons are now the same size, and the eye on the “Show answer” button stands out clearly.
