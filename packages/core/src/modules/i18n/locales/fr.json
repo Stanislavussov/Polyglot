@@ -694,6 +694,7 @@
   "web.dictionary.filterType": "Type",
   "web.dictionary.filterReview": "Révision",
   "web.dictionary.filterReset": "Réinitialiser",
+  "web.dictionary.filterApply": "Appliquer",
   "web.dictionary.typeWord": "Mots",
   "web.dictionary.typePhrase": "Expressions",
   "web.dictionary.typeSentence": "Phrases",

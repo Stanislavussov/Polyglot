@@ -1,7 +1,7 @@
 <template>
   <!-- `inline`: a small monster beside text-shaped lines, for a paragraph loading inside a card. -->
   <div :class="inline ? 'flex items-start gap-3 py-1' : ['flex flex-col items-center gap-5', compact ? 'py-4' : 'py-10']">
-    <svg viewBox="0 0 64 64" class="monster shrink-0 text-surface-muted" :class="inline ? 'size-10' : compact ? 'size-16' : 'size-24'" fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 64 64" class="monster shrink-0 text-silhouette" :class="inline ? 'size-10' : compact ? 'size-16' : 'size-24'" fill="currentColor" aria-hidden="true">
       <path d="M16 28 L11 7 L32 21 Z" />
       <path d="M48 28 L53 7 L32 21 Z" />
       <path d="M32 14c10.5 0 18.5 7.8 18.5 18.5v5c0 8.3-8.3 14-18.5 14s-18.5-5.7-18.5-14v-5C13.5 21.8 21.5 14 32 14z" />

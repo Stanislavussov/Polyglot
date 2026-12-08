@@ -145,3 +145,5 @@
 - When you ask about a word or chat with the mentor, the question box now sits at the bottom under the conversation, like in a messenger, and you can dictate your question by voice in every text box.
 - On your phone you can now slide your thumb along the bottom menu: each button gives a light tap as you pass it, and letting go opens the one under your finger.
 - On a review card the sound and settings buttons are now the same size, and the eye on the “Show answer” button stands out clearly.
+- In the dictionary filters each option is now its own button, the one you picked is marked with a tick, and a big Apply button confirms your choice.
+- The little monster that shows while a page loads is now easy to see in the dark theme too.

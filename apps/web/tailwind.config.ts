@@ -13,6 +13,7 @@ const config: Config = {
       colors: {
         canvas: "var(--color-canvas)",
         surface: { DEFAULT: "var(--color-surface)", muted: "var(--color-surface-muted)" },
+        silhouette: "var(--color-silhouette)",
         line: "var(--color-line)",
         ink: { DEFAULT: "var(--color-ink)", muted: "var(--color-ink-muted)" },
         primary: {
