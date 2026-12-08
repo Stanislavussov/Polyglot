@@ -25,6 +25,7 @@
 | 77  | [Word Pronunciation (TTS)](./77-word-pronunciation-tts.md) | ✅ Done (on by default; model configurable at `/settings` → Pronunciation) |
 | 78  | [Cut alert noise to signal only](./78-alert-noise-cleanup.md) | 🔲 To Do |
 | 87  | [Re-engagement Word Packs](./87-reengagement-word-packs.md) | 🟡 Partial (slices 1–3 done; teaser card + admin page to do) |
+| 88  | [Interest-Based Starter Presets](./88-interest-based-starter-presets.md) | 🔲 To Do (design; open questions) |
 | 84  | [Onboarding Reverse Trial](./84-onboarding-reverse-trial.md) | ✅ Done (free tier limits still need the admin Rate Limits page on prod/dev) |
 
 ## Architecture — Debt Reduction
