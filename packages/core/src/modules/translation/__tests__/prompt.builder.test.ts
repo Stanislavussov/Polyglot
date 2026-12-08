@@ -625,6 +625,9 @@ describe("sense anchor", () => {
     });
     expect(prompt).toContain("List EVERY other side of the word in ordinary use");
     expect(prompt).toContain("slang or informal use");
+    expect(prompt).toContain('"labels"."ru" (Russian, the learner\'s own language): explain this meaning');
+    expect(prompt).toContain("ends with that kind in parentheses, in Russian");
+    expect(prompt).toContain('"labels": an object with exactly these keys: "ru", "cs"');
     expect(prompt).toContain("figurative use");
     expect(prompt).toContain("connotation");
     expect(prompt).not.toContain("translates the same in every one of");

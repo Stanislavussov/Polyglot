@@ -151,13 +151,13 @@ export interface TranslationRequest {
 export interface WordSense {
   /** English descriptor of the sense; sent back as the chosen sense to anchor a re-translation. */
   anchor: string;
-  /** Per language code: in the word's own language a short hint, in the others the word for this sense. */
+  /** Per language code: in the first of `langs` an explanation (the learner's own language), in the others the word for this sense. */
   labels: Record<string, string>;
 }
 
 /** The meanings a word has; the first item is the sense the card shows. Absent when there is nothing to choose. */
 export interface WordSenses {
-  /** The card's languages, the word's own first: the order a client lists the labels in. */
+  /** The explaining language (the learner's own) first, then the studied ones: the order a client lists the labels in. */
   langs: string[];
   items: WordSense[];
 }

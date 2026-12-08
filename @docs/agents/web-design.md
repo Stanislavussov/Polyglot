@@ -58,6 +58,58 @@ Never add arbitrary sizes like `text-[13px]`.
 - Phone sheets open to at most `75dvh` so the close control stays in thumb reach.
 - Page content aligns left like every other page; do not center one page alone.
 
+## Accessibility
+
+A feature is not done until someone using only a keyboard or a screen reader can finish it.
+
+- **Real elements.** An action is a `<button>`, a link is an `<a href>`; never a clickable
+  `<div>`. A list of choices is a `<ul>`; a question with its answers is a group
+  (`role="group"` + `aria-labelledby`) under a heading.
+- **Every control has a name.** An icon-only button carries `aria-label` (and `title` on
+  desktop); decorative icons and flags are `aria-hidden="true"`.
+- **State is announced, not just painted.** A toggle uses `aria-pressed`, the current item
+  `aria-current`, an open menu `aria-expanded`. A selected state shows an icon too, never
+  colour alone.
+- **Focus is visible and goes where the eye goes.** Keep the global `:focus-visible` ring.
+  When a step, sheet or dialog replaces content, move focus to its heading (`tabindex="-1"`)
+  or first control; when it closes, return focus to what opened it. Reka UI dialogs do this.
+- **Changes are announced.** Errors use `role="alert"`; loading and results that appear in
+  place use `role="status"` or `aria-live="polite"`.
+- **Contrast and size.** Text pairs stay at WCAG AA from the tokens; tap targets at least
+  44px (`min-h-11`); motion respects `prefers-reduced-motion` (already global — do not
+  override it).
+- **Check it.** Tab through the whole flow once: every control reachable in a sensible order,
+  nothing trapped, Escape closes what it opened.
+
+## Long and short text
+
+The same screen ships in 11 languages, and learners type their own words. A layout that works
+only for the English string is broken.
+
+- **Check at 390px** with the shortest and the longest locale for the strings you touched
+  (German, Ukrainian and Kazakh run long; English and Czech short) and with a long user value
+  — a 30-letter word, a sentence, an unbroken URL.
+- **Nothing overflows or overlaps.** No horizontal scroll, no text under an icon or a button,
+  no button pushed off the card. Rows that hold text use `min-w-0` on the text and
+  `shrink-0` on icons.
+- **Wrap first, cut last.** Body text and buttons wrap. Truncate (`truncate`) only a label
+  whose full text is reachable elsewhere (a title, the next screen); never truncate a
+  translation, an error or a button's only label.
+- **Short text keeps the shape.** A one-word value must not collapse a card or make a
+  button row jump; reserve space for content that arrives later.
+- Screenshot the changed screen at 390px and 1440px before calling it done.
+
+## Reuse before you build
+
+- **Search first.** Before writing markup, look in `apps/web/src/components/` (and `word/`)
+  and the classes in `tailwind.css` (`.card`, `.btn-*`, `.field`, `.page-title`). Use what
+  exists; if it almost fits, add a prop to it rather than copying it.
+- **Twice means shared.** A piece of UI needed on a second screen moves into its own
+  component; do not paste it and restyle it in place.
+- **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
+  free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`. A new
+  shared component that others should reach for gets a line in this file.
+
 ## Word card kit (`apps/web/src/components/word/`)
 
 Every card that shows a word is assembled from these parts. Do not hand-roll a headword, a
