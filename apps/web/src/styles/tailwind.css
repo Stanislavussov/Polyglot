@@ -66,9 +66,9 @@
     @apply btn border border-primary-soft bg-surface text-primary-soft-fg hover:border-ring;
   }
 
-  /* A sign-in provider button: the twin of the one Google draws (40px pill, logo left, label centred). */
+  /* A sign-in provider button: 40px pill, logo left, label centred; a long label wraps and the pill grows instead of overflowing. */
   .provider-btn {
-    @apply relative flex h-10 w-full items-center justify-center rounded-full border border-provider-line bg-provider px-12 text-sm font-medium text-provider-fg transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100;
+    @apply relative flex min-h-10 w-full items-center justify-center rounded-full border border-provider-line bg-provider px-12 py-2 text-center text-sm leading-tight font-medium text-provider-fg transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100;
   }
 
   /* The loader's pale monster right after a page title. It sits in the line, not over it, so it never overflows on phones. */
