@@ -20,11 +20,13 @@
           rows="1"
           :maxlength="maxLength"
           :placeholder="placeholder"
+          enterkeyhint="send"
           @input="onInput"
           @keydown="onKeydown"
+          @beforeinput="onBeforeInput"
         />
         <!-- One corner, one job at a time: paste while the box is empty (phones bury it in a long-press menu), clear once
-             there is text. Keeping clear out of the tool row leaves the counter room on a phone. -->
+             there is text. -->
         <button
           v-if="modelValue !== ''"
           type="button"
@@ -50,13 +52,11 @@
       </div>
       <div class="flex items-center gap-1 sm:gap-2">
         <slot name="tools" />
-        <!-- Always in view, as in DeepL: the learner sees the room left before the limit cuts the text. -->
-        <span class="ml-auto shrink-0 whitespace-nowrap text-sm tabular-nums text-ink-muted" aria-hidden="true">{{ modelValue.length }} / {{ maxLength }}</span>
         <!-- mousedown.prevent: a tap must not pull focus off the text box — the button turns disabled while busy,
              the browser then drops focus to <body>, and on phones the keyboard would fold mid-answer. -->
         <button
           type="submit"
-          class="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-fg shadow-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:shadow-none"
+          class="ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-fg shadow-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:shadow-none"
           :aria-label="working ? t('web.translate.working') : submitLabel"
           :title="working ? t('web.translate.working') : submitLabel"
           :disabled="!canSend"
@@ -142,13 +142,29 @@ watch(
 );
 
 // Enter sends, Shift+Enter breaks the line, Escape clears.
+let shiftEnter = false;
 function onKeydown(event: KeyboardEvent): void {
   if (event.key === "Escape") {
     clear();
-  } else if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
-    event.preventDefault();
-    send();
+  } else if (event.key === "Enter") {
+    shiftEnter = event.shiftKey;
+    if (!event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      send();
+    }
   }
+}
+
+// Android keyboards report Enter as part of the word being typed (isComposing, or no key at all), so keydown
+// misses it and a line break would land in the text; the line break itself is what reaches us there.
+function onBeforeInput(event: InputEvent): void {
+  if (event.inputType !== "insertLineBreak" && event.inputType !== "insertParagraph") return;
+  if (shiftEnter) {
+    shiftEnter = false;
+    return;
+  }
+  event.preventDefault();
+  send();
 }
 
 onMounted(fit);
