@@ -1,6 +1,7 @@
 <template>
   <p v-if="lockedHint" role="alert" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
     {{ t("web.explore.lockedHint") }}
+    <a href="/plan/" class="ml-1 inline-flex min-h-11 items-center font-semibold underline">{{ t("web.limit.seePlans") }}</a>
   </p>
   <LimitNotice v-else-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
   <p v-else-if="errorText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ errorText }}</p>

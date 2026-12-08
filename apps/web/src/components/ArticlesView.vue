@@ -30,7 +30,7 @@
         <template v-if="pending.article.siteName">{{ pending.article.siteName }} · </template>
         {{ t("web.learn.articles.words", { count: pending.article.wordCount }) }}
       </p>
-      <p class="text-base text-ink-muted">{{ pending.excerpt }}</p>
+      <p v-if="pending.excerpt" class="text-base text-ink-muted">{{ pending.excerpt }}</p>
       <p v-if="pending.article.truncated" class="text-sm text-ink-muted">{{ t("web.learn.articles.truncated") }}</p>
       <div class="flex gap-2">
         <button type="button" class="btn-primary" :disabled="busy" @click="confirm">{{ t("web.learn.articles.extract") }}</button>
@@ -41,6 +41,7 @@
     <p v-if="processing" class="card flex items-center gap-2 text-sm" role="status">
       <Loader2 class="size-4 animate-spin" aria-hidden="true" />{{ t("web.learn.articles.processing") }}
     </p>
+    <p v-else-if="gaveUp" class="card text-sm" role="status">{{ t("web.learn.stillWorking") }}</p>
 
     <article v-if="open" class="card space-y-3" aria-live="polite">
       <h2 class="text-xl font-semibold">
@@ -66,11 +67,11 @@
           {{ t("web.learn.videos.saveAll") }}
         </button>
         <template v-if="open.totalPages > 1">
-          <button type="button" class="btn-secondary" :disabled="open.page <= 1" :aria-label="t('web.dictionary.previous')" @click="openArticle(open.article.id, open.page - 1)">
+          <button type="button" class="btn-secondary min-w-11 px-0" :disabled="open.page <= 1" :aria-label="t('web.dictionary.previous')" @click="openArticle(open.article.id, open.page - 1)">
             <ChevronLeft class="size-4" aria-hidden="true" />
           </button>
           <span class="text-sm">{{ t("web.learn.videos.page", { page: open.page, total: open.totalPages }) }}</span>
-          <button type="button" class="btn-secondary" :disabled="open.page >= open.totalPages" :aria-label="t('web.dictionary.next')" @click="openArticle(open.article.id, open.page + 1)">
+          <button type="button" class="btn-secondary min-w-11 px-0" :disabled="open.page >= open.totalPages" :aria-label="t('web.dictionary.next')" @click="openArticle(open.article.id, open.page + 1)">
             <ChevronRight class="size-4" aria-hidden="true" />
           </button>
         </template>
@@ -89,28 +90,46 @@
           <span class="flex min-w-0 items-center gap-2">
             <Check v-if="article.status === 'completed'" class="size-4 shrink-0 text-primary" aria-hidden="true" />
             <X v-else-if="article.status === 'failed'" class="size-4 shrink-0 text-danger" aria-hidden="true" />
-            <Loader2 v-else class="size-4 shrink-0 animate-spin" aria-hidden="true" />
+            <Loader2 v-else-if="article.status === 'processing'" class="size-4 shrink-0 animate-spin" aria-hidden="true" />
+            <Pause v-else class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
             <span class="truncate">{{ article.title }}</span>
-            <span v-if="article.siteName" class="hidden shrink-0 text-ink-muted sm:inline">· {{ article.siteName }}</span>
+            <span v-if="article.status !== 'completed'" class="shrink-0 text-ink-muted">· {{ t(`web.learn.status.${article.status}`) }}</span>
+            <span v-else-if="article.siteName" class="hidden shrink-0 text-ink-muted sm:inline">· {{ article.siteName }}</span>
           </span>
           <button v-if="article.status === 'completed'" type="button" class="btn-secondary shrink-0" @click="openArticle(article.id, 1)">
             {{ t("web.learn.videos.open") }}
           </button>
+          <!-- Left before Pick words was pressed: the same question again, instead of a row that waits for ever. -->
+          <button v-else-if="article.status === 'pending'" type="button" class="btn-secondary shrink-0" @click="resume(article)">
+            {{ t("web.learn.resume") }}
+          </button>
         </li>
       </ul>
+      <nav v-if="listing && listing.totalPages > 1" class="flex items-center justify-between gap-3 pt-2">
+        <button type="button" class="btn-secondary min-w-11 px-0" :disabled="listing.page <= 1" :aria-label="t('web.dictionary.previous')" @click="showPage(listing.page - 1)">
+          <ChevronLeft class="size-4" aria-hidden="true" />
+        </button>
+        <span class="text-sm text-ink-muted">{{ t("web.learn.videos.page", { page: listing.page, total: listing.totalPages }) }}</span>
+        <button type="button" class="btn-secondary min-w-11 px-0" :disabled="listing.page >= listing.totalPages" :aria-label="t('web.dictionary.next')" @click="showPage(listing.page + 1)">
+          <ChevronRight class="size-4" aria-hidden="true" />
+        </button>
+      </nav>
     </section>
   </section>
 </template>
 
 <script setup lang="ts">
-import { Check, ChevronLeft, ChevronRight, Loader2, X } from "lucide-vue-next";
+import { Check, ChevronLeft, ChevronRight, Loader2, Pause, X } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
 import { type Article, type ArticlePhrase, learnApi } from "../lib/learn-api";
+import { pollLoop } from "../lib/poll-loop";
 import LimitNotice from "./LimitNotice.vue";
 
 const POLL_MS = 3000;
+// About ten minutes: past that the job is stuck or slow, and the page stops asking until the next visit.
+const MAX_POLLS = 200;
 
 type Listing = Awaited<ReturnType<typeof learnApi.articles>>;
 type Opened = Awaited<ReturnType<typeof learnApi.article>>;
@@ -123,7 +142,7 @@ const processing = ref<number | null>(null);
 const open = ref<Opened | null>(null);
 const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
 const errorKey = ref<string | null>(null);
-let poll: ReturnType<typeof setTimeout> | undefined;
+const gaveUp = ref(false);
 
 const ERRORS: Record<string, string> = {
   already_processing: "web.learn.articles.busy",
@@ -148,8 +167,21 @@ function showError(err: unknown): void {
   errorKey.value = (err instanceof ApiError && err.code && ERRORS[err.code]) || "web.common.error";
 }
 
-async function refresh(): Promise<void> {
-  listing.value = await learnApi.articles(1);
+async function refresh(page = listing.value?.page ?? 1): Promise<void> {
+  listing.value = await learnApi.articles(page);
+  if (listing.value.articles.some((article) => article.status === "processing")) watchProcessing();
+}
+
+async function showPage(page: number): Promise<void> {
+  await refresh(page).catch(() => {
+    errorKey.value = "web.common.error";
+  });
+}
+
+function resume(article: Article): void {
+  clearNotices();
+  open.value = null;
+  pending.value = { article, excerpt: "" };
 }
 
 async function submit(): Promise<void> {
@@ -181,7 +213,8 @@ async function confirm(): Promise<void> {
     pending.value = null;
     url.value = "";
     processing.value = article.id;
-    schedulePoll();
+    await refresh(1);
+    watchProcessing();
   } catch (err) {
     showError(err);
   } finally {
@@ -195,28 +228,37 @@ async function cancel(): Promise<void> {
   if (article) await learnApi.cancelArticle(article.id).catch(() => undefined);
 }
 
-function schedulePoll(): void {
-  clearTimeout(poll);
-  poll = setTimeout(async () => {
-    const id = processing.value;
-    if (id === null) return;
-    try {
-      const state = await learnApi.article(id, 1);
-      if (state.article.status === "completed") {
-        processing.value = null;
-        open.value = state;
-        await refresh();
-      } else if (state.article.status === "failed") {
-        processing.value = null;
-        errorKey.value = "web.learn.articles.failed";
-        await refresh();
-      } else {
-        schedulePoll();
-      }
-    } catch {
-      schedulePoll();
+// The list is what is polled, so rows started on another visit or in the bot also turn done on their own.
+const poll = pollLoop(
+  async () => {
+    await refresh();
+    const watched = processing.value;
+    const row = listing.value?.articles.find((article) => article.id === watched);
+    if (watched !== null && row && row.status !== "processing") {
+      processing.value = null;
+      if (row.status === "completed") await openArticle(row.id, 1);
+      else errorKey.value = "web.learn.articles.failed";
     }
-  }, POLL_MS);
+    polling = listing.value?.articles.some((article) => article.status === "processing") ?? false;
+    return polling;
+  },
+  {
+    intervalMs: POLL_MS,
+    maxTries: MAX_POLLS,
+    onGiveUp: () => {
+      polling = false;
+      processing.value = null;
+      gaveUp.value = true;
+    },
+  },
+);
+let polling = false;
+
+function watchProcessing(): void {
+  if (polling) return;
+  polling = true;
+  gaveUp.value = false;
+  poll.start();
 }
 
 async function openArticle(id: number, page: number): Promise<void> {
@@ -253,5 +295,5 @@ onMounted(() => {
     errorKey.value = "web.common.error";
   });
 });
-onBeforeUnmount(() => clearTimeout(poll));
+onBeforeUnmount(() => poll.stop());
 </script>

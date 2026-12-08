@@ -36,7 +36,7 @@
             <p>
               {{ index + 1 }}. <s>{{ issue.fragment }}</s> → <b>{{ issue.correction }}</b>
             </p>
-            <p>🏷 {{ issue.categoryLabel }}</p>
+            <p class="inline-flex rounded-full bg-primary-soft px-2 py-0.5 font-medium text-primary-soft-fg">{{ issue.categoryLabel }}</p>
             <p>{{ t("web.learn.grammar.why") }} {{ issue.explanation }}</p>
             <p>{{ t("web.learn.grammar.example") }} <i>{{ issue.example }}</i></p>
           </li>

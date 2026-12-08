@@ -1,5 +1,5 @@
 <template>
-  <!-- One mentor chat for the Mentor page and the translate box's mentor mode: same order, same look in both. -->
+  <!-- The Mentor page's chat: the conversation, then the box under it, then earlier topics. -->
   <section class="space-y-4">
     <div class="flex min-h-11 items-center justify-between gap-3">
       <slot name="title" />
@@ -30,7 +30,7 @@
       </ComposerCard>
     </div>
 
-    <MentorTopics v-if="chat.earlier.value.length > 0" class="border-t border-line pt-4" :threads="chat.earlier.value" @open="chat.resume" />
+    <MentorTopics v-if="chat.earlier.value.length > 0" class="border-t border-line pt-4" :threads="chat.earlier.value" @open="chat.resume" @forget="chat.forget" />
   </section>
 </template>
 

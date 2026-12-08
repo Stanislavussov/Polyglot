@@ -150,3 +150,6 @@
 - An old translation from your history can be saved again with one tap, and a failed request no longer wipes the card you were reading.
 - The translator is simpler: one box just for translating, and translating from a new language asks you only once.
 - Your dictionary keeps its list and counts up to date after you remove a word, shows messages at the top where you can see them, and "Back" from a word's questions returns you to the same search and page.
+- Videos and articles you left halfway can be picked up again, finished ones appear on their own, and long lists now have pages.
+- "Another one" in Expressions no longer repeats recent expressions, and a hiccup there now has a "Try again" button.
+- You can delete old mentor topics, limit messages link straight to the plans, and after paying, the Plans page updates by itself once the bank confirms.
