@@ -3,13 +3,16 @@ import { rateEntry } from "./rate-entry.js";
 
 const NOW = new Date("2026-11-07T12:00:00Z");
 
-function ports(saved: boolean, rows: Array<{ translationId: number; srsDueDate: Date | null }>) {
+function ports(
+  saved: boolean,
+  rows: Array<{ translationId: number; srsDueDate: Date | null; srsReviewCount?: number }>,
+) {
   return {
     vocabulary: {
       setDifficulty: vi.fn().mockResolvedValue(saved),
       findEntrySrsRows: vi
         .fn()
-        .mockResolvedValue(rows.map((r) => ({ ...r, srsEaseFactor: 2.5, srsInterval: 1, srsReviewCount: 0 }))),
+        .mockResolvedValue(rows.map((r) => ({ srsEaseFactor: 2.5, srsInterval: 1, srsReviewCount: 0, ...r }))),
       updateSrsState: vi.fn().mockResolvedValue(undefined),
     },
     reviews: { logReview: vi.fn().mockResolvedValue(undefined) },
@@ -34,10 +37,23 @@ describe("rateEntry", () => {
     expect(p.reviews.logReview).toHaveBeenCalledWith(1, 9, "web");
   });
 
+  it("keeps the state each row started from, so a channel can tell the word moved up", async () => {
+    const p = ports(true, [{ translationId: 10, srsDueDate: NOW }]);
+    const written = await rateEntry(p, 1, 9, "good", "web", {}, NOW);
+    expect(written?.get(10)).toMatchObject({ interval: 1, reviewCount: 1, previous: { interval: 1, reviewCount: 0 } });
+  });
+
   it("leaves a row that is practice-ahead untouched on a good rating", async () => {
-    const p = ports(true, [{ translationId: 10, srsDueDate: new Date("2026-12-01T00:00:00Z") }]);
+    const p = ports(true, [{ translationId: 10, srsDueDate: new Date("2026-12-01T00:00:00Z"), srsReviewCount: 2 }]);
     const written = await rateEntry(p, 1, 9, "good", "web", {}, NOW);
     expect(written?.size).toBe(0);
     expect(p.vocabulary.updateSrsState).not.toHaveBeenCalled();
+  });
+
+  // @business A word saved today and recalled today starts being learned — it is not "practice ahead".
+  it("schedules the first recall of a never-rated word, even before its first due date", async () => {
+    const p = ports(true, [{ translationId: 10, srsDueDate: new Date("2026-11-08T12:00:00Z") }]);
+    const written = await rateEntry(p, 1, 9, "good", "web", {}, NOW);
+    expect(written?.get(10)).toMatchObject({ interval: 1, reviewCount: 1 });
   });
 });

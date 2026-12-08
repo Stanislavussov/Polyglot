@@ -3,6 +3,7 @@ import type {
   DictionaryFilters,
   DictionaryListOptions,
   DictionaryListSort,
+  EntrySrsLevel,
   EntrySrsRow,
   SourceUsage,
   SrsDueVocabularyCard,
@@ -46,6 +47,7 @@ export type {
   DictionaryFilters,
   DictionaryListOptions,
   DictionaryListSort,
+  EntrySrsLevel,
   EntrySrsRow,
   SourceUsage,
   SrsDueVocabularyCard,
@@ -684,6 +686,33 @@ export const vocabularyRepository = {
       .where(dueForSrsFilter(userId, now));
 
     return result[0]?.value ?? 0;
+  },
+
+  async countEntriesBySrsLevel(userId: number): Promise<EntrySrsLevel[]> {
+    const db = getDb();
+    // Left join: an entry with no live row is still a saved word, and the stage counts must
+    // add up to the dictionary count the same screen shows beside them.
+    const levels = db
+      .select({
+        interval: sql<number>`coalesce(max(${vocabularyTranslations.srsInterval}), 0)::int`.as("interval"),
+        reviewed: sql<boolean>`coalesce(max(${vocabularyTranslations.srsReviewCount}), 0) > 0`.as("reviewed"),
+      })
+      .from(vocabularyEntries)
+      .leftJoin(
+        vocabularyTranslations,
+        and(
+          eq(vocabularyTranslations.entryId, vocabularyEntries.id),
+          eq(vocabularyTranslations.isActive, true),
+          ne(vocabularyTranslations.targetLangId, vocabularyEntries.sourceLangId),
+        ),
+      )
+      .where(and(eq(vocabularyEntries.userId, userId), eq(vocabularyEntries.isActive, true)))
+      .groupBy(vocabularyEntries.id)
+      .as("levels");
+    return db
+      .select({ interval: levels.interval, reviewed: levels.reviewed, entries: count() })
+      .from(levels)
+      .groupBy(levels.interval, levels.reviewed);
   },
 
   async countMatureTranslations(userId: number, minInterval: number): Promise<number> {

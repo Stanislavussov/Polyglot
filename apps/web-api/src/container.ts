@@ -75,6 +75,7 @@ export function createWebServices(): WebServices {
     getMotivationConfig: () => settings.getMotivationConfig(),
     getTimezone,
     countMatureWords: (userId) => vocabularyRepository.countMatureTranslations(userId, MATURE_INTERVAL_DAYS),
+    findActiveSubscription: (userId) => subscriptionRepository.findActiveByUser(userId),
   });
 
   const provider = comgateFromEnv(process.env);

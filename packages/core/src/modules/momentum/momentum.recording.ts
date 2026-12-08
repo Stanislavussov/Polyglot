@@ -8,8 +8,9 @@
  * user on every SRS rating.
  */
 import { errorFields, logEvent } from "../../observability/events.js";
+import { MATURE_INTERVAL_DAYS } from "../srs/word-stage.js";
 import type { MomentumService, RecordEffortInput, RecordEffortResult } from "./momentum.service.js";
-import { EFFORT_WEIGHTS, MATURE_INTERVAL_DAYS } from "./momentum.types.js";
+import { EFFORT_WEIGHTS } from "./momentum.types.js";
 
 /**
  * Never rejects, and reports `null` when the credit failed — the guarantee §4.2 owes:

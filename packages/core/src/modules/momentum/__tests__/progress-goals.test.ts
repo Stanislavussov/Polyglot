@@ -10,6 +10,7 @@ import {
   cyclesToClaim,
   DEFAULT_PROGRESS_GOALS,
   dayTaskState,
+  giftPlanFor,
   grantAction,
   isActiveDayKind,
   isMonthCounted,
@@ -240,5 +241,18 @@ describe("grantAction", () => {
     expect(grantAction({ provider: "reward" })).toBe("extend");
     expect(grantAction({ provider: "trial" })).toBe("replace_trial");
     expect(grantAction({ provider: "mollie" })).toBe("defer");
+  });
+});
+
+describe("giftPlanFor", () => {
+  it("names the plan a paying or already-rewarded learner would be gifted", () => {
+    expect(giftPlanFor({ plan: "plus", provider: "comgate" })).toBe("plus");
+    expect(giftPlanFor({ plan: "pro", provider: "reward" })).toBe("pro");
+  });
+
+  it("offers nothing on Free or a trial — a cycle spent there earns no gift", () => {
+    expect(giftPlanFor(null)).toBeNull();
+    expect(giftPlanFor({ plan: "free", provider: "mock" })).toBeNull();
+    expect(giftPlanFor({ plan: "pro", provider: "trial" })).toBeNull();
   });
 });

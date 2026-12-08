@@ -9,7 +9,7 @@
 import { describe, expect, it } from "vitest";
 import { applySm2Review } from "../../srs/sm2.js";
 import type { SrsState } from "../../srs/types.js";
-import { MATURE_INTERVAL_DAYS } from "../momentum.types.js";
+import { MATURE_INTERVAL_DAYS } from "../../srs/word-stage.js";
 
 describe("mature threshold vs the SM-2 ladder", () => {
   it("crosses on the fourth consecutive good, 22 calendar days after the first", () => {

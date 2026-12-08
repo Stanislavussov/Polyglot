@@ -242,6 +242,7 @@ export function createContainer(): ServiceContainer {
     getMotivationConfig: () => settings.getMotivationConfig(),
     getTimezone,
     countMatureWords: (userId) => vocabularyRepository.countMatureTranslations(userId, MATURE_INTERVAL_DAYS),
+    findActiveSubscription: (userId) => subscriptionRepository.findActiveByUser(userId),
   });
 
   const container: ServiceContainer = {

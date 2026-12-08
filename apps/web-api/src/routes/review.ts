@@ -1,5 +1,6 @@
 import {
   type CardFrontFields,
+  entryStageUp,
   logEvent,
   orderRecordEntries,
   rateEntry,
@@ -117,7 +118,13 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
         interval: result.interval,
       });
     }
-    logEvent("web.card_rated", { entryId: params.data.entryId, rating: body.data.rating, scheduled: written.size });
-    return nextCard(services, user);
+    const stageUp = entryStageUp(body.data.rating, written.values());
+    logEvent("web.card_rated", {
+      entryId: params.data.entryId,
+      rating: body.data.rating,
+      scheduled: written.size,
+      stageUp,
+    });
+    return { ...(await nextCard(services, user)), stageUp };
   });
 }

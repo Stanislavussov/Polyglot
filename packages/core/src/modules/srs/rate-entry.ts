@@ -3,6 +3,11 @@ import type { WordReviewRepository } from "../../ports/word-review.repository.js
 import { scheduleCardRating } from "./cards-deck.js";
 import type { SrsRating, SrsReviewResult } from "./types.js";
 
+/** What a rating wrote, plus the state it replaced — the before/after a stage-up is read from. */
+export interface RatedRow extends SrsReviewResult {
+  previous: { interval: number; reviewCount: number };
+}
+
 /** The notification grade each rating writes, so a word keeps one grade across notifications and Cards. */
 export const DIFFICULTY_BY_RATING: Record<SrsRating, VocabDifficulty> = {
   again: "hard",
@@ -14,6 +19,15 @@ export const DIFFICULTY_BY_RATING: Record<SrsRating, VocabDifficulty> = {
 export interface RateEntryPorts {
   vocabulary: Pick<VocabularyRepository, "setDifficulty" | "findEntrySrsRows" | "updateSrsState">;
   reviews: Pick<WordReviewRepository, "logReview">;
+}
+
+/**
+ * A saved word is first due tomorrow, but a never-rated row has no earned gap to be ahead
+ * of: treating its same-day recall as practice ahead wrote nothing, so a learner could
+ * study a new word and see it stay "new" (@docs/tasks/progress-word-stages.md).
+ */
+function isAhead(row: { srsDueDate: Date | null; srsReviewCount: number }, now: Date): boolean {
+  return row.srsReviewCount > 0 && row.srsDueDate !== null && row.srsDueDate.getTime() > now.getTime();
 }
 
 /**
@@ -31,20 +45,23 @@ export async function rescheduleEntry(
   rating: SrsRating,
   options: { retry?: boolean } = {},
   now: Date = new Date(),
-): Promise<Map<number, SrsReviewResult>> {
+): Promise<Map<number, RatedRow>> {
   const rows = await vocabulary.findEntrySrsRows(userId, entryId);
-  const written = new Map<number, SrsReviewResult>();
+  const written = new Map<number, RatedRow>();
   for (const row of rows) {
     const next = scheduleCardRating(
       // `dueDate` is unused by SM-2; `ahead` carries everything it says.
       { easeFactor: row.srsEaseFactor, interval: row.srsInterval, reviewCount: row.srsReviewCount, dueDate: null },
       rating,
-      { ahead: row.srsDueDate !== null && row.srsDueDate.getTime() > now.getTime(), retry: options.retry },
+      { ahead: isAhead(row, now), retry: options.retry },
       now,
     );
     if (!next) continue;
     await vocabulary.updateSrsState(row.translationId, next);
-    written.set(row.translationId, next);
+    written.set(row.translationId, {
+      ...next,
+      previous: { interval: row.srsInterval, reviewCount: row.srsReviewCount },
+    });
   }
   return written;
 }
@@ -61,7 +78,7 @@ export async function rateEntry(
   sessionType: string,
   options: { retry?: boolean } = {},
   now: Date = new Date(),
-): Promise<Map<number, SrsReviewResult> | null> {
+): Promise<Map<number, RatedRow> | null> {
   const saved = await ports.vocabulary.setDifficulty(entryId, userId, DIFFICULTY_BY_RATING[rating]);
   if (!saved) return null;
   const written = await rescheduleEntry(ports.vocabulary, userId, entryId, rating, options, now);

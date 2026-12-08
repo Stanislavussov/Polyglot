@@ -279,6 +279,8 @@ export interface ReviewCard {
 export interface ReviewState {
   card: ReviewCard | null;
   dueCount: number;
+  /** Only on a rating's answer: the stage that rating lifted the word to. */
+  stageUp?: WordStage | null;
 }
 
 export type Rating = "again" | "hard" | "good" | "easy";
@@ -311,11 +313,15 @@ export type Progress =
 
 export type MomentumBand = "resting" | "warming" | "steady" | "strong";
 
+export type WordStage = "new" | "learning" | "known" | "mature";
+
 /** Raw numbers behind the Progress page; the web draws them, the bot keeps its text lines. */
 export interface ProgressMetrics {
   band: MomentumBand;
   words: number;
   mature: number;
+  /** Every saved word on one stage; the four add up to `words`. */
+  stages: Record<WordStage, number>;
   due: number;
   /** Active days over the last 4 weeks. */
   activeDays: number;
@@ -332,7 +338,8 @@ export interface ProgressMetrics {
     };
     cycleMonths: number;
     monthsForReward: number;
-    rewardDays: number;
+    /** What finishing the cycle gifts; null when the learner's plan earns none. */
+    gift: { plan: "plus" | "pro"; days: number } | null;
     milestone: { target: number; remaining: number } | null;
   };
 }
