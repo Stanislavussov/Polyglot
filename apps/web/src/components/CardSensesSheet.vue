@@ -32,12 +32,12 @@
           <span class="min-w-0 flex-1">
             <!-- The explanation, in the learner's own language: no flag, it is not one of the translations. A
                  dictionary's usage label, the kind of use in brackets, is set off in italic grey. -->
-            <span class="block text-base">
+            <span class="block [overflow-wrap:anywhere] text-base">
               <span class="font-semibold">{{ hint.text }}</span>
               <span v-if="hint.note" class="italic text-ink-muted"> ({{ hint.note }})</span>
             </span>
             <span v-if="others.length > 0" class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-base text-ink-muted">
-              <span v-for="lang in others" :key="lang" class="inline-flex items-start gap-2"><LangFlag class="!size-6 shrink-0" :code="lang" />{{ sense.labels[lang] }}</span>
+              <span v-for="lang in others" :key="lang" class="inline-flex min-w-0 items-start gap-2"><LangFlag class="!size-6 shrink-0" :code="lang" /><span class="min-w-0 [overflow-wrap:anywhere]">{{ sense.labels[lang] }}</span></span>
             </span>
           </span>
         </component>
