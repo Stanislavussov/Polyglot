@@ -139,3 +139,4 @@
 - Tapping the Polyglot icon again now brings back the window you already have open, instead of opening one more.
 - Signing in with Telegram now works on the first try, and the sign-in page is simpler: just two matching buttons, Telegram and Google.
 - The website now calls the app by its full name, Polyglot Monster, everywhere — in page titles, the browser tab and the sign-in page.
+- The text box no longer shows a character count, and the Enter key on your phone keyboard now sends your text right away.
