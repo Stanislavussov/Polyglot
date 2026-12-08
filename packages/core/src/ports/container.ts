@@ -7,10 +7,12 @@ import type { MomentumService } from "../modules/momentum/momentum.service.js";
 import type { ProgressService } from "../modules/momentum/progress.service.js";
 import type { AIPort } from "./ai.port.js";
 import type { CardTemplateRepository } from "./card-template.repository.js";
+import type { ConversationRepository } from "./conversation.repository.js";
 import type { FeatureAccessPort } from "./feature-access.port.js";
 import type { IdentityRepository } from "./identity.repository.js";
 import type { LanguageCachePort } from "./language-cache.port.js";
 import type { LanguageDetectionRepository } from "./language-detection.repository.js";
+import type { LearningMistakeRepository } from "./learning-mistake.repository.js";
 import type { MentorMessageRepository } from "./mentor-message.repository.js";
 import type { NotificationRepository } from "./notification.repository.js";
 import type { NotificationTemplateRepository } from "./notification-template.repository.js";
@@ -51,6 +53,10 @@ export interface ServiceContainer {
   notificationRepository: NotificationRepository;
   /** Durable mentor-chat threads — reply-continuation lookups and history (mentor MVP). */
   mentorMessageRepository: MentorMessageRepository;
+  /** Live voice conversations and their turns (Task 88). */
+  conversationRepository: ConversationRepository;
+  /** Mistakes from every section, scheduled for review until fixed (Task 88). */
+  learningMistakeRepository: LearningMistakeRepository;
   /** Effort journal and momentum snapshot — the only writer of `momentum_events` (Task 81). */
   momentumService: MomentumService;
   /** Goal ladder on `/progress`: month ledger and the every-N-months reward. */

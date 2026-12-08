@@ -39,6 +39,7 @@ export { articleVocabularyRepository } from "./repositories/article-vocabulary.r
 export type { StoredBotSession } from "./repositories/bot-session.repository.js";
 export { BOT_SESSION_VERSION, botSessionRepository } from "./repositories/bot-session.repository.js";
 export { cardTemplateRepository } from "./repositories/card-template.repository.js";
+export { conversationRepository } from "./repositories/conversation.repository.js";
 export type {
   DictionaryLookupLogList,
   DictionaryLookupLogRow,
@@ -63,6 +64,7 @@ export type {
   RecordLanguageDetectionEventInput,
 } from "./repositories/language-detection.repository.js";
 export { languageDetectionRepository } from "./repositories/language-detection.repository.js";
+export { learningMistakeRepository } from "./repositories/learning-mistake.repository.js";
 export { mentorMessageRepository } from "./repositories/mentor-message.repository.js";
 export { momentumRepository } from "./repositories/momentum.repository.js";
 export {

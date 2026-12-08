@@ -1,6 +1,7 @@
 import type {
   AIGenerationDefaults,
   AIModel,
+  ConversationConfig,
   DictionaryConfig,
   MentorConfig,
   MotivationConfig,
@@ -13,7 +14,7 @@ import type {
   TtsConfig,
   VideoVocabularyConfig,
 } from "@polyglot/core";
-import { parseAIGenerationDefaults, parseMotivationConfig } from "@polyglot/core";
+import { DEFAULT_CONVERSATION_CONFIG, parseAIGenerationDefaults, parseMotivationConfig } from "@polyglot/core";
 import { aiModelRepository } from "./repositories/ai-model.repository.js";
 import { rateLimitPlanRepository } from "./repositories/rate-limit-plan.repository.js";
 import { systemSettingsRepository } from "./repositories/system-settings.repository.js";
@@ -214,6 +215,10 @@ export const settingsAdapter: SettingsPort = {
 
   async getMentorConfig(): Promise<MentorConfig> {
     return getWithFallback<MentorConfig>("mentor", DEFAULTS.mentor);
+  },
+
+  async getConversationConfig(): Promise<ConversationConfig> {
+    return getWithFallback<ConversationConfig>("conversation", DEFAULT_CONVERSATION_CONFIG);
   },
 
   async getMotivationConfig(): Promise<MotivationConfig> {

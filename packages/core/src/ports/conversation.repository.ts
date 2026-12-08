@@ -48,6 +48,7 @@ export interface ConversationListItem {
   status: ConversationStatus;
   speechSec: number;
   startedAt: Date;
+  lastActivityAt: Date;
   turnCount: number;
   mistakeCount: number;
 }

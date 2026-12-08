@@ -233,6 +233,11 @@ export {
 } from "./modules/conversation/conversation.service.js";
 export { DEFAULT_CONVERSATION_CONFIG } from "./modules/conversation/conversation-config.js";
 export {
+  type ConversationSetup,
+  isStaleSession,
+  resolveConversationSetup,
+} from "./modules/conversation/conversation-setup.js";
+export {
   checkConversationMinutes,
   type MinutesDecision,
   monthStartUtc,
@@ -257,6 +262,7 @@ export {
   type TurnEndVerdict,
   turnEndSchema,
 } from "./modules/conversation/turn-end.js";
+export { keepWrittenMistakes } from "./modules/conversation/written-mistakes.js";
 export * from "./modules/entitlements/index.js";
 export * from "./modules/expressions/index.js";
 export * from "./modules/grammar-check/index.js";

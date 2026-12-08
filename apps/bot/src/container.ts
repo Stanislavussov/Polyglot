@@ -24,6 +24,7 @@ import {
 import {
   aiRequestLatencyRepository,
   cardTemplateRepository,
+  conversationRepository,
   createContextLookup,
   createWordLanguageSweep,
   getAllLangs,
@@ -37,6 +38,7 @@ import {
   isKnownLang,
   isLanguageCacheLoaded,
   languageDetectionRepository,
+  learningMistakeRepository,
   loadLanguageCache,
   mentorMessageRepository,
   momentumRepository,
@@ -257,6 +259,8 @@ export function createContainer(): ServiceContainer {
     // credit momentum from all four `logReview` call sites at once (§4.1).
     wordReviewRepository: withReviewRecording(wordReviewRepository, () => container.momentumService),
     notificationRepository,
+    conversationRepository,
+    learningMistakeRepository,
     mentorMessageRepository,
     momentumService,
     progressService,

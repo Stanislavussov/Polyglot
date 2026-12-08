@@ -1,0 +1,228 @@
+/**
+ * Live conversation on the web (Task 88), through the real routes against Postgres:
+ * - the feature is role-only: a learner on any plan is refused before the AI is called, and
+ *   `/api/me` hides the entry point;
+ * - a tester starts a call: the tutor's opening is streamed as text + voice and stored;
+ * - a finished turn streams heard → mistakes → voice, and the mistake is stored against the turn;
+ * - an unfinished turn waits without calling the tutor, and the continuation merges into it;
+ * - ending the call writes the review once; the talk then refuses more turns;
+ * - "My mistakes" lists the call's mistake, which resolves after three right answers in a row;
+ * - a grammar check's mistakes land in the same list.
+ */
+import { conversationRepository, learningMistakeRepository, userRepository } from "@polyglot/adapter-db";
+import type { AIPort } from "@polyglot/core";
+import { describe, expect, it, vi } from "vitest";
+import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
+import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
+import { createWebHarness, WEB_ORIGIN } from "./test-helpers/web-harness.js";
+
+const BYTE_RATE = 32_000;
+
+function wav(seconds: number): Buffer {
+  const data = Math.round(seconds * BYTE_RATE);
+  const buf = Buffer.alloc(44 + data);
+  buf.write("RIFF", 0);
+  buf.writeUInt32LE(36 + data, 4);
+  buf.write("WAVE", 8);
+  buf.write("fmt ", 12);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(16_000, 24);
+  buf.writeUInt32LE(BYTE_RATE, 28);
+  buf.writeUInt16LE(2, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write("data", 36);
+  buf.writeUInt32LE(data, 40);
+  return buf;
+}
+
+type Line = Record<string, unknown> & { type: string };
+
+/** A scripted tutor: each prompt kind gets its canned answer, so every line of the stream is predictable. */
+function scriptedAi(heard: string[]) {
+  const transcribe = vi.fn(async () => ({ text: heard.shift() ?? "", seconds: 2, costUsd: null, generationId: null }));
+  const generateChat = vi.fn(async () => "Oh, you went to the park! What did you see?");
+  const generateSpeech = vi.fn(async () => ({ bytes: new Uint8Array([1, 2, 3]), generationId: null }));
+  const generateObject = vi.fn(async (prompt: string) => {
+    if (prompt.includes("has just paused")) return { complete: true, reason: "complete" };
+    if (prompt.includes("Find their real mistakes")) {
+      return prompt.includes("goed")
+        ? {
+            errors: [
+              {
+                fragment: "goed",
+                correction: "went",
+                category: "tense",
+                explanation: "Go is irregular: went.",
+                example: "I went home.",
+              },
+            ],
+          }
+        : { errors: [] };
+    }
+    if (prompt.includes("Review a spoken")) {
+      return {
+        summary: "You told a clear story. Practise irregular past forms.",
+        naturalPhrases: [{ phrase: "I went to the park", meaning: "Я ходил в парк" }],
+        newWords: [{ phrase: "park", meaning: "парк" }],
+      };
+    }
+    // The written grammar check.
+    return {
+      detectedLanguage: "en",
+      errors: [
+        {
+          fragment: "she go",
+          correction: "she goes",
+          category: "agreement",
+          explanation: "Third person takes -s.",
+          example: "He goes.",
+        },
+      ],
+      correctedText: "Every day she goes to work.",
+      naturalAlternative: null,
+    };
+  });
+  return { transcribe, generateChat, generateSpeech, generateObject } satisfies Partial<AIPort>;
+}
+
+async function setUp(audience: "tester" | "product", heard: string[] = []) {
+  const ai = scriptedAi(heard);
+  const web = await createWebHarness({ ai });
+  const telegramId = uniqueTelegramId();
+  const userId = await arrangeOnboardedTranslator(telegramId, {
+    learningLangs: ["en"],
+    nativeLang: "ru",
+    plan: "free",
+  });
+  if (audience === "tester") await userRepository.updateAudienceGroup(userId, "tester");
+  const { cookie } = await web.login(telegramId);
+
+  const stream = async (url: string, payload?: Buffer) => {
+    const res = await web.app.inject({
+      method: "POST",
+      url,
+      headers: {
+        cookie,
+        origin: WEB_ORIGIN,
+        ...(payload ? { "content-type": "audio/wav" } : { "content-type": "application/json" }),
+      },
+      payload: payload ?? "{}",
+    });
+    const lines =
+      res.statusCode === 200
+        ? res.body
+            .split("\n")
+            .filter(Boolean)
+            .map((line) => JSON.parse(line) as Line)
+        : [];
+    return { status: res.statusCode, lines, body: res.statusCode === 200 ? null : res.json() };
+  };
+  const call = (method: "GET" | "POST", url: string, payload?: unknown) => web.call(cookie, method, url, payload);
+  return { ai, userId, stream, call };
+}
+
+describe("web live conversation", () => {
+  it("is invisible and refused for a learner without the tester role, before any AI call", async () => {
+    const { ai, stream, call } = await setUp("product");
+
+    expect((await call("GET", "/api/me")).body).toMatchObject({ talk: false });
+    expect(await stream("/api/conversation")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
+    expect((await call("GET", "/api/mistakes")).status).toBe(403);
+    expect(ai.generateChat).not.toHaveBeenCalled();
+  });
+
+  it("runs a call end to end: opening, a corrected turn, a wait and its continuation, the review", async () => {
+    const { ai, userId, stream, call } = await setUp("tester", [
+      "Yesterday I goed to the park",
+      "I liked it because",
+      "the trees were green",
+    ]);
+    expect((await call("GET", "/api/me")).body).toMatchObject({ talk: true });
+
+    const opened = await stream("/api/conversation");
+    expect(opened.status).toBe(200);
+    expect(opened.lines.map((line) => line.type)).toEqual(["session", "say", "say", "done"]);
+    const sessionId = String(opened.lines[0]!.id);
+    expect(opened.lines[1]).toMatchObject({ text: "Oh, you went to the park!", audio: "AQID" });
+
+    const turn = await stream(`/api/conversation/${sessionId}/turn`, wav(3));
+    const types = turn.lines.map((line) => line.type);
+    expect(types[0]).toBe("heard");
+    expect(types).toContain("mistakes");
+    expect(types.indexOf("mistakes")).toBeLessThan(types.indexOf("say"));
+    expect(turn.lines.find((line) => line.type === "mistakes")).toMatchObject({
+      items: [{ fragment: "goed", correction: "went", category: "tense" }],
+    });
+    expect(ai.transcribe.mock.calls[0]![0]).toMatchObject({ format: "wav", language: "en", userId });
+
+    const chatsBeforeWait = ai.generateChat.mock.calls.length;
+    const paused = await stream(`/api/conversation/${sessionId}/turn`, wav(2));
+    expect(paused.lines.map((line) => line.type)).toEqual(["heard", "wait"]);
+    expect(ai.generateChat.mock.calls.length).toBe(chatsBeforeWait);
+
+    const continued = await stream(`/api/conversation/${sessionId}/turn?merge=1`, wav(2));
+    expect(continued.lines[0]).toMatchObject({
+      type: "heard",
+      turnId: paused.lines[0]!.turnId,
+      text: "I liked it because the trees were green",
+    });
+
+    const turns = await conversationRepository.getTurns(sessionId);
+    expect(turns.map((t) => t.role)).toEqual(["assistant", "user", "assistant", "user", "assistant"]);
+    const session = await conversationRepository.getSession(sessionId, userId);
+    expect(session?.speechSec).toBeGreaterThan(7);
+
+    const ended = await call("POST", `/api/conversation/${sessionId}/end`);
+    expect(ended).toMatchObject({
+      status: 200,
+      body: {
+        status: "reviewed",
+        review: { summary: expect.stringContaining("irregular") },
+        mistakes: [{ fragment: "goed" }],
+      },
+    });
+    const reviewCalls = ai.generateObject.mock.calls.filter(([prompt]) => prompt.includes("Review a spoken")).length;
+    await call("POST", `/api/conversation/${sessionId}/end`);
+    expect(ai.generateObject.mock.calls.filter(([prompt]) => prompt.includes("Review a spoken")).length).toBe(
+      reviewCalls,
+    );
+    expect(await stream(`/api/conversation/${sessionId}/turn`, wav(1))).toMatchObject({
+      status: 409,
+      body: { code: "talk_ended" },
+    });
+
+    const history = await call("GET", "/api/conversations");
+    expect(history.body).toMatchObject({ remainingSec: null, items: [{ id: sessionId, mistakeCount: 1 }] });
+  });
+
+  it("keeps mistakes from a call and a grammar check together, until fixed three times in a row", async () => {
+    const { stream, call, userId } = await setUp("tester", ["Yesterday I goed to the park"]);
+    const opened = await stream("/api/conversation");
+    await stream(`/api/conversation/${String(opened.lines[0]!.id)}/turn?final=1`, wav(2));
+    expect((await call("POST", "/api/grammar-check", { text: "Every day she go to work." })).status).toBe(200);
+
+    const dashboard = await call("GET", "/api/mistakes");
+    expect(dashboard.body).toMatchObject({ totals: { open: 2, resolved: 0 }, dueCount: 2 });
+    const sources = (
+      await learningMistakeRepository.list(userId, { source: null, resolved: false, limit: 10, offset: 0 })
+    )
+      .map((m) => m.source)
+      .sort();
+    expect(sources).toEqual(["conversation", "grammar_check"]);
+
+    const due = (await call("GET", "/api/mistakes/due")).body as { items: { id: number; fragment: string }[] };
+    const spoken = due.items.find((item) => item.fragment === "goed")!;
+    expect(await call("POST", `/api/mistakes/${spoken.id}/answer`, { knew: true })).toMatchObject({
+      body: { resolved: false, streak: 1 },
+    });
+    await call("POST", `/api/mistakes/${spoken.id}/answer`, { knew: false });
+    await call("POST", `/api/mistakes/${spoken.id}/answer`, { knew: true });
+    await call("POST", `/api/mistakes/${spoken.id}/answer`, { knew: true });
+    expect(await call("POST", `/api/mistakes/${spoken.id}/answer`, { knew: true })).toMatchObject({
+      body: { resolved: true, streak: 3 },
+    });
+    expect((await call("GET", "/api/mistakes")).body).toMatchObject({ totals: { open: 1, resolved: 1 } });
+  });
+});

@@ -86,6 +86,21 @@ export function createSettingsStub(): ServiceContainer["settings"] {
     // Empty modelId = follow the default chain, so stubbed contexts keep resolving
     // through getDefaultAIModel like production does without an override.
     getMentorConfig: vi.fn().mockResolvedValue({ modelId: "", maxTokens: 700 }),
+    // A literal, not core's default: many bot tests mock @polyglot/core wholesale.
+    getConversationConfig: vi.fn().mockResolvedValue({
+      sttModelId: "openai/whisper-large-v3",
+      chatModelId: "",
+      checkModelId: "google/gemini-3.1-flash-lite",
+      reviewModelId: "",
+      ttsModelId: "x-ai/grok-voice-tts-1.0",
+      voices: ["eve"],
+      ttsStressMarks: false,
+      pauseMs: 700,
+      helpAfterMs: 8000,
+      maxTurnSec: 60,
+      maxSessionMin: 20,
+      minutesPerMonth: { free: 3, plus: 60, pro: 300, unlimited: null },
+    }),
     // Mirrors the shipped kill switch: recording on, every visible surface off.
     getMotivationConfig: vi.fn().mockResolvedValue({
       recordingEnabled: true,
@@ -136,6 +151,8 @@ export function createServicesStub(overrides: Partial<ServiceContainer> = {}): S
     cardTemplateRepository: autoMockObject<ServiceContainer["cardTemplateRepository"]>(),
     notificationTemplateRepository: autoMockObject<ServiceContainer["notificationTemplateRepository"]>(),
     wordReviewRepository: autoMockObject<ServiceContainer["wordReviewRepository"]>(),
+    conversationRepository: autoMockObject<ServiceContainer["conversationRepository"]>(),
+    learningMistakeRepository: autoMockObject<ServiceContainer["learningMistakeRepository"]>(),
     ttsCacheRepository: autoMockObject<ServiceContainer["ttsCacheRepository"]>(),
     notificationRepository: autoMockObject<ServiceContainer["notificationRepository"]>(),
     mentorMessageRepository: autoMockObject<ServiceContainer["mentorMessageRepository"]>(),

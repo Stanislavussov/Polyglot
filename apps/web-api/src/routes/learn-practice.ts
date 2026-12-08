@@ -9,6 +9,7 @@ import {
   GRAMMAR_CHECK_MAX_TOKENS,
   GRAMMAR_MAX_INPUT_LENGTH,
   generateExpression,
+  keepWrittenMistakes,
   logEvent,
   recordAiUsage,
   resolveDefaultAIModel,
@@ -73,6 +74,12 @@ export function learnPracticeRoutes(app: FastifyInstance, services: WebServices)
         return { status: "unsupported_language", languages };
       }
       await recordAiUsage(ports, user.id, "grammarCheck", creditCost, outcome.language);
+      await keepWrittenMistakes(services, user, {
+        text,
+        lang: outcome.language,
+        issues: outcome.errors,
+        channel: "web",
+      });
       logEvent("grammar_check.completed", {
         language: outcome.language,
         issues: outcome.errors.length,

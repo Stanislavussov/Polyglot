@@ -547,6 +547,13 @@
       "when": 1794758112475,
       "tag": "0077_nasty_young_avengers",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796767607127,
+      "tag": "0078_brief_charles_xavier",
+      "breakpoints": true
     }
   ]
 }

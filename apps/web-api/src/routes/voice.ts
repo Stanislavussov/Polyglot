@@ -1,32 +1,26 @@
-import { errorFields, FEATURE_KEYS, logEvent, tidyTranscript } from "@polyglot/core";
+import { errorFields, FEATURE_KEYS, logEvent, tidyTranscript, wavDurationSec } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import type { WebServices } from "../services.js";
 import { featureLocked, hasFeature } from "./learn-shared.js";
 
-// 16 kHz mono 16-bit for a few minutes, with headroom: the duration rule below is what limits a recording.
+// 16 kHz mono 16-bit for a few minutes, with headroom: the duration rule is what limits a recording.
 const MAX_WAV_BYTES = 8 * 1024 * 1024;
-const WAV_HEADER_BYTES = 44;
 
 /**
- * Seconds of audio in a canonical PCM WAV, or null when the bytes are not one. The browser
- * records WAV because the transcription port takes ogg/mp3/wav and MediaRecorder gives
- * webm or mp4 depending on the browser — neither of which the provider accepts.
+ * The browser records WAV because the transcription port takes ogg/mp3/wav and MediaRecorder
+ * gives webm or mp4 depending on the browser — neither of which the provider accepts. Shared
+ * by every route that takes a recording: Fastify refuses a second parser for the same type.
  */
-export function wavDurationSec(bytes: Uint8Array): number | null {
-  if (bytes.length < WAV_HEADER_BYTES) return null;
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const tag = (offset: number) => String.fromCharCode(...bytes.subarray(offset, offset + 4));
-  if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return null;
-  const byteRate = view.getUint32(28, true);
-  if (byteRate === 0) return null;
-  return (bytes.length - WAV_HEADER_BYTES) / byteRate;
+export function installWavParser(app: FastifyInstance): void {
+  if (app.hasContentTypeParser("audio/wav")) return;
+  app.addContentTypeParser("audio/wav", { parseAs: "buffer", bodyLimit: MAX_WAV_BYTES }, (_request, body, done) =>
+    done(null, body),
+  );
 }
 
 /** The bot's voice message (helpers/voice-input.ts): same STT switch, paid gate, length limit and model. */
 export function voiceRoutes(app: FastifyInstance, services: WebServices): void {
-  app.addContentTypeParser("audio/wav", { parseAs: "buffer", bodyLimit: MAX_WAV_BYTES }, (_request, body, done) =>
-    done(null, body),
-  );
+  installWavParser(app);
 
   app.post("/api/voice/transcribe", async (request, reply) => {
     const stt = await services.settings.getSttConfig();

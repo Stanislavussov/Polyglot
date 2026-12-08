@@ -18,7 +18,7 @@ vi.mock("../repositories/ai-model.repository.js", () => ({ aiModelRepository: {}
 vi.mock("../repositories/rate-limit-plan.repository.js", () => ({ rateLimitPlanRepository: {} }));
 vi.mock("../repositories/translation-preset.repository.js", () => ({ translationPresetRepository: {} }));
 
-import { AI_GENERATION_DEFAULTS, DEFAULT_MOTIVATION_CONFIG } from "@polyglot/core";
+import { AI_GENERATION_DEFAULTS, DEFAULT_CONVERSATION_CONFIG, DEFAULT_MOTIVATION_CONFIG } from "@polyglot/core";
 import { settingsAdapter } from "../settings-adapter.js";
 
 describe("settingsAdapter.getAIGenerationDefaults — partial-blob merge", () => {
@@ -177,6 +177,24 @@ describe("settingsAdapter.getMentorConfig", () => {
     const mentor = await settingsAdapter.getMentorConfig();
 
     expect(mentor).toEqual({ modelId: "google/gemini-3.7-flash", maxTokens: 700 });
+  });
+});
+
+describe("settingsAdapter.getConversationConfig", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("serves the shipped defaults until an admin saves a conversation row", async () => {
+    mockGet.mockResolvedValueOnce(null);
+    expect(await settingsAdapter.getConversationConfig()).toEqual(DEFAULT_CONVERSATION_CONFIG);
+  });
+
+  it("keeps an admin's voice choice and backfills the fields the row predates", async () => {
+    mockGet.mockResolvedValueOnce({ voices: ["ara", "eve"] });
+    const config = await settingsAdapter.getConversationConfig();
+    expect(config.voices).toEqual(["ara", "eve"]);
+    expect(config.pauseMs).toBe(DEFAULT_CONVERSATION_CONFIG.pauseMs);
   });
 });
 

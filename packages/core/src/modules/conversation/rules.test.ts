@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONVERSATION_CONFIG } from "./conversation-config.js";
+import { isStaleSession, STALE_SESSION_MS } from "./conversation-setup.js";
 import { checkConversationMinutes, monthStartUtc, shouldWrapUp } from "./minutes.js";
 import { answerMistake, RESOLVE_STREAK } from "./mistake-review.js";
 import { keepLocatableIssues, type OralIssue } from "./oral-check.js";
 import { topMistakes, trimReview } from "./review.js";
 import { estimateSpeechSec, splitSentences, stripStressMarks, wavDurationSec } from "./speech-text.js";
+import { sentenceAround, writtenMistakes } from "./written-mistakes.js";
 
-const learner = (plan: string, audienceGroup: "regular" | "tester" = "regular") => ({
+const learner = (plan: string, audienceGroup: "product" | "tester" = "product") => ({
   audienceGroup,
   subscriptionPlan: plan,
 });
@@ -150,5 +152,47 @@ describe("answerMistake", () => {
     expect(state.streak).toBe(0);
     expect(state.interval).toBe(1);
     expect(resolvedAt).toBeNull();
+  });
+});
+
+describe("written mistakes", () => {
+  it("keeps the sentence the mistake sits in, not the whole text", () => {
+    const text = "I like my work very much. Every day she go to the office. It is far.";
+    expect(sentenceAround(text, "she go")).toBe("Every day she go to the office.");
+  });
+
+  it("skips a finding with nothing to correct, and tags the rest as a grammar check", () => {
+    const issue = {
+      fragment: "she go",
+      correction: "she goes",
+      category: "agreement",
+      explanation: "-s",
+      example: "He goes.",
+    };
+    const saved = writtenMistakes({
+      userId: 7,
+      lang: "en",
+      text: "Every day she go to work.",
+      issues: [issue, { ...issue, fragment: " " }],
+    });
+    expect(saved).toEqual([
+      expect.objectContaining({
+        userId: 7,
+        source: "grammar_check",
+        sessionId: null,
+        context: "Every day she go to work.",
+      }),
+    ]);
+  });
+});
+
+describe("abandoned calls", () => {
+  const now = new Date("2026-12-08T12:00:00Z");
+  const ago = (ms: number) => new Date(now.getTime() - ms);
+
+  it("treats a live call untouched past the limit as over, and nothing else", () => {
+    expect(isStaleSession({ status: "live", lastActivityAt: ago(STALE_SESSION_MS + 1) }, now)).toBe(true);
+    expect(isStaleSession({ status: "live", lastActivityAt: ago(60_000) }, now)).toBe(false);
+    expect(isStaleSession({ status: "reviewed", lastActivityAt: ago(STALE_SESSION_MS * 10) }, now)).toBe(false);
   });
 });

@@ -10,12 +10,14 @@ import { authRoutes } from "./routes/auth.js";
 import { cardAudioRoutes } from "./routes/card-audio.js";
 import { cardExploreRoutes } from "./routes/card-explore.js";
 import { changesRoutes } from "./routes/changes.js";
+import { conversationRoutes } from "./routes/conversation.js";
 import { dictionaryRoutes } from "./routes/dictionary.js";
 import { entryExploreRoutes } from "./routes/entry-explore.js";
 import { learnPracticeRoutes } from "./routes/learn-practice.js";
 import { loaderRoutes } from "./routes/loader.js";
 import { meRoutes } from "./routes/me.js";
 import { mentorChatRoutes } from "./routes/mentor-chat.js";
+import { mistakeRoutes } from "./routes/mistakes.js";
 import { onboardingRoutes } from "./routes/onboarding.js";
 import { planRoutes } from "./routes/plan.js";
 import { progressRoutes } from "./routes/progress.js";
@@ -102,6 +104,8 @@ export async function buildWebApiApp(
   progressRoutes(app, services);
   onboardingRoutes(app, services);
   voiceRoutes(app, services);
+  conversationRoutes(app, services);
+  mistakeRoutes(app, services);
 
   if (config.staticDir) {
     await app.register(import("@fastify/static"), { root: config.staticDir, wildcard: false });

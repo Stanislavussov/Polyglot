@@ -1,4 +1,13 @@
-import type { MomentumEventKind, PlanDays, ProductEvent, TranslateOutput } from "@polyglot/core";
+import type {
+  ConversationReview,
+  ConversationRole,
+  ConversationStatus,
+  MistakeSource,
+  MomentumEventKind,
+  PlanDays,
+  ProductEvent,
+  TranslateOutput,
+} from "@polyglot/core";
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -711,6 +720,81 @@ export const mentorMessages = pgTable(
 );
 
 export type MentorMessage = typeof mentorMessages.$inferSelect;
+
+// ─────────────────────────────────────────────
+// Live conversations (Task 88) — text only; audio is never stored.
+// `speech_seconds` (both sides) is what the monthly minutes pool counts.
+// ─────────────────────────────────────────────
+export const conversationSessions = pgTable(
+  "conversation_sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    lang: text("lang").notNull(),
+    topic: text("topic"),
+    voice: text("voice").notNull(),
+    status: text("status").$type<ConversationStatus>().notNull().default("live"),
+    speechSeconds: real("speech_seconds").notNull().default(0),
+    review: jsonb("review").$type<ConversationReview>(),
+    startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    lastActivityAt: timestamp("last_activity_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("conversation_sessions_user_started_idx").on(t.userId, t.startedAt)],
+);
+
+export const conversationTurns = pgTable(
+  "conversation_turns",
+  {
+    id: serial("id").primaryKey(),
+    sessionId: uuid("session_id")
+      .references(() => conversationSessions.id, { onDelete: "cascade" })
+      .notNull(),
+    role: text("role").$type<ConversationRole>().notNull(),
+    text: text("text").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("conversation_turns_session_idx").on(t.sessionId, t.id)],
+);
+
+// ─────────────────────────────────────────────
+// Learning mistakes (Task 88) — every section's mistakes, reviewed on their own SM-2
+// schedule until answered right RESOLVE_STREAK times in a row. `turn_id` is a plain
+// integer, not a foreign key: a merged turn deletes its mistakes explicitly.
+// ─────────────────────────────────────────────
+export const learningMistakes = pgTable(
+  "learning_mistakes",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    source: text("source").$type<MistakeSource>().notNull(),
+    sessionId: uuid("session_id").references(() => conversationSessions.id, { onDelete: "set null" }),
+    turnId: integer("turn_id"),
+    lang: text("lang").notNull(),
+    context: text("context").notNull(),
+    fragment: text("fragment").notNull(),
+    correction: text("correction").notNull(),
+    category: text("category").notNull(),
+    explanation: text("explanation").notNull(),
+    example: text("example").notNull().default(""),
+    srsEaseFactor: real("srs_ease_factor").notNull().default(2.5),
+    srsInterval: integer("srs_interval").notNull().default(0),
+    srsReviewCount: integer("srs_review_count").notNull().default(0),
+    srsStreak: integer("srs_streak").notNull().default(0),
+    srsDueDate: timestamp("srs_due_date", { withTimezone: true }).defaultNow().notNull(),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("learning_mistakes_user_due_idx").on(t.userId, t.srsDueDate),
+    index("learning_mistakes_session_idx").on(t.sessionId),
+    index("learning_mistakes_turn_idx").on(t.turnId),
+  ],
+);
 
 // ─────────────────────────────────────────────
 // Release announcement deliveries — one successful send per release/user/group

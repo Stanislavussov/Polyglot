@@ -18,7 +18,7 @@ export function splitSentences(text: string): string[] {
 }
 
 export function stripStressMarks(text: string): string {
-  return text.replaceAll("́", "");
+  return text.replaceAll("\u0301", "");
 }
 
 // About 15 spoken characters a second at a tutor's calm pace; close enough to meter a monthly pool.

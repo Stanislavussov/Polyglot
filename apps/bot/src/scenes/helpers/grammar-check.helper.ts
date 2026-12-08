@@ -14,6 +14,7 @@ import {
   GRAMMAR_MAX_INPUT_LENGTH,
   type GrammarCheckOutcome,
   isSupported,
+  keepWrittenMistakes,
   logEvent,
   resolveMentorModels,
   type SupportedLang,
@@ -197,6 +198,12 @@ export async function handleGrammarCheckText(ctx: BotContext, text: string): Pro
 
     logEvent("grammar_check.completed", { language: outcome.language, issues: outcome.errors.length });
     await replyHtmlOrPlain(ctx, renderGrammarCheck(outcome, lang), keyboard);
+    await keepWrittenMistakes(ctx.services, ctx.user, {
+      text,
+      lang: outcome.language,
+      issues: outcome.errors,
+      channel: "bot",
+    });
   } catch (err) {
     stopTimer();
     grammarCheckCounter.inc({ status: "error" });
