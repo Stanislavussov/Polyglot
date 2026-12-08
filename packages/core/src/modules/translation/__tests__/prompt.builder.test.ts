@@ -627,6 +627,7 @@ describe("sense anchor", () => {
     expect(prompt).toContain("slang or informal use");
     expect(prompt).toContain('"labels"."ru" (Russian, the learner\'s own language): explain this meaning');
     expect(prompt).toContain("ends with that kind in parentheses, in Russian");
+    expect(prompt).toContain("never the kind of use alone");
     expect(prompt).toContain('"labels": an object with exactly these keys: "ru", "cs"');
     expect(prompt).toContain("figurative use");
     expect(prompt).toContain("connotation");
