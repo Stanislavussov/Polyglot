@@ -1,98 +1,143 @@
 <template>
-  <section class="max-w-xl">
+  <section class="max-w-2xl">
     <h1 class="page-title">{{ t("web.welcome.title") }}</h1>
-    <div v-if="failed" role="alert" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
-      <span>{{ t("web.common.error") }}</span>
-      <button v-if="!settings || step === null" type="button" class="btn-secondary" @click="reload">{{ t("web.common.retry") }}</button>
-    </div>
-    <div v-if="!failed && (!settings || step === null)" class="card mt-6"><MonsterLoader :label="t('web.common.loading')" /></div>
 
-    <div v-if="step === 'native' && settings" class="card mt-6 space-y-4">
-      <p class="font-medium">{{ t("web.welcome.native") }}</p>
-      <div class="flex flex-wrap gap-2">
-        <button
-          v-for="language in settings.languages"
-          :key="language.code"
-          type="button"
-          class="btn-secondary"
-          :disabled="busy"
-          @click="chooseNative(language.code)"
-        >
-          <LangFlag :code="language.code" />{{ language.name }}
+    <div class="mt-4 flex items-center gap-3">
+      <div class="flex w-32 gap-1.5" aria-hidden="true">
+        <span
+          v-for="n in WELCOME_STEP_COUNT"
+          :key="n"
+          :class="['h-1.5 flex-1 rounded-full transition-colors', n <= current ? 'bg-primary' : 'bg-line']"
+        />
+      </div>
+      <p class="text-sm text-ink-muted">{{ t("web.welcome.step", { current, total: WELCOME_STEP_COUNT }) }}</p>
+    </div>
+
+    <p v-if="failed" role="alert" class="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+
+    <div v-if="starting || !settings" class="card mt-6"><MonsterLoader compact :label="t('web.common.loading')" /></div>
+
+    <div v-else-if="step === 'native'" class="card mt-6" role="group" :aria-labelledby="HEADING_ID">
+      <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.welcome.native") }}</h2>
+      <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <li v-for="language in settings.languages" :key="language.code">
+          <button
+            type="button"
+            :class="choiceClass(language.code === settings.nativeLang)"
+            :aria-pressed="language.code === settings.nativeLang"
+            :disabled="busy"
+            @click="chooseNative(language.code)"
+          >
+            <ChoiceFlag :code="language.code" :selected="language.code === settings.nativeLang" />
+            <span class="min-w-0 flex-1 truncate">{{ language.name }}</span>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <div v-else-if="step === 'languages'" class="card mt-6" role="group" :aria-labelledby="HEADING_ID">
+      <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.welcome.learning") }}</h2>
+      <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <li v-for="language in learnable" :key="language.code">
+          <button
+            type="button"
+            :class="choiceClass(learning.includes(language.code))"
+            :aria-pressed="learning.includes(language.code)"
+            @click="toggle(language.code)"
+          >
+            <ChoiceFlag :code="language.code" :selected="learning.includes(language.code)" />
+            <span class="min-w-0 flex-1 truncate">{{ language.name }}</span>
+          </button>
+        </li>
+      </ul>
+      <p v-if="tooMany" role="alert" class="mt-3 text-sm text-danger">{{ t("web.translate.maxLanguages", { max: MAX_LEARNING_LANGS }) }}</p>
+      <div class="mt-6 flex items-center justify-between gap-3">
+        <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'native'">{{ t("web.welcome.back") }}</button>
+        <button type="button" class="btn-primary" :disabled="busy || learning.length === 0" @click="saveLearning">
+          {{ t("web.welcome.next") }}
         </button>
       </div>
     </div>
 
-    <div v-else-if="step === 'languages' && settings" class="card mt-6 space-y-4">
-      <p class="font-medium">{{ t("web.welcome.learning") }}</p>
-      <div class="flex flex-wrap gap-2">
-        <button
-          v-for="language in settings.languages.filter((l) => l.code !== settings?.nativeLang)"
-          :key="language.code"
-          type="button"
-          :aria-pressed="learning.includes(language.code)"
-          :class="learning.includes(language.code) ? 'btn-primary' : 'btn-secondary'"
-          @click="toggle(language.code)"
-        >
-          <LangFlag :code="language.code" />{{ language.name }}
+    <div v-else-if="step === 'demo'" class="card mt-6" role="group" :aria-labelledby="HEADING_ID">
+      <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.welcome.demo") }}</h2>
+      <ul class="mt-4 flex flex-wrap gap-2">
+        <li v-for="item in hookWords" :key="item.word">
+          <button
+            type="button"
+            :class="item.word === tried ? 'btn-primary' : 'btn-secondary'"
+            :aria-pressed="item.word === tried"
+            :disabled="busy"
+            @click="tryWord(item.word)"
+          >
+            <LangFlag :code="item.lang" />{{ item.word }}
+          </button>
+        </li>
+      </ul>
+      <div v-if="tried" class="mt-4 min-h-28 rounded-2xl bg-surface-muted p-4" aria-live="polite">
+        <MonsterLoader v-if="busy" inline :label="t('web.translate.loading')" />
+        <template v-else-if="demo">
+          <WordHeadline :text="demo.original" :emoji="demo.emoji" size="lg" />
+          <TranslationLines class="mt-2" :lines="demo.translations" size="xl" />
+        </template>
+      </div>
+      <div class="mt-6 flex items-center justify-between gap-3">
+        <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'languages'">{{ t("web.welcome.back") }}</button>
+        <button type="button" :class="demo ? 'btn-primary' : 'btn-secondary'" :disabled="busy" @click="finish">
+          {{ t("web.welcome.finish") }}
         </button>
       </div>
-      <p v-if="tooMany" role="alert" class="text-sm text-danger">{{ t("web.translate.maxLanguages", { max: MAX_LEARNING_LANGS }) }}</p>
-      <button type="button" class="btn-primary" :disabled="busy || learning.length === 0" @click="saveLearning">
-        {{ t("web.welcome.next") }}
-      </button>
     </div>
 
-    <div v-else-if="step === 'demo'" class="card mt-6 space-y-4">
-      <p class="font-medium">{{ t("web.welcome.demo") }}</p>
-      <div class="flex flex-wrap gap-2">
-        <button v-for="word in hookWords" :key="word" type="button" class="btn-secondary" :disabled="busy" @click="tryWord(word)">
-          {{ word }}
-        </button>
+    <div v-else class="card mt-6">
+      <p ref="heading" tabindex="-1" class="outline-none">{{ t("web.welcome.done") }}</p>
+      <p v-if="trial" class="mt-4 flex items-start gap-3 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
+        <Gift class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        <span>{{ t("web.welcome.trial", trial) }}</span>
+      </p>
+      <div class="mt-6 flex justify-end">
+        <a href="/translate/" class="btn-primary">{{ t("web.welcome.start") }}</a>
       </div>
-      <p v-if="busy" class="text-sm text-ink-muted" role="status">{{ t("web.translate.loading") }}</p>
-      <div v-if="demo" class="space-y-2 border-t border-line pt-4" aria-live="polite">
-        <p class="text-xl font-bold">{{ demo.original }}</p>
-        <p v-for="translation in demo.translations" :key="translation.lang" class="text-sm">
-          <LangFlag :code="translation.lang" /> {{ translation.text }}
-        </p>
-      </div>
-      <button type="button" :class="demo ? 'btn-primary' : 'btn-secondary'" :disabled="busy" @click="finish">
-        {{ t("web.welcome.finish") }}
-      </button>
-    </div>
-
-    <div v-else-if="step === 'done'" class="card mt-6 space-y-4">
-      <p>{{ t("web.welcome.done") }}</p>
-      <p v-if="trial" class="rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">{{ t("web.welcome.trial", trial) }}</p>
-      <a href="/translate/" class="btn-primary">{{ t("web.welcome.start") }}</a>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
-import LangFlag from "./LangFlag.vue";
-import MonsterLoader from "./MonsterLoader.vue";
-import { onMounted, ref } from "vue";
+import { Gift } from "lucide-vue-next";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
-import { setLang, t } from "../lib/i18n";
+import { t } from "../lib/i18n";
+import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import { saveSettings, settings } from "../lib/settings-store";
 import type { TranslateResult } from "../lib/types";
+import { demoWords, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
+import ChoiceFlag from "./ChoiceFlag.vue";
+import LangFlag from "./LangFlag.vue";
+import MonsterLoader from "./MonsterLoader.vue";
+import TranslationLines from "./word/TranslationLines.vue";
+import WordHeadline from "./word/WordHeadline.vue";
 
-type Step = "native" | "languages" | "demo" | "done";
-// The bot's `users.onboarding_step` numbers, as the API reports them.
-const SAVED_STEP: Record<number, Step> = { 2: "languages", 3: "demo" };
+const HEADING_ID = "welcome-step-heading";
 
-// Null until the server says where the learner left off.
-const step = ref<Step | null>(null);
+const step = ref<WelcomeStep>("native");
+const starting = ref(true);
 const learning = ref<string[]>([]);
 const tooMany = ref(false);
 const busy = ref(false);
 const failed = ref(false);
-const hookWords = ref<string[]>([]);
+const hookWords = ref<{ lang: string; word: string }[]>([]);
+const tried = ref<string | null>(null);
 const demo = ref<TranslateResult | null>(null);
 const trial = ref<{ days: number; words: number; extraDays: number } | null>(null);
+const heading = ref<HTMLElement | null>(null);
+
+const current = computed(() => stepNumber(step.value));
+const learnable = computed(() => settings.value?.languages.filter((l) => l.code !== settings.value?.nativeLang) ?? []);
+
+const choiceClass = (selected: boolean): string[] => [
+  "flex min-h-12 w-full items-center gap-2.5 rounded-2xl border py-2 pl-3 pr-2 text-left text-base font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+  selected ? "border-primary bg-primary-soft text-primary-soft-fg" : "border-line bg-surface hover:border-ring",
+];
 
 const interfaceFor = (code: string): string =>
   settings.value?.interfaceLanguages.includes(code) ? code : (settings.value?.interfaceLang ?? "en");
@@ -126,16 +171,24 @@ function toggle(code: string): void {
   else learning.value = [...learning.value, code];
 }
 
+async function loadDemo(): Promise<void> {
+  const status = await api.onboarding();
+  hookWords.value = demoWords(status.hookWords);
+  tried.value = null;
+  demo.value = null;
+  step.value = "demo";
+}
+
 function saveLearning(): void {
   void run(async () => {
     await saveSettings({ learningLangs: learning.value });
     await api.onboardingStep("demo");
-    await loadHookWords();
-    step.value = "demo";
+    await loadDemo();
   });
 }
 
 function tryWord(word: string): void {
+  tried.value = word;
   void run(async () => {
     demo.value = await api.translate(word);
   });
@@ -154,39 +207,20 @@ function finish(): void {
   });
 }
 
-function reload(): void {
-  window.location.reload();
-}
+// A new step replaces the whole card: moving focus to its question tells a screen reader what changed.
+watch(step, async () => {
+  await nextTick();
+  heading.value?.focus();
+});
 
-async function loadHookWords(): Promise<void> {
-  hookWords.value = Object.values((await api.onboarding()).hookWords).flat();
-}
-
-// Resumes where the learner left off: reopening the page used to restart from the first question.
 onMounted(async () => {
-  // The shell renders even when settings failed to load (a busy or lost network); without them there is nothing to pick.
-  if (!settings.value) {
-    failed.value = true;
-    return;
-  }
-  try {
-    const status = await api.onboarding();
-    if (status.onboarded) {
-      window.location.replace("/translate/");
-      return;
-    }
-    const saved = SAVED_STEP[status.step];
-    if (saved === "languages") learning.value = settings.value?.learningLangs ?? [];
-    if (saved === "demo") hookWords.value = Object.values(status.hookWords).flat();
-    if (!saved) {
-      void api.onboardingStep("native").catch(() => undefined);
-      // Nothing is chosen yet, so the first question speaks the browser's language rather than English.
-      const browser = navigator.language.slice(0, 2);
-      if (settings.value?.interfaceLanguages.includes(browser)) await setLang(browser);
-    }
-    step.value = saved ?? "native";
-  } catch {
-    failed.value = true;
-  }
+  learning.value = settings.value?.learningLangs ?? [];
+  const status = await api.onboarding().catch(() => null);
+  const resumed = status && !status.onboarded ? resumeStep(status.step, learning.value) : "native";
+  // Announcing "native" unconditionally rewound a learner's saved step on every reload.
+  if (resumed === "native") void api.onboardingStep("native").catch(() => undefined);
+  if (resumed === "demo" && status) hookWords.value = demoWords(status.hookWords);
+  step.value = resumed;
+  starting.value = false;
 });
 </script>

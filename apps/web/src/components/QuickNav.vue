@@ -1,16 +1,29 @@
 <template>
   <!-- The four things a learner reaches for most, one tap away under the thumb. Icons only: the panel stays quiet. -->
   <nav :aria-label="t('web.nav.quick')">
-    <ul class="grid h-14 grid-cols-4 items-center gap-1 px-2">
-      <li v-for="item in ITEMS" :key="item.page">
+    <!-- touch-none: the browser would take a sideways slide as a pan and cancel it; the bar has nothing to scroll.
+         No callout: a held thumb would open the iOS link preview instead of sliding on. -->
+    <ul
+      ref="bar"
+      class="grid h-14 touch-none select-none grid-cols-4 items-center gap-1 px-2 [-webkit-touch-callout:none]"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="endScrub"
+      @touchstart.passive="ticker.begin()"
+      @touchmove.passive="ticker.flush()"
+    >
+      <li v-for="(item, index) in ITEMS" :key="item.page">
         <a
           :href="item.href"
           :aria-label="t(item.label)"
           :title="t(item.label)"
           :aria-current="current === item.page ? 'page' : undefined"
+          draggable="false"
           :class="[
-            'mx-auto grid h-11 w-16 place-items-center rounded-full transition-colors',
-            current === item.page ? HUE_SOLID[item.hue] : [HUE_ICON[item.hue], 'hover:bg-surface-muted'],
+            'mx-auto grid h-11 w-16 place-items-center rounded-full transition-[background-color,color,transform] duration-150 motion-reduce:transition-none',
+            lit === index ? HUE_SOLID[item.hue] : [HUE_ICON[item.hue], 'hover:bg-surface-muted'],
+            pressed === index && 'scale-110',
           ]"
           @click="onClick($event, item.page)"
         >
@@ -23,7 +36,10 @@
 
 <script setup lang="ts">
 import { BookOpen, GraduationCap, Languages, WandSparkles } from "lucide-vue-next";
-import { computed } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
+import { dockSlotAt, scrubTicks } from "../lib/dock-scrub";
+import { createGestureTicker } from "../lib/gesture-ticker";
+import { haptic } from "../lib/haptics";
 import { HUE_ICON, HUE_SOLID, type Hue } from "../lib/hues";
 import { t } from "../lib/i18n";
 import { type QuickTarget, quickTargetFor } from "../lib/mobile-dock";
@@ -41,8 +57,69 @@ const ITEMS: readonly { page: QuickTarget; href: string; label: string; icon: ty
   { page: "pick", href: "/learn/pick/", label: "web.learn.pick", icon: WandSparkles, hue: "violet" },
 ];
 
+// Where the Vibration API exists a tick plays at once; on iOS it waits for a moment that counts as a gesture.
+const ticker = createGestureTicker(() => haptic("tick"), {
+  immediate: typeof navigator !== "undefined" && typeof navigator.vibrate === "function",
+});
+
+const bar = useTemplateRef<HTMLUListElement>("bar");
+// The button under a sliding thumb lights up in place of the current page, so the learner sees where letting go lands.
+const pressed = ref<number | null>(null);
+const scrubbing = ref(false);
+// Dragged off into the page, the current one stays lit: letting go there changes nothing.
+const lit = computed(() =>
+  scrubbing.value && pressed.value !== null ? pressed.value : ITEMS.findIndex((item) => item.page === current.value),
+);
+
+// The browser still fires a click on the button the thumb first touched after the release; the slide already
+// navigated, so that click must not send the learner back. A keyboard press much later is a real click.
+const CLICK_AFTER_SLIDE_MS = 600;
+let swallowClickUntil = 0;
+
+function slotFor(event: PointerEvent): number | null {
+  const rect = bar.value?.getBoundingClientRect();
+  if (!rect) return null;
+  return dockSlotAt({ x: event.clientX, y: event.clientY }, rect, ITEMS.length);
+}
+
+function onPointerDown(event: PointerEvent): void {
+  // A mouse keeps plain link behaviour; only a finger or a pen slides along the bar.
+  if (event.pointerType === "mouse" || !event.isPrimary) return;
+  scrubbing.value = true;
+  pressed.value = slotFor(event);
+}
+
+function onPointerMove(event: PointerEvent): void {
+  if (!scrubbing.value || !event.isPrimary) return;
+  const next = slotFor(event);
+  if (scrubTicks(pressed.value, next)) ticker.request();
+  pressed.value = next;
+}
+
+function onPointerUp(event: PointerEvent): void {
+  if (!scrubbing.value || !event.isPrimary) return;
+  const target = slotFor(event);
+  endScrub();
+  swallowClickUntil = performance.now() + CLICK_AFTER_SLIDE_MS;
+  const item = target === null ? undefined : ITEMS[target];
+  if (!item) return;
+  haptic("tap");
+  emit("navigate", item.page);
+}
+
+function endScrub(): void {
+  ticker.end();
+  scrubbing.value = false;
+  pressed.value = null;
+}
+
 // A plain tap switches the view in place; modified clicks keep normal link behaviour.
 function onClick(event: MouseEvent, target: PageName): void {
+  if (performance.now() < swallowClickUntil) {
+    swallowClickUntil = 0;
+    event.preventDefault();
+    return;
+  }
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   emit("navigate", target);

@@ -47,3 +47,63 @@ describe("google verifier", () => {
     expect(await verifier.verify("not-a-jwt")).toBeNull();
   });
 });
+
+/** Google's tokeninfo and userinfo endpoints at their boundary: a token is a key into `tokens`. */
+function fakeGoogleApi(tokens: Record<string, { aud: string; sub: string; given_name?: string }>) {
+  const calls: string[] = [];
+  const fetchFn = async (input: string | URL, init?: RequestInit): Promise<Response> => {
+    const url = new URL(String(input));
+    calls.push(url.pathname);
+    if (url.pathname === "/tokeninfo") {
+      const info = tokens[url.searchParams.get("access_token") ?? ""];
+      if (!info) return Response.json({ error: "invalid_token" }, { status: 400 });
+      return Response.json({ aud: info.aud, azp: info.aud, sub: info.sub, expires_in: "3599" });
+    }
+    const bearer = new Headers(init?.headers).get("authorization")?.replace("Bearer ", "") ?? "";
+    const info = tokens[bearer];
+    if (!info) return Response.json({ error: "invalid_token" }, { status: 401 });
+    return Response.json({ sub: info.sub, given_name: info.given_name });
+  };
+  return { fetchFn, calls };
+}
+
+describe("google verifier, access token from our own Google button", () => {
+  const unusedKeys = createLocalJWKSet({ keys: [] });
+
+  it("accepts a token Google issued to our client and returns the stable account id and first name", async () => {
+    const google = fakeGoogleApi({ "ya29.ours": { aud: CLIENT_ID, sub: "1234", given_name: "Ann" } });
+    const verifier = createGoogleVerifier(CLIENT_ID, unusedKeys, google.fetchFn);
+
+    expect(await verifier.verify("ya29.ours")).toEqual({ channel: "google", externalId: "1234", username: "Ann" });
+  });
+
+  it("refuses a token issued to another app, before asking whose account it is", async () => {
+    const google = fakeGoogleApi({ "ya29.theirs": { aud: "someone-else", sub: "1234", given_name: "Ann" } });
+    const verifier = createGoogleVerifier(CLIENT_ID, unusedKeys, google.fetchFn);
+
+    expect(await verifier.verify("ya29.theirs")).toBeNull();
+    expect(google.calls).toEqual(["/tokeninfo"]);
+  });
+
+  it("refuses a token Google does not know (forged, revoked or expired)", async () => {
+    const verifier = createGoogleVerifier(CLIENT_ID, unusedKeys, fakeGoogleApi({}).fetchFn);
+
+    expect(await verifier.verify("ya29.forged")).toBeNull();
+  });
+
+  it("still signs in without a first name when the profile cannot be read", async () => {
+    const google = fakeGoogleApi({ "ya29.ours": { aud: CLIENT_ID, sub: "1234" } });
+    const verifier = createGoogleVerifier(CLIENT_ID, unusedKeys, google.fetchFn);
+
+    expect(await verifier.verify("ya29.ours")).toEqual({ channel: "google", externalId: "1234", username: null });
+  });
+
+  it("refuses when Google cannot be reached", async () => {
+    const offline = async (): Promise<Response> => {
+      throw new TypeError("fetch failed");
+    };
+    const verifier = createGoogleVerifier(CLIENT_ID, unusedKeys, offline);
+
+    expect(await verifier.verify("ya29.ours")).toBeNull();
+  });
+});

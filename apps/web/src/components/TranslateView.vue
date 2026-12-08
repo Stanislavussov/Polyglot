@@ -2,9 +2,11 @@
   <section>
     <!-- The page needs no visible title: the greeting and the box say what it is for. -->
     <h1 class="sr-only">{{ t("web.translate.title") }}</h1>
-    <div v-if="phone" class="flex justify-end">
-      <!-- Phones keep the page to the card alone; history waits behind this button, as chat apps do. -->
+    <!-- One frame for all three modes: the action row, the greeting and then the box, so the box stays exactly where it
+         was when the mode changes. Only the row's button differs: history (phones), a new mentor topic, or none. -->
+    <div class="flex min-h-11 items-center justify-end gap-2">
       <button
+        v-if="mode === 'translate' && phone"
         type="button"
         class="btn-secondary min-h-11 w-11 shrink-0 px-0"
         :aria-label="t('web.translate.recent')"
@@ -13,11 +15,30 @@
       >
         <History class="size-5" aria-hidden="true" />
       </button>
+      <MentorNewTopic v-else-if="mode === 'mentor' && mentorChat" :chat="mentorChat.chat" />
     </div>
+    <!-- Desktop greets above an empty box; the first answer folds it away smoothly instead of yanking the box up. -->
+    <Transition name="collapse">
+      <div v-if="!phone && modeEmpty" class="collapse-box">
+        <div><TranslateGreeting inline :mode="mode" /></div>
+      </div>
+    </Transition>
 
-    <!-- Gone for the rest of the visit once a word is asked: coming back on an error made the box jump up and down. -->
-    <TranslateGreeting v-if="!phone && !asked" inline />
-    <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start" :class="{ 'mt-2': phone }">
+    <!-- The mentor and check modes are their Learn pages' own components, so they work and look the same wherever opened.
+         Kept mounted while translating, so switching back returns to the same conversation or result. -->
+    <MentorChat v-show="mode === 'mentor'" id="translate-mentor-input" ref="mentorChat" v-model:question="text" class="mt-4" :toolbar="false">
+      <template #tools="{ busy: asking }">
+        <ModeMenu :model-value="mode" :disabled="asking" @update:model-value="setMode" @chosen="focusInput()" />
+      </template>
+    </MentorChat>
+    <GrammarCheck v-show="mode === 'grammar'" id="translate-grammar-input" ref="grammarCheck" v-model:text="text" class="mt-4">
+      <template #tools="{ busy: checking }">
+        <ModeMenu :model-value="mode" :disabled="checking" @update:model-value="setMode" @chosen="focusInput()" />
+      </template>
+    </GrammarCheck>
+    <template v-if="mode === 'translate'">
+    <!-- grid-cols-1, not an implicit column: that one grows to the longest unbreakable word and pushed the page past the screen. -->
+    <div class="mt-4 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start">
       <ComposerCard
         id="translate-input"
         ref="composer"
@@ -27,34 +48,12 @@
         :submit-label="t('web.translate.submit')"
         :max-length="MAX_LENGTH"
         :busy="busy || retranslating"
-        :voice="recording ? 'recording' : transcribing ? 'processing' : null"
         :cancellable="busy"
         @submit="submit()"
         @cancel="cancelTranslation"
-        @voice-send="finishRecording(true)"
       >
-        <template #tools>
-          <!-- Idle: the mic. Recording: Stop puts the words into the box to check first; the send button sends at once. -->
-          <button
-            v-if="voiceAvailable"
-            type="button"
-            class="grid size-11 shrink-0 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-            :class="recording ? 'bg-surface-muted text-ink hover:bg-primary-soft' : 'text-ink-muted hover:bg-surface-muted hover:text-ink'"
-            :aria-label="recording ? t('web.voice.stop') : t('web.voice.record')"
-            :title="recording ? t('web.voice.stop') : t('web.voice.record')"
-            :disabled="busy || transcribing"
-            @mousedown.prevent
-            @click="recording ? finishRecording(false) : startRecording()"
-          >
-            <Square v-if="recording" class="size-5" fill="currentColor" aria-hidden="true" /><Mic v-else class="size-5" aria-hidden="true" />
-          </button>
-        </template>
-        <template #voice>
-          <VoiceWave
-            :level="voiceLevel"
-            :processing="transcribing"
-            :label="transcribing ? t('web.voice.processing') : t('web.voice.listening')"
-          />
+        <template #tools="{ voiceBusy }">
+          <ModeMenu :model-value="mode" :disabled="busy || voiceBusy" @update:model-value="setMode" @chosen="focusInput()" />
         </template>
         <template #notice>
           <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
@@ -292,7 +291,7 @@
           <CardExplore v-else ref="explore" :result="card" @replace="onReplace" />
 
         </article>
-        <TranslateGreeting v-else-if="phone && !asked" />
+        <TranslateGreeting v-else-if="phone" />
       </div>
 
       <TranslateHistory
@@ -320,6 +319,7 @@
       <template #title>{{ t("web.translate.recent") }}</template>
       <TranslateHistory :items="history" :key-of="historyKey" @open="openFromSheet" @forget="forget" @clear="clearHistory" />
     </BottomSheet>
+    </template>
   </section>
 </template>
 
@@ -328,7 +328,7 @@ import SaveToggle from "./word/SaveToggle.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { BookmarkPlus, History, Mic, RefreshCw, Sparkles, Square, TriangleAlert } from "lucide-vue-next";
+import { BookmarkPlus, History, RefreshCw, Sparkles, TriangleAlert } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -337,9 +337,9 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "reka-ui";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { usePhoneLayout } from "../lib/mobile-dock";
-import { hapticTick } from "../lib/haptics";
+import { haptic } from "../lib/haptics";
 import { useLoaderText } from "../lib/use-loader-text";
 import { captureEarlyInput, earlyFocused, earlyText } from "../lib/early-input";
 import { toast } from "../lib/toast";
@@ -348,16 +348,14 @@ import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { splitNative } from "../lib/card-order";
 import { isOwnLanguage, languageName, settings } from "../lib/settings-store";
-import { showsTranslation } from "../lib/card-reveal";
+import { cardPieces, showsTranslation } from "../lib/card-reveal";
 import type { AudioAccess, Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
-import { startWavRecording, type WavRecording } from "../lib/wav-recorder";
 import { type BarAction, MENU } from "../lib/action-bar";
 import { SAVE_BTN, type SaveState } from "../lib/save-button";
 import ActionMenuItem from "./ActionMenuItem.vue";
 import CardExplore from "./CardExplore.vue";
 import CardSensesSheet from "./CardSensesSheet.vue";
 import ComposerCard from "./ComposerCard.vue";
-import VoiceWave from "./VoiceWave.vue";
 import StreamText from "./StreamText.vue";
 import TranslateSkeleton from "./TranslateSkeleton.vue";
 import MonsterThinking from "./MonsterThinking.vue";
@@ -365,10 +363,15 @@ import ExampleList from "./ExampleList.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TranslateGreeting from "./TranslateGreeting.vue";
+import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";
 import TranslateHistory from "./TranslateHistory.vue";
 import BottomSheet from "./BottomSheet.vue";
-import SpeakButton from "./SpeakButton.vue";
+import MentorChat from "./MentorChat.vue";
+import GrammarCheck from "./GrammarCheck.vue";
+import MentorNewTopic from "./MentorNewTopic.vue";
+import ModeMenu from "./ModeMenu.vue";
+import type { ComposerMode } from "../lib/composer-modes";
 import { sharedText } from "../lib/pwa";
 
 const MAX_LENGTH = 500;
@@ -376,22 +379,44 @@ const HISTORY_SIZE = 10;
 const HISTORY_KEY = "polyglot.translate.history";
 
 const composer = ref<InstanceType<typeof ComposerCard> | null>(null);
-// Past the server's own model timeout: a stalled connection otherwise left the loader spinning for good.
-const CLIENT_TIMEOUT_MS = 90_000;
+const mentorChat = ref<InstanceType<typeof MentorChat> | null>(null);
+const grammarCheck = ref<InstanceType<typeof GrammarCheck> | null>(null);
+// Every visit opens as a translator: the other modes are one tap away, and a remembered mode surprised learners.
+const mode = ref<ComposerMode>("translate");
+
+async function setMode(next: ComposerMode): Promise<void> {
+  mode.value = next;
+  await nextTick();
+  focusInput();
+}
 
 const historyOpen = ref(false);
+const modeEmpty = computed(() => {
+  if (mode.value === "mentor") return mentorChat.value?.empty ?? true;
+  if (mode.value === "grammar") return grammarCheck.value?.empty ?? true;
+  return !card.value && !busy.value;
+});
 const phone = usePhoneLayout();
 // Text typed into the loading page's early input carries over, caret and all.
 captureEarlyInput();
 const text = ref(earlyText.value);
-const { focus: focusInput } = useMainInput(() => composer.value?.el ?? null);
+const { focus: focusInput } = useMainInput(() => {
+  const box = { translate: composer, mentor: mentorChat, grammar: grammarCheck }[mode.value];
+  return box.value?.el ?? null;
+});
 const busy = ref(false);
-const asked = ref(false);
 let inFlight: AbortController | null = null;
+// Past the server's own model timeout: a stalled connection otherwise left the loader spinning for good.
+const CLIENT_TIMEOUT_MS = 90_000;
 const loaderText = useLoaderText(busy);
 const result = ref<TranslateResult | null>(null);
 // The card as it settles during a request; `card` is what the page shows.
 const preview = ref<TranslateResult | null>(null);
+// Each new wait phrase ("looking in the dictionary…") is a step of the search: a light tick says it is still going.
+// Once the translation shows, the streamed pieces tick instead.
+watch(loaderText, (phrase) => {
+  if (phrase && busy.value && !(preview.value && showsTranslation(preview.value))) haptic("tick");
+});
 const pending = computed(() => busy.value && preview.value !== null);
 const card = computed(() => (busy.value ? preview.value : result.value));
 const sensesOpen = ref(false);
@@ -578,9 +603,11 @@ async function save(target?: Dictionary): Promise<void> {
     saveState.value = "saved";
     markHistory(current, entryId);
     toast(t("web.translate.savedToDictionary"));
+    haptic("success");
   } catch (error) {
     if (error instanceof ApiError && error.status === 403) staleSave.value = true;
     else errorKey.value = "web.common.error";
+    haptic("error");
   } finally {
     savePending.value = false;
   }
@@ -610,8 +637,10 @@ async function setSaved(saved: boolean): Promise<void> {
     saveState.value = saved ? "saved" : "removed";
     if (result.value) markHistory(result.value, saved ? entryId : null);
     toast(t(saved ? "web.translate.savedToDictionary" : "web.translate.removed"));
+    haptic(saved ? "success" : "tap");
   } catch {
     errorKey.value = "web.common.error";
+    haptic("error");
   } finally {
     savePending.value = false;
   }
@@ -619,53 +648,6 @@ async function setSaved(saved: boolean): Promise<void> {
 
 
 
-const voiceAvailable = ref(typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia !== undefined);
-const recording = ref(false);
-const transcribing = ref(false);
-let recorder: WavRecording | null = null;
-
-const VOICE_ERRORS: Record<string, string> = {
-  feature_locked: "web.voice.locked",
-  voice_too_long: "web.voice.tooLong",
-};
-
-function voiceLevel(): number {
-  return recorder?.level() ?? 0;
-}
-
-async function startRecording(): Promise<void> {
-  resetNotices();
-  try {
-    recorder = await startWavRecording();
-    recording.value = true;
-  } catch {
-    errorKey.value = "web.voice.denied";
-  }
-}
-
-// Same path as the bot's voice message: the transcript goes through the ordinary translation.
-// Without `sendNow` the words only land in the box, so the learner can fix a misheard word first.
-async function finishRecording(sendNow: boolean): Promise<void> {
-  const active = recorder;
-  if (!active) return;
-  recorder = null;
-  recording.value = false;
-  transcribing.value = true;
-  try {
-    const { text: spoken } = await api.transcribe(await active.stop());
-    text.value = spoken;
-    if (sendNow) await answer(spoken, {});
-    else focusInput();
-  } catch (error) {
-    if (error instanceof ApiError && error.code === "voice_off") voiceAvailable.value = false;
-    errorKey.value = (error instanceof ApiError && VOICE_ERRORS[error.code ?? ""]) || "web.voice.failed";
-    errorParams.value = { max: error instanceof ApiError ? (error.body.max ?? 0) : 0 };
-  } finally {
-    transcribing.value = false;
-  }
-}
-
-onBeforeUnmount(() => recorder?.cancel());
 
 // The question above already offered to add the language; "once" means once, with no second question after.
 async function translateOnce(value: string, lang: string): Promise<void> {
@@ -724,7 +706,6 @@ function cancelTranslation(): void {
 async function answer(value: string, choice: TranslateAnswer): Promise<void> {
   if (busy.value || value === "") return;
   busy.value = true;
-  asked.value = true;
   const controller = new AbortController();
   inFlight = controller;
   const timer = setTimeout(() => controller.abort("timeout"), CLIENT_TIMEOUT_MS);
@@ -732,14 +713,19 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
   const previous = result.value;
   preview.value = null;
   resetNotices();
+  haptic("tap");
   // A new word starts with fresh blocks, so no state (an open "more", a copied tick) carries over.
   resultSeq.value += 1;
   // Once per answer: a learner who scrolls on while the card streams in is not pulled back.
   let revealed = false;
+  // A preview can repeat the card unchanged; only a piece that is new on screen ticks.
+  let pieces = 0;
   try {
     const fresh = await api.translateProgressive(value, choice, (partial) => {
       preview.value = partial;
-      hapticTick();
+      const landed = cardPieces(partial);
+      if (landed > pieces) haptic("tick");
+      pieces = landed;
       if (phone.value && !revealed && showsTranslation(partial)) {
         revealed = true;
         revealCard();
@@ -748,7 +734,7 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
     // A history pick made while this was in flight already owns the screen.
     if (controller.signal.aborted) return;
     show(fresh, true);
-    hapticTick();
+    haptic("success");
     remember(fresh);
     if (!phone.value) scrollToTop();
     else if (!revealed) {
@@ -810,6 +796,8 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
     } else {
       errorKey.value = "web.common.error";
     }
+    // A question back (which language, which meaning) is a turn of the talk, not a failure: only a dead end buzzes.
+    if (errorKey.value || limit.value) haptic("error");
   } finally {
     clearTimeout(timer);
     if (inFlight === controller) inFlight = null;

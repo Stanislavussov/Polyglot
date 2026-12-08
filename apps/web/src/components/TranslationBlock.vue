@@ -4,7 +4,8 @@
     <div :class="[lead ? '' : 'mt-1', 'flex items-center justify-between gap-3']">
       <WordHeadline class="flex-1" tone="primary" :text="translation.text" :stream="stream">
         <template #after>
-          <span v-if="translation.expressionType" class="inline-block rounded-full bg-primary-soft px-2 py-0.5 text-sm font-medium text-primary-soft-fg">{{ translation.expressionType }}</span>
+          <!-- Capped: it sits in the headline's unbreakable tail, and a long label pushed the card past a phone screen. -->
+          <span v-if="translation.expressionType" class="inline-block max-w-40 truncate rounded-full bg-primary-soft px-2 py-0.5 align-middle text-sm font-medium text-primary-soft-fg" :title="translation.expressionType">{{ translation.expressionType }}</span>
           <!-- Sound sits right after the word, the same as on the review card's headword. -->
           <slot name="speak" />
         </template>
@@ -68,6 +69,7 @@ import WordEyebrow from "./word/WordEyebrow.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { Check, ChevronDown, Copy, TriangleAlert } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";
+import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/toast";
 import { languageName } from "../lib/settings-store";
@@ -97,6 +99,7 @@ async function copy(): Promise<void> {
     toast(t("web.translate.copyFailed"));
     return;
   }
+  haptic("success");
   copied.value = true;
   clearTimeout(copiedTimer);
   copiedTimer = setTimeout(() => {

@@ -32,7 +32,7 @@
             v-for="(turn, index) in thread"
             :key="index"
             :class="turn.role === 'user' ? 'ml-8 bg-primary-soft text-primary-soft-fg' : 'mr-8 bg-surface-muted'"
-            class="whitespace-pre-line break-words rounded-xl px-4 py-3 text-sm"
+            class="whitespace-pre-line rounded-xl px-4 py-3 text-sm"
           >
             <!-- Safe: mentorHtml escapes everything but bare <b>/<i>. -->
             <span v-if="turn.role === 'assistant'" v-html="mentorHtml(turn.content)" />

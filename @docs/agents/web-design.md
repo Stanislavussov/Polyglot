@@ -14,13 +14,19 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    go one step bigger and remove something rather than add.
 2. **One thing is the focus.** Each screen and each card has one obvious main element
    (the word, the rating block, the primary button). Everything else is quieter.
-3. **No decoration for its own sake.** No arrows, emoji, or ornaments as UI. Icons come
+3. **No decoration for its own sake.** No arrows, emoji, or ornaments as UI — in templates and in
+   `web.*` strings alike. Icons come
    from `lucide-vue-next`; language flags only through `LangFlag` / `LangBadge`.
 4. **Nothing jumps.** Opening a setting, saving, or reloading a card must not shift the
    layout. Settings open in a popover or sheet, never as an inline block that pushes content.
 5. **Same thing, same look.** Reuse the shared component instead of restyling in place:
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
-   `.page-title`, `BottomSheet`.
+   `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
+   sub-page's title, `LibraryRow` for a saved video or article, `GoalBar`, `BottomSheet`.
+6. **Appear and leave smoothly.** A block that comes or goes above other content (a banner, the
+   greeting) sits in `<Transition name="collapse">` with `.collapse-box`, so what is below glides.
+   Something the next visit will show again is remembered and drawn by the loading page
+   (`ShellSkeleton`, BaseLayout's head script), like the page title and the goal bar.
 
 ## Colour
 
@@ -57,6 +63,58 @@ Never add arbitrary sizes like `text-[13px]`.
 - Tap targets at least 44px high (`min-h-11`) on phones.
 - Phone sheets open to at most `75dvh` so the close control stays in thumb reach.
 - Page content aligns left like every other page; do not center one page alone.
+
+## Accessibility
+
+A feature is not done until someone using only a keyboard or a screen reader can finish it.
+
+- **Real elements.** An action is a `<button>`, a link is an `<a href>`; never a clickable
+  `<div>`. A list of choices is a `<ul>`; a question with its answers is a group
+  (`role="group"` + `aria-labelledby`) under a heading.
+- **Every control has a name.** An icon-only button carries `aria-label` (and `title` on
+  desktop); decorative icons and flags are `aria-hidden="true"`.
+- **State is announced, not just painted.** A toggle uses `aria-pressed`, the current item
+  `aria-current`, an open menu `aria-expanded`. A selected state shows an icon too, never
+  colour alone.
+- **Focus is visible and goes where the eye goes.** Keep the global `:focus-visible` ring.
+  When a step, sheet or dialog replaces content, move focus to its heading (`tabindex="-1"`)
+  or first control; when it closes, return focus to what opened it. Reka UI dialogs do this.
+- **Changes are announced.** Errors use `role="alert"`; loading and results that appear in
+  place use `role="status"` or `aria-live="polite"`.
+- **Contrast and size.** Text pairs stay at WCAG AA from the tokens; tap targets at least
+  44px (`min-h-11`); motion respects `prefers-reduced-motion` (already global — do not
+  override it).
+- **Check it.** Tab through the whole flow once: every control reachable in a sensible order,
+  nothing trapped, Escape closes what it opened.
+
+## Long and short text
+
+The same screen ships in 11 languages, and learners type their own words. A layout that works
+only for the English string is broken.
+
+- **Check at 390px** with the shortest and the longest locale for the strings you touched
+  (German, Ukrainian and Kazakh run long; English and Czech short) and with a long user value
+  — a 30-letter word, a sentence, an unbroken URL.
+- **Nothing overflows or overlaps.** No horizontal scroll, no text under an icon or a button,
+  no button pushed off the card. Rows that hold text use `min-w-0` on the text and
+  `shrink-0` on icons.
+- **Wrap first, cut last.** Body text and buttons wrap. Truncate (`truncate`) only a label
+  whose full text is reachable elsewhere (a title, the next screen); never truncate a
+  translation, an error or a button's only label.
+- **Short text keeps the shape.** A one-word value must not collapse a card or make a
+  button row jump; reserve space for content that arrives later.
+- Screenshot the changed screen at 390px and 1440px before calling it done.
+
+## Reuse before you build
+
+- **Search first.** Before writing markup, look in `apps/web/src/components/` (and `word/`)
+  and the classes in `tailwind.css` (`.card`, `.btn-*`, `.field`, `.page-title`). Use what
+  exists; if it almost fits, add a prop to it rather than copying it.
+- **Twice means shared.** A piece of UI needed on a second screen moves into its own
+  component; do not paste it and restyle it in place.
+- **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
+  free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`. A new
+  shared component that others should reach for gets a line in this file.
 
 ## Word card kit (`apps/web/src/components/word/`)
 
@@ -97,11 +155,14 @@ right-handed thumb. A destructive action goes last, so it is the first to fold a
 
 Every free-text box (translate, asking about a word, the mentor, the grammar check) is a
 `ComposerCard`, shaped like a chat app's: one rounded box that grows with the text, icon tools
-on the left (`tools` slot), Clear, and a round send button on the right; Enter sends. The
-"length / limit" counter is always shown, so the room left is never a surprise. The box sits in
-the page flow on every screen size — never docked to the keyboard, so nothing breaks when a
-browser misreports it. A long request offers Stop in the send button's place (`cancellable`).
-Errors, limits and questions about what was typed go in its `notice` slot, under the box.
+on the left (`tools` slot), Clear, and a round send button on the right; Enter sends. It always sits in
+the page flow, never docked to the keyboard. A long request offers Stop in the send button's place
+(`cancellable`). Errors, limits and questions about what was typed go in its `notice` slot, under the box.
+
+The translate page's box has three modes (translate, mentor, check — `ModeMenu`). All three share one
+frame in `TranslateView`: an action row (`min-h-11`: history on phones, "New topic" for the mentor),
+then on desktop the greeting while the mode is empty, then the box. So the box never moves when the
+mode changes; the visual audit checks this.
 
 ## Quick buttons (`QuickNav`)
 
@@ -111,6 +172,17 @@ The phone drawer holds only what the dock lacks — Learn, Progress, Plan, Setti
 second copy of a tab. Desktop shows neither the panel nor the tabs. Every tab and menu item has
 its own icon: two places never share one.
 
+## Sign-in buttons (`SignInButtons`)
+
+Every place that signs in or adds a way to sign in (the login page, Settings → Ways to sign in)
+uses `SignInButtons`: Telegram first, then Google, stacked, equally wide, one style
+(`.provider-btn`, `provider-*` tokens, after Google's branding guidelines): a 40px pill, the
+provider's logo on the left, "Continue with …" centred, light and dark. Google's button is ours
+too (Google's token client opens its window on our click), never the one Google draws, so the
+two always match. The 40px height is the one exception to `min-h-11`, set by those guidelines.
+Brand logos (`TelegramLogo`, `GoogleLogo`) are the one exception to "icons come from lucide".
+A new provider gets the same `.provider-btn`, never a coloured button of its own.
+
 ## Loading inside a card
 
 A paragraph that is still loading inside a card shows `MonsterLoader inline` (a small monster
@@ -118,3 +190,14 @@ beside text-shaped lines), never a bare "Working…".
 The translate card waits in `TranslateSkeleton` (its own shape, block for block) with `MonsterThinking`
 (the animated monster and the wait phrase in a fixed slot); arriving text types itself out via
 `StreamText`.
+
+## Visual audit (`apps/web/scripts/visual-audit/`)
+
+Run it after any visual change: `pnpm --filter @polyglot/web visual` builds the site and shoots every
+page at 390/820/1180/1440, light and dark, with short and with extreme words (`fixtures.mjs` mocks the
+whole `/api`, no web-api or database needed). It prints what a screenshot hides: horizontal scroll,
+layout shift on a first and a repeat visit, font sizes off the scale, other fonts, and the translate box
+moving between modes. Screenshots land in `apps/web/.visual-audit/` (git-ignored); look at them too.
+Narrow a run with `PAGES=review VIEWS=390x844 THEMES=dark LENS=long UI=ru`. `pnpm --filter
+@polyglot/web visual:serve` serves the same mocked site at `http://localhost:4399` to click through by hand.
+A page that starts calling a new endpoint needs its answer in `fixtures.mjs` (the run prints `MISSING`).

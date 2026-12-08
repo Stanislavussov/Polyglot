@@ -1,5 +1,7 @@
 const TELEGRAM_SRC = "https://telegram.org/js/telegram-widget.js?22";
 const GOOGLE_SRC = "https://accounts.google.com/gsi/client";
+const TELEGRAM_REDIRECT_KEY = "tgAuthResult";
+const POPUP_MESSAGE = "polyglot:telegram-login";
 
 const loaded = new Map<string, Promise<void>>();
 
@@ -11,7 +13,11 @@ function loadScript(src: string): Promise<void> {
       script.async = true;
       script.src = src;
       script.onload = () => resolve();
-      script.onerror = () => reject(new Error(`${src} failed to load`));
+      script.onerror = () => {
+        // A failed load is not cached, so the next attempt can try again.
+        loaded.delete(src);
+        reject(new Error(`${src} failed to load`));
+      };
       document.head.appendChild(script);
     });
   loaded.set(src, pending);
@@ -20,32 +26,99 @@ function loadScript(src: string): Promise<void> {
 
 export const loadTelegramWidget = () => loadScript(TELEGRAM_SRC);
 
-// Telegram.Login.auth instead of the embedded widget: the widget runs its
-// data-onauth attribute through eval, which our CSP (no 'unsafe-eval') blocks.
-export function openTelegramLogin(botId: number, onUser: (user: TelegramLoginUser) => void): boolean {
+function isTelegramUser(value: unknown): value is TelegramLoginUser {
+  if (typeof value !== "object" || value === null) return false;
+  const user = value as Record<string, unknown>;
+  return typeof user.id === "number" && typeof user.auth_date === "number" && typeof user.hash === "string";
+}
+
+/** The login Telegram appends as `#tgAuthResult=<base64url JSON>` when its window comes back to our page. */
+export function readTelegramRedirect(hash: string): TelegramLoginUser | null {
+  const encoded = new URLSearchParams(hash.replace(/^#/, "")).get(TELEGRAM_REDIRECT_KEY);
+  if (!encoded) return null;
+  try {
+    const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+    const bytes = Uint8Array.from(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+    const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    return isTelegramUser(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Telegram sometimes finishes its sign-in by sending its window back to our page with the
+ * login in the address instead of messaging the opener: on phones, where the popup is a
+ * tab, and on a first-ever sign-in. Inside a popup the login goes back to the page that
+ * opened it; in a full tab it is returned for this page to sign in with.
+ */
+export function takeTelegramRedirect(): TelegramLoginUser | null {
+  const user = readTelegramRedirect(window.location.hash);
+  if (!user) return null;
+  history.replaceState(null, "", window.location.pathname + window.location.search);
+  const opener = window.opener as Window | null;
+  if (opener && !opener.closed) {
+    opener.postMessage({ type: POPUP_MESSAGE, user }, window.location.origin);
+    window.close();
+    return null;
+  }
+  return user;
+}
+
+/**
+ * Telegram.Login.auth instead of the embedded widget: the widget runs its data-onauth
+ * attribute through eval, which our CSP (no 'unsafe-eval') blocks. `onResult` gets
+ * the user, or null when the window was closed without a sign-in; it is called once.
+ */
+export function openTelegramLogin(
+  botId: number,
+  lang: string,
+  onResult: (user: TelegramLoginUser | null) => void,
+): boolean {
   if (!window.Telegram) return false;
-  window.Telegram.Login.auth({ bot_id: botId, request_access: "write" }, (user) => {
-    if (user) onUser(user);
-  });
+  let settled = false;
+  const settle = (user: TelegramLoginUser | null) => {
+    if (settled) return;
+    settled = true;
+    window.removeEventListener("message", onMessage);
+    onResult(user);
+  };
+  const onMessage = (event: MessageEvent<unknown>) => {
+    if (event.origin !== window.location.origin) return;
+    const data = event.data as { type?: unknown; user?: unknown } | null;
+    if (data?.type === POPUP_MESSAGE && isTelegramUser(data.user)) settle(data.user);
+  };
+  window.addEventListener("message", onMessage);
+  window.Telegram.Login.auth({ bot_id: botId, request_access: "write", lang }, (user) => settle(user || null));
   return true;
 }
 
-/** Google draws its own button (its branding rules); we only pick the container and width. */
-export async function renderGoogleButton(
-  parent: HTMLElement,
-  clientId: string,
-  lang: string,
-  onCredential: (credential: string) => void,
-): Promise<void> {
+const GOOGLE_SCOPE = "openid profile";
+
+/**
+ * Our own Google button instead of the one Google draws, so every sign-in button looks
+ * the same: Google's token client opens its popup on our click and hands back an access
+ * token, which the server checks with Google (it must have been issued to our client id).
+ * Returns the function to call from the click handler — the popup must open within it.
+ */
+export async function loadGoogleLogin(clientId: string): Promise<(onResult: (token: string | null) => void) => void> {
   await loadScript(GOOGLE_SRC);
-  const google = window.google;
-  if (!google) throw new Error("google identity services missing");
-  google.accounts.id.initialize({ client_id: clientId, callback: (response) => onCredential(response.credential) });
-  google.accounts.id.renderButton(parent, {
-    theme: "outline",
-    size: "large",
-    text: "continue_with",
-    width: Math.min(parent.clientWidth || 320, 400),
-    locale: lang,
+  const oauth2 = window.google?.accounts.oauth2;
+  if (!oauth2) throw new Error("google identity services missing");
+  let pending: ((token: string | null) => void) | null = null;
+  const finish = (token: string | null) => {
+    const handler = pending;
+    pending = null;
+    handler?.(token);
+  };
+  const client = oauth2.initTokenClient({
+    client_id: clientId,
+    scope: GOOGLE_SCOPE,
+    callback: (response) => finish(response.access_token ?? null),
+    error_callback: () => finish(null),
   });
+  return (onResult) => {
+    pending = onResult;
+    client.requestAccessToken();
+  };
 }

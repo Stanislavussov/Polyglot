@@ -7,7 +7,7 @@
     </div>
 
     <div v-if="removed" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-muted px-4 py-3 text-sm" role="status">
-      <span class="min-w-0 break-words text-ink-muted">{{ t("web.dictionary.removed", { word: removed.word }) }}</span>
+      <span class="min-w-0 text-ink-muted">{{ t("web.dictionary.removed", { word: removed.word }) }}</span>
       <button type="button" class="btn-secondary" :disabled="busy" @click="undo">
         <Undo2 class="size-4" aria-hidden="true" />{{ t("web.dictionary.undo") }}
       </button>
@@ -94,9 +94,7 @@
             {{ synonym }}
           </li>
         </ul>
-        <p v-if="card.front.hint" class="flex items-start gap-2 text-base italic text-ink-muted">
-          <Lightbulb class="mt-1 size-4 shrink-0" aria-hidden="true" />{{ card.front.hint }}
-        </p>
+        <p v-if="card.front.hint" class="flex items-start gap-2 text-base italic text-ink-muted"><Lightbulb class="mt-1 size-4 shrink-0" aria-hidden="true" />{{ card.front.hint }}</p>
         <p v-if="card.front.example" class="border-l-2 border-line pl-3 text-base font-medium">{{ card.front.example }}</p>
       </header>
 
@@ -177,10 +175,12 @@
 <script setup lang="ts">
 import WordEyebrow from "./word/WordEyebrow.vue";
 import WordHeadline from "./word/WordHeadline.vue";
+import LangBadge from "./LangBadge.vue";
 import { Eye, Lightbulb, Settings2, Trash2, Undo2 } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
+import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { splitAnswer } from "../lib/card-order";
 import { settings } from "../lib/settings-store";
@@ -293,6 +293,7 @@ async function rate(rating: Rating): Promise<void> {
   busy.value = true;
   picked.value = false;
   removed.value = null;
+  haptic("tap");
   try {
     await show(
       api.rate(current.entryId, rating, seenWith(current.entryId)).catch((error: unknown) => {

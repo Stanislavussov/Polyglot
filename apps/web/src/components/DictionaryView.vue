@@ -137,6 +137,7 @@ import { t } from "../lib/i18n";
 import { toast } from "../lib/toast";
 import { useMainInput } from "../lib/use-main-input";
 import type { Dictionary, DictionaryFilterState, DictionaryItem, DictionaryPage, DictionarySort } from "../lib/types";
+import { haptic } from "../lib/haptics";
 import BottomSheet from "./BottomSheet.vue";
 import DictionaryFilters from "./DictionaryFilters.vue";
 import DictionaryRow from "./DictionaryRow.vue";
@@ -370,6 +371,7 @@ async function copy(item: DictionaryItem): Promise<void> {
     toast(t("web.translate.copyFailed"));
     return;
   }
+  haptic("success");
   copiedId.value = item.id;
   clearTimeout(copiedTimer);
   copiedTimer = setTimeout(() => {

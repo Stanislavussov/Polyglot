@@ -1,8 +1,11 @@
 ---
 import "../styles/tailwind.css";
 
+const BRAND = "Polyglot Monster";
+
 interface Props {
-  title: string;
+  /** The page's own name; omitted, the tab shows the brand alone. */
+  title?: string;
 }
 
 const { title } = Astro.props;
@@ -21,7 +24,7 @@ const { title } = Astro.props;
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Polyglot" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="application-name" content="Polyglot" />
+    <meta name="application-name" content="Polyglot Monster" />
     <meta name="description" content="Translate, save and remember words in the languages you learn." />
     <meta name="theme-color" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,7 +33,7 @@ const { title } = Astro.props;
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
     />
-    <title>{title} — Polyglot</title>
+    <title>{title ? `${title} — ${BRAND}` : BRAND}</title>
     <!-- Applies the saved menu width before first paint, so the menu never jumps on load (see lib/sidebar-width.ts). -->
     <script is:inline>
       try {
@@ -38,6 +41,17 @@ const { title } = Astro.props;
         const root = document.documentElement;
         if (typeof s.width === "number") root.style.setProperty("--sidebar-w", Math.min(420, Math.max(220, s.width)) + "px");
         if (s.collapsed === true) root.classList.add("sidebar-collapsed");
+      } catch {}
+      // The goal bar of the last visit, drawn by CSS from the first frame (tailwind.css, [data-early-goal]), so the page
+      // does not drop when the app draws it. Keys and the 30-day snooze mirror lib/progress-bar.ts; Progress has no bar.
+      try {
+        const text = (localStorage.getItem("polyglot.progressBar.text") || "").trim();
+        const hiddenAt = Number(localStorage.getItem("polyglot.progressBar.dismissed"));
+        const snoozed = hiddenAt > 0 && hiddenAt <= Date.now() && Date.now() - hiddenAt < 30 * 24 * 60 * 60 * 1000;
+        if (text && !snoozed && !/^\/progress\/?$/.test(location.pathname)) {
+          document.documentElement.dataset.goalRemembered = "";
+          document.documentElement.style.setProperty("--early-goal", JSON.stringify(text));
+        }
       } catch {}
     </script>
     <slot name="head" />

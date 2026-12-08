@@ -3,13 +3,13 @@
     <template v-if="emoji || reserveIcon" #icon>
       <span :class="HEADLINE_EMOJI[size]" aria-hidden="true">{{ emoji }}</span>
     </template>
-    <div :class="['min-w-0 break-words', HEADLINE_TEXT[size]]">
+    <div :class="['min-w-0', HEADLINE_TEXT[size]]">
       <component :is="as" v-if="!$slots.after" :class="['inline', TONE[tone]]"><StreamText v-if="stream" :text="text" /><template v-else>{{ text }}</template></component>
       <!-- The last word and the speaker form one unbreakable box: a word joiner alone did not keep them
            together in Safari, which wrapped the button under a word that filled the line. -->
       <component :is="as" v-else :class="TONE[tone]" :style="scale === 1 ? undefined : { fontSize: `${scale}em` }"
         >{{ parts.lead }}<span ref="group" :class="['inline-flex max-w-full align-top', broken ? 'items-end' : 'items-center']"
-          ><span ref="tail" :class="['min-w-0', broken ? 'break-words' : 'whitespace-nowrap']">{{ parts.tail }}</span
+          ><span ref="tail" :class="['min-w-0', { 'whitespace-nowrap': !broken }]">{{ parts.tail }}</span
           ><span class="ml-2 flex shrink-0 -my-1 items-center gap-2"><slot name="after" /></span></span
       ></component>
     </div>

@@ -42,3 +42,24 @@ export function restore(storage: BarStorage | null): void {
 export function barText(line: string): string {
   return line.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "");
 }
+
+/** The last goal text shown, read by the loading page's inline script too (BaseLayout), so the key is shared. */
+export const GOAL_TEXT_KEY = "polyglot.progressBar.text";
+
+export function rememberGoal(storage: BarStorage | null, text: string | null): void {
+  try {
+    if (text) storage?.setItem(GOAL_TEXT_KEY, text);
+    else storage?.removeItem(GOAL_TEXT_KEY);
+  } catch {
+    // The bar then waits for the server on the next load, as before.
+  }
+}
+
+export function rememberedGoal(storage: BarStorage | null): string | null {
+  try {
+    const text = storage?.getItem(GOAL_TEXT_KEY)?.trim();
+    return text ? text : null;
+  } catch {
+    return null;
+  }
+}

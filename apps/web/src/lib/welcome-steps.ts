@@ -1,0 +1,35 @@
+export type WelcomeStep = "native" | "languages" | "demo" | "done";
+
+const NUMBERED: readonly WelcomeStep[] = ["native", "languages", "demo"];
+export const WELCOME_STEP_COUNT = NUMBERED.length;
+
+// More chips than this turned the demo into a wall of words with up to four learning languages.
+export const DEMO_WORD_LIMIT = 6;
+
+// `savedStep` is the bot's `users.onboarding_step` (1 native, 2 languages, 3 demo).
+export function resumeStep(savedStep: number, learningLangs: string[]): Exclude<WelcomeStep, "done"> {
+  if (savedStep >= 3 && learningLangs.length > 0) return "demo";
+  if (savedStep >= 2) return "languages";
+  return "native";
+}
+
+export function stepNumber(step: WelcomeStep): number {
+  return step === "done" ? WELCOME_STEP_COUNT : NUMBERED.indexOf(step) + 1;
+}
+
+export function demoWords(hookWords: Record<string, string[]>): { lang: string; word: string }[] {
+  const lists = Object.entries(hookWords);
+  const longest = Math.max(0, ...lists.map(([, words]) => words.length));
+  const seen = new Set<string>();
+  const picked: { lang: string; word: string }[] = [];
+  for (let i = 0; i < longest; i++) {
+    for (const [lang, words] of lists) {
+      const word = words[i];
+      if (word === undefined || seen.has(word.toLowerCase())) continue;
+      seen.add(word.toLowerCase());
+      picked.push({ lang, word });
+      if (picked.length === DEMO_WORD_LIMIT) return picked;
+    }
+  }
+  return picked;
+}

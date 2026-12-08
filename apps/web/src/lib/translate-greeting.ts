@@ -1,3 +1,5 @@
+import type { ComposerMode } from "./composer-modes";
+
 const ANYTIME = ["web.translate.greet.what", "web.translate.greet.newWord", "web.translate.greet.heard"] as const;
 const BY_PART_OF_DAY = {
   morning: ["web.translate.greet.morning", "web.translate.greet.coffee"],
@@ -24,4 +26,11 @@ export function greetingsFor(hour: number): GreetingKey[] {
 export function pickGreeting(hour: number, random: number): GreetingKey {
   const options = greetingsFor(hour);
   return options[Math.min(options.length - 1, Math.floor(random * options.length))] ?? ANYTIME[0];
+}
+
+/** The line above the box: the translator's varied phrases, one fixed line for each other mode. */
+export function modeGreeting(mode: ComposerMode, hour: number, random: number): string {
+  if (mode === "mentor") return "web.composer.greet.mentor";
+  if (mode === "grammar") return "web.composer.greet.grammar";
+  return pickGreeting(hour, random);
 }

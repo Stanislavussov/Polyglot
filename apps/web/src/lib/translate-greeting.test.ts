@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { greetingsFor, pickGreeting } from "./translate-greeting";
+import { greetingsFor, modeGreeting, pickGreeting } from "./translate-greeting";
 
 describe("greetingsFor", () => {
   it("adds morning phrases in the morning and the moonlit one only at night", () => {
@@ -20,5 +20,16 @@ describe("pickGreeting", () => {
     const options = greetingsFor(14);
     expect(pickGreeting(14, 0)).toBe(options[0]);
     expect(pickGreeting(14, 0.9999)).toBe(options[options.length - 1]);
+  });
+});
+
+describe("modeGreeting", () => {
+  it("greets the mentor and the check with their own line, whatever the hour", () => {
+    expect(modeGreeting("mentor", 8, 0)).toBe("web.composer.greet.mentor");
+    expect(modeGreeting("grammar", 23, 0.5)).toBe("web.composer.greet.grammar");
+  });
+
+  it("keeps the translator's varied phrases", () => {
+    expect(modeGreeting("translate", 14, 0)).toBe(pickGreeting(14, 0));
   });
 });

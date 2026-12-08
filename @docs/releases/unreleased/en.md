@@ -131,10 +131,19 @@
 - Picked words now play their sound, look just like a translation card, and the Save button turns into Remove with a short confirmation.
 - The app has fresh colours: every section now has its own colour, so Translate, Dictionary, Review, Learn and Progress are easy to tell apart, in light and dark mode.
 - The Learn page got a makeover: every mode has its own colour and icon, and a one-line explanation of what it does.
-- “Other meanings” in a card's ✨ menu now shows the word from every side — its other meanings, slang, figurative uses and how it can sound rude or affectionate — in a list that slides up, each explained in every language on your card; tap one and the card switches to it, and it shows up for many more words.
+- “Other meanings” in a card's ✨ menu now shows the word from every side — its other meanings, slang, figurative uses and how it can sound rude or affectionate — in a list that slides up, each in a card of its own: each one explained in your own language, with labels like (slang) set off the way dictionaries do, and translated into the languages you learn; tap one and the card switches to it, and it shows up for many more words.
 - Switching a card to another meaning of the word is free for everyone.
 - On the Videos page you can now pick a popular podcaster, streamer or journalist in the language you're learning — or search for anything — and learn phrases from their full-length videos.
 - Polyglot is now a real app: install it from Settings, open it instantly from your home screen even without internet, share a word to it from any app to translate it, and get a gentle “Update” button when a new version is ready.
+- Getting started on the website is calmer now: big language tiles, a step counter, a Back button, and if you reload you pick up right where you left off.
+- Tapping the Polyglot icon again now brings back the window you already have open, instead of opening one more.
+- Signing in with Telegram now works on the first try, and the sign-in page is simpler: just two matching buttons, Telegram and Google.
+- The website now calls the app by its full name, Polyglot Monster, everywhere — in page titles, the browser tab and the sign-in page.
+- The text box no longer shows a character count, and the Enter key on your phone keyboard now sends your text right away.
+- On your phone the site now answers with a light tap: when you send a word, while it searches, as each new part of the translation appears, when you save or copy it, and a quick buzz if something goes wrong.
+- The site now feels calmer: pages no longer jump while they load, the text box stays put when you switch between translating, asking the mentor and checking grammar, and very long words wrap neatly instead of stretching the page.
+- When you ask about a word or chat with the mentor, the question box now sits at the bottom under the conversation, like in a messenger, and you can dictate your question by voice in every text box.
+- On your phone you can now slide your thumb along the bottom menu: each button gives a light tap as you pass it, and letting go opens the one under your finger.
 - Review on the website no longer shows the same word over and over: each round goes through your words once and then tells you you're done.
 - With no saved words yet, Review now shows how to add your first one instead of telling you to come back later.
 - The “to review” number now counts words, not every language a word is saved in.
@@ -148,7 +157,7 @@
 - Getting started on the website now picks up where you left off, speaks your browser's language from the first question, and can't be skipped before you choose what you learn.
 - In the translator you can now hear the word and its translations before saving, stop a slow translation, and see each word's translation in your recent list.
 - An old translation from your history can be saved again with one tap, and a failed request no longer wipes the card you were reading.
-- The translator is simpler: one box just for translating, and translating from a new language asks you only once.
+- A word in a language you don't study now takes one question instead of two before it is translated.
 - Your dictionary keeps its list and counts up to date after you remove a word, shows messages at the top where you can see them, and "Back" from a word's questions returns you to the same search and page.
 - Videos and articles you left halfway can be picked up again, finished ones appear on their own, and long lists now have pages.
 - "Another one" in Expressions no longer repeats recent expressions, and a hiccup there now has a "Try again" button.

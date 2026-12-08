@@ -1,5 +1,6 @@
 import { computed, ref } from "vue";
 import { ApiError } from "./api";
+import { haptic } from "./haptics";
 import { t } from "./i18n";
 import { learnApi } from "./learn-api";
 import { forgetThread, loadThreads, type MentorThread, newThread, saveThread } from "./mentor-threads";
@@ -43,6 +44,7 @@ export function useMentorChat() {
     if (!text || busy.value) return false;
     resetNotices();
     busy.value = true;
+    haptic("tap");
     const thread = current.value.turns.length === 0 ? { ...newThread(text), id: current.value.id } : current.value;
     try {
       const { answer } = await learnApi.mentorChat(text, thread.turns.slice(-MAX_WINDOW));
@@ -53,8 +55,10 @@ export function useMentorChat() {
       ];
       current.value = { ...thread, turns, updatedAt: Date.now() };
       threads.value = saveThread(threads.value, current.value);
+      haptic("success");
       return true;
     } catch (err) {
+      haptic("error");
       if (err instanceof ApiError && err.code === "feature_locked") lockedHint.value = true;
       else if (err instanceof ApiError && err.code === "mentor_limit")
         errorText.value = t("web.learn.mentor.limit", { limit: err.body.limit ?? "" });

@@ -62,7 +62,7 @@ const emit = defineEmits<{ navigate: [page: PageName] }>();
 const menuItem =
   "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink outline-none data-[highlighted]:bg-surface-muted";
 
-const name = computed(() => (me.value?.username ? `@${me.value.username}` : "Polyglot"));
+const name = computed(() => (me.value?.username ? `@${me.value.username}` : "Polyglot Monster"));
 const initial = computed(() => (me.value?.username ?? "P").charAt(0).toUpperCase());
 const plan = computed(() => {
   const value = me.value?.plan ?? "free";

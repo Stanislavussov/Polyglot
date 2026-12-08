@@ -10,20 +10,20 @@ interface TelegramLoginUser {
   hash: string;
 }
 
+interface GoogleTokenResponse {
+  access_token?: string;
+  error?: string;
+}
+
 interface GoogleIdentity {
   accounts: {
-    id: {
-      initialize(options: { client_id: string; callback: (response: { credential: string }) => void }): void;
-      renderButton(
-        parent: HTMLElement,
-        options: {
-          theme?: "outline" | "filled_blue";
-          size?: "large";
-          width?: number;
-          text?: "signin_with" | "continue_with";
-          locale?: string;
-        },
-      ): void;
+    oauth2: {
+      initTokenClient(options: {
+        client_id: string;
+        scope: string;
+        callback: (response: GoogleTokenResponse) => void;
+        error_callback?: (error: { type: string }) => void;
+      }): { requestAccessToken(): void };
     };
   };
 }
@@ -33,7 +33,7 @@ interface Window {
   Telegram?: {
     Login: {
       auth(
-        options: { bot_id: number; request_access?: "write" },
+        options: { bot_id: number; request_access?: "write"; lang?: string },
         callback: (user: TelegramLoginUser | false) => void,
       ): void;
     };

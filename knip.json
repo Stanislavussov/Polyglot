@@ -10,7 +10,9 @@
     "apps/web": {
       "entry": ["src/pages/**/*.astro"],
       "project": ["src/**/*.{astro,ts,vue}", "scripts/**/*.ts"],
-      "ignoreDependencies": ["flag-icons"]
+      // playwright: the visual audit (scripts/visual-audit) uses the environment's pre-installed copy, whose
+      // browser a second version from the lockfile would not find.
+      "ignoreDependencies": ["flag-icons", "playwright"]
     },
     "apps/admin-api": {
       "project": ["src/**/*.ts"]

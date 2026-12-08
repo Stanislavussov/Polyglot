@@ -23,3 +23,16 @@ export function sharedText(params: URLSearchParams): string | null {
   }
   return null;
 }
+
+const withSlash = (url: URL): string =>
+  `${url.pathname.endsWith("/") ? url.pathname : `${url.pathname}/`}${url.search}`;
+
+/**
+ * Where an already open window should go when the app is launched again (launch_handler
+ * focus-existing). A plain icon tap brings back the window as it was; a shortcut or a share goes to its page.
+ */
+export function launchTarget(target: string, current: string, start: string): string | null {
+  const wanted = withSlash(new URL(target));
+  if (wanted === withSlash(new URL(start)) || wanted === withSlash(new URL(current))) return null;
+  return target;
+}

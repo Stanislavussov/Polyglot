@@ -7,6 +7,7 @@
  *    plan limit, too long, anything else.
  * 3. "New topic" starts an empty thread; an earlier thread can be resumed.
  * 4. Nothing is sent while a question is on its way, and a blank question is not sent.
+ * 5. The phone taps when a question goes out, double-taps when the answer lands, buzzes on a failure.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "./api";
@@ -14,11 +15,14 @@ import { ApiError } from "./api";
 const mentorChat = vi.fn();
 vi.mock("./learn-api", () => ({ learnApi: { mentorChat: (...args: unknown[]) => mentorChat(...args) } }));
 vi.mock("./i18n", () => ({ t: (key: string) => key }));
+const haptic = vi.fn();
+vi.mock("./haptics", () => ({ haptic: (...args: unknown[]) => haptic(...args) }));
 
 const { useMentorChat } = await import("./use-mentor-chat");
 
 beforeEach(() => {
   mentorChat.mockReset();
+  haptic.mockReset();
 });
 
 describe("useMentorChat", () => {
@@ -55,6 +59,18 @@ describe("useMentorChat", () => {
     expect(await chat.ask("Why?")).toBe(false);
     expect(chat.current.value.turns).toEqual([]);
     expect(chat[notice].value).toBeTruthy();
+  });
+
+  it("taps on send and double-taps on the answer", async () => {
+    mentorChat.mockResolvedValue({ question: "q", answer: "A." });
+    await useMentorChat().ask("Why?");
+    expect(haptic.mock.calls).toEqual([["tap"], ["success"]]);
+  });
+
+  it("buzzes when the question fails", async () => {
+    mentorChat.mockRejectedValue(new Error("boom"));
+    await useMentorChat().ask("Why?");
+    expect(haptic.mock.calls).toEqual([["tap"], ["error"]]);
   });
 
   it("starts a new topic and resumes an earlier one", async () => {

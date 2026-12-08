@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <a href="/learn/" class="-my-2 inline-flex min-h-11 items-center text-sm text-ink-muted hover:underline">{{ t("web.learn.back") }}</a>
+    <BackLink href="/learn/" :label="t('web.learn.back')" />
     <h1 class="page-title">{{ t("web.learn.videos") }}</h1>
 
     <form class="flex flex-col gap-2 sm:flex-row" @submit.prevent="submit({ url: url.trim() })">
@@ -106,26 +106,20 @@
       </template>
     </section>
 
-    <section class="space-y-2">
+    <!-- Drawn with the list, not before it: the creators arrive in the same answer and would push it down. -->
+    <div v-if="!listing" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
+    <section v-else class="space-y-2">
       <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.learn.videos.mine") }}</h2>
       <p v-if="listing && listing.videos.length === 0" class="text-sm">{{ t("web.learn.videos.none") }}</p>
       <ul v-if="listing" class="space-y-1">
-        <li v-for="video in listing.videos" :key="video.id" class="flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-muted">
-          <span class="flex min-w-0 items-center gap-2">
-            <Check v-if="video.status === 'completed'" class="size-4 shrink-0 text-primary" aria-hidden="true" />
-            <X v-else-if="video.status === 'failed'" class="size-4 shrink-0 text-danger" aria-hidden="true" />
-            <Loader2 v-else-if="video.status === 'processing'" class="size-4 shrink-0 animate-spin" aria-hidden="true" />
-            <Pause v-else class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-            <span class="truncate">{{ video.title }}</span>
-            <span v-if="video.status !== 'completed'" class="shrink-0 text-ink-muted">· {{ t(`web.learn.status.${video.status}`) }}</span>
-          </span>
-          <button v-if="video.status === 'completed'" type="button" class="btn-secondary shrink-0" @click="openVideo(video.id, 1)">
-            {{ t("web.learn.videos.open") }}
-          </button>
-          <button v-else-if="video.status === 'pending'" type="button" class="btn-secondary shrink-0" @click="resume(video)">
-            {{ t("web.learn.resume") }}
-          </button>
-        </li>
+        <LibraryRow
+          v-for="video in listing.videos"
+          :key="video.id"
+          :status="video.status"
+          :title="video.title ?? video.url"
+          @open="openVideo(video.id, 1)"
+          @resume="resume(video)"
+        />
       </ul>
       <nav v-if="listing && listing.totalPages > 1" class="flex items-center justify-between gap-3 pt-2">
         <button type="button" class="btn-secondary min-w-11 px-0" :disabled="listing.page <= 1" :aria-label="t('web.dictionary.previous')" @click="showPage(listing.page - 1)">
@@ -151,7 +145,9 @@
 </template>
 
 <script setup lang="ts">
-import { Check, ChevronLeft, ChevronRight, Gamepad2, Loader2, Mic, Newspaper, Pause, X } from "lucide-vue-next";
+import BackLink from "./BackLink.vue";
+import LibraryRow from "./LibraryRow.vue";
+import { ChevronLeft, ChevronRight, Gamepad2, Loader2, Mic, Newspaper } from "lucide-vue-next";
 import { type Component, computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
