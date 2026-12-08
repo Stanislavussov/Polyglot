@@ -18,9 +18,10 @@
         {{ t("web.learn.videos.duration") }}: {{ duration(pending.video.durationSeconds) }}
         <template v-if="pending.limit !== null"> · {{ t("web.learn.videos.remaining") }}: {{ pending.remaining }}/{{ pending.limit }}</template>
       </p>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-primary" :disabled="busy" @click="confirm">{{ t("web.learn.videos.extract") }}</button>
         <button type="button" class="btn-secondary" :disabled="busy" @click="cancel">{{ t("web.learn.videos.cancel") }}</button>
+        <YouTubeLink :url="pending.video.url" />
       </div>
     </article>
 
@@ -85,12 +86,15 @@
       <template v-if="found !== null && !searching">
         <p v-if="found.length === 0" class="card text-base">{{ t("web.learn.videos.creators.nothing") }}</p>
         <ul class="space-y-3">
-          <li v-for="video in found" :key="video.videoId" class="card flex items-center justify-between gap-3">
+          <li v-for="video in found" :key="video.videoId" class="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="min-w-0 space-y-1">
               <a :href="video.url" target="_blank" rel="noopener noreferrer" class="block text-xl font-semibold hover:underline">{{ video.title }}</a>
               <p class="text-sm text-ink-muted">{{ video.channel }} · {{ duration(video.durationSeconds) }}</p>
             </div>
-            <button type="button" class="btn-primary shrink-0" :disabled="busy" @click="submit({ url: video.url })">{{ t("web.learn.videos.creators.choose") }}</button>
+            <div class="flex shrink-0 gap-2 self-end sm:self-auto">
+              <YouTubeLink :url="video.url" />
+              <button type="button" class="btn-primary" :disabled="busy" @click="submit({ url: video.url })">{{ t("web.learn.videos.creators.choose") }}</button>
+            </div>
           </li>
         </ul>
         <div class="flex sm:justify-end">
@@ -105,9 +109,12 @@
       <ul v-if="listing" class="space-y-1">
         <li v-for="video in listing.videos" :key="video.id" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-muted">
           <span class="min-w-0 truncate">{{ statusIcon(video.status) }} {{ video.title }}</span>
-          <button v-if="video.status === 'completed'" type="button" class="btn-secondary shrink-0" @click="openVideo(video.id, 1)">
-            {{ t("web.learn.videos.open") }}
-          </button>
+          <div class="flex shrink-0 gap-2">
+            <YouTubeLink :url="video.url" />
+            <button v-if="video.status === 'completed'" type="button" class="btn-secondary" @click="openVideo(video.id, 1)">
+              {{ t("web.learn.videos.open") }}
+            </button>
+          </div>
         </li>
       </ul>
       <template v-if="listing && listing.videos.length === 0 && listing.suggestions.length > 0">
@@ -135,6 +142,7 @@ import AppSelect from "./AppSelect.vue";
 import LangFlag from "./LangFlag.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import YouTubeLink from "./YouTubeLink.vue";
 
 const POLL_MS = 3000;
 

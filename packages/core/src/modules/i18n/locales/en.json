@@ -934,6 +934,7 @@
   "web.learn.videos.urlLabel": "YouTube link",
   "web.learn.videos.processing": "Extracting phrases… this takes about a minute.",
   "web.learn.videos.open": "Open",
+  "web.learn.videos.openOnYouTube": "Open on YouTube",
   "web.learn.videos.creators.title": "Popular creators",
   "web.learn.videos.creators.intro": "Pick someone and I'll find their full-length videos with subtitles — long ones give you the most phrases.",
   "web.learn.videos.creators.chooseLang": "Which language should the videos be in?",

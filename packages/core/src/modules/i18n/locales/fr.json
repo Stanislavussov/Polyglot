@@ -934,6 +934,7 @@
   "web.learn.videos.urlLabel": "Lien YouTube",
   "web.learn.videos.processing": "J’extrais les expressions… cela prend environ une minute.",
   "web.learn.videos.open": "Ouvrir",
+  "web.learn.videos.openOnYouTube": "Ouvrir sur YouTube",
   "web.learn.videos.creators.title": "Créateurs populaires",
   "web.learn.videos.creators.intro": "Choisissez quelqu'un et je trouverai ses longues vidéos sous-titrées — ce sont elles qui donnent le plus d'expressions.",
   "web.learn.videos.creators.chooseLang": "Dans quelle langue chercher les vidéos ?",
