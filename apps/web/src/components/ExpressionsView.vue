@@ -5,7 +5,10 @@
 
     <div v-if="busy" class="card"><MonsterLoader :label="t('web.learn.expr.generating')" /></div>
     <LimitNotice v-else-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
-    <p v-else-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.learn.expr.failed") }}</p>
+    <div v-else-if="failed" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+      <span>{{ t("web.learn.expr.failed") }}</span>
+      <button type="button" class="btn-secondary" @click="next">{{ t("web.common.retry") }}</button>
+    </div>
 
     <WordCard v-if="expression && !busy" as="article" aria-live="polite">
       <WordEyebrow :code="expression.lang" />
@@ -55,6 +58,9 @@ const SOURCE_ICONS: Record<string, Component> = {
   sport: Trophy,
   other: Lightbulb,
 };
+// The server takes up to ten to steer away from; one alone let "more" bounce between two favourites.
+const AVOID_SIZE = 10;
+const shown: string[] = [];
 
 const expression = ref<Expression | null>(null);
 const nativeLang = computed(() => settings.value?.nativeLang ?? null);
@@ -76,9 +82,10 @@ async function next(): Promise<void> {
   busy.value = true;
   failed.value = false;
   limit.value = null;
-  const avoid = expression.value ? [expression.value.expression] : [];
   try {
-    expression.value = (await learnApi.expression(avoid)).expression;
+    const fresh = (await learnApi.expression(shown.slice(-AVOID_SIZE))).expression;
+    expression.value = fresh;
+    shown.push(fresh.expression);
   } catch (err) {
     if (err instanceof ApiError && err.code === "limit")
       limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };

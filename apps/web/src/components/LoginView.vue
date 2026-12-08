@@ -49,6 +49,9 @@
 import { LoaderCircle } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
+import { claimDevice } from "../lib/device-data";
+import { afterLogin } from "../lib/return-path";
+import type { Me } from "../lib/types";
 import { setLang, t } from "../lib/i18n";
 import { takeTelegramRedirect } from "../lib/sign-in-widgets";
 import MonsterMark from "./MonsterMark.vue";
@@ -68,12 +71,13 @@ const noticeText = computed(() =>
   notice.value && notice.value !== "signing-in" ? t(NOTICE_TEXT[notice.value]) : null,
 );
 
-async function enter(login: () => Promise<{ interfaceLang: string }>): Promise<void> {
+async function enter(login: () => Promise<Me>): Promise<void> {
   notice.value = "signing-in";
   try {
     const me = await login();
+    claimDevice(me.id);
     await setLang(me.interfaceLang);
-    window.location.replace("/translate/");
+    window.location.replace(afterLogin(window.location.search));
   } catch {
     notice.value = "failed";
   }
@@ -96,7 +100,7 @@ onMounted(async () => {
   // An open session skips the login; the lookup is silent on 401 because this is the login page.
   const existing = await api.me().catch(() => null);
   if (existing) {
-    window.location.replace("/translate/");
+    window.location.replace(afterLogin(window.location.search));
     return;
   }
   try {

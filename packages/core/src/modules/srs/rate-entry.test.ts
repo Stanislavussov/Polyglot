@@ -56,4 +56,18 @@ describe("rateEntry", () => {
     const written = await rateEntry(p, 1, 9, "good", "web", {}, NOW);
     expect(written?.get(10)).toMatchObject({ interval: 1, reviewCount: 1 });
   });
+
+  it("keeps the word's grade when a practice-ahead rating changes nothing, so a starred word stays starred", async () => {
+    const p = ports(true, [{ translationId: 10, srsDueDate: new Date("2026-12-01T00:00:00Z"), srsReviewCount: 2 }]);
+    const written = await rateEntry(p, 1, 9, "easy", "web", {}, NOW);
+    expect(written?.size).toBe(0);
+    expect(p.vocabulary.setDifficulty).not.toHaveBeenCalled();
+    expect(p.reviews.logReview).toHaveBeenCalledWith(1, 9, "web");
+  });
+
+  it("still grades a practice-ahead word rated hard, because that rating pulls it closer", async () => {
+    const p = ports(true, [{ translationId: 10, srsDueDate: new Date("2026-12-01T00:00:00Z"), srsReviewCount: 2 }]);
+    await rateEntry(p, 1, 9, "hard", "web", {}, NOW);
+    expect(p.vocabulary.setDifficulty).toHaveBeenCalledWith(9, 1, "hard");
+  });
 });

@@ -23,15 +23,22 @@ export function loadThreads(): MentorThread[] {
   }
 }
 
-export function saveThread(threads: MentorThread[], thread: MentorThread): MentorThread[] {
-  const trimmed = { ...thread, turns: thread.turns.slice(-MAX_TURNS) };
-  const next = [trimmed, ...threads.filter((other) => other.id !== thread.id)].slice(0, MAX_THREADS);
+function persist(threads: MentorThread[]): MentorThread[] {
   try {
-    localStorage.setItem(KEY, JSON.stringify(next));
+    localStorage.setItem(KEY, JSON.stringify(threads));
   } catch {
     // A full or blocked storage loses only the history, never the conversation on screen.
   }
-  return next;
+  return threads;
+}
+
+export function saveThread(threads: MentorThread[], thread: MentorThread): MentorThread[] {
+  const trimmed = { ...thread, turns: thread.turns.slice(-MAX_TURNS) };
+  return persist([trimmed, ...threads.filter((other) => other.id !== thread.id)].slice(0, MAX_THREADS));
+}
+
+export function forgetThread(threads: MentorThread[], id: string): MentorThread[] {
+  return persist(threads.filter((thread) => thread.id !== id));
 }
 
 export function newThread(firstQuestion: string): MentorThread {

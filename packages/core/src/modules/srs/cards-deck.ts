@@ -37,6 +37,23 @@ export function buildCardsDeck(
 }
 
 /**
+ * The next card of a session whose deck is not stored (the web), from the entries it
+ * has already shown. Without `seen`, an ahead card rated good keeps the weakest spot
+ * and comes straight back; capping at `limit` gives the session an end, as the bot's.
+ */
+export function nextSessionCard(
+  due: readonly SrsDueVocabularyCard[],
+  ahead: readonly SrsDueVocabularyCard[],
+  seen: readonly number[],
+  limit: number,
+): CardsDeckCard | null {
+  if (seen.length >= limit) return null;
+  const shown = new Set(seen);
+  const fresh = (rows: readonly SrsDueVocabularyCard[]) => rows.filter((row) => !shown.has(row.entryId));
+  return buildCardsDeck(fresh(due), fresh(ahead), 1)[0] ?? null;
+}
+
+/**
  * The SRS state a rating produces, or null when it must not touch the schedule.
  *
  * An ahead card rated good/easy writes nothing: reviewing early is no evidence the

@@ -4,7 +4,6 @@
       <h2 id="template-title" class="text-xl font-semibold">{{ t("web.template.title") }}</h2>
       <p class="mt-1 text-sm text-ink-muted">
         {{ t("web.template.hint") }}
-        <span v-if="state">· {{ state.custom ? t("web.template.custom") : t("web.template.default") }}</span>
       </p>
     </div>
 
@@ -21,8 +20,8 @@
       </div>
 
       <div v-if="preview" class="rounded-xl border border-dashed border-line p-4">
-        <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.template.preview") }}</h3>
-        <p class="mt-2 text-xl font-bold"><span v-if="preview.emoji" class="mr-2" aria-hidden="true">{{ preview.emoji }}</span>{{ preview.original }}</p>
+        <h3 class="text-sm font-semibold text-ink-muted">{{ t("web.template.preview") }}</h3>
+        <WordHeadline class="mt-2" as="p" :text="preview.original" :emoji="preview.emoji" />
         <TranslationBlock v-for="translation in preview.translations" :key="translation.lang" class="mt-3" :translation="translation" id-prefix="template-preview" />
       </div>
 
@@ -38,6 +37,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
+import WordHeadline from "./word/WordHeadline.vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import type { TemplateFields, TemplateState, TranslateResult } from "../lib/types";

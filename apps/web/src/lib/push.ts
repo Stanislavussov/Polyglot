@@ -1,5 +1,5 @@
 import { api } from "./api";
-import { settings } from "./settings-store";
+import { applySettings } from "./settings-store";
 
 export type PushPermission = "granted" | "denied" | "default";
 
@@ -52,13 +52,26 @@ export function urlB64ToUint8Array(base64Url: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
+// `ready` never settles when the worker failed to install (blocked storage, a dev server): the switch would
+// spin for good. Past this the call fails and the page shows its ordinary error.
+const WORKER_READY_TIMEOUT_MS = 10_000;
+
+function workerReady(): Promise<ServiceWorkerRegistration> {
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("service worker not ready")), WORKER_READY_TIMEOUT_MS),
+    ),
+  ]);
+}
+
 /**
  * Asks for permission when needed (call from a tap), subscribes this device and
  * stores the subscription. Resolves false when the learner declines.
  */
 export async function subscribeThisDevice(publicKey: string, auto: boolean): Promise<boolean> {
   if (Notification.permission !== "granted" && (await Notification.requestPermission()) !== "granted") return false;
-  const registration = await navigator.serviceWorker.ready;
+  const registration = await workerReady();
   const subscription =
     (await registration.pushManager.getSubscription()) ??
     (await registration.pushManager.subscribe({
@@ -67,11 +80,13 @@ export async function subscribeThisDevice(publicKey: string, auto: boolean): Pro
     }));
   const json = subscription.toJSON();
   if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) return false;
-  settings.value = await api.pushSubscribe({
-    endpoint: json.endpoint,
-    keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
-    auto,
-  });
+  await applySettings(
+    await api.pushSubscribe({
+      endpoint: json.endpoint,
+      keys: { p256dh: json.keys.p256dh, auth: json.keys.auth },
+      auto,
+    }),
+  );
   return true;
 }
 

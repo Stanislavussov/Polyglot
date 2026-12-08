@@ -2,6 +2,7 @@ import {
   type CardFrontFields,
   entryStageUp,
   logEvent,
+  nextSessionCard,
   orderRecordEntries,
   rateEntry,
   recordMatureIfCrossed,
@@ -14,7 +15,17 @@ import type { WebServices } from "../services.js";
 import { cardAudio, languageOrder } from "./card-audio.js";
 import { toDictionaryDetail } from "./dictionary.js";
 
-const rateSchema = z.object({ rating: z.enum(["again", "hard", "good", "easy"]) });
+// The entries this browser session has shown: the server keeps no deck between requests.
+const seenSchema = z.array(z.number().int().positive()).max(200).default([]);
+const rateSchema = z.object({ rating: z.enum(["again", "hard", "good", "easy"]), seen: seenSchema });
+const nextQuerySchema = z.object({
+  seen: z
+    .string()
+    .optional()
+    .transform((raw) => (raw ? raw.split(",").map(Number) : [])),
+});
+/** Enough rows to fill a session past words shown in several languages, as the bot's overshoot. */
+const CANDIDATES_PER_CARD = 4;
 const paramsSchema = z.object({ entryId: z.coerce.number().int().positive() });
 
 /**
@@ -47,7 +58,12 @@ function withoutSynonyms(detail: ReturnType<typeof toDictionaryDetail>): ReturnT
 }
 
 /** The answer is the saved word exactly as the dictionary shows it, as on the bot's flipped card. */
-async function toReviewCard(services: WebServices, user: User, head: SrsDueVocabularyCard, ahead: boolean) {
+async function toReviewCard(
+  services: WebServices,
+  user: User,
+  head: Pick<SrsDueVocabularyCard, "entryId">,
+  ahead: boolean,
+) {
   const entry = await services.vocabularyRepository.findById(head.entryId);
   if (!entry) return null;
   const [order, fields] = await Promise.all([
@@ -68,21 +84,29 @@ async function toReviewCard(services: WebServices, user: User, head: SrsDueVocab
 }
 
 /**
- * Stateless "next card": the deck the bot builds is due cards first, then
- * practice-ahead ones, so the head of that order is the due card or, with none
- * due, the weakest card ahead. The web keeps no session deck between requests.
+ * Stateless "next card": due cards first, then practice-ahead ones, skipping the words
+ * this session has already shown and ending after one session's worth, as the bot's deck.
  */
-async function nextCard(services: WebServices, user: User) {
+async function nextCard(services: WebServices, user: User, seen: readonly number[]) {
   const now = new Date();
-  const [due] = await services.vocabularyRepository.findDueForSrs(user.id, now, 1);
-  const [ahead] = due ? [] : await services.vocabularyRepository.findAheadForSrs(user.id, now, 1);
-  const head = due ?? ahead;
-  const dueCount = await services.vocabularyRepository.countDueForSrs(user.id, now);
-  return { card: head ? await toReviewCard(services, user, head, !due) : null, dueCount };
+  const { flashcardLimit } = await services.settings.getDictionaryConfig();
+  const candidates = (flashcardLimit + seen.length) * CANDIDATES_PER_CARD;
+  const [due, ahead, dueCount] = await Promise.all([
+    services.vocabularyRepository.findDueForSrs(user.id, now, candidates),
+    services.vocabularyRepository.findAheadForSrs(user.id, now, candidates),
+    services.vocabularyRepository.countDueForSrs(user.id, now),
+  ]);
+  const head = nextSessionCard(due, ahead, seen, flashcardLimit);
+  return { card: head ? await toReviewCard(services, user, head, head.ahead) : null, dueCount };
 }
 
 export function reviewRoutes(app: FastifyInstance, services: WebServices): void {
-  app.get("/api/review/next", async (request) => nextCard(services, request.learner));
+  app.get("/api/review/next", async (request, reply) => {
+    const query = nextQuerySchema.safeParse(request.query);
+    const seen = query.success ? seenSchema.safeParse(query.data.seen) : null;
+    if (!seen?.success) return reply.status(400).send({ code: "invalid_seen" });
+    return nextCard(services, request.learner, seen.data);
+  });
 
   // "Review this word now" from the dictionary: the card the deck would draw for it.
   app.get("/api/review/card/:entryId", async (request, reply) => {
@@ -125,6 +149,6 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
       scheduled: written.size,
       stageUp,
     });
-    return { ...(await nextCard(services, user)), stageUp };
+    return { ...(await nextCard(services, user, body.data.seen)), stageUp };
   });
 }

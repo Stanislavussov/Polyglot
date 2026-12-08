@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, GraduationCap, Languages, Sparkles } from "lucide-vue-next";
+import { BookOpen, GraduationCap, Languages, WandSparkles } from "lucide-vue-next";
 import { computed, ref, useTemplateRef } from "vue";
 import { dockSlotAt, scrubTicks } from "../lib/dock-scrub";
 import { createGestureTicker } from "../lib/gesture-ticker";
@@ -54,7 +54,7 @@ const ITEMS: readonly { page: QuickTarget; href: string; label: string; icon: ty
   { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
   { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
   { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
-  { page: "pick", href: "/learn/pick/", label: "web.learn.pick", icon: Sparkles, hue: "violet" },
+  { page: "pick", href: "/learn/pick/", label: "web.learn.pick", icon: WandSparkles, hue: "violet" },
 ];
 
 // Where the Vibration API exists a tick plays at once; on iOS it waits for a moment that counts as a gesture.

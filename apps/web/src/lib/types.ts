@@ -4,6 +4,8 @@ export interface Me {
   plan: string;
   onboarded: boolean;
   interfaceLang: string;
+  /** What the shell may offer this learner. */
+  features: { changes: boolean; progress: boolean };
 }
 
 export interface Language {
@@ -183,6 +185,9 @@ export interface EntryDetail {
   difficulty: "hard" | "normal" | "easy" | null;
   sourceUsage: TranslateResult["sourceUsage"];
   details: EntryDetailTarget[];
+  /** The saved word history, once asked; null until then. */
+  etymology: string | null;
+  etymologyEligible: boolean;
 }
 
 export type DictionarySort = "recent" | "alpha";
@@ -256,6 +261,8 @@ export interface TranslateResult {
   etymologyEligible?: boolean;
   /** Paid card actions the plan includes; the server re-checks every one. */
   features?: CardFeatures;
+  /** What can be spoken before saving; null for a sentence, absent on stored history. */
+  audio?: CardAudio | null;
 }
 
 export interface CardFeatures {

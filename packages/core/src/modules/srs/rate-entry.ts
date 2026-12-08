@@ -1,4 +1,4 @@
-import type { VocabDifficulty, VocabularyRepository } from "../../ports/vocabulary.repository.js";
+import type { EntrySrsRow, VocabDifficulty, VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import type { WordReviewRepository } from "../../ports/word-review.repository.js";
 import { scheduleCardRating } from "./cards-deck.js";
 import type { SrsRating, SrsReviewResult } from "./types.js";
@@ -47,7 +47,16 @@ export async function rescheduleEntry(
   now: Date = new Date(),
 ): Promise<Map<number, RatedRow>> {
   const rows = await vocabulary.findEntrySrsRows(userId, entryId);
-  const written = new Map<number, RatedRow>();
+  return writeSchedules(vocabulary, plannedSchedules(rows, rating, options, now));
+}
+
+function plannedSchedules(
+  rows: readonly EntrySrsRow[],
+  rating: SrsRating,
+  options: { retry?: boolean },
+  now: Date,
+): Map<number, RatedRow> {
+  const planned = new Map<number, RatedRow>();
   for (const row of rows) {
     const next = scheduleCardRating(
       // `dueDate` is unused by SM-2; `ahead` carries everything it says.
@@ -56,19 +65,30 @@ export async function rescheduleEntry(
       { ahead: isAhead(row, now), retry: options.retry },
       now,
     );
-    if (!next) continue;
-    await vocabulary.updateSrsState(row.translationId, next);
-    written.set(row.translationId, {
-      ...next,
-      previous: { interval: row.srsInterval, reviewCount: row.srsReviewCount },
-    });
+    if (next) {
+      planned.set(row.translationId, {
+        ...next,
+        previous: { interval: row.srsInterval, reviewCount: row.srsReviewCount },
+      });
+    }
   }
-  return written;
+  return planned;
+}
+
+async function writeSchedules(
+  vocabulary: RateEntryPorts["vocabulary"],
+  planned: Map<number, RatedRow>,
+): Promise<Map<number, RatedRow>> {
+  for (const [translationId, next] of planned) await vocabulary.updateSrsState(translationId, next);
+  return planned;
 }
 
 /**
  * A first rating of an entry, as every channel records it: the notification grade,
  * the schedule and the review log. Null when the entry is not the user's (or gone).
+ *
+ * A rating that moves no row (practice ahead rated good/easy) keeps the grade too:
+ * it is no evidence about the word, and it used to clear a "more often" star.
  */
 export async function rateEntry(
   ports: RateEntryPorts,
@@ -79,9 +99,15 @@ export async function rateEntry(
   options: { retry?: boolean } = {},
   now: Date = new Date(),
 ): Promise<Map<number, RatedRow> | null> {
-  const saved = await ports.vocabulary.setDifficulty(entryId, userId, DIFFICULTY_BY_RATING[rating]);
-  if (!saved) return null;
-  const written = await rescheduleEntry(ports.vocabulary, userId, entryId, rating, options, now);
+  const rows = await ports.vocabulary.findEntrySrsRows(userId, entryId);
+  const planned = plannedSchedules(rows, rating, options, now);
+  // The rows are the user's own, so a non-empty list already proves ownership.
+  const practiceOnly = rows.length > 0 && planned.size === 0 && !options.retry;
+  if (!practiceOnly) {
+    const saved = await ports.vocabulary.setDifficulty(entryId, userId, DIFFICULTY_BY_RATING[rating]);
+    if (!saved) return null;
+  }
+  const written = await writeSchedules(ports.vocabulary, planned);
   await ports.reviews.logReview(userId, entryId, sessionType);
   return written;
 }

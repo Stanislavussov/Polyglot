@@ -48,9 +48,7 @@
             <span v-if="turn.role === 'assistant'" v-html="mentorHtml(turn.content)" />
             <span v-else>{{ turn.content }}</span>
           </li>
-          <li v-if="busy === 'mentor'" class="mr-8 rounded-xl bg-surface-muted px-4 py-3 text-sm text-ink-muted" role="status">
-            {{ t("web.explore.thinking") }}
-          </li>
+          <li v-if="busy === 'mentor'" class="mr-8 rounded-xl bg-surface-muted px-4 py-3" role="status"><MonsterThinking :label="t('web.explore.thinking')" /></li>
         </ul>
         <form class="space-y-2" @submit.prevent="ask(question)">
           <label class="sr-only" for="explore-question">{{ t("web.explore.questionPlaceholder") }}</label>
@@ -87,6 +85,7 @@ import { isOwnLanguage } from "../lib/settings-store";
 import type { CardFeatures, MentorTurn, TranslateAnswer, TranslateResult } from "../lib/types";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import MonsterThinking from "./MonsterThinking.vue";
 
 const MAX_QUESTION = 1000;
 // The bot's mentor window; the server trims to it too, this keeps the request small.

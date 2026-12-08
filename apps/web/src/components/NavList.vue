@@ -26,13 +26,17 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, GraduationCap, Languages, Sparkles, TrendingUp } from "lucide-vue-next";
+import { BookOpen, Gem, GraduationCap, Languages, Settings, Sparkles, TrendingUp } from "lucide-vue-next";
+import { computed } from "vue";
 import { HUE_SOFT, HUE_SOLID } from "../lib/hues";
 import { t } from "../lib/i18n";
 import SidebarTip from "./SidebarTip.vue";
+import { me } from "../lib/me-store";
 import type { PageName } from "../lib/types";
+import type { Hue } from "../lib/hues";
 
-const props = defineProps<{ page: PageName; collapsed?: boolean }>();
+// `phone`: the drawer beside the dock, which already holds Translate, Dictionary and Review.
+const props = defineProps<{ page: PageName; collapsed?: boolean; phone?: boolean }>();
 const emit = defineEmits<{ navigate: [page: PageName] }>();
 
 const LEARN_PAGES: readonly PageName[] = ["learn", "mentor", "grammar", "expressions", "pick", "videos", "articles"];
@@ -53,11 +57,31 @@ function onClick(event: MouseEvent, target: PageName): void {
   emit("navigate", target);
 }
 
-const items = [
+interface Item {
+  page: PageName;
+  href: string;
+  label: string;
+  icon: typeof Languages;
+  hue: Hue;
+}
+
+const ALL: readonly Item[] = [
   { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
   { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
   { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
   { page: "learn", href: "/learn/", label: "web.nav.learn", icon: Sparkles, hue: "violet" },
   { page: "progress", href: "/progress/", label: "web.nav.progress", icon: TrendingUp, hue: "red" },
-] as const;
+];
+const ACCOUNT: readonly Item[] = [
+  { page: "plan", href: "/plan/", label: "web.nav.plan", icon: Gem, hue: "yellow" },
+  { page: "settings", href: "/settings/", label: "web.nav.settings", icon: Settings, hue: "blue" },
+];
+const IN_DOCK: readonly PageName[] = ["translate", "dictionary", "review"];
+
+// Progress leaves the menu while the feature is off: it only opened a page saying "not available".
+const items = computed(() =>
+  [...ALL.filter((item) => !props.phone || !IN_DOCK.includes(item.page)), ...(props.phone ? ACCOUNT : [])].filter(
+    (item) => item.page !== "progress" || me.value?.features.progress !== false,
+  ),
+);
 </script>

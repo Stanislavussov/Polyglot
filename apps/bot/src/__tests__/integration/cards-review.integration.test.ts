@@ -182,7 +182,7 @@ describe("Cards on spaced repetition (integration)", () => {
     expect(lastScreen(harness.sent).text).toContain(t("cardsDone", "en", { cards: 1, recalled: 1 }));
   });
 
-  it("C2: with nothing due the deck practises ahead, and Good leaves the schedule untouched", async () => {
+  it("C2: with nothing due the deck practises ahead, and Good leaves the schedule and the grade untouched", async () => {
     const harness = createBotHarness();
     const { telegramId, userId } = await arrangeLearner();
     const future = new Date(Date.now() + 10 * DAY_MS);
@@ -193,8 +193,8 @@ describe("Cards on spaced repetition (integration)", () => {
     expect(lastScreen(harness.sent).text).toContain(t("cardsAheadNote", "en"));
     await rate(harness, telegramId, "good", () => ahead.translationId);
 
-    const after = await srsOf(ahead.entryId);
-    expect(after).toEqual({ ...before, difficulty: "normal" });
+    // The grade too: an early Good is no evidence about the word, and it used to clear a "more often" star.
+    expect(await srsOf(ahead.entryId)).toEqual(before);
     expect(await reviewLog(ahead.entryId)).toEqual(["flashcard"]);
   });
 

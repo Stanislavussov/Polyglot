@@ -1,13 +1,19 @@
 <template>
   <section>
-    <p v-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-    <p v-else-if="!data" class="text-sm text-ink-muted" role="status">{{ t("web.common.loading") }}</p>
-    <p v-else-if="!data.enabled" class="card text-center text-ink-muted">{{ t("web.progress.off") }}</p>
+    <h1 class="page-title">{{ t("web.progress.title") }}</h1>
+    <p v-if="failed" role="alert" class="mt-6 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <!-- The page's own shapes while it loads, so the cards do not jump in under a line of text. -->
+    <div v-else-if="!data" class="mt-6 space-y-4" role="status" :aria-label="t('web.common.loading')">
+      <div class="skeleton h-5 w-2/3 rounded" />
+      <div class="card"><div class="skeleton h-16 rounded-xl" /></div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="card"><div class="skeleton h-24 rounded-xl" /></div>
+        <div class="card"><div class="skeleton h-24 rounded-xl" /></div>
+      </div>
+    </div>
+    <p v-else-if="!data.enabled" class="card mt-6 text-base text-ink-muted">{{ t("web.progress.off") }}</p>
     <template v-else>
-      <header>
-        <h1 class="page-title">{{ t("web.progress.title") }}</h1>
-        <p class="mt-3 text-base text-ink-muted">{{ data.phrase }}</p>
-      </header>
+      <p class="mt-3 text-base text-ink-muted">{{ data.phrase }}</p>
 
       <p v-if="data.recovery" role="status" class="mt-4 rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">{{ data.recovery }}</p>
       <p
@@ -43,7 +49,7 @@
       <!-- Rhythm: where the learner stands on the four momentum steps. -->
       <article class="card mt-4">
         <div class="flex items-baseline justify-between gap-3">
-          <h2 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.progress.rhythm") }}</h2>
+          <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.progress.rhythm") }}</h2>
           <span class="text-xl font-bold text-primary">{{ t(`web.progress.band.${m.band}`) }}</span>
         </div>
         <ol class="mt-4 grid grid-cols-4 gap-2">
@@ -107,9 +113,9 @@
             <span class="absolute inset-0 flex items-center justify-center text-xl font-bold">{{ Math.round(todayShare * 100) }}%</span>
           </div>
           <div class="min-w-[13rem] flex-1 space-y-2">
-            <h2 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.progress.today") }}</h2>
+            <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.progress.today") }}</h2>
             <p class="text-base font-semibold">
-              {{ ladder?.day.done ? t("web.progress.todayDone") : ladder ? t("web.progress.todayOf", ladder.day) : t("web.progress.dueCount", { count: m.due }) }}
+              {{ ladder?.day.done ? t("web.progress.todayDone") : ladder ? t("web.progress.todayOf", { reviews: ladder.day.reviews, target: ladder.day.target }) : t("web.progress.dueCount", { count: m.due }) }}
             </p>
             <a href="/review/" class="btn-primary max-w-full whitespace-normal text-center [overflow-wrap:normal]">{{ m.due > 0 ? t("web.progress.dueCount", { count: m.due }) : data.reviewLabel }}</a>
           </div>
@@ -118,7 +124,7 @@
         <!-- Path to the gift: counted months as stations, the gift at the end. -->
         <article v-if="ladder" class="card">
           <div class="flex items-baseline justify-between gap-3">
-            <h2 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.progress.path") }}</h2>
+            <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.progress.path") }}</h2>
             <span class="text-sm text-ink-muted">{{ t("web.progress.pathMonths", { count: ladder.cycleMonths, total: ladder.monthsForReward }) }}</span>
           </div>
           <ol class="mt-4 flex items-center">

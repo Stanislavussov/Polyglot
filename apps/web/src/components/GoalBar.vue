@@ -4,7 +4,7 @@
       <a href="/progress/" class="min-w-0 flex-1 truncate hover:underline" data-early-goal-text @click.prevent="emit('open')">{{ text }}</a>
       <button
         type="button"
-        class="grid size-8 shrink-0 place-items-center rounded-full hover:bg-surface"
+        class="-my-1.5 grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface"
         :aria-label="t('web.progress.barHide')"
         :title="t('web.progress.barHide')"
         @click="emit('hide')"

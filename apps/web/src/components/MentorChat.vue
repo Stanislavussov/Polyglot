@@ -38,7 +38,7 @@
     <!-- Under the box, not above it: an empty chat starts where every other translate-box mode starts. -->
     <template v-if="!boxLast">
       <p v-if="chat.current.value.turns.length === 0" class="card text-base">{{ t("web.learn.mentor.intro") }}</p>
-      <MentorTopics v-if="chat.earlier.value.length > 0" class="border-t border-line pt-4" :threads="chat.earlier.value" @open="chat.resume" />
+      <MentorTopics v-if="chat.earlier.value.length > 0" class="border-t border-line pt-4" :threads="chat.earlier.value" @open="chat.resume" @forget="chat.forget" />
     </template>
   </section>
 </template>

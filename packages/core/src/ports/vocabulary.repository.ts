@@ -222,7 +222,7 @@ export interface VocabularyRepository {
   countMatureTranslations(userId: number, minInterval: number): Promise<number>;
   /** Every active entry by its strongest live row, grouped — the input of the word-stage counts. */
   countEntriesBySrsLevel(userId: number): Promise<EntrySrsLevel[]>;
-  /** `findDueForSrs`'s predicate without materialising the cards. */
+  /** Words (entries) with at least one row matching `findDueForSrs`'s predicate. */
   countDueForSrs(userId: number, now: Date): Promise<number>;
   updateSrsState(translationId: number, state: UpdateSrsStateInput): Promise<void>;
   /** Live SRS rows of one owned entry — a rating grades the word, so every language row is rescheduled. */
