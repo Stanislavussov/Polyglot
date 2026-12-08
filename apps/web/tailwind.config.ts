@@ -37,6 +37,13 @@ const config: Config = {
           red: { DEFAULT: "var(--color-hue-red)", soft: "var(--color-hue-red-soft)" },
           fg: "var(--color-hue-fg)",
         },
+        // Sign-in buttons dressed like Google's own, which Google draws and we cannot restyle.
+        provider: {
+          DEFAULT: "var(--color-provider)",
+          line: "var(--color-provider-line)",
+          fg: "var(--color-provider-fg)",
+        },
+        brand: { telegram: "var(--color-brand-telegram)" },
         sidebar: {
           DEFAULT: "var(--color-sidebar)",
           fg: "var(--color-sidebar-fg)",

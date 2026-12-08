@@ -66,6 +66,11 @@
     @apply btn border border-primary-soft bg-surface text-primary-soft-fg hover:border-ring;
   }
 
+  /* A sign-in provider button: the twin of the one Google draws (40px pill, logo left, label centred). */
+  .provider-btn {
+    @apply relative flex h-10 w-full items-center justify-center rounded-full border border-provider-line bg-provider px-12 text-sm font-medium text-provider-fg transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100;
+  }
+
   /* The loader's pale monster right after a page title. It sits in the line, not over it, so it never overflows on phones. */
   .page-title {
     @apply inline-flex items-center gap-3 text-3xl font-extrabold;

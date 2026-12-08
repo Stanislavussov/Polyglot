@@ -17,8 +17,10 @@ interface GoogleIdentity {
       renderButton(
         parent: HTMLElement,
         options: {
-          theme?: "outline" | "filled_blue";
+          theme?: "outline" | "filled_blue" | "filled_black";
           size?: "large";
+          shape?: "rectangular" | "pill";
+          logo_alignment?: "left" | "center";
           width?: number;
           text?: "signin_with" | "continue_with";
           locale?: string;
@@ -33,7 +35,7 @@ interface Window {
   Telegram?: {
     Login: {
       auth(
-        options: { bot_id: number; request_access?: "write" },
+        options: { bot_id: number; request_access?: "write"; lang?: string },
         callback: (user: TelegramLoginUser | false) => void,
       ): void;
     };

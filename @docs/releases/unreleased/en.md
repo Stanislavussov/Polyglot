@@ -134,3 +134,4 @@
 - “Other meanings” in a card's ✨ menu now shows the word from every side — its other meanings, slang, figurative uses and how it can sound rude or affectionate — in a list that slides up, each explained in every language on your card; tap one and the card switches to it, and it shows up for many more words.
 - Switching a card to another meaning of the word is free for everyone.
 - On the Videos page you can now pick a popular podcaster, streamer or journalist in the language you're learning — or search for anything — and learn phrases from their full-length videos.
+- Signing in with Telegram now works on the first try, and the sign-in page got a cleaner look with matching Telegram and Google buttons.

@@ -109,6 +109,16 @@ its `notice` slot: above the box in the phone panel, under it in the page.
 Phones show four icon-only tabs in the bottom panel of every page: Translate, Dictionary, Review,
 Mentor (names in `aria-label`/`title`). Desktop shows neither the panel nor the tabs. The current page's tab is filled. The row hides while the keyboard is up.
 
+## Sign-in buttons (`SignInButtons`)
+
+Every place that signs in or adds a way to sign in (the login page, Settings → Ways to sign in)
+uses `SignInButtons`: Telegram first, then Google, stacked, equally wide. Google draws its own
+button (its branding rules) as a 40px pill with the logo on the left and "Continue with Google";
+our Telegram button (`.provider-btn`, `provider-*` tokens) is its exact twin, so the two read as
+one set. That 40px height is the one exception to `min-h-11`: Google's button cannot be resized.
+Brand logos (`TelegramLogo`) are the one exception to "icons come from lucide". A new provider
+gets the same `.provider-btn`, never a coloured button of its own.
+
 ## Loading inside a card
 
 A paragraph that is still loading inside a card shows `MonsterLoader inline` (a small monster
