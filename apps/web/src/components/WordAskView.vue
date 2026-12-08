@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <a href="/dictionary/" class="-my-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-muted hover:underline">
+    <a href="/dictionary/" class="-my-2 inline-flex min-h-11 items-center gap-1 text-sm text-ink-muted hover:underline" @click="back">
       <ChevronLeft class="size-4" aria-hidden="true" />{{ t("web.ask.back") }}
     </a>
 
@@ -47,7 +47,7 @@
             <span v-if="turn.role === 'assistant'" v-html="mentorHtml(turn.content)" />
             <span v-else>{{ turn.content }}</span>
           </li>
-          <li v-if="busy" class="mr-8 rounded-xl bg-surface-muted px-4 py-3 text-base text-ink-muted" role="status">{{ t("web.explore.thinking") }}</li>
+          <li v-if="busy" class="mr-8 rounded-xl bg-surface-muted px-4 py-3" role="status"><MonsterThinking :label="t('web.explore.thinking')" /></li>
         </ul>
         <div v-if="thread.length === 0" class="flex flex-wrap gap-2">
           <button v-for="key in STARTERS" :key="key" type="button" class="btn-secondary" :disabled="busy" @click="ask(t(key))">{{ t(key) }}</button>
@@ -70,11 +70,20 @@ import EtymologyFold from "./EtymologyFold.vue";
 import LangBadge from "./LangBadge.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import MonsterThinking from "./MonsterThinking.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordCard from "./word/WordCard.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
 // One tap starts a useful conversation; typing is optional.
+// Straight from the list: going back keeps its search, filters and page, which a fresh /dictionary/ dropped.
+function back(event: MouseEvent): void {
+  const from = document.referrer ? new URL(document.referrer) : null;
+  if (from?.origin !== window.location.origin || from.pathname !== "/dictionary/") return;
+  event.preventDefault();
+  window.history.back();
+}
+
 const STARTERS = ["web.ask.starterExplain", "web.ask.starterUsage", "web.ask.starterExamples"];
 
 const params = new URLSearchParams(window.location.search);

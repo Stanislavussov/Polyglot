@@ -56,6 +56,7 @@
             ref="searchInput"
             v-model="query"
             type="search"
+            maxlength="100"
             class="field min-h-12 text-ellipsis pl-10 pr-3 focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-ring"
             :placeholder="t(isDesktop ? 'web.dictionary.searchHint' : 'web.dictionary.search')"
           />
@@ -72,7 +73,7 @@
       <li v-for="chip in activeChips" :key="chip.key">
         <button
           type="button"
-          class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary-soft px-3 text-sm font-medium text-primary-soft-fg hover:opacity-80"
+          class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-soft px-3 text-sm font-medium text-primary-soft-fg hover:opacity-80"
           :aria-label="t('web.dictionary.removeFilter', { filter: chip.label })"
           @click="setFilter(chip.key, '')"
         >
@@ -80,6 +81,11 @@
         </button>
       </li>
     </ul>
+
+    <!-- Above the list: under twenty rows the learner never saw what their tap did. -->
+    <p v-if="notice" role="status" class="mt-4 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
+    <p v-if="placedMessage" role="status" class="mt-4 rounded-xl bg-surface-muted px-4 py-3 text-sm">{{ placedMessage }}</p>
+    <p v-if="actionFailed" role="alert" class="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
 
     <p v-if="failed" role="alert" class="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <div v-else-if="loading && !data" class="card mt-6"><MonsterLoader :label="t('web.common.loading')" /></div>
@@ -107,11 +113,6 @@
       />
     </ul>
 
-    <p v-if="notice" role="status" class="mt-4 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
-    <p v-if="placedMessage" role="status" class="mt-4 rounded-xl bg-surface-muted px-4 py-3 text-sm">{{ placedMessage }}</p>
-
-    <p v-if="actionFailed" role="alert" class="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-
     <EntryDetailDialog :entry-id="openId" :fallback="openItem" :audio="data?.audio ?? 'off'" @close="openId = null" />
 
     <nav v-if="data && pageCount > 1" class="mt-6 flex items-center justify-between gap-3">
@@ -133,6 +134,7 @@ import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
+import { toast } from "../lib/toast";
 import { useMainInput } from "../lib/use-main-input";
 import type { Dictionary, DictionaryFilterState, DictionaryItem, DictionaryPage, DictionarySort } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
@@ -321,6 +323,9 @@ function finalize(id: number): void {
   const page = data.value;
   if (!page?.items.some((item) => item.id === id)) return;
   data.value = { ...page, items: page.items.filter((item) => item.id !== id), total: Math.max(0, page.total - 1) };
+  // The switcher's counts are the dictionary's size: refresh them, and refill a page that ran empty.
+  void loadDictionaries();
+  if (data.value.items.length === 0 && data.value.total > 0) void load();
 }
 
 async function remove(item: DictionaryItem): Promise<void> {
@@ -362,6 +367,7 @@ async function copy(item: DictionaryItem): Promise<void> {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
+    toast(t("web.translate.copyFailed"));
     return;
   }
   copiedId.value = item.id;
@@ -387,6 +393,12 @@ async function load(): Promise<void> {
       ...filters.value,
     });
     if (id === requestId) {
+      // A page past the end (an old link, the last row of the last page removed) falls back to the last one.
+      const last = Math.max(1, Math.ceil(next.total / next.pageSize));
+      if (page.value > last) {
+        page.value = last;
+        return;
+      }
       data.value = next;
       if (scrollAfterLoad) {
         scrollAfterLoad = false;
@@ -412,9 +424,10 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 watch(query, () => {
   clearTimeout(timer);
+  // One request per search: setting the page already loads through its own watcher.
   timer = setTimeout(() => {
-    page.value = 1;
-    void load();
+    if (page.value !== 1) page.value = 1;
+    else void load();
   }, SEARCH_DEBOUNCE_MS);
 });
 
@@ -425,7 +438,10 @@ watch(filtersOpen, (open) => {
 });
 
 watch(openId, (id) => {
-  if (id === null) focusSearch(SHEET_EXIT_MS);
+  if (id !== null) return;
+  focusSearch(SHEET_EXIT_MS);
+  // A star changed in the card may move the word out of a difficulty filter; the list has to say so.
+  if (filtersActive.value) void load();
 });
 
 watch(page, () => {

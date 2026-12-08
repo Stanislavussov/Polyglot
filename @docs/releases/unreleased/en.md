@@ -149,3 +149,4 @@
 - In the translator you can now hear the word and its translations before saving, stop a slow translation, and see each word's translation in your recent list.
 - An old translation from your history can be saved again with one tap, and a failed request no longer wipes the card you were reading.
 - The translator is simpler: one box just for translating, and translating from a new language asks you only once.
+- Your dictionary keeps its list and counts up to date after you remove a word, shows messages at the top where you can see them, and "Back" from a word's questions returns you to the same search and page.

@@ -10,9 +10,7 @@
       <span v-if="turn.role === 'assistant'" v-html="mentorHtml(turn.content)" />
       <span v-else>{{ turn.content }}</span>
     </li>
-    <li v-if="busy" class="mr-8 rounded-xl bg-surface-muted px-4 py-3 text-base text-ink-muted" role="status">
-      {{ t("web.explore.thinking") }}
-    </li>
+    <li v-if="busy" class="mr-8 rounded-xl bg-surface-muted px-4 py-3" role="status"><MonsterThinking :label="t('web.explore.thinking')" /></li>
   </ul>
 </template>
 
@@ -20,6 +18,7 @@
 import { t } from "../lib/i18n";
 import { mentorHtml } from "../lib/mentor-html";
 import type { MentorTurn } from "../lib/types";
+import MonsterThinking from "./MonsterThinking.vue";
 
 defineProps<{ turns: MentorTurn[]; busy: boolean }>();
 </script>
