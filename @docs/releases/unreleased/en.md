@@ -137,3 +137,4 @@
 - Polyglot is now a real app: install it from Settings, open it instantly from your home screen even without internet, share a word to it from any app to translate it, and get a gentle “Update” button when a new version is ready.
 - Getting started on the website is calmer now: big language tiles, a step counter, a Back button, and if you reload you pick up right where you left off.
 - Tapping the Polyglot icon again now brings back the window you already have open, instead of opening one more.
+- On the website, Settings now has a Feedback form: pick what your message is about, describe it in as much detail as you like and attach a screenshot.

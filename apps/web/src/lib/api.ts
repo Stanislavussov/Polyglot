@@ -6,7 +6,7 @@ import type {
   DictionaryPage,
   DictionarySort,
   EntryDetail,
-  IssueType,
+  IssueReport,
   LoaderPhrases,
   Me,
   MentorTurn,
@@ -174,7 +174,7 @@ export const api = {
   checkout: (plan: string) => request<{ url: string }>("POST", "/plan/checkout", { plan }),
   settlePayment: (chargeId: string) => request<{ outcome: SettleOutcome }>("POST", "/plan/settle", { chargeId }),
   changes: () => request<{ notes: string[] }>("GET", "/changes"),
-  report: (type: IssueType, description: string) => request<void>("POST", "/report", { type, description }),
+  report: (report: IssueReport) => request<void>("POST", "/report", report),
   dictionaries: () => request<{ items: Dictionary[] }>("GET", "/dictionaries"),
   createDictionary: (name: string, icon: string | null) => request<Dictionary>("POST", "/dictionaries", { name, icon }),
   setDictionaryIcon: (id: number, icon: string | null) =>

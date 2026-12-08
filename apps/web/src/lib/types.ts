@@ -100,6 +100,23 @@ export interface PlanInfo {
 }
 
 export type IssueType = "bug" | "suggestion" | "other";
+export type IssueArea =
+  | "translation"
+  | "dictionary"
+  | "review"
+  | "learning"
+  | "notifications"
+  | "plan"
+  | "account"
+  | "other";
+
+export interface IssueReport {
+  type: IssueType;
+  area: IssueArea;
+  description: string;
+  /** base64 of the picture, already within the server's size limit. */
+  screenshot?: string;
+}
 
 export type SettingsPatch = Partial<Pick<Settings, "interfaceLang" | "nativeLang" | "learningLangs">>;
 
