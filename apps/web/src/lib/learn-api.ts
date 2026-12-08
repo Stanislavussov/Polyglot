@@ -81,6 +81,7 @@ export interface VideoSuggestion {
   index: number;
   title: string;
   channel: string;
+  url: string;
   flag: string | null;
 }
 

@@ -53,6 +53,26 @@
       </div>
     </article>
 
+    <section v-if="listing && listing.videos.length > 0" class="space-y-4">
+      <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.mine") }}</h2>
+      <ul class="space-y-3">
+        <VideoCard v-for="video in listing.videos" :key="video.id" :title="video.title ?? video.url" :meta="videoMeta(video)">
+          <YouTubeLink :url="video.url" />
+          <button v-if="video.status === 'completed'" type="button" class="btn-primary" @click="openVideo(video.id, 1)">{{ t("web.learn.videos.open") }}</button>
+        </VideoCard>
+      </ul>
+    </section>
+
+    <section v-else-if="listing && listing.suggestions.length > 0" class="space-y-4">
+      <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.tryThese") }}</h2>
+      <ul class="space-y-3">
+        <VideoCard v-for="suggestion in listing.suggestions" :key="`${suggestion.lang}:${suggestion.index}`" :title="suggestion.title" :meta="`${languageName(suggestion.lang)} · ${suggestion.channel}`">
+          <YouTubeLink :url="suggestion.url" />
+          <button type="button" class="btn-primary" :disabled="busy" @click="submit({ suggestion })">{{ t("web.learn.videos.creators.choose") }}</button>
+        </VideoCard>
+      </ul>
+    </section>
+
     <section v-if="listing && listing.creators.length > 0" class="space-y-4" aria-live="polite">
       <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.creators.title") }}</h2>
       <template v-if="found === null && !searching">
@@ -86,16 +106,10 @@
       <template v-if="found !== null && !searching">
         <p v-if="found.length === 0" class="card text-base">{{ t("web.learn.videos.creators.nothing") }}</p>
         <ul class="space-y-3">
-          <li v-for="video in found" :key="video.videoId" class="card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="min-w-0 space-y-1">
-              <a :href="video.url" target="_blank" rel="noopener noreferrer" class="block text-xl font-semibold hover:underline">{{ video.title }}</a>
-              <p class="text-sm text-ink-muted">{{ video.channel }} · {{ duration(video.durationSeconds) }}</p>
-            </div>
-            <div class="flex shrink-0 gap-2 self-end sm:self-auto">
-              <YouTubeLink :url="video.url" />
-              <button type="button" class="btn-primary" :disabled="busy" @click="submit({ url: video.url })">{{ t("web.learn.videos.creators.choose") }}</button>
-            </div>
-          </li>
+          <VideoCard v-for="video in found" :key="video.videoId" :title="video.title" :meta="`${video.channel} · ${duration(video.durationSeconds)}`">
+            <YouTubeLink :url="video.url" />
+            <button type="button" class="btn-primary" :disabled="busy" @click="submit({ url: video.url })">{{ t("web.learn.videos.creators.choose") }}</button>
+          </VideoCard>
         </ul>
         <div class="flex sm:justify-end">
           <button type="button" class="btn-secondary" @click="found = null">{{ t("web.learn.videos.creators.back") }}</button>
@@ -103,31 +117,6 @@
       </template>
     </section>
 
-    <section class="space-y-2">
-      <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.learn.videos.mine") }}</h2>
-      <p v-if="listing && listing.videos.length === 0" class="text-sm">{{ t("web.learn.videos.none") }}</p>
-      <ul v-if="listing" class="space-y-1">
-        <li v-for="video in listing.videos" :key="video.id" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-muted">
-          <span class="min-w-0 truncate">{{ statusIcon(video.status) }} {{ video.title }}</span>
-          <div class="flex shrink-0 gap-2">
-            <YouTubeLink :url="video.url" />
-            <button v-if="video.status === 'completed'" type="button" class="btn-secondary" @click="openVideo(video.id, 1)">
-              {{ t("web.learn.videos.open") }}
-            </button>
-          </div>
-        </li>
-      </ul>
-      <template v-if="listing && listing.videos.length === 0 && listing.suggestions.length > 0">
-        <p class="text-sm">{{ t("web.learn.videos.tryThese") }}</p>
-        <ul class="space-y-1">
-          <li v-for="suggestion in listing.suggestions" :key="`${suggestion.lang}:${suggestion.index}`">
-            <button type="button" class="min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-muted" :disabled="busy" @click="submit({ suggestion })">
-              <LangFlag :code="suggestion.lang" /> {{ suggestion.title }}
-            </button>
-          </li>
-        </ul>
-      </template>
-    </section>
   </section>
 </template>
 
@@ -139,9 +128,9 @@ import { t } from "../lib/i18n";
 import { type FoundVideo, learnApi, type VideoCreatorGroupId, type Video, type VideoPhrase, type VideoSuggestion } from "../lib/learn-api";
 import { languageName } from "../lib/settings-store";
 import AppSelect from "./AppSelect.vue";
-import LangFlag from "./LangFlag.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import VideoCard from "./VideoCard.vue";
 import YouTubeLink from "./YouTubeLink.vue";
 
 const POLL_MS = 3000;
@@ -175,8 +164,11 @@ function duration(seconds: number | null): string {
   return hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds % 60)}` : `${minutes}:${pad(seconds % 60)}`;
 }
 
-function statusIcon(status: Video["status"]): string {
-  return { completed: "✅", failed: "❌", pending: "⏳", processing: "⏳" }[status];
+function videoMeta(video: Video): string | null {
+  if (video.status === "pending" || video.status === "processing") return t("web.learn.videos.status.processing");
+  if (video.status === "failed") return t("web.learn.videos.status.failed");
+  // oEmbed gives no duration, so a link that was pasted may have none to show.
+  return video.durationSeconds ? duration(video.durationSeconds) : null;
 }
 
 function clearNotices(): void {

@@ -108,7 +108,8 @@ only for the English string is broken.
   component; do not paste it and restyle it in place.
 - **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
   free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`, a link to a
-  video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise). A new
+  video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise), a video
+  in a list is `VideoCard` (title, one meta line, actions flush right). A new
   shared component that others should reach for gets a line in this file.
 
 ## Word card kit (`apps/web/src/components/word/`)
