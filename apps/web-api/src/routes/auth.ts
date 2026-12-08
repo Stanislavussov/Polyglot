@@ -26,29 +26,41 @@ export function authRoutes(
     googleClientId: services.googleLogin ? config.googleClientId : null,
   }));
 
-  /** The Telegram widget payload, checked; the reply is already sent when this returns null. */
-  async function checkTelegram(request: FastifyRequest, reply: FastifyReply): Promise<VerifiedLogin | null> {
+  /**
+   * The Telegram widget payload, checked; the reply is already sent when this returns null.
+   * `rejectWith`: 401 on the login routes, 400 when linking, where a 401 would make the
+   * browser drop the learner's still-valid session and send them to the login page.
+   */
+  async function checkTelegram(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    rejectWith: 400 | 401,
+  ): Promise<VerifiedLogin | null> {
     const parsed = telegramLoginSchema.safeParse(request.body);
     if (!parsed.success) {
-      await reply.status(401).send({ code: "invalid_login" });
+      await reply.status(rejectWith).send({ code: "invalid_login" });
       return null;
     }
     const check = verifyTelegramLogin(parsed.data, config.botToken, now());
     if (!check.ok) {
       logEvent("web.login_rejected", { reason: check.reason }, "warn");
-      await reply.status(401).send({ code: "invalid_login" });
+      await reply.status(rejectWith).send({ code: "invalid_login" });
       return null;
     }
     return { channel: TELEGRAM_CHANNEL, externalId: String(parsed.data.id), username: parsed.data.username ?? null };
   }
 
-  async function checkGoogle(request: FastifyRequest, reply: FastifyReply): Promise<VerifiedLogin | null> {
+  async function checkGoogle(
+    request: FastifyRequest,
+    reply: FastifyReply,
+    rejectWith: 400 | 401,
+  ): Promise<VerifiedLogin | null> {
     const parsed = googleBody.safeParse(request.body);
     const login =
       parsed.success && services.googleLogin ? await services.googleLogin.verify(parsed.data.credential) : null;
     if (!login) {
       logEvent("web.login_rejected", { reason: "google" }, "warn");
-      await reply.status(401).send({ code: "invalid_login" });
+      await reply.status(rejectWith).send({ code: "invalid_login" });
     }
     return login;
   }
@@ -77,12 +89,12 @@ export function authRoutes(
   }
 
   app.post("/api/auth/telegram", loginLimit, async (request, reply) => {
-    const login = await checkTelegram(request, reply);
+    const login = await checkTelegram(request, reply, 401);
     return login ? startSession(reply, login) : reply;
   });
 
   app.post("/api/auth/google", loginLimit, async (request, reply) => {
-    const login = await checkGoogle(request, reply);
+    const login = await checkGoogle(request, reply, 401);
     return login ? startSession(reply, login) : reply;
   });
 
@@ -96,7 +108,7 @@ export function authRoutes(
     ["google", checkGoogle],
   ] as const) {
     app.post(`/api/auth/link/${method}`, loginLimit, async (request, reply) => {
-      const login = await check(request, reply);
+      const login = await check(request, reply, 400);
       if (!login) return reply;
       const outcome = await accounts.link(request.learner.id, login);
       logEvent("web.method_linked", { userId: request.learner.id, method, outcome });

@@ -3,7 +3,7 @@
     <!-- One column on phones: side by side, the big title and the count both wrapped into ragged halves. -->
     <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
       <h1 class="page-title">{{ t("web.review.title") }}</h1>
-      <p v-if="state" class="text-sm text-ink-muted">{{ t("web.review.due", { count: state.dueCount }) }}</p>
+      <p v-if="state && state.dueCount > 0" class="text-sm text-ink-muted">{{ t("web.review.due", { count: state.dueCount }) }}</p>
     </div>
 
     <div v-if="removed" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-muted px-4 py-3 text-sm" role="status">
@@ -13,9 +13,23 @@
       </button>
     </div>
 
-    <p v-if="failed" role="alert" class="mt-6 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <div v-if="failed" role="alert" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+      <span>{{ t("web.common.error") }}</span>
+      <button type="button" class="btn-secondary" :disabled="busy" @click="retry">{{ t("web.common.retry") }}</button>
+    </div>
     <div v-else-if="!state" class="card mt-6"><MonsterLoader :label="t('web.common.loading')" /></div>
-    <p v-else-if="!card" class="card mt-6 text-center text-ink-muted">{{ t("web.review.empty") }}</p>
+    <!-- Nothing shown yet and nothing to show: the learner has no words, so the way forward is saving one. -->
+    <div v-else-if="!card && seen.length === 0" class="card mt-6 space-y-4">
+      <p class="text-base text-ink-muted">{{ t("web.review.empty") }}</p>
+      <a class="btn-primary" href="/translate/">{{ t("web.review.emptyAction") }}</a>
+    </div>
+    <div v-else-if="!card" class="card mt-6 space-y-4" role="status">
+      <p class="text-xl font-semibold">{{ t("web.review.done") }}</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn-primary" :disabled="busy" @click="anotherRound">{{ t("web.review.doneMore") }}</button>
+        <a class="btn-secondary" href="/dictionary/">{{ t("web.review.doneDictionary") }}</a>
+      </div>
+    </div>
 
     <article v-else :key="cardSeq" class="card mt-6 space-y-5" aria-live="polite">
       <header class="space-y-3">
@@ -37,7 +51,7 @@
             </template>
           </WordHeadline>
           <PopoverRoot :open="frontOpen" @update:open="setFrontPanel">
-            <PopoverTrigger class="btn-secondary shrink-0 !px-3" :aria-label="t('web.review.frontSettings')" :title="t('web.review.frontSettings')">
+            <PopoverTrigger class="btn-icon" :aria-label="t('web.review.frontSettings')" :title="t('web.review.frontSettings')">
               <Settings2 class="size-4" aria-hidden="true" />
             </PopoverTrigger>
             <PopoverPortal>
@@ -164,12 +178,12 @@ import WordHeadline from "./word/WordHeadline.vue";
 import LangBadge from "./LangBadge.vue";
 import { Eye, Lightbulb, Settings2, Trash2, Undo2 } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { splitAnswer } from "../lib/card-order";
-import { languageName, settings } from "../lib/settings-store";
+import { settings } from "../lib/settings-store";
 import type { CardFrontFields, Rating, ReviewState } from "../lib/types";
 import ExampleList from "./ExampleList.vue";
 import MonsterLoader from "./MonsterLoader.vue";
@@ -197,6 +211,12 @@ const picked = ref(false);
 const notice = ref<string | null>(null);
 // The bot's fc:del / fc:undo: the word leaves the dictionary, the deck goes on, one tap brings it back.
 const removed = ref<{ entryId: number; word: string } | null>(null);
+// Words this session already showed: the server keeps no deck, so it needs them to move on and to end.
+const seen = ref<number[]>([]);
+
+function markSeen(entryId: number): void {
+  if (!seen.value.includes(entryId)) seen.value = [...seen.value, entryId];
+}
 
 // The bot's card-settings toggles, on the card itself: a change redraws this card's front in place.
 const frontFieldKeys = ["hint", "synonyms", "example"] as const satisfies readonly (keyof CardFrontFields)[];
@@ -276,9 +296,9 @@ async function rate(rating: Rating): Promise<void> {
   haptic("tap");
   try {
     await show(
-      api.rate(current.entryId, rating).catch((error: unknown) => {
+      api.rate(current.entryId, rating, seenWith(current.entryId)).catch((error: unknown) => {
         // The word was deleted elsewhere (e.g. in the bot): skip to the next card instead of failing.
-        if (error instanceof ApiError && error.status === 404) return api.reviewNext();
+        if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value);
         throw error;
       }),
     );
@@ -302,7 +322,7 @@ async function remove(): Promise<void> {
       },
     );
     removed.value = wasRemoved ? { entryId: current.entryId, word: current.front.headword } : null;
-    await show(api.reviewNext());
+    await show(api.reviewNext(seenWith(current.entryId)));
   } catch {
     failed.value = true;
   } finally {
@@ -328,14 +348,61 @@ async function undo(): Promise<void> {
 // "Review this word" from the dictionary opens with that card; a deleted or unreviewable word falls back to the deck.
 function requestedCard(): Promise<ReviewState> {
   const entryId = Number(new URLSearchParams(window.location.search).get("entry"));
-  if (!Number.isInteger(entryId) || entryId <= 0) return api.reviewNext();
+  if (!Number.isInteger(entryId) || entryId <= 0) return api.reviewNext(seen.value);
   return api.reviewCard(entryId).catch((error: unknown) => {
-    if (error instanceof ApiError && error.status === 404) return api.reviewNext();
+    if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value);
     throw error;
   });
 }
 
+function seenWith(entryId: number): number[] {
+  markSeen(entryId);
+  return seen.value;
+}
+
+async function retry(): Promise<void> {
+  if (busy.value) return;
+  busy.value = true;
+  try {
+    await show(state.value ? api.reviewNext(seen.value) : requestedCard());
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function anotherRound(): Promise<void> {
+  if (busy.value) return;
+  seen.value = [];
+  busy.value = true;
+  try {
+    await show(api.reviewNext([]));
+  } finally {
+    busy.value = false;
+  }
+}
+
+// Space reveals, 1–4 rate: a keyboard session needs no mouse. Typing in a field or an open panel wins.
+function onKey(event: KeyboardEvent): void {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || frontOpen.value) return;
+  const target = event.target as HTMLElement | null;
+  if (target?.closest("input, textarea, select, button, a, [contenteditable]")) return;
+  if (!card.value || busy.value) return;
+  if (!revealed.value && (event.key === " " || event.key === "Enter")) {
+    event.preventDefault();
+    revealed.value = true;
+    return;
+  }
+  const rating = revealed.value ? ratings[Number(event.key) - 1] : undefined;
+  if (rating) {
+    event.preventDefault();
+    void rate(rating.value);
+  }
+}
+
+onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
+
 onMounted(async () => {
+  window.addEventListener("keydown", onKey);
   const requested = new URLSearchParams(window.location.search).has("entry");
   await show(requestedCard());
   // Only the first card is the picked word; the card after a rating is the normal deck.

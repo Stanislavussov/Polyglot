@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadThreads, newThread, saveThread } from "./mentor-threads";
+import { forgetThread, loadThreads, newThread, saveThread } from "./mentor-threads";
 
 function memoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -33,6 +33,15 @@ describe("mentor threads (browser-held)", () => {
 
     expect(threads.map((thread) => thread.title)).toEqual(["one", "two"]);
     expect(loadThreads()).toEqual(threads);
+  });
+
+  it("forgets one thread for good, leaving the others in order", () => {
+    const first = newThread("first");
+    const second = newThread("second");
+    const kept = saveThread(saveThread([], first), second);
+    const left = forgetThread(kept, first.id);
+    expect(left.map((thread) => thread.id)).toEqual([second.id]);
+    expect(loadThreads().map((thread) => thread.id)).toEqual([second.id]);
   });
 
   it("reads broken storage as no history", () => {

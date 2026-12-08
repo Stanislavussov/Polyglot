@@ -87,9 +87,20 @@
     @apply inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent;
   }
 
-  /* Round icon chip at the end of a pill button. */
+  /* Round icon chip at the end of a primary button. It inverts the button's own colours: the old
+     lavender chip sat on the blue button at about 1.1:1 and dissolved into it. */
   .btn-chip {
-    @apply -my-1 -mr-3 grid size-8 shrink-0 place-items-center rounded-full bg-accent text-accent-fg;
+    @apply -my-1 -mr-3 grid size-8 shrink-0 place-items-center rounded-full bg-primary-fg text-primary;
+  }
+
+  /* A round icon-only button beside a headword: the speaker and the card settings share it so they match. */
+  .btn-icon {
+    @apply relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-primary-soft bg-surface text-primary transition duration-200 hover:-translate-y-0.5 hover:border-ring disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  /* The circle must fit the headword's 36px line; the invisible ring keeps the 44px tap target. */
+  .btn-icon::after {
+    @apply absolute -inset-1 rounded-full content-[''];
   }
 
   /* Background shapes from the Figma hero: blurred leaf circles, thin rings and lime dots. */

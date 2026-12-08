@@ -6,7 +6,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { TranslateOutput } from "@polyglot/core";
 
-const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+// As long as a card can sit in the device's history: a day made Save fail on last week's words.
+const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export interface SavePayload {
   userId: number;

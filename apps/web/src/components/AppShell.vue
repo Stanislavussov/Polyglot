@@ -1,7 +1,9 @@
 <template>
   <ShellSkeleton v-if="!ready" :label="t('web.common.loading')" :placeholder="page === 'translate' ? '…' : undefined" />
   <div v-else class="flex min-h-dvh flex-col md:flex-row">
+    <!-- Onboarding shows no way out: the menu let learners skip into a translator with no languages. -->
     <aside
+      v-if="!onboarding"
       class="app-sidebar relative hidden shrink-0 flex-col bg-sidebar md:sticky md:top-0 md:flex md:h-screen"
       :class="{ 'is-dragging': dragging }"
     >
@@ -39,6 +41,7 @@
       <span class="flex items-center gap-2 pl-1 text-xl font-display font-extrabold tracking-tight"><img src="/favicon.svg" alt="" class="size-7 rounded-lg" /> Polyglot Monster</span>
       <!-- On the right, as in DeepL: the logo leads, the menu waits under the right thumb. -->
       <button
+        v-if="!onboarding"
         type="button"
         class="ml-auto grid size-11 place-items-center rounded-full hover:bg-sidebar-hover"
         :aria-label="t('web.nav.openMenu')"
@@ -48,7 +51,7 @@
       </button>
     </header>
 
-    <DialogRoot v-model:open="drawerOpen">
+    <DialogRoot v-if="!onboarding" v-model:open="drawerOpen">
       <DialogPortal>
         <DialogOverlay class="fixed inset-0 z-40 bg-scrim opacity-50 md:hidden" />
         <DialogContent
@@ -65,7 +68,8 @@
               <X class="size-5" aria-hidden="true" />
             </DialogClose>
           </div>
-          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" /></div>
+          <!-- The dock already holds the everyday pages: the drawer adds only what it lacks, account pages included. -->
+          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" phone @navigate="navigate" /></div>
           <UserMenu :active="page === 'settings' || page === 'plan'" @navigate="navigate" />
         </DialogContent>
       </DialogPortal>
@@ -105,7 +109,7 @@
         </div>
         <p v-else role="status" class="flex items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
           <span class="min-w-0 flex-1">{{ t("web.push.switched") }}</span>
-          <button type="button" class="grid size-8 shrink-0 place-items-center rounded-full hover:bg-surface" :aria-label="t('web.push.noticeClose')" @click="pushSwitched = false">
+          <button type="button" class="-my-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface" :aria-label="t('web.push.noticeClose')" @click="pushSwitched = false">
             <X class="size-4" aria-hidden="true" />
           </button>
         </p>
@@ -119,7 +123,7 @@
         <component :is="content" :key="page" />
       </div>
     </main>
-    <MobileDock :page="page" @navigate="navigate" />
+    <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
   </div>
   <AppToast />
 </template>
@@ -129,6 +133,7 @@ import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, Di
 import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
+import { loadMe } from "../lib/me-store";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { navigationStep } from "../lib/navigation";
 import { t } from "../lib/i18n";
@@ -211,31 +216,37 @@ const PAGE_PATH: Record<PageName, string> = {
   articles: "/learn/articles/",
   ask: "/dictionary/ask/",
 };
+// Message keys: a tab title in English sat next to a page in the learner's language.
 const PAGE_TITLE: Record<PageName, string> = {
-  translate: "Translate",
-  dictionary: "Dictionary",
-  review: "Review",
-  progress: "Progress",
-  settings: "Settings",
-  welcome: "Welcome",
-  plan: "Plan",
-  learn: "Learn",
-  mentor: "Mentor",
-  grammar: "Grammar check",
-  expressions: "Expressions",
-  pick: "Pick words",
-  videos: "Videos",
-  articles: "Articles",
-  ask: "Ask",
+  translate: "web.nav.translate",
+  dictionary: "web.nav.dictionary",
+  review: "web.nav.review",
+  progress: "web.nav.progress",
+  settings: "web.nav.settings",
+  welcome: "web.welcome.title",
+  plan: "web.plan.title",
+  learn: "web.nav.learn",
+  mentor: "web.learn.mentor",
+  grammar: "web.learn.grammar",
+  expressions: "web.learn.expressions",
+  pick: "web.learn.pick",
+  videos: "web.learn.videos",
+  articles: "web.learn.articles",
+  ask: "web.nav.dictionary",
 };
+
+function setTitle(target: PageName): void {
+  document.title = `${t(PAGE_TITLE[target])} — Polyglot Monster`;
+}
 
 // Each page is its own Astro document; switching views in place keeps the menu from re-rendering on every click.
 const page = ref<PageName>(props.page);
 const content = computed(() => views[page.value]);
+const onboarding = computed(() => page.value === "welcome");
 
 function show(target: PageName): void {
   page.value = target;
-  document.title = `${PAGE_TITLE[target]} — Polyglot Monster`;
+  setTitle(target);
   drawerOpen.value = false;
 }
 
@@ -281,13 +292,14 @@ onMounted(async () => {
   }
   // A learner who never finished the bot's onboarding gets the same first steps here.
   if (props.page !== "welcome") {
-    const me = await api.me().catch(() => null);
-    if (me && !me.onboarded) {
+    const learner = await loadMe();
+    if (learner && !learner.onboarded) {
       window.location.replace("/welcome/");
       return;
     }
   }
   ready.value = true;
+  setTitle(page.value);
   void registerServiceWorker();
   void autoSwitchToApp();
 });

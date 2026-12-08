@@ -1,6 +1,6 @@
 <template>
   <section class="flex flex-1 flex-col gap-4">
-    <BackLink href="/dictionary/" :label="t('web.ask.back')" />
+    <BackLink href="/dictionary/" :label="t('web.ask.back')" @click="back" />
 
     <p v-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <div v-else-if="!entry" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
@@ -58,11 +58,20 @@ import LangBadge from "./LangBadge.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MentorTurns from "./MentorTurns.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import MonsterThinking from "./MonsterThinking.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordCard from "./word/WordCard.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
 // One tap starts a useful conversation; typing is optional.
+// Straight from the list: going back keeps its search, filters and page, which a fresh /dictionary/ dropped.
+function back(event: MouseEvent): void {
+  const from = document.referrer ? new URL(document.referrer) : null;
+  if (from?.origin !== window.location.origin || from.pathname !== "/dictionary/") return;
+  event.preventDefault();
+  window.history.back();
+}
+
 const STARTERS = ["web.ask.starterExplain", "web.ask.starterUsage", "web.ask.starterExamples"];
 
 const params = new URLSearchParams(window.location.search);

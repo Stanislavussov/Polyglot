@@ -3,7 +3,7 @@ import { ApiError } from "./api";
 import { haptic } from "./haptics";
 import { t } from "./i18n";
 import { learnApi } from "./learn-api";
-import { loadThreads, type MentorThread, newThread, saveThread } from "./mentor-threads";
+import { forgetThread, loadThreads, type MentorThread, newThread, saveThread } from "./mentor-threads";
 
 export const MAX_MENTOR_QUESTION = 1000;
 // The bot's mentor window; the server trims to it too, this keeps the request small.
@@ -32,6 +32,10 @@ export function useMentorChat() {
   function resume(thread: MentorThread): void {
     current.value = { ...thread, turns: [...thread.turns] };
     resetNotices();
+  }
+
+  function forget(thread: MentorThread): void {
+    threads.value = forgetThread(threads.value, thread.id);
   }
 
   /** True when the mentor answered, so the caller can clear its box. */
@@ -69,5 +73,5 @@ export function useMentorChat() {
     }
   }
 
-  return { threads, current, earlier, busy, lockedHint, limit, errorText, ask, startNew, resume, resetNotices };
+  return { threads, current, earlier, busy, lockedHint, limit, errorText, ask, startNew, resume, forget, resetNotices };
 }

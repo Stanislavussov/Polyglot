@@ -156,8 +156,8 @@ right-handed thumb. A destructive action goes last, so it is the first to fold a
 Every free-text box (translate, asking about a word, the mentor, the grammar check) is a
 `ComposerCard`, shaped like a chat app's: one rounded box that grows with the text, icon tools
 on the left (`tools` slot), Clear, and a round send button on the right; Enter sends. It always sits in
-the page flow, never docked to the keyboard. Errors, limits and questions about what was typed go in
-its `notice` slot, under the box.
+the page flow, never docked to the keyboard. A long request offers Stop in the send button's place
+(`cancellable`). Errors, limits and questions about what was typed go in its `notice` slot, under the box.
 
 The translate page's box has three modes (translate, mentor, check — `ModeMenu`). All three share one
 frame in `TranslateView`: an action row (`min-h-11`: history on phones, "New topic" for the mentor),
@@ -166,8 +166,11 @@ mode changes; the visual audit checks this.
 
 ## Quick buttons (`QuickNav`)
 
-Phones show four icon-only tabs in the bottom panel of every page: Translate, Dictionary, Review,
-Mentor (names in `aria-label`/`title`). Desktop shows neither the panel nor the tabs. The current page's tab is filled. The row hides while the keyboard is up.
+Phones show four icon-only tabs in the bottom panel (`MobileDock`) of every page: Translate,
+Dictionary, Review, Pick words (names in `aria-label`/`title`). The current page's tab is filled.
+The phone drawer holds only what the dock lacks — Learn, Progress, Plan, Settings — never a
+second copy of a tab. Desktop shows neither the panel nor the tabs. Every tab and menu item has
+its own icon: two places never share one.
 
 ## Sign-in buttons (`SignInButtons`)
 

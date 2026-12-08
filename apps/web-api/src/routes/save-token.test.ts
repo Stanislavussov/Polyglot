@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { signSaveToken, verifySaveToken } from "./save-token.js";
 
 const SECRET = "test-secret-test-secret-test-secret";
+const DAY_MS = 24 * 60 * 60 * 1000;
 const payload = { userId: 7, inputType: "word" as const, output: { original: "hello" } as TranslateOutput };
 
 describe("save token", () => {
@@ -18,6 +19,11 @@ describe("save token", () => {
     expect(verifySaveToken(SECRET, `${forged}.${mac}`, 2000)).toBeNull();
     expect(verifySaveToken(`${SECRET}x`, token, 2000)).toBeNull();
     expect(verifySaveToken(SECRET, `${body}`, 2000)).toBeNull();
-    expect(verifySaveToken(SECRET, token, 1000 + 25 * 60 * 60 * 1000)).toBeNull();
+    expect(verifySaveToken(SECRET, token, 1000 + 31 * DAY_MS)).toBeNull();
+  });
+
+  // History keeps the signed card on the device: a word reopened next week must still save.
+  it("still saves a card reopened from history a week later", () => {
+    expect(verifySaveToken(SECRET, signSaveToken(SECRET, payload, 1000), 1000 + 7 * DAY_MS)).toEqual(payload);
   });
 });

@@ -14,7 +14,7 @@
 
     <article v-if="pending" class="card space-y-3">
       <h2 class="font-semibold">{{ pending.video.title }}</h2>
-      <p class="text-sm text-ink-muted">
+      <p v-if="pending.video.durationSeconds || pending.limit !== null" class="text-sm text-ink-muted">
         {{ t("web.learn.videos.duration") }}: {{ duration(pending.video.durationSeconds) }}
         <template v-if="pending.limit !== null"> · {{ t("web.learn.videos.remaining") }}: {{ pending.remaining }}/{{ pending.limit }}</template>
       </p>
@@ -24,7 +24,10 @@
       </div>
     </article>
 
-    <p v-if="processing" class="card text-sm" role="status">{{ t("web.learn.videos.processing") }}</p>
+    <p v-if="processing" class="card flex items-center gap-2 text-sm" role="status">
+      <Loader2 class="size-4 animate-spin" aria-hidden="true" />{{ t("web.learn.videos.processing") }}
+    </p>
+    <p v-else-if="gaveUp" class="card text-sm" role="status">{{ t("web.learn.stillWorking") }}</p>
 
     <article v-if="open" class="card space-y-3" aria-live="polite">
       <h2 class="font-semibold">
@@ -45,11 +48,11 @@
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" class="btn-secondary" :disabled="open.phrases.every((p) => p.saved)" @click="saveAll">{{ t("web.learn.videos.saveAll") }}</button>
         <template v-if="open.totalPages > 1">
-          <button type="button" class="btn-secondary" :disabled="open.page <= 1" :aria-label="t('web.dictionary.previous')" @click="openVideo(open.video.id, open.page - 1)">
+          <button type="button" class="btn-secondary min-w-11 px-0" :disabled="open.page <= 1" :aria-label="t('web.dictionary.previous')" @click="openVideo(open.video.id, open.page - 1)">
             <ChevronLeft class="size-4" aria-hidden="true" />
           </button>
           <span class="text-sm">{{ t("web.learn.videos.page", { page: open.page, total: open.totalPages }) }}</span>
-          <button type="button" class="btn-secondary" :disabled="open.page >= open.totalPages" :aria-label="t('web.dictionary.next')" @click="openVideo(open.video.id, open.page + 1)">
+          <button type="button" class="btn-secondary min-w-11 px-0" :disabled="open.page >= open.totalPages" :aria-label="t('web.dictionary.next')" @click="openVideo(open.video.id, open.page + 1)">
             <ChevronRight class="size-4" aria-hidden="true" />
           </button>
         </template>
@@ -107,17 +110,27 @@
     <div v-if="!listing" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
     <section v-else class="space-y-2">
       <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.learn.videos.mine") }}</h2>
-      <p v-if="listing.videos.length === 0" class="text-sm">{{ t("web.learn.videos.none") }}</p>
-      <ul class="space-y-1">
+      <p v-if="listing && listing.videos.length === 0" class="text-sm">{{ t("web.learn.videos.none") }}</p>
+      <ul v-if="listing" class="space-y-1">
         <LibraryRow
           v-for="video in listing.videos"
           :key="video.id"
           :status="video.status"
           :title="video.title ?? video.url"
           @open="openVideo(video.id, 1)"
+          @resume="resume(video)"
         />
       </ul>
-      <template v-if="listing.videos.length === 0 && listing.suggestions.length > 0">
+      <nav v-if="listing && listing.totalPages > 1" class="flex items-center justify-between gap-3 pt-2">
+        <button type="button" class="btn-secondary min-w-11 px-0" :disabled="listing.page <= 1" :aria-label="t('web.dictionary.previous')" @click="showPage(listing.page - 1)">
+          <ChevronLeft class="size-4" aria-hidden="true" />
+        </button>
+        <span class="text-sm text-ink-muted">{{ t("web.learn.videos.page", { page: listing.page, total: listing.totalPages }) }}</span>
+        <button type="button" class="btn-secondary min-w-11 px-0" :disabled="listing.page >= listing.totalPages" :aria-label="t('web.dictionary.next')" @click="showPage(listing.page + 1)">
+          <ChevronRight class="size-4" aria-hidden="true" />
+        </button>
+      </nav>
+      <template v-if="listing && listing.videos.length === 0 && listing.suggestions.length > 0">
         <p class="text-sm">{{ t("web.learn.videos.tryThese") }}</p>
         <ul class="space-y-1">
           <li v-for="suggestion in listing.suggestions" :key="`${suggestion.lang}:${suggestion.index}`">
@@ -134,7 +147,7 @@
 <script setup lang="ts">
 import BackLink from "./BackLink.vue";
 import LibraryRow from "./LibraryRow.vue";
-import { ChevronLeft, ChevronRight, Gamepad2, Mic, Newspaper } from "lucide-vue-next";
+import { ChevronLeft, ChevronRight, Gamepad2, Loader2, Mic, Newspaper } from "lucide-vue-next";
 import { type Component, computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
@@ -144,8 +157,11 @@ import AppSelect from "./AppSelect.vue";
 import LangFlag from "./LangFlag.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import { pollLoop } from "../lib/poll-loop";
 
 const POLL_MS = 3000;
+// About ten minutes: past that the job is stuck or slow, and the page stops asking until the next visit.
+const MAX_POLLS = 200;
 
 type Listing = Awaited<ReturnType<typeof learnApi.videos>>;
 type Opened = Awaited<ReturnType<typeof learnApi.video>>;
@@ -166,7 +182,7 @@ const GROUP_ICONS: Record<VideoCreatorGroupId, Component> = { talk: Mic, streame
 const found = ref<FoundVideo[] | null>(null);
 const searching = ref(false);
 const searchErrorKey = ref<string | null>(null);
-let poll: ReturnType<typeof setTimeout> | undefined;
+const gaveUp = ref(false);
 
 function duration(seconds: number | null): string {
   if (!seconds) return "—";
@@ -196,10 +212,23 @@ function showError(err: unknown): void {
   errorKey.value = (err instanceof ApiError && err.code && ERRORS[err.code]) || "web.common.error";
 }
 
-async function refresh(): Promise<void> {
-  listing.value = await learnApi.videos(1);
+async function refresh(page = listing.value?.page ?? 1): Promise<void> {
+  listing.value = await learnApi.videos(page);
+  if (listing.value.videos.some((video) => video.status === "processing")) watchProcessing();
   const langs = listing.value.creators.map((entry) => entry.lang);
   if (!creatorLang.value || !langs.includes(creatorLang.value)) creatorLang.value = langs[0];
+}
+
+async function showPage(page: number): Promise<void> {
+  await refresh(page).catch(() => {
+    errorKey.value = "web.common.error";
+  });
+}
+
+function resume(video: Video): void {
+  clearNotices();
+  open.value = null;
+  pending.value = { video, remaining: null, limit: null };
 }
 
 async function search(by: { creator: string } | { q: string }): Promise<void> {
@@ -241,7 +270,8 @@ async function confirm(): Promise<void> {
     pending.value = null;
     url.value = "";
     processing.value = video.id;
-    schedulePoll();
+    await refresh(1);
+    watchProcessing();
   } catch (err) {
     showError(err);
   } finally {
@@ -255,28 +285,37 @@ async function cancel(): Promise<void> {
   if (video) await learnApi.cancelVideo(video.id).catch(() => undefined);
 }
 
-function schedulePoll(): void {
-  clearTimeout(poll);
-  poll = setTimeout(async () => {
-    const id = processing.value;
-    if (id === null) return;
-    try {
-      const state = await learnApi.video(id, 1);
-      if (state.video.status === "completed") {
-        processing.value = null;
-        open.value = state;
-        await refresh();
-      } else if (state.video.status === "failed") {
-        processing.value = null;
-        errorKey.value = "web.learn.videos.failed";
-        await refresh();
-      } else {
-        schedulePoll();
-      }
-    } catch {
-      schedulePoll();
+// The list is what is polled, so rows started on another visit or in the bot also turn done on their own.
+const poll = pollLoop(
+  async () => {
+    await refresh();
+    const watched = processing.value;
+    const row = listing.value?.videos.find((video) => video.id === watched);
+    if (watched !== null && row && row.status !== "processing") {
+      processing.value = null;
+      if (row.status === "completed") await openVideo(row.id, 1);
+      else errorKey.value = "web.learn.videos.failed";
     }
-  }, POLL_MS);
+    polling = listing.value?.videos.some((video) => video.status === "processing") ?? false;
+    return polling;
+  },
+  {
+    intervalMs: POLL_MS,
+    maxTries: MAX_POLLS,
+    onGiveUp: () => {
+      polling = false;
+      processing.value = null;
+      gaveUp.value = true;
+    },
+  },
+);
+let polling = false;
+
+function watchProcessing(): void {
+  if (polling) return;
+  polling = true;
+  gaveUp.value = false;
+  poll.start();
 }
 
 async function openVideo(id: number, page: number): Promise<void> {
@@ -313,5 +352,5 @@ onMounted(() => {
     errorKey.value = "web.common.error";
   });
 });
-onBeforeUnmount(() => clearTimeout(poll));
+onBeforeUnmount(() => poll.stop());
 </script>
