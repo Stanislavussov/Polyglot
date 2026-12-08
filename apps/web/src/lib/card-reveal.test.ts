@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { showsTranslation } from "./card-reveal";
+import { cardPieces, showsTranslation } from "./card-reveal";
+import type { TranslateTarget } from "./types";
 
-const target = (text: string) => ({
+const target = (text: string): TranslateTarget => ({
   lang: "cs",
   text,
   expressionType: null,
@@ -22,5 +23,35 @@ describe("showsTranslation", () => {
   it("is ready once the first translation or the meaning arrives", () => {
     expect(showsTranslation({ translations: [target("ahoj")], nativeMeaning: null })).toBe(true);
     expect(showsTranslation({ translations: [], nativeMeaning: "приветствие" })).toBe(true);
+  });
+});
+
+describe("cardPieces", () => {
+  const card = (translations: TranslateTarget[], nativeMeaning: string | null = null) => ({
+    translations,
+    nativeMeaning,
+    sourceUsage: null,
+    correction: null,
+  });
+
+  it("counts nothing on a card with only its header", () => {
+    expect(cardPieces(card([target(" ")]))).toBe(0);
+  });
+
+  it("grows with every piece that lands, so each one can tick", () => {
+    const one = cardPieces(card([target("ahoj")]));
+    const two = cardPieces(card([target("ahoj"), target("hallo")]));
+    const withExample = cardPieces(
+      card([{ ...target("ahoj"), examples: [{ context: "", target: "Ahoj!", native: "Hi!" }] }, target("hallo")]),
+    );
+    const withMeaning = cardPieces(card([target("ahoj"), target("hallo")], "приветствие"));
+    expect(one).toBe(1);
+    expect(two).toBeGreaterThan(one);
+    expect(withExample).toBeGreaterThan(two);
+    expect(withMeaning).toBeGreaterThan(two);
+  });
+
+  it("does not grow when the same piece is sent again", () => {
+    expect(cardPieces(card([target("ahoj")]))).toBe(cardPieces(card([target("ahoj")])));
   });
 });
