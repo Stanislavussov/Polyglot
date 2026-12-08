@@ -11,7 +11,7 @@
       :busy="busy"
       @submit="check"
     >
-      <template #tools><slot name="tools" :busy="busy" /></template>
+      <template #tools="{ voiceBusy }"><slot name="tools" :busy="busy || voiceBusy" /></template>
       <template #notice>
         <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
         <p v-else-if="errorText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ errorText }}</p>

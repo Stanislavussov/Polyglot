@@ -48,33 +48,10 @@
         :submit-label="t('web.translate.submit')"
         :max-length="MAX_LENGTH"
         :busy="busy"
-        :voice="recording ? 'recording' : transcribing ? 'processing' : null"
         @submit="submit()"
-        @voice-send="finishRecording(true)"
       >
-        <template #tools>
-          <ModeMenu :model-value="mode" :disabled="busy || recording || transcribing" @update:model-value="setMode" @chosen="focusInput()" />
-          <!-- Idle: the mic. Recording: Stop puts the words into the box to check first; the send button sends at once. -->
-          <button
-            v-if="voiceAvailable"
-            type="button"
-            class="grid size-11 shrink-0 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-            :class="recording ? 'bg-surface-muted text-ink hover:bg-primary-soft' : 'text-ink-muted hover:bg-surface-muted hover:text-ink'"
-            :aria-label="recording ? t('web.voice.stop') : t('web.voice.record')"
-            :title="recording ? t('web.voice.stop') : t('web.voice.record')"
-            :disabled="busy || transcribing"
-            @mousedown.prevent
-            @click="recording ? finishRecording(false) : startRecording()"
-          >
-            <Square v-if="recording" class="size-5" fill="currentColor" aria-hidden="true" /><Mic v-else class="size-5" aria-hidden="true" />
-          </button>
-        </template>
-        <template #voice>
-          <VoiceWave
-            :level="voiceLevel"
-            :processing="transcribing"
-            :label="transcribing ? t('web.voice.processing') : t('web.voice.listening')"
-          />
+        <template #tools="{ voiceBusy }">
+          <ModeMenu :model-value="mode" :disabled="busy || voiceBusy" @update:model-value="setMode" @chosen="focusInput()" />
         </template>
         <template #notice>
           <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
@@ -342,7 +319,7 @@ import SaveToggle from "./word/SaveToggle.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { BookmarkPlus, History, Mic, RefreshCw, Sparkles, Square, TriangleAlert } from "lucide-vue-next";
+import { BookmarkPlus, History, RefreshCw, Sparkles, TriangleAlert } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -351,7 +328,7 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "reka-ui";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { usePhoneLayout } from "../lib/mobile-dock";
 import { haptic } from "../lib/haptics";
 import { useLoaderText } from "../lib/use-loader-text";
@@ -365,14 +342,12 @@ import { isOwnLanguage, languageName, saveSettings, settings } from "../lib/sett
 import { cardPieces, showsTranslation } from "../lib/card-reveal";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import type { Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
-import { startWavRecording, type WavRecording } from "../lib/wav-recorder";
 import { type BarAction, MENU } from "../lib/action-bar";
 import { SAVE_BTN, type SaveState } from "../lib/save-button";
 import ActionMenuItem from "./ActionMenuItem.vue";
 import CardExplore from "./CardExplore.vue";
 import CardSensesSheet from "./CardSensesSheet.vue";
 import ComposerCard from "./ComposerCard.vue";
-import VoiceWave from "./VoiceWave.vue";
 import StreamText from "./StreamText.vue";
 import TranslateSkeleton from "./TranslateSkeleton.vue";
 import MonsterThinking from "./MonsterThinking.vue";
@@ -632,53 +607,6 @@ async function setSaved(saved: boolean): Promise<void> {
 
 
 
-const voiceAvailable = ref(typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia !== undefined);
-const recording = ref(false);
-const transcribing = ref(false);
-let recorder: WavRecording | null = null;
-
-const VOICE_ERRORS: Record<string, string> = {
-  feature_locked: "web.voice.locked",
-  voice_too_long: "web.voice.tooLong",
-};
-
-function voiceLevel(): number {
-  return recorder?.level() ?? 0;
-}
-
-async function startRecording(): Promise<void> {
-  resetNotices();
-  try {
-    recorder = await startWavRecording();
-    recording.value = true;
-  } catch {
-    errorKey.value = "web.voice.denied";
-  }
-}
-
-// Same path as the bot's voice message: the transcript goes through the ordinary translation.
-// Without `sendNow` the words only land in the box, so the learner can fix a misheard word first.
-async function finishRecording(sendNow: boolean): Promise<void> {
-  const active = recorder;
-  if (!active) return;
-  recorder = null;
-  recording.value = false;
-  transcribing.value = true;
-  try {
-    const { text: spoken } = await api.transcribe(await active.stop());
-    text.value = spoken;
-    if (sendNow) await answer(spoken, {});
-    else focusInput();
-  } catch (error) {
-    if (error instanceof ApiError && error.code === "voice_off") voiceAvailable.value = false;
-    errorKey.value = (error instanceof ApiError && VOICE_ERRORS[error.code ?? ""]) || "web.voice.failed";
-    errorParams.value = { max: error instanceof ApiError ? (error.body.max ?? 0) : 0 };
-  } finally {
-    transcribing.value = false;
-  }
-}
-
-onBeforeUnmount(() => recorder?.cancel());
 
 async function translateOnce(value: string, lang: string): Promise<void> {
   await answer(value, { sourceLang: lang, once: true });

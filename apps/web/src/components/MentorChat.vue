@@ -1,16 +1,23 @@
 <template>
-  <!-- One mentor chat for the Mentor page and the translate box's mentor mode: same order, same look in both. -->
-  <section class="space-y-4">
+  <!-- One mentor chat for the Mentor page and the translate box's mentor mode. On its own page it reads like a chat app,
+       the box last at the foot of the screen; in the translate box the box keeps the translate box's place, so a mode
+       switch never moves it. -->
+  <section class="flex flex-col gap-4">
     <!-- The translate box draws this row itself, the same row in every mode, so the box never moves when the mode changes. -->
     <div v-if="toolbar" class="flex min-h-11 items-center justify-between gap-3">
       <slot name="title" />
       <MentorNewTopic class="ml-auto" :chat="chat" />
     </div>
 
+    <template v-if="boxLast">
+      <MentorTopics v-if="chat.earlier.value.length > 0" class="border-b border-line pb-4" :threads="chat.earlier.value" @open="chat.resume" />
+      <p v-if="chat.current.value.turns.length === 0" class="card text-base">{{ t("web.learn.mentor.intro") }}</p>
+    </template>
+
     <MentorTurns v-if="chat.current.value.turns.length > 0 || chat.busy.value" :turns="chat.current.value.turns" :busy="chat.busy.value" />
 
     <!-- A chat reads top to bottom, so the question box follows the conversation instead of the page top. -->
-    <div ref="box">
+    <div ref="box" :class="{ 'mt-auto': boxLast }">
       <ComposerCard
         :id="id"
         ref="composer"
@@ -21,16 +28,18 @@
         :busy="chat.busy.value"
         @submit="ask"
       >
-        <template #tools><slot name="tools" :busy="chat.busy.value" /></template>
+        <template #tools="{ voiceBusy }"><slot name="tools" :busy="chat.busy.value || voiceBusy" /></template>
         <template #notice>
           <MentorNotice :locked-hint="chat.lockedHint.value" :limit="chat.limit.value" :error-text="chat.errorText.value" />
         </template>
       </ComposerCard>
     </div>
 
-    <!-- Under the box, not above it: an empty chat starts where every other box starts. -->
-    <p v-if="chat.current.value.turns.length === 0" class="card text-base">{{ t("web.learn.mentor.intro") }}</p>
-    <MentorTopics v-if="chat.earlier.value.length > 0" class="border-t border-line pt-4" :threads="chat.earlier.value" @open="chat.resume" />
+    <!-- Under the box, not above it: an empty chat starts where every other translate-box mode starts. -->
+    <template v-if="!boxLast">
+      <p v-if="chat.current.value.turns.length === 0" class="card text-base">{{ t("web.learn.mentor.intro") }}</p>
+      <MentorTopics v-if="chat.earlier.value.length > 0" class="border-t border-line pt-4" :threads="chat.earlier.value" @open="chat.resume" />
+    </template>
   </section>
 </template>
 
@@ -44,7 +53,7 @@ import MentorNotice from "./MentorNotice.vue";
 import MentorTopics from "./MentorTopics.vue";
 import MentorTurns from "./MentorTurns.vue";
 
-withDefaults(defineProps<{ id: string; toolbar?: boolean }>(), { toolbar: true });
+withDefaults(defineProps<{ id: string; toolbar?: boolean; boxLast?: boolean }>(), { toolbar: true, boxLast: false });
 const question = defineModel<string>("question", { default: "" });
 
 const chat = useMentorChat();
