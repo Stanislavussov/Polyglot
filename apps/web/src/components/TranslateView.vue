@@ -351,9 +351,9 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "reka-ui";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { usePhoneLayout } from "../lib/mobile-dock";
-import { hapticTick } from "../lib/haptics";
+import { haptic } from "../lib/haptics";
 import { useLoaderText } from "../lib/use-loader-text";
 import { captureEarlyInput, earlyFocused, earlyText } from "../lib/early-input";
 import { toast } from "../lib/toast";
@@ -362,7 +362,7 @@ import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { splitNative } from "../lib/card-order";
 import { isOwnLanguage, languageName, saveSettings, settings } from "../lib/settings-store";
-import { showsTranslation } from "../lib/card-reveal";
+import { cardPieces, showsTranslation } from "../lib/card-reveal";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import type { Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
 import { startWavRecording, type WavRecording } from "../lib/wav-recorder";
@@ -425,6 +425,11 @@ const loaderText = useLoaderText(busy);
 const result = ref<TranslateResult | null>(null);
 // The card as it settles during a request; `card` is what the page shows.
 const preview = ref<TranslateResult | null>(null);
+// Each new wait phrase ("looking in the dictionary…") is a step of the search: a light tick says it is still going.
+// Once the translation shows, the streamed pieces tick instead.
+watch(loaderText, (phrase) => {
+  if (phrase && busy.value && !(preview.value && showsTranslation(preview.value))) haptic("tick");
+});
 const pending = computed(() => busy.value && preview.value !== null);
 const card = computed(() => (busy.value ? preview.value : result.value));
 const sensesOpen = ref(false);
@@ -590,8 +595,10 @@ async function save(target?: Dictionary): Promise<void> {
     saveState.value = "saved";
     markHistory(current, entryId);
     toast(t("web.translate.savedToDictionary"));
+    haptic("success");
   } catch {
     errorKey.value = "web.common.error";
+    haptic("error");
   } finally {
     savePending.value = false;
   }
@@ -614,8 +621,10 @@ async function setSaved(saved: boolean): Promise<void> {
     saveState.value = saved ? "saved" : "removed";
     if (result.value) markHistory(result.value, saved ? entryId : null);
     toast(t(saved ? "web.translate.savedToDictionary" : "web.translate.removed"));
+    haptic(saved ? "success" : "tap");
   } catch {
     errorKey.value = "web.common.error";
+    haptic("error");
   } finally {
     savePending.value = false;
   }
@@ -749,21 +758,26 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
   busy.value = true;
   preview.value = null;
   resetNotices();
+  haptic("tap");
   // A new word starts with fresh blocks, so no state (an open "more", a copied tick) carries over.
   resultSeq.value += 1;
   // Once per answer: a learner who scrolls on while the card streams in is not pulled back.
   let revealed = false;
+  // A preview can repeat the card unchanged; only a piece that is new on screen ticks.
+  let pieces = 0;
   try {
     const fresh = await api.translateProgressive(value, choice, (partial) => {
       preview.value = partial;
-      hapticTick();
+      const landed = cardPieces(partial);
+      if (landed > pieces) haptic("tick");
+      pieces = landed;
       if (phone.value && !revealed && showsTranslation(partial)) {
         revealed = true;
         revealCard();
       }
     });
     show(fresh, true);
-    hapticTick();
+    haptic("success");
     remember(fresh);
     if (!phone.value) scrollToTop();
     else if (!revealed) {
@@ -816,6 +830,8 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
     } else {
       errorKey.value = "web.common.error";
     }
+    // A question back (which language, which meaning) is a turn of the talk, not a failure: only a dead end buzzes.
+    if (errorKey.value || limit.value) haptic("error");
   } finally {
     busy.value = false;
     preview.value = null;

@@ -69,6 +69,7 @@ import WordEyebrow from "./word/WordEyebrow.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { Check, ChevronDown, Copy, TriangleAlert } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";
+import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { languageName } from "../lib/settings-store";
 import type { TranslateTarget } from "../lib/types";
@@ -95,6 +96,7 @@ async function copy(): Promise<void> {
   } catch {
     return;
   }
+  haptic("success");
   copied.value = true;
   clearTimeout(copiedTimer);
   copiedTimer = setTimeout(() => {
