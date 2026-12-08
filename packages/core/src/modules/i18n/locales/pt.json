@@ -586,6 +586,7 @@
   "web.translate.saved": "Salvo",
   "web.translate.synonyms": "Sinônimos",
   "web.translate.otherSenses": "Outros significados",
+  "web.translate.sensesSubtitle": "Significados, gíria e nuances",
   "web.translate.examples": "Exemplos",
   "web.translate.clarify": "Adicione um pouco mais de contexto para que eu possa traduzir.",
   "web.translate.timeout": "A tradução demorou demais. Tente novamente.",
