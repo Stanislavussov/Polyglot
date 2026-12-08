@@ -214,6 +214,17 @@ export function longestHeldPlan(months: ReadonlyArray<PlanDays>): "plus" | "pro"
   return pro > 0 && pro >= plus ? "pro" : "plus";
 }
 
+/**
+ * The plan the path to the gift may promise, read from the active subscription. The
+ * grant itself goes by the plan held longest over the cycle (`longestHeldPlan`), which
+ * pays nothing for Free or trial days — so neither may be shown a gift.
+ */
+export function giftPlanFor(active: { plan: string; provider: string } | null): "plus" | "pro" | null {
+  if (!active || categoryOf(active.provider) === "trial") return null;
+  if (active.plan === "pro" || active.plan === "plus") return active.plan;
+  return null;
+}
+
 export function milestonesReached(matureCount: number): number[] {
   return PROGRESS_MILESTONES.filter((milestone) => milestone <= matureCount);
 }

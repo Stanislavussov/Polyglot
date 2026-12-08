@@ -6,6 +6,15 @@
       <p v-if="state" class="text-sm text-ink-muted">{{ t("web.review.due", { count: state.dueCount }) }}</p>
     </div>
 
+    <!-- The deck never ends on its own, so what this visit achieved is said as it happens. -->
+    <div role="status">
+      <p v-if="lastStageUp" class="mt-4 flex items-start gap-2 rounded-xl bg-primary-soft px-4 py-3 text-base font-semibold text-primary-soft-fg">
+        <TrendingUp class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        <span class="min-w-0 break-words">{{ t("web.review.stageUp", { word: lastStageUp.word, stage: t(`web.progress.stage.${lastStageUp.stage}`) }) }}</span>
+      </p>
+      <p v-if="session.cards > 0" class="mt-2 text-sm text-ink-muted">{{ t("web.review.session", session) }}</p>
+    </div>
+
     <div v-if="removed" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-muted px-4 py-3 text-sm" role="status">
       <span class="min-w-0 text-ink-muted">{{ t("web.dictionary.removed", { word: removed.word }) }}</span>
       <button type="button" class="btn-secondary" :disabled="busy" @click="undo">
@@ -162,7 +171,7 @@
 import WordEyebrow from "./word/WordEyebrow.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import LangBadge from "./LangBadge.vue";
-import { Eye, Lightbulb, Settings2, Trash2, Undo2 } from "lucide-vue-next";
+import { Eye, Lightbulb, Settings2, Trash2, TrendingUp, Undo2 } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
@@ -170,7 +179,7 @@ import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { splitAnswer } from "../lib/card-order";
 import { languageName, settings } from "../lib/settings-store";
-import type { CardFrontFields, Rating, ReviewState } from "../lib/types";
+import type { CardFrontFields, Rating, ReviewState, WordStage } from "../lib/types";
 import ExampleList from "./ExampleList.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SpeakButton from "./SpeakButton.vue";
@@ -195,6 +204,9 @@ const busy = ref(false);
 const failed = ref(false);
 const picked = ref(false);
 const notice = ref<string | null>(null);
+// This visit's tally, the web's version of the bot's Cards finish screen.
+const session = ref({ cards: 0, recalled: 0, up: 0 });
+const lastStageUp = ref<{ word: string; stage: WordStage } | null>(null);
 // The bot's fc:del / fc:undo: the word leaves the dictionary, the deck goes on, one tap brings it back.
 const removed = ref<{ entryId: number; word: string } | null>(null);
 
@@ -276,15 +288,31 @@ async function rate(rating: Rating): Promise<void> {
   haptic("tap");
   try {
     await show(
-      api.rate(current.entryId, rating).catch((error: unknown) => {
-        // The word was deleted elsewhere (e.g. in the bot): skip to the next card instead of failing.
-        if (error instanceof ApiError && error.status === 404) return api.reviewNext();
-        throw error;
-      }),
+      api.rate(current.entryId, rating).then(
+        (next) => {
+          tally(current.front.headword, rating, next.stageUp ?? null);
+          return next;
+        },
+        (error: unknown) => {
+          // The word was deleted elsewhere (e.g. in the bot): skip to the next card instead of failing.
+          if (error instanceof ApiError && error.status === 404) return api.reviewNext();
+          throw error;
+        },
+      ),
     );
   } finally {
     busy.value = false;
   }
+}
+
+function tally(word: string, rating: Rating, stageUp: WordStage | null): void {
+  const recalled = rating === "good" || rating === "easy";
+  session.value = {
+    cards: session.value.cards + 1,
+    recalled: session.value.recalled + (recalled ? 1 : 0),
+    up: session.value.up + (stageUp ? 1 : 0),
+  };
+  lastStageUp.value = stageUp ? { word, stage: stageUp } : null;
 }
 
 async function remove(): Promise<void> {

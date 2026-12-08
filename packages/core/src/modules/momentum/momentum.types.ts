@@ -51,13 +51,6 @@ export const DAILY_CAPS: Record<Exclude<EffortKind, "mature">, number> = {
 /** Decay half-life: a week away halves the score (§3.2). */
 export const HALF_LIFE_MS = 7 * 24 * 60 * 60 * 1000;
 
-/**
- * `srsInterval` at which a word counts as "stuck" (§3.10). Pinned to the SM-2
- * ladder in `modules/srs/sm2.ts`: four consecutive "good" gives 1, 6, 15, 38, so
- * the threshold is crossed on the fourth review — 22 calendar days after the first.
- */
-export const MATURE_INTERVAL_DAYS = 21;
-
 export type MomentumBand = "resting" | "warming" | "steady" | "strong";
 
 /** Placeholders. Replaced by p40/p70/p90 of the discounted score (query V3) after 28 days of recording — plan §3.6. */

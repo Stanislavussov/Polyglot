@@ -9,6 +9,7 @@ import type {
   TranslateOutput,
   User,
   UserLanguageSettings,
+  WordStage,
 } from "@polyglot/core";
 import { Context, SessionFlavor } from "grammy";
 
@@ -298,6 +299,8 @@ export interface SessionData {
     maturedTranslationId?: number;
     /** A card the user had graded "hard" was answered good or easy in this session. */
     hardRecalled?: boolean;
+    /** Words this session lifted a stage, by the stage reached — the finish screen's proof of learning. */
+    stageUps?: Partial<Record<WordStage, number>>;
     /** The card the previous tap removed, kept for the one screen that offers it back. */
     lastRemoved?: CardsDeckCard;
   };

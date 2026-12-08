@@ -7,6 +7,7 @@ import {
   renderProgressLadder,
   type SupportedLang,
   t,
+  wordStageCounts,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import type { WebServices } from "../services.js";
@@ -57,8 +58,9 @@ export function progressRoutes(app: FastifyInstance, services: WebServices): voi
     const momentum = services.momentumService;
     const snapshot = await momentum.getSnapshot(userId, now);
     const words = await services.vocabularyRepository.countByUser(userId);
-    const [mature, due, activeDays, ladder] = await Promise.all([
+    const [mature, levels, due, activeDays, ladder] = await Promise.all([
       services.vocabularyRepository.countMatureTranslations(userId, MATURE_INTERVAL_DAYS),
+      services.vocabularyRepository.countEntriesBySrsLevel(userId),
       services.vocabularyRepository.countDueForSrs(userId, now),
       momentum.countActiveDays(userId, ACTIVE_DAYS_WINDOW, now),
       services.progressService.getProgressView(userId, now),
@@ -100,6 +102,7 @@ export function progressRoutes(app: FastifyInstance, services: WebServices): voi
         band: snapshot.band,
         words,
         mature,
+        stages: wordStageCounts(levels),
         due,
         activeDays,
         ...(ladder
@@ -117,7 +120,7 @@ export function progressRoutes(app: FastifyInstance, services: WebServices): voi
                 },
                 cycleMonths: ladder.cycleMonths,
                 monthsForReward: ladder.monthsForReward,
-                rewardDays: config.progressRewardDays,
+                gift: ladder.gift,
                 milestone: ladder.milestone,
               },
             }

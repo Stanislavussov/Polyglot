@@ -143,6 +143,7 @@ export type {
   DictionaryFilters,
   DictionaryListOptions,
   DictionaryListSort,
+  EntrySrsLevel,
   EntrySrsRow,
   SrsDueVocabularyCard,
   UpdateSrsStateInput,
@@ -260,7 +261,6 @@ export {
   EFFORT_KINDS,
   EFFORT_WEIGHTS,
   HALF_LIFE_MS,
-  MATURE_INTERVAL_DAYS,
   MOMENTUM_CLAIM_KINDS,
   parseMotivationConfig,
 } from "./modules/momentum/momentum.types.js";

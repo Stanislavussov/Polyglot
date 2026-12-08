@@ -10,8 +10,9 @@ import type {
   SrsRating,
   SupportedLang,
   VocabularyEntryWithTranslations,
+  WordStage,
 } from "@polyglot/core";
-import { t } from "@polyglot/core";
+import { t, WORD_STAGES } from "@polyglot/core";
 import { InlineKeyboard } from "grammy";
 import type { InlineKeyboardButton } from "grammy/types";
 import { PROGRESS_FLASHCARD_DONE_CALLBACK } from "../momentum/progress.command.js";
@@ -116,8 +117,22 @@ export function renderFlashCardBackFromCard(
   return renderFlashCardBackScreen(back, current, total, lang);
 }
 
-export function renderFlashCardDone(lang: SupportedLang, counts: { cards: number; recalled: number }): string {
-  return t("cardsDone", lang, counts);
+const STAGE_UP_KEY: Record<Exclude<WordStage, "new">, I18nKey> = {
+  learning: "cardsStageLearning",
+  known: "cardsStageKnown",
+  mature: "cardsStageMature",
+};
+
+export function renderFlashCardDone(
+  lang: SupportedLang,
+  counts: { cards: number; recalled: number; stageUps?: Partial<Record<WordStage, number>> },
+): string {
+  const done = t("cardsDone", lang, { cards: counts.cards, recalled: counts.recalled });
+  const list = WORD_STAGES.flatMap((stage) => {
+    const count = counts.stageUps?.[stage] ?? 0;
+    return stage === "new" || count === 0 ? [] : [t(STAGE_UP_KEY[stage], lang, { count })];
+  });
+  return list.length === 0 ? done : `${done}\n${t("cardsStageUps", lang, { list: list.join(" · ") })}`;
 }
 
 /**

@@ -192,12 +192,13 @@ module.exports = {
     {
       name: "core-momentum-allowlist",
       comment:
-        "The goal ladder grants plan time, so it reads subscription provider names; its copy keys are typed against i18n.",
+        "The goal ladder grants plan time, so it reads subscription provider names; its copy keys are typed against i18n; " +
+        "a word's long-term-memory threshold is an SM-2 fact, so it is read from srs.",
       severity: "error",
       from: { path: "^packages/core/src/modules/momentum/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(momentum|subscriptions|i18n)/",
+        pathNot: "^packages/core/src/modules/(momentum|subscriptions|i18n|srs)/",
       },
     },
     {

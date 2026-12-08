@@ -181,6 +181,13 @@ describe("renderFlashCardDone", () => {
   it("reports the cards reviewed and how many were recalled, as label: number", () => {
     expect(renderFlashCardDone("en", { cards: 7, recalled: 5 })).toBe("🎉 Done — cards: 7 · recalled: 5");
   });
+
+  it("adds which stages words climbed to, lowest first, and nothing when none moved", () => {
+    expect(renderFlashCardDone("en", { cards: 4, recalled: 3, stageUps: { known: 2, learning: 1 } })).toBe(
+      "🎉 Done — cards: 4 · recalled: 3\n📈 Moved up: learning +1 · known +2",
+    );
+    expect(renderFlashCardDone("en", { cards: 4, recalled: 0, stageUps: {} })).toBe("🎉 Done — cards: 4 · recalled: 0");
+  });
 });
 
 describe("card keyboards", () => {

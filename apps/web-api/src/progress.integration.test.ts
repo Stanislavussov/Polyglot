@@ -10,6 +10,7 @@ import {
   momentumEvents,
   progressMonths,
   progressRepository,
+  subscriptionRepository,
   vocabularyRepository,
 } from "@polyglot/adapter-db";
 import {
@@ -52,9 +53,10 @@ describe("web momentum", () => {
         (await web.call(cookie, "POST", "/api/translate/save", { token: saveToken })).body as { entryId: number }
       ).entryId,
     };
-    expect((await web.call(cookie, "POST", `/api/review/${translated.savedEntryId}`, { rating: "good" })).status).toBe(
-      200,
-    );
+    const rated = await web.call(cookie, "POST", `/api/review/${translated.savedEntryId}`, { rating: "good" });
+    expect(rated.status).toBe(200);
+    // The first recall of a new word is a visible step: it is now being learned.
+    expect(rated.body).toMatchObject({ stageUp: "learning" });
 
     const keys = await momentumKeys(userId);
     expect(keys.map((k) => k.kind)).toEqual(["translate", "save", "review"]);
@@ -67,6 +69,7 @@ describe("web momentum", () => {
     expect(body.title).toContain("progress");
     expect(body.stats[0]).toContain("1");
     expect(body.level).toBeGreaterThanOrEqual(1);
+    expect(progress.body).toMatchObject({ metrics: { stages: { new: 0, learning: 1, known: 0, mature: 0 } } });
   });
 });
 
@@ -81,6 +84,7 @@ async function harnessWithLadder(flags: Partial<MotivationConfig>) {
     getMotivationConfig: async () => config,
     getTimezone: async () => "UTC",
     countMatureWords: (userId) => vocabularyRepository.countMatureTranslations(userId, MATURE_INTERVAL_DAYS),
+    findActiveSubscription: (userId) => subscriptionRepository.findActiveByUser(userId),
   });
   return web;
 }
@@ -191,9 +195,22 @@ describe("web goal ladder", () => {
       month: { activeDays: 0, minActiveDays: 12, mature: 0, saved: 0 },
       cycleMonths: 0,
       monthsForReward: 5,
-      rewardDays: 30,
       milestone: { target: 10, remaining: 10 },
+      // The fifth month's Plus gift is now the active row, so the next cycle promises Plus again.
+      gift: { plan: "plus", days: 30 },
     });
     expect(await rewardRows(userId)).toHaveLength(1);
+  });
+
+  // @business A learner on Free is never shown a gift the ladder would not grant them.
+  it("promises no gift to a learner on Free", async () => {
+    const web = await harnessWithLadder({ progressGoalsEnabled: true });
+    const telegramId = uniqueTelegramId();
+    await arrangeOnboardedTranslator(telegramId);
+    const { cookie } = await web.login(telegramId);
+
+    const progress = await web.call(cookie, "GET", "/api/progress");
+
+    expect(progress.body).toMatchObject({ metrics: { ladder: { gift: null } } });
   });
 });

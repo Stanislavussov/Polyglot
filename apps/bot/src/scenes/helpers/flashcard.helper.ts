@@ -4,6 +4,7 @@
 import {
   buildCardsDeck,
   type CardsDeckCard,
+  entryStageUp,
   errorFields,
   isSupported,
   logEvent,
@@ -153,6 +154,7 @@ async function finishSession(
   logEvent("cards.session_finished", {
     cards: reviewed,
     recalled: cards.recalled,
+    stageUps: cards.stageUps ?? {},
     retries: cards.deck.length - reviewed,
   });
   const matured = cards.maturedTranslationId;
@@ -167,7 +169,7 @@ async function finishSession(
       : {}),
     hardWordRecalledToday: cards.hardRecalled === true,
   });
-  const done = renderFlashCardDone(lang, { cards: reviewed, recalled: cards.recalled });
+  const done = renderFlashCardDone(lang, { cards: reviewed, recalled: cards.recalled, stageUps: cards.stageUps });
   const text = praise ? `${done}\n\n${praise}` : done;
   const { enabled: showProgress } = await ctx.services.settings.getMotivationConfig();
   ctx.session.cards = undefined;
@@ -317,6 +319,9 @@ async function persistFirstRating(
       { retry: card.retry },
     );
     if (!next) return false;
+
+    const stageUp = entryStageUp(rating, next.values());
+    if (stageUp) cards.stageUps = { ...cards.stageUps, [stageUp]: (cards.stageUps?.[stageUp] ?? 0) + 1 };
 
     const own = next.get(card.translationId);
     if (own) {

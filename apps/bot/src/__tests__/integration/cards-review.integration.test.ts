@@ -501,4 +501,24 @@ describe("Cards on spaced repetition (integration)", () => {
     expect(await srsOf(second.entryId)).toEqual(secondBefore);
     expect(await reviewLog(first.entryId)).toEqual(["flashcard"]);
   });
+
+  // @business Studying shows its result: the finish screen names the words that climbed a stage.
+  it("C10: a word saved today and a word recalled again both move up, and the finish screen says so", async () => {
+    const harness = createBotHarness();
+    const { telegramId, userId } = await arrangeLearner();
+    const fresh = await vocabularyRepository.create(userId, word("Wolke"));
+    const learning = await seed(userId, "Regen", { easeFactor: 2.5, interval: 1, dueDate: PAST, reviewCount: 1 });
+    const translationIdOf = (entryId: number) =>
+      entryId === learning.entryId ? learning.translationId : fresh.translations[0]!.id;
+
+    await send(harness, telegramId, "/flashcard");
+    await rate(harness, telegramId, "good", translationIdOf);
+    await rate(harness, telegramId, "good", translationIdOf);
+
+    // Saved today is no reason to call its first recall "practice ahead": it is scheduled.
+    expect(await srsOf(fresh.id)).toMatchObject({ interval: 1, reviewCount: 1 });
+    expect(await srsOf(learning.entryId)).toMatchObject({ interval: 6, reviewCount: 2 });
+    const list = [t("cardsStageLearning", "en", { count: 1 }), t("cardsStageKnown", "en", { count: 1 })].join(" · ");
+    expect(lastScreen(harness.sent).text).toContain(t("cardsStageUps", "en", { list }));
+  });
 });
