@@ -137,6 +137,7 @@
 - Polyglot is now a real app: install it from Settings, open it instantly from your home screen even without internet, share a word to it from any app to translate it, and get a gentle “Update” button when a new version is ready.
 - Getting started on the website is calmer now: big language tiles, a step counter, a Back button, and if you reload you pick up right where you left off.
 - Tapping the Polyglot icon again now brings back the window you already have open, instead of opening one more.
-- Signing in with Telegram now works on the first try, and the sign-in page got a cleaner look with matching Telegram and Google buttons.
+- Signing in with Telegram now works on the first try, and the sign-in page is simpler: just two matching buttons, Telegram and Google.
 - The website now calls the app by its full name, Polyglot Monster, everywhere — in page titles, the browser tab and the sign-in page.
+- The text box no longer shows a character count, and the Enter key on your phone keyboard now sends your text right away.
 - The site now feels calmer: pages no longer jump while they load, the text box stays put when you switch between translating, asking the mentor and checking grammar, and very long words wrap neatly instead of stretching the page.
