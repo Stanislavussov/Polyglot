@@ -72,4 +72,9 @@ export interface ConversationRepository {
   list(userId: number, limit: number): Promise<ConversationListItem[]>;
   /** Spoken seconds across the learner's sessions started at or after `since`. */
   speechSecondsSince(userId: number, since: Date): Promise<number>;
+  /**
+   * Marks up to `limit` reviewed sessions that ended at or after `endedAfter` as sent and returns
+   * them. Claimed before sending, so two sweeps never deliver one review twice.
+   */
+  claimUnsentReviews(input: { endedAfter: Date; limit: number }): Promise<ConversationSession[]>;
 }

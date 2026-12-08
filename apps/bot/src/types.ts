@@ -339,6 +339,8 @@ export interface SessionData {
 export interface CustomContextProps {
   user: User & { settings?: UserLanguageSettings | null };
   services: ServiceContainer;
+  /** Where the learner's web app lives (`https://…`, no trailing slash); undefined hides links to it. */
+  webAppOrigin?: string;
   /**
    * Request-scoped memo of the user's settings, populated lazily by
    * {@link getRequestSettings} (middlewares/request-settings.ts). Lives for one

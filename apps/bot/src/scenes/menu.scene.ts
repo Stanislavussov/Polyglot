@@ -17,7 +17,7 @@ import { InlineKeyboard } from "grammy";
 import type { BotContext } from "../types.js";
 import { handleDictionaryCommand } from "./dictionary.scene.js";
 import { dismissMenuMessage, editMessageTextOrReply } from "./helpers/edit-message.helper.js";
-import { buildLearnKeyboard } from "./learn.scene.js";
+import { buildLearnKeyboard, resolveLearnHubAccess } from "./learn.scene.js";
 import { renderSettingsInPlace } from "./settings.scene.js";
 
 export const MENU_CALLBACK_PATTERN = /^menu:/;
@@ -58,7 +58,9 @@ export async function handleMenuCallback(ctx: BotContext): Promise<void> {
     case "menu:learn":
       await ctx.answerCallbackQuery();
       logEvent("menu.hub_opened", { hub: "learn" });
-      await editMessageTextOrReply(ctx, t("learnHubTitle", lang), { reply_markup: buildLearnKeyboard(lang) });
+      await editMessageTextOrReply(ctx, t("learnHubTitle", lang), {
+        reply_markup: buildLearnKeyboard(lang, await resolveLearnHubAccess(ctx)),
+      });
       return;
 
     case "menu:settings":

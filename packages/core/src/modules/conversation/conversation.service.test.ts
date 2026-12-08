@@ -53,6 +53,7 @@ function memoryRepos() {
     }),
     list: vi.fn(),
     speechSecondsSince: vi.fn(),
+    claimUnsentReviews: vi.fn(),
   };
   const mistakeRepo: LearningMistakeRepository = {
     addMany: vi.fn(async (rows: NewLearningMistake[]) => {

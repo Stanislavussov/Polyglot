@@ -1,11 +1,10 @@
 import {
-  answerMistake,
   FEATURE_KEYS,
-  GRAMMAR_CATEGORY_KEYS,
   type LearningMistake,
+  mistakeCategoryLabel,
   RESOLVE_STREAK,
+  recordMistakeAnswer,
   type SupportedLang,
-  t,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
@@ -25,11 +24,6 @@ const listQuery = z.object({
 const idParams = z.object({ id: z.coerce.number().int().positive() });
 const answerBody = z.object({ knew: z.boolean() });
 
-function categoryLabel(category: string, lang: SupportedLang): string {
-  const key = GRAMMAR_CATEGORY_KEYS[category as keyof typeof GRAMMAR_CATEGORY_KEYS];
-  return key ? t(key, lang) : t(GRAMMAR_CATEGORY_KEYS.other, lang);
-}
-
 function toCard(m: LearningMistake, lang: SupportedLang) {
   return {
     id: m.id,
@@ -40,7 +34,7 @@ function toCard(m: LearningMistake, lang: SupportedLang) {
     fragment: m.fragment,
     correction: m.correction,
     category: m.category,
-    categoryLabel: categoryLabel(m.category, lang),
+    categoryLabel: mistakeCategoryLabel(m.category, lang),
     explanation: m.explanation,
     example: m.example,
     streak: m.streak,
@@ -79,7 +73,7 @@ export function mistakeRoutes(app: FastifyInstance, services: WebServices, now: 
       totals,
       dueCount,
       resolveStreak: RESOLVE_STREAK,
-      categories: categories.map((c) => ({ ...c, label: categoryLabel(c.category, lang) })),
+      categories: categories.map((c) => ({ ...c, label: mistakeCategoryLabel(c.category, lang) })),
       items: items.slice(0, PAGE).map((m) => toCard(m, lang)),
       nextOffset: items.length > PAGE ? offset + PAGE : null,
     };
@@ -104,11 +98,12 @@ export function mistakeRoutes(app: FastifyInstance, services: WebServices, now: 
     if (!(await hasFeature(services, user, FEATURE_KEYS.liveConversation))) {
       return featureLocked(reply, FEATURE_KEYS.liveConversation);
     }
-    const mistake = await repo.get(params.data.id, user.id);
-    if (!mistake) return reply.status(404).send({ code: "not_found" });
-    if (mistake.resolvedAt) return { resolved: true, streak: mistake.streak };
-    const next = answerMistake(mistake, body.data.knew, now());
-    await repo.saveReview(mistake.id, next.state, next.resolvedAt);
-    return { resolved: next.resolvedAt !== null, streak: next.state.streak };
+    const result = await recordMistakeAnswer(repo, {
+      userId: user.id,
+      mistakeId: params.data.id,
+      knew: body.data.knew,
+      now: now(),
+    });
+    return result ?? reply.status(404).send({ code: "not_found" });
   });
 }

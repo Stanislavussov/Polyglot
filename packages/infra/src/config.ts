@@ -22,6 +22,7 @@ export const baseEnvSchema = z.object({
  */
 export const telegramEnvSchema = z.object({
   BOT_TOKEN: z.string().min(1, "BOT_TOKEN is required"),
+  WEB_APP_ORIGIN: z.string().optional(),
 });
 
 /** Full env schema for the Telegram bot: base + telegram channel extension. */

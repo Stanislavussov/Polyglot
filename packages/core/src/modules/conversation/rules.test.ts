@@ -1,8 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_CONVERSATION_CONFIG } from "./conversation-config.js";
 import { isStaleSession, STALE_SESSION_MS } from "./conversation-setup.js";
 import { checkConversationMinutes, monthStartUtc, shouldWrapUp } from "./minutes.js";
-import { answerMistake, RESOLVE_STREAK } from "./mistake-review.js";
+import { answerMistake, RESOLVE_STREAK, recordMistakeAnswer } from "./mistake-review.js";
 import { keepLocatableIssues, type OralIssue } from "./oral-check.js";
 import { topMistakes, trimReview } from "./review.js";
 import { estimateSpeechSec, splitSentences, stripStressMarks, wavDurationSec } from "./speech-text.js";
@@ -152,6 +152,52 @@ describe("answerMistake", () => {
     expect(state.streak).toBe(0);
     expect(state.interval).toBe(1);
     expect(resolvedAt).toBeNull();
+  });
+});
+
+describe("recordMistakeAnswer", () => {
+  const now = new Date("2026-12-08T10:00:00Z");
+  const mistake = {
+    id: 7,
+    userId: 1,
+    source: "conversation" as const,
+    sessionId: null,
+    turnId: null,
+    lang: "en",
+    context: "I go there yesterday.",
+    fragment: "go",
+    correction: "went",
+    category: "tense",
+    explanation: "",
+    example: "",
+    easeFactor: 2.5,
+    interval: 0,
+    reviewCount: 0,
+    streak: 2,
+    dueDate: now,
+    resolvedAt: null,
+    createdAt: now,
+  };
+
+  it("saves the next schedule and reports the fix", async () => {
+    const repo = { get: vi.fn().mockResolvedValue(mistake), saveReview: vi.fn() };
+    const result = await recordMistakeAnswer(repo, { userId: 1, mistakeId: 7, knew: true, now });
+    expect(result).toEqual({ resolved: true, streak: RESOLVE_STREAK });
+    expect(repo.saveReview).toHaveBeenCalledWith(7, expect.objectContaining({ streak: RESOLVE_STREAK }), now);
+  });
+
+  it("leaves a fixed mistake alone, so an old card tapped again cannot undo it", async () => {
+    const repo = { get: vi.fn().mockResolvedValue({ ...mistake, resolvedAt: now, streak: 3 }), saveReview: vi.fn() };
+    expect(await recordMistakeAnswer(repo, { userId: 1, mistakeId: 7, knew: false, now })).toEqual({
+      resolved: true,
+      streak: 3,
+    });
+    expect(repo.saveReview).not.toHaveBeenCalled();
+  });
+
+  it("answers nothing for someone else's mistake", async () => {
+    const repo = { get: vi.fn().mockResolvedValue(null), saveReview: vi.fn() };
+    expect(await recordMistakeAnswer(repo, { userId: 2, mistakeId: 7, knew: true, now })).toBeNull();
   });
 });
 

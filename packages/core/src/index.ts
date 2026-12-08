@@ -244,7 +244,12 @@ export {
   shouldWrapUp,
   WRAP_UP_SEC,
 } from "./modules/conversation/minutes.js";
-export { answerMistake, RESOLVE_STREAK } from "./modules/conversation/mistake-review.js";
+export {
+  answerMistake,
+  mistakeCategoryLabel,
+  RESOLVE_STREAK,
+  recordMistakeAnswer,
+} from "./modules/conversation/mistake-review.js";
 export { ORAL_ISSUE_CATEGORIES } from "./modules/conversation/oral-check.js";
 export { topMistakes } from "./modules/conversation/review.js";
 export {

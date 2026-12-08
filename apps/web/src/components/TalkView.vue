@@ -170,5 +170,10 @@ async function open(id: string): Promise<void> {
   }
 }
 
-onMounted(load);
+// The bot's "Open the review" button links here with the call's id.
+onMounted(async () => {
+  await load();
+  const linked = new URLSearchParams(window.location.search).get("session");
+  if (linked && history.value) await open(linked);
+});
 </script>

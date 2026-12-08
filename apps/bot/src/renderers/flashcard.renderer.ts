@@ -17,6 +17,7 @@ import type { InlineKeyboardButton } from "grammy/types";
 import { PROGRESS_FLASHCARD_DONE_CALLBACK } from "../momentum/progress.command.js";
 import { esc } from "./card-sections.js";
 import { renderDictionaryEntry } from "./dictionary.renderer.js";
+import { MISTAKES_PRACTICE_CALLBACK } from "./mistake.renderer.js";
 import { renderCardFront, renderWordCard } from "./word-card.js";
 
 // "Card 1 of 1" tells a reader of a single-card deck nothing, so it is dropped.
@@ -185,7 +186,7 @@ export function buildFlashCardBackKeyboard(
 /** The 📈 screen renders nothing while the kill switch is off, so the switch gates the button too — not just the handler. */
 export function buildFlashCardDoneKeyboard(
   lang: SupportedLang,
-  options: { showProgress: boolean; undoEntryId?: number },
+  options: { showProgress: boolean; undoEntryId?: number; mistakesDue?: number },
 ): InlineKeyboard {
   const kb = new InlineKeyboard()
     .text(t("flashcardNewDeckBtn", lang), "fc:restart")
@@ -193,5 +194,9 @@ export function buildFlashCardDoneKeyboard(
   // Own row: a third button beside these two makes Telegram squeeze all three
   // captions to unreadable width (Task 81 §6, Slice 2).
   if (options.showProgress) kb.row().text(t("progressButton", lang), PROGRESS_FLASHCARD_DONE_CALLBACK);
+  // Mistakes are reviewed on their own schedule but belong to the same daily habit (Task 88).
+  if (options.mistakesDue) {
+    kb.row().text(`🩹 ${t("learnBtnMistakes", lang)} (${options.mistakesDue})`, MISTAKES_PRACTICE_CALLBACK);
+  }
   return appendUndoRow(kb, lang, options.undoEntryId);
 }

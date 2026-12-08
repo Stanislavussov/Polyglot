@@ -7,6 +7,7 @@ import { botEnvSchema, ConfigError, loadConfig } from "@polyglot/infra";
 import { stopAiCreditPoll, wireAiCreditPoll } from "./ai-credit.wiring.js";
 import { createPolyglotBot, installBotCommands } from "./bot-factory.js";
 import { createContainer } from "./container.js";
+import { stopTalkReviewDelivery, wireTalkReviewDelivery } from "./conversation/talk-review.wiring.js";
 import { setRunnerHandle } from "./liveness-state.js";
 import { closeMetricsServer, startMetricsServer } from "./metrics.js";
 import { stopProgressClose, wireProgressClose } from "./momentum/progress-close.wiring.js";
@@ -17,6 +18,7 @@ import { stopTelemetryRetention, wireTelemetryRetention } from "./retention.wiri
 import { createPostgresSessionStorage } from "./session-storage.js";
 import { createGracefulShutdown } from "./shutdown.js";
 import { stopTrialLifecycle, wireTrialLifecycle } from "./subscriptions/trial-lifecycle.wiring.js";
+import { linkableWebOrigin } from "./utils/web-app-origin.js";
 
 function loadBotConfig(): ReturnType<typeof loadConfig<typeof botEnvSchema>> {
   try {
@@ -40,6 +42,7 @@ const bot = createPolyglotBot({
   token: config.BOT_TOKEN,
   sessionStorage: createPostgresSessionStorage(),
   services,
+  webAppOrigin: config.WEB_APP_ORIGIN,
 });
 
 let runner: RunnerHandle | null = null;
@@ -61,6 +64,7 @@ function setupGracefulShutdown(): void {
       { name: "progressClose", run: () => stopProgressClose() },
       { name: "aiCreditPoll", run: () => stopAiCreditPoll() },
       { name: "releaseAnnouncements", run: () => stopReleaseAnnouncements() },
+      { name: "talkReviews", run: () => stopTalkReviewDelivery() },
       {
         name: "runner",
         run: async () => {
@@ -107,6 +111,7 @@ async function main(): Promise<void> {
   wireProgressClose(services.progressService);
   wireAiCreditPoll();
   wireReleaseAnnouncements(bot.api);
+  wireTalkReviewDelivery(bot.api, services, linkableWebOrigin(config.WEB_APP_ORIGIN));
   metricsServer = startMetricsServer();
 
   logger.info({ sessionStorage: "postgres", languageCacheReady: true, pollingMode: "long-polling" }, "Starting bot");

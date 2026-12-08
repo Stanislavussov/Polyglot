@@ -4,7 +4,7 @@ import type {
   ConversationSession,
   ConversationTurn,
 } from "@polyglot/core";
-import { and, asc, count, desc, eq, gte, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { conversationSessions, conversationTurns, learningMistakes } from "../schema.js";
 
@@ -142,5 +142,28 @@ export const conversationRepository: ConversationRepository = {
       .from(conversationSessions)
       .where(and(eq(conversationSessions.userId, userId), gte(conversationSessions.startedAt, since)));
     return Number(row?.total ?? 0);
+  },
+
+  async claimUnsentReviews({ endedAfter, limit }) {
+    const db = getDb();
+    const pending = db
+      .select({ id: conversationSessions.id })
+      .from(conversationSessions)
+      .where(
+        and(
+          eq(conversationSessions.status, "reviewed"),
+          isNull(conversationSessions.reviewSentAt),
+          gte(conversationSessions.endedAt, endedAfter),
+        ),
+      )
+      .orderBy(asc(conversationSessions.endedAt))
+      .limit(limit)
+      .for("update", { skipLocked: true });
+    const rows = await db
+      .update(conversationSessions)
+      .set({ reviewSentAt: new Date() })
+      .where(inArray(conversationSessions.id, pending))
+      .returning();
+    return rows.map(toSession);
   },
 };

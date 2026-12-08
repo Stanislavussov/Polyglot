@@ -741,8 +741,15 @@ export const conversationSessions = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
     endedAt: timestamp("ended_at", { withTimezone: true }),
     lastActivityAt: timestamp("last_activity_at", { withTimezone: true }).defaultNow().notNull(),
+    // Set when the bot claims the review to send it to Telegram; null = not sent yet.
+    reviewSentAt: timestamp("review_sent_at", { withTimezone: true }),
   },
-  (t) => [index("conversation_sessions_user_started_idx").on(t.userId, t.startedAt)],
+  (t) => [
+    index("conversation_sessions_user_started_idx").on(t.userId, t.startedAt),
+    index("conversation_sessions_unsent_review_idx")
+      .on(t.endedAt)
+      .where(sql`${t.reviewSentAt} is null and ${t.status} = 'reviewed'`),
+  ],
 );
 
 export const conversationTurns = pgTable(

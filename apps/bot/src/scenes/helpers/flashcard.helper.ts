@@ -29,6 +29,7 @@ import {
 } from "../../renderers/flashcard.renderer.js";
 import type { BotContext } from "../../types.js";
 import { makeLangCodeResolver, resolveLanguageOrder } from "../../utils/language-order.js";
+import { dueMistakeCount } from "../mistakes.scene.js";
 import { buildCardKeyboard } from "./card-keyboard.js";
 import { editMessageReplyMarkupOrIgnore, editMessageTextOrReply } from "./edit-message.helper.js";
 import { setTranslationEntry } from "./translation-map.helper.js";
@@ -169,11 +170,14 @@ async function finishSession(
   });
   const done = renderFlashCardDone(lang, { cards: reviewed, recalled: cards.recalled });
   const text = praise ? `${done}\n\n${praise}` : done;
-  const { enabled: showProgress } = await ctx.services.settings.getMotivationConfig();
+  const [{ enabled: showProgress }, mistakesDue] = await Promise.all([
+    ctx.services.settings.getMotivationConfig(),
+    dueMistakeCount(ctx),
+  ]);
   ctx.session.cards = undefined;
   await editMessageTextOrReply(ctx, text, {
     parse_mode: "HTML",
-    reply_markup: buildFlashCardDoneKeyboard(lang, { showProgress, undoEntryId }),
+    reply_markup: buildFlashCardDoneKeyboard(lang, { showProgress, undoEntryId, mistakesDue }),
   });
 }
 
