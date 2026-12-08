@@ -4,6 +4,8 @@ export interface Me {
   plan: string;
   onboarded: boolean;
   interfaceLang: string;
+  /** Live conversation and "My mistakes" are open to this learner (testers only while they are tested). */
+  talk: boolean;
 }
 
 export interface Language {
@@ -282,7 +284,16 @@ export interface ReviewState {
 }
 
 export type Rating = "again" | "hard" | "good" | "easy";
-export type LearnPageName = "learn" | "mentor" | "grammar" | "expressions" | "pick" | "videos" | "articles";
+export type LearnPageName =
+  | "learn"
+  | "mentor"
+  | "grammar"
+  | "expressions"
+  | "pick"
+  | "videos"
+  | "articles"
+  | "talk"
+  | "mistakes";
 export type PageName =
   | "translate"
   | "dictionary"

@@ -117,7 +117,24 @@ async function translateProgressive(
     return (await response.json()) as TranslateResult;
   }
 
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  // A holder, not a `let`: TypeScript does not see the callback assign it.
+  const settled: { card: TranslateResult | null } = { card: null };
+  await readNdjson<TranslateLine>(response.body, (line) => {
+    if (line.type === "preview") onPreview(line.card);
+    else if (line.type === "done") settled.card = line.card;
+    else throw new ApiError(line.status, line.body);
+    return settled.card !== null;
+  });
+  if (settled.card === null) throw new ApiError(500, {});
+  return settled.card;
+}
+
+/**
+ * Reads a JSON-lines body, handing each line over as it arrives; `onLine` returns true to stop.
+ * A line that is not JSON reads as a server error, like a broken plain-JSON reply.
+ */
+export async function readNdjson<T>(body: NonNullable<Response["body"]>, onLine: (line: T) => boolean): Promise<void> {
+  const reader = body.pipeThrough(new TextDecoderStream()).getReader();
   let buffered = "";
   for (;;) {
     const { value, done } = await reader.read();
@@ -126,17 +143,18 @@ async function translateProgressive(
     buffered = done ? "" : (lines.pop() ?? "");
     for (const raw of lines) {
       if (raw.trim() === "") continue;
-      let line: TranslateLine;
+      let line: T;
       try {
-        line = JSON.parse(raw) as TranslateLine;
+        line = JSON.parse(raw) as T;
       } catch {
         throw new ApiError(500, {});
       }
-      if (line.type === "preview") onPreview(line.card);
-      else if (line.type === "done") return line.card;
-      else throw new ApiError(line.status, line.body);
+      if (onLine(line)) {
+        await reader.cancel().catch(() => undefined);
+        return;
+      }
     }
-    if (done) throw new ApiError(500, {});
+    if (done) return;
   }
 }
 

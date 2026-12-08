@@ -35,7 +35,7 @@ import type { PageName } from "../lib/types";
 const props = defineProps<{ page: PageName; collapsed?: boolean }>();
 const emit = defineEmits<{ navigate: [page: PageName] }>();
 
-const LEARN_PAGES: readonly PageName[] = ["learn", "mentor", "grammar", "expressions", "pick", "videos", "articles"];
+const LEARN_PAGES: readonly PageName[] = ["learn", "mentor", "grammar", "expressions", "pick", "videos", "articles", "talk", "mistakes"];
 
 // Every Learn mode sits under the one Learn entry.
 function active(itemPage: PageName): boolean {

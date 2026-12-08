@@ -5,6 +5,7 @@
       <h1 class="page-title">{{ t("web.review.title") }}</h1>
       <p v-if="state" class="text-sm text-ink-muted">{{ t("web.review.due", { count: state.dueCount }) }}</p>
     </div>
+    <MistakesDueBanner class="mt-4" />
 
     <div v-if="removed" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-muted px-4 py-3 text-sm" role="status">
       <span class="min-w-0 break-words text-ink-muted">{{ t("web.dictionary.removed", { word: removed.word }) }}</span>
@@ -171,6 +172,7 @@ import { splitAnswer } from "../lib/card-order";
 import { languageName, settings } from "../lib/settings-store";
 import type { CardFrontFields, Rating, ReviewState } from "../lib/types";
 import ExampleList from "./ExampleList.vue";
+import MistakesDueBanner from "./MistakesDueBanner.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";

@@ -87,3 +87,55 @@ export async function startWavRecording(): Promise<WavRecording> {
     level: () => latest,
   };
 }
+
+/** An open microphone for a conversation: the learner's speech is cut into turns without re-asking for the mic. */
+export interface TalkMic {
+  level(): number;
+  /** Everything heard since the last take or drop, as WAV, with its length in seconds. */
+  take(): { wav: Blob; seconds: number } | null;
+  /** Forget what was heard (the tutor was talking, or the learner was silent). */
+  drop(): void;
+  close(): void;
+}
+
+// About a third of a second kept from before the voice crossed the threshold: the first
+// syllable is quieter than the rest and would otherwise be clipped off the transcript.
+const PRE_ROLL_CHUNKS = 4;
+
+export async function startTalkMic(): Promise<TalkMic> {
+  // Echo cancellation keeps the tutor's own voice out of the learner's turn on a laptop speaker.
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+  });
+  const context = new AudioContext();
+  const source = context.createMediaStreamSource(stream);
+  const processor = context.createScriptProcessor(4096, 1, 1);
+  let chunks: Float32Array[] = [];
+  let latest = 0;
+  processor.onaudioprocess = (event) => {
+    const slice = new Float32Array(event.inputBuffer.getChannelData(0));
+    chunks.push(slice);
+    latest = loudness(slice);
+  };
+  source.connect(processor);
+  processor.connect(context.destination);
+
+  return {
+    level: () => latest,
+    take() {
+      const taken = chunks;
+      chunks = [];
+      const samples = downsample(taken, context.sampleRate);
+      return samples.length === 0 ? null : { wav: encodeWav(samples), seconds: samples.length / TARGET_RATE };
+    },
+    drop() {
+      chunks = chunks.slice(-PRE_ROLL_CHUNKS);
+    },
+    close() {
+      processor.disconnect();
+      source.disconnect();
+      for (const track of stream.getTracks()) track.stop();
+      void context.close();
+    },
+  };
+}

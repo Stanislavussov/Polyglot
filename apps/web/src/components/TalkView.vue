@@ -1,0 +1,174 @@
+<template>
+  <section class="space-y-6">
+    <a href="/learn/" class="-mb-2 flex w-fit min-h-11 items-center text-sm text-ink-muted hover:underline">{{ t("web.learn.back") }}</a>
+    <h1 class="page-title">{{ t("web.talk.title") }}</h1>
+
+    <p v-if="locked" class="card text-ink-muted">{{ t("web.talk.locked") }}</p>
+    <p v-else-if="loadFailed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <div v-else-if="!history" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
+
+    <TalkCall
+      v-else-if="stage === 'call'"
+      :timing="history.timing"
+      :topic="topic.trim() || null"
+      :voice="voice"
+      :show-mistakes="liveMistakes"
+      @review="showReview"
+      @close="backToSetup"
+      @open-history="backToSetup"
+      @mic-denied="micDenied"
+    />
+
+    <template v-else-if="stage === 'review' && detail">
+      <TalkReview :detail="detail" @again="backToSetup" />
+    </template>
+
+    <template v-else>
+      <p class="text-base text-ink-muted">{{ t("web.talk.intro") }}</p>
+      <p v-if="noticeText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ noticeText }}</p>
+
+      <form class="card space-y-5" @submit.prevent="begin">
+        <div class="space-y-2">
+          <label for="talk-topic" class="block text-base font-semibold">{{ t("web.talk.topicLabel") }}</label>
+          <input id="talk-topic" v-model="topic" class="field" maxlength="120" :placeholder="t('web.talk.topicPlaceholder')" />
+        </div>
+        <div v-if="voiceOptions.length > 1" class="space-y-2">
+          <label for="talk-voice" class="block text-base font-semibold">{{ t("web.talk.voice") }}</label>
+          <AppSelect id="talk-voice" v-model="voice" :options="voiceOptions" />
+        </div>
+        <label class="flex min-h-11 items-start gap-3">
+          <input v-model="liveMistakes" type="checkbox" class="mt-1 size-5 shrink-0 accent-primary" />
+          <span class="min-w-0">
+            <span class="block text-base">{{ t("web.talk.showMistakes") }}</span>
+            <span class="block text-sm text-ink-muted">{{ t("web.talk.showMistakesHint") }}</span>
+          </span>
+        </label>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="submit" class="btn-primary" :disabled="history.limited">
+            <Mic class="size-4" aria-hidden="true" />{{ t("web.talk.start") }}
+          </button>
+          <span v-if="minutesText" class="text-sm text-ink-muted">{{ minutesText }}</span>
+        </div>
+      </form>
+
+      <section class="space-y-3">
+        <h2 class="text-2xl font-semibold">{{ t("web.talk.history") }}</h2>
+        <p v-if="history.items.length === 0" class="text-ink-muted">{{ t("web.talk.historyEmpty") }}</p>
+        <ul v-else class="space-y-3">
+          <li v-for="item in history.items" :key="item.id">
+            <button
+              type="button"
+              class="card flex w-full min-w-0 items-center gap-3 !p-4 text-left hover:shadow-lg"
+              :disabled="opening === item.id"
+              @click="open(item.id)"
+            >
+              <LangFlag :code="item.lang" class="shrink-0" />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-base font-semibold">{{ item.topic || t("web.talk.untitled") }}</span>
+                <span class="block text-sm text-ink-muted">{{ formatDate(item.startedAt) }}</span>
+              </span>
+              <span v-if="item.mistakeCount > 0" class="shrink-0 text-sm text-ink-muted">{{ t("web.talk.historyMistakes", { count: item.mistakeCount }) }}</span>
+              <ChevronRight class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
+            </button>
+          </li>
+        </ul>
+      </section>
+    </template>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { ChevronRight, Mic } from "lucide-vue-next";
+import { computed, onMounted, ref } from "vue";
+import { ApiError } from "../lib/api";
+import { lang, t } from "../lib/i18n";
+import { type TalkDetail, type TalkHistory, talkApi } from "../lib/talk-api";
+import AppSelect from "./AppSelect.vue";
+import LangFlag from "./LangFlag.vue";
+import MonsterLoader from "./MonsterLoader.vue";
+import TalkCall from "./TalkCall.vue";
+import TalkReview from "./TalkReview.vue";
+
+const LIVE_MISTAKES_KEY = "talk.liveMistakes";
+
+const history = ref<TalkHistory | null>(null);
+const locked = ref(false);
+const loadFailed = ref(false);
+const stage = ref<"setup" | "call" | "review">("setup");
+const detail = ref<TalkDetail | null>(null);
+const topic = ref("");
+const voice = ref<string | undefined>(undefined);
+const liveMistakes = ref(readLiveMistakes());
+const noticeText = ref<string | null>(null);
+const opening = ref<string | null>(null);
+
+// Beginners can turn the live marks off so the talk keeps flowing; the choice sticks per device.
+function readLiveMistakes(): boolean {
+  try {
+    return localStorage.getItem(LIVE_MISTAKES_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+const voiceOptions = computed(() => (history.value?.voices ?? []).map((name) => ({ value: name, label: name })));
+const minutesText = computed(() => {
+  const left = history.value?.remainingSec;
+  if (left === undefined || left === null) return null;
+  return history.value?.limited ? null : t("web.talk.minutesLeft", { minutes: Math.ceil(left / 60) });
+});
+
+function formatDate(iso: string): string {
+  return new Intl.DateTimeFormat(lang.value, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+}
+
+async function load(): Promise<void> {
+  try {
+    history.value = await talkApi.history();
+    voice.value ??= history.value.voices[0];
+    if (history.value.limited) noticeText.value = t("web.talk.limitReached");
+  } catch (err) {
+    if (err instanceof ApiError && err.code === "feature_locked") locked.value = true;
+    else loadFailed.value = true;
+  }
+}
+
+function begin(): void {
+  try {
+    localStorage.setItem(LIVE_MISTAKES_KEY, liveMistakes.value ? "1" : "0");
+  } catch {
+    // Storage off: the choice lasts this visit.
+  }
+  noticeText.value = null;
+  stage.value = "call";
+}
+
+function showReview(next: TalkDetail): void {
+  detail.value = next;
+  stage.value = "review";
+}
+
+function micDenied(): void {
+  noticeText.value = t("web.talk.micDenied");
+  stage.value = "setup";
+}
+
+async function backToSetup(): Promise<void> {
+  stage.value = "setup";
+  detail.value = null;
+  await load();
+}
+
+async function open(id: string): Promise<void> {
+  opening.value = id;
+  try {
+    showReview(await talkApi.detail(id));
+  } catch {
+    noticeText.value = t("web.common.error");
+  } finally {
+    opening.value = null;
+  }
+}
+
+onMounted(load);
+</script>

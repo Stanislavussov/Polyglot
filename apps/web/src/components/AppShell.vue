@@ -136,6 +136,7 @@ import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, Di
 import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
+import { loadMe } from "../lib/me-store";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { navigationStep } from "../lib/navigation";
 import { t } from "../lib/i18n";
@@ -160,6 +161,8 @@ import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
 import GrammarCheckView from "./GrammarCheckView.vue";
 import LearnView from "./LearnView.vue";
+import MistakesView from "./MistakesView.vue";
+import TalkView from "./TalkView.vue";
 import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
 import MobileDock from "./MobileDock.vue";
@@ -197,6 +200,8 @@ const views = {
   pick: WordPickerView,
   videos: VideosView,
   articles: ArticlesView,
+  talk: TalkView,
+  mistakes: MistakesView,
   ask: WordAskView,
 } as const;
 
@@ -215,6 +220,8 @@ const PAGE_PATH: Record<PageName, string> = {
   pick: "/learn/pick/",
   videos: "/learn/videos/",
   articles: "/learn/articles/",
+  talk: "/learn/talk/",
+  mistakes: "/learn/mistakes/",
   ask: "/dictionary/ask/",
 };
 const PAGE_TITLE: Record<PageName, string> = {
@@ -232,6 +239,8 @@ const PAGE_TITLE: Record<PageName, string> = {
   pick: "Pick words",
   videos: "Videos",
   articles: "Articles",
+  talk: "Talk",
+  mistakes: "My mistakes",
   ask: "Ask",
 };
 
@@ -285,7 +294,7 @@ onMounted(async () => {
   }
   // A learner who never finished the bot's onboarding gets the same first steps here.
   if (props.page !== "welcome") {
-    const me = await api.me().catch(() => null);
+    const me = await loadMe();
     if (me && !me.onboarded) {
       window.location.replace("/welcome/");
       return;
