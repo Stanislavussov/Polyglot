@@ -239,7 +239,18 @@
               </DropdownMenuRoot>
             </div>
             </div>
-            <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" />
+            <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji">
+              <!-- Only with a speaker: an empty slot would still switch the headline to its speaker layout. -->
+              <template v-if="speaker(card.sourceLang)" #after>
+                <SpeakButton
+                  :token="speaker(card.sourceLang) ?? undefined"
+                  :lang="card.sourceLang"
+                  :text="card.sourceUsage?.headword ?? card.original"
+                  :access="card.audio?.access ?? 'off'"
+                  @notice="(key) => (audioNotice = key)"
+                />
+              </template>
+            </WordHeadline>
             <!-- Synonyms in the learned language sit right under the word they belong to, above any translation. -->
             <ul v-if="card.sourceUsage && card.sourceUsage.synonyms.length > 0" class="flex flex-wrap gap-2 text-sm" :aria-label="t('web.translate.synonyms')">
               <li v-for="synonym in card.sourceUsage.synonyms" :key="synonym" class="stream-in rounded-full bg-primary-soft px-3 py-1 text-primary-soft-fg">
@@ -270,6 +281,7 @@
               <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {{ t("web.translate.unverified") }}
             </p>
+            <p v-if="audioNotice" role="status" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(audioNotice) }}</p>
           </header>
 
           <MonsterLoader v-if="explore?.retranslating" compact :label="t('web.translate.loading')" />
@@ -296,7 +308,18 @@
             :translation="translation"
             id-prefix="translate"
             stream
-          />
+          >
+            <template #speak>
+              <SpeakButton
+                v-if="speaker(translation.lang)"
+                :token="speaker(translation.lang) ?? undefined"
+                :lang="translation.lang"
+                :text="translation.text"
+                :access="card.audio?.access ?? 'off'"
+                @notice="(key) => (audioNotice = key)"
+              />
+            </template>
+          </TranslationBlock>
 
           </template>
 
@@ -381,6 +404,7 @@ import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TranslateGreeting from "./TranslateGreeting.vue";
 import TranslationBlock from "./TranslationBlock.vue";
+import SpeakButton from "./SpeakButton.vue";
 import TranslateHistory from "./TranslateHistory.vue";
 import BottomSheet from "./BottomSheet.vue";
 import MentorChat from "./MentorChat.vue";
@@ -432,6 +456,12 @@ watch(loaderText, (phrase) => {
 });
 const pending = computed(() => busy.value && preview.value !== null);
 const card = computed(() => (busy.value ? preview.value : result.value));
+// The token the server signed for a language's speaker; none where tapping could not play.
+function speaker(lang: string): string | null {
+  const audio = card.value?.audio;
+  return audio && audio.access !== "off" ? (audio.speakers[lang] ?? null) : null;
+}
+const audioNotice = ref<string | null>(null);
 const sensesOpen = ref(false);
 // First in the card's menu: a wrong meaning is the first thing to fix, and the model already offered the others.
 const sensesAction = computed<BarAction | null>(() =>
@@ -520,6 +550,7 @@ function clearHistory(): void {
 // carry on typing where they are; a new key remounted every block and flashed the whole card.
 function show(entry: TranslateResult, sameCard = false): void {
   result.value = entry;
+  audioNotice.value = null;
   saveState.value = entry.savedEntryId != null ? "saved" : "unsaved";
   if (!sameCard) resultSeq.value += 1;
 }

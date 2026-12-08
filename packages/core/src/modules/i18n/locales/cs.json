@@ -754,6 +754,7 @@
   "web.audio.locked": "Hlasový přednes je součástí tarifu Pro",
   "web.audio.tooLong": "Tento text je na přečtení nahlas příliš dlouhý",
   "web.audio.failed": "Slovo se nepodařilo přehrát. Zkuste to znovu.",
+  "web.audio.stale": "Tato karta je příliš stará na přehrání. Přeložte slovo znovu, abyste ho slyšeli.",
   "web.settings.title": "Nastavení",
   "web.settings.interfaceLang": "Jazyk rozhraní",
   "web.settings.nativeLang": "Mateřský jazyk",

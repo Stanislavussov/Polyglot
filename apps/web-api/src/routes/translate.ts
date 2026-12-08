@@ -19,11 +19,15 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
+import { verifyAudioToken } from "./audio-token.js";
+import { speak, translateCardAudio } from "./card-audio.js";
 import { cardFeatures } from "./card-explore.js";
 import { featureLocked, hasFeature } from "./learn-shared.js";
 import { signSaveToken, verifySaveToken } from "./save-token.js";
 
 const saveSchema = z.object({ token: z.string().min(1).max(200_000) });
+// Room for the longest speakable text in any script: UTF-8 then base64 grows it about four times.
+const audioSchema = z.object({ token: z.string().min(1).max(20_000) });
 
 const bodySchema = z.object({
   // Generous on purpose: the length rule (and its message) belongs to core's input validation.
@@ -137,6 +141,16 @@ export function translateRoutes(app: FastifyInstance, services: WebServices, sav
     if (entryId === null) return reply.status(422).send({ code: "unsupported_language" });
     await creditEffort(services.momentumService, { userId: user.id, kind: "save", dedupeKey: `save:${entryId}` });
     return { entryId };
+  });
+
+  // A speaker on a card that is not saved yet: the token carries the text the card showed.
+  app.post("/api/translate/audio", async (request, reply) => {
+    const parsed = audioSchema.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ code: "invalid_token" });
+    const user = request.learner;
+    const speaker = verifyAudioToken(saveSecret, parsed.data.token);
+    if (!speaker || speaker.userId !== user.id) return reply.status(403).send({ code: "invalid_token" });
+    return speak(services, user, reply, speaker.lang, speaker.text);
   });
 
   app.post("/api/translate", async (request, reply) => {
@@ -306,6 +320,7 @@ async function answerFor(
               : signSaveToken(saveSecret, { userId: user.id, inputType: outcome.inputType, output: outcome.output }),
           context: outcome.contextHint ?? null,
           etymologyEligible: isEtymologyEligible(outcome.inputType, outcome.sourceLang, settings?.nativeLang ?? "en"),
+          audio: await translateCardAudio(services, user, outcome.output, saveSecret),
           features: await cardFeatures(services, user),
         },
       };

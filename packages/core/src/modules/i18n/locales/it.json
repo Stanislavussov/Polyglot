@@ -754,6 +754,7 @@
   "web.audio.locked": "La pronuncia audio fa parte del piano Pro",
   "web.audio.tooLong": "Questo testo è troppo lungo per essere letto ad alta voce",
   "web.audio.failed": "Impossibile riprodurre la parola. Riprova.",
+  "web.audio.stale": "Questa scheda è troppo vecchia per essere riprodotta. Traduci di nuovo la parola per ascoltarla.",
   "web.settings.title": "Impostazioni",
   "web.settings.interfaceLang": "Lingua dell'interfaccia",
   "web.settings.nativeLang": "Lingua madre",

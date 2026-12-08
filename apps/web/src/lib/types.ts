@@ -239,6 +239,8 @@ export interface TranslateResult {
   etymologyEligible?: boolean;
   /** Paid card actions the plan includes; the server re-checks every one. */
   features?: CardFeatures;
+  /** A signed speaker per language that can play; absent on a card still streaming and on older history. */
+  audio?: { access: AudioAccess; speakers: Record<string, string> };
 }
 
 export interface CardFeatures {

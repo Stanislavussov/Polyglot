@@ -754,6 +754,7 @@
   "web.audio.locked": "La locución forma parte del plan Pro",
   "web.audio.tooLong": "Este texto es demasiado largo para leerlo en voz alta",
   "web.audio.failed": "No se pudo reproducir la palabra. Inténtalo de nuevo.",
+  "web.audio.stale": "Esta tarjeta es demasiado antigua para reproducirla. Vuelve a traducir la palabra para escucharla.",
   "web.settings.title": "Ajustes",
   "web.settings.interfaceLang": "Idioma de la interfaz",
   "web.settings.nativeLang": "Lengua materna",

@@ -140,8 +140,8 @@ async function translateProgressive(
   }
 }
 
-async function fetchAudio(path: string): Promise<Blob> {
-  const response = await fetch(path, { credentials: "same-origin" });
+async function fetchAudio(path: string, init: RequestInit = {}): Promise<Blob> {
+  const response = await fetch(path, { credentials: "same-origin", ...init });
   if (!response.ok) {
     const parsed: ErrorBody = await response.json().catch(() => ({}));
     throw new ApiError(response.status, parsed);
@@ -224,6 +224,13 @@ export const api = {
     fetchAudio(`/api/dictionary/${entryId}/audio/${encodeURIComponent(lang)}`),
   /** A word picker item, spoken before it is saved; the server reads the word from the stored item. */
   pickAudio: (itemId: number): Promise<Blob> => fetchAudio(`/api/word-picker/items/${itemId}/audio`),
+  /** A speaker on a translated card not saved yet; the token names the language and the text. */
+  translateAudio: (token: string): Promise<Blob> =>
+    fetchAudio("/api/translate/audio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    }),
   onboarding: () =>
     request<{ onboarded: boolean; step: number; hookWords: Record<string, string[]> }>("GET", "/onboarding"),
   onboardingStep: (step: "native" | "languages" | "demo") => request<void>("POST", "/onboarding/step", { step }),

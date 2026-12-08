@@ -754,6 +754,7 @@
   "web.audio.locked": "Озвучення доступне в тарифі Pro",
   "web.audio.tooLong": "Цей текст задовгий для озвучення",
   "web.audio.failed": "Не вдалося озвучити слово. Спробуйте ще раз.",
+  "web.audio.stale": "Ця картка надто стара, щоб її озвучити. Перекладіть слово ще раз, щоб послухати.",
   "web.settings.title": "Налаштування",
   "web.settings.interfaceLang": "Мова інтерфейсу",
   "web.settings.nativeLang": "Рідна мова",

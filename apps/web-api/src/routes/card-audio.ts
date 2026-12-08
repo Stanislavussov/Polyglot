@@ -18,6 +18,7 @@ import {
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
+import { signAudioToken } from "./audio-token.js";
 import { langCode } from "./lang-code.js";
 
 /** "off" = the admin turned TTS off; "locked" = the plan does not include it (the bot's 💎 badge). */
@@ -57,6 +58,29 @@ export async function cardAudio(
     langs: selectPronounceableLangs(speakableCard(services, entry), order),
     access: await audioAccess(services, user),
   };
+}
+
+/**
+ * An unsaved translate card's speakers: per language, the text the card shows, signed for the
+ * audio route. Text too long to synthesize gets no speaker, so every speaker shown can play.
+ */
+export async function translateCardAudio(
+  services: WebServices,
+  user: User,
+  card: SpeakableCard,
+  secret: string,
+): Promise<{ access: AudioAccess; speakers: Record<string, string> }> {
+  const access = await audioAccess(services, user);
+  if (access === "off") return { access, speakers: {} };
+  const { maxChars } = await services.settings.getTtsConfig();
+  const order = await languageOrder(services, user.id);
+  const speakers: Record<string, string> = {};
+  for (const lang of selectPronounceableLangs(card, order)) {
+    const text = resolvePronounceableText(card, lang, order);
+    if (normalizeTtsText(text).length > maxChars) continue;
+    speakers[lang] = signAudioToken(secret, { userId: user.id, lang, text });
+  }
+  return { access, speakers };
 }
 
 // The bot's tts_cache stores Telegram file_ids, useless to a browser. A small

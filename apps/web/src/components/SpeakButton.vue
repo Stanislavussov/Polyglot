@@ -21,8 +21,16 @@ import { t } from "../lib/i18n";
 import type { AudioAccess } from "../lib/types";
 
 // `small` sits inside a line of text (a translation row); the default is a headword's speaker.
-// `pickItemId` speaks a word picker item that is not in the dictionary yet.
-const props = defineProps<{ entryId?: number; pickItemId?: number; lang: string; text: string; access: AudioAccess; small?: boolean }>();
+// `pickItemId` speaks a word picker item that is not in the dictionary yet; `token`, a translated card not saved yet.
+const props = defineProps<{
+  entryId?: number;
+  pickItemId?: number;
+  token?: string;
+  lang: string;
+  text: string;
+  access: AudioAccess;
+  small?: boolean;
+}>();
 const ICON = "size-4";
 /** A message key for the card to show; the button itself has no room for text. */
 const emit = defineEmits<{ notice: [key: string] }>();
@@ -33,13 +41,19 @@ const urls = new Map<string, string>();
 const loading = ref(false);
 
 async function audioUrl(): Promise<string> {
-  const pick = props.pickItemId;
-  const key = pick === undefined ? `${props.entryId}:${props.lang}` : `pick:${pick}`;
+  const { pickItemId: pick, entryId: entry, token } = props;
+  const key = token ?? (pick === undefined ? `${entry}:${props.lang}` : `pick:${pick}`);
   const known = urls.get(key);
   if (known) return known;
-  const entry = props.entryId;
-  const audio = pick !== undefined ? api.pickAudio(pick) : entry !== undefined ? api.audio(entry, props.lang) : null;
-  if (!audio) throw new Error("SpeakButton needs entryId or pickItemId");
+  const audio =
+    token !== undefined
+      ? api.translateAudio(token)
+      : pick !== undefined
+        ? api.pickAudio(pick)
+        : entry !== undefined
+          ? api.audio(entry, props.lang)
+          : null;
+  if (!audio) throw new Error("SpeakButton needs entryId, pickItemId or token");
   const url = URL.createObjectURL(await audio);
   urls.set(key, url);
   return url;
@@ -48,6 +62,8 @@ async function audioUrl(): Promise<string> {
 function noticeFor(error: unknown): string {
   if (error instanceof ApiError && error.code === "locked") return "web.audio.locked";
   if (error instanceof ApiError && error.code === "too_long") return "web.audio.tooLong";
+  // A translated card's speaker outlives its signed text only for a week; a card reopened later says so.
+  if (error instanceof ApiError && error.code === "invalid_token") return "web.audio.stale";
   return "web.audio.failed";
 }
 

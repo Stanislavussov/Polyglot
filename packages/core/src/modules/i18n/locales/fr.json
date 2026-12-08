@@ -754,6 +754,7 @@
   "web.audio.locked": "La lecture audio fait partie de l'offre Pro",
   "web.audio.tooLong": "Ce texte est trop long pour être lu à voix haute",
   "web.audio.failed": "Impossible de lire le mot. Réessayez.",
+  "web.audio.stale": "Cette carte est trop ancienne pour être lue. Traduisez à nouveau le mot pour l'écouter.",
   "web.settings.title": "Paramètres",
   "web.settings.interfaceLang": "Langue de l'interface",
   "web.settings.nativeLang": "Langue maternelle",

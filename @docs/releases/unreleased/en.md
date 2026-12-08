@@ -143,3 +143,4 @@
 - On your phone the site now answers with a light tap: when you send a word, while it searches, as each new part of the translation appears, when you save or copy it, and a quick buzz if something goes wrong.
 - The site now feels calmer: pages no longer jump while they load, the text box stays put when you switch between translating, asking the mentor and checking grammar, and very long words wrap neatly instead of stretching the page.
 - On the site, when you ask where a word comes from, the page now scrolls straight to the answer instead of leaving it out of sight below the translation.
+- You can now listen to any word you translate on the site, right away — the speaker sits next to the word and each translation, no need to save it first.

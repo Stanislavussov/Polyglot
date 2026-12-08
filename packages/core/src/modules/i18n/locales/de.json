@@ -754,6 +754,7 @@
   "web.audio.locked": "Die Sprachausgabe ist Teil des Pro-Tarifs",
   "web.audio.tooLong": "Dieser Text ist zu lang zum Vorlesen",
   "web.audio.failed": "Das Wort konnte nicht abgespielt werden. Bitte versuche es erneut.",
+  "web.audio.stale": "Diese Karte ist zu alt zum Abspielen. Übersetze das Wort noch einmal, um es zu hören.",
   "web.settings.title": "Einstellungen",
   "web.settings.interfaceLang": "Sprache der Oberfläche",
   "web.settings.nativeLang": "Muttersprache",

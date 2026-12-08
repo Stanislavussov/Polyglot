@@ -754,6 +754,7 @@
   "web.audio.locked": "Odczyt głosowy jest dostępny w planie Pro",
   "web.audio.tooLong": "Ten tekst jest za długi, by go przeczytać na głos",
   "web.audio.failed": "Nie udało się odtworzyć słowa. Spróbuj ponownie.",
+  "web.audio.stale": "Ta karta jest zbyt stara, by ją odtworzyć. Przetłumacz słowo jeszcze raz, aby je usłyszeć.",
   "web.settings.title": "Ustawienia",
   "web.settings.interfaceLang": "Język interfejsu",
   "web.settings.nativeLang": "Język ojczysty",

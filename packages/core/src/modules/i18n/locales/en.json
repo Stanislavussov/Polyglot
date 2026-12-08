@@ -754,6 +754,7 @@
   "web.audio.locked": "Voice-over is part of the Pro plan",
   "web.audio.tooLong": "This text is too long to read aloud",
   "web.audio.failed": "Couldn't play the word. Please try again.",
+  "web.audio.stale": "This card is too old to play. Translate the word again to hear it.",
   "web.settings.title": "Settings",
   "web.settings.interfaceLang": "Interface language",
   "web.settings.nativeLang": "Native language",

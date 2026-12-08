@@ -73,6 +73,8 @@ export function fixtures(long, ui = "en") {
     context: null,
     etymologyEligible: true,
     features: { clarification: true, mentor: true, etymology: true },
+    // The learner is Russian: the German word and the English translation speak, the native one does not.
+    audio: { access: "ok", speakers: { de: "tok-de", en: "tok-en" } },
   };
   const review = { dueAt: "2026-12-10T00:00:00Z", intervalDays: 3, reviewCount: 2, mature: false };
   const entry = {
