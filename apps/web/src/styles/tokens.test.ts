@@ -67,4 +67,13 @@ describe("theme tokens", () => {
       .map((path) => relative(SRC_DIR, path));
     expect(offenders).toEqual([]);
   });
+
+  it("gives the installed app's splash and title bar the light theme's colours", () => {
+    const manifest = JSON.parse(readFileSync(join(SRC_DIR, "../public/manifest.webmanifest"), "utf8")) as Record<
+      string,
+      string
+    >;
+    expect(manifest.theme_color).toBe(tokens.light["--color-sidebar"]);
+    expect(manifest.background_color).toBe(tokens.light["--color-canvas"]);
+  });
 });

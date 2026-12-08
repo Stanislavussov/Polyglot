@@ -52,11 +52,6 @@ export function urlB64ToUint8Array(base64Url: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
-export function registerServiceWorker(): void {
-  if (!("serviceWorker" in navigator)) return;
-  void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
-}
-
 /**
  * Asks for permission when needed (call from a tap), subscribes this device and
  * stores the subscription. Resolves false when the learner declines.

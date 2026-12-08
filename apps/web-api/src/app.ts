@@ -40,7 +40,8 @@ function contentSecurityPolicy(scriptHashes: string[]): string {
     "img-src 'self' data: https://t.me https://*.telegram.org",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
     "font-src 'self' https://fonts.gstatic.com",
-    "connect-src 'self' https://accounts.google.com/gsi/",
+    // The service worker re-fetches the font files to keep them for offline use.
+    "connect-src 'self' https://accounts.google.com/gsi/ https://fonts.googleapis.com https://fonts.gstatic.com",
     // Pronunciation arrives as fetched bytes played from a blob: URL.
     "media-src 'self' blob:",
     "frame-ancestors 'none'",

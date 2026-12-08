@@ -378,6 +378,7 @@ import MentorChat from "./MentorChat.vue";
 import GrammarCheck from "./GrammarCheck.vue";
 import ModeMenu from "./ModeMenu.vue";
 import type { ComposerMode } from "../lib/composer-modes";
+import { sharedText } from "../lib/pwa";
 
 const MAX_LENGTH = 500;
 const HISTORY_SIZE = 10;
@@ -816,7 +817,8 @@ onMounted(() => {
     focusInput();
     requestAnimationFrame(() => composer.value?.el?.setSelectionRange(text.value.length, text.value.length));
   }
-  const handed = new URLSearchParams(window.location.search).get("q")?.trim();
+  // The phone's share sheet lands here too (manifest share_target), with the text in ?q= or ?title=.
+  const handed = sharedText(new URLSearchParams(window.location.search));
   if (handed) {
     text.value = handed;
     void submit();
