@@ -1,7 +1,9 @@
 <template>
   <ShellSkeleton v-if="!ready" :label="t('web.common.loading')" :placeholder="page === 'translate' ? '…' : undefined" />
   <div v-else class="flex min-h-dvh flex-col md:flex-row">
+    <!-- Onboarding shows no way out: the menu let learners skip into a translator with no languages. -->
     <aside
+      v-if="!onboarding"
       class="app-sidebar relative hidden shrink-0 flex-col bg-sidebar md:sticky md:top-0 md:flex md:h-screen"
       :class="{ 'is-dragging': dragging }"
     >
@@ -39,6 +41,7 @@
       <span class="flex items-center gap-2 pl-1 text-xl font-display font-extrabold tracking-tight"><img src="/favicon.svg" alt="" class="size-7 rounded-lg" /> Polyglot Monster</span>
       <!-- On the right, as in DeepL: the logo leads, the menu waits under the right thumb. -->
       <button
+        v-if="!onboarding"
         type="button"
         class="ml-auto grid size-11 place-items-center rounded-full hover:bg-sidebar-hover"
         :aria-label="t('web.nav.openMenu')"
@@ -48,7 +51,7 @@
       </button>
     </header>
 
-    <DialogRoot v-model:open="drawerOpen">
+    <DialogRoot v-if="!onboarding" v-model:open="drawerOpen">
       <DialogPortal>
         <DialogOverlay class="fixed inset-0 z-40 bg-scrim opacity-50 md:hidden" />
         <DialogContent
@@ -80,7 +83,7 @@
         <div class="backdrop-dot bottom-[16%] right-[9%] size-1.5 opacity-60" />
       </div>
       <!-- Hidden means gone from every page: bringing it back lives on the Progress page, not in a leftover icon. -->
-      <div v-if="goalText && page !== 'progress' && !bar.snoozed.value" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
+      <div v-if="goalText && page !== 'progress' && !onboarding && !bar.snoozed.value" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
         <div class="flex items-center gap-2 rounded-full bg-primary-soft py-1 pl-4 pr-1 text-sm text-primary-soft-fg">
           <a href="/progress/" class="min-w-0 flex-1 truncate hover:underline" @click.prevent="navigate('progress')">{{ goalText }}</a>
           <button
@@ -126,7 +129,7 @@
         <component :is="content" :key="page" />
       </div>
     </main>
-    <MobileDock :page="page" @navigate="navigate" />
+    <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
   </div>
   <AppToast />
 </template>
@@ -238,6 +241,7 @@ const PAGE_TITLE: Record<PageName, string> = {
 // Each page is its own Astro document; switching views in place keeps the menu from re-rendering on every click.
 const page = ref<PageName>(props.page);
 const content = computed(() => views[page.value]);
+const onboarding = computed(() => page.value === "welcome");
 
 function show(target: PageName): void {
   page.value = target;

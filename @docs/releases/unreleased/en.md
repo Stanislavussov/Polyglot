@@ -145,3 +145,4 @@
 - If Telegram doesn't load on your network, you can still sign in with Google.
 - A failed attempt to connect Telegram or Google in Settings no longer signs you out.
 - People on the same Wi-Fi no longer run into “too many requests” because of each other.
+- Getting started on the website now picks up where you left off, speaks your browser's language from the first question, and can't be skipped before you choose what you learn.

@@ -1,7 +1,11 @@
 <template>
-  <section class="mx-auto max-w-xl">
-    <h1 class="text-2xl font-bold tracking-tight">{{ t("web.welcome.title") }}</h1>
-    <p v-if="failed" role="alert" class="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+  <section class="max-w-xl">
+    <h1 class="page-title">{{ t("web.welcome.title") }}</h1>
+    <div v-if="failed" role="alert" class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+      <span>{{ t("web.common.error") }}</span>
+      <button v-if="!settings || step === null" type="button" class="btn-secondary" @click="reload">{{ t("web.common.retry") }}</button>
+    </div>
+    <div v-if="!failed && (!settings || step === null)" class="card mt-6"><MonsterLoader :label="t('web.common.loading')" /></div>
 
     <div v-if="step === 'native' && settings" class="card mt-6 space-y-4">
       <p class="font-medium">{{ t("web.welcome.native") }}</p>
@@ -69,14 +73,19 @@
 <script setup lang="ts">
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import LangFlag from "./LangFlag.vue";
+import MonsterLoader from "./MonsterLoader.vue";
 import { onMounted, ref } from "vue";
-import { api } from "../lib/api";
-import { t } from "../lib/i18n";
+import { ApiError, api } from "../lib/api";
+import { setLang, t } from "../lib/i18n";
 import { saveSettings, settings } from "../lib/settings-store";
 import type { TranslateResult } from "../lib/types";
 
+type Step = "native" | "languages" | "demo" | "done";
+// The bot's `users.onboarding_step` numbers, as the API reports them.
+const SAVED_STEP: Record<number, Step> = { 2: "languages", 3: "demo" };
 
-const step = ref<"native" | "languages" | "demo" | "done">("native");
+// Null until the server says where the learner left off.
+const step = ref<Step | null>(null);
 const learning = ref<string[]>([]);
 const tooMany = ref(false);
 const busy = ref(false);
@@ -121,8 +130,7 @@ function saveLearning(): void {
   void run(async () => {
     await saveSettings({ learningLangs: learning.value });
     await api.onboardingStep("demo");
-    const status = await api.onboarding();
-    hookWords.value = Object.values(status.hookWords).flat();
+    await loadHookWords();
     step.value = "demo";
   });
 }
@@ -135,12 +143,50 @@ function tryWord(word: string): void {
 
 function finish(): void {
   void run(async () => {
-    trial.value = (await api.completeOnboarding()).trial;
-    step.value = "done";
+    try {
+      trial.value = (await api.completeOnboarding()).trial;
+      step.value = "done";
+    } catch (error) {
+      // The languages never reached the server: ask for them again rather than finish without them.
+      if (!(error instanceof ApiError && error.code === "languages_missing")) throw error;
+      step.value = settings.value?.nativeLang ? "languages" : "native";
+    }
   });
 }
 
-onMounted(() => {
-  void api.onboardingStep("native").catch(() => undefined);
+function reload(): void {
+  window.location.reload();
+}
+
+async function loadHookWords(): Promise<void> {
+  hookWords.value = Object.values((await api.onboarding()).hookWords).flat();
+}
+
+// Resumes where the learner left off: reopening the page used to restart from the first question.
+onMounted(async () => {
+  // The shell renders even when settings failed to load (a busy or lost network); without them there is nothing to pick.
+  if (!settings.value) {
+    failed.value = true;
+    return;
+  }
+  try {
+    const status = await api.onboarding();
+    if (status.onboarded) {
+      window.location.replace("/translate/");
+      return;
+    }
+    const saved = SAVED_STEP[status.step];
+    if (saved === "languages") learning.value = settings.value?.learningLangs ?? [];
+    if (saved === "demo") hookWords.value = Object.values(status.hookWords).flat();
+    if (!saved) {
+      void api.onboardingStep("native").catch(() => undefined);
+      // Nothing is chosen yet, so the first question speaks the browser's language rather than English.
+      const browser = navigator.language.slice(0, 2);
+      if (settings.value?.interfaceLanguages.includes(browser)) await setLang(browser);
+    }
+    step.value = saved ?? "native";
+  } catch {
+    failed.value = true;
+  }
 });
 </script>
