@@ -135,3 +135,4 @@
 - Switching a card to another meaning of the word is free for everyone.
 - On the Videos page you can now pick a popular podcaster, streamer or journalist in the language you're learning — or search for anything — and learn phrases from their full-length videos.
 - Signing in with Telegram now works on the first try, and the sign-in page got a cleaner look with matching Telegram and Google buttons.
+- The website now calls the app by its full name, Polyglot Monster, everywhere — in page titles, the browser tab and the sign-in page.

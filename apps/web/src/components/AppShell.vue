@@ -230,7 +230,7 @@ const content = computed(() => views[page.value]);
 
 function show(target: PageName): void {
   page.value = target;
-  document.title = `${PAGE_TITLE[target]} — Polyglot`;
+  document.title = `${PAGE_TITLE[target]} — Polyglot Monster`;
   drawerOpen.value = false;
 }
 
