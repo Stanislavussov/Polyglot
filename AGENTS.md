@@ -93,6 +93,16 @@ A request about the UI ("menu", "page", "sidebar", "site") targets `apps/web` �
 web app. Touch `apps/admin` only when the request names the admin panel; its design is not a
 priority.
 
+Every new or changed screen in `apps/web` meets three checks before it is done
+(`@docs/agents/web-design.md` → Accessibility, Long and short text, Reuse before you build):
+
+- **Accessible:** keyboard-reachable, a visible focus, a name for every control, state not shown
+  by colour alone, AA contrast, focus moved to new content that replaces the old.
+- **Any text length on a phone:** checked at 390px with the shortest and the longest locale and a
+  long user value — nothing overflows, overlaps or is cut off without a way to read it.
+- **Reused, not re-built:** an existing shared component or class is used or extended; a new
+  pattern used twice becomes a shared component.
+
 ### 9. Ports and Adapters, Shared by Every Channel
 
 Every external system (payment provider, AI, DB, Telegram, push) sits behind a port in
