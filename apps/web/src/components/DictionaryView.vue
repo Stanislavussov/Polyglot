@@ -68,11 +68,11 @@
       <DictionaryFilters :model-value="filters" :active-count="activeCount" :inline-reset="false" @update="setFilter" @reset="resetFilters" />
       <!-- Choices apply at once; the main button confirms and closes, as a phone's filter sheet is expected to. -->
       <template #footer>
-        <div class="flex items-center gap-2">
-          <button type="button" class="filter-reset" :disabled="activeCount === 0" @click="resetFilters">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="btn-secondary py-3" :disabled="activeCount === 0" @click="resetFilters">
             {{ t("web.dictionary.filterReset") }}
           </button>
-          <button type="button" class="btn-primary flex-1 py-3" @click="filtersOpen = false">{{ t("web.dictionary.filterApply") }}</button>
+          <button type="button" class="btn-primary py-3" @click="filtersOpen = false">{{ t("web.dictionary.filterApply") }}</button>
         </div>
       </template>
     </BottomSheet>
