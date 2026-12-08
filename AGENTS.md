@@ -103,6 +103,21 @@ app's composition root, never a second implementation of the rule. Build the sma
 the current use needs; add a method when a second caller needs it, not before.
 Details: `@docs/agents/architecture.md` → Ports and adapters, Payments.
 
+### 10. Every Change Serves Every Learner
+
+Before a change is done, walk it through each kind of person it reaches and fix what reads
+wrong or breaks for any of them — text, layout, limits and errors alike. A screen written for
+one group silently excludes the rest (the login page once spoke only to bot users).
+
+- **Lifecycle:** brand-new (not onboarded, empty dictionary), returning, long-absent.
+- **Plan:** free, trial, paid, subscription expiring or expired, limit reached today.
+- **Channel:** bot only, web only (signed up with Google), both linked; Telegram blocked or slow.
+- **Context:** every interface language we ship, phone and desktop, light and dark, slow network.
+- **Access:** admin and tester (sees unreleased things), deactivated account.
+
+Name in the commit or the reply which groups the change affects and how each was checked;
+a group left unchecked is said out loud, never assumed fine.
+
 ## Guidance Map
 
 `@docs/` is the canonical documentation directory — never a top-level `docs/`.
