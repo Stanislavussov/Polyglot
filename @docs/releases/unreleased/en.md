@@ -146,3 +146,6 @@
 - A failed attempt to connect Telegram or Google in Settings no longer signs you out.
 - People on the same Wi-Fi no longer run into “too many requests” because of each other.
 - Getting started on the website now picks up where you left off, speaks your browser's language from the first question, and can't be skipped before you choose what you learn.
+- In the translator you can now hear the word and its translations before saving, stop a slow translation, and see each word's translation in your recent list.
+- An old translation from your history can be saved again with one tap, and a failed request no longer wipes the card you were reading.
+- The translator is simpler: one box just for translating, and translating from a new language asks you only once.

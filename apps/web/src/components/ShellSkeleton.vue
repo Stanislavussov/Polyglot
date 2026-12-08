@@ -34,7 +34,7 @@
         <template v-if="placeholder">
           <!-- Phones: the history button above the box, as the app draws it. -->
           <div class="flex justify-end md:hidden" aria-hidden="true"><span class="skeleton size-11 rounded-full" /></div>
-          <div class="hidden items-center justify-center gap-3 pb-8 pt-[12vh] md:flex" aria-hidden="true">
+          <div class="hidden items-center gap-3 pb-8 pl-5 pt-[12vh] md:flex" aria-hidden="true">
             <MonsterMark class="size-10" />
             <span class="skeleton h-9 w-72 rounded" />
           </div>
@@ -63,7 +63,7 @@
             <div class="skeleton h-4 w-40 rounded" />
           </div>
           <!-- Phones: the greeting under the box, as TranslateGreeting draws it there. -->
-          <div class="flex flex-col items-center gap-4 pt-[8vh] md:hidden" aria-hidden="true">
+          <div class="flex flex-col items-start gap-4 px-2 pt-[8vh] md:hidden" aria-hidden="true">
             <MonsterMark class="size-14" />
             <span class="skeleton h-8 w-56 rounded" />
           </div>

@@ -239,6 +239,8 @@ export interface TranslateResult {
   etymologyEligible?: boolean;
   /** Paid card actions the plan includes; the server re-checks every one. */
   features?: CardFeatures;
+  /** What can be spoken before saving; null for a sentence, absent on stored history. */
+  audio?: CardAudio | null;
 }
 
 export interface CardFeatures {

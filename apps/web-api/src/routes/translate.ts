@@ -9,9 +9,11 @@ import {
   isSupportedLanguage,
   logEvent,
   MAX_LEARNING_LANGS,
+  resolvePronounceableText,
   resolveTemplate,
   runTranslation,
   saveTranslationToDictionary,
+  selectPronounceableLangs,
   type TemplateFields,
   type TranslateOutput,
   type TranslationOutcome,
@@ -19,11 +21,13 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
+import { audioAccess, languageOrder, speak } from "./card-audio.js";
 import { cardFeatures } from "./card-explore.js";
 import { featureLocked, hasFeature } from "./learn-shared.js";
 import { signSaveToken, verifySaveToken } from "./save-token.js";
 
 const saveSchema = z.object({ token: z.string().min(1).max(200_000) });
+const audioSchema = saveSchema.extend({ lang: z.string().min(2).max(8) });
 
 const bodySchema = z.object({
   // Generous on purpose: the length rule (and its message) belongs to core's input validation.
@@ -137,6 +141,27 @@ export function translateRoutes(app: FastifyInstance, services: WebServices, sav
     if (entryId === null) return reply.status(422).send({ code: "unsupported_language" });
     await creditEffort(services.momentumService, { userId: user.id, kind: "save", dedupeKey: `save:${entryId}` });
     return { entryId };
+  });
+
+  // A card not saved yet is spoken from its signed token: the text still comes from the server's own card,
+  // never from the client, so nobody can spend speech credits on free text.
+  app.post("/api/translate/audio", async (request, reply) => {
+    const parsed = audioSchema.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ code: "invalid_token" });
+    const user = request.learner;
+    const card = verifySaveToken(saveSecret, parsed.data.token);
+    if (!card || card.userId !== user.id) return reply.status(403).send({ code: "invalid_token" });
+    const order = await languageOrder(services, user.id);
+    if (!selectPronounceableLangs(card.output, order).includes(parsed.data.lang)) {
+      return reply.status(404).send({ code: "not_found" });
+    }
+    return speak(
+      services,
+      user,
+      reply,
+      parsed.data.lang,
+      resolvePronounceableText(card.output, parsed.data.lang, order),
+    );
   });
 
   app.post("/api/translate", async (request, reply) => {
@@ -307,6 +332,14 @@ async function answerFor(
           context: outcome.contextHint ?? null,
           etymologyEligible: isEtymologyEligible(outcome.inputType, outcome.sourceLang, settings?.nativeLang ?? "en"),
           features: await cardFeatures(services, user),
+          // The card's speaker buttons; a sentence has no token to speak from.
+          audio:
+            outcome.inputType === "sentence"
+              ? null
+              : {
+                  langs: selectPronounceableLangs(outcome.output, await languageOrder(services, user.id)),
+                  access: await audioAccess(services, user),
+                },
         },
       };
     }

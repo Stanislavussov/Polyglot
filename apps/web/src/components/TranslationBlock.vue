@@ -12,7 +12,7 @@
       <div class="flex shrink-0 gap-2">
         <button
           type="button"
-          class="btn-secondary !min-h-9 gap-1.5 !px-2.5"
+          class="btn-secondary !min-h-11 min-w-11 gap-1.5 !px-2.5 sm:!min-h-9 sm:min-w-0"
           :aria-label="t('web.translate.copyLabel', { text: translation.text })"
           @click="copy"
         >
@@ -69,6 +69,7 @@ import WordHeadline from "./word/WordHeadline.vue";
 import { Check, ChevronDown, Copy, TriangleAlert } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { t } from "../lib/i18n";
+import { toast } from "../lib/toast";
 import { languageName } from "../lib/settings-store";
 import type { TranslateTarget } from "../lib/types";
 import ExampleList from "./ExampleList.vue";
@@ -92,6 +93,8 @@ async function copy(): Promise<void> {
   try {
     await navigator.clipboard.writeText(props.translation.text);
   } catch {
+    // Blocked clipboard (an insecure page, a denied permission): say so, or the tap looks ignored.
+    toast(t("web.translate.copyFailed"));
     return;
   }
   copied.value = true;

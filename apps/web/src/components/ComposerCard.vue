@@ -54,7 +54,20 @@
         <span class="ml-auto shrink-0 whitespace-nowrap text-sm tabular-nums text-ink-muted" aria-hidden="true">{{ modelValue.length }} / {{ maxLength }}</span>
         <!-- mousedown.prevent: a tap must not pull focus off the text box — the button turns disabled while busy,
              the browser then drops focus to <body>, and on phones the keyboard would fold mid-answer. -->
+        <!-- A long answer can be stopped: the send button turns into stop for as long as the request runs. -->
         <button
+          v-if="cancellable && busy"
+          type="button"
+          class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-soft-fg transition-colors hover:bg-surface-muted"
+          :aria-label="t('web.composer.stop')"
+          :title="t('web.composer.stop')"
+          @mousedown.prevent
+          @click="emit('cancel')"
+        >
+          <Square class="size-4 fill-current" aria-hidden="true" />
+        </button>
+        <button
+          v-else
           type="submit"
           class="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-fg shadow-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:shadow-none"
           :aria-label="working ? t('web.translate.working') : submitLabel"
@@ -74,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowUp, ClipboardPaste, LoaderCircle, X } from "lucide-vue-next";
+import { ArrowUp, ClipboardPaste, LoaderCircle, Square, X } from "lucide-vue-next";
 import { pastedText } from "../lib/clipboard-paste";
 import { computed, nextTick, onMounted, useTemplateRef, watch } from "vue";
 import { t } from "../lib/i18n";
@@ -88,8 +101,10 @@ const props = defineProps<{
   busy: boolean;
   /** A voice note in progress: "recording" makes the send button stop and send it at once. */
   voice?: "recording" | "processing" | null;
+  /** Offers a stop button while busy; the parent aborts its own request on `cancel`. */
+  cancellable?: boolean;
 }>();
-const emit = defineEmits<{ "update:modelValue": [value: string]; submit: []; voiceSend: [] }>();
+const emit = defineEmits<{ "update:modelValue": [value: string]; submit: []; voiceSend: []; cancel: [] }>();
 
 const el = useTemplateRef<HTMLTextAreaElement>("el");
 defineExpose({ el });
@@ -143,7 +158,8 @@ watch(
 
 // Enter sends, Shift+Enter breaks the line, Escape clears.
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === "Escape") {
+  // An IME uses Escape to drop its candidate list; clearing the box as well would lose the whole word.
+  if (event.key === "Escape" && !event.isComposing) {
     clear();
   } else if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
     event.preventDefault();

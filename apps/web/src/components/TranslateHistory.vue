@@ -14,8 +14,10 @@
     <p v-if="items.length === 0" class="mt-2 text-sm text-ink-muted">{{ t("web.translate.recentEmpty") }}</p>
     <ul v-else class="mt-2 divide-y divide-line">
       <li v-for="item in items" :key="keyOf(item)" class="flex items-center gap-2">
-        <button type="button" class="flex min-h-11 min-w-0 flex-1 items-center py-2 text-left hover:text-primary" @click="emit('open', item)">
-          <span class="min-w-0 truncate font-medium"><span v-if="item.emoji" class="mr-2" aria-hidden="true">{{ item.emoji }}</span>{{ item.original }}</span>
+        <button type="button" class="flex min-h-11 min-w-0 flex-1 flex-col justify-center py-2 text-left hover:text-primary" @click="emit('open', item)">
+          <span class="w-full truncate font-medium"><span v-if="item.emoji" class="mr-2" aria-hidden="true">{{ item.emoji }}</span>{{ item.original }}</span>
+          <!-- The answer under the word: a list of bare words did not say which one was "that word for X". -->
+          <span v-if="mainTranslation(item)" class="w-full truncate text-sm text-ink-muted">{{ mainTranslation(item) }}</span>
         </button>
         <button
           type="button"
@@ -34,8 +36,14 @@
 <script setup lang="ts">
 import { Trash2 } from "lucide-vue-next";
 import { t } from "../lib/i18n";
+import { settings } from "../lib/settings-store";
 import type { TranslateResult } from "../lib/types";
 
 defineProps<{ items: TranslateResult[]; keyOf: (item: TranslateResult) => string; titled?: boolean }>();
 const emit = defineEmits<{ open: [item: TranslateResult]; forget: [item: TranslateResult]; clear: [] }>();
+
+function mainTranslation(item: TranslateResult): string | null {
+  const native = item.translations.find((translation) => translation.lang === settings.value?.nativeLang);
+  return (native ?? item.translations[0])?.text ?? null;
+}
 </script>

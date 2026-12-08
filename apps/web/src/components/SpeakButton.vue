@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    :class="['btn-secondary shrink-0 !rounded-full !p-0 !text-primary', small ? '-my-1.5 !min-h-0 size-8' : '!min-h-0 size-9']"
+    :class="['btn-secondary shrink-0 !rounded-full !p-0 !text-primary', small ? '-my-2 !min-h-0 size-10 sm:-my-1.5 sm:size-8' : '!min-h-0 size-11 sm:size-9']"
     :aria-label="t('web.audio.listenLabel', { text })"
     :title="access === 'locked' ? t('web.audio.locked') : t('web.audio.listen')"
     :aria-busy="loading"
@@ -21,8 +21,8 @@ import { t } from "../lib/i18n";
 import type { AudioAccess } from "../lib/types";
 
 // `small` sits inside a line of text (a translation row); the default is a headword's speaker.
-// `pickItemId` speaks a word picker item that is not in the dictionary yet.
-const props = defineProps<{ entryId?: number; pickItemId?: number; lang: string; text: string; access: AudioAccess; small?: boolean }>();
+// `pickItemId` speaks a word picker item that is not in the dictionary yet; `saveToken` a translation not saved yet.
+const props = defineProps<{ entryId?: number; pickItemId?: number; saveToken?: string; lang: string; text: string; access: AudioAccess; small?: boolean }>();
 const ICON = "size-4";
 /** A message key for the card to show; the button itself has no room for text. */
 const emit = defineEmits<{ notice: [key: string] }>();
@@ -34,12 +34,20 @@ const loading = ref(false);
 
 async function audioUrl(): Promise<string> {
   const pick = props.pickItemId;
-  const key = pick === undefined ? `${props.entryId}:${props.lang}` : `pick:${pick}`;
+  const token = props.saveToken;
+  const key = pick !== undefined ? `pick:${pick}` : token !== undefined ? `token:${token}:${props.lang}` : `${props.entryId}:${props.lang}`;
   const known = urls.get(key);
   if (known) return known;
   const entry = props.entryId;
-  const audio = pick !== undefined ? api.pickAudio(pick) : entry !== undefined ? api.audio(entry, props.lang) : null;
-  if (!audio) throw new Error("SpeakButton needs entryId or pickItemId");
+  const audio =
+    pick !== undefined
+      ? api.pickAudio(pick)
+      : entry !== undefined
+        ? api.audio(entry, props.lang)
+        : token !== undefined
+          ? api.translateAudio(token, props.lang)
+          : null;
+  if (!audio) throw new Error("SpeakButton needs entryId, pickItemId or saveToken");
   const url = URL.createObjectURL(await audio);
   urls.set(key, url);
   return url;

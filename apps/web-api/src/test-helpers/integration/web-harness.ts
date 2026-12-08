@@ -12,12 +12,14 @@ import type { WebServices } from "../../services.js";
 
 const APP_ORIGIN = "http://localhost:4322";
 
+export const HARNESS_JWT_SECRET = "integration-secret-integration-secret-0123";
+
 const CONFIG: WebApiConfig = {
   port: 0,
   host: "127.0.0.1",
   production: false,
   botToken: "TEST:INTEGRATION_FAKE_TOKEN",
-  jwtSecret: "integration-secret-integration-secret-0123",
+  jwtSecret: HARNESS_JWT_SECRET,
   appOrigin: APP_ORIGIN,
   staticDir: null,
   devUserId: null,
@@ -47,8 +49,12 @@ export interface WebHarness {
   anonymous(): WebClient;
 }
 
-export async function createWebHarness(overrides: Partial<WebServices> = {}): Promise<WebHarness> {
-  const services: WebServices = { ...createWebServices(), ...overrides };
+/** `overrides` receives the real services, so a stub can wrap one method and keep the rest. */
+export async function createWebHarness(
+  overrides: (base: WebServices) => Partial<WebServices> = () => ({}),
+): Promise<WebHarness> {
+  const base = createWebServices();
+  const services: WebServices = { ...base, ...overrides(base) };
   const app = await buildWebApiApp(services, CONFIG);
   await app.ready();
 
