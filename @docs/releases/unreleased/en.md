@@ -142,3 +142,4 @@
 - The text box no longer shows a character count, and the Enter key on your phone keyboard now sends your text right away.
 - On your phone the site now answers with a light tap: when you send a word, while it searches, as each new part of the translation appears, when you save or copy it, and a quick buzz if something goes wrong.
 - The site now feels calmer: pages no longer jump while they load, the text box stays put when you switch between translating, asking the mentor and checking grammar, and very long words wrap neatly instead of stretching the page.
+- On your phone you can now slide your thumb along the bottom menu: each button gives a light tap as you pass it, and letting go opens the one under your finger.
