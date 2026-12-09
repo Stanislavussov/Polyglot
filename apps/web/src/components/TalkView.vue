@@ -38,10 +38,7 @@
         </div>
         <label class="flex min-h-11 items-start gap-3">
           <input v-model="liveMistakes" type="checkbox" class="mt-1 size-5 shrink-0 accent-primary" />
-          <span class="min-w-0">
-            <span class="block text-base">{{ t("web.talk.showMistakes") }}</span>
-            <span class="block text-sm text-ink-muted">{{ t("web.talk.showMistakesHint") }}</span>
-          </span>
+          <span class="min-w-0 text-base">{{ t("web.talk.showMistakes") }}</span>
         </label>
         <div class="flex flex-wrap items-center gap-3">
           <button type="submit" class="btn-primary" :disabled="history.limited">
