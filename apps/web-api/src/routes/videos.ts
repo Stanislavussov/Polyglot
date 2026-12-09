@@ -26,7 +26,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { learnerSettings, meterCredits } from "./learn-shared.js";
+import { learnerSettings, limitBody, meterCredits } from "./learn-shared.js";
 
 const PAGE_SIZE = 5;
 const PHRASES_PER_PAGE = 10;
@@ -154,7 +154,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
     const allowance = await checkVideoAllowance(services, user, { fromOnboarding });
     if (!allowance.ok) {
       logEvent("limit.reached", { userId: user.id, reason: "video", channel: "web" });
-      return reply.status(429).send({ code: "video_limit" });
+      return reply.status(429).send({ code: "video_limit", ...(await limitBody(services, user, "video")) });
     }
 
     let metadata: { title: string; durationSeconds: number };

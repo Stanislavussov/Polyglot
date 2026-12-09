@@ -22,5 +22,7 @@ export const DEFAULT_CONVERSATION_CONFIG: ConversationConfig = {
   maxTurnSec: 60,
   maxSessionMin: 20,
   // Task 90 «Цена и качество»: a monthly pool keeps the worst case under the plan price.
+  // Free is a one-off taste (`once`), the rest a monthly pool; see minutes.ts.
   minutesPerMonth: { free: 3, plus: 60, pro: 300, unlimited: null },
+  trialMinutes: 30,
 };

@@ -243,6 +243,7 @@ export {
 export {
   checkConversationMinutes,
   type MinutesDecision,
+  type MinutesWindow,
   monthStartUtc,
   shouldWrapUp,
   WRAP_UP_SEC,

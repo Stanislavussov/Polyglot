@@ -23,7 +23,7 @@ import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { audioAccess, languageOrder, speak } from "./card-audio.js";
 import { cardFeatures } from "./card-explore.js";
-import { featureLocked, hasFeature } from "./learn-shared.js";
+import { featureLocked, hasFeature, limitBody } from "./learn-shared.js";
 import { signSaveToken, verifySaveToken } from "./save-token.js";
 
 const saveSchema = z.object({ token: z.string().min(1).max(200_000) });
@@ -279,7 +279,16 @@ async function answerFor(
     case "no_languages":
       return { status: 422, body: { code: "no_languages" } };
     case "limit":
-      return { status: 429, body: { code: "limit", reason: outcome.reason, resetAt: outcome.resetAt.toISOString() } };
+      return {
+        status: 429,
+        body: {
+          code: "limit",
+          reason: outcome.reason,
+          ...(await limitBody(services, user, outcome.reason === "daily_ceiling" ? "dailyCeiling" : "translations", {
+            resetAt: outcome.resetAt,
+          })),
+        },
+      };
     case "needs_language":
       return {
         status: 422,

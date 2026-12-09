@@ -13,7 +13,7 @@
     >
       <template #tools="{ voiceBusy }"><slot name="tools" :busy="busy || voiceBusy" /></template>
       <template #notice>
-        <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
+        <LimitNotice v-if="limit" :limit="limit" />
         <p v-else-if="errorText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ errorText }}</p>
       </template>
     </ComposerCard>
@@ -52,6 +52,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { ApiError } from "../lib/api";
+import { type LimitInfo, limitFromError } from "../lib/limit";
 import { t } from "../lib/i18n";
 import { type GrammarResult, learnApi } from "../lib/learn-api";
 import ComposerCard from "./ComposerCard.vue";
@@ -67,7 +68,7 @@ const busy = ref(false);
 const result = ref<GrammarResult | null>(null);
 const empty = computed(() => !busy.value && result.value === null);
 defineExpose({ el, empty });
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
+const limit = ref<LimitInfo | null>(null);
 const errorText = ref<string | null>(null);
 
 async function check(): Promise<void> {
@@ -79,11 +80,11 @@ async function check(): Promise<void> {
     result.value = await learnApi.grammarCheck(text.value.trim());
   } catch (err) {
     result.value = null;
-    if (err instanceof ApiError && err.code === "grammar_limit") {
-      const max = err.body.limit ?? 0;
-      errorText.value = max > 0 ? t("web.learn.grammar.limit", { limit: max }) : t("web.learn.grammar.notInPlan");
-    } else if (err instanceof ApiError && err.code === "limit") {
-      limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };
+    // A cap of 0 is a plan without the check at all, not a day's allowance used up.
+    if (err instanceof ApiError && err.code === "grammar_limit" && !err.body.limit) {
+      errorText.value = t("web.learn.grammar.notInPlan");
+    } else if (limitFromError(err)) {
+      limit.value = limitFromError(err);
     } else if (err instanceof ApiError && err.code === "too_long") {
       errorText.value = t("web.learn.grammar.tooLong", { max: MAX_TEXT });
     } else {

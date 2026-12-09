@@ -20,6 +20,9 @@
       <template #cell-grammarCheckDailyLimit="{ value }">
         <span>{{ value == null ? "Unlimited" : value }}</span>
       </template>
+      <template #cell-aiCreditsPerDay="{ value }">
+        <span>{{ value == null ? "Unlimited" : value }}</span>
+      </template>
       <template #cell-dailyCreditCeiling="{ value }">
         <span>{{ value == null ? "Default" : value }}</span>
       </template>
@@ -107,6 +110,13 @@
           placeholder="Leave empty for unlimited, 0 to turn it off"
         />
         <FormField
+          id="plan-ai-credits-per-day"
+          v-model="form.aiCreditsPerDay"
+          label="AI credits / day (mentor, video, articles…)"
+          name="aiCreditsPerDay"
+          placeholder="Leave empty for unmetered"
+        />
+        <FormField
           id="plan-daily-ceiling"
           v-model="form.dailyCreditCeiling"
           label="Daily credit ceiling"
@@ -184,6 +194,7 @@ interface PlanForm {
   videoWindow: "none" | "lifetime" | "monthly";
   mentorDailyLimit: string;
   grammarCheckDailyLimit: string;
+  aiCreditsPerDay: string;
   dailyCreditCeiling: string;
   /** Entered in cents so the stored value is exact; empty means "not for sale". */
   priceUsdCents: string;
@@ -209,6 +220,7 @@ const columns: Column[] = [
   { key: "videoWindow", label: "Video window" },
   { key: "mentorDailyLimit", label: "Mentor/day" },
   { key: "grammarCheckDailyLimit", label: "Checks/day" },
+  { key: "aiCreditsPerDay", label: "AI credits/day" },
   { key: "dailyCreditCeiling", label: "Ceiling/day" },
   { key: "price", label: "Price" },
   { key: "features", label: "Unlocks" },
@@ -246,6 +258,7 @@ function emptyForm(): PlanForm {
     videoWindow: "none",
     mentorDailyLimit: "",
     grammarCheckDailyLimit: "",
+    aiCreditsPerDay: "",
     dailyCreditCeiling: "",
     priceUsdCents: "",
     isActive: true,
@@ -275,6 +288,7 @@ function toForm(plan: PlanLimitConfig): PlanForm {
     videoWindow: plan.videoWindow,
     mentorDailyLimit: plan.mentorDailyLimit === null ? "" : String(plan.mentorDailyLimit),
     grammarCheckDailyLimit: plan.grammarCheckDailyLimit === null ? "" : String(plan.grammarCheckDailyLimit),
+    aiCreditsPerDay: plan.aiCreditsPerDay === null ? "" : String(plan.aiCreditsPerDay),
     dailyCreditCeiling: plan.dailyCreditCeiling === null ? "" : String(plan.dailyCreditCeiling),
     priceUsdCents: plan.priceUsdCents === null ? "" : String(plan.priceUsdCents),
     isActive: plan.isActive,
@@ -297,6 +311,7 @@ function toPlan(value: PlanForm): PlanLimitConfig {
     mentorDailyLimit: value.mentorDailyLimit.trim() === "" ? null : Number(value.mentorDailyLimit),
     grammarCheckDailyLimit:
       value.grammarCheckDailyLimit.trim() === "" ? null : Number(value.grammarCheckDailyLimit),
+    aiCreditsPerDay: value.aiCreditsPerDay.trim() === "" ? null : Number(value.aiCreditsPerDay),
     dailyCreditCeiling: value.dailyCreditCeiling.trim() === "" ? null : Number(value.dailyCreditCeiling),
     priceUsdCents: value.priceUsdCents.trim() === "" ? null : Number(value.priceUsdCents),
     isActive: value.isActive,
@@ -342,6 +357,7 @@ function closeForm(): void {
 const DAILY_CAP_FIELDS = [
   ["mentorDailyLimit", "Mentor turns / day"],
   ["grammarCheckDailyLimit", "Grammar checks / day"],
+  ["aiCreditsPerDay", "AI credits / day"],
 ] as const;
 
 function invalidDailyCap(value: PlanForm): string | null {

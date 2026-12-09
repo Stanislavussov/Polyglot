@@ -20,7 +20,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { learnerSettings, meterCredits } from "./learn-shared.js";
+import { learnerSettings, limitBody, meterCredits } from "./learn-shared.js";
 
 const grammarBody = z.object({ text: z.string().trim().min(1) });
 const expressionBody = z.object({ avoid: z.array(z.string().max(300)).max(10).optional() });
@@ -40,7 +40,9 @@ export function learnPracticeRoutes(app: FastifyInstance, services: WebServices)
     const daily = await checkGrammarCheckDailyQuota(buildQuotaPorts(services), user);
     if (!daily.ok) {
       logEvent("limit.reached", { userId: user.id, reason: "grammar_check", channel: "web" });
-      return reply.status(429).send({ code: "grammar_limit", limit: daily.limit });
+      return reply
+        .status(429)
+        .send({ code: "grammar_limit", limit: daily.limit, ...(await limitBody(services, user, "grammarCheck")) });
     }
     const creditCost = await meterCredits(services, user, reply, "grammarCheck");
     if (creditCost === null) return reply;

@@ -27,6 +27,7 @@ export type { ProgressBackfillResult } from "./progress-backfill.js";
 export { runProgressBackfill } from "./progress-backfill.js";
 export type { AdminUser } from "./repositories/admin-user.repository.js";
 export { adminUserRepository } from "./repositories/admin-user.repository.js";
+export { backfillAiCreditLimits } from "./repositories/ai-credit-limit-backfill.js";
 export type { AIModelRow } from "./repositories/ai-model.repository.js";
 export { aiModelRepository } from "./repositories/ai-model.repository.js";
 export type {

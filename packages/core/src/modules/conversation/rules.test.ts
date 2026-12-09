@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_CONVERSATION_CONFIG } from "./conversation-config.js";
 import { isStaleSession, STALE_SESSION_MS } from "./conversation-setup.js";
-import { checkConversationMinutes, monthStartUtc, shouldWrapUp } from "./minutes.js";
+import { checkConversationMinutes, monthStartUtc, resolveMinutesAllowance, shouldWrapUp } from "./minutes.js";
 import { answerMistake, RESOLVE_STREAK, recordMistakeAnswer } from "./mistake-review.js";
 import { keepLocatableIssues, type OralIssue } from "./oral-check.js";
 import { topMistakes, trimReview } from "./review.js";
@@ -13,27 +13,58 @@ const learner = (plan: string, audienceGroup: "product" | "tester" = "product") 
   subscriptionPlan: plan,
 });
 
-describe("checkConversationMinutes", () => {
+describe("conversation minutes", () => {
   const config = DEFAULT_CONVERSATION_CONFIG;
+  const now = new Date("2026-12-09T12:00:00Z");
+  const trial = (start: string, end: string, status: "active" | "canceled" = "active") => ({
+    status,
+    createdAt: new Date(start),
+    currentPeriodEnd: new Date(end),
+  });
+  const decide = (plan: string, usedSec: number, t: ReturnType<typeof trial> | null = null, group?: "tester") =>
+    checkConversationMinutes(resolveMinutesAllowance(learner(plan, group), config, t, now), usedSec);
 
-  it("counts down the plan's monthly pool", () => {
-    expect(checkConversationMinutes(learner("plus"), config, 600)).toEqual({ ok: true, remainingSec: 3000 });
+  it("counts down a paid plan's monthly pool from the first of the month", () => {
+    const allowance = resolveMinutesAllowance(learner("plus"), config, null, now);
+    expect(allowance).toEqual({ limitMin: 60, window: "month", since: new Date("2026-12-01T00:00:00Z") });
+    expect(decide("plus", 600)).toEqual({ ok: true, remainingSec: 3000 });
   });
 
-  it("refuses once the pool is spent, naming the limit", () => {
-    expect(checkConversationMinutes(learner("free"), config, 180)).toEqual({ ok: false, limitMin: 3 });
+  it("gives free one short call for good, counted from the end of the trial week", () => {
+    const ended = trial("2026-11-01T00:00:00Z", "2026-11-08T00:00:00Z", "canceled");
+    expect(resolveMinutesAllowance(learner("free"), config, ended, now)).toEqual({
+      limitMin: 3,
+      window: "once",
+      since: new Date("2026-11-08T00:00:00Z"),
+    });
+    expect(decide("free", 180, ended)).toEqual({ ok: false, limitMin: 3, window: "once" });
+  });
+
+  it("counts a free call from the beginning of time for a learner who never had a trial", () => {
+    expect(resolveMinutesAllowance(learner("free"), config, null, now).since.getTime()).toBe(0);
+  });
+
+  it("caps the whole trial week, not a month of the top tier", () => {
+    const live = trial("2026-12-05T00:00:00Z", "2026-12-12T00:00:00Z");
+    expect(resolveMinutesAllowance(learner("pro"), config, live, now)).toEqual({
+      limitMin: config.trialMinutes,
+      window: "trial",
+      since: new Date("2026-12-05T00:00:00Z"),
+    });
+    expect(decide("pro", config.trialMinutes * 60, live)).toEqual({
+      ok: false,
+      limitMin: config.trialMinutes,
+      window: "trial",
+    });
   });
 
   it("gives an unpriced plan nothing, so a new plan never gets the expensive path by omission", () => {
-    expect(checkConversationMinutes(learner("enterprise"), config, 0)).toEqual({ ok: false, limitMin: 0 });
+    expect(decide("enterprise", 0)).toEqual({ ok: false, limitMin: 0, window: "month" });
   });
 
   it("lets testers and unlimited plans talk without a cap", () => {
-    expect(checkConversationMinutes(learner("free", "tester"), config, 10_000)).toEqual({
-      ok: true,
-      remainingSec: null,
-    });
-    expect(checkConversationMinutes(learner("unlimited"), config, 10_000)).toEqual({ ok: true, remainingSec: null });
+    expect(decide("free", 10_000, null, "tester")).toEqual({ ok: true, remainingSec: null });
+    expect(decide("unlimited", 10_000)).toEqual({ ok: true, remainingSec: null });
   });
 
   it("counts the month from midnight UTC on the first", () => {

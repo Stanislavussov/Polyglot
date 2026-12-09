@@ -55,6 +55,7 @@ const {
         name: "free",
         label: "Free",
         translationLimit: 50,
+        aiCreditsPerDay: 50,
         creditCost: 1,
         isActive: true,
         isDefault: true,

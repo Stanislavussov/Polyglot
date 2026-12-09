@@ -6,7 +6,6 @@ import {
   checkMentorDailyQuota,
   checkTranslationQuota,
   recordAiUsage as coreRecordAiUsage,
-  getDailyWindowReset,
   logEvent,
   type QuotaDecision,
   type QuotaPorts,
@@ -17,6 +16,7 @@ import {
 import { trackProductEvent } from "../observability/product-events.js";
 import { buildUpgradeKeyboard } from "../scenes/helpers/subscription.helper.js";
 import type { BotContext } from "../types.js";
+import { replyLimitReached } from "./limit-notice.js";
 
 export type { AiCallType };
 
@@ -59,10 +59,10 @@ async function replyToRefusal(
   callType: AiCallType | "translate",
 ): Promise<void> {
   if (decision.reason === "plan") {
-    // Same message and way out as the translate-flow gate: an exhausted quota is
-    // the moment the upgrade offer is worth something.
-    trackProductEvent(ctx, "limit.reached", "translation");
-    await ctx.reply(t("rateLimitExceeded", lang), { reply_markup: buildUpgradeKeyboard(lang) });
+    trackProductEvent(ctx, "limit.reached", callType === "translate" ? "translation" : "ai_credits");
+    await replyLimitReached(ctx, callType === "translate" ? "translations" : "aiCredits", lang, {
+      resetAt: decision.resetAt,
+    });
     return;
   }
   // Warn, not info: rare enough that every occurrence is worth a look.
@@ -79,12 +79,7 @@ async function replyToRefusal(
     "warn",
   );
   trackProductEvent(ctx, "limit.reached", "daily_ceiling");
-  await ctx.reply(t("dailyCeilingReached", lang, { resetsAt: formatResetTime(getDailyWindowReset()) }));
-}
-
-/** "14:05 UTC" — the window is a rolling 24 h, so a clock time is the only honest answer. */
-function formatResetTime(at: Date): string {
-  return `${String(at.getUTCHours()).padStart(2, "0")}:${String(at.getUTCMinutes()).padStart(2, "0")} UTC`;
+  await replyLimitReached(ctx, "dailyCeiling", lang, { resetAt: decision.resetAt });
 }
 
 /**
@@ -125,9 +120,7 @@ export async function ensureMentorDailyQuota(
   });
   if (decision.ok) return true;
   trackProductEvent(ctx, "limit.reached", "mentor");
-  await ctx.reply(t("mentorDailyLimitReached", lang, { limit: String(decision.limit) }), {
-    reply_markup: buildUpgradeKeyboard(lang),
-  });
+  await replyLimitReached(ctx, "mentor", lang);
   return false;
 }
 
@@ -144,11 +137,9 @@ export async function ensureGrammarCheckDailyQuota(
   });
   if (decision.ok) return true;
   trackProductEvent(ctx, "limit.reached", "grammar_check");
-  const text =
-    decision.limit > 0
-      ? t("grammarCheckDailyLimitReached", lang, { limit: String(decision.limit) })
-      : t("grammarCheckNotInPlan", lang);
-  await ctx.reply(text, { reply_markup: buildUpgradeKeyboard(lang) });
+  // A cap of 0 is a plan without the check at all, not a day's allowance used up.
+  if (decision.limit > 0) await replyLimitReached(ctx, "grammarCheck", lang);
+  else await ctx.reply(t("grammarCheckNotInPlan", lang), { reply_markup: buildUpgradeKeyboard(lang) });
   return false;
 }
 

@@ -18,10 +18,27 @@ const { mockUserRepository, mockAi, mockSettings, mockTranslationRequestReposito
       getDefaultAIModelForPlan: vi.fn().mockResolvedValue("openai/gpt-4o"),
       getFallbackAIModel: vi.fn().mockResolvedValue(null),
       getMentorConfig: vi.fn().mockResolvedValue({ modelId: "", maxTokens: 700 }),
+      getPlanLimits: vi.fn().mockResolvedValue([
+        {
+          name: "plus",
+          label: "Plus",
+          translationLimit: null,
+          aiCreditsPerDay: null,
+          creditCost: 1,
+          videoLimit: null,
+          videoWindow: "monthly",
+          mentorDailyLimit: null,
+          grammarCheckDailyLimit: null,
+          priceUsdCents: 500,
+          isActive: true,
+          isDefault: false,
+        },
+      ]),
       getPlanLimit: vi.fn().mockResolvedValue({
         name: "free",
         label: "Free",
         translationLimit: 50,
+        aiCreditsPerDay: 50,
         creditCost: 1,
         mentorDailyLimit: null,
         isActive: true,
@@ -271,6 +288,7 @@ describe("handleMentorText", () => {
       name: "plus",
       label: "Plus",
       translationLimit: null,
+      aiCreditsPerDay: null,
       creditCost: 1,
       mentorDailyLimit: 30,
       isActive: true,
@@ -288,10 +306,10 @@ describe("handleMentorText", () => {
     );
     expect(mockAi.generateChat).not.toHaveBeenCalled();
     expect(mockTranslationRequestRepository.logTranslationRequest).not.toHaveBeenCalled();
-    // The refusal names the limit and carries the upgrade keyboard.
+    // The refusal names what ran out and, with a bigger plan on sale, carries a way to it.
     const [text, extra] = vi.mocked(ctx.reply).mock.calls[0];
-    expect(text).toContain("30");
-    expect(extra?.reply_markup).toBeDefined();
+    expect(text).toContain(t("web.limit.fact.mentor", "en", { time: "" }).split(" — ")[0]);
+    expect(JSON.stringify(extra?.reply_markup)).toContain("plan:upgrade");
   });
 
   it("lets the turn through while the daily limit still has room", async () => {
@@ -299,6 +317,7 @@ describe("handleMentorText", () => {
       name: "plus",
       label: "Plus",
       translationLimit: null,
+      aiCreditsPerDay: null,
       creditCost: 1,
       mentorDailyLimit: 30,
       isActive: true,

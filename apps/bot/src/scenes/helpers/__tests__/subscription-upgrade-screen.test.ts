@@ -30,6 +30,7 @@ function plan(name: string, priceUsdCents: number | null, overrides: Partial<Pla
     videoWindow: name === "free" ? "none" : "monthly",
     mentorDailyLimit: null,
     grammarCheckDailyLimit: null,
+    aiCreditsPerDay: null,
     priceUsdCents,
     isActive: true,
     isDefault: name === "free",

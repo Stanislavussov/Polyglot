@@ -51,7 +51,7 @@ describe("fresh-DB bootstrap (integration)", () => {
     expect(defaults.map((plan) => plan.name)).toEqual(["free"]);
   });
 
-  it("bootstrap seed kept the paid-only features off the free plan", async () => {
+  it("bootstrap seed kept the paid-only features off the free plan, the tastes aside", async () => {
     const rows = await getDb().select().from(planFeatureAccess);
     const byPlan = new Map<string, string[]>();
     for (const row of rows) {
@@ -62,9 +62,9 @@ describe("fresh-DB bootstrap (integration)", () => {
         expect.arrayContaining(["grammarBreakdown", "etymology", "grammarDetail"]),
       );
     }
-    // The exact free set, not merely "not empty": every premium key is paid, and
-    // free holds none of them.
-    expect(byPlan.get("free") ?? []).toEqual([]);
+    // The exact free set, not merely "not empty": free holds only the tastes of the
+    // mentor and the live conversation (Task 91), never a premium card key.
+    expect([...(byPlan.get("free") ?? [])].sort()).toEqual(["liveConversation", "mentor"]);
   });
 
   it("bootstrap seed left a resolvable default AI model", async () => {

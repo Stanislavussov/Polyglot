@@ -18,7 +18,7 @@ import {
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { featureLocked, hasFeature, learnerSettings, meterCredits } from "./learn-shared.js";
+import { featureLocked, hasFeature, learnerSettings, limitBody, meterCredits } from "./learn-shared.js";
 
 export const mentorHistorySchema = z
   .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(8_000) }))
@@ -44,7 +44,9 @@ export async function answerMentorTurn(
   const daily = await checkMentorDailyQuota(buildQuotaPorts(services), user);
   if (!daily.ok) {
     logEvent("limit.reached", { userId: user.id, reason: "mentor", channel: "web" });
-    await reply.status(429).send({ code: "mentor_limit", limit: daily.limit });
+    await reply
+      .status(429)
+      .send({ code: "mentor_limit", limit: daily.limit, ...(await limitBody(services, user, "mentor")) });
     return null;
   }
   const creditCost = await meterCredits(services, user, reply, "mentor");

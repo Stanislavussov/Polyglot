@@ -1,0 +1,1 @@
+ALTER TABLE "rate_limit_plans" ADD COLUMN "ai_credits_per_day" integer DEFAULT -1;

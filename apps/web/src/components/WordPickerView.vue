@@ -24,7 +24,7 @@
     </template>
 
     <MonsterLoader v-if="busy" compact :label="t('web.learn.pick.generating')" />
-    <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
+    <LimitNotice v-if="limit" :limit="limit" />
     <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
 
     <section v-if="set && !busy" class="space-y-4" aria-live="polite">
@@ -64,6 +64,7 @@
 import BackLink from "./BackLink.vue";
 import { computed, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
+import { type LimitInfo, limitFromError } from "../lib/limit";
 import { t } from "../lib/i18n";
 import { type LangOption, learnApi, type PickedSet, type PickItem, type PickPreset } from "../lib/learn-api";
 import type { SaveState } from "../lib/save-button";
@@ -85,7 +86,7 @@ const empty = ref(false);
 const savingIds = ref(new Set<number>());
 // Removed from the dictionary while on screen: the item keeps its entry, so Save restores it.
 const removedIds = ref(new Set<number>());
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
+const limit = ref<LimitInfo | null>(null);
 const errorKey = ref<string | null>(null);
 
 const nativeLang = computed(() => settings.value?.nativeLang ?? "");
@@ -120,8 +121,7 @@ async function generate(presetId: number | null): Promise<void> {
       set.value = { audio: outcome.audio, run: outcome.run, items: outcome.items };
     }
   } catch (err) {
-    if (err instanceof ApiError && err.code === "limit")
-      limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };
+    if (limitFromError(err)) limit.value = limitFromError(err);
     else if (err instanceof ApiError && err.code === "preset_gone") errorKey.value = "web.learn.pick.presetGone";
     else errorKey.value = "web.learn.pick.failed";
   } finally {

@@ -148,8 +148,8 @@ describe("grammar check mode (integration)", () => {
 
     // Assert — refused before any AI call, with the limit named and the CTA attached
     expect(checkCalls).toHaveLength(5);
-    const limitText = t("grammarCheckDailyLimitReached", "en", { limit: "5" });
-    const refusal = sends(harness).find((call) => call.payload.text === limitText);
+    const limitText = t("web.limit.fact.grammarCheck", "en", { time: "" }).split(" — ")[0] ?? "";
+    const refusal = sends(harness).find((call) => String(call.payload.text ?? "").includes(limitText));
     expect(buttonsOf(refusal)).toContain("plan:upgrade");
     expect(await checksToday(userId)).toBe(5);
     // Not trapped: a spent mode would answer every later message with the same refusal.
@@ -167,7 +167,7 @@ describe("grammar check mode (integration)", () => {
     // A spent day also refuses re-entry, instead of opening a mode that only refuses.
     harness.reset();
     await harness.dispatch(messageUpdate({ chatId: id, fromId: id, text: "/check" }));
-    expect(sends(harness).at(-1)?.payload.text).toBe(limitText);
+    expect(String(sends(harness).at(-1)?.payload.text)).toContain(limitText);
     expect((await userRepository.getSettings(userId))?.activeMode).toBe("translate");
   });
 

@@ -3,8 +3,8 @@
  *
  * 1. A question goes to the mentor with the thread so far; question and answer join the thread,
  *    and the thread is kept as a past topic.
- * 2. A failed question leaves the thread as it was and says why: locked plan, daily mentor limit,
- *    plan limit, too long, anything else.
+ * 2. A failed question leaves the thread as it was and says why: locked plan, a reached limit
+ *    (in its tone), too long, anything else.
  * 3. "New topic" starts an empty thread; an earlier thread can be resumed.
  * 4. Nothing is sent while a question is on its way, and a blank question is not sent.
  * 5. The phone taps when a question goes out, double-taps when the answer lands, buzzes on a failure.
@@ -47,8 +47,17 @@ describe("useMentorChat", () => {
 
   it.each([
     ["feature_locked", () => new ApiError(403, { code: "feature_locked" }), "lockedHint"],
-    ["mentor_limit", () => new ApiError(429, { code: "mentor_limit", limit: 5 }), "errorText"],
-    ["limit", () => new ApiError(429, { code: "limit", reason: "plan" }), "limit"],
+    [
+      "mentor_limit",
+      () => new ApiError(429, { code: "mentor_limit", limit: 5, limitKind: "mentor", offer: "gentle", resetAt: null }),
+      "limit",
+    ],
+    [
+      "limit",
+      () =>
+        new ApiError(429, { code: "limit", reason: "plan", limitKind: "aiCredits", offer: "upgrade", resetAt: null }),
+      "limit",
+    ],
     ["too_long", () => new ApiError(422, { code: "too_long" }), "errorText"],
     ["network", () => new Error("boom"), "errorText"],
   ] as const)("keeps the thread and explains a failure: %s", async (_name, error, notice) => {

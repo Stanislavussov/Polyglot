@@ -5,8 +5,9 @@
  * container and the real Postgres: a Free user sees the badge of the tier that
  * sells each locked button (⭐ Plus, 💎 Pro), tapping one opens
  * the priced plan comparison, the test payment writes a genuine `subscriptions`
- * row, and the feature the user just bought starts working on the next tap while
- * a Pro-only one still does not.
+ * row, and the features the user just bought start working on the next tap. Word
+ * audio is on the Plus rung since Task 91 (Plus sells understanding: clarify,
+ * other meanings, pronunciation), so no card button is left behind 💎.
  *
  * What a mock-only test cannot pin down and this does: that the badge is purely
  * cosmetic (identical callback data before and after buying), that a denied tap
@@ -118,13 +119,12 @@ describe("paid features on a translation card (integration)", () => {
     const { messageId: cardMsgId, buttons, cardOnlyLabels } = await renderCard(harness, id, "hello");
 
     // Assert — the badge is on the paid buttons only, each naming the tier that
-    // actually sells it: clarify is the Plus rung, audio is Pro-only. A ⭐ on the
-    // speaker would send the reader to a $5 plan that cannot unlock it.
+    // actually sells it: clarify, other meanings and audio are all the Plus rung.
     const labels = cardLabels(harness);
     expect(labels[`tr:clarifypost:${cardMsgId}`]).toContain("⭐");
     expect(labels[`tr:altmeaning:${cardMsgId}`]).toContain("⭐");
-    expect(labels[`tr:say:cs:${cardMsgId}`]).toContain("💎");
-    expect(labels[`tr:say:cs:${cardMsgId}`]).not.toContain("⭐");
+    expect(labels[`tr:say:cs:${cardMsgId}`]).toContain("⭐");
+    expect(labels[`tr:say:cs:${cardMsgId}`]).not.toContain("💎");
     // Save is on the card rather than in the menu, and is free for everyone.
     expect(cardOnlyLabels[`tr:save:${cardMsgId}`]).toBeDefined();
     expect(cardOnlyLabels[`tr:save:${cardMsgId}`]).not.toMatch(/⭐|💎/);
@@ -139,9 +139,8 @@ describe("paid features on a translation card (integration)", () => {
     expect(generateSpeech).not.toHaveBeenCalled();
     expect(harness.sent.filter((call) => call.method === "sendVoice")).toHaveLength(0);
     const upsell = lastMessageText(harness);
-    // The headline names the tapped feature and the cheapest plan that carries it —
-    // Pro — even though the cheaper Plus rung is still on offer below it.
-    expect(upsell).toContain("Word audio is a <b>Pro</b> feature");
+    // The headline names the tapped feature and the cheapest plan that carries it.
+    expect(upsell).toContain("Word audio is a <b>Plus</b> feature");
     expect(upsell).toContain("$5");
     expect(upsell).toContain("$10");
     expect(lastMessageButtons(harness)).toEqual(["plan:buy:plus", "plan:buy:pro"]);
@@ -162,7 +161,7 @@ describe("paid features on a translation card (integration)", () => {
     expect(await subscriptionRepository.findActiveByUser(userId)).toBeNull();
   });
 
-  it("buys Plus through the test-payment confirmation and unlocks clarify — but not Pro-only audio", async () => {
+  it("buys Plus through the test-payment confirmation and unlocks clarify and word audio", async () => {
     // Arrange
     const { harness, generateSpeech } = arrangeHarness();
     const id = uniqueTelegramId();
@@ -204,29 +203,24 @@ describe("paid features on a translation card (integration)", () => {
     const session = await botSessionRepository.get(String(id));
     expect(session?.data).toMatchObject({ awaitingTranslationClarificationContext: true });
 
-    // Act — audio is the Pro differentiator; Plus must still be refused.
+    // Act — the speaker, which Plus now carries.
     harness.reset();
     await tap(harness, id, cardMsgId, `tr:say:cs:${cardMsgId}`);
 
-    // Assert — the offer answers the tap by name and sells only the rung above:
-    // Plus is what the user already pays for, and its button could only be refused.
-    expect(generateSpeech).not.toHaveBeenCalled();
-    const upsell = lastMessageText(harness);
-    expect(upsell).toContain("Word audio is a <b>Pro</b> feature");
-    expect(upsell).toContain("Everything in Plus");
-    expect(upsell).not.toContain("$5");
-    expect(lastMessageButtons(harness)).toEqual(["plan:buy:pro"]);
+    // Assert — the word is spoken, with no offer in its place.
+    expect(generateSpeech).toHaveBeenCalledTimes(1);
+    expect(harness.sent.filter((call) => call.method === "sendVoice")).toHaveLength(1);
+    expect(lastMessageButtons(harness)).toEqual([]);
 
-    // Assert — a card rendered after the upgrade drops the badge it no longer needs
-    // and keeps 💎 on the one rung still above this subscriber.
+    // Assert — a card rendered after the upgrade drops every badge it no longer needs.
     harness.reset();
     const { messageId: freshCardId } = await renderCard(harness, id, "bridge");
     const labels = cardLabels(harness);
     expect(labels[`tr:clarifypost:${freshCardId}`]).not.toMatch(/⭐|💎/);
-    expect(labels[`tr:say:cs:${freshCardId}`]).toContain("💎");
+    expect(labels[`tr:say:cs:${freshCardId}`]).not.toMatch(/⭐|💎/);
   });
 
-  it("upgrading Plus → Pro supersedes the old subscription and unlocks audio", async () => {
+  it("upgrading Plus → Pro supersedes the old subscription and keeps the word audio", async () => {
     // Arrange
     const { harness, generateSpeech } = arrangeHarness();
     const id = uniqueTelegramId();
@@ -245,7 +239,7 @@ describe("paid features on a translation card (integration)", () => {
     expect(active!.id).not.toBe(plusSubscription.id);
     expect((await userRepository.findById(userId))?.subscriptionPlan).toBe("pro");
 
-    // Act — the Pro-only feature.
+    // Act — a feature the user keeps across the upgrade.
     harness.reset();
     await tap(harness, id, cardMsgId, `tr:say:cs:${cardMsgId}`);
 

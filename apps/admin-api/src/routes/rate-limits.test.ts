@@ -33,6 +33,7 @@ function plan(overrides: Record<string, unknown> = {}) {
     videoWindow: "monthly",
     mentorDailyLimit: 30,
     grammarCheckDailyLimit: null,
+    aiCreditsPerDay: null,
     priceUsdCents: 500,
     isActive: true,
     isDefault: false,

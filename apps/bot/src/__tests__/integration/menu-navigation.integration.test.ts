@@ -147,6 +147,8 @@ describe("menu navigation (integration)", () => {
       "lrn:videos",
       "lrn:mentor",
       "lrn:expr",
+      // Free carries a taste of live conversation since Task 91, so its mistakes come too.
+      "lrn:mistakes",
       "menu:root",
     ]);
     expect(sentMessages(harness.sent)).toEqual([]);

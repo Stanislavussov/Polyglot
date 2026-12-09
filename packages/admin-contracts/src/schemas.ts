@@ -37,6 +37,7 @@ export const featureKeySchema = z.enum([
   "pronunciation",
   "voiceInput",
   "mentor",
+  "liveConversation",
 ]);
 
 export const rateLimitPlanSchema = z.object({
@@ -67,6 +68,16 @@ export const rateLimitPlanSchema = z.object({
     .number()
     .int("Grammar check daily limit must be an integer")
     .min(0, "Grammar check daily limit cannot be negative")
+    .nullable(),
+  /**
+   * AI credits per UTC day for every paid call except translate. `null` = unmetered.
+   * Required for the same reason as the grammar-check limit: an absent field must
+   * not silently unmeter a plan, and `-1` is the backfill's sentinel.
+   */
+  aiCreditsPerDay: z.coerce
+    .number()
+    .int("AI credits per day must be an integer")
+    .min(0, "AI credits per day cannot be negative")
     .nullable(),
   /**
    * Daily credit ceiling — the operational guard every account obeys, internal

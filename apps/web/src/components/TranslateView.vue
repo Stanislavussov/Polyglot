@@ -56,7 +56,7 @@
           <ModeMenu :model-value="mode" :disabled="busy || voiceBusy" @update:model-value="setMode" @chosen="focusInput()" />
         </template>
         <template #notice>
-          <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
+          <LimitNotice v-if="limit" :limit="limit" />
           <div v-else-if="clarification" class="card space-y-4" role="alert">
             <p class="text-sm">{{ clarification.view.message }}</p>
             <div v-if="languageChoices.length > 0" class="flex flex-wrap gap-2">
@@ -345,6 +345,7 @@ import { captureEarlyInput, earlyFocused, earlyText } from "../lib/early-input";
 import { toast } from "../lib/toast";
 import { useMainInput } from "../lib/use-main-input";
 import { ApiError, api } from "../lib/api";
+import { type LimitInfo, limitFromError } from "../lib/limit";
 import { t } from "../lib/i18n";
 import { splitNative } from "../lib/card-order";
 import { isOwnLanguage, languageName, settings } from "../lib/settings-store";
@@ -441,7 +442,7 @@ const languageChoices = computed(() => {
 const answerOptions = computed(() =>
   (clarification.value?.view.options ?? []).filter((option) => !(option.kind === "source_language" && option.langCode)),
 );
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
+const limit = ref<LimitInfo | null>(null);
 const history = ref<TranslateResult[]>([]);
 // Bumped per shown result so each card opens folded, even when the same word is shown again.
 const resultSeq = ref(0);
@@ -748,9 +749,9 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
     result.value = previous;
     if (controller.signal.aborted) {
       if (controller.signal.reason === "timeout") errorKey.value = "web.translate.timeout";
-    } else if (error instanceof ApiError && error.status === 429 && error.code === "limit") {
+    } else if (limitFromError(error)) {
       result.value = null;
-      limit.value = { reason: error.body.reason === "daily_ceiling" ? "daily_ceiling" : "plan", resetAt: error.body.resetAt };
+      limit.value = limitFromError(error);
     } else if (error instanceof ApiError && error.code === "needs_language" && error.body.languages?.length) {
       result.value = null;
       languageQuestion.value = {

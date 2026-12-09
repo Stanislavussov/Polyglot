@@ -283,12 +283,12 @@ module.exports = {
     {
       name: "core-conversation-allowlist",
       comment:
-        "conversation may import i18n (language names), entitlements (role overrides for the minutes pool), srs (the mistake review schedule), mentor (its model chain and learner levels) and grammar-check (mistake category names)",
+        "conversation may import i18n (language names), entitlements (role overrides for the minutes pool), subscriptions (the trial window: a trial gets its own pool and Free's one-off taste starts after it), srs (the mistake review schedule), mentor (its model chain and learner levels) and grammar-check (mistake category names)",
       severity: "error",
       from: { path: "^packages/core/src/modules/conversation/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(conversation|i18n|entitlements|srs|mentor|grammar-check)/",
+        pathNot: "^packages/core/src/modules/(conversation|i18n|entitlements|subscriptions|srs|mentor|grammar-check)/",
       },
     },
     {

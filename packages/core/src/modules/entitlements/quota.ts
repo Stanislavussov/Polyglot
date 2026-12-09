@@ -110,6 +110,15 @@ function ceilingDecision(
 }
 
 /**
+ * A plan's daily credit budget. A negative value is the column's not-yet-backfilled
+ * sentinel; until the deploy fills it, the plan keeps the budget it had before the
+ * split — its monthly translation number.
+ */
+export function dailyAiCredits(plan: Pick<PlanLimitConfig, "aiCreditsPerDay" | "translationLimit">): number | null {
+  return plan.aiCreditsPerDay !== null && plan.aiCreditsPerDay < 0 ? plan.translationLimit : plan.aiCreditsPerDay;
+}
+
+/**
  * The daily credit meter for every paid AI call except translate. An internal
  * role bypasses the plan limit but never the safety ceiling, and is billed at the
  * bare call weight (no plan read means no per-request cost is known).
@@ -127,7 +136,7 @@ export async function checkAiQuota(
 
   if (planLimit) {
     const status = evaluatePlanRateLimit(
-      { plan: planLimit.name, label: planLimit.label, creditsPerDay: planLimit.translationLimit },
+      { plan: planLimit.name, label: planLimit.label, creditsPerDay: dailyAiCredits(planLimit) },
       usedCredits,
       requestedCredits,
       getDailyWindowReset(),

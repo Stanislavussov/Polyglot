@@ -24,17 +24,18 @@ interface CacheEntry<T> {
   expiresAt: number;
 }
 
-/** Mirrors the seeded plans (`apps/admin-api/src/seed.ts`) — keep the two in step. */
+/** Mirrors the seeded plans (`apps/admin-api/src/plan-catalog.ts`) — keep the two in step. */
 const FALLBACK_PLAN_LIMITS: PlanLimitConfig[] = [
   {
     name: "free",
     label: "Free",
-    translationLimit: 10,
+    translationLimit: 300,
     creditCost: 1,
-    videoLimit: 0,
-    videoWindow: "none",
-    mentorDailyLimit: 0,
+    videoLimit: 3,
+    videoWindow: "monthly",
+    mentorDailyLimit: 3,
     grammarCheckDailyLimit: 5,
+    aiCreditsPerDay: 30,
     dailyCreditCeiling: null,
     priceUsdCents: null,
     isActive: true,
@@ -49,6 +50,7 @@ const FALLBACK_PLAN_LIMITS: PlanLimitConfig[] = [
     videoWindow: "monthly",
     mentorDailyLimit: 30,
     grammarCheckDailyLimit: 50,
+    aiCreditsPerDay: null,
     dailyCreditCeiling: null,
     priceUsdCents: 500,
     isActive: true,
@@ -63,6 +65,7 @@ const FALLBACK_PLAN_LIMITS: PlanLimitConfig[] = [
     videoWindow: "monthly",
     mentorDailyLimit: null,
     grammarCheckDailyLimit: null,
+    aiCreditsPerDay: null,
     dailyCreditCeiling: null,
     priceUsdCents: 1000,
     isActive: true,
@@ -77,6 +80,7 @@ const FALLBACK_PLAN_LIMITS: PlanLimitConfig[] = [
     videoWindow: "monthly",
     mentorDailyLimit: null,
     grammarCheckDailyLimit: null,
+    aiCreditsPerDay: null,
     dailyCreditCeiling: null,
     priceUsdCents: null,
     isActive: true,

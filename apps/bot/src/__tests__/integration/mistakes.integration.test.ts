@@ -16,13 +16,14 @@ import {
   conversationRepository,
   getLang,
   learningMistakeRepository,
+  rateLimitPlanRepository,
   userRepository,
   vocabularyRepository,
 } from "@polyglot/adapter-db";
 import { t } from "@polyglot/core";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { deliverTalkReviews } from "../../conversation/talk-review.wiring.js";
-import { arrangeOnboardedTranslator } from "../../test-helpers/integration/arrange.js";
+import { arrangeClosedPlan, arrangeOnboardedTranslator } from "../../test-helpers/integration/arrange.js";
 import {
   type CapturedCall,
   callbackQueryUpdate,
@@ -83,12 +84,19 @@ async function arrangeMistake(userId: number, sessionId: string | null = null) {
   return mistake;
 }
 
+/** Free carries live conversation since Task 91, so "without the feature" needs a plan that closes it. */
+const NO_TALK_PLAN = "it-hub-no-talk";
+
+afterAll(async () => {
+  await rateLimitPlanRepository.delete(NO_TALK_PLAN);
+});
+
 describe("learn hub", () => {
   it("offers the call and mistake practice only to a learner with live conversation", async () => {
     // Arrange
     const harness = createBotHarness({ webAppOrigin: ORIGIN });
     const regularId = uniqueTelegramId();
-    await arrangeOnboardedTranslator(regularId);
+    await arrangeOnboardedTranslator(regularId, { plan: await arrangeClosedPlan(NO_TALK_PLAN) });
     const testerId = uniqueTelegramId();
     await arrangeTester(testerId);
 

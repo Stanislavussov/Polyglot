@@ -104,7 +104,8 @@ import { lang, t } from "../lib/i18n";
 import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
 
 // The features the bot's plan screen names; retired keys still listed by old plan rows stay unnamed.
-const NAMED_FEATURES = ["clarification", "pronunciation", "voiceInput", "mentor", "etymology"];
+// Mentor and live conversation have their own lines, since their allowance differs per plan.
+const NAMED_FEATURES = ["clarification", "pronunciation", "voiceInput", "etymology"];
 const TAGLINES = new Set(["free", "plus", "pro"]);
 const RECHECK_MS = 3000;
 const RECHECKS = 10;
@@ -122,11 +123,30 @@ const OUTCOME_NOTICE: Record<SettleOutcome, { key: string; tone: "ok" | "bad" }>
   unknown: { key: "web.plan.paymentFailed", tone: "bad" },
 };
 
+// Free (price 0) shows its tastes with their numbers, so nobody is surprised by the limit; a paid plan
+// names the feature, and the top plan says "without limits" — the difference the reader is buying.
+function mentorLine(plan: PlanOffer): string[] {
+  if (!plan.features.includes("mentor")) return [];
+  if (plan.mentorDailyLimit === null) return [t("web.plan.mentorUnlimited")];
+  if (plan.priceUsdCents === 0) return [t("web.plan.mentorTaste", { count: plan.mentorDailyLimit })];
+  return [t("web.plan.feature.mentor")];
+}
+
+function talkLine(plan: PlanOffer): string[] {
+  if (!plan.features.includes("liveConversation") || plan.talkMinutes === 0) return [];
+  if (plan.talkMinutes === null) return [t("web.plan.talkUnlimited")];
+  if (plan.priceUsdCents === 0) return [t("web.plan.talkTaste", { count: plan.talkMinutes })];
+  return [t("web.plan.talkMonthly", { count: plan.talkMinutes })];
+}
+
 function lines(plan: PlanOffer): string[] {
   return [
+    t("web.plan.loop"),
     plan.translationLimit === null
       ? t("web.plan.translationsUnlimited")
       : t("web.plan.translations", { count: plan.translationLimit }),
+    ...talkLine(plan),
+    ...mentorLine(plan),
     ...(plan.video ? [t("web.plan.video")] : []),
     ...NAMED_FEATURES.filter((key) => plan.features.includes(key)).map((key) => t(`web.plan.feature.${key}`)),
   ];

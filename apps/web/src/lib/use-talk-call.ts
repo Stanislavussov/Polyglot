@@ -1,5 +1,6 @@
 import { onBeforeUnmount, ref, shallowRef } from "vue";
 import { ApiError } from "./api";
+import { type LimitInfo, limitFromError } from "./limit";
 import { type TalkDetail, talkApi } from "./talk-api";
 import { createTalkPlayer } from "./talk-player";
 import { applyTalkEvent, dropLastTutorLine, type TalkEvent, type TalkLine } from "./talk-transcript";
@@ -40,6 +41,7 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
   const remainingSec = ref<number | null>(null);
   const pushToTalk = ref(false);
   const errorCode = ref<string | null>(null);
+  const limit = ref<LimitInfo | null>(null);
   const connected = ref(false);
 
   const player = createTalkPlayer();
@@ -107,6 +109,7 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
     try {
       await request((event) => apply(event, from));
     } catch (err) {
+      limit.value = limitFromError(err);
       fail(err instanceof ApiError ? (err.code ?? "talk_failed") : "talk_failed");
     }
   }
@@ -269,6 +272,7 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
     remainingSec,
     pushToTalk,
     errorCode,
+    limit,
     connected,
     level,
     start,

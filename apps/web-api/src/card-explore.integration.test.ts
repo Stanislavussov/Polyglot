@@ -9,7 +9,8 @@
  *    re-run skips the existence guard the AI mock could otherwise use to ask a question.)
  * 4. Etymology answers for an eligible word, 422 for native-language input, 403 on Free.
  * 5. The mentor answers with the card in its prompt, bills one "[mentor]" ledger row, carries
- *    the client-held thread, refuses Free with 403, and stops at the plan's daily cap with 429.
+ *    the client-held thread, and stops at the plan's daily cap with 429. Free carries a daily
+ *    taste of the mentor since Task 91, so its card says the mentor is open.
  */
 import type { AIPort } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
@@ -54,10 +55,10 @@ async function arrange(plan?: string, ai: Partial<AIPort> = exploreAi(), nativeL
 }
 
 describe("web card explore", () => {
-  it("tells a Free card its paid actions are locked and refuses each one", async () => {
+  it("tells a Free card its paid actions are locked and refuses each one, the mentor taste aside", async () => {
     const { web, cookie, card } = await arrange();
 
-    expect(card.features).toEqual({ clarification: false, mentor: false, etymology: false });
+    expect(card.features).toEqual({ clarification: false, mentor: true, etymology: false });
     expect(card.etymologyEligible).toBe(true);
     const locked = { code: "feature_locked" };
     expect(
@@ -82,10 +83,6 @@ describe("web card explore", () => {
         inputType: "word",
       }),
     ).toEqual({ status: 403, body: { ...locked, feature: "etymology" } });
-    expect(await web.call(cookie, "POST", "/api/mentor", { card, explain: true })).toEqual({
-      status: 403,
-      body: { ...locked, feature: "mentor" },
-    });
   });
 
   it("clarifies and finds another meaning on a paid plan", async () => {
@@ -168,7 +165,7 @@ describe("web card explore", () => {
 
     const res = await web.call(cookie, "POST", "/api/mentor", { card, explain: true });
 
-    expect(res).toEqual({ status: 429, body: { code: "mentor_limit", limit: 30 } });
+    expect(res).toMatchObject({ status: 429, body: { code: "mentor_limit", limit: 30, limitKind: "mentor" } });
     expect(ai.generateChat).not.toHaveBeenCalled();
   });
 });

@@ -18,9 +18,9 @@
       <p v-if="lockedHint" role="alert" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
         {{ t("web.explore.lockedHint") }}
       </p>
-      <LimitNotice v-else-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
+      <LimitNotice v-else-if="limit" :limit="limit" />
       <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
-        {{ t(errorKey, errorParams) }}
+        {{ t(errorKey) }}
       </p>
     </div>
 
@@ -79,6 +79,7 @@ import { Crosshair, History, MessageCircleQuestion } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import type { BarAction } from "../lib/action-bar";
 import { ApiError, api } from "../lib/api";
+import { type LimitInfo, limitFromError } from "../lib/limit";
 import { t } from "../lib/i18n";
 import { mentorHtml } from "../lib/mentor-html";
 import { isOwnLanguage } from "../lib/settings-store";
@@ -102,9 +103,8 @@ const question = ref("");
 const etymology = ref<string | null>(null);
 const thread = ref<MentorTurn[]>([]);
 const lockedHint = ref(false);
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
+const limit = ref<LimitInfo | null>(null);
 const errorKey = ref<string | null>(null);
-const errorParams = ref<Record<string, string | number>>({});
 
 // Shown under the card only once an action has something to say.
 const visible = computed(
@@ -153,7 +153,6 @@ function resetNotices(): void {
   lockedHint.value = false;
   limit.value = null;
   errorKey.value = null;
-  errorParams.value = {};
 }
 
 // Picked from the header menu, whatever an action shows opens far below it, past every translation: bring it to the
@@ -188,11 +187,8 @@ function showError(error: unknown): void {
     errorKey.value = "web.common.error";
   } else if (error.code === "feature_locked") {
     lockedHint.value = true;
-  } else if (error.code === "limit") {
-    limit.value = { reason: error.body.reason === "daily_ceiling" ? "daily_ceiling" : "plan", resetAt: error.body.resetAt };
-  } else if (error.code === "mentor_limit") {
-    errorKey.value = "web.explore.mentorLimit";
-    errorParams.value = { limit: error.body.limit ?? 0 };
+  } else if (limitFromError(error)) {
+    limit.value = limitFromError(error);
   } else if (error.status === 504) {
     errorKey.value = "web.translate.timeout";
   } else {

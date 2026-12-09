@@ -369,6 +369,8 @@ export interface PlanLimitConfig {
   mentorDailyLimit: number | null;
   /** Grammar checks per UTC day. null = unlimited, 0 = not in the plan. */
   grammarCheckDailyLimit: number | null;
+  /** AI credits per UTC day for every call except translate. null = unmetered. */
+  aiCreditsPerDay: number | null;
   dailyCreditCeiling: number | null;
   videoWindow: "none" | "lifetime" | "monthly";
   /** Display price in US cents (500 = $5/mo). null = not for sale. */

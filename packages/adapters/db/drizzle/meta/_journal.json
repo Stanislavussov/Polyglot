@@ -561,6 +561,13 @@
       "when": 1796808970375,
       "tag": "0079_clear_lockheed",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796815094164,
+      "tag": "0080_sparkling_wallow",
+      "breakpoints": true
     }
   ]
 }

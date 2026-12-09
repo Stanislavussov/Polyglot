@@ -13,6 +13,22 @@ const { mockUserRepository, mockAi, mockSettings, mockTranslationRequestReposito
     getFallbackAIModel: vi.fn(),
     getMentorConfig: vi.fn(),
     getPlanLimit: vi.fn(),
+    getPlanLimits: vi.fn().mockResolvedValue([
+      {
+        name: "plus",
+        label: "Plus",
+        translationLimit: null,
+        aiCreditsPerDay: null,
+        creditCost: 1,
+        videoLimit: null,
+        videoWindow: "monthly",
+        mentorDailyLimit: null,
+        grammarCheckDailyLimit: null,
+        priceUsdCents: 500,
+        isActive: true,
+        isDefault: false,
+      },
+    ]),
   },
   mockTranslationRequestRepository: {
     getUserCreditsInWindow: vi.fn(),
@@ -49,6 +65,7 @@ function planLimit(grammarCheckDailyLimit: number | null) {
     name: "free",
     label: "Free",
     translationLimit: null,
+    aiCreditsPerDay: null,
     creditCost: 1,
     videoLimit: 0,
     videoWindow: "none",
@@ -189,7 +206,7 @@ describe("handleGrammarCheckText", () => {
 
     expect(mockAi.generateObject).not.toHaveBeenCalled();
     const [text, options] = answers(ctx)[0] ?? [];
-    expect(text).toBe(t("grammarCheckDailyLimitReached", "en", { limit: "5" }));
+    expect(text).toContain(t("web.limit.fact.grammarCheck", "en", { time: "" }).split(" — ")[0]);
     expect(JSON.stringify(options?.reply_markup)).toContain("plan:upgrade");
     expect(mockTranslationRequestRepository.countRequestsInWindow).toHaveBeenCalledWith(
       1,

@@ -26,6 +26,7 @@
     <template v-else>
       <p class="text-base text-ink-muted">{{ t("web.talk.intro") }}</p>
       <p v-if="noticeText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ noticeText }}</p>
+      <LimitNotice v-else-if="history.limit" :limit="history.limit" />
 
       <form class="card space-y-5" @submit.prevent="begin">
         <div class="space-y-2">
@@ -85,6 +86,7 @@ import { lang, t } from "../lib/i18n";
 import { type TalkDetail, type TalkHistory, talkApi } from "../lib/talk-api";
 import AppSelect from "./AppSelect.vue";
 import LangFlag from "./LangFlag.vue";
+import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TalkCall from "./TalkCall.vue";
 import TalkReview from "./TalkReview.vue";
@@ -126,7 +128,6 @@ async function load(): Promise<void> {
   try {
     history.value = await talkApi.history();
     voice.value ??= history.value.voices[0];
-    if (history.value.limited) noticeText.value = t("web.talk.limitReached");
   } catch (err) {
     if (err instanceof ApiError && err.code === "feature_locked") locked.value = true;
     else loadFailed.value = true;

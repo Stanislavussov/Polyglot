@@ -11,7 +11,10 @@ import {
   FEATURE_KEYS,
   finishConversation,
   isStaleSession,
+  type LimitKind,
   logEvent,
+  type MinutesDecision,
+  type MinutesWindow,
   offerHelp,
   openConversation,
   resolveConversationSetup,
@@ -22,7 +25,7 @@ import {
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { featureLocked, hasFeature, learnerSettings } from "./learn-shared.js";
+import { featureLocked, hasFeature, learnerSettings, limitBody } from "./learn-shared.js";
 import { installWavParser } from "./voice.js";
 
 const NDJSON = "application/x-ndjson";
@@ -126,10 +129,28 @@ async function gate(services: WebServices, user: User, reply: FastifyReply): Pro
   return false;
 }
 
-async function refuseSpentPool(reply: FastifyReply, user: User, loaded: Loaded): Promise<boolean> {
-  if (loaded.setup.minutes.ok) return false;
-  logEvent("limit.reached", { userId: user.id, reason: "conversation", channel: "web" });
-  await reply.status(429).send({ code: "talk_limit", limitMin: loaded.setup.minutes.limitMin });
+const TALK_LIMIT_KIND: Record<MinutesWindow, LimitKind> = {
+  month: "talkMonth",
+  once: "talkOnce",
+  trial: "talkTrial",
+};
+
+function spentPoolBody(services: WebServices, user: User, minutes: Extract<MinutesDecision, { ok: false }>) {
+  return limitBody(services, user, TALK_LIMIT_KIND[minutes.window], { reached: minutes.limitMin });
+}
+
+async function refuseSpentPool(
+  services: WebServices,
+  reply: FastifyReply,
+  user: User,
+  loaded: Loaded,
+): Promise<boolean> {
+  const minutes = loaded.setup.minutes;
+  if (minutes.ok) return false;
+  logEvent("limit.reached", { userId: user.id, reason: "conversation", window: minutes.window, channel: "web" });
+  await reply
+    .status(429)
+    .send({ code: "talk_limit", limitMin: minutes.limitMin, ...(await spentPoolBody(services, user, minutes)) });
   return true;
 }
 
@@ -152,7 +173,7 @@ async function liveContext(
     return null;
   }
   const loaded = await load(services, user, at);
-  if (await refuseSpentPool(reply, user, loaded)) return null;
+  if (await refuseSpentPool(services, reply, user, loaded)) return null;
   return contextFor(user, session, loaded);
 }
 
@@ -205,7 +226,7 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
     const user = request.learner;
     if (!(await gate(services, user, reply))) return reply;
     const loaded = await load(services, user, now());
-    if (await refuseSpentPool(reply, user, loaded)) return reply;
+    if (await refuseSpentPool(services, reply, user, loaded)) return reply;
 
     const { settings } = await learnerSettings(services, user);
     const learning = settings?.learningLangs ?? [];
@@ -306,9 +327,11 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
       services.conversationRepository.list(user.id, HISTORY_LIMIT),
       resolveConversationSetup(services, user, at),
     ]);
+    const spent = setup.minutes.ok ? null : await spentPoolBody(services, user, setup.minutes);
     return {
       remainingSec: setup.minutes.ok ? setup.minutes.remainingSec : 0,
       limited: !setup.minutes.ok,
+      limit: spent && { kind: spent.limitKind, offer: spent.offer, resetAt: spent.resetAt },
       voices: setup.config.voices,
       timing: {
         pauseMs: setup.config.pauseMs,

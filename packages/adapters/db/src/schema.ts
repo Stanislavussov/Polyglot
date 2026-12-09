@@ -936,6 +936,15 @@ export const rateLimitPlans = pgTable("rate_limit_plans", {
    */
   grammarCheckDailyLimit: integer("grammar_check_daily_limit").default(-1),
   /**
+   * AI credits per UTC day for every paid call except translate (mentor, video,
+   * articles, word picks…). `null` = unmetered. Split from `translation_limit`, which
+   * used to double as this budget, so a generous monthly translation allowance does
+   * not also hand out the same number of credits every day. `-1` is the "never
+   * configured" sentinel, read as `translation_limit` until the deploy backfill
+   * (`ai-credit-limit-backfill.ts`) copies that value in.
+   */
+  aiCreditsPerDay: integer("ai_credits_per_day").default(-1),
+  /**
    * Credits per UTC day this plan's users can never exceed — the operational
    * guard on the AI bill, not a product limit. NULL means "use the built-in
    * default", never "no ceiling": an unlimited plan still has to have a norm,

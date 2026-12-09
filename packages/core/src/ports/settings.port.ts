@@ -19,6 +19,12 @@ export interface PlanLimitConfig {
   /** Max grammar checks per day (UTC window). null = unlimited, 0 = not in the plan. */
   grammarCheckDailyLimit: number | null;
   /**
+   * AI credits per day (UTC window) for every paid call except translate.
+   * null = unmetered; a negative value is the not-yet-backfilled sentinel, which
+   * reads as `translationLimit` (the budget this column was split from).
+   */
+  aiCreditsPerDay: number | null;
+  /**
    * Daily credit ceiling — the safety guard every account obeys. `null` means the
    * built-in default (`DEFAULT_DAILY_CREDIT_CEILING`), never "no ceiling", and so
    * does an absent field: optional so a config assembled before this column
@@ -161,8 +167,13 @@ export interface ConversationConfig {
   maxTurnSec: number;
   /** The tutor wraps up after this many minutes of speech in one conversation. */
   maxSessionMin: number;
-  /** Minutes of speech per calendar month (UTC) by plan name. null = unlimited; a missing plan = 0. */
+  /**
+   * Minutes of speech by plan name: a calendar-month (UTC) pool, except Free, whose
+   * number is a one-off taste. null = unlimited; a missing plan = 0.
+   */
   minutesPerMonth: Record<string, number | null>;
+  /** Minutes for the whole trial week, whatever tier the trial runs on (Task 91). */
+  trialMinutes: number;
 }
 
 export interface SettingsPort {

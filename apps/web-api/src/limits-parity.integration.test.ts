@@ -32,11 +32,15 @@ describe("plan limits, bot and web", () => {
     expect((await web.call(cookie, "POST", "/api/translate", { text: "water" })).status).toBe(200);
 
     const refused = await web.call(cookie, "POST", "/api/translate", { text: "bread" });
-    expect(refused).toMatchObject({ status: 429, body: { code: "limit", reason: "plan" } });
+    expect(refused).toMatchObject({
+      status: 429,
+      body: { code: "limit", reason: "plan", limitKind: "translations", offer: "upgrade" },
+    });
 
     web.bot.reset();
     await web.bot.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: "bread" }));
     const texts = web.bot.sent.map((call) => String(call.payload.text ?? ""));
-    expect(texts).toContain(t("rateLimitExceeded", "en"));
+    const notice = t("web.limit.fact.translations", "en", { time: "" }).split(" — ")[0] ?? "";
+    expect(texts.some((text) => text.includes(notice))).toBe(true);
   });
 });

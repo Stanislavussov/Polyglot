@@ -9,7 +9,30 @@ interface CtxOptions {
   audienceGroup?: string;
 }
 
+/** A paid tier on sale above the test's plan, so a metered refusal has something to offer. */
+const PLUS_ON_SALE = {
+  name: "plus",
+  label: "Plus",
+  translationLimit: null,
+  aiCreditsPerDay: null,
+  creditCost: 1,
+  priceUsdCents: 500,
+  isActive: true,
+  isDefault: false,
+};
+
 function createCtx(usedCredits: number, options: CtxOptions = {}) {
+  const plan = {
+    name: "free",
+    label: "Free",
+    translationLimit: 50,
+    aiCreditsPerDay: 50,
+    creditCost: 1,
+    priceUsdCents: null,
+    isActive: true,
+    isDefault: true,
+    ...options.plan,
+  };
   const getUserCreditsInWindow = vi.fn().mockResolvedValue(usedCredits);
   const logTranslationRequest = vi.fn().mockResolvedValue(1);
   const reply = vi.fn().mockResolvedValue({ message_id: 77 });
@@ -20,15 +43,8 @@ function createCtx(usedCredits: number, options: CtxOptions = {}) {
       productEventRepository: { record: vi.fn().mockResolvedValue(undefined) },
       translationRequestRepository: { getUserCreditsInWindow, logTranslationRequest },
       settings: {
-        getPlanLimit: vi.fn().mockResolvedValue({
-          name: "free",
-          label: "Free",
-          translationLimit: 50,
-          creditCost: 1,
-          isActive: true,
-          isDefault: true,
-          ...options.plan,
-        }),
+        getPlanLimit: vi.fn().mockResolvedValue(plan),
+        getPlanLimits: vi.fn().mockResolvedValue([plan, PLUS_ON_SALE]),
       },
     },
   } as unknown as BotContext;
@@ -36,7 +52,14 @@ function createCtx(usedCredits: number, options: CtxOptions = {}) {
 }
 
 /** A tier that sells "unlimited" — nothing but the safety ceiling bounds it. */
-const UNLIMITED_PLAN = { name: "pro", label: "Pro", translationLimit: null, dailyCreditCeiling: null };
+const UNLIMITED_PLAN = {
+  name: "pro",
+  label: "Pro",
+  translationLimit: null,
+  aiCreditsPerDay: null,
+  dailyCreditCeiling: null,
+  priceUsdCents: 1000,
+};
 
 describe("ensureAiQuota (T16)", () => {
   it("charges the per-call-type weight for an allowed call", async () => {

@@ -78,6 +78,10 @@ export interface PlanOffer {
   priceUsdCents: number | null;
   translationLimit: number | null;
   video: boolean;
+  /** Mentor turns a day; null = unlimited. */
+  mentorDailyLimit: number | null;
+  /** Live conversation minutes (a one-off taste on Free, monthly otherwise); null = unlimited. */
+  talkMinutes: number | null;
   features: string[];
   current: boolean;
   /** False for the current plan and anything cheaper: buying it would replace a dearer one. */

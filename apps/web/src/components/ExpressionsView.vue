@@ -4,7 +4,7 @@
     <h1 class="page-title">{{ t("web.learn.expressions") }}</h1>
 
     <div v-if="busy" class="card"><MonsterLoader :label="t('web.learn.expr.generating')" /></div>
-    <LimitNotice v-else-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
+    <LimitNotice v-else-if="limit" :limit="limit" />
     <div v-else-if="failed" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
       <span>{{ t("web.learn.expr.failed") }}</span>
       <button type="button" class="btn-secondary" @click="next">{{ t("web.common.retry") }}</button>
@@ -36,7 +36,7 @@
 import BackLink from "./BackLink.vue";
 import { BookOpen, Clapperboard, Landmark, Lightbulb, MessagesSquare, Music, Trophy, Tv, User } from "lucide-vue-next";
 import { type Component, computed, onMounted, ref } from "vue";
-import { ApiError } from "../lib/api";
+import { type LimitInfo, limitFromError } from "../lib/limit";
 import { t } from "../lib/i18n";
 import { type Expression, learnApi } from "../lib/learn-api";
 import LimitNotice from "./LimitNotice.vue";
@@ -66,7 +66,7 @@ const expression = ref<Expression | null>(null);
 const nativeLang = computed(() => settings.value?.nativeLang ?? null);
 const busy = ref(false);
 const failed = ref(false);
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
+const limit = ref<LimitInfo | null>(null);
 
 const source = computed(() => {
   const shown = expression.value;
@@ -87,8 +87,7 @@ async function next(): Promise<void> {
     expression.value = fresh;
     shown.push(fresh.expression);
   } catch (err) {
-    if (err instanceof ApiError && err.code === "limit")
-      limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };
+    if (limitFromError(err)) limit.value = limitFromError(err);
     else failed.value = true;
   } finally {
     busy.value = false;

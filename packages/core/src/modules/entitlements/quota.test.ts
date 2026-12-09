@@ -20,6 +20,7 @@ const free: PlanLimitConfig = {
   videoWindow: "lifetime",
   mentorDailyLimit: null,
   grammarCheckDailyLimit: null,
+  aiCreditsPerDay: 50,
   priceUsdCents: null,
   isActive: true,
   isDefault: true,
@@ -96,6 +97,23 @@ describe("quota decisions", () => {
   it("charges an AI call its weight times the plan's credit cost", async () => {
     const decision = await checkAiQuota(ports(0, { ...free, creditCost: 2 }), learner, "video");
     expect(decision).toEqual({ ok: true, creditCost: 2 * AI_CALL_WEIGHTS.video });
+  });
+
+  it("meters other AI calls on the plan's daily credits, not on its monthly translations", async () => {
+    const generous = { ...free, translationLimit: 300, aiCreditsPerDay: 30 };
+    expect(await checkAiQuota(ports(27, generous), learner, "article")).toMatchObject({ ok: true });
+    expect(await checkAiQuota(ports(28, generous), learner, "article")).toMatchObject({ ok: false, reason: "plan" });
+  });
+
+  it("leaves AI calls unmetered on a plan without a daily credit budget", async () => {
+    const plus = { ...free, translationLimit: 300, aiCreditsPerDay: null };
+    expect(await checkAiQuota(ports(500, plus), learner, "article")).toMatchObject({ ok: true });
+  });
+
+  it("reads a never-configured daily budget as the monthly translation number, as before the split", async () => {
+    const legacy = { ...free, translationLimit: 30, aiCreditsPerDay: -1 };
+    expect(await checkAiQuota(ports(27, legacy), learner, "article")).toMatchObject({ ok: true });
+    expect(await checkAiQuota(ports(28, legacy), learner, "article")).toMatchObject({ ok: false, reason: "plan" });
   });
 
   it("lets an internal role past the plan limit but not the ceiling", async () => {

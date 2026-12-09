@@ -289,8 +289,10 @@ web-api (NDJSON-стрим, как translate.ts):
 
 ### Состояние (2026-12-08)
 
-- **Доступ.** `liveConversation` — в `ROLE_ONLY_FEATURES`: видят только тестеры и админы, без
-  лимита минут. Выпуск для всех — убрать из списка и проверить цены минут в плане.
+- **Доступ.** С Task 91 `liveConversation` — обычная фича тарифа: открывается, когда админ отметит
+  её у тарифа на странице Rate Limits. Минуты: Free — разовая проба 3 мин после триала, триал —
+  30, Plus — 60 в месяц, Pro — 300; тестеры и админы — без лимита. Перед выпуском — Фаза 0 и цена
+  минуты (`@docs/tasks/91-tier-ladder-and-friendly-limits.md` → Выкатка).
 - **Модели и голоса** — строка `conversation` в `system_settings` (поверх
   `DEFAULT_CONVERSATION_CONFIG`). Сейчас: TTS `x-ai/grok-voice-tts-1.0`, STT
   `openai/whisper-large-v3`, проверка `google/gemini-3.1-flash-lite`, собеседник — цепочка

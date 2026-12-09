@@ -39,10 +39,25 @@ export const DEFAULT_PLAN_LIMIT: NonNullable<Awaited<ReturnType<ServiceContainer
   videoWindow: "none",
   mentorDailyLimit: null,
   grammarCheckDailyLimit: 5,
+  aiCreditsPerDay: 30,
   dailyCreditCeiling: null,
   priceUsdCents: null,
   isActive: true,
   isDefault: true,
+};
+
+/** A paid tier on sale above the free plan, so a limit refusal has an upgrade to offer — as in production. */
+export const PLUS_ON_SALE_PLAN: typeof DEFAULT_PLAN_LIMIT = {
+  ...DEFAULT_PLAN_LIMIT,
+  name: "plus",
+  label: "Plus",
+  translationLimit: null,
+  videoLimit: 10,
+  videoWindow: "monthly",
+  grammarCheckDailyLimit: null,
+  aiCreditsPerDay: null,
+  priceUsdCents: 500,
+  isDefault: false,
 };
 
 /**
@@ -53,7 +68,7 @@ export const DEFAULT_PLAN_LIMIT: NonNullable<Awaited<ReturnType<ServiceContainer
  */
 export function createSettingsStub(): ServiceContainer["settings"] {
   return {
-    getPlanLimits: vi.fn().mockResolvedValue([DEFAULT_PLAN_LIMIT]),
+    getPlanLimits: vi.fn().mockResolvedValue([DEFAULT_PLAN_LIMIT, PLUS_ON_SALE_PLAN]),
     getPlanLimit: vi.fn().mockResolvedValue(DEFAULT_PLAN_LIMIT),
     getAIModels: vi.fn().mockResolvedValue([]),
     getEnabledAIModels: vi.fn().mockResolvedValue([]),
@@ -100,6 +115,7 @@ export function createSettingsStub(): ServiceContainer["settings"] {
       maxTurnSec: 60,
       maxSessionMin: 20,
       minutesPerMonth: { free: 3, plus: 60, pro: 300, unlimited: null },
+      trialMinutes: 30,
     }),
     // Mirrors the shipped kill switch: recording on, every visible surface off.
     getMotivationConfig: vi.fn().mockResolvedValue({

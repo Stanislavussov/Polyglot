@@ -36,8 +36,8 @@
         >
           <template #notice>
             <p v-if="lockedHint" role="alert" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t("web.explore.lockedHint") }}</p>
-            <LimitNotice v-else-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
-            <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey, errorParams) }}</p>
+            <LimitNotice v-else-if="limit" :limit="limit" />
+            <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
           </template>
         </ComposerCard>
       </div>
@@ -49,6 +49,7 @@
 import BackLink from "./BackLink.vue";
 import { nextTick, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
+import { type LimitInfo, limitFromError } from "../lib/limit";
 import { t } from "../lib/i18n";
 import type { EntryDetail, MentorTurn } from "../lib/types";
 import { headlineSizeFor } from "../lib/word-card";
@@ -83,26 +84,20 @@ const question = ref("");
 const box = ref<HTMLElement | null>(null);
 const thread = ref<MentorTurn[]>([]);
 const lockedHint = ref(false);
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
+const limit = ref<LimitInfo | null>(null);
 const errorKey = ref<string | null>(null);
-const errorParams = ref<Record<string, string | number>>({});
 
 function resetNotices(): void {
   lockedHint.value = false;
   limit.value = null;
   errorKey.value = null;
-  errorParams.value = {};
 }
 
 function showError(error: unknown): void {
   if (!(error instanceof ApiError)) errorKey.value = "web.common.error";
   else if (error.code === "feature_locked") lockedHint.value = true;
-  else if (error.code === "limit")
-    limit.value = { reason: error.body.reason === "daily_ceiling" ? "daily_ceiling" : "plan", resetAt: error.body.resetAt };
-  else if (error.code === "mentor_limit") {
-    errorKey.value = "web.explore.mentorLimit";
-    errorParams.value = { limit: error.body.limit ?? 0 };
-  } else if (error.status === 504) errorKey.value = "web.translate.timeout";
+  else if (limitFromError(error)) limit.value = limitFromError(error);
+  else if (error.status === 504) errorKey.value = "web.translate.timeout";
   else errorKey.value = "web.common.error";
 }
 

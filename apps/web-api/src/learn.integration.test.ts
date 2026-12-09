@@ -2,7 +2,8 @@
  * Spec — the bot's 🎓 Learning modes on the web, same gates, quotas and billing:
  *
  * 1. Mentor chat answers a question with the client-held thread, bills one "[mentor]"
- *    row, refuses Free with 403 feature_locked and stops at the plan's daily cap (429).
+ *    row and stops at the plan's daily cap (429): Free's taste of three offers the
+ *    upgrade, a paying learner's cap only thanks them (Task 91).
  * 2. Grammar check returns each mistake with its localized category, bills one
  *    "[grammarCheck]" row, stops at the plan's daily cap (Free: 5) with 429
  *    grammar_limit, and an out-of-set text spends credits but no daily check.
@@ -15,19 +16,25 @@
  *    can remove and restore it like a translation.
  * 4a. A picked item speaks before it is saved: the server reads the word from the stored
  *    item (never from the client) and answers with audio; another user's item is 404.
- * 5. Videos: a plan with no allowance is refused (429 video_limit) — except a curated
- *    starter video, which a Free user gets once as a trial; confirm bills "[video]",
+ * 5. Videos: a plan with no allowance is refused (429 video_limit); a curated starter
+ *    video is a Free user's to try; confirm bills "[video]",
  *    the extraction completes in the background, and a phrase saves into the dictionary.
  * 6. Videos by creator: the listing offers popular creators for the learner's languages; a
  *    creator search returns only full-length (20 min – 2 h) videos, a provider failure
  *    answers 502 search_failed, and a found video goes through the same submit flow as a
  *    pasted link.
  */
-import { getLang, vocabularyRepository, wordPickerPresetRepository } from "@polyglot/adapter-db";
+import {
+  getLang,
+  rateLimitPlanRepository,
+  subscriptionRepository,
+  vocabularyRepository,
+  wordPickerPresetRepository,
+} from "@polyglot/adapter-db";
 import { fetchMetadata, fetchTranscript, searchVideos } from "@polyglot/adapter-youtube";
 import { type AIPort, getVideoSuggestionsForLangs, grammarCheckResultSchema } from "@polyglot/core";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { arrangeClosedPlan, arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { deterministicTranslateAi } from "../../bot/src/test-helpers/integration/translate-ai-mock.js";
 import { createWebHarness } from "./test-helpers/web-harness.js";
@@ -38,6 +45,12 @@ vi.mock("@polyglot/adapter-youtube", async (importOriginal) => ({
   fetchTranscript: vi.fn(),
   searchVideos: vi.fn(),
 }));
+
+const NO_VIDEO_PLAN = "it-web-no-video";
+
+afterAll(async () => {
+  await rateLimitPlanRepository.delete(NO_VIDEO_PLAN);
+});
 
 const MISTAKE = {
   fragment: "do škola",
@@ -161,19 +174,29 @@ describe("web mentor chat", () => {
     expect(await billed("[mentor]")).toBe(1);
   });
 
-  it("refuses Free, and stops a paid plan at its daily cap without calling the AI", async () => {
+  it("stops Free's daily taste with the upgrade offer, and thanks a paying learner at the cap", async () => {
     const free = await arrange();
+    for (let turn = 0; turn < 3; turn += 1)
+      await free.ledger.logTranslationRequest(free.userId, "[mentor]", null, [], 0);
     expect(await free.web.call(free.cookie, "POST", "/api/mentor/chat", { question: "Hi?" })).toEqual({
-      status: 403,
-      body: { code: "feature_locked", feature: "mentor" },
+      status: 429,
+      body: { code: "mentor_limit", limit: 3, limitKind: "mentor", offer: "upgrade", resetAt: expect.any(String) },
     });
+    expect(free.generateChat).not.toHaveBeenCalled();
 
     const plus = await arrange("plus");
+    await subscriptionRepository.create({
+      userId: plus.userId,
+      plan: "plus",
+      currentPeriodEnd: new Date(Date.now() + 7 * 86_400_000),
+      provider: "mock",
+      externalId: null,
+    });
     for (let turn = 0; turn < 30; turn += 1)
       await plus.ledger.logTranslationRequest(plus.userId, "[mentor]", null, [], 0);
     expect(await plus.web.call(plus.cookie, "POST", "/api/mentor/chat", { question: "Hi?" })).toEqual({
       status: 429,
-      body: { code: "mentor_limit", limit: 30 },
+      body: { code: "mentor_limit", limit: 30, limitKind: "mentor", offer: "gentle", resetAt: expect.any(String) },
     });
     expect(plus.generateChat).not.toHaveBeenCalled();
   });
@@ -209,7 +232,16 @@ describe("web grammar check", () => {
 
     const res = await web.call(cookie, "POST", "/api/grammar-check", { text: "Šestá věta." });
 
-    expect(res).toEqual({ status: 429, body: { code: "grammar_limit", limit: 5 } });
+    expect(res).toEqual({
+      status: 429,
+      body: {
+        code: "grammar_limit",
+        limit: 5,
+        limitKind: "grammarCheck",
+        offer: "upgrade",
+        resetAt: expect.any(String),
+      },
+    });
     expect(calls.filter((call) => call === "grammar")).toHaveLength(5);
     expect(await billed("[grammarCheck]")).toBe(5);
   });
@@ -369,13 +401,14 @@ describe("web videos", () => {
   }
 
   it("refuses a plan with no video allowance", async () => {
-    const { web, cookie } = await arrange();
+    await arrangeClosedPlan(NO_VIDEO_PLAN, [], { videoLimit: 0 });
+    const { web, cookie } = await arrange(NO_VIDEO_PLAN);
     const res = await web.call(cookie, "POST", "/api/videos", { url: `https://youtu.be/${uniqueVideoId()}` });
-    expect(res).toEqual({ status: 429, body: { code: "video_limit" } });
+    expect(res).toMatchObject({ status: 429, body: { code: "video_limit", limitKind: "video" } });
     expect(fetchMetadata).not.toHaveBeenCalled();
   });
 
-  it("gives Free one curated starter video, extracts it after a billed confirm, and saves a phrase", async () => {
+  it("gives Free a curated starter video, extracts it after a billed confirm, and saves a phrase", async () => {
     const { web, cookie, userId, billed } = await arrange();
     vi.mocked(fetchMetadata).mockResolvedValue({ title: "Starter", durationSeconds: 60 } as Awaited<
       ReturnType<typeof fetchMetadata>
@@ -407,9 +440,12 @@ describe("web videos", () => {
     });
     expect(await vocabularyRepository.findByOriginalAndSource(userId, "nice phrase", getLang("cs")!.id)).not.toBeNull();
 
-    // Past the giveaway, a link of its own meets the plan again.
+    // A link of its own draws on Free's monthly three (Task 91).
+    vi.mocked(fetchMetadata).mockResolvedValue({ title: "Own", durationSeconds: 60 } as Awaited<
+      ReturnType<typeof fetchMetadata>
+    >);
     const again = await web.call(cookie, "POST", "/api/videos", { url: `https://youtu.be/${uniqueVideoId()}` });
-    expect(again).toEqual({ status: 429, body: { code: "video_limit" } });
+    expect(again).toMatchObject({ status: 200, body: { status: "confirm", limit: 3 } });
   });
 
   it("finds a creator's videos in the learning language and submits a found one like a link", async () => {

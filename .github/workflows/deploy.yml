@@ -351,6 +351,15 @@ jobs:
             # repository module once dev and prod have both run it.
             docker compose run --rm --no-deps bot node apps/bot/dist/backfill-grammar-check-limits.cli.js
 
+            # One-off backfill (see backfill-ai-credit-limits.cli.ts): the daily AI
+            # credit column arrived with a -1 "never configured" sentinel, because
+            # NULL means unmetered. This copies each such plan's translation_limit
+            # in — the budget it had before the split — before the new bot starts;
+            # admin-saved values are never touched, so re-runs are no-ops. Remove
+            # this step, the CLI and its repository module once dev and prod have
+            # both run it.
+            docker compose run --rm --no-deps bot node apps/bot/dist/backfill-ai-credit-limits.cli.js
+
             # Backfill (see backfill-progress-months.cli.ts): closes the goal
             # ladder's in-window months so /progress does not open at 0/5 for
             # learners already practising. Only inserts months missing from the

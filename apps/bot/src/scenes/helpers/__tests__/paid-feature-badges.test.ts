@@ -34,6 +34,7 @@ function plan(name: string, priceUsdCents: number | null): PlanLimitConfig {
     videoWindow: name === "free" ? "none" : "monthly",
     mentorDailyLimit: null,
     grammarCheckDailyLimit: null,
+    aiCreditsPerDay: null,
     priceUsdCents,
     isActive: true,
     isDefault: name === "free",

@@ -14,6 +14,8 @@ export interface PlanCatalogEntry {
   mentorDailyLimit: number | null;
   /** Grammar checks per UTC day; null = unlimited, 0 = not in the plan. */
   grammarCheckDailyLimit: number | null;
+  /** AI credits per UTC day for every call except translate; null = unmetered. */
+  aiCreditsPerDay: number | null;
   /** Daily credit ceiling; null = the built-in default, never "no ceiling". */
   dailyCreditCeiling: number | null;
   priceUsdCents: number | null;
@@ -22,40 +24,51 @@ export interface PlanCatalogEntry {
   features: FeatureKey[];
 }
 
-// Task 79 tier matrix — the shape a fresh database starts with. Plus adds the
-// clarify/other-meaning pair, unmetered translation and monthly video; Pro is
-// the only plan with word audio (TTS), the most expensive thing on a card. Plus
-// is unmetered on purpose: the tier is priced on the assumption that a typical
-// subscriber never approaches a cap, so the heavy user is covered by the many
-// who are not.
+// Task 91 tier ladder — the shape a fresh database starts with: Free collects and
+// remembers, Plus understands, Pro speaks (`@docs/tasks/91-tier-ladder-and-friendly-limits.md`).
 //
-// Free's allowance is what the reverse trial expires onto (Task 84), so it is
-// sized to be a smaller version of the product rather than a wall: 30
-// translations a month, not 10. It holds no card feature — for one week it held
-// the grammar breakdown, and then that button left the card altogether (the
-// mentor answers grammar now), so the tier is back to translation alone.
+// The learning loop (translate → save → review → progress) is what a general
+// chatbot does not do, so Free keeps it generous: 300 translations a month, the
+// dictionary and reviews unmetered. Every paid feature gets a taste in Free — a few
+// mentor turns a day, a few videos a month, one short live call — because nobody
+// upgrades for a button they never pressed. Free is also what the reverse trial
+// expires onto (Task 84), so it must stay a smaller product, not a wall.
+//
+// Plus is unmetered on purpose: priced on the assumption that a typical subscriber
+// never approaches a cap. It holds everything about understanding a word, word
+// audio included. Pro adds speaking: voice input and the big live-call pool.
 //
 // The grammar check is in every tier, so it has no feature key: its daily limit is
 // the gate (5 free, 50 Plus, unlimited above), and `0` would take it off a plan.
+const FREE_FEATURES: FeatureKey[] = ["mentor", "liveConversation"];
 const GRAMMAR_FEATURES: FeatureKey[] = ["grammarBreakdown", "etymology", "grammarDetail"];
-const PLUS_FEATURES: FeatureKey[] = [...GRAMMAR_FEATURES, "clarification", "mentor"];
-const PRO_FEATURES: FeatureKey[] = [...PLUS_FEATURES, "pronunciation", "voiceInput"];
+const PLUS_FEATURES: FeatureKey[] = [
+  ...GRAMMAR_FEATURES,
+  "clarification",
+  "mentor",
+  "pronunciation",
+  "liveConversation",
+];
+const PRO_FEATURES: FeatureKey[] = [...PLUS_FEATURES, "voiceInput"];
 
 export const DEFAULT_PLAN_CATALOG: PlanCatalogEntry[] = [
   {
     name: "free",
     label: "Free",
-    translationLimit: 30,
+    translationLimit: 300,
     creditCost: 1,
-    videoLimit: 0,
-    videoWindow: "none",
-    mentorDailyLimit: 0,
+    videoLimit: 3,
+    videoWindow: "monthly",
+    mentorDailyLimit: 3,
     grammarCheckDailyLimit: 5,
+    // Its own number since the monthly translations grew: articles and word picks
+    // keep the daily budget free had before.
+    aiCreditsPerDay: 30,
     dailyCreditCeiling: null,
     priceUsdCents: null,
     isActive: true,
     isDefault: true,
-    features: [],
+    features: FREE_FEATURES,
   },
   {
     name: "plus",
@@ -68,6 +81,7 @@ export const DEFAULT_PLAN_CATALOG: PlanCatalogEntry[] = [
     // Plus still caps the expensive calls; unlimited mentor is Pro's pitch.
     mentorDailyLimit: 30,
     grammarCheckDailyLimit: 50,
+    aiCreditsPerDay: null,
     dailyCreditCeiling: null,
     priceUsdCents: 500,
     isActive: true,
@@ -83,6 +97,7 @@ export const DEFAULT_PLAN_CATALOG: PlanCatalogEntry[] = [
     videoWindow: "monthly",
     mentorDailyLimit: null,
     grammarCheckDailyLimit: null,
+    aiCreditsPerDay: null,
     dailyCreditCeiling: null,
     priceUsdCents: 1000,
     isActive: true,
@@ -98,6 +113,7 @@ export const DEFAULT_PLAN_CATALOG: PlanCatalogEntry[] = [
     videoWindow: "monthly",
     mentorDailyLimit: null,
     grammarCheckDailyLimit: null,
+    aiCreditsPerDay: null,
     dailyCreditCeiling: null,
     priceUsdCents: null,
     isActive: true,

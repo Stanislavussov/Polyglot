@@ -6,7 +6,8 @@
     </div>
 
     <p v-if="call.phase.value === 'thinking'" class="text-sm text-ink-muted">{{ t("web.talk.thinkingHint") }}</p>
-    <p v-if="failedText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failedText }}</p>
+    <LimitNotice v-if="call.limit.value && call.phase.value === 'failed'" :limit="call.limit.value" />
+    <p v-else-if="failedText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failedText }}</p>
 
     <TalkTranscript :lines="call.lines.value" :show-mistakes="showMistakes" :pending="call.pending.value" aria-live="polite" />
 
@@ -57,6 +58,7 @@ import { computed, onBeforeUnmount, onMounted } from "vue";
 import { t } from "../lib/i18n";
 import type { TalkDetail } from "../lib/talk-api";
 import { type CallTiming, useTalkCall } from "../lib/use-talk-call";
+import LimitNotice from "./LimitNotice.vue";
 import TalkTranscript from "./TalkTranscript.vue";
 import VoiceWave from "./VoiceWave.vue";
 
@@ -89,7 +91,6 @@ const minutesText = computed(() => {
 
 const failedText = computed(() => {
   if (call.phase.value !== "failed") return null;
-  if (call.errorCode.value === "talk_limit") return t("web.talk.limitReached");
   if (call.errorCode.value === "no_language") return t("web.talk.noLanguage");
   return t("web.talk.failed");
 });

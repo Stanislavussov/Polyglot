@@ -35,8 +35,8 @@ import {
 } from "../../renderers/video-vocabulary.renderer.js";
 import type { BotContext } from "../../types.js";
 import { ensureAiQuota, recordAiUsage } from "../../utils/ai-quota.js";
+import { replyLimitReached } from "../../utils/limit-notice.js";
 import { editMessageTextOrReply } from "./edit-message.helper.js";
-import { buildUpgradeKeyboard } from "./subscription.helper.js";
 
 const PHRASES_PER_PAGE = 5;
 
@@ -117,10 +117,8 @@ export async function handleVideoVocabularyUrl(
 
   const allowance = await checkVideoAllowance(ctx.services, ctx.user, options);
   if (!allowance.ok) {
-    // No allowance on this plan, the free lifetime trial spent, or the Plus monthly
-    // cap hit — the prime conversion moment, so the upgrade CTA rides along.
     trackProductEvent(ctx, "limit.reached", "video");
-    await ctx.reply(t("videoLimitReached", lang), { reply_markup: buildUpgradeKeyboard(lang) });
+    await replyLimitReached(ctx, "video", lang);
     return;
   }
 

@@ -40,7 +40,7 @@ function lastReplyMarkup(harness: BotHarness): unknown {
  * The opening of the notice, which carries no interpolation — enough to identify
  * the message without pinning the reset clock the rest of it names.
  */
-const CEILING_NOTICE = t("dailyCeilingReached", "en", { resetsAt: "" }).slice(0, 40);
+const CEILING_NOTICE = t("web.limit.fact.dailyCeiling", "en", { time: "" }).slice(0, 40);
 
 const translate = (harness: BotHarness, chatId: number, word: string) =>
   harness.dispatch(messageUpdate({ chatId, fromId: chatId, text: word }));

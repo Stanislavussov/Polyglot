@@ -5,6 +5,10 @@ import {
   defaultFeatureAccess,
   type FeatureKey,
   isSupported,
+  type LimitKind,
+  type LimitOffer,
+  limitResetAt,
+  loadLimitOffer,
   logEvent,
   type SupportedLang,
   type User,
@@ -23,6 +27,36 @@ export async function learnerSettings(
 }
 
 /**
+ * What every 429 for a reached allowance carries, so one notice renders any of them
+ * in the right tone (Task 91 §3.3). `limitKind`, not `kind`: the translate route's
+ * other answers already use `kind`.
+ */
+export interface LimitBody {
+  limitKind: LimitKind;
+  offer: LimitOffer;
+  resetAt: string | null;
+}
+
+export async function limitBody(
+  services: WebServices,
+  user: User,
+  kind: LimitKind,
+  options: { reached?: number; resetAt?: Date } = {},
+): Promise<LimitBody> {
+  const offer = await loadLimitOffer(
+    {
+      settings: services.settings,
+      ...(services.subscriptionRepository ? { subscriptions: services.subscriptionRepository } : {}),
+    },
+    user,
+    kind,
+    options.reached,
+  );
+  const resetAt = options.resetAt ?? limitResetAt(kind);
+  return { limitKind: kind, offer, resetAt: resetAt?.toISOString() ?? null };
+}
+
+/**
  * The shared credit meter, run before the paid call. Returns the cost to bill on
  * success; otherwise sends the 429 the client renders as the limit notice and
  * returns null (the route must then stop).
@@ -36,7 +70,12 @@ export async function meterCredits(
   const quota = await checkAiQuota(buildQuotaPorts(services), user, callType);
   if (quota.ok) return quota.creditCost;
   logEvent("limit.reached", { userId: user.id, reason: quota.reason, callType, channel: "web" });
-  await reply.status(429).send({ code: "limit", reason: quota.reason, resetAt: quota.resetAt.toISOString() });
+  const kind = quota.reason === "daily_ceiling" ? "dailyCeiling" : "aiCredits";
+  await reply.status(429).send({
+    code: "limit",
+    reason: quota.reason,
+    ...(await limitBody(services, user, kind, { resetAt: quota.resetAt })),
+  });
   return null;
 }
 

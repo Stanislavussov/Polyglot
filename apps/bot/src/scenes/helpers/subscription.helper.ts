@@ -65,6 +65,10 @@ interface PurchasablePlan {
   translationLimit: number | null;
   videoLimit: number | null;
   videoWindow: PlanLimitConfig["videoWindow"];
+  /** null = unlimited. */
+  mentorDailyLimit: number | null;
+  /** Live conversation minutes a month; null = unlimited. */
+  talkMinutes: number | null;
   features: ReadonlySet<string>;
 }
 
@@ -94,7 +98,11 @@ async function resolveLang(ctx: BotContext): Promise<SupportedLang> {
  */
 async function loadPurchasablePlans(ctx: PlanReadingContext): Promise<PurchasablePlan[]> {
   const access = ctx.services.featureAccess ?? defaultFeatureAccess;
-  const priced = purchasableLadder(await ctx.services.settings.getPlanLimits());
+  const [catalog, conversation] = await Promise.all([
+    ctx.services.settings.getPlanLimits(),
+    ctx.services.settings.getConversationConfig(),
+  ]);
+  const priced = purchasableLadder(catalog);
 
   return Promise.all(
     priced.map(async (plan) => ({
@@ -104,6 +112,9 @@ async function loadPurchasablePlans(ctx: PlanReadingContext): Promise<Purchasabl
       translationLimit: plan.translationLimit,
       videoLimit: plan.videoLimit,
       videoWindow: plan.videoWindow,
+      mentorDailyLimit: plan.mentorDailyLimit,
+      // A plan missing from the minutes table talks for 0 minutes (minutes.ts).
+      talkMinutes: conversation.minutesPerMonth[plan.name] ?? 0,
       features: await access.listPlanFeatures(plan.name),
     })),
   );
@@ -192,7 +203,16 @@ function planBullets(plan: PurchasablePlan, lang: SupportedLang): string[] {
     bullets.push(t("planLineVoiceInput", lang));
   }
   if (plan.features.has(FEATURE_KEYS.mentor)) {
-    bullets.push(t("planLineMentor", lang));
+    // Plus and Pro differ only in how much mentor they hold: the top plan says so.
+    bullets.push(t(plan.mentorDailyLimit === null ? "planLineMentorUnlimited" : "planLineMentor", lang));
+  }
+  if (plan.features.has(FEATURE_KEYS.liveConversation) && plan.talkMinutes !== 0) {
+    // Unlike video, minutes are what a call is planned around, so the number is shown.
+    bullets.push(
+      plan.talkMinutes === null
+        ? t("web.plan.talkUnlimited", lang)
+        : t("planLineTalkMonthly", lang, { count: String(plan.talkMinutes) }),
+    );
   }
   if (plan.features.has(FEATURE_KEYS.etymology)) {
     bullets.push(t("planLineEtymology", lang));

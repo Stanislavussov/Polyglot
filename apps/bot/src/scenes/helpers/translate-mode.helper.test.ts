@@ -265,7 +265,7 @@ describe("handleTranslateText — context enrichment", () => {
 
     expect(translateWithContext).not.toHaveBeenCalled();
     expect(ctx.reply).toHaveBeenCalledWith(
-      expect.stringContaining("Monthly translation limit"),
+      expect.stringContaining(t("web.limit.fact.translations", "en", { time: "" }).split(" — ")[0]!),
       expect.objectContaining({ reply_markup: expect.anything() }),
     );
   });

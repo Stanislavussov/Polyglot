@@ -9,7 +9,7 @@
       <button type="submit" class="btn-primary shrink-0" :disabled="busy || url.trim() === ''">{{ t("web.learn.videos.extract") }}</button>
     </form>
 
-    <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
+    <LimitNotice v-if="limit" :limit="limit" />
     <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
 
     <article v-if="pending" class="card space-y-3">
@@ -145,6 +145,7 @@ import BackLink from "./BackLink.vue";
 import { ChevronLeft, ChevronRight, Gamepad2, Loader2, Mic, Newspaper } from "lucide-vue-next";
 import { type Component, computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
+import { type LimitInfo, limitFromError } from "../lib/limit";
 import { t } from "../lib/i18n";
 import { type FoundVideo, learnApi, type VideoCreatorGroupId, type Video, type VideoPhrase, type VideoSuggestion } from "../lib/learn-api";
 import { languageName } from "../lib/settings-store";
@@ -168,7 +169,7 @@ const listing = ref<Listing | null>(null);
 const pending = ref<{ video: Video; remaining: number | null; limit: number | null } | null>(null);
 const processing = ref<number | null>(null);
 const open = ref<Opened | null>(null);
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
+const limit = ref<LimitInfo | null>(null);
 const errorKey = ref<string | null>(null);
 const creatorLang = ref<string | undefined>(undefined);
 const freeQuery = ref("");
@@ -202,15 +203,14 @@ function clearNotices(): void {
 }
 
 const ERRORS: Record<string, string> = {
-  video_limit: "web.learn.videos.limit",
   already_processing: "web.learn.videos.busy",
   metadata_failed: "web.learn.videos.metadataError",
   invalid_url: "web.learn.videos.onlyYouTube",
 };
 
 function showError(err: unknown): void {
-  if (err instanceof ApiError && err.code === "limit") {
-    limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };
+  if (limitFromError(err)) {
+    limit.value = limitFromError(err);
     return;
   }
   errorKey.value = (err instanceof ApiError && err.code && ERRORS[err.code]) || "web.common.error";

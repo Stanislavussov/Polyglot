@@ -21,13 +21,18 @@
  *   (2026-09-23 dev-stand regression: "taking longer" → 🔄 → "keep it under
  *   1000 characters").
  */
-import { botSessionRepository, mentorMessageRepository, userRepository } from "@polyglot/adapter-db";
+import {
+  botSessionRepository,
+  mentorMessageRepository,
+  rateLimitPlanRepository,
+  userRepository,
+} from "@polyglot/adapter-db";
 import { AITimeoutError, t } from "@polyglot/core";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { CARD_MENTOR_CANCEL_CALLBACK, CARD_MENTOR_EXPLAIN_CALLBACK } from "../../scenes/helpers/card-mentor.js";
 import { MENTOR_EXIT_CALLBACK, MENTOR_NEW_TOPIC_CALLBACK } from "../../scenes/helpers/mentor-exit.helper.js";
 import { MENTOR_MAX_INPUT_LENGTH } from "../../scenes/helpers/mentor-mode.helper.js";
-import { arrangeOnboardedTranslator } from "../../test-helpers/integration/arrange.js";
+import { arrangeClosedPlan, arrangeOnboardedTranslator } from "../../test-helpers/integration/arrange.js";
 import {
   type BotHarness,
   type CapturedCall,
@@ -77,11 +82,15 @@ function retryNotice(harness: BotHarness): CapturedCall | undefined {
   return sends(harness).find((call) => callbackData(call).includes(RETRY_CALLBACK));
 }
 
+/** Free carries a mentor taste since Task 91, so the closed gate needs a plan without it. */
+const NO_MENTOR_PLAN = "it-card-ask-no-mentor";
+
+afterAll(async () => {
+  await rateLimitPlanRepository.delete(NO_MENTOR_PLAN);
+});
+
 /** A translated card with its "Ask the mentor" prompt open. */
-async function arrangeOpenPrompt(
-  plan: "plus" | "free" = "plus",
-  generateChat = vi.fn().mockResolvedValue(MENTOR_ANSWER),
-) {
+async function arrangeOpenPrompt(plan = "plus", generateChat = vi.fn().mockResolvedValue(MENTOR_ANSWER)) {
   const harness = createBotHarness({ ai: { ...deterministicTranslateAi(), generateChat } });
   const telegramId = uniqueTelegramId();
   const userId = await arrangeOnboardedTranslator(telegramId, { plan });
@@ -265,8 +274,10 @@ describe("asking the mentor about a card (integration)", () => {
     expect(session.pendingRetries?.[String(notice!.messageId)]).toBeUndefined();
   });
 
-  it("turns a Free user's tap into the upgrade screen, with no prompt to answer", async () => {
-    const { harness, generateChat, telegramId, promptCall } = await arrangeOpenPrompt("free");
+  it("turns a tap on a plan without the mentor into the upgrade screen, with no prompt to answer", async () => {
+    const { harness, generateChat, telegramId, promptCall } = await arrangeOpenPrompt(
+      await arrangeClosedPlan(NO_MENTOR_PLAN),
+    );
 
     expect(promptCall?.payload.text).not.toBe(ASK_PROMPT);
     expect(String(promptCall?.payload.text)).toContain("mentor");

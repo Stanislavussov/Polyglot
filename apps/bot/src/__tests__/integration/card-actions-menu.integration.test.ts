@@ -16,10 +16,10 @@
  *  - "Ask the mentor" only opens its question prompt: no AI call, and the user is
  *    left in translate mode (the turn itself is card-mentor-ask.integration.test.ts).
  */
-import { botSessionRepository } from "@polyglot/adapter-db";
+import { botSessionRepository, rateLimitPlanRepository } from "@polyglot/adapter-db";
 import { t } from "@polyglot/core";
-import { describe, expect, it, vi } from "vitest";
-import { arrangeOnboardedTranslator } from "../../test-helpers/integration/arrange.js";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { arrangeClosedPlan, arrangeOnboardedTranslator } from "../../test-helpers/integration/arrange.js";
 import {
   type BotHarness,
   callbackQueryUpdate,
@@ -88,6 +88,13 @@ async function sendForCard(harness: BotHarness, chatId: number, text: string): P
   await harness.dispatch(messageUpdate({ chatId, fromId: chatId, text }));
   return lastRenderedCard(harness.sent).messageId;
 }
+
+/** Free carries a mentor taste since Task 91, so the closed gate needs a plan without it. */
+const NO_MENTOR_PLAN = "it-card-actions-no-mentor";
+
+afterAll(async () => {
+  await rateLimitPlanRepository.delete(NO_MENTOR_PLAN);
+});
 
 describe("the card's hidden action list (integration)", () => {
   it("ships the card collapsed and opens the whole action list on one tap, without an AI call", async () => {
@@ -191,11 +198,11 @@ describe("the card's hidden action list (integration)", () => {
     expect(userId).toBeGreaterThan(0);
   });
 
-  it("turns a Free user's mentor tap into the upgrade screen without calling the AI", async () => {
+  it("turns a mentor tap on a plan without it into the upgrade screen without calling the AI", async () => {
     // Arrange
     const { harness, generateChat } = arrangeHarness();
     const id = uniqueTelegramId();
-    await arrangeOnboardedTranslator(id); // free plan — no mentor
+    await arrangeOnboardedTranslator(id, { plan: await arrangeClosedPlan(NO_MENTOR_PLAN) });
 
     const cardId = await sendForCard(harness, id, SENTENCE);
     const opened = await openCardActions(harness, { chatId: id, messageId: cardId });

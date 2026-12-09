@@ -32,6 +32,7 @@ const PRO_PLAN: PlanLimitConfig = {
   videoWindow: "monthly",
   mentorDailyLimit: null,
   grammarCheckDailyLimit: null,
+  aiCreditsPerDay: null,
   priceUsdCents: 1000,
   isActive: true,
   isDefault: false,

@@ -113,6 +113,7 @@ function createMockCtx(callbackData?: string) {
             name: "free",
             label: "Free",
             translationLimit: 20,
+            aiCreditsPerDay: 20,
             creditCost: 1,
             isActive: true,
             isDefault: true,

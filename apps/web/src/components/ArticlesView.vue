@@ -21,7 +21,7 @@
       </button>
     </form>
 
-    <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
+    <LimitNotice v-if="limit" :limit="limit" />
     <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
 
     <article v-if="pending" class="card space-y-3">
@@ -111,6 +111,7 @@ import LibraryRow from "./LibraryRow.vue";
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
+import { type LimitInfo, limitFromError } from "../lib/limit";
 import { t } from "../lib/i18n";
 import { type Article, type ArticlePhrase, learnApi } from "../lib/learn-api";
 import { pollLoop } from "../lib/poll-loop";
@@ -129,7 +130,7 @@ const listing = ref<Listing | null>(null);
 const pending = ref<{ article: Article; excerpt: string } | null>(null);
 const processing = ref<number | null>(null);
 const open = ref<Opened | null>(null);
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
+const limit = ref<LimitInfo | null>(null);
 const errorKey = ref<string | null>(null);
 const gaveUp = ref(false);
 
@@ -149,8 +150,8 @@ function clearNotices(): void {
 }
 
 function showError(err: unknown): void {
-  if (err instanceof ApiError && err.code === "limit") {
-    limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };
+  if (limitFromError(err)) {
+    limit.value = limitFromError(err);
     return;
   }
   errorKey.value = (err instanceof ApiError && err.code && ERRORS[err.code]) || "web.common.error";

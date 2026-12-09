@@ -1,7 +1,8 @@
 /**
  * Live conversation on the web (Task 90), through the real routes against Postgres:
- * - the feature is role-only: a learner on any plan is refused before the AI is called, and
- *   `/api/me` hides the entry point;
+ * - a plan without the feature refuses before the AI is called, and `/api/me` hides the entry point;
+ * - Free carries a one-off taste (Task 91): once its minutes are spent the talk refuses with the
+ *   upgrade offer, a fact that never resets;
  * - a tester starts a call: the tutor's opening is streamed as text + voice and stored;
  * - a finished turn streams heard → mistakes → voice, and the mistake is stored against the turn;
  * - an unfinished turn waits without calling the tutor, and the continuation merges into it;
@@ -9,10 +10,15 @@
  * - "My mistakes" lists the call's mistake, which resolves after three right answers in a row;
  * - a grammar check's mistakes land in the same list.
  */
-import { conversationRepository, learningMistakeRepository, userRepository } from "@polyglot/adapter-db";
+import {
+  conversationRepository,
+  learningMistakeRepository,
+  rateLimitPlanRepository,
+  userRepository,
+} from "@polyglot/adapter-db";
 import type { AIPort } from "@polyglot/core";
-import { describe, expect, it, vi } from "vitest";
-import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { arrangeClosedPlan, arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { createWebHarness, WEB_ORIGIN } from "./test-helpers/web-harness.js";
 
@@ -87,14 +93,20 @@ function scriptedAi(heard: string[]) {
   return { transcribe, generateChat, generateSpeech, generateObject } satisfies Partial<AIPort>;
 }
 
-async function setUp(audience: "tester" | "product", heard: string[] = []) {
+const NO_TALK_PLAN = "it-web-no-talk";
+
+afterAll(async () => {
+  await rateLimitPlanRepository.delete(NO_TALK_PLAN);
+});
+
+async function setUp(audience: "tester" | "free" | "noTalk", heard: string[] = []) {
   const ai = scriptedAi(heard);
   const web = await createWebHarness({ ai });
   const telegramId = uniqueTelegramId();
   const userId = await arrangeOnboardedTranslator(telegramId, {
     learningLangs: ["en"],
     nativeLang: "ru",
-    plan: "free",
+    plan: audience === "noTalk" ? NO_TALK_PLAN : "free",
   });
   if (audience === "tester") await userRepository.updateAudienceGroup(userId, "tester");
   const { cookie } = await web.login(telegramId);
@@ -124,12 +136,27 @@ async function setUp(audience: "tester" | "product", heard: string[] = []) {
 }
 
 describe("web live conversation", () => {
-  it("is invisible and refused for a learner without the tester role, before any AI call", async () => {
-    const { ai, stream, call } = await setUp("product");
+  it("is invisible and refused on a plan without live conversation, before any AI call", async () => {
+    await arrangeClosedPlan(NO_TALK_PLAN);
+    const { ai, stream, call } = await setUp("noTalk");
 
     expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: false } });
     expect(await stream("/api/conversation")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
     expect((await call("GET", "/api/mistakes")).status).toBe(403);
+    expect(ai.generateChat).not.toHaveBeenCalled();
+  });
+
+  it("gives a free learner a one-off taste, then offers the upgrade instead of a reset date", async () => {
+    const { ai, userId, stream, call } = await setUp("free");
+    expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: true } });
+
+    const spent = await conversationRepository.createSession({ userId, lang: "en", topic: null, voice: "eve" });
+    await conversationRepository.addSpeech(spent.id, 3 * 60);
+
+    expect(await stream("/api/conversation")).toMatchObject({
+      status: 429,
+      body: { code: "talk_limit", limitMin: 3, limitKind: "talkOnce", offer: "upgrade", resetAt: null },
+    });
     expect(ai.generateChat).not.toHaveBeenCalled();
   });
 

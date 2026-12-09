@@ -3,6 +3,7 @@ import { ApiError } from "./api";
 import { haptic } from "./haptics";
 import { t } from "./i18n";
 import { learnApi } from "./learn-api";
+import { type LimitInfo, limitFromError } from "./limit";
 import { forgetThread, loadThreads, type MentorThread, newThread, saveThread } from "./mentor-threads";
 
 export const MAX_MENTOR_QUESTION = 1000;
@@ -14,7 +15,7 @@ export function useMentorChat() {
   const current = ref<MentorThread>(newThread(""));
   const busy = ref(false);
   const lockedHint = ref(false);
-  const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
+  const limit = ref<LimitInfo | null>(null);
   const errorText = ref<string | null>(null);
   const earlier = computed(() => threads.value.filter((thread) => thread.id !== current.value.id));
 
@@ -60,10 +61,7 @@ export function useMentorChat() {
     } catch (err) {
       haptic("error");
       if (err instanceof ApiError && err.code === "feature_locked") lockedHint.value = true;
-      else if (err instanceof ApiError && err.code === "mentor_limit")
-        errorText.value = t("web.learn.mentor.limit", { limit: err.body.limit ?? "" });
-      else if (err instanceof ApiError && err.code === "limit")
-        limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };
+      else if (limitFromError(err)) limit.value = limitFromError(err);
       else if (err instanceof ApiError && err.code === "too_long")
         errorText.value = t("web.learn.mentor.tooLong", { max: MAX_MENTOR_QUESTION });
       else errorText.value = t("web.learn.mentor.error");

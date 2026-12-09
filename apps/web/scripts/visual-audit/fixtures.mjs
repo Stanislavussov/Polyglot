@@ -113,14 +113,17 @@ export function fixtures(long, ui = "en") {
     { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345 },
   ];
   const plans = [
-    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: ["Translate", "Dictionary"], current: true, buyable: false },
+    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 300, video: true, mentorDailyLimit: 3, talkMinutes: 3, features: ["mentor", "liveConversation"], current: true, buyable: false },
+    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, mentorDailyLimit: 30, talkMinutes: 60, features: ["mentor", "liveConversation", "clarification", "etymology", "pronunciation"], current: false, buyable: true },
     {
       name: "pro",
+      mentorDailyLimit: null,
+      talkMinutes: 300,
       label: long ? "Professional Unlimited Plus" : "Pro",
-      priceUsdCents: 499,
+      priceUsdCents: 1000,
       translationLimit: null,
       video: true,
-      features: long ? ["Unlimited translations in every language", "Mentor chat", W.sentence, "Voice"] : ["Unlimited", "Mentor", "Voice"],
+      features: ["mentor", "liveConversation", "clarification", "etymology", "pronunciation", "voiceInput"],
       current: false,
       buyable: true,
     },

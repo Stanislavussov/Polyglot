@@ -13,15 +13,26 @@ const FREE: PlanEntitlementConfig = FREE_FALLBACK;
 const PLUS: PlanEntitlementConfig = { translationLimit: null, videoLimit: 20, videoWindow: "monthly" };
 const PRO: PlanEntitlementConfig = { translationLimit: null, videoLimit: null, videoWindow: "monthly" };
 const PREMIUM_FEATURES = [FEATURE_KEYS.grammarBreakdown, FEATURE_KEYS.etymology, FEATURE_KEYS.grammarDetail];
-const PLUS_FEATURES = [...PREMIUM_FEATURES, FEATURE_KEYS.clarification, FEATURE_KEYS.mentor];
-const PRO_FEATURES = [...PLUS_FEATURES, FEATURE_KEYS.pronunciation, FEATURE_KEYS.voiceInput];
+const PLUS_FEATURES = [
+  ...PREMIUM_FEATURES,
+  FEATURE_KEYS.clarification,
+  FEATURE_KEYS.mentor,
+  FEATURE_KEYS.pronunciation,
+  FEATURE_KEYS.liveConversation,
+];
+const PRO_FEATURES = [...PLUS_FEATURES, FEATURE_KEYS.voiceInput];
 
 describe("resolveEntitlements", () => {
-  it("gives free (product) the free monthly allowance, no video, no features", () => {
-    const e = resolveEntitlements({ audienceGroup: "product", plan: "free", planConfig: FREE, planFeatures: [] });
+  it("gives free (product) the free monthly allowance, a few videos a month and only what its plan lists", () => {
+    const e = resolveEntitlements({
+      audienceGroup: "product",
+      plan: "free",
+      planConfig: FREE,
+      planFeatures: [FEATURE_KEYS.mentor, FEATURE_KEYS.liveConversation],
+    });
     expect(e.translationsPerMonth).toBe(FREE_FALLBACK.translationLimit);
-    expect(e.video).toEqual({ limit: 0, window: "none" });
-    expect(e.features.size).toBe(0);
+    expect(e.video).toEqual({ limit: FREE_FALLBACK.videoLimit, window: "monthly" });
+    expect([...e.features].sort()).toEqual([FEATURE_KEYS.liveConversation, FEATURE_KEYS.mentor].sort());
   });
 
   it("gives plus unlimited translations, 20 monthly videos, premium features + clarification", () => {
@@ -36,8 +47,8 @@ describe("resolveEntitlements", () => {
     expect(e.features.has(FEATURE_KEYS.etymology)).toBe(true);
     expect(e.features.has(FEATURE_KEYS.clarification)).toBe(true);
     expect(e.features.has(FEATURE_KEYS.mentor)).toBe(true);
-    // Audio and voice input are Pro-only differentiators — a Plus plan must not leak them.
-    expect(e.features.has(FEATURE_KEYS.pronunciation)).toBe(false);
+    // Task 91: a plan grants live conversation now that it is released, not only roles do.
+    expect(e.features.has(FEATURE_KEYS.liveConversation)).toBe(true);
     expect(e.features.has(FEATURE_KEYS.voiceInput)).toBe(false);
   });
 
@@ -89,7 +100,7 @@ describe("resolveEntitlements", () => {
   it("falls back to free entitlements when the plan config is missing", () => {
     const e = resolveEntitlements({ audienceGroup: "product", plan: "free", planConfig: null, planFeatures: [] });
     expect(e.translationsPerMonth).toBe(FREE_FALLBACK.translationLimit);
-    expect(e.video).toEqual({ limit: 0, window: "none" });
+    expect(e.video).toEqual({ limit: FREE_FALLBACK.videoLimit, window: FREE_FALLBACK.videoWindow });
   });
 
   it("does not grant plan features that are role-only (mechanism present)", () => {

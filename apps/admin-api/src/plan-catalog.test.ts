@@ -33,10 +33,25 @@ describe("plan catalog drift guards", () => {
   it("ships the free tier a reverse trial can expire onto", () => {
     // Pinned deliberately, unlike the other plans' knobs: this is what an
     // expiring trial lands on, and the drift guard above only proves the catalog
-    // and the fallback agree — a typo in both would pass it.
+    // and the fallback agree — a typo in both would pass it. Task 91: the loop
+    // (translate → save → review) is generous, every paid feature has a taste.
     const free = DEFAULT_PLAN_CATALOG.find((plan) => plan.name === "free");
-    expect(free?.translationLimit).toBe(30);
-    expect(free?.features).toEqual([]);
+    expect(free).toMatchObject({
+      translationLimit: 300,
+      aiCreditsPerDay: 30,
+      mentorDailyLimit: 3,
+      videoLimit: 3,
+      videoWindow: "monthly",
+    });
+    expect(free?.features).toEqual(["mentor", "liveConversation"]);
+  });
+
+  it("sells understanding in Plus and speaking in Pro", () => {
+    const features = (name: string) => DEFAULT_PLAN_CATALOG.find((plan) => plan.name === name)?.features ?? [];
+    // Word audio is part of understanding a word, so a paying Plus learner hears it.
+    expect(features("plus")).toEqual(expect.arrayContaining(["pronunciation", "mentor", "liveConversation"]));
+    expect(features("plus")).not.toContain("voiceInput");
+    expect(features("pro")).toEqual(expect.arrayContaining([...features("plus"), "voiceInput"]));
   });
 
   it("every catalog entry passes the same contract the admin panel submits with", () => {

@@ -1,3 +1,4 @@
+import type { LimitKind, LimitOffer } from "./limit";
 import { loginUrl } from "./return-path";
 import type {
   CardFrontFields,
@@ -32,7 +33,7 @@ interface ErrorBody {
   message?: string;
   // limit: "plan" | "daily_ceiling"; rejected: why the text cannot be translated
   reason?: string;
-  resetAt?: string;
+  resetAt?: string | null;
   maxLength?: number;
   // needs_clarification, needs_language
   sourceLang?: string;
@@ -46,6 +47,9 @@ interface ErrorBody {
   // feature_locked, mentor_limit
   feature?: string;
   limit?: number;
+  // any reached allowance (limit, mentor_limit, grammar_limit, video_limit, talk_limit)
+  limitKind?: LimitKind;
+  offer?: LimitOffer;
   // voice_too_long
   max?: number;
 }

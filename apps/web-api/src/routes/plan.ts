@@ -30,10 +30,11 @@ export function planRoutes(
   app.get("/api/plan", async (request) => {
     const user = request.learner;
     const access = services.featureAccess ?? defaultFeatureAccess;
-    const [catalog, active, granted] = await Promise.all([
+    const [catalog, active, granted, conversation] = await Promise.all([
       services.settings.getPlanLimits(),
       services.subscriptionRepository?.findActiveByUser(user.id) ?? null,
       access.listFeatures(user),
+      services.settings.getConversationConfig(),
     ]);
     const current = catalog.find((plan) => plan.name === user.subscriptionPlan);
 
@@ -52,6 +53,9 @@ export function planRoutes(
           priceUsdCents: plan.name === FREE_PLAN ? 0 : plan.priceUsdCents,
           translationLimit: plan.translationLimit,
           video: plan.videoWindow !== "none" && plan.videoLimit !== 0,
+          mentorDailyLimit: plan.mentorDailyLimit,
+          // A plan missing from the minutes table talks for 0 minutes (minutes.ts).
+          talkMinutes: conversation.minutesPerMonth[plan.name] ?? 0,
           features: ALL_FEATURES.filter((key) => features.has(key)),
           current: plan.name === user.subscriptionPlan,
           buyable: decidePurchase(catalog, user.subscriptionPlan, active, plan.name).ok,

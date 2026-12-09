@@ -32,6 +32,7 @@ async function arrangePlan(features: string[]): Promise<void> {
     videoWindow: "none",
     mentorDailyLimit: null,
     grammarCheckDailyLimit: null,
+    aiCreditsPerDay: null,
     dailyCreditCeiling: null,
     // Not for sale: invisible to upgrade screens other workers may render.
     priceUsdCents: null,

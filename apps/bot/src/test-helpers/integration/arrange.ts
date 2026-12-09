@@ -6,6 +6,8 @@ import {
   getLang,
   notificationRepository,
   onboardingDemoCardRepository,
+  planFeatureAccessRepository,
+  rateLimitPlanRepository,
   userRepository,
   vocabularyRepository,
 } from "@polyglot/adapter-db";
@@ -169,9 +171,10 @@ export async function arrangeNotifiableUser(
  * callback-regression e2e tests, which all need a user the translate flow will
  * route to.
  *
- * The user lands on the seeded default plan (`free`), which is translation-only
- * since Task 79 — pass `plan` when the scenario needs a card feature a Free user
- * cannot use (e.g. `"pro"` for word audio).
+ * The user lands on the seeded default plan (`free`), which since Task 91 carries
+ * only the mentor and live-conversation tastes — pass `plan` when the scenario needs
+ * a card feature a Free user cannot use (e.g. `"pro"` for voice input), or a plan
+ * from {@link arrangeClosedPlan} when it needs one of the tastes switched off.
  */
 export async function arrangeOnboardedTranslator(
   telegramId: number,
@@ -191,6 +194,36 @@ export async function arrangeOnboardedTranslator(
     await userRepository.updateSubscriptionPlan(user.id, plan);
   }
   return user.id;
+}
+
+/**
+ * An unlimited plan holding exactly `features`, for a gate the seeded Free no longer
+ * closes. Not for sale and not the default, so no other worker's upgrade screen or new
+ * user sees it; the name must be unique to the calling file, which deletes it in `afterAll`.
+ */
+export async function arrangeClosedPlan(
+  name: string,
+  features: string[] = [],
+  overrides: { videoLimit?: number | null; videoWindow?: "none" | "monthly" | "lifetime" } = {},
+): Promise<string> {
+  await rateLimitPlanRepository.upsert({
+    name,
+    label: name,
+    translationLimit: null,
+    creditCost: 1,
+    videoLimit: overrides.videoLimit ?? null,
+    videoWindow: overrides.videoWindow ?? "none",
+    mentorDailyLimit: null,
+    grammarCheckDailyLimit: null,
+    aiCreditsPerDay: null,
+    dailyCreditCeiling: null,
+    priceUsdCents: null,
+    isActive: false,
+    isDefault: false,
+    aiModelId: null,
+  });
+  await planFeatureAccessRepository.setFeaturesForPlan(name, features);
+  return name;
 }
 
 /** Days of silence that put a user well past the inactivity threshold. */

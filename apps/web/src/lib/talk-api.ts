@@ -1,4 +1,5 @@
 import { ApiError, readNdjson, request } from "./api";
+import type { LimitInfo } from "./limit";
 import type { TalkEvent, TalkMistake } from "./talk-transcript";
 
 export interface TalkReview {
@@ -23,6 +24,8 @@ export interface TalkHistory {
   /** Null = no monthly cap. */
   remainingSec: number | null;
   limited: boolean;
+  /** Why the pool is spent and how to say so; null while minutes remain. */
+  limit: LimitInfo | null;
   voices: string[];
   timing: { pauseMs: number; helpAfterMs: number; maxTurnSec: number };
   items: {

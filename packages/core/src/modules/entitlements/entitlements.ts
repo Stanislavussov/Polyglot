@@ -34,11 +34,11 @@ export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS];
 export const ALL_FEATURES: readonly string[] = Object.values(FEATURE_KEYS);
 
 /**
- * Features only internal roles (admin/tester) ever get — never unlocked by a plan. Live
- * conversation is tested in production by testers first; releasing it means removing it
- * here and granting it to plans.
+ * Features only internal roles (admin/tester) ever get — never unlocked by a plan: a
+ * feature is tested in production by testers first, then released by removing it here
+ * and granting it to plans. Empty since live conversation was released (Task 91).
  */
-export const ROLE_ONLY_FEATURES: readonly string[] = [FEATURE_KEYS.liveConversation];
+export const ROLE_ONLY_FEATURES: readonly string[] = [];
 
 /** Audience groups that bypass every plan limit. */
 const UNLIMITED_ROLES: readonly AudienceGroup[] = ["admin", "tester"];
@@ -67,16 +67,16 @@ export interface ResolveEntitlementsInput {
 
 /**
  * Conservative fallback when a plan config is missing — treat the user as free.
- * Must mirror the bootstrapped `free` plan (Task 79, limits revised in Task 84):
- * a free account gets a bounded monthly translation allowance and no video at
- * all, so a missing config can never accidentally hand out the expensive path.
+ * Must mirror the bootstrapped `free` plan (Task 79, limits revised in Tasks 84
+ * and 91): a bounded monthly translation allowance and a few videos a month, so a
+ * missing config can never accidentally hand out the expensive path.
  * Exported solely so the drift test in apps/admin-api can hold it against the
  * seed's plan catalog.
  */
 export const FREE_FALLBACK: PlanEntitlementConfig = {
-  translationLimit: 30,
-  videoLimit: 0,
-  videoWindow: "none",
+  translationLimit: 300,
+  videoLimit: 3,
+  videoWindow: "monthly",
 };
 
 export function isUnlimitedRole(audienceGroup: AudienceGroup): boolean {

@@ -5,17 +5,24 @@
  * /mentor starts a thread, plain messages in mentor mode continue it (history
  * reaches the AI), a reply to an old mentor answer continues THAT thread even
  * from translate mode, and a reply to a non-mentor bot message still translates.
- * The paid gate is exercised on the real plan matrix: free is refused at
- * /mentor without ever touching the mode or the AI.
+ * Free carries a daily taste of the mentor (Task 91); its limit refusal sells the
+ * upgrade, while a paying learner is thanked instead. The feature gate is exercised
+ * on a plan without mentor: /mentor is refused without touching the mode or the AI.
  *
  * What a mock-only test cannot pin down and this does: that the
  * (chat_id, telegram_message_id) → thread mapping survives the real send path
  * (the id the bot ACTUALLY got back from sendMessage is the one recorded), and
  * that the mode-router precedence leaves ordinary translation untouched.
  */
-import { mentorMessageRepository, userRepository } from "@polyglot/adapter-db";
-import { describe, expect, it, vi } from "vitest";
-import { arrangeOnboardedTranslator } from "../../test-helpers/integration/arrange.js";
+import {
+  mentorMessageRepository,
+  rateLimitPlanRepository,
+  subscriptionRepository,
+  userRepository,
+} from "@polyglot/adapter-db";
+import { t } from "@polyglot/core";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import { arrangeClosedPlan, arrangeOnboardedTranslator } from "../../test-helpers/integration/arrange.js";
 import {
   type BotHarness,
   type CapturedCall,
@@ -28,6 +35,12 @@ import { deterministicTranslateAi } from "../../test-helpers/integration/transla
 
 type ChatMsg = { role: string; content: string };
 
+const NO_MENTOR_PLAN = "it-thread-no-mentor";
+
+afterAll(async () => {
+  await rateLimitPlanRepository.delete(NO_MENTOR_PLAN);
+});
+
 function arrangeHarness() {
   const generateChat = vi.fn().mockResolvedValue("Present Perfect links a past event to now.");
   const harness = createBotHarness({ ai: { ...deterministicTranslateAi(), generateChat } });
@@ -35,6 +48,13 @@ function arrangeHarness() {
 }
 
 const sends = (harness: BotHarness): CapturedCall[] => harness.sent.filter((call) => call.method === "sendMessage");
+
+function buttonsOf(call: CapturedCall | undefined): Array<string | undefined> {
+  const markup = call?.payload.reply_markup as
+    | { inline_keyboard?: Array<Array<{ callback_data?: string }>> }
+    | undefined;
+  return (markup?.inline_keyboard ?? []).flat().map((button) => button.callback_data);
+}
 
 /** The captured sendMessage call whose text is the given mentor answer, with its assigned message id. */
 function answerMessageId(harness: BotHarness, text: string): number {
@@ -229,9 +249,39 @@ describe("mentor mode with reply threads (integration)", () => {
     expect(generateChat.mock.calls.length).toBe(chatCallsBefore);
   });
 
-  it("caps mentor turns at the plan's daily limit and sells Pro on the refusal", async () => {
+  it("gives a free learner a daily taste of the mentor, then offers the upgrade", async () => {
+    // Arrange: the seeded free plan carries mentor with 3 turns a day (Task 91).
     const telegramId = uniqueTelegramId();
-    await arrangeOnboardedTranslator(telegramId, { plan: "plus" });
+    await arrangeOnboardedTranslator(telegramId);
+    const { harness, generateChat } = arrangeHarness();
+
+    // Act: three turns are answered…
+    await harness.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: "/mentor" }));
+    for (const messageId of [51, 52, 53]) {
+      await harness.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: "why?", messageId }));
+    }
+    expect(generateChat).toHaveBeenCalledTimes(3);
+
+    // …the fourth is refused before any AI call, with the fact, the upgrade tail and the CTA.
+    await harness.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: "why?", messageId: 54 }));
+    expect(generateChat).toHaveBeenCalledTimes(3);
+    const refusal = String(sends(harness).at(-1)?.payload.text);
+    expect(refusal).toContain(t("web.limit.fact.mentor", "en", { time: "" }).split(" — ")[0]);
+    expect(refusal).toContain(t("web.limit.tail.upgrade", "en"));
+    expect(buttonsOf(sends(harness).at(-1))).toContain("plan:upgrade");
+  });
+
+  it("thanks a paying learner at the limit and only offers to compare plans", async () => {
+    // Arrange: a bought Plus, capped at one turn a day; Pro on sale lifts the cap.
+    const telegramId = uniqueTelegramId();
+    const userId = await arrangeOnboardedTranslator(telegramId, { plan: "plus" });
+    await subscriptionRepository.create({
+      userId,
+      plan: "plus",
+      currentPeriodEnd: new Date(Date.now() + 7 * 86_400_000),
+      provider: "mock",
+      externalId: null,
+    });
     const generateChat = vi.fn().mockResolvedValue("Allowed answer.");
     const harness = createBotHarness({
       ai: { ...deterministicTranslateAi(), generateChat },
@@ -240,6 +290,7 @@ describe("mentor mode with reply threads (integration)", () => {
           name: "plus",
           label: "Plus",
           translationLimit: null,
+          aiCreditsPerDay: null,
           creditCost: 1,
           videoLimit: 20,
           videoWindow: "monthly",
@@ -251,26 +302,23 @@ describe("mentor mode with reply threads (integration)", () => {
       },
     });
 
+    // Act
     await harness.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: "/mentor" }));
     await harness.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: "first", messageId: 51 }));
-    expect(generateChat).toHaveBeenCalledTimes(1);
-
-    // Second turn of the day: refused before any AI call, with the limit named
-    // and the upgrade CTA attached.
     await harness.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: "second", messageId: 52 }));
+
+    // Assert: no AI call for the refused turn, a thank-you instead of a sales pitch.
     expect(generateChat).toHaveBeenCalledTimes(1);
     const refusal = sends(harness).at(-1);
-    expect(String(refusal?.payload.text)).toContain("1");
-    const markup = refusal?.payload.reply_markup as
-      | { inline_keyboard?: Array<Array<{ callback_data?: string }>> }
-      | undefined;
-    const buttons = (markup?.inline_keyboard ?? []).flat().map((button) => button.callback_data);
-    expect(buttons).toContain("plan:upgrade");
+    expect(String(refusal?.payload.text)).toContain(t("web.limit.tail.gentle", "en"));
+    expect(String(refusal?.payload.text)).not.toContain(t("web.limit.tail.upgrade", "en"));
+    expect(buttonsOf(refusal)).toEqual(["plan:upgrade"]);
   });
 
-  it("refuses /mentor on the free plan without touching the mode, and gates the reply path too", async () => {
+  it("refuses /mentor on a plan without it, without touching the mode, and gates the reply path too", async () => {
+    await arrangeClosedPlan(NO_MENTOR_PLAN);
     const telegramId = uniqueTelegramId();
-    const userId = await arrangeOnboardedTranslator(telegramId);
+    const userId = await arrangeOnboardedTranslator(telegramId, { plan: NO_MENTOR_PLAN });
     const { harness, generateChat } = arrangeHarness();
 
     await harness.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: "/mentor" }));
@@ -285,7 +333,7 @@ describe("mentor mode with reply threads (integration)", () => {
     expect((await userRepository.getSettings(userId))?.activeMode).toBe("translate");
     expect(generateChat).not.toHaveBeenCalled();
 
-    // A free user replying to a mentor answer from a paid period is gated on the turn.
+    // A user replying to a mentor answer from an earlier plan is gated on the turn.
     const threadId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
     await mentorMessageRepository.record({
       userId,
