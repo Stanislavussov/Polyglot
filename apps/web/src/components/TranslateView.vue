@@ -2,22 +2,11 @@
   <section>
     <!-- The page needs no visible title: the greeting and the box say what it is for. -->
     <h1 class="sr-only">{{ t("web.translate.title") }}</h1>
-    <!-- The mentor and check modes are their Learn pages' own components, so they work and look the same wherever opened.
-         Kept mounted while translating, so switching back returns to the same conversation or result. -->
-    <MentorChat v-show="mode === 'mentor'" id="translate-mentor-input" ref="mentorChat" v-model:question="text">
-      <template #tools="{ busy: asking }">
-        <ModeMenu :model-value="mode" :disabled="asking" @update:model-value="setMode" @chosen="focusInput()" />
-      </template>
-    </MentorChat>
-    <GrammarCheck v-show="mode === 'grammar'" id="translate-grammar-input" ref="grammarCheck" v-model:text="text">
-      <template #tools="{ busy: checking }">
-        <ModeMenu :model-value="mode" :disabled="checking" @update:model-value="setMode" @chosen="focusInput()" />
-      </template>
-    </GrammarCheck>
-    <template v-if="mode === 'translate'">
-    <div v-if="phone" class="flex justify-end">
-      <!-- Phones keep the page to the card alone; history waits behind this button, as chat apps do. -->
+    <!-- One frame for all three modes: the action row, the greeting and then the box, so the box stays exactly where it
+         was when the mode changes. Only the row's button differs: history (phones), a new mentor topic, or none. -->
+    <div class="flex min-h-11 items-center justify-end gap-2">
       <button
+        v-if="mode === 'translate' && phone"
         type="button"
         class="btn-secondary min-h-11 w-11 shrink-0 px-0"
         :aria-label="t('web.translate.recent')"
@@ -26,10 +15,30 @@
       >
         <History class="size-5" aria-hidden="true" />
       </button>
+      <MentorNewTopic v-else-if="mode === 'mentor' && mentorChat" :chat="mentorChat.chat" />
     </div>
+    <!-- Desktop greets above an empty box; the first answer folds it away smoothly instead of yanking the box up. -->
+    <Transition name="collapse">
+      <div v-if="!phone && modeEmpty" class="collapse-box">
+        <div><TranslateGreeting inline :mode="mode" /></div>
+      </div>
+    </Transition>
 
-    <TranslateGreeting v-if="!phone && !card && !busy" inline />
-    <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start" :class="{ 'mt-2': phone }">
+    <!-- The mentor and check modes are their Learn pages' own components, so they work and look the same wherever opened.
+         Kept mounted while translating, so switching back returns to the same conversation or result. -->
+    <MentorChat v-show="mode === 'mentor'" id="translate-mentor-input" ref="mentorChat" v-model:question="text" class="mt-4" :toolbar="false">
+      <template #tools="{ busy: asking }">
+        <ModeMenu :model-value="mode" :disabled="asking" @update:model-value="setMode" @chosen="focusInput()" />
+      </template>
+    </MentorChat>
+    <GrammarCheck v-show="mode === 'grammar'" id="translate-grammar-input" ref="grammarCheck" v-model:text="text" class="mt-4">
+      <template #tools="{ busy: checking }">
+        <ModeMenu :model-value="mode" :disabled="checking" @update:model-value="setMode" @chosen="focusInput()" />
+      </template>
+    </GrammarCheck>
+    <template v-if="mode === 'translate'">
+    <!-- grid-cols-1, not an implicit column: that one grows to the longest unbreakable word and pushed the page past the screen. -->
+    <div class="mt-4 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start">
       <ComposerCard
         id="translate-input"
         ref="composer"
@@ -38,34 +47,13 @@
         :placeholder="t('web.translate.placeholder')"
         :submit-label="t('web.translate.submit')"
         :max-length="MAX_LENGTH"
-        :busy="busy"
-        :voice="recording ? 'recording' : transcribing ? 'processing' : null"
+        :busy="busy || retranslating"
+        :cancellable="busy"
         @submit="submit()"
-        @voice-send="finishRecording(true)"
+        @cancel="cancelTranslation"
       >
-        <template #tools>
-          <ModeMenu :model-value="mode" :disabled="busy || recording || transcribing" @update:model-value="setMode" @chosen="focusInput()" />
-          <!-- Idle: the mic. Recording: Stop puts the words into the box to check first; the send button sends at once. -->
-          <button
-            v-if="voiceAvailable"
-            type="button"
-            class="grid size-11 shrink-0 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-            :class="recording ? 'bg-surface-muted text-ink hover:bg-primary-soft' : 'text-ink-muted hover:bg-surface-muted hover:text-ink'"
-            :aria-label="recording ? t('web.voice.stop') : t('web.voice.record')"
-            :title="recording ? t('web.voice.stop') : t('web.voice.record')"
-            :disabled="busy || transcribing"
-            @mousedown.prevent
-            @click="recording ? finishRecording(false) : startRecording()"
-          >
-            <Square v-if="recording" class="size-5" fill="currentColor" aria-hidden="true" /><Mic v-else class="size-5" aria-hidden="true" />
-          </button>
-        </template>
-        <template #voice>
-          <VoiceWave
-            :level="voiceLevel"
-            :processing="transcribing"
-            :label="transcribing ? t('web.voice.processing') : t('web.voice.listening')"
-          />
+        <template #tools="{ voiceBusy }">
+          <ModeMenu :model-value="mode" :disabled="busy || voiceBusy" @update:model-value="setMode" @chosen="focusInput()" />
         </template>
         <template #notice>
           <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
@@ -145,21 +133,11 @@
             >
               {{ t("web.translate.translateOnce") }}
             </button>
-            <a v-if="otherLanguage.supported" href="/settings/" class="inline-flex min-h-11 items-center font-semibold underline">
-              {{ t("web.translate.openSettings") }}
-            </a>
           </div>
-          <!-- A one-off translation leaves the settings alone; only this explicit Save keeps the language. -->
-          <div v-else-if="onceLang" role="status" class="space-y-2 rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
-            <p><LangFlag :code="onceLang" /> {{ t("web.translate.keepLanguage", { lang: languageName(onceLang) }) }}</p>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" class="btn-primary" :disabled="keepPending" @click="keepLanguage(onceLang)">
-                {{ t("web.translate.keepLanguageSave", { lang: languageName(onceLang) }) }}
-              </button>
-              <button type="button" class="btn-secondary" :disabled="keepPending" @click="onceLang = null">
-                {{ t("web.translate.keepLanguageLater") }}
-              </button>
-            </div>
+          <!-- A card from history too old to save: one tap makes it again, fresh and saveable. -->
+          <div v-else-if="staleSave" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+            <span>{{ t("web.translate.saveExpired") }}</span>
+            <button type="button" class="btn-secondary" @click="translateAgain">{{ t("web.translate.translateAgain") }}</button>
           </div>
           <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
             {{ t(errorKey, errorParams) }}
@@ -169,7 +147,8 @@
         <p class="mt-2 hidden truncate px-3 text-sm text-ink-muted md:block [@media(pointer:coarse)]:hidden">{{ t("web.translate.hint") }}</p>
       </ComposerCard>
 
-      <div ref="cardArea" class="min-w-0 scroll-mt-4 xl:col-start-1 xl:row-start-2" aria-live="polite">
+      <!-- Silent while the card types itself out: every partial was read aloud again. -->
+      <div ref="cardArea" class="min-w-0 scroll-mt-4 xl:col-start-1 xl:row-start-2" :aria-live="busy ? 'off' : 'polite'">
 
         <TranslateSkeleton v-if="busy && !preview" :label="loaderText || t('web.translate.loading')" />
 
@@ -188,8 +167,8 @@
             </div>
             <!-- Save and "more" arrive with the final card; until then their shapes hold the place, so nothing shifts. -->
             <div v-if="pending" class="flex shrink-0 items-center gap-2" aria-hidden="true">
-              <div class="skeleton h-9 w-9 rounded-full sm:w-24" />
-              <div class="skeleton h-9 w-9 rounded-full sm:w-28" />
+              <div class="skeleton size-11 rounded-full sm:h-9 sm:w-24" />
+              <div class="skeleton size-11 rounded-full sm:h-9 sm:w-28" />
             </div>
             <div v-else class="flex shrink-0 items-center gap-2 text-sm">
               <template v-if="saveControls">
@@ -230,9 +209,13 @@
               </DropdownMenuRoot>
             </div>
             </div>
-            <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" />
+            <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji">
+              <template v-if="speakable(card.sourceLang)" #after>
+                <SpeakButton v-bind="speakSource(card.sourceLang)" :text="card.sourceUsage?.headword ?? card.original" @notice="toast(t($event))" />
+              </template>
+            </WordHeadline>
             <!-- Synonyms in the learned language sit right under the word they belong to, above any translation. -->
-            <ul v-if="card.sourceUsage && card.sourceUsage.synonyms.length > 0" class="flex flex-wrap gap-2 text-sm" :aria-label="t('web.translate.synonyms')">
+            <ul v-if="card.sourceUsage && card.sourceUsage.synonyms.length > 0" class="flex flex-wrap gap-2 text-base" :aria-label="t('web.translate.synonyms')">
               <li v-for="synonym in card.sourceUsage.synonyms" :key="synonym" class="stream-in rounded-full bg-primary-soft px-3 py-1 text-primary-soft-fg">
                 {{ synonym }}
               </li>
@@ -244,7 +227,11 @@
               id-prefix="translate"
               lead
               stream
-            />
+            >
+              <template v-if="speakable(leadNative.lang)" #speak>
+                <SpeakButton v-bind="speakSource(leadNative.lang)" :text="leadNative.text" small @notice="toast(t($event))" />
+              </template>
+            </TranslationBlock>
             <!-- Everything about the word in its own language sits with the word, above the translations. -->
             <template v-if="card.sourceUsage">
               <div class="stream-in space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-sm">
@@ -271,7 +258,11 @@
             :translation="split.native"
             id-prefix="translate"
             stream
-          />
+          >
+            <template v-if="speakable(split.native.lang)" #speak>
+              <SpeakButton v-bind="speakSource(split.native.lang)" :text="split.native.text" small @notice="toast(t($event))" />
+            </template>
+          </TranslationBlock>
 
           <div v-if="card.nativeMeaning" class="space-y-3">
             <p v-if="card.nativeMeaning" class="text-base">
@@ -287,7 +278,11 @@
             :translation="translation"
             id-prefix="translate"
             stream
-          />
+          >
+            <template v-if="speakable(translation.lang)" #speak>
+              <SpeakButton v-bind="speakSource(translation.lang)" :text="translation.text" small @notice="toast(t($event))" />
+            </template>
+          </TranslationBlock>
 
           </template>
 
@@ -333,7 +328,7 @@ import SaveToggle from "./word/SaveToggle.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { BookmarkPlus, History, Mic, RefreshCw, Sparkles, Square, TriangleAlert } from "lucide-vue-next";
+import { BookmarkPlus, History, RefreshCw, Sparkles, TriangleAlert } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -342,9 +337,9 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from "reka-ui";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { usePhoneLayout } from "../lib/mobile-dock";
-import { hapticTick } from "../lib/haptics";
+import { haptic } from "../lib/haptics";
 import { useLoaderText } from "../lib/use-loader-text";
 import { captureEarlyInput, earlyFocused, earlyText } from "../lib/early-input";
 import { toast } from "../lib/toast";
@@ -352,18 +347,15 @@ import { useMainInput } from "../lib/use-main-input";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { splitNative } from "../lib/card-order";
-import { isOwnLanguage, languageName, saveSettings, settings } from "../lib/settings-store";
-import { showsTranslation } from "../lib/card-reveal";
-import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
-import type { Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
-import { startWavRecording, type WavRecording } from "../lib/wav-recorder";
+import { isOwnLanguage, languageName, settings } from "../lib/settings-store";
+import { cardPieces, showsTranslation } from "../lib/card-reveal";
+import type { AudioAccess, Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
 import { type BarAction, MENU } from "../lib/action-bar";
 import { SAVE_BTN, type SaveState } from "../lib/save-button";
 import ActionMenuItem from "./ActionMenuItem.vue";
 import CardExplore from "./CardExplore.vue";
 import CardSensesSheet from "./CardSensesSheet.vue";
 import ComposerCard from "./ComposerCard.vue";
-import VoiceWave from "./VoiceWave.vue";
 import StreamText from "./StreamText.vue";
 import TranslateSkeleton from "./TranslateSkeleton.vue";
 import MonsterThinking from "./MonsterThinking.vue";
@@ -371,11 +363,13 @@ import ExampleList from "./ExampleList.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TranslateGreeting from "./TranslateGreeting.vue";
+import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";
 import TranslateHistory from "./TranslateHistory.vue";
 import BottomSheet from "./BottomSheet.vue";
 import MentorChat from "./MentorChat.vue";
 import GrammarCheck from "./GrammarCheck.vue";
+import MentorNewTopic from "./MentorNewTopic.vue";
 import ModeMenu from "./ModeMenu.vue";
 import type { ComposerMode } from "../lib/composer-modes";
 import { sharedText } from "../lib/pwa";
@@ -397,6 +391,11 @@ async function setMode(next: ComposerMode): Promise<void> {
 }
 
 const historyOpen = ref(false);
+const modeEmpty = computed(() => {
+  if (mode.value === "mentor") return mentorChat.value?.empty ?? true;
+  if (mode.value === "grammar") return grammarCheck.value?.empty ?? true;
+  return !card.value && !busy.value;
+});
 const phone = usePhoneLayout();
 // Text typed into the loading page's early input carries over, caret and all.
 captureEarlyInput();
@@ -406,10 +405,18 @@ const { focus: focusInput } = useMainInput(() => {
   return box.value?.el ?? null;
 });
 const busy = ref(false);
+let inFlight: AbortController | null = null;
+// Past the server's own model timeout: a stalled connection otherwise left the loader spinning for good.
+const CLIENT_TIMEOUT_MS = 90_000;
 const loaderText = useLoaderText(busy);
 const result = ref<TranslateResult | null>(null);
 // The card as it settles during a request; `card` is what the page shows.
 const preview = ref<TranslateResult | null>(null);
+// Each new wait phrase ("looking in the dictionary…") is a step of the search: a light tick says it is still going.
+// Once the translation shows, the streamed pieces tick instead.
+watch(loaderText, (phrase) => {
+  if (phrase && busy.value && !(preview.value && showsTranslation(preview.value))) haptic("tick");
+});
 const pending = computed(() => busy.value && preview.value !== null);
 const card = computed(() => (busy.value ? preview.value : result.value));
 const sensesOpen = ref(false);
@@ -423,9 +430,7 @@ const errorKey = ref<string | null>(null);
 const errorParams = ref<Record<string, string | number>>({});
 const languageQuestion = ref<{ text: string; kind: "ambiguous" | "unrecognized"; languages: string[] } | null>(null);
 const otherLanguage = ref<{ lang: string; supported: boolean; text: string; languages: string[] } | null>(null);
-// The language of the card just translated once: the offer to keep it stays until answered or a new word.
-const onceLang = ref<string | null>(null);
-const keepPending = ref(false);
+const staleSave = ref(false);
 const clarification = ref<{ text: string; view: Clarification } | null>(null);
 const languageChoices = computed(() => {
   const view = clarification.value?.view;
@@ -447,8 +452,26 @@ const split = computed(() => splitNative(card.value?.translations ?? [], setting
 // From a language being learned, the native translation is the answer: it goes straight under the word, unlabelled.
 const leadNative = computed(() => (card.value && split.value.native && card.value.sourceLang !== split.value.native.lang ? split.value.native : null));
 const stackLangs = computed(() => (card.value?.targetLangs ?? []).filter((code) => code !== leadNative.value?.lang));
+// Sound before saving rides the signed card; a saved card speaks through its dictionary entry.
+function speakable(lang: string): boolean {
+  const current = result.value;
+  if (pending.value || !current?.audio || current.audio.access === "off" || !current.audio.langs.includes(lang)) return false;
+  return current.savedEntryId != null || !!current.saveToken;
+}
+
+function speakSource(lang: string): { lang: string; access: AudioAccess; entryId?: number; saveToken?: string } {
+  const current = result.value;
+  const access = current?.audio?.access ?? "off";
+  if (current?.savedEntryId != null) return { lang, access, entryId: current.savedEntryId };
+  return { lang, access, saveToken: current?.saveToken ?? undefined };
+}
+
 const saveControls = computed(
-  () => !pending.value && !!result.value && (result.value.savedEntryId != null || !!result.value.saveToken),
+  () =>
+    !pending.value &&
+    !retranslating.value &&
+    !!result.value &&
+    (result.value.savedEntryId != null || !!result.value.saveToken),
 );
 
 function isStoredResult(value: unknown): value is TranslateResult {
@@ -504,7 +527,10 @@ function show(entry: TranslateResult, sameCard = false): void {
   if (!sameCard) resultSeq.value += 1;
 }
 
+// A clarified card that arrives after the learner moved on to another word must not replace it.
 function onReplace(fresh: TranslateResult): void {
+  const current = result.value;
+  if (busy.value || !current || historyKey(current) !== historyKey(fresh)) return;
   show(fresh);
   remember(fresh);
 }
@@ -524,7 +550,7 @@ function resetNotices(): void {
   clarification.value = null;
   languageQuestion.value = null;
   otherLanguage.value = null;
-  onceLang.value = null;
+  staleSave.value = false;
   limit.value = null;
 }
 
@@ -538,6 +564,7 @@ function scrollToTop(): void {
 }
 
 function openHistory(entry: TranslateResult): void {
+  inFlight?.abort("replaced");
   resetNotices();
   show(entry);
   scrollToTop();
@@ -550,8 +577,9 @@ function openFromSheet(entry: TranslateResult): void {
 }
 
 // Icon-only on a phone, labelled where there is room: the sparkles say "more about this word".
-const EXPLORE_BTN = "btn-secondary !min-h-9 min-w-9 gap-1.5 !px-2 !text-sm";
+const EXPLORE_BTN = "btn-secondary !min-h-11 min-w-11 gap-1.5 !px-2 !text-sm sm:!min-h-9 sm:min-w-9";
 const explore = ref<InstanceType<typeof CardExplore> | null>(null);
+const retranslating = computed(() => explore.value?.retranslating ?? false);
 const dictionaries = ref<Dictionary[]>([]);
 
 async function loadDictionaries(): Promise<void> {
@@ -575,11 +603,21 @@ async function save(target?: Dictionary): Promise<void> {
     saveState.value = "saved";
     markHistory(current, entryId);
     toast(t("web.translate.savedToDictionary"));
-  } catch {
-    errorKey.value = "web.common.error";
+    haptic("success");
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 403) staleSave.value = true;
+    else errorKey.value = "web.common.error";
+    haptic("error");
   } finally {
     savePending.value = false;
   }
+}
+
+function translateAgain(): void {
+  const current = result.value;
+  if (!current) return;
+  const once = isOwnLanguage(current.sourceLang) ? {} : { once: true };
+  void answer(current.original, { sourceLang: current.sourceLang, ...once });
 }
 
 // History holds copies: keep their saved mark in step, or a reopened word shows a stale button.
@@ -599,8 +637,10 @@ async function setSaved(saved: boolean): Promise<void> {
     saveState.value = saved ? "saved" : "removed";
     if (result.value) markHistory(result.value, saved ? entryId : null);
     toast(t(saved ? "web.translate.savedToDictionary" : "web.translate.removed"));
+    haptic(saved ? "success" : "tap");
   } catch {
     errorKey.value = "web.common.error";
+    haptic("error");
   } finally {
     savePending.value = false;
   }
@@ -608,80 +648,10 @@ async function setSaved(saved: boolean): Promise<void> {
 
 
 
-const voiceAvailable = ref(typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia !== undefined);
-const recording = ref(false);
-const transcribing = ref(false);
-let recorder: WavRecording | null = null;
 
-const VOICE_ERRORS: Record<string, string> = {
-  feature_locked: "web.voice.locked",
-  voice_too_long: "web.voice.tooLong",
-};
-
-function voiceLevel(): number {
-  return recorder?.level() ?? 0;
-}
-
-async function startRecording(): Promise<void> {
-  resetNotices();
-  try {
-    recorder = await startWavRecording();
-    recording.value = true;
-  } catch {
-    errorKey.value = "web.voice.denied";
-  }
-}
-
-// Same path as the bot's voice message: the transcript goes through the ordinary translation.
-// Without `sendNow` the words only land in the box, so the learner can fix a misheard word first.
-async function finishRecording(sendNow: boolean): Promise<void> {
-  const active = recorder;
-  if (!active) return;
-  recorder = null;
-  recording.value = false;
-  transcribing.value = true;
-  try {
-    const { text: spoken } = await api.transcribe(await active.stop());
-    text.value = spoken;
-    if (sendNow) await answer(spoken, {});
-    else focusInput();
-  } catch (error) {
-    if (error instanceof ApiError && error.code === "voice_off") voiceAvailable.value = false;
-    errorKey.value = (error instanceof ApiError && VOICE_ERRORS[error.code ?? ""]) || "web.voice.failed";
-    errorParams.value = { max: error instanceof ApiError ? (error.body.max ?? 0) : 0 };
-  } finally {
-    transcribing.value = false;
-  }
-}
-
-onBeforeUnmount(() => recorder?.cancel());
-
+// The question above already offered to add the language; "once" means once, with no second question after.
 async function translateOnce(value: string, lang: string): Promise<void> {
   await answer(value, { sourceLang: lang, once: true });
-  if (result.value?.sourceLang === lang) onceLang.value = lang;
-}
-
-async function keepLanguage(lang: string): Promise<void> {
-  const current = settings.value;
-  if (!current || keepPending.value) return;
-  const learning = current.learningLangs.filter((code) => code !== current.nativeLang);
-  if (learning.length >= MAX_LEARNING_LANGS) {
-    onceLang.value = null;
-    errorKey.value = "web.translate.maxLanguages";
-    errorParams.value = { max: MAX_LEARNING_LANGS };
-    return;
-  }
-  keepPending.value = true;
-  try {
-    await saveSettings({ learningLangs: [...learning, lang] });
-    onceLang.value = null;
-    toast(t("web.translate.languageKept", { lang: languageName(lang) }));
-  } catch {
-    errorKey.value = "web.common.error";
-    onceLang.value = null;
-  } finally {
-    keepPending.value = false;
-  }
 }
 
 async function submit(): Promise<void> {
@@ -729,26 +699,42 @@ function revealCard(): void {
   });
 }
 
+function cancelTranslation(): void {
+  inFlight?.abort("cancelled");
+}
+
 async function answer(value: string, choice: TranslateAnswer): Promise<void> {
   if (busy.value || value === "") return;
   busy.value = true;
+  const controller = new AbortController();
+  inFlight = controller;
+  const timer = setTimeout(() => controller.abort("timeout"), CLIENT_TIMEOUT_MS);
+  // The card on screen stays while a word fails for a passing reason; only a question about the word replaces it.
+  const previous = result.value;
   preview.value = null;
   resetNotices();
+  haptic("tap");
   // A new word starts with fresh blocks, so no state (an open "more", a copied tick) carries over.
   resultSeq.value += 1;
   // Once per answer: a learner who scrolls on while the card streams in is not pulled back.
   let revealed = false;
+  // A preview can repeat the card unchanged; only a piece that is new on screen ticks.
+  let pieces = 0;
   try {
     const fresh = await api.translateProgressive(value, choice, (partial) => {
       preview.value = partial;
-      hapticTick();
+      const landed = cardPieces(partial);
+      if (landed > pieces) haptic("tick");
+      pieces = landed;
       if (phone.value && !revealed && showsTranslation(partial)) {
         revealed = true;
         revealCard();
       }
-    });
+    }, controller.signal);
+    // A history pick made while this was in flight already owns the screen.
+    if (controller.signal.aborted) return;
     show(fresh, true);
-    hapticTick();
+    haptic("success");
     remember(fresh);
     if (!phone.value) scrollToTop();
     else if (!revealed) {
@@ -758,16 +744,22 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
     // Only on success: a failed or clarifying answer keeps the text so the user can retry or edit it.
     text.value = "";
   } catch (error) {
-    result.value = null;
-    if (error instanceof ApiError && error.status === 429 && error.code === "limit") {
+    if (controller.signal.reason === "replaced") return;
+    result.value = previous;
+    if (controller.signal.aborted) {
+      if (controller.signal.reason === "timeout") errorKey.value = "web.translate.timeout";
+    } else if (error instanceof ApiError && error.status === 429 && error.code === "limit") {
+      result.value = null;
       limit.value = { reason: error.body.reason === "daily_ceiling" ? "daily_ceiling" : "plan", resetAt: error.body.resetAt };
     } else if (error instanceof ApiError && error.code === "needs_language" && error.body.languages?.length) {
+      result.value = null;
       languageQuestion.value = {
         text: error.body.text ?? value,
         kind: error.body.kind ?? "ambiguous",
         languages: error.body.languages,
       };
     } else if (error instanceof ApiError && error.code === "add_language" && error.body.lang) {
+      result.value = null;
       otherLanguage.value = {
         lang: error.body.lang,
         supported: error.body.supported === true,
@@ -783,6 +775,7 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
     } else if (error instanceof ApiError && error.code === "no_languages") {
       errorKey.value = "web.translate.noLanguages";
     } else if (error instanceof ApiError && error.code === "needs_clarification" && error.body.message) {
+      result.value = null;
       clarification.value = {
         text: value,
         view: {
@@ -796,12 +789,18 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
       errorKey.value = "web.translate.clarify";
     } else if (error instanceof ApiError && error.code === "timeout") {
       errorKey.value = "web.translate.timeout";
+    } else if (error instanceof ApiError && error.code === "no_more_meanings") {
+      errorKey.value = "web.explore.noMoreMeanings";
     } else if (error instanceof ApiError && error.code === "feature_locked") {
       errorKey.value = "web.explore.lockedHint";
     } else {
       errorKey.value = "web.common.error";
     }
+    // A question back (which language, which meaning) is a turn of the talk, not a failure: only a dead end buzzes.
+    if (errorKey.value || limit.value) haptic("error");
   } finally {
+    clearTimeout(timer);
+    if (inFlight === controller) inFlight = null;
     busy.value = false;
     preview.value = null;
     // Focusing the box again would raise the phone's keyboard over the card just brought into view.
@@ -820,6 +819,8 @@ onMounted(() => {
   // The phone's share sheet lands here too (manifest share_target), with the text in ?q= or ?title=.
   const handed = sharedText(new URLSearchParams(window.location.search));
   if (handed) {
+    // Off the address bar, or a reload or a shared link would translate the same text again.
+    window.history.replaceState(window.history.state, "", window.location.pathname);
     text.value = handed;
     void submit();
   }

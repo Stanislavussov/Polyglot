@@ -12,13 +12,13 @@ import {
   type I18nKey,
   isSupported,
   logEvent,
-  MATURE_INTERVAL_DAYS,
   type MomentumBand,
   type ProgressLadderCopy,
   type ProgressView,
   renderProgressLadder,
   type SupportedLang,
   t,
+  wordStageCounts,
 } from "@polyglot/core";
 import { InlineKeyboard } from "grammy";
 import { motivationProgressOpenedCounter } from "../metrics.js";
@@ -93,8 +93,8 @@ async function renderProgress(ctx: BotContext, entry: ProgressEntry): Promise<vo
       parse_mode: "HTML",
     });
   } else {
-    const [mature, due, activeDays, ladder] = await Promise.all([
-      ctx.services.vocabularyRepository.countMatureTranslations(userId, MATURE_INTERVAL_DAYS),
+    const [levels, due, activeDays, ladder] = await Promise.all([
+      ctx.services.vocabularyRepository.countEntriesBySrsLevel(userId),
       ctx.services.vocabularyRepository.countDueForSrs(userId, now),
       ctx.services.momentumService.countActiveDays(userId, ACTIVE_DAYS_WINDOW, now),
       ctx.services.progressService.getProgressView(userId, now),
@@ -108,7 +108,7 @@ async function renderProgress(ctx: BotContext, entry: ProgressEntry): Promise<vo
       bandBar(snapshot.band),
       "",
       t("progressWords", lang, { count: words }),
-      t("progressMature", lang, { count: mature }),
+      t("progressStages", lang, wordStageCounts(levels)),
       t("progressDue", lang, { count: due }),
       t("progressActiveDays", lang, { count: activeDays }),
       ...(ladderCopy ? ["", ...ladderCopy.lines, "", ladderCopy.nearest] : []),

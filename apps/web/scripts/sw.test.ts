@@ -25,6 +25,8 @@ function loadWorker(options: { build: boolean; network: Network; presetCaches?: 
     return {
       match: async (input: FakeRequest | string) => entries.get(keyOf(input))?.clone(),
       put: async (input: FakeRequest | string, response: Response) => void entries.set(keyOf(input), response),
+      keys: async () => [...entries.keys()].map((url) => ({ url })),
+      delete: async (input: FakeRequest | string) => entries.delete(keyOf(input)),
       addAll: async (urls: string[]) => {
         for (const url of urls) {
           const absolute = new URL(url, ORIGIN).href;
@@ -132,6 +134,20 @@ describe("service worker", () => {
     await worker.lifecycle("activate");
 
     expect([...worker.store.keys()].sort()).toEqual(["runtime-v1", "shell-v2"]);
+  });
+
+  it("drops an older build's chunks from the runtime cache on activation, keeping icons and this build's files", async () => {
+    const worker = loadWorker({ build: true, network: site, presetCaches: ["runtime-v1"] });
+    const runtime = worker.store.get("runtime-v1");
+    for (const path of ["/_astro/old.123.js", "/_astro/app.js", "/icon-192.png"])
+      runtime?.set(`${ORIGIN}${path}`, new Response(path));
+    await worker.lifecycle("install");
+    await worker.lifecycle("activate");
+
+    expect([...(worker.store.get("runtime-v1")?.keys() ?? [])].sort()).toEqual([
+      `${ORIGIN}/_astro/app.js`,
+      `${ORIGIN}/icon-192.png`,
+    ]);
   });
 
   it("waits for the page's go-ahead before taking over from an older version", async () => {

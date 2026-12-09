@@ -2,16 +2,19 @@ import type {
   ConversationReview,
   ConversationRole,
   ConversationStatus,
+  IssueArea,
   MistakeSource,
   MomentumEventKind,
   PlanDays,
   ProductEvent,
+  ScreenshotMime,
   TranslateOutput,
 } from "@polyglot/core";
 import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
+  customType,
   date,
   doublePrecision,
   index,
@@ -576,6 +579,8 @@ export const reportedIssues = pgTable(
       .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
     type: text("type").$type<IssueType>().notNull(),
+    /** The product area the reporter picked; null for reports from the bot, which does not ask. */
+    area: text("area").$type<IssueArea>(),
     description: text("description").notNull(),
     status: text("status").$type<IssueStatus>().default("open").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -585,6 +590,20 @@ export const reportedIssues = pgTable(
 );
 
 export type ReportedIssue = typeof reportedIssues.$inferSelect;
+
+const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({ dataType: () => "bytea" });
+
+// A table of its own so listing reports never reads the pictures; the project has no object
+// storage, and a report carries at most one screenshot of a few megabytes.
+export const reportedIssueScreenshots = pgTable("reported_issue_screenshots", {
+  issueId: integer("issue_id")
+    .primaryKey()
+    .references(() => reportedIssues.id, { onDelete: "cascade" }),
+  /** Sniffed from the bytes on upload, never taken from the client: the admin panel serves it back. */
+  mime: text("mime").$type<ScreenshotMime>().notNull(),
+  data: bytea("data").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
 
 // ─────────────────────────────────────────────
 // Web Push subscriptions — one row per installed web app (browser/device).
@@ -722,7 +741,7 @@ export const mentorMessages = pgTable(
 export type MentorMessage = typeof mentorMessages.$inferSelect;
 
 // ─────────────────────────────────────────────
-// Live conversations (Task 88) — text only; audio is never stored.
+// Live conversations (Task 90) — text only; audio is never stored.
 // `speech_seconds` (both sides) is what the monthly minutes pool counts.
 // ─────────────────────────────────────────────
 export const conversationSessions = pgTable(
@@ -767,7 +786,7 @@ export const conversationTurns = pgTable(
 );
 
 // ─────────────────────────────────────────────
-// Learning mistakes (Task 88) — every section's mistakes, reviewed on their own SM-2
+// Learning mistakes (Task 90) — every section's mistakes, reviewed on their own SM-2
 // schedule until answered right RESOLVE_STREAK times in a row. `turn_id` is a plain
 // integer, not a foreign key: a merged turn deletes its mistakes explicitly.
 // ─────────────────────────────────────────────

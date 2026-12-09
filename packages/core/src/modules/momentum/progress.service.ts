@@ -10,6 +10,7 @@ import type { MotivationConfig } from "./momentum.types.js";
 import {
   activityStats,
   dayTaskState,
+  giftPlanFor,
   isMonthCounted,
   type MonthStats,
   milestonesReached,
@@ -30,6 +31,7 @@ export interface ProgressServiceDeps {
   getMotivationConfig(): Promise<MotivationConfig>;
   getTimezone(userId: number): Promise<string>;
   countMatureWords(userId: number): Promise<number>;
+  findActiveSubscription(userId: number): Promise<{ plan: string; provider: string } | null>;
   now?: () => Date;
 }
 
@@ -45,6 +47,8 @@ export interface ProgressView {
   goal: ProgressGoalType;
   /** Granted by this very call — the screen announces each one once. */
   freshRewards: RewardGrant[];
+  /** What finishing the cycle would gift; `null` when the learner's plan earns none. */
+  gift: { plan: "plus" | "pro"; days: number } | null;
 }
 
 export function createProgressService(deps: ProgressServiceDeps) {
@@ -86,10 +90,12 @@ export function createProgressService(deps: ProgressServiceDeps) {
       const month = monthBounds(monthKey(now, timezone), timezone);
       const weekStart = localDayBounds(timezone, new Date(now.getTime() - 6 * DAY_MS)).start;
       const from = new Date(Math.min(month.start.getTime(), weekStart.getTime()));
-      const [events, mature] = await Promise.all([
+      const [events, mature, active] = await Promise.all([
         deps.progressRepository.listActivityEvents(userId, from, month.end),
         deps.countMatureWords(userId),
+        deps.findActiveSubscription(userId),
       ]);
+      const giftPlan = giftPlanFor(active);
       const claimed = await deps.progressRepository.claimMilestones(userId, milestonesReached(mature), now);
 
       const monthStats = activityStats(events, timezone, month.start, month.end);
@@ -115,6 +121,7 @@ export function createProgressService(deps: ProgressServiceDeps) {
         week,
         goal: nearestGoal({ dayDone: day.done, weekMet: week.met }),
         freshRewards: closed.granted,
+        gift: giftPlan ? { plan: giftPlan, days: config.rewardDays } : null,
       };
     },
   };

@@ -13,6 +13,7 @@ const VIEW: ProgressView = {
   week: { met: false, days: 2, target: 4 },
   goal: "day",
   freshRewards: [],
+  gift: null,
 };
 
 describe("renderProgressLadder", () => {

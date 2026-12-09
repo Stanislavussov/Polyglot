@@ -4,7 +4,7 @@
   <BottomSheet :open="open" @close="emit('close')">
     <!-- The word alone: the list under it speaks for itself. -->
     <template #title>
-      <span class="block break-words">{{ word }}</span>
+      <span class="block">{{ word }}</span>
     </template>
     <!-- Each meaning is a card of its own with a radio mark, so the options read as separate choices, not one block. -->
     <ul class="space-y-3">

@@ -5,7 +5,8 @@ export type InsightKey =
   | "weekRhythm"
   | "monthCounted"
   | "monthOnPace"
-  | "memory"
+  | "known"
+  | "learning"
   | "reviewDue"
   | "todayTodo"
   | "weekTodo"
@@ -34,6 +35,10 @@ export function progressInsights(metrics: ProgressMetrics, now: Date): { good: I
 
   const good: Insight[] = [];
   const improve: Insight[] = [];
+  // What was learned comes first: attendance alone read as "nothing happened" after a session.
+  const known = metrics.stages.known + metrics.stages.mature;
+  if (known > 0) good.push({ key: "known", params: { count: known } });
+  else if (metrics.stages.learning > 0) good.push({ key: "learning", params: { count: metrics.stages.learning } });
   if (metrics.due > 0) improve.push({ key: "reviewDue", params: { count: metrics.due } });
 
   const ladder = metrics.ladder;
@@ -54,7 +59,6 @@ export function progressInsights(metrics: ProgressMetrics, now: Date): { good: I
       improve.push({ key: "newWords", params: { left: month.minNewWords - month.saved } });
     }
   }
-  if (metrics.mature > 0) good.push({ key: "memory", params: { count: metrics.mature } });
 
   return { good: good.slice(0, MAX_ITEMS), improve: improve.slice(0, MAX_ITEMS) };
 }

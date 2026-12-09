@@ -97,14 +97,17 @@
 
 <script setup lang="ts">
 import { Check, CircleAlert, CircleCheck, LockKeyhole } from "lucide-vue-next";
-import { onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 import { api } from "../lib/api";
+import { pollLoop } from "../lib/poll-loop";
 import { lang, t } from "../lib/i18n";
 import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
 
 // The features the bot's plan screen names; retired keys still listed by old plan rows stay unnamed.
 const NAMED_FEATURES = ["clarification", "pronunciation", "voiceInput", "mentor", "etymology"];
 const TAGLINES = new Set(["free", "plus", "pro"]);
+const RECHECK_MS = 3000;
+const RECHECKS = 10;
 
 const info = ref<PlanInfo | null>(null);
 const failed = ref(false);
@@ -158,25 +161,51 @@ async function buy(plan: string): Promise<void> {
 
 // Back from the payment page: `?charge=<id>`. Settle before loading, so the card
 // already shows the new plan; then drop the id so a reload does not repeat it.
-async function settleReturn(): Promise<void> {
-  const chargeId = new URLSearchParams(window.location.search).get("charge");
-  if (!chargeId) return;
-  window.history.replaceState(null, "", window.location.pathname);
+async function settle(chargeId: string): Promise<SettleOutcome | null> {
   try {
     const { outcome } = await api.settlePayment(chargeId);
     const { key, tone } = OUTCOME_NOTICE[outcome];
     notice.value = { text: t(key), tone };
+    return outcome;
   } catch {
     notice.value = { text: t("web.plan.paymentPending"), tone: "ok" };
+    return null;
   }
+}
+
+async function loadPlan(): Promise<void> {
+  try {
+    info.value = await api.plan();
+    failed.value = false;
+  } catch {
+    failed.value = true;
+  }
+}
+
+// A bank that confirms a little later: ask again for about half a minute, then show the new plan by itself,
+// instead of telling the learner to refresh.
+let recheck: ReturnType<typeof pollLoop> | null = null;
+
+async function settleReturn(): Promise<void> {
+  const chargeId = new URLSearchParams(window.location.search).get("charge");
+  if (!chargeId) return;
+  window.history.replaceState(null, "", window.location.pathname);
+  const outcome = await settle(chargeId);
+  if (outcome !== null && outcome !== "pending") return;
+  recheck = pollLoop(
+    async () => {
+      const next = await settle(chargeId);
+      if (next === "granted" || next === "already") await loadPlan();
+      return next === null || next === "pending";
+    },
+    { intervalMs: RECHECK_MS, maxTries: RECHECKS, onGiveUp: () => undefined },
+  );
+  recheck.start();
 }
 
 onMounted(async () => {
   await settleReturn();
-  try {
-    info.value = await api.plan();
-  } catch {
-    failed.value = true;
-  }
+  await loadPlan();
 });
+onBeforeUnmount(() => recheck?.stop());
 </script>

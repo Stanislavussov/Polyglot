@@ -4,7 +4,7 @@
       <IconRow>
         <template #icon><LangFlag class="mt-[0.3em] !size-4" :code="line.lang" /></template>
         <!-- The speaker flows after the last word, so a wrapped line keeps it beside the text. -->
-        <p class="break-words">{{ line.text }}<span v-if="$slots.after" class="ml-2 inline-block align-middle"><slot name="after" :line="line" /></span></p>
+        <p>{{ line.text }}<span v-if="$slots.after" class="ml-2 inline-block align-middle"><slot name="after" :line="line" /></span></p>
       </IconRow>
     </li>
   </ul>

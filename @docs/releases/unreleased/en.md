@@ -137,5 +137,38 @@
 - Polyglot is now a real app: install it from Settings, open it instantly from your home screen even without internet, share a word to it from any app to translate it, and get a gentle “Update” button when a new version is ready.
 - Getting started on the website is calmer now: big language tiles, a step counter, a Back button, and if you reload you pick up right where you left off.
 - Tapping the Polyglot icon again now brings back the window you already have open, instead of opening one more.
-- Signing in with Telegram now works on the first try, and the sign-in page got a cleaner look with matching Telegram and Google buttons.
+- Signing in with Telegram now works on the first try, and the sign-in page is simpler: just two matching buttons, Telegram and Google.
 - The website now calls the app by its full name, Polyglot Monster, everywhere — in page titles, the browser tab and the sign-in page.
+- The text box no longer shows a character count, and the Enter key on your phone keyboard now sends your text right away.
+- On your phone the site now answers with a light tap: when you send a word, while it searches, as each new part of the translation appears, when you save or copy it, and a quick buzz if something goes wrong.
+- The site now feels calmer: pages no longer jump while they load, the text box stays put when you switch between translating, asking the mentor and checking grammar, and very long words wrap neatly instead of stretching the page.
+- When you ask about a word or chat with the mentor, the question box now sits at the bottom under the conversation, like in a messenger, and you can dictate your question by voice in every text box.
+- On your phone you can now slide your thumb along the bottom menu: each button gives a light tap as you pass it, and letting go opens the one under your finger.
+- Review on the website no longer shows the same word over and over: each round goes through your words once and then tells you you're done.
+- With no saved words yet, Review now shows how to add your first one instead of telling you to come back later.
+- The “to review” number now counts words, not every language a word is saved in.
+- Practising a word ahead of time no longer takes away its “more often” star.
+- On a computer, press Space to show the answer and 1–4 to rate it; if something goes wrong, a “Try again” button brings the card back.
+- The website keeps you signed in as long as you open it every few days, and if you do have to sign in again, you land back on the page you were on.
+- Signing out now also stops reminders on that device and clears your history and mentor chats from it, so the next person sees nothing of yours.
+- If Telegram doesn't load on your network, you can still sign in with Google.
+- A failed attempt to connect Telegram or Google in Settings no longer signs you out.
+- People on the same Wi-Fi no longer run into “too many requests” because of each other.
+- Getting started on the website now picks up where you left off, speaks your browser's language from the first question, and can't be skipped before you choose what you learn.
+- In the translator you can now hear the word and its translations before saving, stop a slow translation, and see each word's translation in your recent list.
+- An old translation from your history can be saved again with one tap, and a failed request no longer wipes the card you were reading.
+- A word in a language you don't study now takes one question instead of two before it is translated.
+- Your dictionary keeps its list and counts up to date after you remove a word, shows messages at the top where you can see them, and "Back" from a word's questions returns you to the same search and page.
+- Videos and articles you left halfway can be picked up again, finished ones appear on their own, and long lists now have pages.
+- "Another one" in Expressions no longer repeats recent expressions, and a hiccup there now has a "Try again" button.
+- You can delete old mentor topics, limit messages link straight to the plans, and after paying, the Plans page updates by itself once the bank confirms.
+- On phones the menu no longer repeats the buttons at the bottom and now opens Plans and Settings directly; tab titles are in your language.
+- Reminder times are easier to set: pick a time from a list instead of a grid of 48 buttons, and set your own time zone in one tap.
+- Tapping a reminder now always opens the right page, and Settings always shows your latest choices.
+- On a review card the sound and settings buttons are now the same size, and the eye on the “Show answer” button stands out clearly.
+- In the dictionary filters each option is now its own button, the one you picked is marked with a tick, and an Apply button confirms your choice.
+- The little monster that shows while a page loads is now easy to see in the dark theme too.
+- “My videos” got a cleaner look: each video is its own card with its length and a clear Open button, and the section only appears once you have a video.
+- On the website, Settings now has a Feedback form: pick what your message is about, describe it in as much detail as you like and attach a screenshot.
+- Progress now shows what you have actually learned: every word sits on a stage — new, learning, known, long-term memory — and after each round of cards you see which words moved up.
+- On the site, when you ask where a word comes from, the page now scrolls straight to the answer instead of leaving it out of sight below the translation.

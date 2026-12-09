@@ -1,8 +1,9 @@
 import { computed, ref } from "vue";
 import { ApiError } from "./api";
+import { haptic } from "./haptics";
 import { t } from "./i18n";
 import { learnApi } from "./learn-api";
-import { loadThreads, type MentorThread, newThread, saveThread } from "./mentor-threads";
+import { forgetThread, loadThreads, type MentorThread, newThread, saveThread } from "./mentor-threads";
 
 export const MAX_MENTOR_QUESTION = 1000;
 // The bot's mentor window; the server trims to it too, this keeps the request small.
@@ -33,12 +34,17 @@ export function useMentorChat() {
     resetNotices();
   }
 
+  function forget(thread: MentorThread): void {
+    threads.value = forgetThread(threads.value, thread.id);
+  }
+
   /** True when the mentor answered, so the caller can clear its box. */
   async function ask(question: string): Promise<boolean> {
     const text = question.trim();
     if (!text || busy.value) return false;
     resetNotices();
     busy.value = true;
+    haptic("tap");
     const thread = current.value.turns.length === 0 ? { ...newThread(text), id: current.value.id } : current.value;
     try {
       const { answer } = await learnApi.mentorChat(text, thread.turns.slice(-MAX_WINDOW));
@@ -49,8 +55,10 @@ export function useMentorChat() {
       ];
       current.value = { ...thread, turns, updatedAt: Date.now() };
       threads.value = saveThread(threads.value, current.value);
+      haptic("success");
       return true;
     } catch (err) {
+      haptic("error");
       if (err instanceof ApiError && err.code === "feature_locked") lockedHint.value = true;
       else if (err instanceof ApiError && err.code === "mentor_limit")
         errorText.value = t("web.learn.mentor.limit", { limit: err.body.limit ?? "" });
@@ -65,5 +73,5 @@ export function useMentorChat() {
     }
   }
 
-  return { threads, current, earlier, busy, lockedHint, limit, errorText, ask, startNew, resume, resetNotices };
+  return { threads, current, earlier, busy, lockedHint, limit, errorText, ask, startNew, resume, forget, resetNotices };
 }

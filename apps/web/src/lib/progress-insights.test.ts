@@ -7,11 +7,13 @@ import type { ProgressMetrics } from "./types";
 // - Due cards always lead "to improve": they are the one action that pays off today.
 // - A month is "on pace" when its active days keep up with the elapsed share of the month.
 // - A brand-new learner (no words) gets a single "save your first word" step and no praise.
+// - What was learned leads "going well": words already known, else words on their way.
 
 const base: ProgressMetrics = {
   band: "steady",
   words: 40,
   mature: 12,
+  stages: { new: 8, learning: 15, known: 5, mature: 12 },
   due: 0,
   activeDays: 10,
   ladder: {
@@ -20,7 +22,7 @@ const base: ProgressMetrics = {
     month: { activeDays: 6, minActiveDays: 12, mature: 2, saved: 3, minNewWords: 10, counted: false },
     cycleMonths: 1,
     monthsForReward: 5,
-    rewardDays: 30,
+    gift: { plan: "plus", days: 30 },
     milestone: { target: 50, remaining: 38 },
   },
 };
@@ -36,10 +38,19 @@ describe("monthPace", () => {
 });
 
 describe("progressInsights", () => {
-  it("praises a met rhythm, a finished day and a month on pace", () => {
+  it("leads with the words already known, then a finished day and a met rhythm", () => {
     const { good, improve } = progressInsights(base, tenth);
-    expect(good.map((item) => item.key)).toEqual(["todayDone", "weekRhythm", "monthOnPace"]);
+    expect(good).toEqual([
+      { key: "known", params: { count: 17 } },
+      { key: "todayDone", params: {} },
+      { key: "weekRhythm", params: { days: 4 } },
+    ]);
     expect(improve).toEqual([]);
+  });
+
+  it("praises words on their way when none is known yet — the first session already shows", () => {
+    const metrics = { ...base, stages: { new: 3, learning: 2, known: 0, mature: 0 } };
+    expect(progressInsights(metrics, tenth).good[0]).toEqual({ key: "learning", params: { count: 2 } });
   });
 
   it("puts due cards first in the to-improve list", () => {
@@ -59,13 +70,20 @@ describe("progressInsights", () => {
   });
 
   it("counts a closed month as good even late in the month", () => {
-    const metrics = { ...base, ladder: { ...base.ladder!, month: { ...base.ladder!.month, counted: true } } };
+    const metrics = {
+      ...base,
+      ladder: {
+        ...base.ladder!,
+        day: { reviews: 0, target: 5, done: false },
+        month: { ...base.ladder!.month, counted: true },
+      },
+    };
     expect(progressInsights(metrics, new Date(2026, 10, 29)).good.map((item) => item.key)).toContain("monthCounted");
   });
 
-  it("falls back to long-term memory praise without a ladder", () => {
+  it("still praises known words without a ladder", () => {
     const { good, improve } = progressInsights({ ...base, ladder: undefined, due: 3 }, tenth);
-    expect(good.map((item) => item.key)).toEqual(["memory"]);
+    expect(good.map((item) => item.key)).toEqual(["known"]);
     expect(improve.map((item) => item.key)).toEqual(["reviewDue"]);
   });
 

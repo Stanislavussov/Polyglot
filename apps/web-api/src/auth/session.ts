@@ -1,7 +1,7 @@
 import type { User } from "@polyglot/core";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { WebServices } from "../services.js";
-import { sessionToken } from "./session-cookie.js";
+import { SESSION_TTL_SECONDS, sessionCookie, sessionToken } from "./session-cookie.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -11,6 +11,16 @@ declare module "fastify" {
 
 export interface SessionClaims {
   sub: number;
+  /** Seconds since the epoch, set by the signer. */
+  iat?: number;
+}
+
+/**
+ * Past half its life a session is re-issued on use: a learner who opens the app at
+ * least every few days stays signed in, one who left for a week signs in again.
+ */
+export function needsRenewal(claims: SessionClaims, nowSeconds: number): boolean {
+  return claims.iat === undefined || nowSeconds - claims.iat > SESSION_TTL_SECONDS / 2;
 }
 
 /** Server-to-server payment notifications: no cookie, no Origin. */
@@ -48,5 +58,8 @@ export function installSessionGuard(app: FastifyInstance, services: WebServices,
     const user = await services.userRepository.findById(claims.sub);
     if (!user?.isActive) return reply.status(401).send({ code: "unauthorized" });
     request.learner = user;
+    if (needsRenewal(claims, Math.floor(Date.now() / 1000))) {
+      reply.header("set-cookie", sessionCookie(app.jwt.sign({ sub: user.id }), production));
+    }
   });
 }

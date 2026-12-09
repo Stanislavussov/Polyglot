@@ -19,6 +19,7 @@ import {
   momentumEvents,
   progressMonths,
   progressRepository,
+  subscriptionRepository,
   userRepository,
   vocabularyRepository,
 } from "@polyglot/adapter-db";
@@ -49,6 +50,7 @@ function harnessWith(flags: Partial<MotivationConfig>) {
     getMotivationConfig: async () => configWith(flags),
     getTimezone: async () => "UTC",
     countMatureWords: (userId) => vocabularyRepository.countMatureTranslations(userId, MATURE_INTERVAL_DAYS),
+    findActiveSubscription: (userId) => subscriptionRepository.findActiveByUser(userId),
   });
   return harness;
 }

@@ -14,13 +14,19 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    go one step bigger and remove something rather than add.
 2. **One thing is the focus.** Each screen and each card has one obvious main element
    (the word, the rating block, the primary button). Everything else is quieter.
-3. **No decoration for its own sake.** No arrows, emoji, or ornaments as UI. Icons come
+3. **No decoration for its own sake.** No arrows, emoji, or ornaments as UI — in templates and in
+   `web.*` strings alike. Icons come
    from `lucide-vue-next`; language flags only through `LangFlag` / `LangBadge`.
 4. **Nothing jumps.** Opening a setting, saving, or reloading a card must not shift the
    layout. Settings open in a popover or sheet, never as an inline block that pushes content.
 5. **Same thing, same look.** Reuse the shared component instead of restyling in place:
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
-   `.page-title`, `BottomSheet`.
+   `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
+   sub-page's title, `LibraryRow` for a saved video or article, `GoalBar`, `BottomSheet`.
+6. **Appear and leave smoothly.** A block that comes or goes above other content (a banner, the
+   greeting) sits in `<Transition name="collapse">` with `.collapse-box`, so what is below glides.
+   Something the next visit will show again is remembered and drawn by the loading page
+   (`ShellSkeleton`, BaseLayout's head script), like the page title and the goal bar.
 
 ## Colour
 
@@ -107,7 +113,9 @@ only for the English string is broken.
 - **Twice means shared.** A piece of UI needed on a second screen moves into its own
   component; do not paste it and restyle it in place.
 - **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
-  free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`. A new
+  free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`, a link to a
+  video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise), a video
+  in a list is `VideoCard` (title, one meta line, actions flush right). A new
   shared component that others should reach for gets a line in this file.
 
 ## Word card kit (`apps/web/src/components/word/`)
@@ -149,17 +157,22 @@ right-handed thumb. A destructive action goes last, so it is the first to fold a
 
 Every free-text box (translate, asking about a word, the mentor, the grammar check) is a
 `ComposerCard`, shaped like a chat app's: one rounded box that grows with the text, icon tools
-on the left (`tools` slot), Clear, and a round send button on the right; Enter sends. The counter
-appears only near the limit. On phones the box moves (Teleport) into `MobileDock`, the shell's
-bottom panel (neutral surface, so the coloured tabs read), and the panel rides on top of the keyboard while
-typing (`lib/mobile-dock.ts`, moved with `transform` only, so scrolling never re-lays it out);
-wider screens keep the box in the page. Errors, limits and questions about what was typed go in
-its `notice` slot: above the box in the phone panel, under it in the page.
+on the left (`tools` slot), Clear, and a round send button on the right; Enter sends. It always sits in
+the page flow, never docked to the keyboard. A long request offers Stop in the send button's place
+(`cancellable`). Errors, limits and questions about what was typed go in its `notice` slot, under the box.
+
+The translate page's box has three modes (translate, mentor, check — `ModeMenu`). All three share one
+frame in `TranslateView`: an action row (`min-h-11`: history on phones, "New topic" for the mentor),
+then on desktop the greeting while the mode is empty, then the box. So the box never moves when the
+mode changes; the visual audit checks this.
 
 ## Quick buttons (`QuickNav`)
 
-Phones show four icon-only tabs in the bottom panel of every page: Translate, Dictionary, Review,
-Mentor (names in `aria-label`/`title`). Desktop shows neither the panel nor the tabs. The current page's tab is filled. The row hides while the keyboard is up.
+Phones show four icon-only tabs in the bottom panel (`MobileDock`) of every page: Translate,
+Dictionary, Review, Pick words (names in `aria-label`/`title`). The current page's tab is filled.
+The phone drawer holds only what the dock lacks — Learn, Progress, Plan, Settings — never a
+second copy of a tab. Desktop shows neither the panel nor the tabs. Every tab and menu item has
+its own icon: two places never share one.
 
 ## Sign-in buttons (`SignInButtons`)
 
@@ -169,7 +182,7 @@ uses `SignInButtons`: Telegram first, then Google, stacked, equally wide, one st
 provider's logo on the left, "Continue with …" centred, light and dark. Google's button is ours
 too (Google's token client opens its window on our click), never the one Google draws, so the
 two always match. The 40px height is the one exception to `min-h-11`, set by those guidelines.
-Brand logos (`TelegramLogo`, `GoogleLogo`) are the one exception to "icons come from lucide".
+Brand logos (`TelegramLogo`, `GoogleLogo`, `YouTubeLogo`) are the one exception to "icons come from lucide".
 A new provider gets the same `.provider-btn`, never a coloured button of its own.
 
 ## Loading inside a card
@@ -179,3 +192,14 @@ beside text-shaped lines), never a bare "Working…".
 The translate card waits in `TranslateSkeleton` (its own shape, block for block) with `MonsterThinking`
 (the animated monster and the wait phrase in a fixed slot); arriving text types itself out via
 `StreamText`.
+
+## Visual audit (`apps/web/scripts/visual-audit/`)
+
+Run it after any visual change: `pnpm --filter @polyglot/web visual` builds the site and shoots every
+page at 390/820/1180/1440, light and dark, with short and with extreme words (`fixtures.mjs` mocks the
+whole `/api`, no web-api or database needed). It prints what a screenshot hides: horizontal scroll,
+layout shift on a first and a repeat visit, font sizes off the scale, other fonts, and the translate box
+moving between modes. Screenshots land in `apps/web/.visual-audit/` (git-ignored); look at them too.
+Narrow a run with `PAGES=review VIEWS=390x844 THEMES=dark LENS=long UI=ru`. `pnpm --filter
+@polyglot/web visual:serve` serves the same mocked site at `http://localhost:4399` to click through by hand.
+A page that starts calling a new endpoint needs its answer in `fixtures.mjs` (the run prints `MISSING`).

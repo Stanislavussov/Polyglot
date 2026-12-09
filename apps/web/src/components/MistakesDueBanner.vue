@@ -1,5 +1,5 @@
 <template>
-  <!-- Mistakes join the daily review (Task 88): one line, so the word cards stay the focus. -->
+  <!-- Mistakes join the daily review (Task 90): one line, so the word cards stay the focus. -->
   <div v-if="due > 0" class="flex flex-wrap items-center gap-3 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
     <ListChecks class="size-5 shrink-0" aria-hidden="true" />
     <span class="min-w-0 flex-1">{{ t("web.mistakes.due", { count: due }) }}</span>
@@ -17,7 +17,7 @@ import { talkApi } from "../lib/talk-api";
 const due = ref(0);
 
 onMounted(async () => {
-  if (!(await loadMe())?.talk) return;
+  if (!(await loadMe())?.features.talk) return;
   due.value = (await talkApi.dueMistakes().catch(() => null))?.dueCount ?? 0;
 });
 </script>

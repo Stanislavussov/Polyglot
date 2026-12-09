@@ -33,7 +33,6 @@
 <script setup lang="ts">
 import {
   AudioLines,
-  Layers,
   ListChecks,
   MessageSquareQuote,
   MessagesSquare,
@@ -42,7 +41,7 @@ import {
   SpellCheck2,
   WandSparkles,
 } from "lucide-vue-next";
-import { onMounted, ref } from "vue";
+import { type Component, onMounted, ref } from "vue";
 import { HUE_SOLID, HUE_WASH, type Hue } from "../lib/hues";
 import { t } from "../lib/i18n";
 import { loadMe } from "../lib/me-store";
@@ -50,13 +49,13 @@ import { loadMe } from "../lib/me-store";
 interface Mode {
   key: string;
   href: string;
-  icon: typeof Layers;
+  icon: Component;
   hue: Hue;
   /** Shown only to learners who have live conversation (testers while it is tested). */
   talk?: true;
 }
 
-// Ways to collect words first, ways to train them second. Each mode wears its own hue so the tiles
+// Ways to collect words first, ways to train them second. Flashcards are not here: Review has its own place in the menu. Each mode wears its own hue so the tiles
 // read apart at a glance; colour never stands alone, the icon and the title always come with it.
 const groups: readonly { key: "discover" | "practice"; modes: readonly Mode[] }[] = [
   {
@@ -72,7 +71,6 @@ const groups: readonly { key: "discover" | "practice"; modes: readonly Mode[] }[
     key: "practice",
     modes: [
       { key: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", talk: true },
-      { key: "cards", href: "/review/", icon: Layers, hue: "green" },
       { key: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue" },
       { key: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet" },
       { key: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", talk: true },
@@ -82,7 +80,7 @@ const groups: readonly { key: "discover" | "practice"; modes: readonly Mode[] }[
 
 const talk = ref(false);
 onMounted(async () => {
-  talk.value = (await loadMe())?.talk === true;
+  talk.value = (await loadMe())?.features.talk === true;
 });
 
 function visibleModes(modes: readonly Mode[]): readonly Mode[] {

@@ -1,5 +1,5 @@
 /**
- * Live conversation in the bot (Task 88) — grammY e2e integration test.
+ * Live conversation in the bot (Task 90) — grammY e2e integration test.
  *
  * Calls run on the web; the bot is where a linked learner meets their results. Driven through
  * the real dispatcher against real Postgres:

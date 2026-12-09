@@ -43,7 +43,7 @@ function toCard(m: LearningMistake, lang: SupportedLang) {
   };
 }
 
-/** "My mistakes" (Task 88): every section's mistakes in one place, and their review queue. */
+/** "My mistakes" (Task 90): every section's mistakes in one place, and their review queue. */
 export function mistakeRoutes(app: FastifyInstance, services: WebServices, now: () => Date = () => new Date()) {
   const repo = services.learningMistakeRepository;
 

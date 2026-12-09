@@ -1,8 +1,8 @@
 import fastifyJwt from "@fastify/jwt";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import { originGuard } from "./auth/origin-guard.js";
-import { installSessionGuard, PAYMENT_NOTIFY_PATHS } from "./auth/session.js";
-import { SESSION_TTL_SECONDS } from "./auth/session-cookie.js";
+import { installSessionGuard, PAYMENT_NOTIFY_PATHS, type SessionClaims } from "./auth/session.js";
+import { SESSION_TTL_SECONDS, sessionToken } from "./auth/session-cookie.js";
 import type { WebApiConfig } from "./config.js";
 import { contentSecurityPolicy } from "./csp.js";
 import { articleRoutes } from "./routes/articles.js";
@@ -56,6 +56,19 @@ export async function buildWebApiApp(
     max: 120,
     timeWindow: "1 minute",
     allowList: (request) => !request.url.startsWith("/api/"),
+    // Per learner: a school or a mobile carrier puts many people behind one address,
+    // and they used to share one budget. Requests without a valid session stay per IP.
+    keyGenerator: (request) => {
+      const token = sessionToken(request, config.production);
+      if (token) {
+        try {
+          return `learner:${app.jwt.verify<SessionClaims>(token).sub}`;
+        } catch {
+          // A forged or expired token is limited like an anonymous caller.
+        }
+      }
+      return request.ip;
+    },
   });
 
   const csp = contentSecurityPolicy(config.staticDir ? inlineScriptHashes(config.staticDir) : []);

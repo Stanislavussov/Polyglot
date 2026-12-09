@@ -195,7 +195,7 @@ async function finish(services: WebServices, ctx: ConversationContext): Promise<
   }
 }
 
-/** Live voice conversation with the AI tutor (Task 88): role-gated while it is tested in production. */
+/** Live voice conversation with the AI tutor (Task 90): role-gated while it is tested in production. */
 export function conversationRoutes(app: FastifyInstance, services: WebServices, now: () => Date = () => new Date()) {
   installWavParser(app);
 

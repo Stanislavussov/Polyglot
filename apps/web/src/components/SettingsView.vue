@@ -75,6 +75,23 @@ const nativeLang = ref(settings.value?.nativeLang ?? "en");
 const learningLangs = ref<string[]>([...(settings.value?.learningLangs ?? [])]);
 // The server refuses a native language that is also learned (learning_is_native).
 const learnable = computed(() => (settings.value?.languages ?? []).filter((language) => language.code !== nativeLang.value));
+// The page may open on the cached settings; when the server's copy differs, an untouched form follows it.
+// A form the learner already changed is left alone: their edit wins until they save.
+let shown = snapshot();
+function snapshot(): string {
+  return JSON.stringify([interfaceLang.value, nativeLang.value, learningLangs.value]);
+}
+watch(settings, (fresh) => {
+  if (!fresh) return;
+  const incoming = JSON.stringify([fresh.interfaceLang, fresh.nativeLang, fresh.learningLangs]);
+  // Just saved (the form already says this) or untouched: either way the form now stands for this copy.
+  if (snapshot() !== incoming && snapshot() === shown) {
+    interfaceLang.value = fresh.interfaceLang;
+    nativeLang.value = fresh.nativeLang;
+    learningLangs.value = [...fresh.learningLangs];
+  }
+  if (snapshot() === incoming) shown = incoming;
+});
 watch(nativeLang, (code) => {
   learningLangs.value = learningLangs.value.filter((learning) => learning !== code);
 });

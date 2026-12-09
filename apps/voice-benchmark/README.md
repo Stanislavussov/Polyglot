@@ -1,4 +1,4 @@
-# Voice benchmark (Task 88, phase 0)
+# Voice benchmark (Task 90, phase 0)
 
 Picks the models for the live conversation by measurement, not by brand. Everything goes through
 OpenRouter with the usual `OPENROUTER_API_KEY` from `.env`. No request is made until you run it.

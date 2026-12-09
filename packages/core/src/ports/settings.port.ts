@@ -136,7 +136,7 @@ export interface MentorConfig {
 }
 
 /**
- * Live voice conversation (Task 88). Every model id lives here so a slug OpenRouter
+ * Live voice conversation (Task 90). Every model id lives here so a slug OpenRouter
  * rejects is fixable without a redeploy, as for TTS/STT (Task 73).
  */
 export interface ConversationConfig {

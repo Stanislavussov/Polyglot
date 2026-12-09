@@ -182,7 +182,7 @@ describe("Cards on spaced repetition (integration)", () => {
     expect(lastScreen(harness.sent).text).toContain(t("cardsDone", "en", { cards: 1, recalled: 1 }));
   });
 
-  it("C2: with nothing due the deck practises ahead, and Good leaves the schedule untouched", async () => {
+  it("C2: with nothing due the deck practises ahead, and Good leaves the schedule and the grade untouched", async () => {
     const harness = createBotHarness();
     const { telegramId, userId } = await arrangeLearner();
     const future = new Date(Date.now() + 10 * DAY_MS);
@@ -193,8 +193,8 @@ describe("Cards on spaced repetition (integration)", () => {
     expect(lastScreen(harness.sent).text).toContain(t("cardsAheadNote", "en"));
     await rate(harness, telegramId, "good", () => ahead.translationId);
 
-    const after = await srsOf(ahead.entryId);
-    expect(after).toEqual({ ...before, difficulty: "normal" });
+    // The grade too: an early Good is no evidence about the word, and it used to clear a "more often" star.
+    expect(await srsOf(ahead.entryId)).toEqual(before);
     expect(await reviewLog(ahead.entryId)).toEqual(["flashcard"]);
   });
 
@@ -500,5 +500,25 @@ describe("Cards on spaced repetition (integration)", () => {
     expect(await srsOf(first.entryId)).toEqual(firstAfter);
     expect(await srsOf(second.entryId)).toEqual(secondBefore);
     expect(await reviewLog(first.entryId)).toEqual(["flashcard"]);
+  });
+
+  // @business Studying shows its result: the finish screen names the words that climbed a stage.
+  it("C10: a word saved today and a word recalled again both move up, and the finish screen says so", async () => {
+    const harness = createBotHarness();
+    const { telegramId, userId } = await arrangeLearner();
+    const fresh = await vocabularyRepository.create(userId, word("Wolke"));
+    const learning = await seed(userId, "Regen", { easeFactor: 2.5, interval: 1, dueDate: PAST, reviewCount: 1 });
+    const translationIdOf = (entryId: number) =>
+      entryId === learning.entryId ? learning.translationId : fresh.translations[0]!.id;
+
+    await send(harness, telegramId, "/flashcard");
+    await rate(harness, telegramId, "good", translationIdOf);
+    await rate(harness, telegramId, "good", translationIdOf);
+
+    // Saved today is no reason to call its first recall "practice ahead": it is scheduled.
+    expect(await srsOf(fresh.id)).toMatchObject({ interval: 1, reviewCount: 1 });
+    expect(await srsOf(learning.entryId)).toMatchObject({ interval: 6, reviewCount: 2 });
+    const list = [t("cardsStageLearning", "en", { count: 1 }), t("cardsStageKnown", "en", { count: 1 })].join(" · ");
+    expect(lastScreen(harness.sent).text).toContain(t("cardsStageUps", "en", { list }));
   });
 });

@@ -67,9 +67,13 @@ export function onboardingRoutes(app: FastifyInstance, services: WebServices): v
     return reply.status(204).send();
   });
 
-  app.post("/api/onboarding/complete", async (request) => {
+  app.post("/api/onboarding/complete", async (request, reply) => {
     const user = request.learner;
     const settings = await services.userRepository.getSettings(user.id);
+    // Without languages the translator has nothing to translate into; the page sends the learner back a step.
+    if (!user.onboarded && (!settings?.nativeLang || (settings.learningLangs ?? []).length === 0)) {
+      return reply.status(409).send({ code: "languages_missing" });
+    }
     if (!user.onboarded) {
       await services.userRepository.markOnboarded(user.id);
       logEvent("onboarding.completed", {

@@ -102,6 +102,8 @@ export type {
   WebPushSender,
 } from "./ports/push-subscription.repository.js";
 export type {
+  IssueReportExtras,
+  IssueScreenshot,
   IssueType,
   ReportedIssue,
   ReportedIssueRepository,
@@ -160,6 +162,7 @@ export type {
   DictionaryFilters,
   DictionaryListOptions,
   DictionaryListSort,
+  EntrySrsLevel,
   EntrySrsRow,
   SrsDueVocabularyCard,
   UpdateSrsStateInput,
@@ -275,6 +278,7 @@ export * from "./modules/i18n/index.js";
 export * from "./modules/identity/accounts.js";
 export * from "./modules/idiom-analysis/index.js";
 export * from "./modules/input-analysis/index.js";
+export * from "./modules/issue-reports/index.js";
 export * from "./modules/language-detect/index.js";
 export {
   type CardMentorContext,
@@ -327,7 +331,6 @@ export {
   EFFORT_KINDS,
   EFFORT_WEIGHTS,
   HALF_LIFE_MS,
-  MATURE_INTERVAL_DAYS,
   MOMENTUM_CLAIM_KINDS,
   parseMotivationConfig,
 } from "./modules/momentum/momentum.types.js";

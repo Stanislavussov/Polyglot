@@ -1,5 +1,5 @@
 /**
- * Live conversation on the web (Task 88), through the real routes against Postgres:
+ * Live conversation on the web (Task 90), through the real routes against Postgres:
  * - the feature is role-only: a learner on any plan is refused before the AI is called, and
  *   `/api/me` hides the entry point;
  * - a tester starts a call: the tutor's opening is streamed as text + voice and stored;
@@ -127,7 +127,7 @@ describe("web live conversation", () => {
   it("is invisible and refused for a learner without the tester role, before any AI call", async () => {
     const { ai, stream, call } = await setUp("product");
 
-    expect((await call("GET", "/api/me")).body).toMatchObject({ talk: false });
+    expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: false } });
     expect(await stream("/api/conversation")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
     expect((await call("GET", "/api/mistakes")).status).toBe(403);
     expect(ai.generateChat).not.toHaveBeenCalled();
@@ -139,7 +139,7 @@ describe("web live conversation", () => {
       "I liked it because",
       "the trees were green",
     ]);
-    expect((await call("GET", "/api/me")).body).toMatchObject({ talk: true });
+    expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: true } });
 
     const opened = await stream("/api/conversation");
     expect(opened.status).toBe(200);

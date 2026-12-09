@@ -1,13 +1,19 @@
 <template>
   <section>
-    <p v-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-    <p v-else-if="!data" class="text-sm text-ink-muted" role="status">{{ t("web.common.loading") }}</p>
-    <p v-else-if="!data.enabled" class="card text-center text-ink-muted">{{ t("web.progress.off") }}</p>
+    <h1 class="page-title">{{ t("web.progress.title") }}</h1>
+    <p v-if="failed" role="alert" class="mt-6 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <!-- The page's own shapes while it loads, so the cards do not jump in under a line of text. -->
+    <div v-else-if="!data" class="mt-6 space-y-4" role="status" :aria-label="t('web.common.loading')">
+      <div class="skeleton h-5 w-2/3 rounded" />
+      <div class="card"><div class="skeleton h-16 rounded-xl" /></div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="card"><div class="skeleton h-24 rounded-xl" /></div>
+        <div class="card"><div class="skeleton h-24 rounded-xl" /></div>
+      </div>
+    </div>
+    <p v-else-if="!data.enabled" class="card mt-6 text-base text-ink-muted">{{ t("web.progress.off") }}</p>
     <template v-else>
-      <header>
-        <h1 class="page-title">{{ t("web.progress.title") }}</h1>
-        <p class="mt-3 text-base text-ink-muted">{{ data.phrase }}</p>
-      </header>
+      <p class="mt-3 text-base text-ink-muted">{{ data.phrase }}</p>
 
       <p v-if="data.recovery" role="status" class="mt-4 rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">{{ data.recovery }}</p>
       <p
@@ -22,10 +28,28 @@
         {{ gift }}
       </p>
 
+      <!-- What was learned: every saved word on one stage, so one session already moves something. -->
+      <article v-if="m.words > 0" class="card mt-6" aria-labelledby="progress-stages">
+        <h2 id="progress-stages" class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.progress.stages") }}</h2>
+        <div class="mt-4 flex h-3 overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
+          <span v-for="stage in STAGES" :key="stage" :class="['h-full', STAGE_TONE[stage]]" :style="{ width: `${(m.stages[stage] / m.words) * 100}%` }" />
+        </div>
+        <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 md:grid-cols-4">
+          <li v-for="stage in STAGES" :key="stage" class="flex min-w-0 gap-3">
+            <span :class="['mt-2 size-3 shrink-0 rounded-full', STAGE_TONE[stage]]" aria-hidden="true" />
+            <span class="min-w-0">
+              <span class="block text-2xl font-bold tracking-tight">{{ m.stages[stage] }}</span>
+              <span class="block hyphens-auto text-base font-semibold">{{ t(`web.progress.stage.${stage}`) }}</span>
+              <span class="block hyphens-auto text-sm text-ink-muted">{{ t(`web.progress.stageHint.${stage}`) }}</span>
+            </span>
+          </li>
+        </ul>
+      </article>
+
       <!-- Rhythm: where the learner stands on the four momentum steps. -->
-      <article class="card mt-6">
+      <article class="card mt-4">
         <div class="flex items-baseline justify-between gap-3">
-          <h2 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.progress.rhythm") }}</h2>
+          <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.progress.rhythm") }}</h2>
           <span class="text-xl font-bold text-primary">{{ t(`web.progress.band.${m.band}`) }}</span>
         </div>
         <ol class="mt-4 grid grid-cols-4 gap-2">
@@ -89,9 +113,9 @@
             <span class="absolute inset-0 flex items-center justify-center text-xl font-bold">{{ Math.round(todayShare * 100) }}%</span>
           </div>
           <div class="min-w-[13rem] flex-1 space-y-2">
-            <h2 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.progress.today") }}</h2>
+            <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.progress.today") }}</h2>
             <p class="text-base font-semibold">
-              {{ ladder?.day.done ? t("web.progress.todayDone") : ladder ? t("web.progress.todayOf", ladder.day) : t("web.progress.dueCount", { count: m.due }) }}
+              {{ ladder?.day.done ? t("web.progress.todayDone") : ladder ? t("web.progress.todayOf", { reviews: ladder.day.reviews, target: ladder.day.target }) : t("web.progress.dueCount", { count: m.due }) }}
             </p>
             <a href="/review/" class="btn-primary max-w-full whitespace-normal text-center [overflow-wrap:normal]">{{ m.due > 0 ? t("web.progress.dueCount", { count: m.due }) : data.reviewLabel }}</a>
           </div>
@@ -100,7 +124,7 @@
         <!-- Path to the gift: counted months as stations, the gift at the end. -->
         <article v-if="ladder" class="card">
           <div class="flex items-baseline justify-between gap-3">
-            <h2 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.progress.path") }}</h2>
+            <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.progress.path") }}</h2>
             <span class="text-sm text-ink-muted">{{ t("web.progress.pathMonths", { count: ladder.cycleMonths, total: ladder.monthsForReward }) }}</span>
           </div>
           <ol class="mt-4 flex items-center">
@@ -113,13 +137,18 @@
               >{{ station }}</li>
               <span :class="['h-1 min-w-2 flex-1', station <= ladder.cycleMonths ? 'bg-primary' : 'bg-surface-muted']" aria-hidden="true" />
             </template>
+            <!-- The gift is only promised where the ladder would grant it: Free and trial cycles earn none. -->
             <li class="flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-accent-fg">
               <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <rect x="3" y="8" width="18" height="13" rx="2" /><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8Zm0 0c2-4 6-4 6-1.5S15 8 12 8Z" />
               </svg>
-              {{ t("web.progress.pathGift", { days: ladder.rewardDays }) }}
+              <template v-if="ladder.gift">{{ t("web.progress.pathGift", { days: ladder.gift.days, plan: PLAN_NAME[ladder.gift.plan] }) }}</template>
             </li>
           </ol>
+          <!-- Its own line: the explanation runs long in some languages and would push the path off the card. -->
+          <p v-if="!ladder.gift" class="mt-3 text-sm">
+            <a href="/plan/" class="text-primary underline">{{ t("web.progress.pathGiftLocked") }}</a>
+          </p>
 
           <h3 class="mt-5 text-sm font-semibold">{{ ladder.month.counted ? t("web.progress.monthCounted") : t("web.progress.thisMonth") }}</h3>
           <dl class="mt-2 space-y-3">
@@ -154,10 +183,19 @@ import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { type InsightKey, monthPace, progressInsights } from "../lib/progress-insights";
-import type { MomentumBand, Progress, ProgressMetrics } from "../lib/types";
+import type { MomentumBand, Progress, ProgressMetrics, WordStage } from "../lib/types";
 import { useProgressBar } from "../lib/use-progress-bar";
 
 const BANDS: MomentumBand[] = ["resting", "warming", "steady", "strong"];
+const STAGES: WordStage[] = ["new", "learning", "known", "mature"];
+// Lightest to strongest; each swatch sits beside its label, so the colour never carries the meaning alone.
+const STAGE_TONE: Record<WordStage, string> = {
+  new: "bg-line",
+  learning: "bg-primary-soft",
+  known: "bg-accent",
+  mature: "bg-primary",
+};
+const PLAN_NAME = { plus: "Plus", pro: "Pro" } as const;
 const RING = 2 * Math.PI * 15.5;
 const ACTION: Partial<Record<InsightKey, string>> = {
   reviewDue: "/review/",
@@ -167,7 +205,14 @@ const ACTION: Partial<Record<InsightKey, string>> = {
   newWords: "/translate/",
   firstWord: "/translate/",
 };
-const EMPTY: ProgressMetrics = { band: "resting", words: 0, mature: 0, due: 0, activeDays: 0 };
+const EMPTY: ProgressMetrics = {
+  band: "resting",
+  words: 0,
+  mature: 0,
+  stages: { new: 0, learning: 0, known: 0, mature: 0 },
+  due: 0,
+  activeDays: 0,
+};
 
 const bar = useProgressBar();
 const data = ref<Progress | null>(null);
@@ -209,7 +254,6 @@ const stats = computed(() => {
   const milestone = ladder.value?.milestone;
   const base = [
     { label: t("web.progress.stat.words"), value: m.value.words },
-    { label: t("web.progress.stat.mature"), value: m.value.mature },
     { label: t("web.progress.stat.active"), value: `${m.value.activeDays}/28` },
   ];
   if (!ladder.value) return base;

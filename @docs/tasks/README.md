@@ -25,7 +25,9 @@
 | 77  | [Word Pronunciation (TTS)](./77-word-pronunciation-tts.md) | ✅ Done (on by default; model configurable at `/settings` → Pronunciation) |
 | 78  | [Cut alert noise to signal only](./78-alert-noise-cleanup.md) | 🔲 To Do |
 | 87  | [Re-engagement Word Packs](./87-reengagement-word-packs.md) | 🟡 Partial (slices 1–3 done; teaser card + admin page to do) |
-| 88  | [Live Conversation — voice talk + mistakes review](./88-live-conversation.md) | 🟡 In Progress (phases 1–5 shipped to testers; phase 0 benchmark pending) |
+| 88  | [Life-Situation Starter Presets](./88-interest-based-starter-presets.md) | 🔲 To Do (design agreed) |
+| 89  | [Weak Spots & Weekly Plan](./89-weak-spots-weekly-plan.md) | 🔲 To Do (design agreed) |
+| 90  | [Live Conversation — voice talk + mistakes review](./90-live-conversation.md) | 🟡 In Progress (phases 1–5 shipped to testers; phase 0 benchmark pending) |
 | 84  | [Onboarding Reverse Trial](./84-onboarding-reverse-trial.md) | ✅ Done (free tier limits still need the admin Rate Limits page on prod/dev) |
 
 ## Architecture — Debt Reduction

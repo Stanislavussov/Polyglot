@@ -1,2 +1,0 @@
-ALTER TABLE "conversation_sessions" ADD COLUMN "review_sent_at" timestamp with time zone;--> statement-breakpoint
-CREATE INDEX "conversation_sessions_unsent_review_idx" ON "conversation_sessions" USING btree ("ended_at") WHERE "conversation_sessions"."review_sent_at" is null and "conversation_sessions"."status" = 'reviewed';

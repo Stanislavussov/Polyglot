@@ -21,6 +21,8 @@
   --color-canvas: #f5fafd;
   --color-surface: #ffffff;
   --color-surface-muted: #eaeef2;
+  /* The loading monster's silhouette: one step past surface-muted, which vanished against the dark canvas. */
+  --color-silhouette: #d5dde2;
   --color-line: #c0c8cc;
   --color-ink: #171c1f;
   --color-scrim: #0a0f11;
@@ -57,6 +59,7 @@
   --color-provider-line: #747775;
   --color-provider-fg: #1f1f1f;
   --color-brand-telegram: #26a5e4;
+  --color-brand-youtube: #ff0000;
   --color-brand-google-blue: #4285f4;
   --color-brand-google-red: #ea4335;
   --color-brand-google-yellow: #fbbc05;
@@ -68,6 +71,7 @@
   --color-canvas: #0f1417;
   --color-surface: #1b2023;
   --color-surface-muted: #252b2d;
+  --color-silhouette: #40484c;
   --color-line: #40484c;
   --color-ink: #dee3e6;
   --color-scrim: #000000;
@@ -104,6 +108,7 @@
   --color-provider-line: #8e918f;
   --color-provider-fg: #e3e3e3;
   --color-brand-telegram: #26a5e4;
+  --color-brand-youtube: #ff0000;
   --color-brand-google-blue: #4285f4;
   --color-brand-google-red: #ea4335;
   --color-brand-google-yellow: #fbbc05;
@@ -115,6 +120,7 @@
     --color-canvas: #0f1417;
     --color-surface: #1b2023;
     --color-surface-muted: #252b2d;
+    --color-silhouette: #40484c;
     --color-line: #40484c;
     --color-ink: #dee3e6;
     --color-scrim: #000000;
@@ -151,6 +157,7 @@
   --color-provider-line: #8e918f;
   --color-provider-fg: #e3e3e3;
   --color-brand-telegram: #26a5e4;
+  --color-brand-youtube: #ff0000;
   --color-brand-google-blue: #4285f4;
   --color-brand-google-red: #ea4335;
   --color-brand-google-yellow: #fbbc05;

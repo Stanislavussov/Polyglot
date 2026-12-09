@@ -53,9 +53,9 @@ export interface ServiceContainer {
   notificationRepository: NotificationRepository;
   /** Durable mentor-chat threads — reply-continuation lookups and history (mentor MVP). */
   mentorMessageRepository: MentorMessageRepository;
-  /** Live voice conversations and their turns (Task 88). */
+  /** Live voice conversations and their turns (Task 90). */
   conversationRepository: ConversationRepository;
-  /** Mistakes from every section, scheduled for review until fixed (Task 88). */
+  /** Mistakes from every section, scheduled for review until fixed (Task 90). */
   learningMistakeRepository: LearningMistakeRepository;
   /** Effort journal and momentum snapshot — the only writer of `momentum_events` (Task 81). */
   momentumService: MomentumService;

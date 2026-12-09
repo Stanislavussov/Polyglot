@@ -747,10 +747,13 @@ export interface ReportedIssue {
   id: number;
   userId: number;
   type: IssueType;
+  /** The product area the reporter picked on the web; null for bot reports. */
+  area: string | null;
   description: string;
   status: IssueStatus;
   createdAt: string;
   updatedAt: string;
+  hasScreenshot: boolean;
   user: {
     id: number;
     telegramId: number | null;
@@ -777,6 +780,12 @@ export const reportedIssues = {
   },
   updateStatus: (id: number, status: IssueStatus) =>
     put<ReportedIssue>(`/api/reported-issues/${id}/status`, { status }),
+  // Fetched, not linked from <img>: the session cookie reaches the API's subdomain only with `include`.
+  screenshot: async (id: number): Promise<Blob> => {
+    const response = await fetch(`${BASE_URL}/api/reported-issues/${id}/screenshot`, { credentials: "include" });
+    if (!response.ok) throw new ApiError(response.status, response.statusText);
+    return response.blob();
+  },
 };
 
 export { ApiError };

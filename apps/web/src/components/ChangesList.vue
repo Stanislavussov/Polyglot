@@ -11,12 +11,14 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { api } from "../lib/api";
+import { loadMe } from "../lib/me-store";
 import { t } from "../lib/i18n";
 
-// Release notes reach testers and admins only; everyone else gets 403 and sees no section.
+// Release notes reach testers and admins only; everyone else is never asked, so no 403 lands in the console.
 const notes = ref<string[] | null>(null);
 
 onMounted(async () => {
+  if (!(await loadMe())?.features.changes) return;
   try {
     notes.value = (await api.changes()).notes;
   } catch {

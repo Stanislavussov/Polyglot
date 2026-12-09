@@ -4,7 +4,6 @@
       <section class="card px-6 py-8 text-center sm:px-8 sm:py-10" aria-labelledby="login-title">
         <MonsterMark class="mx-auto size-14" />
         <h1 id="login-title" class="mt-6 text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
-        <p class="mt-2 text-base text-ink-muted">{{ t("web.login.subtitle") }}</p>
 
         <div class="mt-8">
           <button v-if="devLogin" type="button" class="btn-primary w-full" @click="enter(() => api.devLogin())">
@@ -42,7 +41,6 @@
           <p v-else-if="config && config.botId !== null" class="text-sm text-ink-muted">{{ t("web.login.botHint") }}</p>
         </div>
       </section>
-      <p class="mt-6 px-2 text-center text-sm text-ink-muted">{{ t("web.login.privacy") }}</p>
     </div>
   </main>
 </template>
@@ -51,6 +49,9 @@
 import { LoaderCircle } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
+import { claimDevice } from "../lib/device-data";
+import { afterLogin } from "../lib/return-path";
+import type { Me } from "../lib/types";
 import { setLang, t } from "../lib/i18n";
 import { takeTelegramRedirect } from "../lib/sign-in-widgets";
 import MonsterMark from "./MonsterMark.vue";
@@ -70,12 +71,13 @@ const noticeText = computed(() =>
   notice.value && notice.value !== "signing-in" ? t(NOTICE_TEXT[notice.value]) : null,
 );
 
-async function enter(login: () => Promise<{ interfaceLang: string }>): Promise<void> {
+async function enter(login: () => Promise<Me>): Promise<void> {
   notice.value = "signing-in";
   try {
     const me = await login();
+    claimDevice(me.id);
     await setLang(me.interfaceLang);
-    window.location.replace("/translate/");
+    window.location.replace(afterLogin(window.location.search));
   } catch {
     notice.value = "failed";
   }
@@ -98,7 +100,7 @@ onMounted(async () => {
   // An open session skips the login; the lookup is silent on 401 because this is the login page.
   const existing = await api.me().catch(() => null);
   if (existing) {
-    window.location.replace("/translate/");
+    window.location.replace(afterLogin(window.location.search));
     return;
   }
   try {

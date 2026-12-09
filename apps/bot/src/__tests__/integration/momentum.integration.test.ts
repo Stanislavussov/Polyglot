@@ -151,7 +151,7 @@ afterEach(() => {
 });
 
 describe("/progress (integration)", () => {
-  it("shows the band, the four counters and one review button — and never the raw score", async () => {
+  it("shows the band, the counters, every word's stage and one review button — and never the raw score", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
 
@@ -168,7 +168,8 @@ describe("/progress (integration)", () => {
     expect(screen.text).toContain(t("progressTitle", "en"));
     expect(screen.text).toContain(t("progressBandSteady", "en"));
     expect(screen.text).toContain(t("progressWords", "en", { count: 12 }));
-    expect(screen.text).toContain(t("progressMature", "en", { count: 3 }));
+    // Every saved word on one stage: 3 settled, 4 recalled on two days (interval 6), 5 rated once.
+    expect(screen.text).toContain(t("progressStages", "en", { new: 0, learning: 5, known: 4, mature: 3 }));
     expect(screen.text).toContain(t("progressDue", "en", { count: 4 }));
     expect(screen.text).toContain(t("progressActiveDays", "en", { count: 3 }));
 

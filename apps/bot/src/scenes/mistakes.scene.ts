@@ -1,5 +1,5 @@
 /**
- * "Fix my mistakes" in the bot (Task 88): the same review queue as the web's "My mistakes" —
+ * "Fix my mistakes" in the bot (Task 90): the same review queue as the web's "My mistakes" —
  * spoken mistakes from calls and written ones from grammar checks — one card at a time.
  * The learner reads their own sentence, answers in their head, opens the fix and says
  * whether they knew it.

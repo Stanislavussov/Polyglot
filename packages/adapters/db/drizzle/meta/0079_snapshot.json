@@ -1,6 +1,6 @@
 {
-  "id": "4bff1849-bf47-44b0-a38f-687b17ac12a3",
-  "prevId": "a29469b2-9796-41ae-936b-726f3ea4064d",
+  "id": "88ad1fb7-85cb-465e-a865-c3cec62683ee",
+  "prevId": "f0326bf0-807b-49a2-8e0f-5b93b60f2ae0",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -3036,6 +3036,58 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.reported_issue_screenshots": {
+      "name": "reported_issue_screenshots",
+      "schema": "",
+      "columns": {
+        "issue_id": {
+          "name": "issue_id",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "mime": {
+          "name": "mime",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "reported_issue_screenshots_issue_id_reported_issues_id_fk": {
+          "name": "reported_issue_screenshots_issue_id_reported_issues_id_fk",
+          "tableFrom": "reported_issue_screenshots",
+          "tableTo": "reported_issues",
+          "columnsFrom": [
+            "issue_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.reported_issues": {
       "name": "reported_issues",
       "schema": "",
@@ -3057,6 +3109,12 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "area": {
+          "name": "area",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
         },
         "description": {
           "name": "description",

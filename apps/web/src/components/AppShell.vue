@@ -1,7 +1,9 @@
 <template>
   <ShellSkeleton v-if="!ready" :label="t('web.common.loading')" :placeholder="page === 'translate' ? '…' : undefined" />
   <div v-else class="flex min-h-dvh flex-col md:flex-row">
+    <!-- Onboarding shows no way out: the menu let learners skip into a translator with no languages. -->
     <aside
+      v-if="!onboarding"
       class="app-sidebar relative hidden shrink-0 flex-col bg-sidebar md:sticky md:top-0 md:flex md:h-screen"
       :class="{ 'is-dragging': dragging }"
     >
@@ -39,6 +41,7 @@
       <span class="flex items-center gap-2 pl-1 text-xl font-display font-extrabold tracking-tight"><img src="/favicon.svg" alt="" class="size-7 rounded-lg" /> Polyglot Monster</span>
       <!-- On the right, as in DeepL: the logo leads, the menu waits under the right thumb. -->
       <button
+        v-if="!onboarding"
         type="button"
         class="ml-auto grid size-11 place-items-center rounded-full hover:bg-sidebar-hover"
         :aria-label="t('web.nav.openMenu')"
@@ -48,7 +51,7 @@
       </button>
     </header>
 
-    <DialogRoot v-model:open="drawerOpen">
+    <DialogRoot v-if="!onboarding" v-model:open="drawerOpen">
       <DialogPortal>
         <DialogOverlay class="fixed inset-0 z-40 bg-scrim opacity-50 md:hidden" />
         <DialogContent
@@ -65,13 +68,14 @@
               <X class="size-5" aria-hidden="true" />
             </DialogClose>
           </div>
-          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" /></div>
+          <!-- The dock already holds the everyday pages: the drawer adds only what it lacks, account pages included. -->
+          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" phone @navigate="navigate" /></div>
           <UserMenu :active="page === 'settings' || page === 'plan'" @navigate="navigate" />
         </DialogContent>
       </DialogPortal>
     </DialogRoot>
 
-    <main class="relative isolate min-w-0 flex-1">
+    <main class="relative isolate flex min-w-0 flex-1 flex-col">
       <!-- Own GPU layer: its blurred circles are costly to paint, and phones repainted them on every scroll. -->
       <div class="pointer-events-none app-backdrop fixed inset-0 -z-10 [transform:translateZ(0)]" aria-hidden="true">
         <div class="backdrop-blob -right-40 -top-40 size-[32rem]" />
@@ -80,20 +84,12 @@
         <div class="backdrop-dot bottom-[16%] right-[9%] size-1.5 opacity-60" />
       </div>
       <!-- Hidden means gone from every page: bringing it back lives on the Progress page, not in a leftover icon. -->
-      <div v-if="goalText && page !== 'progress' && !bar.snoozed.value" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
-        <div class="flex items-center gap-2 rounded-full bg-primary-soft py-1 pl-4 pr-1 text-sm text-primary-soft-fg">
-          <a href="/progress/" class="min-w-0 flex-1 truncate hover:underline" @click.prevent="navigate('progress')">{{ goalText }}</a>
-          <button
-            type="button"
-            class="grid size-8 shrink-0 place-items-center rounded-full hover:bg-surface"
-            :aria-label="t('web.progress.barHide')"
-            :title="t('web.progress.barHide')"
-            @click="bar.hide()"
-          >
-            <X class="size-4" aria-hidden="true" />
-          </button>
+      <!-- The last text shows from the first frame (the loading page drew it too); a new or vanished goal glides in or out. -->
+      <Transition name="collapse">
+        <div v-if="goalText && page !== 'progress' && !bar.snoozed.value" class="collapse-box">
+          <div><GoalBar :text="goalText" @open="navigate('progress')" @hide="bar.hide()" /></div>
         </div>
-      </div>
+      </Transition>
       <div v-if="updateReady || offline" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
         <div v-if="updateReady" class="flex flex-wrap items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
           <RefreshCw class="size-5 shrink-0" aria-hidden="true" />
@@ -113,20 +109,21 @@
         </div>
         <p v-else role="status" class="flex items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
           <span class="min-w-0 flex-1">{{ t("web.push.switched") }}</span>
-          <button type="button" class="grid size-8 shrink-0 place-items-center rounded-full hover:bg-surface" :aria-label="t('web.push.noticeClose')" @click="pushSwitched = false">
+          <button type="button" class="-my-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface" :aria-label="t('web.push.noticeClose')" @click="pushSwitched = false">
             <X class="size-4" aria-hidden="true" />
           </button>
         </p>
       </div>
-      <!-- Phones: room under the page for the quick buttons. -->
+      <!-- Phones: room under the page for the quick buttons. A flex column that fills the screen, so a chat page can
+           set its question box at the foot of the screen even when the conversation is short. -->
       <div
-        class="mx-auto max-w-6xl px-4 pb-[calc(var(--dock-h)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
+        class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-[calc(var(--dock-h)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
         <component :is="content" :key="page" />
       </div>
     </main>
-    <MobileDock :page="page" @navigate="navigate" />
+    <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
   </div>
   <AppToast />
 </template>
@@ -155,7 +152,7 @@ import { applyUpdate, offline, registerServiceWorker, updateReady } from "../lib
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName, ProgressGoal } from "../lib/types";
 import { useProgressBar } from "../lib/use-progress-bar";
-import { barText } from "../lib/progress-bar";
+import { barText, rememberedGoal, rememberGoal } from "../lib/progress-bar";
 import { dockHeight } from "../lib/mobile-dock";
 import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
@@ -172,6 +169,7 @@ import ReviewView from "./ReviewView.vue";
 import SettingsView from "./SettingsView.vue";
 import { captureEarlyInput, rememberTitle } from "../lib/early-input";
 import AppToast from "./AppToast.vue";
+import GoalBar from "./GoalBar.vue";
 import ShellSkeleton from "./ShellSkeleton.vue";
 import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";
@@ -224,33 +222,39 @@ const PAGE_PATH: Record<PageName, string> = {
   mistakes: "/learn/mistakes/",
   ask: "/dictionary/ask/",
 };
+// Message keys: a tab title in English sat next to a page in the learner's language.
 const PAGE_TITLE: Record<PageName, string> = {
-  translate: "Translate",
-  dictionary: "Dictionary",
-  review: "Review",
-  progress: "Progress",
-  settings: "Settings",
-  welcome: "Welcome",
-  plan: "Plan",
-  learn: "Learn",
-  mentor: "Mentor",
-  grammar: "Grammar check",
-  expressions: "Expressions",
-  pick: "Pick words",
-  videos: "Videos",
-  articles: "Articles",
-  talk: "Talk",
-  mistakes: "My mistakes",
-  ask: "Ask",
+  translate: "web.nav.translate",
+  dictionary: "web.nav.dictionary",
+  review: "web.nav.review",
+  progress: "web.nav.progress",
+  settings: "web.nav.settings",
+  welcome: "web.welcome.title",
+  plan: "web.plan.title",
+  learn: "web.nav.learn",
+  mentor: "web.learn.mentor",
+  grammar: "web.learn.grammar",
+  expressions: "web.learn.expressions",
+  pick: "web.learn.pick",
+  videos: "web.learn.videos",
+  articles: "web.learn.articles",
+  talk: "web.talk.title",
+  mistakes: "web.mistakes.title",
+  ask: "web.nav.dictionary",
 };
+
+function setTitle(target: PageName): void {
+  document.title = `${t(PAGE_TITLE[target])} — Polyglot Monster`;
+}
 
 // Each page is its own Astro document; switching views in place keeps the menu from re-rendering on every click.
 const page = ref<PageName>(props.page);
 const content = computed(() => views[page.value]);
+const onboarding = computed(() => page.value === "welcome");
 
 function show(target: PageName): void {
   page.value = target;
-  document.title = `${PAGE_TITLE[target]} — Polyglot Monster`;
+  setTitle(target);
   drawerOpen.value = false;
 }
 
@@ -277,9 +281,11 @@ const drawerOpen = ref(false);
 const { collapsed, dragging, toggle: toggleSidebar, startDrag } = useSidebar();
 const bar = useProgressBar();
 const goal = ref<ProgressGoal | null>(null);
-// A gift granted by this very open outranks the next step: it is announced exactly once.
+const lastGoal = rememberedGoal(safeStorage());
+// A gift granted by this very open outranks the next step: it is announced exactly once, so only the step is remembered.
 const goalText = computed(() => {
-  const line = goal.value?.rewards[0] ?? goal.value?.nearest;
+  if (!goal.value) return lastGoal;
+  const line = goal.value.rewards[0] ?? goal.value.nearest;
   return line ? barText(line) : null;
 });
 
@@ -294,13 +300,14 @@ onMounted(async () => {
   }
   // A learner who never finished the bot's onboarding gets the same first steps here.
   if (props.page !== "welcome") {
-    const me = await loadMe();
-    if (me && !me.onboarded) {
+    const learner = await loadMe();
+    if (learner && !learner.onboarded) {
       window.location.replace("/welcome/");
       return;
     }
   }
   ready.value = true;
+  setTitle(page.value);
   void registerServiceWorker();
   void autoSwitchToApp();
 });
@@ -361,10 +368,21 @@ watch(
   async ([isReady, current]) => {
     if (!isReady || current === "progress" || goalRequested) return;
     goalRequested = true;
-    goal.value = await api.progressGoal().catch(() => null);
+    const fetched = await api.progressGoal().catch(() => null);
+    if (!fetched) return;
+    goal.value = fetched;
+    rememberGoal(safeStorage(), fetched.nearest ? barText(fetched.nearest) : null);
   },
   { immediate: true },
 );
+
+function safeStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 let swipeStart: SwipePoint | null = null;
 

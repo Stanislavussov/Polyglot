@@ -21,6 +21,6 @@ export const DEFAULT_CONVERSATION_CONFIG: ConversationConfig = {
   helpAfterMs: 8000,
   maxTurnSec: 60,
   maxSessionMin: 20,
-  // Task 88 «Цена и качество»: a monthly pool keeps the worst case under the plan price.
+  // Task 90 «Цена и качество»: a monthly pool keeps the worst case under the plan price.
   minutesPerMonth: { free: 3, plus: 60, pro: 300, unlimited: null },
 };

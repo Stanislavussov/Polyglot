@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
-import { buildCardsDeck, scheduleCardRating } from "./cards-deck.js";
+import { buildCardsDeck, nextSessionCard, scheduleCardRating } from "./cards-deck.js";
 
 function row(
   translationId: number,
@@ -121,5 +121,35 @@ describe("scheduleCardRating", () => {
   it.each(["again", "hard", "good", "easy"] as const)("writes nothing for a retry rated %s", (rating) => {
     expect(scheduleCardRating(state, rating, { ahead: false, retry: true }, now)).toBeNull();
     expect(scheduleCardRating(state, rating, { ahead: true, retry: true }, now)).toBeNull();
+  });
+});
+
+describe("nextSessionCard", () => {
+  it("serves the first due card the session has not shown yet", () => {
+    const card = nextSessionCard([row(1, 10), row(2, 20)], [row(3, 30)], [10], 10);
+
+    expect(card?.entryId).toBe(20);
+    expect(card?.ahead).toBe(false);
+  });
+
+  it("tops up with practice-ahead cards once every due card was shown", () => {
+    const card = nextSessionCard([row(1, 10)], [row(3, 30), row(4, 40)], [10], 10);
+
+    expect(card?.entryId).toBe(30);
+    expect(card?.ahead).toBe(true);
+  });
+
+  it("never serves a word twice, even when rating it left it the weakest card ahead", () => {
+    const card = nextSessionCard([], [row(3, 30), row(4, 40)], [30], 10);
+
+    expect(card?.entryId).toBe(40);
+  });
+
+  it("ends the session once it has shown as many words as one session holds", () => {
+    expect(nextSessionCard([row(1, 10)], [row(3, 30)], [20, 40], 2)).toBeNull();
+  });
+
+  it("ends the session when every word left was already shown", () => {
+    expect(nextSessionCard([row(1, 10)], [row(3, 30)], [10, 30], 10)).toBeNull();
   });
 });

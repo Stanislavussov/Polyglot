@@ -18,8 +18,13 @@ function fakeRepo(overrides: Partial<ProgressRepository> = {}): ProgressReposito
   };
 }
 
-function serviceWith(repo: ProgressRepository, flags: Partial<MotivationConfig> = { progressGoalsEnabled: true }) {
+function serviceWith(
+  repo: ProgressRepository,
+  flags: Partial<MotivationConfig> = { progressGoalsEnabled: true },
+  active: { plan: string; provider: string } | null = null,
+) {
   return createProgressService({
+    findActiveSubscription: async () => active,
     progressRepository: repo,
     getMotivationConfig: async () => ({ ...DEFAULT_MOTIVATION_CONFIG, ...flags }),
     getTimezone: async () => "UTC",
@@ -61,6 +66,7 @@ describe("progressService.getProgressView", () => {
       week: { met: false, days: 2, target: 4 },
       goal: "week",
       freshRewards: [],
+      gift: null,
     });
     expect(repo.claimMilestones).toHaveBeenCalledWith(1, [10], NOW);
   });
@@ -93,5 +99,14 @@ describe("progressService.closeForUser", () => {
     await serviceWith(repo).closeForUser(1, "backfill");
 
     expect(repo.closeAndClaim).toHaveBeenCalledWith(expect.objectContaining({ grant: false, source: "backfill" }));
+  });
+
+  // @business The path never promises a gift the ladder would not grant.
+  it("offers the gift only to a learner on Plus or Pro, naming their plan and its days", async () => {
+    const paid = await serviceWith(fakeRepo(), undefined, { plan: "pro", provider: "comgate" }).getProgressView(1);
+    const trial = await serviceWith(fakeRepo(), undefined, { plan: "plus", provider: "trial" }).getProgressView(1);
+
+    expect(paid?.gift).toEqual({ plan: "pro", days: 30 });
+    expect(trial?.gift).toBeNull();
   });
 });

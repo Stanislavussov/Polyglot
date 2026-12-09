@@ -105,7 +105,7 @@
 <script setup lang="ts">
 import { Gift } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { api } from "../lib/api";
+import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import { saveSettings, settings } from "../lib/settings-store";
@@ -196,8 +196,14 @@ function tryWord(word: string): void {
 
 function finish(): void {
   void run(async () => {
-    trial.value = (await api.completeOnboarding()).trial;
-    step.value = "done";
+    try {
+      trial.value = (await api.completeOnboarding()).trial;
+      step.value = "done";
+    } catch (error) {
+      // The languages never reached the server: ask for them again rather than finish without them.
+      if (!(error instanceof ApiError && error.code === "languages_missing")) throw error;
+      step.value = settings.value?.nativeLang ? "languages" : "native";
+    }
   });
 }
 

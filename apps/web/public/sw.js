@@ -25,6 +25,7 @@ self.addEventListener("activate", (event) => {
       await Promise.all(
         names.filter((name) => name.startsWith(SHELL_PREFIX) && name !== SHELL).map((name) => caches.delete(name)),
       );
+      await pruneRuntime();
       await self.clients.claim();
     })(),
   );
@@ -33,6 +34,20 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
+
+// Build chunks of past versions piled up in the runtime cache for ever (each deploy adds a set): once the new
+// version is active no page can ask for them, so they go; the current build's own chunks refill on demand.
+async function pruneRuntime() {
+  if (!BUILD) return;
+  const current = new Set(BUILD.precache.map((path) => new URL(path, self.location.origin).href));
+  const runtime = await caches.open(RUNTIME);
+  const requests = await runtime.keys();
+  await Promise.all(
+    requests
+      .filter((request) => new URL(request.url).pathname.startsWith("/_astro/") && !current.has(request.url))
+      .map((request) => runtime.delete(request)),
+  );
+}
 
 /** Which strategy answers a request; null leaves it to the network untouched. */
 function strategyFor(request) {
@@ -130,8 +145,11 @@ self.addEventListener("notificationclick", (event) => {
       const open = windows.find((client) => client.url.startsWith(self.location.origin));
       if (open) {
         await open.focus();
-        if (open.url !== target && "navigate" in open) await open.navigate(target);
-        return;
+        if (open.url === target) return;
+        // navigate() rejects or answers null for a window this worker does not control (opened before it
+        // installed, or a hard reload): the reminder then opens its page in a new window instead of doing nothing.
+        const moved = "navigate" in open ? await open.navigate(target).catch(() => null) : null;
+        if (moved) return;
       }
       await self.clients.openWindow(target);
     })(),

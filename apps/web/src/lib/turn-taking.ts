@@ -1,5 +1,5 @@
 /**
- * When the learner has finished speaking (Task 88), decided in the browser from the mic level
+ * When the learner has finished speaking (Task 90), decided in the browser from the mic level
  * alone. A pause only ends a stretch of speech; whether the *turn* is over is the server's call,
  * which may answer "wait" — the pause then grows, so a slow, thoughtful speaker stops being cut.
  */

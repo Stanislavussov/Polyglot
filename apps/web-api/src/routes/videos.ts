@@ -99,6 +99,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
         index: s.index,
         title: s.title,
         channel: s.channel,
+        url: s.url,
         flag: services.languageCache.getLangFlag(s.lang),
       })),
       // Per learning language, in the learner's order; a language with no creators is left out.

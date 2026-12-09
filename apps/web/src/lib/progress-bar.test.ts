@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   barText,
+  GOAL_TEXT_KEY,
   isSnoozed,
   PROGRESS_BAR_KEY,
   PROGRESS_BAR_SNOOZE_MS,
   readSnoozed,
+  rememberedGoal,
+  rememberGoal,
   restore,
   snooze,
 } from "./progress-bar";
@@ -68,5 +71,30 @@ describe("barText", () => {
   it("drops the leading pointer emoji and keeps the rest", () => {
     expect(barText("👉 Пара карточек сегодня держит ваш ритм.")).toBe("Пара карточек сегодня держит ваш ритм.");
     expect(barText("Неделя в ритме: 3/5")).toBe("Неделя в ритме: 3/5");
+  });
+});
+
+describe("rememberGoal and rememberedGoal", () => {
+  it("keeps the last bar text for the next page load, so the bar is there from the first frame", () => {
+    const storage = memoryStorage();
+    rememberGoal(storage, "3 more reviews today");
+    expect(storage.getItem(GOAL_TEXT_KEY)).toBe("3 more reviews today");
+    expect(rememberedGoal(storage)).toBe("3 more reviews today");
+  });
+
+  it("forgets it once the server has no goal to show", () => {
+    const storage = memoryStorage();
+    rememberGoal(storage, "3 more reviews today");
+    rememberGoal(storage, null);
+    expect(rememberedGoal(storage)).toBeNull();
+  });
+
+  it("treats blocked storage and an empty value as nothing remembered", () => {
+    expect(() => rememberGoal(throwing, "x")).not.toThrow();
+    expect(rememberedGoal(throwing)).toBeNull();
+    expect(rememberedGoal(null)).toBeNull();
+    const storage = memoryStorage();
+    storage.setItem(GOAL_TEXT_KEY, "  ");
+    expect(rememberedGoal(storage)).toBeNull();
   });
 });

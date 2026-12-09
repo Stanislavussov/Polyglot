@@ -25,7 +25,7 @@ export const FEATURE_KEYS = {
   voiceInput: "voiceInput",
   /** AI language mentor chat (`/mentor` + reply-thread continuations). */
   mentor: "mentor",
-  /** Live voice conversation with the tutor (Task 88). */
+  /** Live voice conversation with the tutor (Task 90). */
   liveConversation: "liveConversation",
 } as const;
 

@@ -59,6 +59,7 @@
               <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize" :class="typeClass(issue.type)">
                 {{ typeLabel(issue.type) }}
               </span>
+              <div v-if="issue.area" class="mt-1 text-xs text-gray-500">{{ issue.area }}</div>
             </td>
             <td class="whitespace-nowrap px-4 py-3 text-sm">
               <select
@@ -93,7 +94,18 @@
       <div class="space-y-4">
         <div>
           <h3 class="text-sm font-semibold text-gray-700 uppercase">Description</h3>
-          <p class="mt-1 whitespace-pre-wrap text-sm text-gray-900">{{ selectedIssue.description }}</p>
+          <p class="mt-1 whitespace-pre-wrap break-words text-sm text-gray-900">{{ selectedIssue.description }}</p>
+        </div>
+        <div v-if="selectedIssue.area">
+          <h3 class="text-sm font-semibold text-gray-700 uppercase">Area</h3>
+          <p class="mt-1 text-sm text-gray-900">{{ selectedIssue.area }}</p>
+        </div>
+        <div v-if="selectedIssue.hasScreenshot">
+          <h3 class="text-sm font-semibold text-gray-700 uppercase">Screenshot</h3>
+          <a v-if="screenshotUrl" :href="screenshotUrl" target="_blank" rel="noopener" class="mt-1 block">
+            <img :src="screenshotUrl" alt="Screenshot attached to the report" class="max-h-96 rounded-md border border-gray-200" />
+          </a>
+          <p v-else class="mt-1 text-sm text-gray-400">{{ screenshotError ? "Failed to load screenshot" : "Loading..." }}</p>
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
@@ -260,6 +272,25 @@ function userLabel(issue: ReportedIssue): string {
 function openIssueDetail(issue: ReportedIssue): void {
   selectedIssue.value = issue;
 }
+
+const screenshotUrl = ref<string | null>(null);
+const screenshotError = ref(false);
+watch(
+  () => selectedIssue.value?.id,
+  async (id) => {
+    if (screenshotUrl.value) URL.revokeObjectURL(screenshotUrl.value);
+    screenshotUrl.value = null;
+    screenshotError.value = false;
+    if (id === undefined || !selectedIssue.value?.hasScreenshot) return;
+    try {
+      const blob = await reportedIssues.screenshot(id);
+      // The modal may have moved on to another report while this one loaded.
+      if (selectedIssue.value?.id === id) screenshotUrl.value = URL.createObjectURL(blob);
+    } catch {
+      screenshotError.value = true;
+    }
+  },
+);
 
 function handleStatusChange(issue: ReportedIssue, newStatus: IssueStatus): void {
   if (newStatus === issue.status) return;

@@ -4,8 +4,8 @@ export interface Me {
   plan: string;
   onboarded: boolean;
   interfaceLang: string;
-  /** Live conversation and "My mistakes" are open to this learner (testers only while they are tested). */
-  talk: boolean;
+  /** What the shell may offer this learner. `talk`: live conversation and "My mistakes" (testers only while tested). */
+  features: { changes: boolean; progress: boolean; talk: boolean };
 }
 
 export interface Language {
@@ -102,6 +102,23 @@ export interface PlanInfo {
 }
 
 export type IssueType = "bug" | "suggestion" | "other";
+export type IssueArea =
+  | "translation"
+  | "dictionary"
+  | "review"
+  | "learning"
+  | "notifications"
+  | "plan"
+  | "account"
+  | "other";
+
+export interface IssueReport {
+  type: IssueType;
+  area: IssueArea;
+  description: string;
+  /** base64 of the picture, already within the server's size limit. */
+  screenshot?: string;
+}
 
 export type SettingsPatch = Partial<Pick<Settings, "interfaceLang" | "nativeLang" | "learningLangs">>;
 
@@ -168,6 +185,9 @@ export interface EntryDetail {
   difficulty: "hard" | "normal" | "easy" | null;
   sourceUsage: TranslateResult["sourceUsage"];
   details: EntryDetailTarget[];
+  /** The saved word history, once asked; null until then. */
+  etymology: string | null;
+  etymologyEligible: boolean;
 }
 
 export type DictionarySort = "recent" | "alpha";
@@ -241,6 +261,8 @@ export interface TranslateResult {
   etymologyEligible?: boolean;
   /** Paid card actions the plan includes; the server re-checks every one. */
   features?: CardFeatures;
+  /** What can be spoken before saving; null for a sentence, absent on stored history. */
+  audio?: CardAudio | null;
 }
 
 export interface CardFeatures {
@@ -281,6 +303,8 @@ export interface ReviewCard {
 export interface ReviewState {
   card: ReviewCard | null;
   dueCount: number;
+  /** Only on a rating's answer: the stage that rating lifted the word to. */
+  stageUp?: WordStage | null;
 }
 
 export type Rating = "again" | "hard" | "good" | "easy";
@@ -322,11 +346,15 @@ export type Progress =
 
 export type MomentumBand = "resting" | "warming" | "steady" | "strong";
 
+export type WordStage = "new" | "learning" | "known" | "mature";
+
 /** Raw numbers behind the Progress page; the web draws them, the bot keeps its text lines. */
 export interface ProgressMetrics {
   band: MomentumBand;
   words: number;
   mature: number;
+  /** Every saved word on one stage; the four add up to `words`. */
+  stages: Record<WordStage, number>;
   due: number;
   /** Active days over the last 4 weeks. */
   activeDays: number;
@@ -343,7 +371,8 @@ export interface ProgressMetrics {
     };
     cycleMonths: number;
     monthsForReward: number;
-    rewardDays: number;
+    /** What finishing the cycle gifts; null when the learner's plan earns none. */
+    gift: { plan: "plus" | "pro"; days: number } | null;
     milestone: { target: number; remaining: number } | null;
   };
 }

@@ -66,9 +66,9 @@
     @apply btn border border-primary-soft bg-surface text-primary-soft-fg hover:border-ring;
   }
 
-  /* A sign-in provider button: the twin of the one Google draws (40px pill, logo left, label centred). */
+  /* A sign-in provider button: 40px pill, logo left, label centred; a long label wraps and the pill grows instead of overflowing. */
   .provider-btn {
-    @apply relative flex h-10 w-full items-center justify-center rounded-full border border-provider-line bg-provider px-12 text-sm font-medium text-provider-fg transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100;
+    @apply relative flex min-h-10 w-full items-center justify-center rounded-full border border-provider-line bg-provider px-12 py-2 text-center text-sm leading-tight font-medium text-provider-fg transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100;
   }
 
   /* The loader's pale monster right after a page title. It sits in the line, not over it, so it never overflows on phones. */
@@ -77,14 +77,30 @@
   }
 
   .page-title::after {
-    @apply size-10 shrink-0 bg-surface-muted content-[''];
+    @apply size-10 shrink-0 bg-silhouette content-[''];
     transform: rotate(-9deg);
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 6 48 46'%3E%3Cmask id='e'%3E%3Crect width='64' height='64' fill='white'/%3E%3Ccircle cx='24.5' cy='33.5' r='7' fill='black'/%3E%3Ccircle cx='39.5' cy='33.5' r='7' fill='black'/%3E%3Ccircle cx='25.5' cy='34.5' r='3.2' fill='white'/%3E%3Ccircle cx='38.5' cy='34.5' r='3.2' fill='white'/%3E%3C/mask%3E%3Cg mask='url(%23e)'%3E%3Cpath d='M16 28 L11 7 L32 21 Z'/%3E%3Cpath d='M48 28 L53 7 L32 21 Z'/%3E%3Cpath d='M32 14c10.5 0 18.5 7.8 18.5 18.5v5c0 8.3-8.3 14-18.5 14s-18.5-5.7-18.5-14v-5C13.5 21.8 21.5 14 32 14z'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
   }
 
-  /* Round icon chip at the end of a pill button. */
+  /* The filters' quiet "reset": text-sized, still a 44px tap target. */
+  .filter-reset {
+    @apply inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent;
+  }
+
+  /* Round icon chip at the end of a primary button. It inverts the button's own colours: the old
+     lavender chip sat on the blue button at about 1.1:1 and dissolved into it. */
   .btn-chip {
-    @apply -my-1 -mr-3 grid size-8 shrink-0 place-items-center rounded-full bg-accent text-accent-fg;
+    @apply -my-1 -mr-3 grid size-8 shrink-0 place-items-center rounded-full bg-primary-fg text-primary;
+  }
+
+  /* A round icon-only button beside a headword: the speaker and the card settings share it so they match. */
+  .btn-icon {
+    @apply relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-primary-soft bg-surface text-primary transition duration-200 hover:-translate-y-0.5 hover:border-ring disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  /* The circle must fit the headword's 36px line; the invisible ring keeps the 44px tap target. */
+  .btn-icon::after {
+    @apply absolute -inset-1 rounded-full content-[''];
   }
 
   /* Background shapes from the Figma hero: blurred leaf circles, thin rings and lime dots. */
@@ -110,9 +126,36 @@
     animation: stream-fade 420ms ease-out both;
   }
 
+  /* A block that appears or leaves above content: its height glides (grid rows 0fr ↔ 1fr), so what is
+     below slides instead of jumping. Wrap the content in one child; pair with <Transition name="collapse">. */
+  .collapse-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr;
+  }
+
+  .collapse-box > * {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
   .field {
     @apply min-h-11 w-full rounded-2xl border border-line bg-surface px-4 py-2 text-base transition-colors focus:border-ring text-ink placeholder:text-ink-muted;
   }
+}
+
+.collapse-enter-active,
+.collapse-leave-active {
+  transition:
+    grid-template-rows 320ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 220ms ease-out;
+}
+
+.collapse-enter-from,
+.collapse-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
 }
 
 @keyframes stream-fade {
@@ -141,6 +184,16 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* The loading page's goal bar (ShellSkeleton), shown and filled before first paint by BaseLayout's head script
+   (the flag on <html> has its own name: [data-early-goal] there would fill the app's bar too). */
+html[data-goal-remembered] [data-early-goal] {
+  display: block;
+}
+
+[data-early-goal] [data-early-goal-text]::before {
+  content: var(--early-goal);
 }
 
 /* Desktop menu: width is dragged by the learner; below md the menu is a drawer and none of this applies. */
