@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PlanLimitConfig } from "../../ports/settings.port.js";
-import { limitCopyKeys, resolveLimitOffer } from "./limit-offer.js";
+import { limitCopyKeys, limitResetAt, resolveLimitOffer } from "./limit-offer.js";
 
 const base: PlanLimitConfig = {
   name: "free",
@@ -109,5 +109,27 @@ describe("limitCopyKeys", () => {
   it("never asks to wait for a pool that does not come back", () => {
     expect(limitCopyKeys("talkOnce", "upgrade").tail).toBe("web.limit.tail.upgradeOnce");
     expect(limitCopyKeys("talkMonth", "upgrade").tail).toBe("web.limit.tail.upgrade");
+    // A rolling day names no reset time, yet it refills: waiting is still an option.
+    expect(limitCopyKeys("mentor", "upgrade").tail).toBe("web.limit.tail.upgrade");
+  });
+});
+
+describe("limitResetAt", () => {
+  const now = new Date("2026-12-09T11:00:00Z");
+
+  it("names the moment a calendar-month pool comes back", () => {
+    expect(limitResetAt("translations", now)).toEqual(new Date("2027-01-01T00:00:00Z"));
+    expect(limitResetAt("talkMonth", now)).toEqual(new Date("2027-01-01T00:00:00Z"));
+  });
+
+  it("names no single moment for a rolling day, where each use comes back on its own", () => {
+    for (const kind of ["aiCredits", "mentor", "grammarCheck", "dailyCeiling"] as const) {
+      expect(limitResetAt(kind, now)).toBeNull();
+    }
+  });
+
+  it("names none for a pool that never comes back", () => {
+    expect(limitResetAt("talkOnce", now)).toBeNull();
+    expect(limitResetAt("talkTrial", now)).toBeNull();
   });
 });

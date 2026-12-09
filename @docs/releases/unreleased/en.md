@@ -173,6 +173,6 @@
 - Progress now shows what you have actually learned: every word sits on a stage — new, learning, known, long-term memory — and after each round of cards you see which words moved up.
 - On the site, when you ask where a word comes from, the page now scrolls straight to the answer instead of leaving it out of sight below the translation.
 - On your phone the greeting under the translate box is centred again.
-- The free plan now lets you try everything: a few questions to the AI mentor every day and three minutes of live conversation with the tutor.
-- Paid plans are now easy to tell apart: Plus helps you understand the language deeper, Pro gets you speaking with confidence.
-- When you reach a limit, we now tell you plainly when it comes back — and if you already support us with a plan, we simply say thank you.
+- On the free plan you can now ask the AI mentor a few questions every day and try three minutes of live conversation.
+- Plus and Pro are now easy to tell apart: Plus helps you understand the language more deeply, Pro helps you speak it with confidence.
+- When you reach a limit, we now tell you when you can carry on — and if you already pay for a plan, we simply say thank you.

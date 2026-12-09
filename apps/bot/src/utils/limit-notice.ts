@@ -53,7 +53,7 @@ export async function replyLimitReached(
   ctx: BotContext,
   kind: LimitKind,
   lang: SupportedLang,
-  options: { reached?: number; resetAt?: Date } = {},
+  options: { reached?: number } = {},
 ): Promise<void> {
   const offer = await loadLimitOffer(
     {
@@ -64,7 +64,7 @@ export async function replyLimitReached(
     kind,
     options.reached,
   );
-  const text = limitNoticeText(kind, offer, lang, options.resetAt ?? limitResetAt(kind));
+  const text = limitNoticeText(kind, offer, lang, limitResetAt(kind));
   if (offer === "upgrade") {
     await ctx.reply(text, { reply_markup: buildUpgradeKeyboard(lang) });
   } else if (offer === "gentle") {

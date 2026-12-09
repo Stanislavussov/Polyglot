@@ -41,7 +41,7 @@ export async function limitBody(
   services: WebServices,
   user: User,
   kind: LimitKind,
-  options: { reached?: number; resetAt?: Date } = {},
+  options: { reached?: number } = {},
 ): Promise<LimitBody> {
   const offer = await loadLimitOffer(
     {
@@ -52,7 +52,7 @@ export async function limitBody(
     kind,
     options.reached,
   );
-  const resetAt = options.resetAt ?? limitResetAt(kind);
+  const resetAt = limitResetAt(kind);
   return { limitKind: kind, offer, resetAt: resetAt?.toISOString() ?? null };
 }
 
@@ -74,7 +74,7 @@ export async function meterCredits(
   await reply.status(429).send({
     code: "limit",
     reason: quota.reason,
-    ...(await limitBody(services, user, kind, { resetAt: quota.resetAt })),
+    ...(await limitBody(services, user, kind)),
   });
   return null;
 }

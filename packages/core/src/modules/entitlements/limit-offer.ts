@@ -2,7 +2,7 @@ import type { PlanLimitConfig, SettingsPort } from "../../ports/settings.port.js
 import type { Subscription, SubscriptionRepository } from "../../ports/subscription.repository.js";
 import type { SubscriptionPlan } from "../../ports/user.repository.js";
 import type { I18nKey } from "../i18n/types.js";
-import { getDailyWindowReset, getMonthlyWindowReset } from "../rate-limit/rate-limit.service.js";
+import { getMonthlyWindowReset } from "../rate-limit/rate-limit.service.js";
 import { decidePurchase, purchasableLadder } from "../subscriptions/purchase.js";
 import { isTrial } from "../subscriptions/trial.js";
 import { dailyAiCredits } from "./quota.js";
@@ -112,7 +112,12 @@ export async function loadLimitOffer(
   });
 }
 
-/** When the allowance comes back; null for the pools that do not (Free's taste, the trial's). */
+/**
+ * When the allowance comes back as a whole: only the calendar-month pools have one moment.
+ * The daily kinds count a rolling 24 hours, so each use comes back 24 hours after it was
+ * made — "in 24 hours" would promise a wait that is usually shorter, and the copy says
+ * "gradually" instead. Free's taste and the trial's pool never come back.
+ */
 export function limitResetAt(kind: LimitKind, now: Date = new Date()): Date | null {
   switch (kind) {
     case "translations":
@@ -123,7 +128,6 @@ export function limitResetAt(kind: LimitKind, now: Date = new Date()): Date | nu
     case "mentor":
     case "grammarCheck":
     case "dailyCeiling":
-      return getDailyWindowReset(now);
     case "talkOnce":
     case "talkTrial":
       return null;
@@ -153,11 +157,13 @@ const TAIL_KEYS: Record<LimitOffer, I18nKey> = {
  * there) and the tone's tail. Kept under `web.` so the web app — which takes only those
  * strings, not core's code — mirrors this pairing in `apps/web/src/lib/limit.ts`.
  */
+/** Pools that never come back. Not "no reset time": a rolling day has none to name, yet refills. */
+const ONE_OFF_KINDS: ReadonlySet<LimitKind> = new Set(["talkOnce", "talkTrial"]);
+
 export function limitCopyKeys(kind: LimitKind, offer: LimitOffer): { fact: I18nKey; tail: I18nKey } {
   // "Don't want to wait?" is wrong for a pool that does not come back.
-  const neverResets = limitResetAt(kind) === null;
   return {
     fact: FACT_KEYS[kind],
-    tail: offer === "upgrade" && neverResets ? "web.limit.tail.upgradeOnce" : TAIL_KEYS[offer],
+    tail: offer === "upgrade" && ONE_OFF_KINDS.has(kind) ? "web.limit.tail.upgradeOnce" : TAIL_KEYS[offer],
   };
 }

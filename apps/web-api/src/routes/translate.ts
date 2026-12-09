@@ -284,9 +284,7 @@ async function answerFor(
         body: {
           code: "limit",
           reason: outcome.reason,
-          ...(await limitBody(services, user, outcome.reason === "daily_ceiling" ? "dailyCeiling" : "translations", {
-            resetAt: outcome.resetAt,
-          })),
+          ...(await limitBody(services, user, outcome.reason === "daily_ceiling" ? "dailyCeiling" : "translations")),
         },
       };
     case "needs_language":

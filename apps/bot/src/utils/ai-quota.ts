@@ -60,9 +60,7 @@ async function replyToRefusal(
 ): Promise<void> {
   if (decision.reason === "plan") {
     trackProductEvent(ctx, "limit.reached", callType === "translate" ? "translation" : "ai_credits");
-    await replyLimitReached(ctx, callType === "translate" ? "translations" : "aiCredits", lang, {
-      resetAt: decision.resetAt,
-    });
+    await replyLimitReached(ctx, callType === "translate" ? "translations" : "aiCredits", lang);
     return;
   }
   // Warn, not info: rare enough that every occurrence is worth a look.
@@ -79,7 +77,7 @@ async function replyToRefusal(
     "warn",
   );
   trackProductEvent(ctx, "limit.reached", "daily_ceiling");
-  await replyLimitReached(ctx, "dailyCeiling", lang, { resetAt: decision.resetAt });
+  await replyLimitReached(ctx, "dailyCeiling", lang);
 }
 
 /**

@@ -180,7 +180,7 @@ describe("web mentor chat", () => {
       await free.ledger.logTranslationRequest(free.userId, "[mentor]", null, [], 0);
     expect(await free.web.call(free.cookie, "POST", "/api/mentor/chat", { question: "Hi?" })).toEqual({
       status: 429,
-      body: { code: "mentor_limit", limit: 3, limitKind: "mentor", offer: "upgrade", resetAt: expect.any(String) },
+      body: { code: "mentor_limit", limit: 3, limitKind: "mentor", offer: "upgrade", resetAt: null },
     });
     expect(free.generateChat).not.toHaveBeenCalled();
 
@@ -196,7 +196,7 @@ describe("web mentor chat", () => {
       await plus.ledger.logTranslationRequest(plus.userId, "[mentor]", null, [], 0);
     expect(await plus.web.call(plus.cookie, "POST", "/api/mentor/chat", { question: "Hi?" })).toEqual({
       status: 429,
-      body: { code: "mentor_limit", limit: 30, limitKind: "mentor", offer: "gentle", resetAt: expect.any(String) },
+      body: { code: "mentor_limit", limit: 30, limitKind: "mentor", offer: "gentle", resetAt: null },
     });
     expect(plus.generateChat).not.toHaveBeenCalled();
   });
@@ -239,7 +239,7 @@ describe("web grammar check", () => {
         limit: 5,
         limitKind: "grammarCheck",
         offer: "upgrade",
-        resetAt: expect.any(String),
+        resetAt: null,
       },
     });
     expect(calls.filter((call) => call === "grammar")).toHaveLength(5);
