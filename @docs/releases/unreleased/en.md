@@ -173,3 +173,4 @@
 - Progress now shows what you have actually learned: every word sits on a stage — new, learning, known, long-term memory — and after each round of cards you see which words moved up.
 - On the site, when you ask where a word comes from, the page now scrolls straight to the answer instead of leaving it out of sight below the translation.
 - On your phone the greeting under the translate box is centred again.
+- On your phone, the keyboard now hides as soon as you send a word to translate, so the answer is right there to read.

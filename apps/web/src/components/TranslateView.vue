@@ -706,6 +706,8 @@ function cancelTranslation(): void {
 async function answer(value: string, choice: TranslateAnswer): Promise<void> {
   if (busy.value || value === "") return;
   busy.value = true;
+  // On a phone the keyboard goes as soon as the word is sent: it covers the answer, a question back or an error.
+  if (phone.value) composer.value?.el?.blur();
   const controller = new AbortController();
   inFlight = controller;
   const timer = setTimeout(() => controller.abort("timeout"), CLIENT_TIMEOUT_MS);
@@ -803,8 +805,8 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
     if (inFlight === controller) inFlight = null;
     busy.value = false;
     preview.value = null;
-    // Focusing the box again would raise the phone's keyboard over the card just brought into view.
-    if (!revealed) focusInput();
+    // Focusing the box again would raise the phone's keyboard over whatever came back; a tap on the box brings it.
+    if (!phone.value) focusInput();
   }
 }
 
