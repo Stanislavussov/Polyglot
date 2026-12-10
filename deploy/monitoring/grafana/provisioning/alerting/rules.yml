@@ -3,6 +3,11 @@ apiVersion: 1
 # Provisioned alert rules (Fable T12). The metrics already exist — these rules
 # turn them into notifications so a silent freeze (like the 429 incident) is
 # noticed. All route to the polyglot-telegram contact point.
+#
+# Every rule sets `execErrState: KeepLast`: the default (Error) pages with the
+# rule's own title when Grafana merely fails to evaluate it. A locked grafana.db
+# (SQLITE_BUSY, 2026-12-10) paged "Bot restart loop detected" while the bot ran
+# fine. KeepLast holds the last real verdict, so a true alert stays firing.
 groups:
   - orgId: 1
     name: polyglot-bot
@@ -18,6 +23,7 @@ groups:
         condition: C
         for: 2m
         noDataState: OK
+        execErrState: KeepLast
         labels:
           severity: critical
         annotations:
@@ -83,6 +89,7 @@ groups:
         condition: C
         for: 15m
         noDataState: OK
+        execErrState: KeepLast
         labels:
           severity: warning
         annotations:
@@ -130,6 +137,7 @@ groups:
         condition: C
         for: 0m
         noDataState: OK
+        execErrState: KeepLast
         labels:
           severity: critical
         annotations:
@@ -170,6 +178,7 @@ groups:
         condition: C
         for: 5m
         noDataState: OK
+        execErrState: KeepLast
         labels:
           severity: warning
         annotations:
@@ -216,6 +225,7 @@ groups:
         condition: C
         for: 5m
         noDataState: OK
+        execErrState: KeepLast
         labels:
           severity: warning
         annotations:
@@ -252,6 +262,7 @@ groups:
         condition: C
         for: 5m
         noDataState: OK
+        execErrState: KeepLast
         labels:
           severity: critical
         annotations:
@@ -294,6 +305,7 @@ groups:
         condition: C
         for: 5m
         noDataState: OK
+        execErrState: KeepLast
         labels:
           severity: critical
         annotations:
@@ -335,6 +347,7 @@ groups:
         condition: C
         for: 15m
         noDataState: OK
+        execErrState: KeepLast
         labels:
           severity: critical
         annotations:

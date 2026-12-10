@@ -41,6 +41,10 @@ services:
       - GF_USERS_ALLOW_SIGN_UP=false
       - GF_SERVER_ROOT_URL=https://grafana.polyglot.monster
       - GF_SERVER_ENFORCE_DOMAIN=false
+      # WAL lets the alert evaluator read grafana.db while another write is in
+      # flight; the default rollback journal locked it (SQLITE_BUSY) and failed
+      # rule evaluations on 2026-12-10.
+      - GF_DATABASE_WAL=true
       # Provisioned alert contact point (Fable T12). Set these to deliver firing
       # alerts to a Telegram channel. The `:-disabled` placeholder is deliberate:
       # Grafana treats an EMPTY telegram bottoken as a fatal provisioning error
