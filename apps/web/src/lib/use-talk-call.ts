@@ -188,7 +188,7 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
   }
 
   /** Call inside the tap that starts the call: the mic prompt and the audio unlock both need it. */
-  async function start(body: { topic: string | null; voice?: string }): Promise<void> {
+  async function start(body: { topic: string | null; voice?: string; lang?: string }): Promise<void> {
     player.unlock();
     mic = await startTalkMic();
     timer = setInterval(tick, TICK_MS);

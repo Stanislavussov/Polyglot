@@ -1020,6 +1020,7 @@
   "web.talk.locked": "Розмова поки не відкрита для вашого облікового запису.",
   "web.talk.topicLabel": "Про що поговоримо?",
   "web.talk.topicPlaceholder": "Про будь-що — або нехай обере наставник",
+  "web.talk.language": "Мова розмови",
   "web.talk.voice": "Голос",
   "web.talk.showMistakes": "Показувати помилки під час розмови",
   "web.talk.showMistakesHint": "Вимкніть, щоб побачити їх лише наприкінці.",

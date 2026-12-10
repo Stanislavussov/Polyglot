@@ -60,7 +60,13 @@ import { type CallTiming, useTalkCall } from "../lib/use-talk-call";
 import TalkTranscript from "./TalkTranscript.vue";
 import VoiceWave from "./VoiceWave.vue";
 
-const props = defineProps<{ timing: CallTiming; topic: string | null; voice?: string; showMistakes: boolean }>();
+const props = defineProps<{
+  timing: CallTiming;
+  topic: string | null;
+  voice?: string;
+  lang?: string;
+  showMistakes: boolean;
+}>();
 const emit = defineEmits<{ review: [detail: TalkDetail]; close: []; openHistory: []; micDenied: [] }>();
 
 const call = useTalkCall(props.timing, (detail) => emit("review", detail));
@@ -114,7 +120,11 @@ onMounted(async () => {
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   try {
-    await call.start({ topic: props.topic, ...(props.voice ? { voice: props.voice } : {}) });
+    await call.start({
+      topic: props.topic,
+      ...(props.voice ? { voice: props.voice } : {}),
+      ...(props.lang ? { lang: props.lang } : {}),
+    });
   } catch {
     emit("micDenied");
   }

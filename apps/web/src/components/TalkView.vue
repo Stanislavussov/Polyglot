@@ -12,6 +12,7 @@
       :timing="history.timing"
       :topic="topic.trim() || null"
       :voice="voice"
+      :lang="practiceLang"
       :show-mistakes="liveMistakes"
       @review="showReview"
       @close="backToSetup"
@@ -28,6 +29,14 @@
       <p v-if="noticeText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ noticeText }}</p>
 
       <form class="card space-y-5" @submit.prevent="begin">
+        <div v-if="langOptions.length > 1" class="space-y-2">
+          <label for="talk-lang" class="block text-base font-semibold">{{ t("web.talk.language") }}</label>
+          <AppSelect id="talk-lang" v-model="practiceLang" :options="langOptions" />
+        </div>
+        <p v-else-if="practiceLang" class="flex min-w-0 items-center gap-2 text-base">
+          <span class="font-semibold">{{ t("web.talk.language") }}</span>
+          <LangBadge :code="practiceLang" />
+        </p>
         <div class="space-y-2">
           <label for="talk-topic" class="block text-base font-semibold">{{ t("web.talk.topicLabel") }}</label>
           <input id="talk-topic" v-model="topic" class="field" maxlength="120" :placeholder="t('web.talk.topicPlaceholder')" />
@@ -82,8 +91,10 @@ import { ChevronRight, Mic } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { lang, t } from "../lib/i18n";
+import { languageName, settings } from "../lib/settings-store";
 import { type TalkDetail, type TalkHistory, talkApi } from "../lib/talk-api";
 import AppSelect from "./AppSelect.vue";
+import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TalkCall from "./TalkCall.vue";
@@ -110,6 +121,22 @@ function readLiveMistakes(): boolean {
     return true;
   }
 }
+
+const learningLangs = computed(() => settings.value?.learningLangs ?? []);
+const langOptions = computed(() =>
+  learningLangs.value.map((code) => ({ value: code, label: languageName(code), lang: code })),
+);
+const chosenLang = ref<string | undefined>(undefined);
+// Until the learner picks, the call continues in the language of their last talk.
+const practiceLang = computed<string | undefined>({
+  get: () => {
+    const candidates = [chosenLang.value, history.value?.items[0]?.lang, learningLangs.value[0]];
+    return candidates.find((code) => code !== undefined && learningLangs.value.includes(code));
+  },
+  set: (code) => {
+    chosenLang.value = code;
+  },
+});
 
 const voiceOptions = computed(() => (history.value?.voices ?? []).map((name) => ({ value: name, label: name })));
 const minutesText = computed(() => {

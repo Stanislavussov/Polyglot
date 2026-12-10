@@ -1020,6 +1020,7 @@
   "web.talk.locked": "Conversation isn't open for your account yet.",
   "web.talk.topicLabel": "What shall we talk about?",
   "web.talk.topicPlaceholder": "Anything — or leave it to the tutor",
+  "web.talk.language": "Language to practise",
   "web.talk.voice": "Voice",
   "web.talk.showMistakes": "Show my mistakes during the talk",
   "web.talk.showMistakesHint": "Turn it off to see them only at the end.",

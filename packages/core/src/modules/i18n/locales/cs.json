@@ -1020,6 +1020,7 @@
   "web.talk.locked": "Rozhovor zatím není pro váš účet dostupný.",
   "web.talk.topicLabel": "O čem si popovídáme?",
   "web.talk.topicPlaceholder": "O čemkoli — nebo to nechte na lektorovi",
+  "web.talk.language": "Jazyk rozhovoru",
   "web.talk.voice": "Hlas",
   "web.talk.showMistakes": "Ukazovat chyby během rozhovoru",
   "web.talk.showMistakesHint": "Vypněte, chcete-li je vidět až na konci.",

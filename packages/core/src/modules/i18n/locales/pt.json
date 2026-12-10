@@ -1020,6 +1020,7 @@
   "web.talk.locked": "A conversa ainda não está liberada para sua conta.",
   "web.talk.topicLabel": "Sobre o que vamos conversar?",
   "web.talk.topicPlaceholder": "Qualquer coisa — ou deixe o tutor escolher",
+  "web.talk.language": "Idioma da conversa",
   "web.talk.voice": "Voz",
   "web.talk.showMistakes": "Mostrar meus erros durante a conversa",
   "web.talk.showMistakesHint": "Desative para vê-los só no final.",

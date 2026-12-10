@@ -82,7 +82,7 @@ async function stream(path: string, body: BodyInit | null, contentType: string, 
 export const talkApi = {
   history: () => request<TalkHistory>("GET", "/conversations"),
   detail: (id: string) => request<TalkDetail>("GET", `/conversation/${id}`),
-  start: (body: { topic: string | null; voice?: string }, onEvent: (event: TalkEvent) => void) =>
+  start: (body: { topic: string | null; voice?: string; lang?: string }, onEvent: (event: TalkEvent) => void) =>
     stream("/conversation", JSON.stringify(body), "application/json", onEvent),
   turn: (id: string, wav: Blob, flags: { merge: boolean; final: boolean }, onEvent: (event: TalkEvent) => void) =>
     stream(

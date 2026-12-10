@@ -87,28 +87,29 @@ function scriptedAi(heard: string[]) {
   return { transcribe, generateChat, generateSpeech, generateObject } satisfies Partial<AIPort>;
 }
 
-async function setUp(audience: "tester" | "product", heard: string[] = []) {
+async function setUp(audience: "tester" | "product", heard: string[] = [], learningLangs = ["en"]) {
   const ai = scriptedAi(heard);
   const web = await createWebHarness({ ai });
   const telegramId = uniqueTelegramId();
   const userId = await arrangeOnboardedTranslator(telegramId, {
-    learningLangs: ["en"],
+    learningLangs,
     nativeLang: "ru",
     plan: "free",
   });
   if (audience === "tester") await userRepository.updateAudienceGroup(userId, "tester");
   const { cookie } = await web.login(telegramId);
 
-  const stream = async (url: string, payload?: Buffer) => {
+  const stream = async (url: string, payload?: Buffer | Record<string, unknown>) => {
+    const audio = Buffer.isBuffer(payload);
     const res = await web.app.inject({
       method: "POST",
       url,
       headers: {
         cookie,
         origin: WEB_ORIGIN,
-        ...(payload ? { "content-type": "audio/wav" } : { "content-type": "application/json" }),
+        "content-type": audio ? "audio/wav" : "application/json",
       },
-      payload: payload ?? "{}",
+      payload: audio ? payload : JSON.stringify(payload ?? {}),
     });
     const lines =
       res.statusCode === 200
@@ -131,6 +132,18 @@ describe("web live conversation", () => {
     expect(await stream("/api/conversation")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
     expect((await call("GET", "/api/mistakes")).status).toBe(403);
     expect(ai.generateChat).not.toHaveBeenCalled();
+  });
+
+  it("talks in the learning language the learner picked, and in their first one when the pick is not theirs", async () => {
+    const { userId, stream } = await setUp("tester", [], ["en", "de"]);
+
+    const picked = await stream("/api/conversation", { lang: "de" });
+    expect(picked.lines[0]).toMatchObject({ type: "session", lang: "de" });
+    const pickedId = String(picked.lines[0]!.id);
+    expect((await conversationRepository.getSession(pickedId, userId))?.lang).toBe("de");
+
+    const unknown = await stream("/api/conversation", { lang: "fr" });
+    expect(unknown.lines[0]).toMatchObject({ type: "session", lang: "en" });
   });
 
   it("runs a call end to end: opening, a corrected turn, a wait and its continuation, the review", async () => {

@@ -1020,6 +1020,7 @@
   "web.talk.locked": "La conversazione non è ancora disponibile per il tuo account.",
   "web.talk.topicLabel": "Di cosa parliamo?",
   "web.talk.topicPlaceholder": "Di tutto, o lascia scegliere al tutor",
+  "web.talk.language": "Lingua della conversazione",
   "web.talk.voice": "Voce",
   "web.talk.showMistakes": "Mostra i miei errori durante la conversazione",
   "web.talk.showMistakesHint": "Disattiva per vederli solo alla fine.",

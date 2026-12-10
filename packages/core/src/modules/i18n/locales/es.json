@@ -1020,6 +1020,7 @@
   "web.talk.locked": "La conversación aún no está abierta para tu cuenta.",
   "web.talk.topicLabel": "¿De qué hablamos?",
   "web.talk.topicPlaceholder": "De lo que sea, o deja que elija el tutor",
+  "web.talk.language": "Idioma de la conversación",
   "web.talk.voice": "Voz",
   "web.talk.showMistakes": "Mostrar mis errores durante la conversación",
   "web.talk.showMistakesHint": "Desactívalo para verlos solo al final.",

@@ -1020,6 +1020,7 @@
   "web.talk.locked": "Rozmowa nie jest jeszcze dostępna dla Twojego konta.",
   "web.talk.topicLabel": "O czym porozmawiamy?",
   "web.talk.topicPlaceholder": "O czymkolwiek — albo niech wybierze nauczyciel",
+  "web.talk.language": "Język rozmowy",
   "web.talk.voice": "Głos",
   "web.talk.showMistakes": "Pokazuj moje błędy w trakcie rozmowy",
   "web.talk.showMistakesHint": "Wyłącz, aby zobaczyć je dopiero na końcu.",

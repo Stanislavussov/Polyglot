@@ -1020,6 +1020,7 @@
   "web.talk.locked": "Das Gespräch ist für dein Konto noch nicht freigeschaltet.",
   "web.talk.topicLabel": "Worüber wollen wir reden?",
   "web.talk.topicPlaceholder": "Über alles – oder überlass es dem Tutor",
+  "web.talk.language": "Sprache für das Gespräch",
   "web.talk.voice": "Stimme",
   "web.talk.showMistakes": "Fehler während des Gesprächs zeigen",
   "web.talk.showMistakesHint": "Schalte es aus, um sie erst am Ende zu sehen.",
