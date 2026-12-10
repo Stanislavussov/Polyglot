@@ -24,6 +24,8 @@ export interface TalkHistory {
   remainingSec: number | null;
   limited: boolean;
   voices: string[];
+  /** Everyday situations the tutor can play; a session whose topic is one of them is named by it. */
+  scenes: string[];
   timing: { pauseMs: number; helpAfterMs: number; maxTurnSec: number };
   items: {
     id: string;

@@ -5,7 +5,9 @@ import { checkConversationMinutes, monthStartUtc, shouldWrapUp } from "./minutes
 import { answerMistake, RESOLVE_STREAK, recordMistakeAnswer } from "./mistake-review.js";
 import { keepLocatableIssues, type OralIssue } from "./oral-check.js";
 import { topMistakes, trimReview } from "./review.js";
+import { CONVERSATION_SCENES, isConversationScene } from "./scenes.js";
 import { estimateSpeechSec, splitSentences, stripStressMarks, wavDurationSec } from "./speech-text.js";
+import { buildTutorSystemPrompt } from "./tutor.prompt.js";
 import { sentenceAround, writtenMistakes } from "./written-mistakes.js";
 
 const learner = (plan: string, audienceGroup: "product" | "tester" = "product") => ({
@@ -240,5 +242,22 @@ describe("abandoned calls", () => {
     expect(isStaleSession({ status: "live", lastActivityAt: ago(STALE_SESSION_MS + 1) }, now)).toBe(true);
     expect(isStaleSession({ status: "live", lastActivityAt: ago(60_000) }, now)).toBe(false);
     expect(isStaleSession({ status: "reviewed", lastActivityAt: ago(STALE_SESSION_MS * 10) }, now)).toBe(false);
+  });
+});
+
+describe("tutor topic", () => {
+  const prompt = (topic: string | null) => buildTutorSystemPrompt({ lang: "en", nativeLang: "ru", topic });
+
+  it("casts the tutor in the role a picked situation needs", () => {
+    expect(prompt("interview")).toContain(CONVERSATION_SCENES.interview);
+  });
+
+  it("keeps a typed topic as the learner wrote it, and talks about their life without one", () => {
+    expect(prompt("my cat")).toContain("Topic the learner chose: my cat.");
+    expect(prompt(null)).toContain("No set topic");
+  });
+
+  it("does not take an inherited object key for a situation", () => {
+    expect(isConversationScene("toString")).toBe(false);
   });
 });

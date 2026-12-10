@@ -1,6 +1,7 @@
 import { PassThrough } from "node:stream";
 import {
   answerLastTurn,
+  CONVERSATION_SCENES,
   type ConversationContext,
   type ConversationDeps,
   type ConversationEmit,
@@ -310,6 +311,7 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
       remainingSec: setup.minutes.ok ? setup.minutes.remainingSec : 0,
       limited: !setup.minutes.ok,
       voices: setup.config.voices,
+      scenes: Object.keys(CONVERSATION_SCENES),
       timing: {
         pauseMs: setup.config.pauseMs,
         helpAfterMs: setup.config.helpAfterMs,

@@ -1,4 +1,5 @@
 import { getLanguageName } from "../i18n/language-registry.js";
+import { CONVERSATION_SCENES, isConversationScene } from "./scenes.js";
 
 export interface TutorPromptInput {
   /** The language the conversation is in (ISO 639-1). */
@@ -11,6 +12,14 @@ export interface TutorPromptInput {
 
 /** Languages with free stress, where a mark on an ambiguous word helps both the learner and the voice. */
 const STRESS_MARKED_LANGS = new Set(["ru", "uk"]);
+
+function topicLine(topic: string | null): string {
+  if (isConversationScene(topic)) {
+    return `The learner chose to practise a situation. ${CONVERSATION_SCENES[topic]} Stay in it, but follow the learner if they move on.`;
+  }
+  if (topic) return `Topic the learner chose: ${topic}. Stay near it, but follow the learner if they move on.`;
+  return "No set topic: talk about the learner's life, plans and interests.";
+}
 
 // Every rule here serves the voice or the learner: the reply is read aloud by a TTS, which
 // intones by punctuation and reads markdown or emoji literally; a learner needs short turns
@@ -25,7 +34,7 @@ export function buildTutorSystemPrompt(input: TutorPromptInput): string {
   return `You are a warm, curious conversation partner helping a learner practise speaking ${language}. You talk in a live voice call.
 
 The learner: native ${native}, level ${level} in ${language}.
-${input.topic ? `Topic the learner chose: ${input.topic}. Stay near it, but follow the learner if they move on.` : "No set topic: talk about the learner's life, plans and interests."}
+${topicLine(input.topic)}
 
 How you speak:
 - Only ${language}. If the learner asks how to say a word, give it in ${language} and its meaning in ${native} in a few words, then carry on.

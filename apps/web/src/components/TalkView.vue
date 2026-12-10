@@ -10,9 +10,8 @@
     <TalkCall
       v-else-if="stage === 'call'"
       :timing="history.timing"
-      :topic="topic.trim() || null"
-      :voice="voice"
       :lang="practiceLang"
+      :topic="scene"
       :show-mistakes="liveMistakes"
       @review="showReview"
       @close="backToSetup"
@@ -25,32 +24,24 @@
     </template>
 
     <template v-else>
-      <p class="text-base text-ink-muted">{{ t("web.talk.intro") }}</p>
       <p v-if="noticeText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ noticeText }}</p>
 
       <form class="card space-y-5" @submit.prevent="begin">
-        <div v-if="langOptions.length > 1" class="space-y-2">
-          <label for="talk-lang" class="block text-base font-semibold">{{ t("web.talk.language") }}</label>
+        <div v-if="langOptions.length > 1">
+          <label for="talk-lang" class="sr-only">{{ t("web.talk.language") }}</label>
           <AppSelect id="talk-lang" v-model="practiceLang" :options="langOptions" />
         </div>
-        <p v-else-if="practiceLang" class="flex min-w-0 items-center gap-2 text-base">
-          <span class="font-semibold">{{ t("web.talk.language") }}</span>
-          <LangBadge :code="practiceLang" />
-        </p>
-        <div class="space-y-2">
-          <label for="talk-topic" class="block text-base font-semibold">{{ t("web.talk.topicLabel") }}</label>
-          <input id="talk-topic" v-model="topic" class="field" maxlength="120" :placeholder="t('web.talk.topicPlaceholder')" />
-        </div>
-        <div v-if="voiceOptions.length > 1" class="space-y-2">
-          <label for="talk-voice" class="block text-base font-semibold">{{ t("web.talk.voice") }}</label>
-          <AppSelect id="talk-voice" v-model="voice" :options="voiceOptions" />
-        </div>
-        <label class="flex min-h-11 items-start gap-3">
-          <input v-model="liveMistakes" type="checkbox" class="mt-1 size-5 shrink-0 accent-primary" />
-          <span class="min-w-0">
-            <span class="block text-base">{{ t("web.talk.showMistakes") }}</span>
-            <span class="block text-sm text-ink-muted">{{ t("web.talk.showMistakesHint") }}</span>
-          </span>
+        <fieldset v-if="history.scenes.length > 0" class="space-y-2">
+          <legend class="mb-2 text-sm text-ink-muted">{{ t("web.talk.sceneLegend") }}</legend>
+          <div class="flex flex-wrap gap-2">
+            <ToggleChip v-for="id in history.scenes" :key="id" :pressed="scene === id" @click="scene = scene === id ? null : id">
+              {{ sceneLabel(id) }}
+            </ToggleChip>
+          </div>
+        </fieldset>
+        <label class="flex min-h-11 items-center gap-3">
+          <input v-model="liveMistakes" type="checkbox" class="size-5 shrink-0 accent-primary" />
+          <span class="min-w-0 text-base">{{ t("web.talk.showMistakes") }}</span>
         </label>
         <div class="flex flex-wrap items-center gap-3">
           <button type="submit" class="btn-primary" :disabled="history.limited">
@@ -73,10 +64,9 @@
             >
               <LangFlag :code="item.lang" class="shrink-0" />
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-base font-semibold">{{ item.topic || t("web.talk.untitled") }}</span>
-                <span class="block text-sm text-ink-muted">{{ formatDate(item.startedAt) }}</span>
+                <span class="block truncate text-base font-semibold">{{ item.topic ? topicLabel(item.topic) : formatDate(item.startedAt) }}</span>
+                <span v-if="historyDetail(item)" class="block text-sm text-ink-muted">{{ historyDetail(item) }}</span>
               </span>
-              <span v-if="item.mistakeCount > 0" class="shrink-0 text-sm text-ink-muted">{{ t("web.talk.historyMistakes", { count: item.mistakeCount }) }}</span>
               <ChevronRight class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
             </button>
           </li>
@@ -94,11 +84,11 @@ import { lang, t } from "../lib/i18n";
 import { languageName, settings } from "../lib/settings-store";
 import { type TalkDetail, type TalkHistory, talkApi } from "../lib/talk-api";
 import AppSelect from "./AppSelect.vue";
-import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TalkCall from "./TalkCall.vue";
 import TalkReview from "./TalkReview.vue";
+import ToggleChip from "./ToggleChip.vue";
 
 const LIVE_MISTAKES_KEY = "talk.liveMistakes";
 
@@ -107,8 +97,6 @@ const locked = ref(false);
 const loadFailed = ref(false);
 const stage = ref<"setup" | "call" | "review">("setup");
 const detail = ref<TalkDetail | null>(null);
-const topic = ref("");
-const voice = ref<string | undefined>(undefined);
 const liveMistakes = ref(readLiveMistakes());
 const noticeText = ref<string | null>(null);
 const opening = ref<string | null>(null);
@@ -120,6 +108,26 @@ function readLiveMistakes(): boolean {
   } catch {
     return true;
   }
+}
+
+// None picked is a free talk: the topic is a suggestion, never a step to get through.
+const scene = ref<string | null>(null);
+
+function sceneLabel(id: string): string {
+  return t(`web.talk.scene.${id}`);
+}
+
+function historyDetail(item: TalkHistory["items"][number]): string {
+  const parts = [
+    item.topic ? formatDate(item.startedAt) : null,
+    item.mistakeCount > 0 ? t("web.talk.historyMistakes", { count: item.mistakeCount }) : null,
+  ];
+  return parts.filter(Boolean).join(" · ");
+}
+
+// Older calls may carry a typed topic, shown as written.
+function topicLabel(topic: string): string {
+  return history.value?.scenes.includes(topic) ? sceneLabel(topic) : topic;
 }
 
 const learningLangs = computed(() => settings.value?.learningLangs ?? []);
@@ -138,7 +146,6 @@ const practiceLang = computed<string | undefined>({
   },
 });
 
-const voiceOptions = computed(() => (history.value?.voices ?? []).map((name) => ({ value: name, label: name })));
 const minutesText = computed(() => {
   const left = history.value?.remainingSec;
   if (left === undefined || left === null) return null;
@@ -152,7 +159,6 @@ function formatDate(iso: string): string {
 async function load(): Promise<void> {
   try {
     history.value = await talkApi.history();
-    voice.value ??= history.value.voices[0];
     if (history.value.limited) noticeText.value = t("web.talk.limitReached");
   } catch (err) {
     if (err instanceof ApiError && err.code === "feature_locked") locked.value = true;

@@ -10,7 +10,7 @@
  * - a grammar check's mistakes land in the same list.
  */
 import { conversationRepository, learningMistakeRepository, userRepository } from "@polyglot/adapter-db";
-import type { AIPort } from "@polyglot/core";
+import { type AIPort, CONVERSATION_SCENES } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
@@ -144,6 +144,19 @@ describe("web live conversation", () => {
 
     const unknown = await stream("/api/conversation", { lang: "fr" });
     expect(unknown.lines[0]).toMatchObject({ type: "session", lang: "en" });
+  });
+
+  it("plays the everyday situation the learner picked, and names it in the history", async () => {
+    const { ai, userId, stream, call } = await setUp("tester");
+
+    const opened = await stream("/api/conversation", { topic: "interview" });
+    const sessionId = String(opened.lines[0]!.id);
+    expect(JSON.stringify(ai.generateChat.mock.calls[0])).toContain(CONVERSATION_SCENES.interview);
+    expect((await conversationRepository.getSession(sessionId, userId))?.topic).toBe("interview");
+
+    const history = (await call("GET", "/api/conversations")).body as { scenes: string[]; items: { topic: string }[] };
+    expect(history.scenes).toContain("interview");
+    expect(history.items[0]?.topic).toBe("interview");
   });
 
   it("runs a call end to end: opening, a corrected turn, a wait and its continuation, the review", async () => {

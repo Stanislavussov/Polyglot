@@ -255,6 +255,7 @@ export {
 } from "./modules/conversation/mistake-review.js";
 export { ORAL_ISSUE_CATEGORIES } from "./modules/conversation/oral-check.js";
 export { topMistakes } from "./modules/conversation/review.js";
+export { CONVERSATION_SCENES, type ConversationScene } from "./modules/conversation/scenes.js";
 export {
   estimateSpeechSec,
   splitSentences,

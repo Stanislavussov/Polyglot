@@ -45,20 +45,15 @@
         <section class="space-y-3">
           <h2 class="text-2xl font-semibold">{{ t(resolved ? "web.mistakes.fixed" : "web.mistakes.open") }}</h2>
           <div class="flex flex-wrap gap-2" role="group" :aria-label="t('web.mistakes.filter')">
-            <button
+            <ToggleChip
               v-for="option in sourceOptions"
               :key="option.key"
-              type="button"
-              class="btn-secondary"
-              :aria-pressed="source === option.value"
-              :class="source === option.value ? '!bg-primary-soft !text-primary-soft-fg' : ''"
+              :pressed="source === option.value"
               @click="setSource(option.value)"
             >
-              <Check v-if="source === option.value" class="size-4" aria-hidden="true" />{{ t(option.key) }}
-            </button>
-            <button type="button" class="btn-secondary" :aria-pressed="resolved" @click="toggleResolved">
-              <Check v-if="resolved" class="size-4" aria-hidden="true" />{{ t("web.mistakes.fixed") }}
-            </button>
+              {{ t(option.key) }}
+            </ToggleChip>
+            <ToggleChip :pressed="resolved" @click="toggleResolved">{{ t("web.mistakes.fixed") }}</ToggleChip>
           </div>
           <p v-if="items.length === 0" class="text-ink-muted">{{ t("web.mistakes.noneHere") }}</p>
           <ul v-else class="space-y-3">
@@ -81,13 +76,14 @@
 </template>
 
 <script setup lang="ts">
-import { Check, Dumbbell } from "lucide-vue-next";
+import { Dumbbell } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
 import { type MistakeCard, type MistakesPage, talkApi } from "../lib/talk-api";
 import MistakePractice from "./MistakePractice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import ToggleChip from "./ToggleChip.vue";
 
 type Source = "conversation" | "grammar_check" | undefined;
 

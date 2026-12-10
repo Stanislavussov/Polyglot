@@ -5,7 +5,6 @@
       <p v-if="minutesText" class="shrink-0 text-sm text-ink-muted">{{ minutesText }}</p>
     </div>
 
-    <p v-if="call.phase.value === 'thinking'" class="text-sm text-ink-muted">{{ t("web.talk.thinkingHint") }}</p>
     <p v-if="failedText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failedText }}</p>
 
     <TalkTranscript :lines="call.lines.value" :show-mistakes="showMistakes" :pending="call.pending.value" aria-live="polite" />
@@ -62,9 +61,8 @@ import VoiceWave from "./VoiceWave.vue";
 
 const props = defineProps<{
   timing: CallTiming;
-  topic: string | null;
-  voice?: string;
   lang?: string;
+  topic: string | null;
   showMistakes: boolean;
 }>();
 const emit = defineEmits<{ review: [detail: TalkDetail]; close: []; openHistory: []; micDenied: [] }>();
@@ -122,7 +120,6 @@ onMounted(async () => {
   try {
     await call.start({
       topic: props.topic,
-      ...(props.voice ? { voice: props.voice } : {}),
       ...(props.lang ? { lang: props.lang } : {}),
     });
   } catch {
