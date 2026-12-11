@@ -17,7 +17,11 @@ export function loudness(samples: Float32Array): number {
   return Math.min(1, Math.sqrt(Math.sqrt(sum / samples.length)) * 1.6);
 }
 
-function downsample(chunks: Float32Array[], from: number): Int16Array {
+/**
+ * Averages each output sample over the input samples it stands for: picking one in three let
+ * hiss above 8 kHz fold back into the voice band, which the transcriber hears as noise.
+ */
+export function downsample(chunks: Float32Array[], from: number): Int16Array {
   const all = new Float32Array(chunks.reduce((sum, c) => sum + c.length, 0));
   let at = 0;
   for (const chunk of chunks) {
@@ -27,7 +31,11 @@ function downsample(chunks: Float32Array[], from: number): Int16Array {
   const ratio = from / TARGET_RATE;
   const out = new Int16Array(Math.floor(all.length / ratio));
   for (let i = 0; i < out.length; i++) {
-    const sample = Math.max(-1, Math.min(1, all[Math.floor(i * ratio)] ?? 0));
+    const start = Math.floor(i * ratio);
+    const end = Math.max(start + 1, Math.min(all.length, Math.floor((i + 1) * ratio)));
+    let sum = 0;
+    for (let j = start; j < end; j++) sum += all[j] ?? 0;
+    const sample = Math.max(-1, Math.min(1, sum / (end - start)));
     out[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
   }
   return out;

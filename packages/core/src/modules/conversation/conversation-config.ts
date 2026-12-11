@@ -5,17 +5,20 @@ import type { ConversationConfig } from "../../ports/settings.port.js";
  * settings service: the TTS/STT defaults are duplicated "byte-identical" in two files, and
  * this feature does not need a second place to drift.
  *
- * Models start on what production already runs: Whisper large-v3 is the only transcriber
- * that handled Kazakh in the Task 80 probe, and grok-voice/eve is the live pronunciation
- * voice. The voice benchmark (apps/voice-benchmark) decides the switch to a better voice.
+ * Scribe v2 and Eleven v4 Turbo replaced Whisper and grok-voice after testers found Whisper
+ * mishearing accented speech and the grok voice flat (2026-12). The old pair stays as the
+ * fallback: Whisper large-v3 is the only transcriber that handled Kazakh in the Task 80 probe.
  */
 export const DEFAULT_CONVERSATION_CONFIG: ConversationConfig = {
-  sttModelId: "openai/whisper-large-v3",
+  sttModelId: "elevenlabs/scribe-v2",
+  sttFallbackModelId: "openai/whisper-large-v3",
   chatModelId: "",
   checkModelId: "google/gemini-3.1-flash-lite",
   reviewModelId: "",
-  ttsModelId: "x-ai/grok-voice-tts-1.0",
-  voices: ["eve"],
+  ttsModelId: "elevenlabs/eleven-v4-turbo",
+  voices: ["sarah"],
+  ttsFallbackModelId: "x-ai/grok-voice-tts-1.0",
+  ttsFallbackVoice: "eve",
   ttsStressMarks: false,
   pauseMs: 700,
   helpAfterMs: 8000,

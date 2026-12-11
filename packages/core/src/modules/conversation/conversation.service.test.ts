@@ -190,6 +190,24 @@ describe("takeLearnerTurn", () => {
     expect(t.events[0]).toMatchObject({ type: "heard", text: "Hello." });
   });
 
+  it("hears the learner with the proven transcriber when the chosen one fails", async () => {
+    const t = setup();
+    t.ctx.config = { ...DEFAULT_CONVERSATION_CONFIG, sttModelId: "new/stt", sttFallbackModelId: "proven/stt" };
+    vi.mocked(t.ai.transcribe)
+      .mockRejectedValueOnce(new Error("404 no such model"))
+      .mockRejectedValueOnce(new Error("404 no such model"))
+      .mockResolvedValueOnce({ text: "Hello.", seconds: 1, costUsd: null, generationId: null });
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+
+    expect(vi.mocked(t.ai.transcribe).mock.calls.map(([request]) => request.modelId)).toEqual([
+      "new/stt",
+      "new/stt",
+      "proven/stt",
+    ]);
+    expect(vi.mocked(t.ai.transcribe).mock.calls[2]?.[0]).toMatchObject({ language: "en" });
+    expect(t.events[0]).toMatchObject({ type: "heard", text: "Hello." });
+  });
+
   it("waits without calling any model when the phrase stops on a connector", async () => {
     const t = setup({ heard: "Yesterday I went to the cinema and" });
     await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
@@ -274,6 +292,36 @@ describe("takeLearnerTurn", () => {
     const messages = vi.mocked(t.ai.generateChat).mock.calls[0]?.[0] ?? [];
     expect(messages.at(-1)?.content).toContain("say goodbye");
     expect(t.events.at(-1)).toMatchObject({ type: "done", wrapUp: true, remainingSec: 13 });
+  });
+
+  it("speaks with the proven voice when the chosen voice fails", async () => {
+    const t = setup();
+    t.ctx.config = {
+      ...DEFAULT_CONVERSATION_CONFIG,
+      ttsModelId: "new/tts",
+      voices: ["nova"],
+      ttsFallbackModelId: "proven/tts",
+      ttsFallbackVoice: "eve",
+    };
+    vi.mocked(t.ai.generateSpeech).mockImplementation(async ({ text, modelId }) => {
+      if (modelId === "new/tts") throw new Error("404 no such voice");
+      return { bytes: new TextEncoder().encode(text), generationId: null };
+    });
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+
+    expect(t.events.find((e) => e.type === "say")).toMatchObject({ audio: expect.any(Uint8Array) });
+    expect(vi.mocked(t.ai.generateSpeech).mock.calls.at(-1)?.[0]).toMatchObject({
+      modelId: "proven/tts",
+      voice: "eve",
+    });
+  });
+
+  it("speaks a call that started with a retired voice in today's voice", async () => {
+    const t = setup();
+    t.ctx.session = { ...t.ctx.session, voice: "retired" };
+    t.ctx.config = { ...DEFAULT_CONVERSATION_CONFIG, ttsModelId: "new/tts", voices: ["nova"] };
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    expect(vi.mocked(t.ai.generateSpeech).mock.calls[0]?.[0]).toMatchObject({ modelId: "new/tts", voice: "nova" });
   });
 
   it("still shows the reply as text when the voice fails", async () => {

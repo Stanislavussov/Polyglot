@@ -174,3 +174,4 @@
 - On the site, when you ask where a word comes from, the page now scrolls straight to the answer instead of leaving it out of sight below the translation.
 - On your phone the greeting under the translate box is centred again.
 - On your phone, the keyboard now hides as soon as you send a word to translate, so the answer is right there to read.
+- Speaking to the site instead of typing now comes through clearer, so your words are heard right more often.

@@ -122,16 +122,25 @@ async function generateReply(deps: ConversationDeps, ctx: ConversationContext, c
 
 /** Voices each sentence as soon as it is ready, in order; a failed sentence still shows as text. */
 async function speak(deps: ConversationDeps, ctx: ConversationContext, turnId: number, text: string, emit: Emit) {
-  const sentences = splitSentences(text);
-  const clips = sentences.map((sentence) =>
+  const { config } = ctx;
+  // A call opened before the voice list changed still names the old voice, which the new model rejects.
+  const voice = config.voices.includes(ctx.session.voice) ? ctx.session.voice : (config.voices[0] ?? ctx.session.voice);
+  const voiced = (sentence: string, modelId: string, as: string) =>
     deps.ai
       .generateSpeech({
-        text: ctx.config.ttsStressMarks ? sentence : stripStressMarks(sentence),
-        modelId: ctx.config.ttsModelId,
-        voice: ctx.session.voice,
+        text: config.ttsStressMarks ? sentence : stripStressMarks(sentence),
+        modelId,
+        voice: as,
         userId: ctx.userId,
       })
-      .then((speech) => speech.bytes)
+      .then((speech) => speech.bytes);
+  const sentences = splitSentences(text);
+  const clips = sentences.map((sentence) =>
+    voiced(sentence, config.ttsModelId, voice)
+      .catch((err: unknown) => {
+        if (!config.ttsFallbackModelId) throw err;
+        return voiced(sentence, config.ttsFallbackModelId, config.ttsFallbackVoice);
+      })
       .catch(() => null),
   );
   for (const [index, sentence] of sentences.entries()) {
@@ -286,7 +295,15 @@ async function transcribe(deps: ConversationDeps, ctx: ConversationContext, audi
     return (await deps.ai.transcribe({ ...request, prompt: VERBATIM_TRANSCRIPTION_PROMPT })).text.trim();
   } catch {
     // Not every transcriber on OpenRouter takes a prompt; a plain transcript beats a dead call.
+  }
+  try {
     return (await deps.ai.transcribe(request)).text.trim();
+  } catch (err) {
+    const fallback = ctx.config.sttFallbackModelId;
+    if (!fallback || fallback === request.modelId) throw err;
+    return (
+      await deps.ai.transcribe({ ...request, modelId: fallback, prompt: VERBATIM_TRANSCRIPTION_PROMPT })
+    ).text.trim();
   }
 }
 

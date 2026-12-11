@@ -142,6 +142,8 @@ export interface MentorConfig {
 export interface ConversationConfig {
   /** Transcribes the learner's turn; must keep their mistakes (see the voice benchmark). */
   sttModelId: string;
+  /** Tried when sttModelId fails, so a rejected slug degrades the call instead of ending it. Empty = none. */
+  sttFallbackModelId: string;
   /** The tutor's replies. Empty = the mentor model chain. */
   chatModelId: string;
   /** End-of-turn check and the live mistake check: cheap and fast. */
@@ -151,6 +153,9 @@ export interface ConversationConfig {
   ttsModelId: string;
   /** Voices the learner can pick from; the first is the default. */
   voices: string[];
+  /** Voiced with this model and voice when ttsModelId fails. Empty model = none. */
+  ttsFallbackModelId: string;
+  ttsFallbackVoice: string;
   /** Send U+0301 stress marks to the TTS. Off until the benchmark shows the voice obeys them. */
   ttsStressMarks: boolean;
   /** Silence after which the browser sends what it has, for the end-of-turn check. */
