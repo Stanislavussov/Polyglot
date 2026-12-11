@@ -29,7 +29,7 @@
     <div class="space-y-2 border-t border-line pt-4" aria-hidden="true">
       <div class="skeleton h-3.5 w-24 rounded" />
       <div class="skeleton h-7 w-1/2 max-w-56 rounded-lg" />
-      <div class="space-y-2 border-l-2 border-line pl-3 pt-1">
+      <div class="space-y-2 border-l-4 border-line pl-3 pt-1">
         <div class="skeleton h-3.5 w-5/6 rounded" />
         <div class="skeleton h-3.5 w-2/3 rounded" />
       </div>

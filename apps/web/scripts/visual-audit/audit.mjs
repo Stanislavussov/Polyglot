@@ -9,6 +9,7 @@
  * Every page x viewport (390, 820, 1180, 1440) x theme x word length (short, extreme). Each shot is taken on a
  * repeat visit (caches warm, as most pages open) and the checks catch what a screenshot hides:
  * horizontal scroll, layout shift while loading (CLS, first and repeat visit), font sizes off the type scale,
+ * WCAG AA contrast of every text and of the edge of every control that only its border outlines,
  * fonts other than the two families, and — on Translate — whether the text box moves when the mode changes.
  *
  * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=long UI=ru WORKERS=4 OUT=dir PORT=4399.
@@ -119,6 +120,68 @@ function pageChecks() {
   return result;
 }
 
+// Runs in the page: WCAG AA for every visible text (4.5:1, 3:1 when large) and 3:1 for the edge of a control whose
+// fill matches what it sits on, so only its border shows where it is (1.4.11). Backgrounds are composited up the tree;
+// background images (gradients, washes) are ignored, so a text over a wash is checked against the colour beneath it.
+function contrastChecks() {
+  const parse = (c) => {
+    const m = c.match(/rgba?\(([^)]+)\)/);
+    if (!m) return null;
+    const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+    return [p[0], p[1], p[2], p[3] ?? 1];
+  };
+  const over = (f, b) => [0, 1, 2].map((i) => f[i] * f[3] + b[i] * (1 - f[3])).concat(1);
+  const lum = (c) => {
+    const v = c.slice(0, 3).map((x) => ((x /= 255) <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  };
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const backdrop = (el) => {
+    const layers = [];
+    for (let e = el; e; e = e.parentElement) {
+      const c = parse(getComputedStyle(e).backgroundColor);
+      if (c && c[3] > 0) layers.push(c);
+      if (c && c[3] >= 1) break;
+    }
+    let base = [255, 255, 255, 1];
+    for (const layer of layers.reverse()) base = over(layer, base);
+    return base;
+  };
+  // Disabled and dimmed controls are exempt from 1.4.3 and 1.4.11.
+  const skipped = (el) => {
+    for (let e = el; e; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) < 0.9) return true;
+      if (e.matches("[aria-hidden=true], .sr-only, [disabled], [aria-disabled=true], .skeleton, .skeleton-on-muted")) return true;
+    }
+    const box = el.getBoundingClientRect();
+    return box.width < 2 || box.height < 2;
+  };
+  const failures = [];
+  for (const el of document.querySelectorAll("body *")) {
+    if (el.closest("svg") || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || skipped(el)) continue;
+    const style = getComputedStyle(el);
+    const bg = backdrop(el);
+    const r = ratio(over(parse(style.color), bg), bg);
+    const size = parseFloat(style.fontSize);
+    const need = size >= 24 || (Number(style.fontWeight) >= 700 && size >= 18.66) ? 3 : 4.5;
+    if (r < need) failures.push(`text ${r.toFixed(2)}<${need} "${el.textContent.trim().slice(0, 30)}"`);
+  }
+  const controls = "input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea, select, button, [role=combobox], a.btn-secondary, .choice";
+  for (const el of document.querySelectorAll(controls)) {
+    const style = getComputedStyle(el);
+    if (skipped(el) || !parseFloat(style.borderTopWidth)) continue;
+    const behind = backdrop(el.parentElement);
+    const own = parse(style.backgroundColor);
+    const fill = own && own[3] > 0 ? over(own, behind) : behind;
+    if (ratio(fill, behind) >= 3) continue;
+    const r = ratio(over(parse(style.borderTopColor), behind), behind);
+    const name = (el.getAttribute("aria-label") || el.textContent || el.getAttribute("placeholder") || el.tagName).trim();
+    if (r < 3) failures.push(`edge ${r.toFixed(2)}<3 "${name.slice(0, 30)}"`);
+  }
+  return [...new Set(failures)];
+}
+
 function watchShifts() {
   window.__cls = 0;
   window.__shifts = [];
@@ -195,6 +258,7 @@ async function audit() {
         await page.reload();
         await settle(page);
         const entry = { tag, name, view, theme, length, firstCls: first.cls, ...(await page.evaluate(pageChecks)) };
+        entry.contrast = await page.evaluate(contrastChecks);
         await shot("");
         if (name === "translate") {
           await page.fill("#translate-input", "Hund");
@@ -202,6 +266,7 @@ async function audit() {
           await page.waitForSelector("article.card", { timeout: 8000 });
           await page.waitForTimeout(1500);
           entry.card = await page.evaluate(pageChecks);
+          entry.contrast.push(...(await page.evaluate(contrastChecks)));
           await shot("card");
           entry.modeBoxTops = await modeDrift(page, shot);
         }
@@ -238,6 +303,7 @@ function summarize(report) {
     // Google's "good" CLS is 0.1; a warm repeat visit should be far below it.
     if (entry.cls > 0.02) problems.push(`${entry.tag}: layout shift on a repeat visit ${entry.cls} ${JSON.stringify(entry.shifts)}`);
     if (entry.firstCls > 0.1) problems.push(`${entry.tag}: layout shift on a first visit ${entry.firstCls}`);
+    for (const failure of new Set(entry.contrast)) problems.push(`${entry.tag}: contrast below WCAG AA, ${failure}`);
     if (entry.modeBoxTops) {
       const [, mentor, grammar] = entry.modeBoxTops;
       if (mentor !== grammar) problems.push(`${entry.tag}: the text box moves between modes ${entry.modeBoxTops.join(" → ")}`);

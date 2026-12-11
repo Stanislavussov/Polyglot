@@ -13,7 +13,7 @@
           :is="index === 0 ? 'div' : 'button'"
           v-bind="index === 0 ? { 'aria-current': 'true' } : { type: 'button', disabled }"
           :class="[
-            'flex min-h-11 w-full items-start gap-3 rounded-2xl border-2 px-4 py-3 text-left',
+            'flex min-h-11 w-full items-start gap-3 rounded-2xl border px-4 py-3 text-left',
             index === 0
               ? 'border-primary bg-primary-soft'
               : 'border-line transition-colors hover:border-primary hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-60',
@@ -22,7 +22,7 @@
         >
           <span
             :class="[
-              'mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2',
+              'mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border',
               index === 0 ? 'border-primary bg-primary text-primary-fg' : 'border-line',
             ]"
             aria-hidden="true"

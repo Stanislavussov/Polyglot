@@ -1,6 +1,6 @@
 <template>
   <ul v-if="examples.length > 0" class="space-y-2.5 text-base">
-    <li v-for="example in examples" :key="example.target" class="border-l-2 border-line pl-3" :class="{ 'stream-in': stream }">
+    <li v-for="example in examples" :key="example.target" class="border-l-4 border-line pl-3" :class="{ 'stream-in': stream }">
       <p class="font-medium"><StreamText v-if="stream" :text="example.target" /><template v-else>{{ example.target }}</template></p>
       <p v-if="example.native" class="text-ink-muted"><StreamText v-if="stream" :text="example.native" /><template v-else>{{ example.native }}</template></p>
     </li>

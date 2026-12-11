@@ -175,3 +175,7 @@
 - On your phone the greeting under the translate box is centred again.
 - On your phone, the keyboard now hides as soon as you send a word to translate, so the answer is right there to read.
 - Speaking to the site instead of typing now comes through clearer, so your words are heard right more often.
+- Cards, text boxes and buttons on the site now have bolder outlines, so everything is easier to tell apart — especially in the dark theme.
+- The site has more depth now: buttons and cards stand out with shadows and a soft sheen, on a calmer grey background that turns closer to black in the dark theme.
+- The site and its icon are now a bright, clear blue instead of teal, and the outlines of buttons and boxes are easier to see.
+- Buttons and the options you tick are now one tidy shape — solid colour and softer square corners — so every screen looks like part of the same app.

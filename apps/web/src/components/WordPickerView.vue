@@ -16,7 +16,7 @@
       </div>
       <ul class="grid gap-3 sm:grid-cols-2">
         <li v-for="preset in shownPresets" :key="preset.id">
-          <button type="button" class="card flex min-h-16 w-full items-center gap-3 text-left text-xl font-semibold hover:bg-surface-muted" @click="generate(preset.id)">
+          <button type="button" class="card flex min-h-16 border-control-line w-full items-center gap-3 text-left text-xl font-semibold hover:bg-surface-muted" @click="generate(preset.id)">
             <span class="text-2xl" aria-hidden="true">{{ preset.emoji }}</span>{{ preset.title }}
           </button>
         </li>
