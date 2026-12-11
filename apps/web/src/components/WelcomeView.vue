@@ -134,9 +134,9 @@ const heading = ref<HTMLElement | null>(null);
 const current = computed(() => stepNumber(step.value));
 const learnable = computed(() => settings.value?.languages.filter((l) => l.code !== settings.value?.nativeLang) ?? []);
 
-const choiceClass = (selected: boolean): string[] => [
-  "flex min-h-12 w-full items-center gap-2.5 rounded-2xl border py-2 pl-3 pr-2 text-left text-base font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
-  selected ? "border-primary bg-primary-soft text-primary-soft-fg" : "border-line bg-surface hover:border-ring",
+const choiceClass = (selected: boolean): (string | false)[] => [
+  "choice min-h-12 w-full gap-2.5 pl-3 pr-2 text-base font-medium disabled:cursor-not-allowed disabled:opacity-60",
+  selected && "choice-on",
 ];
 
 const interfaceFor = (code: string): string =>

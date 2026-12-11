@@ -50,20 +50,21 @@
   }
 
   .card {
-    @apply rounded-3xl border border-line bg-surface p-4 shadow-card sm:p-6;
+    @apply rounded-3xl border border-b-4 border-line bg-surface bg-surface-sheen p-4 shadow-card sm:p-6;
   }
 
+  /* The 2px border and 4px foot add 6px, so py-2 keeps a one-line button at 44px; a taller one moved the Translate box between modes. */
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2 text-sm font-bold transition duration-200 hover:-translate-y-0.5 disabled:hover:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 py-2 text-sm font-bold transition duration-200 hover:-translate-y-0.5 disabled:hover:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-primary {
     /* Solid pale fill when disabled: the phone button floats over the page, so opacity let the text behind it show through. */
-    @apply btn bg-primary text-primary-fg shadow-primary hover:bg-primary-hover disabled:shadow-none disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:opacity-100;
+    @apply btn border border-b-4 border-primary-edge bg-primary text-primary-fg shadow-primary disabled:border-primary-off hover:bg-primary-hover active:translate-y-0.5 active:shadow-none disabled:shadow-none disabled:bg-primary-off disabled:text-primary-fg disabled:opacity-100;
   }
 
   .btn-secondary {
-    @apply btn border border-primary-soft bg-surface text-primary-soft-fg hover:border-ring;
+    @apply btn border border-b-4 border-control-line bg-surface text-primary-soft-fg shadow-edge hover:border-ring active:translate-y-0.5 active:shadow-none;
   }
 
   /* A sign-in provider button: 40px pill, logo left, label centred; a long label wraps and the pill grows instead of overflowing. */
@@ -95,12 +96,12 @@
 
   /* A round icon-only button beside a headword: the speaker and the card settings share it so they match. */
   .btn-icon {
-    @apply relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-primary-soft bg-surface text-primary transition duration-200 hover:-translate-y-0.5 hover:border-ring disabled:cursor-not-allowed disabled:opacity-60;
+    @apply relative inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-b-4 border-control-line bg-surface text-primary shadow-edge transition duration-200 hover:-translate-y-0.5 hover:border-ring active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   /* The circle must fit the headword's 36px line; the invisible ring keeps the 44px tap target. */
   .btn-icon::after {
-    @apply absolute -inset-1 rounded-full content-[''];
+    @apply absolute -inset-1 rounded-xl content-[''];
   }
 
   /* Background shapes from the Figma hero: blurred leaf circles, thin rings and lime dots. */
@@ -140,8 +141,18 @@
     overflow: hidden;
   }
 
+  /* A pickable tile (checkbox, radio or toggle): raised like a button, so a choice reads as something to press;
+     a checked input inside, or .choice-on, fills it with the primary tint. */
+  .choice {
+    @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-b-4 border-control-line bg-surface px-3 py-2 text-left text-sm shadow-edge transition-colors hover:border-ring has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:checked]:text-primary-soft-fg;
+  }
+
+  .choice-on {
+    @apply border-primary bg-primary-soft text-primary-soft-fg;
+  }
+
   .field {
-    @apply min-h-11 w-full rounded-2xl border border-line bg-surface px-4 py-2 text-base transition-colors focus:border-ring text-ink placeholder:text-ink-muted;
+    @apply min-h-11 w-full rounded-2xl border border-control-line bg-surface px-4 py-2 text-base shadow-well transition-colors focus:border-ring text-ink placeholder:text-ink-muted;
   }
 }
 

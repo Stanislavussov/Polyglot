@@ -105,7 +105,7 @@
           </li>
         </ul>
         <p v-if="card.front.hint" class="flex items-start gap-2 text-base italic text-ink-muted"><Lightbulb class="mt-1 size-4 shrink-0" aria-hidden="true" />{{ card.front.hint }}</p>
-        <p v-if="card.front.example" class="border-l-2 border-line pl-3 text-base font-medium">{{ card.front.example }}</p>
+        <p v-if="card.front.example" class="border-l-4 border-line pl-3 text-base font-medium">{{ card.front.example }}</p>
       </header>
 
       <p v-if="notice" role="status" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>

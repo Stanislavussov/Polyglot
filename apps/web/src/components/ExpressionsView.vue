@@ -19,7 +19,7 @@
         <p v-if="source" class="flex items-center gap-2 text-sm text-ink-muted">
           <component :is="source.icon" class="size-4 shrink-0" aria-hidden="true" />{{ source.title }}
         </p>
-        <p class="border-l-2 border-line pl-3 text-base font-medium">{{ expression.example }}</p>
+        <p class="border-l-4 border-line pl-3 text-base font-medium">{{ expression.example }}</p>
       </template>
       <template #footer>
         <div class="flex flex-wrap justify-end gap-2">

@@ -132,7 +132,7 @@
               <li
                 :class="[
                   'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
-                  station <= ladder.cycleMonths ? 'bg-primary text-primary-fg' : station === ladder.cycleMonths + 1 ? 'border-2 border-primary text-primary' : 'bg-surface-muted text-ink-muted',
+                  station <= ladder.cycleMonths ? 'bg-primary text-primary-fg' : station === ladder.cycleMonths + 1 ? 'border border-primary text-primary' : 'bg-surface-muted text-ink-muted',
                 ]"
               >{{ station }}</li>
               <span :class="['h-1 min-w-2 flex-1', station <= ladder.cycleMonths ? 'bg-primary' : 'bg-surface-muted']" aria-hidden="true" />

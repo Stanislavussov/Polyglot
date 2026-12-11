@@ -107,7 +107,7 @@
           </h3>
           <ul class="grid gap-3 sm:grid-cols-2">
             <li v-for="creator in group.creators" :key="creator.id">
-              <button type="button" class="card flex min-h-16 w-full items-center text-left text-xl font-semibold hover:bg-surface-muted" @click="search({ creator: creator.id })">
+              <button type="button" class="card flex min-h-16 border-control-line w-full items-center text-left text-xl font-semibold hover:bg-surface-muted" @click="search({ creator: creator.id })">
                 {{ creator.name }}
               </button>
             </li>
