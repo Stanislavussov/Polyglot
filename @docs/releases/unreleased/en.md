@@ -181,3 +181,4 @@
 - Buttons and the options you tick are now one tidy shape — solid colour and softer square corners — so every screen looks like part of the same app.
 - On your phone, the page behind an open card or the menu now stays still — scrolling moves only what you are looking at.
 - Translation cards read calmer: the word you looked up and every translation are now one size, and the note about the word is as easy to read as its examples.
+- Warnings on cards are now a soft, quiet tint instead of bright yellow, so they inform without shouting.
