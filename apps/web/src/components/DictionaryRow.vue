@@ -26,10 +26,7 @@
     <template #body>
       <hr class="border-line" />
       <TranslationLines :lines="ordered" />
-      <template v-if="item.etymologyEligible">
-        <hr class="border-line" />
-        <EtymologyFold :entry-id="item.id" :saved="item.etymology" />
-      </template>
+      <WordExplorePanel :explore="explore" />
     </template>
 
     <!-- Right-handed thumb zone: the one primary action sits bottom-right, rarer ones to its left. -->
@@ -45,19 +42,20 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, Check, Copy, FolderInput, FolderPlus, MessageCircleQuestion, Trash2, Undo2 } from "lucide-vue-next";
+import { BookOpen, Check, Copy, FolderInput, FolderPlus, Trash2, Undo2 } from "lucide-vue-next";
 import { computed } from "vue";
 import type { BarAction } from "../lib/action-bar";
 import { splitNative } from "../lib/card-order";
 import { t } from "../lib/i18n";
 import { settings } from "../lib/settings-store";
 import type { AudioAccess, Dictionary, DictionaryItem } from "../lib/types";
+import { useWordExplore } from "../lib/use-word-explore";
 import { headlineSizeFor } from "../lib/word-card";
 import ActionBar from "./ActionBar.vue";
-import EtymologyFold from "./EtymologyFold.vue";
 import LangBadge from "./LangBadge.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationLines from "./word/TranslationLines.vue";
+import WordExplorePanel from "./WordExplorePanel.vue";
 import WordCard from "./word/WordCard.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
@@ -76,7 +74,10 @@ const ordered = computed(() => {
   return native ? [native, ...others] : others;
 });
 
-const mentorHref = computed(() => `/dictionary/ask/?${new URLSearchParams({ id: String(props.item.id) })}`);
+// A row stands for one entry for its whole life (the list keys rows by id).
+const explore = useWordExplore(() => ({ kind: "entry", entry: props.item }), {
+  mentorHref: `/dictionary/ask/?${new URLSearchParams({ id: String(props.item.id) })}`,
+});
 
 // Order = priority: the row keeps the first ones, the rest fold into ⋯.
 const actions = computed<BarAction[]>(() => [
@@ -94,7 +95,8 @@ const actions = computed<BarAction[]>(() => [
         },
       ]
     : []),
-  { key: "ask", label: t("web.dictionary.ask"), icon: MessageCircleQuestion, hue: "violet", href: mentorHref.value },
+  // The mentor opens on its own page: a whole conversation under one row of a long list would bury the rest.
+  ...explore.actions.value,
   {
     key: "copy",
     label: props.copied ? t("web.dictionary.copied") : t("web.dictionary.copy"),

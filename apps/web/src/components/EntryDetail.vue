@@ -28,16 +28,19 @@
     </ul>
 
     <!-- "Hard" words come back first: the same grade the bot's notification feedback sets. -->
-    <button
-      type="button"
-      :class="['btn-secondary', important && '!border-primary !bg-primary-soft !text-primary-soft-fg']"
-      :aria-pressed="important"
-      :disabled="saving"
-      @click="toggleImportant"
-    >
-      <Star class="size-4" :fill="important ? 'currentColor' : 'none'" aria-hidden="true" />
-      {{ important ? t("web.dictionary.moreOftenOn") : t("web.dictionary.moreOften") }}
-    </button>
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        :class="['btn-secondary', important && '!border-primary !bg-primary-soft !text-primary-soft-fg']"
+        :aria-pressed="important"
+        :disabled="saving"
+        @click="toggleImportant"
+      >
+        <Star class="size-4" :fill="important ? 'currentColor' : 'none'" aria-hidden="true" />
+        {{ important ? t("web.dictionary.moreOftenOn") : t("web.dictionary.moreOften") }}
+      </button>
+      <WordExploreMenu :explore="explore" />
+    </div>
 
     <EntryLangSection v-if="split.native" :detail="split.native" :entry-id="entry.id" />
 
@@ -63,7 +66,7 @@
       :speaks="speakLangs.includes(detail.lang)"
       @notice="(key) => emit('notice', key)"
     />
-    <EtymologyFold v-if="entry.etymologyEligible" class="border-t border-line pt-3" :entry-id="entry.id" :saved="entry.etymology" />
+    <WordExplorePanel :explore="explore" />
   </div>
 </template>
 
@@ -76,9 +79,11 @@ import { splitNative } from "../lib/card-order";
 import { t } from "../lib/i18n";
 import { settings } from "../lib/settings-store";
 import type { AudioAccess, DictionaryItem, EntryDetail } from "../lib/types";
+import { useWordExplore } from "../lib/use-word-explore";
 import { headlineSizeFor } from "../lib/word-card";
 import EntryLangSection from "./EntryLangSection.vue";
-import EtymologyFold from "./EtymologyFold.vue";
+import WordExploreMenu from "./WordExploreMenu.vue";
+import WordExplorePanel from "./WordExplorePanel.vue";
 import ExampleList from "./ExampleList.vue";
 
 const props = defineProps<{
@@ -89,6 +94,8 @@ const props = defineProps<{
   speakLangs: string[];
 }>();
 const emit = defineEmits<{ retry: []; notice: [key: string] }>();
+
+const explore = useWordExplore(() => (props.entry ? { kind: "entry", entry: props.entry } : null));
 
 const split = computed(() => splitNative(props.entry?.details ?? [], settings.value?.nativeLang));
 

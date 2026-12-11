@@ -179,3 +179,4 @@
 - The site has more depth now: buttons and cards stand out with shadows and a soft sheen, on a calmer grey background that turns closer to black in the dark theme.
 - The site and its icon are now a bright, clear blue instead of teal, and the outlines of buttons and boxes are easier to see.
 - Buttons and the options you tick are now one tidy shape — solid colour and softer square corners — so every screen looks like part of the same app.
+- Every word card now offers the same things wherever you meet it: ask the mentor about a word or read where it comes from right in your dictionary, card reviews, expressions and word picks.

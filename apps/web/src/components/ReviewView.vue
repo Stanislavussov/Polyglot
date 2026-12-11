@@ -60,6 +60,7 @@
             />
             </template>
           </WordHeadline>
+          <WordExploreMenu :explore="explore" :labelled="false" />
           <PopoverRoot :open="frontOpen" @update:open="setFrontPanel">
             <PopoverTrigger class="btn-icon" :aria-label="t('web.review.frontSettings')" :title="t('web.review.frontSettings')">
               <Settings2 class="size-4" aria-hidden="true" />
@@ -165,6 +166,7 @@
           </template>
         </TranslationBlock>
 
+        <WordExplorePanel :explore="explore" />
       </template>
       <div v-else class="text-center">
         <button type="button" class="btn-primary w-full sm:w-auto" @click="revealed = true">
@@ -193,6 +195,7 @@ import { ApiError, api } from "../lib/api";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { splitAnswer } from "../lib/card-order";
+import { useWordExplore } from "../lib/use-word-explore";
 import { settings } from "../lib/settings-store";
 import type { CardFrontFields, Rating, ReviewState, WordStage } from "../lib/types";
 import ExampleList from "./ExampleList.vue";
@@ -200,6 +203,8 @@ import MistakesDueBanner from "./MistakesDueBanner.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";
+import WordExploreMenu from "./WordExploreMenu.vue";
+import WordExplorePanel from "./WordExplorePanel.vue";
 
 const ratings = [
   { value: "again", label: "web.review.again" },
@@ -216,6 +221,8 @@ const split = computed(() =>
 // Bumped per card so the next card opens folded, with fresh speaker buttons.
 const cardSeq = ref(0);
 const revealed = ref(false);
+// Only once the answer shows: the word's history or the mentor would give it away. Each reveal starts clean.
+const explore = useWordExplore(() => (card.value && revealed.value ? { kind: "entry", entry: card.value.detail } : null));
 const busy = ref(false);
 const failed = ref(false);
 const picked = ref(false);
