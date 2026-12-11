@@ -53,7 +53,15 @@ One build per kind of element, so screens read as one system:
   down; cards keep 24px corners and a faint fall-off (`bg-surface-sheen`).
 - **Sunk** — everything typed or picked in (`.field`, selects, the composer): an even 2px
   border and an inner shadow (`shadow-well`); focus turns the border primary.
-- **Flat** — chips, badges, banners: a fill, no border, no shadow.
+- **Flat** — chips, badges, banners: a fill, no border, no shadow. A word's chips (`.word-chip`
+  for a synonym, `.word-chip-quiet` for an alternative, `.word-tag` for "noun"/"idiom") keep the
+  buttons' 12px corners, never a round pill.
+
+**A word card has one icon-button size.** Save/remove, copy, the explore menu (`WordExploreMenu`),
+the speaker (inline ones too) and card settings are all `.btn-icon` (36px, a 44px tap target),
+icon only — the name goes in `title` and `aria-label`. The speaker for the word sits right after
+its language, never after the headword. Every flag is a `LangFlag`: a square with a third of its
+side as corner radius (the buttons' shape at any size), 20px on cards.
 
 Plain borders are 2px (`borderWidth.DEFAULT` in `tailwind.config.ts`).
 
@@ -148,20 +156,22 @@ language label or a flag list.
 |---|---|---|
 | `WordCard` | Card shell: default slot (top), `aside` (top-right actions), `body`, `footer` | `as`, `flat`, `padding` (`none`/`sm`/`md`), `iconColumn` |
 | `IconRow` | The shared layout: icon column + content. Everything below is built on it | `align`, `iconColumn` |
-| `WordEyebrow` | Small grey "🇨🇿 ЧЕШСКИЙ" line above a word | `code`, `label`, `flag`, `tone` |
 | `WordHeadline` | Emoji + word; `after` slot for sound and chips | `text`, `emoji`, `size` (`md`/`lg`/`xl`), `tone`, `as`, `reserveIcon`, `variant` (`plain`/`chip`) |
 | `TranslationLines` | Flag + text per translation | `lines`, `size` (`sm`/`base`/`xl`) |
 
 Sizes and tones live in `apps/web/src/lib/word-card.ts` and map only onto the type scale above.
-`WordCard` passes `iconColumn` to every `IconRow` inside it, so the eyebrow flag, the emoji
-and the translation flags stay in one column.
+`WordCard` passes `iconColumn` to every `IconRow` inside it, so the emoji and the translation
+flags stay in one column. Every language label on a card — the word's own and each translation
+section — is `LangBadge` (flag and name, no frame, 36px tall to line up with the buttons).
+What a card offers beyond the word (etymology, the mentor, clarify) is `useWordExplore` with
+`WordExploreMenu` and `WordExplorePanel`, on every card.
 
 ```vue
 <WordCard as="li">
-  <WordEyebrow :code="item.sourceLang" />
+  <div class="flex items-center gap-2"><LangBadge :code="item.sourceLang" /><SpeakButton … /></div>
   <WordHeadline :text="item.original" :emoji="item.emoji" size="md" />
-  <template #aside><button>…</button></template>
-  <template #body><TranslationLines :lines="translations" /></template>
+  <template #aside><WordExploreMenu :explore="explore" /></template>
+  <template #body><TranslationLines :lines="translations" /><WordExplorePanel :explore="explore" /></template>
   <template #footer>…buttons…</template>
 </WordCard>
 ```

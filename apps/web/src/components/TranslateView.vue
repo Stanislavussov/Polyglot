@@ -157,25 +157,25 @@
             <div class="flex min-h-9 items-center justify-between gap-2">
             <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
               <LangBadge :code="card.sourceLang" />
-              <!-- Target languages as an overlapping stack: names live in the tooltip and for screen readers. -->
-              <span class="flex shrink-0 items-center -space-x-1.5" :title="stackLangs.map(languageName).join(', ')">
-                <span v-for="code in stackLangs" :key="code" class="rounded-full ring-2 ring-surface">
-                  <LangFlag :code="code" />
-                  <span class="sr-only">{{ languageName(code) }}</span>
-                </span>
-              </span>
+              <!-- Sound sits by the language, on every card: you want to hear the word while reading it. -->
+              <SpeakButton
+                v-if="speakable(card.sourceLang)"
+                v-bind="speakSource(card.sourceLang)"
+                :text="card.sourceUsage?.headword ?? card.original"
+                @notice="toast(t($event))"
+              />
             </div>
             <!-- Save and "more" arrive with the final card; until then their shapes hold the place, so nothing shifts. -->
             <div v-if="pending" class="flex shrink-0 items-center gap-2" aria-hidden="true">
-              <div class="skeleton size-11 rounded-full sm:h-9 sm:w-24" />
-              <div class="skeleton size-11 rounded-full sm:h-9 sm:w-28" />
+              <div class="skeleton size-9 rounded-xl" />
+              <div class="skeleton size-9 rounded-xl" />
             </div>
             <div v-else class="flex shrink-0 items-center gap-2 text-sm">
               <template v-if="saveControls">
                 <!-- Several dictionaries: Save asks where to; with only one it saves straight away. -->
                 <DropdownMenuRoot v-if="saveState === 'unsaved' && dictionaries.length > 1">
                   <DropdownMenuTrigger :class="SAVE_BTN" :disabled="savePending" :title="t('web.translate.save')" :aria-label="t('web.translate.save')">
-                    <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" /><span class="hidden sm:inline">{{ t("web.translate.save") }}</span>
+                    <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" />
                   </DropdownMenuTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuContent align="end" :side-offset="8" :collision-padding="16" class="z-50 min-w-60 rounded-2xl border border-line bg-surface p-1.5 shadow-xl">
@@ -199,14 +199,10 @@
               <WordExploreMenu v-if="!pending" :explore="explore" :lead="sensesAction ? [sensesAction] : []" />
             </div>
             </div>
-            <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji">
-              <template v-if="speakable(card.sourceLang)" #after>
-                <SpeakButton v-bind="speakSource(card.sourceLang)" :text="card.sourceUsage?.headword ?? card.original" @notice="toast(t($event))" />
-              </template>
-            </WordHeadline>
+            <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" />
             <!-- Synonyms in the learned language sit right under the word they belong to, above any translation. -->
             <ul v-if="card.sourceUsage && card.sourceUsage.synonyms.length > 0" class="flex flex-wrap gap-2 text-base" :aria-label="t('web.translate.synonyms')">
-              <li v-for="synonym in card.sourceUsage.synonyms" :key="synonym" class="stream-in rounded-full bg-primary-soft px-3 py-1 text-primary-soft-fg">
+              <li v-for="synonym in card.sourceUsage.synonyms" :key="synonym" class="stream-in word-chip">
                 {{ synonym }}
               </li>
             </ul>
@@ -445,7 +441,6 @@ const savePending = ref(false);
 const split = computed(() => splitNative(card.value?.translations ?? [], settings.value?.nativeLang));
 // From a language being learned, the native translation is the answer: it goes straight under the word, unlabelled.
 const leadNative = computed(() => (card.value && split.value.native && card.value.sourceLang !== split.value.native.lang ? split.value.native : null));
-const stackLangs = computed(() => (card.value?.targetLangs ?? []).filter((code) => code !== leadNative.value?.lang));
 // Sound before saving rides the signed card; a saved card speaks through its dictionary entry.
 function speakable(lang: string): boolean {
   const current = result.value;

@@ -11,7 +11,7 @@
     </div>
 
     <WordCard v-if="expression && !busy" as="article" aria-live="polite">
-      <WordEyebrow :code="expression.lang" />
+      <LangBadge :code="expression.lang" />
       <WordHeadline as="h2" size="lg" :text="expression.expression" />
       <template #body>
         <TranslationLines v-if="expression.translation && nativeLang" :lines="[{ lang: nativeLang, text: expression.translation }]" />
@@ -48,7 +48,7 @@ import MonsterLoader from "./MonsterLoader.vue";
 import { settings } from "../lib/settings-store";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordCard from "./word/WordCard.vue";
-import WordEyebrow from "./word/WordEyebrow.vue";
+import LangBadge from "./LangBadge.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import WordExploreMenu from "./WordExploreMenu.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";

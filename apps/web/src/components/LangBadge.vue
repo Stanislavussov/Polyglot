@@ -1,6 +1,7 @@
 <template>
-  <span class="inline-flex max-w-full items-center gap-1.5 rounded-full bg-surface-muted py-0.5 pl-0.5 pr-2.5 align-middle text-sm font-medium text-ink">
-    <LangFlag :code="code" /><span class="truncate">{{ label ?? languageName(code) }}</span>
+  <!-- One look for every language on a card: the flag and the name, no frame, as tall as the 36px buttons beside it. -->
+  <span class="inline-flex h-9 max-w-full shrink-0 items-center gap-2 align-middle text-sm font-medium text-ink">
+    <LangFlag class="!size-5" :code="code" /><span class="truncate">{{ label ?? languageName(code) }}</span>
   </span>
 </template>
 

@@ -104,6 +104,20 @@
     @apply absolute -inset-1 rounded-xl content-[''];
   }
 
+  /* A word on a card (a synonym, an alternative) and its small tag (noun, idiom): no frame, the card buttons' radius,
+     so chips, flags and buttons share one shape. */
+  .word-chip {
+    @apply rounded-xl bg-primary-soft px-3 py-1 text-base text-primary-soft-fg;
+  }
+
+  .word-chip-quiet {
+    @apply rounded-xl bg-surface-muted px-3 py-1 text-base text-ink;
+  }
+
+  .word-tag {
+    @apply inline-block rounded-lg bg-primary-soft px-2 py-0.5 text-sm font-medium text-primary-soft-fg;
+  }
+
   /* Background shapes from the Figma hero: blurred leaf circles, thin rings and lime dots. */
   .backdrop-blob {
     @apply absolute rounded-full bg-primary opacity-[0.14] blur-3xl;

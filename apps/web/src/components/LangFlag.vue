@@ -1,4 +1,5 @@
 <template>
+  <!-- A third of its side, as rounded-xl is on the 36px card buttons: every flag is the buttons' square at any size. -->
   <img
     v-if="src"
     :src="src"
@@ -6,7 +7,7 @@
     aria-hidden="true"
     width="20"
     height="20"
-    class="inline-block size-[1.25em] shrink-0 rounded-full object-cover align-[-0.25em] shadow-[0_0_0_1px_rgb(0_0_0/0.08)]"
+    class="inline-block size-[1.25em] shrink-0 rounded-[33%] object-cover align-[-0.25em] shadow-[0_0_0_1px_rgb(0_0_0/0.08)]"
   />
 </template>
 
