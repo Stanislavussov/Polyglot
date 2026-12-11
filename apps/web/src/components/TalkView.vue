@@ -78,9 +78,10 @@
 
 <script setup lang="ts">
 import { ChevronRight, Mic } from "lucide-vue-next";
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { lang, t } from "../lib/i18n";
+import { releaseMicStream } from "../lib/mic-stream";
 import { languageName, settings } from "../lib/settings-store";
 import { type TalkDetail, type TalkHistory, talkApi } from "../lib/talk-api";
 import AppSelect from "./AppSelect.vue";
@@ -203,8 +204,19 @@ async function open(id: string): Promise<void> {
   }
 }
 
+// The mic stays open between calls so iOS does not ask again, but never while nobody is talking.
+function releaseMicWhenHidden(): void {
+  if (document.visibilityState === "hidden" && stage.value !== "call") releaseMicStream();
+}
+
+onBeforeUnmount(() => {
+  document.removeEventListener("visibilitychange", releaseMicWhenHidden);
+  releaseMicStream();
+});
+
 // The bot's "Open the review" button links here with the call's id.
 onMounted(async () => {
+  document.addEventListener("visibilitychange", releaseMicWhenHidden);
   await load();
   const linked = new URLSearchParams(window.location.search).get("session");
   if (linked && history.value) await open(linked);
