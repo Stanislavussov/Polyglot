@@ -175,3 +175,4 @@
 - On your phone the greeting under the translate box is centred again.
 - On your phone, the keyboard now hides as soon as you send a word to translate, so the answer is right there to read.
 - Speaking to the site instead of typing now comes through clearer, so your words are heard right more often.
+- Cards, text boxes and buttons on the site now have bolder outlines, so everything is easier to tell apart — especially in the dark theme.

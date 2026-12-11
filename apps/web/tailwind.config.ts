@@ -5,6 +5,8 @@ const config: Config = {
   content: ["./src/**/*.{astro,html,js,ts,vue}"],
   theme: {
     extend: {
+      // Every plain `border`, `border-t`, `divide-y` is 3px (hairlines vanished on dark surfaces), so `border-2` is thinner than plain.
+      borderWidth: { DEFAULT: "3px" },
       // The whole type scale: 15 captions, 17 body, 20 titles, 24/30 display. xs and lg are deliberately unused.
       fontSize: {
         sm: ["0.9375rem", { lineHeight: "1.375rem" }],
