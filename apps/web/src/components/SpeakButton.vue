@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    :class="['btn-icon', small && '-my-1.5 size-8']"
+    :class="['btn-icon', small && '-my-1']"
     :aria-label="t('web.audio.listenLabel', { text })"
     :title="access === 'locked' ? t('web.audio.locked') : t('web.audio.listen')"
     :aria-busy="loading"
@@ -20,7 +20,8 @@ import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import type { AudioAccess } from "../lib/types";
 
-// `small` sits inside a line of text (a translation row); the default is a headword's speaker.
+// `small` sits inside a line of text (a translation row): the same 36px button as every card button, its margin
+// trimmed so the line does not grow.
 // `pickItemId` speaks a word picker item that is not in the dictionary yet; `saveToken` a translation not saved yet.
 const props = defineProps<{ entryId?: number; pickItemId?: number; saveToken?: string; lang: string; text: string; access: AudioAccess; small?: boolean }>();
 const ICON = "size-4";

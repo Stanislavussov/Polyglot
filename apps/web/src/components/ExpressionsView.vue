@@ -11,7 +11,7 @@
     </div>
 
     <WordCard v-if="expression && !busy" as="article" aria-live="polite">
-      <WordEyebrow :code="expression.lang" />
+      <LangBadge :code="expression.lang" />
       <WordHeadline as="h2" size="lg" :text="expression.expression" />
       <template #body>
         <TranslationLines v-if="expression.translation && nativeLang" :lines="[{ lang: nativeLang, text: expression.translation }]" />
@@ -20,9 +20,11 @@
           <component :is="source.icon" class="size-4 shrink-0" aria-hidden="true" />{{ source.title }}
         </p>
         <p class="border-l-4 border-line pl-3 text-base font-medium">{{ expression.example }}</p>
+        <WordExplorePanel :explore="explore" />
       </template>
       <template #footer>
-        <div class="flex flex-wrap justify-end gap-2">
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <div class="mr-auto"><WordExploreMenu :explore="explore" /></div>
           <!-- The bot's save button translates the expression and lands on its card, which carries the save. -->
           <a class="btn-secondary" :href="`/translate/?q=${encodeURIComponent(expression.expression)}`">{{ t("web.learn.expr.save") }}</a>
           <button type="button" class="btn-primary" @click="next">{{ t("web.learn.expr.more") }}</button>
@@ -38,14 +40,18 @@ import { BookOpen, Clapperboard, Landmark, Lightbulb, MessagesSquare, Music, Tro
 import { type Component, computed, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
+import { expressionCard } from "../lib/explore-cards";
 import { type Expression, learnApi } from "../lib/learn-api";
+import { useWordExplore } from "../lib/use-word-explore";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import { settings } from "../lib/settings-store";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordCard from "./word/WordCard.vue";
-import WordEyebrow from "./word/WordEyebrow.vue";
+import LangBadge from "./LangBadge.vue";
 import WordHeadline from "./word/WordHeadline.vue";
+import WordExploreMenu from "./WordExploreMenu.vue";
+import WordExplorePanel from "./WordExplorePanel.vue";
 
 const SOURCE_ICONS: Record<string, Component> = {
   film: Clapperboard,
@@ -64,6 +70,11 @@ const shown: string[] = [];
 
 const expression = ref<Expression | null>(null);
 const nativeLang = computed(() => settings.value?.nativeLang ?? null);
+const explore = useWordExplore(() =>
+  expression.value
+    ? { kind: "card", card: expressionCard(expression.value, nativeLang.value), key: `expression:${expression.value.expression}` }
+    : null,
+);
 const busy = ref(false);
 const failed = ref(false);
 const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);

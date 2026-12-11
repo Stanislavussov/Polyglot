@@ -11,7 +11,7 @@
           :text="detail.text"
           :access="audio"
           @notice="(key) => emit('notice', key)"
-        /><span v-if="detail.expressionType" class="inline-block rounded-full bg-primary-soft px-2 py-0.5 text-sm font-medium text-primary-soft-fg">{{ detail.expressionType }}</span></template>
+        /><span v-if="detail.expressionType" class="word-tag">{{ detail.expressionType }}</span></template>
     </WordHeadline>
     <p v-if="detail.equivalentNote" class="mt-2 text-base text-ink-muted">{{ detail.equivalentNote }}</p>
     <p v-if="detail.usageNote" class="mt-2 text-base">{{ detail.usageNote }}</p>
@@ -19,12 +19,12 @@
       <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ detail.connotationWarning }}
     </p>
     <ul v-if="detail.synonyms.length > 0" class="mt-3 flex flex-wrap gap-2" :aria-label="t('web.translate.synonyms')">
-      <li v-for="synonym in detail.synonyms" :key="synonym" class="rounded-full bg-primary-soft px-3 py-1 text-base text-primary-soft-fg">{{ synonym }}</li>
+      <li v-for="synonym in detail.synonyms" :key="synonym" class="word-chip">{{ synonym }}</li>
     </ul>
     <div v-if="detail.alternatives.length > 0" class="mt-3">
       <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.alternatives") }}</h3>
       <ul class="mt-1 flex flex-wrap gap-2">
-        <li v-for="alternative in detail.alternatives" :key="alternative" class="rounded-full border border-line px-3 py-1 text-base">{{ alternative }}</li>
+        <li v-for="alternative in detail.alternatives" :key="alternative" class="word-chip-quiet">{{ alternative }}</li>
       </ul>
     </div>
     <ExampleList class="mt-3" :examples="detail.examples" />

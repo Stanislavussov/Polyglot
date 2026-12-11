@@ -179,6 +179,10 @@
 - The site has more depth now: buttons and cards stand out with shadows and a soft sheen, on a calmer grey background that turns closer to black in the dark theme.
 - The site and its icon are now a bright, clear blue instead of teal, and the outlines of buttons and boxes are easier to see.
 - Buttons and the options you tick are now one tidy shape — solid colour and softer square corners — so every screen looks like part of the same app.
+- Every word card now offers the same things wherever you meet it: ask the mentor about a word or read where it comes from right in your dictionary, card reviews, expressions and word picks.
+- The buttons on a word card are now one tidy size everywhere, every language wears the same square flag, and the sound button sits right next to the word's language.
+- You can now give your main dictionary a name of your own, on the site and in the bot.
+- Your main dictionary now has a name in your native language instead of English, unless you have already named it yourself.
 - On your phone, the page behind an open card or the menu now stays still — scrolling moves only what you are looking at.
 - Translation cards read calmer: the word you looked up and every translation are now one size, and the note about the word is as easy to read as its examples.
 - Warnings on cards are now a soft, quiet tint instead of bright yellow, so they inform without shouting.

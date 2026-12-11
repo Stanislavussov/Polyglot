@@ -7,7 +7,7 @@
       <component :is="as" v-if="!$slots.after" :class="['inline', TONE[tone]]"><StreamText v-if="stream" :text="text" /><template v-else>{{ text }}</template></component>
       <!-- The last word and the speaker form one unbreakable box: a word joiner alone did not keep them
            together in Safari, which wrapped the button under a word that filled the line. -->
-      <component :is="as" v-else :class="TONE[tone]" :style="scale === 1 ? undefined : { fontSize: `${scale}em` }"
+      <component :is="as" v-else :class="TONE[tone]"
         >{{ parts.lead }}<span ref="group" :class="['inline-flex max-w-full align-top', GROUP[layout]]"
           ><span ref="tail" :class="['min-w-0', { 'whitespace-nowrap': layout === 'inline' }]">{{ parts.tail }}</span
           ><span :class="['flex shrink-0 -my-1 items-center gap-2', layout === 'wrap' ? 'mt-1' : 'ml-2']"><slot name="after" /></span></span
@@ -36,30 +36,21 @@ const props = withDefaults(
     variant?: "plain" | "chip";
     /** Type the text out as it arrives (the translate card). */
     stream?: boolean;
-    /** Shrink a long last word to keep the button beside it. Only for a card's single big word:
-     *  translations shrunk one by one came out in different sizes, off the type scale. */
-    shrink?: boolean;
   }>(),
-  { emoji: null, size: "md", tone: "ink", as: "p", reserveIcon: false, variant: "plain", stream: false, shrink: false },
+  { emoji: null, size: "md", tone: "ink", as: "p", reserveIcon: false, variant: "plain", stream: false },
 );
 
 const parts = computed(() => splitLastWord(props.text));
 const group = ref<HTMLElement | null>(null);
 const tail = ref<HTMLElement | null>(null);
-const scale = ref(1);
 const layout = ref<HeadlineLayout>("inline");
 
-// Text width scales with the font while the button does not, so one measurement at full size
-// gives the exact scale that fits the word beside it.
+// Measured on one line (`inline`), where an overflowing tail shows as scrollWidth > clientWidth.
 async function fit(): Promise<void> {
-  scale.value = 1;
   layout.value = "inline";
   await nextTick();
   const word = tail.value;
-  if (!word) return;
-  const next = headlineLayout(word.clientWidth, word.scrollWidth, props.shrink);
-  scale.value = next.scale;
-  layout.value = next.layout;
+  if (word) layout.value = headlineLayout(word.clientWidth, word.scrollWidth);
 }
 
 let observer: ResizeObserver | null = null;
@@ -82,6 +73,6 @@ onBeforeUnmount(() => observer?.disconnect());
 watch(() => props.text, () => void fit());
 
 // `wrap`: the button drops under a word too long to share its line; the word keeps its size.
-const GROUP: Record<HeadlineLayout, string> = { inline: "items-center", wrap: "flex-wrap items-center", broken: "items-end" };
+const GROUP: Record<HeadlineLayout, string> = { inline: "items-center", wrap: "flex-wrap items-center" };
 const CHIP = "-mx-2 w-fit max-w-[calc(100%+1rem)] rounded-xl bg-primary-soft px-2 py-1.5";
 </script>

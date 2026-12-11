@@ -6,7 +6,10 @@
         <LangBadge :code="lang" />
         <SpeakButton v-if="audio !== 'off'" :pick-item-id="item.id" :lang="lang" :text="item.word" :access="audio" @notice="emit('notice', $event)" />
       </div>
-      <SaveToggle :state="state" :pending="pending" @save="emit('save')" @remove="emit('remove')" @restore="emit('restore')" />
+      <div class="flex shrink-0 items-center gap-2">
+        <SaveToggle :state="state" :pending="pending" @save="emit('save')" @remove="emit('remove')" @restore="emit('restore')" />
+        <WordExploreMenu :explore="explore" />
+      </div>
     </div>
     <WordHeadline as="h3" :text="item.word" :emoji="item.emoji" />
     <TranslationLines :lines="[{ lang: nativeLang, text: item.nativeTranslation }]" size="xl" />
@@ -14,20 +17,25 @@
       <p v-if="item.note">{{ item.note }}</p>
       <ExampleList :examples="examples" />
     </div>
+    <WordExplorePanel :explore="explore" />
   </article>
 </template>
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { pickItemCard } from "../lib/explore-cards";
 import type { PickItem } from "../lib/learn-api";
 import type { SaveState } from "../lib/save-button";
 import type { AudioAccess, TranslateExample } from "../lib/types";
+import { useWordExplore } from "../lib/use-word-explore";
 import ExampleList from "./ExampleList.vue";
 import LangBadge from "./LangBadge.vue";
 import SpeakButton from "./SpeakButton.vue";
 import SaveToggle from "./word/SaveToggle.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";
+import WordExploreMenu from "./WordExploreMenu.vue";
+import WordExplorePanel from "./WordExplorePanel.vue";
 
 const props = defineProps<{
   item: PickItem;
@@ -38,6 +46,9 @@ const props = defineProps<{
   pending?: boolean;
 }>();
 const emit = defineEmits<{ save: []; remove: []; restore: []; notice: [key: string] }>();
+
+// Keyed by the word: saving it changes the item, and that must not drop the conversation.
+const explore = useWordExplore(() => ({ kind: "card", card: pickItemCard(props.item, props.lang, props.nativeLang), key: `pick:${props.item.id}` }));
 
 const examples = computed<TranslateExample[]>(() =>
   props.item.exampleTarget ? [{ target: props.item.exampleTarget, native: props.item.exampleNative, context: "" }] : [],

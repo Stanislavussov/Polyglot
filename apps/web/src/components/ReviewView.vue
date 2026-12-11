@@ -45,21 +45,21 @@
       <header class="space-y-3">
         <p v-if="picked" class="text-sm font-semibold uppercase tracking-wide text-primary">{{ t("web.review.picked") }}</p>
         <p v-else-if="card.ahead" class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.review.ahead") }}</p>
-        <WordEyebrow :code="card.detail.sourceLang" />
-        <div class="flex items-start gap-3">
-          <WordHeadline class="flex-1" as="h2" size="xl" shrink :text="card.front.headword" :emoji="card.detail.emoji">
-            <template #after>
-            <SpeakButton
-              v-if="speaks(card.detail.sourceLang)"
-              class="shrink-0"
-              :entry-id="card.entryId"
-              :lang="card.detail.sourceLang"
-              :text="card.front.headword"
-              :access="card.audio.access"
-              @notice="showNotice"
-            />
-            </template>
-          </WordHeadline>
+        <!-- Sound sits by the language, on every card: you want to hear the word while reading it. -->
+        <div class="flex items-center gap-2">
+          <LangBadge :code="card.detail.sourceLang" />
+          <SpeakButton
+            v-if="speaks(card.detail.sourceLang)"
+            :entry-id="card.entryId"
+            :lang="card.detail.sourceLang"
+            :text="card.front.headword"
+            :access="card.audio.access"
+            @notice="showNotice"
+          />
+        </div>
+        <div class="flex items-start gap-2">
+          <WordHeadline class="flex-1" as="h2" size="xl" :text="card.front.headword" :emoji="card.detail.emoji" />
+          <WordExploreMenu :explore="explore" />
           <PopoverRoot :open="frontOpen" @update:open="setFrontPanel">
             <PopoverTrigger class="btn-icon" :aria-label="t('web.review.frontSettings')" :title="t('web.review.frontSettings')">
               <Settings2 class="size-4" aria-hidden="true" />
@@ -100,7 +100,7 @@
           </PopoverRoot>
         </div>
         <ul v-if="card.front.synonyms.length > 0" class="flex flex-wrap gap-2" :aria-label="t('web.translate.synonyms')">
-          <li v-for="synonym in card.front.synonyms" :key="synonym" class="rounded-full bg-primary-soft px-3 py-1 text-base text-primary-soft-fg">
+          <li v-for="synonym in card.front.synonyms" :key="synonym" class="word-chip">
             {{ synonym }}
           </li>
         </ul>
@@ -165,6 +165,7 @@
           </template>
         </TranslationBlock>
 
+        <WordExplorePanel :explore="explore" />
       </template>
       <div v-else class="text-center">
         <button type="button" class="btn-primary w-full sm:w-auto" @click="revealed = true">
@@ -183,7 +184,6 @@
 </template>
 
 <script setup lang="ts">
-import WordEyebrow from "./word/WordEyebrow.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import LangBadge from "./LangBadge.vue";
 import { Eye, Lightbulb, Settings2, Trash2, TrendingUp, Undo2 } from "lucide-vue-next";
@@ -193,6 +193,7 @@ import { ApiError, api } from "../lib/api";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { splitAnswer } from "../lib/card-order";
+import { useWordExplore } from "../lib/use-word-explore";
 import { settings } from "../lib/settings-store";
 import type { CardFrontFields, Rating, ReviewState, WordStage } from "../lib/types";
 import ExampleList from "./ExampleList.vue";
@@ -200,6 +201,8 @@ import MistakesDueBanner from "./MistakesDueBanner.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";
+import WordExploreMenu from "./WordExploreMenu.vue";
+import WordExplorePanel from "./WordExplorePanel.vue";
 
 const ratings = [
   { value: "again", label: "web.review.again" },
@@ -216,6 +219,8 @@ const split = computed(() =>
 // Bumped per card so the next card opens folded, with fresh speaker buttons.
 const cardSeq = ref(0);
 const revealed = ref(false);
+// Only once the answer shows: the word's history or the mentor would give it away. Each reveal starts clean.
+const explore = useWordExplore(() => (card.value && revealed.value ? { kind: "entry", entry: card.value.detail } : null));
 const busy = ref(false);
 const failed = ref(false);
 const picked = ref(false);

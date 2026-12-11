@@ -61,13 +61,12 @@
             id="dictionary-name"
             ref="nameInput"
             v-model="name"
-            class="field min-h-12 min-w-0 flex-1 disabled:opacity-60"
+            class="field min-h-12 min-w-0 flex-1"
             :maxlength="MAX_NAME"
-            :disabled="renamingDefault"
             :placeholder="t('web.dictionaries.namePlaceholder')"
           />
         </div>
-        <p class="text-right text-sm text-ink-muted">{{ renamingDefault ? t("web.dictionaries.defaultName") : `${name.length}/${MAX_NAME}` }}</p>
+        <p class="text-right text-sm text-ink-muted">{{ name.length }}/{{ MAX_NAME }}</p>
       </form>
       <p v-else-if="current" class="text-base">{{ t("web.dictionaries.deleteConfirm", { name: current.name }) }}</p>
       <p v-if="error" role="alert" class="mt-3 text-sm text-danger">{{ error }}</p>
@@ -118,8 +117,6 @@ const error = ref("");
 const nameInput = ref<HTMLInputElement | null>(null);
 const icon = ref<string | null>(null);
 const pickerOpen = ref(false);
-// The default list keeps its name, as in the bot, but takes an icon like any other.
-const renamingDefault = computed(() => mode.value === "rename" && Boolean(current.value?.isDefault));
 
 function pickIcon(next: string | null): void {
   icon.value = next;
@@ -148,7 +145,7 @@ async function submitName(): Promise<void> {
     const target = current.value;
     let saved;
     if (mode.value === "rename" && target) {
-      saved = target.isDefault ? target : await api.renameDictionary(target.id, name.value);
+      saved = name.value.trim() === target.name ? target : await api.renameDictionary(target.id, name.value);
       if (icon.value !== target.icon) saved = await api.setDictionaryIcon(target.id, icon.value);
     } else {
       saved = await api.createDictionary(name.value, icon.value);

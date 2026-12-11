@@ -157,25 +157,25 @@
             <div class="flex min-h-9 items-center justify-between gap-2">
             <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
               <LangBadge :code="card.sourceLang" />
-              <!-- Target languages as an overlapping stack: names live in the tooltip and for screen readers. -->
-              <span class="flex shrink-0 items-center -space-x-1.5" :title="stackLangs.map(languageName).join(', ')">
-                <span v-for="code in stackLangs" :key="code" class="rounded-full ring-2 ring-surface">
-                  <LangFlag :code="code" />
-                  <span class="sr-only">{{ languageName(code) }}</span>
-                </span>
-              </span>
+              <!-- Sound sits by the language, on every card: you want to hear the word while reading it. -->
+              <SpeakButton
+                v-if="speakable(card.sourceLang)"
+                v-bind="speakSource(card.sourceLang)"
+                :text="card.sourceUsage?.headword ?? card.original"
+                @notice="toast(t($event))"
+              />
             </div>
             <!-- Save and "more" arrive with the final card; until then their shapes hold the place, so nothing shifts. -->
             <div v-if="pending" class="flex shrink-0 items-center gap-2" aria-hidden="true">
-              <div class="skeleton size-11 rounded-full sm:h-9 sm:w-24" />
-              <div class="skeleton size-11 rounded-full sm:h-9 sm:w-28" />
+              <div class="skeleton size-9 rounded-xl" />
+              <div class="skeleton size-9 rounded-xl" />
             </div>
             <div v-else class="flex shrink-0 items-center gap-2 text-sm">
               <template v-if="saveControls">
                 <!-- Several dictionaries: Save asks where to; with only one it saves straight away. -->
                 <DropdownMenuRoot v-if="saveState === 'unsaved' && dictionaries.length > 1">
                   <DropdownMenuTrigger :class="SAVE_BTN" :disabled="savePending" :title="t('web.translate.save')" :aria-label="t('web.translate.save')">
-                    <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" /><span class="hidden sm:inline">{{ t("web.translate.save") }}</span>
+                    <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" />
                   </DropdownMenuTrigger>
                   <DropdownMenuPortal>
                     <DropdownMenuContent align="end" :side-offset="8" :collision-padding="16" class="z-50 min-w-60 rounded-2xl border border-line bg-surface p-1.5 shadow-xl">
@@ -195,34 +195,19 @@
                 </DropdownMenuRoot>
                 <SaveToggle v-else :state="saveState" :pending="savePending" @save="save()" @restore="setSaved(true)" @remove="setSaved(false)" />
               </template>
-              <DropdownMenuRoot v-if="!pending && explore && explore.actions.length > 0">
-                <DropdownMenuTrigger :class="EXPLORE_BTN" :title="explore.menuLabel" :aria-label="explore.menuLabel">
-                  <Sparkles class="size-4" aria-hidden="true" /><span class="hidden sm:inline">{{ explore.menuLabel }}</span>
-                </DropdownMenuTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuContent align="end" :side-offset="8" :collision-padding="16" :class="MENU" @close-auto-focus.prevent>
-                    <!-- First: a wrong meaning is the first thing to fix, and the model already offered the others. -->
-                    <ActionMenuItem v-if="sensesAction" :action="sensesAction" />
-                    <ActionMenuItem v-for="action in explore.actions" :key="action.key" :action="action" />
-                  </DropdownMenuContent>
-                </DropdownMenuPortal>
-              </DropdownMenuRoot>
+              <!-- Other meanings first: a wrong meaning is the first thing to fix, and the model already offered the others. -->
+              <WordExploreMenu v-if="!pending" :explore="explore" :lead="sensesAction ? [sensesAction] : []" />
             </div>
             </div>
-            <!-- One size for the word and every translation: a slightly bigger headword read as sizes jumping. -->
-            <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji">
-              <template v-if="speakable(card.sourceLang)" #after>
-                <SpeakButton v-bind="speakSource(card.sourceLang)" :text="card.sourceUsage?.headword ?? card.original" @notice="toast(t($event))" />
-              </template>
-            </WordHeadline>
+            <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" />
             <!-- Synonyms in the learned language sit right under the word they belong to, above any translation. -->
             <ul v-if="card.sourceUsage && card.sourceUsage.synonyms.length > 0" class="flex flex-wrap gap-2 text-base" :aria-label="t('web.translate.synonyms')">
-              <li v-for="synonym in card.sourceUsage.synonyms" :key="synonym" class="stream-in rounded-full bg-primary-soft px-3 py-1 text-primary-soft-fg">
+              <li v-for="synonym in card.sourceUsage.synonyms" :key="synonym" class="stream-in word-chip">
                 {{ synonym }}
               </li>
             </ul>
             <TranslationBlock
-              v-if="leadNative && !explore?.retranslating"
+              v-if="leadNative && !retranslating"
               :key="`${resultSeq}:${leadNative.lang}`"
               :translation="leadNative"
               id-prefix="translate"
@@ -235,7 +220,7 @@
             </TranslationBlock>
             <!-- Everything about the word in its own language sits with the word, above the translations. -->
             <template v-if="card.sourceUsage">
-              <div class="stream-in space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-base">
+              <div class="stream-in space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-sm">
                 <p><StreamText :text="card.sourceUsage.explanation" /></p>
                 <ExampleList :examples="card.sourceUsage.examples" stream />
               </div>
@@ -251,7 +236,7 @@
             </p>
           </header>
 
-          <MonsterLoader v-if="explore?.retranslating" compact :label="t('web.translate.loading')" />
+          <MonsterLoader v-if="retranslating" compact :label="t('web.translate.loading')" />
           <template v-else>
           <TranslationBlock
             v-if="split.native && !leadNative"
@@ -289,7 +274,7 @@
 
           <!-- The card so far is not checked yet: the rest is still on its way, and Save waits for the final card. -->
           <MonsterThinking v-if="pending" :label="loaderText || t('web.translate.loading')" />
-          <CardExplore v-else ref="explore" :result="card" @replace="onReplace" />
+          <WordExplorePanel v-else :explore="explore" />
 
         </article>
         <TranslateGreeting v-else-if="phone" />
@@ -312,7 +297,7 @@
       :open="sensesOpen"
       :word="card.sourceUsage?.headword ?? card.original"
       :senses="card.senses"
-      :disabled="busy || explore?.retranslating"
+      :disabled="busy || retranslating"
       @pick="onSensePicked"
       @close="sensesOpen = false"
     />
@@ -329,7 +314,7 @@ import SaveToggle from "./word/SaveToggle.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { BookmarkPlus, History, RefreshCw, Sparkles, TriangleAlert } from "lucide-vue-next";
+import { BookmarkPlus, History, RefreshCw, TriangleAlert } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -351,10 +336,11 @@ import { splitNative } from "../lib/card-order";
 import { isOwnLanguage, languageName, settings } from "../lib/settings-store";
 import { cardPieces, showsTranslation } from "../lib/card-reveal";
 import type { AudioAccess, Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
-import { type BarAction, MENU } from "../lib/action-bar";
+import type { BarAction } from "../lib/action-bar";
+import { useWordExplore } from "../lib/use-word-explore";
 import { SAVE_BTN, type SaveState } from "../lib/save-button";
-import ActionMenuItem from "./ActionMenuItem.vue";
-import CardExplore from "./CardExplore.vue";
+import WordExploreMenu from "./WordExploreMenu.vue";
+import WordExplorePanel from "./WordExplorePanel.vue";
 import CardSensesSheet from "./CardSensesSheet.vue";
 import ComposerCard from "./ComposerCard.vue";
 import StreamText from "./StreamText.vue";
@@ -420,6 +406,9 @@ watch(loaderText, (phrase) => {
 });
 const pending = computed(() => busy.value && preview.value !== null);
 const card = computed(() => (busy.value ? preview.value : result.value));
+// The card being typed out is not checked yet: its actions wait for the final one.
+const explore = useWordExplore(() => (card.value && !pending.value ? { kind: "card", card: card.value } : null), { onReplace });
+const retranslating = explore.retranslating;
 const sensesOpen = ref(false);
 // First in the card's menu: a wrong meaning is the first thing to fix, and the model already offered the others.
 const sensesAction = computed<BarAction | null>(() =>
@@ -452,7 +441,6 @@ const savePending = ref(false);
 const split = computed(() => splitNative(card.value?.translations ?? [], settings.value?.nativeLang));
 // From a language being learned, the native translation is the answer: it goes straight under the word, unlabelled.
 const leadNative = computed(() => (card.value && split.value.native && card.value.sourceLang !== split.value.native.lang ? split.value.native : null));
-const stackLangs = computed(() => (card.value?.targetLangs ?? []).filter((code) => code !== leadNative.value?.lang));
 // Sound before saving rides the signed card; a saved card speaks through its dictionary entry.
 function speakable(lang: string): boolean {
   const current = result.value;
@@ -578,9 +566,6 @@ function openFromSheet(entry: TranslateResult): void {
 }
 
 // Icon-only on a phone, labelled where there is room: the sparkles say "more about this word".
-const EXPLORE_BTN = "btn-secondary !min-h-11 min-w-11 gap-1.5 !px-2 !text-sm sm:!min-h-9 sm:min-w-9";
-const explore = ref<InstanceType<typeof CardExplore> | null>(null);
-const retranslating = computed(() => explore.value?.retranslating ?? false);
 const dictionaries = ref<Dictionary[]>([]);
 
 async function loadDictionaries(): Promise<void> {

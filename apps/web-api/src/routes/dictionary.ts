@@ -102,7 +102,6 @@ export function dictionaryRoutes(app: FastifyInstance, services: WebServices): v
       ? acceptDictionaryName(repo.normalizeName(body.data.name), await repo.listByUser(userId), dictionaryId)
       : null;
     if (!name) return reply.status(400).send({ code: "invalid_name" });
-    // The repository refuses the default dictionary, as the bot hides Rename on it.
     const renamed = await repo.rename(userId, dictionaryId, name);
     if (!renamed) return reply.status(404).send({ code: "not_found" });
     logEvent("dictionary.renamed", { dictionaryId, nameLength: name.length, surface: "web" });
