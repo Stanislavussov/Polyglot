@@ -24,7 +24,8 @@ export const DEFAULT_CONVERSATION_CONFIG: ConversationConfig = {
   ttsFallbackVoice: "eve",
   ttsStressMarks: false,
   pauseMs: 700,
-  helpAfterMs: 8000,
+  // 8 s of silence felt like a stalled call to testers; still long enough to find a word.
+  helpAfterMs: 5000,
   maxTurnSec: 60,
   maxSessionMin: 20,
   // Task 90 «Цена и качество»: a monthly pool keeps the worst case under the plan price.

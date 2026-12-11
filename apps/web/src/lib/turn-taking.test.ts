@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adaptPause, initialVad, type VadOptions, vadStep } from "./turn-taking";
+import { adaptPause, initialVad, silenceAfterWait, type VadOptions, vadStep } from "./turn-taking";
 
 const options: VadOptions = { pauseMs: 700, threshold: 0.2, minSpeechMs: 200 };
 
@@ -58,5 +58,22 @@ describe("turn taking", () => {
     expect(adaptPause(1500, 700, "wait")).toBe(1600);
     expect(adaptPause(950, 700, "answered")).toBe(900);
     expect(adaptPause(700, 700, "answered")).toBe(700);
+  });
+});
+
+describe("silence after the tutor waited", () => {
+  it("offers help when the learner is looking for a word or stopped on a connector", () => {
+    expect(silenceAfterWait("asking_for_word")).toBe("help");
+    expect(silenceAfterWait("trailing_connector")).toBe("help");
+  });
+
+  it("offers help when nothing was heard yet, since there is nothing to answer", () => {
+    expect(silenceAfterWait("silence")).toBe("help");
+  });
+
+  it("answers what was said when the learner went quiet after a hesitation", () => {
+    expect(silenceAfterWait("filler")).toBe("answer");
+    expect(silenceAfterWait("unfinished_structure")).toBe("answer");
+    expect(silenceAfterWait("something new")).toBe("answer");
   });
 });

@@ -177,6 +177,7 @@ describe("takeLearnerTurn", () => {
 
   it("asks the transcriber to keep mistakes, and falls back to a plain transcript when the hint is refused", async () => {
     const t = setup();
+    t.ctx.config = { ...DEFAULT_CONVERSATION_CONFIG, sttModelId: "openai/whisper-large-v3" };
     vi.mocked(t.ai.transcribe)
       .mockRejectedValueOnce(new Error("400 unknown field prompt"))
       .mockResolvedValueOnce({ text: "Hello.", seconds: 1, costUsd: null, generationId: null });
@@ -195,17 +196,43 @@ describe("takeLearnerTurn", () => {
     t.ctx.config = { ...DEFAULT_CONVERSATION_CONFIG, sttModelId: "new/stt", sttFallbackModelId: "proven/stt" };
     vi.mocked(t.ai.transcribe)
       .mockRejectedValueOnce(new Error("404 no such model"))
-      .mockRejectedValueOnce(new Error("404 no such model"))
       .mockResolvedValueOnce({ text: "Hello.", seconds: 1, costUsd: null, generationId: null });
     await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
 
     expect(vi.mocked(t.ai.transcribe).mock.calls.map(([request]) => request.modelId)).toEqual([
       "new/stt",
-      "new/stt",
       "proven/stt",
     ]);
-    expect(vi.mocked(t.ai.transcribe).mock.calls[2]?.[0]).toMatchObject({ language: "en" });
+    expect(vi.mocked(t.ai.transcribe).mock.calls[1]?.[0]).toMatchObject({ language: "en" });
     expect(t.events[0]).toMatchObject({ type: "heard", text: "Hello." });
+  });
+
+  it("sends the keep-mistakes hint only to transcribers that read it, so a turn costs one request", async () => {
+    const t = setup();
+    t.ctx.config = { ...DEFAULT_CONVERSATION_CONFIG, sttModelId: "elevenlabs/scribe-v2" };
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    expect(vi.mocked(t.ai.transcribe)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(t.ai.transcribe).mock.calls[0]?.[0]).not.toHaveProperty("prompt");
+  });
+
+  it("voices the reply without waiting for a slow mistake check", async () => {
+    const t = setup({ issues: [{ fragment: "I go", correction: "I went" }] });
+    let releaseCheck: () => void = () => undefined;
+    const slowCheck = new Promise<void>((resolve) => {
+      releaseCheck = resolve;
+    });
+    const objects = t.deps.ai.generateObject;
+    t.deps.ai.generateObject = (async (prompt: string, ...rest: unknown[]) => {
+      if (prompt.includes("Find their real mistakes")) await slowCheck;
+      return (objects as (...args: unknown[]) => Promise<unknown>)(prompt, ...rest);
+    }) as typeof objects;
+
+    const turn = takeLearnerTurn(t.deps, t.ctx, { ...audio, final: true }, t.emit);
+    await vi.waitFor(() => expect(t.events.some((e) => e.type === "say")).toBe(true), { timeout: 400 });
+    releaseCheck();
+    await turn;
+    const types = t.events.map((e) => e.type);
+    expect(types.indexOf("say")).toBeLessThan(types.indexOf("mistakes"));
   });
 
   it("hears each language with the transcriber picked for it", async () => {

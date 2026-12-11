@@ -3,7 +3,7 @@ import { ApiError } from "./api";
 import { type TalkDetail, talkApi } from "./talk-api";
 import { createTalkPlayer } from "./talk-player";
 import { applyTalkEvent, dropLastTutorLine, type TalkEvent, type TalkLine } from "./talk-transcript";
-import { adaptPause, initialVad, VAD_DEFAULTS, vadStep } from "./turn-taking";
+import { adaptPause, initialVad, silenceAfterWait, VAD_DEFAULTS, vadStep } from "./turn-taking";
 import { startTalkMic, type TalkMic } from "./wav-recorder";
 
 export type CallPhase =
@@ -12,6 +12,8 @@ export type CallPhase =
   | "listening"
   | "speaking"
   | "sending"
+  /** The learner was heard; the tutor's reply is on its way. */
+  | "replying"
   | "thinking"
   | "failed"
   | "ending"
@@ -52,6 +54,7 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
   let wrapUp = false;
   let waitingSince: number | null = null;
   let helpAsked = false;
+  let waitReason = "";
   let speakingSince: number | null = null;
   let generation = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -67,13 +70,17 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
       remainingSec.value = event.remainingSec;
       return;
     }
-    if (event.type === "heard") pending.value = false;
+    if (event.type === "heard") {
+      pending.value = false;
+      if (phase.value === "sending") phase.value = "replying";
+    }
     if (event.type === "wait") {
       phase.value = "thinking";
       mergeNext = true;
       pauseMs = adaptPause(pauseMs, timing.pauseMs, "wait");
       waitingSince = performance.now();
       helpAsked = false;
+      waitReason = event.reason;
       return;
     }
     if (event.type === "say") {
@@ -183,7 +190,9 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
     if (phase.value === "thinking" && !helpAsked && waitingSince !== null && now - waitingSince > timing.helpAfterMs) {
       helpAsked = true;
       const id = sessionId;
-      if (id) void run((onEvent) => talkApi.help(id, onEvent));
+      if (!id) return;
+      if (silenceAfterWait(waitReason) === "help") void run((onEvent) => talkApi.help(id, onEvent));
+      else answerNow(id);
     }
   }
 
@@ -196,23 +205,24 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
     await run((onEvent) => talkApi.start(body, onEvent));
   }
 
+  function answerNow(id: string): void {
+    mergeNext = false;
+    waitingSince = null;
+    phase.value = "replying";
+    void run((onEvent) => talkApi.reply(id, onEvent));
+  }
+
   /** "I'm done": answer now, whatever the pause says. */
   function finishTurn(): void {
     if (phase.value === "speaking") send(true);
-    else if (phase.value === "thinking" && sessionId) {
-      const id = sessionId;
-      mergeNext = false;
-      waitingSince = null;
-      phase.value = "sending";
-      void run((onEvent) => talkApi.reply(id, onEvent));
-    }
+    else if (phase.value === "thinking" && sessionId) answerNow(sessionId);
   }
 
   function retry(): void {
     const id = sessionId;
     if (!id) return;
     errorCode.value = null;
-    phase.value = "sending";
+    phase.value = "replying";
     void run(async (onEvent) => {
       await talkApi.reply(id, (event) => {
         // Nothing left to answer: the failure was in the opening or a help line, so just listen.

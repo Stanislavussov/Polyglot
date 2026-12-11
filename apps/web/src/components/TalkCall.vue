@@ -7,7 +7,13 @@
 
     <p v-if="failedText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failedText }}</p>
 
-    <TalkTranscript :lines="call.lines.value" :show-mistakes="showMistakes" :pending="call.pending.value" aria-live="polite" />
+    <TalkTranscript
+      :lines="call.lines.value"
+      :show-mistakes="showMistakes"
+      :pending="call.pending.value"
+      :tutor-typing="tutorTyping"
+      aria-live="polite"
+    />
 
     <div class="flex flex-wrap items-center gap-3 border-t border-line pt-4">
       <template v-if="call.phase.value === 'failed'">
@@ -69,7 +75,8 @@ const emit = defineEmits<{ review: [detail: TalkDetail]; close: []; openHistory:
 
 const call = useTalkCall(props.timing, (detail) => emit("review", detail));
 
-const busy = computed(() => ["connecting", "sending", "ending"].includes(call.phase.value));
+const busy = computed(() => ["connecting", "sending", "replying", "ending"].includes(call.phase.value));
+const tutorTyping = computed(() => call.phase.value === "connecting" || call.phase.value === "replying");
 const canTalk = computed(() => ["listening", "thinking", "speaking", "tutor"].includes(call.phase.value));
 const canFinish = computed(() => call.phase.value === "speaking" || call.phase.value === "thinking");
 
@@ -79,6 +86,7 @@ const STATUS: Record<string, string> = {
   listening: "web.talk.listening",
   speaking: "web.talk.listening",
   sending: "web.talk.sending",
+  replying: "web.talk.replying",
   thinking: "web.talk.thinking",
   failed: "web.talk.paused",
   ending: "web.talk.reviewing",

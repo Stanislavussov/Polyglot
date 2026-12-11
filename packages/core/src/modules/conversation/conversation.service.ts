@@ -1,4 +1,4 @@
-import type { AIPort, ChatMessage } from "../../ports/ai.port.js";
+import type { AIPort, ChatMessage, TranscribeOptions } from "../../ports/ai.port.js";
 import type {
   ConversationRepository,
   ConversationReview,
@@ -25,7 +25,6 @@ const REPLY_MAX_TOKENS = 220;
 const REPLY_BUDGET_MS = 15_000;
 const CHECK_BUDGET_MS = 8_000;
 const REVIEW_BUDGET_MS = 30_000;
-const CHECK_GRACE_MS = 1_500;
 
 export interface ConversationDeps {
   ai: Pick<AIPort, "transcribe" | "generateChat" | "generateObject" | "generateSpeech">;
@@ -236,8 +235,8 @@ async function saveMistakes(
 }
 
 /**
- * Check and reply start together; the mistakes are emitted as soon as they are known — before
- * the voice where the check wins the race — and a failed check never blocks the reply.
+ * Check and reply start together; the mistakes are emitted as soon as they are known, and a
+ * failed check never blocks the reply.
  */
 async function answer(
   deps: ConversationDeps,
@@ -251,10 +250,8 @@ async function answer(
     .then((issues) => saveMistakes(deps, ctx, turn, issues))
     .then((items) => emit({ type: "mistakes", turnId: turn.id, items }))
     .catch(() => emit({ type: "mistakes", turnId: turn.id, items: [] }));
+  // The voice never waits for the check: its highlight arrives on the same stream before it closes.
   const reply = await started.reply;
-  // Give a slow check a moment so the highlight lands with the voice, but never hold the voice
-  // hostage: a later check still arrives on the same stream before it closes.
-  await Promise.race([delivered, new Promise((resolve) => setTimeout(resolve, CHECK_GRACE_MS))]);
   await tutorSays(deps, ctx, reply, spentSec, emit);
   await delivered;
 }
@@ -290,27 +287,34 @@ async function modelSaysFinished(
   }
 }
 
+// OpenAI's transcribers read a style prompt; for the rest the hint is ignored at best and a
+// refused request at worst, which cost a second round trip on every turn.
+const takesPrompt = (modelId: string) => modelId.startsWith("openai/");
+
+async function transcribeWith(deps: ConversationDeps, request: TranscribeOptions): Promise<string> {
+  if (!takesPrompt(request.modelId)) return (await deps.ai.transcribe(request)).text.trim();
+  try {
+    return (await deps.ai.transcribe({ ...request, prompt: VERBATIM_TRANSCRIPTION_PROMPT })).text.trim();
+  } catch {
+    // A plain transcript beats a dead call.
+    return (await deps.ai.transcribe(request)).text.trim();
+  }
+}
+
 async function transcribe(deps: ConversationDeps, ctx: ConversationContext, audio: Uint8Array): Promise<string> {
-  const request = {
+  const request: TranscribeOptions = {
     audio,
-    format: "wav" as const,
+    format: "wav",
     modelId: ctx.config.sttModelByLang[ctx.session.lang] ?? ctx.config.sttModelId,
     language: ctx.session.lang,
     userId: ctx.userId,
   };
   try {
-    return (await deps.ai.transcribe({ ...request, prompt: VERBATIM_TRANSCRIPTION_PROMPT })).text.trim();
-  } catch {
-    // Not every transcriber on OpenRouter takes a prompt; a plain transcript beats a dead call.
-  }
-  try {
-    return (await deps.ai.transcribe(request)).text.trim();
+    return await transcribeWith(deps, request);
   } catch (err) {
     const fallback = ctx.config.sttFallbackModelId;
     if (!fallback || fallback === request.modelId) throw err;
-    return (
-      await deps.ai.transcribe({ ...request, modelId: fallback, prompt: VERBATIM_TRANSCRIPTION_PROMPT })
-    ).text.trim();
+    return transcribeWith(deps, { ...request, modelId: fallback });
   }
 }
 

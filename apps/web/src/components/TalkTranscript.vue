@@ -36,7 +36,10 @@
       </div>
     </li>
     <li v-if="pending" class="flex justify-end" aria-hidden="true">
-      <span class="rounded-2xl bg-primary-soft px-4 py-3 text-primary-soft-fg">…</span>
+      <TypingDots class="bg-primary-soft text-primary-soft-fg" />
+    </li>
+    <li v-if="tutorTyping && !pending" class="flex justify-start" aria-hidden="true">
+      <TypingDots class="bg-surface-muted text-ink-muted" />
     </li>
   </ol>
 </template>
@@ -45,8 +48,9 @@
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { t } from "../lib/i18n";
 import { markMistakes, type TalkLine, type TextPart } from "../lib/talk-transcript";
+import TypingDots from "./TypingDots.vue";
 
-const props = defineProps<{ lines: readonly TalkLine[]; showMistakes: boolean; pending?: boolean }>();
+const props = defineProps<{ lines: readonly TalkLine[]; showMistakes: boolean; pending?: boolean; tutorTyping?: boolean }>();
 
 function parts(line: TalkLine): TextPart[] {
   return props.showMistakes && line.role === "user" ? markMistakes(line.text, line.mistakes) : [{ text: line.text, mistake: null }];

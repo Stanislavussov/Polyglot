@@ -53,3 +53,12 @@ export function adaptPause(currentMs: number, baseMs: number, outcome: "wait" | 
   if (outcome === "wait") return Math.min(PAUSE_CEILING_MS, Math.max(currentMs, baseMs) + PAUSE_STEP_MS);
   return Math.max(baseMs, currentMs - PAUSE_RELAX_MS);
 }
+
+/**
+ * The learner stayed quiet after the tutor decided to wait. Help only fits someone looking for a
+ * word; after a hesitation the tutor answers what was said, since an unasked-for hint reads as
+ * the tutor missing the point.
+ */
+export function silenceAfterWait(reason: string): "help" | "answer" {
+  return reason === "asking_for_word" || reason === "trailing_connector" || reason === "silence" ? "help" : "answer";
+}
