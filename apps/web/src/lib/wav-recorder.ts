@@ -1,3 +1,5 @@
+import { openMicStream } from "./mic-stream";
+
 // The transcription provider takes ogg/mp3/wav, while MediaRecorder gives webm (Chrome)
 // or mp4 (Safari). Recording raw PCM and writing a WAV ourselves works in every browser.
 const TARGET_RATE = 16_000;
@@ -111,10 +113,7 @@ export interface TalkMic {
 const PRE_ROLL_CHUNKS = 4;
 
 export async function startTalkMic(): Promise<TalkMic> {
-  // Echo cancellation keeps the tutor's own voice out of the learner's turn on a laptop speaker.
-  const stream = await navigator.mediaDevices.getUserMedia({
-    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-  });
+  const stream = await openMicStream();
   const context = new AudioContext();
   const source = context.createMediaStreamSource(stream);
   const processor = context.createScriptProcessor(4096, 1, 1);
@@ -142,7 +141,6 @@ export async function startTalkMic(): Promise<TalkMic> {
     close() {
       processor.disconnect();
       source.disconnect();
-      for (const track of stream.getTracks()) track.stop();
       void context.close();
     },
   };
