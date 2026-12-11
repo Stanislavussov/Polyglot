@@ -1,11 +1,11 @@
 <template>
   <div :class="[{ 'stream-in': stream }, lead ? '' : 'border-t border-line pt-4']">
-    <WordEyebrow v-if="!lead" :code="translation.lang" />
-    <div :class="[lead ? '' : 'mt-1', 'flex items-center justify-between gap-3']">
+    <LangBadge v-if="!lead" :code="translation.lang" />
+    <div :class="[lead ? '' : 'mt-2', 'flex items-center justify-between gap-3']">
       <WordHeadline class="flex-1" tone="primary" :text="translation.text" :stream="stream">
         <template #after>
           <!-- Capped: it sits in the headline's unbreakable tail, and a long label pushed the card past a phone screen. -->
-          <span v-if="translation.expressionType" class="inline-block max-w-40 truncate rounded-full bg-primary-soft px-2 py-0.5 align-middle text-sm font-medium text-primary-soft-fg" :title="translation.expressionType">{{ translation.expressionType }}</span>
+          <span v-if="translation.expressionType" class="word-tag max-w-40 truncate align-middle" :title="translation.expressionType">{{ translation.expressionType }}</span>
           <!-- A translation's sound sits right after it: the language row above belongs to the headword. -->
           <slot name="speak" />
         </template>
@@ -30,7 +30,7 @@
       <StreamText v-if="stream" :text="translation.connotationWarning" /><template v-else>{{ translation.connotationWarning }}</template>
     </p>
     <ul v-if="translation.synonyms.length > 0" class="mt-3 flex flex-wrap gap-2" :aria-label="t('web.translate.synonyms')">
-      <li v-for="synonym in translation.synonyms" :key="synonym" class="rounded-full bg-primary-soft px-3 py-1 text-base text-primary-soft-fg" :class="{ 'stream-in': stream }">
+      <li v-for="synonym in translation.synonyms" :key="synonym" class="word-chip" :class="{ 'stream-in': stream }">
         {{ synonym }}
       </li>
     </ul>
@@ -42,7 +42,7 @@
         <div v-if="translation.alternatives.length > 0">
           <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.alternatives") }}</h3>
           <ul class="mt-1 flex flex-wrap gap-2">
-            <li v-for="alternative in translation.alternatives" :key="alternative" class="rounded-full border border-line px-3 py-1 text-base">
+            <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet">
               {{ alternative }}
             </li>
           </ul>
@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import WordEyebrow from "./word/WordEyebrow.vue";
+import LangBadge from "./LangBadge.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { Check, ChevronDown, Copy, TriangleAlert } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";

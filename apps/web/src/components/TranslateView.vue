@@ -164,13 +164,6 @@
                 :text="card.sourceUsage?.headword ?? card.original"
                 @notice="toast(t($event))"
               />
-              <!-- Target languages as an overlapping stack: names live in the tooltip and for screen readers. -->
-              <span class="flex shrink-0 items-center -space-x-1.5" :title="stackLangs.map(languageName).join(', ')">
-                <span v-for="code in stackLangs" :key="code" class="rounded-full ring-2 ring-surface">
-                  <LangFlag class="!size-5" :code="code" />
-                  <span class="sr-only">{{ languageName(code) }}</span>
-                </span>
-              </span>
             </div>
             <!-- Save and "more" arrive with the final card; until then their shapes hold the place, so nothing shifts. -->
             <div v-if="pending" class="flex shrink-0 items-center gap-2" aria-hidden="true">
@@ -209,7 +202,7 @@
             <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" />
             <!-- Synonyms in the learned language sit right under the word they belong to, above any translation. -->
             <ul v-if="card.sourceUsage && card.sourceUsage.synonyms.length > 0" class="flex flex-wrap gap-2 text-base" :aria-label="t('web.translate.synonyms')">
-              <li v-for="synonym in card.sourceUsage.synonyms" :key="synonym" class="stream-in rounded-full bg-primary-soft px-3 py-1 text-primary-soft-fg">
+              <li v-for="synonym in card.sourceUsage.synonyms" :key="synonym" class="stream-in word-chip">
                 {{ synonym }}
               </li>
             </ul>
@@ -448,7 +441,6 @@ const savePending = ref(false);
 const split = computed(() => splitNative(card.value?.translations ?? [], settings.value?.nativeLang));
 // From a language being learned, the native translation is the answer: it goes straight under the word, unlabelled.
 const leadNative = computed(() => (card.value && split.value.native && card.value.sourceLang !== split.value.native.lang ? split.value.native : null));
-const stackLangs = computed(() => (card.value?.targetLangs ?? []).filter((code) => code !== leadNative.value?.lang));
 // Sound before saving rides the signed card; a saved card speaks through its dictionary entry.
 function speakable(lang: string): boolean {
   const current = result.value;

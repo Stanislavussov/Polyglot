@@ -24,7 +24,7 @@
       :emoji="entry.emoji"
     />
     <ul v-if="entry.sourceUsage && entry.sourceUsage.synonyms.length > 0" class="flex flex-wrap gap-2" :aria-label="t('web.translate.synonyms')">
-      <li v-for="synonym in entry.sourceUsage.synonyms" :key="synonym" class="rounded-full bg-primary-soft px-3 py-1 text-base text-primary-soft-fg">{{ synonym }}</li>
+      <li v-for="synonym in entry.sourceUsage.synonyms" :key="synonym" class="word-chip">{{ synonym }}</li>
     </ul>
 
     <!-- "Hard" words come back first: the same grade the bot's notification feedback sets. -->

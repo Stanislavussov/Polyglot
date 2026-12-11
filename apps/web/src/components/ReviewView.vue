@@ -100,7 +100,7 @@
           </PopoverRoot>
         </div>
         <ul v-if="card.front.synonyms.length > 0" class="flex flex-wrap gap-2" :aria-label="t('web.translate.synonyms')">
-          <li v-for="synonym in card.front.synonyms" :key="synonym" class="rounded-full bg-primary-soft px-3 py-1 text-base text-primary-soft-fg">
+          <li v-for="synonym in card.front.synonyms" :key="synonym" class="word-chip">
             {{ synonym }}
           </li>
         </ul>
