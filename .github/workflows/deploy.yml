@@ -359,6 +359,15 @@ jobs:
             # first master deploy that carried it, whichever is later.
             docker compose run --rm --no-deps bot node apps/bot/dist/backfill-progress-months.cli.js
 
+            # Backfill (see backfill-default-dictionary-names.cli.ts): main
+            # dictionaries still called "My Words" get the name a new learner with
+            # the same native language gets. Skips any the learner named
+            # themselves; a renamed row stops matching, so re-runs are no-ops.
+            # Remove this step, the CLI and default-dictionary-name-backfill.ts on
+            # 2027-03-01 or one week after the first master deploy that carried it,
+            # whichever is later.
+            docker compose run --rm --no-deps bot node apps/bot/dist/backfill-default-dictionary-names.cli.js
+
             # Dev only: wipe the configured tester accounts from the freshly
             # branched production data. The CLI itself refuses to run unless
             # POLYGLOT_ENV=development, so a stray call on prod is a no-op error.

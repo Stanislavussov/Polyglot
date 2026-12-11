@@ -180,3 +180,5 @@
 - The site and its icon are now a bright, clear blue instead of teal, and the outlines of buttons and boxes are easier to see.
 - Buttons and the options you tick are now one tidy shape — solid colour and softer square corners — so every screen looks like part of the same app.
 - Every word card now offers the same things wherever you meet it: ask the mentor about a word or read where it comes from right in your dictionary, card reviews, expressions and word picks.
+- You can now give your main dictionary a name of your own, on the site and in the bot.
+- Your main dictionary now has a name in your native language instead of English, unless you have already named it yourself.

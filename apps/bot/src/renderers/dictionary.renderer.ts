@@ -301,9 +301,9 @@ export function buildDictionarySwitcherKeyboard(
     kb.text(label, `dict:open:${dictionary.id}`).row();
   }
   kb.text(t("dictionaryCreate", l), "dict:create").row();
-  const custom = dictionaries.filter((dictionary) => !dictionary.isDefault);
-  for (const dictionary of custom) {
+  for (const dictionary of dictionaries) {
     kb.text(`${t("dictionaryRename", l)}: ${truncate(dictionary.name, 18)}`, `dict:rename:${dictionary.id}`).row();
+    if (dictionary.isDefault) continue;
     kb.text(
       `${t("dictionaryDeleteCollection", l)}: ${truncate(dictionary.name, 18)}`,
       `dict:delete-dict:${dictionary.id}`,

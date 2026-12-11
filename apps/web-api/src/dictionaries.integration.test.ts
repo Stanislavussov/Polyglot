@@ -1,6 +1,8 @@
 /**
  * Several dictionaries on the web, as in the bot's dict:* switcher:
- * - list (default first, with counts), create, rename, delete — the default one refuses rename/delete;
+ * - list (default first, with counts), create, rename, delete — the default one refuses delete only;
+ * - the default one is created under a name in the learner's native language;
+ * - the default one takes a new name like any other, stays the default, and keeps receiving saved words;
  * - a name must be unique (case-insensitive) and 1..32 characters;
  * - open one dictionary's words; add a word to another, or move it there;
  * - removing a word from a dictionary that is not its only one only leaves that list,
@@ -72,11 +74,47 @@ describe("web dictionaries", () => {
       status: 200,
       body: { name: "Trips" },
     });
-    expect((await call("PATCH", `/api/dictionaries/${first!.id}`, { name: "Renamed" })).status).toBe(404);
     expect((await call("DELETE", `/api/dictionaries/${first!.id}`)).status).toBe(404);
 
     expect((await call("DELETE", `/api/dictionaries/${travel.id}`)).status).toBe(204);
     expect((await list()).map((d) => d.id)).toEqual([first!.id]);
+  });
+
+  it("renames the default dictionary; it stays the default and new words still land in it", async () => {
+    const { userId, call, list, words } = await setUp();
+    await saveInBot(userId, "pes");
+    const main = (await list())[0]!;
+    const travel = (await call("POST", "/api/dictionaries", { name: "Travel" })).body as DictionaryView;
+
+    expect(await call("PATCH", `/api/dictionaries/${main.id}`, { name: "  Čeština  " })).toMatchObject({
+      status: 200,
+      body: { id: main.id, name: "Čeština", isDefault: true },
+    });
+    expect((await call("PATCH", `/api/dictionaries/${main.id}`, { name: "travel" })).status).toBe(400);
+
+    // The freed "My Words" is an ordinary name now; taking it must not confuse which list is the default.
+    expect((await call("PATCH", `/api/dictionaries/${travel.id}`, { name: "My Words" })).status).toBe(200);
+    await saveInBot(userId, "kocka");
+
+    const after = await list();
+    expect(after.map((d) => [d.id, d.name, d.isDefault, d.count])).toEqual([
+      [main.id, "Čeština", true, 2],
+      [travel.id, "My Words", false, 0],
+    ]);
+    expect((await call("GET", "/api/dictionary")).body).toMatchObject({ dictionary: { id: main.id, name: "Čeština" } });
+    expect(await words(main.id)).toEqual(expect.arrayContaining(["pes", "kocka"]));
+    expect((await call("DELETE", `/api/dictionaries/${main.id}`)).status).toBe(404);
+  });
+
+  it("names a new learner's default dictionary in their native language", async () => {
+    const web = await createWebHarness();
+    const telegramId = uniqueTelegramId();
+    await arrangeOnboardedTranslator(telegramId, { nativeLang: "ru" });
+    const { cookie } = await web.login(telegramId);
+
+    const { items } = (await web.call(cookie, "GET", "/api/dictionaries")).body as { items: DictionaryView[] };
+
+    expect(items).toMatchObject([{ name: "Мои слова", isDefault: true }]);
   });
 
   it("gives a dictionary an emoji icon at creation, changes it, clears it — on the default one too", async () => {
