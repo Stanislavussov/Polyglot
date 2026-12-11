@@ -47,7 +47,7 @@
         <p v-else-if="card.ahead" class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.review.ahead") }}</p>
         <WordEyebrow :code="card.detail.sourceLang" />
         <div class="flex items-start gap-3">
-          <WordHeadline class="flex-1" as="h2" size="xl" :text="card.front.headword" :emoji="card.detail.emoji">
+          <WordHeadline class="flex-1" as="h2" size="xl" shrink :text="card.front.headword" :emoji="card.detail.emoji">
             <template #after>
             <SpeakButton
               v-if="speaks(card.detail.sourceLang)"

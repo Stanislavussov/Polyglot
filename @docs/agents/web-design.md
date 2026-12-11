@@ -69,14 +69,16 @@ an icon and a label always come with it.
 
 | Class | Size | Use |
 |---|---|---|
-| `text-sm` | 15px | captions, buttons, badges, helper and meta text |
-| `text-base` | 17px | all body text: examples, notes, descriptions (the `body` default) |
+| `text-sm` | 15px | captions, buttons, badges, helper and meta text, every notice in a tinted box (limits, errors, warnings, connotation) |
+| `text-base` | 17px | all body text: examples, notes, explanations, etymology, chat turns (the `body` default) |
 | `text-xl` | 20px | translation words, block titles |
 | `text-2xl` | 24px | big numbers, section headings |
 | `text-3xl` | 30px | page titles (`.page-title`), the headword on a card |
 
 `text-xs` and `text-lg` are not used: they create the "every line a different size" look.
 Never add arbitrary sizes like `text-[13px]`.
+The one exception is the review card's headword (`WordHeadline shrink`), which shrinks a long last word
+to keep the speaker beside it. Every other headline keeps its size and moves the speaker under the word.
 
 ## Layout
 

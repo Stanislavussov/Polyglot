@@ -209,6 +209,7 @@
               </DropdownMenuRoot>
             </div>
             </div>
+            <!-- One size for the word and every translation: a slightly bigger headword read as sizes jumping. -->
             <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji">
               <template v-if="speakable(card.sourceLang)" #after>
                 <SpeakButton v-bind="speakSource(card.sourceLang)" :text="card.sourceUsage?.headword ?? card.original" @notice="toast(t($event))" />
@@ -234,7 +235,7 @@
             </TranslationBlock>
             <!-- Everything about the word in its own language sits with the word, above the translations. -->
             <template v-if="card.sourceUsage">
-              <div class="stream-in space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-sm">
+              <div class="stream-in space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-base">
                 <p><StreamText :text="card.sourceUsage.explanation" /></p>
                 <ExampleList :examples="card.sourceUsage.examples" stream />
               </div>

@@ -179,3 +179,5 @@
 - The site has more depth now: buttons and cards stand out with shadows and a soft sheen, on a calmer grey background that turns closer to black in the dark theme.
 - The site and its icon are now a bright, clear blue instead of teal, and the outlines of buttons and boxes are easier to see.
 - Buttons and the options you tick are now one tidy shape — solid colour and softer square corners — so every screen looks like part of the same app.
+- On your phone, the page behind an open card or the menu now stays still — scrolling moves only what you are looking at.
+- Translation cards read calmer: the word you looked up and every translation are now one size, and the note about the word is as easy to read as its examples.

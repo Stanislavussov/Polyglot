@@ -5,7 +5,7 @@
       id="explore-etymology"
       tabindex="-1"
       aria-labelledby="explore-etymology-title"
-      class="scroll-mt-20 space-y-1 rounded-xl bg-surface-muted md:scroll-mt-6 px-4 py-3 text-sm"
+      class="scroll-mt-20 space-y-1 rounded-xl bg-surface-muted md:scroll-mt-6 px-4 py-3 text-base"
     >
       <h3 id="explore-etymology-title" class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.explore.etymology") }}</h3>
       <p class="whitespace-pre-line">{{ etymology }}</p>
@@ -36,13 +36,13 @@
       </form>
 
       <section v-if="panel === 'mentor'" class="space-y-3" aria-live="polite">
-        <p v-if="thread.length === 0" class="text-sm">{{ t("web.explore.mentorPrompt", { text: headword }) }}</p>
+        <p v-if="thread.length === 0" class="text-base">{{ t("web.explore.mentorPrompt", { text: headword }) }}</p>
         <ul class="space-y-2">
           <li
             v-for="(turn, index) in thread"
             :key="index"
             :class="turn.role === 'user' ? 'ml-8 bg-primary-soft text-primary-soft-fg' : 'mr-8 bg-surface-muted'"
-            class="whitespace-pre-line rounded-xl px-4 py-3 text-sm"
+            class="whitespace-pre-line rounded-xl px-4 py-3 text-base"
           >
             <!-- Safe: mentorHtml escapes everything but bare <b>/<i>. -->
             <span v-if="turn.role === 'assistant'" v-html="mentorHtml(turn.content)" />

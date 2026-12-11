@@ -14,3 +14,18 @@ export function headlineScale(available: number, needed: number): number | null 
   const scale = Math.floor((available / needed) * 100) / 100;
   return scale >= HEADLINE_MIN_SCALE ? scale : null;
 }
+
+/** `inline`: word and button share a line; `wrap`: the button drops under the word; `broken`: the word breaks. */
+export type HeadlineLayout = "inline" | "wrap" | "broken";
+
+/** `shrink` opts a headline into scaling down; any other headline keeps its type-scale size. */
+export function headlineLayout(
+  available: number,
+  needed: number,
+  shrink: boolean,
+): { scale: number; layout: HeadlineLayout } {
+  const scale = headlineScale(available, needed);
+  if (scale === 1) return { scale: 1, layout: "inline" };
+  if (!shrink) return { scale: 1, layout: "wrap" };
+  return scale === null ? { scale: 1, layout: "broken" } : { scale, layout: "inline" };
+}
