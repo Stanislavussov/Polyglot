@@ -1,6 +1,8 @@
 <template>
-  <span class="inline-flex max-w-full items-center gap-1.5 rounded-full bg-surface-muted py-0.5 pl-0.5 pr-2.5 align-middle text-sm font-medium text-ink">
-    <LangFlag :code="code" /><span class="truncate">{{ label ?? languageName(code) }}</span>
+  <!-- The icon buttons' shape (36px, rounded-xl, the same border), so language and sound read as one row; flat, with no
+       foot or shadow, because it is a label and must not look pressable. -->
+  <span class="inline-flex h-9 max-w-full shrink-0 items-center gap-2 rounded-xl border border-control-line bg-surface px-2.5 align-middle text-sm font-medium text-ink">
+    <LangFlag class="!size-5" :code="code" /><span class="truncate">{{ label ?? languageName(code) }}</span>
   </span>
 </template>
 

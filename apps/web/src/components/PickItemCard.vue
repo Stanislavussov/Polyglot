@@ -8,7 +8,7 @@
       </div>
       <div class="flex shrink-0 items-center gap-2">
         <SaveToggle :state="state" :pending="pending" @save="emit('save')" @remove="emit('remove')" @restore="emit('restore')" />
-        <WordExploreMenu :explore="explore" :labelled="false" />
+        <WordExploreMenu :explore="explore" />
       </div>
     </div>
     <WordHeadline as="h3" :text="item.word" :emoji="item.emoji" />

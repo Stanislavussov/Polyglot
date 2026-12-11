@@ -9,7 +9,7 @@
     :aria-label="t(state === 'removed' ? 'web.translate.undo' : 'web.translate.save')"
     @click="state === 'removed' ? emit('restore') : emit('save')"
   >
-    <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" /><span class="hidden sm:inline">{{ t("web.translate.save") }}</span>
+    <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" />
   </button>
   <!-- Saved: the button turns into the opposite action, in red, so the two states never look alike. -->
   <button
@@ -21,7 +21,7 @@
     :aria-label="t('web.translate.removeFromDictionary')"
     @click="emit('remove')"
   >
-    <Trash2 class="size-4" aria-hidden="true" /><span class="hidden sm:inline">{{ t("web.translate.removeFromDictionary") }}</span>
+    <Trash2 class="size-4" aria-hidden="true" />
   </button>
 </template>
 

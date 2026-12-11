@@ -1,6 +1,6 @@
 <template>
   <section class="border-t border-line pt-4">
-    <LangBadge :code="detail.lang" />
+    <WordEyebrow :code="detail.lang" />
     <WordHeadline class="mt-2" tone="primary" :text="detail.text">
       <template #after>
         <SpeakButton
@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import LangBadge from "./LangBadge.vue";
+import WordEyebrow from "./word/WordEyebrow.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { CalendarClock, RotateCw, TriangleAlert } from "lucide-vue-next";
 import { computed } from "vue";

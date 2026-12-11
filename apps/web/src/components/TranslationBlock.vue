@@ -6,20 +6,20 @@
         <template #after>
           <!-- Capped: it sits in the headline's unbreakable tail, and a long label pushed the card past a phone screen. -->
           <span v-if="translation.expressionType" class="inline-block max-w-40 truncate rounded-full bg-primary-soft px-2 py-0.5 align-middle text-sm font-medium text-primary-soft-fg" :title="translation.expressionType">{{ translation.expressionType }}</span>
-          <!-- Sound sits right after the word, the same as on the review card's headword. -->
+          <!-- A translation's sound sits right after it: the language row above belongs to the headword. -->
           <slot name="speak" />
         </template>
       </WordHeadline>
       <div class="flex shrink-0 gap-2">
         <button
           type="button"
-          class="btn-secondary !min-h-11 min-w-11 gap-1.5 !px-2.5 sm:!min-h-9 sm:min-w-0"
+          class="btn-icon"
+          :title="copied ? t('web.translate.copied') : t('web.translate.copy')"
           :aria-label="t('web.translate.copyLabel', { text: translation.text })"
           @click="copy"
         >
           <Check v-if="copied" class="size-4" aria-hidden="true" />
           <Copy v-else class="size-4" aria-hidden="true" />
-          <span class="hidden sm:inline">{{ copied ? t("web.translate.copied") : t("web.translate.copy") }}</span>
         </button>
       </div>
     </div>

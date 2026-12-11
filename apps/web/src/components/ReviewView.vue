@@ -45,22 +45,21 @@
       <header class="space-y-3">
         <p v-if="picked" class="text-sm font-semibold uppercase tracking-wide text-primary">{{ t("web.review.picked") }}</p>
         <p v-else-if="card.ahead" class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.review.ahead") }}</p>
-        <WordEyebrow :code="card.detail.sourceLang" />
-        <div class="flex items-start gap-3">
-          <WordHeadline class="flex-1" as="h2" size="xl" :text="card.front.headword" :emoji="card.detail.emoji">
-            <template #after>
-            <SpeakButton
-              v-if="speaks(card.detail.sourceLang)"
-              class="shrink-0"
-              :entry-id="card.entryId"
-              :lang="card.detail.sourceLang"
-              :text="card.front.headword"
-              :access="card.audio.access"
-              @notice="showNotice"
-            />
-            </template>
-          </WordHeadline>
-          <WordExploreMenu :explore="explore" :labelled="false" />
+        <!-- Sound sits by the language, on every card: you want to hear the word while reading it. -->
+        <div class="flex items-center gap-2">
+          <LangBadge :code="card.detail.sourceLang" />
+          <SpeakButton
+            v-if="speaks(card.detail.sourceLang)"
+            :entry-id="card.entryId"
+            :lang="card.detail.sourceLang"
+            :text="card.front.headword"
+            :access="card.audio.access"
+            @notice="showNotice"
+          />
+        </div>
+        <div class="flex items-start gap-2">
+          <WordHeadline class="flex-1" as="h2" size="xl" :text="card.front.headword" :emoji="card.detail.emoji" />
+          <WordExploreMenu :explore="explore" />
           <PopoverRoot :open="frontOpen" @update:open="setFrontPanel">
             <PopoverTrigger class="btn-icon" :aria-label="t('web.review.frontSettings')" :title="t('web.review.frontSettings')">
               <Settings2 class="size-4" aria-hidden="true" />
@@ -185,7 +184,6 @@
 </template>
 
 <script setup lang="ts">
-import WordEyebrow from "./word/WordEyebrow.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import LangBadge from "./LangBadge.vue";
 import { Eye, Lightbulb, Settings2, Trash2, TrendingUp, Undo2 } from "lucide-vue-next";
