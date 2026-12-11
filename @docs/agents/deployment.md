@@ -76,6 +76,10 @@ Live one-offs and when they die:
 - `backfill-progress-months.cli.ts` (goal-ladder months) — remove with its `deploy.yml`
   step and `packages/adapters/db/src/progress-backfill.ts` on 2027-03-01 or one week after
   the first master deploy that carried it, whichever is later.
+- `backfill-default-dictionary-names.cli.ts` (main dictionaries still called "My Words") —
+  remove with its `deploy.yml` step and
+  `packages/adapters/db/src/default-dictionary-name-backfill.ts` on 2027-03-01 or one week
+  after the first master deploy that carried it, whichever is later.
 
 ## Host provisioning — `deploy/ansible/site.yml`
 
