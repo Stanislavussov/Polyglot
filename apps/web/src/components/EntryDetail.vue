@@ -23,15 +23,13 @@
       :text="entry.sourceUsage?.headword ?? entry.original"
       :emoji="entry.emoji"
     />
-    <ul v-if="entry.sourceUsage && entry.sourceUsage.synonyms.length > 0" class="flex flex-wrap gap-2" :aria-label="t('web.translate.synonyms')">
-      <li v-for="synonym in entry.sourceUsage.synonyms" :key="synonym" class="word-chip">{{ synonym }}</li>
-    </ul>
+    <SynonymList v-if="entry.sourceUsage" :synonyms="entry.sourceUsage.synonyms" />
 
     <!-- "Hard" words come back first: the same grade the bot's notification feedback sets. -->
     <div class="flex flex-wrap items-center gap-2">
       <button
         type="button"
-        :class="['btn-secondary', important && '!border-primary !bg-primary-soft !text-primary-soft-fg']"
+        :class="['btn-card', important && '!border-primary !bg-primary-soft !text-primary-soft-fg']"
         :aria-pressed="important"
         :disabled="saving"
         @click="toggleImportant"
@@ -72,6 +70,7 @@
 
 <script setup lang="ts">
 import WordHeadline from "./word/WordHeadline.vue";
+import SynonymList from "./word/SynonymList.vue";
 import { Star } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { api } from "../lib/api";

@@ -99,11 +99,7 @@
             </PopoverPortal>
           </PopoverRoot>
         </div>
-        <ul v-if="card.front.synonyms.length > 0" class="flex flex-wrap gap-2" :aria-label="t('web.translate.synonyms')">
-          <li v-for="synonym in card.front.synonyms" :key="synonym" class="word-chip">
-            {{ synonym }}
-          </li>
-        </ul>
+        <SynonymList :synonyms="card.front.synonyms" />
         <p v-if="card.front.hint" class="flex items-start gap-2 text-base italic text-ink-muted"><Lightbulb class="mt-1 size-4 shrink-0" aria-hidden="true" />{{ card.front.hint }}</p>
         <p v-if="card.front.example" class="border-l-4 border-line pl-3 text-base font-medium">{{ card.front.example }}</p>
       </header>
@@ -185,6 +181,7 @@
 
 <script setup lang="ts">
 import WordHeadline from "./word/WordHeadline.vue";
+import SynonymList from "./word/SynonymList.vue";
 import LangBadge from "./LangBadge.vue";
 import { Eye, Lightbulb, Settings2, Trash2, TrendingUp, Undo2 } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";

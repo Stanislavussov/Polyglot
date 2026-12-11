@@ -201,11 +201,7 @@
             </div>
             <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" />
             <!-- Synonyms in the learned language sit right under the word they belong to, above any translation. -->
-            <ul v-if="card.sourceUsage && card.sourceUsage.synonyms.length > 0" class="flex flex-wrap gap-2 text-base" :aria-label="t('web.translate.synonyms')">
-              <li v-for="synonym in card.sourceUsage.synonyms" :key="synonym" class="stream-in word-chip">
-                {{ synonym }}
-              </li>
-            </ul>
+            <SynonymList v-if="card.sourceUsage" :synonyms="card.sourceUsage.synonyms" stream />
             <TranslationBlock
               v-if="leadNative && !retranslating"
               :key="`${resultSeq}:${leadNative.lang}`"
@@ -312,6 +308,7 @@
 <script setup lang="ts">
 import SaveToggle from "./word/SaveToggle.vue";
 import WordHeadline from "./word/WordHeadline.vue";
+import SynonymList from "./word/SynonymList.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
 import { BookmarkPlus, History, RefreshCw, TriangleAlert } from "lucide-vue-next";

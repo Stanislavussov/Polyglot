@@ -1,26 +1,19 @@
 <template>
   <div :class="[{ 'stream-in': stream }, lead ? '' : 'border-t border-line pt-4']">
-    <LangBadge v-if="!lead" :code="translation.lang" />
-    <div :class="[lead ? '' : 'mt-2', 'flex items-center justify-between gap-3']">
-      <WordHeadline class="flex-1" tone="primary" :text="translation.text" :stream="stream">
-        <template #after>
-          <!-- Capped: it sits in the headline's unbreakable tail, and a long label pushed the card past a phone screen. -->
-          <span v-if="translation.expressionType" class="word-tag max-w-40 truncate align-middle" :title="translation.expressionType">{{ translation.expressionType }}</span>
+    <!-- The copy button sits top right, like Save on the card: beside the language, or beside the word's
+         first line when there is no language row. Under the language the word spans the full width. -->
+    <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
+      <LangBadge v-if="!lead" class="self-center" :code="translation.lang" />
+      <button type="button" class="btn-icon col-start-2 row-start-1" :class="{ 'self-center': !lead }" :title="copied ? t('web.translate.copied') : t('web.translate.copy')" :aria-label="t('web.translate.copyLabel', { text: translation.text })" @click="copy">
+        <Check v-if="copied" class="size-4" aria-hidden="true" />
+        <Copy v-else class="size-4" aria-hidden="true" />
+      </button>
+      <div :class="lead ? 'col-start-1 row-start-1' : 'col-span-2 mt-1'">
+        <p v-if="translation.expressionType" class="word-tag">{{ translation.expressionType }}</p>
+        <WordHeadline tone="primary" :text="translation.text" :stream="stream">
           <!-- A translation's sound sits right after it: the language row above belongs to the headword. -->
-          <slot name="speak" />
-        </template>
-      </WordHeadline>
-      <div class="flex shrink-0 gap-2">
-        <button
-          type="button"
-          class="btn-icon"
-          :title="copied ? t('web.translate.copied') : t('web.translate.copy')"
-          :aria-label="t('web.translate.copyLabel', { text: translation.text })"
-          @click="copy"
-        >
-          <Check v-if="copied" class="size-4" aria-hidden="true" />
-          <Copy v-else class="size-4" aria-hidden="true" />
-        </button>
+          <template v-if="$slots.speak" #after><slot name="speak" /></template>
+        </WordHeadline>
       </div>
     </div>
 
@@ -29,19 +22,15 @@
       <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
       <StreamText v-if="stream" :text="translation.connotationWarning" /><template v-else>{{ translation.connotationWarning }}</template>
     </p>
-    <ul v-if="translation.synonyms.length > 0" class="mt-3 flex flex-wrap gap-2" :aria-label="t('web.translate.synonyms')">
-      <li v-for="synonym in translation.synonyms" :key="synonym" class="word-chip" :class="{ 'stream-in': stream }">
-        {{ synonym }}
-      </li>
-    </ul>
+    <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" />
     <ExampleList class="mt-3" :examples="translation.examples.slice(0, 1)" :stream="stream" />
 
     <template v-if="hasMore">
       <div v-if="expanded" :id="moreId" class="mt-3 space-y-3">
         <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
         <div v-if="translation.alternatives.length > 0">
-          <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.alternatives") }}</h3>
-          <ul class="mt-1 flex flex-wrap gap-2">
+          <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
+          <ul class="flex flex-wrap gap-2">
             <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet">
               {{ alternative }}
             </li>
@@ -66,6 +55,7 @@
 
 <script setup lang="ts">
 import LangBadge from "./LangBadge.vue";
+import SynonymList from "./word/SynonymList.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { Check, ChevronDown, Copy, TriangleAlert } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";

@@ -1,7 +1,8 @@
 <template>
   <section class="border-t border-line pt-4">
     <LangBadge :code="detail.lang" />
-    <WordHeadline class="mt-2" tone="primary" :text="detail.text">
+    <p v-if="detail.expressionType" class="word-tag mt-2">{{ detail.expressionType }}</p>
+    <WordHeadline :class="detail.expressionType ? '' : 'mt-2'" tone="primary" :text="detail.text">
       <template #after>
         <SpeakButton
           v-if="entryId !== undefined && audio && audio !== 'off' && speaks"
@@ -11,19 +12,17 @@
           :text="detail.text"
           :access="audio"
           @notice="(key) => emit('notice', key)"
-        /><span v-if="detail.expressionType" class="word-tag">{{ detail.expressionType }}</span></template>
+      /></template>
     </WordHeadline>
     <p v-if="detail.equivalentNote" class="mt-2 text-base text-ink-muted">{{ detail.equivalentNote }}</p>
     <p v-if="detail.usageNote" class="mt-2 text-base">{{ detail.usageNote }}</p>
     <p v-if="detail.connotationWarning" class="mt-2 flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
       <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ detail.connotationWarning }}
     </p>
-    <ul v-if="detail.synonyms.length > 0" class="mt-3 flex flex-wrap gap-2" :aria-label="t('web.translate.synonyms')">
-      <li v-for="synonym in detail.synonyms" :key="synonym" class="word-chip">{{ synonym }}</li>
-    </ul>
+    <SynonymList class="mt-3" :synonyms="detail.synonyms" />
     <div v-if="detail.alternatives.length > 0" class="mt-3">
-      <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.alternatives") }}</h3>
-      <ul class="mt-1 flex flex-wrap gap-2">
+      <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
+      <ul class="flex flex-wrap gap-2">
         <li v-for="alternative in detail.alternatives" :key="alternative" class="word-chip-quiet">{{ alternative }}</li>
       </ul>
     </div>
@@ -41,6 +40,7 @@
 
 <script setup lang="ts">
 import LangBadge from "./LangBadge.vue";
+import SynonymList from "./word/SynonymList.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { CalendarClock, RotateCw, TriangleAlert } from "lucide-vue-next";
 import { computed } from "vue";
