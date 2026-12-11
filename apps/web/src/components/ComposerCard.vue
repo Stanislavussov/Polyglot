@@ -89,7 +89,8 @@
         <button
           v-else
           type="submit"
-          class="ml-auto grid size-11 shrink-0 place-items-center rounded-xl border border-b-4 border-primary-edge bg-primary text-primary-fg shadow-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-control-line disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:shadow-none"
+          class="ml-auto grid size-11 shrink-0 place-items-center rounded-xl border border-b-4 border-primary-edge bg-primary text-primary-fg shadow-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-primary-off disabled:bg-primary-off disabled:shadow-none"
+          :class="working && 'disabled:border-primary-edge disabled:bg-primary disabled:shadow-primary'"
           :aria-label="working ? t('web.translate.working') : submitLabel"
           :title="working ? t('web.translate.working') : submitLabel"
           :disabled="!canSend"

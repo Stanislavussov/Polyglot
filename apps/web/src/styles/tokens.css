@@ -1,10 +1,10 @@
 /*
- * Started as a Material 3 "Tonal Spot" scheme from the old brand teal #1F708A; danger, warning and
- * accent still come from it. The primary is hand-set: one vivid blue fill with white text in both
- * themes (4.6:1), and primary-text, a separate blue for links and blue words, because no single blue
- * passes AA both as a fill under white text and as text on the near-black dark surfaces.
- * The surfaces (canvas, surface, line, sidebar) are the exception: hand-set plain greys and
- * near-black, because M3's tinted neutrals made every screen one flat teal-grey wash.
+ * The palette, hand-set around one vivid blue (#0A78CC); it began as a Material 3 "Tonal Spot" scheme from the
+ * old brand teal, and nothing of the teal is left. Neutrals (canvas, surface, ink, line, sidebar, scrim) are plain
+ * greys and near-black. The primary is one blue fill with white text in both themes (4.6:1), plus primary-text,
+ * a separate blue for links and blue words, because no single blue passes AA both as a fill under white text and
+ * as text on the near-black dark surfaces. The accent is the M3 tertiary of the blue; danger and warning are M3's
+ * standard error and warning roles, which do not depend on the seed.
  * The hue-* colours are Google's brand blue/yellow/green/violet/red at M3 custom-colour tones
  * (text 40 light / 80 dark; soft 92 / 25 with chroma capped at 28 so tinted pills stay calm).
  * Each section of the app owns one hue. This is the only file that holds colour values.
@@ -25,7 +25,7 @@
   --shadow-well: inset 0 2px 4px rgb(0 0 0 / 0.07);
   /* A faint fall-off on cards only; buttons stay a flat fill. */
   --gradient-surface: linear-gradient(180deg, rgb(255 255 255 / 0), rgb(0 0 0 / 0.035));
-  --shadow-dock: 0 -10px 30px rgb(23 28 31 / 0.08);
+  --shadow-dock: 0 -10px 30px rgb(0 0 0 / 0.1);
 
   --color-canvas: #eceeef;
   --color-surface: #ffffff;
@@ -35,26 +35,28 @@
   --color-line: #aab0b4;
   /* Edges of things you press or type into: 3:1 against every surface (WCAG 1.4.11); line stays soft for dividers. */
   --color-control-line: #7e8488;
-  --color-ink: #171c1f;
-  --color-scrim: #0a0f11;
-  --color-ink-muted: #40484c;
+  --color-ink: #1b1d1f;
+  --color-scrim: #0a0b0c;
+  --color-ink-muted: #45494c;
   --color-primary: #0a78cc;
   --color-primary-hover: #065d9e;
   --color-primary-edge: #05508a;
   --color-primary-text: #075fa3;
+  /* A disabled primary: the same blue, faded into the surface; solid, so nothing behind a floating button shows through. */
+  --color-primary-off: color-mix(in srgb, var(--color-primary) 45%, var(--color-surface));
   --color-primary-fg: #ffffff;
-  --color-primary-soft: #cfe9f9;
+  --color-primary-soft: #d4e8fa;
   --color-primary-soft-fg: #0a3b5c;
   --color-danger: #ba1a1a;
   --color-danger-soft: #ffdad6;
   --color-warning-soft: #ffe5b6;
   --color-warning-fg: #5c4300;
-  --color-accent: #5b5b7e;
+  --color-accent: #6c5778;
   --color-accent-fg: #ffffff;
   --color-ring: #0a78cc;
   --color-sidebar: #e4e6e8;
-  --color-sidebar-fg: #171c1f;
-  --color-sidebar-muted: #40484c;
+  --color-sidebar-fg: #1b1d1f;
+  --color-sidebar-muted: #45494c;
   --color-sidebar-hover: #d9dcde;
   --color-sidebar-active: #cfd3d6;
   --color-hue-blue: #005ac1;
@@ -94,26 +96,27 @@
   --color-silhouette: #3a3d3f;
   --color-line: #4b4f52;
   --color-control-line: #707579;
-  --color-ink: #dee3e6;
+  --color-ink: #e3e5e6;
   --color-scrim: #000000;
-  --color-ink-muted: #c0c8cc;
+  --color-ink-muted: #c4c7c9;
   --color-primary: #0a78cc;
   --color-primary-hover: #0a6fbd;
   --color-primary-edge: #064f88;
   --color-primary-text: #5aadf7;
+  --color-primary-off: color-mix(in srgb, var(--color-primary) 45%, var(--color-surface));
   --color-primary-fg: #ffffff;
-  --color-primary-soft: #1b3a4b;
+  --color-primary-soft: #123150;
   --color-primary-soft-fg: #d3eefc;
   --color-danger: #ffb4ab;
   --color-danger-soft: #93000a;
   --color-warning-soft: #4e3800;
   --color-warning-fg: #ffdfa0;
-  --color-accent: #c4c3eb;
-  --color-accent-fg: #2d2d4d;
+  --color-accent: #d8bde4;
+  --color-accent-fg: #3c2947;
   --color-ring: #5aadf7;
   --color-sidebar: #040405;
-  --color-sidebar-fg: #dee3e6;
-  --color-sidebar-muted: #c0c8cc;
+  --color-sidebar-fg: #e3e5e6;
+  --color-sidebar-muted: #c4c7c9;
   --color-sidebar-hover: #141516;
   --color-sidebar-active: #2a2c2e;
   --color-hue-blue: #adc6ff;
@@ -153,26 +156,27 @@
     --color-silhouette: #3a3d3f;
     --color-line: #4b4f52;
     --color-control-line: #707579;
-    --color-ink: #dee3e6;
+    --color-ink: #e3e5e6;
     --color-scrim: #000000;
-    --color-ink-muted: #c0c8cc;
+    --color-ink-muted: #c4c7c9;
     --color-primary: #0a78cc;
     --color-primary-hover: #0a6fbd;
     --color-primary-edge: #064f88;
     --color-primary-text: #5aadf7;
+    --color-primary-off: color-mix(in srgb, var(--color-primary) 45%, var(--color-surface));
     --color-primary-fg: #ffffff;
-    --color-primary-soft: #1b3a4b;
+    --color-primary-soft: #123150;
     --color-primary-soft-fg: #d3eefc;
     --color-danger: #ffb4ab;
     --color-danger-soft: #93000a;
     --color-warning-soft: #4e3800;
     --color-warning-fg: #ffdfa0;
-    --color-accent: #c4c3eb;
-    --color-accent-fg: #2d2d4d;
+    --color-accent: #d8bde4;
+    --color-accent-fg: #3c2947;
     --color-ring: #5aadf7;
     --color-sidebar: #040405;
-    --color-sidebar-fg: #dee3e6;
-    --color-sidebar-muted: #c0c8cc;
+    --color-sidebar-fg: #e3e5e6;
+    --color-sidebar-muted: #c4c7c9;
     --color-sidebar-hover: #141516;
     --color-sidebar-active: #2a2c2e;
     --color-hue-blue: #adc6ff;

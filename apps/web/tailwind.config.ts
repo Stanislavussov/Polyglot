@@ -25,6 +25,7 @@ const config: Config = {
           DEFAULT: "var(--color-primary)",
           hover: "var(--color-primary-hover)",
           edge: "var(--color-primary-edge)",
+          off: "var(--color-primary-off)",
           fg: "var(--color-primary-fg)",
           soft: "var(--color-primary-soft)",
           "soft-fg": "var(--color-primary-soft-fg)",

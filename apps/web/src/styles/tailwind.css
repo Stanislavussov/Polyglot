@@ -60,7 +60,7 @@
 
   .btn-primary {
     /* Solid pale fill when disabled: the phone button floats over the page, so opacity let the text behind it show through. */
-    @apply btn border border-b-4 border-primary-edge bg-primary text-primary-fg shadow-primary disabled:border-primary-soft hover:bg-primary-hover active:translate-y-0.5 active:shadow-none disabled:shadow-none disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:opacity-100;
+    @apply btn border border-b-4 border-primary-edge bg-primary text-primary-fg shadow-primary disabled:border-primary-off hover:bg-primary-hover active:translate-y-0.5 active:shadow-none disabled:shadow-none disabled:bg-primary-off disabled:text-primary-fg disabled:opacity-100;
   }
 
   .btn-secondary {

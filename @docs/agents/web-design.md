@@ -30,9 +30,10 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 
 ## Colour
 
-Started as a Material 3 "Tonal Spot" scheme from the old brand teal (`#1F708A`, Google's
-`material-color-utilities`); danger, warning and the lavender accent still come from it. The rest is
-hand-set. The primary is one vivid blue fill (`#0A78CC`) with white text in both themes; blue text
+Hand-set around one vivid blue; it began as a Material 3 "Tonal Spot" scheme from the old brand
+teal (`#1F708A`) and none of the teal is left. The accent is the M3 tertiary of the blue; danger and
+warning are M3's standard roles. A disabled primary is the same blue faded into the surface
+(`primary-off`), not a different colour. The primary is one vivid blue fill (`#0A78CC`) with white text in both themes; blue text
 and links read `primary-text` (`text-primary` maps to it), a darker blue on light and a lighter one
 on dark, because no single blue passes AA both as a fill and as text on near-black. Surfaces
 (canvas, surface, line, sidebar) are plain greys and near-black. The logo (`public/favicon.svg`
