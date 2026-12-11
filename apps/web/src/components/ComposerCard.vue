@@ -78,7 +78,7 @@
         <button
           v-if="cancellable && busy"
           type="button"
-          class="ml-auto grid size-11 shrink-0 place-items-center rounded-full border border-b-[5px] border-line bg-primary-soft bg-button-sheen shadow-edge text-primary-soft-fg transition-colors hover:bg-surface-muted"
+          class="ml-auto grid size-11 shrink-0 place-items-center rounded-xl border border-b-[5px] border-line bg-primary-soft shadow-edge text-primary-soft-fg transition-colors hover:bg-surface-muted"
           :aria-label="t('web.composer.stop')"
           :title="t('web.composer.stop')"
           @mousedown.prevent
@@ -89,7 +89,7 @@
         <button
           v-else
           type="submit"
-          class="ml-auto grid size-11 shrink-0 place-items-center rounded-full border border-b-[5px] border-primary-edge bg-primary bg-sheen text-primary-fg shadow-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:shadow-none"
+          class="ml-auto grid size-11 shrink-0 place-items-center rounded-xl border border-b-[5px] border-primary-edge bg-primary text-primary-fg shadow-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:shadow-none"
           :aria-label="working ? t('web.translate.working') : submitLabel"
           :title="working ? t('web.translate.working') : submitLabel"
           :disabled="!canSend"

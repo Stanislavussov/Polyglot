@@ -178,3 +178,4 @@
 - Cards, text boxes and buttons on the site now have bolder outlines, so everything is easier to tell apart — especially in the dark theme.
 - The site has more depth now: buttons and cards stand out with shadows and a soft sheen, on a calmer grey background that turns closer to black in the dark theme.
 - The site's main colour is now a fresh sky blue instead of teal.
+- Buttons and the options you tick are now one tidy shape — solid colour and softer square corners — so every screen looks like part of the same app.

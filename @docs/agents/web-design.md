@@ -39,10 +39,11 @@ tokens only. Keep every text/background pair at WCAG AA (4.5:1 text, 3:1 large t
 
 One build per kind of element, so screens read as one system:
 
-- **Raised** — cards and every button (`.card`, `.btn-*`, `.btn-icon`, the composer's round
-  buttons): a 3px border with a thicker foot (`border-b-[6px]`, 5px on round icon buttons), a
-  faint gradient (`bg-sheen` on primary, `bg-button-sheen` on grey, `bg-surface-sheen` on cards)
-  and a soft shadow (`shadow-card`, `shadow-primary`, `shadow-edge`). Buttons press down.
+- **Raised** — cards, every button (`.btn-*`, `.btn-icon`, the composer's buttons) and every
+  pickable tile (`.choice`, `.choice-on`): a 3px border with a thicker foot (`border-b-[6px]`,
+  5px on icon buttons and tiles) and a soft shadow (`shadow-card`, `shadow-primary`,
+  `shadow-edge`). Buttons and tiles are a flat fill with 12px corners (`rounded-xl`) and press
+  down; cards keep 24px corners and a faint fall-off (`bg-surface-sheen`).
 - **Sunk** — everything typed or picked in (`.field`, selects, the composer): an even 3px
   border and an inner shadow (`shadow-well`); focus turns the border primary.
 - **Flat** — chips, badges, banners: a fill, no border, no shadow.

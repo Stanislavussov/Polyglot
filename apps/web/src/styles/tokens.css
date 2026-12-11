@@ -21,10 +21,8 @@
   --shadow-primary: 0 1px 2px rgb(0 0 0 / 0.1), 0 5px 10px -3px rgb(0 0 0 / 0.16);
   /* Soft, not a solid edge: a hard line under a 3px border read as a doubled, lopsided border. */
   --shadow-edge: 0 1px 2px rgb(0 0 0 / 0.1), 0 5px 10px -3px rgb(0 0 0 / 0.16);
-  --gradient-button: linear-gradient(180deg, rgb(255 255 255 / 0), rgb(0 0 0 / 0.07));
   --shadow-well: inset 0 2px 4px rgb(0 0 0 / 0.07);
-  /* Laid over a solid fill, so hover and section colours keep working under it. */
-  --gradient-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.14));
+  /* A faint fall-off on cards only; buttons stay a flat fill. */
   --gradient-surface: linear-gradient(180deg, rgb(255 255 255 / 0), rgb(0 0 0 / 0.035));
   --shadow-dock: 0 -10px 30px rgb(23 28 31 / 0.08);
 
@@ -85,7 +83,6 @@
   --shadow-primary: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 5px 10px -3px rgb(0 0 0 / 0.8);
   --shadow-well: inset 0 2px 5px rgb(0 0 0 / 0.5);
   --shadow-edge: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 5px 10px -3px rgb(0 0 0 / 0.8);
-  --gradient-button: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.02));
   --gradient-surface: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0) 45%);
   --color-canvas: #0a0b0c;
   --color-surface: #18191a;
@@ -143,7 +140,6 @@
     --shadow-primary: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 5px 10px -3px rgb(0 0 0 / 0.8);
     --shadow-well: inset 0 2px 5px rgb(0 0 0 / 0.5);
     --shadow-edge: inset 0 1px 0 rgb(255 255 255 / 0.1), 0 5px 10px -3px rgb(0 0 0 / 0.8);
-    --gradient-button: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.02));
     --gradient-surface: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0) 45%);
     --color-canvas: #0a0b0c;
     --color-surface: #18191a;

@@ -61,8 +61,6 @@ const config: Config = {
         display: ["var(--font-display)"],
       },
       backgroundImage: {
-        sheen: "var(--gradient-sheen)",
-        "button-sheen": "var(--gradient-button)",
         "surface-sheen": "var(--gradient-surface)",
       },
       boxShadow: {
