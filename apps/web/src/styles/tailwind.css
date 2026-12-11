@@ -50,20 +50,21 @@
   }
 
   .card {
-    @apply rounded-3xl border border-line bg-surface bg-surface-sheen p-4 shadow-card sm:p-6;
+    @apply rounded-3xl border border-b-[6px] border-line bg-surface bg-surface-sheen p-4 shadow-card sm:p-6;
   }
 
+  /* py-1.5, not py-2: the 3px border and 6px foot already add 9px, and a button taller than 44px moved the Translate box between modes. */
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2 text-sm font-bold transition duration-200 hover:-translate-y-0.5 disabled:hover:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-1.5 text-sm font-bold transition duration-200 hover:-translate-y-0.5 disabled:hover:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-primary {
     /* Solid pale fill when disabled: the phone button floats over the page, so opacity let the text behind it show through. */
-    @apply btn bg-primary bg-sheen text-primary-fg shadow-primary disabled:bg-none hover:bg-primary-hover active:translate-y-1 active:shadow-none disabled:shadow-none disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:opacity-100;
+    @apply btn border border-b-[6px] border-primary-edge bg-primary bg-sheen text-primary-fg shadow-primary disabled:border-primary-soft disabled:bg-none hover:bg-primary-hover active:translate-y-0.5 active:shadow-none disabled:shadow-none disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:opacity-100;
   }
 
   .btn-secondary {
-    @apply btn border border-line bg-surface text-primary-soft-fg shadow-edge hover:border-ring active:translate-y-0.5 active:shadow-none;
+    @apply btn border border-b-[6px] border-line bg-surface bg-button-sheen text-primary-soft-fg shadow-edge hover:border-ring active:translate-y-0.5 active:shadow-none;
   }
 
   /* A sign-in provider button: 40px pill, logo left, label centred; a long label wraps and the pill grows instead of overflowing. */
@@ -95,7 +96,7 @@
 
   /* A round icon-only button beside a headword: the speaker and the card settings share it so they match. */
   .btn-icon {
-    @apply relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-primary shadow-edge transition duration-200 hover:-translate-y-0.5 hover:border-ring active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60;
+    @apply relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-b-[5px] border-line bg-surface bg-button-sheen text-primary shadow-edge transition duration-200 hover:-translate-y-0.5 hover:border-ring active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   /* The circle must fit the headword's 36px line; the invisible ring keeps the 44px tap target. */

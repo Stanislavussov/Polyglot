@@ -56,7 +56,7 @@
               />
               <div class="flex items-center gap-2" aria-hidden="true">
                 <span class="grid size-11 place-items-center rounded-full text-ink-muted"><Mic class="size-5" /></span>
-                <span class="ml-auto grid size-11 place-items-center rounded-full bg-primary-soft text-primary-soft-fg"><ArrowUp class="size-5" /></span>
+                <span class="ml-auto grid size-11 place-items-center rounded-full border border-b-[5px] border-line bg-primary-soft bg-sheen text-primary-soft-fg"><ArrowUp class="size-5" /></span>
               </div>
             </div>
             <p class="relative mt-2 hidden px-3 text-sm md:block [@media(pointer:coarse)]:hidden" aria-hidden="true">&nbsp;<span class="skeleton absolute inset-y-1 left-3 w-64 max-w-full rounded" /></p>

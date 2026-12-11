@@ -30,15 +30,24 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 
 ## Colour
 
-Material 3 "Tonal Spot" scheme generated from the brand teal (`#1F708A`) with Google's
-`material-color-utilities`, light and dark: a teal primary, a muted lavender accent. The
-surfaces (canvas, surface, line, sidebar) are hand-set plain greys and near-black, not M3's
-tinted neutrals. Depth comes from the `shadow-*` tokens: cards lift off the canvas, buttons sit
-on a solid edge (`shadow-primary`, `shadow-edge`) and press down when tapped, fields are sunk
-(`shadow-well`). Two faint gradients finish it: `bg-sheen` over a primary button, `bg-surface-sheen`
-on a card. Plain borders are 3px (`borderWidth.DEFAULT` in `tailwind.config.ts`). Every value lives in `apps/web/src/styles/tokens.css`; components use
-the tokens only. Regenerate from the seed instead of hand-picking a value, and keep every
-text/background pair at WCAG AA (4.5:1 text, 3:1 large text and controls).
+Started as a Material 3 "Tonal Spot" scheme from the old brand teal (`#1F708A`, Google's
+`material-color-utilities`); danger, warning and the lavender accent still come from it. Two
+families are hand-set since: the primary is Material's Light Blue (a darkened 800 on light, 300
+on dark), and the surfaces (canvas, surface, line, sidebar) are plain greys and near-black, not
+M3's tinted neutrals. Every value lives in `apps/web/src/styles/tokens.css`; components use the
+tokens only. Keep every text/background pair at WCAG AA (4.5:1 text, 3:1 large text and controls).
+
+One build per kind of element, so screens read as one system:
+
+- **Raised** — cards and every button (`.card`, `.btn-*`, `.btn-icon`, the composer's round
+  buttons): a 3px border with a thicker foot (`border-b-[6px]`, 5px on round icon buttons), a
+  faint gradient (`bg-sheen` on primary, `bg-button-sheen` on grey, `bg-surface-sheen` on cards)
+  and a soft shadow (`shadow-card`, `shadow-primary`, `shadow-edge`). Buttons press down.
+- **Sunk** — everything typed or picked in (`.field`, selects, the composer): an even 3px
+  border and an inner shadow (`shadow-well`); focus turns the border primary.
+- **Flat** — chips, badges, banners: a fill, no border, no shadow.
+
+Plain borders are 3px (`borderWidth.DEFAULT` in `tailwind.config.ts`).
 
 Each section owns one of Google's brand hues (`hue-*` tokens, `apps/web/src/lib/hues.ts`):
 Translate blue, Dictionary yellow, Review green, Learn violet, Progress red. The hue marks the

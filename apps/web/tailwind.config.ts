@@ -21,6 +21,7 @@ const config: Config = {
         primary: {
           DEFAULT: "var(--color-primary)",
           hover: "var(--color-primary-hover)",
+          edge: "var(--color-primary-edge)",
           fg: "var(--color-primary-fg)",
           soft: "var(--color-primary-soft)",
           "soft-fg": "var(--color-primary-soft-fg)",
@@ -61,6 +62,7 @@ const config: Config = {
       },
       backgroundImage: {
         sheen: "var(--gradient-sheen)",
+        "button-sheen": "var(--gradient-button)",
         "surface-sheen": "var(--gradient-surface)",
       },
       boxShadow: {
