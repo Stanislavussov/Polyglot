@@ -449,7 +449,7 @@ export async function handleDictRename(ctx: BotContext): Promise<void> {
     return;
   }
   const dictionary = await getOwnedDictionary(ctx, dictionaryId);
-  if (!dictionary || dictionary.isDefault) {
+  if (!dictionary) {
     await answerNoResults(ctx);
     return;
   }
@@ -459,7 +459,7 @@ export async function handleDictRename(ctx: BotContext): Promise<void> {
     dictionaryId,
     msgId: ctx.callbackQuery?.message?.message_id,
   };
-  await editMessageTextOrReply(ctx, t("dictionaryRenamePrompt", lang, { name: dictionary.name }), {
+  await editMessageTextOrReply(ctx, t("dictionaryRenamePrompt", lang, { name: esc(dictionary.name) }), {
     reply_markup: buildDictionaryNamePromptKeyboard(lang),
     parse_mode: "HTML",
   });

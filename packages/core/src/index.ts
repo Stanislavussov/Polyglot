@@ -275,6 +275,7 @@ export { keepWrittenMistakes } from "./modules/conversation/written-mistakes.js"
 export * from "./modules/entitlements/index.js";
 export * from "./modules/expressions/index.js";
 export * from "./modules/grammar-check/index.js";
+export { defaultDictionaryName } from "./modules/i18n/default-dictionary-name.js";
 export * from "./modules/i18n/index.js";
 export * from "./modules/identity/accounts.js";
 export * from "./modules/idiom-analysis/index.js";
@@ -458,7 +459,10 @@ export {
   type VideoFlowDeps,
   type VideoProcessOutcome,
 } from "./modules/video-vocabulary/video-flow.js";
-export { acceptDictionaryName, MAX_DICTIONARY_NAME_LENGTH } from "./modules/vocabulary/dictionary-name.js";
+export {
+  acceptDictionaryName,
+  MAX_DICTIONARY_NAME_LENGTH,
+} from "./modules/vocabulary/dictionary-name.js";
 export {
   type EnrichEntryInput,
   type EnrichSavedEntryDeps,

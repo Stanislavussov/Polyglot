@@ -1,8 +1,12 @@
+import { defaultDictionaryName } from "@polyglot/core";
 import { and, count, desc, eq, inArray, ne } from "drizzle-orm";
 import { getDb } from "../connection.js";
-import { vocabularyDictionaries, vocabularyDictionaryEntries, vocabularyEntries } from "../schema.js";
-
-export const DEFAULT_DICTIONARY_NAME = "My Words";
+import {
+  userLanguageSettings,
+  vocabularyDictionaries,
+  vocabularyDictionaryEntries,
+  vocabularyEntries,
+} from "../schema.js";
 
 export interface VocabularyDictionary {
   id: number;
@@ -70,13 +74,20 @@ export const vocabularyDictionaryRepository = {
       return existing[0];
     }
 
+    const [settings] = await db
+      .select({ nativeLang: userLanguageSettings.nativeLang })
+      .from(userLanguageSettings)
+      .where(eq(userLanguageSettings.userId, userId))
+      .limit(1);
+
     // Race-safe create (E8/T18): a parallel first interaction must not insert a
     // second default dictionary. onConflictDoNothing on the unique (user_id,
     // name) index makes the insert idempotent; if a concurrent caller won, the
-    // re-select below picks up their row.
+    // re-select below picks up their row — by flag, since the winner's learner
+    // may already have renamed it.
     const inserted = await db
       .insert(vocabularyDictionaries)
-      .values({ userId, name: DEFAULT_DICTIONARY_NAME, isDefault: true })
+      .values({ userId, name: defaultDictionaryName(settings?.nativeLang), isDefault: true })
       .onConflictDoNothing({ target: [vocabularyDictionaries.userId, vocabularyDictionaries.name] })
       .returning();
 
@@ -86,9 +97,7 @@ export const vocabularyDictionaryRepository = {
         await db
           .select()
           .from(vocabularyDictionaries)
-          .where(
-            and(eq(vocabularyDictionaries.userId, userId), eq(vocabularyDictionaries.name, DEFAULT_DICTIONARY_NAME)),
-          )
+          .where(and(eq(vocabularyDictionaries.userId, userId), eq(vocabularyDictionaries.isDefault, true)))
           .limit(1)
       )[0];
 
@@ -133,7 +142,6 @@ export const vocabularyDictionaryRepository = {
     return created!;
   },
 
-  /** Unlike rename, the default dictionary takes an icon too. */
   async setIcon(userId: number, dictionaryId: number, icon: string | null): Promise<VocabularyDictionary | null> {
     const [updated] = await getDb()
       .update(vocabularyDictionaries)
@@ -149,13 +157,7 @@ export const vocabularyDictionaryRepository = {
     const updated = await db
       .update(vocabularyDictionaries)
       .set({ name: normalized, updatedAt: new Date() })
-      .where(
-        and(
-          eq(vocabularyDictionaries.id, dictionaryId),
-          eq(vocabularyDictionaries.userId, userId),
-          eq(vocabularyDictionaries.isDefault, false),
-        ),
-      )
+      .where(and(eq(vocabularyDictionaries.id, dictionaryId), eq(vocabularyDictionaries.userId, userId)))
       .returning();
     return updated[0] ?? null;
   },

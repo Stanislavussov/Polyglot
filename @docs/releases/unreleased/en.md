@@ -175,3 +175,5 @@
 - On your phone the greeting under the translate box is centred again.
 - On your phone, the keyboard now hides as soon as you send a word to translate, so the answer is right there to read.
 - Speaking to the site instead of typing now comes through clearer, so your words are heard right more often.
+- You can now give your main dictionary a name of your own, on the site and in the bot.
+- A new main dictionary now gets its name in your native language rather than in English.
