@@ -144,6 +144,8 @@ export interface ConversationConfig {
   sttModelId: string;
   /** Tried when sttModelId fails, so a rejected slug degrades the call instead of ending it. Empty = none. */
   sttFallbackModelId: string;
+  /** Transcriber per learning language (ISO 639-1), for a language sttModelId hears badly. */
+  sttModelByLang: Record<string, string>;
   /** The tutor's replies. Empty = the mentor model chain. */
   chatModelId: string;
   /** End-of-turn check and the live mistake check: cheap and fast. */
@@ -153,7 +155,9 @@ export interface ConversationConfig {
   ttsModelId: string;
   /** Voices the learner can pick from; the first is the default. */
   voices: string[];
-  /** Voiced with this model and voice when ttsModelId fails. Empty model = none. */
+  /** Model and voice per learning language, for a language ttsModelId speaks badly or not at all. */
+  ttsByLang: Record<string, { modelId: string; voice: string }>;
+  /** Voiced with this model and voice when the chosen one fails. Empty model = none. */
   ttsFallbackModelId: string;
   ttsFallbackVoice: string;
   /** Send U+0301 stress marks to the TTS. Off until the benchmark shows the voice obeys them. */

@@ -12,11 +12,14 @@ import type { ConversationConfig } from "../../ports/settings.port.js";
 export const DEFAULT_CONVERSATION_CONFIG: ConversationConfig = {
   sttModelId: "elevenlabs/scribe-v2",
   sttFallbackModelId: "openai/whisper-large-v3",
+  sttModelByLang: {},
   chatModelId: "",
   checkModelId: "google/gemini-3.1-flash-lite",
   reviewModelId: "",
   ttsModelId: "elevenlabs/eleven-v4-turbo",
   voices: ["sarah"],
+  // Eleven v4 Turbo's language list stops short of Kazakh; Eleven v3 covers it, a little slower.
+  ttsByLang: { kk: { modelId: "elevenlabs/eleven-v3", voice: "sarah" } },
   ttsFallbackModelId: "x-ai/grok-voice-tts-1.0",
   ttsFallbackVoice: "eve",
   ttsStressMarks: false,

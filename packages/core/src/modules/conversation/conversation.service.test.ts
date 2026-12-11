@@ -208,6 +208,14 @@ describe("takeLearnerTurn", () => {
     expect(t.events[0]).toMatchObject({ type: "heard", text: "Hello." });
   });
 
+  it("hears each language with the transcriber picked for it", async () => {
+    const t = setup();
+    t.ctx.session = { ...t.ctx.session, lang: "kk" };
+    t.ctx.config = { ...DEFAULT_CONVERSATION_CONFIG, sttModelId: "general/stt", sttModelByLang: { kk: "kazakh/stt" } };
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    expect(vi.mocked(t.ai.transcribe).mock.calls[0]?.[0]).toMatchObject({ modelId: "kazakh/stt", language: "kk" });
+  });
+
   it("waits without calling any model when the phrase stops on a connector", async () => {
     const t = setup({ heard: "Yesterday I went to the cinema and" });
     await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
@@ -322,6 +330,19 @@ describe("takeLearnerTurn", () => {
     t.ctx.config = { ...DEFAULT_CONVERSATION_CONFIG, ttsModelId: "new/tts", voices: ["nova"] };
     await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
     expect(vi.mocked(t.ai.generateSpeech).mock.calls[0]?.[0]).toMatchObject({ modelId: "new/tts", voice: "nova" });
+  });
+
+  it("speaks each language with the model and voice picked for it", async () => {
+    const t = setup();
+    t.ctx.session = { ...t.ctx.session, lang: "kk" };
+    t.ctx.config = {
+      ...DEFAULT_CONVERSATION_CONFIG,
+      ttsModelId: "general/tts",
+      voices: ["nova"],
+      ttsByLang: { kk: { modelId: "kazakh/tts", voice: "aru" } },
+    };
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    expect(vi.mocked(t.ai.generateSpeech).mock.calls[0]?.[0]).toMatchObject({ modelId: "kazakh/tts", voice: "aru" });
   });
 
   it("still shows the reply as text when the voice fails", async () => {

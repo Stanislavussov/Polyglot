@@ -120,11 +120,18 @@ async function generateReply(deps: ConversationDeps, ctx: ConversationContext, c
   ).trim();
 }
 
+function tutorVoice(config: ConversationConfig, session: ConversationSession): { modelId: string; voice: string } {
+  const forLang = config.ttsByLang[session.lang];
+  if (forLang) return forLang;
+  // A call opened before the voice list changed still names the old voice, which the new model rejects.
+  const voice = config.voices.includes(session.voice) ? session.voice : (config.voices[0] ?? session.voice);
+  return { modelId: config.ttsModelId, voice };
+}
+
 /** Voices each sentence as soon as it is ready, in order; a failed sentence still shows as text. */
 async function speak(deps: ConversationDeps, ctx: ConversationContext, turnId: number, text: string, emit: Emit) {
   const { config } = ctx;
-  // A call opened before the voice list changed still names the old voice, which the new model rejects.
-  const voice = config.voices.includes(ctx.session.voice) ? ctx.session.voice : (config.voices[0] ?? ctx.session.voice);
+  const chosen = tutorVoice(config, ctx.session);
   const voiced = (sentence: string, modelId: string, as: string) =>
     deps.ai
       .generateSpeech({
@@ -136,7 +143,7 @@ async function speak(deps: ConversationDeps, ctx: ConversationContext, turnId: n
       .then((speech) => speech.bytes);
   const sentences = splitSentences(text);
   const clips = sentences.map((sentence) =>
-    voiced(sentence, config.ttsModelId, voice)
+    voiced(sentence, chosen.modelId, chosen.voice)
       .catch((err: unknown) => {
         if (!config.ttsFallbackModelId) throw err;
         return voiced(sentence, config.ttsFallbackModelId, config.ttsFallbackVoice);
@@ -287,7 +294,7 @@ async function transcribe(deps: ConversationDeps, ctx: ConversationContext, audi
   const request = {
     audio,
     format: "wav" as const,
-    modelId: ctx.config.sttModelId,
+    modelId: ctx.config.sttModelByLang[ctx.session.lang] ?? ctx.config.sttModelId,
     language: ctx.session.lang,
     userId: ctx.userId,
   };
