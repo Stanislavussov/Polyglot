@@ -4,7 +4,7 @@
        never docked: nothing has to follow the phone keyboard, so nothing breaks when a browser misreports it. -->
   <form @submit.prevent="send">
     <div
-      class="rounded-3xl border border-line bg-surface p-3 transition-colors focus-within:border-ring shadow-well"
+      class="rounded-3xl border border-control-line bg-surface p-3 transition-colors focus-within:border-ring shadow-well"
       @click="focusField"
     >
       <label class="sr-only" :for="id">{{ placeholder }}</label>
@@ -78,7 +78,7 @@
         <button
           v-if="cancellable && busy"
           type="button"
-          class="ml-auto grid size-11 shrink-0 place-items-center rounded-xl border border-b-[5px] border-line bg-primary-soft shadow-edge text-primary-soft-fg transition-colors hover:bg-surface-muted"
+          class="ml-auto grid size-11 shrink-0 place-items-center rounded-xl border border-b-4 border-control-line bg-primary-soft shadow-edge text-primary-soft-fg transition-colors hover:bg-surface-muted"
           :aria-label="t('web.composer.stop')"
           :title="t('web.composer.stop')"
           @mousedown.prevent
@@ -89,7 +89,7 @@
         <button
           v-else
           type="submit"
-          class="ml-auto grid size-11 shrink-0 place-items-center rounded-xl border border-b-[5px] border-primary-edge bg-primary text-primary-fg shadow-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:shadow-none"
+          class="ml-auto grid size-11 shrink-0 place-items-center rounded-xl border border-b-4 border-primary-edge bg-primary text-primary-fg shadow-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-control-line disabled:bg-primary-soft disabled:text-primary-soft-fg disabled:shadow-none"
           :aria-label="working ? t('web.translate.working') : submitLabel"
           :title="working ? t('web.translate.working') : submitLabel"
           :disabled="!canSend"

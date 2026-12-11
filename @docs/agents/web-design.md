@@ -31,24 +31,30 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 ## Colour
 
 Started as a Material 3 "Tonal Spot" scheme from the old brand teal (`#1F708A`, Google's
-`material-color-utilities`); danger, warning and the lavender accent still come from it. Two
-families are hand-set since: the primary is Material's Light Blue (a darkened 800 on light, 300
-on dark), and the surfaces (canvas, surface, line, sidebar) are plain greys and near-black, not
-M3's tinted neutrals. Every value lives in `apps/web/src/styles/tokens.css`; components use the
-tokens only. Keep every text/background pair at WCAG AA (4.5:1 text, 3:1 large text and controls).
+`material-color-utilities`); danger, warning and the lavender accent still come from it. The rest is
+hand-set. The primary is one vivid blue fill (`#0A78CC`) with white text in both themes; blue text
+and links read `primary-text` (`text-primary` maps to it), a darker blue on light and a lighter one
+on dark, because no single blue passes AA both as a fill and as text on near-black. Surfaces
+(canvas, surface, line, sidebar) are plain greys and near-black. The logo (`public/favicon.svg`
+and the PNG icons rendered from it) uses the same blue on navy. Every value lives in
+`apps/web/src/styles/tokens.css`; components use the tokens only.
+
+Contrast is WCAG AA and checked, not assumed: `pnpm --filter @polyglot/web visual` fails any text
+under 4.5:1 (3:1 when large) and any control edge under 3:1 on every page, theme and text length.
+`line` is the soft colour for dividers and card edges; anything you press or type into whose fill
+matches what it sits on is outlined in `control-line`, which holds 3:1 on every surface.
 
 One build per kind of element, so screens read as one system:
 
 - **Raised** — cards, every button (`.btn-*`, `.btn-icon`, the composer's buttons) and every
-  pickable tile (`.choice`, `.choice-on`): a 3px border with a thicker foot (`border-b-[6px]`,
-  5px on icon buttons and tiles) and a soft shadow (`shadow-card`, `shadow-primary`,
+  pickable tile (`.choice`, `.choice-on`): a 2px border with a 4px foot (`border-b-4`) and a soft shadow (`shadow-card`, `shadow-primary`,
   `shadow-edge`). Buttons and tiles are a flat fill with 12px corners (`rounded-xl`) and press
   down; cards keep 24px corners and a faint fall-off (`bg-surface-sheen`).
-- **Sunk** — everything typed or picked in (`.field`, selects, the composer): an even 3px
+- **Sunk** — everything typed or picked in (`.field`, selects, the composer): an even 2px
   border and an inner shadow (`shadow-well`); focus turns the border primary.
 - **Flat** — chips, badges, banners: a fill, no border, no shadow.
 
-Plain borders are 3px (`borderWidth.DEFAULT` in `tailwind.config.ts`).
+Plain borders are 2px (`borderWidth.DEFAULT` in `tailwind.config.ts`).
 
 Each section owns one of Google's brand hues (`hue-*` tokens, `apps/web/src/lib/hues.ts`):
 Translate blue, Dictionary yellow, Review green, Learn violet, Progress red. The hue marks the

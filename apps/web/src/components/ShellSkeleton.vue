@@ -43,7 +43,7 @@
         </template>
         <div v-if="placeholder" class="mt-4 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start">
           <div class="xl:col-start-1 xl:row-start-1">
-            <div class="rounded-3xl border border-line bg-surface p-3 transition-colors focus-within:border-ring shadow-card">
+            <div class="rounded-3xl border border-control-line bg-surface p-3 transition-colors focus-within:border-ring shadow-card">
               <label class="sr-only" :for="EARLY_INPUT_ID">{{ placeholder }}</label>
               <textarea
                 :id="EARLY_INPUT_ID"
@@ -56,7 +56,7 @@
               />
               <div class="flex items-center gap-2" aria-hidden="true">
                 <span class="grid size-11 place-items-center rounded-full text-ink-muted"><Mic class="size-5" /></span>
-                <span class="ml-auto grid size-11 place-items-center rounded-xl border border-b-[5px] border-line bg-primary-soft text-primary-soft-fg"><ArrowUp class="size-5" /></span>
+                <span class="ml-auto grid size-11 place-items-center rounded-xl border border-b-4 border-line bg-primary-soft text-primary-soft-fg"><ArrowUp class="size-5" /></span>
               </div>
             </div>
             <p class="relative mt-2 hidden px-3 text-sm md:block [@media(pointer:coarse)]:hidden" aria-hidden="true">&nbsp;<span class="skeleton absolute inset-y-1 left-3 w-64 max-w-full rounded" /></p>

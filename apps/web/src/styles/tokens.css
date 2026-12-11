@@ -1,7 +1,8 @@
 /*
  * Started as a Material 3 "Tonal Spot" scheme from the old brand teal #1F708A; danger, warning and
- * accent still come from it. The primary family is hand-set from Material's Light Blue
- * (darkened 800 on light so it passes AA on the grey canvas, 300 on dark), because the tonal primary was too muted.
+ * accent still come from it. The primary is hand-set: one vivid blue fill with white text in both
+ * themes (4.6:1), and primary-text, a separate blue for links and blue words, because no single blue
+ * passes AA both as a fill under white text and as text on the near-black dark surfaces.
  * The surfaces (canvas, surface, line, sidebar) are the exception: hand-set plain greys and
  * near-black, because M3's tinted neutrals made every screen one flat teal-grey wash.
  * The hue-* colours are Google's brand blue/yellow/green/violet/red at M3 custom-colour tones
@@ -32,12 +33,15 @@
   /* The loading monster's silhouette: one step past surface-muted, which vanished against the dark canvas. */
   --color-silhouette: #cdd1d4;
   --color-line: #aab0b4;
+  /* Edges of things you press or type into: 3:1 against every surface (WCAG 1.4.11); line stays soft for dividers. */
+  --color-control-line: #7e8488;
   --color-ink: #171c1f;
   --color-scrim: #0a0f11;
   --color-ink-muted: #40484c;
-  --color-primary: #026aa7;
-  --color-primary-hover: #014f8c;
-  --color-primary-edge: #014f8c;
+  --color-primary: #0a78cc;
+  --color-primary-hover: #065d9e;
+  --color-primary-edge: #05508a;
+  --color-primary-text: #075fa3;
   --color-primary-fg: #ffffff;
   --color-primary-soft: #cfe9f9;
   --color-primary-soft-fg: #0a3b5c;
@@ -47,7 +51,7 @@
   --color-warning-fg: #5c4300;
   --color-accent: #5b5b7e;
   --color-accent-fg: #ffffff;
-  --color-ring: #026aa7;
+  --color-ring: #0a78cc;
   --color-sidebar: #e4e6e8;
   --color-sidebar-fg: #171c1f;
   --color-sidebar-muted: #40484c;
@@ -89,13 +93,15 @@
   --color-surface-muted: #242627;
   --color-silhouette: #3a3d3f;
   --color-line: #4b4f52;
+  --color-control-line: #707579;
   --color-ink: #dee3e6;
   --color-scrim: #000000;
   --color-ink-muted: #c0c8cc;
-  --color-primary: #4fc3f7;
-  --color-primary-hover: #81d4fa;
-  --color-primary-edge: #1e8cc0;
-  --color-primary-fg: #00283a;
+  --color-primary: #0a78cc;
+  --color-primary-hover: #0a6fbd;
+  --color-primary-edge: #064f88;
+  --color-primary-text: #5aadf7;
+  --color-primary-fg: #ffffff;
   --color-primary-soft: #1b3a4b;
   --color-primary-soft-fg: #d3eefc;
   --color-danger: #ffb4ab;
@@ -104,7 +110,7 @@
   --color-warning-fg: #ffdfa0;
   --color-accent: #c4c3eb;
   --color-accent-fg: #2d2d4d;
-  --color-ring: #4fc3f7;
+  --color-ring: #5aadf7;
   --color-sidebar: #040405;
   --color-sidebar-fg: #dee3e6;
   --color-sidebar-muted: #c0c8cc;
@@ -146,13 +152,15 @@
     --color-surface-muted: #242627;
     --color-silhouette: #3a3d3f;
     --color-line: #4b4f52;
+    --color-control-line: #707579;
     --color-ink: #dee3e6;
     --color-scrim: #000000;
     --color-ink-muted: #c0c8cc;
-    --color-primary: #4fc3f7;
-    --color-primary-hover: #81d4fa;
-    --color-primary-edge: #1e8cc0;
-    --color-primary-fg: #00283a;
+    --color-primary: #0a78cc;
+    --color-primary-hover: #0a6fbd;
+    --color-primary-edge: #064f88;
+    --color-primary-text: #5aadf7;
+    --color-primary-fg: #ffffff;
     --color-primary-soft: #1b3a4b;
     --color-primary-soft-fg: #d3eefc;
     --color-danger: #ffb4ab;
@@ -161,7 +169,7 @@
     --color-warning-fg: #ffdfa0;
     --color-accent: #c4c3eb;
     --color-accent-fg: #2d2d4d;
-    --color-ring: #4fc3f7;
+    --color-ring: #5aadf7;
     --color-sidebar: #040405;
     --color-sidebar-fg: #dee3e6;
     --color-sidebar-muted: #c0c8cc;

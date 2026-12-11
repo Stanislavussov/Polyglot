@@ -5,8 +5,10 @@ const config: Config = {
   content: ["./src/**/*.{astro,html,js,ts,vue}"],
   theme: {
     extend: {
-      // Every plain `border`, `border-t`, `divide-y` is 3px (hairlines vanished on dark surfaces), so `border-2` is thinner than plain.
-      borderWidth: { DEFAULT: "3px" },
+      // Every plain `border`, `border-t`, `divide-y` is 2px: hairlines vanished on dark surfaces.
+      borderWidth: { DEFAULT: "2px" },
+      // text-primary reads primary-text: the fill blue is too dark for text on the dark theme.
+      textColor: { primary: { DEFAULT: "var(--color-primary-text)" } },
       // The whole type scale: 15 captions, 17 body, 20 titles, 24/30 display. xs and lg are deliberately unused.
       fontSize: {
         sm: ["0.9375rem", { lineHeight: "1.375rem" }],
@@ -17,6 +19,7 @@ const config: Config = {
         surface: { DEFAULT: "var(--color-surface)", muted: "var(--color-surface-muted)" },
         silhouette: "var(--color-silhouette)",
         line: "var(--color-line)",
+        "control-line": "var(--color-control-line)",
         ink: { DEFAULT: "var(--color-ink)", muted: "var(--color-ink-muted)" },
         primary: {
           DEFAULT: "var(--color-primary)",

@@ -3,7 +3,7 @@
        the tool row, which two side-by-side buttons already overflowed on a phone. -->
   <DropdownMenuRoot>
     <DropdownMenuTrigger
-      class="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-b-[5px] border-line bg-surface-muted shadow-edge pl-3 pr-2 text-ink transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-60"
+      class="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-b-4 border-control-line bg-surface-muted shadow-edge pl-3 pr-2 text-ink transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-60"
       :aria-label="`${t('web.composer.mode')}: ${t(active.label)}`"
       :title="t(active.label)"
       :disabled="disabled"
