@@ -29,6 +29,7 @@
         "src/repair-self-language-translations.cli.ts",
         "src/backfill-grammar-check-limits.cli.ts",
         "src/backfill-progress-months.cli.ts",
+        "src/backfill-default-dictionary-names.cli.ts",
         "src/momentum.backfill.wiring.ts"
       ],
       "project": ["src/**/*.ts"]
