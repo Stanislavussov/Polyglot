@@ -1,6 +1,8 @@
 /*
  * Material 3 "Tonal Spot" scheme generated from the brand teal #1F708A with Google's
  * material-color-utilities (light and dark), so every role keeps M3's tone contrast (WCAG AA).
+ * The surfaces (canvas, surface, line, sidebar) are the exception: hand-set plain greys and
+ * near-black, because M3's tinted neutrals made every screen one flat teal-grey wash.
  * The hue-* colours are Google's brand blue/yellow/green/violet/red at M3 custom-colour tones
  * (text 40 light / 80 dark; soft 92 / 25 with chroma capped at 28 so tinted pills stay calm).
  * Each section of the app owns one hue. This is the only file that holds colour values.
@@ -13,17 +15,23 @@
   color-scheme: light dark;
   --font-sans: "DM Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --font-display: "Manrope", "DM Sans", system-ui, sans-serif;
-  --shadow-card: 0 10px 30px rgb(23 28 31 / 0.08);
-  --shadow-soft: 0 20px 60px rgb(23 28 31 / 0.1);
-  --shadow-primary: 0 8px 24px rgb(12 103 128 / 0.2);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.08), 0 14px 32px -8px rgb(0 0 0 / 0.18);
+  --shadow-soft: 0 20px 60px rgb(0 0 0 / 0.16);
+  /* A solid edge under a button reads as thickness; the blur under it lifts it off the card. */
+  --shadow-primary: 0 4px 0 #003a4a, 0 12px 22px -6px rgb(12 103 128 / 0.45);
+  --shadow-edge: 0 3px 0 var(--color-line);
+  --shadow-well: inset 0 2px 4px rgb(0 0 0 / 0.07);
+  /* Laid over a solid fill, so hover and section colours keep working under it. */
+  --gradient-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.14));
+  --gradient-surface: linear-gradient(180deg, rgb(255 255 255 / 0), rgb(0 0 0 / 0.035));
   --shadow-dock: 0 -10px 30px rgb(23 28 31 / 0.08);
 
-  --color-canvas: #f5fafd;
+  --color-canvas: #eceeef;
   --color-surface: #ffffff;
-  --color-surface-muted: #eaeef2;
+  --color-surface-muted: #e4e6e8;
   /* The loading monster's silhouette: one step past surface-muted, which vanished against the dark canvas. */
-  --color-silhouette: #d5dde2;
-  --color-line: #c0c8cc;
+  --color-silhouette: #cdd1d4;
+  --color-line: #aab0b4;
   --color-ink: #171c1f;
   --color-scrim: #0a0f11;
   --color-ink-muted: #40484c;
@@ -39,11 +47,11 @@
   --color-accent: #5b5b7e;
   --color-accent-fg: #ffffff;
   --color-ring: #0c6780;
-  --color-sidebar: #f0f4f7;
+  --color-sidebar: #e4e6e8;
   --color-sidebar-fg: #171c1f;
   --color-sidebar-muted: #40484c;
-  --color-sidebar-hover: #e4e9ec;
-  --color-sidebar-active: #dee3e6;
+  --color-sidebar-hover: #d9dcde;
+  --color-sidebar-active: #cfd3d6;
   --color-hue-blue: #005ac1;
   --color-hue-blue-soft: #e0e8ff;
   --color-hue-yellow: #795900;
@@ -68,11 +76,17 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #0f1417;
-  --color-surface: #1b2023;
-  --color-surface-muted: #252b2d;
-  --color-silhouette: #40484c;
-  --color-line: #40484c;
+  /* Dark cannot show a soft grey shadow: depth comes from a black drop plus a lit top edge. */
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 2px 4px rgb(0 0 0 / 0.5), 0 20px 40px -10px rgb(0 0 0 / 0.8);
+  --shadow-soft: 0 24px 60px rgb(0 0 0 / 0.7);
+  --shadow-primary: 0 4px 0 #3f8aa8, 0 12px 24px -6px rgb(0 0 0 / 0.7);
+  --shadow-well: inset 0 2px 5px rgb(0 0 0 / 0.5);
+  --gradient-surface: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0) 45%);
+  --color-canvas: #0a0b0c;
+  --color-surface: #18191a;
+  --color-surface-muted: #242627;
+  --color-silhouette: #3a3d3f;
+  --color-line: #4b4f52;
   --color-ink: #dee3e6;
   --color-scrim: #000000;
   --color-ink-muted: #c0c8cc;
@@ -88,11 +102,11 @@
   --color-accent: #c4c3eb;
   --color-accent-fg: #2d2d4d;
   --color-ring: #89d0ed;
-  --color-sidebar: #0a0f11;
+  --color-sidebar: #040405;
   --color-sidebar-fg: #dee3e6;
   --color-sidebar-muted: #c0c8cc;
-  --color-sidebar-hover: #171c1f;
-  --color-sidebar-active: #303638;
+  --color-sidebar-hover: #141516;
+  --color-sidebar-active: #2a2c2e;
   --color-hue-blue: #adc6ff;
   --color-hue-blue-soft: #293b5e;
   --color-hue-yellow: #fbbc05;
@@ -117,11 +131,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-canvas: #0f1417;
-    --color-surface: #1b2023;
-    --color-surface-muted: #252b2d;
-    --color-silhouette: #40484c;
-    --color-line: #40484c;
+    /* Dark cannot show a soft grey shadow: depth comes from a black drop plus a lit top edge. */
+    --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 2px 4px rgb(0 0 0 / 0.5), 0 20px 40px -10px rgb(0 0 0 / 0.8);
+    --shadow-soft: 0 24px 60px rgb(0 0 0 / 0.7);
+    --shadow-primary: 0 4px 0 #3f8aa8, 0 12px 24px -6px rgb(0 0 0 / 0.7);
+    --shadow-well: inset 0 2px 5px rgb(0 0 0 / 0.5);
+    --gradient-surface: linear-gradient(180deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0) 45%);
+    --color-canvas: #0a0b0c;
+    --color-surface: #18191a;
+    --color-surface-muted: #242627;
+    --color-silhouette: #3a3d3f;
+    --color-line: #4b4f52;
     --color-ink: #dee3e6;
     --color-scrim: #000000;
     --color-ink-muted: #c0c8cc;
@@ -137,11 +157,11 @@
     --color-accent: #c4c3eb;
     --color-accent-fg: #2d2d4d;
     --color-ring: #89d0ed;
-    --color-sidebar: #0a0f11;
+    --color-sidebar: #040405;
     --color-sidebar-fg: #dee3e6;
     --color-sidebar-muted: #c0c8cc;
-    --color-sidebar-hover: #171c1f;
-    --color-sidebar-active: #303638;
+    --color-sidebar-hover: #141516;
+    --color-sidebar-active: #2a2c2e;
     --color-hue-blue: #adc6ff;
     --color-hue-blue-soft: #293b5e;
     --color-hue-yellow: #fbbc05;

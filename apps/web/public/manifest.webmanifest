@@ -8,8 +8,8 @@
   "start_url": "/translate/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f5fafd",
-  "theme_color": "#f0f4f7",
+  "background_color": "#eceeef",
+  "theme_color": "#e4e6e8",
   "categories": ["education", "productivity"],
   "launch_handler": { "client_mode": ["focus-existing", "auto"] },
   "icons": [

@@ -31,8 +31,12 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 ## Colour
 
 Material 3 "Tonal Spot" scheme generated from the brand teal (`#1F708A`) with Google's
-`material-color-utilities`, light and dark: neutral (not teal-tinted) surfaces, a teal primary,
-a muted lavender accent. Every value lives in `apps/web/src/styles/tokens.css`; components use
+`material-color-utilities`, light and dark: a teal primary, a muted lavender accent. The
+surfaces (canvas, surface, line, sidebar) are hand-set plain greys and near-black, not M3's
+tinted neutrals. Depth comes from the `shadow-*` tokens: cards lift off the canvas, buttons sit
+on a solid edge (`shadow-primary`, `shadow-edge`) and press down when tapped, fields are sunk
+(`shadow-well`). Two faint gradients finish it: `bg-sheen` over a primary button, `bg-surface-sheen`
+on a card. Plain borders are 3px (`borderWidth.DEFAULT` in `tailwind.config.ts`). Every value lives in `apps/web/src/styles/tokens.css`; components use
 the tokens only. Regenerate from the seed instead of hand-picking a value, and keep every
 text/background pair at WCAG AA (4.5:1 text, 3:1 large text and controls).
 

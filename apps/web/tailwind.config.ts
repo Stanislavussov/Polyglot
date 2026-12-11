@@ -59,11 +59,17 @@ const config: Config = {
         sans: ["var(--font-sans)"],
         display: ["var(--font-display)"],
       },
+      backgroundImage: {
+        sheen: "var(--gradient-sheen)",
+        "surface-sheen": "var(--gradient-surface)",
+      },
       boxShadow: {
         card: "var(--shadow-card)",
         soft: "var(--shadow-soft)",
         primary: "var(--shadow-primary)",
         dock: "var(--shadow-dock)",
+        edge: "var(--shadow-edge)",
+        well: "var(--shadow-well)",
       },
     },
   },
