@@ -40,7 +40,7 @@ retention is the control bounding it — check it before widening what is logged
 | Grammar check | `grammar_check.completed` (`language`, `issues`), `.unsupported_language` (`detectedLanguage`), `.failed`, `.reply_failed` |
 | Telegram | `telegram.api.call`, `.body` (debug), `.failed` |
 | Session | `session.loaded`/`.saved`/`.miss` (debug), `.repaired`, `.reset`, `.deleted` |
-| Translation | `translation.language_detected`, `.direction_resolved`, `.completed`, `.failed`, `.clarification_requested` |
+| Translation | `translation.language_detected`, `.direction_resolved`, `.completed`, `.failed`, `.clarification_requested`, `.quick_answer.completed` (`outcome`: `shown` \| `none` \| `late` \| `withheld`, `ms`), `.quick_answer.failed` |
 | Pipeline | `translation.pipeline.started`, `.sense_anchored` (debug), `.generation_failed`, `.validation_failed`, `.needs_review`, `.judge_failed`, `.judge_timed_out`, `.repair_*` |
 | AI | `ai.request.completed`, `.failed` (`budgetMs`, `timedOut`) |
 | AI credit | `ai.credit.polled`, `.unlimited`, `.poll_failed`, `.poll_disabled`, `.scheduled`, `.schedule_duplicate_ignored`, `.poll_stopped` |

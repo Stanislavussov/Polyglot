@@ -3,12 +3,12 @@
     <!-- The copy button sits top right, like Save on the card: beside the language, or beside the word's
          first line when there is no language row. Under the language the word spans the full width. -->
     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
-      <LangBadge v-if="!lead" class="self-center" :code="translation.lang" />
-      <button type="button" class="btn-icon col-start-2 row-start-1" :class="{ 'self-center': !lead }" :title="copied ? t('web.translate.copied') : t('web.translate.copy')" :aria-label="t('web.translate.copyLabel', { text: translation.text })" @click="copy">
+      <LangBadge v-if="badged" class="self-center" :code="translation.lang" />
+      <button type="button" class="btn-icon col-start-2 row-start-1" :class="{ 'self-center': badged }" :title="copied ? t('web.translate.copied') : t('web.translate.copy')" :aria-label="t('web.translate.copyLabel', { text: translation.text })" @click="copy">
         <Check v-if="copied" class="size-4" aria-hidden="true" />
         <Copy v-else class="size-4" aria-hidden="true" />
       </button>
-      <div :class="lead ? 'col-start-1 row-start-1' : 'col-span-2 mt-1'">
+      <div :class="badged ? 'col-span-2 mt-1' : 'col-start-1 row-start-1'">
         <p v-if="translation.expressionType" class="word-tag">{{ translation.expressionType }}</p>
         <WordHeadline tone="primary" :text="translation.text" :stream="stream">
           <!-- A translation's sound sits right after it: the language row above belongs to the headword. -->
@@ -69,8 +69,12 @@ import StreamText from "./StreamText.vue";
 
 const COPIED_MS = 1800;
 
-/** `stream`: the translate card, typed out as it arrives. `lead`: the answer itself, set right under the word with no label. */
-const props = defineProps<{ translation: TranslateTarget; idPrefix: string; stream?: boolean; lead?: boolean }>();
+/**
+ * `stream`: the translate card, typed out as it arrives. `lead`: the answer itself, set right under the word with no
+ * divider and no label. `labelled`: a lead that still names its language — a native word's answer is one of several.
+ */
+const props = defineProps<{ translation: TranslateTarget; idPrefix: string; stream?: boolean; lead?: boolean; labelled?: boolean }>();
+const badged = computed(() => !props.lead || props.labelled);
 
 const expanded = ref(false);
 const copied = ref(false);

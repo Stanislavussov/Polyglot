@@ -10,7 +10,7 @@
  * The fixtures follow the verified schema contract in
  * `packages/core/src/modules/translation` (metadata requires `sourceWordRecognized`
  * and, for word input, `primarySense` and `senses`; per-language requires `text` + `examples`;
- * preflight requires `outcome`).
+ * preflight requires `outcome`; the web's quick answer requires `known` + `quickTranslation`).
  */
 import type { AIPort } from "@polyglot/core";
 
@@ -53,6 +53,9 @@ const LANGUAGE_FAT = {
   alternatives: null,
   connotationWarning: null,
 };
+
+// The web's quick answer: the plain translation first, told apart from the card's own "ahoj" by its synonyms.
+const QUICK_ANSWER = { known: true, quickTranslation: "ahoj", quickSynonyms: ["čau"] };
 
 export interface TranslateAiOptions {
   /**
@@ -98,7 +101,9 @@ export function deterministicTranslateAi(options: TranslateAiOptions = {}): Part
             ],
           }
         : PREFLIGHT_PROCEED;
-    for (const fixture of [preflight, JUDGE_CLEAN, metadata, LANGUAGE_FAT]) {
+    const unknown = options.unrecognizedWord !== undefined && prompt.includes(options.unrecognizedWord);
+    const quick = unknown ? { ...QUICK_ANSWER, known: false } : QUICK_ANSWER;
+    for (const fixture of [preflight, JUDGE_CLEAN, metadata, LANGUAGE_FAT, quick]) {
       const parsed = schema.safeParse(fixture);
       if (parsed.success) return parsed.data;
     }

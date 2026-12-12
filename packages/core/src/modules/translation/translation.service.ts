@@ -289,7 +289,7 @@ function reportPhase(hooks: TranslationHooks | undefined, phase: TranslationPhas
  * the final one. The source-usage block waits for every language: its recall-hint
  * guard compares it against the translations, so it cannot run on a partial set.
  */
-function emitPreview(ctx: PipelineContext, partial: TranslationResult, languageCount = 0): void {
+function emitPreview(ctx: PipelineContext, partial: TranslationResult, languageCount = 0, withheld = false): void {
   const onPreview = ctx.onPreview;
   if (onPreview === undefined) return;
   try {
@@ -303,7 +303,7 @@ function emitPreview(ctx: PipelineContext, partial: TranslationResult, languageC
     // Sanitized here, not via toOutput: that logs a warning, and previews repeat.
     if (partial.emoji !== undefined) output.emoji = sanitizeEmoji(partial.emoji);
     if (ctx.senses) output.senses = ctx.senses;
-    onPreview(output);
+    onPreview(output, withheld);
   } catch (error) {
     logEvent(
       "translation.preview_observer_failed",
@@ -562,6 +562,7 @@ async function generateStep(ctx: PipelineContext, generateObjectFn: GenerateObje
         ctx,
         previewing ? preview : { nativeSynonyms: [], translations: {} },
         previewing ? languageTasks.length : 0,
+        !previewing,
       );
 
       const langResults = await Promise.all(

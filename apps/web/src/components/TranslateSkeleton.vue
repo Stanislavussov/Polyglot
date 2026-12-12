@@ -1,5 +1,5 @@
 <template>
-  <!-- The translate card's own shape, block for block — language row, word, synonyms, note, then a translation —
+  <!-- The translate card's own shape, block for block — language row, word, the answer group, note, then a translation —
        so the real card lands in place instead of pushing the page around. The monster dances by the word. -->
   <div class="card space-y-5" aria-busy="true">
     <div class="space-y-3">
@@ -18,13 +18,16 @@
         <div class="skeleton h-8 w-2/5 max-w-48 rounded-lg" />
       </div>
       <MonsterThinking :label="label" />
-      <div class="flex flex-wrap gap-2" aria-hidden="true">
-        <div v-for="width in CHIPS" :key="width" class="skeleton h-8 rounded-full" :class="width" />
+      <div class="space-y-3 rounded-xl bg-surface-muted px-4 py-3" aria-hidden="true">
+        <div class="skeleton-on-muted h-7 w-1/2 max-w-56 rounded-lg" />
+        <div class="flex flex-wrap gap-2">
+          <div v-for="width in CHIPS" :key="width" class="skeleton-on-muted h-8 rounded-xl" :class="width" />
+        </div>
       </div>
-      <div class="space-y-2 rounded-xl bg-surface-muted px-4 py-3" aria-hidden="true">
-        <div class="skeleton-on-muted h-3.5 w-full rounded" />
-        <div class="skeleton-on-muted h-3.5 w-3/4 rounded" />
-      </div>
+    </div>
+    <div class="space-y-2" aria-hidden="true">
+      <div class="skeleton h-3.5 w-full rounded" />
+      <div class="skeleton h-3.5 w-3/4 rounded" />
     </div>
     <div class="space-y-2 border-t border-line pt-4" aria-hidden="true">
       <div class="skeleton h-3.5 w-24 rounded" />

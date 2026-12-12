@@ -24,6 +24,11 @@
  *    (`answer.sense`) re-makes the card for exactly that sense, asking nothing again.
  * 7. An AI timeout is `timeout`; a result is `done`, logged once in the ledger, and
  *    `needs_review` results carry `needsReview: true`.
+ * 10. A progressive card (the web) also gets a quick answer — the plain translation with
+ *    its synonyms from one small call beside the pipeline — as soon as it lands, and every
+ *    later preview keeps it until the pipeline's own translation arrives. A pipeline about
+ *    to ask about the word drops it; one that lands after the card is done is ignored; a
+ *    channel without previews (the bot) never pays for it.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { UserLanguageSettings } from "../../../ports/user.repository.js";
@@ -267,5 +272,100 @@ describe("runTranslation", () => {
     } as unknown as TranslationDecision);
     const outcome = await runTranslation({ user, text: "hello", channel: "web", answer: { sourceLang: "en" } }, deps);
     expect(outcome).toMatchObject({ status: "done", needsReview: true });
+  });
+
+  describe("quick answer", () => {
+    const answer = { sourceLang: "en" };
+    const quickReply = { known: true, quickTranslation: "ahoj", quickSynonyms: ["nazdar"] };
+    const empty = (): TranslateOutput => ({
+      original: "hello",
+      sourceLang: "en",
+      nativeSynonyms: [],
+      translations: {},
+    });
+    type Hooks = { onPreview?: (partial: TranslateOutput, withheld?: boolean) => void };
+
+    function deferred<T>() {
+      let resolve: (value: T) => void = () => undefined;
+      const promise = new Promise<T>((done) => {
+        resolve = done;
+      });
+      return { promise, resolve };
+    }
+
+    it("shows the plain translation first and keeps it in later previews", async () => {
+      const onPreview = vi.fn();
+      const { deps } = makeDeps(["cs"], { onPreview });
+      vi.mocked(deps.ai.generateObject).mockResolvedValue(quickReply);
+      const quickShown = deferred<void>();
+      onPreview.mockImplementationOnce(() => quickShown.resolve());
+      vi.mocked(translateWithContext).mockImplementation(async (_input, hooks) => {
+        await quickShown.promise;
+        (hooks as Hooks).onPreview?.(empty());
+        return accepted(output("hello"));
+      });
+
+      await runTranslation({ user, text: "hello", channel: "web", answer }, deps);
+
+      expect(onPreview).toHaveBeenCalledTimes(2);
+      for (const [partial, targetLangs, sentence] of onPreview.mock.calls) {
+        expect(partial.translations.cs).toEqual({ text: "ahoj", synonyms: [{ text: "nazdar" }], examples: [] });
+        expect(targetLangs).toEqual(["cs"]);
+        expect(sentence).toBe(false);
+      }
+    });
+
+    it("drops the quick answer once the pipeline means to ask about the word", async () => {
+      const onPreview = vi.fn();
+      const { deps } = makeDeps(["cs"], { onPreview });
+      vi.mocked(deps.ai.generateObject).mockResolvedValue(quickReply);
+      const quickShown = deferred<void>();
+      onPreview.mockImplementationOnce(() => quickShown.resolve());
+      vi.mocked(translateWithContext).mockImplementation(async (_input, hooks) => {
+        await quickShown.promise;
+        (hooks as Hooks).onPreview?.(empty(), true);
+        (hooks as Hooks).onPreview?.(empty());
+        return accepted(output("hello"));
+      });
+
+      await runTranslation({ user, text: "hello", channel: "web", answer }, deps);
+
+      expect(onPreview.mock.calls.slice(1).map(([partial]) => partial.translations)).toEqual([{}, {}]);
+    });
+
+    it("ignores a quick answer that lands after the card is done", async () => {
+      const onPreview = vi.fn();
+      const { deps } = makeDeps(["cs"], { onPreview });
+      const late = deferred<typeof quickReply>();
+      vi.mocked(deps.ai.generateObject).mockReturnValue(late.promise);
+      vi.mocked(translateWithContext).mockResolvedValue(accepted(output("hello")));
+
+      await runTranslation({ user, text: "hello", channel: "web", answer }, deps);
+      late.resolve(quickReply);
+      await late.promise;
+      await Promise.resolve();
+
+      expect(onPreview).not.toHaveBeenCalled();
+    });
+
+    it("still makes the card when the quick call fails", async () => {
+      const onPreview = vi.fn();
+      const { deps } = makeDeps(["cs"], { onPreview });
+      vi.mocked(deps.ai.generateObject).mockRejectedValue(new Error("down"));
+      vi.mocked(translateWithContext).mockResolvedValue(accepted(output("hello")));
+
+      const outcome = await runTranslation({ user, text: "hello", channel: "web", answer }, deps);
+
+      expect(outcome).toMatchObject({ status: "done" });
+    });
+
+    it("never asks for one on a channel without previews", async () => {
+      const { deps } = makeDeps();
+      vi.mocked(translateWithContext).mockResolvedValue(accepted(output("hello")));
+
+      await runTranslation({ user, text: "hello", channel: "bot", answer }, deps);
+
+      expect(deps.ai.generateObject).not.toHaveBeenCalled();
+    });
   });
 });

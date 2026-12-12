@@ -7,6 +7,9 @@
  * 2. A finished run that ends in a question is the stream's last line as `error`, with
  *    the same status and body the plain reply carries; no preview shows a card for it.
  * 3. Without the header the reply stays one JSON body (covered by translate.integration.test.ts).
+ * 4. The first line is already the answer: a quick call beside the pipeline sends the plain
+ *    translation with its synonyms before the rest of the card exists; the final card's own
+ *    translation replaces it in the same place.
  */
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
@@ -50,6 +53,25 @@ describe("web translate stream", () => {
     expect(done?.type).toBe("done");
     expect(done?.card?.saveToken).toEqual(expect.any(String));
     expect(done?.card?.translations).toContainEqual(expect.objectContaining({ lang: "cs", text: "ahoj" }));
+  });
+
+  it("opens with the quick answer before the rest of the card", async () => {
+    const web = await createWebHarness({ ai: deterministicTranslateAi() });
+    const telegramId = uniqueTelegramId();
+    await arrangeOnboardedTranslator(telegramId, { nativeLang: "en", learningLangs: ["cs"] });
+    const { cookie } = await web.login(telegramId);
+
+    const { lines } = await streamTranslate(web, cookie, "hello");
+
+    const first = lines[0];
+    expect(first?.type).toBe("preview");
+    expect(first?.card?.translations).toEqual([expect.objectContaining({ lang: "cs", text: "ahoj" })]);
+    expect(first?.card?.sourceUsage).toBeNull();
+    // The learner's card template decides on synonyms for the quick answer as it does for the final card.
+    const done = lines.at(-1);
+    const finalCs = (done?.card?.translations as { lang: string; synonyms: string[] }[]).find((t) => t.lang === "cs");
+    const quickCs = (first?.card?.translations as { lang: string; synonyms: string[] }[])[0];
+    expect(quickCs?.synonyms).toEqual(finalCs?.synonyms.length ? ["čau"] : []);
   });
 
   it("ends on the same question the plain reply asks, without a preview card", async () => {

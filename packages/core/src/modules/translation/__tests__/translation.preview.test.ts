@@ -5,7 +5,8 @@
  *    headword alone, then the metadata (emoji), then each language as it lands.
  * 2. The last preview's translations match the final output.
  * 3. A headword the existence guard sends back as a question never previews a
- *    card: only the bare headword goes out before the clarification.
+ *    card: only the bare headword goes out before the clarification, and that
+ *    preview is marked withheld so a caller drops anything it showed early.
  * 4. A throwing observer never affects the translation.
  * 5. Without an observer the decision is unchanged (covered by every other
  *    translate() test, which passes no hook).
@@ -92,6 +93,16 @@ describe("translate() previews", () => {
       expect(preview.translations).toEqual({});
       expect(preview.emoji).toBeUndefined();
     }
+  });
+
+  it("marks the preview withheld once the guard means to ask, and only then", async () => {
+    const asked: boolean[] = [];
+    await translate(input, createMock(false), { onPreview: (_p, withheld) => asked.push(withheld === true) });
+    expect(asked).toContain(true);
+
+    const answered: boolean[] = [];
+    await translate(input, createMock(true), { onPreview: (_p, withheld) => answered.push(withheld === true) });
+    expect(answered).not.toContain(true);
   });
 
   it("ignores an observer that throws", async () => {
