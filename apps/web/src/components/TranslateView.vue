@@ -200,23 +200,24 @@
             </div>
             </div>
             <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" />
-            <!-- The answer first, grouped where the eye lands: the plain translation with its synonyms. A quick call puts
-                 it here in a second, while the rest of the card is still being made below. -->
-            <div v-if="(lead && !retranslating) || sourceSynonyms.length > 0" class="space-y-3 rounded-xl bg-surface-muted px-4 py-3">
-              <TranslationBlock
-                v-if="lead && !retranslating"
-                :key="`${resultSeq}:${lead.lang}`"
-                :translation="lead"
-                id-prefix="translate"
-                lead
-                :labelled="lead.lang !== settings?.nativeLang"
-                stream
-              >
-                <template v-if="speakable(lead.lang)" #speak>
-                  <SpeakButton v-bind="speakSource(lead.lang)" :text="lead.text" small @notice="toast(t($event))" />
-                </template>
-              </TranslationBlock>
-              <!-- After the translation, not before: they come later, and arriving above it would push it down. -->
+            <!-- Every translation first, grouped where the eye lands: the word in each of the learner's languages with its
+                 synonyms, the answer on top. A quick call puts them here in a second; the details follow below. -->
+            <div v-if="(heads.length > 0 && !retranslating) || sourceSynonyms.length > 0" class="space-y-4 rounded-xl bg-surface-muted px-4 py-3">
+              <template v-if="!retranslating">
+                <TranslationBlock
+                  v-for="translation in heads"
+                  :key="`${resultSeq}:${translation.lang}`"
+                  :translation="translation"
+                  id-prefix="translate"
+                  part="head"
+                  stream
+                >
+                  <template v-if="speakable(translation.lang)" #speak>
+                    <SpeakButton v-bind="speakSource(translation.lang)" :text="translation.text" small @notice="toast(t($event))" />
+                  </template>
+                </TranslationBlock>
+              </template>
+              <!-- After the translations, not before: they come later, and arriving above would push them down. -->
               <SynonymList :synonyms="sourceSynonyms" :lang="card.sourceLang" stream />
             </div>
 
@@ -244,16 +245,13 @@
           </p>
 
           <TranslationBlock
-            v-for="translation in rest"
+            v-for="translation in heads"
             :key="`${resultSeq}:${translation.lang}`"
             :translation="translation"
             id-prefix="translate"
+            part="details"
             stream
-          >
-            <template v-if="speakable(translation.lang)" #speak>
-              <SpeakButton v-bind="speakSource(translation.lang)" :text="translation.text" small @notice="toast(t($event))" />
-            </template>
-          </TranslationBlock>
+          />
 
           </template>
 
@@ -424,12 +422,14 @@ const resultSeq = ref(0);
 const saveState = ref<SaveState>("unsaved");
 const savePending = ref(false);
 
-// The one translation that answers the word leads the card; it is the language the server's quick answer comes in.
+// The translation that answers the word leads the group; the learner's other languages follow it.
 const order = computed(() =>
   splitLead(card.value?.translations ?? [], card.value?.sourceLang ?? "", settings.value?.nativeLang, settings.value?.learningLangs),
 );
-const lead = computed(() => order.value.lead);
-const rest = computed(() => order.value.rest);
+// Only languages with a word yet: a block still being typed has nothing to show in the group.
+const heads = computed(() =>
+  [...(order.value.lead ? [order.value.lead] : []), ...order.value.rest].filter((item) => item.text.trim() !== ""),
+);
 const sourceSynonyms = computed(() => card.value?.sourceUsage?.synonyms ?? []);
 // Sound before saving rides the signed card; a saved card speaks through its dictionary entry.
 function speakable(lang: string): boolean {

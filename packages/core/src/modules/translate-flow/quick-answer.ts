@@ -4,35 +4,22 @@ import type { AIPort } from "../../ports/ai.port.js";
 import { getLanguageName } from "../i18n/language-registry.js";
 import type { TranslateOutput } from "../translation/types.js";
 
-/** The plain translation and its synonyms, shown before the full card is ready. */
-export interface QuickAnswer {
+/** The word in one language with its synonyms, shown before the full card is ready. */
+export interface QuickTranslation {
   lang: string;
   text: string;
   synonyms: string[];
 }
 
 const MAX_SYNONYMS = 4;
-// Short on purpose: the answer is a word or two, and every token is time the learner waits.
-const MAX_TOKENS = 200;
+// Short on purpose: a word or two per language, and every token is time the learner waits.
+const TOKENS_PER_LANGUAGE = 120;
 
 // Field names unlike any pipeline schema's, so a schema-matching AI double never confuses them.
 const quickAnswerSchema = z.object({
   known: z.boolean(),
-  quickTranslation: z.string(),
-  quickSynonyms: z.array(z.string()),
+  quickTranslations: z.array(z.object({ lang: z.string(), text: z.string(), synonyms: z.array(z.string()) })),
 });
-
-/** The card's answer language: native for a studied word, the first studied language for a native one. */
-export function quickAnswerLang(languages: {
-  sourceLang: string;
-  nativeLang: string;
-  learningLangs: readonly string[];
-  targetLangs: readonly string[];
-}): string | undefined {
-  const { sourceLang, nativeLang, learningLangs, targetLangs } = languages;
-  if (sourceLang !== nativeLang && targetLangs.includes(nativeLang)) return nativeLang;
-  return learningLangs.find((lang) => lang !== sourceLang && targetLangs.includes(lang));
-}
 
 export interface QuickAnswerRequest {
   text: string;
@@ -44,45 +31,55 @@ export interface QuickAnswerRequest {
 }
 
 export interface QuickAnswerInput extends QuickAnswerRequest {
-  lang: string;
+  langs: readonly string[];
 }
 
 function buildQuickAnswerPrompt(input: QuickAnswerInput): string {
   const from = getLanguageName(input.sourceLang);
-  const to = getLanguageName(input.lang);
+  const langs = input.langs.map((lang) => `"${lang}" (${getLanguageName(lang)})`).join(", ");
   const context = input.contextHint ? `\nContext the learner gave: ${input.contextHint}` : "";
   const synonyms = input.sentence
-    ? `"quickSynonyms": [].`
-    : `"quickSynonyms": up to ${MAX_SYNONYMS} common ${to} synonyms of that translation, most usual first; [] when there are none.`;
-  return `Translate from ${from} to ${to} for a language learner. Be brief.
+    ? `"synonyms": [].`
+    : `"synonyms": up to ${MAX_SYNONYMS} common synonyms of that translation in the same language, most usual first; [] when there are none.`;
+  return `Translate from ${from} into each of: ${langs}. For a language learner; be brief.
 Text: ${input.text}${context}
 
 Return JSON:
 "known": false when the text is not a real ${from} word, phrase or sentence as written (a typo, gibberish, another language); true otherwise.
-"quickTranslation": the most common ${to} translation, as a dictionary would give it — only the translation, no notes.
-${synonyms}`;
+"quickTranslations": one entry per language above, in that order, each with
+  "lang": the language code as given,
+  "text": the most common translation, as a dictionary would give it — only the translation, no notes,
+  ${synonyms}`;
 }
 
-/** One small AI call; null when the model does not know the text, answers nothing, or fails. */
+function cleanSynonyms(synonyms: string[], text: string): string[] {
+  const cleaned = synonyms.map((synonym) => synonym.trim()).filter((synonym) => synonym !== "" && synonym !== text);
+  return [...new Set(cleaned)].slice(0, MAX_SYNONYMS);
+}
+
+/** One small AI call for every language; null when the model does not know the text, answers nothing, or fails. */
 export async function requestQuickAnswer(
   ai: Pick<AIPort, "generateObject">,
   input: QuickAnswerInput,
-): Promise<QuickAnswer | null> {
+): Promise<QuickTranslation[] | null> {
   try {
     const answer = await ai.generateObject(buildQuickAnswerPrompt(input), quickAnswerSchema, input.model, {
-      maxTokens: MAX_TOKENS,
+      maxTokens: TOKENS_PER_LANGUAGE * input.langs.length,
       maxRetries: 0,
       userId: input.userId,
     });
-    const text = answer.quickTranslation.trim();
-    if (!answer.known || text === "") return null;
-    const synonyms = input.sentence
-      ? []
-      : answer.quickSynonyms
-          .map((synonym) => synonym.trim())
-          .filter((synonym) => synonym !== "" && synonym !== text)
-          .slice(0, MAX_SYNONYMS);
-    return { lang: input.lang, text, synonyms };
+    if (!answer.known) return null;
+    const translations: QuickTranslation[] = [];
+    for (const entry of answer.quickTranslations) {
+      const text = entry.text.trim();
+      if (text === "" || !input.langs.includes(entry.lang) || translations.some((t) => t.lang === entry.lang)) continue;
+      translations.push({
+        lang: entry.lang,
+        text,
+        synonyms: input.sentence ? [] : cleanSynonyms(entry.synonyms, text),
+      });
+    }
+    return translations.length > 0 ? translations : null;
   } catch (error) {
     // The full card is still on its way; a missing quick answer only means a longer wait.
     logEvent(
@@ -94,35 +91,36 @@ export async function requestQuickAnswer(
   }
 }
 
-/** The card so far with the quick answer in the answer's block, until the pipeline sends a translation of its own. */
-export function withQuickAnswer(partial: TranslateOutput, quick: QuickAnswer): TranslateOutput {
-  if (partial.translations[quick.lang]?.text.trim()) return partial;
-  return {
-    ...partial,
-    translations: {
-      ...partial.translations,
-      [quick.lang]: { text: quick.text, synonyms: quick.synonyms.map((text) => ({ text })), examples: [] },
-    },
-  };
+/** The card so far with the quick answer in every language the pipeline has not sent a translation for yet. */
+export function withQuickAnswer(partial: TranslateOutput, quick: readonly QuickTranslation[]): TranslateOutput {
+  const missing = quick.filter((entry) => !partial.translations[entry.lang]?.text.trim());
+  if (missing.length === 0) return partial;
+  const filled = Object.fromEntries(
+    missing.map((entry) => [
+      entry.lang,
+      { text: entry.text, synonyms: entry.synonyms.map((text) => ({ text })), examples: [] },
+    ]),
+  );
+  return { ...partial, translations: { ...partial.translations, ...filled } };
 }
 
 export type QuickAnswerOutcome = "shown" | "none" | "late" | "withheld";
 
 /**
  * Previews for one card with the quick answer folded in: asked for at once, shown the moment
- * it lands, kept in every later preview until the pipeline sends its own translation.
+ * it lands, kept in every later preview until the pipeline sends its own translation per language.
  */
 export function startQuickPreviews(options: {
   ai: Pick<AIPort, "generateObject">;
   request: QuickAnswerRequest;
-  /** No answer language, no quick call. */
-  lang: string | undefined;
+  /** No language, no quick call. */
+  langs: readonly string[];
   show: (partial: TranslateOutput) => void;
-  log: (outcome: QuickAnswerOutcome, fields: { lang: string; ms: number }) => void;
+  log: (outcome: QuickAnswerOutcome, fields: { languages: number; ms: number }) => void;
   now: () => number;
 }): { fromPipeline: (partial: TranslateOutput, withheld?: boolean) => void; settle: () => void } {
-  const { request, lang, show, now } = options;
-  let quick: QuickAnswer | null = null;
+  const { request, langs, show, now } = options;
+  let quick: QuickTranslation[] | null = null;
   let latest: TranslateOutput = {
     original: request.text,
     sourceLang: request.sourceLang,
@@ -132,11 +130,11 @@ export function startQuickPreviews(options: {
   let withheld = false;
   let settled = false;
 
-  if (lang !== undefined) {
+  if (langs.length > 0) {
     const startedAt = now();
-    void requestQuickAnswer(options.ai, { ...request, lang }).then((answer) => {
+    void requestQuickAnswer(options.ai, { ...request, langs }).then((answer) => {
       options.log(answer === null ? "none" : settled ? "late" : withheld ? "withheld" : "shown", {
-        lang,
+        languages: answer?.length ?? 0,
         ms: now() - startedAt,
       });
       if (answer === null || settled || withheld) return;

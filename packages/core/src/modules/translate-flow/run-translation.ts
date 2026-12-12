@@ -25,7 +25,7 @@ import { buildClarificationView, type ClarificationView, clarifiedTargetLangs } 
 import type { InputType, TranslateOutput, TranslationAmbiguity } from "../translation/types.js";
 import { decideDirection, detectOutOfSetSource, outOfSetLanguageFromCorrection } from "./language.js";
 import { parseTranslateInput } from "./parse-input.js";
-import { quickAnswerLang, startQuickPreviews } from "./quick-answer.js";
+import { startQuickPreviews } from "./quick-answer.js";
 import {
   MAX_TRANSLATE_INPUT_LENGTH,
   type TranslateInputValidationReason,
@@ -313,7 +313,7 @@ export async function runTranslation(
   const aiStart = now();
   const sentence = classification.type === "sentence";
   const onPreview = deps.onPreview;
-  // The web reads the card as it settles; a quick answer beside the pipeline shows the plain translation first.
+  // The web reads the card as it settles; a quick answer beside the pipeline shows every translation first.
   const preview = onPreview
     ? startQuickPreviews({
         ai: deps.ai,
@@ -325,7 +325,7 @@ export async function runTranslation(
           userId: user.id,
           ...(contextHint ? { contextHint } : {}),
         },
-        lang: quickAnswerLang({ sourceLang, nativeLang, learningLangs, targetLangs }),
+        langs: targetLangs,
         show: (partial) => onPreview(partial, targetLangs, sentence),
         log: (outcome, fields) => log("translation.quick_answer.completed", { channel, outcome, ...fields }),
         now,

@@ -24,9 +24,9 @@
  *    (`answer.sense`) re-makes the card for exactly that sense, asking nothing again.
  * 7. An AI timeout is `timeout`; a result is `done`, logged once in the ledger, and
  *    `needs_review` results carry `needsReview: true`.
- * 10. A progressive card (the web) also gets a quick answer — the plain translation with
- *    its synonyms from one small call beside the pipeline — as soon as it lands, and every
- *    later preview keeps it until the pipeline's own translation arrives. A pipeline about
+ * 10. A progressive card (the web) also gets a quick answer — the word in every target
+ *    language with its synonyms, from one small call beside the pipeline — as soon as it
+ *    lands, and every later preview keeps it until the pipeline's own translation arrives. A pipeline about
  *    to ask about the word drops it; one that lands after the card is done is ignored; a
  *    channel without previews (the bot) never pays for it.
  */
@@ -276,7 +276,7 @@ describe("runTranslation", () => {
 
   describe("quick answer", () => {
     const answer = { sourceLang: "en" };
-    const quickReply = { known: true, quickTranslation: "ahoj", quickSynonyms: ["nazdar"] };
+    const quickReply = { known: true, quickTranslations: [{ lang: "cs", text: "ahoj", synonyms: ["nazdar"] }] };
     const empty = (): TranslateOutput => ({
       original: "hello",
       sourceLang: "en",
