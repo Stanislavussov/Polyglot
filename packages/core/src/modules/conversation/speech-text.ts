@@ -39,3 +39,11 @@ export function wavDurationSec(bytes: Uint8Array): number | null {
   if (byteRate === 0) return null;
   return (bytes.length - header) / byteRate;
 }
+
+// Scribe tags what it hears besides words ("[muffled speech]", "(laughs)"); a learner never says
+// brackets, and a tag left in the line was checked for mistakes like the learner's own words.
+const AUDIO_EVENT = /[[(][^\])]{1,40}[\])]/gu;
+
+export function stripAudioEvents(text: string): string {
+  return text.replace(AUDIO_EVENT, " ").replace(/\s+/gu, " ").trim();
+}

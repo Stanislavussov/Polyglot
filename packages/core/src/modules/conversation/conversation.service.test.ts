@@ -243,6 +243,12 @@ describe("takeLearnerTurn", () => {
     expect(vi.mocked(t.ai.transcribe).mock.calls[0]?.[0]).toMatchObject({ modelId: "kazakh/stt", language: "kk" });
   });
 
+  it("keeps the transcriber's sound tags out of the transcript", async () => {
+    const t = setup({ heard: "[muffled speech] I like trading." });
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    expect(t.events[0]).toMatchObject({ type: "heard", text: "I like trading." });
+  });
+
   it("waits without calling any model when the phrase stops on a connector", async () => {
     const t = setup({ heard: "Yesterday I went to the cinema and" });
     await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);

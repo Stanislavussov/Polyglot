@@ -11,7 +11,7 @@ import { buildAiFailover } from "../../shared/ai-model.js";
 import { shouldWrapUp } from "./minutes.js";
 import { buildOralCheckPrompt, keepLocatableIssues, type OralIssue, oralCheckSchema } from "./oral-check.js";
 import { buildConversationReviewPrompt, conversationReviewSchema, trimReview } from "./review.js";
-import { estimateSpeechSec, splitSentences, stripStressMarks } from "./speech-text.js";
+import { estimateSpeechSec, splitSentences, stripAudioEvents, stripStressMarks } from "./speech-text.js";
 import { buildTurnEndPrompt, plainlyUnfinished, type TurnEndReason, turnEndSchema } from "./turn-end.js";
 import { buildTutorSystemPrompt, HELP_CUE, OPENING_CUE, WRAP_UP_CUE } from "./tutor.prompt.js";
 
@@ -292,12 +292,12 @@ async function modelSaysFinished(
 const takesPrompt = (modelId: string) => modelId.startsWith("openai/");
 
 async function transcribeWith(deps: ConversationDeps, request: TranscribeOptions): Promise<string> {
-  if (!takesPrompt(request.modelId)) return (await deps.ai.transcribe(request)).text.trim();
+  if (!takesPrompt(request.modelId)) return stripAudioEvents((await deps.ai.transcribe(request)).text);
   try {
-    return (await deps.ai.transcribe({ ...request, prompt: VERBATIM_TRANSCRIPTION_PROMPT })).text.trim();
+    return stripAudioEvents((await deps.ai.transcribe({ ...request, prompt: VERBATIM_TRANSCRIPTION_PROMPT })).text);
   } catch {
     // A plain transcript beats a dead call.
-    return (await deps.ai.transcribe(request)).text.trim();
+    return stripAudioEvents((await deps.ai.transcribe(request)).text);
   }
 }
 

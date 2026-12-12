@@ -19,10 +19,24 @@ export function loudness(samples: Float32Array): number {
   return Math.min(1, Math.sqrt(Math.sqrt(sum / samples.length)) * 1.6);
 }
 
-/**
- * Averages each output sample over the input samples it stands for: picking one in three let
- * hiss above 8 kHz fold back into the voice band, which the transcriber hears as noise.
- */
+// Windowed-sinc low-pass ahead of the cut to 16 kHz. Without one, sound above 8 kHz folds back
+// into the voice band as hiss; a plain average dulled the s/f/th the transcriber needs.
+const CUTOFF_HZ = 7_200;
+const HALF_TAPS = 32;
+
+function lowPass(from: number): Float32Array {
+  const fc = CUTOFF_HZ / from;
+  const taps = new Float32Array(HALF_TAPS * 2 + 1);
+  let sum = 0;
+  for (let k = -HALF_TAPS; k <= HALF_TAPS; k++) {
+    const sinc = k === 0 ? 2 * fc : Math.sin(2 * Math.PI * fc * k) / (Math.PI * k);
+    const window = 0.42 + 0.5 * Math.cos((Math.PI * k) / HALF_TAPS) + 0.08 * Math.cos((2 * Math.PI * k) / HALF_TAPS);
+    taps[k + HALF_TAPS] = sinc * window;
+    sum += sinc * window;
+  }
+  return taps.map((tap) => tap / sum);
+}
+
 export function downsample(chunks: Float32Array[], from: number): Int16Array {
   const all = new Float32Array(chunks.reduce((sum, c) => sum + c.length, 0));
   let at = 0;
@@ -30,14 +44,20 @@ export function downsample(chunks: Float32Array[], from: number): Int16Array {
     all.set(chunk, at);
     at += chunk.length;
   }
+  const taps = lowPass(from);
+  const filtered = (n: number): number => {
+    let acc = 0;
+    for (let k = 0; k < taps.length; k++) acc += (taps[k] ?? 0) * (all[n + k - HALF_TAPS] ?? 0);
+    return acc;
+  };
   const ratio = from / TARGET_RATE;
   const out = new Int16Array(Math.floor(all.length / ratio));
   for (let i = 0; i < out.length; i++) {
-    const start = Math.floor(i * ratio);
-    const end = Math.max(start + 1, Math.min(all.length, Math.floor((i + 1) * ratio)));
-    let sum = 0;
-    for (let j = start; j < end; j++) sum += all[j] ?? 0;
-    const sample = Math.max(-1, Math.min(1, sum / (end - start)));
+    const position = i * ratio;
+    const index = Math.floor(position);
+    const fraction = position - index;
+    const value = fraction === 0 ? filtered(index) : filtered(index) * (1 - fraction) + filtered(index + 1) * fraction;
+    const sample = Math.max(-1, Math.min(1, value));
     out[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
   }
   return out;
@@ -103,8 +123,10 @@ export interface TalkMic {
   level(): number;
   /** Everything heard since the last take or drop, as WAV, with its length in seconds. */
   take(): { wav: Blob; seconds: number } | null;
-  /** Forget what was heard (the tutor was talking, or the learner was silent). */
+  /** Forget what was heard, keeping a moment of pre-roll for a voice about to start. */
   drop(): void;
+  /** Forget everything, pre-roll included: it would hold the tutor's last words from the speaker. */
+  clear(): void;
   close(): void;
 }
 
@@ -137,6 +159,9 @@ export async function startTalkMic(): Promise<TalkMic> {
     },
     drop() {
       chunks = chunks.slice(-PRE_ROLL_CHUNKS);
+    },
+    clear() {
+      chunks = [];
     },
     close() {
       processor.disconnect();

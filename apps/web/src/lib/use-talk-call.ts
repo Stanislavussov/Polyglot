@@ -119,7 +119,8 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
   }
 
   function listen(): void {
-    mic?.drop();
+    // Transcribed as "[muffled speech]" ahead of the learner's words when it was kept as pre-roll.
+    mic?.clear();
     vad = initialVad();
     speakingSince = null;
     phase.value = "listening";
@@ -237,7 +238,7 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
     player.stop();
     generation++;
     replyDone = true;
-    mic.drop();
+    mic.clear();
     speakingSince = performance.now();
     phase.value = "speaking";
   }

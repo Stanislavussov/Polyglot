@@ -6,7 +6,13 @@ import { answerMistake, RESOLVE_STREAK, recordMistakeAnswer } from "./mistake-re
 import { keepLocatableIssues, type OralIssue } from "./oral-check.js";
 import { topMistakes, trimReview } from "./review.js";
 import { CONVERSATION_SCENES, isConversationScene } from "./scenes.js";
-import { estimateSpeechSec, splitSentences, stripStressMarks, wavDurationSec } from "./speech-text.js";
+import {
+  estimateSpeechSec,
+  splitSentences,
+  stripAudioEvents,
+  stripStressMarks,
+  wavDurationSec,
+} from "./speech-text.js";
 import { buildTutorSystemPrompt } from "./tutor.prompt.js";
 import { sentenceAround, writtenMistakes } from "./written-mistakes.js";
 
@@ -66,6 +72,18 @@ describe("splitSentences", () => {
 
   it("keeps a trailing fragment without a full stop", () => {
     expect(splitSentences("¿Fuiste al cine ayer? Qué bien")).toEqual(["¿Fuiste al cine ayer?", "Qué bien"]);
+  });
+});
+
+describe("stripAudioEvents", () => {
+  it("drops the sound tags a transcriber adds, keeping only the learner's words", () => {
+    expect(stripAudioEvents("[muffled speech] In a week I was trading.")).toBe("In a week I was trading.");
+    expect(stripAudioEvents("I went (laughs) to the park [noise]")).toBe("I went to the park");
+  });
+
+  it("leaves speech without tags as it was, and a tag-only clip empty", () => {
+    expect(stripAudioEvents("Yesterday I go to the cinema.")).toBe("Yesterday I go to the cinema.");
+    expect(stripAudioEvents("[inaudible]")).toBe("");
   });
 });
 
