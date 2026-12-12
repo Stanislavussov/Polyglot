@@ -51,12 +51,15 @@
 <script setup lang="ts">
 import { X } from "lucide-vue-next";
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
-import { computed, ref, watch } from "vue";
+import { computed, ref, toRef, watch } from "vue";
 import { t } from "../lib/i18n";
 import { atTop, type DragSource, dragAllowed } from "../lib/sheet-drag";
+import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 
 const props = defineProps<{ open: boolean; panelClass?: string }>();
 const emit = defineEmits<{ close: [] }>();
+
+useTouchScrollLock(toRef(props, "open"));
 
 /** How far the sheet must be pulled before letting go closes it. */
 const DISMISS_PX = 100;

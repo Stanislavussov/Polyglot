@@ -183,3 +183,9 @@
 - The buttons on a word card are now one tidy size everywhere, every language wears the same square flag, and the sound button sits right next to the word's language.
 - You can now give your main dictionary a name of your own, on the site and in the bot.
 - Your main dictionary now has a name in your native language instead of English, unless you have already named it yourself.
+- On your phone, the page behind an open card or the menu now stays still — scrolling moves only what you are looking at.
+- Translation cards read calmer: the word you looked up and every translation are now one size, and the note about the word is as easy to read as its examples.
+- Warnings on cards are now a soft, quiet tint instead of bright yellow, so they inform without shouting.
+- The copy button on each translation now sits in the top-right corner, right where Save is on the card.
+- A word's part of speech now sits just above it in quiet italics, the way a dictionary prints it.
+- Synonyms and alternatives now carry a small label above them, so you can tell them apart from translations at a glance.

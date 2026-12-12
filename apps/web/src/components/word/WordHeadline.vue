@@ -7,10 +7,10 @@
       <component :is="as" v-if="!$slots.after" :class="['inline', TONE[tone]]"><StreamText v-if="stream" :text="text" /><template v-else>{{ text }}</template></component>
       <!-- The last word and the speaker form one unbreakable box: a word joiner alone did not keep them
            together in Safari, which wrapped the button under a word that filled the line. -->
-      <component :is="as" v-else :class="TONE[tone]" :style="scale === 1 ? undefined : { fontSize: `${scale}em` }"
-        >{{ parts.lead }}<span ref="group" :class="['inline-flex max-w-full align-top', broken ? 'items-end' : 'items-center']"
-          ><span ref="tail" :class="['min-w-0', { 'whitespace-nowrap': !broken }]">{{ parts.tail }}</span
-          ><span class="ml-2 flex shrink-0 -my-1 items-center gap-2"><slot name="after" /></span></span
+      <component :is="as" v-else :class="TONE[tone]"
+        >{{ parts.lead }}<span ref="group" :class="['inline-flex max-w-full align-top', GROUP[layout]]"
+          ><span ref="tail" :class="['min-w-0', { 'whitespace-nowrap': layout === 'inline' }]">{{ parts.tail }}</span
+          ><span :class="['flex shrink-0 -my-1 items-center gap-2', layout === 'wrap' ? 'mt-1' : 'ml-2']"><slot name="after" /></span></span
       ></component>
     </div>
   </IconRow>
@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { headlineScale, splitLastWord } from "../../lib/headline-fit";
+import { type HeadlineLayout, headlineLayout, splitLastWord } from "../../lib/headline-fit";
 import { HEADLINE_EMOJI, HEADLINE_TEXT, type HeadlineSize, TONE, type Tone } from "../../lib/word-card";
 import StreamText from "../StreamText.vue";
 import IconRow from "./IconRow.vue";
@@ -43,20 +43,14 @@ const props = withDefaults(
 const parts = computed(() => splitLastWord(props.text));
 const group = ref<HTMLElement | null>(null);
 const tail = ref<HTMLElement | null>(null);
-const scale = ref(1);
-const broken = ref(false);
+const layout = ref<HeadlineLayout>("inline");
 
-// Text width scales with the font while the button does not, so one measurement at full size
-// gives the exact scale that fits the word beside it.
+// Measured on one line (`inline`), where an overflowing tail shows as scrollWidth > clientWidth.
 async function fit(): Promise<void> {
-  scale.value = 1;
-  broken.value = false;
+  layout.value = "inline";
   await nextTick();
   const word = tail.value;
-  if (!word) return;
-  const next = headlineScale(word.clientWidth, word.scrollWidth);
-  if (next === null) broken.value = true;
-  else scale.value = next;
+  if (word) layout.value = headlineLayout(word.clientWidth, word.scrollWidth);
 }
 
 let observer: ResizeObserver | null = null;
@@ -78,5 +72,7 @@ onMounted(() => {
 onBeforeUnmount(() => observer?.disconnect());
 watch(() => props.text, () => void fit());
 
+// `wrap`: the button drops under a word too long to share its line; the word keeps its size.
+const GROUP: Record<HeadlineLayout, string> = { inline: "items-center", wrap: "flex-wrap items-center" };
 const CHIP = "-mx-2 w-fit max-w-[calc(100%+1rem)] rounded-xl bg-primary-soft px-2 py-1.5";
 </script>

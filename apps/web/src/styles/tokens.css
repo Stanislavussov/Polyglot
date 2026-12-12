@@ -4,7 +4,8 @@
  * greys and near-black. The primary is one blue fill with white text in both themes (4.6:1), plus primary-text,
  * a separate blue for links and blue words, because no single blue passes AA both as a fill under white text and
  * as text on the near-black dark surfaces. The accent is the M3 tertiary of the blue; danger and warning are M3's
- * standard error and warning roles, which do not depend on the seed.
+ * standard error and warning roles, which do not depend on the seed — except warning-soft, toned down from M3's
+ * container (#ffe5b6 / #4e3800): a card with two or three notices read as loud yellow blocks.
  * The hue-* colours are Google's brand blue/yellow/green/violet/red at M3 custom-colour tones
  * (text 40 light / 80 dark; soft 92 / 25 with chroma capped at 28 so tinted pills stay calm).
  * Each section of the app owns one hue. This is the only file that holds colour values.
@@ -49,7 +50,7 @@
   --color-primary-soft-fg: #0a3b5c;
   --color-danger: #ba1a1a;
   --color-danger-soft: #ffdad6;
-  --color-warning-soft: #ffe5b6;
+  --color-warning-soft: #fff4dd;
   --color-warning-fg: #5c4300;
   --color-accent: #6c5778;
   --color-accent-fg: #ffffff;
@@ -109,7 +110,7 @@
   --color-primary-soft-fg: #d3eefc;
   --color-danger: #ffb4ab;
   --color-danger-soft: #93000a;
-  --color-warning-soft: #4e3800;
+  --color-warning-soft: #2e2615;
   --color-warning-fg: #ffdfa0;
   --color-accent: #d8bde4;
   --color-accent-fg: #3c2947;
@@ -169,7 +170,7 @@
     --color-primary-soft-fg: #d3eefc;
     --color-danger: #ffb4ab;
     --color-danger-soft: #93000a;
-    --color-warning-soft: #4e3800;
+    --color-warning-soft: #2e2615;
     --color-warning-fg: #ffdfa0;
     --color-accent: #d8bde4;
     --color-accent-fg: #3c2947;

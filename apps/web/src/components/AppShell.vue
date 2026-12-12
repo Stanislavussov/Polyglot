@@ -135,6 +135,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { api } from "../lib/api";
 import { loadMe } from "../lib/me-store";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
+import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { navigationStep } from "../lib/navigation";
 import { t } from "../lib/i18n";
 import {
@@ -278,6 +279,7 @@ function onPopState(): void {
 captureEarlyInput();
 const ready = ref(false);
 const drawerOpen = ref(false);
+useTouchScrollLock(drawerOpen);
 const { collapsed, dragging, toggle: toggleSidebar, startDrag } = useSidebar();
 const bar = useProgressBar();
 const goal = ref<ProgressGoal | null>(null);

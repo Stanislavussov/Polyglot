@@ -26,7 +26,7 @@
     </form>
 
     <section v-if="panel === 'mentor'" class="space-y-3" aria-live="polite">
-      <p v-if="thread.length === 0" class="text-sm">{{ t("web.explore.mentorPrompt", { text: headword }) }}</p>
+      <p v-if="thread.length === 0" class="text-base">{{ t("web.explore.mentorPrompt", { text: headword }) }}</p>
       <MentorTurns v-if="thread.length > 0 || busy === 'mentor'" :turns="thread" :busy="busy === 'mentor'" />
       <form class="space-y-2" @submit.prevent="ask(question)">
         <label class="sr-only" :for="`${uid}-question`">{{ t("web.explore.questionPlaceholder") }}</label>

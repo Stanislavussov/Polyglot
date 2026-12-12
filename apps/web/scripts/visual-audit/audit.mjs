@@ -29,7 +29,7 @@ const PORT = Number(process.env.PORT ?? 4399);
 const UI = process.env.UI ?? "en";
 const list = (name, fallback) => (process.env[name] ?? fallback).split(",").filter(Boolean);
 
-// The type scale of @docs/agents/web-design.md; the headword's fit-to-width scale is the one allowed exception.
+// The type scale of @docs/agents/web-design.md, with no exceptions.
 const TYPE_SCALE = new Set(["15px", "17px", "20px", "24px", "30px"]);
 const FONT_FAMILIES = new Set(['"DM Sans"', "Manrope"]);
 
@@ -296,7 +296,7 @@ function summarize(report) {
     for (const check of checks) {
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));
-      if (offScale.length) problems.push(`${entry.tag}: font sizes off the scale ${offScale.join(" ")} (a fitted headword is fine)`);
+      if (offScale.length) problems.push(`${entry.tag}: font sizes off the scale ${offScale.join(" ")}`);
       const otherFonts = check.fonts.filter((font) => !FONT_FAMILIES.has(font));
       if (otherFonts.length) problems.push(`${entry.tag}: other fonts ${otherFonts.join(", ")}`);
     }
