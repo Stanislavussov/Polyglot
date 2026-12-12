@@ -189,3 +189,4 @@
 - The copy button on each translation now sits in the top-right corner, right where Save is on the card.
 - A word's part of speech now sits just above it in quiet italics, the way a dictionary prints it.
 - Synonyms and alternatives now carry a small label above them, so you can tell them apart from translations at a glance.
+- On a computer, the Translate page no longer leaves a big empty gap above the input box.

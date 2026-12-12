@@ -36,7 +36,7 @@
         <template v-if="placeholder">
           <!-- The action row every mode keeps above the box; phones hold the history button in it. -->
           <div class="flex min-h-11 justify-end" aria-hidden="true"><span class="skeleton size-11 rounded-full md:hidden" /></div>
-          <div class="hidden items-center gap-3 pb-4 pl-5 pt-[8vh] md:flex" aria-hidden="true">
+          <div class="hidden items-center gap-3 pb-4 pl-5 md:flex" aria-hidden="true">
             <MonsterMark class="size-10" />
             <span class="skeleton h-9 w-72 rounded" />
           </div>
