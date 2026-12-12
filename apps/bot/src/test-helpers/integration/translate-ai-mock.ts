@@ -10,7 +10,7 @@
  * The fixtures follow the verified schema contract in
  * `packages/core/src/modules/translation` (metadata requires `sourceWordRecognized`
  * and, for word input, `primarySense` and `senses`; per-language requires `text` + `examples`;
- * preflight requires `outcome`; the web's quick answer requires `known` + `quickTranslation`).
+ * preflight requires `outcome`; the web's quick answer requires `known` + `quickTranslations`).
  */
 import type { AIPort } from "@polyglot/core";
 
@@ -55,7 +55,14 @@ const LANGUAGE_FAT = {
 };
 
 // The web's quick answer: the plain translation first, told apart from the card's own "ahoj" by its synonyms.
-const QUICK_ANSWER = { known: true, quickTranslation: "ahoj", quickSynonyms: ["čau"] };
+// One entry per language a test may put on a card; the quick answer keeps only the ones it asked for.
+const QUICK_ANSWER = {
+  known: true,
+  quickTranslations: [
+    { lang: "cs", text: "ahoj", synonyms: ["čau"] },
+    ...MOCK_LANGS.filter((lang) => lang !== "cs").map((lang) => ({ lang, text: `hello (${lang})`, synonyms: [] })),
+  ],
+};
 
 export interface TranslateAiOptions {
   /**

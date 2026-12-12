@@ -1,5 +1,5 @@
 <template>
-  <!-- The translate card's own shape, block for block — language row, word, the answer group, note, then a translation —
+  <!-- The translate card's own shape, block for block — language row, word, the group of translations, note, then the details —
        so the real card lands in place instead of pushing the page around. The monster dances by the word. -->
   <div class="card space-y-5" aria-busy="true">
     <div class="space-y-3">
@@ -18,10 +18,13 @@
         <div class="skeleton h-8 w-2/5 max-w-48 rounded-lg" />
       </div>
       <MonsterThinking :label="label" />
-      <div class="space-y-3 rounded-xl bg-surface-muted px-4 py-3" aria-hidden="true">
-        <div class="skeleton-on-muted h-7 w-1/2 max-w-56 rounded-lg" />
-        <div class="flex flex-wrap gap-2">
-          <div v-for="width in CHIPS" :key="width" class="skeleton-on-muted h-8 rounded-xl" :class="width" />
+      <div class="space-y-4 rounded-xl bg-surface-muted px-4 py-3" aria-hidden="true">
+        <div v-for="row in ROWS" :key="row" class="space-y-2">
+          <div class="skeleton-on-muted h-3.5 w-20 rounded" />
+          <div class="skeleton-on-muted h-7 w-1/2 max-w-56 rounded-lg" />
+          <div class="flex flex-wrap gap-2">
+            <div v-for="width in CHIPS" :key="width" class="skeleton-on-muted h-8 rounded-xl" :class="width" />
+          </div>
         </div>
       </div>
     </div>
@@ -46,5 +49,7 @@ import MonsterThinking from "./MonsterThinking.vue";
 defineProps<{ label: string }>();
 
 const CHIPS = ["w-16", "w-20", "w-14"];
+// Two languages: most learners study one and read in another.
+const ROWS = [1, 2];
 </script>
 
