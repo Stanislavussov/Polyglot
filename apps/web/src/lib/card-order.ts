@@ -19,3 +19,23 @@ export function splitAnswer<T extends { lang: string }>(
   if (learning.length === 0) return { answer: items, rest: [] };
   return { answer: learning, rest: items.filter((item) => !learning.includes(item)) };
 }
+
+/** The language that answers a word: native for a studied word, the first studied language for a native one. */
+function leadLang(sourceLang: string, nativeLang: string, learningLangs: readonly string[]): string | undefined {
+  return sourceLang !== nativeLang ? nativeLang : learningLangs.find((lang) => lang !== sourceLang);
+}
+
+/**
+ * The translate card's lead: the one translation that answers the word, set at the top with its synonyms.
+ * The server's quick answer is in the same language, so the quick and the final translation share one place.
+ */
+export function splitLead<T extends { lang: string; text: string }>(
+  items: T[],
+  sourceLang: string,
+  nativeLang: string | undefined,
+  learningLangs: readonly string[] | undefined,
+): { lead: T | null; rest: T[] } {
+  const lang = nativeLang ? leadLang(sourceLang, nativeLang, learningLangs ?? []) : undefined;
+  const lead = items.find((item) => item.lang === lang && item.text.trim() !== "") ?? null;
+  return { lead, rest: lead ? items.filter((item) => item !== lead) : items };
+}

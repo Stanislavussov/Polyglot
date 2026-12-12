@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { splitAnswer, splitNative } from "./card-order";
+import { splitAnswer, splitLead, splitNative } from "./card-order";
 
 const ru = { lang: "ru", text: "чернослив" };
 const cs = { lang: "cs", text: "sušené švestky" };
@@ -40,5 +40,28 @@ describe("splitAnswer", () => {
 
   it("answers with every translation before settings load", () => {
     expect(splitAnswer([ru, cs], undefined, undefined)).toEqual({ answer: [ru, cs], rest: [] });
+  });
+});
+
+// The translate card leads with one answer, grouped at the top; it is the language the server's quick answer is in,
+// so the quick translation and the final one land in the same place.
+describe("splitLead", () => {
+  it("leads a studied-language word with its native translation", () => {
+    expect(splitLead([de, ru], "cs", "ru", ["cs", "de"])).toEqual({ lead: ru, rest: [de] });
+  });
+
+  it("leads a native-language word with the first studied language", () => {
+    expect(splitLead([cs, de], "ru", "ru", ["de", "cs"])).toEqual({ lead: de, rest: [cs] });
+  });
+
+  it("has no lead until the answer's translation arrives, so another language never stands in for it", () => {
+    expect(splitLead([de, { lang: "ru", text: " " }], "cs", "ru", ["cs", "de"])).toEqual({
+      lead: null,
+      rest: [de, { lang: "ru", text: " " }],
+    });
+  });
+
+  it("has no lead before settings load", () => {
+    expect(splitLead([ru, cs], "en", undefined, undefined)).toEqual({ lead: null, rest: [ru, cs] });
   });
 });

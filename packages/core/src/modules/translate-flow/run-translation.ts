@@ -25,6 +25,7 @@ import { buildClarificationView, type ClarificationView, clarifiedTargetLangs } 
 import type { InputType, TranslateOutput, TranslationAmbiguity } from "../translation/types.js";
 import { decideDirection, detectOutOfSetSource, outOfSetLanguageFromCorrection } from "./language.js";
 import { parseTranslateInput } from "./parse-input.js";
+import { quickAnswerLang, startQuickPreviews } from "./quick-answer.js";
 import {
   MAX_TRANSLATE_INPUT_LENGTH,
   type TranslateInputValidationReason,
@@ -310,7 +311,26 @@ export async function runTranslation(
   const [resolvedModel, template] = await Promise.all([getModel(), deps.templates.getByUserId(user.id)]);
   const userTpl = template ? { name: template.name, fields: template.fields } : null;
   const aiStart = now();
+  const sentence = classification.type === "sentence";
   const onPreview = deps.onPreview;
+  // The web reads the card as it settles; a quick answer beside the pipeline shows the plain translation first.
+  const preview = onPreview
+    ? startQuickPreviews({
+        ai: deps.ai,
+        request: {
+          text,
+          sourceLang,
+          sentence,
+          model: resolvedModel,
+          userId: user.id,
+          ...(contextHint ? { contextHint } : {}),
+        },
+        lang: quickAnswerLang({ sourceLang, nativeLang, learningLangs, targetLangs }),
+        show: (partial) => onPreview(partial, targetLangs, sentence),
+        log: (outcome, fields) => log("translation.quick_answer.completed", { channel, outcome, ...fields }),
+        now,
+      })
+    : undefined;
   let decision: Awaited<ReturnType<typeof translateWithContext>>;
   try {
     decision = await withHardTimeout(
@@ -339,12 +359,7 @@ export async function runTranslation(
           lookupContext: classification.type === "sentence" ? async () => [] : deps.contextLookup,
           generateObjectFn: deps.ai.generateObject,
           ...(deps.onPhase ? { onPhase: deps.onPhase } : {}),
-          ...(onPreview
-            ? {
-                onPreview: (partial: TranslateOutput) =>
-                  onPreview(partial, targetLangs, classification.type === "sentence"),
-              }
-            : {}),
+          ...(preview ? { onPreview: preview.fromPipeline } : {}),
         },
       ),
     );
@@ -354,6 +369,8 @@ export async function runTranslation(
       return { status: "timeout" };
     }
     throw err;
+  } finally {
+    preview?.settle();
   }
   const aiRequestMs = now() - aiStart;
 

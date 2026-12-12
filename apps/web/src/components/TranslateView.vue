@@ -200,27 +200,25 @@
             </div>
             </div>
             <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" />
-            <!-- Synonyms in the learned language sit right under the word they belong to, above any translation. -->
-            <SynonymList v-if="card.sourceUsage" :synonyms="card.sourceUsage.synonyms" stream />
-            <TranslationBlock
-              v-if="leadNative && !retranslating"
-              :key="`${resultSeq}:${leadNative.lang}`"
-              :translation="leadNative"
-              id-prefix="translate"
-              lead
-              stream
-            >
-              <template v-if="speakable(leadNative.lang)" #speak>
-                <SpeakButton v-bind="speakSource(leadNative.lang)" :text="leadNative.text" small @notice="toast(t($event))" />
-              </template>
-            </TranslationBlock>
-            <!-- Everything about the word in its own language sits with the word, above the translations. -->
-            <template v-if="card.sourceUsage">
-              <div class="stream-in space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-sm">
-                <p><StreamText :text="card.sourceUsage.explanation" /></p>
-                <ExampleList :examples="card.sourceUsage.examples" stream />
-              </div>
-            </template>
+            <!-- The answer first, grouped where the eye lands: the plain translation with its synonyms. A quick call puts
+                 it here in a second, while the rest of the card is still being made below. -->
+            <div v-if="(lead && !retranslating) || sourceSynonyms.length > 0" class="space-y-3 rounded-xl bg-surface-muted px-4 py-3">
+              <TranslationBlock
+                v-if="lead && !retranslating"
+                :key="`${resultSeq}:${lead.lang}`"
+                :translation="lead"
+                id-prefix="translate"
+                lead
+                :labelled="lead.lang !== settings?.nativeLang"
+                stream
+              >
+                <template v-if="speakable(lead.lang)" #speak>
+                  <SpeakButton v-bind="speakSource(lead.lang)" :text="lead.text" small @notice="toast(t($event))" />
+                </template>
+              </TranslationBlock>
+              <!-- After the translation, not before: they come later, and arriving above it would push it down. -->
+              <SynonymList :synonyms="sourceSynonyms" :lang="card.sourceLang" stream />
+            </div>
 
             <div v-if="card.correction" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
               <p class="font-semibold">{{ t("web.translate.corrected", { corrected: card.correction.corrected }) }}</p>
@@ -232,30 +230,21 @@
             </p>
           </header>
 
-          <MonsterLoader v-if="retranslating" compact :label="t('web.translate.loading')" />
-          <template v-else>
-          <TranslationBlock
-            v-if="split.native && !leadNative"
-            :key="`${resultSeq}:${split.native.lang}`"
-            :translation="split.native"
-            id-prefix="translate"
-            stream
-          >
-            <template v-if="speakable(split.native.lang)" #speak>
-              <SpeakButton v-bind="speakSource(split.native.lang)" :text="split.native.text" small @notice="toast(t($event))" />
-            </template>
-          </TranslationBlock>
-
-          <div v-if="card.nativeMeaning" class="space-y-3">
-            <p v-if="card.nativeMeaning" class="text-base">
-              <!-- Vue drops the line break between two elements, so the space after the colon is written out. -->
-              <span class="font-semibold text-ink-muted">{{ t("web.translate.nativeMeaning") }}:</span>{{ " " }}<StreamText :text="card.nativeMeaning" />
-            </p>
-
+          <!-- Everything about the word in its own language, then the other languages: the part that may arrive later. -->
+          <div v-if="card.sourceUsage && (card.sourceUsage.explanation || card.sourceUsage.examples.length > 0)" class="stream-in space-y-2">
+            <p><StreamText :text="card.sourceUsage.explanation" /></p>
+            <ExampleList :examples="card.sourceUsage.examples" stream />
           </div>
 
+          <MonsterLoader v-if="retranslating" compact :label="t('web.translate.loading')" />
+          <template v-else>
+          <p v-if="card.nativeMeaning" class="text-base">
+            <!-- Vue drops the line break between two elements, so the space after the colon is written out. -->
+            <span class="font-semibold text-ink-muted">{{ t("web.translate.nativeMeaning") }}:</span>{{ " " }}<StreamText :text="card.nativeMeaning" />
+          </p>
+
           <TranslationBlock
-            v-for="translation in split.others"
+            v-for="translation in rest"
             :key="`${resultSeq}:${translation.lang}`"
             :translation="translation"
             id-prefix="translate"
@@ -329,7 +318,7 @@ import { toast } from "../lib/toast";
 import { useMainInput } from "../lib/use-main-input";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
-import { splitNative } from "../lib/card-order";
+import { splitLead } from "../lib/card-order";
 import { isOwnLanguage, languageName, settings } from "../lib/settings-store";
 import { cardPieces, showsTranslation } from "../lib/card-reveal";
 import type { AudioAccess, Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
@@ -435,9 +424,13 @@ const resultSeq = ref(0);
 const saveState = ref<SaveState>("unsaved");
 const savePending = ref(false);
 
-const split = computed(() => splitNative(card.value?.translations ?? [], settings.value?.nativeLang));
-// From a language being learned, the native translation is the answer: it goes straight under the word, unlabelled.
-const leadNative = computed(() => (card.value && split.value.native && card.value.sourceLang !== split.value.native.lang ? split.value.native : null));
+// The one translation that answers the word leads the card; it is the language the server's quick answer comes in.
+const order = computed(() =>
+  splitLead(card.value?.translations ?? [], card.value?.sourceLang ?? "", settings.value?.nativeLang, settings.value?.learningLangs),
+);
+const lead = computed(() => order.value.lead);
+const rest = computed(() => order.value.rest);
+const sourceSynonyms = computed(() => card.value?.sourceUsage?.synonyms ?? []);
 // Sound before saving rides the signed card; a saved card speaks through its dictionary entry.
 function speakable(lang: string): boolean {
   const current = result.value;

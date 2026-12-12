@@ -189,3 +189,4 @@
 - The copy button on each translation now sits in the top-right corner, right where Save is on the card.
 - A word's part of speech now sits just above it in quiet italics, the way a dictionary prints it.
 - Synonyms and alternatives now carry a small label above them, so you can tell them apart from translations at a glance.
+- The translation itself now shows up within a second, grouped with its synonyms at the top of the card, while the examples and the rest load underneath.
