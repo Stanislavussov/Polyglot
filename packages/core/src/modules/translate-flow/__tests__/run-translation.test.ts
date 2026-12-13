@@ -276,7 +276,11 @@ describe("runTranslation", () => {
 
   describe("quick answer", () => {
     const answer = { sourceLang: "en" };
-    const quickReply = { known: true, quickTranslations: [{ lang: "cs", text: "ahoj", synonyms: ["nazdar"] }] };
+    const quickReply = {
+      known: true,
+      quickTranslations: [{ lang: "cs", text: "ahoj", synonyms: ["nazdar"] }],
+      sourceSynonyms: ["hi"],
+    };
     const empty = (): TranslateOutput => ({
       original: "hello",
       sourceLang: "en",
@@ -310,6 +314,7 @@ describe("runTranslation", () => {
       expect(onPreview).toHaveBeenCalledTimes(2);
       for (const [partial, targetLangs, sentence] of onPreview.mock.calls) {
         expect(partial.translations.cs).toEqual({ text: "ahoj", synonyms: [{ text: "nazdar" }], examples: [] });
+        expect(partial.sourceUsage?.synonyms).toEqual([{ text: "hi" }]);
         expect(targetLangs).toEqual(["cs"]);
         expect(sentence).toBe(false);
       }
@@ -331,6 +336,7 @@ describe("runTranslation", () => {
       await runTranslation({ user, text: "hello", channel: "web", answer }, deps);
 
       expect(onPreview.mock.calls.slice(1).map(([partial]) => partial.translations)).toEqual([{}, {}]);
+      expect(onPreview.mock.calls.slice(1).map(([partial]) => partial.sourceUsage)).toEqual([undefined, undefined]);
     });
 
     it("ignores a quick answer that lands after the card is done", async () => {

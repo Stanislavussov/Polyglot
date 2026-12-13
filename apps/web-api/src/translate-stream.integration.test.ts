@@ -8,9 +8,9 @@
  *    the same status and body the plain reply carries; no preview shows a card for it.
  * 3. Without the header the reply stays one JSON body (covered by translate.integration.test.ts).
  * 4. The first line is already the answer: a quick call beside the pipeline sends the plain
- *    translation into every one of the learner's languages, with synonyms, before the rest
- *    of the card exists; the final card's own
- *    translation replaces it in the same place.
+ *    translation into every one of the learner's languages, with synonyms, and the word's own
+ *    synonyms, before the rest of the card exists; the final card's own translation and source
+ *    block replace them in the same place.
  */
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
@@ -73,12 +73,15 @@ describe("web translate stream", () => {
         expect.objectContaining({ lang: "de", text: "hello (de)" }),
       ]),
     );
-    expect(first?.card?.sourceUsage).toBeNull();
     // The learner's card template decides on synonyms for the quick answer as it does for the final card.
     const done = lines.at(-1);
     const finalCs = (done?.card?.translations as { lang: string; synonyms: string[] }[]).find((t) => t.lang === "cs");
     const quickCs = (first?.card?.translations as { lang: string; synonyms: string[] }[]).find((t) => t.lang === "cs");
-    expect(quickCs?.synonyms).toEqual(finalCs?.synonyms.length ? ["čau"] : []);
+    const synonymsOn = (finalCs?.synonyms.length ?? 0) > 0;
+    expect(quickCs?.synonyms).toEqual(synonymsOn ? ["čau"] : []);
+    const quickSource = first?.card?.sourceUsage as { synonyms: string[]; explanation: string } | null;
+    expect(quickSource?.synonyms).toEqual(synonymsOn ? ["howdy"] : []);
+    expect(quickSource?.explanation).toBe("");
   });
 
   it("ends on the same question the plain reply asks, without a preview card", async () => {

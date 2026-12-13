@@ -11,14 +11,22 @@ export interface QuickTranslation {
   synonyms: string[];
 }
 
+export interface QuickAnswer {
+  translations: QuickTranslation[];
+  /** Synonyms of the word itself, in its own language. */
+  sourceSynonyms: string[];
+}
+
 const MAX_SYNONYMS = 4;
 // Short on purpose: a word or two per language, and every token is time the learner waits.
 const TOKENS_PER_LANGUAGE = 120;
+const SOURCE_SYNONYM_TOKENS = 60;
 
 // Field names unlike any pipeline schema's, so a schema-matching AI double never confuses them.
 const quickAnswerSchema = z.object({
   known: z.boolean(),
   quickTranslations: z.array(z.object({ lang: z.string(), text: z.string(), synonyms: z.array(z.string()) })),
+  sourceSynonyms: z.array(z.string()),
 });
 
 export interface QuickAnswerRequest {
@@ -41,6 +49,9 @@ function buildQuickAnswerPrompt(input: QuickAnswerInput): string {
   const synonyms = input.sentence
     ? `"synonyms": [].`
     : `"synonyms": up to ${MAX_SYNONYMS} common synonyms of that translation in the same language, most usual first; [] when there are none.`;
+  const sourceSynonyms = input.sentence
+    ? `"sourceSynonyms": [].`
+    : `"sourceSynonyms": up to ${MAX_SYNONYMS} common synonyms of the text itself in ${from}, most usual first; [] when there are none.`;
   return `Translate from ${from} into each of: ${langs}. For a language learner; be brief.
 Text: ${input.text}${context}
 
@@ -49,7 +60,8 @@ Return JSON:
 "quickTranslations": one entry per language above, in that order, each with
   "lang": the language code as given,
   "text": the most common translation, as a dictionary would give it — only the translation, no notes,
-  ${synonyms}`;
+  ${synonyms}
+${sourceSynonyms}`;
 }
 
 function cleanSynonyms(synonyms: string[], text: string): string[] {
@@ -61,10 +73,10 @@ function cleanSynonyms(synonyms: string[], text: string): string[] {
 export async function requestQuickAnswer(
   ai: Pick<AIPort, "generateObject">,
   input: QuickAnswerInput,
-): Promise<QuickTranslation[] | null> {
+): Promise<QuickAnswer | null> {
   try {
     const answer = await ai.generateObject(buildQuickAnswerPrompt(input), quickAnswerSchema, input.model, {
-      maxTokens: TOKENS_PER_LANGUAGE * input.langs.length,
+      maxTokens: TOKENS_PER_LANGUAGE * input.langs.length + SOURCE_SYNONYM_TOKENS,
       maxRetries: 0,
       userId: input.userId,
     });
@@ -79,7 +91,11 @@ export async function requestQuickAnswer(
         synonyms: input.sentence ? [] : cleanSynonyms(entry.synonyms, text),
       });
     }
-    return translations.length > 0 ? translations : null;
+    if (translations.length === 0) return null;
+    return {
+      translations,
+      sourceSynonyms: input.sentence ? [] : cleanSynonyms(answer.sourceSynonyms, input.text.trim()),
+    };
   } catch (error) {
     // The full card is still on its way; a missing quick answer only means a longer wait.
     logEvent(
@@ -91,17 +107,26 @@ export async function requestQuickAnswer(
   }
 }
 
-/** The card so far with the quick answer in every language the pipeline has not sent a translation for yet. */
-export function withQuickAnswer(partial: TranslateOutput, quick: readonly QuickTranslation[]): TranslateOutput {
-  const missing = quick.filter((entry) => !partial.translations[entry.lang]?.text.trim());
-  if (missing.length === 0) return partial;
+/** The card so far with the quick answer wherever the pipeline has not sent its own part yet. */
+export function withQuickAnswer(partial: TranslateOutput, quick: QuickAnswer): TranslateOutput {
+  const missing = quick.translations.filter((entry) => !partial.translations[entry.lang]?.text.trim());
   const filled = Object.fromEntries(
     missing.map((entry) => [
       entry.lang,
       { text: entry.text, synonyms: entry.synonyms.map((text) => ({ text })), examples: [] },
     ]),
   );
-  return { ...partial, translations: { ...partial.translations, ...filled } };
+  const sourceUsage =
+    partial.sourceUsage ??
+    (quick.sourceSynonyms.length > 0
+      ? { explanation: "", synonyms: quick.sourceSynonyms.map((text) => ({ text })), examples: [] }
+      : undefined);
+  if (missing.length === 0 && sourceUsage === partial.sourceUsage) return partial;
+  return {
+    ...partial,
+    ...(sourceUsage ? { sourceUsage } : {}),
+    translations: { ...partial.translations, ...filled },
+  };
 }
 
 export type QuickAnswerOutcome = "shown" | "none" | "late" | "withheld";
@@ -120,7 +145,7 @@ export function startQuickPreviews(options: {
   now: () => number;
 }): { fromPipeline: (partial: TranslateOutput, withheld?: boolean) => void; settle: () => void } {
   const { request, langs, show, now } = options;
-  let quick: QuickTranslation[] | null = null;
+  let quick: QuickAnswer | null = null;
   let latest: TranslateOutput = {
     original: request.text,
     sourceLang: request.sourceLang,
@@ -134,7 +159,7 @@ export function startQuickPreviews(options: {
     const startedAt = now();
     void requestQuickAnswer(options.ai, { ...request, langs }).then((answer) => {
       options.log(answer === null ? "none" : settled ? "late" : withheld ? "withheld" : "shown", {
-        languages: answer?.length ?? 0,
+        languages: answer?.translations.length ?? 0,
         ms: now() - startedAt,
       });
       if (answer === null || settled || withheld) return;

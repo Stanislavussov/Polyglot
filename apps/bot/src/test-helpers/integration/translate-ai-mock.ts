@@ -10,7 +10,7 @@
  * The fixtures follow the verified schema contract in
  * `packages/core/src/modules/translation` (metadata requires `sourceWordRecognized`
  * and, for word input, `primarySense` and `senses`; per-language requires `text` + `examples`;
- * preflight requires `outcome`; the web's quick answer requires `known` + `quickTranslations`).
+ * preflight requires `outcome`; the web's quick answer requires `known`, `quickTranslations` + `sourceSynonyms`).
  */
 import type { AIPort } from "@polyglot/core";
 
@@ -62,6 +62,7 @@ const QUICK_ANSWER = {
     { lang: "cs", text: "ahoj", synonyms: ["čau"] },
     ...MOCK_LANGS.filter((lang) => lang !== "cs").map((lang) => ({ lang, text: `hello (${lang})`, synonyms: [] })),
   ],
+  sourceSynonyms: ["howdy"],
 };
 
 export interface TranslateAiOptions {

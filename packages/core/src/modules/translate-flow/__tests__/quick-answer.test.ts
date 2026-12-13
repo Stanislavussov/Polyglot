@@ -10,6 +10,8 @@
  *    answer either — the full card still comes.
  * 3. It fills a language's block only while the pipeline has none of its own; the pipeline's
  *    translation always wins. A sentence gets no synonyms.
+ * 4. The same call names synonyms of the word itself, in its own language, so they stand under
+ *    the word from the first second; the pipeline's own source block replaces them when it comes.
  */
 import { describe, expect, it, vi } from "vitest";
 import type { TranslateOutput } from "../../translation/types.js";
@@ -17,8 +19,11 @@ import { requestQuickAnswer, withQuickAnswer } from "../quick-answer.js";
 
 describe("requestQuickAnswer", () => {
   const input = { text: "auto", sourceLang: "cs", langs: ["ru", "de"], sentence: false, model: "model-a", userId: 7 };
-  const reply = (quickTranslations: { lang: string; text: string; synonyms: string[] }[], known = true) =>
-    vi.fn().mockResolvedValue({ known, quickTranslations });
+  const reply = (
+    quickTranslations: { lang: string; text: string; synonyms: string[] }[],
+    known = true,
+    sourceSynonyms: string[] = [],
+  ) => vi.fn().mockResolvedValue({ known, quickTranslations, sourceSynonyms });
 
   it("asks one small call for every language and returns each translation with its synonyms", async () => {
     const generateObject = reply([
@@ -26,7 +31,7 @@ describe("requestQuickAnswer", () => {
       { lang: "de", text: "Auto", synonyms: ["Wagen"] },
     ]);
     const quick = await requestQuickAnswer({ generateObject }, input);
-    expect(quick).toEqual([
+    expect(quick?.translations).toEqual([
       { lang: "ru", text: "машина", synonyms: ["автомобиль", "тачка"] },
       { lang: "de", text: "Auto", synonyms: ["Wagen"] },
     ]);
@@ -46,7 +51,22 @@ describe("requestQuickAnswer", () => {
       { lang: "fr", text: "voiture", synonyms: [] },
       { lang: "de", text: " ", synonyms: [] },
     ]);
-    expect(await requestQuickAnswer({ generateObject }, input)).toEqual([{ lang: "ru", text: "машина", synonyms: [] }]);
+    expect((await requestQuickAnswer({ generateObject }, input))?.translations).toEqual([
+      { lang: "ru", text: "машина", synonyms: [] },
+    ]);
+  });
+
+  it("names synonyms of the word itself, without the word and without repeats", async () => {
+    const generateObject = reply([{ lang: "ru", text: "машина", synonyms: [] }], true, [
+      " vůz ",
+      "auto",
+      "",
+      "vůz",
+      "automobil",
+    ]);
+    const quick = await requestQuickAnswer({ generateObject }, input);
+    expect(quick?.sourceSynonyms).toEqual(["vůz", "automobil"]);
+    expect(generateObject.mock.calls[0]?.[0]).toContain('"sourceSynonyms"');
   });
 
   it("gives nothing for a word the model does not know as written", async () => {
@@ -62,18 +82,24 @@ describe("requestQuickAnswer", () => {
   });
 
   it("drops synonyms for a sentence", async () => {
-    const generateObject = reply([{ lang: "ru", text: "Где вокзал?", synonyms: ["x"] }]);
+    const generateObject = reply([{ lang: "ru", text: "Где вокзал?", synonyms: ["x"] }], true, ["y"]);
     expect(await requestQuickAnswer({ generateObject }, { ...input, text: "Kde je nádraží?", sentence: true })).toEqual(
-      [{ lang: "ru", text: "Где вокзал?", synonyms: [] }],
+      {
+        translations: [{ lang: "ru", text: "Где вокзал?", synonyms: [] }],
+        sourceSynonyms: [],
+      },
     );
   });
 });
 
 describe("withQuickAnswer", () => {
-  const quick = [
-    { lang: "ru", text: "машина", synonyms: ["автомобиль"] },
-    { lang: "de", text: "Auto", synonyms: [] },
-  ];
+  const quick = {
+    translations: [
+      { lang: "ru", text: "машина", synonyms: ["автомобиль"] },
+      { lang: "de", text: "Auto", synonyms: [] },
+    ],
+    sourceSynonyms: ["vůz"],
+  };
   const base = (translations: TranslateOutput["translations"]): TranslateOutput => ({
     original: "auto",
     sourceLang: "cs",
@@ -94,5 +120,16 @@ describe("withQuickAnswer", () => {
     const merged = withQuickAnswer(base({ de: own }), quick);
     expect(merged.translations.de).toBe(own);
     expect(merged.translations.ru?.text).toBe("машина");
+  });
+
+  it("puts the word's own synonyms under it until the pipeline sends its source block", () => {
+    expect(withQuickAnswer(base({}), quick).sourceUsage).toEqual({
+      explanation: "",
+      synonyms: [{ text: "vůz" }],
+      examples: [],
+    });
+    const own = { explanation: "a car", synonyms: [{ text: "automobil" }], examples: [] };
+    expect(withQuickAnswer({ ...base({}), sourceUsage: own }, quick).sourceUsage).toBe(own);
+    expect(withQuickAnswer(base({}), { ...quick, sourceSynonyms: [] }).sourceUsage).toBeUndefined();
   });
 });
