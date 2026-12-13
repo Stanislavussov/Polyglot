@@ -241,14 +241,18 @@
             <span class="font-semibold text-ink-muted">{{ t("web.translate.nativeMeaning") }}:</span>{{ " " }}<StreamText :text="card.nativeMeaning" />
           </p>
 
+          <!-- Whole again, word and synonyms included: down here the notes and examples must say which word they explain. -->
           <TranslationBlock
             v-for="translation in heads"
             :key="`${resultSeq}:${translation.lang}`"
             :translation="translation"
             id-prefix="translate"
-            part="details"
             stream
-          />
+          >
+            <template v-if="speakable(translation.lang)" #speak>
+              <SpeakButton v-bind="speakSource(translation.lang)" :text="translation.text" @notice="toast(t($event))" />
+            </template>
+          </TranslationBlock>
 
           </template>
 

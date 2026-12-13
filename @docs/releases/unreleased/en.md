@@ -200,3 +200,4 @@
 - The listen button on each translation now sits next to copy, so both are always in the same spot.
 - Dictionary cards are tidier: just copy, delete and Open — etymology and questions to the mentor wait inside Open.
 - The site now shows you, step by step, how to put Polyglot Monster on your home screen or desktop, with steps that match your phone or computer and your browser.
+- Lower on the card, each language again shows the word itself with its synonyms, so its notes and examples always say which word they explain.
