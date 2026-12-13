@@ -190,3 +190,4 @@
 - A word's part of speech now sits just above it in quiet italics, the way a dictionary prints it.
 - Synonyms and alternatives now carry a small label above them, so you can tell them apart from translations at a glance.
 - The word now shows up within a second in all your languages, each with its synonyms, grouped at the top of the card, while the examples and the rest load underneath.
+- A word's synonyms now sit right under the word, so the box below holds only its translations, each set apart by a thin line.

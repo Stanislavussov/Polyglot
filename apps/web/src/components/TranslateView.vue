@@ -200,25 +200,24 @@
             </div>
             </div>
             <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" />
+            <!-- Synonyms belong to the word itself, so they sit under it, outside the translations. -->
+            <SynonymList :synonyms="sourceSynonyms" stream />
             <!-- Every translation first, grouped where the eye lands: the word in each of the learner's languages with its
                  synonyms, the answer on top. A quick call puts them here in a second; the details follow below. -->
-            <div v-if="(heads.length > 0 && !retranslating) || sourceSynonyms.length > 0" class="space-y-4 rounded-xl bg-surface-muted px-4 py-3">
-              <template v-if="!retranslating">
-                <TranslationBlock
-                  v-for="translation in heads"
-                  :key="`${resultSeq}:${translation.lang}`"
-                  :translation="translation"
-                  id-prefix="translate"
-                  part="head"
-                  stream
-                >
-                  <template v-if="speakable(translation.lang)" #speak>
-                    <SpeakButton v-bind="speakSource(translation.lang)" :text="translation.text" small @notice="toast(t($event))" />
-                  </template>
-                </TranslationBlock>
-              </template>
-              <!-- After the translations, not before: they come later, and arriving above would push them down. -->
-              <SynonymList :synonyms="sourceSynonyms" :lang="card.sourceLang" stream />
+            <div v-if="heads.length > 0 && !retranslating" class="divide-y divide-line rounded-xl bg-surface-muted px-4">
+              <TranslationBlock
+                v-for="translation in heads"
+                :key="`${resultSeq}:${translation.lang}`"
+                class="py-4"
+                :translation="translation"
+                id-prefix="translate"
+                part="head"
+                stream
+              >
+                <template v-if="speakable(translation.lang)" #speak>
+                  <SpeakButton v-bind="speakSource(translation.lang)" :text="translation.text" small @notice="toast(t($event))" />
+                </template>
+              </TranslationBlock>
             </div>
 
             <div v-if="card.correction" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
