@@ -199,3 +199,4 @@
 - While a translation loads, the card keeps a calm, simple shape and no longer jumps as the answer arrives.
 - The listen button on each translation now sits next to copy, so both are always in the same spot.
 - Dictionary cards are tidier: just copy, delete and Open — etymology and questions to the mentor wait inside Open.
+- On phones, the top bar with the menu now always stays at the top of the screen instead of sometimes slipping down over the page.
