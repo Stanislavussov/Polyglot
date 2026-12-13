@@ -1,6 +1,6 @@
 <template>
   <ShellSkeleton v-if="!ready" :label="t('web.common.loading')" :placeholder="page === 'translate' ? '…' : undefined" />
-  <div v-else class="flex min-h-dvh flex-col md:flex-row">
+  <div v-else class="flex min-h-dvh flex-col pt-14 md:flex-row md:pt-0">
     <!-- Onboarding shows no way out: the menu let learners skip into a translator with no languages. -->
     <aside
       v-if="!onboarding"
@@ -37,7 +37,9 @@
       </div>
     </aside>
 
-    <header class="sticky top-0 z-30 flex h-14 items-center gap-3 bg-sidebar px-3 text-sidebar-fg md:hidden">
+    <!-- Fixed, with the page padded under it, not sticky: iOS left a sticky header stranded mid-screen once the
+         page scrolled back under it (seen on the word page), while the fixed dock stayed put. -->
+    <header class="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 bg-sidebar px-3 text-sidebar-fg md:hidden">
       <span class="flex items-center gap-2 pl-1 text-xl font-display font-extrabold tracking-tight"><img src="/favicon.svg" alt="" class="size-7 rounded-lg" /> Polyglot Monster</span>
       <!-- On the right, as in DeepL: the logo leads, the menu waits under the right thumb. -->
       <button
