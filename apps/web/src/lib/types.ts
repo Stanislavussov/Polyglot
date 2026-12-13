@@ -5,7 +5,7 @@ export interface Me {
   onboarded: boolean;
   interfaceLang: string;
   /** What the shell may offer this learner. `talk`: live conversation and "My mistakes" (testers only while tested). */
-  features: { changes: boolean; progress: boolean; talk: boolean };
+  features: { progress: boolean; talk: boolean };
 }
 
 export interface Language {

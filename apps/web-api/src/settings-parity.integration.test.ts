@@ -6,7 +6,7 @@
  *    notifications on with no schedule seeds the admin default, as the bot's toggle does.
  * 2. The card template: save, reset, preview; a translated card drops what it turns off.
  * 3. The plan screen lists the admin-owned catalog and links upgrades to the bot.
- * 4. Release notes: testers and admins only, as the bot's /changes.
+ * 4. Release notes stay in the bot's /changes: the web serves none, to a tester neither.
  * 5. A report lands in the same table as the bot's /report-issue.
  */
 import { reportedIssueRepository } from "@polyglot/adapter-db";
@@ -165,15 +165,11 @@ describe("web plan screen", () => {
 });
 
 describe("web release notes", () => {
-  it("are refused to a regular user and shown to a tester", async () => {
+  it("are not served on the web, even to a tester", async () => {
     const { web, cookie, userId } = await arrange();
-    expect((await web.call(cookie, "GET", "/api/changes")).status).toBe(403);
-
     await web.bot.services.userRepository.updateAudienceGroup(userId, "tester");
-    const res = await web.call(cookie, "GET", "/api/changes");
 
-    expect(res.status).toBe(200);
-    expect(Array.isArray((res.body as { notes: unknown }).notes)).toBe(true);
+    expect((await web.call(cookie, "GET", "/api/changes")).status).toBe(404);
   });
 });
 

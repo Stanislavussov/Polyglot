@@ -1,4 +1,4 @@
-import { canReadReleaseNotes, FEATURE_KEYS, type User } from "@polyglot/core";
+import { FEATURE_KEYS, type User } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import type { WebServices } from "../services.js";
 import { hasFeature } from "./learn-shared.js";
@@ -17,7 +17,7 @@ export async function toMe(services: WebServices, user: User) {
     interfaceLang: settings?.interfaceLang ?? "en",
     // What the shell may offer: a menu item that only opened "not available" or a 403 is left out instead.
     // `talk` is role-gated while live conversation is tested in production (Task 90).
-    features: { changes: canReadReleaseNotes(user.audienceGroup), progress: motivation.enabled, talk },
+    features: { progress: motivation.enabled, talk },
   };
 }
 

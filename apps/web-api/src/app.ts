@@ -9,7 +9,6 @@ import { articleRoutes } from "./routes/articles.js";
 import { authRoutes } from "./routes/auth.js";
 import { cardAudioRoutes } from "./routes/card-audio.js";
 import { cardExploreRoutes } from "./routes/card-explore.js";
-import { changesRoutes } from "./routes/changes.js";
 import { conversationRoutes } from "./routes/conversation.js";
 import { dictionaryRoutes } from "./routes/dictionary.js";
 import { entryExploreRoutes } from "./routes/entry-explore.js";
@@ -107,7 +106,6 @@ export async function buildWebApiApp(
   loaderRoutes(app, services);
   templateRoutes(app, services);
   planRoutes(app, services, config);
-  changesRoutes(app, services);
   reportRoutes(app, services);
   mentorChatRoutes(app, services);
   learnPracticeRoutes(app, services);

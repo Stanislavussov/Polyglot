@@ -208,7 +208,6 @@ export const api = {
   plan: () => request<PlanInfo>("GET", "/plan"),
   checkout: (plan: string) => request<{ url: string }>("POST", "/plan/checkout", { plan }),
   settlePayment: (chargeId: string) => request<{ outcome: SettleOutcome }>("POST", "/plan/settle", { chargeId }),
-  changes: () => request<{ notes: string[] }>("GET", "/changes"),
   report: (report: IssueReport) => request<void>("POST", "/report", report),
   dictionaries: () => request<{ items: Dictionary[] }>("GET", "/dictionaries"),
   createDictionary: (name: string, icon: string | null) => request<Dictionary>("POST", "/dictionaries", { name, icon }),
