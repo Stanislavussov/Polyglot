@@ -146,7 +146,8 @@ only for the English string is broken.
 - **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
   free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`, a link to a
   video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise), a video
-  in a list is `VideoCard` (title, one meta line, actions flush right). A new
+  in a list is `VideoCard` (title, one meta line, actions flush right), the bar and "Step 2 of 3" of any
+  walk-through is `StepProgress` (the onboarding, the install guide). A new
   shared component that others should reach for gets a line in this file.
 
 ## Word card kit (`apps/web/src/components/word/`)
@@ -217,6 +218,14 @@ too (Google's token client opens its window on our click), never the one Google 
 two always match. The 40px height is the one exception to `min-h-11`, set by those guidelines.
 Brand logos (`TelegramLogo`, `GoogleLogo`, `YouTubeLogo`) are the one exception to "icons come from lucide".
 A new provider gets the same `.provider-btn`, never a coloured button of its own.
+
+## Install guide (`InstallGuide`)
+
+How to add the app to the home screen or desktop is one walk-through in a `BottomSheet`, with steps for this
+browser on this device (`lib/install-guide.ts`: Safari on iPhone and Mac, Chrome/Edge/Samsung/Firefox, in-app
+browsers like Telegram's). A browser with its own install window gets a single Install button. It opens by itself
+once per visit where installing is possible (never during onboarding), "Not now" waits a week, "Don't show again"
+and finishing stop it; Settings → Install the app opens it any time.
 
 ## Loading inside a card
 

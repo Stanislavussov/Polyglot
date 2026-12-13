@@ -124,6 +124,7 @@
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
+    <InstallGuide />
   </div>
   <AppToast />
 </template>
@@ -149,7 +150,17 @@ import {
   subscribeThisDevice,
   switchNoticeShown,
 } from "../lib/push";
-import { applyUpdate, offline, registerServiceWorker, updateReady } from "../lib/pwa-runtime";
+import { shouldOfferGuide } from "../lib/install-guide";
+import {
+  applyUpdate,
+  currentGuideKind,
+  installGuide,
+  offline,
+  openInstallGuide,
+  readGuideOffer,
+  registerServiceWorker,
+  updateReady,
+} from "../lib/pwa-runtime";
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName, ProgressGoal } from "../lib/types";
 import { useProgressBar } from "../lib/use-progress-bar";
@@ -171,6 +182,7 @@ import SettingsView from "./SettingsView.vue";
 import { captureEarlyInput, rememberTitle } from "../lib/early-input";
 import AppToast from "./AppToast.vue";
 import GoalBar from "./GoalBar.vue";
+import InstallGuide from "./InstallGuide.vue";
 import ShellSkeleton from "./ShellSkeleton.vue";
 import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";
@@ -357,6 +369,20 @@ function declinePushOffer(): void {
   dismissOffer();
 }
 
+// Once per visit, a moment after the page settles: Chrome's install offer can arrive after the first render.
+const GUIDE_DELAY_MS = 1500;
+const guideKind = computed(() => (ready.value ? currentGuideKind() : "none"));
+let guideTimer: ReturnType<typeof setTimeout> | undefined;
+let guideOffered = false;
+watch([guideKind, onboarding], ([kind, isOnboarding]) => {
+  clearTimeout(guideTimer);
+  if (guideOffered || !shouldOfferGuide({ kind, onboarding: isOnboarding, offer: readGuideOffer(), now: Date.now() })) return;
+  guideTimer = setTimeout(() => {
+    guideOffered = true;
+    if (!installGuide.value.open) openInstallGuide(true);
+  }, GUIDE_DELAY_MS);
+});
+
 // Fetched only off the Progress tab: that tab announces a fresh gift itself, and the
 // claim is consumed by whichever request makes it. The bar is extra — a failure leaves it out.
 // Each page's title, for the next visit's loader (switches happen in place, so watch the page too).
@@ -408,6 +434,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  clearTimeout(guideTimer);
   window.removeEventListener("touchstart", onTouchStart);
   window.removeEventListener("touchend", onTouchEnd);
   window.removeEventListener("popstate", onPopState);

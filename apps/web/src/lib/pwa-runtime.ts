@@ -1,6 +1,7 @@
 import { ref, shallowRef } from "vue";
+import { type GuideExit, type GuideKind, type GuideOffer, guideKind, offerAfter } from "./install-guide";
 import { isStandalone } from "./push";
-import { type InstallMethod, installMethod, isAppleMobile, launchTarget } from "./pwa";
+import { launchTarget } from "./pwa";
 
 interface LaunchQueue {
   setConsumer(consumer: (params: { targetURL?: string }) => void): void;
@@ -26,6 +27,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("appinstalled", () => {
     installPrompt.value = null;
     installed.value = true;
+    writeGuideOffer({ never: true });
   });
   // launch_handler focus-existing brings an open window to the front instead of opening another one;
   // the launch's own address (a shortcut, a shared word) arrives here and is ours to open.
@@ -71,13 +73,51 @@ export function applyUpdate(): void {
   waiting.postMessage({ type: "SKIP_WAITING" });
 }
 
-export function currentInstallMethod(): InstallMethod {
+// Telegram's in-app browser keeps the plain Safari/Chrome user agent; only its bridge object gives it away.
+const TELEGRAM_BRIDGES = ["TelegramWebview", "TelegramWebviewProxy", "TelegramWebviewProxyProto"];
+
+export function currentGuideKind(): GuideKind {
   if (installed.value) return "none";
-  return installMethod({
+  return guideKind({
+    userAgent: navigator.userAgent,
+    maxTouchPoints: navigator.maxTouchPoints,
     standalone: isStandalone(),
     hasPrompt: installPrompt.value !== null,
-    appleMobile: isAppleMobile(navigator.userAgent, navigator.maxTouchPoints),
+    inAppBridge: TELEGRAM_BRIDGES.some((name) => name in window),
   });
+}
+
+/** The install guide, opened by itself on a visit (`auto`) or from Settings. */
+export const installGuide = ref<{ open: boolean; auto: boolean }>({ open: false, auto: false });
+
+const GUIDE_OFFER_KEY = "polyglot.install.offer";
+
+// Storage can throw (private mode, blocked site data); the guide then simply offers itself again next visit.
+export function readGuideOffer(): GuideOffer {
+  try {
+    return JSON.parse(localStorage.getItem(GUIDE_OFFER_KEY) ?? "{}") as GuideOffer;
+  } catch {
+    return {};
+  }
+}
+
+function writeGuideOffer(offer: GuideOffer): void {
+  try {
+    localStorage.setItem(GUIDE_OFFER_KEY, JSON.stringify(offer));
+  } catch {
+    // Nowhere to remember the choice: the guide comes back next visit.
+  }
+}
+
+export function openInstallGuide(auto: boolean): void {
+  installGuide.value = { open: true, auto };
+}
+
+export function closeInstallGuide(exit: GuideExit): void {
+  const { auto } = installGuide.value;
+  installGuide.value = { open: false, auto };
+  // Finishing or declining for good is remembered from Settings too; a mere close there leaves the visit offer alone.
+  if (exit !== "later" || auto) writeGuideOffer(offerAfter(exit, Date.now()));
 }
 
 /** Resolves true when the learner accepted the browser's install window. */
