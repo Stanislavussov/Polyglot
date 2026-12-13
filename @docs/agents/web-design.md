@@ -227,8 +227,9 @@ only before iOS 16.4), Safari on a Mac, Chrome, Samsung, Firefox, Edge, Opera, Y
 Android, Chrome, Edge and the rest on a computer, and in-app browsers like Telegram's, which are sent to a real
 browser first. A browser with its own install window gets that window instead.
 
-It is offered in the strip above the page, the goal bar's place (`GoalBar` with `href` null): the offer outranks
-the goal and replaces it in the same row. Never during onboarding; "Not now" waits a week, "Don't show again",
+It is offered in the strip above the page, the goal bar's place: `GoalBar` with `href` null draws an "Install the
+app" primary button there instead of the goal's link. The offer outranks the goal and replaces it in the same row,
+at the same height. Never during onboarding; "Not now" waits a week, "Don't show again",
 finishing or installing stop it. Settings → Install the app opens the guide any time.
 
 ## Loading inside a card
