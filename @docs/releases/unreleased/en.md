@@ -197,3 +197,5 @@
 - In the settings of a live conversation you can now pick how the tutor talks — formal, slang, street talk, funny, or a tone you describe yourself — and choose its voice after hearing a short sample of each.
 - The tutor in a live conversation now answers sooner: it starts speaking before the whole reply is ready, and hears you from your first word even when you begin answering over its last ones.
 - While a translation loads, the card keeps a calm, simple shape and no longer jumps as the answer arrives.
+- The listen button on each translation now sits next to copy, so both are always in the same spot.
+- Dictionary cards are tidier: just copy, delete and Open — etymology and questions to the mentor wait inside Open.

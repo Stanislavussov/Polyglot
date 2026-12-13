@@ -79,11 +79,6 @@ describe("actions", () => {
     expect(explore.actions.value.map((action) => action.key)).toEqual(["mentor"]);
   });
 
-  it("links a list row's mentor to its own page", () => {
-    const explore = useWordExplore(() => ({ kind: "entry", entry }), { mentorHref: "/dictionary/ask/?id=7" });
-    expect(explore.actions.value.find((action) => action.key === "mentor")?.href).toBe("/dictionary/ask/?id=7");
-  });
-
   it("names the menu after what the card holds", () => {
     expect(useWordExplore(() => ({ kind: "card", card: card({ inputType: "phrase" }) })).menuLabel.value).toBe(
       "web.explore.phrase",
