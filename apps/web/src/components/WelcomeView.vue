@@ -2,16 +2,7 @@
   <section class="max-w-2xl">
     <h1 class="page-title">{{ t("web.welcome.title") }}</h1>
 
-    <div class="mt-4 flex items-center gap-3">
-      <div class="flex w-32 gap-1.5" aria-hidden="true">
-        <span
-          v-for="n in WELCOME_STEP_COUNT"
-          :key="n"
-          :class="['h-1.5 flex-1 rounded-full transition-colors', n <= current ? 'bg-primary' : 'bg-line']"
-        />
-      </div>
-      <p class="text-sm text-ink-muted">{{ t("web.welcome.step", { current, total: WELCOME_STEP_COUNT }) }}</p>
-    </div>
+    <StepProgress class="mt-4" :current="current" :total="WELCOME_STEP_COUNT" />
 
     <p v-if="failed" role="alert" class="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
 
@@ -114,6 +105,7 @@ import { demoWords, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep
 import ChoiceFlag from "./ChoiceFlag.vue";
 import LangFlag from "./LangFlag.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import StepProgress from "./StepProgress.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
