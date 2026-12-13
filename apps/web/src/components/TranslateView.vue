@@ -165,12 +165,8 @@
                 @notice="toast(t($event))"
               />
             </div>
-            <!-- Save and "more" arrive with the final card; until then their shapes hold the place, so nothing shifts. -->
-            <div v-if="pending" class="flex shrink-0 items-center gap-2" aria-hidden="true">
-              <div class="skeleton size-9 rounded-xl" />
-              <div class="skeleton size-9 rounded-xl" />
-            </div>
-            <div v-else class="flex shrink-0 items-center gap-2 text-sm">
+            <!-- Save and "more" arrive with the final card; the row's fixed height keeps their place without placeholders. -->
+            <div v-if="!pending" class="flex shrink-0 items-center gap-2 text-sm">
               <template v-if="saveControls">
                 <!-- Several dictionaries: Save asks where to; with only one it saves straight away. -->
                 <DropdownMenuRoot v-if="saveState === 'unsaved' && dictionaries.length > 1">
@@ -219,6 +215,8 @@
                 </template>
               </TranslationBlock>
             </div>
+            <!-- The skeleton's translation shape stays until the first word lands, so the card does not shrink and regrow. -->
+            <TranslationPlaceholder v-else-if="pending" />
 
             <div v-if="card.correction" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
               <p class="font-semibold">{{ t("web.translate.corrected", { corrected: card.correction.corrected }) }}</p>
@@ -328,6 +326,7 @@ import CardSensesSheet from "./CardSensesSheet.vue";
 import ComposerCard from "./ComposerCard.vue";
 import StreamText from "./StreamText.vue";
 import TranslateSkeleton from "./TranslateSkeleton.vue";
+import TranslationPlaceholder from "./TranslationPlaceholder.vue";
 import MonsterThinking from "./MonsterThinking.vue";
 import ExampleList from "./ExampleList.vue";
 import LimitNotice from "./LimitNotice.vue";
