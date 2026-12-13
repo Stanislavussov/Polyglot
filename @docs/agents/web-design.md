@@ -146,7 +146,8 @@ only for the English string is broken.
 - **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
   free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`, a link to a
   video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise), a video
-  in a list is `VideoCard` (title, one meta line, actions flush right). A new
+  in a list is `VideoCard` (title, one meta line, actions flush right), the bar and "Step 2 of 3" of any
+  walk-through is `StepProgress` (the onboarding, the install guide). A new
   shared component that others should reach for gets a line in this file.
 
 ## Word card kit (`apps/web/src/components/word/`)
@@ -217,6 +218,19 @@ too (Google's token client opens its window on our click), never the one Google 
 two always match. The 40px height is the one exception to `min-h-11`, set by those guidelines.
 Brand logos (`TelegramLogo`, `GoogleLogo`, `YouTubeLogo`) are the one exception to "icons come from lucide".
 A new provider gets the same `.provider-btn`, never a coloured button of its own.
+
+## Install guide (`InstallGuide`)
+
+How to add the app to the home screen or desktop is one walk-through in a `BottomSheet`, with steps for this
+browser on this device (`lib/install-guide.ts`): Safari, Chrome, Edge, Firefox and others on iPhone/iPad (Safari
+only before iOS 16.4), Safari on a Mac, Chrome, Samsung, Firefox, Edge, Opera, Yandex and phone makers' browsers on
+Android, Chrome, Edge and the rest on a computer, and in-app browsers like Telegram's, which are sent to a real
+browser first. A browser with its own install window gets that window instead.
+
+It is offered in the strip above the page, the goal bar's place: `GoalBar` with `href` null draws an "Install the
+app" primary button there instead of the goal's link. The offer outranks the goal and replaces it in the same row,
+at the same height. Never during onboarding; "Not now" waits a week, "Don't show again",
+finishing or installing stop it. Settings → Install the app opens the guide any time.
 
 ## Loading inside a card
 

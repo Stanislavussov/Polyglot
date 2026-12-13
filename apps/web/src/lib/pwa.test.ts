@@ -1,23 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { installMethod, isAppleMobile, launchTarget, sharedText } from "./pwa";
-
-describe("installMethod", () => {
-  it("offers nothing once the app is already installed", () => {
-    expect(installMethod({ standalone: true, hasPrompt: true, appleMobile: false })).toBe("none");
-  });
-
-  it("uses the browser's own install window when it offers one", () => {
-    expect(installMethod({ standalone: false, hasPrompt: true, appleMobile: false })).toBe("prompt");
-  });
-
-  it("explains Share → Add to Home Screen on an iPhone or iPad, which has no install window", () => {
-    expect(installMethod({ standalone: false, hasPrompt: false, appleMobile: true })).toBe("ios");
-  });
-
-  it("stays quiet in a browser that cannot install", () => {
-    expect(installMethod({ standalone: false, hasPrompt: false, appleMobile: false })).toBe("none");
-  });
-});
+import { isAppleMobile, launchTarget, sharedText } from "./pwa";
 
 describe("isAppleMobile", () => {
   it("recognises an iPhone", () => {

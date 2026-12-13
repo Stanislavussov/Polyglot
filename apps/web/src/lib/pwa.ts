@@ -1,12 +1,3 @@
-export type InstallMethod = "prompt" | "ios" | "none";
-
-export function installMethod(input: { standalone: boolean; hasPrompt: boolean; appleMobile: boolean }): InstallMethod {
-  if (input.standalone) return "none";
-  if (input.hasPrompt) return "prompt";
-  // Safari never fires beforeinstallprompt: the only way in is Share → Add to Home Screen.
-  return input.appleMobile ? "ios" : "none";
-}
-
 // iPadOS Safari sends a desktop Mac user agent; only the touch screen gives it away.
 export function isAppleMobile(userAgent: string, maxTouchPoints: number): boolean {
   if (/iPhone|iPad|iPod/.test(userAgent)) return true;

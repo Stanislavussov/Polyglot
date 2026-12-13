@@ -1,5 +1,5 @@
 <template>
-  <section v-if="method !== 'none'" class="card mt-6 space-y-4" aria-labelledby="install-title">
+  <section v-if="kind !== 'none'" class="card mt-6 space-y-4" aria-labelledby="install-title">
     <div class="flex items-start gap-3">
       <img src="/icon-192.png" alt="" class="size-12 shrink-0 rounded-xl" />
       <div class="min-w-0">
@@ -7,23 +7,23 @@
         <p class="mt-1 text-sm text-ink-muted">{{ t("web.pwa.installText") }}</p>
       </div>
     </div>
-    <button v-if="method === 'prompt'" type="button" class="btn-primary" @click="install">
+    <button v-if="kind === 'prompt'" type="button" class="btn-primary" @click="install">
       <Download class="size-5" aria-hidden="true" />{{ t("web.pwa.installButton") }}
     </button>
-    <p v-else class="flex items-center gap-2 rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
-      <Share class="size-5 shrink-0" aria-hidden="true" />{{ t("web.pwa.installIos") }}
-    </p>
+    <button v-else type="button" class="btn-secondary" @click="openInstallGuide(false)">
+      <SquarePlus class="size-5" aria-hidden="true" />{{ t("web.install.howTo") }}
+    </button>
   </section>
 </template>
 
 <script setup lang="ts">
-import { Download, Share } from "lucide-vue-next";
+import { Download, SquarePlus } from "lucide-vue-next";
 import { computed } from "vue";
 import { t } from "../lib/i18n";
-import { currentInstallMethod, promptInstall } from "../lib/pwa-runtime";
+import { currentGuideKind, openInstallGuide, promptInstall } from "../lib/pwa-runtime";
 import { toast } from "../lib/toast";
 
-const method = computed(currentInstallMethod);
+const kind = computed(currentGuideKind);
 
 async function install(): Promise<void> {
   if (await promptInstall()) toast(t("web.pwa.installed"));
