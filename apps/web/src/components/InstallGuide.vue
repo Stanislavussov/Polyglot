@@ -39,6 +39,7 @@
 import {
   AppWindowMac,
   CircleCheck,
+  Compass,
   Download,
   Ellipsis,
   EllipsisVertical,
@@ -68,6 +69,7 @@ const ICONS: Record<GuideIcon, Component> = {
   "menu-bar": AppWindowMac,
   open: ExternalLink,
   browser: Globe,
+  compass: Compass,
 };
 
 const kind = computed(currentGuideKind);

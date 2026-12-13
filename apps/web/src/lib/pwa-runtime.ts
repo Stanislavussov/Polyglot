@@ -27,7 +27,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("appinstalled", () => {
     installPrompt.value = null;
     installed.value = true;
-    writeGuideOffer({ never: true });
+    answerInstallOffer("done");
   });
   // launch_handler focus-existing brings an open window to the front instead of opening another one;
   // the launch's own address (a shortcut, a shared word) arrives here and is ours to open.
@@ -109,15 +109,24 @@ function writeGuideOffer(offer: GuideOffer): void {
   }
 }
 
+/** The learner answered this visit's install offer (the strip above the page, or the guide it opened). */
+export const installOfferAnswered = ref(false);
+
+/** `auto`: opened from the install offer, so closing it answers the offer too. */
 export function openInstallGuide(auto: boolean): void {
   installGuide.value = { open: true, auto };
+}
+
+export function answerInstallOffer(exit: GuideExit): void {
+  installOfferAnswered.value = true;
+  writeGuideOffer(offerAfter(exit, Date.now()));
 }
 
 export function closeInstallGuide(exit: GuideExit): void {
   const { auto } = installGuide.value;
   installGuide.value = { open: false, auto };
   // Finishing or declining for good is remembered from Settings too; a mere close there leaves the visit offer alone.
-  if (exit !== "later" || auto) writeGuideOffer(offerAfter(exit, Date.now()));
+  if (exit !== "later" || auto) answerInstallOffer(exit);
 }
 
 /** Resolves true when the learner accepted the browser's install window. */

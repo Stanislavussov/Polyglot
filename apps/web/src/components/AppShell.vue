@@ -85,9 +85,20 @@
       </div>
       <!-- Hidden means gone from every page: bringing it back lives on the Progress page, not in a leftover icon. -->
       <!-- The last text shows from the first frame (the loading page drew it too); a new or vanished goal glides in or out. -->
+      <!-- One strip, one notice: the install offer outranks the goal and takes its place without a second row. -->
       <Transition name="collapse">
-        <div v-if="goalText && page !== 'progress' && !bar.snoozed.value" class="collapse-box">
-          <div><GoalBar :text="goalText" @open="navigate('progress')" @hide="bar.hide()" /></div>
+        <div v-if="installOffer || showGoal" class="collapse-box">
+          <div>
+            <GoalBar
+              v-if="installOffer"
+              :text="t('web.pwa.installTitle')"
+              :href="null"
+              :hide-label="t('web.install.later')"
+              @open="acceptInstallOffer"
+              @hide="answerInstallOffer('later')"
+            />
+            <GoalBar v-else-if="goalText" :text="goalText" @open="navigate('progress')" @hide="bar.hide()" />
+          </div>
         </div>
       </Transition>
       <div v-if="updateReady || offline" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
@@ -152,15 +163,18 @@ import {
 } from "../lib/push";
 import { shouldOfferGuide } from "../lib/install-guide";
 import {
+  answerInstallOffer,
   applyUpdate,
   currentGuideKind,
-  installGuide,
+  installOfferAnswered,
   offline,
   openInstallGuide,
+  promptInstall,
   readGuideOffer,
   registerServiceWorker,
   updateReady,
 } from "../lib/pwa-runtime";
+import { toast } from "../lib/toast";
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName, ProgressGoal } from "../lib/types";
 import { useProgressBar } from "../lib/use-progress-bar";
@@ -369,19 +383,26 @@ function declinePushOffer(): void {
   dismissOffer();
 }
 
-// Once per visit, a moment after the page settles: Chrome's install offer can arrive after the first render.
-const GUIDE_DELAY_MS = 1500;
+// Read once per visit: a "Not now" from another tab waits for the next visit, not this one.
+const guideOffer = readGuideOffer();
 const guideKind = computed(() => (ready.value ? currentGuideKind() : "none"));
-let guideTimer: ReturnType<typeof setTimeout> | undefined;
-let guideOffered = false;
-watch([guideKind, onboarding], ([kind, isOnboarding]) => {
-  clearTimeout(guideTimer);
-  if (guideOffered || !shouldOfferGuide({ kind, onboarding: isOnboarding, offer: readGuideOffer(), now: Date.now() })) return;
-  guideTimer = setTimeout(() => {
-    guideOffered = true;
-    if (!installGuide.value.open) openInstallGuide(true);
-  }, GUIDE_DELAY_MS);
-});
+const installOffer = computed(
+  () =>
+    !installOfferAnswered.value &&
+    shouldOfferGuide({ kind: guideKind.value, onboarding: onboarding.value, offer: guideOffer, now: Date.now() }),
+);
+const showGoal = computed(() => Boolean(goalText.value) && page.value !== "progress" && !bar.snoozed.value);
+
+// The browser's own install window needs this very tap, so a browser that has one skips the guide.
+async function acceptInstallOffer(): Promise<void> {
+  if (guideKind.value !== "prompt") {
+    openInstallGuide(true);
+    return;
+  }
+  const accepted = await promptInstall();
+  answerInstallOffer(accepted ? "done" : "later");
+  if (accepted) toast(t("web.pwa.installed"));
+}
 
 // Fetched only off the Progress tab: that tab announces a fresh gift itself, and the
 // claim is consumed by whichever request makes it. The bar is extra — a failure leaves it out.
@@ -434,7 +455,6 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  clearTimeout(guideTimer);
   window.removeEventListener("touchstart", onTouchStart);
   window.removeEventListener("touchend", onTouchEnd);
   window.removeEventListener("popstate", onPopState);

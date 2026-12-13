@@ -222,10 +222,14 @@ A new provider gets the same `.provider-btn`, never a coloured button of its own
 ## Install guide (`InstallGuide`)
 
 How to add the app to the home screen or desktop is one walk-through in a `BottomSheet`, with steps for this
-browser on this device (`lib/install-guide.ts`: Safari on iPhone and Mac, Chrome/Edge/Samsung/Firefox, in-app
-browsers like Telegram's). A browser with its own install window gets a single Install button. It opens by itself
-once per visit where installing is possible (never during onboarding), "Not now" waits a week, "Don't show again"
-and finishing stop it; Settings → Install the app opens it any time.
+browser on this device (`lib/install-guide.ts`): Safari, Chrome, Edge, Firefox and others on iPhone/iPad (Safari
+only before iOS 16.4), Safari on a Mac, Chrome, Samsung, Firefox, Edge, Opera, Yandex and phone makers' browsers on
+Android, Chrome, Edge and the rest on a computer, and in-app browsers like Telegram's, which are sent to a real
+browser first. A browser with its own install window gets that window instead.
+
+It is offered in the strip above the page, the goal bar's place (`GoalBar` with `href` null): the offer outranks
+the goal and replaces it in the same row. Never during onboarding; "Not now" waits a week, "Don't show again",
+finishing or installing stop it. Settings → Install the app opens the guide any time.
 
 ## Loading inside a card
 
