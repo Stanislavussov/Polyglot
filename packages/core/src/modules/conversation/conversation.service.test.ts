@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   ConversationRepository,
   ConversationSession,
@@ -15,6 +15,7 @@ import {
   type ConversationDeps,
   type ConversationEvent,
   finishConversation,
+  forgetRefusedHints,
   openConversation,
   takeLearnerTurn,
 } from "./conversation.service.js";
@@ -166,6 +167,10 @@ function setup(script: AiScript = {}) {
 
 const audio = { audio: new Uint8Array([1]), durationSec: 2.2, merge: false, final: false };
 
+beforeEach(() => {
+  forgetRefusedHints();
+});
+
 describe("takeLearnerTurn", () => {
   it("shows what was heard, highlights the mistake, then voices the reply sentence by sentence", async () => {
     const t = setup({ issues: [{ fragment: "I go", correction: "I went" }] });
@@ -280,6 +285,69 @@ describe("takeLearnerTurn", () => {
     await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
     expect(t.events).toEqual([{ type: "wait", reason: "silence" }]);
     expect(t.ai.generateObject).not.toHaveBeenCalled();
+  });
+
+  it("stops offering the hint to a transcriber that refused it, so later turns cost one request", async () => {
+    const t = setup();
+    vi.mocked(t.ai.transcribe).mockRejectedValueOnce(new Error("OpenRouter transcription failed: 400 Bad Request"));
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+
+    const calls = vi.mocked(t.ai.transcribe).mock.calls.map(([request]) => "prompt" in request);
+    expect(calls).toEqual([true, false, false]);
+  });
+
+  it("keeps offering the hint after a failure that says nothing about the hint", async () => {
+    const t = setup();
+    vi.mocked(t.ai.transcribe).mockRejectedValueOnce(new Error("AI request timed out after 30000ms"));
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+
+    const calls = vi.mocked(t.ai.transcribe).mock.calls.map(([request]) => "prompt" in request);
+    expect(calls).toEqual([true, false, true]);
+  });
+
+  it("voices the first sentence while the rest of the reply is still being written", async () => {
+    const t = setup();
+    let finishReply = () => undefined as void;
+    vi.mocked(t.ai.generateChat).mockImplementation(async (_messages, _model, options) => {
+      options?.onText?.("Oh, you went to the cinema! What");
+      await new Promise<void>((resolve) => {
+        finishReply = resolve;
+      });
+      options?.onText?.("Oh, you went to the cinema! What did you watch?");
+      return "Oh, you went to the cinema! What did you watch?";
+    });
+    const turn = takeLearnerTurn(t.deps, t.ctx, { ...audio, final: true }, t.emit);
+    await vi.waitFor(() => expect(t.events.filter((e) => e.type === "say")).toHaveLength(1));
+    expect(t.events.find((e) => e.type === "say")).toMatchObject({ text: "Oh, you went to the cinema!" });
+    expect(t.events.some((e) => e.type === "done")).toBe(false);
+
+    finishReply();
+    await turn;
+    expect(t.events.filter((e) => e.type === "say").map((e) => (e.type === "say" ? e.text : ""))).toEqual([
+      "Oh, you went to the cinema!",
+      "What did you watch?",
+    ]);
+    expect(t.repos.turns.at(-1)?.text).toBe("Oh, you went to the cinema! What did you watch?");
+  });
+
+  it("does not hold the voice back for a slow mistake check", async () => {
+    const t = setup({ issues: [{ fragment: "I go", correction: "I went" }] });
+    const original = t.ai.generateObject;
+    t.ai.generateObject = vi.fn(async (...args: Parameters<typeof original>) => {
+      if (args[0].includes("Find their real mistakes")) await new Promise((resolve) => setTimeout(resolve, 700));
+      return original(...args);
+    }) as ConversationDeps["ai"]["generateObject"];
+    const startedAt = Date.now();
+    let saidAfterMs = 0;
+    await takeLearnerTurn(t.deps, t.ctx, { ...audio, final: true }, (event) => {
+      if (event.type === "say" && saidAfterMs === 0) saidAfterMs = Date.now() - startedAt;
+      t.emit(event);
+    });
+
+    expect(saidAfterMs).toBeLessThan(600);
+    expect(t.events.map((e) => e.type)).toEqual(["heard", "say", "say", "done", "mistakes"]);
   });
 
   it("hears each language with the transcriber picked for it", async () => {

@@ -9,6 +9,9 @@
  *    the learner had not finished, and what they add goes to the same turn.
  * 4. Silence while a part is being sent is still forgotten, so the next turn starts clean.
  * 5. The tail of an answer the learner talked over never resets the microphone or fails the call.
+ * 6. An answer begun over the tutor's last words is kept from its first word. Sound that has been
+ *    going on for seconds under the tutor's voice is not an answer (it is noise or the tutor's
+ *    own echo) and is forgotten as before.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TalkEvent } from "./talk-transcript";
@@ -239,5 +242,41 @@ describe("an answer the learner talked over", () => {
     expect(next).toMatchObject({ kind: "turn", merge: true });
     // Everything since the learner cut in: nothing was dropped when the old answer finished.
     expect(next.seconds).toBeGreaterThan(1.4);
+  });
+});
+
+describe("an answer begun over the tutor's last words", () => {
+  async function tutorSpeaking() {
+    const { call, part } = await callWithPartInFlight();
+    part.emit({ type: "heard", turnId: 2, text: "I think so." });
+    part.emit({ ...SAY, turnId: 3 });
+    part.emit(DONE);
+    part.close();
+    await pass(TICK, false);
+    expect(call.phase.value).toBe("tutor");
+    return call;
+  }
+
+  it("is kept from its first word", async () => {
+    const call = await tutorSpeaking();
+    await pass(2000, false);
+    await pass(800, true);
+    player.finish();
+    expect(call.phase.value).toBe("speaking");
+
+    await pass(500, true);
+    await pass(700 + TICK, false);
+    const next = streams.at(-1)!;
+    expect(next).toMatchObject({ kind: "turn", merge: false });
+    // 800 ms over the tutor + 500 ms after + the pause.
+    expect(next.seconds).toBeGreaterThan(2);
+  });
+
+  it("is not made of sound that ran for seconds under the tutor's voice", async () => {
+    const call = await tutorSpeaking();
+    await pass(1500, false);
+    await pass(4000, true);
+    player.finish();
+    expect(call.phase.value).toBe("listening");
   });
 });

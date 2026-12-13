@@ -12,7 +12,8 @@ import { buildAiFailover } from "../../shared/ai-model.js";
 import { shouldWrapUp } from "./minutes.js";
 import { buildOralCheckPrompt, keepLocatableIssues, type OralIssue, oralCheckSchema } from "./oral-check.js";
 import { buildConversationReviewPrompt, conversationReviewSchema, trimReview } from "./review.js";
-import { estimateSpeechSec, splitSentences, stripStressMarks } from "./speech-text.js";
+import { createSentenceFeed } from "./sentence-feed.js";
+import { estimateSpeechSec, stripStressMarks } from "./speech-text.js";
 import { acceptRepair, buildTranscriptRepairPrompt, isHintEcho, transcriptRepairSchema } from "./transcript-repair.js";
 import { buildTurnEndPrompt, plainlyUnfinished, type TurnEndReason, turnEndSchema } from "./turn-end.js";
 import { buildTutorSystemPrompt, HELP_CUE, OPENING_CUE, WRAP_UP_CUE } from "./tutor.prompt.js";
@@ -30,7 +31,12 @@ const CHECK_BUDGET_MS = 8_000;
 // The second look sits in front of everything the learner waits for, so it gets little time.
 const REPAIR_BUDGET_MS = 2_500;
 const REVIEW_BUDGET_MS = 30_000;
-const CHECK_GRACE_MS = 1_500;
+// Voicing the first sentence takes about this long anyway, so the wait is free; a check slower
+// than this lands after the voice instead of delaying it.
+const CHECK_GRACE_MS = 400;
+// A transcriber that refused the hint keeps refusing it; asking again every turn doubles the
+// requests. Forgotten after a while in case the provider starts taking it.
+const HINT_REFUSAL_MEMORY_MS = 60 * 60_000;
 
 export interface ConversationDeps {
   ai: Pick<AIPort, "transcribe" | "generateChat" | "generateObject" | "generateSpeech">;
@@ -113,7 +119,12 @@ async function chatMessages(deps: ConversationDeps, ctx: ConversationContext, cu
   ];
 }
 
-async function generateReply(deps: ConversationDeps, ctx: ConversationContext, cue?: string): Promise<string> {
+async function generateReply(
+  deps: ConversationDeps,
+  ctx: ConversationContext,
+  cue: string | undefined,
+  onText: (soFar: string) => void,
+): Promise<string> {
   const messages = await chatMessages(deps, ctx, cue);
   const failover = buildAiFailover(REPLY_BUDGET_MS, ctx.fallbackModel);
   return (
@@ -121,16 +132,60 @@ async function generateReply(deps: ConversationDeps, ctx: ConversationContext, c
       maxTokens: REPLY_MAX_TOKENS,
       userId: ctx.userId,
       budgetMs: REPLY_BUDGET_MS,
+      onText: (soFar) => onText(soFar.trimStart()),
       ...(failover ? { failover } : {}),
     })
   ).trim();
 }
 
-/** Voices each sentence as soon as it is ready, in order; a failed sentence still shows as text. */
-async function speak(deps: ConversationDeps, ctx: ConversationContext, turnId: number, text: string, emit: Emit) {
+interface Draft {
+  reply: Promise<string>;
+  /** The reply's sentences as they are written; ends when the reply is finished or has failed. */
+  sentences(): AsyncGenerator<string>;
+  /** A fallback model started the reply over after its opening had been voiced. */
+  replaced(): boolean;
+}
+
+function draftReply(deps: ConversationDeps, ctx: ConversationContext, cue?: string): Draft {
+  const feed = createSentenceFeed();
+  const ready: string[] = [];
+  let finished = false;
+  let wake = (): void => undefined;
+  const push = (sentences: string[]) => {
+    ready.push(...sentences);
+    wake();
+  };
+  const reply = generateReply(deps, ctx, cue, (soFar) => push(feed.take(soFar)))
+    .then((text) => {
+      push(feed.finish(text));
+      return text;
+    })
+    .finally(() => {
+      finished = true;
+      wake();
+    });
+  // A draft may be dropped when the learner turns out not to be done: never unhandled.
+  reply.catch(() => undefined);
+  return {
+    reply,
+    replaced: feed.replaced,
+    async *sentences() {
+      for (let next = 0; ; ) {
+        while (next < ready.length) yield ready[next++] ?? "";
+        if (finished) return;
+        await new Promise<void>((resolve) => {
+          wake = resolve;
+        });
+      }
+    },
+  };
+}
+
+/** One voiced sentence; a failed sentence still shows as text. */
+function voice(deps: ConversationDeps, ctx: ConversationContext, sentence: string): Promise<Uint8Array | null> {
   const { config } = ctx;
   const chosen = tutorVoice(config, ctx.session.lang, ctx.session.voice);
-  const voiced = (sentence: string, modelId: string, as: string) =>
+  const voiced = (modelId: string, as: string) =>
     deps.ai
       .generateSpeech({
         text: config.ttsStressMarks ? sentence : stripStressMarks(sentence),
@@ -139,30 +194,50 @@ async function speak(deps: ConversationDeps, ctx: ConversationContext, turnId: n
         userId: ctx.userId,
       })
       .then((speech) => speech.bytes);
-  const sentences = splitSentences(text);
-  const clips = sentences.map((sentence) =>
-    voiced(sentence, chosen.modelId, chosen.voice)
-      .catch((err: unknown) => {
-        if (!config.ttsFallbackModelId) throw err;
-        return voiced(sentence, config.ttsFallbackModelId, config.ttsFallbackVoice);
-      })
-      .catch(() => null),
-  );
-  for (const [index, sentence] of sentences.entries()) {
-    emit({ type: "say", turnId, text: sentence, audio: await (clips[index] ?? Promise.resolve(null)) });
-  }
+  return voiced(chosen.modelId, chosen.voice)
+    .catch((err: unknown) => {
+      if (!config.ttsFallbackModelId) throw err;
+      return voiced(config.ttsFallbackModelId, config.ttsFallbackVoice);
+    })
+    .catch(() => null);
 }
 
+/**
+ * Voices the reply sentence by sentence while it is still being written, in order. `before`
+ * (the mistake check) gets a short head start on the first sentence, spent while it is voiced.
+ */
 async function tutorSays(
   deps: ConversationDeps,
   ctx: ConversationContext,
-  reply: string,
+  draft: Draft,
   spentSec: number,
   emit: Emit,
+  before?: Promise<unknown>,
 ): Promise<void> {
-  const turn = await deps.conversations.appendTurn({ sessionId: ctx.session.id, role: "assistant", text: reply });
-  await speak(deps, ctx, turn.id, reply, emit);
-  const tutorSec = estimateSpeechSec(reply);
+  const grace = before
+    ? Promise.race([before, new Promise((resolve) => setTimeout(resolve, CHECK_GRACE_MS))])
+    : Promise.resolve();
+  const spoken: string[] = [];
+  let turn: ConversationTurn | undefined;
+  let said: Promise<void> = Promise.resolve();
+  for await (const sentence of draft.sentences()) {
+    turn ??= await deps.conversations.appendTurn({ sessionId: ctx.session.id, role: "assistant", text: sentence });
+    spoken.push(sentence);
+    const turnId = turn.id;
+    const audio = voice(deps, ctx, sentence);
+    said = said.then(async () => {
+      await grace;
+      emit({ type: "say", turnId, text: sentence, audio: await audio });
+    });
+  }
+  await said;
+  // Nothing was voiced: a failed reply fails the turn, as it would have without streaming.
+  const full = turn ? await draft.reply.catch(() => null) : await draft.reply;
+  // A reply that broke off, or was started over by the fallback model, is what the learner heard.
+  const text = full === null || draft.replaced() ? spoken.join(" ") : full;
+  if (!turn) await deps.conversations.appendTurn({ sessionId: ctx.session.id, role: "assistant", text });
+  else if (text !== turn.text) await deps.conversations.updateTurnText(turn.id, text);
+  const tutorSec = estimateSpeechSec(text);
   await deps.conversations.addSpeech(ctx.session.id, spentSec + tutorSec);
   const remainingSec = remainingAfter(ctx, spentSec + tutorSec);
   emit({
@@ -187,14 +262,12 @@ function wrapUpCue(ctx: ConversationContext, spentSec: number): string | undefin
 
 /** The tutor opens the call: a greeting and a first question, voiced. */
 export async function openConversation(deps: ConversationDeps, ctx: ConversationContext, emit: Emit): Promise<void> {
-  const reply = await generateReply(deps, ctx, OPENING_CUE);
-  await tutorSays(deps, ctx, reply, 0, emit);
+  await tutorSays(deps, ctx, draftReply(deps, ctx, OPENING_CUE), 0, emit);
 }
 
 /** The learner went quiet mid-sentence: the tutor offers a word or two ways to go on. */
 export async function offerHelp(deps: ConversationDeps, ctx: ConversationContext, emit: Emit): Promise<void> {
-  const reply = await generateReply(deps, ctx, HELP_CUE);
-  await tutorSays(deps, ctx, reply, 0, emit);
+  await tutorSays(deps, ctx, draftReply(deps, ctx, HELP_CUE), 0, emit);
 }
 
 async function checkTurn(deps: ConversationDeps, ctx: ConversationContext, text: string): Promise<OralIssue[]> {
@@ -235,35 +308,30 @@ async function saveMistakes(
 
 /**
  * Check and reply start together; the mistakes are emitted as soon as they are known — before
- * the voice where the check wins the race — and a failed check never blocks the reply.
+ * the voice where the check is quick — and a failed check never blocks the reply.
  */
 async function answer(
   deps: ConversationDeps,
   ctx: ConversationContext,
   turn: ConversationTurn,
   spentSec: number,
-  started: { reply: Promise<string>; check: Promise<OralIssue[]> },
+  started: { draft: Draft; check: Promise<OralIssue[]> },
   emit: Emit,
 ): Promise<void> {
   const delivered = started.check
     .then((issues) => saveMistakes(deps, ctx, turn, issues))
     .then((items) => emit({ type: "mistakes", turnId: turn.id, items }))
     .catch(() => emit({ type: "mistakes", turnId: turn.id, items: [] }));
-  const reply = await started.reply;
-  // Give a slow check a moment so the highlight lands with the voice, but never hold the voice
-  // hostage: a later check still arrives on the same stream before it closes.
-  await Promise.race([delivered, new Promise((resolve) => setTimeout(resolve, CHECK_GRACE_MS))]);
-  await tutorSays(deps, ctx, reply, spentSec, emit);
+  await tutorSays(deps, ctx, started.draft, spentSec, emit, delivered);
   await delivered;
 }
 
 function start(deps: ConversationDeps, ctx: ConversationContext, text: string, spentSec: number) {
-  const reply = generateReply(deps, ctx, wrapUpCue(ctx, spentSec));
+  const draft = draftReply(deps, ctx, wrapUpCue(ctx, spentSec));
   const check = checkTurn(deps, ctx, text);
   // Speculative work may be dropped when the learner turns out not to be done: never unhandled.
-  reply.catch(() => undefined);
   check.catch(() => undefined);
-  return { reply, check };
+  return { draft, check };
 }
 
 function lastTutorLine(turns: readonly ConversationTurn[]): string | undefined {
@@ -292,6 +360,17 @@ async function modelSaysFinished(
   }
 }
 
+const hintRefusedUntil = new Map<string, number>();
+
+export function forgetRefusedHints(): void {
+  hintRefusedUntil.clear();
+}
+
+// A timeout or an outage says nothing about the hint; a "bad request" does.
+function refusesHint(err: unknown): boolean {
+  return err instanceof Error && /\b(400|415|422)\b/.test(err.message);
+}
+
 async function transcribe(deps: ConversationDeps, ctx: ConversationContext, audio: Uint8Array): Promise<string> {
   const request = {
     audio,
@@ -300,11 +379,14 @@ async function transcribe(deps: ConversationDeps, ctx: ConversationContext, audi
     language: ctx.session.lang,
     userId: ctx.userId,
   };
-  try {
-    const text = (await deps.ai.transcribe({ ...request, prompt: VERBATIM_TRANSCRIPTION_PROMPT })).text.trim();
-    return isHintEcho(text, VERBATIM_TRANSCRIPTION_PROMPT) ? "" : text;
-  } catch {
-    // Not every transcriber on OpenRouter takes a prompt; a plain transcript beats a dead call.
+  if ((hintRefusedUntil.get(request.modelId) ?? 0) < Date.now()) {
+    try {
+      const text = (await deps.ai.transcribe({ ...request, prompt: VERBATIM_TRANSCRIPTION_PROMPT })).text.trim();
+      return isHintEcho(text, VERBATIM_TRANSCRIPTION_PROMPT) ? "" : text;
+    } catch (err) {
+      // Not every transcriber on OpenRouter takes a prompt; a plain transcript beats a dead call.
+      if (refusesHint(err)) hintRefusedUntil.set(request.modelId, Date.now() + HINT_REFUSAL_MEMORY_MS);
+    }
   }
   try {
     return (await deps.ai.transcribe(request)).text.trim();

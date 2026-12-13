@@ -14,7 +14,7 @@ import {
   type GenerateOptions,
   isFinitePositive,
 } from "@polyglot/core";
-import { generateObject as aiGenerateObject, generateText as aiGenerateText } from "ai";
+import { generateObject as aiGenerateObject, generateText as aiGenerateText, streamText as aiStreamText } from "ai";
 import type { ZodSchema } from "zod";
 import { getModel } from "./client.js";
 import { withModelFailover } from "./failover.js";
@@ -213,7 +213,31 @@ export async function generateText(prompt: string, model: string, options?: Gene
  * @returns The generated text
  */
 export async function generateChat(messages: ChatMessage[], model: string, options?: ChatOptions): Promise<string> {
+  const onText = options?.onText;
   return runGenerate("chat", model, options, async ({ maxRetries, signal, model: attemptModel }) => {
+    if (onText) {
+      // streamText reports a provider failure to onError and simply ends the stream, which would
+      // read as a short, successful reply; it is rethrown so timeouts and failover still work.
+      let failure: unknown;
+      const stream = aiStreamText({
+        model: getModel(attemptModel),
+        messages,
+        maxRetries,
+        abortSignal: signal,
+        ...(options?.maxTokens !== undefined ? { maxTokens: options.maxTokens } : {}),
+        onError: ({ error }) => {
+          failure = error;
+        },
+      });
+      let text = "";
+      for await (const delta of stream.textStream) {
+        text += delta;
+        onText(text);
+      }
+      if (failure !== undefined) throw failure;
+      if (signal.aborted) throw signal.reason ?? new Error("AI request aborted");
+      return { value: text, usage: await stream.usage };
+    }
     const result = await aiGenerateText({
       model: getModel(attemptModel),
       messages,

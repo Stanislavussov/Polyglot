@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("ai", () => ({
+  streamText: vi.fn(),
   generateText: vi.fn(),
   generateObject: vi.fn(),
 }));
@@ -17,7 +18,7 @@ vi.mock("../model-price.js", () => ({
   resolveModelCost: vi.fn().mockResolvedValue(0.001),
 }));
 
-import { generateText as aiGenerateText } from "ai";
+import { generateText as aiGenerateText, streamText as aiStreamText } from "ai";
 import { generateChat } from "../index.js";
 import { logRequest } from "../logger.js";
 
@@ -123,5 +124,38 @@ describe("generateChat", () => {
         userId: 1,
       }),
     );
+  });
+
+  describe("with onText", () => {
+    function streaming(deltas: string[], error?: Error) {
+      vi.mocked(aiStreamText).mockImplementation(((input: { onError?: (event: { error: unknown }) => void }) => ({
+        textStream: (async function* () {
+          for (const delta of deltas) yield delta;
+          if (error) input.onError?.({ error });
+        })(),
+        usage: Promise.resolve({ inputTokens: 5, outputTokens: 7 }),
+      })) as never);
+    }
+
+    it("reports the reply as it grows and returns the whole of it", async () => {
+      streaming(["Hello", " there.", " How are you?"]);
+      const seen: string[] = [];
+      const result = await generateChat([{ role: "user", content: "hi" }], "openai/gpt-4o", {
+        maxTokens: 100,
+        onText: (soFar) => seen.push(soFar),
+      });
+
+      expect(seen).toEqual(["Hello", "Hello there.", "Hello there. How are you?"]);
+      expect(result).toBe("Hello there. How are you?");
+      expect(aiStreamText).toHaveBeenCalledWith(expect.objectContaining({ maxTokens: 100, maxRetries: 2 }));
+      expect(aiGenerateText).not.toHaveBeenCalled();
+    });
+
+    it("fails when the provider fails mid-reply, instead of passing off half a reply as whole", async () => {
+      streaming(["Hello"], new Error("502 upstream"));
+      await expect(
+        generateChat([{ role: "user", content: "hi" }], "openai/gpt-4o", { onText: () => undefined }),
+      ).rejects.toThrow("502 upstream");
+    });
   });
 });

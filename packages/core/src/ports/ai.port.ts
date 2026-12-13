@@ -65,6 +65,12 @@ export interface ChatMessage {
 export interface ChatOptions extends GenerateOptions {
   /** Maximum output tokens. When omitted, uses the AI SDK default. */
   maxTokens?: number;
+  /**
+   * Called with the whole reply written so far, each time it grows, so a caller can act on
+   * the first sentence before the last one exists. With failover the fallback starts its own
+   * reply: the text then no longer begins with what was passed before.
+   */
+  onText?: (soFar: string) => void;
 }
 
 /** Input for a single text-to-speech synthesis. */

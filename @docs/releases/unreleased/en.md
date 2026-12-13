@@ -195,3 +195,4 @@
 - Voice input hears you more clearly now, especially "s" and "sh" sounds and the endings of words.
 - In a live conversation the tutor no longer misses what you add while it is still thinking, and a word it mis-heard is quietly put right before it answers.
 - In the settings of a live conversation you can now pick how the tutor talks — formal, slang, street talk, funny, or a tone you describe yourself — and choose its voice after hearing a short sample of each.
+- The tutor in a live conversation now answers sooner: it starts speaking before the whole reply is ready, and hears you from your first word even when you begin answering over its last ones.

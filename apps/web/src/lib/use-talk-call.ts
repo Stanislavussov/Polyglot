@@ -28,6 +28,9 @@ const TICK_MS = 50;
 const BARGE_IN_MS = 1000;
 // Shorter than this is a breath or a click, not a turn worth a transcription.
 const MIN_TURN_SEC = 0.35;
+// An answer begun over the tutor's last words. Sound running longer than this under the tutor's
+// voice is noise or the tutor's own echo, and would be sent as a turn nobody said.
+const EARLY_ANSWER_MS = 3000;
 
 /**
  * One live call: the open mic, the learner's turns cut by pauses, the tutor's voice queue and
@@ -149,8 +152,17 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
 
   function afterTutor(): void {
     if (!replyDone || phase.value === "failed" || phase.value === "ending") return;
-    if (wrapUp) void end();
-    else listen();
+    if (wrapUp) {
+      void end();
+      return;
+    }
+    const since = vad.phase === "speech" ? vad.voiceSince : null;
+    if (since !== null && !pushToTalk.value && performance.now() - since < EARLY_ANSWER_MS) {
+      speakingSince = since;
+      phase.value = "speaking";
+    } else {
+      listen();
+    }
   }
   player.onIdle(afterTutor);
 

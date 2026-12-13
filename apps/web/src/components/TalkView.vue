@@ -29,6 +29,10 @@
       <p v-if="noticeText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ noticeText }}</p>
 
       <form class="card space-y-5" @submit.prevent="begin">
+        <div v-if="langOptions.length > 1">
+          <label for="talk-lang" class="sr-only">{{ t("web.talk.language") }}</label>
+          <AppSelect id="talk-lang" v-model="practiceLang" :options="langOptions" />
+        </div>
         <div class="flex flex-wrap items-center gap-3">
           <button type="submit" class="btn-primary" :disabled="history.limited">
             <Mic class="size-4" aria-hidden="true" />{{ t("web.talk.start") }}
@@ -68,10 +72,6 @@
     <BottomSheet :open="settingsOpen" @close="settingsOpen = false">
       <template #title>{{ t("web.talk.settings") }}</template>
       <div v-if="history" class="space-y-6">
-        <div v-if="langOptions.length > 1">
-          <label for="talk-lang" class="mb-2 block text-sm text-ink-muted">{{ t("web.talk.language") }}</label>
-          <AppSelect id="talk-lang" v-model="practiceLang" :options="langOptions" />
-        </div>
         <fieldset v-if="history.scenes.length > 0" class="space-y-2">
           <legend class="mb-2 text-sm text-ink-muted">{{ t("web.talk.sceneLegend") }}</legend>
           <div class="flex flex-wrap gap-2">
@@ -248,7 +248,6 @@ function chooseVoice(name: string): void {
 const choiceSummary = computed(() => {
   const toneText = tone.value === null ? null : typedTone.value || t(`web.talk.tone.${tone.value}`);
   return [
-    langOptions.value.length > 1 && practiceLang.value ? languageName(practiceLang.value) : null,
     scene.value ? sceneLabel(scene.value) : null,
     toneText,
     voicePickable.value && voice.value ? voiceName(voice.value) : null,
