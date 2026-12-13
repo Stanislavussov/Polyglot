@@ -91,6 +91,7 @@ const session: ConversationSession = {
   userId: 7,
   lang: "en",
   topic: "Films",
+  tone: null,
   voice: "eve",
   status: "live",
   speechSec: 0,
@@ -105,11 +106,21 @@ interface AiScript {
   turnEnd?: { complete: boolean; reason: string } | Error;
   issues?: { fragment: string; correction: string }[];
   reply?: string;
+  /** What the second look returns; by default the transcript unchanged. */
+  repaired?: string | Error;
+}
+
+function transcriptIn(prompt: string): string {
+  return prompt.split('"""').at(-2)?.trim() ?? "";
 }
 
 function setup(script: AiScript = {}) {
   const repos = memoryRepos();
   const generateObject = vi.fn(async (prompt: string) => {
+    if (prompt.includes("speech recogniser")) {
+      if (script.repaired instanceof Error) throw script.repaired;
+      return { text: script.repaired ?? transcriptIn(prompt) };
+    }
     if (prompt.includes("finished their turn")) {
       if (script.turnEnd instanceof Error) throw script.turnEnd;
       return script.turnEnd ?? { complete: true, reason: "complete" };
@@ -206,6 +217,69 @@ describe("takeLearnerTurn", () => {
     ]);
     expect(vi.mocked(t.ai.transcribe).mock.calls[2]?.[0]).toMatchObject({ language: "en" });
     expect(t.events[0]).toMatchObject({ type: "heard", text: "Hello." });
+  });
+
+  it("repairs a mis-heard word with the tutor's question in view, and everything after works on the repair", async () => {
+    const t = setup({ heard: "I like to eat steak with rise.", repaired: "I like to eat steak with rice." });
+    await t.repos.conversations.appendTurn({ sessionId: "s1", role: "assistant", text: "What do you like to eat?" });
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+
+    const prompts = vi.mocked(t.ai.generateObject).mock.calls.map(([prompt]) => prompt);
+    const repair = prompts.find((prompt) => prompt.includes("speech recogniser"));
+    expect(repair).toContain("What do you like to eat?");
+    expect(vi.mocked(t.ai.generateObject).mock.calls[0]?.[2]).toBe(DEFAULT_CONVERSATION_CONFIG.repairModelId);
+    expect(t.events[0]).toMatchObject({ type: "heard", text: "I like to eat steak with rice." });
+    expect(t.repos.turns[1]?.text).toBe("I like to eat steak with rice.");
+    expect(prompts.find((prompt) => prompt.includes("Find their real mistakes"))).toContain(
+      "I like to eat steak with rice.",
+    );
+  });
+
+  it("shows the repair model the part of the turn already heard, and repairs only the new part", async () => {
+    const t = setup({ heard: "When I was a child", turnEnd: { complete: false, reason: "unfinished_structure" } });
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    vi.mocked(t.ai.transcribe).mockResolvedValue({
+      text: "I leaved in Kyiv.",
+      seconds: 1,
+      costUsd: null,
+      generationId: null,
+    });
+    await takeLearnerTurn(t.deps, t.ctx, { ...audio, merge: true }, t.emit);
+
+    const repair = vi
+      .mocked(t.ai.generateObject)
+      .mock.calls.map(([prompt]) => prompt)
+      .filter((prompt) => prompt.includes("speech recogniser"))
+      .at(-1);
+    expect(repair).toContain("When I was a child");
+    expect(transcriptIn(repair ?? "")).toBe("I leaved in Kyiv.");
+  });
+
+  it.each([
+    ["fails", new Error("repair model down")],
+    ["re-tells the sentence", "Yesterday I went to the cinema with all of my best friends."],
+  ])("keeps what was heard when the repair model %s", async (_name, repaired) => {
+    const t = setup({ repaired });
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    expect(t.events[0]).toMatchObject({ type: "heard", text: "Yesterday I go to the cinema." });
+    expect(t.events.some((e) => e.type === "say")).toBe(true);
+  });
+
+  it("takes the transcript as it is when no repair model is set", async () => {
+    const t = setup({ repaired: "Something else." });
+    t.ctx.config = { ...DEFAULT_CONVERSATION_CONFIG, repairModelId: "" };
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+
+    expect(t.events[0]).toMatchObject({ type: "heard", text: "Yesterday I go to the cinema." });
+    const prompts = vi.mocked(t.ai.generateObject).mock.calls.map(([prompt]) => prompt);
+    expect(prompts.some((prompt) => prompt.includes("speech recogniser"))).toBe(false);
+  });
+
+  it("hears silence when the transcriber only repeats its own hint", async () => {
+    const t = setup({ heard: "Transcribe exactly what the speaker says, word for word." });
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    expect(t.events).toEqual([{ type: "wait", reason: "silence" }]);
+    expect(t.ai.generateObject).not.toHaveBeenCalled();
   });
 
   it("hears each language with the transcriber picked for it", async () => {

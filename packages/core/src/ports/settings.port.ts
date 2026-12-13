@@ -150,6 +150,11 @@ export interface ConversationConfig {
   chatModelId: string;
   /** End-of-turn check and the live mistake check: cheap and fast. */
   checkModelId: string;
+  /**
+   * Reads each transcript against the tutor's question and repairs mis-heard words before
+   * anything else sees it. It runs ahead of the reply, so it must be fast. Empty = off.
+   */
+  repairModelId: string;
   /** Post-call review: runs once per conversation, so it may be the stronger model. Empty = chatModelId. */
   reviewModelId: string;
   ttsModelId: string;

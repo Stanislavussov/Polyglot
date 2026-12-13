@@ -3,12 +3,13 @@
 Picks the models for the live conversation by measurement, not by brand. Everything goes through
 OpenRouter with the usual `OPENROUTER_API_KEY` from `.env`. No request is made until you run it.
 
-Three checks, each optional:
+Four checks, each optional:
 
 | Flag | Check | What decides |
 |---|---|---|
 | `--tts model@voice,...` | The tutor's voice on 3 lines × 11 languages, plus Russian and Ukrainian homographs (за́мок/замо́к, му́ка/мука́, а́тлас/атла́с) with and without stress marks | Blind ratings in `listen.html`, latency, price |
 | `--stt model,...` | 17 learner sentences with real mistakes, read aloud by `--speaker` (or the first `--tts` voice), then transcribed | **Tidied** must be 0: a transcriber that writes "I went" for "I go" hides the mistake |
+| `--repair model,...` | Every transcript of the STT check, read once more by the conversation's second look | **Erased** must be 0: a mistake the transcriber kept and the repair corrected away |
 | `--turn model,...` | 40 utterances, finished or stopped mid-thought, through the same rule + model check production will use | **Cut-offs** must be 0: answering while the learner is still thinking |
 
 ```bash
@@ -16,6 +17,7 @@ pnpm voice:benchmark -- \
   --tts elevenlabs/eleven-v4-turbo@<voice>,google/gemini-3.1-flash-tts-preview@<voice>,x-ai/grok-voice-tts-1.0@eve \
   --tts-price elevenlabs/eleven-v4-turbo=40 \
   --stt openai/whisper-large-v3 --stt-prompt \
+  --repair google/gemini-3.1-flash-lite \
   --turn google/gemini-3.1-flash-lite
 ```
 

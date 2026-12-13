@@ -46,6 +46,7 @@ This is speech, transcribed by a machine:
 - Ignore punctuation, capital letters and spelling: the transcriber wrote them, not the learner.
 - Ignore hesitations, fillers ("um", "э-э"), repetitions and self-corrections ("I go— I went").
 - Ignore style and anything a native speaker would also say in casual speech.
+- Ignore a word the machine plainly mis-heard: a word that makes no sense here but sounds like one that does is the machine's slip, not the learner's.
 - Report only what is wrong: grammar, word choice, prepositions, articles, word order, agreement, tense.
 
 For each mistake (at most ${MAX_ORAL_ISSUES}, the most important first):

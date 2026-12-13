@@ -91,6 +91,7 @@ export function createSettingsStub(): ServiceContainer["settings"] {
       sttModelId: "openai/whisper-large-v3",
       chatModelId: "",
       checkModelId: "google/gemini-3.1-flash-lite",
+      repairModelId: "",
       reviewModelId: "",
       ttsModelId: "x-ai/grok-voice-tts-1.0",
       voices: ["eve"],

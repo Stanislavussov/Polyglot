@@ -17,6 +17,7 @@ function toSession(row: SessionRow): ConversationSession {
     userId: row.userId,
     lang: row.lang,
     topic: row.topic,
+    tone: row.tone,
     voice: row.voice,
     status: row.status,
     speechSec: row.speechSeconds,
@@ -35,7 +36,7 @@ export const conversationRepository: ConversationRepository = {
   async createSession(input) {
     const [row] = await getDb()
       .insert(conversationSessions)
-      .values({ userId: input.userId, lang: input.lang, topic: input.topic, voice: input.voice })
+      .values({ userId: input.userId, lang: input.lang, topic: input.topic, tone: input.tone, voice: input.voice })
       .returning();
     if (!row) throw new Error("conversation session insert returned no row");
     return toSession(row);

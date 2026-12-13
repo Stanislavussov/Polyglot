@@ -19,9 +19,33 @@ export function loudness(samples: Float32Array): number {
   return Math.min(1, Math.sqrt(Math.sqrt(sum / samples.length)) * 1.6);
 }
 
+// Everything above this would fold back below 8 kHz at the 16 kHz rate.
+const CUTOFF_HZ = 7_000;
+// Filter reach, in output samples each side: wide enough to be flat to ~6 kHz and silent by 8 kHz.
+const REACH = 12;
+// A 44.1 kHz microphone puts output samples between input ones; this many offsets are precomputed.
+const PHASES = 32;
+
+/** Low-pass weights for an output sample sitting `offset` (0–1) past an input sample; they sum to 1. */
+function kernel(ratio: number, from: number, offset: number): Float32Array {
+  const half = Math.ceil(REACH * ratio);
+  const weights = new Float32Array(half * 2);
+  let sum = 0;
+  for (let k = 0; k < weights.length; k++) {
+    const distance = k - half + 1 - offset;
+    const x = (2 * CUTOFF_HZ * distance) / from;
+    const sinc = x === 0 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x);
+    const weight = sinc * 0.5 * (1 + Math.cos((Math.PI * distance) / (REACH * ratio)));
+    weights[k] = Math.abs(distance) < REACH * ratio ? weight : 0;
+    sum += weights[k] ?? 0;
+  }
+  return weights.map((weight) => weight / sum);
+}
+
 /**
- * Averages each output sample over the input samples it stands for: picking one in three let
- * hiss above 8 kHz fold back into the voice band, which the transcriber hears as noise.
+ * Brings the microphone's rate down to 16 kHz through a real low-pass filter. Averaging
+ * neighbouring samples let half of the 8–12 kHz hiss of "s" and "sh" fold onto 4–8 kHz, where
+ * the transcriber tells consonants and word endings apart.
  */
 export function downsample(chunks: Float32Array[], from: number): Int16Array {
   const all = new Float32Array(chunks.reduce((sum, c) => sum + c.length, 0));
@@ -30,15 +54,32 @@ export function downsample(chunks: Float32Array[], from: number): Int16Array {
     all.set(chunk, at);
     at += chunk.length;
   }
+  const toInt16 = (value: number) => {
+    const sample = Math.max(-1, Math.min(1, value));
+    return sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+  };
+  // A microphone already at 16 kHz or below (some Bluetooth headsets) has nothing to filter out.
+  if (from <= TARGET_RATE) return Int16Array.from(all, toInt16);
+
   const ratio = from / TARGET_RATE;
+  const half = Math.ceil(REACH * ratio);
+  const kernels = Array.from({ length: PHASES }, (_, phase) => kernel(ratio, from, phase / PHASES));
   const out = new Int16Array(Math.floor(all.length / ratio));
   for (let i = 0; i < out.length; i++) {
-    const start = Math.floor(i * ratio);
-    const end = Math.max(start + 1, Math.min(all.length, Math.floor((i + 1) * ratio)));
+    const centre = (i + 0.5) * ratio - 0.5;
+    let base = Math.floor(centre);
+    let phase = Math.round((centre - base) * PHASES);
+    if (phase === PHASES) {
+      phase = 0;
+      base += 1;
+    }
+    const weights = kernels[phase] ?? new Float32Array(0);
+    const first = base - half + 1;
     let sum = 0;
-    for (let j = start; j < end; j++) sum += all[j] ?? 0;
-    const sample = Math.max(-1, Math.min(1, sum / (end - start)));
-    out[i] = sample < 0 ? sample * 0x8000 : sample * 0x7fff;
+    for (let k = Math.max(0, -first); k < weights.length && first + k < all.length; k++) {
+      sum += (all[first + k] ?? 0) * (weights[k] ?? 0);
+    }
+    out[i] = toInt16(sum);
   }
   return out;
 }

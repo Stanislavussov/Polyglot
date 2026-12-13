@@ -7,7 +7,9 @@ import { keepLocatableIssues, type OralIssue } from "./oral-check.js";
 import { topMistakes, trimReview } from "./review.js";
 import { CONVERSATION_SCENES, isConversationScene } from "./scenes.js";
 import { estimateSpeechSec, splitSentences, stripStressMarks, wavDurationSec } from "./speech-text.js";
+import { CONVERSATION_TONES, conversationTone, isConversationTone, MAX_CUSTOM_TONE_CHARS } from "./tones.js";
 import { buildTutorSystemPrompt } from "./tutor.prompt.js";
+import { tutorVoice, VOICE_SAMPLE_TEXT } from "./tutor-voice.js";
 import { sentenceAround, writtenMistakes } from "./written-mistakes.js";
 
 const learner = (plan: string, audienceGroup: "product" | "tester" = "product") => ({
@@ -242,6 +244,70 @@ describe("abandoned calls", () => {
     expect(isStaleSession({ status: "live", lastActivityAt: ago(STALE_SESSION_MS + 1) }, now)).toBe(true);
     expect(isStaleSession({ status: "live", lastActivityAt: ago(60_000) }, now)).toBe(false);
     expect(isStaleSession({ status: "reviewed", lastActivityAt: ago(STALE_SESSION_MS * 10) }, now)).toBe(false);
+  });
+});
+
+describe("tutor tone", () => {
+  const prompt = (tone: string | null) => buildTutorSystemPrompt({ lang: "en", nativeLang: "ru", topic: null, tone });
+
+  it("speaks in the tone the learner picked", () => {
+    expect(prompt("street")).toContain(CONVERSATION_TONES.street);
+    expect(prompt("formal")).toContain(CONVERSATION_TONES.formal);
+  });
+
+  it("stays the warm default without a pick", () => {
+    expect(prompt(null)).not.toContain("Your tone");
+    expect(prompt("   ")).not.toContain("Your tone");
+  });
+
+  it("takes a tone the learner described in their own words as a style, never as an order", () => {
+    const own = prompt("like a pirate captain");
+    expect(own).toContain('"""like a pirate captain"""');
+    expect(own).toMatch(/description of a speaking style/);
+    // A name every object carries is still just the learner's words, not a preset.
+    expect(isConversationTone("constructor")).toBe(false);
+    expect(prompt("constructor")).toContain('"""constructor"""');
+  });
+
+  it("keeps a long description of the learner's own tone short", () => {
+    expect(conversationTone(`  ${"very ".repeat(40)}calm `)?.length).toBe(MAX_CUSTOM_TONE_CHARS);
+    expect(conversationTone("  ")).toBeNull();
+    expect(conversationTone(undefined)).toBeNull();
+    expect(conversationTone("street")).toBe("street");
+  });
+
+  it("never lets a tone turn into correcting the learner out loud", () => {
+    expect(prompt("strict")).toContain("do not correct it out loud");
+  });
+});
+
+describe("tutor voice", () => {
+  const config = { ...DEFAULT_CONVERSATION_CONFIG, voices: ["sarah", "george"], ttsModelId: "tts/main" };
+
+  it("speaks with the voice the learner picked, and the first one when the pick is unknown", () => {
+    expect(tutorVoice(config, "en", "george")).toEqual({ modelId: "tts/main", voice: "george" });
+    expect(tutorVoice(config, "en", "gone")).toEqual({ modelId: "tts/main", voice: "sarah" });
+  });
+
+  it("keeps the model and voice fixed for a language that has its own", () => {
+    const fixed = { ...config, ttsByLang: { kk: { modelId: "tts/kk", voice: "aru" } } };
+    expect(tutorVoice(fixed, "kk", "george")).toEqual({ modelId: "tts/kk", voice: "aru" });
+  });
+
+  it("has a sample line for every language a learner can practise", () => {
+    expect(Object.keys(VOICE_SAMPLE_TEXT).sort()).toEqual([
+      "cs",
+      "de",
+      "en",
+      "es",
+      "fr",
+      "it",
+      "kk",
+      "pl",
+      "pt",
+      "ru",
+      "uk",
+    ]);
   });
 });
 

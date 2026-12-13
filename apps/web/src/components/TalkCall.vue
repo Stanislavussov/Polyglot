@@ -63,6 +63,8 @@ const props = defineProps<{
   timing: CallTiming;
   lang?: string;
   topic: string | null;
+  tone: string | null;
+  voice?: string;
   showMistakes: boolean;
 }>();
 const emit = defineEmits<{ review: [detail: TalkDetail]; close: []; openHistory: []; micDenied: [] }>();
@@ -120,6 +122,8 @@ onMounted(async () => {
   try {
     await call.start({
       topic: props.topic,
+      tone: props.tone,
+      ...(props.voice ? { voice: props.voice } : {}),
       ...(props.lang ? { lang: props.lang } : {}),
     });
   } catch {

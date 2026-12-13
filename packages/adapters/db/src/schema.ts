@@ -753,6 +753,7 @@ export const conversationSessions = pgTable(
       .notNull(),
     lang: text("lang").notNull(),
     topic: text("topic"),
+    tone: text("tone"),
     voice: text("voice").notNull(),
     status: text("status").$type<ConversationStatus>().notNull().default("live"),
     speechSeconds: real("speech_seconds").notNull().default(0),

@@ -18,6 +18,8 @@ export interface VoiceBenchmarkDeps {
   speak(text: string, voice: VoiceRef): Promise<Uint8Array>;
   transcribe(audio: Uint8Array, model: string, lang: string, prompt?: string): Promise<string>;
   classifyTurnEnd(prompt: string, model: string): Promise<TurnEndVerdict>;
+  /** The production second look: what the conversation would keep of this transcript. */
+  repair(transcript: string, model: string, lang: string): Promise<string>;
   saveAudio(fileName: string, bytes: Uint8Array): Promise<void>;
   now(): number;
 }
@@ -31,6 +33,8 @@ export interface VoiceBenchmarkPlan {
   sttWithPrompt: boolean;
   verbatimPrompt: string;
   turnEnd: readonly string[];
+  /** Models for the second look, run over every transcript the STT check produced. */
+  repair: readonly string[];
   ttsCases: readonly TtsCase[];
   sttCases: readonly SttCase[];
   turnEndCases: readonly TurnEndCase[];
@@ -58,6 +62,19 @@ export interface SttResult {
   prompted: boolean;
   transcript: string;
   outcome: MistakeOutcome | "error";
+  latencyMs: number;
+  error?: string;
+}
+
+export interface RepairResult {
+  caseId: string;
+  lang: string;
+  model: string;
+  sttModel: string;
+  heard: string;
+  transcript: string;
+  before: MistakeOutcome;
+  after: MistakeOutcome | "error";
   latencyMs: number;
   error?: string;
 }
@@ -90,6 +107,11 @@ export interface VoiceBenchmarkReport {
       failed: number;
       p50: number;
     }[];
+  };
+  repair: {
+    results: RepairResult[];
+    /** erased: a kept mistake the second look corrected away. recovered: a mis-heard one it brought back. */
+    summary: { model: string; total: number; erased: number; recovered: number; failed: number; p50: number }[];
   };
   turnEnd: {
     results: TurnEndResult[];
@@ -174,6 +196,52 @@ async function runStt(plan: VoiceBenchmarkPlan, deps: VoiceBenchmarkDeps, speake
     }
   }
   return results;
+}
+
+async function runRepair(
+  plan: VoiceBenchmarkPlan,
+  deps: VoiceBenchmarkDeps,
+  heard: readonly SttResult[],
+): Promise<RepairResult[]> {
+  const results: RepairResult[] = [];
+  for (const stt of heard) {
+    const sttCase = plan.sttCases.find((c) => c.id === stt.caseId);
+    if (!sttCase || stt.outcome === "error") continue;
+    for (const model of plan.repair) {
+      const base = {
+        caseId: stt.caseId,
+        lang: stt.lang,
+        model,
+        sttModel: stt.model,
+        heard: stt.transcript,
+        before: stt.outcome,
+      };
+      try {
+        const { value, ms } = await timed(deps, () => deps.repair(stt.transcript, model, stt.lang));
+        results.push({ ...base, transcript: value, after: scoreMistake(value, sttCase), latencyMs: ms });
+      } catch (error) {
+        results.push({ ...base, transcript: "", after: "error", latencyMs: 0, error: message(error) });
+      }
+    }
+  }
+  return results;
+}
+
+function summarizeRepair(models: readonly string[], results: readonly RepairResult[]) {
+  return models.map((model) => {
+    const mine = results.filter((r) => r.model === model);
+    return {
+      model,
+      total: mine.length,
+      erased: mine.filter((r) => r.before === "kept" && r.after === "tidied").length,
+      recovered: mine.filter((r) => r.before !== "kept" && r.after === "kept").length,
+      failed: mine.filter((r) => r.after === "error").length,
+      p50: percentile(
+        mine.filter((r) => r.after !== "error").map((r) => r.latencyMs),
+        50,
+      ),
+    };
+  });
 }
 
 function sttBase(sttCase: SttCase, model: string, prompted: boolean) {
@@ -263,12 +331,14 @@ export async function runVoiceBenchmark(
   const speaker = plan.speaker ?? plan.tts[0] ?? null;
   if (plan.stt.length > 0 && !speaker) throw new Error("STT needs a speaker voice: pass --speaker or --tts.");
   const sttResults = plan.stt.length > 0 && speaker ? await runStt(plan, deps, speaker) : [];
+  const repairResults = plan.repair.length > 0 ? await runRepair(plan, deps, sttResults) : [];
   const turnResults = plan.turnEnd.length > 0 ? await runTurnEnd(plan, deps) : [];
   return {
     schemaVersion: 1,
     createdAt: new Date(deps.now()).toISOString(),
     tts: { voices: [...plan.tts], clips, latency: summarizeTts(plan.tts, clips) },
     stt: { speaker: plan.stt.length > 0 ? speaker : null, results: sttResults, summary: summarizeStt(sttResults) },
+    repair: { results: repairResults, summary: summarizeRepair(plan.repair, repairResults) },
     turnEnd: { results: turnResults, summary: summarizeTurnEnd(plan.turnEnd, turnResults) },
   };
 }

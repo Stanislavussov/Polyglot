@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateObject, generateSpeech, transcribeAudio } from "@polyglot/adapter-ai";
-import { turnEndSchema } from "@polyglot/core";
+import { acceptRepair, buildTranscriptRepairPrompt, transcriptRepairSchema, turnEndSchema } from "@polyglot/core";
 import { config } from "dotenv";
 import { STT_CASES, TTS_CASES, TURN_END_CASES, VERBATIM_PROMPT } from "./cases.js";
 import { renderListeningPage, renderMarkdownReport, type TtsPrices } from "./report.js";
@@ -18,6 +18,7 @@ export interface CliOptions {
   stt: string[];
   sttWithPrompt: boolean;
   turnEnd: string[];
+  repair: string[];
   langs: string[] | null;
   prices: TtsPrices;
   outputDir: string;
@@ -58,6 +59,10 @@ export function parseCliOptions(args: readonly string[], now: Date): CliOptions 
   const tts = list(argumentValue(args, "--tts")).map(parseVoice);
   const stt = list(argumentValue(args, "--stt"));
   const turnEnd = list(argumentValue(args, "--turn"));
+  const repair = list(argumentValue(args, "--repair"));
+  if (repair.length > 0 && stt.length === 0) {
+    throw new Error("--repair reads the transcripts of the STT check: pass --stt as well.");
+  }
   if (tts.length + stt.length + turnEnd.length === 0) {
     throw new Error(
       "Nothing to run. Pass at least one of --tts <model@voice,...>, --stt <model,...>, --turn <model,...>.",
@@ -78,6 +83,7 @@ export function parseCliOptions(args: readonly string[], now: Date): CliOptions 
     stt,
     sttWithPrompt: args.includes("--stt-prompt"),
     turnEnd,
+    repair,
     langs: langs.length > 0 ? langs : null,
     prices: parsePrices(argumentValue(args, "--tts-price")),
     outputDir: resolve(argumentValue(args, "--output") ?? join(REPOSITORY_ROOT, "voice-benchmark-out", stamp)),
@@ -99,6 +105,7 @@ async function main(): Promise<void> {
       sttWithPrompt: options.sttWithPrompt,
       verbatimPrompt: VERBATIM_PROMPT,
       turnEnd: options.turnEnd,
+      repair: options.repair,
       ttsCases: inLangs(TTS_CASES),
       sttCases: inLangs(STT_CASES),
       turnEndCases: inLangs(TURN_END_CASES),
@@ -118,6 +125,16 @@ async function main(): Promise<void> {
         ).text,
       classifyTurnEnd: (prompt, model) =>
         generateObject(prompt, turnEndSchema, model, { maxTokens: 80, temperature: 0 }),
+      repair: async (transcript, model, lang) => {
+        // The fixtures carry no learner profile; any native language other than the spoken one will do.
+        const prompt = buildTranscriptRepairPrompt({
+          heard: transcript,
+          lang,
+          nativeLang: lang === "ru" ? "en" : "ru",
+        });
+        const result = await generateObject(prompt, transcriptRepairSchema, model, { temperature: 0 });
+        return acceptRepair(transcript, result.text);
+      },
       saveAudio: (fileName, bytes) => writeFile(join(audioDir, fileName), bytes),
       now: () => Date.now(),
     },

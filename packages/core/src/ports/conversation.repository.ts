@@ -24,6 +24,8 @@ export interface ConversationSession {
   userId: number;
   lang: string;
   topic: string | null;
+  /** A CONVERSATION_TONES id, the learner's own description, or null for the default tone. */
+  tone: string | null;
   voice: string;
   status: ConversationStatus;
   speechSec: number;
@@ -58,6 +60,7 @@ export interface ConversationRepository {
     userId: number;
     lang: string;
     topic: string | null;
+    tone: string | null;
     voice: string;
   }): Promise<ConversationSession>;
   /** Null when the session does not exist or belongs to someone else. */

@@ -1,3 +1,4 @@
+import { logEvent } from "../../observability/events.js";
 import type { AIPort, ChatMessage } from "../../ports/ai.port.js";
 import type {
   ConversationRepository,
@@ -12,8 +13,10 @@ import { shouldWrapUp } from "./minutes.js";
 import { buildOralCheckPrompt, keepLocatableIssues, type OralIssue, oralCheckSchema } from "./oral-check.js";
 import { buildConversationReviewPrompt, conversationReviewSchema, trimReview } from "./review.js";
 import { estimateSpeechSec, splitSentences, stripStressMarks } from "./speech-text.js";
+import { acceptRepair, buildTranscriptRepairPrompt, isHintEcho, transcriptRepairSchema } from "./transcript-repair.js";
 import { buildTurnEndPrompt, plainlyUnfinished, type TurnEndReason, turnEndSchema } from "./turn-end.js";
 import { buildTutorSystemPrompt, HELP_CUE, OPENING_CUE, WRAP_UP_CUE } from "./tutor.prompt.js";
+import { tutorVoice } from "./tutor-voice.js";
 
 /** The hint every transcription carries: a tidied transcript hides exactly what the tutor must show. */
 export const VERBATIM_TRANSCRIPTION_PROMPT =
@@ -24,6 +27,8 @@ const HISTORY_TURNS = 24;
 const REPLY_MAX_TOKENS = 220;
 const REPLY_BUDGET_MS = 15_000;
 const CHECK_BUDGET_MS = 8_000;
+// The second look sits in front of everything the learner waits for, so it gets little time.
+const REPAIR_BUDGET_MS = 2_500;
 const REVIEW_BUDGET_MS = 30_000;
 const CHECK_GRACE_MS = 1_500;
 
@@ -99,6 +104,7 @@ async function chatMessages(deps: ConversationDeps, ctx: ConversationContext, cu
     nativeLang: ctx.nativeLang,
     ...(ctx.level ? { level: ctx.level } : {}),
     topic: ctx.session.topic,
+    tone: ctx.session.tone,
   });
   return [
     { role: "system", content: system },
@@ -120,18 +126,10 @@ async function generateReply(deps: ConversationDeps, ctx: ConversationContext, c
   ).trim();
 }
 
-function tutorVoice(config: ConversationConfig, session: ConversationSession): { modelId: string; voice: string } {
-  const forLang = config.ttsByLang[session.lang];
-  if (forLang) return forLang;
-  // A call opened before the voice list changed still names the old voice, which the new model rejects.
-  const voice = config.voices.includes(session.voice) ? session.voice : (config.voices[0] ?? session.voice);
-  return { modelId: config.ttsModelId, voice };
-}
-
 /** Voices each sentence as soon as it is ready, in order; a failed sentence still shows as text. */
 async function speak(deps: ConversationDeps, ctx: ConversationContext, turnId: number, text: string, emit: Emit) {
   const { config } = ctx;
-  const chosen = tutorVoice(config, ctx.session);
+  const chosen = tutorVoice(config, ctx.session.lang, ctx.session.voice);
   const voiced = (sentence: string, modelId: string, as: string) =>
     deps.ai
       .generateSpeech({
@@ -268,13 +266,17 @@ function start(deps: ConversationDeps, ctx: ConversationContext, text: string, s
   return { reply, check };
 }
 
+function lastTutorLine(turns: readonly ConversationTurn[]): string | undefined {
+  return [...turns].reverse().find((t) => t.role === "assistant")?.text;
+}
+
 async function modelSaysFinished(
   deps: ConversationDeps,
   ctx: ConversationContext,
   text: string,
   turns: ConversationTurn[],
 ) {
-  const tutorLine = [...turns].reverse().find((t) => t.role === "assistant")?.text;
+  const tutorLine = lastTutorLine(turns);
   try {
     const verdict = await deps.ai.generateObject(
       buildTurnEndPrompt({ utterance: text, lang: ctx.session.lang, ...(tutorLine ? { tutorLine } : {}) }),
@@ -299,7 +301,8 @@ async function transcribe(deps: ConversationDeps, ctx: ConversationContext, audi
     userId: ctx.userId,
   };
   try {
-    return (await deps.ai.transcribe({ ...request, prompt: VERBATIM_TRANSCRIPTION_PROMPT })).text.trim();
+    const text = (await deps.ai.transcribe({ ...request, prompt: VERBATIM_TRANSCRIPTION_PROMPT })).text.trim();
+    return isHintEcho(text, VERBATIM_TRANSCRIPTION_PROMPT) ? "" : text;
   } catch {
     // Not every transcriber on OpenRouter takes a prompt; a plain transcript beats a dead call.
   }
@@ -315,6 +318,43 @@ async function transcribe(deps: ConversationDeps, ctx: ConversationContext, audi
 }
 
 /**
+ * A second model reads the transcript against the tutor's question and repairs mis-heard words
+ * (acceptRepair refuses anything bigger). Any failure leaves the transcript as heard.
+ */
+async function repairTranscript(
+  deps: ConversationDeps,
+  ctx: ConversationContext,
+  heard: string,
+  context: { tutorLine?: string; soFar?: string },
+): Promise<string> {
+  const modelId = ctx.config.repairModelId.trim();
+  if (!modelId || !heard) return heard;
+  const startedAt = Date.now();
+  const outcome = (name: "kept" | "repaired" | "refused" | "failed") =>
+    logEvent("conversation.transcript_repair", { outcome: name, lang: ctx.session.lang, ms: Date.now() - startedAt });
+  try {
+    const result = await deps.ai.generateObject(
+      buildTranscriptRepairPrompt({
+        heard,
+        lang: ctx.session.lang,
+        nativeLang: ctx.nativeLang,
+        ...(context.tutorLine ? { tutorLine: context.tutorLine } : {}),
+        ...(context.soFar ? { soFar: context.soFar } : {}),
+      }),
+      transcriptRepairSchema,
+      modelId,
+      { userId: ctx.userId, budgetMs: REPAIR_BUDGET_MS, temperature: 0 },
+    );
+    const text = acceptRepair(heard, result.text);
+    outcome(text !== heard ? "repaired" : result.text.trim() === heard ? "kept" : "refused");
+    return text;
+  } catch {
+    outcome("failed");
+    return heard;
+  }
+}
+
+/**
  * One chunk of learner speech: transcribe it, add it to their turn, and either wait for the
  * rest of the thought or answer. Learner seconds are metered whether or not the tutor answers.
  */
@@ -324,19 +364,25 @@ export async function takeLearnerTurn(
   input: LearnerAudio,
   emit: Emit,
 ): Promise<void> {
-  const heard = await transcribe(deps, ctx, input.audio);
+  const raw = await transcribe(deps, ctx, input.audio);
   const spentSec = Math.ceil(input.durationSec);
 
   let turns = await deps.conversations.getTurns(ctx.session.id);
+  // The tutor's line the learner talked over is dropped: they never heard it out.
+  const talkedOver = input.merge ? turns.at(-1) : undefined;
+  if (talkedOver?.role === "assistant") {
+    await deps.conversations.deleteTurn(talkedOver.id);
+    turns = turns.slice(0, -1);
+  }
+  const previous = input.merge ? turns.at(-1) : undefined;
+  const tutorLine = lastTutorLine(turns);
+  const heard = await repairTranscript(deps, ctx, raw, {
+    ...(tutorLine ? { tutorLine } : {}),
+    ...(previous?.role === "user" ? { soFar: previous.text } : {}),
+  });
+
   let turn: ConversationTurn | undefined;
   if (input.merge) {
-    // The tutor's line the learner talked over is dropped: they never heard it out.
-    const last = turns.at(-1);
-    if (last?.role === "assistant") {
-      await deps.conversations.deleteTurn(last.id);
-      turns = turns.slice(0, -1);
-    }
-    const previous = turns.at(-1);
     if (previous?.role === "user") {
       const text = heard ? `${previous.text} ${heard}` : previous.text;
       await deps.conversations.updateTurnText(previous.id, text);

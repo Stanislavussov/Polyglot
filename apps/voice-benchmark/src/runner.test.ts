@@ -23,6 +23,7 @@ function plan(overrides: Partial<VoiceBenchmarkPlan> = {}): VoiceBenchmarkPlan {
     sttWithPrompt: true,
     verbatimPrompt: "keep mistakes",
     turnEnd: ["lite"],
+    repair: [],
     ttsCases,
     sttCases,
     turnEndCases,
@@ -43,6 +44,8 @@ function deps(overrides: Partial<VoiceBenchmarkDeps> = {}): VoiceBenchmarkDeps &
     ),
     // Cuts the learner off on the subordinate clause — the failure the report must surface.
     classifyTurnEnd: vi.fn(async () => ({ complete: true, reason: "complete" as const })),
+    // A second look that "helpfully" fixes the learner's grammar: the failure the report must surface.
+    repair: vi.fn(async (transcript: string) => transcript.replace("I go", "I went")),
     saveAudio: vi.fn(async (fileName: string) => {
       saved.push(fileName);
     }),
@@ -76,6 +79,36 @@ describe("runVoiceBenchmark", () => {
       expect.objectContaining({ model: "whisper", prompted: false, kept: 0, tidied: 1 }),
       expect.objectContaining({ model: "whisper", prompted: true, kept: 1, tidied: 0 }),
     ]);
+  });
+
+  it("runs the second look over every transcript and counts the mistakes it erased", async () => {
+    const d = deps();
+    const report = await runVoiceBenchmark(plan({ repair: ["fixer"] }), d);
+
+    expect(d.repair).toHaveBeenCalledWith("Yesterday I go home.", "fixer", "en");
+    expect(report.repair.summary).toEqual([
+      expect.objectContaining({ model: "fixer", total: 2, erased: 1, recovered: 0, failed: 0 }),
+    ]);
+    expect(report.repair.results.find((r) => r.before === "kept")).toMatchObject({
+      after: "tidied",
+      transcript: "Yesterday I went home.",
+    });
+  });
+
+  it("counts a mis-heard mistake the second look brought back", async () => {
+    const d = deps({
+      transcribe: vi.fn(async () => "Yesterday eye go home."),
+      repair: vi.fn(async () => "Yesterday I go home."),
+    });
+    const report = await runVoiceBenchmark(plan({ repair: ["fixer"], sttWithPrompt: false }), d);
+    expect(report.repair.summary[0]).toMatchObject({ total: 1, erased: 0, recovered: 1 });
+  });
+
+  it("skips the second look when no repair model is named", async () => {
+    const d = deps();
+    const report = await runVoiceBenchmark(plan(), d);
+    expect(d.repair).not.toHaveBeenCalled();
+    expect(report.repair.results).toEqual([]);
   });
 
   it("answers plainly unfinished turns by rule and counts the model's early answers as cut-offs", async () => {
@@ -117,6 +150,13 @@ describe("reports", () => {
     expect(md).toContain("| google/tts | 250 ms | 250 ms | 0 | — |");
     expect(md).toContain("| whisper | no | 0/1 (0%) | 1 |");
     expect(md).toContain("lite · subordinate: expected unfinished");
+    expect(md).not.toContain("Second look");
+  });
+
+  it("flags a second look that erased a mistake", async () => {
+    const md = renderMarkdownReport(await runVoiceBenchmark(plan({ repair: ["fixer"] }), deps()), {});
+    expect(md).toContain("| fixer | 2 | 1 | 0 | 0 | 250 ms |");
+    expect(md).toContain("| en-tense | fixer | kept → tidied | Yesterday I go home. → Yesterday I went home. |");
   });
 
   it("renders a listening page that hides the model until revealed and escapes the text", async () => {

@@ -14,6 +14,8 @@ describe("parseCliOptions", () => {
         "--stt-prompt",
         "--turn",
         "google/gemini-3.1-flash-lite",
+        "--repair",
+        "google/gemini-3.1-flash-lite",
         "--langs",
         "ru,uk",
         "--tts-price",
@@ -32,6 +34,7 @@ describe("parseCliOptions", () => {
       stt: ["openai/whisper-large-v3"],
       sttWithPrompt: true,
       turnEnd: ["google/gemini-3.1-flash-lite"],
+      repair: ["google/gemini-3.1-flash-lite"],
       langs: ["ru", "uk"],
       prices: { "elevenlabs/eleven-v4-turbo": 40 },
     });
@@ -52,6 +55,10 @@ describe("parseCliOptions", () => {
       model: "x-ai/grok-voice-tts-1.0",
       voice: "eve",
     });
+  });
+
+  it("refuses the second look without transcripts to read", () => {
+    expect(() => parseCliOptions(["--turn", "m", "--repair", "fixer"], now)).toThrow("--stt");
   });
 
   it("rejects a malformed price", () => {

@@ -303,7 +303,13 @@ describe("call review delivery", () => {
     const harness = createBotHarness();
     const id = uniqueTelegramId();
     const userId = await arrangeTester(id);
-    const call = await conversationRepository.createSession({ userId, lang: "en", topic: null, voice: "eve" });
+    const call = await conversationRepository.createSession({
+      userId,
+      lang: "en",
+      topic: null,
+      tone: null,
+      voice: "eve",
+    });
     await conversationRepository.appendTurn({
       sessionId: call.id,
       role: "user",
@@ -351,7 +357,13 @@ describe("call review delivery", () => {
     const harness = createBotHarness();
     const user = await userRepository.create({ username: "web-only" });
     await userRepository.updateAudienceGroup(user.id, "tester");
-    const call = await conversationRepository.createSession({ userId: user.id, lang: "en", topic: null, voice: "eve" });
+    const call = await conversationRepository.createSession({
+      userId: user.id,
+      lang: "en",
+      topic: null,
+      tone: null,
+      voice: "eve",
+    });
     await conversationRepository.finish(call.id, {
       status: "reviewed",
       review: { summary: "Web-only summary.", naturalPhrases: [], newWords: [] },

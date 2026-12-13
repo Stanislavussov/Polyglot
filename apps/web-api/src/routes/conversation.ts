@@ -2,22 +2,27 @@ import { PassThrough } from "node:stream";
 import {
   answerLastTurn,
   CONVERSATION_SCENES,
+  CONVERSATION_TONES,
   type ConversationContext,
   type ConversationDeps,
   type ConversationEmit,
   type ConversationEvent,
   type ConversationSession,
   type ConversationSetup,
+  conversationTone,
   errorFields,
   FEATURE_KEYS,
   finishConversation,
   isStaleSession,
   logEvent,
+  MAX_CUSTOM_TONE_CHARS,
   offerHelp,
   openConversation,
   resolveConversationSetup,
   takeLearnerTurn,
+  tutorVoice,
   type User,
+  VOICE_SAMPLE_TEXT,
   wavDurationSec,
 } from "@polyglot/core";
 import type { FastifyInstance, FastifyReply } from "fastify";
@@ -31,10 +36,19 @@ const HISTORY_LIMIT = 30;
 
 const startBody = z.object({
   topic: z.string().trim().max(120).nullable().optional(),
+  tone: z.string().max(400).nullable().optional(),
   voice: z.string().trim().max(40).optional(),
   lang: z.string().trim().max(8).optional(),
 });
 const idParams = z.object({ id: z.string().uuid() });
+const sampleParams = z.object({ voice: z.string().trim().min(1).max(40) });
+const sampleQuery = z.object({ lang: z.string().trim().max(8).optional() });
+
+// A voice says the same line for everyone, so it is recorded once per process and replayed;
+// the browser keeps its copy for a day on top of that.
+const SAMPLE_CACHE_SIZE = 100;
+const SAMPLE_MAX_AGE_SEC = 86_400;
+const samples = new Map<string, Uint8Array>();
 const turnQuery = z.object({
   merge: z.enum(["0", "1"]).optional(),
   final: z.enum(["0", "1"]).optional(),
@@ -219,10 +233,17 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
       userId: user.id,
       lang,
       topic: parsed.data.topic || null,
+      tone: conversationTone(parsed.data.tone),
       voice,
     });
     const ctx = contextFor(user, session, loaded);
-    logEvent("conversation.started", { lang, withTopic: session.topic !== null, channel: "web" });
+    logEvent("conversation.started", {
+      lang,
+      withTopic: session.topic !== null,
+      tone: session.tone === null ? null : session.tone in CONVERSATION_TONES ? session.tone : "own",
+      voice,
+      channel: "web",
+    });
     return streamEvents(
       reply,
       async (emit, write) => {
@@ -312,6 +333,10 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
       limited: !setup.minutes.ok,
       voices: setup.config.voices,
       scenes: Object.keys(CONVERSATION_SCENES),
+      tones: Object.keys(CONVERSATION_TONES),
+      maxToneChars: MAX_CUSTOM_TONE_CHARS,
+      // These languages speak with one voice of their own, so there is nothing to pick for them.
+      fixedVoiceLangs: Object.keys(setup.config.ttsByLang),
       timing: {
         pauseMs: setup.config.pauseMs,
         helpAfterMs: setup.config.helpAfterMs,
@@ -329,6 +354,42 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
         mistakeCount: item.mistakeCount,
       })),
     };
+  });
+
+  app.get("/api/conversation/voices/:voice/sample", async (request, reply) => {
+    const params = sampleParams.safeParse(request.params);
+    const query = sampleQuery.safeParse(request.query);
+    if (!params.success || !query.success) return reply.status(400).send({ code: "invalid_request" });
+    const user = request.learner;
+    if (!(await gate(services, user, reply))) return reply;
+    const [config, { settings }] = await Promise.all([
+      services.settings.getConversationConfig(),
+      learnerSettings(services, user),
+    ]);
+    // Only offered voices in the learner's own languages: nobody can spend speech on free input.
+    if (!config.voices.includes(params.data.voice)) return reply.status(404).send({ code: "not_found" });
+    const learning = settings?.learningLangs ?? [];
+    const lang = query.data.lang && learning.includes(query.data.lang) ? query.data.lang : learning[0];
+    const text = lang ? VOICE_SAMPLE_TEXT[lang] : undefined;
+    if (!lang || !text) return reply.status(409).send({ code: "no_language" });
+
+    const chosen = tutorVoice(config, lang, params.data.voice);
+    const key = `${chosen.modelId}|${chosen.voice}|${lang}`;
+    let bytes = samples.get(key);
+    if (!bytes) {
+      try {
+        bytes = (await services.ai.generateSpeech({ text, ...chosen, userId: user.id })).bytes;
+      } catch (err) {
+        logEvent("conversation.voice_sample_failed", { voice: chosen.voice, lang, ...errorFields(err) }, "warn");
+        return reply.status(502).send({ code: "voice_unavailable" });
+      }
+      samples.set(key, bytes);
+      if (samples.size > SAMPLE_CACHE_SIZE) samples.delete(samples.keys().next().value ?? "");
+    }
+    return reply
+      .header("content-type", "audio/mpeg")
+      .header("cache-control", `private, max-age=${SAMPLE_MAX_AGE_SEC}`)
+      .send(Buffer.from(bytes));
   });
 
   app.get("/api/conversation/:id", async (request, reply) => {

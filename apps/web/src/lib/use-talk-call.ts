@@ -53,14 +53,35 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
   let waitingSince: number | null = null;
   let helpAsked = false;
   let speakingSince: number | null = null;
+  // The learner went on speaking while their last part was still on its way to the server.
+  let wentOn = false;
   let generation = 0;
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const level = () => (phase.value === "tutor" ? 0 : (mic?.level() ?? 0));
 
+  /** Speech that began while a part was in flight belongs to the same turn: go on with it, or send it. */
+  function carryOn(): boolean {
+    if (!wentOn) return false;
+    wentOn = false;
+    mergeNext = true;
+    if (vad.phase === "speech") {
+      speakingSince = vad.voiceSince ?? performance.now();
+      phase.value = "speaking";
+    } else {
+      send(false);
+    }
+    return true;
+  }
+
   function apply(event: TalkEvent, from: number): void {
-    // A reply the learner talked over keeps streaming for a moment: its voice is dropped.
-    if (event.type === "say" && from !== generation) return;
+    if (from !== generation) {
+      // A reply the learner talked over keeps streaming for a moment. Its voice is dropped, and its
+      // end must not touch the call: "done" would reset the microphone under the learner's words.
+      if (event.type === "mistakes") lines.value = applyTalkEvent(lines.value, event);
+      if (event.type === "done") remainingSec.value = event.remainingSec;
+      return;
+    }
     if (event.type === "session") {
       sessionId = event.id;
       connected.value = true;
@@ -74,9 +95,17 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
       pauseMs = adaptPause(pauseMs, timing.pauseMs, "wait");
       waitingSince = performance.now();
       helpAsked = false;
+      carryOn();
       return;
     }
     if (event.type === "say") {
+      if (wentOn) {
+        // The learner had not finished: this reply answers half a thought, so it is never heard.
+        generation++;
+        replyDone = true;
+        carryOn();
+        return;
+      }
       phase.value = "tutor";
       player.enqueue(event.audio);
     }
@@ -107,7 +136,7 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
     try {
       await request((event) => apply(event, from));
     } catch (err) {
-      fail(err instanceof ApiError ? (err.code ?? "talk_failed") : "talk_failed");
+      if (from === generation) fail(err instanceof ApiError ? (err.code ?? "talk_failed") : "talk_failed");
     }
   }
 
@@ -136,6 +165,7 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
     }
     const merge = mergeNext;
     mergeNext = false;
+    wentOn = false;
     waitingSince = null;
     phase.value = "sending";
     pending.value = true;
@@ -163,7 +193,15 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
       if (vad.phase === "quiet") mic.drop();
       return;
     }
-    if (pushToTalk.value || !["listening", "speaking", "thinking"].includes(phase.value)) return;
+    if (pushToTalk.value) return;
+    if (phase.value === "sending") {
+      const step = vadStep(vad, mic.level(), now, { pauseMs, ...VAD_DEFAULTS });
+      vad = step.state;
+      if (step.event === "start") wentOn = true;
+      if (!wentOn && vad.phase === "quiet") mic.drop();
+      return;
+    }
+    if (!["listening", "speaking", "thinking"].includes(phase.value)) return;
     const step = vadStep(vad, mic.level(), now, { pauseMs, ...VAD_DEFAULTS });
     vad = step.state;
     if (step.event === "start") {
@@ -188,7 +226,12 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
   }
 
   /** Call inside the tap that starts the call: the mic prompt and the audio unlock both need it. */
-  async function start(body: { topic: string | null; voice?: string; lang?: string }): Promise<void> {
+  async function start(body: {
+    topic: string | null;
+    tone?: string | null;
+    voice?: string;
+    lang?: string;
+  }): Promise<void> {
     player.unlock();
     mic = await startTalkMic();
     timer = setInterval(tick, TICK_MS);
@@ -202,6 +245,7 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
     else if (phase.value === "thinking" && sessionId) {
       const id = sessionId;
       mergeNext = false;
+      wentOn = false;
       waitingSince = null;
       phase.value = "sending";
       void run((onEvent) => talkApi.reply(id, onEvent));

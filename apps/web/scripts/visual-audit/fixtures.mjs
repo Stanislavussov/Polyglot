@@ -141,6 +141,20 @@ export function fixtures(long, ui = "en") {
   return {
     "GET /auth/config": { botId: 1, devLogin: true, googleClientId: null },
     "GET /auth/methods": { methods: ["telegram"] },
+    "GET /conversations": {
+      remainingSec: long ? 17_940 : 180,
+      limited: false,
+      voices: ["sarah", "laura", "alice", "george", "brian", "daniel"],
+      scenes: ["smallTalk", "myDay", "plans", "work", "interview", "travel", "movies"],
+      tones: ["formal", "slang", "street", "funny", "ironic", "strict", "gentle", "posh"],
+      maxToneChars: 80,
+      fixedVoiceLangs: ["kk"],
+      timing: { pauseMs: 700, helpAfterMs: 8000, maxTurnSec: 60 },
+      items: [
+        { id: "a", lang: "de", topic: long ? W.sentence : "travel", status: "reviewed", speechSec: 240, startedAt: "2026-12-08T10:00:00Z", turnCount: 12, mistakeCount: long ? 128 : 3 },
+        { id: "b", lang: "en", topic: null, status: "reviewed", speechSec: 60, startedAt: "2026-12-07T19:30:00Z", turnCount: 4, mistakeCount: 0 },
+      ],
+    },
     "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui },
     "GET /settings": settings,
     "GET /settings/card": { synonyms: true, example: true, hint: false },

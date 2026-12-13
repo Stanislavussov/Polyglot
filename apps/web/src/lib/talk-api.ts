@@ -1,4 +1,4 @@
-import { ApiError, readNdjson, request } from "./api";
+import { ApiError, fetchAudio, readNdjson, request } from "./api";
 import type { TalkEvent, TalkMistake } from "./talk-transcript";
 
 export interface TalkReview {
@@ -26,6 +26,11 @@ export interface TalkHistory {
   voices: string[];
   /** Everyday situations the tutor can play; a session whose topic is one of them is named by it. */
   scenes: string[];
+  /** Ways the tutor can talk; none picked is the default tone. */
+  tones: string[];
+  maxToneChars: number;
+  /** Languages that speak with one voice of their own: no voice to pick for them. */
+  fixedVoiceLangs: string[];
   timing: { pauseMs: number; helpAfterMs: number; maxTurnSec: number };
   items: {
     id: string;
@@ -84,8 +89,14 @@ async function stream(path: string, body: BodyInit | null, contentType: string, 
 export const talkApi = {
   history: () => request<TalkHistory>("GET", "/conversations"),
   detail: (id: string) => request<TalkDetail>("GET", `/conversation/${id}`),
-  start: (body: { topic: string | null; voice?: string; lang?: string }, onEvent: (event: TalkEvent) => void) =>
-    stream("/conversation", JSON.stringify(body), "application/json", onEvent),
+  voiceSample: (voice: string, lang?: string): Promise<Blob> =>
+    fetchAudio(
+      `/api/conversation/voices/${encodeURIComponent(voice)}/sample${lang ? `?lang=${encodeURIComponent(lang)}` : ""}`,
+    ),
+  start: (
+    body: { topic: string | null; tone?: string | null; voice?: string; lang?: string },
+    onEvent: (event: TalkEvent) => void,
+  ) => stream("/conversation", JSON.stringify(body), "application/json", onEvent),
   turn: (id: string, wav: Blob, flags: { merge: boolean; final: boolean }, onEvent: (event: TalkEvent) => void) =>
     stream(
       `/conversation/${id}/turn?merge=${flags.merge ? 1 : 0}&final=${flags.final ? 1 : 0}`,

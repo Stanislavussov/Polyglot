@@ -192,3 +192,6 @@
 - The word now shows up within a second in all your languages, each with its synonyms, grouped at the top of the card, while the examples and the rest load underneath.
 - A word's synonyms now sit right under the word, so the box below holds only its translations, each set apart by a thin line.
 - The word's own synonyms now appear in a second, together with its translations, instead of arriving last.
+- Voice input hears you more clearly now, especially "s" and "sh" sounds and the endings of words.
+- In a live conversation the tutor no longer misses what you add while it is still thinking, and a word it mis-heard is quietly put right before it answers.
+- In the settings of a live conversation you can now pick how the tutor talks — formal, slang, street talk, funny, or a tone you describe yourself — and choose its voice after hearing a short sample of each.

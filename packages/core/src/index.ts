@@ -262,6 +262,12 @@ export {
   stripStressMarks,
   wavDurationSec,
 } from "./modules/conversation/speech-text.js";
+export { CONVERSATION_TONES, conversationTone, MAX_CUSTOM_TONE_CHARS } from "./modules/conversation/tones.js";
+export {
+  acceptRepair,
+  buildTranscriptRepairPrompt,
+  transcriptRepairSchema,
+} from "./modules/conversation/transcript-repair.js";
 export {
   buildTurnEndPrompt,
   plainlyUnfinished,
@@ -271,6 +277,7 @@ export {
   type TurnEndVerdict,
   turnEndSchema,
 } from "./modules/conversation/turn-end.js";
+export { tutorVoice, VOICE_SAMPLE_TEXT } from "./modules/conversation/tutor-voice.js";
 export { keepWrittenMistakes } from "./modules/conversation/written-mistakes.js";
 export * from "./modules/entitlements/index.js";
 export * from "./modules/expressions/index.js";

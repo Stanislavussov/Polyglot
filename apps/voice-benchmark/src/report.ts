@@ -59,6 +59,29 @@ export function renderMarkdownReport(report: VoiceBenchmarkReport, prices: TtsPr
     lines.push("", "</details>", "");
   }
 
+  if (report.repair.results.length > 0) {
+    lines.push(
+      "## Second look keeps the learner's mistakes (repair)",
+      "",
+      "Every transcript above, read once more by the repair model. **Erased** must be 0: a mistake the transcriber kept and the second look corrected away. **Recovered** is its gain: a mis-heard mistake it brought back.",
+      "",
+      "| Model | Transcripts | Erased | Recovered | Failed | p50 |",
+      "|---|---:|---:|---:|---:|---:|",
+    );
+    for (const row of report.repair.summary) {
+      lines.push(`| ${row.model} | ${row.total} | ${row.erased} | ${row.recovered} | ${row.failed} | ${row.p50} ms |`);
+    }
+    const changed = report.repair.results.filter((r) => r.after === "error" || r.transcript !== r.heard);
+    if (changed.length > 0) {
+      lines.push("", "| Case | Model | Outcome | Change |", "|---|---|---|---|");
+      for (const r of changed) {
+        const change = (r.error ?? `${r.heard} → ${r.transcript}`).replaceAll("|", "\\|");
+        lines.push(`| ${r.caseId} | ${r.model} | ${r.before} → ${r.after} | ${change} |`);
+      }
+    }
+    lines.push("");
+  }
+
   if (report.turnEnd.results.length > 0) {
     lines.push(
       "## End of turn",

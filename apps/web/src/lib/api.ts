@@ -164,7 +164,7 @@ export async function readNdjson<T>(body: NonNullable<Response["body"]>, onLine:
   }
 }
 
-async function fetchAudio(path: string, body?: unknown): Promise<Blob> {
+export async function fetchAudio(path: string, body?: unknown): Promise<Blob> {
   const response = await fetch(
     path,
     body === undefined

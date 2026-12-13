@@ -34,6 +34,44 @@ describe("downsample", () => {
     expect(peak).toBeLessThan(0.2);
   });
 
+  function tone(hz: number, rate: number, seconds = 0.2): Float32Array {
+    return Float32Array.from(
+      { length: Math.round(rate * seconds) },
+      (_, i) => 0.5 * Math.sin((2 * Math.PI * hz * i) / rate),
+    );
+  }
+  // The middle of the clip, clear of the filter's run-in at both ends.
+  function peak(out: Int16Array): number {
+    const middle = Array.from(out.subarray(Math.floor(out.length / 4), Math.floor((out.length * 3) / 4)));
+    return Math.max(...middle.map((s) => Math.abs(s))) / 0x7fff;
+  }
+
+  it("removes the hiss of s and sh sounds just above 8 kHz, which would fold onto the consonants", () => {
+    // 10 kHz folds to 6 kHz at 16 kHz; averaging three samples left half of it in.
+    expect(peak(downsample([tone(10_000, 48_000)], 48_000))).toBeLessThan(0.02);
+    expect(peak(downsample([tone(12_000, 44_100)], 44_100))).toBeLessThan(0.02);
+  });
+
+  it("keeps the whole voice band at full strength, up to the consonants", () => {
+    expect(peak(downsample([tone(300, 48_000)], 48_000))).toBeCloseTo(0.5, 2);
+    expect(peak(downsample([tone(3_000, 48_000)], 48_000))).toBeCloseTo(0.5, 2);
+    expect(peak(downsample([tone(5_500, 48_000)], 48_000))).toBeGreaterThan(0.47);
+  });
+
+  it("keeps the length and the pitch from a 44.1 kHz microphone", () => {
+    const out = downsample([tone(1_000, 44_100, 1)], 44_100);
+    expect(out.length).toBe(16_000);
+    expect(peak(out)).toBeCloseTo(0.5, 2);
+    // 1 kHz at 16 kHz crosses zero 2000 times a second.
+    const crossings = Array.from(out).filter((s, i) => i > 0 && s >= 0 !== out[i - 1]! >= 0).length;
+    expect(Math.abs(crossings - 2000)).toBeLessThan(4);
+  });
+
+  it("passes a 16 kHz microphone through untouched", () => {
+    const out = downsample([Float32Array.from([0.25, -0.5, 0.75])], 16_000);
+    expect(Array.from(out, (s) => Math.round((s / 0x7fff) * 100) / 100)).toEqual([0.25, -0.5, 0.75]);
+  });
+
   it("joins the chunks it is given in order", () => {
     const out = downsample([new Float32Array(3).fill(0.25), new Float32Array(3).fill(-0.25)], 48_000);
     expect(Array.from(out, (s) => Math.sign(s))).toEqual([1, -1]);

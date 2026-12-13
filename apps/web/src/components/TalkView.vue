@@ -12,6 +12,8 @@
       :timing="history.timing"
       :lang="practiceLang"
       :topic="scene"
+      :tone="tone"
+      :voice="voice"
       :show-mistakes="liveMistakes"
       @review="showReview"
       @close="backToSetup"
@@ -27,27 +29,17 @@
       <p v-if="noticeText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ noticeText }}</p>
 
       <form class="card space-y-5" @submit.prevent="begin">
-        <div v-if="langOptions.length > 1">
-          <label for="talk-lang" class="sr-only">{{ t("web.talk.language") }}</label>
-          <AppSelect id="talk-lang" v-model="practiceLang" :options="langOptions" />
-        </div>
-        <fieldset v-if="history.scenes.length > 0" class="space-y-2">
-          <legend class="mb-2 text-sm text-ink-muted">{{ t("web.talk.sceneLegend") }}</legend>
-          <div class="flex flex-wrap gap-2">
-            <ToggleChip v-for="id in history.scenes" :key="id" :pressed="scene === id" @click="scene = scene === id ? null : id">
-              {{ sceneLabel(id) }}
-            </ToggleChip>
-          </div>
-        </fieldset>
-        <label class="flex min-h-11 items-center gap-3">
-          <input v-model="liveMistakes" type="checkbox" class="size-5 shrink-0 accent-primary" />
-          <span class="min-w-0 text-base">{{ t("web.talk.showMistakes") }}</span>
-        </label>
         <div class="flex flex-wrap items-center gap-3">
           <button type="submit" class="btn-primary" :disabled="history.limited">
             <Mic class="size-4" aria-hidden="true" />{{ t("web.talk.start") }}
           </button>
           <span v-if="minutesText" class="text-sm text-ink-muted">{{ minutesText }}</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <button type="button" class="btn-secondary" @click="settingsOpen = true">
+            <Settings class="size-4" aria-hidden="true" />{{ t("web.talk.settings") }}
+          </button>
+          <p v-if="choiceSummary" class="min-w-0 break-words text-sm text-ink-muted">{{ choiceSummary }}</p>
         </div>
       </form>
 
@@ -73,23 +65,81 @@
         </ul>
       </section>
     </template>
+    <BottomSheet :open="settingsOpen" @close="settingsOpen = false">
+      <template #title>{{ t("web.talk.settings") }}</template>
+      <div v-if="history" class="space-y-6">
+        <div v-if="langOptions.length > 1">
+          <label for="talk-lang" class="mb-2 block text-sm text-ink-muted">{{ t("web.talk.language") }}</label>
+          <AppSelect id="talk-lang" v-model="practiceLang" :options="langOptions" />
+        </div>
+        <fieldset v-if="history.scenes.length > 0" class="space-y-2">
+          <legend class="mb-2 text-sm text-ink-muted">{{ t("web.talk.sceneLegend") }}</legend>
+          <div class="flex flex-wrap gap-2">
+            <ToggleChip v-for="id in history.scenes" :key="id" :pressed="scene === id" @click="scene = scene === id ? null : id">
+              {{ sceneLabel(id) }}
+            </ToggleChip>
+          </div>
+        </fieldset>
+        <fieldset class="space-y-2">
+          <legend class="mb-2 text-sm text-ink-muted">{{ t("web.talk.toneLegend") }}</legend>
+          <div class="flex flex-wrap gap-2">
+            <ToggleChip v-for="id in history.tones" :key="id" :pressed="tone === id" @click="chooseTone(tone === id ? null : id)">
+              {{ t(`web.talk.tone.${id}`) }}
+            </ToggleChip>
+          </div>
+          <label for="talk-own-tone" class="block pt-2 text-sm text-ink-muted">{{ t("web.talk.toneOwn") }}</label>
+          <input
+            id="talk-own-tone"
+            :value="typedTone"
+            type="text"
+            class="field"
+            :maxlength="history.maxToneChars"
+            :placeholder="t('web.talk.toneOwnExample')"
+            autocomplete="off"
+            @input="typeTone"
+          />
+        </fieldset>
+        <fieldset v-if="voicePickable" class="space-y-2">
+          <legend class="mb-2 text-sm text-ink-muted">{{ t("web.talk.voiceLegend") }}</legend>
+          <ul class="flex flex-wrap gap-x-4 gap-y-3">
+            <li v-for="name in history.voices" :key="name" class="flex items-center gap-2">
+              <ToggleChip :pressed="voice === name" @click="chooseVoice(name)">{{ voiceName(name) }}</ToggleChip>
+              <VoiceSampleButton
+                :voice="name"
+                :lang="practiceLang"
+                :label="t('web.talk.voiceListen', { name: voiceName(name) })"
+                @failed="voiceNotice = true"
+              />
+            </li>
+          </ul>
+          <p v-if="voiceNotice" role="alert" class="text-sm text-danger">{{ t("web.talk.voiceUnavailable") }}</p>
+        </fieldset>
+        <label class="flex min-h-11 items-center gap-3">
+          <input v-model="liveMistakes" type="checkbox" class="size-5 shrink-0 accent-primary" />
+          <span class="min-w-0 text-base">{{ t("web.talk.showMistakes") }}</span>
+        </label>
+      </div>
+    </BottomSheet>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ChevronRight, Mic } from "lucide-vue-next";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { ChevronRight, Mic, Settings } from "lucide-vue-next";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
 import { lang, t } from "../lib/i18n";
 import { releaseMicStream } from "../lib/mic-stream";
 import { languageName, settings } from "../lib/settings-store";
 import { type TalkDetail, type TalkHistory, talkApi } from "../lib/talk-api";
+import { ownTone, pickOffered, rememberTone, rememberVoice, storedTone, storedVoice, voiceName } from "../lib/talk-choices";
 import AppSelect from "./AppSelect.vue";
+import BottomSheet from "./BottomSheet.vue";
 import LangFlag from "./LangFlag.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TalkCall from "./TalkCall.vue";
 import TalkReview from "./TalkReview.vue";
 import ToggleChip from "./ToggleChip.vue";
+import VoiceSampleButton from "./VoiceSampleButton.vue";
 
 const LIVE_MISTAKES_KEY = "talk.liveMistakes";
 
@@ -110,6 +160,14 @@ function readLiveMistakes(): boolean {
     return true;
   }
 }
+
+watch(liveMistakes, (on) => {
+  try {
+    localStorage.setItem(LIVE_MISTAKES_KEY, on ? "1" : "0");
+  } catch {
+    // Storage off: the choice lasts this visit.
+  }
+});
 
 // None picked is a free talk: the topic is a suggestion, never a step to get through.
 const scene = ref<string | null>(null);
@@ -147,6 +205,58 @@ const practiceLang = computed<string | undefined>({
   },
 });
 
+// Until the learner picks, the tutor keeps the tone and voice of their last visit on this device.
+// A tone is one of ours or the learner's own words; the newer of the two wins.
+const chosenTone = ref<string | null | undefined>(undefined);
+const tone = computed(() => {
+  if (chosenTone.value !== undefined) return chosenTone.value;
+  const stored = storedTone();
+  return stored && stored.trim() !== "" ? stored : null;
+});
+const typedTone = computed(() => ownTone(tone.value, history.value?.tones ?? []));
+
+// Saved on the tap, not on "Start": the sheet is often closed without starting a talk.
+function chooseTone(next: string | null): void {
+  chosenTone.value = next;
+  rememberTone(next);
+}
+
+function typeTone(event: Event): void {
+  if (!(event.target instanceof HTMLInputElement)) return;
+  chooseTone(event.target.value.trim() === "" ? null : event.target.value);
+}
+const chosenVoice = ref<string | undefined>(undefined);
+const voice = computed(() => {
+  const offered = history.value?.voices ?? [];
+  return pickOffered(chosenVoice.value ?? storedVoice(), offered, offered[0]);
+});
+const voicePickable = computed(
+  () =>
+    (history.value?.voices.length ?? 0) > 1 &&
+    !(practiceLang.value !== undefined && history.value?.fixedVoiceLangs.includes(practiceLang.value)),
+);
+const voiceNotice = ref(false);
+const settingsOpen = ref(false);
+
+function chooseVoice(name: string): void {
+  chosenVoice.value = name;
+  voiceNotice.value = false;
+  rememberVoice(name);
+}
+
+// What the tutor will do with the settings as they stand, so nothing chosen in the sheet is hidden.
+const choiceSummary = computed(() => {
+  const toneText = tone.value === null ? null : typedTone.value || t(`web.talk.tone.${tone.value}`);
+  return [
+    langOptions.value.length > 1 && practiceLang.value ? languageName(practiceLang.value) : null,
+    scene.value ? sceneLabel(scene.value) : null,
+    toneText,
+    voicePickable.value && voice.value ? voiceName(voice.value) : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+});
+
 const minutesText = computed(() => {
   const left = history.value?.remainingSec;
   if (left === undefined || left === null) return null;
@@ -168,11 +278,6 @@ async function load(): Promise<void> {
 }
 
 function begin(): void {
-  try {
-    localStorage.setItem(LIVE_MISTAKES_KEY, liveMistakes.value ? "1" : "0");
-  } catch {
-    // Storage off: the choice lasts this visit.
-  }
   noticeText.value = null;
   stage.value = "call";
 }

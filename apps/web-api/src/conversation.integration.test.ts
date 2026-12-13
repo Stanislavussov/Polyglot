@@ -4,13 +4,16 @@
  *   `/api/me` hides the entry point;
  * - a tester starts a call: the tutor's opening is streamed as text + voice and stored;
  * - a finished turn streams heard → mistakes → voice, and the mistake is stored against the turn;
- * - an unfinished turn waits without calling the tutor, and the continuation merges into it;
+ * - an unfinished turn waits without calling the tutor, and the continuation merges into it,
+ *   with a mis-heard word in it repaired before it is shown or stored;
+ * - the learner picks the tutor's tone and voice: the tone reaches the tutor on every turn, the
+ *   voice speaks the call, and each voice can be heard first from a sample recorded once;
  * - ending the call writes the review once; the talk then refuses more turns;
  * - "My mistakes" lists the call's mistake, which resolves after three right answers in a row;
  * - a grammar check's mistakes land in the same list.
  */
 import { conversationRepository, learningMistakeRepository, userRepository } from "@polyglot/adapter-db";
-import { type AIPort, CONVERSATION_SCENES } from "@polyglot/core";
+import { type AIPort, CONVERSATION_SCENES, CONVERSATION_TONES, VOICE_SAMPLE_TEXT } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
@@ -45,6 +48,9 @@ function scriptedAi(heard: string[]) {
   const generateChat = vi.fn(async () => "Oh, you went to the park! What did you see?");
   const generateSpeech = vi.fn(async () => ({ bytes: new Uint8Array([1, 2, 3]), generationId: null }));
   const generateObject = vi.fn(async (prompt: string) => {
+    if (prompt.includes("speech recogniser")) {
+      return { text: (prompt.split('"""').at(-2) ?? "").trim().replace("grin", "green") };
+    }
     if (prompt.includes("has just paused")) return { complete: true, reason: "complete" };
     if (prompt.includes("Find their real mistakes")) {
       return prompt.includes("goed")
@@ -121,7 +127,13 @@ async function setUp(audience: "tester" | "product", heard: string[] = [], learn
     return { status: res.statusCode, lines, body: res.statusCode === 200 ? null : res.json() };
   };
   const call = (method: "GET" | "POST", url: string, payload?: unknown) => web.call(cookie, method, url, payload);
-  return { ai, userId, stream, call };
+  const sample = (voice: string, lang: string) =>
+    web.app.inject({
+      method: "GET",
+      url: `/api/conversation/voices/${voice}/sample?lang=${lang}`,
+      headers: { cookie, origin: WEB_ORIGIN },
+    });
+  return { ai, userId, stream, call, sample };
 }
 
 describe("web live conversation", () => {
@@ -159,11 +171,68 @@ describe("web live conversation", () => {
     expect(history.items[0]?.topic).toBe("interview");
   });
 
+  it("speaks in the tone and the voice the learner picked, takes a tone in their own words, and defaults the rest", async () => {
+    const { ai, userId, stream, call } = await setUp("tester", ["I am fine."]);
+    const history = (await call("GET", "/api/conversations")).body as { voices: string[]; tones: string[] };
+    expect(history.tones).toEqual(Object.keys(CONVERSATION_TONES));
+    const voice = history.voices[1]!;
+
+    const opened = await stream("/api/conversation", { tone: "street", voice });
+    const sessionId = String(opened.lines[0]!.id);
+    expect(opened.lines[0]).toMatchObject({ type: "session", voice });
+    expect(await conversationRepository.getSession(sessionId, userId)).toMatchObject({ tone: "street", voice });
+    expect(JSON.stringify(ai.generateChat.mock.calls[0])).toContain(CONVERSATION_TONES.street);
+    expect(ai.generateSpeech.mock.calls[0]![0]).toMatchObject({ voice });
+
+    await stream(`/api/conversation/${sessionId}/turn?final=1`, wav(2));
+    expect(JSON.stringify(ai.generateChat.mock.calls.at(-1))).toContain(CONVERSATION_TONES.street);
+
+    const own = await stream("/api/conversation", { tone: "  like a pirate captain ", voice: "nobody" });
+    const ownSession = await conversationRepository.getSession(String(own.lines[0]!.id), userId);
+    expect(ownSession).toMatchObject({ tone: "like a pirate captain", voice: history.voices[0] });
+    expect(JSON.stringify(ai.generateChat.mock.calls.at(-1))).toContain("like a pirate captain");
+
+    const plain = await stream("/api/conversation", { tone: " " });
+    expect(await conversationRepository.getSession(String(plain.lines[0]!.id), userId)).toMatchObject({ tone: null });
+  });
+
+  it("plays a sample of each voice, recorded once, and refuses a voice that is not offered", async () => {
+    const { ai, sample, call } = await setUp("tester");
+    const { voices } = (await call("GET", "/api/conversations")).body as { voices: string[] };
+    const voice = voices[1]!;
+
+    const first = await sample(voice, "en");
+    expect(first.statusCode).toBe(200);
+    expect(first.headers["content-type"]).toBe("audio/mpeg");
+    expect([...first.rawPayload]).toEqual([1, 2, 3]);
+    expect(ai.generateSpeech.mock.calls.at(-1)![0]).toMatchObject({ voice, text: VOICE_SAMPLE_TEXT.en });
+
+    const spoken = ai.generateSpeech.mock.calls.length;
+    expect((await sample(voice, "en")).statusCode).toBe(200);
+    expect(ai.generateSpeech.mock.calls.length).toBe(spoken);
+
+    expect((await sample("nobody", "en")).statusCode).toBe(404);
+    expect(ai.generateSpeech.mock.calls.length).toBe(spoken);
+  });
+
+  it("says so when a voice cannot be recorded, and hides the samples from a learner without the feature", async () => {
+    const tester = await setUp("tester");
+    tester.ai.generateSpeech.mockRejectedValueOnce(new Error("400 unknown voice"));
+    const { voices } = (await tester.call("GET", "/api/conversations")).body as { voices: string[] };
+    const failed = await tester.sample(voices[2]!, "en");
+    expect(failed.statusCode).toBe(502);
+    expect(failed.json()).toEqual({ code: "voice_unavailable" });
+
+    const product = await setUp("product");
+    expect((await product.sample(voices[0]!, "en")).statusCode).toBe(403);
+    expect(product.ai.generateSpeech).not.toHaveBeenCalled();
+  });
+
   it("runs a call end to end: opening, a corrected turn, a wait and its continuation, the review", async () => {
     const { ai, userId, stream, call } = await setUp("tester", [
       "Yesterday I goed to the park",
       "I liked it because",
-      "the trees were green",
+      "the trees were grin",
     ]);
     expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: true } });
 
