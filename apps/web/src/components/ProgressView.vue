@@ -30,7 +30,7 @@
 
       <!-- What was learned: every saved word on one stage, so one session already moves something. -->
       <article v-if="m.words > 0" class="card mt-6" aria-labelledby="progress-stages">
-        <h2 id="progress-stages" class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.progress.stages") }}</h2>
+        <h2 id="progress-stages" class="section-label">{{ t("web.progress.stages") }}</h2>
         <div class="mt-4 flex h-3 overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
           <span v-for="stage in STAGES" :key="stage" :class="['h-full', STAGE_TONE[stage]]" :style="{ width: `${(m.stages[stage] / m.words) * 100}%` }" />
         </div>

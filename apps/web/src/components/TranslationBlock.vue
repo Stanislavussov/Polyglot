@@ -1,10 +1,10 @@
 <template>
-  <!-- `part` splits one translation in two for the translate card: the word and its synonyms in the group at the top,
-       the notes and examples further down. Without it the block is whole, as in review. -->
-  <div v-if="part !== 'details' || hasDetails" :class="[{ 'stream-in': stream }, part === 'head' ? '' : 'border-t border-line pt-4']">
+  <!-- `part="head"` keeps only the word and its synonyms, for the group at the top of the translate card.
+       Without it the block is whole: in review, and again lower on the translate card with its notes and examples. -->
+  <div :class="[{ 'stream-in': stream }, part === 'head' ? '' : 'border-t border-line pt-4']">
     <!-- Sound and copy sit together top right, like Save on the card, beside the language; the word spans the full
          width under them, so a long one never pushes a button onto a line of its own. -->
-    <div v-if="part !== 'details'" class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
+    <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
       <LangBadge class="self-center" :code="translation.lang" />
       <div class="col-start-2 row-start-1 flex items-center gap-2 self-center">
         <slot name="speak" />
@@ -18,7 +18,6 @@
         <WordHeadline tone="primary" :text="translation.text" :stream="stream" />
       </div>
     </div>
-    <LangBadge v-else :code="translation.lang" />
 
     <template v-if="part !== 'head'">
       <p v-if="translation.equivalentNote" class="mt-2 text-base text-ink-muted"><StreamText v-if="stream" :text="translation.equivalentNote" /><template v-else>{{ translation.equivalentNote }}</template></p>
@@ -27,7 +26,7 @@
         <StreamText v-if="stream" :text="translation.connotationWarning" /><template v-else>{{ translation.connotationWarning }}</template>
       </p>
     </template>
-    <SynonymList v-if="part !== 'details'" class="mt-3" :synonyms="translation.synonyms" :stream="stream" />
+    <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" />
     <template v-if="part !== 'head'">
       <ExampleList class="mt-3" :examples="translation.examples.slice(0, 1)" :stream="stream" />
 
@@ -68,7 +67,7 @@ import StreamText from "./StreamText.vue";
 const COPIED_MS = 1800;
 
 /** `stream`: the translate card, typed out as it arrives. */
-const props = defineProps<{ translation: TranslateTarget; idPrefix: string; stream?: boolean; part?: "head" | "details" }>();
+const props = defineProps<{ translation: TranslateTarget; idPrefix: string; stream?: boolean; part?: "head" }>();
 
 const expanded = ref(false);
 const copied = ref(false);
@@ -77,13 +76,6 @@ let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 const moreId = computed(() => `${props.idPrefix}-more-${props.translation.lang}`);
 const hasMore = computed(
   () => Boolean(props.translation.usageNote) || props.translation.alternatives.length > 0 || props.translation.examples.length > 1,
-);
-const hasDetails = computed(
-  () =>
-    hasMore.value ||
-    Boolean(props.translation.equivalentNote) ||
-    Boolean(props.translation.connotationWarning) ||
-    props.translation.examples.length > 0,
 );
 
 async function copy(): Promise<void> {

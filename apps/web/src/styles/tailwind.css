@@ -124,6 +124,12 @@
     @apply rounded-xl bg-surface-muted px-3 py-1 text-base text-ink;
   }
 
+  /* A small caps heading that opens a part of a card ("About this word", "In detail"): names the part without
+     competing with the words in it. */
+  .section-label {
+    @apply text-sm font-semibold uppercase tracking-wide text-ink-muted;
+  }
+
   /* The label above a word's synonyms or alternatives: quiet, so the words under it lead. */
   .word-label {
     @apply mb-1.5 text-sm text-ink-muted;
