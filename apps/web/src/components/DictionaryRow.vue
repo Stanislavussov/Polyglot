@@ -26,7 +26,6 @@
     <template #body>
       <hr class="border-line" />
       <TranslationLines :lines="ordered" />
-      <WordExplorePanel :explore="explore" />
     </template>
 
     <!-- Right-handed thumb zone: the one primary action sits bottom-right, rarer ones to its left. -->
@@ -49,13 +48,11 @@ import { splitNative } from "../lib/card-order";
 import { t } from "../lib/i18n";
 import { settings } from "../lib/settings-store";
 import type { AudioAccess, Dictionary, DictionaryItem } from "../lib/types";
-import { useWordExplore } from "../lib/use-word-explore";
 import { headlineSizeFor } from "../lib/word-card";
 import ActionBar from "./ActionBar.vue";
 import LangBadge from "./LangBadge.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationLines from "./word/TranslationLines.vue";
-import WordExplorePanel from "./WordExplorePanel.vue";
 import WordCard from "./word/WordCard.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
@@ -74,12 +71,8 @@ const ordered = computed(() => {
   return native ? [native, ...others] : others;
 });
 
-// A row stands for one entry for its whole life (the list keys rows by id).
-const explore = useWordExplore(() => ({ kind: "entry", entry: props.item }), {
-  mentorHref: `/dictionary/ask/?${new URLSearchParams({ id: String(props.item.id) })}`,
-});
-
-// Order = priority: the row keeps the first ones, the rest fold into ⋯.
+// Order = priority: the row keeps the first ones, the rest fold into ⋯. Etymology and the mentor live behind Open:
+// on a long list every extra button on every row was noise.
 const actions = computed<BarAction[]>(() => [
   ...(props.others.length > 0
     ? [
@@ -95,8 +88,6 @@ const actions = computed<BarAction[]>(() => [
         },
       ]
     : []),
-  // The mentor opens on its own page: a whole conversation under one row of a long list would bury the rest.
-  ...explore.actions.value,
   {
     key: "copy",
     label: props.copied ? t("web.dictionary.copied") : t("web.dictionary.copy"),
