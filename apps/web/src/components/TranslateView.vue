@@ -228,6 +228,8 @@
             </p>
           </header>
 
+          <!-- The quick answer ends with the header; a named line says the rest is the long answer, not more of the same. -->
+          <h3 v-if="hasDetails" class="section-label border-t border-line pt-4">{{ t("web.translate.details") }}</h3>
           <!-- Everything about the word in its own language, then the other languages: the part that may arrive later. -->
           <div v-if="card.sourceUsage && (card.sourceUsage.explanation || card.sourceUsage.examples.length > 0)" class="stream-in space-y-2">
             <p><StreamText :text="card.sourceUsage.explanation" /></p>
@@ -432,6 +434,10 @@ const order = computed(() =>
 const heads = computed(() =>
   [...(order.value.lead ? [order.value.lead] : []), ...order.value.rest].filter((item) => item.text.trim() !== ""),
 );
+const hasDetails = computed(() => {
+  const usage = card.value?.sourceUsage;
+  return heads.value.length > 0 || Boolean(card.value?.nativeMeaning) || Boolean(usage && (usage.explanation || usage.examples.length > 0));
+});
 const sourceSynonyms = computed(() => card.value?.sourceUsage?.synonyms ?? []);
 // Sound before saving rides the signed card; a saved card speaks through its dictionary entry.
 function speakable(lang: string): boolean {

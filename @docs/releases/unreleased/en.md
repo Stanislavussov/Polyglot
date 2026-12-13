@@ -202,3 +202,4 @@
 - The site now shows you, step by step, how to put Polyglot Monster on your home screen or desktop, with steps that match your phone or computer and your browser.
 - On phones, the top bar with the menu now always stays at the top of the screen instead of sometimes slipping down over the page.
 - Lower on the card, each language again shows the word itself with its synonyms, so its notes and examples always say which word they explain.
+- A small “In detail” heading now marks where the quick answer ends and the full explanation begins.
