@@ -165,7 +165,6 @@ export function fixtures(long, ui = "en") {
       checkout: true,
       upgradeUrl: "https://t.me/bot",
     },
-    "GET /changes": { notes: long ? [W.sentence, W.sentence] : ["Cards now pick the words you forget."] },
     "GET /dictionaries": { items: dictionaries },
     "GET /dictionary": { items: [1, 2, 3, 4, 5, 6].map(item), audio: "ok", dictionary: dictionaries[0], total: long ? 12345 : 6, page: 1, pageSize: 20 },
     "GET /dictionary/1": entry,

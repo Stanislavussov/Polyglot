@@ -201,3 +201,5 @@
 - Dictionary cards are tidier: just copy, delete and Open — etymology and questions to the mentor wait inside Open.
 - The site now shows you, step by step, how to put Polyglot Monster on your home screen or desktop, with steps that match your phone or computer and your browser.
 - On phones, the top bar with the menu now always stays at the top of the screen instead of sometimes slipping down over the page.
+- You can now pick a light or dark look for the site in Settings, or let it follow your device.
+- In reviews, the meaning in your own language now folds like the other languages: the meaning shows, and the longer note about the word opens with “Show more”.

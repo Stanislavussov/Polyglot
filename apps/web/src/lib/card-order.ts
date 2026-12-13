@@ -39,3 +39,16 @@ export function splitLead<T extends { lang: string; text: string }>(
   const lead = items.find((item) => item.lang === lang && item.text.trim() !== "") ?? null;
   return { lead, rest: lead ? items.filter((item) => item !== lead) : items };
 }
+
+/**
+ * The review answer's native block folds like a studied language's: the meaning stays in view and the longer note
+ * about the word waits behind "Show more". Without a meaning the note's explanation leads and only its examples fold.
+ */
+export function nativeFold(
+  meaning: string | null,
+  usage: { explanation: string; examples: readonly unknown[] } | null,
+): { lead: "meaning" | "usage" | null; hasMore: boolean } {
+  if (meaning) return { lead: "meaning", hasMore: usage !== null };
+  if (usage) return { lead: "usage", hasMore: usage.examples.length > 0 };
+  return { lead: null, hasMore: false };
+}

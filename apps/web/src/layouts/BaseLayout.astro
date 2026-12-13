@@ -42,6 +42,11 @@ const { title } = Astro.props;
         if (typeof s.width === "number") root.style.setProperty("--sidebar-w", Math.min(420, Math.max(220, s.width)) + "px");
         if (s.collapsed === true) root.classList.add("sidebar-collapsed");
       } catch {}
+      // The chosen theme before first paint, so a dark choice never flashes light. Key mirrors lib/theme.ts.
+      try {
+        const theme = localStorage.getItem("web.theme");
+        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      } catch {}
       // The goal bar of the last visit, drawn by CSS from the first frame (tailwind.css, [data-early-goal]), so the page
       // does not drop when the app draws it. Keys and the 30-day snooze mirror lib/progress-bar.ts; Progress has no bar.
       try {

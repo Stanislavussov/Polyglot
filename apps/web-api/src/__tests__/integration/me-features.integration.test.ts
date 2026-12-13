@@ -2,8 +2,7 @@
  * What the web shell may offer, answered once by /api/me.
  *
  * Spec:
- * - "What's new" is for testers and admins: an ordinary learner is told no up front, so the
- *   page never asks /api/changes and collects a 403.
+ * - The web has no "What's new" list, so /api/me offers none — to a tester neither.
  * - Progress is a menu item only while the motivation feature is switched on; switched off,
  *   the menu leaves it out instead of opening a page that says "not available".
  */
@@ -12,17 +11,18 @@ import { uniqueTelegramId } from "../../test-helpers/integration/id-factory.js";
 import { arrangeWebLearner, createWebHarness } from "../../test-helpers/integration/web-harness.js";
 
 describe("GET /api/me features (integration)", () => {
-  it("tells an ordinary learner that What's new is not theirs", async () => {
+  it("offers no What's new, even to a tester", async () => {
     // Arrange
     const harness = await createWebHarness();
     const userId = await arrangeWebLearner(uniqueTelegramId());
+    await harness.services.userRepository.updateAudienceGroup(userId, "tester");
 
     // Act
     const me = await harness.as(userId).get("/api/me");
 
     // Assert
     expect(me.status).toBe(200);
-    expect((me.body as { features: { changes: boolean; progress: boolean } }).features.changes).toBe(false);
+    expect((me.body as { features: Record<string, boolean> }).features).not.toHaveProperty("changes");
   });
 
   it("reports Progress off while motivation is switched off", async () => {
@@ -38,7 +38,7 @@ describe("GET /api/me features (integration)", () => {
     const me = await harness.as(userId).get("/api/me");
 
     // Assert
-    expect((me.body as { features: { changes: boolean; progress: boolean } }).features.progress).toBe(false);
+    expect((me.body as { features: { progress: boolean } }).features.progress).toBe(false);
   });
 
   it("reports Progress on while motivation is switched on", async () => {
@@ -54,6 +54,6 @@ describe("GET /api/me features (integration)", () => {
     const me = await harness.as(userId).get("/api/me");
 
     // Assert
-    expect((me.body as { features: { changes: boolean; progress: boolean } }).features.progress).toBe(true);
+    expect((me.body as { features: { progress: boolean } }).features.progress).toBe(true);
   });
 });

@@ -44,16 +44,7 @@
           </div>
           <ExampleList v-if="translation.examples.length > 1" :examples="translation.examples.slice(1)" />
         </div>
-        <button
-          type="button"
-          class="mt-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary hover:text-primary-hover"
-          :aria-expanded="expanded"
-          :aria-controls="moreId"
-          @click="expanded = !expanded"
-        >
-          <ChevronDown class="size-4 transition-transform" :class="{ 'rotate-180': expanded }" aria-hidden="true" />
-          {{ expanded ? t("web.translate.showLess") : t("web.translate.showMore") }}
-        </button>
+        <ShowMoreToggle v-model="expanded" :controls="moreId" />
       </template>
     </template>
     <slot />
@@ -64,13 +55,14 @@
 import LangBadge from "./LangBadge.vue";
 import SynonymList from "./word/SynonymList.vue";
 import WordHeadline from "./word/WordHeadline.vue";
-import { Check, ChevronDown, Copy, TriangleAlert } from "lucide-vue-next";
+import { Check, Copy, TriangleAlert } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/toast";
 import type { TranslateTarget } from "../lib/types";
 import ExampleList from "./ExampleList.vue";
+import ShowMoreToggle from "./ShowMoreToggle.vue";
 import StreamText from "./StreamText.vue";
 
 const COPIED_MS = 1800;

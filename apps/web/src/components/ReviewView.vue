@@ -137,16 +137,7 @@
           </div>
         </div>
 
-        <p v-if="card.detail.nativeMeaning" class="border-t border-line pt-4 text-base">
-          <span class="font-semibold text-ink-muted">{{ t("web.translate.nativeMeaning") }}:</span>
-          {{ card.detail.nativeMeaning }}
-        </p>
-
-        <div v-if="card.detail.sourceUsage" class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-base">
-          <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.aboutSource") }}</h3>
-          <p>{{ card.detail.sourceUsage.explanation }}</p>
-          <ExampleList :examples="card.detail.sourceUsage.examples" />
-        </div>
+        <NativeMeaningBlock :meaning="card.detail.nativeMeaning" :usage="card.detail.sourceUsage" id-prefix="review" />
 
         <TranslationBlock v-for="translation in split.rest" :key="translation.lang" :translation="translation" id-prefix="review">
           <template #speak>
@@ -193,9 +184,9 @@ import { splitAnswer } from "../lib/card-order";
 import { useWordExplore } from "../lib/use-word-explore";
 import { settings } from "../lib/settings-store";
 import type { CardFrontFields, Rating, ReviewState, WordStage } from "../lib/types";
-import ExampleList from "./ExampleList.vue";
 import MistakesDueBanner from "./MistakesDueBanner.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import NativeMeaningBlock from "./NativeMeaningBlock.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";
 import WordExploreMenu from "./WordExploreMenu.vue";
