@@ -69,8 +69,6 @@ export type RevealTarget = "clarify" | "mentor" | "etymology" | "notice";
 export interface ExploreOptions {
   /** Clarify re-translates the card; only a translate card can take the fresh one in its place. */
   onReplace?: (result: TranslateResult) => void;
-  /** The mentor on its own page (a list row) instead of under the card. */
-  mentorHref?: string;
 }
 
 function subjectKey(subject: ExploreSubject | null): unknown {
@@ -254,23 +252,13 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
         hue: "blue",
         onSelect: show("clarify"),
       });
-    list.push(
-      options.mentorHref
-        ? {
-            key: "mentor",
-            label: t("web.explore.mentor"),
-            icon: MessageCircleQuestion,
-            hue: "violet",
-            href: options.mentorHref,
-          }
-        : {
-            key: "mentor",
-            label: t("web.explore.mentor"),
-            icon: MessageCircleQuestion,
-            hue: "violet",
-            onSelect: show("mentor"),
-          },
-    );
+    list.push({
+      key: "mentor",
+      label: t("web.explore.mentor"),
+      icon: MessageCircleQuestion,
+      hue: "violet",
+      onSelect: show("mentor"),
+    });
     if (eligible.value)
       list.push({
         key: "etymology",

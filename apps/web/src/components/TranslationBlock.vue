@@ -2,19 +2,20 @@
   <!-- `part` splits one translation in two for the translate card: the word and its synonyms in the group at the top,
        the notes and examples further down. Without it the block is whole, as in review. -->
   <div v-if="part !== 'details' || hasDetails" :class="[{ 'stream-in': stream }, part === 'head' ? '' : 'border-t border-line pt-4']">
-    <!-- The copy button sits top right, like Save on the card, beside the language; the word spans the full width under it. -->
+    <!-- Sound and copy sit together top right, like Save on the card, beside the language; the word spans the full
+         width under them, so a long one never pushes a button onto a line of its own. -->
     <div v-if="part !== 'details'" class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
       <LangBadge class="self-center" :code="translation.lang" />
-      <button type="button" class="btn-icon col-start-2 row-start-1 self-center" :title="copied ? t('web.translate.copied') : t('web.translate.copy')" :aria-label="t('web.translate.copyLabel', { text: translation.text })" @click="copy">
-        <Check v-if="copied" class="size-4" aria-hidden="true" />
-        <Copy v-else class="size-4" aria-hidden="true" />
-      </button>
+      <div class="col-start-2 row-start-1 flex items-center gap-2 self-center">
+        <slot name="speak" />
+        <button type="button" class="btn-icon" :title="copied ? t('web.translate.copied') : t('web.translate.copy')" :aria-label="t('web.translate.copyLabel', { text: translation.text })" @click="copy">
+          <Check v-if="copied" class="size-4" aria-hidden="true" />
+          <Copy v-else class="size-4" aria-hidden="true" />
+        </button>
+      </div>
       <div class="col-span-2 mt-1">
         <p v-if="translation.expressionType" class="word-tag">{{ translation.expressionType }}</p>
-        <WordHeadline tone="primary" :text="translation.text" :stream="stream">
-          <!-- A translation's sound sits right after it: the language row above belongs to the headword. -->
-          <template v-if="$slots.speak" #after><slot name="speak" /></template>
-        </WordHeadline>
+        <WordHeadline tone="primary" :text="translation.text" :stream="stream" />
       </div>
     </div>
     <LangBadge v-else :code="translation.lang" />

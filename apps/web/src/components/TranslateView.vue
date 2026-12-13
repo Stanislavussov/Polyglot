@@ -211,7 +211,7 @@
                 stream
               >
                 <template v-if="speakable(translation.lang)" #speak>
-                  <SpeakButton v-bind="speakSource(translation.lang)" :text="translation.text" small @notice="toast(t($event))" />
+                  <SpeakButton v-bind="speakSource(translation.lang)" :text="translation.text" @notice="toast(t($event))" />
                 </template>
               </TranslationBlock>
             </div>
