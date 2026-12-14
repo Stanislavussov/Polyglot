@@ -18,7 +18,7 @@
       <MentorNewTopic v-else-if="mode === 'mentor' && mentorChat" :chat="mentorChat.chat" />
     </div>
     <!-- Desktop greets above an empty box; the first answer folds it away smoothly instead of yanking the box up. -->
-    <Transition name="collapse">
+    <Transition name="collapse" @before-leave="folding = true" @after-leave="folding = false" @leave-cancelled="folding = false">
       <div v-if="!phone && modeEmpty" class="collapse-box">
         <div><TranslateGreeting inline :mode="mode" /></div>
       </div>
@@ -148,7 +148,13 @@
       </ComposerCard>
 
       <!-- Silent while the card types itself out: every partial was read aloud again. -->
-      <div ref="cardArea" class="min-w-0 scroll-mt-4 xl:col-start-1 xl:row-start-2" :aria-live="busy ? 'off' : 'polite'">
+      <!-- Hidden while the greeting folds: the skeleton rode the box up 128px and read as a jump; it fades in where it stays. -->
+      <div
+        ref="cardArea"
+        class="min-w-0 scroll-mt-4 xl:col-start-1 xl:row-start-2"
+        :class="folding ? 'opacity-0' : 'transition-opacity duration-200'"
+        :aria-live="busy ? 'off' : 'polite'"
+      >
 
         <TranslateSkeleton v-if="busy && !preview" :label="loaderText || t('web.translate.loading')" />
 
@@ -369,6 +375,7 @@ async function setMode(next: ComposerMode): Promise<void> {
 }
 
 const historyOpen = ref(false);
+const folding = ref(false);
 const modeEmpty = computed(() => {
   if (mode.value === "mentor") return mentorChat.value?.empty ?? true;
   if (mode.value === "grammar") return grammarCheck.value?.empty ?? true;

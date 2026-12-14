@@ -206,3 +206,4 @@
 - You can now pick a light or dark look for the site in Settings, or let it follow your device.
 - In reviews, the meaning in your own language now folds like the other languages: the meaning shows, and the longer note about the word opens with “Show more”.
 - On phones, “Show more” and “Show less” keep their bright colour after you tap them instead of turning dim.
+- On a computer, a translation now appears in its place without sliding up, and opening a menu no longer nudges the page sideways.

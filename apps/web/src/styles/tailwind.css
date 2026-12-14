@@ -10,6 +10,12 @@
     scrollbar-gutter: stable;
   }
 
+  /* reka-ui pads the body by the scrollbar's width while a menu or dialog locks scrolling; the gutter above already
+     keeps that space, so the padding narrowed the page and shifted everything left by half a scrollbar. */
+  body {
+    padding-right: 0 !important;
+  }
+
   body {
     @apply bg-canvas font-sans text-base text-ink antialiased;
     /* A long word or URL from a translation wraps instead of widening the page on phones. */
