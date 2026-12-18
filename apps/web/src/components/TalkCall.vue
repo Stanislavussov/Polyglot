@@ -7,10 +7,7 @@
     <div
       class="sticky bottom-[calc(var(--dock-h,0px)+0.5rem)] z-10 -mx-2 space-y-3 rounded-2xl border border-line bg-surface p-3 shadow-card sm:-mx-3 md:bottom-4"
     >
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <VoiceWave class="min-w-0 flex-1" :level="call.level" :processing="busy" :label="statusText" />
-        <p v-if="minutesText" class="shrink-0 text-sm text-ink-muted">{{ minutesText }}</p>
-      </div>
+      <VoiceWave :level="call.level" :processing="busy" :label="statusText" />
 
       <p v-if="failedText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failedText }}</p>
 
@@ -111,11 +108,6 @@ function scrollToEnd(): void {
   window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduce ? "auto" : "smooth" });
 }
 watch([() => call.lines.value, waiting], () => void nextTick(scrollToEnd));
-
-const minutesText = computed(() => {
-  const left = call.remainingSec.value;
-  return left === null ? null : t("web.talk.minutesLeft", { minutes: Math.max(0, Math.ceil(left / 60)) });
-});
 
 const failedText = computed(() => {
   if (call.phase.value !== "failed") return null;

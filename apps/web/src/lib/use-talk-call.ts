@@ -40,7 +40,6 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
   const phase = ref<CallPhase>("connecting");
   const lines = shallowRef<TalkLine[]>([]);
   const pending = ref(false);
-  const remainingSec = ref<number | null>(null);
   const pushToTalk = ref(false);
   const errorCode = ref<string | null>(null);
   const connected = ref(false);
@@ -82,13 +81,11 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
       // A reply the learner talked over keeps streaming for a moment. Its voice is dropped, and its
       // end must not touch the call: "done" would reset the microphone under the learner's words.
       if (event.type === "mistakes") lines.value = applyTalkEvent(lines.value, event);
-      if (event.type === "done") remainingSec.value = event.remainingSec;
       return;
     }
     if (event.type === "session") {
       sessionId = event.id;
       connected.value = true;
-      remainingSec.value = event.remainingSec;
       return;
     }
     if (event.type === "heard") pending.value = false;
@@ -113,7 +110,6 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
       player.enqueue(event.audio);
     }
     if (event.type === "done") {
-      remainingSec.value = event.remainingSec;
       wrapUp = event.wrapUp;
       pauseMs = adaptPause(pauseMs, timing.pauseMs, "answered");
       replyDone = true;
@@ -322,7 +318,6 @@ export function useTalkCall(timing: CallTiming, onReview: (detail: TalkDetail) =
     phase,
     lines,
     pending,
-    remainingSec,
     pushToTalk,
     errorCode,
     connected,

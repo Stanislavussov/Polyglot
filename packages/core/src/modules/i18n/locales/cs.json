@@ -1046,7 +1046,6 @@
   "web.talk.tone.posh": "Aristokrat",
   "web.talk.showMistakes": "Ukazovat chyby během rozhovoru",
   "web.talk.start": "Začít mluvit",
-  "web.talk.minutesLeft": "Zbývá {minutes} min tento měsíc",
   "web.talk.limitReached": "Minuty rozhovoru na tento měsíc jste vyčerpali. Vrátí se 1. dne v měsíci.",
   "web.talk.noLanguage": "Nejprve v Nastavení přidejte jazyk, který se učíte.",
   "web.talk.micDenied": "Neslyším vás. Povolte tomuto webu v prohlížeči mikrofon a zkuste to znovu.",

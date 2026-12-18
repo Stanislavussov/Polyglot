@@ -1046,7 +1046,6 @@
   "web.talk.tone.posh": "Vornehm",
   "web.talk.showMistakes": "Fehler während des Gesprächs zeigen",
   "web.talk.start": "Gespräch beginnen",
-  "web.talk.minutesLeft": "Noch {minutes} Min. diesen Monat",
   "web.talk.limitReached": "Deine Gesprächsminuten für diesen Monat sind aufgebraucht. Am 1. gibt es neue.",
   "web.talk.noLanguage": "Füge zuerst in den Einstellungen eine Sprache hinzu, die du lernst.",
   "web.talk.micDenied": "Ich kann dich nicht hören. Erlaube dieser Seite im Browser das Mikrofon und versuch es erneut.",

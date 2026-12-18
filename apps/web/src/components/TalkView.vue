@@ -37,7 +37,6 @@
           <button type="submit" class="btn-primary" :disabled="history.limited">
             <Mic class="size-4" aria-hidden="true" />{{ t("web.talk.start") }}
           </button>
-          <span v-if="minutesText" class="text-sm text-ink-muted">{{ minutesText }}</span>
         </div>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
           <button type="button" class="btn-secondary" @click="settingsOpen = true">
@@ -254,12 +253,6 @@ const choiceSummary = computed(() => {
   ]
     .filter(Boolean)
     .join(" · ");
-});
-
-const minutesText = computed(() => {
-  const left = history.value?.remainingSec;
-  if (left === undefined || left === null) return null;
-  return history.value?.limited ? null : t("web.talk.minutesLeft", { minutes: Math.ceil(left / 60) });
 });
 
 function formatDate(iso: string): string {

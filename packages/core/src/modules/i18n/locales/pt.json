@@ -1046,7 +1046,6 @@
   "web.talk.tone.posh": "Aristocrata",
   "web.talk.showMistakes": "Mostrar meus erros durante a conversa",
   "web.talk.start": "Começar a falar",
-  "web.talk.minutesLeft": "Restam {minutes} min este mês",
   "web.talk.limitReached": "Você usou os minutos de conversa deste mês. Eles voltam no dia 1.",
   "web.talk.noLanguage": "Primeiro adicione nas Configurações um idioma que você está aprendendo.",
   "web.talk.micDenied": "Não consigo ouvir você. Permita o microfone para este site no navegador e tente de novo.",

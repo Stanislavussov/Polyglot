@@ -1046,7 +1046,6 @@
   "web.talk.tone.posh": "Posh",
   "web.talk.showMistakes": "Show my mistakes during the talk",
   "web.talk.start": "Start talking",
-  "web.talk.minutesLeft": "{minutes} min left this month",
   "web.talk.limitReached": "You've used this month's conversation minutes. They come back on the 1st.",
   "web.talk.noLanguage": "Add a language you're learning in Settings first.",
   "web.talk.micDenied": "I can't hear you. Allow the microphone for this site in your browser and try again.",
