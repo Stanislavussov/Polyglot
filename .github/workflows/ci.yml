@@ -43,7 +43,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 26 # prod parity: .nvmrc=26, all deploy/Dockerfile* use node:26-alpine
+          # prod parity: deploy/Dockerfile* pin the same version as .nvmrc
+          node-version-file: .nvmrc
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
@@ -145,7 +146,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 26
+          node-version-file: .nvmrc
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
