@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateObject, generateSpeech, transcribeAudio } from "@polyglot/adapter-ai";
-import { acceptRepair, buildTranscriptRepairPrompt, transcriptRepairSchema, turnEndSchema } from "@polyglot/core";
+import { applyRepairs, buildTranscriptRepairPrompt, transcriptRepairSchema, turnEndSchema } from "@polyglot/core";
 import { config } from "dotenv";
 import { STT_CASES, TTS_CASES, TURN_END_CASES, VERBATIM_PROMPT } from "./cases.js";
 import { renderListeningPage, renderMarkdownReport, type TtsPrices } from "./report.js";
@@ -133,7 +133,7 @@ async function main(): Promise<void> {
           nativeLang: lang === "ru" ? "en" : "ru",
         });
         const result = await generateObject(prompt, transcriptRepairSchema, model, { temperature: 0 });
-        return acceptRepair(transcript, result.text);
+        return applyRepairs(transcript, result.fixes).text;
       },
       saveAudio: (fileName, bytes) => writeFile(join(audioDir, fileName), bytes),
       now: () => Date.now(),

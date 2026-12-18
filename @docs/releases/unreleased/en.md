@@ -206,3 +206,6 @@
 - You can now pick a light or dark look for the site in Settings, or let it follow your device.
 - In reviews, the meaning in your own language now folds like the other languages: the meaning shows, and the longer note about the word opens with “Show more”.
 - On phones, “Show more” and “Show less” keep their bright colour after you tap them instead of turning dim.
+- In a voice talk you now see right in the chat when the tutor is catching your words or thinking of an answer, the buttons stay at the bottom of the screen, and the chat scrolls to every new line by itself.
+- In a voice talk the tutor now starts answering sooner after you finish speaking.
+- The tutor now gets names of people, cities and places right more often, and never quietly fixes your own grammar in what you said, so every mistake stays there for you to learn from.

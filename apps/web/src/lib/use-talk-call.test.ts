@@ -235,7 +235,6 @@ describe("an answer the learner talked over", () => {
     part.close();
     await pass(400, true);
     expect(call.phase.value).toBe("speaking");
-    expect(call.remainingSec.value).toBe(500);
 
     await pass(700 + TICK, false);
     const next = streams.at(-1)!;

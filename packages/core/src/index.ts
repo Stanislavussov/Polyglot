@@ -264,7 +264,7 @@ export {
 } from "./modules/conversation/speech-text.js";
 export { CONVERSATION_TONES, conversationTone, MAX_CUSTOM_TONE_CHARS } from "./modules/conversation/tones.js";
 export {
-  acceptRepair,
+  applyRepairs,
   buildTranscriptRepairPrompt,
   transcriptRepairSchema,
 } from "./modules/conversation/transcript-repair.js";
