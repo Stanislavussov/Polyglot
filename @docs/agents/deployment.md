@@ -95,6 +95,12 @@ Live one-offs and when they die:
 
 ## Secrets
 
+- **Local values live in Infisical** (EU, project in `.infisical.yaml`): environments `dev`
+  (`.env`), `staging` (`.env.dev`, dev VPS) and `prod` (`.env.prod`). In those files a secret
+  is a reference `KEY=infisical://<env>/KEY`; run anything that needs it through
+  `infisical run --env=<env> -- <command>`. Neither `dotenv` nor `scripts/lib/load-env-file.sh`
+  overrides the environment, so the injected value wins and an unresolved reference reads as
+  missing. Never write a secret value back into a `.env*` file.
 - `gh secret set <NAME>` with the value on stdin. Dev: `--env development`, same names;
   `scripts/sync-dev-secrets.sh` pushes the dev set. Never rename repository-level secrets.
 - Infra vars from `.env.prod` that Ansible or the workflow consumes must be pushed, or CI
