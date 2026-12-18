@@ -1,6 +1,6 @@
 # Learner web app: the Fastify API plus the static Astro site it serves.
 # ── Stage 1: base ─────────────────────────────────────────────────────
-FROM node:26-alpine AS base
+FROM node:26.15.1-alpine AS base
 RUN npm install -g pnpm@10.14.0
 WORKDIR /app
 
