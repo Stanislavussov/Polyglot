@@ -229,3 +229,26 @@ export function fixtures(long, ui = "en") {
     "POST /mentor/chat": { question: "q", answer: long ? `<p>${W.sentence}</p><p><b>${W.word}</b></p>` : "<p>Hello!</p>" },
   };
 }
+
+/**
+ * The translate card as web-api streams it (NDJSON), stage by stage, so the audit can measure how the card moves
+ * while it fills in: the word and its languages first, then the quick answer (every translation with its synonyms),
+ * the word's emoji and meaning, each language's notes and examples, the note about the word itself, and the signed
+ * card last. Each stage waits past the 500ms after a key press that layout-shift scoring ignores.
+ */
+export function translateStream(card) {
+  const bare = (target) => ({ ...target, expressionType: null, equivalentNote: null, usageNote: null, connotationWarning: null, alternatives: [], examples: [] });
+  const header = { ...card, emoji: null, nativeMeaning: null, unverified: false, sourceUsage: null, translations: [], senses: null, saveToken: undefined };
+  const quick = { ...header, translations: card.translations.map(bare), sourceUsage: { headword: null, explanation: "", synonyms: card.sourceUsage.synonyms, examples: [] } };
+  const meta = { ...quick, emoji: card.emoji, nativeMeaning: card.nativeMeaning };
+  const languages = { ...meta, translations: card.translations, unverified: card.unverified };
+  const usage = { ...languages, sourceUsage: card.sourceUsage };
+  return [
+    { delay: 700, line: { type: "preview", card: header } },
+    { delay: 700, line: { type: "preview", card: quick } },
+    { delay: 600, line: { type: "preview", card: meta } },
+    { delay: 600, line: { type: "preview", card: languages } },
+    { delay: 600, line: { type: "preview", card: usage } },
+    { delay: 500, line: { type: "done", card } },
+  ];
+}

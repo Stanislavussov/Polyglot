@@ -33,6 +33,10 @@
   --color-surface-muted: #e4e6e8;
   /* The loading monster's silhouette: one step past surface-muted, which vanished against the dark canvas. */
   --color-silhouette: #cdd1d4;
+  /* The waiting monster's eyes and shadow, one look in both themes: surface and ink turned its eyes inside out on dark. */
+  --color-monster-eye: #ffffff;
+  --color-monster-pupil: #1b1d1f;
+  --color-monster-shadow: #000000;
   --color-line: #aab0b4;
   /* Edges of things you press or type into: 3:1 against every surface (WCAG 1.4.11); line stays soft for dividers. */
   --color-control-line: #7e8488;
@@ -95,6 +99,9 @@
   --color-surface: #18191a;
   --color-surface-muted: #242627;
   --color-silhouette: #3a3d3f;
+  --color-monster-eye: #ffffff;
+  --color-monster-pupil: #1b1d1f;
+  --color-monster-shadow: #000000;
   --color-line: #4b4f52;
   --color-control-line: #707579;
   --color-ink: #e3e5e6;
@@ -155,6 +162,9 @@
     --color-surface: #18191a;
     --color-surface-muted: #242627;
     --color-silhouette: #3a3d3f;
+    --color-monster-eye: #ffffff;
+    --color-monster-pupil: #1b1d1f;
+    --color-monster-shadow: #000000;
     --color-line: #4b4f52;
     --color-control-line: #707579;
     --color-ink: #e3e5e6;

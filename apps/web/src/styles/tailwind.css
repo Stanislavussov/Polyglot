@@ -32,21 +32,22 @@
 
 @layer components {
   /* Placeholders shaped like what is coming, so the real content lands in place. */
+  /* Soft and slow: full-strength line grey with a white sweep read as heavy dark bars that flashed. */
   .skeleton,
   .skeleton-on-muted {
-    background: linear-gradient(90deg, var(--sk-base) 0%, var(--sk-base) 35%, var(--sk-shine) 50%, var(--sk-base) 65%, var(--sk-base) 100%);
+    background: linear-gradient(90deg, var(--sk-base) 0%, var(--sk-base) 30%, var(--sk-shine) 50%, var(--sk-base) 70%, var(--sk-base) 100%);
     background-size: 300% 100%;
-    animation: shimmer 1.4s ease-in-out infinite;
+    animation: shimmer 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
 
   .skeleton {
     --sk-base: var(--color-surface-muted);
-    --sk-shine: var(--color-line);
+    --sk-shine: color-mix(in srgb, var(--color-line) 45%, var(--color-surface-muted));
   }
 
   .skeleton-on-muted {
-    --sk-base: var(--color-line);
-    --sk-shine: var(--color-surface);
+    --sk-base: color-mix(in srgb, var(--color-line) 55%, var(--color-surface-muted));
+    --sk-shine: color-mix(in srgb, var(--color-surface) 55%, var(--sk-base));
   }
 
   .card {

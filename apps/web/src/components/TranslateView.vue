@@ -148,123 +148,154 @@
       </ComposerCard>
 
       <!-- Silent while the card types itself out: every partial was read aloud again. -->
-      <div ref="cardArea" class="min-w-0 scroll-mt-4 xl:col-start-1 xl:row-start-2" :aria-live="busy ? 'off' : 'polite'">
+      <!-- Phones pad the page under a fixed 56px header: the card stops below it, not under it. -->
+      <div ref="cardArea" class="min-w-0 scroll-mt-[4.5rem] md:scroll-mt-4 xl:col-start-1 xl:row-start-2" :aria-live="waiting ? 'off' : 'polite'">
 
-        <TranslateSkeleton v-if="busy && !preview" :label="loaderText || t('web.translate.loading')" />
-
-        <article v-else-if="card" class="card space-y-5" :aria-busy="pending">
+        <!-- One card from the first frame to the last: every block and button has its place before its content lands, so
+             the card fills in instead of being swapped and pushed around (task 91). -->
+        <article v-if="card || busy" class="card space-y-5" :aria-busy="waiting">
           <header class="space-y-3">
             <div class="flex min-h-9 items-center justify-between gap-2">
-            <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
-              <LangBadge :code="card.sourceLang" />
-              <!-- Sound sits by the language, on every card: you want to hear the word while reading it. -->
-              <SpeakButton
-                v-if="speakable(card.sourceLang)"
-                v-bind="speakSource(card.sourceLang)"
-                :text="card.sourceUsage?.headword ?? card.original"
-                @notice="toast(t($event))"
-              />
-            </div>
-            <!-- Save and "more" arrive with the final card; the row's fixed height keeps their place without placeholders. -->
-            <div v-if="!pending" class="flex shrink-0 items-center gap-2 text-sm">
-              <template v-if="saveControls">
-                <!-- Several dictionaries: Save asks where to; with only one it saves straight away. -->
-                <DropdownMenuRoot v-if="saveState === 'unsaved' && dictionaries.length > 1">
-                  <DropdownMenuTrigger :class="SAVE_BTN" :disabled="savePending" :title="t('web.translate.save')" :aria-label="t('web.translate.save')">
-                    <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuPortal>
-                    <DropdownMenuContent align="end" :side-offset="8" :collision-padding="16" class="z-50 min-w-60 rounded-2xl border border-line bg-surface p-1.5 shadow-xl">
-                      <DropdownMenuLabel class="px-3 pb-1 pt-2 text-sm text-ink-muted">{{ t("web.translate.saveTo") }}</DropdownMenuLabel>
-                      <DropdownMenuItem
-                        v-for="dictionary in dictionaries"
-                        :key="dictionary.id"
-                        class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-base outline-none data-[highlighted]:bg-surface-muted"
-                        @select="save(dictionary)"
-                      >
-                        <span class="w-6 text-center text-xl" aria-hidden="true">{{ dictionary.icon ?? "📘" }}</span>
-                        <span class="min-w-0 flex-1 truncate">{{ dictionary.name }}</span>
-                        <span class="text-sm text-ink-muted">{{ dictionary.count }}</span>
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenuPortal>
-                </DropdownMenuRoot>
-                <SaveToggle v-else :state="saveState" :pending="savePending" @save="save()" @restore="setSaved(true)" @remove="setSaved(false)" />
-              </template>
-              <!-- Other meanings first: a wrong meaning is the first thing to fix, and the model already offered the others. -->
-              <WordExploreMenu v-if="!pending" :explore="explore" :lead="sensesAction ? [sensesAction] : []" />
-            </div>
-            </div>
-            <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" />
-            <!-- Synonyms belong to the word itself, so they sit under it, outside the translations. -->
-            <SynonymList :synonyms="sourceSynonyms" stream />
-            <!-- Every translation first, grouped where the eye lands: the word in each of the learner's languages with its
-                 synonyms, the answer on top. A quick call puts them here in a second; the details follow below. -->
-            <div v-if="heads.length > 0 && !retranslating" class="divide-y divide-line rounded-xl bg-surface-muted px-4">
-              <TranslationBlock
-                v-for="translation in heads"
-                :key="`${resultSeq}:${translation.lang}`"
-                class="py-4"
-                :translation="translation"
-                id-prefix="translate"
-                part="head"
-                stream
-              >
-                <template v-if="speakable(translation.lang)" #speak>
-                  <SpeakButton v-bind="speakSource(translation.lang)" :text="translation.text" @notice="toast(t($event))" />
+              <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
+                <LangBadge v-if="card" :code="card.sourceLang" />
+                <div v-else class="flex h-9 items-center gap-2" aria-hidden="true">
+                  <div class="skeleton size-5 rounded-md" />
+                  <div class="skeleton h-3.5 w-20 rounded-full" />
+                </div>
+                <!-- Sound sits by the language, on every card: you want to hear the word while reading it. -->
+                <SpeakButton
+                  v-if="card && speakable(card.sourceLang)"
+                  v-bind="speakSource(card.sourceLang)"
+                  :text="card.sourceUsage?.headword ?? card.original"
+                  @notice="toast(t($event))"
+                />
+                <button v-else-if="waiting && !sentenceLike" type="button" class="btn-icon" disabled :title="t('web.audio.listen')" :aria-label="t('web.audio.listen')">
+                  <Volume2 class="size-4" aria-hidden="true" />
+                </button>
+              </div>
+              <div class="flex shrink-0 items-center gap-2 text-sm">
+                <template v-if="saveControls">
+                  <!-- Several dictionaries: Save asks where to; with only one it saves straight away. -->
+                  <DropdownMenuRoot v-if="saveState === 'unsaved' && dictionaries.length > 1">
+                    <DropdownMenuTrigger :class="SAVE_BTN" :disabled="savePending" :title="t('web.translate.save')" :aria-label="t('web.translate.save')">
+                      <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuPortal>
+                      <DropdownMenuContent align="end" :side-offset="8" :collision-padding="16" class="z-50 min-w-60 rounded-2xl border border-line bg-surface p-1.5 shadow-xl">
+                        <DropdownMenuLabel class="px-3 pb-1 pt-2 text-sm text-ink-muted">{{ t("web.translate.saveTo") }}</DropdownMenuLabel>
+                        <DropdownMenuItem
+                          v-for="dictionary in dictionaries"
+                          :key="dictionary.id"
+                          class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-base outline-none data-[highlighted]:bg-surface-muted"
+                          @select="save(dictionary)"
+                        >
+                          <span class="w-6 text-center text-xl" aria-hidden="true">{{ dictionary.icon ?? "📘" }}</span>
+                          <span class="min-w-0 flex-1 truncate">{{ dictionary.name }}</span>
+                          <span class="text-sm text-ink-muted">{{ dictionary.count }}</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenuPortal>
+                  </DropdownMenuRoot>
+                  <SaveToggle v-else :state="saveState" :pending="savePending" @save="save()" @restore="setSaved(true)" @remove="setSaved(false)" />
                 </template>
-              </TranslationBlock>
+                <!-- Shown from the start but not pressable: the card being typed out is not checked yet, and Save needs the final one. -->
+                <button v-else-if="waiting && !sentenceLike" type="button" :class="SAVE_BTN" disabled :title="t('web.translate.save')" :aria-label="t('web.translate.save')">
+                  <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" />
+                </button>
+                <!-- Other meanings first: a wrong meaning is the first thing to fix, and the model already offered the others. -->
+                <WordExploreMenu v-if="!busy" :explore="explore" :lead="sensesAction ? [sensesAction] : []" />
+                <button v-else type="button" class="btn-icon" disabled :title="explore.menuLabel.value" :aria-label="explore.menuLabel.value">
+                  <Sparkles class="size-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            <!-- The skeleton's translation shape stays until the first word lands, so the card does not shrink and regrow. -->
-            <TranslationPlaceholder v-else-if="pending" />
 
-            <div v-if="card.correction" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
-              <p class="font-semibold">{{ t("web.translate.corrected", { corrected: card.correction.corrected }) }}</p>
-              <p class="mt-1">{{ card.correction.explanation || t("web.translate.typoFixed", { word: card.correction.original }) }}</p>
+            <!-- Blocks that glide in carry their gap inside (!mt-0 + pt-3): the header's space-y margin popped in at once.
+                 A fix to the word itself comes first: it says which word the card is about. It rides the very first part of
+                 the stream, when only placeholders are on screen, and glides them down rather than pushing. -->
+            <Transition name="collapse">
+              <div v-if="card?.correction" class="collapse-box !mt-0">
+                <div><div class="pt-3">
+                  <div class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+                    <p class="font-semibold">{{ t("web.translate.corrected", { corrected: card.correction.corrected }) }}</p>
+                    <p class="mt-1">{{ card.correction.explanation || t("web.translate.typoFixed", { word: card.correction.original }) }}</p>
+                  </div>
+                </div></div>
+              </div>
+            </Transition>
+            <!-- The check that flags a card runs last, so this one glides in instead of jumping. -->
+            <Transition name="collapse">
+              <div v-if="card?.unverified" class="collapse-box !mt-0">
+                <div><div class="pt-3">
+                  <p class="flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+                    <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    {{ t("web.translate.unverified") }}
+                  </p>
+                </div></div>
+              </div>
+            </Transition>
+
+            <!-- While a word's card streams, the monster waits in the emoji's place beside the word — the top of the card,
+                 where the eye starts — and the emoji takes the same place when the card is done, so nothing moves. -->
+            <WordHeadline
+              v-if="card"
+              as="h2"
+              :text="card.sourceUsage?.headword ?? card.original"
+              :emoji="card.emoji"
+              :reserve-icon="waiting && !sentenceLike"
+            >
+              <template v-if="waiting && !sentenceLike" #icon><MonsterThinking size="sm" :mood="mood" /></template>
+            </WordHeadline>
+            <div v-else class="flex min-w-0 items-start gap-3">
+              <span v-if="!sentenceLike" class="grid min-w-6 shrink-0 place-items-center"><MonsterThinking size="sm" :mood="mood" /></span>
+              <div class="flex h-7 flex-1 items-center" aria-hidden="true"><div class="skeleton h-6 w-2/5 max-w-48 rounded-full" /></div>
             </div>
-            <p v-if="card.unverified" class="flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
-              <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              {{ t("web.translate.unverified") }}
-            </p>
+            <!-- Synonyms belong to the word itself, so they sit under it, outside the translations. They land with the
+                 translations, so their place is held until then. -->
+            <SynonymList v-if="sourceSynonyms.length > 0" :synonyms="sourceSynonyms" stream />
+            <Transition v-else name="collapse">
+              <div v-if="waiting && !sentenceLike && rows.length === 0" class="collapse-box !mt-0" aria-hidden="true">
+                <div><div class="pt-3">
+                  <div class="mb-1.5 flex h-[1.375rem] items-center"><div class="skeleton h-3.5 w-20 rounded-full" /></div>
+                  <div class="flex h-[2.125rem] gap-2">
+                    <div class="skeleton h-full w-16 rounded-xl" />
+                    <div class="skeleton h-full w-20 rounded-xl" />
+                  </div>
+                </div></div>
+              </div>
+            </Transition>
+            <!-- What the word means, in one line; the note about it and its examples fold under "Show more". -->
+            <NativeMeaningBlock
+              v-if="!sentenceLike"
+              :key="resultSeq"
+              :meaning="card?.nativeMeaning ?? null"
+              :usage="card?.sourceUsage ?? null"
+              id-prefix="translate"
+              stream
+              :pending="waiting"
+            />
           </header>
 
-          <!-- The quick answer ends with the header; a block title says the rest is the long answer, not more of the same.
-               A muted small-caps label was tried first and read as part of the text around it. -->
-          <h3 v-if="hasDetails" class="flex items-center gap-2 pt-3 text-xl font-semibold">
-            <BookOpenText class="size-5 shrink-0 text-primary" aria-hidden="true" />{{ t("web.translate.details") }}
-          </h3>
-          <!-- Everything about the word in its own language, then the other languages: the part that may arrive later. -->
-          <div v-if="card.sourceUsage && (card.sourceUsage.explanation || card.sourceUsage.examples.length > 0)" class="stream-in space-y-2">
-            <p><StreamText :text="card.sourceUsage.explanation" /></p>
-            <ExampleList :examples="card.sourceUsage.examples" stream />
-          </div>
+          <!-- Every translation in one place: the word in each of the learner's languages with its synonyms, the answer
+                 on top, and its notes and examples folded right under it. Rows glide in as their words land. -->
+            <TransitionGroup tag="div" name="collapse" class="divide-y divide-line rounded-xl bg-surface-muted px-4">
+              <div v-for="translation in rows" :key="`${resultSeq}:${translation.lang}`" class="collapse-box">
+                <!-- Padding inside the folding child: on the box itself it stayed when the row folded shut, then snapped. -->
+                <div><TranslationBlock class="py-4" :translation="translation" id-prefix="translate" part="fold" stream :pending="waiting">
+                  <template #speak>
+                    <SpeakButton v-if="speakable(translation.lang)" v-bind="speakSource(translation.lang)" :text="translation.text" @notice="toast(t($event))" />
+                    <button v-else-if="waiting" type="button" class="btn-icon" disabled :title="t('web.audio.listen')" :aria-label="t('web.audio.listen')">
+                      <Volume2 class="size-4" aria-hidden="true" />
+                    </button>
+                  </template>
+                </TranslationBlock></div>
+              </div>
+              <div v-if="rows.length === 0 && waiting" :key="`${resultSeq}:wait`" class="collapse-box">
+                <div><TranslationPlaceholder class="py-4" :label="loaderText || t('web.translate.loading')" :monster="sentenceLike" :mood="mood" /></div>
+              </div>
+            </TransitionGroup>
 
-          <MonsterLoader v-if="retranslating" compact :label="t('web.translate.loading')" />
-          <template v-else>
-          <p v-if="card.nativeMeaning" class="text-base">
-            <!-- Vue drops the line break between two elements, so the space after the colon is written out. -->
-            <span class="font-semibold text-ink-muted">{{ t("web.translate.nativeMeaning") }}:</span>{{ " " }}<StreamText :text="card.nativeMeaning" />
-          </p>
-
-          <!-- Whole again, word and synonyms included: down here the notes and examples must say which word they explain. -->
-          <TranslationBlock
-            v-for="translation in heads"
-            :key="`${resultSeq}:${translation.lang}`"
-            :translation="translation"
-            id-prefix="translate"
-            stream
-          >
-            <template v-if="speakable(translation.lang)" #speak>
-              <SpeakButton v-bind="speakSource(translation.lang)" :text="translation.text" @notice="toast(t($event))" />
-            </template>
-          </TranslationBlock>
-
-          </template>
-
-          <!-- The card so far is not checked yet: the rest is still on its way, and Save waits for the final card. -->
-          <MonsterThinking v-if="pending" :label="loaderText || t('web.translate.loading')" />
-          <WordExplorePanel v-else :explore="explore" />
-
+          <WordExplorePanel v-if="!busy" :explore="explore" />
         </article>
         <TranslateGreeting v-else-if="phone" />
       </div>
@@ -304,7 +335,7 @@ import WordHeadline from "./word/WordHeadline.vue";
 import SynonymList from "./word/SynonymList.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { BookmarkPlus, BookOpenText, History, RefreshCw, TriangleAlert } from "lucide-vue-next";
+import { BookmarkPlus, History, RefreshCw, Sparkles, TriangleAlert, Volume2 } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -324,7 +355,8 @@ import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { splitLead } from "../lib/card-order";
 import { isOwnLanguage, languageName, settings } from "../lib/settings-store";
-import { cardPieces, showsTranslation } from "../lib/card-reveal";
+import { cardPieces, looksLikeSentence, showsTranslation } from "../lib/card-reveal";
+import { type MonsterMood, pickMood } from "../lib/monster-moods";
 import type { AudioAccess, Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
 import type { BarAction } from "../lib/action-bar";
 import { useWordExplore } from "../lib/use-word-explore";
@@ -333,13 +365,10 @@ import WordExploreMenu from "./WordExploreMenu.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";
 import CardSensesSheet from "./CardSensesSheet.vue";
 import ComposerCard from "./ComposerCard.vue";
-import StreamText from "./StreamText.vue";
-import TranslateSkeleton from "./TranslateSkeleton.vue";
+import NativeMeaningBlock from "./NativeMeaningBlock.vue";
 import TranslationPlaceholder from "./TranslationPlaceholder.vue";
 import MonsterThinking from "./MonsterThinking.vue";
-import ExampleList from "./ExampleList.vue";
 import LimitNotice from "./LimitNotice.vue";
-import MonsterLoader from "./MonsterLoader.vue";
 import TranslateGreeting from "./TranslateGreeting.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";
@@ -395,11 +424,20 @@ const preview = ref<TranslateResult | null>(null);
 watch(loaderText, (phrase) => {
   if (phrase && busy.value && !(preview.value && showsTranslation(preview.value))) haptic("tick");
 });
-const pending = computed(() => busy.value && preview.value !== null);
 const card = computed(() => (busy.value ? preview.value : result.value));
 // The card being typed out is not checked yet: its actions wait for the final one.
-const explore = useWordExplore(() => (card.value && !pending.value ? { kind: "card", card: card.value } : null), { onReplace });
+const explore = useWordExplore(() => (card.value && !busy.value ? { kind: "card", card: card.value } : null), { onReplace });
 const retranslating = explore.retranslating;
+// A word on its way, or a shown card being made again: the card holds every place and shows the wait in its header.
+const waiting = computed(() => busy.value || retranslating.value);
+// What was sent, for the card's shape before the first part of the answer says whether it is a sentence.
+const asked = ref("");
+// One thing the monster does for the whole of a wait: running, searching, riding or skating.
+const mood = ref<MonsterMood>(pickMood(Math.random()));
+watch(waiting, (now) => {
+  if (now) mood.value = pickMood(Math.random());
+});
+const sentenceLike = computed(() => card.value?.sentence ?? looksLikeSentence(asked.value));
 const sensesOpen = ref(false);
 // First in the card's menu: a wrong meaning is the first thing to fix, and the model already offered the others.
 const sensesAction = computed<BarAction | null>(() =>
@@ -433,19 +471,18 @@ const savePending = ref(false);
 const order = computed(() =>
   splitLead(card.value?.translations ?? [], card.value?.sourceLang ?? "", settings.value?.nativeLang, settings.value?.learningLangs),
 );
-// Only languages with a word yet: a block still being typed has nothing to show in the group.
-const heads = computed(() =>
-  [...(order.value.lead ? [order.value.lead] : []), ...order.value.rest].filter((item) => item.text.trim() !== ""),
+// Only languages with a word yet: a block still being typed has nothing to show in the group. A card being made again
+// keeps the shape of the old rows' place, not their words.
+const rows = computed(() =>
+  retranslating.value
+    ? []
+    : [...(order.value.lead ? [order.value.lead] : []), ...order.value.rest].filter((item) => item.text.trim() !== ""),
 );
-const hasDetails = computed(() => {
-  const usage = card.value?.sourceUsage;
-  return heads.value.length > 0 || Boolean(card.value?.nativeMeaning) || Boolean(usage && (usage.explanation || usage.examples.length > 0));
-});
 const sourceSynonyms = computed(() => card.value?.sourceUsage?.synonyms ?? []);
 // Sound before saving rides the signed card; a saved card speaks through its dictionary entry.
 function speakable(lang: string): boolean {
   const current = result.value;
-  if (pending.value || !current?.audio || current.audio.access === "off" || !current.audio.langs.includes(lang)) return false;
+  if (busy.value || !current?.audio || current.audio.access === "off" || !current.audio.langs.includes(lang)) return false;
   return current.savedEntryId != null || !!current.saveToken;
 }
 
@@ -458,7 +495,7 @@ function speakSource(lang: string): { lang: string; access: AudioAccess; entryId
 
 const saveControls = computed(
   () =>
-    !pending.value &&
+    !busy.value &&
     !retranslating.value &&
     !!result.value &&
     (result.value.savedEntryId != null || !!result.value.saveToken),
@@ -676,8 +713,8 @@ function pickSense(anchor: string): void {
 
 const cardArea = ref<HTMLElement | null>(null);
 
-// On a phone the box fills the screen and the card starts below it: once there is a translation to read, bring the card
-// up and let the keyboard go, or the learner keeps looking at their own text.
+// On a phone the box fills the screen and the card starts below it: the card comes up once, as the word is sent, with
+// every place already held; scrolling again when the translation landed was a second jump under the reader's eyes.
 function revealCard(): void {
   composer.value?.el?.blur();
   void nextTick(() => {
@@ -693,8 +730,11 @@ function cancelTranslation(): void {
 async function answer(value: string, choice: TranslateAnswer): Promise<void> {
   if (busy.value || value === "") return;
   busy.value = true;
-  // On a phone the keyboard goes as soon as the word is sent: it covers the answer, a question back or an error.
-  if (phone.value) composer.value?.el?.blur();
+  asked.value = value;
+  // One move, as the word is sent: the phone brings the card up and lets the keyboard go (it covers the answer, a
+  // question back or an error); a computer opens the page at its top, where the box and the card's first line are.
+  if (phone.value) revealCard();
+  else scrollToTop();
   const controller = new AbortController();
   inFlight = controller;
   const timer = setTimeout(() => controller.abort("timeout"), CLIENT_TIMEOUT_MS);
@@ -705,8 +745,6 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
   haptic("tap");
   // A new word starts with fresh blocks, so no state (an open "more", a copied tick) carries over.
   resultSeq.value += 1;
-  // Once per answer: a learner who scrolls on while the card streams in is not pulled back.
-  let revealed = false;
   // A preview can repeat the card unchanged; only a piece that is new on screen ticks.
   let pieces = 0;
   try {
@@ -715,21 +753,12 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
       const landed = cardPieces(partial);
       if (landed > pieces) haptic("tick");
       pieces = landed;
-      if (phone.value && !revealed && showsTranslation(partial)) {
-        revealed = true;
-        revealCard();
-      }
     }, controller.signal);
     // A history pick made while this was in flight already owns the screen.
     if (controller.signal.aborted) return;
     show(fresh, true);
     haptic("success");
     remember(fresh);
-    if (!phone.value) scrollToTop();
-    else if (!revealed) {
-      revealed = true;
-      revealCard();
-    }
     // Only on success: a failed or clarifying answer keeps the text so the user can retry or edit it.
     text.value = "";
   } catch (error) {

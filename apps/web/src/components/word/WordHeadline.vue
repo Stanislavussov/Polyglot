@@ -1,7 +1,9 @@
 <template>
   <IconRow :class="variant === 'chip' && CHIP">
     <template v-if="emoji || reserveIcon" #icon>
-      <span :class="HEADLINE_EMOJI[size]" aria-hidden="true">{{ emoji }}</span>
+      <!-- `icon` fills the place in the emoji's stead (the translate card's waiting monster). A held place keeps an
+           invisible glyph: an empty column is narrower than an emoji, and the word moved when one landed. -->
+      <slot name="icon"><span :class="[HEADLINE_EMOJI[size], { invisible: !emoji }]" aria-hidden="true">{{ emoji || "🙂" }}</span></slot>
     </template>
     <div :class="['min-w-0', HEADLINE_TEXT[size]]">
       <component :is="as" v-if="!$slots.after" :class="['inline', TONE[tone]]"><StreamText v-if="stream" :text="text" /><template v-else>{{ text }}</template></component>

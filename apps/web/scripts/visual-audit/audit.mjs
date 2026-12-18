@@ -20,7 +20,7 @@ import http from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fixtures } from "./fixtures.mjs";
+import { fixtures, translateStream } from "./fixtures.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(HERE, "../../dist");
@@ -83,6 +83,20 @@ function startServer(long) {
         res.writeHead(req.method === "GET" ? 404 : 204, { "content-type": "application/json" });
         return res.end(req.method === "GET" ? "{}" : undefined);
       }
+      // The web asks for the card as a stream, as web-api sends it: replayed stage by stage.
+      if (key === "POST /translate" && req.headers.accept?.includes("application/x-ndjson")) {
+        res.writeHead(200, { "content-type": "application/x-ndjson" });
+        const stages = translateStream(body);
+        const next = () => {
+          const stage = stages.shift();
+          if (!stage) return res.end();
+          setTimeout(() => {
+            res.write(`${JSON.stringify(stage.line)}\n`);
+            next();
+          }, stage.delay);
+        };
+        return next();
+      }
       res.writeHead(200, { "content-type": "application/json" });
       return res.end(JSON.stringify(body));
     }
@@ -114,10 +128,12 @@ function pageChecks() {
     sizes: [...sizes].sort(),
     fonts: [...fonts],
     cls: Number(window.__cls.toFixed(4)),
-    shifts: window.__shifts.slice(0, 5),
+    jumps: (window.__jumps ?? []).slice(0, 8),
+    shifts: window.__shifts.filter((shift) => shift.value > 0.001).slice(0, 8),
   };
   window.__cls = 0;
   window.__shifts = [];
+  window.__jumps = [];
   return result;
 }
 
@@ -196,6 +212,42 @@ function watchShifts() {
   }).observe({ type: "layout-shift", buffered: true });
 }
 
+/**
+ * Text on the translate card that moves from one frame to the next while no block is gliding open or shut: a jump
+ * under the reader's eyes. Layout-shift scoring cannot tell the two apart — it counts a smooth glide (web-design.md,
+ * "Appear and leave smoothly") as much as a jump. Page coordinates, so scrolling is not a jump.
+ */
+function watchJumps() {
+  window.__jumps = [];
+  let last = new Map();
+  const tick = () => {
+    const card = document.querySelector("article.card");
+    if (card) {
+      const gliding = document
+        .getAnimations()
+        .some((animation) => animation.playState === "running" && animation.transitionProperty === "grid-template-rows");
+      const next = new Map();
+      for (const el of card.querySelectorAll("*")) {
+        // A placeholder holds the place of text of unknown length: it may slide while that text lands above it.
+        if (el.children.length > 0 || el.closest("[aria-hidden=true], [data-placeholder]") || !el.textContent.trim()) continue;
+        const box = el.getBoundingClientRect();
+        const at = { x: box.left + window.scrollX, y: box.top + window.scrollY };
+        next.set(el, at);
+        const before = last.get(el);
+        if (gliding || !before) continue;
+        const dx = Math.round(at.x - before.x);
+        const dy = Math.round(at.y - before.y);
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+          window.__jumps.push({ dx, dy, at: Math.round(performance.now()), text: el.textContent.trim().slice(0, 30) });
+        }
+      }
+      last = next;
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
 async function settle(page) {
   await page.waitForLoadState("load");
   await page.evaluate(() => document.fonts.ready);
@@ -249,6 +301,7 @@ async function audit() {
       const tag = `${name}_${view}_${theme}_${length}`;
       const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: theme, serviceWorkers: "block" });
       await context.addInitScript(watchShifts);
+      await context.addInitScript(watchJumps);
       const page = await context.newPage();
       page.on("pageerror", (error) => process.stdout.write(`PAGE ERROR ${tag}: ${error.message}\n`));
       const shot = (suffix) => page.screenshot({ path: path.join(OUT, `${tag}${suffix ? `_${suffix}` : ""}.png`), fullPage: true });
@@ -264,8 +317,9 @@ async function audit() {
         if (name === "translate") {
           await page.fill("#translate-input", "Hund");
           await page.press("#translate-input", "Enter");
-          await page.waitForSelector("article.card", { timeout: 8000 });
-          await page.waitForTimeout(1500);
+          // The finished card: every stage of the stream has landed and the card stopped saying it is busy.
+          await page.waitForSelector("article.card[aria-busy=false]", { timeout: 15000 });
+          await page.waitForTimeout(600);
           entry.card = await page.evaluate(pageChecks);
           entry.contrast.push(...(await page.evaluate(contrastChecks)));
           await shot("card");
@@ -302,6 +356,7 @@ function summarize(report) {
       if (otherFonts.length) problems.push(`${entry.tag}: other fonts ${otherFonts.join(", ")}`);
     }
     // Google's "good" CLS is 0.1; a warm repeat visit should be far below it.
+    if (entry.card?.jumps.length) problems.push(`${entry.tag}: text on the translate card jumps while it streams in ${JSON.stringify(entry.card.jumps)}`);
     if (entry.cls > 0.02) problems.push(`${entry.tag}: layout shift on a repeat visit ${entry.cls} ${JSON.stringify(entry.shifts)}`);
     if (entry.firstCls > 0.1) problems.push(`${entry.tag}: layout shift on a first visit ${entry.firstCls}`);
     for (const failure of new Set(entry.contrast)) problems.push(`${entry.tag}: contrast below WCAG AA, ${failure}`);

@@ -1,8 +1,18 @@
 <template>
-  <!-- One translation's shape in the group — language row, then the word — held until the first word lands.
-       Two bars only: a crowd of small shapes read as noise, and their height never matched what arrived. -->
-  <div class="rounded-xl bg-surface-muted p-4" aria-hidden="true">
-    <div class="flex h-9 items-center"><div class="skeleton-on-muted h-4 w-24 rounded" /></div>
-    <div class="skeleton-on-muted mt-1 h-7 w-1/2 max-w-48 rounded-lg" />
-  </div>
+  <!-- One row of the translations group, held until the first word lands, at the height of the row that replaces it:
+       the language's shape, and the wait phrase where the word will be. The monster joins it only when the card has no
+       emoji place beside its word to wait in (a sentence). -->
+  <MonsterThinking :label="label" :figure="monster" :mood="mood" data-placeholder>
+    <div class="flex h-9 items-center gap-2" aria-hidden="true">
+      <div class="skeleton-on-muted size-5 rounded-md" />
+      <div class="skeleton-on-muted h-3.5 w-20 rounded-full" />
+    </div>
+  </MonsterThinking>
 </template>
+
+<script setup lang="ts">
+import type { MonsterMood } from "../lib/monster-moods";
+import MonsterThinking from "./MonsterThinking.vue";
+
+defineProps<{ label: string; monster: boolean; mood: MonsterMood }>();
+</script>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardPieces, showsTranslation } from "./card-reveal";
+import { cardPieces, looksLikeSentence, showsTranslation } from "./card-reveal";
 import type { TranslateTarget } from "./types";
 
 const target = (text: string): TranslateTarget => ({
@@ -53,5 +53,17 @@ describe("cardPieces", () => {
 
   it("does not grow when the same piece is sent again", () => {
     expect(cardPieces(card([target("ahoj")]))).toBe(cardPieces(card([target("ahoj")])));
+  });
+});
+
+describe("looksLikeSentence", () => {
+  it("holds a word's places for a word or a short phrase", () => {
+    expect(looksLikeSentence("Hund")).toBe(false);
+    expect(looksLikeSentence("  Daumen drücken ")).toBe(false);
+    expect(looksLikeSentence("one two three four five six")).toBe(false);
+  });
+
+  it("drops the word's places past six words, where the answer is a sentence", () => {
+    expect(looksLikeSentence("one two three four five six seven")).toBe(true);
   });
 });
