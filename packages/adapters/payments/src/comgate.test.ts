@@ -34,6 +34,19 @@ describe("comgate provider", () => {
     expect(new Headers(init?.headers).get("authorization")).toBe(`Basic ${btoa("123:s3cret")}`);
   });
 
+  it("opens the checkout page in the learner's language, English when Comgate has none for it", async () => {
+    const http = fakeFetch({ "/payment.json": { code: 0, transId: "AB12", redirect: "https://pay/AB12" } });
+    const provider = createComgateProvider({ ...CONFIG, fetch: http });
+    const langOf = async (lang?: string) => {
+      await provider.createCheckout({ ...ORDER, returnUrl: "https://learn.test/plan", recurring: false, lang });
+      return JSON.parse(String(http.mock.calls.at(-1)?.[1]?.body)).lang;
+    };
+
+    expect(await langOf("uk")).toBe("uk");
+    expect(await langOf("kk")).toBe("en");
+    expect(await langOf(undefined)).toBe("en");
+  });
+
   it("reads PAID with the charged amount, and CANCELLED as failed", async () => {
     const http = fakeFetch({
       "/payment/transId/P1.json": { code: 0, status: "PAID", price: "500", curr: "USD" },

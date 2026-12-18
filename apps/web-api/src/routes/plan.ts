@@ -80,9 +80,10 @@ export function planRoutes(
     const parsed = checkoutBody.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
     const user = request.learner;
-    const [catalog, active] = await Promise.all([
+    const [catalog, active, settings] = await Promise.all([
       services.settings.getPlanLimits(),
       services.subscriptionRepository?.findActiveByUser(user.id) ?? null,
+      services.userRepository.getSettings(user.id),
     ]);
     const decision = decidePurchase(catalog, user.subscriptionPlan, active, parsed.data.plan);
     if (!decision.ok) {
@@ -94,6 +95,7 @@ export function planRoutes(
       label: `Polyglot ${decision.plan.label}`,
       // Comgate substitutes ${id} with its transaction id on the way back.
       returnUrl: `${config.appOrigin}/plan?charge=\${id}`,
+      ...(settings?.interfaceLang && { lang: settings.interfaceLang }),
     });
     if (!started.ok) return reply.status(409).send({ code: "not_for_sale" });
     logEvent("payment.checkout_started", { userId: user.id, plan: decision.plan.name, provider: checkout.provider });

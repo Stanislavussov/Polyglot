@@ -25,6 +25,7 @@ export interface StartCheckoutInput {
   label: string;
   returnUrl: string;
   email?: string;
+  lang?: string;
 }
 
 export type StartCheckoutResult = { ok: true; url: string } | { ok: false };
@@ -60,6 +61,7 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
         returnUrl: input.returnUrl,
         recurring: true,
         ...(input.email && { email: input.email }),
+        ...(input.lang && { lang: input.lang }),
       });
       // The price is pinned here, before the customer pays: settle compares the
       // charged amount to this row, and renewals repeat it.

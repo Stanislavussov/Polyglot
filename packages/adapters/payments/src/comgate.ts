@@ -11,6 +11,10 @@ export const COMGATE_PROVIDER = "comgate";
 const COMGATE_BASE_URL = "https://payments.comgate.cz/v2.0";
 // Comgate rejects a label outside 1–16 characters.
 const LABEL_MAX = 16;
+// Comgate's documented `lang` set; without `lang` it shows Czech, and an unlisted code is refused.
+const CHECKOUT_LANGS = new Set(
+  "bg cs da de el en es et fi fr hr hu it lt lv nl no pl pt ro ru sl sk sv uk vi".split(" "),
+);
 
 export interface ComgateConfig {
   merchant: string;
@@ -91,6 +95,7 @@ export function createComgateProvider(config: ComgateConfig): HostedPaymentProvi
         refId: request.orderId,
         method: "ALL",
         country: "ALL",
+        lang: request.lang && CHECKOUT_LANGS.has(request.lang) ? request.lang : "en",
         test: config.test,
         initRecurring: request.recurring && config.recurring,
         url_paid: back,
