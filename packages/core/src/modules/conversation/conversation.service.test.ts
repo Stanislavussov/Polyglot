@@ -20,6 +20,7 @@ import {
   takeLearnerTurn,
 } from "./conversation.service.js";
 import { DEFAULT_CONVERSATION_CONFIG } from "./conversation-config.js";
+import type { TranscriptFix } from "./transcript-repair.js";
 
 function memoryRepos() {
   const turns: ConversationTurn[] = [];
@@ -107,8 +108,10 @@ interface AiScript {
   turnEnd?: { complete: boolean; reason: string } | Error;
   issues?: { fragment: string; correction: string }[];
   reply?: string;
-  /** What the second look returns; by default the transcript unchanged. */
-  repaired?: string | Error;
+  /** What the second look finds mis-heard; by default nothing. */
+  fixes?: TranscriptFix[] | Error;
+  /** Holds the second look's answer back until it resolves. */
+  repairGate?: Promise<void>;
 }
 
 function transcriptIn(prompt: string): string {
@@ -119,8 +122,9 @@ function setup(script: AiScript = {}) {
   const repos = memoryRepos();
   const generateObject = vi.fn(async (prompt: string) => {
     if (prompt.includes("speech recogniser")) {
-      if (script.repaired instanceof Error) throw script.repaired;
-      return { text: script.repaired ?? transcriptIn(prompt) };
+      await script.repairGate;
+      if (script.fixes instanceof Error) throw script.fixes;
+      return { fixes: script.fixes ?? [] };
     }
     if (prompt.includes("finished their turn")) {
       if (script.turnEnd instanceof Error) throw script.turnEnd;
@@ -224,54 +228,90 @@ describe("takeLearnerTurn", () => {
     expect(t.events[0]).toMatchObject({ type: "heard", text: "Hello." });
   });
 
-  it("repairs a mis-heard word with the tutor's question in view, and everything after works on the repair", async () => {
-    const t = setup({ heard: "I like to eat steak with rise.", repaired: "I like to eat steak with rice." });
+  it("shows the transcript at once, then the repair, and answers the repaired turn", async () => {
+    const t = setup({
+      heard: "I like to eat steak with rise.",
+      fixes: [{ heard: "rise", meant: "rice", kind: "misheard" }],
+    });
     await t.repos.conversations.appendTurn({ sessionId: "s1", role: "assistant", text: "What do you like to eat?" });
     await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
 
     const prompts = vi.mocked(t.ai.generateObject).mock.calls.map(([prompt]) => prompt);
     const repair = prompts.find((prompt) => prompt.includes("speech recogniser"));
     expect(repair).toContain("What do you like to eat?");
+    expect(repair).toContain("Films");
     expect(vi.mocked(t.ai.generateObject).mock.calls[0]?.[2]).toBe(DEFAULT_CONVERSATION_CONFIG.repairModelId);
-    expect(t.events[0]).toMatchObject({ type: "heard", text: "I like to eat steak with rice." });
+    const heard = t.events.filter((e) => e.type === "heard");
+    expect(heard).toEqual([
+      { type: "heard", turnId: 2, text: "I like to eat steak with rise." },
+      { type: "heard", turnId: 2, text: "I like to eat steak with rice." },
+    ]);
     expect(t.repos.turns[1]?.text).toBe("I like to eat steak with rice.");
-    expect(prompts.find((prompt) => prompt.includes("Find their real mistakes"))).toContain(
+    // The mistake check and the voiced reply that count are the ones on the repaired words.
+    expect(t.repos.mistakes.every((m) => m.context === "I like to eat steak with rice.")).toBe(true);
+    expect(prompts.filter((prompt) => prompt.includes("Find their real mistakes")).at(-1)).toContain(
       "I like to eat steak with rice.",
     );
+    expect(t.events.filter((e) => e.type === "say").length).toBeGreaterThan(0);
+  });
+
+  it("starts the reply before the repair has answered", async () => {
+    let releaseRepair = (): void => undefined;
+    const repairGate = new Promise<void>((resolve) => {
+      releaseRepair = resolve;
+    });
+    const t = setup({ repairGate });
+    const turn = takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    await vi.waitFor(() => expect(t.ai.generateChat).toHaveBeenCalled());
+    expect(t.events[0]).toMatchObject({ type: "heard", text: "Yesterday I go to the cinema." });
+    releaseRepair();
+    await turn;
+    expect(t.events.filter((e) => e.type === "heard")).toHaveLength(1);
+    expect(t.ai.generateChat).toHaveBeenCalledTimes(1);
   });
 
   it("shows the repair model the part of the turn already heard, and repairs only the new part", async () => {
     const t = setup({ heard: "When I was a child", turnEnd: { complete: false, reason: "unfinished_structure" } });
     await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
     vi.mocked(t.ai.transcribe).mockResolvedValue({
-      text: "I leaved in Kyiv.",
+      text: "I leaved in Le Viv.",
       seconds: 1,
       costUsd: null,
       generationId: null,
     });
+    t.ai.generateObject = vi.fn(async (prompt: string) => {
+      if (prompt.includes("speech recogniser")) return { fixes: [{ heard: "Le Viv", meant: "Lviv", kind: "name" }] };
+      if (prompt.includes("finished their turn")) return { complete: true, reason: "complete" };
+      return { errors: [] };
+    }) as ConversationDeps["ai"]["generateObject"];
     await takeLearnerTurn(t.deps, t.ctx, { ...audio, merge: true }, t.emit);
 
     const repair = vi
       .mocked(t.ai.generateObject)
       .mock.calls.map(([prompt]) => prompt)
-      .filter((prompt) => prompt.includes("speech recogniser"))
-      .at(-1);
+      .find((prompt) => prompt.includes("speech recogniser"));
     expect(repair).toContain("When I was a child");
-    expect(transcriptIn(repair ?? "")).toBe("I leaved in Kyiv.");
+    expect(transcriptIn(repair ?? "")).toBe("I leaved in Le Viv.");
+    expect(t.repos.turns[0]?.text).toBe("When I was a child I leaved in Lviv.");
   });
 
   it.each([
     ["fails", new Error("repair model down")],
-    ["re-tells the sentence", "Yesterday I went to the cinema with all of my best friends."],
-  ])("keeps what was heard when the repair model %s", async (_name, repaired) => {
-    const t = setup({ repaired });
+    ["corrects the learner's grammar", [{ heard: "I go", meant: "I went", kind: "misheard" as const }]],
+    ["adds a missing article", [{ heard: "to cinema", meant: "to the cinema", kind: "misheard" as const }]],
+  ])("keeps what was heard when the repair model %s", async (_name, fixes) => {
+    const t = setup({ heard: "Yesterday I go to cinema.", fixes });
     await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
-    expect(t.events[0]).toMatchObject({ type: "heard", text: "Yesterday I go to the cinema." });
+    expect(t.events.filter((e) => e.type === "heard")).toEqual([
+      { type: "heard", turnId: 1, text: "Yesterday I go to cinema." },
+    ]);
+    expect(t.repos.turns[0]?.text).toBe("Yesterday I go to cinema.");
     expect(t.events.some((e) => e.type === "say")).toBe(true);
+    expect(t.ai.generateChat).toHaveBeenCalledTimes(1);
   });
 
   it("takes the transcript as it is when no repair model is set", async () => {
-    const t = setup({ repaired: "Something else." });
+    const t = setup({ fixes: [{ heard: "cinema", meant: "cinnamon", kind: "misheard" }] });
     t.ctx.config = { ...DEFAULT_CONVERSATION_CONFIG, repairModelId: "" };
     await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
 

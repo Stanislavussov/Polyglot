@@ -5,7 +5,7 @@
  * - a tester starts a call: the tutor's opening is streamed as text + voice and stored;
  * - a finished turn streams heard → mistakes → voice, and the mistake is stored against the turn;
  * - an unfinished turn waits without calling the tutor, and the continuation merges into it,
- *   with a mis-heard word in it repaired before it is shown or stored;
+ *   shown at once as heard, then again with a mis-heard word repaired, and stored repaired;
  * - the learner picks the tutor's tone and voice: the tone reaches the tutor on every turn, the
  *   voice speaks the call, and each voice can be heard first from a sample recorded once;
  * - ending the call writes the review once; the talk then refuses more turns;
@@ -49,7 +49,8 @@ function scriptedAi(heard: string[]) {
   const generateSpeech = vi.fn(async () => ({ bytes: new Uint8Array([1, 2, 3]), generationId: null }));
   const generateObject = vi.fn(async (prompt: string) => {
     if (prompt.includes("speech recogniser")) {
-      return { text: (prompt.split('"""').at(-2) ?? "").trim().replace("grin", "green") };
+      const heardText = prompt.split('"""').at(-2) ?? "";
+      return { fixes: heardText.includes("grin") ? [{ heard: "grin", meant: "green", kind: "misheard" }] : [] };
     }
     if (prompt.includes("has just paused")) return { complete: true, reason: "complete" };
     if (prompt.includes("Find their real mistakes")) {
@@ -258,11 +259,10 @@ describe("web live conversation", () => {
     expect(ai.generateChat.mock.calls.length).toBe(chatsBeforeWait);
 
     const continued = await stream(`/api/conversation/${sessionId}/turn?merge=1`, wav(2));
-    expect(continued.lines[0]).toMatchObject({
-      type: "heard",
-      turnId: paused.lines[0]!.turnId,
-      text: "I liked it because the trees were green",
-    });
+    expect(continued.lines.filter((line) => line.type === "heard")).toEqual([
+      { type: "heard", turnId: paused.lines[0]!.turnId, text: "I liked it because the trees were grin" },
+      { type: "heard", turnId: paused.lines[0]!.turnId, text: "I liked it because the trees were green" },
+    ]);
 
     const turns = await conversationRepository.getTurns(sessionId);
     expect(turns.map((t) => t.role)).toEqual(["assistant", "user", "assistant", "user", "assistant"]);
