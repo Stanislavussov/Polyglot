@@ -209,3 +209,4 @@
 - In a voice talk you now see right in the chat when the tutor is catching your words or thinking of an answer, the buttons stay at the bottom of the screen, and the chat scrolls to every new line by itself.
 - In a voice talk the tutor now starts answering sooner after you finish speaking.
 - The tutor now gets names of people, cities and places right more often, and never quietly fixes your own grammar in what you said, so every mistake stays there for you to learn from.
+- While a word is being translated, the card no longer jumps around: it fills in calmly in place, and a little monster runs, searches, rides a bike or skates while you wait.

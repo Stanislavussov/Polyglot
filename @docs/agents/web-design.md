@@ -236,9 +236,14 @@ finishing or installing stop it. Settings → Install the app opens the guide an
 
 A paragraph that is still loading inside a card shows `MonsterLoader inline` (a small monster
 beside text-shaped lines), never a bare "Working…".
-The translate card waits in `TranslateSkeleton` (its own shape, block for block) with `MonsterThinking`
-(the animated monster and the wait phrase in a fixed slot); arriving text types itself out via
-`StreamText`.
+The translate card is one card from the moment a word is sent to the last part of the answer: every block and
+button holds its place from the first frame (Save, sound and the word's menu shown but not pressable until the card
+is final), placeholders are soft bars the size of what replaces them, and arriving text types itself out via
+`StreamText`. While it waits, `MonsterThinking` stands in the emoji's place beside the word (`size="sm"`), doing one
+`mood` per wait — running, searching, riding a bike or skating — and the wait phrase sits in the translation's
+placeholder row. A block that can only arrive late above other content glides in (`collapse`), and carries its gap
+inside the folding child: margins and padding outside it snap. `pnpm --filter @polyglot/web visual` replays the
+answer as web-api streams it and fails when text on the card jumps.
 
 ## Visual audit (`apps/web/scripts/visual-audit/`)
 

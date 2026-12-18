@@ -24,3 +24,15 @@ export function cardPieces(
   const usage = card.sourceUsage ? filled(card.sourceUsage.explanation) + card.sourceUsage.examples.length : 0;
   return targets + usage + filled(card.nativeMeaning) + (card.correction ? 1 : 0);
 }
+
+// web-api's input analyzer answers with a sentence past this many words (`maxPhraseTokens`).
+const PHRASE_WORDS = 6;
+
+/**
+ * Whether a text just sent will come back as a sentence card, which has no Save and no note about a word: the card's
+ * shape before the first part of the answer settles it. Only a guess for the first second — the answer decides.
+ */
+export function looksLikeSentence(text: string): boolean {
+  const trimmed = text.trim();
+  return trimmed !== "" && trimmed.split(/\s+/).length > PHRASE_WORDS;
+}
