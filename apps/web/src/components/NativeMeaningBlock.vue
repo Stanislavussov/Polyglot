@@ -1,7 +1,8 @@
 <template>
   <!-- `stream` (the translate card): the meaning in full, never folded to one line; the note about the word and its
-       examples wait under "Show more", like each language's notes below. The toggle holds its place while the card
-       streams in: the note about the word arrives last, above the translations, and must not push them down. -->
+       examples open under "Show more", like each language's notes below — under it, so the toggle never moves under the
+       finger. The toggle holds its place while the card streams in: the note about the word arrives last, above the
+       translations, and must not push them down. -->
   <div v-if="stream && (fold.lead || pending)">
     <!-- The placeholder folds shut as the meaning opens in its place: one line takes the same 44px, a longer one grows
          the card smoothly instead of pushing the translations down in one frame. -->
@@ -18,6 +19,7 @@
         <div><div class="flex h-11 items-center"><div class="skeleton h-4 w-3/5 max-w-80 rounded-full" /></div></div>
       </div>
     </Transition>
+    <ShowMoreToggle v-if="streamMore || pending" class="!mt-0" v-model="expanded" :controls="moreId" :disabled="!streamMore" />
     <Transition name="collapse">
       <div v-if="expanded && streamMore" :id="moreId" class="collapse-box">
         <div><div class="pt-1"><div class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-base">
@@ -27,27 +29,30 @@
         </div></div></div>
       </div>
     </Transition>
-    <ShowMoreToggle v-if="streamMore || pending" class="!mt-0" v-model="expanded" :controls="moreId" :disabled="!streamMore" />
   </div>
   <div v-else-if="!stream && fold.lead" class="border-t border-line pt-4">
     <p v-if="fold.lead === 'meaning'" class="text-base">
       <span class="font-semibold text-ink-muted">{{ t("web.translate.nativeMeaning") }}:</span>
       {{ meaning }}
     </p>
+    <div v-else-if="usage" class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-base">
+      <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.aboutSource") }}</h3>
+      <p>{{ usage.explanation }}</p>
+    </div>
+    <!-- Above what it opens, as on the translate card: below it, the toggle moved under the finger. -->
+    <ShowMoreToggle v-if="fold.hasMore" v-model="expanded" :controls="moreId" />
     <Transition name="collapse">
-      <div v-if="usage && (fold.lead === 'usage' || expanded)" :id="fold.lead === 'meaning' ? moreId : undefined" class="collapse-box">
-        <div><div :class="{ 'pt-3': fold.lead === 'meaning' }"><div class="rounded-xl bg-surface-muted px-4 py-3 text-base">
-          <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.aboutSource") }}</h3>
-          <p class="mt-2">{{ usage.explanation }}</p>
-          <Transition name="collapse">
-            <div v-if="expanded" :id="fold.lead === 'usage' ? moreId : undefined" class="collapse-box">
-              <div><ExampleList class="pt-2" :examples="usage.examples" /></div>
-            </div>
-          </Transition>
-        </div></div></div>
+      <div v-if="expanded && usage" :id="moreId" class="collapse-box">
+        <div><div class="pt-1">
+          <div v-if="fold.lead === 'meaning'" class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-base">
+            <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.aboutSource") }}</h3>
+            <p>{{ usage.explanation }}</p>
+            <ExampleList :examples="usage.examples" />
+          </div>
+          <ExampleList v-else :examples="usage.examples" />
+        </div></div>
       </div>
     </Transition>
-    <ShowMoreToggle v-if="fold.hasMore" v-model="expanded" :controls="moreId" />
   </div>
 </template>
 

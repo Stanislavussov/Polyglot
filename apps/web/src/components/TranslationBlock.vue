@@ -35,10 +35,13 @@
     </template>
     <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
     <template v-if="part === 'fold' && (folded || pending)">
-      <!-- Spacing inside the folding child, as on the card's rows: a margin on the box stayed when it folded, then snapped. -->
+      <!-- The toggle sits above what it opens, so it never moves under the finger: opened above it, the notes pushed it
+           down by their whole height. Held while the card streams in, so the notes arriving never push the next language
+           down. Spacing inside the folding child: a margin on the box stayed when it folded, then snapped. -->
+      <ShowMoreToggle v-model="expanded" :controls="moreId" :disabled="!folded" />
       <Transition name="collapse">
         <div v-if="expanded && folded" :id="moreId" class="collapse-box">
-          <div><div class="space-y-3 pt-3">
+          <div><div class="space-y-3 pt-1">
             <p v-if="translation.equivalentNote" class="text-base text-ink-muted">{{ translation.equivalentNote }}</p>
             <p v-if="translation.connotationWarning" class="flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
               <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ translation.connotationWarning }}
@@ -54,16 +57,15 @@
           </div></div>
         </div>
       </Transition>
-      <!-- Held while the card streams in, so the notes arriving never push the next language down. -->
-      <ShowMoreToggle v-model="expanded" :controls="moreId" :disabled="!folded" />
     </template>
     <template v-if="!part">
       <ExampleList class="mt-3" :examples="translation.examples.slice(0, 1)" :stream="stream" />
 
       <template v-if="hasMore">
+        <ShowMoreToggle v-model="expanded" :controls="moreId" />
         <Transition name="collapse">
           <div v-if="expanded" :id="moreId" class="collapse-box">
-            <div><div class="space-y-3 pt-3">
+            <div><div class="space-y-3 pt-1">
               <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
               <div v-if="translation.alternatives.length > 0">
                 <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
@@ -77,7 +79,6 @@
             </div></div>
           </div>
         </Transition>
-        <ShowMoreToggle v-model="expanded" :controls="moreId" />
       </template>
     </template>
     <slot />
