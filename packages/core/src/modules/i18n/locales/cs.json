@@ -616,6 +616,7 @@
   "web.translate.saveTo": "Uložit do",
   "web.translate.saved": "Uloženo",
   "web.translate.synonyms": "Synonyma",
+  "web.translate.searchSynonym": "Přeložit „{text}“",
   "web.translate.otherSenses": "Další významy",
   "web.translate.examples": "Příklady",
   "web.translate.clarify": "Přidejte trochu více kontextu, abych to mohl přeložit.",

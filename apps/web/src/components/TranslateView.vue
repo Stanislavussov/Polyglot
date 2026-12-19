@@ -153,7 +153,7 @@
 
         <!-- One card from the first frame to the last: every block and button has its place before its content lands, so
              the card fills in instead of being swapped and pushed around (task 91). -->
-        <article v-if="card || busy" class="card space-y-5" :aria-busy="waiting">
+        <article v-if="card || busy" :class="['card space-y-5 transition-opacity duration-300', { 'opacity-60': stale }]" :aria-busy="waiting">
           <header class="space-y-3">
             <div class="flex min-h-9 items-center justify-between gap-2">
               <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
@@ -252,7 +252,7 @@
             </div>
             <!-- Synonyms belong to the word itself, so they sit under it, outside the translations. They land with the
                  translations, so their place is held until then. -->
-            <SynonymList v-if="sourceSynonyms.length > 0" :synonyms="sourceSynonyms" stream />
+            <SynonymList v-if="sourceSynonyms.length > 0" :synonyms="sourceSynonyms" stream :pickable="!waiting" @pick="searchSynonym($event, card?.sourceLang)" />
             <Transition v-else name="collapse">
               <div v-if="waiting && !sentenceLike && rows.length === 0" class="collapse-box !mt-0" aria-hidden="true">
                 <div><div class="pt-3">
@@ -277,11 +277,13 @@
           </header>
 
           <!-- Every translation in one place: the word in each of the learner's languages with its synonyms, the answer
-                 on top, and its notes and examples folded right under it. Rows glide in as their words land. -->
-            <TransitionGroup tag="div" name="collapse" class="divide-y divide-line rounded-xl bg-surface-muted px-4">
+                 on top, and its notes and examples folded right under it. Rows glide in as their words land; keyed by
+                 the word, so a new card replaces the old rows at once (folding them shut while new ones opened
+                 stretched the card and shrank it back). -->
+            <TransitionGroup :key="resultSeq" tag="div" name="collapse" class="divide-y divide-line rounded-xl bg-surface-muted px-4">
               <div v-for="translation in rows" :key="`${resultSeq}:${translation.lang}`" class="collapse-box">
                 <!-- Padding inside the folding child: on the box itself it stayed when the row folded shut, then snapped. -->
-                <div><TranslationBlock class="py-4" :translation="translation" id-prefix="translate" part="fold" stream :pending="waiting">
+                <div><TranslationBlock class="py-4" :translation="translation" id-prefix="translate" part="fold" stream :pending="waiting" :pickable="!waiting" @pick-synonym="searchSynonym">
                   <template #speak>
                     <SpeakButton v-if="speakable(translation.lang)" v-bind="speakSource(translation.lang)" :text="translation.text" @notice="toast(t($event))" />
                     <button v-else-if="waiting" type="button" class="btn-icon" disabled :title="t('web.audio.listen')" :aria-label="t('web.audio.listen')">
@@ -355,7 +357,7 @@ import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { splitLead } from "../lib/card-order";
 import { isOwnLanguage, languageName, settings } from "../lib/settings-store";
-import { cardPieces, looksLikeSentence, showsTranslation } from "../lib/card-reveal";
+import { cardOnScreen, cardPieces, looksLikeSentence, showsTranslation } from "../lib/card-reveal";
 import { type MonsterMood, pickMood } from "../lib/monster-moods";
 import type { AudioAccess, Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
 import type { BarAction } from "../lib/action-bar";
@@ -424,7 +426,10 @@ const preview = ref<TranslateResult | null>(null);
 watch(loaderText, (phrase) => {
   if (phrase && busy.value && !(preview.value && showsTranslation(preview.value))) haptic("tick");
 });
-const card = computed(() => (busy.value ? preview.value : result.value));
+const onScreen = computed(() => (busy.value ? cardOnScreen(result.value, preview.value) : { card: result.value, stale: false }));
+const card = computed(() => onScreen.value.card);
+// The previous word, held dimmed under the waiting monster until the new card has something to show.
+const stale = computed(() => onScreen.value.stale);
 // The card being typed out is not checked yet: its actions wait for the final one.
 const explore = useWordExplore(() => (card.value && !busy.value ? { kind: "card", card: card.value } : null), { onReplace });
 const retranslating = explore.retranslating;
@@ -432,7 +437,7 @@ const retranslating = explore.retranslating;
 const waiting = computed(() => busy.value || retranslating.value);
 // What was sent, for the card's shape before the first part of the answer says whether it is a sentence.
 const asked = ref("");
-// One thing the monster does for the whole of a wait: running, searching, riding or skating.
+// One thing the monster does for the whole of a wait: running, searching or riding.
 const mood = ref<MonsterMood>(pickMood(Math.random()));
 watch(waiting, (now) => {
   if (now) mood.value = pickMood(Math.random());
@@ -637,6 +642,14 @@ async function save(target?: Dictionary): Promise<void> {
   }
 }
 
+// A synonym is a word of its own: its card, in the language it was shown in. The box shows the word, so a failed
+// search can be retried or edited, as one typed in.
+function searchSynonym(word: string, lang: string | undefined): void {
+  text.value = word;
+  const once = !lang || isOwnLanguage(lang) ? {} : { once: true };
+  void answer(word, { ...(lang ? { sourceLang: lang } : {}), ...once });
+}
+
 function translateAgain(): void {
   const current = result.value;
   if (!current) return;
@@ -743,20 +756,23 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
   preview.value = null;
   resetNotices();
   haptic("tap");
-  // A new word starts with fresh blocks, so no state (an open "more", a copied tick) carries over.
-  resultSeq.value += 1;
+  // A new word starts with fresh blocks, so no state (an open "more", a copied tick) carries over: now, or when it
+  // takes the place of the word held on screen.
+  if (!stale.value) resultSeq.value += 1;
   // A preview can repeat the card unchanged; only a piece that is new on screen ticks.
   let pieces = 0;
   try {
     const fresh = await api.translateProgressive(value, choice, (partial) => {
+      const held = stale.value;
       preview.value = partial;
+      if (held && !stale.value) resultSeq.value += 1;
       const landed = cardPieces(partial);
       if (landed > pieces) haptic("tick");
       pieces = landed;
     }, controller.signal);
     // A history pick made while this was in flight already owns the screen.
     if (controller.signal.aborted) return;
-    show(fresh, true);
+    show(fresh, !stale.value);
     haptic("success");
     remember(fresh);
     // Only on success: a failed or clarifying answer keeps the text so the user can retry or edit it.

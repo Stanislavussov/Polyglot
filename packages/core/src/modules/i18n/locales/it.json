@@ -616,6 +616,7 @@
   "web.translate.saveTo": "Salva in",
   "web.translate.saved": "Salvato",
   "web.translate.synonyms": "Sinonimi",
+  "web.translate.searchSynonym": "Traduci «{text}»",
   "web.translate.otherSenses": "Altri significati",
   "web.translate.examples": "Esempi",
   "web.translate.clarify": "Aggiungi un po' di contesto così posso tradurlo.",

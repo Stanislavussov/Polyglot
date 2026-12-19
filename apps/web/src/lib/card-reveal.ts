@@ -5,6 +5,20 @@ export function showsTranslation(card: Pick<TranslateResult, "translations" | "n
   return card.translations.some((translation) => translation.text.trim() !== "") || Boolean(card.nativeMeaning?.trim());
 }
 
+/**
+ * What a card shows mid-request: the word already on screen stays, marked stale, until the new card has some of its
+ * translation, then the new card takes its place whole. Swapping to placeholders at once folded the card shut and
+ * grew it back a second later, a flash on every second search.
+ */
+export function cardOnScreen<T extends Pick<TranslateResult, "translations" | "nativeMeaning">>(
+  previous: T | null,
+  partial: T | null,
+): { card: T | null; stale: boolean } {
+  if (partial && showsTranslation(partial)) return { card: partial, stale: false };
+  if (previous) return { card: previous, stale: true };
+  return { card: partial, stale: false };
+}
+
 const filled = (text: string | null | undefined): number => (text?.trim() ? 1 : 0);
 
 /** How many pieces of a streaming card have settled; a new one landing is worth a tick, a repeat of the same card is not. */

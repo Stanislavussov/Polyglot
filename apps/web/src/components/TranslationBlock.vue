@@ -33,22 +33,27 @@
         <StreamText v-if="stream" :text="translation.connotationWarning" /><template v-else>{{ translation.connotationWarning }}</template>
       </p>
     </template>
-    <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" />
+    <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
     <template v-if="part === 'fold' && (folded || pending)">
-      <div v-if="expanded && folded" :id="moreId" class="mt-3 space-y-3">
-        <p v-if="translation.equivalentNote" class="text-base text-ink-muted">{{ translation.equivalentNote }}</p>
-        <p v-if="translation.connotationWarning" class="flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
-          <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ translation.connotationWarning }}
-        </p>
-        <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
-        <div v-if="translation.alternatives.length > 0">
-          <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
-          <ul class="flex flex-wrap gap-2">
-            <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet">{{ alternative }}</li>
-          </ul>
+      <!-- Spacing inside the folding child, as on the card's rows: a margin on the box stayed when it folded, then snapped. -->
+      <Transition name="collapse">
+        <div v-if="expanded && folded" :id="moreId" class="collapse-box">
+          <div><div class="space-y-3 pt-3">
+            <p v-if="translation.equivalentNote" class="text-base text-ink-muted">{{ translation.equivalentNote }}</p>
+            <p v-if="translation.connotationWarning" class="flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+              <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ translation.connotationWarning }}
+            </p>
+            <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
+            <div v-if="translation.alternatives.length > 0">
+              <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
+              <ul class="flex flex-wrap gap-2">
+                <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet">{{ alternative }}</li>
+              </ul>
+            </div>
+            <ExampleList v-if="translation.examples.length > 0" :examples="translation.examples" />
+          </div></div>
         </div>
-        <ExampleList v-if="translation.examples.length > 0" :examples="translation.examples" />
-      </div>
+      </Transition>
       <!-- Held while the card streams in, so the notes arriving never push the next language down. -->
       <ShowMoreToggle v-model="expanded" :controls="moreId" :disabled="!folded" />
     </template>
@@ -56,18 +61,22 @@
       <ExampleList class="mt-3" :examples="translation.examples.slice(0, 1)" :stream="stream" />
 
       <template v-if="hasMore">
-        <div v-if="expanded" :id="moreId" class="mt-3 space-y-3">
-          <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
-          <div v-if="translation.alternatives.length > 0">
-            <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
-            <ul class="flex flex-wrap gap-2">
-              <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet">
-                {{ alternative }}
-              </li>
-            </ul>
+        <Transition name="collapse">
+          <div v-if="expanded" :id="moreId" class="collapse-box">
+            <div><div class="space-y-3 pt-3">
+              <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
+              <div v-if="translation.alternatives.length > 0">
+                <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
+                <ul class="flex flex-wrap gap-2">
+                  <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet">
+                    {{ alternative }}
+                  </li>
+                </ul>
+              </div>
+              <ExampleList v-if="translation.examples.length > 1" :examples="translation.examples.slice(1)" />
+            </div></div>
           </div>
-          <ExampleList v-if="translation.examples.length > 1" :examples="translation.examples.slice(1)" />
-        </div>
+        </Transition>
         <ShowMoreToggle v-model="expanded" :controls="moreId" />
       </template>
     </template>
@@ -92,7 +101,9 @@ import StreamText from "./StreamText.vue";
 const COPIED_MS = 1800;
 
 /** `stream`: the translate card, typed out as it arrives; `pending`: more of this language is still on its way. */
-const props = defineProps<{ translation: TranslateTarget; idPrefix: string; stream?: boolean; part?: "fold"; pending?: boolean }>();
+/** `pickable`: a tap on a synonym asks for that word's own card, in this language. */
+const props = defineProps<{ translation: TranslateTarget; idPrefix: string; stream?: boolean; part?: "fold"; pending?: boolean; pickable?: boolean }>();
+const emit = defineEmits<{ pickSynonym: [synonym: string, lang: string] }>();
 
 const expanded = ref(false);
 const copied = ref(false);

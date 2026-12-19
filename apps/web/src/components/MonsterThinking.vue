@@ -1,10 +1,10 @@
 <template>
   <!-- The web's wait animation, and the bot's wait phrase (in the learner's languages) beside it. `mood` is what the
-       monster does while it waits: floats and thinks in a breathing halo, runs, searches with a lens, rides a bike or
-       skates. Every motion is a slow, even loop: the earlier sway, ear flaps and orbits that sped up and braked read as
+       monster does while it waits: floats and thinks in a breathing halo, runs, searches with a lens or rides a bike.
+       Every motion is a slow, even loop: the earlier sway, ear flaps and orbits that sped up and braked read as
        jittery. The phrase has a fixed slot and cross-fades, so a new phrase never shifts the card.
        `size="sm"`: the figure alone, 44px drawn over a 28px place (the emoji's, beside the translate card's word): any
-       smaller and the skates, lens and bike read as specks; the 8px it spills on each side is the card's own gaps.
+       smaller and the lens and bike read as specks; the 8px it spills on each side is the card's own gaps.
        `figure` off: the phrase alone, in the placeholder row where the translation will land. -->
   <!-- Every loop runs on the page's clock (`--since`): the card swaps its placeholder for the word mid-wait, which
        remounts the monster, and a loop starting over at that moment made it pop into another pose. -->
@@ -62,7 +62,7 @@
 
         <!-- Rides a bike: the feet stay on the pedals all the way round (the joint angles are worked out for each turn of
              the crank), the wheels turn at the same steady speed, the road runs past. -->
-        <template v-else-if="mood === 'bike'">
+        <template v-else>
           <g class="road" stroke="var(--color-ink-muted)" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 8"><path d="M2 63h60" /></g>
           <g class="bike-thigh bike-far" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.55">
             <path d="M29 37v10" /><g class="bike-shin bike-far-shin"><path d="M29 47v10h2.5" stroke-linejoin="round" /></g>
@@ -79,32 +79,6 @@
           </g>
         </template>
 
-        <!-- Skates, seen from the side, the way skaters move: low on a deeply bent leg, gliding on it while the other leg
-             pushes back and out with its blade flat on the ice, then lifts and swings in under the body for the next
-             stroke. The ice runs past at an even speed — the glide is what sells it. Each boot turns at the ankle
-             against the leg, so its blade stays level with the ice through the whole stroke. -->
-        <template v-else>
-          <ellipse cx="32" cy="58" rx="12" ry="1.5" fill="var(--color-monster-shadow)" opacity="0.3" />
-          <g class="ice" stroke="var(--color-ink-muted)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="12 9" opacity="0.6">
-            <path d="M4 59.5h56" />
-          </g>
-          <g class="skate-body">
-            <path class="skate-arm skate-far" d="M31 24v9" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" opacity="0.55" />
-            <g v-for="leg in ['far', 'near']" :key="leg" :class="['skate-thigh', `skate-${leg}`]" stroke-linecap="round" stroke-linejoin="round" fill="none" :opacity="leg === 'far' ? 0.55 : 1">
-              <path d="M31 31v11" stroke="currentColor" stroke-width="4" />
-              <g class="skate-shin">
-                <path d="M31 42v10" stroke="currentColor" stroke-width="4" />
-                <g class="skate-boot">
-                  <path d="M31 50v4h4.5" stroke="var(--color-ink)" stroke-width="4.5" />
-                  <path d="M29.5 57h8.5q2 0 2.2-2" stroke="var(--color-ink-muted)" stroke-width="2.2" />
-                  <path d="M30.5 55v2M35 55v2" stroke="var(--color-ink-muted)" stroke-width="1.8" />
-                </g>
-              </g>
-            </g>
-            <g transform="translate(11 0) scale(0.6) rotate(14 32 40)"><MonsterBody class="look-ahead" /></g>
-            <path class="skate-arm skate-near" d="M31 24v9" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" />
-          </g>
-        </template>
       </svg>
     </div>
 
@@ -182,7 +156,6 @@ svg :deep(.look-ahead .pupils) {
 .bike-shin,
 .run-body,
 .search-body,
-.skate-body,
 .lens,
 .run-shadow,
 .bike-rock {
@@ -262,41 +235,6 @@ svg :deep(.follow .pupils) {
   animation: road 0.5s linear infinite;
 }
 
-/* Skate: one stroke with each leg in 2.4s — a long glide, then the push; the far leg half a cycle behind. */
-.skate-thigh,
-.skate-shin,
-.skate-boot,
-.skate-arm {
-  transform-box: view-box;
-  animation-duration: 2.4s;
-  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
-  animation-iteration-count: infinite;
-}
-.skate-thigh {
-  transform-origin: 31px 31px;
-  animation-name: skate-thigh;
-}
-.skate-shin {
-  transform-origin: 31px 42px;
-  animation-name: skate-shin;
-}
-.skate-boot {
-  transform-origin: 31px 52px;
-  animation-name: skate-boot;
-}
-/* The arm swings against the leg on its side, as a skater's does: forward while that leg pushes back. */
-.skate-arm {
-  transform-origin: 31px 24px;
-  animation-name: skate-arm;
-}
-.skate-body {
-  transform-origin: 32px 56px;
-  animation: skate-surge 1.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-}
-.ice {
-  animation: ice 0.7s linear infinite;
-}
-
 /* The page's clock for every loop, then each part's own offset within its loop; last, so they win over the shorthands. */
 .clock :deep(*) {
   animation-delay: var(--since);
@@ -315,11 +253,6 @@ svg :deep(.follow .pupils) {
 .clock .bike-far,
 .clock .bike-far-shin {
   animation-delay: calc(var(--since) - 0.5s);
-}
-.clock .skate-far,
-.clock .skate-far .skate-shin,
-.clock .skate-far .skate-boot {
-  animation-delay: calc(var(--since) - 1.2s);
 }
 
 @keyframes float {
@@ -431,46 +364,6 @@ svg :deep(.follow .pupils) {
 @keyframes road {
   from { stroke-dashoffset: 0; }
   to { stroke-dashoffset: 14; }
-}
-@keyframes skate-thigh {
-  0%, 100% { transform: rotate(-20deg); }
-  35% { transform: rotate(-15deg); }
-  50% { transform: rotate(10deg); }
-  65% { transform: rotate(35deg); }
-  72% { transform: rotate(33deg); }
-  88% { transform: rotate(0deg); }
-}
-@keyframes skate-shin {
-  0%, 100% { transform: rotate(45deg); }
-  35% { transform: rotate(42deg); }
-  50% { transform: rotate(25deg); }
-  65% { transform: rotate(10deg); }
-  72% { transform: rotate(25deg); }
-  88% { transform: rotate(70deg); }
-}
-@keyframes skate-boot {
-  0%, 100% { transform: rotate(-25deg); }
-  35% { transform: rotate(-27deg); }
-  50% { transform: rotate(-35deg); }
-  65% { transform: rotate(-45deg); }
-  72% { transform: rotate(-48deg); }
-  88% { transform: rotate(-70deg); }
-}
-@keyframes skate-arm {
-  0%, 100% { transform: rotate(35deg); }
-  35% { transform: rotate(30deg); }
-  50% { transform: rotate(0deg); }
-  65% { transform: rotate(-45deg); }
-  72% { transform: rotate(-40deg); }
-  88% { transform: rotate(10deg); }
-}
-@keyframes skate-surge {
-  0%, 100% { transform: translate(0, 0); }
-  60% { transform: translate(1.5px, 1.2px); }
-}
-@keyframes ice {
-  from { stroke-dashoffset: 0; }
-  to { stroke-dashoffset: 21; }
 }
 
 .phrase-enter-active,
