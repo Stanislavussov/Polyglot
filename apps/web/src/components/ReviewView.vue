@@ -108,7 +108,7 @@
 
       <template v-if="revealed">
         <!-- The answer comes first, so the learner checks themselves before rating. -->
-        <TranslationBlock v-for="translation in split.answer" :key="translation.lang" :translation="translation" id-prefix="review">
+        <TranslationBlock v-for="translation in split.answer" :key="translation.lang" :translation="translation">
           <template #speak>
             <SpeakButton
               v-if="speaks(translation.lang)"
@@ -137,9 +137,9 @@
           </div>
         </div>
 
-        <NativeMeaningBlock :meaning="card.detail.nativeMeaning" :usage="card.detail.sourceUsage" id-prefix="review" />
+        <NativeMeaningBlock :meaning="card.detail.nativeMeaning" :usage="card.detail.sourceUsage" />
 
-        <TranslationBlock v-for="translation in split.rest" :key="translation.lang" :translation="translation" id-prefix="review">
+        <TranslationBlock v-for="translation in split.rest" :key="translation.lang" :translation="translation">
           <template #speak>
             <SpeakButton
               v-if="speaks(translation.lang)"

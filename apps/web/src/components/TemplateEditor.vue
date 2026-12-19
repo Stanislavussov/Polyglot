@@ -22,7 +22,7 @@
       <div v-if="preview" class="rounded-xl border border-dashed border-line p-4">
         <h3 class="text-sm font-semibold text-ink-muted">{{ t("web.template.preview") }}</h3>
         <WordHeadline class="mt-2" as="p" :text="preview.original" :emoji="preview.emoji" />
-        <TranslationBlock v-for="translation in preview.translations" :key="translation.lang" class="mt-3" :translation="translation" id-prefix="template-preview" />
+        <TranslationBlock v-for="translation in preview.translations" :key="translation.lang" class="mt-3" :translation="translation" />
       </div>
 
       <div class="flex flex-wrap items-center gap-3">

@@ -185,7 +185,6 @@
   .collapse-box > * {
     min-width: 0;
     min-height: 0;
-    overflow: hidden;
   }
 
   /* A pickable tile (checkbox, radio or toggle): raised like a button, so a choice reads as something to press;
@@ -201,6 +200,13 @@
   .field {
     @apply min-h-11 w-full rounded-2xl border border-control-line bg-surface px-4 py-2 text-base shadow-well transition-colors focus:border-ring text-ink placeholder:text-ink-muted;
   }
+}
+
+/* Clipped only while it glides: clipped at rest, it cut off whatever spills past its box, such as the waiting monster
+   drawn 8px wider than its place beside the word. */
+.collapse-enter-active > *,
+.collapse-leave-active > * {
+  overflow: hidden;
 }
 
 .collapse-enter-active,
