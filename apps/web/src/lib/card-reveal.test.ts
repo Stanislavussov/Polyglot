@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardPieces, looksLikeSentence, showsTranslation } from "./card-reveal";
+import { cardOnScreen, cardPieces, looksLikeSentence, showsTranslation } from "./card-reveal";
 import type { TranslateTarget } from "./types";
 
 const target = (text: string): TranslateTarget => ({
@@ -23,6 +23,28 @@ describe("showsTranslation", () => {
   it("is ready once the first translation or the meaning arrives", () => {
     expect(showsTranslation({ translations: [target("ahoj")], nativeMeaning: null })).toBe(true);
     expect(showsTranslation({ translations: [], nativeMeaning: "приветствие" })).toBe(true);
+  });
+});
+
+describe("cardOnScreen", () => {
+  const card = (translations: TranslateTarget[]) => ({ translations, nativeMeaning: null });
+  const shown = card([target("pes")]);
+
+  it("keeps the word already on screen, marked stale, while the new card has only its header", () => {
+    expect(cardOnScreen(shown, null)).toEqual({ card: shown, stale: true });
+    const header = card([]);
+    expect(cardOnScreen(shown, header)).toEqual({ card: shown, stale: true });
+  });
+
+  it("swaps to the new card once some of its translation lands", () => {
+    const fresh = card([target("kočka")]);
+    expect(cardOnScreen(shown, fresh)).toEqual({ card: fresh, stale: false });
+  });
+
+  it("shows the new card as it streams when nothing was on screen", () => {
+    expect(cardOnScreen(null, null)).toEqual({ card: null, stale: false });
+    const header = card([]);
+    expect(cardOnScreen(null, header)).toEqual({ card: header, stale: false });
   });
 });
 

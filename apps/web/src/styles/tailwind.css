@@ -121,6 +121,16 @@
     @apply rounded-xl bg-primary-soft px-3 py-1 text-base text-primary-soft-fg;
   }
 
+  /* A chip that opens its own search: the same chip, with a tap area stretched to 40px by an invisible edge so the list
+     keeps its 32px rows and the places held for it while the card streams in. */
+  .word-chip-link {
+    @apply relative cursor-pointer text-left [@media(hover:hover)]:hover:underline;
+  }
+
+  .word-chip-link::after {
+    @apply absolute inset-x-0 -inset-y-1 content-[''];
+  }
+
   .word-chip-quiet {
     @apply rounded-xl bg-surface-muted px-3 py-1 text-base text-ink;
   }
