@@ -210,7 +210,7 @@
 - In a voice talk the tutor now starts answering sooner after you finish speaking.
 - The tutor now gets names of people, cities and places right more often, and never quietly fixes your own grammar in what you said, so every mistake stays there for you to learn from.
 - While a word is being translated, the card no longer jumps around: it fills in calmly in place, and a little monster runs, searches or rides a bike while you wait.
-- "Show more" and "Show less" on a translation now open and close smoothly, and the button stays right under your finger.
+- "Show more" on a translation now opens smoothly right below the button, so the button never runs away from your finger.
 - Looking up a new word no longer makes the card flicker: the previous word stays put until the new one is ready.
 - A word's meaning now shows in full, with the notes about the word and its examples tucked under "Show more".
 - Tap any synonym on a translation card to look that word up straight away.
