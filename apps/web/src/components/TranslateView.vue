@@ -236,25 +236,34 @@
             </Transition>
 
             <!-- While a word's card streams, the monster waits in the emoji's place beside the word — the top of the card,
-                 where the eye starts — and the emoji takes the same place when the card is done, so nothing moves. -->
-            <WordHeadline
-              v-if="card"
-              as="h2"
-              :text="card.sourceUsage?.headword ?? card.original"
-              :emoji="card.emoji"
-              :reserve-icon="waiting && !sentenceLike"
-            >
-              <template v-if="waiting && !sentenceLike" #icon><MonsterThinking size="sm" :mood="mood" /></template>
-            </WordHeadline>
-            <div v-else class="flex min-w-0 items-start gap-3">
-              <span v-if="!sentenceLike" class="grid min-w-6 shrink-0 place-items-center"><MonsterThinking size="sm" :mood="mood" /></span>
-              <div class="flex h-7 flex-1 items-center" aria-hidden="true"><div class="skeleton h-6 w-2/5 max-w-48 rounded-full" /></div>
-            </div>
+                 where the eye starts — and the emoji takes the same place when the card is done, so nothing moves.
+                 The placeholder folds shut as the word opens in its place: a long word on a phone takes three lines and
+                 pushed everything under it down at once. -->
+            <Transition name="collapse">
+              <div v-if="card" class="collapse-box !mt-0">
+                <div><div class="pt-3">
+                  <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" :reserve-icon="waiting && !sentenceLike">
+                    <template v-if="waiting && !sentenceLike" #icon><MonsterThinking size="sm" :mood="mood" /></template>
+                  </WordHeadline>
+                </div></div>
+              </div>
+              <div v-else class="collapse-box !mt-0">
+                <div><div class="pt-3">
+                  <div class="flex min-w-0 items-start gap-3">
+                    <span v-if="!sentenceLike" class="grid min-w-6 shrink-0 place-items-center"><MonsterThinking size="sm" :mood="mood" /></span>
+                    <div class="flex h-7 flex-1 items-center" aria-hidden="true"><div class="skeleton h-6 w-2/5 max-w-48 rounded-full" /></div>
+                  </div>
+                </div></div>
+              </div>
+            </Transition>
             <!-- Synonyms belong to the word itself, so they sit under it, outside the translations. They land with the
-                 translations, so their place is held until then. -->
-            <SynonymList v-if="sourceSynonyms.length > 0" :synonyms="sourceSynonyms" stream :pickable="!waiting" @pick="searchSynonym($event, card?.sourceLang)" />
-            <Transition v-else name="collapse">
-              <div v-if="waiting && !sentenceLike && rows.length === 0" class="collapse-box !mt-0" aria-hidden="true">
+                 translations, so their place is held until then; the placeholder folds shut as they open in its place,
+                 so long ones that take more rows grow the card smoothly instead of pushing the meaning down at once. -->
+            <Transition name="collapse">
+              <div v-if="sourceSynonyms.length > 0" class="collapse-box !mt-0">
+                <div><SynonymList class="pt-3" :synonyms="sourceSynonyms" stream :pickable="!waiting" @pick="searchSynonym($event, card?.sourceLang)" /></div>
+              </div>
+              <div v-else-if="waiting && !sentenceLike && rows.length === 0" class="collapse-box !mt-0" aria-hidden="true">
                 <div><div class="pt-3">
                   <div class="mb-1.5 flex h-[1.375rem] items-center"><div class="skeleton h-3.5 w-20 rounded-full" /></div>
                   <div class="flex h-[2.125rem] gap-2">
@@ -264,13 +273,13 @@
                 </div></div>
               </div>
             </Transition>
-            <!-- What the word means, in one line; the note about it and its examples fold under "Show more". -->
+            <!-- What the word means, in full; the note about it and its examples fold under "Show more". -->
             <NativeMeaningBlock
               v-if="!sentenceLike"
               :key="resultSeq"
               :meaning="card?.nativeMeaning ?? null"
               :usage="card?.sourceUsage ?? null"
-              id-prefix="translate"
+             
               stream
               :pending="waiting"
             />
@@ -283,7 +292,7 @@
             <TransitionGroup :key="resultSeq" tag="div" name="collapse" class="divide-y divide-line rounded-xl bg-surface-muted px-4">
               <div v-for="translation in rows" :key="`${resultSeq}:${translation.lang}`" class="collapse-box">
                 <!-- Padding inside the folding child: on the box itself it stayed when the row folded shut, then snapped. -->
-                <div><TranslationBlock class="py-4" :translation="translation" id-prefix="translate" part="fold" stream :pending="waiting" :pickable="!waiting" @pick-synonym="searchSynonym">
+                <div><TranslationBlock class="py-4" :translation="translation" part="fold" stream :pending="waiting" :pickable="!waiting" @pick-synonym="searchSynonym">
                   <template #speak>
                     <SpeakButton v-if="speakable(translation.lang)" v-bind="speakSource(translation.lang)" :text="translation.text" @notice="toast(t($event))" />
                     <button v-else-if="waiting" type="button" class="btn-icon" disabled :title="t('web.audio.listen')" :aria-label="t('web.audio.listen')">
