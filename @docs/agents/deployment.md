@@ -99,14 +99,22 @@ Live one-offs and when they die:
 
 ## Secrets
 
-- `gh secret set <NAME>` with the value on stdin. Dev: `--env development`, same names;
-  `scripts/sync-dev-secrets.sh` pushes the dev set. Never rename repository-level secrets.
-- Infra vars from `.env.prod` that Ansible or the workflow consumes must be pushed, or CI
-  runs stale: `VPS_HOST`, `VPS_USER`, `VPS_SSH_PORT`, `DEPLOY_USER_SSH_KEY`, `ACME_EMAIL`,
+- **Values live in 1Password**, one item per project: `op://Local-Mac/polyglot/<KEY>` for
+  `.env`, `op://Production-Server/polyglot/<KEY>` for `.env.prod`. A secret in those files is
+  that reference; run anything that needs it through `op run --env-file=<file> -- <command>`.
+  `scripts/lib/load-env-file.sh` does not override the environment and reads an unresolved
+  reference as missing. Never write a secret value back into a `.env*` file.
+- **Production deploys read `Production-Server`** through a read-only service account. Its token,
+  `OP_SERVICE_ACCOUNT_TOKEN`, is in the `production` GitHub environment, which admits `master`
+  only. A value changed in 1Password reaches the server on the next deploy. A new required key
+  needs a field in the item and a line in the workflow's `Load secrets from 1Password` step.
+- Dev (paused) still reads the GitHub environment `development`: `gh secret set <NAME> --env
+  development` with the value on stdin, or `scripts/sync-dev-secrets.sh` for the whole set.
+- Infra vars that Ansible consumes come from `.env.prod`; the workflow reads its own from 1Password: `VPS_HOST`, `VPS_USER`, `VPS_SSH_PORT`, `DEPLOY_USER_SSH_KEY`, `ACME_EMAIL`,
   `ADMIN_PANEL_DOMAIN`, `ADMIN_API_DOMAIN`, `GRAFANA_DOMAIN`, `LANDING_DOMAIN`,
   `LANDING_WWW_DOMAIN`, `LEARN_DOMAIN`.
 - Learner web app (dormant): `deploy.yml` always builds `polyglot-web-api`; the `web-api`
   service runs only with `COMPOSE_PROFILES=learn`. Set GitHub vars `COMPOSE_PROFILES`,
   `WEB_APP_ORIGIN` and secret `WEB_JWT_SECRET` (per environment) to turn it on.
-- `VPS_SSH_KEY` holds key contents in GitHub but a path in `.env.prod` — set it manually:
-  `gh secret set VPS_SSH_KEY < ~/.ssh/<deploy_key>`.
+- `VPS_SSH_KEY` is a path in `.env.prod`. The workflow uses the key contents from the field
+  `DEPLOY_SSH_PRIVATE_KEY`, and the user from `DEPLOY_SSH_USER` (`deploy`, never `root`).

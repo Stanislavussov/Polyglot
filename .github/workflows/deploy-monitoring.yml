@@ -27,30 +27,46 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: production
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Load secrets from 1Password
+        id: op
+        uses: 1Password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
+        with:
+          version: 2.44.0
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          VPS_SSH_KEY: op://Production-Server/polyglot/DEPLOY_SSH_PRIVATE_KEY
+          VPS_SSH_KNOWN_HOSTS: op://Production-Server/polyglot/VPS_SSH_KNOWN_HOSTS
+          VPS_HOST: op://Production-Server/polyglot/VPS_HOST
+          VPS_USER: op://Production-Server/polyglot/DEPLOY_SSH_USER
+          GF_SECURITY_ADMIN_PASSWORD: op://Production-Server/polyglot/GF_SECURITY_ADMIN_PASSWORD
+          GRAFANA_ALERT_TELEGRAM_BOTTOKEN: op://Production-Server/polyglot/GRAFANA_ALERT_TELEGRAM_BOTTOKEN
+          GRAFANA_ALERT_TELEGRAM_CHATID: op://Production-Server/polyglot/GRAFANA_ALERT_TELEGRAM_CHATID
 
       - name: Copy monitoring configs to VPS
         run: |
           mkdir -p ~/.ssh
-          echo "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
+          echo "${{ steps.op.outputs.VPS_SSH_KEY }}" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           # Pin the host key (Fable T30, F8) instead of trust-on-first-use
           # ssh-keyscan, which would accept whatever key answers on the network.
           # Set the VPS_SSH_KNOWN_HOSTS secret to the VPS's known_hosts line
           # (`ssh-keyscan -H <host>`). Falls back to TOFU only when unset.
-          if [ -n "${{ secrets.VPS_SSH_KNOWN_HOSTS }}" ]; then
-            echo "${{ secrets.VPS_SSH_KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
+          if [ -n "${{ steps.op.outputs.VPS_SSH_KNOWN_HOSTS }}" ]; then
+            echo "${{ steps.op.outputs.VPS_SSH_KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
           else
             echo "WARNING: VPS_SSH_KNOWN_HOSTS not set — falling back to TOFU ssh-keyscan"
-            ssh-keyscan -H ${{ secrets.VPS_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
+            ssh-keyscan -H ${{ steps.op.outputs.VPS_HOST }} >> ~/.ssh/known_hosts 2>/dev/null
           fi
           tar -czf /tmp/monitoring.tar.gz -C deploy/monitoring .
           scp -i ~/.ssh/deploy_key /tmp/monitoring.tar.gz \
-            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}:/tmp/monitoring.tar.gz
+            ${{ steps.op.outputs.VPS_USER }}@${{ steps.op.outputs.VPS_HOST }}:/tmp/monitoring.tar.gz
           ssh -i ~/.ssh/deploy_key \
-            ${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }} \
+            ${{ steps.op.outputs.VPS_USER }}@${{ steps.op.outputs.VPS_HOST }} \
             "cd /opt/monitoring && tar -xzf /tmp/monitoring.tar.gz --exclude='./data' && rm /tmp/monitoring.tar.gz"
           rm -f ~/.ssh/deploy_key
 
@@ -64,20 +80,20 @@ jobs:
           # script here is short (pull + up -d + prune), but relying on the
           # action's implicit 10m default is the same trap deploy.yml fell into.
           command_timeout: 12m
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
+          host: ${{ steps.op.outputs.VPS_HOST }}
+          username: ${{ steps.op.outputs.VPS_USER }}
+          key: ${{ steps.op.outputs.VPS_SSH_KEY }}
           script: |
             cd /opt/monitoring
 
             docker network create polyglot-network 2>/dev/null || true
 
-            export GF_SECURITY_ADMIN_PASSWORD="${{ secrets.GF_SECURITY_ADMIN_PASSWORD }}"
+            export GF_SECURITY_ADMIN_PASSWORD="${{ steps.op.outputs.GF_SECURITY_ADMIN_PASSWORD }}"
             # Provisioned Telegram alert contact point (Fable T12). The compose
             # file reads these from the environment; without them Grafana fails
             # to validate contact-points.yml at startup and crash-loops.
-            export GRAFANA_ALERT_TELEGRAM_BOTTOKEN="${{ secrets.GRAFANA_ALERT_TELEGRAM_BOTTOKEN }}"
-            export GRAFANA_ALERT_TELEGRAM_CHATID="${{ secrets.GRAFANA_ALERT_TELEGRAM_CHATID }}"
+            export GRAFANA_ALERT_TELEGRAM_BOTTOKEN="${{ steps.op.outputs.GRAFANA_ALERT_TELEGRAM_BOTTOKEN }}"
+            export GRAFANA_ALERT_TELEGRAM_CHATID="${{ steps.op.outputs.GRAFANA_ALERT_TELEGRAM_CHATID }}"
 
             docker compose -f docker-compose.monitoring.yml pull
 

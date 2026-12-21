@@ -30,10 +30,9 @@ if [[ ! -f "${ENV_FILE}" ]]; then
   exit 1
 fi
 
-set -a
-# shellcheck disable=SC1090
-source "${ENV_FILE}"
-set +a
+# shellcheck source=scripts/lib/load-env-file.sh
+source "${ROOT_DIR}/scripts/lib/load-env-file.sh"
+load_env_file "${ENV_FILE}"
 
 missing_vars=()
 for var_name in VPS_HOST VPS_USER VPS_SSH_KEY; do

@@ -23,10 +23,9 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 if [[ -z "${NEON_API_KEY:-}" || -z "${NEON_PROJECT_ID:-}" ]] && [[ -f "$ROOT_DIR/.env" ]]; then
-  # shellcheck disable=SC1091
-  set -a
-  source "$ROOT_DIR/.env"
-  set +a
+  # shellcheck source=scripts/lib/load-env-file.sh
+  source "$ROOT_DIR/scripts/lib/load-env-file.sh"
+  load_env_file "$ROOT_DIR/.env"
 fi
 
 if [[ -z "${NEON_API_KEY:-}" || -z "${NEON_PROJECT_ID:-}" ]]; then

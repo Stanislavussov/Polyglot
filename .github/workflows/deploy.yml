@@ -10,11 +10,12 @@ on:
   workflow_dispatch:
 
 # Branch selects the target: master → production, anything else → development.
-# The GitHub environment of the same name supplies the host-specific secrets
-# (VPS_*, *_DOMAIN, DATABASE_URL, BOT_TOKEN, JWT_SECRET, ...); a name missing
-# from the environment falls back to the repository secret, so `production`
-# stays empty and inherits everything, while `development` overrides only what
-# differs. Both jobs that read secrets must carry the same `environment:`.
+# Production secrets come from 1Password (vault Production-Server, item polyglot)
+# through OP_SERVICE_ACCOUNT_TOKEN, the only secret of the `production` GitHub
+# environment; that environment admits master alone. Both jobs that read secrets
+# must carry the same `environment:`. Development falls back to its own
+# environment's secrets. Optional keys (COMGATE_*, VAPID_*) are still read from
+# GitHub: the 1Password step fails on a field that does not exist.
 env:
   REGISTRY: docker.io
   DEPLOY_ENV: ${{ github.ref == 'refs/heads/master' && 'production' || 'development' }}
@@ -29,12 +30,6 @@ jobs:
     # A manual dispatch from any other branch would still target development.
     if: github.ref == 'refs/heads/master'
     uses: ./.github/workflows/ci.yml
-    # Explicit pass-through (not `secrets: inherit`) for auditability — repo
-    # secrets do NOT flow through workflow_call automatically. The integration
-    # job needs no secrets: its Postgres is a runner-local service container.
-    secrets:
-      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
-      DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
 
   push:
     needs: ci
@@ -47,11 +42,11 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           # prod parity: deploy/Dockerfile* pin the same version as .nvmrc
           node-version-file: .nvmrc
@@ -62,71 +57,83 @@ jobs:
       - name: Refresh admin report artifacts
         run: pnpm reports:sync-admin
 
-      - uses: docker/login-action@v3
+      - name: Load secrets from 1Password
+        id: op
+        if: env.DEPLOY_ENV == 'production'
+        uses: 1Password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
+        with:
+          version: 2.44.0
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          DOCKER_USERNAME: op://Production-Server/polyglot/DOCKER_USERNAME
+          DOCKER_TOKEN: op://Production-Server/polyglot/DOCKER_TOKEN
+          ADMIN_API_DOMAIN: op://Production-Server/polyglot/ADMIN_API_DOMAIN
+
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_TOKEN }}
+          username: ${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}
+          password: ${{ steps.op.outputs.DOCKER_TOKEN || secrets.DOCKER_TOKEN }}
 
       # Required for the type=gha cache below: the default `docker` driver has no
       # cross-run cache export.
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       # Exports base/deps/build too, because `production` resolves
       # `COPY --from=build`. Must stay the FIRST build using scope=bot — see the
       # note on the migrate build at the bottom of this job.
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile
           target: production
           push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/polyglot-bot:${{ env.IMAGE_TAG }}
+          tags: ${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot-bot:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=bot
           cache-to: type=gha,mode=max,scope=bot,ignore-error=true
 
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.admin-api
           target: production
           push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/polyglot-admin-api:${{ env.IMAGE_TAG }}
+          tags: ${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot-admin-api:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=admin-api
           cache-to: type=gha,mode=max,scope=admin-api,ignore-error=true
 
       # Built on every deploy, run only where COMPOSE_PROFILES includes `learn`.
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.web-api
           target: production
           push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/polyglot-web-api:${{ env.IMAGE_TAG }}
+          tags: ${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot-web-api:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=web-api
           cache-to: type=gha,mode=max,scope=web-api,ignore-error=true
 
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.admin
           target: production
           build-args: |
-            PUBLIC_API_URL=https://${{ secrets.ADMIN_API_DOMAIN }}
+            PUBLIC_API_URL=https://${{ steps.op.outputs.ADMIN_API_DOMAIN || secrets.ADMIN_API_DOMAIN }}
           push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/polyglot-admin:${{ env.IMAGE_TAG }}
+          tags: ${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot-admin:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=admin
           cache-to: type=gha,mode=max,scope=admin,ignore-error=true
 
       # mode=min: a small static Astro build, not worth a full-layer export
       # against the repo's shared 10 GB Actions cache budget.
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.landing
           target: production
           push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/polyglot-landing:${{ env.IMAGE_TAG }}
+          tags: ${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot-landing:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=landing
           cache-to: type=gha,mode=min,scope=landing,ignore-error=true
 
@@ -136,13 +143,13 @@ jobs:
       # newer index that shadows the production one on the next run, evicting the
       # `pnpm install --frozen-lockfile --prod` layer — the most expensive one in
       # the image — from the restorable set. That is the opposite of the point.
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile
           target: migrate
           push: true
-          tags: ${{ secrets.DOCKER_USERNAME }}/polyglot:migrate-${{ env.IMAGE_TAG }}
+          tags: ${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot:migrate-${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=bot
 
   deploy:
@@ -165,7 +172,30 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # Production reads 1Password; development keeps its GitHub environment secrets.
+      - name: Load secrets from 1Password
+        id: op
+        if: env.DEPLOY_ENV == 'production'
+        uses: 1Password/load-secrets-action@55bb48c218ea7595f76ba4566718d9d09d9ab9c8 # v5.0.2
+        with:
+          version: 2.44.0
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          DOCKER_USERNAME: op://Production-Server/polyglot/DOCKER_USERNAME
+          WEB_JWT_SECRET: op://Production-Server/polyglot/WEB_JWT_SECRET
+          BOT_TOKEN: op://Production-Server/polyglot/BOT_TOKEN
+          OPENROUTER_API_KEY: op://Production-Server/polyglot/OPENROUTER_API_KEY
+          DATABASE_URL: op://Production-Server/polyglot/DATABASE_URL
+          JWT_SECRET: op://Production-Server/polyglot/JWT_SECRET
+          ADMIN_PANEL_DOMAIN: op://Production-Server/polyglot/ADMIN_PANEL_DOMAIN
+          ADMIN_API_DOMAIN: op://Production-Server/polyglot/ADMIN_API_DOMAIN
+          REPOSITORY: op://Production-Server/polyglot/REPOSITORY
+          VPS_HOST: op://Production-Server/polyglot/VPS_HOST
+          VPS_USER: op://Production-Server/polyglot/DEPLOY_SSH_USER
+          VPS_SSH_KEY: op://Production-Server/polyglot/DEPLOY_SSH_PRIVATE_KEY
+          DOCKER_TOKEN: op://Production-Server/polyglot/DOCKER_TOKEN
 
       # Dev runs on a fresh copy of production data every deploy: a Neon branch
       # is a copy-on-write snapshot that costs seconds, and migrating it with
@@ -223,19 +253,19 @@ jobs:
         run: |
           cp deploy/docker-compose.yml ./docker-compose.yml
 
-          echo "BOT_IMAGE_NAME=${{ secrets.DOCKER_USERNAME }}/polyglot-bot:${{ env.IMAGE_TAG }}" >> .env
-          echo "MIGRATE_IMAGE_NAME=${{ secrets.DOCKER_USERNAME }}/polyglot:migrate-${{ env.IMAGE_TAG }}" >> .env
-          echo "ADMIN_API_IMAGE_NAME=${{ secrets.DOCKER_USERNAME }}/polyglot-admin-api:${{ env.IMAGE_TAG }}" >> .env
-          echo "ADMIN_IMAGE_NAME=${{ secrets.DOCKER_USERNAME }}/polyglot-admin:${{ env.IMAGE_TAG }}" >> .env
-          echo "LANDING_IMAGE_NAME=${{ secrets.DOCKER_USERNAME }}/polyglot-landing:${{ env.IMAGE_TAG }}" >> .env
-          echo "WEB_API_IMAGE_NAME=${{ secrets.DOCKER_USERNAME }}/polyglot-web-api:${{ env.IMAGE_TAG }}" >> .env
+          echo "BOT_IMAGE_NAME=${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot-bot:${{ env.IMAGE_TAG }}" >> .env
+          echo "MIGRATE_IMAGE_NAME=${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot:migrate-${{ env.IMAGE_TAG }}" >> .env
+          echo "ADMIN_API_IMAGE_NAME=${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot-admin-api:${{ env.IMAGE_TAG }}" >> .env
+          echo "ADMIN_IMAGE_NAME=${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot-admin:${{ env.IMAGE_TAG }}" >> .env
+          echo "LANDING_IMAGE_NAME=${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot-landing:${{ env.IMAGE_TAG }}" >> .env
+          echo "WEB_API_IMAGE_NAME=${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}/polyglot-web-api:${{ env.IMAGE_TAG }}" >> .env
           # Learner web app (dormant): empty unless the repo/environment sets these.
           # COMPOSE_PROFILES=learn turns web-api on; see @docs/agents/deployment.md.
           echo "COMPOSE_PROFILES=${{ vars.COMPOSE_PROFILES }}" >> .env
           echo "WEB_APP_ORIGIN=${{ vars.WEB_APP_ORIGIN }}" >> .env
           # Bot the web's upgrade link opens; empty falls back to the production bot in web-api config.
           echo "WEB_BOT_USERNAME=${{ vars.WEB_BOT_USERNAME }}" >> .env
-          echo "WEB_JWT_SECRET=${{ secrets.WEB_JWT_SECRET }}" >> .env
+          echo "WEB_JWT_SECRET=${{ steps.op.outputs.WEB_JWT_SECRET || secrets.WEB_JWT_SECRET }}" >> .env
           # Web Push keys (npx web-push generate-vapid-keys); empty keeps delivery in Telegram.
           echo "VAPID_PUBLIC_KEY=${{ vars.VAPID_PUBLIC_KEY }}" >> .env
           echo "VAPID_PRIVATE_KEY=${{ secrets.VAPID_PRIVATE_KEY }}" >> .env
@@ -247,14 +277,14 @@ jobs:
           echo "COMGATE_SECRET=${{ secrets.COMGATE_SECRET }}" >> .env
           echo "COMGATE_TEST=${{ vars.COMGATE_TEST }}" >> .env
           echo "COMGATE_RECURRING=${{ vars.COMGATE_RECURRING }}" >> .env
-          echo "BOT_TOKEN=${{ secrets.BOT_TOKEN }}" >> .env
-          echo "OPENROUTER_API_KEY=${{ secrets.OPENROUTER_API_KEY }}" >> .env
+          echo "BOT_TOKEN=${{ steps.op.outputs.BOT_TOKEN || secrets.BOT_TOKEN }}" >> .env
+          echo "OPENROUTER_API_KEY=${{ steps.op.outputs.OPENROUTER_API_KEY || secrets.OPENROUTER_API_KEY }}" >> .env
           # Dev: the branch cut above. Prod: the managed production database.
-          echo "DATABASE_URL=${DEV_DATABASE_URL:-${{ secrets.DATABASE_URL }}}" >> .env
-          echo "JWT_SECRET=${{ secrets.JWT_SECRET }}" >> .env
-          echo "ADMIN_PANEL_URL=https://${{ secrets.ADMIN_PANEL_DOMAIN }}" >> .env
-          echo "PUBLIC_API_URL=https://${{ secrets.ADMIN_API_DOMAIN }}" >> .env
-          echo "REPOSITORY=${{ secrets.REPOSITORY }}" >> .env
+          echo "DATABASE_URL=${DEV_DATABASE_URL:-${{ steps.op.outputs.DATABASE_URL || secrets.DATABASE_URL }}}" >> .env
+          echo "JWT_SECRET=${{ steps.op.outputs.JWT_SECRET || secrets.JWT_SECRET }}" >> .env
+          echo "ADMIN_PANEL_URL=https://${{ steps.op.outputs.ADMIN_PANEL_DOMAIN || secrets.ADMIN_PANEL_DOMAIN }}" >> .env
+          echo "PUBLIC_API_URL=https://${{ steps.op.outputs.ADMIN_API_DOMAIN || secrets.ADMIN_API_DOMAIN }}" >> .env
+          echo "REPOSITORY=${{ steps.op.outputs.REPOSITORY || secrets.REPOSITORY }}" >> .env
           echo "RELEASE_ID=${{ github.sha }}" >> .env
           echo "RELEASE_AUDIENCE_GROUPS=admin,tester" >> .env
           echo "MOCK_PAYMENTS=${{ env.DEPLOY_ENV == 'production' && 'off' || 'on' }}" >> .env
@@ -265,9 +295,9 @@ jobs:
         # ship new code under it.
         uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
+          host: ${{ steps.op.outputs.VPS_HOST || secrets.VPS_HOST }}
+          username: ${{ steps.op.outputs.VPS_USER || secrets.VPS_USER }}
+          key: ${{ steps.op.outputs.VPS_SSH_KEY || secrets.VPS_SSH_KEY }}
           source: "docker-compose.yml,.env"
           target: "/opt/polyglot"
           overwrite: true
@@ -288,9 +318,9 @@ jobs:
           # health-gate verdict. `timeout-minutes` cannot save it — the SSH step
           # dies first.
           command_timeout: 30m
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
+          host: ${{ steps.op.outputs.VPS_HOST || secrets.VPS_HOST }}
+          username: ${{ steps.op.outputs.VPS_USER || secrets.VPS_USER }}
+          key: ${{ steps.op.outputs.VPS_SSH_KEY || secrets.VPS_SSH_KEY }}
           # Forwarded into the remote script's environment (appleboy `envs`).
           # DEV_RESET_USERS is a `development` environment *variable*, not a
           # secret: usernames/ids of testers whose accounts are wiped on every
@@ -308,7 +338,7 @@ jobs:
             # The socket proxy runs as nonroot with this group to read docker.sock.
             echo "DOCKER_GID=$(getent group docker | cut -d: -f3)" >> .env
 
-            echo "${{ secrets.DOCKER_TOKEN }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+            echo "${{ steps.op.outputs.DOCKER_TOKEN || secrets.DOCKER_TOKEN }}" | docker login -u "${{ steps.op.outputs.DOCKER_USERNAME || secrets.DOCKER_USERNAME }}" --password-stdin
 
             # Rollback safety net (T13): record the currently-running images BEFORE
             # we pull/replace them, so a bad release can be reverted. See

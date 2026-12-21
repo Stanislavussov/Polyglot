@@ -9,7 +9,9 @@ ENV_FILE="${ROOT_DIR}/.env.dev"
 ENV="development"
 
 [[ -f "$ENV_FILE" ]] || { echo "Missing $ENV_FILE" >&2; exit 1; }
-set -a; source "$ENV_FILE"; set +a
+# shellcheck source=scripts/lib/load-env-file.sh
+source "${ROOT_DIR}/scripts/lib/load-env-file.sh"
+load_env_file "$ENV_FILE"
 
 for v in VPS_HOST VPS_SSH_KEY ADMIN_PANEL_DOMAIN ADMIN_API_DOMAIN BOT_TOKEN OPENROUTER_API_KEY; do
   [[ -n "${!v:-}" ]] || { echo "$v is empty in $ENV_FILE" >&2; exit 1; }

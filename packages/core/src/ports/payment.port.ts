@@ -60,6 +60,8 @@ export interface HostedCheckoutRequest extends HostedChargeRequest {
   returnUrl: string;
   /** Ask the provider to keep the card for the monthly renewal charge. */
   recurring: boolean;
+  /** ISO 639-1 language of the provider's checkout page; the adapter falls back when unsupported. */
+  lang?: string;
 }
 
 export interface HostedCheckout {
