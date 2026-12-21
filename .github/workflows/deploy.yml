@@ -47,11 +47,11 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 26 # prod parity: .nvmrc=26, deploy/Dockerfile* use node:26-alpine
           cache: pnpm
@@ -61,7 +61,7 @@ jobs:
       - name: Refresh admin report artifacts
         run: pnpm reports:sync-admin
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -69,12 +69,12 @@ jobs:
 
       # Required for the type=gha cache below: the default `docker` driver has no
       # cross-run cache export.
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
       # Exports base/deps/build too, because `production` resolves
       # `COPY --from=build`. Must stay the FIRST build using scope=bot — see the
       # note on the migrate build at the bottom of this job.
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile
@@ -84,7 +84,7 @@ jobs:
           cache-from: type=gha,scope=bot
           cache-to: type=gha,mode=max,scope=bot,ignore-error=true
 
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.admin-api
@@ -95,7 +95,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=admin-api,ignore-error=true
 
       # Built on every deploy, run only where COMPOSE_PROFILES includes `learn`.
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.web-api
@@ -105,7 +105,7 @@ jobs:
           cache-from: type=gha,scope=web-api
           cache-to: type=gha,mode=max,scope=web-api,ignore-error=true
 
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.admin
@@ -119,7 +119,7 @@ jobs:
 
       # mode=min: a small static Astro build, not worth a full-layer export
       # against the repo's shared 10 GB Actions cache budget.
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.landing
@@ -135,7 +135,7 @@ jobs:
       # newer index that shadows the production one on the next run, evicting the
       # `pnpm install --frozen-lockfile --prod` layer — the most expensive one in
       # the image — from the restorable set. That is the opposite of the point.
-      - uses: docker/build-push-action@v6
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile
@@ -164,7 +164,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # Dev runs on a fresh copy of production data every deploy: a Neon branch
       # is a copy-on-write snapshot that costs seconds, and migrating it with
