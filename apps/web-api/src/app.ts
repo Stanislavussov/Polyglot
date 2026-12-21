@@ -13,6 +13,7 @@ import { conversationRoutes } from "./routes/conversation.js";
 import { dictionaryRoutes } from "./routes/dictionary.js";
 import { entryExploreRoutes } from "./routes/entry-explore.js";
 import { learnPracticeRoutes } from "./routes/learn-practice.js";
+import { lessonRoutes } from "./routes/lesson.js";
 import { loaderRoutes } from "./routes/loader.js";
 import { meRoutes } from "./routes/me.js";
 import { mentorChatRoutes } from "./routes/mentor-chat.js";
@@ -116,6 +117,7 @@ export async function buildWebApiApp(
   onboardingRoutes(app, services);
   voiceRoutes(app, services);
   conversationRoutes(app, services);
+  lessonRoutes(app, services);
   mistakeRoutes(app, services);
 
   if (config.staticDir) {

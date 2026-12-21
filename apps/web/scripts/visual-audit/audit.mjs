@@ -49,6 +49,7 @@ export const PAGES = {
   videos: "/learn/videos/",
   articles: "/learn/articles/",
   talk: "/learn/talk/",
+  lesson: "/learn/lesson/",
   welcome: "/welcome/",
 };
 

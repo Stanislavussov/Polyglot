@@ -33,7 +33,7 @@ function memoryRepos() {
     getSession: vi.fn(),
     getTurns: vi.fn(async () => turns.map((t) => ({ ...t }))),
     appendTurn: vi.fn(async ({ sessionId, role, text }) => {
-      const turn = { id: nextId++, sessionId, role, text, createdAt: new Date() };
+      const turn = { id: nextId++, sessionId, role, text, offsetMs: null, durationMs: null, createdAt: new Date() };
       turns.push(turn);
       return { ...turn };
     }),
@@ -41,6 +41,7 @@ function memoryRepos() {
       const turn = turns.find((t) => t.id === id);
       if (turn) turn.text = text;
     }),
+    updateTurnRole: vi.fn(),
     deleteTurn: vi.fn(async (id) => {
       turns.splice(
         turns.findIndex((t) => t.id === id),
@@ -91,6 +92,8 @@ function memoryRepos() {
 const session: ConversationSession = {
   id: "s1",
   userId: 7,
+  kind: "talk",
+  source: null,
   lang: "en",
   topic: "Films",
   tone: null,

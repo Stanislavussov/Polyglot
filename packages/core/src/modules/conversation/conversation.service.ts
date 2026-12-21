@@ -274,7 +274,7 @@ export async function offerHelp(deps: ConversationDeps, ctx: ConversationContext
   await tutorSays(deps, ctx, draftReply(deps, ctx, HELP_CUE), 0, emit);
 }
 
-async function checkTurn(deps: ConversationDeps, ctx: ConversationContext, text: string): Promise<OralIssue[]> {
+export async function checkTurn(deps: ConversationDeps, ctx: ConversationContext, text: string): Promise<OralIssue[]> {
   const result = await deps.ai.generateObject(
     buildOralCheckPrompt({
       utterance: text,
@@ -289,7 +289,7 @@ async function checkTurn(deps: ConversationDeps, ctx: ConversationContext, text:
   return keepLocatableIssues(text, result.errors);
 }
 
-async function saveMistakes(
+export async function saveMistakes(
   deps: ConversationDeps,
   ctx: ConversationContext,
   turn: Pick<ConversationTurn, "id" | "text">,
@@ -375,7 +375,7 @@ function refusesHint(err: unknown): boolean {
   return err instanceof Error && /\b(400|415|422)\b/.test(err.message);
 }
 
-async function transcribe(deps: ConversationDeps, ctx: ConversationContext, audio: Uint8Array): Promise<string> {
+export async function transcribe(deps: ConversationDeps, ctx: ConversationContext, audio: Uint8Array): Promise<string> {
   const request = {
     audio,
     format: "wav" as const,

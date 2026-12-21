@@ -155,6 +155,32 @@ export function fixtures(long, ui = "en") {
         { id: "b", lang: "en", topic: null, status: "reviewed", speechSec: 60, startedAt: "2026-12-07T19:30:00Z", turnCount: 4, mistakeCount: 0 },
       ],
     },
+    "GET /lessons": {
+      remainingSec: long ? 17_940 : 180,
+      limited: false,
+      items: [
+        { id: "l1", lang: "de", status: "reviewed", speechSec: 2400, startedAt: "2026-12-20T17:00:00Z", turnCount: 140, mistakeCount: long ? 128 : 6 },
+        { id: "l2", lang: "en", status: "ended", speechSec: 30, startedAt: "2026-12-18T09:00:00Z", turnCount: 2, mistakeCount: 0 },
+      ],
+    },
+    "POST /lessons": { id: "l9", lang: "de", source: "tab" },
+    "POST /lessons/l9/chunk": {
+      line: { turnId: 1, role: "assistant", text: long ? W.sentence : "Was hast du gestern gemacht?", mistakes: [] },
+    },
+    "POST /lessons/l9/end": {
+      id: "l9",
+      lang: "de",
+      topic: null,
+      status: "reviewed",
+      speechSec: 2400,
+      startedAt: "2026-12-21T10:00:00Z",
+      review: { summary: W.sentence, naturalPhrases: [{ phrase: W.sentence, meaning: W.tr }], newWords: [{ phrase: W.word, meaning: W.tr }] },
+      turns: [
+        { id: 1, role: "assistant", text: "Was hast du gestern gemacht?" },
+        { id: 2, role: "user", text: long ? W.sentence : "Ich habe gestern in Park gegangen." },
+      ],
+      mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
+    },
     "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui },
     "GET /settings": settings,
     "GET /settings/card": { synonyms: true, example: true, hint: false },
