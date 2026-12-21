@@ -15,6 +15,8 @@ function toSession(row: SessionRow): ConversationSession {
   return {
     id: row.id,
     userId: row.userId,
+    kind: row.kind,
+    source: row.source,
     lang: row.lang,
     topic: row.topic,
     tone: row.tone,
@@ -29,14 +31,30 @@ function toSession(row: SessionRow): ConversationSession {
 }
 
 function toTurn(row: TurnRow): ConversationTurn {
-  return { id: row.id, sessionId: row.sessionId, role: row.role, text: row.text, createdAt: row.createdAt };
+  return {
+    id: row.id,
+    sessionId: row.sessionId,
+    role: row.role,
+    text: row.text,
+    offsetMs: row.offsetMs,
+    durationMs: row.durationMs,
+    createdAt: row.createdAt,
+  };
 }
 
 export const conversationRepository: ConversationRepository = {
   async createSession(input) {
     const [row] = await getDb()
       .insert(conversationSessions)
-      .values({ userId: input.userId, lang: input.lang, topic: input.topic, tone: input.tone, voice: input.voice })
+      .values({
+        userId: input.userId,
+        kind: input.kind ?? "talk",
+        source: input.source ?? null,
+        lang: input.lang,
+        topic: input.topic,
+        tone: input.tone,
+        voice: input.voice,
+      })
       .returning();
     if (!row) throw new Error("conversation session insert returned no row");
     return toSession(row);
@@ -64,7 +82,13 @@ export const conversationRepository: ConversationRepository = {
     const db = getDb();
     const [row] = await db
       .insert(conversationTurns)
-      .values({ sessionId: input.sessionId, role: input.role, text: input.text })
+      .values({
+        sessionId: input.sessionId,
+        role: input.role,
+        text: input.text,
+        offsetMs: input.offsetMs ?? null,
+        durationMs: input.durationMs ?? null,
+      })
       .returning();
     if (!row) throw new Error("conversation turn insert returned no row");
     await db
@@ -76,6 +100,10 @@ export const conversationRepository: ConversationRepository = {
 
   async updateTurnText(turnId, text) {
     await getDb().update(conversationTurns).set({ text }).where(eq(conversationTurns.id, turnId));
+  },
+
+  async updateTurnRole(turnId, role) {
+    await getDb().update(conversationTurns).set({ role }).where(eq(conversationTurns.id, turnId));
   },
 
   async deleteTurn(turnId) {
@@ -103,7 +131,7 @@ export const conversationRepository: ConversationRepository = {
       .where(eq(conversationSessions.id, sessionId));
   },
 
-  async list(userId, limit): Promise<ConversationListItem[]> {
+  async list(userId, limit, kind): Promise<ConversationListItem[]> {
     const db = getDb();
     const turnCounts = db
       .select({ sessionId: conversationTurns.sessionId, n: count().as("turn_n") })
@@ -131,7 +159,7 @@ export const conversationRepository: ConversationRepository = {
       .from(conversationSessions)
       .leftJoin(turnCounts, eq(turnCounts.sessionId, conversationSessions.id))
       .leftJoin(mistakeCounts, eq(mistakeCounts.sessionId, conversationSessions.id))
-      .where(eq(conversationSessions.userId, userId))
+      .where(and(eq(conversationSessions.userId, userId), eq(conversationSessions.kind, kind)))
       .orderBy(desc(conversationSessions.startedAt))
       .limit(limit);
     return rows;
@@ -153,6 +181,8 @@ export const conversationRepository: ConversationRepository = {
       .where(
         and(
           eq(conversationSessions.status, "reviewed"),
+          // The Telegram message speaks of a talk with the tutor and links to it; lessons stay on the web.
+          eq(conversationSessions.kind, "talk"),
           isNull(conversationSessions.reviewSentAt),
           gte(conversationSessions.endedAt, endedAfter),
         ),

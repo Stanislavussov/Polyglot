@@ -2,7 +2,7 @@
   <article class="space-y-6">
     <h2 ref="heading" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.talk.review.title") }}</h2>
 
-    <p v-if="!detail.review" class="card text-ink-muted">{{ t("web.talk.review.none") }}</p>
+    <p v-if="!detail.review" class="card text-ink-muted">{{ t(lesson ? "web.lesson.review.none" : "web.talk.review.none") }}</p>
     <p v-else class="card text-xl">{{ detail.review.summary }}</p>
 
     <section class="space-y-3">
@@ -45,11 +45,13 @@
 
     <details class="card">
       <summary class="min-h-11 cursor-pointer py-2 text-xl font-semibold">{{ t("web.talk.review.transcript") }}</summary>
-      <TalkTranscript class="mt-4" :lines="lines" show-mistakes />
+      <TalkTranscript class="mt-4" :lines="lines" show-mistakes :kind="kind" />
     </details>
 
     <div class="flex flex-wrap gap-3">
-      <button type="button" class="btn-primary" @click="emit('again')"><Mic class="size-4" aria-hidden="true" />{{ t("web.talk.review.again") }}</button>
+      <button type="button" class="btn-primary" @click="emit('again')">
+        <Mic class="size-4" aria-hidden="true" />{{ t(lesson ? "web.lesson.review.again" : "web.talk.review.again") }}
+      </button>
       <a v-if="detail.mistakes.length > 0" class="btn-secondary" href="/learn/mistakes/">{{ t("web.talk.review.practice") }}</a>
     </div>
   </article>
@@ -63,7 +65,8 @@ import type { TalkDetail } from "../lib/talk-api";
 import type { TalkLine } from "../lib/talk-transcript";
 import TalkTranscript from "./TalkTranscript.vue";
 
-const props = defineProps<{ detail: TalkDetail }>();
+const props = defineProps<{ detail: TalkDetail; kind?: "talk" | "lesson" }>();
+const lesson = computed(() => props.kind === "lesson");
 const emit = defineEmits<{ again: [] }>();
 const heading = ref<HTMLElement | null>(null);
 

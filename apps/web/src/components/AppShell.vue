@@ -186,6 +186,7 @@ import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
 import GrammarCheckView from "./GrammarCheckView.vue";
 import LearnView from "./LearnView.vue";
+import LessonView from "./LessonView.vue";
 import MistakesView from "./MistakesView.vue";
 import TalkView from "./TalkView.vue";
 import MentorChatView from "./MentorChatView.vue";
@@ -228,6 +229,7 @@ const views = {
   videos: VideosView,
   articles: ArticlesView,
   talk: TalkView,
+  lesson: LessonView,
   mistakes: MistakesView,
   ask: WordAskView,
 } as const;
@@ -248,6 +250,7 @@ const PAGE_PATH: Record<PageName, string> = {
   videos: "/learn/videos/",
   articles: "/learn/articles/",
   talk: "/learn/talk/",
+  lesson: "/learn/lesson/",
   mistakes: "/learn/mistakes/",
   ask: "/dictionary/ask/",
 };
@@ -268,6 +271,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   videos: "web.learn.videos",
   articles: "web.learn.articles",
   talk: "web.talk.title",
+  lesson: "web.lesson.title",
   mistakes: "web.mistakes.title",
   ask: "web.nav.dictionary",
 };

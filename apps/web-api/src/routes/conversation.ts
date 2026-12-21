@@ -28,7 +28,8 @@ import {
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { featureLocked, hasFeature, learnerSettings } from "./learn-shared.js";
+import { contextFor, deps, gate, load, refuseSpentPool, sessionDetail } from "./conversation-shared.js";
+import { learnerSettings } from "./learn-shared.js";
 import { installWavParser } from "./voice.js";
 
 const NDJSON = "application/x-ndjson";
@@ -95,57 +96,10 @@ async function streamEvents(
   return reply;
 }
 
-function deps(services: WebServices): ConversationDeps {
-  return {
-    ai: services.ai,
-    conversations: services.conversationRepository,
-    mistakes: services.learningMistakeRepository,
-  };
-}
-
-interface Loaded {
-  setup: ConversationSetup;
-  nativeLang: string;
-  interfaceLang: string;
-}
-
-async function load(services: WebServices, user: User, at: Date): Promise<Loaded> {
-  const [setup, { settings, lang }] = await Promise.all([
-    resolveConversationSetup(services, user, at),
-    learnerSettings(services, user),
-  ]);
-  return { setup, nativeLang: settings?.nativeLang ?? "en", interfaceLang: lang };
-}
-
-function contextFor(user: User, session: ConversationSession, loaded: Loaded): ConversationContext {
-  const { setup } = loaded;
-  const level = setup.levels[session.lang];
-  return {
-    session,
-    userId: user.id,
-    nativeLang: loaded.nativeLang,
-    interfaceLang: loaded.interfaceLang,
-    ...(level ? { level } : {}),
-    config: setup.config,
-    chatModel: setup.chatModel,
-    reviewModel: setup.reviewModel,
-    fallbackModel: setup.fallbackModel,
-    // Ending a talk and its review are never refused for a spent pool, so a refusal reads as 0.
-    remainingSec: setup.minutes.ok ? setup.minutes.remainingSec : 0,
-  };
-}
-
-async function gate(services: WebServices, user: User, reply: FastifyReply): Promise<boolean> {
-  if (await hasFeature(services, user, FEATURE_KEYS.liveConversation)) return true;
-  await featureLocked(reply, FEATURE_KEYS.liveConversation);
-  return false;
-}
-
-async function refuseSpentPool(reply: FastifyReply, user: User, loaded: Loaded): Promise<boolean> {
-  if (loaded.setup.minutes.ok) return false;
-  logEvent("limit.reached", { userId: user.id, reason: "conversation", channel: "web" });
-  await reply.status(429).send({ code: "talk_limit", limitMin: loaded.setup.minutes.limitMin });
-  return true;
+/** A lesson is its own section (`lesson.ts`): its review is written differently. */
+async function talkSession(services: WebServices, id: string, userId: number): Promise<ConversationSession | null> {
+  const session = await services.conversationRepository.getSession(id, userId);
+  return session?.kind === "talk" ? session : null;
 }
 
 /** Gate, ownership, a call still open, and minutes left — in that order; sends the refusal itself. */
@@ -157,7 +111,7 @@ async function liveContext(
   at: Date,
 ): Promise<ConversationContext | null> {
   if (!(await gate(services, user, reply))) return null;
-  const session = await services.conversationRepository.getSession(sessionId, user.id);
+  const session = await talkSession(services, sessionId, user.id);
   if (!session) {
     await reply.status(404).send({ code: "not_found" });
     return null;
@@ -169,32 +123,6 @@ async function liveContext(
   const loaded = await load(services, user, at);
   if (await refuseSpentPool(reply, user, loaded)) return null;
   return contextFor(user, session, loaded);
-}
-
-async function sessionDetail(services: WebServices, session: ConversationSession) {
-  const [turns, mistakes] = await Promise.all([
-    services.conversationRepository.getTurns(session.id),
-    services.learningMistakeRepository.listForSession(session.id, session.userId),
-  ]);
-  return {
-    id: session.id,
-    lang: session.lang,
-    topic: session.topic,
-    status: session.status,
-    speechSec: session.speechSec,
-    startedAt: session.startedAt.toISOString(),
-    review: session.review,
-    turns: turns.map((turn) => ({ id: turn.id, role: turn.role, text: turn.text })),
-    mistakes: mistakes.map((m) => ({
-      id: m.id,
-      turnId: m.turnId,
-      fragment: m.fragment,
-      correction: m.correction,
-      category: m.category,
-      explanation: m.explanation,
-      example: m.example,
-    })),
-  };
 }
 
 /** Writes the review; on a model failure the talk still ends, and a later open retries the review. */
@@ -310,7 +238,7 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
     if (!params.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
     if (!(await gate(services, user, reply))) return reply;
-    const session = await services.conversationRepository.getSession(params.data.id, user.id);
+    const session = await talkSession(services, params.data.id, user.id);
     if (!session) return reply.status(404).send({ code: "not_found" });
     if (session.status !== "reviewed") {
       const ctx = contextFor(user, session, await load(services, user, now()));
@@ -325,7 +253,7 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
     if (!(await gate(services, user, reply))) return reply;
     const at = now();
     const [items, setup] = await Promise.all([
-      services.conversationRepository.list(user.id, HISTORY_LIMIT),
+      services.conversationRepository.list(user.id, HISTORY_LIMIT, "talk"),
       resolveConversationSetup(services, user, at),
     ]);
     return {
@@ -397,7 +325,7 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
     if (!params.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
     if (!(await gate(services, user, reply))) return reply;
-    let session = await services.conversationRepository.getSession(params.data.id, user.id);
+    let session = await talkSession(services, params.data.id, user.id);
     if (!session) return reply.status(404).send({ code: "not_found" });
     const at = now();
     // A call left open (tab closed) or whose review failed gets its review the first time it is opened.

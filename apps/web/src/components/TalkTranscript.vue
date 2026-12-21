@@ -8,7 +8,7 @@
           line.role === 'user' ? 'bg-primary-soft text-primary-soft-fg' : 'bg-surface-muted',
         ]"
       >
-        <span class="sr-only">{{ line.role === "user" ? t("web.talk.you") : t("web.talk.tutor") }}: </span>
+        <span class="sr-only">{{ line.role === "user" ? t("web.talk.you") : t(kind === "lesson" ? "web.lesson.track.teacher" : "web.talk.tutor") }}: </span>
         <template v-for="(part, index) in parts(line)" :key="index">
           <PopoverRoot v-if="part.mistake">
             <PopoverTrigger
@@ -55,7 +55,13 @@ import { t } from "../lib/i18n";
 import { markMistakes, type TalkLine, type TalkWait, type TextPart } from "../lib/talk-transcript";
 import MonsterThinking from "./MonsterThinking.vue";
 
-const props = defineProps<{ lines: readonly TalkLine[]; showMistakes: boolean; waiting?: TalkWait | null }>();
+const props = defineProps<{
+  lines: readonly TalkLine[];
+  showMistakes: boolean;
+  waiting?: TalkWait | null;
+  /** A lesson's other voice is the learner's teacher, not our tutor. */
+  kind?: "talk" | "lesson";
+}>();
 
 function parts(line: TalkLine): TextPart[] {
   return props.showMistakes && line.role === "user" ? markMistakes(line.text, line.mistakes) : [{ text: line.text, mistake: null }];

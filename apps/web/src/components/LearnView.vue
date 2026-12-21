@@ -38,6 +38,7 @@ import {
   MessagesSquare,
   MonitorPlay,
   Newspaper,
+  Presentation,
   SpellCheck2,
   WandSparkles,
 } from "lucide-vue-next";
@@ -51,7 +52,7 @@ interface Mode {
   href: string;
   icon: Component;
   hue: Hue;
-  /** Shown only to learners who have live conversation (testers while it is tested). */
+  /** Shown only to learners who have live conversation and lesson recording (testers while they are tested). */
   talk?: true;
 }
 
@@ -71,6 +72,7 @@ const groups: readonly { key: "discover" | "practice"; modes: readonly Mode[] }[
     key: "practice",
     modes: [
       { key: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", talk: true },
+      { key: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", talk: true },
       { key: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue" },
       { key: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet" },
       { key: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", talk: true },
