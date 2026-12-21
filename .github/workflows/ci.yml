@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [master, develop]
+    # No master: deploy.yml calls this workflow on every master push, so listing
+    # it here would run the same checks twice.
+    branches: [develop]
   pull_request:
     branches: [master, develop]
   workflow_dispatch:
@@ -193,7 +195,11 @@ jobs:
           file: ${{ matrix.file }}
           target: ${{ matrix.target }}
           push: false
-          cache-from: type=gha,scope=ci-${{ matrix.name }}
+          # The second scope is written by deploy.yml on master, the only cache a pull
+          # request can count on: nothing writes ci-* there. migrate shares bot's.
+          cache-from: |
+            type=gha,scope=ci-${{ matrix.name }}
+            type=gha,scope=${{ matrix.name == 'migrate' && 'bot' || matrix.name }}
           # ignore-error: a pull_request run that starts after its PR is merged gets a
           # read-only cache token, and the failed cache write would fail a good build.
           cache-to: type=gha,mode=max,scope=ci-${{ matrix.name }},ignore-error=true
