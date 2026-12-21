@@ -60,14 +60,9 @@ export async function gate(services: WebServices, user: User, reply: FastifyRepl
   return false;
 }
 
-export async function refuseSpentPool(
-  reply: FastifyReply,
-  user: User,
-  loaded: Loaded,
-  reason: "conversation" | "lesson" = "conversation",
-): Promise<boolean> {
+export async function refuseSpentPool(reply: FastifyReply, user: User, loaded: Loaded): Promise<boolean> {
   if (loaded.setup.minutes.ok) return false;
-  logEvent("limit.reached", { userId: user.id, reason, channel: "web" });
+  logEvent("limit.reached", { userId: user.id, reason: "conversation", channel: "web" });
   await reply.status(429).send({ code: "talk_limit", limitMin: loaded.setup.minutes.limitMin });
   return true;
 }

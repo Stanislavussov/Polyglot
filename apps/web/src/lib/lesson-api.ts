@@ -5,9 +5,12 @@ import type { TalkDetail } from "./talk-api";
 import type { TalkMistake } from "./talk-transcript";
 
 export interface LessonHistory {
-  /** Null = no monthly cap. */
-  remainingSec: number | null;
-  limited: boolean;
+  /** Lessons still to record this month; null = no cap, 0 = none left or none in this plan. */
+  lessonsLeft: number | null;
+  /** The plan's lessons a month; 0 = lessons are not in this plan, null = no cap. */
+  lessonLimit: number | null;
+  /** One lesson records for at most this long. */
+  maxLessonMin: number;
   items: {
     id: string;
     lang: string;

@@ -4,7 +4,7 @@ import type {
   ConversationSession,
   ConversationTurn,
 } from "@polyglot/core";
-import { and, asc, count, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, gte, inArray, isNull, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { conversationSessions, conversationTurns, learningMistakes } from "../schema.js";
 
@@ -165,12 +165,33 @@ export const conversationRepository: ConversationRepository = {
     return rows;
   },
 
-  async speechSecondsSince(userId, since) {
+  async speechSecondsSince(userId, since, kind) {
     const [row] = await getDb()
       .select({ total: sql<number>`coalesce(sum(${conversationSessions.speechSeconds}), 0)::float8` })
       .from(conversationSessions)
-      .where(and(eq(conversationSessions.userId, userId), gte(conversationSessions.startedAt, since)));
+      .where(
+        and(
+          eq(conversationSessions.userId, userId),
+          eq(conversationSessions.kind, kind),
+          gte(conversationSessions.startedAt, since),
+        ),
+      );
     return Number(row?.total ?? 0);
+  },
+
+  async lessonsRecordedSince(userId, since) {
+    const [row] = await getDb()
+      .select({ n: count() })
+      .from(conversationSessions)
+      .where(
+        and(
+          eq(conversationSessions.userId, userId),
+          eq(conversationSessions.kind, "lesson"),
+          gte(conversationSessions.startedAt, since),
+          gt(conversationSessions.speechSeconds, 0),
+        ),
+      );
+    return Number(row?.n ?? 0);
   },
 
   async claimUnsentReviews({ endedAfter, limit }) {

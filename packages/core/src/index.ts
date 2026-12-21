@@ -296,9 +296,11 @@ export { finishLesson, type LessonChunk, type LessonLine, takeLessonChunk } from
 export {
   acceptsLessonChunks,
   channelFits,
+  checkLessonAllowance,
   LESSON_CHANNELS,
   LESSON_MAX_MIN,
   LESSON_SOURCES,
+  type LessonAllowance,
   type LessonChannel,
   lessonOrder,
 } from "./modules/lesson/lesson-rules.js";

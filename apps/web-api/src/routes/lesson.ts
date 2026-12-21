@@ -3,14 +3,17 @@ import {
   type ConversationContext,
   type ConversationSession,
   channelFits,
+  checkLessonAllowance,
   errorFields,
   finishLesson,
   isStaleSession,
   LESSON_CHANNELS,
   LESSON_MAX_MIN,
   LESSON_SOURCES,
+  type LessonAllowance,
   type LessonSource,
   logEvent,
+  monthStartUtc,
   takeLessonChunk,
   type User,
   wavDurationSec,
@@ -18,7 +21,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { contextFor, deps, gate, load, refuseSpentPool, sessionDetail } from "./conversation-shared.js";
+import { contextFor, deps, gate, type Loaded, load, sessionDetail } from "./conversation-shared.js";
 import { learnerSettings } from "./learn-shared.js";
 import { installWavParser } from "./voice.js";
 
@@ -41,6 +44,11 @@ const chunkQuery = z.object({
 async function lessonSession(services: WebServices, id: string, userId: number): Promise<ConversationSession | null> {
   const session = await services.conversationRepository.getSession(id, userId);
   return session?.kind === "lesson" ? session : null;
+}
+
+async function allowance(services: WebServices, user: User, loaded: Loaded, at: Date): Promise<LessonAllowance> {
+  const recorded = await services.conversationRepository.lessonsRecordedSince(user.id, monthStartUtc(at));
+  return checkLessonAllowance(user, loaded.setup.config, recorded);
 }
 
 /** Writes the review; on a model failure the lesson still ends, and a later open retries it. */
@@ -75,8 +83,13 @@ export function lessonRoutes(app: FastifyInstance, services: WebServices, now: (
     if (!parsed.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
     if (!(await gate(services, user, reply))) return reply;
-    const loaded = await load(services, user, now());
-    if (await refuseSpentPool(reply, user, loaded, "lesson")) return reply;
+    const at = now();
+    const loaded = await load(services, user, at);
+    const allowed = await allowance(services, user, loaded, at);
+    if (!allowed.ok) {
+      logEvent("limit.reached", { userId: user.id, reason: "lesson", channel: "web" });
+      return reply.status(429).send({ code: "lesson_limit", limit: allowed.limit });
+    }
 
     const { settings } = await learnerSettings(services, user);
     const learning = settings?.learningLangs ?? [];
@@ -115,8 +128,7 @@ export function lessonRoutes(app: FastifyInstance, services: WebServices, now: (
     if (durationSec > loaded.setup.config.maxTurnSec) {
       return reply.status(422).send({ code: "voice_too_long", max: loaded.setup.config.maxTurnSec });
     }
-    if (await refuseSpentPool(reply, user, loaded, "lesson")) return reply;
-
+    // A started lesson is already counted against the month, and its length is capped above: no meter per phrase.
     try {
       const line = await takeLessonChunk(deps(services), contextFor(user, session, loaded), {
         channel: query.data.channel,
@@ -155,11 +167,12 @@ export function lessonRoutes(app: FastifyInstance, services: WebServices, now: (
       services.conversationRepository.list(user.id, HISTORY_LIMIT, "lesson"),
       load(services, user, at),
     ]);
-    const { minutes, config } = loaded.setup;
+    const allowed = await allowance(services, user, loaded, at);
     return {
-      remainingSec: minutes.ok ? minutes.remainingSec : 0,
-      limited: !minutes.ok,
-      maxChunkSec: config.maxTurnSec,
+      // null = no monthly cap; 0 = none left, or none in this plan (`lessonLimit` 0).
+      lessonsLeft: allowed.ok ? allowed.left : 0,
+      lessonLimit: allowed.limit,
+      maxLessonMin: LESSON_MAX_MIN,
       items: items.map((item) => ({
         id: item.id,
         lang: item.lang,

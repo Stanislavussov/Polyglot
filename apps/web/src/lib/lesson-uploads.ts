@@ -8,8 +8,8 @@ import { ApiError } from "./api";
 
 // Waits between tries; a phrase still failing after the last is lost rather than kept forever.
 const RETRY_DELAYS_MS = [1000, 3000, 8000, 15_000];
-// Answers that will not change on a retry: the lesson is closed, the minutes are spent, no access.
-const FINAL_CODES = new Set(["lesson_ended", "talk_limit", "feature_locked", "not_found"]);
+// Answers that will not change on a retry: the lesson is closed (or ran past its hour), no access.
+const FINAL_CODES = new Set(["lesson_ended", "feature_locked", "not_found"]);
 
 export interface UploadQueue<J> {
   add(job: J): void;

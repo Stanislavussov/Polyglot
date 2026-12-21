@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_CONVERSATION_CONFIG } from "../conversation/conversation-config.js";
 import {
   acceptsLessonChunks,
   channelFits,
+  checkLessonAllowance,
   findEchoes,
   LESSON_MAX_MIN,
   lessonOrder,
@@ -111,5 +113,39 @@ describe("acceptsLessonChunks", () => {
     expect(acceptsLessonChunks({ kind: "lesson", status: "live", startedAt }, late)).toBe(false);
     expect(acceptsLessonChunks({ kind: "lesson", status: "ended", startedAt }, startedAt)).toBe(false);
     expect(acceptsLessonChunks({ kind: "talk", status: "live", startedAt }, startedAt)).toBe(false);
+  });
+});
+
+describe("checkLessonAllowance", () => {
+  const config = { lessonsPerMonth: { pro: 8, unlimited: null } };
+  const pro = { audienceGroup: "product" as const, subscriptionPlan: "pro" };
+
+  it("gives the dearest plan eight recorded lessons a month", () => {
+    expect(checkLessonAllowance(pro, DEFAULT_CONVERSATION_CONFIG, 0)).toEqual({ ok: true, left: 8, limit: 8 });
+    expect(checkLessonAllowance(pro, config, 7)).toEqual({ ok: true, left: 1, limit: 8 });
+    expect(checkLessonAllowance(pro, config, 8)).toEqual({ ok: false, limit: 8 });
+  });
+
+  it("keeps lessons out of every other plan, a new one included", () => {
+    for (const plan of ["free", "plus", "brand-new"]) {
+      expect(checkLessonAllowance({ audienceGroup: "product", subscriptionPlan: plan }, config, 0)).toEqual({
+        ok: false,
+        limit: 0,
+      });
+    }
+  });
+
+  it("lets testers, admins and an uncapped plan record as many as they like", () => {
+    expect(checkLessonAllowance({ audienceGroup: "tester", subscriptionPlan: "free" }, config, 50)).toEqual({
+      ok: true,
+      left: null,
+      limit: null,
+    });
+    expect(checkLessonAllowance({ audienceGroup: "product", subscriptionPlan: "unlimited" }, config, 50)).toMatchObject(
+      {
+        ok: true,
+        left: null,
+      },
+    );
   });
 });

@@ -30,4 +30,6 @@ export const DEFAULT_CONVERSATION_CONFIG: ConversationConfig = {
   maxSessionMin: 20,
   // Task 90 «Цена и качество»: a monthly pool keeps the worst case under the plan price.
   minutesPerMonth: { free: 3, plus: 60, pro: 300, unlimited: null },
+  // Task 92: a recorded lesson is only in the dearest plan; an hour costs about $0.15–0.30 in transcription.
+  lessonsPerMonth: { pro: 8, unlimited: null },
 };

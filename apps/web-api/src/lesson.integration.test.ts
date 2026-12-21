@@ -7,10 +7,11 @@
  * - ending the lesson drops the teacher's voice the microphone picked up, writes the review once
  *   and lays the transcript out in the order it was said; the lesson then takes no more phrases;
  * - one microphone: the voices are told apart at the end, and only the learner's marks stay;
- * - lessons and talks keep to their own lists and their own pages.
+ * - lessons and talks keep to their own lists and their own pages, and a lesson counts against the
+ *   month's lessons, never against the conversation minutes; an attempt that recorded nothing is no lesson.
  */
-import { userRepository } from "@polyglot/adapter-db";
-import type { AIPort } from "@polyglot/core";
+import { conversationRepository, userRepository } from "@polyglot/adapter-db";
+import { type AIPort, monthStartUtc } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
@@ -96,7 +97,7 @@ async function setUp(audience: "tester" | "product", heard: string[] = [], teach
     });
     return { status: res.statusCode, body: res.json() as Record<string, unknown> };
   };
-  return { ai, call, phrase };
+  return { ai, call, phrase, userId };
 }
 
 type Detail = {
@@ -160,7 +161,13 @@ describe("web lesson recording", () => {
     expect(await phrase(id, "me", 9000)).toMatchObject({ status: 409, body: { code: "lesson_ended" } });
 
     const lessons = await call("GET", "/api/lessons");
-    expect(lessons.body).toMatchObject({ items: [{ id, status: "reviewed", mistakeCount: 1 }] });
+    // A tester records without a monthly cap.
+    expect(lessons.body).toMatchObject({
+      lessonsLeft: null,
+      lessonLimit: null,
+      maxLessonMin: 60,
+      items: [{ id, status: "reviewed", mistakeCount: 1 }],
+    });
     expect(((await call("GET", "/api/conversations")).body as { items: unknown[] }).items).toEqual([]);
     expect((await call("GET", `/api/conversation/${id}`)).status).toBe(404);
     expect((await call("GET", `/api/lessons/${id}`)).body).toMatchObject({ status: "reviewed" });
@@ -183,6 +190,19 @@ describe("web lesson recording", () => {
     expect(detail.turns.map((turn) => turn.role)).toEqual(["assistant", "user", "assistant"]);
     expect(detail.mistakes).toHaveLength(1);
     expect(detail.turns.find((turn) => turn.id === detail.mistakes[0]?.turnId)?.text).toBe("I goed to the park.");
+  });
+
+  it("counts a lesson against the month's lessons and never against the conversation minutes", async () => {
+    const { call, phrase, userId } = await setUp("tester", ["What did you do yesterday?"]);
+    const since = monthStartUtc(new Date());
+    // Sharing was set up, then the learner gave up before anyone spoke.
+    await call("POST", "/api/lessons", { source: "tab" });
+    const { id } = (await call("POST", "/api/lessons", { source: "tab" })).body as { id: string };
+    await phrase(id, "teacher", 0, 20);
+
+    expect(await conversationRepository.lessonsRecordedSince(userId, since)).toBe(1);
+    expect(await conversationRepository.speechSecondsSince(userId, since, "lesson")).toBe(20);
+    expect(await conversationRepository.speechSecondsSince(userId, since, "talk")).toBe(0);
   });
 
   it("closes a lesson where the learner never spoke without a review", async () => {

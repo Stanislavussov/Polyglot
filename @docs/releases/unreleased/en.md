@@ -214,4 +214,4 @@
 - Looking up a new word no longer makes the card flicker: the previous word stays put until the new one is ready.
 - A word's meaning now shows in full, with the notes about the word and its examples tucked under "Show more".
 - Tap any synonym on a translation card to look that word up straight away.
-- New in Learn: "Lesson with a teacher" listens to your lesson on Preply, Zoom or Telegram, writes down what you and your teacher say, and shows your mistakes and new words afterwards.
+- New in Learn on the Pro plan: "Lesson with a teacher" listens to up to eight hour-long lessons a month on Preply, Zoom or Telegram, writes down what you and your teacher say, and shows your mistakes and new words afterwards.

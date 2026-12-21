@@ -60,9 +60,9 @@ describe("lesson upload queue", () => {
     expect(onLost).toHaveBeenCalledWith(1);
   });
 
-  it("stops sending when the lesson can take no more: minutes spent or the lesson closed", async () => {
+  it("stops sending when the lesson can take no more: it ran past its hour or was closed", async () => {
     const send = vi.fn(async () => {
-      throw new ApiError(429, { code: "talk_limit" });
+      throw new ApiError(409, { code: "lesson_ended" });
     });
     const onStop = vi.fn();
     const queue = createUploadQueue<number, string>({ send, onSent: vi.fn(), onStop, wait: noWait, concurrency: 1 });
@@ -72,7 +72,7 @@ describe("lesson upload queue", () => {
     queue.add(3);
     await queue.drain();
 
-    expect(onStop).toHaveBeenCalledWith("talk_limit");
+    expect(onStop).toHaveBeenCalledWith("lesson_ended");
     expect(send).toHaveBeenCalledTimes(1);
   });
 });
