@@ -10,8 +10,10 @@ on:
   workflow_dispatch:
   workflow_call:
 
+# actions: read lets ci-scope.mjs ask whether this code or its base already passed.
 permissions:
   contents: read
+  actions: read
 
 # NOTE: inside a workflow_call invocation the `github` context belongs to the
 # CALLER, so when deploy.yml invokes this workflow the group below resolves to
@@ -26,9 +28,14 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
+  # Runs first and decides the scope for the two jobs below. A separate scope job
+  # would cost a started minute on every run, so they wait for this one instead.
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      integration: ${{ steps.scope.outputs.integration }}
+      images: ${{ steps.scope.outputs.images }}
     steps:
       # Full history: the release-notes gate diffs this change against its base
       # to tell "touched code without a note" from "touched nothing".
@@ -36,39 +43,54 @@ jobs:
         with:
           fetch-depth: 0
 
+      # A merge whose exact code passed in its pull request stops here (verified).
+      - name: Decide what to check
+        id: scope
+        run: node scripts/ci-scope.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+        if: steps.scope.outputs.verified != 'true'
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        if: steps.scope.outputs.verified != 'true'
         with:
           # prod parity: deploy/Dockerfile* pin the same version as .nvmrc
           node-version-file: .nvmrc
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+        if: steps.scope.outputs.verified != 'true'
 
       # First gate, and the only one that needs no install: a change a user could
       # notice arrives with a note in every required language
       # (@docs/releases/README.md). Escape hatch: [skip notes] in the commit.
       - name: Release notes
+        if: steps.scope.outputs.verified != 'true'
         run: node scripts/check-release-notes.mjs --base "$BASE_SHA"
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
 
       - name: Biome check
+        if: steps.scope.outputs.verified != 'true'
         run: pnpm lint
 
       - name: Dependency cruiser
+        if: steps.scope.outputs.verified != 'true'
         run: pnpm lint:deps
 
       # `pnpm build` runs `pnpm lint:docker` first: every image must carry each
       # workspace package its app needs; a forgotten adapter once broke the image.
       - name: Build
+        if: steps.scope.outputs.verified != 'true'
         run: pnpm build
 
       # Ordered after Build to match CLAUDE.md's gate (build -> lint -> lint:deps
       # -> lint:knip -> test) and because knip resolves workspace deps through
       # package.json `exports`, which point at ./dist/*.d.ts.
       - name: Knip
+        if: steps.scope.outputs.verified != 'true'
         run: pnpm lint:knip
 
       # Migration folder/journal consistency ONLY. This does NOT detect schema
@@ -78,6 +100,7 @@ jobs:
       # throws when it is absent. Hence the placeholder and the placement here
       # rather than in the integration job.
       - name: Migration journal consistency
+        if: steps.scope.outputs.verified != 'true'
         run: pnpm db:check
         env:
           DATABASE_URL: postgresql://unused:unused@127.0.0.1:1/unused
@@ -86,6 +109,7 @@ jobs:
       # db:generate. Re-generating and finding no new files is the only way to
       # prove the migrations match the schema.
       - name: Schema drift (schema.ts vs migrations)
+        if: steps.scope.outputs.verified != 'true'
         run: |
           # stdin closed on purpose: drizzle-kit prompts when it cannot tell a
           # rename from a drop+add, and a rename IS a drift case — exactly what
@@ -105,7 +129,11 @@ jobs:
           DATABASE_URL: postgresql://unused:unused@127.0.0.1:1/unused
 
       - name: Tests
-        run: pnpm test
+        if: steps.scope.outputs.verified != 'true'
+        # Unquoted on purpose: a list of directories, one argument each.
+        run: pnpm test $TESTS
+        env:
+          TESTS: ${{ steps.scope.outputs.tests }}
 
   # Real-DB integration lane (Task 71). CI supplies a throwaway Postgres service
   # container via TEST_DATABASE_URL and hands it to `pnpm test:integration`, the
@@ -116,6 +144,8 @@ jobs:
   # Neon branch with NEON_API_KEY/NEON_PROJECT_ID, otherwise a private local
   # cluster, so a fresh checkout or git worktree needs no setup at all.
   integration:
+    needs: check
+    if: needs.check.outputs.integration == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -168,38 +198,98 @@ jobs:
   # failed on master (fda35ba0: web-api copied an infra/dist its filtered build
   # never produces). Skipped inside deploy.yml's workflow_call — there
   # github.workflow is the caller's name and the deploy builds the images anyway.
+  # One job for all images: each took about 25 s on a warm cache, and six jobs were
+  # billed as six minutes.
   docker-build:
-    if: github.workflow == 'CI'
+    needs: check
+    if: github.workflow == 'CI' && needs.check.outputs.images != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: bot, file: deploy/Dockerfile, target: production }
-          - { name: migrate, file: deploy/Dockerfile, target: migrate }
-          - { name: admin-api, file: deploy/Dockerfile.admin-api, target: production }
-          - { name: web-api, file: deploy/Dockerfile.web-api, target: production }
-          - { name: admin, file: deploy/Dockerfile.admin, target: production }
-          - { name: landing, file: deploy/Dockerfile.landing, target: production }
-    name: docker-build (${{ matrix.name }})
+    timeout-minutes: 30
+    env:
+      IMAGES: ${{ needs.check.outputs.images }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
-      - name: Build ${{ matrix.name }}
+      # cache-from: the second scope is written by deploy.yml on master, the only
+      # cache a pull request can count on: nothing writes ci-* there.
+      # ignore-error: a run that starts after its PR is merged gets a read-only cache
+      # token, and the failed cache write would fail a good build.
+      - name: Build bot
+        if: contains(env.IMAGES, ',bot,')
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
-          file: ${{ matrix.file }}
-          target: ${{ matrix.target }}
+          file: deploy/Dockerfile
+          target: production
           push: false
-          # The second scope is written by deploy.yml on master, the only cache a pull
-          # request can count on: nothing writes ci-* there. migrate shares bot's.
           cache-from: |
-            type=gha,scope=ci-${{ matrix.name }}
-            type=gha,scope=${{ matrix.name == 'migrate' && 'bot' || matrix.name }}
-          # ignore-error: a pull_request run that starts after its PR is merged gets a
-          # read-only cache token, and the failed cache write would fail a good build.
-          cache-to: type=gha,mode=max,scope=ci-${{ matrix.name }},ignore-error=true
+            type=gha,scope=ci-bot
+            type=gha,scope=bot
+          cache-to: type=gha,mode=max,scope=ci-bot,ignore-error=true
+
+      - name: Build migrate
+        if: contains(env.IMAGES, ',migrate,')
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: deploy/Dockerfile
+          target: migrate
+          push: false
+          cache-from: |
+            type=gha,scope=ci-migrate
+            type=gha,scope=bot
+          cache-to: type=gha,mode=max,scope=ci-migrate,ignore-error=true
+
+      - name: Build admin-api
+        if: contains(env.IMAGES, ',admin-api,')
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: deploy/Dockerfile.admin-api
+          target: production
+          push: false
+          cache-from: |
+            type=gha,scope=ci-admin-api
+            type=gha,scope=admin-api
+          cache-to: type=gha,mode=max,scope=ci-admin-api,ignore-error=true
+
+      - name: Build web-api
+        if: contains(env.IMAGES, ',web-api,')
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: deploy/Dockerfile.web-api
+          target: production
+          push: false
+          cache-from: |
+            type=gha,scope=ci-web-api
+            type=gha,scope=web-api
+          cache-to: type=gha,mode=max,scope=ci-web-api,ignore-error=true
+
+      - name: Build admin
+        if: contains(env.IMAGES, ',admin,')
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: deploy/Dockerfile.admin
+          target: production
+          push: false
+          cache-from: |
+            type=gha,scope=ci-admin
+            type=gha,scope=admin
+          cache-to: type=gha,mode=max,scope=ci-admin,ignore-error=true
+
+      - name: Build landing
+        if: contains(env.IMAGES, ',landing,')
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: deploy/Dockerfile.landing
+          target: production
+          push: false
+          cache-from: |
+            type=gha,scope=ci-landing
+            type=gha,scope=landing
+          cache-to: type=gha,mode=max,scope=ci-landing,ignore-error=true

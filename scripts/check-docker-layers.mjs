@@ -36,8 +36,11 @@ export function readWorkspace(root = ROOT) {
       const deps = Object.entries(manifest.dependencies ?? {})
         .filter(([, version]) => String(version).startsWith("workspace:"))
         .map(([name]) => name);
+      const devDeps = Object.entries(manifest.devDependencies ?? {})
+        .filter(([, version]) => String(version).startsWith("workspace:"))
+        .map(([name]) => name);
       const buildsDist = /\btsc\b/.test(manifest.scripts?.build ?? "");
-      packages.push({ dir, name: manifest.name, deps, buildsDist });
+      packages.push({ dir, name: manifest.name, deps, devDeps, buildsDist });
     }
   }
   return packages;

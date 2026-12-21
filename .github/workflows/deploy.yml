@@ -29,6 +29,10 @@ jobs:
   ci:
     # A manual dispatch from any other branch would still target development.
     if: github.ref == 'refs/heads/master'
+    # ci.yml skips code that already passed in its pull request; it asks through this scope.
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/ci.yml
 
   push:

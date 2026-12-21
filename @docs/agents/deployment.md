@@ -24,6 +24,12 @@ Two pipelines, never conflated.
   `vps-host-dev`. A newer pending run evicts an older one — an evicted `deploy-monitoring`
   run is lost; re-run it via `workflow_dispatch`. `ci.yml` must never cancel in-progress on
   `master`.
+- CI scope (`scripts/ci-scope.mjs`): a pull request tests the changed packages and their
+  dependents, and builds only their images, when its base commit is green; a merge to
+  `master` with exactly the code its pull request passed is not tested again. Direct pushes,
+  unknown files, manifests and the lockfile run everything. A link between packages that
+  `package.json` does not show goes into `HIDDEN_LINKS`. Billing rounds each job up to a
+  minute, so add a step before adding a job.
 - Build cache: the bot's `production` target alone writes `scope=bot`; `migrate` is
   `cache-from` only.
 
