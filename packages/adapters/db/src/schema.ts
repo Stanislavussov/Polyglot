@@ -1,8 +1,10 @@
 import type {
+  ConversationKind,
   ConversationReview,
   ConversationRole,
   ConversationStatus,
   IssueArea,
+  LessonSource,
   MistakeSource,
   MomentumEventKind,
   PlanDays,
@@ -751,6 +753,9 @@ export const conversationSessions = pgTable(
     userId: integer("user_id")
       .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
+    // A lesson (Task 92) is a recording of a class with a human teacher; `source` says how it was heard.
+    kind: text("kind").$type<ConversationKind>().notNull().default("talk"),
+    source: text("source").$type<LessonSource>(),
     lang: text("lang").notNull(),
     topic: text("topic"),
     tone: text("tone"),
@@ -781,6 +786,9 @@ export const conversationTurns = pgTable(
       .notNull(),
     role: text("role").$type<ConversationRole>().notNull(),
     text: text("text").notNull(),
+    // A lesson's place in the recording: its two tracks are transcribed out of order.
+    offsetMs: integer("offset_ms"),
+    durationMs: integer("duration_ms"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [index("conversation_turns_session_idx").on(t.sessionId, t.id)],

@@ -317,6 +317,7 @@ export type LearnPageName =
   | "videos"
   | "articles"
   | "talk"
+  | "lesson"
   | "mistakes";
 export type PageName =
   | "translate"

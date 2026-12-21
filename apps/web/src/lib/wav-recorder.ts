@@ -84,7 +84,7 @@ export function downsample(chunks: Float32Array[], from: number): Int16Array {
   return out;
 }
 
-function encodeWav(samples: Int16Array): Blob {
+export function encodeWav(samples: Int16Array): Blob {
   const header = new DataView(new ArrayBuffer(44));
   const write = (at: number, text: string) => {
     for (let i = 0; i < text.length; i++) header.setUint8(at + i, text.charCodeAt(i));

@@ -26,6 +26,7 @@ export { BOT_SIGNALS, type BotSignal, type BotSignalPort, botSignalPath } from "
 export type { CardTemplateRepository } from "./ports/card-template.repository.js";
 export type { ServiceContainer } from "./ports/container.js";
 export type {
+  ConversationKind,
   ConversationListItem,
   ConversationPhrase,
   ConversationRepository,
@@ -34,6 +35,7 @@ export type {
   ConversationSession,
   ConversationStatus,
   ConversationTurn,
+  LessonSource,
 } from "./ports/conversation.repository.js";
 export type { FeatureAccessPort, FeatureAccessResult, FeatureAccessSubject } from "./ports/feature-access.port.js";
 export { defaultFeatureAccess } from "./ports/feature-access.port.js";
@@ -290,6 +292,16 @@ export * from "./modules/idiom-analysis/index.js";
 export * from "./modules/input-analysis/index.js";
 export * from "./modules/issue-reports/index.js";
 export * from "./modules/language-detect/index.js";
+export { finishLesson, type LessonChunk, type LessonLine, takeLessonChunk } from "./modules/lesson/lesson.service.js";
+export {
+  acceptsLessonChunks,
+  channelFits,
+  LESSON_CHANNELS,
+  LESSON_MAX_MIN,
+  LESSON_SOURCES,
+  type LessonChannel,
+  lessonOrder,
+} from "./modules/lesson/lesson-rules.js";
 export {
   type CardMentorContext,
   composeCardMentorTurn,

@@ -39,7 +39,7 @@ import type { Hue } from "../lib/hues";
 const props = defineProps<{ page: PageName; collapsed?: boolean; phone?: boolean }>();
 const emit = defineEmits<{ navigate: [page: PageName] }>();
 
-const LEARN_PAGES: readonly PageName[] = ["learn", "mentor", "grammar", "expressions", "pick", "videos", "articles", "talk", "mistakes"];
+const LEARN_PAGES: readonly PageName[] = ["learn", "mentor", "grammar", "expressions", "pick", "videos", "articles", "talk", "lesson", "mistakes"];
 
 // Every Learn mode sits under the one Learn entry.
 function active(itemPage: PageName): boolean {

@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation)/",
+          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -289,6 +289,17 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(conversation|i18n|entitlements|srs|mentor|grammar-check)/",
+      },
+    },
+    {
+      name: "core-lesson-allowlist",
+      comment:
+        "lesson (a recorded class with a human teacher) is heard, checked and reviewed the way a conversation is: it may import conversation and i18n (language names)",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/lesson/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(lesson|conversation|i18n)/",
       },
     },
     {
