@@ -1,0 +1,159 @@
+import { buildBoard, decoyTiles, type SnakeBoard, seededRandom } from "./board.js";
+import { type ChainMove, hintCell, judgeChain, moveChain } from "./chain.js";
+import { type SnakeItem, snakeDifficulty, snakeTokens } from "./items.js";
+
+export type SnakeResult = "solved" | "helped" | "skipped";
+
+/** Plain JSON, so a game can be kept in a session store and resumed. */
+export interface SnakeSession {
+  seed: string;
+  languageCode: string;
+  level: string;
+  items: SnakeItem[];
+  index: number;
+  /** null once every item is played. */
+  board: SnakeBoard | null;
+  chain: number[];
+  hint: number | null;
+  misses: number;
+  hinted: boolean;
+  results: SnakeResult[];
+  score: number;
+  /** Items solved in a row with no miss and no hint. */
+  streak: number;
+}
+
+export type SnakeAction = ChainMove | { type: "release" } | { type: "clear" } | { type: "hint" } | { type: "skip" };
+
+export type SnakeEvent =
+  | { type: "solved"; item: SnakeItem; result: SnakeResult; points: number; path: number[] }
+  | { type: "missed"; autoHint: boolean }
+  | { type: "skipped"; item: SnakeItem; path: number[] }
+  | { type: "finished" };
+
+export const POINTS_PER_ITEM = 10;
+
+export interface CreateSnakeSessionInput {
+  items: SnakeItem[];
+  seed: string;
+  languageCode: string;
+  level: string;
+}
+
+function boardFor(session: Pick<SnakeSession, "items" | "seed" | "languageCode" | "level">, index: number): SnakeBoard {
+  const item = session.items[index] as SnakeItem;
+  const answer = snakeTokens(item.answer);
+  const rng = seededRandom(`${session.seed}#${index}`);
+  const others = session.items.filter((_, i) => i !== index).map((it) => snakeTokens(it.answer));
+  const tilePool = others.flatMap((tokens) => tokens.filter((t) => t.type === "tile").map((t) => t.value));
+  // Letters of the whole session, so filler looks like the language being learned whatever its script.
+  const fillLetters = [answer, ...others].flatMap((tokens) =>
+    tokens.filter((t) => t.type === "letter").map((t) => t.value),
+  );
+  const decoys = decoyTiles(answer, snakeDifficulty(session.level).decoys, tilePool, session.languageCode, rng);
+  return buildBoard({ answer, decoys, fillLetters, rng });
+}
+
+export function createSnakeSession(input: CreateSnakeSessionInput): SnakeSession {
+  const base = { ...input, items: [...input.items] };
+  return {
+    ...base,
+    index: 0,
+    board: base.items.length ? boardFor(base, 0) : null,
+    chain: [],
+    hint: null,
+    misses: 0,
+    hinted: false,
+    results: [],
+    score: 0,
+    streak: 0,
+  };
+}
+
+function advance(session: SnakeSession, result: SnakeResult, events: SnakeEvent[]): SnakeSession {
+  const index = session.index + 1;
+  const done = index >= session.items.length;
+  if (done) events.push({ type: "finished" });
+  return {
+    ...session,
+    index,
+    board: done ? null : boardFor(session, index),
+    chain: [],
+    hint: null,
+    misses: 0,
+    hinted: false,
+    results: [...session.results, result],
+  };
+}
+
+function settle(session: SnakeSession, released: "drag" | "tap", events: SnakeEvent[]): SnakeSession {
+  const board = session.board as SnakeBoard;
+  const item = session.items[session.index] as SnakeItem;
+  const answer = snakeTokens(item.answer);
+  const verdict = judgeChain(board, session.chain, answer, released);
+  if (verdict === "solved") {
+    const clean = !session.hinted && session.misses === 0;
+    const streak = clean ? session.streak + 1 : 0;
+    const points = POINTS_PER_ITEM * Math.max(1, streak);
+    const result: SnakeResult = session.hinted ? "helped" : "solved";
+    events.push({ type: "solved", item, result, points, path: [...session.chain] });
+    return advance({ ...session, streak, score: session.score + points }, result, events);
+  }
+  if (verdict === "missed") {
+    const misses = session.misses + 1;
+    const autoHint = misses >= snakeDifficulty(session.level).autoHintAfterMisses;
+    events.push({ type: "missed", autoHint });
+    const missed = { ...session, misses, streak: 0, chain: [], hint: null };
+    return autoHint ? { ...missed, hinted: true, hint: board.path[0] as number } : missed;
+  }
+  return session;
+}
+
+export function playSnake(session: SnakeSession, action: SnakeAction): { session: SnakeSession; events: SnakeEvent[] } {
+  const events: SnakeEvent[] = [];
+  const board = session.board;
+  if (!board) return { session, events };
+  const item = session.items[session.index] as SnakeItem;
+
+  switch (action.type) {
+    case "start":
+    case "enter":
+    case "tap": {
+      const chain = moveChain(session.chain, action, board.size);
+      const moved = chain.length !== session.chain.length || chain.some((c, i) => c !== session.chain[i]);
+      const next = { ...session, chain, hint: moved ? null : session.hint };
+      return { session: action.type === "tap" ? settle(next, "tap", events) : next, events };
+    }
+    case "release":
+      return { session: settle(session, "drag", events), events };
+    case "clear":
+      return { session: { ...session, chain: [] }, events };
+    case "hint": {
+      const { chain, cell } = hintCell(board, session.chain, snakeTokens(item.answer));
+      return { session: { ...session, chain, hint: cell, hinted: true, streak: 0 }, events };
+    }
+    case "skip": {
+      events.push({ type: "skipped", item, path: [...board.path] });
+      return { session: advance({ ...session, streak: 0 }, "skipped", events), events };
+    }
+  }
+}
+
+export interface SnakeSummary {
+  total: number;
+  solved: number;
+  helped: number;
+  skipped: number;
+  score: number;
+}
+
+export function snakeSummary(session: SnakeSession): SnakeSummary {
+  const count = (r: SnakeResult) => session.results.filter((x) => x === r).length;
+  return {
+    total: session.items.length,
+    solved: count("solved"),
+    helped: count("helped"),
+    skipped: count("skipped"),
+    score: session.score,
+  };
+}
