@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [master, develop]
+    # No master: deploy.yml calls this workflow on every master push, so listing
+    # it here would run the same checks twice.
+    branches: [develop]
   pull_request:
     branches: [master, develop]
   workflow_dispatch:
