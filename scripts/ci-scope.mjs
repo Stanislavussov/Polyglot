@@ -14,7 +14,7 @@ export const IMAGES = [
   { name: "bot", dir: "apps/bot", dockerfile: "deploy/Dockerfile" },
   { name: "migrate", dir: "apps/bot", dockerfile: "deploy/Dockerfile" },
   { name: "admin-api", dir: "apps/admin-api", dockerfile: "deploy/Dockerfile.admin-api" },
-  { name: "web-api", dir: "apps/web-api", dockerfile: "deploy/Dockerfile.web-api" },
+  { name: "web-api", dir: "apps/web-api", alsoCarries: "apps/web", dockerfile: "deploy/Dockerfile.web-api" },
   { name: "admin", dir: "apps/admin", dockerfile: "deploy/Dockerfile.admin" },
   { name: "landing", dir: "apps/landing", dockerfile: "deploy/Dockerfile.landing" },
 ];
@@ -23,8 +23,8 @@ export const IMAGES = [
 const HIDDEN_LINKS = {
   // build-i18n copies the locale files.
   "apps/web": ["packages/core"],
-  // The integration tests import the bot's helpers; the image carries the web build.
-  "apps/web-api": ["apps/bot", "apps/web"],
+  // The integration tests import the bot's helpers.
+  "apps/web-api": ["apps/bot"],
 };
 
 const INTEGRATION_DIRS = ["apps/admin-api", "apps/bot", "apps/web-api", "packages/adapters/db"];
@@ -76,7 +76,9 @@ export function scopeFor(files, packages) {
     }
   } while (affected.size > size);
 
-  for (const image of IMAGES) if (affected.has(image.dir)) images.add(image.name);
+  for (const image of IMAGES) {
+    if (affected.has(image.dir) || affected.has(image.alsoCarries)) images.add(image.name);
+  }
   return {
     tests: [...new Set([...[...affected].map((dir) => `${dir}/`), ...notesTests, SCRIPT_TESTS])].sort(),
     integration: INTEGRATION_DIRS.some((dir) => affected.has(dir)),

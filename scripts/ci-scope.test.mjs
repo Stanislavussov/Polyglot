@@ -32,11 +32,17 @@ describe("scopeFor", () => {
   });
 
   it("knows the links package.json does not show", () => {
-    // web copies core's locale files, web-api's integration tests import the bot,
-    // and the web-api image carries the web build.
+    // web copies core's locale files, and web-api's integration tests import the bot.
     expect(scope("packages/core/src/modules/i18n/locales/en.json").tests).toContain("apps/web/");
     expect(scope("apps/bot/src/metrics.ts").integration).toBe(true);
-    expect(scope("apps/web/src/pages/index.astro").images).toEqual(["web-api"]);
+  });
+
+  it("rebuilds the image that carries the web build, without the database lane", () => {
+    expect(scope("apps/web/src/pages/index.astro")).toEqual({
+      tests: ["apps/web/", "scripts/"],
+      integration: false,
+      images: ["web-api"],
+    });
   });
 
   it("runs only the bot's unit tests for a release note, because one of them reads the notes", () => {
