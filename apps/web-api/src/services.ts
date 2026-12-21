@@ -1,5 +1,6 @@
 import type {
   ArticleVocabularyRepository,
+  BotSignalPort,
   HostedCheckoutService,
   LoginVerifier,
   PushSubscriptionRepository,
@@ -47,4 +48,6 @@ export type WebServices = Pick<
   hostedCheckout?: HostedCheckoutService;
   /** Web-only "Sign in with Google"; absent without GOOGLE_CLIENT_ID. */
   googleLogin?: LoginVerifier;
+  /** Wakes the bot for work it would otherwise have to poll for; absent where no bot runs alongside. */
+  botSignals?: BotSignalPort;
 };

@@ -36,6 +36,10 @@ the migration journal — it detects no drift.
   `master` migrates production, pushing `develop` migrates the dev DB.
 - Generated migrations are read-only: no hand edits, no raw SQL. Destructive schema changes
   follow expand/contract (`@docs/agents/deployment.md`).
+- **A background job never polls the database on its own timer.** Neon bills while awake and
+  suspends after five idle minutes, so a short timer runs it around the clock (2026-10-30
+  outage, 2026-12-09 bill). Send the bot a `BotSignal` when there is work, or run in the
+  scheduler's `whileDatabaseAwake`.
 - `db:push` syncs schema only. Seed rows reach a dev DB through the CI-applied migration or
   an idempotent Drizzle upsert.
 - Hand-writing a data-seed migration: take the column list from the **current** schema file,

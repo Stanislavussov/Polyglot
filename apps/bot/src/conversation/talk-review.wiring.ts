@@ -3,7 +3,9 @@
  *
  * Calls happen on the web, but a learner who also uses the bot should find "how it went" in the
  * chat they open every day, with a button straight into mistake practice. The web writes the
- * review; this sweep, once a minute, claims the reviews nobody has sent and sends each once.
+ * review and signals the bot, and this sweep claims the reviews nobody has sent and sends each once.
+ * It also runs whenever the scheduler wakes the database, which catches a lost signal. A timer of
+ * its own once swept every minute and kept Neon awake around the clock (2026-12-09).
  *
  * A review is claimed before it is sent, so a failed send is not retried: the review is still on
  * the web, and a second copy after a Telegram hiccup would be worse than none.
@@ -22,16 +24,12 @@ import {
   topMistakes,
 } from "@polyglot/core";
 import { type Api, InlineKeyboard, type RawApi } from "grammy";
-import cron from "node-cron";
 import { MISTAKES_PRACTICE_CALLBACK, renderTalkReview } from "../renderers/mistake.renderer.js";
 import { isPermanentDeliveryFailure } from "../utils/telegram-errors.js";
 
-const TALK_REVIEW_CRON = "* * * * *";
 const BATCH = 20;
 // Older reviews are stale news; this also keeps the first sweep after a deploy from replaying history.
-const MAX_AGE_MS = 6 * 60 * 60 * 1000;
-
-let task: cron.ScheduledTask | null = null;
+const MAX_AGE_MS = 12 * 60 * 60 * 1000;
 
 export type TalkReviewServices = Pick<
   ServiceContainer,
@@ -112,20 +110,14 @@ export async function deliverTalkReviews(
   return counts;
 }
 
-export function wireTalkReviewDelivery(
+/** The sweep bound to this bot, for the web's signal and the scheduler to run. */
+export function createTalkReviewDelivery(
   api: TalkReviewApi,
   services: TalkReviewServices,
   webAppOrigin: string | undefined,
-): void {
-  if (task) return;
-  task = cron.schedule(TALK_REVIEW_CRON, () => {
-    void runWithTrace({ traceId: newTraceId(), source: "cron", jobName: "talk_review_delivery" }, () =>
-      deliverTalkReviews({ services, api, webAppOrigin, now: new Date() }),
-    );
-  });
-}
-
-export function stopTalkReviewDelivery(): void {
-  task?.stop();
-  task = null;
+): () => Promise<void> {
+  return () =>
+    runWithTrace({ traceId: newTraceId(), source: "cron", jobName: "talk_review_delivery" }, async () => {
+      await deliverTalkReviews({ services, api, webAppOrigin, now: new Date() });
+    });
 }

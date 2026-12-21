@@ -7,13 +7,14 @@ import { botEnvSchema, ConfigError, loadConfig } from "@polyglot/infra";
 import { stopAiCreditPoll, wireAiCreditPoll } from "./ai-credit.wiring.js";
 import { createPolyglotBot, installBotCommands } from "./bot-factory.js";
 import { createContainer } from "./container.js";
-import { stopTalkReviewDelivery, wireTalkReviewDelivery } from "./conversation/talk-review.wiring.js";
+import { createTalkReviewDelivery } from "./conversation/talk-review.wiring.js";
 import { setRunnerHandle } from "./liveness-state.js";
 import { closeMetricsServer, startMetricsServer } from "./metrics.js";
 import { stopProgressClose, wireProgressClose } from "./momentum/progress-close.wiring.js";
 import { wireNotificationScheduler } from "./notifications/notification.wiring.js";
+import { notificationSchedule } from "./notifications/notification-schedule.js";
 import { stopActivationNudge, wireActivationNudge } from "./onboarding/activation-nudge.wiring.js";
-import { stopReleaseAnnouncements, wireReleaseAnnouncements } from "./release-announcement.wiring.js";
+import { runPendingAnnouncements } from "./release-announcement.wiring.js";
 import { stopTelemetryRetention, wireTelemetryRetention } from "./retention.wiring.js";
 import { createPostgresSessionStorage } from "./session-storage.js";
 import { createGracefulShutdown } from "./shutdown.js";
@@ -63,8 +64,6 @@ function setupGracefulShutdown(): void {
       { name: "trialLifecycle", run: () => stopTrialLifecycle() },
       { name: "progressClose", run: () => stopProgressClose() },
       { name: "aiCreditPoll", run: () => stopAiCreditPoll() },
-      { name: "releaseAnnouncements", run: () => stopReleaseAnnouncements() },
-      { name: "talkReviews", run: () => stopTalkReviewDelivery() },
       {
         name: "runner",
         run: async () => {
@@ -104,15 +103,24 @@ async function main(): Promise<void> {
 
   await installBotCommands(bot);
 
-  await wireNotificationScheduler(bot.api);
+  const deliverTalkReviews = createTalkReviewDelivery(bot.api, services, linkableWebOrigin(config.WEB_APP_ORIGIN));
+  const sweepWhileDatabaseAwake = async (): Promise<void> => {
+    await Promise.all([deliverTalkReviews(), runPendingAnnouncements(bot.api)]);
+  };
+  await wireNotificationScheduler(bot.api, sweepWhileDatabaseAwake);
   wireTelemetryRetention();
   wireActivationNudge(bot.api);
   wireTrialLifecycle(bot.api);
   wireProgressClose(services.progressService);
   wireAiCreditPoll();
-  wireReleaseAnnouncements(bot.api);
-  wireTalkReviewDelivery(bot.api, services, linkableWebOrigin(config.WEB_APP_ORIGIN));
-  metricsServer = startMetricsServer();
+  // Startup has just read the database, so whatever queued up during the deploy goes out now.
+  void sweepWhileDatabaseAwake();
+  metricsServer = startMetricsServer({
+    signals: {
+      "notification-schedule": () => notificationSchedule.invalidate(),
+      "talk-review": () => void deliverTalkReviews(),
+    },
+  });
 
   logger.info({ sessionStorage: "postgres", languageCacheReady: true, pollingMode: "long-polling" }, "Starting bot");
   await bot.init();

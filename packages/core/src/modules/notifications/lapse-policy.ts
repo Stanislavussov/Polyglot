@@ -1,3 +1,5 @@
+import { isWithinCurrentNotificationSlot, parseNotificationMinutes } from "./notification-time.js";
+
 /**
  * Lapse policy — what the bot sends when a subscriber goes quiet.
  *
@@ -31,3 +33,8 @@ export const REENGAGEMENT_UTC_TIME = "07:00";
 
 /** Spacing between the word cards a lapsed subscriber receives. */
 export const REENGAGEMENT_INTERVAL_DAYS = 5;
+
+/** Whether this UTC half-hour is the one in which lapsed subscribers get their card. */
+export function isReEngagementSlot(utcHour: number, utcMinute: number): boolean {
+  return isWithinCurrentNotificationSlot(utcHour * 60 + utcMinute, parseNotificationMinutes(REENGAGEMENT_UTC_TIME));
+}

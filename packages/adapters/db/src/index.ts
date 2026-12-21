@@ -79,6 +79,7 @@ export {
   DEFAULT_NOTIFICATION_TYPE,
   formatNotificationTime,
   getLocalMinutes,
+  isNotificationDue,
   NOTIFICATION_TYPES,
   notificationRepository,
   parseNotificationMinutes,

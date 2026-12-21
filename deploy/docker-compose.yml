@@ -131,6 +131,8 @@ services:
       - COMGATE_TEST=${COMGATE_TEST:-off}
       - COMGATE_RECURRING=${COMGATE_RECURRING:-off}
       - WEB_API_PORT=3002
+      # Tells the bot about changed notification times and finished calls (over the compose network).
+      - BOT_INTERNAL_URL=http://bot:9090
     ports:
       - "127.0.0.1:${WEB_API_HOST_PORT:-3002}:3002"
     healthcheck:

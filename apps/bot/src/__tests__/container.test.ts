@@ -39,6 +39,7 @@ vi.mock("@polyglot/adapter-db", () => ({
   wordReviewRepository: {
     logReview: vi.fn().mockResolvedValue(undefined),
   },
+  isNotificationDue: vi.fn(),
   notificationRepository: {
     getUsersForWindow: vi.fn().mockResolvedValue([]),
     getInactiveUsers: vi.fn().mockResolvedValue([]),

@@ -4,7 +4,7 @@
  */
 import { createServer, type Server } from "node:http";
 import { pingDatabase } from "@polyglot/adapter-db";
-import { logger } from "@polyglot/core";
+import { BOT_SIGNALS, type BotSignal, botSignalPath, logEvent, logger } from "@polyglot/core";
 import { Counter, collectDefaultMetrics, Gauge, Histogram, register } from "prom-client";
 import { checkLiveness, checkReadiness } from "./health.js";
 
@@ -289,18 +289,37 @@ export const aiCreditLimitGauge = new Gauge({
 
 const METRICS_PORT = Number(process.env.METRICS_PORT) || 9090;
 
+interface MetricsServerOptions {
+  pingDb?: () => Promise<void>;
+  port?: number;
+  /** What to do when another process signals the bot (see `BotSignal`). */
+  signals?: Partial<Record<BotSignal, () => void>>;
+}
+
 /**
  * Starts the metrics/health HTTP server and returns the handle so graceful
  * shutdown can close it (B12) — otherwise the open listener keeps the process
  * alive until SIGKILL.
  */
-export function startMetricsServer(pingDb: () => Promise<void> = pingDatabase, port: number = METRICS_PORT): Server {
+export function startMetricsServer({
+  pingDb = pingDatabase,
+  port = METRICS_PORT,
+  signals = {},
+}: MetricsServerOptions = {}): Server {
   // One boot per process start (this runs exactly once from main()); feeds a
   // later restart-loop alert built on the rate of this counter.
   botBootCounter.inc();
 
   const server = createServer(async (req, res) => {
-    if (req.url === "/metrics") {
+    const signal = req.method === "POST" ? BOT_SIGNALS.find((name) => botSignalPath(name) === req.url) : undefined;
+    if (signal) {
+      // No secret on purpose: the port is reachable only from the compose network and the host, and
+      // a signal carries no data — a stray one costs a single database read.
+      logEvent("bot_signal.received", { signal });
+      signals[signal]?.();
+      res.statusCode = 202;
+      res.end();
+    } else if (req.url === "/metrics") {
       res.setHeader("Content-Type", register.contentType);
       res.end(await register.metrics());
     } else if (req.url === "/healthz") {

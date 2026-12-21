@@ -1,6 +1,7 @@
 /**
  * Notification Repository Port.
  */
+import type { NotificationScheduleOwner } from "../modules/notifications/notification-time.js";
 import type { NotificationChannel } from "./push-subscription.repository.js";
 
 export type NotificationType = "srs" | "suggested" | "contextual" | "expressions";
@@ -23,6 +24,8 @@ export interface NotificationUser {
 
 export interface NotificationRepository {
   getUsersForWindow(hour: number, minute?: number): Promise<NotificationUser[]>;
+  /** Times of everyone subscribed, for the scheduler's in-memory copy. */
+  getScheduleOwners(): Promise<NotificationScheduleOwner[]>;
   /**
    * Lapsed subscribers whose next re-engagement ping is due — silent past the
    * inactivity threshold, past the spacing interval, and whose earliest local

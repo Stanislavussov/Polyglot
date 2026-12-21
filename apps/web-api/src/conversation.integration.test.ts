@@ -105,6 +105,8 @@ async function setUp(audience: "tester" | "product", heard: string[] = [], learn
   });
   if (audience === "tester") await userRepository.updateAudienceGroup(userId, "tester");
   const { cookie } = await web.login(telegramId);
+  const signal = vi.fn();
+  Object.assign(web.bot.services, { botSignals: { send: signal } });
 
   const stream = async (url: string, payload?: Buffer | Record<string, unknown>) => {
     const audio = Buffer.isBuffer(payload);
@@ -134,7 +136,7 @@ async function setUp(audience: "tester" | "product", heard: string[] = [], learn
       url: `/api/conversation/voices/${voice}/sample?lang=${lang}`,
       headers: { cookie, origin: WEB_ORIGIN },
     });
-  return { ai, userId, stream, call, sample };
+  return { ai, userId, stream, call, sample, signal };
 }
 
 describe("web live conversation", () => {
@@ -230,7 +232,7 @@ describe("web live conversation", () => {
   });
 
   it("runs a call end to end: opening, a corrected turn, a wait and its continuation, the review", async () => {
-    const { ai, userId, stream, call } = await setUp("tester", [
+    const { ai, userId, stream, call, signal } = await setUp("tester", [
       "Yesterday I goed to the park",
       "I liked it because",
       "the trees were grin",
@@ -278,6 +280,7 @@ describe("web live conversation", () => {
         mistakes: [{ fragment: "goed" }],
       },
     });
+    expect(signal).toHaveBeenCalledExactlyOnceWith("talk-review");
     const reviewCalls = ai.generateObject.mock.calls.filter(([prompt]) => prompt.includes("Review a spoken")).length;
     await call("POST", `/api/conversation/${sessionId}/end`);
     expect(ai.generateObject.mock.calls.filter(([prompt]) => prompt.includes("Review a spoken")).length).toBe(

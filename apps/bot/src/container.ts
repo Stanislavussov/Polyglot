@@ -83,9 +83,11 @@ import {
   SettingsService,
   setAICircuitObserver,
   withReviewRecording,
+  withScheduleSignal,
 } from "@polyglot/core";
 import type { ZodSchema } from "zod";
 import { aiCircuitStateGauge, aiCircuitTransitionsCounter, aiFallbackCounter } from "./metrics.js";
+import { notificationSchedule } from "./notifications/notification-schedule.js";
 
 import { purchasePaymentPort } from "./payment.js";
 import { buildAiFailover, resolveFallbackAIModel } from "./utils/ai-model.js";
@@ -248,7 +250,7 @@ export function createContainer(): ServiceContainer {
   });
 
   const container: ServiceContainer = {
-    userRepository,
+    ...withScheduleSignal({ userRepository, notificationRepository }, () => notificationSchedule.invalidate()),
     identityRepository,
     vocabularyRepository,
     vocabularyDictionaryRepository,
@@ -259,7 +261,6 @@ export function createContainer(): ServiceContainer {
     // named exports with no observer hook, so this is the only place a review can
     // credit momentum from all four `logReview` call sites at once (§4.1).
     wordReviewRepository: withReviewRecording(wordReviewRepository, () => container.momentumService),
-    notificationRepository,
     conversationRepository,
     learningMistakeRepository,
     mentorMessageRepository,

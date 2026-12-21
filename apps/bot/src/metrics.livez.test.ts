@@ -47,7 +47,7 @@ function httpGet(url: string): Promise<{ status: number; body: string }> {
 
 async function livez(): Promise<{ status: number; body: string }> {
   // Port 0 asks the OS for a free ephemeral port so parallel test files never collide.
-  server = startMetricsServer(okDb, 0);
+  server = startMetricsServer({ pingDb: okDb, port: 0 });
   const port = await listeningPort(server);
   return httpGet(`http://127.0.0.1:${port}/livez`);
 }
@@ -91,7 +91,7 @@ describe("/livez endpoint (Phase 1a)", () => {
 
   it("increments bot_runner_death_detected_total once per death, not once per probe while still dead", async () => {
     setRunnerHandle({ isRunning: () => false });
-    server = startMetricsServer(okDb, 0);
+    server = startMetricsServer({ pingDb: okDb, port: 0 });
     const port = await listeningPort(server);
 
     await httpGet(`http://127.0.0.1:${port}/livez`);
@@ -105,12 +105,38 @@ describe("/livez endpoint (Phase 1a)", () => {
   it("responds 200 even when the injected DB ping rejects — /livez must never depend on the database (Neon auto-suspend)", async () => {
     const rejectingDb = () => Promise.reject(new Error("db down"));
     setRunnerHandle({ isRunning: () => true });
-    server = startMetricsServer(rejectingDb, 0);
+    server = startMetricsServer({ pingDb: rejectingDb, port: 0 });
     const port = await listeningPort(server);
 
     const res = await httpGet(`http://127.0.0.1:${port}/livez`);
 
     expect(res.status).toBe(200);
     expect(JSON.parse(res.body)).toMatchObject({ status: "ok" });
+  });
+});
+
+describe("POST /signal/*", () => {
+  async function post(path: string, method = "POST"): Promise<number> {
+    const port = await listeningPort(server!);
+    return (await fetch(`http://127.0.0.1:${port}${path}`, { method })).status;
+  }
+
+  it("runs the matching handler only", async () => {
+    const signals = { "notification-schedule": vi.fn(), "talk-review": vi.fn() };
+    server = startMetricsServer({ pingDb: okDb, port: 0, signals });
+
+    expect(await post("/signal/notification-schedule")).toBe(202);
+
+    expect(signals["notification-schedule"]).toHaveBeenCalledTimes(1);
+    expect(signals["talk-review"]).not.toHaveBeenCalled();
+  });
+
+  it("ignores an unknown signal and a plain GET", async () => {
+    const signals = { "talk-review": vi.fn() };
+    server = startMetricsServer({ pingDb: okDb, port: 0, signals });
+
+    expect(await post("/signal/unknown")).toBe(404);
+    expect(await post("/signal/talk-review", "GET")).toBe(404);
+    expect(signals["talk-review"]).not.toHaveBeenCalled();
   });
 });

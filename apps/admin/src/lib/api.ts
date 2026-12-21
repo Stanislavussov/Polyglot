@@ -736,7 +736,7 @@ export interface ReleaseNotesResponse {
 
 export const releaseNotes = {
   list: () => get<ReleaseNotesResponse>("/api/release-notes"),
-  /** Queues the send; the bot picks it up within seconds and reports back on the job. */
+  /** Queues the send; the bot picks it up at its next database wake-up, which can be hours away. */
   send: (notes: ReleaseNoteItem[]) => post<{ jobId: number }>("/api/release-notes/send", { notes }),
 };
 

@@ -68,3 +68,15 @@ export function formatNotificationTime(totalMinutes: number): string {
   const m = totalMinutes % 60;
   return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}`;
 }
+
+/** Whether a target time falls in the half-hour slot that starts at `localMinutes`. */
+export function isWithinCurrentNotificationSlot(localMinutes: number, targetMinutes: number): boolean {
+  const elapsedMinutes = (localMinutes - targetMinutes + 1440) % 1440;
+  return elapsedMinutes < 30;
+}
+
+/** The part of a user's settings that decides when their notification goes out. */
+export interface NotificationScheduleOwner {
+  timezone: string;
+  notificationTimes: string[];
+}

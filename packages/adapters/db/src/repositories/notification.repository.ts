@@ -3,13 +3,15 @@ import {
   formatNotificationTime,
   getLogger,
   INACTIVITY_DAYS,
+  isReEngagementSlot,
+  isWithinCurrentNotificationSlot,
   NOTIFICATION_TYPES,
   type NotificationChannel,
+  type NotificationScheduleOwner,
   type NotificationType,
   type NotificationUser,
   parseNotificationMinutes,
   REENGAGEMENT_INTERVAL_DAYS,
-  REENGAGEMENT_UTC_TIME,
 } from "@polyglot/core";
 import { and, desc, eq, gte, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
@@ -40,10 +42,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  */
 const REENGAGEMENT_INTERVAL_MS = REENGAGEMENT_INTERVAL_DAYS * DAY_MS - 60 * 60 * 1000;
 
-/* ------------------------------------------------------------------ */
-/*  Helpers                                                            */
-/* ------------------------------------------------------------------ */
-
 /**
  * Get the local time in minutes since midnight for a given timezone and UTC time.
  * Uses Temporal API for reliable timezone conversion (handles DST).
@@ -64,9 +62,18 @@ export function getLocalMinutes(timezone: string, utcHour: number, utcMinute: nu
   }
 }
 
-function isWithinCurrentNotificationSlot(localMinutes: number, targetMinutes: number): boolean {
-  const elapsedMinutes = (localMinutes - targetMinutes + 1440) % 1440;
-  return elapsedMinutes < 30;
+/**
+ * Whether any of the user's times falls in the current half-hour slot.
+ *
+ * An empty list means the user has never picked a time, not that they want silence — since
+ * notifications ship switched on, treating empty as "never send" would make the default inert for
+ * everyone who has not opened Settings, which is almost everyone.
+ */
+export function isNotificationDue(owner: NotificationScheduleOwner, utcHour: number, utcMinute: number): boolean {
+  const localMinutes = getLocalMinutes(owner.timezone, utcHour, utcMinute);
+  if (localMinutes < 0) return false;
+  const times = owner.notificationTimes.length > 0 ? owner.notificationTimes : [DEFAULT_NOTIFICATION_TIME];
+  return times.some((time) => isWithinCurrentNotificationSlot(localMinutes, parseNotificationMinutes(time)));
 }
 
 /* ------------------------------------------------------------------ */
@@ -109,18 +116,11 @@ export const notificationRepository = {
 
     let droppedByTimezone = 0;
     const eligible = rows.filter((user) => {
-      const localMinutes = getLocalMinutes(user.timezone, utcHour, utcMinute);
-      if (localMinutes < 0) {
+      if (getLocalMinutes(user.timezone, utcHour, utcMinute) < 0) {
         droppedByTimezone++;
         return false;
       }
-      // Eligible if ANY slot falls in the current window. An empty list means the
-      // user has never picked a time, not that they want silence — since
-      // notifications ship switched on, treating empty as "never send" would make
-      // the default inert for everyone who has not opened Settings, which is
-      // almost everyone.
-      const slots = user.notificationTimes.length > 0 ? user.notificationTimes : [DEFAULT_NOTIFICATION_TIME];
-      return slots.some((time) => isWithinCurrentNotificationSlot(localMinutes, parseNotificationMinutes(time)));
+      return isNotificationDue(user, utcHour, utcMinute);
     });
 
     // An unparseable timezone excludes a subscriber from every window forever,
@@ -134,6 +134,20 @@ export const notificationRepository = {
     }
 
     return eligible;
+  },
+
+  /**
+   * Everyone whose times the scheduler must watch. Wider than {@link getUsersForWindow} on purpose:
+   * inactivity moves with the clock, not with a write, so a cached copy cannot screen by it.
+   */
+  async getScheduleOwners(): Promise<NotificationScheduleOwner[]> {
+    return getDb()
+      .select({
+        timezone: userLanguageSettings.timezone,
+        notificationTimes: userLanguageSettings.notificationTimes,
+      })
+      .from(userLanguageSettings)
+      .where(and(eq(userLanguageSettings.notificationEnabled, true), eq(userLanguageSettings.isActive, true)));
   },
 
   /**
@@ -173,11 +187,7 @@ export const notificationRepository = {
 
     // One UTC hour for everyone, daytime across the whole audience; see
     // REENGAGEMENT_UTC_TIME for why the user's timezone is not used.
-    const due = isWithinCurrentNotificationSlot(
-      utcHour * 60 + utcMinute,
-      parseNotificationMinutes(REENGAGEMENT_UTC_TIME),
-    );
-    return due ? rows : [];
+    return isReEngagementSlot(utcHour, utcMinute) ? rows : [];
   },
 
   /**

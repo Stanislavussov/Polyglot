@@ -63,6 +63,7 @@ import {
   formatNotificationMessage,
   SELF_CHECK_KEYS,
 } from "./notification.formatter.js";
+import { notificationSchedule } from "./notification-schedule.js";
 import {
   formatEmptyDictionaryPush,
   formatReEngagementPush,
@@ -653,6 +654,7 @@ Return translations as JSON array.`;
   });
 
   const schedulerDeps: SchedulerDeps = {
+    schedule: notificationSchedule,
     getUsersForWindow: (hour: number, minute = 0) => notificationRepository.getUsersForWindow(hour, minute),
     getLastSentWord: (userId: number) => notificationRepository.getLastSentWord(userId),
     pickPresetWord: (user, recentWords) => presetPicker(user, recentWords),
@@ -707,9 +709,12 @@ Return translations as JSON array.`;
   return { sendFn, reEngagementSendFn, deps: schedulerDeps };
 }
 
-export async function wireNotificationScheduler(api: Api<RawApi>): Promise<void> {
+export async function wireNotificationScheduler(
+  api: Api<RawApi>,
+  whileDatabaseAwake: () => Promise<void>,
+): Promise<void> {
   const { sendFn, reEngagementSendFn, deps } = await buildNotificationScheduling(api);
-  startScheduler(sendFn, reEngagementSendFn, deps);
+  startScheduler(sendFn, reEngagementSendFn, { ...deps, whileDatabaseAwake });
   logger.info("Notification scheduler wired and started");
 }
 

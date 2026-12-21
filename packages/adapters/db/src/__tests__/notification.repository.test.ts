@@ -127,6 +127,7 @@ const {
   DEFAULT_NOTIFICATION_TIME,
   DEFAULT_NOTIFICATION_TYPE,
   getLocalMinutes,
+  isNotificationDue,
   parseNotificationMinutes,
   formatNotificationTime,
 } = await import("../repositories/notification.repository.js");
@@ -264,6 +265,26 @@ describe("getLocalMinutes", () => {
     const localMinutes = getLocalMinutes("Europe/Prague", 18, 15);
     const targetMinutes = parseNotificationMinutes("20:15");
     expect(localMinutes).toBe(targetMinutes);
+  });
+});
+
+describe("isNotificationDue", () => {
+  it("matches the half hour a time falls in, in the user's own timezone", () => {
+    // Etc/GMT-5 is UTC+5 (POSIX sign inversion), so 08:00 there is 03:00 UTC.
+    const owner = { timezone: "Etc/GMT-5", notificationTimes: ["08:00"] };
+    expect(isNotificationDue(owner, 3, 0)).toBe(true);
+    expect(isNotificationDue(owner, 3, 30)).toBe(false);
+    expect(isNotificationDue(owner, 8, 0)).toBe(false);
+  });
+
+  it("uses the default time for someone who never picked one", () => {
+    const hour = parseNotificationMinutes(DEFAULT_NOTIFICATION_TIME) / 60;
+    expect(isNotificationDue({ timezone: "UTC", notificationTimes: [] }, hour, 0)).toBe(true);
+    expect(isNotificationDue({ timezone: "UTC", notificationTimes: [] }, hour + 1, 0)).toBe(false);
+  });
+
+  it("is never due in a timezone that cannot be parsed", () => {
+    expect(isNotificationDue({ timezone: "Not/AZone", notificationTimes: ["08:00"] }, 8, 0)).toBe(false);
   });
 });
 

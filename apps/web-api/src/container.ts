@@ -56,7 +56,9 @@ import {
   MATURE_INTERVAL_DAYS,
   SettingsService,
   withReviewRecording,
+  withScheduleSignal,
 } from "@polyglot/core";
+import { createBotSignals } from "./bot-signal.js";
 import type { WebServices } from "./services.js";
 
 /** The production wiring: the same adapters the bot's container uses, minus bot-only surfaces. */
@@ -96,13 +98,15 @@ export function createWebServices(): WebServices {
     : undefined;
 
   const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const botSignals = createBotSignals(process.env.BOT_INTERNAL_URL);
 
   return {
     ...(hostedCheckout && { hostedCheckout }),
     ...(googleClientId && { googleLogin: createGoogleVerifier(googleClientId) }),
     momentumService,
     progressService,
-    userRepository,
+    botSignals,
+    ...withScheduleSignal({ userRepository, notificationRepository }, () => botSignals.send("notification-schedule")),
     identityRepository,
     vocabularyRepository,
     vocabularyDictionaryRepository,
@@ -114,7 +118,6 @@ export function createWebServices(): WebServices {
     settings,
     featureAccess: createFeatureAccess({ settings, planFeatureAccess: planFeatureAccessRepository }),
     cardTemplateRepository,
-    notificationRepository,
     pushSubscriptionRepository,
     articleVocabularyRepository,
     reportedIssueRepository,

@@ -49,6 +49,11 @@ Behavioral invariants, not API surface — read source for signatures.
 
 - Gets `sendFn` injected; never imports the bot. Log-and-continue on send errors; respect
   the user's timezone.
+- **A tick asks memory before the database.** `NotificationSchedule` holds everyone's times in
+  the bot process, so Neon sleeps through ticks with nobody due. Every write that can move a
+  time goes through a container repository wrapped in `withScheduleSignal`; the web's writes
+  reach the bot as a `BotSignal` over HTTP. The copy is reread daily at 00:00 UTC, so a direct
+  SQL edit shows up by the next day. Other sweeps run in `whileDatabaseAwake`.
 - **A scheduled notification is a subscription, not a nudge.** It always fires while
   enabled; never suppress it because the user is already active. `INACTIVITY_DAYS = 14` is
   a reachability ceiling, not targeting. Re-engaging users who never subscribed is a

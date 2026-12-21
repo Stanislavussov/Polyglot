@@ -6,6 +6,7 @@ export {
   createNotificationService,
 } from "./notification.service.js";
 
+export { createNotificationSchedule, type NotificationSchedule } from "./notification-schedule.js";
 export { createPackWordPicker, type PackWordPickerDeps } from "./pack-picker.js";
 export { createPresetWordPicker, presetCandidates } from "./preset-picker.js";
 

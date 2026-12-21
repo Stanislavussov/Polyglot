@@ -9,7 +9,15 @@
  * 5. Uses core's getLogger() — logger injected at composition root
  */
 
-import { type CardsDeckCard, getLogger, getTraceContext, logEvent, newTraceId, runWithTrace } from "@polyglot/core";
+import {
+  type CardsDeckCard,
+  getLogger,
+  getTraceContext,
+  isReEngagementSlot,
+  logEvent,
+  newTraceId,
+  runWithTrace,
+} from "@polyglot/core";
 import cron from "node-cron";
 import { logNotificationSent } from "./log.js";
 import type {
@@ -575,7 +583,8 @@ async function runLapsedUserSweep(
 /**
  * Start the notification scheduler.
  *
- * Runs a single cron job every hour (0 * * * *) that:
+ * Ticks every half hour, but touches the database only when `deps.schedule` says someone is due (or
+ * on the daily and re-engagement ticks). A tick with work:
  * 1. Queries users whose local time matches their notification window
  * 2. Picks a word (SRS/suggested) based on user preference
  * 3. Sends the notification via sendFn
@@ -600,16 +609,24 @@ export function startScheduler(sendFn: SendFn, reEngagementSendFn: ReEngagementS
     const now = Temporal.Now.zonedDateTimeISO("UTC");
     logger.info({ utcHour: now.hour, utcMinute: now.minute }, "Scheduler tick");
     try {
+      const daily = now.hour === 0 && now.minute === 0;
+      // Once a day the copy is read afresh, which bounds the damage of a lost signal or a hand edit.
+      if (daily) deps.schedule.invalidate();
+      if (!daily && !isReEngagementSlot(now.hour, now.minute)) {
+        if (!(await deps.schedule.isAnyoneDue(now.hour, now.minute))) return;
+      }
+
       await checkAndSend(sendFn, deps);
       await processLapsedUsers(sendFn, reEngagementSendFn, deps);
-
-      if (now.hour === 0 && now.minute === 0) {
+      if (daily) {
         // Sweep expired subscriptions (renew or downgrade) in the same daily tick.
         if (deps.processSubscriptionRenewals) {
           const result = await deps.processSubscriptionRenewals();
           logger.info(result, "Processed subscription renewals");
         }
       }
+
+      await deps.whileDatabaseAwake?.();
     } catch (err) {
       // Catch-all safety net — cron must never crash
       logger.error({ err }, "Unhandled error in scheduler tick");

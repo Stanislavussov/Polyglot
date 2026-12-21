@@ -200,7 +200,8 @@ async function sessionDetail(services: WebServices, session: ConversationSession
 /** Writes the review; on a model failure the talk still ends, and a later open retries the review. */
 async function finish(services: WebServices, ctx: ConversationContext): Promise<boolean> {
   try {
-    await finishConversation(deps(services), ctx);
+    const review = await finishConversation(deps(services), ctx);
+    if (review) services.botSignals?.send("talk-review");
     logEvent("conversation.ended", { speechSec: ctx.session.speechSec, channel: "web" });
     return true;
   } catch (err) {

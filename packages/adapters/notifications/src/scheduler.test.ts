@@ -115,6 +115,7 @@ function buildSchedulerDeps(overrides: Partial<SchedulerDeps> = {}): SchedulerDe
     pickReviewDeck: vi.fn().mockResolvedValue([]),
     sendDictionaryEmptyPrompt: vi.fn().mockResolvedValue(undefined),
     t: mockT,
+    schedule: { invalidate: vi.fn(), isAnyoneDue: vi.fn().mockResolvedValue(true) },
     ...overrides,
   };
 }
@@ -902,6 +903,66 @@ describe("startScheduler / stopScheduler", () => {
     startScheduler(sendFn, reEngagementSendFn, deps);
 
     expect(mockSchedule).toHaveBeenCalledWith("*/30 * * * *", expect.any(Function));
+  });
+
+  /** Runs the registered cron callback as if the UTC clock showed this time. */
+  async function tickAt(hour: number, minute: number, deps: SchedulerDeps): Promise<void> {
+    startScheduler(vi.fn(), vi.fn(), deps);
+    const tick = mockSchedule.mock.calls.at(-1)?.[1] as () => Promise<void>;
+    const before = { ...mockTemporalNow };
+    Object.assign(mockTemporalNow, { hour, minute });
+    try {
+      await tick();
+    } finally {
+      Object.assign(mockTemporalNow, before);
+    }
+  }
+
+  const idleSchedule = () => ({ invalidate: vi.fn(), isAnyoneDue: vi.fn().mockResolvedValue(false) });
+
+  it("leaves the database alone when nobody is due", async () => {
+    const deps = buildSchedulerDeps({
+      schedule: idleSchedule(),
+      whileDatabaseAwake: vi.fn(),
+      processSubscriptionRenewals: vi.fn(),
+    });
+
+    await tickAt(14, 30, deps);
+
+    expect(deps.schedule.isAnyoneDue).toHaveBeenCalledWith(14, 30);
+    expect(deps.getUsersForWindow).not.toHaveBeenCalled();
+    expect(deps.getUsersForReEngagement).not.toHaveBeenCalled();
+    expect(deps.whileDatabaseAwake).not.toHaveBeenCalled();
+    expect(deps.processSubscriptionRenewals).not.toHaveBeenCalled();
+  });
+
+  it("delivers and runs the other sweeps when someone is due", async () => {
+    const deps = buildSchedulerDeps({ whileDatabaseAwake: vi.fn().mockResolvedValue(undefined) });
+
+    await tickAt(8, 0, deps);
+
+    expect(deps.getUsersForWindow).toHaveBeenCalledWith(8, 0);
+    expect(deps.whileDatabaseAwake).toHaveBeenCalledTimes(1);
+  });
+
+  it("still serves lapsed subscribers when no active one is due", async () => {
+    const deps = buildSchedulerDeps({ schedule: idleSchedule() });
+
+    await tickAt(7, 0, deps);
+
+    expect(deps.getUsersForReEngagement).toHaveBeenCalledWith(7, 0);
+  });
+
+  it("renews subscriptions at midnight and rereads the schedule, whatever the copy says", async () => {
+    const deps = buildSchedulerDeps({
+      schedule: idleSchedule(),
+      processSubscriptionRenewals: vi.fn().mockResolvedValue({ renewed: 0, expired: 0 }),
+    });
+
+    await tickAt(0, 0, deps);
+
+    expect(deps.schedule.invalidate).toHaveBeenCalledTimes(1);
+    expect(deps.processSubscriptionRenewals).toHaveBeenCalledTimes(1);
   });
 
   it("does not register duplicate cron jobs", () => {

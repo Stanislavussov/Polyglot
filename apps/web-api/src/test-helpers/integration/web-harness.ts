@@ -38,6 +38,7 @@ export interface WebClient {
   get(path: string): Promise<WebResponse>;
   post(path: string, body?: unknown): Promise<WebResponse>;
   put(path: string, body?: unknown): Promise<WebResponse>;
+  patch(path: string, body?: unknown): Promise<WebResponse>;
 }
 
 export interface WebHarness {
@@ -59,7 +60,11 @@ export async function createWebHarness(
   await app.ready();
 
   const client = (cookie: string | null): WebClient => {
-    const send = async (method: "GET" | "POST" | "PUT", url: string, payload?: unknown): Promise<WebResponse> => {
+    const send = async (
+      method: "GET" | "POST" | "PUT" | "PATCH",
+      url: string,
+      payload?: unknown,
+    ): Promise<WebResponse> => {
       const headers: Record<string, string> = { origin: APP_ORIGIN };
       if (cookie) headers.cookie = cookie;
       const response = await app.inject({
@@ -81,6 +86,7 @@ export async function createWebHarness(
       get: (path) => send("GET", path),
       post: (path, body) => send("POST", path, body ?? {}),
       put: (path, body) => send("PUT", path, body ?? {}),
+      patch: (path, body) => send("PATCH", path, body ?? {}),
     };
   };
 

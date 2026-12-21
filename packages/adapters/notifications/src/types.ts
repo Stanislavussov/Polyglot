@@ -12,6 +12,7 @@ import type {
   NotificationType,
   NotificationUser,
 } from "@polyglot/core";
+import type { NotificationSchedule } from "./notification-schedule.js";
 
 export type { NotificationType, NotificationUser };
 
@@ -309,6 +310,15 @@ export interface SchedulerDeps {
    * runs in the daily 00:00 UTC tick when provided. Returns per-run counts.
    */
   processSubscriptionRenewals?: () => Promise<{ renewed: number; expired: number }>;
+
+  /** Says from memory whether a tick has anyone to serve, so an empty one leaves Neon asleep. */
+  schedule: NotificationSchedule;
+
+  /**
+   * Other sweeps that need the database now and then. They run only on ticks that woke it anyway:
+   * a timer of their own would add at least five billed minutes per run.
+   */
+  whileDatabaseAwake?: () => Promise<void>;
 
   /**
    * Injectable UTC clock for the batch window. Defaults to `Temporal.Now`.

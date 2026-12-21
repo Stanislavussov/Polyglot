@@ -21,6 +21,7 @@ export type {
   CreateArticleProcessInput,
   SaveArticlePhraseInput,
 } from "./ports/article-vocabulary.repository.js";
+export { BOT_SIGNALS, type BotSignal, type BotSignalPort, botSignalPath } from "./ports/bot-signal.port.js";
 // Ports — service container for dependency injection
 export type { CardTemplateRepository } from "./ports/card-template.repository.js";
 export type { ServiceContainer } from "./ports/container.js";
