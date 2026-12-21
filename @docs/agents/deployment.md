@@ -100,11 +100,13 @@ Live one-offs and when they die:
 ## Secrets
 
 - **Values live in 1Password**, one item per project: `op://Local-Mac/polyglot/<KEY>` for
-  `.env`, `op://Production-Server/polyglot/<KEY>` for `.env.prod`. A secret in those files is
+  `.env`, `op://Production-Polyglot/polyglot/<KEY>` for `.env.prod`. A secret in those files is
   that reference; run anything that needs it through `op run --env-file=<file> -- <command>`.
   `scripts/lib/load-env-file.sh` does not override the environment and reads an unresolved
   reference as missing. Never write a secret value back into a `.env*` file.
-- **Production deploys read `Production-Server`** through a read-only service account. Its token,
+- `Local-Mac` is shared by all projects. Production has one vault per project, because 1Password
+  grants a service account a whole vault: one project's deploy must not read another's keys.
+- **Production deploys read `Production-Polyglot`** through a read-only service account. Its token,
   `OP_SERVICE_ACCOUNT_TOKEN`, is in the `production` GitHub environment, which admits `master`
   only. A value changed in 1Password reaches the server on the next deploy. A new required key
   needs a field in the item and a line in the workflow's `Load secrets from 1Password` step.

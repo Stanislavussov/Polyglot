@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 # Branch selects the target: master → production, anything else → development.
-# Production secrets come from 1Password (vault Production-Server, item polyglot)
+# Production secrets come from 1Password (vault Production-Polyglot, item polyglot)
 # through OP_SERVICE_ACCOUNT_TOKEN, the only secret of the `production` GitHub
 # environment; that environment admits master alone. Both jobs that read secrets
 # must carry the same `environment:`. Development falls back to its own
@@ -65,9 +65,9 @@ jobs:
           version: 2.44.0
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-          DOCKER_USERNAME: op://Production-Server/polyglot/DOCKER_USERNAME
-          DOCKER_TOKEN: op://Production-Server/polyglot/DOCKER_TOKEN
-          ADMIN_API_DOMAIN: op://Production-Server/polyglot/ADMIN_API_DOMAIN
+          DOCKER_USERNAME: op://Production-Polyglot/polyglot/DOCKER_USERNAME
+          DOCKER_TOKEN: op://Production-Polyglot/polyglot/DOCKER_TOKEN
+          ADMIN_API_DOMAIN: op://Production-Polyglot/polyglot/ADMIN_API_DOMAIN
 
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
@@ -183,19 +183,19 @@ jobs:
           version: 2.44.0
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-          DOCKER_USERNAME: op://Production-Server/polyglot/DOCKER_USERNAME
-          WEB_JWT_SECRET: op://Production-Server/polyglot/WEB_JWT_SECRET
-          BOT_TOKEN: op://Production-Server/polyglot/BOT_TOKEN
-          OPENROUTER_API_KEY: op://Production-Server/polyglot/OPENROUTER_API_KEY
-          DATABASE_URL: op://Production-Server/polyglot/DATABASE_URL
-          JWT_SECRET: op://Production-Server/polyglot/JWT_SECRET
-          ADMIN_PANEL_DOMAIN: op://Production-Server/polyglot/ADMIN_PANEL_DOMAIN
-          ADMIN_API_DOMAIN: op://Production-Server/polyglot/ADMIN_API_DOMAIN
-          REPOSITORY: op://Production-Server/polyglot/REPOSITORY
-          VPS_HOST: op://Production-Server/polyglot/VPS_HOST
-          VPS_USER: op://Production-Server/polyglot/DEPLOY_SSH_USER
-          VPS_SSH_KEY: op://Production-Server/polyglot/DEPLOY_SSH_PRIVATE_KEY
-          DOCKER_TOKEN: op://Production-Server/polyglot/DOCKER_TOKEN
+          DOCKER_USERNAME: op://Production-Polyglot/polyglot/DOCKER_USERNAME
+          WEB_JWT_SECRET: op://Production-Polyglot/polyglot/WEB_JWT_SECRET
+          BOT_TOKEN: op://Production-Polyglot/polyglot/BOT_TOKEN
+          OPENROUTER_API_KEY: op://Production-Polyglot/polyglot/OPENROUTER_API_KEY
+          DATABASE_URL: op://Production-Polyglot/polyglot/DATABASE_URL
+          JWT_SECRET: op://Production-Polyglot/polyglot/JWT_SECRET
+          ADMIN_PANEL_DOMAIN: op://Production-Polyglot/polyglot/ADMIN_PANEL_DOMAIN
+          ADMIN_API_DOMAIN: op://Production-Polyglot/polyglot/ADMIN_API_DOMAIN
+          REPOSITORY: op://Production-Polyglot/polyglot/REPOSITORY
+          VPS_HOST: op://Production-Polyglot/polyglot/VPS_HOST
+          VPS_USER: op://Production-Polyglot/polyglot/DEPLOY_SSH_USER
+          VPS_SSH_KEY: op://Production-Polyglot/polyglot/DEPLOY_SSH_PRIVATE_KEY
+          DOCKER_TOKEN: op://Production-Polyglot/polyglot/DOCKER_TOKEN
 
       # Dev runs on a fresh copy of production data every deploy: a Neon branch
       # is a copy-on-write snapshot that costs seconds, and migrating it with

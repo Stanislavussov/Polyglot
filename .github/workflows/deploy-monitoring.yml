@@ -39,13 +39,13 @@ jobs:
           version: 2.44.0
         env:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
-          VPS_SSH_KEY: op://Production-Server/polyglot/DEPLOY_SSH_PRIVATE_KEY
-          VPS_SSH_KNOWN_HOSTS: op://Production-Server/polyglot/VPS_SSH_KNOWN_HOSTS
-          VPS_HOST: op://Production-Server/polyglot/VPS_HOST
-          VPS_USER: op://Production-Server/polyglot/DEPLOY_SSH_USER
-          GF_SECURITY_ADMIN_PASSWORD: op://Production-Server/polyglot/GF_SECURITY_ADMIN_PASSWORD
-          GRAFANA_ALERT_TELEGRAM_BOTTOKEN: op://Production-Server/polyglot/GRAFANA_ALERT_TELEGRAM_BOTTOKEN
-          GRAFANA_ALERT_TELEGRAM_CHATID: op://Production-Server/polyglot/GRAFANA_ALERT_TELEGRAM_CHATID
+          VPS_SSH_KEY: op://Production-Polyglot/polyglot/DEPLOY_SSH_PRIVATE_KEY
+          VPS_SSH_KNOWN_HOSTS: op://Production-Polyglot/polyglot/VPS_SSH_KNOWN_HOSTS
+          VPS_HOST: op://Production-Polyglot/polyglot/VPS_HOST
+          VPS_USER: op://Production-Polyglot/polyglot/DEPLOY_SSH_USER
+          GF_SECURITY_ADMIN_PASSWORD: op://Production-Polyglot/polyglot/GF_SECURITY_ADMIN_PASSWORD
+          GRAFANA_ALERT_TELEGRAM_BOTTOKEN: op://Production-Polyglot/polyglot/GRAFANA_ALERT_TELEGRAM_BOTTOKEN
+          GRAFANA_ALERT_TELEGRAM_CHATID: op://Production-Polyglot/polyglot/GRAFANA_ALERT_TELEGRAM_CHATID
 
       - name: Copy monitoring configs to VPS
         run: |
