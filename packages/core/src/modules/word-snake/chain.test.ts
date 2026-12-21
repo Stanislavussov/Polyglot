@@ -16,17 +16,17 @@ const T = (value: string): SnakeToken => ({ type: "tile", value });
  */
 function giveUpBoard(): SnakeBoard {
   const cells: SnakeToken[] = Array.from({ length: 25 }, () => L("X"));
-  [L("G"), L("I"), L("V"), L("E"), T("UP")].forEach((t, i) => {
+  [L("G"), L("I"), L("V"), L("E"), T("up")].forEach((t, i) => {
     cells[i] = t;
   });
-  cells[8] = T("OFF");
+  cells[8] = T("off");
   [L("G"), L("I"), L("V"), L("E")].forEach((t, i) => {
     cells[11 + i] = t;
   });
   return { size: 5, cells, path: [0, 1, 2, 3, 4] };
 }
 
-const answer = snakeTokens("give up");
+const answer = snakeTokens({ answer: "give up", kind: "phrasal_verb" });
 
 describe("moveChain", () => {
   it("grows only through touching cells while dragging", () => {
@@ -67,7 +67,7 @@ describe("judgeChain", () => {
   });
 
   it("wins on any way through the board that spells the answer, not only the hidden one", () => {
-    const alt: SnakeBoard = { ...board, cells: board.cells.map((t, i) => (i === 9 ? T("UP") : t)) };
+    const alt: SnakeBoard = { ...board, cells: board.cells.map((t, i) => (i === 9 ? T("up") : t)) };
     expect(judgeChain(alt, [11, 12, 13, 14, 9], answer, "drag")).toBe("solved");
   });
 

@@ -8,7 +8,7 @@ describe("section colours", () => {
   });
 
   it("keeps every Learn mode in the Learn colour", () => {
-    for (const page of ["mentor", "grammar", "expressions", "pick", "videos", "articles"] as const) {
+    for (const page of ["mentor", "grammar", "expressions", "pick", "videos", "articles", "snake"] as const) {
       expect(sectionHue(page)).toBe(sectionHue("learn"));
     }
   });

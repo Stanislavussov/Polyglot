@@ -9,6 +9,7 @@ export {
   snakeDifficulty,
 } from "./items.js";
 export { pickSnakeItems, SNAKE_ITEMS_PER_GAME, type SnakeCandidates, type SnakePick } from "./pick.js";
+export { SNAKE_REVIEW_RATING } from "./rating.js";
 export { startWordSnake, type WordSnakeDeps } from "./service.js";
 export {
   createSnakeSession,

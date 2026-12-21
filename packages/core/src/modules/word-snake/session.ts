@@ -2,6 +2,8 @@ import { buildBoard, decoyTiles, type SnakeBoard, seededRandom } from "./board.j
 import { type ChainMove, hintCell, judgeChain, moveChain } from "./chain.js";
 import { type SnakeItem, snakeDifficulty, snakeTokens } from "./items.js";
 
+export type { SnakeItem } from "./items.js";
+
 export type SnakeResult = "solved" | "helped" | "skipped";
 
 /** Plain JSON, so a game can be kept in a session store and resumed. */
@@ -42,9 +44,9 @@ export interface CreateSnakeSessionInput {
 
 function boardFor(session: Pick<SnakeSession, "items" | "seed" | "languageCode" | "level">, index: number): SnakeBoard {
   const item = session.items[index] as SnakeItem;
-  const answer = snakeTokens(item.answer);
+  const answer = snakeTokens(item);
   const rng = seededRandom(`${session.seed}#${index}`);
-  const others = session.items.filter((_, i) => i !== index).map((it) => snakeTokens(it.answer));
+  const others = session.items.filter((_, i) => i !== index).map((it) => snakeTokens(it));
   const tilePool = others.flatMap((tokens) => tokens.filter((t) => t.type === "tile").map((t) => t.value));
   // Letters of the whole session, so filler looks like the language being learned whatever its script.
   const fillLetters = [answer, ...others].flatMap((tokens) =>
@@ -89,7 +91,7 @@ function advance(session: SnakeSession, result: SnakeResult, events: SnakeEvent[
 function settle(session: SnakeSession, released: "drag" | "tap", events: SnakeEvent[]): SnakeSession {
   const board = session.board as SnakeBoard;
   const item = session.items[session.index] as SnakeItem;
-  const answer = snakeTokens(item.answer);
+  const answer = snakeTokens(item);
   const verdict = judgeChain(board, session.chain, answer, released);
   if (verdict === "solved") {
     const clean = !session.hinted && session.misses === 0;
@@ -129,7 +131,7 @@ export function playSnake(session: SnakeSession, action: SnakeAction): { session
     case "clear":
       return { session: { ...session, chain: [] }, events };
     case "hint": {
-      const { chain, cell } = hintCell(board, session.chain, snakeTokens(item.answer));
+      const { chain, cell } = hintCell(board, session.chain, snakeTokens(item));
       return { session: { ...session, chain, hint: cell, hinted: true, streak: 0 }, events };
     }
     case "skip": {

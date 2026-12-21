@@ -50,6 +50,7 @@ export const PAGES = {
   articles: "/learn/articles/",
   talk: "/learn/talk/",
   lesson: "/learn/lesson/",
+  snake: "/learn/snake/",
   welcome: "/welcome/",
 };
 

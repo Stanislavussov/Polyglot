@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { areAdjacent, buildBoard, decoyTiles, neighbours, seededRandom, tokensAt, tokensMatch } from "./board.js";
-import { snakeTokens } from "./items.js";
+import { snakeItemKind, snakeTokens } from "./items.js";
 
-const ANSWERS = ["weather", "give up", "break the ice", "get along", "neighbour", "take a nap"];
+const tokensOf = (answer: string, lang = "en") => snakeTokens({ answer, kind: snakeItemKind(answer, lang) });
+
+const ANSWERS = ["weather", "give up", "break the ice", "get along", "neighbour", "take a nap", "the house"];
 const SEEDS = Array.from({ length: 40 }, (_, i) => `seed-${i}`);
 
 function boardFor(answer: string, seed: string, decoys = 2) {
-  const tokens = snakeTokens(answer);
+  const tokens = tokensOf(answer);
   const rng = seededRandom(seed);
   return {
     tokens,
@@ -52,7 +54,7 @@ describe("buildBoard", () => {
     for (const seed of SEEDS) {
       const { board } = boardFor("give up", seed, 2);
       const tiles = board.cells.filter((t) => t.type === "tile").map((t) => t.value);
-      expect(tiles.filter((v) => v === "UP")).toHaveLength(1);
+      expect(tiles.filter((v) => v === "up")).toHaveLength(1);
       expect(tiles).toHaveLength(3);
     }
   });
@@ -62,7 +64,18 @@ describe("buildBoard", () => {
       const { board } = boardFor("give up", seed, 2);
       const lastLetter = board.path[3] as number;
       const near = neighbours(lastLetter, board.size).map((c) => board.cells[c]);
-      expect(near.some((t) => t?.type === "tile" && t.value !== "UP")).toBe(true);
+      expect(near.some((t) => t?.type === "tile" && t.value !== "up")).toBe(true);
+    }
+  });
+
+  it("puts another article beside the noun when the phrase opens with one", () => {
+    const answer = tokensOf("das Haus", "de");
+    for (const seed of SEEDS) {
+      const rng = seededRandom(seed);
+      const decoys = decoyTiles(answer, 2, ["die", "der"], "de", rng);
+      const board = buildBoard({ answer, decoys, fillLetters: ["E"], rng });
+      const near = neighbours(board.path[1] as number, board.size).map((c) => board.cells[c]);
+      expect(near.some((t) => t?.type === "tile" && t.value !== "das")).toBe(true);
     }
   });
 
@@ -74,17 +87,17 @@ describe("buildBoard", () => {
 
 describe("decoyTiles", () => {
   it("never offers the answer's own words or tiles too long to read", () => {
-    const tokens = snakeTokens("look after");
-    const decoys = decoyTiles(tokens, 20, ["THROUGHOUT"], "en", seededRandom("x"));
+    const tokens = tokensOf("look after");
+    const decoys = decoyTiles(tokens, 20, ["throughout"], "en", seededRandom("x"));
     const values = decoys.map((t) => t.value);
-    expect(values).not.toContain("AFTER");
-    expect(values).not.toContain("THROUGHOUT");
+    expect(values).not.toContain("after");
+    expect(values).not.toContain("throughout");
     expect(values.every((v) => v.length <= 6)).toBe(true);
   });
 
   it("borrows other phrases' words outside English and offers none when there are none", () => {
-    const tokens = snakeTokens("mettre la table");
-    expect(decoyTiles(tokens, 2, ["LE", "TABLE"], "fr", seededRandom("x")).map((t) => t.value)).toEqual(["LE"]);
+    const tokens = tokensOf("mettre la table", "fr");
+    expect(decoyTiles(tokens, 2, ["le", "table"], "fr", seededRandom("x")).map((t) => t.value)).toEqual(["le"]);
     expect(decoyTiles(tokens, 2, [], "fr", seededRandom("x"))).toEqual([]);
   });
 });

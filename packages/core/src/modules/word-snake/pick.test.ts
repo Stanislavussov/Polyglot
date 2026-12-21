@@ -109,6 +109,20 @@ describe("pickSnakeItems", () => {
     expect(pickSnakeItems(source({ ...both, due: [...en, de[0] as SrsDueVocabularyCard] }))?.languageCode).toBe("en");
   });
 
+  it("clues a word in the native language even when its card in another studied language comes first", () => {
+    const de = card("weather", "Wetter", { targetLangId: 3 });
+    const ru = { ...card("weather", "погода"), entryId: de.entryId };
+    const picked = pickSnakeItems(source({ nativeLang: "ru", learningLangs: ["en", "de"], due: [de, ru] }));
+    expect(picked?.items).toEqual([expect.objectContaining({ answer: "weather", clue: "погода" })]);
+  });
+
+  it("brings words not played yet first on another round, then repeats the rest", () => {
+    const due = ["bottle", "friend", "quiet"].map((w) => card(w, "x"));
+    const seen = due.slice(0, 2).map((c) => c.entryId);
+    const picked = pickSnakeItems(source({ due, seen }));
+    expect(picked?.items.map((i) => i.answer)).toEqual(["quiet", "bottle", "friend"]);
+  });
+
   it("gives nothing to play for an empty dictionary", () => {
     expect(pickSnakeItems(source({}))).toBeNull();
   });

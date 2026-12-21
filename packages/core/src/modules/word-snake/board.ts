@@ -75,7 +75,7 @@ const MAX_DECOY_LETTERS = 6;
 
 /**
  * Wrong whole-word tiles. English draws on particles, so a phrasal verb's particle is a real
- * choice; other languages borrow the later words of the session's other phrases.
+ * choice; other languages borrow the whole-word tiles of the session's other phrases (another article, say).
  */
 export function decoyTiles(
   answer: readonly SnakeToken[],
@@ -84,9 +84,11 @@ export function decoyTiles(
   languageCode: string,
   rng: Random,
 ): SnakeToken[] {
-  const own = new Set(answer.filter((t) => t.type === "tile").map((t) => t.value));
+  const own = new Set(answer.filter((t) => t.type === "tile").map((t) => t.value.toLowerCase()));
   const source = languageCode === "en" ? [...ENGLISH_PARTICLES, ...pool] : pool;
-  const candidates = [...new Set(source)].filter((w) => !own.has(w) && Array.from(w).length <= MAX_DECOY_LETTERS);
+  const candidates = [...new Set(source)].filter(
+    (w) => !own.has(w.toLowerCase()) && Array.from(w).length <= MAX_DECOY_LETTERS,
+  );
   return shuffled(candidates, rng)
     .slice(0, count)
     .map((value) => ({ type: "tile", value }));
@@ -103,19 +105,21 @@ export interface BuildBoardInput {
 
 export function buildBoard({ answer, decoys, fillLetters, rng, size = 5 }: BuildBoardInput): SnakeBoard {
   const firstTile = answer.findIndex((t) => t.type === "tile");
+  // The letter touching the first tile: the one before it, or after it when the phrase opens with a tile ("das Haus").
+  const anchorStep = firstTile > 0 ? firstTile - 1 : 1;
   const roomForTrap = (p: number[]) =>
-    firstTile <= 0 || !decoys.length || neighbours(p[firstTile - 1] as number, size).some((c) => !p.includes(c));
+    firstTile < 0 || !decoys.length || neighbours(p[anchorStep] as number, size).some((c) => !p.includes(c));
   let path = walk(answer.length, size, rng);
-  // A path that curls round the verb's last letter leaves no cell beside it for the wrong particle.
+  // A path that curls round that letter leaves no cell beside it for the wrong tile.
   for (let retry = 0; retry < 50 && !roomForTrap(path); retry++) path = walk(answer.length, size, rng);
   const cells: (SnakeToken | null)[] = Array(size * size).fill(null);
   path.forEach((cell, i) => {
     cells[cell] = answer[i] as SnakeToken;
   });
   const free = () => cells.flatMap((t, i) => (t ? [] : [i]));
-  // The first decoy sits beside the last spelled letter, where the right tile is chosen.
+  // The first decoy sits where the right tile is chosen, so the choice is real.
   decoys.forEach((decoy, i) => {
-    const anchor = firstTile > 0 ? path[firstTile - 1] : undefined;
+    const anchor = firstTile >= 0 ? path[anchorStep] : undefined;
     const near = i === 0 && anchor !== undefined ? neighbours(anchor, size).filter((c) => !cells[c]) : [];
     const spots = near.length ? near : free();
     if (spots.length) cells[pick(spots, rng)] = decoy;

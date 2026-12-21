@@ -318,7 +318,8 @@ export type LearnPageName =
   | "articles"
   | "talk"
   | "lesson"
-  | "mistakes";
+  | "mistakes"
+  | "snake";
 export type PageName =
   | "translate"
   | "dictionary"

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isPlayable, snakeDifficulty, snakeItemKind, snakeTokens } from "./items.js";
+import { isPlayable, type SnakeDifficulty, snakeDifficulty, snakeItemKind, snakeTokens } from "./items.js";
 
 describe("snakeTokens", () => {
   it("spells a single word letter by letter", () => {
-    expect(snakeTokens("weather").map((t) => `${t.type}:${t.value}`)).toEqual([
+    expect(snakeTokens({ answer: "weather", kind: "word" }).map((t) => `${t.type}:${t.value}`)).toEqual([
       "letter:W",
       "letter:E",
       "letter:A",
@@ -14,28 +14,45 @@ describe("snakeTokens", () => {
     ]);
   });
 
-  it("spells the first word of a phrase and gives every later word as one tile", () => {
-    expect(snakeTokens("break the ice")).toEqual([
+  it("spells the longest word of a phrase and gives every other word as one tile", () => {
+    expect(snakeTokens({ answer: "break the ice", kind: "expression" })).toEqual([
       { type: "letter", value: "B" },
       { type: "letter", value: "R" },
       { type: "letter", value: "E" },
       { type: "letter", value: "A" },
       { type: "letter", value: "K" },
-      { type: "tile", value: "THE" },
-      { type: "tile", value: "ICE" },
+      { type: "tile", value: "the" },
+      { type: "tile", value: "ice" },
     ]);
   });
 
-  it("keeps a one-letter word as a tile, never confusing it with a letter", () => {
-    expect(snakeTokens("take a nap").filter((t) => t.value === "A")).toEqual([
+  it("spells the noun, not its article, and keeps the article's own spelling on the tile", () => {
+    expect(snakeTokens({ answer: "das Haus", kind: "expression" })).toEqual([
+      { type: "tile", value: "das" },
+      { type: "letter", value: "H" },
       { type: "letter", value: "A" },
-      { type: "tile", value: "A" },
+      { type: "letter", value: "U" },
+      { type: "letter", value: "S" },
+    ]);
+  });
+
+  it("spells the verb of a phrasal verb even when its particle is longer", () => {
+    const tokens = snakeTokens({ answer: "get along", kind: "phrasal_verb" });
+    expect(tokens.map((t) => t.value)).toEqual(["G", "E", "T", "along"]);
+  });
+
+  it("keeps a one-letter word as a tile, never confusing it with a letter", () => {
+    expect(
+      snakeTokens({ answer: "take a nap", kind: "expression" }).filter((t) => t.value.toUpperCase() === "A"),
+    ).toEqual([
+      { type: "letter", value: "A" },
+      { type: "tile", value: "a" },
     ]);
   });
 
   it("treats accented letters as one letter whichever way the text was typed", () => {
     const decomposed = "cafe\u0301";
-    expect(snakeTokens(decomposed).map((t) => t.value)).toEqual(["C", "A", "F", "É"]);
+    expect(snakeTokens({ answer: decomposed, kind: "word" }).map((t) => t.value)).toEqual(["C", "A", "F", "É"]);
   });
 });
 
@@ -75,26 +92,28 @@ describe("snakeDifficulty", () => {
 });
 
 describe("isPlayable", () => {
+  const plays = (answer: string, difficulty: SnakeDifficulty) =>
+    isPlayable({ answer, kind: snakeItemKind(answer, "en") }, difficulty);
   const b1 = snakeDifficulty("B1");
 
   it("lets in words whose spelled part fits the level", () => {
-    expect(isPlayable("weather", b1)).toBe(true);
-    expect(isPlayable("neighbourhood", b1)).toBe(false);
-    expect(isPlayable("neighbourhood".slice(0, 9), snakeDifficulty("C1"))).toBe(true);
-    expect(isPlayable("bottle", snakeDifficulty("A1"))).toBe(true);
-    expect(isPlayable("weather", snakeDifficulty("A1"))).toBe(false);
+    expect(plays("weather", b1)).toBe(true);
+    expect(plays("neighbourhood", b1)).toBe(false);
+    expect(plays("neighbourhood".slice(0, 9), snakeDifficulty("C1"))).toBe(true);
+    expect(plays("bottle", snakeDifficulty("A1"))).toBe(true);
+    expect(plays("weather", snakeDifficulty("A1"))).toBe(false);
   });
 
   it("keeps out words too short to be a puzzle", () => {
-    expect(isPlayable("go", b1)).toBe(false);
-    expect(isPlayable("key", snakeDifficulty("C1"))).toBe(false);
+    expect(plays("go", b1)).toBe(false);
+    expect(plays("key", snakeDifficulty("C1"))).toBe(false);
   });
 
   it("keeps out sentences, punctuation and tiles too long to read", () => {
-    expect(isPlayable("I would like a cup of tea", b1)).toBe(false);
-    expect(isPlayable("don't", b1)).toBe(false);
-    expect(isPlayable("well-known", b1)).toBe(false);
-    expect(isPlayable("make decisions", b1)).toBe(false);
-    expect(isPlayable("get along", b1)).toBe(true);
+    expect(plays("I would like a cup of tea", b1)).toBe(false);
+    expect(plays("don't", b1)).toBe(false);
+    expect(plays("well-known", b1)).toBe(false);
+    expect(plays("weather forecast", snakeDifficulty("C1"))).toBe(false);
+    expect(plays("get along", b1)).toBe(true);
   });
 });

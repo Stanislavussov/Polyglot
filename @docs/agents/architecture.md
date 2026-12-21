@@ -126,6 +126,14 @@ Behavioral invariants, not API surface — read source for signatures.
   user, always validates before returning; language names via `getLangName()`.
 - **Topics**: cache-first, batch translation calls.
 
+### Word games — `packages/core/src/modules/word-snake`
+
+- The server deals (`startWordSnake`: the learner's own words, due first, fitting their level); the browser plays, since
+  a finger cannot wait for a request; each word played comes back as one review (`SNAKE_REVIEW_RATING`).
+- `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
+  from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
+  reaches free of any other import.
+
 ### Bot — `apps/bot`
 
 - No business logic, no direct DB access. All user-facing text through i18n. One scene per

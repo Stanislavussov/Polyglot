@@ -103,7 +103,7 @@ describe("a game of Snake", () => {
     game = run(game, drag(game)).session;
     game = run(game, drag(game)).session;
     const spelled = board(game).path.map((c) => board(game).cells[c]);
-    expect(spelled).toEqual(snakeTokens("break the ice"));
+    expect(spelled).toEqual(snakeTokens({ answer: "break the ice", kind: "expression" }));
     expect(run(game, drag(game)).events[0]).toMatchObject({ type: "solved" });
   });
 

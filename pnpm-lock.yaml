@@ -259,6 +259,9 @@ importers:
       '@astrojs/vue':
         specifier: ^7.0.3
         version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
+      '@polyglot/core':
+        specifier: workspace:*
+        version: link:../../packages/core
       astro:
         specifier: ^7.3.5
         version: 7.3.5(@types/node@25.5.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
