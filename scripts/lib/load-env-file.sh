@@ -1,7 +1,7 @@
 # shellcheck shell=bash
 # Source-able: load_env_file <file> exports KEY=value lines from a dotenv file
 # without overriding variables already in the environment. Secret values in the
-# repo's .env files are `infisical://<env>/<KEY>` references that `infisical run`
+# repo's .env files are `op://<vault>/<item>/<KEY>` references that `op run`
 # puts in the environment; a plain `source` would overwrite them with the reference.
 # An unresolved reference is skipped, so callers see the variable as missing.
 load_env_file() {
@@ -13,7 +13,7 @@ load_env_file() {
     value="${BASH_REMATCH[2]}"
     [[ -n "${!key+x}" ]] && continue
     value="${value%\"}"; value="${value#\"}"; value="${value%\'}"; value="${value#\'}"
-    [[ "$value" == infisical://* ]] && continue
+    [[ "$value" == op://* ]] && continue
     export "$key=$value"
   done < "$file"
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Secrets doctor: compares key NAMES (never values) across local .env files,
-# GitHub repo/environment secrets and variables, Infisical, and every reader
+# GitHub repo/environment secrets and variables, 1Password, and every reader
 # in the repo. Prints orphans (stored, nobody reads) and gaps (read, not stored).
 set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
@@ -14,10 +14,11 @@ for e in $(gh api 'repos/{owner}/{repo}/environments' --jq '.environments[].name
   gh secret list --env "$e"   | awk '{print $1}' | sort > "$T/gh:env:$e:secrets"
   gh variable list --env "$e" | awk '{print $1}' | sort > "$T/gh:env:$e:vars"
 done
-if command -v infisical >/dev/null && [[ -f .infisical.yaml ]]; then
-  for e in dev prod; do
-    infisical secrets-manager secrets --env="$e" --silent -o dotenv 2>/dev/null \
-      | grep -oE '^[A-Z_][A-Z0-9_]*=' | tr -d = | sort -u > "$T/infisical:$e"
+if command -v op >/dev/null; then  # may ask for Touch ID; only labels leave the pipe
+  for v in Local-Mac Production-Server; do
+    op item get polyglot --vault "$v" --format=json </dev/null 2>/dev/null \
+      | jq -r '.fields[].label' | grep -E '^[A-Z_][A-Z0-9_]*$' | sort -u > "$T/1password:$v"
+    [[ -s "$T/1password:$v" ]] || echo "WARNING: could not read 1Password vault $v; its column is empty" >&2
   done
 fi
 
@@ -30,8 +31,8 @@ readers() {  # every non-doc, non-env file that names the key
 }
 
 echo "## Where each key lives and who reads it"
-cat "$T"/file:* "$T"/gh:* "$T"/infisical:* 2>/dev/null | sort -u | while read -r k; do
-  where=""; for s in "$T"/file:* "$T"/gh:* "$T"/infisical:*; do grep -qx "$k" "$s" 2>/dev/null && where+=" ${s##*/}"; done
+cat "$T"/file:* "$T"/gh:* "$T"/1password:* 2>/dev/null | sort -u | while read -r k; do
+  where=""; for s in "$T"/file:* "$T"/gh:* "$T"/1password:*; do grep -qx "$k" "$s" 2>/dev/null && where+=" ${s##*/}"; done
   r="$(readers "$k")"
   printf '%-32s |%s\n%-32s |  readers: %s\n' "$k" "$where" "" "${r:-NONE  <-- orphan}"
 done
