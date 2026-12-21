@@ -15,7 +15,7 @@ for e in $(gh api 'repos/{owner}/{repo}/environments' --jq '.environments[].name
   gh variable list --env "$e" | awk '{print $1}' | sort > "$T/gh:env:$e:vars"
 done
 if command -v op >/dev/null; then  # may ask for Touch ID; only labels leave the pipe
-  for v in Local-Mac Production-Server; do
+  for v in Local-Mac Production-Polyglot; do
     op item get polyglot --vault "$v" --format=json </dev/null 2>/dev/null \
       | jq -r '.fields[].label' | grep -E '^[A-Z_][A-Z0-9_]*$' | sort -u > "$T/1password:$v"
     [[ -s "$T/1password:$v" ]] || echo "WARNING: could not read 1Password vault $v; its column is empty" >&2

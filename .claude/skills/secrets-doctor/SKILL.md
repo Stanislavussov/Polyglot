@@ -21,7 +21,7 @@ Never print, echo, or cat a secret value — not in output, logs, or chat.
 
 | Consumer | Source |
 |---|---|
-| `deploy.yml` / `deploy-monitoring.yml` | production: 1Password `Production-Server` via `OP_SERVICE_ACCOUNT_TOKEN`; vars and optional COMGATE_*/VAPID_* keys: GitHub; development (paused): GitHub environment |
+| `deploy.yml` / `deploy-monitoring.yml` | production: 1Password `Production-Polyglot` via `OP_SERVICE_ACCOUNT_TOKEN`; vars and optional COMGATE_*/VAPID_* keys: GitHub; development (paused): GitHub environment |
 | `pnpm ansible` / `ansible:dev` (local only, CI never runs Ansible) | `op run --env-file=.env.prod -- <cmd>` |
 | local dev, CLIs | `op run --env-file=.env -- <cmd>` (vault `Local-Mac`) |
 
