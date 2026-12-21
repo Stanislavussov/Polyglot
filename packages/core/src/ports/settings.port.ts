@@ -177,6 +177,11 @@ export interface ConversationConfig {
   maxSessionMin: number;
   /** Minutes of speech per calendar month (UTC) by plan name. null = unlimited; a missing plan = 0. */
   minutesPerMonth: Record<string, number | null>;
+  /**
+   * Recorded lessons with a human teacher per calendar month (UTC) by plan name (Task 92), counted
+   * apart from the minutes above. null = unlimited; a missing plan = 0, so no lessons.
+   */
+  lessonsPerMonth: Record<string, number | null>;
 }
 
 export interface SettingsPort {

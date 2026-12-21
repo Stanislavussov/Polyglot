@@ -14,6 +14,10 @@
     <template v-else>
       <p class="text-base text-ink-muted">{{ t("web.lesson.intro") }}</p>
       <p v-if="noticeText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ noticeText }}</p>
+      <div v-if="history.lessonsLeft === 0" role="status" class="flex flex-wrap items-center gap-3 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+        <span class="min-w-0 flex-1">{{ t(history.lessonLimit === 0 ? "web.lesson.planOnly" : "web.lesson.limitReached") }}</span>
+        <a v-if="history.lessonLimit === 0" href="/plan/" class="btn-secondary shrink-0">{{ t("web.limit.seePlans") }}</a>
+      </div>
 
       <form class="card space-y-5" @submit.prevent="begin">
         <div v-if="langOptions.length > 1">
@@ -43,9 +47,14 @@
           </li>
         </ul>
 
-        <button type="submit" class="btn-primary" :disabled="history.limited || recording.phase.value === 'starting'">
-          <CircleDot class="size-4" aria-hidden="true" />{{ t("web.lesson.start") }}
-        </button>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="submit" class="btn-primary" :disabled="history.lessonsLeft === 0 || recording.phase.value === 'starting'">
+            <CircleDot class="size-4" aria-hidden="true" />{{ t("web.lesson.start") }}
+          </button>
+          <p v-if="history.lessonsLeft && history.lessonLimit" class="min-w-0 text-sm text-ink-muted">
+            {{ t("web.lesson.left", { left: history.lessonsLeft, limit: history.lessonLimit, minutes: history.maxLessonMin }) }}
+          </p>
+        </div>
       </form>
 
       <section class="space-y-3">
@@ -149,7 +158,6 @@ function formatDate(iso: string): string {
 async function load(): Promise<void> {
   try {
     history.value = await lessonApi.history();
-    if (history.value.limited) noticeText.value = t("web.talk.limitReached");
   } catch (err) {
     if (err instanceof ApiError && err.code === "feature_locked") locked.value = true;
     else loadFailed.value = true;
@@ -158,7 +166,11 @@ async function load(): Promise<void> {
 
 async function begin(): Promise<void> {
   noticeText.value = null;
-  const failed = await recording.start(source.value, lessonLang.value);
+  const failed = await recording.start(source.value, lessonLang.value, (history.value?.maxLessonMin ?? 60) * 60_000);
+  if (failed === "lesson_limit") {
+    await load();
+    return;
+  }
   if (failed) {
     noticeText.value = t(failed === "failed" ? "web.common.error" : `web.lesson.error.${failed}`);
     return;

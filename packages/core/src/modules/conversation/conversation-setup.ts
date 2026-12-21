@@ -26,7 +26,7 @@ export async function resolveConversationSetup(
   const [config, mentor, usedSec] = await Promise.all([
     deps.settings.getConversationConfig(),
     resolveMentorModels(deps, user.id, user.subscriptionPlan),
-    deps.conversationRepository.speechSecondsSince(user.id, monthStartUtc(now)),
+    deps.conversationRepository.speechSecondsSince(user.id, monthStartUtc(now), "talk"),
   ]);
   const chatModel = config.chatModelId.trim() || mentor.model;
   return {

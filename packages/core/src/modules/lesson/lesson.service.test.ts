@@ -55,6 +55,7 @@ function memoryRepos() {
     }),
     list: vi.fn(),
     speechSecondsSince: vi.fn(),
+    lessonsRecordedSince: vi.fn(),
     claimUnsentReviews: vi.fn(),
   };
   const mistakeRepo: LearningMistakeRepository = {

@@ -294,12 +294,12 @@ module.exports = {
     {
       name: "core-lesson-allowlist",
       comment:
-        "lesson (a recorded class with a human teacher) is heard, checked and reviewed the way a conversation is: it may import conversation and i18n (language names)",
+        "lesson (a recorded class with a human teacher) is heard, checked and reviewed the way a conversation is: it may import conversation, i18n (language names) and entitlements (roles without a lesson cap)",
       severity: "error",
       from: { path: "^packages/core/src/modules/lesson/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(lesson|conversation|i18n)/",
+        pathNot: "^packages/core/src/modules/(lesson|conversation|i18n|entitlements)/",
       },
     },
     {

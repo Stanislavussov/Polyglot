@@ -101,6 +101,7 @@ export function createSettingsStub(): ServiceContainer["settings"] {
       maxTurnSec: 60,
       maxSessionMin: 20,
       minutesPerMonth: { free: 3, plus: 60, pro: 300, unlimited: null },
+      lessonsPerMonth: { pro: 8, unlimited: null },
     }),
     // Mirrors the shipped kill switch: recording on, every visible surface off.
     getMotivationConfig: vi.fn().mockResolvedValue({

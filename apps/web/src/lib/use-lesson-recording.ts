@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, ref, shallowRef } from "vue";
+import { ApiError } from "./api";
 import { t } from "./i18n";
 import { type LessonLine, lessonApi } from "./lesson-api";
 import {
@@ -91,8 +92,12 @@ export function useLessonRecording(onReview: (detail: TalkDetail) => void) {
     capture = null;
   }
 
-  /** Call straight from the click: the share picker opens only on a tap. */
-  async function start(source: LessonSource, lang: string | undefined): Promise<CaptureFailure | "failed" | null> {
+  /** Call straight from the click: the share picker opens only on a tap. `maxMs` ends the recording by itself. */
+  async function start(
+    source: LessonSource,
+    lang: string | undefined,
+    maxMs: number,
+  ): Promise<CaptureFailure | "lesson_limit" | "failed" | null> {
     phase.value = "starting";
     try {
       capture = await startLessonCapture(source, {
@@ -119,14 +124,20 @@ export function useLessonRecording(onReview: (detail: TalkDetail) => void) {
     });
     try {
       await sessionId;
-    } catch {
+    } catch (err) {
       stopListening();
       phase.value = "idle";
-      return "failed";
+      // The month's lessons ran out in another tab since the page loaded.
+      return err instanceof ApiError && err.code === "lesson_limit" ? "lesson_limit" : "failed";
     }
     phase.value = "recording";
     timer = setInterval(() => {
       elapsedMs.value = capture?.elapsed() ?? elapsedMs.value;
+      // A plan's lesson is an hour: past it the server takes no more phrases, so listening on would only mislead.
+      if (elapsedMs.value >= maxMs && stoppedCode.value === null) {
+        stoppedCode.value = "too_long";
+        stopListening();
+      }
     }, TICK_MS);
     return null;
   }

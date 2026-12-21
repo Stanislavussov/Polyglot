@@ -4,9 +4,12 @@ import type {
   ConversationStatus,
   LessonSource,
 } from "../../ports/conversation.repository.js";
+import type { ConversationConfig } from "../../ports/settings.port.js";
+import type { AudienceGroup } from "../../ports/user.repository.js";
+import { isUnlimitedRole } from "../entitlements/entitlements.js";
 
-/** A recording longer than this takes no more lines: nobody's lesson runs three hours. */
-export const LESSON_MAX_MIN = 180;
+/** One lesson records for at most an hour: what a plan's lesson is priced on. */
+export const LESSON_MAX_MIN = 60;
 
 /** `teacher` is the tab or screen track, `me` the microphone beside it, `room` a lone microphone hearing both. */
 export const LESSON_CHANNELS = ["teacher", "me", "room"] as const;
@@ -32,6 +35,25 @@ export function acceptsLessonChunks(
 ): boolean {
   if (session.kind !== "lesson" || session.status !== "live") return false;
   return now.getTime() - session.startedAt.getTime() <= LESSON_MAX_MIN * 60_000;
+}
+
+/** `left`/`limit` null = no monthly cap. */
+export type LessonAllowance = { ok: true; left: number | null; limit: number | null } | { ok: false; limit: number };
+
+/**
+ * How many more lessons a learner may record this month, from the lessons already recorded. A plan
+ * missing from the table gets none: lessons cost transcription, so a plan has them on purpose.
+ */
+export function checkLessonAllowance(
+  subject: { audienceGroup: AudienceGroup; subscriptionPlan: string },
+  config: Pick<ConversationConfig, "lessonsPerMonth">,
+  recorded: number,
+): LessonAllowance {
+  if (isUnlimitedRole(subject.audienceGroup)) return { ok: true, left: null, limit: null };
+  const limit = config.lessonsPerMonth[subject.subscriptionPlan];
+  if (limit === null) return { ok: true, left: null, limit: null };
+  const cap = typeof limit === "number" && limit > 0 ? Math.floor(limit) : 0;
+  return recorded < cap ? { ok: true, left: cap - recorded, limit: cap } : { ok: false, limit: cap };
 }
 
 interface TimedLine {

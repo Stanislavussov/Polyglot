@@ -92,8 +92,10 @@ export interface ConversationRepository {
   addSpeech(sessionId: string, seconds: number): Promise<void>;
   finish(sessionId: string, input: { status: ConversationStatus; review: ConversationReview | null }): Promise<void>;
   list(userId: number, limit: number, kind: ConversationKind): Promise<ConversationListItem[]>;
-  /** Spoken seconds across the learner's sessions started at or after `since`. */
-  speechSecondsSince(userId: number, since: Date): Promise<number>;
+  /** Spoken seconds across the learner's sessions of one kind started at or after `since`. */
+  speechSecondsSince(userId: number, since: Date, kind: ConversationKind): Promise<number>;
+  /** Lessons started at or after `since` that recorded any speech: an empty attempt is not a lesson. */
+  lessonsRecordedSince(userId: number, since: Date): Promise<number>;
   /**
    * Marks up to `limit` reviewed talks (never lessons) that ended at or after `endedAfter` as sent
    * and returns them. Claimed before sending, so two sweeps never deliver one review twice.

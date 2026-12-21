@@ -24,7 +24,7 @@
 
       <p v-if="reshareFailed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.lesson.error.share_cancelled") }}</p>
       <p v-if="recording.stoppedCode.value" role="alert" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
-        {{ t(recording.stoppedCode.value === "talk_limit" ? "web.lesson.limit" : "web.lesson.stopped") }}
+        {{ t(recording.stoppedCode.value === "too_long" ? "web.lesson.tooLong" : "web.lesson.stopped") }}
       </p>
       <p v-if="recording.lost.value > 0" role="status" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t("web.lesson.lost") }}</p>
 

@@ -156,8 +156,10 @@ export function fixtures(long, ui = "en") {
       ],
     },
     "GET /lessons": {
-      remainingSec: long ? 17_940 : 180,
-      limited: false,
+      // The long lens also shows a plan without lessons, with its notice in the longest strings.
+      lessonsLeft: long ? 0 : 5,
+      lessonLimit: long ? 0 : 8,
+      maxLessonMin: 60,
       items: [
         { id: "l1", lang: "de", status: "reviewed", speechSec: 2400, startedAt: "2026-12-20T17:00:00Z", turnCount: 140, mistakeCount: long ? 128 : 6 },
         { id: "l2", lang: "en", status: "ended", speechSec: 30, startedAt: "2026-12-18T09:00:00Z", turnCount: 2, mistakeCount: 0 },
