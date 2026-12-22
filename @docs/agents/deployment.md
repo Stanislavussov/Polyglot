@@ -26,7 +26,10 @@ Two pipelines, never conflated.
   `master`.
 - CI scope (job `scope`, `scripts/ci-scope.mjs`): decides first, then `check`, `integration`
   and `docker-build` start together. A pull request on a green base tests the changed packages
-  and their dependents, and builds only their images. A `master` push is skipped only when a
+  and their dependents. It builds an image only when its Dockerfile or a package's build setup
+  (anything outside `src/`, `public/`, `drizzle/`, `reports-data/`) changed; source that only
+  breaks inside an image is caught by `pnpm lint:docker` or by the release build, before the
+  server is touched. A `master` push is skipped only when a
   green pull request run recorded exactly its git tree (artifact `tested-<tree>`, kept 7 days).
   Direct pushes, unknown files, manifests, the lockfile, `.github/` and the scope scripts run
   everything; so does a missing answer. A link between packages that `package.json` does not

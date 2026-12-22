@@ -38,6 +38,10 @@ const TEST_SETUP = "packages/core/src/test-setup.ts";
 
 const isInert = (file) =>
   /^[^/]+\.md$/.test(file) || file.startsWith(".claude/") || (file.startsWith("@docs/") && !isReleaseNote(file));
+// `check` compiles these, and the release builds every image before it touches the server.
+// Anything else in a package (tsconfig, astro config, build scripts) can make the image
+// build differ from the one in `check`, so it gets a real image build.
+const isPlainSource = (file, { dir }) => /^(src|public|drizzle|reports-data)\//.test(file.slice(dir.length + 1));
 const isReleaseNote = (file) => file.startsWith("@docs/releases/");
 
 const IMAGE_NAMES = IMAGES.map((image) => image.name);
@@ -48,7 +52,8 @@ export const VERIFIED = { verified: true, tests: [], integration: false, images:
 export function scopeFor(files, packages) {
   if (files.length === 0 || files.includes(TEST_SETUP)) return FULL;
 
-  const affected = new Set();
+  const changed = new Set();
+  const buildSetupChanged = new Set();
   const images = new Set();
   // Nearly every change carries a note, and only one bot unit test reads them:
   // counting the bot as changed would switch the whole database lane back on.
@@ -63,9 +68,25 @@ export function scopeFor(files, packages) {
     const pkg = packages.find(({ dir }) => file.startsWith(`${dir}/`));
     // Every image installs from every package.json, so a manifest touches all of them.
     if (!pkg || file.endsWith("/package.json")) return FULL;
-    affected.add(pkg.dir);
+    changed.add(pkg.dir);
+    if (!isPlainSource(file, pkg)) buildSetupChanged.add(pkg.dir);
   }
 
+  const affected = withDependents(changed, packages);
+  const rebuilt = withDependents(buildSetupChanged, packages);
+  for (const image of IMAGES) {
+    if (rebuilt.has(image.dir) || rebuilt.has(image.alsoCarries)) images.add(image.name);
+  }
+  return {
+    verified: false,
+    tests: [...new Set([...[...affected].map((dir) => `${dir}/`), ...notesTests, SCRIPT_TESTS])].sort(),
+    integration: INTEGRATION_DIRS.some((dir) => affected.has(dir)),
+    images: IMAGE_NAMES.filter((name) => images.has(name)),
+  };
+}
+
+function withDependents(dirs, packages) {
+  const affected = new Set(dirs);
   const dirByName = new Map(packages.map(({ name, dir }) => [name, dir]));
   const linksOf = ({ dir, deps, devDeps = [] }) => [
     ...[...deps, ...devDeps].map((name) => dirByName.get(name)),
@@ -78,16 +99,7 @@ export function scopeFor(files, packages) {
       if (linksOf(pkg).some((dir) => affected.has(dir))) affected.add(pkg.dir);
     }
   } while (affected.size > size);
-
-  for (const image of IMAGES) {
-    if (affected.has(image.dir) || affected.has(image.alsoCarries)) images.add(image.name);
-  }
-  return {
-    verified: false,
-    tests: [...new Set([...[...affected].map((dir) => `${dir}/`), ...notesTests, SCRIPT_TESTS])].sort(),
-    integration: INTEGRATION_DIRS.some((dir) => affected.has(dir)),
-    images: IMAGE_NAMES.filter((name) => images.has(name)),
-  };
+  return affected;
 }
 
 /**

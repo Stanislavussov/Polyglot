@@ -232,10 +232,10 @@ jobs:
         env:
           TEST_DATABASE_URL: ${{ env.CI_DATABASE_URL }}
 
-  # Builds every deploy image without pushing. Until now only deploy.yml ran
-  # `docker build`, and develop deploys are paused, so a broken Dockerfile first
-  # failed on master (fda35ba0: web-api copied an infra/dist its filtered build
-  # never produces). Skipped inside deploy.yml's workflow_call — there
+  # Builds, without pushing, the images whose build itself may have changed: a broken
+  # Dockerfile must not first fail on master (fda35ba0: web-api copied an infra/dist its
+  # filtered build never produces). A plain source change builds none: `check` compiles
+  # it, and the release builds every image before it touches the server. Skipped inside deploy.yml's workflow_call — there
   # github.workflow is the caller's name and the deploy builds the images anyway.
   # One job for all images: each took about 25 s on a warm cache, and six jobs were
   # billed as six minutes.

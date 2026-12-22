@@ -21,7 +21,7 @@ describe("scopeFor", () => {
       verified: false,
       tests: ["apps/admin/", "scripts/"],
       integration: false,
-      images: ["admin"],
+      images: [],
     });
   });
 
@@ -30,7 +30,6 @@ describe("scopeFor", () => {
     expect(result.tests).toEqual(expect.arrayContaining(["packages/adapters/db/", "apps/bot/", "apps/web-api/"]));
     expect(result.tests).not.toContain("apps/admin/");
     expect(result.integration).toBe(true);
-    expect(result.images).toEqual(["bot", "migrate", "admin-api", "web-api"]);
   });
 
   it("knows the links package.json does not show", () => {
@@ -43,12 +42,12 @@ describe("scopeFor", () => {
     );
   });
 
-  it("rebuilds the image that carries the web build, without the database lane", () => {
+  it("does not run the database lane for a web change", () => {
     expect(scope("apps/web/src/pages/index.astro")).toEqual({
       verified: false,
       tests: ["apps/web/", "scripts/"],
       integration: false,
-      images: ["web-api"],
+      images: [],
     });
   });
 
@@ -67,7 +66,27 @@ describe("scopeFor", () => {
   });
 
   it.each([
+    "packages/core/src/index.ts",
+    "packages/adapters/db/drizzle/0001_x.sql",
+    "apps/landing/public/logo.svg",
+    "apps/admin/reports-data/manifest.json",
+  ])("builds no image for %s, which the checks already cover", (file) => {
+    expect(scope(file).images).toEqual([]);
+  });
+
+  it("builds the images a changed build setup reaches", () => {
+    expect(scope("apps/admin/astro.config.mjs").images).toEqual(["admin"]);
+    expect(scope("apps/web/scripts/build-i18n.ts").images).toEqual(["web-api"]);
+    expect(scope("packages/core/tsconfig.json").images).toEqual(["bot", "migrate", "admin-api", "web-api"]);
+    // Source next to it adds no image of its own.
+    expect(scope("apps/admin/astro.config.mjs", "apps/bot/src/metrics.ts").images).toEqual(["admin"]);
+  });
+
+  it.each([
     "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    ".dockerignore",
+    "deploy/nginx-landing.conf",
     "tsconfig.json",
     "apps/bot/package.json",
     ".github/workflows/ci.yml",
@@ -196,7 +215,7 @@ describe("toOutputs", () => {
   });
 
   it("names the images to skip, so that a lost value builds them all", () => {
-    expect(lines(scope("apps/admin/src/x.ts"))).toContain("skip_images=,bot,migrate,admin-api,web-api,landing,");
+    expect(lines(scope("deploy/Dockerfile.admin"))).toContain("skip_images=,bot,migrate,admin-api,web-api,landing,");
   });
 
   it.each([

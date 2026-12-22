@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkDockerfile } from "./check-docker-layers.mjs";
+import { checkDockerfile, checkPartlyCopiedSource, partlyCopiedApps } from "./check-docker-layers.mjs";
 
 const PACKAGES = [
   { dir: "packages/core", name: "@p/core", deps: [], buildsDist: true },
@@ -34,5 +34,35 @@ describe("checkDockerfile", () => {
   it("catches a runtime image that copies the app but not an adapter it imports", () => {
     const problems = checkDockerfile("Dockerfile", dockerfile({ authDist: false }), PACKAGES);
     expect(problems).toEqual([expect.stringContaining("/app/packages/adapters/auth/dist")]);
+  });
+});
+
+describe("partly copied apps", () => {
+  const packages = [
+    { dir: "packages/core", name: "@p/core", deps: [], devDeps: [] },
+    { dir: "packages/contracts", name: "@p/contracts", deps: [], devDeps: [] },
+    { dir: "apps/admin", name: "@p/admin", deps: ["@p/contracts"], devDeps: [] },
+  ];
+  const check = (text) => checkPartlyCopiedSource("apps/admin/src/pages/index.astro", text, packages);
+
+  it("finds the apps an image copies without the rest of the workspace", () => {
+    expect(partlyCopiedApps("COPY apps/admin/package.json apps/admin/\nCOPY apps/admin/ apps/admin/")).toEqual([
+      "apps/admin",
+    ]);
+    expect(partlyCopiedApps("COPY apps/ apps/\nCOPY packages/ packages/")).toEqual([]);
+  });
+
+  it("passes declared packages and paths inside the app", () => {
+    expect(check('import a from "@p/contracts";\nimport b from "../lib/b";')).toEqual([]);
+  });
+
+  it("catches a package the manifest does not declare: it resolves here, but the image never builds it", () => {
+    expect(check('import a from "@p/core/locale";')).toEqual([expect.stringContaining("@p/core")]);
+  });
+
+  it("catches a path out of the app: the image does not copy it", () => {
+    expect(check('const a = import("../../../../packages/core/src/a");')).toEqual([
+      expect.stringContaining("packages/core/src/a"),
+    ]);
   });
 });
