@@ -5,8 +5,9 @@ Two pipelines, never conflated.
 ## App deploy — `.github/workflows/deploy.yml`
 
 - Push to `master` → production VPS; push to `develop` → dev VPS. Containers only — never
-  nginx, TLS or host packages. Order: CI → images → migrate → seed → data steps → `up -d`
-  → health gate.
+  nginx, TLS or host packages. Order: CI and images side by side → migrate → seed → data
+  steps → `up -d` → health gate. `deploy` needs both green; images of a red commit are pushed
+  but never deployed.
 - Branch selects the GitHub environment. `production` has no secrets of its own (inherits
   repository secrets); `development` overrides only what differs, under the same names.
 - Image names, ports, `NODE_ENV` and `*_URL` are computed in the workflow. Never store them

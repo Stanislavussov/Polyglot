@@ -35,8 +35,11 @@ jobs:
       actions: read
     uses: ./.github/workflows/ci.yml
 
+  # Runs next to `ci` to shorten the release, so images of a red commit are pushed too.
+  # Nothing uses them: only `deploy` tells the server which tag to pull, and it needs both.
   push:
-    needs: ci
+    # The same condition as `ci`, which used to stop a dispatch from another branch here.
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: ${{ github.ref == 'refs/heads/master' && 'production' || 'development' }}
@@ -149,14 +152,15 @@ jobs:
           cache-from: type=gha,scope=bot
 
   deploy:
-    needs: push
+    # No `if` here: a condition with always() or !cancelled() would let a red `ci` through.
+    needs: [ci, push]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     environment: ${{ github.ref == 'refs/heads/master' && 'production' || 'development' }}
     # Mutex on the VPS Docker daemon, shared with deploy-monitoring.yml, which
     # declares the identical group. Scoped to this job rather than the whole
     # workflow on purpose: the host is only touched for the ~2 min this job runs,
-    # not the ~8 min including ci+push. GitHub keeps at most one PENDING run per
+    # not for the whole run. GitHub keeps at most one PENDING run per
     # group and a newer one evicts the older, so a wider window raises the chance
     # of silently dropping a queued monitoring deploy (deploy.yml never deploys
     # monitoring, so such a run is not absorbed — it must be re-dispatched).
