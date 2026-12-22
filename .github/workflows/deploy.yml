@@ -25,6 +25,15 @@ env:
 permissions:
   contents: read
 
+# One release at a time, in merge order. `deploy` alone cannot keep that order: a quick
+# revert finds its tests proven and its images cached, overtakes the slower release it
+# reverts, and that release would then go live over it. A newer waiting run replaces an
+# older waiting one, which is safe: it contains it. The name must differ from the group
+# ci.yml takes when called from here ("Deploy to VPS-<ref>"), or the run blocks itself.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   ci:
     # A manual dispatch from any other branch would still target development.
