@@ -142,7 +142,7 @@ const decideWith = (over) =>
     ref: "refs/heads/master",
     repository: REPO,
     packages,
-    git: () => TREE,
+    git: (...args) => (args.includes("diff") ? "" : TREE),
     api: github(),
     ...over,
   });
@@ -150,6 +150,11 @@ const decideWith = (over) =>
 describe("decide on a master push", () => {
   it("skips a tree that passed in a pull request, however it was merged", () => {
     expect(decideWith()).toEqual(VERIFIED);
+  });
+
+  it("runs everything when the lockfile changed, so that master stores the new pnpm cache", () => {
+    const git = (...args) => (args.includes("diff") ? "pnpm-lock.yaml" : TREE);
+    expect(decideWith({ git })).toEqual(FULL);
   });
 
   it("runs everything after a revert, although the merged head itself is green", () => {

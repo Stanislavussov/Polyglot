@@ -31,12 +31,14 @@ Two pipelines, never conflated.
   breaks inside an image is caught by `pnpm lint:docker` or by the release build, before the
   server is touched. A `master` push is skipped only when a
   green pull request run recorded exactly its git tree (artifact `tested-<tree>`, kept 7 days).
-  Direct pushes, unknown files, manifests, the lockfile, `.github/` and the scope scripts run
+  Direct pushes, unknown files, manifests, the lockfile (on `master` too: only a full run there
+  stores the pnpm cache that pull requests restore), `.github/` and the scope scripts run
   everything; so does a missing answer. A link between packages that `package.json` does not
   show goes into `HIDDEN_LINKS`. Billing rounds each job up to a minute, so add a step before
   adding a job.
 - Build cache: the bot's `production` target alone writes `scope=bot`; `migrate` is
-  `cache-from` only, and so are all builds in `ci.yml`.
+  `cache-from` only, and so are all builds in `ci.yml`. `.dockerignore` keeps build output out
+  at any depth, so a clean checkout and a built one give the same context and share layers.
 
 ## Release notes
 

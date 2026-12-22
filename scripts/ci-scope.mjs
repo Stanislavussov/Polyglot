@@ -130,6 +130,8 @@ export function decide({ event, ref, repository, packages, git, api }) {
     ).total_count > 0;
   try {
     if (event === "push" && ref === "refs/heads/master") {
+      // Pull requests can restore only master's pnpm cache, and only a run of `check` writes it.
+      if (git("diff", "--name-only", "HEAD^1", "HEAD", "--", "pnpm-lock.yaml")) return FULL;
       return isTestedTree(git("rev-parse", "HEAD^{tree}"), repository, api) ? VERIFIED : FULL;
     }
     if (event === "pull_request") {
