@@ -1,10 +1,10 @@
 // Decides how much of CI a run needs. Private repositories pay per started minute,
 // so a run tests the changed packages and everything that depends on them, and a
 // merge whose exact code already passed in its pull request is not tested twice.
-// Every doubt (unknown file, unreadable history, base not proven green) means a full run.
+// Every doubt (unknown file, unreadable history, base not proven green) means a full run,
+// and ci.yml reads the outputs the same way: only an explicit "false" skips a job.
 //
-// Run by .github/workflows/ci.yml; writes `verified`, `tests`, `integration`, `images`
-// to $GITHUB_OUTPUT.
+// Run by the `scope` job of .github/workflows/ci.yml, before any install: Node built-ins only.
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -21,6 +21,10 @@ export const IMAGES = [
 
 /** Links package.json does not show: dir -> dirs it reads by path. */
 const HIDDEN_LINKS = {
+  // Their tsconfig includes the Temporal declarations by path.
+  "apps/bot": ["packages/@types"],
+  "packages/adapters/db": ["packages/@types"],
+  "packages/adapters/notifications": ["packages/@types"],
   // build-i18n copies the locale files.
   "apps/web": ["packages/core"],
   // The integration tests import the bot's helpers.
@@ -29,21 +33,20 @@ const HIDDEN_LINKS = {
 
 const INTEGRATION_DIRS = ["apps/admin-api", "apps/bot", "apps/web-api", "packages/adapters/db"];
 const SCRIPT_TESTS = "scripts/";
+// The setup file of every unit test, although it lives inside one package.
+const TEST_SETUP = "packages/core/src/test-setup.ts";
 
 const isInert = (file) =>
   /^[^/]+\.md$/.test(file) || file.startsWith(".claude/") || (file.startsWith("@docs/") && !isReleaseNote(file));
 const isReleaseNote = (file) => file.startsWith("@docs/releases/");
 
-export function fullScope(packages) {
-  return {
-    tests: [...packages.map((pkg) => `${pkg.dir}/`), SCRIPT_TESTS].sort(),
-    integration: true,
-    images: IMAGES.map((image) => image.name),
-  };
-}
+const IMAGE_NAMES = IMAGES.map((image) => image.name);
+// No test directories means no filter: `pnpm test` then runs every test.
+export const FULL = { verified: false, tests: [], integration: true, images: IMAGE_NAMES };
+export const VERIFIED = { verified: true, tests: [], integration: false, images: [] };
 
 export function scopeFor(files, packages) {
-  if (files.length === 0) return fullScope(packages);
+  if (files.length === 0 || files.includes(TEST_SETUP)) return FULL;
 
   const affected = new Set();
   const images = new Set();
@@ -59,7 +62,7 @@ export function scopeFor(files, packages) {
     }
     const pkg = packages.find(({ dir }) => file.startsWith(`${dir}/`));
     // Every image installs from every package.json, so a manifest touches all of them.
-    if (!pkg || file.endsWith("/package.json")) return fullScope(packages);
+    if (!pkg || file.endsWith("/package.json")) return FULL;
     affected.add(pkg.dir);
   }
 
@@ -80,68 +83,95 @@ export function scopeFor(files, packages) {
     if (affected.has(image.dir) || affected.has(image.alsoCarries)) images.add(image.name);
   }
   return {
+    verified: false,
     tests: [...new Set([...[...affected].map((dir) => `${dir}/`), ...notesTests, SCRIPT_TESTS])].sort(),
     integration: INTEGRATION_DIRS.some((dir) => affected.has(dir)),
-    images: IMAGES.map((image) => image.name).filter((name) => images.has(name)),
+    images: IMAGE_NAMES.filter((name) => images.has(name)),
   };
 }
 
-/** A merge is already tested when it equals its pull request head and that head passed. */
-export function isTestedMerge({ tree, parents }, passed) {
-  const head = parents[1];
-  return parents.length === 2 && head.tree === tree && passed(head.sha);
+/**
+ * Whether a pull request run passed on exactly this tree. The run's head commit proves
+ * nothing: the run tested the merge of base and head, which differs from the head once the
+ * base moved or reverted something. So each run records its tree as an artifact name.
+ */
+export function isTestedTree(tree, repository, api) {
+  const name = `tested-${tree}`;
+  const { artifacts } = api(`repos/${repository}/actions/artifacts?name=${name}&per_page=100`);
+  return artifacts.some((artifact) => {
+    if (artifact.name !== name || artifact.expired !== false) return false;
+    const run = api(`repos/${repository}/actions/runs/${artifact.workflow_run.id}`);
+    return (
+      run.event === "pull_request" &&
+      run.path === ".github/workflows/ci.yml" &&
+      run.conclusion === "success" &&
+      // A fork controls its own copy of the workflow, so its artifact is only a claim.
+      run.head_repository?.full_name === repository
+    );
+  });
 }
 
-const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
-
-function readCommit(ref) {
-  const [tree, parents] = git("show", "-s", "--format=%T|%P", ref).split("|");
-  return {
-    tree,
-    parents: parents
-      .split(" ")
-      .filter(Boolean)
-      .map((sha) => ({ sha, tree: git("show", "-s", "--format=%T", sha) })),
-  };
-}
-
-function hasGreenRun(sha, workflow, event) {
-  const query = `repos/${process.env.GITHUB_REPOSITORY}/actions/workflows/${workflow}/runs?head_sha=${sha}&event=${event}&status=success&per_page=1`;
-  return Number(execFileSync("gh", ["api", query, "--jq", ".total_count"], { encoding: "utf8" })) > 0;
-}
-
-function decide(packages) {
-  const full = { verified: false, ...fullScope(packages) };
-  const { GITHUB_EVENT_NAME: event, GITHUB_REF: ref } = process.env;
+export function decide({ event, ref, repository, packages, git, api }) {
+  const isGreen = (sha, workflow) =>
+    api(
+      `repos/${repository}/actions/workflows/${workflow}/runs?head_sha=${sha}&event=push&status=success&per_page=1`,
+    ).total_count > 0;
   try {
     if (event === "push" && ref === "refs/heads/master") {
-      const tested = isTestedMerge(readCommit("HEAD"), (sha) => hasGreenRun(sha, "ci.yml", "pull_request"));
-      return tested ? { verified: true, tests: [], integration: false, images: [] } : full;
+      return isTestedTree(git("rev-parse", "HEAD^{tree}"), repository, api) ? VERIFIED : FULL;
     }
     if (event === "pull_request") {
       // HEAD is GitHub's test merge, so its first parent is the base it would land on.
       // A red base would hide its own failure in packages this change does not touch,
       // and the merge would then deploy it: scope only on top of a green one.
       const base = git("rev-parse", "HEAD^1");
-      if (!hasGreenRun(base, "deploy.yml", "push") && !hasGreenRun(base, "ci.yml", "push")) return full;
+      if (!isGreen(base, "deploy.yml") && !isGreen(base, "ci.yml")) return FULL;
       const files = git("-c", "core.quotePath=false", "diff", "--no-renames", "--name-only", base, "HEAD");
-      return { verified: false, ...scopeFor(files.split("\n").filter(Boolean), packages) };
+      return scopeFor(files.split("\n").filter(Boolean), packages);
     }
   } catch (error) {
-    console.log(`Cannot read history, running everything: ${error.message}`);
+    console.log(`Cannot prove a smaller scope, running everything: ${error.message}`);
   }
-  return full;
+  return FULL;
+}
+
+/** The job outputs; throws on a malformed scope, so that the scope job fails instead of guessing. */
+export function toOutputs({ verified, tests, integration, images }, packages) {
+  const testDirs = [...packages.map(({ dir }) => `${dir}/`), SCRIPT_TESTS];
+  const valid =
+    typeof verified === "boolean" &&
+    typeof integration === "boolean" &&
+    Array.isArray(tests) &&
+    tests.every((dir) => testDirs.includes(dir)) &&
+    Array.isArray(images) &&
+    images.every((name) => IMAGE_NAMES.includes(name)) &&
+    !(verified && (integration || images.length > 0));
+  if (!valid) throw new Error(`Malformed scope: ${JSON.stringify({ verified, tests, integration, images })}`);
+
+  const skipped = IMAGE_NAMES.filter((name) => !images.includes(name));
+  return [
+    `check=${!verified}`,
+    `tests=${tests.join(" ")}`,
+    `integration=${integration}`,
+    `docker=${images.length > 0}`,
+    // Lists what to skip, so that a lost value builds every image. Commas on both ends
+    // let the workflow match a whole name: "admin" is not "admin-api".
+    `skip_images=,${skipped.join(",")},`,
+  ].join("\n");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { verified, tests, integration, images } = decide(readWorkspace());
-  const output = [
-    `verified=${verified}`,
-    `tests=${tests.join(" ")}`,
-    `integration=${integration}`,
-    // Commas on both ends let the workflow match a whole name: "admin" is not "admin-api".
-    `images=${images.length > 0 ? `,${images.join(",")},` : ""}`,
-  ].join("\n");
-  console.log(output);
-  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${output}\n`);
+  const run = (command, args) => execFileSync(command, args, { encoding: "utf8" }).trim();
+  const packages = readWorkspace();
+  const scope = decide({
+    event: process.env.GITHUB_EVENT_NAME,
+    ref: process.env.GITHUB_REF,
+    repository: process.env.GITHUB_REPOSITORY,
+    packages,
+    git: (...args) => run("git", args),
+    api: (path) => JSON.parse(run("gh", ["api", path])),
+  });
+  const outputs = toOutputs(scope, packages);
+  console.log(outputs);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${outputs}\n`);
 }

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
   workflow_call:
 
-# actions: read lets ci-scope.mjs ask whether this code or its base already passed.
+# actions: read lets ci-scope.mjs ask whether this tree or its base already passed.
 permissions:
   contents: read
   actions: read
@@ -28,14 +28,69 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
-  # Runs first and decides the scope for the two jobs below. A separate scope job
-  # would cost a started minute on every run, so they wait for this one instead.
+  # Its own job, so that the three below start together instead of after `check`.
+  # A job is skipped only on an explicit "false": `!cancelled()` and `!= 'false'` make
+  # them run when this job fails or an output is lost.
+  scope:
+    # 1 core is enough: git, one script without dependencies and a few API calls.
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      check: ${{ steps.guard.outputs.full == 'false' && steps.scope.outputs.check || '' }}
+      tests: ${{ steps.guard.outputs.full == 'false' && steps.scope.outputs.tests || '' }}
+      integration: ${{ steps.guard.outputs.full == 'false' && steps.scope.outputs.integration || '' }}
+      docker: ${{ steps.guard.outputs.full == 'false' && steps.scope.outputs.docker || '' }}
+      skip_images: ${{ steps.guard.outputs.full == 'false' && steps.scope.outputs.skip_images || '' }}
+    steps:
+      # Depth 2: HEAD^1 is the base of a pull request and the previous master.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+
+      # Here and not in the script, because a change must not decide on its own checks.
+      # A git error counts as a change.
+      - name: Force a full run when the pipeline itself changed
+        id: guard
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- scripts/ci-scope.mjs scripts/check-docker-layers.mjs .github; then
+            echo "full=false" | tee -a "$GITHUB_OUTPUT"
+          else
+            echo "full=true" | tee -a "$GITHUB_OUTPUT"
+          fi
+
+      # Runs even when its answer is ignored, so a broken script fails in its own pull request.
+      - name: Decide what to check
+        id: scope
+        run: node scripts/ci-scope.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # Proof for the master push: ci-scope.mjs trusts this name once the whole run is
+      # green. It names the tree, since GitHub files the run under the head commit,
+      # which is not the merge that was tested.
+      - name: Record the tested tree
+        id: tree
+        if: github.event_name == 'pull_request'
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "$tree" > "$RUNNER_TEMP/tested-tree"
+          echo "name=tested-$tree" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          name: ${{ steps.tree.outputs.name }}
+          path: ${{ runner.temp }}/tested-tree
+          if-no-files-found: error
+          retention-days: 7
+          # A re-run uploads the same name again.
+          overwrite: true
+
   check:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.check != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    outputs:
-      integration: ${{ steps.scope.outputs.integration }}
-      images: ${{ steps.scope.outputs.images }}
     steps:
       # Full history: the release-notes gate diffs this change against its base
       # to tell "touched code without a note" from "touched nothing".
@@ -43,54 +98,39 @@ jobs:
         with:
           fetch-depth: 0
 
-      # A merge whose exact code passed in its pull request stops here (verified).
-      - name: Decide what to check
-        id: scope
-        run: node scripts/ci-scope.mjs
-        env:
-          GH_TOKEN: ${{ github.token }}
-
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
-        if: steps.scope.outputs.verified != 'true'
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        if: steps.scope.outputs.verified != 'true'
         with:
           # prod parity: deploy/Dockerfile* pin the same version as .nvmrc
           node-version-file: .nvmrc
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-        if: steps.scope.outputs.verified != 'true'
 
       # First gate, and the only one that needs no install: a change a user could
       # notice arrives with a note in every required language
       # (@docs/releases/README.md). Escape hatch: [skip notes] in the commit.
       - name: Release notes
-        if: steps.scope.outputs.verified != 'true'
         run: node scripts/check-release-notes.mjs --base "$BASE_SHA"
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
 
       - name: Biome check
-        if: steps.scope.outputs.verified != 'true'
         run: pnpm lint
 
       - name: Dependency cruiser
-        if: steps.scope.outputs.verified != 'true'
         run: pnpm lint:deps
 
       # `pnpm build` runs `pnpm lint:docker` first: every image must carry each
       # workspace package its app needs; a forgotten adapter once broke the image.
       - name: Build
-        if: steps.scope.outputs.verified != 'true'
         run: pnpm build
 
       # Ordered after Build to match CLAUDE.md's gate (build -> lint -> lint:deps
       # -> lint:knip -> test) and because knip resolves workspace deps through
       # package.json `exports`, which point at ./dist/*.d.ts.
       - name: Knip
-        if: steps.scope.outputs.verified != 'true'
         run: pnpm lint:knip
 
       # Migration folder/journal consistency ONLY. This does NOT detect schema
@@ -100,7 +140,6 @@ jobs:
       # throws when it is absent. Hence the placeholder and the placement here
       # rather than in the integration job.
       - name: Migration journal consistency
-        if: steps.scope.outputs.verified != 'true'
         run: pnpm db:check
         env:
           DATABASE_URL: postgresql://unused:unused@127.0.0.1:1/unused
@@ -109,7 +148,6 @@ jobs:
       # db:generate. Re-generating and finding no new files is the only way to
       # prove the migrations match the schema.
       - name: Schema drift (schema.ts vs migrations)
-        if: steps.scope.outputs.verified != 'true'
         run: |
           # stdin closed on purpose: drizzle-kit prompts when it cannot tell a
           # rename from a drop+add, and a rename IS a drift case — exactly what
@@ -129,11 +167,12 @@ jobs:
           DATABASE_URL: postgresql://unused:unused@127.0.0.1:1/unused
 
       - name: Tests
-        if: steps.scope.outputs.verified != 'true'
-        # Unquoted on purpose: a list of directories, one argument each.
-        run: pnpm test $TESTS
+        # Unquoted on purpose: a list of directories, one argument each. Empty runs all.
+        run: |
+          # shellcheck disable=SC2086
+          pnpm test $TESTS
         env:
-          TESTS: ${{ steps.scope.outputs.tests }}
+          TESTS: ${{ needs.scope.outputs.tests }}
 
   # Real-DB integration lane (Task 71). CI supplies a throwaway Postgres service
   # container via TEST_DATABASE_URL and hands it to `pnpm test:integration`, the
@@ -144,8 +183,8 @@ jobs:
   # Neon branch with NEON_API_KEY/NEON_PROJECT_ID, otherwise a private local
   # cluster, so a fresh checkout or git worktree needs no setup at all.
   integration:
-    needs: check
-    if: needs.check.outputs.integration == 'true'
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.integration != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -201,95 +240,75 @@ jobs:
   # One job for all images: each took about 25 s on a warm cache, and six jobs were
   # billed as six minutes.
   docker-build:
-    needs: check
-    if: github.workflow == 'CI' && needs.check.outputs.images != ''
+    needs: scope
+    if: ${{ !cancelled() && github.workflow == 'CI' && needs.scope.outputs.docker != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      IMAGES: ${{ needs.check.outputs.images }}
+      SKIP_IMAGES: ${{ needs.scope.outputs.skip_images }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
-      # cache-from: the second scope is written by deploy.yml on master, the only
-      # cache a pull request can count on: nothing writes ci-* there.
-      # ignore-error: a run that starts after its PR is merged gets a read-only cache
-      # token, and the failed cache write would fail a good build.
+      # cache-from only, from the scopes deploy.yml writes on master: caches written by
+      # pull requests push those out of the repository's 10 GB limit.
       - name: Build bot
-        if: contains(env.IMAGES, ',bot,')
+        if: ${{ !contains(env.SKIP_IMAGES, ',bot,') }}
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile
           target: production
           push: false
-          cache-from: |
-            type=gha,scope=ci-bot
-            type=gha,scope=bot
-          cache-to: type=gha,mode=max,scope=ci-bot,ignore-error=true
+          cache-from: type=gha,scope=bot
 
       - name: Build migrate
-        if: contains(env.IMAGES, ',migrate,')
+        if: ${{ !contains(env.SKIP_IMAGES, ',migrate,') }}
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile
           target: migrate
           push: false
-          cache-from: |
-            type=gha,scope=ci-migrate
-            type=gha,scope=bot
-          cache-to: type=gha,mode=max,scope=ci-migrate,ignore-error=true
+          cache-from: type=gha,scope=bot
 
       - name: Build admin-api
-        if: contains(env.IMAGES, ',admin-api,')
+        if: ${{ !contains(env.SKIP_IMAGES, ',admin-api,') }}
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.admin-api
           target: production
           push: false
-          cache-from: |
-            type=gha,scope=ci-admin-api
-            type=gha,scope=admin-api
-          cache-to: type=gha,mode=max,scope=ci-admin-api,ignore-error=true
+          cache-from: type=gha,scope=admin-api
 
       - name: Build web-api
-        if: contains(env.IMAGES, ',web-api,')
+        if: ${{ !contains(env.SKIP_IMAGES, ',web-api,') }}
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.web-api
           target: production
           push: false
-          cache-from: |
-            type=gha,scope=ci-web-api
-            type=gha,scope=web-api
-          cache-to: type=gha,mode=max,scope=ci-web-api,ignore-error=true
+          cache-from: type=gha,scope=web-api
 
       - name: Build admin
-        if: contains(env.IMAGES, ',admin,')
+        if: ${{ !contains(env.SKIP_IMAGES, ',admin,') }}
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.admin
           target: production
           push: false
-          cache-from: |
-            type=gha,scope=ci-admin
-            type=gha,scope=admin
-          cache-to: type=gha,mode=max,scope=ci-admin,ignore-error=true
+          cache-from: type=gha,scope=admin
 
       - name: Build landing
-        if: contains(env.IMAGES, ',landing,')
+        if: ${{ !contains(env.SKIP_IMAGES, ',landing,') }}
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           file: deploy/Dockerfile.landing
           target: production
           push: false
-          cache-from: |
-            type=gha,scope=ci-landing
-            type=gha,scope=landing
-          cache-to: type=gha,mode=max,scope=ci-landing,ignore-error=true
+          cache-from: type=gha,scope=landing
