@@ -46,6 +46,33 @@ export function readTelegramRedirect(hash: string): TelegramLoginUser | null {
   }
 }
 
+const LOGIN_TEXT_FIELDS = ["first_name", "last_name", "username", "photo_url", "hash"] as const;
+
+/**
+ * The login Telegram adds to the query when the bot's sign-in button (`login_url`) opens our page.
+ * Every signed field must be passed on exactly as it came, or the server's hash check fails.
+ */
+export function readTelegramButtonLogin(search: string): TelegramLoginUser | null {
+  const params = new URLSearchParams(search);
+  const login: Record<string, string | number> = {
+    id: Number(params.get("id") ?? Number.NaN),
+    auth_date: Number(params.get("auth_date") ?? Number.NaN),
+  };
+  if (!Number.isSafeInteger(login.id) || !Number.isSafeInteger(login.auth_date)) return null;
+  for (const field of LOGIN_TEXT_FIELDS) {
+    const value = params.get(field);
+    if (value !== null) login[field] = value;
+  }
+  return isTelegramUser(login) ? login : null;
+}
+
+/** Reads the bot button's login once: it leaves the address, so a reload or a copied link cannot reuse it. */
+export function takeTelegramButtonLogin(): TelegramLoginUser | null {
+  const user = readTelegramButtonLogin(window.location.search);
+  if (user) history.replaceState(null, "", window.location.pathname);
+  return user;
+}
+
 /**
  * Telegram sometimes finishes its sign-in by sending its window back to our page with the
  * login in the address instead of messaging the opener: on phones, where the popup is a

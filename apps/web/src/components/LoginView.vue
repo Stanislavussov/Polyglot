@@ -13,6 +13,7 @@
             v-else-if="config"
             :bot-id="config.botId"
             :google-client-id="config.googleClientId"
+            :telegram-href="throughBot ? config.botLoginUrl : null"
             :busy="notice === 'signing-in'"
             @telegram="onTelegram"
             @google="(credential) => enter(() => api.loginWithGoogle(credential))"
@@ -38,8 +39,18 @@
           >
             {{ noticeText }}
           </p>
-          <p v-else-if="config && config.botId !== null" class="text-sm text-ink-muted">{{ t("web.login.botHint") }}</p>
+          <p v-else-if="config && config.botId !== null" class="text-sm text-ink-muted">
+            {{ t(throughBot ? "web.login.viaBotHint" : "web.login.botHint") }}
+          </p>
         </div>
+
+        <a
+          v-if="config && config.botId !== null && !throughBot"
+          :href="config.botLoginUrl"
+          class="mt-2 inline-flex min-h-11 items-center text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
+        >
+          {{ t("web.login.viaBot") }}
+        </a>
       </section>
     </div>
   </main>
@@ -53,7 +64,8 @@ import { claimDevice } from "../lib/device-data";
 import { afterLogin } from "../lib/return-path";
 import type { Me } from "../lib/types";
 import { setLang, t } from "../lib/i18n";
-import { takeTelegramRedirect } from "../lib/sign-in-widgets";
+import { inTelegramBrowser } from "../lib/pwa-runtime";
+import { takeTelegramButtonLogin, takeTelegramRedirect } from "../lib/sign-in-widgets";
 import MonsterMark from "./MonsterMark.vue";
 import SignInButtons from "./SignInButtons.vue";
 
@@ -64,7 +76,10 @@ const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
   unavailable: "web.login.unavailable",
 };
 
-const config = ref<{ botId: number | null; googleClientId: string | null } | null>(null);
+// Telegram's own browser covers the chat where Telegram asks to confirm a phone number, so the
+// widget cannot be finished there; the bot's sign-in button needs no number.
+const throughBot = inTelegramBrowser();
+const config = ref<{ botId: number | null; botLoginUrl: string; googleClientId: string | null } | null>(null);
 const devLogin = ref(false);
 const notice = ref<Notice | null>(null);
 const noticeText = computed(() =>
@@ -91,7 +106,7 @@ function onTelegram(user: TelegramLoginUser | null): void {
 
 onMounted(async () => {
   // Before anything else: inside Telegram's popup this hands the login back and closes the window.
-  const redirected = takeTelegramRedirect();
+  const redirected = takeTelegramButtonLogin() ?? takeTelegramRedirect();
   await setLang(navigator.language.slice(0, 2));
   if (redirected) {
     await enter(() => api.loginWithTelegram(redirected));
@@ -107,7 +122,9 @@ onMounted(async () => {
     const auth = await api.authConfig();
     devLogin.value = auth.devLogin;
     // A local run cannot use Telegram (it refuses localhost as a bot domain), so dev login replaces it.
-    if (!auth.devLogin) config.value = { botId: auth.botId, googleClientId: auth.googleClientId };
+    if (!auth.devLogin) {
+      config.value = { botId: auth.botId, botLoginUrl: auth.botLoginUrl, googleClientId: auth.googleClientId };
+    }
   } catch {
     notice.value = "failed";
   }

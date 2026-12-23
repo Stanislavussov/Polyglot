@@ -432,6 +432,8 @@ export type {
 } from "./modules/settings/validate-language-settings.js";
 export { validateLanguageSettings } from "./modules/settings/validate-language-settings.js";
 export * from "./modules/srs/index.js";
+export { saveStarterWord } from "./modules/starter-words/save-starter-word.js";
+export { findStarterWord, type StarterWord, starterWords } from "./modules/starter-words/starter-words.js";
 export * from "./modules/subscriptions/checkout.js";
 export * from "./modules/subscriptions/index.js";
 export * from "./modules/subscriptions/purchase.js";

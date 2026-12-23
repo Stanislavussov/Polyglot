@@ -1,16 +1,6 @@
 <template>
   <!-- Removed: the save button comes back, and pressing it is the undo — no extra pill to reflow the header. -->
-  <button
-    v-if="state !== 'saved'"
-    type="button"
-    :class="SAVE_BTN"
-    :disabled="pending"
-    :title="t(state === 'removed' ? 'web.translate.undo' : 'web.translate.save')"
-    :aria-label="t(state === 'removed' ? 'web.translate.undo' : 'web.translate.save')"
-    @click="state === 'removed' ? emit('restore') : emit('save')"
-  >
-    <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" />
-  </button>
+  <SaveButton v-if="state !== 'saved'" :disabled="pending" @click="state === 'removed' ? emit('restore') : emit('save')" />
   <!-- Saved: the button turns into the opposite action, in red, so the two states never look alike. -->
   <button
     v-else
@@ -26,9 +16,10 @@
 </template>
 
 <script setup lang="ts">
-import { BookmarkPlus, Trash2 } from "lucide-vue-next";
+import { Trash2 } from "lucide-vue-next";
 import { t } from "../../lib/i18n";
-import { SAVE_BTN, SAVED_BTN, type SaveState } from "../../lib/save-button";
+import { SAVED_BTN, type SaveState } from "../../lib/save-button";
+import SaveButton from "./SaveButton.vue";
 
 defineProps<{ state: SaveState; pending?: boolean }>();
 const emit = defineEmits<{ save: []; remove: []; restore: [] }>();

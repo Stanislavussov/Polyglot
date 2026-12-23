@@ -186,7 +186,11 @@ export async function fetchAudio(path: string, body?: unknown): Promise<Blob> {
 }
 
 export const api = {
-  authConfig: () => request<{ botId: number; devLogin: boolean; googleClientId: string | null }>("GET", "/auth/config"),
+  authConfig: () =>
+    request<{ botId: number; botLoginUrl: string; devLogin: boolean; googleClientId: string | null }>(
+      "GET",
+      "/auth/config",
+    ),
   loginWithGoogle: (credential: string) => request<Me>("POST", "/auth/google", { credential }),
   signInMethods: () => request<{ methods: string[] }>("GET", "/auth/methods"),
   linkTelegram: (user: TelegramLoginUser) => request<{ methods: string[] }>("POST", "/auth/link/telegram", user),
@@ -266,6 +270,9 @@ export const api = {
     fetchAudio(`/api/dictionary/${entryId}/audio/${encodeURIComponent(lang)}`),
   /** A word picker item, spoken before it is saved; the server reads the word from the stored item. */
   pickAudio: (itemId: number): Promise<Blob> => fetchAudio(`/api/word-picker/items/${itemId}/audio`),
+  /** A ready-made word of the word game; the server takes its text from the set. */
+  starterAudio: (id: string, language: string): Promise<Blob> =>
+    fetchAudio(`/api/games/snake/starters/audio?${new URLSearchParams({ id, language })}`),
   /** A fresh translation, spoken before it is saved; the signed card names the words. */
   translateAudio: (token: string, lang: string): Promise<Blob> => fetchAudio("/api/translate/audio", { token, lang }),
   onboarding: () =>

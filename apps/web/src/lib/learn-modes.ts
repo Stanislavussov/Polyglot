@@ -1,0 +1,82 @@
+import {
+  AudioLines,
+  ListChecks,
+  MessageSquareQuote,
+  MessagesSquare,
+  MonitorPlay,
+  Newspaper,
+  Presentation,
+  SpellCheck2,
+  WandSparkles,
+  Worm,
+} from "lucide-vue-next";
+import type { Component } from "vue";
+import type { Hue } from "./hues";
+import type { LearnPageName } from "./types";
+
+export interface LearnMode {
+  page: Exclude<LearnPageName, "learn">;
+  href: string;
+  icon: Component;
+  hue: Hue;
+  /** Scallops of the icon's shape: a different outline per mode, so tiles differ by more than colour. */
+  lobes: number;
+  /** A large tile on top of the phone's Learn sheet. */
+  featured?: true;
+  /** Shown only to learners who have live conversation and lesson recording (testers while they are tested). */
+  talk?: true;
+}
+
+export interface LearnModeGroup {
+  key: "play" | "discover" | "practice";
+  modes: readonly LearnMode[];
+}
+
+// The one list behind the Learn page, the phone's Learn sheet and the lit menu entry: a new game or mode is added here only.
+// A game first, for a spare minute; then ways to collect words, ways to train them last. Flashcards are not here:
+// Review has its own place in the menu.
+export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
+  {
+    key: "play",
+    modes: [{ page: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8, featured: true }],
+  },
+  {
+    key: "discover",
+    modes: [
+      { page: "pick", href: "/learn/pick/", icon: WandSparkles, hue: "violet", lobes: 12, featured: true },
+      { page: "expressions", href: "/learn/expressions/", icon: MessageSquareQuote, hue: "yellow", lobes: 6 },
+      { page: "videos", href: "/learn/videos/", icon: MonitorPlay, hue: "red", lobes: 8 },
+      { page: "articles", href: "/learn/articles/", icon: Newspaper, hue: "blue", lobes: 4 },
+    ],
+  },
+  {
+    key: "practice",
+    modes: [
+      { page: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", lobes: 9, talk: true },
+      { page: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", lobes: 5, talk: true },
+      { page: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue", lobes: 7 },
+      { page: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet", lobes: 10 },
+      { page: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", lobes: 4, talk: true },
+    ],
+  },
+];
+
+const LEARN_PAGES: ReadonlySet<string> = new Set([
+  "learn",
+  ...LEARN_MODE_GROUPS.flatMap((group) => group.modes.map((mode) => mode.page)),
+]);
+
+export function isLearnPage(page: string): boolean {
+  return LEARN_PAGES.has(page);
+}
+
+export function learnModes(talk: boolean, options: { withoutFeatured?: boolean } = {}): readonly LearnModeGroup[] {
+  return LEARN_MODE_GROUPS.map((group) => ({
+    key: group.key,
+    modes: group.modes.filter((mode) => (talk || !mode.talk) && !(options.withoutFeatured && mode.featured)),
+  })).filter((group) => group.modes.length > 0);
+}
+
+export function featuredModes(groups: readonly LearnModeGroup[]): readonly LearnMode[] {
+  return groups.flatMap((group) => group.modes.filter((mode) => mode.featured));
+}

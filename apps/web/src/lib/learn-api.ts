@@ -162,7 +162,10 @@ export const learnApi = {
       "POST",
       `/word-picker/runs/${runId}/save-all`,
     ),
-  snakeGame: (seen: number[]) => request<{ game: SnakeSession | null }>("POST", "/games/snake", { seen }),
+  snakeGame: (body: { seen: number[]; seenStarters: string[]; language?: string }) =>
+    request<{ game: SnakeSession | null; audio: AudioAccess }>("POST", "/games/snake", body),
+  snakeSaveStarter: (id: string, language: string) =>
+    request<{ entryId: number }>("POST", "/games/snake/starters", { id, language }),
   snakeResult: (entryId: number, result: SnakeResult) =>
     request<void>("POST", `/games/snake/words/${entryId}`, { result }),
   videos: (page: number) =>

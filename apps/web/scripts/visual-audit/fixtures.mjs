@@ -265,13 +265,14 @@ export function fixtures(long, ui = "en") {
       dueCount: long ? 4321 : 5,
     },
     "POST /games/snake": {
+      audio: "ok",
       game: createSnakeSession({
         seed: "audit",
         languageCode: "de",
         level: "C1",
         items: [
           { entryId: 1, answer: long ? "keine Ahnung haben" : "das Haus", clue: long ? W.sentence : "дом", kind: "expression" },
-          { entryId: 2, answer: "Flasche", clue: W.tr, kind: "word" },
+          { entryId: null, starterId: "bottle", answer: "Flasche", clue: W.tr, kind: "word" },
           { entryId: 3, answer: "die Katze", clue: "кошка", kind: "expression" },
         ],
       }),

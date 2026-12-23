@@ -12,7 +12,7 @@ const googleBody = z.object({ credential: z.string().min(1).max(4096) });
 export function authRoutes(
   app: FastifyInstance,
   services: WebServices,
-  config: Pick<WebApiConfig, "botToken" | "production" | "devUserId" | "googleClientId">,
+  config: Pick<WebApiConfig, "botToken" | "botUsername" | "production" | "devUserId" | "googleClientId">,
   now: () => number = () => Math.floor(Date.now() / 1000),
 ): void {
   // The bot id is the token's public half (before ":"), never the secret part.
@@ -22,6 +22,8 @@ export function authRoutes(
 
   app.get("/api/auth/config", async () => ({
     botId,
+    // The bot answers this deep link with a `login_url` button (apps/bot start command).
+    botLoginUrl: `https://t.me/${config.botUsername}?start=login`,
     devLogin: config.devUserId !== null,
     googleClientId: services.googleLogin ? config.googleClientId : null,
   }));

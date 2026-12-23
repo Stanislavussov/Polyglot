@@ -2,7 +2,7 @@
   <!-- touch-none: a drag builds the word instead of scrolling; stopping touchstart keeps it from pulling the phone menu open. -->
   <div
     ref="root"
-    class="relative mx-auto w-full max-w-md touch-none select-none"
+    class="board relative mx-auto w-full touch-none select-none"
     role="group"
     :aria-label="t('web.snake.board')"
     @pointerdown="onDown"
@@ -146,6 +146,11 @@ function onKey(event: KeyboardEvent): void {
 </script>
 
 <style scoped>
+/* A finger on the board plays and never scrolls, so the whole game has to fit between the header and the dock: 26rem is
+   everything around the board. Tiles stop shrinking at 44px. svh, not dvh: the board must not resize as Safari's bar folds. */
+.board {
+  max-width: clamp(15.25rem, calc(100svh - 26rem), 28rem);
+}
 /* The app's monster eyes, on the snake's last tile: along the top edge, clear of the letter under them. */
 .eyes {
   position: absolute;

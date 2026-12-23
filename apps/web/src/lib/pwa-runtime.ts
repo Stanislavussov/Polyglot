@@ -76,6 +76,8 @@ export function applyUpdate(): void {
 // Telegram's in-app browser keeps the plain Safari/Chrome user agent; only its bridge object gives it away.
 const TELEGRAM_BRIDGES = ["TelegramWebview", "TelegramWebviewProxy", "TelegramWebviewProxyProto"];
 
+export const inTelegramBrowser = (): boolean => TELEGRAM_BRIDGES.some((name) => name in window);
+
 export function currentGuideKind(): GuideKind {
   if (installed.value) return "none";
   return guideKind({
@@ -83,7 +85,7 @@ export function currentGuideKind(): GuideKind {
     maxTouchPoints: navigator.maxTouchPoints,
     standalone: isStandalone(),
     hasPrompt: installPrompt.value !== null,
-    inAppBridge: TELEGRAM_BRIDGES.some((name) => name in window),
+    inAppBridge: inTelegramBrowser(),
   });
 }
 

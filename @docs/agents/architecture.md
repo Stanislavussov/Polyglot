@@ -83,6 +83,11 @@ Behavioral invariants, not API surface — read source for signatures.
 - **Methods join only by proof.** Telegram gives no email, so nothing is matched
   automatically. A signed-in person adds a method in web settings by passing its check
   (Telegram widget, Google ID token).
+- **Telegram has two doors, one check.** The widget asks for a phone number and confirms it in
+  a chat, which Telegram's in-app browser covers; there the login page opens
+  `t.me/<bot>?start=login` instead and the bot answers with a `login_url` button. Both carry
+  the same signed fields to `POST /api/auth/telegram`. Settings keeps the widget: opening the
+  bot would create a second account before the link, and accounts are never merged.
 - **Two existing accounts are never merged.** Linking a method that already opens another
   account answers 409 `taken`; one account holds at most one id per method (`channel_taken`).
   The login page steers bot users to Telegram so they do not create a second account.
@@ -128,11 +133,21 @@ Behavioral invariants, not API surface — read source for signatures.
 
 ### Word games — `packages/core/src/modules/word-snake`
 
-- The server deals (`startWordSnake`: the learner's own words, due first, fitting their level); the browser plays, since
-  a finger cannot wait for a request; each word played comes back as one review (`SNAKE_REVIEW_RATING`).
+- The server deals (`startWordSnake`: the learner's own words, due first, fitting their level, then starter
+  words up to a full game); the browser plays, since a finger cannot wait for a request; each own word played comes back
+  as one review (`SNAKE_REVIEW_RATING`).
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
+
+### Starter words — `packages/core/src/modules/starter-words`
+
+- Ready-made words for a learner whose dictionary is too small for a game: one row per concept, all eleven languages in
+  it, so `starterWords(level, learning, native)` serves any pair with no AI call and no database.
+- A starter word is nobody's until saved: never graded, never added by itself. A client names it by id and the server
+  takes the text from the set (`findStarterWord`, `saveStarterWord`), so nobody saves or speaks free text through a game.
+- No two rows may share a text in any language, or be synonyms: a game shows another row's translation as the wrong
+  answer. The test catches a shared text; a synonym only a reader can.
 
 ### Browser extension — `apps/extension`, `packages/core/src/modules/quick-lookup`
 
