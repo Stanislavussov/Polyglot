@@ -164,7 +164,8 @@ async function changeWord(item: SnakeItem, change: "save" | "remove" | "restore"
   wordFailed.value = !(await run(item));
 }
 
-// Opening the finished word holds it; closing it deals the next one, as the timer would have.
+// Opening the word on show holds it. Closing a finished one deals the next, as the timer would have; a skipped one
+// still has its "Next" to press.
 function onWordOpen(opened: boolean): void {
   wordFailed.value = false;
   if (opened) pause();
@@ -205,6 +206,16 @@ async function goOn(): Promise<void> {
   await nextTick();
   clue.value?.focus({ preventScroll: true });
 }
+
+// A skipped word leaves by itself and takes the focused "Next" with it.
+watch(
+  () => view.value?.tone,
+  async (now, before) => {
+    if (before !== "answer" || now !== "play") return;
+    await nextTick();
+    if (document.activeElement === document.body) clue.value?.focus({ preventScroll: true });
+  },
+);
 
 // The button leaves with the letters it cleared.
 function reset(): void {

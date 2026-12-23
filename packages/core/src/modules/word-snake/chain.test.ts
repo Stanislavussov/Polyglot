@@ -102,10 +102,21 @@ describe("hintCell", () => {
   });
 
   it("follows the learner's own right-so-far route rather than dragging them back", () => {
-    expect(hintCell(board, [11, 12], answer)).toEqual({ chain: [11, 12], cell: 13 });
+    const cells = board.cells.map((t, i) => (i === 9 ? T("up") : t));
+    expect(hintCell({ ...board, cells }, [11, 12], answer)).toEqual({ chain: [11, 12], cell: 13 });
   });
 
-  it("clears a chain that went wrong and starts the hint from the beginning", () => {
+  it("keeps the letters that are right and drops only what went wrong after them", () => {
+    expect(hintCell(board, [0, 1, 7], answer)).toEqual({ chain: [0, 1], cell: 2 });
+  });
+
+  it("never leads into a dead end when the same letter touches twice", () => {
+    // Cell 6 is a V touching the lower I (12) as well, but no E follows from there.
+    const cells = board.cells.map((t, i) => (i === 6 ? L("V") : i === 9 ? T("up") : t));
+    expect(hintCell({ ...board, cells }, [11, 12], answer)).toEqual({ chain: [11, 12], cell: 13 });
+  });
+
+  it("starts from the beginning when nothing in the chain is right", () => {
     expect(hintCell(board, [5, 6], answer)).toEqual({ chain: [], cell: 0 });
   });
 

@@ -17,6 +17,8 @@ import { useResultQueue } from "./use-result-queue";
 /** Long enough to enjoy the finished word, short enough to keep the pace. */
 const SOLVED_MS = 1100;
 const MISSED_MS = 450;
+/** Time to read a skipped word; "Next" cuts it short, opening the word stops it. */
+const ANSWER_MS = 2500;
 /** The server takes at most this many. */
 const MAX_SEEN = 200;
 
@@ -91,15 +93,15 @@ export function useSnakeGame() {
     });
   }
 
-  function hold(next: BoardView, ms: number | null): void {
+  function hold(next: BoardView, ms: number): void {
     clearTimeout(timer);
     frozen.value = next;
-    if (ms !== null) timer = setTimeout(release, ms);
+    timer = setTimeout(release, ms);
   }
 
-  /** The learner opened the finished word: it stays until they are done with it. */
+  /** The learner opened the word on show: it stays until they are done with it. */
   function pause(): void {
-    if (frozen.value?.tone === "solved") clearTimeout(timer);
+    if (frozen.value && frozen.value.tone !== "missed") clearTimeout(timer);
   }
 
   function release(): void {
@@ -121,21 +123,29 @@ export function useSnakeGame() {
   }
 
   function act(action: SnakeAction): void {
+    if (frozen.value?.tone === "missed") {
+      // A new try begins at once: a swallowed "start" would leave the drag without its first letter, another miss.
+      release();
+    } else if (frozen.value) {
+      if (action.type === "tap" || action.type === "skip") release();
+      return;
+    }
     const before = view.value;
     const current = game.value;
-    if (!before || !current || frozen.value) return;
+    if (!before || !current) return;
     const played = playSnake(current, action);
     game.value = played.session;
-    const moved = played.session.chain.length !== current.chain.length;
+    const { chain, hint } = played.session;
+    const moved = chain.length !== current.chain.length || chain.some((cell, i) => cell !== current.chain[i]);
     const event = played.events[0];
     const valueAt = (cell: number | null) => (cell === null ? null : (before.board.cells[cell]?.value ?? null));
 
     if (!event) {
       if (action.type === "hint") {
-        status.value = { kind: "hint", hint: valueAt(played.session.hint) ?? "" };
+        status.value = { kind: "hint", hint: valueAt(hint) ?? "" };
         remember();
-      } else if (moved) {
-        haptic("tick");
+      } else if (moved || hint !== current.hint) {
+        if (moved) haptic("tick");
         // The hint or the miss it answered is behind the learner now.
         status.value = { kind: "intro" };
       }
@@ -143,9 +153,9 @@ export function useSnakeGame() {
     }
     if (event.type === "missed") {
       haptic("error");
-      status.value = { kind: "missed", hint: valueAt(played.session.hint) };
-      const chain = action.type === "tap" ? [...current.chain, action.cell] : current.chain;
-      hold({ ...before, chain, hint: null, tone: "missed" }, MISSED_MS);
+      status.value = { kind: "missed", hint: valueAt(hint) };
+      const tried = action.type === "tap" ? [...current.chain, action.cell] : current.chain;
+      hold({ ...before, chain: tried, hint: null, tone: "missed" }, MISSED_MS);
     } else if (event.type === "solved") {
       haptic("success");
       status.value = { kind: "solved", streak: played.session.streak };
@@ -153,8 +163,7 @@ export function useSnakeGame() {
       record(event);
     } else if (event.type === "skipped") {
       status.value = { kind: "answer", answer: event.item.answer };
-      // No timer: the learner reads the answer at their own pace.
-      hold({ ...before, chain: event.path, hint: null, tone: "answer" }, null);
+      hold({ ...before, chain: event.path, hint: null, tone: "answer" }, ANSWER_MS);
       record(event);
     }
     remember();
