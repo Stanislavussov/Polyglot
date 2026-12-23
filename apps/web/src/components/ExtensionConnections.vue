@@ -1,0 +1,62 @@
+<template>
+  <!-- Shown only to those who connected one: nobody else has anything to decide here. -->
+  <section v-if="items.length > 0" class="card mt-6 space-y-4" aria-labelledby="extension-title">
+    <div>
+      <h2 id="extension-title" class="text-xl font-semibold">{{ t("web.extension.title") }}</h2>
+      <p class="mt-1 text-sm text-ink-muted">{{ t("web.extension.listHint") }}</p>
+    </div>
+    <ul class="space-y-2">
+      <li v-for="item in items" :key="item.id" class="flex min-h-11 flex-wrap items-center justify-between gap-3">
+        <span class="min-w-0">
+          <span class="block text-base">{{ item.browser }}</span>
+          <span class="block text-sm text-ink-muted">{{ t("web.extension.lastUsed", { date: day(item.lastUsedAt) }) }}</span>
+        </span>
+        <button
+          type="button"
+          class="btn-secondary"
+          :disabled="removing === item.id"
+          :aria-label="`${t('web.extension.disconnect')}: ${item.browser}`"
+          @click="disconnect(item.id)"
+        >
+          {{ t("web.extension.disconnect") }}
+        </button>
+      </li>
+    </ul>
+    <p v-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { onMounted, ref } from "vue";
+import { ApiError, api } from "../lib/api";
+import { lang, t } from "../lib/i18n";
+import type { ExtensionConnection } from "../lib/types";
+
+const items = ref<ExtensionConnection[]>([]);
+const removing = ref<number | null>(null);
+const failed = ref(false);
+
+const day = (iso: string) => new Date(iso).toLocaleDateString(lang.value, { day: "numeric", month: "long", year: "numeric" });
+
+async function disconnect(id: number): Promise<void> {
+  removing.value = id;
+  failed.value = false;
+  try {
+    await api.disconnectExtension(id);
+  } catch (error) {
+    // Already gone (the extension disconnected itself) is what was asked for.
+    failed.value = !(error instanceof ApiError && error.status === 404);
+  } finally {
+    removing.value = null;
+  }
+  if (!failed.value) items.value = items.value.filter((item) => item.id !== id);
+}
+
+onMounted(async () => {
+  // A side block: when it cannot load, the settings above it still work.
+  items.value = await api.extensions().then(
+    (answer) => answer.items,
+    () => [],
+  );
+});
+</script>

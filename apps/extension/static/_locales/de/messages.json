@@ -1,0 +1,91 @@
+{
+  "extName": {
+    "message": "Polyglot: Wörter übersetzen und speichern"
+  },
+  "extDescription": {
+    "message": "Markieren Sie ein Wort auf einer Seite, sehen Sie die Übersetzung und speichern Sie es in Ihrem Polyglot-Wörterbuch."
+  },
+  "menuTranslate": {
+    "message": "Mit Polyglot übersetzen"
+  },
+  "loading": {
+    "message": "Wird übersetzt…"
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "saved": {
+    "message": "Gespeichert"
+  },
+  "notSaved": {
+    "message": "Nicht gespeichert"
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "retry": {
+    "message": "Noch einmal"
+  },
+  "connect": {
+    "message": "Verbinden"
+  },
+  "connectHint": {
+    "message": "Verbinden Sie Ihr Polyglot-Konto, um Wörter zu übersetzen und zu speichern."
+  },
+  "disconnect": {
+    "message": "Diesen Browser trennen"
+  },
+  "inputLabel": {
+    "message": "Wort oder kurzer Ausdruck"
+  },
+  "translate": {
+    "message": "Übersetzen"
+  },
+  "openSettings": {
+    "message": "Einstellungen öffnen"
+  },
+  "seePlans": {
+    "message": "Tarife ansehen"
+  },
+  "openSite": {
+    "message": "Website öffnen"
+  },
+  "errEmpty": {
+    "message": "Markieren Sie zuerst ein Wort."
+  },
+  "errSentence": {
+    "message": "Das ist zu lang. Wählen Sie ein Wort oder einen kurzen Ausdruck."
+  },
+  "errUnknown": {
+    "message": "Keine Übersetzung gefunden."
+  },
+  "errNoLanguages": {
+    "message": "Wählen Sie zuerst die Sprachen, die Sie lernen."
+  },
+  "errLimit": {
+    "message": "Die Schnellübersetzungen für heute sind aufgebraucht."
+  },
+  "errSaveLimit": {
+    "message": "Sie haben keine Übersetzungen mehr, um dieses Wort zu speichern."
+  },
+  "errCannotSave": {
+    "message": "Dieses Wort kann nicht gespeichert werden."
+  },
+  "errGeneral": {
+    "message": "Etwas ist schiefgelaufen. Bitte versuchen Sie es noch einmal."
+  },
+  "listen": {
+    "message": "Anhören: $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSpeechLocked": {
+    "message": "Die Sprachausgabe ist Teil des Pro-Tarifs"
+  },
+  "errSpeech": {
+    "message": "Das Wort konnte nicht abgespielt werden. Bitte versuche es erneut."
+  }
+}

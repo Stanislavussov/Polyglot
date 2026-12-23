@@ -184,6 +184,17 @@ export interface ConversationConfig {
   lessonsPerMonth: Record<string, number | null>;
 }
 
+/**
+ * The browser extension's quick translation (Task 94): one word, one short answer, its own
+ * allowance, so heavy reading never uses up the learner's normal translations.
+ */
+export interface QuickLookupConfig {
+  /** OpenRouter model id. Empty = the regular translate model chain, never "disabled". */
+  modelId: string;
+  /** AI-answered lookups per day by plan name. null = the shared safety cap only; a missing plan = 0. */
+  dailyByPlan: Record<string, number | null>;
+}
+
 export interface SettingsPort {
   getPlanLimits(): Promise<PlanLimitConfig[]>;
   getPlanLimit(plan: SubscriptionPlan): Promise<PlanLimitConfig | null>;
@@ -208,5 +219,6 @@ export interface SettingsPort {
   getSttConfig(): Promise<SttConfig>;
   getMentorConfig(): Promise<MentorConfig>;
   getConversationConfig(): Promise<ConversationConfig>;
+  getQuickLookupConfig(): Promise<QuickLookupConfig>;
   getMotivationConfig(): Promise<MotivationConfig>;
 }

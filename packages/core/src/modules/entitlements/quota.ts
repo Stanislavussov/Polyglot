@@ -33,6 +33,9 @@ export const AI_CALL_WEIGHTS = {
   // only, so a mistaken language spends credits, never one of the day's checks.
   grammarCheckOutOfSet: 2,
   expression: 1,
+  // The extension's quick translation has an allowance of its own, counted by rows. Zero credits:
+  // otherwise an evening of reading would use up the month's normal translations.
+  quickLookup: 0,
 } as const;
 
 export type AiCallType = keyof typeof AI_CALL_WEIGHTS;

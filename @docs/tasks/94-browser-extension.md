@@ -1,0 +1,96 @@
+# Task 94 — Browser extension: quick translation and saving words from any page
+
+**Status:** built on 2026-12-23, merged to `master`; not published in any store · **Date:** 2026-12-23
+
+## Goal
+
+A learner reads a page, selects a word, sees a very short translation at once, and can save the
+word to their Polyglot dictionary without leaving the page. For every browser where it is possible.
+
+## Decided by the owner
+
+- **The first request is not the website's translation.** It is a separate, lighter one: only the
+  translation into the learner's chosen languages. The first, most fitting word, perhaps a synonym.
+- **Very short and cheap,** because one person may translate many words while reading.
+- All browsers that allow it.
+
+## The two steps
+
+| | 1. Look | 2. Save |
+|---|---|---|
+| When | the learner selects a word and asks for it | the learner taps **Save** |
+| What they get | word → one short translation per language, at most one or two synonyms | the word is in the dictionary |
+| Left out | examples, explanations, usage notes, meanings list, etymology, audio | — |
+| Cost | as low as possible | open question 1 |
+
+## Requirements for the light request
+
+- A route and a prompt of its own. The full `POST /api/translate` stays as it is.
+- The answer is a small fixed structure with a hard output limit, not a cut-down full card.
+- Ideas for keeping it cheap, to compare when work starts: answer from the learner's own dictionary
+  or an earlier translation before calling the AI; share answers for the same word and language pair
+  between learners; the cheapest model that is good enough; one call for all languages.
+- Cost and speed are measured before release, against the full translation.
+- It needs its own limit, so that heavy reading neither uses up the learner's normal translations
+  nor runs up an unlimited bill.
+
+## Proposed, not yet confirmed by the owner
+
+- **How it opens:** right-click → "Polyglot", or a keyboard shortcut; a small card appears next to the
+  text. The toolbar button opens a window with a text field, for phones and for pages where an
+  extension may not run. This way the extension does not need permission to read every site.
+- **Sign-in:** "Connect" opens a page on the website, one button there. The extension gets a token of
+  its own that allows only quick translation and saving. The website's session cookie stays closed to
+  it, and the page being read never sees the token.
+- **Browsers:** one code base. One build for Chrome, Edge, Brave, Opera, Vivaldi and Yandex Browser,
+  one for Firefox, one for Safari. Chrome on phones has no extensions.
+- **Stores:** publishing needs the owner's developer accounts. Fees and rules are to be checked then.
+
+## Built as
+
+The suggestions above were taken as they stand; the owner has not confirmed them one by one.
+
+1. **Save** makes the full card, once. It counts as one normal translation.
+2. **Languages:** a foreign word shows only the native language; a word in the native language shows
+   all languages being learned.
+3. **Quick translations a day** (AI answers only; repeated words are free): Free 30, Plus 150,
+   Pro 300. Decided by the owner on 2026-12-23. Changed in `system_settings`, row `quick_lookup`.
+4. **Words and short phrases** up to 60 characters; a sentence is sent to the website.
+5. **Listening** on demand: a speaker beside a word in a language being learned. It follows the plan's
+   pronunciation rule, as on the website. Asked for by the owner on 2026-12-23.
+6. **No triggers in the extension** (the owner, 2026-12-23): it does not prompt the learner by itself,
+   for example to start learning the language of a word they saved.
+
+## Measured
+
+On 2026-12-23, 12 words, the same model (`google/gemini-3.1-flash-lite`):
+
+| | Median time | Cost per 1000 words | Output tokens |
+|---|---:|---:|---:|
+| Quick lookup | 1.2 s | $0.97 | 87 |
+| Full card | 3.5 s | $11.03 | 755 |
+
+At the daily numbers above, a learner who uses up every answer all month costs at most about
+$0.9 (Free), $4.4 (Plus) or $8.8 (Pro).
+
+Rerun: `pnpm --filter @polyglot/translation-benchmark quick-lookup-cost`.
+
+A word that several languages share (Czech "most", German "Gift") was read correctly with the page's
+language given. Typed into the toolbar window there is no such hint, and the language is a guess.
+
+## Left before release
+
+- Try the right-click and the shortcut by hand in Chrome, Firefox and Safari: the automated browser
+  test covered Chromium only, with site access granted instead of `activeTab`.
+- A release note when the extension is available to learners.
+
+## Later: publish so that people can find it
+
+Put aside by the owner on 2026-12-23: **not to be started until the app is finished.**
+
+1. Deploy the website and API first: the published extension talks to them.
+2. Package it: `pnpm --filter @polyglot/extension build` makes a build for each browser in `dist/`;
+   the Chrome one goes to the store as a zip.
+3. Store page: name, description in the interface languages, screenshots, privacy answers.
+4. Publish from the owner's developer account, Chrome Web Store first, then the others.
+5. Only then offer it on the website, where a link to the store can lead somewhere.

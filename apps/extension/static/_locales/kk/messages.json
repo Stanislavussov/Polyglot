@@ -1,0 +1,91 @@
+{
+  "extName": {
+    "message": "Polyglot: сөздерді аудару және сақтау"
+  },
+  "extDescription": {
+    "message": "Кез келген беттен сөзді белгілеп, аудармасын көріңіз және Polyglot сөздігіне сақтаңыз."
+  },
+  "menuTranslate": {
+    "message": "Polyglot арқылы аудару"
+  },
+  "loading": {
+    "message": "Аударылуда…"
+  },
+  "save": {
+    "message": "Сақтау"
+  },
+  "saved": {
+    "message": "Сақталды"
+  },
+  "notSaved": {
+    "message": "Сақталмады"
+  },
+  "close": {
+    "message": "Жабу"
+  },
+  "retry": {
+    "message": "Қайталау"
+  },
+  "connect": {
+    "message": "Қосу"
+  },
+  "connectHint": {
+    "message": "Сөздерді аудару және сақтау үшін Polyglot аккаунтыңызды қосыңыз."
+  },
+  "disconnect": {
+    "message": "Бұл браузерді ажырату"
+  },
+  "inputLabel": {
+    "message": "Сөз немесе қысқа тіркес"
+  },
+  "translate": {
+    "message": "Аудару"
+  },
+  "openSettings": {
+    "message": "Баптауларды ашу"
+  },
+  "seePlans": {
+    "message": "Тарифтерді көру"
+  },
+  "openSite": {
+    "message": "Сайтты ашу"
+  },
+  "errEmpty": {
+    "message": "Алдымен сөзді белгілеңіз."
+  },
+  "errSentence": {
+    "message": "Тым ұзын. Сөзді немесе қысқа тіркесті таңдаңыз."
+  },
+  "errUnknown": {
+    "message": "Аударма табылмады."
+  },
+  "errNoLanguages": {
+    "message": "Алдымен үйреніп жүрген тілдеріңізді таңдаңыз."
+  },
+  "errLimit": {
+    "message": "Бүгінгі жылдам аудармалар таусылды."
+  },
+  "errSaveLimit": {
+    "message": "Бұл сөзді сақтауға аударма қалмады."
+  },
+  "errCannotSave": {
+    "message": "Бұл сөзді сақтау мүмкін емес."
+  },
+  "errGeneral": {
+    "message": "Бірдеңе дұрыс болмады. Қайталап көріңіз."
+  },
+  "listen": {
+    "message": "Тыңдау: $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSpeechLocked": {
+    "message": "Дыбыстау Pro тарифінде қолжетімді"
+  },
+  "errSpeech": {
+    "message": "Сөзді дыбыстау мүмкін болмады. Қайталап көріңіз."
+  }
+}

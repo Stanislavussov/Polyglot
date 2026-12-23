@@ -185,6 +185,7 @@ export function fixtures(long, ui = "en") {
     },
     "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui },
     "GET /settings": settings,
+    "GET /extensions": { items: [{ id: 1, browser: "Chrome", createdAt: "2026-12-01T10:00:00Z", lastUsedAt: "2026-12-20T10:00:00Z" }] },
     "GET /settings/card": { synonyms: true, example: true, hint: false },
     "GET /template": { fields: { synonyms: true, examples: true, alternatives: true, equivalentNote: false, connotationWarning: true }, custom: false },
     "GET /plan": {

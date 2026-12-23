@@ -7,6 +7,7 @@ import type {
   MotivationConfig,
   NotificationDefaults,
   PlanLimitConfig,
+  QuickLookupConfig,
   SettingsPort,
   SrsConfig,
   SttConfig,
@@ -14,7 +15,12 @@ import type {
   TtsConfig,
   VideoVocabularyConfig,
 } from "@polyglot/core";
-import { DEFAULT_CONVERSATION_CONFIG, parseAIGenerationDefaults, parseMotivationConfig } from "@polyglot/core";
+import {
+  DEFAULT_CONVERSATION_CONFIG,
+  DEFAULT_QUICK_LOOKUP_CONFIG,
+  parseAIGenerationDefaults,
+  parseMotivationConfig,
+} from "@polyglot/core";
 import { aiModelRepository } from "./repositories/ai-model.repository.js";
 import { rateLimitPlanRepository } from "./repositories/rate-limit-plan.repository.js";
 import { systemSettingsRepository } from "./repositories/system-settings.repository.js";
@@ -219,6 +225,10 @@ export const settingsAdapter: SettingsPort = {
 
   async getConversationConfig(): Promise<ConversationConfig> {
     return getWithFallback<ConversationConfig>("conversation", DEFAULT_CONVERSATION_CONFIG);
+  },
+
+  async getQuickLookupConfig(): Promise<QuickLookupConfig> {
+    return getWithFallback<QuickLookupConfig>("quick_lookup", DEFAULT_QUICK_LOOKUP_CONFIG);
   },
 
   async getMotivationConfig(): Promise<MotivationConfig> {

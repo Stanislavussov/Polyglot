@@ -1,0 +1,91 @@
+{
+  "extName": {
+    "message": "Polyglot: translate and save words"
+  },
+  "extDescription": {
+    "message": "Select a word on any page, see its translation and save it to your Polyglot dictionary."
+  },
+  "menuTranslate": {
+    "message": "Translate with Polyglot"
+  },
+  "loading": {
+    "message": "Translating…"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "notSaved": {
+    "message": "Not saved"
+  },
+  "close": {
+    "message": "Close"
+  },
+  "retry": {
+    "message": "Try again"
+  },
+  "connect": {
+    "message": "Connect"
+  },
+  "connectHint": {
+    "message": "Connect your Polyglot account to translate and save words."
+  },
+  "disconnect": {
+    "message": "Disconnect this browser"
+  },
+  "inputLabel": {
+    "message": "Word or short phrase"
+  },
+  "translate": {
+    "message": "Translate"
+  },
+  "openSettings": {
+    "message": "Open settings"
+  },
+  "seePlans": {
+    "message": "See plans"
+  },
+  "openSite": {
+    "message": "Open the website"
+  },
+  "errEmpty": {
+    "message": "Select a word first."
+  },
+  "errSentence": {
+    "message": "That is too long. Pick a word or a short phrase."
+  },
+  "errUnknown": {
+    "message": "No translation found for this."
+  },
+  "errNoLanguages": {
+    "message": "Choose the languages you are learning first."
+  },
+  "errLimit": {
+    "message": "You have used all quick translations for today."
+  },
+  "errSaveLimit": {
+    "message": "You have no translations left to save this word."
+  },
+  "errCannotSave": {
+    "message": "This word cannot be saved."
+  },
+  "errGeneral": {
+    "message": "Something went wrong. Please try again."
+  },
+  "listen": {
+    "message": "Listen: $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSpeechLocked": {
+    "message": "Voice-over is part of the Pro plan"
+  },
+  "errSpeech": {
+    "message": "Couldn't play the word. Please try again."
+  }
+}

@@ -1,5 +1,10 @@
 import { createHash, createHmac } from "node:crypto";
-import { articleVocabularyRepository, pushSubscriptionRepository } from "@polyglot/adapter-db";
+import {
+  articleVocabularyRepository,
+  extensionConnectionRepository,
+  pushSubscriptionRepository,
+  quickTranslationRepository,
+} from "@polyglot/adapter-db";
 import type { FastifyInstance } from "fastify";
 import {
   type BotHarness,
@@ -58,7 +63,12 @@ export async function createWebHarness(options: HarnessOptions = {}): Promise<We
     googleClientId: HARNESS_GOOGLE_CLIENT_ID,
   };
   // The same object, not a spread copy: tests swap services on `web.bot.services` after start.
-  const services = Object.assign(bot.services, { pushSubscriptionRepository, articleVocabularyRepository });
+  const services = Object.assign(bot.services, {
+    pushSubscriptionRepository,
+    articleVocabularyRepository,
+    extensionConnectionRepository,
+    quickTranslationRepository,
+  });
   const app = await buildWebApiApp(services, config, { now: () => NOW });
 
   const call: WebHarness["call"] = async (cookie, method, url, payload) => {

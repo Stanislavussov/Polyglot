@@ -14,6 +14,10 @@
       // browser a second version from the lockfile would not find.
       "ignoreDependencies": ["flag-icons", "playwright"]
     },
+    "apps/extension": {
+      "entry": ["src/{background,card,connect,popup}.ts"],
+      "project": ["src/**/*.ts", "scripts/**/*.ts"]
+    },
     "apps/admin-api": {
       "project": ["src/**/*.ts"]
     },

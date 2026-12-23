@@ -1,0 +1,91 @@
+{
+  "extName": {
+    "message": "Polyglot: překlad a ukládání slov"
+  },
+  "extDescription": {
+    "message": "Označte slovo na libovolné stránce, podívejte se na překlad a uložte si ho do slovníku Polyglot."
+  },
+  "menuTranslate": {
+    "message": "Přeložit s Polyglotem"
+  },
+  "loading": {
+    "message": "Překládám…"
+  },
+  "save": {
+    "message": "Uložit"
+  },
+  "saved": {
+    "message": "Uloženo"
+  },
+  "notSaved": {
+    "message": "Neuloženo"
+  },
+  "close": {
+    "message": "Zavřít"
+  },
+  "retry": {
+    "message": "Zkusit znovu"
+  },
+  "connect": {
+    "message": "Připojit"
+  },
+  "connectHint": {
+    "message": "Připojte svůj účet Polyglot a překládejte a ukládejte slova."
+  },
+  "disconnect": {
+    "message": "Odpojit tento prohlížeč"
+  },
+  "inputLabel": {
+    "message": "Slovo nebo krátká fráze"
+  },
+  "translate": {
+    "message": "Přeložit"
+  },
+  "openSettings": {
+    "message": "Otevřít nastavení"
+  },
+  "seePlans": {
+    "message": "Zobrazit tarify"
+  },
+  "openSite": {
+    "message": "Otevřít web"
+  },
+  "errEmpty": {
+    "message": "Nejdřív označte slovo."
+  },
+  "errSentence": {
+    "message": "To je příliš dlouhé. Vyberte slovo nebo krátkou frázi."
+  },
+  "errUnknown": {
+    "message": "Překlad nebyl nalezen."
+  },
+  "errNoLanguages": {
+    "message": "Nejdřív si vyberte jazyky, které se učíte."
+  },
+  "errLimit": {
+    "message": "Dnešní rychlé překlady jste už vyčerpali."
+  },
+  "errSaveLimit": {
+    "message": "Nezbývají vám překlady na uložení tohoto slova."
+  },
+  "errCannotSave": {
+    "message": "Toto slovo nelze uložit."
+  },
+  "errGeneral": {
+    "message": "Něco se pokazilo. Zkuste to prosím znovu."
+  },
+  "listen": {
+    "message": "Poslechnout: $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSpeechLocked": {
+    "message": "Hlasový přednes je součástí tarifu Pro"
+  },
+  "errSpeech": {
+    "message": "Slovo se nepodařilo přehrát. Zkuste to znovu."
+  }
+}

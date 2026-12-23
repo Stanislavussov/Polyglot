@@ -1,0 +1,214 @@
+/**
+ * Spec — the browser extension over the real app and database (Task 94).
+ *
+ * 1. Connecting: a signed-in learner's code + the extension's verifier give a token. The token opens
+ *    the extension's routes only; the website's cookie does not open them; any origin may call.
+ * 2. Disconnecting on the website cuts that browser off at once; another learner cannot do it.
+ * 3. A lookup shows the word and saves nothing. A second learner gets the same answer without an AI
+ *    call. It uses up no normal translations.
+ * 4. Save makes the full card, once, in the default dictionary, and the next lookup knows it is there.
+ *    It counts as one normal translation and is refused when those have run out.
+ * 5. The word can be heard on demand, by the plan's rule for pronunciation, and only a word we showed
+ *    this learner: no free text, no one else's token.
+ */
+import { createHash, randomBytes } from "node:crypto";
+import { settingsAdapter, translationRequestRepository, userRepository } from "@polyglot/adapter-db";
+import { type AIPort, DEFAULT_QUICK_LOOKUP_CONFIG, SettingsService } from "@polyglot/core";
+import { describe, expect, it, vi } from "vitest";
+import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
+import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
+import { deterministicTranslateAi } from "../../bot/src/test-helpers/integration/translate-ai-mock.js";
+import { createWebHarness, type WebHarness } from "./test-helpers/web-harness.js";
+
+const real = new SettingsService(settingsAdapter);
+
+/** The full card's mock plus the lookup's own answer; `lookups` counts only the latter. */
+function countingAi() {
+  const full = deterministicTranslateAi();
+  const calls = { lookups: 0 };
+  const generateObject: AIPort["generateObject"] = async (prompt, schema, model, options) => {
+    const parsed = schema.safeParse({
+      fits: true,
+      textLang: "cs",
+      real: true,
+      lookups: [{ lang: "en", word: "hello", syn: ["hi"] }],
+    });
+    if (!parsed.success) return full.generateObject!(prompt, schema, model, options);
+    calls.lookups++;
+    return parsed.data;
+  };
+  return { ai: { ...full, generateObject }, calls };
+}
+
+async function learner(web: WebHarness) {
+  const telegramId = uniqueTelegramId();
+  const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "en", learningLangs: ["cs"] });
+  const { cookie } = await web.login(telegramId);
+  return { userId, cookie };
+}
+
+async function post(web: WebHarness, path: string, payload: object, headers: Record<string, string> = {}) {
+  const res = await web.app.inject({
+    method: "POST",
+    url: `/api/ext/${path}`,
+    headers: { origin: "chrome-extension://abc", ...headers },
+    payload,
+  });
+  return { status: res.statusCode, headers: res.headers, body: res.body ? res.json() : null };
+}
+
+async function connect(web: WebHarness, cookie: string): Promise<{ authorization: string }> {
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const issued = await web.call(cookie, "POST", "/api/extensions/code", { challenge });
+  const { code } = issued.body as { code: string };
+  const res = await post(web, "token", { code, verifier, browser: "Chrome" });
+  expect(res.status).toBe(200);
+  return { authorization: `Bearer ${res.body.token}` };
+}
+
+/** A word no other run has shared yet. */
+const freshWord = () => `slovo${[...randomBytes(8)].map((byte) => String.fromCharCode(97 + (byte % 26))).join("")}`;
+
+describe("browser extension", () => {
+  it("gives a token that opens the extension's routes and nothing else", async () => {
+    const web = await createWebHarness({ ai: countingAi().ai });
+    const { cookie } = await learner(web);
+    const auth = await connect(web, cookie);
+
+    const looked = await post(web, "lookup", { text: freshWord(), pageLang: "cs" }, auth);
+    expect(looked.status).toBe(200);
+    expect(looked.headers["access-control-allow-origin"]).toBe("*");
+
+    const elsewhere = await web.app.inject({ method: "GET", url: "/api/settings", headers: auth });
+    expect(elsewhere.statusCode).toBe(401);
+    expect((await post(web, "lookup", { text: "ahoj" }, { cookie })).status).toBe(401);
+    expect((await post(web, "lookup", { text: "ahoj" })).status).toBe(401);
+    expect((await post(web, "token", { code: "x", verifier: "v".repeat(43), browser: "Chrome" })).status).toBe(400);
+
+    const preflight = await web.app.inject({ method: "OPTIONS", url: "/api/ext/lookup" });
+    expect(preflight.statusCode).toBe(204);
+    expect(preflight.headers["access-control-allow-headers"]).toContain("authorization");
+  });
+
+  it("is cut off from the website, by its own learner only", async () => {
+    const web = await createWebHarness({ ai: countingAi().ai });
+    const owner = await learner(web);
+    const other = await learner(web);
+    const auth = await connect(web, owner.cookie);
+
+    const listed = (await web.call(owner.cookie, "GET", "/api/extensions")).body as {
+      items: { id: number; browser: string }[];
+    };
+    expect(listed.items).toMatchObject([{ browser: "Chrome" }]);
+    const path = `/api/extensions/${listed.items[0]?.id}`;
+    expect((await web.call(other.cookie, "DELETE", path)).status).toBe(404);
+    expect((await post(web, "lookup", { text: freshWord() }, auth)).status).toBe(200);
+
+    expect((await web.call(owner.cookie, "DELETE", path)).status).toBe(204);
+    expect((await post(web, "lookup", { text: "ahoj" }, auth)).status).toBe(401);
+  });
+
+  it("can disconnect itself", async () => {
+    const web = await createWebHarness();
+    const { cookie } = await learner(web);
+    const auth = await connect(web, cookie);
+    expect((await post(web, "disconnect", {}, auth)).status).toBe(204);
+    expect((await web.call(cookie, "GET", "/api/extensions")).body).toEqual({ items: [] });
+  });
+
+  it("looks a word up without saving it, shares the answer, and spends no normal translations", async () => {
+    const { ai, calls } = countingAi();
+    const web = await createWebHarness({ ai });
+    const first = await learner(web);
+    const second = await learner(web);
+    const text = freshWord();
+
+    const looked = await post(web, "lookup", { text, pageLang: "cs" }, await connect(web, first.cookie));
+    expect(looked.body).toEqual({
+      text,
+      sourceLang: "cs",
+      translations: [{ lang: "en", text: "hello", synonyms: ["hi"] }],
+      savedEntryId: null,
+      canSave: true,
+      audio: { access: expect.any(String), tokens: { cs: expect.any(String) } },
+    });
+    const again = await post(web, "lookup", { text, pageLang: "cs" }, await connect(web, second.cookie));
+    expect(again.body).toMatchObject({ text, translations: looked.body.translations });
+    expect(calls.lookups).toBe(1);
+
+    expect(await web.bot.services.vocabularyRepository.countByUser(first.userId)).toBe(0);
+    expect(await translationRequestRepository.getUserCreditsInWindow(first.userId, new Date(0))).toBe(0);
+  });
+
+  it("speaks the word it showed, to that learner and on their plan only", async () => {
+    const generateSpeech = vi.fn().mockResolvedValue({ bytes: new Uint8Array([1, 2, 3]), generationId: null });
+    const web = await createWebHarness({ ai: { ...countingAi().ai, generateSpeech } });
+    const heard = async (plan: string) => {
+      const { cookie, userId } = await learner(web);
+      await userRepository.updateSubscriptionPlan(userId, plan);
+      const auth = await connect(web, cookie);
+      const text = freshWord();
+      const { audio } = (await post(web, "lookup", { text, pageLang: "cs" }, auth)).body;
+      const play = (headers: Record<string, string>, token: string = audio.tokens.cs) =>
+        web.app.inject({ method: "POST", url: "/api/ext/speak", headers, payload: { token } });
+      return { auth, text, audio, play };
+    };
+
+    const pro = await heard("pro");
+    expect(pro.audio.access).toBe("ok");
+    const played = await pro.play(pro.auth);
+    expect(played.statusCode).toBe(200);
+    expect([...played.rawPayload]).toEqual([1, 2, 3]);
+    expect(generateSpeech).toHaveBeenCalledWith(expect.objectContaining({ text: pro.text }));
+    expect((await pro.play(pro.auth, `${pro.audio.tokens.cs}x`)).statusCode).toBe(400);
+
+    const free = await heard("free");
+    expect(free.audio.access).toBe("locked");
+    expect((await free.play(free.auth)).statusCode).toBe(403);
+    expect((await pro.play(free.auth)).statusCode).toBe(400);
+    expect(generateSpeech).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops at the daily allowance", async () => {
+    const getQuickLookupConfig = async () => ({ ...DEFAULT_QUICK_LOOKUP_CONFIG, dailyByPlan: { free: 1 } });
+    const web = await createWebHarness({ ai: countingAi().ai, settings: { getQuickLookupConfig } });
+    const auth = await connect(web, (await learner(web)).cookie);
+    expect((await post(web, "lookup", { text: freshWord(), pageLang: "cs" }, auth)).status).toBe(200);
+    expect(await post(web, "lookup", { text: freshWord(), pageLang: "cs" }, auth)).toMatchObject({
+      status: 429,
+      body: { code: "limit", limit: 1 },
+    });
+  });
+
+  it("saves the full card once, as one normal translation, and knows it next time", async () => {
+    const web = await createWebHarness({ ai: countingAi().ai });
+    const { cookie, userId } = await learner(web);
+    const auth = await connect(web, cookie);
+    const text = freshWord();
+
+    const saved = await post(web, "save", { text, sourceLang: "cs" }, auth);
+    expect(saved.status).toBe(200);
+    const again = await post(web, "save", { text, sourceLang: "cs" }, auth);
+    expect(again.body).toEqual(saved.body);
+
+    const { entryId } = saved.body as { entryId: number };
+    expect(await web.bot.services.vocabularyRepository.countByUser(userId)).toBe(1);
+    expect(await web.bot.services.vocabularyDictionaryRepository.entryBelongsToDefault(userId, entryId)).toBe(true);
+    expect(await translationRequestRepository.getUserCreditsInWindow(userId, new Date(0))).toBe(1);
+    expect((await post(web, "lookup", { text, pageLang: "cs" }, auth)).body).toMatchObject({ savedEntryId: entryId });
+  });
+
+  it("refuses to save when the normal translations have run out", async () => {
+    const getPlanLimit: SettingsService["getPlanLimit"] = async (plan) => {
+      const config = await real.getPlanLimit(plan);
+      return config ? { ...config, translationLimit: 0 } : null;
+    };
+    const web = await createWebHarness({ ai: countingAi().ai, settings: { getPlanLimit } });
+    const auth = await connect(web, (await learner(web)).cookie);
+    expect(await post(web, "save", { text: freshWord(), sourceLang: "cs" }, auth)).toMatchObject({
+      status: 429,
+      body: { code: "limit", reason: "plan" },
+    });
+  });
+});
