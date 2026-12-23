@@ -14,7 +14,7 @@
 import { describe, expect, it } from "vitest";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
 import { getSupportedLangs } from "../i18n/i18n.js";
-import { lookAlike, sameMeaning } from "./options.js";
+import { type FeedWord, lookAlike, sameMeaning, withOptions } from "./options.js";
 import { FEED_ALL_LANGUAGES, FEED_ITEMS_PER_GAME, startWordFeed, type WordFeedDeps } from "./service.js";
 import type { FeedSession } from "./session.js";
 
@@ -203,5 +203,33 @@ describe("startWordFeed", () => {
 
   it("has no game for a learner with no language to play in", async () => {
     expect(await startWordFeed(learner([]), 7, NOW)).toBeNull();
+  });
+});
+
+describe("orders and phrases", () => {
+  it("asks without stress marks and never with a text too long to read whole", async () => {
+    const long = "очень длинное объяснение, которое не поместится над игрой целиком";
+    const due = [card(1, "frontend", "фронте\u0301нд"), card(2, "Baum", long)];
+    const game = await startWordFeed(learner(["de"], { due }), 7, NOW);
+    expect(game?.items.find((item) => item.entryId === 1)?.clue).toBe("фронтенд");
+    expect(game?.items.some((item) => item.entryId === 2)).toBe(false);
+  });
+
+  it("lays phrases beside a phrase and words beside a word while there are enough of them", () => {
+    const word = (answer: string, i: number): FeedWord => ({
+      entryId: i,
+      answer,
+      clue: `смысл ${i}`,
+      lang: "en",
+      due: true,
+    });
+    const others = ["table", "good morning", "window", "to throw", "red wine"].map((text, i) => word(text, i + 1));
+    const texts = (answer: string) =>
+      withOptions(word(answer, 0), [], others, () => 0.5)
+        ?.options.map((option) => option.text)
+        .sort();
+    expect(texts("frontend circles")).toEqual(["frontend circles", "good morning", "red wine"]);
+    expect(texts("molded")).not.toContain("good morning");
+    expect(texts("molded")).not.toContain("red wine");
   });
 });

@@ -65,7 +65,10 @@ function otherRightAnswers(cards: readonly SrsDueVocabularyCard[]): Map<number, 
   return found;
 }
 
-/** A longer meaning is an explanation, not a word the monster can ask for. */
+/** A stress mark helps with a word being learned; in the learner's own language it only gets in the way. */
+const withoutStress = (text: string): string => text.replace(/(?<=\p{Script=Cyrillic})\u0301/gu, "");
+
+/** A longer meaning is an explanation, not a word the monster can ask for; it would not be read in time either. */
 const MAX_CLUE_LETTERS = 48;
 
 /**
@@ -78,11 +81,14 @@ function nativeClues(
   codeOf: (id: number) => string | undefined,
 ): Map<number, string> {
   const clues = new Map<number, string>();
-  for (const { entryId, nativeMeaning } of cards)
-    if (nativeMeaning?.trim() && nativeMeaning.length <= MAX_CLUE_LETTERS) clues.set(entryId, nativeMeaning.trim());
+  const add = (entryId: number, text: string | null | undefined): void => {
+    const clue = withoutStress(text?.trim() ?? "");
+    if (clue && Array.from(clue).length <= MAX_CLUE_LETTERS) clues.set(entryId, clue);
+  };
+  for (const { entryId, nativeMeaning } of cards) add(entryId, nativeMeaning);
   for (const card of cards) {
-    if (codeOf(card.targetLangId) === nativeLang) clues.set(card.entryId, card.text);
-    if (codeOf(card.sourceLangId) === nativeLang) clues.set(card.entryId, card.original);
+    if (codeOf(card.targetLangId) === nativeLang) add(card.entryId, card.text);
+    if (codeOf(card.sourceLangId) === nativeLang) add(card.entryId, card.original);
   }
   return clues;
 }

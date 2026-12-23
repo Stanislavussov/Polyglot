@@ -52,6 +52,15 @@ export function lookAlike(a: string, b: string): boolean {
   return short.size > 0 && [...short].every((word) => long.has(word));
 }
 
+/** "the table" and "to throw" are one word each to a learner. */
+const LEADS = new Set(
+  "to a an the der die das ein eine le la les un une el los las una il lo gli i o os as um uma".split(" "),
+);
+const isPhrase = (text: string): boolean => {
+  const words = normal(text).split(/\s+/);
+  return words.length > (LEADS.has(words[0] ?? "") ? 2 : 1);
+};
+
 export type FeedWord = Omit<FeedItem, "options" | "right">;
 
 /**
@@ -81,7 +90,11 @@ export function withOptions(
     rng,
   );
   if (twin) add(twin);
-  for (const other of shuffled([...others], rng)) {
+  // One phrase among single words gives itself away, so sweets of the same kind go first.
+  const phrase = isPhrase(word.answer);
+  const mixed = shuffled([...others], rng);
+  const alike = mixed.filter((other) => isPhrase(other.answer) === phrase);
+  for (const other of [...alike, ...mixed.filter((other) => !alike.includes(other))]) {
     if (other.lang !== word.lang || sameMeaning(other.clue, word.clue)) continue;
     add({ text: other.answer, meaning: other.clue, lang: other.lang });
   }
