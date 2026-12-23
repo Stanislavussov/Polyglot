@@ -1,10 +1,13 @@
 import { defineConfig } from "astro/config";
+import vue from "@astrojs/vue";
 
 // Public marketing site for polyglot.monster — fully static output,
 // served by nginx from `dist/` (see deploy/Dockerfile.landing).
 // Tailwind 3 runs through postcss.config.mjs: @astrojs/tailwind stopped at astro 5.
 export default defineConfig({
   output: "static",
+  // Only renders the web app's monster and icons at build time; no Vue reaches the browser.
+  integrations: [vue()],
   // astro 7 defaults to "jsx", which drops whitespace between inline elements.
   compressHTML: true,
   // Vite 8's default CSS target rewrites breakpoints into `(width>=640px)` range

@@ -11,6 +11,7 @@ COPY apps/bot/package.json apps/bot/
 COPY apps/admin-api/package.json apps/admin-api/
 COPY apps/admin/package.json apps/admin/
 COPY apps/landing/package.json apps/landing/
+COPY apps/web/package.json apps/web/
 COPY apps/translation-benchmark/package.json apps/translation-benchmark/
 COPY apps/voice-benchmark/package.json apps/voice-benchmark/
 COPY apps/extension/package.json apps/extension/
@@ -33,6 +34,9 @@ FROM deps AS build
 
 COPY tsconfig.json ./
 COPY apps/landing/ apps/landing/
+# The landing is drawn with the web app's palette, component classes and monster.
+COPY apps/web/tailwind.config.ts apps/web/
+COPY apps/web/src/ apps/web/src/
 
 RUN pnpm --filter @polyglot/landing exec astro build
 

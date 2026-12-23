@@ -1,392 +1,187 @@
 ---
-import "../styles/global.css";
-
-// Single source of truth for the bot link.
-const TELEGRAM_URL = "https://t.me/polyglot_lang_ai_bot";
+import { MessageSquareQuote, MonitorPlay, Newspaper, WandSparkles } from "lucide-vue-next";
+import MonsterThinking from "../../../web/src/components/MonsterThinking.vue";
+import BigMonster from "../components/BigMonster.astro";
+import Card from "../components/Card.astro";
+import Flag from "../components/Flag.astro";
+import HeroCard from "../components/HeroCard.astro";
+import ShapeIcon from "../components/ShapeIcon.astro";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { SITE_URL, TELEGRAM_URL, WEB_APP_URL } from "../links";
 
 const steps = [
-  {
-    n: "1",
-    title: "Send a phrase",
-    desc: "Type or paste any word, idiom, or sentence — even a tricky one like “schadenfreude.”",
-  },
-  {
-    n: "2",
-    title: "Get rich cards",
-    desc: "Polyglot Monster returns translations, examples, and context across the languages you study.",
-  },
-  {
-    n: "3",
-    title: "Save and review",
-    desc: "Keep the cards that matter in your personal dictionary and revisit them until they stick.",
-  },
-];
+  { mood: "search", hue: "blue", title: "Ask about any word", text: "A word, an idiom, a whole sentence. The monster digs up what it means and when people really say it." },
+  { mood: "run", hue: "yellow", title: "Keep the ones you need", text: "One tap and the word runs to your dictionary, together with its synonyms and examples." },
+  { mood: "bike", hue: "green", title: "Meet them again", text: "Saved words come round for review. The ones you find hard come round more often." },
+] as const;
 
-const features = [
-  {
-    title: "All your languages at once",
-    desc: "Send one word and get it back in every language you study — no switching between separate tools.",
-    color: "#2E9E86",
-    shape: "circle",
-  },
-  {
-    title: "Register & CEFR on every card",
-    desc: "See whether a word is slang, formal, or neutral, plus its CEFR level — so you know when to use it.",
-    color: "#F26B4E",
-    shape: "diamond",
-  },
-  {
-    title: "Context, examples & synonyms",
-    desc: "Transcription, real example sentences, and synonyms turn a translation into actual understanding.",
-    color: "#E0A33A",
-    shadow: "rgba(224,163,58,0.32)",
-    shape: "stack",
-  },
-  {
-    title: "Personal dictionary",
-    desc: "Save any word with a single tap and build a vocabulary that travels with you across every chat.",
-    color: "#6FA8D6",
-    shape: "ring",
-  },
-  {
-    title: "Words from YouTube",
-    desc: "Paste a YouTube link and the bot pulls the most useful words from the transcript into study cards.",
-    color: "#D0708A",
-    shape: "play",
-  },
-  {
-    title: "Flash-card review & reminders",
-    desc: "Review saved words at your own pace, with daily reminders that bring them back before you forget.",
-    color: "#9B8BD0",
-    shape: "pill",
-  },
-];
+const sources = [
+  { icon: MonitorPlay, lobes: 8, hue: "red", title: "Videos", text: "Paste a YouTube link and learn the phrases from it." },
+  { icon: Newspaper, lobes: 4, hue: "blue", title: "Articles", text: "Take the useful words from anything you read online." },
+  { icon: WandSparkles, lobes: 12, hue: "violet", title: "Word picks", text: "Name a topic and get fresh words for it." },
+  { icon: MessageSquareQuote, lobes: 6, hue: "yellow", title: "Expressions", text: "Idioms and sayings native speakers use." },
+] as const;
 
-const useCases = [
-  { tag: "Travel", title: "Travel phrases", desc: "Order, ask, and get around in a new city with phrases that sound natural.", color: "#7FD3BF" },
-  { tag: "Work", title: "Work vocabulary", desc: "Master the terms your job runs on, in every language your team speaks.", color: "#F2A98E" },
-  { tag: "Life", title: "Relocation life", desc: "Handle paperwork, leases, and doctors after a move abroad.", color: "#F0CE84" },
-  { tag: "Study", title: "Exam prep", desc: "Build the focused vocabulary lists that carry you through language exams.", color: "#A9CBEA" },
-  { tag: "Watch", title: "Video vocabulary", desc: "Turn words from films and YouTube videos into cards you actually remember.", color: "#C5B8E8" },
-];
-
-const cards = [
-  { lang: "EN", text: "Hippocratic oath", fg: "#1F8A74", bg: "#DCEFE8", pos: "top-[3%] right-[1%]", anim: "animate-f1", z: "z-[6]" },
-  { lang: "RU", text: "клятва Гиппократа", fg: "#B6502F", bg: "#FAE0D6", pos: "top-[31%] right-[9%]", anim: "animate-f2", z: "z-[7]" },
-  { lang: "ES", text: "juramento hipocrático", fg: "#9A6B14", bg: "#F6E8C8", pos: "top-[59%] right-[2%]", anim: "animate-f3", z: "z-[6]" },
-];
-
-// How the bot personalizes each answer with AI — three pillars of the learning flow.
-const aiPillars = [
-  {
-    title: "Tuned to your level",
-    desc: "Every card is graded to your CEFR level, so explanations and examples land exactly where you are — never too basic, never over your head.",
-  },
-  {
-    title: "Shaped around your goals",
-    desc: "The AI knows which languages you study and why — travel, work, or exams — and builds each answer around the words that move you forward.",
-  },
-  {
-    title: "A flow that learns with you",
-    desc: "Reviews, reminders, and new words adapt to your pace and the things you keep forgetting, so your study plan reshapes itself as you improve.",
-  },
-];
-
-// The 11 languages the bot fully supports — flags & native names mirror the DB language registry.
 const languages = [
-  { flag: "🇬🇧", name: "English", native: "English" },
-  { flag: "🇷🇺", name: "Russian", native: "Русский" },
-  { flag: "🇨🇿", name: "Czech", native: "Čeština" },
-  { flag: "🇩🇪", name: "German", native: "Deutsch" },
-  { flag: "🇫🇷", name: "French", native: "Français" },
-  { flag: "🇪🇸", name: "Spanish", native: "Español" },
-  { flag: "🇮🇹", name: "Italian", native: "Italiano" },
-  { flag: "🇵🇹", name: "Portuguese", native: "Português" },
-  { flag: "🇺🇦", name: "Ukrainian", native: "Українська" },
-  { flag: "🇵🇱", name: "Polish", native: "Polski" },
-  { flag: "🇰🇿", name: "Kazakh", native: "Қазақша" },
+  { country: "gb", code: "en", name: "English", native: "English", monster: "monster" },
+  { country: "ru", code: "ru", name: "Russian", native: "Русский", monster: "монстр" },
+  { country: "cz", code: "cs", name: "Czech", native: "Čeština", monster: "příšera" },
+  { country: "de", code: "de", name: "German", native: "Deutsch", monster: "Monster" },
+  { country: "fr", code: "fr", name: "French", native: "Français", monster: "monstre" },
+  { country: "es", code: "es", name: "Spanish", native: "Español", monster: "monstruo" },
+  { country: "it", code: "it", name: "Italian", native: "Italiano", monster: "mostro" },
+  { country: "pt", code: "pt", name: "Portuguese", native: "Português", monster: "monstro" },
+  { country: "ua", code: "uk", name: "Ukrainian", native: "Українська", monster: "монстр" },
+  { country: "pl", code: "pl", name: "Polish", native: "Polski", monster: "potwór" },
+  { country: "kz", code: "kk", name: "Kazakh", native: "Қазақша", monster: "құбыжық" },
 ];
 
-const SITE_URL = "https://polyglot.monster/";
+const description =
+  "Send a word and get it back in every language you are learning, on one card. Save it, review it, remember it. Eleven languages, in any browser. Free to start.";
+
+const structuredData = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Polyglot Monster",
+  applicationCategory: "EducationalApplication",
+  operatingSystem: "Web",
+  url: SITE_URL,
+  description,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  inLanguage: languages.map((language) => language.name),
+});
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/png" href="/images/logo.png" />
-    <title>Polyglot Monster — Learn a phrase once. Remember it everywhere.</title>
-    <meta
-      name="description"
-      content="Send any phrase to Polyglot Monster's AI on Telegram and get translations, examples, context, and review cards tailored to your level in 11 languages: English, Russian, Czech, German, French, Spanish, Italian, Portuguese, Ukrainian, Polish, and Kazakh."
-    />
-    <meta name="robots" content="index, follow" />
-    <meta name="keywords" content="AI language learning, Telegram bot, translation, flashcards, vocabulary, CEFR, English, Russian, Czech, German, French, Spanish, Italian, Portuguese, Ukrainian, Polish, Kazakh" />
-    <link rel="canonical" href={SITE_URL} />
-    <meta property="og:title" content="Polyglot Monster — AI language buddy" />
-    <meta property="og:description" content="Learn a phrase once. Remember it everywhere. AI-tailored translations and review cards in 11 languages, right inside Telegram." />
-    <meta property="og:url" content={SITE_URL} />
-    <meta property="og:image" content="https://polyglot.monster/images/polyglot-woman.png" />
-    <meta property="og:image:alt" content="A learner reviewing language cards with the Polyglot Monster mascot" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Polyglot Monster" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Polyglot Monster — AI language buddy" />
-    <meta name="twitter:description" content="AI-tailored translations and review cards in 11 languages, right inside Telegram." />
-    <meta name="twitter:image" content="https://polyglot.monster/images/polyglot-woman.png" />
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        name: "Polyglot Monster",
-        applicationCategory: "EducationalApplication",
-        operatingSystem: "Telegram",
-        url: SITE_URL,
-        description:
-          "An AI-powered Telegram language buddy that turns any word or phrase into translations, context, examples, and review cards tailored to your level across 11 languages.",
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-        inLanguage: languages.map((l) => l.name),
-      })}
-    />
-  </head>
+<SiteLayout title="Polyglot Monster: learn a phrase once, remember it everywhere" description={description}>
+  <script is:inline slot="head" type="application/ld+json" set:html={structuredData} />
 
-  <body class="font-sans text-ink antialiased leading-relaxed overflow-x-hidden min-h-screen">
-    <!-- NAV -->
-    <header class="sticky top-0 z-40 backdrop-blur-md bg-paper/85 border-b border-ink/[0.07]">
-      <div class="w-full max-w-[1140px] mx-auto px-[clamp(18px,4vw,40px)] py-3.5 flex items-center justify-between gap-3.5">
-        <a href={TELEGRAM_URL} class="flex items-center gap-[11px] no-underline text-ink">
-          <span class="w-10 h-10 flex items-center justify-center shrink-0">
-            <img src="/images/logo.png" alt="Polyglot Monster" class="w-full h-full object-contain" />
-          </span>
-          <span class="font-display font-bold text-[1.08rem] tracking-[-0.01em] whitespace-nowrap">Polyglot&nbsp;Monster</span>
-        </a>
-        <a href={TELEGRAM_URL} class="inline-flex items-center gap-2 bg-ink text-paper font-semibold text-[0.95rem] px-[18px] py-[11px] rounded-xl no-underline transition-colors hover:bg-[#3a3025]">
-          Try in Telegram <span class="text-[1.05em]">→</span>
-        </a>
-      </div>
-    </header>
-
-    <!-- HERO -->
-    <section class="relative">
-      <div class="relative w-full max-w-[1140px] mx-auto px-[clamp(18px,4vw,40px)] pt-[clamp(28px,5vw,64px)] pb-[clamp(40px,6vw,80px)] grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 items-center">
-        <!-- text -->
-        <div class="min-w-0">
-          <span class="inline-flex items-center gap-2 bg-[#DCEFE8] text-teal-deep font-bold text-[0.8rem] tracking-[0.02em] pl-2.5 pr-[13px] py-[7px] rounded-full border border-teal/[0.22]">
-            <span class="w-[7px] h-[7px] rounded-full bg-teal shadow-[0_0_0_4px_rgba(46,158,134,0.18)]"></span>AI-powered language buddy
-          </span>
-          <h1 class="font-display font-extrabold text-[clamp(2.4rem,7vw,4rem)] leading-[1.02] tracking-[-0.03em] mt-[18px]">
-            Learn a phrase once.<br /><span class="text-teal">Remember it everywhere.</span>
-          </h1>
-          <p class="text-[clamp(1.02rem,2.4vw,1.22rem)] text-ink-soft max-w-[36ch] mt-[18px] [text-wrap:pretty]">
-            Send any word or phrase — even slang like “spill the tea” — and Polyglot Monster's AI tailors
-            translations, examples, context, and review cards to your level and the languages you're learning.
-          </p>
-          <div class="flex flex-wrap gap-3 mt-7">
-            <a href={TELEGRAM_URL} class="inline-flex items-center whitespace-nowrap gap-[9px] bg-coral text-white font-bold text-[1.05rem] px-[26px] py-[15px] rounded-[14px] no-underline shadow-[0_12px_26px_-10px_rgba(242,107,78,0.75)] transition-all hover:bg-coral-deep hover:-translate-y-0.5">
-              Try in Telegram <span class="text-[1.1em]">→</span>
-            </a>
-            <a href="#how" class="inline-flex items-center gap-2 text-ink font-semibold text-[1.02rem] px-5 py-[15px] rounded-[14px] no-underline border border-[#D9CBB2] bg-cream transition-colors hover:bg-paper">
-              See how it works
-            </a>
-          </div>
-          <p class="text-[0.86rem] text-ink-faint mt-[18px] flex items-center gap-2 flex-wrap">
-            <span>Free to start</span><span class="opacity-40">•</span><span>Lives right inside Telegram</span>
-          </p>
-        </div>
-
-        <!-- scene -->
-        <div class="min-w-0 flex justify-center">
-          <div class="relative w-full max-w-[440px] aspect-[5/6]">
-            <div class="absolute inset-0 rounded-[30px] overflow-hidden border border-ink/[0.08] shadow-[0_30px_60px_-28px_rgba(35,29,22,0.45),inset_0_2px_0_rgba(255,255,255,0.6)] bg-[#cdbfa8]">
-              <img src="/images/polyglot-woman.png" alt="Learner reviewing language cards in a cafe" class="w-full h-full object-cover object-[39%_36%]" />
-            </div>
-
-            {
-              cards.map((c) => (
-                <div class={`absolute ${c.pos} w-[min(58%,184px)] bg-[#FFFDF8] rounded-[15px] px-[13px] py-[11px] shadow-[0_16px_30px_-14px_rgba(35,29,22,0.5)] border border-ink/[0.06] ${c.anim} ${c.z}`}>
-                  <span class="inline-block text-[0.66rem] font-bold tracking-[0.08em] px-2 py-[3px] rounded-md" style={`color:${c.fg};background:${c.bg}`}>
-                    {c.lang}
-                  </span>
-                  <div class="font-display font-bold text-base mt-[7px] text-ink">{c.text}</div>
-                </div>
-              ))
-            }
-
-            <img
-              src="/images/polyglot-monster.png"
-              alt="Polyglot Monster sorting language cards"
-              class="absolute left-[-17%] bottom-[-15%] w-[76%] max-w-[330px] animate-bob z-[9] [filter:drop-shadow(0_20px_26px_rgba(35,29,22,0.36))]"
-            />
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- HOW IT WORKS -->
-    <section id="how" class="bg-cream border-y border-ink/[0.06]">
-      <div class="w-full max-w-[1140px] mx-auto px-[clamp(18px,4vw,40px)] py-[clamp(56px,8vw,104px)]">
-        <span class="uppercase tracking-[0.16em] text-[0.78rem] font-bold text-teal">How it works</span>
-        <h2 class="font-display font-extrabold text-[clamp(1.9rem,4.6vw,2.9rem)] tracking-[-0.025em] leading-[1.05] mt-3 max-w-[18ch]">
-          One phrase in. A whole study deck out.
-        </h2>
-        <div class="grid gap-[18px] mt-[clamp(34px,5vw,52px)] [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
-          {
-            steps.map((step) => (
-              <div class="bg-paper border border-ink/[0.08] rounded-[20px] px-6 pt-[26px] pb-7">
-                <span class="flex items-center justify-center w-[42px] h-[42px] rounded-xl bg-teal text-white font-display font-bold text-[1.15rem]">
-                  {step.n}
-                </span>
-                <h3 class="font-display font-bold text-[1.28rem] tracking-[-0.01em] mt-[18px] mb-2">{step.title}</h3>
-                <p class="text-ink-soft text-base m-0 [text-wrap:pretty]">{step.desc}</p>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
-    <!-- FEATURES -->
-    <section class="w-full max-w-[1140px] mx-auto px-[clamp(18px,4vw,40px)] py-[clamp(56px,8vw,104px)]">
-      <div class="max-w-[34ch]">
-        <span class="uppercase tracking-[0.16em] text-[0.78rem] font-bold text-coral">Features</span>
-        <h2 class="font-display font-extrabold text-[clamp(1.9rem,4.6vw,2.9rem)] tracking-[-0.025em] leading-[1.05] mt-3">
-          Everything a phrase needs to actually stick.
-        </h2>
-      </div>
-      <div class="grid gap-4 mt-[clamp(34px,5vw,52px)] grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        {
-          features.map((f) => (
-            <article class="bg-cream border border-ink/[0.08] rounded-[18px] px-[22px] py-6 transition-all hover:-translate-y-[3px] hover:border-teal/40">
-              {f.shape === "circle" && <span class="block w-8 h-8 rounded-full mb-[18px] mt-0.5" style={`background:${f.color}`} />}
-              {f.shape === "diamond" && <span class="block w-7 h-7 rounded-[7px] rotate-45 mt-[7px] mb-[23px] ml-[3px]" style={`background:${f.color}`} />}
-              {f.shape === "stack" && <span class="block w-7 h-7 rounded-lg mb-5 mt-0.5" style={`background:${f.color};box-shadow:7px 7px 0 ${f.shadow}`} />}
-              {f.shape === "ring" && <span class="block w-8 h-8 rounded-full mb-[18px] mt-0.5" style={`border:7px solid ${f.color}`} />}
-              {f.shape === "play" && <span class="block mt-2 mb-6 ml-[3px]" style={`width:0;height:0;border-style:solid;border-width:11px 0 11px 19px;border-color:transparent transparent transparent ${f.color}`} />}
-              {f.shape === "pill" && <span class="block w-9 h-4 rounded-full mt-2.5 mb-[22px]" style={`background:${f.color}`} />}
-              <h3 class="font-display font-bold text-[1.14rem] tracking-[-0.01em] mb-[7px]">{f.title}</h3>
-              <p class="text-ink-soft text-[0.97rem] m-0 [text-wrap:pretty]">{f.desc}</p>
-            </article>
-          ))
-        }
-      </div>
-    </section>
-
-    <!-- PERSONALIZED BY AI -->
-    <section class="bg-cream border-y border-ink/[0.06]">
-      <div class="w-full max-w-[1140px] mx-auto px-[clamp(18px,4vw,40px)] py-[clamp(56px,8vw,104px)]">
-        <div class="max-w-[40ch]">
-          <span class="uppercase tracking-[0.16em] text-[0.78rem] font-bold text-teal">Powered by AI</span>
-          <h2 class="font-display font-extrabold text-[clamp(1.9rem,4.6vw,2.9rem)] tracking-[-0.025em] leading-[1.05] mt-3">
-            An AI tutor that adapts to how you learn.
-          </h2>
-          <p class="text-ink-soft text-[1.05rem] mt-4 [text-wrap:pretty]">
-            Polyglot Monster doesn't just translate — its AI reads your level, your goals, and the languages you
-            study, then customizes every card and the whole learning flow around you.
-          </p>
-        </div>
-        <div class="grid gap-4 mt-[clamp(34px,5vw,52px)] grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          {
-            aiPillars.map((p) => (
-              <article class="bg-paper border border-ink/[0.08] rounded-[18px] px-[22px] py-6">
-                <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-teal/[0.14] text-teal-deep font-display font-bold text-[1.1rem] mb-[18px]">
-                  ✦
-                </span>
-                <h3 class="font-display font-bold text-[1.14rem] tracking-[-0.01em] mb-[7px]">{p.title}</h3>
-                <p class="text-ink-soft text-[0.97rem] m-0 [text-wrap:pretty]">{p.desc}</p>
-              </article>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
-    <!-- SUPPORTED LANGUAGES -->
-    <section id="languages" class="w-full max-w-[1140px] mx-auto px-[clamp(18px,4vw,40px)] py-[clamp(56px,8vw,104px)]">
-      <div class="max-w-[40ch]">
-        <span class="uppercase tracking-[0.16em] text-[0.78rem] font-bold text-coral">11 languages</span>
-        <h2 class="font-display font-extrabold text-[clamp(1.9rem,4.6vw,2.9rem)] tracking-[-0.025em] leading-[1.05] mt-3">
-          Study in the languages you actually live in.
-        </h2>
-        <p class="text-ink-soft text-[1.05rem] mt-4 [text-wrap:pretty]">
-          Send one phrase and get it back across every language you're learning — Polyglot Monster fully
-          supports all eleven.
+  <section class="relative isolate overflow-x-clip">
+    <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+      <div class="backdrop-blob right-[4%] top-0 size-[36rem] max-w-full !opacity-25"></div>
+      <div class="backdrop-ring -right-28 top-16 size-[34rem] max-sm:hidden"></div>
+    </div>
+    <div class="wrap grid items-center gap-12 pb-16 pt-10 sm:pb-24 lg:grid-cols-[1.1fr_1fr] lg:pt-12">
+      <div class="min-w-0">
+        <h1 class="text-[2.5rem] font-extrabold leading-[1.05] sm:text-6xl sm:leading-[1.04] lg:text-[3.5rem]">
+          <span class="block text-balance">Learn a phrase once.</span>
+          <span class="block text-balance">Remember it everywhere.</span>
+        </h1>
+        <p class="section-text">
+          Give the monster a word. You get it back in every language you are learning, on one card, and it returns for review before you forget it.
         </p>
-      </div>
-      <ul class="grid gap-3 mt-[clamp(34px,5vw,52px)] grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 list-none p-0 m-0">
-        {
-          languages.map((l) => (
-            <li class="flex items-center gap-3 bg-cream border border-ink/[0.08] rounded-2xl px-4 py-[15px] transition-all hover:-translate-y-[3px] hover:border-teal/40">
-              <span class="text-[1.6rem] leading-none" aria-hidden="true">{l.flag}</span>
-              <span class="min-w-0">
-                <span class="block font-display font-bold text-[1.02rem] tracking-[-0.01em] leading-tight">{l.native}</span>
-                <span class="block text-ink-faint text-[0.84rem] leading-tight">{l.name}</span>
-              </span>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <!-- USE CASES -->
-    <section class="bg-[#26201A] text-paper">
-      <div class="w-full max-w-[1140px] mx-auto px-[clamp(18px,4vw,40px)] py-[clamp(56px,8vw,104px)]">
-        <span class="uppercase tracking-[0.16em] text-[0.78rem] font-bold text-[#7FD3BF]">Use cases</span>
-        <h2 class="font-display font-extrabold text-[clamp(1.9rem,4.6vw,2.9rem)] tracking-[-0.025em] leading-[1.05] mt-3 max-w-[20ch] text-cream">
-          Wherever you meet a new language.
-        </h2>
-        <div class="grid gap-3.5 mt-[clamp(34px,5vw,52px)] [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
-          {
-            useCases.map((uc) => (
-              <div class="bg-white/[0.05] border border-paper/[0.14] rounded-2xl px-5 py-[22px] transition-colors hover:bg-white/[0.09]">
-                <span class="inline-block text-[0.72rem] font-bold tracking-[0.04em] text-[#26201A] px-2.5 py-1 rounded-full" style={`background:${uc.color}`}>
-                  {uc.tag}
-                </span>
-                <h3 class="font-display font-bold text-[1.18rem] mt-3.5 mb-[7px] text-cream">{uc.title}</h3>
-                <p class="text-[#C3B8A6] text-[0.95rem] m-0 [text-wrap:pretty]">{uc.desc}</p>
-              </div>
-            ))
-          }
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={WEB_APP_URL} class="btn-primary btn-large">Start free</a>
+          <a href="#how" class="btn-secondary btn-large">See how it works</a>
         </div>
+        <p class="mt-5 text-sm text-ink-muted">Works in your browser. Sign in with Google or Telegram.</p>
       </div>
-    </section>
+      <HeroCard />
+    </div>
+  </section>
 
-    <!-- FINAL CTA -->
-    <section class="w-full max-w-[1140px] mx-auto px-[clamp(18px,4vw,40px)] py-[clamp(48px,7vw,96px)]">
-      <div class="relative overflow-hidden bg-teal-deep rounded-[30px] p-[clamp(36px,6vw,68px)] flex flex-wrap items-center gap-7 shadow-[0_30px_60px_-30px_rgba(31,138,116,0.7)]">
-        <div class="absolute -top-20 -right-10 w-[320px] h-[320px] [background:radial-gradient(circle,rgba(255,255,255,0.16),transparent_65%)] pointer-events-none"></div>
-        <div class="flex-1 min-w-0 basis-[320px] relative z-[2]">
-          <span class="uppercase tracking-[0.16em] text-[0.78rem] font-bold text-[#BDE9DD]">Ready when you are</span>
-          <h2 class="font-display font-extrabold text-[clamp(2rem,5vw,3rem)] tracking-[-0.025em] leading-[1.04] text-cream mt-3 max-w-[16ch]">
-            Open Telegram and try your first card.
-          </h2>
-          <p class="text-[#D4EDE5] text-[1.06rem] mt-4 mb-7 max-w-[40ch]">
-            Send any word or phrase right now — your first set of learning cards is one message away.
+  <section id="how" class="section">
+    <h2 class="section-title">You learn. The monster does the running around.</h2>
+    <ol class="mt-10 grid gap-4 md:grid-cols-3">
+      {
+        steps.map((step) => (
+          <Card as="li" hue={step.hue} title={step.title} text={step.text} mediaClass="grid h-56 place-items-center">
+            <MonsterThinking mood={step.mood} size="lg" class="[--color-ink-muted:var(--color-ink)] [--color-primary-text:var(--color-primary)]" />
+          </Card>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section id="inside" class="section">
+    <h2 class="section-title">Words from your life, not from a textbook.</h2>
+    <p class="section-text">Learn from what you already watch, read and write.</p>
+
+    <div class="mt-10 grid gap-4 lg:grid-cols-2">
+      <Card hue="blue" title="Grammar check" text="Write a sentence, see what to fix and the rule behind it." mediaClass="grid grow items-center p-5 sm:min-h-64 sm:p-8">
+        <div class="rounded-2xl bg-surface p-5">
+          <p class="text-xl">
+            I <del class="text-danger decoration-2">am living</del> <ins class="font-semibold text-hue-green no-underline">have lived</ins> here since 2019.
           </p>
-          <a href={TELEGRAM_URL} class="inline-flex items-center whitespace-nowrap gap-[9px] bg-coral text-white font-bold text-[1.08rem] px-[30px] py-4 rounded-[14px] no-underline shadow-[0_14px_28px_-12px_rgba(0,0,0,0.5)] transition-all hover:bg-coral-deep hover:-translate-y-0.5">
-            Try in Telegram <span class="text-[1.1em]">→</span>
-          </a>
+          <p class="mt-3 text-base text-ink-muted">It started in the past and is still true, so English uses the present perfect with “since”.</p>
         </div>
-        <div class="flex-[1.25] min-w-0 basis-[300px] relative z-[2] flex justify-center">
-          <img src="/images/polyglot-monster.png" alt="Polyglot Monster" class="w-full max-w-[560px] [filter:drop-shadow(0_26px_36px_rgba(0,0,0,0.4))]" />
-        </div>
-      </div>
-    </section>
+      </Card>
 
-    <!-- FOOTER -->
-    <footer class="border-t border-ink/[0.08]">
-      <div class="w-full max-w-[1140px] mx-auto px-[clamp(18px,4vw,40px)] py-7 flex flex-wrap items-center justify-between gap-3.5">
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 flex items-center justify-center shrink-0">
-            <img src="/images/logo.png" alt="" class="w-full h-full object-contain" />
-          </span>
-          <span class="font-display font-bold text-[0.98rem]">Polyglot Monster</span>
+      <Card hue="violet" title="Mentor" text="Ask anything about the language, in your own words." mediaClass="flex grow flex-col justify-center gap-3 p-5 sm:min-h-64 sm:p-8">
+        <p class="max-w-[85%] self-end rounded-2xl rounded-br-md bg-primary px-4 py-3 text-base text-primary-fg">
+          When is it <span lang="fr">depuis</span> and when <span lang="fr">pendant</span>?
+        </p>
+        <p class="max-w-[85%] self-start rounded-2xl rounded-bl-md bg-surface px-4 py-3 text-base">
+          <strong lang="fr">Depuis</strong> if it is still going on. <strong lang="fr">Pendant</strong> if it is over.
+        </p>
+      </Card>
+    </div>
+
+    <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        sources.map((source) => (
+          <Card as="li" hue={source.hue} title={source.title} text={source.text} mediaClass="grid h-44 place-items-center">
+            <ShapeIcon hue={source.hue} lobes={source.lobes}><source.icon class="size-11" aria-hidden="true" /></ShapeIcon>
+          </Card>
+        ))
+      }
+    </ul>
+    <p class="mt-5 text-sm text-ink-muted">Some of these are part of the paid plans.</p>
+  </section>
+
+  <section id="languages" class="section">
+    <h2 class="section-title">A monster in eleven languages.</h2>
+    <p class="section-text">Learn one of them or several at once. Every word you save keeps all its translations together.</p>
+    <ul class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+      {
+        languages.map((language) => (
+          <li class="m3-card min-w-0 !rounded-2xl p-4 sm:p-5">
+            <span class="flex items-center gap-2 text-sm text-ink-muted"><Flag country={language.country} /><span lang={language.code}>{language.native}</span></span>
+            <span class="mt-2 block font-display text-xl font-extrabold tracking-tight sm:text-3xl" lang={language.code}>{language.monster}</span>
+          </li>
+        ))
+      }
+      <li class="grid place-items-center" aria-hidden="true">
+        <BigMonster class="w-24 sm:w-28" />
+      </li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">Open it anywhere. Your words are already there.</h2>
+    <div class="mt-10 grid gap-4 md:grid-cols-2">
+      <Card hue="blue" title="In any browser" text="Nothing to install. Sign in on your computer or phone and carry on with the same dictionary." mediaClass="h-64 px-6 pt-8 sm:px-10">
+        <div class="h-full overflow-hidden rounded-t-2xl bg-surface" aria-hidden="true">
+          <div class="flex items-center gap-1.5 px-4 py-3">
+            <span class="size-2.5 rounded-full bg-line"></span><span class="size-2.5 rounded-full bg-line"></span><span class="size-2.5 rounded-full bg-line"></span>
+            <span class="ml-2 min-w-0 flex-1 truncate rounded-full bg-surface-muted px-4 py-1 text-sm text-ink-muted">learn.polyglot.monster</span>
+          </div>
+          <BigMonster class="mx-auto mt-5 block w-48" />
         </div>
-        <p class="text-ink-faint text-[0.86rem] m-0">Made for people who learn languages every day.</p>
-        <a href="/privacy/" class="text-teal-deep font-semibold text-[0.9rem] no-underline">Privacy policy</a>
-        <a href={TELEGRAM_URL} class="text-teal-deep font-semibold text-[0.9rem] no-underline">@polyglot_lang_ai_bot →</a>
+      </Card>
+      <Card hue="violet" title="On your home screen" text="Add it to your phone and it opens like any other app, with reminders when words are due for review." mediaClass="flex h-64 justify-center pt-8">
+        <div class="grid h-80 w-56 grid-cols-3 content-start gap-4 rounded-t-[2rem] bg-surface p-5 pt-8" aria-hidden="true">
+          <span class="aspect-square rounded-2xl bg-surface-muted"></span><span class="aspect-square rounded-2xl bg-surface-muted"></span><span class="aspect-square rounded-2xl bg-surface-muted"></span>
+          <span class="aspect-square rounded-2xl bg-surface-muted"></span><img src="/favicon.svg" alt="" class="w-full scale-125" /><span class="aspect-square rounded-2xl bg-surface-muted"></span>
+          <span class="aspect-square rounded-2xl bg-surface-muted"></span><span class="aspect-square rounded-2xl bg-surface-muted"></span><span class="aspect-square rounded-2xl bg-surface-muted"></span>
+        </div>
+      </Card>
+    </div>
+    <p class="mt-5 text-sm text-ink-muted">Prefer a chat? There is also a <a href={TELEGRAM_URL} class="text-link">Telegram bot</a> with the same dictionary.</p>
+  </section>
+
+  <section class="relative isolate overflow-hidden pt-16 text-center sm:pt-24">
+    <div class="backdrop-blob -bottom-40 left-1/2 -z-10 size-[40rem] max-w-full -translate-x-1/2 !opacity-25" aria-hidden="true"></div>
+    <div class="wrap">
+      <h2 class="mx-auto max-w-3xl text-balance text-[2.75rem] font-extrabold leading-[1.05] sm:text-6xl sm:leading-[1.05]">Feed it your first word.</h2>
+      <p class="section-text mx-auto text-balance">Free to start. Paid plans raise the limits and add more ways to learn.</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href={WEB_APP_URL} class="btn-primary btn-large">Start free</a>
       </div>
-    </footer>
-  </body>
-</html>
+      <BigMonster class="mx-auto -mb-[9%] mt-12 block w-72 sm:-mb-20 sm:w-[26rem]" />
+    </div>
+  </section>
+</SiteLayout>
+
+<script>
+  import "../watch";
+</script>

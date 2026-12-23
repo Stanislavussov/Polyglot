@@ -1,17 +1,99 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap");
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Palette, fonts, buttons and cards come from the web app; only what a marketing page adds lives here. */
+@import "../../../web/src/styles/tailwind.css";
 
 html {
+  /* The app reserves the scrollbar's place; here it cut a dark strip off the hero's glow. */
+  scrollbar-gutter: auto;
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
 }
 
-/* Warm flashcard "study paper" texture — a subtle dot grid on the base. */
-body {
-  background-color: theme("colors.paper");
-  background-image: radial-gradient(rgba(35, 29, 22, 0.06) 1.3px, transparent 1.3px);
-  background-size: 25px 25px;
-  background-position: -2px -2px;
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .section {
+    @apply wrap py-10 sm:py-16;
+  }
+
+  .section-title {
+    @apply max-w-2xl text-balance text-3xl font-extrabold sm:text-5xl sm:leading-[1.1];
+  }
+
+  .section-text {
+    @apply mt-4 max-w-xl text-pretty text-base text-ink-muted sm:text-xl;
+  }
+
+  /* Material 3 filled card: the highest container tone, no border, no elevation, the extra-large 28px corner. */
+  .m3-card {
+    @apply overflow-hidden rounded-[1.75rem] bg-surface-muted;
+  }
+
+  .btn-large {
+    @apply min-h-14 px-7 text-base;
+  }
+
+  .text-link {
+    @apply font-medium text-primary underline underline-offset-4 hover:no-underline;
+  }
+}
+
+/* The big monster: breathes, blinks and looks around; watch.ts points its eyes at the cursor. */
+.watcher .monster-body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: watcher-breathe 4.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+.watcher .eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: watcher-blink 5.2s ease-in-out infinite;
+}
+
+.watcher .pupils {
+  animation: watcher-look 7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.watcher.is-watching .pupils {
+  animation: none;
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform 120ms ease-out;
+}
+
+.watcher.is-glad {
+  animation: watcher-hop 480ms cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+@keyframes watcher-breathe {
+  50% { transform: scale(1.015, 0.98); }
+}
+
+@keyframes watcher-blink {
+  0%, 45%, 49%, 100% { transform: scaleY(1); }
+  47% { transform: scaleY(0.08); }
+}
+
+@keyframes watcher-look {
+  0%, 18%, 100% { transform: translate(0, 2px); }
+  30%, 46% { transform: translate(-2.4px, 1px); }
+  60%, 78% { transform: translate(2.4px, 1px); }
+}
+
+@keyframes watcher-hop {
+  40% { transform: translateY(-7%); }
+}
+
+/* The app only shortens loops here; at this size an endless loop squeezed to 0.01ms would flicker, so nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
 }

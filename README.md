@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="apps/landing/public/images/logo.png" alt="Polyglot Monster" width="140">
+  <img src="apps/web/public/icon-512.png" alt="Polyglot Monster" width="140">
 </p>
 
 <h1 align="center">Polyglot Monster</h1>

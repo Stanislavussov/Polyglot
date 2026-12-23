@@ -1,0 +1,11 @@
+---
+import MonsterBody from "../../../web/src/components/MonsterBody.vue";
+
+interface Props {
+  class?: string;
+}
+---
+
+<svg viewBox="8 5 48 47" class:list={["watcher overflow-visible text-[color:var(--color-primary)]", Astro.props.class]} fill="currentColor" aria-hidden="true">
+  <MonsterBody />
+</svg>
