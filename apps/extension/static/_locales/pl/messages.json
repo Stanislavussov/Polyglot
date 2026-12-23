@@ -1,0 +1,91 @@
+{
+  "extName": {
+    "message": "Polyglot: tłumacz i zapisuj słowa"
+  },
+  "extDescription": {
+    "message": "Zaznacz słowo na dowolnej stronie, zobacz tłumaczenie i zapisz je w swoim słowniku Polyglot."
+  },
+  "menuTranslate": {
+    "message": "Przetłumacz z Polyglot"
+  },
+  "loading": {
+    "message": "Tłumaczę…"
+  },
+  "save": {
+    "message": "Zapisz"
+  },
+  "saved": {
+    "message": "Zapisano"
+  },
+  "notSaved": {
+    "message": "Nie zapisano"
+  },
+  "close": {
+    "message": "Zamknij"
+  },
+  "retry": {
+    "message": "Spróbuj ponownie"
+  },
+  "connect": {
+    "message": "Połącz"
+  },
+  "connectHint": {
+    "message": "Połącz swoje konto Polyglot, aby tłumaczyć i zapisywać słowa."
+  },
+  "disconnect": {
+    "message": "Odłącz tę przeglądarkę"
+  },
+  "inputLabel": {
+    "message": "Słowo lub krótkie wyrażenie"
+  },
+  "translate": {
+    "message": "Przetłumacz"
+  },
+  "openSettings": {
+    "message": "Otwórz ustawienia"
+  },
+  "seePlans": {
+    "message": "Zobacz plany"
+  },
+  "openSite": {
+    "message": "Otwórz stronę"
+  },
+  "errEmpty": {
+    "message": "Najpierw zaznacz słowo."
+  },
+  "errSentence": {
+    "message": "To za długie. Wybierz słowo lub krótkie wyrażenie."
+  },
+  "errUnknown": {
+    "message": "Nie znaleziono tłumaczenia."
+  },
+  "errNoLanguages": {
+    "message": "Najpierw wybierz języki, których się uczysz."
+  },
+  "errLimit": {
+    "message": "Wykorzystano wszystkie szybkie tłumaczenia na dziś."
+  },
+  "errSaveLimit": {
+    "message": "Nie masz już tłumaczeń, aby zapisać to słowo."
+  },
+  "errCannotSave": {
+    "message": "Tego słowa nie można zapisać."
+  },
+  "errGeneral": {
+    "message": "Coś poszło nie tak. Spróbuj ponownie."
+  },
+  "listen": {
+    "message": "Odsłuchaj: $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSpeechLocked": {
+    "message": "Odczyt głosowy jest dostępny w planie Pro"
+  },
+  "errSpeech": {
+    "message": "Nie udało się odtworzyć słowa. Spróbuj ponownie."
+  }
+}

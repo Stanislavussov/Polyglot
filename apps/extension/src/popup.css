@@ -1,0 +1,55 @@
+/* On the body, not in vw: the browser sizes this window by its content, and "100vw" of an unsized one shrank it. */
+body {
+  width: 320px;
+  margin: 0;
+  background: var(--surface);
+}
+.panel {
+  padding: 16px;
+}
+h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+}
+form {
+  display: grid;
+  gap: 8px;
+}
+label {
+  font-size: 15px;
+  font-weight: 600;
+}
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid var(--control-line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+form + .body:not(:empty) {
+  margin-top: 16px;
+}
+.quiet {
+  margin-top: 12px;
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+}
+.unsaved {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.unsaved h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+.unsaved button {
+  margin-top: 12px;
+}

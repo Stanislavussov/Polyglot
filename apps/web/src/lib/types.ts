@@ -329,7 +329,16 @@ export type PageName =
   | "welcome"
   | "plan"
   | "ask"
+  | "extension"
   | LearnPageName;
+
+/** A browser whose extension may translate and save for this learner. */
+export interface ExtensionConnection {
+  id: number;
+  browser: string;
+  createdAt: string;
+  lastUsedAt: string;
+}
 
 export type Progress =
   | { enabled: false }

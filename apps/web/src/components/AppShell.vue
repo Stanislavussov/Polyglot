@@ -182,6 +182,7 @@ import type { PageName, ProgressGoal } from "../lib/types";
 import { useProgressBar } from "../lib/use-progress-bar";
 import { barText, rememberedGoal, rememberGoal } from "../lib/progress-bar";
 import { dockHeight } from "../lib/mobile-dock";
+import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
 import GrammarCheckView from "./GrammarCheckView.vue";
@@ -234,6 +235,7 @@ const views = {
   mistakes: MistakesView,
   snake: SnakeView,
   ask: WordAskView,
+  extension: ConnectExtensionView,
 } as const;
 
 const PAGE_PATH: Record<PageName, string> = {
@@ -256,6 +258,7 @@ const PAGE_PATH: Record<PageName, string> = {
   mistakes: "/learn/mistakes/",
   snake: "/learn/snake/",
   ask: "/dictionary/ask/",
+  extension: "/extension/",
 };
 // Message keys: a tab title in English sat next to a page in the learner's language.
 const PAGE_TITLE: Record<PageName, string> = {
@@ -278,6 +281,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   mistakes: "web.mistakes.title",
   snake: "web.snake.title",
   ask: "web.nav.dictionary",
+  extension: "web.extension.title",
 };
 
 function setTitle(target: PageName): void {

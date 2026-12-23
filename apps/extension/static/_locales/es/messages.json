@@ -1,0 +1,91 @@
+{
+  "extName": {
+    "message": "Polyglot: traduce y guarda palabras"
+  },
+  "extDescription": {
+    "message": "Selecciona una palabra en cualquier página, mira su traducción y guárdala en tu diccionario de Polyglot."
+  },
+  "menuTranslate": {
+    "message": "Traducir con Polyglot"
+  },
+  "loading": {
+    "message": "Traduciendo…"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "saved": {
+    "message": "Guardada"
+  },
+  "notSaved": {
+    "message": "No guardado"
+  },
+  "close": {
+    "message": "Cerrar"
+  },
+  "retry": {
+    "message": "Reintentar"
+  },
+  "connect": {
+    "message": "Conectar"
+  },
+  "connectHint": {
+    "message": "Conecta tu cuenta de Polyglot para traducir y guardar palabras."
+  },
+  "disconnect": {
+    "message": "Desconectar este navegador"
+  },
+  "inputLabel": {
+    "message": "Palabra o frase corta"
+  },
+  "translate": {
+    "message": "Traducir"
+  },
+  "openSettings": {
+    "message": "Abrir ajustes"
+  },
+  "seePlans": {
+    "message": "Ver planes"
+  },
+  "openSite": {
+    "message": "Abrir el sitio web"
+  },
+  "errEmpty": {
+    "message": "Primero selecciona una palabra."
+  },
+  "errSentence": {
+    "message": "Es demasiado largo. Elige una palabra o una frase corta."
+  },
+  "errUnknown": {
+    "message": "No se encontró ninguna traducción."
+  },
+  "errNoLanguages": {
+    "message": "Primero elige los idiomas que estás aprendiendo."
+  },
+  "errLimit": {
+    "message": "Has usado todas las traducciones rápidas de hoy."
+  },
+  "errSaveLimit": {
+    "message": "No te quedan traducciones para guardar esta palabra."
+  },
+  "errCannotSave": {
+    "message": "Esta palabra no se puede guardar."
+  },
+  "errGeneral": {
+    "message": "Algo ha salido mal. Inténtalo de nuevo."
+  },
+  "listen": {
+    "message": "Escuchar: $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSpeechLocked": {
+    "message": "La locución forma parte del plan Pro"
+  },
+  "errSpeech": {
+    "message": "No se pudo reproducir la palabra. Inténtalo de nuevo."
+  }
+}

@@ -1,6 +1,7 @@
 import type { User } from "@polyglot/core";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { WebServices } from "../services.js";
+import { isExtensionPath } from "./extension-guard.js";
 import { SESSION_TTL_SECONDS, sessionCookie, sessionToken } from "./session-cookie.js";
 
 declare module "fastify" {
@@ -46,6 +47,8 @@ export function installSessionGuard(app: FastifyInstance, services: WebServices,
   app.addHook("preHandler", async (request: FastifyRequest, reply: FastifyReply) => {
     const path = request.url.split("?")[0] ?? "";
     if (!path.startsWith("/api/") || PUBLIC_PATHS.has(path)) return;
+    // Bearer token only, checked by the extension guard: a cookie must not open these.
+    if (isExtensionPath(path)) return;
 
     const token = sessionToken(request, production);
     if (!token) return reply.status(401).send({ code: "unauthorized" });

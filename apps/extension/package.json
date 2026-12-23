@@ -1,0 +1,16 @@
+{
+  "name": "@polyglot/extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && tsx scripts/build.ts",
+    "package": "pnpm run build && cd dist/chrome && zip -qr ../polyglot-chrome.zip . -x '.*'",
+    "clean": "rm -rf dist tsconfig.tsbuildinfo"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.21.0"
+  }
+}

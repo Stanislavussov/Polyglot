@@ -13,6 +13,7 @@ COPY apps/admin-api/package.json apps/admin-api/
 COPY apps/admin/package.json apps/admin/
 COPY apps/translation-benchmark/package.json apps/translation-benchmark/
 COPY apps/voice-benchmark/package.json apps/voice-benchmark/
+COPY apps/extension/package.json apps/extension/
 COPY packages/@types/package.json packages/@types/
 COPY packages/core/package.json packages/core/
 COPY packages/infra/package.json packages/infra/
@@ -49,6 +50,7 @@ COPY apps/admin-api/package.json apps/admin-api/
 COPY apps/admin/package.json apps/admin/
 COPY apps/translation-benchmark/package.json apps/translation-benchmark/
 COPY apps/voice-benchmark/package.json apps/voice-benchmark/
+COPY apps/extension/package.json apps/extension/
 COPY packages/@types/package.json packages/@types/
 COPY packages/core/package.json packages/core/
 COPY packages/infra/package.json packages/infra/

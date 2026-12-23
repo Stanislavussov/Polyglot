@@ -12,7 +12,17 @@ load_env_file() {
     key="${BASH_REMATCH[1]}"
     value="${BASH_REMATCH[2]}"
     [[ -n "${!key+x}" ]] && continue
-    value="${value%\"}"; value="${value#\"}"; value="${value%\'}"; value="${value#\'}"
+    case "$value" in
+      \"*\"*) value="${value#\"}"; value="${value%%\"*}" ;;
+      \'*\'*) value="${value#\'}"; value="${value%%\'*}" ;;
+      *) value="${value%%[[:space:]]#*}"; value="${value%"${value##*[![:space:]]}"}" ;;
+    esac
+    # Unlike `source`, this never runs commands, so `$(cat key.pub)` would be
+    # passed on as text: Ansible would then install it as an SSH key.
+    if [[ "$value" == *'$('* || "$value" == *'`'* ]]; then
+      echo "load_env_file: $key in $file holds a shell command; write the value itself." >&2
+      return 1
+    fi
     [[ "$value" == op://* ]] && continue
     export "$key=$value"
   done < "$file"

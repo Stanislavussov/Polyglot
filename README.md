@@ -1,79 +1,98 @@
-# Polyglot
+<p align="center">
+  <img src="apps/landing/public/images/logo.png" alt="Polyglot Monster" width="140">
+</p>
 
-**Learn multiple languages simultaneously — one word at a time.**
+<h1 align="center">Polyglot Monster</h1>
 
-## The Problem
+<p align="center">
+  <strong>Learn a phrase once. Remember it everywhere.</strong><br>
+  An AI language companion for people who learn more than one language at a time.
+</p>
 
-People who learn 2+ foreign languages in parallel face a gap no existing tool fills: you know a word in one language but forget it in another. Traditional language apps work in a single language pair — you must search the same word separately in each tool.
+<p align="center">
+  <a href="https://polyglot.monster">Website</a> ·
+  <a href="https://learn.polyglot.monster">Web app</a> ·
+  <a href="https://t.me/polyglot_lang_ai_bot">Telegram bot</a>
+</p>
 
-## What Polyglot Does
+---
 
-Polyglot is a **Telegram bot** that lets you enter any word, phrase, or sentence and receive translations for **all your target languages at once** — each enriched with CEFR level, word register, synonyms, transcription, and contextual examples.
+## The problem
 
-### Core Features
+Millions of people live in more than one foreign language. Someone who has moved abroad needs the
+local language for the landlord and the doctor, and English for work. Most learning tools assume one
+language at a time, so these people:
 
-- **Multi-language translation** — one input, all target languages returned simultaneously
-- **Personal dictionary** — save words with a single tap, build your vocabulary
-- **Flash card review** — study your saved words at your own pace
-- **Daily reminders** — scheduled notifications keep vocabulary fresh
-- **Spaced repetition (planned)** — SM-2 algorithm surfaces words right before you forget them
-- **Topic-based learning (planned)** — curated and AI-generated vocabulary sets
+- look up the same word again and again, once per language;
+- know a word in one language and lose it in another;
+- get a translation, but not whether it is polite, formal or slang;
+- reach a comfortable level and stop moving forward.
 
-### What Sets It Apart
+## What we do
 
-| Feature | Why It Matters |
-|---------|---------------|
-| Multi-language in one request | No more searching the same word across 3 different tools |
-| Word register (slang / formal / neutral) | Know *when* to use a word, not just *what* it means |
-| CEFR level on every card | Track difficulty at a glance |
-| Shared translation cache | Community benefits from each other's learning |
+Send a word, a phrase or a sentence. Polyglot Monster returns it **in every language you are
+learning, on one card**: meaning, synonyms, examples, level and tone. Save what matters, and it comes
+back for review before you forget it.
 
-## Architecture
+One habit replaces a translator, a dictionary, a flash-card app and a grammar helper.
 
-Polyglot is a **TypeScript monorepo** built with clean adapter boundaries:
+## Who it is for
 
-```
-apps/bot          — Telegram bot (grammY)
-packages/core     — Domain logic, i18n, topics
-packages/adapters/
-  db              — PostgreSQL via Drizzle ORM
-  ai              — AI translation providers
-  notifications   — Scheduled notification delivery
-packages/infra    — Logging, config, DI container
-```
+| | What they need |
+|---|---|
+| **People who moved abroad** | The local language and English side by side, beyond survival phrases |
+| **Professionals** | The vocabulary of their job, in the right tone, in every language their team speaks |
+| **Exam takers** | Focused word lists and a clear view of what they already know |
+| **Curious learners** | Words from the videos, articles and conversations they already enjoy |
 
-## Getting Started
+## What people can do with it
+
+| Goal | How the product helps |
+|---|---|
+| **Understand** | One request, all your languages; other meanings, slang and word origins |
+| **Remember** | Personal dictionaries, spaced review, reminders in Telegram or on the phone |
+| **Learn from real life** | Useful words and phrases from YouTube videos and articles |
+| **Speak and write** | Live conversation with an AI tutor, grammar check with the rule explained, voice input |
+| **Get more from lessons** | Follows a lesson with a human teacher, then shows mistakes and new words |
+| **See progress** | Every word moves from new to long-term memory, and you can watch it happen |
+
+Eleven languages: English, Russian, Czech, German, French, Spanish, Italian, Portuguese, Ukrainian,
+Polish and Kazakh.
+
+## Why it is different
+
+- **Built for several languages at once.** This is the starting point of the product, not an add-on.
+- **Teaches when to use a word,** not only what it means: tone and level are on the card.
+- **Lives where people already are.** Telegram for a quick question, the web app for a longer session,
+  one account and one dictionary for both.
+- **Learning starts from the user's own words,** not from a fixed course.
+
+## Business model
+
+The product is free to start. Paid plans open what helps a regular learner most.
+
+| Plan | For whom | What it adds |
+|---|---|---|
+| **Free** | Trying it out | Translation cards, dictionary, review and a daily grammar check allowance |
+| **Plus** | Learning every week | Unlimited translations, AI mentor, deeper word explanations, video vocabulary |
+| **Pro** | Learning every day | Everything in Plus with higher limits, plus pronunciation, voice input and teacher lessons |
+
+Current prices and limits are on the Plans page of the [web app](https://learn.polyglot.monster).
+
+## Status
+
+The bot and the web app are live and updated continuously. What changed for users is written in plain
+language in the [release notes](@docs/releases/unreleased/en.md).
+
+## For developers
+
+TypeScript monorepo: Telegram bot, web app, landing page and admin panel on one shared core.
 
 ```bash
 pnpm install
-cp .env.example .env   # fill in your API keys
-pnpm db:push           # set up the database
-pnpm bot               # start the bot in dev mode
+cp .env.example .env    # names of the settings; secrets stay in 1Password
+op run --env-file=.env -- pnpm bot
 ```
 
-### Quality Gate
-
-```bash
-pnpm build && pnpm lint && pnpm lint:deps && pnpm test
-```
-
-## Roadmap
-
-| Milestone | Theme | Status |
-|-----------|-------|--------|
-| **0** | Foundation — core translation engine | ✅ Complete |
-| **1.0** | Personal dictionary — save, browse, review | ✅ Complete |
-| **1.1** | Dictionary polish — edit, filter, search | Planned |
-| **2.0** | Learning engine — SRS, quizzes, smart notifications | Planned |
-| **3.0** | Topic learning — curated & AI-generated word sets | Planned |
-| **4+** | Beyond Telegram — audio, native app, social | Long-term |
-
-## Tech Stack
-
-- **Runtime**: Node.js, TypeScript
-- **Bot framework**: grammY (Telegram)
-- **Database**: PostgreSQL + Drizzle ORM
-- **AI**: LLM-based translation pipeline
-- **Testing**: Vitest
-- **Linting**: Biome + dependency-cruiser
-- **Package manager**: pnpm workspaces
+Start with [AGENTS.md](AGENTS.md) for the rules of the repository, then
+[architecture](@docs/agents/architecture.md) and [deployment](@docs/agents/deployment.md).

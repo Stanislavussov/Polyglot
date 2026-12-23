@@ -61,3 +61,12 @@ The release gates enforce:
 - one generation call and no judge for the explicit simple-word fixture.
 
 Benchmark data is not persisted to the database. The CLI exits non-zero for execution failures, assertion failures, detection mismatches, or failed release gates.
+
+## Quick lookup against the full card
+
+```bash
+pnpm --filter @polyglot/translation-benchmark quick-lookup-cost
+```
+
+Twelve words through the browser extension's quick lookup and through the full card, on the same
+model: prints every answer, the median time and the cost per 1000 words. No database.

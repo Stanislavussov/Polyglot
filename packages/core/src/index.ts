@@ -37,6 +37,7 @@ export type {
   ConversationTurn,
   LessonSource,
 } from "./ports/conversation.repository.js";
+export type { ExtensionConnection, ExtensionConnectionRepository } from "./ports/extension-connection.repository.js";
 export type { FeatureAccessPort, FeatureAccessResult, FeatureAccessSubject } from "./ports/feature-access.port.js";
 export { defaultFeatureAccess } from "./ports/feature-access.port.js";
 export type { IdentityRepository } from "./ports/identity.repository.js";
@@ -104,6 +105,7 @@ export type {
   WebPushResult,
   WebPushSender,
 } from "./ports/push-subscription.repository.js";
+export type { QuickTranslationEntry, QuickTranslationRepository } from "./ports/quick-translation.repository.js";
 export type {
   IssueReportExtras,
   IssueScreenshot,
@@ -122,6 +124,7 @@ export type {
   MentorConfig,
   NotificationDefaults,
   PlanLimitConfig,
+  QuickLookupConfig,
   SettingsPort,
   SrsConfig,
   SttConfig,
@@ -409,6 +412,7 @@ export {
   MAX_VIDEO_SUGGESTIONS,
   resolveVideoSuggestion,
 } from "./modules/onboarding/video-suggestions.js";
+export * from "./modules/quick-lookup/index.js";
 export * from "./modules/rate-limit/index.js";
 export * from "./modules/release-notes/index.js";
 export { AI_GENERATION_DEFAULTS, parseAIGenerationDefaults } from "./modules/settings/ai-defaults.schema.js";

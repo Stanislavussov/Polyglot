@@ -1,5 +1,7 @@
 import fastifyJwt from "@fastify/jwt";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
+import { installExtensionCors, installExtensionGuard, isExtensionPath } from "./auth/extension-guard.js";
+import { readExtensionToken } from "./auth/extension-token.js";
 import { originGuard } from "./auth/origin-guard.js";
 import { installSessionGuard, PAYMENT_NOTIFY_PATHS, type SessionClaims } from "./auth/session.js";
 import { SESSION_TTL_SECONDS, sessionToken } from "./auth/session-cookie.js";
@@ -12,6 +14,7 @@ import { cardExploreRoutes } from "./routes/card-explore.js";
 import { conversationRoutes } from "./routes/conversation.js";
 import { dictionaryRoutes } from "./routes/dictionary.js";
 import { entryExploreRoutes } from "./routes/entry-explore.js";
+import { extensionRoutes } from "./routes/extension.js";
 import { learnPracticeRoutes } from "./routes/learn-practice.js";
 import { lessonRoutes } from "./routes/lesson.js";
 import { loaderRoutes } from "./routes/loader.js";
@@ -50,6 +53,7 @@ export async function buildWebApiApp(
   const app = Fastify({ logger: options.logger ?? false, trustProxy: (_address, hop) => hop === 0 });
 
   await app.register(fastifyJwt, { secret: config.jwtSecret, sign: { expiresIn: SESSION_TTL_SECONDS } });
+  installExtensionCors(app);
   // Static files are exempt: one page load fetches ~20 assets, which used up the
   // per-minute budget after a few clicks. The limit guards the API, not the files.
   await app.register(import("@fastify/rate-limit"), {
@@ -60,6 +64,10 @@ export async function buildWebApiApp(
     // Per learner: a school or a mobile carrier puts many people behind one address,
     // and they used to share one budget. Requests without a valid session stay per IP.
     keyGenerator: (request) => {
+      if (isExtensionPath(request.url)) {
+        const extension = readExtensionToken(config.jwtSecret, request.headers.authorization);
+        return extension ? `extension:${extension.userId}` : request.ip;
+      }
       const token = sessionToken(request, config.production);
       if (token) {
         try {
@@ -82,6 +90,7 @@ export async function buildWebApiApp(
   });
   app.addHook("preHandler", originGuard(config.appOrigin, PAYMENT_NOTIFY_PATHS));
   installSessionGuard(app, services, config.production);
+  installExtensionGuard(app, services, config.jwtSecret);
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
     const status = error.statusCode ?? 500;
@@ -121,6 +130,7 @@ export async function buildWebApiApp(
   conversationRoutes(app, services);
   lessonRoutes(app, services);
   mistakeRoutes(app, services);
+  extensionRoutes(app, services, config.jwtSecret);
 
   if (config.staticDir) {
     await app.register(import("@fastify/static"), { root: config.staticDir, wildcard: false });

@@ -1,0 +1,91 @@
+{
+  "extName": {
+    "message": "Polyglot : traduire et enregistrer des mots"
+  },
+  "extDescription": {
+    "message": "Sélectionnez un mot sur une page, voyez sa traduction et enregistrez-le dans votre dictionnaire Polyglot."
+  },
+  "menuTranslate": {
+    "message": "Traduire avec Polyglot"
+  },
+  "loading": {
+    "message": "Traduction…"
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "saved": {
+    "message": "Enregistré"
+  },
+  "notSaved": {
+    "message": "Non enregistré"
+  },
+  "close": {
+    "message": "Fermer"
+  },
+  "retry": {
+    "message": "Réessayer"
+  },
+  "connect": {
+    "message": "Connecter"
+  },
+  "connectHint": {
+    "message": "Connectez votre compte Polyglot pour traduire et enregistrer des mots."
+  },
+  "disconnect": {
+    "message": "Déconnecter ce navigateur"
+  },
+  "inputLabel": {
+    "message": "Mot ou courte expression"
+  },
+  "translate": {
+    "message": "Traduire"
+  },
+  "openSettings": {
+    "message": "Ouvrir les réglages"
+  },
+  "seePlans": {
+    "message": "Voir les offres"
+  },
+  "openSite": {
+    "message": "Ouvrir le site"
+  },
+  "errEmpty": {
+    "message": "Sélectionnez d’abord un mot."
+  },
+  "errSentence": {
+    "message": "C’est trop long. Choisissez un mot ou une courte expression."
+  },
+  "errUnknown": {
+    "message": "Aucune traduction trouvée."
+  },
+  "errNoLanguages": {
+    "message": "Choisissez d’abord les langues que vous apprenez."
+  },
+  "errLimit": {
+    "message": "Vous avez utilisé toutes les traductions rapides du jour."
+  },
+  "errSaveLimit": {
+    "message": "Il ne vous reste plus de traductions pour enregistrer ce mot."
+  },
+  "errCannotSave": {
+    "message": "Ce mot ne peut pas être enregistré."
+  },
+  "errGeneral": {
+    "message": "Une erreur s’est produite. Veuillez réessayer."
+  },
+  "listen": {
+    "message": "Écouter : $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSpeechLocked": {
+    "message": "La lecture audio fait partie de l'offre Pro"
+  },
+  "errSpeech": {
+    "message": "Impossible de lire le mot. Réessayez."
+  }
+}

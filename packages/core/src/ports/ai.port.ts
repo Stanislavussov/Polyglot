@@ -43,6 +43,12 @@ export interface GenerateOptions {
   /** Maximum output tokens. When omitted, the adapter uses its default cap. */
   maxTokens?: number;
   /**
+   * An output cap the provider enforces; a longer answer is cut off. Separate from `maxTokens`,
+   * which the adapter passes under a name AI SDK 5+ no longer reads, so it caps nothing. Honoured
+   * by `generateObject` only.
+   */
+  hardMaxTokens?: number;
+  /**
    * Overrides the adapter's resolved per-request abort budget for this single
    * attempt (ms). When omitted the adapter self-resolves it (unchanged behavior).
    * Used by failover to bound the primary and fallback attempts independently.

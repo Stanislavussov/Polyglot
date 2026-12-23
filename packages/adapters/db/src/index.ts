@@ -49,6 +49,7 @@ export type {
   RecordDictionaryLookupLogInput,
 } from "./repositories/dictionary-lookup-log.repository.js";
 export { dictionaryLookupLogRepository } from "./repositories/dictionary-lookup-log.repository.js";
+export { extensionConnectionRepository } from "./repositories/extension-connection.repository.js";
 export {
   backfillGrammarCheckLimits,
   GRAMMAR_CHECK_LIMIT_UNSET,
@@ -109,6 +110,7 @@ export type {
 export { productEventRepository } from "./repositories/product-event.repository.js";
 export { progressRepository } from "./repositories/progress.repository.js";
 export { pushSubscriptionRepository } from "./repositories/push-subscription.repository.js";
+export { quickTranslationRepository } from "./repositories/quick-translation.repository.js";
 export type { RateLimitPlan } from "./repositories/rate-limit-plan.repository.js";
 export { rateLimitPlanRepository } from "./repositories/rate-limit-plan.repository.js";
 export type {

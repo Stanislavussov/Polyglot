@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "benchmark": "NODE_OPTIONS='--conditions source' tsx src/cli.ts",
+    "quick-lookup-cost": "NODE_OPTIONS='--conditions source' tsx src/quick-lookup-cost.ts",
     "build": "tsc",
     "clean": "rm -rf dist tsconfig.tsbuildinfo"
   },

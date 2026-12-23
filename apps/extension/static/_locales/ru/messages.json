@@ -1,0 +1,91 @@
+{
+  "extName": {
+    "message": "Polyglot: перевод и сохранение слов"
+  },
+  "extDescription": {
+    "message": "Выделите слово на любой странице, посмотрите перевод и сохраните его в словарь Polyglot."
+  },
+  "menuTranslate": {
+    "message": "Перевести с Polyglot"
+  },
+  "loading": {
+    "message": "Перевожу…"
+  },
+  "save": {
+    "message": "Сохранить"
+  },
+  "saved": {
+    "message": "Сохранено"
+  },
+  "notSaved": {
+    "message": "Не сохранено"
+  },
+  "close": {
+    "message": "Закрыть"
+  },
+  "retry": {
+    "message": "Ещё раз"
+  },
+  "connect": {
+    "message": "Подключить"
+  },
+  "connectHint": {
+    "message": "Подключите аккаунт Polyglot, чтобы переводить и сохранять слова."
+  },
+  "disconnect": {
+    "message": "Отключить этот браузер"
+  },
+  "inputLabel": {
+    "message": "Слово или короткая фраза"
+  },
+  "translate": {
+    "message": "Перевести"
+  },
+  "openSettings": {
+    "message": "Открыть настройки"
+  },
+  "seePlans": {
+    "message": "Посмотреть тарифы"
+  },
+  "openSite": {
+    "message": "Открыть сайт"
+  },
+  "errEmpty": {
+    "message": "Сначала выделите слово."
+  },
+  "errSentence": {
+    "message": "Слишком длинно. Выберите слово или короткую фразу."
+  },
+  "errUnknown": {
+    "message": "Перевод не найден."
+  },
+  "errNoLanguages": {
+    "message": "Сначала выберите языки, которые вы учите."
+  },
+  "errLimit": {
+    "message": "Быстрые переводы на сегодня закончились."
+  },
+  "errSaveLimit": {
+    "message": "Не осталось переводов, чтобы сохранить это слово."
+  },
+  "errCannotSave": {
+    "message": "Это слово нельзя сохранить."
+  },
+  "errGeneral": {
+    "message": "Что-то пошло не так. Попробуйте ещё раз."
+  },
+  "listen": {
+    "message": "Прослушать: $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSpeechLocked": {
+    "message": "Озвучка доступна в тарифе Pro"
+  },
+  "errSpeech": {
+    "message": "Не удалось озвучить слово. Попробуйте ещё раз."
+  }
+}

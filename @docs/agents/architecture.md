@@ -134,6 +134,28 @@ Behavioral invariants, not API surface — read source for signatures.
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
 
+### Browser extension — `apps/extension`, `packages/core/src/modules/quick-lookup`
+
+- Two steps. A lookup (`runQuickLookup`) is a word into one short translation, answered by the
+  learner's dictionary, then the cache shared by all learners (`quick_translations`, no user in it,
+  pruned after 90 days), and only then one small AI call. Save is the normal `runTranslation` with
+  channel `extension`, so it counts as one normal translation.
+- AI answers have their own daily allowance per plan: the `quick_lookup` row of `system_settings`,
+  default in `quick-lookup-config.ts`. It never touches the normal translation limit.
+- Routes under `/api/ext/` accept only the extension's bearer token and answer any origin; every
+  other route accepts only the session cookie. Never let one open the other's routes: the open CORS
+  is safe only because no cookie works there.
+- Connecting: the extension keeps a secret and opens `/extension/` with its hash; the learner presses
+  one button; the code passes through the page and is useless without the secret. One row of
+  `extension_connections` per browser; deleting the row revokes the token.
+- The token stays in the background script. The card on a page asks by message and never holds it.
+- Save answers "Saved" at once. The word waits in `save-queue.ts` (extension storage, retried every
+  minute for an hour) and a refusal shows on the toolbar icon: never say "Saved" without the queue.
+- The speaker beside a word follows the plan's `pronunciation` feature. A lookup signs a token per word it
+  showed; `/api/ext/speak` speaks only from such a token, never client text.
+- Permissions stay at `activeTab, alarms, contextMenus, scripting, storage`: no build reads a page the
+  learner did not point at. Build, try and publish: `apps/extension/README.md`.
+
 ### Bot — `apps/bot`
 
 - No business logic, no direct DB access. All user-facing text through i18n. One scene per

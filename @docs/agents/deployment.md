@@ -100,19 +100,23 @@ Live one-offs and when they die:
 ## Secrets
 
 - **Values live in 1Password**, one item per project: `op://Local-Mac/polyglot/<KEY>` for
-  `.env`, `op://Production-Server/polyglot/<KEY>` for `.env.prod`. A secret in those files is
+  `.env`, `op://Production-Polyglot/polyglot/<KEY>` for `.env.prod`. A secret in those files is
   that reference; run anything that needs it through `op run --env-file=<file> -- <command>`.
   `scripts/lib/load-env-file.sh` does not override the environment and reads an unresolved
   reference as missing. Never write a secret value back into a `.env*` file.
-- **Production deploys read `Production-Server`** through a read-only service account. Its token,
+- `Local-Mac` is shared by all projects. Production has one vault per project, because 1Password
+  grants a service account a whole vault: one project's deploy must not read another's keys.
+- **Production deploys read `Production-Polyglot`** through a read-only service account. Its token,
   `OP_SERVICE_ACCOUNT_TOKEN`, is in the `production` GitHub environment, which admits `master`
   only. A value changed in 1Password reaches the server on the next deploy. A new required key
   needs a field in the item and a line in the workflow's `Load secrets from 1Password` step.
 - Dev (paused) still reads the GitHub environment `development`: `gh secret set <NAME> --env
   development` with the value on stdin, or `scripts/sync-dev-secrets.sh` for the whole set.
-- Infra vars that Ansible consumes come from `.env.prod`; the workflow reads its own from 1Password: `VPS_HOST`, `VPS_USER`, `VPS_SSH_PORT`, `DEPLOY_USER_SSH_KEY`, `ACME_EMAIL`,
-  `ADMIN_PANEL_DOMAIN`, `ADMIN_API_DOMAIN`, `GRAFANA_DOMAIN`, `LANDING_DOMAIN`,
-  `LANDING_WWW_DOMAIN`, `LEARN_DOMAIN`.
+- Ansible reads plain values from `.env.prod`, never from GitHub: `VPS_HOST`, `VPS_USER`,
+  `VPS_SSH_PORT`, `VPS_SSH_KEY` (a path; `DEPLOY_USER_SSH_KEY` defaults to its `.pub`),
+  `ACME_EMAIL`, `ADMIN_PANEL_DOMAIN`, `ADMIN_API_DOMAIN`, `GRAFANA_DOMAIN`, `LANDING_DOMAIN`,
+  `LANDING_WWW_DOMAIN`, `LEARN_DOMAIN`. A missing domain is skipped without an error. A variable
+  exported in the shell wins over the file.
 - Learner web app (dormant): `deploy.yml` always builds `polyglot-web-api`; the `web-api`
   service runs only with `COMPOSE_PROFILES=learn`. Set GitHub vars `COMPOSE_PROFILES`,
   `WEB_APP_ORIGIN` and secret `WEB_JWT_SECRET` (per environment) to turn it on.

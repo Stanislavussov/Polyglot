@@ -1,0 +1,91 @@
+{
+  "extName": {
+    "message": "Polyglot: traduzir e guardar palavras"
+  },
+  "extDescription": {
+    "message": "Selecione uma palavra em qualquer página, veja a tradução e guarde-a no seu dicionário Polyglot."
+  },
+  "menuTranslate": {
+    "message": "Traduzir com o Polyglot"
+  },
+  "loading": {
+    "message": "A traduzir…"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "saved": {
+    "message": "Guardada"
+  },
+  "notSaved": {
+    "message": "Não guardado"
+  },
+  "close": {
+    "message": "Fechar"
+  },
+  "retry": {
+    "message": "Tentar de novo"
+  },
+  "connect": {
+    "message": "Ligar"
+  },
+  "connectHint": {
+    "message": "Ligue a sua conta Polyglot para traduzir e guardar palavras."
+  },
+  "disconnect": {
+    "message": "Desligar este navegador"
+  },
+  "inputLabel": {
+    "message": "Palavra ou frase curta"
+  },
+  "translate": {
+    "message": "Traduzir"
+  },
+  "openSettings": {
+    "message": "Abrir definições"
+  },
+  "seePlans": {
+    "message": "Ver planos"
+  },
+  "openSite": {
+    "message": "Abrir o site"
+  },
+  "errEmpty": {
+    "message": "Selecione primeiro uma palavra."
+  },
+  "errSentence": {
+    "message": "É demasiado longo. Escolha uma palavra ou uma frase curta."
+  },
+  "errUnknown": {
+    "message": "Nenhuma tradução encontrada."
+  },
+  "errNoLanguages": {
+    "message": "Escolha primeiro as línguas que está a aprender."
+  },
+  "errLimit": {
+    "message": "Já usou todas as traduções rápidas de hoje."
+  },
+  "errSaveLimit": {
+    "message": "Não lhe restam traduções para guardar esta palavra."
+  },
+  "errCannotSave": {
+    "message": "Esta palavra não pode ser guardada."
+  },
+  "errGeneral": {
+    "message": "Algo correu mal. Tente novamente."
+  },
+  "listen": {
+    "message": "Ouvir: $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSpeechLocked": {
+    "message": "A narração faz parte do plano Pro"
+  },
+  "errSpeech": {
+    "message": "Não foi possível reproduzir a palavra. Tente novamente."
+  }
+}

@@ -32,7 +32,7 @@ import {
   validateTranslatableText,
 } from "./validate-input.js";
 
-export type TranslationChannel = "bot" | "web";
+export type TranslationChannel = "bot" | "web" | "extension";
 
 /** The hard stop a waiting user gets; the bot's LONG_OP_TIMEOUT_MS. */
 export const TRANSLATION_HARD_TIMEOUT_MS = 90_000;

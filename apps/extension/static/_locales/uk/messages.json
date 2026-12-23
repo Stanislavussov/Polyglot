@@ -1,0 +1,91 @@
+{
+  "extName": {
+    "message": "Polyglot: переклад і збереження слів"
+  },
+  "extDescription": {
+    "message": "Виділіть слово на будь-якій сторінці, перегляньте переклад і збережіть його у словник Polyglot."
+  },
+  "menuTranslate": {
+    "message": "Перекласти з Polyglot"
+  },
+  "loading": {
+    "message": "Перекладаю…"
+  },
+  "save": {
+    "message": "Зберегти"
+  },
+  "saved": {
+    "message": "Збережено"
+  },
+  "notSaved": {
+    "message": "Не збережено"
+  },
+  "close": {
+    "message": "Закрити"
+  },
+  "retry": {
+    "message": "Ще раз"
+  },
+  "connect": {
+    "message": "Під’єднати"
+  },
+  "connectHint": {
+    "message": "Під’єднайте акаунт Polyglot, щоб перекладати й зберігати слова."
+  },
+  "disconnect": {
+    "message": "Від’єднати цей браузер"
+  },
+  "inputLabel": {
+    "message": "Слово або коротка фраза"
+  },
+  "translate": {
+    "message": "Перекласти"
+  },
+  "openSettings": {
+    "message": "Відкрити налаштування"
+  },
+  "seePlans": {
+    "message": "Переглянути тарифи"
+  },
+  "openSite": {
+    "message": "Відкрити сайт"
+  },
+  "errEmpty": {
+    "message": "Спочатку виділіть слово."
+  },
+  "errSentence": {
+    "message": "Задовго. Виберіть слово або коротку фразу."
+  },
+  "errUnknown": {
+    "message": "Переклад не знайдено."
+  },
+  "errNoLanguages": {
+    "message": "Спочатку виберіть мови, які ви вивчаєте."
+  },
+  "errLimit": {
+    "message": "Швидкі переклади на сьогодні закінчилися."
+  },
+  "errSaveLimit": {
+    "message": "Не залишилося перекладів, щоб зберегти це слово."
+  },
+  "errCannotSave": {
+    "message": "Це слово не можна зберегти."
+  },
+  "errGeneral": {
+    "message": "Щось пішло не так. Спробуйте ще раз."
+  },
+  "listen": {
+    "message": "Прослухати: $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSpeechLocked": {
+    "message": "Озвучення доступне в тарифі Pro"
+  },
+  "errSpeech": {
+    "message": "Не вдалося озвучити слово. Спробуйте ще раз."
+  }
+}
