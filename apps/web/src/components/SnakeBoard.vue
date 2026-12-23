@@ -44,7 +44,7 @@
 
 <script setup lang="ts">
 import type { SnakeAction } from "@polyglot/core/word-snake";
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import type { BoardTone, BoardView } from "../lib/use-snake-game";
 
@@ -91,6 +91,14 @@ function cellAt(x: number, y: number, inner: boolean): number | null {
 let pressed: number | null = null;
 let last: number | null = null;
 let dragging = false;
+
+// The next word can arrive under a finger that is still down; what it goes on to draw belongs to the old board.
+watch(
+  () => props.board,
+  () => {
+    pressed = null;
+  },
+);
 
 function onDown(event: PointerEvent): void {
   if (!event.isPrimary || event.button !== 0) return;

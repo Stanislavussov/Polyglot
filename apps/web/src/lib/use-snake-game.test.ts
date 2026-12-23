@@ -3,12 +3,14 @@
  *
  * 1. Every word played reaches the server once, as solved, helped or skipped.
  * 2. A result the server did not take is kept, said out loud and sent again; a deleted word is dropped.
- * 3. A finished word stays on screen a moment, and nothing can be played meanwhile; a skipped one waits for "Next".
+ * 3. A finished or skipped word stays on screen a moment, then the next one comes by itself. A tap or "Skip" brings it at
+ *    once and never plays on it. After a miss the very next move counts: nothing makes the learner wait.
  * 4. Leaving mid-game and coming back the same day resumes it; another day deals a new game but still sends old results.
  * 5. Playing again sends the results first and names the words already played.
  * 6. No playable word is an answer of its own, not an error.
- * 7. A finished word the learner opened waits for them; a chosen language is asked for now and on later days.
+ * 7. A finished or skipped word the learner opened waits for them; a chosen language is asked for now and on later days.
  * 8. A ready-made word is not graded; saved from the game, it becomes a dictionary word that can be removed and put back.
+ * 9. The hint's message goes away together with the hint.
  */
 import { createSnakeSession, type SnakeSession } from "@polyglot/core/word-snake";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -84,26 +86,81 @@ describe("useSnakeGame", () => {
     expect(game.summary.value).toMatchObject({ total: 2, solved: 1, helped: 1 });
   });
 
-  it("holds the finished word on screen and ignores moves until the next one is dealt", async () => {
+  it("holds the finished word for a moment, then deals the next one by itself", async () => {
     const game = visit();
     await game.open();
     solve(game);
     expect(game.view.value).toMatchObject({ index: 0, tone: "solved" });
-    game.act({ type: "skip" });
     await settle();
     expect(game.view.value).toMatchObject({ index: 1, tone: "play" });
+  });
+
+  it.each([
+    { type: "skip" },
+    { type: "tap", cell: 0 },
+  ] as const)("goes on at once, playing nothing, on $type", async (action) => {
+    const game = visit();
+    await game.open();
+    solve(game);
+    game.act(action);
+    expect(game.view.value).toMatchObject({ index: 1, tone: "play", chain: [] });
     expect(server.snakeResult).toHaveBeenCalledTimes(1);
   });
 
-  it("shows the answer of a skipped word until the learner moves on", async () => {
+  it("shows the answer of a skipped word, then moves on by itself", async () => {
     const game = visit();
     await game.open();
     game.act({ type: "skip" });
     await settle();
     expect(game.view.value).toMatchObject({ index: 0, tone: "answer" });
     expect(game.status.value).toEqual({ kind: "answer", answer: "give up" });
-    game.next();
+    await settle();
     expect(game.view.value).toMatchObject({ index: 1, tone: "play" });
+  });
+
+  it("keeps a skipped word the learner opened", async () => {
+    const game = visit();
+    await game.open();
+    game.act({ type: "skip" });
+    game.pause();
+    await settle();
+    await settle();
+    expect(game.view.value).toMatchObject({ index: 0, tone: "answer" });
+  });
+
+  it("counts the first letter of a try begun right after a miss", async () => {
+    const game = visit();
+    await game.open();
+    const { path } = game.view.value?.board ?? { path: [] };
+    const [first = 0, second = 0] = path;
+    const { cells = [] } = game.view.value?.board ?? {};
+    const wrong = cells.findIndex((token) => token.type === "letter" && token.value !== cells[first]?.value);
+    game.act({ type: "start", cell: wrong });
+    for (let cell = 0; cell < cells.length; cell++) game.act({ type: "enter", cell });
+    game.act({ type: "release" });
+    expect(game.view.value?.tone).toBe("missed");
+    game.act({ type: "start", cell: first });
+    game.act({ type: "enter", cell: second });
+    expect(game.view.value).toMatchObject({ tone: "play", chain: [first, second] });
+  });
+
+  it("drops the hint's message together with the hint", async () => {
+    const game = visit();
+    await game.open();
+    const cell = game.view.value?.board.path[2] ?? 0;
+    const other = game.view.value?.board.path[0] ?? 0;
+    game.act({ type: "tap", cell });
+    game.act({ type: "hint" });
+    game.act({ type: "clear" });
+    expect(game.view.value?.hint).toBeNull();
+    expect(game.status.value).toEqual({ kind: "intro" });
+
+    game.act({ type: "hint" });
+    game.act({ type: "hint" });
+    // As long as before, but another chain.
+    game.act({ type: "tap", cell: game.view.value?.board.path[3] ?? other });
+    expect(game.view.value?.hint).toBeNull();
+    expect(game.status.value).toEqual({ kind: "intro" });
   });
 
   it("keeps a result the server did not take and sends it again on retry", async () => {

@@ -240,3 +240,5 @@
 - The website is in beta testing, and your ideas shape it: suggest an improvement right from the sign-in page.
 - On a computer, the side menu now stands out from the page, so it is easier to find your way around.
 - On the website, the ✨ button on an expression card now sits in the top right corner, right where you find it on your other cards.
+- Hints in “Word snake” now truly help: the letters you got right stay, every press opens one more, and a skipped word shows its answer and moves on by itself.
+- “Word snake” now writes the word you build the way it is really written: “das Haus” with its capital letter, “Straße” with its ß.

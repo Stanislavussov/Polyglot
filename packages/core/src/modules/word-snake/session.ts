@@ -2,7 +2,7 @@ import { buildBoard, decoyTiles, type SnakeBoard, seededRandom } from "./board.j
 import { type ChainMove, hintCell, judgeChain, moveChain } from "./chain.js";
 import { type SnakeItem, snakeDifficulty, snakeTokens } from "./items.js";
 
-export type { SnakeItem } from "./items.js";
+export { type SnakeItem, spelledText } from "./items.js";
 
 export type SnakeResult = "solved" | "helped" | "skipped";
 
@@ -106,7 +106,9 @@ function settle(session: SnakeSession, released: "drag" | "tap", events: SnakeEv
     const autoHint = misses >= snakeDifficulty(session.level).autoHintAfterMisses;
     events.push({ type: "missed", autoHint });
     const missed = { ...session, misses, streak: 0, chain: [], hint: null };
-    return autoHint ? { ...missed, hinted: true, hint: board.path[0] as number } : missed;
+    if (!autoHint) return missed;
+    const { chain, cell } = hintCell(board, session.chain, answer);
+    return { ...missed, hinted: true, chain, hint: cell };
   }
   return session;
 }
@@ -129,10 +131,17 @@ export function playSnake(session: SnakeSession, action: SnakeAction): { session
     case "release":
       return { session: settle(session, "drag", events), events };
     case "clear":
-      return { session: { ...session, chain: [] }, events };
+      return { session: { ...session, chain: [], hint: null }, events };
     case "hint": {
-      const { chain, cell } = hintCell(board, session.chain, snakeTokens(item));
-      return { session: { ...session, chain, hint: cell, hinted: true, streak: 0 }, events };
+      const answer = snakeTokens(item);
+      const shown = hintCell(board, session.chain, answer);
+      const helped = { ...session, chain: shown.chain, hint: shown.cell, hinted: true, streak: 0 };
+      const alreadyShown = session.hint === shown.cell && session.chain.length === shown.chain.length;
+      if (!alreadyShown) return { session: helped, events };
+      // Asked again with the tile already shown: it takes its place, so every press helps further.
+      const chain = [...shown.chain, shown.cell];
+      if (chain.length === answer.length) return { session: settle({ ...helped, chain }, "tap", events), events };
+      return { session: { ...helped, chain, hint: hintCell(board, chain, answer).cell }, events };
     }
     case "skip": {
       events.push({ type: "skipped", item, path: [...board.path] });

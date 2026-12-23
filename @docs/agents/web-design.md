@@ -247,6 +247,9 @@ Games live in the Learn hub's "Play" group. They wear the app's own parts — `.
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
+Tiles are capitals, but the built word is written as in the dictionary ("das Haus", never "das HAUS").
+Help never costs work: a hint keeps the letters that are right, and each further press puts the shown tile in place.
+Nothing makes the learner wait: a finished or skipped word leaves by itself, sooner on a tap, and stays only while it is open.
 A finger on the board never scrolls the page, so the board shrinks until the whole game fits between header and dock.
 "Feed the monster" is the one painted screen: `FeedScene` and the sweets use the `scene-*` and `candy-*` tokens, which nothing
 else borrows. One language per game unless the learner picks "All mixed":
