@@ -201,7 +201,9 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, features: { progress: true, talk: true } },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, features: { progress: true, talk: true }, accessEnding: { features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], uses: long ? 1234 : 14, expiresAt: "2027-02-21T00:00:00Z", planLabel: "Plus" } },
+    "POST /promo/check": { status: "open", features: long ? ["etymology", "clarification", "pronunciation", "voiceInput", "mentor"] : ["etymology"], days: 60 },
+    "POST /promo/activate": { status: "granted", features: ["etymology"], expiresAt: "2027-02-21T00:00:00Z" },
     "GET /settings": settings,
     "GET /extensions/sections": {
       sections: [
@@ -220,6 +222,7 @@ export function fixtures(long, ui = "en") {
     "GET /template": { fields: { synonyms: true, examples: true, alternatives: true, equivalentNote: false, connotationWarning: true }, custom: false },
     "GET /plan": {
       current: { name: "free", label: "Free", translationLimit: 30, features: ["Translate"], periodEnd: "2027-01-01T00:00:00Z", trial: long },
+      personal: [{ features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], expiresAt: "2027-02-21T00:00:00Z" }, ...(long ? [{ features: ["voiceInput"], expiresAt: null }] : [])],
       plans,
       checkout: true,
       upgradeUrl: "https://t.me/bot",

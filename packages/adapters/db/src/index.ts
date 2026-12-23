@@ -110,6 +110,8 @@ export type {
 } from "./repositories/product-event.repository.js";
 export { productEventRepository } from "./repositories/product-event.repository.js";
 export { progressRepository } from "./repositories/progress.repository.js";
+export type { PromoCodeInput, PromoCodeSummary } from "./repositories/promo.repository.js";
+export { promoRepository } from "./repositories/promo.repository.js";
 export { pushSubscriptionRepository } from "./repositories/push-subscription.repository.js";
 export { quickDetailRepository } from "./repositories/quick-detail.repository.js";
 export { quickTranslationRepository } from "./repositories/quick-translation.repository.js";

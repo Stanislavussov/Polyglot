@@ -1,3 +1,5 @@
+import { PRODUCTION_BOT_USERNAME } from "@polyglot/core";
+
 export interface WebApiConfig {
   port: number;
   host: string;
@@ -17,8 +19,6 @@ export interface WebApiConfig {
   /** Google OAuth client id for "Sign in with Google"; null hides the button. */
   googleClientId: string | null;
 }
-
-const PRODUCTION_BOT_USERNAME = "polyglot_lang_ai_bot";
 
 const MIN_SECRET_LENGTH = 32;
 

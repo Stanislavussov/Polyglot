@@ -127,6 +127,8 @@
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
         <component :is="content" :key="page" />
+        <!-- On one page and under its content: nothing moves when it arrives, and nobody meets it on every screen. -->
+        <AccessEndingNotice v-if="page === 'translate' && me?.accessEnding" :ending="me.accessEnding" @close="closeAccessEnding" />
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
@@ -140,7 +142,7 @@ import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, Di
 import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
-import { loadMe } from "../lib/me-store";
+import { loadMe, me } from "../lib/me-store";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { navigationStep } from "../lib/navigation";
@@ -172,9 +174,11 @@ import {
 import { toast } from "../lib/toast";
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName, ProgressGoal } from "../lib/types";
+import { welcomeUrl } from "../lib/return-path";
 import { useProgressBar } from "../lib/use-progress-bar";
 import { barText, rememberedGoal, rememberGoal } from "../lib/progress-bar";
 import { dockHeight } from "../lib/mobile-dock";
+import AccessEndingNotice from "./AccessEndingNotice.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
@@ -187,6 +191,7 @@ import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
 import MobileDock from "./MobileDock.vue";
 import PlanView from "./PlanView.vue";
+import PromoView from "./PromoView.vue";
 import ProgressView from "./ProgressView.vue";
 import ReviewView from "./ReviewView.vue";
 import SettingsView from "./SettingsView.vue";
@@ -229,6 +234,7 @@ const views = {
   snake: SnakeView,
   ask: WordAskView,
   extension: ConnectExtensionView,
+  promo: PromoView,
 } as const;
 
 const PAGE_PATH: Record<PageName, string> = {
@@ -252,6 +258,7 @@ const PAGE_PATH: Record<PageName, string> = {
   snake: "/learn/snake/",
   ask: "/dictionary/ask/",
   extension: "/extension/",
+  promo: "/promo/",
 };
 // Message keys: a tab title in English sat next to a page in the learner's language.
 const PAGE_TITLE: Record<PageName, string> = {
@@ -275,6 +282,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   snake: "web.snake.title",
   ask: "web.nav.dictionary",
   extension: "web.extension.title",
+  promo: "web.promo.title",
 };
 
 function setTitle(target: PageName): void {
@@ -337,7 +345,7 @@ onMounted(async () => {
   if (props.page !== "welcome") {
     const learner = await loadMe();
     if (learner && !learner.onboarded) {
-      window.location.replace("/welcome/");
+      window.location.replace(welcomeUrl(window.location.pathname, window.location.search));
       return;
     }
   }
@@ -346,6 +354,11 @@ onMounted(async () => {
   void registerServiceWorker();
   void autoSwitchToApp();
 });
+
+function closeAccessEnding(): void {
+  if (me.value) me.value = { ...me.value, accessEnding: null };
+  void api.dismissAccessEnding().catch(() => undefined);
+}
 
 const pushOffer = ref(false);
 const pushSwitched = ref(false);

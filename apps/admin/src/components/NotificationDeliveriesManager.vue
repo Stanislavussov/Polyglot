@@ -163,6 +163,7 @@ const kindOptions = [
   { value: "dictionary_empty", label: "Empty dictionary" },
   { value: "activation_nudge", label: "Activation nudge" },
   { value: "trial", label: "Trial" },
+  { value: "feature_grant", label: "Personal access" },
   { value: "release_announcement", label: "Release announcement" },
   { value: "expression", label: "Expression" },
 ] as const satisfies readonly { value: NotificationDeliveryKind; label: string }[];
@@ -235,7 +236,7 @@ function kindLabel(value: NotificationDeliveryKind): string {
 function kindClass(value: NotificationDeliveryKind): string {
   if (value === "word_card") return "bg-indigo-100 text-indigo-800";
   if (value === "re_engagement") return "bg-amber-100 text-amber-800";
-  if (value === "trial") return "bg-emerald-100 text-emerald-800";
+  if (value === "trial" || value === "feature_grant") return "bg-emerald-100 text-emerald-800";
   if (value === "activation_nudge") return "bg-sky-100 text-sky-800";
   return "bg-gray-100 text-gray-800";
 }

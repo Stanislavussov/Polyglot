@@ -33,6 +33,7 @@ import {
 } from "../auth/extension-token.js";
 import type { WebServices } from "../services.js";
 import { audioAccess, languageOrder, speak } from "./card-audio.js";
+import { countFeatureUse } from "./learn-shared.js";
 
 const base64url = z.string().regex(/^[\w-]{43}$/);
 const codeSchema = z.object({ challenge: base64url });
@@ -233,6 +234,8 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
         },
       );
       if (outcome.status !== "done") return refuse(reply, outcome);
+      const feature = SECTION_FEATURES[asked.section];
+      if (feature) countFeatureUse(services, request.learner, feature);
       const { status: _status, ...body } = outcome;
       return body;
     });

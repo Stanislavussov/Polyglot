@@ -39,6 +39,41 @@ export const featureKeySchema = z.enum([
   "mentor",
 ]);
 
+/** What a promo code or an admin can open for one person; mirrors `GRANTABLE_FEATURES` in core (same drift test). */
+export const grantableFeatureSchema = featureKeySchema.extract([
+  "etymology",
+  "clarification",
+  "pronunciation",
+  "voiceInput",
+  "mentor",
+]);
+
+export const PROMO_DEFAULT_DAYS = 60;
+
+const grantedFeatures = z.array(grantableFeatureSchema).min(1, "Choose at least one feature");
+/** Null = forever. */
+const accessDays = z.number().int("Days must be a whole number").min(1, "At least one day").max(3650).nullable();
+
+export const promoCodeCreateSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9-]{4,32}$/, "4 to 32 letters A–Z, digits or dashes"),
+  features: grantedFeatures,
+  days: accessDays,
+  maxActivations: z.number().int().min(1, "At least one activation").max(1_000_000).nullable(),
+  /** The last day it can be activated, whole (UTC). */
+  validUntil: z.iso.date("Enter a date").nullable(),
+});
+
+export const promoCodeActiveSchema = z.object({ isActive: z.boolean() });
+
+export const featureGrantSchema = z.object({ features: grantedFeatures, days: accessDays });
+
+export type PromoCodeInput = z.infer<typeof promoCodeCreateSchema>;
+export type FeatureGrantInput = z.infer<typeof featureGrantSchema>;
+
 export const rateLimitPlanSchema = z.object({
   name: z.string().min(1, "Name is required").max(50, "Name is too long"),
   label: z.string().min(1, "Label is required").max(100, "Label is too long"),

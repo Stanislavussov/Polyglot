@@ -1,7 +1,7 @@
 import { errorFields, FEATURE_KEYS, logEvent, tidyTranscript, wavDurationSec } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import type { WebServices } from "../services.js";
-import { featureLocked, hasFeature } from "./learn-shared.js";
+import { countFeatureUse, featureLocked, hasFeature } from "./learn-shared.js";
 
 // 16 kHz mono 16-bit for a few minutes, with headroom: the duration rule is what limits a recording.
 const MAX_WAV_BYTES = 8 * 1024 * 1024;
@@ -53,6 +53,7 @@ export function voiceRoutes(app: FastifyInstance, services: WebServices): void {
       logEvent("voice.transcribe_failed", { durationSec, surface: "web", ...errorFields(err) }, "error");
       return reply.status(502).send({ code: "voice_failed" });
     }
+    countFeatureUse(services, user, FEATURE_KEYS.voiceInput);
     if (!text) {
       logEvent("voice.transcribe_empty", { durationSec, surface: "web" });
       return reply.status(422).send({ code: "voice_failed" });

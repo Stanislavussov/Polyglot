@@ -88,6 +88,9 @@ vi.mock("@polyglot/adapter-db", () => ({
   productEventRepository: {
     record: vi.fn().mockResolvedValue(undefined),
   },
+  promoRepository: {
+    listOpenGrants: vi.fn().mockResolvedValue([]),
+  },
   requestTimingRepository: {
     record: vi.fn().mockResolvedValue(undefined),
   },

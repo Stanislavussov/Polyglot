@@ -34,6 +34,8 @@ export type WebServices = Pick<
   | "wordLanguageSweep"
   | "ai"
   | "featureAccess"
+  | "promoRepository"
+  | "productEventRepository"
   | "cardTemplateRepository"
   | "notificationRepository"
   | "reportedIssueRepository"

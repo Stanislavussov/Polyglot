@@ -589,6 +589,13 @@
       "when": 1798038403572,
       "tag": "0083_wealthy_zodiak",
       "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1798041740434,
+      "tag": "0084_chief_vindicator",
+      "breakpoints": true
     }
   ]
 }

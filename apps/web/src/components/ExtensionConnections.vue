@@ -9,7 +9,7 @@
       <li v-for="item in items" :key="item.id" class="flex min-h-11 flex-wrap items-center justify-between gap-3">
         <span class="min-w-0">
           <span class="block text-base">{{ item.browser }}</span>
-          <span class="block text-sm text-ink-muted">{{ t("web.extension.lastUsed", { date: day(item.lastUsedAt) }) }}</span>
+          <span class="block text-sm text-ink-muted">{{ t("web.extension.lastUsed", { date: longDate(item.lastUsedAt) }) }}</span>
         </span>
         <button
           type="button"
@@ -30,14 +30,14 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
-import { lang, t } from "../lib/i18n";
+import { t } from "../lib/i18n";
+import { longDate } from "../lib/long-date";
 import type { ExtensionConnection } from "../lib/types";
 
 const items = ref<ExtensionConnection[]>([]);
 const removing = ref<number | null>(null);
 const failed = ref(false);
 
-const day = (iso: string) => new Date(iso).toLocaleDateString(lang.value, { day: "numeric", month: "long", year: "numeric" });
 
 async function disconnect(id: number): Promise<void> {
   removing.value = id;

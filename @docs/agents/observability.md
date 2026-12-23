@@ -55,6 +55,7 @@ retention is the control bounding it — check it before widening what is logged
 | Notifications | `notification.sent`, `.delivery_log_failed`, `.interaction` (`deliveryId`, `kind`, `action`), `.interaction_log_failed`, `.dictionary_exhausted`, `.preset.picked`/`.exhausted`/`.no_candidates`/`.unresolvable`, `nudge.*`, `retention.*` |
 | Momentum | `momentum.effort_recorded` (debug), `.record_failed`, `.mature_word`, `.band_changed`, `.praise_shown`, `.recovery_shown`, `.progress_opened`, `.weekly_line_shown`, `.backfill_finished`, `.recompute_failed` |
 | Progress | `progress.month_closed`, `.reward_granted` (`cycle`, `plan`, `action`), `.reward_deferred` (once per user-cycle), `.close_finished`, `.close_failed` |
+| Promo codes | `promo.activation` (`status`, `surface`: `web` \| `bot`), `.extended` (`code`), `.ending_announced` (`code`, `where`: `telegram` \| `site`), `.ending_failed`, `.sweep_failed` |
 | Voice | `voice.transcribed`, `.transcribe_failed`, `.transcribe_empty`, `.too_long` |
 | TTS | `card.tts_played`, `.tts_failed` |
 | Errors | `bot.error`, `bot.error_handler_failed` |
@@ -68,4 +69,5 @@ aggregate product questions: `trackProductEvent(ctx, event, context)`.
 - Two columns only — `event` and a short bounded `context`. No jsonb payload.
 - Fire-and-forget: never awaited, never fails a flow. Pruned at 30 days.
 - Commands (`onCommand`) and `feature.used`/`feature.locked` (`paid-feature.helper.ts`) are
-  already counted in one place each — don't add call sites for them.
+  already counted in one place each — don't add call sites for them. The website and the extension
+  count `feature.used` through `countFeatureUse` (`learn-shared.ts`).

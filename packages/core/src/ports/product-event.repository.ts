@@ -13,8 +13,8 @@
  * feature key, a command, a mode). No jsonb payload — a free-form blob is what
  * turns a product-metrics table into an unqueryable landfill.
  *
- * Only the write path is part of the DI contract; the aggregate reads live in
- * the admin surface and use the adapter directly, as with language detection.
+ * The aggregate reads are not part of the DI contract: they live in the admin
+ * surface and use the adapter directly, as with language detection.
  */
 
 /**
@@ -61,4 +61,6 @@ export interface RecordProductEventInput {
 
 export interface ProductEventRepository {
   record(input: RecordProductEventInput): Promise<void>;
+  /** One person's events with any of these contexts. */
+  countForUser(userId: number, event: ProductEvent, contexts: readonly string[], since: Date): Promise<number>;
 }

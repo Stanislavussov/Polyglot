@@ -6,7 +6,23 @@ export interface Me {
   interfaceLang: string;
   /** What the shell may offer this learner. `talk`: live conversation and "My mistakes" (testers only while tested). */
   features: { progress: boolean; talk: boolean };
+  /** Personal access about to end, for someone the bot could not tell; null once closed. */
+  accessEnding: AccessEnding | null;
 }
+
+export interface AccessEnding {
+  features: string[];
+  uses: number;
+  expiresAt: string;
+  planLabel: string | null;
+}
+
+/** What a promo code would do, or did, for this learner. */
+export type PromoAnswer =
+  | { status: "open"; features: string[]; days: number | null }
+  | { status: "granted" | "already"; features: string[]; expiresAt: string | null }
+  | { status: "included"; features: string[] }
+  | { status: "unknown" | "expired" | "used_up" };
 
 export interface Language {
   code: string;
@@ -95,6 +111,8 @@ export interface PlanInfo {
     periodEnd: string | null;
     trial: boolean;
   };
+  /** Opened for this learner on top of the plan. */
+  personal: { features: string[]; expiresAt: string | null }[];
   plans: PlanOffer[];
   /** The site sells by card; false = buying happens in the bot via `upgradeUrl`. */
   checkout: boolean;
@@ -330,6 +348,7 @@ export type PageName =
   | "plan"
   | "ask"
   | "extension"
+  | "promo"
   | LearnPageName;
 
 /** A browser whose extension may translate and save for this learner. */

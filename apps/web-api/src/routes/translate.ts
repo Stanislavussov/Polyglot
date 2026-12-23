@@ -23,7 +23,7 @@ import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { audioAccess, languageOrder, speak } from "./card-audio.js";
 import { cardFeatures } from "./card-explore.js";
-import { featureLocked, hasFeature } from "./learn-shared.js";
+import { countFeatureUse, featureLocked, hasFeature } from "./learn-shared.js";
 import { signSaveToken, verifySaveToken } from "./save-token.js";
 
 const saveSchema = z.object({ token: z.string().min(1).max(200_000) });
@@ -184,11 +184,11 @@ export function translateRoutes(app: FastifyInstance, services: WebServices, sav
       answer.sourceLang = addLanguage;
     }
     // A picked meaning stays free: choosing among meanings the card already lists is part of reading it.
-    if (
-      (clarify === true || answer.negativeConstraints) &&
-      !(await hasFeature(services, user, FEATURE_KEYS.clarification))
-    ) {
-      return featureLocked(reply, FEATURE_KEYS.clarification);
+    if (clarify === true || answer.negativeConstraints) {
+      if (!(await hasFeature(services, user, FEATURE_KEYS.clarification))) {
+        return featureLocked(reply, FEATURE_KEYS.clarification);
+      }
+      countFeatureUse(services, user, FEATURE_KEYS.clarification);
     }
 
     // A client that sends this Accept header gets the card as it settles, one JSON

@@ -56,6 +56,8 @@ export const PAGES = {
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
   card: "/extension/",
+  promo: "/promo/?code=SPRING",
+  promoEntry: "/promo/",
 };
 
 const TYPES = {

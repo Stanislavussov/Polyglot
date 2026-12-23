@@ -100,6 +100,13 @@ export type {
   RewardGrant,
 } from "./ports/progress.repository.js";
 export type {
+  FeatureGrant,
+  PromoActivation,
+  PromoCode,
+  PromoRefusal,
+  PromoRepository,
+} from "./ports/promo.repository.js";
+export type {
   NotificationChannel,
   PushSubscriptionKeys,
   PushSubscriptionRepository,
@@ -420,6 +427,8 @@ export {
   MAX_VIDEO_SUGGESTIONS,
   resolveVideoSuggestion,
 } from "./modules/onboarding/video-suggestions.js";
+export * from "./modules/promo/promo.js";
+export * from "./modules/promo/promo.service.js";
 export * from "./modules/quick-lookup/index.js";
 export * from "./modules/rate-limit/index.js";
 export * from "./modules/release-notes/index.js";
@@ -559,6 +568,7 @@ export {
   resolveDefaultAIModel,
   resolveFallbackAIModel,
 } from "./shared/ai-model.js";
+export { PRODUCTION_BOT_USERNAME } from "./shared/bot-username.js";
 // Shared
 export type { CardFrontFields } from "./shared/card-template.types.js";
 export {

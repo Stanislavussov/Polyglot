@@ -727,6 +727,7 @@ export const NOTIFICATION_DELIVERY_KINDS = [
   "dictionary_empty",
   "activation_nudge",
   "trial",
+  "feature_grant",
   "release_announcement",
   "expression",
 ] as const;
@@ -1192,6 +1193,53 @@ export const planFeatureAccess = pgTable(
 );
 
 export type PlanFeatureAccess = typeof planFeatureAccess.$inferSelect;
+
+// ─────────────────────────────────────────────
+// Personal features — opened for one account on top of its plan
+// ─────────────────────────────────────────────
+export const promoCodes = pgTable("promo_codes", {
+  /** Upper case, see `normalizePromoCode` in core. */
+  code: varchar("code", { length: 32 }).primaryKey(),
+  features: jsonb("features").$type<string[]>().notNull(),
+  /** Days of access from each person's own activation; NULL = forever. */
+  days: integer("days"),
+  /** NULL = any number of accounts. */
+  maxActivations: integer("max_activations"),
+  /** A counter, not a count of grants: deleting an account must not hand its place to someone else. */
+  activations: integer("activations").default(0).notNull(),
+  validUntil: timestamp("valid_until", { withTimezone: true }),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const featureGrants = pgTable(
+  "feature_grants",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    /** A copy: changing a code later must not change what people already received. */
+    features: jsonb("features").$type<string[]>().notNull(),
+    /** NULL = opened by hand in the admin panel. */
+    promoCode: varchar("promo_code", { length: 32 }).references(() => promoCodes.code),
+    grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
+    /** NULL = forever. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    /** When the one extension for studying was given. */
+    extendedAt: timestamp("extended_at", { withTimezone: true }),
+    /** When the ending was announced; it is announced once. */
+    noticedAt: timestamp("noticed_at", { withTimezone: true }),
+    /** The announcement waits on the website, for someone Telegram could not reach. */
+    noticeOnSite: boolean("notice_on_site").default(false).notNull(),
+  },
+  (t) => [
+    // One account uses a code once. NULLs are distinct, so grants by hand are not limited.
+    uniqueIndex("feature_grants_user_code_idx").on(t.userId, t.promoCode),
+    index("feature_grants_promo_code_idx").on(t.promoCode),
+    index("feature_grants_expires_at_idx").on(t.expiresAt),
+  ],
+);
 
 // ─────────────────────────────────────────────
 // Translation output presets — admin-configurable

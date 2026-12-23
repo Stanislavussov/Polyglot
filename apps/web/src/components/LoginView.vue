@@ -4,6 +4,7 @@
       <section class="card px-6 py-8 text-center sm:px-8 sm:py-10" aria-labelledby="login-title">
         <MonsterMark class="mx-auto size-14" />
         <h1 id="login-title" class="mt-6 text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
+        <p v-if="promoCode" class="mt-3 text-base">{{ t("web.promo.loginHint") }}</p>
 
         <div class="mt-8">
           <button v-if="devLogin" type="button" class="btn-primary w-full" @click="enter(() => api.devLogin())">
@@ -13,7 +14,7 @@
             v-else-if="config"
             :bot-id="config.botId"
             :google-client-id="config.googleClientId"
-            :telegram-href="throughBot ? config.botLoginUrl : null"
+            :telegram-href="throughBot ? botUrl : null"
             :busy="notice === 'signing-in'"
             @telegram="onTelegram"
             @google="(credential) => enter(() => api.loginWithGoogle(credential))"
@@ -40,13 +41,13 @@
             {{ noticeText }}
           </p>
           <p v-else-if="config && config.botId !== null" class="text-sm text-ink-muted">
-            {{ t(throughBot ? "web.login.viaBotHint" : "web.login.botHint") }}
+            {{ t(throughBot && !promoCode ? "web.login.viaBotHint" : "web.login.botHint") }}
           </p>
         </div>
 
         <a
           v-if="config && config.botId !== null && !throughBot"
-          :href="config.botLoginUrl"
+          :href="botUrl"
           class="mt-2 inline-flex min-h-11 items-center text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
         >
           {{ t("web.login.viaBot") }}
@@ -61,9 +62,10 @@ import { LoaderCircle } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { claimDevice } from "../lib/device-data";
-import { afterLogin } from "../lib/return-path";
+import { returnPath } from "../lib/return-path";
 import type { Me } from "../lib/types";
 import { setLang, t } from "../lib/i18n";
+import { botPromoUrl, promoCodeIn } from "../lib/promo";
 import { inTelegramBrowser } from "../lib/pwa-runtime";
 import { takeTelegramButtonLogin, takeTelegramRedirect } from "../lib/sign-in-widgets";
 import MonsterMark from "./MonsterMark.vue";
@@ -80,6 +82,11 @@ const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
 // widget cannot be finished there; the bot's sign-in button needs no number.
 const throughBot = inTelegramBrowser();
 const config = ref<{ botId: number | null; botLoginUrl: string; googleClientId: string | null } | null>(null);
+const promoCode = promoCodeIn(returnPath(window.location.search));
+const botUrl = computed(() => {
+  const login = config.value?.botLoginUrl ?? "";
+  return login && promoCode ? botPromoUrl(login, promoCode) : login;
+});
 const devLogin = ref(false);
 const notice = ref<Notice | null>(null);
 const noticeText = computed(() =>
@@ -92,7 +99,7 @@ async function enter(login: () => Promise<Me>): Promise<void> {
     const me = await login();
     claimDevice(me.id);
     await setLang(me.interfaceLang);
-    window.location.replace(afterLogin(window.location.search));
+    window.location.replace(returnPath(window.location.search));
   } catch {
     notice.value = "failed";
   }
@@ -115,7 +122,7 @@ onMounted(async () => {
   // An open session skips the login; the lookup is silent on 401 because this is the login page.
   const existing = await api.me().catch(() => null);
   if (existing) {
-    window.location.replace(afterLogin(window.location.search));
+    window.location.replace(returnPath(window.location.search));
     return;
   }
   try {
