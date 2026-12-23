@@ -1,0 +1,110 @@
+import { type FriendRepository, type Friendship, readMonster } from "@polyglot/core";
+import { and, count, desc, eq, gt, inArray, ne, or, sql } from "drizzle-orm";
+import { getDb } from "../connection.js";
+import { friendInvites, friendships, learnerProfiles, users } from "../schema.js";
+
+const inPair = (userId: number) => or(eq(friendships.lowUserId, userId), eq(friendships.highUserId, userId));
+
+export const friendRepository: FriendRepository = {
+  async list(userId) {
+    const otherId = sql`case when ${friendships.lowUserId} = ${userId} then ${friendships.highUserId} else ${friendships.lowUserId} end`;
+    const rows = await getDb()
+      .select({
+        userId: users.id,
+        nickname: learnerProfiles.nickname,
+        monster: learnerProfiles.monster,
+        requestedBy: friendships.requestedBy,
+        status: friendships.status,
+      })
+      .from(friendships)
+      .innerJoin(users, and(eq(users.id, otherId), eq(users.isActive, true)))
+      .innerJoin(learnerProfiles, eq(learnerProfiles.userId, users.id))
+      .where(inPair(userId))
+      .orderBy(desc(friendships.updatedAt), users.id);
+    return rows.map((row) => ({ ...row, monster: readMonster(row.monster) }));
+  },
+
+  async countIncoming(userId) {
+    const rows = await getDb()
+      .select({ value: count() })
+      .from(friendships)
+      .innerJoin(users, and(eq(users.id, friendships.requestedBy), eq(users.isActive, true)))
+      .where(and(inPair(userId), ne(friendships.requestedBy, userId), eq(friendships.status, "waiting")));
+    return rows[0]?.value ?? 0;
+  },
+
+  async findByNickname(nicknameKey) {
+    const rows = await getDb()
+      .select({ userId: users.id })
+      .from(learnerProfiles)
+      .innerJoin(users, and(eq(users.id, learnerProfiles.userId), eq(users.isActive, true)))
+      .where(eq(learnerProfiles.nicknameKey, nicknameKey))
+      .limit(1);
+    return rows[0]?.userId ?? null;
+  },
+
+  async change(userId, otherId, decide) {
+    const pair = { lowUserId: Math.min(userId, otherId), highUserId: Math.max(userId, otherId) };
+    const samePair = and(eq(friendships.lowUserId, pair.lowUserId), eq(friendships.highUserId, pair.highUserId));
+    await getDb().transaction(async (tx) => {
+      // Both people, always in id order: a pair with no row yet has nothing else to lock, and the order rules out a
+      // deadlock. "no key update" leaves their other work (saving a word points at the user row) free to go on.
+      const people = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(inArray(users.id, [userId, otherId]))
+        .orderBy(users.id)
+        .for("no key update");
+      if (people.length < 2) return;
+      const [row] = await tx.select().from(friendships).where(samePair);
+      const [asked] = await tx
+        .select({ value: count() })
+        .from(friendships)
+        .where(and(eq(friendships.requestedBy, userId), inArray(friendships.status, ["waiting", "declined"])));
+      const current: Friendship | null = row ? { requestedBy: row.requestedBy, status: row.status } : null;
+      const next = decide(current, asked?.value ?? 0);
+      if (next === current) return;
+      if (!next) {
+        await tx.delete(friendships).where(samePair);
+        return;
+      }
+      const values = { requestedBy: next.requestedBy, status: next.status, updatedAt: new Date() };
+      await tx
+        .insert(friendships)
+        .values({ ...pair, ...values })
+        .onConflictDoUpdate({ target: [friendships.lowUserId, friendships.highUserId], set: values });
+    });
+  },
+
+  async keepInvite(userId, newToken, expiresAt, now) {
+    // One statement, so two taps at once end with one link.
+    const rows = await getDb()
+      .insert(friendInvites)
+      .values({ userId, token: newToken, expiresAt })
+      .onConflictDoUpdate({
+        target: friendInvites.userId,
+        set: {
+          token: sql`case when ${friendInvites.expiresAt} > ${now.toISOString()}::timestamptz then ${friendInvites.token} else ${newToken} end`,
+          expiresAt,
+        },
+      })
+      .returning({ token: friendInvites.token });
+    return rows[0]?.token ?? newToken;
+  },
+
+  async findInviter(token, now) {
+    const rows = await getDb()
+      .select({ userId: users.id, nickname: learnerProfiles.nickname, monster: learnerProfiles.monster })
+      .from(friendInvites)
+      .innerJoin(users, and(eq(users.id, friendInvites.userId), eq(users.isActive, true)))
+      .innerJoin(learnerProfiles, eq(learnerProfiles.userId, users.id))
+      .where(and(eq(friendInvites.token, token), gt(friendInvites.expiresAt, now)))
+      .limit(1);
+    const row = rows[0];
+    return row ? { ...row, monster: readMonster(row.monster) } : null;
+  },
+
+  async dropInvite(userId) {
+    await getDb().delete(friendInvites).where(eq(friendInvites.userId, userId));
+  },
+};

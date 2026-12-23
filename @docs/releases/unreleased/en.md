@@ -234,3 +234,5 @@
 - On a phone the page no longer zooms by accident: play “Feed the monster” and “Word snake” with quick taps and swipes, and everything stays in place.
 - Settings are easier to find your way around: your languages come first, and everything else is a short list that opens with one tap.
 - Word picks are easier on the eyes: the language now shows on each word card only, not again under the title.
+- Build a monster of your own: choose its shape, face, hair, glasses and more, and it keeps you company all over the site while you learn. You also get a fun nickname; keep it or type your own. Find “My monster” in the menu under your name.
+- Learn together: open “Friends” in the menu under your name, add a friend by nickname or invite them with a link through Telegram or email.

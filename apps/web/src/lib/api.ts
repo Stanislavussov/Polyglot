@@ -1,5 +1,6 @@
 import { loginUrl } from "./return-path";
 import type {
+  AskFriendOutcome,
   CardFrontFields,
   ClarificationOption,
   Dictionary,
@@ -9,7 +10,10 @@ import type {
   EntryDetail,
   ExtensionConnection,
   ExtensionHistoryPage,
+  Friend,
+  FriendInviteAnswer,
   IssueReport,
+  LearnerProfile,
   LoaderPhrases,
   LookupSections,
   Me,
@@ -210,6 +214,16 @@ export const api = {
   devLogin: () => request<Me>("POST", "/auth/dev"),
   loginWithTelegram: (user: TelegramLoginUser) => request<Me>("POST", "/auth/telegram", user),
   logout: () => request<void>("POST", "/auth/logout"),
+  saveProfile: (profile: LearnerProfile) => request<LearnerProfile>("PATCH", "/profile", profile),
+  friends: () => request<{ items: Friend[] }>("GET", "/friends"),
+  askFriend: (nickname: string) =>
+    request<{ outcome: AskFriendOutcome; items: Friend[] }>("POST", "/friends", { nickname }),
+  answerFriend: (id: number, accept: boolean) =>
+    request<{ items: Friend[] }>("POST", `/friends/${id}/answer`, { accept }),
+  removeFriend: (id: number) => request<{ items: Friend[] }>("DELETE", `/friends/${id}`),
+  friendInvite: () => request<{ token: string }>("POST", "/friends/invite"),
+  openFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/open", { token }),
+  acceptFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/accept", { token }),
   me: () => request<Me>("GET", "/me"),
   settings: () => request<Settings>("GET", "/settings"),
   updateSettings: (patch: SettingsPatch) => request<Settings>("PATCH", "/settings", patch),

@@ -146,6 +146,24 @@ Behavioral invariants, not API surface — read source for signatures.
   from another card of the entry or its `nativeMeaning`; a word with neither is not asked. A right pick of three grades only a due word (`FeedItem.due`); a miss always does.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 
+### Friends — `packages/core/src/modules/friends`
+
+- `service.ts` decides who becomes a friend: a request by nickname needs the other person's yes; a personal link is that yes
+  already. One row per pair (`friendships`), changed only through `FriendRepository.change`, which locks both people.
+- A declined request stays "waiting" for its sender, and asking again does not reach the person who declined.
+- One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it.
+- `GET /api/me` returns `friendRequests`, the number on the menu. Nobody is told in Telegram or by push yet.
+
+### The learner's own monster — `packages/core/src/modules/learner-profile`
+
+- `rules.ts` names every part a monster can have, reads a stored one and checks a nickname; the browser gets it as
+  `@polyglot/core/learner-profile`, and `learner-profile-rules-browser-safe` keeps it free of imports. Part ids are stored
+  with the learner, so an id is never renamed or reused. `PATCH /api/profile` saves, `GET /api/me` returns `profile`.
+- `nickname-presets.ts` holds the ready names of every interface language. The first `GET /api/me`
+  after onboarding gives the learner a random free one (`ensureLearnerProfile`).
+- The drawings are in `apps/web/src/lib/monster-art.ts`: one function of parts and a face. `MonsterBody` draws the
+  learner's own (`lib/own-monster.ts`) or the app's; the landing site never fills that store, so it shows the app's.
+
 ### Starter words — `packages/core/src/modules/starter-words`
 
 - Ready-made words for a learner whose dictionary is too small for a game: one row per concept, all eleven languages in

@@ -1,5 +1,5 @@
 <template>
-  <section class="max-w-2xl">
+  <section>
     <BackLink href="/plan/" :label="t('web.plan.title')" />
     <h1 class="page-title">{{ t("web.promo.title") }}</h1>
 

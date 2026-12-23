@@ -57,6 +57,9 @@ export const PAGES = {
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
   card: "/extension/",
+  monster: "/monster/",
+  friends: "/friends/",
+  invite: "/friends/?invite=audit",
   promo: "/promo/?code=SPRING",
   promoEntry: "/promo/",
 };

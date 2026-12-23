@@ -374,3 +374,8 @@
   from { background-position: 100% 0; }
   to { background-position: 0 0; }
 }
+
+/* See lib/prerendered.ts. */
+.own-monster [data-prerendered] {
+  visibility: hidden;
+}

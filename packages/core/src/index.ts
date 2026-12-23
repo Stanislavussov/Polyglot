@@ -41,12 +41,19 @@ export type { EncyclopediaPort } from "./ports/encyclopedia.port.js";
 export type { ExtensionConnection, ExtensionConnectionRepository } from "./ports/extension-connection.repository.js";
 export type { FeatureAccessPort, FeatureAccessResult, FeatureAccessSubject } from "./ports/feature-access.port.js";
 export { defaultFeatureAccess } from "./ports/feature-access.port.js";
+export type {
+  FriendRecord,
+  FriendRepository,
+  Friendship,
+  FriendshipStatus,
+} from "./ports/friend.repository.js";
 export type { IdentityRepository } from "./ports/identity.repository.js";
 export type { CachedLanguage, LanguageCachePort } from "./ports/language-cache.port.js";
 export type {
   LanguageDetectionRepository,
   RecordLanguageDetectionEventInput,
 } from "./ports/language-detection.repository.js";
+export type { LearnerProfile, LearnerProfileRepository } from "./ports/learner-profile.repository.js";
 export type {
   LearningMistake,
   LearningMistakeRepository,
@@ -302,6 +309,7 @@ export { tutorVoice, VOICE_SAMPLE_TEXT } from "./modules/conversation/tutor-voic
 export { keepWrittenMistakes } from "./modules/conversation/written-mistakes.js";
 export * from "./modules/entitlements/index.js";
 export * from "./modules/expressions/index.js";
+export * from "./modules/friends/service.js";
 export * from "./modules/grammar-check/index.js";
 export { defaultDictionaryName } from "./modules/i18n/default-dictionary-name.js";
 export * from "./modules/i18n/index.js";
@@ -310,6 +318,13 @@ export * from "./modules/idiom-analysis/index.js";
 export * from "./modules/input-analysis/index.js";
 export * from "./modules/issue-reports/index.js";
 export * from "./modules/language-detect/index.js";
+export { nicknamePresets } from "./modules/learner-profile/nickname-presets.js";
+export * from "./modules/learner-profile/rules.js";
+export {
+  ensureLearnerProfile,
+  type SaveProfileOutcome,
+  saveLearnerProfile,
+} from "./modules/learner-profile/service.js";
 export { finishLesson, type LessonChunk, type LessonLine, takeLessonChunk } from "./modules/lesson/lesson.service.js";
 export {
   acceptsLessonChunks,

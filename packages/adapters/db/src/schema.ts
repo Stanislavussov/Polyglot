@@ -4,10 +4,12 @@ import type {
   ConversationRole,
   ConversationStatus,
   EncyclopediaArticle,
+  FriendshipStatus,
   IssueArea,
   LessonSource,
   MistakeSource,
   MomentumEventKind,
+  Monster,
   PlanDays,
   ProductEvent,
   ScreenshotMime,
@@ -692,6 +694,50 @@ export const quickDetails = pgTable(
     index("quick_details_created_at_idx").on(t.createdAt),
   ],
 );
+
+/** The learner's own monster and the name others know them by. A random name is given on the first visit to the site. */
+export const learnerProfiles = pgTable("learner_profiles", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  nickname: text("nickname").notNull(),
+  /** `checkNickname`'s key, compared instead of lower(): that depends on the database's locale for Cyrillic. */
+  nicknameKey: text("nickname_key").notNull().unique(),
+  monster: jsonb("monster").$type<Monster>().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** One row per pair, the smaller id first, so two people can never have two friendships. */
+export const friendships = pgTable(
+  "friendships",
+  {
+    lowUserId: integer("low_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    highUserId: integer("high_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    requestedBy: integer("requested_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: text("status").$type<FriendshipStatus>().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.lowUserId, t.highUserId] }),
+    index("friendships_high_user_idx").on(t.highUserId),
+    index("friendships_requested_by_idx").on(t.requestedBy),
+  ],
+);
+
+/** A learner's link for friends. Stored readable: it opens nothing but a friendship, and they come back for it. */
+export const friendInvites = pgTable("friend_invites", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  token: text("token").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
 
 /** How a learner arranged the extension's card: sections in order, each with its mode. No row = the default card. */
 export const userLookupSections = pgTable("user_lookup_sections", {

@@ -50,6 +50,7 @@ export type {
 } from "./repositories/dictionary-lookup-log.repository.js";
 export { dictionaryLookupLogRepository } from "./repositories/dictionary-lookup-log.repository.js";
 export { extensionConnectionRepository } from "./repositories/extension-connection.repository.js";
+export { friendRepository } from "./repositories/friend.repository.js";
 export {
   backfillGrammarCheckLimits,
   GRAMMAR_CHECK_LIMIT_UNSET,
@@ -67,6 +68,7 @@ export type {
   RecordLanguageDetectionEventInput,
 } from "./repositories/language-detection.repository.js";
 export { languageDetectionRepository } from "./repositories/language-detection.repository.js";
+export { learnerProfileRepository } from "./repositories/learner-profile.repository.js";
 export { learningMistakeRepository } from "./repositories/learning-mistake.repository.js";
 export { lookupHistoryRepository } from "./repositories/lookup-history.repository.js";
 export { lookupSectionsRepository } from "./repositories/lookup-sections.repository.js";

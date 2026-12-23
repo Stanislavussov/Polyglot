@@ -16,6 +16,7 @@ import { dictionaryRoutes } from "./routes/dictionary.js";
 import { entryExploreRoutes } from "./routes/entry-explore.js";
 import { extensionRoutes } from "./routes/extension.js";
 import { feedRoutes } from "./routes/feed.js";
+import { friendRoutes } from "./routes/friends.js";
 import { learnPracticeRoutes } from "./routes/learn-practice.js";
 import { lessonRoutes } from "./routes/lesson.js";
 import { loaderRoutes } from "./routes/loader.js";
@@ -24,6 +25,7 @@ import { mentorChatRoutes } from "./routes/mentor-chat.js";
 import { mistakeRoutes } from "./routes/mistakes.js";
 import { onboardingRoutes } from "./routes/onboarding.js";
 import { planRoutes } from "./routes/plan.js";
+import { profileRoutes } from "./routes/profile.js";
 import { progressRoutes } from "./routes/progress.js";
 import { promoRoutes } from "./routes/promo.js";
 import { pushRoutes } from "./routes/push.js";
@@ -108,6 +110,8 @@ export async function buildWebApiApp(
 
   authRoutes(app, services, config, options.now);
   meRoutes(app, services);
+  profileRoutes(app, services);
+  friendRoutes(app, services);
   settingsRoutes(app, services, config.vapidPublicKey);
   pushRoutes(app, services, config.vapidPublicKey);
   dictionaryRoutes(app, services);

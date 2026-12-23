@@ -1,5 +1,5 @@
 <template>
-  <section class="max-w-2xl">
+  <section>
     <h1 class="page-title">{{ t("web.welcome.title") }}</h1>
 
     <StepProgress class="mt-4" :current="current" :total="WELCOME_STEP_COUNT" />

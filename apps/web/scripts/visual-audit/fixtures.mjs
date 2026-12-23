@@ -7,6 +7,8 @@
 import { createFeedSession } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
 
+const BUILT_MONSTER = { body: "pear", ears: "bunny", color: "violet", eyes: "uneven", brows: "raised", nose: "dog", mouth: "fang", mark: "freckles", hair: "mohawk", hairColor: "mint", glasses: "round", earrings: "drops", piercing: "none" };
+
 export function fixtures(long, ui = "en") {
   const W = long
     ? {
@@ -202,7 +204,10 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, features: { progress: true, talk: true }, accessEnding: { features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], uses: long ? 1234 : 14, expiresAt: "2027-02-21T00:00:00Z", planLabel: "Plus" } },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, features: { progress: true, talk: true }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null, accessEnding: { features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], uses: long ? 1234 : 14, expiresAt: "2027-02-21T00:00:00Z", planLabel: "Plus" } },
+    "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
+    "POST /friends/invite": { token: "audit" },
+    "POST /friends/invite/open": { status: "open", inviter: { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } } },
     "POST /promo/check": { status: "open", features: long ? ["etymology", "clarification", "pronunciation", "voiceInput", "mentor"] : ["etymology"], days: 60 },
     "POST /promo/activate": { status: "granted", features: ["etymology"], expiresAt: "2027-02-21T00:00:00Z" },
     "GET /settings": settings,

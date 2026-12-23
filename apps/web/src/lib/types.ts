@@ -1,3 +1,5 @@
+import type { Monster } from "@polyglot/core/learner-profile";
+
 export interface Me {
   id: number;
   username: string | null;
@@ -6,9 +8,31 @@ export interface Me {
   interfaceLang: string;
   /** What the shell may offer this learner. `talk`: live conversation and "My mistakes" (testers only while tested). */
   features: { progress: boolean; talk: boolean };
+  /** Null until onboarding is done. */
+  profile: LearnerProfile | null;
+  /** People who wait for this learner's yes to be friends. */
+  friendRequests: number;
   /** Personal access about to end, for someone the bot could not tell; null once closed. */
   accessEnding: AccessEnding | null;
 }
+
+export interface LearnerProfile {
+  nickname: string;
+  monster: Monster;
+}
+
+/** A person the learner shares words with, or will: "incoming" waits for the learner, "outgoing" for the other. */
+export interface Friend extends LearnerProfile {
+  id: number;
+  state: "friend" | "incoming" | "outgoing";
+}
+
+export type AskFriendOutcome = "asked" | "friends" | "already" | "unknown" | "self" | "too_many";
+
+/** What a friend's link opens, before and after the learner accepts it. */
+export type FriendInviteAnswer =
+  | { status: "open" | "friends" | "own"; inviter: LearnerProfile }
+  | { status: "expired" };
 
 export interface AccessEnding {
   features: string[];
@@ -364,6 +388,8 @@ export type PageName =
   | "ask"
   | "extension"
   | "promo"
+  | "monster"
+  | "friends"
   | LearnPageName;
 
 /** A browser whose extension may translate and save for this learner. */

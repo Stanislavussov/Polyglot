@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo)/",
+          "^packages/core/src/modules/(friends|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -206,6 +206,16 @@ module.exports = {
       },
     },
     {
+      name: "core-friends-allowlist",
+      comment: "friends may import only learner-profile (what counts as the same nickname)",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/friends/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(friends|learner-profile)/",
+      },
+    },
+    {
       name: "core-promo-allowlist",
       comment: "promo may import only entitlements and subscriptions (what a plan already gives, and which plan to name)",
       severity: "error",
@@ -214,6 +224,13 @@ module.exports = {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(promo|entitlements|subscriptions)/",
       },
+    },
+    {
+      name: "learner-profile-rules-browser-safe",
+      comment: "The monster page uses the real rules through @polyglot/core/learner-profile (rules.ts): no imports.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/learner-profile/rules\\.ts$" },
+      to: { path: ".+" },
     },
     {
       name: "login-link-browser-safe",

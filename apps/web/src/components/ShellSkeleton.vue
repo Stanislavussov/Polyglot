@@ -11,7 +11,7 @@
         </div>
       </div>
       <div class="mt-auto flex items-center gap-3 p-3">
-        <div class="skeleton-dark size-9 rounded-full" />
+        <div class="skeleton-dark size-10 rounded-full" />
         <div class="sb-label flex-1 space-y-1.5">
           <div class="skeleton-dark h-3 w-24 rounded" />
           <div class="skeleton-dark h-2.5 w-12 rounded" />
