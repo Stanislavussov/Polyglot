@@ -3,9 +3,8 @@
     <div class="space-y-6">
       <p class="text-sm text-ink-muted">{{ t("web.template.hint") }}</p>
 
-      <!-- Side by side where there is room, so a switch and what it adds are seen together; the card comes second on a
-           phone, or its changing height would move the switches under the finger. -->
-      <div v-if="fields" class="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <!-- The card comes last, or its changing height would move the switches under the finger. -->
+      <div v-if="fields" class="space-y-3">
         <div>
           <TemplateChoices :fields="fields" @change="set" />
           <!-- The row keeps its height: "Saved" and Reset come and go without moving the card below. -->
