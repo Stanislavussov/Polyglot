@@ -147,12 +147,9 @@ function place(sweet: Sweet): void {
 function neededWidth({ el }: Sweet): number {
   if (!el) return 0;
   el.style.width = "min-content";
-  // Automatic hyphens would count half a word as the longest one.
-  el.style.hyphens = "manual";
   el.toggleAttribute("data-measuring", true);
   const width = el.offsetWidth;
   el.toggleAttribute("data-measuring", false);
-  el.style.hyphens = "";
   return Math.max(MIN_WIDTH, width);
 }
 
@@ -196,7 +193,32 @@ function layRow(row: readonly Sweet[], widths: readonly number[], across: number
 
 /**
  * The largest type all three words fit in, the same for all: a word larger than the others would look like the answer.
- * A narrow tall stage hangs the middle sweet a row away from its neighbours, which gives each of them half the width.
+ * Says whether they fit at all.
+ */
+function fit(rows: readonly (readonly Sweet[])[], across: number): boolean {
+  for (const [step] of SIZES.entries()) {
+    for (const sweet of sweets) {
+      setSize(sweet, step);
+      sweet.el?.removeAttribute("data-hyphens");
+    }
+    const words = sweets.map(neededWidth);
+    const widths = rows.map((row) => row.map((sweet) => words[sweets.indexOf(sweet)] ?? 0));
+    rows.forEach((row, i) => layRow(row, widths[i] ?? [], across));
+    sweets.forEach(({ el, width }, i) => {
+      if (!el) return;
+      el.style.width = `${width}px`;
+      // Only a word wider than its sweet is hyphenated; a phrase breaks between its words.
+      el.toggleAttribute("data-hyphens", width < (words[i] ?? 0));
+    });
+    const inRow = widths.every((row) => sum(row) + EDGE * (row.length + 1) <= across);
+    if (inRow && !sweets.some(spills)) return true;
+  }
+  return false;
+}
+
+/**
+ * A narrow stage hangs the middle sweet a row away from its neighbours, which gives each of them half the width.
+ * A low one has little room left to fall then, so there it is done only for words that would be cut in one row.
  */
 function measure(): void {
   const box = root.value;
@@ -204,16 +226,9 @@ function measure(): void {
   if (!box || !first || !middle || !last) return;
   height = box.clientHeight;
   const across = box.clientWidth;
-  const stepped = across < STEPPED_BELOW && height >= STEPPED_FROM_HEIGHT;
-  const rows = stepped ? [[first, last], [middle]] : [sweets];
-  for (const [step] of SIZES.entries()) {
-    for (const sweet of sweets) setSize(sweet, step);
-    const widths = rows.map((row) => row.map(neededWidth));
-    rows.forEach((row, i) => layRow(row, widths[i] ?? [], across));
-    for (const sweet of sweets) if (sweet.el) sweet.el.style.width = `${sweet.width}px`;
-    const fits = widths.every((row) => sum(row) + EDGE * (row.length + 1) <= across);
-    if (fits && !sweets.some(spills)) break;
-  }
+  const tall = height >= STEPPED_FROM_HEIGHT;
+  const stepped = across < STEPPED_BELOW && (tall || !fit([sweets], across));
+  fit(stepped ? [[first, last], [middle]] : [sweets], across);
   // Which one hangs lowest follows the order number, never the answer.
   sweets.forEach((sweet, i) => {
     const low = (i === 1) === (props.view.index % 2 === 0);
@@ -408,7 +423,7 @@ onBeforeUnmount(() => {
   height: 64px;
   padding: 0 11px;
   cursor: grab;
-  hyphens: auto;
+  hyphens: manual;
   line-height: 1.15;
   color: var(--color-candy-ink);
   will-change: transform;
@@ -424,6 +439,9 @@ onBeforeUnmount(() => {
 }
 .sweet[data-size="sm"] {
   @apply text-sm;
+}
+.sweet[data-hyphens] {
+  hyphens: auto;
 }
 .sweet[data-size] {
   @apply font-bold;

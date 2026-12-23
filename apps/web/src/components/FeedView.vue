@@ -59,7 +59,8 @@
       <!-- The language stands in the order itself: apart from it, it was missed and a word in another language was fed. -->
       <h2 ref="clue" tabindex="-1" class="min-w-0 outline-none">
         <span class="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted">{{ t("web.feed.wants") }} <LangBadge :code="view.item.lang" /></span>
-        <span class="line-clamp-2 break-words text-2xl font-semibold">{{ view.item.clue }}</span>
+        <!-- Never clamped, and a new element for every order: an iPhone painted a clamped word cut in mid-letter with room to spare. -->
+        <span :key="view.index" :class="['block break-words font-semibold', clueSize]">{{ view.item.clue }}</span>
       </h2>
       <div class="stage-slot relative max-sm:-mx-2">
         <FeedStage :view="view" :label="`${t('web.feed.wants')}: ${view.item.clue}, ${languageName(view.item.lang)}`" :seconds="seconds" :streak="game.streak" :paused="paused" :calm="calm" @play="play" />
@@ -192,6 +193,13 @@ async function playAgain(): Promise<void> {
 function pause(): void {
   if (view.value?.tone === "play") paused.value = true;
 }
+
+/** A long order takes smaller type, so it stays within two lines and the stage keeps its height. */
+const clueSize = computed(() => {
+  const letters = Array.from(view.value?.item.clue ?? "").length;
+  if (letters <= 20) return "text-2xl";
+  return letters <= 32 ? "text-xl" : "text-base";
+});
 
 async function toClue(): Promise<void> {
   await nextTick();
