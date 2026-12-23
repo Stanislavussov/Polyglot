@@ -652,6 +652,7 @@
   "web.translate.aboutSource": "Sobre esta palabra",
   "web.translate.details": "Respuesta detallada",
   "web.translate.alternatives": "Alternativas",
+  "web.translate.similarExpression": "Expresión similar",
   "web.translate.unverified": "No pude verificarlo. Compruébalo bien antes de usarlo.",
   "web.translate.remove": "Quitar",
   "web.translate.removeFromDictionary": "Quitar del diccionario",

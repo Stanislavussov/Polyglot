@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterLogin, loginUrl } from "./return-path";
+import { afterLogin, botLoginLink, loginUrl } from "./return-path";
 
 describe("returning to the page a lost session interrupted", () => {
   it("sends the learner to the login with the page they were on", () => {
@@ -18,5 +18,12 @@ describe("returning to the page a lost session interrupted", () => {
     "?next=javascript%3Aalert(1)",
   ])("lands on Translate for anything but a page of this site (%s)", (search) => {
     expect(afterLogin(search)).toBe("/translate/");
+  });
+});
+
+describe("signing in through the bot", () => {
+  it("puts the page the learner was on into the bot link", () => {
+    const link = botLoginLink("https://t.me/bot?start=login", "?next=%2Flearn%2Fsnake%2F");
+    expect(link).toBe("https://t.me/bot?start=login_L2xlYXJuL3NuYWtlLw");
   });
 });
