@@ -597,6 +597,8 @@
   "web.methods.connect": "Collega",
   "web.methods.taken": "Questo account ha già un suo profilo Polyglot Monster, quindi non si può aggiungere qui.",
   "web.extension.title": "Estensione del browser",
+  "web.extension.installButton": "Aggiungi a Chrome",
+  "web.extension.installHint": "Per Chrome, Edge, Brave, Opera e Yandex Browser su computer.",
   "web.extension.connectText": "L’estensione tradurrà le parole nelle pagine che leggi e le salverà nel tuo dizionario.",
   "web.extension.connectButton": "Collega",
   "web.extension.connecting": "Collegamento…",

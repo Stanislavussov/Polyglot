@@ -597,6 +597,8 @@
   "web.methods.connect": "Connect",
   "web.methods.taken": "This account already has its own Polyglot Monster profile, so it can't be added here.",
   "web.extension.title": "Browser extension",
+  "web.extension.installButton": "Add to Chrome",
+  "web.extension.installHint": "For Chrome, Edge, Brave, Opera and Yandex Browser on a computer.",
   "web.extension.connectText": "The extension will translate words on the pages you read and save them to your dictionary.",
   "web.extension.connectButton": "Connect",
   "web.extension.connecting": "Connecting…",

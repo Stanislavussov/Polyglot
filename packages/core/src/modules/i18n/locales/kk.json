@@ -597,6 +597,8 @@
   "web.methods.connect": "Қосу",
   "web.methods.taken": "Бұл аккаунттың Polyglot Monster-де өз профилі бар, сондықтан оны мұнда қосу мүмкін емес.",
   "web.extension.title": "Браузер кеңейтімі",
+  "web.extension.installButton": "Chrome-ға қосу",
+  "web.extension.installHint": "Компьютердегі Chrome, Edge, Brave, Opera және Yandex Browser үшін.",
   "web.extension.connectText": "Кеңейтім сіз оқитын беттердегі сөздерді аударып, сөздігіңізге сақтайды.",
   "web.extension.connectButton": "Қосу",
   "web.extension.connecting": "Қосылуда…",

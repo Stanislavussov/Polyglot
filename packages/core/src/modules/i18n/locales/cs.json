@@ -597,6 +597,8 @@
   "web.methods.connect": "Připojit",
   "web.methods.taken": "Tento účet už má vlastní profil v Polyglot Monster, proto ho sem přidat nejde.",
   "web.extension.title": "Rozšíření prohlížeče",
+  "web.extension.installButton": "Přidat do Chromu",
+  "web.extension.installHint": "Pro Chrome, Edge, Brave, Operu a Yandex Browser v počítači.",
   "web.extension.connectText": "Rozšíření bude překládat slova na stránkách, které čtete, a ukládat je do vašeho slovníku.",
   "web.extension.connectButton": "Připojit",
   "web.extension.connecting": "Připojuji…",

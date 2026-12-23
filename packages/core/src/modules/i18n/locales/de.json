@@ -597,6 +597,8 @@
   "web.methods.connect": "Verbinden",
   "web.methods.taken": "Dieses Konto hat schon ein eigenes Polyglot-Monster-Profil und kann hier nicht hinzugefügt werden.",
   "web.extension.title": "Browser-Erweiterung",
+  "web.extension.installButton": "Zu Chrome hinzufügen",
+  "web.extension.installHint": "Für Chrome, Edge, Brave, Opera und Yandex Browser am Computer.",
   "web.extension.connectText": "Die Erweiterung übersetzt Wörter auf den Seiten, die Sie lesen, und speichert sie in Ihrem Wörterbuch.",
   "web.extension.connectButton": "Verbinden",
   "web.extension.connecting": "Wird verbunden…",
