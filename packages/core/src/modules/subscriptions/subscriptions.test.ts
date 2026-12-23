@@ -27,6 +27,7 @@ function makeSubscriptionRepo(overrides: Partial<SubscriptionRepository> = {}): 
       provider: input.provider ?? "mock",
       externalId: input.externalId ?? null,
       currentPeriodEnd: input.currentPeriodEnd,
+      renewalCanceledAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     })),
@@ -36,6 +37,7 @@ function makeSubscriptionRepo(overrides: Partial<SubscriptionRepository> = {}): 
     findExpired: vi.fn(async () => []),
     extend: vi.fn(async () => {}),
     updateStatus: vi.fn(async () => {}),
+    setRenewalCanceledAt: vi.fn(async () => {}),
     ...overrides,
   };
 }
@@ -72,6 +74,7 @@ describe("subscription service — activate", () => {
       provider: "mock",
       externalId: null,
       currentPeriodEnd: new Date("2026-09-01T00:00:00Z"),
+      renewalCanceledAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -94,6 +97,7 @@ describe("subscription service — activate", () => {
       provider: REWARD_PROVIDER,
       externalId: null,
       currentPeriodEnd: new Date("2026-07-20T00:00:00Z"),
+      renewalCanceledAt: null,
       createdAt: new Date("2026-06-20T00:00:00Z"),
       updatedAt: new Date("2026-06-20T00:00:00Z"),
     };
@@ -126,6 +130,22 @@ describe("subscription service — activate", () => {
 });
 
 describe("subscription service — processRenewals", () => {
+  it("never asks the provider to charge a customer who turned the renewal off", async () => {
+    const users = { updateSubscriptionPlan: vi.fn(async () => null) };
+    const canceled = { ...expiredSub, renewalCanceledAt: new Date("2026-06-20T00:00:00Z") };
+    const subscriptions = makeSubscriptionRepo({ findExpired: vi.fn(async () => [canceled]) });
+    const payment: PaymentPort = {
+      createCheckout: vi.fn(async () => ({ ok: true })),
+      verifyRenewal: vi.fn(async () => ({ paid: true })),
+    };
+
+    const result = await createSubscriptionService({ payment, subscriptions, users }).processRenewals();
+
+    expect(result).toEqual({ renewed: 0, expired: 1 });
+    expect(payment.verifyRenewal).not.toHaveBeenCalled();
+    expect(users.updateSubscriptionPlan).toHaveBeenCalledWith(42, "free");
+  });
+
   const expiredSub: Subscription = {
     id: 7,
     userId: 42,
@@ -134,6 +154,7 @@ describe("subscription service — processRenewals", () => {
     provider: "mock",
     externalId: null,
     currentPeriodEnd: new Date("2026-07-01T00:00:00Z"),
+    renewalCanceledAt: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -266,6 +287,7 @@ describe("onboarding trial — grant", () => {
       provider: TRIAL_PROVIDER,
       externalId: null,
       currentPeriodEnd: new Date("2026-08-01T00:00:00Z"),
+      renewalCanceledAt: null,
       createdAt: new Date("2026-07-25T00:00:00Z"),
       updatedAt: new Date(),
     };
@@ -288,6 +310,7 @@ describe("onboarding trial — grant", () => {
       provider: "mock",
       externalId: null,
       currentPeriodEnd: new Date("2026-10-01T00:00:00Z"),
+      renewalCanceledAt: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -311,6 +334,7 @@ describe("onboarding trial — processRenewals never bills it", () => {
     provider: TRIAL_PROVIDER,
     externalId: null,
     currentPeriodEnd: new Date("2026-09-18T12:00:00Z"),
+    renewalCanceledAt: null,
     createdAt: new Date("2026-09-11T12:00:00Z"),
     updatedAt: new Date(),
   };

@@ -225,6 +225,7 @@ export const api = {
   previewTemplate: (fields: TemplateFields) => request<TranslateResult>("POST", "/template/preview", { fields }),
   plan: () => request<PlanInfo>("GET", "/plan"),
   checkout: (plan: string) => request<{ url: string }>("POST", "/plan/checkout", { plan }),
+  setRenewal: (on: boolean) => request<{ renews: boolean }>("POST", "/plan/renewal", { on }),
   settlePayment: (chargeId: string) => request<{ outcome: SettleOutcome }>("POST", "/plan/settle", { chargeId }),
   checkPromo: (code: string) => request<PromoAnswer>("POST", "/promo/check", { code }),
   activatePromo: (code: string) => request<PromoAnswer>("POST", "/promo/activate", { code }),

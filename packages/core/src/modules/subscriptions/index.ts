@@ -76,6 +76,12 @@ export function createSubscriptionService(deps: SubscriptionServiceDeps) {
           expired += 1;
           continue;
         }
+        // The provider would charge the saved card, so a switched-off renewal must never reach it.
+        if (sub.renewalCanceledAt) {
+          await expireAndDowngrade(deps, sub);
+          expired += 1;
+          continue;
+        }
         const result = await deps.payment.verifyRenewal({
           id: sub.id,
           plan: sub.plan,

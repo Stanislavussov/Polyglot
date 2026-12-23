@@ -116,9 +116,9 @@
         <FormField
           id="plan-price"
           v-model="form.priceUsdCents"
-          label="Price, US cents / month"
+          label="Price, euro cents / month"
           name="priceUsdCents"
-          placeholder="Leave empty if the plan is not for sale (500 = $5)"
+          placeholder="Leave empty if the plan is not for sale (500 = €5)"
         />
         <label class="block">
           <span class="mb-1 block text-sm font-medium text-gray-700">Video window</span>
@@ -230,10 +230,10 @@ const rows = computed<TableRow[]>(() =>
   plans.value.map((plan) => ({ ...plan, price: plan.priceUsdCents, actions: plan.name })),
 );
 
-/** `500` → `$5`, `1050` → `$10.50` — the same shape the bot shows on the upgrade screen. */
+/** `500` → `€5`, `1050` → `€10.50` — the same shape the bot shows on the upgrade screen. */
 function formatPrice(cents: number): string {
-  const dollars = cents / 100;
-  return `$${Number.isInteger(dollars) ? dollars : dollars.toFixed(2)}`;
+  const euros = cents / 100;
+  return `€${Number.isInteger(euros) ? euros : euros.toFixed(2)}`;
 }
 
 function emptyForm(): PlanForm {

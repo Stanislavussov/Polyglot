@@ -116,7 +116,7 @@ export const rateLimitPlanSchema = z.object({
     .nullable()
     .default(null),
   /**
-   * Display price in US cents (500 = $5/mo). `null` = not for sale, which is the
+   * Display price in euro cents (500 = €5/mo). `null` = not for sale, which is the
    * only way to withdraw a plan from the upgrade screen — so `0` is rejected
    * rather than treated as "free but purchasable", where a typo would publish a
    * plan anyone can activate for nothing.

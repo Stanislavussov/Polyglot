@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createComgateProvider } from "@polyglot/adapter-payments";
+import { PLAN_CURRENCY } from "@polyglot/core";
 import { config as dotenvConfig } from "dotenv";
 
 // One test payment against the real Comgate host with the shop's own keys: proves
@@ -24,7 +25,7 @@ const provider = createComgateProvider({
   merchant: merchant ?? "",
   secret: secret ?? "",
   test: true,
-  recurring: false,
+  recurring: true,
   ...(process.env.COMGATE_BASE_URL?.trim() && { baseUrl: process.env.COMGATE_BASE_URL.trim() }),
 });
 
@@ -34,12 +35,12 @@ try {
   const checkout = await provider.createCheckout({
     orderId,
     label: "Polyglot test",
-    price: { amountMinor: 100, currency: "CZK" },
+    price: { amountMinor: 100, currency: PLAN_CURRENCY },
     returnUrl: "https://example.com/plan?charge=${id}",
-    recurring: false,
+    recurring: true,
     ...(email && { email }),
   });
-  say(`created  ${checkout.chargeId}  (refId ${orderId}, 1.00 CZK, test)`);
+  say(`created  ${checkout.chargeId}  (refId ${orderId}, 1.00 ${PLAN_CURRENCY}, test)`);
   say(`checkout ${checkout.redirectUrl}`);
   const state = await provider.fetchCharge(checkout.chargeId);
   say(`status   ${state.status}${state.price ? `  ${state.price.amountMinor} ${state.price.currency}` : ""}`);

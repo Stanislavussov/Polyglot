@@ -373,7 +373,7 @@ export interface PlanLimitConfig {
   grammarCheckDailyLimit: number | null;
   dailyCreditCeiling: number | null;
   videoWindow: "none" | "lifetime" | "monthly";
-  /** Display price in US cents (500 = $5/mo). null = not for sale. */
+  /** Display price in euro cents (500 = €5/mo); the name predates the switch from USD. null = not for sale. */
   priceUsdCents: number | null;
   isActive: boolean;
   isDefault: boolean;

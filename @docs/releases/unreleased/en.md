@@ -230,3 +230,6 @@
 - On the website, a word card now opens its extras from neat, clearly named rows: “About this word”, “Etymology” and “Details”.
 - The website got calmer: Review, Dictionary, Progress and Learn now open on just the essentials, with extra buttons and details tucked away until you want them.
 - New in Learning: “Feed the monster” — catch the falling sweet with the right word before it lands, in all the languages you are learning at once, and keep the new words you met in one tap.
+- Plan prices are now in euros — pay with any card, and your bank converts the amount for you.
+- You can turn off the monthly renewal of your plan on the Plans page — it keeps working until the end of the month you paid for.
+- The website is in beta testing, and your ideas shape it: suggest an improvement right from the sign-in page.

@@ -1048,7 +1048,7 @@ export const rateLimitPlans = pgTable("rate_limit_plans", {
    */
   dailyCreditCeiling: integer("daily_credit_ceiling"),
   /**
-   * Display price in US cents shown on the upgrade screen. `null` = not for sale
+   * Price in euro cents (`PLAN_CURRENCY`); the column name predates the switch from USD. `null` = not for sale
    * (the free plan). Deliberately NOT a billing price: real charges will pin an
    * immutable `plan_prices` version per subscription (tech-req 16 §4.1), so this
    * column only drives copy and is safe for an admin to edit at any time.
@@ -1482,6 +1482,8 @@ export const subscriptions = pgTable(
     externalId: text("external_id"),
     /** When the currently-paid period ends; cron sweeps rows past this. */
     currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }).notNull(),
+    /** Set when the customer turned the monthly charge off; the sweep then lets the period run out. */
+    renewalCanceledAt: timestamp("renewal_canceled_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },

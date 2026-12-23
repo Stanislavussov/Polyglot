@@ -10,6 +10,8 @@
  *   and the web plan page, which no longer sells the plan they have.
  * - The bot-side renewal sweep charges the saved card at the price paid and
  *   extends the same subscription row.
+ * - The buyer turns the renewal off on the plan page: the plan stays until the period
+ *   ends, then the sweep drops them to Free without charging the card.
  *
  * Comgate's HTTP is faked at fetch, the real adapter and repositories run.
  */
@@ -18,6 +20,7 @@ import { createComgateProvider } from "@polyglot/adapter-payments";
 import {
   createHostedCheckoutService,
   createSubscriptionService,
+  PLAN_CURRENCY,
   type PlanLimitConfig,
   routeRenewalsByProvider,
   SettingsService,
@@ -52,7 +55,7 @@ function fakeComgate() {
         return { code: 0, transId, redirect: `https://pay.test/${transId}`, price: body?.price, curr: body?.curr };
       }
       const status = path.match(/^\/payment\/transId\/(.+)\.json$/);
-      if (status?.[1] && paid.has(status[1])) return { code: 0, status: "PAID", price: "500", curr: "USD" };
+      if (status?.[1] && paid.has(status[1])) return { code: 0, status: "PAID", price: "500", curr: PLAN_CURRENCY };
       return { code: 1400, message: "unknown" };
     })();
     return new Response(JSON.stringify(reply), { status: 200 });
@@ -71,7 +74,7 @@ describe("web checkout (integration)", () => {
       payments: paymentRepository,
       subscriptions: subscriptionRepository,
       users: userRepository,
-      priceOf: async (plan) => (PRICES[plan] ? { amountMinor: PRICES[plan] ?? 0, currency: "USD" } : null),
+      priceOf: async (plan) => (PRICES[plan] ? { amountMinor: PRICES[plan] ?? 0, currency: PLAN_CURRENCY } : null),
     });
     Object.assign(web.bot.services, { hostedCheckout });
     const telegramId = uniqueTelegramId();
@@ -94,7 +97,7 @@ describe("web checkout (integration)", () => {
       userId,
       plan: "plus",
       amountMinor: 500,
-      currency: "USD",
+      currency: PLAN_CURRENCY,
       status: "pending",
     });
 
@@ -150,5 +153,29 @@ describe("web checkout (integration)", () => {
       amountMinor: 500,
       status: "paid",
     });
+
+    // Act — the buyer turns the renewal off
+    const off = await web.call(cookie, "POST", "/api/plan/renewal", { on: false });
+
+    // Assert — still on the plan, and the page says it will not renew
+    expect(off).toMatchObject({ status: 200, body: { renews: false } });
+    expect((await web.call(cookie, "GET", "/api/plan")).body).toMatchObject({
+      current: { name: "plus", renews: false },
+    });
+
+    // Act — the month ends
+    const charge = vi.spyOn(provider, "chargeRenewal");
+    await subscriptionRepository.extend(active.id, new Date(Date.now() - 60_000));
+    const lastSweep = await createSubscriptionService({
+      payment: routeRenewalsByProvider({ comgate: hostedCheckout }, closed),
+      subscriptions: onlyThisUser,
+      users: userRepository,
+    }).processRenewals();
+
+    // Assert — no charge, back to Free, nothing left to switch
+    expect(lastSweep).toEqual({ renewed: 0, expired: 1 });
+    expect(charge).not.toHaveBeenCalled();
+    expect((await userRepository.findById(userId))?.subscriptionPlan).toBe("free");
+    expect((await web.call(cookie, "POST", "/api/plan/renewal", { on: true })).status).toBe(409);
   });
 });

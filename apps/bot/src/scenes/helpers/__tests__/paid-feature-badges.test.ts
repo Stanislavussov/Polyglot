@@ -2,7 +2,7 @@
  * Which badge a locked button wears.
  *
  * One ⭐ for every paid button was a promise the upgrade screen then broke: word
- * audio is Pro-only, so a starred speaker sent the reader to a $5 Plus offer that
+ * audio is Pro-only, so a starred speaker sent the reader to a €5 Plus offer that
  * could never unlock it. The badge is now the glyph of the cheapest tier on sale
  * that grants the feature, which is the same tier the offer opens by naming.
  */

@@ -10,6 +10,8 @@ export interface Subscription {
   provider: string;
   externalId: string | null;
   currentPeriodEnd: Date;
+  /** The customer turned the monthly charge off: the paid period still runs to its end. */
+  renewalCanceledAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -51,4 +53,6 @@ export interface SubscriptionRepository {
   findExpired(now: Date): Promise<Subscription[]>;
   extend(id: number, newPeriodEnd: Date): Promise<void>;
   updateStatus(id: number, status: SubscriptionStatus): Promise<void>;
+  /** `null` turns the renewal back on. */
+  setRenewalCanceledAt(id: number, at: Date | null): Promise<void>;
 }

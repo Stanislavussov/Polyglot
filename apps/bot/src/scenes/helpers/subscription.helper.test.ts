@@ -71,6 +71,7 @@ function subscription(overrides: Partial<Subscription>): Subscription {
     provider: TRIAL_PROVIDER,
     externalId: null,
     currentPeriodEnd: new Date("2026-09-18T12:00:00Z"),
+    renewalCanceledAt: null,
     createdAt: new Date("2026-09-11T12:00:00Z"),
     updatedAt: new Date(),
     ...overrides,
@@ -117,6 +118,7 @@ function createCtx(options: {
         findTrialsEndingBetween: vi.fn(async () => []),
         findExpired: vi.fn(async () => []),
         extend: vi.fn(),
+        setRenewalCanceledAt: vi.fn(async () => {}),
         updateStatus: vi.fn(),
       },
       userRepository: {
@@ -160,7 +162,7 @@ describe("upgrade offer during an onboarding trial", () => {
 
     // The confirmation prompt names the plan and its price; the refusal does not.
     expect(replyText(reply)).toContain("Plus");
-    expect(replyText(reply)).toContain("$5");
+    expect(replyText(reply)).toContain("€5");
   });
 
   it("hides the tier a paying subscriber already holds", async () => {
@@ -176,7 +178,7 @@ describe("upgrade offer during an onboarding trial", () => {
 
     await handleBuyPlanCallback(ctx);
 
-    expect(replyText(reply)).not.toContain("$5");
+    expect(replyText(reply)).not.toContain("€5");
     expect(replyText(reply)).toContain("Plus");
   });
 
@@ -185,7 +187,7 @@ describe("upgrade offer during an onboarding trial", () => {
 
     await handleBuyPlanCallback(ctx);
 
-    expect(replyText(reply)).toContain("$5");
+    expect(replyText(reply)).toContain("€5");
   });
 });
 
@@ -217,7 +219,7 @@ describe("upgrade offer while buying is closed", () => {
     await handleBuyPlanCallback(ctx);
 
     expect(replyText(reply)).toContain("payments are coming soon");
-    expect(replyText(reply)).not.toContain("$5");
+    expect(replyText(reply)).not.toContain("€5");
     expect(createSubscription).not.toHaveBeenCalled();
   });
 
