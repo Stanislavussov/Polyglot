@@ -12,6 +12,9 @@
  * WCAG AA contrast of every text and of the edge of every control that only its border outlines,
  * fonts other than the two families, and — on Translate — whether the text box moves when the mode changes.
  *
+ * BROWSER=webkit runs the same in Safari's engine, the one behind every browser on an iPhone or iPad.
+ * VIEWS=all takes every screen of @docs/agents/web-design.md, "Every screen and platform", instead of the four.
+ *
  * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=long UI=ru WORKERS=4 OUT=dir PORT=4399.
  * Playwright comes from the environment (pre-installed in cloud sessions; locally `npx playwright install chromium`).
  */
@@ -29,9 +32,13 @@ const PORT = Number(process.env.PORT ?? 4399);
 const UI = process.env.UI ?? "en";
 const list = (name, fallback) => (process.env[name] ?? fallback).split(",").filter(Boolean);
 
+// Small and large phones upright and on their side, a tablet's split view, iPad mini, iPad and iPad Pro both ways, computers.
+const ALL_VIEWS =
+  "320x568,360x740,390x844,430x932,667x375,844x390,507x1024,744x1133,1133x744,820x1180,1180x820,1024x1366,1366x1024,1440x900,1920x1080".split(",");
+
 // The type scale of @docs/agents/web-design.md; 12px is the phone navigation bar's label only.
 const TYPE_SCALE = new Set(["12px", "15px", "17px", "20px", "24px", "30px"]);
-const FONT_FAMILIES = new Set(['"DM Sans"', "Manrope"]);
+const FONT_FAMILIES = new Set(["DM Sans", "Manrope"]);
 
 export const PAGES = {
   translate: "/translate/",
@@ -54,6 +61,7 @@ export const PAGES = {
   practice: "/learn/mistakes/?practice=1",
   snake: "/learn/snake/",
   feed: "/learn/feed/",
+  kids: "/learn/kids/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
   card: "/extension/",
@@ -67,6 +75,7 @@ const TYPES = {
   ".css": "text/css",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".mp3": "audio/mpeg",
   ".json": "application/json",
   ".webmanifest": "application/manifest+json",
 };
@@ -130,7 +139,7 @@ function pageChecks() {
     const style = getComputedStyle(el);
     if (style.display === "none" || style.visibility === "hidden") continue;
     sizes.add(style.fontSize);
-    fonts.add(style.fontFamily.split(",")[0].trim());
+    fonts.add(style.fontFamily.split(",")[0].replaceAll('"', "").trim());
   }
   const result = {
     overflowX: root.scrollWidth > root.clientWidth + 1 ? root.scrollWidth - root.clientWidth : 0,
@@ -263,6 +272,91 @@ async function settle(page) {
   await page.waitForTimeout(900);
 }
 
+// Runs in the page: what a child must see or tap, and what of it is cut off, covered or too small for a small finger.
+function kidsStageChecks() {
+  // A frame drawn outside the box covers a neighbour as well as the box does.
+  const outlined = (el) => {
+    const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(el);
+    const by = outlineStyle === "none" ? 0 : Math.max(0, parseFloat(outlineWidth) + parseFloat(outlineOffset));
+    return { left: left - by, top: top - by, right: right + by, bottom: bottom + by, width, height };
+  };
+  const parts = [...document.querySelectorAll("dialog :is(.tile, .piece:not(.used), .gap, .cue-picture, .monster, .sentence, .go:not(.invisible), .hold, .sticker)")];
+  const boxes = parts.map((el) => ({ name: el.classList.contains("word-tile") ? "word-tile" : el.classList[0], box: outlined(el) }));
+  const problems = [];
+  for (const el of document.querySelectorAll("dialog :is(.word-tile, .card-word, .piece, .sentence, .meet)")) {
+    if (el.scrollWidth > el.clientWidth + 1) problems.push(`"${el.textContent.trim()}" does not fit its ${el.classList[0]}`);
+  }
+  for (const [i, { name, box }] of boxes.entries()) {
+    const out = box.left < -1 || box.top < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1;
+    if (out) problems.push(`${name} is off the screen`);
+    if (name === "tile" && Math.min(box.width, box.height) < 88) problems.push(`${name} is only ${Math.round(box.width)}px`);
+    if (/^(piece|word-tile)$/.test(name) && Math.min(box.width, box.height) < 60) problems.push(`${name} is only ${Math.round(box.width)}px`);
+    for (const other of boxes.slice(i + 1)) {
+      const covered = box.left < other.box.right - 2 && other.box.left < box.right - 2 && box.top < other.box.bottom - 2 && other.box.top < box.bottom - 2;
+      if (covered) problems.push(`${name} covers ${other.name}`);
+    }
+  }
+  return problems;
+}
+
+/** Plays kids lessons to the sticker, tapping every picture, and checks each screen on the way. */
+async function kidsWalk(page, shot) {
+  const problems = new Set();
+  const seen = new Set();
+  // Words with a game of pairs, letters with the widest card, the longest sentence, one with three pictures under it.
+  // Then the reader's: letters and long words to read, a review, seven words to put in order.
+  const known = Object.fromEntries(["watermelon", "strawberry", "helicopter", "butterfly", "cat", "monkey"].map((id) => [id, { good: 1, at: 0 }]));
+  const walks = [...[0, 2, 5, 15].map((done) => ["4–6", "polyglot.kids", done]), ...[0, 4, 5].map((done) => ["7–9", "polyglot.kids.reader", done])];
+  for (const [age, key, done] of walks) {
+    const knowledge = age === "7–9" ? known : {};
+    await page.evaluate(([a, k, saved]) => {
+      localStorage.setItem("polyglot.kids.age", a);
+      localStorage.setItem(k, saved);
+    }, [age, key, JSON.stringify({ done, knowledge })]);
+    await page.reload();
+    await page.locator("section .btn-primary").click();
+    await page.locator("dialog :is(.tile, .piece, .sentence)").first().waitFor();
+    const end = Date.now() + 25000;
+    for (;;) {
+      const state = await page.evaluate(() => {
+        const has = (selector) => document.querySelector(`dialog ${selector}`) !== null;
+        if (has(".sticker")) return "won";
+        if (has(".meet")) return "meet";
+        if (has(".piece")) return document.querySelectorAll("dialog .cue-picture").length > 1 ? "arrange-words" : "arrange-letters";
+        if (has(".word-tile")) return `find-word${document.querySelectorAll("dialog .word-tile").length}`;
+        if (document.querySelectorAll("dialog .cards .right").length >= 4) return has(".written") ? "pairs-found-written" : "pairs-found";
+        if (has(".written")) return document.querySelector("dialog .card-word") ? "pairs-word" : "pairs-written";
+        if (has(".cards")) return "pairs";
+        return `${has(".sentence") ? "build" : "find"}${document.querySelectorAll("dialog .choice-tile").length}`;
+      });
+      if (!seen.has(state)) {
+        seen.add(state);
+        // The entrance animation scales what is measured.
+        await page.waitForTimeout(700);
+        for (const problem of await page.evaluate(kidsStageChecks)) problems.add(`${state}: ${problem}`);
+        await shot(state, false);
+      }
+      if (state === "won") break;
+      if (Date.now() > end) throw new Error(`the kids lesson stopped at ${state}`);
+      await page.evaluate(() => {
+        const tiles = [...document.querySelectorAll("dialog :is(.tile:not(.right, .tried), .piece:not(.used))")];
+        (document.querySelector("dialog .hint") ?? tiles[Math.floor(Math.random() * tiles.length)])?.click();
+      });
+      await page.waitForTimeout(100);
+    }
+  }
+  return [...problems];
+}
+
+/** Headless browsers may lack the codec or the speaker, and real speech takes minutes: each clip ends at once. */
+function instantSpeech() {
+  HTMLMediaElement.prototype.play = function () {
+    setTimeout(() => this.onended?.(new Event("ended")), 20);
+    return Promise.resolve();
+  };
+}
+
 /** Translate's box must stay put while the mode changes (the three modes share one frame, TranslateView). */
 async function modeDrift(page, shot) {
   const boxTop = () =>
@@ -284,14 +378,15 @@ async function modeDrift(page, shot) {
 async function audit() {
   if (!fs.existsSync(DIST)) throw new Error(`No build at ${DIST}: run the web build first.`);
   const require = createRequire(import.meta.url);
-  const { chromium } = require("playwright");
+  const { [process.env.BROWSER ?? "chromium"]: engine } = require("playwright");
   fs.mkdirSync(OUT, { recursive: true });
   const servers = { short: await startServer(false) };
   // One port per fixture set would need two origins; instead the long run gets its own server after the short one.
   const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1" } : undefined;
-  const browser = await chromium.launch({ proxy });
+  const browser = await engine.launch({ proxy });
 
   const pages = Object.entries(PAGES).filter(([name]) => !process.env.PAGES || list("PAGES", "").includes(name));
+  const views = process.env.VIEWS === "all" ? ALL_VIEWS : list("VIEWS", "390x844,820x1180,1180x820,1440x900");
   const report = [];
   for (const length of list("LENS", "short,long")) {
     if (!servers[length]) {
@@ -301,7 +396,7 @@ async function audit() {
     }
     const jobs = [];
     for (const [name, url] of pages)
-      for (const view of list("VIEWS", "390x844,820x1180,1180x820,1440x900"))
+      for (const view of views)
         for (const theme of list("THEMES", "light,dark")) jobs.push({ name, url, view, theme, length });
 
     const run = async ({ name, url, view, theme }) => {
@@ -311,9 +406,10 @@ async function audit() {
       const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: theme, serviceWorkers: "block" });
       await context.addInitScript(watchShifts);
       await context.addInitScript(watchJumps);
+      if (name === "kids") await context.addInitScript(instantSpeech);
       const page = await context.newPage();
       page.on("pageerror", (error) => process.stdout.write(`PAGE ERROR ${tag}: ${error.message}\n`));
-      const shot = (suffix) => page.screenshot({ path: path.join(OUT, `${tag}${suffix ? `_${suffix}` : ""}.png`), fullPage: true });
+      const shot = (suffix, fullPage = true) => page.screenshot({ path: path.join(OUT, `${tag}${suffix ? `_${suffix}` : ""}.png`), fullPage });
       try {
         await page.goto(`http://localhost:${PORT}${url}`);
         await settle(page);
@@ -334,6 +430,7 @@ async function audit() {
           await shot("card");
           entry.modeBoxTops = await modeDrift(page, shot);
         }
+        if (name === "kids") entry.stage = await kidsWalk(page, shot);
         report.push(entry);
       } catch (error) {
         process.stdout.write(`FAILED ${tag}: ${String(error.message).split("\n")[0]}\n`);
@@ -369,6 +466,7 @@ function summarize(report) {
     if (entry.cls > 0.02) problems.push(`${entry.tag}: layout shift on a repeat visit ${entry.cls} ${JSON.stringify(entry.shifts)}`);
     if (entry.firstCls > 0.1) problems.push(`${entry.tag}: layout shift on a first visit ${entry.firstCls}`);
     for (const failure of new Set(entry.contrast)) problems.push(`${entry.tag}: contrast below WCAG AA, ${failure}`);
+    for (const problem of entry.stage ?? []) problems.push(`${entry.tag}: kids mode, ${problem}`);
     if (entry.modeBoxTops) {
       const [, mentor, grammar] = entry.modeBoxTops;
       if (mentor !== grammar) problems.push(`${entry.tag}: the text box moves between modes ${entry.modeBoxTops.join(" → ")}`);

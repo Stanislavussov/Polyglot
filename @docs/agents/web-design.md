@@ -104,10 +104,38 @@ moves under the word.
 
 ## Layout
 
-- Phone 390px, tablet 820/1180px, desktop 1440px: check all four, no horizontal scroll.
+- No horizontal scroll at any width. Which screens to check: "Every screen and platform" below.
 - Tap targets at least 44px high (`min-h-11`) on phones.
 - Phone sheets open to at most `75dvh` so the close control stays in thumb reach.
 - Page content aligns left like every other page; do not center one page alone.
+
+## Every screen and platform
+
+The app is one website on every device: browser tabs, the installed app on iPhone, iPad and Android, and computers.
+Every new or changed screen works on all of them; "it fits on my phone" is not a check.
+
+- **Tablets are not large phones** (owner, 2026-12-23). They are held further away and turned often: what matters grows
+  with the screen, and the room is used, not left empty round a phone-sized block. Check both ways up and split view,
+  where an iPad gives the page a phone's width.
+- **Sizes:** phones 320 to 430 wide, phones on their side (375 to 390 high), split view 507, iPad mini 744, iPad 820,
+  iPad Pro 1024, each tablet both ways, computers 1440 and 1920. Exact list: `ALL_VIEWS` in the audit script.
+- **Lay out by room, not by device.** Media queries ask for width, height and orientation, never the user agent.
+  Low screens need their own rule: a phone on its side is wide *and* 390px high. Use `dvh`, not `vh`, for full height,
+  and `env(safe-area-inset-*)` wherever something touches an edge.
+- **Turning the device keeps everything:** no reload, no lost text, step or game.
+- **Finger, mouse and keyboard** all work: nothing depends on hover, and nothing only on a gesture.
+- **Two engines.** Every browser on an iPhone or iPad runs on Safari's. Look up support before using a new browser API,
+  and give what is missing there (vibration, full screen, install prompt) a way to do without.
+- **Run the audit** after every visual change, in both engines:
+
+  ```bash
+  VIEWS=all PAGES=<page> pnpm --filter @polyglot/web visual
+  BROWSER=webkit VIEWS=all PAGES=<page> pnpm --filter @polyglot/web visual
+  ```
+
+  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode has (`kidsWalk`).
+  WebKit on a computer is close to an iPhone, not equal: sound, the keyboard and the notch need a real device, and
+  the reply says so when none was used.
 
 ## Accessibility
 
@@ -248,8 +276,8 @@ the buttons — and outlined tiles like every other pickable thing. The snake's 
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
 A finger on the board never scrolls the page, so the board shrinks until the whole game fits between header and dock.
-"Feed the monster" is the one painted screen: `FeedScene` and the sweets use the `scene-*` and `candy-*` tokens, which nothing
-else borrows. One language per game unless the learner picks "All mixed":
+"Feed the monster" is the one painted screen: `FeedScene` and the sweets use the `scene-*` and `candy-*` tokens, which only
+kids mode borrows. One language per game unless the learner picks "All mixed":
 `FeedLanguages` shows that choice before a game and after it. Three ways feed a sweet: a tap, a
 drop on the monster, a flick down; let go elsewhere, it floats back. Digits answer by the key's place, not its character.
 A race against time always has a way out: "No hurry" and `prefers-reduced-motion` both keep the sweets still. On a phone
@@ -258,6 +286,25 @@ engine); level and stars are kept on the device. The timer never runs in a hidde
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save) and `WordGameSettings` (whether that card shows the translation at once).
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
+
+## Kids mode (`KidsView`, `KidsStage`)
+
+The parent first picks the age (kept on the device). 4–6 cannot read: hear a word, tap a picture. 7–9 read: the same
+lessons with written words, and letters and words to put in order. From 10 the ordinary modes fit, so the page only
+links to them. The grown-up's page (`KidsView`) is an ordinary page, the child's screen
+(`KidsStage`) covers everything as a modal dialog. On it nothing can be lost and there
+is no clock, and before 7 nothing has to be read. The only way out is `HoldButton`, held for two seconds.
+Letters and pictures there are drawn as large as the screen allows, the one exception to the type scale; it borrows the
+`scene-*` tokens from "Feed the monster" and owns `kids-*`. Pictures are Microsoft's Fluent Emoji (flat, MIT) as files
+in `public/kids/pictures`, never the phone's own emoji; what must take any colour is drawn in `KidsPicture`.
+A child must succeed: a wrong picture fades out of the question until the right one is left, a missed thing is asked for
+again more easily in the same lesson, and a lesson ends with something well known. `lib/kids-memory.ts` brings things
+back after 1, 2, 4, 8… lessons. Lessons stay under 15 steps, and every fifth one only repeats.
+Two voices: Eve says what the child copies, slowed down; the monster (Puck) says only its own few lines
+(`MONSTER_LINES`), always the same, so a child learns to say them along.
+The lessons are one list, `lib/kids-content.ts`. After adding to it, record the new clips with
+`scripts/kids-audio.ts` and listen to them; a test fails while a clip or a picture is missing.
+Nothing about the child leaves the device: no account, no requests, progress in `localStorage` only.
 
 ## Sign-in buttons (`SignInButtons`)
 
@@ -301,6 +348,7 @@ page at 390/820/1180/1440, light and dark, with short and with extreme words (`f
 whole `/api`, no web-api or database needed). It prints what a screenshot hides: horizontal scroll,
 layout shift on a first and a repeat visit, font sizes off the scale, other fonts, and the translate box
 moving between modes. Screenshots land in `apps/web/.visual-audit/` (git-ignored); look at them too.
+`VIEWS=all` adds every screen size above, `BROWSER=webkit` runs Safari's engine.
 Narrow a run with `PAGES=review VIEWS=390x844 THEMES=dark LENS=long UI=ru`. `pnpm --filter
 @polyglot/web visual:serve` serves the same mocked site at `http://localhost:4399` to click through by hand.
 A page that starts calling a new endpoint needs its answer in `fixtures.mjs` (the run prints `MISSING`).

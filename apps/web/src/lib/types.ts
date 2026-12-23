@@ -4,8 +4,9 @@ export interface Me {
   plan: string;
   onboarded: boolean;
   interfaceLang: string;
-  /** What the shell may offer this learner. `talk`: live conversation and "My mistakes" (testers only while tested). */
-  features: { progress: boolean; talk: boolean };
+  /** What the shell may offer this learner. `talk`: live conversation and "My mistakes" (testers only while tested).
+   * `kids`: kids mode, testers only while tested. */
+  features: { progress: boolean; talk: boolean; kids: boolean };
   /** Personal access about to end, for someone the bot could not tell; null once closed. */
   accessEnding: AccessEnding | null;
 }
@@ -352,7 +353,8 @@ export type LearnPageName =
   | "lesson"
   | "mistakes"
   | "snake"
-  | "feed";
+  | "feed"
+  | "kids";
 export type PageName =
   | "translate"
   | "dictionary"

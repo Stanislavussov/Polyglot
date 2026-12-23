@@ -13,6 +13,7 @@
  * Each section of the app owns one hue. This is the only file that holds colour values.
  * candy-* and scene-* paint "Feed the monster": sweets are one bright thing in both themes, always under candy-ink
  * (7:1 or better); the scene is a day in light and a night in dark.
+ * kids-* are the colours kids mode teaches: plain enough that each has one name, the same in both themes.
  * provider-* are the sign-in buttons, after Google's branding guidelines
  * (developers.google.com/identity/branding-guidelines); brand-* are the providers' own logo colours.
  * Light is the default; dark applies by [data-theme=dark] or, with no explicit choice,
@@ -90,6 +91,13 @@
   --color-scene-mid: #8bcf9c;
   --color-scene-near: #5cb578;
   --color-scene-tree: #3f9560;
+  --color-kids-red: #e5342b;
+  --color-kids-blue: #1a73e8;
+  --color-kids-yellow: #ffc72e;
+  --color-kids-green: #2fa84f;
+  --color-kids-pink: #ff7eb6;
+  --color-kids-purple: #8e44d6;
+  --color-kids-glass: #ffffff;
   --color-provider: #ffffff;
   --color-provider-line: #747775;
   --color-provider-fg: #1f1f1f;
@@ -161,6 +169,13 @@
   --color-scene-mid: #26336b;
   --color-scene-near: #1a2653;
   --color-scene-tree: #121c42;
+  --color-kids-red: #e5342b;
+  --color-kids-blue: #1a73e8;
+  --color-kids-yellow: #ffc72e;
+  --color-kids-green: #2fa84f;
+  --color-kids-pink: #ff7eb6;
+  --color-kids-purple: #8e44d6;
+  --color-kids-glass: #ffffff;
   --color-provider: #131314;
   --color-provider-line: #8e918f;
   --color-provider-fg: #e3e3e3;
@@ -232,6 +247,13 @@
   --color-scene-mid: #26336b;
   --color-scene-near: #1a2653;
   --color-scene-tree: #121c42;
+  --color-kids-red: #e5342b;
+  --color-kids-blue: #1a73e8;
+  --color-kids-yellow: #ffc72e;
+  --color-kids-green: #2fa84f;
+  --color-kids-pink: #ff7eb6;
+  --color-kids-purple: #8e44d6;
+  --color-kids-glass: #ffffff;
   --color-provider: #131314;
   --color-provider-line: #8e918f;
   --color-provider-fg: #e3e3e3;

@@ -1414,5 +1414,22 @@
   "web.promo.ending": "Do {date} máte otevřeno: {features} (za poslední měsíc {uses}×).",
   "web.promo.keepWithPlan": "Pokud se vám to hodilo, můžete si to nechat s tarifem {plan}.",
   "promoUsage": "Pošlete kód spolu s příkazem: /promo KÓD",
-  "promoExtended": "🎁 Tento měsíc jste se hodně učili, proto zůstává do {date} otevřeno: {features}"
+  "promoExtended": "🎁 Tento měsíc jste se hodně učili, proto zůstává do {date} otevřeno: {features}",
+  "web.learn.hub.group.kids": "Pro děti",
+  "web.learn.hub.kids.title": "Dětský režim",
+  "web.learn.hub.kids.desc": "Angličtina pro děti od 4 let.",
+  "web.kids.title": "Dětský režim",
+  "web.kids.age": "Kolik je dítěti let?",
+  "web.kids.little": "Poslouchá a ťuká na obrázky. Číst nemusí.",
+  "web.kids.reader": "Čte slova a skládá je z písmen.",
+  "web.kids.older": "Hodí se běžné hry a lekce. Slova berou z vašeho slovníku.",
+  "web.kids.toLearn": "Otevřít učení",
+  "web.kids.start": "Hrát",
+  "web.kids.leaveHint": "Hru ukončíte podržením křížku na 2 sekundy.",
+  "web.kids.stickers": "Samolepky: {count} z {total}",
+  "web.kids.hold": "Podržením odejdete",
+  "web.kids.repeat": "Zopakovat",
+  "web.kids.next": "Další",
+  "web.kids.won": "Nová samolepka!",
+  "web.kids.card": "Karta {number}"
 }

@@ -1414,5 +1414,22 @@
   "web.promo.ending": "Do {date} otwarte: {features} (w ostatnim miesiącu {uses}×).",
   "web.promo.keepWithPlan": "Jeśli się przydało, możesz to zachować z planem {plan}.",
   "promoUsage": "Wyślij kod razem z poleceniem: /promo KOD",
-  "promoExtended": "🎁 W tym miesiącu było dużo nauki, więc do {date} pozostaje otwarte: {features}"
+  "promoExtended": "🎁 W tym miesiącu było dużo nauki, więc do {date} pozostaje otwarte: {features}",
+  "web.learn.hub.group.kids": "Dla dzieci",
+  "web.learn.hub.kids.title": "Tryb dziecięcy",
+  "web.learn.hub.kids.desc": "Angielski dla dzieci od 4 lat.",
+  "web.kids.title": "Tryb dziecięcy",
+  "web.kids.age": "Ile lat ma dziecko?",
+  "web.kids.little": "Słucha i dotyka obrazków. Nie musi czytać.",
+  "web.kids.reader": "Czyta słowa i układa je z liter.",
+  "web.kids.older": "Pasują zwykłe gry i lekcje. Słowa pochodzą z twojego słownika.",
+  "web.kids.toLearn": "Otwórz naukę",
+  "web.kids.start": "Graj",
+  "web.kids.leaveHint": "Aby wyjść, przytrzymaj krzyżyk 2 sekundy.",
+  "web.kids.stickers": "Naklejki: {count} z {total}",
+  "web.kids.hold": "Przytrzymaj, aby wyjść",
+  "web.kids.repeat": "Powtórz",
+  "web.kids.next": "Dalej",
+  "web.kids.won": "Nowa naklejka!",
+  "web.kids.card": "Karta {number}"
 }

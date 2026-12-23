@@ -1414,5 +1414,22 @@
   "web.promo.ending": "До {date} відкрито: {features} (за останній місяць — {uses}×).",
   "web.promo.keepWithPlan": "Якщо стало в пригоді, це можна залишити з тарифом {plan}.",
   "promoUsage": "Надішліть код разом із командою: /promo КОД",
-  "promoExtended": "🎁 Цього місяця ви багато займалися, тому до {date} залишається відкритим: {features}"
+  "promoExtended": "🎁 Цього місяця ви багато займалися, тому до {date} залишається відкритим: {features}",
+  "web.learn.hub.group.kids": "Для дітей",
+  "web.learn.hub.kids.title": "Дитячий режим",
+  "web.learn.hub.kids.desc": "Англійська для дітей від 4 років.",
+  "web.kids.title": "Дитячий режим",
+  "web.kids.age": "Скільки років дитині?",
+  "web.kids.little": "Слухає й натискає на картинки. Читати не потрібно.",
+  "web.kids.reader": "Читає слова й складає їх з літер.",
+  "web.kids.older": "Підійдуть звичайні ігри та уроки. Слова в них із вашого словника.",
+  "web.kids.toLearn": "Відкрити навчання",
+  "web.kids.start": "Грати",
+  "web.kids.leaveHint": "Щоб вийти, тримайте хрестик 2 секунди.",
+  "web.kids.stickers": "Наліпки: {count} з {total}",
+  "web.kids.hold": "Тримайте, щоб вийти",
+  "web.kids.repeat": "Повторити",
+  "web.kids.next": "Далі",
+  "web.kids.won": "Нова наліпка!",
+  "web.kids.card": "Картка {number}"
 }

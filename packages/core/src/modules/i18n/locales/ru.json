@@ -1414,5 +1414,22 @@
   "web.promo.ending": "До {date} открыто: {features} (за последний месяц — {uses}×).",
   "web.promo.keepWithPlan": "Если пригодилось, это можно оставить с тарифом {plan}.",
   "promoUsage": "Отправьте код вместе с командой: /promo КОД",
-  "promoExtended": "🎁 Вы много занимались в этом месяце, поэтому до {date} остаётся открытым: {features}"
+  "promoExtended": "🎁 Вы много занимались в этом месяце, поэтому до {date} остаётся открытым: {features}",
+  "web.learn.hub.group.kids": "Для детей",
+  "web.learn.hub.kids.title": "Детский режим",
+  "web.learn.hub.kids.desc": "Английский для детей от 4 лет.",
+  "web.kids.title": "Детский режим",
+  "web.kids.age": "Сколько лет ребёнку?",
+  "web.kids.little": "Слушает и нажимает на картинки. Читать не нужно.",
+  "web.kids.reader": "Читает слова и собирает их из букв.",
+  "web.kids.older": "Подойдут обычные игры и уроки. Слова в них из вашего словаря.",
+  "web.kids.toLearn": "Открыть обучение",
+  "web.kids.start": "Играть",
+  "web.kids.leaveHint": "Чтобы выйти, держите крестик 2 секунды.",
+  "web.kids.stickers": "Наклейки: {count} из {total}",
+  "web.kids.hold": "Держите, чтобы выйти",
+  "web.kids.repeat": "Повторить",
+  "web.kids.next": "Дальше",
+  "web.kids.won": "Новая наклейка!",
+  "web.kids.card": "Карточка {number}"
 }

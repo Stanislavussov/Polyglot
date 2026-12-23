@@ -97,9 +97,13 @@ A request about the UI ("menu", "page", "sidebar", "site") targets `apps/web` �
 web app. Touch `apps/admin` only when the request names the admin panel; its design is not a
 priority.
 
-Every new or changed screen in `apps/web` meets three checks before it is done
-(`@docs/agents/web-design.md` → Accessibility, Long and short text, Reuse before you build):
+Every new or changed screen in `apps/web` meets four checks before it is done
+(`@docs/agents/web-design.md` → Every screen and platform, Accessibility, Long and short text,
+Reuse before you build):
 
+- **Every screen and platform:** phones and tablets, upright and on their side, split view and
+  desktop; Safari's engine as well as Chrome's. Run the visual audit with `VIEWS=all` in both
+  engines, look at the shots, and name in the reply what was not checked on a real device.
 - **Accessible:** keyboard-reachable, a visible focus, a name for every control, state not shown
   by colour alone, AA contrast, focus moved to new content that replaces the old.
 - **Any text length on a phone:** checked at 390px with the shortest and the longest locale and a

@@ -29,6 +29,7 @@
 | 89  | [Weak Spots & Weekly Plan](./89-weak-spots-weekly-plan.md) | 🔲 To Do (design agreed) |
 | 90  | [Live Conversation — voice talk + mistakes review](./90-live-conversation.md) | 🟡 In Progress (phases 1–5 shipped to testers; phase 0 benchmark pending) |
 | 92  | [Lesson recording — two tracks + review](./92-lesson-recording.md) | 🟡 In Progress (testers only) |
+| 96  | [Audit every screen on every device](./96-cross-platform-ui-audit.md) | 🔲 To Do |
 | 84  | [Onboarding Reverse Trial](./84-onboarding-reverse-trial.md) | ✅ Done (free tier limits still need the admin Rate Limits page on prod/dev) |
 
 ## Architecture — Debt Reduction
