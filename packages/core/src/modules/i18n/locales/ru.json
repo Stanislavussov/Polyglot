@@ -652,6 +652,7 @@
   "web.translate.aboutSource": "Об этом слове",
   "web.translate.details": "Подробный ответ",
   "web.translate.alternatives": "Альтернативы",
+  "web.translate.similarExpression": "Похожее выражение",
   "web.translate.unverified": "Мне не удалось это проверить. Перепроверьте, прежде чем использовать.",
   "web.translate.remove": "Удалить",
   "web.translate.removeFromDictionary": "Удалить из словаря",

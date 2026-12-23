@@ -187,7 +187,7 @@
     @apply mb-1.5 text-sm text-ink-muted;
   }
 
-  /* A word's part of speech, on its own line above the word: quiet italic, the way a dictionary prints it. */
+  /* What kind of word it is (a phrase, an idiom), beside it: quiet italic, the way a dictionary prints it. */
   .word-tag {
     @apply block text-sm italic text-ink-muted;
   }

@@ -49,7 +49,7 @@ export function fixtures(long, ui = "en") {
   const target = (lang, text) => ({
     lang,
     text,
-    expressionType: long ? "сложносоставноесуществительное" : "noun",
+    expressionType: long ? "idiomatic_equivalent" : "literal",
     equivalentNote: long ? W.sentence : null,
     usageNote: long ? W.sentence : "Common word.",
     connotationWarning: long ? W.sentence : null,
