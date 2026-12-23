@@ -215,6 +215,14 @@ The phone drawer holds only what the dock lacks — Learn, Progress, Plan, Setti
 second copy of a tab. Desktop shows neither the panel nor the tabs. Every tab and menu item has
 its own icon: two places never share one.
 
+## Word games (`SnakeView`, `SnakeBoard`)
+
+Games live in the Learn hub's "Play" group. They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
+the buttons — and raised tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
+in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
+message share one fixed-height row above the board, where the playing hand does not hide them.
+The rules come from `@polyglot/core/word-snake`, the one engine the web may import (`architecture.md`).
+
 ## Sign-in buttons (`SignInButtons`)
 
 Every place that signs in or adds a way to sign in (the login page, Settings → Ways to sign in)

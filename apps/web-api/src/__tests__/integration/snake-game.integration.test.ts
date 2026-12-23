@@ -1,0 +1,108 @@
+/**
+ * Web word game, end to end: browser → /api/games/snake → core engine → SRS rows.
+ *
+ * Spec:
+ * - The game is dealt from the learner's own words in the language they study, clued in their native one;
+ *   with no words there is no game (the page then sends them to translate).
+ * - Each word played moves its review schedule as a flashcard would: solved later, skipped back to tomorrow.
+ * - Playing again brings the words not played yet first.
+ * - Nobody can play, or grade, another learner's words; no session, no game.
+ */
+import { languageRepository, vocabularyRepository } from "@polyglot/adapter-db";
+import { playSnake, type SnakeSession } from "@polyglot/core";
+import { describe, expect, it } from "vitest";
+import { uniqueTelegramId } from "../../test-helpers/integration/id-factory.js";
+import { arrangeWebLearner, createWebHarness, type WebResponse } from "../../test-helpers/integration/web-harness.js";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const gameOf = (response: WebResponse) => (response.body as { game: SnakeSession | null }).game;
+
+async function langId(code: string): Promise<number> {
+  const lang = await languageRepository.findByCode(code);
+  if (!lang) throw new Error(`Expected seeded language '${code}'`);
+  return lang.id;
+}
+
+/** A word reviewed twice before and due yesterday, saved with a Russian translation. */
+async function seedDueWord(userId: number, original: string, text: string): Promise<number> {
+  const entry = await vocabularyRepository.create(userId, {
+    original,
+    sourceLangId: await langId("de"),
+    inputType: original.includes(" ") ? "phrase" : "word",
+    translations: [{ targetLangId: await langId("ru"), text, details: { synonyms: [], examples: [] } }],
+  });
+  for (const translation of entry.translations) {
+    await vocabularyRepository.updateSrsState(translation.id, {
+      easeFactor: 2.5,
+      interval: 6,
+      dueDate: new Date(Date.now() - DAY_MS),
+      reviewCount: 2,
+    });
+  }
+  return entry.id;
+}
+
+async function dueInDays(userId: number, entryId: number): Promise<number> {
+  const card = await vocabularyRepository.findEntrySrsCard(userId, entryId);
+  return Math.round(((card?.srsDueDate?.getTime() ?? 0) - Date.now()) / DAY_MS);
+}
+
+describe("web word game (integration)", () => {
+  it("gives a learner with no words no game", async () => {
+    const harness = await createWebHarness();
+    const userId = await arrangeWebLearner(uniqueTelegramId());
+
+    expect(await harness.as(userId).post("/api/games/snake")).toMatchObject({ status: 200, body: { game: null } });
+  });
+
+  // @business A minute of play is a review: what the learner builds or skips moves their schedule.
+  it("deals the learner's words and reschedules each one by how it was played", async () => {
+    const harness = await createWebHarness();
+    const userId = await arrangeWebLearner(uniqueTelegramId());
+    const house = await seedDueWord(userId, "das Haus", "дом");
+    const tree = await seedDueWord(userId, "Baum", "дерево");
+    const browser = harness.as(userId);
+
+    const game = gameOf(await browser.post("/api/games/snake"));
+    expect(game?.languageCode).toBe("de");
+    expect(game?.items).toEqual([
+      { entryId: house, answer: "das Haus", clue: "дом", kind: "expression" },
+      { entryId: tree, answer: "Baum", clue: "дерево", kind: "word" },
+    ]);
+
+    // The JSON that reached the browser is a playable game: walking its path solves the first word.
+    let session = game as SnakeSession;
+    let events: unknown[] = [];
+    for (const cell of session.board?.path ?? []) ({ session, events } = playSnake(session, { type: "tap", cell }));
+    expect(events).toEqual([expect.objectContaining({ type: "solved", result: "solved" })]);
+
+    expect((await browser.post(`/api/games/snake/words/${house}`, { result: "solved" })).status).toBe(204);
+    expect((await browser.post(`/api/games/snake/words/${tree}`, { result: "skipped" })).status).toBe(204);
+    expect(await dueInDays(userId, house)).toBeGreaterThan(6);
+    expect(await dueInDays(userId, tree)).toBe(1);
+  });
+
+  it("brings the words not played yet first in the next game", async () => {
+    const harness = await createWebHarness();
+    const userId = await arrangeWebLearner(uniqueTelegramId());
+    const first = await seedDueWord(userId, "Baum", "дерево");
+    const second = await seedDueWord(userId, "Tisch", "стол");
+
+    const again = gameOf(await harness.as(userId).post("/api/games/snake", { seen: [first] }));
+    expect(again?.items.map((item) => item.entryId)).toEqual([second, first]);
+  });
+
+  it("refuses to grade another learner's word, an unknown result, and a visitor with no session", async () => {
+    const harness = await createWebHarness();
+    const owner = await arrangeWebLearner(uniqueTelegramId());
+    const stranger = await arrangeWebLearner(uniqueTelegramId());
+    const word = await seedDueWord(owner, "Baum", "дерево");
+    const path = `/api/games/snake/words/${word}`;
+
+    expect((await harness.as(stranger).post(path, { result: "solved" })).status).toBe(404);
+    expect((await harness.as(owner).post(path, { result: "perfect" })).status).toBe(400);
+    expect((await harness.anonymous().post("/api/games/snake")).status).toBe(401);
+    expect(await dueInDays(owner, word)).toBe(-1);
+  });
+});

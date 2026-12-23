@@ -4,6 +4,8 @@
  * Keys are "METHOD /path" without the /api prefix; a page that calls something missing gets a 404 and the
  * audit prints MISSING, so add the answer here when a page grows a new request.
  */
+import { createSnakeSession } from "@polyglot/core/word-snake";
+
 export function fixtures(long, ui = "en") {
   const W = long
     ? {
@@ -249,6 +251,18 @@ export function fixtures(long, ui = "en") {
         audio: { langs: ["de"], access: "ok" },
       },
       dueCount: long ? 4321 : 5,
+    },
+    "POST /games/snake": {
+      game: createSnakeSession({
+        seed: "audit",
+        languageCode: "de",
+        level: "C1",
+        items: [
+          { entryId: 1, answer: long ? "keine Ahnung haben" : "das Haus", clue: long ? W.sentence : "дом", kind: "expression" },
+          { entryId: 2, answer: "Flasche", clue: W.tr, kind: "word" },
+          { entryId: 3, answer: "die Katze", clue: "кошка", kind: "expression" },
+        ],
+      }),
     },
     "GET /onboarding": { onboarded: false, step: 0, hookWords: { de: ["Hund", "Katze"] } },
     "GET /word-picker/presets": {

@@ -41,6 +41,7 @@ import {
   Presentation,
   SpellCheck2,
   WandSparkles,
+  Worm,
 } from "lucide-vue-next";
 import { type Component, onMounted, ref } from "vue";
 import { HUE_SOFT, type Hue } from "../lib/hues";
@@ -59,9 +60,10 @@ interface Mode {
   talk?: true;
 }
 
-// Ways to collect words first, ways to train them second. Flashcards are not here: Review has its own place in the menu. Each mode wears its own hue so the tiles
+// A game first, for a spare minute; then ways to collect words, ways to train them second. Flashcards are not here: Review has its own place in the menu. Each mode wears its own hue so the tiles
 // read apart at a glance; colour never stands alone, the icon and the title always come with it.
-const groups: readonly { key: "discover" | "practice"; modes: readonly Mode[] }[] = [
+const groups: readonly { key: "play" | "discover" | "practice"; modes: readonly Mode[] }[] = [
+  { key: "play", modes: [{ key: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 11 }] },
   {
     key: "discover",
     modes: [
