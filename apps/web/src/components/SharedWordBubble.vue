@@ -21,10 +21,12 @@
         <WordHeadline :size="headlineSizeFor(word.original)" :text="word.original" :emoji="word.emoji" :lang="word.sourceLang" />
         <template v-if="word.meanings.length">
           <hr class="my-3 border-line" />
-          <!-- Languages by name, not by flag: beside the emoji and the reaction, flags were too many pictures. -->
+          <!-- Smaller flags than on a dictionary card: beside the emoji and the reaction, full ones were too much. -->
           <ul class="space-y-1">
-            <li v-for="meaning in word.meanings" :key="meaning.lang" class="break-words">
-              <span :lang="meaning.lang">{{ meaning.text }}</span> <span class="ml-1 text-sm text-ink-muted">{{ languageName(meaning.lang) }}</span>
+            <li v-for="meaning in word.meanings" :key="meaning.lang" class="flex gap-2">
+              <LangFlag class="mt-[calc((1lh_-_1rem)/2)] !size-4" :code="meaning.lang" />
+              <span class="sr-only">{{ languageName(meaning.lang) }}</span>
+              <span class="min-w-0 break-words" :lang="meaning.lang">{{ meaning.text }}</span>
             </li>
           </ul>
         </template>
@@ -58,6 +60,7 @@ import { t } from "../lib/i18n";
 import { languageName } from "../lib/settings-store";
 import type { HistoryWord, LearnerProfile } from "../lib/types";
 import { headlineSizeFor } from "../lib/word-card";
+import LangFlag from "./LangFlag.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import ReactionPicker from "./ReactionPicker.vue";
 import WordHeadline from "./word/WordHeadline.vue";
