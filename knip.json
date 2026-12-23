@@ -71,7 +71,7 @@
   // anyway: drizzle.config.ts sits outside every workspace's `project` globs, so
   // knip's output is byte-identical with it off.
   "drizzle": false,
-  "ignoreBinaries": ["dot"],
+  "ignoreBinaries": ["ffmpeg", "dot"],
   "rules": {
     "exports": "off",
     "types": "off"

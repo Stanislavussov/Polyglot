@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  Baby,
   Candy,
   ListChecks,
   MessageSquareQuote,
@@ -15,8 +16,6 @@ import type { Component } from "vue";
 import type { Hue } from "./hues";
 import type { LearnPageName, Me } from "./types";
 
-export type TalkFeatures = Pick<Me["features"], "talk" | "liveTalk">;
-
 export interface LearnMode {
   page: Exclude<LearnPageName, "learn">;
   href: string;
@@ -26,12 +25,14 @@ export interface LearnMode {
   lobes: number;
   /** A large tile on top of the phone's Learn sheet. */
   featured?: true;
-  /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin. */
-  needs?: keyof TalkFeatures;
+  /** Shown only to those who have it: lessons, mistakes and kids mode to testers, the talk with the tutor to the admin. */
+  needs?: keyof LearnFeatures;
 }
 
+export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk" | "kids">;
+
 export interface LearnModeGroup {
-  key: "play" | "discover" | "practice";
+  key: "play" | "discover" | "practice" | "kids";
   modes: readonly LearnMode[];
 }
 
@@ -65,6 +66,11 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
       { page: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", lobes: 4, needs: "talk" },
     ],
   },
+  // Last: most learners have no small child beside them.
+  {
+    key: "kids",
+    modes: [{ page: "kids", href: "/learn/kids/", icon: Baby, hue: "yellow", lobes: 8, needs: "kids" }],
+  },
 ];
 
 const LEARN_PAGES: ReadonlySet<string> = new Set([
@@ -77,7 +83,7 @@ export function isLearnPage(page: string): boolean {
 }
 
 export function learnModes(
-  features: TalkFeatures,
+  features: LearnFeatures,
   options: { withoutFeatured?: boolean } = {},
 ): readonly LearnModeGroup[] {
   return LEARN_MODE_GROUPS.map((group) => ({

@@ -242,3 +242,4 @@
 - On the website, the ✨ button on an expression card now sits in the top right corner, right where you find it on your other cards.
 - Hints in “Word snake” now truly help: the letters you got right stay, every press opens one more, and a skipped word shows its answer and moves on by itself.
 - “Word snake” now writes the word you build the way it is really written: “das Haus” with its capital letter, “Straße” with its ß.
+- New in Learning: kids mode — hand your phone to a little one from the age of 4, and they learn English on their own: letters, numbers, more than a hundred words and short sentences, with bright pictures, a funny monster and a sticker after every lesson. Choose the age: little ones listen and tap, those who can read also spell words.

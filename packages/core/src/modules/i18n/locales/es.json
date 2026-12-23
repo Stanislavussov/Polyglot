@@ -1438,5 +1438,22 @@
   "web.promo.ending": "Abierto hasta el {date}: {features} (usado {uses}× en el último mes).",
   "web.promo.keepWithPlan": "Si te ha sido útil, puedes conservarlo con {plan}.",
   "promoUsage": "Envía el código junto con el comando: /promo CÓDIGO",
-  "promoExtended": "🎁 Este mes has estudiado mucho, así que hasta el {date} sigue abierto: {features}"
+  "promoExtended": "🎁 Este mes has estudiado mucho, así que hasta el {date} sigue abierto: {features}",
+  "web.learn.hub.group.kids": "Para niños",
+  "web.learn.hub.kids.title": "Modo infantil",
+  "web.learn.hub.kids.desc": "Inglés para niños desde 4 años.",
+  "web.kids.title": "Modo infantil",
+  "web.kids.age": "¿Cuántos años tiene tu hijo?",
+  "web.kids.little": "Escucha y toca dibujos. No hace falta leer.",
+  "web.kids.reader": "Lee palabras y las forma con letras.",
+  "web.kids.older": "Le sirven los juegos y lecciones de siempre. Usan las palabras de tu diccionario.",
+  "web.kids.toLearn": "Abrir Aprender",
+  "web.kids.start": "Jugar",
+  "web.kids.leaveHint": "Para salir, mantén pulsada la cruz 2 segundos.",
+  "web.kids.stickers": "Pegatinas: {count} de {total}",
+  "web.kids.hold": "Mantén pulsado para salir",
+  "web.kids.repeat": "Repetir",
+  "web.kids.next": "Siguiente",
+  "web.kids.won": "¡Una pegatina nueva!",
+  "web.kids.card": "Carta {number}"
 }

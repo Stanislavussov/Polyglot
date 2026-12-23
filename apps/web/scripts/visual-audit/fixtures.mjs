@@ -203,7 +203,7 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, features: { progress: true, talk: true, liveTalk: true }, accessEnding: { features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], uses: long ? 1234 : 14, expiresAt: "2027-02-21T00:00:00Z", planLabel: "Plus" } },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, features: { progress: true, talk: true, liveTalk: true, kids: true }, accessEnding: { features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], uses: long ? 1234 : 14, expiresAt: "2027-02-21T00:00:00Z", planLabel: "Plus" } },
     "POST /promo/check": { status: "open", features: long ? ["etymology", "clarification", "pronunciation", "voiceInput", "mentor"] : ["etymology"], days: 60 },
     "POST /promo/activate": { status: "granted", features: ["etymology"], expiresAt: "2027-02-21T00:00:00Z" },
     "GET /settings": settings,

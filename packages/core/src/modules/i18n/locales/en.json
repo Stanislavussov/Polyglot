@@ -1438,5 +1438,22 @@
   "web.promo.ending": "Open until {date}: {features} (used {uses}× in the last month).",
   "web.promo.keepWithPlan": "If you liked it, you can keep it with {plan}.",
   "promoUsage": "Send the code together with the command: /promo CODE",
-  "promoExtended": "🎁 You studied a lot this month, so this stays open until {date}: {features}"
+  "promoExtended": "🎁 You studied a lot this month, so this stays open until {date}: {features}",
+  "web.learn.hub.group.kids": "For children",
+  "web.learn.hub.kids.title": "Kids mode",
+  "web.learn.hub.kids.desc": "English for children from 4.",
+  "web.kids.title": "Kids mode",
+  "web.kids.age": "How old is your child?",
+  "web.kids.little": "Listens and taps pictures. No reading needed.",
+  "web.kids.reader": "Reads words and spells them.",
+  "web.kids.older": "The usual games and lessons fit. They use the words from your dictionary.",
+  "web.kids.toLearn": "Open Learn",
+  "web.kids.start": "Play",
+  "web.kids.leaveHint": "To leave, hold the cross for 2 seconds.",
+  "web.kids.stickers": "Stickers: {count} of {total}",
+  "web.kids.hold": "Hold to leave",
+  "web.kids.repeat": "Say it again",
+  "web.kids.next": "Next",
+  "web.kids.won": "A new sticker!",
+  "web.kids.card": "Card {number}"
 }

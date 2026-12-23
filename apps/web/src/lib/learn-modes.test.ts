@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { featuredModes, LEARN_MODE_GROUPS, learnModes } from "./learn-modes";
 
-const NONE = { talk: false, liveTalk: false };
-const TESTER = { talk: true, liveTalk: false };
-const ADMIN = { talk: true, liveTalk: true };
+const NONE = { talk: false, liveTalk: false, kids: false };
+const TESTER = { talk: true, liveTalk: false, kids: false };
+const ADMIN = { talk: true, liveTalk: true, kids: false };
 
 const pages = (modes: readonly { page: string }[]) => modes.map((mode) => mode.page);
 
@@ -31,6 +31,13 @@ describe("learning modes", () => {
     expect(pages(learnModes(ADMIN).flatMap((group) => group.modes))).toEqual(
       expect.arrayContaining(["talk", "lesson", "mistakes"]),
     );
+  });
+});
+
+describe("kids mode", () => {
+  it("is offered last, and only to a learner who has it", () => {
+    expect(learnModes(NONE).map((group) => group.key)).not.toContain("kids");
+    expect(learnModes({ ...NONE, kids: true }).at(-1)?.key).toBe("kids");
   });
 });
 

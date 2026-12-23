@@ -1,0 +1,116 @@
+<template>
+  <section class="space-y-4">
+    <BackLink href="/learn/" :label="t('web.learn.back')" />
+    <h1 class="page-title">{{ t("web.kids.title") }}</h1>
+
+    <div class="card space-y-5">
+      <div class="flex items-center gap-4">
+        <div class="h-20 shrink-0"><FeedMonster mood="smile" /></div>
+        <div role="group" aria-labelledby="kids-age" class="min-w-0 space-y-3">
+          <h2 id="kids-age" class="text-2xl font-semibold">{{ t("web.kids.age") }}</h2>
+          <div class="flex flex-wrap gap-2">
+            <ToggleChip v-for="option in KIDS_AGES" :key="option" :pressed="age === option" @click="pick(option)">{{ option }}</ToggleChip>
+          </div>
+        </div>
+      </div>
+      <p v-if="age" class="text-base">{{ t(ABOUT[age]) }}</p>
+      <p v-if="phase === 'failed'" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+      <button v-if="level" ref="play" type="button" class="btn-primary w-full sm:w-auto" :disabled="phase === 'loading'" @click="begin">{{ t("web.kids.start") }}</button>
+      <p v-if="level" class="text-sm text-ink-muted">{{ t("web.kids.leaveHint") }}</p>
+      <a v-if="age && !level" href="/learn/" class="btn-primary w-full sm:w-auto">{{ t("web.kids.toLearn") }}</a>
+    </div>
+
+    <div v-if="level && stickers.length > 0" class="card space-y-3">
+      <h2 class="text-2xl font-semibold">{{ t("web.kids.stickers", { count: stickers.length, total: KIDS_LESSONS.length }) }}</h2>
+      <ul class="flex flex-wrap gap-3" aria-hidden="true">
+        <li v-for="name in stickers" :key="name" class="size-14"><img :src="`/kids/pictures/${name}.svg`" alt="" class="size-full" /></li>
+      </ul>
+    </div>
+
+    <KidsStage
+      v-if="phase === 'lesson' || phase === 'won' || (phase === 'loading' && inside)"
+      :phase="phase"
+      :step="step"
+      :index="index"
+      :count="steps.length"
+      :slot="slot"
+      :options="options"
+      :mood="mood"
+      :busy="busy"
+      :wrong="wrong"
+      :hint="hint"
+      :sticker="sticker"
+      :tried="tried"
+      :open="open"
+      :matched="matched"
+      :card-hint="cardHint"
+      :placed="placed"
+      :misfit="misfit"
+      :tile-hint="tileHint"
+      @leave="end"
+      @start="start"
+      @repeat="repeat"
+      @next="next"
+      @tap="tap"
+      @turn="turn"
+      @put="put"
+    />
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { t } from "../lib/i18n";
+import { KIDS_LESSONS, KIDS_STICKERS } from "../lib/kids-content";
+import type { KidsLevel } from "../lib/kids-lesson";
+import { KIDS_AGES, type KidsAge, loadKidsAge, saveKidsAge } from "../lib/kids-store";
+import { useKidsGame } from "../lib/use-kids-game";
+import BackLink from "./BackLink.vue";
+import FeedMonster from "./FeedMonster.vue";
+import KidsStage from "./KidsStage.vue";
+import ToggleChip from "./ToggleChip.vue";
+
+const { busy, cardHint, choose, done, hint, hush, index, leave, matched, misfit, mood, next, open, options, phase, placed, put, repeat, resume, slot, start, step, steps, sticker, tap, tileHint, tried, turn, wrong } = useKidsGame();
+
+const LEVELS: Record<KidsAge, KidsLevel | null> = { "4–6": "little", "7–9": "reader", "10+": null };
+const ABOUT = { "4–6": "web.kids.little", "7–9": "web.kids.reader", "10+": "web.kids.older" } as const;
+const age = ref(loadKidsAge());
+const level = computed(() => (age.value ? LEVELS[age.value] : null));
+if (level.value) choose(level.value);
+
+function pick(option: KidsAge): void {
+  age.value = option;
+  saveKidsAge(option);
+  if (level.value) choose(level.value);
+}
+
+const play = ref<HTMLElement | null>(null);
+const stickers = computed(() => KIDS_STICKERS.slice(0, Math.min(done.value, KIDS_LESSONS.length)));
+
+// The next lesson loads while the child still looks at the sticker: closing the stage would show the grown-up's page.
+const inside = ref(false);
+watch(phase, (now) => {
+  if (now === "lesson") inside.value = true;
+  if (now === "failed" || now === "idle") inside.value = false;
+});
+
+function begin(): void {
+  // Android hides its own bars this way; an iPhone has no such call and plays inside the browser.
+  void document.documentElement.requestFullscreen?.().catch(() => undefined);
+  void start();
+}
+
+async function end(): Promise<void> {
+  leave();
+  if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+  await nextTick();
+  play.value?.focus();
+}
+
+const onVisibility = (): void => {
+  if (document.hidden) hush();
+  else resume();
+};
+onMounted(() => document.addEventListener("visibilitychange", onVisibility));
+onBeforeUnmount(() => document.removeEventListener("visibilitychange", onVisibility));
+</script>

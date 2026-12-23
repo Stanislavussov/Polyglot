@@ -1438,5 +1438,22 @@
   "web.promo.ending": "Aperto fino al {date}: {features} (usato {uses}× nell’ultimo mese).",
   "web.promo.keepWithPlan": "Se ti è stato utile, puoi tenerlo con {plan}.",
   "promoUsage": "Invia il codice insieme al comando: /promo CODICE",
-  "promoExtended": "🎁 Questo mese hai studiato molto, quindi fino al {date} resta aperto: {features}"
+  "promoExtended": "🎁 Questo mese hai studiato molto, quindi fino al {date} resta aperto: {features}",
+  "web.learn.hub.group.kids": "Per bambini",
+  "web.learn.hub.kids.title": "Modalità bambini",
+  "web.learn.hub.kids.desc": "Inglese per bambini dai 4 anni.",
+  "web.kids.title": "Modalità bambini",
+  "web.kids.age": "Quanti anni ha il bambino?",
+  "web.kids.little": "Ascolta e tocca le immagini. Non serve leggere.",
+  "web.kids.reader": "Legge le parole e le compone con le lettere.",
+  "web.kids.older": "Vanno bene i giochi e le lezioni normali. Usano le parole del tuo dizionario.",
+  "web.kids.toLearn": "Apri Impara",
+  "web.kids.start": "Gioca",
+  "web.kids.leaveHint": "Per uscire, tieni premuta la croce per 2 secondi.",
+  "web.kids.stickers": "Adesivi: {count} di {total}",
+  "web.kids.hold": "Tieni premuto per uscire",
+  "web.kids.repeat": "Ripeti",
+  "web.kids.next": "Avanti",
+  "web.kids.won": "Un nuovo adesivo!",
+  "web.kids.card": "Carta {number}"
 }
