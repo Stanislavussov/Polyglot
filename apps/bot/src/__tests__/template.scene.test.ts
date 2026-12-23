@@ -255,7 +255,8 @@ describe("handlePreviewCallback", () => {
 
     const text = ctx.editMessageText.mock.calls[0][0] as string;
     expect(text).toContain("Preview");
-    expect(text).toContain("🍎");
+    expect(text).toContain("🍰");
+    expect(text).toContain("Literally “eaten bread”");
   });
 });
 

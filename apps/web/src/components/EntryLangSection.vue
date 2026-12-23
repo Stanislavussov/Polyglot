@@ -1,8 +1,8 @@
 <template>
   <section class="border-t border-line pt-4">
     <LangBadge :code="detail.lang" />
-    <p v-if="detail.expressionType" class="word-tag mt-2">{{ detail.expressionType }}</p>
-    <WordHeadline :class="detail.expressionType ? '' : 'mt-2'" tone="primary" :text="detail.text">
+    <p v-if="isIdiom(detail.expressionType)" class="word-tag mt-2">{{ t("web.translate.idiom") }}</p>
+    <WordHeadline :class="isIdiom(detail.expressionType) ? '' : 'mt-2'" tone="primary" :text="detail.text">
       <template #after>
         <SpeakButton
           v-if="entryId !== undefined && audio && audio !== 'off' && speaks"
@@ -39,6 +39,7 @@
 </template>
 
 <script setup lang="ts">
+import { isIdiom } from "../lib/expression-type";
 import LangBadge from "./LangBadge.vue";
 import SynonymList from "./word/SynonymList.vue";
 import WordHeadline from "./word/WordHeadline.vue";

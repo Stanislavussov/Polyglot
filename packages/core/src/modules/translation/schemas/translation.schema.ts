@@ -127,10 +127,9 @@ function buildSourceUsageSchema(config?: TranslationOutputConfig, requireExample
  * @param config - Optional output config to relax disabled fields
  * @param requireExampleNative - Require "native" on examples (non-native targets)
  * @param requireUsageNote - Require usageNote field
- * @param isMinimalNativeTarget - When true, only "text" and "synonyms" are required;
- *   examples, alternatives, usageNote, connotationWarning, expressionType and equivalentNote
- *   are omitted. Used for the native-language target block when the source is a learning
- *   language — the user already knows their native language, so examples and notes are redundant.
+ * @param isMinimalNativeTarget - When true, examples and usageNote are omitted: sourceUsage
+ *   already carries both for a word from a learning language. The sections a user can toggle
+ *   on the card stay, or their switches would do nothing in this direction.
  * @returns Zod schema for a single language translation entry
  */
 export function buildLanguageTranslationSchema(
@@ -139,18 +138,11 @@ export function buildLanguageTranslationSchema(
   requireUsageNote = false,
   isMinimalNativeTarget = false,
 ) {
-  if (isMinimalNativeTarget) {
-    return z.object({
-      text: z.string().min(1, "Translation text is required"),
-      synonyms: z.array(synonymSchema),
-    });
-  }
-
-  const includeExamples = config?.includeExamples !== false;
-  const includeSynonyms = config?.includeSynonyms !== false;
+  const includeExamples = config?.includeExamples !== false && !isMinimalNativeTarget;
+  const includeSynonyms = config?.includeSynonyms !== false || isMinimalNativeTarget;
   const includeAlternatives = config?.includeAlternatives !== false;
   const includeEquivalentNote = config?.includeEquivalentNote !== false;
-  const includeUsageNote = config?.includeUsageNote !== false;
+  const includeUsageNote = config?.includeUsageNote !== false && !isMinimalNativeTarget;
   const includeConnotationWarning = config?.includeConnotationWarning !== false;
 
   const shape = {
@@ -186,7 +178,7 @@ export function buildLanguageTranslationSchema(
  * @param nativeLang - User's native language code (used to detect native target block)
  * @param requireUsageNote - Require usageNote in each non-minimal target block
  * @param sourceLang - Source language code; when it differs from nativeLang, the native
- *   target block is built as minimal (text + synonyms only) since the user already knows
+ *   target block is built without examples and usageNote since the user already knows
  *   their native language and sourceUsage provides examples.
  * @returns Zod schema with explicit required language keys
  */

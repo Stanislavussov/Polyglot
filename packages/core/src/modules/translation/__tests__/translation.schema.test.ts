@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildLanguageTranslationSchema,
   buildTranslationResultSchema,
   exampleSchema,
   languageTranslationSchema,
@@ -506,7 +507,14 @@ describe("buildTranslationResultSchema", () => {
       },
       nativeSynonyms: [{ text: "работа" }],
       translations: {
-        ru: { text: "работа", synonyms: [{ text: "труд" }] },
+        ru: {
+          text: "работа",
+          synonyms: [{ text: "труд" }],
+          expressionType: null,
+          equivalentNote: null,
+          alternatives: null,
+          connotationWarning: null,
+        },
       },
     });
 
@@ -528,7 +536,14 @@ describe("buildTranslationResultSchema", () => {
       },
       nativeSynonyms: [{ text: "черника" }],
       translations: {
-        ru: { text: "черника", synonyms: [{ text: "черничка" }] },
+        ru: {
+          text: "черника",
+          synonyms: [{ text: "черничка" }],
+          expressionType: null,
+          equivalentNote: null,
+          alternatives: [{ text: "голубика", synonyms: [] }],
+          connotationWarning: null,
+        },
         en: {
           text: "blueberries",
           synonyms: [{ text: "bilberries" }],
@@ -542,6 +557,26 @@ describe("buildTranslationResultSchema", () => {
     });
 
     expect(result.success).toBe(true);
+  });
+
+  it("asks the native block for exactly the sections the template turns on", () => {
+    const off = {
+      includeAlternatives: false,
+      includeEquivalentNote: false,
+      includeConnotationWarning: false,
+    };
+    const keys = (config: Parameters<typeof buildLanguageTranslationSchema>[0]) =>
+      Object.keys(buildLanguageTranslationSchema(config, false, true, true).shape).sort();
+
+    expect(keys(off)).toEqual(["synonyms", "text"]);
+    expect(keys({ ...off, includeAlternatives: true })).toEqual(["alternatives", "synonyms", "text"]);
+    expect(keys({ ...off, includeEquivalentNote: true })).toEqual([
+      "equivalentNote",
+      "expressionType",
+      "synonyms",
+      "text",
+    ]);
+    expect(keys({ ...off, includeConnotationWarning: true })).toEqual(["connotationWarning", "synonyms", "text"]);
   });
 
   it("rejects extra fields on the minimal native target block when source is a learning language", () => {

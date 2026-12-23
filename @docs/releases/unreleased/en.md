@@ -215,3 +215,4 @@
 - A word's meaning now shows in full, with the notes about the word and its examples tucked under "Show more".
 - Tap any synonym on a translation card to look that word up straight away.
 - New in Learn on the Pro plan: "Lesson with a teacher" listens to up to eight hour-long lessons a month on Preply, Zoom or Telegram, writes down what you and your teacher say, and shows your mistakes and new words afterwards.
+- Settings → Card layout now shows a sample card fully opened: flip a switch and see right away what it adds — it saves by itself, and every switch now works for words from the language you're learning too.

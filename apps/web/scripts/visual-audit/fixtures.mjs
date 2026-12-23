@@ -47,7 +47,7 @@ export function fixtures(long, ui = "en") {
   const target = (lang, text) => ({
     lang,
     text,
-    expressionType: long ? "сложносоставноесуществительное" : "noun",
+    expressionType: long ? "idiomatic_equivalent" : null,
     equivalentNote: long ? W.sentence : null,
     usageNote: long ? W.sentence : "Common word.",
     connotationWarning: long ? W.sentence : null,
@@ -187,7 +187,8 @@ export function fixtures(long, ui = "en") {
     "GET /settings": settings,
     "GET /extensions": { items: [{ id: 1, browser: "Chrome", createdAt: "2026-12-01T10:00:00Z", lastUsedAt: "2026-12-20T10:00:00Z" }] },
     "GET /settings/card": { synonyms: true, example: true, hint: false },
-    "GET /template": { fields: { synonyms: true, examples: true, alternatives: true, equivalentNote: false, connotationWarning: true }, custom: false },
+    "GET /template": { fields: { synonyms: true, examples: true, alternatives: false, equivalentNote: true, connotationWarning: true }, custom: long },
+    "POST /template/preview": { ...card, translations: [card.translations[0]] },
     "GET /plan": {
       current: { name: "free", label: "Free", translationLimit: 30, features: ["Translate"], periodEnd: "2027-01-01T00:00:00Z", trial: long },
       plans,

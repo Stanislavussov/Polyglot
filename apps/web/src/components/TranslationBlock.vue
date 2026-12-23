@@ -9,8 +9,8 @@
            its own (or a wrap under the language) pushed every language below it down. -->
       <div class="flex min-w-0 items-center gap-x-2 self-center">
         <LangBadge :code="translation.lang" />
-        <p v-if="part === 'fold' && translation.expressionType" class="word-tag min-w-0 truncate" :title="translation.expressionType">
-          {{ translation.expressionType }}
+        <p v-if="part === 'fold' && idiom" class="word-tag min-w-0 truncate" :title="t('web.translate.idiom')">
+          {{ t("web.translate.idiom") }}
         </p>
       </div>
       <div class="col-start-2 row-start-1 flex items-center gap-2 self-center">
@@ -21,7 +21,7 @@
         </button>
       </div>
       <div class="col-span-2 mt-1">
-        <p v-if="part !== 'fold' && translation.expressionType" class="word-tag">{{ translation.expressionType }}</p>
+        <p v-if="part !== 'fold' && idiom" class="word-tag">{{ t("web.translate.idiom") }}</p>
         <WordHeadline tone="primary" :text="translation.text" :stream="stream" />
       </div>
     </div>
@@ -35,7 +35,7 @@
     </template>
     <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
     <!-- Held while the card streams in, so the notes arriving never push the next language down. -->
-    <ShowMore v-if="part === 'fold' && (folded || pending)" class="mt-3" :disabled="!folded">
+    <ShowMore v-if="part === 'fold' && (folded || pending)" class="mt-3" :disabled="!folded" :expanded="expanded">
       <div v-if="folded" class="space-y-3 pt-1">
         <p v-if="translation.equivalentNote" class="text-base text-ink-muted">{{ translation.equivalentNote }}</p>
         <p v-if="translation.connotationWarning" class="flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
@@ -79,6 +79,7 @@ import WordHeadline from "./word/WordHeadline.vue";
 import { Check, Copy, TriangleAlert } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { haptic } from "../lib/haptics";
+import { isIdiom } from "../lib/expression-type";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/toast";
 import type { TranslateTarget } from "../lib/types";
@@ -89,13 +90,15 @@ import StreamText from "./StreamText.vue";
 const COPIED_MS = 1800;
 
 /** `stream`: the translate card, typed out as it arrives; `pending`: more of this language is still on its way. */
+/** `expanded`: "Show more" starts open. */
 /** `pickable`: a tap on a synonym asks for that word's own card, in this language. */
-const props = defineProps<{ translation: TranslateTarget; stream?: boolean; part?: "fold"; pending?: boolean; pickable?: boolean }>();
+const props = defineProps<{ translation: TranslateTarget; stream?: boolean; part?: "fold"; pending?: boolean; pickable?: boolean; expanded?: boolean }>();
 const emit = defineEmits<{ pickSynonym: [synonym: string, lang: string] }>();
 
 const copied = ref(false);
 let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
+const idiom = computed(() => isIdiom(props.translation.expressionType));
 const folded = computed(() => {
   const target = props.translation;
   return Boolean(target.equivalentNote || target.connotationWarning || target.usageNote) || target.alternatives.length > 0 || target.examples.length > 0;

@@ -8,9 +8,9 @@ import {
   resolveTemplate,
   type SupportedLang,
   TEMPLATE_FIELD_KEYS,
-  TEMPLATE_PREVIEW_OUTPUT,
   type TemplateFields,
   t,
+  templatePreviewOutput,
 } from "@polyglot/core";
 import { InlineKeyboard } from "grammy";
 import { renderTranslation } from "../../renderers/translation.renderer.js";
@@ -108,7 +108,7 @@ export async function handlePreviewCallback(ctx: BotContext): Promise<void> {
   // Preview the mock card in the user's own language order, so the wizard shows
   // what their real cards will look like.
   const card = renderTranslation(
-    TEMPLATE_PREVIEW_OUTPUT,
+    templatePreviewOutput(lang),
     await resolveLanguageOrder(ctx),
     lang,
     ctx.session.templateWizard.fields,

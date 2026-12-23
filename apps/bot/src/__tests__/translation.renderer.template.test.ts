@@ -125,6 +125,33 @@ describe("renderTranslation — template-aware (Task 32)", () => {
     expect(result).not.toContain("informal in professional settings");
   });
 
+  it("applies every switch to the native answer of a word from a learning language", () => {
+    const output: TranslateOutput = {
+      original: "brnkačka",
+      sourceLang: "cs",
+      emoji: "🍰",
+      nativeSynonyms: [],
+      sourceUsage: { explanation: "Something very easy.", synonyms: [], examples: [] },
+      translations: {
+        en: {
+          text: "a piece of cake",
+          synonyms: [],
+          examples: [],
+          alternatives: [{ text: "child's play", synonyms: [] }],
+          equivalentNote: "Closest English idiom.",
+          connotationWarning: "Informal in Czech.",
+        },
+      },
+    };
+
+    const on = renderTranslation(output, "en", allTrue, "en");
+    const off = renderTranslation(output, "en", allFalse, "en");
+    for (const section of ["∙ child's play", "Closest English idiom.", "Informal in Czech."]) {
+      expect(on).toContain(section);
+      expect(off).not.toContain(section);
+    }
+  });
+
   it("renders only emoji, word, and bare translation when all fields false", () => {
     const result = renderTranslation(sampleOutput, "en", allFalse);
     expect(result).toContain("👋 🇬🇧 <b>hello</b>");
