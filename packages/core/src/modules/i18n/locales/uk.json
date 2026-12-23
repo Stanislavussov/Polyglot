@@ -1479,7 +1479,7 @@
   "web.friends.earlier": "Показати раніші",
   "web.friends.react": "Поставити реакцію",
   "web.friends.otherEmoji": "Інший емодзі",
-  "web.friends.savesAs": "До словника потрапить «{word}»: цю мову ви вивчаєте.",
+  "web.friends.savesAs": "Ви не вивчаєте цю мову, тому збережеться «{word}».",
   "web.friends.dayLimit": "Ви вже надіслали багато слів за добу. Продовжте завтра.",
   "web.friends.newWords": "Нові слова: {n}",
   "web.friends.gone": "Цієї людини немає серед ваших друзів.",

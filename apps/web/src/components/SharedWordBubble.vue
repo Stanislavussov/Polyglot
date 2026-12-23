@@ -4,25 +4,25 @@
       <MonsterFigure :monster="sender.monster" class="size-10 shrink-0" />
       <div
         :class="[
-          'min-w-40 max-w-[min(26rem,calc(100%-3rem))] rounded-3xl px-4 py-3 text-base',
-          word.mine ? 'rounded-br-md bg-surface' : 'rounded-bl-md bg-primary-soft text-primary-soft-fg',
+          'relative min-w-40 max-w-[min(26rem,calc(100%-4.75rem))] rounded-3xl px-4 py-3 text-base',
+          word.mine ? 'rounded-br-md bg-surface' : 'rounded-bl-md bg-primary-soft',
         ]"
       >
         <span class="sr-only select-none">{{ sender.nickname }}</span>
-        <span class="block text-sm">{{ languageName(word.sourceLang) }}</span>
-        <span class="block break-words text-2xl font-bold" :lang="word.sourceLang">{{ word.original }}</span>
-        <span v-if="native" class="block break-words text-xl" :lang="native.lang">{{ native.text }}</span>
-        <!-- The same word in the languages the reader learns: friends may learn different ones. -->
-        <span v-for="other in learned" :key="other.lang" class="mt-2 block border-t border-line pt-2">
-          <span class="block text-sm">{{ languageName(other.lang) }}</span>
-          <span class="block break-words text-xl font-semibold" :lang="other.lang">{{ other.text }}</span>
-        </span>
-        <!-- On the word itself, as in Telegram. Only two people are here, so the name is left to screen readers. -->
+        <!-- Built as a dictionary card: the word, then what it means in each of the reader's languages. -->
+        <LangBadge :code="word.sourceLang" />
+        <WordHeadline :size="headlineSizeFor(word.original)" :text="word.original" :emoji="word.emoji" :lang="word.sourceLang" />
+        <template v-if="word.meanings.length">
+          <hr class="my-3 border-line" />
+          <TranslationLines :lines="word.meanings" />
+        </template>
+        <!-- On the message's edge, half over it: inside, it read as one more line of the word. It stands beside the text
+             and the buttons, so nothing moves when it comes. Only two people are here: the name is for screen readers. -->
         <span
           v-if="word.reaction"
-          :class="['mt-2 inline-flex items-center rounded-full px-3 py-1', word.mine ? 'bg-surface-muted' : 'bg-surface text-ink']"
+          :class="['absolute bottom-2 grid size-10 place-items-center rounded-full bg-surface-muted ring-4 ring-canvas', word.mine ? '-left-7' : '-right-7']"
         >
-          <span class="text-xl leading-none">{{ word.reaction }}</span><span class="sr-only select-none">{{ reader.nickname }}</span>
+          <span class="text-2xl leading-none">{{ word.reaction }}</span><span class="sr-only select-none">{{ reader.nickname }}</span>
         </span>
       </div>
     </div>
@@ -42,19 +42,16 @@
 
 <script setup lang="ts">
 import { BookmarkPlus, Check } from "lucide-vue-next";
-import { computed } from "vue";
-import { splitNative } from "../lib/card-order";
 import { t } from "../lib/i18n";
-import { languageName, settings } from "../lib/settings-store";
 import type { HistoryWord, LearnerProfile } from "../lib/types";
+import { headlineSizeFor } from "../lib/word-card";
+import LangBadge from "./LangBadge.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import ReactionPicker from "./ReactionPicker.vue";
+import TranslationLines from "./word/TranslationLines.vue";
+import WordHeadline from "./word/WordHeadline.vue";
 
 /** `reader`: who got the word, the only one who can answer it. */
-const props = defineProps<{ word: HistoryWord; sender: LearnerProfile; reader: LearnerProfile; saving: boolean }>();
+defineProps<{ word: HistoryWord; sender: LearnerProfile; reader: LearnerProfile; saving: boolean }>();
 const emit = defineEmits<{ react: [reaction: string | null]; save: [] }>();
-
-const split = computed(() => splitNative(props.word.meanings, settings.value?.nativeLang));
-const native = computed(() => split.value.native);
-const learned = computed(() => split.value.others);
 </script>

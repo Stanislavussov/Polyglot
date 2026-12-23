@@ -215,8 +215,8 @@ export function fixtures(long, ui = "en") {
       friend: { id: 3, state: "friend", nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } },
       more: true,
       words: [
-        { id: 3, mine: false, original: long ? W.sentence : "pod", sourceLang: "cs", emoji: null, meanings: [{ lang: "ru", text: W.tr }, { lang: "de", text: W.word }], savesAs: long ? W.word : null, reaction: null, saved: false, createdAt: "2026-12-21T10:00:00Z" },
-        { id: 2, mine: true, original: W.word, sourceLang: "de", emoji: null, meanings: [{ lang: "ru", text: W.tr }], savesAs: null, reaction: "🤯", saved: false, createdAt: "2026-12-20T10:00:00Z" },
+        { id: 3, mine: false, original: long ? W.sentence : "pod", sourceLang: "cs", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }, { lang: "de", text: W.word }], savesAs: long ? W.word : null, reaction: null, saved: false, createdAt: "2026-12-21T10:00:00Z" },
+        { id: 2, mine: true, original: W.word, sourceLang: "de", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }], savesAs: null, reaction: "🤯", saved: false, createdAt: "2026-12-20T10:00:00Z" },
         { id: 1, mine: false, original: W.word, sourceLang: "de", emoji: null, meanings: [{ lang: "ru", text: W.tr }], savesAs: null, reaction: "👍", saved: true, createdAt: "2026-12-20T09:00:00Z" },
       ],
     },

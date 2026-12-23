@@ -1479,7 +1479,7 @@
   "web.friends.earlier": "Показать более ранние",
   "web.friends.react": "Поставить реакцию",
   "web.friends.otherEmoji": "Другой эмодзи",
-  "web.friends.savesAs": "В словарь попадёт «{word}»: этот язык вы учите.",
+  "web.friends.savesAs": "Вы не учите этот язык, поэтому сохранится «{word}».",
   "web.friends.dayLimit": "Вы уже отправили много слов за сутки. Продолжите завтра.",
   "web.friends.newWords": "Новые слова: {n}",
   "web.friends.gone": "Этого человека нет среди ваших друзей.",

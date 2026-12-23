@@ -17,7 +17,7 @@
           @click="send(item)"
         >
           <span class="min-w-0 flex-1">
-            <span class="block break-words text-base font-semibold" :lang="item.sourceLang">{{ item.original }}</span>
+            <span class="block break-words text-base font-semibold" :lang="item.sourceLang"><span v-if="item.emoji" class="mr-2" aria-hidden="true">{{ item.emoji }}</span>{{ item.original }}</span>
             <span class="block truncate text-sm text-ink-muted">{{ item.translations.map(({ text }) => text).join(", ") }}</span>
           </span>
           <Send class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />

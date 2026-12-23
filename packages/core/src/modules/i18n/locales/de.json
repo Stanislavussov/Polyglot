@@ -1479,7 +1479,7 @@
   "web.friends.earlier": "Frühere anzeigen",
   "web.friends.react": "Reagieren",
   "web.friends.otherEmoji": "Anderes Emoji",
-  "web.friends.savesAs": "In dein Wörterbuch kommt „{word}“: Diese Sprache lernst du.",
+  "web.friends.savesAs": "Du lernst diese Sprache nicht, deshalb wird „{word}“ gespeichert.",
   "web.friends.dayLimit": "Du hast in den letzten 24 Stunden viele Wörter gesendet. Mach morgen weiter.",
   "web.friends.newWords": "Neue Wörter: {n}",
   "web.friends.gone": "Diese Person gehört nicht zu deinen Freunden.",
