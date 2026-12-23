@@ -129,6 +129,9 @@ A feature is not done until someone using only a keyboard or a screen reader can
 - **Contrast and size.** Text pairs stay at WCAG AA from the tokens; tap targets at least
   44px (`min-h-11`); motion respects `prefers-reduced-motion` (already global — do not
   override it).
+- **No page zoom on phones and tablets** — the owner's choice (2026-12-23): it broke the games'
+  gestures. So text there cannot be enlarged by pinching: never go below the type scale. Zoom
+  stays on computers.
 - **Check it.** Tab through the whole flow once: every control reachable in a sensible order,
   nothing trapped, Escape closes what it opened.
 
@@ -206,6 +209,12 @@ A row in a list shows one button ("Open", tonal, bottom-right under a right-hand
 `ActionMenu`, fed a `BarAction[]` in priority order, the destructive action last. A toast confirms what gives no
 other sign (Copy).
 
+## Settings list (`SettingsRow`)
+
+Settings opens on the languages; every other setting is a `SettingsRow` in one card: icon, name, what is set now
+(when a word says it), and a `BottomSheet` with the setting itself. A row without a slot acts at once (Install the app).
+A new setting is a new row, never a new card on the page.
+
 ## Text input (`ComposerCard`)
 
 Every free-text box (translate, asking about a word, the mentor, the grammar check) is a
@@ -239,10 +248,13 @@ the buttons — and outlined tiles like every other pickable thing. The snake's 
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
 A finger on the board never scrolls the page, so the board shrinks until the whole game fits between header and dock.
-"Feed the monster" asks in every studied language at once, so it has no `GameLanguage`. Three ways feed a sweet: a tap, a
+"Feed the monster" is the one painted screen: `FeedScene` and the sweets use the `scene-*` and `candy-*` tokens, which nothing
+else borrows. One language per game unless the learner picks "All mixed":
+`FeedLanguages` shows that choice before a game and after it. Three ways feed a sweet: a tap, a
 drop on the monster, a flick down; let go elsewhere, it floats back. Digits answer by the key's place, not its character.
 A race against time always has a way out: "No hurry" and `prefers-reduced-motion` both keep the sweets still. On a phone
-on its side the game covers the header and the dock. The timer never runs in a hidden tab.
+the game covers the header and the dock, with a cross to leave it. A level is passed when the monster is full (`goal` in the
+engine); level and stars are kept on the device. The timer never runs in a hidden tab.
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save) and `WordGameSettings` (whether that card shows the translation at once).
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).

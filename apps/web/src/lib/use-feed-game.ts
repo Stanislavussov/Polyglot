@@ -1,15 +1,18 @@
 import {
+  createFeedSession,
   type FeedItem,
   type FeedResult,
   type FeedSession,
   feedFallSeconds,
   feedFinished,
+  feedStars,
   playFeed,
 } from "@polyglot/core/word-feed";
 import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { type FedWord, loadFeed, saveFeed } from "./feed-store";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
+import { settings } from "./settings-store";
 import { today } from "./snake-store";
 import type { AudioAccess } from "./types";
 import { useGameWords } from "./use-game-words";
@@ -44,9 +47,19 @@ export function useFeedGame() {
   const unsent = ref<FedWord[]>(saved.unsent);
   const audio = ref<AudioAccess>("off");
   const fresh = shallowRef<FeedItem[]>(saved.fresh);
-  const best = ref(saved.best);
+  const level = ref(saved.level);
+  const stars = ref(saved.stars);
   const calm = ref(saved.calm);
   const paused = ref(false);
+  const picked = ref(saved.language);
+  // A language dropped in Settings since then falls back to the main one.
+  const language = computed(() => {
+    const studied = settings.value?.learningLangs ?? [];
+    const known = picked.value === "all" ? studied.length > 1 : studied.includes(picked.value);
+    return known ? picked.value : (studied[0] ?? "");
+  });
+  /** What the dealt game was asked for: another choice before the start needs another deal. */
+  let dealtFor = "";
   const sameDay = saved.day === today();
   let seen = sameDay ? saved.seen : [];
   let seenStarters = sameDay ? saved.seenStarters : [];
@@ -63,11 +76,13 @@ export function useFeedGame() {
       again,
       againStarters,
       fresh: fresh.value.filter((item) => item.entryId === null),
-      best: best.value,
+      level: level.value,
+      stars: stars.value,
       calm: calm.value,
+      language: picked.value,
     });
   }
-  watch(calm, remember);
+  watch([calm, picked], remember);
 
   const { saveFailed, send } = useResultQueue(
     unsent,
@@ -123,7 +138,12 @@ export function useFeedGame() {
     game.value = next.session;
     frozen.value = { ...before, tone: next.event.type, choice };
     haptic(next.event.type === "fed" ? "success" : "error");
-    best.value = Math.max(best.value, next.session.score);
+    // Kept at once: closing the app on the last bite must not take the level back.
+    const earned = feedStars(next.session);
+    if (earned > 0) {
+      level.value = next.session.level + 1;
+      stars.value += earned;
+    }
     record(next.event.item, next.event.type);
     remember();
     if (next.event.type === "fed") timer = setTimeout(goOn, FED_MS);
@@ -143,8 +163,15 @@ export function useFeedGame() {
     // Sent first: the server picks the next words by the schedule these results change.
     await send();
     try {
-      const dealt = await learnApi.feedGame({ seen, seenStarters, again, againStarters });
-      game.value = dealt.game;
+      dealtFor = language.value;
+      const dealt = await learnApi.feedGame({
+        seen,
+        seenStarters,
+        again,
+        againStarters,
+        ...(dealtFor ? { language: dealtFor } : {}),
+      });
+      game.value = dealt.game && createFeedSession(dealt.game.items, level.value);
       audio.value = dealt.audio;
       phase.value = dealt.game ? then : "empty";
       if (dealt.game && then === "playing") fresh.value = [];
@@ -154,7 +181,8 @@ export function useFeedGame() {
   }
 
   /** The words offered from the last game make way for the ones met in this one. */
-  function start(): void {
+  async function start(): Promise<void> {
+    if (language.value !== dealtFor) return deal("playing");
     fresh.value = [];
     phase.value = "playing";
     remember();
@@ -165,14 +193,18 @@ export function useFeedGame() {
   return {
     again: () => deal("playing"),
     audio,
-    best,
     calm,
     fresh,
     game,
     goOn,
+    language,
+    level,
     open: () => deal("intro"),
     paused,
     phase,
+    pickLanguage: (code: string) => {
+      picked.value = code;
+    },
     play,
     played,
     removeWord,
@@ -183,6 +215,7 @@ export function useFeedGame() {
     savingWord,
     seconds,
     send,
+    stars,
     start,
     unsaved,
     view,

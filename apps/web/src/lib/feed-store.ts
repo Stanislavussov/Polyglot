@@ -18,7 +18,12 @@ export interface SavedFeed {
   againStarters: string[];
   /** Ready-made words of the last game that are not in the dictionary: offered once more on the next visit. */
   fresh: FeedItem[];
-  best: number;
+  /** The level to play next. */
+  level: number;
+  /** Stars of all passed levels together. */
+  stars: number;
+  /** The language picked before a game, or "all"; empty until the learner picks one. */
+  language: string;
   calm: boolean;
 }
 
@@ -32,7 +37,9 @@ export const NOTHING_SAVED: SavedFeed = {
   again: [],
   againStarters: [],
   fresh: [],
-  best: 0,
+  level: 1,
+  stars: 0,
+  language: "",
   calm: false,
 };
 

@@ -169,8 +169,13 @@ export const learnApi = {
     request<{ entryId: number }>("POST", "/games/snake/starters", { id, language }),
   snakeResult: (entryId: number, result: SnakeResult) =>
     request<void>("POST", `/games/snake/words/${entryId}`, { result }),
-  feedGame: (body: { seen: number[]; seenStarters: string[]; again: number[]; againStarters: string[] }) =>
-    request<{ game: FeedSession | null; audio: AudioAccess }>("POST", "/games/feed", body),
+  feedGame: (body: {
+    seen: number[];
+    seenStarters: string[];
+    again: number[];
+    againStarters: string[];
+    language?: string;
+  }) => request<{ game: FeedSession | null; audio: AudioAccess }>("POST", "/games/feed", body),
   feedResult: (entryId: number, result: FeedResult) =>
     request<void>("POST", `/games/feed/words/${entryId}`, { result }),
   videos: (page: number) =>

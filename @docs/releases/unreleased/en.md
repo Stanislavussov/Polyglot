@@ -229,7 +229,11 @@
 - After you sign in through the bot, the website opens the very page your link pointed to.
 - On the website, a word card now opens its extras from neat, clearly named rows: “About this word”, “Etymology” and “Details”.
 - The website got calmer: Review, Dictionary, Progress and Learn now open on just the essentials, with extra buttons and details tucked away until you want them.
-- New in Learning: “Feed the monster” — catch the falling sweet with the right word before it lands, in all the languages you are learning at once, and keep the new words you met in one tap.
+- New in Learning: “Feed the monster” — catch the falling sweet with the right word before it lands, in one language or all of yours at once, and keep the new words you met in one tap.
+- “Feed the monster” is clearer: before a game you pick one language, or all of them mixed if you like a challenge; the monster always asks in your own language, shows the whole word it wants with its language right beside it, and the right answer is no longer hidden under the bottom menu. The sweets are bright, with large words, and the monster has a landscape of its own.
+- On a phone the page no longer zooms by accident: play “Feed the monster” and “Word snake” with quick taps and swipes, and everything stays in place.
+- Settings are easier to find your way around: your languages come first, and everything else is a short list that opens with one tap.
+- “Feed the monster” now has a goal: fill the monster up to pass the level and earn up to three stars, then move on to a harder one. On a phone the game takes the whole screen, and the cross at the top brings you back.
 - Plan prices are now in euros — pay with any card, and your bank converts the amount for you.
 - You can turn off the monthly renewal of your plan on the Plans page — it keeps working until the end of the month you paid for.
 - The website is in beta testing, and your ideas shape it: suggest an improvement right from the sign-in page.
