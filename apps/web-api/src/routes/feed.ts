@@ -7,7 +7,13 @@ import { rateWord } from "./rate-word.js";
 
 const entries = z.array(z.number().int().positive()).max(200).default([]);
 const starters = z.array(z.string().max(60)).max(200).default([]);
-const startSchema = z.object({ seen: entries, seenStarters: starters, again: entries, againStarters: starters });
+const startSchema = z.object({
+  seen: entries,
+  seenStarters: starters,
+  again: entries,
+  againStarters: starters,
+  language: z.string().min(2).max(8).optional(),
+});
 const paramsSchema = z.object({ entryId: z.coerce.number().int().positive() });
 const resultSchema = z.object({ result: z.enum(["fed", "missed"]) });
 

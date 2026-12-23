@@ -10,6 +10,7 @@ import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { type FedWord, loadFeed, saveFeed } from "./feed-store";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
+import { settings } from "./settings-store";
 import { today } from "./snake-store";
 import type { AudioAccess } from "./types";
 import { useGameWords } from "./use-game-words";
@@ -47,6 +48,15 @@ export function useFeedGame() {
   const best = ref(saved.best);
   const calm = ref(saved.calm);
   const paused = ref(false);
+  const picked = ref(saved.language);
+  // A language dropped in Settings since then falls back to the main one.
+  const language = computed(() => {
+    const studied = settings.value?.learningLangs ?? [];
+    const known = picked.value === "all" ? studied.length > 1 : studied.includes(picked.value);
+    return known ? picked.value : (studied[0] ?? "");
+  });
+  /** What the dealt game was asked for: another choice before the start needs another deal. */
+  let dealtFor = "";
   const sameDay = saved.day === today();
   let seen = sameDay ? saved.seen : [];
   let seenStarters = sameDay ? saved.seenStarters : [];
@@ -65,9 +75,10 @@ export function useFeedGame() {
       fresh: fresh.value.filter((item) => item.entryId === null),
       best: best.value,
       calm: calm.value,
+      language: picked.value,
     });
   }
-  watch(calm, remember);
+  watch([calm, picked], remember);
 
   const { saveFailed, send } = useResultQueue(
     unsent,
@@ -143,7 +154,14 @@ export function useFeedGame() {
     // Sent first: the server picks the next words by the schedule these results change.
     await send();
     try {
-      const dealt = await learnApi.feedGame({ seen, seenStarters, again, againStarters });
+      dealtFor = language.value;
+      const dealt = await learnApi.feedGame({
+        seen,
+        seenStarters,
+        again,
+        againStarters,
+        ...(dealtFor ? { language: dealtFor } : {}),
+      });
       game.value = dealt.game;
       audio.value = dealt.audio;
       phase.value = dealt.game ? then : "empty";
@@ -154,7 +172,8 @@ export function useFeedGame() {
   }
 
   /** The words offered from the last game make way for the ones met in this one. */
-  function start(): void {
+  async function start(): Promise<void> {
+    if (language.value !== dealtFor) return deal("playing");
     fresh.value = [];
     phase.value = "playing";
     remember();
@@ -170,9 +189,13 @@ export function useFeedGame() {
     fresh,
     game,
     goOn,
+    language,
     open: () => deal("intro"),
     paused,
     phase,
+    pickLanguage: (code: string) => {
+      picked.value = code;
+    },
     play,
     played,
     removeWord,

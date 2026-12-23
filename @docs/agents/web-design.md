@@ -245,7 +245,9 @@ the buttons — and outlined tiles like every other pickable thing. The snake's 
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
 A finger on the board never scrolls the page, so the board shrinks until the whole game fits between header and dock.
-"Feed the monster" asks in every studied language at once, so it has no `GameLanguage`. Three ways feed a sweet: a tap, a
+"Feed the monster" is the one painted screen: `FeedScene` and the sweets use the `scene-*` and `candy-*` tokens, which nothing
+else borrows. One language per game unless the learner picks "All mixed":
+`FeedLanguages` shows that choice before a game and after it. Three ways feed a sweet: a tap, a
 drop on the monster, a flick down; let go elsewhere, it floats back. Digits answer by the key's place, not its character.
 A race against time always has a way out: "No hurry" and `prefers-reduced-motion` both keep the sweets still. On a phone
 on its side the game covers the header and the dock. The timer never runs in a hidden tab.
