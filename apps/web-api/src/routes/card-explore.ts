@@ -160,7 +160,7 @@ export async function answerEtymology(
   const settings = await services.userRepository.getSettings(user.id);
   const nativeLang = settings?.nativeLang ?? "en";
   const { original, sourceLang, inputType } = card;
-  if (inputType === "sentence" || !isEtymologyEligible(inputType, sourceLang, nativeLang)) {
+  if (!isEtymologyEligible(inputType)) {
     await reply.status(422).send({ code: "not_eligible" });
     return null;
   }

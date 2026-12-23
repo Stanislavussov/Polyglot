@@ -56,12 +56,8 @@ export function exploreNotice(error: unknown): ExploreNotice {
 }
 
 /** The client's copy of the server's rule, for cards the server did not judge (an expression, a picked word). */
-export function etymologyEligible(
-  inputType: InputType,
-  sourceLang: string,
-  nativeLang: string | null | undefined,
-): boolean {
-  return inputType !== "sentence" && sourceLang !== nativeLang;
+export function etymologyEligible(inputType: InputType): boolean {
+  return inputType !== "sentence";
 }
 
 export type RevealTarget = "clarify" | "mentor" | "etymology" | "notice";

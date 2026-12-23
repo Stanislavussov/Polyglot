@@ -72,7 +72,7 @@ describe("pickItemCard", () => {
     expect(pickItemCard({ ...item, word: "de nada" }, "es", "en").inputType).toBe("phrase");
   });
 
-  it("offers no etymology in the learner's own language", () => {
-    expect(pickItemCard(item, "en", "en").etymologyEligible).toBe(false);
+  it("offers etymology in the learner's own language too", () => {
+    expect(pickItemCard(item, "en", "en").etymologyEligible).toBe(true);
   });
 });

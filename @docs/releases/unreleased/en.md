@@ -234,3 +234,4 @@
 - On a phone the page no longer zooms by accident: play “Feed the monster” and “Word snake” with quick taps and swipes, and everything stays in place.
 - Settings are easier to find your way around: your languages come first, and everything else is a short list that opens with one tap.
 - Word cards are calmer: a tip on how a word sounds is now a quiet line under it instead of a yellow warning.
+- A word's etymology now opens for words in your own language too, not only for the ones you are learning.

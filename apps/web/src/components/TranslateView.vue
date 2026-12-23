@@ -281,7 +281,7 @@
               :pending="waiting"
             />
             <!-- The word's history belongs with its meaning, not under the translations. Its place is held from the first
-                 frame, and glides shut for a word in the learner's own language, which has none. -->
+                 frame. -->
             <Transition name="collapse">
               <div v-if="etymologyShown" class="collapse-box !mt-0">
                 <div><div class="pt-2"><WordEtymology :explore="explore" :pending="waiting" /></div></div>
@@ -477,7 +477,7 @@ const sentenceLike = computed(() => card.value?.sentence ?? looksLikeSentence(as
 const etymologyShown = computed(() => {
   if (!waiting.value) return explore.eligible.value;
   if (sentenceLike.value) return false;
-  return !card.value || etymologyEligible(card.value.inputType ?? "word", card.value.sourceLang, settings.value?.nativeLang);
+  return !card.value || etymologyEligible(card.value.inputType ?? "word");
 });
 const sensesOpen = ref(false);
 // First in the card's menu: a wrong meaning is the first thing to fix, and the model already offered the others.

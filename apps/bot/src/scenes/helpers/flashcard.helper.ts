@@ -265,7 +265,6 @@ export async function handleFcReveal(ctx: BotContext): Promise<void> {
       );
 
   const cardEntry = entry ? reviewCardEntry(ctx, card, entry) : null;
-  const nativeLang = order.nativeLang ?? cardEntry?.output.sourceLang ?? getLangCodeById(ctx, card.sourceLangId);
   // The `tr:*` buttons address their card by message id, so the card's state is
   // filed under the message the reveal actually lands on.
   const msgId = ctx.callbackQuery?.message?.message_id;
@@ -273,7 +272,7 @@ export async function handleFcReveal(ctx: BotContext): Promise<void> {
   const attachCardTo = async (id: number): Promise<InlineKeyboard> => {
     if (!cardEntry) return buildFlashCardBackKeyboard(lang, card);
     setTranslationEntry(ctx.session, id, cardEntry);
-    return buildCardKeyboard(ctx, cardEntry, id, lang, nativeLang);
+    return buildCardKeyboard(ctx, cardEntry, id, lang);
   };
 
   cards.revealed = true;
