@@ -129,6 +129,9 @@ A feature is not done until someone using only a keyboard or a screen reader can
 - **Contrast and size.** Text pairs stay at WCAG AA from the tokens; tap targets at least
   44px (`min-h-11`); motion respects `prefers-reduced-motion` (already global — do not
   override it).
+- **No page zoom on phones and tablets** — the owner's choice (2026-12-23): it broke the games'
+  gestures. So text there cannot be enlarged by pinching: never go below the type scale. Zoom
+  stays on computers.
 - **Check it.** Tab through the whole flow once: every control reachable in a sensible order,
   nothing trapped, Escape closes what it opened.
 
