@@ -1,6 +1,6 @@
 # Task 90 — Живой разговор: голосовой диалог, ошибки на лету, разбор после
 
-**Status:** 🟡 In Progress — фазы 1–5 в коде, видны только тестерам и админам; Фаза 0 (выбор моделей) не прогнана
+**Status:** 🟡 In Progress — фазы 1–5 в коде, с 2026-12-23 отложено и видно только админу (`liveTalk`); Фаза 0 (выбор моделей) не прогнана
 **Category:** Feature / Speaking practice
 **Priority:** 🟠 High
 **Created:** 2026-12-08
@@ -289,7 +289,8 @@ web-api (NDJSON-стрим, как translate.ts):
 
 ### Состояние (2026-12-08)
 
-- **Доступ.** `liveConversation` — в `ROLE_ONLY_FEATURES`: видят только тестеры и админы, без
+- **Доступ (с 2026-12-23).** `liveTalk` — в `ADMIN_ONLY_FEATURES`: видит только админ. Уроки и «Мои ошибки» — прежний
+  `liveConversation` в `ROLE_ONLY_FEATURES`: тестеры и админы, без
   лимита минут. Выпуск для всех — убрать из списка и проверить цены минут в плане.
 - **Модели и голоса** — строка `conversation` в `system_settings` (поверх
   `DEFAULT_CONVERSATION_CONFIG`). Сейчас: TTS `x-ai/grok-voice-tts-1.0`, STT

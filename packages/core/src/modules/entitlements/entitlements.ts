@@ -25,8 +25,10 @@ export const FEATURE_KEYS = {
   voiceInput: "voiceInput",
   /** AI language mentor chat (`/mentor` + reply-thread continuations). */
   mentor: "mentor",
-  /** Live voice conversation with the tutor (Task 90). */
+  /** Recorded lessons with a teacher (Task 92) and the learner's own mistakes. */
   liveConversation: "liveConversation",
+  /** Live voice conversation with the tutor (Task 90). */
+  liveTalk: "liveTalk",
 } as const;
 
 export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS];
@@ -34,11 +36,17 @@ export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS];
 export const ALL_FEATURES: readonly string[] = Object.values(FEATURE_KEYS);
 
 /**
- * Features only internal roles (admin/tester) ever get — never unlocked by a plan. Live
- * conversation is tested in production by testers first; releasing it means removing it
- * here and granting it to plans.
+ * Features only the admin gets. The live talk with the tutor is put aside until its turn-taking
+ * is good enough; showing it to testers again means emptying this list.
  */
-export const ROLE_ONLY_FEATURES: readonly string[] = [FEATURE_KEYS.liveConversation];
+const ADMIN_ONLY_FEATURES: readonly string[] = [FEATURE_KEYS.liveTalk];
+
+/**
+ * Features only internal roles (admin/tester) ever get — never unlocked by a plan. They are
+ * tested in production by testers first; releasing one means removing it here and granting it
+ * to plans.
+ */
+export const ROLE_ONLY_FEATURES: readonly string[] = [FEATURE_KEYS.liveConversation, FEATURE_KEYS.liveTalk];
 
 /** Audience groups that bypass every plan limit. */
 const UNLIMITED_ROLES: readonly AudienceGroup[] = ["admin", "tester"];
@@ -84,12 +92,16 @@ export function isUnlimitedRole(audienceGroup: AudienceGroup): boolean {
 }
 
 export function resolveEntitlements(input: ResolveEntitlementsInput): Entitlements {
-  // Role override beats any plan: admin/tester get everything, unconditionally.
+  // Role override beats any plan: admin gets everything, a tester all but what is admin-only.
   if (isUnlimitedRole(input.audienceGroup)) {
     return {
       translationsPerMonth: null,
       video: { limit: null, window: "monthly" },
-      features: new Set(ALL_FEATURES),
+      features: new Set(
+        input.audienceGroup === "admin"
+          ? ALL_FEATURES
+          : ALL_FEATURES.filter((key) => !ADMIN_ONLY_FEATURES.includes(key)),
+      ),
     };
   }
 

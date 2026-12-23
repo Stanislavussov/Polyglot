@@ -193,9 +193,6 @@
 - A word's synonyms now sit right under the word, so the box below holds only its translations, each set apart by a thin line.
 - The word's own synonyms now appear in a second, together with its translations, instead of arriving last.
 - Voice input hears you more clearly now, especially "s" and "sh" sounds and the endings of words.
-- In a live conversation the tutor no longer misses what you add while it is still thinking, and a word it mis-heard is quietly put right before it answers.
-- In the settings of a live conversation you can now pick how the tutor talks — formal, slang, street talk, funny, or a tone you describe yourself — and choose its voice after hearing a short sample of each.
-- The tutor in a live conversation now answers sooner: it starts speaking before the whole reply is ready, and hears you from your first word even when you begin answering over its last ones.
 - While a translation loads, the card keeps a calm, simple shape and no longer jumps as the answer arrives.
 - The listen button on each translation now sits next to copy, so both are always in the same spot.
 - Dictionary cards are tidier: just copy, delete and Open — etymology and questions to the mentor wait inside Open.
@@ -206,9 +203,6 @@
 - You can now pick a light or dark look for the site in Settings, or let it follow your device.
 - In reviews, the meaning in your own language now folds like the other languages: the meaning shows, and the longer note about the word opens with “Show more”.
 - On phones, “Show more” and “Show less” keep their bright colour after you tap them instead of turning dim.
-- In a voice talk you now see right in the chat when the tutor is catching your words or thinking of an answer, the buttons stay at the bottom of the screen, and the chat scrolls to every new line by itself.
-- In a voice talk the tutor now starts answering sooner after you finish speaking.
-- The tutor now gets names of people, cities and places right more often, and never quietly fixes your own grammar in what you said, so every mistake stays there for you to learn from.
 - While a word is being translated, the card no longer jumps around: it fills in calmly in place, and a little monster runs, searches or rides a bike while you wait.
 - "Show more" on a translation now opens right below the button, so the button never runs away from your finger.
 - Looking up a new word no longer makes the card flicker: the previous word stays put until the new one is ready.

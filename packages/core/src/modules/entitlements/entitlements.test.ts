@@ -78,12 +78,13 @@ describe("resolveEntitlements", () => {
   it.each([
     "admin",
     "tester",
-  ] as const)("role %s overrides the plan → unlimited everything + all features, even on free", (audienceGroup) => {
+  ] as const)("role %s overrides the plan → unlimited everything + every feature but the live talk, which is the admin's alone", (audienceGroup) => {
     const e = resolveEntitlements({ audienceGroup, plan: "free", planConfig: FREE, planFeatures: [] });
     expect(e.translationsPerMonth).toBeNull();
     expect(e.video.limit).toBeNull();
     expect(e.video.window).not.toBe("none");
-    expect([...e.features].sort()).toEqual([...ALL_FEATURES].sort());
+    const expected = ALL_FEATURES.filter((key) => audienceGroup === "admin" || key !== FEATURE_KEYS.liveTalk);
+    expect([...e.features].sort()).toEqual([...expected].sort());
   });
 
   it("falls back to free entitlements when the plan config is missing", () => {

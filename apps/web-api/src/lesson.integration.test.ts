@@ -75,7 +75,7 @@ function scriptedAi(heard: string[], teacherLines: number[] = []) {
   } satisfies Partial<AIPort>;
 }
 
-async function setUp(audience: "tester" | "product", heard: string[] = [], teacherLines: number[] = []) {
+async function setUp(audience: "admin" | "tester" | "product", heard: string[] = [], teacherLines: number[] = []) {
   const ai = scriptedAi(heard, teacherLines);
   const web = await createWebHarness({ ai });
   const telegramId = uniqueTelegramId();
@@ -84,7 +84,7 @@ async function setUp(audience: "tester" | "product", heard: string[] = [], teach
     nativeLang: "ru",
     plan: "free",
   });
-  if (audience === "tester") await userRepository.updateAudienceGroup(userId, "tester");
+  if (audience !== "product") await userRepository.updateAudienceGroup(userId, audience);
   const { cookie } = await web.login(telegramId);
 
   const call = (method: "GET" | "POST", url: string, payload?: unknown) => web.call(cookie, method, url, payload);
@@ -121,7 +121,8 @@ describe("web lesson recording", () => {
 
   // @business the learner's lesson is transcribed while it goes on and reviewed at the end
   it("records both tracks, drops the teacher's voice picked up by the microphone, and reviews the lesson", async () => {
-    const { ai, call, phrase } = await setUp("tester", [
+    // The admin, because only the admin can also open the talks the lesson must stay out of.
+    const { ai, call, phrase } = await setUp("admin", [
       "Yesterday I goed to the park.",
       "What did you do yesterday?",
       "what did you do yesterday",
@@ -161,7 +162,7 @@ describe("web lesson recording", () => {
     expect(await phrase(id, "me", 9000)).toMatchObject({ status: 409, body: { code: "lesson_ended" } });
 
     const lessons = await call("GET", "/api/lessons");
-    // A tester records without a monthly cap.
+    // The admin records without a monthly cap.
     expect(lessons.body).toMatchObject({
       lessonsLeft: null,
       lessonLimit: null,
