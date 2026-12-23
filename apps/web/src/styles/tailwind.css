@@ -10,6 +10,14 @@
     scrollbar-gutter: stable;
   }
 
+  /* No pinch or double-tap zoom under a finger: in the games a second finger or a quick tap beside the board zoomed the
+     page and threw it off. Scrolling stays. See the viewport tag in BaseLayout for the other half. */
+  @media (pointer: coarse) {
+    html {
+      touch-action: pan-x pan-y;
+    }
+  }
+
   body {
     @apply bg-canvas font-sans text-base text-ink antialiased;
     /* A long word or URL from a translation wraps instead of widening the page on phones. */
