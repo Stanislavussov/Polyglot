@@ -1,5 +1,6 @@
 <template>
-  <section>
+  <!-- One card to read: a little narrower than the page, so its lines stay easy to follow on a wide screen. -->
+  <section class="max-w-4xl">
     <h1 class="page-title">{{ t("web.review.title") }}</h1>
 
     <!-- Only good news interrupts the deck; the visit's tally waits for the end of the round. -->

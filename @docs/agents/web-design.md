@@ -109,6 +109,7 @@ moves under the word.
 - Tap targets at least 44px high (`min-h-11`) on phones.
 - Phone sheets open to at most `75dvh` so the close control stays in thumb reach.
 - Page content aligns left like every other page; do not center one page alone.
+- The review card is one thing to read, so its page stops at `max-w-4xl` (896px), still aligned left.
 
 ## Accessibility
 
@@ -310,10 +311,11 @@ answer as web-api streams it and fails when text on the card jumps.
 ## Visual audit (`apps/web/scripts/visual-audit/`)
 
 Run it after any visual change: `pnpm --filter @polyglot/web visual` builds the site and shoots every
-page at 390/820/1180/1440, light and dark, with short and with extreme words (`fixtures.mjs` mocks the
+page at 390/820/1180/1440, light and dark, with short words, extreme ones and a phrasal verb whose card has every part filled in (`fixtures.mjs` mocks the
 whole `/api`, no web-api or database needed). It prints what a screenshot hides: horizontal scroll,
 layout shift on a first and a repeat visit, font sizes off the scale, other fonts, and the translate box
 moving between modes. Screenshots land in `apps/web/.visual-audit/` (git-ignored); look at them too.
-Narrow a run with `PAGES=review VIEWS=390x844 THEMES=dark LENS=long UI=ru`. `pnpm --filter
+Narrow a run with `PAGES=review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru`; judge a change to the word card on
+`phrasal` first, "put up with" as a learner would see it. `pnpm --filter
 @polyglot/web visual:serve` serves the same mocked site at `http://localhost:4399` to click through by hand.
 A page that starts calling a new endpoint needs its answer in `fixtures.mjs` (the run prints `MISSING`).
