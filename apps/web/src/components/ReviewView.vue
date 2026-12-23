@@ -9,7 +9,6 @@
         <span class="min-w-0 break-words">{{ t("web.review.stageUp", { word: lastStageUp.word, stage: t(`web.progress.stage.${lastStageUp.stage}`) }) }}</span>
       </p>
     </div>
-    <MistakesDueBanner />
 
     <div v-if="removed" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-muted px-4 py-3 text-sm" role="status">
       <span class="min-w-0 text-ink-muted">{{ t("web.dictionary.removed", { word: removed.word }) }}</span>
@@ -165,6 +164,8 @@
         </button>
       </div>
     </article>
+    <!-- Under the card and after it: the count arrives on its own, and above the card it pushed the word down. -->
+    <MistakesDueBanner v-if="state" />
   </section>
 </template>
 
