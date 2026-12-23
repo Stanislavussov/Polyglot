@@ -3,7 +3,7 @@
     <BackLink href="/learn/" :label="t('web.learn.back')" />
     <h1 class="page-title">{{ t("web.snake.title") }}</h1>
 
-    <div v-if="saveFailed" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+    <div v-if="saveFailed" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
       <span class="min-w-0">{{ t("web.snake.notSaved") }}</span>
       <button type="button" class="btn-secondary" @click="send">{{ t("web.common.retry") }}</button>
     </div>
