@@ -8,7 +8,7 @@
     <PopoverPortal>
       <PopoverContent :side-offset="10" :collision-padding="16" :aria-label="item.answer" class="menu z-30 w-80 max-w-[calc(100vw-2rem)] space-y-3 p-4 text-left">
         <div class="flex items-center justify-between gap-3">
-          <LangBadge :code="lang" class="min-w-0 !shrink" />
+          <LangBadge :code="lang" yielding />
           <div class="flex shrink-0 items-center gap-2">
             <SpeakButton
               v-if="audio !== 'off' && state !== 'removed'"

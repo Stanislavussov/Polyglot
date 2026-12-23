@@ -91,6 +91,8 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
   const question = ref("");
   const clarifyText = ref("");
   const notice = ref<ExploreNotice>(NO_NOTICE);
+  // Etymology sits higher on the card than the panel, so each says its own notice where the learner tapped.
+  const noticeAt = ref<"etymology" | "panel">("panel");
 
   function reset(): void {
     const current = subject.value;
@@ -136,6 +138,7 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
   }
 
   function open(next: "clarify" | "mentor"): boolean {
+    noticeAt.value = "panel";
     notice.value = NO_NOTICE;
     if (locked(next === "clarify" ? "clarification" : "mentor")) {
       notice.value = { ...NO_NOTICE, lockedHint: true };
@@ -150,6 +153,7 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
     const current = subject.value;
     etymologyOpen.value = true;
     if (!current || etymology.value || busy.value === "etymology") return etymology.value !== null;
+    noticeAt.value = "etymology";
     notice.value = NO_NOTICE;
     if (locked("etymology")) {
       notice.value = { ...NO_NOTICE, lockedHint: true };
@@ -182,6 +186,7 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
     const text = typed?.trim() ?? "";
     if (!current || busy.value !== null || (typed !== null && text === "")) return false;
     busy.value = "mentor";
+    noticeAt.value = "panel";
     notice.value = NO_NOTICE;
     const history = thread.value.slice(-MAX_THREAD);
     const asked = typed === null ? {} : { question: text };
@@ -216,6 +221,7 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
     const context = clarifyText.value.trim();
     if (current?.kind !== "card" || !options.onReplace || context === "" || busy.value !== null) return;
     busy.value = "clarify";
+    noticeAt.value = "panel";
     notice.value = NO_NOTICE;
     try {
       // A card translated once, from a language the learner did not save, re-runs once too.
@@ -267,7 +273,7 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
         hue: "yellow",
         onSelect: () => {
           reveal("etymology");
-          void loadEtymology().then((shown) => reveal(shown ? "etymology" : "notice"));
+          void loadEtymology().then(() => reveal("etymology"));
         },
       });
     return list;
@@ -284,6 +290,7 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
     question,
     clarifyText,
     notice,
+    noticeAt,
     headword,
     menuLabel,
     retranslating,

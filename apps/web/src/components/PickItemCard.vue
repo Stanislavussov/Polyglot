@@ -3,7 +3,7 @@
   <article class="card space-y-3">
     <div class="flex min-h-9 items-center justify-between gap-2">
       <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
-        <LangBadge :code="lang" />
+        <LangBadge yielding :code="lang" />
         <SpeakButton v-if="audio !== 'off'" :pick-item-id="item.id" :lang="lang" :text="item.word" :access="audio" @notice="emit('notice', $event)" />
       </div>
       <div class="flex shrink-0 items-center gap-2">
@@ -17,6 +17,7 @@
       <p v-if="item.note">{{ item.note }}</p>
       <ExampleList :examples="examples" />
     </div>
+    <WordEtymology :explore="explore" />
     <WordExplorePanel :explore="explore" />
   </article>
 </template>
@@ -35,6 +36,7 @@ import SaveToggle from "./word/SaveToggle.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import WordExploreMenu from "./WordExploreMenu.vue";
+import WordEtymology from "./WordEtymology.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";
 
 const props = defineProps<{

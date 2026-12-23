@@ -13,6 +13,7 @@
         <template #body>
           <hr class="border-line" />
           <TranslationLines :lines="entry.translations" />
+          <WordEtymology :explore="explore" />
           <WordExplorePanel :explore="explore" :notices="false" />
         </template>
       </WordCard>
@@ -35,7 +36,7 @@
           @submit="send(question)"
         >
           <template #notice>
-            <ExploreNotice :notice="notice" />
+            <ExploreNotice v-if="noticeAt === 'panel'" :notice="notice" />
           </template>
         </ComposerCard>
       </div>
@@ -58,6 +59,7 @@ import MentorTurns from "./MentorTurns.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordCard from "./word/WordCard.vue";
+import WordEtymology from "./WordEtymology.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
@@ -80,7 +82,7 @@ const box = ref<HTMLElement | null>(null);
 
 // The same composition every card uses, laid out as a chat: the thread above, the box at the foot of the screen.
 const explore = useWordExplore(() => (entry.value ? { kind: "entry", entry: entry.value } : null));
-const { busy, thread, question, notice } = explore;
+const { busy, thread, question, notice, noticeAt } = explore;
 const asking = computed(() => busy.value === "mentor");
 
 async function send(text: string): Promise<void> {
