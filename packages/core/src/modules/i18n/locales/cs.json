@@ -823,6 +823,8 @@
   "web.notif.context": "O vás",
   "web.notif.contextHint": "Pár slov o vašem životě, aby k němu věty seděly.",
   "web.template.title": "Vzhled kartičky",
+  "web.template.customize": "Přizpůsobit",
+  "web.template.nextCards": "Nové části se objeví na dalších kartičkách. Chcete-li je přidat i sem, přeložte slovo znovu – počítá se to jako další překlad.",
   "web.template.hint": "Vyberte, co kartička překladu ukazuje.",
   "web.template.field.synonyms": "Synonyma",
   "web.template.field.examples": "Příklady",

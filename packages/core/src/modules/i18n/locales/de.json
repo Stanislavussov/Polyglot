@@ -823,6 +823,8 @@
   "web.notif.context": "Über dich",
   "web.notif.contextHint": "Ein paar Worte über dein Leben, damit die Sätze dazu passen.",
   "web.template.title": "Kartenaufbau",
+  "web.template.customize": "Anpassen",
+  "web.template.nextCards": "Neue Teile erscheinen auf den nächsten Karten. Um sie hier hinzuzufügen, übersetze das Wort neu – das zählt als eine weitere Übersetzung.",
   "web.template.hint": "Wähle, was eine Übersetzungskarte zeigt.",
   "web.template.field.synonyms": "Synonyme",
   "web.template.field.examples": "Beispiele",

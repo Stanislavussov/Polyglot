@@ -8,16 +8,7 @@
     </div>
 
     <template v-if="fields">
-      <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <label
-          v-for="key in FIELD_KEYS"
-          :key="key"
-          class="choice"
-        >
-          <input v-model="fields[key]" type="checkbox" class="size-5 shrink-0" @change="refreshPreview" />
-          {{ t(`web.template.field.${key}`) }}
-        </label>
-      </div>
+      <TemplateChoices :fields="fields" @change="choose" />
 
       <div v-if="preview" class="rounded-xl border border-dashed border-line p-4">
         <h3 class="text-sm font-semibold text-ink-muted">{{ t("web.template.preview") }}</h3>
@@ -41,9 +32,8 @@ import WordHeadline from "./word/WordHeadline.vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import type { TemplateFields, TemplateState, TranslateResult } from "../lib/types";
+import TemplateChoices from "./TemplateChoices.vue";
 import TranslationBlock from "./TranslationBlock.vue";
-
-const FIELD_KEYS: (keyof TemplateFields)[] = ["synonyms", "examples", "alternatives", "equivalentNote", "connotationWarning"];
 
 const state = ref<TemplateState | null>(null);
 const fields = ref<TemplateFields | null>(null);
@@ -65,6 +55,11 @@ async function refreshPreview(): Promise<void> {
   } catch {
     failed.value = true;
   }
+}
+
+function choose(next: TemplateFields): void {
+  fields.value = next;
+  void refreshPreview();
 }
 
 async function run(action: () => Promise<TemplateState>): Promise<void> {
