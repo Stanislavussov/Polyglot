@@ -14,7 +14,7 @@
           :key="key"
           class="choice"
         >
-          <input v-model="fields[key]" type="checkbox" class="size-5 shrink-0 accent-primary" @change="refreshPreview" />
+          <input v-model="fields[key]" type="checkbox" class="size-5 shrink-0" @change="refreshPreview" />
           {{ t(`web.template.field.${key}`) }}
         </label>
       </div>
@@ -31,7 +31,7 @@
         <span v-if="saved" role="status" class="text-sm text-primary-soft-fg">{{ t("web.common.saved") }}</span>
       </div>
     </template>
-    <p v-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
   </section>
 </template>
 

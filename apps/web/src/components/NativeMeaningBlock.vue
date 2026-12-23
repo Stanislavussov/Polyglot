@@ -19,7 +19,7 @@
       </div>
     </Transition>
     <ShowMore v-if="streamMore || pending" :disabled="!streamMore">
-      <div v-if="streamMore" class="pt-1"><div class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-base">
+      <div v-if="streamMore" class="pt-1"><div class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 text-base">
         <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.aboutSource") }}</h3>
         <p v-if="fold.lead === 'meaning' && usage?.explanation">{{ usage.explanation }}</p>
         <ExampleList v-if="usage && usage.examples.length > 0" :examples="usage.examples" />
@@ -31,13 +31,13 @@
       <span class="font-semibold text-ink-muted">{{ t("web.translate.nativeMeaning") }}:</span>
       {{ meaning }}
     </p>
-    <div v-else-if="usage" class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-base">
+    <div v-else-if="usage" class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 text-base">
       <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.aboutSource") }}</h3>
       <p>{{ usage.explanation }}</p>
     </div>
     <ShowMore v-if="fold.hasMore && usage" class="mt-3">
       <div class="pt-1">
-        <div v-if="fold.lead === 'meaning'" class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-base">
+        <div v-if="fold.lead === 'meaning'" class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 text-base">
           <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.aboutSource") }}</h3>
           <p>{{ usage.explanation }}</p>
           <ExampleList :examples="usage.examples" />

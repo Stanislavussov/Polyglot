@@ -9,7 +9,7 @@
       <h3 class="text-xl font-semibold">{{ t("web.talk.review.mistakes") }}</h3>
       <p v-if="detail.mistakes.length === 0" class="text-ink-muted">{{ t("web.talk.review.noMistakes") }}</p>
       <ol v-else class="space-y-3">
-        <li v-for="mistake in detail.mistakes" :key="mistake.id" class="space-y-1 rounded-xl bg-surface-muted px-4 py-3 text-base [overflow-wrap:anywhere]">
+        <li v-for="mistake in detail.mistakes" :key="mistake.id" class="space-y-1 rounded-2xl bg-surface-muted px-4 py-3 text-base [overflow-wrap:anywhere]">
           <p><s>{{ mistake.fragment }}</s> → <b>{{ mistake.correction }}</b></p>
           <p class="text-sm">{{ mistake.explanation }}</p>
           <p v-if="mistake.example" class="text-sm italic text-ink-muted">{{ mistake.example }}</p>

@@ -19,7 +19,7 @@ import { ChevronDown } from "lucide-vue-next";
 import { ref } from "vue";
 import { t } from "../lib/i18n";
 
-// Hover underlines instead of recolouring: primary-hover is a fill colour, too dark for text on the dark theme, and a
+// Hover underlines instead of recolouring: a hover colour was too dark on the dark theme, and a
 // tap left it stuck on phones, so "Show less" turned dim right after "Show more" was pressed.
 // `disabled`: the place is held while the card streams in, before there is anything to show under it.
 defineProps<{ disabled?: boolean }>();

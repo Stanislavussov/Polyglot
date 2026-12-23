@@ -1,11 +1,11 @@
 <template>
-  <!-- The four things a learner reaches for most, one tap away under the thumb. Icons only: the panel stays quiet. -->
+  <!-- The four things a learner reaches for most, one tap away under the thumb: M3's navigation bar, an icon in a pill over its name. -->
   <nav :aria-label="t('web.nav.quick')">
     <!-- touch-none: the browser would take a sideways slide as a pan and cancel it; the bar has nothing to scroll.
          No callout: a held thumb would open the iOS link preview instead of sliding on. -->
     <ul
       ref="bar"
-      class="grid h-14 touch-none select-none grid-cols-4 items-center gap-1 px-2 [-webkit-touch-callout:none]"
+      class="grid h-16 touch-none select-none grid-cols-4 items-center gap-1 px-2 [-webkit-touch-callout:none]"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
@@ -16,18 +16,24 @@
       <li v-for="(item, index) in ITEMS" :key="item.page">
         <a
           :href="item.href"
-          :aria-label="t(item.label)"
-          :title="t(item.label)"
           :aria-current="current === item.page ? 'page' : undefined"
           draggable="false"
           :class="[
-            'mx-auto grid h-11 w-16 place-items-center rounded-full transition-[background-color,color,transform] duration-150 motion-reduce:transition-none',
-            lit === index ? HUE_SOLID[item.hue] : [HUE_ICON[item.hue], 'hover:bg-surface-muted'],
-            pressed === index && 'scale-110',
+            'group flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold',
+            lit === index ? 'text-ink' : 'text-ink-muted',
           ]"
           @click="onClick($event, item.page)"
         >
-          <component :is="item.icon" class="size-6" aria-hidden="true" />
+          <span
+            :class="[
+              'grid h-8 w-14 place-items-center rounded-full transition-[background-color,color,transform] duration-150 motion-reduce:transition-none',
+              lit === index ? HUE_SOFT[item.hue] : [HUE_ICON[item.hue], '[@media(hover:hover)]:group-hover:bg-surface-muted'],
+              pressed === index && 'scale-110',
+            ]"
+          >
+            <component :is="item.icon" class="size-6" aria-hidden="true" />
+          </span>
+          <span class="max-w-full truncate">{{ t(item.label) }}</span>
         </a>
       </li>
     </ul>
@@ -40,7 +46,7 @@ import { computed, ref, useTemplateRef } from "vue";
 import { dockSlotAt, scrubTicks } from "../lib/dock-scrub";
 import { createGestureTicker } from "../lib/gesture-ticker";
 import { haptic } from "../lib/haptics";
-import { HUE_ICON, HUE_SOLID, type Hue } from "../lib/hues";
+import { HUE_ICON, HUE_SOFT, type Hue } from "../lib/hues";
 import { t } from "../lib/i18n";
 import { type QuickTarget, quickTargetFor } from "../lib/mobile-dock";
 import type { PageName } from "../lib/types";

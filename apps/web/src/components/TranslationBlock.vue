@@ -28,7 +28,7 @@
 
     <template v-if="!part">
       <p v-if="translation.equivalentNote" class="mt-2 text-base text-ink-muted"><StreamText v-if="stream" :text="translation.equivalentNote" /><template v-else>{{ translation.equivalentNote }}</template></p>
-      <p v-if="translation.connotationWarning" class="mt-2 flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+      <p v-if="translation.connotationWarning" class="mt-2 flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
         <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <StreamText v-if="stream" :text="translation.connotationWarning" /><template v-else>{{ translation.connotationWarning }}</template>
       </p>
@@ -38,7 +38,7 @@
     <ShowMore v-if="part === 'fold' && (folded || pending)" class="mt-3" :disabled="!folded">
       <div v-if="folded" class="space-y-3 pt-1">
         <p v-if="translation.equivalentNote" class="text-base text-ink-muted">{{ translation.equivalentNote }}</p>
-        <p v-if="translation.connotationWarning" class="flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+        <p v-if="translation.connotationWarning" class="flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
           <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ translation.connotationWarning }}
         </p>
         <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>

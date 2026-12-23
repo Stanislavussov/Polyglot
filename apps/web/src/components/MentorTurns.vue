@@ -10,7 +10,7 @@
       <span v-if="turn.role === 'assistant'" v-html="mentorHtml(turn.content)" />
       <span v-else>{{ turn.content }}</span>
     </li>
-    <li v-if="busy" class="mr-8 rounded-xl bg-surface-muted px-4 py-3" role="status"><MonsterThinking :label="t('web.explore.thinking')" /></li>
+    <li v-if="busy" class="mr-8 rounded-2xl bg-surface-muted px-4 py-3" role="status"><MonsterThinking :label="t('web.explore.thinking')" /></li>
   </ul>
 </template>
 

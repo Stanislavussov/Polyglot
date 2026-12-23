@@ -4,7 +4,7 @@
        never docked: nothing has to follow the phone keyboard, so nothing breaks when a browser misreports it. -->
   <form @submit.prevent="send">
     <div
-      class="rounded-3xl border border-control-line bg-surface p-3 transition-colors focus-within:border-ring shadow-well"
+      class="composer"
       @click="focusField"
     >
       <label class="sr-only" :for="id">{{ placeholder }}</label>
@@ -78,7 +78,7 @@
         <button
           v-if="cancellable && busy"
           type="button"
-          class="ml-auto grid size-11 shrink-0 place-items-center rounded-xl border border-b-4 border-control-line bg-primary-soft shadow-edge text-primary-soft-fg transition-colors hover:bg-surface-muted"
+          class="btn-secondary ml-auto size-11 shrink-0 !p-0"
           :aria-label="t('web.composer.stop')"
           :title="t('web.composer.stop')"
           @mousedown.prevent
@@ -89,8 +89,8 @@
         <button
           v-else
           type="submit"
-          class="ml-auto grid size-11 shrink-0 place-items-center rounded-xl border border-b-4 border-primary-edge bg-primary text-primary-fg shadow-primary transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-primary-off disabled:bg-primary-off disabled:shadow-none"
-          :class="working && 'disabled:border-primary-edge disabled:bg-primary disabled:shadow-primary'"
+          class="btn-primary ml-auto size-11 shrink-0 !p-0"
+          :class="working && 'disabled:!bg-primary'"
           :aria-label="working ? t('web.translate.working') : submitLabel"
           :title="working ? t('web.translate.working') : submitLabel"
           :disabled="!canSend"
@@ -104,7 +104,7 @@
     <slot />
     <!-- Errors and questions about what was typed sit right by the box. -->
     <div class="mt-4 space-y-2 empty:hidden" aria-live="polite">
-      <p v-if="voice.errorKey.value" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+      <p v-if="voice.errorKey.value" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
         {{ t(voice.errorKey.value, voice.errorParams.value) }}
       </p>
       <slot name="notice" />

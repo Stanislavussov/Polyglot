@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HUE_ICON, HUE_SOFT, HUE_SOLID, sectionHue } from "./hues";
+import { HUE_ICON, HUE_SOFT, sectionHue } from "./hues";
 
 describe("section colours", () => {
   it("gives each main section its own colour", () => {
@@ -22,7 +22,7 @@ describe("section colours", () => {
   });
 
   it("names only tokens defined in tokens.css, as whole class names Tailwind can find", () => {
-    for (const map of [HUE_ICON, HUE_SOFT, HUE_SOLID]) {
+    for (const map of [HUE_ICON, HUE_SOFT]) {
       for (const classes of Object.values(map)) expect(classes).toMatch(/^(?:[\w:-]+-hue-[\w-]+ ?)+$/);
     }
   });

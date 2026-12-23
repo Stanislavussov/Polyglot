@@ -5,7 +5,7 @@
 
     <div v-if="busy" class="card"><MonsterLoader :label="t('web.learn.expr.generating')" /></div>
     <LimitNotice v-else-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
-    <div v-else-if="failed" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+    <div v-else-if="failed" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
       <span>{{ t("web.learn.expr.failed") }}</span>
       <button type="button" class="btn-secondary" @click="next">{{ t("web.common.retry") }}</button>
     </div>

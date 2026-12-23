@@ -29,8 +29,8 @@ const PORT = Number(process.env.PORT ?? 4399);
 const UI = process.env.UI ?? "en";
 const list = (name, fallback) => (process.env[name] ?? fallback).split(",").filter(Boolean);
 
-// The type scale of @docs/agents/web-design.md, with no exceptions.
-const TYPE_SCALE = new Set(["15px", "17px", "20px", "24px", "30px"]);
+// The type scale of @docs/agents/web-design.md; 12px is the phone navigation bar's label only.
+const TYPE_SCALE = new Set(["12px", "15px", "17px", "20px", "24px", "30px"]);
 const FONT_FAMILIES = new Set(['"DM Sans"', "Manrope"]);
 
 export const PAGES = {
@@ -50,6 +50,8 @@ export const PAGES = {
   articles: "/learn/articles/",
   talk: "/learn/talk/",
   lesson: "/learn/lesson/",
+  mistakes: "/learn/mistakes/",
+  practice: "/learn/mistakes/?practice=1",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
 };

@@ -4,7 +4,7 @@
     <h1 class="page-title">{{ t("web.mistakes.title") }}</h1>
 
     <p v-if="locked" class="card text-ink-muted">{{ t("web.talk.locked") }}</p>
-    <p v-else-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-else-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <div v-else-if="!page" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
 
     <template v-else-if="practice">

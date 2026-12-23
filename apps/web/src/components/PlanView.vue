@@ -34,8 +34,8 @@
           v-for="plan in info.plans"
           :key="plan.name"
           :class="[
-            'relative flex flex-col rounded-3xl border bg-surface p-6 shadow-card',
-            plan.current ? 'border-primary ring-2 ring-primary' : 'border-line',
+            'relative flex flex-col rounded-3xl bg-surface p-6',
+            plan.current && 'ring-2 ring-primary',
           ]"
         >
           <div class="flex min-h-8 items-center justify-between gap-3">
@@ -84,7 +84,7 @@
         </article>
       </template>
       <template v-else>
-        <div v-for="slot in 3" :key="slot" class="h-96 animate-pulse rounded-3xl border border-line bg-surface-muted" />
+        <div v-for="slot in 3" :key="slot" class="h-96 animate-pulse rounded-3xl bg-surface-muted" />
       </template>
     </div>
 

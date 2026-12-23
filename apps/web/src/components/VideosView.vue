@@ -10,7 +10,7 @@
     </form>
 
     <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
-    <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
+    <p v-else-if="errorKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
 
     <article v-if="pending" class="card space-y-3">
       <h2 class="font-semibold">{{ pending.video.title }}</h2>
@@ -36,7 +36,7 @@
       </h2>
       <p v-if="open.phrases.length === 0" class="text-sm">{{ t("web.learn.videos.noPhrases") }}</p>
       <ul class="space-y-2">
-        <li v-for="phrase in open.phrases" :key="phrase.id" class="flex items-start justify-between gap-3 rounded-xl bg-surface-muted px-4 py-3 text-sm">
+        <li v-for="phrase in open.phrases" :key="phrase.id" class="flex items-start justify-between gap-3 rounded-2xl bg-surface-muted px-4 py-3 text-sm">
           <div class="min-w-0 space-y-1">
             <p class="font-semibold">{{ phrase.emoji }} {{ phrase.phrase }} <span v-if="phrase.nativeTranslation" class="font-normal">— {{ phrase.nativeTranslation }}</span></p>
             <p v-if="phrase.context" class="italic text-ink-muted">{{ phrase.context }}</p>
@@ -107,7 +107,7 @@
           </h3>
           <ul class="grid gap-3 sm:grid-cols-2">
             <li v-for="creator in group.creators" :key="creator.id">
-              <button type="button" class="card flex min-h-16 border-control-line w-full items-center text-left text-xl font-semibold hover:bg-surface-muted" @click="search({ creator: creator.id })">
+              <button type="button" class="card flex min-h-16 w-full items-center text-left text-xl font-semibold state-layer" @click="search({ creator: creator.id })">
                 {{ creator.name }}
               </button>
             </li>
@@ -121,7 +121,7 @@
       </template>
 
       <MonsterLoader v-if="searching" compact :label="t('web.learn.videos.creators.searching')" />
-      <p v-if="searchErrorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(searchErrorKey) }}</p>
+      <p v-if="searchErrorKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(searchErrorKey) }}</p>
 
       <template v-if="found !== null && !searching">
         <p v-if="found.length === 0" class="card text-base">{{ t("web.learn.videos.creators.nothing") }}</p>

@@ -39,7 +39,7 @@
 
     <!-- Fixed, with the page padded under it, not sticky: iOS left a sticky header stranded mid-screen once the
          page scrolled back under it (seen on the word page), while the fixed dock stayed put. -->
-    <header class="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 bg-sidebar px-3 text-sidebar-fg md:hidden">
+    <header class="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 top-bar px-3 text-sidebar-fg md:hidden">
       <span class="flex items-center gap-2 pl-1 text-xl font-display font-extrabold tracking-tight"><img src="/favicon.svg" alt="" class="size-7 rounded-lg" /> Polyglot Monster</span>
       <!-- On the right, as in DeepL: the logo leads, the menu waits under the right thumb. -->
       <button
@@ -55,9 +55,9 @@
 
     <DialogRoot v-if="!onboarding" v-model:open="drawerOpen">
       <DialogPortal>
-        <DialogOverlay class="fixed inset-0 z-40 bg-scrim opacity-50 md:hidden" />
+        <DialogOverlay class="fixed inset-0 z-40 bg-scrim opacity-[0.32] md:hidden" />
         <DialogContent
-          class="fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col bg-sidebar text-sidebar-fg shadow-xl md:hidden"
+          class="fixed inset-y-0 right-0 z-50 flex w-72 max-w-[85vw] flex-col rounded-l-2xl bg-surface text-sidebar-fg shadow-level1 md:hidden"
           :aria-describedby="undefined"
         >
           <!-- The header behind already shows the name: the drawer keeps it for screen readers only. -->
@@ -77,14 +77,7 @@
       </DialogPortal>
     </DialogRoot>
 
-    <main class="relative isolate flex min-w-0 flex-1 flex-col">
-      <!-- Own GPU layer: its blurred circles are costly to paint, and phones repainted them on every scroll. -->
-      <div class="pointer-events-none app-backdrop fixed inset-0 -z-10 [transform:translateZ(0)]" aria-hidden="true">
-        <div class="backdrop-blob -right-40 -top-40 size-[32rem]" />
-        <div class="backdrop-ring -right-28 top-24 size-96" />
-        <div class="backdrop-dot right-[14%] top-10 size-2.5" />
-        <div class="backdrop-dot bottom-[16%] right-[9%] size-1.5 opacity-60" />
-      </div>
+    <main class="relative flex min-w-0 flex-1 flex-col">
       <!-- Hidden means gone from every page: bringing it back lives on the Progress page, not in a leftover icon. -->
       <!-- The last text shows from the first frame (the loading page drew it too); a new or vanished goal glides in or out. -->
       <!-- One strip, one notice: the install offer outranks the goal and takes its place without a second row. -->

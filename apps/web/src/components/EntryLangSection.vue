@@ -16,7 +16,7 @@
     </WordHeadline>
     <p v-if="detail.equivalentNote" class="mt-2 text-base text-ink-muted">{{ detail.equivalentNote }}</p>
     <p v-if="detail.usageNote" class="mt-2 text-base">{{ detail.usageNote }}</p>
-    <p v-if="detail.connotationWarning" class="mt-2 flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+    <p v-if="detail.connotationWarning" class="mt-2 flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
       <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ detail.connotationWarning }}
     </p>
     <SynonymList class="mt-3" :synonyms="detail.synonyms" />

@@ -5,7 +5,7 @@
       <button
         v-if="items.length > 0"
         type="button"
-        class="-mr-2 min-h-11 shrink-0 whitespace-nowrap rounded-full px-2 text-sm font-semibold text-primary hover:text-primary-hover"
+        class="-mr-2 min-h-11 shrink-0 whitespace-nowrap rounded-full px-2 text-sm font-semibold text-primary state-layer"
         @click="emit('clear')"
       >
         {{ t("web.translate.clearHistory") }}

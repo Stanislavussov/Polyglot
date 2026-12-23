@@ -1,5 +1,5 @@
 <template>
-  <button type="button" class="btn-secondary" :aria-pressed="pressed" :class="pressed ? '!bg-primary-soft !text-primary-soft-fg' : ''">
+  <button type="button" class="filter-chip" :aria-pressed="pressed">
     <Check v-if="pressed" class="size-4" aria-hidden="true" /><slot />
   </button>
 </template>

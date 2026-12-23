@@ -16,7 +16,7 @@
 
       <button v-if="!revealed" type="button" class="btn-primary" @click="reveal">{{ t("web.mistakes.card.show") }}</button>
       <template v-else>
-        <div class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 [overflow-wrap:anywhere]">
+        <div class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 [overflow-wrap:anywhere]">
           <p class="text-xl"><s>{{ card.fragment }}</s> → <b>{{ card.correction }}</b></p>
           <p class="text-base">{{ card.explanation }}</p>
           <p v-if="card.example" class="text-base italic text-ink-muted">{{ card.example }}</p>
