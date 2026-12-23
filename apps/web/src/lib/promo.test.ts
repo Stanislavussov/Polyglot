@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { botPromoUrl, promoCodeIn } from "./promo";
+import { promoCodeIn } from "./promo";
 
 describe("a promo code on its way through the sign-in", () => {
   it("is found in the address the login page returns to", () => {
@@ -8,9 +8,5 @@ describe("a promo code on its way through the sign-in", () => {
 
   it.each(["/promo/", "/promo/?code=%20", "/translate/?code=SPRING"])("is absent from %s", (path) => {
     expect(promoCodeIn(path)).toBeNull();
-  });
-
-  it("goes to the bot as a start link", () => {
-    expect(botPromoUrl("https://t.me/bot?start=login", "SPRING 26")).toBe("https://t.me/bot?start=promo_SPRING26");
   });
 });

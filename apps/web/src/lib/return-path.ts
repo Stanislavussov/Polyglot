@@ -1,3 +1,5 @@
+import { loginStartPayload } from "@polyglot/core/login-link";
+
 const LOGIN_PATH = "/login/";
 const WELCOME_PATH = "/welcome/";
 const HOME = "/translate/";
@@ -17,4 +19,11 @@ export function returnPath(search: string): string {
   if (!next?.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return HOME;
   if (next.startsWith(LOGIN_PATH) || next.startsWith(WELCOME_PATH)) return HOME;
   return next;
+}
+
+/** The bot's sign-in link, carrying the page the learner was on: the bot sends them back to it. */
+export function botLoginLink(botLoginUrl: string, search: string): string {
+  const url = new URL(botLoginUrl);
+  url.searchParams.set("start", loginStartPayload(returnPath(search)));
+  return url.href;
 }

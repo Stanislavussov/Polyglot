@@ -33,7 +33,7 @@ describe("normalizePromoCode", () => {
     expect(normalizePromoCode("  spring 26 ")).toBe("SPRING26");
   });
 
-  it.each(["", "abc", "весна26", "a_b_c_d", "x".repeat(33)])("refuses %j", (raw) => {
+  it.each(["", "abc", "весна26", "a_b_c_d", "x".repeat(31)])("refuses %j", (raw) => {
     expect(normalizePromoCode(raw)).toBeNull();
   });
 });

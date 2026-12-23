@@ -678,6 +678,7 @@
   "web.translate.aboutSource": "Бұл сөз туралы",
   "web.translate.details": "Толық жауап",
   "web.translate.alternatives": "Балама нұсқалар",
+  "web.translate.similarExpression": "Ұқсас тіркес",
   "web.translate.unverified": "Мен мұны тексере алмадым. Қолданар алдында қайта тексеріңіз.",
   "web.translate.remove": "Жою",
   "web.translate.removeFromDictionary": "Сөздіктен жою",

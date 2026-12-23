@@ -1,5 +1,6 @@
+import { readLoginStartPayload } from "@polyglot/core/login-link";
 import { describe, expect, it } from "vitest";
-import { loginUrl, returnPath, welcomeUrl } from "./return-path";
+import { botLoginLink, loginUrl, returnPath, welcomeUrl } from "./return-path";
 
 describe("returning to the page a lost session interrupted", () => {
   it("sends the learner to the login with the page they were on", () => {
@@ -24,5 +25,19 @@ describe("returning to the page a lost session interrupted", () => {
     expect(welcomeUrl("/promo/", "?code=SPRING")).toBe("/welcome/?next=%2Fpromo%2F%3Fcode%3DSPRING");
     expect(returnPath("?next=%2Fpromo%2F%3Fcode%3DSPRING")).toBe("/promo/?code=SPRING");
     expect(welcomeUrl("/translate/", "")).toBe("/welcome/");
+  });
+});
+
+describe("signing in through the bot", () => {
+  it("puts the page the learner was on into the bot link", () => {
+    const link = botLoginLink("https://t.me/bot?start=login", "?next=%2Flearn%2Fsnake%2F");
+    expect(link).toBe("https://t.me/bot?start=login_L2xlYXJuL3NuYWtlLw");
+  });
+
+  it("keeps the longest promo code within what Telegram lets through", () => {
+    const link = new URL(
+      botLoginLink("https://t.me/bot", `?next=${encodeURIComponent(`/promo/?code=${"A".repeat(30)}`)}`),
+    );
+    expect(readLoginStartPayload(link.searchParams.get("start") ?? "")?.path).toBe(`/promo/?code=${"A".repeat(30)}`);
   });
 });

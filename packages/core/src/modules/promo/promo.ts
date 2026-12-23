@@ -28,7 +28,7 @@ export const GRANT_ACTIVITY_DAYS = 30;
 /** A gift shorter than this ends without a word: announcing it would talk more about the end than the gift. */
 const SHORTEST_ANNOUNCED_DAYS = 14;
 
-const CODE_PATTERN = /^[A-Z0-9-]{4,32}$/;
+const CODE_PATTERN = /^[A-Z0-9-]{4,30}$/;
 
 /** People retype codes from a picture or a voice: case and stray spaces must not matter. Null when it cannot be one. */
 export function normalizePromoCode(raw: string): string | null {

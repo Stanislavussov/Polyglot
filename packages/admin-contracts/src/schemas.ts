@@ -59,7 +59,7 @@ export const promoCodeCreateSchema = z.object({
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^[A-Z0-9-]{4,32}$/, "4 to 32 letters A–Z, digits or dashes"),
+    .regex(/^[A-Z0-9-]{4,30}$/, "4 to 30 letters A–Z, digits or dashes"),
   features: grantedFeatures,
   days: accessDays,
   maxActivations: z.number().int().min(1, "At least one activation").max(1_000_000).nullable(),

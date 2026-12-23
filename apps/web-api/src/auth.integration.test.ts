@@ -3,6 +3,7 @@
  * creates (not onboarded) a user the bot has never seen.
  */
 import { getDb, userRepository } from "@polyglot/adapter-db";
+import { loginStartPayload } from "@polyglot/core/login-link";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { messageUpdate } from "../../bot/src/test-helpers/integration/bot-harness.js";
@@ -58,6 +59,18 @@ describe("web login (Telegram)", () => {
     const { body } = await web.login(telegramId);
     const owner = await web.bot.services.identityRepository.resolveUserId("telegram", String(telegramId));
     expect(body).toMatchObject({ id: owner, onboarded });
+  });
+
+  it("brings the learner back to the page the login interrupted", async () => {
+    const web = await createWebHarness({ webAppOrigin: "https://learn.test" });
+    const telegramId = uniqueTelegramId();
+    const start = loginStartPayload("/learn/talk/?session=7d3b9fa0-2483-49f1-a2fc-007b2c95d201");
+
+    await web.bot.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: `/start ${start}` }));
+
+    const markup = web.bot.sent.filter((call) => call.method === "sendMessage").at(-1)?.payload.reply_markup;
+    const url = "https://learn.test/login/?next=%2Flearn%2Ftalk%2F%3Fsession%3D7d3b9fa0-2483-49f1-a2fc-007b2c95d201";
+    expect(markup).toMatchObject({ inline_keyboard: [[{ login_url: { url } }]] });
   });
 
   it("rejects a forged login and requests without a session", async () => {

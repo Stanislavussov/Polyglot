@@ -678,6 +678,7 @@
   "web.translate.aboutSource": "O tomto slově",
   "web.translate.details": "Podrobná odpověď",
   "web.translate.alternatives": "Alternativy",
+  "web.translate.similarExpression": "Podobný výraz",
   "web.translate.unverified": "Nepodařilo se mi to ověřit. Před použitím si to prosím překontrolujte.",
   "web.translate.remove": "Odebrat",
   "web.translate.removeFromDictionary": "Odebrat ze slovníku",

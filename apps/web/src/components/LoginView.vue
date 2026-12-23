@@ -14,7 +14,7 @@
             v-else-if="config"
             :bot-id="config.botId"
             :google-client-id="config.googleClientId"
-            :telegram-href="throughBot ? botUrl : null"
+            :telegram-href="throughBot ? config.botLoginUrl : null"
             :busy="notice === 'signing-in'"
             @telegram="onTelegram"
             @google="(credential) => enter(() => api.loginWithGoogle(credential))"
@@ -41,13 +41,13 @@
             {{ noticeText }}
           </p>
           <p v-else-if="config && config.botId !== null" class="text-sm text-ink-muted">
-            {{ t(throughBot && !promoCode ? "web.login.viaBotHint" : "web.login.botHint") }}
+            {{ t(throughBot ? "web.login.viaBotHint" : "web.login.botHint") }}
           </p>
         </div>
 
         <a
           v-if="config && config.botId !== null && !throughBot"
-          :href="botUrl"
+          :href="config.botLoginUrl"
           class="mt-2 inline-flex min-h-11 items-center text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
         >
           {{ t("web.login.viaBot") }}
@@ -62,10 +62,10 @@ import { LoaderCircle } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { claimDevice } from "../lib/device-data";
-import { returnPath } from "../lib/return-path";
+import { botLoginLink, returnPath } from "../lib/return-path";
 import type { Me } from "../lib/types";
 import { setLang, t } from "../lib/i18n";
-import { botPromoUrl, promoCodeIn } from "../lib/promo";
+import { promoCodeIn } from "../lib/promo";
 import { inTelegramBrowser } from "../lib/pwa-runtime";
 import { takeTelegramButtonLogin, takeTelegramRedirect } from "../lib/sign-in-widgets";
 import MonsterMark from "./MonsterMark.vue";
@@ -83,10 +83,6 @@ const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
 const throughBot = inTelegramBrowser();
 const config = ref<{ botId: number | null; botLoginUrl: string; googleClientId: string | null } | null>(null);
 const promoCode = promoCodeIn(returnPath(window.location.search));
-const botUrl = computed(() => {
-  const login = config.value?.botLoginUrl ?? "";
-  return login && promoCode ? botPromoUrl(login, promoCode) : login;
-});
 const devLogin = ref(false);
 const notice = ref<Notice | null>(null);
 const noticeText = computed(() =>
@@ -130,7 +126,11 @@ onMounted(async () => {
     devLogin.value = auth.devLogin;
     // A local run cannot use Telegram (it refuses localhost as a bot domain), so dev login replaces it.
     if (!auth.devLogin) {
-      config.value = { botId: auth.botId, botLoginUrl: auth.botLoginUrl, googleClientId: auth.googleClientId };
+      config.value = {
+        botId: auth.botId,
+        botLoginUrl: botLoginLink(auth.botLoginUrl, window.location.search),
+        googleClientId: auth.googleClientId,
+      };
     }
   } catch {
     notice.value = "failed";

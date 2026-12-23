@@ -46,6 +46,7 @@ export function readTelegramRedirect(hash: string): TelegramLoginUser | null {
   }
 }
 
+const LOGIN_NUMBER_FIELDS = ["id", "auth_date"] as const;
 const LOGIN_TEXT_FIELDS = ["first_name", "last_name", "username", "photo_url", "hash"] as const;
 
 /**
@@ -66,10 +67,17 @@ export function readTelegramButtonLogin(search: string): TelegramLoginUser | nul
   return isTelegramUser(login) ? login : null;
 }
 
+/** The rest of the query, such as the page to return to, once the login is read. */
+export function withoutTelegramLogin(search: string): string {
+  const params = new URLSearchParams(search);
+  for (const field of [...LOGIN_NUMBER_FIELDS, ...LOGIN_TEXT_FIELDS]) params.delete(field);
+  return params.size > 0 ? `?${params}` : "";
+}
+
 /** Reads the bot button's login once: it leaves the address, so a reload or a copied link cannot reuse it. */
 export function takeTelegramButtonLogin(): TelegramLoginUser | null {
   const user = readTelegramButtonLogin(window.location.search);
-  if (user) history.replaceState(null, "", window.location.pathname);
+  if (user) history.replaceState(null, "", window.location.pathname + withoutTelegramLogin(window.location.search));
   return user;
 }
 
