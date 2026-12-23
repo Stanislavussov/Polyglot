@@ -222,3 +222,4 @@
 - Tap "Customize" under a translation to choose what your cards show — synonyms, examples and more — without a trip to Settings.
 - On your phone, the new "Learning" button at the bottom opens every way to learn at once, from Word snake to videos and grammar, wherever you are on the site.
 - A word's etymology now sits right next to its meaning, so you no longer have to scroll past every translation to find it.
+- Opened our website from a Telegram chat? You can now sign in with two taps in the bot, with no phone number to type.

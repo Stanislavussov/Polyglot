@@ -40,6 +40,26 @@ describe("web login (Telegram)", () => {
     expect(resolved).toBe(webUserId);
   });
 
+  it.each([
+    { who: "a brand-new person", onboarded: false },
+    { who: "a bot user", onboarded: true },
+  ])("answers the login page's bot link with a sign-in button for $who", async ({ onboarded }) => {
+    const web = await createWebHarness({ webAppOrigin: "https://learn.test" });
+    const telegramId = uniqueTelegramId();
+    if (onboarded) await arrangeOnboardedTranslator(telegramId);
+    const { botLoginUrl } = (await web.call("", "GET", "/api/auth/config")).body as { botLoginUrl: string };
+    const payload = new URL(botLoginUrl).searchParams.get("start");
+
+    await web.bot.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: `/start ${payload}` }));
+
+    const markup = web.bot.sent.filter((call) => call.method === "sendMessage").at(-1)?.payload.reply_markup;
+    expect(markup).toMatchObject({ inline_keyboard: [[{ login_url: { url: "https://learn.test/login/" } }]] });
+    // The site then lands on the account the bot just resolved, not on a second one.
+    const { body } = await web.login(telegramId);
+    const owner = await web.bot.services.identityRepository.resolveUserId("telegram", String(telegramId));
+    expect(body).toMatchObject({ id: owner, onboarded });
+  });
+
   it("rejects a forged login and requests without a session", async () => {
     const web = await createWebHarness();
     const forged = await web.app.inject({

@@ -1,7 +1,11 @@
 <template>
   <div class="flex flex-col gap-3">
+    <a v-if="botId !== null && telegramHref" :href="telegramHref" class="provider-btn">
+      <TelegramLogo class="absolute left-4 size-5" />
+      {{ t("web.login.button") }}
+    </a>
     <button
-      v-if="botId !== null"
+      v-else-if="botId !== null"
       type="button"
       class="provider-btn"
       :disabled="busy || telegram !== 'ready'"
@@ -31,7 +35,13 @@ import GoogleLogo from "./GoogleLogo.vue";
 import TelegramLogo from "./TelegramLogo.vue";
 
 // A provider is shown only when its id is given: null hides it (not configured, or already connected).
-const props = defineProps<{ botId: number | null; googleClientId: string | null; busy?: boolean }>();
+const props = defineProps<{
+  botId: number | null;
+  googleClientId: string | null;
+  busy?: boolean;
+  /** Set where Telegram's phone-number window cannot be finished: the button then opens the bot instead. */
+  telegramHref?: string | null;
+}>();
 const emit = defineEmits<{
   telegram: [user: TelegramLoginUser | null];
   google: [accessToken: string];
@@ -55,7 +65,7 @@ function openGoogleLogin(): void {
 
 // Each provider loads on its own: a blocked telegram.org must not keep the Google button away, and back.
 onMounted(() => {
-  if (props.botId !== null) {
+  if (props.botId !== null && !props.telegramHref) {
     loadTelegramWidget().then(
       () => (telegram.value = "ready"),
       () => {

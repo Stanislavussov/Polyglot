@@ -1,5 +1,7 @@
 import { isSupported, logger, type SupportedLang, t } from "@polyglot/core";
+import { InlineKeyboard } from "grammy";
 import { installMainKeyboard } from "../middlewares/main-keyboard.js";
+import { getRequestSettings } from "../middlewares/request-settings.js";
 import { startOnboarding } from "../onboarding/onboarding-handlers.js";
 import { sendUpgradeScreen } from "../scenes/helpers/subscription.helper.js";
 import type { BotContext } from "../types.js";
@@ -7,6 +9,22 @@ import { setUserCommands } from "./commands.js";
 
 /** `t.me/<bot>?start=plan` — the deep link the web plan page opens. */
 const START_PAYLOAD_PLAN = "plan";
+/** `t.me/<bot>?start=login` — the web login page opens it to sign in without a phone number. */
+const START_PAYLOAD_LOGIN = "login";
+
+/**
+ * Telegram signs the person's id into the button's address, so whoever taps it signs in as
+ * themselves; nothing secret travels in the deep link that brought them here.
+ */
+async function sendWebLogin(ctx: BotContext, userId: number, webAppOrigin: string): Promise<void> {
+  const settings = await getRequestSettings(ctx, userId);
+  // Someone who came from the website first has no settings yet, only a Telegram language.
+  const rawLang = settings?.interfaceLang ?? ctx.from?.language_code?.slice(0, 2) ?? "en";
+  const lang: SupportedLang = isSupported(rawLang) ? rawLang : "en";
+  await ctx.reply(t("webLoginPrompt", lang), {
+    reply_markup: new InlineKeyboard().login(t("webLoginButton", lang), `${webAppOrigin}/login/`),
+  });
+}
 
 /**
  * /start command handler.
@@ -19,6 +37,12 @@ export async function startCommand(ctx: BotContext): Promise<void> {
 
   if (!user) {
     logger.error("startCommand called without user in context");
+    return;
+  }
+
+  // Ahead of onboarding: a new learner who chose the website finishes it there.
+  if (ctx.match === START_PAYLOAD_LOGIN && ctx.webAppOrigin) {
+    await sendWebLogin(ctx, user.id, ctx.webAppOrigin);
     return;
   }
 

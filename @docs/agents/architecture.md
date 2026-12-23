@@ -83,6 +83,11 @@ Behavioral invariants, not API surface — read source for signatures.
 - **Methods join only by proof.** Telegram gives no email, so nothing is matched
   automatically. A signed-in person adds a method in web settings by passing its check
   (Telegram widget, Google ID token).
+- **Telegram has two doors, one check.** The widget asks for a phone number and confirms it in
+  a chat, which Telegram's in-app browser covers; there the login page opens
+  `t.me/<bot>?start=login` instead and the bot answers with a `login_url` button. Both carry
+  the same signed fields to `POST /api/auth/telegram`. Settings keeps the widget: opening the
+  bot would create a second account before the link, and accounts are never merged.
 - **Two existing accounts are never merged.** Linking a method that already opens another
   account answers 409 `taken`; one account holds at most one id per method (`channel_taken`).
   The login page steers bot users to Telegram so they do not create a second account.
