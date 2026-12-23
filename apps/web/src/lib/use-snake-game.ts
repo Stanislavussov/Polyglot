@@ -9,7 +9,7 @@ import {
 import { computed, onScopeDispose, ref, shallowRef } from "vue";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
-import { loadSnake, type PlayedWord, saveSnake, today } from "./snake-store";
+import { type HistoryWord, historyOf, loadSnake, type PlayedWord, saveSnake, today } from "./snake-store";
 import type { AudioAccess } from "./types";
 import { useGameWords } from "./use-game-words";
 import { useResultQueue } from "./use-result-queue";
@@ -19,6 +19,10 @@ const SOLVED_MS = 1100;
 const MISSED_MS = 450;
 /** The server takes at most this many. */
 const MAX_SEEN = 200;
+const MAX_HISTORY = 200;
+
+const sameWord = (a: HistoryWord, b: HistoryWord) =>
+  a.language === b.language && a.item.answer.toLowerCase() === b.item.answer.toLowerCase();
 
 export type BoardTone = "play" | "solved" | "missed" | "answer";
 
@@ -51,6 +55,7 @@ export function useSnakeGame() {
   const unsent = ref<PlayedWord[]>([]);
   const audio = ref<AudioAccess>("off");
   const language = ref<string>();
+  const history = shallowRef<HistoryWord[]>([]);
   let seen: number[] = [];
   let seenStarters: string[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -59,10 +64,10 @@ export function useSnakeGame() {
     ({ entryId, result }) => learnApi.snakeResult(entryId, result),
     remember,
   );
-  const words = useGameWords((starterId, _lang, entryId) => {
-    if (!game.value) return;
-    const items = game.value.items.map((item) => (item.starterId === starterId ? { ...item, entryId } : item));
-    game.value = { ...game.value, items };
+  const words = useGameWords((starterId, lang, entryId) => {
+    const saved = (item: SnakeItem) => (item.starterId === starterId ? { ...item, entryId } : item);
+    history.value = history.value.map((word) => (word.language === lang ? { ...word, item: saved(word.item) } : word));
+    if (game.value?.languageCode === lang) game.value = { ...game.value, items: game.value.items.map(saved) };
   }, remember);
   const { removed, removeWord, restoreWord, saveState, savingWord } = words;
 
@@ -88,6 +93,7 @@ export function useSnakeGame() {
       language: language.value,
       audio: audio.value,
       removed: removed.value,
+      history: history.value,
     });
   }
 
@@ -112,9 +118,11 @@ export function useSnakeGame() {
 
   function record(event: Extract<SnakeEvent, { type: "solved" | "skipped" }>): void {
     const { entryId, starterId } = event.item;
+    const result = event.type === "solved" ? event.result : "skipped";
+    const word = { item: event.item, language: game.value?.languageCode ?? "", result };
+    history.value = [word, ...history.value.filter((other) => !sameWord(word, other))].slice(0, MAX_HISTORY);
     if (starterId) seenStarters = [...seenStarters.filter((id) => id !== starterId), starterId].slice(-MAX_SEEN);
     if (entryId === null) return;
-    const result = event.type === "solved" ? event.result : "skipped";
     unsent.value = [...unsent.value, { entryId, result }];
     seen = [...seen.filter((id) => id !== entryId), entryId].slice(-MAX_SEEN);
     void send();
@@ -160,7 +168,7 @@ export function useSnakeGame() {
     remember();
   }
 
-  const saveWord = (item: SnakeItem) => words.saveWords([{ ...item, lang: game.value?.languageCode ?? "" }]);
+  const saveWord = (item: SnakeItem, code: string) => words.saveWords([{ ...item, lang: code }]);
 
   async function playIn(code: string): Promise<void> {
     language.value = code;
@@ -188,11 +196,12 @@ export function useSnakeGame() {
     if (saved) {
       unsent.value = saved.unsent;
       language.value = saved.language;
+      removed.value = saved.removed ?? [];
+      audio.value = saved.audio ?? "off";
+      history.value = historyOf(saved);
       if (saved.day === today()) {
         seen = saved.seen;
         seenStarters = saved.seenStarters ?? [];
-        removed.value = saved.removed ?? [];
-        audio.value = saved.audio ?? "off";
         if (saved.game.board) {
           game.value = saved.game;
           phase.value = "ready";
@@ -212,6 +221,7 @@ export function useSnakeGame() {
     deal,
     finished,
     game,
+    history,
     language,
     next: release,
     open,

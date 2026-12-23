@@ -240,3 +240,5 @@
 - The website is in beta testing, and your ideas shape it: suggest an improvement right from the sign-in page.
 - On the website, the review card now stays put while the page loads, and the reminder about your mistakes sits below it.
 - Word cards are calmer: a tip on how a word sounds is now a quiet line under it instead of a yellow warning.
+- Words you played in “Word snake” no longer disappear: open the list under the game to see them all, listen to them and save the ones you like.
+- You can now scroll the page while playing “Word snake”: a quick swipe scrolls, and a finger held on a letter for a moment builds the word.

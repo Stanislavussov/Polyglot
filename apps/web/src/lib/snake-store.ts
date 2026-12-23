@@ -1,8 +1,15 @@
-import type { SnakeResult, SnakeSession } from "@polyglot/core/word-snake";
+import type { SnakeItem, SnakeResult, SnakeSession } from "@polyglot/core/word-snake";
 import type { AudioAccess } from "./types";
 
 export interface PlayedWord {
   entryId: number;
+  result: SnakeResult;
+}
+
+/** A word the learner finished, kept so they can come back to it after the game is gone. */
+export interface HistoryWord {
+  item: SnakeItem;
+  language: string;
   result: SnakeResult;
 }
 
@@ -21,6 +28,8 @@ export interface SavedSnake {
   audio?: AudioAccess;
   /** Entries taken out of the dictionary from the game, so the word still offers to put them back. */
   removed?: number[];
+  /** Finished words, the latest first; they outlive the day. */
+  history?: HistoryWord[];
 }
 
 const KEY = "polyglot.snake";
@@ -37,6 +46,13 @@ export function loadSnake(): SavedSnake | null {
   } catch {
     return null;
   }
+}
+
+/** A game saved before words were kept still knows how its own went. */
+export function historyOf(saved: SavedSnake): HistoryWord[] {
+  if (saved.history) return saved.history;
+  const { items, languageCode: language, results } = saved.game;
+  return items.flatMap((item, i) => (results[i] ? [{ item, language, result: results[i] }] : [])).reverse();
 }
 
 export function saveSnake(saved: SavedSnake): void {

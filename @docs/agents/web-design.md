@@ -249,7 +249,8 @@ Games live in the Learn hub's "Play" group. They wear the app's own parts — `.
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
-A finger on the board never scrolls the page, so the board shrinks until the whole game fits between header and dock.
+On the board a quick flick up or down scrolls the page; a finger held a moment, or moved sideways, spells
+(`board-gesture.ts`). The board still shrinks until the whole game fits between header and dock.
 "Feed the monster" is the one painted screen: `FeedScene` and the sweets use the `scene-*` and `candy-*` tokens, which nothing
 else borrows. One language per game unless the learner picks "All mixed":
 `FeedLanguages` shows that choice before a game and after it. Three ways feed a sweet: a tap, a
@@ -258,7 +259,7 @@ A race against time always has a way out: "No hurry" and `prefers-reduced-motion
 the game covers the header and the dock, with a cross to leave it. A level is passed when the monster is full (`goal` in the
 engine); level and stars are kept on the device. The timer never runs in a hidden tab.
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
-translation, save) and `WordGameSettings` (whether that card shows the translation at once).
+translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## Sign-in buttons (`SignInButtons`)
