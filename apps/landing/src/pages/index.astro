@@ -6,6 +6,7 @@ import Card from "../components/Card.astro";
 import Flag from "../components/Flag.astro";
 import HeroCard from "../components/HeroCard.astro";
 import ShapeIcon from "../components/ShapeIcon.astro";
+import SignInWith from "../components/SignInWith.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { SITE_URL, TELEGRAM_URL, WEB_APP_URL } from "../links";
 
@@ -74,7 +75,7 @@ const structuredData = JSON.stringify({
           <a href={WEB_APP_URL} class="btn-primary btn-large">Start free</a>
           <a href="#how" class="btn-secondary btn-large">See how it works</a>
         </div>
-        <p class="mt-5 text-sm text-ink-muted">Works in your browser. Sign in with Google or Telegram.</p>
+        <SignInWith class="mt-6" />
       </div>
       <HeroCard />
     </div>
@@ -178,6 +179,7 @@ const structuredData = JSON.stringify({
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <a href={WEB_APP_URL} class="btn-primary btn-large">Start free</a>
       </div>
+      <SignInWith class="mt-6 justify-center" />
       <BigMonster class="mx-auto -mb-[9%] mt-12 block w-72 sm:-mb-20 sm:w-[26rem]" />
     </div>
   </section>
