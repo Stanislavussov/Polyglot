@@ -185,7 +185,11 @@ export async function fetchAudio(path: string, body?: unknown): Promise<Blob> {
 }
 
 export const api = {
-  authConfig: () => request<{ botId: number; devLogin: boolean; googleClientId: string | null }>("GET", "/auth/config"),
+  authConfig: () =>
+    request<{ botId: number; botLoginUrl: string; devLogin: boolean; googleClientId: string | null }>(
+      "GET",
+      "/auth/config",
+    ),
   loginWithGoogle: (credential: string) => request<Me>("POST", "/auth/google", { credential }),
   signInMethods: () => request<{ methods: string[] }>("GET", "/auth/methods"),
   linkTelegram: (user: TelegramLoginUser) => request<{ methods: string[] }>("POST", "/auth/link/telegram", user),

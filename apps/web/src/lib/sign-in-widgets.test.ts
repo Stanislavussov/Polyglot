@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readTelegramRedirect } from "./sign-in-widgets";
+import { readTelegramButtonLogin, readTelegramRedirect } from "./sign-in-widgets";
 
 const user = { id: 42, first_name: "Ann", username: "ann", auth_date: 1_700_000_000, hash: "a".repeat(64) };
 
@@ -30,5 +30,22 @@ describe("readTelegramRedirect", () => {
     expect(readTelegramRedirect("#tgAuthResult=%%%")).toBeNull();
     expect(readTelegramRedirect(`#tgAuthResult=${base64url({ id: 42 })}`)).toBeNull();
     expect(readTelegramRedirect(`#tgAuthResult=${base64url(false)}`)).toBeNull();
+  });
+});
+
+describe("readTelegramButtonLogin", () => {
+  const query = (fields: Record<string, string | number>) =>
+    `?${new URLSearchParams(Object.entries(fields).map(([key, value]) => [key, String(value)]))}`;
+
+  it("reads every signed field the bot's button adds to the address, and nothing else", () => {
+    const full = { ...user, first_name: "Аня & Co", last_name: "+1", photo_url: "https://t.me/i/userpic/a.jpg" };
+    expect(readTelegramButtonLogin(query({ ...full, next: "/learn/" }))).toEqual(full);
+  });
+
+  it("ignores an address without a complete login", () => {
+    expect(readTelegramButtonLogin("")).toBeNull();
+    expect(readTelegramButtonLogin("?next=%2Flearn%2F")).toBeNull();
+    expect(readTelegramButtonLogin(query({ id: 42, auth_date: 1 }))).toBeNull();
+    expect(readTelegramButtonLogin(query({ ...user, id: "abc" }))).toBeNull();
   });
 });
