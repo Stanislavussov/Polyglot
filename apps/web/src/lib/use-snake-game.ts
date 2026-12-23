@@ -7,10 +7,12 @@ import {
   snakeSummary,
 } from "@polyglot/core/word-snake";
 import { computed, onScopeDispose, ref, shallowRef } from "vue";
-import { ApiError } from "./api";
+import { ApiError, api } from "./api";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
+import type { SaveState } from "./save-button";
 import { loadSnake, type PlayedWord, saveSnake, today } from "./snake-store";
+import type { AudioAccess } from "./types";
 
 /** Long enough to enjoy the finished word, short enough to keep the pace. */
 const SOLVED_MS = 1100;
@@ -48,13 +50,19 @@ export function useSnakeGame() {
   const status = ref<SnakeStatus>({ kind: "intro" });
   const unsent = ref<PlayedWord[]>([]);
   const saveFailed = ref(false);
+  const audio = ref<AudioAccess>("off");
+  const language = ref<string>();
+  const removed = ref<number[]>([]);
+  const savingWord = ref(false);
   let seen: number[] = [];
+  let seenStarters: string[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
   let sending: Promise<void> | null = null;
 
   const view = computed<BoardView | null>(() => {
-    if (frozen.value) return frozen.value;
     const current = game.value;
+    // The item is read from the game: saving the word on screen gives it a dictionary entry.
+    if (frozen.value) return { ...frozen.value, item: current?.items[frozen.value.index] ?? frozen.value.item };
     const item = current?.items[current.index];
     if (!current?.board || !item) return null;
     return { item, index: current.index, board: current.board, chain: current.chain, hint: current.hint, tone: "play" };
@@ -63,13 +71,28 @@ export function useSnakeGame() {
   const summary = computed(() => (game.value ? snakeSummary(game.value) : null));
 
   function remember(): void {
-    if (game.value) saveSnake({ day: today(), game: game.value, unsent: unsent.value, seen });
+    if (!game.value) return;
+    saveSnake({
+      day: today(),
+      game: game.value,
+      unsent: unsent.value,
+      seen,
+      seenStarters,
+      language: language.value,
+      audio: audio.value,
+      removed: removed.value,
+    });
   }
 
   function hold(next: BoardView, ms: number | null): void {
     clearTimeout(timer);
     frozen.value = next;
     if (ms !== null) timer = setTimeout(release, ms);
+  }
+
+  /** The learner opened the finished word: it stays until they are done with it. */
+  function pause(): void {
+    if (frozen.value?.tone === "solved") clearTimeout(timer);
   }
 
   function release(): void {
@@ -81,7 +104,8 @@ export function useSnakeGame() {
   }
 
   function record(event: Extract<SnakeEvent, { type: "solved" | "skipped" }>): void {
-    const { entryId } = event.item;
+    const { entryId, starterId } = event.item;
+    if (starterId) seenStarters = [...seenStarters.filter((id) => id !== starterId), starterId].slice(-MAX_SEEN);
     if (entryId === null) return;
     const result = event.type === "solved" ? event.result : "skipped";
     unsent.value = [...unsent.value, { entryId, result }];
@@ -154,15 +178,65 @@ export function useSnakeGame() {
     remember();
   }
 
+  function saveState(item: SnakeItem): SaveState {
+    if (item.entryId === null) return "unsaved";
+    return removed.value.includes(item.entryId) ? "removed" : "saved";
+  }
+
+  /** One change to the dictionary at a time; false when the server did not take it. */
+  async function changeWord(change: () => Promise<void>): Promise<boolean> {
+    if (savingWord.value) return true;
+    savingWord.value = true;
+    try {
+      await change();
+      remember();
+      return true;
+    } catch {
+      return false;
+    } finally {
+      savingWord.value = false;
+    }
+  }
+
+  const saveWord = ({ starterId }: SnakeItem) =>
+    changeWord(async () => {
+      const code = game.value?.languageCode;
+      if (!starterId || !code) return;
+      const { entryId } = await learnApi.snakeSaveStarter(starterId, code);
+      if (!game.value) return;
+      const items = game.value.items.map((item) => (item.starterId === starterId ? { ...item, entryId } : item));
+      game.value = { ...game.value, items };
+    });
+
+  const removeWord = ({ entryId }: SnakeItem) =>
+    changeWord(async () => {
+      if (entryId === null) return;
+      await api.removeEntry(entryId);
+      removed.value = [...removed.value, entryId];
+    });
+
+  const restoreWord = ({ entryId }: SnakeItem) =>
+    changeWord(async () => {
+      if (entryId === null) return;
+      await api.restoreEntry(entryId);
+      removed.value = removed.value.filter((id) => id !== entryId);
+    });
+
+  async function playIn(code: string): Promise<void> {
+    language.value = code;
+    await deal();
+  }
+
   async function deal(): Promise<void> {
     phase.value = "loading";
     release();
     // Sent first: the server picks the next words by the schedule these results change.
     await send();
     try {
-      const { game: dealt } = await learnApi.snakeGame(seen);
-      game.value = dealt;
-      phase.value = dealt ? "ready" : "empty";
+      const dealt = await learnApi.snakeGame({ seen, seenStarters, language: language.value });
+      game.value = dealt.game;
+      audio.value = dealt.audio;
+      phase.value = dealt.game ? "ready" : "empty";
       remember();
     } catch {
       phase.value = "failed";
@@ -173,8 +247,12 @@ export function useSnakeGame() {
     const saved = loadSnake();
     if (saved) {
       unsent.value = saved.unsent;
+      language.value = saved.language;
       if (saved.day === today()) {
         seen = saved.seen;
+        seenStarters = saved.seenStarters ?? [];
+        removed.value = saved.removed ?? [];
+        audio.value = saved.audio ?? "off";
         if (saved.game.board) {
           game.value = saved.game;
           phase.value = "ready";
@@ -188,5 +266,28 @@ export function useSnakeGame() {
 
   onScopeDispose(() => clearTimeout(timer));
 
-  return { act, deal, finished, game, next: release, open, phase, saveFailed, send, status, summary, unsent, view };
+  return {
+    act,
+    audio,
+    deal,
+    finished,
+    game,
+    language,
+    next: release,
+    open,
+    pause,
+    phase,
+    playIn,
+    removeWord,
+    restoreWord,
+    saveFailed,
+    saveState,
+    saveWord,
+    savingWord,
+    send,
+    status,
+    summary,
+    unsent,
+    view,
+  };
 }

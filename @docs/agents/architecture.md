@@ -133,11 +133,21 @@ Behavioral invariants, not API surface — read source for signatures.
 
 ### Word games — `packages/core/src/modules/word-snake`
 
-- The server deals (`startWordSnake`: the learner's own words, due first, fitting their level); the browser plays, since
-  a finger cannot wait for a request; each word played comes back as one review (`SNAKE_REVIEW_RATING`).
+- The server deals (`startWordSnake`: the learner's own words, due first, fitting their level, then starter
+  words up to a full game); the browser plays, since a finger cannot wait for a request; each own word played comes back
+  as one review (`SNAKE_REVIEW_RATING`).
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
+
+### Starter words — `packages/core/src/modules/starter-words`
+
+- Ready-made words for a learner whose dictionary is too small for a game: one row per concept, all eleven languages in
+  it, so `starterWords(level, learning, native)` serves any pair with no AI call and no database.
+- A starter word is nobody's until saved: never graded, never added by itself. A client names it by id and the server
+  takes the text from the set (`findStarterWord`, `saveStarterWord`), so nobody saves or speaks free text through a game.
+- No two rows may share a text in any language, or be synonyms: a game shows another row's translation as the wrong
+  answer. The test catches a shared text; a synonym only a reader can.
 
 ### Browser extension — `apps/extension`, `packages/core/src/modules/quick-lookup`
 

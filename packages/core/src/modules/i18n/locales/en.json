@@ -1309,7 +1309,7 @@
   "wordPackFailed": "📦 Couldn't build the pack. Try again in a minute.",
   "web.learn.hub.group.play": "Play",
   "web.learn.hub.snake.title": "Word snake",
-  "web.learn.hub.snake.desc": "Swipe through the letters and build words from your dictionary.",
+  "web.learn.hub.snake.desc": "Swipe through the letters and build words: your own and new ones.",
   "web.snake.title": "Word snake",
   "web.snake.board": "Letter board. Choose touching tiles one by one to build the word.",
   "web.snake.intro": "Slide across touching letters to build the word.",
@@ -1332,5 +1332,13 @@
   "web.snake.again": "Play again",
   "web.snake.result.solved": "On your own",
   "web.snake.result.helped": "With a hint",
-  "web.snake.result.skipped": "Skipped"
+  "web.snake.result.skipped": "Skipped",
+  "web.snake.reset": "Clear the letters",
+  "web.games.newWord": "New word",
+  "web.games.title": "Word games",
+  "web.games.showTranslation": "Show the translation right away",
+  "web.games.showTranslationHint": "For words you open in a game. Turn it off to recall the meaning yourself first.",
+  "web.games.language": "Game language",
+  "web.games.openWord": "Open the word: {word}",
+  "web.games.reveal": "Show translation"
 }

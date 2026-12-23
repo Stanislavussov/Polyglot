@@ -4,10 +4,13 @@ export type SnakeToken = { type: "letter" | "tile"; value: string };
 export type SnakeItemKind = "word" | "phrasal_verb" | "expression";
 
 export interface SnakeItem {
-  /** The dictionary entry the item came from; null for sample content. */
+  /** The dictionary entry the item came from; null for a ready-made word that is not saved. */
   entryId: number | null;
+  /** The ready-made word the item came from (`StarterWord.id`). */
+  starterId?: string;
   answer: string;
   clue: string;
+  clueLang?: string;
   kind: SnakeItemKind;
 }
 

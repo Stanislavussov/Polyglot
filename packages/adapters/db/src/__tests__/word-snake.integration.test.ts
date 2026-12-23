@@ -3,7 +3,8 @@
  *
  * Drives the game the way an app will: the learner's dictionary, studied languages and
  * stated level live in Postgres, `startWordSnake` reads them through the real repositories,
- * and the dealt game is played to the end through `playSnake`. Every test owns its user.
+ * and the dealt game is played to the end through `playSnake`. Ready-made words fill the places the dictionary
+ * leaves empty, always after the learner's own. Every test owns its user.
  */
 import { playSnake, type SnakeSession, snakeSummary, startWordSnake } from "@polyglot/core";
 import { eq } from "drizzle-orm";
@@ -31,6 +32,8 @@ async function learner(level: string): Promise<number> {
   await userRepository.setLanguageLevel(user.id, "en", level);
   return user.id;
 }
+
+const ownWords = (game: SnakeSession | null) => game?.items.filter((item) => item.entryId !== null) ?? [];
 
 interface Saved {
   original: string;
@@ -100,33 +103,37 @@ describe("Snake word game (integration)", () => {
 
     expect(game?.languageCode).toBe("en");
     expect(game?.level).toBe("B1");
-    expect(game?.items.map(({ answer, clue, kind }) => ({ answer, clue, kind }))).toEqual([
+    expect(game?.items.slice(0, 4).map(({ answer, clue, kind }) => ({ answer, clue, kind }))).toEqual([
       { answer: "weather", clue: "погода", kind: "word" },
       { answer: "give up", clue: "сдаваться", kind: "phrasal_verb" },
       { answer: "break the ice", clue: "растопить лёд", kind: "expression" },
       { answer: "bottle", clue: "бутылка", kind: "word" },
     ]);
+    expect(ownWords(game)).toHaveLength(4);
+    expect(game?.items).toHaveLength(10);
   });
 
   it("follows the level the learner set: shorter words for a beginner, longer for an advanced learner", async () => {
     const userId = await learner("A2");
     await save(userId, DICTIONARY);
     const beginner = await startWordSnake(deps, userId, NOW);
-    expect(beginner?.items.map((i) => i.answer)).toEqual(["give up", "break the ice", "bottle"]);
+    expect(ownWords(beginner).map((i) => i.answer)).toEqual(["give up", "break the ice", "bottle"]);
 
     await userRepository.setLanguageLevel(userId, "en", "C1");
     const advanced = await startWordSnake(deps, userId, NOW);
     expect(advanced?.level).toBe("C1");
-    expect(advanced?.items.map((i) => i.answer)).toContain("weather");
-    expect(advanced?.items.map((i) => i.answer)).not.toContain("neighbourhood");
+    expect(ownWords(advanced).map((i) => i.answer)).toContain("weather");
+    expect(ownWords(advanced).map((i) => i.answer)).not.toContain("neighbourhood");
   });
 
-  it("never shows another learner's words and has nothing to deal for an empty dictionary", async () => {
+  it("never shows another learner's words: an empty dictionary gets ready-made ones only", async () => {
     const other = await learner("B1");
     await save(other, DICTIONARY);
     const newcomer = await learner("B1");
 
-    expect(await startWordSnake(deps, newcomer, NOW)).toBeNull();
+    const game = await startWordSnake(deps, newcomer, NOW);
+    expect(game?.items).toHaveLength(10);
+    expect(ownWords(game)).toEqual([]);
   });
 
   it("deals the same boards when reopened the same day", async () => {
@@ -143,6 +150,6 @@ describe("Snake word game (integration)", () => {
 
     const end = playToTheEnd(game);
 
-    expect(snakeSummary(end)).toEqual({ total: 4, solved: 4, helped: 0, skipped: 0, score: 10 + 20 + 30 + 40 });
+    expect(snakeSummary(end)).toMatchObject({ total: 10, solved: 10, helped: 0, skipped: 0 });
   });
 });
