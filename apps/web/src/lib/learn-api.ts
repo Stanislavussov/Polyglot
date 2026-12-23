@@ -1,3 +1,4 @@
+import type { SnakeResult, SnakeSession } from "@polyglot/core/word-snake";
 import { request } from "./api";
 import type { AudioAccess, MentorTurn } from "./types";
 
@@ -161,6 +162,9 @@ export const learnApi = {
       "POST",
       `/word-picker/runs/${runId}/save-all`,
     ),
+  snakeGame: (seen: number[]) => request<{ game: SnakeSession | null }>("POST", "/games/snake", { seen }),
+  snakeResult: (entryId: number, result: SnakeResult) =>
+    request<void>("POST", `/games/snake/words/${entryId}`, { result }),
   videos: (page: number) =>
     request<{
       videos: Video[];

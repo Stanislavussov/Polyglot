@@ -28,6 +28,7 @@ import { pushRoutes } from "./routes/push.js";
 import { reportRoutes } from "./routes/report.js";
 import { reviewRoutes } from "./routes/review.js";
 import { settingsRoutes } from "./routes/settings.js";
+import { snakeRoutes } from "./routes/snake.js";
 import { templateRoutes } from "./routes/template.js";
 import { translateRoutes } from "./routes/translate.js";
 import { videoRoutes } from "./routes/videos.js";
@@ -110,6 +111,7 @@ export async function buildWebApiApp(
   dictionaryRoutes(app, services);
   translateRoutes(app, services, config.jwtSecret);
   reviewRoutes(app, services);
+  snakeRoutes(app, services);
   cardAudioRoutes(app, services);
   cardExploreRoutes(app, services);
   entryExploreRoutes(app, services);
