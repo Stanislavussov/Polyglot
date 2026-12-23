@@ -1,7 +1,7 @@
 <template>
   <li>
     <div :class="['flex items-end gap-2', word.mine && 'flex-row-reverse']">
-      <MonsterFigure :monster="sender.monster" class="size-10 shrink-0 max-sm:hidden" />
+      <MonsterFigure :monster="sender.monster" :class="['size-10 shrink-0 max-sm:hidden', !startsRun && 'invisible']" />
       <div
         :class="[
           'relative min-w-40 max-w-[calc(100%-1.75rem)] sm:max-w-[min(26rem,calc(100%-4.75rem))] rounded-3xl px-4 pb-3 pt-4 text-base',
@@ -11,6 +11,7 @@
         <span class="sr-only select-none">{{ sender.nickname }}</span>
         <!-- On a phone a column for the monster pushed every message to the middle: there it sits half over the corner. -->
         <span
+          v-if="startsRun"
           :class="['absolute -top-3 grid size-8 place-items-center rounded-full bg-surface-muted ring-2 ring-canvas sm:hidden', word.mine ? '-right-3' : '-left-3']"
         >
           <MonsterFigure :monster="sender.monster" class="size-6" />
@@ -20,7 +21,12 @@
         <WordHeadline :size="headlineSizeFor(word.original)" :text="word.original" :emoji="word.emoji" :lang="word.sourceLang" />
         <template v-if="word.meanings.length">
           <hr class="my-3 border-line" />
-          <TranslationLines :lines="word.meanings" />
+          <!-- Languages by name, not by flag: beside the emoji and the reaction, flags were too many pictures. -->
+          <ul class="space-y-1">
+            <li v-for="meaning in word.meanings" :key="meaning.lang" class="break-words">
+              <span :lang="meaning.lang">{{ meaning.text }}</span> <span class="ml-1 text-sm text-ink-muted">{{ languageName(meaning.lang) }}</span>
+            </li>
+          </ul>
         </template>
         <!-- On the message's edge, half over it: inside, it read as one more line of the word. It stands beside the text
              and the buttons, so nothing moves when it comes. Only two people are here: the name is for screen readers. -->
@@ -54,10 +60,9 @@ import type { HistoryWord, LearnerProfile } from "../lib/types";
 import { headlineSizeFor } from "../lib/word-card";
 import MonsterFigure from "./MonsterFigure.vue";
 import ReactionPicker from "./ReactionPicker.vue";
-import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
-/** `reader`: who got the word, the only one who can answer it. */
-defineProps<{ word: HistoryWord; sender: LearnerProfile; reader: LearnerProfile; saving: boolean }>();
+/** `reader`: who got the word, the only one who can answer it. `startsRun`: the first of several from one sender shows the monster. */
+defineProps<{ word: HistoryWord; sender: LearnerProfile; reader: LearnerProfile; startsRun: boolean; saving: boolean }>();
 const emit = defineEmits<{ react: [reaction: string | null]; save: [] }>();
 </script>

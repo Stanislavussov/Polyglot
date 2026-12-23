@@ -16,11 +16,12 @@
       <p v-if="words.length === 0" class="mt-6 text-base text-ink-muted">{{ t("web.friends.noWords") }}</p>
       <ol v-else class="mt-6 space-y-4" aria-live="polite" aria-relevant="additions">
         <template v-for="(word, index) in words" :key="word.id">
-          <li v-if="index === 0 || dayOf(word) !== dayOf(words[index - 1])" class="py-2 text-center text-sm text-ink-muted">{{ dayOf(word) }}</li>
+          <li v-if="startsDay(index)" class="py-2 text-center text-sm text-ink-muted">{{ dayOf(word) }}</li>
           <SharedWordBubble
             :word="word"
             :sender="word.mine ? myself : friend"
             :reader="word.mine ? friend : myself"
+            :starts-run="startsDay(index) || word.mine !== words[index - 1]?.mine"
             :saving="savingId === word.id"
             @react="(reaction) => react(word, reaction)"
             @save="save(word)"
@@ -65,6 +66,8 @@ const savingId = ref<number | null>(null);
 const myself = computed(() => me.value?.profile ?? null);
 
 const dayOf = (word: HistoryWord | undefined): string => (word ? longDate(word.createdAt) : "");
+
+const startsDay = (index: number): boolean => index === 0 || dayOf(words.value[index]) !== dayOf(words.value[index - 1]);
 
 async function toLatest(): Promise<void> {
   await nextTick();
