@@ -11,7 +11,7 @@
     :open="etymologyOpen"
     @update:open="onToggle"
   >
-    <MonsterLoader v-if="busy === 'etymology'" inline on-muted :label="t('web.ask.etymologyLoading')" />
+    <MonsterLoader v-if="busy === 'etymology'" inline :label="t('web.ask.etymologyLoading')" />
     <p v-else-if="etymology" class="whitespace-pre-line text-base">{{ etymology }}</p>
     <!-- A limit or a locked feature is said where the tap was, not at the foot of the card. -->
     <ExploreNotice v-else-if="noticeAt === 'etymology'" :notice="notice" />

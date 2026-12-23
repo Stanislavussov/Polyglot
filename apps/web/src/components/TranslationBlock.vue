@@ -20,42 +20,25 @@
 
     <template v-if="!part">
       <EquivalentNote class="mt-2" :type="translation.expressionType" :note="translation.equivalentNote" :stream="stream" />
-      <p v-if="translation.connotationWarning" class="mt-2 flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
-        <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <StreamText v-if="stream" :text="translation.connotationWarning" /><template v-else>{{ translation.connotationWarning }}</template>
-      </p>
+      <ConnotationNote class="mt-2" :note="translation.connotationWarning" :stream="stream" />
     </template>
-    <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
+    <WordList class="mt-2" :label="t('web.translate.synonyms')" :words="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
     <!-- Held while the card streams in, so the notes arriving never push the next language down. -->
-    <CardFold v-if="part === 'fold' && (folded || pending)" plain class="-mb-2 mt-2" :label="t('web.dictionary.details')" :disabled="!folded">
+    <CardFold v-if="part === 'fold' && (folded || pending)" class="-mb-2 mt-2" :label="t('web.dictionary.details')" :disabled="!folded">
       <div v-if="folded" class="space-y-3 pb-1">
         <EquivalentNote :type="translation.expressionType" :note="translation.equivalentNote" />
-        <p v-if="translation.connotationWarning" class="flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
-          <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ translation.connotationWarning }}
-        </p>
+        <ConnotationNote :note="translation.connotationWarning" />
         <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
-        <div v-if="translation.alternatives.length > 0">
-          <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
-          <ul class="flex flex-wrap gap-2">
-            <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet !bg-surface">{{ alternative }}</li>
-          </ul>
-        </div>
+        <WordList :label="t('web.translate.alternatives')" :words="translation.alternatives" />
         <ExampleList v-if="translation.examples.length > 0" :examples="translation.examples" />
       </div>
     </CardFold>
     <template v-if="!part">
       <ExampleList class="mt-3" :examples="translation.examples.slice(0, 1)" :stream="stream" />
-      <CardFold v-if="hasMore" class="mt-3" :label="t('web.dictionary.details')">
+      <CardFold v-if="hasMore" class="mt-1" :label="t('web.dictionary.details')">
         <div class="space-y-3">
           <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
-          <div v-if="translation.alternatives.length > 0">
-            <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
-            <ul class="flex flex-wrap gap-2">
-              <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet !bg-surface">
-                {{ alternative }}
-              </li>
-            </ul>
-          </div>
+          <WordList :label="t('web.translate.alternatives')" :words="translation.alternatives" />
           <ExampleList v-if="translation.examples.length > 1" :examples="translation.examples.slice(1)" />
         </div>
       </CardFold>
@@ -67,9 +50,10 @@
 <script setup lang="ts">
 import LangBadge from "./LangBadge.vue";
 import EquivalentNote from "./word/EquivalentNote.vue";
-import SynonymList from "./word/SynonymList.vue";
+import ConnotationNote from "./word/ConnotationNote.vue";
+import WordList from "./word/WordList.vue";
 import WordHeadline from "./word/WordHeadline.vue";
-import { Check, Copy, TriangleAlert } from "lucide-vue-next";
+import { Check, Copy } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";

@@ -158,23 +158,14 @@
     @apply absolute -inset-1 rounded-full content-[''];
   }
 
-  /* A word on a card (a synonym, an alternative): M3 chip corners, so a word never reads as a pill-shaped button. */
-  .word-chip {
-    @apply rounded-lg bg-primary-soft px-3 py-1 text-base text-primary-soft-fg;
+  /* A word in a line of text that opens its own search (a synonym): underlined, with a tap area stretched past the text
+     by an invisible edge. */
+  .word-link {
+    @apply relative cursor-pointer text-left underline decoration-control-line underline-offset-4 disabled:cursor-default disabled:no-underline [@media(hover:hover)]:hover:decoration-current;
   }
 
-  /* A chip that opens its own search: the same chip, with a tap area stretched to 40px by an invisible edge so the list
-     keeps its 32px rows and the places held for it while the card streams in. */
-  .word-chip-link {
-    @apply relative cursor-pointer text-left [@media(hover:hover)]:hover:underline;
-  }
-
-  .word-chip-link::after {
-    @apply absolute inset-x-0 -inset-y-1 content-[''];
-  }
-
-  .word-chip-quiet {
-    @apply rounded-lg bg-surface-muted px-3 py-1 text-base text-ink;
+  .word-link::after {
+    @apply absolute inset-x-0 -inset-y-1.5 content-[''];
   }
 
   /* A small caps heading that opens a part of a card ("About this word", "In detail"): names the part without
@@ -183,7 +174,7 @@
     @apply text-sm font-semibold uppercase tracking-wide text-ink-muted;
   }
 
-  /* The label above a word's synonyms or alternatives: quiet, so the words under it lead. */
+  /* The label above a note on a card: quiet, so the words under it lead. */
   .word-label {
     @apply mb-1.5 text-sm text-ink-muted;
   }

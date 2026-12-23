@@ -30,13 +30,13 @@
       <span class="font-semibold text-ink-muted">{{ t("web.translate.nativeMeaning") }}:</span>
       {{ meaning }}
     </p>
-    <div v-else-if="usage" class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 text-base">
+    <div v-else-if="usage" class="space-y-2 text-base">
       <h3 class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.translate.aboutSource") }}</h3>
       <p>{{ usage.explanation }}</p>
     </div>
     <CardFold
       v-if="fold.hasMore && usage"
-      class="mt-3"
+      class="mt-1"
       :label="t(fold.lead === 'meaning' ? 'web.translate.aboutSource' : 'web.translate.examples')"
       :icon="Info"
     >

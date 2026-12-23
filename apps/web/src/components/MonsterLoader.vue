@@ -1,5 +1,5 @@
 <template>
-  <!-- `inline`: a small monster beside text-shaped lines, for a paragraph loading inside a card; `onMuted`: on a tonal panel, where the plain bars vanish. -->
+  <!-- `inline`: a small monster beside text-shaped lines, for a paragraph loading inside a card. -->
   <div :class="inline ? 'flex items-start gap-3 py-1' : ['flex flex-col items-center gap-5', compact ? 'py-4' : 'py-10']">
     <svg viewBox="0 0 64 64" class="monster shrink-0 text-silhouette" :class="inline ? 'size-10' : compact ? 'size-16' : 'size-24'" fill="currentColor" aria-hidden="true">
       <path d="M16 28 L11 7 L32 21 Z" />
@@ -13,9 +13,9 @@
     <div v-if="inline" class="min-w-0 flex-1 space-y-2">
       <p v-if="label" class="text-sm font-medium text-ink-muted" role="status">{{ label }}</p>
       <div class="space-y-2" aria-hidden="true">
-        <div class="h-3.5 w-full rounded" :class="onMuted ? 'skeleton-on-muted' : 'skeleton'" />
-        <div class="h-3.5 w-11/12 rounded" :class="onMuted ? 'skeleton-on-muted' : 'skeleton'" />
-        <div class="h-3.5 w-2/3 rounded" :class="onMuted ? 'skeleton-on-muted' : 'skeleton'" />
+        <div class="skeleton h-3.5 w-full rounded" />
+        <div class="skeleton h-3.5 w-11/12 rounded" />
+        <div class="skeleton h-3.5 w-2/3 rounded" />
       </div>
     </div>
     <template v-else>
@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ label?: string; compact?: boolean; inline?: boolean; onMuted?: boolean }>();
+defineProps<{ label?: string; compact?: boolean; inline?: boolean }>();
 </script>
 
 <style scoped>
