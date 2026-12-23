@@ -2,6 +2,7 @@
 
 export type {
   AIFailover,
+  AIImage,
   AIModel,
   AIPort,
   ChatMessage,
@@ -123,6 +124,7 @@ export type {
   DictionaryConfig,
   MentorConfig,
   NotificationDefaults,
+  PhotoWordsConfig,
   PlanLimitConfig,
   QuickLookupConfig,
   SettingsPort,
@@ -412,6 +414,7 @@ export {
   MAX_VIDEO_SUGGESTIONS,
   resolveVideoSuggestion,
 } from "./modules/onboarding/video-suggestions.js";
+export * from "./modules/photo-words/index.js";
 export * from "./modules/quick-lookup/index.js";
 export * from "./modules/rate-limit/index.js";
 export * from "./modules/release-notes/index.js";

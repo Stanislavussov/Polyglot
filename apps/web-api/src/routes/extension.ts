@@ -1,14 +1,11 @@
 import {
   AICircuitOpenError,
   AITimeoutError,
-  creditEffort,
   logEvent,
   MAX_QUICK_LOOKUP_LENGTH,
   type QuickLookupOutcome,
   resolvePronounceableText,
   runQuickLookup,
-  runTranslation,
-  saveTranslationToDictionary,
   selectPronounceableLangs,
   type User,
 } from "@polyglot/core";
@@ -24,6 +21,7 @@ import {
 } from "../auth/extension-token.js";
 import type { WebServices } from "../services.js";
 import { audioAccess, languageOrder, speak } from "./card-audio.js";
+import { saveWordAsCard } from "./save-word.js";
 
 const base64url = z.string().regex(/^[\w-]{43}$/);
 const codeSchema = z.object({ challenge: base64url });
@@ -155,64 +153,9 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
     return speak(services, request.learner, reply, word.lang, word.text, "extension");
   });
 
-  // Save makes the full card the website would, once: far fewer words are saved than looked up.
-  // It is a normal translation, so it counts as one.
   app.post("/api/ext/save", perMinute(20), async (request, reply) => {
     const parsed = saveSchema.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ code: "invalid_text" });
-    const { text, sourceLang } = parsed.data;
-    const user = request.learner;
-
-    // A repeated tap, or a retry after the browser gave up waiting, must not pay for a second card.
-    const language = services.languageCache.getLang(sourceLang);
-    const kept = language && (await services.vocabularyRepository.findByOriginalAndSource(user.id, text, language.id));
-    if (kept) return { entryId: kept.id };
-
-    const outcome = await runTranslation(
-      {
-        user,
-        text,
-        channel: "extension",
-        // `once`: the word may be in a language the learner does not study, and stays out of their settings.
-        answer: { sourceLang, once: true, asWritten: true },
-      },
-      {
-        settings: services.settings,
-        users: services.userRepository,
-        translationRequests: services.translationRequestRepository,
-        ...(services.subscriptionRepository ? { subscriptions: services.subscriptionRepository } : {}),
-        templates: services.translationTemplateRepository,
-        ai: services.ai,
-        contextLookup: services.contextLookup,
-        wordLanguageSweep: services.wordLanguageSweep,
-        languageDetections: services.languageDetectionRepository,
-      },
-    );
-    if (outcome.status === "limit") {
-      return reply.status(429).send({ code: "limit", reason: outcome.reason, resetAt: outcome.resetAt.toISOString() });
-    }
-    if (outcome.status === "timeout") return reply.status(504).send({ code: "timeout" });
-    if (outcome.status !== "done" || outcome.inputType === "sentence") {
-      return reply.status(422).send({ code: "cannot_save" });
-    }
-    await creditEffort(services.momentumService, {
-      userId: user.id,
-      kind: "translate",
-      dedupeKey: `translate:${outcome.translationRequestId}`,
-    });
-    const entryId = await saveTranslationToDictionary(
-      {
-        languageCache: services.languageCache,
-        vocabulary: services.vocabularyRepository,
-        dictionaries: services.vocabularyDictionaryRepository,
-      },
-      user.id,
-      outcome.output,
-      outcome.inputType,
-      "extension",
-    );
-    if (entryId === null) return reply.status(422).send({ code: "cannot_save" });
-    await creditEffort(services.momentumService, { userId: user.id, kind: "save", dedupeKey: `save:${entryId}` });
-    return { entryId };
+    return saveWordAsCard(services, request.learner, reply, parsed.data, "extension");
   });
 }

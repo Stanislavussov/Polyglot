@@ -199,6 +199,9 @@ export function fixtures(long, ui = "en") {
     "GET /dictionary/1": entry,
     "GET /loader/translate": { emoji: ["🤔"], stages: [["Thinking…"]] },
     "POST /translate": card,
+    "POST /photo/words": { sourceLang: "de", canSave: true, words: [{ text: "Schweinebraten", translation: long ? W.tr : "жаркое" }, { text: "Forelle", translation: "форель" }, { text: "Blattsalat", translation: "салат" }] },
+    "POST /photo/lookup": { text: "Knödeln", sourceLang: "de", translation: "кнедлики" },
+    "POST /photo/save": { entryId: 1 },
     "POST /translate/etymology": { etymology: W.sentence },
     "GET /progress/goal": { nearest: long ? W.sentence : "3 more reviews today", rewards: [] },
     "GET /progress": {

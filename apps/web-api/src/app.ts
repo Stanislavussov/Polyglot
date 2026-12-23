@@ -22,6 +22,7 @@ import { meRoutes } from "./routes/me.js";
 import { mentorChatRoutes } from "./routes/mentor-chat.js";
 import { mistakeRoutes } from "./routes/mistakes.js";
 import { onboardingRoutes } from "./routes/onboarding.js";
+import { photoRoutes } from "./routes/photo.js";
 import { planRoutes } from "./routes/plan.js";
 import { progressRoutes } from "./routes/progress.js";
 import { pushRoutes } from "./routes/push.js";
@@ -125,6 +126,7 @@ export async function buildWebApiApp(
   progressRoutes(app, services);
   onboardingRoutes(app, services);
   voiceRoutes(app, services);
+  photoRoutes(app, services);
   conversationRoutes(app, services);
   lessonRoutes(app, services);
   mistakeRoutes(app, services);

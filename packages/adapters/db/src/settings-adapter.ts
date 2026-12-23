@@ -6,6 +6,7 @@ import type {
   MentorConfig,
   MotivationConfig,
   NotificationDefaults,
+  PhotoWordsConfig,
   PlanLimitConfig,
   QuickLookupConfig,
   SettingsPort,
@@ -17,6 +18,7 @@ import type {
 } from "@polyglot/core";
 import {
   DEFAULT_CONVERSATION_CONFIG,
+  DEFAULT_PHOTO_WORDS_CONFIG,
   DEFAULT_QUICK_LOOKUP_CONFIG,
   parseAIGenerationDefaults,
   parseMotivationConfig,
@@ -229,6 +231,10 @@ export const settingsAdapter: SettingsPort = {
 
   async getQuickLookupConfig(): Promise<QuickLookupConfig> {
     return getWithFallback<QuickLookupConfig>("quick_lookup", DEFAULT_QUICK_LOOKUP_CONFIG);
+  },
+
+  async getPhotoWordsConfig(): Promise<PhotoWordsConfig> {
+    return getWithFallback<PhotoWordsConfig>("photo_words", DEFAULT_PHOTO_WORDS_CONFIG);
   },
 
   async getMotivationConfig(): Promise<MotivationConfig> {

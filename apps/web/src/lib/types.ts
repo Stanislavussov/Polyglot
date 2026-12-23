@@ -424,3 +424,10 @@ export interface TranslateAnswer {
   once?: boolean;
   sense?: string;
 }
+
+/** The words worth learning on a photo; `text` is exactly as printed there. */
+export interface PhotoWordsResult {
+  sourceLang: string;
+  words: { text: string; translation: string }[];
+  canSave: boolean;
+}

@@ -21,6 +21,8 @@ export interface QuickLookupRequest {
   text: string;
   /** The `lang` of the page around the word; a hint, never trusted. */
   pageLang?: string;
+  /** Where it was asked; for the event log. */
+  channel?: "extension" | "web";
 }
 
 export interface QuickLookupDeps {
@@ -149,7 +151,7 @@ export async function runQuickLookup(request: QuickLookupRequest, deps: QuickLoo
 
     const used = await deps.translationRequests.countRequestsInWindow(user.id, "[quickLookup]", getDailyWindowStart());
     if (used >= limit) {
-      log("limit.reached", { userId: user.id, reason: "quick_lookup", channel: "extension" });
+      log("limit.reached", { userId: user.id, reason: "quick_lookup", channel: request.channel ?? "extension" });
       return { status: "limit", limit, resetAt: getDailyWindowReset() };
     }
     const model = config.modelId || (await resolveDefaultAIModel(deps.settings, user.subscriptionPlan));

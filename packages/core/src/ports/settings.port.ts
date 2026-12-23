@@ -195,6 +195,14 @@ export interface QuickLookupConfig {
   dailyByPlan: Record<string, number | null>;
 }
 
+/** Words from a photo on the website: one photo, one AI answer, counted by an allowance of its own. */
+export interface PhotoWordsConfig {
+  /** OpenRouter model id; it must accept images. Empty = the regular translate model chain. */
+  modelId: string;
+  /** Photos per day by plan name. null = the shared safety cap only; a missing plan = 0. */
+  dailyByPlan: Record<string, number | null>;
+}
+
 export interface SettingsPort {
   getPlanLimits(): Promise<PlanLimitConfig[]>;
   getPlanLimit(plan: SubscriptionPlan): Promise<PlanLimitConfig | null>;
@@ -220,5 +228,6 @@ export interface SettingsPort {
   getMentorConfig(): Promise<MentorConfig>;
   getConversationConfig(): Promise<ConversationConfig>;
   getQuickLookupConfig(): Promise<QuickLookupConfig>;
+  getPhotoWordsConfig(): Promise<PhotoWordsConfig>;
   getMotivationConfig(): Promise<MotivationConfig>;
 }

@@ -55,6 +55,7 @@ retention is the control bounding it — check it before widening what is logged
 | Momentum | `momentum.effort_recorded` (debug), `.record_failed`, `.mature_word`, `.band_changed`, `.praise_shown`, `.recovery_shown`, `.progress_opened`, `.weekly_line_shown`, `.backfill_finished`, `.recompute_failed` |
 | Progress | `progress.month_closed`, `.reward_granted` (`cycle`, `plan`, `action`), `.reward_deferred` (once per user-cycle), `.close_finished`, `.close_failed` |
 | Voice | `voice.transcribed`, `.transcribe_failed`, `.transcribe_empty`, `.too_long` |
+| Words from a photo | `photo_words.completed`, `photo_words.failed` |
 | TTS | `card.tts_played`, `.tts_failed` |
 | Errors | `bot.error`, `bot.error_handler_failed` |
 

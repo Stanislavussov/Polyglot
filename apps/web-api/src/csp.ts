@@ -3,7 +3,12 @@
 export function contentSecurityPolicy(scriptHashes: string[]): string {
   return [
     "default-src 'self'",
-    ["script-src 'self' https://telegram.org https://accounts.google.com/gsi/client", ...scriptHashes].join(" "),
+    // 'wasm-unsafe-eval' lets the text reader of "words from a photo" (public/ocr) compile its WebAssembly;
+    // unlike 'unsafe-eval' it opens nothing for JavaScript.
+    [
+      "script-src 'self' 'wasm-unsafe-eval' https://telegram.org https://accounts.google.com/gsi/client",
+      ...scriptHashes,
+    ].join(" "),
     "frame-src https://oauth.telegram.org https://accounts.google.com/gsi/",
     "img-src 'self' data: https://t.me https://*.telegram.org",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
