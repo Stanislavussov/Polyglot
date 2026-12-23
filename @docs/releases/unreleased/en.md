@@ -238,3 +238,4 @@
 - Plan prices are now in euros — pay with any card, and your bank converts the amount for you.
 - You can turn off the monthly renewal of your plan on the Plans page — it keeps working until the end of the month you paid for.
 - The website is in beta testing, and your ideas shape it: suggest an improvement right from the sign-in page.
+- On a computer, the side menu now stands out from the page, so it is easier to find your way around.

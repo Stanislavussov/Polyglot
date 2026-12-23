@@ -28,7 +28,7 @@ export function applyThemeChoice(choice: ThemeChoice): void {
   else delete root.dataset.theme;
   // The installed app's title bar was coloured once on load (BaseLayout); it follows the new theme too.
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (meta) meta.content = getComputedStyle(root).getPropertyValue("--color-sidebar").trim();
+  if (meta) meta.content = getComputedStyle(root).getPropertyValue("--color-canvas").trim();
   try {
     if (choice === "system") localStorage.removeItem(THEME_STORAGE_KEY);
     else localStorage.setItem(THEME_STORAGE_KEY, choice);

@@ -60,6 +60,13 @@ describe("theme tokens", () => {
     expect(colours(tokens.system)).toEqual(colours(tokens.dark));
   });
 
+  it("sets the desktop menu apart from the page, and its hover apart from the menu", () => {
+    for (const theme of [tokens.light, tokens.dark]) {
+      expect(theme["--color-sidebar"]).not.toBe(theme["--color-canvas"]);
+      expect(theme["--color-sidebar-hover"]).not.toBe(theme["--color-sidebar"]);
+    }
+  });
+
   it("keeps hex colour literals out of every file except tokens.css", () => {
     const offenders = sourceFiles(SRC_DIR)
       .filter((path) => path !== TOKENS_PATH)
@@ -73,7 +80,7 @@ describe("theme tokens", () => {
       string,
       string
     >;
-    expect(manifest.theme_color).toBe(tokens.light["--color-sidebar"]);
+    expect(manifest.theme_color).toBe(tokens.light["--color-canvas"]);
     expect(manifest.background_color).toBe(tokens.light["--color-canvas"]);
   });
 });
