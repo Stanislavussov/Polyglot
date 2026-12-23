@@ -169,7 +169,11 @@ export function createServicesStub(overrides: Partial<ServiceContainer> = {}): S
     languageDetectionRepository: autoMockObject<ServiceContainer["languageDetectionRepository"]>(),
     // Not an `autoMockObject`: `trackProductEvent` chains `.catch` on the returned
     // promise, and a bare `vi.fn()` returning `undefined` would throw there.
-    productEventRepository: { record: vi.fn().mockResolvedValue(undefined) },
+    productEventRepository: {
+      record: vi.fn().mockResolvedValue(undefined),
+      countForUser: vi.fn().mockResolvedValue(0),
+    },
+    promoRepository: autoMockObject<ServiceContainer["promoRepository"]>(),
     requestTimingRepository: autoMockObject<ServiceContainer["requestTimingRepository"]>(),
     reportedIssueRepository: autoMockObject<ServiceContainer["reportedIssueRepository"]>(),
     languageCache: autoMockObject<ServiceContainer["languageCache"]>(),

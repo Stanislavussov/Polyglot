@@ -19,6 +19,7 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { langCode } from "./lang-code.js";
+import { countFeatureUse } from "./learn-shared.js";
 
 /** "off" = the admin turned TTS off; "locked" = the plan does not include it (the bot's 💎 badge). */
 export type AudioAccess = FeatureState;
@@ -105,6 +106,7 @@ export async function speak(
     }
   }
   remember(key, bytes);
+  countFeatureUse(services, user, FEATURE_KEYS.pronunciation);
   logEvent("card.tts_played", { lang, cached, chars: text.length, channel });
   return reply
     .header("content-type", "audio/mpeg")

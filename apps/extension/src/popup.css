@@ -20,7 +20,7 @@ label {
   font-size: 15px;
   font-weight: 600;
 }
-input {
+input[type="text"] {
   width: 100%;
   min-height: 48px;
   padding: 8px 14px;
@@ -33,8 +33,14 @@ input {
 form + .body:not(:empty) {
   margin-top: 16px;
 }
-.quiet {
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: 12px;
+}
+.quiet {
   padding-inline: 0;
   border: 0;
   background: transparent;
@@ -52,4 +58,120 @@ form + .body:not(:empty) {
 }
 .unsaved button {
   margin-top: 12px;
+}
+.history {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.history summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.history summary::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-inline: 4px 12px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.history[open] summary::before {
+  transform: rotate(45deg);
+}
+summary:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+/* The window grows with its content: a long history must not carry the buttons under it out of reach. */
+.history ul {
+  max-height: 264px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.history li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  margin: 0;
+  padding: 4px 0 10px;
+}
+.history li + li {
+  border-top: 1px solid var(--line);
+}
+.again {
+  display: block;
+  width: 100%;
+  padding: 8px 4px 0;
+  border: 0;
+  background: transparent;
+  font-weight: 400;
+  text-align: start;
+}
+.again strong {
+  margin-inline-end: 8px;
+  font-size: 17px;
+}
+.again span,
+.panel .place {
+  color: var(--ink-muted);
+}
+.panel .place {
+  padding-inline: 4px;
+  font-size: 13px;
+}
+.place a {
+  color: var(--primary-text);
+}
+.history .close {
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+}
+.account {
+  margin-bottom: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.account label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.account input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.panel .account p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+}
+.account a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--primary-text);
+  font-size: 15px;
+}
+.problem:empty,
+.history .quiet[hidden],
+.account a[hidden] {
+  display: none;
+}
+.panel .problem {
+  margin: 0 0 8px;
+  font-size: 15px;
 }

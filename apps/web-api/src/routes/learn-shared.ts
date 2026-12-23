@@ -3,6 +3,7 @@ import {
   buildQuotaPorts,
   checkAiQuota,
   defaultFeatureAccess,
+  errorFields,
   type FeatureKey,
   isSupported,
   logEvent,
@@ -43,6 +44,13 @@ export async function meterCredits(
 export async function hasFeature(services: WebServices, user: User, feature: FeatureKey): Promise<boolean> {
   const access = services.featureAccess ?? defaultFeatureAccess;
   return (await access.checkFeatureAccess(user, feature)).hasAccess;
+}
+
+/** The bot counts every paid action it opens; the website and the extension count into the same journal. */
+export function countFeatureUse(services: WebServices, user: User, feature: FeatureKey): void {
+  services.productEventRepository
+    .record({ userId: user.id, event: "feature.used", context: feature, plan: user.subscriptionPlan })
+    .catch((err: unknown) => logEvent("product_event.record_failed", { feature, ...errorFields(err) }, "warn"));
 }
 
 export function featureLocked(reply: FastifyReply, feature: FeatureKey) {

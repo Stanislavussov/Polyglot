@@ -26,9 +26,11 @@
   box-sizing: border-box;
 }
 .panel p,
+.panel h2,
 .panel ul {
   margin: 0;
   padding: 0;
+  font-weight: inherit;
   list-style: none;
 }
 .body > * + * {
@@ -45,9 +47,9 @@
   font-weight: 700;
   line-height: 1.25;
 }
-/* Room for the close button; ".panel" is needed to win over the reset above. */
+/* Room for the settings and close buttons; ".panel" is needed to win over the reset above. */
 .panel .headword {
-  padding-inline-end: 44px;
+  padding-inline-end: 84px;
 }
 /* The speaker stands right after the last letter, on whichever line that is. The text keeps the room
    for it and the speaker itself takes none, so it can never wrap onto a line of its own. */
@@ -141,6 +143,93 @@ a.secondary {
   color: var(--ink);
   cursor: default;
 }
+/* The way to the card's settings: there for who looks for it, quieter than anything about the word. */
+.gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--ink-muted);
+}
+.gear:hover {
+  color: var(--ink);
+}
+.gear svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.actions .more {
+  flex: none;
+  width: 44px;
+  padding: 0;
+  border-width: 1px;
+}
+/* The state is in aria-expanded and in the menu under it; the colour only follows. */
+.more[aria-expanded="true"] {
+  border-color: var(--primary-text);
+  color: var(--primary-text);
+}
+.more svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.menu > .open-panel {
+  margin-top: 12px;
+}
+.close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chips button {
+  border-width: 1px;
+  padding: 8px 14px;
+}
+/* Said by the button's state and the text under it; the darker edge only follows. */
+.chips button[aria-expanded="true"] {
+  border-color: var(--primary-text);
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.detail > * + * {
+  margin-top: 8px;
+}
+.detail a.source {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  font-size: 15px;
+  color: var(--primary-text);
+}
+.open-panel:empty {
+  display: none;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {

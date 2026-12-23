@@ -184,6 +184,13 @@ export async function checkDailyCeiling(
   return ceilingDecision(usedCredits, requestedCredits, planConfig?.dailyCreditCeiling);
 }
 
+function smallestMentorAllowance(plans: readonly PlanLimitConfig[]): number {
+  const sold = plans.flatMap(({ isActive, mentorDailyLimit }) =>
+    isActive && mentorDailyLimit ? [mentorDailyLimit] : [],
+  );
+  return sold.length > 0 ? Math.min(...sold) : 0;
+}
+
 /**
  * Per-plan cap on mentor turns per UTC day, on top of the credit meter: the mentor
  * model is priced above the translate default, so the unmetered Plus plan still
@@ -198,7 +205,10 @@ export async function checkMentorDailyQuota(
   if (isUnlimitedRole(user.audienceGroup)) return { ok: true };
   // `?? null`: a legacy fallback table predating the column reads as "no cap",
   // never as "cap of undefined" (which would refuse every turn).
-  const limit = (await resolvePlanLimit(ports.settings, user.subscriptionPlan)).mentorDailyLimit ?? null;
+  const own = (await resolvePlanLimit(ports.settings, user.subscriptionPlan)).mentorDailyLimit ?? null;
+  // 0 means the plan is sold without the mentor. Every caller has checked the feature first, so whoever
+  // gets here had it opened personally: they get the allowance of the plans that do include it.
+  const limit = own === 0 ? smallestMentorAllowance(await ports.settings.getPlanLimits()) : own;
   if (limit === null) return { ok: true };
   const used = await ports.translationRequests.countRequestsInWindow(user.id, "[mentor]", getDailyWindowStart());
   return used < limit ? { ok: true } : { ok: false, limit };

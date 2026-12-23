@@ -18,7 +18,7 @@ import {
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { featureLocked, hasFeature, learnerSettings, meterCredits } from "./learn-shared.js";
+import { countFeatureUse, featureLocked, hasFeature, learnerSettings, meterCredits } from "./learn-shared.js";
 
 export const mentorHistorySchema = z
   .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(8_000) }))
@@ -49,6 +49,7 @@ export async function answerMentorTurn(
   }
   const creditCost = await meterCredits(services, user, reply, "mentor");
   if (creditCost === null) return null;
+  countFeatureUse(services, user, FEATURE_KEYS.mentor);
 
   const { settings, lang } = await learnerSettings(services, user);
   const setup = await resolveMentorSetup(services, user, settings, lang);

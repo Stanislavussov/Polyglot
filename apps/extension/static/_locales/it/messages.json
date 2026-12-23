@@ -87,5 +87,64 @@
   },
   "errSpeech": {
     "message": "Impossibile riprodurre la parola. Riprova."
+  },
+  "sectionTranslation": {
+    "message": "Traduzione"
+  },
+  "sectionMeaning": {
+    "message": "Significato"
+  },
+  "sectionAbout": {
+    "message": "Che cos'è?"
+  },
+  "sectionEtymology": {
+    "message": "Etimologia"
+  },
+  "sectionSynonyms": {
+    "message": "Sinonimi"
+  },
+  "sectionExamples": {
+    "message": "Esempi"
+  },
+  "sectionUsage": {
+    "message": "Come si usa"
+  },
+  "cardSettings": {
+    "message": "Configura la scheda"
+  },
+  "sectionLoading": {
+    "message": "Sto cercando…"
+  },
+  "errSectionLocked": {
+    "message": "È incluso nei piani Plus e Pro."
+  },
+  "errNoDetail": {
+    "message": "Non è stato trovato nulla su questa parola."
+  },
+  "more": {
+    "message": "Altro"
+  },
+  "history": {
+    "message": "Cronologia"
+  },
+  "historyClear": {
+    "message": "Cancella cronologia"
+  },
+  "historyKeep": {
+    "message": "Conserva anche nel mio account"
+  },
+  "historyKeepHint": {
+    "message": "Le nuove parole, con la frase e l’indirizzo della pagina, saranno salvate anche nel tuo account Polyglot. Quelle delle finestre private non vengono mai salvate. Se ne elimini una qui, sparisce anche lì."
+  },
+  "historyOpen": {
+    "message": "Vedi nel mio account"
+  },
+  "historyRemove": {
+    "message": "Rimuovi «$TEXT$» dalla cronologia",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
   }
 }

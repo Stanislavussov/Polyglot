@@ -19,6 +19,7 @@ import type { NotificationTemplateRepository } from "./notification-template.rep
 import type { OnboardingDemoCardRepository } from "./onboarding-demo-card.repository.js";
 import type { PaymentPort } from "./payment.port.js";
 import type { ProductEventRepository } from "./product-event.repository.js";
+import type { PromoRepository } from "./promo.repository.js";
 import type { ReportedIssueRepository } from "./reported-issue.repository.js";
 import type { RequestTimingRepository } from "./request-timing.repository.js";
 import type { SettingsPort } from "./settings.port.js";
@@ -79,6 +80,8 @@ export interface ServiceContainer {
   /** Single-word language sweep used by single-word detection. */
   wordLanguageSweep: FindWordLanguagesFn;
   featureAccess?: FeatureAccessPort;
+  /** Promo codes and the features they (or an admin) opened for one person. */
+  promoRepository: PromoRepository;
   /** Always populated by the composition root (`container.ts`) — not gated behind a feature flag. */
   videoVocabularyRepository: VideoVocabularyRepository;
   /** Curated word-picker angles authored in the admin panel. */

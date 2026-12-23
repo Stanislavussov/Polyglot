@@ -1,9 +1,18 @@
+export { MAX_CONTEXT_LENGTH } from "./lookup-context.js";
+export {
+  arrangeLookupSections,
+  DETAIL_SECTIONS,
+  LOOKUP_SECTION_MODES,
+  LOOKUP_SECTIONS,
+  type LookupSection,
+  SECTION_FEATURES,
+} from "./lookup-sections.js";
+export { type QuickDetailDeps, type QuickDetailOutcome, runQuickDetail } from "./quick-detail.service.js";
 export {
   cleanSelection,
   type QuickLookupDeps,
   type QuickLookupOutcome,
   type QuickLookupRequest,
-  quickLookupLimit,
   runQuickLookup,
 } from "./quick-lookup.service.js";
 export {

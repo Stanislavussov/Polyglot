@@ -337,6 +337,9 @@ importers:
       '@polyglot/adapter-payments':
         specifier: workspace:*
         version: link:../../packages/adapters/payments
+      '@polyglot/adapter-wikipedia':
+        specifier: workspace:*
+        version: link:../../packages/adapters/wikipedia
       '@polyglot/adapter-youtube':
         specifier: workspace:*
         version: link:../../packages/adapters/youtube
@@ -422,6 +425,12 @@ importers:
         version: 3.0.11
 
   packages/adapters/payments:
+    dependencies:
+      '@polyglot/core':
+        specifier: workspace:*
+        version: link:../../core
+
+  packages/adapters/wikipedia:
     dependencies:
       '@polyglot/core':
         specifier: workspace:*

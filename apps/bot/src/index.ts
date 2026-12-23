@@ -18,6 +18,7 @@ import { runPendingAnnouncements } from "./release-announcement.wiring.js";
 import { stopTelemetryRetention, wireTelemetryRetention } from "./retention.wiring.js";
 import { createPostgresSessionStorage } from "./session-storage.js";
 import { createGracefulShutdown } from "./shutdown.js";
+import { stopGrantEnding, wireGrantEnding } from "./subscriptions/grant-ending.wiring.js";
 import { stopTrialLifecycle, wireTrialLifecycle } from "./subscriptions/trial-lifecycle.wiring.js";
 import { linkableWebOrigin } from "./utils/web-app-origin.js";
 
@@ -62,6 +63,7 @@ function setupGracefulShutdown(): void {
       { name: "telemetryRetention", run: () => stopTelemetryRetention() },
       { name: "activationNudge", run: () => stopActivationNudge() },
       { name: "trialLifecycle", run: () => stopTrialLifecycle() },
+      { name: "grantEnding", run: () => stopGrantEnding() },
       { name: "progressClose", run: () => stopProgressClose() },
       { name: "aiCreditPoll", run: () => stopAiCreditPoll() },
       {
@@ -111,6 +113,7 @@ async function main(): Promise<void> {
   wireTelemetryRetention();
   wireActivationNudge(bot.api);
   wireTrialLifecycle(bot.api);
+  wireGrantEnding(bot.api, services);
   wireProgressClose(services.progressService);
   wireAiCreditPoll();
   // Startup has just read the database, so whatever queued up during the deploy goes out now.

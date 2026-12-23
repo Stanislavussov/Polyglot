@@ -15,6 +15,7 @@ import {
 import { handleBotError } from "./bot-error-handler.js";
 import { changesCommand } from "./commands/changes.js";
 import { setBotCommands } from "./commands/commands.js";
+import { promoCommand } from "./commands/promo.js";
 import { startCommand } from "./commands/start.js";
 import { createContainer } from "./container.js";
 import { authMiddleware } from "./middlewares/auth.js";
@@ -431,6 +432,7 @@ export function createPolyglotBot(options: CreatePolyglotBotOptions): Bot<BotCon
   // Typable but deliberately absent from the Telegram command menu (Task 81, O2):
   // the screen's entry point is the 📈 button on the two done-keyboards.
   onCommand("progress", handleProgressCommand);
+  onCommand("promo", promoCommand);
   onCommand("report", async (ctx) => {
     await ctx.conversation.enter("handleReportIssue");
   });
