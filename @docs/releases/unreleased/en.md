@@ -239,3 +239,4 @@
 - You can turn off the monthly renewal of your plan on the Plans page — it keeps working until the end of the month you paid for.
 - The website is in beta testing, and your ideas shape it: suggest an improvement right from the sign-in page.
 - On the website, the review card now stays put while the page loads, and the reminder about your mistakes sits below it.
+- Word cards are calmer: a tip on how a word sounds is now a quiet line under it instead of a yellow warning.

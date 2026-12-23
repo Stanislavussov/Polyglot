@@ -92,7 +92,7 @@ an icon and a label always come with it.
 
 | Class | Size | Use |
 |---|---|---|
-| `text-sm` | 15px | captions, buttons, badges, helper and meta text, every notice in a tinted box (limits, errors, warnings, connotation) |
+| `text-sm` | 15px | captions, buttons, badges, helper and meta text, every notice in a tinted box (limits, errors, warnings), a word's connotation note |
 | `text-base` | 17px | all body text: examples, notes, explanations, etymology, chat turns (the `body` default) |
 | `text-xl` | 20px | translation words, block titles |
 | `text-2xl` | 24px | big numbers, section headings |
@@ -189,6 +189,7 @@ What a card offers beyond the word (etymology, the mentor, clarify) is `useWordE
 above the other languages. Everything that expands on a card is a `CardFold`: a full-width row
 with its name on the left and a chevron on the right, on its own tonal panel, or `plain` inside a panel that is already there.
 The name says what is inside ("About this word", "Etymology", "Details"), never "Show more". Never a `<details>` styled in place.
+How a word lands (`ConnotationNote`) is a muted line with a small amber icon, never a warning box: it is advice, not an alarm.
 
 ```vue
 <WordCard as="li">
