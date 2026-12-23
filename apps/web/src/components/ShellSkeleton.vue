@@ -25,8 +25,6 @@
     </header>
 
     <main class="min-w-0 flex-1" :aria-hidden="placeholder ? undefined : 'true'">
-      <!-- The app's goal bar, shown before first paint by BaseLayout's inline script when one is remembered. -->
-      <GoalBar text="" hidden data-early-goal aria-hidden="true" />
       <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:px-8 md:py-10">
         <!-- Same line as the page's own title; the inline script in BaseLayout fills it before the app loads. -->
         <h1 :class="placeholder ? 'sr-only' : 'page-title'" data-early-title>{{ title || "\u00a0" }}</h1>
@@ -89,7 +87,6 @@ import { onMounted } from "vue";
 import MonsterMark from "./MonsterMark.vue";
 import { EARLY_INPUT_ID, earlyFocused, earlyText, rememberedTitle } from "../lib/early-input";
 import MonsterLoader from "./MonsterLoader.vue";
-import GoalBar from "./GoalBar.vue";
 
 // Rendered as static HTML by Astro before the app's JS loads, so it cannot rely on the
 // loaded interface language: the caller passes the label in.

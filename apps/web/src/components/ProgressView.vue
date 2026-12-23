@@ -28,80 +28,14 @@
         {{ gift }}
       </p>
 
-      <!-- What was learned: every saved word on one stage, so one session already moves something. -->
-      <article v-if="m.words > 0" class="card mt-6" aria-labelledby="progress-stages">
-        <h2 id="progress-stages" class="section-label">{{ t("web.progress.stages") }}</h2>
-        <div class="mt-4 flex h-3 overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
-          <span v-for="stage in STAGES" :key="stage" :class="['h-full', STAGE_TONE[stage]]" :style="{ width: `${(m.stages[stage] / m.words) * 100}%` }" />
-        </div>
-        <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 md:grid-cols-4">
-          <li v-for="stage in STAGES" :key="stage" class="flex min-w-0 gap-3">
-            <span :class="['mt-2 size-3 shrink-0 rounded-full', STAGE_TONE[stage]]" aria-hidden="true" />
-            <span class="min-w-0">
-              <span class="block text-2xl font-bold tracking-tight">{{ m.stages[stage] }}</span>
-              <span class="block hyphens-auto text-base font-semibold">{{ t(`web.progress.stage.${stage}`) }}</span>
-              <span class="block hyphens-auto text-sm text-ink-muted">{{ t(`web.progress.stageHint.${stage}`) }}</span>
-            </span>
-          </li>
-        </ul>
-      </article>
-
-      <!-- Rhythm: where the learner stands on the four momentum steps. -->
-      <article class="card mt-4">
-        <div class="flex items-baseline justify-between gap-3">
-          <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.progress.rhythm") }}</h2>
-          <span class="text-xl font-bold text-primary">{{ t(`web.progress.band.${m.band}`) }}</span>
-        </div>
-        <ol class="mt-4 grid grid-cols-4 gap-2">
-          <li v-for="(band, index) in BANDS" :key="band" class="min-w-0">
-            <span :class="['block h-2.5 rounded-full transition-colors', index <= bandIndex ? 'bg-primary' : 'bg-surface-muted']" />
-            <span :class="['mt-2 block hyphens-auto break-words text-sm', index === bandIndex ? 'font-semibold text-ink' : 'text-ink-muted']">
-              {{ t(`web.progress.band.${band}`) }}
-            </span>
-          </li>
-        </ol>
-      </article>
-
-      <!-- The page's main answer: what is going well and what to do next. -->
-      <div class="mt-4 grid gap-4 md:grid-cols-2">
-        <article class="card">
-          <h2 class="flex items-center gap-2 text-base font-semibold">
-            <span class="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true" />{{ t("web.progress.good") }}
-          </h2>
-          <ul v-if="insights.good.length > 0" class="mt-3 space-y-2.5">
-            <li v-for="item in insights.good" :key="item.key" class="flex gap-3 text-base">
-              <svg class="mt-0.5 h-5 w-5 shrink-0 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-                <path d="m5 12.5 4.5 4.5L19 7.5" />
-              </svg>
-              {{ t(`web.progress.insight.${item.key}`, item.params) }}
-            </li>
-          </ul>
-          <p v-else class="mt-3 text-base text-ink-muted">{{ data.phrase }}</p>
-        </article>
-        <article class="card">
-          <h2 class="flex items-center gap-2 text-base font-semibold">
-            <span class="h-2.5 w-2.5 rounded-full bg-warning-fg" aria-hidden="true" />{{ t("web.progress.improve") }}
-          </h2>
-          <ul v-if="insights.improve.length > 0" class="mt-3 space-y-2">
-            <li v-for="item in insights.improve" :key="item.key">
-              <a
-                v-if="ACTION[item.key]"
-                :href="ACTION[item.key]"
-                class="flex items-center gap-3 rounded-lg bg-warning-soft px-3 py-2 text-base text-warning-fg hover:brightness-95"
-              >
-                <span class="flex-1">{{ t(`web.progress.insight.${item.key}`, item.params) }}</span>
-                <span aria-hidden="true">→</span>
-              </a>
-              <p v-else class="rounded-lg bg-warning-soft px-3 py-2 text-base text-warning-fg">{{ t(`web.progress.insight.${item.key}`, item.params) }}</p>
-            </li>
-          </ul>
-          <p v-else class="mt-3 text-base text-ink-muted">{{ t("web.progress.allGood") }}</p>
-        </article>
+      <!-- Nothing saved yet: one way forward instead of empty charts. -->
+      <div v-if="m.words === 0" class="card mt-6 space-y-4">
+        <p class="text-base text-ink-muted">{{ t("web.review.empty") }}</p>
+        <a class="btn-primary" href="/translate/">{{ t("web.review.emptyAction") }}</a>
       </div>
-
-      <div v-if="m.words > 0" :class="['mt-4 grid gap-4', ladder && 'lg:grid-cols-[1fr_1.4fr]']">
+      <template v-else>
         <!-- Today: one ring, one number, one button. -->
-        <article class="card flex flex-wrap items-center gap-5">
+        <article class="card mt-6 flex flex-wrap items-center gap-5">
           <div class="relative h-24 w-24 shrink-0">
             <svg class="h-full w-full -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
               <circle cx="18" cy="18" r="15.5" fill="none" stroke-width="3.5" class="stroke-surface-muted" />
@@ -121,59 +55,130 @@
           </div>
         </article>
 
-        <!-- Path to the gift: counted months as stations, the gift at the end. -->
-        <article v-if="ladder" class="card">
-          <div class="flex items-baseline justify-between gap-3">
-            <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.progress.path") }}</h2>
-            <span class="text-sm text-ink-muted">{{ t("web.progress.pathMonths", { count: ladder.cycleMonths, total: ladder.monthsForReward }) }}</span>
+        <!-- What was learned: every saved word on one stage, so one session already moves something. -->
+        <article class="card mt-4" aria-labelledby="progress-stages">
+          <h2 id="progress-stages" class="section-label">{{ t("web.progress.stages") }}</h2>
+          <div class="mt-4 flex h-3 overflow-hidden rounded-full bg-surface-muted" aria-hidden="true">
+            <span v-for="stage in STAGES" :key="stage" :class="['h-full', STAGE_TONE[stage]]" :style="{ width: `${(m.stages[stage] / m.words) * 100}%` }" />
           </div>
-          <ol class="mt-4 flex items-center">
-            <template v-for="station in ladder.monthsForReward" :key="station">
-              <li
-                :class="[
-                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
-                  station <= ladder.cycleMonths ? 'bg-primary text-primary-fg' : station === ladder.cycleMonths + 1 ? 'border border-primary text-primary' : 'bg-surface-muted text-ink-muted',
-                ]"
-              >{{ station }}</li>
-              <span :class="['h-1 min-w-2 flex-1', station <= ladder.cycleMonths ? 'bg-primary' : 'bg-surface-muted']" aria-hidden="true" />
-            </template>
-            <!-- The gift is only promised where the ladder would grant it: Free and trial cycles earn none. -->
-            <li class="flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-accent-fg">
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <rect x="3" y="8" width="18" height="13" rx="2" /><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8Zm0 0c2-4 6-4 6-1.5S15 8 12 8Z" />
-              </svg>
-              <template v-if="ladder.gift">{{ t("web.progress.pathGift", { days: ladder.gift.days, plan: PLAN_NAME[ladder.gift.plan] }) }}</template>
+          <ul class="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 md:grid-cols-4">
+            <li v-for="stage in STAGES" :key="stage" class="flex min-w-0 gap-3">
+              <span :class="['mt-2 size-3 shrink-0 rounded-full', STAGE_TONE[stage]]" aria-hidden="true" />
+              <span class="min-w-0">
+                <span class="block text-2xl font-bold tracking-tight">{{ m.stages[stage] }}</span>
+                <span class="block hyphens-auto text-base font-semibold">{{ t(`web.progress.stage.${stage}`) }}</span>
+                <span class="block hyphens-auto text-sm text-ink-muted">{{ t(`web.progress.stageHint.${stage}`) }}</span>
+              </span>
             </li>
-          </ol>
-          <!-- Its own line: the explanation runs long in some languages and would push the path off the card. -->
-          <p v-if="!ladder.gift" class="mt-3 text-sm">
-            <a href="/plan/" class="text-primary underline">{{ t("web.progress.pathGiftLocked") }}</a>
-          </p>
+          </ul>
+        </article>
 
-          <h3 class="mt-5 text-sm font-semibold">{{ ladder.month.counted ? t("web.progress.monthCounted") : t("web.progress.thisMonth") }}</h3>
-          <dl class="mt-2 space-y-3">
-            <div v-for="bar in monthBars" :key="bar.label">
-              <div class="flex justify-between text-sm">
-                <dt class="text-ink-muted">{{ bar.label }}</dt>
-                <dd class="font-semibold">{{ bar.value }} / {{ bar.target }}</dd>
+        <!-- Two answers up front, today and the words; the rest waits for whoever wants the detail. -->
+        <CardFold class="mt-4" plain :label="t('web.dictionary.details')">
+          <!-- Rhythm: where the learner stands on the four momentum steps. -->
+          <article class="card mt-4">
+            <div class="flex items-baseline justify-between gap-3">
+              <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.progress.rhythm") }}</h2>
+              <span class="text-xl font-bold text-primary">{{ t(`web.progress.band.${m.band}`) }}</span>
+            </div>
+            <ol class="mt-4 grid grid-cols-4 gap-2">
+              <li v-for="(band, index) in BANDS" :key="band" class="min-w-0">
+                <span :class="['block h-2.5 rounded-full transition-colors', index <= bandIndex ? 'bg-primary' : 'bg-surface-muted']" />
+                <span :class="['mt-2 block hyphens-auto break-words text-sm', index === bandIndex ? 'font-semibold text-ink' : 'text-ink-muted']">
+                  {{ t(`web.progress.band.${band}`) }}
+                </span>
+              </li>
+            </ol>
+          </article>
+
+          <!-- What is going well and what to do next. -->
+          <div class="mt-4 grid gap-4 md:grid-cols-2">
+            <article class="card">
+              <h2 class="flex items-center gap-2 text-base font-semibold">
+                <span class="h-2.5 w-2.5 rounded-full bg-primary" aria-hidden="true" />{{ t("web.progress.good") }}
+              </h2>
+              <ul v-if="insights.good.length > 0" class="mt-3 space-y-2.5">
+                <li v-for="item in insights.good" :key="item.key" class="flex gap-3 text-base">
+                  <svg class="mt-0.5 h-5 w-5 shrink-0 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <path d="m5 12.5 4.5 4.5L19 7.5" />
+                  </svg>
+                  {{ t(`web.progress.insight.${item.key}`, item.params) }}
+                </li>
+              </ul>
+              <p v-else class="mt-3 text-base text-ink-muted">{{ data.phrase }}</p>
+            </article>
+            <article class="card">
+              <h2 class="flex items-center gap-2 text-base font-semibold">
+                <span class="h-2.5 w-2.5 rounded-full bg-warning-fg" aria-hidden="true" />{{ t("web.progress.improve") }}
+              </h2>
+              <ul v-if="insights.improve.length > 0" class="mt-3 space-y-2">
+                <li v-for="item in insights.improve" :key="item.key">
+                  <a
+                    v-if="ACTION[item.key]"
+                    :href="ACTION[item.key]"
+                    class="flex items-center gap-3 rounded-lg bg-warning-soft px-3 py-2 text-base text-warning-fg hover:brightness-95"
+                  >
+                    <span class="flex-1">{{ t(`web.progress.insight.${item.key}`, item.params) }}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                  <p v-else class="rounded-lg bg-warning-soft px-3 py-2 text-base text-warning-fg">{{ t(`web.progress.insight.${item.key}`, item.params) }}</p>
+                </li>
+              </ul>
+              <p v-else class="mt-3 text-base text-ink-muted">{{ t("web.progress.allGood") }}</p>
+            </article>
+          </div>
+
+          <!-- Path to the gift: counted months as stations, the gift at the end. -->
+          <article v-if="ladder" class="card mt-4">
+            <div class="flex items-baseline justify-between gap-3">
+              <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.progress.path") }}</h2>
+              <span class="text-sm text-ink-muted">{{ t("web.progress.pathMonths", { count: ladder.cycleMonths, total: ladder.monthsForReward }) }}</span>
+            </div>
+            <ol class="mt-4 flex items-center">
+              <template v-for="station in ladder.monthsForReward" :key="station">
+                <li
+                  :class="[
+                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
+                    station <= ladder.cycleMonths ? 'bg-primary text-primary-fg' : station === ladder.cycleMonths + 1 ? 'border border-primary text-primary' : 'bg-surface-muted text-ink-muted',
+                  ]"
+                >{{ station }}</li>
+                <span :class="['h-1 min-w-2 flex-1', station <= ladder.cycleMonths ? 'bg-primary' : 'bg-surface-muted']" aria-hidden="true" />
+              </template>
+              <!-- The gift is only promised where the ladder would grant it: Free and trial cycles earn none. -->
+              <li class="flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-accent-fg">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="8" width="18" height="13" rx="2" /><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8Zm0 0c2-4 6-4 6-1.5S15 8 12 8Z" />
+                </svg>
+                <template v-if="ladder.gift">{{ t("web.progress.pathGift", { days: ladder.gift.days, plan: PLAN_NAME[ladder.gift.plan] }) }}</template>
+              </li>
+            </ol>
+            <!-- Its own line: the explanation runs long in some languages and would push the path off the card. -->
+            <p v-if="!ladder.gift" class="mt-3 text-sm">
+              <a href="/plan/" class="text-primary underline">{{ t("web.progress.pathGiftLocked") }}</a>
+            </p>
+
+            <h3 class="mt-5 text-sm font-semibold">{{ ladder.month.counted ? t("web.progress.monthCounted") : t("web.progress.thisMonth") }}</h3>
+            <dl class="mt-2 space-y-3">
+              <div v-for="bar in monthBars" :key="bar.label">
+                <div class="flex justify-between text-sm">
+                  <dt class="text-ink-muted">{{ bar.label }}</dt>
+                  <dd class="font-semibold">{{ bar.value }} / {{ bar.target }}</dd>
+                </div>
+                <div class="mt-1 h-2 overflow-hidden rounded-full bg-surface-muted">
+                  <div :class="['h-full rounded-full transition-all', bar.ok ? 'bg-primary' : 'bg-warning-fg']" :style="{ width: `${bar.share * 100}%` }" />
+                </div>
               </div>
-              <div class="mt-1 h-2 overflow-hidden rounded-full bg-surface-muted">
-                <div :class="['h-full rounded-full transition-all', bar.ok ? 'bg-primary' : 'bg-warning-fg']" :style="{ width: `${bar.share * 100}%` }" />
-              </div>
+            </dl>
+          </article>
+
+          <dl class="mt-4 grid grid-cols-2 gap-3 md:auto-cols-fr md:grid-flow-col md:grid-cols-none max-md:[&>*:last-child:nth-child(odd)]:col-span-2">
+            <div v-for="stat in stats" :key="stat.label" class="card">
+              <dd class="text-2xl font-bold tracking-tight">{{ stat.value }}</dd>
+              <dt class="mt-1 text-sm text-ink-muted">{{ stat.label }}</dt>
             </div>
           </dl>
-          <button v-if="bar.snoozed.value" type="button" class="mt-4 text-sm text-ink-muted underline hover:text-ink" @click="bar.show()">
-            {{ t("web.progress.barShow") }}
-          </button>
-        </article>
-      </div>
-
-      <dl v-if="m.words > 0" class="mt-4 grid grid-cols-2 gap-3 md:auto-cols-fr md:grid-flow-col md:grid-cols-none max-md:[&>*:last-child:nth-child(odd)]:col-span-2">
-        <div v-for="stat in stats" :key="stat.label" class="card">
-          <dd class="text-2xl font-bold tracking-tight">{{ stat.value }}</dd>
-          <dt class="mt-1 text-sm text-ink-muted">{{ stat.label }}</dt>
-        </div>
-      </dl>
+        </CardFold>
+      </template>
     </template>
   </section>
 </template>
@@ -184,7 +189,7 @@ import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { type InsightKey, monthPace, progressInsights } from "../lib/progress-insights";
 import type { MomentumBand, Progress, ProgressMetrics, WordStage } from "../lib/types";
-import { useProgressBar } from "../lib/use-progress-bar";
+import CardFold from "./CardFold.vue";
 
 const BANDS: MomentumBand[] = ["resting", "warming", "steady", "strong"];
 const STAGES: WordStage[] = ["new", "learning", "known", "mature"];
@@ -214,7 +219,6 @@ const EMPTY: ProgressMetrics = {
   activeDays: 0,
 };
 
-const bar = useProgressBar();
 const data = ref<Progress | null>(null);
 const failed = ref(false);
 

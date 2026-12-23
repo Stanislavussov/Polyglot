@@ -228,3 +228,4 @@
 - Got a promo code or a promo link? Open it on our website or in the bot and the gift is yours: features like word origins open up for a while, even on the free plan.
 - After you sign in through the bot, the website opens the very page your link pointed to.
 - On the website, a word card now opens its extras from neat, clearly named rows: “About this word”, “Etymology” and “Details”.
+- The website got calmer: Review, Dictionary, Progress and Learn now open on just the essentials, with extra buttons and details tucked away until you want them.

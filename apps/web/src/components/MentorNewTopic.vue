@@ -1,5 +1,6 @@
 <template>
-  <button type="button" class="btn-secondary" :disabled="chat.busy.value || chat.current.value.turns.length === 0" @click="chat.startNew()">
+  <!-- Invisible, not gone, while there is no topic to leave: the row keeps its height. -->
+  <button type="button" :class="['btn-secondary', chat.current.value.turns.length === 0 && 'invisible']" :disabled="chat.busy.value" @click="chat.startNew()">
     {{ t("web.learn.mentor.newTopic") }}
   </button>
 </template>

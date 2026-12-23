@@ -18,7 +18,6 @@
         </template>
       </WordCard>
 
-      <p v-if="thread.length === 0" class="text-base text-ink-muted">{{ t("web.ask.mentorIntro") }}</p>
       <MentorTurns v-if="thread.length > 0 || asking" :turns="thread" :busy="asking" />
 
       <!-- A chat: the conversation above, the box at the foot of the screen, the one-tap starters right over it. -->
