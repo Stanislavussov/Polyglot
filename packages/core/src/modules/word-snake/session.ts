@@ -2,7 +2,7 @@ import { buildBoard, decoyTiles, type SnakeBoard, seededRandom } from "./board.j
 import { type ChainMove, hintCell, judgeChain, moveChain } from "./chain.js";
 import { type SnakeItem, snakeDifficulty, snakeTokens } from "./items.js";
 
-export type { SnakeItem } from "./items.js";
+export { type SnakeItem, spelledText } from "./items.js";
 
 export type SnakeResult = "solved" | "helped" | "skipped";
 

@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import type { SnakeItem, SnakeResult } from "@polyglot/core/word-snake";
+import { type SnakeItem, type SnakeResult, spelledText } from "@polyglot/core/word-snake";
 import { Check, Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
 import { type Component, computed, nextTick, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
@@ -176,12 +176,8 @@ function onWordOpen(opened: boolean): void {
 const built = computed(() => {
   const shown = view.value;
   if (!shown) return "";
-  return shown.chain.reduce((text, cell, i) => {
-    const token = shown.board.cells[cell];
-    const before = shown.board.cells[shown.chain[i - 1] ?? -1];
-    const spaced = text !== "" && (token?.type === "tile" || before?.type === "tile");
-    return `${text}${spaced ? " " : ""}${token?.value ?? ""}`;
-  }, "");
+  const tokens = shown.chain.flatMap((cell) => shown.board.cells[cell] ?? []);
+  return spelledText(shown.item, tokens);
 });
 
 const message = computed(() => {
