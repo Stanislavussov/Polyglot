@@ -49,7 +49,8 @@ const props = defineProps<{
   view: FeedView;
   label: string;
   seconds: number;
-  streak: number;
+  /** From 0, hungry, to 1, full: the monster grows as it eats. */
+  fullness: number;
   paused: boolean;
   /** The sweets stand still and wait: no race against time. */
   calm: boolean;
@@ -72,7 +73,6 @@ const NEAR = 14;
 const SLOP = 12;
 /** A second tap meant for the last word must not answer the next one. */
 const GUARD_MS = 180;
-const MAX_GROWTH = 1.25;
 /** px per ms downwards: a flick towards the monster feeds it without carrying the sweet all the way. */
 const FLICK = 0.28;
 
@@ -115,7 +115,7 @@ let height = 0;
 let deepest = 0;
 let sizes: ResizeObserver | undefined;
 
-const size = computed(() => Math.min(MAX_GROWTH, 0.9 + props.streak * 0.05));
+const size = computed(() => 0.85 + props.fullness * 0.4);
 const mood = computed(() =>
   (props.view.tone === "missed" ? "yuck" : props.view.tone === "fed" || over.value ? "open" : "smile"));
 
@@ -407,14 +407,14 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* A finger on the stage never scrolls the page, so the whole game has to fit between the header and the dock, both taller
-   on a phone with a notch. 20rem is everything else around the stage. svh, not dvh: no resizing as Safari's bar folds. */
+/* A finger on the stage never scrolls the page, so the whole game has to fit the screen: 22rem is everything
+   else around the stage. svh, not dvh: no resizing as Safari's bar folds. */
 .stage {
-  height: clamp(12rem, calc(100svh - env(safe-area-inset-top) - var(--dock-h, 0px) - 20rem), 32rem);
+  height: clamp(12rem, calc(100svh - 22rem), 32rem);
   -webkit-touch-callout: none;
 }
-/* A phone on its side: FeedView gives the stage the whole height. */
-@media (max-height: 480px) and (orientation: landscape) {
+/* On a phone the game covers the screen, and FeedView gives the stage the height that is left. */
+@media (max-width: 767px), ((max-height: 480px) and (orientation: landscape)) {
   .stage {
     height: 100%;
   }
