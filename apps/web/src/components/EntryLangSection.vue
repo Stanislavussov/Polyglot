@@ -1,8 +1,7 @@
 <template>
   <section class="border-t border-line pt-4">
     <LangBadge :code="detail.lang" />
-    <p v-if="detail.expressionType" class="word-tag mt-2">{{ detail.expressionType }}</p>
-    <WordHeadline :class="detail.expressionType ? '' : 'mt-2'" tone="primary" :text="detail.text">
+    <WordHeadline class="mt-2" tone="primary" :text="detail.text">
       <template #after>
         <SpeakButton
           v-if="entryId !== undefined && audio && audio !== 'off' && speaks"
@@ -14,7 +13,7 @@
           @notice="(key) => emit('notice', key)"
       /></template>
     </WordHeadline>
-    <p v-if="detail.equivalentNote" class="mt-2 text-base text-ink-muted">{{ detail.equivalentNote }}</p>
+    <EquivalentNote class="mt-2" :type="detail.expressionType" :note="detail.equivalentNote" />
     <p v-if="detail.usageNote" class="mt-2 text-base">{{ detail.usageNote }}</p>
     <p v-if="detail.connotationWarning" class="mt-2 flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
       <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ detail.connotationWarning }}
@@ -40,6 +39,7 @@
 
 <script setup lang="ts">
 import LangBadge from "./LangBadge.vue";
+import EquivalentNote from "./word/EquivalentNote.vue";
 import SynonymList from "./word/SynonymList.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { CalendarClock, RotateCw, TriangleAlert } from "lucide-vue-next";
