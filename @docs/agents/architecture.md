@@ -134,6 +134,13 @@ Behavioral invariants, not API surface — read source for signatures.
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
 
+### Starter words — `packages/core/src/modules/starter-words`
+
+- Ready-made words for a learner whose dictionary is too small for a game: one row per concept, all eleven languages in
+  it, so `starterWords(level, learning, native)` serves any pair with no AI call and no database.
+- No two rows may share a text in any language, or be synonyms: a game shows another row's translation as the wrong
+  answer. The test catches a shared text; a synonym only a reader can.
+
 ### Browser extension — `apps/extension`, `packages/core/src/modules/quick-lookup`
 
 - Two steps. A lookup (`runQuickLookup`) is a word into one short translation, answered by the
