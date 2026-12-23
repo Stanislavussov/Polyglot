@@ -157,7 +157,7 @@
           <header class="space-y-3">
             <div class="flex min-h-9 items-center justify-between gap-2">
               <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
-                <LangBadge v-if="card" :code="card.sourceLang" />
+                <LangBadge v-if="card" yielding :code="card.sourceLang" />
                 <div v-else class="flex h-9 items-center gap-2" aria-hidden="true">
                   <div class="skeleton size-5 rounded-md" />
                   <div class="skeleton h-3.5 w-20 rounded-full" />
@@ -177,8 +177,8 @@
                 <template v-if="saveControls">
                   <!-- Several dictionaries: Save asks where to; with only one it saves straight away. -->
                   <DropdownMenuRoot v-if="saveState === 'unsaved' && dictionaries.length > 1">
-                    <DropdownMenuTrigger :class="SAVE_BTN" :disabled="savePending" :title="t('web.translate.save')" :aria-label="t('web.translate.save')">
-                      <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" />
+                    <DropdownMenuTrigger as-child :disabled="savePending">
+                      <SaveButton />
                     </DropdownMenuTrigger>
                     <DropdownMenuPortal>
                       <DropdownMenuContent align="end" :side-offset="8" :collision-padding="16" class="z-50 min-w-60 menu p-1.5">
@@ -199,9 +199,7 @@
                   <SaveToggle v-else :state="saveState" :pending="savePending" @save="save()" @restore="setSaved(true)" @remove="setSaved(false)" />
                 </template>
                 <!-- Shown from the start but not pressable: the card being typed out is not checked yet, and Save needs the final one. -->
-                <button v-else-if="waiting && !sentenceLike" type="button" :class="SAVE_BTN" disabled :title="t('web.translate.save')" :aria-label="t('web.translate.save')">
-                  <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" />
-                </button>
+                <SaveButton v-else-if="waiting && !sentenceLike" disabled />
                 <!-- Other meanings first: a wrong meaning is the first thing to fix, and the model already offered the others. -->
                 <WordExploreMenu v-if="!busy" :explore="explore" :lead="sensesAction ? [sensesAction] : []" />
                 <button v-else type="button" class="btn-icon" disabled :title="explore.menuLabel.value" :aria-label="explore.menuLabel.value">
@@ -341,12 +339,13 @@
 </template>
 
 <script setup lang="ts">
+import SaveButton from "./word/SaveButton.vue";
 import SaveToggle from "./word/SaveToggle.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import SynonymList from "./word/SynonymList.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { BookmarkPlus, History, RefreshCw, Sparkles, TriangleAlert, Volume2 } from "lucide-vue-next";
+import { History, RefreshCw, Sparkles, TriangleAlert, Volume2 } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -371,7 +370,7 @@ import { type MonsterMood, pickMood } from "../lib/monster-moods";
 import type { AudioAccess, Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
 import type { BarAction } from "../lib/action-bar";
 import { useWordExplore } from "../lib/use-word-explore";
-import { SAVE_BTN, type SaveState } from "../lib/save-button";
+import type { SaveState } from "../lib/save-button";
 import WordExploreMenu from "./WordExploreMenu.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";
 import CardSensesSheet from "./CardSensesSheet.vue";
