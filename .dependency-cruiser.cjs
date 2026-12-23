@@ -189,6 +189,13 @@ module.exports = {
       to: { pathNot: "^packages/core/src/modules/word-snake/(session|chain|board|items)\\.ts$" },
     },
     {
+      name: "login-link-browser-safe",
+      comment: "The login page builds the bot link through @polyglot/core/login-link, so it ships to the browser: no imports.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/identity/login-link\\.ts$" },
+      to: { path: ".+" },
+    },
+    {
       name: "core-word-snake-allowlist",
       comment: "word-snake may import only starter-words (what it deals while the dictionary is small) among core modules",
       severity: "error",
