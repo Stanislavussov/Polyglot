@@ -1,5 +1,5 @@
 <template>
-  <!-- Phones show the logo alone, like ActionBar; the name stays for screen readers and the tooltip. -->
+  <!-- Phones show the logo alone; the name stays for screen readers and the tooltip. -->
   <a
     :href="link.href"
     :target="link.newTab ? '_blank' : undefined"

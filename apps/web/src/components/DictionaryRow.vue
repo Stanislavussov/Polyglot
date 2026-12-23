@@ -28,11 +28,11 @@
       <TranslationLines :lines="ordered" />
     </template>
 
-    <!-- Right-handed thumb zone: the one primary action sits bottom-right, rarer ones to its left. -->
+    <!-- Right-handed thumb zone. Tonal, not filled: a filled button on every row made a wall of blue. -->
     <template #footer>
-      <div class="flex items-center gap-2">
-        <ActionBar :actions="actions" />
-        <button type="button" class="btn-primary shrink-0" @click="emit('details')">
+      <div class="flex items-center justify-end gap-2">
+        <ActionMenu :actions="actions" />
+        <button type="button" class="btn-secondary shrink-0" @click="emit('details')">
           <BookOpen class="size-5" aria-hidden="true" />{{ t("web.dictionary.open") }}
         </button>
       </div>
@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, Check, Copy, FolderInput, FolderPlus, Trash2, Undo2 } from "lucide-vue-next";
+import { BookOpen, Copy, FolderInput, FolderPlus, Trash2, Undo2 } from "lucide-vue-next";
 import { computed } from "vue";
 import type { BarAction } from "../lib/action-bar";
 import { splitNative } from "../lib/card-order";
@@ -49,7 +49,7 @@ import { t } from "../lib/i18n";
 import { settings } from "../lib/settings-store";
 import type { AudioAccess, Dictionary, DictionaryItem } from "../lib/types";
 import { headlineSizeFor } from "../lib/word-card";
-import ActionBar from "./ActionBar.vue";
+import ActionMenu from "./ActionMenu.vue";
 import LangBadge from "./LangBadge.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationLines from "./word/TranslationLines.vue";
@@ -59,7 +59,6 @@ import WordHeadline from "./word/WordHeadline.vue";
 const props = defineProps<{
   item: DictionaryItem;
   removed: boolean;
-  copied: boolean;
   busy: boolean;
   others: Dictionary[];
   audio: AudioAccess;
@@ -71,8 +70,7 @@ const ordered = computed(() => {
   return native ? [native, ...others] : others;
 });
 
-// Order = priority: the row keeps the first ones, the rest fold into ⋯. Etymology and the mentor live behind Open:
-// on a long list every extra button on every row was noise.
+// All behind ⋯, and etymology and the mentor behind Open: on a long list every extra button on every row was noise.
 const actions = computed<BarAction[]>(() => [
   ...(props.others.length > 0
     ? [
@@ -90,8 +88,8 @@ const actions = computed<BarAction[]>(() => [
     : []),
   {
     key: "copy",
-    label: props.copied ? t("web.dictionary.copied") : t("web.dictionary.copy"),
-    icon: props.copied ? Check : Copy,
+    label: t("web.dictionary.copy"),
+    icon: Copy,
     hue: "green",
     onSelect: () => emit("copy"),
   },

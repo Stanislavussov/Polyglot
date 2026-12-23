@@ -1,20 +1,15 @@
 <template>
   <section>
-    <!-- One column on phones: side by side, the big title and the count both wrapped into ragged halves. -->
-    <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-      <h1 class="page-title">{{ t("web.review.title") }}</h1>
-      <p v-if="state && state.dueCount > 0" class="text-sm text-ink-muted">{{ t("web.review.due", { count: state.dueCount }) }}</p>
-    </div>
+    <h1 class="page-title">{{ t("web.review.title") }}</h1>
 
-    <!-- The deck never ends on its own, so what this visit achieved is said as it happens. -->
+    <!-- Only good news interrupts the deck; the visit's tally waits for the end of the round. -->
     <div role="status">
       <p v-if="lastStageUp" class="mt-4 flex items-start gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-base font-semibold text-primary-soft-fg">
         <TrendingUp class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <span class="min-w-0 break-words">{{ t("web.review.stageUp", { word: lastStageUp.word, stage: t(`web.progress.stage.${lastStageUp.stage}`) }) }}</span>
       </p>
-      <p v-if="session.cards > 0" class="mt-2 text-sm text-ink-muted">{{ t("web.review.session", session) }}</p>
     </div>
-    <MistakesDueBanner class="mt-4" />
+    <MistakesDueBanner />
 
     <div v-if="removed" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-muted px-4 py-3 text-sm" role="status">
       <span class="min-w-0 text-ink-muted">{{ t("web.dictionary.removed", { word: removed.word }) }}</span>
@@ -35,6 +30,7 @@
     </div>
     <div v-else-if="!card" class="card mt-6 space-y-4" role="status">
       <p class="text-xl font-semibold">{{ t("web.review.done") }}</p>
+      <p v-if="session.cards > 0" class="text-base text-ink-muted">{{ t("web.review.session", session) }}</p>
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-primary" :disabled="busy" @click="anotherRound">{{ t("web.review.doneMore") }}</button>
         <a class="btn-secondary" href="/dictionary/">{{ t("web.review.doneDictionary") }}</a>
@@ -162,7 +158,8 @@
         </button>
       </div>
 
-      <div class="border-t border-line pt-4 text-center">
+      <!-- After the answer only: before it the card asks one thing. -->
+      <div v-if="revealed" class="border-t border-line pt-4 text-center">
         <button type="button" class="btn-secondary !text-danger" :disabled="busy" @click="remove">
           <Trash2 class="size-4" aria-hidden="true" />{{ t("web.dictionary.remove") }}
         </button>

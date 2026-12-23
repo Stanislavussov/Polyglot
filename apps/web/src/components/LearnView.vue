@@ -1,7 +1,6 @@
 <template>
   <section>
     <h1 class="page-title">{{ t("web.learn.title") }}</h1>
-    <p class="mt-3 text-base text-ink-muted">{{ t("web.learn.subtitle") }}</p>
 
     <div v-for="group in groups" :key="group.key" class="mt-8">
       <h2 class="text-2xl font-semibold">{{ t(`web.learn.hub.group.${group.key}`) }}</h2>

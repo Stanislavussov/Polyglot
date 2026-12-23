@@ -225,3 +225,4 @@
 - Opened our website from a Telegram chat? You can now sign in with two taps in the bot, with no phone number to type.
 - Translation cards are tidier: the puzzling "literal" tag is gone, and an idiom with no word-for-word match now says "Similar expression".
 - “Word snake” got better: it fits on your phone screen, you can choose the language and clear the letters with one tap, and there are new words to play even with a small dictionary. Tap a word you built to hear it, see its translation and save it.
+- The website got calmer: Review, Dictionary, Progress and Learn now open on just the essentials, with extra buttons and details tucked away until you want them.

@@ -23,11 +23,17 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 5. **Same thing, same look.** Reuse the shared component instead of restyling in place:
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
    `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
-   sub-page's title, `LibraryRow` for a saved video or article, `GoalBar`, `BottomSheet`.
+   sub-page's title, `LibraryRow` for a saved video or article, `TopStrip`, `BottomSheet`.
 6. **Appear and leave smoothly.** A block that comes or goes above other content (a banner, the
    greeting) sits in `<Transition name="collapse">` with `.collapse-box`, so what is below glides.
    Something the next visit will show again is remembered and drawn by the loading page
-   (`ShellSkeleton`, BaseLayout's head script), like the page title and the goal bar.
+   (`ShellSkeleton`, BaseLayout's head script), like the page title.
+7. **One or two things on arrival** (owner, 2026-12-23). A page opens on what it is for and one next step.
+   Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
+   until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
+   detail folds under `ShowMore` (Progress). No monster beside page titles.
+8. **The strip above the page is silent by default.** `TopStrip` shows only news, decided by `lib/top-strip.ts`:
+   a gift just earned (any page, once) or the install offer (Translate only). No standing goals or progress there.
 
 ## Colour
 
@@ -193,13 +199,11 @@ The translate card ends with a quiet "Customize" text button that opens the card
 same `TemplateChoices` as in Settings). A part turned off leaves the card at once; one the card was made without needs
 a new translation, and the sheet says so before offering it.
 
-## Action rows (`ActionBar`)
+## Row actions (`ActionMenu`)
 
-A row of secondary actions is an `ActionBar` (`apps/web/src/components/ActionBar.vue`), fed a
-`BarAction[]` in priority order. Actions fit in the row while there is room; the rest fold into
-"⋯". The "⋯" menu never holds a single action. Phones show icons only, desktop adds labels.
-The one primary action (for example "Open") sits outside the bar, bottom-right, under a
-right-handed thumb. A destructive action goes last, so it is the first to fold away.
+A row in a list shows one button ("Open", tonal, bottom-right under a right-handed thumb) and a "⋯" beside it:
+`ActionMenu`, fed a `BarAction[]` in priority order, the destructive action last. A toast confirms what gives no
+other sign (Copy).
 
 ## Text input (`ComposerCard`)
 
@@ -257,9 +261,7 @@ only before iOS 16.4), Safari on a Mac, Chrome, Samsung, Firefox, Edge, Opera, Y
 Android, Chrome, Edge and the rest on a computer, and in-app browsers like Telegram's, which are sent to a real
 browser first. A browser with its own install window gets that window instead.
 
-It is offered in the strip above the page, the goal bar's place: `GoalBar` with `href` null draws an "Install the
-app" primary button there instead of the goal's link. The offer outranks the goal and replaces it in the same row,
-at the same height. Never during onboarding; "Not now" waits a week, "Don't show again",
+It is offered in the `TopStrip` on the Translate page, drawn as an "Install the app" primary button. Never during onboarding; "Not now" waits a week, "Don't show again",
 finishing or installing stop it. Settings → Install the app opens the guide any time.
 
 ## Loading inside a card
