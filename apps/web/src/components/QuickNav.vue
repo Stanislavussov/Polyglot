@@ -10,19 +10,21 @@
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
       @pointercancel="endScrub"
+      @touchend="onTouchEnd"
       @touchstart.passive="ticker.begin()"
       @touchmove.passive="ticker.flush()"
     >
       <li v-for="(item, index) in ITEMS" :key="item.page">
-        <a
-          :href="item.href"
-          :aria-current="current === item.page ? 'page' : undefined"
+        <component
+          :is="item.href ? 'a' : 'button'"
+          v-bind="item.href ? { href: item.href } : { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': learnOpen }"
+          :aria-current="current === item.page ? (item.href ? 'page' : 'true') : undefined"
           draggable="false"
           :class="[
-            'group flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold',
+            'group flex h-14 w-full min-w-0 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-semibold',
             lit === index ? 'text-ink' : 'text-ink-muted',
           ]"
-          @click="onClick($event, item.page)"
+          @click="onClick($event, item)"
         >
           <span
             :class="[
@@ -34,33 +36,43 @@
             <component :is="item.icon" class="size-6" aria-hidden="true" />
           </span>
           <span class="max-w-full truncate">{{ t(item.label) }}</span>
-        </a>
+        </component>
       </li>
     </ul>
   </nav>
 </template>
 
 <script setup lang="ts">
-import { BookOpen, GraduationCap, Languages, WandSparkles } from "lucide-vue-next";
+import { BookOpen, GraduationCap, Languages, Sparkles } from "lucide-vue-next";
 import { computed, ref, useTemplateRef } from "vue";
 import { dockSlotAt, scrubTicks } from "../lib/dock-scrub";
 import { createGestureTicker } from "../lib/gesture-ticker";
 import { haptic } from "../lib/haptics";
 import { HUE_ICON, HUE_SOFT, type Hue } from "../lib/hues";
 import { t } from "../lib/i18n";
+import { isPlainClick } from "../lib/navigation";
 import { type QuickTarget, quickTargetFor } from "../lib/mobile-dock";
 import type { PageName } from "../lib/types";
 
-const props = defineProps<{ page: PageName }>();
-const emit = defineEmits<{ navigate: [page: PageName] }>();
+const props = defineProps<{ page: PageName; learnOpen: boolean }>();
+const emit = defineEmits<{ navigate: [page: PageName]; learn: [] }>();
 
 const current = computed(() => quickTargetFor(props.page));
 
-const ITEMS: readonly { page: QuickTarget; href: string; label: string; icon: typeof Languages; hue: Hue }[] = [
+interface Item {
+  page: QuickTarget;
+  /** None for Learn: it opens the sheet of modes over the page instead of leaving it. */
+  href?: string;
+  label: string;
+  icon: typeof Languages;
+  hue: Hue;
+}
+
+const ITEMS: readonly Item[] = [
   { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
   { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
   { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
-  { page: "pick", href: "/learn/pick/", label: "web.learn.pick", icon: WandSparkles, hue: "violet" },
+  { page: "learn", label: "web.nav.learn", icon: Sparkles, hue: "violet" },
 ];
 
 // Where the Vibration API exists a tick plays at once; on iOS it waits for a moment that counts as a gesture.
@@ -110,7 +122,20 @@ function onPointerUp(event: PointerEvent): void {
   const item = target === null ? undefined : ITEMS[target];
   if (!item) return;
   haptic("tap");
-  emit("navigate", item.page);
+  openedByTouch = !item.href;
+  open(item);
+}
+
+function open(item: Item): void {
+  if (item.href) emit("navigate", item.page);
+  else emit("learn");
+}
+
+// The sheet slides in under the thumb that opened it: without this the tap's own click could land on one of its modes.
+let openedByTouch = false;
+function onTouchEnd(event: TouchEvent): void {
+  if (openedByTouch && event.cancelable) event.preventDefault();
+  openedByTouch = false;
 }
 
 function endScrub(): void {
@@ -120,14 +145,14 @@ function endScrub(): void {
 }
 
 // A plain tap switches the view in place; modified clicks keep normal link behaviour.
-function onClick(event: MouseEvent, target: PageName): void {
+function onClick(event: MouseEvent, item: Item): void {
   if (performance.now() < swallowClickUntil) {
     swallowClickUntil = 0;
     event.preventDefault();
     return;
   }
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (item.href && !isPlainClick(event)) return;
   event.preventDefault();
-  emit("navigate", target);
+  open(item);
 }
 </script>

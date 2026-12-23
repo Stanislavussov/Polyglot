@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
+import { isLearnPage } from "./learn-modes";
 import type { PageName } from "./types";
 
 // Phones keep the quick buttons in a panel at the bottom; the shell pads the page by its height so nothing hides behind it.
@@ -6,14 +7,15 @@ import type { PageName } from "./types";
 // which iOS Chrome with Gboard misreports on the first focus of a visit, and four fixes built on it never held.
 export const dockHeight = ref(0);
 
-// The mentor is not here: it is a mode of the translate box, one tap from the first button.
-export type QuickTarget = "translate" | "dictionary" | "review" | "pick";
+// Learn opens a sheet with every mode, so a new game never needs a tab of its own.
+export type QuickTarget = "translate" | "dictionary" | "review" | "learn";
 
-export const QUICK_TARGETS: readonly QuickTarget[] = ["translate", "dictionary", "review", "pick"];
+export const QUICK_TARGETS: readonly QuickTarget[] = ["translate", "dictionary", "review", "learn"];
 
 // A page reached from a quick button keeps that button lit (asking about a word is still the dictionary).
 export function quickTargetFor(page: PageName): QuickTarget | null {
   if (page === "ask") return "dictionary";
+  if (isLearnPage(page)) return "learn";
   return (QUICK_TARGETS as readonly string[]).includes(page) ? (page as QuickTarget) : null;
 }
 

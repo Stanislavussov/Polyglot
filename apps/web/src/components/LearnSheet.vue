@@ -1,0 +1,68 @@
+<template>
+  <!-- Every way to learn, one tap from any page on a phone: the liveliest as tiles, the rest as rows, so a long name fits. -->
+  <BottomSheet :open="open" @close="emit('close')">
+    <template #title>{{ t("web.learn.title") }}</template>
+    <ul class="grid grid-cols-2 gap-3">
+      <li v-for="mode in featured" :key="mode.page">
+        <a
+          :href="mode.href"
+          :aria-current="mode.page === page ? 'page' : undefined"
+          :class="['state-layer flex h-full flex-col items-center gap-2 rounded-3xl p-4 text-center', HUE_SOFT[mode.hue]]"
+          @click="onClick($event, mode.page)"
+        >
+          <ShapeIcon :hue="mode.hue" :lobes="mode.lobes" class="size-14"><component :is="mode.icon" class="size-6" /></ShapeIcon>
+          <span class="flex max-w-full items-center gap-1 text-base font-semibold text-ink">
+            <span class="min-w-0 break-words">{{ t(`web.learn.hub.${mode.page}.title`) }}</span>
+            <Check v-if="mode.page === page" class="size-5 shrink-0" aria-hidden="true" />
+          </span>
+        </a>
+      </li>
+    </ul>
+    <section v-for="group in groups" :key="group.key" class="mt-5" :aria-labelledby="`learn-sheet-${group.key}`">
+      <h3 :id="`learn-sheet-${group.key}`" class="px-2 text-sm font-semibold text-ink-muted">{{ t(`web.learn.hub.group.${group.key}`) }}</h3>
+      <ul class="mt-1">
+        <li v-for="mode in group.modes" :key="mode.page">
+          <a
+            :href="mode.href"
+            :aria-current="mode.page === page ? 'page' : undefined"
+            class="state-layer flex min-h-12 items-center gap-3 rounded-2xl px-2 py-1 text-base font-semibold"
+            @click="onClick($event, mode.page)"
+          >
+            <span :class="['grid size-10 shrink-0 place-items-center rounded-full', HUE_SOFT[mode.hue]]">
+              <component :is="mode.icon" class="size-5" aria-hidden="true" />
+            </span>
+            <span class="min-w-0 flex-1">{{ t(`web.learn.hub.${mode.page}.title`) }}</span>
+            <Check v-if="mode.page === page" class="size-5 shrink-0 text-primary" aria-hidden="true" />
+          </a>
+        </li>
+      </ul>
+    </section>
+  </BottomSheet>
+</template>
+
+<script setup lang="ts">
+import { Check } from "lucide-vue-next";
+import { computed } from "vue";
+import { HUE_SOFT } from "../lib/hues";
+import { t } from "../lib/i18n";
+import { featuredModes, learnModes } from "../lib/learn-modes";
+import { isPlainClick } from "../lib/navigation";
+import type { PageName } from "../lib/types";
+import { useTalkFeature } from "../lib/use-talk-feature";
+import BottomSheet from "./BottomSheet.vue";
+import ShapeIcon from "./ShapeIcon.vue";
+
+defineProps<{ open: boolean; page: PageName }>();
+const emit = defineEmits<{ close: []; navigate: [page: PageName] }>();
+
+const talk = useTalkFeature();
+const featured = computed(() => featuredModes(learnModes(talk.value)));
+const groups = computed(() => learnModes(talk.value, { withoutFeatured: true }));
+
+function onClick(event: MouseEvent, target: PageName): void {
+  if (!isPlainClick(event)) return;
+  event.preventDefault();
+  emit("close");
+  emit("navigate", target);
+}
+</script>

@@ -73,6 +73,7 @@ const config: Config = {
         level1: "var(--shadow-level1)",
         level2: "var(--shadow-level2)",
         level3: "var(--shadow-level3)",
+        dock: "var(--shadow-dock)",
       },
       // M3's standard easing, for every transition.
       transitionTimingFunction: { DEFAULT: "cubic-bezier(0.2, 0, 0, 1)" },

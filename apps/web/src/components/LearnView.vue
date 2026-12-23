@@ -7,9 +7,9 @@
       <h2 class="text-2xl font-semibold">{{ t(`web.learn.hub.group.${group.key}`) }}</h2>
       <ul class="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4">
         <li
-          v-for="(mode, index) in visibleModes(group.modes)"
-          :key="mode.key"
-          :class="visibleModes(group.modes).length % 2 === 1 && index === visibleModes(group.modes).length - 1 ? 'sm:col-span-2' : ''"
+          v-for="(mode, index) in group.modes"
+          :key="mode.page"
+          :class="group.modes.length % 2 === 1 && index === group.modes.length - 1 ? 'sm:col-span-2' : ''"
         >
           <a
             :href="mode.href"
@@ -20,8 +20,8 @@
               <ShapeIcon :hue="mode.hue" :lobes="mode.lobes" class="size-20 sm:size-24"><component :is="mode.icon" class="size-8 sm:size-9" /></ShapeIcon>
             </span>
             <span class="block min-w-0 self-center p-5 sm:self-auto sm:p-6">
-              <span class="block text-xl font-semibold">{{ t(`web.learn.hub.${mode.key}.title`) }}</span>
-              <span class="mt-1 block text-base text-ink-muted">{{ t(`web.learn.hub.${mode.key}.desc`) }}</span>
+              <span class="block text-xl font-semibold">{{ t(`web.learn.hub.${mode.page}.title`) }}</span>
+              <span class="mt-1 block text-base text-ink-muted">{{ t(`web.learn.hub.${mode.page}.desc`) }}</span>
             </span>
           </a>
         </li>
@@ -31,67 +31,14 @@
 </template>
 
 <script setup lang="ts">
-import {
-  AudioLines,
-  ListChecks,
-  MessageSquareQuote,
-  MessagesSquare,
-  MonitorPlay,
-  Newspaper,
-  Presentation,
-  SpellCheck2,
-  WandSparkles,
-  Worm,
-} from "lucide-vue-next";
-import { type Component, onMounted, ref } from "vue";
-import { HUE_SOFT, type Hue } from "../lib/hues";
+import { computed } from "vue";
+import { HUE_SOFT } from "../lib/hues";
 import { t } from "../lib/i18n";
-import { loadMe, me } from "../lib/me-store";
+import { learnModes } from "../lib/learn-modes";
+import { useTalkFeature } from "../lib/use-talk-feature";
 import ShapeIcon from "./ShapeIcon.vue";
 
-interface Mode {
-  key: string;
-  href: string;
-  icon: Component;
-  hue: Hue;
-  /** Scallops of the icon's shape: a different outline per mode, so tiles differ by more than colour. */
-  lobes: number;
-  /** Shown only to learners who have live conversation and lesson recording (testers while they are tested). */
-  talk?: true;
-}
-
-// A game first, for a spare minute; then ways to collect words, ways to train them second. Flashcards are not here: Review has its own place in the menu. Each mode wears its own hue so the tiles
-// read apart at a glance; colour never stands alone, the icon and the title always come with it.
-const groups: readonly { key: "play" | "discover" | "practice"; modes: readonly Mode[] }[] = [
-  { key: "play", modes: [{ key: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8 }] },
-  {
-    key: "discover",
-    modes: [
-      { key: "pick", href: "/learn/pick/", icon: WandSparkles, hue: "violet", lobes: 12 },
-      { key: "expressions", href: "/learn/expressions/", icon: MessageSquareQuote, hue: "yellow", lobes: 6 },
-      { key: "videos", href: "/learn/videos/", icon: MonitorPlay, hue: "red", lobes: 8 },
-      { key: "articles", href: "/learn/articles/", icon: Newspaper, hue: "blue", lobes: 4 },
-    ],
-  },
-  {
-    key: "practice",
-    modes: [
-      { key: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", lobes: 9, talk: true },
-      { key: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", lobes: 5, talk: true },
-      { key: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue", lobes: 7 },
-      { key: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet", lobes: 10 },
-      { key: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", lobes: 4, talk: true },
-    ],
-  },
-];
-
-// Known already when the menu opened this page: starting from false made these tiles push the others down.
-const talk = ref(me.value?.features.talk === true);
-onMounted(async () => {
-  talk.value = (await loadMe())?.features.talk === true;
-});
-
-function visibleModes(modes: readonly Mode[]): readonly Mode[] {
-  return talk.value ? modes : modes.filter((mode) => !mode.talk);
-}
+// Each mode wears its own hue so the tiles read apart at a glance; colour never stands alone, the icon and the title always come with it.
+const talk = useTalkFeature();
+const groups = computed(() => learnModes(talk.value));
 </script>
