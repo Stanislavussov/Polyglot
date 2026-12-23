@@ -687,6 +687,7 @@
   "web.translate.recentEmpty": "Aquí aparecerán tus últimas traducciones.",
   "web.translate.clearHistory": "Borrar historial",
   "web.translate.removeFromHistory": "Quitar «{word}» del historial",
+  "web.translate.showMore": "Mostrar más",
   "web.translate.loading": "Traduciendo. Puede tardar unos segundos.",
   "web.translate.whichLanguage": "¿En qué idioma está «{word}»?",
   "web.translate.unknownLanguage": "No sé en qué idioma está «{word}». Elige uno:",
