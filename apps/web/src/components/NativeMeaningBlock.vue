@@ -19,9 +19,9 @@
       </div>
     </Transition>
     <CardFold v-if="streamMore || pending" class="mt-1" :label="t('web.translate.aboutSource')" :icon="Info" :disabled="!streamMore">
-      <div v-if="streamMore" class="space-y-3 text-base">
+      <div v-if="streamMore" class="space-y-5 text-base">
         <p v-if="fold.lead === 'meaning' && usage?.explanation">{{ usage.explanation }}</p>
-        <ExampleList v-if="usage && usage.examples.length > 0" :examples="usage.examples" />
+        <ExampleList v-if="usage && usage.examples.length > 0" titled :examples="usage.examples" />
       </div>
     </CardFold>
   </div>
@@ -36,13 +36,13 @@
     </div>
     <CardFold
       v-if="fold.hasMore && usage"
-      class="mt-1"
+      class="mt-3"
       :label="t(fold.lead === 'meaning' ? 'web.translate.aboutSource' : 'web.translate.examples')"
       :icon="Info"
     >
-      <div class="space-y-3 text-base">
+      <div class="space-y-5 text-base">
         <p v-if="fold.lead === 'meaning'">{{ usage.explanation }}</p>
-        <ExampleList :examples="usage.examples" />
+        <ExampleList :titled="fold.lead === 'meaning'" :examples="usage.examples" />
       </div>
     </CardFold>
   </div>

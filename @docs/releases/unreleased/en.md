@@ -233,4 +233,4 @@
 - “Feed the monster” is clearer: before a game you pick one language, or all of them mixed if you like a challenge; the monster always asks in your own language, shows the whole word it wants with its language right beside it, and the right answer is no longer hidden under the bottom menu. The sweets are bright, with large words, and the monster has a landscape of its own.
 - On a phone the page no longer zooms by accident: play “Feed the monster” and “Word snake” with quick taps and swipes, and everything stays in place.
 - Settings are easier to find your way around: your languages come first, and everything else is a short list that opens with one tap.
-- Word cards are easier on the eyes: synonyms, examples and tips about a word now read as simple text, without the coloured boxes.
+- Word cards are easier on the eyes: synonyms, examples and tips about a word now read as simple text under small headings, without the coloured boxes.

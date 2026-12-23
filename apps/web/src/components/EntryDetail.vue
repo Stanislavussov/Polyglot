@@ -52,7 +52,7 @@
       <h3 class="section-label">{{ t("web.translate.aboutSource") }}</h3>
       <p v-if="entry.sourceUsage.headword" class="font-semibold">{{ entry.sourceUsage.headword }}</p>
       <p>{{ entry.sourceUsage.explanation }}</p>
-      <ExampleList :examples="entry.sourceUsage.examples" />
+      <ExampleList titled class="!mt-5" :examples="entry.sourceUsage.examples" />
     </div>
 
     <WordEtymology :explore="explore" />

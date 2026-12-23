@@ -22,24 +22,24 @@
       <EquivalentNote class="mt-2" :type="translation.expressionType" :note="translation.equivalentNote" :stream="stream" />
       <ConnotationNote class="mt-2" :note="translation.connotationWarning" :stream="stream" />
     </template>
-    <WordList class="mt-2" :label="t('web.translate.synonyms')" :words="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
+    <WordList class="mt-5" :label="t('web.translate.synonyms')" :words="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
     <!-- Held while the card streams in, so the notes arriving never push the next language down. -->
-    <CardFold v-if="part === 'fold' && (folded || pending)" class="-mb-2 mt-2" :label="t('web.dictionary.details')" :disabled="!folded">
-      <div v-if="folded" class="space-y-3 pb-1">
+    <CardFold v-if="part === 'fold' && (folded || pending)" raised class="mt-4" :label="t('web.dictionary.details')" :disabled="!folded">
+      <div v-if="folded" class="space-y-5">
         <EquivalentNote :type="translation.expressionType" :note="translation.equivalentNote" />
         <ConnotationNote :note="translation.connotationWarning" />
         <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
         <WordList :label="t('web.translate.alternatives')" :words="translation.alternatives" />
-        <ExampleList v-if="translation.examples.length > 0" :examples="translation.examples" />
+        <ExampleList titled v-if="translation.examples.length > 0" :examples="translation.examples" />
       </div>
     </CardFold>
     <template v-if="!part">
-      <ExampleList class="mt-3" :examples="translation.examples.slice(0, 1)" :stream="stream" />
-      <CardFold v-if="hasMore" class="mt-1" :label="t('web.dictionary.details')">
-        <div class="space-y-3">
+      <ExampleList titled class="mt-5" :examples="translation.examples.slice(0, 1)" :stream="stream" />
+      <CardFold v-if="hasMore" class="mt-5" :label="t('web.dictionary.details')">
+        <div class="space-y-5">
           <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
           <WordList :label="t('web.translate.alternatives')" :words="translation.alternatives" />
-          <ExampleList v-if="translation.examples.length > 1" :examples="translation.examples.slice(1)" />
+          <ExampleList titled v-if="translation.examples.length > 1" :examples="translation.examples.slice(1)" />
         </div>
       </CardFold>
     </template>

@@ -74,7 +74,7 @@
         </article>
 
         <!-- Two answers up front, today and the words; the rest waits for whoever wants the detail. -->
-        <CardFold class="mt-4" :label="t('web.dictionary.details')">
+        <CardFold class="mt-4" raised :label="t('web.dictionary.details')">
           <!-- Rhythm: where the learner stands on the four momentum steps. -->
           <article class="card mt-4">
             <div class="flex items-baseline justify-between gap-3">

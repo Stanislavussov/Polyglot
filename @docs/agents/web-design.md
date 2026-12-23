@@ -186,11 +186,13 @@ section — is `LangBadge` (flag and name, no frame, 36px tall to line up with t
 What a card offers beyond the word (etymology, the mentor, clarify) is `useWordExplore` with
 `WordExploreMenu`, `WordEtymology` and `WordExplorePanel`, on every card. Etymology sits with the word's own meaning,
 above the other languages. Everything that expands on a card is a `CardFold`: a full-width row
-with its name on the left and a chevron on the right, with no panel of its own.
+filled like a button (`raised` on a muted panel or the page), its name on the left and a chevron on the right; what it
+opens is plain text under it.
 The name says what is inside ("About this word", "Etymology", "Details"), never "Show more". Never a `<details>` styled in place.
 
-**A card reads as text, not as a stack of boxes** (owner, 2026-12-23). Size, weight and spacing separate its parts; no
-fills, chips or side bars around them. Synonyms and alternatives are one line each (`WordList`, a dot between words;
+**A card reads as text, not as a stack of boxes** (owner, 2026-12-23). Each part has a small
+quiet label above it (`.word-label`) and a 20px gap before it, while lines inside a part stay close; no fills, chips or
+side bars around them. The only filled rows are the `CardFold` buttons. Synonyms and alternatives are one line each (`WordList`, a dot between words;
 underlined where a tap opens the word), an example is its sentence over a quieter translation (`ExampleList`), and how a
 word lands is a muted note with a small amber icon (`ConnotationNote`): advice, not an alarm.
 
