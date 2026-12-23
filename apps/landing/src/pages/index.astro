@@ -71,11 +71,11 @@ const structuredData = JSON.stringify({
         <p class="section-text">
           Give the monster a word. You get it back in every language you are learning, on one card, and it returns for review before you forget it.
         </p>
-        <div class="mt-8 flex flex-wrap gap-3">
+        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
           <a href={WEB_APP_URL} class="btn-primary btn-large">Start free</a>
-          <a href="#how" class="btn-secondary btn-large">See how it works</a>
+          <a href="#how" class="inline-flex min-h-11 items-center text-base font-semibold text-primary underline-offset-4 hover:underline">See how it works</a>
         </div>
-        <SignInWith class="mt-6" />
+        <SignInWith class="mt-4" />
       </div>
       <HeroCard />
     </div>
@@ -179,7 +179,7 @@ const structuredData = JSON.stringify({
       <div class="mt-8 flex flex-wrap justify-center gap-3">
         <a href={WEB_APP_URL} class="btn-primary btn-large">Start free</a>
       </div>
-      <SignInWith class="mt-6 justify-center" />
+      <SignInWith class="mt-4 justify-center" />
       <BigMonster class="mx-auto -mb-[9%] mt-12 block w-72 sm:-mb-20 sm:w-[26rem]" />
     </div>
   </section>
