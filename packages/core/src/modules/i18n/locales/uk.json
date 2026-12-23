@@ -1303,7 +1303,7 @@
   "wordPackFailed": "📦 Не вдалося зібрати набір. Спробуйте за хвилину.",
   "web.learn.hub.group.play": "Пограти",
   "web.learn.hub.snake.title": "Змійка слів",
-  "web.learn.hub.snake.desc": "Ведіть пальцем по літерах і складайте слова зі свого словника.",
+  "web.learn.hub.snake.desc": "Ведіть пальцем по літерах і складайте слова: зі свого словника й нові.",
   "web.snake.title": "Змійка слів",
   "web.snake.board": "Поле з літерами. Обирайте сусідні плитки одну за одною, щоб скласти слово.",
   "web.snake.intro": "Ведіть пальцем по сусідніх літерах.",
@@ -1326,5 +1326,13 @@
   "web.snake.again": "Зіграти ще",
   "web.snake.result.solved": "Без підказки",
   "web.snake.result.helped": "З підказкою",
-  "web.snake.result.skipped": "Пропущено"
+  "web.snake.result.skipped": "Пропущено",
+  "web.snake.reset": "Скинути літери",
+  "web.games.newWord": "Нове слово",
+  "web.games.title": "Ігри зі словами",
+  "web.games.showTranslation": "Одразу показувати переклад",
+  "web.games.showTranslationHint": "Для слів, які ви відкриваєте в грі. Вимкніть, щоб спершу згадати значення самостійно.",
+  "web.games.language": "Мова гри",
+  "web.games.openWord": "Відкрити слово: {word}",
+  "web.games.reveal": "Показати переклад"
 }

@@ -27,7 +27,7 @@ export function seededRandom(seed: string): Random {
 
 const pick = <T>(items: readonly T[], rng: Random): T => items[Math.floor(rng() * items.length)] as T;
 
-function shuffled<T>(items: readonly T[], rng: Random): T[] {
+export function shuffled<T>(items: readonly T[], rng: Random): T[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));

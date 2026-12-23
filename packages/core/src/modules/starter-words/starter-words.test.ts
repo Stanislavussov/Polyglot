@@ -6,10 +6,11 @@
  *    answer, so it must really be wrong.
  * 3. Every cell is filled and written in its language's alphabet.
  * 4. An unknown level plays at B1; a language without a set, or a pair of one language, gives nothing.
+ * 5. A word is found by its id whatever its level; an id nobody wrote finds nothing.
  */
 import { describe, expect, it } from "vitest";
 import { getSupportedLangs } from "../i18n/i18n.js";
-import { starterWords } from "./starter-words.js";
+import { findStarterWord, starterWords } from "./starter-words.js";
 
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
 const LANGS: readonly string[] = getSupportedLangs();
@@ -44,6 +45,11 @@ describe("starterWords", () => {
       text: "das Haus",
       translation: "дом",
     });
+  });
+
+  it("finds a word by its id", () => {
+    expect(findStarterWord("house", "de", "ru")).toMatchObject({ text: "das Haus", translation: "дом" });
+    expect(findStarterWord("no such word", "de", "ru")).toBeNull();
   });
 
   it("plays an unknown level at B1 and has nothing for a pair it cannot make", () => {

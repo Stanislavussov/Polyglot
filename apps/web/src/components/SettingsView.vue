@@ -46,6 +46,7 @@
 
     <template v-if="settings">
       <ThemeSettings />
+      <WordGameSettings />
       <InstallApp />
       <NotificationSettings />
       <SignInMethods />
@@ -71,6 +72,7 @@ import ReportIssue from "./ReportIssue.vue";
 import SignInMethods from "./SignInMethods.vue";
 import TemplateEditor from "./TemplateEditor.vue";
 import ThemeSettings from "./ThemeSettings.vue";
+import WordGameSettings from "./WordGameSettings.vue";
 
 const interfaceLang = ref(settings.value?.interfaceLang ?? "en");
 const nativeLang = ref(settings.value?.nativeLang ?? "en");

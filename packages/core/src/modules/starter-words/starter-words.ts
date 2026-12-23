@@ -31,12 +31,25 @@ const isLevel = (level: string): level is StarterLevel => Object.hasOwn(LEVEL_RO
  * dictionary and carry no review schedule. Empty when either language has no set.
  */
 export function starterWords(level: string, learningLang: string, nativeLang: string): StarterWord[] {
+  const wanted = level.trim().toUpperCase();
+  return wordsOf(isLevel(wanted) ? wanted : DEFAULT_LEVEL, learningLang, nativeLang);
+}
+
+/** One ready-made word by its id, whatever its level: a client names a word, the server says what it is. */
+export function findStarterWord(id: string, learningLang: string, nativeLang: string): StarterWord | null {
+  for (const level of Object.keys(LEVEL_ROWS).filter(isLevel)) {
+    const found = wordsOf(level, learningLang, nativeLang).find((word) => word.id === id);
+    if (found) return found;
+  }
+  return null;
+}
+
+function wordsOf(level: StarterLevel, learningLang: string, nativeLang: string): StarterWord[] {
   const codes: readonly string[] = LANGUAGES;
   const text = codes.indexOf(learningLang);
   const translation = codes.indexOf(nativeLang);
   if (text < 0 || translation < 0 || text === translation) return [];
-  const wanted = level.trim().toUpperCase();
-  return LEVEL_ROWS[isLevel(wanted) ? wanted : DEFAULT_LEVEL]
+  return LEVEL_ROWS[level]
     .trim()
     .split("\n")
     .map((row) => {

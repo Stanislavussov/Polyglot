@@ -1303,7 +1303,7 @@
   "wordPackFailed": "📦 Nie udało się utworzyć zestawu. Spróbuj za minutę.",
   "web.learn.hub.group.play": "Zagraj",
   "web.learn.hub.snake.title": "Wąż słów",
-  "web.learn.hub.snake.desc": "Przesuwaj palcem po literach i układaj słowa ze swojego słownika.",
+  "web.learn.hub.snake.desc": "Przesuwaj palcem po literach i układaj słowa: ze swojego słownika i nowe.",
   "web.snake.title": "Wąż słów",
   "web.snake.board": "Plansza z literami. Wybieraj sąsiednie pola po kolei, aby ułożyć słowo.",
   "web.snake.intro": "Przesuwaj palcem po sąsiednich literach.",
@@ -1326,5 +1326,13 @@
   "web.snake.again": "Zagraj ponownie",
   "web.snake.result.solved": "Bez podpowiedzi",
   "web.snake.result.helped": "Z podpowiedzią",
-  "web.snake.result.skipped": "Pominięte"
+  "web.snake.result.skipped": "Pominięte",
+  "web.snake.reset": "Wyczyść litery",
+  "web.games.newWord": "Nowe słowo",
+  "web.games.title": "Gry słowne",
+  "web.games.showTranslation": "Od razu pokazuj tłumaczenie",
+  "web.games.showTranslationHint": "Dotyczy słów otwieranych w grze. Wyłącz, aby najpierw samodzielnie przypomnieć sobie znaczenie.",
+  "web.games.language": "Język gry",
+  "web.games.openWord": "Otwórz słowo: {word}",
+  "web.games.reveal": "Pokaż tłumaczenie"
 }

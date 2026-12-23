@@ -51,9 +51,15 @@ describe("pickSnakeItems", () => {
       }),
     );
     expect(picked?.items).toEqual([
-      { entryId: expect.any(Number), answer: "weather", clue: "погода", kind: "word" },
-      { entryId: expect.any(Number), answer: "give up", clue: "сдаваться", kind: "phrasal_verb" },
-      { entryId: expect.any(Number), answer: "break the ice", clue: "растопить лёд", kind: "expression" },
+      { entryId: expect.any(Number), answer: "weather", clue: "погода", clueLang: "ru", kind: "word" },
+      { entryId: expect.any(Number), answer: "give up", clue: "сдаваться", clueLang: "ru", kind: "phrasal_verb" },
+      {
+        entryId: expect.any(Number),
+        answer: "break the ice",
+        clue: "растопить лёд",
+        clueLang: "ru",
+        kind: "expression",
+      },
     ]);
   });
 
@@ -123,7 +129,32 @@ describe("pickSnakeItems", () => {
     expect(picked?.items.map((i) => i.answer)).toEqual(["quiet", "bottle", "friend"]);
   });
 
-  it("gives nothing to play for an empty dictionary", () => {
+  it("plays the language the learner chose, and ignores one they do not study", () => {
+    const due = [card("weather", "погода"), ...["Wetter", "Flasche"].map((w) => card(w, "x", { sourceLangId: 3 }))];
+    const both = { learningLangs: ["en", "de"], levels: [], due };
+    expect(pickSnakeItems(source({ ...both, language: "en" }))?.languageCode).toBe("en");
+    expect(pickSnakeItems(source({ ...both, language: "ja" }))?.languageCode).toBe("de");
+  });
+
+  it("fills a small dictionary up with ready-made words after the learner's own, never the same word twice", () => {
+    const starter = (text: string) => ({
+      id: text,
+      kind: "word" as const,
+      pos: "noun" as const,
+      text,
+      translation: "x",
+    });
+    const startersFor = () => ["weather", "bottle", "friend", "quiet"].map(starter);
+    const picked = pickSnakeItems(source({ nativeLang: "ru", due: [card("weather", "погода")], startersFor }), 3);
+    expect(picked?.items).toEqual([
+      expect.objectContaining({ answer: "weather", entryId: expect.any(Number) }),
+      { entryId: null, starterId: "bottle", answer: "bottle", clue: "x", clueLang: "ru", kind: "word" },
+      { entryId: null, starterId: "friend", answer: "friend", clue: "x", clueLang: "ru", kind: "word" },
+    ]);
+    expect(pickSnakeItems(source({ startersFor }))?.items).toHaveLength(4);
+  });
+
+  it("gives nothing to play for an empty dictionary and a language without ready-made words", () => {
     expect(pickSnakeItems(source({}))).toBeNull();
   });
 });

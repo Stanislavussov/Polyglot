@@ -218,3 +218,4 @@
 - Our home page, polyglot.monster, has a whole new look: the blue monster you know from the app now greets you there, brings words in several languages and keeps an eye on your cursor.
 - The website has a calmer new look: soft cards without outlines, rounder buttons, clear switches in settings, and names under the four buttons at the bottom of your phone.
 - New in Learn: "Word snake", a quick game for a spare minute — slide your finger across the letters and build words, phrases and idioms from your own dictionary; every word you play counts as a review.
+- “Word snake” got better: it fits on your phone screen, you can choose the language and clear the letters with one tap, and there are new words to play even with a small dictionary. Tap a word you built to hear it, see its translation and save it.

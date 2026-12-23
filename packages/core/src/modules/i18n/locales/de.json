@@ -1303,7 +1303,7 @@
   "wordPackFailed": "📦 Das Paket konnte nicht erstellt werden. Versuch es in einer Minute noch einmal.",
   "web.learn.hub.group.play": "Spielen",
   "web.learn.hub.snake.title": "Wortschlange",
-  "web.learn.hub.snake.desc": "Wische über die Buchstaben und bilde Wörter aus deinem Wörterbuch.",
+  "web.learn.hub.snake.desc": "Wische über die Buchstaben und bilde Wörter: aus deinem Wörterbuch und neue.",
   "web.snake.title": "Wortschlange",
   "web.snake.board": "Buchstabenfeld. Wähle benachbarte Felder nacheinander aus, um das Wort zu bilden.",
   "web.snake.intro": "Ziehe den Finger über benachbarte Buchstaben.",
@@ -1326,5 +1326,13 @@
   "web.snake.again": "Noch einmal spielen",
   "web.snake.result.solved": "Ohne Tipp",
   "web.snake.result.helped": "Mit Tipp",
-  "web.snake.result.skipped": "Übersprungen"
+  "web.snake.result.skipped": "Übersprungen",
+  "web.snake.reset": "Buchstaben löschen",
+  "web.games.newWord": "Neues Wort",
+  "web.games.title": "Wortspiele",
+  "web.games.showTranslation": "Übersetzung sofort zeigen",
+  "web.games.showTranslationHint": "Für Wörter, die du im Spiel öffnest. Schalte es aus, um dich zuerst selbst an die Bedeutung zu erinnern.",
+  "web.games.language": "Sprache des Spiels",
+  "web.games.openWord": "Wort öffnen: {word}",
+  "web.games.reveal": "Übersetzung zeigen"
 }
