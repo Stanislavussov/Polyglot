@@ -1,5 +1,5 @@
 <template>
-  <!-- `part="fold"`: the translate card's row — the word and its synonyms, everything else folded under "Show more", so
+  <!-- `part="fold"`: the translate card's row — the word and its synonyms, everything else folded under "Details", so
        notes streaming in grow only the open part. Without it the block is whole, as review shows it. -->
   <div :class="[{ 'stream-in': stream }, part === 'fold' ? '' : 'border-t border-line pt-4']">
     <!-- Sound and copy sit together top right, like Save on the card, beside the language; the word spans the full
@@ -27,8 +27,8 @@
     </template>
     <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
     <!-- Held while the card streams in, so the notes arriving never push the next language down. -->
-    <ShowMore v-if="part === 'fold' && (folded || pending)" class="mt-3" :disabled="!folded">
-      <div v-if="folded" class="space-y-3 pt-1">
+    <CardFold v-if="part === 'fold' && (folded || pending)" plain class="-mb-2 mt-2" :label="t('web.dictionary.details')" :disabled="!folded">
+      <div v-if="folded" class="space-y-3 pb-1">
         <EquivalentNote :type="translation.expressionType" :note="translation.equivalentNote" />
         <p v-if="translation.connotationWarning" class="flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
           <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ translation.connotationWarning }}
@@ -37,28 +37,28 @@
         <div v-if="translation.alternatives.length > 0">
           <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
           <ul class="flex flex-wrap gap-2">
-            <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet">{{ alternative }}</li>
+            <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet !bg-surface">{{ alternative }}</li>
           </ul>
         </div>
         <ExampleList v-if="translation.examples.length > 0" :examples="translation.examples" />
       </div>
-    </ShowMore>
+    </CardFold>
     <template v-if="!part">
       <ExampleList class="mt-3" :examples="translation.examples.slice(0, 1)" :stream="stream" />
-      <ShowMore v-if="hasMore" class="mt-3">
-        <div class="space-y-3 pt-1">
+      <CardFold v-if="hasMore" class="mt-3" :label="t('web.dictionary.details')">
+        <div class="space-y-3">
           <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
           <div v-if="translation.alternatives.length > 0">
             <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
             <ul class="flex flex-wrap gap-2">
-              <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet">
+              <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet !bg-surface">
                 {{ alternative }}
               </li>
             </ul>
           </div>
           <ExampleList v-if="translation.examples.length > 1" :examples="translation.examples.slice(1)" />
         </div>
-      </ShowMore>
+      </CardFold>
     </template>
     <slot />
   </div>
@@ -75,8 +75,8 @@ import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/toast";
 import type { TranslateTarget } from "../lib/types";
+import CardFold from "./CardFold.vue";
 import ExampleList from "./ExampleList.vue";
-import ShowMore from "./ShowMore.vue";
 import StreamText from "./StreamText.vue";
 
 const COPIED_MS = 1800;
