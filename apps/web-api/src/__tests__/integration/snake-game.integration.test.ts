@@ -3,7 +3,9 @@
  *
  * Spec:
  * - The game is dealt from the learner's own words in the language they study, clued in their native one;
- *   with no words there is no game (the page then sends them to translate).
+ *   places their dictionary leaves empty go to ready-made words of their level.
+ * - A ready-made word can be saved into the dictionary once, by its id; an unknown id or a language not studied cannot.
+ * - The learner chooses which of their languages to play.
  * - Each word played moves its review schedule as a flashcard would: solved later, skipped back to tomorrow.
  * - Playing again brings the words not played yet first.
  * - Nobody can play, or grade, another learner's words; no session, no game.
@@ -49,11 +51,27 @@ async function dueInDays(userId: number, entryId: number): Promise<number> {
 }
 
 describe("web word game (integration)", () => {
-  it("gives a learner with no words no game", async () => {
+  // @business A brand-new learner can play at once, and keeps the words they liked.
+  it("deals ready-made words to a learner with no words and saves the ones they pick", async () => {
     const harness = await createWebHarness();
     const userId = await arrangeWebLearner(uniqueTelegramId());
+    const browser = harness.as(userId);
 
-    expect(await harness.as(userId).post("/api/games/snake")).toMatchObject({ status: 200, body: { game: null } });
+    const game = gameOf(await browser.post("/api/games/snake"));
+    const word = game?.items[0];
+    expect(game?.items.every((item) => item.entryId === null && item.starterId)).toBe(true);
+
+    const body = { id: word?.starterId, language: "de" };
+    const saved = await browser.post("/api/games/snake/starters", body);
+    expect(saved.status).toBe(200);
+    const { entryId } = saved.body as { entryId: number };
+    const entry = await vocabularyRepository.findById(entryId);
+    expect(entry).toMatchObject({ userId, original: word?.answer, sourceLangId: await langId("de") });
+    expect((await browser.post("/api/games/snake/starters", body)).body).toEqual({ entryId });
+
+    expect((await browser.post("/api/games/snake/starters", { ...body, id: "no such word" })).status).toBe(404);
+    expect((await browser.post("/api/games/snake/starters", { ...body, language: "fr" })).status).toBe(404);
+    expect((await harness.anonymous().post("/api/games/snake/starters", body)).status).toBe(401);
   });
 
   // @business A minute of play is a review: what the learner builds or skips moves their schedule.
@@ -66,10 +84,11 @@ describe("web word game (integration)", () => {
 
     const game = gameOf(await browser.post("/api/games/snake"));
     expect(game?.languageCode).toBe("de");
-    expect(game?.items).toEqual([
-      { entryId: house, answer: "das Haus", clue: "дом", kind: "expression" },
-      { entryId: tree, answer: "Baum", clue: "дерево", kind: "word" },
+    expect(game?.items.slice(0, 2)).toEqual([
+      { entryId: house, answer: "das Haus", clue: "дом", clueLang: "ru", kind: "expression" },
+      { entryId: tree, answer: "Baum", clue: "дерево", clueLang: "ru", kind: "word" },
     ]);
+    expect(game?.items.slice(2).every((item) => item.entryId === null)).toBe(true);
 
     // The JSON that reached the browser is a playable game: walking its path solves the first word.
     let session = game as SnakeSession;
@@ -90,7 +109,7 @@ describe("web word game (integration)", () => {
     const second = await seedDueWord(userId, "Tisch", "стол");
 
     const again = gameOf(await harness.as(userId).post("/api/games/snake", { seen: [first] }));
-    expect(again?.items.map((item) => item.entryId)).toEqual([second, first]);
+    expect(again?.items.slice(0, 2).map((item) => item.entryId)).toEqual([second, first]);
   });
 
   it("refuses to grade another learner's word, an unknown result, and a visitor with no session", async () => {

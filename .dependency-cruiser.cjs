@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup)/",
+          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|starter-words)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -187,6 +187,26 @@ module.exports = {
       severity: "error",
       from: { path: "^packages/core/src/modules/word-snake/(session|chain|board|items)\\.ts$" },
       to: { pathNot: "^packages/core/src/modules/word-snake/(session|chain|board|items)\\.ts$" },
+    },
+    {
+      name: "core-word-snake-allowlist",
+      comment: "word-snake may import only starter-words (what it deals while the dictionary is small) among core modules",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/word-snake/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(word-snake|starter-words)/",
+      },
+    },
+    {
+      name: "core-starter-words-allowlist",
+      comment: "starter-words may import only vocabulary (a saved word becomes a full card) among core modules",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/starter-words/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(starter-words|vocabulary)/",
+      },
     },
     {
       name: "core-word-packs-allowlist",

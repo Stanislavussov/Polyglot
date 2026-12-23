@@ -1308,7 +1308,7 @@
   "wordPackFailed": "📦 Impossible de créer le pack. Réessayez dans une minute.",
   "web.learn.hub.group.play": "Jouer",
   "web.learn.hub.snake.title": "Serpent de mots",
-  "web.learn.hub.snake.desc": "Glissez sur les lettres et formez des mots de votre dictionnaire.",
+  "web.learn.hub.snake.desc": "Glissez sur les lettres et formez des mots : ceux de votre dictionnaire et des nouveaux.",
   "web.snake.title": "Serpent de mots",
   "web.snake.board": "Grille de lettres. Choisissez des cases voisines une à une pour former le mot.",
   "web.snake.intro": "Glissez le doigt sur des lettres voisines.",
@@ -1331,5 +1331,13 @@
   "web.snake.again": "Rejouer",
   "web.snake.result.solved": "Sans indice",
   "web.snake.result.helped": "Avec un indice",
-  "web.snake.result.skipped": "Passé"
+  "web.snake.result.skipped": "Passé",
+  "web.snake.reset": "Effacer les lettres",
+  "web.games.newWord": "Nouveau mot",
+  "web.games.title": "Jeux de mots",
+  "web.games.showTranslation": "Afficher la traduction tout de suite",
+  "web.games.showTranslationHint": "Pour les mots que vous ouvrez dans un jeu. Désactivez pour retrouver d’abord le sens par vous-même.",
+  "web.games.language": "Langue du jeu",
+  "web.games.openWord": "Ouvrir le mot : {word}",
+  "web.games.reveal": "Afficher la traduction"
 }

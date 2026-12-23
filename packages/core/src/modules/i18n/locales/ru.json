@@ -1308,7 +1308,7 @@
   "wordPackFailed": "📦 Не получилось собрать набор. Попробуйте через минуту.",
   "web.learn.hub.group.play": "Поиграть",
   "web.learn.hub.snake.title": "Змейка слов",
-  "web.learn.hub.snake.desc": "Ведите пальцем по буквам и собирайте слова из своего словаря.",
+  "web.learn.hub.snake.desc": "Ведите пальцем по буквам и собирайте слова: из своего словаря и новые.",
   "web.snake.title": "Змейка слов",
   "web.snake.board": "Поле с буквами. Выбирайте соседние плитки одну за другой, чтобы собрать слово.",
   "web.snake.intro": "Ведите пальцем по соседним буквам.",
@@ -1331,5 +1331,13 @@
   "web.snake.again": "Сыграть ещё",
   "web.snake.result.solved": "Без подсказки",
   "web.snake.result.helped": "С подсказкой",
-  "web.snake.result.skipped": "Пропущено"
+  "web.snake.result.skipped": "Пропущено",
+  "web.snake.reset": "Сбросить буквы",
+  "web.games.newWord": "Новое слово",
+  "web.games.title": "Игры со словами",
+  "web.games.showTranslation": "Сразу показывать перевод",
+  "web.games.showTranslationHint": "Для слов, которые вы открываете в игре. Выключите, чтобы сначала вспомнить значение самостоятельно.",
+  "web.games.language": "Язык игры",
+  "web.games.openWord": "Открыть слово: {word}",
+  "web.games.reveal": "Показать перевод"
 }

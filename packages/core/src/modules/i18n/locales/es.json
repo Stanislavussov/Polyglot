@@ -1308,7 +1308,7 @@
   "wordPackFailed": "📦 No se pudo crear el paquete. Inténtalo en un minuto.",
   "web.learn.hub.group.play": "Jugar",
   "web.learn.hub.snake.title": "Serpiente de palabras",
-  "web.learn.hub.snake.desc": "Desliza el dedo por las letras y forma palabras de tu diccionario.",
+  "web.learn.hub.snake.desc": "Desliza el dedo por las letras y forma palabras: de tu diccionario y nuevas.",
   "web.snake.title": "Serpiente de palabras",
   "web.snake.board": "Tablero de letras. Elige fichas vecinas una a una para formar la palabra.",
   "web.snake.intro": "Desliza el dedo por letras vecinas.",
@@ -1331,5 +1331,13 @@
   "web.snake.again": "Jugar otra vez",
   "web.snake.result.solved": "Sin pista",
   "web.snake.result.helped": "Con pista",
-  "web.snake.result.skipped": "Saltada"
+  "web.snake.result.skipped": "Saltada",
+  "web.snake.reset": "Borrar las letras",
+  "web.games.newWord": "Palabra nueva",
+  "web.games.title": "Juegos de palabras",
+  "web.games.showTranslation": "Mostrar la traducción al momento",
+  "web.games.showTranslationHint": "Para las palabras que abres en un juego. Desactívalo para recordar primero el significado por tu cuenta.",
+  "web.games.language": "Idioma del juego",
+  "web.games.openWord": "Abrir la palabra: {word}",
+  "web.games.reveal": "Mostrar traducción"
 }

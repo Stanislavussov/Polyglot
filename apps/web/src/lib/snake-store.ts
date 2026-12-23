@@ -1,4 +1,5 @@
 import type { SnakeResult, SnakeSession } from "@polyglot/core/word-snake";
+import type { AudioAccess } from "./types";
 
 export interface PlayedWord {
   entryId: number;
@@ -13,6 +14,13 @@ export interface SavedSnake {
   unsent: PlayedWord[];
   /** Words already played today, so another game brings new ones first. */
   seen: number[];
+  // Optional: a game saved by an older version of the page has none of these.
+  seenStarters?: string[];
+  /** The language the learner chose to play in; it outlives the day. */
+  language?: string;
+  audio?: AudioAccess;
+  /** Entries taken out of the dictionary from the game, so the word still offers to put them back. */
+  removed?: number[];
 }
 
 const KEY = "polyglot.snake";

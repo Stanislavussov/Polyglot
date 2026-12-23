@@ -1,5 +1,6 @@
 import type { UserLearningLanguage } from "../../ports/user.repository.js";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
+import type { StarterWord } from "../starter-words/starter-words.js";
 import { isPlayable, type SnakeItem, snakeDifficulty, snakeItemKind } from "./items.js";
 
 export const SNAKE_ITEMS_PER_GAME = 10;
@@ -13,6 +14,10 @@ export interface SnakeCandidates {
   nativeLang?: string;
   /** Entries already played this visit: they come last, so "play again" brings new words first. */
   seen?: readonly number[];
+  /** The learner's choice; ignored unless they study it. Without one, the language with the most words is played. */
+  language?: string;
+  /** Ready-made words for a language, not in the dictionary: they fill the places the learner's own words leave. */
+  startersFor?: (languageCode: string, level: string) => readonly StarterWord[];
   /** The learner's studied languages, main one first; it wins a tie. */
   learningLangs: readonly string[];
   /** Stated CEFR levels; a language without one plays at B1, the level every language starts at. */
@@ -49,16 +54,22 @@ function candidateOf(
         : [null, null, null];
   if (!answer || !clue || !languageCode) return null;
   const kind = snakeItemKind(answer, languageCode);
-  return { languageCode, clueLang, item: { entryId: card.entryId, answer, clue, kind } };
+  return {
+    languageCode,
+    clueLang,
+    item: { entryId: card.entryId, answer, clue, kind, ...(clueLang ? { clueLang } : {}) },
+  };
 }
 
 /**
  * One game in one language: the studied language with the most words that fit the learner's
- * level, due words first, one item per dictionary entry. Null when nothing fits.
+ * level, due words first, one item per dictionary entry, then ready-made words up to a full game.
+ * Null when nothing fits.
  */
 export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_GAME): SnakePick | null {
   const levelOf = new Map(source.levels.map((l) => [l.languageCode, l.proficiencyLevel]));
-  const learning = new Set(source.learningLangs);
+  const chosen = source.learningLangs.filter((code) => code === source.language);
+  const learning = new Set(chosen.length > 0 ? chosen : source.learningLangs);
   const playable = [...source.due, ...source.ahead]
     .map((card) => candidateOf(card, learning, source.languageCodeOf))
     .filter((c): c is Candidate => c !== null)
@@ -68,9 +79,10 @@ export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_
   for (const c of playable) perLanguage.set(c.languageCode, (perLanguage.get(c.languageCode) ?? 0) + 1);
   const languageCode = [...learning].reduce<string | null>(
     (best, code) => ((perLanguage.get(code) ?? 0) > (best ? (perLanguage.get(best) ?? 0) : 0) ? code : best),
-    null,
+    source.learningLangs.find((code) => learning.has(code)) ?? null,
   );
   if (!languageCode) return null;
+  const level = levelOf.get(languageCode) ?? DEFAULT_LEVEL;
 
   // A word saved in several languages has a card per language; the one clued in the native language stands for it.
   const native = new Map(
@@ -95,5 +107,20 @@ export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_
     usedAnswers.add(key);
     items.push(item);
   }
-  return { languageCode, level: levelOf.get(languageCode) ?? DEFAULT_LEVEL, items };
+  for (const word of source.startersFor?.(languageCode, level) ?? []) {
+    if (items.length >= count) break;
+    const kind = snakeItemKind(word.text, languageCode);
+    const key = word.text.toLowerCase();
+    if (usedAnswers.has(key) || !isPlayable({ answer: word.text, kind }, snakeDifficulty(level))) continue;
+    usedAnswers.add(key);
+    items.push({
+      entryId: null,
+      starterId: word.id,
+      answer: word.text,
+      clue: word.translation,
+      kind,
+      ...(source.nativeLang ? { clueLang: source.nativeLang } : {}),
+    });
+  }
+  return items.length > 0 ? { languageCode, level, items } : null;
 }

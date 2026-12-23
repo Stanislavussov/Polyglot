@@ -7,14 +7,18 @@
  * 4. Leaving mid-game and coming back the same day resumes it; another day deals a new game but still sends old results.
  * 5. Playing again sends the results first and names the words already played.
  * 6. No playable word is an answer of its own, not an error.
+ * 7. A finished word the learner opened waits for them; a chosen language is asked for now and on later days.
+ * 8. A ready-made word is not graded; saved from the game, it becomes a dictionary word that can be removed and put back.
  */
 import { createSnakeSession, type SnakeSession } from "@polyglot/core/word-snake";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope } from "vue";
 import { ApiError } from "./api";
 
-const server = vi.hoisted(() => ({ snakeGame: vi.fn(), snakeResult: vi.fn() }));
+const server = vi.hoisted(() => ({ snakeGame: vi.fn(), snakeResult: vi.fn(), snakeSaveStarter: vi.fn() }));
+const dictionary = vi.hoisted(() => ({ removeEntry: vi.fn(), restoreEntry: vi.fn() }));
 vi.mock("./learn-api", () => ({ learnApi: server }));
+vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), api: dictionary }));
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
 
 const { useSnakeGame } = await import("./use-snake-game");
@@ -52,7 +56,7 @@ beforeEach(() => {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => store.set(key, value),
   });
-  server.snakeGame.mockReset().mockImplementation(async () => ({ game: deal() }));
+  server.snakeGame.mockReset().mockImplementation(async () => ({ game: deal(), audio: "ok" }));
   server.snakeResult.mockReset().mockResolvedValue(undefined);
 });
 
@@ -151,7 +155,7 @@ describe("useSnakeGame", () => {
     await second.open();
     expect(server.snakeResult).toHaveBeenLastCalledWith(11, "solved");
     expect(second.view.value).toMatchObject({ index: 0 });
-    expect(server.snakeGame).toHaveBeenLastCalledWith([]);
+    expect(server.snakeGame).toHaveBeenLastCalledWith({ seen: [], seenStarters: [], language: undefined });
   });
 
   it("asks for other words first when playing again", async () => {
@@ -162,12 +166,65 @@ describe("useSnakeGame", () => {
     game.act({ type: "skip" });
     game.next();
     await game.deal();
-    expect(server.snakeGame).toHaveBeenLastCalledWith([11, 12]);
+    expect(server.snakeGame).toHaveBeenLastCalledWith({ seen: [11, 12], seenStarters: [], language: undefined });
     expect(server.snakeResult).toHaveBeenCalledTimes(2);
   });
 
+  it("holds the finished word for as long as the learner looks at it", async () => {
+    const game = visit();
+    await game.open();
+    solve(game);
+    game.pause();
+    await settle();
+    expect(game.view.value).toMatchObject({ index: 0, tone: "solved" });
+    game.next();
+    expect(game.view.value).toMatchObject({ index: 1, tone: "play" });
+  });
+
+  it("asks for the chosen language, and remembers it the next day", async () => {
+    const game = visit();
+    await game.open();
+    await game.playIn("de");
+    expect(server.snakeGame).toHaveBeenLastCalledWith(expect.objectContaining({ language: "de" }));
+
+    vi.setSystemTime(new Date("2026-12-22T09:00:00"));
+    await visit().open();
+    expect(server.snakeGame).toHaveBeenCalledTimes(3);
+    expect(server.snakeGame).toHaveBeenLastCalledWith(expect.objectContaining({ language: "de" }));
+  });
+
+  it("does not grade a ready-made word, and turns it into a dictionary word once saved", async () => {
+    const [first, ...rest] = deal().items;
+    if (!first) throw new Error("no items");
+    const items = [{ ...first, entryId: null, starterId: "give up" }, ...rest];
+    const game = visit();
+    server.snakeGame.mockResolvedValue({ game: { ...deal(), items }, audio: "ok" });
+    server.snakeSaveStarter.mockResolvedValue({ entryId: 77 });
+    const word = () => game.game.value?.items[0] ?? first;
+    await game.open();
+    solve(game);
+    expect(server.snakeResult).not.toHaveBeenCalled();
+    expect(game.saveState(word())).toBe("unsaved");
+
+    expect(await game.saveWord(word())).toBe(true);
+    expect(server.snakeSaveStarter).toHaveBeenCalledWith("give up", "en");
+    expect(game.view.value?.item.entryId).toBe(77);
+    expect(game.saveState(word())).toBe("saved");
+
+    await game.removeWord(word());
+    expect(dictionary.removeEntry).toHaveBeenCalledWith(77);
+    expect(game.saveState(word())).toBe("removed");
+    dictionary.restoreEntry.mockRejectedValueOnce(new Error("offline"));
+    expect(await game.restoreWord(word())).toBe(false);
+    expect(await game.restoreWord(word())).toBe(true);
+    expect(game.saveState(word())).toBe("saved");
+
+    await game.deal();
+    expect(server.snakeGame).toHaveBeenLastCalledWith(expect.objectContaining({ seenStarters: ["give up"] }));
+  });
+
   it("tells an empty dictionary from a failure", async () => {
-    server.snakeGame.mockResolvedValueOnce({ game: null });
+    server.snakeGame.mockResolvedValueOnce({ game: null, audio: "ok" });
     const empty = visit();
     await empty.open();
     expect(empty.phase.value).toBe("empty");
