@@ -1,6 +1,6 @@
 /** The toolbar window: a text field for phones and for pages no extension may enter. */
-import { linkTo, type Visit } from "./lib/history.js";
-import { ask, type Selected } from "./lib/messages.js";
+import { type HistoryState, linkTo, type Visit } from "./lib/history.js";
+import { ask, type Request, type Selected } from "./lib/messages.js";
 import type { UnsavedWord } from "./lib/save-queue.js";
 import viewCss from "./lib/view.css";
 import { CROSS, el, icon, msg, settingsLink, showLookup } from "./lib/view.js";
@@ -22,7 +22,7 @@ async function unsavedNotice(): Promise<HTMLElement[]> {
   return [notice];
 }
 
-/** Words looked up before, each with the page it was met on. Hidden until there is one. */
+/** Words looked up before, each with the page it was met on, and whether the account keeps them too. */
 function historyView(again: (selected: Selected) => void) {
   const summary = el("summary", {}, msg("history"));
   const list = el("ul", {});
@@ -56,14 +56,33 @@ function historyView(again: (selected: Selected) => void) {
     await refresh({ type: "forget-history" });
     document.querySelector<HTMLElement>("#word")?.focus();
   });
-  const node = el("details", { class: "history" }, summary, clear, list);
-  node.hidden = true;
+  const keep = el("input", { type: "checkbox", id: "keep", "aria-describedby": "keep-hint" });
+  keep.addEventListener("change", () => void refresh({ type: "keep-in-account", on: keep.checked }));
+  const inAccount = el(
+    "a",
+    { href: `${__SITE__}/extension/#history`, target: "_blank", rel: "noopener" },
+    msg("historyOpen"),
+  );
+  const account = el(
+    "div",
+    { class: "account" },
+    el("label", { for: "keep" }, keep, msg("historyKeep")),
+    el("p", { id: "keep-hint" }, msg("historyKeepHint")),
+    inAccount,
+  );
+  const problem = el("p", { class: "problem", role: "alert" });
+  const node = el("details", { class: "history" }, summary, problem, clear, list, account);
 
-  async function refresh(request: { type: "history" } | { type: "forget-history"; at?: number } = { type: "history" }) {
-    const answer = await ask<Visit[]>(request);
+  async function refresh(
+    request: Extract<Request, { type: "history" | "forget-history" | "keep-in-account" }> = { type: "history" },
+  ) {
+    const answer = await ask<HistoryState>(request);
+    problem.textContent = answer.ok ? "" : msg(answer.error);
     if (!answer.ok) return;
-    list.replaceChildren(...answer.value.map(row));
-    node.hidden = answer.value.length === 0;
+    list.replaceChildren(...answer.value.visits.map(row));
+    clear.hidden = answer.value.visits.length === 0;
+    keep.checked = answer.value.inAccount;
+    inAccount.hidden = !keep.checked;
   }
   return { node, refresh };
 }

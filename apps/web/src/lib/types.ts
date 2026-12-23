@@ -17,6 +17,20 @@ export interface AccessEnding {
   planLabel: string | null;
 }
 
+/** Words looked up in the extension, kept in the account by choice. Newest first. */
+export interface ExtensionHistoryPage {
+  items: {
+    id: number;
+    text: string;
+    translation: string | null;
+    context: string | null;
+    url: string | null;
+    title: string | null;
+    lookedUpAt: string;
+  }[];
+  more: boolean;
+}
+
 /** What a promo code would do, or did, for this learner. */
 export type PromoAnswer =
   | { status: "open"; features: string[]; days: number | null }

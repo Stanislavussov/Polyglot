@@ -2,7 +2,7 @@ import type { Failure } from "./messages.js";
 
 /** The server's answer to a refused request, as something to tell the learner. */
 export function failureOf(
-  action: "lookup" | "detail" | "save",
+  action: "lookup" | "detail" | "save" | "remember" | "forget",
   status: number,
   body: { code?: string; reason?: string },
 ): Failure {

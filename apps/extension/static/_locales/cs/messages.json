@@ -130,6 +130,15 @@
   "historyClear": {
     "message": "Vymazat historii"
   },
+  "historyKeep": {
+    "message": "Ukládat i do mého účtu"
+  },
+  "historyKeepHint": {
+    "message": "Nová slova se s větou a adresou stránky uloží i do vašeho účtu Polyglot. Slova z anonymních oken se neukládají nikdy. Co smažete tady, smaže se i tam."
+  },
+  "historyOpen": {
+    "message": "Zobrazit v účtu"
+  },
   "historyRemove": {
     "message": "Odebrat „$TEXT$“ z historie",
     "placeholders": {

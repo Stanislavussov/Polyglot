@@ -130,6 +130,15 @@
   "historyClear": {
     "message": "Borrar historial"
   },
+  "historyKeep": {
+    "message": "Guardar también en mi cuenta"
+  },
+  "historyKeepHint": {
+    "message": "Las palabras nuevas, con su frase y la dirección de la página, se guardarán también en tu cuenta de Polyglot. Las de ventanas privadas no se guardan nunca. Si borras una aquí, se borra también allí."
+  },
+  "historyOpen": {
+    "message": "Ver en mi cuenta"
+  },
   "historyRemove": {
     "message": "Quitar «$TEXT$» del historial",
     "placeholders": {

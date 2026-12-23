@@ -2,6 +2,7 @@ import { createHash, createHmac } from "node:crypto";
 import {
   articleVocabularyRepository,
   extensionConnectionRepository,
+  lookupHistoryRepository,
   lookupSectionsRepository,
   pushSubscriptionRepository,
   quickDetailRepository,
@@ -72,6 +73,7 @@ export async function createWebHarness(options: HarnessOptions = {}): Promise<We
     extensionConnectionRepository,
     quickTranslationRepository,
     quickDetailRepository,
+    lookupHistoryRepository,
     lookupSectionsRepository,
     // No test reaches the real encyclopedia; one that needs an article swaps this.
     encyclopedia: { find: async () => null } as EncyclopediaPort,

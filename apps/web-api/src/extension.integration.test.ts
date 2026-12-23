@@ -13,6 +13,8 @@
  * 6. The learner arranges the card on the website and the next lookup follows; an unknown section is refused.
  * 7. A section answers once for everybody and counts as a quick translation; etymology needs the plan.
  * 8. The sentence decides the meaning: its answer is not the bare word's, and it is not kept.
+ * 9. Looked-up words reach the account only when the extension sends them for that; the learner reads and
+ *    deletes them on the website or from the extension, and nobody else sees them.
  */
 import { createHash, randomBytes } from "node:crypto";
 import { settingsAdapter, translationRequestRepository, userRepository } from "@polyglot/adapter-db";
@@ -294,5 +296,52 @@ describe("browser extension", () => {
       status: 429,
       body: { code: "limit", reason: "plan" },
     });
+  });
+
+  it("keeps looked-up words in the account only when told to, and forgets them from either side", async () => {
+    const web = await createWebHarness({ ai: countingAi().ai });
+    const { cookie } = await learner(web);
+    const other = await learner(web);
+    const auth = await connect(web, cookie);
+    const read = async (who = cookie, query = "") =>
+      (await web.call(who, "GET", `/api/extensions/history${query}`)).body as {
+        items: { id: number; text: string; url: string | null }[];
+        more: boolean;
+      };
+
+    await post(web, "lookup", { text: freshWord(), pageLang: "cs" }, auth);
+    expect(await read()).toEqual({ items: [], more: false });
+
+    const pod = { text: "pod", translation: "под", context: "Every pod.", url: "https://a.test/x?v=1", title: "Docs" };
+    expect((await post(web, "remember", pod, auth)).status).toBe(200);
+    await post(web, "remember", { text: "node" }, auth);
+    await post(web, "remember", { ...pod, translation: "капсула" }, auth);
+    expect((await read()).items).toMatchObject([
+      { ...pod, translation: "капсула" },
+      { text: "node", url: null },
+    ]);
+    expect((await read(other.cookie)).items).toEqual([]);
+    expect((await post(web, "remember", { ...pod, url: "javascript:alert(1)" }, auth)).status).toBe(400);
+
+    // Someone else's id deletes nothing.
+    const [first] = (await read()).items;
+    await web.call(other.cookie, "DELETE", `/api/extensions/history/${first!.id}`);
+    expect((await read()).items).toHaveLength(2);
+
+    await post(web, "forget", { word: { text: pod.text, url: pod.url } }, auth);
+    expect((await read()).items.map((item) => item.text)).toEqual(["node"]);
+    await web.call(cookie, "DELETE", `/api/extensions/history/${(await read()).items[0]!.id}`);
+    expect((await read()).items).toEqual([]);
+
+    for (let i = 0; i < 31; i++) await post(web, "remember", { text: `word${i}` }, auth);
+    const page = await read();
+    expect(page.items).toHaveLength(30);
+    expect(page.more).toBe(true);
+    expect(await read(cookie, `?before=${page.items.at(-1)!.id}`)).toMatchObject({
+      items: [{ text: "word0" }],
+      more: false,
+    });
+    await post(web, "forget", {}, auth);
+    expect((await read()).items).toEqual([]);
   });
 });

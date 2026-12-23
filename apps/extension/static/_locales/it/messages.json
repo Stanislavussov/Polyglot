@@ -130,6 +130,15 @@
   "historyClear": {
     "message": "Cancella cronologia"
   },
+  "historyKeep": {
+    "message": "Conserva anche nel mio account"
+  },
+  "historyKeepHint": {
+    "message": "Le nuove parole, con la frase e l’indirizzo della pagina, saranno salvate anche nel tuo account Polyglot. Quelle delle finestre private non vengono mai salvate. Se ne elimini una qui, sparisce anche lì."
+  },
+  "historyOpen": {
+    "message": "Vedi nel mio account"
+  },
   "historyRemove": {
     "message": "Rimuovi «$TEXT$» dalla cronologia",
     "placeholders": {

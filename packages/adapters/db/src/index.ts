@@ -68,6 +68,7 @@ export type {
 } from "./repositories/language-detection.repository.js";
 export { languageDetectionRepository } from "./repositories/language-detection.repository.js";
 export { learningMistakeRepository } from "./repositories/learning-mistake.repository.js";
+export { lookupHistoryRepository } from "./repositories/lookup-history.repository.js";
 export { lookupSectionsRepository } from "./repositories/lookup-sections.repository.js";
 export { mentorMessageRepository } from "./repositories/mentor-message.repository.js";
 export { momentumRepository } from "./repositories/momentum.repository.js";

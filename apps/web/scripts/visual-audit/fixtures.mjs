@@ -217,6 +217,13 @@ export function fixtures(long, ui = "en") {
       ],
       locked: ["etymology"],
     },
+    "GET /extensions/history": {
+      items: [
+        { id: 2, text: long ? W.sentence.slice(0, 60) : "pod", translation: long ? W.sentence : "под", context: "Every pod gets its own IP address.", url: "https://example.com/docs", title: long ? W.sentence : "Services — Docs", lookedUpAt: "2026-12-20T10:00:00Z" },
+        { id: 1, text: "node", translation: null, context: null, url: null, title: null, lookedUpAt: "2026-12-19T10:00:00Z" },
+      ],
+      more: long,
+    },
     "GET /extensions": { items: [{ id: 1, browser: "Chrome", createdAt: "2026-12-01T10:00:00Z", lastUsedAt: "2026-12-20T10:00:00Z" }] },
     "GET /settings/card": { synonyms: true, example: true, hint: false },
     "GET /template": { fields: { synonyms: true, examples: true, alternatives: true, equivalentNote: false, connotationWarning: true }, custom: false },

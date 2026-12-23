@@ -549,6 +549,7 @@ export {
   savePickedItem,
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";
+export type * from "./ports/lookup-history.repository.js";
 export {
   type AICircuitEvent,
   type AICircuitObserver,

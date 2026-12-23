@@ -8,6 +8,7 @@ import type {
   DictionarySort,
   EntryDetail,
   ExtensionConnection,
+  ExtensionHistoryPage,
   IssueReport,
   LoaderPhrases,
   LookupSections,
@@ -199,6 +200,10 @@ export const api = {
   extensions: () => request<{ items: ExtensionConnection[] }>("GET", "/extensions"),
   extensionCode: (challenge: string) => request<{ code: string }>("POST", "/extensions/code", { challenge }),
   disconnectExtension: (id: number) => request<void>("DELETE", `/extensions/${id}`),
+  extensionHistory: (before?: number) =>
+    request<ExtensionHistoryPage>("GET", `/extensions/history${before ? `?before=${before}` : ""}`),
+  forgetExtensionWord: (id: number) => request<void>("DELETE", `/extensions/history/${id}`),
+  clearExtensionHistory: () => request<void>("DELETE", "/extensions/history"),
   lookupSections: () => request<LookupSections>("GET", "/extensions/sections"),
   saveLookupSections: (sections: LookupSections["sections"]) =>
     request<LookupSections>("PUT", "/extensions/sections", { sections }),

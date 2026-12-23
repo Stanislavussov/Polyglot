@@ -71,6 +71,18 @@ const sectionsSchema = z
       .max(LOOKUP_SECTIONS.length),
   })
   .strict();
+const visitUrl = z.url({ protocol: /^https?$/ }).max(2_000);
+const visitSchema = z.object({
+  text: z.string().trim().min(1).max(2_000),
+  translation: z.string().max(2_000).nullable().default(null),
+  context: z.string().max(2_000).nullable().default(null),
+  url: visitUrl.nullable().default(null),
+  title: z.string().max(1_000).nullable().default(null),
+});
+/** No word = all of them. */
+const forgetSchema = z.object({ word: visitSchema.pick({ text: true, url: true }).optional() });
+const historyPageSchema = z.object({ before: z.coerce.number().int().positive().optional() });
+const HISTORY_PAGE = 30;
 const speakSchema = z.object({ token: z.string().min(1).max(2_000) });
 const idSchema = z.object({ id: z.coerce.number().int().positive() });
 
@@ -169,6 +181,41 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
     return sectionSettings(request.learner);
   });
 
+  // ── Words from the extension, for a learner who keeps them in the account ──
+
+  const visits = services.lookupHistoryRepository;
+
+  app.get("/api/extensions/history", async (request, reply) => {
+    const parsed = historyPageSchema.safeParse(request.query);
+    if (!parsed.success) return reply.status(400).send({ code: "invalid_page" });
+    // One more than a page tells whether there is a next one.
+    const found = await visits.list(request.learner.id, HISTORY_PAGE + 1, parsed.data.before);
+    return {
+      items: found.slice(0, HISTORY_PAGE).map(({ id, text, translation, context, url, title, lookedUpAt }) => ({
+        id,
+        text,
+        translation,
+        context,
+        url,
+        title,
+        lookedUpAt: lookedUpAt.toISOString(),
+      })),
+      more: found.length > HISTORY_PAGE,
+    };
+  });
+
+  app.delete("/api/extensions/history", async (request, reply) => {
+    await visits.clear(request.learner.id);
+    return reply.status(204).send();
+  });
+
+  app.delete("/api/extensions/history/:id", async (request, reply) => {
+    const parsed = idSchema.safeParse(request.params);
+    if (!parsed.success) return reply.status(404).send({ code: "not_found" });
+    await visits.remove(request.learner.id, parsed.data.id);
+    return reply.status(204).send();
+  });
+
   // ── The extension's side ──
 
   app.post(EXTENSION_TOKEN_PATH, perMinute(20), async (request, reply) => {
@@ -214,6 +261,22 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
         sections: sections.filter(({ mode }) => mode !== "off"),
       };
     });
+  });
+
+  // Sent only by an extension whose learner switched it on; a lookup itself never carries the page's address.
+  app.post("/api/ext/remember", perMinute(60), async (request, reply) => {
+    const parsed = visitSchema.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ code: "invalid_visit" });
+    await visits.add(request.learner.id, parsed.data);
+    return {};
+  });
+
+  app.post("/api/ext/forget", perMinute(60), async (request, reply) => {
+    const parsed = forgetSchema.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ code: "invalid_visit" });
+    const { word } = parsed.data;
+    await (word ? visits.removeWord(request.learner.id, word) : visits.clear(request.learner.id));
+    return {};
   });
 
   app.post("/api/ext/detail", perMinute(60), async (request, reply) => {

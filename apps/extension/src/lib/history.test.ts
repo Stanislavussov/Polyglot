@@ -5,7 +5,7 @@
  * the link points at the sentence; the list is bounded and can be emptied entry by entry or at once.
  */
 import { describe, expect, it } from "vitest";
-import { createHistory, linkTo, MAX_VISITS, type Visit, visitOf } from "./history.js";
+import { createHistory, forAccount, linkTo, MAX_VISITS, type Visit, visitOf } from "./history.js";
 
 function history() {
   let kept: Visit[] = [];
@@ -100,5 +100,23 @@ describe("linkTo", () => {
 
   it("has nowhere to point without a page", () => {
     expect(linkTo({ at: 1, text: "pod" })).toBeUndefined();
+  });
+});
+
+describe("what the account keeps", () => {
+  it("is the word with its page, without the parts of an address that can hold a key or a password", () => {
+    expect(
+      forAccount({
+        at: 1,
+        text: "pod",
+        context: "Every pod.",
+        url: "https://me:pw@a.test/x?v=1#access_token=s",
+        title: "Docs",
+      }),
+    ).toEqual({ text: "pod", translation: null, context: "Every pod.", url: "https://a.test/x?v=1", title: "Docs" });
+  });
+
+  it("goes without an address too long to be sent whole", () => {
+    expect(forAccount({ at: 1, text: "pod", url: `https://a.test/${"x".repeat(2_000)}` }).url).toBeNull();
   });
 });

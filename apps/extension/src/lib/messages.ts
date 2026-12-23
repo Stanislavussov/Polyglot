@@ -68,6 +68,7 @@ export type Request =
   | { type: "forget-unsaved" }
   | { type: "history" }
   | { type: "forget-history"; at?: number }
+  | { type: "keep-in-account"; on: boolean }
   | { type: "disconnect" };
 
 /** Background → card: show yourself; `text` when the menu already knows the selection. */

@@ -5,6 +5,7 @@ import type {
   ExtensionConnectionRepository,
   HostedCheckoutService,
   LoginVerifier,
+  LookupHistoryRepository,
   LookupSectionsRepository,
   PushSubscriptionRepository,
   QuickDetailRepository,
@@ -57,6 +58,8 @@ export type WebServices = Pick<
   quickDetailRepository: QuickDetailRepository;
   /** Web-only: how a learner arranged the extension's card. */
   lookupSectionsRepository: LookupSectionsRepository;
+  /** Web-only: words looked up in the extension, for learners who keep them in their account. */
+  lookupHistoryRepository: LookupHistoryRepository;
   /** Web-only: the facts behind the card's "what is it". */
   encyclopedia: EncyclopediaPort;
   /** Web-only until the bot gets articles. */

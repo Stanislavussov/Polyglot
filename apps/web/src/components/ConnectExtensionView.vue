@@ -6,6 +6,7 @@
     <!-- The extension's settings button leads here; before the store has it, only those who already have it come. -->
     <template v-if="!challenge">
       <LookupSectionsEditor />
+      <ExtensionHistory />
       <InstallExtensionCard v-if="EXTENSION_STORE_URL" :store-url="EXTENSION_STORE_URL" />
     </template>
     <div v-else class="card mt-6 space-y-4">
@@ -37,6 +38,7 @@ import { handCodeToExtension } from "../lib/extension-connect";
 import { EXTENSION_STORE_URL } from "../lib/extension-store";
 import { t } from "../lib/i18n";
 import BackLink from "./BackLink.vue";
+import ExtensionHistory from "./ExtensionHistory.vue";
 import InstallExtensionCard from "./InstallExtensionCard.vue";
 import LookupSectionsEditor from "./LookupSectionsEditor.vue";
 import MonsterPlug from "./MonsterPlug.vue";

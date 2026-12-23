@@ -702,6 +702,27 @@ export const userLookupSections = pgTable("user_lookup_sections", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+/**
+ * Words looked up in the extension, with the page each was met on. Written only by an extension whose learner
+ * switched it on: the addresses say what a person reads.
+ */
+export const lookupHistory = pgTable(
+  "lookup_history",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    translation: text("translation"),
+    context: text("context"),
+    url: text("url"),
+    title: text("title"),
+    lookedUpAt: timestamp("looked_up_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("lookup_history_user_idx").on(t.userId, t.id)],
+);
+
 // Notification history — tracks words sent to users
 // Prevents repeating the same word in recent notifications
 // ─────────────────────────────────────────────

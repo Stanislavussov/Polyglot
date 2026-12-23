@@ -28,18 +28,20 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
       <li>a key that tells us which account is asking.</li>
     </ul>
     <p class="text-ink-muted mt-3">
-      It does not send us the address of the page, the rest of its text or your browsing history. It reads a page only
+      It does not send us the rest of the page or your browsing history. The address of the page is sent only if you
+      switch on “Keep in my account too”, described below. It reads a page only
       at the moment you ask for a translation there. It never takes the sentence from a field you type in, and never
       reads password fields.
     </p>
 
     <h2 class={h2}>What stays in your browser</h2>
-    <p class="text-ink-muted">The account key, and words you saved that have not reached the server yet, and the history: the last 200 words you looked up, with their sentence, the answer, and the address and title of the page. The history is never sent to us. Words from private windows are not added to it. You can remove one word or clear it all in the extension's window. Disconnecting or removing the extension deletes everything.</p>
+    <p class="text-ink-muted">The account key, and words you saved that have not reached the server yet, and the history: the last 200 words you looked up, with their sentence, the answer, and the address and title of the page. The history is not sent to us unless you switch on “Keep in my account too” in the extension's window; it is off until you do. Words from private windows are never added to it. You can remove one word or clear it all in the extension's window. Disconnecting or removing the extension deletes everything.</p>
 
     <h2 class={h2}>What we store on the server</h2>
     <ul class={list}>
       <li><strong>Your account:</strong> the identifier of the Telegram or Google account you sign in with, your Telegram user name if you have one, your languages, settings and plan. Kept while the account exists.</li>
       <li><strong>Your dictionary:</strong> the words you save. Kept until you delete them or the account.</li>
+      <li><strong>Words from the extension:</strong> only if you switched on “Keep in my account too”: the word, its sentence, the answer, and the address and title of the page, up to 1,000 words. We use them only to show them to you. Kept until you delete them, in the extension or on our website, or the account. Switching it off stops new words; those already saved stay until you delete them.</li>
       <li><strong>Connected browsers:</strong> the browser's name, when it was connected and last used. Kept until you disconnect it.</li>
       <li><strong>Translation requests:</strong> the text of full translations, including words you save, to count your daily limit and find faults. Deleted after about 90 days.</li>
       <li><strong>Quick translations and explanations:</strong> a word and the answer about it, shared between learners and stored without saying who asked. The sentence itself is not stored with them, only a code made from it. Deleted after about 90 days.</li>

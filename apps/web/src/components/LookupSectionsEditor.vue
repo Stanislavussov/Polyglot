@@ -1,5 +1,6 @@
 <template>
-  <section class="card mt-6 space-y-6" aria-labelledby="lookup-title">
+  <!-- Tall until the sections arrive, so that what stands below does not jump. -->
+  <section :class="['card mt-6 space-y-6', sections.length === 0 && !failed && 'min-h-dvh']" aria-labelledby="lookup-title">
     <div>
       <h2 id="lookup-title" class="text-xl font-semibold">{{ t("web.lookup.title") }}</h2>
       <p class="mt-1 text-sm text-ink-muted">{{ t("web.lookup.hint") }}</p>

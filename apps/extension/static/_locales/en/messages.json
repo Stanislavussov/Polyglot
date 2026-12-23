@@ -130,6 +130,15 @@
   "historyClear": {
     "message": "Clear history"
   },
+  "historyKeep": {
+    "message": "Keep in my account too"
+  },
+  "historyKeepHint": {
+    "message": "Words from now on, with their sentence and page address, will also be saved in your Polyglot account. Words from private windows are never saved. Deleting a word here deletes it there."
+  },
+  "historyOpen": {
+    "message": "See it in my account"
+  },
   "historyRemove": {
     "message": "Remove “$TEXT$” from history",
     "placeholders": {

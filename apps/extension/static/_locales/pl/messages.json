@@ -130,6 +130,15 @@
   "historyClear": {
     "message": "Wyczyść historię"
   },
+  "historyKeep": {
+    "message": "Zapisuj też na moim koncie"
+  },
+  "historyKeepHint": {
+    "message": "Nowe słowa, razem ze zdaniem i adresem strony, będą zapisywane także na Twoim koncie Polyglot. Słowa z okien prywatnych nigdy nie są zapisywane. Słowo usunięte tutaj zniknie też tam."
+  },
+  "historyOpen": {
+    "message": "Zobacz na koncie"
+  },
   "historyRemove": {
     "message": "Usuń „$TEXT$” z historii",
     "placeholders": {

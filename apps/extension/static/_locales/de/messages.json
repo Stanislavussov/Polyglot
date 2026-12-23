@@ -130,6 +130,15 @@
   "historyClear": {
     "message": "Verlauf löschen"
   },
+  "historyKeep": {
+    "message": "Auch in meinem Konto speichern"
+  },
+  "historyKeepHint": {
+    "message": "Neue Wörter werden mit Satz und Seitenadresse auch in deinem Polyglot-Konto gespeichert. Wörter aus privaten Fenstern werden nie gespeichert. Was du hier löschst, wird auch dort gelöscht."
+  },
+  "historyOpen": {
+    "message": "Im Konto ansehen"
+  },
   "historyRemove": {
     "message": "„$TEXT$“ aus dem Verlauf entfernen",
     "placeholders": {
