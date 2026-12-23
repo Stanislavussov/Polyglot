@@ -10,8 +10,9 @@ import type {
   EntryDetail,
   ExtensionConnection,
   ExtensionHistoryPage,
-  Friend,
+  FriendInList,
   FriendInviteAnswer,
+  HistoryWord,
   IssueReport,
   LearnerProfile,
   LoaderPhrases,
@@ -29,10 +30,12 @@ import type {
   Settings,
   SettingsPatch,
   SettleOutcome,
+  ShareableWord,
   TemplateFields,
   TemplateState,
   TranslateAnswer,
   TranslateResult,
+  WordHistory,
 } from "./types";
 
 interface ErrorBody {
@@ -215,12 +218,20 @@ export const api = {
   loginWithTelegram: (user: TelegramLoginUser) => request<Me>("POST", "/auth/telegram", user),
   logout: () => request<void>("POST", "/auth/logout"),
   saveProfile: (profile: LearnerProfile) => request<LearnerProfile>("PATCH", "/profile", profile),
-  friends: () => request<{ items: Friend[] }>("GET", "/friends"),
+  friends: () => request<{ items: FriendInList[] }>("GET", "/friends"),
   askFriend: (nickname: string) =>
-    request<{ outcome: AskFriendOutcome; items: Friend[] }>("POST", "/friends", { nickname }),
+    request<{ outcome: AskFriendOutcome; items: FriendInList[] }>("POST", "/friends", { nickname }),
   answerFriend: (id: number, accept: boolean) =>
-    request<{ items: Friend[] }>("POST", `/friends/${id}/answer`, { accept }),
-  removeFriend: (id: number) => request<{ items: Friend[] }>("DELETE", `/friends/${id}`),
+    request<{ items: FriendInList[] }>("POST", `/friends/${id}/answer`, { accept }),
+  removeFriend: (id: number) => request<{ items: FriendInList[] }>("DELETE", `/friends/${id}`),
+  friendWords: (id: number, before?: number) =>
+    request<WordHistory>("GET", `/friends/${id}/words${before ? `?before=${before}` : ""}`),
+  sendWord: (id: number, word: ShareableWord) => request<HistoryWord>("POST", `/friends/${id}/words`, word),
+  seenWords: (id: number) => request<{ newWords: number }>("POST", `/friends/${id}/words/seen`),
+  reactToWord: (id: number, wordId: number, reaction: string | null) =>
+    request<void>("PATCH", `/friends/${id}/words/${wordId}`, { reaction }),
+  saveFriendWord: (id: number, wordId: number) =>
+    request<{ entryId: number }>("POST", `/friends/${id}/words/${wordId}/save`),
   friendInvite: () => request<{ token: string }>("POST", "/friends/invite"),
   openFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/open", { token }),
   acceptFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/accept", { token }),

@@ -3,14 +3,16 @@ import type { FastifyInstance } from "fastify";
 import type { WebServices } from "../services.js";
 import { hasFeature } from "./learn-shared.js";
 import { siteNotice } from "./promo.js";
+import { countNewWords } from "./shared-words.js";
 
 export async function toMe(services: WebServices, user: User) {
-  const [settings, motivation, talk, accessEnding, friendRequests] = await Promise.all([
+  const [settings, motivation, talk, accessEnding, friendRequests, newWords] = await Promise.all([
     services.userRepository.getSettings(user.id),
     services.settings.getMotivationConfig(),
     hasFeature(services, user, FEATURE_KEYS.liveConversation),
     siteNotice(services, user),
     services.friendRepository.countIncoming(user.id),
+    countNewWords(services, user.id),
   ]);
   const interfaceLang = settings?.interfaceLang ?? "en";
   // Not before onboarding: the language chosen there is the language of the name.
@@ -31,6 +33,8 @@ export async function toMe(services: WebServices, user: User) {
     profile,
     /** People who wait for this learner's yes. */
     friendRequests,
+    /** Words friends sent that this learner has not seen. */
+    newWords,
   };
 }
 

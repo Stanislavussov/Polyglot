@@ -15,6 +15,8 @@ import type {
   ScreenshotMime,
   StoredLookupSection,
   TranslateOutput,
+  WordMeaning,
+  WordToShare,
 } from "@polyglot/core";
 import { sql } from "drizzle-orm";
 import {
@@ -738,6 +740,36 @@ export const friendInvites = pgTable("friend_invites", {
   token: text("token").notNull().unique(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
+
+/** Words friends sent each other, each a copy taken when it was sent. Kept when a friendship ends, but shown to friends only. */
+export const sharedWords = pgTable(
+  "shared_words",
+  {
+    id: serial("id").primaryKey(),
+    senderId: integer("sender_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    receiverId: integer("receiver_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    original: text("original").notNull(),
+    /** Language codes, as in `quick_translations`: the copy must not depend on the sender's rows. */
+    sourceLang: varchar("source_lang", { length: 16 }).notNull(),
+    inputType: text("input_type").$type<WordToShare["inputType"]>().notNull(),
+    emoji: text("emoji"),
+    translations: jsonb("translations").$type<WordMeaning[]>().notNull(),
+    reaction: text("reaction"),
+    /** The receiver's own entry, once they saved the word. */
+    savedEntryId: integer("saved_entry_id").references(() => vocabularyEntries.id, { onDelete: "set null" }),
+    seenAt: timestamp("seen_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("shared_words_pair_idx").on(t.senderId, t.receiverId, t.id),
+    index("shared_words_unseen_idx").on(t.receiverId).where(sql`${t.seenAt} is null`),
+    index("shared_words_saved_entry_idx").on(t.savedEntryId),
+  ],
+);
 
 /** How a learner arranged the extension's card: sections in order, each with its mode. No row = the default card. */
 export const userLookupSections = pgTable("user_lookup_sections", {

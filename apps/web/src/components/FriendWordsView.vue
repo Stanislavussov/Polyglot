@@ -1,0 +1,156 @@
+<template>
+  <!-- One friend: every word the two sent each other, oldest on top as in any chat, and the button for the next one. -->
+  <section class="flex flex-1 flex-col">
+    <BackLink href="/friends/" :label="t('web.friends.title')" />
+    <h1 class="page-title mt-2 break-words">{{ friend?.nickname ?? t("web.friends.title") }}</h1>
+
+    <div v-if="problem" class="card mt-6">
+      <p role="alert" class="text-base">{{ t(problem) }}</p>
+      <button v-if="problem === 'web.common.error'" type="button" class="btn-secondary mt-3" @click="load">{{ t("web.common.retry") }}</button>
+    </div>
+    <MonsterLoader v-else-if="!friend || !myself" :label="t('web.common.loading')" />
+    <template v-else>
+      <button v-if="more" type="button" class="btn-secondary mx-auto mt-6" :disabled="loadingEarlier" @click="loadEarlier">
+        {{ t("web.friends.earlier") }}
+      </button>
+      <p v-if="words.length === 0" class="mt-6 text-base text-ink-muted">{{ t("web.friends.noWords") }}</p>
+      <ol v-else class="mt-6 space-y-4" aria-live="polite" aria-relevant="additions">
+        <template v-for="(word, index) in words" :key="word.id">
+          <li v-if="index === 0 || dayOf(word) !== dayOf(words[index - 1])" class="py-2 text-center text-sm text-ink-muted">{{ dayOf(word) }}</li>
+          <SharedWordBubble
+            :word="word"
+            :sender="word.mine ? myself : friend"
+            :reader="word.mine ? friend : myself"
+            :saving="savingId === word.id"
+            @react="(reaction) => react(word, reaction)"
+            @save="save(word)"
+          />
+        </template>
+      </ol>
+      <!-- Within the thumb's reach however long the history is. -->
+      <div class="sticky bottom-[calc(var(--dock-h)+1rem)] mt-auto flex justify-center pt-6">
+        <button type="button" class="btn-primary shadow-level2" @click="choosing = true">
+          <Send class="size-5" aria-hidden="true" />{{ t("web.friends.sendWord") }}
+        </button>
+      </div>
+      <SendWordSheet :open="choosing" :friend-id="friend.id" @close="choosing = false" @sent="added" />
+    </template>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { Send } from "lucide-vue-next";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { ApiError, api } from "../lib/api";
+import { t } from "../lib/i18n";
+import { longDate } from "../lib/long-date";
+import { loadMe, me } from "../lib/me-store";
+import { toast } from "../lib/toast";
+import type { Friend, HistoryWord } from "../lib/types";
+import BackLink from "./BackLink.vue";
+import MonsterLoader from "./MonsterLoader.vue";
+import SendWordSheet from "./SendWordSheet.vue";
+import SharedWordBubble from "./SharedWordBubble.vue";
+
+const friendId = Number(new URLSearchParams(window.location.search).get("with"));
+
+const friend = ref<Friend | null>(null);
+/** Oldest first. */
+const words = ref<HistoryWord[]>([]);
+const more = ref(false);
+const problem = ref<string | null>(null);
+const loadingEarlier = ref(false);
+const choosing = ref(false);
+const savingId = ref<number | null>(null);
+const myself = computed(() => me.value?.profile ?? null);
+
+const dayOf = (word: HistoryWord | undefined): string => (word ? longDate(word.createdAt) : "");
+
+async function toLatest(): Promise<void> {
+  await nextTick();
+  window.scrollTo({ top: document.documentElement.scrollHeight });
+}
+
+async function load(): Promise<void> {
+  problem.value = null;
+  try {
+    const [history] = await Promise.all([api.friendWords(friendId), loadMe()]);
+    const newest = words.value.at(-1)?.id;
+    const latest = [...history.words].reverse();
+    const first = latest[0]?.id ?? 0;
+    // Coming back to the tab brings the newest page again: what was loaded above it stays.
+    // Unless more came in meanwhile than one page holds: then the history starts anew, without a hole in it.
+    const joined = words.value.some((word) => word.id >= first);
+    const earlier = joined ? words.value.filter((word) => word.id < first) : [];
+    if (earlier.length === 0) more.value = history.more;
+    words.value = [...earlier, ...latest];
+    friend.value = history.friend;
+    if (words.value.at(-1)?.id !== newest) await toLatest();
+    const { newWords } = await api.seenWords(friendId);
+    if (me.value) me.value = { ...me.value, newWords };
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) problem.value = "web.friends.gone";
+    // A failed refresh leaves the history that is already on the screen.
+    else if (!friend.value) problem.value = "web.common.error";
+  }
+}
+
+async function loadEarlier(): Promise<void> {
+  loadingEarlier.value = true;
+  try {
+    const history = await api.friendWords(friendId, words.value[0]?.id);
+    const height = document.documentElement.scrollHeight;
+    words.value = [...history.words.reverse(), ...words.value];
+    more.value = history.more;
+    await nextTick();
+    // The words above push the page down; the ones being read stay where they were.
+    window.scrollBy({ top: document.documentElement.scrollHeight - height });
+  } catch {
+    toast(t("web.common.error"));
+  } finally {
+    loadingEarlier.value = false;
+  }
+}
+
+function added(word: HistoryWord): void {
+  words.value = [...words.value, word];
+  choosing.value = false;
+  void toLatest();
+}
+
+function update(id: number, patch: Partial<HistoryWord>): void {
+  words.value = words.value.map((word) => (word.id === id ? { ...word, ...patch } : word));
+}
+
+async function react(word: HistoryWord, reaction: string | null): Promise<void> {
+  update(word.id, { reaction });
+  try {
+    await api.reactToWord(friendId, word.id, reaction);
+  } catch {
+    update(word.id, { reaction: word.reaction });
+    toast(t("web.common.error"));
+  }
+}
+
+async function save(word: HistoryWord): Promise<void> {
+  savingId.value = word.id;
+  try {
+    await api.saveFriendWord(friendId, word.id);
+    update(word.id, { saved: true });
+  } catch {
+    toast(t("web.common.error"));
+  } finally {
+    savingId.value = null;
+  }
+}
+
+// No timer asks for new words: that would keep the database awake. Coming back to the tab does.
+const onVisible = (): void => {
+  if (document.visibilityState === "visible" && friend.value) void load();
+};
+onMounted(() => {
+  void load();
+  document.addEventListener("visibilitychange", onVisible);
+});
+onBeforeUnmount(() => document.removeEventListener("visibilitychange", onVisible));
+</script>

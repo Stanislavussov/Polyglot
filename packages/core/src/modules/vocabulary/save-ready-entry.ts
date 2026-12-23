@@ -1,0 +1,54 @@
+import type { ServiceContainer } from "../../ports/container.js";
+import { type EnrichSavedEntryDeps, enrichSavedEntry } from "./enrich-saved-entry.js";
+
+export type SaveReadyEntryDeps = EnrichSavedEntryDeps & Pick<ServiceContainer, "vocabularyDictionaryRepository">;
+
+export interface ReadyEntry {
+  userId: number;
+  text: string;
+  lang: string;
+  inputType: "word" | "phrase" | "sentence";
+  emoji?: string | null;
+  /** The learner's own language first: it is also the entry's short meaning. */
+  translations: readonly { lang: string; text: string }[];
+  plan?: string;
+}
+
+/**
+ * Saves a word that already has its translations into the default dictionary, or finds the entry the learner already
+ * has for it, and upgrades a new entry to a full card in the background. Null when a language is not in the database.
+ */
+export async function saveReadyEntry(deps: SaveReadyEntryDeps, input: ReadyEntry): Promise<number | null> {
+  const { userId, text, lang, inputType, plan } = input;
+  const source = deps.languageCache.getLang(lang);
+  const translations = input.translations.flatMap((translation) => {
+    const target = deps.languageCache.getLang(translation.lang);
+    return target ? [{ targetLangId: target.id, text: translation.text, details: { synonyms: [], examples: [] } }] : [];
+  });
+  const [first] = translations;
+  if (!source || !first) return null;
+  const existing = await deps.vocabularyRepository.findByOriginalAndSource(userId, text, source.id);
+  if (existing) return existing.id;
+
+  const entry = await deps.vocabularyRepository.create(userId, {
+    original: text,
+    sourceLangId: source.id,
+    inputType,
+    ...(input.emoji ? { emoji: input.emoji } : {}),
+    nativeMeaning: first.text,
+    translations,
+  });
+  await deps.vocabularyDictionaryRepository.addEntryToDefault(userId, entry.id);
+  // A sentence has no fuller card: its translation is all there is.
+  if (inputType !== "sentence") {
+    void enrichSavedEntry(deps, {
+      entryId: entry.id,
+      word: text,
+      inputType,
+      sourceLangCode: lang,
+      userId,
+      ...(plan ? { plan } : {}),
+    });
+  }
+  return entry.id;
+}

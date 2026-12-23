@@ -71,6 +71,15 @@ accepts the friendship. Everyone has a list of the friends they share with.
 **Decided by the owner, same day:** friends can have a shared dictionary, for two or for several people, and review its words.
 It probably has one admin (owner's word). Open: whether members may add words, or only the admin.
 
+**Agreed by the owner, same day:** a word is sent from its card ("Send to a friend") or from the friend's page. That page is the
+whole history of words and reactions. A shared dictionary stands in "Dictionary" beside own ones and is reviewed the same way.
+All its members add words; its admin removes words and manages the people.
+**Rejected:** a separate section for messages; only the admin adding words.
+
+**Built, 2026-12-24:** sending words. A word is a copy taken when it was sent. The receiver sees it in their own languages only and
+saves it in a language they learn. Ending a friendship closes the history without deleting it. At most 100 words a day.
+**Rejected:** links to the sender's entries (an edit would rewrite the history); translating while the sender waits.
+
 **Order of work:** friends, then sending a word, then shared dictionaries.
 
 **Built, same day:** friends (`/friends/`). One personal link per learner works for several friends for 14 days; removing a friend

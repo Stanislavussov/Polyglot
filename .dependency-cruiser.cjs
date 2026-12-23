@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo)/",
+          "^packages/core/src/modules/(friends|shared-words|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -213,6 +213,18 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(friends|learner-profile)/",
+      },
+    },
+    {
+      name: "core-shared-words-allowlist",
+      comment:
+        "shared-words sends to friends, translates once for everyone (translate-flow's small call, quick-lookup's store " +
+        "key) and saves through vocabulary",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/shared-words/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(shared-words|friends|translate-flow|quick-lookup|vocabulary|i18n)/",
       },
     },
     {

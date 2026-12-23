@@ -58,7 +58,15 @@
       <div v-if="friends.length" class="card mt-4">
         <h2 ref="friendsTitle" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.friends.title") }}</h2>
         <ul class="mt-2">
-          <PersonRow v-for="person in friends" :key="person.id" :nickname="person.nickname" :monster="person.monster">
+          <PersonRow
+            v-for="person in friends"
+            :key="person.id"
+            :nickname="person.nickname"
+            :monster="person.monster"
+            :href="`/friends/words/?with=${person.id}`"
+            :note="person.newWords ? t('web.friends.newWords', { n: person.newWords }) : t('web.friends.sendWord')"
+            :fresh="person.newWords > 0"
+          >
             <ActionMenu :actions="[removal(person)]" />
           </PersonRow>
         </ul>
@@ -89,7 +97,7 @@ import { t } from "../lib/i18n";
 import { inviteTokenIn } from "../lib/invite-link";
 import { me } from "../lib/me-store";
 import { toast } from "../lib/toast";
-import type { AskFriendOutcome, Friend } from "../lib/types";
+import type { AskFriendOutcome, Friend, FriendInList } from "../lib/types";
 import ActionMenu from "./ActionMenu.vue";
 import FriendInviteCard from "./FriendInviteCard.vue";
 import InviteSheet from "./InviteSheet.vue";
@@ -106,7 +114,7 @@ const REPLIES: Record<AskFriendOutcome, { key: string; bad: boolean }> = {
 };
 
 const token = inviteTokenIn(window.location.pathname + window.location.search);
-const people = ref<Friend[] | null>(null);
+const people = ref<FriendInList[] | null>(null);
 const failed = ref(false);
 const nickname = ref("");
 const answer = ref<{ text: string; bad: boolean } | null>(null);
@@ -120,7 +128,7 @@ const incoming = inState("incoming");
 const friends = inState("friend");
 const outgoing = inState("outgoing");
 
-function show(items: Friend[]): void {
+function show(items: FriendInList[]): void {
   people.value = items;
   if (me.value) me.value = { ...me.value, friendRequests: incoming.value.length };
 }
@@ -157,7 +165,7 @@ async function ask(): Promise<void> {
   if (answer.value?.bad) field.value?.focus();
 }
 
-async function change(request: () => Promise<{ items: Friend[] }>): Promise<boolean> {
+async function change(request: () => Promise<{ items: FriendInList[] }>): Promise<boolean> {
   busy.value = true;
   try {
     show((await request()).items);

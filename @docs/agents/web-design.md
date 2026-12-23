@@ -16,7 +16,7 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 2. **One thing is the focus.** Each screen and each card has one obvious main element
    (the word, the rating block, the primary button). Everything else is quieter.
 3. **No decoration for its own sake.** No arrows, emoji, or ornaments as UI — in templates and in
-   `web.*` strings alike. Icons come
+   `web.*` strings alike. The one exception is a person's own emoji: a reaction to a friend's word. Icons come
    from `lucide-vue-next`; language flags only through `LangFlag` / `LangBadge`.
 4. **Nothing jumps.** Opening a setting, saving, or reloading a card must not shift the
    layout. Settings open in a popover or sheet, never as an inline block that pushes content.

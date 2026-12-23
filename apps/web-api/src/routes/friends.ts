@@ -23,7 +23,13 @@ const newToken = () => randomBytes(16).toString("base64url");
 
 export function friendRoutes(app: FastifyInstance, services: WebServices): void {
   const friends = services.friendRepository;
-  const list = async (userId: number) => ({ items: await listFriends(friends, userId) });
+  const list = async (userId: number) => {
+    const [people, unseen] = await Promise.all([
+      listFriends(friends, userId),
+      services.sharedWordRepository.countUnseen(userId),
+    ]);
+    return { items: people.map((person) => ({ ...person, newWords: unseen.get(person.id) ?? 0 })) };
+  };
 
   app.get("/api/friends", async (request) => list(request.learner.id));
 

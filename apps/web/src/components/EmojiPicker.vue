@@ -49,12 +49,14 @@
 <script setup lang="ts">
 import { Search } from "lucide-vue-next";
 import { computed, ref } from "vue";
-import { EMOJI_GROUPS as GROUPS } from "../lib/emoji-set";
+import { EMOJI_GROUPS } from "../lib/emoji-set";
 import { t } from "../lib/i18n";
 
-defineProps<{ modelValue: string | null }>();
+/** `first`: the group that opens the list, for a picker that is not about naming a dictionary. */
+const props = defineProps<{ modelValue: string | null; first?: string }>();
 const emit = defineEmits<{ "update:modelValue": [icon: string | null] }>();
 
+const GROUPS = [...EMOJI_GROUPS].sort((a, b) => Number(b.key === props.first) - Number(a.key === props.first));
 const query = ref("");
 const scroller = ref<HTMLElement | null>(null);
 

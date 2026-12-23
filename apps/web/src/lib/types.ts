@@ -12,6 +12,8 @@ export interface Me {
   profile: LearnerProfile | null;
   /** People who wait for this learner's yes to be friends. */
   friendRequests: number;
+  /** Words friends sent that this learner has not seen. */
+  newWords: number;
   /** Personal access about to end, for someone the bot could not tell; null once closed. */
   accessEnding: AccessEnding | null;
 }
@@ -26,6 +28,36 @@ export interface Friend extends LearnerProfile {
   id: number;
   state: "friend" | "incoming" | "outgoing";
 }
+
+export interface FriendInList extends Friend {
+  /** Their words the learner has not seen. */
+  newWords: number;
+}
+
+/** A word sent between friends, already in the reader's own languages. */
+export interface HistoryWord {
+  id: number;
+  mine: boolean;
+  original: string;
+  sourceLang: string;
+  emoji: string | null;
+  meanings: { lang: string; text: string }[];
+  /** What Save keeps when it is not the word itself: the same meaning in a language the reader learns. */
+  savesAs: string | null;
+  reaction: string | null;
+  saved: boolean;
+  createdAt: string;
+}
+
+/** Newest first. */
+export interface WordHistory {
+  friend: Friend;
+  words: HistoryWord[];
+  more: boolean;
+}
+
+/** A saved word, or a card not saved yet by its signed token. */
+export type ShareableWord = { entryId: number } | { saveToken: string };
 
 export type AskFriendOutcome = "asked" | "friends" | "already" | "unknown" | "self" | "too_many";
 
@@ -390,6 +422,7 @@ export type PageName =
   | "promo"
   | "monster"
   | "friends"
+  | "words"
   | LearnPageName;
 
 /** A browser whose extension may translate and save for this learner. */

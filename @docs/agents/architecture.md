@@ -152,7 +152,18 @@ Behavioral invariants, not API surface — read source for signatures.
   already. One row per pair (`friendships`), changed only through `FriendRepository.change`, which locks both people.
 - A declined request stays "waiting" for its sender, and asking again does not reach the person who declined.
 - One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it.
-- `GET /api/me` returns `friendRequests`, the number on the menu. Nobody is told in Telegram or by push yet.
+- `GET /api/me` returns `friendRequests` and `newWords`, added up on the menu. Nobody is told in Telegram or by push yet.
+
+### Words between friends — `packages/core/src/modules/shared-words`
+
+- A sent word (`shared_words`) is a copy: later edits of the sender's entry do not rewrite the history. The browser names an
+  entry or hands back a signed card (`save-token.ts`), never text of its own.
+- `for-learner.ts` decides what each person sees and saves: only their own languages. Someone who does not learn the word's
+  language saves the same meaning in one they do learn.
+- `translate.ts` adds the receiver's missing languages after the send has answered. One small AI call per word, meaning and
+  language, kept for everyone in `quick_translations`; no plan pays. If it failed, Save asks again.
+- When a friendship ends the history stays stored but closed, and opens again if they become friends again.
+- At most 100 words per sender in 24 hours. The page asks for new words when the learner returns to the tab, never on a timer.
 
 ### The learner's own monster — `packages/core/src/modules/learner-profile`
 

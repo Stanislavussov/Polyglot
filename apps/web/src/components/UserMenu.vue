@@ -2,7 +2,7 @@
   <div class="p-3">
     <DropdownMenuRoot>
       <DropdownMenuTrigger
-        :aria-label="requests ? `${name}. ${t('web.friends.requests', { n: requests })}` : collapsed ? name : undefined"
+        :aria-label="news ? `${name}. ${t('web.friends.news', { n: news })}` : collapsed ? name : undefined"
         :class="[
           'group flex w-full items-center text-left transition-colors hover:bg-sidebar-hover data-[state=open]:bg-sidebar-hover',
           // Folded, the button is a ring around the avatar: side padding there pushed the monster off centre.
@@ -12,7 +12,7 @@
       >
         <span class="relative grid size-10 shrink-0 place-items-center rounded-full bg-surface">
           <MonsterFigure class="size-7" />
-          <span v-if="requests" class="absolute right-0 top-0 size-2.5 rounded-full bg-primary ring-2 ring-sidebar" aria-hidden="true" />
+          <span v-if="news" class="absolute right-0 top-0 size-2.5 rounded-full bg-primary ring-2 ring-sidebar" aria-hidden="true" />
         </span>
         <span class="sb-label min-w-0 flex-1">
           <span class="block truncate text-sm font-semibold text-sidebar-fg">{{ name }}</span>
@@ -32,8 +32,8 @@
           </DropdownMenuItem>
           <DropdownMenuItem :class="menuItem" @select="emit('navigate', 'friends')">
             <Users class="size-4" aria-hidden="true" />{{ t("web.friends.title") }}
-            <span v-if="requests" class="ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-sm font-semibold text-primary-fg">
-              <span aria-hidden="true">{{ requests }}</span><span class="sr-only">{{ t("web.friends.requests", { n: requests }) }}</span>
+            <span v-if="news" class="ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-primary px-1.5 text-sm font-semibold text-primary-fg">
+              <span aria-hidden="true">{{ news }}</span><span class="sr-only">{{ t("web.friends.news", { n: news }) }}</span>
             </span>
           </DropdownMenuItem>
           <DropdownMenuItem :class="menuItem" @select="emit('navigate', 'plan')">
@@ -82,7 +82,7 @@ const menuItem = "menu-item";
 const name = computed(
   () => me.value?.profile?.nickname ?? (me.value?.username ? `@${me.value.username}` : "Polyglot Monster"),
 );
-const requests = computed(() => me.value?.friendRequests ?? 0);
+const news = computed(() => (me.value?.friendRequests ?? 0) + (me.value?.newWords ?? 0));
 const plan = computed(() => {
   const value = me.value?.plan ?? "free";
   return value.charAt(0).toUpperCase() + value.slice(1);

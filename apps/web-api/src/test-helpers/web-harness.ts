@@ -9,6 +9,7 @@ import {
   pushSubscriptionRepository,
   quickDetailRepository,
   quickTranslationRepository,
+  sharedWordRepository,
 } from "@polyglot/adapter-db";
 import type { EncyclopediaPort } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
@@ -77,6 +78,7 @@ export async function createWebHarness(options: HarnessOptions = {}): Promise<We
     quickDetailRepository,
     learnerProfileRepository,
     friendRepository,
+    sharedWordRepository,
     lookupHistoryRepository,
     lookupSectionsRepository,
     // No test reaches the real encyclopedia; one that needs an article swaps this.

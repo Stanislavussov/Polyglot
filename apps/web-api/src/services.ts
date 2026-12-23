@@ -13,6 +13,7 @@ import type {
   QuickDetailRepository,
   QuickTranslationRepository,
   ServiceContainer,
+  SharedWordRepository,
 } from "@polyglot/core";
 
 /**
@@ -62,6 +63,8 @@ export type WebServices = Pick<
   learnerProfileRepository: LearnerProfileRepository;
   /** Web-only until the bot shows shared words: who a learner shares words with. */
   friendRepository: FriendRepository;
+  /** Web-only until the bot shows shared words: the words friends sent each other. */
+  sharedWordRepository: SharedWordRepository;
   /** Web-only: how a learner arranged the extension's card. */
   lookupSectionsRepository: LookupSectionsRepository;
   /** Web-only: words looked up in the extension, for learners who keep them in their account. */
