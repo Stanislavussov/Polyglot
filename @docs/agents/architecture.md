@@ -161,6 +161,8 @@ Behavioral invariants, not API surface — read source for signatures.
 - The token stays in the background script. The card on a page asks by message and never holds it.
 - Save answers "Saved" at once. The word waits in `save-queue.ts` (extension storage, retried every
   minute for an hour) and a refusal shows on the toolbar icon: never say "Saved" without the queue.
+- The history of looked-up words (`apps/extension/src/lib/history.ts`) holds page addresses, so it stays in the
+  extension's storage: never send an address to the server, and record nothing from a private window.
 - The speaker beside a word follows the plan's `pronunciation` feature. A lookup signs a token per word it
   showed; `/api/ext/speak` speaks only from such a token, never client text.
 - Permissions stay at `activeTab, alarms, contextMenus, scripting, storage`: no build reads a page the

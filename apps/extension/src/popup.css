@@ -59,3 +59,79 @@ footer {
 .unsaved button {
   margin-top: 12px;
 }
+.history {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.history summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.history summary::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-inline: 4px 12px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.history[open] summary::before {
+  transform: rotate(45deg);
+}
+summary:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+/* The window grows with its content: a long history must not carry the buttons under it out of reach. */
+.history ul {
+  max-height: 264px;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.history li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  margin: 0;
+  padding: 4px 0 10px;
+}
+.history li + li {
+  border-top: 1px solid var(--line);
+}
+.again {
+  display: block;
+  width: 100%;
+  padding: 8px 4px 0;
+  border: 0;
+  background: transparent;
+  font-weight: 400;
+  text-align: start;
+}
+.again strong {
+  margin-inline-end: 8px;
+  font-size: 17px;
+}
+.again span,
+.panel .place {
+  color: var(--ink-muted);
+}
+.panel .place {
+  padding-inline: 4px;
+  font-size: 13px;
+}
+.place a {
+  color: var(--primary-text);
+}
+.history .close {
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+}

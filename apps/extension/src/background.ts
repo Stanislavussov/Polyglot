@@ -3,6 +3,7 @@
  * either: the card asks here by message and gets back words.
  */
 import { failureOf } from "./lib/failure.js";
+import { createHistory, type Page, type Visit, visitOf } from "./lib/history.js";
 import type { Lookup, OpenCard, Request, Result, Selected } from "./lib/messages.js";
 import { createSaveQueue, type PendingWord } from "./lib/save-queue.js";
 
@@ -101,8 +102,20 @@ async function save(word: PendingWord): Promise<Result<unknown>> {
   return refused ? { ok: false, error: refused.error } : { ok: true, value: null };
 }
 
-async function lookup(selected: Selected): Promise<Result<unknown>> {
-  const result = await asLearner("lookup", selected);
+const visits = createHistory({
+  read: async () => ((await chrome.storage.local.get("visits")).visits ?? []) as Visit[],
+  write: (list) => chrome.storage.local.set({ visits: list }),
+});
+
+async function lookup(selected: Selected, page: Page | undefined, secret: boolean): Promise<Result<unknown>> {
+  // No connection at all throws; the word still belongs in the history.
+  const result = await asLearner("lookup", selected).catch(() => ({
+    ok: false as const,
+    error: "errGeneral" as const,
+  }));
+  const visit = secret ? null : visitOf(selected, result as Result<Lookup>, page);
+  // A full or broken storage must not cost the learner their answer.
+  if (visit) await visits.add(visit).catch(() => undefined);
   if (!result.ok) return result;
   const found = result.value as Lookup;
   const waiting = await saves.holds({ text: found.text, sourceLang: found.sourceLang });
@@ -141,10 +154,18 @@ async function disconnect(): Promise<Result<null>> {
   await chrome.storage.local.remove("token");
   // The next account must not receive this one's words.
   await saves.clear();
+  await visits.clear();
   await showUnsavedBadge();
   // Forgotten here either way; when the server is out of reach, the website's settings still list this browser.
   if (token) await call("disconnect", {}, token).catch(() => undefined);
   return { ok: true, value: null };
+}
+
+async function history(request: Extract<Request, { type: "history" | "forget-history" }>): Promise<Result<Visit[]>> {
+  if (request.type === "forget-history") {
+    await (request.at === undefined ? visits.clear() : visits.remove(request.at));
+  }
+  return { ok: true, value: await visits.list() };
 }
 
 /** The message without its label: what is left goes to the server as it is. */
@@ -154,8 +175,12 @@ function withoutType<T extends Request>({ type: _type, ...rest }: T): Omit<T, "t
 
 function handle(request: Request, sender: chrome.runtime.MessageSender): Promise<Result<unknown>> {
   switch (request.type) {
-    case "lookup":
-      return lookup(withoutType(request));
+    case "lookup": {
+      const { unrecorded, ...selected } = withoutType(request);
+      // Without its own permission a tab may hide its address; the sender always gives the one of its frame.
+      const page = sender.tab && { title: sender.tab.title, url: sender.tab.url ?? sender.url };
+      return lookup(selected, page, unrecorded === true || sender.tab?.incognito === true);
+    }
     case "detail":
       return asLearner("detail", withoutType(request));
     case "save":
@@ -178,6 +203,12 @@ function handle(request: Request, sender: chrome.runtime.MessageSender): Promise
         .forgetUnsaved()
         .then(showUnsavedBadge)
         .then(() => ({ ok: true, value: null }));
+    case "history":
+    case "forget-history":
+      // Our own window only: a script living in a page has no business with the other pages.
+      return sender.url?.startsWith(chrome.runtime.getURL(""))
+        ? history(request)
+        : Promise.resolve({ ok: false, error: "errGeneral" });
     case "disconnect":
       return disconnect();
   }
@@ -221,7 +252,10 @@ async function translateIn(tab: chrome.tabs.Tab | undefined, selection?: { text?
     }
   }
   // The browser's own pages, its store and its PDF viewer let no extension in.
-  const query = message.text ? `?text=${encodeURIComponent(message.text)}` : "";
+  // Our page always opens in a normal window: it has to be told where the word came from.
+  const query = message.text
+    ? `?${new URLSearchParams({ text: message.text, ...(tab?.incognito ? { private: "1" } : {}) })}`
+    : "";
   await chrome.tabs.create({ url: chrome.runtime.getURL(`popup.html${query}`) });
 }
 

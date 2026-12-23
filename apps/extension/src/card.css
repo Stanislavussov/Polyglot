@@ -29,7 +29,3 @@
   background: transparent;
   color: var(--ink-muted);
 }
-.close svg {
-  width: 20px;
-  height: 20px;
-}

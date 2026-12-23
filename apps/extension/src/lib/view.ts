@@ -43,7 +43,9 @@ const GEAR =
 // Three dots drawn as round line ends of zero length.
 const DOTS = "M5 12h.01M12 12h.01M19 12h.01";
 
-function icon(d: string): SVGSVGElement {
+export const CROSS = "M6 6l12 12M18 6L6 18";
+
+export function icon(d: string): SVGSVGElement {
   const svg = document.createElementNS(SVG, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("aria-hidden", "true");
@@ -255,7 +257,7 @@ function lookupView(lookup: Lookup, context: string | undefined, problems: HTMLE
 }
 
 /** Looks the word up and draws the outcome into `body`; a newer request on the same body wins. */
-export async function showLookup(body: HTMLElement, selected: Selected): Promise<void> {
+export async function showLookup(body: HTMLElement, selected: Selected & { unrecorded?: true }): Promise<void> {
   const turn = String(Number(body.dataset.turn ?? "0") + 1);
   body.dataset.turn = turn;
   const word = el("span", { class: "word" }, selected.text);

@@ -123,5 +123,19 @@
   },
   "more": {
     "message": "Тағы"
+  },
+  "history": {
+    "message": "Тарих"
+  },
+  "historyClear": {
+    "message": "Тарихты тазалау"
+  },
+  "historyRemove": {
+    "message": "«$TEXT$» сөзін тарихтан жою",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
   }
 }

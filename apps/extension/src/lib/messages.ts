@@ -32,6 +32,11 @@ export interface Selected {
   context?: string;
 }
 
+/** Asked from a private window, which must leave no trace in the history. */
+interface Unrecorded {
+  unrecorded?: true;
+}
+
 /** Every way a request can fail, as a message key the learner reads. */
 export type Failure =
   | "disconnected"
@@ -52,7 +57,7 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: Failure };
 
 /** What the card, the toolbar window and the connect page ask of the background script. */
 export type Request =
-  | ({ type: "lookup" } & Selected)
+  | ({ type: "lookup" } & Selected & Unrecorded)
   | { type: "detail"; section: string; text: string; sourceLang: string; context?: string }
   | { type: "save"; text: string; sourceLang: string; context?: string }
   | { type: "speak"; token: string }
@@ -61,6 +66,8 @@ export type Request =
   | { type: "status" }
   | { type: "unsaved" }
   | { type: "forget-unsaved" }
+  | { type: "history" }
+  | { type: "forget-history"; at?: number }
   | { type: "disconnect" };
 
 /** Background → card: show yourself; `text` when the menu already knows the selection. */

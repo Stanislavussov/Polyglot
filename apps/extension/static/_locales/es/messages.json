@@ -123,5 +123,19 @@
   },
   "more": {
     "message": "Más"
+  },
+  "history": {
+    "message": "Historial"
+  },
+  "historyClear": {
+    "message": "Borrar historial"
+  },
+  "historyRemove": {
+    "message": "Quitar «$TEXT$» del historial",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
   }
 }

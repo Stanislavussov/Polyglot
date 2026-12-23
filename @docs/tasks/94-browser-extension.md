@@ -69,6 +69,9 @@ The suggestions above were taken as they stand; the owner has not confirmed them
 2. **Wikipedia, not only AI:** "What is it?" uses the article and links to it.
 3. **The sentence around the word** is sent, so that the answer fits the text.
 
+4. **History:** the toolbar window lists the last 200 words with a link to the sentence on its page, also when the
+   translation failed. Kept in the browser only; disconnecting clears it.
+
 Taken without asking, to be confirmed: etymology stays on Plus and Pro as on the full card; sections share the
 quick-translation allowance (`@docs/decisions/2026-12-23-extension-card-sections.md`).
 

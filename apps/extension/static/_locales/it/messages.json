@@ -123,5 +123,19 @@
   },
   "more": {
     "message": "Altro"
+  },
+  "history": {
+    "message": "Cronologia"
+  },
+  "historyClear": {
+    "message": "Cancella cronologia"
+  },
+  "historyRemove": {
+    "message": "Rimuovi «$TEXT$» dalla cronologia",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
   }
 }

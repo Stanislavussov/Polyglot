@@ -192,6 +192,14 @@ a.secondary {
 .menu > .open-panel {
   margin-top: 12px;
 }
+.close svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
 .chips {
   display: flex;
   flex-wrap: wrap;

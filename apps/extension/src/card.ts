@@ -7,7 +7,7 @@ import { contextOf } from "./lib/context.js";
 import type { OpenCard } from "./lib/messages.js";
 import { type Box, placeCard, type Side, sideFor } from "./lib/place.js";
 import viewCss from "./lib/view.css";
-import { el, msg, settingsLink, showLookup } from "./lib/view.js";
+import { CROSS, el, icon, msg, settingsLink, showLookup } from "./lib/view.js";
 
 interface Selected {
   text: string;
@@ -59,19 +59,6 @@ function style(root: ShadowRoot, css: string): void {
 
 let close: ((giveFocusBack?: boolean) => void) | undefined;
 
-function closeIcon(): SVGSVGElement {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", "M6 6l12 12M18 6L6 18");
-  path.setAttribute("stroke", "currentColor");
-  path.setAttribute("stroke-width", "2");
-  path.setAttribute("stroke-linecap", "round");
-  svg.append(path);
-  return svg;
-}
-
 function open(textFromMenu: string | undefined): void {
   close?.();
   const { text, box, lang, context, secret } = selected();
@@ -81,7 +68,7 @@ function open(textFromMenu: string | undefined): void {
   // Whatever the page says about unknown elements stops here.
   host.style.cssText = "all: initial !important;";
   const root = host.attachShadow({ mode: "closed" });
-  const closeButton = el("button", { type: "button", class: "close", "aria-label": msg("close") }, closeIcon());
+  const closeButton = el("button", { type: "button", class: "close", "aria-label": msg("close") }, icon(CROSS));
   const body = el("div", { class: "body", "aria-live": "polite" });
   const panel = el(
     "div",

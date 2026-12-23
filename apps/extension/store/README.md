@@ -26,6 +26,7 @@ Reading in another language? Select a word, right-click it and choose "Translate
 • The translation fits the sentence the word stands in.
 • Go deeper when you want: a short definition, what a term or a name is (with Wikipedia), synonyms, examples, usage and where the word comes from (Plus and Pro plans).
 • Choose what the card shows, and in what order.
+• Find a word again: the extension's window keeps your words with a link to the page. This list stays in your browser.
 • Save it to your Polyglot dictionary in one click and review it later.
 • Listen to how the word sounds (Pro plan).
 • Use the keyboard: Alt+Shift+P.
@@ -46,6 +47,7 @@ Languages: English, Russian, Czech, German, French, Spanish, Italian, Portuguese
 • Перевод учитывает предложение, в котором стоит слово.
 • Узнайте больше, когда нужно: короткое определение, что это за термин или имя (с Википедией), синонимы, примеры, употребление и происхождение слова (тарифы Plus и Pro).
 • Выберите, что показывает карточка и в каком порядке.
+• Найдите слово снова: окно расширения помнит ваши слова и ссылку на страницу. Этот список остаётся в вашем браузере.
 • Сохраняйте слово в словарь Polyglot одним нажатием и повторяйте позже.
 • Слушайте, как звучит слово (тариф Pro).
 • Пользуйтесь клавишами: Alt+Shift+P.
@@ -68,7 +70,7 @@ Languages: English, Russian, Czech, German, French, Spanish, Italian, Portuguese
 | `activeTab` | Opens the translation card on the current page, only at the moment the user asks for a translation there. |
 | `scripting` | Places the translation card on that page after the user's request. |
 | `contextMenus` | Adds "Translate with Polyglot" to the right-click menu of selected text. |
-| `storage` | Keeps the key of the connected account and the words waiting to be saved. |
+| `storage` | Keeps the key of the connected account, the words waiting to be saved and the learner's own history of looked-up words, which never leaves the browser. |
 | `alarms` | Sends a saved word again when the connection was lost. |
 | Host `learn.polyglot.monster/extension/*` | Our own page where the user connects the extension to their account. |
 
