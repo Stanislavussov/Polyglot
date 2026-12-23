@@ -823,6 +823,8 @@
   "web.notif.context": "About you",
   "web.notif.contextHint": "A few words about your life, so the sentences fit it.",
   "web.template.title": "Card layout",
+  "web.template.customize": "Customize",
+  "web.template.nextCards": "New parts will show on your next cards. To add them to this one, translate the word again — it counts as one more translation.",
   "web.template.hint": "Choose what a translation card shows.",
   "web.template.field.synonyms": "Synonyms",
   "web.template.field.examples": "Examples",

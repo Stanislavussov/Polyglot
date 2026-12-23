@@ -187,6 +187,10 @@ What a card offers beyond the word (etymology, the mentor, clarify) is `useWordE
 </WordCard>
 ```
 
+The translate card ends with a quiet "Customize" text button that opens the card template (`CardTemplateSheet`, the
+same `TemplateChoices` as in Settings). A part turned off leaves the card at once; one the card was made without needs
+a new translation, and the sheet says so before offering it.
+
 ## Action rows (`ActionBar`)
 
 A row of secondary actions is an `ActionBar` (`apps/web/src/components/ActionBar.vue`), fed a
