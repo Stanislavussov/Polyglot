@@ -823,6 +823,8 @@
   "web.notif.context": "Про вас",
   "web.notif.contextHint": "Кілька слів про ваше життя, щоб речення були про нього.",
   "web.template.title": "Вигляд картки",
+  "web.template.customize": "Налаштувати",
+  "web.template.nextCards": "Нові частини з’являться в наступних картках. Щоб додати їх сюди, перекладіть слово ще раз — це рахується як ще один переклад.",
   "web.template.hint": "Виберіть, що показує картка перекладу.",
   "web.template.field.synonyms": "Синоніми",
   "web.template.field.examples": "Приклади",
