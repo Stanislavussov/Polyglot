@@ -240,3 +240,4 @@
 - The website is in beta testing, and your ideas shape it: suggest an improvement right from the sign-in page.
 - On a computer, the side menu now stands out from the page, so it is easier to find your way around.
 - On the website, the ✨ button on an expression card now sits in the top right corner, right where you find it on your other cards.
+- Before you buy a plan on the website, you can now read who sells it, how the monthly renewal works and how to get your money back within 14 days.

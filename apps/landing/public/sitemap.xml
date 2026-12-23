@@ -6,6 +6,11 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://polyglot.monster/terms/</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://polyglot.monster/privacy/</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
