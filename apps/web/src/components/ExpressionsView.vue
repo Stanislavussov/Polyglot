@@ -11,7 +11,10 @@
     </div>
 
     <WordCard v-if="expression && !busy" as="article" aria-live="polite">
-      <LangBadge :code="expression.lang" />
+      <div class="flex min-h-9 items-center justify-between gap-2">
+        <LangBadge yielding :code="expression.lang" />
+        <WordExploreMenu :explore="explore" />
+      </div>
       <WordHeadline as="h2" size="lg" :text="expression.expression" />
       <template #body>
         <TranslationLines v-if="expression.translation && nativeLang" :lines="[{ lang: nativeLang, text: expression.translation }]" />
@@ -19,13 +22,12 @@
         <p v-if="source" class="flex items-center gap-2 text-sm text-ink-muted">
           <component :is="source.icon" class="size-4 shrink-0" aria-hidden="true" />{{ source.title }}
         </p>
-        <p class="border-l-4 border-line pl-3 text-base font-medium">{{ expression.example }}</p>
+        <p class="border-l-2 border-line pl-3 text-base font-medium">{{ expression.example }}</p>
         <WordEtymology :explore="explore" />
         <WordExplorePanel :explore="explore" />
       </template>
       <template #footer>
         <div class="flex flex-wrap items-center justify-end gap-2">
-          <div class="mr-auto"><WordExploreMenu :explore="explore" /></div>
           <!-- The bot's save button translates the expression and lands on its card, which carries the save. -->
           <a class="btn-secondary" :href="`/translate/?q=${encodeURIComponent(expression.expression)}`">{{ t("web.learn.expr.save") }}</a>
           <button type="button" class="btn-primary" @click="next">{{ t("web.learn.expr.more") }}</button>

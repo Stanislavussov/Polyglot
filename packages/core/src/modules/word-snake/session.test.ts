@@ -130,6 +130,34 @@ describe("a game of Snake", () => {
     expect(events[0]).toMatchObject({ type: "solved", result: "helped", points: 10 });
   });
 
+  it("puts the shown tile in place when asked again, up to the whole word", () => {
+    const start = newGame();
+    const { path } = board(start);
+    const twice = run(start, [{ type: "hint" }, { type: "hint" }]).session;
+    expect(twice.chain).toEqual([path[0]]);
+    expect(twice.hint).toBe(path[1]);
+    const all = run(
+      start,
+      Array.from({ length: path.length + 1 }, () => ({ type: "hint" as const })),
+    );
+    expect(all.events).toEqual([expect.objectContaining({ type: "solved", result: "helped", path })]);
+    expect(all.session.index).toBe(1);
+  });
+
+  it("takes the hint away together with the cleared letters", () => {
+    const game = run(newGame(), [{ type: "hint" }, { type: "hint" }, { type: "clear" }]).session;
+    expect(game.chain).toEqual([]);
+    expect(game.hint).toBeNull();
+  });
+
+  it("keeps the right letters when a miss brings the hint by itself", () => {
+    const game = newGame("A2");
+    const { path } = board(game);
+    const { session } = run(game, wrongEnding(game));
+    expect(session.chain).toEqual(path.slice(0, -1));
+    expect(session.hint).toBe(path[path.length - 1]);
+  });
+
   it("hides the hint once the learner moves", () => {
     const game = run(newGame(), [{ type: "hint" }]).session;
     const moved = run(game, [{ type: "start", cell: board(game).path[0] as number }]).session;
@@ -147,7 +175,7 @@ describe("a game of Snake", () => {
 
     let advanced = newGame("C1");
     for (let i = 0; i < 3; i++) advanced = run(advanced, wrongEnding(advanced)).session;
-    expect(advanced.hint).toBe(board(advanced).path[0]);
+    expect(advanced.hint).not.toBeNull();
     expect(advanced.hinted).toBe(true);
   });
 

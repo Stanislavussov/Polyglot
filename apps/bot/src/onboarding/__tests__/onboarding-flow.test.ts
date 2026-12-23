@@ -162,6 +162,7 @@ function createHarness(opts: { languageCode?: string; langs?: typeof LANGS } = {
         provider: input.provider ?? "mock",
         externalId: null,
         currentPeriodEnd: input.currentPeriodEnd,
+        renewalCanceledAt: null,
         createdAt: new Date(),
         updatedAt: new Date(),
       };

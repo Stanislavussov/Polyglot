@@ -5,10 +5,11 @@ import { hasFeature } from "./learn-shared.js";
 import { siteNotice } from "./promo.js";
 
 export async function toMe(services: WebServices, user: User) {
-  const [settings, motivation, talk, accessEnding] = await Promise.all([
+  const [settings, motivation, talk, liveTalk, accessEnding] = await Promise.all([
     services.userRepository.getSettings(user.id),
     services.settings.getMotivationConfig(),
     hasFeature(services, user, FEATURE_KEYS.liveConversation),
+    hasFeature(services, user, FEATURE_KEYS.liveTalk),
     siteNotice(services, user),
   ]);
   return {
@@ -18,9 +19,9 @@ export async function toMe(services: WebServices, user: User) {
     onboarded: user.onboarded,
     interfaceLang: settings?.interfaceLang ?? "en",
     // What the shell may offer: a menu item that only opened "not available" or a 403 is left out instead.
-    // `talk` is role-gated while live conversation is tested in production (Task 90).
-    // `kids` likewise while testers try kids mode with their children.
-    features: { progress: motivation.enabled, talk, kids: isUnlimitedRole(user.audienceGroup) },
+    // `talk` is lessons and mistakes, for testers and the admin; `liveTalk` is the talk with the tutor, the admin's alone.
+    // `kids` is for both while testers try it with their children.
+    features: { progress: motivation.enabled, talk, liveTalk, kids: isUnlimitedRole(user.audienceGroup) },
     accessEnding,
   };
 }

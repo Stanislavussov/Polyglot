@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { featuredModes, LEARN_MODE_GROUPS, learnModes } from "./learn-modes";
 
-const NONE = { talk: false, kids: false };
+const NONE = { talk: false, liveTalk: false, kids: false };
+const TESTER = { talk: true, liveTalk: false, kids: false };
+const ADMIN = { talk: true, liveTalk: true, kids: false };
+
 const pages = (modes: readonly { page: string }[]) => modes.map((mode) => mode.page);
 
 describe("learning modes", () => {
@@ -18,8 +21,14 @@ describe("learning modes", () => {
     expect(shown).toContain("snake");
   });
 
-  it("shows them to a learner who does", () => {
-    expect(pages(learnModes({ ...NONE, talk: true }).flatMap((group) => group.modes))).toEqual(
+  it("shows a tester lessons and mistakes, but not the talk with the tutor", () => {
+    const shown = pages(learnModes(TESTER).flatMap((group) => group.modes));
+    expect(shown).toEqual(expect.arrayContaining(["lesson", "mistakes"]));
+    expect(shown).not.toContain("talk");
+  });
+
+  it("shows the admin all of them", () => {
+    expect(pages(learnModes(ADMIN).flatMap((group) => group.modes))).toEqual(
       expect.arrayContaining(["talk", "lesson", "mistakes"]),
     );
   });

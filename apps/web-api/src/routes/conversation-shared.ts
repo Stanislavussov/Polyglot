@@ -3,7 +3,7 @@ import {
   type ConversationDeps,
   type ConversationSession,
   type ConversationSetup,
-  FEATURE_KEYS,
+  type FeatureKey,
   lessonOrder,
   logEvent,
   resolveConversationSetup,
@@ -54,9 +54,14 @@ export function contextFor(user: User, session: ConversationSession, loaded: Loa
   };
 }
 
-export async function gate(services: WebServices, user: User, reply: FastifyReply): Promise<boolean> {
-  if (await hasFeature(services, user, FEATURE_KEYS.liveConversation)) return true;
-  await featureLocked(reply, FEATURE_KEYS.liveConversation);
+export async function gate(
+  services: WebServices,
+  user: User,
+  reply: FastifyReply,
+  feature: FeatureKey,
+): Promise<boolean> {
+  if (await hasFeature(services, user, feature)) return true;
+  await featureLocked(reply, feature);
   return false;
 }
 

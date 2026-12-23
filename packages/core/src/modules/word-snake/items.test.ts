@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPlayable, type SnakeDifficulty, snakeDifficulty, snakeItemKind, snakeTokens } from "./items.js";
+import { isPlayable, type SnakeDifficulty, snakeDifficulty, snakeItemKind, snakeTokens, spelledText } from "./items.js";
 
 describe("snakeTokens", () => {
   it("spells a single word letter by letter", () => {
@@ -53,6 +53,36 @@ describe("snakeTokens", () => {
   it("treats accented letters as one letter whichever way the text was typed", () => {
     const decomposed = "cafe\u0301";
     expect(snakeTokens({ answer: decomposed, kind: "word" }).map((t) => t.value)).toEqual(["C", "A", "F", "É"]);
+  });
+});
+
+describe("letter case", () => {
+  const whole = (answer: string, languageCode: string) => {
+    const item = { answer, kind: snakeItemKind(answer, languageCode) };
+    return spelledText(item, snakeTokens(item));
+  };
+
+  it.each([
+    ["das Haus", "de"],
+    ["Straße", "de"],
+    ["McDonald", "en"],
+    ["give up", "en"],
+    ["Break the ice", "en"],
+    ["Česko", "cs"],
+    ["λόγος", "el"],
+  ])("writes the finished %s exactly as the dictionary does", (answer, languageCode) => {
+    expect(whole(answer, languageCode)).toBe(answer);
+  });
+
+  it("gives ß one tile of its own, not two S", () => {
+    expect(snakeTokens({ answer: "Straße", kind: "word" }).map((t) => t.value)).toEqual(["S", "T", "R", "A", "ß", "E"]);
+  });
+
+  it("gives a wrong letter the case of its place, and small letters past the end", () => {
+    const item = { answer: "das Haus", kind: "expression" as const };
+    const L = (value: string) => ({ type: "letter" as const, value });
+    expect(spelledText(item, [{ type: "tile", value: "die" }, L("K"), L("A")])).toBe("die Ka");
+    expect(spelledText(item, [L("H"), L("A"), L("U"), L("S"), L("T")])).toBe("Haust");
   });
 });
 

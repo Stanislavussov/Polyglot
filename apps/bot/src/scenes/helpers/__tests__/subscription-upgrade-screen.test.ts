@@ -85,7 +85,7 @@ describe("upgrade screen", () => {
 
     expect(buttons(reply)).toEqual(["plan:buy:pro"]);
     // Plus is gone from the offer, but survives as the baseline the Pro block diffs against.
-    expect(text(reply)).not.toContain("$5");
+    expect(text(reply)).not.toContain("€5");
     expect(text(reply)).toContain("Everything in Plus");
     expect(text(reply)).toContain("Word audio");
   });
@@ -118,8 +118,8 @@ describe("upgrade screen", () => {
 
     await sendUpgradeScreen(ctx, "en");
 
-    expect(text(reply)).toContain("⭐ <b>Plus</b> — $5");
-    expect(text(reply)).toContain("💎 <b>Pro</b> — $10");
+    expect(text(reply)).toContain("⭐ <b>Plus</b> — €5");
+    expect(text(reply)).toContain("💎 <b>Pro</b> — €10");
   });
 
   it("marks nothing when the offer answers no particular feature", async () => {

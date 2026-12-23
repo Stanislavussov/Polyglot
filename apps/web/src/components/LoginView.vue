@@ -1,6 +1,18 @@
 <template>
   <main class="grid min-h-dvh place-items-center bg-canvas px-4 py-10">
     <div class="w-full max-w-sm">
+      <aside class="mb-4 rounded-2xl bg-primary-soft px-4 py-3 text-center text-sm text-primary-soft-fg">
+        <p>{{ t("web.login.beta") }}</p>
+        <!-- The form needs an account: the link only remembers it for after the sign-in, so the page says so. -->
+        <p v-if="feedback" class="mt-2 font-semibold">{{ t("web.login.betaSignIn") }}</p>
+        <a
+          v-else
+          :href="feedbackLogin"
+          class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+        >
+          {{ t("web.login.betaLink") }}
+        </a>
+      </aside>
       <section class="card px-6 py-8 text-center sm:px-8 sm:py-10" aria-labelledby="login-title">
         <MonsterMark class="mx-auto size-14" />
         <h1 id="login-title" class="mt-6 text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
@@ -62,7 +74,8 @@ import { LoaderCircle } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { claimDevice } from "../lib/device-data";
-import { botLoginLink, returnPath } from "../lib/return-path";
+import { asksForFeedback, FEEDBACK_PATH } from "../lib/feedback-link";
+import { botLoginLink, loginUrl, returnPath } from "../lib/return-path";
 import type { Me } from "../lib/types";
 import { setLang, t } from "../lib/i18n";
 import { promoCodeIn } from "../lib/promo";
@@ -83,6 +96,8 @@ const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
 const throughBot = inTelegramBrowser();
 const config = ref<{ botId: number | null; botLoginUrl: string; googleClientId: string | null } | null>(null);
 const promoCode = promoCodeIn(returnPath(window.location.search));
+const feedback = asksForFeedback(returnPath(window.location.search));
+const feedbackLogin = loginUrl(FEEDBACK_PATH, "");
 const devLogin = ref(false);
 const notice = ref<Notice | null>(null);
 const noticeText = computed(() =>

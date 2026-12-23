@@ -5,6 +5,7 @@ import type { Me } from "./types";
 
 const from = (learner: Me | null): LearnFeatures => ({
   talk: learner?.features.talk === true,
+  liveTalk: learner?.features.liveTalk === true,
   kids: learner?.features.kids === true,
 });
 

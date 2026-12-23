@@ -2,11 +2,10 @@
   <section>
     <header>
       <h1 class="page-title">{{ t("web.plan.title") }}</h1>
-      <p class="mt-3 text-base text-ink-muted">
+      <p class="mt-3 text-base text-ink-muted" aria-live="polite">
         <template v-if="info">
-          {{ t("web.plan.currentLine", { plan: info.current.label }) }}<template v-if="info.current.periodEnd">
-            · {{ t(info.current.trial ? "web.plan.trial" : "web.plan.activeUntil", { date: longDate(info.current.periodEnd) }) }}
-          </template>
+          {{ t("web.plan.currentLine", { plan: info.current.label }) }}<!-- An element of its own: a browser's page translation swaps bare text nodes, and Vue then updates a detached one.
+          --><span v-if="info.current.periodEnd">{{ ` · ${t(periodKey(info.current), { date: longDate(info.current.periodEnd) })}` }}</span>
         </template>
         <template v-else>{{ t("web.plan.subtitle") }}</template>
       </p>
@@ -52,7 +51,17 @@
           </p>
 
           <div class="mt-6">
-            <button v-if="plan.current" type="button" class="btn-secondary w-full" disabled>
+            <!-- Never `disabled` while saving: a disabled button would drop the keyboard focus. -->
+            <button
+              v-if="plan.current && info.current.renews !== null"
+              type="button"
+              class="btn-secondary w-full"
+              :aria-busy="switching"
+              @click="switchRenewal(!info.current.renews)"
+            >
+              {{ t(info.current.renews ? "web.plan.renewalTurnOff" : "web.plan.renewalTurnOn") }}
+            </button>
+            <button v-else-if="plan.current" type="button" class="btn-secondary w-full" disabled>
               {{ t("web.plan.currentButton") }}
             </button>
             <button
@@ -112,6 +121,7 @@
 </template>
 
 <script setup lang="ts">
+import { formatPlanPrice } from "@polyglot/core/plan-price";
 import { Check, CircleAlert, CircleCheck, Gift, LockKeyhole } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { api } from "../lib/api";
@@ -131,6 +141,7 @@ const info = ref<PlanInfo | null>(null);
 const failed = ref(false);
 const notice = ref<{ text: string; tone: "ok" | "bad" } | null>(null);
 const buying = ref<string | null>(null);
+const switching = ref(false);
 
 const OUTCOME_NOTICE: Record<SettleOutcome, { key: string; tone: "ok" | "bad" }> = {
   granted: { key: "web.plan.paid", tone: "ok" },
@@ -154,12 +165,29 @@ function tagline(name: string): string {
   return TAGLINES.has(name) ? t(`web.plan.tagline.${name}`) : "";
 }
 
-// The bot's price format: $5, $10.50.
 function priceText(cents: number | null): string {
   if (cents === null) return "—";
   if (cents === 0) return t("web.plan.free");
-  const dollars = cents / 100;
-  return `$${Number.isInteger(dollars) ? dollars : dollars.toFixed(2)}`;
+  return formatPlanPrice(cents);
+}
+
+function periodKey(current: PlanInfo["current"]): string {
+  if (current.trial) return "web.plan.trial";
+  if (current.renews === null) return "web.plan.activeUntil";
+  return current.renews ? "web.plan.renewsOn" : "web.plan.renewalOff";
+}
+
+async function switchRenewal(on: boolean): Promise<void> {
+  if (switching.value || !info.value) return;
+  switching.value = true;
+  notice.value = null;
+  try {
+    info.value.current.renews = (await api.setRenewal(on)).renews;
+  } catch {
+    notice.value = { text: t("web.common.error"), tone: "bad" };
+  } finally {
+    switching.value = false;
+  }
 }
 
 async function buy(plan: string): Promise<void> {

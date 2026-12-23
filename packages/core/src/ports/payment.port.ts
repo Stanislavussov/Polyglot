@@ -80,6 +80,8 @@ export interface ChargeState {
 export interface HostedPaymentProvider {
   /** Stored in `payments.provider` and `subscriptions.provider`. */
   readonly name: string;
+  /** Whether this merchant account can charge a saved card again. */
+  readonly renews: boolean;
   createCheckout(request: HostedCheckoutRequest): Promise<HostedCheckout>;
   /**
    * The charge's state as the provider holds it. A notification only says

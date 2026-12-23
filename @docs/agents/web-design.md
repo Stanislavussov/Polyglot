@@ -28,6 +28,7 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    greeting) sits in `<Transition name="collapse">` with `.collapse-box`, so what is below glides.
    Something the next visit will show again is remembered and drawn by the loading page
    (`ShellSkeleton`, BaseLayout's head script), like the page title.
+   A side notice that loads on its own (`MistakesDueBanner`) goes under the main content instead, where it moves nothing.
 7. **One or two things on arrival** (owner, 2026-12-23). A page opens on what it is for and one next step.
    Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
@@ -45,7 +46,7 @@ the same blue faded into the surface (`primary-off`), not a different colour. Ne
 The logo (`public/favicon.svg` and the PNG icons rendered from it) uses the same blue on navy. Every value lives in
 `apps/web/src/styles/tokens.css`; components use the tokens only.
 
-**Depth is tone, not lines or shadows** (the phone bar's edge is the one exception, see Quick buttons): `canvas` (the page, the menu) → `surface` (a card, the phone's bottom bar) →
+**Depth is tone, not lines or shadows** (the phone bar's edge is the one exception, see Quick buttons): `canvas` (the page, the phone's top bar) → `surface` (a card, the computer menu, the phone's bottom bar) →
 `surface-muted` (a panel or chip on a card). `surface-overlay` is what floats: menus, sheets, popovers.
 
 Contrast is WCAG AA and checked, not assumed: `pnpm --filter @polyglot/web visual` fails any text
@@ -91,7 +92,7 @@ an icon and a label always come with it.
 
 | Class | Size | Use |
 |---|---|---|
-| `text-sm` | 15px | captions, buttons, badges, helper and meta text, every notice in a tinted box (limits, errors, warnings, connotation) |
+| `text-sm` | 15px | captions, buttons, badges, helper and meta text, every notice in a tinted box (limits, errors, warnings), a word's connotation note |
 | `text-base` | 17px | all body text: examples, notes, explanations, etymology, chat turns (the `body` default) |
 | `text-xl` | 20px | translation words, block titles |
 | `text-2xl` | 24px | big numbers, section headings |
@@ -108,6 +109,7 @@ moves under the word.
 - Tap targets at least 44px high (`min-h-11`) on phones.
 - Phone sheets open to at most `75dvh` so the close control stays in thumb reach.
 - Page content aligns left like every other page; do not center one page alone.
+- The review card is one thing to read, so its page stops at `max-w-4xl` (896px), still aligned left.
 
 ## Every screen and platform
 
@@ -216,6 +218,7 @@ What a card offers beyond the word (etymology, the mentor, clarify) is `useWordE
 above the other languages. Everything that expands on a card is a `CardFold`: a full-width row
 with its name on the left and a chevron on the right, on its own tonal panel, or `plain` inside a panel that is already there.
 The name says what is inside ("About this word", "Etymology", "Details"), never "Show more". Never a `<details>` styled in place.
+How a word lands (`ConnotationNote`) is a muted line with a small amber icon, never a warning box: it is advice, not an alarm.
 
 ```vue
 <WordCard as="li">
@@ -256,6 +259,13 @@ frame in `TranslateView`: an action row (`min-h-11`: history on phones, "New top
 then on desktop the greeting while the mode is empty, then the box. So the box never moves when the
 mode changes; the visual audit checks this.
 
+## Words from a photo (`PhotoWords`)
+
+The camera button in the translate box opens a `BottomSheet`: the photo with the useful words marked and
+translated on it, the same words as `ToggleChip`s under it (the keyboard's and screen reader's way in), one
+Save button. A tap on any other printed word translates and selects it. Labels never cover each other
+(`placeLabels`); one without room is only in the list.
+
 ## Quick buttons (`QuickNav`)
 
 Phones show M3's navigation bar (`MobileDock`) on every page, four tabs with an icon over a one-word name: Translate,
@@ -275,7 +285,11 @@ Games live in the Learn hub's "Play" group. They wear the app's own parts — `.
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
-A finger on the board never scrolls the page, so the board shrinks until the whole game fits between header and dock.
+Tiles are capitals, but the built word is written as in the dictionary ("das Haus", never "das HAUS").
+Help never costs work: a hint keeps the letters that are right, and each further press puts the shown tile in place.
+Nothing makes the learner wait: a finished or skipped word leaves by itself, sooner on a tap, and stays only while it is open.
+On the board a quick flick up or down scrolls the page; a finger held a moment, or moved sideways, spells
+(`board-gesture.ts`). The board still shrinks until the whole game fits between header and dock.
 "Feed the monster" is the one painted screen: `FeedScene` and the sweets use the `scene-*` and `candy-*` tokens, which only
 kids mode borrows. One language per game unless the learner picks "All mixed":
 `FeedLanguages` shows that choice before a game and after it. Three ways feed a sweet: a tap, a
@@ -284,7 +298,7 @@ A race against time always has a way out: "No hurry" and `prefers-reduced-motion
 the game covers the header and the dock, with a cross to leave it. A level is passed when the monster is full (`goal` in the
 engine); level and stars are kept on the device. The timer never runs in a hidden tab.
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
-translation, save) and `WordGameSettings` (whether that card shows the translation at once).
+translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## Kids mode (`KidsView`, `KidsStage`)
@@ -344,11 +358,12 @@ answer as web-api streams it and fails when text on the card jumps.
 ## Visual audit (`apps/web/scripts/visual-audit/`)
 
 Run it after any visual change: `pnpm --filter @polyglot/web visual` builds the site and shoots every
-page at 390/820/1180/1440, light and dark, with short and with extreme words (`fixtures.mjs` mocks the
+page at 390/820/1180/1440, light and dark, with short words, extreme ones and a phrasal verb whose card has every part filled in (`fixtures.mjs` mocks the
 whole `/api`, no web-api or database needed). It prints what a screenshot hides: horizontal scroll,
 layout shift on a first and a repeat visit, font sizes off the scale, other fonts, and the translate box
 moving between modes. Screenshots land in `apps/web/.visual-audit/` (git-ignored); look at them too.
 `VIEWS=all` adds every screen size above, `BROWSER=webkit` runs Safari's engine.
-Narrow a run with `PAGES=review VIEWS=390x844 THEMES=dark LENS=long UI=ru`. `pnpm --filter
+Narrow a run with `PAGES=review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru`; judge a change to the word card on
+`phrasal` first, "put up with" as a learner would see it. `pnpm --filter
 @polyglot/web visual:serve` serves the same mocked site at `http://localhost:4399` to click through by hand.
 A page that starts calling a new endpoint needs its answer in `fixtures.mjs` (the run prints `MISSING`).

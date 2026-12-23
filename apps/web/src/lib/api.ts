@@ -15,6 +15,7 @@ import type {
   Me,
   MentorTurn,
   NotificationPatch,
+  PhotoWordsResult,
   PlanInfo,
   Progress,
   ProgressGoal,
@@ -225,6 +226,7 @@ export const api = {
   previewTemplate: (fields: TemplateFields) => request<TranslateResult>("POST", "/template/preview", { fields }),
   plan: () => request<PlanInfo>("GET", "/plan"),
   checkout: (plan: string) => request<{ url: string }>("POST", "/plan/checkout", { plan }),
+  setRenewal: (on: boolean) => request<{ renews: boolean }>("POST", "/plan/renewal", { on }),
   settlePayment: (chargeId: string) => request<{ outcome: SettleOutcome }>("POST", "/plan/settle", { chargeId }),
   checkPromo: (code: string) => request<PromoAnswer>("POST", "/promo/check", { code }),
   activatePromo: (code: string) => request<PromoAnswer>("POST", "/promo/activate", { code }),
@@ -253,6 +255,20 @@ export const api = {
   translate: (text: string, answer: TranslateAnswer = {}) =>
     request<TranslateResult>("POST", "/translate", { text, ...answer }),
   translateProgressive,
+  photoWords: async (jpeg: Blob): Promise<PhotoWordsResult> => {
+    const response = await fetch("/api/photo/words", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "image/jpeg" },
+      body: jpeg,
+    });
+    if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => ({})));
+    return (await response.json()) as PhotoWordsResult;
+  },
+  photoLookup: (text: string, sourceLang: string) =>
+    request<{ text: string; sourceLang: string; translation: string }>("POST", "/photo/lookup", { text, sourceLang }),
+  photoSave: (text: string, sourceLang: string) =>
+    request<{ entryId: number }>("POST", "/photo/save", { text, sourceLang }),
   etymology: (card: { original: string; sourceLang: string; inputType: "word" | "phrase" }) =>
     request<{ etymology: string }>("POST", "/translate/etymology", card),
   mentor: (body: {

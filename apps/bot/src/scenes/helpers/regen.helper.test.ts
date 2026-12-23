@@ -198,12 +198,12 @@ describe("handleRegenLoop", () => {
     const call = vi.mocked(translateOne).mock.calls[0]!;
     expect(call[0].outputConfig).toEqual({
       includeExamples: true,
-      includeSynonyms: false,
+      includeSynonyms: true,
       includeAlternatives: false,
-      includeEquivalentNote: false,
+      includeEquivalentNote: true,
       includeUsageNote: true,
       includeConnotationWarning: true,
-      includeNativeSynonyms: false,
+      includeNativeSynonyms: true,
     });
   });
 

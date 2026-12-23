@@ -8,6 +8,7 @@
  */
 
 import {
+  type AIImage,
   AITimeoutError,
   type ChatMessage,
   type ChatOptions,
@@ -150,6 +151,22 @@ function runGenerate<R>(
   );
 }
 
+/** The SDK takes either a plain prompt or messages; only a message can carry a picture. */
+function promptInput(prompt: string, image: AIImage | undefined) {
+  if (!image) return { prompt };
+  return {
+    messages: [
+      {
+        role: "user" as const,
+        content: [
+          { type: "text" as const, text: prompt },
+          { type: "image" as const, image: image.bytes, mediaType: image.mediaType },
+        ],
+      },
+    ],
+  };
+}
+
 /**
  * Generate a typed object from AI using a Zod schema.
  *
@@ -169,7 +186,7 @@ export async function generateObject<T>(
     const result = await aiGenerateObject({
       model: getModel(attemptModel),
       schema,
-      prompt,
+      ...promptInput(prompt, options?.image),
       maxRetries,
       maxTokens: options?.maxTokens ?? defaults.maxTokens,
       ...(options?.hardMaxTokens !== undefined ? { maxOutputTokens: options.hardMaxTokens } : {}),

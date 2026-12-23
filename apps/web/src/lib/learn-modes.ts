@@ -25,11 +25,11 @@ export interface LearnMode {
   lobes: number;
   /** A large tile on top of the phone's Learn sheet. */
   featured?: true;
-  /** Shown only to learners who have the feature: live conversation and lessons, or kids mode (testers while tested). */
+  /** Shown only to those who have it: lessons, mistakes and kids mode to testers, the talk with the tutor to the admin. */
   needs?: keyof LearnFeatures;
 }
 
-export type LearnFeatures = Pick<Me["features"], "talk" | "kids">;
+export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk" | "kids">;
 
 export interface LearnModeGroup {
   key: "play" | "discover" | "practice" | "kids";
@@ -59,7 +59,7 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
   {
     key: "practice",
     modes: [
-      { page: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", lobes: 9, needs: "talk" },
+      { page: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", lobes: 9, needs: "liveTalk" },
       { page: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", lobes: 5, needs: "talk" },
       { page: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue", lobes: 7 },
       { page: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet", lobes: 10 },

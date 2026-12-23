@@ -57,6 +57,8 @@ function strategyFor(request) {
   if (url.pathname.startsWith("/api/") || url.pathname === "/sw.js") return null;
   if (request.mode === "navigate") return "page";
   if (url.pathname.startsWith("/_astro/")) return "immutable";
+  // The photo reader: megabytes under a versioned path; "runtime" would download them again at every use.
+  if (url.pathname.startsWith("/ocr/")) return "immutable";
   return "runtime";
 }
 

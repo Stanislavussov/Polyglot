@@ -11,6 +11,8 @@
  *   the order grants nothing; a grant that throws releases the claim for a retry.
  * - renewal: charges the saved card at the price last paid (no silent repricing);
  *   paid extends one month from the old period end, anything else lets it run out.
+ * - switching the renewal: the customer turns it off and on; only a subscription this
+ *   provider sold and can charge again has a renewal to switch.
  * - routing: the renewal sweep asks the provider that sold each subscription.
  */
 import { describe, expect, it, vi } from "vitest";
@@ -76,6 +78,7 @@ function memorySubscriptions(): SubscriptionRepository & { rows: Subscription[] 
         provider: input.provider ?? "mock",
         externalId: input.externalId ?? null,
         currentPeriodEnd: input.currentPeriodEnd,
+        renewalCanceledAt: null,
         createdAt: NOW,
         updatedAt: NOW,
       };
@@ -102,6 +105,10 @@ function memorySubscriptions(): SubscriptionRepository & { rows: Subscription[] 
       const row = rows.find((r) => r.id === id);
       if (row) row.status = status;
     },
+    async setRenewalCanceledAt(id, at) {
+      const row = rows.find((r) => r.id === id);
+      if (row) row.renewalCanceledAt = at;
+    },
   };
 }
 
@@ -109,6 +116,7 @@ function fakeProvider(charge: ChargeState = { status: "paid", price: { amountMin
   const state = { charge, renewal: { chargeId: "renew-1", status: "paid" as const } as const };
   const provider: HostedPaymentProvider & { state: typeof state } = {
     name: "gateway",
+    renews: true,
     state,
     createCheckout: vi.fn(async () => ({ chargeId: "ch-1", redirectUrl: "https://pay.example/ch-1" })),
     fetchCharge: vi.fn(async () => state.charge),
@@ -274,6 +282,38 @@ describe("hosted checkout — renewal", () => {
     provider.chargeRenewal = vi.fn(async () => null);
 
     expect(await service.verifyRenewal(sub)).toEqual({ paid: false });
+  });
+});
+
+describe("hosted checkout — switching the renewal", () => {
+  it("turns the renewal off and back on for a plan this provider sold", async () => {
+    const { service, subscriptions } = arrange();
+    await service.start(START);
+    await service.settle("ch-1");
+    const sub = subscriptions.rows[0]!;
+    expect(service.renewalOf(sub)).toBe(true);
+
+    expect(await service.setRenewal(7, false)).toBe(true);
+    expect(service.renewalOf(sub)).toBe(false);
+    expect(sub.status).toBe("active");
+
+    expect(await service.setRenewal(7, true)).toBe(true);
+    expect(service.renewalOf(sub)).toBe(true);
+  });
+
+  it("has nothing to switch without a plan, or for a plan sold elsewhere", async () => {
+    const { service, subscriptions } = arrange();
+    expect(await service.setRenewal(7, false)).toBe(false);
+
+    await subscriptions.create({ userId: 7, plan: "pro", provider: "trial", currentPeriodEnd: NOW });
+    expect(await service.setRenewal(7, false)).toBe(false);
+    expect(subscriptions.rows[0]?.renewalCanceledAt).toBeNull();
+  });
+
+  it("has nothing to switch while the shop cannot charge a card again", async () => {
+    const { service, subscriptions } = arrange({ ...fakeProvider(), renews: false });
+    const sub = await subscriptions.create({ userId: 7, plan: "plus", provider: "gateway", currentPeriodEnd: NOW });
+    expect(service.renewalOf(sub)).toBeNull();
   });
 });
 
