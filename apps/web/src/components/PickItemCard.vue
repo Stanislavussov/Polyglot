@@ -17,6 +17,7 @@
       <p v-if="item.note">{{ item.note }}</p>
       <ExampleList :examples="examples" />
     </div>
+    <WordEtymology :explore="explore" />
     <WordExplorePanel :explore="explore" />
   </article>
 </template>
@@ -35,6 +36,7 @@ import SaveToggle from "./word/SaveToggle.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import WordExploreMenu from "./WordExploreMenu.vue";
+import WordEtymology from "./WordEtymology.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";
 
 const props = defineProps<{

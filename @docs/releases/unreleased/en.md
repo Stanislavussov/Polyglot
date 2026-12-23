@@ -221,3 +221,4 @@
 - The save button on word cards now says "Save", so you can spot it at a glance, even on a small phone.
 - Tap "Customize" under a translation to choose what your cards show — synonyms, examples and more — without a trip to Settings.
 - On your phone, the new "Learning" button at the bottom opens every way to learn at once, from Word snake to videos and grammar, wherever you are on the site.
+- A word's etymology now sits right next to its meaning, so you no longer have to scroll past every translation to find it.

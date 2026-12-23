@@ -138,6 +138,7 @@
         </div>
 
         <NativeMeaningBlock :meaning="card.detail.nativeMeaning" :usage="card.detail.sourceUsage" />
+        <WordEtymology :explore="explore" />
 
         <TranslationBlock v-for="translation in split.rest" :key="translation.lang" :translation="translation">
           <template #speak>
@@ -190,6 +191,7 @@ import NativeMeaningBlock from "./NativeMeaningBlock.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";
 import WordExploreMenu from "./WordExploreMenu.vue";
+import WordEtymology from "./WordEtymology.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";
 
 const ratings = [
