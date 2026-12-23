@@ -607,29 +607,15 @@
     {
       "idx": 86,
       "version": "7",
-      "when": 1798062295977,
-      "tag": "0086_lyrical_penance",
+      "when": 1798060580285,
+      "tag": "0086_mean_longshot",
       "breakpoints": true
     },
     {
       "idx": 87,
       "version": "7",
-      "when": 1798063841314,
-      "tag": "0087_minor_zarek",
-      "breakpoints": true
-    },
-    {
-      "idx": 88,
-      "version": "7",
-      "when": 1798066749473,
-      "tag": "0088_fresh_zaladane",
-      "breakpoints": true
-    },
-    {
-      "idx": 89,
-      "version": "7",
-      "when": 1798067643283,
-      "tag": "0089_silly_manta",
+      "when": 1798069520620,
+      "tag": "0087_light_justin_hammer",
       "breakpoints": true
     }
   ]

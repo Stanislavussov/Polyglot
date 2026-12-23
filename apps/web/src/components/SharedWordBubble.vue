@@ -1,7 +1,14 @@
 <template>
   <li>
     <div :class="['flex items-end gap-2', word.mine && 'flex-row-reverse']">
-      <MonsterFigure :monster="sender.monster" :class="['size-10 shrink-0 max-sm:hidden', !startsRun && 'invisible']" />
+      <component
+        :is="word.mine ? 'span' : 'button'"
+        v-bind="word.mine ? {} : meet"
+        :class="['shrink-0 rounded-full max-sm:hidden', !startsRun && 'invisible']"
+        @click="!word.mine && emit('meet')"
+      >
+        <MonsterFigure :monster="sender.monster" class="size-10" />
+      </component>
       <div
         :class="[
           'relative min-w-40 max-w-[calc(100%-1.75rem)] sm:max-w-[min(26rem,calc(100%-4.75rem))] rounded-3xl px-4 pb-3 pt-4 text-base',
@@ -10,12 +17,15 @@
       >
         <span class="sr-only select-none">{{ sender.nickname }}</span>
         <!-- On a phone a column for the monster pushed every message to the middle: there it sits half over the corner. -->
-        <span
+        <component
+          :is="word.mine ? 'span' : 'button'"
           v-if="startsRun"
-          :class="['absolute -top-3 grid size-8 place-items-center rounded-full bg-surface-muted ring-2 ring-canvas sm:hidden', word.mine ? '-right-3' : '-left-3']"
+          v-bind="word.mine ? {} : meet"
+          :class="['absolute -top-3 grid size-8 place-items-center rounded-full bg-surface-muted ring-2 ring-canvas sm:hidden', word.mine ? '-right-3' : '-left-3 before:absolute before:-inset-1.5']"
+          @click="!word.mine && emit('meet')"
         >
           <MonsterFigure :monster="sender.monster" class="size-6" />
-        </span>
+        </component>
         <!-- The word, then what it means in each of the reader's languages. -->
         <p class="text-sm text-ink-muted">{{ languageName(word.sourceLang) }}</p>
         <WordHeadline :size="headlineSizeFor(word.original)" :text="word.original" :emoji="word.emoji" :lang="word.sourceLang" />
@@ -56,6 +66,7 @@
 
 <script setup lang="ts">
 import { BookmarkPlus, Check } from "lucide-vue-next";
+import { computed } from "vue";
 import { t } from "../lib/i18n";
 import { languageName } from "../lib/settings-store";
 import type { HistoryWord, LearnerProfile } from "../lib/types";
@@ -66,6 +77,9 @@ import ReactionPicker from "./ReactionPicker.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
 /** `reader`: who got the word, the only one who can answer it. `startsRun`: the first of several from one sender shows the monster. */
-defineProps<{ word: HistoryWord; sender: LearnerProfile; reader: LearnerProfile; startsRun: boolean; saving: boolean }>();
-const emit = defineEmits<{ react: [reaction: string | null]; save: [] }>();
+const props = defineProps<{ word: HistoryWord; sender: LearnerProfile; reader: LearnerProfile; startsRun: boolean; saving: boolean }>();
+const emit = defineEmits<{ react: [reaction: string | null]; save: []; meet: [] }>();
+
+/** The friend's monster opens the friend; the learner's own one is only a picture. */
+const meet = computed(() => ({ type: "button", "aria-label": props.sender.nickname, "aria-haspopup": "dialog" }));
 </script>

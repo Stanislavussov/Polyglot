@@ -1,9 +1,11 @@
 import {
+  createFeedSession,
   type FeedItem,
   type FeedResult,
   type FeedSession,
   feedFallSeconds,
   feedFinished,
+  feedStars,
   playFeed,
 } from "@polyglot/core/word-feed";
 import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
@@ -45,7 +47,8 @@ export function useFeedGame() {
   const unsent = ref<FedWord[]>(saved.unsent);
   const audio = ref<AudioAccess>("off");
   const fresh = shallowRef<FeedItem[]>(saved.fresh);
-  const best = ref(saved.best);
+  const level = ref(saved.level);
+  const stars = ref(saved.stars);
   const calm = ref(saved.calm);
   const paused = ref(false);
   const picked = ref(saved.language);
@@ -73,7 +76,8 @@ export function useFeedGame() {
       again,
       againStarters,
       fresh: fresh.value.filter((item) => item.entryId === null),
-      best: best.value,
+      level: level.value,
+      stars: stars.value,
       calm: calm.value,
       language: picked.value,
     });
@@ -134,7 +138,12 @@ export function useFeedGame() {
     game.value = next.session;
     frozen.value = { ...before, tone: next.event.type, choice };
     haptic(next.event.type === "fed" ? "success" : "error");
-    best.value = Math.max(best.value, next.session.score);
+    // Kept at once: closing the app on the last bite must not take the level back.
+    const earned = feedStars(next.session);
+    if (earned > 0) {
+      level.value = next.session.level + 1;
+      stars.value += earned;
+    }
     record(next.event.item, next.event.type);
     remember();
     if (next.event.type === "fed") timer = setTimeout(goOn, FED_MS);
@@ -162,7 +171,7 @@ export function useFeedGame() {
         againStarters,
         ...(dealtFor ? { language: dealtFor } : {}),
       });
-      game.value = dealt.game;
+      game.value = dealt.game && createFeedSession(dealt.game.items, level.value);
       audio.value = dealt.audio;
       phase.value = dealt.game ? then : "empty";
       if (dealt.game && then === "playing") fresh.value = [];
@@ -184,12 +193,12 @@ export function useFeedGame() {
   return {
     again: () => deal("playing"),
     audio,
-    best,
     calm,
     fresh,
     game,
     goOn,
     language,
+    level,
     open: () => deal("intro"),
     paused,
     phase,
@@ -206,6 +215,7 @@ export function useFeedGame() {
     savingWord,
     seconds,
     send,
+    stars,
     start,
     unsaved,
     view,

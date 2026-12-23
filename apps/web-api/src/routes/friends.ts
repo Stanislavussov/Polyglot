@@ -4,6 +4,7 @@ import {
   answerFriend,
   askFriend,
   listFriends,
+  openFriendCard,
   openInvite,
   removeFriend,
   shareInvite,
@@ -32,6 +33,15 @@ export function friendRoutes(app: FastifyInstance, services: WebServices): void 
   };
 
   app.get("/api/friends", async (request) => list(request.learner.id));
+
+  app.get("/api/friends/:id", async (request, reply) => {
+    const params = idParams.safeParse(request.params);
+    if (!params.success) return reply.status(400).send({ code: "bad_request" });
+    const card = await openFriendCard(services, request.learner.id, params.data.id);
+    if (!card) return reply.status(404).send({ code: "not_found" });
+    // Progress switched off for everybody is not shown through a friend either.
+    return (await services.settings.getMotivationConfig()).enabled ? card : { ...card, progress: null };
+  });
 
   app.post("/api/friends", perMinute, async (request, reply) => {
     const parsed = askBody.safeParse(request.body);

@@ -93,3 +93,12 @@ always one. A word the admin removes leaves everybody's shared dictionary, and s
 **Built, same day:** friends (`/friends/`). One personal link per learner works for several friends for 14 days; removing a friend
 closes it. The guest sees who invites and presses one button. A declined request looks unanswered to its sender.
 **Rejected:** a link per friend; making friends as soon as the page opens, since any posted link could then befriend a passer-by.
+
+## 2026-12-24: a friend up close, and the release
+
+**Decided by the owner:** a tap on a friend's monster shows the dictionaries the two share, and the friend's progress if
+the friend made it visible. The whole feature goes straight to `master`.
+
+- Progress is off until its owner turns it on, on the "Friends" page, and names there exactly what friends see: words,
+  words known for good, active days in four weeks. The rhythm step is left out: "Pause" would shame. (my choice)
+- A friend who keeps it closed is not marked as such.

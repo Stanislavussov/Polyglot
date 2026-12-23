@@ -2,6 +2,7 @@
 
 export type {
   AIFailover,
+  AIImage,
   AIModel,
   AIPort,
   ChatMessage,
@@ -145,6 +146,7 @@ export type {
   DictionaryConfig,
   MentorConfig,
   NotificationDefaults,
+  PhotoWordsConfig,
   PlanLimitConfig,
   QuickLookupConfig,
   SettingsPort,
@@ -316,6 +318,7 @@ export { tutorVoice, VOICE_SAMPLE_TEXT } from "./modules/conversation/tutor-voic
 export { keepWrittenMistakes } from "./modules/conversation/written-mistakes.js";
 export * from "./modules/entitlements/index.js";
 export * from "./modules/expressions/index.js";
+export * from "./modules/friends/friend-card.js";
 export * from "./modules/friends/service.js";
 export * from "./modules/grammar-check/index.js";
 export { defaultDictionaryName } from "./modules/i18n/default-dictionary-name.js";
@@ -449,6 +452,7 @@ export {
   MAX_VIDEO_SUGGESTIONS,
   resolveVideoSuggestion,
 } from "./modules/onboarding/video-suggestions.js";
+export * from "./modules/photo-words/index.js";
 export * from "./modules/promo/promo.js";
 export * from "./modules/promo/promo.service.js";
 export * from "./modules/quick-lookup/index.js";
@@ -471,6 +475,7 @@ export { saveStarterWord } from "./modules/starter-words/save-starter-word.js";
 export { findStarterWord, type StarterWord, starterWords } from "./modules/starter-words/starter-words.js";
 export * from "./modules/subscriptions/checkout.js";
 export * from "./modules/subscriptions/index.js";
+export * from "./modules/subscriptions/plan-price.js";
 export * from "./modules/subscriptions/purchase.js";
 export * from "./modules/subscriptions/trial.js";
 export * from "./modules/topics/index.js";
@@ -613,7 +618,7 @@ export {
   NOTIFICATION_TEMPLATE_FIELD_KEYS,
 } from "./shared/notification-template.types.js";
 export { isFinitePositive } from "./shared/numbers.js";
-export { applyTemplateFields, TEMPLATE_PREVIEW_OUTPUT } from "./shared/template-preview.js";
+export { applyTemplateFields, templatePreviewOutput } from "./shared/template-preview.js";
 export type { InputContext } from "./shared/translation-template.service.js";
 export {
   resolveOutputConfig,

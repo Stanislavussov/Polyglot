@@ -193,9 +193,6 @@
 - A word's synonyms now sit right under the word, so the box below holds only its translations, each set apart by a thin line.
 - The word's own synonyms now appear in a second, together with its translations, instead of arriving last.
 - Voice input hears you more clearly now, especially "s" and "sh" sounds and the endings of words.
-- In a live conversation the tutor no longer misses what you add while it is still thinking, and a word it mis-heard is quietly put right before it answers.
-- In the settings of a live conversation you can now pick how the tutor talks — formal, slang, street talk, funny, or a tone you describe yourself — and choose its voice after hearing a short sample of each.
-- The tutor in a live conversation now answers sooner: it starts speaking before the whole reply is ready, and hears you from your first word even when you begin answering over its last ones.
 - While a translation loads, the card keeps a calm, simple shape and no longer jumps as the answer arrives.
 - The listen button on each translation now sits next to copy, so both are always in the same spot.
 - Dictionary cards are tidier: just copy, delete and Open — etymology and questions to the mentor wait inside Open.
@@ -206,9 +203,6 @@
 - You can now pick a light or dark look for the site in Settings, or let it follow your device.
 - In reviews, the meaning in your own language now folds like the other languages: the meaning shows, and the longer note about the word opens with “Show more”.
 - On phones, “Show more” and “Show less” keep their bright colour after you tap them instead of turning dim.
-- In a voice talk you now see right in the chat when the tutor is catching your words or thinking of an answer, the buttons stay at the bottom of the screen, and the chat scrolls to every new line by itself.
-- In a voice talk the tutor now starts answering sooner after you finish speaking.
-- The tutor now gets names of people, cities and places right more often, and never quietly fixes your own grammar in what you said, so every mistake stays there for you to learn from.
 - While a word is being translated, the card no longer jumps around: it fills in calmly in place, and a little monster runs, searches or rides a bike while you wait.
 - "Show more" on a translation now opens right below the button, so the button never runs away from your finger.
 - Looking up a new word no longer makes the card flicker: the previous word stays put until the new one is ready.
@@ -237,4 +231,21 @@
 - Build a monster of your own: choose its shape, face, hair, glasses and more, and it keeps you company all over the site while you learn. You also get a fun nickname; keep it or type your own. Find “My monster” in the menu under your name.
 - Learn together: open “Friends” in the menu under your name, add a friend by nickname or invite them with a link through Telegram or email.
 - Send a word to a friend from any word card, and answer theirs with any emoji. Each of you sees it in your own languages and can save it.
+- Tap a friend’s monster to see the dictionaries you share and how they are doing, if they choose to show it. You can show your own progress on the “Friends” page; nobody sees it until you do.
 - Keep a dictionary together with friends: open one of your dictionaries, press “Together with friends” and invite them. Everyone adds words, and each of you gets them in the languages you learn. You can now also review a single dictionary.
+- In Review, the “How well did you remember it?” buttons now sit right under the word, so you can answer without scrolling.
+- “Feed the monster” now has a goal: fill the monster up to pass the level and earn up to three stars, then move on to a harder one. On a phone the game takes the whole screen, and the cross at the top brings you back.
+- Plan prices are now in euros — pay with any card, and your bank converts the amount for you.
+- You can turn off the monthly renewal of your plan on the Plans page — it keeps working until the end of the month you paid for.
+- The website is in beta testing, and your ideas shape it: suggest an improvement right from the sign-in page.
+- On the website, the review card now stays put while the page loads, and the reminder about your mistakes sits below it.
+- Word cards are calmer: a tip on how a word sounds is now a quiet line under it instead of a yellow warning.
+- Words you played in “Word snake” no longer disappear: open the list under the game to see them all, listen to them and save the ones you like.
+- You can now scroll the page while playing “Word snake”: a quick swipe scrolls, and a finger held on a letter for a moment builds the word.
+- Settings → Card layout now shows a sample card fully opened: flip a switch and see right away what it adds — it saves by itself, and every switch now works for words from the language you're learning too.
+- Snap a photo of a page or a menu on the website: the useful words light up with their translations, and one tap saves the ones you like.
+- On a computer, the side menu now stands out from the page, so it is easier to find your way around.
+- On the website, the ✨ button on an expression card now sits in the top right corner, right where you find it on your other cards.
+- Hints in “Word snake” now truly help: the letters you got right stay, every press opens one more, and a skipped word shows its answer and moves on by itself.
+- “Word snake” now writes the word you build the way it is really written: “das Haus” with its capital letter, “Straße” with its ß.
+- New in Learning: kids mode — hand your phone to a little one from the age of 4, and they learn English on their own: letters, numbers, more than a hundred words and short sentences, with bright pictures, a funny monster and a sticker after every lesson. Choose the age: little ones listen and tap, those who can read also spell words.

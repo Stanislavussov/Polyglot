@@ -10,9 +10,10 @@
     "apps/web": {
       "entry": ["src/pages/**/*.astro"],
       "project": ["src/**/*.{astro,ts,vue}", "scripts/**/*.ts"],
+      // @tesseract.js-data: scripts/copy-ocr.ts resolves them by the names in src/lib/ocr-files.ts.
       // playwright: the visual audit (scripts/visual-audit) uses the environment's pre-installed copy, whose
       // browser a second version from the lockfile would not find.
-      "ignoreDependencies": ["flag-icons", "playwright"]
+      "ignoreDependencies": ["flag-icons", "playwright", "@tesseract.js-data/.+"]
     },
     "apps/extension": {
       "entry": ["src/{background,card,connect,popup}.ts"],
@@ -70,7 +71,7 @@
   // anyway: drizzle.config.ts sits outside every workspace's `project` globs, so
   // knip's output is byte-identical with it off.
   "drizzle": false,
-  "ignoreBinaries": ["dot"],
+  "ignoreBinaries": ["ffmpeg", "dot"],
   "rules": {
     "exports": "off",
     "types": "off"

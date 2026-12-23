@@ -1,7 +1,6 @@
-import type { FriendRepository } from "../../ports/friend.repository.js";
 import type { SharedWord, SharedWordRepository, WordMeaning, WordToShare } from "../../ports/shared-word.repository.js";
 import type { UserRepository } from "../../ports/user.repository.js";
-import { type Friend, listFriends } from "../friends/service.js";
+import { type Friend, type FriendsDeps, findFriend } from "../friends/service.js";
 import { isEmojiOnly } from "../translate-flow/validate-input.js";
 import { type SaveReadyEntryDeps, saveReadyEntry } from "../vocabulary/save-ready-entry.js";
 import { dictionaryWordFor, meaningsFor, missingLanguages, type ReaderLanguages } from "./for-learner.js";
@@ -12,9 +11,6 @@ export const MAX_WORDS_SENT_PER_DAY = 100;
 export const HISTORY_PAGE = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-interface FriendsDeps {
-  friendRepository: FriendRepository;
-}
 interface ConversationDeps extends FriendsDeps {
   sharedWordRepository: SharedWordRepository;
   userRepository: Pick<UserRepository, "getSettings">;
@@ -53,12 +49,6 @@ export async function readerLanguages(
 ): Promise<ReaderLanguages> {
   const settings = await users.getSettings(userId);
   return { nativeLang: settings?.nativeLang ?? "en", learningLangs: settings?.learningLangs ?? [] };
-}
-
-/** Null when the two are not friends (any more): their history stays closed until they are again. */
-export async function findFriend(deps: FriendsDeps, userId: number, friendId: number): Promise<Friend | null> {
-  const friends = await listFriends(deps.friendRepository, userId);
-  return friends.find((friend) => friend.id === friendId && friend.state === "friend") ?? null;
 }
 
 function seenBy(userId: number, reader: ReaderLanguages, word: SharedWord): HistoryWord {

@@ -277,12 +277,12 @@ describe("handleTranslateText — context enrichment", () => {
     const inputArg = vi.mocked(translateWithContext).mock.calls[0]![0];
     expect(inputArg.outputConfig).toEqual({
       includeExamples: true,
-      includeSynonyms: false,
+      includeSynonyms: true,
       includeAlternatives: false,
-      includeEquivalentNote: false,
+      includeEquivalentNote: true,
       includeUsageNote: true,
       includeConnotationWarning: true,
-      includeNativeSynonyms: false,
+      includeNativeSynonyms: true,
     });
   });
 

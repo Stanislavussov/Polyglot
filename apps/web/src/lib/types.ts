@@ -6,16 +6,19 @@ export interface Me {
   plan: string;
   onboarded: boolean;
   interfaceLang: string;
-  /** What the shell may offer this learner. `talk`: live conversation and "My mistakes" (testers only while tested). */
-  features: { progress: boolean; talk: boolean };
   /** Null until onboarding is done. */
   profile: LearnerProfile | null;
+  /** Whether friends may see how this learner is doing. */
+  showsProgress: boolean;
   /** People who wait for this learner's yes to be friends. */
   friendRequests: number;
   /** Words friends sent that this learner has not seen. */
   newWords: number;
   /** Shared dictionaries that wait for this learner's yes. */
   dictionaryInvites: number;
+  /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only);
+   * `kids`: kids mode (testers and the admin). */
+  features: { progress: boolean; talk: boolean; liveTalk: boolean; kids: boolean };
   /** Personal access about to end, for someone the bot could not tell; null once closed. */
   accessEnding: AccessEnding | null;
 }
@@ -29,6 +32,12 @@ export interface LearnerProfile {
 export interface Friend extends LearnerProfile {
   id: number;
   state: "friend" | "incoming" | "outgoing";
+}
+
+/** A friend up close; `progress` is null unless they chose to show it. */
+export interface FriendCard {
+  dictionaries: { id: number; name: string; icon: string | null }[];
+  progress: { words: number; mature: number; activeDays: number } | null;
 }
 
 export interface FriendInList extends Friend {
@@ -182,6 +191,8 @@ export interface PlanInfo {
     features: string[];
     periodEnd: string | null;
     trial: boolean;
+    /** The card is charged again at `periodEnd`; false = switched off, null = nothing to switch. */
+    renews: boolean | null;
   };
   /** Opened for this learner on top of the plan. */
   personal: { features: string[]; expiresAt: string | null }[];
@@ -434,7 +445,8 @@ export type LearnPageName =
   | "lesson"
   | "mistakes"
   | "snake"
-  | "feed";
+  | "feed"
+  | "kids";
 export type PageName =
   | "translate"
   | "dictionary"
@@ -552,4 +564,11 @@ export interface TranslateAnswer {
   addLanguage?: string;
   once?: boolean;
   sense?: string;
+}
+
+/** The words worth learning on a photo; `text` is exactly as printed there. */
+export interface PhotoWordsResult {
+  sourceLang: string;
+  words: { text: string; translation: string }[];
+  canSave: boolean;
 }

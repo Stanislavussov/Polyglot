@@ -2,7 +2,7 @@ import type { FriendRepository } from "../../ports/friend.repository.js";
 import type { LearnerProfile } from "../../ports/learner-profile.repository.js";
 import type { SharedDictionaryRepository } from "../../ports/shared-dictionary.repository.js";
 import type { VocabularyDictionaryRepository } from "../../ports/vocabulary-dictionary.repository.js";
-import { findFriend } from "../shared-words/service.js";
+import { findFriend } from "../friends/service.js";
 import { acceptDictionaryName, MAX_DICTIONARY_NAME_LENGTH } from "../vocabulary/dictionary-name.js";
 
 /** The admin included, and invited people too. */

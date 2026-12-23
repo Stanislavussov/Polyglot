@@ -1,6 +1,6 @@
 {
-  "id": "b83b8dbf-8238-4f25-b138-2acd3f43ed38",
-  "prevId": "73473a43-a2f5-4879-ae86-5864ef62da42",
+  "id": "42523767-71ac-4654-bfef-97bfe9bc2e84",
+  "prevId": "20b4a14a-7ceb-4e27-bd1a-846c54041a40",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1771,6 +1771,13 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true
+        },
+        "shows_progress": {
+          "name": "shows_progress",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "updated_at": {
           "name": "updated_at",
@@ -4090,6 +4097,547 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.shared_dictionaries": {
+      "name": "shared_dictionaries",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.shared_dictionary_people": {
+      "name": "shared_dictionary_people",
+      "schema": "",
+      "columns": {
+        "shared_id": {
+          "name": "shared_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dictionary_id": {
+          "name": "dictionary_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "joined_at": {
+          "name": "joined_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "shared_dictionary_people_user_idx": {
+          "name": "shared_dictionary_people_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "shared_dictionary_people_shared_id_shared_dictionaries_id_fk": {
+          "name": "shared_dictionary_people_shared_id_shared_dictionaries_id_fk",
+          "tableFrom": "shared_dictionary_people",
+          "tableTo": "shared_dictionaries",
+          "columnsFrom": [
+            "shared_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "shared_dictionary_people_user_id_users_id_fk": {
+          "name": "shared_dictionary_people_user_id_users_id_fk",
+          "tableFrom": "shared_dictionary_people",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "shared_dictionary_people_dictionary_id_vocabulary_dictionaries_id_fk": {
+          "name": "shared_dictionary_people_dictionary_id_vocabulary_dictionaries_id_fk",
+          "tableFrom": "shared_dictionary_people",
+          "tableTo": "vocabulary_dictionaries",
+          "columnsFrom": [
+            "dictionary_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "shared_dictionary_people_shared_id_user_id_pk": {
+          "name": "shared_dictionary_people_shared_id_user_id_pk",
+          "columns": [
+            "shared_id",
+            "user_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "shared_dictionary_people_dictionary_id_unique": {
+          "name": "shared_dictionary_people_dictionary_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "dictionary_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.shared_dictionary_word_entries": {
+      "name": "shared_dictionary_word_entries",
+      "schema": "",
+      "columns": {
+        "word_id": {
+          "name": "word_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entry_id": {
+          "name": "entry_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "shared_dictionary_word_entries_entry_idx": {
+          "name": "shared_dictionary_word_entries_entry_idx",
+          "columns": [
+            {
+              "expression": "entry_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "shared_dictionary_word_entries_user_idx": {
+          "name": "shared_dictionary_word_entries_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "shared_dictionary_word_entries_word_id_shared_dictionary_words_id_fk": {
+          "name": "shared_dictionary_word_entries_word_id_shared_dictionary_words_id_fk",
+          "tableFrom": "shared_dictionary_word_entries",
+          "tableTo": "shared_dictionary_words",
+          "columnsFrom": [
+            "word_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "shared_dictionary_word_entries_user_id_users_id_fk": {
+          "name": "shared_dictionary_word_entries_user_id_users_id_fk",
+          "tableFrom": "shared_dictionary_word_entries",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "shared_dictionary_word_entries_entry_id_vocabulary_entries_id_fk": {
+          "name": "shared_dictionary_word_entries_entry_id_vocabulary_entries_id_fk",
+          "tableFrom": "shared_dictionary_word_entries",
+          "tableTo": "vocabulary_entries",
+          "columnsFrom": [
+            "entry_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "shared_dictionary_word_entries_word_id_user_id_pk": {
+          "name": "shared_dictionary_word_entries_word_id_user_id_pk",
+          "columns": [
+            "word_id",
+            "user_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.shared_dictionary_words": {
+      "name": "shared_dictionary_words",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "shared_id": {
+          "name": "shared_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "original": {
+          "name": "original",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_lang": {
+          "name": "source_lang",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "input_type": {
+          "name": "input_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emoji": {
+          "name": "emoji",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "translations": {
+          "name": "translations",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "shared_dictionary_words_word_idx": {
+          "name": "shared_dictionary_words_word_idx",
+          "columns": [
+            {
+              "expression": "shared_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "source_lang",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "original",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "shared_dictionary_words_shared_id_shared_dictionaries_id_fk": {
+          "name": "shared_dictionary_words_shared_id_shared_dictionaries_id_fk",
+          "tableFrom": "shared_dictionary_words",
+          "tableTo": "shared_dictionaries",
+          "columnsFrom": [
+            "shared_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.shared_words": {
+      "name": "shared_words",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "sender_id": {
+          "name": "sender_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "receiver_id": {
+          "name": "receiver_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "original": {
+          "name": "original",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_lang": {
+          "name": "source_lang",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "input_type": {
+          "name": "input_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "emoji": {
+          "name": "emoji",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "translations": {
+          "name": "translations",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reaction": {
+          "name": "reaction",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "saved_entry_id": {
+          "name": "saved_entry_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seen_at": {
+          "name": "seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "shared_words_pair_idx": {
+          "name": "shared_words_pair_idx",
+          "columns": [
+            {
+              "expression": "sender_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "receiver_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "shared_words_unseen_idx": {
+          "name": "shared_words_unseen_idx",
+          "columns": [
+            {
+              "expression": "receiver_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"shared_words\".\"seen_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "shared_words_saved_entry_idx": {
+          "name": "shared_words_saved_entry_idx",
+          "columns": [
+            {
+              "expression": "saved_entry_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "shared_words_sender_id_users_id_fk": {
+          "name": "shared_words_sender_id_users_id_fk",
+          "tableFrom": "shared_words",
+          "tableTo": "users",
+          "columnsFrom": [
+            "sender_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "shared_words_receiver_id_users_id_fk": {
+          "name": "shared_words_receiver_id_users_id_fk",
+          "tableFrom": "shared_words",
+          "tableTo": "users",
+          "columnsFrom": [
+            "receiver_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "shared_words_saved_entry_id_vocabulary_entries_id_fk": {
+          "name": "shared_words_saved_entry_id_vocabulary_entries_id_fk",
+          "tableFrom": "shared_words",
+          "tableTo": "vocabulary_entries",
+          "columnsFrom": [
+            "saved_entry_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.subscriptions": {
       "name": "subscriptions",
       "schema": "",
@@ -4137,6 +4685,12 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true
+        },
+        "renewal_canceled_at": {
+          "name": "renewal_canceled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",

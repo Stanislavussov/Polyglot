@@ -43,17 +43,17 @@ export interface UserTranslationTemplate {
 }
 
 /**
- * System default template — the translation itself, three example sentences,
- * and connotation warnings. Everything else stays off until the user turns it
- * on in /template, so an untouched card is cheap and readable.
+ * System default template. Idiom notes and warnings cost no space on an ordinary
+ * word: they appear only when there is something to say. Alternatives stay off
+ * because next to synonyms they read as the same list twice.
  */
 export const DEFAULT_TEMPLATE: UserTranslationTemplate = {
   name: "Default",
   fields: {
-    synonyms: false,
+    synonyms: true,
     examples: true,
     alternatives: false,
-    equivalentNote: false,
+    equivalentNote: true,
     connotationWarning: true,
   },
 };

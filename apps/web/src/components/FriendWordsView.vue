@@ -2,7 +2,13 @@
   <!-- One friend: every word the two sent each other, oldest on top as in any chat, and the button for the next one. -->
   <section class="flex flex-1 flex-col">
     <BackLink href="/friends/" :label="t('web.friends.title')" />
-    <h1 class="page-title mt-2 break-words">{{ friend?.nickname ?? t("web.friends.title") }}</h1>
+    <div class="mt-2 flex items-center gap-3">
+      <!-- Here too: a friend who sent nothing yet has no monster below. -->
+      <button v-if="friend" type="button" class="state-layer shrink-0 rounded-full bg-surface p-1.5" :aria-label="friend.nickname" aria-haspopup="dialog" @click="meeting = true">
+        <MonsterFigure :monster="friend.monster" class="size-9" />
+      </button>
+      <h1 class="page-title min-w-0 break-words">{{ friend?.nickname ?? t("web.friends.title") }}</h1>
+    </div>
 
     <div v-if="problem" class="card mt-6">
       <p role="alert" class="text-base">{{ t(problem) }}</p>
@@ -25,6 +31,7 @@
             :saving="savingId === word.id"
             @react="(reaction) => react(word, reaction)"
             @save="save(word)"
+            @meet="meeting = true"
           />
         </template>
       </ol>
@@ -35,6 +42,7 @@
         </button>
       </div>
       <SendWordSheet :open="choosing" :friend-id="friend.id" @close="choosing = false" @sent="added" />
+      <FriendSheet :open="meeting" :friend="friend" @close="meeting = false" />
     </template>
   </section>
 </template>
@@ -49,6 +57,8 @@ import { loadMe, me } from "../lib/me-store";
 import { toast } from "../lib/toast";
 import type { Friend, HistoryWord } from "../lib/types";
 import BackLink from "./BackLink.vue";
+import FriendSheet from "./FriendSheet.vue";
+import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SendWordSheet from "./SendWordSheet.vue";
 import SharedWordBubble from "./SharedWordBubble.vue";
@@ -62,6 +72,7 @@ const more = ref(false);
 const problem = ref<string | null>(null);
 const loadingEarlier = ref(false);
 const choosing = ref(false);
+const meeting = ref(false);
 const savingId = ref<number | null>(null);
 const myself = computed(() => me.value?.profile ?? null);
 

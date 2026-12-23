@@ -36,6 +36,8 @@ export const AI_CALL_WEIGHTS = {
   // The extension's quick translation has an allowance of its own, counted by rows. Zero credits:
   // otherwise an evening of reading would use up the month's normal translations.
   quickLookup: 0,
+  // Words from a photo: an allowance of its own, as above.
+  photoWords: 0,
 } as const;
 
 export type AiCallType = keyof typeof AI_CALL_WEIGHTS;

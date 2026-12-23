@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo|photo-words)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -207,12 +207,12 @@ module.exports = {
     },
     {
       name: "core-friends-allowlist",
-      comment: "friends may import only learner-profile (what counts as the same nickname)",
+      comment: "friends may import learner-profile (what counts as the same nickname) and srs (which words count as learned)",
       severity: "error",
       from: { path: "^packages/core/src/modules/friends/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(friends|learner-profile)/",
+        pathNot: "^packages/core/src/modules/(friends|learner-profile|srs)/",
       },
     },
     {
@@ -229,12 +229,12 @@ module.exports = {
     },
     {
       name: "core-shared-dictionaries-allowlist",
-      comment: "shared-dictionaries hands words out as shared-words does and keeps them through vocabulary",
+      comment: "shared-dictionaries invites friends, hands words out as shared-words does and keeps them through vocabulary",
       severity: "error",
       from: { path: "^packages/core/src/modules/shared-dictionaries/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(shared-dictionaries|shared-words|vocabulary)/",
+        pathNot: "^packages/core/src/modules/(shared-dictionaries|friends|shared-words|vocabulary)/",
       },
     },
     {
@@ -340,6 +340,16 @@ module.exports = {
         path: "^packages/core/src/modules/",
         pathNot:
           "^packages/core/src/modules/(quick-lookup|translate-flow|language-detect|entitlements|input-analysis|i18n|rate-limit)/",
+      },
+    },
+    {
+      name: "core-photo-words-allowlist",
+      comment: "photo-words picks words from a photo: it needs language names from i18n and meters through entitlements",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/photo-words/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(photo-words|entitlements|i18n|rate-limit)/",
       },
     },
     {

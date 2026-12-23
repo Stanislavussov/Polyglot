@@ -53,16 +53,16 @@ importers:
     dependencies:
       '@astrojs/node':
         specifier: ^11.1.6
-        version: 11.1.6(astro@7.3.5(@types/node@25.5.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))
+        version: 11.1.6(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))
       '@astrojs/vue':
         specifier: ^7.0.3
-        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
+        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
       '@polyglot/admin-contracts':
         specifier: workspace:*
         version: link:../../packages/admin-contracts
       astro:
         specifier: ^7.3.5
-        version: 7.3.5(@types/node@25.5.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
+        version: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
       autoprefixer:
         specifier: ^10.6.1
         version: 10.6.1(postcss@8.5.28)
@@ -217,10 +217,10 @@ importers:
     dependencies:
       '@astrojs/vue':
         specifier: ^7.0.3
-        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
+        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
       astro:
         specifier: ^7.3.5
-        version: 7.3.5(@types/node@25.5.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
+        version: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
       autoprefixer:
         specifier: ^10.6.1
         version: 10.6.1(postcss@8.5.28)
@@ -282,13 +282,13 @@ importers:
     dependencies:
       '@astrojs/vue':
         specifier: ^7.0.3
-        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
+        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
       '@polyglot/core':
         specifier: workspace:*
         version: link:../../packages/core
       astro:
         specifier: ^7.3.5
-        version: 7.3.5(@types/node@25.5.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
+        version: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
       autoprefixer:
         specifier: ^10.6.1
         version: 10.6.1(postcss@8.5.28)
@@ -310,6 +310,43 @@ importers:
       vue:
         specifier: ^3.5.17
         version: 3.5.35(typescript@5.9.3)
+    devDependencies:
+      '@tesseract.js-data/ces':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/deu':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/eng':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/fra':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/ita':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/kaz':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/pol':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/por':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/rus':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/spa':
+        specifier: ^1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/ukr':
+        specifier: ^1.0.0
+        version: 1.0.0
+      tesseract.js:
+        specifier: 7.0.0
+        version: 7.0.0
 
   apps/web-api:
     dependencies:
@@ -2270,6 +2307,39 @@ packages:
     peerDependencies:
       vue: ^2.7.0 || ^3.0.0
 
+  '@tesseract.js-data/ces@1.0.0':
+    resolution: {integrity: sha512-mXnVy8WoG/ImbrpN5oggaBBMSrHQH+hKbgkbPQeVY6MChIDDZT1H+e2I4eiAvl+fypfIbiqpIcodGex03PXvfw==}
+
+  '@tesseract.js-data/deu@1.0.0':
+    resolution: {integrity: sha512-3ter1p2gFAiCd5CMC+PodZ9YY2UDomkKj+ytlKeeZqOUmhLx1SDnYPf5zog0g5MBbxYveW+8omI3PUflqHfZ4Q==}
+
+  '@tesseract.js-data/eng@1.0.0':
+    resolution: {integrity: sha512-mbTumm6KQPUHyzTPQaF3ObXYnx0SqqfV2nabqFVQBwD6Kl7PhGSLSzOlfFTWy0P3BjghaSKA2W9GB19Jk+ZcTg==}
+
+  '@tesseract.js-data/fra@1.0.0':
+    resolution: {integrity: sha512-pp58gMaoyidoBBLd5y5rnf0WW0Y1994QrGqZrYatITqIU/AReUJMykD+YY3JDgvnmgz7uAx1UmhjjuyEmV8JEA==}
+
+  '@tesseract.js-data/ita@1.0.0':
+    resolution: {integrity: sha512-Sx19NVYve5VAxEBDL6CWTX+evlvzV+iAS5ejJywcHVsmir/C9Tzw2fExoh97QFc06t48tYZA8VrMobsBzMAEhA==}
+
+  '@tesseract.js-data/kaz@1.0.0':
+    resolution: {integrity: sha512-9p8k1UV/CyoDN2XQ34JCmW9o/sYqlITJwlmDtoiu3SJv/PycXBuuqrRVFFvd1TDFPwjEMKb+Pu0lFeaT5bt/lQ==}
+
+  '@tesseract.js-data/pol@1.0.0':
+    resolution: {integrity: sha512-e9naSi/5kIXIMsymriFMUXJ2XWxRY/09qU9pkmEN28nAeMyF70EYkn4G3iHoB2oF/HNhZpy8lCIe1/I2L/BqKA==}
+
+  '@tesseract.js-data/por@1.0.0':
+    resolution: {integrity: sha512-sQ7GqYUgKaMmV0vNujYoXLlXUp2e5RGGkJxQ3L59kUOaupIugLJeb1dqhrfgyb71XQw7ltdSuXdQIoaoS/rpsQ==}
+
+  '@tesseract.js-data/rus@1.0.0':
+    resolution: {integrity: sha512-GVOaLultru90gsuVGjXyPCKsg4SMeExnqSnzb8Gb+9zZ0F4wbA6bgWu/metQlcmU7OwTnYVd4UdSH9D4yBMZEA==}
+
+  '@tesseract.js-data/spa@1.0.0':
+    resolution: {integrity: sha512-9Ln+QKq/TNu4Hy4aOp5b4nXo9U0C6IqJMzNDpAJZe/fNtz6jXG9G/hQgR/Irxj+RGf0M7Xy1MNx1yl4wQUIfeg==}
+
+  '@tesseract.js-data/ukr@1.0.0':
+    resolution: {integrity: sha512-W/i5g9xbyBHJxklEb0mU2iLENBzU9CgXk1LVg82aQ95IaRwNFjY1z5y0vMcydEHQLx/TeawGrHiqlWoyXWCDzA==}
+
   '@tybys/wasm-util@0.10.4':
     resolution: {integrity: sha512-W3c4gRigFS0T/Ma4qIYF3GDAc5AQdHb1yL5znJT1Zv1YaD9Kitx656wBjvr19qbiosmZT8lWDM5BEMynUqX65A==}
 
@@ -2637,6 +2707,9 @@ packages:
 
   birpc@4.2.0:
     resolution: {integrity: sha512-KxgKcZPfrtzJDDALHPguGpGJUrzdgpymyiQQgzFjWreHMOpWrnFNVREr5J48x2DBh8ZVioscrV1SBkDipGiX+Q==}
+
+  bmp-js@0.1.0:
+    resolution: {integrity: sha512-vHdS19CnY3hwiNdkaqk93DvjVLfbEcI8mys4UjuWrlX1haDmroo8o4xCzh4wD6DGV6HxRCyauwhHRqMTfERtjw==}
 
   bn.js@4.12.3:
     resolution: {integrity: sha512-fGTi3gxV/23FTYdAoUtLYp6qySe2KE3teyZitipKNRuVYcBkoP/bB3guXN/XVKUe9mxCHXnc9C4ocyz8OmgN0g==}
@@ -3354,6 +3427,9 @@ packages:
     resolution: {integrity: sha512-vK9P5/iUfdl95AI+JVyUuIcVtd4ofvtrOr3HNtM2yxC9bnMbEdp3x01OhQNnjb8IJYi38VlTE3mBXwcfvywuSw==}
     engines: {node: '>= 14'}
 
+  idb-keyval@6.3.0:
+    resolution: {integrity: sha512-um+2dgAWmYsu615EXpWVwSmapJhON0G43t3Ka/EVaohzPQXSMqKEqeDK/oIW3Ow+BXaF2PvSc+oBTFp793A5Ow==}
+
   ignore@7.0.5:
     resolution: {integrity: sha512-Hs59xBNfUIunMFgWAbGX5cq6893IbWg4KnrjbYwX3tx0ztorVgTDA6B2sxf8ejHJ4wz8BqGUMYlnzNBer5NvGg==}
     engines: {node: '>= 4'}
@@ -3430,6 +3506,9 @@ packages:
   is-plain-obj@4.1.0:
     resolution: {integrity: sha512-+Pgi+vMuUNkJyExiMBt5IlFoMyKnr5zhJ4Uspz58WOhBF5QoIZkFyNHIbBAtHwzVAgk5RtndVNsDRN61/mmDqg==}
     engines: {node: '>=12'}
+
+  is-url@1.2.4:
+    resolution: {integrity: sha512-ITvGim8FhRiYe4IQ5uHSkj7pVaPDrCTkNd3yq3cV7iZAcJdHTUMPMEHcqSOy9xZ9qFenQCvi+2wjH9a1nXqHww==}
 
   is-wsl@3.1.1:
     resolution: {integrity: sha512-e6rvdUCiQCAuumZslxRJWR/Doq4VpPR82kqclvcS0efgt430SlGIk05vdCN58+VrzgtIcfNODjozVielycD4Sw==}
@@ -3813,6 +3892,10 @@ packages:
     resolution: {integrity: sha512-++Zlftm0kVLPmzC06t6epuWmcRMDbI4z5P3NNX979WA/k23+NtSOynEGzsVfZwguKw2mi5umVgnBlJQMwRz4Pg==}
     engines: {node: '>=20'}
 
+  opencollective-postinstall@2.0.3:
+    resolution: {integrity: sha512-8AV/sCtuzUeTo8gQK5qDZzARrulB3egtLzFgteqB2tcT4Mw7B8Kt7JcDHmltjz6FOAHsvTevk70gZEbhM4ZS9Q==}
+    hasBin: true
+
   oxc-parser@0.150.0:
     resolution: {integrity: sha512-zwajKw1GUa57IOdafIS7/yOObGF2NihwIfZfs5yJTRprMSkiwhWOc/k+n8bwnUPbHr2/XsjfBO8KyTPaW3VpWg==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -4018,6 +4101,9 @@ packages:
   rechoir@0.8.0:
     resolution: {integrity: sha512-/vxpCXddiX8NGfGO/mTafwjq4aFa/71pvamip0++IQk3zG8cbCj0fifNPrjjF1XMXUne91jL9OoxmdykoEtifQ==}
     engines: {node: '>= 10.13.0'}
+
+  regenerator-runtime@0.13.11:
+    resolution: {integrity: sha512-kY1AZVr2Ra+t+piVaJ4gxaFaReZVH40AKNo7UCX6W+dEwBo/2oZJzqfuN1qLq1oL45o56cPaTXELwrTh8Fpggg==}
 
   regex-recursion@6.0.2:
     resolution: {integrity: sha512-0YCaSCq2VRIebiaUviZNs0cBz1kg5kVS2UKUfNIx8YVs1cN3AV7NTctO5FOKBA+UT2BPJIWZauYHPqJODG50cg==}
@@ -4269,6 +4355,12 @@ packages:
 
   tdigest@0.1.2:
     resolution: {integrity: sha512-+G0LLgjjo9BZX2MfdvPfH+MKLCrxlXSYec5DaPYP1fe6Iyhf0/fSmJ0bFiZ1F8BT6cGXl2LpltQptzjXKWEkKA==}
+
+  tesseract.js-core@7.0.0:
+    resolution: {integrity: sha512-WnNH518NzmbSq9zgTPeoF8c+xmilS8rFIl1YKbk/ptuuc7p6cLNELNuPAzcmsYw450ca6bLa8j3t0VAtq435Vw==}
+
+  tesseract.js@7.0.0:
+    resolution: {integrity: sha512-exPBkd+z+wM1BuMkx/Bjv43OeLBxhL5kKWsz/9JY+DXcXdiBjiAch0V49QR3oAJqCaL5qURE0vx9Eo+G5YE7mA==}
 
   test-exclude@7.0.2:
     resolution: {integrity: sha512-u9E6A+ZDYdp7a4WnarkXPZOx8Ilz46+kby6p1yZ8zsGTz9gYa6FIS7lj2oezzNKmtdyyJNNmmXDppga5GB7kSw==}
@@ -4683,6 +4775,9 @@ packages:
     resolution: {integrity: sha512-3hu+tD8YzSLGuFYtPRb48vdhKMi0KQV5sn+uWr8+7dMEq/2G/dtLrdDinkLjqq5TIbIBjYJ4Ax/n3YiaW7QM8A==}
     engines: {node: 20 || >=22}
 
+  wasm-feature-detect@1.10.1:
+    resolution: {integrity: sha512-+wz9+WpMKgQ7H1tm41nJbFwAvwX4DqY0jNY8Blw5Qe6hHg1yhCJ+AqU0R4lgX7p3pyo8irYIl1+mMNoBwSj2Zg==}
+
   watskeburt@5.0.3:
     resolution: {integrity: sha512-g9CXukMjazlJJVQ3OHzXsnG25KFYgSgKMIyoJrD8ggr0DbS9UNF7OzIqWmmKKBMedkxj3T01uqEaGnn+y7QhMA==}
     engines: {node: ^20.12||^22.13||>=24.0}
@@ -4747,6 +4842,9 @@ packages:
   youtube-transcript@1.3.1:
     resolution: {integrity: sha512-NDCjwad113TGybbYF51y9Z4tcwzBHUZWQdF9veULNca18L+FdDbHHtTHIr69WVa3bB90l67S8kN0HtL2JO9fhg==}
     engines: {node: '>=18.0.0'}
+
+  zlibjs@0.3.1:
+    resolution: {integrity: sha512-+J9RrgTKOmlxFSDHo0pI1xM6BLVUv+o0ZT9ANtCxGkjIVCCUdx9alUF8Gm+dGLKbkkkidWIHFDZHDMpfITt4+w==}
 
   zod@4.3.6:
     resolution: {integrity: sha512-rftlrkhHZOcjDwkGlnUtZZkvaPHCsDATp4pGpuOOMDaTdDDXF91wuVDJoWoPsKX/3YPQ5fHuF3STjcYyKr+Qhg==}
@@ -4853,10 +4951,10 @@ snapshots:
       github-slugger: 2.0.0
       satteri: 0.10.5
 
-  '@astrojs/node@11.1.6(astro@7.3.5(@types/node@25.5.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))':
+  '@astrojs/node@11.1.6(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.11.0
-      astro: 7.3.5(@types/node@25.5.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
+      astro: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
       send: 1.2.1
       server-destroy: 1.0.1
     transitivePeerDependencies:
@@ -4873,12 +4971,12 @@ snapshots:
       is-docker: 4.0.0
       package-manager-detector: 1.8.0
 
-  '@astrojs/vue@7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)':
+  '@astrojs/vue@7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)':
     dependencies:
       '@vitejs/plugin-vue': 6.0.9(vite@8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))(vue@3.5.35(typescript@5.9.3))
       '@vitejs/plugin-vue-jsx': 5.1.6(vite@8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))(vue@3.5.35(typescript@5.9.3))
       '@vue/compiler-sfc': 3.5.35
-      astro: 7.3.5(@types/node@25.5.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
+      astro: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
       vite: 8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
       vite-plugin-vue-devtools: 8.2.1(vite@8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))(vue@3.5.35(typescript@5.9.3))
       vue: 3.5.35(typescript@5.9.3)
@@ -4898,12 +4996,12 @@ snapshots:
       - tsx
       - yaml
 
-  '@astrojs/vue@7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)':
+  '@astrojs/vue@7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)':
     dependencies:
       '@vitejs/plugin-vue': 6.0.9(vite@8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(vue@3.5.35(typescript@5.9.3))
       '@vitejs/plugin-vue-jsx': 5.1.6(vite@8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(vue@3.5.35(typescript@5.9.3))
       '@vue/compiler-sfc': 3.5.35
-      astro: 7.3.5(@types/node@25.5.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
+      astro: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
       vite: 8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
       vite-plugin-vue-devtools: 8.2.1(vite@8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(vue@3.5.35(typescript@5.9.3))
       vue: 3.5.35(typescript@5.9.3)
@@ -6156,6 +6254,28 @@ snapshots:
       '@tanstack/virtual-core': 3.17.0
       vue: 3.5.35(typescript@5.9.3)
 
+  '@tesseract.js-data/ces@1.0.0': {}
+
+  '@tesseract.js-data/deu@1.0.0': {}
+
+  '@tesseract.js-data/eng@1.0.0': {}
+
+  '@tesseract.js-data/fra@1.0.0': {}
+
+  '@tesseract.js-data/ita@1.0.0': {}
+
+  '@tesseract.js-data/kaz@1.0.0': {}
+
+  '@tesseract.js-data/pol@1.0.0': {}
+
+  '@tesseract.js-data/por@1.0.0': {}
+
+  '@tesseract.js-data/rus@1.0.0': {}
+
+  '@tesseract.js-data/spa@1.0.0': {}
+
+  '@tesseract.js-data/ukr@1.0.0': {}
+
   '@tybys/wasm-util@0.10.4':
     dependencies:
       tslib: 2.8.1
@@ -6555,7 +6675,7 @@ snapshots:
       estree-walker: 3.0.3
       js-tokens: 10.0.0
 
-  astro@7.3.5(@types/node@25.5.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1):
+  astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.5.1
       '@astrojs/internal-helpers': 0.11.0
@@ -6603,7 +6723,7 @@ snapshots:
       tinyglobby: 0.2.17
       ultrahtml: 1.6.0
       unifont: 0.7.5
-      unstorage: 1.17.5
+      unstorage: 1.17.5(idb-keyval@6.3.0)
       verkit: 0.4.1
       vite: 8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
       vitefu: 1.1.3(vite@8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))
@@ -6644,7 +6764,7 @@ snapshots:
       - uploadthing
       - yaml
 
-  astro@7.3.5(@types/node@25.5.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1):
+  astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.5.1
       '@astrojs/internal-helpers': 0.11.0
@@ -6692,7 +6812,7 @@ snapshots:
       tinyglobby: 0.2.17
       ultrahtml: 1.6.0
       unifont: 0.7.5
-      unstorage: 1.17.5
+      unstorage: 1.17.5(idb-keyval@6.3.0)
       verkit: 0.4.1
       vite: 8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
       vitefu: 1.1.3(vite@8.3.1(@types/node@25.5.0)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))
@@ -6768,6 +6888,8 @@ snapshots:
   birpc@2.9.0: {}
 
   birpc@4.2.0: {}
+
+  bmp-js@0.1.0: {}
 
   bn.js@4.12.3: {}
 
@@ -7502,6 +7624,8 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  idb-keyval@6.3.0: {}
+
   ignore@7.0.5: {}
 
   inherits@2.0.4: {}
@@ -7550,6 +7674,8 @@ snapshots:
   is-path-inside@4.0.0: {}
 
   is-plain-obj@4.1.0: {}
+
+  is-url@1.2.4: {}
 
   is-wsl@3.1.1:
     dependencies:
@@ -7899,6 +8025,8 @@ snapshots:
       powershell-utils: 0.2.1
       wsl-utils: 1.0.0
 
+  opencollective-postinstall@2.0.3: {}
+
   oxc-parser@0.150.0:
     dependencies:
       '@oxc-project/types': 0.150.0
@@ -8104,6 +8232,8 @@ snapshots:
   rechoir@0.8.0:
     dependencies:
       resolve: 1.22.11
+
+  regenerator-runtime@0.13.11: {}
 
   regex-recursion@6.0.2:
     dependencies:
@@ -8468,6 +8598,22 @@ snapshots:
     dependencies:
       bintrees: 1.0.2
 
+  tesseract.js-core@7.0.0: {}
+
+  tesseract.js@7.0.0:
+    dependencies:
+      bmp-js: 0.1.0
+      idb-keyval: 6.3.0
+      is-url: 1.2.4
+      node-fetch: 2.7.0
+      opencollective-postinstall: 2.0.3
+      regenerator-runtime: 0.13.11
+      tesseract.js-core: 7.0.0
+      wasm-feature-detect: 1.10.1
+      zlibjs: 0.3.1
+    transitivePeerDependencies:
+      - encoding
+
   test-exclude@7.0.2:
     dependencies:
       '@istanbuljs/schema': 0.1.3
@@ -8612,7 +8758,7 @@ snapshots:
       pathe: 2.0.3
       picomatch: 4.0.7
 
-  unstorage@1.17.5:
+  unstorage@1.17.5(idb-keyval@6.3.0):
     dependencies:
       anymatch: 3.1.3
       chokidar: 5.0.0
@@ -8622,6 +8768,8 @@ snapshots:
       node-fetch-native: 1.6.7
       ofetch: 1.5.1
       ufo: 1.6.4
+    optionalDependencies:
+      idb-keyval: 6.3.0
 
   update-browserslist-db@1.3.3(browserslist@4.29.1):
     dependencies:
@@ -8885,6 +9033,8 @@ snapshots:
 
   walk-up-path@4.0.0: {}
 
+  wasm-feature-detect@1.10.1: {}
+
   watskeburt@5.0.3: {}
 
   web-push@3.6.7:
@@ -8943,6 +9093,8 @@ snapshots:
   yocto-queue@1.2.2: {}
 
   youtube-transcript@1.3.1: {}
+
+  zlibjs@0.3.1: {}
 
   zod@4.3.6: {}
 

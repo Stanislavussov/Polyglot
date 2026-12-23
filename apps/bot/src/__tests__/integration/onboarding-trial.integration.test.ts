@@ -159,7 +159,7 @@ describe("onboarding reverse trial (integration)", () => {
 
     // Assert — the gate let it through: the context prompt, not a price list.
     expect(texts(harness)).toContain(t("clarifyTranslationPrompt", "en"));
-    expect(texts(harness).some((text) => text.includes("$5"))).toBe(false);
+    expect(texts(harness).some((text) => text.includes("€5"))).toBe(false);
 
     // Act — park the period end in this test's own window and sweep it.
     await subscriptionRepository.extend(granted!.id, PARKED_END);
@@ -190,7 +190,7 @@ describe("onboarding reverse trial (integration)", () => {
     await tap(harness, id, freeCardId, `tr:clarifypost:${freeCardId}`);
 
     // Assert — the upgrade screen with real prices, and no context prompt.
-    expect(texts(harness).some((text) => text.includes("$5"))).toBe(true);
+    expect(texts(harness).some((text) => text.includes("€5"))).toBe(true);
     expect(texts(harness)).not.toContain(t("clarifyTranslationPrompt", "en"));
   });
 

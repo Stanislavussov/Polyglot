@@ -86,9 +86,10 @@ export function decoyTiles(
 ): SnakeToken[] {
   const own = new Set(answer.filter((t) => t.type === "tile").map((t) => t.value.toLowerCase()));
   const source = languageCode === "en" ? [...ENGLISH_PARTICLES, ...pool] : pool;
-  const candidates = [...new Set(source)].filter(
-    (w) => !own.has(w.toLowerCase()) && Array.from(w).length <= MAX_DECOY_LETTERS,
-  );
+  // "Die" and "die" from two phrases are one word: side by side they would only confuse.
+  const candidates = [...new Map(source.map((w) => [w.toLowerCase(), w])).entries()]
+    .filter(([key, w]) => !own.has(key) && Array.from(w).length <= MAX_DECOY_LETTERS)
+    .map(([, w]) => w);
   return shuffled(candidates, rng)
     .slice(0, count)
     .map((value) => ({ type: "tile", value }));

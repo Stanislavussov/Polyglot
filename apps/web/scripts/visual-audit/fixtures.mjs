@@ -118,11 +118,12 @@ export function fixtures(long, ui = "en") {
     { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345 },
   ];
   const plans = [
-    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: ["Translate", "Dictionary"], current: true, buyable: false },
+    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: ["Translate", "Dictionary"], current: false, buyable: false },
+    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["mentor"], current: true, buyable: false },
     {
       name: "pro",
       label: long ? "Professional Unlimited Plus" : "Pro",
-      priceUsdCents: 499,
+      priceUsdCents: 1050,
       translationLimit: null,
       video: true,
       features: long ? ["Unlimited translations in every language", "Mentor chat", W.sentence, "Voice"] : ["Unlimited", "Mentor", "Voice"],
@@ -204,13 +205,14 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, features: { progress: true, talk: true }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null, accessEnding: { features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], uses: long ? 1234 : 14, expiresAt: "2027-02-21T00:00:00Z", planLabel: "Plus" } },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, showsProgress: true, features: { progress: true, talk: true, liveTalk: true, kids: true }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null, accessEnding: { features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], uses: long ? 1234 : 14, expiresAt: "2027-02-21T00:00:00Z", planLabel: "Plus" } },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /dictionaries/2/people": {
       admin: true,
       people: ["admin", "member", "invited"].map((role, i) => ({ id: i + 20, role, nickname: long ? "W".repeat(20) : ["Bagel", "Brave Crab", "Bodrý Krab"][i], monster: BUILT_MONSTER })),
     },
+    "GET /friends/3": { dictionaries: [{ id: 2, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳" }, { id: 3, name: "Travel", icon: null }], progress: { words: long ? 12480 : 120, mature: long ? 10240 : 35, activeDays: 14 } },
     "GET /friends/3/words": {
       friend: { id: 3, state: "friend", nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } },
       more: true,
@@ -247,9 +249,11 @@ export function fixtures(long, ui = "en") {
     },
     "GET /extensions": { items: [{ id: 1, browser: "Chrome", createdAt: "2026-12-01T10:00:00Z", lastUsedAt: "2026-12-20T10:00:00Z" }] },
     "GET /settings/card": { synonyms: true, example: true, hint: false },
-    "GET /template": { fields: { synonyms: true, examples: true, alternatives: true, equivalentNote: false, connotationWarning: true }, custom: false },
+    "GET /template": { fields: { synonyms: true, examples: true, alternatives: false, equivalentNote: true, connotationWarning: true }, custom: long },
+    "POST /template/preview": { ...card, translations: [card.translations[0]] },
+    "POST /plan/renewal": { renews: long },
     "GET /plan": {
-      current: { name: "free", label: "Free", translationLimit: 30, features: ["Translate"], periodEnd: "2027-01-01T00:00:00Z", trial: long },
+      current: { name: "plus", label: "Plus", translationLimit: null, features: ["mentor"], periodEnd: "2027-01-01T00:00:00Z", trial: false, renews: !long },
       personal: [{ features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], expiresAt: "2027-02-21T00:00:00Z" }, ...(long ? [{ features: ["voiceInput"], expiresAt: null }] : [])],
       plans,
       checkout: true,
@@ -260,6 +264,9 @@ export function fixtures(long, ui = "en") {
     "GET /dictionary/1": entry,
     "GET /loader/translate": { emoji: ["🤔"], stages: [["Thinking…"]] },
     "POST /translate": card,
+    "POST /photo/words": { sourceLang: "de", canSave: true, words: [{ text: "Schweinebraten", translation: long ? W.tr : "жаркое" }, { text: "Forelle", translation: "форель" }, { text: "Blattsalat", translation: "салат" }] },
+    "POST /photo/lookup": { text: "Knödeln", sourceLang: "de", translation: "кнедлики" },
+    "POST /photo/save": { entryId: 1 },
     "POST /translate/etymology": { etymology: W.sentence },
     "GET /mistakes/due": { dueCount: long ? 1234 : 3, resolveStreak: 3, items: [mistake] },
     "GET /mistakes": {

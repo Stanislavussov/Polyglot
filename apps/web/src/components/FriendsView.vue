@@ -85,6 +85,14 @@
       </div>
     </template>
 
+    <div v-if="me?.features.progress" class="card mt-4">
+      <label class="flex min-h-11 cursor-pointer items-center gap-3 text-base font-medium">
+        <input type="checkbox" role="switch" class="switch" :checked="me.showsProgress" :disabled="switching" aria-describedby="shows-progress-hint" @change="showProgress(!me.showsProgress)" />
+        {{ t("web.friends.showProgress") }}
+      </label>
+      <p id="shows-progress-hint" class="mt-1 text-sm text-ink-muted">{{ t("web.friends.showProgressHint") }}</p>
+    </div>
+
     <InviteSheet :open="inviting" @close="inviting = false" />
   </section>
 </template>
@@ -122,6 +130,7 @@ const nickname = ref("");
 const answer = ref<{ text: string; bad: boolean } | null>(null);
 const busy = ref(false);
 const inviting = ref(false);
+const switching = ref(false);
 const field = ref<HTMLInputElement | null>(null);
 const friendsTitle = ref<HTMLElement | null>(null);
 
@@ -177,6 +186,22 @@ async function change(request: () => Promise<{ items: FriendInList[] }>): Promis
     return false;
   } finally {
     busy.value = false;
+  }
+}
+
+async function showProgress(shown: boolean): Promise<void> {
+  if (!me.value) return;
+  const before = me.value.showsProgress;
+  // The switch has moved under the finger already; the state follows it, or takes it back.
+  me.value = { ...me.value, showsProgress: shown };
+  switching.value = true;
+  try {
+    await api.showProgress(shown);
+  } catch {
+    me.value = { ...me.value, showsProgress: before };
+    toast(t("web.common.error"));
+  } finally {
+    switching.value = false;
   }
 }
 

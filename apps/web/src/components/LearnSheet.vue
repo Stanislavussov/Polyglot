@@ -48,16 +48,16 @@ import { t } from "../lib/i18n";
 import { featuredModes, learnModes } from "../lib/learn-modes";
 import { isPlainClick } from "../lib/navigation";
 import type { PageName } from "../lib/types";
-import { useTalkFeature } from "../lib/use-talk-feature";
+import { useLearnFeatures } from "../lib/use-learn-features";
 import BottomSheet from "./BottomSheet.vue";
 import ShapeIcon from "./ShapeIcon.vue";
 
 defineProps<{ open: boolean; page: PageName }>();
 const emit = defineEmits<{ close: []; navigate: [page: PageName] }>();
 
-const talk = useTalkFeature();
-const featured = computed(() => featuredModes(learnModes(talk.value)));
-const groups = computed(() => learnModes(talk.value, { withoutFeatured: true }));
+const features = useLearnFeatures();
+const featured = computed(() => featuredModes(learnModes(features.value)));
+const groups = computed(() => learnModes(features.value, { withoutFeatured: true }));
 
 function onClick(event: MouseEvent, target: PageName): void {
   if (!isPlainClick(event)) return;

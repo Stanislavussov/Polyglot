@@ -1,6 +1,11 @@
 /** Shared dictionaries on the web: invite, join, everybody adds, the admin manages; real routes, real database. */
 import { getLang, userRepository, vocabularyRepository } from "@polyglot/adapter-db";
-import type { DictionaryInvitation, DictionaryPeople } from "@polyglot/core";
+import {
+  DEFAULT_MOTIVATION_CONFIG,
+  type DictionaryInvitation,
+  type DictionaryPeople,
+  type FriendCard,
+} from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
@@ -60,7 +65,10 @@ const originals = (words: Listed["items"]) => words.map((word) => word.original)
 
 /** Ann's "Kitchen" with one word, joined by Bob, who learns German and no Czech, and by Cyril, who learns Czech. */
 async function kitchen() {
-  const web = await createWebHarness({ ai: deterministicTranslateAi() });
+  const web = await createWebHarness({
+    ai: deterministicTranslateAi(),
+    settings: { getMotivationConfig: async () => ({ ...DEFAULT_MOTIVATION_CONFIG, enabled: true }) },
+  });
   const [ann, bob, cyril] = [await signIn(web, ["cs"]), await signIn(web, ["de"]), await signIn(web, ["cs"])];
   await befriend(ann, bob);
   await befriend(ann, cyril);
@@ -185,5 +193,29 @@ describe("shared dictionaries", () => {
     await bob.call("POST", answer, { accept: false });
     expect(await bob.invitations()).toEqual([]);
     expect((await bob.call("POST", answer, { accept: true })).status).toBe(404);
+  });
+
+  it("shows a friend the dictionaries they share, and the progress only of someone who chose to show it", async () => {
+    const { ann, bob, cyril, annsId, join } = await kitchen();
+    const card = (person: Person, friend: Person) => person.call<FriendCard>("GET", `/api/friends/${friend.userId}`);
+    // Invited is not joined yet.
+    await ann.call("POST", `/api/dictionaries/${annsId}/people`, { friendId: cyril.userId });
+    expect((await card(ann, cyril)).body).toMatchObject({ dictionaries: [], progress: null });
+
+    const bobsId = await join(bob);
+    expect((await card(ann, bob)).body.dictionaries).toMatchObject([{ id: annsId, name: "Kitchen" }]);
+    expect((await card(bob, ann)).body).toMatchObject({ dictionaries: [{ id: bobsId }], progress: null });
+
+    expect((await ann.call("PUT", "/api/profile/shows-progress", { shown: true })).status).toBe(200);
+    expect((await ann.call("GET", "/api/me")).body).toMatchObject({ showsProgress: true });
+    expect((await card(bob, ann)).body.progress).toMatchObject({ words: 1, mature: 0 });
+    await ann.call("PUT", "/api/profile/shows-progress", { shown: false });
+    expect((await card(bob, ann)).body.progress).toBeNull();
+
+    // Bob and Cyril are not friends, and an ended friendship closes the card.
+    await ann.call("PUT", "/api/profile/shows-progress", { shown: true });
+    expect((await card(bob, cyril)).status).toBe(404);
+    await bob.call("DELETE", `/api/friends/${ann.userId}`);
+    expect((await card(bob, ann)).status).toBe(404);
   });
 });

@@ -324,24 +324,24 @@ describe("i18n — t()", () => {
     expect(t("templateFieldSynonyms", "en")).toBe("Synonyms");
     expect(t("templateFieldExamples", "en")).toBe("Examples (3 sentences)");
     expect(t("templateFieldAlternatives", "en")).toBe("Alternative translations");
-    expect(t("templateFieldEquivalentNote", "en")).toBe("Expression type notes");
-    expect(t("templateFieldConnotationWarning", "en")).toBe("Connotation warnings");
+    expect(t("templateFieldEquivalentNote", "en")).toBe("Idiom notes");
+    expect(t("templateFieldConnotationWarning", "en")).toBe("Usage warnings");
   });
 
   it("returns template field labels in Russian", () => {
     expect(t("templateFieldSynonyms", "ru")).toBe("Синонимы");
     expect(t("templateFieldExamples", "ru")).toBe("Примеры (3 предложения)");
     expect(t("templateFieldAlternatives", "ru")).toBe("Альтернативные переводы");
-    expect(t("templateFieldEquivalentNote", "ru")).toBe("Тип выражения");
-    expect(t("templateFieldConnotationWarning", "ru")).toBe("Предупреждения о коннотации");
+    expect(t("templateFieldEquivalentNote", "ru")).toBe("Пояснения к идиомам");
+    expect(t("templateFieldConnotationWarning", "ru")).toBe("Предупреждения об употреблении");
   });
 
   it("returns template field labels in Czech", () => {
     expect(t("templateFieldSynonyms", "cs")).toBe("Synonyma");
     expect(t("templateFieldExamples", "cs")).toBe("Příklady (3 věty)");
     expect(t("templateFieldAlternatives", "cs")).toBe("Alternativní překlady");
-    expect(t("templateFieldEquivalentNote", "cs")).toBe("Typ výrazu");
-    expect(t("templateFieldConnotationWarning", "cs")).toBe("Upozornění na konotaci");
+    expect(t("templateFieldEquivalentNote", "cs")).toBe("Poznámky k idiomům");
+    expect(t("templateFieldConnotationWarning", "cs")).toBe("Upozornění na užití");
   });
 
   it("returns templatePreviewHeader in all locales", () => {

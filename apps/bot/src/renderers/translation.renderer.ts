@@ -80,6 +80,7 @@ function isReverseLearningTranslation(output: TranslateOutput, nativeLang: strin
 function renderSourceUsageBlock(
   output: TranslateOutput,
   nativeLang: string | undefined,
+  lang: SupportedLang,
   fields?: TemplateFields,
 ): string[] {
   const usage = output.sourceUsage;
@@ -95,6 +96,7 @@ function renderSourceUsageBlock(
   lines.push(headwordLine(headword, { emoji: output.emoji, sourceLang: output.sourceLang, synonyms }));
 
   const nativeTranslation = nativeLang ? output.translations[nativeLang] : undefined;
+  const ownNotes: string[] = [];
 
   // With a native translation the explanation is supplementary prose and folds
   // below the examples; without one it IS the answer, so it stays visible — but a
@@ -106,7 +108,11 @@ function renderSourceUsageBlock(
     lines.push("");
     const showNativeSyns = fields?.synonyms !== false && nativeTranslation.synonyms.length > 0;
     const nativeSyns = showNativeSyns ? nativeTranslation.synonyms.map((s) => s.text) : [];
-    lines.push(answerLine(nativeLang, nativeTranslation.text, nativeSyns));
+    lines.push(
+      answerLine(nativeLang, nativeTranslation.text, nativeSyns),
+      ...alternativeLines(nativeTranslation, fields),
+    );
+    ownNotes.push(...toggledNotes(nativeTranslation, lang, fields));
 
     if (usage.explanation) {
       details.push(meaningLine(usage.explanation));
@@ -122,6 +128,7 @@ function renderSourceUsageBlock(
     lines.push(first!);
     details.unshift(...rest);
   }
+  details.push(...ownNotes);
   lines.push(...expandableSection(details));
 
   return lines;
@@ -163,7 +170,7 @@ export function renderTranslation(
     lines.push("");
   }
   const hideSourceText = isReverseLearningTranslation(output, nativeLang);
-  const sourceUsageLines = hideSourceText ? renderSourceUsageBlock(output, nativeLang, templateFields) : [];
+  const sourceUsageLines = hideSourceText ? renderSourceUsageBlock(output, nativeLang, lang, templateFields) : [];
 
   const showNativeSyns = !hideSourceText && templateFields?.synonyms !== false && output.nativeSynonyms.length > 0;
   const nativeSyns = showNativeSyns ? output.nativeSynonyms.map((s) => s.text) : [];
@@ -209,6 +216,26 @@ function renderEtymologySection(etymology: string, lang: SupportedLang): string 
   return `<b>${esc(t("etymologySection", lang))}</b>\n${esc(etymology)}`;
 }
 
+function alternativeLines(lt: LanguageTranslation, fields?: TemplateFields): string[] {
+  if (fields?.alternatives === false) return [];
+  return (lt.alternatives ?? []).map((alt) => {
+    const synonyms = alt.synonyms.map((s) => esc(s.text)).join(", ");
+    return `   ∙ ${esc(alt.text)}${synonyms ? ` — ${synonyms}` : ""}`;
+  });
+}
+
+/** The idiom note and the usage warning — the prose a template can switch off. */
+function toggledNotes(lt: LanguageTranslation, lang: SupportedLang, fields?: TemplateFields): string[] {
+  const notes: string[] = [];
+  if (fields?.equivalentNote !== false && lt.equivalentNote) {
+    notes.push(meaningLine(lt.equivalentNote));
+  }
+  if (fields?.connotationWarning !== false && lt.connotationWarning) {
+    notes.push(t("connotationWarning", lang, { warning: esc(lt.connotationWarning) }));
+  }
+  return notes;
+}
+
 /** Render a single language translation block */
 function renderLangBlock(code: string, lt: LanguageTranslation, lang: SupportedLang, fields?: TemplateFields): string {
   const lines: string[] = [];
@@ -219,13 +246,7 @@ function renderLangBlock(code: string, lt: LanguageTranslation, lang: SupportedL
 
   lines.push(answerLine(code, lt.text, synInline));
 
-  // Alternatives: omit when fields?.alternatives === false
-  if (fields?.alternatives !== false && lt.alternatives && lt.alternatives.length > 0) {
-    for (const alt of lt.alternatives) {
-      const altSyns = alt.synonyms.map((s) => esc(s.text)).join(", ");
-      lines.push(`   ∙ ${esc(alt.text)}${altSyns ? ` — ${altSyns}` : ""}`);
-    }
-  }
+  lines.push(...alternativeLines(lt, fields));
 
   // One example stays under the word; the rest fold with the prose. Template
   // gating happens before the fold, so a template that disables everything in
@@ -239,9 +260,7 @@ function renderLangBlock(code: string, lt: LanguageTranslation, lang: SupportedL
   if (lt.usageNote) {
     details.push(meaningLine(lt.usageNote));
   }
-  if (fields?.connotationWarning !== false && lt.connotationWarning) {
-    details.push(t("connotationWarning", lang, { warning: esc(lt.connotationWarning) }));
-  }
+  details.push(...toggledNotes(lt, lang, fields));
   lines.push(...expandableSection(details));
 
   return lines.join("\n");

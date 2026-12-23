@@ -25,6 +25,18 @@ export const learnerProfileRepository: LearnerProfileRepository = {
     await getDb().insert(learnerProfiles).values({ userId, nickname, nicknameKey, monster }).onConflictDoNothing();
   },
 
+  async showsProgress(userId) {
+    const rows = await getDb()
+      .select({ shown: learnerProfiles.showsProgress })
+      .from(learnerProfiles)
+      .where(eq(learnerProfiles.userId, userId));
+    return rows[0]?.shown ?? false;
+  },
+
+  async setShowsProgress(userId, shown) {
+    await getDb().update(learnerProfiles).set({ showsProgress: shown }).where(eq(learnerProfiles.userId, userId));
+  },
+
   async save(userId, { nickname, nicknameKey, monster }) {
     const values = { nickname, nicknameKey, monster, updatedAt: new Date() };
     try {

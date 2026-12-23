@@ -7,6 +7,13 @@ export interface SharedDictionaryPerson extends LearnerProfile {
   dictionaryId: number | null;
 }
 
+export interface CommonDictionary {
+  /** The learner's own dictionary, as they call it. */
+  id: number;
+  name: string;
+  icon: string | null;
+}
+
 export interface DictionaryInvitation {
   sharedId: number;
   /** As the admin's dictionary is called now. */
@@ -29,6 +36,8 @@ export interface SharedDictionaryRepository {
   findByDictionary(dictionaryId: number): Promise<number | null>;
   /** Which of the learner's own dictionaries are shared. */
   dictionariesOf(userId: number): Promise<Set<number>>;
+  /** The learner's dictionaries that the other person has joined too. */
+  inCommon(userId: number, otherId: number): Promise<CommonDictionary[]>;
   /** Makes the learner's dictionary the first of a shared one; called again, it returns the same one. */
   start(userId: number, dictionaryId: number): Promise<number>;
   /** Members in the order they joined, then the invited; people whose account is switched off are left out. */

@@ -7,6 +7,7 @@ import type {
   RenewalResult,
 } from "../../ports/payment.port.js";
 import type { PaymentRepository } from "../../ports/payment.repository.js";
+import type { Subscription } from "../../ports/subscription.repository.js";
 import type { SubscriptionPlan } from "../../ports/user.repository.js";
 import { addOneMonth, type GrantDeps, grantPaidPeriod } from "./grant.js";
 
@@ -48,8 +49,24 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
   const now = deps.now ?? (() => new Date());
   const provider = deps.provider;
 
+  /** Whether the card will be charged again; `null` when this subscription has no renewal to switch. */
+  function renewalOf(sub: Pick<Subscription, "provider" | "renewalCanceledAt"> | null): boolean | null {
+    if (!provider.renews || sub?.provider !== provider.name) return null;
+    return sub.renewalCanceledAt === null;
+  }
+
   return {
     provider: provider.name,
+    renewalOf,
+
+    /** The customer's own switch; `false` when they have no renewal to switch. */
+    async setRenewal(userId: number, on: boolean): Promise<boolean> {
+      const active = await deps.subscriptions.findActiveByUser(userId);
+      if (!active || renewalOf(active) === null) return false;
+      await deps.subscriptions.setRenewalCanceledAt(active.id, on ? null : now());
+      logEvent("subscription.renewal_switched", { userId, subscriptionId: active.id, on });
+      return true;
+    },
 
     async start(input: StartCheckoutInput): Promise<StartCheckoutResult> {
       const price = await deps.priceOf(input.plan);

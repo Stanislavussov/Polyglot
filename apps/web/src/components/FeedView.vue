@@ -20,11 +20,18 @@
 
     <template v-else-if="phase === 'intro'">
       <div class="card space-y-5">
-        <div class="h-28"><FeedMonster mood="open" /></div>
-        <div class="space-y-1">
+        <!-- Side by side: with the monster on a row of its own the Play button fell under the dock. -->
+        <div class="flex items-center gap-4">
+          <div class="h-20 shrink-0"><FeedMonster mood="open" /></div>
+          <h2 class="min-w-0 text-2xl font-semibold">
+            {{ t("web.feed.level", { level }) }}
+            <span v-if="stars > 0" class="flex items-center gap-1 text-base text-ink-muted" role="img" :aria-label="t('web.feed.stars', { count: stars })"><Star class="earned size-5" aria-hidden="true" />{{ stars }}</span>
+          </h2>
+        </div>
+        <div class="space-y-2">
           <p class="text-base">{{ t("web.feed.intro") }}</p>
+          <p v-if="game" class="text-base">{{ t("web.feed.goal", { count: game.goal }) }}</p>
           <p class="text-sm text-ink-muted [@media(hover:none)]:hidden">{{ t("web.feed.keys") }}</p>
-          <p v-if="best > 0" class="text-sm text-ink-muted">{{ t("web.feed.best", { score: best }) }}</p>
         </div>
         <FeedLanguages :model-value="language" @update:model-value="pickLanguage" />
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
@@ -48,12 +55,17 @@
       </div>
     </template>
 
-    <div v-else-if="view && game" ref="table" class="playing card scroll-mt-16 space-y-3 md:scroll-mt-4">
-      <div class="flex min-h-9 items-center justify-between gap-3">
-        <p class="flex shrink-0 gap-1" role="img" :aria-label="t('web.feed.lives', { count: game.lives })">
+    <!-- touchstart stops here, or a swipe over the cover pulls the phone menu open. -->
+    <div v-else-if="view && game" ref="table" class="playing card scroll-mt-16 space-y-3 md:scroll-mt-4" @touchstart.stop.passive>
+      <div class="status flex min-h-11 items-center gap-3">
+        <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.leave')" :title="t('web.feed.leave')" @click="open"><X class="size-5" aria-hidden="true" /></button>
+        <div class="fullness min-w-0 flex-1">
+          <p class="flex justify-between gap-2 text-sm text-ink-muted"><span class="truncate">{{ t("web.feed.level", { level: game.level }) }}</span><span class="shrink-0">{{ t("web.feed.eaten", { fed: eaten, goal: game.goal }) }}</span></p>
+          <div class="mt-1 h-2 overflow-hidden rounded-full bg-line" aria-hidden="true"><div class="h-full rounded-full bg-hue-green transition-[width]" :style="{ width: `${(eaten / game.goal) * 100}%` }" /></div>
+        </div>
+        <p class="flex shrink-0 gap-0.5" role="img" :aria-label="t('web.feed.lives', { count: game.lives })">
           <Heart v-for="n in FEED_LIVES" :key="n" :class="['size-5', n <= game.lives ? 'fill-current text-hue-red' : 'text-control-line']" aria-hidden="true" />
         </p>
-        <p class="min-w-0 flex-1 text-right text-sm text-ink-muted">{{ t("web.snake.score", { score: game.score }) }}</p>
         <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.pause')" :title="t('web.feed.pause')" :disabled="view.tone !== 'play'" @click="pause"><Pause class="size-4" aria-hidden="true" /></button>
       </div>
       <!-- The language stands in the order itself: apart from it, it was missed and a word in another language was fed. -->
@@ -63,7 +75,7 @@
         <span :key="view.index" :class="['block break-words font-semibold', clueSize]">{{ view.item.clue }}</span>
       </h2>
       <div class="stage-slot relative max-sm:-mx-2">
-        <FeedStage :view="view" :label="`${t('web.feed.wants')}: ${view.item.clue}, ${languageName(view.item.lang)}`" :seconds="seconds" :streak="game.streak" :paused="paused" :calm="calm" @play="play" />
+        <FeedStage :view="view" :label="`${t('web.feed.wants')}: ${view.item.clue}, ${languageName(view.item.lang)}`" :seconds="seconds" :fullness="eaten / game.goal" :paused="paused" :calm="calm" @play="play" />
         <div v-if="paused" class="absolute inset-0 grid place-content-center gap-4 rounded-2xl bg-surface-muted text-center">
           <p class="text-2xl font-semibold">{{ t("web.feed.paused") }}</p>
           <button ref="resumeButton" type="button" class="btn-primary" @click="resume">{{ t("web.feed.resume") }}</button>
@@ -77,11 +89,22 @@
     </div>
 
     <div v-else-if="phase === 'done' && game" class="card space-y-4">
-      <h2 ref="doneTitle" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.snake.done") }}</h2>
-      <p class="text-base text-ink-muted">{{ t("web.feed.doneText", { fed, total: played.length, score: game.score }) }} {{ t("web.feed.best", { score: best }) }}</p>
+      <div class="flex items-center gap-4">
+        <div class="h-24 shrink-0"><FeedMonster :mood="won ? 'smile' : 'yuck'" /></div>
+        <div class="min-w-0 space-y-1">
+          <h2 ref="doneTitle" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t(won ? "web.feed.won" : "web.feed.lost") }}</h2>
+          <p v-if="won" class="flex gap-1" role="img" :aria-label="t('web.feed.stars', { count: feedStars(game) })">
+            <Star v-for="n in FEED_LIVES" :key="n" :class="['size-7', n <= feedStars(game) ? 'earned' : 'text-control-line']" aria-hidden="true" />
+          </p>
+        </div>
+      </div>
+      <p class="text-base text-ink-muted">
+        {{ won ? t("web.feed.wonText", { level: game.level }) : t("web.feed.lostText", { fed: eaten, goal: game.goal }) }}
+        <template v-if="reviewed > 0">{{ t("web.feed.reviewed", { count: reviewed }) }}</template>
+      </p>
       <FeedLanguages :model-value="language" @update:model-value="pickLanguage" />
       <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn-primary max-sm:w-full" @click="playAgain">{{ t("web.snake.again") }}</button>
+        <button type="button" class="btn-primary max-sm:w-full" @click="playAgain">{{ won ? t("web.feed.nextLevel", { level }) : t("web.feed.retry") }}</button>
         <button v-if="unsaved.length > 0" type="button" class="btn-secondary max-sm:w-full" :disabled="savingWord" @click="saveAll">{{ t("web.feed.saveAll") }}</button>
       </div>
       <p role="status" :class="['text-sm', { 'text-danger': allFailed, 'sr-only': !allMessage }]">{{ allMessage }}</p>
@@ -91,8 +114,8 @@
 </template>
 
 <script setup lang="ts">
-import { FEED_LIVES, type FeedItem } from "@polyglot/core/word-feed";
-import { Heart, Pause } from "lucide-vue-next";
+import { FEED_LIVES, type FeedItem, feedEaten, feedStars, feedWon } from "@polyglot/core/word-feed";
+import { Heart, Pause, Star, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { languageName } from "../lib/settings-store";
@@ -108,12 +131,12 @@ import MonsterLoader from "./MonsterLoader.vue";
 const {
   again,
   audio,
-  best,
   calm,
   fresh,
   game,
   goOn,
   language,
+  level,
   open,
   paused,
   phase,
@@ -128,6 +151,7 @@ const {
   savingWord,
   seconds,
   send,
+  stars,
   start,
   unsaved,
   view,
@@ -142,7 +166,10 @@ const wordFailed = ref(false);
 const allFailed = ref(false);
 const allSaved = ref(false);
 
-const fed = computed(() => played.value.filter(({ result }) => result === "fed").length);
+const eaten = computed(() => (game.value ? feedEaten(game.value) : 0));
+const won = computed(() => game.value !== null && feedWon(game.value));
+/** Due words named right: these the game has moved on in the learner's own review. */
+const reviewed = computed(() => played.value.filter(({ item, result }) => result === "fed" && item.due).length);
 const listProps = computed(() => ({
   audio: audio.value,
   stateOf: saveState,
@@ -258,24 +285,49 @@ onBeforeUnmount(() => document.removeEventListener("visibilitychange", onHidden)
 </script>
 
 <style scoped>
-/* A phone on its side has no height left between the header and the dock, so there the game covers both:
-   what the monster wants on the left, the stage on the right. */
-@media (max-height: 480px) and (orientation: landscape) {
+/* The outline carries the contrast a yellow star lacks on white. */
+.earned {
+  fill: var(--color-candy-yellow);
+  color: var(--color-hue-yellow);
+}
+/* On a phone the game covers the screen, header and dock included: a falling sweet needs the height, and a page that
+   scrolls under the finger spoils every throw. */
+@media (max-width: 767px), ((max-height: 480px) and (orientation: landscape)) {
   .playing {
     position: fixed;
     inset: 0;
     z-index: 50;
     /* The page's vertical rhythm (space-y) would push the cover down. */
     margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0;
+    padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    touch-action: none;
+  }
+  .playing > .stage-slot {
+    flex: 1;
+    min-height: 0;
+  }
+}
+/* On its side: what the monster wants on the left, the stage on the right. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .playing {
     display: grid;
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 5fr);
     column-gap: 1rem;
-    border-radius: 0;
-    padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   }
   .playing > .stage-slot {
     grid-area: 1 / 2 / -1 / 3;
     margin: 0;
+  }
+  .status {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .fullness {
+    order: 1;
+    flex-basis: 100%;
   }
 }
 </style>

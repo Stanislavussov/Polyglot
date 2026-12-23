@@ -1,5 +1,6 @@
 import { readMonster, type SharedDictionaryRepository } from "@polyglot/core";
 import { and, asc, count, eq, inArray, isNotNull, isNull, notExists, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "../connection.js";
 import {
   learnerProfiles,
@@ -35,6 +36,20 @@ export const sharedDictionaryRepository: SharedDictionaryRepository = {
   async dictionariesOf(userId) {
     const rows = await getDb().select({ id: people.dictionaryId }).from(people).where(eq(people.userId, userId));
     return new Set(rows.flatMap(({ id }) => id ?? []));
+  },
+
+  async inCommon(userId, otherId) {
+    const other = alias(people, "other");
+    return getDb()
+      .select({ id: vocabularyDictionaries.id, name: vocabularyDictionaries.name, icon: vocabularyDictionaries.icon })
+      .from(people)
+      .innerJoin(
+        other,
+        and(eq(other.sharedId, people.sharedId), eq(other.userId, otherId), isNotNull(other.dictionaryId)),
+      )
+      .innerJoin(vocabularyDictionaries, eq(vocabularyDictionaries.id, people.dictionaryId))
+      .where(eq(people.userId, userId))
+      .orderBy(asc(vocabularyDictionaries.name));
   },
 
   async start(userId, dictionaryId) {

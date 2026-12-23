@@ -1,5 +1,6 @@
 <template>
-  <section>
+  <!-- One card to read: a little narrower than the page, so its lines stay easy to follow on a wide screen. -->
+  <section class="max-w-4xl">
     <h1 class="page-title">{{ t("web.review.title") }}</h1>
     <!-- Kept from the start when one dictionary was asked for, so the card below does not move. -->
     <p v-if="dictionaryId" class="mt-1 min-h-7 break-words text-xl text-ink-muted">
@@ -13,7 +14,6 @@
         <span class="min-w-0 break-words">{{ t("web.review.stageUp", { word: lastStageUp.word, stage: t(`web.progress.stage.${lastStageUp.stage}`) }) }}</span>
       </p>
     </div>
-    <MistakesDueBanner />
 
     <div v-if="removed" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-muted px-4 py-3 text-sm" role="status">
       <span class="min-w-0 text-ink-muted">{{ t("web.dictionary.removed", { word: removed.word }) }}</span>
@@ -101,14 +101,14 @@
         </div>
         <SynonymList :synonyms="card.front.synonyms" />
         <p v-if="card.front.hint" class="flex items-start gap-2 text-base italic text-ink-muted"><Lightbulb class="mt-1 size-4 shrink-0" aria-hidden="true" />{{ card.front.hint }}</p>
-        <p v-if="card.front.example" class="border-l-4 border-line pl-3 text-base font-medium">{{ card.front.example }}</p>
+        <p v-if="card.front.example" class="border-l-2 border-line pl-3 text-base font-medium">{{ card.front.example }}</p>
       </header>
 
       <p v-if="notice" role="status" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
 
       <template v-if="revealed">
-        <!-- The answer comes first, so the learner checks themselves before rating. -->
-        <TranslationBlock v-for="translation in split.answer" :key="translation.lang" :translation="translation">
+        <!-- Rating sits right under the answer's word: below its synonyms and examples it fell off the screen. -->
+        <TranslationBlock v-for="(translation, index) in split.answer" :key="translation.lang" :translation="translation">
           <template #speak>
             <SpeakButton
               v-if="speaks(translation.lang)"
@@ -119,23 +119,13 @@
               @notice="showNotice"
             />
           </template>
+          <template v-if="index === 0" #underWord>
+            <ReviewRating class="mt-4" :ratings="ratings" :busy="busy" @rate="rate" />
+          </template>
         </TranslationBlock>
 
-        <div class="space-y-3 rounded-2xl bg-primary-soft p-4 text-center">
-          <p class="text-base font-semibold text-primary-soft-fg">{{ t("web.review.how") }}</p>
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <button
-              v-for="rating in ratings"
-              :key="rating.value"
-              type="button"
-              :class="rating.value === 'again' ? 'btn-secondary !text-danger' : 'btn-secondary'"
-              :disabled="busy"
-              @click="rate(rating.value)"
-            >
-              {{ t(rating.label) }}
-            </button>
-          </div>
-        </div>
+        <!-- A card saved without translations still has to be rated, or the deck would stop on it. -->
+        <ReviewRating v-if="split.answer.length === 0" :ratings="ratings" :busy="busy" @rate="rate" />
 
         <NativeMeaningBlock :meaning="card.detail.nativeMeaning" :usage="card.detail.sourceUsage" />
         <WordEtymology :explore="explore" />
@@ -169,6 +159,8 @@
         </button>
       </div>
     </article>
+    <!-- Under the card and after it: the count arrives on its own, and above the card it pushed the word down. -->
+    <MistakesDueBanner v-if="state" />
   </section>
 </template>
 
@@ -189,6 +181,7 @@ import type { CardFrontFields, Rating, ReviewState, WordStage } from "../lib/typ
 import MistakesDueBanner from "./MistakesDueBanner.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import NativeMeaningBlock from "./NativeMeaningBlock.vue";
+import ReviewRating from "./ReviewRating.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";
 import WordExploreMenu from "./WordExploreMenu.vue";

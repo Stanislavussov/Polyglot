@@ -66,6 +66,7 @@ import {
   createMomentumService,
   createProgressService,
   MATURE_INTERVAL_DAYS,
+  PLAN_CURRENCY,
   SettingsService,
   withReviewRecording,
   withScheduleSignal,
@@ -104,7 +105,7 @@ export function createWebServices(): WebServices {
         // The catalog's price is what the page shows, so it is what the card is charged.
         priceOf: async (plan) => {
           const cents = (await settings.getPlanLimits()).find((row) => row.name === plan)?.priceUsdCents;
-          return cents ? { amountMinor: cents, currency: "USD" } : null;
+          return cents ? { amountMinor: cents, currency: PLAN_CURRENCY } : null;
         },
       })
     : undefined;

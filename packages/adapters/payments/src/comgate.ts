@@ -84,6 +84,7 @@ export function createComgateProvider(config: ComgateConfig): HostedPaymentProvi
 
   return {
     name: COMGATE_PROVIDER,
+    renews: config.recurring,
     fetchCharge,
 
     async createCheckout(request: HostedCheckoutRequest): Promise<HostedCheckout> {

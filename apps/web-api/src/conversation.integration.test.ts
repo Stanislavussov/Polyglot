@@ -2,7 +2,7 @@
  * Live conversation on the web (Task 90), through the real routes against Postgres:
  * - the feature is role-only: a learner on any plan is refused before the AI is called, and
  *   `/api/me` hides the entry point;
- * - a tester starts a call: the tutor's opening is streamed as text + voice and stored;
+ * - the admin starts a call: the tutor's opening is streamed as text + voice and stored;
  * - a finished turn streams heard → mistakes → voice, and the mistake is stored against the turn;
  * - an unfinished turn waits without calling the tutor, and the continuation merges into it,
  *   shown at once as heard, then again with a mis-heard word repaired, and stored repaired;
@@ -94,7 +94,7 @@ function scriptedAi(heard: string[]) {
   return { transcribe, generateChat, generateSpeech, generateObject } satisfies Partial<AIPort>;
 }
 
-async function setUp(audience: "tester" | "product", heard: string[] = [], learningLangs = ["en"]) {
+async function setUp(audience: "admin" | "tester" | "product", heard: string[] = [], learningLangs = ["en"]) {
   const ai = scriptedAi(heard);
   const web = await createWebHarness({ ai });
   const telegramId = uniqueTelegramId();
@@ -103,7 +103,7 @@ async function setUp(audience: "tester" | "product", heard: string[] = [], learn
     nativeLang: "ru",
     plan: "free",
   });
-  if (audience === "tester") await userRepository.updateAudienceGroup(userId, "tester");
+  if (audience !== "product") await userRepository.updateAudienceGroup(userId, audience);
   const { cookie } = await web.login(telegramId);
   const signal = vi.fn();
   Object.assign(web.bot.services, { botSignals: { send: signal } });
@@ -140,7 +140,7 @@ async function setUp(audience: "tester" | "product", heard: string[] = [], learn
 }
 
 describe("web live conversation", () => {
-  it("is invisible and refused for a learner without the tester role, before any AI call", async () => {
+  it("is invisible and refused for a regular learner, before any AI call", async () => {
     const { ai, stream, call } = await setUp("product");
 
     expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: false } });
@@ -149,8 +149,18 @@ describe("web live conversation", () => {
     expect(ai.generateChat).not.toHaveBeenCalled();
   });
 
+  it("is hidden from a tester, who keeps their mistakes", async () => {
+    const { ai, stream, call } = await setUp("tester");
+
+    expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: true, liveTalk: false } });
+    expect(await stream("/api/conversation")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
+    expect((await call("GET", "/api/conversations")).status).toBe(403);
+    expect((await call("GET", "/api/mistakes")).status).toBe(200);
+    expect(ai.generateChat).not.toHaveBeenCalled();
+  });
+
   it("talks in the learning language the learner picked, and in their first one when the pick is not theirs", async () => {
-    const { userId, stream } = await setUp("tester", [], ["en", "de"]);
+    const { userId, stream } = await setUp("admin", [], ["en", "de"]);
 
     const picked = await stream("/api/conversation", { lang: "de" });
     expect(picked.lines[0]).toMatchObject({ type: "session", lang: "de" });
@@ -162,7 +172,7 @@ describe("web live conversation", () => {
   });
 
   it("plays the everyday situation the learner picked, and names it in the history", async () => {
-    const { ai, userId, stream, call } = await setUp("tester");
+    const { ai, userId, stream, call } = await setUp("admin");
 
     const opened = await stream("/api/conversation", { topic: "interview" });
     const sessionId = String(opened.lines[0]!.id);
@@ -175,7 +185,7 @@ describe("web live conversation", () => {
   });
 
   it("speaks in the tone and the voice the learner picked, takes a tone in their own words, and defaults the rest", async () => {
-    const { ai, userId, stream, call } = await setUp("tester", ["I am fine."]);
+    const { ai, userId, stream, call } = await setUp("admin", ["I am fine."]);
     const history = (await call("GET", "/api/conversations")).body as { voices: string[]; tones: string[] };
     expect(history.tones).toEqual(Object.keys(CONVERSATION_TONES));
     const voice = history.voices[1]!;
@@ -200,7 +210,7 @@ describe("web live conversation", () => {
   });
 
   it("plays a sample of each voice, recorded once, and refuses a voice that is not offered", async () => {
-    const { ai, sample, call } = await setUp("tester");
+    const { ai, sample, call } = await setUp("admin");
     const { voices } = (await call("GET", "/api/conversations")).body as { voices: string[] };
     const voice = voices[1]!;
 
@@ -219,10 +229,10 @@ describe("web live conversation", () => {
   });
 
   it("says so when a voice cannot be recorded, and hides the samples from a learner without the feature", async () => {
-    const tester = await setUp("tester");
-    tester.ai.generateSpeech.mockRejectedValueOnce(new Error("400 unknown voice"));
-    const { voices } = (await tester.call("GET", "/api/conversations")).body as { voices: string[] };
-    const failed = await tester.sample(voices[2]!, "en");
+    const admin = await setUp("admin");
+    admin.ai.generateSpeech.mockRejectedValueOnce(new Error("400 unknown voice"));
+    const { voices } = (await admin.call("GET", "/api/conversations")).body as { voices: string[] };
+    const failed = await admin.sample(voices[2]!, "en");
     expect(failed.statusCode).toBe(502);
     expect(failed.json()).toEqual({ code: "voice_unavailable" });
 
@@ -232,12 +242,12 @@ describe("web live conversation", () => {
   });
 
   it("runs a call end to end: opening, a corrected turn, a wait and its continuation, the review", async () => {
-    const { ai, userId, stream, call, signal } = await setUp("tester", [
+    const { ai, userId, stream, call, signal } = await setUp("admin", [
       "Yesterday I goed to the park",
       "I liked it because",
       "the trees were grin",
     ]);
-    expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: true } });
+    expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: true, liveTalk: true } });
 
     const opened = await stream("/api/conversation");
     expect(opened.status).toBe(200);
@@ -296,7 +306,7 @@ describe("web live conversation", () => {
   });
 
   it("keeps mistakes from a call and a grammar check together, until fixed three times in a row", async () => {
-    const { stream, call, userId } = await setUp("tester", ["Yesterday I goed to the park"]);
+    const { stream, call, userId } = await setUp("admin", ["Yesterday I goed to the park"]);
     const opened = await stream("/api/conversation");
     await stream(`/api/conversation/${String(opened.lines[0]!.id)}/turn?final=1`, wav(2));
     expect((await call("POST", "/api/grammar-check", { text: "Every day she go to work." })).status).toBe(200);

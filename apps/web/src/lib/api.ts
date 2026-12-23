@@ -12,6 +12,7 @@ import type {
   EntryDetail,
   ExtensionConnection,
   ExtensionHistoryPage,
+  FriendCard,
   FriendInList,
   FriendInviteAnswer,
   HistoryWord,
@@ -22,6 +23,7 @@ import type {
   Me,
   MentorTurn,
   NotificationPatch,
+  PhotoWordsResult,
   PlanInfo,
   Progress,
   ProgressGoal,
@@ -226,6 +228,8 @@ export const api = {
   answerFriend: (id: number, accept: boolean) =>
     request<{ items: FriendInList[] }>("POST", `/friends/${id}/answer`, { accept }),
   removeFriend: (id: number) => request<{ items: FriendInList[] }>("DELETE", `/friends/${id}`),
+  friendCard: (id: number) => request<FriendCard>("GET", `/friends/${id}`),
+  showProgress: (shown: boolean) => request<{ shown: boolean }>("PUT", "/profile/shows-progress", { shown }),
   friendWords: (id: number, before?: number) =>
     request<WordHistory>("GET", `/friends/${id}/words${before ? `?before=${before}` : ""}`),
   sendWord: (id: number, word: ShareableWord) => request<HistoryWord>("POST", `/friends/${id}/words`, word),
@@ -252,6 +256,7 @@ export const api = {
   previewTemplate: (fields: TemplateFields) => request<TranslateResult>("POST", "/template/preview", { fields }),
   plan: () => request<PlanInfo>("GET", "/plan"),
   checkout: (plan: string) => request<{ url: string }>("POST", "/plan/checkout", { plan }),
+  setRenewal: (on: boolean) => request<{ renews: boolean }>("POST", "/plan/renewal", { on }),
   settlePayment: (chargeId: string) => request<{ outcome: SettleOutcome }>("POST", "/plan/settle", { chargeId }),
   checkPromo: (code: string) => request<PromoAnswer>("POST", "/promo/check", { code }),
   activatePromo: (code: string) => request<PromoAnswer>("POST", "/promo/activate", { code }),
@@ -288,6 +293,20 @@ export const api = {
   translate: (text: string, answer: TranslateAnswer = {}) =>
     request<TranslateResult>("POST", "/translate", { text, ...answer }),
   translateProgressive,
+  photoWords: async (jpeg: Blob): Promise<PhotoWordsResult> => {
+    const response = await fetch("/api/photo/words", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "image/jpeg" },
+      body: jpeg,
+    });
+    if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => ({})));
+    return (await response.json()) as PhotoWordsResult;
+  },
+  photoLookup: (text: string, sourceLang: string) =>
+    request<{ text: string; sourceLang: string; translation: string }>("POST", "/photo/lookup", { text, sourceLang }),
+  photoSave: (text: string, sourceLang: string) =>
+    request<{ entryId: number }>("POST", "/photo/save", { text, sourceLang }),
   etymology: (card: { original: string; sourceLang: string; inputType: "word" | "phrase" }) =>
     request<{ etymology: string }>("POST", "/translate/etymology", card),
   mentor: (body: {

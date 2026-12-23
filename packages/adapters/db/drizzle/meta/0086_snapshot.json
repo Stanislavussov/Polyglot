@@ -1,5 +1,5 @@
 {
-  "id": "73473a43-a2f5-4879-ae86-5864ef62da42",
+  "id": "20b4a14a-7ceb-4e27-bd1a-846c54041a40",
   "prevId": "d87164ef-66ad-4423-bd01-281d95a0c4e6",
   "version": "7",
   "dialect": "postgresql",
@@ -1561,72 +1561,6 @@
           "nullsNotDistinct": false,
           "columns": [
             "code"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.learner_profiles": {
-      "name": "learner_profiles",
-      "schema": "",
-      "columns": {
-        "user_id": {
-          "name": "user_id",
-          "type": "integer",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "nickname": {
-          "name": "nickname",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "nickname_key": {
-          "name": "nickname_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "monster": {
-          "name": "monster",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "learner_profiles_user_id_users_id_fk": {
-          "name": "learner_profiles_user_id_users_id_fk",
-          "tableFrom": "learner_profiles",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "learner_profiles_nickname_key_unique": {
-          "name": "learner_profiles_nickname_key_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "nickname_key"
           ]
         }
       },
@@ -3961,6 +3895,12 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true
+        },
+        "renewal_canceled_at": {
+          "name": "renewal_canceled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
         },
         "created_at": {
           "name": "created_at",

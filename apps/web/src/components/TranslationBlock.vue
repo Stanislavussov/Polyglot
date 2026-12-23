@@ -18,21 +18,18 @@
       </div>
     </div>
 
+    <slot name="underWord" />
+
     <template v-if="!part">
       <EquivalentNote class="mt-2" :type="translation.expressionType" :note="translation.equivalentNote" :stream="stream" />
-      <p v-if="translation.connotationWarning" class="mt-2 flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
-        <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <StreamText v-if="stream" :text="translation.connotationWarning" /><template v-else>{{ translation.connotationWarning }}</template>
-      </p>
+      <ConnotationNote class="mt-2" :note="translation.connotationWarning" :stream="stream" />
     </template>
     <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
     <!-- Held while the card streams in, so the notes arriving never push the next language down. -->
-    <CardFold v-if="part === 'fold' && (folded || pending)" plain class="-mb-2 mt-2" :label="t('web.dictionary.details')" :disabled="!folded">
+    <CardFold v-if="part === 'fold' && (folded || pending)" plain :open="expanded" class="-mb-2 mt-2" :label="t('web.dictionary.details')" :disabled="!folded">
       <div v-if="folded" class="space-y-3 pb-1">
         <EquivalentNote :type="translation.expressionType" :note="translation.equivalentNote" />
-        <p v-if="translation.connotationWarning" class="flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
-          <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ translation.connotationWarning }}
-        </p>
+        <ConnotationNote :note="translation.connotationWarning" />
         <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
         <div v-if="translation.alternatives.length > 0">
           <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
@@ -66,10 +63,11 @@
 
 <script setup lang="ts">
 import LangBadge from "./LangBadge.vue";
+import ConnotationNote from "./word/ConnotationNote.vue";
 import EquivalentNote from "./word/EquivalentNote.vue";
 import SynonymList from "./word/SynonymList.vue";
 import WordHeadline from "./word/WordHeadline.vue";
-import { Check, Copy, TriangleAlert } from "lucide-vue-next";
+import { Check, Copy } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
@@ -82,8 +80,9 @@ import StreamText from "./StreamText.vue";
 const COPIED_MS = 1800;
 
 /** `stream`: the translate card, typed out as it arrives; `pending`: more of this language is still on its way. */
+/** `expanded`: "Details" starts open. */
 /** `pickable`: a tap on a synonym asks for that word's own card, in this language. */
-const props = defineProps<{ translation: TranslateTarget; stream?: boolean; part?: "fold"; pending?: boolean; pickable?: boolean }>();
+const props = defineProps<{ translation: TranslateTarget; stream?: boolean; part?: "fold"; pending?: boolean; pickable?: boolean; expanded?: boolean }>();
 const emit = defineEmits<{ pickSynonym: [synonym: string, lang: string] }>();
 
 const copied = ref(false);

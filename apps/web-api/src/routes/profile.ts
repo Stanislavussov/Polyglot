@@ -7,6 +7,7 @@ const monsterBody = z.strictObject(
   Object.fromEntries(MONSTER_PART_NAMES.map((part) => [part, z.enum(MONSTER_PARTS[part])])),
 );
 const profileBody = z.object({ nickname: z.string().max(100), monster: monsterBody });
+const progressBody = z.object({ shown: z.boolean() });
 // "Taken" tells whether a name exists, so nobody may ask it for a whole list of names.
 const perMinute = { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } };
 
@@ -23,5 +24,12 @@ export function profileRoutes(app: FastifyInstance, services: WebServices): void
     }
     if (outcome.status === "nickname_taken") return reply.status(409).send({ code: "nickname_taken" });
     return outcome.profile;
+  });
+
+  app.put("/api/profile/shows-progress", async (request, reply) => {
+    const parsed = progressBody.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
+    await services.learnerProfileRepository.setShowsProgress(request.learner.id, parsed.data.shown);
+    return parsed.data;
   });
 }

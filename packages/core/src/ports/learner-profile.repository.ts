@@ -11,6 +11,9 @@ export interface LearnerProfileRepository {
   get(userId: number): Promise<LearnerProfile | null>;
   /** Does nothing when the learner already has a profile or the name is taken. */
   create(userId: number, profile: LearnerProfile & { nicknameKey: string }): Promise<void>;
+  /** Whether friends may see how the learner is doing; false until they choose it. */
+  showsProgress(userId: number): Promise<boolean>;
+  setShowsProgress(userId: number, shown: boolean): Promise<void>;
   /** `nicknameKey` is unique among learners: "nickname_taken" leaves the learner's stored profile as it was. */
   save(userId: number, profile: LearnerProfile & { nicknameKey: string }): Promise<"saved" | "nickname_taken">;
 }

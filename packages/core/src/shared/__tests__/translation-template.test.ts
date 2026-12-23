@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RELIABLE_OUTPUT, SENTENCE_OUTPUT } from "../translation-output.presets.js";
+import { FULL_OUTPUT, SENTENCE_OUTPUT } from "../translation-output.presets.js";
 import { resolveOutputConfig, resolveTemplate } from "../translation-template.service.js";
 import {
   DEFAULT_TEMPLATE,
@@ -9,14 +9,14 @@ import {
 } from "../translation-template.types.js";
 
 describe("DEFAULT_TEMPLATE", () => {
-  it("enables only examples and connotation warnings on top of the translation", () => {
+  it("shows every section but alternatives", () => {
     expect(DEFAULT_TEMPLATE).toEqual({
       name: "Default",
       fields: {
-        synonyms: false,
+        synonyms: true,
         examples: true,
         alternatives: false,
-        equivalentNote: false,
+        equivalentNote: true,
         connotationWarning: true,
       },
     });
@@ -36,11 +36,10 @@ describe("TEMPLATE_FIELD_KEYS", () => {
 });
 
 describe("templateToOutputConfig", () => {
-  it("converts the default template to examples plus connotation warnings", () => {
+  it("converts the default template to everything but alternatives", () => {
     expect(templateToOutputConfig(DEFAULT_TEMPLATE)).toEqual({
-      ...RELIABLE_OUTPUT,
-      includeExamples: true,
-      includeConnotationWarning: true,
+      ...FULL_OUTPUT,
+      includeAlternatives: false,
     });
   });
 
@@ -86,9 +85,8 @@ describe("resolveOutputConfig", () => {
 
   it("returns default config when user template is null for words and phrases", () => {
     const expected = {
-      ...RELIABLE_OUTPUT,
-      includeExamples: true,
-      includeConnotationWarning: true,
+      ...FULL_OUTPUT,
+      includeAlternatives: false,
     };
     expect(resolveOutputConfig(null, "word")).toEqual(expected);
     expect(resolveOutputConfig(null, "phrase")).toEqual(expected);

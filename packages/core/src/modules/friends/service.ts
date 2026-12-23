@@ -28,6 +28,16 @@ export async function listFriends(friends: FriendRepository, userId: number): Pr
   });
 }
 
+export interface FriendsDeps {
+  friendRepository: FriendRepository;
+}
+
+/** Null when the two are not friends (any more). */
+export async function findFriend(deps: FriendsDeps, userId: number, friendId: number): Promise<Friend | null> {
+  const friends = await listFriends(deps.friendRepository, userId);
+  return friends.find((friend) => friend.id === friendId && friend.state === "friend") ?? null;
+}
+
 export async function askFriend(friends: FriendRepository, userId: number, nickname: string): Promise<AskOutcome> {
   const check = checkNickname(nickname);
   const otherId = check.ok ? await friends.findByNickname(check.key) : null;

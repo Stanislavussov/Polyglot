@@ -65,7 +65,7 @@ const { title } = Astro.props;
     <slot />
     <!-- The installed app's title bar takes the phone header's colour, in whichever theme is showing. -->
     <script is:inline>
-      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--color-sidebar").trim();
+      document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--color-canvas").trim();
     </script>
     <script is:inline>
       try {

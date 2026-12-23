@@ -1,1 +1,3 @@
 src/i18n/generated/
+# Copied at build from the tesseract.js packages (scripts/copy-ocr.ts)
+public/ocr/
