@@ -20,7 +20,7 @@ import {
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { featureLocked, hasFeature } from "./learn-shared.js";
+import { countFeatureUse, featureLocked, hasFeature } from "./learn-shared.js";
 import { answerMentorTurn, mentorHistorySchema } from "./mentor-chat.js";
 
 /** The card's paid actions the plan includes; the routes re-check, this only draws the locks. */
@@ -164,6 +164,7 @@ export async function answerEtymology(
     await reply.status(422).send({ code: "not_eligible" });
     return null;
   }
+  countFeatureUse(services, user, FEATURE_KEYS.etymology);
   try {
     const model = await resolveDefaultAIModel(services.settings, user.subscriptionPlan);
     return await generateEtymology(

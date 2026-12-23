@@ -49,6 +49,7 @@ import {
   planFeatureAccessRepository,
   productEventRepository,
   progressRepository,
+  promoRepository,
   reportedIssueRepository,
   requestTimingRepository,
   settingsAdapter,
@@ -294,7 +295,12 @@ export function createContainer(): ServiceContainer {
     wordPickerRunRepository,
     wordPackRepository,
     ttsCacheRepository,
-    featureAccess: createFeatureAccess({ settings, planFeatureAccess: planFeatureAccessRepository }),
+    featureAccess: createFeatureAccess({
+      settings,
+      planFeatureAccess: planFeatureAccessRepository,
+      grants: promoRepository,
+    }),
+    promoRepository,
     paymentPort: purchasePaymentPort(),
     subscriptionRepository,
   };

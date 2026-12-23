@@ -19,6 +19,7 @@ import { notificationDeliveryRoutes } from "./routes/notification-deliveries.js"
 import { notificationRoutes } from "./routes/notifications.js";
 import { onboardingDemoCardRoutes } from "./routes/onboarding-demo-cards.js";
 import { presetRoutes } from "./routes/presets.js";
+import { promoCodeRoutes } from "./routes/promo-codes.js";
 import { rateLimitRoutes } from "./routes/rate-limits.js";
 import { releaseNoteRoutes } from "./routes/release-notes.js";
 import { reportedIssueRoutes } from "./routes/reported-issues.js";
@@ -94,6 +95,7 @@ export async function buildAdminApiApp() {
   await app.register(presetRoutes, { prefix: "/api/settings" });
   await app.register(wordPickerPresetRoutes, { prefix: "/api/settings" });
   await app.register(userRoutes, { prefix: "/api" });
+  await app.register(promoCodeRoutes, { prefix: "/api" });
   await app.register(reportedIssueRoutes, { prefix: "/api" });
   await app.register(notificationDeliveryRoutes, { prefix: "/api" });
   await app.register(releaseNoteRoutes, { prefix: "/api" });

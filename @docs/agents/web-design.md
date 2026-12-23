@@ -31,7 +31,7 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 7. **One or two things on arrival** (owner, 2026-12-23). A page opens on what it is for and one next step.
    Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
-   detail folds under `ShowMore` (Progress). No monster beside page titles.
+   detail folds under a `CardFold` (Progress). No monster beside page titles.
 8. **The strip above the page is silent by default.** `TopStrip` shows only news, decided by `lib/top-strip.ts`:
    a gift just earned (any page, once) or the install offer (Translate only). No standing goals or progress there.
 
@@ -182,8 +182,9 @@ flags stay in one column. Every language label on a card — the word's own and 
 section — is `LangBadge` (flag and name, no frame, 36px tall to line up with the buttons).
 What a card offers beyond the word (etymology, the mentor, clarify) is `useWordExplore` with
 `WordExploreMenu`, `WordEtymology` and `WordExplorePanel`, on every card. Etymology sits with the word's own meaning,
-above the other languages. Everything that expands on a card is a `CardFold` (`ShowMore` is one): chevron, then a blue
-label; never a `<details>` styled in place.
+above the other languages. Everything that expands on a card is a `CardFold`: a full-width row
+with its name on the left and a chevron on the right, on its own tonal panel, or `plain` inside a panel that is already there.
+The name says what is inside ("About this word", "Etymology", "Details"), never "Show more". Never a `<details>` styled in place.
 
 ```vue
 <WordCard as="li">

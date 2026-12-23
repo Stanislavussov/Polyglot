@@ -74,7 +74,7 @@
         </article>
 
         <!-- Two answers up front, today and the words; the rest waits for whoever wants the detail. -->
-        <ShowMore class="mt-4">
+        <CardFold class="mt-4" plain :label="t('web.dictionary.details')">
           <!-- Rhythm: where the learner stands on the four momentum steps. -->
           <article class="card mt-4">
             <div class="flex items-baseline justify-between gap-3">
@@ -177,7 +177,7 @@
               <dt class="mt-1 text-sm text-ink-muted">{{ stat.label }}</dt>
             </div>
           </dl>
-        </ShowMore>
+        </CardFold>
       </template>
     </template>
   </section>
@@ -189,7 +189,7 @@ import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { type InsightKey, monthPace, progressInsights } from "../lib/progress-insights";
 import type { MomentumBand, Progress, ProgressMetrics, WordStage } from "../lib/types";
-import ShowMore from "./ShowMore.vue";
+import CardFold from "./CardFold.vue";
 
 const BANDS: MomentumBand[] = ["resting", "warming", "steady", "strong"];
 const STAGES: WordStage[] = ["new", "learning", "known", "mature"];

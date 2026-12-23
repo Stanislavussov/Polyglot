@@ -1,3 +1,5 @@
+import type { FeatureGrantInput, PromoCodeInput } from "@polyglot/admin-contracts";
+
 const BASE_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:3001";
 
 class ApiError extends Error {
@@ -645,6 +647,41 @@ export interface UsersResponse {
   total: number;
 }
 
+export interface PromoCode {
+  code: string;
+  features: string[];
+  days: number | null;
+  maxActivations: number | null;
+  activations: number;
+  validUntil: string | null;
+  isActive: boolean;
+  /** Access ended two weeks ago or earlier: the people `stillStudying` is about. */
+  endedLongAgo: number;
+  stillStudying: number;
+  bought: number;
+  links: { web: string | null; bot: string };
+}
+
+export const promoCodes = {
+  list: () => get<PromoCode[]>("/api/promo-codes"),
+  create: (input: PromoCodeInput) => post<PromoCode>("/api/promo-codes", input),
+  setActive: (code: string, isActive: boolean) =>
+    put<void>(`/api/promo-codes/${encodeURIComponent(code)}/active`, { isActive }),
+};
+
+export interface FeatureGrant {
+  id: number;
+  features: string[];
+  promoCode: string | null;
+  expiresAt: string | null;
+}
+
+export const featureGrants = {
+  list: (userId: number) => get<FeatureGrant[]>(`/api/users/${userId}/grants`),
+  create: (userId: number, input: FeatureGrantInput) => post<FeatureGrant>(`/api/users/${userId}/grants`, input),
+  end: (userId: number, grantId: number) => del<void>(`/api/users/${userId}/grants/${grantId}`),
+};
+
 export const users = {
   list: (page = 1, limit = 20, search = "") => {
     const params = new URLSearchParams({
@@ -665,6 +702,7 @@ export type NotificationDeliveryKind =
   | "dictionary_empty"
   | "activation_nudge"
   | "trial"
+  | "feature_grant"
   | "release_announcement"
   | "expression";
 

@@ -1,3 +1,9 @@
+/** One part of the card, in the learner's order; one they hid does not come. */
+export interface CardSection {
+  id: string;
+  mode: "auto" | "tap";
+}
+
 export interface Lookup {
   text: string;
   sourceLang: string;
@@ -6,8 +12,29 @@ export interface Lookup {
   /** In the dictionary, or on its way there. */
   saved: boolean;
   canSave: boolean;
+  sections: CardSection[];
   /** Which words can be heard: a token per language. "off" shows no speaker at all. */
   audio: { access: "ok" | "locked" | "off"; tokens: Record<string, string> };
+}
+
+/** What one section says: our own lines, an encyclopedia article, or both. */
+export interface Detail {
+  /** The language it is written in. */
+  lang: string;
+  lines: string[];
+  article: { title: string; summary: string | null; url: string } | null;
+}
+
+/** The word where it stands: its sentence tells which of its meanings is meant. */
+export interface Selected {
+  text: string;
+  pageLang?: string;
+  context?: string;
+}
+
+/** Asked from a private window, which must leave no trace in the history. */
+interface Unrecorded {
+  unrecorded?: true;
 }
 
 /** Every way a request can fail, as a message key the learner reads. */
@@ -22,20 +49,26 @@ export type Failure =
   | "errCannotSave"
   | "errSpeechLocked"
   | "errSpeech"
+  | "errSectionLocked"
+  | "errNoDetail"
   | "errGeneral";
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: Failure };
 
 /** What the card, the toolbar window and the connect page ask of the background script. */
 export type Request =
-  | { type: "lookup"; text: string; pageLang?: string }
-  | { type: "save"; text: string; sourceLang: string }
+  | ({ type: "lookup" } & Selected & Unrecorded)
+  | { type: "detail"; section: string; text: string; sourceLang: string; context?: string }
+  | { type: "save"; text: string; sourceLang: string; context?: string }
   | { type: "speak"; token: string }
   | { type: "connect" }
   | { type: "redeem"; code: string }
   | { type: "status" }
   | { type: "unsaved" }
   | { type: "forget-unsaved" }
+  | { type: "history" }
+  | { type: "forget-history"; at?: number }
+  | { type: "keep-in-account"; on: boolean }
   | { type: "disconnect" };
 
 /** Background → card: show yourself; `text` when the menu already knows the selection. */

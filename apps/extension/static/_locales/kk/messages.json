@@ -87,5 +87,64 @@
   },
   "errSpeech": {
     "message": "Сөзді дыбыстау мүмкін болмады. Қайталап көріңіз."
+  },
+  "sectionTranslation": {
+    "message": "Аударма"
+  },
+  "sectionMeaning": {
+    "message": "Мағынасы"
+  },
+  "sectionAbout": {
+    "message": "Бұл не?"
+  },
+  "sectionEtymology": {
+    "message": "Этимология"
+  },
+  "sectionSynonyms": {
+    "message": "Синонимдер"
+  },
+  "sectionExamples": {
+    "message": "Мысалдар"
+  },
+  "sectionUsage": {
+    "message": "Қолданылуы"
+  },
+  "cardSettings": {
+    "message": "Карточканы баптау"
+  },
+  "sectionLoading": {
+    "message": "Іздеп жатырмын…"
+  },
+  "errSectionLocked": {
+    "message": "Бұл Plus және Pro тарифтеріне кіреді."
+  },
+  "errNoDetail": {
+    "message": "Бұл сөз туралы ештеңе табылмады."
+  },
+  "more": {
+    "message": "Тағы"
+  },
+  "history": {
+    "message": "Тарих"
+  },
+  "historyClear": {
+    "message": "Тарихты тазалау"
+  },
+  "historyKeep": {
+    "message": "Аккаунтта да сақтау"
+  },
+  "historyKeepHint": {
+    "message": "Жаңа сөздер сөйлемімен және бет мекенжайымен бірге Polyglot аккаунтыңызда да сақталады. Жеке терезелердегі сөздер ешқашан сақталмайды. Осы жерде жойылған сөз ол жақтан да жойылады."
+  },
+  "historyOpen": {
+    "message": "Аккаунттан көру"
+  },
+  "historyRemove": {
+    "message": "«$TEXT$» сөзін тарихтан жою",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
   }
 }

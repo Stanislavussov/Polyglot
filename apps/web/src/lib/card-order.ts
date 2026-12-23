@@ -42,7 +42,7 @@ export function splitLead<T extends { lang: string; text: string }>(
 
 /**
  * The review answer's native block folds like a studied language's: the meaning stays in view and the longer note
- * about the word waits behind "Show more". Without a meaning the note's explanation leads and only its examples fold.
+ * about the word waits in a fold. Without a meaning the note's explanation leads and only its examples fold.
  */
 export function nativeFold(
   meaning: string | null,

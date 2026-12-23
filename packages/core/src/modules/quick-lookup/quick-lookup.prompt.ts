@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AIPort } from "../../ports/ai.port.js";
 import type { QuickTranslationEntry } from "../../ports/quick-translation.repository.js";
 import { getLanguageName } from "../i18n/language-registry.js";
+import { contextPrompt } from "./lookup-context.js";
 import { couldBeWrittenIn } from "./lookup-languages.js";
 
 // The model fills every place it is given: a second synonym was a loose one ("bank / storage") in measurement.
@@ -27,6 +28,8 @@ export interface QuickLookupQuestion {
   /** Where nothing points at one language: those the learner reads that the word can be in. */
   possible: readonly string[];
   targetLangs: readonly string[];
+  /** The sentence the word was selected in. */
+  context: string | undefined;
   model: string;
   userId: number;
 }
@@ -36,7 +39,7 @@ export interface QuickLookupReply {
   entries: QuickTranslationEntry[];
 }
 
-export function buildQuickLookupPrompt({ text, guess, possible, targetLangs }: QuickLookupQuestion): string {
+export function buildQuickLookupPrompt({ text, guess, possible, targetLangs, context }: QuickLookupQuestion): string {
   const targets = targetLangs.map((lang) => `${getLanguageName(lang)} = "${lang}"`).join(", ");
   const codes = targetLangs.map((lang) => `"${lang}"`).join(", ");
   const likely = guess ? [guess] : possible;
@@ -51,13 +54,13 @@ Other languages may have the same word with another meaning: ignore them.`
     ? `would a ${names} dictionary list ${JSON.stringify(text)}, in any form or case? A loanword counts; a word only other languages have does not`
     : "false";
   const codeOf = (langs: readonly string[]) => langs.map((lang) => `"${lang}"`).join(" or ");
-  return `${task}
+  return `${task}${context ? `\n${contextPrompt(context)}` : ""}
 
 Return JSON:
 "fits": ${fits}.
 "textLang": ${likely.length > 0 ? `${codeOf(likely)}${guess ? ' when "fits"' : " when it is a word there"}, else the` : "the"} ISO 639-1 code of the text's language.
 "real": false when it is gibberish or a code, not words of any language; true otherwise.
-"lookups": exactly ${targetLangs.length}, one per "lang" ${codes}: "word" the single most usual translation into that language as a dictionary gives it, no notes, "syn" its closest synonym in that same language, [] when none.`;
+"lookups": exactly ${targetLangs.length}, one per "lang" ${codes}: "word" the single ${context ? "translation that fits the sentence" : "most usual translation"} into that language as a dictionary gives it, no notes, "syn" its closest synonym in that same language, [] when none.`;
 }
 
 /** One small call for every language; null when the text means nothing or no language was answered. */

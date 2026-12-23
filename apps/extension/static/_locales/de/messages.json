@@ -87,5 +87,64 @@
   },
   "errSpeech": {
     "message": "Das Wort konnte nicht abgespielt werden. Bitte versuche es erneut."
+  },
+  "sectionTranslation": {
+    "message": "Übersetzung"
+  },
+  "sectionMeaning": {
+    "message": "Bedeutung"
+  },
+  "sectionAbout": {
+    "message": "Was ist das?"
+  },
+  "sectionEtymology": {
+    "message": "Etymologie"
+  },
+  "sectionSynonyms": {
+    "message": "Synonyme"
+  },
+  "sectionExamples": {
+    "message": "Beispiele"
+  },
+  "sectionUsage": {
+    "message": "Verwendung"
+  },
+  "cardSettings": {
+    "message": "Karte anpassen"
+  },
+  "sectionLoading": {
+    "message": "Wird gesucht…"
+  },
+  "errSectionLocked": {
+    "message": "Das ist in den Tarifen Plus und Pro enthalten."
+  },
+  "errNoDetail": {
+    "message": "Zu diesem Wort wurde nichts gefunden."
+  },
+  "more": {
+    "message": "Mehr"
+  },
+  "history": {
+    "message": "Verlauf"
+  },
+  "historyClear": {
+    "message": "Verlauf löschen"
+  },
+  "historyKeep": {
+    "message": "Auch in meinem Konto speichern"
+  },
+  "historyKeepHint": {
+    "message": "Neue Wörter werden mit Satz und Seitenadresse auch in deinem Polyglot-Konto gespeichert. Wörter aus privaten Fenstern werden nie gespeichert. Was du hier löschst, wird auch dort gelöscht."
+  },
+  "historyOpen": {
+    "message": "Im Konto ansehen"
+  },
+  "historyRemove": {
+    "message": "„$TEXT$“ aus dem Verlauf entfernen",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
   }
 }

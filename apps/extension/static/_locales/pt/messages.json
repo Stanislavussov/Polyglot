@@ -87,5 +87,64 @@
   },
   "errSpeech": {
     "message": "Não foi possível reproduzir a palavra. Tente novamente."
+  },
+  "sectionTranslation": {
+    "message": "Tradução"
+  },
+  "sectionMeaning": {
+    "message": "Significado"
+  },
+  "sectionAbout": {
+    "message": "O que é?"
+  },
+  "sectionEtymology": {
+    "message": "Etimologia"
+  },
+  "sectionSynonyms": {
+    "message": "Sinônimos"
+  },
+  "sectionExamples": {
+    "message": "Exemplos"
+  },
+  "sectionUsage": {
+    "message": "Como se usa"
+  },
+  "cardSettings": {
+    "message": "Configurar o cartão"
+  },
+  "sectionLoading": {
+    "message": "A procurar…"
+  },
+  "errSectionLocked": {
+    "message": "Isso faz parte dos planos Plus e Pro."
+  },
+  "errNoDetail": {
+    "message": "Nada encontrado sobre esta palavra."
+  },
+  "more": {
+    "message": "Mais"
+  },
+  "history": {
+    "message": "Histórico"
+  },
+  "historyClear": {
+    "message": "Limpar histórico"
+  },
+  "historyKeep": {
+    "message": "Guardar também na minha conta"
+  },
+  "historyKeepHint": {
+    "message": "As novas palavras, com a frase e o endereço da página, também serão salvas na sua conta Polyglot. As de janelas privadas nunca são salvas. Ao excluir uma palavra aqui, ela também é excluída lá."
+  },
+  "historyOpen": {
+    "message": "Ver na minha conta"
+  },
+  "historyRemove": {
+    "message": "Remover “$TEXT$” do histórico",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
   }
 }

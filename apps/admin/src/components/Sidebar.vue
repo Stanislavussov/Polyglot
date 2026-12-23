@@ -46,6 +46,7 @@ const props = defineProps<{
 const items = [
   { href: "/", label: "Dashboard", icon: "📈" },
   { href: "/users", label: "Users", icon: "👥" },
+  { href: "/promo-codes", label: "Promo codes", icon: "🎁" },
   { href: "/notifications", label: "Notifications", icon: "🔔" },
   { href: "/release-notes", label: "Release notes", icon: "📣" },
   { href: "/request-stats", label: "Request Stats", icon: "📅" },

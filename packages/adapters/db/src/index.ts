@@ -68,6 +68,8 @@ export type {
 } from "./repositories/language-detection.repository.js";
 export { languageDetectionRepository } from "./repositories/language-detection.repository.js";
 export { learningMistakeRepository } from "./repositories/learning-mistake.repository.js";
+export { lookupHistoryRepository } from "./repositories/lookup-history.repository.js";
+export { lookupSectionsRepository } from "./repositories/lookup-sections.repository.js";
 export { mentorMessageRepository } from "./repositories/mentor-message.repository.js";
 export { momentumRepository } from "./repositories/momentum.repository.js";
 export {
@@ -109,7 +111,10 @@ export type {
 } from "./repositories/product-event.repository.js";
 export { productEventRepository } from "./repositories/product-event.repository.js";
 export { progressRepository } from "./repositories/progress.repository.js";
+export type { PromoCodeInput, PromoCodeSummary } from "./repositories/promo.repository.js";
+export { promoRepository } from "./repositories/promo.repository.js";
 export { pushSubscriptionRepository } from "./repositories/push-subscription.repository.js";
+export { quickDetailRepository } from "./repositories/quick-detail.repository.js";
 export { quickTranslationRepository } from "./repositories/quick-translation.repository.js";
 export type { RateLimitPlan } from "./repositories/rate-limit-plan.repository.js";
 export { rateLimitPlanRepository } from "./repositories/rate-limit-plan.repository.js";

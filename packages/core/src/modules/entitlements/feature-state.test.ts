@@ -3,7 +3,7 @@ import type { FeatureAccessPort } from "../../ports/feature-access.port.js";
 import { FEATURE_KEYS } from "./entitlements.js";
 import { resolveFeatureStates } from "./feature-state.js";
 
-const subject = { audienceGroup: "product", subscriptionPlan: "free" } as const;
+const subject = { id: 1, audienceGroup: "product", subscriptionPlan: "free" } as const;
 
 function accessGranting(...features: string[]): FeatureAccessPort {
   return {

@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|starter-words)/",
+          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|starter-words|promo)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -187,6 +187,16 @@ module.exports = {
       severity: "error",
       from: { path: "^packages/core/src/modules/word-snake/(session|chain|board|items)\\.ts$" },
       to: { pathNot: "^packages/core/src/modules/word-snake/(session|chain|board|items)\\.ts$" },
+    },
+    {
+      name: "core-promo-allowlist",
+      comment: "promo may import only entitlements and subscriptions (what a plan already gives, and which plan to name)",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/promo/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(promo|entitlements|subscriptions)/",
+      },
     },
     {
       name: "login-link-browser-safe",
