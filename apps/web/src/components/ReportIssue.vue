@@ -1,16 +1,13 @@
 <template>
-  <section class="card mt-6 space-y-4" aria-labelledby="report-title">
-    <h2 id="report-title" class="text-xl font-semibold">{{ t("web.report.title") }}</h2>
-    <p class="text-base text-ink-muted">{{ t("web.report.hint") }}</p>
-    <p v-if="sent" role="status" class="text-sm text-primary-soft-fg">{{ t("web.report.sent") }}</p>
-    <button type="button" class="btn-secondary" @click="openForm">
-      <MessageSquarePlus class="size-5" aria-hidden="true" />{{ t("web.report.open") }}
-    </button>
+  <div>
+    <SettingsRow :icon="MessageSquarePlus" :title="t('web.report.title')" @press="openForm" />
+    <p v-if="sent" role="status" class="pb-3 text-sm text-primary-soft-fg">{{ t("web.report.sent") }}</p>
 
     <!-- A sheet, so the long form never pushes the settings below it around. -->
     <BottomSheet :open="open" @close="open = false">
       <template #title>{{ t("web.report.title") }}</template>
       <form id="report-form" class="space-y-6" @submit.prevent="send" @paste="onPaste">
+        <p class="text-sm text-ink-muted">{{ t("web.report.hint") }}</p>
         <fieldset>
           <legend class="mb-2 text-sm font-medium">{{ t("web.report.typeLabel") }}</legend>
           <div class="flex flex-wrap gap-2">
@@ -81,7 +78,7 @@
         </div>
       </template>
     </BottomSheet>
-  </section>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -92,6 +89,7 @@ import { t } from "../lib/i18n";
 import { ISSUE_AREAS, MAX_DESCRIPTION_LENGTH, pastedImage, prepareScreenshot, toBase64 } from "../lib/report";
 import type { IssueArea, IssueType } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
+import SettingsRow from "./SettingsRow.vue";
 
 const TYPES: IssueType[] = ["bug", "suggestion", "other"];
 const CHOICE =

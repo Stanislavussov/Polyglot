@@ -1,108 +1,108 @@
 <template>
-  <section v-if="notif" class="card mt-6 space-y-6" aria-labelledby="notif-title">
-    <div>
-      <h2 id="notif-title" class="text-xl font-semibold">{{ t("web.notif.title") }}</h2>
-      <p class="mt-1 text-sm text-ink-muted">{{ t("web.notif.hint") }}</p>
-    </div>
+  <SettingsRow v-if="notif" v-model:open="open" :icon="Bell" :title="t('web.notif.title')" :value="notif.enabled ? sortedTimes.join(', ') : undefined">
+    <div class="space-y-6">
+      <p class="text-sm text-ink-muted">{{ t("web.notif.hint") }}</p>
 
-    <label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
-      <input type="checkbox" role="switch" class="switch" :checked="notif.enabled" :disabled="saving" @change="save({ enabled: !notif.enabled })" />
-      {{ t("web.notif.enabled") }}
-    </label>
+      <label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
+        <input type="checkbox" role="switch" class="switch" :checked="notif.enabled" :disabled="saving" @change="save({ enabled: !notif.enabled })" />
+        {{ t("web.notif.enabled") }}
+      </label>
 
-    <template v-if="notif.enabled">
-      <fieldset v-if="notif.pushPublicKey">
-        <legend class="mb-2 text-sm font-medium">{{ t("web.notif.channel") }}</legend>
-        <div class="grid grid-cols-2 gap-2 sm:max-w-sm">
+      <template v-if="notif.enabled">
+        <fieldset v-if="notif.pushPublicKey">
+          <legend class="mb-2 text-sm font-medium">{{ t("web.notif.channel") }}</legend>
+          <div class="grid grid-cols-2 gap-2 sm:max-w-sm">
+            <button
+              v-for="channel in CHANNELS"
+              :key="channel"
+              type="button"
+              :aria-pressed="notif.channel === channel"
+              :disabled="saving || (channel === 'web' && !appCanNotify)"
+              class="filter-chip !px-3"
+              @click="chooseChannel(channel)"
+            >
+              {{ t(`web.notif.channel.${channel}`) }}
+            </button>
+          </div>
+          <p v-if="!appCanNotify" class="mt-2 text-sm text-ink-muted">{{ t("web.notif.channelInstallHint") }}</p>
+          <p v-else-if="permissionDenied" class="mt-2 text-sm text-ink-muted">{{ t("web.notif.channelDenied") }}</p>
+        </fieldset>
+
+        <fieldset>
+          <legend class="mb-1 text-sm font-medium">{{ t("web.notif.times") }}</legend>
+          <p class="mb-2 text-sm text-ink-muted">{{ t("web.notif.timesHint", { max: notif.options.maxTimes }) }}</p>
+          <!-- The chosen times as chips plus one "add" list: a grid of 48 buttons buried the two that mattered. -->
+          <ul class="flex flex-wrap gap-2">
+            <li v-for="slot in sortedTimes" :key="slot">
+              <button
+                type="button"
+                class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-soft px-4 text-sm font-semibold tabular-nums text-primary-soft-fg disabled:opacity-50"
+                :disabled="saving || !canToggle(slot)"
+                :aria-label="t('web.notif.removeTime', { time: slot })"
+                @click="toggleTime(slot)"
+              >
+                {{ slot }}<X v-if="canToggle(slot)" class="size-4" aria-hidden="true" />
+              </button>
+            </li>
+          </ul>
+          <div v-if="notif.times.length < notif.options.maxTimes" class="mt-3 max-w-xs">
+            <AppSelect
+              id="notif-add-time"
+              :model-value="undefined"
+              :options="freeSlots"
+              :placeholder="t('web.notif.addTime')"
+              :disabled="saving"
+              @update:model-value="toggleTime"
+            />
+          </div>
+        </fieldset>
+
+        <div>
+          <label class="mb-1 block text-sm font-medium" for="notif-type">{{ t("web.notif.type") }}</label>
+          <AppSelect id="notif-type" :model-value="notif.type" :options="typeOptions" :disabled="saving" @update:model-value="(value) => save({ type: value as NotificationType })" />
+        </div>
+
+        <div v-if="sendsDeck">
+          <label class="mb-1 block text-sm font-medium" for="notif-batch">{{ t("web.notif.batch") }}</label>
+          <AppSelect id="notif-batch" :model-value="String(notif.batchSize)" :options="batchOptions" :disabled="saving" @update:model-value="(value) => save({ batchSize: Number(value) })" />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-sm font-medium" for="notif-tz">{{ t("web.notif.timezone") }}</label>
+          <AppSelect id="notif-tz" :model-value="notif.timezone" :options="timezoneOptions" :disabled="saving" @update:model-value="(value) => save({ timezone: value })" />
+          <!-- Reminders kept arriving at UTC hours for learners who never opened this list. -->
           <button
-            v-for="channel in CHANNELS"
-            :key="channel"
+            v-if="browserZone && notif.timezone !== browserZone"
             type="button"
-            :aria-pressed="notif.channel === channel"
-            :disabled="saving || (channel === 'web' && !appCanNotify)"
-            class="filter-chip !px-3"
-            @click="chooseChannel(channel)"
+            class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
+            :disabled="saving"
+            @click="save({ timezone: browserZone })"
           >
-            {{ t(`web.notif.channel.${channel}`) }}
+            {{ t("web.notif.useMyZone", { zone: browserZone }) }}
           </button>
         </div>
-        <p v-if="!appCanNotify" class="mt-2 text-sm text-ink-muted">{{ t("web.notif.channelInstallHint") }}</p>
-        <p v-else-if="permissionDenied" class="mt-2 text-sm text-ink-muted">{{ t("web.notif.channelDenied") }}</p>
-      </fieldset>
 
-      <fieldset>
-        <legend class="mb-1 text-sm font-medium">{{ t("web.notif.times") }}</legend>
-        <p class="mb-2 text-sm text-ink-muted">{{ t("web.notif.timesHint", { max: notif.options.maxTimes }) }}</p>
-        <!-- The chosen times as chips plus one "add" list: a grid of 48 buttons buried the two that mattered. -->
-        <ul class="flex flex-wrap gap-2">
-          <li v-for="slot in sortedTimes" :key="slot">
-            <button
-              type="button"
-              class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-soft px-4 text-sm font-semibold tabular-nums text-primary-soft-fg disabled:opacity-50"
-              :disabled="saving || !canToggle(slot)"
-              :aria-label="t('web.notif.removeTime', { time: slot })"
-              @click="toggleTime(slot)"
-            >
-              {{ slot }}<X v-if="canToggle(slot)" class="size-4" aria-hidden="true" />
-            </button>
-          </li>
-        </ul>
-        <div v-if="notif.times.length < notif.options.maxTimes" class="mt-3 max-w-xs">
-          <AppSelect
-            id="notif-add-time"
-            :model-value="undefined"
-            :options="freeSlots"
-            :placeholder="t('web.notif.addTime')"
-            :disabled="saving"
-            @update:model-value="toggleTime"
-          />
-        </div>
-      </fieldset>
+        <form v-if="notif.type === 'contextual'" @submit.prevent="save({ context: context.trim() || null })">
+          <label class="mb-1 block text-sm font-medium" for="notif-context">{{ t("web.notif.context") }}</label>
+          <p class="mb-2 text-sm text-ink-muted">{{ t("web.notif.contextHint") }}</p>
+          <textarea id="notif-context" v-model="context" class="field min-h-24" maxlength="500" />
+          <button type="submit" class="btn-secondary mt-2" :disabled="saving">{{ t("web.common.save") }}</button>
+        </form>
+      </template>
 
-      <div>
-        <label class="mb-1 block text-sm font-medium" for="notif-type">{{ t("web.notif.type") }}</label>
-        <AppSelect id="notif-type" :model-value="notif.type" :options="typeOptions" :disabled="saving" @update:model-value="(value) => save({ type: value as NotificationType })" />
-      </div>
-
-      <div v-if="sendsDeck">
-        <label class="mb-1 block text-sm font-medium" for="notif-batch">{{ t("web.notif.batch") }}</label>
-        <AppSelect id="notif-batch" :model-value="String(notif.batchSize)" :options="batchOptions" :disabled="saving" @update:model-value="(value) => save({ batchSize: Number(value) })" />
-      </div>
-
-      <div>
-        <label class="mb-1 block text-sm font-medium" for="notif-tz">{{ t("web.notif.timezone") }}</label>
-        <AppSelect id="notif-tz" :model-value="notif.timezone" :options="timezoneOptions" :disabled="saving" @update:model-value="(value) => save({ timezone: value })" />
-        <!-- Reminders kept arriving at UTC hours for learners who never opened this list. -->
-        <button
-          v-if="browserZone && notif.timezone !== browserZone"
-          type="button"
-          class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
-          :disabled="saving"
-          @click="save({ timezone: browserZone })"
-        >
-          {{ t("web.notif.useMyZone", { zone: browserZone }) }}
-        </button>
-      </div>
-
-      <form v-if="notif.type === 'contextual'" @submit.prevent="save({ context: context.trim() || null })">
-        <label class="mb-1 block text-sm font-medium" for="notif-context">{{ t("web.notif.context") }}</label>
-        <p class="mb-2 text-sm text-ink-muted">{{ t("web.notif.contextHint") }}</p>
-        <textarea id="notif-context" v-model="context" class="field min-h-24" maxlength="500" />
-        <button type="submit" class="btn-secondary mt-2" :disabled="saving">{{ t("web.common.save") }}</button>
-      </form>
-    </template>
-
-    <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-    <p v-else-if="saved" role="status" class="text-sm text-primary-soft-fg">{{ t("web.common.saved") }}</p>
-  </section>
+      <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+      <p v-else-if="saved" role="status" class="text-sm text-primary-soft-fg">{{ t("web.common.saved") }}</p>
+    </div>
+  </SettingsRow>
 </template>
 
 <script setup lang="ts">
-import { X } from "lucide-vue-next";
+import { Bell, X } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { saveNotifications, settings } from "../lib/settings-store";
 import AppSelect from "./AppSelect.vue";
+import SettingsRow from "./SettingsRow.vue";
 import { dismissOffer, isStandalone, pushPermission, pushSupported, subscribeThisDevice } from "../lib/push";
 import type { NotificationChannel, NotificationPatch, NotificationType } from "../lib/types";
 
@@ -153,6 +153,9 @@ watch(
 );
 const saving = ref(false);
 const saved = ref(false);
+const open = ref(false);
+// "Saved" belongs to the visit that saved.
+watch(open, () => (saved.value = false));
 const failed = ref(false);
 
 // Contextual and expressions reminders bring AI content, never a deck, so the deck size does nothing for them.

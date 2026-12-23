@@ -22,8 +22,7 @@
       </div>
 
       <fieldset>
-        <legend class="mb-1 text-sm font-medium">{{ t("web.settings.learningLangs") }}</legend>
-        <p class="mb-2 text-sm text-ink-muted">{{ t("web.settings.learningHint") }}</p>
+        <legend class="mb-2 text-sm font-medium">{{ t("web.settings.learningLangs") }}</legend>
         <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <label
             v-for="language in learnable"
@@ -39,23 +38,26 @@
       <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failed }}</p>
       <div class="flex items-center gap-3">
         <button type="submit" class="btn-primary" :disabled="saving || learningLangs.length === 0">{{ t("web.common.save") }}</button>
-        <span v-if="saved" role="status" class="text-sm text-primary-soft-fg">{{ t("web.common.saved") }}</span>
+        <!-- Said only when it is what keeps Save off. -->
+        <span v-if="learningLangs.length === 0" role="status" class="text-sm text-ink-muted">{{ t("web.settings.learningHint") }}</span>
+        <span v-else-if="saved" role="status" class="text-sm text-primary-soft-fg">{{ t("web.common.saved") }}</span>
       </div>
     </form>
     <p v-else class="mt-6 text-sm text-ink-muted" role="alert">{{ t("web.common.error") }}</p>
 
-    <template v-if="settings">
+    <!-- Everything else is one line each: found by its name, opened in a sheet, so the page stays short and still. -->
+    <div v-if="settings" class="card mt-6 divide-y divide-line !py-2">
+      <NotificationSettings />
+      <TemplateEditor />
       <ThemeSettings />
       <WordGameSettings />
-      <InstallApp />
-      <NotificationSettings />
       <SignInMethods />
-      <ExtensionConnections>
+      <InstallApp />
+      <ExtensionConnections row>
         <a href="/extension/" class="btn-secondary">{{ t("web.lookup.customize") }}</a>
       </ExtensionConnections>
-      <TemplateEditor />
       <ReportIssue />
-    </template>
+    </div>
   </section>
 </template>
 
