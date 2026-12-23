@@ -1043,6 +1043,7 @@
   "web.plan.comingSoon": "Les forfaits payants arrivent bientôt.",
   "web.plan.buy": "Choisir {plan}",
   "web.plan.buyHint": "Carte, Apple Pay ou Google Pay. Renouvelé chaque mois.",
+  "web.plan.terms": "Conditions de vente et remboursements",
   "web.plan.paid": "Paiement reçu. Votre formule est active.",
   "web.plan.paymentPending": "Nous attendons la confirmation de ta banque. La page se mettra à jour toute seule.",
   "web.plan.paymentFailed": "Le paiement n’a pas abouti. Vous pouvez réessayer.",

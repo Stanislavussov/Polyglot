@@ -1043,6 +1043,7 @@
   "web.plan.comingSoon": "Placené tarify brzy přibudou.",
   "web.plan.buy": "Vybrat {plan}",
   "web.plan.buyHint": "Karta, Apple Pay nebo Google Pay. Obnovuje se každý měsíc.",
+  "web.plan.terms": "Obchodní podmínky a vrácení peněz",
   "web.plan.paid": "Platba proběhla. Váš tarif je aktivní.",
   "web.plan.paymentPending": "Čekáme, až banka platbu potvrdí. Stránka se sama aktualizuje.",
   "web.plan.paymentFailed": "Platba neprošla. Můžete to zkusit znovu.",
