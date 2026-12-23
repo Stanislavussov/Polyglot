@@ -79,9 +79,3 @@ export function markMistakes(text: string, mistakes: readonly TalkMistake[]): Te
   if (at < text.length) parts.push({ text: text.slice(at), mistake: null });
   return parts;
 }
-
-/** What the call is waiting on, drawn as the next line: the learner's words, or the tutor's answer. */
-export interface TalkWait {
-  who: TalkLine["role"];
-  label: string;
-}

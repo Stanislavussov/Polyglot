@@ -232,6 +232,12 @@ app" primary button there instead of the goal's link. The offer outranks the goa
 at the same height. Never during onboarding; "Not now" waits a week, "Don't show again",
 finishing or installing stop it. Settings → Install the app opens the guide any time.
 
+## Waiting for an answer in a conversation
+
+While the tutor or the mentor is thinking, `ThinkingPulse` stands where the answer will appear: two soft
+shapes, no bubble, no monster, no visible words (the owner's choice, 2026-12-23). It shows as soon as the
+wait begins, and in a live call its place is always kept, so coming and going never moves the text.
+
 ## Loading inside a card
 
 A paragraph that is still loading inside a card shows `MonsterLoader inline` (a small monster

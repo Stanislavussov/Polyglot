@@ -216,3 +216,4 @@
 - Tap any synonym on a translation card to look that word up straight away.
 - New in Learn on the Pro plan: "Lesson with a teacher" listens to up to eight hour-long lessons a month on Preply, Zoom or Telegram, writes down what you and your teacher say, and shows your mistakes and new words afterwards.
 - In a live talk you can now take your time: your tutor lets you think, answers sooner once you have finished, and stops talking the moment you cut in.
+- While your tutor or mentor is thinking, you now see a small, calm sign right where the answer will appear.

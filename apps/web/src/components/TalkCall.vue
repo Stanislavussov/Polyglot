@@ -7,7 +7,7 @@
     <div
       class="sticky bottom-[calc(var(--dock-h,0px)+0.5rem)] z-10 -mx-2 space-y-3 rounded-2xl border border-line bg-surface p-3 shadow-card sm:-mx-3 md:bottom-4"
     >
-      <VoiceWave :level="call.level" :processing="busy" :label="statusText" />
+      <VoiceWave :level="level" :processing="false" :label="statusText" />
 
       <p v-if="failedText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failedText }}</p>
 
@@ -58,7 +58,6 @@ import { Check, Mic, PhoneOff, RotateCcw } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, watch } from "vue";
 import { t } from "../lib/i18n";
 import type { TalkDetail } from "../lib/talk-api";
-import type { TalkWait } from "../lib/talk-transcript";
 import { type CallTiming, useTalkCall } from "../lib/use-talk-call";
 import TalkTranscript from "./TalkTranscript.vue";
 import VoiceWave from "./VoiceWave.vue";
@@ -95,24 +94,23 @@ const STATUS: Record<string, string> = {
   ending: "web.talk.reviewing",
   reviewFailed: "web.talk.ended",
 };
-const statusText = computed(() => t(STATUS[shownPhase.value] ?? "web.talk.listening"));
-
-// The wait is drawn as the next line of the talk: first the learner's words on their way, then the tutor thinking.
-const waiting = computed<TalkWait | null>(() => {
-  const phase = shownPhase.value;
-  if (phase === "connecting") return { who: "assistant", label: t("web.talk.connecting") };
-  if (phase !== "sending") return null;
-  return call.pending.value
-    ? { who: "user", label: t("web.talk.sending") }
-    : { who: "assistant", label: t("web.talk.replying") };
+const statusText = computed(() => {
+  if (shownPhase.value === "sending" && !call.pending.value) return t("web.talk.replying");
+  return t(STATUS[shownPhase.value] ?? "web.talk.listening");
 });
+// The wave is the learner's voice only: it lies flat while the tutor is thinking.
+const level = () => (busy.value ? 0 : call.level());
 
-// Every new line, and every new wait, brings the foot of the talk into view: the call is followed hands-free.
+// Shown from the first short pause, while the status line still says "listening": the learner sees that
+// they were heard, and nothing tells them to stop.
+const waiting = computed(() => ["connecting", "sending"].includes(call.phase.value));
+
+// Every new line brings the foot of the talk into view: the call is followed hands-free.
 function scrollToEnd(): void {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduce ? "auto" : "smooth" });
 }
-watch([() => call.lines.value, waiting], () => void nextTick(scrollToEnd));
+watch(() => call.lines.value, () => void nextTick(scrollToEnd));
 
 const failedText = computed(() => {
   if (call.phase.value !== "failed") return null;
