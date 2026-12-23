@@ -198,6 +198,7 @@ import ShellSkeleton from "./ShellSkeleton.vue";
 import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";
 import VideosView from "./VideosView.vue";
+import SnakeView from "./SnakeView.vue";
 import WordAskView from "./WordAskView.vue";
 import WordPickerView from "./WordPickerView.vue";
 import WelcomeView from "./WelcomeView.vue";
@@ -225,6 +226,7 @@ const views = {
   talk: TalkView,
   lesson: LessonView,
   mistakes: MistakesView,
+  snake: SnakeView,
   ask: WordAskView,
   extension: ConnectExtensionView,
 } as const;
@@ -247,6 +249,7 @@ const PAGE_PATH: Record<PageName, string> = {
   talk: "/learn/talk/",
   lesson: "/learn/lesson/",
   mistakes: "/learn/mistakes/",
+  snake: "/learn/snake/",
   ask: "/dictionary/ask/",
   extension: "/extension/",
 };
@@ -269,6 +272,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   talk: "web.talk.title",
   lesson: "web.lesson.title",
   mistakes: "web.mistakes.title",
+  snake: "web.snake.title",
   ask: "web.nav.dictionary",
   extension: "web.extension.title",
 };

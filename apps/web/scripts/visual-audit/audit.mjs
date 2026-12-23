@@ -52,6 +52,7 @@ export const PAGES = {
   lesson: "/learn/lesson/",
   mistakes: "/learn/mistakes/",
   practice: "/learn/mistakes/?practice=1",
+  snake: "/learn/snake/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
 };

@@ -1,0 +1,129 @@
+import { describe, expect, it } from "vitest";
+import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
+import { pickSnakeItems, type SnakeCandidates } from "./pick.js";
+
+const LANGS: Record<number, string> = { 1: "en", 2: "ru", 3: "de" };
+let nextId = 1;
+
+function card(original: string, text: string, opts: Partial<SrsDueVocabularyCard> = {}): SrsDueVocabularyCard {
+  const id = nextId++;
+  return {
+    translationId: id,
+    entryId: id,
+    original,
+    sourceLangId: 1,
+    targetLangId: 2,
+    inputType: original.includes(" ") ? "phrase" : "word",
+    emoji: null,
+    nativeMeaning: null,
+    sourceUsage: null,
+    text,
+    expressionType: null,
+    equivalentNote: null,
+    usageNote: null,
+    connotationWarning: null,
+    details: null,
+    difficulty: null,
+    srsEaseFactor: 2.5,
+    srsInterval: 1,
+    srsDueDate: null,
+    srsReviewCount: 0,
+    ...opts,
+  };
+}
+
+function source(over: Partial<SnakeCandidates>): SnakeCandidates {
+  return {
+    due: [],
+    ahead: [],
+    learningLangs: ["en"],
+    levels: [{ languageCode: "en", proficiencyLevel: "B1" }],
+    languageCodeOf: (id) => LANGS[id],
+    ...over,
+  };
+}
+
+describe("pickSnakeItems", () => {
+  it("builds the game from the learner's own words: words, phrasal verbs and idioms alike", () => {
+    const picked = pickSnakeItems(
+      source({
+        due: [card("weather", "погода"), card("give up", "сдаваться"), card("break the ice", "растопить лёд")],
+      }),
+    );
+    expect(picked?.items).toEqual([
+      { entryId: expect.any(Number), answer: "weather", clue: "погода", kind: "word" },
+      { entryId: expect.any(Number), answer: "give up", clue: "сдаваться", kind: "phrasal_verb" },
+      { entryId: expect.any(Number), answer: "break the ice", clue: "растопить лёд", kind: "expression" },
+    ]);
+  });
+
+  it("puts words due for review ahead of words not yet due, and stops at a game's worth", () => {
+    const due = ["bottle", "friend", "quiet"].map((w) => card(w, "x"));
+    const ahead = ["train", "money", "house"].map((w) => card(w, "x"));
+    const picked = pickSnakeItems(source({ due, ahead }), 4);
+    expect(picked?.items.map((i) => i.answer)).toEqual(["bottle", "friend", "quiet", "train"]);
+  });
+
+  it("lets in only the words that fit the learner's stated level", () => {
+    const due = [card("bottle", "бутылка"), card("weather", "погода"), card("neighbour", "сосед")];
+    const answers = (level: string) =>
+      pickSnakeItems(source({ due, levels: [{ languageCode: "en", proficiencyLevel: level }] }))?.items.map(
+        (i) => i.answer,
+      );
+    expect(answers("A1")).toEqual(["bottle"]);
+    expect(answers("B1")).toEqual(["bottle", "weather"]);
+    expect(answers("C1")).toEqual(["bottle", "weather", "neighbour"]);
+  });
+
+  it("plays a language with no stated level at B1", () => {
+    const picked = pickSnakeItems(source({ due: [card("weather", "погода")], levels: [] }));
+    expect(picked?.level).toBe("B1");
+    expect(picked?.items).toHaveLength(1);
+  });
+
+  it("spells the side in the studied language even when the word was saved the other way round", () => {
+    const reversed = card("сдаваться", "give up", { sourceLangId: 2, targetLangId: 1 });
+    expect(pickSnakeItems(source({ due: [reversed] }))?.items[0]).toMatchObject({
+      answer: "give up",
+      clue: "сдаваться",
+    });
+  });
+
+  it("leaves out sentences and cards with no studied language on either side", () => {
+    const sentence = card("I would like tea", "я бы выпил чаю", { inputType: "sentence" });
+    const foreign = card("Wetter", "погода", { sourceLangId: 3 });
+    expect(pickSnakeItems(source({ due: [sentence, foreign] }))).toBeNull();
+  });
+
+  it("offers each dictionary entry once even when it is due in several languages", () => {
+    const first = card("weather", "погода");
+    const twin = { ...card("weather", "Wetter"), entryId: first.entryId, targetLangId: 3 };
+    expect(pickSnakeItems(source({ due: [first, twin] }))?.items).toHaveLength(1);
+  });
+
+  it("plays one language per game: the studied one with the most fitting words, the main one on a tie", () => {
+    const en = [card("weather", "погода")];
+    const de = ["Wetter", "Flasche"].map((w) => card(w, "x", { sourceLangId: 3 }));
+    const both = { learningLangs: ["en", "de"], levels: [] };
+    expect(pickSnakeItems(source({ ...both, due: [...en, ...de] }))?.languageCode).toBe("de");
+    expect(pickSnakeItems(source({ ...both, due: [...en, de[0] as SrsDueVocabularyCard] }))?.languageCode).toBe("en");
+  });
+
+  it("clues a word in the native language even when its card in another studied language comes first", () => {
+    const de = card("weather", "Wetter", { targetLangId: 3 });
+    const ru = { ...card("weather", "погода"), entryId: de.entryId };
+    const picked = pickSnakeItems(source({ nativeLang: "ru", learningLangs: ["en", "de"], due: [de, ru] }));
+    expect(picked?.items).toEqual([expect.objectContaining({ answer: "weather", clue: "погода" })]);
+  });
+
+  it("brings words not played yet first on another round, then repeats the rest", () => {
+    const due = ["bottle", "friend", "quiet"].map((w) => card(w, "x"));
+    const seen = due.slice(0, 2).map((c) => c.entryId);
+    const picked = pickSnakeItems(source({ due, seen }));
+    expect(picked?.items.map((i) => i.answer)).toEqual(["quiet", "bottle", "friend"]);
+  });
+
+  it("gives nothing to play for an empty dictionary", () => {
+    expect(pickSnakeItems(source({}))).toBeNull();
+  });
+});

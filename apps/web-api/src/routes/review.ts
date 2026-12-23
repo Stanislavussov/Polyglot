@@ -4,8 +4,6 @@ import {
   logEvent,
   nextSessionCard,
   orderRecordEntries,
-  rateEntry,
-  recordMatureIfCrossed,
   type SrsDueVocabularyCard,
   type User,
 } from "@polyglot/core";
@@ -14,6 +12,7 @@ import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { cardAudio, languageOrder } from "./card-audio.js";
 import { toDictionaryDetail } from "./dictionary.js";
+import { rateWord } from "./rate-word.js";
 
 // The entries this browser session has shown: the server keeps no deck between requests.
 const seenSchema = z.array(z.number().int().positive()).max(200).default([]);
@@ -125,23 +124,8 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
     if (!params.success || !body.success) return reply.status(400).send({ code: "invalid_rating" });
     const user = request.learner;
 
-    // Same write path as a bot flashcard rating: grade, SM-2 per language row, review log.
-    const written = await rateEntry(
-      { vocabulary: services.vocabularyRepository, reviews: services.wordReviewRepository },
-      user.id,
-      params.data.entryId,
-      body.data.rating,
-      "web",
-    );
+    const written = await rateWord(services, user.id, params.data.entryId, body.data.rating, "web");
     if (!written) return reply.status(404).send({ code: "not_found" });
-    for (const [translationId, result] of written) {
-      await recordMatureIfCrossed(services.momentumService, {
-        userId: user.id,
-        entryId: params.data.entryId,
-        translationId,
-        interval: result.interval,
-      });
-    }
     const stageUp = entryStageUp(body.data.rating, written.values());
     logEvent("web.card_rated", {
       entryId: params.data.entryId,

@@ -529,6 +529,7 @@ export {
   presetTitle,
   savePickedItem,
 } from "./modules/word-picker/index.js";
+export * from "./modules/word-snake/index.js";
 export {
   type AICircuitEvent,
   type AICircuitObserver,
