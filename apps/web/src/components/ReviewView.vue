@@ -103,8 +103,8 @@
       <p v-if="notice" role="status" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
 
       <template v-if="revealed">
-        <!-- The answer comes first, so the learner checks themselves before rating. -->
-        <TranslationBlock v-for="translation in split.answer" :key="translation.lang" :translation="translation">
+        <!-- Rating sits right under the answer's word: below its synonyms and examples it fell off the screen. -->
+        <TranslationBlock v-for="(translation, index) in split.answer" :key="translation.lang" :translation="translation">
           <template #speak>
             <SpeakButton
               v-if="speaks(translation.lang)"
@@ -115,23 +115,13 @@
               @notice="showNotice"
             />
           </template>
+          <template v-if="index === 0" #underWord>
+            <ReviewRating class="mt-4" :ratings="ratings" :busy="busy" @rate="rate" />
+          </template>
         </TranslationBlock>
 
-        <div class="space-y-3 rounded-2xl bg-primary-soft p-4 text-center">
-          <p class="text-base font-semibold text-primary-soft-fg">{{ t("web.review.how") }}</p>
-          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <button
-              v-for="rating in ratings"
-              :key="rating.value"
-              type="button"
-              :class="rating.value === 'again' ? 'btn-secondary !text-danger' : 'btn-secondary'"
-              :disabled="busy"
-              @click="rate(rating.value)"
-            >
-              {{ t(rating.label) }}
-            </button>
-          </div>
-        </div>
+        <!-- A card saved without translations still has to be rated, or the deck would stop on it. -->
+        <ReviewRating v-if="split.answer.length === 0" :ratings="ratings" :busy="busy" @rate="rate" />
 
         <NativeMeaningBlock :meaning="card.detail.nativeMeaning" :usage="card.detail.sourceUsage" />
         <WordEtymology :explore="explore" />
@@ -185,6 +175,7 @@ import type { CardFrontFields, Rating, ReviewState, WordStage } from "../lib/typ
 import MistakesDueBanner from "./MistakesDueBanner.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import NativeMeaningBlock from "./NativeMeaningBlock.vue";
+import ReviewRating from "./ReviewRating.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";
 import WordExploreMenu from "./WordExploreMenu.vue";
