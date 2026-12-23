@@ -295,6 +295,29 @@ describe("web live conversation", () => {
     expect(history.body).toMatchObject({ remainingSec: null, items: [{ id: sessionId, mistakeCount: 1 }] });
   });
 
+  it("ignores the tutor's own voice heard over the reply, and takes real words said over it as a turn", async () => {
+    const { userId, stream } = await setUp("tester", ["you went to the park", "Wait, I have a question"]);
+    const opened = await stream("/api/conversation");
+    const sessionId = String(opened.lines[0]!.id);
+
+    const echo = await stream(`/api/conversation/${sessionId}/turn?over=1`, wav(1));
+    expect(echo.lines).toEqual([{ type: "wait", reason: "silence" }]);
+    expect((await conversationRepository.getTurns(sessionId)).map((t) => t.role)).toEqual(["assistant"]);
+
+    const cutIn = await stream(`/api/conversation/${sessionId}/turn?over=1`, wav(1));
+    expect(cutIn.lines.some((line) => line.type === "say")).toBe(true);
+    const turns = await conversationRepository.getTurns(sessionId);
+    expect(turns.map((t) => t.role)).toEqual(["assistant", "user", "assistant"]);
+    // The line the learner cut into stays whole: they can still read it.
+    expect(turns[0]?.text).toBe("Oh, you went to the park! What did you see?");
+
+    // Going on over the new answer drops it, and its minutes are given back.
+    const before = (await conversationRepository.getSession(sessionId, userId))!.speechSec;
+    const merged = await stream(`/api/conversation/${sessionId}/turn?merge=1`, wav(1));
+    expect(merged.lines.some((line) => line.type === "say")).toBe(true);
+    expect((await conversationRepository.getSession(sessionId, userId))!.speechSec).toBe(before + 1);
+  });
+
   it("keeps mistakes from a call and a grammar check together, until fixed three times in a row", async () => {
     const { stream, call, userId } = await setUp("tester", ["Yesterday I goed to the park"]);
     const opened = await stream("/api/conversation");

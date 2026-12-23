@@ -75,9 +75,14 @@ const emit = defineEmits<{ review: [detail: TalkDetail]; close: []; openHistory:
 
 const call = useTalkCall(props.timing, (detail) => emit("review", detail));
 
-const busy = computed(() => ["connecting", "sending", "ending"].includes(call.phase.value));
+// A part is sent at every short pause. Until the silence is long enough to mean "finished", the screen
+// goes on listening: switching to "sending" and back at each breath made the call jump about.
+const shownPhase = computed(() =>
+  call.phase.value === "sending" && call.settling.value ? "speaking" : call.phase.value,
+);
+const busy = computed(() => ["connecting", "sending", "ending"].includes(shownPhase.value));
 const canTalk = computed(() => ["listening", "thinking", "speaking", "tutor"].includes(call.phase.value));
-const canFinish = computed(() => call.phase.value === "speaking" || call.phase.value === "thinking");
+const canFinish = computed(() => ["speaking", "thinking"].includes(shownPhase.value));
 
 const STATUS: Record<string, string> = {
   connecting: "web.talk.connecting",
@@ -90,11 +95,11 @@ const STATUS: Record<string, string> = {
   ending: "web.talk.reviewing",
   reviewFailed: "web.talk.ended",
 };
-const statusText = computed(() => t(STATUS[call.phase.value] ?? "web.talk.listening"));
+const statusText = computed(() => t(STATUS[shownPhase.value] ?? "web.talk.listening"));
 
 // The wait is drawn as the next line of the talk: first the learner's words on their way, then the tutor thinking.
 const waiting = computed<TalkWait | null>(() => {
-  const phase = call.phase.value;
+  const phase = shownPhase.value;
   if (phase === "connecting") return { who: "assistant", label: t("web.talk.connecting") };
   if (phase !== "sending") return null;
   return call.pending.value

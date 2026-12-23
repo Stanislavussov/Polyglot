@@ -43,7 +43,7 @@ function deps(overrides: Partial<VoiceBenchmarkDeps> = {}): VoiceBenchmarkDeps &
       prompt ? "Yesterday I go home." : "Yesterday I went home.",
     ),
     // Cuts the learner off on the subordinate clause — the failure the report must surface.
-    classifyTurnEnd: vi.fn(async () => ({ complete: true, reason: "complete" as const })),
+    classifyTurnEnd: vi.fn(async () => ({ complete: true, reason: "complete" as const, mayGoOn: false })),
     // A second look that "helpfully" fixes the learner's grammar: the failure the report must surface.
     repair: vi.fn(async (transcript: string) => transcript.replace("I go", "I went")),
     saveAudio: vi.fn(async (fileName: string) => {

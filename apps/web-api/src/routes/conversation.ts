@@ -53,6 +53,7 @@ const samples = new Map<string, Uint8Array>();
 const turnQuery = z.object({
   merge: z.enum(["0", "1"]).optional(),
   final: z.enum(["0", "1"]).optional(),
+  over: z.enum(["0", "1"]).optional(),
 });
 
 /** What the browser reads: the voice as base64, since NDJSON lines are text. */
@@ -202,7 +203,13 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
         takeLearnerTurn(
           deps(services),
           ctx,
-          { audio, durationSec, merge: query.data.merge === "1", final: query.data.final === "1" },
+          {
+            audio,
+            durationSec,
+            merge: query.data.merge === "1",
+            final: query.data.final === "1",
+            over: query.data.over === "1",
+          },
           emit,
         ),
       { event: "conversation.turn_failed", code: "talk_failed" },

@@ -167,7 +167,7 @@ export interface ConversationConfig {
   ttsFallbackVoice: string;
   /** Send U+0301 stress marks to the TTS. Off until the benchmark shows the voice obeys them. */
   ttsStressMarks: boolean;
-  /** Silence after which the browser sends what it has, for the end-of-turn check. */
+  /** Silence after which the browser sends what it has. Work starts then; the voice waits for a longer silence. */
   pauseMs: number;
   /** Silence after an unfinished turn before the tutor offers help. */
   helpAfterMs: number;

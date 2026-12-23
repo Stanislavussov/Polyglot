@@ -38,7 +38,7 @@ retention is the control bounding it — check it before widening what is logged
 | Routing | `mode_router.routed`, `.rejected`, `.idle_fallback` |
 | Mentor | `mentor.idle_prompt_shown` (`idleMs`), `.idle_prompt_choice` (`stay` \| `translate` \| `stale`) |
 | Grammar check | `grammar_check.completed` (`language`, `issues`), `.unsupported_language` (`detectedLanguage`), `.failed`, `.reply_failed` |
-| Live conversation | `conversation.started`, `.ended`, `.open_failed`, `.turn_failed`, `.reply_failed`, `.help_failed`, `.review_failed`, `.voice_sample_failed` (`voice`, `lang`), `.transcript_repair` (`outcome`: `kept` \| `repaired` \| `refused` \| `failed`, `lang`, `ms`, `kinds` — name/misheard/native per applied fix, `refusedFor` — why each other fix was refused) |
+| Live conversation | `conversation.started`, `.ended`, `.open_failed`, `.turn_failed`, `.reply_failed`, `.help_failed`, `.review_failed`, `.voice_sample_failed` (`voice`, `lang`), `.turn_timing` (`lang`, `audioSec`, `sttMs`, `decidedMs` — from upload to the decision to answer or wait, `outcome`: `answer` \| `may_go_on` \| `wait`, `lateRepair`), `.transcript_repair` (`outcome`: `kept` \| `repaired` \| `refused` \| `failed`, `lang`, `ms`, `kinds` — name/misheard/native per applied fix, `refusedFor` — why each other fix was refused) |
 | Telegram | `telegram.api.call`, `.body` (debug), `.failed` |
 | Session | `session.loaded`/`.saved`/`.miss` (debug), `.repaired`, `.reset`, `.deleted` |
 | Translation | `translation.language_detected`, `.direction_resolved`, `.completed`, `.failed`, `.clarification_requested`, `.quick_answer.completed` (`outcome`: `shown` \| `none` \| `late` \| `withheld`, `ms`), `.quick_answer.failed` |
