@@ -236,3 +236,4 @@
 - Word cards are calmer: a tip on how a word sounds is now a quiet line under it instead of a yellow warning.
 - Words you played in “Word snake” no longer disappear: open the list under the game to see them all, listen to them and save the ones you like.
 - You can now scroll the page while playing “Word snake”: a quick swipe scrolls, and a finger held on a letter for a moment builds the word.
+- Settings → Card layout now shows a sample card fully opened: flip a switch and see right away what it adds — it saves by itself, and every switch now works for words from the language you're learning too.

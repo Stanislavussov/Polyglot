@@ -588,7 +588,7 @@ export {
   NOTIFICATION_TEMPLATE_FIELD_KEYS,
 } from "./shared/notification-template.types.js";
 export { isFinitePositive } from "./shared/numbers.js";
-export { applyTemplateFields, TEMPLATE_PREVIEW_OUTPUT } from "./shared/template-preview.js";
+export { applyTemplateFields, templatePreviewOutput } from "./shared/template-preview.js";
 export type { InputContext } from "./shared/translation-template.service.js";
 export {
   resolveOutputConfig,

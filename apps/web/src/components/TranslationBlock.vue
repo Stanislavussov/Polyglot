@@ -26,7 +26,7 @@
     </template>
     <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
     <!-- Held while the card streams in, so the notes arriving never push the next language down. -->
-    <CardFold v-if="part === 'fold' && (folded || pending)" plain class="-mb-2 mt-2" :label="t('web.dictionary.details')" :disabled="!folded">
+    <CardFold v-if="part === 'fold' && (folded || pending)" plain :open="expanded" class="-mb-2 mt-2" :label="t('web.dictionary.details')" :disabled="!folded">
       <div v-if="folded" class="space-y-3 pb-1">
         <EquivalentNote :type="translation.expressionType" :note="translation.equivalentNote" />
         <ConnotationNote :note="translation.connotationWarning" />
@@ -80,8 +80,9 @@ import StreamText from "./StreamText.vue";
 const COPIED_MS = 1800;
 
 /** `stream`: the translate card, typed out as it arrives; `pending`: more of this language is still on its way. */
+/** `expanded`: "Details" starts open. */
 /** `pickable`: a tap on a synonym asks for that word's own card, in this language. */
-const props = defineProps<{ translation: TranslateTarget; stream?: boolean; part?: "fold"; pending?: boolean; pickable?: boolean }>();
+const props = defineProps<{ translation: TranslateTarget; stream?: boolean; part?: "fold"; pending?: boolean; pickable?: boolean; expanded?: boolean }>();
 const emit = defineEmits<{ pickSynonym: [synonym: string, lang: string] }>();
 
 const copied = ref(false);
