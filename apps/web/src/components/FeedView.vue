@@ -26,6 +26,7 @@
           <p class="text-sm text-ink-muted [@media(hover:none)]:hidden">{{ t("web.feed.keys") }}</p>
           <p v-if="best > 0" class="text-sm text-ink-muted">{{ t("web.feed.best", { score: best }) }}</p>
         </div>
+        <FeedLanguages :model-value="language" @update:model-value="pickLanguage" />
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
           <span class="min-w-0">
             <span class="block text-base">{{ t("web.feed.calm") }}</span>
@@ -55,30 +56,29 @@
         <p class="min-w-0 flex-1 text-right text-sm text-ink-muted">{{ t("web.snake.score", { score: game.score }) }}</p>
         <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.pause')" :title="t('web.feed.pause')" :disabled="view.tone !== 'play'" @click="pause"><Pause class="size-4" aria-hidden="true" /></button>
       </div>
-      <div class="flex items-start justify-between gap-3">
-        <h2 ref="clue" tabindex="-1" class="min-w-0 outline-none">
-          <span class="block text-sm text-ink-muted">{{ t("web.feed.wants") }}</span>
-          <span class="line-clamp-3 break-words text-2xl font-semibold">{{ view.item.clue }}</span>
-        </h2>
-        <LangBadge :code="view.item.lang" />
-      </div>
+      <!-- The language stands in the order itself: apart from it, it was missed and a word in another language was fed. -->
+      <h2 ref="clue" tabindex="-1" class="min-w-0 outline-none">
+        <span class="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted">{{ t("web.feed.wants") }} <LangBadge :code="view.item.lang" /></span>
+        <span class="line-clamp-2 break-words text-2xl font-semibold">{{ view.item.clue }}</span>
+      </h2>
       <div class="stage-slot relative max-sm:-mx-2">
         <FeedStage :view="view" :label="`${t('web.feed.wants')}: ${view.item.clue}, ${languageName(view.item.lang)}`" :seconds="seconds" :streak="game.streak" :paused="paused" :calm="calm" @play="play" />
         <div v-if="paused" class="absolute inset-0 grid place-content-center gap-4 rounded-2xl bg-surface-muted text-center">
           <p class="text-2xl font-semibold">{{ t("web.feed.paused") }}</p>
           <button ref="resumeButton" type="button" class="btn-primary" @click="resume">{{ t("web.feed.resume") }}</button>
         </div>
+        <button v-if="view.tone === 'missed'" ref="nextButton" type="button" class="btn-primary absolute bottom-3 right-3 whitespace-nowrap" @click="next">{{ t("web.snake.next") }}</button>
       </div>
       <!-- The height is held, so the stage stays put while messages change. -->
-      <div class="flex min-h-14 items-center justify-between gap-3">
-        <p role="status" :class="['min-w-0 text-sm', view.tone === 'play' ? 'text-ink-muted' : 'font-semibold']">{{ message }}</p>
-        <button v-if="view.tone === 'missed'" ref="nextButton" type="button" class="btn-primary shrink-0" @click="next">{{ t("web.snake.next") }}</button>
+      <div class="flex min-h-12 items-center">
+        <p role="status" class="min-w-0 break-words text-sm font-semibold">{{ message }}</p>
       </div>
     </div>
 
     <div v-else-if="phase === 'done' && game" class="card space-y-4">
       <h2 ref="doneTitle" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.snake.done") }}</h2>
       <p class="text-base text-ink-muted">{{ t("web.feed.doneText", { fed, total: played.length, score: game.score }) }} {{ t("web.feed.best", { score: best }) }}</p>
+      <FeedLanguages :model-value="language" @update:model-value="pickLanguage" />
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-primary max-sm:w-full" @click="playAgain">{{ t("web.snake.again") }}</button>
         <button v-if="unsaved.length > 0" type="button" class="btn-secondary max-sm:w-full" :disabled="savingWord" @click="saveAll">{{ t("web.feed.saveAll") }}</button>
@@ -97,6 +97,7 @@ import { t } from "../lib/i18n";
 import { languageName } from "../lib/settings-store";
 import { useFeedGame } from "../lib/use-feed-game";
 import BackLink from "./BackLink.vue";
+import FeedLanguages from "./FeedLanguages.vue";
 import FeedMonster from "./FeedMonster.vue";
 import FeedStage from "./FeedStage.vue";
 import FeedWordList from "./FeedWordList.vue";
@@ -111,9 +112,11 @@ const {
   fresh,
   game,
   goOn,
+  language,
   open,
   paused,
   phase,
+  pickLanguage,
   play,
   played,
   removeWord,
@@ -177,7 +180,7 @@ async function saveAll(): Promise<void> {
 function begin(): void {
   allSaved.value = false;
   allFailed.value = false;
-  start();
+  void start();
 }
 
 async function playAgain(): Promise<void> {
@@ -200,7 +203,11 @@ function resume(): void {
   paused.value = false;
   void toClue();
 }
+// The button comes up under the finger that has just fed the wrong sweet; the same press must not skip the answer.
+const MISS_GUARD_MS = 350;
+let missedAt = 0;
 function next(): void {
+  if (performance.now() - missedAt < MISS_GUARD_MS) return;
   goOn();
   void toClue();
 }
@@ -214,6 +221,7 @@ watch(
   () => view.value?.tone,
   async (tone) => {
     if (tone !== "missed") return;
+    missedAt = performance.now();
     await nextTick();
     nextButton.value?.focus({ preventScroll: true });
   },
@@ -249,17 +257,13 @@ onBeforeUnmount(() => document.removeEventListener("visibilitychange", onHidden)
     position: fixed;
     inset: 0;
     z-index: 50;
-    margin: 0;
+    /* The page's vertical rhythm (space-y) would push the cover down. */
+    margin: 0 !important;
     display: grid;
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 5fr);
     column-gap: 1rem;
     border-radius: 0;
     padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  }
-  .playing > :nth-child(2),
-  .playing > :last-child {
-    flex-direction: column;
-    align-items: flex-start;
   }
   .playing > .stage-slot {
     grid-area: 1 / 2 / -1 / 3;
