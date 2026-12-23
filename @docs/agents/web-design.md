@@ -45,7 +45,7 @@ the same blue faded into the surface (`primary-off`), not a different colour. Ne
 The logo (`public/favicon.svg` and the PNG icons rendered from it) uses the same blue on navy. Every value lives in
 `apps/web/src/styles/tokens.css`; components use the tokens only.
 
-**Depth is tone, not lines or shadows** (the phone bar's edge is the one exception, see Quick buttons): `canvas` (the page, the menu) → `surface` (a card, the phone's bottom bar) →
+**Depth is tone, not lines or shadows** (the phone bar's edge is the one exception, see Quick buttons): `canvas` (the page, the phone's top bar) → `surface` (a card, the computer menu, the phone's bottom bar) →
 `surface-muted` (a panel or chip on a card). `surface-overlay` is what floats: menus, sheets, popovers.
 
 Contrast is WCAG AA and checked, not assumed: `pnpm --filter @polyglot/web visual` fails any text
@@ -247,6 +247,7 @@ Games live in the Learn hub's "Play" group. They wear the app's own parts — `.
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
+Tiles are capitals, but the built word is written as in the dictionary ("das Haus", never "das HAUS").
 Help never costs work: a hint keeps the letters that are right, and each further press puts the shown tile in place.
 Nothing makes the learner wait: a finished or skipped word leaves by itself, sooner on a tap, and stays only while it is open.
 A finger on the board never scrolls the page, so the board shrinks until the whole game fits between header and dock.
