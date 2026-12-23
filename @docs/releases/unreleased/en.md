@@ -220,3 +220,4 @@
 - New in Learn: "Word snake", a quick game for a spare minute — slide your finger across the letters and build words, phrases and idioms from your own dictionary; every word you play counts as a review.
 - The save button on word cards now says "Save", so you can spot it at a glance, even on a small phone.
 - Tap "Customize" under a translation to choose what your cards show — synonyms, examples and more — without a trip to Settings.
+- On your phone, the new "Learning" button at the bottom opens every way to learn at once, from Word snake to videos and grammar, wherever you are on the site.

@@ -7,3 +7,10 @@ export type NavigationStep = "top" | "open";
 export function navigationStep(target: PageName, current: PageName, search: string): NavigationStep {
   return target === current && search === "" ? "top" : "open";
 }
+
+// A plain click switches the view in place; modified clicks (new tab, etc.) keep normal link behaviour.
+export function isPlainClick(
+  event: Pick<MouseEvent, "button" | "metaKey" | "ctrlKey" | "shiftKey" | "altKey">,
+): boolean {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
