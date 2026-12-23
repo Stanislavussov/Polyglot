@@ -6,20 +6,20 @@
     :id="id"
     class="scroll-mt-20 md:scroll-mt-6"
     :label="t('web.dictionary.askEtymology')"
+    :icon="History"
     :disabled="pending"
     :open="etymologyOpen"
     @update:open="onToggle"
   >
-    <div class="pt-1">
-      <MonsterLoader v-if="busy === 'etymology'" inline :label="t('web.ask.etymologyLoading')" />
-      <p v-else-if="etymology" class="whitespace-pre-line rounded-2xl bg-surface-muted px-4 py-3 text-base">{{ etymology }}</p>
-      <!-- A limit or a locked feature is said where the tap was, not at the foot of the card. -->
-      <ExploreNotice v-else-if="noticeAt === 'etymology'" :notice="notice" />
-    </div>
+    <MonsterLoader v-if="busy === 'etymology'" inline on-muted :label="t('web.ask.etymologyLoading')" />
+    <p v-else-if="etymology" class="whitespace-pre-line text-base">{{ etymology }}</p>
+    <!-- A limit or a locked feature is said where the tap was, not at the foot of the card. -->
+    <ExploreNotice v-else-if="noticeAt === 'etymology'" :notice="notice" />
   </CardFold>
 </template>
 
 <script setup lang="ts">
+import { History } from "lucide-vue-next";
 import { useId, watch } from "vue";
 import { t } from "../lib/i18n";
 import { bringIntoView } from "../lib/bring-into-view";

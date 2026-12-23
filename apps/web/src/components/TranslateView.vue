@@ -271,7 +271,7 @@
                 </div></div>
               </div>
             </Transition>
-            <!-- What the word means, in full; the note about it and its examples fold under "Show more". -->
+            <!-- What the word means, in full; the note about it and its examples fold under "About this word". -->
             <NativeMeaningBlock
               v-if="!sentenceLike"
               :key="resultSeq"
@@ -284,7 +284,7 @@
                  frame, and glides shut for a word in the learner's own language, which has none. -->
             <Transition name="collapse">
               <div v-if="etymologyShown" class="collapse-box !mt-0">
-                <div><WordEtymology :explore="explore" :pending="waiting" /></div>
+                <div><div class="pt-2"><WordEtymology :explore="explore" :pending="waiting" /></div></div>
               </div>
             </Transition>
           </header>

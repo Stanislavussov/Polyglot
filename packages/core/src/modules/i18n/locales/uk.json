@@ -660,8 +660,6 @@
   "web.translate.recentEmpty": "Тут з’являться ваші останні переклади.",
   "web.translate.clearHistory": "Очистити історію",
   "web.translate.removeFromHistory": "Видалити «{word}» з історії",
-  "web.translate.showMore": "Показати більше",
-  "web.translate.showLess": "Показати менше",
   "web.translate.loading": "Перекладаю. Це може тривати кілька секунд.",
   "web.translate.whichLanguage": "Якою мовою «{word}»?",
   "web.translate.unknownLanguage": "Не можу зрозуміти, якою мовою «{word}». Виберіть мову:",

@@ -176,8 +176,9 @@ flags stay in one column. Every language label on a card — the word's own and 
 section — is `LangBadge` (flag and name, no frame, 36px tall to line up with the buttons).
 What a card offers beyond the word (etymology, the mentor, clarify) is `useWordExplore` with
 `WordExploreMenu`, `WordEtymology` and `WordExplorePanel`, on every card. Etymology sits with the word's own meaning,
-above the other languages. Everything that expands on a card is a `CardFold` (`ShowMore` is one): chevron, then a blue
-label; never a `<details>` styled in place.
+above the other languages. Everything that expands on a card is a `CardFold`: a full-width row
+with its name on the left and a chevron on the right, on its own tonal panel, or `plain` inside a panel that is already there.
+The name says what is inside ("About this word", "Etymology", "Details"), never "Show more". Never a `<details>` styled in place.
 
 ```vue
 <WordCard as="li">

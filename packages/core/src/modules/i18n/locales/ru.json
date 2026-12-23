@@ -660,8 +660,6 @@
   "web.translate.recentEmpty": "Здесь появятся ваши последние переводы.",
   "web.translate.clearHistory": "Очистить историю",
   "web.translate.removeFromHistory": "Удалить «{word}» из истории",
-  "web.translate.showMore": "Показать больше",
-  "web.translate.showLess": "Показать меньше",
   "web.translate.loading": "Перевожу. Это может занять несколько секунд.",
   "web.translate.whichLanguage": "На каком языке «{word}»?",
   "web.translate.unknownLanguage": "Не могу понять, на каком языке «{word}». Выберите язык:",
