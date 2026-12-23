@@ -9,6 +9,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./login-link": {
+      "source": "./src/modules/identity/login-link.ts",
+      "types": "./dist/modules/identity/login-link.d.ts",
+      "import": "./dist/modules/identity/login-link.js"
+    },
     "./word-snake": {
       "source": "./src/modules/word-snake/session.ts",
       "types": "./dist/modules/word-snake/session.d.ts",

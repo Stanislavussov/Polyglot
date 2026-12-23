@@ -61,7 +61,7 @@ import { LoaderCircle } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { claimDevice } from "../lib/device-data";
-import { afterLogin } from "../lib/return-path";
+import { afterLogin, botLoginLink } from "../lib/return-path";
 import type { Me } from "../lib/types";
 import { setLang, t } from "../lib/i18n";
 import { inTelegramBrowser } from "../lib/pwa-runtime";
@@ -123,7 +123,11 @@ onMounted(async () => {
     devLogin.value = auth.devLogin;
     // A local run cannot use Telegram (it refuses localhost as a bot domain), so dev login replaces it.
     if (!auth.devLogin) {
-      config.value = { botId: auth.botId, botLoginUrl: auth.botLoginUrl, googleClientId: auth.googleClientId };
+      config.value = {
+        botId: auth.botId,
+        botLoginUrl: botLoginLink(auth.botLoginUrl, window.location.search),
+        googleClientId: auth.googleClientId,
+      };
     }
   } catch {
     notice.value = "failed";

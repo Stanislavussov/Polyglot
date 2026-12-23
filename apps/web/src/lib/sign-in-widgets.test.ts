@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readTelegramButtonLogin, readTelegramRedirect } from "./sign-in-widgets";
+import { readTelegramButtonLogin, readTelegramRedirect, withoutTelegramLogin } from "./sign-in-widgets";
 
 const user = { id: 42, first_name: "Ann", username: "ann", auth_date: 1_700_000_000, hash: "a".repeat(64) };
 
@@ -40,6 +40,11 @@ describe("readTelegramButtonLogin", () => {
   it("reads every signed field the bot's button adds to the address, and nothing else", () => {
     const full = { ...user, first_name: "Аня & Co", last_name: "+1", photo_url: "https://t.me/i/userpic/a.jpg" };
     expect(readTelegramButtonLogin(query({ ...full, next: "/learn/" }))).toEqual(full);
+  });
+
+  it("leaves only the page to return to in the address", () => {
+    expect(withoutTelegramLogin(query({ next: "/learn/?a=1", ...user }))).toBe("?next=%2Flearn%2F%3Fa%3D1");
+    expect(withoutTelegramLogin(query(user))).toBe("");
   });
 
   it("ignores an address without a complete login", () => {
