@@ -209,6 +209,12 @@ A row in a list shows one button ("Open", tonal, bottom-right under a right-hand
 `ActionMenu`, fed a `BarAction[]` in priority order, the destructive action last. A toast confirms what gives no
 other sign (Copy).
 
+## Settings list (`SettingsRow`)
+
+Settings opens on the languages; every other setting is a `SettingsRow` in one card: icon, name, what is set now
+(when a word says it), and a `BottomSheet` with the setting itself. A row without a slot acts at once (Install the app).
+A new setting is a new row, never a new card on the page.
+
 ## Text input (`ComposerCard`)
 
 Every free-text box (translate, asking about a word, the mentor, the grammar check) is a
