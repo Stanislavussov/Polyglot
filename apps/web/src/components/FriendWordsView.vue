@@ -2,7 +2,7 @@
   <!-- One friend: every word the two sent each other, oldest on top as in any chat, and the button for the next one. -->
   <section class="flex flex-1 flex-col">
     <BackLink href="/friends/" :label="t('web.friends.title')" />
-    <div class="mt-2 flex items-center gap-3">
+    <div class="mt-2 flex min-h-12 items-center gap-3">
       <!-- Here too: a friend who sent nothing yet has no monster below. -->
       <button v-if="friend" type="button" class="state-layer shrink-0 rounded-full bg-surface p-1.5" :aria-label="friend.nickname" aria-haspopup="dialog" @click="meeting = true">
         <MonsterFigure :monster="friend.monster" class="size-9" />

@@ -1,7 +1,6 @@
 <template>
   <section class="min-w-0">
     <h1 class="page-title">{{ t("web.dictionary.title") }}</h1>
-    <DictionaryInvitations />
 
     <!-- Phones: the list menu and the filter and sort icons share one row, so the search below gets the full width. -->
     <div ref="toolbar" class="scroll-mt-20 md:scroll-mt-6">
@@ -166,7 +165,6 @@ import type { Dictionary, DictionaryFilterState, DictionaryItem, DictionaryPage,
 import { haptic } from "../lib/haptics";
 import BottomSheet from "./BottomSheet.vue";
 import DictionaryFilters from "./DictionaryFilters.vue";
-import DictionaryInvitations from "./DictionaryInvitations.vue";
 import DictionaryPeopleSheet from "./DictionaryPeopleSheet.vue";
 import DictionaryRow from "./DictionaryRow.vue";
 import DictionarySwitcher from "./DictionarySwitcher.vue";

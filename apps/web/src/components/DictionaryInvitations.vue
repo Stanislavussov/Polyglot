@@ -1,6 +1,6 @@
 <template>
-  <!-- Friends' shared dictionaries that wait for this learner's yes. Shown where they look for friends and for words. -->
-  <ul v-if="invitations.length" class="mt-6 space-y-4">
+  <!-- Friends' shared dictionaries that wait for this learner's yes. -->
+  <ul v-if="invitations.length" class="mt-4 space-y-4">
     <li v-for="invitation in invitations" :key="invitation.sharedId" class="card flex flex-wrap items-center gap-x-4 gap-y-3" aria-live="polite">
       <MonsterFigure :monster="invitation.admin.monster" :face="joined.has(invitation.sharedId) ? 'happy' : 'smile'" class="size-16 shrink-0" />
       <div class="min-w-0 flex-1 basis-48">
@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, watch } from "vue";
+import { nextTick, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { me } from "../lib/me-store";
@@ -36,25 +36,14 @@ import MonsterFigure from "./MonsterFigure.vue";
 // Mirrors MAX_SHARED_DICTIONARIES in core; the server is what enforces it.
 const MAX_SHARED_DICTIONARIES = 10;
 
-const invitations = ref<DictionaryInvitation[]>([]);
+const props = defineProps<{ waiting: DictionaryInvitation[] }>();
+
+// A copy: an answered one leaves it, or stays with the link to open it.
+const invitations = ref(props.waiting);
 /** Accepted on this visit, with the dictionary each one became. */
 const joined = ref(new Map<number, number>());
 const busy = ref(false);
 const openLinks = ref<HTMLAnchorElement[]>([]);
-
-// Nearly always there is none, and `me` already knows: no request for an empty answer.
-watch(
-  () => me.value?.dictionaryInvites ?? 0,
-  async (waiting) => {
-    if (waiting === 0 || invitations.value.length > 0) return;
-    try {
-      invitations.value = (await api.dictionaryInvitations()).items;
-    } catch {
-      // The number in the menu stays, and the next visit asks again.
-    }
-  },
-  { immediate: true },
-);
 
 function drop(sharedId: number): void {
   invitations.value = invitations.value.filter((invitation) => invitation.sharedId !== sharedId);

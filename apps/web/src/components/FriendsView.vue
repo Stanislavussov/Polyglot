@@ -3,7 +3,6 @@
     <h1 class="page-title">{{ t("web.friends.title") }}</h1>
 
     <FriendInviteCard v-if="token" :token="token" @joined="joined" />
-    <DictionaryInvitations />
 
     <div class="card mt-6">
       <form @submit.prevent="ask">
@@ -40,6 +39,7 @@
       <button type="button" class="btn-secondary mt-3" @click="load">{{ t("web.common.retry") }}</button>
     </div>
     <template v-else>
+      <DictionaryInvitations :waiting="invitations" />
       <p v-if="people.length === 0" class="mt-6 text-base text-ink-muted">{{ t("web.friends.empty") }}</p>
 
       <div v-if="incoming.length" class="card mt-4">
@@ -83,15 +83,15 @@
           </PersonRow>
         </ul>
       </div>
-    </template>
 
-    <div v-if="me?.features.progress" class="card mt-4">
-      <label class="flex min-h-11 cursor-pointer items-center gap-3 text-base font-medium">
-        <input type="checkbox" role="switch" class="switch" :checked="me.showsProgress" :disabled="switching" aria-describedby="shows-progress-hint" @change="showProgress(!me.showsProgress)" />
-        {{ t("web.friends.showProgress") }}
-      </label>
-      <p id="shows-progress-hint" class="mt-1 text-sm text-ink-muted">{{ t("web.friends.showProgressHint") }}</p>
-    </div>
+      <div v-if="me?.features.progress" class="card mt-4">
+        <label class="flex min-h-11 cursor-pointer items-center gap-3 text-base font-medium">
+          <input type="checkbox" role="switch" class="switch" :checked="me.showsProgress" :disabled="switching" aria-describedby="shows-progress-hint" @change="showProgress(!me.showsProgress)" />
+          {{ t("web.friends.showProgress") }}
+        </label>
+        <p id="shows-progress-hint" class="mt-1 text-sm text-ink-muted">{{ t("web.friends.showProgressHint") }}</p>
+      </div>
+    </template>
 
     <InviteSheet :open="inviting" @close="inviting = false" />
   </section>
@@ -106,7 +106,7 @@ import { t } from "../lib/i18n";
 import { inviteTokenIn } from "../lib/invite-link";
 import { me } from "../lib/me-store";
 import { toast } from "../lib/toast";
-import type { AskFriendOutcome, Friend, FriendInList } from "../lib/types";
+import type { AskFriendOutcome, DictionaryInvitation, Friend, FriendInList } from "../lib/types";
 import ActionMenu from "./ActionMenu.vue";
 import DictionaryInvitations from "./DictionaryInvitations.vue";
 import FriendInviteCard from "./FriendInviteCard.vue";
@@ -131,6 +131,7 @@ const answer = ref<{ text: string; bad: boolean } | null>(null);
 const busy = ref(false);
 const inviting = ref(false);
 const switching = ref(false);
+const invitations = ref<DictionaryInvitation[]>([]);
 const field = ref<HTMLInputElement | null>(null);
 const friendsTitle = ref<HTMLElement | null>(null);
 
@@ -147,7 +148,10 @@ function show(items: FriendInList[]): void {
 async function load(): Promise<void> {
   failed.value = false;
   try {
-    show((await api.friends()).items);
+    // Together, so nothing moves down when the second answer comes; without the invitations the page still works.
+    const [friends, waiting] = await Promise.all([api.friends(), api.dictionaryInvitations().catch(() => ({ items: [] }))]);
+    invitations.value = waiting.items;
+    show(friends.items);
   } catch {
     failed.value = true;
   }
