@@ -215,18 +215,30 @@ importers:
 
   apps/landing:
     dependencies:
+      '@astrojs/vue':
+        specifier: ^7.0.3
+        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
       astro:
         specifier: ^7.3.5
         version: 7.3.5(@types/node@25.5.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
       autoprefixer:
         specifier: ^10.6.1
         version: 10.6.1(postcss@8.5.28)
+      flag-icons:
+        specifier: 7.5.0
+        version: 7.5.0
+      lucide-vue-next:
+        specifier: ^1.0.0
+        version: 1.0.0(vue@3.5.35(typescript@5.9.3))
       postcss:
         specifier: ^8.5.28
         version: 8.5.28
       tailwindcss:
         specifier: ^3.4.17
         version: 3.4.19(tsx@4.21.0)(yaml@2.9.1)
+      vue:
+        specifier: ^3.5.17
+        version: 3.5.35(typescript@5.9.3)
 
   apps/translation-benchmark:
     dependencies:
@@ -3273,6 +3285,7 @@ packages:
   glob@13.0.7:
     resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   global-directory@4.0.1:
     resolution: {integrity: sha512-wHTUcDUoZ1H5/0iVqEudYW4/kAlN5cZ3j/bXn0Dpbizl9iaUVeWSHqiOjsgk6OW2bkLclbBjzewBz6weQ1zA2Q==}

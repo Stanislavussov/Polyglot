@@ -1,0 +1,32 @@
+---
+import type { Hue } from "../../../web/src/lib/hues";
+
+interface Props {
+  as?: "article" | "li";
+  /** Tint of the media area. */
+  hue: Hue;
+  title: string;
+  text: string;
+  mediaClass?: string;
+}
+
+const { as: Tag = "article", hue, title, text, mediaClass } = Astro.props;
+
+// Whole class names: Tailwind only ships classes it finds spelled out.
+const MEDIA: Record<Hue, string> = {
+  blue: "bg-hue-blue-soft",
+  yellow: "bg-hue-yellow-soft",
+  green: "bg-hue-green-soft",
+  violet: "bg-hue-violet-soft",
+  red: "bg-hue-red-soft",
+};
+---
+
+<!-- The app's card with media edge to edge on top, like the tiles on its Learn page. -->
+<Tag class="card flex min-w-0 flex-col overflow-hidden !p-0">
+  <div class:list={["relative overflow-hidden", MEDIA[hue], mediaClass]}><slot /></div>
+  <div class="p-6">
+    <h3 class="font-display text-2xl font-bold tracking-tight">{title}</h3>
+    <p class="mt-2 text-pretty text-base text-ink-muted">{text}</p>
+  </div>
+</Tag>

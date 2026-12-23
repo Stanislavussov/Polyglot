@@ -1,0 +1,23 @@
+---
+interface Props {
+  country: string;
+  class?: string;
+}
+
+const { country, class: className = "size-5" } = Astro.props;
+
+const FLAGS = import.meta.glob<string>("../../node_modules/flag-icons/flags/1x1/{gb,ru,cz,de,fr,es,it,pt,ua,pl,kz}.svg", {
+  query: "?url",
+  import: "default",
+  eager: true,
+});
+---
+
+<!-- The square flag of the app's LangFlag. -->
+<img
+  src={FLAGS[`../../node_modules/flag-icons/flags/1x1/${country}.svg`]}
+  alt=""
+  width="20"
+  height="20"
+  class:list={["shrink-0 rounded-[33%] object-cover", className]}
+/>

@@ -1,0 +1,119 @@
+---
+import BigMonster from "./BigMonster.astro";
+import Flag from "./Flag.astro";
+
+const samples = [
+  {
+    word: "spill the tea",
+    emoji: "🫖",
+    country: "gb",
+    lang: "English",
+    tag: "idiom, slang",
+    meaning: "to share the gossip",
+    translations: [
+      { country: "de", lang: "Deutsch", text: "aus dem Nähkästchen plaudern" },
+      { country: "es", lang: "Español", text: "contar el chisme" },
+      { country: "ru", lang: "Русский", text: "рассказать сплетни" },
+    ],
+  },
+  {
+    word: "Feierabend",
+    emoji: "🌇",
+    country: "de",
+    lang: "Deutsch",
+    tag: "noun, everyday",
+    meaning: "the free time after work is done",
+    translations: [
+      { country: "gb", lang: "English", text: "end of the working day" },
+      { country: "cz", lang: "Čeština", text: "konec pracovní doby" },
+      { country: "ru", lang: "Русский", text: "конец рабочего дня" },
+    ],
+  },
+  {
+    word: "sobremesa",
+    emoji: "☕",
+    country: "es",
+    lang: "Español",
+    tag: "noun, everyday",
+    meaning: "the long talk at the table after a meal",
+    translations: [
+      { country: "gb", lang: "English", text: "after-dinner conversation" },
+      { country: "de", lang: "Deutsch", text: "Tischgespräch nach dem Essen" },
+      { country: "it", lang: "Italiano", text: "chiacchiere dopo pranzo" },
+    ],
+  },
+];
+---
+
+<div class="relative mx-auto w-full max-w-md lg:mr-0 lg:max-w-[30rem]" data-hero>
+  <BigMonster class="mx-auto -mb-[10%] block w-[48%] sm:-mb-[14%] sm:w-[68%]" />
+
+  <div class="relative">
+    <!-- Paws over the card's edge. -->
+    <span class="absolute -top-4 left-[14%] z-10 h-9 w-14 rounded-full bg-primary" aria-hidden="true"></span>
+    <span class="absolute -top-4 right-[14%] z-10 h-9 w-14 rounded-full bg-primary" aria-hidden="true"></span>
+
+    <!-- Every sample sits in one grid cell, so the card keeps the tallest one's height and never jumps. -->
+    <div class="card grid !p-5 !pt-9 sm:!p-6 sm:!pt-9" aria-live="polite">
+      {
+        samples.map((sample, index) => (
+          <div class:list={["col-start-1 row-start-1 min-w-0 transition-opacity duration-300", index > 0 && "invisible opacity-0"]} data-sample>
+            <p class="flex items-center gap-2 text-sm font-medium">
+              <Flag country={sample.country} />
+              {sample.lang}
+              <span class="font-normal italic text-ink-muted">{sample.tag}</span>
+            </p>
+            <p class="mt-2 font-display text-3xl font-extrabold tracking-tight">
+              <span aria-hidden="true">{sample.emoji}</span> {sample.word}
+            </p>
+            <p class="mt-1 text-base text-ink-muted">{sample.meaning}</p>
+            <ul class="mt-4 space-y-1">
+              {sample.translations.map((line) => (
+                <li class="rounded-md bg-surface-muted px-4 py-3 first:rounded-t-2xl last:rounded-b-2xl">
+                  <span class="flex items-center gap-2 text-sm text-ink-muted">
+                    <Flag country={line.country} />
+                    {line.lang}
+                  </span>
+                  <span class="mt-0.5 block text-xl font-semibold text-primary">{line.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="mt-5 flex flex-wrap justify-center gap-2" role="group" aria-label="Show another word">
+    {
+      samples.map((sample, index) => (
+        <button type="button" class="filter-chip !px-3 sm:!px-4" aria-pressed={index === 0 ? "true" : "false"} data-pick>
+          {sample.word}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  const hero = document.querySelector("[data-hero]");
+  const monster = hero?.querySelector(".watcher");
+  const cards = [...(hero?.querySelectorAll("[data-sample]") ?? [])];
+  const picks = [...(hero?.querySelectorAll("[data-pick]") ?? [])];
+
+  picks.forEach((pick, chosen) => {
+    pick.addEventListener("click", () => {
+      picks.forEach((other, index) => {
+        other.setAttribute("aria-pressed", String(index === chosen));
+      });
+      cards.forEach((card, index) => {
+        card.classList.toggle("invisible", index !== chosen);
+        card.classList.toggle("opacity-0", index !== chosen);
+      });
+      monster?.classList.add("is-glad");
+    });
+  });
+  monster?.addEventListener("animationend", (event) => {
+    if (event.target === monster) monster.classList.remove("is-glad");
+  });
+</script>

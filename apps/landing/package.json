@@ -10,9 +10,13 @@
     "clean": "rm -rf dist .astro node_modules/.astro"
   },
   "dependencies": {
+    "@astrojs/vue": "^7.0.3",
     "astro": "^7.3.5",
     "autoprefixer": "^10.6.1",
+    "flag-icons": "7.5.0",
+    "lucide-vue-next": "^1.0.0",
     "postcss": "^8.5.28",
-    "tailwindcss": "^3.4.17"
+    "tailwindcss": "^3.4.17",
+    "vue": "^3.5.17"
   }
 }

@@ -215,5 +215,6 @@
 - A word's meaning now shows in full, with the notes about the word and its examples tucked under "Show more".
 - Tap any synonym on a translation card to look that word up straight away.
 - New in Learn on the Pro plan: "Lesson with a teacher" listens to up to eight hour-long lessons a month on Preply, Zoom or Telegram, writes down what you and your teacher say, and shows your mistakes and new words afterwards.
+- Our home page, polyglot.monster, has a whole new look: the blue monster you know from the app now greets you there, brings words in several languages and keeps an eye on your cursor.
 - The website has a calmer new look: soft cards without outlines, rounder buttons, clear switches in settings, and names under the four buttons at the bottom of your phone.
 - New in Learn: "Word snake", a quick game for a spare minute — slide your finger across the letters and build words, phrases and idioms from your own dictionary; every word you play counts as a review.

@@ -1,0 +1,31 @@
+---
+import GoogleLogo from "../../../web/src/components/GoogleLogo.vue";
+import TelegramLogo from "../../../web/src/components/TelegramLogo.vue";
+import { LOGIN_URL } from "../links";
+
+interface Props {
+  class?: string;
+}
+
+// Both lead to the login page, where the app draws the real buttons (SignInButtons).
+const services = [
+  { name: "Google", logo: GoogleLogo },
+  { name: "Telegram", logo: TelegramLogo },
+];
+---
+
+<div class:list={["flex items-center", Astro.props.class]}>
+  <span class="mr-1.5 text-sm text-ink-muted"><span class="font-semibold text-ink">No card needed.</span> Sign in with</span>
+  {
+    services.map((service) => (
+      <a
+        href={LOGIN_URL}
+        aria-label={`Sign in with ${service.name}`}
+        title={service.name}
+        class="grid h-11 w-8 place-items-center rounded-full transition-colors hover:bg-surface-muted"
+      >
+        <service.logo class="size-[1.125rem]" />
+      </a>
+    ))
+  }
+</div>

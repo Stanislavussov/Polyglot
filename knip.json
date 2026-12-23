@@ -22,8 +22,10 @@
       "project": ["src/**/*.ts"]
     },
     "apps/landing": {
-      "entry": ["src/pages/**/*.astro"],
-      "project": ["src/**/*.{astro,ts}"]
+      // watch.ts is imported from a page's client <script>, which knip does not follow.
+      "entry": ["src/pages/**/*.astro", "src/watch.ts"],
+      "project": ["src/**/*.{astro,ts}"],
+      "ignoreDependencies": ["flag-icons"]
     },
     "apps/bot": {
       "entry": [

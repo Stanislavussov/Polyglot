@@ -5,13 +5,14 @@
        jittery. The phrase has a fixed slot and cross-fades, so a new phrase never shifts the card.
        `size="sm"`: the figure alone, 44px drawn over a 28px place (the emoji's, beside the translate card's word): any
        smaller and the lens and bike read as specks; the 8px it spills on each side is the card's own gaps.
+       `size="lg"`: the landing page's scenes (apps/landing), where the monster is the picture.
        `figure` off: the phrase alone, in the placeholder row where the translation will land. -->
   <!-- Every loop runs on the page's clock (`--since`): the card swaps its placeholder for the word mid-wait, which
        remounts the monster, and a loop starting over at that moment made it pop into another pose. -->
   <div class="clock flex items-center gap-4" :style="{ '--since': since }">
     <div
       v-if="figure"
-      :class="['relative grid shrink-0 place-items-center', size === 'sm' ? '-m-2 size-11' : 'size-12', `mood-${mood}`]"
+      :class="['relative grid shrink-0 place-items-center', SIZE[size], `mood-${mood}`]"
       aria-hidden="true"
     >
       <template v-if="mood === 'think'">
@@ -103,9 +104,11 @@
 import type { MonsterMood } from "../lib/monster-moods";
 import MonsterBody from "./MonsterBody.vue";
 
+const SIZE = { sm: "-m-2 size-11", md: "size-12", lg: "size-40" } as const;
+
 const since = `${-Math.round(performance.now())}ms`;
 
-withDefaults(defineProps<{ label?: string; size?: "sm" | "md"; figure?: boolean; mood?: MonsterMood }>(), {
+withDefaults(defineProps<{ label?: string; size?: keyof typeof SIZE; figure?: boolean; mood?: MonsterMood }>(), {
   label: undefined,
   size: "md",
   figure: true,
