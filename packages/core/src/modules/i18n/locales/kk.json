@@ -895,6 +895,7 @@
   "web.plan.comingSoon": "Ақылы тарифтер жақында шығады.",
   "web.plan.buy": "{plan} таңдау",
   "web.plan.buyHint": "Карта, Apple Pay немесе Google Pay. Ай сайын ұзартылады.",
+  "web.plan.terms": "Сату және ақша қайтару шарттары",
   "web.plan.paid": "Төлем өтті. Тарифіңіз қосылды.",
   "web.plan.paymentPending": "Банктің төлемді растауын күтудеміз. Бет өздігінен жаңарады.",
   "web.plan.paymentFailed": "Төлем өтпеді. Қайта көруге болады.",

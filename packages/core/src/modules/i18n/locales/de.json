@@ -895,6 +895,7 @@
   "web.plan.comingSoon": "Bezahltarife kommen bald.",
   "web.plan.buy": "{plan} wählen",
   "web.plan.buyHint": "Karte, Apple Pay oder Google Pay. Verlängert sich monatlich.",
+  "web.plan.terms": "Verkaufsbedingungen und Rückerstattung",
   "web.plan.paid": "Zahlung erhalten. Dein Tarif ist aktiv.",
   "web.plan.paymentPending": "Wir warten auf die Bestätigung der Bank. Die Seite aktualisiert sich von selbst.",
   "web.plan.paymentFailed": "Die Zahlung hat nicht geklappt. Du kannst es noch einmal versuchen.",

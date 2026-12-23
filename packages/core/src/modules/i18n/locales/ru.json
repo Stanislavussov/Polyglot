@@ -895,6 +895,7 @@
   "web.plan.comingSoon": "Платные тарифы скоро появятся.",
   "web.plan.buy": "Выбрать {plan}",
   "web.plan.buyHint": "Карта, Apple Pay или Google Pay. Продлевается каждый месяц.",
+  "web.plan.terms": "Условия продажи и возврата",
   "web.plan.paid": "Оплата прошла. Тариф включён.",
   "web.plan.paymentPending": "Ждём подтверждения от банка. Страница обновится сама.",
   "web.plan.paymentFailed": "Оплата не прошла. Можно попробовать ещё раз.",

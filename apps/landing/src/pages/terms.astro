@@ -1,0 +1,69 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { SELLER, SUPPORT_EMAIL } from "../links";
+
+const h2 = "mt-10 mb-3 text-2xl font-bold";
+const list = "list-disc space-y-2 pl-5 text-ink-muted";
+---
+
+<SiteLayout
+  title="Terms of sale and refunds — Polyglot Monster"
+  description="Who sells the Polyglot Monster plans, how payment and monthly renewal work, and how to get your money back."
+  path="terms/"
+>
+  <article class="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8 sm:py-20">
+    <h1 class="text-3xl font-extrabold sm:text-5xl sm:leading-[1.1]">Terms of sale and refunds</h1>
+    <p class="text-ink-muted mt-4">
+      These terms apply when you buy a Polyglot Monster plan on our website. Last changed: 23 December 2026.
+    </p>
+
+    <h2 class={h2}>Who sells the plans</h2>
+    <p class="text-ink-muted">
+      The seller is {SELLER.name}, {SELLER.address}. Company number (IČO): {SELLER.companyNumber}. {SELLER.register}.
+      Contact: <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>.
+      Google sells nothing here, even if you came from our browser extension.
+    </p>
+
+    <h2 class={h2}>What you buy</h2>
+    <p class="text-ink-muted">
+      A plan opens extra features and higher limits in your Polyglot Monster account for one month. The Plans page shows
+      what each plan includes and its price before you pay. The plan opens as soon as the payment is confirmed. You can
+      use Polyglot Monster without paying, on the Free plan. The website is in beta testing, so features may still change.
+    </p>
+
+    <h2 class={h2}>Price and payment</h2>
+    <p class="text-ink-muted">
+      Prices are in euros and final: the seller is not a VAT payer, and we add no fees. If your card uses another currency,
+      your bank converts the amount and may charge for it. You pay on the page of Comgate, a Czech payment company. We never
+      see your card number.
+    </p>
+
+    <h2 class={h2}>Monthly renewal</h2>
+    <ul class={list}>
+      <li>A plan renews every month: the same card is charged the price you last paid, until you turn the renewal off.</li>
+      <li>You can turn it off at any time on the Plans page. Your plan then works until the end of the month you paid for, and you are not charged again.</li>
+      <li>If a renewal payment does not go through, the plan ends and your account moves to Free. Your saved words stay.</li>
+    </ul>
+
+    <h2 class={h2}>Refunds</h2>
+    <ul class={list}>
+      <li>Changed your mind? Write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> within 14 days of buying a plan and we return the full amount, even if you have used it. You do not need to give a reason.</li>
+      <li>Tell us which account you use and the date of the payment. We return the money within 14 days of your message, to the card you paid with. The plan ends when we do.</li>
+      <li>Were you charged for a renewal you did not want? Write to us too, and we will look for a fair solution.</li>
+    </ul>
+
+    <h2 class={h2}>If something does not work</h2>
+    <p class="text-ink-muted">
+      Write to us and describe the problem. We answer within 30 days at the latest. If we cannot agree, a consumer can ask
+      the Czech Trade Inspection Authority to settle the dispute out of court:
+      <a href="https://www.coi.cz/en/" class="text-link">coi.cz</a>.
+    </p>
+
+    <h2 class={h2}>Law</h2>
+    <p class="text-ink-muted">
+      Czech law applies. If you are a consumer, you also keep every right that the law of the country you live in gives you
+      and that a contract cannot take away. How we handle your data is in the
+      <a href="/privacy/" class="text-link">privacy policy</a>. The terms shown when you buy apply to that purchase.
+    </p>
+  </article>
+</SiteLayout>

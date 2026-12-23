@@ -101,6 +101,15 @@
       <LockKeyhole class="size-4 shrink-0" aria-hidden="true" />
       {{ info.checkout ? t("web.plan.buyHint") : t("web.plan.upgradeHint") }}
     </p>
+    <a
+      v-if="info?.checkout"
+      href="https://polyglot.monster/terms/"
+      target="_blank"
+      rel="noopener"
+      class="mt-2 inline-flex min-h-11 items-center text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
+    >
+      {{ t("web.plan.terms") }}
+    </a>
     <div v-if="info?.personal.length" class="mt-6 flex items-start gap-3 rounded-2xl bg-primary-soft px-4 py-3 text-base text-primary-soft-fg">
       <Gift class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
       <div class="min-w-0">

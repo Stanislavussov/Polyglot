@@ -895,6 +895,7 @@
   "web.plan.comingSoon": "Los planes de pago llegan pronto.",
   "web.plan.buy": "Elegir {plan}",
   "web.plan.buyHint": "Tarjeta, Apple Pay o Google Pay. Se renueva cada mes.",
+  "web.plan.terms": "Condiciones de venta y reembolsos",
   "web.plan.paid": "Pago recibido. Tu plan está activo.",
   "web.plan.paymentPending": "Esperando a que el banco confirme el pago. La página se actualizará sola.",
   "web.plan.paymentFailed": "El pago no se completó. Puedes intentarlo de nuevo.",

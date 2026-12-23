@@ -1,6 +1,6 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { SUPPORT_EMAIL } from "../links";
+import { SELLER, SUPPORT_EMAIL } from "../links";
 
 const h2 = "mt-10 mb-3 text-2xl font-bold";
 const list = "list-disc space-y-2 pl-5 text-ink-muted";
@@ -15,7 +15,7 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
     <h1 class="text-3xl font-extrabold sm:text-5xl sm:leading-[1.1]">Privacy policy</h1>
     <p class="text-ink-muted mt-4">
       This policy covers the Polyglot Monster browser extension, the parts of your Polyglot Monster account it uses, and payments and feedback on our website.
-      Polyglot Monster is responsible for the data. Contact: <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>.
+      {SELLER.name}, {SELLER.address}, company number {SELLER.companyNumber}, is responsible for the data. Contact: <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>.
       Last changed: 23 December 2026.
     </p>
 
