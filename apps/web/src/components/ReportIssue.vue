@@ -83,8 +83,9 @@
 
 <script setup lang="ts">
 import { ImagePlus, MessageSquarePlus, X } from "lucide-vue-next";
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { api } from "../lib/api";
+import { asksForFeedback } from "../lib/feedback-link";
 import { t } from "../lib/i18n";
 import { ISSUE_AREAS, MAX_DESCRIPTION_LENGTH, pastedImage, prepareScreenshot, toBase64 } from "../lib/report";
 import type { IssueArea, IssueType } from "../lib/types";
@@ -172,5 +173,12 @@ async function send(): Promise<void> {
   }
 }
 
+// From the sign-in page's invitation; the address is cleaned so a reload does not open the form again.
+onMounted(() => {
+  if (!asksForFeedback(window.location.pathname + window.location.search)) return;
+  window.history.replaceState(null, "", window.location.pathname);
+  type.value = "suggestion";
+  openForm();
+});
 onBeforeUnmount(() => setScreenshot(null));
 </script>

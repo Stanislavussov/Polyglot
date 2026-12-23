@@ -160,12 +160,13 @@ Built: `payments` table (unique `(provider, charge_id)`), `HostedPaymentProvider
 `createHostedCheckoutService` (start / settle / verifyRenewal), the Comgate adapter
 (`packages/adapters/payments`), web routes `POST /api/plan/checkout`, `POST /api/plan/settle`,
 `POST /api/payments/comgate/notify`, and renewal routing by provider in the bot's sweep.
-Charges are in USD at the catalog's `price_usd_cents`, the price the page shows.
+Charges are in EUR (`PLAN_CURRENCY`, since 2026-12-23: the shop refuses USD) at the catalog's
+`price_usd_cents`, the price the page shows; the column name predates the switch.
 
 Before going live: sign Comgate as the s.r.o., set the Result URL in the Comgate portal to
 `https://<web origin>/api/payments/comgate/notify`, set the secrets, and ask Comgate to
-enable recurring payments (then `COMGATE_RECURRING=on`). Not built yet: cancel from the web,
-refunds, a reconciliation job, terms/withdrawal-right pages the PSP requires on the site.
+enable recurring payments (then `COMGATE_RECURRING=on`). The customer turns the
+renewal off on `/plan` (`subscriptions.renewal_canceled_at`). Not built yet: refunds, a reconciliation job, terms/withdrawal-right pages the PSP requires on the site.
 
 ### Trying the whole flow locally (no Comgate account)
 

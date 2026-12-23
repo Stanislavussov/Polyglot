@@ -19,6 +19,11 @@
       "types": "./dist/modules/identity/login-link.d.ts",
       "import": "./dist/modules/identity/login-link.js"
     },
+    "./plan-price": {
+      "source": "./src/modules/subscriptions/plan-price.ts",
+      "types": "./dist/modules/subscriptions/plan-price.d.ts",
+      "import": "./dist/modules/subscriptions/plan-price.js"
+    },
     "./word-snake": {
       "source": "./src/modules/word-snake/session.ts",
       "types": "./dist/modules/word-snake/session.d.ts",

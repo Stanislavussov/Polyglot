@@ -116,6 +116,8 @@ Behavioral invariants, not API surface — read source for signatures.
 - **Renewals repeat the price last paid** and run in the bot's renewal sweep for every
   channel, routed by `subscriptions.provider` (`routeRenewalsByProvider`). The mock renews
   only `provider = "mock"` rows. A network error rethrows — an outage never expires a payer.
+- **The customer owns the renewal.** `subscriptions.renewal_canceled_at` set = the sweep never asks the provider;
+  the paid period runs to its end, then Free. Switched on `/plan` through `setRenewal`.
 - Comgate is off until `COMGATE_MERCHANT` and `COMGATE_SECRET` are set; recurring charges
   stay off until `COMGATE_RECURRING=on`, after Comgate support enables them for the shop.
 

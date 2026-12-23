@@ -234,3 +234,6 @@
 - On a phone the page no longer zooms by accident: play “Feed the monster” and “Word snake” with quick taps and swipes, and everything stays in place.
 - Settings are easier to find your way around: your languages come first, and everything else is a short list that opens with one tap.
 - “Feed the monster” now has a goal: fill the monster up to pass the level and earn up to three stars, then move on to a harder one. On a phone the game takes the whole screen, and the cross at the top brings you back.
+- Plan prices are now in euros — pay with any card, and your bank converts the amount for you.
+- You can turn off the monthly renewal of your plan on the Plans page — it keeps working until the end of the month you paid for.
+- The website is in beta testing, and your ideas shape it: suggest an improvement right from the sign-in page.

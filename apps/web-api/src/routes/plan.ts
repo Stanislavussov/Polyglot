@@ -14,6 +14,7 @@ import type { WebServices } from "../services.js";
 const FREE_PLAN = "free";
 
 const checkoutBody = z.object({ plan: z.string().min(1).max(50) });
+const renewalBody = z.object({ on: z.boolean() });
 const settleBody = z.object({ chargeId: z.string().min(1).max(100) });
 const notifyBody = z.object({ transId: z.string().min(1).max(100) });
 
@@ -68,6 +69,8 @@ export function planRoutes(
         features: ALL_FEATURES.filter((key) => granted.has(key)),
         periodEnd: active?.currentPeriodEnd.toISOString() ?? null,
         trial: active ? isTrial(active) : false,
+        /** null = nothing will be charged, so there is nothing to switch. */
+        renews: services.hostedCheckout?.renewalOf(active) ?? null,
       },
       /** Opened for this person on top of the plan; the plan's own features are listed with the plans. */
       personal: grants.map(({ features, expiresAt }) => ({ features, expiresAt: expiresAt?.toISOString() ?? null })),
@@ -103,6 +106,16 @@ export function planRoutes(
     if (!started.ok) return reply.status(409).send({ code: "not_for_sale" });
     logEvent("payment.checkout_started", { userId: user.id, plan: decision.plan.name, provider: checkout.provider });
     return { url: started.url };
+  });
+
+  app.post("/api/plan/renewal", async (request, reply) => {
+    const checkout = services.hostedCheckout;
+    if (!checkout) return reply.status(503).send({ code: "checkout_closed" });
+    const parsed = renewalBody.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
+    const switched = await checkout.setRenewal(request.learner.id, parsed.data.on);
+    if (!switched) return reply.status(409).send({ code: "no_renewal" });
+    return { renews: parsed.data.on };
   });
 
   // The return from the checkout page. The notification usually arrives first;

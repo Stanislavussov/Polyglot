@@ -49,6 +49,7 @@ function trialRow(overrides: Partial<Subscription> = {}): Subscription {
     externalId: null,
     // Two hours left — inside the warning window.
     currentPeriodEnd: new Date("2026-09-18T12:20:00Z"),
+    renewalCanceledAt: null,
     createdAt: new Date("2026-09-11T12:20:00Z"),
     updatedAt: new Date(),
     ...overrides,
@@ -92,6 +93,7 @@ function harness(
       extend: vi.fn(async (_id: number, newPeriodEnd: Date) => {
         state.activeSubscription = { ...row, currentPeriodEnd: newPeriodEnd };
       }),
+      setRenewalCanceledAt: vi.fn(async () => {}),
       updateStatus: vi.fn(async (_id: number, status: Subscription["status"]) => {
         state.activeSubscription = status === "active" ? state.activeSubscription : null;
       }),

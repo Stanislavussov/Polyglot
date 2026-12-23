@@ -15,6 +15,7 @@ import {
   FEATURE_KEYS,
   type FeatureKey,
   formatLongDate,
+  formatPlanPrice,
   type I18nKey,
   isSupported,
   type PlanLimitConfig,
@@ -146,19 +147,13 @@ async function refuseAsDowngrade(ctx: BotContext, target: PurchasablePlan): Prom
   return current?.label ?? ctx.user.subscriptionPlan;
 }
 
-/** `500` → `$5`, `1050` → `$10.50`. */
-function formatPrice(cents: number): string {
-  const dollars = cents / 100;
-  return `$${Number.isInteger(dollars) ? dollars : dollars.toFixed(2)}`;
-}
-
 function planEmoji(name: string): string {
   return PLAN_EMOJI[name] ?? DEFAULT_PLAN_EMOJI;
 }
 
-/** "$5/mo" — one place, so the screen and its buttons can never disagree on a price. */
+/** "€5/mo" — one place, so the screen and its buttons can never disagree on a price. */
 function planPrice(plan: PurchasablePlan, lang: SupportedLang): string {
-  return t("planPricePerMonth", lang, { price: formatPrice(plan.priceUsdCents) });
+  return t("planPricePerMonth", lang, { price: formatPlanPrice(plan.priceUsdCents) });
 }
 
 /**
@@ -357,7 +352,7 @@ export async function handleBuyPlanCallback(ctx: BotContext): Promise<void> {
     .text(t("purchaseConfirmYes", lang), `plan:confirm:${plan.name}`)
     .text(t("purchaseConfirmNo", lang), "plan:cancel");
 
-  await ctx.reply(t("purchaseConfirmPrompt", lang, { plan: plan.label, price: formatPrice(plan.priceUsdCents) }), {
+  await ctx.reply(t("purchaseConfirmPrompt", lang, { plan: plan.label, price: formatPlanPrice(plan.priceUsdCents) }), {
     parse_mode: "HTML",
     reply_markup: keyboard,
   });

@@ -124,6 +124,8 @@ export interface PlanInfo {
     features: string[];
     periodEnd: string | null;
     trial: boolean;
+    /** The card is charged again at `periodEnd`; false = switched off, null = nothing to switch. */
+    renews: boolean | null;
   };
   /** Opened for this learner on top of the plan. */
   personal: { features: string[]; expiresAt: string | null }[];

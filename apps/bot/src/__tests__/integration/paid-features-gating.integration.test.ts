@@ -119,7 +119,7 @@ describe("paid features on a translation card (integration)", () => {
 
     // Assert — the badge is on the paid buttons only, each naming the tier that
     // actually sells it: clarify is the Plus rung, audio is Pro-only. A ⭐ on the
-    // speaker would send the reader to a $5 plan that cannot unlock it.
+    // speaker would send the reader to a €5 plan that cannot unlock it.
     const labels = cardLabels(harness);
     expect(labels[`tr:clarifypost:${cardMsgId}`]).toContain("⭐");
     expect(labels[`tr:altmeaning:${cardMsgId}`]).toContain("⭐");
@@ -142,8 +142,8 @@ describe("paid features on a translation card (integration)", () => {
     // The headline names the tapped feature and the cheapest plan that carries it —
     // Pro — even though the cheaper Plus rung is still on offer below it.
     expect(upsell).toContain("Word audio is a <b>Pro</b> feature");
-    expect(upsell).toContain("$5");
-    expect(upsell).toContain("$10");
+    expect(upsell).toContain("€5");
+    expect(upsell).toContain("€10");
     expect(lastMessageButtons(harness)).toEqual(["plan:buy:plus", "plan:buy:pro"]);
 
     // The offer reads as a ladder: Plus lists what it includes, Pro only what it
@@ -214,7 +214,7 @@ describe("paid features on a translation card (integration)", () => {
     const upsell = lastMessageText(harness);
     expect(upsell).toContain("Word audio is a <b>Pro</b> feature");
     expect(upsell).toContain("Everything in Plus");
-    expect(upsell).not.toContain("$5");
+    expect(upsell).not.toContain("€5");
     expect(lastMessageButtons(harness)).toEqual(["plan:buy:pro"]);
 
     // Assert — a card rendered after the upgrade drops the badge it no longer needs

@@ -116,11 +116,12 @@ export function fixtures(long, ui = "en") {
     { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345 },
   ];
   const plans = [
-    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: ["Translate", "Dictionary"], current: true, buyable: false },
+    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: ["Translate", "Dictionary"], current: false, buyable: false },
+    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["mentor"], current: true, buyable: false },
     {
       name: "pro",
       label: long ? "Professional Unlimited Plus" : "Pro",
-      priceUsdCents: 499,
+      priceUsdCents: 1050,
       translationLimit: null,
       video: true,
       features: long ? ["Unlimited translations in every language", "Mentor chat", W.sentence, "Voice"] : ["Unlimited", "Mentor", "Voice"],
@@ -228,8 +229,9 @@ export function fixtures(long, ui = "en") {
     "GET /extensions": { items: [{ id: 1, browser: "Chrome", createdAt: "2026-12-01T10:00:00Z", lastUsedAt: "2026-12-20T10:00:00Z" }] },
     "GET /settings/card": { synonyms: true, example: true, hint: false },
     "GET /template": { fields: { synonyms: true, examples: true, alternatives: true, equivalentNote: false, connotationWarning: true }, custom: false },
+    "POST /plan/renewal": { renews: long },
     "GET /plan": {
-      current: { name: "free", label: "Free", translationLimit: 30, features: ["Translate"], periodEnd: "2027-01-01T00:00:00Z", trial: long },
+      current: { name: "plus", label: "Plus", translationLimit: null, features: ["mentor"], periodEnd: "2027-01-01T00:00:00Z", trial: false, renews: !long },
       personal: [{ features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], expiresAt: "2027-02-21T00:00:00Z" }, ...(long ? [{ features: ["voiceInput"], expiresAt: null }] : [])],
       plans,
       checkout: true,
