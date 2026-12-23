@@ -3,15 +3,19 @@
  *
  * 1. With an empty dictionary any level and any studied language gives a full game of ready-made words.
  * 2. Exactly one option of an order is right: no trap is the answer again, nor another word for the same clue.
- * 3. A learner of several languages is asked in all of them, one word once, and meets the same word in another language as a trap.
+ * 3. A game is in one language, the main one unless the learner picked another; no sweet is in a different language.
+ *    Asked for all of them, it takes every studied language, one word once, with the same word in another as a trap.
  * 4. Own words come before ready-made ones; words missed earlier come first of all; words already played come last.
- * 5. Only a word up for review is marked due.
+ * 5. The order is always in the learner's own language, and no wrong sweet reads like the order; a word with no native
+ *    meaning at hand is not asked. Notes in brackets stay off the sweets.
+ *    Nor is a wrong sweet a synonym the card names, or the answer with a word, an article or an accent more or less.
+ * 6. Only a word up for review is marked due.
  */
 import { describe, expect, it } from "vitest";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
 import { getSupportedLangs } from "../i18n/i18n.js";
-import { sameMeaning } from "./options.js";
-import { FEED_ITEMS_PER_GAME, startWordFeed, type WordFeedDeps } from "./service.js";
+import { lookAlike, sameMeaning } from "./options.js";
+import { FEED_ALL_LANGUAGES, FEED_ITEMS_PER_GAME, startWordFeed, type WordFeedDeps } from "./service.js";
 import type { FeedSession } from "./session.js";
 
 const NOW = new Date("2026-12-23T10:00:00Z");
@@ -57,7 +61,22 @@ function expectFair(game: FeedSession | null): void {
   }
 }
 
+const ALL = { language: FEED_ALL_LANGUAGES };
+
 describe("startWordFeed", () => {
+  it("plays one language, the main one unless another studied one is picked, and mixes nothing in", async () => {
+    const due = [card(1, "Baum", "дерево"), card(1, "Baum", "strom", "cs"), card(2, "Tisch", "стол")];
+    const played = async (language?: string) => {
+      const game = await startWordFeed(learner(["de", "cs"], { due }), 7, NOW, { language });
+      expect(game?.items).toHaveLength(FEED_ITEMS_PER_GAME);
+      return new Set(game?.items.flatMap((item) => [item.lang, ...item.options.map((option) => option.lang)]));
+    };
+    expect(await played()).toEqual(new Set(["de"]));
+    expect(await played("cs")).toEqual(new Set(["cs"]));
+    expect(await played("fr")).toEqual(new Set(["de"]));
+    expect(await played("all")).toEqual(new Set(["de", "cs"]));
+  });
+
   it.each(["A1", "A2", "B1", "B2", "C1", "C2"])("deals a full, fair game at %s in every language", async (level) => {
     for (const lang of getSupportedLangs()) {
       const game = await startWordFeed(learner([lang], { level }), 7, NOW);
@@ -68,7 +87,7 @@ describe("startWordFeed", () => {
   });
 
   it("asks in every studied language, each word once, with the same word in another language as a trap", async () => {
-    const game = await startWordFeed(learner(["de", "cs", "pl"]), 7, NOW);
+    const game = await startWordFeed(learner(["de", "cs", "pl"]), 7, NOW, ALL);
     expectFair(game);
     expect(new Set(game?.items.map((item) => item.lang))).toEqual(new Set(["de", "cs", "pl"]));
     expect(new Set(game?.items.map((item) => item.starterId)).size).toBe(FEED_ITEMS_PER_GAME);
@@ -90,9 +109,74 @@ describe("startWordFeed", () => {
 
   it("takes the trap for an own word from its saved translation into another studied language", async () => {
     const deps = learner(["de", "cs"], { due: [card(1, "Baum", "дерево"), card(1, "Baum", "strom", "cs")] });
-    const own = (await startWordFeed(deps, 7, NOW))?.items.filter((item) => item.entryId === 1);
+    const own = (await startWordFeed(deps, 7, NOW, ALL))?.items.filter((item) => item.entryId === 1);
     expect(own).toHaveLength(1);
     expect(own?.[0]?.options.map((o) => o.text)).toEqual(expect.arrayContaining(["Baum", "strom"]));
+  });
+
+  // 2026-12-23: a word saved from English was asked for as "Fractional", with a wrong sweet "Fractional" beside it.
+  it("asks in the native language for a word saved from one studied language into another", async () => {
+    const own = async (due: SrsDueVocabularyCard[]) =>
+      (await startWordFeed(learner(["cs", "de"], { due }), 7, NOW, ALL))?.items.filter((item) => item.entryId === 1) ??
+      [];
+    const toCzech = card(1, "Bruchzahl", "zlomek (podst. jméno)", "cs");
+
+    const [translated] = await own([toCzech, card(1, "Bruchzahl", "дробь")]);
+    expect(translated).toMatchObject({ clue: "дробь", clueLang: "ru", answer: "zlomek" });
+    expect(translated?.options.find((o) => o.lang === "de")).toMatchObject({ text: "Bruchzahl", meaning: "дробь" });
+
+    const [explained] = await own([{ ...toCzech, nativeMeaning: "дробное число" }]);
+    expect(explained).toMatchObject({ clue: "дробное число", clueLang: "ru" });
+
+    expect(await own([toCzech])).toEqual([]);
+  });
+
+  it("lays no trap that is a synonym on the card or almost the answer itself", async () => {
+    const synonyms = [{ text: "der Stuhl" }];
+    const due = [
+      { ...card(1, "Sessel", "кресло"), sourceUsage: { explanation: "", synonyms } } as SrsDueVocabularyCard,
+      card(2, "der Stuhl", "стул"),
+      card(3, "sich setzen", "садиться"),
+      card(4, "setzen", "сажать"),
+      card(5, "der Sessel", "мягкое место"),
+    ];
+    const game = await startWordFeed(learner(["de"], { due }), 7, NOW);
+    const traps = (id: number) => {
+      const item = game?.items.find((found) => found.entryId === id);
+      return item?.options.filter((_, i) => i !== item.right).map((option) => option.text) ?? [];
+    };
+    expect(traps(1)).toHaveLength(2);
+    expect(traps(1)).not.toContain("der Stuhl");
+    expect(traps(1)).not.toContain("der Sessel");
+    expect(traps(3)).not.toContain("setzen");
+    expect(traps(4)).not.toContain("sich setzen");
+  });
+
+  it.each([
+    "A1",
+    "B1",
+    "C2",
+  ])("lays no look-alike trap in a ready-made game of three languages at %s", async (level) => {
+    for (const learning of [
+      ["en", "cs", "de"],
+      ["uk", "pl", "kk"],
+      ["es", "it", "pt"],
+      ["fr", "en", "es"],
+    ])
+      for (const { clue, answer, options, right } of (await startWordFeed(learner(learning, { level }), 7, NOW, ALL))
+        ?.items ?? [])
+        for (const [i, { text }] of options.entries())
+          if (i !== right)
+            expect([lookAlike(text, answer), lookAlike(text, clue)], `${clue}: ${text}`).toEqual([false, false]);
+  });
+
+  it("lays no trap that reads like the order", async () => {
+    const due = [card(1, "Fernsprecher", "Telefon"), card(1, "Fernsprecher", "telefon", "cs")];
+    for (const learning of [["cs"], ["cs", "de"], ["de", "cs"]])
+      for (const { clue, options, right } of (await startWordFeed(learner(learning, { due }), 7, NOW, ALL))?.items ??
+        [])
+        for (const [i, option] of options.entries())
+          if (i !== right) expect(option.text.toLowerCase()).not.toBe(clue.toLowerCase());
   });
 
   it("never lays a synonym of the answer as a trap", async () => {

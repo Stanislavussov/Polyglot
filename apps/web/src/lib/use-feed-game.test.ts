@@ -8,6 +8,7 @@
  * 5. Missed words are asked for first in the next game, on another day too; feeding one takes it off the list.
  * 6. Saving several words keeps those saved before a failure and tries only the rest again.
  * 7. Nothing can be played while the game is paused.
+ * 8. The game is in the main language until another choice; the choice is kept and deals a new game on Play.
  */
 import { createFeedSession, type FeedItem } from "@polyglot/core/word-feed";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,6 +18,7 @@ const server = vi.hoisted(() => ({ feedGame: vi.fn(), feedResult: vi.fn(), snake
 vi.mock("./learn-api", () => ({ learnApi: server }));
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
 
+const { settings } = await import("./settings-store");
 const { useFeedGame } = await import("./use-feed-game");
 
 const word = (over: Partial<FeedItem>): FeedItem => ({
@@ -49,6 +51,7 @@ async function visit() {
 const settle = () => vi.advanceTimersByTimeAsync(1500);
 
 beforeEach(() => {
+  settings.value = { learningLangs: ["de", "cs"] } as typeof settings.value;
   vi.useFakeTimers({ now: new Date("2026-12-23T12:00:00") });
   const store = new Map<string, string>();
   vi.stubGlobal("localStorage", {
@@ -142,12 +145,24 @@ describe("useFeedGame", () => {
     game.goOn();
     vi.setSystemTime(new Date("2026-12-25T12:00:00"));
     const later = await visit();
-    expect(server.feedGame).toHaveBeenLastCalledWith({ seen: [], seenStarters: [], again: [11], againStarters: [] });
+    expect(server.feedGame).toHaveBeenLastCalledWith({
+      seen: [],
+      seenStarters: [],
+      again: [11],
+      againStarters: [],
+      language: "de",
+    });
     later.start();
     later.play(0);
     await settle();
     await visit();
-    expect(server.feedGame).toHaveBeenLastCalledWith({ seen: [11], seenStarters: [], again: [], againStarters: [] });
+    expect(server.feedGame).toHaveBeenLastCalledWith({
+      seen: [11],
+      seenStarters: [],
+      again: [],
+      againStarters: [],
+      language: "de",
+    });
   });
 
   it("saves the rest when saving several words failed halfway", async () => {
@@ -174,5 +189,22 @@ describe("useFeedGame", () => {
     game.play(0);
     await nextTick();
     expect(game.view.value).toMatchObject({ index: 0, tone: "play" });
+  });
+
+  it("deals the main language first, then the picked one, and remembers it", async () => {
+    const game = await visit();
+    expect(server.feedGame).toHaveBeenLastCalledWith(expect.objectContaining({ language: "de" }));
+    await game.start();
+    expect(server.feedGame).toHaveBeenCalledTimes(1);
+
+    const next = await visit();
+    next.pickLanguage("all");
+    await next.start();
+    expect(server.feedGame).toHaveBeenLastCalledWith(expect.objectContaining({ language: "all" }));
+    expect(next.phase.value).toBe("playing");
+
+    expect((await visit()).language.value).toBe("all");
+    settings.value = { learningLangs: ["cs"] } as typeof settings.value;
+    expect((await visit()).language.value).toBe("cs");
   });
 });

@@ -2,7 +2,7 @@
   <!-- touch-none: a drag carries a sweet instead of scrolling; stopping touchstart keeps it from pulling the phone menu open. -->
   <div
     ref="root"
-    class="stage relative w-full touch-none select-none overflow-hidden rounded-2xl bg-primary-soft"
+    class="stage relative w-full touch-none select-none overflow-hidden rounded-2xl"
     role="group"
     :aria-label="label"
     @pointerdown="onDown"
@@ -13,7 +13,8 @@
     @contextmenu.prevent
     @touchstart.stop.passive
   >
-    <div ref="monster" class="pointer-events-none absolute bottom-2 left-1/2 h-[34%] origin-bottom transition-transform duration-300" :style="{ transform: `translateX(-50%) scale(${size})` }">
+    <FeedScene />
+    <div ref="monster" class="monster pointer-events-none absolute bottom-2 h-[34%] origin-bottom" :style="{ left: view.tone === 'missed' ? '18%' : '50%', transform: `translateX(-50%) scale(${size})` }">
       <FeedMonster :mood="mood" />
     </div>
     <button
@@ -21,15 +22,16 @@
       :key="`${view.index}-${i}`"
       :ref="(el) => setSweet(i, el)"
       type="button"
-      :class="['sweet absolute left-0 top-0 touch-none rounded-3xl text-sm font-semibold leading-tight sm:text-base', state(i), hue(i).ends, { held: held === i }]"
+      :class="['sweet absolute left-0 top-0 touch-none font-bold', state(i), { held: held === i }]"
+      :style="{ '--candy': candy(i) }"
       :lang="option.lang"
       :aria-disabled="view.tone !== 'play'"
       :aria-keyshortcuts="String(i + 1)"
       @click="onClick($event, i)"
     >
-      <span :class="['pill relative grid h-full place-items-center rounded-3xl px-0.5 text-center', hue(i).pill]">
-        <span class="max-w-full break-words">{{ option.text }}</span>
-        <component :is="i === view.item.right ? Check : X" v-if="view.tone === 'missed' && (i === view.item.right || i === view.choice)" class="absolute -top-2 right-0 size-5 rounded-full bg-surface p-0.5" aria-hidden="true" />
+      <span class="body">
+        <span class="pill"><span class="max-w-full break-words">{{ option.text }}</span></span>
+        <component :is="i === view.item.right ? Check : X" v-if="view.tone === 'missed' && (i === view.item.right || i === view.choice)" :class="['absolute -right-1 -top-2 size-7 rounded-full p-1', i === view.item.right ? 'bg-hue-green text-hue-fg' : 'bg-danger text-surface']" aria-hidden="true" />
       </span>
     </button>
   </div>
@@ -41,6 +43,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { haptic } from "../lib/haptics";
 import type { FeedView } from "../lib/use-feed-game";
 import FeedMonster from "./FeedMonster.vue";
+import FeedScene from "./FeedScene.vue";
 
 const props = defineProps<{
   view: FeedView;
@@ -53,19 +56,16 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ play: [choice: number | null] }>();
 
-// Whole class names, as in lib/hues.ts: Tailwind only ships classes it finds spelled out.
-const HUES = [
-  { pill: "bg-hue-yellow-soft text-hue-yellow", ends: "text-hue-yellow" },
-  { pill: "bg-hue-green-soft text-hue-green", ends: "text-hue-green" },
-  { pill: "bg-hue-violet-soft text-hue-violet", ends: "text-hue-violet" },
-  { pill: "bg-hue-red-soft text-hue-red", ends: "text-hue-red" },
-] as const;
-const WRONG = { pill: "bg-danger-soft text-danger", ends: "text-danger" } as const;
+const CANDIES = ["yellow", "green", "violet", "red"];
 
-const HEIGHT = 60;
+const HEIGHT = 64;
 const EDGE = 4;
-const MIN_WIDTH = 76;
+/** Room above the highest sweet for its tick or cross. */
+const TOP = 12;
+const MIN_WIDTH = 84;
 const MAX_WIDTH = 220;
+const STEPPED_BELOW = 480;
+const STEPPED_FROM_HEIGHT = 290;
 /** How far beside a moving sweet a finger still counts as on it. */
 const NEAR = 14;
 /** A finger never lands perfectly still: less travel than this is a tap. */
@@ -74,7 +74,7 @@ const SLOP = 12;
 const GUARD_MS = 180;
 const MAX_GROWTH = 1.25;
 /** px per ms downwards: a flick towards the monster feeds it without carrying the sweet all the way. */
-const FLICK = 0.35;
+const FLICK = 0.28;
 
 interface Sweet {
   el: HTMLElement | null;
@@ -111,22 +111,21 @@ let bornAt = 0;
 let last = 0;
 let frame = 0;
 let height = 0;
+/** The lift of the lowest sweet: it is the one that must stop at the ground. */
+let deepest = 0;
 let sizes: ResizeObserver | undefined;
 
 const size = computed(() => Math.min(MAX_GROWTH, 0.9 + props.streak * 0.05));
 const mood = computed(() =>
   (props.view.tone === "missed" ? "yuck" : props.view.tone === "fed" || over.value ? "open" : "smile"));
 
-function hue(i: number): { pill: string; ends: string } {
-  if (props.view.tone === "missed" && i === props.view.choice) return WRONG;
-  return HUES[(props.view.index + i) % HUES.length] ?? HUES[0];
-}
+const candy = (i: number) => `var(--color-candy-${CANDIES[(props.view.index + i) % CANDIES.length]})`;
 
 function state(i: number): string {
   const { tone, item, choice } = props.view;
   if (tone === "play") return "";
   if (i === item.right) return tone === "fed" ? "eaten" : "right";
-  return i === choice ? "" : "dim";
+  return i === choice ? "wrong" : "dim";
 }
 
 function setSweet(i: number, el: unknown): void {
@@ -136,7 +135,7 @@ function setSweet(i: number, el: unknown): void {
 }
 
 const ground = () => height * 0.72 - HEIGHT;
-const top = (sweet: Sweet) => EDGE + sweet.lift + progress * (ground() - EDGE - 2 * liftStep());
+const top = (sweet: Sweet) => TOP + sweet.lift + progress * (ground() - TOP - deepest);
 const liftStep = () => Math.min(26, height * 0.07);
 const y = (sweet: Sweet) => top(sweet) + sweet.dy;
 
@@ -150,32 +149,78 @@ function neededWidth({ el }: Sweet): number {
   el.style.width = "min-content";
   // Automatic hyphens would count half a word as the longest one.
   el.style.hyphens = "manual";
+  el.toggleAttribute("data-measuring", true);
   const width = el.offsetWidth;
+  el.toggleAttribute("data-measuring", false);
   el.style.hyphens = "";
   return Math.max(MIN_WIDTH, width);
 }
 
-function measure(): void {
-  const box = root.value;
-  if (!box) return;
-  height = box.clientHeight;
-  const room = box.clientWidth - EDGE * (sweets.length + 1);
-  // On a narrow phone three equal sweets break long words, so a long word borrows room from the short ones.
-  const needed = sweets.map(neededWidth);
-  const total = needed.reduce((sum, width) => sum + width, 0);
-  const spare = Math.max(0, room - total) / Math.max(1, sweets.length);
-  const squeeze = Math.min(1, room / total);
+/** Steps of the type scale, largest first: a word is as large as its sweet can hold. */
+const SIZES = ["2xl", "xl", "base", "sm"];
+function setSize({ el }: Sweet, step: number): void {
+  // Not a class: Vue rewrites those with every answer.
+  el?.setAttribute("data-size", SIZES[step] ?? "sm");
+}
+const spills = ({ el }: Sweet) => (el?.querySelector<HTMLElement>(".pill > span")?.offsetHeight ?? 0) > HEIGHT - 8;
+
+const sum = (widths: readonly number[]) => widths.reduce((all, width) => all + width, 0);
+
+/** Takes the missing room from the widest only: a long word can be hyphenated, a short one would be torn in half. */
+function trim(widths: readonly number[], room: number): number[] {
+  const narrowFirst = [...widths].sort((a, b) => a - b);
+  let left = room;
+  let cap = Number.POSITIVE_INFINITY;
+  for (const [i, width] of narrowFirst.entries()) {
+    cap = left / (narrowFirst.length - i);
+    if (width > cap) break;
+    left -= width;
+    cap = Number.POSITIVE_INFINITY;
+  }
+  return widths.map((width) => Math.min(width, cap));
+}
+
+/** Places sweets side by side: each gets what its word needs and an equal share of what is left. */
+function layRow(row: readonly Sweet[], widths: readonly number[], across: number): void {
+  const room = across - EDGE * (row.length + 1);
+  const given = trim(widths, room);
+  const spare = Math.max(0, room - sum(given)) / row.length;
   let left = EDGE;
-  sweets.forEach((sweet, i) => {
-    const lane = (needed[i] ?? 0) * squeeze + spare;
+  row.forEach((sweet, i) => {
+    const lane = (given[i] ?? 0) + spare;
     sweet.width = Math.min(lane, MAX_WIDTH);
     sweet.x = left + (lane - sweet.width) / 2;
     left += lane + EDGE;
-    // Which one hangs lowest follows the order number, never the answer.
-    sweet.lift = ((i * 2 + props.view.index) % 3) * liftStep();
-    if (sweet.el) sweet.el.style.width = `${sweet.width}px`;
+  });
+}
+
+/**
+ * The largest type all three words fit in, the same for all: a word larger than the others would look like the answer.
+ * A narrow tall stage hangs the middle sweet a row away from its neighbours, which gives each of them half the width.
+ */
+function measure(): void {
+  const box = root.value;
+  const [first, middle, last] = sweets;
+  if (!box || !first || !middle || !last) return;
+  height = box.clientHeight;
+  const across = box.clientWidth;
+  const stepped = across < STEPPED_BELOW && height >= STEPPED_FROM_HEIGHT;
+  const rows = stepped ? [[first, last], [middle]] : [sweets];
+  for (const [step] of SIZES.entries()) {
+    for (const sweet of sweets) setSize(sweet, step);
+    const widths = rows.map((row) => row.map(neededWidth));
+    rows.forEach((row, i) => layRow(row, widths[i] ?? [], across));
+    for (const sweet of sweets) if (sweet.el) sweet.el.style.width = `${sweet.width}px`;
+    const fits = widths.every((row) => sum(row) + EDGE * (row.length + 1) <= across);
+    if (fits && !sweets.some(spills)) break;
+  }
+  // Which one hangs lowest follows the order number, never the answer.
+  sweets.forEach((sweet, i) => {
+    const low = (i === 1) === (props.view.index % 2 === 0);
+    sweet.lift = stepped ? (low ? HEIGHT + 14 : 0) : ((i * 2 + props.view.index) % 3) * liftStep();
     place(sweet);
   });
+  deepest = Math.max(...sweets.map((sweet) => sweet.lift));
 }
 
 function hang(): void {
@@ -347,10 +392,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* A finger on the stage never scrolls the page, so the whole game has to fit between the header and the dock: 23rem is
-   everything around the stage. svh, not dvh: it must not resize as Safari's bar folds. */
+/* A finger on the stage never scrolls the page, so the whole game has to fit between the header and the dock, both taller
+   on a phone with a notch. 20rem is everything else around the stage. svh, not dvh: no resizing as Safari's bar folds. */
 .stage {
-  height: clamp(12rem, calc(100svh - 23rem), 32rem);
+  height: clamp(12rem, calc(100svh - env(safe-area-inset-top) - var(--dock-h, 0px) - 20rem), 32rem);
   -webkit-touch-callout: none;
 }
 /* A phone on its side: FeedView gives the stage the whole height. */
@@ -360,51 +405,145 @@ onBeforeUnmount(() => {
   }
 }
 .sweet {
-  height: 60px;
-  padding: 0 7px;
+  height: 64px;
+  padding: 0 11px;
   cursor: grab;
   hyphens: auto;
+  line-height: 1.15;
+  color: var(--color-candy-ink);
+  will-change: transform;
 }
-/* The twisted ends of the wrapper. */
+.sweet[data-size="2xl"] {
+  @apply text-2xl;
+}
+.sweet[data-size="xl"] {
+  @apply text-xl;
+}
+.sweet[data-size="base"] {
+  @apply text-base;
+}
+.sweet[data-size="sm"] {
+  @apply text-sm;
+}
+.sweet[data-size] {
+  @apply font-bold;
+  line-height: 1.12;
+}
+/* The twisted ends of the wrapper: folds fanning out to a crimped edge. */
 .sweet::before,
 .sweet::after {
   content: "";
   position: absolute;
-  top: 14px;
-  width: 12px;
-  height: 32px;
-  background: currentColor;
-  opacity: 0.55;
+  top: 10px;
+  width: 19px;
+  height: 44px;
+  background: repeating-linear-gradient(
+    0deg,
+    color-mix(in srgb, var(--candy) 72%, var(--color-scrim)) 0 4px,
+    color-mix(in srgb, var(--candy) 75%, var(--color-monster-eye)) 6px 9px
+  );
 }
 .sweet::before {
   left: 0;
-  clip-path: polygon(0 0, 100% 35%, 100% 65%, 0 100%, 35% 50%);
+  clip-path: polygon(0 4%, 22% 14%, 6% 26%, 24% 38%, 8% 50%, 24% 62%, 6% 74%, 22% 86%, 0 96%, 100% 66%, 100% 34%);
 }
 .sweet::after {
   right: 0;
-  clip-path: polygon(100% 0, 0 35%, 0 65%, 100% 100%, 65% 50%);
+  clip-path: polygon(100% 4%, 78% 14%, 94% 26%, 76% 38%, 92% 50%, 76% 62%, 94% 74%, 78% 86%, 100% 96%, 0 66%, 0 34%);
 }
+.body {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 100%;
+  animation: sway 2.6s ease-in-out infinite alternate;
+}
+.sweet:nth-of-type(2) .body {
+  animation-delay: -1.3s;
+}
+/* A round sweet: light from above, shade below, a gloss on the shoulder. The middle, under the word, stays one colour. */
 .pill {
-  transition: outline-color 0.15s;
+  position: relative;
+  display: grid;
+  /* Not auto: a column as wide as the word would push it out under the edge instead of breaking it. */
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 0 4px;
+  text-align: center;
+  background: linear-gradient(
+    color-mix(in srgb, var(--candy) 62%, var(--color-monster-eye)),
+    var(--candy) 34% 74%,
+    color-mix(in srgb, var(--candy) 74%, var(--color-scrim))
+  );
+  /* Not a filter: a drop-shadow around a swaying sweet is painted anew every frame. */
+  box-shadow: 0 5px 8px color-mix(in srgb, var(--color-scrim) 35%, transparent);
   outline: 3px solid transparent;
+  transition: outline-color 0.15s;
+}
+.sweet[data-measuring] .pill {
+  grid-template-columns: auto;
+}
+.pill::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 14px;
+  right: 14px;
+  height: 7px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--color-monster-eye) 70%, transparent);
+}
+.pill > span {
+  position: relative;
+}
+/* After a miss it steps aside for the button that goes on, so its grimace stays in sight. */
+.monster {
+  transition:
+    left 0.3s,
+    transform 0.3s;
 }
 .held {
   z-index: 2;
   cursor: grabbing;
 }
-.held .pill,
+.held .pill {
+  outline-color: var(--color-monster-eye);
+}
 .right .pill {
-  outline-color: currentColor;
+  outline-color: var(--color-monster-eye);
+}
+.wrong .pill {
+  outline-color: var(--color-danger);
+}
+.right,
+.wrong {
+  z-index: 1;
 }
 .dim {
-  opacity: 0.35;
+  opacity: 0.45;
 }
 .eaten {
   opacity: 0;
 }
+@keyframes sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .body {
+    animation: none;
+  }
+}
 @media (hover: hover) {
-  .sweet:hover .pill {
-    outline-color: currentColor;
+  .sweet[aria-disabled="false"]:hover .pill {
+    outline-color: var(--color-monster-eye);
   }
 }
 </style>

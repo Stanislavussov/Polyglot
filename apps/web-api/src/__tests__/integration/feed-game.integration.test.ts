@@ -5,6 +5,7 @@
  * - The learner's own due words come first; ready-made words fill the rest.
  * - A ready-made word met in the game can be saved, and then comes back as the learner's own.
  * - A fed word is scheduled later, a missed one comes back tomorrow and opens the next game.
+ * - A word saved from one studied language into another is asked for by its native meaning, in the picked language.
  * - Nobody can grade another learner's words; no session, no game.
  */
 import { languageRepository, vocabularyRepository } from "@polyglot/adapter-db";
@@ -79,6 +80,33 @@ describe("feed the monster (integration)", () => {
 
     const next = gameOf(await browser.post("/api/games/feed", { seen: [fed, missed], again: [missed] }));
     expect(next?.items[0]).toMatchObject({ entryId: missed, due: false });
+  });
+
+  it("asks in the native language, in the picked one or in all of them", async () => {
+    const harness = await createWebHarness();
+    const userId = await arrangeWebLearner(uniqueTelegramId());
+    const entry = await vocabularyRepository.create(userId, {
+      original: "Fractional",
+      sourceLangId: await langId("en"),
+      inputType: "word",
+      nativeMeaning: "дробный",
+      translations: [{ targetLangId: await langId("de"), text: "gebrochen", details: { synonyms: [], examples: [] } }],
+    });
+    for (const translation of entry.translations)
+      await vocabularyRepository.updateSrsState(translation.id, {
+        easeFactor: 2.5,
+        interval: 6,
+        dueDate: new Date(Date.now() - DAY_MS),
+        reviewCount: 2,
+      });
+    const browser = harness.as(userId);
+
+    const german = gameOf(await browser.post("/api/games/feed", { language: "de" }));
+    expect(german?.items[0]).toMatchObject({ entryId: entry.id, clue: "дробный", answer: "gebrochen" });
+    expect(new Set(german?.items.flatMap((item) => item.options.map((option) => option.lang)))).toEqual(
+      new Set(["de"]),
+    );
+    expect(gameOf(await browser.post("/api/games/feed", { language: "all" }))?.items.length).toBeGreaterThan(0);
   });
 
   it("refuses another learner's word, an unknown result, a malformed start and a visitor with no session", async () => {
