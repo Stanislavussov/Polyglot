@@ -19,7 +19,7 @@
       </div>
     </aside>
 
-    <header class="flex h-14 items-center gap-3 bg-sidebar px-3 text-sidebar-fg md:hidden" aria-hidden="true">
+    <header class="flex h-14 items-center gap-3 bg-canvas px-3 text-sidebar-fg md:hidden" aria-hidden="true">
       <span class="flex items-center gap-2 pl-1 font-display text-xl font-extrabold tracking-tight"><img src="/favicon.svg" alt="" class="size-7 rounded-lg" /> Polyglot Monster</span>
       <div class="ml-auto grid size-11 place-items-center"><div class="skeleton-dark h-4 w-6 rounded" /></div>
     </header>

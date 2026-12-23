@@ -45,7 +45,7 @@ the same blue faded into the surface (`primary-off`), not a different colour. Ne
 The logo (`public/favicon.svg` and the PNG icons rendered from it) uses the same blue on navy. Every value lives in
 `apps/web/src/styles/tokens.css`; components use the tokens only.
 
-**Depth is tone, not lines or shadows** (the phone bar's edge is the one exception, see Quick buttons): `canvas` (the page, the menu) → `surface` (a card, the phone's bottom bar) →
+**Depth is tone, not lines or shadows** (the phone bar's edge is the one exception, see Quick buttons): `canvas` (the page, the phone's top bar) → `surface` (a card, the computer menu, the phone's bottom bar) →
 `surface-muted` (a panel or chip on a card). `surface-overlay` is what floats: menus, sheets, popovers.
 
 Contrast is WCAG AA and checked, not assumed: `pnpm --filter @polyglot/web visual` fails any text
