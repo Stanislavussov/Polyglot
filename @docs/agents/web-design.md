@@ -253,7 +253,8 @@ else borrows. One language per game unless the learner picks "All mixed":
 `FeedLanguages` shows that choice before a game and after it. Three ways feed a sweet: a tap, a
 drop on the monster, a flick down; let go elsewhere, it floats back. Digits answer by the key's place, not its character.
 A race against time always has a way out: "No hurry" and `prefers-reduced-motion` both keep the sweets still. On a phone
-on its side the game covers the header and the dock. The timer never runs in a hidden tab.
+the game covers the header and the dock, with a cross to leave it. A level is passed when the monster is full (`goal` in the
+engine); level and stars are kept on the device. The timer never runs in a hidden tab.
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save) and `WordGameSettings` (whether that card shows the translation at once).
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).

@@ -234,3 +234,4 @@
 - On a phone the page no longer zooms by accident: play “Feed the monster” and “Word snake” with quick taps and swipes, and everything stays in place.
 - Settings are easier to find your way around: your languages come first, and everything else is a short list that opens with one tap.
 - In Review, the “How well did you remember it?” buttons now sit right under the word, so you can answer without scrolling.
+- “Feed the monster” now has a goal: fill the monster up to pass the level and earn up to three stars, then move on to a harder one. On a phone the game takes the whole screen, and the cross at the top brings you back.

@@ -7,6 +7,9 @@ export {
   type FeedOption,
   type FeedResult,
   type FeedSession,
+  feedEaten,
   feedFinished,
+  feedStars,
+  feedWon,
   playFeed,
 } from "./session.js";
