@@ -201,7 +201,7 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, features: { progress: true, talk: true } },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, features: { progress: true, talk: true, liveTalk: true } },
     "GET /settings": settings,
     "GET /extensions": { items: [{ id: 1, browser: "Chrome", createdAt: "2026-12-01T10:00:00Z", lastUsedAt: "2026-12-20T10:00:00Z" }] },
     "GET /settings/card": { synonyms: true, example: true, hint: false },

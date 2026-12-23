@@ -3,8 +3,7 @@
     <a href="/learn/" class="-mb-2 flex w-fit min-h-11 items-center text-sm text-ink-muted hover:underline">{{ t("web.learn.back") }}</a>
     <h1 class="page-title">{{ t("web.talk.title") }}</h1>
 
-    <p v-if="locked" class="card text-ink-muted">{{ t("web.talk.locked") }}</p>
-    <p v-else-if="loadFailed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-if="loadFailed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <div v-else-if="!history" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
 
     <TalkCall
@@ -143,7 +142,6 @@ import VoiceSampleButton from "./VoiceSampleButton.vue";
 const LIVE_MISTAKES_KEY = "talk.liveMistakes";
 
 const history = ref<TalkHistory | null>(null);
-const locked = ref(false);
 const loadFailed = ref(false);
 const stage = ref<"setup" | "call" | "review">("setup");
 const detail = ref<TalkDetail | null>(null);
@@ -264,7 +262,8 @@ async function load(): Promise<void> {
     history.value = await talkApi.history();
     if (history.value.limited) noticeText.value = t("web.talk.limitReached");
   } catch (err) {
-    if (err instanceof ApiError && err.code === "feature_locked") locked.value = true;
+    // An old link must not advertise a talk this person cannot start.
+    if (err instanceof ApiError && err.code === "feature_locked") window.location.replace("/learn/");
     else loadFailed.value = true;
   }
 }

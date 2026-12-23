@@ -4,8 +4,8 @@ export interface Me {
   plan: string;
   onboarded: boolean;
   interfaceLang: string;
-  /** What the shell may offer this learner. `talk`: live conversation and "My mistakes" (testers only while tested). */
-  features: { progress: boolean; talk: boolean };
+  /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only). */
+  features: { progress: boolean; talk: boolean; liveTalk: boolean };
 }
 
 export interface Language {

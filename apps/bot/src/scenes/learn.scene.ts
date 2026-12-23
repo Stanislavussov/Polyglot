@@ -105,7 +105,8 @@ export async function resolveLearnHubAccess(ctx: BotContext): Promise<LearnHubAc
   if (!(await hasFeature(ctx, FEATURE_KEYS.liveConversation))) return BASIC_HUB;
   return {
     features: new Set([FEATURE_KEYS.liveConversation]),
-    talkUrl: ctx.webAppOrigin ? `${ctx.webAppOrigin}/learn/talk/` : null,
+    talkUrl:
+      ctx.webAppOrigin && (await hasFeature(ctx, FEATURE_KEYS.liveTalk)) ? `${ctx.webAppOrigin}/learn/talk/` : null,
   };
 }
 

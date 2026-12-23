@@ -56,8 +56,8 @@ interface Mode {
   hue: Hue;
   /** Scallops of the icon's shape: a different outline per mode, so tiles differ by more than colour. */
   lobes: number;
-  /** Shown only to learners who have live conversation and lesson recording (testers while they are tested). */
-  talk?: true;
+  /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin. */
+  needs?: "talk" | "liveTalk";
 }
 
 // A game first, for a spare minute; then ways to collect words, ways to train them second. Flashcards are not here: Review has its own place in the menu. Each mode wears its own hue so the tiles
@@ -76,22 +76,22 @@ const groups: readonly { key: "play" | "discover" | "practice"; modes: readonly 
   {
     key: "practice",
     modes: [
-      { key: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", lobes: 9, talk: true },
-      { key: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", lobes: 5, talk: true },
+      { key: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", lobes: 9, needs: "liveTalk" },
+      { key: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", lobes: 5, needs: "talk" },
       { key: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue", lobes: 7 },
       { key: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet", lobes: 10 },
-      { key: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", lobes: 4, talk: true },
+      { key: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", lobes: 4, needs: "talk" },
     ],
   },
 ];
 
 // Known already when the menu opened this page: starting from false made these tiles push the others down.
-const talk = ref(me.value?.features.talk === true);
+const features = ref(me.value?.features);
 onMounted(async () => {
-  talk.value = (await loadMe())?.features.talk === true;
+  features.value = (await loadMe())?.features;
 });
 
 function visibleModes(modes: readonly Mode[]): readonly Mode[] {
-  return talk.value ? modes : modes.filter((mode) => !mode.talk);
+  return modes.filter((mode) => !mode.needs || features.value?.[mode.needs] === true);
 }
 </script>

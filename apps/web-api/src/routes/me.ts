@@ -4,10 +4,11 @@ import type { WebServices } from "../services.js";
 import { hasFeature } from "./learn-shared.js";
 
 export async function toMe(services: WebServices, user: User) {
-  const [settings, motivation, talk] = await Promise.all([
+  const [settings, motivation, talk, liveTalk] = await Promise.all([
     services.userRepository.getSettings(user.id),
     services.settings.getMotivationConfig(),
     hasFeature(services, user, FEATURE_KEYS.liveConversation),
+    hasFeature(services, user, FEATURE_KEYS.liveTalk),
   ]);
   return {
     id: user.id,
@@ -16,8 +17,8 @@ export async function toMe(services: WebServices, user: User) {
     onboarded: user.onboarded,
     interfaceLang: settings?.interfaceLang ?? "en",
     // What the shell may offer: a menu item that only opened "not available" or a 403 is left out instead.
-    // `talk` is role-gated while live conversation is tested in production (Task 90).
-    features: { progress: motivation.enabled, talk },
+    // `talk` is lessons and mistakes, for testers and the admin; `liveTalk` is the talk with the tutor, the admin's alone.
+    features: { progress: motivation.enabled, talk, liveTalk },
   };
 }
 

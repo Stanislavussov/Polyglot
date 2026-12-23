@@ -60,7 +60,7 @@ async function deliverOne(
   // Signed up on the web and never linked Telegram: the review page is all they need.
   if (!user || telegramId === null) return "skipped";
   const access = services.featureAccess ?? defaultFeatureAccess;
-  if (!(await access.checkFeatureAccess(user, FEATURE_KEYS.liveConversation)).hasAccess) return "skipped";
+  if (!(await access.checkFeatureAccess(user, FEATURE_KEYS.liveTalk)).hasAccess) return "skipped";
 
   const lang = settings && isSupported(settings.interfaceLang) ? settings.interfaceLang : "en";
   const mistakes = topMistakes(await services.learningMistakeRepository.listForSession(session.id, session.userId));
