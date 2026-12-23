@@ -771,6 +771,70 @@ export const sharedWords = pgTable(
   ],
 );
 
+/** A group of members' own dictionaries; its name is the admin's name for theirs. */
+export const sharedDictionaries = pgTable("shared_dictionaries", {
+  id: serial("id").primaryKey(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const sharedDictionaryPeople = pgTable(
+  "shared_dictionary_people",
+  {
+    sharedId: integer("shared_id")
+      .notNull()
+      .references(() => sharedDictionaries.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Null while invited. Deleting one's own dictionary, on the site or in the bot, is leaving. */
+    dictionaryId: integer("dictionary_id")
+      .unique()
+      .references(() => vocabularyDictionaries.id, { onDelete: "cascade" }),
+    /** The admin is the earliest of these. */
+    joinedAt: timestamp("joined_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sharedId, t.userId] }), index("shared_dictionary_people_user_idx").on(t.userId)],
+);
+
+export const sharedDictionaryWords = pgTable(
+  "shared_dictionary_words",
+  {
+    id: serial("id").primaryKey(),
+    sharedId: integer("shared_id")
+      .notNull()
+      .references(() => sharedDictionaries.id, { onDelete: "cascade" }),
+    original: text("original").notNull(),
+    sourceLang: varchar("source_lang", { length: 16 }).notNull(),
+    inputType: text("input_type").$type<WordToShare["inputType"]>().notNull(),
+    emoji: text("emoji"),
+    translations: jsonb("translations").$type<WordMeaning[]>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("shared_dictionary_words_word_idx").on(t.sharedId, t.sourceLang, t.original)],
+);
+
+/** Which entry of a member's own each shared word became. The row stays when they remove the word for themselves. */
+export const sharedDictionaryWordEntries = pgTable(
+  "shared_dictionary_word_entries",
+  {
+    wordId: integer("word_id")
+      .notNull()
+      .references(() => sharedDictionaryWords.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    entryId: integer("entry_id")
+      .notNull()
+      .references(() => vocabularyEntries.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.wordId, t.userId] }),
+    index("shared_dictionary_word_entries_entry_idx").on(t.entryId),
+    index("shared_dictionary_word_entries_user_idx").on(t.userId),
+  ],
+);
+
 /** How a learner arranged the extension's card: sections in order, each with its mode. No row = the default card. */
 export const userLookupSections = pgTable("user_lookup_sections", {
   userId: integer("user_id")

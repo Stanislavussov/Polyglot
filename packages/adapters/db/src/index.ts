@@ -134,6 +134,7 @@ export type {
 } from "./repositories/request-timing.repository.js";
 export { requestTimingRepository } from "./repositories/request-timing.repository.js";
 export { deleteSelfLanguageTranslations } from "./repositories/self-language-translation-repair.js";
+export { sharedDictionaryRepository } from "./repositories/shared-dictionary.repository.js";
 export { sharedWordRepository } from "./repositories/shared-word.repository.js";
 export type { AdminOverviewStats } from "./repositories/stats.repository.js";
 export { statsRepository } from "./repositories/stats.repository.js";

@@ -8,7 +8,7 @@
           word.mine ? 'rounded-br-md bg-surface' : 'rounded-bl-md bg-primary-soft text-primary-soft-fg',
         ]"
       >
-        <span class="sr-only">{{ sender.nickname }}</span>
+        <span class="sr-only select-none">{{ sender.nickname }}</span>
         <span class="block text-sm">{{ languageName(word.sourceLang) }}</span>
         <span class="block break-words text-2xl font-bold" :lang="word.sourceLang">{{ word.original }}</span>
         <span v-if="native" class="block break-words text-xl" :lang="native.lang">{{ native.text }}</span>
@@ -17,12 +17,12 @@
           <span class="block text-sm">{{ languageName(other.lang) }}</span>
           <span class="block break-words text-xl font-semibold" :lang="other.lang">{{ other.text }}</span>
         </span>
-        <!-- On the word itself, as in Telegram, with the name of who left it. -->
+        <!-- On the word itself, as in Telegram. Only two people are here, so the name is left to screen readers. -->
         <span
           v-if="word.reaction"
-          :class="['mt-2 inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1 text-sm font-medium', word.mine ? 'bg-surface-muted' : 'bg-surface text-ink']"
+          :class="['mt-2 inline-flex items-center rounded-full px-3 py-1', word.mine ? 'bg-surface-muted' : 'bg-surface text-ink']"
         >
-          <span class="text-xl leading-none">{{ word.reaction }}</span><span class="min-w-0 break-words">{{ reader.nickname }}</span>
+          <span class="text-xl leading-none">{{ word.reaction }}</span><span class="sr-only select-none">{{ reader.nickname }}</span>
         </span>
       </div>
     </div>

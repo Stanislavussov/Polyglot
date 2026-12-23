@@ -215,15 +215,16 @@ export interface VocabularyRepository {
       details: VocabTranslationDetails;
     }>,
   ): Promise<VocabularyTranslation[]>;
-  findDueForSrs(userId: number, now: Date, limit: number): Promise<SrsDueVocabularyCard[]>;
+  /** With `dictionaryId`, here and in the two below, only words of that dictionary. */
+  findDueForSrs(userId: number, now: Date, limit: number, dictionaryId?: number): Promise<SrsDueVocabularyCard[]>;
   /** Not-yet-due live cards, weakest first: entry graded hard, then lowest ease, then soonest due. */
-  findAheadForSrs(userId: number, now: Date, limit: number): Promise<SrsDueVocabularyCard[]>;
+  findAheadForSrs(userId: number, now: Date, limit: number, dictionaryId?: number): Promise<SrsDueVocabularyCard[]>;
   /** Translations at or past the "stuck" SRS interval — the counter behind `mature` (momentum §3.10). */
   countMatureTranslations(userId: number, minInterval: number): Promise<number>;
   /** Every active entry by its strongest live row, grouped — the input of the word-stage counts. */
   countEntriesBySrsLevel(userId: number): Promise<EntrySrsLevel[]>;
   /** Words (entries) with at least one row matching `findDueForSrs`'s predicate. */
-  countDueForSrs(userId: number, now: Date): Promise<number>;
+  countDueForSrs(userId: number, now: Date, dictionaryId?: number): Promise<number>;
   updateSrsState(translationId: number, state: UpdateSrsStateInput): Promise<void>;
   /** Live SRS rows of one owned entry — a rating grades the word, so every language row is rescheduled. */
   findEntrySrsRows(userId: number, entryId: number): Promise<EntrySrsRow[]>;

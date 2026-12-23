@@ -51,6 +51,7 @@ retention is the control bounding it — check it before widening what is logged
 | Onboarding | `onboarding.started`, `.screen_rendered`, `.native_lang_selected`, `.learning_lang_confirmed`, `.languages_done`, `.completed`, `.demo_failed`, `.gate_redirected` (`kind`) |
 | Settings | `settings.native_lang_changed`, `.interface_lang_changed`, `.learning_lang_added`/`_removed`, `.notifications_toggled`, `.notification_*_changed`, `.timezone_changed` |
 | Words between friends (web) | `shared_word.sent`, `shared_word.saved`, `shared_word.translate_failed` |
+| Shared dictionaries | `shared_dictionary.invited`, `.joined`, `.person_removed`, `.delivery_failed` |
 | Word game (web) | `web.snake_started`, `web.snake_word_played`, `web.snake_word_saved`, `web.feed_started`, `web.feed_word_played` |
 | Cards | `cards.session_started`, `.card_rated`, `.session_finished`, `.rating_persist_failed` |
 | Notifications | `notification.sent`, `.delivery_log_failed`, `.interaction` (`deliveryId`, `kind`, `action`), `.interaction_log_failed`, `.dictionary_exhausted`, `.preset.picked`/`.exhausted`/`.no_candidates`/`.unresolvable`, `nudge.*`, `retention.*` |

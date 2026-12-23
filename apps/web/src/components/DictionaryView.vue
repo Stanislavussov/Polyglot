@@ -1,6 +1,7 @@
 <template>
   <section class="min-w-0">
     <h1 class="page-title">{{ t("web.dictionary.title") }}</h1>
+    <DictionaryInvitations />
 
     <!-- Phones: the list menu and the filter and sort icons share one row, so the search below gets the full width. -->
     <div ref="toolbar" class="scroll-mt-20 md:scroll-mt-6">
@@ -64,6 +65,23 @@
       </div>
     </div>
 
+    <!-- The default dictionary is every word: "Review" in the menu already covers it, and it stays private. -->
+    <div v-if="data && !data.dictionary.isDefault" class="mt-3 flex flex-wrap gap-2">
+      <a v-if="data.total > 0 || filtersActive || query" :href="`/review/?dict=${data.dictionary.id}`" class="btn-secondary">
+        <GraduationCap class="size-5" aria-hidden="true" />{{ t("web.shared.review") }}
+      </a>
+      <button type="button" class="btn-secondary" @click="peopleOpen = true">
+        <Users class="size-5" aria-hidden="true" />{{ t("web.shared.together") }}
+      </button>
+    </div>
+    <DictionaryPeopleSheet
+      v-if="data && !data.dictionary.isDefault"
+      :open="peopleOpen"
+      :dictionary-id="data.dictionary.id"
+      @close="peopleOpen = false"
+      @shared="loadDictionaries"
+    />
+
     <BottomSheet :open="!isDesktop && filtersOpen" @close="filtersOpen = false">
       <template #title>{{ t("web.dictionary.filters") }}</template>
       <DictionaryFilters :model-value="filters" :active-count="activeCount" :inline-reset="false" @update="setFilter" @reset="resetFilters" />
@@ -99,7 +117,7 @@
     <p v-if="failed" role="alert" class="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <div v-else-if="loading && !data" class="card mt-6"><MonsterLoader :label="t('web.common.loading')" /></div>
     <div v-else-if="data && data.items.length === 0" class="mt-6">
-      <p class="text-sm text-ink-muted">{{ filtersActive ? t("web.dictionary.emptyFiltered") : t("web.dictionary.empty") }}</p>
+      <p class="text-sm text-ink-muted">{{ filtersActive ? t("web.dictionary.emptyFiltered") : t(isShared ? "web.shared.empty" : "web.dictionary.empty") }}</p>
       <button v-if="filtersActive" type="button" class="btn-secondary mt-3" @click="resetFilters">{{ t("web.dictionary.filterReset") }}</button>
     </div>
 
@@ -137,7 +155,7 @@
 
 <script setup lang="ts">
 import MonsterLoader from "./MonsterLoader.vue";
-import { ArrowDownAZ, ChevronLeft, ChevronRight, Clock, Search, SlidersHorizontal, X } from "lucide-vue-next";
+import { ArrowDownAZ, ChevronLeft, ChevronRight, Clock, GraduationCap, Search, SlidersHorizontal, Users, X } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
@@ -148,12 +166,16 @@ import type { Dictionary, DictionaryFilterState, DictionaryItem, DictionaryPage,
 import { haptic } from "../lib/haptics";
 import BottomSheet from "./BottomSheet.vue";
 import DictionaryFilters from "./DictionaryFilters.vue";
+import DictionaryInvitations from "./DictionaryInvitations.vue";
+import DictionaryPeopleSheet from "./DictionaryPeopleSheet.vue";
 import DictionaryRow from "./DictionaryRow.vue";
 import DictionarySwitcher from "./DictionarySwitcher.vue";
 import EntryDetailDialog from "./EntryDetailDialog.vue";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const UNDO_WINDOW_MS = 6000;
+// Mirrors MAX_SHARED_WORDS in core; the server is what enforces it.
+const MAX_SHARED_WORDS = 500;
 
 const sorts = [
   { value: "recent", label: "web.dictionary.sortRecent", icon: Clock },
@@ -274,6 +296,8 @@ const undoTimers = new Map<number, ReturnType<typeof setTimeout>>();
 
 const pageCount = computed(() => (data.value ? Math.max(1, Math.ceil(data.value.total / data.value.pageSize)) : 1));
 
+const peopleOpen = ref(false);
+const isShared = computed(() => dictionaries.value.some((d) => d.shared && d.id === data.value?.dictionary.id));
 const otherDictionaries = computed(() => dictionaries.value.filter((d) => d.id !== data.value?.dictionary.id));
 
 async function loadDictionaries(): Promise<void> {
@@ -304,6 +328,7 @@ async function place(item: DictionaryItem, to: number, move: boolean): Promise<v
   try {
     const target = await api.placeEntry(item.id, to, move ? data.value?.dictionary.id : undefined);
     placedMessage.value = t(move ? "web.dictionaries.moved" : "web.dictionaries.added", { name: target.name, word: item.original });
+    if (target.full) toast(t("web.shared.wordsFull", { n: MAX_SHARED_WORDS }));
     if (move) finalize(item.id);
     void loadDictionaries();
   } catch {

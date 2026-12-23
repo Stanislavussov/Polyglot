@@ -1,6 +1,10 @@
 <template>
   <section>
     <h1 class="page-title">{{ t("web.review.title") }}</h1>
+    <!-- Kept from the start when one dictionary was asked for, so the card below does not move. -->
+    <p v-if="dictionaryId" class="mt-1 min-h-7 break-words text-xl text-ink-muted">
+      <template v-if="state?.dictionary">{{ state.dictionary.icon ? `${state.dictionary.icon} ` : "" }}{{ state.dictionary.name }}</template>
+    </p>
 
     <!-- Only good news interrupts the deck; the visit's tally waits for the end of the round. -->
     <div role="status">
@@ -33,7 +37,7 @@
       <p v-if="session.cards > 0" class="text-base text-ink-muted">{{ t("web.review.session", session) }}</p>
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-primary" :disabled="busy" @click="anotherRound">{{ t("web.review.doneMore") }}</button>
-        <a class="btn-secondary" href="/dictionary/">{{ t("web.review.doneDictionary") }}</a>
+        <a class="btn-secondary" :href="dictionaryId ? `/dictionary/?dict=${dictionaryId}` : '/dictionary/'">{{ t("web.review.doneDictionary") }}</a>
       </div>
     </div>
 
@@ -198,6 +202,8 @@ const ratings = [
   { value: "easy", label: "web.review.easy" },
 ] as const satisfies readonly { value: Rating; label: string }[];
 
+// "Review" on a dictionary's page asks for that dictionary's words only.
+const dictionaryId = Number(new URLSearchParams(window.location.search).get("dict")) || undefined;
 const state = ref<ReviewState | null>(null);
 const card = computed(() => state.value?.card ?? null);
 const split = computed(() =>
@@ -302,14 +308,14 @@ async function rate(rating: Rating): Promise<void> {
   haptic("tap");
   try {
     await show(
-      api.rate(current.entryId, rating, seenWith(current.entryId)).then(
+      api.rate(current.entryId, rating, seenWith(current.entryId), dictionaryId).then(
         (next) => {
           tally(current.front.headword, rating, next.stageUp ?? null);
           return next;
         },
         (error: unknown) => {
           // The word was deleted elsewhere (e.g. in the bot): skip to the next card instead of failing.
-          if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value);
+          if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value, dictionaryId);
           throw error;
         },
       ),
@@ -344,7 +350,7 @@ async function remove(): Promise<void> {
       },
     );
     removed.value = wasRemoved ? { entryId: current.entryId, word: current.front.headword } : null;
-    await show(api.reviewNext(seenWith(current.entryId)));
+    await show(api.reviewNext(seenWith(current.entryId), dictionaryId));
   } catch {
     failed.value = true;
   } finally {
@@ -370,9 +376,9 @@ async function undo(): Promise<void> {
 // "Review this word" from the dictionary opens with that card; a deleted or unreviewable word falls back to the deck.
 function requestedCard(): Promise<ReviewState> {
   const entryId = Number(new URLSearchParams(window.location.search).get("entry"));
-  if (!Number.isInteger(entryId) || entryId <= 0) return api.reviewNext(seen.value);
+  if (!Number.isInteger(entryId) || entryId <= 0) return api.reviewNext(seen.value, dictionaryId);
   return api.reviewCard(entryId).catch((error: unknown) => {
-    if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value);
+    if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value, dictionaryId);
     throw error;
   });
 }
@@ -386,7 +392,7 @@ async function retry(): Promise<void> {
   if (busy.value) return;
   busy.value = true;
   try {
-    await show(state.value ? api.reviewNext(seen.value) : requestedCard());
+    await show(state.value ? api.reviewNext(seen.value, dictionaryId) : requestedCard());
   } finally {
     busy.value = false;
   }
@@ -397,7 +403,7 @@ async function anotherRound(): Promise<void> {
   seen.value = [];
   busy.value = true;
   try {
-    await show(api.reviewNext([]));
+    await show(api.reviewNext([], dictionaryId));
   } finally {
     busy.value = false;
   }

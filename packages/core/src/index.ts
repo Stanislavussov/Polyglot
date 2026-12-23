@@ -154,6 +154,12 @@ export type {
   TtsConfig,
   VideoVocabularyConfig,
 } from "./ports/settings.port.js";
+export type {
+  DictionaryInvitation,
+  SharedDictionaryPerson,
+  SharedDictionaryRepository,
+  SharedDictionaryWord,
+} from "./ports/shared-dictionary.repository.js";
 export type { SharedWord, SharedWordRepository, WordMeaning, WordToShare } from "./ports/shared-word.repository.js";
 export type {
   CreateSubscriptionInput,
@@ -456,6 +462,9 @@ export type {
   LanguageSettingsValidation,
 } from "./modules/settings/validate-language-settings.js";
 export { validateLanguageSettings } from "./modules/settings/validate-language-settings.js";
+export * from "./modules/shared-dictionaries/people.js";
+export * from "./modules/shared-dictionaries/words.js";
+export { wordOfEntry } from "./modules/shared-words/for-learner.js";
 export * from "./modules/shared-words/service.js";
 export * from "./modules/srs/index.js";
 export { saveStarterWord } from "./modules/starter-words/save-starter-word.js";

@@ -19,7 +19,17 @@ export interface ReadyEntry {
  * has for it, and upgrades a new entry to a full card in the background. Null when a language is not in the database.
  */
 export async function saveReadyEntry(deps: SaveReadyEntryDeps, input: ReadyEntry): Promise<number | null> {
-  const { userId, text, lang, inputType, plan } = input;
+  const kept = await keepReadyEntry(deps, input);
+  if (kept?.created) void completeReadyEntry(deps, kept.entryId, input);
+  return kept?.entryId ?? null;
+}
+
+/** The first half of {@link saveReadyEntry}, for a caller that saves many words and must not ask for all cards at once. */
+export async function keepReadyEntry(
+  deps: SaveReadyEntryDeps,
+  input: ReadyEntry,
+): Promise<{ entryId: number; created: boolean } | null> {
+  const { userId, text, lang, inputType } = input;
   const source = deps.languageCache.getLang(lang);
   const translations = input.translations.flatMap((translation) => {
     const target = deps.languageCache.getLang(translation.lang);
@@ -28,7 +38,7 @@ export async function saveReadyEntry(deps: SaveReadyEntryDeps, input: ReadyEntry
   const [first] = translations;
   if (!source || !first) return null;
   const existing = await deps.vocabularyRepository.findByOriginalAndSource(userId, text, source.id);
-  if (existing) return existing.id;
+  if (existing) return { entryId: existing.id, created: false };
 
   const entry = await deps.vocabularyRepository.create(userId, {
     original: text,
@@ -39,16 +49,20 @@ export async function saveReadyEntry(deps: SaveReadyEntryDeps, input: ReadyEntry
     translations,
   });
   await deps.vocabularyDictionaryRepository.addEntryToDefault(userId, entry.id);
+  return { entryId: entry.id, created: true };
+}
+
+/** The second half: the full card. */
+export async function completeReadyEntry(deps: SaveReadyEntryDeps, entryId: number, input: ReadyEntry): Promise<void> {
+  const { userId, text, lang, inputType, plan } = input;
   // A sentence has no fuller card: its translation is all there is.
-  if (inputType !== "sentence") {
-    void enrichSavedEntry(deps, {
-      entryId: entry.id,
-      word: text,
-      inputType,
-      sourceLangCode: lang,
-      userId,
-      ...(plan ? { plan } : {}),
-    });
-  }
-  return entry.id;
+  if (inputType === "sentence") return;
+  await enrichSavedEntry(deps, {
+    entryId,
+    word: text,
+    inputType,
+    sourceLangCode: lang,
+    userId,
+    ...(plan ? { plan } : {}),
+  });
 }

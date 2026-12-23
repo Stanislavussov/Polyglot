@@ -48,7 +48,8 @@ meaning in that language, and saving takes only the languages they learn.
 to everyone. It does not count against the friend's limit.
 **Decided by the owner, same day:** build it on the website now. Step 1: own monster and nickname. Step 2:
 finding people, sending words, reactions, saving. The reaction shows the friend's nickname, because the
-owner could not tell whose small monster it was.
+owner could not tell whose small monster it was. On 2026-12-24 the owner had the nickname removed too: only two
+people are in the history, so the emoji alone says enough.
 
 **Built, same day:** monster parts are stored as named ids, one row per learner (`learner_profiles`). The nickname is
 unique whatever the case. Names that mix Latin and Cyrillic letters are refused, since they can look like someone else's.
@@ -79,6 +80,13 @@ All its members add words; its admin removes words and manages the people.
 **Built, 2026-12-24:** sending words. A word is a copy taken when it was sent. The receiver sees it in their own languages only and
 saves it in a language they learn. Ending a friendship closes the history without deleting it. At most 100 words a day.
 **Rejected:** links to the sender's entries (an edit would rewrite the history); translating while the sender waits.
+
+**Built, 2026-12-24:** shared dictionaries. Each member has their own dictionary, joined to the others; every word becomes an
+entry of their own in the languages they learn. Joining needs the friend's yes. The admin is whoever joined first, so there is
+always one. A word the admin removes leaves everybody's shared dictionary, and stays among their own words.
+**Based on:** review state is kept per person (verified); limits of 10 people and 500 words are a guess.
+**Rejected:** one dictionary with many owners (a second review system); deleting members' words; a stored admin.
+**Breaks if:** groups need more words or people: each word costs one AI card per member.
 
 **Order of work:** friends, then sending a word, then shared dictionaries.
 

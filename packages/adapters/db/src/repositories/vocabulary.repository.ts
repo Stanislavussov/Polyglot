@@ -192,14 +192,26 @@ function liveTranslationsOf(userId: number): SQL | undefined {
  * unrecognized input (Task 70); drilling it would teach a guess. A rating still reaches
  * such a row through `liveTranslationsOf`, so a card already dealt stays ratable.
  */
-function reviewableTranslationsOf(userId: number): SQL | undefined {
-  return and(liveTranslationsOf(userId), eq(vocabularyEntries.unverified, false));
+function reviewableTranslationsOf(userId: number, dictionaryId?: number): SQL | undefined {
+  return and(
+    liveTranslationsOf(userId),
+    eq(vocabularyEntries.unverified, false),
+    dictionaryId === undefined
+      ? undefined
+      : inArray(
+          vocabularyEntries.id,
+          getDb()
+            .select({ id: vocabularyDictionaryEntries.entryId })
+            .from(vocabularyDictionaryEntries)
+            .where(eq(vocabularyDictionaryEntries.dictionaryId, dictionaryId)),
+        ),
+  );
 }
 
 /** Shared by `findDueForSrs` and its COUNT twin so the two can never drift apart. */
-function dueForSrsFilter(userId: number, now: Date): SQL | undefined {
+function dueForSrsFilter(userId: number, now: Date, dictionaryId?: number): SQL | undefined {
   return and(
-    reviewableTranslationsOf(userId),
+    reviewableTranslationsOf(userId, dictionaryId),
     or(isNull(vocabularyTranslations.srsDueDate), lte(vocabularyTranslations.srsDueDate, now)),
   );
 }
@@ -647,26 +659,36 @@ export const vocabularyRepository = {
    * SRS state is per translation row, so a single vocabulary entry can appear
    * once per due target language.
    */
-  async findDueForSrs(userId: number, now: Date, limit: number): Promise<SrsDueVocabularyCard[]> {
+  async findDueForSrs(
+    userId: number,
+    now: Date,
+    limit: number,
+    dictionaryId?: number,
+  ): Promise<SrsDueVocabularyCard[]> {
     const db = getDb();
     const rows = await db
       .select(srsCardColumns)
       .from(vocabularyTranslations)
       .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
-      .where(dueForSrsFilter(userId, now))
+      .where(dueForSrsFilter(userId, now, dictionaryId))
       .orderBy(asc(vocabularyTranslations.srsDueDate), asc(vocabularyTranslations.createdAt))
       .limit(limit);
 
     return rows;
   },
 
-  async findAheadForSrs(userId: number, now: Date, limit: number): Promise<SrsDueVocabularyCard[]> {
+  async findAheadForSrs(
+    userId: number,
+    now: Date,
+    limit: number,
+    dictionaryId?: number,
+  ): Promise<SrsDueVocabularyCard[]> {
     const db = getDb();
     const rows = await db
       .select(srsCardColumns)
       .from(vocabularyTranslations)
       .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
-      .where(and(reviewableTranslationsOf(userId), gt(vocabularyTranslations.srsDueDate, now)))
+      .where(and(reviewableTranslationsOf(userId, dictionaryId), gt(vocabularyTranslations.srsDueDate, now)))
       .orderBy(
         sql`case when ${vocabularyEntries.difficulty} = 'hard' then 0 else 1 end`,
         asc(vocabularyTranslations.srsEaseFactor),
@@ -678,14 +700,14 @@ export const vocabularyRepository = {
     return rows;
   },
 
-  async countDueForSrs(userId: number, now: Date): Promise<number> {
+  async countDueForSrs(userId: number, now: Date, dictionaryId?: number): Promise<number> {
     const db = getDb();
     // Per entry: one rating reschedules every language row, so a word due in three languages is one card.
     const result = await db
       .select({ value: countDistinct(vocabularyTranslations.entryId) })
       .from(vocabularyTranslations)
       .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
-      .where(dueForSrsFilter(userId, now));
+      .where(dueForSrsFilter(userId, now, dictionaryId));
 
     return result[0]?.value ?? 0;
   },

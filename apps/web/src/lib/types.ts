@@ -14,6 +14,8 @@ export interface Me {
   friendRequests: number;
   /** Words friends sent that this learner has not seen. */
   newWords: number;
+  /** Shared dictionaries that wait for this learner's yes. */
+  dictionaryInvites: number;
   /** Personal access about to end, for someone the bot could not tell; null once closed. */
   accessEnding: AccessEnding | null;
 }
@@ -230,6 +232,28 @@ export interface Dictionary {
   icon: string | null;
   isDefault: boolean;
   count: number;
+  /** Kept together with friends; only the list of dictionaries tells. */
+  shared?: boolean;
+}
+
+export interface DictionaryPerson extends LearnerProfile {
+  id: number;
+  role: "admin" | "member" | "invited";
+}
+
+export interface DictionaryPeople {
+  /** Whether this learner manages the people. */
+  admin: boolean;
+  /** Empty while the dictionary is not shared. */
+  people: DictionaryPerson[];
+}
+
+export interface DictionaryInvitation {
+  sharedId: number;
+  name: string;
+  icon: string | null;
+  words: number;
+  admin: LearnerProfile;
 }
 
 export interface DictionaryPage {
@@ -391,6 +415,8 @@ export interface ReviewCard {
 export interface ReviewState {
   card: ReviewCard | null;
   dueCount: number;
+  /** The one dictionary being reviewed; null when it is every word. */
+  dictionary?: { name: string; icon: string | null } | null;
   /** Only on a rating's answer: the stage that rating lifted the word to. */
   stageUp?: WordStage | null;
 }

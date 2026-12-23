@@ -5,7 +5,9 @@ import type {
   ClarificationOption,
   Dictionary,
   DictionaryFilterState,
+  DictionaryInvitation,
   DictionaryPage,
+  DictionaryPeople,
   DictionarySort,
   EntryDetail,
   ExtensionConnection,
@@ -260,10 +262,18 @@ export const api = {
   setDictionaryIcon: (id: number, icon: string | null) =>
     request<Dictionary>("PATCH", `/dictionaries/${id}/icon`, { icon }),
   renameDictionary: (id: number, name: string) => request<Dictionary>("PATCH", `/dictionaries/${id}`, { name }),
+  dictionaryPeople: (id: number) => request<DictionaryPeople>("GET", `/dictionaries/${id}/people`),
+  inviteToDictionary: (id: number, friendId: number) =>
+    request<DictionaryPeople>("POST", `/dictionaries/${id}/people`, { friendId }),
+  removeFromDictionary: (id: number, personId: number) =>
+    request<DictionaryPeople>("DELETE", `/dictionaries/${id}/people/${personId}`),
+  dictionaryInvitations: () => request<{ items: DictionaryInvitation[] }>("GET", "/dictionary-invitations"),
+  answerDictionaryInvitation: (sharedId: number, accept: boolean) =>
+    request<{ dictionaryId: number | null }>("POST", `/dictionary-invitations/${sharedId}`, { accept }),
   deleteDictionary: (id: number) => request<void>("DELETE", `/dictionaries/${id}`),
   /** Into another dictionary; with `from`, out of that one too (move). */
   placeEntry: (entryId: number, to: number, from?: number) =>
-    request<Dictionary>("POST", `/dictionary/${entryId}/dictionaries`, { to, from }),
+    request<Dictionary & { full: boolean }>("POST", `/dictionary/${entryId}/dictionaries`, { to, from }),
   dictionary: (
     query: { q: string; sort: DictionarySort; page: number; dictionary?: number } & DictionaryFilterState,
   ) => {
@@ -329,9 +339,13 @@ export const api = {
   progress: () => request<Progress>("GET", "/progress"),
   progressGoal: () => request<ProgressGoal>("GET", "/progress/goal"),
   // `seen`: the words this session already showed, so the server neither repeats one nor runs forever.
-  reviewNext: (seen: readonly number[]) =>
-    request<ReviewState>("GET", seen.length > 0 ? `/review/next?seen=${seen.join(",")}` : "/review/next"),
+  reviewNext: (seen: readonly number[], dictionary?: number) => {
+    const params = new URLSearchParams();
+    if (seen.length > 0) params.set("seen", seen.join(","));
+    if (dictionary) params.set("dictionary", String(dictionary));
+    return request<ReviewState>("GET", `/review/next?${params}`);
+  },
   reviewCard: (entryId: number) => request<ReviewState>("GET", `/review/card/${entryId}`),
-  rate: (entryId: number, rating: Rating, seen: readonly number[]) =>
-    request<ReviewState>("POST", `/review/${entryId}`, { rating, seen }),
+  rate: (entryId: number, rating: Rating, seen: readonly number[], dictionary?: number) =>
+    request<ReviewState>("POST", `/review/${entryId}`, { rating, seen, dictionary }),
 };

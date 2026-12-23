@@ -1,0 +1,189 @@
+/** Shared dictionaries on the web: invite, join, everybody adds, the admin manages; real routes, real database. */
+import { getLang, userRepository, vocabularyRepository } from "@polyglot/adapter-db";
+import type { DictionaryInvitation, DictionaryPeople } from "@polyglot/core";
+import { describe, expect, it, vi } from "vitest";
+import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
+import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
+import { deterministicTranslateAi } from "../../bot/src/test-helpers/integration/translate-ai-mock.js";
+import { createWebHarness } from "./test-helpers/web-harness.js";
+
+type Web = Awaited<ReturnType<typeof createWebHarness>>;
+interface Listed {
+  items: { id: number; original: string; sourceLang: string }[];
+}
+
+async function signIn(web: Web, learningLangs: string[]) {
+  const telegramId = uniqueTelegramId();
+  const userId = await arrangeOnboardedTranslator(telegramId);
+  await userRepository.updateSettings(userId, {
+    interfaceLang: "en",
+    nativeLang: "ru",
+    learningLangs,
+    lastSourceLang: null,
+  });
+  const { cookie } = await web.login(telegramId);
+  const call = async <T = unknown>(method: "GET" | "POST" | "PATCH" | "DELETE", url: string, payload?: unknown) => {
+    const answer = await web.call(cookie, method, url, payload);
+    return { status: answer.status, body: answer.body as T };
+  };
+  await call("GET", "/api/me");
+  return {
+    userId,
+    call,
+    createDictionary: async (name: string) =>
+      (await call<{ id: number }>("POST", "/api/dictionaries", { name })).body.id,
+    save: async (original: string, text: string) => {
+      const lang = (code: string) => getLang(code)?.id ?? 0;
+      const { id } = await vocabularyRepository.create(userId, {
+        original,
+        sourceLangId: lang("cs"),
+        inputType: "word",
+        translations: [{ targetLangId: lang("ru"), text, details: { synonyms: [], examples: [] } }],
+      });
+      return id;
+    },
+    put: (entryId: number, to: number) => call("POST", `/api/dictionary/${entryId}/dictionaries`, { to }),
+    words: async (dictionaryId: number) =>
+      (await call<Listed>("GET", `/api/dictionary?dictionary=${dictionaryId}&sort=alpha`)).body.items,
+    invitations: async () =>
+      (await call<{ items: DictionaryInvitation[] }>("GET", "/api/dictionary-invitations")).body.items,
+  };
+}
+type Person = Awaited<ReturnType<typeof signIn>>;
+
+async function befriend(one: Person, other: Person): Promise<void> {
+  const { token } = (await one.call<{ token: string }>("POST", "/api/friends/invite")).body;
+  await other.call("POST", "/api/friends/invite/accept", { token });
+}
+
+const originals = (words: Listed["items"]) => words.map((word) => word.original);
+
+/** Ann's "Kitchen" with one word, joined by Bob, who learns German and no Czech, and by Cyril, who learns Czech. */
+async function kitchen() {
+  const web = await createWebHarness({ ai: deterministicTranslateAi() });
+  const [ann, bob, cyril] = [await signIn(web, ["cs"]), await signIn(web, ["de"]), await signIn(web, ["cs"])];
+  await befriend(ann, bob);
+  await befriend(ann, cyril);
+  const annsId = await ann.createDictionary("Kitchen");
+  await ann.put(await ann.save("hrnec", "кастрюля"), annsId);
+  const join = async (person: Person) => {
+    expect((await ann.call("POST", `/api/dictionaries/${annsId}/people`, { friendId: person.userId })).status).toBe(
+      200,
+    );
+    const [invitation] = await person.invitations();
+    const answer = await person.call<{ dictionaryId: number }>(
+      "POST",
+      `/api/dictionary-invitations/${invitation?.sharedId}`,
+      { accept: true },
+    );
+    return answer.body.dictionaryId;
+  };
+  return { web, ann, bob, cyril, annsId, join };
+}
+
+describe("shared dictionaries", () => {
+  it("gives every member each word as their own, in the languages they learn, and lets them review it", async () => {
+    const { ann, bob, cyril, annsId, join } = await kitchen();
+    await bob.createDictionary("Kitchen");
+    const bobsId = await join(bob);
+    const cyrilsId = await join(cyril);
+
+    const listed = (
+      await bob.call<{ items: { id: number; name: string; shared: boolean }[] }>("GET", "/api/dictionaries")
+    ).body.items;
+    expect(listed.find((dictionary) => dictionary.id === bobsId)).toMatchObject({ name: "Kitchen 2", shared: true });
+    await vi.waitFor(async () => expect(await bob.words(bobsId)).toMatchObject([{ sourceLang: "de" }]));
+    await vi.waitFor(async () => expect(originals(await cyril.words(cyrilsId))).toEqual(["hrnec"]));
+
+    // Any member adds, and everybody gets it.
+    expect((await cyril.put(await cyril.save("nůž", "нож"), cyrilsId)).body).toMatchObject({ full: false });
+    await vi.waitFor(async () => expect(originals(await ann.words(annsId))).toEqual(["hrnec", "nůž"]));
+
+    // Review of one dictionary leaves the learner's other words out.
+    await cyril.save("strom", "дерево");
+    const deck = async (dictionary: string) => {
+      const seen: number[] = [];
+      for (;;) {
+        const { card } = (
+          await cyril.call<{ card: { entryId: number } | null }>(
+            "GET",
+            `/api/review/next?seen=${seen.join(",")}${dictionary}`,
+          )
+        ).body;
+        if (!card) return seen;
+        seen.push(card.entryId);
+      }
+    };
+    const shared = (await cyril.words(cyrilsId)).map((word) => word.id);
+    expect((await deck(`&dictionary=${cyrilsId}`)).sort()).toEqual(shared.sort());
+    expect(await deck("")).toHaveLength(3);
+  });
+
+  it("lets a member remove a word for themselves and the admin for everybody, and nobody loses it", async () => {
+    const { ann, bob, cyril, annsId, join } = await kitchen();
+    const cyrilsId = await join(cyril);
+    await vi.waitFor(async () => expect(await cyril.words(cyrilsId)).toHaveLength(1));
+    const [mine] = await cyril.words(cyrilsId);
+    await cyril.call("DELETE", `/api/dictionary/${mine?.id}?dictionary=${cyrilsId}`);
+    expect(await ann.words(annsId)).toHaveLength(1);
+    expect(await cyril.words(cyrilsId)).toHaveLength(0);
+
+    const bobsId = await join(bob);
+    await vi.waitFor(async () => expect(await bob.words(bobsId)).toHaveLength(1));
+    const [bobs] = await bob.words(bobsId);
+    const [anns] = await ann.words(annsId);
+    await ann.call("DELETE", `/api/dictionary/${anns?.id}?dictionary=${annsId}`);
+    expect(await ann.words(annsId)).toHaveLength(0);
+    expect(await bob.words(bobsId)).toHaveLength(0);
+    // Still among Bob's own words.
+    expect((await bob.call("GET", `/api/dictionary/${bobs?.id}`)).status).toBe(200);
+
+    // Undo brings it back to everybody, Cyril included: it is a new word of the dictionary.
+    await ann.call("POST", `/api/dictionary/${anns?.id}/restore?dictionary=${annsId}`);
+    await vi.waitFor(async () => expect(await bob.words(bobsId)).toHaveLength(1));
+  });
+
+  it("is managed by one admin: strangers and members cannot, and the next member follows when the admin leaves", async () => {
+    const { web, ann, bob, cyril, annsId, join } = await kitchen();
+    const people = (dictionaryId: number) => `/api/dictionaries/${dictionaryId}/people`;
+    const eve = await signIn(web, ["cs"]);
+    // Not a friend; not her dictionary.
+    expect((await ann.call("POST", people(annsId), { friendId: eve.userId })).status).toBe(404);
+    expect((await eve.call("GET", people(annsId))).status).toBe(404);
+
+    const bobsId = await join(bob);
+    const cyrilsId = await join(cyril);
+    expect((await bob.call<DictionaryPeople>("GET", people(bobsId))).body).toMatchObject({
+      admin: false,
+      people: [
+        { id: ann.userId, role: "admin" },
+        { id: bob.userId, role: "member" },
+        { id: cyril.userId, role: "member" },
+      ],
+    });
+    await befriend(bob, eve);
+    expect((await bob.call("POST", people(bobsId), { friendId: eve.userId })).status).toBe(404);
+    expect((await bob.call("DELETE", `${people(bobsId)}/${cyril.userId}`)).status).toBe(404);
+
+    await ann.call("DELETE", `/api/dictionaries/${annsId}`);
+    expect((await bob.call<DictionaryPeople>("GET", people(bobsId))).body.admin).toBe(true);
+    expect((await bob.call("DELETE", `${people(bobsId)}/${cyril.userId}`)).status).toBe(200);
+
+    // Cyril keeps the dictionary as an ordinary one: new words no longer come.
+    await bob.put(await bob.save("talíř", "тарелка"), bobsId);
+    expect((await cyril.call<DictionaryPeople>("GET", people(cyrilsId))).body).toEqual({ admin: true, people: [] });
+    expect(originals(await cyril.words(cyrilsId))).toEqual(["hrnec"]);
+  });
+
+  it("asks before anybody joins, and a declined invitation is gone", async () => {
+    const { ann, bob, annsId } = await kitchen();
+    await ann.call("POST", `/api/dictionaries/${annsId}/people`, { friendId: bob.userId });
+    expect((await bob.call("GET", "/api/me")).body).toMatchObject({ dictionaryInvites: 1 });
+    const [invitation] = await bob.invitations();
+    expect(invitation).toMatchObject({ name: "Kitchen", words: 1 });
+    const answer = `/api/dictionary-invitations/${invitation?.sharedId}`;
+    await bob.call("POST", answer, { accept: false });
+    expect(await bob.invitations()).toEqual([]);
+    expect((await bob.call("POST", answer, { accept: true })).status).toBe(404);
+  });
+});

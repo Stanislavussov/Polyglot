@@ -1,4 +1,6 @@
+import type { LanguageCachePort } from "../../ports/language-cache.port.js";
 import type { WordMeaning, WordToShare } from "../../ports/shared-word.repository.js";
+import type { VocabularyEntryWithTranslations } from "../../ports/vocabulary.repository.js";
 
 /** What a learner reads: their own language first, then the ones they learn. */
 export interface ReaderLanguages {
@@ -43,4 +45,24 @@ export function dictionaryWordFor(word: WordToShare, reader: ReaderLanguages): D
   if (!learned) return null;
   const translations = meanings.filter((meaning) => meaning !== learned);
   return translations.length > 0 ? { text: learned.text, lang: learned.lang, translations } : null;
+}
+
+/** A saved entry as it goes to other people: its text and translations, nothing personal. */
+export function wordOfEntry(
+  entry: VocabularyEntryWithTranslations,
+  languages: Pick<LanguageCachePort, "getAllLangs">,
+): WordToShare | null {
+  const codes = new Map(languages.getAllLangs().map(({ id, code }) => [id, code]));
+  const sourceLang = codes.get(entry.sourceLangId);
+  if (!sourceLang) return null;
+  return {
+    original: entry.original,
+    sourceLang,
+    inputType: entry.inputType,
+    emoji: entry.emoji ?? null,
+    translations: entry.translations.flatMap(({ targetLangId, text }) => {
+      const lang = codes.get(targetLangId);
+      return lang ? [{ lang, text }] : [];
+    }),
+  };
 }

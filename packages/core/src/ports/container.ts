@@ -20,9 +20,11 @@ import type { OnboardingDemoCardRepository } from "./onboarding-demo-card.reposi
 import type { PaymentPort } from "./payment.port.js";
 import type { ProductEventRepository } from "./product-event.repository.js";
 import type { PromoRepository } from "./promo.repository.js";
+import type { QuickTranslationRepository } from "./quick-translation.repository.js";
 import type { ReportedIssueRepository } from "./reported-issue.repository.js";
 import type { RequestTimingRepository } from "./request-timing.repository.js";
 import type { SettingsPort } from "./settings.port.js";
+import type { SharedDictionaryRepository } from "./shared-dictionary.repository.js";
 import type { SubscriptionRepository } from "./subscription.repository.js";
 import type { TranslationRequestRepository } from "./translation-request.repository.js";
 import type { TranslationTemplateRepository } from "./translation-template.repository.js";
@@ -45,6 +47,10 @@ export interface ServiceContainer {
   identityRepository: IdentityRepository;
   vocabularyRepository: VocabularyRepository;
   vocabularyDictionaryRepository: VocabularyDictionaryRepository;
+  /** Dictionaries learners keep together with friends. */
+  sharedDictionaryRepository: SharedDictionaryRepository;
+  /** Short translations kept for everyone: the extension's, and those of words that friends share. */
+  quickTranslationRepository: QuickTranslationRepository;
   translationTemplateRepository: TranslationTemplateRepository;
   /** What a review card's front shows — synonyms, example, recall hint. */
   cardTemplateRepository: CardTemplateRepository;

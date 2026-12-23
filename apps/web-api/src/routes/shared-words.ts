@@ -6,12 +6,12 @@ import {
   saveSharedWord,
   sendWord,
   type WordToShare,
+  wordOfEntry,
 } from "@polyglot/core";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { ownedLiveEntry } from "./dictionary.js";
-import { langCode } from "./lang-code.js";
 import { verifySaveToken } from "./save-token.js";
 
 const id = z.coerce.number().int().positive().max(2_147_483_647);
@@ -45,18 +45,7 @@ export function sharedWordRoutes(app: FastifyInstance, services: WebServices, sa
       };
     }
     const entry = await ownedLiveEntry(services, userId, body.entryId);
-    return (
-      entry && {
-        original: entry.original,
-        sourceLang: langCode(services, entry.sourceLangId),
-        inputType: entry.inputType,
-        emoji: entry.emoji,
-        translations: entry.translations.map(({ targetLangId, text }) => ({
-          lang: langCode(services, targetLangId),
-          text,
-        })),
-      }
-    );
+    return entry && wordOfEntry(entry, services.languageCache);
   }
 
   app.get("/api/friends/:id/words", async (request, reply) => {

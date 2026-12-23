@@ -32,6 +32,7 @@ import { pushRoutes } from "./routes/push.js";
 import { reportRoutes } from "./routes/report.js";
 import { reviewRoutes } from "./routes/review.js";
 import { settingsRoutes } from "./routes/settings.js";
+import { sharedDictionaryRoutes } from "./routes/shared-dictionaries.js";
 import { sharedWordRoutes } from "./routes/shared-words.js";
 import { snakeRoutes } from "./routes/snake.js";
 import { templateRoutes } from "./routes/template.js";
@@ -113,6 +114,7 @@ export async function buildWebApiApp(
   meRoutes(app, services);
   profileRoutes(app, services);
   friendRoutes(app, services);
+  sharedDictionaryRoutes(app, services);
   sharedWordRoutes(app, services, config.jwtSecret);
   settingsRoutes(app, services, config.vapidPublicKey);
   pushRoutes(app, services, config.vapidPublicKey);

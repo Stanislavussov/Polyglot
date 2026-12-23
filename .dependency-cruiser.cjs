@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -225,6 +225,16 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(shared-words|friends|translate-flow|quick-lookup|vocabulary|i18n)/",
+      },
+    },
+    {
+      name: "core-shared-dictionaries-allowlist",
+      comment: "shared-dictionaries hands words out as shared-words does and keeps them through vocabulary",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/shared-dictionaries/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(shared-dictionaries|shared-words|vocabulary)/",
       },
     },
     {

@@ -3,6 +3,7 @@
     <h1 class="page-title">{{ t("web.friends.title") }}</h1>
 
     <FriendInviteCard v-if="token" :token="token" @joined="joined" />
+    <DictionaryInvitations />
 
     <div class="card mt-6">
       <form @submit.prevent="ask">
@@ -99,6 +100,7 @@ import { me } from "../lib/me-store";
 import { toast } from "../lib/toast";
 import type { AskFriendOutcome, Friend, FriendInList } from "../lib/types";
 import ActionMenu from "./ActionMenu.vue";
+import DictionaryInvitations from "./DictionaryInvitations.vue";
 import FriendInviteCard from "./FriendInviteCard.vue";
 import InviteSheet from "./InviteSheet.vue";
 import MonsterLoader from "./MonsterLoader.vue";

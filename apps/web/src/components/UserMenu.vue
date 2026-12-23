@@ -82,7 +82,7 @@ const menuItem = "menu-item";
 const name = computed(
   () => me.value?.profile?.nickname ?? (me.value?.username ? `@${me.value.username}` : "Polyglot Monster"),
 );
-const news = computed(() => (me.value?.friendRequests ?? 0) + (me.value?.newWords ?? 0));
+const news = computed(() => (me.value?.friendRequests ?? 0) + (me.value?.newWords ?? 0) + (me.value?.dictionaryInvites ?? 0));
 const plan = computed(() => {
   const value = me.value?.plan ?? "free";
   return value.charAt(0).toUpperCase() + value.slice(1);
