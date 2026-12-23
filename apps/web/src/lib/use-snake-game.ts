@@ -7,12 +7,12 @@ import {
   snakeSummary,
 } from "@polyglot/core/word-snake";
 import { computed, onScopeDispose, ref, shallowRef } from "vue";
-import { ApiError, api } from "./api";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
-import type { SaveState } from "./save-button";
 import { loadSnake, type PlayedWord, saveSnake, today } from "./snake-store";
 import type { AudioAccess } from "./types";
+import { useGameWords } from "./use-game-words";
+import { useResultQueue } from "./use-result-queue";
 
 /** Long enough to enjoy the finished word, short enough to keep the pace. */
 const SOLVED_MS = 1100;
@@ -49,15 +49,22 @@ export function useSnakeGame() {
   const frozen = shallowRef<BoardView | null>(null);
   const status = ref<SnakeStatus>({ kind: "intro" });
   const unsent = ref<PlayedWord[]>([]);
-  const saveFailed = ref(false);
   const audio = ref<AudioAccess>("off");
   const language = ref<string>();
-  const removed = ref<number[]>([]);
-  const savingWord = ref(false);
   let seen: number[] = [];
   let seenStarters: string[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let sending: Promise<void> | null = null;
+  const { saveFailed, send } = useResultQueue(
+    unsent,
+    ({ entryId, result }) => learnApi.snakeResult(entryId, result),
+    remember,
+  );
+  const words = useGameWords((starterId, _lang, entryId) => {
+    if (!game.value) return;
+    const items = game.value.items.map((item) => (item.starterId === starterId ? { ...item, entryId } : item));
+    game.value = { ...game.value, items };
+  }, remember);
+  const { removed, removeWord, restoreWord, saveState, savingWord } = words;
 
   const view = computed<BoardView | null>(() => {
     const current = game.value;
@@ -113,31 +120,6 @@ export function useSnakeGame() {
     void send();
   }
 
-  async function sendAll(): Promise<void> {
-    for (let next = unsent.value[0]; next; next = unsent.value[0]) {
-      try {
-        await learnApi.snakeResult(next.entryId, next.result);
-      } catch (error) {
-        // Deleted elsewhere in the meantime: there is no schedule left to update.
-        if (!(error instanceof ApiError && error.status === 404)) {
-          saveFailed.value = true;
-          return;
-        }
-      }
-      unsent.value = unsent.value.slice(1);
-      remember();
-    }
-    saveFailed.value = false;
-  }
-
-  /** One queue at a time: two would send the same word twice. */
-  function send(): Promise<void> {
-    sending ??= sendAll().finally(() => {
-      sending = null;
-    });
-    return sending;
-  }
-
   function act(action: SnakeAction): void {
     const before = view.value;
     const current = game.value;
@@ -178,49 +160,7 @@ export function useSnakeGame() {
     remember();
   }
 
-  function saveState(item: SnakeItem): SaveState {
-    if (item.entryId === null) return "unsaved";
-    return removed.value.includes(item.entryId) ? "removed" : "saved";
-  }
-
-  /** One change to the dictionary at a time; false when the server did not take it. */
-  async function changeWord(change: () => Promise<void>): Promise<boolean> {
-    if (savingWord.value) return true;
-    savingWord.value = true;
-    try {
-      await change();
-      remember();
-      return true;
-    } catch {
-      return false;
-    } finally {
-      savingWord.value = false;
-    }
-  }
-
-  const saveWord = ({ starterId }: SnakeItem) =>
-    changeWord(async () => {
-      const code = game.value?.languageCode;
-      if (!starterId || !code) return;
-      const { entryId } = await learnApi.snakeSaveStarter(starterId, code);
-      if (!game.value) return;
-      const items = game.value.items.map((item) => (item.starterId === starterId ? { ...item, entryId } : item));
-      game.value = { ...game.value, items };
-    });
-
-  const removeWord = ({ entryId }: SnakeItem) =>
-    changeWord(async () => {
-      if (entryId === null) return;
-      await api.removeEntry(entryId);
-      removed.value = [...removed.value, entryId];
-    });
-
-  const restoreWord = ({ entryId }: SnakeItem) =>
-    changeWord(async () => {
-      if (entryId === null) return;
-      await api.restoreEntry(entryId);
-      removed.value = removed.value.filter((id) => id !== entryId);
-    });
+  const saveWord = (item: SnakeItem) => words.saveWords([{ ...item, lang: game.value?.languageCode ?? "" }]);
 
   async function playIn(code: string): Promise<void> {
     language.value = code;

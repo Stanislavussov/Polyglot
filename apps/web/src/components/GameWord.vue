@@ -47,7 +47,8 @@ import SaveToggle from "./word/SaveToggle.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
-defineProps<{ item: SnakeItem; lang: string; audio: AudioAccess; state: SaveState; pending: boolean; failed: boolean }>();
+type PlayedWord = Pick<SnakeItem, "entryId" | "starterId" | "answer" | "clue" | "clueLang">;
+defineProps<{ item: PlayedWord; lang: string; audio: AudioAccess; state: SaveState; pending: boolean; failed: boolean }>();
 const emit = defineEmits<{ open: [open: boolean]; change: [change: "save" | "remove" | "restore"] }>();
 
 const translated = ref(showGameTranslation.value);

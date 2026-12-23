@@ -1,0 +1,190 @@
+import {
+  type FeedItem,
+  type FeedResult,
+  type FeedSession,
+  feedFallSeconds,
+  feedFinished,
+  playFeed,
+} from "@polyglot/core/word-feed";
+import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
+import { type FedWord, loadFeed, saveFeed } from "./feed-store";
+import { haptic } from "./haptics";
+import { learnApi } from "./learn-api";
+import { today } from "./snake-store";
+import type { AudioAccess } from "./types";
+import { useGameWords } from "./use-game-words";
+import { useResultQueue } from "./use-result-queue";
+
+/** Long enough to see the monster eat; a miss waits for the learner instead. */
+const FED_MS = 950;
+/** The server takes at most this many. */
+const MAX_SEEN = 200;
+
+export type FeedTone = "play" | FeedResult;
+
+export interface FeedView {
+  item: FeedItem;
+  index: number;
+  tone: FeedTone;
+  /** The option given to the monster; null while playing and when the right one hit the ground. */
+  choice: number | null;
+}
+
+const sameWord = (a: FeedItem, b: FeedItem) => a.starterId === b.starterId && a.lang === b.lang;
+const append = <T>(list: readonly T[], value: T) =>
+  [...list.filter((known) => known !== value), value].slice(-MAX_SEEN);
+
+/** One visit to "Feed the monster": the rules run here through the core engine, the server deals and takes results. */
+export function useFeedGame() {
+  const saved = loadFeed();
+  const phase = ref<"loading" | "failed" | "empty" | "intro" | "playing" | "done">("loading");
+  const game = shallowRef<FeedSession | null>(null);
+  // The word just played stays on screen for a moment while the engine is already on the next one.
+  const frozen = shallowRef<FeedView | null>(null);
+  const unsent = ref<FedWord[]>(saved.unsent);
+  const audio = ref<AudioAccess>("off");
+  const fresh = shallowRef<FeedItem[]>(saved.fresh);
+  const best = ref(saved.best);
+  const calm = ref(saved.calm);
+  const paused = ref(false);
+  const sameDay = saved.day === today();
+  let seen = sameDay ? saved.seen : [];
+  let seenStarters = sameDay ? saved.seenStarters : [];
+  let again = saved.again;
+  let againStarters = saved.againStarters;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  function remember(): void {
+    saveFeed({
+      unsent: unsent.value,
+      day: today(),
+      seen,
+      seenStarters,
+      again,
+      againStarters,
+      fresh: fresh.value.filter((item) => item.entryId === null),
+      best: best.value,
+      calm: calm.value,
+    });
+  }
+  watch(calm, remember);
+
+  const { saveFailed, send } = useResultQueue(
+    unsent,
+    ({ entryId, result }) => learnApi.feedResult(entryId, result),
+    remember,
+  );
+  const { removeWord, restoreWord, saveState, saveWords, savingWord } = useGameWords((starterId, lang, entryId) => {
+    const withEntry = (item: FeedItem) =>
+      item.starterId === starterId && item.lang === lang ? { ...item, entryId } : item;
+    fresh.value = fresh.value.map(withEntry);
+    if (game.value) game.value = { ...game.value, items: game.value.items.map(withEntry) };
+  }, remember);
+
+  const view = computed<FeedView | null>(() => {
+    if (phase.value !== "playing") return null;
+    if (frozen.value) return frozen.value;
+    const current = game.value;
+    const item = current?.items[current.index];
+    return current && item ? { item, index: current.index, tone: "play", choice: null } : null;
+  });
+  const seconds = computed(() => (game.value ? feedFallSeconds(game.value) : 0));
+  /** The words of this game that were played, with how it went. */
+  const played = computed(() =>
+    (game.value?.results ?? []).flatMap((result, index) => {
+      const item = game.value?.items[index];
+      return item ? [{ item, result }] : [];
+    }),
+  );
+  const unsaved = computed(() => fresh.value.filter((item) => item.entryId === null));
+
+  function record(item: FeedItem, result: FeedResult): void {
+    const { entryId, starterId } = item;
+    const missed = result === "missed";
+    if (starterId) {
+      seenStarters = append(seenStarters, starterId);
+      againStarters = missed ? append(againStarters, starterId) : againStarters.filter((id) => id !== starterId);
+      fresh.value = [...fresh.value.filter((known) => !sameWord(known, item)), item];
+    }
+    if (entryId === null) return;
+    seen = append(seen, entryId);
+    again = missed ? append(again, entryId) : again.filter((id) => id !== entryId);
+    if (!missed && !item.due) return;
+    unsent.value = [...unsent.value, { entryId, result }];
+    void send();
+  }
+
+  /** `choice` is the option given to the monster, or null when the right one hit the ground. */
+  function play(choice: number | null): void {
+    const before = view.value;
+    if (!game.value || before?.tone !== "play" || paused.value) return;
+    const next = playFeed(game.value, choice);
+    if (!next.event) return;
+    game.value = next.session;
+    frozen.value = { ...before, tone: next.event.type, choice };
+    haptic(next.event.type === "fed" ? "success" : "error");
+    best.value = Math.max(best.value, next.session.score);
+    record(next.event.item, next.event.type);
+    remember();
+    if (next.event.type === "fed") timer = setTimeout(goOn, FED_MS);
+  }
+
+  function goOn(): void {
+    clearTimeout(timer);
+    frozen.value = null;
+    if (game.value && feedFinished(game.value)) phase.value = "done";
+  }
+
+  async function deal(then: "intro" | "playing"): Promise<void> {
+    phase.value = "loading";
+    paused.value = false;
+    clearTimeout(timer);
+    frozen.value = null;
+    // Sent first: the server picks the next words by the schedule these results change.
+    await send();
+    try {
+      const dealt = await learnApi.feedGame({ seen, seenStarters, again, againStarters });
+      game.value = dealt.game;
+      audio.value = dealt.audio;
+      phase.value = dealt.game ? then : "empty";
+      if (dealt.game && then === "playing") fresh.value = [];
+    } catch {
+      phase.value = "failed";
+    }
+  }
+
+  /** The words offered from the last game make way for the ones met in this one. */
+  function start(): void {
+    fresh.value = [];
+    phase.value = "playing";
+    remember();
+  }
+
+  onScopeDispose(() => clearTimeout(timer));
+
+  return {
+    again: () => deal("playing"),
+    audio,
+    best,
+    calm,
+    fresh,
+    game,
+    goOn,
+    open: () => deal("intro"),
+    paused,
+    phase,
+    play,
+    played,
+    removeWord,
+    restoreWord,
+    saveFailed,
+    saveState,
+    saveWords,
+    savingWord,
+    seconds,
+    send,
+    start,
+    unsaved,
+    view,
+  };
+}
