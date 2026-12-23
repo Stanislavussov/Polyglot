@@ -172,6 +172,7 @@ export async function generateObject<T>(
       prompt,
       maxRetries,
       maxTokens: options?.maxTokens ?? defaults.maxTokens,
+      ...(options?.hardMaxTokens !== undefined ? { maxOutputTokens: options.hardMaxTokens } : {}),
       temperature: options?.temperature ?? defaults.temperature,
       frequencyPenalty: options?.frequencyPenalty ?? defaults.frequencyPenalty,
       abortSignal: signal,

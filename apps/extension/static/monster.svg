@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 96" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- The still of apps/web/src/components/MonsterPlug.vue. -->
+  <style>
+    .edge { stroke: #7e8488 } .fill { fill: #7e8488 } .window { fill: #fff } .text { stroke: #aab0b4 } .plug { stroke: #45494c } .plug-fill { fill: #45494c }
+    @media (prefers-color-scheme: dark) { .edge { stroke: #868c91 } .fill { fill: #868c91 } .window { fill: #1d1f21 } .text { stroke: #4a4f53 } .plug { stroke: #b9bec2 } .plug-fill { fill: #b9bec2 } }
+  </style>
+  <ellipse cx="42" cy="91" rx="24" ry="2.5" fill="#000" opacity="0.18"/>
+  <g class="edge" stroke-width="3"><rect class="window" x="128" y="14" width="68" height="62" rx="9"/><path d="M128 29h68"/><rect class="fill" x="121" y="43" width="7" height="18" rx="2"/></g>
+  <g class="fill"><circle cx="137" cy="21.5" r="2"/><circle cx="144" cy="21.5" r="2"/><circle cx="151" cy="21.5" r="2"/></g>
+  <path class="text" stroke-width="4" d="M142 42h40M142 52h28M142 62h34"/>
+  <path stroke="#0a78cc" stroke-width="6" d="M34 60v28h-5M50 60v28h5M50 52h38"/>
+  <path class="plug" stroke-width="3" d="M101 48h9M101 56h9"/>
+  <rect class="plug-fill" x="86" y="43" width="16" height="18" rx="5"/>
+  <g transform="translate(3.6 1) scale(1.2)">
+    <path fill="#0a78cc" d="M16 28 L11 7 L32 21 Z M48 28 L53 7 L32 21 Z"/>
+    <path fill="#0a78cc" d="M32 14c10.5 0 18.5 7.8 18.5 18.5v5c0 8.3-8.3 14-18.5 14s-18.5-5.7-18.5-14v-5C13.5 21.8 21.5 14 32 14z"/>
+    <g fill="#fff"><circle cx="24.5" cy="33.5" r="7"/><circle cx="39.5" cy="33.5" r="7"/></g>
+    <g fill="#1b1d1f"><circle cx="26.7" cy="34.4" r="3.2"/><circle cx="41.7" cy="34.4" r="3.2"/></g>
+  </g>
+</svg>

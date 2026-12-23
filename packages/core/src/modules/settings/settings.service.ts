@@ -6,6 +6,7 @@ import type {
   MentorConfig,
   NotificationDefaults,
   PlanLimitConfig,
+  QuickLookupConfig,
   SettingsPort,
   SrsConfig,
   SttConfig,
@@ -444,6 +445,14 @@ export class SettingsService implements SettingsPort {
     if (cached) return cached;
     const config = await this.port.getConversationConfig();
     this.setCache("conversation", config);
+    return config;
+  }
+
+  async getQuickLookupConfig(): Promise<QuickLookupConfig> {
+    const cached = this.getCached<QuickLookupConfig>("quickLookup");
+    if (cached) return cached;
+    const config = await this.port.getQuickLookupConfig();
+    this.setCache("quickLookup", config);
     return config;
   }
 

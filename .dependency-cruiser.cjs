@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson)/",
+          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -226,6 +226,18 @@ module.exports = {
         path: "^packages/core/src/modules/",
         pathNot:
           "^packages/core/src/modules/(translate-flow|translation|context-enrichment|language-detect|entitlements|input-analysis|i18n|vocabulary)/",
+      },
+    },
+    {
+      name: "core-quick-lookup-allowlist",
+      comment:
+        "quick-lookup is the extension's one-word translation: it shares input rules with translate-flow, language hints with language-detect, and meters through entitlements",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/quick-lookup/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot:
+          "^packages/core/src/modules/(quick-lookup|translate-flow|language-detect|entitlements|input-analysis|i18n|rate-limit)/",
       },
     },
     {

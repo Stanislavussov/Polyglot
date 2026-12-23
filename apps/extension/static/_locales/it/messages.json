@@ -1,0 +1,91 @@
+{
+  "extName": {
+    "message": "Polyglot: traduci e salva parole"
+  },
+  "extDescription": {
+    "message": "Seleziona una parola in qualsiasi pagina, guarda la traduzione e salvala nel tuo dizionario Polyglot."
+  },
+  "menuTranslate": {
+    "message": "Traduci con Polyglot"
+  },
+  "loading": {
+    "message": "Traduzione…"
+  },
+  "save": {
+    "message": "Salva"
+  },
+  "saved": {
+    "message": "Salvata"
+  },
+  "notSaved": {
+    "message": "Non salvato"
+  },
+  "close": {
+    "message": "Chiudi"
+  },
+  "retry": {
+    "message": "Riprova"
+  },
+  "connect": {
+    "message": "Collega"
+  },
+  "connectHint": {
+    "message": "Collega il tuo account Polyglot per tradurre e salvare parole."
+  },
+  "disconnect": {
+    "message": "Scollega questo browser"
+  },
+  "inputLabel": {
+    "message": "Parola o frase breve"
+  },
+  "translate": {
+    "message": "Traduci"
+  },
+  "openSettings": {
+    "message": "Apri impostazioni"
+  },
+  "seePlans": {
+    "message": "Vedi i piani"
+  },
+  "openSite": {
+    "message": "Apri il sito"
+  },
+  "errEmpty": {
+    "message": "Seleziona prima una parola."
+  },
+  "errSentence": {
+    "message": "È troppo lungo. Scegli una parola o una frase breve."
+  },
+  "errUnknown": {
+    "message": "Nessuna traduzione trovata."
+  },
+  "errNoLanguages": {
+    "message": "Scegli prima le lingue che stai imparando."
+  },
+  "errLimit": {
+    "message": "Hai usato tutte le traduzioni rapide di oggi."
+  },
+  "errSaveLimit": {
+    "message": "Non hai più traduzioni per salvare questa parola."
+  },
+  "errCannotSave": {
+    "message": "Questa parola non può essere salvata."
+  },
+  "errGeneral": {
+    "message": "Qualcosa è andato storto. Riprova."
+  },
+  "listen": {
+    "message": "Ascolta: $TEXT$",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSpeechLocked": {
+    "message": "La pronuncia audio fa parte del piano Pro"
+  },
+  "errSpeech": {
+    "message": "Impossibile riprodurre la parola. Riprova."
+  }
+}

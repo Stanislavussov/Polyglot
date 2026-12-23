@@ -86,6 +86,7 @@ export function createSettingsStub(): ServiceContainer["settings"] {
     // Empty modelId = follow the default chain, so stubbed contexts keep resolving
     // through getDefaultAIModel like production does without an override.
     getMentorConfig: vi.fn().mockResolvedValue({ modelId: "", maxTokens: 700 }),
+    getQuickLookupConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),
     // A literal, not core's default: many bot tests mock @polyglot/core wholesale.
     getConversationConfig: vi.fn().mockResolvedValue({
       sttModelId: "openai/whisper-large-v3",

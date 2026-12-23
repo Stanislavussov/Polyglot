@@ -29,6 +29,7 @@ import {
   notificationDeliveries,
   notificationHistory,
   productEvents,
+  quickTranslations,
   translationRequests,
   translationRequestTimings,
   userDailyRequestCounts,
@@ -80,6 +81,7 @@ export async function runTelemetryRetention(retentionDays = DEFAULT_RETENTION_DA
     mentorMessagesDeleted,
     productEventsDeleted,
     notificationDeliveriesDeleted,
+    quickTranslationsDeleted,
   ] = await Promise.all([
     db
       .delete(dictionaryLookupLogs)
@@ -128,6 +130,8 @@ export async function runTelemetryRetention(retentionDays = DEFAULT_RETENTION_DA
       .delete(notificationDeliveries)
       .where(lt(notificationDeliveries.sentAt, cutoff))
       .returning({ id: notificationDeliveries.id }),
+    // A shared cache, not a log: the horizon bounds it and lets a better model answer again.
+    db.delete(quickTranslations).where(lt(quickTranslations.createdAt, cutoff)).returning({ id: quickTranslations.id }),
   ]);
 
   return {
@@ -144,5 +148,6 @@ export async function runTelemetryRetention(retentionDays = DEFAULT_RETENTION_DA
     mentor_messages: mentorMessagesDeleted.length,
     product_events: productEventsDeleted.length,
     notification_deliveries: notificationDeliveriesDeleted.length,
+    quick_translations: quickTranslationsDeleted.length,
   };
 }

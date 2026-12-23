@@ -51,6 +51,7 @@ export const PAGES = {
   talk: "/learn/talk/",
   lesson: "/learn/lesson/",
   welcome: "/welcome/",
+  extension: "/extension/?challenge=audit",
 };
 
 const TYPES = {

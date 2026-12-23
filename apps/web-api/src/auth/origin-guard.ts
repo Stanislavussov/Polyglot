@@ -1,5 +1,7 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 
+import { isExtensionPath } from "./extension-guard.js";
+
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 /**
@@ -14,6 +16,8 @@ export function originGuard(appOrigin: string, serverToServerPaths: ReadonlySet<
     // A payment provider's notification carries no Origin and no cookie; it changes
     // nothing on its own word — the handler re-fetches the charge from the provider.
     if (serverToServerPaths.has(request.url.split("?")[0] ?? "")) return;
+    // The extension sends its own origin and no cookie; its bearer token is the proof.
+    if (isExtensionPath(request.url)) return;
     if (request.headers.origin !== appOrigin) {
       return reply.status(403).send({ code: "forbidden_origin" });
     }

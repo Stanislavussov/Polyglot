@@ -575,6 +575,13 @@
       "when": 1797855835281,
       "tag": "0081_melodic_anita_blake",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1798018189750,
+      "tag": "0082_gifted_squadron_sinister",
+      "breakpoints": true
     }
   ]
 }

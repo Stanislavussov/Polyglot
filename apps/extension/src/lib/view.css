@@ -1,0 +1,162 @@
+/* The website's palette (apps/web/src/styles/tokens.css) and type scale, in px: a page's own rem must not resize us. */
+:host,
+:root {
+  --surface: #ffffff;
+  --ink: #1b1d1f;
+  --ink-muted: #45494c;
+  --line: #aab0b4;
+  --control-line: #7e8488;
+  --primary: #0a78cc;
+  --primary-hover: #065d9e;
+  --primary-edge: #05508a;
+  --primary-text: #075fa3;
+  --ring: #0a78cc;
+  color-scheme: light dark;
+}
+
+.panel {
+  box-sizing: border-box;
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 17px / 1.45 "DM Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.panel * {
+  box-sizing: border-box;
+}
+.panel p,
+.panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.body > * + * {
+  margin-top: 12px;
+}
+.body > .lang + .headword {
+  margin-top: 0;
+}
+.body > .headword + * {
+  margin-top: 12px;
+}
+.word {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+/* Room for the close button; ".panel" is needed to win over the reset above. */
+.panel .headword {
+  padding-inline-end: 44px;
+}
+/* The speaker stands right after the last letter, on whichever line that is. The text keeps the room
+   for it and the speaker itself takes none, so it can never wrap onto a line of its own. */
+.word,
+.line > :has(+ .speaker) {
+  padding-inline-end: 36px;
+}
+button.speaker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 44px;
+  min-height: 0;
+  margin-block: -12px;
+  margin-inline: -36px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary-text);
+  /* "middle" is the middle of small letters; the icon looks right against the capital. */
+  position: relative;
+  inset-block-start: -3px;
+  vertical-align: middle;
+}
+.speaker:disabled {
+  opacity: 0.5;
+}
+.speaker svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lang,
+.note,
+.synonyms {
+  font-size: 15px;
+  color: var(--ink-muted);
+}
+li + li {
+  margin-top: 8px;
+}
+li > span {
+  display: block;
+}
+.translation {
+  font-size: 20px;
+  font-weight: 600;
+}
+.problems:empty {
+  display: none;
+}
+.problems > * + * {
+  margin-top: 12px;
+}
+
+button,
+a.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 2px solid var(--control-line);
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary {
+  min-width: 132px;
+  border-color: var(--primary-edge);
+  background: var(--primary);
+  color: #ffffff;
+}
+.primary:hover {
+  background: var(--primary-hover);
+}
+.primary:disabled {
+  border-color: var(--control-line);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host,
+  :root {
+    --surface: #1d1f21;
+    --ink: #e8eaec;
+    --ink-muted: #b9bec2;
+    --line: #4a4f53;
+    --control-line: #868c91;
+    --primary-text: #6db8f2;
+    --ring: #6db8f2;
+  }
+}

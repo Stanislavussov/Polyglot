@@ -77,6 +77,7 @@ export async function speak(
   reply: FastifyReply,
   lang: string,
   rawText: string,
+  channel: "web" | "extension" = "web",
 ): Promise<FastifyReply> {
   const access = await audioAccess(services, user);
   if (access === "locked") return reply.status(403).send({ code: "locked" });
@@ -99,12 +100,12 @@ export async function speak(
       });
       bytes = speech.bytes;
     } catch {
-      logEvent("card.tts_failed", { lang, reason: "synthesis_failed", channel: "web" }, "error");
+      logEvent("card.tts_failed", { lang, reason: "synthesis_failed", channel }, "error");
       return reply.status(502).send({ code: "tts_failed" });
     }
   }
   remember(key, bytes);
-  logEvent("card.tts_played", { lang, cached, chars: text.length, channel: "web" });
+  logEvent("card.tts_played", { lang, cached, chars: text.length, channel });
   return reply
     .header("content-type", "audio/mpeg")
     .header("cache-control", "private, max-age=604800")

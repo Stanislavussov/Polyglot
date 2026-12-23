@@ -628,6 +628,47 @@ export const pushSubscriptions = pgTable(
 
 export type PushSubscriptionRow = typeof pushSubscriptions.$inferSelect;
 
+// ─────────────────────────────────────────────
+// Browser extension (Task 94)
+// ─────────────────────────────────────────────
+
+/** One row per browser whose extension may act for the learner. The token is signed, not stored; no row, no access. */
+export const extensionConnections = pgTable(
+  "extension_connections",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    browser: varchar("browser", { length: 40 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("extension_connections_user_idx").on(t.userId)],
+);
+
+/**
+ * Short translations shared between learners, so the same word is paid for once. Deliberately has
+ * no user column: it must not say who looked a word up. Language codes, not ids: a page can be in
+ * a language the `languages` table does not have. Pruned by age, which also refreshes the answers.
+ */
+export const quickTranslations = pgTable(
+  "quick_translations",
+  {
+    id: serial("id").primaryKey(),
+    text: varchar("text", { length: 80 }).notNull(),
+    sourceLang: varchar("source_lang", { length: 16 }).notNull(),
+    targetLang: varchar("target_lang", { length: 16 }).notNull(),
+    translation: text("translation").notNull(),
+    synonyms: text("synonyms").array().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("quick_translations_key_idx").on(t.text, t.sourceLang, t.targetLang),
+    index("quick_translations_created_at_idx").on(t.createdAt),
+  ],
+);
+
 // Notification history — tracks words sent to users
 // Prevents repeating the same word in recent notifications
 // ─────────────────────────────────────────────

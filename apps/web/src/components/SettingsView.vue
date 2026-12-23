@@ -49,6 +49,7 @@
       <InstallApp />
       <NotificationSettings />
       <SignInMethods />
+      <ExtensionConnections />
       <TemplateEditor />
       <ReportIssue />
     </template>
@@ -63,6 +64,7 @@ import { ApiError } from "../lib/api";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import { t } from "../lib/i18n";
 import { languageName, saveSettings, settings } from "../lib/settings-store";
+import ExtensionConnections from "./ExtensionConnections.vue";
 import InstallApp from "./InstallApp.vue";
 import NotificationSettings from "./NotificationSettings.vue";
 import ReportIssue from "./ReportIssue.vue";
