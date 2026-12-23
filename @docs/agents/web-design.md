@@ -108,6 +108,7 @@ moves under the word.
 - Tap targets at least 44px high (`min-h-11`) on phones.
 - Phone sheets open to at most `75dvh` so the close control stays in thumb reach.
 - Page content aligns left like every other page; do not center one page alone.
+- The review card is one thing to read, so its page stops at `max-w-4xl` (896px), still aligned left.
 
 ## Accessibility
 
