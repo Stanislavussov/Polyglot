@@ -1,5 +1,5 @@
 import type { ProductEvent, RecordProductEventInput } from "@polyglot/core";
-import { and, desc, gte, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { productEvents } from "../schema.js";
 
@@ -74,6 +74,22 @@ export const productEventRepository = {
       }
       throw err;
     }
+  },
+
+  async countForUser(userId: number, event: ProductEvent, contexts: readonly string[], since: Date): Promise<number> {
+    if (contexts.length === 0) return 0;
+    const rows = await getDb()
+      .select({ count: TOTAL })
+      .from(productEvents)
+      .where(
+        and(
+          eq(productEvents.userId, userId),
+          eq(productEvents.event, event),
+          inArray(productEvents.context, [...contexts]),
+          gte(productEvents.createdAt, since),
+        ),
+      );
+    return rows[0]?.count ?? 0;
   },
 
   /** Every event's totals over the window, so the funnel and its drop-offs read from one query. */

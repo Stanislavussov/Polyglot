@@ -25,6 +25,7 @@ import { mistakeRoutes } from "./routes/mistakes.js";
 import { onboardingRoutes } from "./routes/onboarding.js";
 import { planRoutes } from "./routes/plan.js";
 import { progressRoutes } from "./routes/progress.js";
+import { promoRoutes } from "./routes/promo.js";
 import { pushRoutes } from "./routes/push.js";
 import { reportRoutes } from "./routes/report.js";
 import { reviewRoutes } from "./routes/review.js";
@@ -120,6 +121,7 @@ export async function buildWebApiApp(
   loaderRoutes(app, services);
   templateRoutes(app, services);
   planRoutes(app, services, config);
+  promoRoutes(app, services);
   reportRoutes(app, services);
   mentorChatRoutes(app, services);
   learnPracticeRoutes(app, services);
@@ -136,6 +138,10 @@ export async function buildWebApiApp(
 
   if (config.staticDir) {
     await app.register(import("@fastify/static"), { root: config.staticDir, wildcard: false });
+    // The link people are given; the page itself is static and reads the code from the query.
+    app.get<{ Params: { code: string } }>("/promo/:code", (request, reply) =>
+      reply.redirect(`/promo/?code=${encodeURIComponent(request.params.code)}`),
+    );
     // Astro emits one directory per page; an unknown non-API path falls back to the app shell.
     app.setNotFoundHandler((request, reply) => {
       if (request.url.startsWith("/api/")) return reply.status(404).send({ code: "not_found" });

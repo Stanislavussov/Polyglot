@@ -1,18 +1,11 @@
 <template>
-  <!-- `part="fold"`: the translate card's row — the word and its synonyms, everything else folded under "Show more", so
+  <!-- `part="fold"`: the translate card's row — the word and its synonyms, everything else folded under "Details", so
        notes streaming in grow only the open part. Without it the block is whole, as review shows it. -->
   <div :class="[{ 'stream-in': stream }, part === 'fold' ? '' : 'border-t border-line pt-4']">
     <!-- Sound and copy sit together top right, like Save on the card, beside the language; the word spans the full
          width under them, so a long one never pushes a button onto a line of its own. -->
     <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
-      <!-- In the card's row the part of speech sits beside the language, on its line: it arrives late, and a line of
-           its own (or a wrap under the language) pushed every language below it down. -->
-      <div class="flex min-w-0 items-center gap-x-2 self-center">
-        <LangBadge :code="translation.lang" />
-        <p v-if="part === 'fold' && translation.expressionType" class="word-tag min-w-0 truncate" :title="translation.expressionType">
-          {{ translation.expressionType }}
-        </p>
-      </div>
+      <LangBadge class="self-center" :code="translation.lang" />
       <div class="col-start-2 row-start-1 flex items-center gap-2 self-center">
         <slot name="speak" />
         <button type="button" class="btn-icon" :title="copied ? t('web.translate.copied') : t('web.translate.copy')" :aria-label="t('web.translate.copyLabel', { text: translation.text })" @click="copy">
@@ -21,13 +14,12 @@
         </button>
       </div>
       <div class="col-span-2 mt-1">
-        <p v-if="part !== 'fold' && translation.expressionType" class="word-tag">{{ translation.expressionType }}</p>
         <WordHeadline tone="primary" :text="translation.text" :stream="stream" />
       </div>
     </div>
 
     <template v-if="!part">
-      <p v-if="translation.equivalentNote" class="mt-2 text-base text-ink-muted"><StreamText v-if="stream" :text="translation.equivalentNote" /><template v-else>{{ translation.equivalentNote }}</template></p>
+      <EquivalentNote class="mt-2" :type="translation.expressionType" :note="translation.equivalentNote" :stream="stream" />
       <p v-if="translation.connotationWarning" class="mt-2 flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
         <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <StreamText v-if="stream" :text="translation.connotationWarning" /><template v-else>{{ translation.connotationWarning }}</template>
@@ -35,9 +27,9 @@
     </template>
     <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
     <!-- Held while the card streams in, so the notes arriving never push the next language down. -->
-    <ShowMore v-if="part === 'fold' && (folded || pending)" class="mt-3" :disabled="!folded">
-      <div v-if="folded" class="space-y-3 pt-1">
-        <p v-if="translation.equivalentNote" class="text-base text-ink-muted">{{ translation.equivalentNote }}</p>
+    <CardFold v-if="part === 'fold' && (folded || pending)" plain class="-mb-2 mt-2" :label="t('web.dictionary.details')" :disabled="!folded">
+      <div v-if="folded" class="space-y-3 pb-1">
+        <EquivalentNote :type="translation.expressionType" :note="translation.equivalentNote" />
         <p v-if="translation.connotationWarning" class="flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
           <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />{{ translation.connotationWarning }}
         </p>
@@ -45,28 +37,28 @@
         <div v-if="translation.alternatives.length > 0">
           <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
           <ul class="flex flex-wrap gap-2">
-            <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet">{{ alternative }}</li>
+            <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet !bg-surface">{{ alternative }}</li>
           </ul>
         </div>
         <ExampleList v-if="translation.examples.length > 0" :examples="translation.examples" />
       </div>
-    </ShowMore>
+    </CardFold>
     <template v-if="!part">
       <ExampleList class="mt-3" :examples="translation.examples.slice(0, 1)" :stream="stream" />
-      <ShowMore v-if="hasMore" class="mt-3">
-        <div class="space-y-3 pt-1">
+      <CardFold v-if="hasMore" class="mt-3" :label="t('web.dictionary.details')">
+        <div class="space-y-3">
           <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
           <div v-if="translation.alternatives.length > 0">
             <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
             <ul class="flex flex-wrap gap-2">
-              <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet">
+              <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet !bg-surface">
                 {{ alternative }}
               </li>
             </ul>
           </div>
           <ExampleList v-if="translation.examples.length > 1" :examples="translation.examples.slice(1)" />
         </div>
-      </ShowMore>
+      </CardFold>
     </template>
     <slot />
   </div>
@@ -74,6 +66,7 @@
 
 <script setup lang="ts">
 import LangBadge from "./LangBadge.vue";
+import EquivalentNote from "./word/EquivalentNote.vue";
 import SynonymList from "./word/SynonymList.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { Check, Copy, TriangleAlert } from "lucide-vue-next";
@@ -82,8 +75,8 @@ import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/toast";
 import type { TranslateTarget } from "../lib/types";
+import CardFold from "./CardFold.vue";
 import ExampleList from "./ExampleList.vue";
-import ShowMore from "./ShowMore.vue";
 import StreamText from "./StreamText.vue";
 
 const COPIED_MS = 1800;
@@ -98,7 +91,7 @@ let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
 const folded = computed(() => {
   const target = props.translation;
-  return Boolean(target.equivalentNote || target.connotationWarning || target.usageNote) || target.alternatives.length > 0 || target.examples.length > 0;
+  return Boolean(target.expressionType === "idiomatic_equivalent" || target.equivalentNote || target.connotationWarning || target.usageNote) || target.alternatives.length > 0 || target.examples.length > 0;
 });
 const hasMore = computed(
   () => Boolean(props.translation.usageNote) || props.translation.alternatives.length > 0 || props.translation.examples.length > 1,

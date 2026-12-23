@@ -69,6 +69,9 @@ services:
       - DATABASE_URL=${DATABASE_URL:?DATABASE_URL is required}
       - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required}
       - ADMIN_PANEL_URL=${ADMIN_PANEL_URL:?ADMIN_PANEL_URL is required}
+      # Only for the promo links the panel hands out.
+      - WEB_APP_ORIGIN=${WEB_APP_ORIGIN:-}
+      - WEB_BOT_USERNAME=${WEB_BOT_USERNAME:-}
       - PORT=3001
     ports:
       - "127.0.0.1:${ADMIN_API_PORT:-3001}:3001"

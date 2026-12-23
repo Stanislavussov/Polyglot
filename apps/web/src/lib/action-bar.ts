@@ -1,7 +1,7 @@
 import type { Component } from "vue";
 import type { Hue } from "./hues";
 
-/** One action for ActionBar: a button, a link, or a submenu of further actions. */
+/** One row of an action menu: a button, a link, or a submenu of further actions. */
 export interface BarAction {
   key: string;
   label: string;

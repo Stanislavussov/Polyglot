@@ -3,6 +3,7 @@ import type {
   ConversationReview,
   ConversationRole,
   ConversationStatus,
+  EncyclopediaArticle,
   IssueArea,
   LessonSource,
   MistakeSource,
@@ -10,6 +11,7 @@ import type {
   PlanDays,
   ProductEvent,
   ScreenshotMime,
+  StoredLookupSection,
   TranslateOutput,
 } from "@polyglot/core";
 import { sql } from "drizzle-orm";
@@ -661,12 +663,64 @@ export const quickTranslations = pgTable(
     targetLang: varchar("target_lang", { length: 16 }).notNull(),
     translation: text("translation").notNull(),
     synonyms: text("synonyms").array().notNull(),
+    /** Hash of the sentence the word was read in, "" for the word alone; never the sentence itself. */
+    contextKey: varchar("context_key", { length: 32 }).notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
-    uniqueIndex("quick_translations_key_idx").on(t.text, t.sourceLang, t.targetLang),
+    uniqueIndex("quick_translations_context_idx").on(t.text, t.sourceLang, t.targetLang, t.contextKey),
     index("quick_translations_created_at_idx").on(t.createdAt),
   ],
+);
+
+/** The other sections of the extension's card (meaning, "what is it", etymology…), shared and pruned the same way. */
+export const quickDetails = pgTable(
+  "quick_details",
+  {
+    id: serial("id").primaryKey(),
+    text: varchar("text", { length: 80 }).notNull(),
+    sourceLang: varchar("source_lang", { length: 16 }).notNull(),
+    section: varchar("section", { length: 20 }).notNull(),
+    lang: varchar("lang", { length: 16 }).notNull(),
+    contextKey: varchar("context_key", { length: 32 }).notNull(),
+    lines: text("lines").array().notNull(),
+    article: jsonb("article").$type<EncyclopediaArticle>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("quick_details_key_idx").on(t.text, t.sourceLang, t.section, t.lang, t.contextKey),
+    index("quick_details_created_at_idx").on(t.createdAt),
+  ],
+);
+
+/** How a learner arranged the extension's card: sections in order, each with its mode. No row = the default card. */
+export const userLookupSections = pgTable("user_lookup_sections", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  sections: jsonb("sections").$type<StoredLookupSection[]>().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/**
+ * Words looked up in the extension, with the page each was met on. Written only by an extension whose learner
+ * switched it on: the addresses say what a person reads.
+ */
+export const lookupHistory = pgTable(
+  "lookup_history",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    text: text("text").notNull(),
+    translation: text("translation"),
+    context: text("context"),
+    url: text("url"),
+    title: text("title"),
+    lookedUpAt: timestamp("looked_up_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("lookup_history_user_idx").on(t.userId, t.id)],
 );
 
 // Notification history — tracks words sent to users
@@ -694,6 +748,7 @@ export const NOTIFICATION_DELIVERY_KINDS = [
   "dictionary_empty",
   "activation_nudge",
   "trial",
+  "feature_grant",
   "release_announcement",
   "expression",
 ] as const;
@@ -1159,6 +1214,53 @@ export const planFeatureAccess = pgTable(
 );
 
 export type PlanFeatureAccess = typeof planFeatureAccess.$inferSelect;
+
+// ─────────────────────────────────────────────
+// Personal features — opened for one account on top of its plan
+// ─────────────────────────────────────────────
+export const promoCodes = pgTable("promo_codes", {
+  /** Upper case, see `normalizePromoCode` in core. */
+  code: varchar("code", { length: 32 }).primaryKey(),
+  features: jsonb("features").$type<string[]>().notNull(),
+  /** Days of access from each person's own activation; NULL = forever. */
+  days: integer("days"),
+  /** NULL = any number of accounts. */
+  maxActivations: integer("max_activations"),
+  /** A counter, not a count of grants: deleting an account must not hand its place to someone else. */
+  activations: integer("activations").default(0).notNull(),
+  validUntil: timestamp("valid_until", { withTimezone: true }),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const featureGrants = pgTable(
+  "feature_grants",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    /** A copy: changing a code later must not change what people already received. */
+    features: jsonb("features").$type<string[]>().notNull(),
+    /** NULL = opened by hand in the admin panel. */
+    promoCode: varchar("promo_code", { length: 32 }).references(() => promoCodes.code),
+    grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
+    /** NULL = forever. */
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    /** When the one extension for studying was given. */
+    extendedAt: timestamp("extended_at", { withTimezone: true }),
+    /** When the ending was announced; it is announced once. */
+    noticedAt: timestamp("noticed_at", { withTimezone: true }),
+    /** The announcement waits on the website, for someone Telegram could not reach. */
+    noticeOnSite: boolean("notice_on_site").default(false).notNull(),
+  },
+  (t) => [
+    // One account uses a code once. NULLs are distinct, so grants by hand are not limited.
+    uniqueIndex("feature_grants_user_code_idx").on(t.userId, t.promoCode),
+    index("feature_grants_promo_code_idx").on(t.promoCode),
+    index("feature_grants_expires_at_idx").on(t.expiresAt),
+  ],
+);
 
 // ─────────────────────────────────────────────
 // Translation output presets — admin-configurable

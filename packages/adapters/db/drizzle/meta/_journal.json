@@ -582,6 +582,27 @@
       "when": 1798018189750,
       "tag": "0082_gifted_squadron_sinister",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1798038403572,
+      "tag": "0083_wealthy_zodiak",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "7",
+      "when": 1798041740434,
+      "tag": "0084_chief_vindicator",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "7",
+      "when": 1798042839028,
+      "tag": "0085_past_zaladane",
+      "breakpoints": true
     }
   ]
 }

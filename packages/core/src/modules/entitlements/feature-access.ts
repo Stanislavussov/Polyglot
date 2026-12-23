@@ -2,27 +2,41 @@ import { logger } from "../../logger.js";
 import type { FeatureAccessPort, FeatureAccessSubject } from "../../ports/feature-access.port.js";
 import type { SettingsPort } from "../../ports/settings.port.js";
 import type { AudienceGroup, SubscriptionPlan } from "../../ports/user.repository.js";
-import { resolveEntitlements } from "./entitlements.js";
+import { isUnlimitedRole, resolveEntitlements } from "./entitlements.js";
 
 interface PlanFeatureAccessReader {
   findFeaturesForPlan(planName: string): Promise<string[]>;
 }
 
+/** Features opened for one person on top of their plan (promo codes, the admin panel). */
+interface FeatureGrantReader {
+  listOpenGrants(userId: number, now: Date): Promise<{ features: string[] }[]>;
+}
+
 export interface FeatureAccessDeps {
   settings: Pick<SettingsPort, "getPlanLimit">;
   planFeatureAccess: PlanFeatureAccessReader;
+  grants: FeatureGrantReader;
 }
 
 /**
  * Real FeatureAccessPort: resolves the subject's entitlements from their plan
- * (DB limits + plan_feature_access) with the admin/tester role override, then
- * grants access iff the resolved feature set contains the requested feature.
+ * (DB limits + plan_feature_access) plus what was opened for them personally, with the
+ * admin/tester role override, then grants access iff the resolved feature set contains
+ * the requested feature.
  */
 export function createFeatureAccess(deps: FeatureAccessDeps): FeatureAccessPort {
-  async function resolve(plan: SubscriptionPlan, audienceGroup: AudienceGroup): Promise<ReadonlySet<string>> {
-    const [config, planFeatures] = await Promise.all([
+  async function resolve(
+    plan: SubscriptionPlan,
+    audienceGroup: AudienceGroup,
+    userId?: number,
+  ): Promise<ReadonlySet<string>> {
+    // An internal role has everything already.
+    const personal = userId !== undefined && !isUnlimitedRole(audienceGroup);
+    const [config, planFeatures, grants] = await Promise.all([
       deps.settings.getPlanLimit(plan),
       deps.planFeatureAccess.findFeaturesForPlan(plan),
+      personal ? deps.grants.listOpenGrants(userId, new Date()) : [],
     ]);
 
     // Fail closed: a missing config for a paid plan falls back to free (denying
@@ -31,11 +45,17 @@ export function createFeatureAccess(deps: FeatureAccessDeps): FeatureAccessPort 
       logger.warn({ plan }, "Plan limit config missing; falling back to free entitlements");
     }
 
-    return resolveEntitlements({ audienceGroup, plan, planConfig: config, planFeatures }).features;
+    const granted = grants.flatMap((grant) => grant.features);
+    return resolveEntitlements({
+      audienceGroup,
+      plan,
+      planConfig: config,
+      planFeatures: [...planFeatures, ...granted],
+    }).features;
   }
 
   function listFeatures(subject: FeatureAccessSubject): Promise<ReadonlySet<string>> {
-    return resolve(subject.subscriptionPlan, subject.audienceGroup);
+    return resolve(subject.subscriptionPlan, subject.audienceGroup, subject.id);
   }
 
   return {

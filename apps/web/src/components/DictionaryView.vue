@@ -109,7 +109,6 @@
         :key="item.id"
         :item="item"
         :removed="removedIds.has(item.id)"
-        :copied="copiedId === item.id"
         :busy="busyIds.has(item.id)"
         :others="otherDictionaries"
         :audio="data.audio"
@@ -155,7 +154,6 @@ import EntryDetailDialog from "./EntryDetailDialog.vue";
 
 const SEARCH_DEBOUNCE_MS = 300;
 const UNDO_WINDOW_MS = 6000;
-const COPIED_MS = 1800;
 
 const sorts = [
   { value: "recent", label: "web.dictionary.sortRecent", icon: Clock },
@@ -272,9 +270,7 @@ const actionFailed = ref(false);
 const openId = ref<number | null>(null);
 const removedIds = ref(new Set<number>());
 const busyIds = ref(new Set<number>());
-const copiedId = ref<number | null>(null);
 const undoTimers = new Map<number, ReturnType<typeof setTimeout>>();
-let copiedTimer: ReturnType<typeof setTimeout> | undefined;
 
 const pageCount = computed(() => (data.value ? Math.max(1, Math.ceil(data.value.total / data.value.pageSize)) : 1));
 
@@ -381,11 +377,7 @@ async function copy(item: DictionaryItem): Promise<void> {
     return;
   }
   haptic("success");
-  copiedId.value = item.id;
-  clearTimeout(copiedTimer);
-  copiedTimer = setTimeout(() => {
-    copiedId.value = null;
-  }, COPIED_MS);
+  toast(t("web.dictionary.copied"));
 }
 
 // A stale response must not overwrite a newer one when the learner types fast.
@@ -468,7 +460,6 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   clearTimeout(timer);
-  clearTimeout(copiedTimer);
   desktopQuery.removeEventListener("change", onViewportChange);
   for (const undoTimer of undoTimers.values()) clearTimeout(undoTimer);
 });

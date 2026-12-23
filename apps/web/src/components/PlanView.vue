@@ -5,7 +5,7 @@
       <p class="mt-3 text-base text-ink-muted">
         <template v-if="info">
           {{ t("web.plan.currentLine", { plan: info.current.label }) }}<template v-if="info.current.periodEnd">
-            · {{ t(info.current.trial ? "web.plan.trial" : "web.plan.activeUntil", { date: formatDate(info.current.periodEnd) }) }}
+            · {{ t(info.current.trial ? "web.plan.trial" : "web.plan.activeUntil", { date: longDate(info.current.periodEnd) }) }}
           </template>
         </template>
         <template v-else>{{ t("web.plan.subtitle") }}</template>
@@ -92,15 +92,33 @@
       <LockKeyhole class="size-4 shrink-0" aria-hidden="true" />
       {{ info.checkout ? t("web.plan.buyHint") : t("web.plan.upgradeHint") }}
     </p>
+    <div v-if="info?.personal.length" class="mt-6 flex items-start gap-3 rounded-2xl bg-primary-soft px-4 py-3 text-base text-primary-soft-fg">
+      <Gift class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+      <div class="min-w-0">
+        <h2 class="font-semibold">{{ t("web.promo.yours") }}</h2>
+        <ul>
+          <li v-for="(grant, index) in info.personal" :key="index">
+            {{ grant.expiresAt
+              ? t("web.promo.openUntil", { date: longDate(grant.expiresAt), features: featureNames(grant.features) })
+              : t("web.promo.openForever", { features: featureNames(grant.features) }) }}
+          </li>
+        </ul>
+      </div>
+    </div>
+    <a v-if="info" href="/promo/" class="mt-2 inline-flex min-h-11 items-center text-sm text-ink-muted underline underline-offset-4 hover:text-ink">
+      {{ t("web.promo.haveCode") }}
+    </a>
   </section>
 </template>
 
 <script setup lang="ts">
-import { Check, CircleAlert, CircleCheck, LockKeyhole } from "lucide-vue-next";
+import { Check, CircleAlert, CircleCheck, Gift, LockKeyhole } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { pollLoop } from "../lib/poll-loop";
-import { lang, t } from "../lib/i18n";
+import { t } from "../lib/i18n";
+import { longDate } from "../lib/long-date";
+import { featureNames } from "../lib/promo";
 import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
 
 // The features the bot's plan screen names; retired keys still listed by old plan rows stay unnamed.
@@ -142,10 +160,6 @@ function priceText(cents: number | null): string {
   if (cents === 0) return t("web.plan.free");
   const dollars = cents / 100;
   return `$${Number.isInteger(dollars) ? dollars : dollars.toFixed(2)}`;
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(lang.value, { day: "numeric", month: "long", year: "numeric" });
 }
 
 async function buy(plan: string): Promise<void> {

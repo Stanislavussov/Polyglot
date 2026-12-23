@@ -30,10 +30,11 @@ export function planRoutes(
   app.get("/api/plan", async (request) => {
     const user = request.learner;
     const access = services.featureAccess ?? defaultFeatureAccess;
-    const [catalog, active, granted] = await Promise.all([
+    const [catalog, active, granted, grants] = await Promise.all([
       services.settings.getPlanLimits(),
       services.subscriptionRepository?.findActiveByUser(user.id) ?? null,
       access.listFeatures(user),
+      services.promoRepository.listOpenGrants(user.id, new Date()),
     ]);
     const current = catalog.find((plan) => plan.name === user.subscriptionPlan);
 
@@ -68,6 +69,8 @@ export function planRoutes(
         periodEnd: active?.currentPeriodEnd.toISOString() ?? null,
         trial: active ? isTrial(active) : false,
       },
+      /** Opened for this person on top of the plan; the plan's own features are listed with the plans. */
+      personal: grants.map(({ features, expiresAt }) => ({ features, expiresAt: expiresAt?.toISOString() ?? null })),
       plans,
       checkout: Boolean(services.hostedCheckout),
       upgradeUrl: `https://t.me/${config.botUsername}?start=plan`,

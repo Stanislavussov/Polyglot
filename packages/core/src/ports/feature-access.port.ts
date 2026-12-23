@@ -4,8 +4,8 @@ import type { AudienceGroup, SubscriptionPlan } from "./user.repository.js";
 /**
  * Feature Access Port — controls access to premium/gated features.
  *
- * The real implementation resolves entitlements from the subject's plan +
- * audience group (see resolveEntitlements). The stub below always grants access
+ * The real implementation resolves entitlements from the subject's plan, audience
+ * group and personal grants (see resolveEntitlements). The stub below always grants access
  * and is only used when no implementation is wired.
  */
 
@@ -16,6 +16,7 @@ export interface FeatureAccessResult {
 
 /** Minimal user shape needed to decide feature access (satisfied by the loaded `ctx.user`). */
 export interface FeatureAccessSubject {
+  id: number;
   audienceGroup: AudienceGroup;
   subscriptionPlan: SubscriptionPlan;
 }

@@ -16,11 +16,14 @@
  *    AI is asked, and the AI is told which they are.
  * 7. The daily allowance comes from settings per plan; no plan and no role passes the safety cap.
  *    A lookup is recorded with zero credits, so normal translations are untouched.
+ * 8. A word read in a sentence is asked about in that sentence, and shared for that sentence only,
+ *    as a hash. The bare word's answers step in only when the day's allowance is spent.
  */
 import { describe, expect, it, vi } from "vitest";
 import type { QuickTranslationEntry } from "../../../ports/quick-translation.repository.js";
 import { guessLookupLanguage } from "../lookup-languages.js";
-import { cleanSelection, type QuickLookupDeps, quickLookupLimit, runQuickLookup } from "../quick-lookup.service.js";
+import { cleanSelection, type QuickLookupDeps, runQuickLookup } from "../quick-lookup.service.js";
+import { quickLookupLimit } from "../quick-lookup-allowance.js";
 import { DEFAULT_QUICK_LOOKUP_CONFIG, QUICK_LOOKUP_DAILY_CEILING } from "../quick-lookup-config.js";
 
 const user = { id: 7, audienceGroup: "product" as const, subscriptionPlan: "free" as const };
@@ -117,7 +120,7 @@ describe("runQuickLookup", () => {
     });
     expect(generateObject).toHaveBeenCalledTimes(1);
     expect(generateObject.mock.calls[0]?.[3]).toMatchObject({ hardMaxTokens: 160 });
-    expect(save).toHaveBeenCalledWith("kočka", "cs", translations);
+    expect(save).toHaveBeenCalledWith("kočka", "cs", translations, "");
     expect(logTranslationRequest).toHaveBeenCalledWith(7, "[quickLookup]", "cs", ["ru"], 0);
   });
 
@@ -163,14 +166,14 @@ describe("runQuickLookup", () => {
     const { deps, generateObject, save } = setup();
     generateObject.mockResolvedValue({ ...reply("fr", { ru: "лес" }), fits: true });
     expect(await runQuickLookup({ user, text: "les", pageLang: "cs" }, deps)).toMatchObject({ sourceLang: "cs" });
-    expect(save).toHaveBeenCalledWith("les", "cs", expect.anything());
+    expect(save).toHaveBeenCalledWith("les", "cs", expect.anything(), "");
   });
 
   it("shares under the language the model named, not the page's", async () => {
     const { deps, generateObject, save } = setup();
     generateObject.mockResolvedValue(reply("cs", { ru: "кот" }));
     expect(await runQuickLookup({ user, text: "kocour", pageLang: "en" }, deps)).toMatchObject({ sourceLang: "cs" });
-    expect(save).toHaveBeenCalledWith("kocour", "cs", expect.anything());
+    expect(save).toHaveBeenCalledWith("kocour", "cs", expect.anything(), "");
   });
 
   it("finds a known answer without a hint of the language, before asking the AI", async () => {
@@ -193,7 +196,7 @@ describe("runQuickLookup", () => {
       translations: [{ lang: "ru", text: "окно" }],
     });
     expect(generateObject.mock.calls[0]?.[0]).toContain("most likely Czech or German");
-    expect(save).toHaveBeenCalledWith("okno", "cs", expect.anything());
+    expect(save).toHaveBeenCalledWith("okno", "cs", expect.anything(), "");
   });
 
   it("asks once more, and only once, when the word proves to be the learner's own language", async () => {
@@ -237,6 +240,62 @@ describe("runQuickLookup", () => {
     const { deps, generateObject } = setup({ used: 50 });
     expect(await runQuickLookup({ user, text: "kočka" }, deps)).toMatchObject({ status: "limit", limit: 30 });
     expect(generateObject).not.toHaveBeenCalled();
+  });
+});
+
+describe("runQuickLookup in a sentence", () => {
+  const context = "Every pod gets  its own IP address.";
+  const plain = [{ lang: "ru", text: "стручок", synonyms: [] }];
+  const bareOnly = async (_text: string, _source: string, _langs: readonly string[], key: string) =>
+    key === "" ? plain : [];
+
+  it("asks for the meaning the word has there, and shares it for that sentence only", async () => {
+    const { deps, generateObject, save } = setup();
+    vi.mocked(deps.quickTranslations.find).mockImplementation(bareOnly);
+    generateObject.mockResolvedValue({ ...reply("en", { ru: "под" }), fits: true });
+    expect(await runQuickLookup({ user, text: "pod", pageLang: "en", context }, deps)).toMatchObject({
+      translations: [{ text: "под" }],
+    });
+    expect(generateObject.mock.calls[0]?.[0]).toContain('"Every pod gets its own IP address."');
+    const key = save.mock.calls[0]?.[3];
+    expect(key).toMatch(/^[0-9a-f]{32}$/);
+    expect(deps.quickTranslations.find).toHaveBeenCalledWith("pod", "en", ["ru"], key);
+  });
+
+  it("does not take the learner's saved meaning for this one, but knows the word is saved", async () => {
+    const own = { id: 5, translations: [{ targetLangId: 1, text: "стручок", details: null }] };
+    const { deps, generateObject } = setup({ own });
+    generateObject.mockResolvedValue({ ...reply("en", { ru: "под" }), fits: true });
+    expect(await runQuickLookup({ user, text: "pod", pageLang: "en", context }, deps)).toMatchObject({
+      savedEntryId: null,
+      translations: [{ text: "под" }],
+    });
+    // "en" is not among the stub's stored languages; a stored one finds the entry.
+    generateObject.mockResolvedValue({ ...reply("cs", { ru: "банк" }), fits: true });
+    expect(
+      await runQuickLookup({ user, text: "banka", pageLang: "cs", context: "Ta banka stojí u řeky." }, deps),
+    ).toMatchObject({ savedEntryId: 5, translations: [{ text: "банк" }] });
+  });
+
+  it("falls back to the bare word's answer when the day's allowance is spent", async () => {
+    const { deps, generateObject } = setup({ used: 30 });
+    vi.mocked(deps.quickTranslations.find).mockImplementation(bareOnly);
+    expect(await runQuickLookup({ user, text: "pod", pageLang: "en", context }, deps)).toMatchObject({
+      status: "done",
+      translations: plain,
+    });
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "pod",
+    "pod.",
+    "Some other sentence without the word.",
+    "   ",
+  ])("ignores %j as a sentence", async (empty) => {
+    const { deps } = setup({ shared: plain });
+    await runQuickLookup({ user, text: "pod", pageLang: "en", context: empty }, deps);
+    expect(deps.quickTranslations.find).toHaveBeenCalledWith("pod", "en", ["ru"], "");
   });
 });
 

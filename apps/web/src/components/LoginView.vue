@@ -4,6 +4,7 @@
       <section class="card px-6 py-8 text-center sm:px-8 sm:py-10" aria-labelledby="login-title">
         <MonsterMark class="mx-auto size-14" />
         <h1 id="login-title" class="mt-6 text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
+        <p v-if="promoCode" class="mt-3 text-base">{{ t("web.promo.loginHint") }}</p>
 
         <div class="mt-8">
           <button v-if="devLogin" type="button" class="btn-primary w-full" @click="enter(() => api.devLogin())">
@@ -61,9 +62,10 @@ import { LoaderCircle } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { claimDevice } from "../lib/device-data";
-import { afterLogin } from "../lib/return-path";
+import { botLoginLink, returnPath } from "../lib/return-path";
 import type { Me } from "../lib/types";
 import { setLang, t } from "../lib/i18n";
+import { promoCodeIn } from "../lib/promo";
 import { inTelegramBrowser } from "../lib/pwa-runtime";
 import { takeTelegramButtonLogin, takeTelegramRedirect } from "../lib/sign-in-widgets";
 import MonsterMark from "./MonsterMark.vue";
@@ -80,6 +82,7 @@ const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
 // widget cannot be finished there; the bot's sign-in button needs no number.
 const throughBot = inTelegramBrowser();
 const config = ref<{ botId: number | null; botLoginUrl: string; googleClientId: string | null } | null>(null);
+const promoCode = promoCodeIn(returnPath(window.location.search));
 const devLogin = ref(false);
 const notice = ref<Notice | null>(null);
 const noticeText = computed(() =>
@@ -92,7 +95,7 @@ async function enter(login: () => Promise<Me>): Promise<void> {
     const me = await login();
     claimDevice(me.id);
     await setLang(me.interfaceLang);
-    window.location.replace(afterLogin(window.location.search));
+    window.location.replace(returnPath(window.location.search));
   } catch {
     notice.value = "failed";
   }
@@ -115,7 +118,7 @@ onMounted(async () => {
   // An open session skips the login; the lookup is silent on 401 because this is the login page.
   const existing = await api.me().catch(() => null);
   if (existing) {
-    window.location.replace(afterLogin(window.location.search));
+    window.location.replace(returnPath(window.location.search));
     return;
   }
   try {
@@ -123,7 +126,11 @@ onMounted(async () => {
     devLogin.value = auth.devLogin;
     // A local run cannot use Telegram (it refuses localhost as a bot domain), so dev login replaces it.
     if (!auth.devLogin) {
-      config.value = { botId: auth.botId, botLoginUrl: auth.botLoginUrl, googleClientId: auth.googleClientId };
+      config.value = {
+        botId: auth.botId,
+        botLoginUrl: botLoginLink(auth.botLoginUrl, window.location.search),
+        googleClientId: auth.googleClientId,
+      };
     }
   } catch {
     notice.value = "failed";

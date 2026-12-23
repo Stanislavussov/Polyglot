@@ -22,7 +22,6 @@ export type {
   SaveArticlePhraseInput,
 } from "./ports/article-vocabulary.repository.js";
 export { BOT_SIGNALS, type BotSignal, type BotSignalPort, botSignalPath } from "./ports/bot-signal.port.js";
-// Ports — service container for dependency injection
 export type { CardTemplateRepository } from "./ports/card-template.repository.js";
 export type { ServiceContainer } from "./ports/container.js";
 export type {
@@ -37,6 +36,8 @@ export type {
   ConversationTurn,
   LessonSource,
 } from "./ports/conversation.repository.js";
+// Ports — service container for dependency injection
+export type { EncyclopediaPort } from "./ports/encyclopedia.port.js";
 export type { ExtensionConnection, ExtensionConnectionRepository } from "./ports/extension-connection.repository.js";
 export type { FeatureAccessPort, FeatureAccessResult, FeatureAccessSubject } from "./ports/feature-access.port.js";
 export { defaultFeatureAccess } from "./ports/feature-access.port.js";
@@ -55,6 +56,7 @@ export type {
   NewLearningMistake,
 } from "./ports/learning-mistake.repository.js";
 export type { LoginVerifier, VerifiedLogin } from "./ports/login-verifier.port.js";
+export type { LookupSectionsRepository, StoredLookupSection } from "./ports/lookup-sections.repository.js";
 export type {
   MentorHistoryMessage,
   MentorMessageRepository,
@@ -98,6 +100,13 @@ export type {
   RewardGrant,
 } from "./ports/progress.repository.js";
 export type {
+  FeatureGrant,
+  PromoActivation,
+  PromoCode,
+  PromoRefusal,
+  PromoRepository,
+} from "./ports/promo.repository.js";
+export type {
   NotificationChannel,
   PushSubscriptionKeys,
   PushSubscriptionRepository,
@@ -105,6 +114,12 @@ export type {
   WebPushResult,
   WebPushSender,
 } from "./ports/push-subscription.repository.js";
+export type {
+  EncyclopediaArticle,
+  QuickDetail,
+  QuickDetailKey,
+  QuickDetailRepository,
+} from "./ports/quick-detail.repository.js";
 export type { QuickTranslationEntry, QuickTranslationRepository } from "./ports/quick-translation.repository.js";
 export type {
   IssueReportExtras,
@@ -412,6 +427,8 @@ export {
   MAX_VIDEO_SUGGESTIONS,
   resolveVideoSuggestion,
 } from "./modules/onboarding/video-suggestions.js";
+export * from "./modules/promo/promo.js";
+export * from "./modules/promo/promo.service.js";
 export * from "./modules/quick-lookup/index.js";
 export * from "./modules/rate-limit/index.js";
 export * from "./modules/release-notes/index.js";
@@ -533,6 +550,7 @@ export {
   savePickedItem,
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";
+export type * from "./ports/lookup-history.repository.js";
 export {
   type AICircuitEvent,
   type AICircuitObserver,
@@ -552,6 +570,7 @@ export {
   resolveDefaultAIModel,
   resolveFallbackAIModel,
 } from "./shared/ai-model.js";
+export { PRODUCTION_BOT_USERNAME } from "./shared/bot-username.js";
 // Shared
 export type { CardFrontFields } from "./shared/card-template.types.js";
 export {

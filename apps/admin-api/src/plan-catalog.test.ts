@@ -4,8 +4,8 @@
  * Each pair cannot import the other at runtime (browser bundle vs server
  * core), so these tests are the lockstep.
  */
-import { featureKeySchema, rateLimitPlanSchema } from "@polyglot/admin-contracts";
-import { ALL_FEATURES, FREE_FALLBACK, ROLE_ONLY_FEATURES } from "@polyglot/core";
+import { featureKeySchema, grantableFeatureSchema, rateLimitPlanSchema } from "@polyglot/admin-contracts";
+import { ALL_FEATURES, FREE_FALLBACK, GRANTABLE_FEATURES, ROLE_ONLY_FEATURES } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PLAN_CATALOG } from "./plan-catalog.js";
 
@@ -16,6 +16,10 @@ describe("plan catalog drift guards", () => {
     // Role-only keys are left out on purpose: a plan never unlocks them.
     const grantable = ALL_FEATURES.filter((key) => !ROLE_ONLY_FEATURES.includes(key));
     expect([...featureKeySchema.options].sort()).toEqual([...grantable].sort());
+  });
+
+  it("a promo code can open exactly the features core lists for it", () => {
+    expect([...grantableFeatureSchema.options].sort()).toEqual([...GRANTABLE_FEATURES].sort());
   });
 
   it("core FREE_FALLBACK mirrors the bootstrapped free plan", () => {

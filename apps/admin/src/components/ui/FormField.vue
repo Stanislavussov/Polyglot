@@ -26,7 +26,7 @@ withDefaults(
     label: string;
     modelValue: string | number;
     name?: string;
-    type?: "text" | "email" | "password" | "number";
+    type?: "text" | "email" | "password" | "number" | "date";
     required?: boolean;
     readonly?: boolean;
     disabled?: boolean;

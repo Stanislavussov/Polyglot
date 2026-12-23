@@ -3,7 +3,8 @@
  * either: the card asks here by message and gets back words.
  */
 import { failureOf } from "./lib/failure.js";
-import type { Lookup, OpenCard, Request, Result } from "./lib/messages.js";
+import { createHistory, forAccount, type HistoryState, type Page, type Visit, visitOf } from "./lib/history.js";
+import type { Lookup, OpenCard, Request, Result, Selected } from "./lib/messages.js";
 import { createSaveQueue, type PendingWord } from "./lib/save-queue.js";
 
 const MENU_ID = "translate-selection";
@@ -45,7 +46,10 @@ async function speech(token: string): Promise<Result<string>> {
   return { ok: true, value: btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")) };
 }
 
-async function asLearner(action: "lookup" | "save", body: object): Promise<Result<unknown>> {
+async function asLearner(
+  action: "lookup" | "detail" | "save" | "remember" | "forget",
+  body: object,
+): Promise<Result<unknown>> {
   const token = await stored("token");
   if (!token) return { ok: false, error: "disconnected" };
   // Chrome stops an idle service worker after 30 s, and a full card can take that long.
@@ -53,7 +57,8 @@ async function asLearner(action: "lookup" | "save", body: object): Promise<Resul
   try {
     const answer = await call(action, body, token);
     if (answer.status === 200) return { ok: true, value: answer.body };
-    if (answer.status === 401) await chrome.storage.local.remove("token");
+    // Whoever connects next decides anew whether their words go to the account.
+    if (answer.status === 401) await chrome.storage.local.remove(["token", "inAccount"]);
     return { ok: false, error: failureOf(action, answer.status, (answer.body ?? {}) as { code?: string }) };
   } finally {
     clearInterval(keepAlive);
@@ -101,8 +106,29 @@ async function save(word: PendingWord): Promise<Result<unknown>> {
   return refused ? { ok: false, error: refused.error } : { ok: true, value: null };
 }
 
-async function lookup(text: string, pageLang: string | undefined): Promise<Result<unknown>> {
-  const result = await asLearner("lookup", { text, ...(pageLang ? { pageLang } : {}) });
+const visits = createHistory({
+  read: async () => ((await chrome.storage.local.get("visits")).visits ?? []) as Visit[],
+  write: (list) => chrome.storage.local.set({ visits: list }),
+});
+
+const inAccount = async () => (await chrome.storage.local.get("inAccount")).inAccount === true;
+
+/** This browser's list always; the account's too when the learner has switched that on. */
+async function remember(visit: Omit<Visit, "at">): Promise<void> {
+  const kept = await visits.add(visit);
+  // The answer does not wait for this one; a word the account missed is still in this browser.
+  if (await inAccount()) void asLearner("remember", forAccount(kept)).catch(() => undefined);
+}
+
+async function lookup(selected: Selected, page: Page | undefined, secret: boolean): Promise<Result<unknown>> {
+  // No connection at all throws; the word still belongs in the history.
+  const result = await asLearner("lookup", selected).catch(() => ({
+    ok: false as const,
+    error: "errGeneral" as const,
+  }));
+  const visit = secret ? null : visitOf(selected, result as Result<Lookup>, page);
+  // A full or broken storage must not cost the learner their answer.
+  if (visit) await remember(visit).catch(() => undefined);
   if (!result.ok) return result;
   const found = result.value as Lookup;
   const waiting = await saves.holds({ text: found.text, sourceLang: found.sourceLang });
@@ -138,21 +164,51 @@ async function redeem(code: string): Promise<Result<null>> {
 
 async function disconnect(): Promise<Result<null>> {
   const token = await stored("token");
-  await chrome.storage.local.remove("token");
+  await chrome.storage.local.remove(["token", "inAccount"]);
   // The next account must not receive this one's words.
   await saves.clear();
+  await visits.clear();
   await showUnsavedBadge();
   // Forgotten here either way; when the server is out of reach, the website's settings still list this browser.
   if (token) await call("disconnect", {}, token).catch(() => undefined);
   return { ok: true, value: null };
 }
 
+async function history(
+  request: Extract<Request, { type: "history" | "forget-history" | "keep-in-account" }>,
+): Promise<Result<HistoryState>> {
+  if (request.type === "keep-in-account") await chrome.storage.local.set({ inAccount: request.on });
+  if (request.type === "forget-history") {
+    const { at } = request;
+    const word = at === undefined ? undefined : (await visits.list()).find((visit) => visit.at === at);
+    // The account first: a word must not look deleted here while it is still there.
+    if (await inAccount()) {
+      const { text, url } = word ? forAccount(word) : { text: "", url: null };
+      const forgotten = await asLearner("forget", word ? { word: { text, url } } : {});
+      if (!forgotten.ok) return forgotten;
+    }
+    await (at === undefined ? visits.clear() : visits.remove(at));
+  }
+  return { ok: true, value: { visits: await visits.list(), inAccount: await inAccount() } };
+}
+
+/** The message without its label: what is left goes to the server as it is. */
+function withoutType<T extends Request>({ type: _type, ...rest }: T): Omit<T, "type"> {
+  return rest;
+}
+
 function handle(request: Request, sender: chrome.runtime.MessageSender): Promise<Result<unknown>> {
   switch (request.type) {
-    case "lookup":
-      return lookup(request.text, request.pageLang);
+    case "lookup": {
+      const { unrecorded, ...selected } = withoutType(request);
+      // Without its own permission a tab may hide its address; the sender always gives the one of its frame.
+      const page = sender.tab && { title: sender.tab.title, url: sender.tab.url ?? sender.url };
+      return lookup(selected, page, unrecorded === true || sender.tab?.incognito === true);
+    }
+    case "detail":
+      return asLearner("detail", withoutType(request));
     case "save":
-      return save({ text: request.text, sourceLang: request.sourceLang });
+      return save(withoutType(request));
     case "speak":
       return speech(request.token).catch(() => ({ ok: false, error: "errSpeech" }));
     case "connect":
@@ -171,6 +227,13 @@ function handle(request: Request, sender: chrome.runtime.MessageSender): Promise
         .forgetUnsaved()
         .then(showUnsavedBadge)
         .then(() => ({ ok: true, value: null }));
+    case "history":
+    case "forget-history":
+    case "keep-in-account":
+      // Our own window only: a script living in a page has no business with the other pages.
+      return sender.url?.startsWith(chrome.runtime.getURL(""))
+        ? history(request)
+        : Promise.resolve({ ok: false, error: "errGeneral" });
     case "disconnect":
       return disconnect();
   }
@@ -214,7 +277,10 @@ async function translateIn(tab: chrome.tabs.Tab | undefined, selection?: { text?
     }
   }
   // The browser's own pages, its store and its PDF viewer let no extension in.
-  const query = message.text ? `?text=${encodeURIComponent(message.text)}` : "";
+  // Our page always opens in a normal window: it has to be told where the word came from.
+  const query = message.text
+    ? `?${new URLSearchParams({ text: message.text, ...(tab?.incognito ? { private: "1" } : {}) })}`
+    : "";
   await chrome.tabs.create({ url: chrome.runtime.getURL(`popup.html${query}`) });
 }
 

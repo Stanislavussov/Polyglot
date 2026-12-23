@@ -87,7 +87,7 @@
         <span>{{ t("web.welcome.trial", trial) }}</span>
       </p>
       <div class="mt-6 flex justify-end">
-        <a href="/translate/" class="btn-primary">{{ t("web.welcome.start") }}</a>
+        <a :href="next" class="btn-primary">{{ t(next === "/translate/" ? "web.welcome.start" : "web.welcome.next") }}</a>
       </div>
     </div>
   </section>
@@ -99,6 +99,7 @@ import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
+import { returnPath } from "../lib/return-path";
 import { saveSettings, settings } from "../lib/settings-store";
 import type { TranslateResult } from "../lib/types";
 import { demoWords, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
@@ -123,6 +124,7 @@ const demo = ref<TranslateResult | null>(null);
 const trial = ref<{ days: number; words: number; extraDays: number } | null>(null);
 const heading = ref<HTMLElement | null>(null);
 
+const next = returnPath(window.location.search);
 const current = computed(() => stepNumber(step.value));
 const learnable = computed(() => settings.value?.languages.filter((l) => l.code !== settings.value?.nativeLang) ?? []);
 

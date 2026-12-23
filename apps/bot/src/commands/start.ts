@@ -1,28 +1,28 @@
 import { isSupported, logger, type SupportedLang, t } from "@polyglot/core";
+import { readLoginStartPayload } from "@polyglot/core/login-link";
 import { InlineKeyboard } from "grammy";
 import { installMainKeyboard } from "../middlewares/main-keyboard.js";
 import { getRequestSettings } from "../middlewares/request-settings.js";
 import { startOnboarding } from "../onboarding/onboarding-handlers.js";
 import { sendUpgradeScreen } from "../scenes/helpers/subscription.helper.js";
 import type { BotContext } from "../types.js";
+import { resolveChatLang } from "../utils/chat-lang.js";
 import { setUserCommands } from "./commands.js";
+import { activatePromoInChat } from "./promo.js";
 
 /** `t.me/<bot>?start=plan` — the deep link the web plan page opens. */
 const START_PAYLOAD_PLAN = "plan";
-/** `t.me/<bot>?start=login` — the web login page opens it to sign in without a phone number. */
-const START_PAYLOAD_LOGIN = "login";
+/** `t.me/<bot>?start=promo_<CODE>` — a promo code as a link. */
+const START_PAYLOAD_PROMO = "promo_";
 
 /**
  * Telegram signs the person's id into the button's address, so whoever taps it signs in as
  * themselves; nothing secret travels in the deep link that brought them here.
  */
-async function sendWebLogin(ctx: BotContext, userId: number, webAppOrigin: string): Promise<void> {
-  const settings = await getRequestSettings(ctx, userId);
-  // Someone who came from the website first has no settings yet, only a Telegram language.
-  const rawLang = settings?.interfaceLang ?? ctx.from?.language_code?.slice(0, 2) ?? "en";
-  const lang: SupportedLang = isSupported(rawLang) ? rawLang : "en";
+async function sendWebLogin(ctx: BotContext, userId: number, loginUrl: string): Promise<void> {
+  const lang = resolveChatLang(ctx, await getRequestSettings(ctx, userId));
   await ctx.reply(t("webLoginPrompt", lang), {
-    reply_markup: new InlineKeyboard().login(t("webLoginButton", lang), `${webAppOrigin}/login/`),
+    reply_markup: new InlineKeyboard().login(t("webLoginButton", lang), loginUrl),
   });
 }
 
@@ -41,9 +41,16 @@ export async function startCommand(ctx: BotContext): Promise<void> {
   }
 
   // Ahead of onboarding: a new learner who chose the website finishes it there.
-  if (ctx.match === START_PAYLOAD_LOGIN && ctx.webAppOrigin) {
-    await sendWebLogin(ctx, user.id, ctx.webAppOrigin);
+  const login = typeof ctx.match === "string" ? readLoginStartPayload(ctx.match) : null;
+  if (login && ctx.webAppOrigin) {
+    const next = login.path ? `?next=${encodeURIComponent(login.path)}` : "";
+    await sendWebLogin(ctx, user.id, `${ctx.webAppOrigin}/login/${next}`);
     return;
+  }
+
+  // Also ahead of onboarding, which keeps no memory of the link that started it.
+  if (typeof ctx.match === "string" && ctx.match.startsWith(START_PAYLOAD_PROMO)) {
+    await activatePromoInChat(ctx, ctx.match.slice(START_PAYLOAD_PROMO.length));
   }
 
   if (user.onboarded) {

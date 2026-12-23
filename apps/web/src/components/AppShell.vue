@@ -78,21 +78,19 @@
     </DialogRoot>
 
     <main class="relative flex min-w-0 flex-1 flex-col">
-      <!-- Hidden means gone from every page: bringing it back lives on the Progress page, not in a leftover icon. -->
-      <!-- The last text shows from the first frame (the loading page drew it too); a new or vanished goal glides in or out. -->
-      <!-- One strip, one notice: the install offer outranks the goal and takes its place without a second row. -->
+      <!-- Silent by default: a gift just earned shows once, the install offer only on the start page, never over a task. -->
       <Transition name="collapse">
-        <div v-if="installOffer || showGoal" class="collapse-box">
+        <div v-if="stripNews" class="collapse-box">
           <div>
-            <GoalBar
-              v-if="installOffer"
+            <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
+            <TopStrip
+              v-else
+              offer
               :text="t('web.pwa.installTitle')"
-              :href="null"
               :hide-label="t('web.install.later')"
               @open="acceptInstallOffer"
               @hide="answerInstallOffer('later')"
             />
-            <GoalBar v-else-if="goalText" :text="goalText" @open="navigate('progress')" @hide="bar.hide()" />
           </div>
         </div>
       </Transition>
@@ -127,6 +125,8 @@
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
         <component :is="content" :key="page" />
+        <!-- On one page and under its content: nothing moves when it arrives, and nobody meets it on every screen. -->
+        <AccessEndingNotice v-if="page === 'translate' && me?.accessEnding" :ending="me.accessEnding" @close="closeAccessEnding" />
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
@@ -140,7 +140,7 @@ import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, Di
 import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
-import { loadMe } from "../lib/me-store";
+import { loadMe, me } from "../lib/me-store";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { navigationStep } from "../lib/navigation";
@@ -171,10 +171,11 @@ import {
 } from "../lib/pwa-runtime";
 import { toast } from "../lib/toast";
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
-import type { PageName, ProgressGoal } from "../lib/types";
-import { useProgressBar } from "../lib/use-progress-bar";
-import { barText, rememberedGoal, rememberGoal } from "../lib/progress-bar";
+import type { PageName } from "../lib/types";
+import { topStripNews } from "../lib/top-strip";
+import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
+import AccessEndingNotice from "./AccessEndingNotice.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
@@ -187,14 +188,15 @@ import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
 import MobileDock from "./MobileDock.vue";
 import PlanView from "./PlanView.vue";
+import PromoView from "./PromoView.vue";
 import ProgressView from "./ProgressView.vue";
 import ReviewView from "./ReviewView.vue";
 import SettingsView from "./SettingsView.vue";
 import { captureEarlyInput, rememberTitle } from "../lib/early-input";
 import AppToast from "./AppToast.vue";
-import GoalBar from "./GoalBar.vue";
 import InstallGuide from "./InstallGuide.vue";
 import ShellSkeleton from "./ShellSkeleton.vue";
+import TopStrip from "./TopStrip.vue";
 import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";
 import VideosView from "./VideosView.vue";
@@ -231,6 +233,7 @@ const views = {
   feed: FeedView,
   ask: WordAskView,
   extension: ConnectExtensionView,
+  promo: PromoView,
 } as const;
 
 const PAGE_PATH: Record<PageName, string> = {
@@ -255,6 +258,7 @@ const PAGE_PATH: Record<PageName, string> = {
   feed: "/learn/feed/",
   ask: "/dictionary/ask/",
   extension: "/extension/",
+  promo: "/promo/",
 };
 // Message keys: a tab title in English sat next to a page in the learner's language.
 const PAGE_TITLE: Record<PageName, string> = {
@@ -279,6 +283,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   feed: "web.feed.title",
   ask: "web.nav.dictionary",
   extension: "web.extension.title",
+  promo: "web.promo.title",
 };
 
 function setTitle(target: PageName): void {
@@ -318,15 +323,7 @@ const ready = ref(false);
 const drawerOpen = ref(false);
 useTouchScrollLock(drawerOpen);
 const { collapsed, dragging, toggle: toggleSidebar, startDrag } = useSidebar();
-const bar = useProgressBar();
-const goal = ref<ProgressGoal | null>(null);
-const lastGoal = rememberedGoal(safeStorage());
-// A gift granted by this very open outranks the next step: it is announced exactly once, so only the step is remembered.
-const goalText = computed(() => {
-  if (!goal.value) return lastGoal;
-  const line = goal.value.rewards[0] ?? goal.value.nearest;
-  return line ? barText(line) : null;
-});
+const gift = ref<string | null>(null);
 
 onMounted(async () => {
   // A 401 here redirects to the login page inside the api client; any other failure still renders the shell in English.
@@ -341,7 +338,7 @@ onMounted(async () => {
   if (props.page !== "welcome") {
     const learner = await loadMe();
     if (learner && !learner.onboarded) {
-      window.location.replace("/welcome/");
+      window.location.replace(welcomeUrl(window.location.pathname, window.location.search));
       return;
     }
   }
@@ -350,6 +347,11 @@ onMounted(async () => {
   void registerServiceWorker();
   void autoSwitchToApp();
 });
+
+function closeAccessEnding(): void {
+  if (me.value) me.value = { ...me.value, accessEnding: null };
+  void api.dismissAccessEnding().catch(() => undefined);
+}
 
 const pushOffer = ref(false);
 const pushSwitched = ref(false);
@@ -402,7 +404,8 @@ const installOffer = computed(
     !installOfferAnswered.value &&
     shouldOfferGuide({ kind: guideKind.value, onboarding: onboarding.value, offer: guideOffer, now: Date.now() }),
 );
-const showGoal = computed(() => Boolean(goalText.value) && page.value !== "progress" && !bar.snoozed.value);
+
+const stripNews = computed(() => topStripNews({ page: page.value, gift: gift.value, installOffer: installOffer.value }));
 
 // The browser's own install window needs this very tap, so a browser that has one skips the guide.
 async function acceptInstallOffer(): Promise<void> {
@@ -415,33 +418,27 @@ async function acceptInstallOffer(): Promise<void> {
   if (accepted) toast(t("web.pwa.installed"));
 }
 
-// Fetched only off the Progress tab: that tab announces a fresh gift itself, and the
-// claim is consumed by whichever request makes it. The bar is extra — a failure leaves it out.
 // Each page's title, for the next visit's loader (switches happen in place, so watch the page too).
 watch([ready, page], ([isReady]) => {
   if (isReady) void nextTick(rememberTitle);
 });
 
-let goalRequested = false;
+// Fetched only off the Progress tab: that tab announces a fresh gift itself, and the claim is consumed by whichever
+// request makes it, so it is shown on whatever page made it. A failure leaves the strip out.
+let giftRequested = false;
 watch(
   [ready, page],
   async ([isReady, current]) => {
-    if (!isReady || current === "progress" || goalRequested) return;
-    goalRequested = true;
-    const fetched = await api.progressGoal().catch(() => null);
-    if (!fetched) return;
-    goal.value = fetched;
-    rememberGoal(safeStorage(), fetched.nearest ? barText(fetched.nearest) : null);
+    if (!isReady || current === "progress" || giftRequested) return;
+    giftRequested = true;
+    gift.value = (await api.progressGoal().catch(() => null))?.rewards[0] ?? null;
   },
   { immediate: true },
 );
 
-function safeStorage(): Storage | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
+function openGift(): void {
+  gift.value = null;
+  navigate("progress");
 }
 
 let swipeStart: SwipePoint | null = null;

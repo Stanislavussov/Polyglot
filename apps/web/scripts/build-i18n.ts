@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The web app must not import the packages/core barrel (it pulls in Node-only code), so it takes only the
-// translated strings: the locale JSON files are plain data, read once at build time. The one runtime
-// exceptions are `@polyglot/core/word-snake` and `word-feed`, engines the dependency rules keep free of any import.
+// translated strings: the locale JSON files are plain data, read once at build time. The runtime exceptions are
+// `@polyglot/core/word-snake`, `/word-feed` and `/login-link`, which the dependency rules keep free of imports.
 const LOCALES_DIR = fileURLToPath(new URL("../../../packages/core/src/modules/i18n/locales", import.meta.url));
 const OUT_DIR = fileURLToPath(new URL("../src/i18n/generated", import.meta.url));
 const WEB_PREFIX = "web.";

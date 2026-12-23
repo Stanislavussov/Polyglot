@@ -10,6 +10,11 @@
  *    It counts as one normal translation and is refused when those have run out.
  * 5. The word can be heard on demand, by the plan's rule for pronunciation, and only a word we showed
  *    this learner: no free text, no one else's token.
+ * 6. The learner arranges the card on the website and the next lookup follows; an unknown section is refused.
+ * 7. A section answers once for everybody and counts as a quick translation; etymology needs the plan.
+ * 8. The sentence decides the meaning: its answer is not the bare word's, and it is not kept.
+ * 9. Looked-up words reach the account only when the extension sends them for that; the learner reads and
+ *    deletes them on the website or from the extension, and nobody else sees them.
  */
 import { createHash, randomBytes } from "node:crypto";
 import { settingsAdapter, translationRequestRepository, userRepository } from "@polyglot/adapter-db";
@@ -25,8 +30,14 @@ const real = new SettingsService(settingsAdapter);
 /** The full card's mock plus the lookup's own answer; `lookups` counts only the latter. */
 function countingAi() {
   const full = deterministicTranslateAi();
-  const calls = { lookups: 0 };
+  const calls = { lookups: 0, details: 0, prompts: [] as string[] };
   const generateObject: AIPort["generateObject"] = async (prompt, schema, model, options) => {
+    calls.prompts.push(prompt);
+    const detail = schema.safeParse({ understood: true, detailLines: ["A greeting."], wikiTitle: "Hello" });
+    if (detail.success) {
+      calls.details++;
+      return detail.data;
+    }
     const parsed = schema.safeParse({
       fits: true,
       textLang: "cs",
@@ -132,6 +143,12 @@ describe("browser extension", () => {
       savedEntryId: null,
       canSave: true,
       audio: { access: expect.any(String), tokens: { cs: expect.any(String) } },
+      sections: [
+        { id: "translation", mode: "auto" },
+        { id: "meaning", mode: "tap" },
+        { id: "about", mode: "tap" },
+        { id: "etymology", mode: "tap" },
+      ],
     });
     const again = await post(web, "lookup", { text, pageLang: "cs" }, await connect(web, second.cookie));
     expect(again.body).toMatchObject({ text, translations: looked.body.translations });
@@ -168,6 +185,75 @@ describe("browser extension", () => {
     expect((await free.play(free.auth)).statusCode).toBe(403);
     expect((await pro.play(free.auth)).statusCode).toBe(400);
     expect(generateSpeech).toHaveBeenCalledTimes(1);
+  });
+
+  it("follows the card the learner arranged on the website", async () => {
+    const web = await createWebHarness({ ai: countingAi().ai });
+    const { cookie } = await learner(web);
+    const auth = await connect(web, cookie);
+    const path = "/api/extensions/sections";
+    expect((await web.call(cookie, "GET", path)).body).toMatchObject({ locked: ["etymology"] });
+
+    const sections = [
+      { id: "usage", mode: "auto" },
+      { id: "translation", mode: "tap" },
+    ];
+    const saved = await web.call(cookie, "PUT", path, { sections });
+    expect((saved.body as { sections: unknown[] }).sections).toHaveLength(7);
+    expect((await web.call(cookie, "GET", path)).body).toEqual(saved.body);
+    const looked = await post(web, "lookup", { text: freshWord(), pageLang: "cs" }, auth);
+    expect(looked.body.sections).toEqual(sections);
+
+    expect((await web.call(cookie, "PUT", path, { sections: [{ id: "horoscope", mode: "auto" }] })).status).toBe(400);
+  });
+
+  it("answers a section once for everybody, with the article's facts", async () => {
+    const { ai, calls } = countingAi();
+    const web = await createWebHarness({ ai });
+    const article = { title: "Hello", summary: "Hello is a salutation.", url: "https://en.wikipedia.org/wiki/Hello" };
+    const find = vi.fn(async (title: string) => (title === "Hello" ? article : null));
+    Object.assign(web.bot.services, { encyclopedia: { find } });
+    const first = await learner(web);
+    const second = await learner(web);
+    const asked = { text: freshWord(), sourceLang: "cs", section: "about" };
+
+    const answer = await post(web, "detail", asked, await connect(web, first.cookie));
+    expect(answer).toMatchObject({ status: 200, body: { lang: "en", lines: ["A greeting."], article } });
+    const again = await post(web, "detail", asked, await connect(web, second.cookie));
+    expect(again.body).toEqual(answer.body);
+    expect(calls.details).toBe(1);
+    const count = (userId: number) =>
+      translationRequestRepository.countRequestsInWindow(userId, "[quickLookup]", new Date(0));
+    expect([await count(first.userId), await count(second.userId)]).toEqual([1, 0]);
+  });
+
+  it("gives etymology to the plans that include it", async () => {
+    const web = await createWebHarness({ ai: countingAi().ai });
+    const { cookie, userId } = await learner(web);
+    const auth = await connect(web, cookie);
+    const asked = { text: freshWord(), sourceLang: "cs", section: "etymology" };
+    expect(await post(web, "detail", asked, auth)).toMatchObject({ status: 403, body: { code: "locked" } });
+    await userRepository.updateSubscriptionPlan(userId, "plus");
+    expect((await post(web, "detail", asked, auth)).status).toBe(200);
+  });
+
+  it("asks about the word in its sentence, apart from the bare word", async () => {
+    const { ai, calls } = countingAi();
+    const web = await createWebHarness({ ai });
+    const { cookie } = await learner(web);
+    const auth = await connect(web, cookie);
+    const text = freshWord();
+    const context = `Tohle ${text} stojí u řeky.`;
+    const looked = { text, pageLang: "cs" };
+
+    await post(web, "lookup", looked, auth);
+    await post(web, "lookup", { ...looked, context }, auth);
+    await post(web, "lookup", { ...looked, context }, auth);
+    expect(calls.lookups).toBe(2);
+    expect(calls.prompts.at(-1)).toContain(context);
+
+    expect((await post(web, "save", { text, sourceLang: "cs", context }, auth)).status).toBe(200);
+    expect(calls.prompts.at(-1)).toContain(context);
   });
 
   it("stops at the daily allowance", async () => {
@@ -210,5 +296,52 @@ describe("browser extension", () => {
       status: 429,
       body: { code: "limit", reason: "plan" },
     });
+  });
+
+  it("keeps looked-up words in the account only when told to, and forgets them from either side", async () => {
+    const web = await createWebHarness({ ai: countingAi().ai });
+    const { cookie } = await learner(web);
+    const other = await learner(web);
+    const auth = await connect(web, cookie);
+    const read = async (who = cookie, query = "") =>
+      (await web.call(who, "GET", `/api/extensions/history${query}`)).body as {
+        items: { id: number; text: string; url: string | null }[];
+        more: boolean;
+      };
+
+    await post(web, "lookup", { text: freshWord(), pageLang: "cs" }, auth);
+    expect(await read()).toEqual({ items: [], more: false });
+
+    const pod = { text: "pod", translation: "под", context: "Every pod.", url: "https://a.test/x?v=1", title: "Docs" };
+    expect((await post(web, "remember", pod, auth)).status).toBe(200);
+    await post(web, "remember", { text: "node" }, auth);
+    await post(web, "remember", { ...pod, translation: "капсула" }, auth);
+    expect((await read()).items).toMatchObject([
+      { ...pod, translation: "капсула" },
+      { text: "node", url: null },
+    ]);
+    expect((await read(other.cookie)).items).toEqual([]);
+    expect((await post(web, "remember", { ...pod, url: "javascript:alert(1)" }, auth)).status).toBe(400);
+
+    // Someone else's id deletes nothing.
+    const [first] = (await read()).items;
+    await web.call(other.cookie, "DELETE", `/api/extensions/history/${first!.id}`);
+    expect((await read()).items).toHaveLength(2);
+
+    await post(web, "forget", { word: { text: pod.text, url: pod.url } }, auth);
+    expect((await read()).items.map((item) => item.text)).toEqual(["node"]);
+    await web.call(cookie, "DELETE", `/api/extensions/history/${(await read()).items[0]!.id}`);
+    expect((await read()).items).toEqual([]);
+
+    for (let i = 0; i < 31; i++) await post(web, "remember", { text: `word${i}` }, auth);
+    const page = await read();
+    expect(page.items).toHaveLength(30);
+    expect(page.more).toBe(true);
+    expect(await read(cookie, `?before=${page.items.at(-1)!.id}`)).toMatchObject({
+      items: [{ text: "word0" }],
+      more: false,
+    });
+    await post(web, "forget", {}, auth);
+    expect((await read()).items).toEqual([]);
   });
 });
