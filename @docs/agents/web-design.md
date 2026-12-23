@@ -233,9 +233,10 @@ Games live in the Learn hub's "Play" group. They wear the app's own parts — `.
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
-A finger on the board never scrolls the page, so the board shrinks until the whole game fits between header and dock.
+On the board a quick flick up or down scrolls the page; a finger held a moment, or moved sideways, spells
+(`board-gesture.ts`). The board still shrinks until the whole game fits between header and dock.
 Every game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
-translation, save) and `WordGameSettings` (whether that card shows the translation at once).
+translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 The rules come from `@polyglot/core/word-snake`, the one engine the web may import (`architecture.md`).
 
 ## Sign-in buttons (`SignInButtons`)

@@ -11,7 +11,7 @@ import { ApiError, api } from "./api";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
 import type { SaveState } from "./save-button";
-import { loadSnake, type PlayedWord, saveSnake, today } from "./snake-store";
+import { type HistoryWord, historyOf, loadSnake, type PlayedWord, saveSnake, today } from "./snake-store";
 import type { AudioAccess } from "./types";
 
 /** Long enough to enjoy the finished word, short enough to keep the pace. */
@@ -19,6 +19,10 @@ const SOLVED_MS = 1100;
 const MISSED_MS = 450;
 /** The server takes at most this many. */
 const MAX_SEEN = 200;
+const MAX_HISTORY = 200;
+
+const sameWord = (a: HistoryWord, b: HistoryWord) =>
+  a.language === b.language && a.item.answer.toLowerCase() === b.item.answer.toLowerCase();
 
 export type BoardTone = "play" | "solved" | "missed" | "answer";
 
@@ -54,6 +58,7 @@ export function useSnakeGame() {
   const language = ref<string>();
   const removed = ref<number[]>([]);
   const savingWord = ref(false);
+  const history = shallowRef<HistoryWord[]>([]);
   let seen: number[] = [];
   let seenStarters: string[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -81,6 +86,7 @@ export function useSnakeGame() {
       language: language.value,
       audio: audio.value,
       removed: removed.value,
+      history: history.value,
     });
   }
 
@@ -105,9 +111,11 @@ export function useSnakeGame() {
 
   function record(event: Extract<SnakeEvent, { type: "solved" | "skipped" }>): void {
     const { entryId, starterId } = event.item;
+    const result = event.type === "solved" ? event.result : "skipped";
+    const word = { item: event.item, language: game.value?.languageCode ?? "", result };
+    history.value = [word, ...history.value.filter((other) => !sameWord(word, other))].slice(0, MAX_HISTORY);
     if (starterId) seenStarters = [...seenStarters.filter((id) => id !== starterId), starterId].slice(-MAX_SEEN);
     if (entryId === null) return;
-    const result = event.type === "solved" ? event.result : "skipped";
     unsent.value = [...unsent.value, { entryId, result }];
     seen = [...seen.filter((id) => id !== entryId), entryId].slice(-MAX_SEEN);
     void send();
@@ -198,14 +206,13 @@ export function useSnakeGame() {
     }
   }
 
-  const saveWord = ({ starterId }: SnakeItem) =>
+  const saveWord = ({ starterId }: SnakeItem, code: string) =>
     changeWord(async () => {
-      const code = game.value?.languageCode;
-      if (!starterId || !code) return;
+      if (!starterId) return;
       const { entryId } = await learnApi.snakeSaveStarter(starterId, code);
-      if (!game.value) return;
-      const items = game.value.items.map((item) => (item.starterId === starterId ? { ...item, entryId } : item));
-      game.value = { ...game.value, items };
+      const saved = (item: SnakeItem) => (item.starterId === starterId ? { ...item, entryId } : item);
+      history.value = history.value.map((w) => (w.language === code ? { ...w, item: saved(w.item) } : w));
+      if (game.value?.languageCode === code) game.value = { ...game.value, items: game.value.items.map(saved) };
     });
 
   const removeWord = ({ entryId }: SnakeItem) =>
@@ -248,11 +255,12 @@ export function useSnakeGame() {
     if (saved) {
       unsent.value = saved.unsent;
       language.value = saved.language;
+      removed.value = saved.removed ?? [];
+      audio.value = saved.audio ?? "off";
+      history.value = historyOf(saved);
       if (saved.day === today()) {
         seen = saved.seen;
         seenStarters = saved.seenStarters ?? [];
-        removed.value = saved.removed ?? [];
-        audio.value = saved.audio ?? "off";
         if (saved.game.board) {
           game.value = saved.game;
           phase.value = "ready";
@@ -272,6 +280,7 @@ export function useSnakeGame() {
     deal,
     finished,
     game,
+    history,
     language,
     next: release,
     open,

@@ -1311,7 +1311,7 @@
   "web.learn.hub.snake.desc": "Ведіть пальцем по літерах і складайте слова: зі свого словника й нові.",
   "web.snake.title": "Змійка слів",
   "web.snake.board": "Поле з літерами. Обирайте сусідні плитки одну за одною, щоб скласти слово.",
-  "web.snake.intro": "Ведіть пальцем по сусідніх літерах.",
+  "web.snake.intro": "Затримайте палець на літері й ведіть по сусідніх.",
   "web.snake.phrasalVerb": "Фразове дієслово",
   "web.snake.phrase": "Фраза",
   "web.snake.score": "Бали: {score}",
@@ -1339,5 +1339,6 @@
   "web.games.showTranslationHint": "Для слів, які ви відкриваєте в грі. Вимкніть, щоб спершу згадати значення самостійно.",
   "web.games.language": "Мова гри",
   "web.games.openWord": "Відкрити слово: {word}",
-  "web.games.reveal": "Показати переклад"
+  "web.games.reveal": "Показати переклад",
+  "web.games.history": "Слова з гри: {count}"
 }

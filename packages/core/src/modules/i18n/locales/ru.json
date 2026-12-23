@@ -1311,7 +1311,7 @@
   "web.learn.hub.snake.desc": "Ведите пальцем по буквам и собирайте слова: из своего словаря и новые.",
   "web.snake.title": "Змейка слов",
   "web.snake.board": "Поле с буквами. Выбирайте соседние плитки одну за другой, чтобы собрать слово.",
-  "web.snake.intro": "Ведите пальцем по соседним буквам.",
+  "web.snake.intro": "Задержите палец на букве и ведите по соседним.",
   "web.snake.phrasalVerb": "Фразовый глагол",
   "web.snake.phrase": "Фраза",
   "web.snake.score": "Очки: {score}",
@@ -1339,5 +1339,6 @@
   "web.games.showTranslationHint": "Для слов, которые вы открываете в игре. Выключите, чтобы сначала вспомнить значение самостоятельно.",
   "web.games.language": "Язык игры",
   "web.games.openWord": "Открыть слово: {word}",
-  "web.games.reveal": "Показать перевод"
+  "web.games.reveal": "Показать перевод",
+  "web.games.history": "Слова из игры: {count}"
 }

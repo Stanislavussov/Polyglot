@@ -1311,7 +1311,7 @@
   "web.learn.hub.snake.desc": "Scorri il dito sulle lettere e componi parole: del tuo dizionario e nuove.",
   "web.snake.title": "Serpente di parole",
   "web.snake.board": "Griglia di lettere. Scegli le caselle vicine una alla volta per comporre la parola.",
-  "web.snake.intro": "Scorri il dito sulle lettere vicine.",
+  "web.snake.intro": "Tieni il dito su una lettera e scorri su quelle vicine.",
   "web.snake.phrasalVerb": "Verbo frasale",
   "web.snake.phrase": "Frase",
   "web.snake.score": "Punti: {score}",
@@ -1339,5 +1339,6 @@
   "web.games.showTranslationHint": "Per le parole che apri in un gioco. Disattiva per ricordare prima il significato da te.",
   "web.games.language": "Lingua del gioco",
   "web.games.openWord": "Apri la parola: {word}",
-  "web.games.reveal": "Mostra traduzione"
+  "web.games.reveal": "Mostra traduzione",
+  "web.games.history": "Parole del gioco: {count}"
 }

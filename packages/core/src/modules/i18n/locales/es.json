@@ -1311,7 +1311,7 @@
   "web.learn.hub.snake.desc": "Desliza el dedo por las letras y forma palabras: de tu diccionario y nuevas.",
   "web.snake.title": "Serpiente de palabras",
   "web.snake.board": "Tablero de letras. Elige fichas vecinas una a una para formar la palabra.",
-  "web.snake.intro": "Desliza el dedo por letras vecinas.",
+  "web.snake.intro": "Mantén el dedo en una letra y deslízalo por las vecinas.",
   "web.snake.phrasalVerb": "Verbo frasal",
   "web.snake.phrase": "Frase",
   "web.snake.score": "Puntos: {score}",
@@ -1339,5 +1339,6 @@
   "web.games.showTranslationHint": "Para las palabras que abres en un juego. Desactívalo para recordar primero el significado por tu cuenta.",
   "web.games.language": "Idioma del juego",
   "web.games.openWord": "Abrir la palabra: {word}",
-  "web.games.reveal": "Mostrar traducción"
+  "web.games.reveal": "Mostrar traducción",
+  "web.games.history": "Palabras del juego: {count}"
 }

@@ -35,7 +35,7 @@
       <div class="grid min-h-14 grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-2 text-center">
         <div class="col-start-2">
           <p v-if="view.tone === 'solved' || view.tone === 'answer'" :class="['text-xl font-semibold', WORD_TONE[view.tone]]">
-            <GameWord v-bind="wordProps(view.item)" @open="onWordOpen" @change="changeWord(view.item, $event)" />
+            <GameWord v-bind="wordProps({ item: view.item, language: game.languageCode })" @open="onWordOpen" @change="changeWord({ item: view.item, language: game.languageCode }, $event)" />
           </p>
           <p v-else-if="built" :lang="game.languageCode" :class="['break-words text-xl font-semibold', WORD_TONE[view.tone]]">{{ built }}</p>
           <!-- The answer stands right above as a word to open; said once more only to a screen reader. -->
@@ -49,10 +49,11 @@
       <div class="mx-auto grid max-w-md grid-cols-2 gap-2 pt-1">
         <button v-if="view.tone === 'answer'" ref="nextButton" type="button" class="btn-primary col-span-2" @click="goOn">{{ t("web.snake.next") }}</button>
         <template v-else>
-          <button type="button" class="btn-secondary" @click="act({ type: 'hint' })"><Lightbulb class="size-4" aria-hidden="true" />{{ t("web.snake.hint") }}</button>
-          <button type="button" class="btn-secondary" @click="skip"><SkipForward class="size-4" aria-hidden="true" />{{ t("web.snake.skip") }}</button>
+          <button type="button" class="btn-secondary !px-3" @click="act({ type: 'hint' })"><Lightbulb class="size-4 shrink-0" aria-hidden="true" />{{ t("web.snake.hint") }}</button>
+          <button type="button" class="btn-secondary !px-3" @click="skip"><SkipForward class="size-4 shrink-0" aria-hidden="true" />{{ t("web.snake.skip") }}</button>
         </template>
       </div>
+      <GameHistory v-if="history.length > 0" :words="history" :props-of="wordProps" @open="onWordOpen" @change="changeWord" />
     </div>
 
     <div v-else-if="finished && game && summary" class="card space-y-4">
@@ -61,34 +62,26 @@
         <GameLanguage :code="game.languageCode" @pick="playInLanguage" />
       </div>
       <p class="text-base text-ink-muted">{{ t("web.snake.doneText", { solved: summary.solved, total: summary.total, score: summary.score }) }}</p>
-      <ul class="divide-y divide-line">
-        <li v-for="(item, index) in game.items" :key="index" class="flex items-start justify-between gap-3 py-3">
-          <div class="min-w-0">
-            <p class="text-base font-semibold"><GameWord v-bind="wordProps(item)" @open="onWordOpen" @change="changeWord(item, $event)" /></p>
-            <p v-if="showGameTranslation" class="mt-1 break-words text-sm text-ink-muted">{{ item.clue }}</p>
-            <p v-if="saveState(item) === 'unsaved'" class="mt-1 text-sm text-primary">{{ t("web.games.newWord") }}</p>
-          </div>
-          <p class="flex shrink-0 items-center gap-1.5 pt-0.5 text-sm text-ink-muted">
-            <component :is="RESULT[game.results[index] ?? 'skipped'].icon" class="size-4 shrink-0" aria-hidden="true" />{{ t(RESULT[game.results[index] ?? "skipped"].label) }}
-          </p>
-        </li>
-      </ul>
+      <GameWordList :words="results" :props-of="wordProps" @open="onWordOpen" @change="changeWord" />
       <button type="button" class="btn-primary w-full sm:w-auto" @click="deal">{{ t("web.snake.again") }}</button>
+      <GameHistory v-if="history.length > 0" :words="history" :props-of="wordProps" @open="onWordOpen" @change="changeWord" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import type { SnakeItem, SnakeResult } from "@polyglot/core/word-snake";
-import { Check, Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
-import { type Component, computed, nextTick, onMounted, ref, watch } from "vue";
+import type { SnakeItem } from "@polyglot/core/word-snake";
+import { Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { settings } from "../lib/settings-store";
 import { type BoardTone, useSnakeGame } from "../lib/use-snake-game";
-import { showGameTranslation } from "../lib/word-game-settings";
+import type { HistoryWord } from "../lib/snake-store";
 import BackLink from "./BackLink.vue";
+import GameHistory from "./GameHistory.vue";
 import GameLanguage from "./GameLanguage.vue";
 import GameWord from "./GameWord.vue";
+import GameWordList from "./GameWordList.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SnakeBoard from "./SnakeBoard.vue";
 import StepProgress from "./StepProgress.vue";
@@ -96,11 +89,6 @@ import StepProgress from "./StepProgress.vue";
 const KIND_LABEL: Partial<Record<SnakeItem["kind"], string>> = {
   phrasal_verb: "web.snake.phrasalVerb",
   expression: "web.snake.phrase",
-};
-const RESULT: Record<SnakeResult, { icon: Component; label: string }> = {
-  solved: { icon: Check, label: "web.snake.result.solved" },
-  helped: { icon: Lightbulb, label: "web.snake.result.helped" },
-  skipped: { icon: SkipForward, label: "web.snake.result.skipped" },
 };
 
 const WORD_TONE: Record<BoardTone, string> = {
@@ -116,6 +104,7 @@ const {
   deal,
   finished,
   game,
+  history,
   language,
   next,
   open,
@@ -148,10 +137,18 @@ const kindLabel = computed(() => {
 
 const emptyLanguage = computed(() => language.value ?? settings.value?.learningLangs[0]);
 
-function wordProps(item: SnakeItem) {
+const results = computed<HistoryWord[]>(() => {
+  const played = game.value;
+  if (!played) return [];
+  return played.items.map((item, i) => ({ item, language: played.languageCode, result: played.results[i] ?? "skipped" }));
+});
+
+type GameWordRef = Pick<HistoryWord, "item" | "language">;
+
+function wordProps({ item, language }: GameWordRef) {
   return {
     item,
-    lang: game.value?.languageCode ?? "",
+    lang: language,
     audio: audio.value,
     state: saveState(item),
     pending: savingWord.value,
@@ -159,9 +156,9 @@ function wordProps(item: SnakeItem) {
   };
 }
 
-async function changeWord(item: SnakeItem, change: "save" | "remove" | "restore"): Promise<void> {
+async function changeWord({ item, language: code }: GameWordRef, change: "save" | "remove" | "restore"): Promise<void> {
   const run = { save: saveWord, remove: removeWord, restore: restoreWord }[change];
-  wordFailed.value = !(await run(item));
+  wordFailed.value = !(await run(item, code));
 }
 
 // Opening the finished word holds it; closing it deals the next one, as the timer would have.
@@ -230,7 +227,7 @@ watch(finished, async (done) => {
   doneTitle.value?.focus();
 });
 
-// The page cannot be scrolled from the board, so a new game starts with all of it in view.
+// A new game starts with all of it in view.
 watch(phase, async (now) => {
   if (now !== "ready") return;
   await nextTick();

@@ -1311,7 +1311,7 @@
   "web.learn.hub.snake.desc": "Glissez sur les lettres et formez des mots : ceux de votre dictionnaire et des nouveaux.",
   "web.snake.title": "Serpent de mots",
   "web.snake.board": "Grille de lettres. Choisissez des cases voisines une à une pour former le mot.",
-  "web.snake.intro": "Glissez le doigt sur des lettres voisines.",
+  "web.snake.intro": "Maintenez le doigt sur une lettre, puis glissez sur ses voisines.",
   "web.snake.phrasalVerb": "Verbe à particule",
   "web.snake.phrase": "Expression",
   "web.snake.score": "Score : {score}",
@@ -1339,5 +1339,6 @@
   "web.games.showTranslationHint": "Pour les mots que vous ouvrez dans un jeu. Désactivez pour retrouver d’abord le sens par vous-même.",
   "web.games.language": "Langue du jeu",
   "web.games.openWord": "Ouvrir le mot : {word}",
-  "web.games.reveal": "Afficher la traduction"
+  "web.games.reveal": "Afficher la traduction",
+  "web.games.history": "Mots du jeu : {count}"
 }

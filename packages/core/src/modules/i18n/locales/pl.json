@@ -1311,7 +1311,7 @@
   "web.learn.hub.snake.desc": "Przesuwaj palcem po literach i układaj słowa: ze swojego słownika i nowe.",
   "web.snake.title": "Wąż słów",
   "web.snake.board": "Plansza z literami. Wybieraj sąsiednie pola po kolei, aby ułożyć słowo.",
-  "web.snake.intro": "Przesuwaj palcem po sąsiednich literach.",
+  "web.snake.intro": "Przytrzymaj palec na literze i przesuwaj po sąsiednich.",
   "web.snake.phrasalVerb": "Czasownik frazowy",
   "web.snake.phrase": "Wyrażenie",
   "web.snake.score": "Punkty: {score}",
@@ -1339,5 +1339,6 @@
   "web.games.showTranslationHint": "Dotyczy słów otwieranych w grze. Wyłącz, aby najpierw samodzielnie przypomnieć sobie znaczenie.",
   "web.games.language": "Język gry",
   "web.games.openWord": "Otwórz słowo: {word}",
-  "web.games.reveal": "Pokaż tłumaczenie"
+  "web.games.reveal": "Pokaż tłumaczenie",
+  "web.games.history": "Słowa z gry: {count}"
 }

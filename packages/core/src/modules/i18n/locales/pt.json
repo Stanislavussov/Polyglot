@@ -1311,7 +1311,7 @@
   "web.learn.hub.snake.desc": "Deslize pelas letras e forme palavras: do seu dicionário e novas.",
   "web.snake.title": "Cobra de palavras",
   "web.snake.board": "Tabuleiro de letras. Escolha peças vizinhas uma a uma para formar a palavra.",
-  "web.snake.intro": "Deslize o dedo por letras vizinhas.",
+  "web.snake.intro": "Segure o dedo em uma letra e deslize pelas vizinhas.",
   "web.snake.phrasalVerb": "Verbo frasal",
   "web.snake.phrase": "Expressão",
   "web.snake.score": "Pontos: {score}",
@@ -1339,5 +1339,6 @@
   "web.games.showTranslationHint": "Para as palavras que você abre em um jogo. Desative para lembrar primeiro o significado por conta própria.",
   "web.games.language": "Idioma do jogo",
   "web.games.openWord": "Abrir a palavra: {word}",
-  "web.games.reveal": "Mostrar tradução"
+  "web.games.reveal": "Mostrar tradução",
+  "web.games.history": "Palavras do jogo: {count}"
 }

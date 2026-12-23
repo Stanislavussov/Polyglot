@@ -224,3 +224,5 @@
 - A word's etymology now sits right next to its meaning, so you no longer have to scroll past every translation to find it.
 - Opened our website from a Telegram chat? You can now sign in with two taps in the bot, with no phone number to type.
 - “Word snake” got better: it fits on your phone screen, you can choose the language and clear the letters with one tap, and there are new words to play even with a small dictionary. Tap a word you built to hear it, see its translation and save it.
+- Words you played in “Word snake” no longer disappear: open the list under the game to see them all, listen to them and save the ones you like.
+- You can now scroll the page while playing “Word snake”: a quick swipe scrolls, and a finger held on a letter for a moment builds the word.

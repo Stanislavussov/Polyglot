@@ -1311,7 +1311,7 @@
   "web.learn.hub.snake.desc": "Wische über die Buchstaben und bilde Wörter: aus deinem Wörterbuch und neue.",
   "web.snake.title": "Wortschlange",
   "web.snake.board": "Buchstabenfeld. Wähle benachbarte Felder nacheinander aus, um das Wort zu bilden.",
-  "web.snake.intro": "Ziehe den Finger über benachbarte Buchstaben.",
+  "web.snake.intro": "Halte einen Buchstaben kurz und ziehe über die benachbarten.",
   "web.snake.phrasalVerb": "Phrasal Verb",
   "web.snake.phrase": "Wendung",
   "web.snake.score": "Punkte: {score}",
@@ -1339,5 +1339,6 @@
   "web.games.showTranslationHint": "Für Wörter, die du im Spiel öffnest. Schalte es aus, um dich zuerst selbst an die Bedeutung zu erinnern.",
   "web.games.language": "Sprache des Spiels",
   "web.games.openWord": "Wort öffnen: {word}",
-  "web.games.reveal": "Übersetzung zeigen"
+  "web.games.reveal": "Übersetzung zeigen",
+  "web.games.history": "Wörter aus dem Spiel: {count}"
 }

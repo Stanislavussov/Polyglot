@@ -1311,7 +1311,7 @@
   "web.learn.hub.snake.desc": "Swipe through the letters and build words: your own and new ones.",
   "web.snake.title": "Word snake",
   "web.snake.board": "Letter board. Choose touching tiles one by one to build the word.",
-  "web.snake.intro": "Slide across touching letters to build the word.",
+  "web.snake.intro": "Hold a letter for a moment, then slide across touching letters.",
   "web.snake.phrasalVerb": "Phrasal verb",
   "web.snake.phrase": "Phrase",
   "web.snake.score": "Score: {score}",
@@ -1339,5 +1339,6 @@
   "web.games.showTranslationHint": "For words you open in a game. Turn it off to recall the meaning yourself first.",
   "web.games.language": "Game language",
   "web.games.openWord": "Open the word: {word}",
-  "web.games.reveal": "Show translation"
+  "web.games.reveal": "Show translation",
+  "web.games.history": "Words from the game: {count}"
 }
