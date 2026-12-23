@@ -827,6 +827,8 @@
   "web.notif.context": "О вас",
   "web.notif.contextHint": "Пара слов о вашей жизни, чтобы предложения были про неё.",
   "web.template.title": "Вид карточки",
+  "web.template.customize": "Настроить",
+  "web.template.nextCards": "Новые части появятся в следующих карточках. Чтобы добавить их сюда, переведите слово заново — это считается ещё одним переводом.",
   "web.template.hint": "Выберите, что показывает карточка перевода.",
   "web.template.field.synonyms": "Синонимы",
   "web.template.field.examples": "Примеры",

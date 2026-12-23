@@ -23,29 +23,29 @@ import { BookOpen, Gem, GraduationCap, Languages, Settings, Sparkles, TrendingUp
 import { computed } from "vue";
 import { HUE_ICON, HUE_SOFT } from "../lib/hues";
 import { t } from "../lib/i18n";
+import { isLearnPage } from "../lib/learn-modes";
+import { QUICK_TARGETS } from "../lib/mobile-dock";
+import { isPlainClick } from "../lib/navigation";
 import SidebarTip from "./SidebarTip.vue";
 import { me } from "../lib/me-store";
 import type { PageName } from "../lib/types";
 import type { Hue } from "../lib/hues";
 
-// `phone`: the drawer beside the dock, which already holds Translate, Dictionary and Review.
+// `phone`: the drawer beside the dock, which already holds Translate, Dictionary, Review and Learn.
 const props = defineProps<{ page: PageName; collapsed?: boolean; phone?: boolean }>();
 const emit = defineEmits<{ navigate: [page: PageName] }>();
-
-const LEARN_PAGES: readonly PageName[] = ["learn", "mentor", "grammar", "expressions", "pick", "videos", "articles", "talk", "lesson", "mistakes"];
 
 // Every Learn mode sits under the one Learn entry.
 function active(itemPage: PageName): boolean {
   return (
     itemPage === props.page ||
-    (itemPage === "learn" && LEARN_PAGES.includes(props.page)) ||
+    (itemPage === "learn" && isLearnPage(props.page)) ||
     (itemPage === "dictionary" && props.page === "ask")
   );
 }
 
-// A plain click switches the view in place; modified clicks (new tab, etc.) keep normal link behaviour.
 function onClick(event: MouseEvent, target: PageName): void {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!isPlainClick(event)) return;
   event.preventDefault();
   emit("navigate", target);
 }
@@ -69,7 +69,7 @@ const ACCOUNT: readonly Item[] = [
   { page: "plan", href: "/plan/", label: "web.nav.plan", icon: Gem, hue: "yellow" },
   { page: "settings", href: "/settings/", label: "web.nav.settings", icon: Settings, hue: "blue" },
 ];
-const IN_DOCK: readonly PageName[] = ["translate", "dictionary", "review"];
+const IN_DOCK: readonly PageName[] = QUICK_TARGETS;
 
 // Progress leaves the menu while the feature is off: it only opened a page saying "not available".
 const items = computed(() =>

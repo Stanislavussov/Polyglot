@@ -827,6 +827,8 @@
   "web.notif.context": "Su di te",
   "web.notif.contextHint": "Qualche parola sulla tua vita, così le frasi ci si adattano.",
   "web.template.title": "Layout della scheda",
+  "web.template.customize": "Personalizza",
+  "web.template.nextCards": "Le nuove parti appariranno nelle prossime schede. Per aggiungerle a questa, traduci di nuovo la parola: conta come un’altra traduzione.",
   "web.template.hint": "Scegli cosa mostra una scheda di traduzione.",
   "web.template.field.synonyms": "Sinonimi",
   "web.template.field.examples": "Esempi",

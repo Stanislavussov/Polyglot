@@ -277,10 +277,16 @@
               :key="resultSeq"
               :meaning="card?.nativeMeaning ?? null"
               :usage="card?.sourceUsage ?? null"
-             
               stream
               :pending="waiting"
             />
+            <!-- The word's history belongs with its meaning, not under the translations. Its place is held from the first
+                 frame, and glides shut for a word in the learner's own language, which has none. -->
+            <Transition name="collapse">
+              <div v-if="etymologyShown" class="collapse-box !mt-0">
+                <div><WordEtymology :explore="explore" :pending="waiting" /></div>
+              </div>
+            </Transition>
           </header>
 
           <!-- Every translation in one place: the word in each of the learner's languages with its synonyms, the answer
@@ -305,6 +311,12 @@
             </TransitionGroup>
 
           <WordExplorePanel v-if="!busy" :explore="explore" />
+          <!-- Last and quiet: what the card shows is settled once it has been read. A sentence has no parts to choose. -->
+          <div v-if="!sentenceLike" class="!mt-2 -mb-2 flex justify-end">
+            <button type="button" class="filter-reset -mr-3 gap-2" :disabled="waiting" @click="openTemplate">
+              <SlidersHorizontal class="size-4" aria-hidden="true" />{{ t("web.template.customize") }}
+            </button>
+          </div>
         </article>
         <TranslateGreeting v-else-if="phone" />
       </div>
@@ -330,6 +342,7 @@
       @pick="onSensePicked"
       @close="sensesOpen = false"
     />
+    <CardTemplateSheet :open="templateOpen" :template="template" @close="templateOpen = false" @again="translateWithNewParts" />
     <BottomSheet :open="historyOpen" @close="historyOpen = false">
       <template #title>{{ t("web.translate.recent") }}</template>
       <TranslateHistory :items="history" :key-of="historyKey" @open="openFromSheet" @forget="forget" @clear="clearHistory" />
@@ -345,7 +358,7 @@ import WordHeadline from "./word/WordHeadline.vue";
 import SynonymList from "./word/SynonymList.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { History, RefreshCw, Sparkles, TriangleAlert, Volume2 } from "lucide-vue-next";
+import { History, RefreshCw, SlidersHorizontal, Sparkles, TriangleAlert, Volume2 } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -369,10 +382,14 @@ import { cardOnScreen, cardPieces, looksLikeSentence, showsTranslation } from ".
 import { type MonsterMood, pickMood } from "../lib/monster-moods";
 import type { AudioAccess, Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
 import type { BarAction } from "../lib/action-bar";
-import { useWordExplore } from "../lib/use-word-explore";
+import { withoutHiddenFields } from "../lib/card-template";
+import { useCardTemplate } from "../lib/use-card-template";
+import { etymologyEligible, useWordExplore } from "../lib/use-word-explore";
 import type { SaveState } from "../lib/save-button";
 import WordExploreMenu from "./WordExploreMenu.vue";
+import WordEtymology from "./WordEtymology.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";
+import CardTemplateSheet from "./CardTemplateSheet.vue";
 import CardSensesSheet from "./CardSensesSheet.vue";
 import ComposerCard from "./ComposerCard.vue";
 import NativeMeaningBlock from "./NativeMeaningBlock.vue";
@@ -435,7 +452,13 @@ watch(loaderText, (phrase) => {
   if (phrase && busy.value && !(preview.value && showsTranslation(preview.value))) haptic("tick");
 });
 const onScreen = computed(() => (busy.value ? cardOnScreen(result.value, preview.value) : { card: result.value, stale: false }));
-const card = computed(() => onScreen.value.card);
+const template = useCardTemplate();
+const templateOpen = ref(false);
+// `result` stays whole, so a part turned off and on again comes back without a new translation.
+const card = computed(() => {
+  const shown = onScreen.value.card;
+  return shown && template.fields.value ? withoutHiddenFields(shown, template.fields.value) : shown;
+});
 // The previous word, held dimmed under the waiting monster until the new card has something to show.
 const stale = computed(() => onScreen.value.stale);
 // The card being typed out is not checked yet: its actions wait for the final one.
@@ -451,6 +474,11 @@ watch(waiting, (now) => {
   if (now) mood.value = pickMood(Math.random());
 });
 const sentenceLike = computed(() => card.value?.sentence ?? looksLikeSentence(asked.value));
+const etymologyShown = computed(() => {
+  if (!waiting.value) return explore.eligible.value;
+  if (sentenceLike.value) return false;
+  return !card.value || etymologyEligible(card.value.inputType ?? "word", card.value.sourceLang, settings.value?.nativeLang);
+});
 const sensesOpen = ref(false);
 // First in the card's menu: a wrong meaning is the first thing to fix, and the model already offered the others.
 const sensesAction = computed<BarAction | null>(() =>
@@ -607,6 +635,7 @@ function openHistory(entry: TranslateResult): void {
   inFlight?.abort("replaced");
   resetNotices();
   show(entry);
+  template.cardShown(false);
   scrollToTop();
   if (!phone.value) focusInput();
 }
@@ -662,7 +691,17 @@ function translateAgain(): void {
   const current = result.value;
   if (!current) return;
   const once = isOwnLanguage(current.sourceLang) ? {} : { once: true };
-  void answer(current.original, { sourceLang: current.sourceLang, ...once });
+  void answer(current.original, { sourceLang: current.sourceLang, ...(current.context ? { context: current.context } : {}), ...once });
+}
+
+function openTemplate(): void {
+  templateOpen.value = true;
+  void template.load();
+}
+
+function translateWithNewParts(): void {
+  templateOpen.value = false;
+  translateAgain();
 }
 
 // History holds copies: keep their saved mark in step, or a reopened word shows a stale button.
@@ -781,6 +820,7 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
     // A history pick made while this was in flight already owns the screen.
     if (controller.signal.aborted) return;
     show(fresh, !stale.value);
+    template.cardShown(true);
     haptic("success");
     remember(fresh);
     // Only on success: a failed or clarifying answer keeps the text so the user can retry or edit it.

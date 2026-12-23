@@ -219,4 +219,7 @@
 - The website has a calmer new look: soft cards without outlines, rounder buttons, clear switches in settings, and names under the four buttons at the bottom of your phone.
 - New in Learn: "Word snake", a quick game for a spare minute — slide your finger across the letters and build words, phrases and idioms from your own dictionary; every word you play counts as a review.
 - The save button on word cards now says "Save", so you can spot it at a glance, even on a small phone.
+- Tap "Customize" under a translation to choose what your cards show — synonyms, examples and more — without a trip to Settings.
+- On your phone, the new "Learning" button at the bottom opens every way to learn at once, from Word snake to videos and grammar, wherever you are on the site.
+- A word's etymology now sits right next to its meaning, so you no longer have to scroll past every translation to find it.
 - Opened our website from a Telegram chat? You can now sign in with two taps in the bot, with no phone number to type.

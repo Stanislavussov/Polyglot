@@ -827,6 +827,8 @@
   "web.notif.context": "Сіз туралы",
   "web.notif.contextHint": "Сөйлемдер сізге сай болуы үшін өміріңіз туралы бірер сөз.",
   "web.template.title": "Карточка түрі",
+  "web.template.customize": "Баптау",
+  "web.template.nextCards": "Жаңа бөліктер келесі карточкаларда көрінеді. Оларды осы карточкаға қосу үшін сөзді қайта аударыңыз — бұл тағы бір аударма болып есептеледі.",
   "web.template.hint": "Аударма карточкасы нені көрсететінін таңдаңыз.",
   "web.template.field.synonyms": "Синонимдер",
   "web.template.field.examples": "Мысалдар",

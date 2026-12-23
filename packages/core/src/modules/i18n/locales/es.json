@@ -827,6 +827,8 @@
   "web.notif.context": "Sobre ti",
   "web.notif.contextHint": "Unas palabras sobre tu vida, para que las frases encajen.",
   "web.template.title": "Diseño de la tarjeta",
+  "web.template.customize": "Personalizar",
+  "web.template.nextCards": "Las partes nuevas aparecerán en las próximas tarjetas. Para añadirlas a esta, traduce la palabra de nuevo: cuenta como una traducción más.",
   "web.template.hint": "Elige qué muestra una tarjeta de traducción.",
   "web.template.field.synonyms": "Sinónimos",
   "web.template.field.examples": "Ejemplos",

@@ -827,6 +827,8 @@
   "web.notif.context": "À propos de vous",
   "web.notif.contextHint": "Quelques mots sur votre vie, pour que les phrases y collent.",
   "web.template.title": "Mise en page de la carte",
+  "web.template.customize": "Personnaliser",
+  "web.template.nextCards": "Les nouvelles parties apparaîtront sur les prochaines cartes. Pour les ajouter à celle-ci, retraduisez le mot : cela compte comme une traduction de plus.",
   "web.template.hint": "Choisissez ce qu'affiche une carte de traduction.",
   "web.template.field.synonyms": "Synonymes",
   "web.template.field.examples": "Exemples",

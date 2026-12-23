@@ -39,7 +39,7 @@ the same blue faded into the surface (`primary-off`), not a different colour. Ne
 The logo (`public/favicon.svg` and the PNG icons rendered from it) uses the same blue on navy. Every value lives in
 `apps/web/src/styles/tokens.css`; components use the tokens only.
 
-**Depth is tone, not lines or shadows:** `canvas` (the page, the menu) → `surface` (a card, the phone's bottom bar) →
+**Depth is tone, not lines or shadows** (the phone bar's edge is the one exception, see Quick buttons): `canvas` (the page, the menu) → `surface` (a card, the phone's bottom bar) →
 `surface-muted` (a panel or chip on a card). `surface-overlay` is what floats: menus, sheets, popovers.
 
 Contrast is WCAG AA and checked, not assumed: `pnpm --filter @polyglot/web visual` fails any text
@@ -175,17 +175,23 @@ Sizes and tones live in `apps/web/src/lib/word-card.ts` and map only onto the ty
 flags stay in one column. Every language label on a card — the word's own and each translation
 section — is `LangBadge` (flag and name, no frame, 36px tall to line up with the buttons).
 What a card offers beyond the word (etymology, the mentor, clarify) is `useWordExplore` with
-`WordExploreMenu` and `WordExplorePanel`, on every card.
+`WordExploreMenu`, `WordEtymology` and `WordExplorePanel`, on every card. Etymology sits with the word's own meaning,
+above the other languages. Everything that expands on a card is a `CardFold` (`ShowMore` is one): chevron, then a blue
+label; never a `<details>` styled in place.
 
 ```vue
 <WordCard as="li">
   <div class="flex items-center gap-2"><LangBadge :code="item.sourceLang" /><SpeakButton … /></div>
   <WordHeadline :text="item.original" :emoji="item.emoji" size="md" />
   <template #aside><WordExploreMenu :explore="explore" /></template>
-  <template #body><TranslationLines :lines="translations" /><WordExplorePanel :explore="explore" /></template>
+  <template #body><TranslationLines :lines="translations" /><WordEtymology :explore="explore" /><WordExplorePanel :explore="explore" /></template>
   <template #footer>…buttons…</template>
 </WordCard>
 ```
+
+The translate card ends with a quiet "Customize" text button that opens the card template (`CardTemplateSheet`, the
+same `TemplateChoices` as in Settings). A part turned off leaves the card at once; one the card was made without needs
+a new translation, and the sheet says so before offering it.
 
 ## Action rows (`ActionBar`)
 
@@ -211,8 +217,13 @@ mode changes; the visual audit checks this.
 ## Quick buttons (`QuickNav`)
 
 Phones show M3's navigation bar (`MobileDock`) on every page, four tabs with an icon over a one-word name: Translate,
-Dictionary, Review, Pick. The current tab's icon sits in a pill. Keep the names to one short word in every language.
-The phone drawer holds only what the dock lacks — Learn, Progress, Plan, Settings — never a
+Dictionary, Review, Learn. The current tab's icon sits in a pill. Keep the names to one short word in every language.
+The bar's top corners are rounded (28px) with a hairline and an upward shadow (`shadow-dock`): the owner's choice over
+M3's square, flat bar; without the edge the curve vanishes against a white card scrolling under it.
+Learn opens `LearnSheet`, a sheet over the page with every learning mode: `featured` ones as large tiles, the rest as
+rows. A new game or mode is one entry in `lib/learn-modes.ts`, which also feeds the Learn page; it never gets a tab of
+its own, because a fifth name does not fit a small phone in the longer languages.
+The phone drawer holds only what the dock lacks — Progress, Plan, Settings — never a
 second copy of a tab. Desktop shows neither the panel nor the tabs. Every tab and menu item has
 its own icon: two places never share one.
 

@@ -1,15 +1,5 @@
 <template>
   <div v-if="visible" class="space-y-4 border-t border-line pt-3">
-    <!-- One control for every word: a saved story opens at once, a missing one is fetched on first open. -->
-    <details v-if="eligible" :id="`${uid}-etymology`" class="group scroll-mt-20 md:scroll-mt-6" :open="etymologyOpen" @toggle="onToggle">
-      <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-ink-muted hover:text-ink">
-        <History class="size-4" aria-hidden="true" />{{ t("web.dictionary.askEtymology") }}
-        <ChevronDown class="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-      </summary>
-      <MonsterLoader v-if="busy === 'etymology'" inline :label="t('web.ask.etymologyLoading')" />
-      <p v-else-if="etymology" class="whitespace-pre-line pb-1 text-base">{{ etymology }}</p>
-    </details>
-
     <div v-if="notices && hasNotice" :id="`${uid}-notice`" tabindex="-1">
       <ExploreNotice :notice="notice" />
     </div>
@@ -53,48 +43,29 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronDown, History } from "lucide-vue-next";
 import { computed, useId, watch } from "vue";
+import { bringIntoView } from "../lib/bring-into-view";
 import { t } from "../lib/i18n";
 import { MAX_EXPLORE_QUESTION, type RevealTarget, type WordExplore } from "../lib/use-word-explore";
 import ExploreNotice from "./ExploreNotice.vue";
 import MentorTurns from "./MentorTurns.vue";
-import MonsterLoader from "./MonsterLoader.vue";
 
 /** `notices: false`: the place shows them itself, by its own question box (the dictionary's "Ask" page). */
 const props = withDefaults(defineProps<{ explore: WordExplore; notices?: boolean }>(), { notices: true });
 
 // One composition per card for its whole life, so its refs can sit at the top level and unwrap in the template.
-const { panel, busy, etymology, etymologyOpen, eligible, thread, question, clarifyText, notice, headword, revealed, loadEtymology, ask, clarify, close } =
-  props.explore;
+const { panel, busy, thread, question, clarifyText, notice, noticeAt, headword, revealed, ask, clarify, close } = props.explore;
 
 // Several cards share a page (the dictionary, picked words): every id is the card's own.
 const uid = useId();
 
-const hasNotice = computed(() => notice.value.lockedHint || !!notice.value.limit || !!notice.value.errorKey);
-const visible = computed(() => eligible.value || panel.value !== null || (props.notices && hasNotice.value));
+const hasNotice = computed(() => noticeAt.value === "panel" && (notice.value.lockedHint || !!notice.value.limit || !!notice.value.errorKey));
+const visible = computed(() => panel.value !== null || (props.notices && hasNotice.value));
 
-const TARGET: Record<RevealTarget, string> = { clarify: "clarify", mentor: "question", etymology: "etymology", notice: "notice" };
+const TARGET: Record<Exclude<RevealTarget, "etymology">, string> = { clarify: "clarify", mentor: "question", notice: "notice" };
 
-// Picked from a menu, what an action opens sits below the whole card: bring it to the learner, after the menu's close,
-// which otherwise takes focus (and the page) back to its trigger.
+// Picked from a menu, what an action opens sits below the whole card: bring it to the learner.
 watch(revealed, (request) => {
-  if (!request) return;
-  window.setTimeout(() => {
-    const target = document.getElementById(`${uid}-${TARGET[request.what]}`);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // A long history opens from its first line: centred, its start sat above the screen.
-    target?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: request.what === "etymology" ? "start" : "center" });
-    // A fold takes focus on its summary, the part a keyboard can reach.
-    const focusable = target instanceof HTMLDetailsElement ? target.querySelector("summary") : target;
-    focusable?.focus({ preventScroll: true });
-  }, 150);
+  if (request && request.what !== "etymology") bringIntoView(`${uid}-${TARGET[request.what]}`, "center");
 });
-
-function onToggle(event: Event): void {
-  const open = (event.target as HTMLDetailsElement).open;
-  if (open === etymologyOpen.value) return;
-  if (open) void loadEtymology();
-  else etymologyOpen.value = false;
-}
 </script>
