@@ -53,6 +53,7 @@ export const PAGES = {
   mistakes: "/learn/mistakes/",
   practice: "/learn/mistakes/?practice=1",
   snake: "/learn/snake/",
+  feed: "/learn/feed/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
   card: "/extension/",

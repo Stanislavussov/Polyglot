@@ -229,3 +229,4 @@
 - After you sign in through the bot, the website opens the very page your link pointed to.
 - On the website, a word card now opens its extras from neat, clearly named rows: “About this word”, “Etymology” and “Details”.
 - The website got calmer: Review, Dictionary, Progress and Learn now open on just the essentials, with extra buttons and details tucked away until you want them.
+- New in Learning: “Feed the monster” — catch the falling sweet with the right word before it lands, in all the languages you are learning at once, and keep the new words you met in one tap.

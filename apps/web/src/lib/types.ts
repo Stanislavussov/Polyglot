@@ -351,7 +351,8 @@ export type LearnPageName =
   | "talk"
   | "lesson"
   | "mistakes"
-  | "snake";
+  | "snake"
+  | "feed";
 export type PageName =
   | "translate"
   | "dictionary"

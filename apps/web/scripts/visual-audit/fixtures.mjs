@@ -4,6 +4,7 @@
  * Keys are "METHOD /path" without the /api prefix; a page that calls something missing gets a 404 and the
  * audit prints MISSING, so add the answer here when a page grows a new request.
  */
+import { createFeedSession } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
 
 export function fixtures(long, ui = "en") {
@@ -286,6 +287,21 @@ export function fixtures(long, ui = "en") {
           { entryId: 3, answer: "die Katze", clue: "кошка", kind: "expression" },
         ],
       }),
+    },
+    "POST /games/feed": {
+      audio: "ok",
+      game: createFeedSession(
+        [
+          { entryId: 1, answer: "die Katze", clue: long ? W.sentence : "кошка", due: true, traps: [["kočka", "cs", "кошка"], ["der Hund", "de", "собака"]] },
+          { entryId: null, starterId: "bottle", answer: long ? "das Schwimmbad" : "Flasche", clue: W.tr, due: false, traps: [["láhev", "cs", W.tr], ["die Großmutter", "de", "бабушка"]] },
+          { entryId: null, starterId: "tree", answer: "der Baum", clue: "дерево", due: false, traps: [["strom", "cs", "дерево"], ["das Haus", "de", "дом"]] },
+          { entryId: 4, answer: "das Haus", clue: "дом", due: true, traps: [["dům", "cs", "дом"], ["der Baum", "de", "дерево"]] },
+        ].map(({ traps, ...item }, i) => {
+          const options = traps.map(([text, lang, meaning]) => ({ text, lang, meaning }));
+          options.splice(i % 3, 0, { text: item.answer, lang: "de", meaning: item.clue });
+          return { ...item, lang: "de", options, right: i % 3 };
+        }),
+      ),
     },
     "GET /onboarding": { onboarded: false, step: 0, hookWords: { de: ["Hund", "Katze"] } },
     "GET /word-picker/presets": {

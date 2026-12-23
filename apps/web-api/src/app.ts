@@ -15,6 +15,7 @@ import { conversationRoutes } from "./routes/conversation.js";
 import { dictionaryRoutes } from "./routes/dictionary.js";
 import { entryExploreRoutes } from "./routes/entry-explore.js";
 import { extensionRoutes } from "./routes/extension.js";
+import { feedRoutes } from "./routes/feed.js";
 import { learnPracticeRoutes } from "./routes/learn-practice.js";
 import { lessonRoutes } from "./routes/lesson.js";
 import { loaderRoutes } from "./routes/loader.js";
@@ -113,6 +114,7 @@ export async function buildWebApiApp(
   translateRoutes(app, services, config.jwtSecret);
   reviewRoutes(app, services);
   snakeRoutes(app, services);
+  feedRoutes(app, services);
   cardAudioRoutes(app, services);
   cardExploreRoutes(app, services);
   entryExploreRoutes(app, services);

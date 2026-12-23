@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  Candy,
   ListChecks,
   MessageSquareQuote,
   MessagesSquare,
@@ -38,7 +39,10 @@ export interface LearnModeGroup {
 export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
   {
     key: "play",
-    modes: [{ page: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8, featured: true }],
+    modes: [
+      { page: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8, featured: true },
+      { page: "feed", href: "/learn/feed/", icon: Candy, hue: "blue", lobes: 10 },
+    ],
   },
   {
     key: "discover",

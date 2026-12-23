@@ -140,6 +140,11 @@ Behavioral invariants, not API surface — read source for signatures.
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
 
+- `packages/core/src/modules/word-feed` ("Feed the monster") works the same way: `startWordFeed` deals over every studied
+  language with `pickSnakeItems` and its own `fits`, and lays two traps per word (the same word in another studied language
+  first, never a synonym of the answer). A right pick of three grades only a due word (`FeedItem.due`); a miss always does.
+  Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
+
 ### Starter words — `packages/core/src/modules/starter-words`
 
 - Ready-made words for a learner whose dictionary is too small for a game: one row per concept, all eleven languages in

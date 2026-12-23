@@ -23,6 +23,8 @@ export interface SnakeCandidates {
   /** Stated CEFR levels; a language without one plays at B1, the level every language starts at. */
   levels: readonly UserLearningLanguage[];
   languageCodeOf: (languageId: number) => string | undefined;
+  /** What a word must be to be dealt; by default, to fit the snake's letter board at the learner's level. */
+  fits?: (item: SnakeItem, level: string) => boolean;
 }
 
 export interface SnakePick {
@@ -69,11 +71,12 @@ function candidateOf(
 export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_GAME): SnakePick | null {
   const levelOf = new Map(source.levels.map((l) => [l.languageCode, l.proficiencyLevel]));
   const chosen = source.learningLangs.filter((code) => code === source.language);
+  const fits = source.fits ?? ((item, level) => isPlayable(item, snakeDifficulty(level)));
   const learning = new Set(chosen.length > 0 ? chosen : source.learningLangs);
   const playable = [...source.due, ...source.ahead]
     .map((card) => candidateOf(card, learning, source.languageCodeOf))
     .filter((c): c is Candidate => c !== null)
-    .filter((c) => isPlayable(c.item, snakeDifficulty(levelOf.get(c.languageCode) ?? DEFAULT_LEVEL)));
+    .filter((c) => fits(c.item, levelOf.get(c.languageCode) ?? DEFAULT_LEVEL));
 
   const perLanguage = new Map<string, number>();
   for (const c of playable) perLanguage.set(c.languageCode, (perLanguage.get(c.languageCode) ?? 0) + 1);
@@ -111,16 +114,17 @@ export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_
     if (items.length >= count) break;
     const kind = snakeItemKind(word.text, languageCode);
     const key = word.text.toLowerCase();
-    if (usedAnswers.has(key) || !isPlayable({ answer: word.text, kind }, snakeDifficulty(level))) continue;
-    usedAnswers.add(key);
-    items.push({
+    const item: SnakeItem = {
       entryId: null,
       starterId: word.id,
       answer: word.text,
       clue: word.translation,
       kind,
       ...(source.nativeLang ? { clueLang: source.nativeLang } : {}),
-    });
+    };
+    if (usedAnswers.has(key) || !fits(item, level)) continue;
+    usedAnswers.add(key);
+    items.push(item);
   }
   return items.length > 0 ? { languageCode, level, items } : null;
 }

@@ -32,12 +32,13 @@ describe("the Learn sheet", () => {
   it("never repeats a featured mode in the list below, nor leaves a heading with nothing under it", () => {
     const rest = learnModes(false, { withoutFeatured: true });
     expect(pages(rest.flatMap((group) => group.modes))).toEqual([
+      "feed",
       "expressions",
       "videos",
       "articles",
       "grammar",
       "mentor",
     ]);
-    expect(rest.map((group) => group.key)).toEqual(["discover", "practice"]);
+    expect(rest.map((group) => group.key)).toEqual(["play", "discover", "practice"]);
   });
 });

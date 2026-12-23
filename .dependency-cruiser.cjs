@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|starter-words|promo)/",
+          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -187,6 +187,23 @@ module.exports = {
       severity: "error",
       from: { path: "^packages/core/src/modules/word-snake/(session|chain|board|items)\\.ts$" },
       to: { pathNot: "^packages/core/src/modules/word-snake/(session|chain|board|items)\\.ts$" },
+    },
+    {
+      name: "word-feed-engine-browser-safe",
+      comment: "Same as word-snake: @polyglot/core/word-feed (session.ts) ships to the browser, so it imports nothing.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/word-feed/session\\.ts$" },
+      to: { path: "." },
+    },
+    {
+      name: "core-word-feed-allowlist",
+      comment: "word-feed deals words as word-snake does (its picker) and fills up from starter-words",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/word-feed/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(word-feed|word-snake|starter-words|i18n)/",
+      },
     },
     {
       name: "core-promo-allowlist",
