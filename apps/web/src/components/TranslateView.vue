@@ -259,12 +259,15 @@
                  so long ones that take more rows grow the card smoothly instead of pushing the meaning down at once. -->
             <Transition name="collapse">
               <div v-if="sourceSynonyms.length > 0" class="collapse-box !mt-0">
-                <div><WordList class="pt-3" :label="t('web.translate.synonyms')" :words="sourceSynonyms" stream :pickable="!waiting" @pick="searchSynonym($event, card?.sourceLang)" /></div>
+                <div><SynonymList class="pt-3" :synonyms="sourceSynonyms" stream :pickable="!waiting" @pick="searchSynonym($event, card?.sourceLang)" /></div>
               </div>
               <div v-else-if="waiting && !sentenceLike && rows.length === 0" class="collapse-box !mt-0" aria-hidden="true">
                 <div><div class="pt-3">
                   <div class="mb-1.5 flex h-[1.375rem] items-center"><div class="skeleton h-3.5 w-20 rounded-full" /></div>
-                  <div class="flex h-[1.875rem] items-center"><div class="skeleton h-4 w-2/5 max-w-48 rounded-full" /></div>
+                  <div class="flex h-[2.125rem] gap-2">
+                    <div class="skeleton h-full w-16 rounded-lg" />
+                    <div class="skeleton h-full w-20 rounded-lg" />
+                  </div>
                 </div></div>
               </div>
             </Transition>
@@ -352,7 +355,7 @@
 import SaveButton from "./word/SaveButton.vue";
 import SaveToggle from "./word/SaveToggle.vue";
 import WordHeadline from "./word/WordHeadline.vue";
-import WordList from "./word/WordList.vue";
+import SynonymList from "./word/SynonymList.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
 import { History, RefreshCw, SlidersHorizontal, Sparkles, TriangleAlert, Volume2 } from "lucide-vue-next";

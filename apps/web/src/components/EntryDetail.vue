@@ -23,7 +23,7 @@
       :text="entry.sourceUsage?.headword ?? entry.original"
       :emoji="entry.emoji"
     />
-    <WordList v-if="entry.sourceUsage" :label="t('web.translate.synonyms')" :words="entry.sourceUsage.synonyms" />
+    <SynonymList v-if="entry.sourceUsage" :synonyms="entry.sourceUsage.synonyms" />
 
     <!-- "Hard" words come back first: the same grade the bot's notification feedback sets. -->
     <div class="flex flex-wrap items-center gap-2">
@@ -48,11 +48,11 @@
       </p>
     </div>
 
-    <div v-if="entry.sourceUsage" class="space-y-2 text-base">
+    <div v-if="entry.sourceUsage" class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 text-base">
       <h3 class="section-label">{{ t("web.translate.aboutSource") }}</h3>
       <p v-if="entry.sourceUsage.headword" class="font-semibold">{{ entry.sourceUsage.headword }}</p>
       <p>{{ entry.sourceUsage.explanation }}</p>
-      <ExampleList titled class="!mt-5" :examples="entry.sourceUsage.examples" />
+      <ExampleList :examples="entry.sourceUsage.examples" />
     </div>
 
     <WordEtymology :explore="explore" />
@@ -72,7 +72,7 @@
 
 <script setup lang="ts">
 import WordHeadline from "./word/WordHeadline.vue";
-import WordList from "./word/WordList.vue";
+import SynonymList from "./word/SynonymList.vue";
 import { Star } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { api } from "../lib/api";

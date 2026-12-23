@@ -22,24 +22,36 @@
       <EquivalentNote class="mt-2" :type="translation.expressionType" :note="translation.equivalentNote" :stream="stream" />
       <ConnotationNote class="mt-2" :note="translation.connotationWarning" :stream="stream" />
     </template>
-    <WordList class="mt-5" :label="t('web.translate.synonyms')" :words="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
+    <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
     <!-- Held while the card streams in, so the notes arriving never push the next language down. -->
-    <CardFold v-if="part === 'fold' && (folded || pending)" raised class="mt-4" :label="t('web.dictionary.details')" :disabled="!folded">
-      <div v-if="folded" class="space-y-5">
+    <CardFold v-if="part === 'fold' && (folded || pending)" plain class="-mb-2 mt-2" :label="t('web.dictionary.details')" :disabled="!folded">
+      <div v-if="folded" class="space-y-3 pb-1">
         <EquivalentNote :type="translation.expressionType" :note="translation.equivalentNote" />
         <ConnotationNote :note="translation.connotationWarning" />
         <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
-        <WordList :label="t('web.translate.alternatives')" :words="translation.alternatives" />
-        <ExampleList titled v-if="translation.examples.length > 0" :examples="translation.examples" />
+        <div v-if="translation.alternatives.length > 0">
+          <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
+          <ul class="flex flex-wrap gap-2">
+            <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet !bg-surface">{{ alternative }}</li>
+          </ul>
+        </div>
+        <ExampleList v-if="translation.examples.length > 0" :examples="translation.examples" />
       </div>
     </CardFold>
     <template v-if="!part">
-      <ExampleList titled class="mt-5" :examples="translation.examples.slice(0, 1)" :stream="stream" />
-      <CardFold v-if="hasMore" class="mt-5" :label="t('web.dictionary.details')">
-        <div class="space-y-5">
+      <ExampleList class="mt-3" :examples="translation.examples.slice(0, 1)" :stream="stream" />
+      <CardFold v-if="hasMore" class="mt-3" :label="t('web.dictionary.details')">
+        <div class="space-y-3">
           <p v-if="translation.usageNote" class="text-base">{{ translation.usageNote }}</p>
-          <WordList :label="t('web.translate.alternatives')" :words="translation.alternatives" />
-          <ExampleList titled v-if="translation.examples.length > 1" :examples="translation.examples.slice(1)" />
+          <div v-if="translation.alternatives.length > 0">
+            <h3 class="word-label">{{ t("web.translate.alternatives") }}</h3>
+            <ul class="flex flex-wrap gap-2">
+              <li v-for="alternative in translation.alternatives" :key="alternative" class="word-chip-quiet !bg-surface">
+                {{ alternative }}
+              </li>
+            </ul>
+          </div>
+          <ExampleList v-if="translation.examples.length > 1" :examples="translation.examples.slice(1)" />
         </div>
       </CardFold>
     </template>
@@ -49,9 +61,9 @@
 
 <script setup lang="ts">
 import LangBadge from "./LangBadge.vue";
-import EquivalentNote from "./word/EquivalentNote.vue";
 import ConnotationNote from "./word/ConnotationNote.vue";
-import WordList from "./word/WordList.vue";
+import EquivalentNote from "./word/EquivalentNote.vue";
+import SynonymList from "./word/SynonymList.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import { Check, Copy } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref } from "vue";

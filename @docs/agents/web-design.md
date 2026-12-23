@@ -66,8 +66,8 @@ One build per kind of element, so screens read as one system:
   `<input type="checkbox" role="switch" class="switch">`.
 - **Floating** — `.menu` with `.menu-item` rows for menus, selects and popovers (level 2 elevation), `BottomSheet`
   (level 3). Only what floats has a shadow.
-- **Notices** — a flat fill with 16px corners, only for something that needs the learner now: an error, a limit, a
-  corrected word. What a card says about its word is never boxed (see Word card kit).
+- **Notices, badges, word chips** — a flat fill: 16px corners for a notice, 8px for a word's chips (`.word-chip` for a
+  synonym, `.word-chip-quiet` for an alternative), so a word never looks like a pill-shaped button.
 
 Corners come from M3's scale only: `rounded` 4, `rounded-lg` 8, `rounded-xl` 12, `rounded-2xl` 16, `rounded-3xl` 28,
 `rounded-full`.
@@ -91,7 +91,7 @@ an icon and a label always come with it.
 
 | Class | Size | Use |
 |---|---|---|
-| `text-sm` | 15px | captions, buttons, badges, helper and meta text, every notice in a tinted box (limits, errors, warnings) |
+| `text-sm` | 15px | captions, buttons, badges, helper and meta text, every notice in a tinted box (limits, errors, warnings), a word's connotation note |
 | `text-base` | 17px | all body text: examples, notes, explanations, etymology, chat turns (the `body` default) |
 | `text-xl` | 20px | translation words, block titles |
 | `text-2xl` | 24px | big numbers, section headings |
@@ -186,15 +186,9 @@ section — is `LangBadge` (flag and name, no frame, 36px tall to line up with t
 What a card offers beyond the word (etymology, the mentor, clarify) is `useWordExplore` with
 `WordExploreMenu`, `WordEtymology` and `WordExplorePanel`, on every card. Etymology sits with the word's own meaning,
 above the other languages. Everything that expands on a card is a `CardFold`: a full-width row
-filled like a button (`raised` on a muted panel or the page), its name on the left and a chevron on the right; what it
-opens is plain text under it.
+with its name on the left and a chevron on the right, on its own tonal panel, or `plain` inside a panel that is already there.
 The name says what is inside ("About this word", "Etymology", "Details"), never "Show more". Never a `<details>` styled in place.
-
-**A card reads as text, not as a stack of boxes** (owner, 2026-12-23). Each part has a small
-quiet label above it (`.word-label`) and a 20px gap before it, while lines inside a part stay close; no fills, chips or
-side bars around them. The only filled rows are the `CardFold` buttons. Synonyms and alternatives are one line each (`WordList`, a dot between words;
-underlined where a tap opens the word), an example is its sentence over a quieter translation (`ExampleList`), and how a
-word lands is a muted note with a small amber icon (`ConnotationNote`): advice, not an alarm.
+How a word lands (`ConnotationNote`) is a muted line with a small amber icon, never a warning box: it is advice, not an alarm.
 
 ```vue
 <WordCard as="li">
