@@ -18,6 +18,8 @@
       </div>
     </div>
 
+    <slot name="underWord" />
+
     <template v-if="!part">
       <EquivalentNote class="mt-2" :type="translation.expressionType" :note="translation.equivalentNote" :stream="stream" />
       <p v-if="translation.connotationWarning" class="mt-2 flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
