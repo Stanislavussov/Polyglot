@@ -9,6 +9,7 @@
  * 6. Saving several words keeps those saved before a failure and tries only the rest again.
  * 7. Nothing can be played while the game is paused.
  * 8. The game is in the main language until another choice; the choice is kept and deals a new game on Play.
+ * 9. A passed level opens the next one at once and adds its stars; a failed one is played again. Both are kept.
  */
 import { createFeedSession, type FeedItem } from "@polyglot/core/word-feed";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -37,6 +38,7 @@ const deal = () =>
     word({ entryId: 12 }),
     word({ starterId: "tree" }),
     word({ starterId: "house" }),
+    ...Array.from({ length: 11 }, (_, i) => word({ entryId: 20 + i })),
   ]);
 
 const scopes: ReturnType<typeof effectScope>[] = [];
@@ -47,6 +49,12 @@ async function visit() {
   if (!game) throw new Error("no scope");
   await game.open();
   return game;
+}
+async function win(game: Awaited<ReturnType<typeof visit>>) {
+  while (game.phase.value === "playing") {
+    game.play(0);
+    await settle();
+  }
 }
 const settle = () => vi.advanceTimersByTimeAsync(1500);
 
@@ -123,10 +131,7 @@ describe("useFeedGame", () => {
   it("offers the unsaved new words of the last game on the next visit, and only those", async () => {
     const game = await visit();
     game.start();
-    for (let i = 0; i < 4; i++) {
-      game.play(0);
-      await settle();
-    }
+    await win(game);
     expect(game.phase.value).toBe("done");
     const tree = game.unsaved.value.find((item) => item.starterId === "tree");
     expect(await game.saveWords(tree ? [tree] : [])).toBe(true);
@@ -168,10 +173,7 @@ describe("useFeedGame", () => {
   it("saves the rest when saving several words failed halfway", async () => {
     const game = await visit();
     game.start();
-    for (let i = 0; i < 4; i++) {
-      game.play(0);
-      await settle();
-    }
+    await win(game);
     server.snakeSaveStarter
       .mockImplementationOnce(async () => ({ entryId: 101 }))
       .mockRejectedValueOnce(new Error("500"));
@@ -206,5 +208,26 @@ describe("useFeedGame", () => {
     expect((await visit()).language.value).toBe("all");
     settings.value = { learningLangs: ["cs"] } as typeof settings.value;
     expect((await visit()).language.value).toBe("cs");
+  });
+
+  it("opens the next level when one is passed and stays on it when it is failed", async () => {
+    const game = await visit();
+    await game.start();
+    game.play(1);
+    game.goOn();
+    await win(game);
+    expect([game.level.value, game.stars.value]).toEqual([2, 2]);
+
+    const next = await visit();
+    await next.start();
+    expect(next.game.value?.level).toBe(2);
+    for (let i = 0; i < 3; i++) {
+      next.play(1);
+      next.goOn();
+    }
+    expect(next.phase.value).toBe("done");
+    expect([next.level.value, next.stars.value]).toEqual([2, 2]);
+    await next.again();
+    expect(next.game.value?.level).toBe(2);
   });
 });
