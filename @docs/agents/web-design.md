@@ -66,9 +66,10 @@ One build per kind of element, so screens read as one system:
 Corners come from M3's scale only: `rounded` 4, `rounded-lg` 8, `rounded-xl` 12, `rounded-2xl` 16, `rounded-3xl` 28,
 `rounded-full`.
 
-**A word card has one icon-button size.** Save/remove, copy, the explore menu (`WordExploreMenu`),
+**A word card has one icon-button size.** Remove, copy, the explore menu (`WordExploreMenu`),
 the speaker (inline ones too) and card settings are all `.btn-icon` (36px, a 44px tap target),
-icon only — the name goes in `title` and `aria-label`. The speaker for the word sits right after
+icon only — the name goes in `title` and `aria-label`. Save is the one named button (`SaveButton`, 36px tall): its word
+shows on every width, and beside it the language gives way (`LangBadge yielding`). The speaker for the word sits right after
 its language, never after the headword. Every flag is a `LangFlag`: a square with a third of its
 side as corner radius, 20px on cards.
 
