@@ -237,3 +237,4 @@
 - Words you played in “Word snake” no longer disappear: open the list under the game to see them all, listen to them and save the ones you like.
 - You can now scroll the page while playing “Word snake”: a quick swipe scrolls, and a finger held on a letter for a moment builds the word.
 - Settings → Card layout now shows a sample card fully opened: flip a switch and see right away what it adds — it saves by itself, and every switch now works for words from the language you're learning too.
+- Snap a photo of a page or a menu on the website: the useful words light up with their translations, and one tap saves the ones you like.

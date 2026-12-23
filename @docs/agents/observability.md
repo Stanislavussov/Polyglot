@@ -57,6 +57,7 @@ retention is the control bounding it — check it before widening what is logged
 | Progress | `progress.month_closed`, `.reward_granted` (`cycle`, `plan`, `action`), `.reward_deferred` (once per user-cycle), `.close_finished`, `.close_failed` |
 | Promo codes | `promo.activation` (`status`, `surface`: `web` \| `bot`), `.extended` (`code`), `.ending_announced` (`code`, `where`: `telegram` \| `site`), `.ending_failed`, `.sweep_failed` |
 | Voice | `voice.transcribed`, `.transcribe_failed`, `.transcribe_empty`, `.too_long` |
+| Words from a photo | `photo_words.completed`, `photo_words.failed` |
 | TTS | `card.tts_played`, `.tts_failed` |
 | Errors | `bot.error`, `bot.error_handler_failed` |
 

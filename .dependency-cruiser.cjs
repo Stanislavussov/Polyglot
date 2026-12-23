@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo)/",
+          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo|photo-words)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -301,6 +301,16 @@ module.exports = {
         path: "^packages/core/src/modules/",
         pathNot:
           "^packages/core/src/modules/(quick-lookup|translate-flow|language-detect|entitlements|input-analysis|i18n|rate-limit)/",
+      },
+    },
+    {
+      name: "core-photo-words-allowlist",
+      comment: "photo-words picks words from a photo: it needs language names from i18n and meters through entitlements",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/photo-words/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(photo-words|entitlements|i18n|rate-limit)/",
       },
     },
     {

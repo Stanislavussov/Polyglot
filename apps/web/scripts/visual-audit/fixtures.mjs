@@ -243,6 +243,9 @@ export function fixtures(long, ui = "en") {
     "GET /dictionary/1": entry,
     "GET /loader/translate": { emoji: ["🤔"], stages: [["Thinking…"]] },
     "POST /translate": card,
+    "POST /photo/words": { sourceLang: "de", canSave: true, words: [{ text: "Schweinebraten", translation: long ? W.tr : "жаркое" }, { text: "Forelle", translation: "форель" }, { text: "Blattsalat", translation: "салат" }] },
+    "POST /photo/lookup": { text: "Knödeln", sourceLang: "de", translation: "кнедлики" },
+    "POST /photo/save": { entryId: 1 },
     "POST /translate/etymology": { etymology: W.sentence },
     "GET /mistakes/due": { dueCount: long ? 1234 : 3, resolveStreak: 3, items: [mistake] },
     "GET /mistakes": {

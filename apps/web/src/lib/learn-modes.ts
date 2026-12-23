@@ -82,7 +82,9 @@ export function learnModes(
 ): readonly LearnModeGroup[] {
   return LEARN_MODE_GROUPS.map((group) => ({
     key: group.key,
-    modes: group.modes.filter((mode) => (!mode.needs || features[mode.needs]) && !(options.withoutFeatured && mode.featured)),
+    modes: group.modes.filter(
+      (mode) => (!mode.needs || features[mode.needs]) && !(options.withoutFeatured && mode.featured),
+    ),
   })).filter((group) => group.modes.length > 0);
 }
 
