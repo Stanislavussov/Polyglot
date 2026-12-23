@@ -1,10 +1,13 @@
 import type {
   ArticleVocabularyRepository,
   BotSignalPort,
+  EncyclopediaPort,
   ExtensionConnectionRepository,
   HostedCheckoutService,
   LoginVerifier,
+  LookupSectionsRepository,
   PushSubscriptionRepository,
+  QuickDetailRepository,
   QuickTranslationRepository,
   ServiceContainer,
 } from "@polyglot/core";
@@ -48,6 +51,12 @@ export type WebServices = Pick<
   extensionConnectionRepository: ExtensionConnectionRepository;
   /** Web-only: the extension's short translations, shared between learners. */
   quickTranslationRepository: QuickTranslationRepository;
+  /** Web-only: the other sections of the extension's card, shared the same way. */
+  quickDetailRepository: QuickDetailRepository;
+  /** Web-only: how a learner arranged the extension's card. */
+  lookupSectionsRepository: LookupSectionsRepository;
+  /** Web-only: the facts behind the card's "what is it". */
+  encyclopedia: EncyclopediaPort;
   /** Web-only until the bot gets articles. */
   articleVocabularyRepository: ArticleVocabularyRepository;
   /** Web-only card checkout; absent while the shop has no provider credentials — the page then links to the bot. */

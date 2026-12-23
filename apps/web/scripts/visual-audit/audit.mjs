@@ -55,6 +55,7 @@ export const PAGES = {
   snake: "/learn/snake/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
+  card: "/extension/",
 };
 
 const TYPES = {

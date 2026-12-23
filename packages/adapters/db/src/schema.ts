@@ -3,6 +3,7 @@ import type {
   ConversationReview,
   ConversationRole,
   ConversationStatus,
+  EncyclopediaArticle,
   IssueArea,
   LessonSource,
   MistakeSource,
@@ -10,6 +11,7 @@ import type {
   PlanDays,
   ProductEvent,
   ScreenshotMime,
+  StoredLookupSection,
   TranslateOutput,
 } from "@polyglot/core";
 import { sql } from "drizzle-orm";
@@ -661,13 +663,44 @@ export const quickTranslations = pgTable(
     targetLang: varchar("target_lang", { length: 16 }).notNull(),
     translation: text("translation").notNull(),
     synonyms: text("synonyms").array().notNull(),
+    /** Hash of the sentence the word was read in, "" for the word alone; never the sentence itself. */
+    contextKey: varchar("context_key", { length: 32 }).notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
-    uniqueIndex("quick_translations_key_idx").on(t.text, t.sourceLang, t.targetLang),
+    uniqueIndex("quick_translations_context_idx").on(t.text, t.sourceLang, t.targetLang, t.contextKey),
     index("quick_translations_created_at_idx").on(t.createdAt),
   ],
 );
+
+/** The other sections of the extension's card (meaning, "what is it", etymology…), shared and pruned the same way. */
+export const quickDetails = pgTable(
+  "quick_details",
+  {
+    id: serial("id").primaryKey(),
+    text: varchar("text", { length: 80 }).notNull(),
+    sourceLang: varchar("source_lang", { length: 16 }).notNull(),
+    section: varchar("section", { length: 20 }).notNull(),
+    lang: varchar("lang", { length: 16 }).notNull(),
+    contextKey: varchar("context_key", { length: 32 }).notNull(),
+    lines: text("lines").array().notNull(),
+    article: jsonb("article").$type<EncyclopediaArticle>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("quick_details_key_idx").on(t.text, t.sourceLang, t.section, t.lang, t.contextKey),
+    index("quick_details_created_at_idx").on(t.createdAt),
+  ],
+);
+
+/** How a learner arranged the extension's card: sections in order, each with its mode. No row = the default card. */
+export const userLookupSections = pgTable("user_lookup_sections", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  sections: jsonb("sections").$type<StoredLookupSection[]>().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
 
 // Notification history — tracks words sent to users
 // Prevents repeating the same word in recent notifications

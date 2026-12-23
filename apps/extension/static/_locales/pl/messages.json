@@ -87,5 +87,41 @@
   },
   "errSpeech": {
     "message": "Nie udało się odtworzyć słowa. Spróbuj ponownie."
+  },
+  "sectionTranslation": {
+    "message": "Tłumaczenie"
+  },
+  "sectionMeaning": {
+    "message": "Znaczenie"
+  },
+  "sectionAbout": {
+    "message": "Co to jest?"
+  },
+  "sectionEtymology": {
+    "message": "Etymologia"
+  },
+  "sectionSynonyms": {
+    "message": "Synonimy"
+  },
+  "sectionExamples": {
+    "message": "Przykłady"
+  },
+  "sectionUsage": {
+    "message": "Jak się używa"
+  },
+  "cardSettings": {
+    "message": "Dostosuj kartę"
+  },
+  "sectionLoading": {
+    "message": "Szukam…"
+  },
+  "errSectionLocked": {
+    "message": "To jest w planach Plus i Pro."
+  },
+  "errNoDetail": {
+    "message": "Nic nie znaleziono o tym słowie."
+  },
+  "more": {
+    "message": "Więcej"
   }
 }

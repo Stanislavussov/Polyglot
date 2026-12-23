@@ -2,7 +2,7 @@
 import { ask } from "./lib/messages.js";
 import type { UnsavedWord } from "./lib/save-queue.js";
 import viewCss from "./lib/view.css";
-import { el, msg, showLookup } from "./lib/view.js";
+import { el, msg, settingsLink, showLookup } from "./lib/view.js";
 import popupCss from "./popup.css";
 
 /** Words the learner was told are saved and that could not be, with the reason. */
@@ -52,16 +52,25 @@ async function start(): Promise<void> {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const text = input.value.trim();
-    if (text) void showLookup(body, text);
+    if (text) void showLookup(body, { text });
   });
   const disconnect = el("button", { type: "button", class: "quiet" }, msg("disconnect"));
   disconnect.addEventListener("click", () => void ask({ type: "disconnect" }).then(() => window.location.reload()));
-  document.body.append(el("main", { class: "panel" }, ...(await unsavedNotice()), form, body, disconnect));
+  document.body.append(
+    el(
+      "main",
+      { class: "panel" },
+      ...(await unsavedNotice()),
+      form,
+      body,
+      el("footer", {}, disconnect, settingsLink()),
+    ),
+  );
 
   const handedOver = new URLSearchParams(window.location.search).get("text");
   if (handedOver) {
     input.value = handedOver;
-    void showLookup(body, handedOver);
+    void showLookup(body, { text: handedOver });
   }
   input.focus();
 }

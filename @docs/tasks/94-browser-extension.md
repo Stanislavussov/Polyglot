@@ -61,7 +61,22 @@ The suggestions above were taken as they stand; the owner has not confirmed them
 6. **No triggers in the extension** (the owner, 2026-12-23): it does not prompt the learner by itself,
    for example to start learning the language of a word they saved.
 
+## The card shows more than a translation (owner, 2026-12-23)
+
+1. **Sections:** meaning, what it is, etymology, synonyms, examples, usage. The learner sets each to at once,
+   in the "⋯" menu or off, and their order, on `/extension/`; a small gear beside the close cross opens it.
+   Few buttons: only "⋯" stands beside Save, and it unfolds the rest.
+2. **Wikipedia, not only AI:** "What is it?" uses the article and links to it.
+3. **The sentence around the word** is sent, so that the answer fits the text.
+
+Taken without asking, to be confirmed: etymology stays on Plus and Pro as on the full card; sections share the
+quick-translation allowance (`@docs/decisions/2026-12-23-extension-card-sections.md`).
+
+Not built: using the extension without choosing a language to learn (sign-up requires one).
+
 ## Measured
+
+The numbers are for a lookup without a sentence. Sections and lookups with a sentence are not measured yet.
 
 On 2026-12-23, 12 words, the same model (`google/gemini-3.1-flash-lite`):
 
@@ -80,6 +95,7 @@ language given. Typed into the toolbar window there is no such hint, and the lan
 
 ## Left before release
 
+- Look at real AI answers for each section and measure their cost, then check the allowance still fits.
 - Try the right-click and the shortcut by hand in Chrome, Firefox and Safari: the automated browser
   test covered Chromium only, with site access granted instead of `activeTab`.
 - A release note when the extension is available to learners.

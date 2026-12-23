@@ -13,10 +13,16 @@
 .panel:focus {
   outline: none;
 }
-.close {
+.close,
+.corner {
   position: absolute;
   inset-block-start: 8px;
   inset-inline-end: 8px;
+}
+.corner {
+  inset-inline-end: 48px;
+}
+.close {
   width: 44px;
   padding: 0;
   border: 0;

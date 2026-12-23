@@ -3,7 +3,7 @@
  * either: the card asks here by message and gets back words.
  */
 import { failureOf } from "./lib/failure.js";
-import type { Lookup, OpenCard, Request, Result } from "./lib/messages.js";
+import type { Lookup, OpenCard, Request, Result, Selected } from "./lib/messages.js";
 import { createSaveQueue, type PendingWord } from "./lib/save-queue.js";
 
 const MENU_ID = "translate-selection";
@@ -45,7 +45,7 @@ async function speech(token: string): Promise<Result<string>> {
   return { ok: true, value: btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")) };
 }
 
-async function asLearner(action: "lookup" | "save", body: object): Promise<Result<unknown>> {
+async function asLearner(action: "lookup" | "detail" | "save", body: object): Promise<Result<unknown>> {
   const token = await stored("token");
   if (!token) return { ok: false, error: "disconnected" };
   // Chrome stops an idle service worker after 30 s, and a full card can take that long.
@@ -101,8 +101,8 @@ async function save(word: PendingWord): Promise<Result<unknown>> {
   return refused ? { ok: false, error: refused.error } : { ok: true, value: null };
 }
 
-async function lookup(text: string, pageLang: string | undefined): Promise<Result<unknown>> {
-  const result = await asLearner("lookup", { text, ...(pageLang ? { pageLang } : {}) });
+async function lookup(selected: Selected): Promise<Result<unknown>> {
+  const result = await asLearner("lookup", selected);
   if (!result.ok) return result;
   const found = result.value as Lookup;
   const waiting = await saves.holds({ text: found.text, sourceLang: found.sourceLang });
@@ -147,12 +147,19 @@ async function disconnect(): Promise<Result<null>> {
   return { ok: true, value: null };
 }
 
+/** The message without its label: what is left goes to the server as it is. */
+function withoutType<T extends Request>({ type: _type, ...rest }: T): Omit<T, "type"> {
+  return rest;
+}
+
 function handle(request: Request, sender: chrome.runtime.MessageSender): Promise<Result<unknown>> {
   switch (request.type) {
     case "lookup":
-      return lookup(request.text, request.pageLang);
+      return lookup(withoutType(request));
+    case "detail":
+      return asLearner("detail", withoutType(request));
     case "save":
-      return save({ text: request.text, sourceLang: request.sourceLang });
+      return save(withoutType(request));
     case "speak":
       return speech(request.token).catch(() => ({ ok: false, error: "errSpeech" }));
     case "connect":

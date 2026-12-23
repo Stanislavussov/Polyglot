@@ -87,5 +87,41 @@
   },
   "errSpeech": {
     "message": "Das Wort konnte nicht abgespielt werden. Bitte versuche es erneut."
+  },
+  "sectionTranslation": {
+    "message": "Übersetzung"
+  },
+  "sectionMeaning": {
+    "message": "Bedeutung"
+  },
+  "sectionAbout": {
+    "message": "Was ist das?"
+  },
+  "sectionEtymology": {
+    "message": "Etymologie"
+  },
+  "sectionSynonyms": {
+    "message": "Synonyme"
+  },
+  "sectionExamples": {
+    "message": "Beispiele"
+  },
+  "sectionUsage": {
+    "message": "Verwendung"
+  },
+  "cardSettings": {
+    "message": "Karte anpassen"
+  },
+  "sectionLoading": {
+    "message": "Wird gesucht…"
+  },
+  "errSectionLocked": {
+    "message": "Das ist in den Tarifen Plus und Pro enthalten."
+  },
+  "errNoDetail": {
+    "message": "Zu diesem Wort wurde nichts gefunden."
+  },
+  "more": {
+    "message": "Mehr"
   }
 }

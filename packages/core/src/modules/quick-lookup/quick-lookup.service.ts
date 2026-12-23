@@ -2,25 +2,26 @@ import { logEvent as defaultLogEvent, errorFields } from "../../observability/ev
 import type { AIPort } from "../../ports/ai.port.js";
 import type { LanguageCachePort } from "../../ports/language-cache.port.js";
 import type { QuickTranslationEntry, QuickTranslationRepository } from "../../ports/quick-translation.repository.js";
-import type { QuickLookupConfig } from "../../ports/settings.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
-import { isUnlimitedRole } from "../entitlements/entitlements.js";
 import { type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
 import { isSupportedLanguage } from "../i18n/language-registry.js";
 import { classifyInput } from "../input-analysis/input-analyzer.js";
-import { getDailyWindowReset, getDailyWindowStart } from "../rate-limit/rate-limit.service.js";
 import { type TranslateInputValidationReason, validateTranslatableText } from "../translate-flow/validate-input.js";
+import { cleanContext, contextKeyOf } from "./lookup-context.js";
 import { guessLookupLanguage, possibleLookupLanguages, quickLookupTargets } from "./lookup-languages.js";
 import { askQuickLookup, MAX_SYNONYMS } from "./quick-lookup.prompt.js";
-import { MAX_QUICK_LOOKUP_LENGTH, QUICK_LOOKUP_DAILY_CEILING } from "./quick-lookup-config.js";
+import { spentAllowance } from "./quick-lookup-allowance.js";
+import { MAX_QUICK_LOOKUP_LENGTH } from "./quick-lookup-config.js";
 
 export interface QuickLookupRequest {
   user: QuotaSubject;
   text: string;
   /** The `lang` of the page around the word; a hint, never trusted. */
   pageLang?: string;
+  /** The sentence around the word: which of its meanings the reader has in front of them. */
+  context?: string;
 }
 
 export interface QuickLookupDeps {
@@ -34,6 +35,11 @@ export interface QuickLookupDeps {
   logEvent?: typeof defaultLogEvent;
 }
 
+export interface LookupRejection {
+  status: "rejected";
+  reason: TranslateInputValidationReason | "sentence";
+}
+
 export type QuickLookupOutcome =
   | {
       status: "done";
@@ -45,7 +51,7 @@ export type QuickLookupOutcome =
       /** False for a language the dictionary cannot hold. */
       canSave: boolean;
     }
-  | { status: "rejected"; reason: TranslateInputValidationReason | "sentence" }
+  | LookupRejection
   | { status: "no_languages" }
   | { status: "unknown_word" }
   | { status: "limit"; limit: number; resetAt: Date };
@@ -58,29 +64,33 @@ export function cleanSelection(text: string): string {
     .replace(/^[^\p{L}\p{N}\p{Extended_Pictographic}]+|[^\p{L}\p{M}\p{N}\p{Extended_Pictographic}]+$/gu, "");
 }
 
-/** How many AI answers this learner may get per day. A plan missing from the table gets 0, as for talk minutes. */
-export function quickLookupLimit(user: QuotaSubject, config: Pick<QuickLookupConfig, "dailyByPlan">): number {
-  if (isUnlimitedRole(user.audienceGroup)) return QUICK_LOOKUP_DAILY_CEILING;
-  const limit = config.dailyByPlan[user.subscriptionPlan];
-  if (limit === null) return QUICK_LOOKUP_DAILY_CEILING;
-  return typeof limit === "number" && limit > 0 ? Math.min(limit, QUICK_LOOKUP_DAILY_CEILING) : 0;
+/** The word to look up, or why this is not one: decided before a cent is spent. */
+export function readSelection(raw: string): string | LookupRejection {
+  const text = cleanSelection(raw);
+  const validation = validateTranslatableText(text);
+  if (!validation.valid) return { status: "rejected", reason: validation.reason ?? "empty" };
+  if (text.length > MAX_QUICK_LOOKUP_LENGTH || classifyInput(text).type === "sentence") {
+    return { status: "rejected", reason: "sentence" };
+  }
+  return text;
 }
 
 /**
  * The extension's first step: a word into one short translation. The learner's own dictionary
  * answers first, then what another learner already asked, and only then one small AI call.
+ * A word read in a sentence is asked about in that sentence: the dictionary and the answers for
+ * the bare word may hold another of its meanings, so they only step in when the day's calls are spent.
  */
 export async function runQuickLookup(request: QuickLookupRequest, deps: QuickLookupDeps): Promise<QuickLookupOutcome> {
   const log = deps.logEvent ?? defaultLogEvent;
   const startedAt = Date.now();
   const { user } = request;
 
-  const text = cleanSelection(request.text);
-  const validation = validateTranslatableText(text);
-  if (!validation.valid) return { status: "rejected", reason: validation.reason ?? "empty" };
-  if (text.length > MAX_QUICK_LOOKUP_LENGTH || classifyInput(text).type === "sentence") {
-    return { status: "rejected", reason: "sentence" };
-  }
+  const selection = readSelection(request.text);
+  if (typeof selection !== "string") return selection;
+  const text = selection;
+  const context = cleanContext(request.context, text);
+  const contextKey = contextKeyOf(context);
 
   const settings = await deps.users.getSettings(user.id);
   const nativeLang = settings?.nativeLang ?? "en";
@@ -110,15 +120,15 @@ export async function runQuickLookup(request: QuickLookupRequest, deps: QuickLoo
   };
 
   /** Without the AI: the learner's own entry, else the shared answers, when they cover every language asked. */
-  const known = async (sourceLang: string, targetLangs: readonly string[]) => {
+  const known = async (sourceLang: string, targetLangs: readonly string[], key = contextKey) => {
     const own = await ownEntry(deps, user.id, text, sourceLang);
     const covered = (entries: readonly QuickTranslationEntry[]) =>
       targetLangs.flatMap((lang) => entries.find((entry) => entry.lang === lang) ?? []);
-    const fromOwn = covered(own?.translations ?? []);
+    const fromOwn = key === "" ? covered(own?.translations ?? []) : [];
     if (fromOwn.length === targetLangs.length) {
       return { savedEntryId: own?.id ?? null, origin: "dictionary" as const, translations: fromOwn };
     }
-    const shared = covered(await deps.quickTranslations.find(text, sourceLang, targetLangs));
+    const shared = covered(await deps.quickTranslations.find(text, sourceLang, targetLangs, key));
     return {
       savedEntryId: own?.id ?? null,
       origin: "shared" as const,
@@ -127,7 +137,6 @@ export async function runQuickLookup(request: QuickLookupRequest, deps: QuickLoo
   };
 
   const config = await deps.settings.getQuickLookupConfig();
-  const limit = quickLookupLimit(user, config);
   let guess = guessLookupLanguage(text, request.pageLang, nativeLang, learningLangs);
 
   const possible = possibleLookupLanguages(text, nativeLang, learningLangs);
@@ -147,13 +156,23 @@ export async function runQuickLookup(request: QuickLookupRequest, deps: QuickLoo
     const ready = guess ? await known(guess, targetLangs) : null;
     if (guess && ready?.translations) return done(ready.origin, guess, ready.translations, ready.savedEntryId);
 
-    const used = await deps.translationRequests.countRequestsInWindow(user.id, "[quickLookup]", getDailyWindowStart());
-    if (used >= limit) {
+    const spent = await spentAllowance(deps.translationRequests, user, config);
+    if (spent) {
+      const plain = guess && context ? await known(guess, targetLangs, "") : null;
+      if (guess && plain?.translations) return done(plain.origin, guess, plain.translations, plain.savedEntryId);
       log("limit.reached", { userId: user.id, reason: "quick_lookup", channel: "extension" });
-      return { status: "limit", limit, resetAt: getDailyWindowReset() };
+      return spent;
     }
     const model = config.modelId || (await resolveDefaultAIModel(deps.settings, user.subscriptionPlan));
-    const reply = await askQuickLookup(deps.ai, { text, guess, possible, targetLangs, model, userId: user.id });
+    const reply = await askQuickLookup(deps.ai, {
+      text,
+      guess,
+      possible,
+      targetLangs,
+      context,
+      model,
+      userId: user.id,
+    });
     await recordAiUsage(deps, user.id, "quickLookup", 0, reply?.sourceLang ?? guess ?? null, targetLangs);
     if (!reply) return { status: "unknown_word" };
 
@@ -165,7 +184,7 @@ export async function runQuickLookup(request: QuickLookupRequest, deps: QuickLoo
     }
 
     // A failed write costs the next reader one AI call, never this reader their answer.
-    await deps.quickTranslations.save(text, reply.sourceLang, reply.entries).catch((err: unknown) => {
+    await deps.quickTranslations.save(text, reply.sourceLang, reply.entries, contextKey).catch((err: unknown) => {
       log("quick_lookup.share_failed", errorFields(err), "warn");
     });
     const own =

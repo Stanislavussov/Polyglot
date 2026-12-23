@@ -28,6 +28,7 @@ import {
   languageDetectionRepository,
   learningMistakeRepository,
   loadLanguageCache,
+  lookupSectionsRepository,
   momentumRepository,
   normalizeToIso1,
   notificationRepository,
@@ -35,6 +36,7 @@ import {
   planFeatureAccessRepository,
   progressRepository,
   pushSubscriptionRepository,
+  quickDetailRepository,
   quickTranslationRepository,
   reportedIssueRepository,
   settingsAdapter,
@@ -50,6 +52,7 @@ import {
   wordReviewRepository,
 } from "@polyglot/adapter-db";
 import { comgateFromEnv } from "@polyglot/adapter-payments";
+import { wikipedia } from "@polyglot/adapter-wikipedia";
 import {
   createFeatureAccess,
   createHostedCheckoutService,
@@ -123,6 +126,9 @@ export function createWebServices(): WebServices {
     pushSubscriptionRepository,
     extensionConnectionRepository,
     quickTranslationRepository,
+    quickDetailRepository,
+    lookupSectionsRepository,
+    encyclopedia: wikipedia,
     articleVocabularyRepository,
     reportedIssueRepository,
     conversationRepository,

@@ -87,5 +87,41 @@
   },
   "errSpeech": {
     "message": "Impossible de lire le mot. Réessayez."
+  },
+  "sectionTranslation": {
+    "message": "Traduction"
+  },
+  "sectionMeaning": {
+    "message": "Sens"
+  },
+  "sectionAbout": {
+    "message": "Qu'est-ce que c'est ?"
+  },
+  "sectionEtymology": {
+    "message": "Étymologie"
+  },
+  "sectionSynonyms": {
+    "message": "Synonymes"
+  },
+  "sectionExamples": {
+    "message": "Exemples"
+  },
+  "sectionUsage": {
+    "message": "Emploi"
+  },
+  "cardSettings": {
+    "message": "Personnaliser la carte"
+  },
+  "sectionLoading": {
+    "message": "Recherche…"
+  },
+  "errSectionLocked": {
+    "message": "Inclus dans les offres Plus et Pro."
+  },
+  "errNoDetail": {
+    "message": "Rien trouvé pour ce mot."
+  },
+  "more": {
+    "message": "Plus"
   }
 }

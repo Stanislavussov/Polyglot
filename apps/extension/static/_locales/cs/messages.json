@@ -87,5 +87,41 @@
   },
   "errSpeech": {
     "message": "Slovo se nepodařilo přehrát. Zkuste to znovu."
+  },
+  "sectionTranslation": {
+    "message": "Překlad"
+  },
+  "sectionMeaning": {
+    "message": "Význam"
+  },
+  "sectionAbout": {
+    "message": "Co to je?"
+  },
+  "sectionEtymology": {
+    "message": "Etymologie"
+  },
+  "sectionSynonyms": {
+    "message": "Synonyma"
+  },
+  "sectionExamples": {
+    "message": "Příklady"
+  },
+  "sectionUsage": {
+    "message": "Jak se používá"
+  },
+  "cardSettings": {
+    "message": "Nastavit kartičku"
+  },
+  "sectionLoading": {
+    "message": "Hledám…"
+  },
+  "errSectionLocked": {
+    "message": "Tohle je součástí tarifů Plus a Pro."
+  },
+  "errNoDetail": {
+    "message": "K tomuto slovu se nic nenašlo."
+  },
+  "more": {
+    "message": "Další"
   }
 }

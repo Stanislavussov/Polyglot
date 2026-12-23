@@ -87,5 +87,41 @@
   },
   "errSpeech": {
     "message": "Не удалось озвучить слово. Попробуйте ещё раз."
+  },
+  "sectionTranslation": {
+    "message": "Перевод"
+  },
+  "sectionMeaning": {
+    "message": "Значение"
+  },
+  "sectionAbout": {
+    "message": "Что это такое?"
+  },
+  "sectionEtymology": {
+    "message": "Этимология"
+  },
+  "sectionSynonyms": {
+    "message": "Синонимы"
+  },
+  "sectionExamples": {
+    "message": "Примеры"
+  },
+  "sectionUsage": {
+    "message": "Как употребляют"
+  },
+  "cardSettings": {
+    "message": "Настроить карточку"
+  },
+  "sectionLoading": {
+    "message": "Ищу…"
+  },
+  "errSectionLocked": {
+    "message": "Это входит в тарифы Plus и Pro."
+  },
+  "errNoDetail": {
+    "message": "Об этом слове ничего не нашлось."
+  },
+  "more": {
+    "message": "Ещё"
   }
 }

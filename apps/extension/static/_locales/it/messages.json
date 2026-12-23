@@ -87,5 +87,41 @@
   },
   "errSpeech": {
     "message": "Impossibile riprodurre la parola. Riprova."
+  },
+  "sectionTranslation": {
+    "message": "Traduzione"
+  },
+  "sectionMeaning": {
+    "message": "Significato"
+  },
+  "sectionAbout": {
+    "message": "Che cos'è?"
+  },
+  "sectionEtymology": {
+    "message": "Etimologia"
+  },
+  "sectionSynonyms": {
+    "message": "Sinonimi"
+  },
+  "sectionExamples": {
+    "message": "Esempi"
+  },
+  "sectionUsage": {
+    "message": "Come si usa"
+  },
+  "cardSettings": {
+    "message": "Configura la scheda"
+  },
+  "sectionLoading": {
+    "message": "Sto cercando…"
+  },
+  "errSectionLocked": {
+    "message": "È incluso nei piani Plus e Pro."
+  },
+  "errNoDetail": {
+    "message": "Non è stato trovato nulla su questa parola."
+  },
+  "more": {
+    "message": "Altro"
   }
 }

@@ -2,9 +2,12 @@ import { createHash, createHmac } from "node:crypto";
 import {
   articleVocabularyRepository,
   extensionConnectionRepository,
+  lookupSectionsRepository,
   pushSubscriptionRepository,
+  quickDetailRepository,
   quickTranslationRepository,
 } from "@polyglot/adapter-db";
+import type { EncyclopediaPort } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import {
   type BotHarness,
@@ -68,6 +71,10 @@ export async function createWebHarness(options: HarnessOptions = {}): Promise<We
     articleVocabularyRepository,
     extensionConnectionRepository,
     quickTranslationRepository,
+    quickDetailRepository,
+    lookupSectionsRepository,
+    // No test reaches the real encyclopedia; one that needs an article swaps this.
+    encyclopedia: { find: async () => null } as EncyclopediaPort,
   });
   const app = await buildWebApiApp(services, config, { now: () => NOW });
 

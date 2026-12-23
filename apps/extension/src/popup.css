@@ -33,8 +33,14 @@ input {
 form + .body:not(:empty) {
   margin-top: 16px;
 }
-.quiet {
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: 12px;
+}
+.quiet {
   padding-inline: 0;
   border: 0;
   background: transparent;

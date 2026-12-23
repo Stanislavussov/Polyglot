@@ -340,6 +340,15 @@ export interface ExtensionConnection {
   lastUsedAt: string;
 }
 
+export type LookupSectionMode = "auto" | "tap" | "off";
+
+/** The extension's card as the learner arranged it: every section once, in their order. */
+export interface LookupSections {
+  sections: { id: string; mode: LookupSectionMode }[];
+  /** Sections their plan does not include. */
+  locked: string[];
+}
+
 export type Progress =
   | { enabled: false }
   | {

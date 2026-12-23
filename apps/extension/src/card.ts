@@ -3,15 +3,18 @@
  * frame. It lives in a closed shadow root, so the page can neither restyle it nor read it.
  */
 import cardCss from "./card.css";
+import { contextOf } from "./lib/context.js";
 import type { OpenCard } from "./lib/messages.js";
-import { type Box, placeCard } from "./lib/place.js";
+import { type Box, placeCard, type Side, sideFor } from "./lib/place.js";
 import viewCss from "./lib/view.css";
-import { el, msg, showLookup } from "./lib/view.js";
+import { el, msg, settingsLink, showLookup } from "./lib/view.js";
 
 interface Selected {
   text: string;
   box: Box | null;
   lang: string | undefined;
+  /** The sentence around it; not taken from a text field: that is the reader's own writing. */
+  context?: string | undefined;
   secret?: true;
 }
 
@@ -39,6 +42,7 @@ function selected(): Selected {
     text: selection.toString(),
     box: box.width + box.height > 0 ? box : null,
     lang: langAround(selection.anchorNode),
+    context: contextOf(selection),
   };
 }
 
@@ -70,7 +74,7 @@ function closeIcon(): SVGSVGElement {
 
 function open(textFromMenu: string | undefined): void {
   close?.();
-  const { text, box, lang, secret } = selected();
+  const { text, box, lang, context, secret } = selected();
   const word = secret ? "" : (textFromMenu ?? text).trim();
 
   const host = document.createElement("polyglot-card");
@@ -82,6 +86,7 @@ function open(textFromMenu: string | undefined): void {
   const panel = el(
     "div",
     { class: "panel", role: "dialog", "aria-label": "Polyglot", tabindex: "-1" },
+    settingsLink("corner"),
     closeButton,
     body,
   );
@@ -89,15 +94,26 @@ function open(textFromMenu: string | undefined): void {
   root.append(panel);
   document.documentElement.append(host);
 
+  // Once the learner presses something in the card, it grows where it stands instead of jumping over the word.
+  let side: Side | undefined;
   const place = () => {
-    const { left, top } = placeCard(
-      box,
-      { width: panel.offsetWidth, height: panel.offsetHeight },
-      { width: window.innerWidth, height: window.innerHeight },
-    );
+    const { card, view } = sizes();
+    const { left, top } = placeCard(box, card, view, side);
     panel.style.left = `${left}px`;
     panel.style.top = `${top}px`;
   };
+  const sizes = () => ({
+    card: { width: panel.offsetWidth, height: panel.offsetHeight },
+    view: { width: window.innerWidth, height: window.innerHeight },
+  });
+  body.addEventListener(
+    "click",
+    () => {
+      const { card, view } = sizes();
+      side ??= sideFor(box, card, view);
+    },
+    true,
+  );
   // The answer changes the height, which matters only for a card standing above its word.
   const resized = new ResizeObserver(place);
   resized.observe(panel);
@@ -124,7 +140,7 @@ function open(textFromMenu: string | undefined): void {
 
   place();
   panel.focus({ preventScroll: true });
-  if (word) void showLookup(body, word, lang);
+  if (word) void showLookup(body, { text: word, ...(lang ? { pageLang: lang } : {}), ...(context ? { context } : {}) });
   else body.append(el("p", { class: "note", role: "alert" }, msg("errEmpty")));
 }
 

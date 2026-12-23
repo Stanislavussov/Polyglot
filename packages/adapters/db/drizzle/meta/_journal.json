@@ -582,6 +582,13 @@
       "when": 1798018189750,
       "tag": "0082_gifted_squadron_sinister",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1798038403572,
+      "tag": "0083_wealthy_zodiak",
+      "breakpoints": true
     }
   ]
 }

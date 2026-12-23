@@ -20,15 +20,17 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
     </p>
 
     <h2 class={h2}>What the extension sends</h2>
-    <p class="text-ink-muted">Only when you ask for a translation, press the speaker or press Save, it sends to our server:</p>
+    <p class="text-ink-muted">Only when you ask for a translation or an explanation, press the speaker or press Save, it sends to our server:</p>
     <ul class={`${list} mt-3`}>
       <li>the word or short phrase you selected or typed;</li>
+      <li>the sentence around the word you selected, up to 300 characters, so that the answer fits the text;</li>
       <li>the language the page says it is written in, if it says so;</li>
       <li>a key that tells us which account is asking.</li>
     </ul>
     <p class="text-ink-muted mt-3">
       It does not send the address of the page, the rest of its text or your browsing history. It reads a page only
-      at the moment you ask for a translation there, and never reads password fields.
+      at the moment you ask for a translation there. It never takes the sentence from a field you type in, and never
+      reads password fields.
     </p>
 
     <h2 class={h2}>What stays in your browser</h2>
@@ -40,14 +42,16 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
       <li><strong>Your dictionary:</strong> the words you save. Kept until you delete them or the account.</li>
       <li><strong>Connected browsers:</strong> the browser's name, when it was connected and last used. Kept until you disconnect it.</li>
       <li><strong>Translation requests:</strong> the text of full translations, including words you save, to count your daily limit and find faults. Deleted after about 90 days.</li>
-      <li><strong>Quick translations:</strong> a word and its translation, shared between learners and stored without saying who asked. Deleted after about 90 days.</li>
+      <li><strong>Quick translations and explanations:</strong> a word and the answer about it, shared between learners and stored without saying who asked. The sentence itself is not stored with them, only a code made from it. Deleted after about 90 days.</li>
+      <li><strong>Extension card settings:</strong> what you chose to see on the card. Kept while the account exists.</li>
       <li><strong>Technical logs:</strong> the time of a request, your account number, your IP address and errors, to keep the service running and safe.</li>
     </ul>
 
     <h2 class={h2}>Who receives data</h2>
     <p class="text-ink-muted">We do not sell data and show no advertising. These services process it for us:</p>
     <ul class={`${list} mt-3`}>
-      <li>OpenRouter, and the AI companies it passes a request to (for example Google), receive the text to translate or read aloud. We do not send them your name or account.</li>
+      <li>OpenRouter, and the AI companies it passes a request to (for example Google), receive the word with its sentence, or the text to read aloud. We do not send them your name or account.</li>
+      <li>Wikipedia receives the word or the name of an article from our server when you ask what something is. It does not receive the sentence, your account or your IP address.</li>
       <li>Neon stores our database.</li>
       <li>Our hosting provider runs our server.</li>
       <li>Telegram or Google confirms who you are when you sign in with them.</li>
@@ -58,7 +62,7 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
     <p class="text-ink-muted">
       The use of information received from Google APIs will adhere to the
       <a href="https://developer.chrome.com/docs/webstore/program-policies/user-data-faq" class="text-link">Chrome Web Store User Data Policy</a>,
-      including the Limited Use requirements. We use data from the extension only to translate, read aloud and save
+      including the Limited Use requirements. We use data from the extension only to translate, explain, read aloud and save
       the words you choose. We do not use it for advertising or to judge creditworthiness, and people do not read it
       except with your consent, for security, or when the law requires it.
     </p>

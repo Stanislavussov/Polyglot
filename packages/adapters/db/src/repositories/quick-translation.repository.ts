@@ -4,7 +4,12 @@ import { getDb } from "../connection.js";
 import { quickTranslations } from "../schema.js";
 
 export const quickTranslationRepository: QuickTranslationRepository = {
-  async find(text: string, sourceLang: string, targetLangs: readonly string[]): Promise<QuickTranslationEntry[]> {
+  async find(
+    text: string,
+    sourceLang: string,
+    targetLangs: readonly string[],
+    contextKey: string,
+  ): Promise<QuickTranslationEntry[]> {
     if (targetLangs.length === 0) return [];
     return getDb()
       .select({
@@ -17,12 +22,18 @@ export const quickTranslationRepository: QuickTranslationRepository = {
         and(
           eq(quickTranslations.text, text),
           eq(quickTranslations.sourceLang, sourceLang),
+          eq(quickTranslations.contextKey, contextKey),
           inArray(quickTranslations.targetLang, [...targetLangs]),
         ),
       );
   },
 
-  async save(text: string, sourceLang: string, entries: readonly QuickTranslationEntry[]): Promise<void> {
+  async save(
+    text: string,
+    sourceLang: string,
+    entries: readonly QuickTranslationEntry[],
+    contextKey: string,
+  ): Promise<void> {
     if (entries.length === 0) return;
     await getDb()
       .insert(quickTranslations)
@@ -33,6 +44,7 @@ export const quickTranslationRepository: QuickTranslationRepository = {
           targetLang: entry.lang,
           translation: entry.text,
           synonyms: entry.synonyms,
+          contextKey,
         })),
       )
       .onConflictDoNothing();

@@ -87,5 +87,41 @@
   },
   "errSpeech": {
     "message": "Couldn't play the word. Please try again."
+  },
+  "sectionTranslation": {
+    "message": "Translation"
+  },
+  "sectionMeaning": {
+    "message": "Meaning"
+  },
+  "sectionAbout": {
+    "message": "What is it?"
+  },
+  "sectionEtymology": {
+    "message": "Etymology"
+  },
+  "sectionSynonyms": {
+    "message": "Synonyms"
+  },
+  "sectionExamples": {
+    "message": "Examples"
+  },
+  "sectionUsage": {
+    "message": "How it is used"
+  },
+  "cardSettings": {
+    "message": "Set up the card"
+  },
+  "sectionLoading": {
+    "message": "Looking it up…"
+  },
+  "errSectionLocked": {
+    "message": "This is part of the Plus and Pro plans."
+  },
+  "errNoDetail": {
+    "message": "Nothing found for this word."
+  },
+  "more": {
+    "message": "More"
   }
 }

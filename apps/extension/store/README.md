@@ -23,6 +23,9 @@ the short summary are not here: the store takes them from `static/_locales`, in 
 Reading in another language? Select a word, right-click it and choose "Translate with Polyglot". A small card shows the translation right on the page.
 
 • Translate a word or a short phrase on almost any page, or type one in the extension's window.
+• The translation fits the sentence the word stands in.
+• Go deeper when you want: a short definition, what a term or a name is (with Wikipedia), synonyms, examples, usage and where the word comes from (Plus and Pro plans).
+• Choose what the card shows, and in what order.
 • Save it to your Polyglot dictionary in one click and review it later.
 • Listen to how the word sounds (Pro plan).
 • Use the keyboard: Alt+Shift+P.
@@ -40,6 +43,9 @@ Languages: English, Russian, Czech, German, French, Spanish, Italian, Portuguese
 Читаете на другом языке? Выделите слово, нажмите правую кнопку мыши и выберите Polyglot. Небольшая карточка покажет перевод прямо на странице.
 
 • Переводите слово или короткую фразу почти на любой странице или введите их в окне расширения.
+• Перевод учитывает предложение, в котором стоит слово.
+• Узнайте больше, когда нужно: короткое определение, что это за термин или имя (с Википедией), синонимы, примеры, употребление и происхождение слова (тарифы Plus и Pro).
+• Выберите, что показывает карточка и в каком порядке.
 • Сохраняйте слово в словарь Polyglot одним нажатием и повторяйте позже.
 • Слушайте, как звучит слово (тариф Pro).
 • Пользуйтесь клавишами: Alt+Shift+P.
@@ -54,7 +60,7 @@ Languages: English, Russian, Czech, German, French, Spanish, Italian, Portuguese
 ## Privacy
 
 - **Privacy policy URL:** `https://polyglot.monster/privacy/`
-- **Single purpose:** Translate a word the user selects on a web page and save it to their Polyglot dictionary.
+- **Single purpose:** Translate and explain a word the user selects on a web page and save it to their Polyglot dictionary.
 - **Remote code:** No.
 
 | Permission | Justification |
@@ -70,7 +76,7 @@ Languages: English, Russian, Czech, German, French, Spanish, Italian, Portuguese
 
 - Personally identifiable information: no. Health: no. Financial: no. Location: no. Web history: no. User activity: no.
 - **Authentication information: yes** — the key of the connected account.
-- **Website content: yes** — the word the user selected and the language of the page.
+- **Website content: yes** — the word the user selected, the sentence around it (up to 300 characters) and the language of the page.
 
 Tick all three certifications: no sale, no unrelated use, no use for creditworthiness.
 

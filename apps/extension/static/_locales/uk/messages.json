@@ -87,5 +87,41 @@
   },
   "errSpeech": {
     "message": "Не вдалося озвучити слово. Спробуйте ще раз."
+  },
+  "sectionTranslation": {
+    "message": "Переклад"
+  },
+  "sectionMeaning": {
+    "message": "Значення"
+  },
+  "sectionAbout": {
+    "message": "Що це таке?"
+  },
+  "sectionEtymology": {
+    "message": "Етимологія"
+  },
+  "sectionSynonyms": {
+    "message": "Синоніми"
+  },
+  "sectionExamples": {
+    "message": "Приклади"
+  },
+  "sectionUsage": {
+    "message": "Як уживають"
+  },
+  "cardSettings": {
+    "message": "Налаштувати картку"
+  },
+  "sectionLoading": {
+    "message": "Шукаю…"
+  },
+  "errSectionLocked": {
+    "message": "Це входить у тарифи Plus і Pro."
+  },
+  "errNoDetail": {
+    "message": "Про це слово нічого не знайдено."
+  },
+  "more": {
+    "message": "Ще"
   }
 }

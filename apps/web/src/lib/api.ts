@@ -10,6 +10,7 @@ import type {
   ExtensionConnection,
   IssueReport,
   LoaderPhrases,
+  LookupSections,
   Me,
   MentorTurn,
   NotificationPatch,
@@ -193,6 +194,9 @@ export const api = {
   extensions: () => request<{ items: ExtensionConnection[] }>("GET", "/extensions"),
   extensionCode: (challenge: string) => request<{ code: string }>("POST", "/extensions/code", { challenge }),
   disconnectExtension: (id: number) => request<void>("DELETE", `/extensions/${id}`),
+  lookupSections: () => request<LookupSections>("GET", "/extensions/sections"),
+  saveLookupSections: (sections: LookupSections["sections"]) =>
+    request<LookupSections>("PUT", "/extensions/sections", { sections }),
   devLogin: () => request<Me>("POST", "/auth/dev"),
   loginWithTelegram: (user: TelegramLoginUser) => request<Me>("POST", "/auth/telegram", user),
   logout: () => request<void>("POST", "/auth/logout"),
