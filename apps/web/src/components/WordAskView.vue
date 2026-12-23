@@ -2,7 +2,7 @@
   <section class="flex flex-1 flex-col gap-4">
     <BackLink href="/dictionary/" :label="t('web.ask.back')" @click="back" />
 
-    <p v-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <div v-else-if="!entry" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
 
     <template v-else>

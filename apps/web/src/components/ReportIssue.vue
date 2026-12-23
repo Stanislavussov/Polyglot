@@ -15,7 +15,7 @@
           <legend class="mb-2 text-sm font-medium">{{ t("web.report.typeLabel") }}</legend>
           <div class="flex flex-wrap gap-2">
             <label v-for="option in TYPES" :key="option" :class="CHOICE">
-              <input v-model="type" type="radio" name="report-type" class="size-5 shrink-0 accent-primary" :value="option" />
+              <input v-model="type" type="radio" name="report-type" class="size-5 shrink-0" :value="option" />
               {{ t(`web.report.type.${option}`) }}
             </label>
           </div>
@@ -26,7 +26,7 @@
           <legend class="mb-2 text-sm font-medium">{{ t("web.report.areaLabel") }}</legend>
           <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <label v-for="option in ISSUE_AREAS" :key="option" :class="CHOICE">
-              <input v-model="area" type="radio" name="report-area" class="size-5 shrink-0 accent-primary" :value="option" required />
+              <input v-model="area" type="radio" name="report-area" class="size-5 shrink-0" :value="option" required />
               <span class="min-w-0">{{ t(`web.report.area.${option}`) }}</span>
             </label>
           </div>
@@ -72,7 +72,7 @@
           <p v-if="screenshotFailed" role="alert" class="text-sm text-danger">{{ t("web.report.screenshotFailed") }}</p>
         </div>
 
-        <p v-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+        <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
       </form>
       <template #footer>
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

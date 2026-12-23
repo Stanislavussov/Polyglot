@@ -5,11 +5,11 @@
     <!-- Pinned to the foot of the screen, over the phone's quick buttons: what the call is doing and the buttons stay
          in view however long the talk grows. At the end of the page it settles back in place under the last line. -->
     <div
-      class="sticky bottom-[calc(var(--dock-h,0px)+0.5rem)] z-10 -mx-2 space-y-3 rounded-2xl border border-line bg-surface p-3 shadow-card sm:-mx-3 md:bottom-4"
+      class="sticky bottom-[calc(var(--dock-h,0px)+0.5rem)] z-10 -mx-2 space-y-3 rounded-3xl bg-surface-overlay p-3 shadow-level2 sm:-mx-3 md:bottom-4"
     >
       <VoiceWave :level="call.level" :processing="busy" :label="statusText" />
 
-      <p v-if="failedText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failedText }}</p>
+      <p v-if="failedText" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failedText }}</p>
 
       <div class="flex flex-wrap items-center gap-3">
         <template v-if="call.phase.value === 'failed'">
@@ -37,7 +37,7 @@
         <span class="hidden text-sm text-ink-muted sm:inline">{{ t(call.pushToTalk.value ? "web.talk.holdHint" : "web.talk.doneHint") }}</span>
 
         <label class="flex min-h-11 items-center gap-2 text-sm sm:ml-auto">
-          <input v-model="call.pushToTalk.value" type="checkbox" class="size-5 accent-primary" />
+          <input v-model="call.pushToTalk.value" type="checkbox" role="switch" class="switch" />
           {{ t("web.talk.pushToTalk") }}
         </label>
         <button type="button" class="btn-secondary" :disabled="call.phase.value === 'ending'" @click="call.end()">

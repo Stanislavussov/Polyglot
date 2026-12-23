@@ -8,7 +8,7 @@
 
     <!-- The deck never ends on its own, so what this visit achieved is said as it happens. -->
     <div role="status">
-      <p v-if="lastStageUp" class="mt-4 flex items-start gap-2 rounded-xl bg-primary-soft px-4 py-3 text-base font-semibold text-primary-soft-fg">
+      <p v-if="lastStageUp" class="mt-4 flex items-start gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-base font-semibold text-primary-soft-fg">
         <TrendingUp class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <span class="min-w-0 break-words">{{ t("web.review.stageUp", { word: lastStageUp.word, stage: t(`web.progress.stage.${lastStageUp.stage}`) }) }}</span>
       </p>
@@ -16,14 +16,14 @@
     </div>
     <MistakesDueBanner class="mt-4" />
 
-    <div v-if="removed" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-muted px-4 py-3 text-sm" role="status">
+    <div v-if="removed" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-muted px-4 py-3 text-sm" role="status">
       <span class="min-w-0 text-ink-muted">{{ t("web.dictionary.removed", { word: removed.word }) }}</span>
       <button type="button" class="btn-secondary" :disabled="busy" @click="undo">
         <Undo2 class="size-4" aria-hidden="true" />{{ t("web.dictionary.undo") }}
       </button>
     </div>
 
-    <div v-if="failed" role="alert" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+    <div v-if="failed" role="alert" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
       <span>{{ t("web.common.error") }}</span>
       <button type="button" class="btn-secondary" :disabled="busy" @click="retry">{{ t("web.common.retry") }}</button>
     </div>
@@ -70,7 +70,7 @@
                 align="end"
                 :side-offset="8"
                 :collision-padding="16"
-                class="z-30 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-line bg-surface p-2 shadow-xl [overflow-wrap:normal]"
+                class="z-30 w-80 max-w-[calc(100vw-2rem)] menu p-2 [overflow-wrap:normal]"
               >
                 <p class="px-3 pb-2 pt-2 text-sm font-semibold text-ink-muted">{{ t("web.review.frontSettings") }}</p>
                 <p v-if="!frontFields" class="px-3 py-2 text-sm text-ink-muted">{{ t("web.common.loading") }}</p>
@@ -85,7 +85,7 @@
                 >
                   <input
                     type="checkbox"
-                    class="size-5 shrink-0 accent-primary"
+                    class="size-5 shrink-0"
                     :checked="frontFields[field] && frontHas(field)"
                     :disabled="!frontHas(field)"
                     @change="setFrontField(field, ($event.target as HTMLInputElement).checked)"
@@ -104,7 +104,7 @@
         <p v-if="card.front.example" class="border-l-4 border-line pl-3 text-base font-medium">{{ card.front.example }}</p>
       </header>
 
-      <p v-if="notice" role="status" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
+      <p v-if="notice" role="status" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
 
       <template v-if="revealed">
         <!-- The answer comes first, so the learner checks themselves before rating. -->

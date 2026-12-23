@@ -1,6 +1,6 @@
 <template>
   <div v-if="failed" class="space-y-3">
-    <p role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <button type="button" class="btn-secondary" @click="emit('retry')">{{ t("web.common.retry") }}</button>
   </div>
 
@@ -29,7 +29,7 @@
     <div class="flex flex-wrap items-center gap-2">
       <button
         type="button"
-        :class="['btn-card', important && '!border-primary !bg-primary-soft !text-primary-soft-fg']"
+        :class="['btn-card', important && '!bg-primary !text-primary-fg']"
         :aria-pressed="important"
         :disabled="saving"
         @click="toggleImportant"
@@ -48,7 +48,7 @@
       </p>
     </div>
 
-    <div v-if="entry.sourceUsage" class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-base">
+    <div v-if="entry.sourceUsage" class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 text-base">
       <h3 class="section-label">{{ t("web.translate.aboutSource") }}</h3>
       <p v-if="entry.sourceUsage.headword" class="font-semibold">{{ entry.sourceUsage.headword }}</p>
       <p>{{ entry.sourceUsage.explanation }}</p>

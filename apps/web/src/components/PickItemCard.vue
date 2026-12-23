@@ -13,7 +13,7 @@
     </div>
     <WordHeadline as="h3" :text="item.word" :emoji="item.emoji" />
     <TranslationLines :lines="[{ lang: nativeLang, text: item.nativeTranslation }]" size="xl" />
-    <div v-if="item.note || examples.length > 0" class="space-y-2 rounded-xl bg-surface-muted px-4 py-3 text-sm">
+    <div v-if="item.note || examples.length > 0" class="space-y-2 rounded-2xl bg-surface-muted px-4 py-3 text-sm">
       <p v-if="item.note">{{ item.note }}</p>
       <ExampleList :examples="examples" />
     </div>

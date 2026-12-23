@@ -25,13 +25,18 @@ html {
     @apply mt-4 max-w-xl text-pretty text-base text-ink-muted sm:text-xl;
   }
 
-  /* Material 3 filled card: the highest container tone, no border, no elevation, the extra-large 28px corner. */
-  .m3-card {
-    @apply overflow-hidden rounded-[1.75rem] bg-surface-muted;
+  /* The glow and the thin ring behind the monster; the app itself keeps a plain page. */
+  .backdrop-blob {
+    @apply absolute rounded-full bg-primary opacity-[0.14] blur-3xl;
   }
 
+  .backdrop-ring {
+    @apply absolute rounded-full border-2 border-primary opacity-[0.15];
+  }
+
+  /* The app's pill at 56px: the radius stays half the height, so the corners tighten on press the same way. */
   .btn-large {
-    @apply min-h-14 px-7 text-base;
+    @apply min-h-14 rounded-[1.75rem] px-7 text-base;
   }
 
   .text-link {

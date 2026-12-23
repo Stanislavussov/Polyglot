@@ -6,7 +6,7 @@
         <TooltipContent
           side="right"
           :side-offset="10"
-          class="z-50 whitespace-nowrap rounded-xl bg-ink px-3 py-1.5 text-sm font-semibold text-surface shadow-soft"
+          class="z-50 whitespace-nowrap rounded bg-ink px-2 py-1 text-sm font-medium text-surface"
         >
           {{ text }}
         </TooltipContent>

@@ -3,14 +3,14 @@
        the tool row, which two side-by-side buttons already overflowed on a phone. -->
   <DropdownMenuRoot>
     <DropdownMenuTrigger
-      class="inline-flex h-11 shrink-0 items-center gap-1 rounded-xl border border-b-4 border-control-line bg-surface-muted shadow-edge pl-3 pr-2 text-ink transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-60"
+      class="btn-secondary h-11 shrink-0 !gap-1 !pl-3 !pr-2"
       :aria-label="`${t('web.composer.mode')}: ${t(active.label)}`"
       :title="t(active.label)"
       :disabled="disabled"
       @mousedown.prevent
     >
       <component :is="active.icon" class="size-5" aria-hidden="true" />
-      <ChevronDown class="size-4 text-ink-muted" aria-hidden="true" />
+      <ChevronDown class="size-4" aria-hidden="true" />
     </DropdownMenuTrigger>
     <DropdownMenuPortal>
       <DropdownMenuContent align="start" :side-offset="8" :collision-padding="16" :class="MENU" @close-auto-focus.prevent="emit('chosen')">

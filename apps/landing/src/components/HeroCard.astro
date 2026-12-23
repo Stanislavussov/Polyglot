@@ -54,7 +54,7 @@ const samples = [
     <span class="absolute -top-4 right-[14%] z-10 h-9 w-14 rounded-full bg-primary" aria-hidden="true"></span>
 
     <!-- Every sample sits in one grid cell, so the card keeps the tallest one's height and never jumps. -->
-    <div class="m3-card grid p-5 pt-9 sm:p-6 sm:pt-9" aria-live="polite">
+    <div class="card grid !p-5 !pt-9 sm:!p-6 sm:!pt-9" aria-live="polite">
       {
         samples.map((sample, index) => (
           <div class:list={["col-start-1 row-start-1 min-w-0 transition-opacity duration-300", index > 0 && "invisible opacity-0"]} data-sample>
@@ -69,7 +69,7 @@ const samples = [
             <p class="mt-1 text-base text-ink-muted">{sample.meaning}</p>
             <ul class="mt-4 space-y-1">
               {sample.translations.map((line) => (
-                <li class="rounded-md bg-surface px-4 py-3 first:rounded-t-2xl last:rounded-b-2xl">
+                <li class="rounded-md bg-surface-muted px-4 py-3 first:rounded-t-2xl last:rounded-b-2xl">
                   <span class="flex items-center gap-2 text-sm text-ink-muted">
                     <Flag country={line.country} />
                     {line.lang}
@@ -87,7 +87,7 @@ const samples = [
   <div class="mt-5 flex flex-wrap justify-center gap-2" role="group" aria-label="Show another word">
     {
       samples.map((sample, index) => (
-        <button type="button" class="btn-secondary !px-3 sm:!px-4 aria-pressed:border-primary aria-pressed:bg-primary-soft" aria-pressed={index === 0 ? "true" : "false"} data-pick>
+        <button type="button" class="filter-chip !px-3 sm:!px-4" aria-pressed={index === 0 ? "true" : "false"} data-pick>
           {sample.word}
         </button>
       ))

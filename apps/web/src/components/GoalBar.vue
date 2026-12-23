@@ -1,6 +1,6 @@
 <template>
   <div class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
-    <div :class="['flex items-center gap-2 rounded-xl bg-primary-soft py-1 pr-1 text-sm text-primary-soft-fg', href ? 'pl-4' : 'pl-1']">
+    <div :class="['flex items-center gap-2 rounded-2xl bg-primary-soft py-1 pr-1 text-sm text-primary-soft-fg', href ? 'pl-4' : 'pl-1']">
       <a v-if="href" :href="href" class="min-w-0 flex-1 truncate hover:underline" data-early-goal-text @click.prevent="emit('open')">{{ text }}</a>
       <!-- An offer is a real button, kept inside the bar's height (the -my-1) so it replaces the goal without a jump. -->
       <span v-else class="flex min-w-0 flex-1">
@@ -10,7 +10,7 @@
       </span>
       <button
         type="button"
-        class="-my-1.5 grid size-11 shrink-0 place-items-center rounded-lg hover:bg-surface"
+        class="-my-1.5 grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface"
         :aria-label="hideLabel ?? t('web.progress.barHide')"
         :title="hideLabel ?? t('web.progress.barHide')"
         @click="emit('hide')"

@@ -1,7 +1,7 @@
 <template>
   <section>
     <h1 class="page-title">{{ t("web.progress.title") }}</h1>
-    <p v-if="failed" role="alert" class="mt-6 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-if="failed" role="alert" class="mt-6 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <!-- The page's own shapes while it loads, so the cards do not jump in under a line of text. -->
     <div v-else-if="!data" class="mt-6 space-y-4" role="status" :aria-label="t('web.common.loading')">
       <div class="skeleton h-5 w-2/3 rounded" />
@@ -15,12 +15,12 @@
     <template v-else>
       <p class="mt-3 text-base text-ink-muted">{{ data.phrase }}</p>
 
-      <p v-if="data.recovery" role="status" class="mt-4 rounded-xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">{{ data.recovery }}</p>
+      <p v-if="data.recovery" role="status" class="mt-4 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">{{ data.recovery }}</p>
       <p
         v-for="gift in data.ladder?.rewards ?? []"
         :key="gift"
         role="status"
-        class="mt-4 flex items-center gap-3 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-fg"
+        class="mt-4 flex items-center gap-3 rounded-2xl bg-primary px-4 py-3 font-semibold text-primary-fg"
       >
         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <rect x="3" y="8" width="18" height="13" rx="2" /><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8Zm0 0c2-4 6-4 6-1.5S15 8 12 8Z" />
@@ -55,7 +55,7 @@
         <ol class="mt-4 grid grid-cols-4 gap-2">
           <li v-for="(band, index) in BANDS" :key="band" class="min-w-0">
             <span :class="['block h-2.5 rounded-full transition-colors', index <= bandIndex ? 'bg-primary' : 'bg-surface-muted']" />
-            <span :class="['mt-2 block truncate text-sm', index === bandIndex ? 'font-semibold text-ink' : 'text-ink-muted']">
+            <span :class="['mt-2 block hyphens-auto break-words text-sm', index === bandIndex ? 'font-semibold text-ink' : 'text-ink-muted']">
               {{ t(`web.progress.band.${band}`) }}
             </span>
           </li>

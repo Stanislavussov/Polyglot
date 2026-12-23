@@ -22,8 +22,8 @@ const MEDIA: Record<Hue, string> = {
 };
 ---
 
-<!-- Material 3's filled card: media edge to edge on top, then headline and supporting text; tone instead of border and shadow. -->
-<Tag class="m3-card flex min-w-0 flex-col">
+<!-- The app's card with media edge to edge on top, like the tiles on its Learn page. -->
+<Tag class="card flex min-w-0 flex-col overflow-hidden !p-0">
   <div class:list={["relative overflow-hidden", MEDIA[hue], mediaClass]}><slot /></div>
   <div class="p-6">
     <h3 class="font-display text-2xl font-bold tracking-tight">{title}</h3>

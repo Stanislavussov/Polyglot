@@ -44,7 +44,7 @@
           <PopoverRoot v-model:open="pickerOpen">
             <PopoverTrigger
               type="button"
-              class="grid size-12 shrink-0 place-items-center rounded-2xl border border-line bg-surface-muted text-2xl hover:border-ring"
+              class="grid size-12 shrink-0 place-items-center state-layer rounded-2xl bg-surface-muted text-2xl"
               :aria-label="t('web.dictionaries.icon')"
               :title="t('web.dictionaries.icon')"
             >
@@ -52,7 +52,7 @@
               <SmilePlus v-else class="size-5 text-ink-muted" aria-hidden="true" />
             </PopoverTrigger>
             <PopoverPortal>
-              <PopoverContent align="start" :side-offset="8" :collision-padding="16" class="z-[60] rounded-2xl border border-line bg-surface p-3 shadow-xl">
+              <PopoverContent align="start" :side-offset="8" :collision-padding="16" class="z-[60] menu p-3">
                 <EmojiPicker :model-value="icon" @update:model-value="pickIcon" />
               </PopoverContent>
             </PopoverPortal>

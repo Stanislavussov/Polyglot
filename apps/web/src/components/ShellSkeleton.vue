@@ -4,13 +4,13 @@
 
     <aside class="app-sidebar hidden shrink-0 flex-col overflow-hidden bg-sidebar md:flex md:h-screen" aria-hidden="true">
       <div class="flex h-16 items-center gap-2.5 whitespace-nowrap px-5 font-display text-xl font-extrabold tracking-tight text-sidebar-fg"><img src="/favicon.svg" alt="" class="size-8 rounded-lg" /> Polyglot Monster</div>
-      <div class="space-y-2 px-3 pt-2">
-        <div v-for="width in navWidths" :key="width" class="flex h-11 items-center gap-3 rounded-xl px-3">
+      <div class="space-y-1 px-3 py-4">
+        <div v-for="width in navWidths" :key="width" class="flex h-12 items-center gap-3 px-3">
           <div class="skeleton-dark size-5 rounded-md" />
           <div class="sb-label skeleton-dark h-3 rounded" :style="{ width }" />
         </div>
       </div>
-      <div class="mt-auto flex items-center gap-3 border-t border-sidebar-hover p-3">
+      <div class="mt-auto flex items-center gap-3 p-3">
         <div class="skeleton-dark size-9 rounded-full" />
         <div class="sb-label flex-1 space-y-1.5">
           <div class="skeleton-dark h-3 w-24 rounded" />
@@ -43,7 +43,7 @@
         </template>
         <div v-if="placeholder" class="mt-4 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] xl:items-start">
           <div class="xl:col-start-1 xl:row-start-1">
-            <div class="rounded-3xl border border-control-line bg-surface p-3 transition-colors focus-within:border-ring shadow-card">
+            <div class="composer">
               <label class="sr-only" :for="EARLY_INPUT_ID">{{ placeholder }}</label>
               <textarea
                 :id="EARLY_INPUT_ID"
@@ -56,7 +56,7 @@
               />
               <div class="flex items-center gap-2" aria-hidden="true">
                 <span class="grid size-11 place-items-center rounded-full text-ink-muted"><Mic class="size-5" /></span>
-                <span class="ml-auto grid size-11 place-items-center rounded-xl border border-b-4 border-primary-off bg-primary-off text-primary-fg"><ArrowUp class="size-5" /></span>
+                <span class="ml-auto grid size-11 place-items-center rounded-full bg-primary-off text-primary-fg"><ArrowUp class="size-5" /></span>
               </div>
             </div>
             <p class="relative mt-2 hidden px-3 text-sm md:block [@media(pointer:coarse)]:hidden" aria-hidden="true">&nbsp;<span class="skeleton absolute inset-y-1 left-3 w-64 max-w-full rounded" /></p>
@@ -75,9 +75,9 @@
     </main>
 
     <!-- The quick buttons of the loaded app, shape for shape. -->
-    <div class="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] pt-1 shadow-dock md:hidden" aria-hidden="true">
-      <div class="grid h-14 grid-cols-4 items-center gap-1 px-2">
-        <div v-for="n in 4" :key="n" class="mx-auto grid h-11 w-16 place-items-center"><div class="skeleton size-6 rounded-md" /></div>
+    <div class="fixed inset-x-0 bottom-0 z-40 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden" aria-hidden="true">
+      <div class="grid h-16 grid-cols-4 items-center gap-1 px-2">
+        <div v-for="n in 4" :key="n" class="flex flex-col items-center gap-1.5"><div class="skeleton h-7 w-12 rounded-full" /><div class="skeleton h-2.5 w-10 rounded" /></div>
       </div>
     </div>
   </div>

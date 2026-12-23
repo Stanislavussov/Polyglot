@@ -10,7 +10,7 @@
       <ul class="space-y-3">
         <li v-for="track in recording.tracks.value" :key="track" class="space-y-2">
           <VoiceWave :level="recording.level(track)" :processing="false" :label="recording.label(track)" />
-          <div v-if="recording.warnings.value[track]" role="alert" class="space-y-3 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+          <div v-if="recording.warnings.value[track]" role="alert" class="space-y-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
             <p class="flex items-start gap-3">
               <TriangleAlert class="size-5 shrink-0" aria-hidden="true" />
               <span class="min-w-0">{{ t(`web.lesson.warn.${track}.${recording.warnings.value[track]}`) }}</span>
@@ -22,11 +22,11 @@
         </li>
       </ul>
 
-      <p v-if="reshareFailed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.lesson.error.share_cancelled") }}</p>
-      <p v-if="recording.stoppedCode.value" role="alert" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+      <p v-if="reshareFailed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.lesson.error.share_cancelled") }}</p>
+      <p v-if="recording.stoppedCode.value" role="alert" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
         {{ t(recording.stoppedCode.value === "too_long" ? "web.lesson.tooLong" : "web.lesson.stopped") }}
       </p>
-      <p v-if="recording.lost.value > 0" role="status" class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t("web.lesson.lost") }}</p>
+      <p v-if="recording.lost.value > 0" role="status" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t("web.lesson.lost") }}</p>
 
       <div class="flex flex-wrap items-center gap-3">
         <button v-if="phase === 'recording'" type="button" class="btn-primary" @click="recording.end()">

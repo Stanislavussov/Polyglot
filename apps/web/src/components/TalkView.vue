@@ -4,7 +4,7 @@
     <h1 class="page-title">{{ t("web.talk.title") }}</h1>
 
     <p v-if="locked" class="card text-ink-muted">{{ t("web.talk.locked") }}</p>
-    <p v-else-if="loadFailed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-else-if="loadFailed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <div v-else-if="!history" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
 
     <TalkCall
@@ -26,7 +26,7 @@
     </template>
 
     <template v-else>
-      <p v-if="noticeText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ noticeText }}</p>
+      <p v-if="noticeText" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ noticeText }}</p>
 
       <form class="card space-y-5" @submit.prevent="begin">
         <div v-if="langOptions.length > 1">
@@ -53,7 +53,7 @@
           <li v-for="item in history.items" :key="item.id">
             <button
               type="button"
-              class="card flex w-full min-w-0 items-center gap-3 !p-4 text-left hover:shadow-lg"
+              class="card flex w-full min-w-0 items-center gap-3 !p-4 text-left state-layer"
               :disabled="opening === item.id"
               @click="open(item.id)"
             >
@@ -114,7 +114,7 @@
           <p v-if="voiceNotice" role="alert" class="text-sm text-danger">{{ t("web.talk.voiceUnavailable") }}</p>
         </fieldset>
         <label class="flex min-h-11 items-center gap-3">
-          <input v-model="liveMistakes" type="checkbox" class="size-5 shrink-0 accent-primary" />
+          <input v-model="liveMistakes" type="checkbox" role="switch" class="switch" />
           <span class="min-w-0 text-base">{{ t("web.talk.showMistakes") }}</span>
         </label>
       </div>

@@ -30,13 +30,13 @@
             :key="language.code"
             class="choice"
           >
-            <input v-model="learningLangs" type="checkbox" class="size-5 shrink-0 accent-primary" :value="language.code" />
+            <input v-model="learningLangs" type="checkbox" class="size-5 shrink-0" :value="language.code" />
             <LangFlag :code="language.code" />{{ language.name }}
           </label>
         </div>
       </fieldset>
 
-      <p v-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failed }}</p>
+      <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failed }}</p>
       <div class="flex items-center gap-3">
         <button type="submit" class="btn-primary" :disabled="saving || learningLangs.length === 0">{{ t("web.common.save") }}</button>
         <span v-if="saved" role="status" class="text-sm text-primary-soft-fg">{{ t("web.common.saved") }}</span>

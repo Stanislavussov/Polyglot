@@ -9,7 +9,7 @@
   "scope": "/",
   "display": "standalone",
   "background_color": "#eceeef",
-  "theme_color": "#e4e6e8",
+  "theme_color": "#eceeef",
   "categories": ["education", "productivity"],
   "launch_handler": { "client_mode": ["focus-existing", "auto"] },
   "icons": [

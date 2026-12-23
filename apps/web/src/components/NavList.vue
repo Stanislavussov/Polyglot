@@ -7,19 +7,12 @@
       :aria-current="active(item.page) ? 'page' : undefined"
       @click="onClick($event, item.page)"
       :class="[
-        'group flex min-h-11 items-center gap-3 rounded-full py-1.5 pl-1.5 pr-4 text-sm font-semibold transition-colors',
-        active(item.page) ? 'bg-sidebar-active text-sidebar-fg' : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg',
+        'flex min-h-12 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors',
+        active(item.page) ? HUE_SOFT[item.hue] : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg',
       ]"
     >
-      <span
-        :class="[
-          'grid size-8 shrink-0 place-items-center rounded-full transition-colors',
-          item.page === page ? HUE_SOLID[item.hue] : HUE_SOFT[item.hue],
-        ]"
-      >
-        <component :is="item.icon" class="size-[18px]" aria-hidden="true" />
-      </span>
-      <span class="sb-label truncate whitespace-nowrap">{{ t(item.label) }}</span>
+      <component :is="item.icon" :class="['mx-px size-[22px] shrink-0', HUE_ICON[item.hue]]" aria-hidden="true" />
+      <span :class="['sb-label truncate whitespace-nowrap', active(item.page) && 'text-sidebar-fg']">{{ t(item.label) }}</span>
     </a>
     </SidebarTip>
   </nav>
@@ -28,7 +21,7 @@
 <script setup lang="ts">
 import { BookOpen, Gem, GraduationCap, Languages, Settings, Sparkles, TrendingUp } from "lucide-vue-next";
 import { computed } from "vue";
-import { HUE_SOFT, HUE_SOLID } from "../lib/hues";
+import { HUE_ICON, HUE_SOFT } from "../lib/hues";
 import { t } from "../lib/i18n";
 import SidebarTip from "./SidebarTip.vue";
 import { me } from "../lib/me-store";

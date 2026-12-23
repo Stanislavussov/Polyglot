@@ -22,7 +22,7 @@
     </form>
 
     <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
-    <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
+    <p v-else-if="errorKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
 
     <article v-if="pending" class="card space-y-3">
       <h2 class="text-xl font-semibold">{{ pending.article.title }}</h2>
@@ -49,7 +49,7 @@
       </h2>
       <p v-if="open.phrases.length === 0" class="text-base">{{ t("web.learn.articles.noPhrases") }}</p>
       <ul class="space-y-2">
-        <li v-for="phrase in open.phrases" :key="phrase.id" class="flex items-start justify-between gap-3 rounded-xl bg-surface-muted px-4 py-3">
+        <li v-for="phrase in open.phrases" :key="phrase.id" class="flex items-start justify-between gap-3 rounded-2xl bg-surface-muted px-4 py-3">
           <div class="min-w-0 space-y-1">
             <p class="text-base font-semibold">
               {{ phrase.emoji }} {{ phrase.phrase }}

@@ -2,7 +2,7 @@
   <SelectRoot :model-value="modelValue" :disabled="disabled" @update:model-value="onPick">
     <SelectTrigger
       :id="id"
-      class="field flex items-center justify-between gap-3 text-left focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-ring data-[placeholder]:text-ink-muted data-[disabled]:opacity-60"
+      class="field flex items-center justify-between gap-3 text-left data-[placeholder]:text-ink-muted data-[disabled]:opacity-60"
     >
       <span class="flex min-w-0 items-center gap-2.5">
         <LangFlag v-if="selected?.lang" :code="selected.lang" />
@@ -15,18 +15,18 @@
         position="popper"
         :side-offset="6"
         :collision-padding="16"
-        class="select-content z-50 max-h-[min(22rem,var(--reka-select-content-available-height))] w-[var(--reka-select-trigger-width)] overflow-hidden rounded-2xl border border-line bg-surface p-1.5 shadow-xl"
+        class="select-content z-50 max-h-[min(22rem,var(--reka-select-content-available-height))] w-[var(--reka-select-trigger-width)] overflow-hidden menu p-1"
       >
         <SelectViewport>
           <SelectItem
             v-for="option in options"
             :key="String(option.value)"
             :value="option.value"
-            class="flex min-h-11 cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 text-base outline-none data-[highlighted]:bg-surface-muted data-[state=checked]:font-semibold"
+            class="menu-item !text-base data-[state=checked]:bg-primary-soft data-[state=checked]:text-primary-soft-fg"
           >
             <LangFlag v-if="option.lang" :code="option.lang" />
             <SelectItemText class="min-w-0 flex-1 truncate">{{ option.label }}</SelectItemText>
-            <SelectItemIndicator><Check class="size-4 text-primary" aria-hidden="true" /></SelectItemIndicator>
+            <SelectItemIndicator><Check class="size-4" aria-hidden="true" /></SelectItemIndicator>
           </SelectItem>
         </SelectViewport>
       </SelectContent>

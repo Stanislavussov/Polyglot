@@ -1,11 +1,11 @@
 ---
 import { MessageSquareQuote, MonitorPlay, Newspaper, WandSparkles } from "lucide-vue-next";
 import MonsterThinking from "../../../web/src/components/MonsterThinking.vue";
+import ShapeIcon from "../../../web/src/components/ShapeIcon.vue";
 import BigMonster from "../components/BigMonster.astro";
 import Card from "../components/Card.astro";
 import Flag from "../components/Flag.astro";
 import HeroCard from "../components/HeroCard.astro";
-import ShapeIcon from "../components/ShapeIcon.astro";
 import SignInWith from "../components/SignInWith.astro";
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { SITE_URL, TELEGRAM_URL, WEB_APP_URL } from "../links";
@@ -122,7 +122,7 @@ const structuredData = JSON.stringify({
       {
         sources.map((source) => (
           <Card as="li" hue={source.hue} title={source.title} text={source.text} mediaClass="grid h-44 place-items-center">
-            <ShapeIcon hue={source.hue} lobes={source.lobes}><source.icon class="size-11" aria-hidden="true" /></ShapeIcon>
+            <ShapeIcon hue={source.hue} lobes={source.lobes} class="size-28"><source.icon class="size-11" aria-hidden="true" /></ShapeIcon>
           </Card>
         ))
       }
@@ -139,7 +139,7 @@ const structuredData = JSON.stringify({
     <ul class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
       {
         languages.map((language) => (
-          <li class="m3-card min-w-0 !rounded-2xl p-4 sm:p-5">
+          <li class="card min-w-0 !rounded-2xl sm:!p-5">
             <span class="flex items-center gap-2 text-sm text-ink-muted"><Flag country={language.country} /><span lang={language.code}>{language.native}</span></span>
             <span class="mt-2 block font-display text-xl font-extrabold tracking-tight sm:text-3xl" lang={language.code}>{language.monster}</span>
           </li>
