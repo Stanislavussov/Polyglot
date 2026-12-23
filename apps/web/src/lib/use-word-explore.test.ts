@@ -121,6 +121,15 @@ describe("etymology", () => {
     expect(api.etymology).not.toHaveBeenCalled();
     expect(explore.notice.value.lockedHint).toBe(true);
   });
+
+  it("says its notice beside the etymology, and the mentor's in the panel", async () => {
+    const locked = card({ features: { clarification: true, mentor: false, etymology: false } });
+    const explore = useWordExplore(() => ({ kind: "card", card: locked }));
+    await explore.loadEtymology();
+    expect(explore.noticeAt.value).toBe("etymology");
+    explore.open("mentor");
+    expect(explore.noticeAt.value).toBe("panel");
+  });
 });
 
 describe("mentor", () => {

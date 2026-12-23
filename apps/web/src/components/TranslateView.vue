@@ -277,10 +277,16 @@
               :key="resultSeq"
               :meaning="card?.nativeMeaning ?? null"
               :usage="card?.sourceUsage ?? null"
-             
               stream
               :pending="waiting"
             />
+            <!-- The word's history belongs with its meaning, not under the translations. Its place is held from the first
+                 frame, and glides shut for a word in the learner's own language, which has none. -->
+            <Transition name="collapse">
+              <div v-if="etymologyShown" class="collapse-box !mt-0">
+                <div><WordEtymology :explore="explore" :pending="waiting" /></div>
+              </div>
+            </Transition>
           </header>
 
           <!-- Every translation in one place: the word in each of the learner's languages with its synonyms, the answer
@@ -378,9 +384,10 @@ import type { AudioAccess, Clarification, ClarificationOption, Dictionary, Trans
 import type { BarAction } from "../lib/action-bar";
 import { withoutHiddenFields } from "../lib/card-template";
 import { useCardTemplate } from "../lib/use-card-template";
-import { useWordExplore } from "../lib/use-word-explore";
+import { etymologyEligible, useWordExplore } from "../lib/use-word-explore";
 import type { SaveState } from "../lib/save-button";
 import WordExploreMenu from "./WordExploreMenu.vue";
+import WordEtymology from "./WordEtymology.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";
 import CardTemplateSheet from "./CardTemplateSheet.vue";
 import CardSensesSheet from "./CardSensesSheet.vue";
@@ -467,6 +474,11 @@ watch(waiting, (now) => {
   if (now) mood.value = pickMood(Math.random());
 });
 const sentenceLike = computed(() => card.value?.sentence ?? looksLikeSentence(asked.value));
+const etymologyShown = computed(() => {
+  if (!waiting.value) return explore.eligible.value;
+  if (sentenceLike.value) return false;
+  return !card.value || etymologyEligible(card.value.inputType ?? "word", card.value.sourceLang, settings.value?.nativeLang);
+});
 const sensesOpen = ref(false);
 // First in the card's menu: a wrong meaning is the first thing to fix, and the model already offered the others.
 const sensesAction = computed<BarAction | null>(() =>

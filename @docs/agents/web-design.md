@@ -175,14 +175,16 @@ Sizes and tones live in `apps/web/src/lib/word-card.ts` and map only onto the ty
 flags stay in one column. Every language label on a card — the word's own and each translation
 section — is `LangBadge` (flag and name, no frame, 36px tall to line up with the buttons).
 What a card offers beyond the word (etymology, the mentor, clarify) is `useWordExplore` with
-`WordExploreMenu` and `WordExplorePanel`, on every card.
+`WordExploreMenu`, `WordEtymology` and `WordExplorePanel`, on every card. Etymology sits with the word's own meaning,
+above the other languages. Everything that expands on a card is a `CardFold` (`ShowMore` is one): chevron, then a blue
+label; never a `<details>` styled in place.
 
 ```vue
 <WordCard as="li">
   <div class="flex items-center gap-2"><LangBadge :code="item.sourceLang" /><SpeakButton … /></div>
   <WordHeadline :text="item.original" :emoji="item.emoji" size="md" />
   <template #aside><WordExploreMenu :explore="explore" /></template>
-  <template #body><TranslationLines :lines="translations" /><WordExplorePanel :explore="explore" /></template>
+  <template #body><TranslationLines :lines="translations" /><WordEtymology :explore="explore" /><WordExplorePanel :explore="explore" /></template>
   <template #footer>…buttons…</template>
 </WordCard>
 ```

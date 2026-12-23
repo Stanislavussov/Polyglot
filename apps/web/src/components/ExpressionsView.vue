@@ -20,6 +20,7 @@
           <component :is="source.icon" class="size-4 shrink-0" aria-hidden="true" />{{ source.title }}
         </p>
         <p class="border-l-4 border-line pl-3 text-base font-medium">{{ expression.example }}</p>
+        <WordEtymology :explore="explore" />
         <WordExplorePanel :explore="explore" />
       </template>
       <template #footer>
@@ -51,6 +52,7 @@ import WordCard from "./word/WordCard.vue";
 import LangBadge from "./LangBadge.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 import WordExploreMenu from "./WordExploreMenu.vue";
+import WordEtymology from "./WordEtymology.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";
 
 const SOURCE_ICONS: Record<string, Component> = {

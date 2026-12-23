@@ -55,6 +55,8 @@
       <ExampleList :examples="entry.sourceUsage.examples" />
     </div>
 
+    <WordEtymology :explore="explore" />
+
     <EntryLangSection
       v-for="detail in split.others"
       :key="detail.lang"
@@ -82,6 +84,7 @@ import { useWordExplore } from "../lib/use-word-explore";
 import { headlineSizeFor } from "../lib/word-card";
 import EntryLangSection from "./EntryLangSection.vue";
 import WordExploreMenu from "./WordExploreMenu.vue";
+import WordEtymology from "./WordEtymology.vue";
 import WordExplorePanel from "./WordExplorePanel.vue";
 import ExampleList from "./ExampleList.vue";
 
