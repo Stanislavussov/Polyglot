@@ -136,6 +136,20 @@ describe("checkMentorDailyQuota", () => {
     expect(await checkMentorDailyQuota(ports(30, plus).ports, user)).toEqual({ ok: false, limit: 30 });
   });
 
+  it("gives a mentor opened personally on a plan without one the smallest allowance on sale", async () => {
+    const noMentor: PlanLimitConfig = { ...free, mentorDailyLimit: 0 };
+    const withCatalog = (turns: number) => {
+      const { ports: p } = ports(turns, noMentor);
+      return {
+        ...p,
+        settings: settingsWith(p.settings.getPlanLimit, vi.fn().mockResolvedValue([noMentor, plus, pro])),
+      };
+    };
+    const onFree = { ...user, subscriptionPlan: "free" as const };
+    expect(await checkMentorDailyQuota(withCatalog(29), onFree)).toEqual({ ok: true });
+    expect(await checkMentorDailyQuota(withCatalog(30), onFree)).toEqual({ ok: false, limit: 30 });
+  });
+
   it("never caps a plan without a mentor limit, nor an internal role", async () => {
     expect(await checkMentorDailyQuota(ports(999, free).ports, user)).toEqual({ ok: true });
     expect(await checkMentorDailyQuota(ports(999, plus).ports, { ...user, audienceGroup: "tester" })).toEqual({

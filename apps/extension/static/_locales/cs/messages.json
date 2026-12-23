@@ -87,5 +87,64 @@
   },
   "errSpeech": {
     "message": "Slovo se nepodařilo přehrát. Zkuste to znovu."
+  },
+  "sectionTranslation": {
+    "message": "Překlad"
+  },
+  "sectionMeaning": {
+    "message": "Význam"
+  },
+  "sectionAbout": {
+    "message": "Co to je?"
+  },
+  "sectionEtymology": {
+    "message": "Etymologie"
+  },
+  "sectionSynonyms": {
+    "message": "Synonyma"
+  },
+  "sectionExamples": {
+    "message": "Příklady"
+  },
+  "sectionUsage": {
+    "message": "Jak se používá"
+  },
+  "cardSettings": {
+    "message": "Nastavit kartičku"
+  },
+  "sectionLoading": {
+    "message": "Hledám…"
+  },
+  "errSectionLocked": {
+    "message": "Tohle je součástí tarifů Plus a Pro."
+  },
+  "errNoDetail": {
+    "message": "K tomuto slovu se nic nenašlo."
+  },
+  "more": {
+    "message": "Další"
+  },
+  "history": {
+    "message": "Historie"
+  },
+  "historyClear": {
+    "message": "Vymazat historii"
+  },
+  "historyKeep": {
+    "message": "Ukládat i do mého účtu"
+  },
+  "historyKeepHint": {
+    "message": "Nová slova se s větou a adresou stránky uloží i do vašeho účtu Polyglot. Slova z anonymních oken se neukládají nikdy. Co smažete tady, smaže se i tam."
+  },
+  "historyOpen": {
+    "message": "Zobrazit v účtu"
+  },
+  "historyRemove": {
+    "message": "Odebrat „$TEXT$“ z historie",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
   }
 }

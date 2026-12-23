@@ -87,5 +87,64 @@
   },
   "errSpeech": {
     "message": "No se pudo reproducir la palabra. Inténtalo de nuevo."
+  },
+  "sectionTranslation": {
+    "message": "Traducción"
+  },
+  "sectionMeaning": {
+    "message": "Significado"
+  },
+  "sectionAbout": {
+    "message": "¿Qué es?"
+  },
+  "sectionEtymology": {
+    "message": "Etimología"
+  },
+  "sectionSynonyms": {
+    "message": "Sinónimos"
+  },
+  "sectionExamples": {
+    "message": "Ejemplos"
+  },
+  "sectionUsage": {
+    "message": "Cómo se usa"
+  },
+  "cardSettings": {
+    "message": "Configurar la tarjeta"
+  },
+  "sectionLoading": {
+    "message": "Buscando…"
+  },
+  "errSectionLocked": {
+    "message": "Esto está incluido en los planes Plus y Pro."
+  },
+  "errNoDetail": {
+    "message": "No se encontró nada sobre esta palabra."
+  },
+  "more": {
+    "message": "Más"
+  },
+  "history": {
+    "message": "Historial"
+  },
+  "historyClear": {
+    "message": "Borrar historial"
+  },
+  "historyKeep": {
+    "message": "Guardar también en mi cuenta"
+  },
+  "historyKeepHint": {
+    "message": "Las palabras nuevas, con su frase y la dirección de la página, se guardarán también en tu cuenta de Polyglot. Las de ventanas privadas no se guardan nunca. Si borras una aquí, se borra también allí."
+  },
+  "historyOpen": {
+    "message": "Ver en mi cuenta"
+  },
+  "historyRemove": {
+    "message": "Quitar «$TEXT$» del historial",
+    "placeholders": {
+      "text": {
+        "content": "$1"
+      }
+    }
   }
 }

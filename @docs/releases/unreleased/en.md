@@ -225,5 +225,6 @@
 - Opened our website from a Telegram chat? You can now sign in with two taps in the bot, with no phone number to type.
 - Translation cards are tidier: the puzzling "literal" tag is gone, and an idiom with no word-for-word match now says "Similar expression".
 - “Word snake” got better: it fits on your phone screen, you can choose the language and clear the letters with one tap, and there are new words to play even with a small dictionary. Tap a word you built to hear it, see its translation and save it.
+- Got a promo code or a promo link? Open it on our website or in the bot and the gift is yours: features like word origins open up for a while, even on the free plan.
 - After you sign in through the bot, the website opens the very page your link pointed to.
 - On the website, a word card now opens its extras from neat, clearly named rows: “About this word”, “Etymology” and “Details”.

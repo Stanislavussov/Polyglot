@@ -155,7 +155,17 @@ Behavioral invariants, not API surface — read source for signatures.
   learner's dictionary, then the cache shared by all learners (`quick_translations`, no user in it,
   pruned after 90 days), and only then one small AI call. Save is the normal `runTranslation` with
   channel `extension`, so it counts as one normal translation.
-- AI answers have their own daily allowance per plan: the `quick_lookup` row of `system_settings`,
+- The card is made of sections (`lookup-sections.ts`): translation, meaning, about, etymology, synonyms,
+  examples, usage. Each is `auto`, `tap` or `off`, in the learner's own order, stored in
+  `user_lookup_sections` and edited on `/extension/`. A section other than the translation is one request
+  (`runQuickDetail`), cached for all learners in `quick_details`. A new section comes last and off for
+  people with a saved layout. A section behind a plan is listed in `SECTION_FEATURES`.
+- "About" asks the encyclopedia port first (`packages/adapters/wikipedia`). With a sentence the AI says which
+  article is meant and Wikipedia confirms it exists: never show a title or a link the AI only named.
+- The sentence around the word goes with a lookup, a section and a save. The shared tables keep only its hash
+  (`context_key`): never store the sentence there, other learners read those rows. A sentence is never
+  taken from a field someone types in (`apps/extension/src/lib/context.ts`).
+- AI answers, sections included, have their own daily allowance per plan: the `quick_lookup` row of `system_settings`,
   default in `quick-lookup-config.ts`. It never touches the normal translation limit.
 - Routes under `/api/ext/` accept only the extension's bearer token and answer any origin; every
   other route accepts only the session cookie. Never let one open the other's routes: the open CORS
@@ -166,6 +176,8 @@ Behavioral invariants, not API surface — read source for signatures.
 - The token stays in the background script. The card on a page asks by message and never holds it.
 - Save answers "Saved" at once. The word waits in `save-queue.ts` (extension storage, retried every
   minute for an hour) and a refusal shows on the toolbar icon: never say "Saved" without the queue.
+- The history of looked-up words (`apps/extension/src/lib/history.ts`) holds page addresses, so it stays in the
+  extension's storage: never send an address to the server, and record nothing from a private window.
 - The speaker beside a word follows the plan's `pronunciation` feature. A lookup signs a token per word it
   showed; `/api/ext/speak` speaks only from such a token, never client text.
 - Permissions stay at `activeTab, alarms, contextMenus, scripting, storage`: no build reads a page the

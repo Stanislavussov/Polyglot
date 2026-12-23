@@ -79,8 +79,8 @@ describe("runTelemetryRetention", () => {
     const after = Date.now();
 
     // One delete + one lt predicate per telemetry table (13 tables).
-    expect(mockDb.delete).toHaveBeenCalledTimes(14);
-    expect(ltCalls).toHaveLength(14);
+    expect(mockDb.delete).toHaveBeenCalledTimes(15);
+    expect(ltCalls).toHaveLength(15);
 
     // Every timestamp cutoff is exactly `now - 90d`; the compact daily counter
     // uses the same instant rendered as a UTC "YYYY-MM-DD" day string.
@@ -157,7 +157,7 @@ describe("runTelemetryRetention", () => {
     // [0] dictionary_lookup_logs [1] translation_requests [2] translation_request_timings
     // [3] ai_request_latencies [4] language_detection_events [5] notification_history
     // [6] word_review_log [7] momentum_events [8] bot_sessions [9] user_daily_request_counts [10] mentor_messages
-    // [11] product_events [12] notification_deliveries [13] quick_translations
+    // [11] product_events [12] notification_deliveries [13] quick_translations [14] quick_details
     rowsPerDelete = [
       [{ id: 1 }, { id: 2 }], // dictionary_lookup_logs → 2
       [{ id: 3 }], // translation_requests → 1
@@ -173,6 +173,7 @@ describe("runTelemetryRetention", () => {
       [{ id: 10 }, { id: 11 }, { id: 12 }], // product_events → 3
       [{ id: 13 }, { id: 14 }], // notification_deliveries → 2
       [{ id: 15 }], // quick_translations → 1
+      [{ id: 16 }, { id: 17 }], // quick_details → 2
     ];
 
     const result = await runTelemetryRetention();
@@ -192,6 +193,7 @@ describe("runTelemetryRetention", () => {
       product_events: 3,
       notification_deliveries: 2,
       quick_translations: 1,
+      quick_details: 2,
     });
   });
 

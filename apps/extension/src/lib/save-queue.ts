@@ -8,6 +8,8 @@ import type { Failure, Result } from "./messages.js";
 export interface PendingWord {
   text: string;
   sourceLang: string;
+  /** The sentence it was read in, so the saved card is about the same meaning. */
+  context?: string;
 }
 interface QueuedWord extends PendingWord {
   attempts: number;
@@ -45,7 +47,11 @@ export function createSaveQueue(store: QueueStore, send: (word: PendingWord) => 
     for (;;) {
       const [word] = (await store.read()).queue;
       if (!word) return;
-      const result = await send({ text: word.text, sourceLang: word.sourceLang });
+      const result = await send({
+        text: word.text,
+        sourceLang: word.sourceLang,
+        ...(word.context ? { context: word.context } : {}),
+      });
       if (!result.ok && result.error === "disconnected") return;
       const tryLater = !result.ok && result.error === "errGeneral" && word.attempts + 1 < MAX_ATTEMPTS;
       await update((state) => {

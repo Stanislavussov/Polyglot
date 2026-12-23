@@ -6,7 +6,37 @@ export interface Me {
   interfaceLang: string;
   /** What the shell may offer this learner. `talk`: live conversation and "My mistakes" (testers only while tested). */
   features: { progress: boolean; talk: boolean };
+  /** Personal access about to end, for someone the bot could not tell; null once closed. */
+  accessEnding: AccessEnding | null;
 }
+
+export interface AccessEnding {
+  features: string[];
+  uses: number;
+  expiresAt: string;
+  planLabel: string | null;
+}
+
+/** Words looked up in the extension, kept in the account by choice. Newest first. */
+export interface ExtensionHistoryPage {
+  items: {
+    id: number;
+    text: string;
+    translation: string | null;
+    context: string | null;
+    url: string | null;
+    title: string | null;
+    lookedUpAt: string;
+  }[];
+  more: boolean;
+}
+
+/** What a promo code would do, or did, for this learner. */
+export type PromoAnswer =
+  | { status: "open"; features: string[]; days: number | null }
+  | { status: "granted" | "already"; features: string[]; expiresAt: string | null }
+  | { status: "included"; features: string[] }
+  | { status: "unknown" | "expired" | "used_up" };
 
 export interface Language {
   code: string;
@@ -95,6 +125,8 @@ export interface PlanInfo {
     periodEnd: string | null;
     trial: boolean;
   };
+  /** Opened for this learner on top of the plan. */
+  personal: { features: string[]; expiresAt: string | null }[];
   plans: PlanOffer[];
   /** The site sells by card; false = buying happens in the bot via `upgradeUrl`. */
   checkout: boolean;
@@ -330,6 +362,7 @@ export type PageName =
   | "plan"
   | "ask"
   | "extension"
+  | "promo"
   | LearnPageName;
 
 /** A browser whose extension may translate and save for this learner. */
@@ -338,6 +371,15 @@ export interface ExtensionConnection {
   browser: string;
   createdAt: string;
   lastUsedAt: string;
+}
+
+export type LookupSectionMode = "auto" | "tap" | "off";
+
+/** The extension's card as the learner arranged it: every section once, in their order. */
+export interface LookupSections {
+  sections: { id: string; mode: LookupSectionMode }[];
+  /** Sections their plan does not include. */
+  locked: string[];
 }
 
 export type Progress =

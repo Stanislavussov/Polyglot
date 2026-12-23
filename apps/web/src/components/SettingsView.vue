@@ -50,7 +50,9 @@
       <InstallApp />
       <NotificationSettings />
       <SignInMethods />
-      <ExtensionConnections />
+      <ExtensionConnections>
+        <a href="/extension/" class="btn-secondary">{{ t("web.lookup.customize") }}</a>
+      </ExtensionConnections>
       <TemplateEditor />
       <ReportIssue />
     </template>

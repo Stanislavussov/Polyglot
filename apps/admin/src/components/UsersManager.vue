@@ -60,6 +60,9 @@
               >
                 Notifications
               </a>
+              <AppButton variant="link" class="mr-2" @click="accessUser = user">
+                Access
+              </AppButton>
               <AppButton variant="link" @click="openPlan(user)">
                 Change Plan
               </AppButton>
@@ -108,6 +111,8 @@
           </div>
         </form>
     </AppModal>
+
+    <UserAccessModal v-if="accessUser" :user-id="accessUser.id" :user-label="userLabel(accessUser)" @close="accessUser = null" />
   </div>
 </template>
 
@@ -119,6 +124,7 @@ import AlertMessage from "./ui/AlertMessage.vue";
 import AppButton from "./ui/AppButton.vue";
 import AppModal from "./ui/AppModal.vue";
 import SelectField from "./ui/SelectField.vue";
+import UserAccessModal from "./UserAccessModal.vue";
 
 const list = ref<User[]>([]);
 const total = ref(0);
@@ -127,6 +133,7 @@ const search = ref("");
 const loading = ref(false);
 const error = ref("");
 const planUser = ref<User | null>(null);
+const accessUser = ref<User | null>(null);
 const selectedPlan = ref("");
 const planError = ref("");
 const plans = ref<PlanLimitConfig[]>([]);
