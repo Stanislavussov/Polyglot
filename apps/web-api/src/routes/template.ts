@@ -1,4 +1,10 @@
-import { applyTemplateFields, resolveTemplate, TEMPLATE_PREVIEW_OUTPUT, type TemplateFields } from "@polyglot/core";
+import {
+  applyTemplateFields,
+  isSupported,
+  resolveTemplate,
+  type TemplateFields,
+  templatePreviewOutput,
+} from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
@@ -40,7 +46,8 @@ export function templateRoutes(app: FastifyInstance, services: WebServices): voi
   app.post("/api/template/preview", async (request, reply) => {
     const parsed = bodySchema.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ code: "invalid_template" });
-    const output = applyTemplateFields(TEMPLATE_PREVIEW_OUTPUT, parsed.data.fields);
+    const lang = (await services.userRepository.getSettings(request.learner.id))?.interfaceLang ?? "en";
+    const output = applyTemplateFields(templatePreviewOutput(isSupported(lang) ? lang : "en"), parsed.data.fields);
     return toTranslateResult(output, Object.keys(output.translations), null, false);
   });
 }

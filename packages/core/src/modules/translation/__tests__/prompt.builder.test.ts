@@ -357,7 +357,7 @@ describe("buildTranslationPrompt", () => {
     expect(prompt).toContain("the native-language translation must be the direct word in the user's native language");
   });
 
-  it("instructs AI to keep the native target block minimal (text + synonyms only)", () => {
+  it("instructs AI to leave examples and usage notes out of the native target block", () => {
     const prompt = buildTranslationPrompt({
       text: "kudlanka",
       sourceLang: "cs",
@@ -367,7 +367,23 @@ describe("buildTranslationPrompt", () => {
     });
 
     expect(prompt).toContain("For the native-language target block (ru) ONLY");
-    expect(prompt).toContain('OMIT "examples", "alternatives", "usageNote", and "connotationWarning"');
+    expect(prompt).toContain('OMIT "examples" and "usageNote" for the native target block');
+    expect(prompt).toContain('"alternatives", "expressionType" and "equivalentNote", "connotationWarning"');
+    expect(prompt).toContain('EXCEPTION for the "ru" block');
+  });
+
+  it("asks the native target block only for the sections the template turns on", () => {
+    const prompt = buildTranslationPrompt({
+      text: "kudlanka",
+      sourceLang: "cs",
+      targetLangs: ["ru"],
+      nativeLang: "ru",
+      inputType: "word",
+      outputConfig: { includeAlternatives: false, includeEquivalentNote: false, includeConnotationWarning: false },
+    });
+
+    expect(prompt).toContain('(the direct native translation word), "synonyms" (2-3 native synonyms). OMIT');
+    expect(prompt).not.toContain('EXCEPTION for the "ru" block');
   });
 
   it("does not emit the minimal-native-target rule when source is the native language", () => {

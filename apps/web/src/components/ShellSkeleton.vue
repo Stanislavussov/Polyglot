@@ -68,7 +68,7 @@
             <span class="skeleton h-8 w-56 rounded" />
           </div>
         </div>
-        <div v-else class="card mt-6"><MonsterLoader /></div>
+        <div v-else class="card mt-6" :class="{ 'max-w-4xl': narrow }"><MonsterLoader /></div>
       </div>
     </main>
 
@@ -91,7 +91,8 @@ import MonsterLoader from "./MonsterLoader.vue";
 // Rendered as static HTML by Astro before the app's JS loads, so it cannot rely on the
 // loaded interface language: the caller passes the label in.
 // `placeholder` turns the page's body into a usable input (the translate page).
-const props = defineProps<{ label: string; placeholder?: string }>();
+// `narrow`: the review page's width, so the card does not shrink when the app takes over.
+const props = defineProps<{ label: string; placeholder?: string; narrow?: boolean }>();
 
 // Astro renders this on the server, where there is no storage: the inline script fills it there.
 const title = typeof window === "undefined" ? "" : rememberedTitle();

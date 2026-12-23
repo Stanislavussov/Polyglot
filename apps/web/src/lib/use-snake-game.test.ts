@@ -10,7 +10,8 @@
  * 6. No playable word is an answer of its own, not an error.
  * 7. A finished or skipped word the learner opened waits for them; a chosen language is asked for now and on later days.
  * 8. A ready-made word is not graded; saved from the game, it becomes a dictionary word that can be removed and put back.
- * 9. The hint's message goes away together with the hint.
+ * 9. Finished words are kept, the latest first and each once, through new games and other days.
+ * 10. The hint's message goes away together with the hint.
  */
 import { createSnakeSession, type SnakeSession } from "@polyglot/core/word-snake";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -250,6 +251,41 @@ describe("useSnakeGame", () => {
     expect(server.snakeGame).toHaveBeenLastCalledWith(expect.objectContaining({ language: "de" }));
   });
 
+  it("keeps the finished words through new games and days, each once with its latest result", async () => {
+    const game = visit();
+    await game.open();
+    solve(game);
+    await settle();
+    game.act({ type: "skip" });
+    game.next();
+    const words = (v: Visit) => v.history.value.map((w) => [w.item.answer, w.language, w.result]);
+    expect(words(game)).toEqual([
+      ["bottle", "en", "skipped"],
+      ["give up", "en", "solved"],
+    ]);
+
+    vi.setSystemTime(new Date("2026-12-22T09:00:00"));
+    const next = visit();
+    await next.open();
+    next.act({ type: "skip" });
+    expect(words(next)).toEqual([
+      ["give up", "en", "skipped"],
+      ["bottle", "en", "skipped"],
+    ]);
+  });
+
+  it("shows the words of a game saved before they were kept", async () => {
+    const game = visit();
+    await game.open();
+    solve(game);
+    await settle();
+    const { history: _, ...older } = JSON.parse(localStorage.getItem("polyglot.snake") ?? "{}");
+    localStorage.setItem("polyglot.snake", JSON.stringify(older));
+    const again = visit();
+    await again.open();
+    expect(again.history.value.map((w) => w.item.answer)).toEqual(["give up"]);
+  });
+
   it("does not grade a ready-made word, and turns it into a dictionary word once saved", async () => {
     const [first, ...rest] = deal().items;
     if (!first) throw new Error("no items");
@@ -263,9 +299,10 @@ describe("useSnakeGame", () => {
     expect(server.snakeResult).not.toHaveBeenCalled();
     expect(game.saveState(word())).toBe("unsaved");
 
-    expect(await game.saveWord(word())).toBe(true);
+    expect(await game.saveWord(word(), "en")).toBe(true);
     expect(server.snakeSaveStarter).toHaveBeenCalledWith("give up", "en");
     expect(game.view.value?.item.entryId).toBe(77);
+    expect(game.history.value[0]?.item.entryId).toBe(77);
     expect(game.saveState(word())).toBe("saved");
 
     await game.removeWord(word());

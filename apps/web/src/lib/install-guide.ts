@@ -149,7 +149,7 @@ const STEPS: Record<GuideKind, GuideStep[]> = {
   "android-firefox": [step("dots", "androidMenu"), step("plus", "firefoxAdd"), step("check", "confirmAdd")],
   "android-edge": [step("dots-row", "edgeMenu"), step("plus", "androidEdgeAdd"), step("check", "confirmInstall")],
   "android-opera": [step("dots", "operaMenu"), step("plus", "operaAdd"), step("check", "confirmAdd")],
-  "android-yandex": [step("dots", "yandexMenu"), step("plus", "yandexAdd"), step("check", "confirmAdd")],
+  "android-yandex": [step("dots", "androidMenu"), step("plus", "yandexAdd"), step("check", "confirmAdd")],
   "android-other": [step("dots", "otherMenu"), step("plus", "otherAdd")],
   "desktop-chrome": [step("dots", "desktopMenu"), step("plus", "chromeAdd"), step("check", "desktopConfirm")],
   "desktop-edge": [step("dots-row", "desktopMenu"), step("plus", "edgeAdd"), step("check", "desktopConfirm")],

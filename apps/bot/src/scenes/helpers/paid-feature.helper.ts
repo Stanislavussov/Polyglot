@@ -11,6 +11,7 @@ import {
   ALL_FEATURES,
   defaultFeatureAccess,
   type FeatureKey,
+  ROLE_ONLY_FEATURES,
   resolveFeatureStates,
   type SupportedLang,
 } from "@polyglot/core";
@@ -33,8 +34,10 @@ type EntitledContext = Pick<BotContext, "services" | "user">;
  */
 export async function resolveLockedBadges(ctx: EntitledContext): Promise<ReadonlyMap<string, string>> {
   const access = ctx.services.featureAccess ?? defaultFeatureAccess;
-  const states = await resolveFeatureStates(access, ctx.user, ALL_FEATURES);
-  const locked = ALL_FEATURES.filter((key) => states.get(key) === "locked");
+  // No plan sells a role-only feature, so there is no badge to look up for one.
+  const sold = ALL_FEATURES.filter((key) => !ROLE_ONLY_FEATURES.includes(key));
+  const states = await resolveFeatureStates(access, ctx.user, sold);
+  const locked = sold.filter((key) => states.get(key) === "locked");
   if (locked.length === 0) return new Map();
   return resolveFeatureBadges(ctx, locked);
 }

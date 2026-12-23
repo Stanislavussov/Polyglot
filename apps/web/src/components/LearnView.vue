@@ -34,10 +34,10 @@ import { computed } from "vue";
 import { HUE_SOFT } from "../lib/hues";
 import { t } from "../lib/i18n";
 import { learnModes } from "../lib/learn-modes";
-import { useTalkFeature } from "../lib/use-talk-feature";
+import { useTalkFeatures } from "../lib/use-talk-features";
 import ShapeIcon from "./ShapeIcon.vue";
 
 // Each mode wears its own hue so the tiles read apart at a glance; colour never stands alone, the icon and the title always come with it.
-const talk = useTalkFeature();
-const groups = computed(() => learnModes(talk.value));
+const features = useTalkFeatures();
+const groups = computed(() => learnModes(features.value));
 </script>

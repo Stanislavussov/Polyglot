@@ -1,8 +1,9 @@
 <template>
-  <!-- touch-none: a drag builds the word instead of scrolling; stopping touchstart keeps it from pulling the phone menu open. -->
+  <!-- touch-pan-y: a quick flick up or down scrolls the page, a held or sideways finger spells (board-gesture.ts);
+       stopping touchstart keeps it from pulling the phone menu open. -->
   <div
     ref="root"
-    class="board relative mx-auto w-full touch-none select-none"
+    class="board relative mx-auto w-full touch-pan-y select-none"
     role="group"
     :aria-label="t('web.snake.board')"
     @pointerdown="onDown"
@@ -10,6 +11,8 @@
     @pointerup="onUp"
     @pointercancel="onUp"
     @touchstart.stop.passive
+    @touchmove="onTouchMove"
+    @contextmenu.prevent
     @keydown="onKey"
   >
     <!-- The body lies under the tiles and shows only in the gaps, so it can never cover a letter. Stretched by half a gap
@@ -31,6 +34,7 @@
           token.type === 'tile' ? 'text-sm' : 'text-2xl',
           chain.includes(cell) ? TILE[tone] : token.type === 'tile' ? 'border-control-line bg-primary-soft text-primary-soft-fg' : 'border-control-line bg-surface text-ink',
           cell === hint && 'ring-4 ring-ring',
+          cell === held && !chain.includes(cell) && 'border-primary !bg-primary-soft',
         ]"
         @focus="focusCell = cell"
         @click="onClick($event, cell)"
@@ -44,7 +48,8 @@
 
 <script setup lang="ts">
 import type { SnakeAction } from "@polyglot/core/word-snake";
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { boardGesture, HOLD_MS } from "../lib/board-gesture";
 import { t } from "../lib/i18n";
 import type { BoardTone, BoardView } from "../lib/use-snake-game";
 
@@ -91,13 +96,36 @@ function cellAt(x: number, y: number, inner: boolean): number | null {
 let pressed: number | null = null;
 let last: number | null = null;
 let dragging = false;
+/** False while a finger may still turn out to be scrolling. */
+let drawing = false;
+let from = { x: 0, y: 0, at: 0 };
+let holdTimer: ReturnType<typeof setTimeout> | undefined;
+/** The letter a held finger has taken, lit so the learner sees they can go on. */
+const held = ref<number | null>(null);
+
+function draw(): void {
+  drawing = true;
+  held.value = pressed;
+}
+
+function letGo(): void {
+  clearTimeout(holdTimer);
+  pressed = null;
+  drawing = false;
+  held.value = null;
+}
+
+// The browser scrolls unless it is told otherwise on the very move that decides it.
+function onTouchMove(event: TouchEvent): void {
+  if (drawing && event.cancelable) event.preventDefault();
+}
+
+onBeforeUnmount(() => clearTimeout(holdTimer));
 
 // The next word can arrive under a finger that is still down; what it goes on to draw belongs to the old board.
 watch(
   () => props.board,
-  () => {
-    pressed = null;
-  },
+  letGo,
 );
 
 function onDown(event: PointerEvent): void {
@@ -105,11 +133,21 @@ function onDown(event: PointerEvent): void {
   pressed = cellAt(event.clientX, event.clientY, false);
   last = pressed;
   dragging = false;
-  if (pressed !== null) root.value?.setPointerCapture(event.pointerId);
+  if (pressed === null) return;
+  root.value?.setPointerCapture(event.pointerId);
+  from = { x: event.clientX, y: event.clientY, at: event.timeStamp };
+  if (event.pointerType === "touch") holdTimer = setTimeout(draw, HOLD_MS);
+  else drawing = true;
 }
 
 function onMove(event: PointerEvent): void {
   if (pressed === null || !event.isPrimary) return;
+  if (!drawing) {
+    const gesture = boardGesture(event.clientX - from.x, event.clientY - from.y, event.timeStamp - from.at);
+    if (gesture === "scroll") letGo();
+    if (gesture !== "draw") return;
+    draw();
+  }
   // A quick finger crosses a tile between two frames; the coalesced points still hold it.
   const points = event.getCoalescedEvents?.() ?? [];
   for (const { clientX, clientY } of points.length > 0 ? points : [event]) {
@@ -125,7 +163,7 @@ function onMove(event: PointerEvent): void {
 function onUp(event: PointerEvent): void {
   if (pressed === null || !event.isPrimary) return;
   const cell = pressed;
-  pressed = null;
+  letGo();
   if (dragging) emit("act", { type: "release" });
   else if (event.type === "pointerup") emit("act", { type: "tap", cell });
 }
@@ -154,10 +192,10 @@ function onKey(event: KeyboardEvent): void {
 </script>
 
 <style scoped>
-/* A finger on the board plays and never scrolls, so the whole game has to fit between the header and the dock: 26rem is
-   everything around the board. Tiles stop shrinking at 44px. svh, not dvh: the board must not resize as Safari's bar folds. */
+/* The whole game fits between the header and the dock, so nobody has to scroll in the middle of a word: 29.5rem is
+   everything around the board, the list of played words under it included. Tiles stop shrinking at 44px. svh, not dvh: the board must not resize as Safari's bar folds. */
 .board {
-  max-width: clamp(15.25rem, calc(100svh - 26rem), 28rem);
+  max-width: clamp(15.25rem, calc(100svh - 29.5rem), 28rem);
 }
 /* The app's monster eyes, on the snake's last tile: along the top edge, clear of the letter under them. */
 .eyes {

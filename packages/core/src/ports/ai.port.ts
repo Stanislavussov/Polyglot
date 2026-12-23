@@ -34,9 +34,17 @@ export interface AIFailover {
   reservedFallbackMs: number;
 }
 
+/** A picture sent along with a prompt. */
+export interface AIImage {
+  bytes: Uint8Array;
+  mediaType: "image/jpeg";
+}
+
 export interface GenerateOptions {
   maxRetries?: number;
   userId?: number;
+  /** A picture the prompt is about. Honoured by `generateObject` only. */
+  image?: AIImage;
   frequencyPenalty?: number;
   /** Overrides the admin-wide sampling temperature for this one call. */
   temperature?: number;

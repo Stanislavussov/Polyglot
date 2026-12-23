@@ -63,6 +63,12 @@ async function arrangeTester(telegramId: number): Promise<number> {
   return userId;
 }
 
+async function arrangeAdmin(telegramId: number): Promise<number> {
+  const userId = await arrangeOnboardedTranslator(telegramId, { learningLangs: ["en"] });
+  await userRepository.updateAudienceGroup(userId, "admin");
+  return userId;
+}
+
 async function arrangeMistake(userId: number, sessionId: string | null = null) {
   const [mistake] = await learningMistakeRepository.addMany([
     {
@@ -108,7 +114,17 @@ describe("learn hub", () => {
     // Assert
     const testerHub = buttonsOf(lastCall(harness.sent, "sendMessage"));
     expect(testerHub.map((b) => b.callback_data)).toContain("lrn:mistakes");
-    expect(testerHub.find((b) => b.url)?.url).toBe(`${ORIGIN}/learn/talk/`);
+    expect(testerHub.some((b) => b.url)).toBe(false);
+
+    // Act — the admin, the only one who still has the call
+    harness.reset();
+    const adminId = uniqueTelegramId();
+    await arrangeAdmin(adminId);
+    await harness.dispatch(messageUpdate({ chatId: adminId, fromId: adminId, text: "/learn" }));
+
+    // Assert
+    const adminHub = buttonsOf(lastCall(harness.sent, "sendMessage"));
+    expect(adminHub.find((b) => b.url)?.url).toBe(`${ORIGIN}/learn/talk/`);
 
     // Act — the mistakes button tapped by someone without the feature (a hub from before access changed)
     harness.reset();
@@ -126,7 +142,7 @@ describe("learn hub", () => {
     // Arrange
     const harness = createBotHarness();
     const id = uniqueTelegramId();
-    await arrangeTester(id);
+    await arrangeAdmin(id);
 
     // Act
     await harness.dispatch(messageUpdate({ chatId: id, fromId: id, text: "/learn" }));
@@ -302,7 +318,7 @@ describe("call review delivery", () => {
     // Arrange
     const harness = createBotHarness();
     const id = uniqueTelegramId();
-    const userId = await arrangeTester(id);
+    const userId = await arrangeAdmin(id);
     const call = await conversationRepository.createSession({
       userId,
       lang: "en",

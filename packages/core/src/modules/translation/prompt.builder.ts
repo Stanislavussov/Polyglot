@@ -173,7 +173,7 @@ Rules:
     isLearningSource
       ? `
 - The user is translating from a learning language. Do not repeat the original input "${text}" as a displayed translation. Translate into ALL target languages, including the user's native language (${nativeLangName ?? nativeLang}). Provide a natural, accurate main translation for each target language — the native-language translation must be the direct word in the user's native language, not a description. Use "nativeMeaning" for a concise native-language summary and "sourceUsage" for source-language usage guidance.
-- For the native-language target block (${nativeLang ?? ""}) ONLY: provide just "text" (the direct native translation word) and "synonyms" (2-3 native synonyms). OMIT "examples", "alternatives", "usageNote", and "connotationWarning" for the native target block — the source-language examples with native translations in "sourceUsage" already demonstrate usage, and the user already knows their native language.${
+- For the native-language target block (${nativeLang ?? ""}) ONLY: provide "text" (the direct native translation word)${nativeBlockFields(cfg)}. OMIT "examples" and "usageNote" for the native target block — the source-language examples with native translations in "sourceUsage" already demonstrate usage, and the user already knows their native language.${
           isSentence ? "" : buildSourceUsageRule(text, sourceLang, sourceLangName, nativeLangName)
         }`
       : ""
@@ -228,7 +228,12 @@ ${
       ? `
 - Every target language block MUST include "usageNote" written in ${nativeLangName}. Explain ordinary nuance, register, natural usage, and important differences from nearby alternatives. This is regular learner guidance, not a warning.`
       : ""
-  }${cfg.includeConnotationWarning ? buildConnotationRule(nativeLangName, isNativeSource, sourceLangName) : ""}
+  }${cfg.includeConnotationWarning ? buildConnotationRule(nativeLangName, isNativeSource, sourceLangName) : ""}${
+    cfg.includeConnotationWarning && isLearningSource && nativeLang && targetLangs.includes(nativeLang)
+      ? `
+- EXCEPTION for the "${nativeLang}" block: the learner knows that language, so there "connotationWarning" is about the source word "${text}" itself — a short warning when it is rude, slang, or easy to misuse, otherwise null.`
+      : ""
+  }
 - Do not include pronunciation, IPA, romanization, or transliteration in any field.
 - Return ONLY the JSON object. No additional text before or after.${
     cfg.includeEquivalentNote
@@ -564,6 +569,15 @@ function buildNegativeConstraintHint(constraints: Record<string, string[]>, isSe
     "If no substantially different meaning exists, provide the closest alternative with different nuance.",
   );
   return `\n${lines.join("\n")}`;
+}
+
+/** What the native block of a learning-language word carries besides its text; every rule for these fields follows below. */
+function nativeBlockFields(cfg: Required<TranslationOutputConfig>): string {
+  const fields = ['"synonyms" (2-3 native synonyms)'];
+  if (cfg.includeAlternatives) fields.push('"alternatives"');
+  if (cfg.includeEquivalentNote) fields.push('"expressionType" and "equivalentNote"');
+  if (cfg.includeConnotationWarning) fields.push('"connotationWarning"');
+  return `, ${fields.join(", ")}`;
 }
 
 function buildConnotationRule(nativeLangName: string | null, isNativeSource: boolean, sourceLangName: string): string {

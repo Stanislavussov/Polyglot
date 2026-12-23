@@ -4,8 +4,8 @@ export interface Me {
   plan: string;
   onboarded: boolean;
   interfaceLang: string;
-  /** What the shell may offer this learner. `talk`: live conversation and "My mistakes" (testers only while tested). */
-  features: { progress: boolean; talk: boolean };
+  /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only). */
+  features: { progress: boolean; talk: boolean; liveTalk: boolean };
   /** Personal access about to end, for someone the bot could not tell; null once closed. */
   accessEnding: AccessEnding | null;
 }
@@ -469,4 +469,11 @@ export interface TranslateAnswer {
   addLanguage?: string;
   once?: boolean;
   sense?: string;
+}
+
+/** The words worth learning on a photo; `text` is exactly as printed there. */
+export interface PhotoWordsResult {
+  sourceLang: string;
+  words: { text: string; translation: string }[];
+  canSave: boolean;
 }

@@ -1,5 +1,6 @@
 <template>
-  <section>
+  <!-- One card to read: a little narrower than the page, so its lines stay easy to follow on a wide screen. -->
+  <section class="max-w-4xl">
     <h1 class="page-title">{{ t("web.review.title") }}</h1>
 
     <!-- Only good news interrupts the deck; the visit's tally waits for the end of the round. -->
@@ -9,7 +10,6 @@
         <span class="min-w-0 break-words">{{ t("web.review.stageUp", { word: lastStageUp.word, stage: t(`web.progress.stage.${lastStageUp.stage}`) }) }}</span>
       </p>
     </div>
-    <MistakesDueBanner />
 
     <div v-if="removed" class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-surface-muted px-4 py-3 text-sm" role="status">
       <span class="min-w-0 text-ink-muted">{{ t("web.dictionary.removed", { word: removed.word }) }}</span>
@@ -97,7 +97,7 @@
         </div>
         <SynonymList :synonyms="card.front.synonyms" />
         <p v-if="card.front.hint" class="flex items-start gap-2 text-base italic text-ink-muted"><Lightbulb class="mt-1 size-4 shrink-0" aria-hidden="true" />{{ card.front.hint }}</p>
-        <p v-if="card.front.example" class="border-l-4 border-line pl-3 text-base font-medium">{{ card.front.example }}</p>
+        <p v-if="card.front.example" class="border-l-2 border-line pl-3 text-base font-medium">{{ card.front.example }}</p>
       </header>
 
       <p v-if="notice" role="status" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
@@ -155,6 +155,8 @@
         </button>
       </div>
     </article>
+    <!-- Under the card and after it: the count arrives on its own, and above the card it pushed the word down. -->
+    <MistakesDueBanner v-if="state" />
   </section>
 </template>
 

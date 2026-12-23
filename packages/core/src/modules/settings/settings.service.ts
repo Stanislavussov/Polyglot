@@ -5,6 +5,7 @@ import type {
   DictionaryConfig,
   MentorConfig,
   NotificationDefaults,
+  PhotoWordsConfig,
   PlanLimitConfig,
   QuickLookupConfig,
   SettingsPort,
@@ -453,6 +454,14 @@ export class SettingsService implements SettingsPort {
     if (cached) return cached;
     const config = await this.port.getQuickLookupConfig();
     this.setCache("quickLookup", config);
+    return config;
+  }
+
+  async getPhotoWordsConfig(): Promise<PhotoWordsConfig> {
+    const cached = this.getCached<PhotoWordsConfig>("photoWords");
+    if (cached) return cached;
+    const config = await this.port.getPhotoWordsConfig();
+    this.setCache("photoWords", config);
     return config;
   }
 

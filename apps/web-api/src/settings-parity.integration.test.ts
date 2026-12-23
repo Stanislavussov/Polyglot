@@ -10,6 +10,7 @@
  * 5. A report lands in the same table as the bot's /report-issue.
  */
 import { reportedIssueRepository } from "@polyglot/adapter-db";
+import type { AIPort } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
@@ -89,6 +90,27 @@ describe("web notification settings", () => {
   });
 });
 
+/** Answers a language block with every optional section filled; the block's schema decides which of them survive. */
+function richTranslateAi(): ReturnType<typeof deterministicTranslateAi> {
+  const base = deterministicTranslateAi();
+  const generateObject: AIPort["generateObject"] = async (prompt, schema, ...rest) => {
+    const block = schema.safeParse({
+      text: "a piece of cake",
+      synonyms: [{ text: "a breeze" }],
+      examples: [{ context: "neutral", target: "Byla to brnkačka.", native: "It was a piece of cake." }],
+      expressionType: "idiomatic_equivalent",
+      equivalentNote: "Closest English idiom.",
+      usageNote: "Everyday speech.",
+      alternatives: [{ text: "child's play", synonyms: [] }],
+      connotationWarning: "Informal.",
+    });
+    if (block.success) return block.data;
+    if (!base.generateObject) throw new Error("the translate mock lost generateObject");
+    return base.generateObject(prompt, schema, ...rest);
+  };
+  return { ...base, generateObject };
+}
+
 describe("web card template", () => {
   it("saves a custom template the bot reads, previews it and resets it", async () => {
     const { web, cookie, userId } = await arrange();
@@ -101,13 +123,26 @@ describe("web card template", () => {
     });
 
     const preview = await web.call(cookie, "POST", "/api/template/preview", { fields: { ...ALL_OFF, synonyms: true } });
-    const [ru] = (preview.body as { translations: { synonyms: string[]; examples: unknown[] }[] }).translations;
-    expect(ru?.synonyms.length).toBeGreaterThan(0);
-    expect(ru?.examples).toEqual([]);
+    const [sample] = (preview.body as { translations: { synonyms: string[]; examples: unknown[] }[] }).translations;
+    expect(sample?.synonyms.length).toBeGreaterThan(0);
+    expect(sample?.examples).toEqual([]);
 
     const reset = await web.call(cookie, "DELETE", "/api/template");
     expect(reset.body).toMatchObject({ custom: false });
     expect(await web.bot.services.translationTemplateRepository.getByUserId(userId)).toBeNull();
+  });
+
+  it("changes the preview with every single switch, in the interface language", async () => {
+    const { web, cookie, userId } = await arrange();
+    await web.bot.services.userRepository.updateInterfaceLang(userId, "ru");
+    const preview = async (fields: object) =>
+      (await web.call(cookie, "POST", "/api/template/preview", { fields })).body as { original: string };
+
+    const bare = await preview(ALL_OFF);
+    expect(bare.original).toBe("проще простого");
+    for (const key of Object.keys(ALL_OFF)) {
+      expect(await preview({ ...ALL_OFF, [key]: true }), key).not.toEqual(bare);
+    }
   });
 
   it("refuses a template with an unknown field", async () => {
@@ -127,6 +162,34 @@ describe("web card template", () => {
       .translations) {
       expect(translation.examples).toEqual([]);
       expect(translation.synonyms).toEqual([]);
+    }
+  });
+});
+
+describe("web card switches on a word from the learning language", () => {
+  it("shows each section only when its switch is on", async () => {
+    const web = await createWebHarness({ ai: richTranslateAi() });
+    const telegramId = uniqueTelegramId();
+    await arrangeOnboardedTranslator(telegramId, { nativeLang: "en", learningLangs: ["cs"] });
+    const { cookie } = await web.login(telegramId);
+    const translate = async (fields: object) => {
+      await web.call(cookie, "PUT", "/api/template", { fields });
+      const res = await web.call(cookie, "POST", "/api/translate", { text: "brnkačka", sourceLang: "cs" });
+      expect(res.status).toBe(200);
+      const card = res.body as { translations: Record<string, unknown>[]; sourceUsage: { examples: unknown[] } };
+      const native = card.translations.find((translation) => translation.lang === "en");
+      return {
+        synonyms: (native?.synonyms as unknown[]).length > 0,
+        examples: card.sourceUsage.examples.length > 0,
+        alternatives: (native?.alternatives as unknown[]).length > 0,
+        equivalentNote: native?.equivalentNote !== null,
+        connotationWarning: native?.connotationWarning !== null,
+      };
+    };
+
+    for (const key of Object.keys(ALL_OFF)) {
+      const fields = { ...ALL_OFF, [key]: true };
+      expect(await translate(fields), key).toEqual(fields);
     }
   });
 });

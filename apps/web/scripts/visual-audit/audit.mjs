@@ -6,13 +6,13 @@
  *   node scripts/visual-audit/audit.mjs            screenshots + checks into .visual-audit/
  *   node scripts/visual-audit/audit.mjs --serve    just serve the built site with the mocked API, to click around
  *
- * Every page x viewport (390, 820, 1180, 1440) x theme x word length (short, extreme). Each shot is taken on a
+ * Every page x viewport (390, 820, 1180, 1440) x theme x word length (short, extreme, and `phrasal`: a phrasal verb with every part of its card filled in). Each shot is taken on a
  * repeat visit (caches warm, as most pages open) and the checks catch what a screenshot hides:
  * horizontal scroll, layout shift while loading (CLS, first and repeat visit), font sizes off the type scale,
  * WCAG AA contrast of every text and of the edge of every control that only its border outlines,
  * fonts other than the two families, and — on Translate — whether the text box moves when the mode changes.
  *
- * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=long UI=ru WORKERS=4 OUT=dir PORT=4399.
+ * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru WORKERS=4 OUT=dir PORT=4399.
  * Playwright comes from the environment (pre-installed in cloud sessions; locally `npx playwright install chromium`).
  */
 import fs from "node:fs";
@@ -21,6 +21,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fixtures, translateStream } from "./fixtures.mjs";
+import { withPhrasalVerb } from "./phrasal-verb.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(HERE, "../../dist");
@@ -80,8 +81,9 @@ function staticFile(urlPath) {
 }
 
 /** The built site plus the mocked API on one origin, as web-api serves it in production. */
-function startServer(long) {
-  const answers = fixtures(long, UI);
+function startServer(length) {
+  const base = fixtures(length === "long", UI);
+  const answers = length === "phrasal" ? withPhrasalVerb(base) : base;
   const server = http.createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (url.pathname.startsWith("/api/")) {
@@ -281,24 +283,27 @@ async function modeDrift(page, shot) {
   return tops;
 }
 
+/** Taps every fold of the card, so what hides under "Details" is checked too; a second call shuts them again. */
+async function openFolds(page) {
+  for (const fold of await page.locator("article.card details > summary").all()) await fold.click();
+  await page.waitForTimeout(400);
+}
+
 async function audit() {
   if (!fs.existsSync(DIST)) throw new Error(`No build at ${DIST}: run the web build first.`);
   const require = createRequire(import.meta.url);
   const { chromium } = require("playwright");
   fs.mkdirSync(OUT, { recursive: true });
-  const servers = { short: await startServer(false) };
-  // One port per fixture set would need two origins; instead the long run gets its own server after the short one.
+  // One port per fixture set would need more origins; instead each set gets its own server after the one before.
+  let server;
   const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: "localhost,127.0.0.1" } : undefined;
   const browser = await chromium.launch({ proxy });
 
   const pages = Object.entries(PAGES).filter(([name]) => !process.env.PAGES || list("PAGES", "").includes(name));
   const report = [];
-  for (const length of list("LENS", "short,long")) {
-    if (!servers[length]) {
-      await new Promise((resolve) => servers.short.close(resolve));
-      servers.short = undefined;
-      servers[length] = await startServer(length === "long");
-    }
+  for (const length of list("LENS", "short,long,phrasal")) {
+    if (server) await new Promise((resolve) => server.close(resolve));
+    server = await startServer(length);
     const jobs = [];
     for (const [name, url] of pages)
       for (const view of list("VIEWS", "390x844,820x1180,1180x820,1440x900"))
@@ -332,7 +337,20 @@ async function audit() {
           entry.card = await page.evaluate(pageChecks);
           entry.contrast.push(...(await page.evaluate(contrastChecks)));
           await shot("card");
+          await openFolds(page);
+          entry.open = await page.evaluate(pageChecks);
+          entry.contrast.push(...(await page.evaluate(contrastChecks)));
+          await shot("open");
+          await openFolds(page);
           entry.modeBoxTops = await modeDrift(page, shot);
+        }
+        if (name === "review") {
+          await page.locator("article.card .btn-primary").click();
+          await shot("answer");
+          await openFolds(page);
+          entry.open = await page.evaluate(pageChecks);
+          entry.contrast.push(...(await page.evaluate(contrastChecks)));
+          await shot("open");
         }
         report.push(entry);
       } catch (error) {
@@ -348,7 +366,7 @@ async function audit() {
     );
   }
   await browser.close();
-  for (const server of Object.values(servers)) server?.close();
+  server?.close();
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 1));
   summarize(report);
 }
@@ -356,7 +374,7 @@ async function audit() {
 function summarize(report) {
   const problems = [];
   for (const entry of report) {
-    const checks = [entry, entry.card].filter(Boolean);
+    const checks = [entry, entry.card, entry.open].filter(Boolean);
     for (const check of checks) {
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));
@@ -379,9 +397,9 @@ function summarize(report) {
 }
 
 if (process.argv.includes("--serve")) {
-  const long = process.env.LENS === "long";
-  await startServer(long);
-  process.stdout.write(`Serving dist with ${long ? "extreme" : "short"} fixtures on http://localhost:${PORT}/translate/\n`);
+  const length = process.env.LENS ?? "short";
+  await startServer(length);
+  process.stdout.write(`Serving dist with ${length} fixtures on http://localhost:${PORT}/translate/\n`);
 } else {
   await audit();
 }

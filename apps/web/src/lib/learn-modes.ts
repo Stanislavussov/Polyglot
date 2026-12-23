@@ -13,7 +13,9 @@ import {
 } from "lucide-vue-next";
 import type { Component } from "vue";
 import type { Hue } from "./hues";
-import type { LearnPageName } from "./types";
+import type { LearnPageName, Me } from "./types";
+
+export type TalkFeatures = Pick<Me["features"], "talk" | "liveTalk">;
 
 export interface LearnMode {
   page: Exclude<LearnPageName, "learn">;
@@ -24,8 +26,8 @@ export interface LearnMode {
   lobes: number;
   /** A large tile on top of the phone's Learn sheet. */
   featured?: true;
-  /** Shown only to learners who have live conversation and lesson recording (testers while they are tested). */
-  talk?: true;
+  /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin. */
+  needs?: keyof TalkFeatures;
 }
 
 export interface LearnModeGroup {
@@ -56,11 +58,11 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
   {
     key: "practice",
     modes: [
-      { page: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", lobes: 9, talk: true },
-      { page: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", lobes: 5, talk: true },
+      { page: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", lobes: 9, needs: "liveTalk" },
+      { page: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", lobes: 5, needs: "talk" },
       { page: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue", lobes: 7 },
       { page: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet", lobes: 10 },
-      { page: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", lobes: 4, talk: true },
+      { page: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", lobes: 4, needs: "talk" },
     ],
   },
 ];
@@ -74,10 +76,15 @@ export function isLearnPage(page: string): boolean {
   return LEARN_PAGES.has(page);
 }
 
-export function learnModes(talk: boolean, options: { withoutFeatured?: boolean } = {}): readonly LearnModeGroup[] {
+export function learnModes(
+  features: TalkFeatures,
+  options: { withoutFeatured?: boolean } = {},
+): readonly LearnModeGroup[] {
   return LEARN_MODE_GROUPS.map((group) => ({
     key: group.key,
-    modes: group.modes.filter((mode) => (talk || !mode.talk) && !(options.withoutFeatured && mode.featured)),
+    modes: group.modes.filter(
+      (mode) => (!mode.needs || features[mode.needs]) && !(options.withoutFeatured && mode.featured),
+    ),
   })).filter((group) => group.modes.length > 0);
 }
 
