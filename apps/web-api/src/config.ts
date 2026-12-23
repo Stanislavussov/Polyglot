@@ -10,7 +10,7 @@ export interface WebApiConfig {
   staticDir: string | null;
   /** Dev-only one-click login as this user; always null in production. */
   devUserId: number | null;
-  /** The bot the plan page's upgrade link opens; buying happens there. */
+  /** The bot behind BOT_TOKEN: the plan page's upgrade link and the sign-in link open it. */
   botUsername: string;
   /** VAPID public key the browser subscribes with; null = Web Push off, the web hides the choice. */
   vapidPublicKey: string | null;
