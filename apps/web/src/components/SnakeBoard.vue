@@ -48,7 +48,7 @@
 
 <script setup lang="ts">
 import type { SnakeAction } from "@polyglot/core/word-snake";
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { boardGesture, HOLD_MS } from "../lib/board-gesture";
 import { t } from "../lib/i18n";
 import type { BoardTone, BoardView } from "../lib/use-snake-game";
@@ -121,6 +121,12 @@ function onTouchMove(event: TouchEvent): void {
 }
 
 onBeforeUnmount(() => clearTimeout(holdTimer));
+
+// The next word can arrive under a finger that is still down; what it goes on to draw belongs to the old board.
+watch(
+  () => props.board,
+  letGo,
+);
 
 function onDown(event: PointerEvent): void {
   if (!event.isPrimary || event.button !== 0) return;

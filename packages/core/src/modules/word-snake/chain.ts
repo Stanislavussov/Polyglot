@@ -1,4 +1,4 @@
-import { areAdjacent, type SnakeBoard, tokensAt, tokensMatch } from "./board.js";
+import { areAdjacent, neighbours, type SnakeBoard, tokensAt, tokensMatch } from "./board.js";
 import { type SnakeToken, sameToken } from "./items.js";
 
 /**
@@ -47,22 +47,39 @@ export function judgeChain(
   return "pending";
 }
 
-/** The next cell to show: the hidden path's, or one continuing the learner's own right-so-far chain. */
+/** A way through the board that spells the whole answer from the chain on, or null when it leads nowhere. */
+function completeChain(
+  board: SnakeBoard,
+  chain: readonly number[],
+  answer: readonly SnakeToken[],
+): readonly number[] | null {
+  if (chain.length === answer.length) return chain;
+  const head = chain[chain.length - 1];
+  const want = answer[chain.length] as SnakeToken;
+  if (head === undefined) return board.path;
+  for (const next of neighbours(head, board.size)) {
+    if (chain.includes(next) || !sameToken(board.cells[next] as SnakeToken, want)) continue;
+    const whole = completeChain(board, [...chain, next], answer);
+    if (whole) return whole;
+  }
+  return null;
+}
+
+/**
+ * The next cell to show, and the part of the learner's chain it continues: every letter that can still
+ * become the answer stays, so asking for help never costs work that was right.
+ */
 export function hintCell(
   board: SnakeBoard,
   chain: readonly number[],
   answer: readonly SnakeToken[],
 ): { chain: number[]; cell: number } {
-  const spelled = tokensAt(board, chain);
-  const head = chain[chain.length - 1];
-  const want = answer[chain.length];
-  if (head !== undefined && want && isPrefix(spelled, answer)) {
-    const onPath = chain.every((c, i) => c === board.path[i]);
-    if (onPath) return { chain: [...chain], cell: board.path[chain.length] as number };
-    const next = board.cells.findIndex(
-      (t, c) => sameToken(t, want) && !chain.includes(c) && areAdjacent(head, c, board.size),
-    );
-    if (next >= 0) return { chain: [...chain], cell: next };
+  for (let length = Math.min(chain.length, answer.length - 1); length > 0; length--) {
+    const kept = chain.slice(0, length);
+    if (!isPrefix(tokensAt(board, kept), answer)) continue;
+    const onPath = kept.every((c, i) => c === board.path[i]);
+    const whole = onPath ? board.path : completeChain(board, kept, answer);
+    if (whole) return { chain: kept, cell: whole[length] as number };
   }
   return { chain: [], cell: board.path[0] as number };
 }

@@ -238,3 +238,7 @@
 - You can now scroll the page while playing “Word snake”: a quick swipe scrolls, and a finger held on a letter for a moment builds the word.
 - Settings → Card layout now shows a sample card fully opened: flip a switch and see right away what it adds — it saves by itself, and every switch now works for words from the language you're learning too.
 - Snap a photo of a page or a menu on the website: the useful words light up with their translations, and one tap saves the ones you like.
+- On a computer, the side menu now stands out from the page, so it is easier to find your way around.
+- On the website, the ✨ button on an expression card now sits in the top right corner, right where you find it on your other cards.
+- Hints in “Word snake” now truly help: the letters you got right stay, every press opens one more, and a skipped word shows its answer and moves on by itself.
+- “Word snake” now writes the word you build the way it is really written: “das Haus” with its capital letter, “Straße” with its ß.

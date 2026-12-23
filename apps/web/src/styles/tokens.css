@@ -1,6 +1,6 @@
 /*
  * The palette, by Material 3 colour roles, hand-set around one vivid blue (#0A78CC). Depth is tone, not lines or
- * shadows: canvas is the page (M3 surface), surface a card on it, surface-muted a panel or chip on a card,
+ * shadows: canvas is the page (M3 surface), surface a card on it (sidebar, the computer menu, shares its tone), surface-muted a panel or chip on a card,
  * surface-overlay what floats (menus, sheets). line is M3's outline-variant (dividers), control-line its outline
  * (edges of what you type into or tick, 3:1 against every surface). The neutrals are plain greys and near-black.
  * The primary is one blue fill with white text in both themes (4.6:1), plus primary-text, a separate blue for links
@@ -60,7 +60,7 @@
   --color-accent: #6c5778;
   --color-accent-fg: #ffffff;
   --color-ring: #0a78cc;
-  --color-sidebar: #eceeef;
+  --color-sidebar: #ffffff;
   --color-sidebar-fg: #1b1d1f;
   --color-sidebar-muted: #45494c;
   --color-sidebar-hover: #dfe2e4;
@@ -131,11 +131,11 @@
   --color-accent: #d8bde4;
   --color-accent-fg: #3c2947;
   --color-ring: #5aadf7;
-  --color-sidebar: #0a0b0c;
+  --color-sidebar: #1b1d1f;
   --color-sidebar-fg: #e3e5e6;
   --color-sidebar-muted: #c4c7c9;
-  --color-sidebar-hover: #1b1d1f;
-  --color-sidebar-active: #2f3336;
+  --color-sidebar-hover: #292c2e;
+  --color-sidebar-active: #3a3d3f;
   --color-hue-blue: #adc6ff;
   --color-hue-blue-soft: #293b5e;
   --color-hue-yellow: #fbbc05;
@@ -202,11 +202,11 @@
     --color-accent: #d8bde4;
     --color-accent-fg: #3c2947;
     --color-ring: #5aadf7;
-    --color-sidebar: #0a0b0c;
+    --color-sidebar: #1b1d1f;
     --color-sidebar-fg: #e3e5e6;
     --color-sidebar-muted: #c4c7c9;
-    --color-sidebar-hover: #1b1d1f;
-    --color-sidebar-active: #2f3336;
+    --color-sidebar-hover: #292c2e;
+    --color-sidebar-active: #3a3d3f;
     --color-hue-blue: #adc6ff;
     --color-hue-blue-soft: #293b5e;
     --color-hue-yellow: #fbbc05;

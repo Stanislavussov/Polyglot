@@ -63,7 +63,13 @@ function words(answer: string): string[] {
   return answer.normalize("NFC").trim().split(/\s+/).filter(Boolean);
 }
 
-const letterCount = (word: string): number => Array.from(word.toUpperCase()).length;
+const letterCount = (word: string): number => Array.from(word).length;
+
+/** One letter, one tile: "ß" has no single capital ("SS"), so it stays as it is written. */
+function capital(letter: string): string {
+  const upper = letter.toUpperCase();
+  return Array.from(upper).length === 1 ? upper : letter;
+}
 
 /**
  * A phrasal verb spells its verb, so the particle stays a choice. Any other phrase spells its longest
@@ -79,7 +85,7 @@ export function snakeTokens({ answer, kind }: Pick<SnakeItem, "answer" | "kind">
   const spelled = spelledIndex(parts, kind);
   return parts.flatMap((word, i): SnakeToken[] =>
     i === spelled
-      ? Array.from(word.toUpperCase(), (value) => ({ type: "letter", value }))
+      ? Array.from(word, (letter) => ({ type: "letter", value: capital(letter) }))
       : [{ type: "tile", value: word }],
   );
 }
@@ -98,6 +104,26 @@ export function snakeItemKind(answer: string, languageCode: string): SnakeItemKi
   if (rest.length === 0) return "word";
   if (languageCode === "en" && rest.every((w) => ENGLISH_PARTICLES.includes(w))) return "phrasal_verb";
   return "expression";
+}
+
+/**
+ * What a chain spells, in the answer's own capitals: the tiles are all capitals, but "das HAUS" would teach
+ * a wrong spelling. A wrong letter takes the case of the place it stands in.
+ */
+export function spelledText(item: Pick<SnakeItem, "answer" | "kind">, tokens: readonly SnakeToken[]): string {
+  const parts = words(item.answer);
+  const written = Array.from(parts[spelledIndex(parts, item.kind)] ?? "");
+  let letters = 0;
+  return tokens.reduce((text, token, i) => {
+    const spaced = i > 0 && (token.type === "tile" || tokens[i - 1]?.type === "tile");
+    let value = token.value;
+    if (token.type === "letter") {
+      const own = written[letters++];
+      if (own !== undefined && capital(own) === value) value = own;
+      else if (own === undefined || own === own.toLowerCase()) value = value.toLowerCase();
+    }
+    return `${text}${spaced ? " " : ""}${value}`;
+  }, "");
 }
 
 export const sameToken = (a: SnakeToken, b: SnakeToken): boolean => a.type === b.type && a.value === b.value;

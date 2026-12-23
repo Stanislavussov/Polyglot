@@ -280,7 +280,7 @@
   /* The phone's top bar takes the card tone once the page moves under it (M3 top app bar). Browsers without scroll
      timelines keep it in the page's tone. */
   .top-bar {
-    @apply bg-sidebar;
+    @apply bg-canvas;
   }
 
   @supports (animation-timeline: scroll()) {
