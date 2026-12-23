@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc && tsx scripts/build.ts",
+    "package": "pnpm run build && cd dist/chrome && zip -qr ../polyglot-chrome.zip . -x '.*'",
     "clean": "rm -rf dist tsconfig.tsbuildinfo"
   },
   "devDependencies": {

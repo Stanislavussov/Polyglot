@@ -597,6 +597,8 @@
   "web.methods.connect": "Підключити",
   "web.methods.taken": "Цей акаунт уже має власний профіль у Polyglot Monster, тому додати його сюди не можна.",
   "web.extension.title": "Розширення для браузера",
+  "web.extension.installButton": "Додати в Chrome",
+  "web.extension.installHint": "Для Chrome, Edge, Brave, Opera та Яндекс Браузера на комп’ютері.",
   "web.extension.connectText": "Розширення перекладатиме слова на сторінках, які ви читаєте, і зберігатиме їх у ваш словник.",
   "web.extension.connectButton": "Під’єднати",
   "web.extension.connecting": "Під’єдную…",

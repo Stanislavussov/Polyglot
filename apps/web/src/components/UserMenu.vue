@@ -30,6 +30,10 @@
           <DropdownMenuItem :class="menuItem" @select="emit('navigate', 'settings')">
             <Settings class="size-4" aria-hidden="true" />{{ t("web.nav.settings") }}
           </DropdownMenuItem>
+          <!-- Not on phones: their browsers take no extensions from this store. -->
+          <DropdownMenuItem v-if="EXTENSION_STORE_URL" :class="[menuItem, 'max-md:hidden']" @select="emit('navigate', 'extension')">
+            <Puzzle class="size-4" aria-hidden="true" />{{ t("web.extension.title") }}
+          </DropdownMenuItem>
           <DropdownMenuSeparator class="my-1 h-px bg-line" />
           <DropdownMenuItem :class="menuItem" @select="signOut">
             <LogOut class="size-4" aria-hidden="true" />{{ t("web.nav.signOut") }}
@@ -42,7 +46,7 @@
 
 <script setup lang="ts">
 import { signOut } from "../lib/sign-out";
-import { ChevronsUpDown, Gem, LogOut, Settings } from "lucide-vue-next";
+import { ChevronsUpDown, Gem, LogOut, Puzzle, Settings } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -52,6 +56,7 @@ import {
   DropdownMenuTrigger,
 } from "reka-ui";
 import { computed, onMounted } from "vue";
+import { EXTENSION_STORE_URL } from "../lib/extension-store";
 import { loadMe, me } from "../lib/me-store";
 import { t } from "../lib/i18n";
 import type { PageName } from "../lib/types";

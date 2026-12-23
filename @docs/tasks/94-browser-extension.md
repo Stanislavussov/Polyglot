@@ -84,13 +84,14 @@ language given. Typed into the toolbar window there is no such hint, and the lan
   test covered Chromium only, with site access granted instead of `activeTab`.
 - A release note when the extension is available to learners.
 
-## Later: publish so that people can find it
+## Publishing
 
-Put aside by the owner on 2026-12-23: **not to be started until the app is finished.**
+The owner put this aside on 2026-12-23 and lifted that the same day: **publish in the Chrome Web Store now.**
 
-1. Deploy the website and API first: the published extension talks to them.
-2. Package it: `pnpm --filter @polyglot/extension build` makes a build for each browser in `dist/`;
-   the Chrome one goes to the store as a zip.
-3. Store page: name, description in the interface languages, screenshots, privacy answers.
-4. Publish from the owner's developer account, Chrome Web Store first, then the others.
-5. Only then offer it on the website, where a link to the store can lead somewhere.
+1. Website and API are live (PR #201).
+2. Privacy policy at `polyglot.monster/privacy/`: the store requires one. Keep it true when stored data changes.
+3. Package: `pnpm --filter @polyglot/extension package` → `dist/polyglot-chrome.zip`.
+4. Everything for the store page is in `apps/extension/store/`. The owner uploads it from their developer account.
+5. After approval put the store link into `apps/web/src/lib/extension-store.ts`. Until then the website shows
+   no menu item and no install page. Add the release note in that change.
+6. Other stores (Firefox, Edge, Safari) come later.

@@ -3,7 +3,8 @@
     <BackLink href="/settings/" :label="t('web.nav.settings')" />
     <h1 class="page-title">{{ t("web.extension.title") }}</h1>
 
-    <div class="card mt-6 space-y-4">
+    <InstallExtensionCard v-if="!challenge && EXTENSION_STORE_URL" :store-url="EXTENSION_STORE_URL" />
+    <div v-else class="card mt-6 space-y-4">
       <MonsterPlug :connected="state === 'done'" />
       <div v-if="state === 'done'" ref="done" tabindex="-1" class="outline-none">
         <h2 class="flex items-center gap-2 text-xl font-semibold">
@@ -29,17 +30,19 @@ import { CircleCheck } from "lucide-vue-next";
 import { nextTick, onBeforeMount, ref } from "vue";
 import { api } from "../lib/api";
 import { handCodeToExtension } from "../lib/extension-connect";
+import { EXTENSION_STORE_URL } from "../lib/extension-store";
 import { t } from "../lib/i18n";
 import BackLink from "./BackLink.vue";
+import InstallExtensionCard from "./InstallExtensionCard.vue";
 import MonsterPlug from "./MonsterPlug.vue";
 
 const challenge = new URLSearchParams(window.location.search).get("challenge") ?? "";
 const state = ref<"idle" | "busy" | "done" | "failed">("idle");
 const done = ref<HTMLElement | null>(null);
 
-// Only the extension opens this page with a challenge; without one there is nothing to connect.
+// Only the extension opens this page with a challenge; without one there is nothing to connect, only to install.
 onBeforeMount(() => {
-  if (!challenge) window.location.replace("/settings/");
+  if (!challenge && !EXTENSION_STORE_URL) window.location.replace("/settings/");
 });
 
 async function connect(): Promise<void> {
