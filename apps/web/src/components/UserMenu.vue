@@ -1,5 +1,5 @@
 <template>
-  <div class="border-t border-sidebar-hover p-3">
+  <div class="p-3">
     <DropdownMenuRoot>
       <DropdownMenuTrigger
         :aria-label="collapsed ? name : undefined"
@@ -22,7 +22,7 @@
           :side="collapsed ? 'right' : 'top'"
           align="start"
           :side-offset="8"
-          class="z-50 w-[var(--reka-dropdown-menu-trigger-width)] min-w-52 rounded-2xl border border-line bg-surface p-1.5 shadow-soft"
+          class="z-50 w-[var(--reka-dropdown-menu-trigger-width)] min-w-52 menu p-1"
         >
           <DropdownMenuItem :class="menuItem" @select="emit('navigate', 'plan')">
             <Gem class="size-4" aria-hidden="true" />{{ t("web.nav.plan") }}
@@ -64,8 +64,7 @@ import type { PageName } from "../lib/types";
 defineProps<{ active: boolean; collapsed?: boolean }>();
 const emit = defineEmits<{ navigate: [page: PageName] }>();
 
-const menuItem =
-  "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink outline-none data-[highlighted]:bg-surface-muted";
+const menuItem = "menu-item";
 
 const name = computed(() => (me.value?.username ? `@${me.value.username}` : "Polyglot Monster"));
 const initial = computed(() => (me.value?.username ?? "P").charAt(0).toUpperCase());

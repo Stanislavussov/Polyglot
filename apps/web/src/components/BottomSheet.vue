@@ -1,28 +1,28 @@
 <template>
   <DialogRoot :open="open" @update:open="(next) => !next && emit('close')">
     <DialogPortal>
-      <DialogOverlay :style="overlayStyle" :class="{ 'sheet-dragged-out': dismissing }" class="sheet-overlay fixed inset-0 z-40 bg-scrim opacity-50" />
+      <DialogOverlay :style="overlayStyle" :class="{ 'sheet-dragged-out': dismissing }" class="sheet-overlay fixed inset-0 z-40 bg-scrim opacity-[0.32]" />
       <!-- A bottom sheet on phones, a centered panel from sm up. -->
       <DialogContent
         :style="sheetStyle"
         :class="[{ 'sheet-dragged-out': dismissing }, panelClass]"
-        class="sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border border-line bg-surface shadow-xl sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-h-[75dvh] sm:rounded-2xl"
+        class="sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-3xl bg-surface-overlay shadow-level3 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-h-[75dvh] sm:rounded-3xl"
         :aria-describedby="undefined"
       >
         <!-- Header and footer stay put while long content scrolls between them, so closing is always one tap away.
              On phones the header is also the drag zone: pull it down to dismiss the sheet. -->
         <div
-          class="shrink-0 touch-none border-b border-line px-4 pb-3 pt-2 sm:touch-auto sm:px-6 sm:pt-3"
+          class="shrink-0 touch-none px-4 pb-2 pt-2 sm:touch-auto sm:px-6 sm:pt-3"
           @touchstart.passive="(event) => onDragStart(event, 'header')"
           @touchmove.passive="onDragMove"
           @touchend="onDragEnd"
           @touchcancel="onDragEnd"
         >
-          <div class="mx-auto mb-2 h-1.5 w-10 rounded-full bg-line sm:hidden" aria-hidden="true" />
+          <div class="mx-auto mb-3 mt-2 h-1 w-8 rounded-full bg-control-line sm:hidden" aria-hidden="true" />
           <div class="flex items-center justify-between gap-3">
             <!-- `header` replaces the title row; it must still render a DialogTitle (sr-only is fine). -->
             <slot name="header"><DialogTitle class="min-w-0 text-xl font-semibold"><slot name="title" /></DialogTitle></slot>
-            <DialogClose class="grid size-11 shrink-0 place-items-center rounded-xl hover:bg-surface-muted" :aria-label="t('web.dictionary.close')">
+            <DialogClose class="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface-muted" :aria-label="t('web.dictionary.close')">
               <X class="size-5" aria-hidden="true" />
             </DialogClose>
           </div>
@@ -38,7 +38,7 @@
         >
           <slot />
         </div>
-        <div class="shrink-0 border-t border-line px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+        <div class="shrink-0 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
           <slot name="footer">
             <DialogClose class="btn-secondary w-full py-3 sm:w-auto sm:py-2">{{ t("web.dictionary.close") }}</DialogClose>
           </slot>
@@ -143,10 +143,10 @@ watch(
 /* Not scoped: the dialog is portalled to <body>. Open/close are driven by reka-ui's data-state,
    which keeps the element mounted until the exit animation ends. */
 .sheet {
-  transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition: transform 280ms cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 .sheet[data-state="open"] {
-  animation: sheet-in 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  animation: sheet-in 280ms cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 .sheet[data-state="closed"] {
   animation: sheet-out 200ms ease-in forwards;
@@ -176,10 +176,10 @@ watch(
 }
 @keyframes overlay-in {
   from { opacity: 0; }
-  to { opacity: 0.5; }
+  to { opacity: 0.32; }
 }
 @keyframes overlay-out {
-  from { opacity: 0.5; }
+  from { opacity: 0.32; }
   to { opacity: 0; }
 }
 

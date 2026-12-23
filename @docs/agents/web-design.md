@@ -2,7 +2,8 @@
 
 Read before any visual change to the website. The owner's direction (2026-11-09):
 simple, minimal, large — "broad strokes", sized like the Google Store
-(https://store.google.com/ie/?hl=en-GB).
+(https://store.google.com/ie/?hl=en-GB). Since 2026-12-23 the site follows Google's Material 3
+(Expressive), like the landing page. Exact values come from the `@material/web` package (`labs/gb`), not from memory.
 
 ## Principles
 
@@ -30,47 +31,53 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 
 ## Colour
 
-Hand-set around one vivid blue; it began as a Material 3 "Tonal Spot" scheme from the old brand
-teal (`#1F708A`) and none of the teal is left. The accent is the M3 tertiary of the blue; danger and
-warning are M3's standard roles. A disabled primary is the same blue faded into the surface
-(`primary-off`), not a different colour. The primary is one vivid blue fill (`#0A78CC`) with white text in both themes; blue text
-and links read `primary-text` (`text-primary` maps to it), a darker blue on light and a lighter one
-on dark, because no single blue passes AA both as a fill and as text on near-black. Surfaces
-(canvas, surface, line, sidebar) are plain greys and near-black. The logo (`public/favicon.svg`
-and the PNG icons rendered from it) uses the same blue on navy. Every value lives in
+Material 3 colour roles, hand-set around one vivid blue. The primary is one blue fill (`#0A78CC`) with white text
+in both themes; blue text and links read `primary-text` (`text-primary` maps to it), a darker blue on light and a
+lighter one on dark, because no single blue passes AA both as a fill and as text on near-black. `secondary` is the calm
+fill of tonal buttons. The accent is the M3 tertiary; danger and warning are M3's standard roles. A disabled primary is
+the same blue faded into the surface (`primary-off`), not a different colour. Neutrals are plain greys and near-black.
+The logo (`public/favicon.svg` and the PNG icons rendered from it) uses the same blue on navy. Every value lives in
 `apps/web/src/styles/tokens.css`; components use the tokens only.
+
+**Depth is tone, not lines or shadows:** `canvas` (the page, the menu) → `surface` (a card, the phone's bottom bar) →
+`surface-muted` (a panel or chip on a card). `surface-overlay` is what floats: menus, sheets, popovers.
 
 Contrast is WCAG AA and checked, not assumed: `pnpm --filter @polyglot/web visual` fails any text
 under 4.5:1 (3:1 when large) and any control edge under 3:1 on every page, theme and text length.
-`line` is the soft colour for dividers and card edges; anything you press or type into whose fill
-matches what it sits on is outlined in `control-line`, which holds 3:1 on every surface.
+`line` is M3's outline-variant, for dividers only; `control-line` is its outline, 3:1 on every surface, for the edge of
+anything you type into or tick. Borders are 1px.
 
 One build per kind of element, so screens read as one system:
 
-- **Raised** — cards, every button (`.btn-*`, `.btn-icon`, the composer's buttons) and every
-  pickable tile (`.choice`, `.choice-on`): a 2px border with a 4px foot (`border-b-4`) and a soft shadow (`shadow-card`, `shadow-primary`,
-  `shadow-edge`). Buttons and tiles are a flat fill with 12px corners (`rounded-xl`) and press
-  down; cards keep 24px corners and a faint fall-off (`bg-surface-sheen`).
-- **Sunk** — everything typed or picked in (`.field`, selects, the composer): an even 2px
-  border and an inner shadow (`shadow-well`); focus turns the border primary.
-- **Flat** — chips, badges, banners: a fill, no border, no shadow. A word's chips (`.word-chip`
-  for a synonym, `.word-chip-quiet` for an alternative, `.word-tag` for "noun"/"idiom") keep the
-  buttons' 12px corners, never a round pill.
+- **Cards** (`.card`) — a filled card: 28px corners, no border, no shadow. A card you can press adds `.state-layer`.
+- **Buttons** — pills. `.btn-primary` is M3's filled button, `.btn-secondary` its tonal one, `.btn-icon` the tonal icon
+  button, `.filter-reset` a text button. No border, no shadow, no lift: hover and press lay a tint of the text's own
+  colour over the fill (`.state-layer`), and the corners tighten while pressed.
+- **Fields** (`.field`, selects, `.composer`) — outlined, 16px corners (28px for the composer); focus thickens the
+  outline and turns it primary.
+- **Choices** — `.choice` tiles with a checkbox or radio, `.filter-chip` (via `ToggleChip` or `aria-pressed`) for chips:
+  outlined, filled with the primary container and ticked when chosen. One setting that is on or off is a switch:
+  `<input type="checkbox" role="switch" class="switch">`.
+- **Floating** — `.menu` with `.menu-item` rows for menus, selects and popovers (level 2 elevation), `BottomSheet`
+  (level 3). Only what floats has a shadow.
+- **Notices, badges, word chips** — a flat fill: 16px corners for a notice, 8px for a word's chips (`.word-chip` for a
+  synonym, `.word-chip-quiet` for an alternative), so a word never looks like a pill-shaped button.
+
+Corners come from M3's scale only: `rounded` 4, `rounded-lg` 8, `rounded-xl` 12, `rounded-2xl` 16, `rounded-3xl` 28,
+`rounded-full`.
 
 **A word card has one icon-button size.** Save/remove, copy, the explore menu (`WordExploreMenu`),
 the speaker (inline ones too) and card settings are all `.btn-icon` (36px, a 44px tap target),
 icon only — the name goes in `title` and `aria-label`. The speaker for the word sits right after
 its language, never after the headword. Every flag is a `LangFlag`: a square with a third of its
-side as corner radius (the buttons' shape at any size), 20px on cards.
-
-Plain borders are 2px (`borderWidth.DEFAULT` in `tailwind.config.ts`).
+side as corner radius, 20px on cards.
 
 Each section owns one of Google's brand hues (`hue-*` tokens, `apps/web/src/lib/hues.ts`):
 Translate blue, Dictionary yellow, Review green, Learn violet, Progress red. The hue marks the
-section in the sidebar and the phone tabs, and tints only the *icon* of a secondary action
-(`BarAction.hue`); buttons, cards and text stay neutral. One exception: the Learn hub's mode tiles
-(`LearnView`) each wear their own hue — a solid icon tile and a soft corner wash (`HUE_WASH`) — so the
-modes read apart at a glance. Colour never carries meaning alone:
+section in the sidebar and the phone tabs (a pill in the hue's soft tone behind the current one), and tints only the
+*icon* of a secondary action (`BarAction.hue`); buttons, cards and text stay neutral. One exception: the Learn hub's
+mode tiles (`LearnView`) each wear their own hue, as on the landing: a soft media area with the icon on an M3 "cookie"
+shape (`ShapeIcon`, a different number of scallops per mode), so the modes read apart at a glance. Colour never carries meaning alone:
 an icon and a label always come with it.
 
 ## Type scale — the only allowed sizes
@@ -83,7 +90,7 @@ an icon and a label always come with it.
 | `text-2xl` | 24px | big numbers, section headings |
 | `text-3xl` | 30px | page titles (`.page-title`), the headword on a card |
 
-`text-xs` and `text-lg` are not used: they create the "every line a different size" look.
+`text-xs` (12px) is M3's navigation bar label and appears nowhere but `QuickNav`. `text-lg` is not used. Extra sizes create the "every line a different size" look.
 Never add arbitrary sizes like `text-[13px]`.
 A headline never shrinks to fit: when its last word and button need more than a line, the button
 moves under the word.
@@ -202,8 +209,8 @@ mode changes; the visual audit checks this.
 
 ## Quick buttons (`QuickNav`)
 
-Phones show four icon-only tabs in the bottom panel (`MobileDock`) of every page: Translate,
-Dictionary, Review, Pick words (names in `aria-label`/`title`). The current page's tab is filled.
+Phones show M3's navigation bar (`MobileDock`) on every page, four tabs with an icon over a one-word name: Translate,
+Dictionary, Review, Pick. The current tab's icon sits in a pill. Keep the names to one short word in every language.
 The phone drawer holds only what the dock lacks — Learn, Progress, Plan, Settings — never a
 second copy of a tab. Desktop shows neither the panel nor the tabs. Every tab and menu item has
 its own icon: two places never share one.
@@ -211,7 +218,7 @@ its own icon: two places never share one.
 ## Word games (`SnakeView`, `SnakeBoard`)
 
 Games live in the Learn hub's "Play" group. They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
-the buttons — and raised tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
+the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
 The rules come from `@polyglot/core/word-snake`, the one engine the web may import (`architecture.md`).

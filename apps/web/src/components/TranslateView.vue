@@ -98,7 +98,7 @@
               </button>
             </div>
           </div>
-          <div v-else-if="otherLanguage" role="alert" class="space-y-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+          <div v-else-if="otherLanguage" role="alert" class="space-y-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
             <p>
               <LangFlag :code="otherLanguage.lang" />
               {{ t(otherLanguage.supported ? "web.translate.addLanguage" : "web.translate.languageUnsupported", { lang: languageName(otherLanguage.lang) }) }}
@@ -135,11 +135,11 @@
             </button>
           </div>
           <!-- A card from history too old to save: one tap makes it again, fresh and saveable. -->
-          <div v-else-if="staleSave" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+          <div v-else-if="staleSave" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
             <span>{{ t("web.translate.saveExpired") }}</span>
             <button type="button" class="btn-secondary" @click="translateAgain">{{ t("web.translate.translateAgain") }}</button>
           </div>
-          <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+          <p v-else-if="errorKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
             {{ t(errorKey, errorParams) }}
           </p>
         </template>
@@ -181,12 +181,12 @@
                       <BookmarkPlus class="size-4" stroke-width="2.5" aria-hidden="true" />
                     </DropdownMenuTrigger>
                     <DropdownMenuPortal>
-                      <DropdownMenuContent align="end" :side-offset="8" :collision-padding="16" class="z-50 min-w-60 rounded-2xl border border-line bg-surface p-1.5 shadow-xl">
+                      <DropdownMenuContent align="end" :side-offset="8" :collision-padding="16" class="z-50 min-w-60 menu p-1.5">
                         <DropdownMenuLabel class="px-3 pb-1 pt-2 text-sm text-ink-muted">{{ t("web.translate.saveTo") }}</DropdownMenuLabel>
                         <DropdownMenuItem
                           v-for="dictionary in dictionaries"
                           :key="dictionary.id"
-                          class="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-base outline-none data-[highlighted]:bg-surface-muted"
+                          class="menu-item !text-base"
                           @select="save(dictionary)"
                         >
                           <span class="w-6 text-center text-xl" aria-hidden="true">{{ dictionary.icon ?? "📘" }}</span>
@@ -216,7 +216,7 @@
             <Transition name="collapse">
               <div v-if="card?.correction" class="collapse-box !mt-0">
                 <div><div class="pt-3">
-                  <div class="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+                  <div class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
                     <p class="font-semibold">{{ t("web.translate.corrected", { corrected: card.correction.corrected }) }}</p>
                     <p class="mt-1">{{ card.correction.explanation || t("web.translate.typoFixed", { word: card.correction.original }) }}</p>
                   </div>
@@ -227,7 +227,7 @@
             <Transition name="collapse">
               <div v-if="card?.unverified" class="collapse-box !mt-0">
                 <div><div class="pt-3">
-                  <p class="flex items-start gap-2 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+                  <p class="flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
                     <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                     {{ t("web.translate.unverified") }}
                   </p>
@@ -267,8 +267,8 @@
                 <div><div class="pt-3">
                   <div class="mb-1.5 flex h-[1.375rem] items-center"><div class="skeleton h-3.5 w-20 rounded-full" /></div>
                   <div class="flex h-[2.125rem] gap-2">
-                    <div class="skeleton h-full w-16 rounded-xl" />
-                    <div class="skeleton h-full w-20 rounded-xl" />
+                    <div class="skeleton h-full w-16 rounded-lg" />
+                    <div class="skeleton h-full w-20 rounded-lg" />
                   </div>
                 </div></div>
               </div>
@@ -289,7 +289,7 @@
                  on top, and its notes and examples folded right under it. Rows glide in as their words land; keyed by
                  the word, so a new card replaces the old rows at once (folding them shut while new ones opened
                  stretched the card and shrank it back). -->
-            <TransitionGroup :key="resultSeq" tag="div" name="collapse" class="divide-y divide-line rounded-xl bg-surface-muted px-4">
+            <TransitionGroup :key="resultSeq" tag="div" name="collapse" class="divide-y divide-line rounded-2xl bg-surface-muted px-4">
               <div v-for="translation in rows" :key="`${resultSeq}:${translation.lang}`" class="collapse-box">
                 <!-- Padding inside the folding child: on the box itself it stayed when the row folded shut, then snapped. -->
                 <div><TranslationBlock class="py-4" :translation="translation" part="fold" stream :pending="waiting" :pickable="!waiting" @pick-synonym="searchSynonym">

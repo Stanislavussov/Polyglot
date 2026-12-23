@@ -10,12 +10,7 @@
           :key="option.value"
           type="button"
           :aria-pressed="modelValue[group.key] === option.value"
-          :class="[
-            'flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-center text-sm font-medium transition-colors',
-            modelValue[group.key] === option.value
-              ? 'border-primary bg-primary-soft text-primary-soft-fg'
-              : 'border-line text-ink hover:bg-surface-muted',
-          ]"
+          class="filter-chip !px-3"
           @click="emit('update', group.key, option.value)"
         >
           <Check v-if="modelValue[group.key] === option.value" class="size-4 shrink-0" aria-hidden="true" />

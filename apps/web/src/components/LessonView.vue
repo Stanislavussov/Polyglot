@@ -4,7 +4,7 @@
     <h1 class="page-title">{{ t("web.lesson.title") }}</h1>
 
     <p v-if="locked" class="card text-ink-muted">{{ t("web.lesson.locked") }}</p>
-    <p v-else-if="loadFailed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-else-if="loadFailed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <div v-else-if="!history" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
 
     <LessonRecorder v-else-if="stage === 'recording'" :recording="recording" @close="backToSetup" />
@@ -13,8 +13,8 @@
 
     <template v-else>
       <p class="text-base text-ink-muted">{{ t("web.lesson.intro") }}</p>
-      <p v-if="noticeText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ noticeText }}</p>
-      <div v-if="history.lessonsLeft === 0" role="status" class="flex flex-wrap items-center gap-3 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+      <p v-if="noticeText" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ noticeText }}</p>
+      <div v-if="history.lessonsLeft === 0" role="status" class="flex flex-wrap items-center gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
         <span class="min-w-0 flex-1">{{ t(history.lessonLimit === 0 ? "web.lesson.planOnly" : "web.lesson.limitReached") }}</span>
         <a v-if="history.lessonLimit === 0" href="/plan/" class="btn-secondary shrink-0">{{ t("web.limit.seePlans") }}</a>
       </div>
@@ -29,7 +29,7 @@
           <legend id="lesson-source" class="mb-2 text-sm text-ink-muted">{{ t("web.lesson.sourceLegend") }}</legend>
           <div role="radiogroup" aria-labelledby="lesson-source" class="grid gap-2">
             <label v-for="option in SOURCES" :key="option.value" :class="['choice !items-start !py-3', offered(option.value) ? '' : 'cursor-not-allowed opacity-60']">
-              <input v-model="source" type="radio" name="lesson-source" class="mt-0.5 size-5 shrink-0 accent-primary" :value="option.value" :disabled="!offered(option.value)" />
+              <input v-model="source" type="radio" name="lesson-source" class="mt-0.5 size-5 shrink-0" :value="option.value" :disabled="!offered(option.value)" />
               <component :is="option.icon" class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
               <span class="min-w-0">
                 <span class="block text-base font-semibold">{{ t(`web.lesson.source.${option.value}`) }}</span>
@@ -62,7 +62,7 @@
         <p v-if="history.items.length === 0" class="text-ink-muted">{{ t("web.lesson.historyEmpty") }}</p>
         <ul v-else class="space-y-3">
           <li v-for="item in history.items" :key="item.id">
-            <button type="button" class="card flex w-full min-w-0 items-center gap-3 !border-control-line !p-4 text-left hover:shadow-lg" :disabled="opening === item.id" @click="open(item.id)">
+            <button type="button" class="card flex w-full min-w-0 items-center gap-3 !p-4 text-left state-layer" :disabled="opening === item.id" @click="open(item.id)">
               <LangFlag :code="item.lang" class="shrink-0" />
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-base font-semibold">{{ formatDate(item.startedAt) }}</span>

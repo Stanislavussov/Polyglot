@@ -21,7 +21,7 @@
               <PopoverContent
                 :side-offset="8"
                 :collision-padding="16"
-                class="z-30 w-80 max-w-[calc(100vw-2rem)] space-y-2 rounded-2xl border border-line bg-surface p-4 text-sm shadow-xl"
+                class="z-30 w-80 max-w-[calc(100vw-2rem)] space-y-2 menu p-4 text-sm"
               >
                 <p class="text-base">
                   <s>{{ part.mistake.fragment }}</s> → <b>{{ part.mistake.correction }}</b>

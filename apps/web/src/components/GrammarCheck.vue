@@ -14,7 +14,7 @@
       <template #tools="{ voiceBusy }"><slot name="tools" :busy="busy || voiceBusy" /></template>
       <template #notice>
         <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
-        <p v-else-if="errorText" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ errorText }}</p>
+        <p v-else-if="errorText" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ errorText }}</p>
       </template>
     </ComposerCard>
 
@@ -32,7 +32,7 @@
       <template v-else>
         <h2 class="font-semibold">{{ t("web.learn.grammar.issues") }}</h2>
         <ol class="space-y-3">
-          <li v-for="(issue, index) in result.errors" :key="index" class="space-y-1 rounded-xl bg-surface-muted px-4 py-3 text-sm">
+          <li v-for="(issue, index) in result.errors" :key="index" class="space-y-1 rounded-2xl bg-surface-muted px-4 py-3 text-sm">
             <p>
               {{ index + 1 }}. <s>{{ issue.fragment }}</s> → <b>{{ issue.correction }}</b>
             </p>

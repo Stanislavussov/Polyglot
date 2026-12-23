@@ -31,7 +31,7 @@
             <PopoverContent
               align="end"
               :side-offset="8"
-              class="z-30 w-80 rounded-2xl border border-line bg-surface p-4 shadow-xl"
+              class="z-30 w-80 menu p-4"
             >
               <DictionaryFilters :model-value="filters" :active-count="activeCount" @update="setFilter" @reset="resetFilters" />
             </PopoverContent>
@@ -57,7 +57,7 @@
             v-model="query"
             type="search"
             maxlength="100"
-            class="field min-h-12 text-ellipsis pl-10 pr-3 focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-ring"
+            class="field min-h-12 text-ellipsis pl-10 pr-3"
             :placeholder="t(isDesktop ? 'web.dictionary.searchHint' : 'web.dictionary.search')"
           />
         </div>
@@ -92,11 +92,11 @@
     </ul>
 
     <!-- Above the list: under twenty rows the learner never saw what their tap did. -->
-    <p v-if="notice" role="status" class="mt-4 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
-    <p v-if="placedMessage" role="status" class="mt-4 rounded-xl bg-surface-muted px-4 py-3 text-sm">{{ placedMessage }}</p>
-    <p v-if="actionFailed" role="alert" class="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-if="notice" role="status" class="mt-4 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
+    <p v-if="placedMessage" role="status" class="mt-4 rounded-2xl bg-surface-muted px-4 py-3 text-sm">{{ placedMessage }}</p>
+    <p v-if="actionFailed" role="alert" class="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
 
-    <p v-if="failed" role="alert" class="mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-if="failed" role="alert" class="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <div v-else-if="loading && !data" class="card mt-6"><MonsterLoader :label="t('web.common.loading')" /></div>
     <div v-else-if="data && data.items.length === 0" class="mt-6">
       <p class="text-sm text-ink-muted">{{ filtersActive ? t("web.dictionary.emptyFiltered") : t("web.dictionary.empty") }}</p>

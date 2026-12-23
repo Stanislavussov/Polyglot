@@ -16,7 +16,7 @@
       </div>
       <ul class="grid gap-3 sm:grid-cols-2">
         <li v-for="preset in shownPresets" :key="preset.id">
-          <button type="button" class="card flex min-h-16 border-control-line w-full items-center gap-3 text-left text-xl font-semibold hover:bg-surface-muted" @click="generate(preset.id)">
+          <button type="button" class="card flex min-h-16 w-full items-center gap-3 text-left text-xl font-semibold state-layer" @click="generate(preset.id)">
             <span class="text-2xl" aria-hidden="true">{{ preset.emoji }}</span>{{ preset.title }}
           </button>
         </li>
@@ -25,7 +25,7 @@
 
     <MonsterLoader v-if="busy" compact :label="t('web.learn.pick.generating')" />
     <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
-    <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
+    <p v-else-if="errorKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
 
     <section v-if="set && !busy" class="space-y-4" aria-live="polite">
       <header class="space-y-2">

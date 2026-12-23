@@ -40,20 +40,3 @@ export const HUE_SOFT: Record<Hue, string> = {
   violet: "bg-hue-violet-soft text-hue-violet",
   red: "bg-hue-red-soft text-hue-red",
 };
-
-export const HUE_SOLID: Record<Hue, string> = {
-  blue: "bg-hue-blue text-hue-fg",
-  yellow: "bg-hue-yellow text-hue-fg",
-  green: "bg-hue-green text-hue-fg",
-  violet: "bg-hue-violet text-hue-fg",
-  red: "bg-hue-red text-hue-fg",
-};
-
-// A soft wash from one corner of a tile: tells the Learn modes apart at a glance.
-export const HUE_WASH: Record<Hue, string> = {
-  blue: "from-hue-blue-soft",
-  yellow: "from-hue-yellow-soft",
-  green: "from-hue-green-soft",
-  violet: "from-hue-violet-soft",
-  red: "from-hue-red-soft",
-};

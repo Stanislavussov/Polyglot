@@ -28,6 +28,28 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
+
+  /* M3 checkbox and radio: an outline when empty, a solid primary with a tick or a dot when chosen. */
+  input[type="checkbox"],
+  input[type="radio"] {
+    @apply size-5 shrink-0 cursor-pointer appearance-none border-2 border-control-line bg-transparent bg-center bg-no-repeat transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  input[type="checkbox"] {
+    @apply rounded checked:border-primary checked:bg-primary;
+  }
+
+  input[type="checkbox"]:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.4 3 3 6-6.6'/%3E%3C/svg%3E");
+  }
+
+  input[type="radio"] {
+    @apply rounded-full checked:border-ring;
+  }
+
+  input[type="radio"]:checked {
+    background-image: radial-gradient(circle, var(--color-ring) 0 45%, transparent 50%);
+  }
 }
 
 @layer components {
@@ -50,22 +72,42 @@
     --sk-shine: color-mix(in srgb, var(--color-surface) 55%, var(--sk-base));
   }
 
+  /* M3 filled card: a tone above the page, the extra-large 28px corner, no border and no shadow. */
   .card {
-    @apply rounded-3xl border border-b-4 border-line bg-surface bg-surface-sheen p-4 shadow-card sm:p-6;
+    @apply rounded-3xl bg-surface p-4 sm:p-6;
   }
 
-  /* The 2px border and 4px foot add 6px, so py-2 keeps a one-line button at 44px; a taller one moved the Translate box between modes. */
+  /* M3 state layer: hover and press lay 8% and 10% of the text's own colour over whatever fill is underneath. An inset
+     shadow, not a pseudo-element: it follows the corners and leaves ::after to the tap targets. */
+  .state-layer {
+    @apply duration-200;
+    transition-property: box-shadow, border-radius, background-color, color;
+  }
+
+  @media (hover: hover) {
+    .state-layer:hover:not(:disabled) {
+      box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 8%, transparent);
+    }
+  }
+
+  .state-layer:active:not(:disabled) {
+    box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  /* M3 Expressive button: a pill whose corners tighten while it is pressed. The radius is half of a 48px button, not
+     9999px, which would only start to move at the very end of the transition. */
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 py-2 text-sm font-bold transition duration-200 hover:-translate-y-0.5 disabled:hover:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply state-layer inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[1.5rem] px-5 py-2 text-sm font-semibold active:rounded-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:active:rounded-[1.5rem];
   }
 
   .btn-primary {
     /* Solid pale fill when disabled: the phone button floats over the page, so opacity let the text behind it show through. */
-    @apply btn border border-b-4 border-primary-edge bg-primary text-primary-fg shadow-primary disabled:border-primary-off hover:bg-primary-hover active:translate-y-0.5 active:shadow-none disabled:shadow-none disabled:bg-primary-off disabled:text-primary-fg disabled:opacity-100;
+    @apply btn bg-primary text-primary-fg disabled:bg-primary-off disabled:opacity-100;
   }
 
+  /* M3 tonal button. */
   .btn-secondary {
-    @apply btn border border-b-4 border-control-line bg-surface text-primary-soft-fg shadow-edge hover:border-ring active:translate-y-0.5 active:shadow-none;
+    @apply btn bg-secondary text-secondary-fg;
   }
 
   /* A sign-in provider button: 40px pill, logo left, label centred; a long label wraps and the pill grows instead of overflowing. */
@@ -84,9 +126,9 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='8 6 48 46'%3E%3Cmask id='e'%3E%3Crect width='64' height='64' fill='white'/%3E%3Ccircle cx='24.5' cy='33.5' r='7' fill='black'/%3E%3Ccircle cx='39.5' cy='33.5' r='7' fill='black'/%3E%3Ccircle cx='25.5' cy='34.5' r='3.2' fill='white'/%3E%3Ccircle cx='38.5' cy='34.5' r='3.2' fill='white'/%3E%3C/mask%3E%3Cg mask='url(%23e)'%3E%3Cpath d='M16 28 L11 7 L32 21 Z'/%3E%3Cpath d='M48 28 L53 7 L32 21 Z'/%3E%3Cpath d='M32 14c10.5 0 18.5 7.8 18.5 18.5v5c0 8.3-8.3 14-18.5 14s-18.5-5.7-18.5-14v-5C13.5 21.8 21.5 14 32 14z'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
   }
 
-  /* The filters' quiet "reset": text-sized, still a 44px tap target. */
+  /* The filters' quiet "reset" (M3 text button): still a 44px tap target. */
   .filter-reset {
-    @apply inline-flex min-h-11 shrink-0 items-center rounded-xl px-3 text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent;
+    @apply state-layer inline-flex min-h-11 shrink-0 items-center rounded-[1.375rem] px-3 text-sm font-semibold text-primary disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   /* Round icon chip at the end of a primary button. It inverts the button's own colours: the old
@@ -95,14 +137,14 @@
     @apply -my-1 -mr-3 grid size-8 shrink-0 place-items-center rounded-full bg-primary-fg text-primary;
   }
 
-  /* A round icon-only button beside a headword: the speaker and the card settings share it so they match. */
+  /* M3 tonal icon button beside a headword: the speaker and the card settings share it so they match. */
   .btn-icon {
-    @apply relative inline-flex size-9 shrink-0 items-center justify-center rounded-xl border border-b-4 border-control-line bg-surface text-primary shadow-edge transition duration-200 hover:-translate-y-0.5 hover:border-ring active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60;
+    @apply state-layer relative inline-flex size-9 shrink-0 items-center justify-center rounded-[1.125rem] bg-secondary text-secondary-fg active:rounded-lg disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   /* The circle must fit the headword's 36px line; the invisible ring keeps the 44px tap target. */
   .btn-icon::after {
-    @apply absolute -inset-1 rounded-xl content-[''];
+    @apply absolute -inset-1 rounded-full content-[''];
   }
 
   /* A text button in a card's row of icon buttons: their 36px height and the same invisible 44px ring,
@@ -112,13 +154,12 @@
   }
 
   .btn-card::after {
-    @apply absolute -inset-1 rounded-xl content-[''];
+    @apply absolute -inset-1 rounded-full content-[''];
   }
 
-  /* A word on a card (a synonym, an alternative) and its small tag (noun, idiom): no frame, the card buttons' radius,
-     so chips, flags and buttons share one shape. */
+  /* A word on a card (a synonym, an alternative): M3 chip corners, so a word never reads as a pill-shaped button. */
   .word-chip {
-    @apply rounded-xl bg-primary-soft px-3 py-1 text-base text-primary-soft-fg;
+    @apply rounded-lg bg-primary-soft px-3 py-1 text-base text-primary-soft-fg;
   }
 
   /* A chip that opens its own search: the same chip, with a tap area stretched to 40px by an invisible edge so the list
@@ -132,7 +173,7 @@
   }
 
   .word-chip-quiet {
-    @apply rounded-xl bg-surface-muted px-3 py-1 text-base text-ink;
+    @apply rounded-lg bg-surface-muted px-3 py-1 text-base text-ink;
   }
 
   /* A small caps heading that opens a part of a card ("About this word", "In detail"): names the part without
@@ -149,19 +190,6 @@
   /* A word's part of speech, on its own line above the word: quiet italic, the way a dictionary prints it. */
   .word-tag {
     @apply block text-sm italic text-ink-muted;
-  }
-
-  /* Background shapes from the Figma hero: blurred leaf circles, thin rings and lime dots. */
-  .backdrop-blob {
-    @apply absolute rounded-full bg-primary opacity-[0.14] blur-3xl;
-  }
-
-  .backdrop-ring {
-    @apply absolute rounded-full border border-primary opacity-[0.15];
-  }
-
-  .backdrop-dot {
-    @apply absolute rounded-full bg-accent opacity-70;
   }
 
   /* A piece of the translate card that just arrived: it settles in instead of popping. */
@@ -187,18 +215,79 @@
     min-height: 0;
   }
 
-  /* A pickable tile (checkbox, radio or toggle): raised like a button, so a choice reads as something to press;
-     a checked input inside, or .choice-on, fills it with the primary tint. */
+  /* A pickable tile (checkbox, radio or toggle): outlined until chosen; a checked input inside, or .choice-on, fills it
+     with the primary container. */
   .choice {
-    @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-b-4 border-control-line bg-surface px-3 py-2 text-left text-sm shadow-edge transition-colors hover:border-ring has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:checked]:text-primary-soft-fg;
+    @apply flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border border-control-line px-4 py-2 text-left text-sm transition-colors [@media(hover:hover)]:hover:bg-surface-muted has-[:checked]:border-primary has-[:checked]:!bg-primary-soft has-[:checked]:text-primary-soft-fg;
   }
 
   .choice-on {
-    @apply border-primary bg-primary-soft text-primary-soft-fg;
+    @apply border-primary !bg-primary-soft text-primary-soft-fg;
   }
 
+  /* M3 filter chip: outlined, filled with the primary container once pressed. The tick inside says it without colour. */
+  .filter-chip {
+    @apply state-layer inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-control-line px-4 py-2 text-center text-sm font-medium text-ink disabled:cursor-not-allowed disabled:opacity-60 aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-fg;
+  }
+
+  /* M3 outlined text field: a 1px outline that thickens and turns primary on focus. */
   .field {
-    @apply min-h-11 w-full rounded-2xl border border-control-line bg-surface px-4 py-2 text-base shadow-well transition-colors focus:border-ring text-ink placeholder:text-ink-muted;
+    @apply min-h-12 w-full rounded-2xl border border-control-line bg-transparent px-4 py-2 text-base text-ink outline-none transition-colors placeholder:text-ink-muted focus:border-ring;
+  }
+
+  .field:focus,
+  .composer:focus-within {
+    box-shadow: inset 0 0 0 1px var(--color-ring);
+  }
+
+  /* The one text box (ComposerCard and its copy on the loading page): the shape of M3's search field. */
+  .composer {
+    @apply rounded-3xl border border-control-line bg-surface p-3 transition-colors focus-within:border-ring;
+  }
+
+  /* M3 switch, for one setting that is on or off (a list of choices keeps checkboxes). The thumb grows when on, so the
+     state never rests on colour alone. */
+  input[type="checkbox"].switch {
+    @apply relative h-8 w-[3.25rem] rounded-full bg-surface-muted bg-none checked:bg-primary;
+  }
+
+  .switch::before {
+    @apply absolute left-1.5 top-1/2 size-4 -translate-y-1/2 rounded-full bg-control-line content-[''];
+    transition:
+      transform 200ms cubic-bezier(0.2, 0, 0, 1),
+      background-color 200ms;
+  }
+
+  .switch:checked::before {
+    @apply bg-primary-fg;
+    transform: translate(1.25rem, -50%) scale(1.5);
+  }
+
+  /* What floats over the page (M3 menu): level 2, the large corner, no outline. Its rows are .menu-item. */
+  .menu {
+    @apply rounded-2xl bg-surface-overlay shadow-level2;
+  }
+
+  .menu[data-state="open"] {
+    animation: menu-in 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .menu-item {
+    @apply flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-md px-3 text-sm font-medium text-ink outline-none first:rounded-t-xl last:rounded-b-xl data-[highlighted]:bg-surface-muted;
+  }
+
+  /* The phone's top bar takes the card tone once the page moves under it (M3 top app bar). Browsers without scroll
+     timelines keep it in the page's tone. */
+  .top-bar {
+    @apply bg-sidebar;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .top-bar {
+      animation: top-bar-scrolled linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 48px;
+    }
   }
 }
 
@@ -220,6 +309,19 @@
 .collapse-leave-to {
   grid-template-rows: 0fr;
   opacity: 0;
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes top-bar-scrolled {
+  to {
+    background-color: var(--color-surface);
+  }
 }
 
 @keyframes stream-fade {
@@ -274,12 +376,6 @@ html[data-goal-remembered] [data-early-goal] {
   }
   .sidebar-collapsed .app-sidebar .sb-label {
     display: none;
-  }
-  .app-backdrop {
-    left: var(--sidebar-w, 256px);
-  }
-  .sidebar-collapsed .app-backdrop {
-    left: 68px;
   }
 }
 

@@ -17,7 +17,7 @@
         />
       </div>
     </template>
-    <p v-if="notice" role="status" class="mb-4 rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
+    <p v-if="notice" role="status" class="mb-4 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
     <EntryDetail :entry="entry" :fallback="fallback" :failed="failed" :audio="audio" :speak-langs="speakLangs" @retry="load" @notice="(key) => (notice = key)" />
   </BottomSheet>
 </template>

@@ -5,31 +5,36 @@ const config: Config = {
   content: ["./src/**/*.{astro,html,js,ts,vue}"],
   theme: {
     extend: {
-      // Every plain `border`, `border-t`, `divide-y` is 2px: hairlines vanished on dark surfaces.
-      borderWidth: { DEFAULT: "2px" },
+      // Material 3's shape scale: sm 8 = lg, medium 12 = xl, large 16 = 2xl and extra-large 28 = 3xl (Tailwind's is 24).
+      borderRadius: { "3xl": "1.75rem" },
       // text-primary reads primary-text: the fill blue is too dark for text on the dark theme.
       textColor: { primary: { DEFAULT: "var(--color-primary-text)" } },
-      // The whole type scale: 15 captions, 17 body, 20 titles, 24/30 display. xs and lg are deliberately unused.
+      // The whole type scale: 15 captions, 17 body, 20 titles, 24/30 display; lg is deliberately unused.
+      // xs is M3's 12px navigation bar label and nothing else.
       fontSize: {
+        xs: ["0.75rem", { lineHeight: "1rem" }],
         sm: ["0.9375rem", { lineHeight: "1.375rem" }],
         base: ["1.0625rem", { lineHeight: "1.625rem" }],
       },
       colors: {
         canvas: "var(--color-canvas)",
-        surface: { DEFAULT: "var(--color-surface)", muted: "var(--color-surface-muted)" },
+        surface: {
+          DEFAULT: "var(--color-surface)",
+          muted: "var(--color-surface-muted)",
+          overlay: "var(--color-surface-overlay)",
+        },
         silhouette: "var(--color-silhouette)",
         line: "var(--color-line)",
         "control-line": "var(--color-control-line)",
         ink: { DEFAULT: "var(--color-ink)", muted: "var(--color-ink-muted)" },
         primary: {
           DEFAULT: "var(--color-primary)",
-          hover: "var(--color-primary-hover)",
-          edge: "var(--color-primary-edge)",
           off: "var(--color-primary-off)",
           fg: "var(--color-primary-fg)",
           soft: "var(--color-primary-soft)",
           "soft-fg": "var(--color-primary-soft-fg)",
         },
+        secondary: { DEFAULT: "var(--color-secondary)", fg: "var(--color-secondary-fg)" },
         danger: { DEFAULT: "var(--color-danger)", soft: "var(--color-danger-soft)" },
         warning: { soft: "var(--color-warning-soft)", fg: "var(--color-warning-fg)" },
         accent: { DEFAULT: "var(--color-accent)", fg: "var(--color-accent-fg)" },
@@ -64,17 +69,13 @@ const config: Config = {
         sans: ["var(--font-sans)"],
         display: ["var(--font-display)"],
       },
-      backgroundImage: {
-        "surface-sheen": "var(--gradient-surface)",
-      },
       boxShadow: {
-        card: "var(--shadow-card)",
-        soft: "var(--shadow-soft)",
-        primary: "var(--shadow-primary)",
-        dock: "var(--shadow-dock)",
-        edge: "var(--shadow-edge)",
-        well: "var(--shadow-well)",
+        level1: "var(--shadow-level1)",
+        level2: "var(--shadow-level2)",
+        level3: "var(--shadow-level3)",
       },
+      // M3's standard easing, for every transition.
+      transitionTimingFunction: { DEFAULT: "cubic-bezier(0.2, 0, 0, 1)" },
     },
   },
   plugins: [],

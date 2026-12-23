@@ -6,7 +6,7 @@
     </div>
     <div role="radiogroup" aria-labelledby="theme-title" class="grid grid-cols-1 gap-2 sm:grid-cols-3">
       <label v-for="option in OPTIONS" :key="option.value" class="choice">
-        <input v-model="choice" type="radio" name="theme" class="size-5 shrink-0 accent-primary" :value="option.value" />
+        <input v-model="choice" type="radio" name="theme" class="size-5 shrink-0" :value="option.value" />
         <component :is="option.icon" class="size-5 shrink-0" aria-hidden="true" />
         <span class="min-w-0">{{ t(`web.theme.${option.value}`) }}</span>
       </label>

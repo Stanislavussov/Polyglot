@@ -14,7 +14,7 @@
       </div>
       <template v-else>
         <p class="text-base">{{ t("web.extension.connectText") }}</p>
-        <p v-if="state === 'failed'" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+        <p v-if="state === 'failed'" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
           {{ t("web.extension.failed") }}
         </p>
         <button type="button" class="btn-primary" :disabled="state === 'busy'" @click="connect">

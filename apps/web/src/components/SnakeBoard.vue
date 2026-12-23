@@ -27,7 +27,7 @@
         :aria-pressed="chain.includes(cell)"
         :lang="lang"
         :class="[
-          'relative grid aspect-square place-items-center rounded-xl border border-b-4 font-display font-bold transition-colors duration-100',
+          'relative grid aspect-square place-items-center rounded-xl border font-display font-bold transition-colors duration-100',
           token.type === 'tile' ? 'text-sm' : 'text-2xl',
           chain.includes(cell) ? TILE[tone] : token.type === 'tile' ? 'border-control-line bg-primary-soft text-primary-soft-fg' : 'border-control-line bg-surface text-ink',
           cell === hint && 'ring-4 ring-ring',
@@ -58,8 +58,8 @@ const props = defineProps<{
 const emit = defineEmits<{ act: [action: SnakeAction] }>();
 
 const TILE: Record<BoardTone, string> = {
-  play: "border-primary-edge bg-primary text-primary-fg",
-  answer: "border-primary-edge bg-primary text-primary-fg",
+  play: "border-primary bg-primary text-primary-fg",
+  answer: "border-primary bg-primary text-primary-fg",
   solved: "border-hue-green bg-hue-green text-hue-fg",
   missed: "border-danger bg-danger-soft text-danger",
 };

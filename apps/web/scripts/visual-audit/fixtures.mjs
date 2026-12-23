@@ -140,6 +140,22 @@ export function fixtures(long, ui = "en") {
   const article = { id: 1, title: long ? W.sentence : "Short news", url: W.url, siteName: long ? "Frankfurter Allgemeine Zeitung Online Edition" : "FAZ", language: "de", wordCount: 1234, truncated: long, status: "completed", createdAt: "2026-12-01T10:00:00Z" };
   const phrase = (i) => ({ id: i, phrase: i % 2 ? W.word : "gut", nativeTranslation: W.tr, emoji: "🙂", type: "noun", level: "B2", context: W.sentence, timestampSeconds: 61 * i, saved: i === 2 });
 
+  const mistake = {
+    id: 1,
+    source: "conversation",
+    sessionId: "1",
+    lang: "de",
+    context: long ? W.sentence : "Ich habe gegangen.",
+    fragment: "habe",
+    correction: "bin",
+    category: "tense",
+    categoryLabel: "Tense",
+    explanation: W.sentence,
+    example: "Ich bin gegangen.",
+    streak: 1,
+    resolved: false,
+    createdAt: "2026-12-01T10:00:00.000Z",
+  };
   return {
     "GET /auth/config": { botId: 1, devLogin: true, googleClientId: null },
     "GET /auth/methods": { methods: ["telegram"] },
@@ -185,7 +201,7 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, features: { progress: true, talk: true } },
     "GET /settings": settings,
     "GET /extensions": { items: [{ id: 1, browser: "Chrome", createdAt: "2026-12-01T10:00:00Z", lastUsedAt: "2026-12-20T10:00:00Z" }] },
     "GET /settings/card": { synonyms: true, example: true, hint: false },
@@ -202,6 +218,18 @@ export function fixtures(long, ui = "en") {
     "GET /loader/translate": { emoji: ["🤔"], stages: [["Thinking…"]] },
     "POST /translate": card,
     "POST /translate/etymology": { etymology: W.sentence },
+    "GET /mistakes/due": { dueCount: long ? 1234 : 3, resolveStreak: 3, items: [mistake] },
+    "GET /mistakes": {
+      items: [mistake, { ...mistake, id: 2, source: "grammar_check" }],
+      nextOffset: 2,
+      dueCount: long ? 1234 : 3,
+      resolveStreak: 3,
+      totals: { open: long ? 12345 : 4, resolved: 2 },
+      categories: [
+        { category: "tense", label: long ? W.sentence : "Tense", count: long ? 12345 : 3 },
+        { category: "article", label: "Article", count: 1 },
+      ],
+    },
     "GET /progress/goal": { nearest: long ? W.sentence : "3 more reviews today", rewards: [] },
     "GET /progress": {
       enabled: true,
@@ -211,7 +239,7 @@ export function fixtures(long, ui = "en") {
       recovery: long ? W.sentence : null,
       stats: ["128 words", "12 learned"],
       reviewLabel: "Review",
-      metrics: { band: "steady", words: long ? 123456 : 128, mature: long ? 98765 : 12, due: long ? 4321 : 5, activeDays: 14, ladder },
+      metrics: { band: "steady", words: long ? 123456 : 128, mature: long ? 98765 : 12, stages: long ? { new: 1234, learning: 12345, known: 11112, mature: 98765 } : { new: 40, learning: 50, known: 26, mature: 12 }, due: long ? 4321 : 5, activeDays: 14, ladder },
       ladder: { lines: ["a", "b"], nearest: "3 more", rewards: [] },
     },
     "GET /review/next": {

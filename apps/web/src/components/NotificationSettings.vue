@@ -6,7 +6,7 @@
     </div>
 
     <label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
-      <input type="checkbox" class="size-5 accent-primary" :checked="notif.enabled" :disabled="saving" @change="save({ enabled: !notif.enabled })" />
+      <input type="checkbox" role="switch" class="switch" :checked="notif.enabled" :disabled="saving" @change="save({ enabled: !notif.enabled })" />
       {{ t("web.notif.enabled") }}
     </label>
 
@@ -20,7 +20,7 @@
             type="button"
             :aria-pressed="notif.channel === channel"
             :disabled="saving || (channel === 'web' && !appCanNotify)"
-            class="min-h-11 rounded-xl border border-line px-3 text-sm aria-pressed:border-primary aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-fg disabled:opacity-50"
+            class="filter-chip !px-3"
             @click="chooseChannel(channel)"
           >
             {{ t(`web.notif.channel.${channel}`) }}
@@ -92,7 +92,7 @@
       </form>
     </template>
 
-    <p v-if="failed" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
     <p v-else-if="saved" role="status" class="text-sm text-primary-soft-fg">{{ t("web.common.saved") }}</p>
   </section>
 </template>

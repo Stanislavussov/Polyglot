@@ -27,7 +27,7 @@
       @unavailable="error = t('web.common.error')"
     />
 
-    <p v-if="error" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ error }}</p>
+    <p v-if="error" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ error }}</p>
   </section>
 </template>
 

@@ -7,7 +7,7 @@
       enter-active-class="transition duration-200"
       leave-active-class="transition duration-200"
     >
-      <p v-if="toastMessage" class="flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-bold text-primary-fg shadow-lg">
+      <p v-if="toastMessage" class="flex items-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-medium text-surface shadow-level3">
         <Check class="size-4" aria-hidden="true" />{{ toastMessage }}
       </p>
     </Transition>
