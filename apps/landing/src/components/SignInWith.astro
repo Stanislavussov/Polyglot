@@ -15,16 +15,16 @@ const services = [
 ---
 
 <div class:list={["flex items-center", Astro.props.class]}>
-  <span class="mr-1 text-sm text-ink-muted">No card needed. Sign in with</span>
+  <span class="mr-1.5 text-sm text-ink-muted"><span class="font-semibold text-ink">No card needed.</span> Sign in with</span>
   {
     services.map((service) => (
       <a
         href={LOGIN_URL}
         aria-label={`Sign in with ${service.name}`}
         title={service.name}
-        class="grid size-11 place-items-center rounded-full transition-colors hover:bg-surface-muted"
+        class="grid h-11 w-8 place-items-center rounded-full transition-colors hover:bg-surface-muted"
       >
-        <service.logo class="size-6" />
+        <service.logo class="size-[1.125rem]" />
       </a>
     ))
   }

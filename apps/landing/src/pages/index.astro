@@ -171,8 +171,11 @@ const structuredData = JSON.stringify({
     <p class="mt-5 text-sm text-ink-muted">Prefer a chat? There is also a <a href={TELEGRAM_URL} class="text-link">Telegram bot</a> with the same dictionary.</p>
   </section>
 
-  <section class="relative isolate overflow-hidden pt-16 text-center sm:pt-24">
-    <div class="backdrop-blob -bottom-40 left-1/2 -z-10 size-[40rem] max-w-full -translate-x-1/2 !opacity-25" aria-hidden="true"></div>
+  <!-- Above the footer, so the paws can hold on to its edge. -->
+  <section class="relative isolate z-10 pt-16 text-center sm:pt-24">
+    <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+      <div class="backdrop-blob -bottom-40 left-1/2 size-[40rem] max-w-full -translate-x-1/2 !opacity-25"></div>
+    </div>
     <div class="wrap">
       <h2 class="mx-auto max-w-3xl text-balance text-[2.75rem] font-extrabold leading-[1.05] sm:text-6xl sm:leading-[1.05]">Feed it your first word.</h2>
       <p class="section-text mx-auto text-balance">Saving and reviewing words is free for as long as you like. For the first week everything else is open too. Pay only if you want more after that.</p>
@@ -180,7 +183,11 @@ const structuredData = JSON.stringify({
         <a href={WEB_APP_URL} class="btn-primary btn-large">Learn words for free</a>
       </div>
       <SignInWith class="mt-4 justify-center" />
-      <BigMonster class="mx-auto -mb-[9%] mt-12 block w-72 sm:-mb-20 sm:w-[26rem]" />
+      <div class="relative mx-auto mt-8 w-72 sm:mt-10 sm:w-96" aria-hidden="true">
+        <div class="overflow-hidden px-[16%] pt-3"><BigMonster class="-mb-[20%] block w-full" /></div>
+        <span class="absolute -bottom-4 left-[4%] h-9 w-14 rounded-full bg-primary sm:h-11 sm:w-[4.5rem]"></span>
+        <span class="absolute -bottom-4 right-[4%] h-9 w-14 rounded-full bg-primary sm:h-11 sm:w-[4.5rem]"></span>
+      </div>
     </div>
   </section>
 </SiteLayout>
