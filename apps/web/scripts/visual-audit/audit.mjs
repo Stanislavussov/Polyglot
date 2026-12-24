@@ -115,6 +115,8 @@ function startServer(length) {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (url.pathname.startsWith("/api/")) {
       const key = `${req.method} ${url.pathname.slice(4)}`;
+      // No news here: "no content" ends the stream, and an open connection would never let the network fall idle.
+      if (key === "GET /friends/live") return res.writeHead(204).end();
       const answer = answers[key];
       // A function answers by what was sent.
       const body = typeof answer === "function" ? answer(await sentJson(req)) : answer;

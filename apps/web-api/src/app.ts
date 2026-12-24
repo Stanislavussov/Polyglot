@@ -18,6 +18,7 @@ import { entryExploreRoutes } from "./routes/entry-explore.js";
 import { explainRoutes } from "./routes/explain.js";
 import { extensionRoutes } from "./routes/extension.js";
 import { feedRoutes } from "./routes/feed.js";
+import { friendLiveRoutes } from "./routes/friend-live.js";
 import { friendRoutes } from "./routes/friends.js";
 import { learnPracticeRoutes } from "./routes/learn-practice.js";
 import { lessonRoutes } from "./routes/lesson.js";
@@ -122,6 +123,7 @@ export async function buildWebApiApp(
   testAccountRoutes(app, services, config.production);
   profileRoutes(app, services);
   friendRoutes(app, services);
+  friendLiveRoutes(app, services);
   sharedDictionaryRoutes(app, services);
   sharedWordRoutes(app, services, config.jwtSecret);
   settingsRoutes(app, services, config.vapidPublicKey);

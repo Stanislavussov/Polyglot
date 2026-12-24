@@ -101,7 +101,7 @@ an icon and a label always come with it.
 | `text-2xl` | 24px | big numbers, section headings |
 | `text-3xl` | 30px | page titles (`.page-title`), the headword on a card |
 
-`text-xs` (12px) is M3's navigation bar label and appears nowhere but `QuickNav`. `text-lg` is not used. Extra sizes create the "every line a different size" look.
+`text-xs` (12px) is M3's navigation bar label and appears nowhere but `QuickNav` and the count on the menu button (`NewsBadge`). `text-lg` is not used. Extra sizes create the "every line a different size" look.
 Never add arbitrary sizes like `text-[13px]`.
 A headline never shrinks to fit: when its last word and button need more than a line, the button
 moves under the word.
@@ -325,7 +325,7 @@ drawer too: new learners looked for them there (owner, 2026-12-24). The arrow be
 signing out: nothing stands in both.
 
 News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
-`NewsDot` where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
+`NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
 `architecture.md` → Friends.
 
 ## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`)

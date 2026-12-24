@@ -167,7 +167,13 @@ export type {
   SharedDictionaryRepository,
   SharedDictionaryWord,
 } from "./ports/shared-dictionary.repository.js";
-export type { SharedWord, SharedWordRepository, WordMeaning, WordToShare } from "./ports/shared-word.repository.js";
+export type {
+  SharedWord,
+  SharedWordRepository,
+  WordMeaning,
+  WordPair,
+  WordToShare,
+} from "./ports/shared-word.repository.js";
 export type {
   CreateSubscriptionInput,
   Subscription,
@@ -483,6 +489,7 @@ export { wordOfEntry } from "./modules/shared-words/for-learner.js";
 export * from "./modules/shared-words/link.js";
 export { isWordToken, newWordToken } from "./modules/shared-words/link-token.js";
 export * from "./modules/shared-words/service.js";
+export * from "./modules/shared-words/telling.js";
 export * from "./modules/srs/index.js";
 export { saveStarterWord } from "./modules/starter-words/save-starter-word.js";
 export { findStarterWord, type StarterWord, starterWords } from "./modules/starter-words/starter-words.js";

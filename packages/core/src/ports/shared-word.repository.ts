@@ -57,4 +57,11 @@ export interface SharedWordRepository {
   markSeen(receiverId: number, senderId: number): Promise<void>;
   /** Words not seen yet, by the friend who sent them. People who are no longer friends are left out. */
   countUnseen(receiverId: number): Promise<Map<number, number>>;
+  /**
+   * Who has words they neither saw nor were told of, and from which friend. Left out: a pair told of within `quietMs`
+   * and still not opened, and words taken from a link, which their receiver chose themselves.
+   */
+  untoldPairs(ages: { minAgeMs: number; maxAgeMs: number; quietMs: number }): Promise<WordPair[]>;
+  /** Marks the unseen words as told, from everybody or from one friend; returns the ones it marked, oldest first. */
+  markTold(receiverId: number, senderId?: number): Promise<Pick<SharedWord, "id" | "original" | "emoji">[]>;
 }

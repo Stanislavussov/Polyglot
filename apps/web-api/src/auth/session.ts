@@ -44,8 +44,8 @@ const PUBLIC_PATHS = new Set([
   ...PAYMENT_NOTIFY_PATHS,
 ]);
 
-/** Asked by every open page on a timer: the signed token is enough, a look at the user row would keep Neon awake. */
-const NO_DATABASE_PATHS: ReadonlySet<string> = new Set(["/api/friends/news"]);
+/** Held by every open page: the signed token is enough, a look at the user row on each connection would wake Neon. */
+const NO_DATABASE_PATHS: ReadonlySet<string> = new Set(["/api/friends/live"]);
 
 /**
  * Every /api request outside the login routes needs a signed session AND a live

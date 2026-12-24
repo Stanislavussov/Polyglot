@@ -1,4 +1,4 @@
-/** An open page learns that friends did something without asking the database: real routes, real database. */
+/** An open page is told what friends did without asking the database: real routes, real database, a real connection. */
 import { closeDb, getLang, userRepository, vocabularyRepository } from "@polyglot/adapter-db";
 import type { Friend, HistoryWord } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
@@ -22,15 +22,14 @@ async function openPage(web: Web, learningLangs: string[]) {
   const call = (method: "GET" | "POST" | "PATCH" | "DELETE", url: string, payload?: unknown) =>
     web.call(cookie, method, url, payload);
   const { profile } = (await call("GET", "/api/me")).body as { profile: { nickname: string } };
-  const ask = async () => ((await call("GET", "/api/friends/news")).body as { stamp: string }).stamp;
-  let seen = await ask();
+  let seen = web.services.friendNews.stampOf(userId);
   /** Whether anything changed since the last time it was asked. */
   const news = async () => {
     const before = seen;
-    seen = await ask();
+    seen = web.services.friendNews.stampOf(userId);
     return seen !== before;
   };
-  return { userId, nickname: profile.nickname, call, news };
+  return { userId, cookie, nickname: profile.nickname, call, news };
 }
 
 describe("news from friends", () => {
@@ -116,18 +115,46 @@ describe("news from friends", () => {
     expect((await bob.call("GET", "/api/me")).body).toMatchObject(counts as object);
   });
 
-  it("asks for a session, and answers with no database at all", async () => {
+  it("asks for a session", async () => {
     const web = await createWebHarness();
-    const { call } = await openPage(web, ["cs"]);
-    expect((await web.call("", "GET", "/api/friends/news")).status).toBe(401);
+    expect((await web.call("", "GET", "/api/friends/live")).status).toBe(401);
+  });
 
+  it("sends the stamp at once and at every change, with no database at all, until the page closes", async () => {
+    const web = await createWebHarness();
+    const ann = await openPage(web, ["cs"]);
+    const { friendNews } = web.services;
+    const origin = await web.app.listen({ port: 0, host: "127.0.0.1" });
     const url = process.env.DATABASE_URL;
     await closeDb();
     process.env.DATABASE_URL = "postgresql://nobody@127.0.0.1:1/none";
     try {
-      expect((await call("GET", "/api/friends/news")).status).toBe(200);
-      // Any other route needs it, so the one above would have failed too.
-      expect((await call("GET", "/api/friends")).status).toBe(500);
+      const page = new AbortController();
+      const response = await fetch(`${origin}/api/friends/live`, {
+        headers: { cookie: ann.cookie },
+        signal: page.signal,
+      });
+      expect(response.headers.get("content-type")).toContain("text/event-stream");
+      const reader = response.body?.pipeThrough(new TextDecoderStream()).getReader();
+      let received = "";
+      const until = async (text: string) => {
+        while (!received.includes(text)) received += (await reader?.read())?.value ?? "";
+      };
+      await until(`data: ${friendNews.stampOf(ann.userId)}\n\n`);
+      expect(friendNews.openPages(ann.userId)).toBe(1);
+      friendNews.changed(ann.userId);
+      await until(`data: ${friendNews.stampOf(ann.userId)}\n\n`);
+      // Any other route needs the database, so the one above would have failed too.
+      expect((await ann.call("GET", "/api/friends")).status).toBe(500);
+
+      page.abort();
+      await reader?.cancel().catch(() => undefined);
+      await vi.waitFor(() => expect(friendNews.openPages(ann.userId)).toBe(0));
+
+      // A page still open must not hold up a deploy.
+      const left = await fetch(`${origin}/api/friends/live`, { headers: { cookie: ann.cookie } });
+      await web.app.close();
+      await left.text();
     } finally {
       await closeDb();
       process.env.DATABASE_URL = url;
