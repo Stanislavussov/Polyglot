@@ -326,6 +326,7 @@ async function runNotificationBatch(sendFn: SendFn, deps: SchedulerDeps): Promis
         traceId: newTraceId(),
         source: "cron",
         jobName: "notifications",
+        feature: "notifications",
         userId: user.userId,
         ...(batchTraceId !== undefined && { parentTraceId: batchTraceId }),
       },

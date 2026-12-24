@@ -19,6 +19,7 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes } from "node:crypto";
+import type { FeatureChannel, ProductFeature } from "../modules/product-features/features.js";
 
 /**
  * Identifying fields carried by every log line produced inside a trace.
@@ -36,6 +37,10 @@ export interface TraceContext {
   telegramId?: number;
   chatId?: number;
   updateId?: number;
+  /** What the learner is using; every AI call of this trace is counted under it. */
+  feature?: ProductFeature;
+  /** The plan at that moment, for the same count. */
+  plan?: string;
   /** Job identity for background traces (scheduler tick, retention run, …). */
   jobName?: string;
   /**
@@ -66,6 +71,18 @@ export function getTraceContext(): TraceContext | undefined {
   return storage.getStore();
 }
 
+const CHANNEL_OF_SOURCE: Record<string, FeatureChannel> = {
+  "web.request": "web",
+  "extension.request": "extension",
+  "telegram.update": "bot",
+  cron: "background",
+};
+
+/** Where the active trace came from; undefined outside a trace, as in a script. */
+export function traceChannel(): FeatureChannel | undefined {
+  return CHANNEL_OF_SOURCE[storage.getStore()?.source ?? ""];
+}
+
 /**
  * The active trace flattened into log fields, for the logger's pino `mixin`.
  *
@@ -84,6 +101,7 @@ export function traceLogFields(): Record<string, string | number> {
     ...(trace.telegramId !== undefined && { telegramId: trace.telegramId }),
     ...(trace.chatId !== undefined && { chatId: trace.chatId }),
     ...(trace.updateId !== undefined && { updateId: trace.updateId }),
+    ...(trace.feature !== undefined && { feature: trace.feature }),
     ...(trace.jobName !== undefined && { jobName: trace.jobName }),
     ...(trace.parentTraceId !== undefined && { parentTraceId: trace.parentTraceId }),
   };

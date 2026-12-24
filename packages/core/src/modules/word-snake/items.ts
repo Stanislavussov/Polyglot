@@ -38,7 +38,11 @@ export function snakeDifficulty(level: string): SnakeDifficulty {
   return INTERMEDIATE;
 }
 
-const MAX_WORDS = 4;
+/**
+ * The dictionary files everything up to six words as a "phrase", so "I would like tea" reaches the game as one:
+ * the length keeps sentences out.
+ */
+const MAX_WORDS = 3;
 /** A whole-word tile must still read at the smallest type size on a 390px phone. */
 const MAX_TILE_LETTERS = 6;
 const LETTERS_ONLY = /^\p{L}+$/u;
@@ -67,6 +71,16 @@ function words(answer: string): string[] {
 }
 
 const letterCount = (word: string): number => Array.from(word).length;
+
+/** "the table", "der Tisch" and "to throw" are one word each to a learner. */
+export const LEADS: ReadonlySet<string> = new Set(
+  "to a an the der die das ein eine le la les un une el los las una il lo gli i o os as um uma".split(" "),
+);
+
+export function isPhrase(text: string): boolean {
+  const parts = words(text.toLowerCase());
+  return parts.length > (LEADS.has(parts[0] ?? "") ? 2 : 1);
+}
 
 /** One letter, one tile: "ß" has no single capital ("SS"), so it stays as it is written. */
 function capital(letter: string): string {

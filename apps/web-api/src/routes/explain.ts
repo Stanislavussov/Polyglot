@@ -30,12 +30,28 @@ const describeSchema = z.object({
   helped: z.boolean().default(false),
 });
 
-/** A guess already paid for must reach the learner even when its grade is not stored. */
-async function grade(services: WebServices, userId: number, entryId: number, helped: boolean): Promise<void> {
+type Described = Pick<z.infer<typeof describeSchema>, "word" | "language" | "helped">;
+
+/**
+ * Graded here, not by the browser: the server is the one that knows the word was understood. A miss is no grade, since a
+ * word can be known well and still be hard to describe, and a ready-made word has no schedule: both are only
+ * remembered as played, with no rating. An answer already paid for must reach the learner even when this fails.
+ */
+async function record(
+  services: WebServices,
+  userId: number,
+  { word, language: lang, helped }: Described,
+  guessed: boolean,
+): Promise<void> {
   try {
-    await rateWord(services, userId, entryId, helped ? "hard" : "good", "explain");
+    if (guessed && "entryId" in word) {
+      await rateWord(services, userId, word.entryId, helped ? "hard" : "good", "explain");
+    } else {
+      const played = "entryId" in word ? word : { ...word, lang };
+      await services.wordReviewRepository.logPractice(userId, played, "explain", { lang });
+    }
   } catch (err) {
-    logEvent("word_explain.grade_failed", { userId, entryId, ...errorFields(err) }, "error");
+    logEvent("word_explain.grade_failed", { userId, ...word, ...errorFields(err) }, "error");
   }
 }
 
@@ -79,10 +95,8 @@ export function explainRoutes(app: FastifyInstance, services: WebServices): void
             .status(429)
             .send({ code: "limit", reason: "word_explain", resetAt: outcome.resetAt.toISOString() });
         }
-        // Graded here, not by the browser: the server is the one that knows the word was understood. A miss is no grade,
-        // since a word can be known well and still be hard to describe.
-        if (outcome.status === "guessed" && "entryId" in description.word) {
-          await grade(services, user.id, description.word.entryId, helped);
+        if (outcome.status === "guessed" || outcome.status === "missed") {
+          await record(services, user.id, body.data, outcome.status === "guessed");
         }
         return outcome;
       } catch (err) {

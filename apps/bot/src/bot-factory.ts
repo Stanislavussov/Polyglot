@@ -225,7 +225,7 @@ export interface CreatePolyglotBotOptions {
   token: string;
   services?: BotContext["services"];
   sessionStorage?: StorageAdapter<SessionData>;
-  /** The web app's origin, for buttons that open a web-only screen such as a voice call. */
+  /** The web app's origin, for buttons that open a web-only screen such as the rewards. */
   webAppOrigin?: string;
   apiRoot?: string;
   /**

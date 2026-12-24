@@ -116,7 +116,7 @@ export function fixtures(long, ui = "en") {
   });
   const dictionaries = [
     { id: 1, name: "Main", icon: "📘", isDefault: true, count: 128 },
-    { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345 },
+    { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345, ...(process.env.REWARDS && { shared: true }) },
   ];
   const plans = [
     { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: [], extensionDaily: 30, current: false, buyable: false },
@@ -207,15 +207,18 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, showsProgress: true, features: { progress: true, talk: true, liveTalk: true }, access: { video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", mentor: "ok", etymology: "ok" }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true, talk: true, liveTalk: true }, access: { video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", mentor: "ok", etymology: "ok" }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
+    "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["fox", "owl", "team_squad"] },
+    "POST /rewards/seen": null,
     "POST /dictionaries/2/entries": ({ entryIds }) => ({ added: entryIds.length, full: false }),
     "GET /dictionaries/2/people": {
+      team: { days: 6 },
       admin: true,
       people: ["admin", "member", "invited"].map((role, i) => ({ id: i + 20, role, nickname: long ? "W".repeat(20) : ["Bagel", "Brave Crab", "Bodrý Krab"][i], monster: BUILT_MONSTER })),
     },
-    "GET /friends/3": { dictionaries: [{ id: 2, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", joined: true }, { id: 3, name: "Travel", icon: null, joined: false }], progress: { words: long ? 12480 : 120, mature: long ? 10240 : 35, activeDays: 14 } },
+    "GET /friends/3": { dictionaries: [{ id: 2, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", joined: true }, { id: 3, name: "Travel", icon: null, joined: false }], progress: { words: long ? 12480 : 120, mature: long ? 10240 : 35, activeDays: 14, rewards: long ? ["fox", "owl", "wolf", "bear", "lion", "dragon", "team_squad", "team_crew", "team_legion"] : ["fox", "team_squad"] } },
     "GET /friends/3/words": {
       friend: { id: 3, state: "friend", nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } },
       more: true,
@@ -266,7 +269,7 @@ export function fixtures(long, ui = "en") {
       upgradeUrl: "https://t.me/bot",
     },
     "GET /dictionaries": { items: dictionaries },
-    "GET /dictionary": { items: [1, 2, 3, 4, 5, 6].map(item), audio: "ok", dictionary: dictionaries[process.env.SHARED ? 1 : 0], total: long ? 12345 : 6, page: 1, pageSize: 20 },
+    "GET /dictionary": { items: [1, 2, 3, 4, 5, 6].map(item), audio: "ok", dictionary: dictionaries[process.env.SHARED ? 1 : 0], cover: process.env.REWARDS ? { teamDays: Number(process.env.REWARDS), sharedId: Number(process.env.COVER ?? 1), monsters: ["pear", "ghost", "round", "cube"].slice(0, long ? 4 : 3).concat(process.env.TEAM === "10" ? ["pear", "ghost", "round", "cube", "pear", "ghost", "round"] : []).map((body) => ({ ...BUILT_MONSTER, body })) } : null, total: long ? 12345 : 6, page: 1, pageSize: 20 },
     "GET /dictionary/1": entry,
     "GET /loader/translate": { emoji: ["🤔"], stages: [["Thinking…"]] },
     "POST /translate": card,
@@ -382,7 +385,7 @@ export function fixtures(long, ui = "en") {
       page: 1,
       totalPages: 2,
       suggestions: [{ lang: "de", index: 0, title: long ? W.sentence : "Easy German", channel: long ? "Easy Languages Channel Official" : "Easy German", videoId: "dQw4w9WgXcQ", flag: "🇩🇪" }],
-      creators: [{ lang: "de", groups: [{ group: "talk", creators: [{ id: "a", name: long ? "Very Long Creator Name Channel" : "Easy German" }] }] }],
+      creators: [{ lang: "de", groups: [{ group: "talk", creators: [{ id: "a", name: long ? "Very Long Creator Name Channel" : "Easy German", avatarUrl: "https://yt3.ggpht.com/audit" }, { id: "b", name: long ? "Gemeinschaftsproduktionsgesellschaft" : "Hotel Matze", avatarUrl: null }] }] }],
     },
     "GET /videos/search": { videos: [1, 2].map((i) => ({ videoId: `dQw4w9WgXc${i}`, title: video.title, channel: video.channel, durationSeconds: 3723, views: i === 1 ? 1234567 : null, channelAvatarUrl: "https://yt3.ggpht.com/audit", url: W.url })) },
     "GET /videos/1": { video, page: 1, totalPages: 3, totalPhrases: 23, phrases: [1, 2, 3].map(phrase) },

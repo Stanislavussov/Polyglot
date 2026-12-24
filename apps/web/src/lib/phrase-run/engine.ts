@@ -60,12 +60,16 @@ export interface RunEngineOptions {
   teach: boolean;
   /** How many more times to say that a train can be jumped on. */
   trainTips: number;
+  /** Phrases finished in earlier runs, the longest ago first. */
+  met: readonly string[];
   /** Where on the endless way this run begins. */
   start: number;
   /** The learner asked the system for less motion. */
   still: boolean;
   sound: RunSound;
   onHud(hud: RunHud): void;
+  /** A phrase is behind the learner for this run. */
+  onMet(phraseId: string): void;
   onEnd(result: RunResult): void;
 }
 
@@ -115,8 +119,8 @@ export class RunEngine {
     private readonly hero: Hero,
     private readonly world: World,
   ) {
-    const { phrases, calm, teach, trainTips, start, canvas } = options;
-    this.run = new Run(phrases, { calm, teach, on: (event) => this.on(event) });
+    const { phrases, calm, teach, trainTips, start, met, canvas } = options;
+    this.run = new Run(phrases, { calm, teach, met, on: (event) => this.on(event) });
     this.lessonsLeft = teach ? LESSONS : 0;
     this.trainTips = trainTips;
     world.start = start;
@@ -368,6 +372,7 @@ export class RunEngine {
         return;
       case "phrase":
         this.finished(event.phrase, event.clean, event.back);
+        this.options.onMet(event.phrase.id);
         return;
       case "life":
         sound.say("streak");

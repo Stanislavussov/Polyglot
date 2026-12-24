@@ -163,8 +163,6 @@
         </button>
       </div>
     </article>
-    <!-- Under the card and after it: the count arrives on its own, and above the card it pushed the word down. -->
-    <MistakesDueBanner v-if="state" />
   </section>
 </template>
 
@@ -183,7 +181,6 @@ import { splitAnswer } from "../lib/card-order";
 import { useWordExplore } from "../lib/use-word-explore";
 import { settings } from "../lib/settings-store";
 import type { CardFrontFields, Rating, ReviewState, WordStage } from "../lib/types";
-import MistakesDueBanner from "./MistakesDueBanner.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import NativeMeaningBlock from "./NativeMeaningBlock.vue";
 import ReviewRating from "./ReviewRating.vue";

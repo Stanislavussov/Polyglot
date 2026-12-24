@@ -5,6 +5,7 @@
 import type { AudienceGroup, PackSourceWord, SupportedLang } from "@polyglot/core";
 import { errorFields, isSupported, localizePackWords, logEvent, t, WORD_PACK_MIN_LEVEL } from "@polyglot/core";
 import { wordPackPublishCounter } from "../../metrics.js";
+import { trackFeature } from "../../observability/product-events.js";
 import type { BotContext } from "../../types.js";
 import { resolveDefaultAIModel } from "../../utils/ai-model.js";
 
@@ -50,6 +51,7 @@ export async function handleDictPack(ctx: BotContext): Promise<void> {
   }
 
   await ctx.answerCallbackQuery();
+  trackFeature(ctx, "wordPacks");
   await ctx.reply(t("wordPackPublishing", lang, { name: dictionary.name }));
 
   try {

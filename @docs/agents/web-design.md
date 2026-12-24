@@ -23,18 +23,20 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 5. **Same thing, same look.** Reuse the shared component instead of restyling in place:
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
    `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
-   sub-page's title, `LibraryRow` for a saved video or article, `TopStrip`, `BottomSheet`.
+   sub-page's title, `LibraryRow` for a saved video or article, `TopStrip`, `BottomSheet`,
+   `DaysBar` for days towards a reward, `RewardShelf` for the rewards (emblems, not cartoons:
+   `AGENTS.md` rule 10).
 6. **Appear and leave smoothly.** A block that comes or goes above other content (a banner, the
    greeting) sits in `<Transition name="collapse">` with `.collapse-box`, so what is below glides.
    Something the next visit will show again is remembered and drawn by the loading page
    (`ShellSkeleton`, BaseLayout's head script), like the page title.
-   A side notice that loads on its own (`MistakesDueBanner`) goes under the main content instead, where it moves nothing.
+   A side notice that loads on its own goes under the main content instead, where it moves nothing.
 7. **One or two things on arrival** (owner, 2026-12-23). A page opens on what it is for and one next step.
    Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
    detail folds under a `CardFold` (Progress). No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
-   a gift just earned (`TopStrip`, any page, once) or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
+   a gift or a reward just earned (`TopStrip`, any page, once) or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
    Above it, while the site is in beta, `BetaBar` stands on every page but onboarding and cannot be closed (owner,
    2026-12-24): it opens the feedback form (`ReportSheet`) in place. The sign-in page only says "beta", with no link:
    the form needs an account.
@@ -88,9 +90,14 @@ Each section owns one of Google's brand hues (`hue-*` tokens, `apps/web/src/lib/
 Translate blue, Dictionary yellow, Review green, Learn violet, Progress red. The hue marks the
 section in the sidebar and the phone tabs (a pill in the hue's soft tone behind the current one), and tints only the
 *icon* of a secondary action (`BarAction.hue`); buttons, cards and text stay neutral. One exception: the Learn hub's
-mode tiles (`LearnView`) each wear their own hue, as on the landing: a soft media area with the icon on an M3 "cookie"
+mode tiles (`LearnTiles`) each wear their own hue, as on the landing: a soft media area with the icon on an M3 "cookie"
 shape (`ShapeIcon`, a different number of scallops per mode), so the modes read apart at a glance. Colour never carries meaning alone:
 an icon and a label always come with it.
+
+The Games page shows a moment of each game instead of the icon (`GamePicture`; owner, 2026-12-24: real pictures from the games, rich in
+colour but not childish: deep tones, words first). They are drawn from the game's own parts, so they follow the game and the learner's monster; a new game needs one. Only
+the two painted in a canvas are photos, `public/games/run.webp` and `slope.webp`: a 16:9 picture of the stage with the texts hidden,
+taken anew when its look changes.
 
 ## Type scale — the only allowed sizes
 
@@ -199,7 +206,8 @@ only for the English string is broken.
 - **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
   free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`, a paid button wears `PaidBadge`, a link to a
   video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise), a video
-  is `VideoCard` everywhere (`VideoThumb` preview with the length, title, channel, one meta line, actions flush right), a phrase found in a video or an article is
+  is `VideoCard` everywhere (`VideoThumb` preview with the length, title, channel, one meta line, actions flush right), a channel's round picture
+  is `ChannelAvatar` (its first letter until there is one), a phrase found in a video or an article is
   `PhraseCard`, the bar and "Step 2 of 3" of any
   walk-through is `StepProgress` (the onboarding, the install guide). A new
   shared component that others should reach for gets a line in this file.
@@ -311,10 +319,10 @@ Save button. A tap on any other printed word translates and selects it. Labels n
 ## Quick buttons (`QuickNav`)
 
 Phones show M3's navigation bar (`MobileDock`) on every page, four tabs with an icon over a one-word name: Translate,
-Dictionary, Review, Learn. The current tab's icon sits in a pill. Keep the names to one short word in every language.
+Dictionary, Review, Activities. The current tab's icon sits in a pill. Keep the names to one short word in every language.
 The bar's top corners are rounded (28px) with a hairline and an upward shadow (`shadow-dock`): the owner's choice over
 M3's square, flat bar; without the edge the curve vanishes against a white card scrolling under it.
-Learn opens `LearnSheet`, a sheet over the page with every learning mode: games first, as large tiles in a group of their own, the rest as
+Activities opens `LearnSheet`, a sheet over the page with every learning mode: games first, as large tiles in a group of their own, the rest as
 rows. A new game or mode is one entry in `lib/learn-modes.ts`, which also feeds the Learn page; it never gets a tab of
 its own, because a fifth name does not fit a small phone in the longer languages.
 Desktop shows neither the panel nor the tabs. Every tab and menu item has its own icon: two places never share one.
@@ -322,10 +330,11 @@ Desktop shows neither the panel nor the tabs. Every tab and menu item has its ow
 ## Side menu (`NavList`, `lib/nav-menu.ts`)
 
 One menu for the desktop sidebar and the phone drawer, in three groups with a heading each: every day (Translate, Dictionary,
-Review, Learning), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). Whatever a learner may want to
+Review, Games, Activities), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). Whatever a learner may want to
 find has a line here: the monster and the friends behind the avatar went unnoticed (owner, 2026-12-24). The dock's four
-pages are in the drawer too: new learners looked for them there. The arrow beside Learning opens the list of modes from
-`lib/learn-modes.ts` in place, closed at first so the groups under it stay in sight; the name opens the Learn page.
+pages are in the drawer too: new learners looked for them there. Games opens the games' own page
+(`GamesView`), Activities the page of every mode (`LearnView`), both drawn with `LearnTiles`. They are plain links like every
+other line, with no list unfolding under them; a game lights Games, any other mode Activities (owner, 2026-12-24).
 
 The button at the foot (`UserMenu`) says "More options" and keeps only the rare things: the extension, installing the app,
 a promo code, feedback, signing out. Nothing stands in both.

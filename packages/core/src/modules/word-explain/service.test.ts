@@ -87,6 +87,7 @@ describe("startWordExplain", () => {
         getSettings: async () => ({ nativeLang: lang === "ru" ? "en" : "ru", learningLangs: [lang] }),
         getLanguageLevels: async () => [{ languageCode: lang, proficiencyLevel: level }],
       },
+      wordReviewRepository: { findPlayedWords: async () => [] },
       languageCache: { getAllLangs: () => LANGS },
     }) as unknown as WordSnakeDeps;
 

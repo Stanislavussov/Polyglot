@@ -72,7 +72,7 @@
             </DialogClose>
           </div>
           <!-- The dock's pages too: new learners looked for them here (owner, 2026-12-24). -->
-          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" @close="drawerOpen = false" /></div>
+          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" /></div>
           <UserMenu :active="page === 'extension' || page === 'promo'" @navigate="navigate" @close="drawerOpen = false" />
         </DialogContent>
       </DialogPortal>
@@ -87,7 +87,15 @@
       <Transition name="collapse">
         <div v-if="stripNews" class="collapse-box">
           <div>
-            <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
+            <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" href="/progress/" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
+            <TopStrip
+              v-else-if="stripNews === 'reward'"
+              :text="t('web.rewards.new', { name: rewardNames(newRewards) })"
+              href="/progress/"
+              :hide-label="t('web.push.noticeClose')"
+              @open="navigate('progress')"
+              @hide="markRewardsSeen"
+            />
             <InstallBanner v-else @install="acceptInstallOffer" @later="answerInstallOffer('later')" />
           </div>
         </div>
@@ -140,7 +148,8 @@ import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { followFriendNews, friendNews } from "../lib/friend-news";
-import { loadMe } from "../lib/me-store";
+import { loadMe, me } from "../lib/me-store";
+import { markRewardsSeen, rewardNames } from "../lib/rewards";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { navigationStep } from "../lib/navigation";
@@ -185,6 +194,7 @@ import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
 import GrammarCheckView from "./GrammarCheckView.vue";
+import GamesView from "./GamesView.vue";
 import LearnView from "./LearnView.vue";
 import LessonView from "./LessonView.vue";
 import MistakesView from "./MistakesView.vue";
@@ -240,6 +250,7 @@ const views = {
   settings: SettingsView,
   plan: PlanView,
   learn: LearnView,
+  games: GamesView,
   mentor: MentorChatView,
   grammar: GrammarCheckView,
   expressions: ExpressionsView,
@@ -273,6 +284,7 @@ const PAGE_PATH: Record<PageName, string> = {
   welcome: "/welcome/",
   plan: "/plan/",
   learn: "/learn/",
+  games: "/learn/games/",
   mentor: "/learn/mentor/",
   grammar: "/learn/grammar/",
   expressions: "/learn/expressions/",
@@ -306,6 +318,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   welcome: "web.welcome.title",
   plan: "web.plan.title",
   learn: "web.nav.learn",
+  games: "web.learn.hub.group.play",
   mentor: "web.learn.mentor",
   grammar: "web.learn.grammar",
   expressions: "web.learn.expressions",
@@ -466,7 +479,10 @@ const installOffer = computed(
     shouldOfferGuide({ kind: guideKind.value, onboarding: onboarding.value, offer: guideOffer, now: Date.now() }),
 );
 
-const stripNews = computed(() => topStripNews({ page: page.value, gift: gift.value, installOffer: installOffer.value }));
+const newRewards = computed(() => me.value?.newRewards ?? []);
+const stripNews = computed(() =>
+  topStripNews({ page: page.value, gift: gift.value, rewards: newRewards.value.length > 0, installOffer: installOffer.value }),
+);
 
 // The browser's own install window needs this very tap, so a browser that has one skips the guide.
 async function acceptInstallOffer(): Promise<void> {

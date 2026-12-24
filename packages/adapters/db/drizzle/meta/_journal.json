@@ -673,6 +673,27 @@
       "when": 1798148602317,
       "tag": "0095_silent_joystick",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1798151446610,
+      "tag": "0096_mute_gauntlet",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1798152451872,
+      "tag": "0097_absent_kat_farrell",
+      "breakpoints": true
+    },
+    {
+      "idx": 98,
+      "version": "7",
+      "when": 1798152669931,
+      "tag": "0098_real_oracle",
+      "breakpoints": true
     }
   ]
 }

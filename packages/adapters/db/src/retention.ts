@@ -19,7 +19,7 @@
  * timezone.
  */
 import { MOMENTUM_CLAIM_KINDS, PRACTICE_EVENTS } from "@polyglot/core";
-import { and, lt, notInArray } from "drizzle-orm";
+import { and, eq, lt, notInArray, or } from "drizzle-orm";
 import { getDb } from "./connection.js";
 import {
   aiRequestLatencies,
@@ -127,9 +127,18 @@ export async function runTelemetryRetention(retentionDays = DEFAULT_RETENTION_DA
     // never dangles behind a session that can still reference it.
     db.delete(mentorMessages).where(lt(mentorMessages.createdAt, cutoff)).returning({ id: mentorMessages.id }),
     // The funnel of games and modes is kept: whether a game got better shows only over months.
+    // Uses of a feature live as long as the AI calls they are compared with.
     db
       .delete(productEvents)
-      .where(and(lt(productEvents.createdAt, productCutoff), notInArray(productEvents.event, [...PRACTICE_EVENTS])))
+      .where(
+        or(
+          and(
+            lt(productEvents.createdAt, productCutoff),
+            notInArray(productEvents.event, [...PRACTICE_EVENTS, "feature.run"]),
+          ),
+          and(lt(productEvents.createdAt, cutoff), eq(productEvents.event, "feature.run")),
+        ),
+      )
       .returning({ id: productEvents.id }),
     db
       .delete(notificationDeliveries)

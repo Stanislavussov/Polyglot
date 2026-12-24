@@ -1,20 +1,31 @@
 import type { LanguageCachePort } from "../../ports/language-cache.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
-import { starterWords } from "../starter-words/starter-words.js";
+import type { WordReviewRepository } from "../../ports/word-review.repository.js";
+import { type StarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "./board.js";
 import { pickSnakeItems, SNAKE_ITEMS_PER_GAME, type SnakeCandidates } from "./pick.js";
+import { playedBefore } from "./played.js";
 import { ALL_LANGUAGES, createSnakeSession, type SnakeSession } from "./session.js";
 import { takeInTurn } from "./turns.js";
+import { easeIn } from "./warm-up.js";
 
 export interface WordSnakeDeps {
   vocabularyRepository: Pick<VocabularyRepository, "findDueForSrs" | "findAheadForSrs">;
   userRepository: Pick<UserRepository, "getSettings" | "getLanguageLevels">;
   languageCache: Pick<LanguageCachePort, "getAllLangs">;
+  wordReviewRepository: Pick<WordReviewRepository, "findPlayedWords">;
 }
 
-/** Enough rows that words filtered out by level or language still leave a full game. */
-const CANDIDATE_ROWS = 60;
+/**
+ * Enough rows that a learner's own words fill the game even when sentences, long phrases and other languages,
+ * which it leaves out, come first in the schedule.
+ */
+const CANDIDATE_ROWS = 200;
+
+/** The ready-made set keeps sentences too: "how are you" as a phrase of no part of speech, "I don't know" as a verb. */
+const isWordOrPhrase = (word: StarterWord): boolean =>
+  word.kind === "word" || (word.pos !== "other" && !word.id.startsWith("I "));
 
 export interface SnakeRequest {
   /** Entries already played this visit; other words come before them. */
@@ -37,27 +48,27 @@ export async function startWordSnake(
   { seen = [], seenStarters = [], language }: SnakeRequest = {},
 ): Promise<SnakeSession | null> {
   const rows = CANDIDATE_ROWS + seen.length;
-  const [settings, levels, due, ahead] = await Promise.all([
+  const [settings, levels, due, ahead, played] = await Promise.all([
     deps.userRepository.getSettings(userId),
     deps.userRepository.getLanguageLevels(userId),
     deps.vocabularyRepository.findDueForSrs(userId, now, rows),
     deps.vocabularyRepository.findAheadForSrs(userId, now, rows),
+    playedBefore(deps.wordReviewRepository, userId),
   ]);
   const codes = new Map(deps.languageCache.getAllLangs().map((l) => [l.id, l.code]));
   const learningLangs = (settings?.learningLangs ?? levels.map((l) => l.languageCode)).filter(
     (code) => code !== settings?.nativeLang,
   );
   const seed = `${userId}:${now.toISOString().slice(0, 10)}`;
-  const played = new Set(seenStarters);
   const candidates: SnakeCandidates = {
     due,
     ahead,
     nativeLang: settings?.nativeLang,
+    played,
     seen,
-    startersFor: (code, level) => {
-      const words = shuffled(starterWords(level, code, settings?.nativeLang ?? ""), seededRandom(seed));
-      return [...words.filter((w) => !played.has(w.id)), ...words.filter((w) => played.has(w.id))];
-    },
+    seenStarters,
+    startersFor: (code, level) =>
+      shuffled(starterWords(level, code, settings?.nativeLang ?? "").filter(isWordOrPhrase), seededRandom(seed)),
     learningLangs,
     levels,
     languageCodeOf: (id) => codes.get(id),
@@ -69,9 +80,11 @@ export async function startWordSnake(
       SNAKE_ITEMS_PER_GAME,
     );
     const [main] = picks;
-    return main ? createSnakeSession({ items, seed, languageCode: ALL_LANGUAGES, level: main.level }) : null;
+    return main
+      ? createSnakeSession({ items: easeIn(items), seed, languageCode: ALL_LANGUAGES, level: main.level })
+      : null;
   }
   const picked = pickSnakeItems({ ...candidates, language });
   if (!picked) return null;
-  return createSnakeSession({ ...picked, seed });
+  return createSnakeSession({ ...picked, items: easeIn(picked.items), seed });
 }

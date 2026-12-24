@@ -214,8 +214,10 @@ export function useExplainGame() {
     if (saved) {
       language.value = saved.language;
       removed.value = saved.removed;
+      // The server never hears of a skipped word, so the ready-made ones are remembered here for longer than a day.
+      seenStarters = saved.seenStarters;
       if (saved.day === today()) {
-        ({ seen, seenStarters } = saved);
+        seen = saved.seen;
         if (saved.results.length < saved.game.items.length) {
           game.value = saved.game;
           results.value = saved.results;

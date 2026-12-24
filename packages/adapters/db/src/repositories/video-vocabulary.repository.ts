@@ -1,6 +1,12 @@
-import { and, count, desc, eq, gte, lt, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, lt, ne, notInArray, or } from "drizzle-orm";
 import { getDb } from "../connection.js";
-import { videoPhrases, videoProcesses, videoTranscriptCache } from "../schema.js";
+import {
+  type VideoProcessStatus,
+  videoCreatorAvatars,
+  videoPhrases,
+  videoProcesses,
+  videoTranscriptCache,
+} from "../schema.js";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -109,12 +115,10 @@ export const videoVocabularyRepository = {
     return row ?? null;
   },
 
-  async findProcessesByUser(userId: number, page = 1, pageSize = 5, excludeFailed = false) {
+  async findProcessesByUser(userId: number, page = 1, pageSize = 5, hidden: VideoProcessStatus[] = []) {
     const db = getDb();
     const offset = (page - 1) * pageSize;
-    const condition = excludeFailed
-      ? and(eq(videoProcesses.userId, userId), ne(videoProcesses.status, "failed"))
-      : eq(videoProcesses.userId, userId);
+    const condition = and(eq(videoProcesses.userId, userId), notInArray(videoProcesses.status, hidden));
     const rows = await db
       .select()
       .from(videoProcesses)
@@ -125,11 +129,9 @@ export const videoVocabularyRepository = {
     return rows;
   },
 
-  async countProcessesByUser(userId: number, excludeFailed = false) {
+  async countProcessesByUser(userId: number, hidden: VideoProcessStatus[] = []) {
     const db = getDb();
-    const condition = excludeFailed
-      ? and(eq(videoProcesses.userId, userId), ne(videoProcesses.status, "failed"))
-      : eq(videoProcesses.userId, userId);
+    const condition = and(eq(videoProcesses.userId, userId), notInArray(videoProcesses.status, hidden));
     const [row] = await db.select({ count: count() }).from(videoProcesses).where(condition);
     return row?.count ?? 0;
   },
@@ -281,6 +283,29 @@ export const videoVocabularyRepository = {
       .where(and(eq(videoTranscriptCache.videoId, videoId), eq(videoTranscriptCache.language, language)))
       .limit(1);
     return row ?? null;
+  },
+
+  async findCreatorAvatars(languages: string[]) {
+    const db = getDb();
+    return db
+      .select({
+        language: videoCreatorAvatars.language,
+        creatorId: videoCreatorAvatars.creatorId,
+        avatarUrl: videoCreatorAvatars.avatarUrl,
+      })
+      .from(videoCreatorAvatars)
+      .where(inArray(videoCreatorAvatars.language, languages));
+  },
+
+  async saveCreatorAvatar(avatar: { language: string; creatorId: string; avatarUrl: string }) {
+    const db = getDb();
+    await db
+      .insert(videoCreatorAvatars)
+      .values(avatar)
+      .onConflictDoUpdate({
+        target: [videoCreatorAvatars.language, videoCreatorAvatars.creatorId],
+        set: { avatarUrl: avatar.avatarUrl, updatedAt: new Date() },
+      });
   },
 
   async cacheTranscript(videoId: string, language: string, transcript: string, transcriptType?: string) {

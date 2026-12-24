@@ -44,7 +44,7 @@
         <YouTubeLink :url="open.video.url" />
       </VideoCard>
       <p v-if="open.phrases.length === 0" class="card text-base">{{ t("web.learn.videos.noPhrases") }}</p>
-      <ul v-else class="space-y-3">
+      <ul v-else ref="phrasesBlock" class="scroll-mt-20 space-y-3 md:scroll-mt-6">
         <PhraseCard v-for="phrase in open.phrases" :key="phrase.id" :phrase="phrase" :lang="open.video.language" @save="savePhrase(phrase)" />
       </ul>
       <div class="flex flex-wrap items-center gap-2">
@@ -90,7 +90,7 @@
 
       <!-- Drawn with the list, not before it: the creators arrive in the same answer and would push it down. -->
       <div v-if="!listing" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
-      <section v-if="listing && listing.videos.length > 0" class="space-y-4">
+      <section v-if="listing && listing.videos.length > 0" ref="mineBlock" class="scroll-mt-20 space-y-4 md:scroll-mt-6">
         <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.mine") }}</h2>
         <ul class="space-y-3">
           <VideoCard
@@ -104,8 +104,6 @@
           >
             <YouTubeLink :url="video.url" />
             <button v-if="video.status === 'completed'" type="button" class="btn-primary" @click="openVideo(video.id, 1)">{{ t("web.learn.videos.open") }}</button>
-            <!-- Left before Pick words was pressed: the same question again, instead of a card that waits for ever. -->
-            <button v-else-if="video.status === 'pending'" type="button" class="btn-primary" @click="resume(video)">{{ t("web.learn.resume") }}</button>
           </VideoCard>
         </ul>
         <nav v-if="listing.totalPages > 1" class="flex items-center justify-between gap-3 pt-2">
@@ -142,8 +140,8 @@
           </h3>
           <ul class="grid gap-3 sm:grid-cols-2">
             <li v-for="creator in group.creators" :key="creator.id">
-              <button type="button" class="card flex min-h-16 w-full items-center text-left text-xl font-semibold state-layer" @click="search({ creator: creator.id }, creator.name)">
-                {{ creator.name }}
+              <button type="button" class="card flex min-h-16 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="search({ creator: creator.id }, creator.name)">
+                  <ChannelAvatar class="size-12" :name="creator.name" :url="creator.avatarUrl" /><span class="min-w-0 [overflow-wrap:anywhere]">{{ creator.name }}</span>
               </button>
             </li>
           </ul>
@@ -167,8 +165,10 @@ import { lang, t } from "../lib/i18n";
 import { practiceStep } from "../lib/practice-log";
 import { type FoundVideo, learnApi, type VideoCreatorGroupId, type Video, type VideoPhrase, type VideoSuggestion } from "../lib/learn-api";
 import { languageName } from "../lib/settings-store";
+import { scrollToBlock } from "../lib/scroll-to-block";
 import { shortCount } from "../lib/video-format";
 import AppSelect from "./AppSelect.vue";
+import ChannelAvatar from "./ChannelAvatar.vue";
 import { needsPlan, showPlansFor } from "../lib/paid-features";
 import PaidBadge from "./PaidBadge.vue";
 import LimitNotice from "./LimitNotice.vue";
@@ -188,7 +188,7 @@ type Opened = Awaited<ReturnType<typeof learnApi.video>>;
 const url = ref("");
 const busy = ref(false);
 const listing = ref<Listing | null>(null);
-const pending = ref<{ video: Video; remaining: number | null; limit: number | null; resumed: boolean } | null>(null);
+const pending = ref<{ video: Video; remaining: number | null; limit: number | null } | null>(null);
 const processing = ref<number | null>(null);
 const open = ref<Opened | null>(null);
 const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
@@ -203,6 +203,8 @@ const searchedFor = ref("");
 const searching = ref(false);
 const searchErrorKey = ref<string | null>(null);
 const gaveUp = ref(false);
+const mineBlock = ref<HTMLElement | null>(null);
+const phrasesBlock = ref<HTMLElement | null>(null);
 
 type Screen = "found" | "pending" | "open";
 // One thing at a time: what is opened takes the page over, and the browser's Back returns to where it was opened.
@@ -243,9 +245,7 @@ function onPopState(): void {
 }
 
 function videoMeta(video: Video): string | null {
-  if (video.status === "pending") return t("web.learn.status.pending");
   if (video.status === "processing") return t("web.learn.videos.status.processing");
-  if (video.status === "failed") return t("web.learn.videos.status.failed");
   return languageName(video.language);
 }
 
@@ -281,15 +281,12 @@ async function refresh(page = listing.value?.page ?? 1): Promise<void> {
 }
 
 async function showPage(page: number): Promise<void> {
-  await refresh(page).catch(() => {
+  try {
+    await refresh(page);
+    await scrollToBlock(() => mineBlock.value);
+  } catch {
     errorKey.value = "web.common.error";
-  });
-}
-
-function resume(video: Video): void {
-  clearNotices();
-  pending.value = { video, remaining: null, limit: null, resumed: true };
-  enter("pending");
+  }
 }
 
 // Back during a search and another pick: only the last one's answer may land.
@@ -307,6 +304,8 @@ async function search(by: { creator: string } | { q: string }, name: string): Pr
   try {
     const { videos } = await learnApi.searchVideos(spoken, by);
     if (asked === searches) found.value = videos;
+    // The search may have brought the creator's picture: it is there when the learner goes back.
+    if ("creator" in by) void refresh().catch(() => undefined);
   } catch {
     if (asked === searches) searchErrorKey.value = "web.learn.videos.creators.failed";
   } finally {
@@ -327,7 +326,7 @@ async function submit(body: { url: string } | { suggestion: VideoSuggestion }): 
     const outcome = await learnApi.submitVideo(payload);
     if (outcome.status === "existing") await openVideo(outcome.video.id, 1);
     else {
-      pending.value = { ...outcome, resumed: false };
+      pending.value = outcome;
       enter("pending");
     }
   } catch (err) {
@@ -358,11 +357,11 @@ async function confirm(): Promise<void> {
   }
 }
 
-// A video left before Extract gives its slot back; one that was waiting in the list goes on waiting there.
+// A video left before Extract was never wanted: it is put away, and can be picked again.
 async function leavePending(): Promise<void> {
   const left = pending.value;
   pending.value = null;
-  if (left && !left.resumed) await learnApi.cancelVideo(left.video.id).catch(() => undefined);
+  if (left) await learnApi.cancelVideo(left.video.id).catch(() => undefined);
 }
 
 // The list is what is polled, so rows started on another visit or in the bot also turn done on their own.
@@ -370,13 +369,16 @@ const poll = pollLoop(
   async () => {
     await refresh();
     const watched = processing.value;
-    const row = listing.value?.videos.find((video) => video.id === watched);
-    if (watched !== null && row && row.status !== "processing") {
+    const listed = listing.value?.videos ?? [];
+    let status = listed.find((video) => video.id === watched)?.status;
+    // A failed one is not in the list, and one on another page is not either: only the video itself tells.
+    if (watched !== null && !status) status = (await learnApi.video(watched, 1)).video.status;
+    if (watched !== null && status !== "processing") {
       processing.value = null;
-      if (row.status === "completed") await openVideo(row.id, 1);
+      if (status === "completed") await openVideo(watched, 1);
       else errorKey.value = "web.learn.videos.failed";
     }
-    polling = listing.value?.videos.some((video) => video.status === "processing") ?? false;
+    polling = processing.value !== null || listed.some((video) => video.status === "processing");
     return polling;
   },
   {
@@ -401,8 +403,10 @@ function watchProcessing(): void {
 async function openVideo(id: number, page: number): Promise<void> {
   clearNotices();
   try {
+    const turned = screen.value === "open" && open.value?.video.id === id;
     open.value = await learnApi.video(id, page);
-    if (screen.value === "open") void shown(0);
+    if (turned) void scrollToBlock(() => phrasesBlock.value);
+    else if (screen.value === "open") void shown(0);
     else enter("open");
     if (page === 1 && open.value.video.status === "completed") practiceStep("videos", "finished");
   } catch (err) {

@@ -9,23 +9,32 @@ import {
   type ReadyEntry,
   type SaveReadyEntryDeps,
 } from "../vocabulary/save-ready-entry.js";
+import type { RewardId } from "./reward-list.js";
+import { learnerToday, type RewardDeps, rewardDays } from "./rewards.js";
 
 /** Every word costs one AI card per member, so a dictionary cannot grow without end. */
 export const MAX_SHARED_WORDS = 500;
 const DELIVERED_AT_ONCE = 5;
 
-export type SharedDictionaryWordsDeps = SaveReadyEntryDeps &
-  TranslateSharedWordDeps & { sharedDictionaryRepository: SharedDictionaryRepository };
+export type SharedDictionaryWordsDeps = SaveReadyEntryDeps & TranslateSharedWordDeps & RewardDeps;
 
-/** False when some words did not fit and stay with the person who added them. */
-async function publish(deps: SharedDictionaryWordsDeps, sharedId: number): Promise<boolean> {
+/** `full` when some words did not fit and stay with the person who added them; `counted` are people whose day it made. */
+async function publish(
+  deps: SharedDictionaryWordsDeps,
+  sharedId: number,
+): Promise<{ full: boolean; counted: Set<number> }> {
   const shared = deps.sharedDictionaryRepository;
+  const counted = new Set<number>();
   for (const { userId, entryId } of await shared.unpublished(sharedId)) {
     const entry = await deps.vocabularyRepository.findById(entryId);
     const word = entry && wordOfEntry(entry, deps.languageCache);
-    if (word && !(await shared.publish(sharedId, userId, entryId, word, MAX_SHARED_WORDS))) return false;
+    if (!word) continue;
+    const { day } = await learnerToday(deps, userId);
+    const outcome = await shared.publish(sharedId, userId, entryId, word, { maxWords: MAX_SHARED_WORDS, day });
+    if (outcome === "full") return { full: true, counted };
+    if (outcome === "counted") counted.add(userId);
   }
-  return true;
+  return { full: false, counted };
 }
 
 interface NewEntry {
@@ -109,6 +118,8 @@ function queueDelivery(deps: SharedDictionaryWordsDeps, sharedId: number): Promi
 export interface SharedSync {
   /** The dictionary is full: the newest words are only in the learner's own dictionary. */
   full: boolean;
+  /** Rewards these words have just earned, by learner. */
+  rewards: ReadonlyMap<number, readonly RewardId[]>;
   /** The other members get the words after this has answered. */
   delivered: Promise<void>;
 }
@@ -120,8 +131,9 @@ export async function syncSharedDictionary(
 ): Promise<SharedSync | null> {
   const sharedId = await deps.sharedDictionaryRepository.findByDictionary(dictionaryId);
   if (sharedId === null) return null;
-  const all = await publish(deps, sharedId);
-  return { full: !all, delivered: queueDelivery(deps, sharedId) };
+  const { full, counted } = await publish(deps, sharedId);
+  const delivered = queueDelivery(deps, sharedId);
+  return { full, rewards: await rewardDays(deps, sharedId, counted), delivered };
 }
 
 /**

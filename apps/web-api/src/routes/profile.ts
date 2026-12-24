@@ -1,4 +1,4 @@
-import { MONSTER_PART_NAMES, MONSTER_PARTS, type Monster, saveLearnerProfile } from "@polyglot/core";
+import { learnerStreak, MONSTER_PART_NAMES, MONSTER_PARTS, type Monster, saveLearnerProfile } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
@@ -23,6 +23,21 @@ export function profileRoutes(app: FastifyInstance, services: WebServices): void
     }
     if (outcome.status === "nickname_taken") return reply.status(409).send({ code: "nickname_taken" });
     return outcome.profile;
+  });
+
+  /** What the learner has earned for adding words to shared dictionaries, and how the days are going. */
+  app.get("/api/rewards", async (request) => {
+    const userId = request.learner.id;
+    const [streak, earned] = await Promise.all([
+      learnerStreak(services, userId),
+      services.rewardRepository.earned(userId),
+    ]);
+    return { ...streak, earned: earned.map(({ reward }) => reward) };
+  });
+
+  app.post("/api/rewards/seen", async (request, reply) => {
+    await services.rewardRepository.markSeen(request.learner.id);
+    return reply.status(204).send();
   });
 
   app.put("/api/profile/shows-progress", async (request, reply) => {

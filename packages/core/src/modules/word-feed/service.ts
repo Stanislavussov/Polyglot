@@ -1,8 +1,9 @@
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
 import { findStarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "../word-snake/board.js";
-import { nativeClues } from "../word-snake/clues.js";
+import { MAX_CLUE_LETTERS, nativeClues } from "../word-snake/clues.js";
 import { pickSnakeItems } from "../word-snake/pick.js";
+import { playedBefore } from "../word-snake/played.js";
 import type { WordSnakeDeps } from "../word-snake/service.js";
 import { ALL_LANGUAGES } from "../word-snake/session.js";
 import { takeInTurn } from "../word-snake/turns.js";
@@ -14,7 +15,8 @@ export type WordFeedDeps = WordSnakeDeps;
 export const FEED_ITEMS_PER_GAME = 15;
 /** Words that only serve as traps, so a short dictionary still has some that mean something else. */
 const SPARE_WORDS = 10;
-const CANDIDATE_ROWS = 60;
+/** One row per word and translation language: enough for a game to draw on a dictionary of hundreds of words. */
+const CANDIDATE_ROWS = 300;
 
 export interface FeedRequest {
   /** One studied language, or `ALL_LANGUAGES`, with the same word in another of them as a trap. Anything else plays the main one. */
@@ -65,9 +67,6 @@ function otherRightAnswers(cards: readonly SrsDueVocabularyCard[]): Map<number, 
   return found;
 }
 
-/** A longer meaning is an explanation, not a word the monster can ask for; it would not be read in time either. */
-const MAX_CLUE_LETTERS = 48;
-
 /**
  * A game in one language the learner studies, or in all of them: their own words, due first, then ready-made words of their level
  * while the dictionary is small. Null when there is nothing to play with.
@@ -79,11 +78,12 @@ export async function startWordFeed(
   { seen = [], seenStarters = [], again = [], againStarters = [], language: asked }: FeedRequest = {},
 ): Promise<FeedSession | null> {
   const rows = CANDIDATE_ROWS + seen.length;
-  const [settings, levels, due, ahead] = await Promise.all([
+  const [settings, levels, due, ahead, played] = await Promise.all([
     deps.userRepository.getSettings(userId),
     deps.userRepository.getLanguageLevels(userId),
     deps.vocabularyRepository.findDueForSrs(userId, now, rows),
     deps.vocabularyRepository.findAheadForSrs(userId, now, rows),
+    playedBefore(deps.wordReviewRepository, userId),
   ]);
   const codes = new Map(deps.languageCache.getAllLangs().map((l) => [l.id, l.code]));
   const codeOf = (id: number) => codes.get(id);
@@ -95,7 +95,6 @@ export async function startWordFeed(
 
   const missed = new Set(again);
   const missedStarters = new Set(againStarters);
-  const playedStarters = new Set(seenStarters);
   const saved = [...due, ...ahead];
   const clues = nativeLang ? nativeClues(saved, nativeLang, codeOf, MAX_CLUE_LETTERS) : null;
   const askable = (card: SrsDueVocabularyCard) => !clues || clues.has(card.entryId);
@@ -103,6 +102,8 @@ export async function startWordFeed(
   const dueEntries = new Set(due.map((card) => card.entryId));
   // The day and what was played already make the seed, so another game the same day lays its traps anew.
   const rng = seededRandom(`${userId}:${now.toISOString().slice(0, 10)}:${seen.length}:${seenStarters.length}`);
+  // A right answer leaves a word that is not due where it stood, so in the schedule's order the same ones would open every day.
+  const anyOrder = shuffled(ahead, rng);
   const twins = wordInOtherLanguages(cards, learning, codeOf);
 
   const perLanguage = learningLangs.map((language): FeedWord[] => {
@@ -112,9 +113,11 @@ export async function startWordFeed(
           ...cards.filter((card) => missed.has(card.entryId)),
           ...due.filter((card) => askable(card) && !missed.has(card.entryId)),
         ],
-        ahead: ahead.filter((card) => askable(card) && !missed.has(card.entryId)),
+        ahead: anyOrder.filter((card) => askable(card) && !missed.has(card.entryId)),
         nativeLang,
+        played: played.filter(({ starterId }) => !missedStarters.has(starterId ?? "")),
         seen: seen.filter((id) => !missed.has(id)),
+        seenStarters: seenStarters.filter((id) => !missedStarters.has(id)),
         language,
         learningLangs,
         levels,
@@ -122,8 +125,7 @@ export async function startWordFeed(
         fits: (item) => fitsFeed(withoutNotes(item.answer)),
         startersFor: (code, level) => {
           const words = shuffled(starterWords(level, code, nativeLang ?? ""), rng);
-          const rank = (id: string) => (missedStarters.has(id) ? 0 : playedStarters.has(id) ? 2 : 1);
-          return words.sort((a, b) => rank(a.id) - rank(b.id));
+          return words.sort((a, b) => Number(missedStarters.has(b.id)) - Number(missedStarters.has(a.id)));
         },
       },
       FEED_ITEMS_PER_GAME + SPARE_WORDS,

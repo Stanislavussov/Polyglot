@@ -407,6 +407,7 @@ onBeforeUnmount(() => {
 });
 </script>
 
+<style scoped src="../styles/sweet.css"></style>
 <style scoped>
 /* A finger on the stage never scrolls the page, so the whole game has to fit the screen: 22rem is everything
    else around the stage. svh, not dvh: no resizing as Safari's bar folds. */
@@ -421,12 +422,8 @@ onBeforeUnmount(() => {
   }
 }
 .sweet {
-  height: 64px;
-  padding: 0 11px;
   cursor: grab;
   hyphens: manual;
-  line-height: 1.15;
-  color: var(--color-candy-ink);
   will-change: transform;
 }
 .sweet[data-size="2xl"] {
@@ -448,28 +445,6 @@ onBeforeUnmount(() => {
   @apply font-bold;
   line-height: 1.12;
 }
-/* The twisted ends of the wrapper: folds fanning out to a crimped edge. */
-.sweet::before,
-.sweet::after {
-  content: "";
-  position: absolute;
-  top: 10px;
-  width: 19px;
-  height: 44px;
-  background: repeating-linear-gradient(
-    0deg,
-    color-mix(in srgb, var(--candy) 72%, var(--color-scrim)) 0 4px,
-    color-mix(in srgb, var(--candy) 75%, var(--color-monster-eye)) 6px 9px
-  );
-}
-.sweet::before {
-  left: 0;
-  clip-path: polygon(0 4%, 22% 14%, 6% 26%, 24% 38%, 8% 50%, 24% 62%, 6% 74%, 22% 86%, 0 96%, 100% 66%, 100% 34%);
-}
-.sweet::after {
-  right: 0;
-  clip-path: polygon(100% 4%, 78% 14%, 94% 26%, 76% 38%, 92% 50%, 76% 62%, 94% 74%, 78% 86%, 100% 96%, 0 66%, 0 34%);
-}
 .body {
   position: relative;
   z-index: 1;
@@ -480,43 +455,12 @@ onBeforeUnmount(() => {
 .sweet:nth-of-type(2) .body {
   animation-delay: -1.3s;
 }
-/* A round sweet: light from above, shade below, a gloss on the shoulder. The middle, under the word, stays one colour. */
 .pill {
-  position: relative;
-  display: grid;
-  /* Not auto: a column as wide as the word would push it out under the edge instead of breaking it. */
-  grid-template-columns: minmax(0, 1fr);
-  height: 100%;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 26px;
-  padding: 0 4px;
-  text-align: center;
-  background: linear-gradient(
-    color-mix(in srgb, var(--candy) 62%, var(--color-monster-eye)),
-    var(--candy) 34% 74%,
-    color-mix(in srgb, var(--candy) 74%, var(--color-scrim))
-  );
-  /* Not a filter: a drop-shadow around a swaying sweet is painted anew every frame. */
-  box-shadow: 0 5px 8px color-mix(in srgb, var(--color-scrim) 35%, transparent);
   outline: 3px solid transparent;
   transition: outline-color 0.15s;
 }
 .sweet[data-measuring] .pill {
   grid-template-columns: auto;
-}
-.pill::before {
-  content: "";
-  position: absolute;
-  top: 4px;
-  left: 14px;
-  right: 14px;
-  height: 7px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--color-monster-eye) 70%, transparent);
-}
-.pill > span {
-  position: relative;
 }
 .monster {
   transition: transform 0.3s;

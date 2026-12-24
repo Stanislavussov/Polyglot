@@ -168,7 +168,10 @@ Behavioral invariants, not API surface — read source for signatures.
 
 - The server deals (`startWordSnake`: the learner's own words, due first, fitting their level, then starter
   words up to a full game); the browser plays, since a finger cannot wait for a request; each own word played comes back
-  as one review (`SNAKE_REVIEW_RATING`).
+  as one review (`SNAKE_REVIEW_RATING`). No sentences: a phrase has at most three words, since `inputType` calls up to six
+  a phrase. The first `WARM_UP_WORDS` boards are short single words with no diagonal step and no wrong tile.
+- All word games share one memory of played words, on the account (`playedBefore` reads `word_review_log`): new words
+  first, ready-made ones included, then played ones, the longest ago first. A due word is dealt whatever was played.
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
@@ -177,6 +180,7 @@ Behavioral invariants, not API surface — read source for signatures.
   language, or every one with `language: "all"`, with `pickSnakeItems` and its own `fits`, and lays two traps per word (in a mixed game the same word in another studied language
   first; never a synonym of the answer nor a sweet that reads like the order). The order is always in the native language,
   from another card of the entry or its `nativeMeaning`; a word with neither is not asked. A right pick of three grades only a due word (`FeedItem.due`); a miss always does.
+  Words not due are drawn at random from the dictionary.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
   description on the server with two AI calls side by side. The guesser never sees the word (a model that knows the answer
@@ -247,6 +251,19 @@ Behavioral invariants, not API surface — read source for signatures.
 - Deleting one's own dictionary, on the site or in the bot, is leaving. The default dictionary cannot be shared.
 - Limits: 10 people, 500 words, 10 shared dictionaries per person. Each word costs one full AI card per member; cards are
   asked for one by one. Opening the dictionary on the site catches up on words that failed to arrive.
+
+- **Days in a row earn rewards.** `shared_dictionary_additions` keeps who first added a word and on which day
+  of their own calendar, from the moment a friend is in the dictionary. `streak.ts` counts the days: one miss in any seven is
+  forgiven. A word taken out the same day does not count, nor does a word that was in the dictionary before.
+- `rewards.ts` hands rewards out right after a word is published (`syncSharedDictionary` returns them): `LEARNER_REWARDS` to the
+  learner, over all their shared dictionaries; `TEAM_REWARDS` to every member, by the member with the fewest days in that
+  dictionary, with a cover over its words, and nowhere else (`shared_dictionaries.team_days`):
+  another place every day, the same for all members, more places with every step (`apps/web/src/lib/team-cover.ts`). What is earned (`learner_rewards`) is never taken back, and
+  nobody is reminded or warned about their days: they invite, they do not press.
+- They stand on the Progress page, and on the friend's page for those who show their progress (`reward-list.ts`, shipped to
+  the browser as `@polyglot/core/rewards`). They are not worn: dressed in them the monster was overloaded (owner, 2026-12-24).
+- The site tells about a new one on the strip above any page (`newRewards` in `/api/me`), the bot right under the word
+  that earned it. A team medal completed by somebody else's word is told on the site only.
 
 ### The learner's own monster — `packages/core/src/modules/learner-profile`
 

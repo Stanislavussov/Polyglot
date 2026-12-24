@@ -3,6 +3,7 @@ import {
   applyTemplateFields,
   creditEffort,
   type Example,
+  enrichTrace,
   errorFields,
   FEATURE_KEYS,
   isEtymologyEligible,
@@ -189,6 +190,7 @@ export function translateRoutes(app: FastifyInstance, services: WebServices, sav
         return featureLocked(reply, FEATURE_KEYS.clarification);
       }
       countFeatureUse(services, user, FEATURE_KEYS.clarification);
+      enrichTrace({ feature: "clarification" });
     }
 
     // A client that sends this Accept header gets the card as it settles, one JSON
@@ -249,8 +251,10 @@ export function translateRoutes(app: FastifyInstance, services: WebServices, sav
 
     if (!stream) return reply.status(answered.status).send(answered.body);
     // The stream's HTTP status is always 200, so the real outcome is logged here for the dashboards.
-    if (answered.status !== 200)
+    if (answered.status !== 200) {
+      request.featureFailed = true;
       logEvent("translation.stream_outcome", { channel: "web", status: answered.status, code: answered.body.code });
+    }
     writeLine(answered.status === 200 ? { type: "done", card: answered.body } : { type: "error", ...answered });
     stream.end();
     return reply;

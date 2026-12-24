@@ -30,12 +30,13 @@ export async function countNewWords(services: WebServices, userId: number): Prom
   return [...unseen.values()].reduce((sum, count) => sum + count, 0);
 }
 
-/** The numbers on the menu. Every open page asks for them after each piece of news, so they are only counts. */
+/** The numbers on the menu. Every open page asks for them after each piece of news, so they stay cheap. */
 export async function friendCounts(services: WebServices, userId: number) {
-  const [friendRequests, newWords, dictionaryInvites] = await Promise.all([
+  const [friendRequests, newWords, dictionaryInvites, rewards] = await Promise.all([
     services.friendRepository.countIncoming(userId),
     countNewWords(services, userId),
     services.sharedDictionaryRepository.invitations(userId),
+    services.rewardRepository.earned(userId),
   ]);
   return {
     /** People who wait for this learner's yes. */
@@ -44,6 +45,8 @@ export async function friendCounts(services: WebServices, userId: number) {
     newWords,
     /** Shared dictionaries that wait for this learner's yes. */
     dictionaryInvites: dictionaryInvites.length,
+    /** Rewards the learner has not been told about: a friend's word can earn them too. */
+    newRewards: rewards.filter(({ seen }) => !seen).map(({ reward }) => reward),
   };
 }
 

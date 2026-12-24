@@ -71,6 +71,8 @@
       </div>
     </div>
 
+    <TeamCover v-if="data?.cover && sendTo === null" :cover="data.cover" class="mt-4" />
+
     <AddWordsSheet
       v-if="data && !data.dictionary.isDefault"
       :open="addingWords"
@@ -83,6 +85,7 @@
       v-if="data && !data.dictionary.isDefault"
       :open="peopleOpen"
       :dictionary-id="data.dictionary.id"
+      :team-days="teamDays"
       @close="peopleOpen = false"
       @shared="loadDictionaries"
     />
@@ -165,11 +168,13 @@
 
 <script setup lang="ts">
 import MonsterLoader from "./MonsterLoader.vue";
+import TeamCover from "./TeamCover.vue";
 import { ArrowDownAZ, ChevronLeft, ChevronRight, Clock, Plus, Search, SlidersHorizontal, X } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { MAX_SHARED_WORDS } from "../lib/dictionary-limits";
+import { scrollToBlock } from "../lib/scroll-to-block";
 import { t } from "../lib/i18n";
 import { sendFailure } from "../lib/send-failure";
 import { friendToSendTo, SEND_TO_PARAM } from "../lib/send-to-friend";
@@ -281,12 +286,7 @@ function resetFilters(): void {
   restart();
 }
 
-function scrollToList(): void {
-  const el = toolbar.value;
-  if (!el || el.getBoundingClientRect().top >= 0) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-}
+const scrollToList = (): Promise<void> => scrollToBlock(() => toolbar.value);
 
 function syncUrl(): void {
   const params = new URLSearchParams();
@@ -313,6 +313,7 @@ const undoTimers = new Map<number, ReturnType<typeof setTimeout>>();
 const pageCount = computed(() => (data.value ? Math.max(1, Math.ceil(data.value.total / data.value.pageSize)) : 1));
 
 const peopleOpen = ref(false);
+const teamDays = computed(() => data.value?.cover?.teamDays ?? 0);
 const addingWords = ref(false);
 const isShared = computed(() => dictionaries.value.some((d) => d.shared && d.id === data.value?.dictionary.id));
 const otherDictionaries = computed(() => dictionaries.value.filter((d) => d.id !== data.value?.dictionary.id));

@@ -77,6 +77,17 @@ export async function ownedLiveEntry(services: WebServices, userId: number, entr
   return entry && entry.userId === userId && entry.isActive ? entry : null;
 }
 
+/** What the members of a shared dictionary see above its words once they have kept it up together; null before that. */
+async function teamCover(services: WebServices, userId: number, dictionaryId: number) {
+  const shared = services.sharedDictionaryRepository;
+  const teamDays = (await shared.dictionariesOf(userId)).get(dictionaryId);
+  const sharedId = teamDays ? await shared.findByDictionary(dictionaryId) : null;
+  if (!teamDays || sharedId === null) return null;
+  const people = await shared.people(sharedId);
+  const joined = people.filter((person) => person.dictionaryId !== null);
+  return { teamDays, sharedId, monsters: joined.map(({ monster }) => monster) };
+}
+
 export function dictionaryRoutes(app: FastifyInstance, services: WebServices): void {
   const repo = services.vocabularyDictionaryRepository;
 
@@ -171,6 +182,7 @@ export function dictionaryRoutes(app: FastifyInstance, services: WebServices): v
     // Catches up on words that did not arrive when they were added: the AI was down, or the server restarted.
     if (!dictionary.isDefault && page === 1 && !search) await shareNewWords(services, dictionary.id);
     const total = await services.vocabularyRepository.countByUser(userId, dictionary.id, search, filters);
+    const cover = dictionary.isDefault ? null : await teamCover(services, userId, dictionary.id);
     const entries = await services.vocabularyRepository.findByUserPaginated(
       userId,
       (page - 1) * DICTIONARY_PAGE_SIZE,
@@ -183,6 +195,8 @@ export function dictionaryRoutes(app: FastifyInstance, services: WebServices): v
       items: entries.map((entry) => toDictionaryItem(services, entry, order)),
       audio: await audioAccess(services, request.learner),
       dictionary: toDictionaryView(dictionary),
+      // With the words: arriving later it pushed them down.
+      cover,
       total,
       page,
       pageSize: DICTIONARY_PAGE_SIZE,

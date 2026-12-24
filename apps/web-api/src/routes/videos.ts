@@ -9,10 +9,13 @@ import {
 import {
   buildQuotaPorts,
   checkVideoAllowance,
+  creatorAvatar,
+  errorFields,
   findVideos,
   getVideoCreatorGroups,
   getVideoSuggestionsForLangs,
   logEvent,
+  logger,
   processVideo,
   recordAiUsage,
   resolveVideoSuggestion,
@@ -30,6 +33,8 @@ import { learnerSettings, meterCredits } from "./learn-shared.js";
 
 const PAGE_SIZE = 5;
 const PHRASES_PER_PAGE = 10;
+/** Never started or did not work out: nothing to open, so "My videos" leaves them out. */
+const UNLISTED: VideoProcess["status"][] = ["pending", "failed"];
 /** A run older than this never finished (a restart mid-extraction); expiring it refunds the slot. */
 const STALE_PROCESS_MINUTES = 10;
 
@@ -85,18 +90,20 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
   app.get("/api/videos", async (request) => {
     const user = request.learner;
     const { page } = pageQuery.parse(request.query);
-    // A failed run is noise to a learner; admins keep seeing it, as in the bot.
-    const excludeFailed = user.audienceGroup !== "admin";
     const [processes, total, { settings }] = await Promise.all([
-      services.videoVocabularyRepository.findProcessesByUser(user.id, page, PAGE_SIZE, excludeFailed),
-      services.videoVocabularyRepository.countProcessesByUser(user.id, excludeFailed),
+      services.videoVocabularyRepository.findProcessesByUser(user.id, page, PAGE_SIZE, UNLISTED),
+      services.videoVocabularyRepository.countProcessesByUser(user.id, UNLISTED),
       learnerSettings(services, user),
     ]);
+    const learningLangs = settings?.learningLangs ?? [];
+    const avatars = await services.videoVocabularyRepository.findCreatorAvatars(learningLangs);
+    const avatarOf = (lang: string, creatorId: string) =>
+      avatars.find((avatar) => avatar.language === lang && avatar.creatorId === creatorId)?.avatarUrl ?? null;
     return {
       videos: processes.map(processView),
       page,
       totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
-      suggestions: getVideoSuggestionsForLangs(settings?.learningLangs ?? []).map((s) => ({
+      suggestions: getVideoSuggestionsForLangs(learningLangs).map((s) => ({
         lang: s.lang,
         index: s.index,
         title: s.title,
@@ -106,8 +113,14 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
         flag: services.languageCache.getLangFlag(s.lang),
       })),
       // Per learning language, in the learner's order; a language with no creators is left out.
-      creators: (settings?.learningLangs ?? [])
-        .map((lang) => ({ lang, groups: getVideoCreatorGroups(lang) }))
+      creators: learningLangs
+        .map((lang) => ({
+          lang,
+          groups: getVideoCreatorGroups(lang).map(({ group, creators }) => ({
+            group,
+            creators: creators.map((creator) => ({ ...creator, avatarUrl: avatarOf(lang, creator.id) })),
+          })),
+        }))
         .filter((entry) => entry.groups.length > 0),
     };
   });
@@ -127,6 +140,15 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
       return reply.status(502).send({ code: "search_failed" });
     }
     if (found === null) return reply.status(400).send({ code: "invalid_request" });
+    if ("creator" in parsed.data) {
+      const { creator: creatorId } = parsed.data;
+      const avatarUrl = creatorAvatar(lang, creatorId, found);
+      // A picture is an extra: the videos are answered even when it cannot be kept.
+      if (avatarUrl)
+        await services.videoVocabularyRepository
+          .saveCreatorAvatar({ language: lang, creatorId, avatarUrl })
+          .catch((error) => logger.warn(errorFields(error), "Could not keep a creator's picture"));
+    }
     return {
       videos: found.map((video) => ({
         ...video,
@@ -150,7 +172,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
     await services.videoVocabularyRepository.expireStaleProcesses(STALE_PROCESS_MINUTES);
     const existing = await services.videoVocabularyRepository.findProcessByUserAndVideo(user.id, videoId);
     if (existing?.status === "completed") return { status: "existing", video: processView(existing) };
-    if (existing?.status === "processing" || existing?.status === "pending") {
+    if (existing?.status === "processing") {
       return reply.status(409).send({ code: "already_processing" });
     }
 
@@ -158,6 +180,16 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
     if (!allowance.ok) {
       logEvent("limit.reached", { userId: user.id, reason: "video", channel: "web" });
       return reply.status(429).send({ code: "video_limit" });
+    }
+
+    // Left before confirming, and in no list to go on from: picking it again asks the same question.
+    if (existing?.status === "pending") {
+      return {
+        status: "confirm",
+        video: processView(existing),
+        remaining: allowance.remaining,
+        limit: allowance.limit,
+      };
     }
 
     let metadata: { title: string; channel: string; durationSeconds: number };

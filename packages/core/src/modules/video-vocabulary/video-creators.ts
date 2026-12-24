@@ -141,3 +141,22 @@ export async function findVideos(
   }
   return found.slice(0, MAX_FOUND_VIDEOS);
 }
+
+/**
+ * The creator's picture, read off their own videos among the found ones; null when none is surely theirs. A name
+ * search also returns namesakes and reuploads, so a channel called otherwise needs two videos and a shared name.
+ */
+export function creatorAvatar(lang: string, creatorId: string, videos: readonly FoundVideo[]): string | null {
+  const name = findCreator(lang, creatorId)?.name.toLowerCase();
+  if (!name) return null;
+  const exact = videos.find((video) => video.channelAvatarUrl && video.channel.toLowerCase() === name);
+  if (exact) return exact.channelAvatarUrl;
+  const byChannel = new Map<string, FoundVideo[]>();
+  for (const video of videos) {
+    const channel = video.channel.toLowerCase();
+    if (!channel || !(channel.includes(name) || name.includes(channel))) continue;
+    byChannel.set(channel, [...(byChannel.get(channel) ?? []), video]);
+  }
+  const [most] = [...byChannel.values()].sort((a, b) => b.length - a.length);
+  return most && most.length > 1 ? (most[0]?.channelAvatarUrl ?? null) : null;
+}
