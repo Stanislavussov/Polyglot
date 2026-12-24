@@ -408,6 +408,10 @@ function feedStageChecks() {
   if (card.top < top - 1) problems.push(`${Math.round(top - card.top)}px of the game is under the header`);
   if (card.bottom > bottom + 1) problems.push(`${Math.round(card.bottom - bottom)}px of the game is under the dock or off the screen`);
   if (document.querySelector(".playing").scrollWidth > card.width + 1) problems.push("the game is wider than its card");
+  const monster = document.querySelector(".playing .monster").getBoundingClientRect();
+  if (Math.abs(monster.left + monster.right - stage.left - stage.right) > 2) problems.push("the monster is not in the middle");
+  const next = document.querySelector(".playing .next")?.getBoundingClientRect();
+  if (next && next.left < monster.right && next.right > monster.left && next.top < monster.bottom && next.bottom > monster.top) problems.push("the button covers the monster");
   for (const sweet of document.querySelectorAll(".playing .sweet")) {
     const box = sweet.getBoundingClientRect();
     if (box.left < stage.left - 1 || box.right > stage.right + 1 || box.bottom > stage.bottom + 1) problems.push(`"${sweet.textContent.trim()}" leaves the stage`);
@@ -428,7 +432,7 @@ async function feedWalk(page, shot) {
   await check("play");
   // The first order's right answer is the first option (fixtures.mjs).
   await page.keyboard.press("Digit2");
-  await page.locator(".playing .stage-slot > .btn-primary").waitFor();
+  await page.locator(".playing .next").waitFor();
   await page.waitForTimeout(400);
   await check("missed");
   return problems;
