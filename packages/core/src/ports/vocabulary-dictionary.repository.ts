@@ -22,6 +22,8 @@ export interface VocabularyDictionaryRepository {
   setIcon(userId: number, dictionaryId: number, icon: string | null): Promise<VocabularyDictionary | null>;
   delete(userId: number, dictionaryId: number): Promise<boolean>;
   addEntry(dictionaryId: number, entryId: number): Promise<void>;
+  /** Links the learner's own live words to their dictionary; returns how many were not in it before. */
+  addEntries(userId: number, dictionaryId: number, entryIds: number[]): Promise<number>;
   addEntryToDefault(userId: number, entryId: number): Promise<VocabularyDictionary>;
   entryBelongsToDictionary(entryId: number, dictionaryId: number): Promise<boolean>;
   entryBelongsToDefault(userId: number, entryId: number): Promise<boolean>;

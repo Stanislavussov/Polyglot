@@ -7,6 +7,9 @@
       <button type="button" class="btn-secondary mt-3" @click="load">{{ t("web.common.retry") }}</button>
     </div>
     <MonsterLoader v-else-if="!state" :label="t('web.common.loading')" />
+    <p v-else-if="leaving" ref="question" tabindex="-1" class="break-words text-base outline-none">
+      {{ t("web.shared.removeConfirm", { name: leaving.nickname }) }}
+    </p>
     <template v-else>
       <p class="text-base">{{ t(state.people.length ? "web.shared.rules" : "web.shared.intro") }}</p>
 
@@ -17,13 +20,13 @@
             <button
               v-if="state.admin && person.role !== 'admin'"
               type="button"
-              class="btn-secondary"
+              class="btn-icon-danger"
               :disabled="busy"
               :aria-label="`${removeLabel(person)}: ${person.nickname}`"
               :title="removeLabel(person)"
-              @click="change(() => api.removeFromDictionary(dictionaryId, person.id))"
+              @click="person.role === 'invited' ? remove(person) : ask(person)"
             >
-              <UserMinus class="size-5" aria-hidden="true" />
+              <Trash2 class="size-4" aria-hidden="true" />
             </button>
           </PersonRow>
         </ul>
@@ -52,11 +55,17 @@
         </template>
       </template>
     </template>
+    <template v-if="leaving" #footer>
+      <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <button type="button" class="btn-secondary" :disabled="busy" @click="keep">{{ t("web.dictionaries.cancel") }}</button>
+        <button type="button" class="btn-danger" :disabled="busy" @click="remove(leaving)">{{ t("web.shared.removePerson") }}</button>
+      </div>
+    </template>
   </BottomSheet>
 </template>
 
 <script setup lang="ts">
-import { UserMinus, UserPlus } from "lucide-vue-next";
+import { Trash2, UserPlus } from "lucide-vue-next";
 import { computed, nextTick, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { MAX_DICTIONARY_PEOPLE, MAX_SHARED_DICTIONARIES } from "../lib/dictionary-limits";
@@ -77,6 +86,10 @@ const failed = ref(false);
 const busy = ref(false);
 const peopleTitle = ref<HTMLElement | null>(null);
 
+/** The member the admin is asked about. An invitation is taken back at once: it can be sent again. */
+const leaving = ref<DictionaryPerson | null>(null);
+const question = ref<HTMLElement | null>(null);
+
 const members = computed(() => state.value?.people.filter((person) => person.role !== "invited").length ?? 0);
 const others = computed(() =>
   friends.value.filter((friend) => !state.value?.people.some((person) => person.id === friend.id)),
@@ -89,6 +102,7 @@ const removeLabel = ({ role }: DictionaryPerson): string =>
 
 async function load(): Promise<void> {
   failed.value = false;
+  leaving.value = null;
   state.value = null;
   try {
     const [people, list] = await Promise.all([api.dictionaryPeople(props.dictionaryId), api.friends()]);
@@ -113,11 +127,27 @@ function reason(error: unknown): string {
   return t("web.common.error");
 }
 
+async function ask(person: DictionaryPerson): Promise<void> {
+  leaving.value = person;
+  await nextTick();
+  question.value?.focus();
+}
+
+async function keep(): Promise<void> {
+  leaving.value = null;
+  await nextTick();
+  peopleTitle.value?.focus();
+}
+
+const remove = (person: DictionaryPerson): Promise<void> =>
+  change(() => api.removeFromDictionary(props.dictionaryId, person.id));
+
 async function change(request: () => Promise<DictionaryPeople>): Promise<void> {
   const wasShared = (state.value?.people.length ?? 0) > 0;
   busy.value = true;
   try {
     state.value = await request();
+    leaving.value = null;
     if (!wasShared) emit("shared");
     // The pressed button is gone: focus goes to the list that has changed.
     await nextTick();
