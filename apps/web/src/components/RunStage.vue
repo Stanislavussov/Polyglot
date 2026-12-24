@@ -15,7 +15,7 @@
     <canvas ref="canvas" class="absolute inset-0 size-full font-display" aria-hidden="true" />
 
     <div v-if="hud" class="hud absolute inset-x-0 top-0 mx-auto flex max-w-2xl flex-col gap-2 p-2 sm:p-3" :inert="paused">
-      <div class="flex items-center gap-2">
+      <div class="status flex items-center gap-2">
         <button type="button" class="plate btn-icon" :aria-label="t('web.feed.leave')" :title="t('web.feed.leave')" @click="emit('leave')"><X class="size-5" aria-hidden="true" /></button>
         <div class="h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-surface" role="img" :aria-label="t('web.run.progress', { done: hud.done, total: hud.total })">
           <div class="h-full rounded-full bg-hue-green transition-[width]" :style="{ width: `${(hud.done / hud.total) * 100}%` }" />
@@ -277,7 +277,24 @@ onBeforeUnmount(() => {
   outline: 3px solid var(--color-surface);
   outline-offset: -6px;
 }
-/* On a low screen the way itself must stay in sight: the phrase in one line. */
+/* On a low screen the way itself must stay in sight: the phrase shares a row with the hearts, and the bar gives way. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .hud {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .status {
+    order: 1;
+  }
+  .status [role="img"].flex-1 {
+    display: none;
+  }
+  .lanes {
+    order: 2;
+    grid-column: 1 / -1;
+  }
+}
 @media (max-height: 480px) {
   .hud {
     gap: 0.25rem;
