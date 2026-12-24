@@ -36,9 +36,10 @@ const REPAIR_BUDGET_MS = 2_500;
 // Lines of the call the second look reads: names said a few turns ago come back.
 const REPAIR_CONTEXT_TURNS = 6;
 const REVIEW_BUDGET_MS = 30_000;
-// Voicing the first sentence takes about this long anyway, so the wait is free; a check slower
-// than this lands after the voice instead of delaying it.
-const CHECK_GRACE_MS = 400;
+// The first sentence is already voiced by now, so every millisecond here is silence the learner
+// hears; a check or a repair slower than this lands after the voice instead of delaying it.
+const CHECK_GRACE_MS = 150;
+const REPAIR_GRACE_MS = 150;
 // A transcriber that refused the hint keeps refusing it; asking again every turn doubles the
 // requests. Forgotten after a while in case the provider starts taking it.
 const HINT_REFUSAL_MEMORY_MS = 60 * 60_000;
@@ -74,7 +75,11 @@ export interface TurnMistake {
 
 export type ConversationEvent =
   | { type: "heard"; turnId: number; text: string }
+  /** The second look came back after the tutor had begun: the learner's line changes, the reply stands. */
+  | { type: "corrected"; turnId: number; text: string }
   | { type: "wait"; reason: TurnEndReason | "silence" }
+  /** A whole sentence that may have a sequel: the browser leaves a longer silence before the voice. */
+  | { type: "may_go_on" }
   | { type: "mistakes"; turnId: number; items: TurnMistake[] }
   | { type: "say"; turnId: number; text: string; audio: Uint8Array | null }
   | { type: "done"; remainingSec: number | null; wrapUp: boolean };
@@ -91,6 +96,8 @@ export interface LearnerAudio {
   merge: boolean;
   /** The learner pressed "I'm done": skip the end-of-turn check. */
   final: boolean;
+  /** Said while the tutor was speaking, so it may be the tutor's own voice from the speaker. */
+  over?: boolean;
 }
 
 function toMistake(m: LearningMistake): TurnMistake {
@@ -149,15 +156,32 @@ interface Draft {
   sentences(): AsyncGenerator<string>;
   /** A fallback model started the reply over after its opening had been voiced. */
   replaced(): boolean;
+  /** The voice of a sentence; the first is under way before anyone knows whether it will be needed. */
+  voiced(sentence: string, index: number): Promise<Uint8Array | null>;
+  /** Settles once the first sentence is voiced, or there is none. */
+  openingReady: Promise<unknown>;
+  /** The learner had not finished: do not start paying for a voice nobody will hear. */
+  drop(): void;
 }
 
 function draftReply(deps: ConversationDeps, ctx: ConversationContext, cue?: string): Draft {
   const feed = createSentenceFeed();
   const ready: string[] = [];
   let finished = false;
+  let dropped = false;
+  let opening: Promise<Uint8Array | null> | undefined;
+  let openingSettled = (): void => undefined;
+  const openingReady = new Promise<void>((resolve) => {
+    openingSettled = resolve;
+  });
   let wake = (): void => undefined;
   const push = (sentences: string[]) => {
     ready.push(...sentences);
+    const first = ready[0];
+    if (first !== undefined && !opening && !dropped) {
+      opening = voice(deps, ctx, first);
+      void opening.then(openingSettled);
+    }
     wake();
   };
   const reply = generateReply(deps, ctx, cue, (soFar) => push(feed.take(soFar)))
@@ -167,6 +191,7 @@ function draftReply(deps: ConversationDeps, ctx: ConversationContext, cue?: stri
     })
     .finally(() => {
       finished = true;
+      if (!opening) openingSettled();
       wake();
     });
   // A draft may be dropped when the learner turns out not to be done: never unhandled.
@@ -174,6 +199,11 @@ function draftReply(deps: ConversationDeps, ctx: ConversationContext, cue?: stri
   return {
     reply,
     replaced: feed.replaced,
+    voiced: (sentence, index) => (index === 0 && opening ? opening : voice(deps, ctx, sentence)),
+    openingReady,
+    drop() {
+      dropped = true;
+    },
     async *sentences() {
       for (let next = 0; ; ) {
         while (next < ready.length) yield ready[next++] ?? "";
@@ -223,13 +253,17 @@ async function tutorSays(
     ? Promise.race([before, new Promise((resolve) => setTimeout(resolve, CHECK_GRACE_MS))])
     : Promise.resolve();
   const spoken: string[] = [];
+  let saved = "";
   let turn: ConversationTurn | undefined;
   let said: Promise<void> = Promise.resolve();
   for await (const sentence of draft.sentences()) {
     // Voicing is the slow part: it starts before the line is saved, not after.
-    const audio = voice(deps, ctx, sentence);
-    turn ??= await deps.conversations.appendTurn({ sessionId: ctx.session.id, role: "assistant", text: sentence });
+    const audio = draft.voiced(sentence, spoken.length);
     spoken.push(sentence);
+    saved = spoken.join(" ");
+    // Kept up to date line by line: a learner who cuts in is answered against what the tutor really said.
+    if (turn) await deps.conversations.updateTurnText(turn.id, saved);
+    else turn = await deps.conversations.appendTurn({ sessionId: ctx.session.id, role: "assistant", text: saved });
     const turnId = turn.id;
     said = said.then(async () => {
       await grace;
@@ -242,7 +276,7 @@ async function tutorSays(
   // A reply that broke off, or was started over by the fallback model, is what the learner heard.
   const text = full === null || draft.replaced() ? spoken.join(" ") : full;
   if (!turn) await deps.conversations.appendTurn({ sessionId: ctx.session.id, role: "assistant", text });
-  else if (text !== turn.text) await deps.conversations.updateTurnText(turn.id, text);
+  else if (text !== saved) await deps.conversations.updateTurnText(turn.id, text);
   const tutorSec = estimateSpeechSec(text);
   await deps.conversations.addSpeech(ctx.session.id, spentSec + tutorSec);
   const remainingSec = remainingAfter(ctx, spentSec + tutorSec);
@@ -369,9 +403,24 @@ async function answer(
   spentSec: number,
   started: { draft: Draft; check: Promise<OralIssue[]> },
   emit: Emit,
+  lateRepair?: Promise<string>,
 ): Promise<void> {
-  const delivered = started.check
-    .then((issues) => saveMistakes(deps, ctx, turn, issues))
+  const corrected = async (): Promise<ConversationTurn | null> => {
+    const text = await lateRepair;
+    if (text === undefined || text === turn.text) return null;
+    // The learner may have gone on meanwhile: their longer line must not be written back to this one.
+    const now = (await deps.conversations.getTurns(ctx.session.id)).find((t) => t.id === turn.id);
+    if (now?.text !== turn.text) return null;
+    await deps.conversations.updateTurnText(turn.id, text);
+    emit({ type: "corrected", turnId: turn.id, text });
+    return { ...turn, text };
+  };
+  const delivered = corrected()
+    .then(async (fixed) =>
+      fixed
+        ? saveMistakes(deps, ctx, fixed, await checkTurn(deps, ctx, fixed.text))
+        : saveMistakes(deps, ctx, turn, await started.check),
+    )
     .then((items) => emit({ type: "mistakes", turnId: turn.id, items }))
     .catch(() => emit({ type: "mistakes", turnId: turn.id, items: [] }));
   await tutorSays(deps, ctx, started.draft, spentSec, emit, delivered);
@@ -390,25 +439,31 @@ function lastTutorLine(turns: readonly ConversationTurn[]): string | undefined {
   return [...turns].reverse().find((t) => t.role === "assistant")?.text;
 }
 
+interface Verdict {
+  finished: boolean;
+  reason: TurnEndReason;
+  mayGoOn: boolean;
+}
+
 async function modelSaysFinished(
   deps: ConversationDeps,
   ctx: ConversationContext,
   text: string,
   turns: ConversationTurn[],
-) {
+): Promise<Verdict> {
   const tutorLine = lastTutorLine(turns);
   try {
     const verdict = await deps.ai.generateObject(
       buildTurnEndPrompt({ utterance: text, lang: ctx.session.lang, ...(tutorLine ? { tutorLine } : {}) }),
       turnEndSchema,
       ctx.config.checkModelId,
-      { userId: ctx.userId, budgetMs: CHECK_BUDGET_MS, maxTokens: 60, temperature: 0 },
+      { userId: ctx.userId, budgetMs: CHECK_BUDGET_MS, maxTokens: 80, temperature: 0 },
     );
-    return { finished: verdict.complete, reason: verdict.reason } as const;
+    return { finished: verdict.complete, reason: verdict.reason, mayGoOn: verdict.mayGoOn };
   } catch {
     // The pre-check found nothing and the learner was already silent past the pause: answering
-    // beats a call that freezes whenever the check model is down.
-    return { finished: true, reason: "complete" } as const;
+    // beats a call that freezes whenever the check model is down. Nobody judged it, so leave more silence.
+    return { finished: true, reason: "complete", mayGoOn: true };
   }
 }
 
@@ -499,9 +554,7 @@ async function repairTranscript(
   }
 }
 
-type ReplyPlan =
-  | { wait: TurnEndReason }
-  | { started: ReturnType<typeof start>; verdict: Promise<{ finished: boolean; reason: TurnEndReason }> | null };
+type ReplyPlan = { wait: TurnEndReason } | { started: ReturnType<typeof start>; verdict: Promise<Verdict> | null };
 
 /** Everything that decides and drafts the answer to the turn as it now reads, started at once. */
 function planReply(
@@ -536,14 +589,21 @@ export async function takeLearnerTurn(
   input: LearnerAudio,
   emit: Emit,
 ): Promise<void> {
-  const raw = await transcribe(deps, ctx, input.audio);
+  const startedAt = Date.now();
+  const heardSpeech = await transcribe(deps, ctx, input.audio);
+  const sttMs = Date.now() - startedAt;
   const spentSec = Math.ceil(input.durationSec);
 
   let turns = await deps.conversations.getTurns(ctx.session.id);
+  const interruptedLine = input.over ? lastTutorLine(turns) : undefined;
+  // The speaker played the tutor back into the microphone: nobody interrupted, so nothing was said.
+  const raw = interruptedLine && isHintEcho(heardSpeech, interruptedLine) ? "" : heardSpeech;
   // The tutor's line the learner talked over is dropped: they never heard it out.
   const talkedOver = input.merge ? turns.at(-1) : undefined;
   if (talkedOver?.role === "assistant") {
     await deps.conversations.deleteTurn(talkedOver.id);
+    // Nor do they pay minutes for it.
+    await deps.conversations.addSpeech(ctx.session.id, -estimateSpeechSec(talkedOver.text));
     turns = turns.slice(0, -1);
   }
   const last = input.merge ? turns.at(-1) : undefined;
@@ -575,8 +635,16 @@ export async function takeLearnerTurn(
   emit({ type: "heard", turnId: turn.id, text: turn.text });
 
   let plan = planReply(deps, ctx, input, turn.text, turns.slice(0, -1), spentSec);
-  const repaired = await repairing;
-  if (repaired !== raw) {
+  // Once the reply could be heard, the second look stops being worth a silence.
+  const replyReady =
+    "wait" in plan
+      ? null
+      : Promise.all([plan.verdict, plan.started.draft.openingReady]).then(
+          () => new Promise<null>((resolve) => setTimeout(() => resolve(null), REPAIR_GRACE_MS)),
+        );
+  const repaired = await (replyReady ? Promise.race([repairing, replyReady]) : repairing);
+  if (repaired !== null && repaired !== raw) {
+    if ("started" in plan) plan.started.draft.drop();
     const text = withEarlier(repaired);
     await deps.conversations.updateTurnText(turn.id, text);
     turn = { ...turn, text };
@@ -591,12 +659,30 @@ export async function takeLearnerTurn(
     return;
   }
   const verdict = plan.verdict ? await plan.verdict : null;
+  logEvent("conversation.turn_timing", {
+    lang: ctx.session.lang,
+    audioSec: spentSec,
+    sttMs,
+    decidedMs: Date.now() - startedAt,
+    outcome: verdict && !verdict.finished ? "wait" : verdict?.mayGoOn ? "may_go_on" : "answer",
+    lateRepair: repaired === null,
+  });
   if (verdict && !verdict.finished) {
+    plan.started.draft.drop();
     await deps.conversations.addSpeech(ctx.session.id, spentSec);
     emit({ type: "wait", reason: verdict.reason });
     return;
   }
-  await answer(deps, ctx, turn, spentSec, plan.started, emit);
+  if (verdict?.mayGoOn) emit({ type: "may_go_on" });
+  await answer(
+    deps,
+    ctx,
+    turn,
+    spentSec,
+    plan.started,
+    emit,
+    repaired === null ? repairing.then(withEarlier) : undefined,
+  );
 }
 
 /** "I'm done" after a wait, or a retry after a failed reply: answer the learner's last turn as it stands. */

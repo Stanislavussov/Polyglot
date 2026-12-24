@@ -109,7 +109,7 @@ const session: ConversationSession = {
 
 interface AiScript {
   heard?: string;
-  turnEnd?: { complete: boolean; reason: string } | Error;
+  turnEnd?: { complete: boolean; reason: string; mayGoOn?: boolean } | Error;
   issues?: { fragment: string; correction: string }[];
   reply?: string;
   /** The stronger model's verdict on each reported mistake; by default all are real. */
@@ -462,6 +462,74 @@ describe("takeLearnerTurn", () => {
     expect(t.repos.turns.map((turn) => turn.role)).toEqual(["user"]);
   });
 
+  it("says when a finished sentence may have a sequel, before the voice, and stays quiet otherwise", async () => {
+    const t = setup({ turnEnd: { complete: true, reason: "complete", mayGoOn: true } });
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    const types = t.events.map((e) => e.type);
+    expect(types.indexOf("may_go_on")).toBeGreaterThan(-1);
+    expect(types.indexOf("may_go_on")).toBeLessThan(types.indexOf("say"));
+
+    const sure = setup({ turnEnd: { complete: true, reason: "complete", mayGoOn: false } });
+    await takeLearnerTurn(sure.deps, sure.ctx, audio, sure.emit);
+    expect(sure.events.some((e) => e.type === "may_go_on")).toBe(false);
+  });
+
+  it("voices the first sentence while the end-of-turn check is still running, once", async () => {
+    const t = setup({ reply: "Oh, you went to the cinema!" });
+    let decide = (): void => undefined;
+    const original = t.ai.generateObject;
+    t.ai.generateObject = vi.fn(async (...args: Parameters<typeof original>) => {
+      if (args[0].includes("finished their turn")) {
+        await new Promise<void>((resolve) => {
+          decide = resolve;
+        });
+      }
+      return original(...args);
+    }) as ConversationDeps["ai"]["generateObject"];
+    const turn = takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    await vi.waitFor(() => expect(t.ai.generateSpeech).toHaveBeenCalledTimes(1));
+    expect(t.events.some((e) => e.type === "say")).toBe(false);
+    decide();
+    await turn;
+    expect(t.events.filter((e) => e.type === "say")).toHaveLength(1);
+    expect(t.ai.generateSpeech).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not hold a ready reply back for a slow repair: the line and its mistakes are corrected after", async () => {
+    let releaseRepair = (): void => undefined;
+    const t = setup({
+      heard: "I like steak with rise.",
+      fixes: [{ heard: "rise", meant: "rice", kind: "misheard" }],
+      repairGate: new Promise<void>((resolve) => {
+        releaseRepair = resolve;
+      }),
+      issues: [{ fragment: "I like", correction: "I love" }],
+    });
+    const turn = takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+    await vi.waitFor(() => expect(t.events.some((e) => e.type === "say")).toBe(true));
+    expect(t.events.some((e) => e.type === "corrected")).toBe(false);
+    releaseRepair();
+    await turn;
+    expect(t.events.find((e) => e.type === "corrected")).toMatchObject({ text: "I like steak with rice." });
+    expect(t.repos.turns.map((line) => line.role)).toEqual(["user", "assistant"]);
+    expect(t.repos.turns[0]?.text).toBe("I like steak with rice.");
+    expect(t.repos.mistakes.map((m) => m.context)).toEqual(["I like steak with rice."]);
+  });
+
+  it("takes the tutor's own voice from the speaker for silence, but not the learner's words", async () => {
+    const line = "Oh, you went to the cinema! What did you watch?";
+    const echo = setup({ heard: "you went to the cinema" });
+    await echo.repos.conversations.appendTurn({ sessionId: "s1", role: "assistant", text: line });
+    await takeLearnerTurn(echo.deps, echo.ctx, { ...audio, over: true }, echo.emit);
+    expect(echo.events).toEqual([{ type: "wait", reason: "silence" }]);
+    expect(echo.repos.turns).toHaveLength(1);
+
+    const words = setup({ heard: "Wait, what cinema?" });
+    await words.repos.conversations.appendTurn({ sessionId: "s1", role: "assistant", text: line });
+    await takeLearnerTurn(words.deps, words.ctx, { ...audio, over: true }, words.emit);
+    expect(words.events.some((e) => e.type === "say")).toBe(true);
+  });
+
   it("answers when the end-of-turn check itself fails, rather than freezing the call", async () => {
     const t = setup({ turnEnd: new Error("check model down") });
     await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
@@ -512,6 +580,8 @@ describe("takeLearnerTurn", () => {
     const roles = t.repos.turns.map((turn) => turn.role);
     expect(roles).toEqual(["user", "assistant"]);
     expect(t.repos.turns[0]?.text).toBe("Yesterday I go to the cinema. with my sister.");
+    // Two parts of 3 s and the one answer that was heard: the dropped answer costs no minutes.
+    expect(t.repos.speech()).toBe(3 + 3 + 4);
   });
 
   it("treats empty speech as silence and keeps waiting", async () => {

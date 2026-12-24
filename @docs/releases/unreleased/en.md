@@ -271,3 +271,4 @@
 - In “Run by the phrase”, one swipe up now takes you onto the roof of a train. You no longer need to swipe twice.
 - After your plan changes, words you translated earlier open their paid parts, such as word origins. Pressing one used to reload the page and lose the word.
 - A word's etymology now opens for words in your own language too, not only for the ones you are learning.
+- While your mentor is thinking, you now see a small, calm sign right where the answer will appear.

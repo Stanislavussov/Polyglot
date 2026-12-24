@@ -426,6 +426,12 @@ Where the app is known to be installed, both the banner and the Settings row are
 and Edge, which answer `getInstalledRelatedApps` (the manifest's `related_applications`; its `id` is production's address,
 so on a computer the dev site does not recognise itself). Safari never tells, so there the banner stops only once answered.
 
+## Waiting for an answer in a conversation
+
+While the tutor or the mentor is thinking, `ThinkingPulse` stands where the answer will appear: two soft
+shapes, no bubble, no monster, no visible words (the owner's choice, 2026-12-23). It shows as soon as the
+wait begins, and in a live call its place is always kept, so coming and going never moves the text.
+
 ## Loading inside a card
 
 A paragraph that is still loading inside a card shows `MonsterLoader inline` (a small monster
