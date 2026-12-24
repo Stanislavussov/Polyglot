@@ -261,3 +261,4 @@
 - Every right answer in kids mode is a little party: hearts, stars, sweets and balloons fly, the monster fools around with silly noises, and a mystery sticker waits at the end of the way.
 - “Feed the monster” and kids mode are calmer to look at, with nothing behind the sweets, and you choose day or night for them yourself.
 - The offer to install the app now looks like one: one small button with the app's icon. In Chrome and Edge it no longer appears once the app is on your device.
+- A random monster is now simpler and friendlier: it wears one or two special things, such as a hairstyle, glasses or freckles, instead of everything at once.
