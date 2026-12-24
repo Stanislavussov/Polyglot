@@ -551,6 +551,7 @@ export {
 } from "./modules/video-vocabulary/index.js";
 export {
   creatorAvatar,
+  fillCreatorAvatars,
   findVideos,
   getVideoCreatorGroups,
   getVideoCreatorLanguages,

@@ -1,5 +1,5 @@
 <template>
-  <!-- A moment of a learning mode. Quieter than the games' pictures: muted tones, paper and one gold accent, no toys or
+  <!-- A moment of a learning mode, the pair of GamePicture: muted tones, paper and one gold accent, no toys or
        emoji (owner, 2026-12-24: less bright, more grown-up).
        The words are in English for everyone: they are a drawing, and the title under it says the rest. -->
   <div :class="['picture relative aspect-video overflow-hidden', `of-${activity}`]" aria-hidden="true">
@@ -147,18 +147,6 @@ const CALL = [
 
 <style scoped src="../styles/picture.css"></style>
 <style scoped>
-/* The same in both themes, like the pictures of the games beside them. Every tone is a hue dulled by the ink. */
-.picture {
-  --ink: var(--color-monster-pupil);
-  --light: color-mix(in srgb, var(--color-monster-blond) 12%, var(--color-monster-eye));
-  --paper: color-mix(in srgb, var(--color-monster-blond) 20%, var(--color-monster-silver));
-  --gold: color-mix(in srgb, var(--color-monster-yellow) 40%, var(--color-monster-blond));
-  --clay: color-mix(in srgb, var(--color-monster-ginger) 48%, var(--color-monster-graphite));
-  --sage: color-mix(in srgb, var(--color-monster-green) 35%, var(--color-monster-graphite));
-  --sand: color-mix(in srgb, var(--color-monster-yellow) 45%, var(--color-monster-graphite));
-  --slate: color-mix(in srgb, var(--color-kids-blue) 24%, var(--color-monster-graphite));
-  background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 72%, var(--ink)), color-mix(in srgb, var(--tone) 48%, var(--ink)));
-}
 .of-pick {
   --tone: color-mix(in srgb, var(--color-kids-purple) 28%, var(--color-monster-graphite));
 }
