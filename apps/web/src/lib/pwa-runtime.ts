@@ -1,7 +1,7 @@
 import { ref, shallowRef } from "vue";
 import { type GuideExit, type GuideKind, type GuideOffer, guideKind, offerAfter } from "./install-guide";
 import { isStandalone } from "./push";
-import { launchTarget } from "./pwa";
+import { installedHere, launchTarget } from "./pwa";
 
 interface LaunchQueue {
   setConsumer(consumer: (params: { targetURL?: string }) => void): void;
@@ -17,6 +17,7 @@ export const updateReady = ref(false);
 export const offline = ref(typeof navigator !== "undefined" && navigator.onLine === false);
 const installPrompt = shallowRef<InstallPromptEvent | null>(null);
 const installed = ref(false);
+const GUIDE_OFFER_KEY = "polyglot.install.offer";
 
 // At import, not on mount: Chrome fires beforeinstallprompt once, early, while settings still load.
 if (typeof window !== "undefined") {
@@ -29,6 +30,9 @@ if (typeof window !== "undefined") {
     installed.value = true;
     answerInstallOffer("done");
   });
+  void installedHere(navigator).then((found) => {
+    if (found) installed.value = true;
+  });
   // launch_handler focus-existing brings an open window to the front instead of opening another one;
   // the launch's own address (a shortcut, a shared word) arrives here and is ours to open.
   (window as Window & { launchQueue?: LaunchQueue }).launchQueue?.setConsumer(({ targetURL }) => {
@@ -36,6 +40,8 @@ if (typeof window !== "undefined") {
     const target = targetURL ? launchTarget(targetURL, window.location.href, start) : null;
     if (target) window.location.assign(target);
   });
+  // Outside Safari the installed app and the browser share storage: opening the app once quiets the browser's offer.
+  if (isStandalone()) writeGuideOffer(offerAfter("done", Date.now()));
   window.addEventListener("online", () => (offline.value = false));
   window.addEventListener("offline", () => (offline.value = true));
 }
@@ -91,8 +97,6 @@ export function currentGuideKind(): GuideKind {
 
 /** The install guide, opened by itself on a visit (`auto`) or from Settings. */
 export const installGuide = ref<{ open: boolean; auto: boolean }>({ open: false, auto: false });
-
-const GUIDE_OFFER_KEY = "polyglot.install.offer";
 
 // Storage can throw (private mode, blocked site data); the guide then simply offers itself again next visit.
 export function readGuideOffer(): GuideOffer {

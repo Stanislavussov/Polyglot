@@ -33,8 +33,8 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
    detail folds under a `CardFold` (Progress). No monster beside page titles.
-8. **The strip above the page is silent by default.** `TopStrip` shows only news, decided by `lib/top-strip.ts`:
-   a gift just earned (any page, once) or the install offer (Translate only). No standing goals or progress there.
+8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
+   a gift just earned (`TopStrip`, any page, once) or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
 
 ## Colour
 
@@ -365,8 +365,12 @@ only before iOS 16.4), Safari on a Mac, Chrome, Samsung, Firefox, Edge, Opera, Y
 Android, Chrome, Edge and the rest on a computer, and in-app browsers like Telegram's, which are sent to a real
 browser first. A browser with its own install window gets that window instead.
 
-It is offered in the `TopStrip` on the Translate page, drawn as an "Install the app" primary button. Never during onboarding; "Not now" waits a week, "Don't show again",
+It is offered on the Translate page by `InstallBanner`, one pill as wide as its words: the app's icon, "Install
+the app" and a cross. Never during onboarding; "Not now" waits a week, "Don't show again",
 finishing or installing stop it. Settings → Install the app opens the guide any time.
+Where the app is known to be installed, both the banner and the Settings row are gone: inside the app itself, and in Chrome
+and Edge, which answer `getInstalledRelatedApps` (the manifest's `related_applications`; its `id` is production's address,
+so on a computer the dev site does not recognise itself). Safari never tells, so there the banner stops only once answered.
 
 ## Loading inside a card
 
