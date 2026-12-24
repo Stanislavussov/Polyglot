@@ -2,8 +2,8 @@
 export const KIDS_VOICE_LANGS = ["cs", "de", "en", "es", "fr", "it", "kk", "pl", "pt", "ru", "uk"] as const;
 export type KidsVoiceLang = (typeof KIDS_VOICE_LANGS)[number];
 
-/** Joy at a right answer, in turn. */
-export const KIDS_PRAISE = ["well-done", "great", "super", "right"] as const;
+/** Joy at a right answer, in turn; every other one is a silly word, for the child to laugh at and repeat. */
+export const KIDS_PRAISE = ["well-done", "yum", "great", "wow", "super", "tada", "right"] as const;
 /** Greeting, what to do at each kind of step (`show` takes turns with `find`), a wrong tap, the end of a lesson and of a day. */
 export type KidsLine =
   | "lets-play"
@@ -22,7 +22,7 @@ export type KidsLine =
  * What the monster says in the child's own language. What is learned stays English and in the teacher's voice, and never
  * shares a sentence with this one: toddlers learn a new word worse when languages mix around it. Spoken, so only here
  * and not among the interface texts: a changed line needs a new recording. No line may depend on the child's gender.
- * Full stops, not exclamation marks: the reader shouts those, and a shouted rule is not understood.
+ * Full stops, not exclamation marks, but for the silly words: the reader shouts those, and a shouted rule is not understood.
  */
 export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
   cs: {
@@ -40,6 +40,9 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     super: "Paráda.",
     right: "Ano, správně.",
     bye: "Pro dnešek stačí. Uvidíme se zítra.",
+    yum: "Mňam, mňam! To je dobrota!",
+    wow: "Hopla! No páni!",
+    tada: "Ta-dá! Je to tam!",
   },
   de: {
     "lets-play": "Hallo, hallo. Komm, wir spielen.",
@@ -56,6 +59,9 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     super: "Klasse.",
     right: "Ja, richtig.",
     bye: "Genug für heute. Bis morgen.",
+    yum: "Mjam, mjam! Wie lecker!",
+    wow: "Hopsasa! Na so was!",
+    tada: "Tada! Geschafft!",
   },
   en: {
     "lets-play": "Hello, hello. Let's play.",
@@ -64,7 +70,7 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     build: "Listen, and choose a picture.",
     pairs: "Turn the cards over and find a pair.",
     arrange: "Put them in order.",
-    oops: "Oopsie. Try again.",
+    oops: "Oopsie-daisy. Try again.",
     "you-did-it": "Hooray. You did it.",
     show: "Where is it? Show me.",
     "well-done": "Well done.",
@@ -72,6 +78,9 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     super: "Fantastic.",
     right: "Yes, that's right.",
     bye: "That's all for today. See you tomorrow.",
+    yum: "Yum, yum! So tasty!",
+    wow: "Boing! Wowzers!",
+    tada: "Ta-da! You got it!",
   },
   es: {
     "lets-play": "Hola, hola. Vamos a jugar.",
@@ -88,6 +97,9 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     super: "Fantástico.",
     right: "Sí, eso es.",
     bye: "Por hoy ya está. Hasta mañana.",
+    yum: "¡Ñam, ñam! ¡Qué rico!",
+    wow: "¡Alehop! ¡Qué pasada!",
+    tada: "¡Tachán! ¡Lo tienes!",
   },
   fr: {
     "lets-play": "Coucou, coucou. Viens jouer.",
@@ -104,6 +116,9 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     super: "Génial.",
     right: "Oui, c'est ça.",
     bye: "C'est fini pour aujourd'hui. À demain.",
+    yum: "Miam, miam ! C'est bon !",
+    wow: "Hop là ! Oh là là !",
+    tada: "Tadam ! C'est gagné !",
   },
   it: {
     "lets-play": "Ciao, ciao. Giochiamo.",
@@ -120,6 +135,9 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     super: "Ottimo.",
     right: "Sì, giusto.",
     bye: "Per oggi basta. A domani.",
+    yum: "Gnam, gnam! Che buono!",
+    wow: "Oplà! Che forte!",
+    tada: "Tadà! Ecco fatto!",
   },
   kk: {
     "lets-play": "Сәлем, сәлем. Кел, ойнайық.",
@@ -136,6 +154,9 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     super: "Тамаша.",
     right: "Иә, дұрыс.",
     bye: "Сау бол. Ертең ойнаймыз.",
+    yum: "Ням-ням! Қандай дәмді!",
+    wow: "Опа! Міне, керемет!",
+    tada: "Та-дам! Болды!",
   },
   pl: {
     "lets-play": "Hej, hej. Pobawmy się.",
@@ -152,6 +173,9 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     super: "Wspaniale.",
     right: "Tak, dobrze.",
     bye: "Na dziś wystarczy. Do jutra.",
+    yum: "Mniam, mniam! Ale pyszne!",
+    wow: "Hopsasa! No proszę!",
+    tada: "Ta-dam! Gotowe!",
   },
   pt: {
     "lets-play": "Oi, oi. Vamos brincar.",
@@ -168,6 +192,9 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     super: "Ótimo.",
     right: "Isso, acertou.",
     bye: "Por hoje chega. Até amanhã.",
+    yum: "Nham, nham! Que delícia!",
+    wow: "Opa-lelê! Que demais!",
+    tada: "Tcharam! Conseguiu!",
   },
   ru: {
     "lets-play": "Привет-привет. Давай играть.",
@@ -176,7 +203,7 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     build: "Послушай и выбери картинку.",
     pairs: "Открывай карточки и найди пару.",
     arrange: "Собери по порядку.",
-    oops: "Ой-ой. Попробуй ещё.",
+    oops: "Упс-тупс. Попробуй ещё.",
     "you-did-it": "Ура. У тебя получилось.",
     show: "Где это? Покажи.",
     "well-done": "Молодец.",
@@ -184,6 +211,9 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     super: "Отлично.",
     right: "Да, правильно.",
     bye: "На сегодня хватит. До завтра.",
+    yum: "Ням-ням! Как вкусно!",
+    wow: "Опля! Вот это да!",
+    tada: "Та-да-ам! Получилось!",
   },
   uk: {
     "lets-play": "Привіт-привіт. Давай гратися.",
@@ -192,7 +222,7 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     build: "Послухай і вибери картинку.",
     pairs: "Відкривай картки і знайди пару.",
     arrange: "Склади по порядку.",
-    oops: "Ой-ой. Спробуй ще.",
+    oops: "Упс-тупс. Спробуй ще.",
     "you-did-it": "Ура. У тебе вийшло.",
     show: "Де це? Покажи.",
     "well-done": "Молодець.",
@@ -200,6 +230,9 @@ export const KIDS_LINES: Record<KidsVoiceLang, Record<KidsLine, string>> = {
     super: "Супер.",
     right: "Так, правильно.",
     bye: "На сьогодні досить. До завтра.",
+    yum: "Ням-ням! Як смачно!",
+    wow: "Опля! Оце так!",
+    tada: "Та-да-ам! Вийшло!",
   },
 };
 
