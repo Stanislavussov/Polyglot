@@ -17,6 +17,7 @@ import type {
   TestAccountRepository,
   WordOfDayRepository,
 } from "@polyglot/core";
+import type { FriendNews } from "./friend-news.js";
 
 /**
  * The slice of the bot's service container the web app uses. Typed as a Pick so
@@ -69,6 +70,8 @@ export type WebServices = Pick<
   friendRepository: FriendRepository;
   /** Web-only until the bot shows shared words: the words friends sent each other. */
   sharedWordRepository: SharedWordRepository;
+  /** Web-only: whether friends did something since an open page last asked. */
+  friendNews: FriendNews;
   /** Web-only: the prepared words shown above the translate box. */
   wordOfDayRepository: WordOfDayRepository;
   /** Web-only: how a learner arranged the extension's card. */

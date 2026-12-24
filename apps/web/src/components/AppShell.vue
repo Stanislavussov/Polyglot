@@ -122,7 +122,7 @@
         class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-[calc(var(--dock-h)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
-        <component :is="content" :key="page" />
+        <component :is="content" :key="address" />
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
@@ -139,7 +139,7 @@ import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, Di
 import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
-import { friendNews, refreshFriendNews } from "../lib/friend-news";
+import { followFriendNews, friendNews } from "../lib/friend-news";
 import { loadMe } from "../lib/me-store";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
@@ -332,11 +332,16 @@ function setTitle(target: PageName): void {
 
 // Each page is its own Astro document; switching views in place keeps the menu from re-rendering on every click.
 const page = ref<PageName>(props.page);
+// The key of the view: the same page under another address (the Dictionary tab while a word is picked for a friend)
+// starts anew, while Back held inside a kids lesson, which keeps the address, does not restart it.
+const addressNow = (): string => window.location.pathname + window.location.search;
+const address = ref(addressNow());
 const content = computed(() => views[page.value]);
 const onboarding = computed(() => page.value === "welcome");
 
 function show(target: PageName): void {
   page.value = target;
+  address.value = addressNow();
   setTitle(target);
   drawerOpen.value = false;
 }
@@ -397,6 +402,13 @@ onMounted(async () => {
   void flushOutbox();
   void autoSwitchToApp();
 });
+
+let unfollow: (() => void) | undefined;
+// Before the page asks for anything itself, so no change falls between its answer and the first stamp.
+onMounted(() => {
+  if (props.page !== "welcome") unfollow = followFriendNews();
+});
+onBeforeUnmount(() => unfollow?.());
 
 const pushOffer = ref(false);
 const pushSwitched = ref(false);
@@ -473,16 +485,6 @@ watch([ready, page], ([isReady, current]) => {
   if (isReady && mode) practiceStep(mode, "opened");
 });
 
-// No timer asks for news: that would keep the database awake. Opening another page or coming back to the app does.
-// Not on a friend's words, which marks them seen: an answer from before that would light the dot again.
-function checkFriendNews(): void {
-  if (ready.value && !onboarding.value && page.value !== "words") void refreshFriendNews();
-}
-watch(page, checkFriendNews);
-function onVisible(): void {
-  if (document.visibilityState === "visible") checkFriendNews();
-}
-
 // Fetched only off the Progress tab: that tab announces a fresh gift itself, and the claim is consumed by whichever
 // request makes it, so it is shown on whatever page made it. A failure leaves the strip out.
 let giftRequested = false;
@@ -521,7 +523,6 @@ onMounted(() => {
   window.addEventListener("touchend", onTouchEnd, { passive: true });
   window.addEventListener("popstate", onPopState);
   window.addEventListener("online", flushOutbox);
-  document.addEventListener("visibilitychange", onVisible);
 });
 
 onBeforeUnmount(() => {
@@ -529,6 +530,5 @@ onBeforeUnmount(() => {
   window.removeEventListener("touchend", onTouchEnd);
   window.removeEventListener("popstate", onPopState);
   window.removeEventListener("online", flushOutbox);
-  document.removeEventListener("visibilitychange", onVisible);
 });
 </script>

@@ -2,7 +2,8 @@
  * Spec — the dictionary card's "Ask" page and the entry dialog:
  *
  * 1. Etymology for a saved word is generated once, kept on the entry, shown with it, and
- *    served from the entry afterwards without calling the model again. Free gets 403.
+ *    served from the entry afterwards without calling the model again. Free gets 403. A word in
+ *    the learner's own language has one too.
  * 2. The mentor answers about a saved word with that card in its prompt.
  * 3. "Review more often" sets the entry's grade to hard; another learner's entry is a 404.
  */
@@ -15,15 +16,16 @@ import { createWebHarness } from "./test-helpers/web-harness.js";
 
 const ORIGIN = "From Old English hǣl, a wish of good health.";
 
-async function arrange(plan: string) {
+async function arrange(plan: string, nativeLang: "cs" | "en" = "cs") {
   const generateObject = vi.fn<AIPort["generateObject"]>(async (_prompt, schema) =>
     schema.parse({ etymology: ORIGIN }),
   );
   const generateChat = vi.fn<AIPort["generateChat"]>().mockResolvedValue("<b>Hello</b> is a friendly greeting.");
   const web = await createWebHarness({ ai: { generateObject, generateChat } });
   const telegramId = uniqueTelegramId();
-  // Native cs, learning en: "hello" is a learning-language word, so etymology applies.
-  const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "cs", learningLangs: ["en"], plan });
+  // "hello" is a word in the learning language by default, and in the learner's own with `nativeLang: "en"`.
+  const learningLangs = [nativeLang === "cs" ? "en" : "cs"];
+  const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang, learningLangs, plan });
   const entry = await vocabularyRepository.create(userId, {
     original: "hello",
     sourceLangId: getLang("en")!.id,
@@ -47,6 +49,14 @@ describe("dictionary entry explore", () => {
     const again = await web.call(cookie, "POST", `/api/dictionary/${entry.id}/etymology`);
     expect(again).toEqual({ status: 200, body: { etymology: ORIGIN } });
     expect(generateObject).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens the etymology of a word saved in the learner's own language", async () => {
+    const { web, cookie, entry } = await arrange("pro", "en");
+    const detail = (await web.call(cookie, "GET", `/api/dictionary/${entry.id}`)).body;
+    expect(detail).toMatchObject({ etymologyEligible: true });
+    const res = await web.call(cookie, "POST", `/api/dictionary/${entry.id}/etymology`);
+    expect(res).toEqual({ status: 200, body: { etymology: ORIGIN } });
   });
 
   it("refuses etymology on Free without calling the model", async () => {

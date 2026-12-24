@@ -123,6 +123,9 @@ function setup(source: ConversationSession["source"], script: Script = {}) {
   const prompts: string[] = [];
   const generateObject = vi.fn(async (prompt: string) => {
     prompts.push(prompt);
+    if (prompt.includes("Decide for each report")) {
+      return { verdicts: (script.issues ?? []).map((_, i) => ({ number: i + 1, real: true })) };
+    }
     if (prompt.includes("Find their real mistakes")) {
       return {
         errors: (script.issues ?? []).map((i) => ({

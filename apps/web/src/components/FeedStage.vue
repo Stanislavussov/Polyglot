@@ -14,7 +14,7 @@
     @touchstart.stop.passive
   >
     <FeedScene />
-    <div ref="monster" class="monster pointer-events-none absolute bottom-2 h-[34%] origin-bottom" :style="{ left: view.tone === 'missed' ? '18%' : '50%', transform: `translateX(-50%) scale(${size})` }">
+    <div ref="monster" class="monster pointer-events-none absolute bottom-2 left-1/2 h-[34%] origin-bottom" :style="{ transform: `translateX(-50%) scale(${size})` }">
       <FeedMonster :mood="mood" />
     </div>
     <button
@@ -518,11 +518,8 @@ onBeforeUnmount(() => {
 .pill > span {
   position: relative;
 }
-/* After a miss it steps aside for the button that goes on, so its grimace stays in sight. */
 .monster {
-  transition:
-    left 0.3s,
-    transform 0.3s;
+  transition: transform 0.3s;
 }
 .held {
   z-index: 2;

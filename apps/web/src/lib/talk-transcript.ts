@@ -19,7 +19,9 @@ export interface TalkLine {
 export type TalkEvent =
   | { type: "session"; id: string; lang: string; topic: string | null; voice: string; remainingSec: number | null }
   | { type: "heard"; turnId: number; text: string }
+  | { type: "corrected"; turnId: number; text: string }
   | { type: "wait"; reason: string }
+  | { type: "may_go_on" }
   | { type: "mistakes"; turnId: number; items: TalkMistake[] }
   | { type: "say"; turnId: number; text: string; audio: string | null }
   | { type: "done"; remainingSec: number | null; wrapUp: boolean }
@@ -31,6 +33,11 @@ export function applyTalkEvent(lines: readonly TalkLine[], event: TalkEvent): Ta
     // A continuation: the learner's line grows, and a tutor line they talked over is gone.
     if (at >= 0) return [...lines.slice(0, at), { ...lines[at]!, text: event.text, mistakes: [] }];
     return [...lines, { turnId: event.turnId, role: "user", text: event.text, mistakes: [] }];
+  }
+  if (event.type === "corrected") {
+    return lines.map((line) =>
+      line.role === "user" && line.turnId === event.turnId ? { ...line, text: event.text, mistakes: [] } : line,
+    );
   }
   if (event.type === "mistakes") {
     return lines.map((line) =>
@@ -71,10 +78,4 @@ export function markMistakes(text: string, mistakes: readonly TalkMistake[]): Te
   }
   if (at < text.length) parts.push({ text: text.slice(at), mistake: null });
   return parts;
-}
-
-/** What the call is waiting on, drawn as the next line: the learner's words, or the tutor's answer. */
-export interface TalkWait {
-  who: TalkLine["role"];
-  label: string;
 }

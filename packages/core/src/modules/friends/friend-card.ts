@@ -24,7 +24,7 @@ export interface FriendProgress {
 
 export interface FriendCard {
   friend: Friend;
-  /** The learner's own dictionaries that this friend keeps too. */
+  /** The learner's own dictionaries that this friend keeps too, or is invited to. */
   dictionaries: CommonDictionary[];
   /** Null unless the friend chose to show it. */
   progress: FriendProgress | null;

@@ -97,9 +97,14 @@ export const talkApi = {
     body: { topic: string | null; tone?: string | null; voice?: string; lang?: string },
     onEvent: (event: TalkEvent) => void,
   ) => stream("/conversation", JSON.stringify(body), "application/json", onEvent),
-  turn: (id: string, wav: Blob, flags: { merge: boolean; final: boolean }, onEvent: (event: TalkEvent) => void) =>
+  turn: (
+    id: string,
+    wav: Blob,
+    flags: { merge: boolean; final: boolean; over: boolean },
+    onEvent: (event: TalkEvent) => void,
+  ) =>
     stream(
-      `/conversation/${id}/turn?merge=${flags.merge ? 1 : 0}&final=${flags.final ? 1 : 0}`,
+      `/conversation/${id}/turn?merge=${flags.merge ? 1 : 0}&final=${flags.final ? 1 : 0}&over=${flags.over ? 1 : 0}`,
       wav,
       "audio/wav",
       onEvent,

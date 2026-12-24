@@ -7,9 +7,11 @@ export interface TalkPlayer {
   unlock(): void;
   enqueue(base64: string | null): void;
   stop(): void;
+  /** Falls silent but keeps its place: the sound that interrupted may turn out to be a cough. */
+  pause(): void;
+  resume(): void;
+  /** True while there is something to say, paused or not. */
   playing(): boolean;
-  /** Seconds since the current reply began playing, or null when silent. */
-  playingForMs(): number | null;
   onIdle(callback: () => void): void;
 }
 
@@ -20,7 +22,7 @@ export function createTalkPlayer(): TalkPlayer {
   const audio = new Audio();
   const queue: string[] = [];
   let current: string | null = null;
-  let startedAt: number | null = null;
+  let paused = false;
   let idle: () => void = () => undefined;
 
   const release = () => {
@@ -31,14 +33,19 @@ export function createTalkPlayer(): TalkPlayer {
     release();
     const url = queue.shift();
     if (!url) {
-      startedAt = null;
       idle();
       return;
     }
     current = url;
     audio.src = url;
-    startedAt ??= performance.now();
-    audio.play().catch(next);
+    play();
+  };
+  const play = () => {
+    const url = current;
+    // A pause that lands before the sound has started rejects play() too; that sentence is not over.
+    audio.play().catch(() => {
+      if (!paused && current === url) next();
+    });
   };
   audio.addEventListener("ended", next);
   audio.addEventListener("error", () => {
@@ -54,16 +61,25 @@ export function createTalkPlayer(): TalkPlayer {
       if (!base64) return;
       const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
       queue.push(URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" })));
-      if (!current) next();
+      if (!current && !paused) next();
+    },
+    pause() {
+      paused = true;
+      audio.pause();
+    },
+    resume() {
+      if (!paused) return;
+      paused = false;
+      if (current) play();
+      else if (queue.length > 0) next();
     },
     stop() {
+      paused = false;
       audio.pause();
       for (const url of queue.splice(0)) URL.revokeObjectURL(url);
       release();
-      startedAt = null;
     },
-    playing: () => current !== null,
-    playingForMs: () => (startedAt === null ? null : performance.now() - startedAt),
+    playing: () => current !== null || queue.length > 0,
     onIdle(callback) {
       idle = callback;
     },

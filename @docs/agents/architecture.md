@@ -180,7 +180,7 @@ Behavioral invariants, not API surface — read source for signatures.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
   description on the server with two AI calls side by side. The guesser never sees the word (a model that knows the answer
-  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, the corrected text, a tip and a
+  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, the corrected text, each mistake with its reason and a
   dictionary definition. A description that says the word itself is refused before any AI call. The allowance is its own
   (`word_explain` setting, zero credits). The server grades a guessed word; a miss is no grade.
 
@@ -199,6 +199,13 @@ Behavioral invariants, not API surface — read source for signatures.
   the links with a word too.
 - `friend-card.ts` is what the friend's page (`/friends/profile/`) shows: shared dictionaries, and numbers only if their owner opened them.
 - `GET /api/me` returns `friendRequests`, `newWords` and `dictionaryInvites`, added up on the menu. Nobody is told in Telegram or by push yet.
+- **An open page learns what friends did without the database.** `withFriendNews` wraps the repositories and reports every
+  write the other person can see; web-api keeps a stamp per learner in memory. A visible page asks `GET /api/friends/news`
+  every 20 seconds, which checks only the signed token (`NO_DATABASE_PATHS`), and asks the real routes when the stamp has
+  changed: `GET /api/friends/counts` for the menu, and the page's own. Never add a database read to `/news`: it would keep
+  Neon awake. A refused question or a failing refresh ends in a stop, not in endless tries, for the same reason. A declined request makes no news for its
+  sender. One web-api process only; a second needs a shared store. Not a WebSocket on purpose: a short delay is fine here,
+  and sockets would need nginx, reconnects and heartbeats.
 
 ### Words between friends — `packages/core/src/modules/shared-words`
 
@@ -212,7 +219,7 @@ Behavioral invariants, not API surface — read source for signatures.
   two friends and puts the word into their history, once per person. It opens the same `/friends/?invite=` page: a token that
   starts with `w.` brings a word (`link-token.ts`, shipped to the browser as `@polyglot/core/word-link`).
 - When a friendship ends the history stays stored but closed, and opens again if they become friends again.
-- At most 100 words per sender in 24 hours. The page asks for new words when the learner returns to the tab, never on a timer.
+- At most 100 words per sender in 24 hours. New ones reach an open page through the news below.
 
 ### Shared dictionaries — `packages/core/src/modules/shared-dictionaries`
 
@@ -220,6 +227,7 @@ Behavioral invariants, not API surface — read source for signatures.
   as an entry of their own, in their languages, so reviews, search and the bot know nothing about sharing.
 - After a word is put into any dictionary call `syncSharedDictionary`; after one is taken out call `wordLeftDictionary`. Both
   do nothing for a dictionary that is not shared. The web and the bot use the same two.
+- A new one can be made from a friend's page in one step (`createSharedDictionary`): if the invitation fails, the dictionary goes too.
 - The admin is the member who joined first: when they leave, the next one takes over. Only the admin invites (friends),
   removes people, and takes a word out for everybody. A member removes a word only for themselves.
 - Nobody loses a word through another person: it leaves the shared dictionary and stays among their own words.

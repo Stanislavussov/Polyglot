@@ -109,7 +109,7 @@ describe("web card explore", () => {
     expect(other.status).toBe(200);
   });
 
-  it("explains where an eligible word comes from, and refuses native-language input", async () => {
+  it("explains where a word comes from, the learner's own language included, and refuses a sentence", async () => {
     const { web, cookie } = await arrange("pro");
 
     const res = await web.call(cookie, "POST", "/api/translate/etymology", {
@@ -124,7 +124,14 @@ describe("web card explore", () => {
       sourceLang: "cs",
       inputType: "word",
     });
-    expect(native).toEqual({ status: 422, body: { code: "not_eligible" } });
+    expect(native.status).toBe(200);
+
+    const sentence = await web.call(cookie, "POST", "/api/translate/etymology", {
+      original: "How are you today?",
+      sourceLang: "en",
+      inputType: "sentence",
+    });
+    expect(sentence).toEqual({ status: 400, body: { code: "invalid_card" } });
   });
 
   it("answers a question about the card, bills it, and keeps the thread the client holds", async () => {

@@ -42,6 +42,9 @@ function wav(seconds: number): Buffer {
 function scriptedAi(heard: string[], teacherLines: number[] = []) {
   const transcribe = vi.fn(async () => ({ text: heard.shift() ?? "", seconds: 2, costUsd: null, generationId: null }));
   const generateObject = vi.fn(async (prompt: string) => {
+    if (prompt.includes("Decide for each report")) {
+      return { verdicts: [{ number: 1, real: !prompt.includes("Do you not speak") }] };
+    }
     if (prompt.includes("Find their real mistakes")) {
       return prompt.includes("goed")
         ? {

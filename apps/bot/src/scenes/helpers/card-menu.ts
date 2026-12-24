@@ -24,10 +24,9 @@ async function toggleCardActions(ctx: BotContext, expanded: boolean): Promise<vo
   const settings = await ctx.services.userRepository.getSettings(ctx.user.id);
   const iLang = settings?.interfaceLang ?? "en";
   const lang = (isSupported(iLang) ? iLang : "en") as SupportedLang;
-  const nativeLang = settings?.nativeLang ?? "en";
 
   entry.actionsExpanded = expanded;
-  const keyboard = await buildCardKeyboard(ctx, entry, msgId, lang, nativeLang);
+  const keyboard = await buildCardKeyboard(ctx, entry, msgId, lang);
 
   try {
     await ctx.api.editMessageReplyMarkup(ctx.chat!.id, msgId, { reply_markup: keyboard });

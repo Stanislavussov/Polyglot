@@ -4,12 +4,15 @@ import { type PhraseGap, phraseGaps, type RunPhrase } from "./phrases";
  * The rules of the run, without a picture: tests play whole runs of it. Distances are metres, times are seconds.
  */
 
-/** Each stretch is faster, leaves less time to read and puts more rows of obstacles before a gate. */
+/** Each stretch is faster and puts more rows of obstacles before a gate. */
 const STEPS = [
-  { speed: 12.5, read: 3.3, rows: 1, gap: 1.35 },
-  { speed: 14.5, read: 3.1, rows: 2, gap: 1.25 },
-  { speed: 16.5, read: 3, rows: 3, gap: 1.15 },
+  { speed: 12.5, rows: 1, gap: 1.35 },
+  { speed: 14.5, rows: 2, gap: 1.25 },
+  { speed: 16.5, rows: 3, gap: 1.15 },
 ] as const;
+
+/** Seconds from the words to their gate. It never shrinks as the run gets faster: the run teaches words, not reactions (owner, 2026-12-24). */
+const CHOOSE = { usual: 4.5, calm: 6.5 };
 
 /** One character per lane: j is jumped over, s slid under, T a standing train, M one that comes closer, a dot is free. */
 const ROWS = [
@@ -361,7 +364,7 @@ export class Run {
       : Array.from({ length: stretch.rows }, () => pickOf<string>(ROWS[this.step] ?? ROWS[0], this.random));
     let at = this.dist + lead;
     for (const row of rows) at += this.lay(row, at, lesson) + pace * stretch.gap;
-    this.gate = this.gateAt(at + pace * (stretch.read - stretch.gap), at - pace * stretch.gap * 0.75);
+    this.gate = this.gateFrom(at - pace * stretch.gap * 0.75);
   }
 
   /** Returns how long the row is. */
@@ -399,7 +402,8 @@ export class Run {
     return kinds.some((kind) => kind === "T" || kind === "M") ? TRAIN : 0;
   }
 
-  private gateAt(at: number, shownFrom: number): Gate {
+  private gateFrom(shownFrom: number): Gate {
+    const at = shownFrom + this.pace * (this.calm ? CHOOSE.calm : CHOOSE.usual);
     const { part, words } = this.gap;
     return { at, shownFrom, words: shuffled(words, this.random), right: words[0], part, open: false };
   }
@@ -426,8 +430,7 @@ export class Run {
     if (this.gapIndex >= phraseGaps(phrase).length) this.finishPhrase(good);
     else if (this.lives <= 0) this.end();
     // The second word of a phrase comes with no obstacles before it, so the thought is not broken.
-    else
-      this.gate = this.gateAt(this.dist + this.pace * this.stretch.read, this.dist + this.pace * (good ? 0.35 : 0.9));
+    else this.gate = this.gateFrom(this.dist + this.pace * (good ? 0.35 : 0.9));
   }
 
   private finishPhrase(good: boolean): void {

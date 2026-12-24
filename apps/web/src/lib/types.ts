@@ -45,7 +45,8 @@ export interface Friend extends LearnerProfile {
 
 /** A friend up close; `progress` is null unless they chose to show it. */
 export interface FriendCard {
-  dictionaries: { id: number; name: string; icon: string | null }[];
+  /** `joined`: false while the friend has not answered the invitation. */
+  dictionaries: { id: number; name: string; icon: string | null; joined: boolean }[];
   progress: { words: number; mature: number; activeDays: number } | null;
 }
 

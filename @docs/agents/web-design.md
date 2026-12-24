@@ -325,8 +325,8 @@ drawer too: new learners looked for them there (owner, 2026-12-24). The arrow be
 signing out: nothing stands in both.
 
 News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
-`NewsDot` where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. It is brought up to
-date on opening a page and on coming back to the app, never by a timer.
+`NewsDot` where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
+`architecture.md` → Friends.
 
 ## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`)
 
@@ -352,13 +352,16 @@ engine); level and stars are kept on the device. The timer never runs in a hidde
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
-line) and `ComposerCard`, whose placeholder is a way to begin; the owner asked to keep it this simple. So voice and typing work as everywhere else.
+line) and `ComposerCard`, whose placeholder is a way to begin. The bubble's first words name the language to answer in, with its flag. Every judged answer,
+guessed or not, ends the word: the learner's text with its mistakes underlined (`TalkTranscript`), the monster's check (corrected text, each reason, a
+dictionary definition), then only "Next word". One description and one check a word, no chat under it: the owner asked that it never grows (2026-12-24).
+The box empties on sending; the save button stands by the word. Voice and typing work as everywhere else.
 "Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
 (`lib/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the
 tokens. The monster there is the learner's own drawing, cut out flat: the owner turned down a rounded one (2026-12-24). Cities on
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a train is next in the lane (owner, 2026-12-24); the first run teaches each
-movement while time waits. A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
+movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## The monster
@@ -398,11 +401,16 @@ nobody answers. The parent turns it off on the page or by the note beside the cr
 own, played by `scripts/kids-music.ts`.
 Every question is heard, at every age: a seven-year-old reads their own language, not yet English, so a written word is
 never asked in silence (owner, 2026-12-24). A new word is said twice; its picture says it again, only the arrow goes on.
+The pace is `PACE` in `lib/use-kids-game.ts`, one row per age: silences to look, to say a word along and to rest after the
+joy. For 4–6 it should feel a little too slow to a grown-up, and a tap counts only after the word was heard.
+Nothing on the child's screen has a frame drawn on answering: the right tile turns green, a hint yellow, as a whole. All
+that moves keeps a layer of its own (`will-change`), or Safari leaves scraps of its edges behind.
 A right answer first repeats the word alone, then comes the fun: `KidsBurst`, a silly move of the monster and one of
 `KIDS_SOUNDS` behind the praise. The next sticker stands as an outline at the end of the progress bar. The sounds are our own,
 drawn by `scripts/kids-sounds.ts`: never a cartoon's.
-Two voices: Eve says what the child copies, slowed down; the monster (Puck) says only its own few lines
-(`MONSTER_LINES`), always the same, so a child learns to say them along.
+Two voices: Eve says the English the child copies, slowed down (`scripts/kids-audio.ts`); the monster says everything else in
+the child's own language, praise included (`lib/kids-lines.ts`, recorded by `scripts/kids-lines.py`), always the same few
+lines. For 4–6 it says what to do before every new question. Its language is the parent's own until the parent picks one.
 The lessons are one list, `lib/kids-content.ts`. After adding to it, record the new clips with
 `scripts/kids-audio.ts` and listen to them; a test fails while a clip or a picture is missing.
 Nothing about the child leaves the device: no account, no requests, progress in `localStorage` only.
@@ -432,6 +440,12 @@ finishing or installing stop it. Settings → Install the app opens the guide an
 Where the app is known to be installed, both the banner and the Settings row are gone: inside the app itself, and in Chrome
 and Edge, which answer `getInstalledRelatedApps` (the manifest's `related_applications`; its `id` is production's address,
 so on a computer the dev site does not recognise itself). Safari never tells, so there the banner stops only once answered.
+
+## Waiting for an answer in a conversation
+
+While the tutor or the mentor is thinking, `ThinkingPulse` stands where the answer will appear: two soft
+shapes, no bubble, no monster, no visible words (the owner's choice, 2026-12-23). It shows as soon as the
+wait begins, and in a live call its place is always kept, so coming and going never moves the text.
 
 ## Loading inside a card
 

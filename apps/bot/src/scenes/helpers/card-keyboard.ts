@@ -28,7 +28,6 @@ async function resolveCardKeyboardOptions(
   entry: CardEntry,
   msgId: number,
   lang: SupportedLang,
-  nativeLang: string,
 ): Promise<TranslationKeyboardOptions> {
   const order = await resolveLanguageOrder(ctx);
 
@@ -42,8 +41,7 @@ async function resolveCardKeyboardOptions(
     inputType: entry.inputType,
     // The aid retires once its section is on the card — there is nothing left to
     // generate, and the section is what the button promised.
-    showEtymologyButton:
-      isEtymologyEligible(entry.inputType, entry.output.sourceLang, nativeLang) && entry.etymology === undefined,
+    showEtymologyButton: isEtymologyEligible(entry.inputType) && entry.etymology === undefined,
     showMentorButton: true,
     sourceOverrideLangs: entry.sourceOverrideLangs ?? [],
     pronounceLangs: await resolvePronounceLangs(ctx, entry.output, order),
@@ -57,9 +55,8 @@ export async function buildCardKeyboard(
   entry: CardEntry,
   msgId: number,
   lang: SupportedLang,
-  nativeLang: string,
 ): Promise<InlineKeyboard> {
-  const options = await resolveCardKeyboardOptions(ctx, entry, msgId, lang, nativeLang);
+  const options = await resolveCardKeyboardOptions(ctx, entry, msgId, lang);
   const menu = buildTranslationKeyboard({ ...options, expanded: entry.actionsExpanded === true });
   // A revealed review card is an ordinary card wearing the deck's controls. They
   // are re-applied here rather than at the reveal, because every later rebuild of

@@ -99,7 +99,7 @@ export function createSettingsStub(): ServiceContainer["settings"] {
       ttsModelId: "x-ai/grok-voice-tts-1.0",
       voices: ["eve"],
       ttsStressMarks: false,
-      pauseMs: 700,
+      pauseMs: 500,
       helpAfterMs: 8000,
       maxTurnSec: 60,
       maxSessionMin: 20,

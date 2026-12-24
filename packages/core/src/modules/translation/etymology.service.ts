@@ -2,7 +2,7 @@
  * Etymology Service — on-demand origin-and-meaning analysis.
  *
  * Generates a concise etymology for the original input term (a word or short
- * phrase in a language the user is learning). Used when etymology is requested
+ * phrase, in a learning language or the learner's own). Used when etymology is requested
  * via button callback. The explanation is written in the learner's native
  * language so they can understand where the term comes from and how it acquired
  * its current meaning.
@@ -24,11 +24,11 @@ export interface EtymologyInput {
 }
 
 /**
- * Whether the card offers etymology: words and short phrases in a language the user
- * is learning — sentences and native-language input are excluded.
+ * Whether the card offers etymology: words and short phrases in any language, the learner's
+ * own included. A sentence has no single origin.
  */
-export function isEtymologyEligible(inputType: string | undefined, sourceLang: string, nativeLang: string): boolean {
-  return (inputType === "word" || inputType === "phrase") && sourceLang !== nativeLang;
+export function isEtymologyEligible(inputType: string | undefined): inputType is "word" | "phrase" {
+  return inputType === "word" || inputType === "phrase";
 }
 
 const etymologySchema = z.object({

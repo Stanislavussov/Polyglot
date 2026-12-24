@@ -33,6 +33,11 @@ describe("mistake card", () => {
     expect(text).not.toContain("<i>");
   });
 
+  it("labels the example, so it does not read as a second correction", () => {
+    const text = renderMistakeAnswer({ ...mistake, example: "I went home." }, "en");
+    expect(text).toContain(`${t("grammarCheckExampleLabel", "en")} <i>I went home.</i>`);
+  });
+
   it("names the outcome of an answer", () => {
     expect(renderMistakeVerdict({ resolved: true, streak: 3 }, "en")).toBe(t("mistakeFixed", "en"));
     expect(renderMistakeVerdict({ resolved: false, streak: 0 }, "en")).toBe(t("mistakeAgain", "en"));

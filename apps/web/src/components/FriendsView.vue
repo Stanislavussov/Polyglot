@@ -99,12 +99,14 @@
 
 <script setup lang="ts">
 import { Link2, UserMinus, UserRound } from "lucide-vue-next";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import type { BarAction } from "../lib/action-bar";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { inviteTokenIn } from "../lib/invite-link";
 import { me } from "../lib/me-store";
+import { oneAtATime } from "../lib/one-at-a-time";
+import { useFriendNews } from "../lib/friend-news";
 import { toast } from "../lib/toast";
 import type { AskFriendOutcome, DictionaryInvitation, Friend, FriendInList } from "../lib/types";
 import ActionMenu from "./ActionMenu.vue";
@@ -145,7 +147,7 @@ function show(items: FriendInList[]): void {
   if (me.value) me.value = { ...me.value, friendRequests: incoming.value.length };
 }
 
-async function load(): Promise<void> {
+const load = oneAtATime(async () => {
   failed.value = false;
   try {
     // Together, so nothing moves down when the second answer comes; without the invitations the page still works.
@@ -156,7 +158,7 @@ async function load(): Promise<void> {
     // A list already shown stays when a refresh fails.
     failed.value = people.value === null;
   }
-}
+});
 
 function joined(): void {
   // The link has done its work: a reload or a bookmark opens the plain page.
@@ -235,13 +237,6 @@ const removal = (person: Friend): BarAction => ({
   onSelect: () => void change(() => api.removeFriend(person.id)),
 });
 
-// The menu's dot is brought up to date on return too: without this it would point at a list that does not show the news.
-const onVisible = (): void => {
-  if (document.visibilityState === "visible" && !busy.value) void load();
-};
-onMounted(() => {
-  void load();
-  document.addEventListener("visibilitychange", onVisible);
-});
-onBeforeUnmount(() => document.removeEventListener("visibilitychange", onVisible));
+onMounted(load);
+useFriendNews(() => void load());
 </script>

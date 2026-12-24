@@ -10,6 +10,7 @@ import { LIVES, Run, type RunEvent, type RunOptions, type Thing, type ThingKind,
  * - One press clears a barrier, and one reaches the roof of a train standing next in the lane; two still do. No early or late press inside the window fails.
  * - Obstacles of the first run cost nothing.
  * - Words show only after the obstacles: nobody reads and dodges at once.
+ * - From the moment the words show, there are at least 4.5 s to choose, 6.5 s in a calm run: the same at every stretch, for the second word of a phrase and after a mistake.
  */
 const PHRASES = phrasesJson as unknown as readonly RunPhrase[];
 const of = (level: RunLevel) => PHRASES.filter((phrase) => phrase.level === level);
@@ -148,6 +149,38 @@ describe("the whole run", () => {
       expect(run.things.filter(({ kind, at, length }) => kind !== "coin" && at + length > run.dist)).toEqual([]);
     }
     expect(open).toBeGreaterThan(5);
+  });
+
+  it.each([
+    [false, 4.5],
+    [true, 6.5],
+  ])("leaves the same time to choose a word at every stretch (calm: %s, %s s)", (calm, least) => {
+    for (const level of RUN_LEVELS)
+      for (const knows of [true, false]) {
+        let clock = 0;
+        let shown = 0;
+        const times: number[][] = [[], [], []];
+        const run: Run = new Run(of(level), {
+          calm,
+          random: dice(3),
+          on: ({ type }) => {
+            if (type === "words") shown = clock;
+            if (type === "gate") times[run.step]?.push(clock - shown);
+          },
+        });
+        while (!run.over && clock < 600) {
+          clock += TICK;
+          run.lives = LIVES;
+          run.things = [];
+          const { gate } = run;
+          if (gate?.open) run.steer(gate.words.findIndex((word) => (word === gate.right) === knows));
+          run.tick(TICK);
+        }
+        for (const stretch of times) {
+          expect(stretch.length).toBeGreaterThan(0);
+          expect(Math.min(...stretch)).toBeGreaterThan(least - 0.05);
+        }
+      }
   });
 
   it("takes no life for an obstacle of the first run's lessons", () => {

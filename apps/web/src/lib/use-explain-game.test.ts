@@ -1,8 +1,9 @@
 /**
  * Spec — one visit to "Explain it to the monster":
  *
- * 1. A guessed word stays on screen until the learner goes on; a missed one keeps the text, to add to it.
- * 2. Looking at the translation makes a later guess count as helped, after a reload too; a miss does not.
+ * 1. One description a word: checked, guessed or not, it stays on screen until the learner goes on; the box empties as the text is sent. A text not checked
+ *    (it says the word, or is in another language) comes back to be mended, unless something new was typed meanwhile.
+ * 2. Looking at the translation makes a later guess count as helped, after a reload too.
  * 3. A failed request and a reached limit keep the text and the word.
  * 4. A word cannot be skipped while the monster thinks; an answer to a game already left is dropped.
  *    A word no longer in the account brings a new game.
@@ -22,8 +23,14 @@ vi.mock("./haptics", () => ({ haptic: () => undefined }));
 const { useExplainGame } = await import("./use-explain-game");
 
 const word = (over: object) => ({ entryId: null, answer: "tree", clue: "дерево", kind: "word", ...over });
-const GUESSED = { status: "guessed", guesses: ["tree"], corrected: null, tip: null, definition: "a tall plant" };
-const MISSED = { ...GUESSED, status: "missed", guesses: ["house"], tip: "Say more." };
+const GUESSED = {
+  status: "guessed",
+  guesses: ["tree"],
+  corrected: null,
+  mistakes: [],
+  definition: "a tall plant",
+};
+const MISSED = { ...GUESSED, status: "missed", guesses: ["house"] };
 
 async function visit() {
   const game = useExplainGame();
@@ -59,7 +66,7 @@ describe("useExplainGame", () => {
       description: "It is tall.",
       helped: false,
     });
-    expect([game.guessed.value, game.index.value, game.item.value?.entryId]).toEqual([true, 0, 11]);
+    expect([game.judged.value, game.index.value, game.item.value?.entryId]).toEqual([true, 0, 11]);
     game.next();
     expect([game.text.value, game.answer.value, game.index.value]).toEqual(["", null, 1]);
     game.skip();
@@ -67,13 +74,46 @@ describe("useExplainGame", () => {
     expect(game.played.value.map((w) => w.result)).toEqual(["solved", "skipped"]);
   });
 
-  it("keeps the text after a miss, which is not help", async () => {
+  it("takes one description a word: a missed one is checked and the game goes on", async () => {
     server.explainWord.mockResolvedValueOnce(MISSED);
     const game = await visit();
     await tell(game);
-    expect([game.text.value, game.guessed.value]).toEqual(["It is tall.", false]);
+    expect([game.text.value, game.told.value, game.judged.value, game.index.value]).toEqual([
+      "",
+      "It is tall.",
+      true,
+      0,
+    ]);
     await tell(game, "It is tall and green.");
+    expect(server.explainWord).toHaveBeenCalledTimes(1);
+    game.next();
+    expect([game.text.value, game.answer.value, game.index.value]).toEqual(["", null, 1]);
+    expect(game.played.value.map((w) => w.result)).toEqual(["missed"]);
+    expect((await visit()).index.value).toBe(1);
+  });
+
+  it.each([
+    { status: "named", said: "tree" },
+    { status: "other_language" },
+  ])("keeps a text not checked: $status", async (said) => {
+    server.explainWord.mockResolvedValueOnce(said);
+    const game = await visit();
+    await tell(game, "A tree is tall.");
+    expect(game.text.value).toBe("A tree is tall.");
+    await tell(game);
     expect(game.played.value[0]?.result).toBe("solved");
+  });
+
+  it("keeps what was typed while the monster was thinking", async () => {
+    let reply: (value: unknown) => void = () => undefined;
+    server.explainWord.mockReturnValueOnce(new Promise((resolve) => (reply = resolve)));
+    const game = await visit();
+    const asked = tell(game);
+    expect([game.text.value, game.told.value]).toEqual(["", "It is tall."]);
+    game.text.value = "It is tall. It is green.";
+    reply({ status: "named", said: "tree" });
+    await asked;
+    expect(game.text.value).toBe("It is tall. It is green.");
   });
 
   it("remembers that the translation was looked at, for that word only", async () => {
