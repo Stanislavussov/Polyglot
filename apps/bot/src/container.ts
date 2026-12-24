@@ -154,19 +154,7 @@ export function createContainer(): ServiceContainer {
     aiCircuitTransitionsCounter.inc({ model: event.model, to_state: event.state });
   });
 
-  setAIRequestMetricSink((log) =>
-    aiRequestLatencyRepository.record({
-      modelId: log.model,
-      requestKind: log.requestKind,
-      durationMs: log.duration_ms,
-      inputTokens: log.tokens.input,
-      outputTokens: log.tokens.output,
-      costUsd: log.cost_usd,
-      success: log.success,
-      userId: log.userId,
-      error: log.error,
-    }),
-  );
+  setAIRequestMetricSink(aiRequestLatencyRepository.record);
 
   const settings = new SettingsService(settingsAdapter);
 
@@ -189,10 +177,7 @@ export function createContainer(): ServiceContainer {
   // not a hardcoded registry — so a model added in the admin panel is costed
   // correctly instead of falling back to a flat default (Fable T21/A8). Read
   // through the cached settings service, same DI pattern as the timeout above.
-  setAIModelPriceProvider(async (modelId) => {
-    const model = (await settings.getAIModels()).find((m) => m.id === modelId);
-    return model ? { costPer1kInput: model.costPer1kInput, costPer1kOutput: model.costPer1kOutput } : null;
-  });
+  setAIModelPriceProvider((modelId) => settings.getAIModelPrice(modelId));
 
   // Resolves the failover split from admin-managed settings: the budget from the
   // same clamped requestTimeoutMs the abort timeout uses, and the second model from

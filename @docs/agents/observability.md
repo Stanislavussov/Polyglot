@@ -73,10 +73,33 @@ aggregate product questions: `trackProductEvent(ctx, event, context)`.
 
 - Closed vocabulary: `PRODUCT_EVENTS` in `packages/core/src/ports/product-event.repository.ts`.
 - Two columns only — `event` and a short bounded `context`. No jsonb payload.
-- Fire-and-forget: never awaited, never fails a flow. Pruned at 30 days, except `practice.*`.
+- Fire-and-forget: never awaited, never fails a flow. Pruned at 30 days, except `feature.run`
+  (90, like AI calls) and `practice.*` (kept).
 - Commands (`onCommand`) and `feature.used`/`feature.locked` (`paid-feature.helper.ts`) are
   already counted in one place each — don't add call sites for them. The website and the extension
   count `feature.used` through `countFeatureUse` (`learn-shared.ts`).
+
+## Features: uses and AI spending
+
+The admin Features page answers what each feature is worth: who uses it, how often, and what its AI
+calls cost. Both sides are joined by a `ProductFeature` name
+(`packages/core/src/modules/product-features/features.ts`).
+
+- **Uses** — a `feature.run` product event, `context` = `<channel>.<feature>`, no prefix on the website
+  (`featureContext`). Games and modes are counted by their `practice.started` instead.
+- **AI calls** — a row in `ai_request_latencies` with `feature`, `channel` and `plan`. No call site names
+  them: the AI adapter reads them from the trace when the call ends. An AI call outside a trace with a
+  feature lands under "Not attributed". Every app that calls AI wires `setAIRequestMetricSink`.
+- Both are kept for 90 days. The provider names no price for spoken words; the page says so.
+
+A new feature is not done until it is counted:
+
+1. Add it to `PRODUCT_FEATURES` and name it in `apps/admin/src/lib/feature-table.ts`.
+2. Website and extension: give each route its line in `apps/web-api/src/route-features.ts` — `action`
+   (each success is a use), `visit` (one per half an hour), `within` (AI calls only) or `null`. A test
+   fails on a route without one.
+3. Bot: `trackFeature(ctx, feature)` when the result is ready, and `enrichTrace({ feature })` before
+   the first AI call.
 
 ## Games and learning modes: one journal
 

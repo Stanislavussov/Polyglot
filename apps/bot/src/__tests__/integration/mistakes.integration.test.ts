@@ -90,9 +90,9 @@ async function arrangeMistake(userId: number, sessionId: string | null = null) {
 }
 
 describe("learn hub", () => {
-  it("offers the call and mistake practice only to a learner with live conversation", async () => {
+  it("offers mistake practice only to a learner with live conversation, and the call to nobody", async () => {
     // Arrange
-    const harness = createBotHarness({ webAppOrigin: ORIGIN });
+    const harness = createBotHarness();
     const regularId = uniqueTelegramId();
     await arrangeOnboardedTranslator(regularId);
     const testerId = uniqueTelegramId();
@@ -116,7 +116,7 @@ describe("learn hub", () => {
     expect(testerHub.map((b) => b.callback_data)).toContain("lrn:mistakes");
     expect(testerHub.some((b) => b.url)).toBe(false);
 
-    // Act — the admin, the only one who still has the call
+    // Act — the admin, who may still call on the web but is not sent there from here
     harness.reset();
     const adminId = uniqueTelegramId();
     await arrangeAdmin(adminId);
@@ -124,7 +124,8 @@ describe("learn hub", () => {
 
     // Assert
     const adminHub = buttonsOf(lastCall(harness.sent, "sendMessage"));
-    expect(adminHub.find((b) => b.url)?.url).toBe(`${ORIGIN}/learn/talk/`);
+    expect(adminHub.map((b) => b.callback_data)).toContain("lrn:mistakes");
+    expect(adminHub.some((b) => b.url)).toBe(false);
 
     // Act — the mistakes button tapped by someone without the feature (a hub from before access changed)
     harness.reset();
@@ -136,21 +137,6 @@ describe("learn hub", () => {
     expect(harness.sent.map((c) => c.method)).toEqual(["answerCallbackQuery"]);
     const session = (await botSessionRepository.get(String(regularId)))?.data as SessionData | undefined;
     expect(session?.activeMode).toBe("translate");
-  });
-
-  it("leaves the call out when the bot knows no web origin", async () => {
-    // Arrange
-    const harness = createBotHarness();
-    const id = uniqueTelegramId();
-    await arrangeAdmin(id);
-
-    // Act
-    await harness.dispatch(messageUpdate({ chatId: id, fromId: id, text: "/learn" }));
-
-    // Assert — mistakes are in the bot, the call is not reachable
-    const hub = buttonsOf(lastCall(harness.sent, "sendMessage"));
-    expect(hub.map((b) => b.callback_data)).toContain("lrn:mistakes");
-    expect(hub.some((b) => b.url)).toBe(false);
   });
 });
 

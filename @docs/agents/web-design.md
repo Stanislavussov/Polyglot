@@ -30,7 +30,7 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    greeting) sits in `<Transition name="collapse">` with `.collapse-box`, so what is below glides.
    Something the next visit will show again is remembered and drawn by the loading page
    (`ShellSkeleton`, BaseLayout's head script), like the page title.
-   A side notice that loads on its own (`MistakesDueBanner`) goes under the main content instead, where it moves nothing.
+   A side notice that loads on its own goes under the main content instead, where it moves nothing.
 7. **One or two things on arrival** (owner, 2026-12-23). A page opens on what it is for and one next step.
    Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);

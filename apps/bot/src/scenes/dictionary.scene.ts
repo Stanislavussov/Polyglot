@@ -7,6 +7,7 @@
 
 import type { SupportedLang } from "@polyglot/core";
 import { isSupported } from "@polyglot/core";
+import { trackFeature } from "../observability/product-events.js";
 import {
   buildDictionaryListKeyboard,
   DICTIONARY_PAGE_SIZE,
@@ -24,6 +25,7 @@ async function getUserLang(ctx: BotContext): Promise<SupportedLang> {
 
 /** /dictionary command — show the user's personal dictionary. */
 export async function handleDictionaryCommand(ctx: BotContext): Promise<void> {
+  trackFeature(ctx, "dictionary");
   const lang = await getUserLang(ctx);
   const dictionary = await ctx.services.vocabularyDictionaryRepository.getOrCreateDefault(ctx.user.id);
   const total = await ctx.services.vocabularyRepository.countByUser(ctx.user.id, dictionary.id);

@@ -322,6 +322,11 @@ export class SettingsService implements SettingsPort {
     return result;
   }
 
+  /** For pricing a finished call; null when the admin panel does not know the model. */
+  async getAIModelPrice(modelId: string): Promise<Pick<AIModel, "costPer1kInput" | "costPer1kOutput"> | null> {
+    return (await this.getAIModels()).find((model) => model.id === modelId) ?? null;
+  }
+
   async getEnabledAIModels(): Promise<AIModel[]> {
     const cached = this.getCached<AIModel[]>("enabledAIModels");
     if (cached) return cached;

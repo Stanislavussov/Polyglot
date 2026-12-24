@@ -401,7 +401,6 @@
   "menuBtnExpressions": "Výrazy",
   "cmdDescLearn": "Učit se",
   "learnHubTitle": "🎓 Režimy učení\n\nVyberte, co chcete teď procvičovat.",
-  "learnBtnTalk": "Mluvit nahlas",
   "learnBtnMistakes": "Opravit své chyby",
   "mistakeCardPrompt": "✍️ Jak to říct správně?",
   "mistakeCardWrong": "Chyba: {fragment}",

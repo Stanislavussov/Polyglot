@@ -12,6 +12,7 @@
  * adapters it needs and translates the outcome into a callback answer.
  */
 import {
+  enrichTrace,
   FEATURE_KEYS,
   isSupported,
   languageOrderFromSettings,
@@ -22,6 +23,7 @@ import {
   t,
 } from "@polyglot/core";
 import { InputFile } from "grammy";
+import { trackFeature } from "../../observability/product-events.js";
 import type { BotContext } from "../../types.js";
 import { ensurePaidFeature } from "./paid-feature.helper.js";
 import { answerStaleCallback } from "./stale-callback.helper.js";
@@ -71,6 +73,7 @@ export async function handlePronounceCallback(ctx: BotContext): Promise<void> {
     return;
   }
 
+  enrichTrace({ feature: "pronunciation" });
   const result = await playPronunciation(
     {
       text,
@@ -100,6 +103,7 @@ export async function handlePronounceCallback(ctx: BotContext): Promise<void> {
   );
 
   if (result.ok) {
+    trackFeature(ctx, "pronunciation");
     logEvent("card.tts_played", {
       lang: langCode,
       cached: result.cached,
