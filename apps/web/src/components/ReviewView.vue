@@ -74,27 +74,17 @@
                 >
                   <p class="px-3 pb-2 pt-2 text-sm font-semibold text-ink-muted">{{ t("web.review.frontSettings") }}</p>
                   <p v-if="!frontFields" class="px-3 py-2 text-sm text-ink-muted">{{ t("web.common.loading") }}</p>
-                  <label
+                  <MenuCheck
                     v-for="field in frontFieldKeys"
                     v-else
                     :key="field"
-                    :class="[
-                      'flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base',
-                      frontHas(field) ? 'cursor-pointer [@media(hover:hover)]:hover:bg-surface-muted' : 'cursor-not-allowed opacity-50',
-                    ]"
+                    :checked="frontFields[field] && frontHas(field)"
+                    :disabled="!frontHas(field)"
+                    @change="setFrontField(field, $event)"
                   >
-                    <input
-                      type="checkbox"
-                      class="size-5 shrink-0"
-                      :checked="frontFields[field] && frontHas(field)"
-                      :disabled="!frontHas(field)"
-                      @change="setFrontField(field, ($event.target as HTMLInputElement).checked)"
-                    />
-                    <span class="flex min-w-0 flex-1 flex-col">
-                      {{ t(`web.review.front.${field}`) }}
-                      <span v-if="!frontHas(field)" class="text-sm text-ink-muted">{{ t("web.review.front.missing") }}</span>
-                    </span>
-                  </label>
+                    {{ t(`web.review.front.${field}`) }}
+                    <span v-if="!frontHas(field)" class="text-sm text-ink-muted">{{ t("web.review.front.missing") }}</span>
+                  </MenuCheck>
                 </PopoverContent>
               </PopoverPortal>
             </PopoverRoot>
@@ -183,6 +173,7 @@ import { splitAnswer } from "../lib/card-order";
 import { useWordExplore } from "../lib/use-word-explore";
 import { settings } from "../lib/settings-store";
 import type { CardFrontFields, Rating, ReviewState, WordStage } from "../lib/types";
+import MenuCheck from "./MenuCheck.vue";
 import MistakesDueBanner from "./MistakesDueBanner.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import NativeMeaningBlock from "./NativeMeaningBlock.vue";

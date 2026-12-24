@@ -1,8 +1,10 @@
-import { RUN_LEVELS, type RunLevel } from "./phrases";
+import { RUN_LEVELS, RUN_TOPICS, type RunLevel, type RunTopic } from "./phrases";
 
 /** How this learner runs. Kept on this device only. */
 export interface RunSettings {
   level: RunLevel;
+  /** Topics turned off, not those left on: a topic added later is then on for everyone. */
+  skipped: readonly RunTopic[];
   /** Null until chosen: then the system's wish for less motion decides. */
   calm: boolean | null;
   voice: boolean;
@@ -22,6 +24,7 @@ const KEY = "polyglot.run";
 export const TRAIN_TIPS = 4;
 const FIRST: RunSettings = {
   level: "B1",
+  skipped: [],
   calm: null,
   voice: true,
   sound: true,
@@ -35,7 +38,13 @@ const FIRST: RunSettings = {
 export function loadRun(): RunSettings {
   try {
     const saved = { ...FIRST, ...(JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<RunSettings>) };
-    return { ...saved, level: RUN_LEVELS.find((level) => level === saved.level) ?? FIRST.level };
+    const skipped = RUN_TOPICS.filter((topic) => saved.skipped.includes(topic));
+    return {
+      ...saved,
+      level: RUN_LEVELS.find((level) => level === saved.level) ?? FIRST.level,
+      // Left with every topic off, the next visit opens with all of them, ready to run.
+      skipped: skipped.length < RUN_TOPICS.length ? skipped : [],
+    };
   } catch {
     return { ...FIRST };
   }

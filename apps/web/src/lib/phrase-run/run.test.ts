@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RUN_LEVELS, type RunLevel, type RunPhrase } from "./phrases";
+import { phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunLevel, type RunPhrase, type RunTopic } from "./phrases";
 import phrasesJson from "./phrases.json";
 import { LIVES, Run, type RunEvent, type RunOptions, type Thing, type ThingKind, TRAIN } from "./run";
 
@@ -9,12 +9,13 @@ import { LIVES, Run, type RunEvent, type RunOptions, type Thing, type ThingKind,
  * - A wrong word costs a life, is listed at the end and comes back once; three right in a row give a life back.
  * - One press clears a barrier, and one reaches the roof of a train standing next in the lane; two still do. No early or late press inside the window fails.
  * - Phrases of earlier runs come back only when the new ones have run out, the longest ago first.
+ * - Any one topic alone is enough for a whole run, at every level.
  * - Obstacles of the first run cost nothing.
  * - Words show only after the obstacles: nobody reads and dodges at once.
  * - From the moment the words show, there are at least 4.5 s to choose, 6.5 s in a calm run: the same at every stretch, for the second word of a phrase and after a mistake.
  */
 const PHRASES = phrasesJson as unknown as readonly RunPhrase[];
-const of = (level: RunLevel) => PHRASES.filter((phrase) => phrase.level === level);
+const of = (level: RunLevel, topics: readonly RunTopic[] = RUN_TOPICS) => phrasesFor(PHRASES, level, topics);
 const TICK = 1 / 120;
 
 /** The same run every time: a test that fails must fail again. */
@@ -100,12 +101,18 @@ function rowAhead(kind: ThingKind, length = 0, calm = false, step = 0) {
 
 describe("the phrases of a run", () => {
   it("are new while there are any, then those met the longest ago", () => {
+    // Two runs' worth: eight phrases for each stretch.
+    const pool = [0, 1, 2].flatMap((step) =>
+      of("B1")
+        .filter((phrase) => phrase.step === step)
+        .slice(0, 8),
+    );
     const idsOf = (met: readonly string[], seed: number) =>
-      new Run(of("B1"), { met, random: dice(seed) }).phrases.map(({ id }) => id);
+      new Run(pool, { met, random: dice(seed) }).phrases.map(({ id }) => id);
     const first = idsOf([], 7);
     const second = idsOf(first, 7);
     expect(second.filter((id) => first.includes(id))).toEqual([]);
-    expect(first.length + second.length).toBe(of("B1").length);
+    expect(first.length + second.length).toBe(pool.length);
     expect(idsOf([...first, ...second], 99).sort()).toEqual([...first].sort());
   });
 });
@@ -122,6 +129,15 @@ describe("the whole run", () => {
         expect(run.missed.size).toBe(0);
         expect(seconds).toBeLessThan(calm ? 240 : 180);
       }
+  });
+
+  it.each(RUN_TOPICS)("runs to the end on one topic alone: %s", (topic) => {
+    for (const level of RUN_LEVELS) {
+      const run = new Run(of(level, [topic]), { random: dice(5) });
+      play(run);
+      expect(run.solved).toBe(12);
+      expect(new Set(run.phrases.map((phrase) => phrase.topic))).toEqual(new Set([topic]));
+    }
   });
 
   it("ends when three words are wrong, and names their phrases", () => {

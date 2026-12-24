@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { fullPhrase, phraseGaps, RUN_LEVELS, type RunPhrase } from "./phrases";
+import { fullPhrase, phraseGaps, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase } from "./phrases";
 import phrasesJson from "./phrases.json";
 
 const PHRASES = phrasesJson as unknown as readonly RunPhrase[];
@@ -11,10 +11,22 @@ const LANGUAGES = readdirSync(new URL("../../../../../packages/core/src/modules/
   .filter((code) => code !== "en");
 
 describe("the phrases of the run", () => {
-  it("has enough phrases for every stretch of every level", () => {
+  it("has a whole run of any one topic at every level: four phrases for each stretch", () => {
     for (const level of RUN_LEVELS)
-      for (const step of [0, 1, 2])
-        expect(PHRASES.filter((phrase) => phrase.level === level && phrase.step === step).length).toBeGreaterThan(4);
+      for (const topic of RUN_TOPICS) {
+        const phrases = phrasesFor(PHRASES, level, [topic]);
+        for (const step of [0, 1, 2])
+          expect(phrases.filter((phrase) => phrase.step === step).length, `${level} ${topic} ${step}`).toBeGreaterThan(
+            3,
+          );
+      }
+  });
+
+  it("gives a run only the chosen topics of the chosen level", () => {
+    const phrases = phrasesFor(PHRASES, "B2", ["phrasal", "idiom"]);
+    expect(new Set(phrases.map(({ level, topic }) => `${level} ${topic}`))).toEqual(
+      new Set(["B2 phrasal", "B2 idiom"]),
+    );
   });
 
   it("gives each phrase its own id, three different words at every gap and a recording", () => {

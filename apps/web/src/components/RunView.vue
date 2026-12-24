@@ -36,7 +36,7 @@
           </div>
         </div>
         <p class="text-base text-ink-muted">{{ t("web.run.result", { right: result.right, total: result.gates, streak: result.best, coins: result.coins }) }}</p>
-        <button type="button" class="btn-primary max-sm:w-full" @click="begin">{{ t("web.run.again") }}</button>
+        <button type="button" class="btn-primary max-sm:w-full" :disabled="topics.length === 0" @click="begin">{{ t("web.run.again") }}</button>
         <div v-if="result.missed.length > 0" class="space-y-2">
           <h3 class="text-xl font-semibold">{{ t("web.run.missed") }}</h3>
           <ul class="divide-y divide-line">
@@ -58,6 +58,17 @@
         <p class="text-base text-ink-muted">{{ t("web.run.controls") }}</p>
       </template>
 
+      <div class="space-y-2">
+        <p class="text-base font-medium">{{ t("web.run.topics") }}</p>
+        <AppChecks
+          :label="t('web.run.topics')"
+          :model-value="topics"
+          :options="topicOptions"
+          :all-label="t('web.run.topics.all')"
+          :none-label="t('web.run.topics.none')"
+          @update:model-value="pickTopics"
+        />
+      </div>
       <div role="group" aria-labelledby="run-level" class="space-y-2">
         <p id="run-level" class="text-base font-medium">{{ t("web.run.level") }}</p>
         <div class="flex flex-wrap gap-2">
@@ -80,7 +91,7 @@
       </div>
       <p v-if="phase === 'failed'" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.run.failed") }}</p>
       <div class="flex flex-wrap gap-2">
-        <button v-if="phase !== 'done'" ref="play" type="button" class="btn-primary max-sm:w-full" @click="begin">{{ t("web.run.start") }}</button>
+        <button v-if="phase !== 'done'" ref="play" type="button" class="btn-primary max-sm:w-full" :disabled="topics.length === 0" @click="begin">{{ t("web.run.start") }}</button>
         <a href="/monster/" class="btn-secondary max-sm:w-full">{{ t("web.monster.title") }}</a>
       </div>
     </div>
@@ -94,11 +105,12 @@ import { lang, t } from "../lib/i18n";
 import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
 import type { RunResult } from "../lib/phrase-run/engine";
-import { fullPhrase, RUN_LEVELS, type RunPhrase } from "../lib/phrase-run/phrases";
+import { fullPhrase, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase, type RunTopic } from "../lib/phrase-run/phrases";
 import { RunSound } from "../lib/phrase-run/sound";
 import { loadRun, type RunSettings, saveRun } from "../lib/phrase-run/store";
 import { practiceStep } from "../lib/practice-log";
 import { settings } from "../lib/settings-store";
+import AppChecks from "./AppChecks.vue";
 import BackLink from "./BackLink.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import RunStage from "./RunStage.vue";
@@ -119,6 +131,24 @@ function change(patch: Partial<RunSettings>): void {
   saveRun(saved.value);
 }
 
+/** Shown under each topic: a name such as "collocations" says little to many learners. */
+const TOPIC_EXAMPLES: Readonly<Record<RunTopic, string>> = {
+  sentence: "take an umbrella",
+  phrasal: "give up, look after",
+  irregular: "go, went, gone",
+  collocation: "make a decision",
+  preposition: "good at, depend on",
+  idiom: "a piece of cake",
+  confusing: "lend, borrow",
+  grammar: "if I had time",
+};
+const topicOptions = computed(() =>
+  RUN_TOPICS.map((value) => ({ value, label: t(`web.run.topic.${value}`), example: TOPIC_EXAMPLES[value], exampleLang: "en" })),
+);
+const topics = computed(() => RUN_TOPICS.filter((topic) => !saved.value.skipped.includes(topic)));
+const pickTopics = (picked: readonly RunTopic[]): void =>
+  change({ skipped: RUN_TOPICS.filter((topic) => !picked.includes(topic)) });
+
 const phase = ref<"intro" | "running" | "done" | "failed">("intro");
 const game = ref(0);
 const phrases = shallowRef<readonly RunPhrase[]>([]);
@@ -137,7 +167,7 @@ async function begin(): Promise<void> {
   try {
     const all = (await loadPart("run-phrases", () => import("../lib/phrase-run/phrases.json")))
       .default as unknown as readonly RunPhrase[];
-    phrases.value = all.filter((phrase) => phrase.level === level);
+    phrases.value = phrasesFor(all, level, topics.value);
   } catch {
     fail();
     return;
