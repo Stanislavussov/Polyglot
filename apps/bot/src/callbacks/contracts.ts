@@ -355,7 +355,7 @@ export const callbackContracts = [
     durableLookupKey: "the sign-in challenge the page made",
     dbSource: "web_login_approvals",
     expiryBehavior: "confirms again; a page that stopped waiting collects nothing and the approval expires",
-    maxExampleData: "weblogin:ok:47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
+    maxExampleData: "weblogin:app:47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
   },
 ] as const satisfies readonly CallbackContract[];
 

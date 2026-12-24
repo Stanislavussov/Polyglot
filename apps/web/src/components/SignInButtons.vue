@@ -3,7 +3,7 @@
     <a
       v-if="botId !== null && telegramHref"
       :href="telegramHref"
-      target="_blank"
+      :target="telegramHref.startsWith('tg:') ? undefined : '_blank'"
       rel="noopener"
       class="provider-btn"
       @click="emit('telegramOpened')"

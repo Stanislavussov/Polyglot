@@ -89,6 +89,8 @@ Behavioral invariants, not API surface — read source for signatures.
   (`login-link.ts`); the bot names the account and the page's code and asks; a yes writes a
   five-minute row to `web_login_approvals`; the page, asking `POST /api/auth/telegram/claim` while
   visible, trades the secret for a session once. The bot's answer never links to the site.
+  An installed app sends `signapp_` instead and, on a phone, opens Telegram by `tg://`: a web address would
+  leave it through a browser. No link opens an installed app on iOS, so the bot says to go back to the home screen.
   The question matters: anyone can send a link of their own, and a silent yes would hand them the account.
 - **Telegram's phone-number window is the second way**, shown only in an ordinary browser: an installed
   app and Telegram's browser cannot finish it. Settings still links Telegram through it, because
