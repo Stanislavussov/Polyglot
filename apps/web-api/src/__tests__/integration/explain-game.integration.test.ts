@@ -4,6 +4,7 @@
  * Spec:
  * - The game is dealt from the learner's own words first, then ready-made ones.
  * - A guessed word of one's own moves its review schedule; a missed one does not. A guess after help moves it less.
+ * - Every judged description comes back checked: the corrected text and what was wrong, guessed or not.
  * - Saying the word itself, and a failed AI answer, spend nothing; every other description counts towards the day,
  *   and none touches the normal translations.
  * - Nobody can describe another learner's word; no session, no game.
@@ -17,6 +18,8 @@ import { arrangeWebLearner, createWebHarness } from "../../test-helpers/integrat
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PATH = "/api/games/explain/descriptions";
 
+const MISTAKE = { fragment: "ist groß", correction: "ist sehr groß", explanation: "One word was missing." };
+
 async function setUp({ perDay = 10 } = {}) {
   const monster = { guesses: ["der Stuhl"], down: false };
   const generateObject: AIPort["generateObject"] = async (_prompt, schema) => {
@@ -26,7 +29,8 @@ async function setUp({ perDay = 10 } = {}) {
     return schema.parse({
       inAskedLanguage: true,
       alsoCounts: [],
-      corrected: "",
+      corrected: "Es ist sehr groß.",
+      mistakesFound: [MISTAKE],
       tip: "Say where it grows.",
       dictionaryDefinition: "eine große Pflanze",
     });
@@ -89,7 +93,13 @@ describe("explain it to the monster (integration)", () => {
     });
 
     const missed = await browser.post(PATH, about(tree, "Es ist groß."));
-    expect(missed.body).toMatchObject({ status: "missed", guesses: ["der Stuhl"], tip: "Say where it grows." });
+    expect(missed.body).toMatchObject({
+      status: "missed",
+      guesses: ["der Stuhl"],
+      corrected: "Es ist sehr groß.",
+      mistakes: [MISTAKE],
+      tip: "Say where it grows.",
+    });
     expect(await dueInDays(userId, tree)).toBe(-1);
 
     monster.guesses = ["Baum"];

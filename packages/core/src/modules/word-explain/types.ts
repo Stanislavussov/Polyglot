@@ -13,6 +13,14 @@ export interface ExplainGame {
 /** The client names a word it was dealt; the text always comes from the dictionary or the ready-made set. */
 export type ExplainWordRef = { entryId: number } | { starterId: string };
 
+/** One mistake in a description; `fragment` is copied from it, so the browser can underline it. */
+export interface ExplainMistake {
+  fragment: string;
+  correction: string;
+  /** Why, in the interface language. */
+  explanation: string;
+}
+
 /** What the monster says to one description. */
 export type ExplainAnswer =
   | {
@@ -21,6 +29,8 @@ export type ExplainAnswer =
       guesses: string[];
       /** The description without its language mistakes; null when there were none. */
       corrected: string | null;
+      /** Empty when nothing was corrected. */
+      mistakes: ExplainMistake[];
       /** What to add, in the interface language; only after a miss. */
       tip: string | null;
       definition: string;

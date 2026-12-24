@@ -46,6 +46,8 @@ export function useExplainGame() {
   const language = ref<string>();
   const text = ref("");
   const answer = shallowRef<ExplainAnswer | null>(null);
+  /** The description sent last: the learner's line in the talk with the monster. */
+  const told = ref("");
   const busy = ref(false);
   const failed = ref(false);
   const limit = shallowRef<{ resetAt?: string } | null>(null);
@@ -103,6 +105,7 @@ export function useExplainGame() {
   function clearRound(): void {
     round++;
     text.value = "";
+    told.value = "";
     answer.value = null;
     busy.value = false;
     failed.value = false;
@@ -119,6 +122,11 @@ export function useExplainGame() {
     remember();
   }
 
+  /** A text that was not checked returns to the box to be mended, unless something new is typed there already. */
+  function giveBack(description: string): void {
+    if (text.value.trim() === "") text.value = description;
+  }
+
   async function tell(): Promise<void> {
     const word = item.value;
     const description = text.value.trim();
@@ -127,6 +135,9 @@ export function useExplainGame() {
     busy.value = true;
     failed.value = false;
     limit.value = null;
+    answer.value = null;
+    told.value = description;
+    text.value = "";
     try {
       const said = await learnApi.explainWord({
         // A ready-made word saved mid-game keeps both ids: as a dictionary word it can be graded.
@@ -137,15 +148,21 @@ export function useExplainGame() {
       });
       if (asked !== round) return;
       answer.value = said;
+      if (!("definition" in said)) giveBack(description);
       if (said.status === "guessed") {
         haptic("success");
         finish(helped.value ? "helped" : "solved");
         guessed.value = true;
         // Once more: the help belonged to the word just finished, not to the one a reload brings up.
         remember();
+      } else if (said.status === "missed") {
+        // The check shows a model description: a guess after reading it is a guess with help.
+        help();
       }
     } catch (error) {
       if (asked !== round) return;
+      told.value = "";
+      giveBack(description);
       if (error instanceof ApiError && error.code === "limit") limit.value = { resetAt: error.body.resetAt };
       // The word or its language is gone from the account: no description of it can work any more.
       else if (error instanceof ApiError && error.code === "not_found") await deal();
@@ -241,5 +258,6 @@ export function useExplainGame() {
     skip,
     tell,
     text,
+    told,
   };
 }

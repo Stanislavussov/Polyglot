@@ -6,6 +6,7 @@
  * 2. The one who guesses is never told the word; the one who reviews is.
  * 3. The monster guesses when one of its guesses is the word, or another name for exactly the same thing.
  * 4. After a miss the learner gets a tip; after a hit only the right guess. The definition comes with both.
+ *    So does the check of the language: the corrected text and each mistake with its reason, or neither when there was nothing to correct.
  * 5. Saying the word itself costs nothing: no AI call, no attempt.
  * 6. The daily allowance comes from settings per plan and is checked before the AI is called; no plan and no role passes
  *    the safety cap. An answered description is recorded with zero credits, a failed one not at all.
@@ -33,10 +34,12 @@ const entry = {
   translations: [{ targetLangId: 1, text: "собеседование" }],
 };
 
+const MISTAKE = { fragment: "asks", correction: "ask", explanation: "People — множественное число." };
 const REVIEW = {
   inAskedLanguage: true,
   alsoCounts: ["job interview"],
   corrected: "",
+  mistakesFound: [] as (typeof MISTAKE)[],
   tip: "Скажите, где это бывает.",
   dictionaryDefinition: "a formal meeting where somebody asks you questions",
 };
@@ -125,6 +128,7 @@ describe("explainWord", () => {
       status: "guessed",
       guesses: ["Interview"],
       corrected: null,
+      mistakes: [],
       tip: null,
       definition: REVIEW.dictionaryDefinition,
     });
@@ -139,14 +143,22 @@ describe("explainWord", () => {
   });
 
   it("answers a miss with its guesses, a tip and the corrected text", async () => {
-    const { describeIt } = setup({ review: { corrected: "People ask you questions." } });
+    const { describeIt } = setup({
+      review: { corrected: "People ask you questions.", mistakesFound: [MISTAKE, { ...MISTAKE, fragment: " " }] },
+    });
     expect(await describeIt("People asks you questions.")).toEqual({
       status: "missed",
       guesses: ["meeting", "exam"],
       corrected: "People ask you questions.",
+      mistakes: [MISTAKE],
       tip: REVIEW.tip,
       definition: REVIEW.dictionaryDefinition,
     });
+  });
+
+  it("explains no mistake when the text was already right", async () => {
+    const { describeIt } = setup({ review: { corrected: "a meeting", mistakesFound: [MISTAKE] } });
+    expect(await describeIt("a meeting")).toMatchObject({ corrected: null, mistakes: [] });
   });
 
   it("says when the description is in another language", async () => {
