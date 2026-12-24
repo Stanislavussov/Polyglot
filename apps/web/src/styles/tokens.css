@@ -40,6 +40,7 @@
   /* The waiting monster's eyes and shadow, one look in both themes: surface and ink turned its eyes inside out on dark. */
   --color-monster-eye: #ffffff;
   --color-monster-pupil: #1b1d1f;
+  --color-monster-tile: #0b1f33;
   --color-monster-shadow: #000000;
   --color-monster-green: #2b9a55;
   --color-monster-violet: #9a5be0;
@@ -134,6 +135,7 @@
   --color-silhouette: #3a3d3f;
   --color-monster-eye: #ffffff;
   --color-monster-pupil: #1b1d1f;
+  --color-monster-tile: #0b1f33;
   --color-monster-shadow: #000000;
   --color-monster-green: #2b9a55;
   --color-monster-violet: #9a5be0;
@@ -227,6 +229,7 @@
     --color-silhouette: #3a3d3f;
     --color-monster-eye: #ffffff;
     --color-monster-pupil: #1b1d1f;
+    --color-monster-tile: #0b1f33;
     --color-monster-shadow: #000000;
     --color-monster-green: #2b9a55;
     --color-monster-violet: #9a5be0;
