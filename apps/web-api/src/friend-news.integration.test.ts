@@ -1,5 +1,5 @@
 /** An open page learns that friends did something without asking the database: real routes, real database. */
-import { getLang, userRepository, vocabularyRepository } from "@polyglot/adapter-db";
+import { closeDb, getLang, userRepository, vocabularyRepository } from "@polyglot/adapter-db";
 import type { Friend, HistoryWord } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
@@ -106,14 +106,31 @@ describe("news from friends", () => {
     expect(await bob.news()).toBe(true);
   });
 
-  it("asks for a session but never the database", async () => {
+  it("gives the menu's numbers the same as /api/me", async () => {
+    const web = await createWebHarness();
+    const ann = await openPage(web, ["cs"]);
+    const bob = await openPage(web, ["cs"]);
+    await ann.call("POST", "/api/friends", { nickname: bob.nickname });
+    const counts = (await bob.call("GET", "/api/friends/counts")).body;
+    expect(counts).toEqual({ friendRequests: 1, newWords: 0, dictionaryInvites: 0 });
+    expect((await bob.call("GET", "/api/me")).body).toMatchObject(counts as object);
+  });
+
+  it("asks for a session, and answers with no database at all", async () => {
     const web = await createWebHarness();
     const { call } = await openPage(web, ["cs"]);
     expect((await web.call("", "GET", "/api/friends/news")).status).toBe(401);
 
-    const find = vi.spyOn(web.bot.services.userRepository, "findById");
-    expect((await call("GET", "/api/friends/news")).status).toBe(200);
-    expect(find).not.toHaveBeenCalled();
-    find.mockRestore();
+    const url = process.env.DATABASE_URL;
+    await closeDb();
+    process.env.DATABASE_URL = "postgresql://nobody@127.0.0.1:1/none";
+    try {
+      expect((await call("GET", "/api/friends/news")).status).toBe(200);
+      // Any other route needs it, so the one above would have failed too.
+      expect((await call("GET", "/api/friends")).status).toBe(500);
+    } finally {
+      await closeDb();
+      process.env.DATABASE_URL = url;
+    }
   });
 });

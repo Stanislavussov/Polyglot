@@ -3,21 +3,18 @@ import type { FastifyInstance } from "fastify";
 import type { WebServices } from "../services.js";
 import { hasFeature } from "./learn-shared.js";
 import { paidAccess } from "./paid-access.js";
-import { countNewWords } from "./shared-words.js";
+import { friendCounts } from "./shared-words.js";
 
 export async function toMe(services: WebServices, user: User) {
-  const [settings, motivation, talk, liveTalk, friendRequests, newWords, dictionaryInvites, showsProgress, access] =
-    await Promise.all([
-      services.userRepository.getSettings(user.id),
-      services.settings.getMotivationConfig(),
-      hasFeature(services, user, FEATURE_KEYS.liveConversation),
-      hasFeature(services, user, FEATURE_KEYS.liveTalk),
-      services.friendRepository.countIncoming(user.id),
-      countNewWords(services, user.id),
-      services.sharedDictionaryRepository.invitations(user.id),
-      services.learnerProfileRepository.showsProgress(user.id),
-      paidAccess(services, user),
-    ]);
+  const [settings, motivation, talk, liveTalk, counts, showsProgress, access] = await Promise.all([
+    services.userRepository.getSettings(user.id),
+    services.settings.getMotivationConfig(),
+    hasFeature(services, user, FEATURE_KEYS.liveConversation),
+    hasFeature(services, user, FEATURE_KEYS.liveTalk),
+    friendCounts(services, user.id),
+    services.learnerProfileRepository.showsProgress(user.id),
+    paidAccess(services, user),
+  ]);
   const interfaceLang = settings?.interfaceLang ?? "en";
   // Not before onboarding: the language chosen there is the language of the name.
   const profile = user.onboarded
@@ -38,12 +35,7 @@ export async function toMe(services: WebServices, user: User) {
     profile,
     /** Whether friends may see how this learner is doing. */
     showsProgress,
-    /** People who wait for this learner's yes. */
-    friendRequests,
-    /** Words friends sent that this learner has not seen. */
-    newWords,
-    /** Shared dictionaries that wait for this learner's yes. */
-    dictionaryInvites: dictionaryInvites.length,
+    ...counts,
   };
 }
 

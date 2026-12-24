@@ -187,7 +187,8 @@ Behavioral invariants, not API surface — read source for signatures.
 - **An open page learns what friends did without the database.** `withFriendNews` wraps the repositories and reports every
   write the other person can see; web-api keeps a stamp per learner in memory. A visible page asks `GET /api/friends/news`
   every 20 seconds, which checks only the signed token (`NO_DATABASE_PATHS`), and asks the real routes when the stamp has
-  changed. Never add a database read to that route: it would keep Neon awake. A declined request makes no news for its
+  changed: `GET /api/friends/counts` for the menu, and the page's own. Never add a database read to `/news`: it would keep
+  Neon awake. A refused question or a failing refresh ends in a stop, not in endless tries, for the same reason. A declined request makes no news for its
   sender. One web-api process only; a second needs a shared store. Not a WebSocket on purpose: a short delay is fine here,
   and sockets would need nginx, reconnects and heartbeats.
 

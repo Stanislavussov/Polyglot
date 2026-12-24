@@ -30,6 +30,23 @@ export async function countNewWords(services: WebServices, userId: number): Prom
   return [...unseen.values()].reduce((sum, count) => sum + count, 0);
 }
 
+/** The numbers on the menu. Every open page asks for them after each piece of news, so they are only counts. */
+export async function friendCounts(services: WebServices, userId: number) {
+  const [friendRequests, newWords, dictionaryInvites] = await Promise.all([
+    services.friendRepository.countIncoming(userId),
+    countNewWords(services, userId),
+    services.sharedDictionaryRepository.invitations(userId),
+  ]);
+  return {
+    /** People who wait for this learner's yes. */
+    friendRequests,
+    /** Words friends sent that this learner has not seen. */
+    newWords,
+    /** Shared dictionaries that wait for this learner's yes. */
+    dictionaryInvites: dictionaryInvites.length,
+  };
+}
+
 export function sharedWordRoutes(app: FastifyInstance, services: WebServices, saveSecret: string): void {
   const badRequest = (reply: FastifyReply) => reply.status(400).send({ code: "bad_request" });
   const notFound = (reply: FastifyReply) => reply.status(404).send({ code: "not_found" });
@@ -49,6 +66,8 @@ export function sharedWordRoutes(app: FastifyInstance, services: WebServices, sa
     const entry = await ownedLiveEntry(services, userId, body.entryId);
     return entry && wordOfEntry(entry, services.languageCache);
   }
+
+  app.get("/api/friends/counts", async (request) => friendCounts(services, request.learner.id));
 
   app.get("/api/friends/:id/words", async (request, reply) => {
     const params = friendParams.safeParse(request.params);
