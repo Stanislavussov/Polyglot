@@ -4,11 +4,15 @@ import { type SnakeItem, snakeDifficulty, snakeTokens } from "./items.js";
 
 export { type SnakeItem, spelledText } from "./items.js";
 
+/** Every studied language in one game: only when the learner asks for it. */
+export const ALL_LANGUAGES = "all";
+
 export type SnakeResult = "solved" | "helped" | "skipped";
 
 /** Plain JSON, so a game can be kept in a session store and resumed. */
 export interface SnakeSession {
   seed: string;
+  /** The one language of the game, or `ALL_LANGUAGES`; `snakeItemLang` tells a word's own. */
   languageCode: string;
   level: string;
   items: SnakeItem[];
@@ -42,17 +46,26 @@ export interface CreateSnakeSessionInput {
   level: string;
 }
 
+export const snakeItemLang = (game: Pick<SnakeSession, "languageCode">, item: SnakeItem): string =>
+  item.lang ?? game.languageCode;
+
+const difficultyOf = (game: Pick<SnakeSession, "level">, item: SnakeItem) => snakeDifficulty(item.level ?? game.level);
+
 function boardFor(session: Pick<SnakeSession, "items" | "seed" | "languageCode" | "level">, index: number): SnakeBoard {
   const item = session.items[index] as SnakeItem;
   const answer = snakeTokens(item);
   const rng = seededRandom(`${session.seed}#${index}`);
-  const others = session.items.filter((_, i) => i !== index).map((it) => snakeTokens(it));
+  const lang = snakeItemLang(session, item);
+  // Only words of the same language: a mixed game must not lay a Czech letter or word into an English board.
+  const others = session.items
+    .filter((other, i) => i !== index && snakeItemLang(session, other) === lang)
+    .map((other) => snakeTokens(other));
   const tilePool = others.flatMap((tokens) => tokens.filter((t) => t.type === "tile").map((t) => t.value));
-  // Letters of the whole session, so filler looks like the language being learned whatever its script.
+  // Letters of the other words too, so filler looks like the language being learned whatever its script.
   const fillLetters = [answer, ...others].flatMap((tokens) =>
     tokens.filter((t) => t.type === "letter").map((t) => t.value),
   );
-  const decoys = decoyTiles(answer, snakeDifficulty(session.level).decoys, tilePool, session.languageCode, rng);
+  const decoys = decoyTiles(answer, difficultyOf(session, item).decoys, tilePool, lang, rng);
   return buildBoard({ answer, decoys, fillLetters, rng });
 }
 
@@ -103,7 +116,7 @@ function settle(session: SnakeSession, released: "drag" | "tap", events: SnakeEv
   }
   if (verdict === "missed") {
     const misses = session.misses + 1;
-    const autoHint = misses >= snakeDifficulty(session.level).autoHintAfterMisses;
+    const autoHint = misses >= difficultyOf(session, item).autoHintAfterMisses;
     events.push({ type: "missed", autoHint });
     const missed = { ...session, misses, streak: 0, chain: [], hint: null };
     if (!autoHint) return missed;

@@ -16,7 +16,7 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { KIDS_LESSONS, KIDS_STICKERS, kidsClips, kidsItem, kidsPictureFiles } from "./kids-content";
+import { KIDS_LESSONS, KIDS_SOUNDS, KIDS_STICKERS, kidsClips, kidsItem, kidsPictureFiles } from "./kids-content";
 import { type KidsStep, kidsSteps, lessonAt, lessonClips, stickerAt, withRetry } from "./kids-lesson";
 import type { KidsKnowledge } from "./kids-memory";
 
@@ -229,7 +229,7 @@ describe("kids content", () => {
   });
 
   it("has a recording for everything said and a picture for everything shown", () => {
-    const recorded = kidsClips().map(({ id }) => id);
+    const recorded = [...kidsClips().map(({ id }) => id), ...KIDS_SOUNDS];
     for (const { steps } of [...everyLesson, ...readerLessons])
       expect(recorded).toEqual(expect.arrayContaining(lessonClips(steps)));
     expect(recorded.filter((id) => !existsSync(publicFile(`audio/${id}.mp3`)))).toEqual([]);

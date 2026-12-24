@@ -14,8 +14,9 @@
 import { describe, expect, it } from "vitest";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
 import { getSupportedLangs } from "../i18n/i18n.js";
+import { ALL_LANGUAGES } from "../word-snake/session.js";
 import { type FeedWord, lookAlike, sameMeaning, withOptions } from "./options.js";
-import { FEED_ALL_LANGUAGES, FEED_ITEMS_PER_GAME, startWordFeed, type WordFeedDeps } from "./service.js";
+import { FEED_ITEMS_PER_GAME, startWordFeed, type WordFeedDeps } from "./service.js";
 import type { FeedSession } from "./session.js";
 
 const NOW = new Date("2026-12-23T10:00:00Z");
@@ -61,7 +62,7 @@ function expectFair(game: FeedSession | null): void {
   }
 }
 
-const ALL = { language: FEED_ALL_LANGUAGES };
+const ALL = { language: ALL_LANGUAGES };
 
 describe("startWordFeed", () => {
   it("plays one language, the main one unless another studied one is picked, and mixes nothing in", async () => {

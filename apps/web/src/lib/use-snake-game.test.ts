@@ -12,11 +12,15 @@
  * 8. A ready-made word is not graded; saved from the game, it becomes a dictionary word that can be removed and put back.
  * 9. Finished words are kept, the latest first and each once, through new games and other days.
  * 10. The hint's message goes away together with the hint.
+ * 11. A game in one language lists only the finished words of that language; a mixed one lists all, each in its own.
+ * 12. A kept game with a language no longer studied, or a clue not in the native one, makes way for a new deal.
  */
 import { createSnakeSession, type SnakeSession } from "@polyglot/core/word-snake";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope } from "vue";
 import { ApiError } from "./api";
+import { settings } from "./settings-store";
+import type { Settings } from "./types";
 
 const server = vi.hoisted(() => ({ snakeGame: vi.fn(), snakeResult: vi.fn(), snakeSaveStarter: vi.fn() }));
 const dictionary = vi.hoisted(() => ({ removeEntry: vi.fn(), restoreEntry: vi.fn() }));
@@ -64,6 +68,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  settings.value = null;
   for (const scope of scopes.splice(0)) scope.stop();
   vi.useRealTimers();
   vi.unstubAllGlobals();
@@ -272,6 +277,50 @@ describe("useSnakeGame", () => {
       ["give up", "en", "skipped"],
       ["bottle", "en", "skipped"],
     ]);
+  });
+
+  it("keeps the words of another language out of a game played in one, and lists all of them in a mix", async () => {
+    const game = visit();
+    await game.open();
+    solve(game);
+    await settle();
+    const [first, second] = deal().items;
+    if (!first || !second) throw new Error("no items");
+    const dealIn = (languageCode: string, items = [{ ...first, entryId: 21, answer: "voda" }]) =>
+      server.snakeGame.mockResolvedValueOnce({
+        game: createSnakeSession({ seed: "t", level: "B1", languageCode, items }),
+        audio: "ok",
+      });
+    const words = () => game.history.value.map((w) => [w.item.answer, w.language]);
+
+    dealIn("cs");
+    await game.playIn("cs");
+    expect(words()).toEqual([]);
+    solve(game);
+    expect(words()).toEqual([["voda", "cs"]]);
+
+    dealIn("all", [{ ...second, lang: "de", answer: "Tisch" }]);
+    await game.playIn("all");
+    expect(server.snakeGame).toHaveBeenLastCalledWith(expect.objectContaining({ language: "all" }));
+    solve(game);
+    expect(words()).toEqual([
+      ["Tisch", "de"],
+      ["voda", "cs"],
+      ["give up", "en"],
+    ]);
+  });
+
+  it.each([
+    { why: "a language dropped in Settings", learningLangs: ["de"], clueLang: "ru", deals: 2 },
+    { why: "a clue in another studied language", learningLangs: ["en", "cs"], clueLang: "cs", deals: 2 },
+    { why: "nothing changed", learningLangs: ["en", "cs"], clueLang: "ru", deals: 1 },
+  ])("deals $deals game(s) on a second visit: $why", async ({ learningLangs, clueLang, deals }) => {
+    const items = deal().items.map((item) => ({ ...item, clueLang }));
+    server.snakeGame.mockResolvedValue({ game: { ...deal(), items }, audio: "ok" });
+    await visit().open();
+    settings.value = { nativeLang: "ru", learningLangs } as Settings;
+    await visit().open();
+    expect(server.snakeGame).toHaveBeenCalledTimes(deals);
   });
 
   it("shows the words of a game saved before they were kept", async () => {

@@ -369,7 +369,8 @@ function onKey(event: KeyboardEvent): void {
 function swallow(sweet: Sweet): void {
   const box = root.value;
   if (!sweet.el || !box) return;
-  sweet.el.style.transition = "transform 0.28s ease-in, opacity 0.1s 0.24s";
+  // Hidden for good at the end, not only see-through: nothing of it may stay on the monster.
+  sweet.el.style.transition = "transform 0.28s ease-in, opacity 0.1s 0.24s, visibility 0s 0.34s";
   sweet.el.style.transform = `translate(${(box.clientWidth - sweet.width) / 2}px, ${height * 0.86 - HEIGHT / 2}px) scale(0.15)`;
 }
 
@@ -413,10 +414,10 @@ onBeforeUnmount(() => {
   height: clamp(12rem, calc(100svh - 22rem), 32rem);
   -webkit-touch-callout: none;
 }
-/* On a phone the game covers the screen, and FeedView gives the stage the height that is left. */
+/* On a phone FeedView gives the stage the height that is left. */
 @media (max-width: 767px), ((max-height: 480px) and (orientation: landscape)) {
   .stage {
-    height: 100%;
+    height: auto;
   }
 }
 .sweet {
@@ -544,7 +545,10 @@ onBeforeUnmount(() => {
   opacity: 0.45;
 }
 .eaten {
+  /* On its way to the mouth it passes over the other sweets, not under them. */
+  z-index: 1;
   opacity: 0;
+  visibility: hidden;
 }
 @keyframes sway {
   from {

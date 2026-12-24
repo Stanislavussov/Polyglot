@@ -137,7 +137,7 @@ Every new or changed screen works on all of them; "it fits on my phone" is not a
   BROWSER=webkit VIEWS=all PAGES=<page> pnpm --filter @polyglot/web visual
   ```
 
-  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode has (`kidsWalk`).
+  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`) and "Feed the monster" (`feedWalk`) have.
   WebKit on a computer is close to an iPhone, not equal: sound, the keyboard and the notch need a real device, and
   the reply says so when none was used.
 
@@ -293,12 +293,15 @@ Nothing makes the learner wait: a finished or skipped word leaves by itself, soo
 On the board a quick flick up or down scrolls the page; a finger held a moment, or moved sideways, spells
 (`board-gesture.ts`). The board still shrinks until the whole game fits between header and dock.
 "Feed the monster" is the one painted screen: `FeedScene` and the sweets use the `scene-*` and `candy-*` tokens, which only
-kids mode borrows. One language per game unless the learner picks "All mixed":
+kids mode borrows. The scene is greyed and its sky empty: sweets fall through all of it, so a sun or a moon ends up behind a
+word. Day or night there is the learner's own choice (`SceneTime`), whatever the site's theme: `data-theme` on the game pins it.
+One language per game unless the learner picks "All mixed":
 `FeedLanguages` shows that choice before a game and after it. Three ways feed a sweet: a tap, a
 drop on the monster, a flick down; let go elsewhere, it floats back. Digits answer by the key's place, not its character.
-A race against time always has a way out: "No hurry" and `prefers-reduced-motion` both keep the sweets still. On a phone
-the game covers the header and the dock, with a cross to leave it. A level is passed when the monster is full (`goal` in the
-engine); level and stars are kept on the device. The timer never runs in a hidden tab.
+A race against time always has a way out: "No hurry" and `prefers-reduced-motion` both keep the sweets still. The
+game is played inside its card on every screen, never full screen (owner, 2026-12-24: only kids mode covers the screen);
+the stage takes the height left between header and dock. A level is passed when the monster is full (`goal` in the
+engine); level and stars are kept on the device. The timer never runs in a hidden tab or behind an open menu.
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
@@ -330,6 +333,11 @@ in `public/kids/pictures`, never the phone's own emoji; what must take any colou
 A child must succeed: a wrong picture fades out of the question until the right one is left, a missed thing is asked for
 again more easily in the same lesson, and a lesson ends with something well known. `lib/kids-memory.ts` brings things
 back after 1, 2, 4, 8… lessons. Lessons stay under 15 steps, and every fifth one only repeats.
+Every question is heard, at every age: a seven-year-old reads their own language, not yet English, so a written word is
+never asked in silence (owner, 2026-12-24). A new word is said twice; its picture says it again, only the arrow goes on.
+A right answer first repeats the word alone, then comes the fun: `KidsBurst`, a silly move of the monster and one of
+`KIDS_SOUNDS` behind the praise. The next sticker stands as an outline at the end of the progress bar. The sounds are our own,
+drawn by `scripts/kids-sounds.ts`: never a cartoon's.
 Two voices: Eve says what the child copies, slowed down; the monster (Puck) says only its own few lines
 (`MONSTER_LINES`), always the same, so a child learns to say them along.
 The lessons are one list, `lib/kids-content.ts`. After adding to it, record the new clips with

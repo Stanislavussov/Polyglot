@@ -5,6 +5,8 @@ export interface KidsVoice {
   load(clips: readonly string[]): Promise<void>;
   /** Says the clips in turn. Resolves when the last one ends or something else is said instead. */
   say(clips: readonly string[]): Promise<void>;
+  /** A noise behind whatever is said next; nothing waits for it. */
+  cheer(clip: string): void;
   stop(): void;
 }
 
@@ -14,6 +16,7 @@ const LONGEST_CLIP_MS = 6000;
 
 export function createKidsVoice(): KidsVoice {
   const audio = new Audio();
+  const behind = new Audio();
   const urls = new Map<string, string>();
   let turn = 0;
   let finish: () => void = () => undefined;
@@ -37,7 +40,7 @@ export function createKidsVoice(): KidsVoice {
       audio.src = url;
       audio.play().catch(finish);
     });
-  const stop = (): void => {
+  const quiet = (): void => {
     turn += 1;
     audio.onended = null;
     audio.onerror = null;
@@ -47,14 +50,16 @@ export function createKidsVoice(): KidsVoice {
 
   return {
     unlock() {
-      audio.src = SILENCE;
-      audio.play().catch(() => undefined);
+      for (const player of [audio, behind]) {
+        player.src = SILENCE;
+        player.play().catch(() => undefined);
+      }
     },
     async load(clips) {
       await Promise.all(clips.map(fetchClip));
     },
     async say(clips) {
-      stop();
+      quiet();
       const mine = turn;
       for (const clip of clips) {
         const url = urls.get(clip);
@@ -62,6 +67,15 @@ export function createKidsVoice(): KidsVoice {
         if (turn !== mine) return;
       }
     },
-    stop,
+    cheer(clip) {
+      const url = urls.get(clip);
+      if (!url) return;
+      behind.src = url;
+      behind.play().catch(() => undefined);
+    },
+    stop() {
+      quiet();
+      behind.pause();
+    },
   };
 }

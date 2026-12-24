@@ -2,14 +2,15 @@
  * Spec — a child alone with the phone:
  *
  * 1. The lesson starts only with its recordings loaded; without them it says so instead of playing in silence.
- * 2. A card can be turned only after it was heard.
+ * 2. A new card is heard twice and can be turned only then; tapping its picture says the word again.
  * 3. A wrong tap costs nothing: what was tapped is named and taken out of the question, then it is asked again.
  * 4. When one picture is left it is pointed out, so every question ends with the right answer; a child who does nothing
  *    is asked again and helped too. A missed thing comes back later in the same lesson.
  * 5. A sentence is built from left to right and then said whole.
+ * 5a. A right answer is celebrated: first the word alone, then praise with a silly noise behind it, another each time.
  * 6. A finished lesson gives a sticker and is kept, with what went well and what was missed.
  * 7. Pairs: two alike stay open, two different ones turn back, and after two misses the right card is pointed out.
- * 8. A child who reads: a written word is not said aloud until help is needed; letters are put in order, a wrong one
+ * 8. Every question is heard, a written word too: nobody is asked to read what they were never told. Letters are put in order, a wrong one
  *    costs nothing and after two misses the next one is pointed out. Each level keeps its own way.
  * 9. Leaving silences the monster, and nothing goes on behind the grown-up's page.
  */
@@ -24,6 +25,7 @@ const { loadKids, saveKids } = await import("./kids-store");
 const CLIP_MS = 500;
 const scopes: ReturnType<typeof effectScope>[] = [];
 let said: string[] = [];
+let noises: string[] = [];
 
 function visit(over: Partial<KidsVoice> = {}) {
   const voice: KidsVoice = {
@@ -33,6 +35,7 @@ function visit(over: Partial<KidsVoice> = {}) {
       said.push(...clips);
       return new Promise((resolve) => setTimeout(resolve, CLIP_MS));
     },
+    cheer: (clip) => void noises.push(`${clip} after ${said.at(-1)}`),
     stop: vi.fn(),
     ...over,
   };
@@ -80,6 +83,7 @@ async function started(done = 0) {
 beforeEach(() => {
   vi.useFakeTimers();
   said = [];
+  noises = [];
   const store = new Map<string, string>();
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => store.get(key) ?? null,
@@ -220,7 +224,7 @@ describe("useKidsGame", () => {
     expect(loadKids().knowledge[right]).toEqual({ good: 0, at: 0 });
   });
 
-  it("leaves a written word to the reader and says it only as help", async () => {
+  it("says a written word aloud as it asks for it", async () => {
     const { game } = visit();
     game.choose("reader");
     void game.start();
@@ -229,12 +233,61 @@ describe("useKidsGame", () => {
     const now = game.step.value;
     if (now?.type !== "find") throw new Error("a question was expected");
     expect(now.cue).toBe("word");
-    expect(said.at(-1)).not.toBe("lets-play");
-    said = [];
+    expect(said.at(-1)).toBe(now.item);
+  });
+
+  it("asks nothing in silence, at any age", async () => {
+    for (const level of ["little", "reader"] as const) {
+      const { game } = visit();
+      game.choose(level);
+      void game.start();
+      let at = -1;
+      while (game.phase.value !== "won") {
+        if (game.phase.value === "lesson" && game.index.value !== at && said.at(-1) !== "lets-play") {
+          at = game.index.value;
+          expect(said.length).toBeGreaterThan(0);
+        }
+        const now = game.step.value;
+        said = [];
+        if (now?.type === "meet") game.next();
+        else if (now?.type === "pairs") await playPairs(game);
+        else if (now?.type === "arrange") {
+          for (const piece of now.pieces)
+            void game.put(now.tiles.findIndex((tile, place) => tile === piece && !game.placed.value.includes(place)));
+        } else if (game.answer.value) void game.tap(game.answer.value);
+        await settle();
+        await settle();
+      }
+    }
+  });
+
+  it("says a new word twice, and again when its picture is tapped", async () => {
+    const { game } = await started();
     await settle();
-    expect(said).toEqual([]);
+    expect(said).toEqual(["lets-play", "cat", "cat"]);
     game.repeat();
-    expect(said).toEqual([now.item]);
+    expect(said.at(-1)).toBe("cat");
+    expect(game.index.value).toBe(0);
+  });
+
+  it("celebrates right answers only, and shows from the start what the lesson will give", async () => {
+    const { game } = await started();
+    const { value: prize } = game.prize;
+    await toQuestion(game);
+    const right = game.answer.value as string;
+    void game.tap(game.options.value.find((id) => id !== right) as string);
+    await settle();
+    expect(game.cheers.value).toBe(0);
+    void game.tap(right);
+    expect(game.cheers.value).toBe(1);
+    expect(noises).toEqual([]);
+    await settle();
+    expect(noises).toHaveLength(1);
+    expect(noises[0]).toMatch(new RegExp(` after ${right}$`));
+    await finish(game);
+    expect(new Set(noises.map((noise) => noise.split(" ")[0])).size).toBeGreaterThan(4);
+    expect(noises.at(-1)).toMatch(/^fanfare/);
+    expect(game.sticker.value).toBe(prize);
   });
 
   it("puts letters in order, points at the next one after two misses and says the word", async () => {
