@@ -342,7 +342,7 @@ News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictiona
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
 `architecture.md` → Friends.
 
-## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`, `LockView`, `CodeLock`)
+## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`, `LockView`, `WordLock`, `CodeLock`)
 
 Games live in the Learn hub's "Play" group. They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
@@ -376,10 +376,13 @@ tokens. The monster there is the learner's own drawing, cut out flat: the owner 
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a train is next in the lane (owner, 2026-12-24); the first run teaches each
 movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
-"Crack the code" (`LockView`, `CodeLock`) trains what no other game does: understanding a rule said in the language, with its number
-words, comparisons and "neither … nor". A new kind of clue must keep to that; single words belong to the other games. Numbers in a
-clue are always words. A wrong code points at one clue it goes against, tries are not limited, and the code can be shown. Translations open one by
-one, never all at once, so the lock does not move. The dials turn by arrows, a finger, the arrow keys or a typed digit.
+"Crack the code" (`LockView`, `WordLock`, `CodeLock`) trains what no other game does: understanding connected sentences and what
+follows from them. A game is five locks, one of every theme: four small riddles (home, station, doctor, work: who, what, where) and
+one with digits. On a riddle's lock all the words stay in sight, because it is solved by ruling them out; digits turn on dials by
+arrows, a finger, the arrow keys or a typed digit. Both are the same steel padlock (`LockBody`). Tries are not limited: a wrong code
+points at the first clue it breaks. Translations open one by one, the words on the lock by a button of their own; asking for
+either is help, and those locks come back at the end as clues to remember. A new sentence must need understanding, not
+one known word, and numbers in a clue are always words.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## The monster

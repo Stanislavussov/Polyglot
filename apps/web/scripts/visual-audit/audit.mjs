@@ -186,6 +186,12 @@ function pageChecks() {
 // background images (gradients, washes) are ignored, so a text over a wash is checked against the colour beneath it.
 function contrastChecks() {
   const parse = (c) => {
+    // What a `color-mix` computes to: channels from 0 to 1.
+    const mixed = c.match(/^color\(srgb ([^)]+)\)/);
+    if (mixed) {
+      const [r, g, b, a] = mixed[1].split(/[ /]+/).map(Number);
+      return [r * 255, g * 255, b * 255, a ?? 1];
+    }
     const m = c.match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
     const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
@@ -485,7 +491,7 @@ async function runWalk(page, shot) {
   return { problems, checks: await page.evaluate(pageChecks), contrast: await page.evaluate(contrastChecks) };
 }
 
-/** "Crack the code": a lock with a wrong code and a translation, the same lock opened, then the end of the game. */
+/** "Crack the code": a lock with words and its translations, the lock with digits, each tried and then opened, and the end of the game. */
 async function lockWalk(page, shot) {
   const states = {};
   const check = async (state) => {
@@ -495,17 +501,26 @@ async function lockWalk(page, shot) {
   };
   await page.locator("section .filter-chip").last().click();
   await page.locator("section .card > .btn-primary").click();
-  await page.locator("ol .btn-icon").first().click();
   const next = page.locator(".game .btn-primary");
-  // Three nines go against the clues of nearly every lock; an open one is as good a picture.
-  for (const _ of [0, 1, 2]) await page.locator(".arrow").nth(1).click();
-  await next.click();
-  await check("wrong");
-  await page.locator(".game .btn-secondary").last().click();
-  await check("shown");
-  await next.click();
-  for (let left = 4; left > 0; left--) {
-    await page.locator(".game .btn-secondary").last().click();
+  const seen = new Set();
+  await next.waitFor();
+  for (let left = 5; left > 0; left--) {
+    const kind = (await page.locator(".game fieldset").count()) > 0 ? "words" : "digits";
+    if (!seen.has(kind)) {
+      seen.add(kind);
+      await page.locator("ol .btn-icon").first().click();
+      if (kind === "words") {
+        await check("words");
+        await page.locator(".game .btn-secondary").first().click();
+        for (const dial of [0, 1, 2]) await page.locator(".game fieldset").nth(dial).locator("label").last().click();
+      } else for (const _ of [0, 1, 2]) await page.locator(".arrow").nth(1).click();
+      await next.click();
+      await check(`${kind}-tried`);
+    }
+    // The last words may have been the right ones.
+    const show = page.locator(".game .btn-secondary").last();
+    if (await show.isVisible()) await show.click();
+    if (left === 5) await check("open");
     await next.click();
   }
   await check("done");
@@ -739,6 +754,7 @@ async function audit() {
   const pages = Object.entries(PAGES).filter(([name]) => !process.env.PAGES || list("PAGES", "").includes(name));
   const views = process.env.VIEWS === "all" ? ALL_VIEWS : list("VIEWS", "390x844,820x1180,1180x820,1440x900");
   const report = [];
+  const failures = [];
   for (const length of list("LENS", "short,long,phrasal")) {
     if (server) await new Promise((resolve) => server.close(resolve));
     server = await startServer(length);
@@ -823,7 +839,9 @@ async function audit() {
         }
         report.push(entry);
       } catch (error) {
-        process.stdout.write(`FAILED ${tag}: ${String(error.message).split("\n")[0]}\n`);
+        const reason = `FAILED ${tag}: ${String(error.message).split("\n")[0]}`;
+        process.stdout.write(`${reason}\n`);
+        failures.push(reason);
       }
       await context.close();
     };
@@ -837,11 +855,12 @@ async function audit() {
   await browser.close();
   server?.close();
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 1));
-  summarize(report);
+  summarize(report, failures);
 }
 
-function summarize(report) {
-  const problems = [];
+function summarize(report, failures) {
+  // A page the checks could not finish is unchecked, not clean.
+  const problems = [...failures];
   for (const entry of report) {
     const checks = [entry, entry.card, entry.open, entry.run?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {

@@ -1,0 +1,246 @@
+{
+  "home": {
+    "intro": "Alguien ha escondido algo en casa. ¿Quién ha sido, qué ha escondido y dónde?",
+    "dials": [
+      {
+        "name": "¿Quién?",
+        "words": [
+          "la abuela",
+          "el abuelo",
+          "la hija",
+          "el hijo"
+        ],
+        "not": "No ha sido {x}."
+      },
+      {
+        "name": "¿Qué?",
+        "words": [
+          "la manzana",
+          "la tarta",
+          "la carta",
+          "el libro"
+        ],
+        "not": "No es {x}."
+      },
+      {
+        "name": "¿Dónde?",
+        "words": [
+          "en la cocina",
+          "en el dormitorio",
+          "en el jardín",
+          "en el garaje"
+        ],
+        "not": "El objeto no está {x}."
+      }
+    ],
+    "clues": [
+      "Ha sido una mujer o una niña.",
+      "Ha sido un hombre o un niño.",
+      "Ha sido uno de los pequeños.",
+      "No ha sido uno de los pequeños.",
+      "Se puede comer.",
+      "Se puede leer.",
+      "Llegó por correo.",
+      "Creció en un árbol.",
+      "Allí se cocina.",
+      "Allí hay una cama.",
+      "El escondite no está dentro de la casa.",
+      "Allí crecen flores.",
+      "Es o la tarta o el libro.",
+      "El escondite no está ni en la cocina ni en el jardín.",
+      "La hija ha estado todo el día en el colegio, así que no ha sido ella.",
+      "Allí huele a gasolina.",
+      "El abuelo solo ha estado en el jardín.",
+      "Nadie lleva comida al dormitorio.",
+      "Si ha sido el hijo, estaba en el garaje.",
+      "La hija nunca escondería un libro.",
+      "Quien estuvo en la cocina cogió la tarta.",
+      "La abuela no puede haber estado en el jardín, porque le duele la pierna.",
+      "La carta sigue dentro de la casa, aunque nadie la encuentre.",
+      "Si el objeto se puede leer, no lo ha cogido uno de los pequeños."
+    ]
+  },
+  "station": {
+    "intro": "Alguien se va de viaje. ¿Quién es, adónde va y cómo?",
+    "dials": [
+      {
+        "name": "¿Quién?",
+        "words": [
+          "el profesor",
+          "el médico",
+          "el músico",
+          "el cocinero"
+        ],
+        "not": "No es {x}."
+      },
+      {
+        "name": "¿Adónde?",
+        "words": [
+          "al mar",
+          "a la montaña",
+          "a la capital",
+          "al pueblo"
+        ],
+        "not": "Esta persona no va {x}."
+      },
+      {
+        "name": "¿Cómo?",
+        "words": [
+          "en tren",
+          "en autobús",
+          "en avión",
+          "en coche"
+        ],
+        "not": "Esta persona no viaja {x}."
+      }
+    ],
+    "clues": [
+      "Esta persona trabaja en un colegio.",
+      "Esta persona ayuda a los enfermos.",
+      "Esta persona no trabaja en un hospital.",
+      "Esta persona tiene una guitarra.",
+      "Esta persona quiere bañarse allí.",
+      "Es una ciudad muy grande.",
+      "Allí solo hay unas pocas casas.",
+      "Está muy alto y hay nieve.",
+      "Esta persona va volando.",
+      "Esta persona no va volando.",
+      "Esta persona espera en el andén.",
+      "Se viaja por carretera.",
+      "Esta persona va o al mar o a la montaña.",
+      "No es ni el profesor ni el médico.",
+      "Esta persona no tiene coche y nunca ha conducido.",
+      "Los aviones solo vuelan a la capital.",
+      "Al pueblo no va ningún tren.",
+      "El cocinero tiene miedo a volar.",
+      "Si es el músico, tiene un concierto en la capital.",
+      "Quien quiera ir a la montaña tiene que tomar el autobús.",
+      "Al médico le gustaría ir al mar, pero no tiene tiempo.",
+      "El profesor siempre va en tren, aunque tarde más.",
+      "Al mar solo se puede llegar en tren o en coche.",
+      "Nadie va a la capital en coche, porque no hay dónde aparcar."
+    ]
+  },
+  "doctor": {
+    "intro": "Un paciente está en el médico. ¿Qué le duele, desde cuándo y qué le ayudará?",
+    "dials": [
+      {
+        "name": "¿Qué le duele?",
+        "words": [
+          "el diente",
+          "la espalda",
+          "la garganta",
+          "la pierna"
+        ],
+        "not": "No le duele {x}."
+      },
+      {
+        "name": "¿Desde cuándo?",
+        "words": [
+          "esta mañana",
+          "ayer",
+          "hace una semana",
+          "hace un mes"
+        ],
+        "not": "El dolor no empezó {x}."
+      },
+      {
+        "name": "¿Qué ayuda?",
+        "words": [
+          "el té",
+          "las pastillas",
+          "el sueño",
+          "la gimnasia"
+        ],
+        "not": "Lo que ayuda no es {x}."
+      }
+    ],
+    "clues": [
+      "Al paciente le cuesta caminar.",
+      "El paciente casi no puede hablar.",
+      "El paciente necesita un dentista.",
+      "La garganta no le duele.",
+      "Ayer todo estaba bien.",
+      "El dolor empezó hace mucho tiempo.",
+      "El dolor empezó hace poco tiempo.",
+      "El dolor empezó hace siete días.",
+      "El paciente debe beber algo caliente.",
+      "El paciente debe irse a la cama.",
+      "El paciente tiene que ir a la farmacia.",
+      "El paciente no necesita medicamentos.",
+      "Le duele o el diente o la espalda.",
+      "No ayudan ni el té ni las pastillas.",
+      "El dolor dura más de una semana.",
+      "El dolor dura menos de un mes.",
+      "El té solo ayuda contra el dolor de garganta.",
+      "Con la pierna mal no se debe hacer gimnasia.",
+      "Si es la espalda, solo ayudará la gimnasia.",
+      "Si es el diente, el dolor empezó ayer.",
+      "Quien lleva un mes con dolor necesita pastillas.",
+      "La garganta nunca duele una semana entera.",
+      "El sueño solo ayuda si el dolor empezó esta mañana.",
+      "Aunque le duela mucho la pierna, el paciente no tomará pastillas."
+    ]
+  },
+  "work": {
+    "intro": "Esta semana hay una reunión importante. ¿Con quién, cuándo y dónde?",
+    "dials": [
+      {
+        "name": "¿Con quién?",
+        "words": [
+          "con el jefe",
+          "con el cliente",
+          "con el compañero",
+          "con el nuevo empleado"
+        ],
+        "not": "La reunión no es {x}."
+      },
+      {
+        "name": "¿Cuándo?",
+        "words": [
+          "el lunes",
+          "el miércoles",
+          "el viernes",
+          "el domingo"
+        ],
+        "not": "La reunión no es {x}."
+      },
+      {
+        "name": "¿Dónde?",
+        "words": [
+          "en la oficina",
+          "en la cafetería",
+          "en el parque",
+          "en línea"
+        ],
+        "not": "La reunión no es {x}."
+      }
+    ],
+    "clues": [
+      "Esta persona dirige la empresa.",
+      "Esta persona no trabaja en nuestra empresa.",
+      "Esta persona trabaja en nuestra empresa.",
+      "Es la primera semana de esta persona aquí.",
+      "La reunión es en fin de semana.",
+      "La reunión es en un día laborable.",
+      "El día anterior es domingo.",
+      "El día siguiente es sábado.",
+      "Todos están sentados ante el ordenador.",
+      "Un camarero trae el café.",
+      "La reunión es al aire libre.",
+      "La reunión no es por internet.",
+      "La reunión es o el lunes o el miércoles.",
+      "No es ni el jefe ni el cliente.",
+      "El miércoles todavía es demasiado pronto para la reunión.",
+      "El domingo la oficina está cerrada.",
+      "El jefe nunca va a la cafetería.",
+      "El miércoles todos trabajan desde casa.",
+      "Si viene el cliente, nos reunimos en la oficina.",
+      "El nuevo empleado no tendrá tiempo hasta el viernes.",
+      "En el parque solo podemos reunirnos el viernes, porque los demás días lloverá.",
+      "El jefe no trabaja el viernes, y mucho menos el domingo.",
+      "El compañero se reúne en cualquier sitio, menos en línea.",
+      "Quien quiera ir a la cafetería debe saber que cierra el domingo y el lunes."
+    ]
+  }
+}

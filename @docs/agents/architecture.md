@@ -194,11 +194,13 @@ Behavioral invariants, not API surface — read source for signatures.
   because it brings three.js; the service worker leaves that file out of what every visitor saves. Phrases are not the learner's
   words, so a run grades nothing; it reports only `started` and `finished`.
 
-- "Crack the code" needs no server and no AI either; it lives in `apps/web/src/lib/code-lock`. `puzzle.ts` makes a lock from a random code: true
-  clues are added until one code of the thousand is left, then every clue it can do without is dropped. `sayings.ts` says each
-  kind of clue as a whole sentence in all 11 languages, so the translation is the same clue said in the native language;
-  `numbers.ts` holds the number words to 99. A new language needs both. The clues are not the learner's words, so nothing is
-  graded; only `started` and `finished` are reported.
+- "Crack the code" needs no server and no AI either; it lives in `apps/web/src/lib/code-lock`. `puzzle.ts` makes a lock from a random
+  answer: true clues are added until one answer is left, then the needless ones are taken out. Digits: `clues.ts` holds the meaning,
+  `sayings.ts` and `numbers.ts` the sentences. Riddles: `stories.ts` holds the meaning of every sentence (`RULES`) and
+  `books/<lang>.json` the sentence itself **in the same order**, so a sentence is changed in all 11 books and in `RULES` together.
+  A book is loaded only for the studied and the native language. A clue's translation is the same clue in the other book. The clues are not
+  the learner's words, so nothing is graded; only `started` and `finished` are reported. A new language needs `sayings.ts`,
+  `numbers.ts` and a book.
 
 ### Friends — `packages/core/src/modules/friends`
 

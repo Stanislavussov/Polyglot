@@ -1,0 +1,246 @@
+{
+  "home": {
+    "intro": "Quelqu’un a caché quelque chose à la maison. Qui était-ce, qu’a-t-il caché et où ?",
+    "dials": [
+      {
+        "name": "Qui ?",
+        "words": [
+          "la grand-mère",
+          "le grand-père",
+          "la fille",
+          "le fils"
+        ],
+        "not": "Ce n’est pas {x}."
+      },
+      {
+        "name": "Quoi ?",
+        "words": [
+          "la pomme",
+          "le gâteau",
+          "la lettre",
+          "le livre"
+        ],
+        "not": "Ce n’est pas {x}."
+      },
+      {
+        "name": "Où ?",
+        "words": [
+          "dans la cuisine",
+          "dans la chambre",
+          "dans le jardin",
+          "dans le garage"
+        ],
+        "not": "L’objet n’est pas {x}."
+      }
+    ],
+    "clues": [
+      "C’était une femme ou une petite fille.",
+      "C’était un homme ou un garçon.",
+      "C’était un enfant.",
+      "Ce n’était pas un enfant.",
+      "Ça se mange.",
+      "Ça se lit.",
+      "C’est arrivé par la poste.",
+      "Ça a poussé sur un arbre.",
+      "On y fait la cuisine.",
+      "Il y a un lit.",
+      "La cachette n’est pas dans la maison.",
+      "Des fleurs y poussent.",
+      "C’est soit le gâteau, soit le livre.",
+      "La cachette n’est ni dans la cuisine ni dans le jardin.",
+      "La fille était à l’école toute la journée, donc ce n’était pas elle.",
+      "Ça sent l’essence là-bas.",
+      "Le grand-père était seulement dans le jardin.",
+      "Personne n’apporte de nourriture dans la chambre.",
+      "Si c’était le fils, il était dans le garage.",
+      "La fille ne cacherait jamais un livre.",
+      "Celui qui était dans la cuisine a pris le gâteau.",
+      "La grand-mère ne pouvait pas être dans le jardin, parce qu’elle a mal à la jambe.",
+      "La lettre est toujours dans la maison, même si personne ne la trouve.",
+      "Si l’objet se lit, ce n’est pas un enfant qui l’a pris."
+    ]
+  },
+  "station": {
+    "intro": "Quelqu’un part en voyage. Qui est-ce, où va-t-il et comment ?",
+    "dials": [
+      {
+        "name": "Qui ?",
+        "words": [
+          "le professeur",
+          "le médecin",
+          "le musicien",
+          "le cuisinier"
+        ],
+        "not": "Ce n’est pas {x}."
+      },
+      {
+        "name": "Où ?",
+        "words": [
+          "à la mer",
+          "à la montagne",
+          "à la capitale",
+          "au village"
+        ],
+        "not": "Cette personne ne va pas {x}."
+      },
+      {
+        "name": "Comment ?",
+        "words": [
+          "en train",
+          "en bus",
+          "en avion",
+          "en voiture"
+        ],
+        "not": "Cette personne ne voyage pas {x}."
+      }
+    ],
+    "clues": [
+      "Cette personne travaille dans une école.",
+      "Cette personne aide les malades.",
+      "Cette personne ne travaille pas à l’hôpital.",
+      "Cette personne a une guitare.",
+      "Cette personne veut s’y baigner.",
+      "C’est une très grande ville.",
+      "Il n’y a que quelques maisons.",
+      "C’est en altitude et il y a de la neige.",
+      "Cette personne prend l’avion.",
+      "Cette personne ne prend pas l’avion.",
+      "Cette personne attend sur le quai.",
+      "Le voyage se fait par la route.",
+      "Cette personne va soit à la mer, soit à la montagne.",
+      "Ce n’est ni le professeur ni le médecin.",
+      "Cette personne n’a pas de voiture et n’a jamais conduit.",
+      "Les avions ne vont qu’à la capitale.",
+      "Aucun train ne va au village.",
+      "Le cuisinier a peur de l’avion.",
+      "Si c’est le musicien, il a un concert à la capitale.",
+      "Celui qui veut aller à la montagne doit prendre le bus.",
+      "Le médecin aimerait aller à la mer, mais il n’a pas le temps.",
+      "Le professeur prend toujours le train, même si c’est plus long.",
+      "On ne peut aller à la mer qu’en train ou en voiture.",
+      "Personne ne va à la capitale en voiture, parce qu’on ne peut se garer nulle part."
+    ]
+  },
+  "doctor": {
+    "intro": "Un patient est chez le médecin. Où a-t-il mal, depuis quand et qu’est-ce qui l’aidera ?",
+    "dials": [
+      {
+        "name": "Où a-t-il mal ?",
+        "words": [
+          "à la dent",
+          "au dos",
+          "à la gorge",
+          "à la jambe"
+        ],
+        "not": "Le patient n’a pas mal {x}."
+      },
+      {
+        "name": "Depuis quand ?",
+        "words": [
+          "ce matin",
+          "hier",
+          "il y a une semaine",
+          "il y a un mois"
+        ],
+        "not": "La douleur n’a pas commencé {x}."
+      },
+      {
+        "name": "Qu’est-ce qui aide ?",
+        "words": [
+          "le thé",
+          "les comprimés",
+          "le sommeil",
+          "la gymnastique"
+        ],
+        "not": "Ce qui aide, ce n’est pas {x}."
+      }
+    ],
+    "clues": [
+      "Le patient a du mal à marcher.",
+      "Le patient peut à peine parler.",
+      "Le patient a besoin d’un dentiste.",
+      "La gorge ne fait pas mal.",
+      "Hier, tout allait bien.",
+      "La douleur a commencé il y a longtemps.",
+      "La douleur a commencé il y a peu de temps.",
+      "La douleur a commencé il y a sept jours.",
+      "Le patient doit boire quelque chose de chaud.",
+      "Le patient doit aller au lit.",
+      "Le patient doit aller à la pharmacie.",
+      "Le patient n’a pas besoin de médicaments.",
+      "Le patient a mal soit à la dent, soit au dos.",
+      "Ni le thé ni les comprimés n’aident.",
+      "La douleur dure depuis plus d’une semaine.",
+      "La douleur dure depuis moins d’un mois.",
+      "Le thé n’aide que contre le mal de gorge.",
+      "Avec une jambe malade, il ne faut pas faire de gymnastique.",
+      "Si c’est le dos, seule la gymnastique aidera.",
+      "Si c’est la dent, la douleur a commencé hier.",
+      "Celui qui a mal depuis un mois a besoin de comprimés.",
+      "La gorge ne fait jamais mal pendant une semaine entière.",
+      "Le sommeil n’aide que si la douleur a commencé ce matin.",
+      "Même si la jambe fait très mal, le patient ne prendra pas de comprimés."
+    ]
+  },
+  "work": {
+    "intro": "Il y a une réunion importante cette semaine. Avec qui, quand et où ?",
+    "dials": [
+      {
+        "name": "Avec qui ?",
+        "words": [
+          "avec le chef",
+          "avec le client",
+          "avec le collègue",
+          "avec le nouvel employé"
+        ],
+        "not": "La réunion n’est pas {x}."
+      },
+      {
+        "name": "Quand ?",
+        "words": [
+          "lundi",
+          "mercredi",
+          "vendredi",
+          "dimanche"
+        ],
+        "not": "La réunion n’est pas {x}."
+      },
+      {
+        "name": "Où ?",
+        "words": [
+          "au bureau",
+          "au café",
+          "au parc",
+          "en ligne"
+        ],
+        "not": "La réunion n’est pas {x}."
+      }
+    ],
+    "clues": [
+      "Cette personne dirige l’entreprise.",
+      "Cette personne ne travaille pas dans notre entreprise.",
+      "Cette personne travaille dans notre entreprise.",
+      "C’est la première semaine de cette personne ici.",
+      "La réunion a lieu le week-end.",
+      "La réunion a lieu un jour ouvré.",
+      "La veille, c’est dimanche.",
+      "Le lendemain, c’est samedi.",
+      "Tout le monde est devant son ordinateur.",
+      "Un serveur apporte le café.",
+      "La réunion a lieu en plein air.",
+      "La réunion n’a pas lieu sur Internet.",
+      "La réunion est soit lundi, soit mercredi.",
+      "Ce n’est ni le chef ni le client.",
+      "Mercredi, il est encore trop tôt pour la réunion.",
+      "Le bureau est fermé le dimanche.",
+      "Le chef ne va jamais au café.",
+      "Le mercredi, tout le monde travaille à la maison.",
+      "Si le client vient, on se retrouve au bureau.",
+      "Le nouvel employé n’aura pas le temps avant vendredi.",
+      "On ne peut se retrouver au parc que vendredi, parce qu’il pleuvra les autres jours.",
+      "Le chef ne travaille pas le vendredi, et encore moins le dimanche.",
+      "Le collègue veut bien se réunir n’importe où, sauf en ligne.",
+      "Celui qui veut aller au café doit savoir qu’il est fermé le dimanche et le lundi."
+    ]
+  }
+}

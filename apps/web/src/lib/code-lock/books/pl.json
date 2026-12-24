@@ -1,0 +1,246 @@
+{
+  "home": {
+    "intro": "Ktoś schował w domu pewną rzecz. Kto to był, co schował i gdzie?",
+    "dials": [
+      {
+        "name": "Kto?",
+        "words": [
+          "babcia",
+          "dziadek",
+          "córka",
+          "syn"
+        ],
+        "not": "To nie {x}."
+      },
+      {
+        "name": "Co?",
+        "words": [
+          "jabłko",
+          "tort",
+          "list",
+          "książka"
+        ],
+        "not": "To nie {x}."
+      },
+      {
+        "name": "Gdzie?",
+        "words": [
+          "w kuchni",
+          "w sypialni",
+          "w ogrodzie",
+          "w garażu"
+        ],
+        "not": "Ta rzecz nie jest {x}."
+      }
+    ],
+    "clues": [
+      "To była kobieta albo dziewczynka.",
+      "To był mężczyzna albo chłopiec.",
+      "To było dziecko.",
+      "To nie było dziecko.",
+      "Można to zjeść.",
+      "Można to przeczytać.",
+      "To przyszło pocztą.",
+      "To wyrosło na drzewie.",
+      "Tam się gotuje.",
+      "Stoi tam łóżko.",
+      "Kryjówka nie jest w domu.",
+      "Rosną tam kwiaty.",
+      "To albo tort, albo książka.",
+      "Kryjówka nie jest ani w kuchni, ani w ogrodzie.",
+      "Córka przez cały dzień była w szkole, więc to nie ona.",
+      "Pachnie tam benzyną.",
+      "Dziadek był tylko w ogrodzie.",
+      "Nikt nie nosi jedzenia do sypialni.",
+      "Jeśli to był syn, to był w garażu.",
+      "Córka nigdy nie schowałaby książki.",
+      "Ten, kto był w kuchni, wziął tort.",
+      "Babcia nie mogła być w ogrodzie, bo boli ją noga.",
+      "List wciąż jest w domu, nawet jeśli nikt nie może go znaleźć.",
+      "Jeśli tę rzecz można przeczytać, to nie wzięło jej dziecko."
+    ]
+  },
+  "station": {
+    "intro": "Ktoś wyrusza w podróż. Kto to jest, dokąd jedzie i czym?",
+    "dials": [
+      {
+        "name": "Kto?",
+        "words": [
+          "nauczyciel",
+          "lekarz",
+          "muzyk",
+          "kucharz"
+        ],
+        "not": "To nie {x}."
+      },
+      {
+        "name": "Dokąd?",
+        "words": [
+          "nad morze",
+          "w góry",
+          "do stolicy",
+          "na wieś"
+        ],
+        "not": "To nie jest podróż {x}."
+      },
+      {
+        "name": "Czym?",
+        "words": [
+          "pociągiem",
+          "autobusem",
+          "samolotem",
+          "samochodem"
+        ],
+        "not": "To nie jest podróż {x}."
+      }
+    ],
+    "clues": [
+      "Ta osoba pracuje w szkole.",
+      "Ta osoba pomaga chorym.",
+      "Ta osoba nie pracuje w szpitalu.",
+      "Ta osoba ma gitarę.",
+      "Ta osoba chce tam pływać.",
+      "To bardzo duże miasto.",
+      "Jest tam tylko kilka domów.",
+      "To wysoko i leży tam śnieg.",
+      "Ta osoba leci.",
+      "Ta osoba nie leci.",
+      "Ta osoba czeka na peronie.",
+      "Trzeba jechać drogą.",
+      "To podróż albo nad morze, albo w góry.",
+      "To ani nauczyciel, ani lekarz.",
+      "Ta osoba nie ma samochodu i nigdy go nie prowadziła.",
+      "Samoloty latają tylko do stolicy.",
+      "Na wieś nie jeżdżą pociągi.",
+      "Kucharz boi się latać.",
+      "Jeśli to muzyk, to ma koncert w stolicy.",
+      "Kto chce jechać w góry, musi wsiąść do autobusu.",
+      "Lekarz chciałby pojechać nad morze, ale nie ma na to czasu.",
+      "Nauczyciel zawsze jeździ pociągiem, nawet jeśli to trwa dłużej.",
+      "Nad morze można dojechać tylko pociągiem albo samochodem.",
+      "Nikt nie jeździ do stolicy samochodem, bo nie ma tam gdzie zaparkować."
+    ]
+  },
+  "doctor": {
+    "intro": "Pacjent przyszedł do lekarza. Co go boli, od kiedy i co mu pomoże?",
+    "dials": [
+      {
+        "name": "Co boli?",
+        "words": [
+          "ząb",
+          "plecy",
+          "gardło",
+          "noga"
+        ],
+        "not": "To nie {x}."
+      },
+      {
+        "name": "Od kiedy?",
+        "words": [
+          "dziś rano",
+          "wczoraj",
+          "tydzień temu",
+          "miesiąc temu"
+        ],
+        "not": "Ból nie zaczął się {x}."
+      },
+      {
+        "name": "Co pomoże?",
+        "words": [
+          "herbata",
+          "tabletki",
+          "sen",
+          "gimnastyka"
+        ],
+        "not": "To nie {x} pomoże."
+      }
+    ],
+    "clues": [
+      "Pacjentowi trudno chodzić.",
+      "Pacjent prawie nie może mówić.",
+      "Pacjent potrzebuje dentysty.",
+      "Gardło nie boli.",
+      "Wczoraj wszystko było dobrze.",
+      "Ból zaczął się dawno temu.",
+      "Ból zaczął się niedawno.",
+      "Ból zaczął się siedem dni temu.",
+      "Pacjent powinien pić coś ciepłego.",
+      "Pacjent powinien położyć się do łóżka.",
+      "Pacjent musi iść do apteki.",
+      "Pacjent nie potrzebuje leków.",
+      "To albo ząb, albo plecy.",
+      "Nie pomogą ani herbata, ani tabletki.",
+      "Ból trwa dłużej niż tydzień.",
+      "Ból trwa krócej niż miesiąc.",
+      "Herbata pomaga tylko na ból gardła.",
+      "Z chorą nogą nie wolno się gimnastykować.",
+      "Jeśli bolą plecy, to pomoże tylko gimnastyka.",
+      "Jeśli boli ząb, to ból zaczął się wczoraj.",
+      "Ten, kogo boli już od miesiąca, potrzebuje tabletek.",
+      "Gardło nigdy nie boli przez cały tydzień.",
+      "Sen pomoże tylko wtedy, gdy ból zaczął się dziś rano.",
+      "Nawet jeśli noga bardzo boli, pacjent nie weźmie tabletek."
+    ]
+  },
+  "work": {
+    "intro": "W tym tygodniu jest ważne spotkanie. Z kim, kiedy i gdzie?",
+    "dials": [
+      {
+        "name": "Z kim?",
+        "words": [
+          "z szefem",
+          "z klientem",
+          "z kolegą",
+          "z nowym pracownikiem"
+        ],
+        "not": "Spotkanie nie jest {x}."
+      },
+      {
+        "name": "Kiedy?",
+        "words": [
+          "w poniedziałek",
+          "w środę",
+          "w piątek",
+          "w niedzielę"
+        ],
+        "not": "Spotkanie nie jest {x}."
+      },
+      {
+        "name": "Gdzie?",
+        "words": [
+          "w biurze",
+          "w kawiarni",
+          "w parku",
+          "online"
+        ],
+        "not": "Spotkanie nie jest {x}."
+      }
+    ],
+    "clues": [
+      "Ta osoba kieruje firmą.",
+      "Ta osoba nie pracuje w naszej firmie.",
+      "Ta osoba pracuje w naszej firmie.",
+      "Ta osoba jest tu pierwszy tydzień.",
+      "Spotkanie jest w weekend.",
+      "Spotkanie jest w dzień roboczy.",
+      "Dzień wcześniej jest niedziela.",
+      "Następnego dnia jest sobota.",
+      "Wszyscy siedzą przy komputerze.",
+      "Kawę przynosi kelner.",
+      "Spotkanie jest na świeżym powietrzu.",
+      "Spotkanie nie jest w internecie.",
+      "Spotkanie jest albo w poniedziałek, albo w środę.",
+      "To ani szef, ani klient.",
+      "W środę jest jeszcze za wcześnie na spotkanie.",
+      "W niedzielę biuro jest zamknięte.",
+      "Szef nigdy nie chodzi do kawiarni.",
+      "W środę wszyscy pracują z domu.",
+      "Jeśli przyjdzie klient, spotkamy się w biurze.",
+      "Nowy pracownik nie będzie miał czasu aż do piątku.",
+      "W parku możemy się spotkać tylko w piątek, bo w inne dni będzie padać.",
+      "Szef nie pracuje w piątek, a tym bardziej w niedzielę.",
+      "Kolega spotka się gdziekolwiek, byle nie online.",
+      "Kto chce iść do kawiarni, powinien wiedzieć, że w niedzielę i w poniedziałek jest zamknięta."
+    ]
+  }
+}

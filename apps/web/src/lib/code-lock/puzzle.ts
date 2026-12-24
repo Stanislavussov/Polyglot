@@ -1,12 +1,32 @@
 import { type Clue, type ClueKind, CODE_LENGTH, type Code, holds, type Place } from "./clues";
+import {
+  CLUES_PER_STORY,
+  DENIALS,
+  denied,
+  LEVEL_STARTS,
+  STORIES,
+  STORY_OPTIONS,
+  type Story,
+  type StoryClue,
+  storyHolds,
+} from "./stories";
 
 export const LOCK_LEVELS = ["easy", "medium", "hard"] as const;
 export type LockLevel = (typeof LOCK_LEVELS)[number];
 
+export type Theme = Story | "numbers";
+export const THEMES: readonly Theme[] = [...STORIES, "numbers"];
+
+export type LockClue = Clue | StoryClue;
+export const fits = (clue: LockClue, code: Code): boolean =>
+  clue.kind === "story" ? storyHolds(clue, code) : holds(clue, code);
+
 export interface Lock {
+  theme: Theme;
+  /** Digits, or for a story the numbers of the words on its dials. */
   code: Code;
   /** Together they leave exactly one code; without any one of them there would be several. */
-  clues: readonly Clue[];
+  clues: readonly LockClue[];
 }
 
 export const MIN_CLUES = 2;
@@ -44,12 +64,26 @@ const LEADING = 3;
 
 const PLACES: readonly Place[] = [0, 1, 2];
 const DIGITS = Array.from({ length: 10 }, (_, digit) => digit);
-const ALL_CODES: readonly Code[] = Array.from({ length: 10 ** CODE_LENGTH }, (_, n) =>
-  [...String(n).padStart(CODE_LENGTH, "0")].map(Number),
-);
+const combinations = (words: number): readonly Code[] =>
+  Array.from({ length: words ** CODE_LENGTH }, (_, n) =>
+    PLACES.map((place) => Math.floor(n / words ** (CODE_LENGTH - 1 - place)) % words),
+  );
+const ALL_CODES = combinations(10);
+const STORY_CODES = combinations(STORY_OPTIONS);
 
-export const codesFor = (clues: readonly Clue[]): readonly Code[] =>
-  ALL_CODES.filter((code) => clues.every((clue) => holds(clue, code)));
+export const codesFor = (theme: Theme, clues: readonly LockClue[]): readonly Code[] =>
+  (theme === "numbers" ? ALL_CODES : STORY_CODES).filter((code) => clues.every((clue) => fits(clue, code)));
+
+/** Takes out what the rest can do without, the last said first, and puts the most telling clue on top. */
+function trimmed<T extends LockClue>(theme: Theme, said: readonly T[]): T[] {
+  let clues = [...said];
+  for (const clue of [...said].reverse()) {
+    const without = clues.filter((kept) => kept !== clue);
+    if (codesFor(theme, without).length === 1) clues = without;
+  }
+  const strength = (clue: T): number => codesFor(theme, [clue]).length;
+  return clues.sort((a, b) => strength(a) - strength(b));
+}
 
 type Random = () => number;
 
@@ -126,7 +160,7 @@ function isFair(clue: Clue, code: Code): boolean {
   }
 }
 
-function attempt(level: LockLevel, random: Random): Lock | null {
+function numberLock(level: LockLevel, random: Random): Lock | null {
   const code = Array.from({ length: CODE_LENGTH }, () => Math.floor(random() * 10));
   const { own, also } = LEVEL_KINDS[level];
   const said = shuffled(truths(code, random), random);
@@ -135,7 +169,7 @@ function attempt(level: LockLevel, random: Random): Lock | null {
   const mixed = shuffled(own, random);
   const lead = mixed.slice(0, LEADING);
   const kinds = [...lead, ...shuffled([...also, ...lead], random), ...mixed.slice(LEADING), ...shuffled(also, random)];
-  let clues: Clue[] = [];
+  const clues: Clue[] = [];
   let left = ALL_CODES;
   for (const kind of kinds) {
     if (left.length === 1) break;
@@ -148,25 +182,65 @@ function attempt(level: LockLevel, random: Random): Lock | null {
     left = narrowed;
   }
   if (left.length !== 1) return null;
-  for (const clue of [...clues].reverse()) {
-    const without = clues.filter((kept) => kept !== clue);
-    if (codesFor(without).length === 1) clues = without;
-  }
-  const strength = (clue: Clue): number => codesFor([clue]).length;
-  const ordered = clues.sort((a, b) => strength(a) - strength(b));
-  const fits =
+  const ordered = trimmed("numbers", clues);
+  const good =
     ordered.length >= MIN_CLUES &&
     ordered.length <= MAX_CLUES &&
     ordered.filter((clue) => own.includes(clue.kind)).length >= 2 &&
     ordered[0] !== undefined &&
-    strength(ordered[0]) <= STRONG;
-  return fits ? { code, clues: ordered } : null;
+    codesFor("numbers", ordered.slice(0, 1)).length <= STRONG;
+  return good ? { theme: "numbers", code, clues: ordered } : null;
 }
 
-export function makeLock(level: LockLevel, random: Random = Math.random): Lock {
+const STORY_MIN_CLUES = 3;
+/** Sentences that are not among the easiest, in a story above the easy level; one at least is of the level itself. */
+const STORY_OWN = 2;
+const MAX_DENIALS = 2;
+
+function storyLock(story: Story, level: LockLevel, random: Random): Lock | null {
+  const code = PLACES.map(() => Math.floor(random() * STORY_OPTIONS));
+  const start = LEVEL_STARTS[level];
+  const end = LOCK_LEVELS.map((name) => LEVEL_STARTS[name]).find((next) => next > start) ?? CLUES_PER_STORY;
+  const said = Array.from(
+    { length: CLUES_PER_STORY + DENIALS },
+    (_, id): StoryClue => ({ kind: "story", story, id }),
+  ).filter((clue) => (clue.id < end || denied(clue.id)) && fits(clue, code));
+  const isOwn = (clue: StoryClue): boolean => clue.id >= start && clue.id < end;
+  const own = shuffled(said.filter(isOwn), random);
+  const queue = [
+    ...own.slice(0, LEADING),
+    ...shuffled(
+      said.filter((clue) => !own.slice(0, LEADING).includes(clue)),
+      random,
+    ),
+  ];
+  const clues: StoryClue[] = [];
+  let left = STORY_CODES;
+  for (const clue of queue) {
+    if (left.length === 1) break;
+    const narrowed = left.filter((candidate) => fits(clue, candidate));
+    if (narrowed.length < left.length) clues.push(clue);
+    left = narrowed;
+  }
+  if (left.length !== 1) return null;
+  const ordered = trimmed(story, clues);
+  const good =
+    ordered.length >= STORY_MIN_CLUES &&
+    ordered.length <= MAX_CLUES &&
+    ordered.some(isOwn) &&
+    ordered.filter(({ id }) => id >= Math.min(start, LEVEL_STARTS.medium) && id < end).length >= STORY_OWN &&
+    ordered.filter(({ id }) => denied(id)).length <= MAX_DENIALS;
+  return good ? { theme: story, code, clues: ordered } : null;
+}
+
+export function makeLock(theme: Theme, level: LockLevel, random: Random = Math.random): Lock {
   // Most tries fail a rule or two; `puzzle.test.ts` keeps the number of them small.
   for (;;) {
-    const lock = attempt(level, random);
+    const lock = theme === "numbers" ? numberLock(level, random) : storyLock(theme, level, random);
     if (lock) return lock;
   }
 }
+
+/** One lock of every theme, in a new order each time. */
+export const makeGame = (level: LockLevel, random: Random = Math.random): Lock[] =>
+  shuffled(THEMES, random).map((theme) => makeLock(theme, level, random));

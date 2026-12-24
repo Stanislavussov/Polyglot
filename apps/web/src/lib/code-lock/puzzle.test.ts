@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { type Clue, holds } from "./clues";
-import { codesFor, LEVEL_KINDS, LOCK_LEVELS, MAX_CLUES, MIN_CLUES, makeLock } from "./puzzle";
+import { type Clue, type ClueKind, holds } from "./clues";
+import {
+  codesFor,
+  LEVEL_KINDS,
+  LOCK_LEVELS,
+  type LockLevel,
+  MAX_CLUES,
+  MIN_CLUES,
+  makeGame,
+  makeLock,
+  THEMES,
+} from "./puzzle";
+import { CLUES_PER_STORY, denied, LEVEL_STARTS, RULES, STORIES, type Story } from "./stories";
 
 function seeded(seed: number): () => number {
   let state = seed;
@@ -13,8 +24,56 @@ function seeded(seed: number): () => number {
 const GAMES = 150;
 const locksOf = (level: (typeof LOCK_LEVELS)[number]) => {
   const random = seeded(7);
-  return Array.from({ length: GAMES }, () => makeLock(level, random));
+  return Array.from({ length: GAMES }, () => makeLock("numbers", level, random));
 };
+
+describe("a story", () => {
+  const all = STORIES.flatMap((story) => LOCK_LEVELS.map((level) => [story, level] as const));
+  const made = (story: Story, level: LockLevel) => {
+    const random = seeded(11);
+    return Array.from({ length: 300 }, () => makeLock(story, level, random));
+  };
+
+  it.each(all)("%s, %s: every sentence is needed and together they leave one answer", (story, level) => {
+    for (const { code, clues } of made(story, level)) {
+      expect(codesFor(story, clues)).toEqual([code]);
+      expect(clues.length).toBeGreaterThanOrEqual(3);
+      expect(clues.length).toBeLessThanOrEqual(MAX_CLUES);
+      for (const clue of clues) {
+        expect(
+          codesFor(
+            story,
+            clues.filter((kept) => kept !== clue),
+          ).length,
+        ).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it.each(all)("%s, %s: is told in many ways and uses every sentence of its level", (story, level) => {
+    const locks = made(story, level);
+    const told = new Set(locks.map(({ clues }) => JSON.stringify(clues)));
+    expect(told.size).toBeGreaterThan(40);
+    const ids = new Set(locks.flatMap(({ clues }) => clues.map((clue) => (clue.kind === "story" ? clue.id : -1))));
+    const start = LEVEL_STARTS[level];
+    const end = { easy: LEVEL_STARTS.medium, medium: LEVEL_STARTS.hard, hard: CLUES_PER_STORY }[level];
+    const unused = Array.from({ length: end - start }, (_, i) => start + i).filter((id) => !ids.has(id));
+    expect(unused).toEqual([]);
+    expect([...ids].filter((id) => id >= end && !denied(id))).toEqual([]);
+  });
+
+  it("has a meaning for every sentence of its book", () => {
+    for (const story of STORIES) expect(RULES[story]).toHaveLength(CLUES_PER_STORY);
+  });
+});
+
+it("deals one lock of every theme", () => {
+  expect(
+    makeGame("easy", seeded(5))
+      .map(({ theme }) => theme)
+      .sort(),
+  ).toEqual([...THEMES].sort());
+});
 
 describe("holds", () => {
   const cases: [Clue, string, string][] = [
@@ -43,17 +102,23 @@ describe("holds", () => {
   });
 });
 
-describe.each(LOCK_LEVELS)("a lock of the %s level", (level) => {
+describe.each(LOCK_LEVELS)("a number lock of the %s level", (level) => {
   const locks = locksOf(level);
   const { own, also } = LEVEL_KINDS[level];
 
   it("has exactly one code that fits every clue", () => {
-    for (const { code, clues } of locks) expect(codesFor(clues)).toEqual([code]);
+    for (const { code, clues } of locks) expect(codesFor("numbers", clues)).toEqual([code]);
   });
 
   it("has no clue one could leave unread", () => {
     for (const { clues } of locks) {
-      for (const clue of clues) expect(codesFor(clues.filter((kept) => kept !== clue)).length).toBeGreaterThan(1);
+      for (const clue of clues)
+        expect(
+          codesFor(
+            "numbers",
+            clues.filter((kept) => kept !== clue),
+          ).length,
+        ).toBeGreaterThan(1);
     }
   });
 
@@ -61,9 +126,9 @@ describe.each(LOCK_LEVELS)("a lock of the %s level", (level) => {
     for (const { clues } of locks) {
       expect(clues.length).toBeGreaterThanOrEqual(MIN_CLUES);
       expect(clues.length).toBeLessThanOrEqual(MAX_CLUES);
-      expect(codesFor(clues.slice(0, 1)).length).toBeLessThanOrEqual(100);
-      expect(clues.every((clue) => [...own, ...also].includes(clue.kind))).toBe(true);
-      expect(clues.filter((clue) => own.includes(clue.kind)).length).toBeGreaterThanOrEqual(2);
+      expect(codesFor("numbers", clues.slice(0, 1)).length).toBeLessThanOrEqual(100);
+      expect(clues.every((clue) => [...own, ...also].includes(clue.kind as ClueKind))).toBe(true);
+      expect(clues.filter((clue) => own.includes(clue.kind as ClueKind)).length).toBeGreaterThanOrEqual(2);
     }
   });
 
@@ -76,7 +141,7 @@ describe.each(LOCK_LEVELS)("a lock of the %s level", (level) => {
     let calls = 0;
     const random = seeded(3);
     for (let i = 0; i < GAMES; i++) {
-      makeLock(level, () => {
+      makeLock("numbers", level, () => {
         calls++;
         return random();
       });

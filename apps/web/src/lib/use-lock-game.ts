@@ -1,13 +1,18 @@
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { computed, ref, watch } from "vue";
-import { type Clue, CODE_LENGTH, holds } from "./code-lock/clues";
+import { loadBooks } from "./code-lock/books";
+import { CODE_LENGTH } from "./code-lock/clues";
 import type { LockLang } from "./code-lock/numbers";
-import { LOCK_LEVELS, type Lock, type LockLevel, makeLock } from "./code-lock/puzzle";
+import { fits, LOCK_LEVELS, type Lock, type LockClue, type LockLevel, makeGame, THEMES } from "./code-lock/puzzle";
 import { isLockLang } from "./code-lock/sayings";
 import { haptic } from "./haptics";
 import { practiceStep } from "./practice-log";
 
-export const LOCKS_PER_GAME = 5;
+export const LOCKS_PER_GAME = THEMES.length;
+/** In `translated`: not a clue but the words on the lock. */
+export const WORDS = -1;
+/** On a dial of words before the first choice. */
+const UNSET = -1;
 const KEY = "polyglot.lock";
 const FALLBACK: LockLang = "en";
 
@@ -26,7 +31,7 @@ export interface PlayedLock extends Lock {
 }
 
 export interface ClueToRemember {
-  clue: Clue;
+  clue: LockClue;
   lang: LockLang;
 }
 
@@ -42,7 +47,8 @@ function load(): Saved {
   const first: Saved = { level: "easy", locks: [], index: 0 };
   try {
     const saved = { ...first, ...(JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Saved>) };
-    const known = Array.isArray(saved.locks) && saved.locks.every((lock) => isLockLang(lock.lang));
+    const known =
+      Array.isArray(saved.locks) && saved.locks.every((lock) => isLockLang(lock.lang) && THEMES.includes(lock.theme));
     return {
       ...saved,
       level: LOCK_LEVELS.find((level) => level === saved.level) ?? first.level,
@@ -54,10 +60,10 @@ function load(): Saved {
 }
 
 /**
- * "Crack the code": five locks, each with a few sentences in the studied language that leave one code. Nothing here is
+ * "Crack the code": a lock of every theme, each with a few sentences in the studied language that leave one answer. Nothing here is
  * the learner's own word, so nothing is graded; the browser makes the locks itself and needs no server.
  */
-export function useLockGame(studied: () => readonly string[]) {
+export function useLockGame(studied: () => readonly string[], native: () => LockLang) {
   const saved = ref<Saved>(load());
   watch(
     saved,
@@ -83,7 +89,30 @@ export function useLockGame(studied: () => readonly string[]) {
   /** The clue the last code went against; the sign goes with the first turn of a dial after it. */
   const against = ref<number | null>(null);
   const lock = computed(() => saved.value.locks[saved.value.index] ?? null);
-  const phase = computed(() => (saved.value.locks.length === 0 ? "intro" : lock.value ? "playing" : "done"));
+  /** The stories come from files of their own, so a game waits for them; "failed" when they did not come. */
+  const books = ref<"ready" | "loading" | "failed">(saved.value.locks.length > 0 ? "loading" : "ready");
+  const phase = computed(() => {
+    if (books.value !== "ready") return books.value;
+    return saved.value.locks.length === 0 ? "intro" : lock.value ? "playing" : "done";
+  });
+  const isSet = computed(() => lock.value?.dials.every((dial) => dial !== UNSET) === true);
+
+  async function read(langs: readonly LockLang[]): Promise<boolean> {
+    books.value = "loading";
+    try {
+      await loadBooks([...new Set([...langs, native()])]);
+      books.value = "ready";
+      return true;
+    } catch {
+      books.value = "failed";
+      return false;
+    }
+  }
+
+  /** The game left on this device, once its words are here. */
+  async function resume(): Promise<void> {
+    if (saved.value.locks.length > 0) await read(saved.value.locks.map(({ lang }) => lang));
+  }
 
   const clean = computed(
     () =>
@@ -97,14 +126,15 @@ export function useLockGame(studied: () => readonly string[]) {
     ),
   );
 
-  function start(): void {
+  async function start(): Promise<void> {
     const langs = language.value === ALL_LANGUAGES ? spoken.value : [language.value as LockLang];
+    if (!(await read(langs))) return;
     // Mixed languages take turns from a random one, so five locks never fall to a single language.
     const from = Math.floor(Math.random() * langs.length);
-    saved.value.locks = Array.from({ length: LOCKS_PER_GAME }, (_, i) => ({
-      ...makeLock(saved.value.level),
+    saved.value.locks = makeGame(saved.value.level).map((made, i) => ({
+      ...made,
       lang: langs[(from + i) % langs.length] ?? FALLBACK,
-      dials: Array.from({ length: CODE_LENGTH }, () => 0),
+      dials: Array.from({ length: CODE_LENGTH }, () => (made.theme === "numbers" ? 0 : UNSET)),
       misses: 0,
       translated: [],
       broken: [],
@@ -117,14 +147,15 @@ export function useLockGame(studied: () => readonly string[]) {
 
   function turn(dial: number, digit: number): void {
     if (!lock.value || lock.value.outcome) return;
-    lock.value.dials[dial] = ((digit % 10) + 10) % 10;
+    // Digits go round; words are chosen, not passed.
+    lock.value.dials[dial] = lock.value.theme === "numbers" ? ((digit % 10) + 10) % 10 : digit;
     against.value = null;
   }
 
   function tryCode(): void {
     const current = lock.value;
-    if (!current || current.outcome) return;
-    const wrong = current.clues.findIndex((clue) => !holds(clue, current.dials));
+    if (!current || current.outcome || !isSet.value) return;
+    const wrong = current.clues.findIndex((clue) => !fits(clue, current.dials));
     // The clues leave one code, so a code that fits all of them is the code.
     if (wrong === -1) {
       current.outcome = "opened";
@@ -155,10 +186,10 @@ export function useLockGame(studied: () => readonly string[]) {
     if (!lock.value) practiceStep("lock", "finished");
   }
 
-  /** Both begin the game anew only when one is under way: before and after it they are a choice, not a start. */
-  function playIn(code: string): void {
+  /** Begins anew only when a game is under way: before and after it a language is a choice, not a start. */
+  async function playIn(code: string): Promise<void> {
     saved.value.language = code;
-    if (phase.value === "playing") start();
+    if (phase.value === "playing") await start();
   }
 
   function choose(next: LockLevel): void {
@@ -169,6 +200,7 @@ export function useLockGame(studied: () => readonly string[]) {
     against,
     choose,
     clean,
+    isSet,
     index: computed(() => saved.value.index),
     language,
     level,
@@ -176,6 +208,8 @@ export function useLockGame(studied: () => readonly string[]) {
     next,
     phase,
     playIn,
+    resume,
+    retry: () => (saved.value.locks.length > 0 ? resume() : start()),
     showCode,
     start,
     toRemember,
