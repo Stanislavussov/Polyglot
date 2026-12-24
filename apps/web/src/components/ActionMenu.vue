@@ -1,7 +1,7 @@
 <template>
   <DropdownMenuRoot>
-    <DropdownMenuTrigger class="btn-secondary shrink-0 !px-3" :aria-label="t('web.dictionary.more')" :title="t('web.dictionary.more')">
-      <Ellipsis class="size-5" aria-hidden="true" />
+    <DropdownMenuTrigger :class="small ? 'btn-icon' : 'btn-secondary shrink-0 !px-3'" :aria-label="t('web.dictionary.more')" :title="t('web.dictionary.more')">
+      <Ellipsis :class="small ? 'size-4' : 'size-5'" aria-hidden="true" />
     </DropdownMenuTrigger>
     <DropdownMenuPortal>
       <DropdownMenuContent align="end" :side-offset="6" :collision-padding="16" :class="MENU">
@@ -18,5 +18,6 @@ import { type BarAction, MENU } from "../lib/action-bar";
 import { t } from "../lib/i18n";
 import ActionMenuItem from "./ActionMenuItem.vue";
 
-defineProps<{ actions: BarAction[] }>();
+/** `small`: the size of a word card's icon buttons, for a place in their row. */
+defineProps<{ actions: BarAction[]; small?: boolean }>();
 </script>
