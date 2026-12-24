@@ -24,7 +24,7 @@ import {
 } from "@polyglot/core";
 import { InlineKeyboard } from "grammy";
 import { videoEnrichmentCounter, videoProcessingCounter, videoProcessingDuration } from "../../metrics.js";
-import { trackProductEvent } from "../../observability/product-events.js";
+import { trackPractice, trackProductEvent } from "../../observability/product-events.js";
 import {
   buildConfirmationKeyboard,
   buildPhraseListKeyboard,
@@ -193,6 +193,7 @@ export async function handleVideoConfirmCallback(ctx: BotContext): Promise<void>
   await recordAiUsage(ctx, "video", creditCost);
 
   videoProcessingCounter.inc({ status: "initiated" });
+  trackPractice(ctx, "videos", "started");
 
   // Update status and start processing
   await editMessageTextOrReply(ctx, t("videoProcessingStarted", lang), { parse_mode: "HTML" });
@@ -267,6 +268,7 @@ export async function handleVideoSavePhraseCallback(ctx: BotContext): Promise<vo
   }
 
   await saveVideoPhrase(ctx.services, userId, process, phrase, sourceLang.id, enrichmentOptions(ctx));
+  trackPractice(ctx, "videos", "saved");
   await ctx.answerCallbackQuery({ text: "✅" });
 
   // Re-render the current page
@@ -325,6 +327,7 @@ export async function handleVideoSaveAllCallback(ctx: BotContext): Promise<void>
   }
 
   const savedCount = await saveAllVideoPhrases(ctx.services, userId, process, sourceLang.id, enrichmentOptions(ctx));
+  if (savedCount > 0) trackPractice(ctx, "videos", "saved");
   await ctx.answerCallbackQuery({ text: `✅ ${savedCount}` });
 
   // Re-render current page
@@ -554,6 +557,7 @@ async function processVideoInBackground(
   const outcome = await processVideo(ctx.services, processId, userId, youtubeTranscripts);
   stopTimer();
   videoProcessingCounter.inc({ status: outcome.status });
+  if (outcome.status === "completed") trackPractice(ctx, "videos", "finished");
 
   // Outside the retry scope — a failed notification never re-runs the extraction.
   const chatId = ctx.chat?.id;

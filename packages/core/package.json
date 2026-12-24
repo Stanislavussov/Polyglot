@@ -9,6 +9,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./practice": {
+      "source": "./src/modules/practice/modes.ts",
+      "types": "./dist/modules/practice/modes.d.ts",
+      "import": "./dist/modules/practice/modes.js"
+    },
     "./word-feed": {
       "source": "./src/modules/word-feed/session.ts",
       "types": "./dist/modules/word-feed/session.d.ts",

@@ -45,6 +45,14 @@ export const PRODUCT_EVENTS = [
   "mode.switched",
   /** A goal-ladder reward landed. `context`: plan name. */
   "progress.reward_granted",
+  /**
+   * The funnel of every game and learning mode. `context`: a `PracticeMode`, as `bot.<mode>` in the bot.
+   * Kids mode is counted with no user: nothing about a child is stored with an account.
+   */
+  "practice.opened",
+  "practice.started",
+  "practice.finished",
+  "practice.saved",
 ] as const;
 
 export type ProductEvent = (typeof PRODUCT_EVENTS)[number];
@@ -57,6 +65,8 @@ export interface RecordProductEventInput {
   context?: string;
   /** The user's plan AT THE TIME of the event — the funnel needs who they were, not who they became. */
   plan?: string;
+  /** When it happened, if it reached the server later. */
+  at?: Date;
 }
 
 export interface ProductEventRepository {

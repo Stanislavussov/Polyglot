@@ -51,6 +51,7 @@ const items = [
   { href: "/release-notes", label: "Release notes", icon: "📣" },
   { href: "/request-stats", label: "Request Stats", icon: "📅" },
   { href: "/product-metrics", label: "Product Metrics", icon: "💰" },
+  { href: "/practice", label: "Games and Modes", icon: "🎮" },
   { href: "/dictionary-lookups", label: "Dictionary Lookups", icon: "🔎" },
   { href: "/reported-issues", label: "Reports", icon: "📝" },
   { href: "/onboarding-demo-cards", label: "Demo Cards", icon: "🃏" },

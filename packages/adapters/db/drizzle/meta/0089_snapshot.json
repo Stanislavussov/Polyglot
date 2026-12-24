@@ -1,5 +1,5 @@
 {
-  "id": "ed6a0190-885c-4cc2-972f-3dda8fe5aaff",
+  "id": "88a1c1d7-bb24-42b0-a60d-d6c9021f7652",
   "prevId": "e24f6991-0de3-403e-b5f7-d761e69da136",
   "version": "7",
   "dialect": "postgresql",
@@ -7338,51 +7338,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.web_login_approvals": {
-      "name": "web_login_approvals",
-      "schema": "",
-      "columns": {
-        "challenge": {
-          "name": "challenge",
-          "type": "varchar(43)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "web_login_approvals_user_id_users_id_fk": {
-          "name": "web_login_approvals_user_id_users_id_fk",
-          "tableFrom": "web_login_approvals",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.word_context": {
       "name": "word_context",
       "schema": "",
@@ -8164,7 +8119,19 @@
           "name": "entry_id",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
+        },
+        "starter_id": {
+          "name": "starter_id",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lang": {
+          "name": "lang",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -8177,6 +8144,31 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "rating": {
+          "name": "rating",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "misses": {
+          "name": "misses",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "given": {
+          "name": "given",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "answer_id": {
+          "name": "answer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         },
         "reviewed_at": {
           "name": "reviewed_at",
@@ -8219,6 +8211,27 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "word_review_log_answer_idx": {
+          "name": "word_review_log_answer_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "answer_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}

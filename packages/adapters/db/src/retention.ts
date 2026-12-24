@@ -8,6 +8,8 @@
  * `product_events` is the one exception to the shared horizon — see
  * {@link PRODUCT_EVENT_RETENTION_DAYS}.
  *
+ * `word_review_log` is not here: it is the learner's own record of answers and mistakes, not telemetry.
+ *
  * It runs as a periodic DELETE rather than partitioning because the schema is
  * driven by drizzle-kit, which cannot generate `PARTITION BY`, and hand-editing
  * migrations / raw SQL is forbidden in this repo.
@@ -16,7 +18,7 @@
  * `timestamptz` columns, so the horizon does not depend on the container/process
  * timezone.
  */
-import { MOMENTUM_CLAIM_KINDS } from "@polyglot/core";
+import { MOMENTUM_CLAIM_KINDS, PRACTICE_EVENTS } from "@polyglot/core";
 import { and, lt, notInArray } from "drizzle-orm";
 import { getDb } from "./connection.js";
 import {
@@ -34,7 +36,6 @@ import {
   translationRequests,
   translationRequestTimings,
   userDailyRequestCounts,
-  wordReviewLog,
 } from "./schema.js";
 
 /** Default retention horizon in days. Overridable per call / via env at the caller. */
@@ -75,7 +76,6 @@ export async function runTelemetryRetention(retentionDays = DEFAULT_RETENTION_DA
     aiRequestLatenciesDeleted,
     languageDetectionEventsDeleted,
     notificationHistoryDeleted,
-    wordReviewLogDeleted,
     momentumEventsDeleted,
     botSessionsDeleted,
     userDailyRequestCountsDeleted,
@@ -108,7 +108,6 @@ export async function runTelemetryRetention(retentionDays = DEFAULT_RETENTION_DA
     db.delete(notificationHistory).where(lt(notificationHistory.sentAt, cutoff)).returning({
       id: notificationHistory.id,
     }),
-    db.delete(wordReviewLog).where(lt(wordReviewLog.reviewedAt, cutoff)).returning({ id: wordReviewLog.id }),
     // The `user_momentum` snapshot is deliberately never pruned: it is the durable
     // score, while this journal is only its audit trail. Weightless claim tokens
     // are kept too: pruning `praise:<kind>` / `mature:<id>` would re-arm a
@@ -127,7 +126,11 @@ export async function runTelemetryRetention(retentionDays = DEFAULT_RETENTION_DA
     // Mentor threads age out with the same horizon as bot_sessions, so a thread
     // never dangles behind a session that can still reference it.
     db.delete(mentorMessages).where(lt(mentorMessages.createdAt, cutoff)).returning({ id: mentorMessages.id }),
-    db.delete(productEvents).where(lt(productEvents.createdAt, productCutoff)).returning({ id: productEvents.id }),
+    // The funnel of games and modes is kept: whether a game got better shows only over months.
+    db
+      .delete(productEvents)
+      .where(and(lt(productEvents.createdAt, productCutoff), notInArray(productEvents.event, [...PRACTICE_EVENTS])))
+      .returning({ id: productEvents.id }),
     db
       .delete(notificationDeliveries)
       .where(lt(notificationDeliveries.sentAt, cutoff))
@@ -144,7 +147,6 @@ export async function runTelemetryRetention(retentionDays = DEFAULT_RETENTION_DA
     ai_request_latencies: aiRequestLatenciesDeleted.length,
     language_detection_events: languageDetectionEventsDeleted.length,
     notification_history: notificationHistoryDeleted.length,
-    word_review_log: wordReviewLogDeleted.length,
     momentum_events: momentumEventsDeleted.length,
     bot_sessions: botSessionsDeleted.length,
     user_daily_request_counts: userDailyRequestCountsDeleted.length,

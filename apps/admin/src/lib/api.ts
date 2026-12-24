@@ -320,6 +320,51 @@ export const productMetrics = {
   get: (days = 30) => get<ProductMetricsResponse>(`/api/stats/product-metrics?days=${days}`),
 };
 
+export interface PracticeStepRow {
+  /** A game or mode; `bot.<mode>` in the bot. */
+  mode: string;
+  event: string;
+  count: number;
+  users: number;
+}
+
+export interface PracticeAnswersRow {
+  sessionType: string;
+  answers: number;
+  mistakes: number;
+  hard: number;
+  users: number;
+}
+
+export interface MissedWordRow {
+  word: string;
+  lang: string | null;
+  readyMade: boolean;
+  answers: number;
+  mistakes: number;
+  users: number;
+  given: string | null;
+}
+
+export interface MistakeKindRow {
+  source: string;
+  category: string;
+  count: number;
+  users: number;
+}
+
+export interface PracticeStatsResponse {
+  days: number;
+  steps: PracticeStepRow[];
+  answers: PracticeAnswersRow[];
+  missedWords: MissedWordRow[];
+  mistakeKinds: MistakeKindRow[];
+}
+
+export const practiceStats = {
+  get: (days = 30) => get<PracticeStatsResponse>(`/api/stats/practice?days=${days}`),
+};
+
 export interface DictionaryLookupLog {
   id: number;
   lookupInput: string;

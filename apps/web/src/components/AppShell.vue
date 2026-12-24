@@ -168,6 +168,8 @@ import { showTabIcon } from "../lib/monster-icon";
 import { toast } from "../lib/toast";
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName } from "../lib/types";
+import { flushOutbox } from "../lib/outbox";
+import { modeOfPage, practiceStep } from "../lib/practice-log";
 import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
@@ -362,6 +364,8 @@ onMounted(async () => {
   ready.value = true;
   setTitle(page.value);
   void registerServiceWorker();
+  // What an earlier visit could not send.
+  void flushOutbox();
   void autoSwitchToApp();
 });
 
@@ -440,6 +444,11 @@ watch([ready, page], ([isReady]) => {
   if (isReady) void nextTick(rememberTitle);
 });
 
+watch([ready, page], ([isReady, current]) => {
+  const mode = modeOfPage(current);
+  if (isReady && mode) practiceStep(mode, "opened");
+});
+
 // Fetched only off the Progress tab: that tab announces a fresh gift itself, and the claim is consumed by whichever
 // request makes it, so it is shown on whatever page made it. A failure leaves the strip out.
 let giftRequested = false;
@@ -477,11 +486,13 @@ onMounted(() => {
   window.addEventListener("touchstart", onTouchStart, { passive: true });
   window.addEventListener("touchend", onTouchEnd, { passive: true });
   window.addEventListener("popstate", onPopState);
+  window.addEventListener("online", flushOutbox);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener("touchstart", onTouchStart);
   window.removeEventListener("touchend", onTouchEnd);
   window.removeEventListener("popstate", onPopState);
+  window.removeEventListener("online", flushOutbox);
 });
 </script>

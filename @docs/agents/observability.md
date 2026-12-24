@@ -52,7 +52,7 @@ retention is the control bounding it — check it before widening what is logged
 | Settings | `settings.native_lang_changed`, `.interface_lang_changed`, `.learning_lang_added`/`_removed`, `.notifications_toggled`, `.notification_*_changed`, `.timezone_changed` |
 | Words between friends (web) | `shared_word.sent`, `shared_word.saved`, `shared_word.translate_failed` |
 | Shared dictionaries | `shared_dictionary.invited`, `.joined`, `.person_removed`, `.delivery_failed` |
-| Word game (web) | `web.snake_started`, `web.snake_word_played`, `web.snake_word_saved`, `web.feed_started`, `web.feed_word_played` |
+| Word game (web) | `web.snake_started`, `web.snake_word_played`, `web.snake_word_saved`, `web.feed_started`, `web.feed_word_played` (`entryId` or `starterId`, `result`, `misses`) |
 | Sign-in confirmed in the bot | `web.login_answered` |
 | Cards | `cards.session_started`, `.card_rated`, `.session_finished`, `.rating_persist_failed` |
 | Notifications | `notification.sent`, `.delivery_log_failed`, `.interaction` (`deliveryId`, `kind`, `action`), `.interaction_log_failed`, `.dictionary_exhausted`, `.preset.picked`/`.exhausted`/`.no_candidates`/`.unresolvable`, `nudge.*`, `retention.*` |
@@ -71,7 +71,23 @@ aggregate product questions: `trackProductEvent(ctx, event, context)`.
 
 - Closed vocabulary: `PRODUCT_EVENTS` in `packages/core/src/ports/product-event.repository.ts`.
 - Two columns only — `event` and a short bounded `context`. No jsonb payload.
-- Fire-and-forget: never awaited, never fails a flow. Pruned at 30 days.
+- Fire-and-forget: never awaited, never fails a flow. Pruned at 30 days, except `practice.*`.
 - Commands (`onCommand`) and `feature.used`/`feature.locked` (`paid-feature.helper.ts`) are
   already counted in one place each — don't add call sites for them. The website and the extension
   count `feature.used` through `countFeatureUse` (`learn-shared.ts`).
+
+## Games and learning modes: one journal
+
+Every game and mode reports through the same two calls, so nothing has to be added per mode in the
+database or the admin panel (Games and Modes page). A new mode is not done until it makes them.
+
+- **Funnel** — `practice.opened` / `.started` / `.finished` / `.saved`, `context` = a `PracticeMode`
+  (`packages/core/src/modules/practice/modes.ts`), `bot.<mode>` in the bot. Web: `practiceStep(mode, step)`;
+  the bot: `trackPractice(ctx, mode, step)`. `opened` is counted by the shell; add the mode to `PRACTICE_MODES`.
+- **Answers** — one `word_review_log` row per answered word: `rating` (`again` = mistake), `misses`,
+  `given` (what was answered instead), `lang`, and `entry_id` or `starter_id`. Web games: `practiceAnswer`;
+  cards on both channels go through `rateEntry`.
+- **Mistakes in writing and speech** — `learning_mistakes`, as before.
+- On the web both go through `lib/outbox.ts`: kept on the device until the server has them, sent again
+  after a failure, on `online`, on the next visit and before signing out. `answer_id` makes a repeat harmless.
+- Neither is pruned. Kids mode sends steps only, stored with no user; its words stay on the device.

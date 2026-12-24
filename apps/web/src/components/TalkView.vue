@@ -14,7 +14,7 @@
       :tone="tone"
       :voice="voice"
       :show-mistakes="liveMistakes"
-      @review="showReview"
+      @review="finish"
       @close="backToSetup"
       @open-history="backToSetup"
       @mic-denied="micDenied"
@@ -126,6 +126,7 @@ import { ChevronRight, Mic, Settings } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
 import { lang, t } from "../lib/i18n";
+import { practiceStep } from "../lib/practice-log";
 import { releaseMicStream } from "../lib/mic-stream";
 import { languageName, settings } from "../lib/settings-store";
 import { type TalkDetail, type TalkHistory, talkApi } from "../lib/talk-api";
@@ -271,6 +272,12 @@ async function load(): Promise<void> {
 function begin(): void {
   noticeText.value = null;
   stage.value = "call";
+  practiceStep("talk", "started");
+}
+
+function finish(next: TalkDetail): void {
+  practiceStep("talk", "finished");
+  showReview(next);
 }
 
 function showReview(next: TalkDetail): void {
