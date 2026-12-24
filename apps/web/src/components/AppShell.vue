@@ -385,7 +385,7 @@ onMounted(async () => {
   setTitle(page.value);
   const askedFor = planRowIn(window.location.search);
   if (askedFor) {
-    // Out of the address first: the sheet reloads the page when the plan already has the feature, and would open again.
+    // Out of the address first, or a reload would open the plans again.
     window.history.replaceState(window.history.state, "", window.location.pathname);
     showPlansFor(askedFor);
   }

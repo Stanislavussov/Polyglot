@@ -210,6 +210,18 @@ describe("a feature the plan lacks", () => {
     expect(explore.revealed.value).toBeNull();
   });
 
+  it("drops a lock an old card kept once the plan has opened the feature", async () => {
+    me.value = { access: { mentor: "locked", etymology: "ok" } } as Me;
+    api.etymology.mockResolvedValue({ etymology: "From Latin." });
+    const onLocked = vi.fn();
+    const kept = card({ features: closed });
+    const explore = useWordExplore(() => ({ kind: "card", card: kept }), { onLocked });
+    expect(explore.gateOf("mentor").gem).toBe(true);
+    expect(explore.gateOf("etymology").gem).toBe(false);
+    expect(await explore.loadEtymology()).toBe(true);
+    expect(onLocked).not.toHaveBeenCalled();
+  });
+
   it("knows a saved word's locks from the learner's plan", () => {
     me.value = { access: { mentor: "locked", etymology: "ok" } } as Me;
     const explore = useWordExplore(() => ({ kind: "entry", entry }));

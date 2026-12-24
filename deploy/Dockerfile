@@ -24,6 +24,7 @@ COPY packages/adapters/youtube/package.json packages/adapters/youtube/
 COPY packages/adapters/article/package.json packages/adapters/article/
 COPY packages/adapters/wikipedia/package.json packages/adapters/wikipedia/
 COPY packages/adapters/payments/package.json packages/adapters/payments/
+COPY packages/adapters/mail/package.json packages/adapters/mail/
 COPY packages/adapters/auth/package.json packages/adapters/auth/
 COPY packages/admin-contracts/package.json packages/admin-contracts/
 
@@ -62,6 +63,7 @@ COPY packages/adapters/youtube/package.json packages/adapters/youtube/
 COPY packages/adapters/article/package.json packages/adapters/article/
 COPY packages/adapters/wikipedia/package.json packages/adapters/wikipedia/
 COPY packages/adapters/payments/package.json packages/adapters/payments/
+COPY packages/adapters/mail/package.json packages/adapters/mail/
 COPY packages/adapters/auth/package.json packages/adapters/auth/
 COPY packages/admin-contracts/package.json packages/admin-contracts/
 
@@ -80,6 +82,7 @@ COPY --from=build /app/packages/adapters/db/dist packages/adapters/db/dist
 COPY --from=build /app/packages/adapters/notifications/dist packages/adapters/notifications/dist
 COPY --from=build /app/packages/adapters/youtube/dist packages/adapters/youtube/dist
 COPY --from=build /app/packages/adapters/payments/dist packages/adapters/payments/dist
+COPY --from=build /app/packages/adapters/mail/dist packages/adapters/mail/dist
 
 # Run as non-root
 USER node

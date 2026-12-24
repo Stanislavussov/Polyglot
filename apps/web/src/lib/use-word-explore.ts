@@ -4,7 +4,7 @@ import { computed, ref, watch } from "vue";
 import type { BarAction } from "./action-bar";
 import { ApiError, api } from "./api";
 import { t } from "./i18n";
-import { featureAccess, lockedFeature, type PaidFeatureEmits, showPlansFor } from "./paid-features";
+import { currentState, featureAccess, lockedFeature, type PaidFeatureEmits, showPlansFor } from "./paid-features";
 import { isOwnLanguage } from "./settings-store";
 import { shareWord } from "./share-word";
 import type { CardFeatures, MentorTurn, ShareableWord, TranslateResult } from "./types";
@@ -143,7 +143,7 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
   function accessTo(feature: keyof CardFeatures): FeatureState {
     const current = subject.value;
     const own = current?.kind === "card" ? current.card.features?.[feature] : undefined;
-    return own === undefined ? featureAccess(feature) : own ? "ok" : "locked";
+    return own === undefined ? featureAccess(feature) : currentState(feature, own ? "ok" : "locked");
   }
 
   const gateOf = (feature: keyof CardFeatures): FeatureGate => FEATURE_GATES[accessTo(feature)];

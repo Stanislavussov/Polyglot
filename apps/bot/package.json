@@ -29,6 +29,7 @@
     "@polyglot/adapter-ai": "workspace:*",
     "@polyglot/adapter-db": "workspace:*",
     "@polyglot/adapter-notifications": "workspace:*",
+    "@polyglot/adapter-mail": "workspace:*",
     "@polyglot/adapter-payments": "workspace:*",
     "@polyglot/adapter-youtube": "workspace:*",
     "@polyglot/core": "workspace:*",

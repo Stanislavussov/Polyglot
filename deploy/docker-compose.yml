@@ -25,6 +25,8 @@ services:
       - COMGATE_SECRET=${COMGATE_SECRET:-}
       - COMGATE_TEST=${COMGATE_TEST:-off}
       - COMGATE_RECURRING=${COMGATE_RECURRING:-off}
+      # "on" mails feedback reports to support; otherwise they are only in the admin panel.
+      - REPORT_MAIL=${REPORT_MAIL:-off}
       # Web Push (VAPID). Empty = notifications stay in Telegram only.
       - VAPID_PUBLIC_KEY=${VAPID_PUBLIC_KEY:-}
       - VAPID_PRIVATE_KEY=${VAPID_PRIVATE_KEY:-}
@@ -133,6 +135,8 @@ services:
       - COMGATE_SECRET=${COMGATE_SECRET:-}
       - COMGATE_TEST=${COMGATE_TEST:-off}
       - COMGATE_RECURRING=${COMGATE_RECURRING:-off}
+      # "on" mails feedback reports to support; otherwise they are only in the admin panel.
+      - REPORT_MAIL=${REPORT_MAIL:-off}
       - WEB_API_PORT=3002
       # Tells the bot about changed notification times and finished calls (over the compose network).
       - BOT_INTERNAL_URL=http://bot:9090

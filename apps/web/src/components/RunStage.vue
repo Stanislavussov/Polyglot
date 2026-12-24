@@ -71,6 +71,7 @@ import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
 import { Coins, Heart, Pause, Volume2, VolumeX, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { t } from "../lib/i18n";
+import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
 import type { RunEngine, RunEngineOptions, RunHud, RunMove, RunResult } from "../lib/phrase-run/engine";
 import type { RunPhrase } from "../lib/phrase-run/phrases";
@@ -87,7 +88,7 @@ const props = defineProps<{
   soundOn: boolean;
   pace: Pick<RunEngineOptions, "calm" | "teach" | "trainTips" | "start">;
 }>();
-const emit = defineEmits<{ leave: []; end: [result: RunResult]; failed: []; trainTip: []; sound: [on: boolean] }>();
+const emit = defineEmits<{ started: []; leave: []; end: [result: RunResult]; failed: []; trainTip: []; sound: [on: boolean] }>();
 
 /** Shorter than this a finger's travel is a tap. */
 const SWIPE = 16;
@@ -171,7 +172,7 @@ function onMove(event: PointerEvent): void {
   swiped = true;
   engine?.move(move);
 }
-/** A tap without movement jumps too, so two taps make the long jump. */
+/** A tap without movement jumps too. */
 function onUp(event: PointerEvent): void {
   const from = swipe.value;
   swipe.value = null;
@@ -201,7 +202,7 @@ const onFocus = (event: FocusEvent): void => {
 
 async function begin(): Promise<void> {
   if (!canvas.value) return;
-  const { startRunEngine } = await import("../lib/phrase-run/engine");
+  const { startRunEngine } = await loadPart("run-engine", () => import("../lib/phrase-run/engine"));
   if (gone) return;
   const started = await startRunEngine({
     ...props.pace,
@@ -223,6 +224,7 @@ async function begin(): Promise<void> {
     return;
   }
   engine = started;
+  emit("started");
   await nextTick();
   phrase.value?.focus({ preventScroll: true });
   if (document.hidden) pause();

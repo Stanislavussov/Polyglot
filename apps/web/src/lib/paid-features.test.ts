@@ -6,16 +6,20 @@
  * 4. What a state does is read from one table: open acts, locked wears the gem and hands over its id, off is not shown.
  * 5. A line of the plans is a yes, a no or a number; a link from the extension names its line by id.
  * 6. Every id has an icon of its own, so two features never look the same.
+ * 7. A lock kept on an old card gives way once the learner has the feature, never the other way round. Pressed before the
+ *    page knew, the plans ask again who the learner is, and say so instead of showing plans that are not needed.
  */
 import { type FeatureState, PAID_FEATURE_IDS } from "@polyglot/core/paid-features";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
-import { ApiError } from "./api";
+import { ApiError, api } from "./api";
 import { me } from "./me-store";
 import {
+  currentState,
   featureAccess,
   lockedFeature,
   needsPlan,
+  openedMeanwhile,
   PAID_FEATURES,
   planGives,
   planRowIn,
@@ -23,11 +27,39 @@ import {
   showPlansFor,
   usePaidFeature,
 } from "./paid-features";
-import type { Me, PlanOffer } from "./types";
+import type { Me, PlanInfo, PlanOffer } from "./types";
 
 afterEach(() => {
   me.value = null;
   plansFor.value = null;
+});
+
+describe("a lock that is out of date", () => {
+  const planWith = (features: string[]) => ({ current: { features } }) as unknown as PlanInfo;
+
+  it("gives way to what the learner has now", () => {
+    expect(currentState("etymology", "locked")).toBe("locked");
+    me.value = { access: { etymology: "ok", mentor: "locked", pronunciation: "off" } } as Me;
+    expect(currentState("etymology", "locked")).toBe("ok");
+    expect(currentState("mentor", "locked")).toBe("locked");
+    expect(currentState("mentor", "ok")).toBe("ok");
+    expect(currentState("pronunciation", "locked")).toBe("locked");
+  });
+
+  it("is found out by asking the server again, once the plan has the feature", async () => {
+    const asked = vi.spyOn(api, "me").mockResolvedValue({ access: { etymology: "ok" } } as Me);
+    me.value = { access: { etymology: "locked" } } as Me;
+    expect(await openedMeanwhile("etymology", planWith(["mentor"]))).toBe(false);
+    expect(asked).not.toHaveBeenCalled();
+    expect(await openedMeanwhile("etymology", planWith(["etymology"]))).toBe(true);
+    expect(featureAccess("etymology")).toBe("ok");
+  });
+
+  it("leaves the plans on screen when the server could not be asked", async () => {
+    vi.spyOn(api, "me").mockRejectedValue(new Error("offline"));
+    me.value = { access: { etymology: "locked" } } as Me;
+    expect(await openedMeanwhile("etymology", planWith(["etymology"]))).toBe(false);
+  });
 });
 
 describe("paid features", () => {
