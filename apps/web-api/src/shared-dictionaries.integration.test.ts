@@ -90,6 +90,35 @@ async function kitchen() {
 }
 
 describe("shared dictionaries", () => {
+  it("makes a new one for a friend in one step, and keeps nothing when the friend cannot be invited", async () => {
+    const { ann, bob, cyril } = await kitchen();
+    const create = (person: Person, friend: Person, name: string) =>
+      person.call<{ dictionaryId: number }>("POST", `/api/friends/${friend.userId}/dictionaries`, { name, icon: "🌍" });
+    const names = async (person: Person) =>
+      (await person.call<{ items: { name: string }[] }>("GET", "/api/dictionaries")).body.items.map(({ name }) => name);
+
+    const made = await create(ann, bob, "Trip");
+    expect(made.status).toBe(201);
+    const shared = async (person: Person, friend: Person) =>
+      (await person.call<FriendCard>("GET", `/api/friends/${friend.userId}`)).body.dictionaries;
+    expect(await shared(ann, bob)).toEqual([{ id: made.body.dictionaryId, name: "Trip", icon: "🌍", joined: false }]);
+    // Nothing of Bob's own yet: he sees the invitation instead.
+    expect(await shared(bob, ann)).toEqual([]);
+    const [invitation] = await bob.invitations();
+    expect(invitation).toMatchObject({ name: "Trip", icon: "🌍", words: 0 });
+
+    const stamp = async () => (await ann.call<{ stamp: string }>("GET", "/api/friends/news")).body.stamp;
+    const before = await stamp();
+    await bob.call("POST", `/api/dictionary-invitations/${invitation?.sharedId}`, { accept: true });
+    expect(await stamp()).not.toBe(before);
+    expect(await shared(ann, bob)).toMatchObject([{ name: "Trip", joined: true }]);
+
+    expect(await create(ann, bob, "trip")).toMatchObject({ status: 400, body: { code: "invalid_name" } });
+    // Bob and Cyril are not friends.
+    expect((await create(bob, cyril, "Secret")).status).toBe(404);
+    expect(await names(bob)).not.toContain("Secret");
+  });
+
   it("gives every member each word as their own, in the languages they learn, and lets them review it", async () => {
     const { ann, bob, cyril, annsId, join } = await kitchen();
     await bob.createDictionary("Kitchen");
@@ -200,10 +229,13 @@ describe("shared dictionaries", () => {
     const card = (person: Person, friend: Person) => person.call<FriendCard>("GET", `/api/friends/${friend.userId}`);
     // Invited is not joined yet.
     await ann.call("POST", `/api/dictionaries/${annsId}/people`, { friendId: cyril.userId });
-    expect((await card(ann, cyril)).body).toMatchObject({ dictionaries: [], progress: null });
+    expect((await card(ann, cyril)).body).toMatchObject({
+      dictionaries: [{ id: annsId, joined: false }],
+      progress: null,
+    });
 
     const bobsId = await join(bob);
-    expect((await card(ann, bob)).body.dictionaries).toMatchObject([{ id: annsId, name: "Kitchen" }]);
+    expect((await card(ann, bob)).body.dictionaries).toMatchObject([{ id: annsId, name: "Kitchen", joined: true }]);
     expect((await card(bob, ann)).body).toMatchObject({ dictionaries: [{ id: bobsId }], progress: null });
 
     expect((await ann.call("PUT", "/api/profile/shows-progress", { shown: true })).status).toBe(200);

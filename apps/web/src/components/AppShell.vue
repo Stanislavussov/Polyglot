@@ -24,7 +24,7 @@
         </SidebarTip>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"><NavList :page="page" :collapsed="collapsed" @navigate="navigate" /></div>
-      <UserMenu :active="page === 'settings' || page === 'plan' || page === 'monster' || page === 'friends' || page === 'words'" :collapsed="collapsed" @navigate="navigate" />
+      <UserMenu :active="page === 'extension' || page === 'promo'" :collapsed="collapsed" @navigate="navigate" />
       <div
         class="group absolute inset-y-0 -right-1.5 z-20 w-3 cursor-col-resize"
         role="separator"
@@ -45,11 +45,12 @@
       <button
         v-if="!onboarding"
         type="button"
-        class="ml-auto grid size-11 place-items-center rounded-full hover:bg-sidebar-hover"
-        :aria-label="t('web.nav.openMenu')"
+        class="relative ml-auto grid size-11 place-items-center rounded-full hover:bg-sidebar-hover"
+        :aria-label="friendNews ? `${t('web.nav.openMenu')}. ${t('web.friends.news', { n: friendNews })}` : t('web.nav.openMenu')"
         @click="drawerOpen = true"
       >
         <Menu class="size-6" aria-hidden="true" />
+        <NewsDot v-if="friendNews" class="right-2 top-2" />
       </button>
     </header>
 
@@ -61,7 +62,7 @@
           :aria-describedby="undefined"
         >
           <!-- The header behind already shows the name: the drawer keeps it for screen readers only. -->
-          <div class="flex h-14 items-center justify-end px-3">
+          <div class="flex h-12 items-center justify-end px-3">
             <DialogTitle class="sr-only">Polyglot Monster</DialogTitle>
             <DialogClose
               class="grid size-11 place-items-center rounded-full hover:bg-sidebar-hover"
@@ -70,9 +71,9 @@
               <X class="size-5" aria-hidden="true" />
             </DialogClose>
           </div>
-          <!-- The dock already holds the everyday pages: the drawer adds only what it lacks, account pages included. -->
-          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" phone @navigate="navigate" /></div>
-          <UserMenu :active="page === 'settings' || page === 'plan' || page === 'monster' || page === 'friends' || page === 'words'" @navigate="navigate" />
+          <!-- The dock's pages too: new learners looked for them here (owner, 2026-12-24). -->
+          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" @close="drawerOpen = false" /></div>
+          <UserMenu :active="page === 'extension' || page === 'promo'" @navigate="navigate" @close="drawerOpen = false" />
         </DialogContent>
       </DialogPortal>
     </DialogRoot>
@@ -121,7 +122,7 @@
         class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-[calc(var(--dock-h)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
-        <component :is="content" :key="page" />
+        <component :is="content" :key="address" />
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
@@ -138,7 +139,8 @@ import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, Di
 import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
-import { loadMe, me } from "../lib/me-store";
+import { followFriendNews, friendNews } from "../lib/friend-news";
+import { loadMe } from "../lib/me-store";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { navigationStep } from "../lib/navigation";
@@ -189,6 +191,7 @@ import MistakesView from "./MistakesView.vue";
 import TalkView from "./TalkView.vue";
 import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
+import NewsDot from "./NewsDot.vue";
 import MobileDock from "./MobileDock.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
@@ -211,6 +214,7 @@ import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";
 import VideosView from "./VideosView.vue";
 import FriendsView from "./FriendsView.vue";
+import FriendView from "./FriendView.vue";
 import FriendWordsView from "./FriendWordsView.vue";
 import ExplainView from "./ExplainView.vue";
 import FeedView from "./FeedView.vue";
@@ -254,6 +258,7 @@ const views = {
   promo: PromoView,
   monster: MonsterView,
   friends: FriendsView,
+  friend: FriendView,
   words: FriendWordsView,
 } as const;
 
@@ -285,6 +290,7 @@ const PAGE_PATH: Record<PageName, string> = {
   promo: "/promo/",
   monster: "/monster/",
   friends: "/friends/",
+  friend: "/friends/profile/",
   words: "/friends/words/",
 };
 // Message keys: a tab title in English sat next to a page in the learner's language.
@@ -316,6 +322,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   promo: "web.promo.title",
   monster: "web.monster.title",
   friends: "web.friends.title",
+  friend: "web.friends.profile",
   words: "web.friends.title",
 };
 
@@ -325,11 +332,16 @@ function setTitle(target: PageName): void {
 
 // Each page is its own Astro document; switching views in place keeps the menu from re-rendering on every click.
 const page = ref<PageName>(props.page);
+// The key of the view: the same page under another address (the Dictionary tab while a word is picked for a friend)
+// starts anew, while Back held inside a kids lesson, which keeps the address, does not restart it.
+const addressNow = (): string => window.location.pathname + window.location.search;
+const address = ref(addressNow());
 const content = computed(() => views[page.value]);
 const onboarding = computed(() => page.value === "welcome");
 
 function show(target: PageName): void {
   page.value = target;
+  address.value = addressNow();
   setTitle(target);
   drawerOpen.value = false;
 }
@@ -390,6 +402,13 @@ onMounted(async () => {
   void flushOutbox();
   void autoSwitchToApp();
 });
+
+let unfollow: (() => void) | undefined;
+// Before the page asks for anything itself, so no change falls between its answer and the first stamp.
+onMounted(() => {
+  if (props.page !== "welcome") unfollow = followFriendNews();
+});
+onBeforeUnmount(() => unfollow?.());
 
 const pushOffer = ref(false);
 const pushSwitched = ref(false);

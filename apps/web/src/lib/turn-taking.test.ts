@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { adaptPause, initialVad, type VadOptions, vadStep } from "./turn-taking";
+import {
+  adaptPatience,
+  holdMs,
+  initialVad,
+  interruptThreshold,
+  noiseFloor,
+  type VadOptions,
+  vadStep,
+  voiceThreshold,
+} from "./turn-taking";
 
 const options: VadOptions = { pauseMs: 700, threshold: 0.2, minSpeechMs: 200 };
 
@@ -53,10 +62,29 @@ describe("turn taking", () => {
     ).toEqual([[250, "start"]]);
   });
 
-  it("waits longer after the learner was cut off, and eases back after answered turns", () => {
-    expect(adaptPause(700, 700, "wait")).toBe(950);
-    expect(adaptPause(1500, 700, "wait")).toBe(1600);
-    expect(adaptPause(950, 700, "answered")).toBe(900);
-    expect(adaptPause(700, 700, "answered")).toBe(700);
+  it("leaves more silence after a sentence that may go on, and more for a learner who was cut off", () => {
+    expect(holdMs(true, 0)).toBeGreaterThan(holdMs(false, 0) + 500);
+    const patience = adaptPatience(0, "tooEarly");
+    expect(holdMs(false, patience)).toBeGreaterThan(holdMs(false, 0));
+    expect(adaptPatience(patience, "answered")).toBeLessThan(patience);
+    expect(adaptPatience(0, "answered")).toBe(0);
+    const most = Array.from({ length: 20 }).reduce<number>((ms) => adaptPatience(ms, "tooEarly"), 0);
+    expect(holdMs(true, most)).toBeLessThanOrEqual(3000);
+  });
+
+  it("raises the bar in a steadily noisy room, but not for speech with gaps in it", () => {
+    let room = 0;
+    for (let ms = 0; ms < 10_000; ms += 50) room = noiseFloor(room, 0.25, 50);
+    expect(voiceThreshold(room)).toBeGreaterThan(0.25);
+
+    let speech = 0;
+    for (let ms = 0; ms < 10_000; ms += 50) speech = noiseFloor(speech, ms % 1000 < 100 ? 0.03 : 0.5, 50);
+    expect(voiceThreshold(speech)).toBe(0.2);
+  });
+
+  it("asks for a louder voice over the tutor, and louder still after false alarms", () => {
+    expect(interruptThreshold(0, 0)).toBeGreaterThan(voiceThreshold(0));
+    expect(interruptThreshold(0, 0.1)).toBeGreaterThan(interruptThreshold(0, 0));
+    expect(interruptThreshold(1, 1)).toBeLessThan(1);
   });
 });

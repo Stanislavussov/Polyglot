@@ -64,7 +64,8 @@ describe("buildTurnEndPrompt", () => {
 
 describe("turnEndSchema", () => {
   it("accepts a verdict and rejects an unknown reason", () => {
-    expect(turnEndSchema.parse({ complete: false, reason: "filler" })).toEqual({ complete: false, reason: "filler" });
-    expect(() => turnEndSchema.parse({ complete: true, reason: "maybe" })).toThrow();
+    const verdict = { complete: false, reason: "filler", mayGoOn: false };
+    expect(turnEndSchema.parse(verdict)).toEqual(verdict);
+    expect(() => turnEndSchema.parse({ ...verdict, reason: "maybe" })).toThrow();
   });
 });

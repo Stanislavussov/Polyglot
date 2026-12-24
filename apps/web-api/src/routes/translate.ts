@@ -310,7 +310,6 @@ async function answerFor(
         kind: "translate",
         dedupeKey: `translate:${outcome.translationRequestId}`,
       });
-      const settings = await services.userRepository.getSettings(user.id);
       // The dictionary keeps the whole card; only the shown card drops what the template turns off, as the bot's does.
       const shown = applyTemplateFields(outcome.output, fields);
       return {
@@ -330,7 +329,7 @@ async function answerFor(
               ? null
               : signSaveToken(saveSecret, { userId: user.id, inputType: outcome.inputType, output: outcome.output }),
           context: outcome.contextHint ?? null,
-          etymologyEligible: isEtymologyEligible(outcome.inputType, outcome.sourceLang, settings?.nativeLang ?? "en"),
+          etymologyEligible: isEtymologyEligible(outcome.inputType),
           features: await cardFeatures(services, user),
           // The card's speaker buttons; a sentence has no token to speak from.
           audio:

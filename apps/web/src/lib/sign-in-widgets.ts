@@ -1,5 +1,4 @@
 const TELEGRAM_SRC = "https://telegram.org/js/telegram-widget.js?22";
-const GOOGLE_SRC = "https://accounts.google.com/gsi/client";
 const TELEGRAM_REDIRECT_KEY = "tgAuthResult";
 const POPUP_MESSAGE = "polyglot:telegram-login";
 
@@ -126,34 +125,4 @@ export function openTelegramLogin(
   window.addEventListener("message", onMessage);
   window.Telegram.Login.auth({ bot_id: botId, request_access: "write", lang }, (user) => settle(user || null));
   return true;
-}
-
-const GOOGLE_SCOPE = "openid profile";
-
-/**
- * Our own Google button instead of the one Google draws, so every sign-in button looks
- * the same: Google's token client opens its popup on our click and hands back an access
- * token, which the server checks with Google (it must have been issued to our client id).
- * Returns the function to call from the click handler — the popup must open within it.
- */
-export async function loadGoogleLogin(clientId: string): Promise<(onResult: (token: string | null) => void) => void> {
-  await loadScript(GOOGLE_SRC);
-  const oauth2 = window.google?.accounts.oauth2;
-  if (!oauth2) throw new Error("google identity services missing");
-  let pending: ((token: string | null) => void) | null = null;
-  const finish = (token: string | null) => {
-    const handler = pending;
-    pending = null;
-    handler?.(token);
-  };
-  const client = oauth2.initTokenClient({
-    client_id: clientId,
-    scope: GOOGLE_SCOPE,
-    callback: (response) => finish(response.access_token ?? null),
-    error_callback: () => finish(null),
-  });
-  return (onResult) => {
-    pending = onResult;
-    client.requestAccessToken();
-  };
 }

@@ -677,7 +677,7 @@ async function sendTranslationCard(
   });
 
   const entry = ctx.session.translationMap![String(cardMsg.message_id)]!;
-  const keyboard = await buildCardKeyboard(ctx, entry, cardMsg.message_id, lang, nativeLang);
+  const keyboard = await buildCardKeyboard(ctx, entry, cardMsg.message_id, lang);
   await ctx.api.editMessageReplyMarkup(ctx.chat!.id, cardMsg.message_id, { reply_markup: keyboard });
 }
 

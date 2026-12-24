@@ -68,6 +68,32 @@ export async function inviteToDictionary(
   return (await shared.invite(sharedId, friendId, MAX_DICTIONARY_PEOPLE)) ? "invited" : "full";
 }
 
+export type CreateSharedOutcome =
+  | { status: "created"; dictionaryId: number }
+  | { status: "invalid_name" | Exclude<InviteToDictionaryOutcome, "invited"> };
+
+/** A new dictionary with this friend invited. When the invitation fails, no empty dictionary is left behind. */
+export async function createSharedDictionary(
+  deps: DictionaryPeopleDeps,
+  userId: number,
+  friendId: number,
+  name: string,
+  icon: string | null,
+): Promise<CreateSharedOutcome> {
+  const own = deps.vocabularyDictionaryRepository;
+  const accepted = acceptDictionaryName(own.normalizeName(name), await own.listByUser(userId));
+  if (!accepted) return { status: "invalid_name" };
+  const { id: dictionaryId } = await own.create(userId, accepted, icon);
+  let invited = false;
+  try {
+    const outcome = await inviteToDictionary(deps, userId, dictionaryId, friendId);
+    invited = outcome === "invited";
+    return outcome === "invited" ? { status: "created", dictionaryId } : { status: outcome };
+  } finally {
+    if (!invited) await own.delete(userId, dictionaryId);
+  }
+}
+
 /** The admin takes a person out, or an invitation back. Leaving oneself is deleting one's own dictionary. */
 export async function removeFromDictionary(
   deps: DictionaryPeopleDeps,

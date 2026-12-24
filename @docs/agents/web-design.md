@@ -314,9 +314,21 @@ M3's square, flat bar; without the edge the curve vanishes against a white card 
 Learn opens `LearnSheet`, a sheet over the page with every learning mode: games first, as large tiles in a group of their own, the rest as
 rows. A new game or mode is one entry in `lib/learn-modes.ts`, which also feeds the Learn page; it never gets a tab of
 its own, because a fifth name does not fit a small phone in the longer languages.
-The phone drawer holds only what the dock lacks — Progress, Plan, Settings — never a
-second copy of a tab. Desktop shows neither the panel nor the tabs. Every tab and menu item has
-its own icon: two places never share one.
+Desktop shows neither the panel nor the tabs. Every tab and menu item has its own icon: two places never share one.
+
+## Side menu (`NavList`, `lib/nav-menu.ts`)
+
+One menu for the desktop sidebar and the phone drawer, in three groups with a heading each: every day (Translate, Dictionary,
+Review, Learning), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). Whatever a learner may want to
+find has a line here: the monster and the friends behind the avatar went unnoticed (owner, 2026-12-24). The dock's four
+pages are in the drawer too: new learners looked for them there. The arrow beside Learning opens the list of modes from
+`lib/learn-modes.ts` in place, closed at first so the groups under it stay in sight; the name opens the Learn page.
+
+The button at the foot (`UserMenu`) says "More options" and keeps only the rare things: the extension, installing the app,
+a promo code, feedback, signing out. Nothing stands in both.
+
+News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
+`NewsDot` where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon.
 
 ## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`)
 
@@ -342,13 +354,16 @@ engine); level and stars are kept on the device. The timer never runs in a hidde
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
-line) and `ComposerCard`, whose placeholder is a way to begin; the owner asked to keep it this simple. So voice and typing work as everywhere else.
+line) and `ComposerCard`, whose placeholder is a way to begin. The bubble's first words name the language to answer in, with its flag. Every judged answer,
+guessed or not, ends the word: the learner's text with its mistakes underlined (`TalkTranscript`), the monster's check (corrected text, each reason, a
+dictionary definition), then only "Next word". One description and one check a word, no chat under it: the owner asked that it never grows (2026-12-24).
+The box empties on sending; the save button stands by the word. Voice and typing work as everywhere else.
 "Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
 (`lib/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the
 tokens. The monster there is the learner's own drawing, cut out flat: the owner turned down a rounded one (2026-12-24). Cities on
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a train is next in the lane (owner, 2026-12-24); the first run teaches each
-movement while time waits. A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
+movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## The monster
@@ -427,6 +442,12 @@ finishing or installing stop it. Settings → Install the app opens the guide an
 Where the app is known to be installed, both the banner and the Settings row are gone: inside the app itself, and in Chrome
 and Edge, which answer `getInstalledRelatedApps` (the manifest's `related_applications`; its `id` is production's address,
 so on a computer the dev site does not recognise itself). Safari never tells, so there the banner stops only once answered.
+
+## Waiting for an answer in a conversation
+
+While the tutor or the mentor is thinking, `ThinkingPulse` stands where the answer will appear: two soft
+shapes, no bubble, no monster, no visible words (the owner's choice, 2026-12-23). It shows as soon as the
+wait begins, and in a live call its place is always kept, so coming and going never moves the text.
 
 ## Loading inside a card
 

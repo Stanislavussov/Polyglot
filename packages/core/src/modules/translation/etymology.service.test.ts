@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { isEtymologyEligible } from "./etymology.service.js";
 
 describe("isEtymologyEligible", () => {
-  it("offers etymology for a word or phrase in a learning language", () => {
-    expect(isEtymologyEligible("word", "de", "en")).toBe(true);
-    expect(isEtymologyEligible("phrase", "de", "en")).toBe(true);
+  it("offers etymology for a word or phrase, in the learner's own language too", () => {
+    expect(isEtymologyEligible("word")).toBe(true);
+    expect(isEtymologyEligible("phrase")).toBe(true);
   });
 
-  it("withholds it for sentences and native-language input", () => {
-    expect(isEtymologyEligible("sentence", "de", "en")).toBe(false);
-    expect(isEtymologyEligible("word", "en", "en")).toBe(false);
+  it("withholds it for sentences and unclassified input", () => {
+    expect(isEtymologyEligible("sentence")).toBe(false);
+    expect(isEtymologyEligible(undefined)).toBe(false);
   });
 });

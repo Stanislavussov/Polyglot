@@ -41,12 +41,14 @@ export const sharedDictionaryRepository: SharedDictionaryRepository = {
   async inCommon(userId, otherId) {
     const other = alias(people, "other");
     return getDb()
-      .select({ id: vocabularyDictionaries.id, name: vocabularyDictionaries.name, icon: vocabularyDictionaries.icon })
+      .select({
+        id: vocabularyDictionaries.id,
+        name: vocabularyDictionaries.name,
+        icon: vocabularyDictionaries.icon,
+        joined: sql<boolean>`${other.dictionaryId} is not null`,
+      })
       .from(people)
-      .innerJoin(
-        other,
-        and(eq(other.sharedId, people.sharedId), eq(other.userId, otherId), isNotNull(other.dictionaryId)),
-      )
+      .innerJoin(other, and(eq(other.sharedId, people.sharedId), eq(other.userId, otherId)))
       .innerJoin(vocabularyDictionaries, eq(vocabularyDictionaries.id, people.dictionaryId))
       .where(eq(people.userId, userId))
       .orderBy(asc(vocabularyDictionaries.name));

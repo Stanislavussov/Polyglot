@@ -59,16 +59,13 @@
 import { UserMinus, UserPlus } from "lucide-vue-next";
 import { computed, nextTick, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
+import { MAX_DICTIONARY_PEOPLE, MAX_SHARED_DICTIONARIES } from "../lib/dictionary-limits";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/toast";
 import type { DictionaryPeople, DictionaryPerson, Friend } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import PersonRow from "./PersonRow.vue";
-
-// Mirror MAX_DICTIONARY_PEOPLE and MAX_SHARED_DICTIONARIES in core; the server is what enforces them.
-const MAX_PEOPLE = 10;
-const MAX_SHARED = 10;
 
 const props = defineProps<{ open: boolean; dictionaryId: number }>();
 /** `shared`: the first invitation has made the dictionary a shared one. */
@@ -111,8 +108,8 @@ watch(
 
 function reason(error: unknown): string {
   const code = error instanceof ApiError ? error.code : null;
-  if (code === "full") return t("web.shared.full", { n: MAX_PEOPLE });
-  if (code === "too_many") return t("web.shared.tooMany", { n: MAX_SHARED });
+  if (code === "full") return t("web.shared.full", { n: MAX_DICTIONARY_PEOPLE });
+  if (code === "too_many") return t("web.shared.tooMany", { n: MAX_SHARED_DICTIONARIES });
   return t("web.common.error");
 }
 

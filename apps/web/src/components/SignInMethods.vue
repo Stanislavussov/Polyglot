@@ -21,7 +21,6 @@
         :google-client-id="config.googleClientId"
         :busy="linking"
         @telegram="(user) => user && link(() => api.linkTelegram(user))"
-        @google="(credential) => link(() => api.linkGoogle(credential))"
         @unavailable="error = t('web.common.error')"
       />
 
@@ -34,6 +33,7 @@
 import { CircleCheck, KeyRound } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
+import { takeGoogleReturn } from "../lib/google-sign-in";
 import { t } from "../lib/i18n";
 import { takeTelegramRedirect } from "../lib/sign-in-widgets";
 import SettingsRow from "./SettingsRow.vue";
@@ -80,8 +80,9 @@ function availableProviders(
 onMounted(async () => {
   // Telegram may come back to this page with the login in the address instead of a popup message.
   const redirected = takeTelegramRedirect();
+  const google = takeGoogleReturn();
   // The learner left from this sheet, so the answer waits in it.
-  if (redirected) open.value = true;
+  if (redirected || google.kind === "here") open.value = true;
   try {
     const [auth, current] = await Promise.all([api.authConfig(), api.signInMethods()]);
     methods.value = current.methods;
@@ -89,6 +90,8 @@ onMounted(async () => {
     const botId = auth.devLogin ? null : auth.botId;
     config.value = availableProviders({ botId, googleClientId: auth.googleClientId }, current.methods);
     if (redirected && config.value.botId !== null) await link(() => api.linkTelegram(redirected));
+    const credential = google.kind === "here" ? google.credential : null;
+    if (credential) await link(() => api.linkGoogle(credential));
   } catch {
     error.value = t("web.common.error");
   }

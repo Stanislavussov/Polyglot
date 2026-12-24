@@ -64,11 +64,11 @@
             :key="person.id"
             :nickname="person.nickname"
             :monster="person.monster"
-            :href="`/friends/words/?with=${person.id}`"
-            :note="person.newWords ? t('web.friends.newWords', { n: person.newWords }) : t('web.friends.sendWord')"
+            :href="person.newWords ? `/friends/words/?with=${person.id}` : profileOf(person)"
+            :note="person.newWords ? t('web.friends.newWords', { n: person.newWords }) : t('web.friends.profile')"
             :fresh="person.newWords > 0"
           >
-            <ActionMenu :actions="[removal(person)]" />
+            <ActionMenu :actions="[profile(person), removal(person)]" />
           </PersonRow>
         </ul>
       </div>
@@ -98,13 +98,15 @@
 </template>
 
 <script setup lang="ts">
-import { Link2, UserMinus } from "lucide-vue-next";
+import { Link2, UserMinus, UserRound } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
 import type { BarAction } from "../lib/action-bar";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { inviteTokenIn } from "../lib/invite-link";
 import { me } from "../lib/me-store";
+import { oneAtATime } from "../lib/one-at-a-time";
+import { useFriendNews } from "../lib/friend-news";
 import { toast } from "../lib/toast";
 import type { AskFriendOutcome, DictionaryInvitation, Friend, FriendInList } from "../lib/types";
 import ActionMenu from "./ActionMenu.vue";
@@ -145,7 +147,7 @@ function show(items: FriendInList[]): void {
   if (me.value) me.value = { ...me.value, friendRequests: incoming.value.length };
 }
 
-async function load(): Promise<void> {
+const load = oneAtATime(async () => {
   failed.value = false;
   try {
     // Together, so nothing moves down when the second answer comes; without the invitations the page still works.
@@ -153,9 +155,10 @@ async function load(): Promise<void> {
     invitations.value = waiting.items;
     show(friends.items);
   } catch {
-    failed.value = true;
+    // A list already shown stays when a refresh fails.
+    failed.value = people.value === null;
   }
-}
+});
 
 function joined(): void {
   // The link has done its work: a reload or a bookmark opens the plain page.
@@ -217,6 +220,15 @@ async function accept(person: Friend): Promise<void> {
   friendsTitle.value?.focus();
 }
 
+const profileOf = (person: Friend): string => `/friends/profile/?with=${person.id}`;
+
+const profile = (person: Friend): BarAction => ({
+  key: "profile",
+  label: t("web.friends.profile"),
+  icon: UserRound,
+  href: profileOf(person),
+});
+
 const removal = (person: Friend): BarAction => ({
   key: "remove",
   label: t("web.friends.remove"),
@@ -226,4 +238,5 @@ const removal = (person: Friend): BarAction => ({
 });
 
 onMounted(load);
+useFriendNews(() => void load());
 </script>

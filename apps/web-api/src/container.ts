@@ -72,11 +72,13 @@ import {
   MATURE_INTERVAL_DAYS,
   PLAN_CURRENCY,
   SettingsService,
+  withFriendNews,
   withReportMail,
   withReviewRecording,
   withScheduleSignal,
 } from "@polyglot/core";
 import { createBotSignals } from "./bot-signal.js";
+import { createFriendNews } from "./friend-news.js";
 import type { WebServices } from "./services.js";
 
 /** The production wiring: the same adapters the bot's container uses, minus bot-only surfaces. */
@@ -117,6 +119,7 @@ export function createWebServices(): WebServices {
 
   const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const botSignals = createBotSignals(process.env.BOT_INTERNAL_URL);
+  const friendNews = createFriendNews();
 
   return {
     ...(hostedCheckout && { hostedCheckout }),
@@ -130,7 +133,8 @@ export function createWebServices(): WebServices {
     webLoginRepository,
     vocabularyRepository,
     vocabularyDictionaryRepository,
-    sharedDictionaryRepository,
+    ...withFriendNews({ friendRepository, sharedWordRepository, sharedDictionaryRepository }, friendNews),
+    friendNews,
     wordReviewRepository: withReviewRecording(wordReviewRepository, () => momentumService),
     translationRequestRepository,
     languageDetectionRepository,
@@ -151,8 +155,6 @@ export function createWebServices(): WebServices {
     quickDetailRepository,
     lookupHistoryRepository,
     learnerProfileRepository,
-    friendRepository,
-    sharedWordRepository,
     lookupSectionsRepository,
     wordOfDayRepository,
     encyclopedia: wikipedia,

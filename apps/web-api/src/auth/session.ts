@@ -7,6 +7,8 @@ import { SESSION_TTL_SECONDS, sessionCookie, sessionToken } from "./session-cook
 declare module "fastify" {
   interface FastifyRequest {
     learner: User;
+    /** The one thing known on {@link NO_DATABASE_PATHS}; `learner` is not set there. */
+    learnerId: number;
     /** The admin behind a test account opened in this browser; null in every other session. */
     testOwnerId: number | null;
   }
@@ -42,6 +44,9 @@ const PUBLIC_PATHS = new Set([
   ...PAYMENT_NOTIFY_PATHS,
 ]);
 
+/** Asked by every open page on a timer: the signed token is enough, a look at the user row would keep Neon awake. */
+const NO_DATABASE_PATHS: ReadonlySet<string> = new Set(["/api/friends/news"]);
+
 /**
  * Every /api request outside the login routes needs a signed session AND a live
  * user row. The token carries only the user id: plan, role and credits are read
@@ -63,6 +68,8 @@ export function installSessionGuard(app: FastifyInstance, services: WebServices,
     } catch {
       return reply.status(401).send({ code: "unauthorized" });
     }
+    request.learnerId = claims.sub;
+    if (NO_DATABASE_PATHS.has(path)) return;
     const user = await services.userRepository.findById(claims.sub);
     if (!user?.isActive) return reply.status(401).send({ code: "unauthorized" });
     request.learner = user;

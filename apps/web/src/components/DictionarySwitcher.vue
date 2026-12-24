@@ -39,37 +39,7 @@
     <!-- Create, rename and delete each get a roomy dialog instead of a row that pushes the list down. -->
     <BottomSheet :open="mode !== null" @close="close">
       <template #title>{{ mode === "delete" ? deleteLabel : mode === "rename" ? t("web.dictionaries.rename") : t("web.dictionaries.create") }}</template>
-      <form v-if="mode === 'create' || mode === 'rename'" id="dictionary-name-form" class="space-y-2" @submit.prevent="submitName">
-        <label class="block text-sm font-medium" for="dictionary-name">{{ t("web.dictionaries.namePlaceholder") }}</label>
-        <div class="flex items-center gap-3">
-          <!-- Like Notion: the icon is a square button before the name that opens the emoji grid. -->
-          <PopoverRoot v-model:open="pickerOpen">
-            <PopoverTrigger
-              type="button"
-              class="grid size-12 shrink-0 place-items-center state-layer rounded-2xl bg-surface-muted text-2xl"
-              :aria-label="t('web.dictionaries.icon')"
-              :title="t('web.dictionaries.icon')"
-            >
-              <span v-if="icon">{{ icon }}</span>
-              <SmilePlus v-else class="size-5 text-ink-muted" aria-hidden="true" />
-            </PopoverTrigger>
-            <PopoverPortal>
-              <PopoverContent align="start" :side-offset="8" :collision-padding="16" class="z-[60] menu p-3">
-                <EmojiPicker :model-value="icon" @update:model-value="pickIcon" />
-              </PopoverContent>
-            </PopoverPortal>
-          </PopoverRoot>
-          <input
-            id="dictionary-name"
-            ref="nameInput"
-            v-model="name"
-            class="field min-h-12 min-w-0 flex-1"
-            :maxlength="MAX_NAME"
-            :placeholder="t('web.dictionaries.namePlaceholder')"
-          />
-        </div>
-        <p class="text-right text-sm text-ink-muted">{{ name.length }}/{{ MAX_NAME }}</p>
-      </form>
+      <DictionaryNameForm v-if="mode === 'create' || mode === 'rename'" id="dictionary-name-form" v-model:name="name" v-model:icon="icon" @submit="submitName" />
       <p v-else-if="current" class="text-base">{{ t(current.shared ? "web.shared.leaveConfirm" : "web.dictionaries.deleteConfirm", { name: current.name }) }}</p>
       <p v-if="error" role="alert" class="mt-3 text-sm text-danger">{{ error }}</p>
       <template #footer>
@@ -84,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { Check, ChevronDown, LogOut, Pencil, Plus, SmilePlus, Trash2, Users } from "lucide-vue-next";
+import { Check, ChevronDown, LogOut, Pencil, Plus, Trash2, Users } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -92,21 +62,15 @@ import {
   DropdownMenuRoot,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-  PopoverContent,
-  PopoverPortal,
-  PopoverRoot,
-  PopoverTrigger,
 } from "reka-ui";
-import EmojiPicker from "./EmojiPicker.vue";
 import BottomSheet from "./BottomSheet.vue";
-import { computed, nextTick, ref } from "vue";
+import DictionaryNameForm from "./DictionaryNameForm.vue";
+import { computed, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { MENU, MENU_ITEM } from "../lib/action-bar";
+import { MAX_DICTIONARY_NAME } from "../lib/dictionary-limits";
 import { t } from "../lib/i18n";
 import type { Dictionary } from "../lib/types";
-
-// Mirrors MAX_DICTIONARY_NAME_LENGTH in core; the server is what enforces it.
-const MAX_NAME = 32;
 
 const props = defineProps<{ dictionaries: Dictionary[]; currentId: number | null }>();
 const emit = defineEmits<{ select: [id: number]; changed: [selectId: number | null] }>();
@@ -118,22 +82,13 @@ const mode = ref<"create" | "rename" | "delete" | null>(null);
 const name = ref("");
 const busy = ref(false);
 const error = ref("");
-const nameInput = ref<HTMLInputElement | null>(null);
 const icon = ref<string | null>(null);
-const pickerOpen = ref(false);
-
-function pickIcon(next: string | null): void {
-  icon.value = next;
-  pickerOpen.value = false;
-}
 
 function open(next: "create" | "rename" | "delete"): void {
   mode.value = next;
   error.value = "";
   name.value = next === "rename" ? (current.value?.name ?? "") : "";
   icon.value = next === "rename" ? (current.value?.icon ?? null) : null;
-  // Wait for the dialog to mount before focusing its field.
-  if (next !== "delete") void nextTick(() => setTimeout(() => nameInput.value?.focus(), 50));
 }
 
 function close(): void {
@@ -159,7 +114,7 @@ async function submitName(): Promise<void> {
   } catch (err) {
     error.value =
       err instanceof ApiError && err.code === "invalid_name"
-        ? t("web.dictionaries.nameInvalid", { max: MAX_NAME })
+        ? t("web.dictionaries.nameInvalid", { max: MAX_DICTIONARY_NAME })
         : t("web.common.error");
   } finally {
     busy.value = false;

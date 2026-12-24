@@ -30,6 +30,8 @@ through the popup message. Fixed in `apps/web-api/src/csp.ts` (covered by `csp.t
 
 ## Google sign-in
 
+> Superseded on 24 Dec 2026: a full-page visit replaced the popup (`@docs/agents/architecture.md`, Accounts).
+
 - Before: Google's own button (an iframe), ID token checked against Google's keys, issuer,
   expiry and audience — correct, but the button could not match the Telegram one.
 - Now: our button calls `google.accounts.oauth2.initTokenClient` (scope `openid profile`, no

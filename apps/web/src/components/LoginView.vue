@@ -20,7 +20,6 @@
             :telegram-href="config.botSignIn.href"
             :busy="notice === 'signing-in'"
             @telegram-opened="waitForBot(config.botSignIn, Date.now())"
-            @google="(credential) => enter(() => api.loginWithGoogle(credential))"
             @unavailable="notice = 'unavailable'"
           />
           <div v-else-if="notice !== 'unavailable'" class="flex flex-col gap-3" aria-hidden="true">
@@ -71,6 +70,7 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import { api } from "../lib/api";
 import { type BotSignIn, forgetBotSignIn, newBotSignIn, pollBotSignIn, savedBotSignIn } from "../lib/bot-sign-in";
 import { claimDevice } from "../lib/device-data";
+import { takeGoogleReturn } from "../lib/google-sign-in";
 import { returnPath } from "../lib/return-path";
 import type { Me } from "../lib/types";
 import { lang, setLang, t } from "../lib/i18n";
@@ -191,9 +191,13 @@ async function showSignIn(): Promise<void> {
 onMounted(async () => {
   // Before anything else: inside Telegram's popup this hands the login back and closes the window.
   const redirected = takeTelegramButtonLogin() ?? takeTelegramRedirect();
+  const google = takeGoogleReturn();
+  // The page is already leaving for Settings, where Google was being added.
+  if (google.kind === "elsewhere") return;
   await setLang(navigator.language.slice(0, 2));
-  if (redirected) {
-    await enter(() => api.loginWithTelegram(redirected));
+  const credential = google.kind === "here" ? google.credential : null;
+  if (redirected || credential) {
+    await enter(() => (redirected ? api.loginWithTelegram(redirected) : api.loginWithGoogle(credential ?? "")));
     // Refused (an old link, say): without the buttons "try again" would be a dead end.
     if (notice.value === "failed") await showSignIn();
     return;
@@ -205,5 +209,6 @@ onMounted(async () => {
     return;
   }
   await showSignIn();
+  if (google.kind === "refused" && !notice.value) notice.value = "failed";
 });
 </script>

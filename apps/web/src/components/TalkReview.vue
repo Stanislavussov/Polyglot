@@ -12,7 +12,7 @@
         <li v-for="mistake in detail.mistakes" :key="mistake.id" class="space-y-1 rounded-2xl bg-surface-muted px-4 py-3 text-base [overflow-wrap:anywhere]">
           <p><s>{{ mistake.fragment }}</s> → <b>{{ mistake.correction }}</b></p>
           <p class="text-sm">{{ mistake.explanation }}</p>
-          <p v-if="mistake.example" class="text-sm italic text-ink-muted">{{ mistake.example }}</p>
+          <p v-if="mistake.example" class="text-sm text-ink-muted">{{ t("web.learn.grammar.example") }} <i>{{ mistake.example }}</i></p>
         </li>
       </ol>
     </section>

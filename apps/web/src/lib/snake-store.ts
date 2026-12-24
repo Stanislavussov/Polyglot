@@ -5,7 +5,8 @@ import type { AudioAccess } from "./types";
 export interface HistoryWord {
   item: SnakeItem;
   language: string;
-  result: SnakeResult;
+  /** "missed": described, but the monster did not guess it. */
+  result: SnakeResult | "missed";
 }
 
 /** What closing the app mid-game must not lose. */

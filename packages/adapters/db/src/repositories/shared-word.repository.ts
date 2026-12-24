@@ -18,6 +18,8 @@ const columns = {
   createdAt: sharedWords.createdAt,
 };
 
+const pair = { senderId: sharedWords.senderId, receiverId: sharedWords.receiverId };
+
 const select = () =>
   getDb()
     .select(columns)
@@ -106,11 +108,13 @@ export const sharedWordRepository: SharedWordRepository = {
   },
 
   async setTranslations(id, translations) {
-    await getDb().update(sharedWords).set({ translations }).where(eq(sharedWords.id, id));
+    const [row] = await getDb().update(sharedWords).set({ translations }).where(eq(sharedWords.id, id)).returning(pair);
+    return row ?? null;
   },
 
   async setReaction(id, reaction) {
-    await getDb().update(sharedWords).set({ reaction }).where(eq(sharedWords.id, id));
+    const [row] = await getDb().update(sharedWords).set({ reaction }).where(eq(sharedWords.id, id)).returning(pair);
+    return row ?? null;
   },
 
   async setSavedEntry(id, savedEntryId) {

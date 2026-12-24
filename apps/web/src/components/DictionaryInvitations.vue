@@ -25,16 +25,14 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref } from "vue";
+import { nextTick, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
+import { MAX_SHARED_DICTIONARIES } from "../lib/dictionary-limits";
 import { t } from "../lib/i18n";
 import { me } from "../lib/me-store";
 import { toast } from "../lib/toast";
 import type { DictionaryInvitation } from "../lib/types";
 import MonsterFigure from "./MonsterFigure.vue";
-
-// Mirrors MAX_SHARED_DICTIONARIES in core; the server is what enforces it.
-const MAX_SHARED_DICTIONARIES = 10;
 
 const props = defineProps<{ waiting: DictionaryInvitation[] }>();
 
@@ -43,6 +41,16 @@ const invitations = ref(props.waiting);
 /** Accepted on this visit, with the dictionary each one became. */
 const joined = ref(new Map<number, number>());
 const busy = ref(false);
+// News while the page is open: the accepted ones are no longer waiting, and keep their link.
+watch(
+  () => props.waiting,
+  (waiting) => {
+    const accepted = invitations.value.filter(
+      ({ sharedId }) => joined.value.has(sharedId) && !waiting.some((invitation) => invitation.sharedId === sharedId),
+    );
+    invitations.value = [...accepted, ...waiting];
+  },
+);
 const openLinks = ref<HTMLAnchorElement[]>([]);
 
 function drop(sharedId: number): void {

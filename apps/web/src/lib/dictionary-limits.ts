@@ -1,0 +1,4 @@
+// Mirror MAX_DICTIONARY_NAME_LENGTH, MAX_DICTIONARY_PEOPLE and MAX_SHARED_DICTIONARIES in core; the server enforces them.
+export const MAX_DICTIONARY_NAME = 32;
+export const MAX_DICTIONARY_PEOPLE = 10;
+export const MAX_SHARED_DICTIONARIES = 10;

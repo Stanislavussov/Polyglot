@@ -116,3 +116,31 @@ the word in the address (anyone could write any text under a learner's name, and
 
 **Decided by the owner, same day:** the word is shown only after signing in; without an account there is no point.
 **Rejected:** an open page with the word for anyone who has the link.
+
+## 2026-12-24: a friend gets a page of their own
+
+**Asked by the owner:** they switched "Show my progress" on, and the friend saw nothing, "not even a button". The card opened
+only by a tap on the monster inside the history, and nothing said so. They want a page to click around: the friend's progress,
+shared dictionaries and other things the two have in common.
+
+**Built (my choices):** `/friends/profile/` replaces the sheet. A tap on a friend in the list opens it (new words open
+the history first), and so does the button "Profile" above the history. It shows the progress its owner opened, the dictionaries the two share, and the latest three words they sent.
+**Rejected for now:** words both people have in their dictionaries. It would open a part of a private dictionary, and the
+switch promises numbers only: it needs its own consent.
+
+**Idea, not to be built yet:** playful unofficial levels, see `@docs/business/playful-levels.md`.
+
+## 2026-12-24: the word is picked in the dictionary itself
+
+**Asked by the owner:** "Send a word" on a friend's page offered a ready-made list; the word should be chosen in the dictionary.
+
+**Built (my choices):** the button, in the history and on the friend's page, opens the dictionary for that friend (`/dictionary/?sendTo=<id>`), with all its lists, filters and
+pages. Each word there has only "Open" and "Send". Sending returns to the history, where the word already stands.
+**Rejected:** a second, smaller dictionary in a sheet (the former `SendWordSheet`): only the newest 20 words and a search.
+
+## 2026-12-24: a shared dictionary from the friend's page
+
+**Asked by the owner:** a shared dictionary should be created right on the friend's page.
+
+**Built (my choices):** a button under "Shared dictionaries" asks for a name and an icon, creates the dictionary and invites the
+friend in one step. The friend still has to say yes, on "Friends" or on your page. Until then it is listed as "Invitation sent".

@@ -117,11 +117,12 @@ export async function explainWord(request: ExplainRequest, deps: WordExplainDeps
     ms: Date.now() - startedAt,
   });
   if (status === "other_language") return { status };
+  const corrected = review.corrected && review.corrected !== description ? review.corrected : null;
   return {
     status,
     guesses: hit ? [hit] : guesses,
-    corrected: review.corrected && review.corrected !== description ? review.corrected : null,
-    tip: hit || !review.tip ? null : review.tip,
+    corrected,
+    mistakes: corrected ? review.mistakes : [],
     definition: review.definition,
   };
 }
