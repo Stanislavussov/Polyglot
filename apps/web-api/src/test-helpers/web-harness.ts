@@ -9,6 +9,7 @@ import {
   pushSubscriptionRepository,
   quickDetailRepository,
   quickTranslationRepository,
+  rewardRepository,
   sharedDictionaryRepository,
   sharedWordRepository,
   testAccountRepository,
@@ -80,7 +81,10 @@ export async function createWebHarness(
     googleClientId: HARNESS_GOOGLE_CLIENT_ID,
   };
   const friendNews = createFriendNews();
-  const social = withFriendNews({ friendRepository, sharedWordRepository, sharedDictionaryRepository }, friendNews);
+  const social = withFriendNews(
+    { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository },
+    friendNews,
+  );
   // The same object, not a spread copy: tests swap services on `web.bot.services` after start.
   const services: BotHarness["services"] & WebServices = Object.assign(bot.services, {
     pushSubscriptionRepository,

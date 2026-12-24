@@ -137,6 +137,7 @@ export type {
   RequestTimingSegmentSummary,
 } from "./repositories/request-timing.repository.js";
 export { requestTimingRepository } from "./repositories/request-timing.repository.js";
+export { rewardRepository } from "./repositories/reward.repository.js";
 export { deleteSelfLanguageTranslations } from "./repositories/self-language-translation-repair.js";
 export { sharedDictionaryRepository } from "./repositories/shared-dictionary.repository.js";
 export { sharedWordRepository } from "./repositories/shared-word.repository.js";

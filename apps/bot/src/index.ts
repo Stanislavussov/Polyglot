@@ -45,6 +45,7 @@ const bot = createPolyglotBot({
   token: config.BOT_TOKEN,
   sessionStorage: createPostgresSessionStorage(),
   services,
+  webAppOrigin: config.WEB_APP_ORIGIN,
 });
 
 let runner: RunnerHandle | null = null;

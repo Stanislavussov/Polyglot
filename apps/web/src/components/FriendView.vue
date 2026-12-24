@@ -23,6 +23,10 @@
             <dd class="shrink-0 whitespace-nowrap text-2xl font-bold">{{ card.progress[stat] }}</dd>
           </div>
         </dl>
+        <template v-if="earned.length">
+          <h3 class="mb-3 mt-6 text-xl font-bold">{{ t("web.rewards.title") }}</h3>
+          <RewardShelf :rewards="earned" :earned="card.progress.rewards" />
+        </template>
       </div>
 
       <DictionaryInvitations :waiting="invitations" />
@@ -78,8 +82,9 @@
 </template>
 
 <script setup lang="ts">
+import { LEARNER_REWARDS, TEAM_REWARDS } from "@polyglot/core/rewards";
 import { ChevronRight, Plus, Send } from "lucide-vue-next";
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { useFriendNews } from "../lib/friend-news";
 import { t } from "../lib/i18n";
@@ -92,6 +97,7 @@ import BackLink from "./BackLink.vue";
 import DictionaryInvitations from "./DictionaryInvitations.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import RewardShelf from "./RewardShelf.vue";
 import SharedDictionarySheet from "./SharedDictionarySheet.vue";
 
 const STATS = {
@@ -109,6 +115,9 @@ const card = ref<FriendCard | null>(null);
 const words = ref<HistoryWord[]>([]);
 /** Dictionaries this friend offers and the learner has not answered. */
 const invitations = ref<DictionaryInvitation[]>([]);
+const earned = computed(() =>
+  [...LEARNER_REWARDS, ...TEAM_REWARDS].filter(({ id }) => card.value?.progress?.rewards.includes(id)),
+);
 const creating = ref(false);
 const problem = ref<string | null>(null);
 
