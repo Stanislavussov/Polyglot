@@ -447,6 +447,24 @@ describe("web videos", () => {
     expect((submitted.body as { status: string }).status).toBe("confirm");
   });
 
+  it("lists neither a video waiting for a yes nor a cancelled one, and picking a waiting one asks again", async () => {
+    const { web, cookie } = await arrange("plus");
+    vi.mocked(fetchMetadata).mockResolvedValue({ title: "Rozhovor", channel: "@c", durationSeconds: 3600 } as Awaited<
+      ReturnType<typeof fetchMetadata>
+    >);
+    const url = `https://youtu.be/${uniqueVideoId()}`;
+    const submit = async () =>
+      (await web.call(cookie, "POST", "/api/videos", { url })).body as { status: string; video: { id: number } };
+    const listed = async () => (await web.call(cookie, "GET", "/api/videos")).body;
+
+    const first = await submit();
+    expect(await listed()).toMatchObject({ videos: [], totalPages: 1 });
+    expect(await submit()).toMatchObject({ status: "confirm", video: { id: first.video.id } });
+
+    await web.call(cookie, "POST", `/api/videos/${first.video.id}/cancel`);
+    expect(await listed()).toMatchObject({ videos: [], totalPages: 1 });
+  });
+
   it("answers 502 when the search provider fails, and 400 for an unknown creator", async () => {
     const { web, cookie } = await arrange("plus");
     vi.mocked(searchVideos).mockRejectedValue(new Error("down"));
