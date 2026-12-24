@@ -19,7 +19,8 @@ Status: **design, waiting for the owner's answers** (see the end) · 2026-12-24
 | JSON in `system_settings` | quick translations, photos, talk minutes, lessons | no, only in the database |
 | Fallback table in `settings.service.ts` | a copy of the plans; says 10 free translations, the seed says 30 | no |
 
-- Etymology, clarification, audio and voice input have no number: whoever has them is stopped by little or nothing.
+- Etymology, clarification, audio and voice input have no number: and word audio, voice input and etymology are not
+  even written to the ledger the safety ceiling counts, so nothing stops a loop there.
 - `translation_limit` is read as a **monthly** number for translations and as a **daily** number of credits for the
   other AI calls (`checkAiQuota`), so changing one changes the other.
 - Every limit has its own function and its own refusal, and the bot and the website word them separately.
@@ -108,6 +109,9 @@ in `product_events`.
 | Photos | 5 / day | 30 / day | 60 / day |
 | Recorded lessons (testers only for now) | — | — | 8 / month |
 | Live talk (admins only for now) | 3 min / month | 60 min / month | 300 min / month |
+
+Articles, word picking and expressions share one daily pool of credits today (Free: 30 a day, a side effect of the
+translation number). Each gets its own row, first with what that pool allows now.
 
 **The teacher:** Free, plus a personal grant: extension **150 / day** for translations, etymology and audio together,
 and **100** translations a month so that saving words does not stop at 30. This replaces the grant without a number
