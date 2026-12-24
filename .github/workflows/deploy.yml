@@ -14,7 +14,7 @@ on:
 # through OP_SERVICE_ACCOUNT_TOKEN, the only secret of the `production` GitHub
 # environment; that environment admits master alone. Both jobs that read secrets
 # must carry the same `environment:`. Development falls back to its own
-# environment's secrets. Optional keys (COMGATE_*, VAPID_*, RESEND_*) are still read from
+# environment's secrets. Optional keys (COMGATE_*, VAPID_*) are still read from
 # GitHub: the 1Password step fails on a field that does not exist.
 env:
   REGISTRY: docker.io
@@ -277,8 +277,6 @@ jobs:
           echo "COMGATE_SECRET=${{ secrets.COMGATE_SECRET }}" >> .env
           echo "COMGATE_TEST=${{ vars.COMGATE_TEST }}" >> .env
           echo "COMGATE_RECURRING=${{ vars.COMGATE_RECURRING }}" >> .env
-          # Mails feedback reports to support@; empty keeps them in the admin panel only.
-          echo "RESEND_API_KEY=${{ secrets.RESEND_API_KEY }}" >> .env
           echo "BOT_TOKEN=${{ steps.op.outputs.BOT_TOKEN || secrets.BOT_TOKEN }}" >> .env
           echo "OPENROUTER_API_KEY=${{ steps.op.outputs.OPENROUTER_API_KEY || secrets.OPENROUTER_API_KEY }}" >> .env
           # Dev: the branch cut above. Prod: the managed production database.
@@ -290,6 +288,8 @@ jobs:
           echo "RELEASE_ID=${{ github.sha }}" >> .env
           echo "RELEASE_AUDIENCE_GROUPS=admin,tester" >> .env
           echo "MOCK_PAYMENTS=${{ env.DEPLOY_ENV == 'production' && 'off' || 'on' }}" >> .env
+          # Mails feedback reports to support@polyglot.monster; needs no account or key.
+          echo "REPORT_MAIL=${{ env.DEPLOY_ENV == 'production' && 'on' || 'off' }}" >> .env
 
       - name: Copy Compose and Env to VPS
         # Pinned to the commit SHA of v1.0.0 (Fable T30, F8): this third-party

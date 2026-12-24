@@ -224,10 +224,10 @@ importers:
     dependencies:
       '@astrojs/vue':
         specifier: ^7.0.3
-        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
+        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
       astro:
         specifier: ^7.3.5
-        version: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
+        version: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
       autoprefixer:
         specifier: ^10.6.1
         version: 10.6.1(postcss@8.5.28)
@@ -289,13 +289,13 @@ importers:
     dependencies:
       '@astrojs/vue':
         specifier: ^7.0.3
-        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
+        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
       '@polyglot/core':
         specifier: workspace:*
         version: link:../../packages/core
       astro:
         specifier: ^7.3.5
-        version: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
+        version: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
       autoprefixer:
         specifier: ^10.6.1
         version: 10.6.1(postcss@8.5.28)
@@ -469,6 +469,13 @@ importers:
       '@polyglot/core':
         specifier: workspace:*
         version: link:../../core
+      nodemailer:
+        specifier: ^11.1.0
+        version: 11.1.0
+    devDependencies:
+      '@types/nodemailer':
+        specifier: ^8.0.2
+        version: 8.0.2
 
   packages/adapters/notifications:
     dependencies:
@@ -2413,6 +2420,9 @@ packages:
   '@types/node@25.5.0':
     resolution: {integrity: sha512-jp2P3tQMSxWugkCUKLRPVUpGaL5MVFwF8RDuSRztfwgN1wmqJeMSbKlnEtQqU8UrhTmzEmZdu2I6v2dpp7XIxw==}
 
+  '@types/nodemailer@8.0.2':
+    resolution: {integrity: sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA==}
+
   '@types/stats.js@0.17.4':
     resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
 
@@ -3874,6 +3884,10 @@ packages:
   node-releases@2.0.57:
     resolution: {integrity: sha512-kQK9LGGFiHtrWiNhZtA7Qbw17AQz+dmsEKODRIVTXA9+e5MS/2gZEBhYJt13GrAz5/IOZKddH/0Z3TP/Zgo+yw==}
     engines: {node: '>=18'}
+
+  nodemailer@11.1.0:
+    resolution: {integrity: sha512-Bg69Z1Pb+k6fYoeoyJsNLmRWflW+sINpDq8+Ad5QDyEOT32qk/NpH6elDIqkrcEe7PHLrlRN+RJZp6z0nDFN0w==}
+    engines: {node: '>=20.0.0'}
 
   normalize-path@3.0.0:
     resolution: {integrity: sha512-6eZs5Ls3WtCisHWp9S2GUy8dqkpGi4BVSz3GaqiE6ezub0512ESztXUwUB6C6IKbQkY2Pnb/mD4WYojCRwcwLA==}
@@ -6375,6 +6389,10 @@ snapshots:
     dependencies:
       undici-types: 7.18.2
 
+  '@types/nodemailer@8.0.2':
+    dependencies:
+      '@types/node': 25.5.0
+
   '@types/stats.js@0.17.4': {}
 
   '@types/three@0.160.0':
@@ -8028,6 +8046,8 @@ snapshots:
   node-mock-http@1.0.4: {}
 
   node-releases@2.0.57: {}
+
+  nodemailer@11.1.0: {}
 
   normalize-path@3.0.0: {}
 

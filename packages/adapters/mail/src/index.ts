@@ -1,1 +1,1 @@
-export { createResendMail, resendFromEnv } from "./resend.js";
+export { directMailFromEnv } from "./direct-mail.js";
