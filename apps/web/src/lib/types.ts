@@ -18,8 +18,6 @@ export interface Me {
   dictionaryInvites: number;
   /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only). */
   features: { progress: boolean; talk: boolean; liveTalk: boolean };
-  /** Personal access about to end, for someone the bot could not tell; null once closed. */
-  accessEnding: AccessEnding | null;
 }
 
 export interface LearnerProfile {
@@ -79,13 +77,6 @@ export type FriendInviteAnswer =
   | { status: "open" | "own"; inviter: LearnerProfile; word: LinkWord | null }
   | { status: "friends"; friendId: number; inviter: LearnerProfile; word: LinkWord | null }
   | { status: "expired" };
-
-export interface AccessEnding {
-  features: string[];
-  uses: number;
-  expiresAt: string;
-  planLabel: string | null;
-}
 
 /** Words looked up in the extension, kept in the account by choice. Newest first. */
 export interface ExtensionHistoryPage {
