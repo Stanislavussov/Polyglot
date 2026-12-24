@@ -15,6 +15,10 @@ const current = shallowRef<Messages>({});
 const english = bundledEnglish[`../i18n/generated/${FALLBACK_LANG}.json`] ?? {};
 export const lang = shallowRef(FALLBACK_LANG);
 
+let chosen = false;
+/** False while the page still speaks its fallback English, before the learner's language is known. */
+export const langChosen = (): boolean => chosen;
+
 async function load(code: string): Promise<Messages> {
   if (code === FALLBACK_LANG) return english;
   const loader = loaders[`../i18n/generated/${code}.json`];
@@ -22,6 +26,7 @@ async function load(code: string): Promise<Messages> {
 }
 
 export async function setLang(code: string): Promise<void> {
+  chosen = true;
   const selected = await load(code);
   current.value = selected;
   lang.value = Object.keys(selected).length > 0 ? code : FALLBACK_LANG;

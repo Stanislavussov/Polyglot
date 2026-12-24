@@ -1340,6 +1340,8 @@
   "web.push.bannerDismiss": "Agora não",
   "web.push.switched": "Os lembretes agora chegam a este app. Você pode voltar ao Telegram nos Ajustes.",
   "web.push.noticeClose": "Fechar",
+  "web.pwa.requiredTitle": "É preciso atualizar",
+  "web.pwa.requiredText": "Esta versão já não funciona. A atualização demora alguns segundos, e as suas palavras e o progresso mantêm-se.",
   "web.pwa.updateText": "Uma nova versão do Polyglot Monster está pronta.",
   "web.pwa.updateButton": "Atualizar",
   "web.pwa.offline": "Sem internet. O app continua abrindo; tradução, salvar e o mentor voltam assim que você estiver online.",

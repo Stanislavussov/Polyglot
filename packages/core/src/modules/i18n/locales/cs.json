@@ -1340,6 +1340,8 @@
   "web.push.bannerDismiss": "Teď ne",
   "web.push.switched": "Připomínky teď chodí do této aplikace. Zpět na Telegram přepnete v Nastavení.",
   "web.push.noticeClose": "Zavřít",
+  "web.pwa.requiredTitle": "Je potřeba aktualizace",
+  "web.pwa.requiredText": "Tato verze už nefunguje. Aktualizace zabere pár sekund, slova i pokrok zůstanou.",
   "web.pwa.updateText": "Nová verze Polyglot Monster je připravená.",
   "web.pwa.updateButton": "Aktualizovat",
   "web.pwa.offline": "Nejste připojeni. Aplikace se otevře, ale překlad, ukládání a mentor se vrátí, až budete online.",
