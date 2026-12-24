@@ -39,6 +39,11 @@
       "types": "./dist/modules/subscriptions/plan-price.d.ts",
       "import": "./dist/modules/subscriptions/plan-price.js"
     },
+    "./paid-features": {
+      "source": "./src/modules/entitlements/paid-features.ts",
+      "types": "./dist/modules/entitlements/paid-features.d.ts",
+      "import": "./dist/modules/entitlements/paid-features.js"
+    },
     "./word-snake": {
       "source": "./src/modules/word-snake/session.ts",
       "types": "./dist/modules/word-snake/session.d.ts",

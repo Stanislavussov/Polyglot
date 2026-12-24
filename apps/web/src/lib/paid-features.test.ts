@@ -1,0 +1,80 @@
+/**
+ * Spec — one contract for every paid feature on the site.
+ * 1. A feature's state is the server's; until it has answered, nothing looks locked.
+ * 2. A locked feature's id is all the plans sheet needs.
+ * 3. A refusal names its feature; any other failure, or a feature no plan sells, names none.
+ * 4. What a state does is read from one table: open acts, locked wears the gem and hands over its id, off is not shown.
+ * 5. Every id has an icon of its own, so two features never look the same.
+ */
+import { type FeatureState, PAID_FEATURE_IDS } from "@polyglot/core/paid-features";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ref } from "vue";
+import { ApiError } from "./api";
+import { me } from "./me-store";
+import {
+  featureAccess,
+  lockedFeature,
+  needsPlan,
+  PAID_FEATURES,
+  plansFor,
+  showPlansFor,
+  usePaidFeature,
+} from "./paid-features";
+import type { Me } from "./types";
+
+afterEach(() => {
+  me.value = null;
+  plansFor.value = null;
+});
+
+describe("paid features", () => {
+  it("shows the server's state, and no lock before it is known", () => {
+    expect(featureAccess("mentor")).toBe("ok");
+    me.value = { access: { mentor: "locked", voiceInput: "off" } } as Me;
+    expect(featureAccess("mentor")).toBe("locked");
+    expect(featureAccess("voiceInput")).toBe("off");
+  });
+
+  it("opens the plans by the feature's id", () => {
+    showPlansFor("pronunciation");
+    expect(plansFor.value).toBe("pronunciation");
+  });
+
+  it("reads the refused feature from the answer", () => {
+    expect(lockedFeature(new ApiError(403, { code: "feature_locked", feature: "etymology" }))).toBe("etymology");
+    expect(lockedFeature(new ApiError(403, { code: "feature_locked", feature: "liveTalk" }))).toBeNull();
+    expect(lockedFeature(new ApiError(429, { code: "limit" }))).toBeNull();
+    expect(lockedFeature(new Error("boom"))).toBeNull();
+  });
+
+  it("acts when open, hands its id over when locked, and is not shown when off", () => {
+    const state = ref<FeatureState>("ok");
+    const use = vi.fn();
+    const onLocked = vi.fn();
+    const { gate, nameOf, press } = usePaidFeature("voiceInput", () => state.value, onLocked);
+    press(use);
+    expect(use).toHaveBeenCalledTimes(1);
+    expect(nameOf("Record")).toBe("Record");
+
+    state.value = "locked";
+    press(use);
+    expect(use).toHaveBeenCalledTimes(1);
+    expect(onLocked).toHaveBeenCalledWith("voiceInput");
+    expect(gate.value).toMatchObject({ shown: true, gem: true });
+    expect(nameOf("Record")).toContain("Record. ");
+
+    state.value = "off";
+    expect(gate.value.shown).toBe(false);
+  });
+
+  it("says which feature an entry of a list needs", () => {
+    me.value = { access: { mentor: "locked", video: "ok" } } as Me;
+    expect(needsPlan("mentor")).toBe("mentor");
+    expect(needsPlan("video")).toBeNull();
+    expect(needsPlan(undefined)).toBeNull();
+  });
+
+  it("gives every feature its own icon", () => {
+    expect(new Set(PAID_FEATURE_IDS.map((id) => PAID_FEATURES[id].icon)).size).toBe(PAID_FEATURE_IDS.length);
+  });
+});

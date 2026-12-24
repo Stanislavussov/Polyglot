@@ -49,6 +49,7 @@ export const PAGES = {
   progress: "/progress/",
   settings: "/settings/",
   plan: "/plan/",
+  locked: "/dictionary/",
   learn: "/learn/",
   mentor: "/learn/mentor/",
   grammar: "/learn/grammar/",
@@ -443,6 +444,55 @@ async function shareWalk(page, shot) {
   return states;
 }
 
+/** The same answers for a learner whose plan has none of the paid features. */
+async function lockPaidFeatures(context) {
+  await context.route("**/api/**", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text())
+      .replace(/"(audio|access|video|clarification|pronunciation|voiceInput|mentor|etymology)":"ok"/g, '"$1":"locked"')
+      .replace(/"(clarification|mentor|etymology)":true/g, '"$1":false')
+      .replace(/("current":\{"name":"plus"[^}]*?"features":)\[[^\]]*\]/, "$1[]");
+    await route.fulfill({ response, body });
+  });
+}
+
+/** What a locked button opens: the plans over a dictionary row, then over the word's own sheet. */
+async function lockedWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(500);
+    states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(state, false);
+  };
+  const plans = page.locator("[role=dialog]:has(table)");
+  await page.locator(".btn-icon:has(.lucide-gem)").first().click();
+  await plans.locator("tr[aria-current=true]:has(th .lucide-volume-2)").waitFor();
+  await check("sound");
+  await plans.locator("tbody button").nth(1).click();
+  await page.locator(".menu:not([role=menu])").waitFor();
+  await check("about");
+  // Escape closes the explanation first and leaves the plans.
+  await page.keyboard.press("Escape");
+  await page.locator(".menu").waitFor({ state: "detached" });
+  await plans.waitFor();
+  await page.keyboard.press("Escape");
+  await plans.waitFor({ state: "detached" });
+  await page.locator(".btn-card:has(.lucide-book-open)").first().click();
+  const more = page.locator("[role=dialog] .btn-icon:has(.lucide-sparkles)").first();
+  await more.click();
+  const mentor = page.locator("[role=menuitem]:has(.lucide-gem)").first();
+  await mentor.waitFor();
+  await check("word");
+  await mentor.click();
+  await plans.locator("tr[aria-current=true]").waitFor();
+  await check("word_plans");
+  await page.keyboard.press("Escape");
+  await plans.waitFor({ state: "detached" });
+  // Only the plans close: the word stays open under them.
+  await more.waitFor();
+  return states;
+}
+
 /** Headless browsers have no share sheet, phones do: with it the links get one more button. */
 function withShareSheet() {
   Navigator.prototype.share = () => Promise.resolve();
@@ -510,6 +560,7 @@ async function audit() {
       await context.addInitScript(watchJumps);
       if (name === "kids") await context.addInitScript(instantSpeech);
       if (name === "share") await context.addInitScript(withShareSheet);
+      if (name === "locked") await lockPaidFeatures(context);
       const page = await context.newPage();
       page.on("pageerror", (error) => process.stdout.write(`PAGE ERROR ${tag}: ${error.message}\n`));
       const shot = (suffix, fullPage = true) => page.screenshot({ path: path.join(OUT, `${tag}${suffix ? `_${suffix}` : ""}.png`), fullPage });
@@ -540,9 +591,10 @@ async function audit() {
         }
         if (name === "kids") entry.stage = await kidsWalk(page, shot);
         if (name === "feed") entry.feed = await feedWalk(page, shot);
-        if (name === "share") {
-          entry.share = await shareWalk(page, shot);
-          entry.contrast.push(...Object.values(entry.share).flatMap((state) => state.contrast));
+        const walk = { share: shareWalk, locked: lockedWalk }[name];
+        if (walk) {
+          entry.walk = await walk(page, shot);
+          entry.contrast.push(...Object.values(entry.walk).flatMap((state) => state.contrast));
         }
         if (name === "review") {
           await page.locator("article.card .btn-primary").click();
@@ -574,7 +626,7 @@ async function audit() {
 function summarize(report) {
   const problems = [];
   for (const entry of report) {
-    const checks = [entry, entry.card, entry.open, ...Object.values(entry.share ?? {})].filter(Boolean);
+    const checks = [entry, entry.card, entry.open, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));

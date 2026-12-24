@@ -55,6 +55,7 @@
             :lang="card.detail.sourceLang"
             :text="card.front.headword"
             :access="card.audio.access"
+            @locked="showPlansFor"
             @notice="showNotice"
           />
           <div class="ml-auto flex shrink-0 items-center gap-2">
@@ -117,6 +118,7 @@
               :lang="translation.lang"
               :text="translation.text"
               :access="card.audio.access"
+              @locked="showPlansFor"
               @notice="showNotice"
             />
           </template>
@@ -139,6 +141,7 @@
               :lang="translation.lang"
               :text="translation.text"
               :access="card.audio.access"
+              @locked="showPlansFor"
               @notice="showNotice"
             />
           </template>
@@ -184,6 +187,7 @@ import MistakesDueBanner from "./MistakesDueBanner.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import NativeMeaningBlock from "./NativeMeaningBlock.vue";
 import ReviewRating from "./ReviewRating.vue";
+import { showPlansFor } from "../lib/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";
 import WordExploreMenu from "./WordExploreMenu.vue";
@@ -275,7 +279,7 @@ async function saveFrontField(field: keyof CardFrontFields, enabled: boolean): P
 
 function speaks(lang: string): boolean {
   const audio = card.value?.audio;
-  return audio != null && audio.access !== "off" && audio.langs.includes(lang);
+  return audio != null && audio.langs.includes(lang);
 }
 
 function showNotice(key: string): void {

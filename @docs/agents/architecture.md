@@ -106,6 +106,13 @@ Behavioral invariants, not API surface — read source for signatures.
 - Google: `sub` is the account id, never the email. The verifier checks signature
   (Google JWKS), issuer, expiry and our client id (`GOOGLE_CLIENT_ID`).
 
+### Paid features — `packages/core/src/modules/entitlements`
+
+- `resolveFeatureStates` is the only rule: plan configuration, personal openings and role in, one state per feature
+  out. The bot asks it on every tap, the web sends its answers as `access` in `/api/me`.
+- `paid-features.ts` holds the ids a plan sells. The browser reads it through `@polyglot/core/paid-features`, and
+  `paid-features-browser-safe` keeps it free of imports. The web's buttons are in `web-design.md`, "Paid features".
+
 ### Payments — `packages/core/src/modules/subscriptions`, `packages/adapters/payments`
 
 - **One ledger for every channel.** Bot and web write the same `subscriptions` and

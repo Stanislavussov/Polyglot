@@ -6,7 +6,9 @@
     <form class="flex flex-col gap-2 sm:flex-row" @submit.prevent="submit({ url: url.trim() })">
       <label class="sr-only" for="video-url">{{ t("web.learn.videos.urlLabel") }}</label>
       <input id="video-url" v-model="url" class="field" type="url" inputmode="url" :placeholder="t('web.learn.videos.urlLabel')" />
-      <button type="submit" class="btn-primary shrink-0" :disabled="busy || url.trim() === ''">{{ t("web.learn.videos.extract") }}</button>
+      <button type="submit" class="btn-primary shrink-0" :disabled="busy || url.trim() === ''">
+        {{ t("web.learn.videos.extract") }}<PaidBadge v-if="needsPlan('video')" class="!bg-primary-fg !text-primary" />
+      </button>
     </form>
 
     <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
@@ -150,6 +152,8 @@ import { practiceStep } from "../lib/practice-log";
 import { type FoundVideo, learnApi, type VideoCreatorGroupId, type Video, type VideoPhrase, type VideoSuggestion } from "../lib/learn-api";
 import { languageName } from "../lib/settings-store";
 import AppSelect from "./AppSelect.vue";
+import { needsPlan, showPlansFor } from "../lib/paid-features";
+import PaidBadge from "./PaidBadge.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import VideoCard from "./VideoCard.vue";
@@ -214,6 +218,10 @@ function showError(err: unknown): void {
     limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };
     return;
   }
+  if (err instanceof ApiError && err.code === "video_limit" && needsPlan("video")) {
+    showPlansFor("video");
+    return;
+  }
   errorKey.value = (err instanceof ApiError && err.code && ERRORS[err.code]) || "web.common.error";
 }
 
@@ -252,6 +260,11 @@ async function search(by: { creator: string } | { q: string }): Promise<void> {
 
 async function submit(body: { url: string } | { suggestion: VideoSuggestion }): Promise<void> {
   clearNotices();
+  // A suggested video still goes to the server: every plan can try one.
+  if ("url" in body && needsPlan("video")) {
+    showPlansFor("video");
+    return;
+  }
   busy.value = true;
   try {
     const payload = "url" in body ? body : { suggestion: { lang: body.suggestion.lang, index: body.suggestion.index } };

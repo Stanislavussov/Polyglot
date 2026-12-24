@@ -1,3 +1,4 @@
+import type { PaidFeatureId } from "@polyglot/core/paid-features";
 import {
   AudioLines,
   Baby,
@@ -27,6 +28,8 @@ export interface LearnMode {
   featured?: true;
   /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin. */
   needs?: keyof LearnFeatures;
+  /** Sold with a plan: without it the entry stays, wears the gem and opens the plans. Videos have none here: Free can try one. */
+  feature?: PaidFeatureId;
 }
 
 export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk">;
@@ -62,7 +65,7 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
       { page: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", lobes: 9, needs: "liveTalk" },
       { page: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", lobes: 5, needs: "talk" },
       { page: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue", lobes: 7 },
-      { page: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet", lobes: 10 },
+      { page: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet", lobes: 10, feature: "mentor" },
       { page: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", lobes: 4, needs: "talk" },
     ],
   },

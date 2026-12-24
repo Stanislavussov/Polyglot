@@ -1,8 +1,17 @@
+import type { FeatureState } from "@polyglot/core/paid-features";
 import { Crosshair, History, MessageCircleQuestion, Send } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import type { BarAction } from "./action-bar";
 import { ApiError, api } from "./api";
 import { t } from "./i18n";
+import {
+  FEATURE_GATES,
+  type FeatureGate,
+  featureAccess,
+  lockedFeature,
+  type PaidFeatureEmits,
+  showPlansFor,
+} from "./paid-features";
 import { isOwnLanguage } from "./settings-store";
 import { shareWord } from "./share-word";
 import type { CardFeatures, MentorTurn, ShareableWord, TranslateResult } from "./types";
@@ -33,18 +42,16 @@ export type ExploreSubject =
   | { kind: "entry"; entry: ExploreEntry };
 
 export interface ExploreNotice {
-  lockedHint: boolean;
   limit: { reason?: "plan" | "daily_ceiling"; resetAt?: string } | null;
   errorKey: string | null;
   errorParams: Record<string, string | number>;
 }
 
-export const NO_NOTICE: ExploreNotice = { lockedHint: false, limit: null, errorKey: null, errorParams: {} };
+export const NO_NOTICE: ExploreNotice = { limit: null, errorKey: null, errorParams: {} };
 
 /** How a failed etymology, mentor or clarify request reads to the learner, the same on every card. */
 export function exploreNotice(error: unknown): ExploreNotice {
   if (!(error instanceof ApiError)) return { ...NO_NOTICE, errorKey: "web.common.error" };
-  if (error.code === "feature_locked") return { ...NO_NOTICE, lockedHint: true };
   if (error.code === "limit")
     return {
       ...NO_NOTICE,
@@ -73,11 +80,13 @@ export function etymologyEligible(
   return inputType !== "sentence" && sourceLang !== nativeLang;
 }
 
-export type RevealTarget = "clarify" | "mentor" | "etymology" | "notice";
+export type RevealTarget = "clarify" | "mentor" | "etymology";
 
 export interface ExploreOptions {
   /** Clarify re-translates the card; only a translate card can take the fresh one in its place. */
   onReplace?: (result: TranslateResult) => void;
+  /** A paid action the plan lacks was asked for: its id. */
+  onLocked?: (...args: PaidFeatureEmits["locked"]) => void;
 }
 
 function subjectKey(subject: ExploreSubject | null): unknown {
@@ -92,6 +101,7 @@ function subjectKey(subject: ExploreSubject | null): unknown {
  */
 export function useWordExplore(source: () => ExploreSubject | null, options: ExploreOptions = {}) {
   const subject = computed(source);
+  const onLocked = options.onLocked ?? showPlansFor;
   const panel = ref<"clarify" | "mentor" | null>(null);
   const busy = ref<"clarify" | "etymology" | "mentor" | null>(null);
   const etymology = ref<string | null>(null);
@@ -136,23 +146,32 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
   const menuLabel = computed(() => t(`web.explore.${inputType.value}`));
   const retranslating = computed(() => busy.value === "clarify");
 
-  // Locks only a card from the translate page knows; anywhere else the server says so on the first tap.
-  function locked(feature: keyof CardFeatures): boolean {
+  // A fresh translation says what it opens itself, newer than what the page knew when it loaded.
+  function accessTo(feature: keyof CardFeatures): FeatureState {
     const current = subject.value;
-    return current?.kind === "card" && current.card.features?.[feature] === false;
+    const own = current?.kind === "card" ? current.card.features?.[feature] : undefined;
+    return own === undefined ? featureAccess(feature) : own ? "ok" : "locked";
+  }
+
+  const gateOf = (feature: keyof CardFeatures): FeatureGate => FEATURE_GATES[accessTo(feature)];
+
+  /** True when the plan lacks it: the place has been told, and the action must stop. */
+  function stopLocked(feature: keyof CardFeatures): boolean {
+    if (!gateOf(feature).opensPlans) return false;
+    onLocked(feature);
+    return true;
   }
 
   function fail(error: unknown): void {
-    notice.value = exploreNotice(error);
+    const feature = lockedFeature(error);
+    if (feature) onLocked(feature);
+    else notice.value = exploreNotice(error);
   }
 
   function open(next: "clarify" | "mentor"): boolean {
     noticeAt.value = "panel";
     notice.value = NO_NOTICE;
-    if (locked(next === "clarify" ? "clarification" : "mentor")) {
-      notice.value = { ...NO_NOTICE, lockedHint: true };
-      return false;
-    }
+    if (stopLocked(next === "clarify" ? "clarification" : "mentor")) return false;
     panel.value = next;
     return true;
   }
@@ -160,14 +179,11 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
   /** Opens the word's history, fetching it the first time; a saved one is shown as it is. */
   async function loadEtymology(): Promise<boolean> {
     const current = subject.value;
+    if (!etymology.value && stopLocked("etymology")) return false;
     etymologyOpen.value = true;
     if (!current || etymology.value || busy.value === "etymology") return etymology.value !== null;
     noticeAt.value = "etymology";
     notice.value = NO_NOTICE;
-    if (locked("etymology")) {
-      notice.value = { ...NO_NOTICE, lockedHint: true };
-      return false;
-    }
     busy.value = "etymology";
     try {
       const answer =
@@ -182,6 +198,8 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
       if (subjectKey(subject.value) === subjectKey(current)) etymology.value = answer.etymology;
       return true;
     } catch (error) {
+      // Refused by the plan: nothing to say under the row, the plans are on screen.
+      if (lockedFeature(error)) etymologyOpen.value = false;
       fail(error);
       return false;
     } finally {
@@ -194,6 +212,7 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
     const current = subject.value;
     const text = typed?.trim() ?? "";
     if (!current || busy.value !== null || (typed !== null && text === "")) return false;
+    if (stopLocked("mentor")) return false;
     busy.value = "mentor";
     noticeAt.value = "panel";
     notice.value = NO_NOTICE;
@@ -258,13 +277,16 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
   const actions = computed<BarAction[]>(() => {
     if (!subject.value) return [];
     const list: BarAction[] = [];
-    const show = (what: "clarify" | "mentor") => () => reveal(open(what) ? what : "notice");
+    const show = (what: "clarify" | "mentor") => () => {
+      if (open(what)) reveal(what);
+    };
     if (subject.value.kind === "card" && options.onReplace)
       list.push({
         key: "clarify",
         label: t("web.explore.clarify"),
         icon: Crosshair,
         hue: "blue",
+        locked: gateOf("clarification").gem,
         onSelect: show("clarify"),
       });
     list.push({
@@ -272,6 +294,7 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
       label: t("web.explore.mentor"),
       icon: MessageCircleQuestion,
       hue: "violet",
+      locked: gateOf("mentor").gem,
       onSelect: show("mentor"),
     });
     if (eligible.value)
@@ -280,9 +303,12 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
         label: t("web.explore.etymology"),
         icon: History,
         hue: "yellow",
+        locked: !etymology.value && gateOf("etymology").gem,
         onSelect: () => {
+          const loaded = loadEtymology();
+          if (!etymologyOpen.value) return;
           reveal("etymology");
-          void loadEtymology().then(() => reveal("etymology"));
+          void loaded.then(() => reveal("etymology"));
         },
       });
     const word = shareable(subject.value);
@@ -298,6 +324,7 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
   });
 
   return {
+    gateOf,
     subject,
     panel,
     busy,

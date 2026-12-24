@@ -121,6 +121,7 @@
 </template>
 
 <script setup lang="ts">
+import { PAID_FEATURE_IDS, planIncludes } from "@polyglot/core/paid-features";
 import { formatPlanPrice } from "@polyglot/core/plan-price";
 import { Check, CircleAlert, CircleCheck, Gift, LockKeyhole } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref } from "vue";
@@ -128,11 +129,11 @@ import { api } from "../lib/api";
 import { pollLoop } from "../lib/poll-loop";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
+import { refreshMe } from "../lib/me-store";
+import { PAID_FEATURES } from "../lib/paid-features";
 import { featureNames } from "../lib/promo";
 import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
 
-// The features the bot's plan screen names; retired keys still listed by old plan rows stay unnamed.
-const NAMED_FEATURES = ["clarification", "pronunciation", "voiceInput", "mentor", "etymology"];
 const TAGLINES = new Set(["free", "plus", "pro"]);
 const RECHECK_MS = 3000;
 const RECHECKS = 10;
@@ -156,8 +157,7 @@ function lines(plan: PlanOffer): string[] {
     plan.translationLimit === null
       ? t("web.plan.translationsUnlimited")
       : t("web.plan.translations", { count: plan.translationLimit }),
-    ...(plan.video ? [t("web.plan.video")] : []),
-    ...NAMED_FEATURES.filter((key) => plan.features.includes(key)).map((key) => t(`web.plan.feature.${key}`)),
+    ...PAID_FEATURE_IDS.filter((id) => planIncludes(plan, id)).map((id) => t(PAID_FEATURES[id].label)),
   ];
 }
 
@@ -208,6 +208,7 @@ async function settle(chargeId: string): Promise<SettleOutcome | null> {
     const { outcome } = await api.settlePayment(chargeId);
     const { key, tone } = OUTCOME_NOTICE[outcome];
     notice.value = { text: t(key), tone };
+    if (outcome === "granted" || outcome === "already") void refreshMe();
     return outcome;
   } catch {
     notice.value = { text: t("web.plan.paymentPending"), tone: "ok" };

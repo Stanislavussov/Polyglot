@@ -4,7 +4,7 @@
     <div class="flex min-h-9 items-center justify-between gap-2">
       <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
         <LangBadge yielding :code="lang" />
-        <SpeakButton v-if="audio !== 'off'" :pick-item-id="item.id" :lang="lang" :text="item.word" :access="audio" @notice="emit('notice', $event)" />
+        <SpeakButton :pick-item-id="item.id" :lang="lang" :text="item.word" :access="audio" @locked="showPlansFor" @notice="emit('notice', $event)" />
       </div>
       <div class="flex shrink-0 items-center gap-2">
         <SaveToggle :state="state" :pending="pending" @save="emit('save')" @remove="emit('remove')" @restore="emit('restore')" />
@@ -31,6 +31,7 @@ import type { AudioAccess, TranslateExample } from "../lib/types";
 import { useWordExplore } from "../lib/use-word-explore";
 import ExampleList from "./ExampleList.vue";
 import LangBadge from "./LangBadge.vue";
+import { showPlansFor } from "../lib/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import SaveToggle from "./word/SaveToggle.vue";
 import TranslationLines from "./word/TranslationLines.vue";

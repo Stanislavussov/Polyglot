@@ -128,6 +128,7 @@
     <InstallGuide />
     <ShareWordSheet />
     <ReportSheet />
+    <PaidFeatureSheet :feature="plansFor" @close="plansFor = null" />
   </div>
   <AppToast />
 </template>
@@ -190,6 +191,8 @@ import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
 import MobileDock from "./MobileDock.vue";
 import MonsterView from "./MonsterView.vue";
+import PaidFeatureSheet from "./PaidFeatureSheet.vue";
+import { plansFor } from "../lib/paid-features";
 import PlanView from "./PlanView.vue";
 import PromoView from "./PromoView.vue";
 import ProgressView from "./ProgressView.vue";

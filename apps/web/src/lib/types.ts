@@ -1,4 +1,5 @@
 import type { Monster } from "@polyglot/core/learner-profile";
+import type { FeatureState, PaidFeatureId } from "@polyglot/core/paid-features";
 
 export interface Me {
   id: number;
@@ -18,6 +19,8 @@ export interface Me {
   dictionaryInvites: number;
   /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only). */
   features: { progress: boolean; talk: boolean; liveTalk: boolean; testAccounts?: boolean };
+  /** Every paid feature by id, for this learner. */
+  access?: Record<PaidFeatureId, FeatureState>;
   /** An admin is trying the site as this throwaway learner. */
   testAccount?: boolean;
 }
@@ -403,7 +406,7 @@ export interface MentorTurn {
 }
 
 /** "off" = voice-over switched off for everyone; "locked" = not in the learner's plan. */
-export type AudioAccess = "ok" | "locked" | "off";
+export type AudioAccess = FeatureState;
 
 export interface CardAudio {
   langs: string[];
