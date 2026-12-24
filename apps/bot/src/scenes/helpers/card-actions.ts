@@ -351,7 +351,7 @@ export async function handleAltMeaningCallback(ctx: BotContext): Promise<void> {
       actionsExpanded: entry.actionsExpanded === true,
     });
     const newEntry = ctx.session.translationMap![String(newMsg.message_id)]!;
-    const keyboard = await buildCardKeyboard(ctx, newEntry, newMsg.message_id, lang, nativeLang);
+    const keyboard = await buildCardKeyboard(ctx, newEntry, newMsg.message_id, lang);
     await ctx.api.editMessageReplyMarkup(ctx.chat!.id, newMsg.message_id, { reply_markup: keyboard });
 
     ctx.session.pendingCardMsgId = newMsg.message_id;
@@ -460,7 +460,7 @@ async function buildCardView(
     ? `${t("sentenceTranslation", lang)}\n\n${renderSentenceTranslation(entry.output, order, lang, nativeLang, false)}`
     : renderTranslation(entry.output, order, lang, effectiveTemplate.fields, nativeLang, false, entry.etymology);
 
-  const keyboard = await buildCardKeyboard(ctx, entry, msgId, lang, nativeLang);
+  const keyboard = await buildCardKeyboard(ctx, entry, msgId, lang);
   // A word under review is in the dictionary by definition, so the confirmation
   // tells the reader nothing and lands between the card and the question the
   // ratings answer.
