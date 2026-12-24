@@ -278,3 +278,5 @@
 - In “Feed the monster”, playing again brings new words every time, even with a small dictionary: the ones already played come back only after the rest.
 - Games now remember what you have played, on every device: “Word snake”, “Feed the monster” and “Explain it to the monster” open with new words each time instead of the same first ones.
 - “Run by the phrase” no longer repeats itself: phrases you have already met come back only after all the others.
+- In “Run by the phrase” you now choose what to practise: phrasal verbs, irregular verbs, collocations, idioms and more. Tick one or several before you run. There are also four times as many phrases.
+- No Telegram or Google? You can now create an account and sign in on the website with Face ID, a fingerprint or your device's PIN, and add it in Settings to the account you already have.

@@ -9,6 +9,7 @@ import type {
   LoginVerifier,
   LookupHistoryRepository,
   LookupSectionsRepository,
+  PasskeyRepository,
   PushSubscriptionRepository,
   QuickDetailRepository,
   QuickTranslationRepository,
@@ -89,6 +90,8 @@ export type WebServices = Pick<
   hostedCheckout?: HostedCheckoutService;
   /** Web-only "Sign in with Google"; absent without GOOGLE_CLIENT_ID. */
   googleLogin?: LoginVerifier;
+  /** Web-only: Face ID, fingerprint or device PIN. */
+  passkeyRepository: PasskeyRepository;
   /** Wakes the bot for work it would otherwise have to poll for; absent where no bot runs alongside. */
   botSignals?: BotSignalPort;
 };

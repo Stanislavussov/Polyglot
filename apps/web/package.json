@@ -11,6 +11,7 @@
     "kids:audio": "node scripts/kids-audio.ts",
     "kids:sounds": "node scripts/kids-sounds.ts",
     "kids:music": "node scripts/kids-music.ts",
+    "run:audio": "node scripts/run-audio.ts",
     "clean": "rm -rf dist .astro node_modules/.astro src/i18n/generated public/ocr",
     "visual": "pnpm run build && node scripts/visual-audit/audit.mjs",
     "visual:serve": "pnpm run build && node scripts/visual-audit/audit.mjs --serve",
@@ -19,6 +20,7 @@
   "dependencies": {
     "@astrojs/vue": "^7.0.3",
     "@polyglot/core": "workspace:*",
+    "@simplewebauthn/browser": "14.2.0",
     "astro": "^7.3.5",
     "autoprefixer": "^10.6.1",
     "flag-icons": "7.5.0",

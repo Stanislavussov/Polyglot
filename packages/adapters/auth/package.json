@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@polyglot/core": "workspace:*",
+    "@simplewebauthn/server": "14.2.1",
     "jose": "6.2.14"
   }
 }
