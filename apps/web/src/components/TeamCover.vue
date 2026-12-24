@@ -1,6 +1,6 @@
 <template>
-  <!-- The cover a team has earned for its shared dictionary: another place every day (lib/team-cover.ts). -->
-  <figure v-if="today">
+  <!-- The cover of a shared dictionary: a plain one at first, another place every day once earned (lib/team-cover.ts). -->
+  <figure>
     <div class="relative h-28 overflow-hidden rounded-2xl sm:h-44 lg:h-56">
       <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" :class="['absolute inset-0 size-full', today.light]" aria-hidden="true">
         <defs>
@@ -18,17 +18,18 @@
         <path v-for="[paint, path] in SCENES[today.place]" :key="path" :d="path" :class="paint" />
 
         <path v-if="inSpace" d="M150 14l-26 12M214 8l-16 7" class="meteor" />
-        <path v-else v-for="[paint, path] in PASSING[today.passerBy]" :key="path" :d="path" :class="paint" />
+        <path v-else v-for="[paint, path] in today.passerBy ? PASSING[today.passerBy] : []" :key="path" :d="path" :class="paint" />
       </svg>
       <div class="absolute inset-x-3 bottom-1.5 flex items-end justify-center">
         <MonsterFigure v-for="(monster, index) in cover.monsters" :key="index" :monster="monster" face="happy" class="h-14 min-w-0 max-w-16 flex-1 basis-0 sm:h-20 sm:max-w-20" />
       </div>
     </div>
-    <figcaption class="mt-2 text-sm text-ink-muted">{{ t("web.rewards.cover", { n: cover.teamDays }) }}</figcaption>
+    <figcaption class="mt-2 text-sm text-ink-muted">{{ caption }}</figcaption>
   </figure>
 </template>
 
 <script setup lang="ts">
+import { TEAM_REWARDS } from "@polyglot/core/rewards";
 import { computed, useId } from "vue";
 import { t } from "../lib/i18n";
 import { coverFor, type Light, type PasserBy, type Place } from "../lib/team-cover";
@@ -50,6 +51,10 @@ const pines = (base: number, trees: readonly (readonly [x: number, height: numbe
 const windows = (places: readonly (readonly [x: number, y: number])[]) => places.map(([x, y]) => `M${x} ${y}h4v6h-4z`).join("");
 
 const SCENES: Record<Place, readonly Layer[]> = {
+  hills: [
+    ["far", "M0 120V82q70-30 150-6t130-10 120 6v48z"],
+    ["near", "M0 120v-16q110-16 220-4t180-6v26z"],
+  ],
   city: [
     ["far", "M0 120V62h22V44h26v26h20V34h10V24h8v10h10v40h26V50h30v26h24V58h34v18h24V40h28v30h20V28l14-10 14 10v46h26V52h28v20h14v48z"],
     ["near", "M0 120V78h30V56h34v30h26V66h34v28h152V70h32V46h30v34h26V60h36v60z"],
@@ -157,7 +162,12 @@ const STARS = [
 
 const key = useId();
 const today = computed(() => coverFor(props.cover.teamDays, props.cover.sharedId, new Date()));
-const inSpace = computed(() => today.value?.place === "moon" || today.value?.place === "saturn");
+const caption = computed(() =>
+  props.cover.teamDays > 0
+    ? t("web.rewards.cover", { n: props.cover.teamDays })
+    : t("web.rewards.firstCover", { n: TEAM_REWARDS[0].days }),
+);
+const inSpace = computed(() => today.value.place === "moon" || today.value.place === "saturn");
 </script>
 
 <style scoped>

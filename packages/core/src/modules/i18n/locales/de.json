@@ -1540,6 +1540,7 @@
   "web.rewards.teamIntro": "Wenn alle in einem gemeinsamen Wörterbuch jeden Tag ein Wort hinzufügen, bekommt es ein Titelbild und jedes Mitglied eine Belohnung. Ab fünf Personen reichen vier: Das Titelbild sehen alle, die Belohnung bekommt, wer die Tage selbst geschafft hat.",
   "web.rewards.teamDays": "Gemeinsam, Tage in Folge: {n} von {total}",
   "web.rewards.cover": "Titelbild des Teams. Tage in Folge: {n}. Jeden Tag ein neuer Ort.",
+  "web.rewards.firstCover": "Titelbild des Teams. {n} Tage in Folge gemeinsam, und der Ort wechselt jeden Tag.",
   "web.rewards.new": "Neue Belohnung: {name}",
   "web.rewards.item.fox": "Fuchs",
   "web.rewards.item.owl": "Eule",

@@ -271,7 +271,8 @@ Behavioral invariants, not API surface — read source for signatures.
   members it takes everybody, in a bigger team the best four (`teamDaysInRow`), so one who is away blocks nobody. A step
   stays open once reached; its reward goes to each member whose own days reach it, a newcomer included. It brings a cover
   over the words, and nowhere else (`shared_dictionaries.team_days`):
-  another place every day, the same for all members, more places with every step (`apps/web/src/lib/team-cover.ts`). What is earned (`learner_rewards`) is never taken back, and
+  another place every day, the same for all members, more places with every step (`apps/web/src/lib/team-cover.ts`). Before the first step
+  a team of two or more sees one plain place that does not change. What is earned (`learner_rewards`) is never taken back, and
   nobody is reminded or warned about their days: they invite, they do not press.
 - They stand on the Progress page, and on the friend's page for those who show their progress (`reward-list.ts`, shipped to
   the browser as `@polyglot/core/rewards`). They are not worn: dressed in them the monster was overloaded (owner, 2026-12-24).

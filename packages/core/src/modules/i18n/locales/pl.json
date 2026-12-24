@@ -1540,6 +1540,7 @@
   "web.rewards.teamIntro": "Gdy wszyscy uczestnicy wspólnego słownika dodają słowo dziennie, słownik dostaje okładkę, a każdy uczestnik nagrodę. Jeśli jest was pięcioro lub więcej, wystarczą cztery osoby: okładkę widzą wszyscy, a nagrodę dostaje ten, kto sam uzbierał te dni.",
   "web.rewards.teamDays": "Razem, dni z rzędu: {n} z {total}",
   "web.rewards.cover": "Okładka drużyny. Dni z rzędu: {n}. Codziennie nowe miejsce.",
+  "web.rewards.firstCover": "Okładka drużyny. {n} dni z rzędu razem, a miejsce będzie się zmieniać codziennie.",
   "web.rewards.new": "Nowa nagroda: {name}",
   "web.rewards.item.fox": "Lis",
   "web.rewards.item.owl": "Sowa",

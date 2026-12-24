@@ -1540,6 +1540,7 @@
   "web.rewards.teamIntro": "Quando todos em um dicionário compartilhado adicionam uma palavra por dia, o dicionário ganha uma capa e cada membro, um prêmio. Com cinco pessoas ou mais, bastam quatro: todos veem a capa, e o prêmio vai para quem completou esses dias.",
   "web.rewards.teamDays": "Juntos, dias seguidos: {n} de {total}",
   "web.rewards.cover": "Capa da equipe. Dias seguidos: {n}. Um lugar novo a cada dia.",
+  "web.rewards.firstCover": "Capa da equipe. {n} dias seguidos juntos, e o lugar mudará todos os dias.",
   "web.rewards.new": "Novo prêmio: {name}",
   "web.rewards.item.fox": "Raposa",
   "web.rewards.item.owl": "Coruja",

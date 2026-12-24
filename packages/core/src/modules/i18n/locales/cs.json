@@ -1540,6 +1540,7 @@
   "web.rewards.teamIntro": "Když všichni členové společného slovníku přidávají slovo denně, slovník dostane obálku a každý člen odměnu. Je-li vás pět nebo víc, stačí čtyři: obálku vidí všichni a odměnu získá ten, kdo ty dny sám splnil.",
   "web.rewards.teamDays": "Společně, dní v řadě: {n} z {total}",
   "web.rewards.cover": "Týmová obálka. Dní v řadě: {n}. Každý den nové místo.",
+  "web.rewards.firstCover": "Týmová obálka. {n} dní v řadě společně a místo se bude měnit každý den.",
   "web.rewards.new": "Nová odměna: {name}",
   "web.rewards.item.fox": "Lišák",
   "web.rewards.item.owl": "Sova",
