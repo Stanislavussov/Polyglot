@@ -40,6 +40,7 @@ import { templateRoutes } from "./routes/template.js";
 import { translateRoutes } from "./routes/translate.js";
 import { videoRoutes } from "./routes/videos.js";
 import { voiceRoutes } from "./routes/voice.js";
+import { wordOfDayRoutes } from "./routes/word-of-day.js";
 import { wordPickerRoutes } from "./routes/word-picker.js";
 import type { WebServices } from "./services.js";
 import { inlineScriptHashes } from "./static-csp.js";
@@ -124,6 +125,7 @@ export async function buildWebApiApp(
   reviewRoutes(app, services);
   snakeRoutes(app, services);
   feedRoutes(app, services);
+  wordOfDayRoutes(app, services);
   cardAudioRoutes(app, services);
   cardExploreRoutes(app, services);
   entryExploreRoutes(app, services);

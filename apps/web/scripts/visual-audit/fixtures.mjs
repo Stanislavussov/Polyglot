@@ -302,6 +302,9 @@ export function fixtures(long, ui = "en") {
       },
       dueCount: long ? 4321 : 5,
     },
+    "GET /word-of-day": {
+      word: { id: 1, lang: long ? "kk" : "de", text: long ? "дәлелсіз айыптаудан қорғалған" : "der Regenbogen", translations: [{ lang: "ru", text: long ? W.tr : "радуга" }, { lang: "en", text: long ? W.tr2 : "rainbow" }], meaning: long ? W.sentence : "разноцветная дуга на небе после дождя", example: { target: long ? W.sentence : "Nach dem Regen sahen wir einen Regenbogen.", native: long ? W.sentence : "После дождя мы увидели радугу." }, entryId: null, audio: "ok" },
+    },
     "POST /games/snake": {
       audio: "ok",
       game: createSnakeSession({

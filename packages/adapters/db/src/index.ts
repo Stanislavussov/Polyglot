@@ -193,6 +193,7 @@ export type {
 } from "./repositories/vocabulary-dictionary.repository.js";
 export { vocabularyDictionaryRepository } from "./repositories/vocabulary-dictionary.repository.js";
 export { wordContextRepository } from "./repositories/word-context.repository.js";
+export { wordOfDayRepository } from "./repositories/word-of-day.repository.js";
 export { wordPackRepository } from "./repositories/word-pack.repository.js";
 export type { WordPickerPreset, WordPickerPresetInput } from "./repositories/word-picker-preset.repository.js";
 export { wordPickerPresetRepository } from "./repositories/word-picker-preset.repository.js";
@@ -203,7 +204,6 @@ export type {
   WordPickerRun,
 } from "./repositories/word-picker-run.repository.js";
 export { wordPickerRunRepository } from "./repositories/word-picker-run.repository.js";
-
 export { wordReviewRepository } from "./repositories/word-review.repository.js";
 export type { RetentionResult } from "./retention.js";
 export { DEFAULT_RETENTION_DAYS, PRODUCT_EVENT_RETENTION_DAYS, runTelemetryRetention } from "./retention.js";
