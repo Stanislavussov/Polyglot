@@ -249,7 +249,7 @@ Behavioral invariants, not API surface — read source for signatures.
   its own number a day in `limits`. `spentAllowance` takes the larger of the plan's number and the gift's; a gift
   without a number gets `EXTENSION_GRANT_DAILY`, never "no limit". Only routes of the extension pass `grants`.
 - A lookup names the paid feature behind each section the plan lacks (`sections[].locked`), and `audio.access`. The card
-  marks those with the gem and asks for nothing; it never decides itself what is paid or names a plan.
+  marks those quietly and asks for nothing; it never decides itself what is paid or names a plan.
 - Routes under `/api/ext/` accept only the extension's bearer token and answer any origin; every
   other route accepts only the session cookie. Never let one open the other's routes: the open CORS
   is safe only because no cookie works there.

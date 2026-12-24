@@ -13,7 +13,6 @@
     <Square v-if="recording" class="size-5" fill="currentColor" aria-hidden="true" />
     <span v-else class="relative">
       <Mic :class="['size-5', gate.gem && 'opacity-60']" aria-hidden="true" />
-      <PaidBadge v-if="gate.gem" corner class="!-bottom-1.5 !-right-1.5" />
     </span>
   </button>
 </template>
@@ -23,7 +22,6 @@ import { Mic, Square } from "lucide-vue-next";
 import { computed } from "vue";
 import { t } from "../lib/i18n";
 import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../lib/paid-features";
-import PaidBadge from "./PaidBadge.vue";
 
 const props = defineProps<PaidFeatureProps & { recording: boolean; disabled: boolean }>();
 const emit = defineEmits<PaidFeatureEmits & { start: []; stop: [] }>();

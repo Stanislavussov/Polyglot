@@ -59,11 +59,12 @@ export function icon(d: string): SVGSVGElement {
 // The website's gem: one sign for "paid" everywhere.
 const GEM = "M6 3h12l4 6-10 13L2 9ZM11 3 8 9l4 13 4-13-3-6M2 9h20";
 
-/** A paid button keeps its own look and wears the gem; what it says to a screen reader says so too. */
-function wearGem(node: HTMLElement, name: string, gate: FeatureGate): void {
+/** A paid button says so quietly: an icon alone only turns grey, a word gets a thin gem after it. */
+function markPaid(node: HTMLElement, name: string, gate: FeatureGate): void {
   if (gate.gem) {
     node.classList.add("paid");
-    node.append(el("span", { class: "gem" }, icon(GEM)));
+    node.title = msg("paidPlan");
+    if (node.textContent) node.append(el("span", { class: "gem" }, icon(GEM)));
   }
   node.setAttribute("aria-label", gate.gem ? `${name}. ${msg("paidPlan")}` : name);
 }
@@ -106,11 +107,20 @@ function failureView(error: Failure, retry: () => void, feature?: string): Child
     ];
   }
   const link = SITE_LINKS[error];
+  if (error === "errLocked" && link) {
+    // One line with a link in it, not a button: they came for a word, not for an offer.
+    const href = `${__SITE__}${link.path}${feature ? `?feature=${encodeURIComponent(feature)}` : ""}`;
+    const plans = el("a", { href, target: "_blank", rel: "noopener" }, msg(link.label));
+    return [el("p", { class: "note", role: "alert" }, `${msg(error)} `, plans)];
+  }
   const nodes: Child[] = [el("p", { class: "note", role: "alert" }, msg(error))];
   if (link) {
-    const path = error === "errLocked" && feature ? `${link.path}?feature=${encodeURIComponent(feature)}` : link.path;
     nodes.push(
-      el("a", { class: "secondary", href: `${__SITE__}${path}`, target: "_blank", rel: "noopener" }, msg(link.label)),
+      el(
+        "a",
+        { class: "secondary", href: `${__SITE__}${link.path}`, target: "_blank", rel: "noopener" },
+        msg(link.label),
+      ),
     );
   }
   if (error === "errGeneral") nodes.push(button(msg("retry"), "secondary", retry));
@@ -190,7 +200,7 @@ function speaker(lookup: Lookup, lang: string, text: string, problems: HTMLEleme
     });
   });
   node.append(speakerIcon());
-  wearGem(node, chrome.i18n.getMessage("listen", text), gate);
+  markPaid(node, chrome.i18n.getMessage("listen", text), gate);
   return [node];
 }
 
@@ -234,7 +244,7 @@ function menuView(items: MenuItem[]): HTMLElement {
       if (opening) drawn ??= draw();
       panel.replaceChildren(...(opening && drawn ? [drawn] : []));
     });
-    wearGem(node, label, gate);
+    markPaid(node, label, gate);
     node.setAttribute("aria-expanded", "false");
     return node;
   });

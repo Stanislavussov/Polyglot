@@ -216,40 +216,32 @@ a.secondary {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-/* Paid: the button's own look, dimmed, and the gem. */
-.paid > svg {
+/* Paid: quiet and grey, never coloured. A bright mark beside every word read as an advertisement. */
+.speaker.paid {
+  color: var(--ink-muted);
+}
+.speaker.paid svg {
   opacity: 0.6;
 }
 .gem {
   display: inline-grid;
-  place-items: center;
   flex: none;
-  width: 18px;
-  height: 18px;
   margin-inline-start: 8px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: #ffffff;
+  color: var(--ink-muted);
 }
 .gem svg {
-  width: 11px;
-  height: 11px;
+  width: 14px;
+  height: 14px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.5;
+  stroke-width: 2;
   stroke-linejoin: round;
 }
-.speaker .gem {
-  position: absolute;
-  inset-block-end: 5px;
-  inset-inline-end: 0;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-}
-.speaker .gem svg {
-  width: 10px;
-  height: 10px;
+.note a {
+  display: inline-block;
+  padding-block: 10px;
+  color: inherit;
+  text-underline-offset: 3px;
 }
 .detail > * + * {
   margin-top: 8px;

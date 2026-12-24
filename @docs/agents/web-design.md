@@ -249,8 +249,9 @@ a "⋯", the destructive action last. A toast confirms what gives no other sign 
 
 ## Paid features (`paid-features.ts`, `PaidBadge`, `PaidFeatureSheet`)
 
-A paid button always shows its own icon, dimmed, with the small gem (`PaidBadge`) on its corner or at the end of its
-row. Never a bare lock: it does not say what is being pressed. Pressed, it opens one sheet, `PaidFeatureSheet`, with
+A paid button always shows its own icon and stays quiet. An icon alone only turns grey; its name and tooltip say "Paid
+plan". A row or a button with words ends with a thin grey gem (`PaidBadge`). Never a filled or coloured mark: beside every
+word it read as an advertisement. Never a bare lock: it does not say what is being pressed. Pressed, it opens one sheet, `PaidFeatureSheet`, with
 the features against the plans and the pressed one first and highlighted. There a feature is one word with an info
 icon, and a tap explains it in a popover; the learner's own plan is the tinted column.
 
@@ -270,7 +271,7 @@ No component decides what is paid. Three places do, and each is data:
   `PAID_FEATURES`, a label in the locales, and its plans in the admin panel. The first two do not compile apart.
 - The gem is a hint; the server checks again. A `feature_locked` answer goes to the same sheet (`lockedFeature`).
 - What every plan has, each its own number of, is a line in `COUNTED_FEATURES` (translations, the browser extension).
-- The browser extension draws the same gem from the same `FEATURE_GATES`. It has no sheet of its own: "See plans" opens
+- The browser extension looks the same, from the same `FEATURE_GATES`. It has no sheet of its own: "See plans" opens
   `/plan/?feature=<id>`, and the site shows the sheet at that line.
 - A spent limit is not a lock: it comes back by itself, and is said beside what was pressed.
 

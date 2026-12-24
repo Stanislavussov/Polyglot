@@ -7,7 +7,7 @@
       <label class="sr-only" for="video-url">{{ t("web.learn.videos.urlLabel") }}</label>
       <input id="video-url" v-model="url" class="field" type="url" inputmode="url" :placeholder="t('web.learn.videos.urlLabel')" />
       <button type="submit" class="btn-primary shrink-0" :disabled="busy || url.trim() === ''">
-        {{ t("web.learn.videos.extract") }}<PaidBadge v-if="needsPlan('video')" class="!bg-primary-fg !text-primary" />
+        {{ t("web.learn.videos.extract") }}<PaidBadge v-if="needsPlan('video')" class="!text-primary-fg" />
       </button>
     </form>
 

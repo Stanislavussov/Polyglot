@@ -467,7 +467,7 @@ async function lockedWalk(page, shot) {
     await shot(state, false);
   };
   const plans = page.locator("[role=dialog]:has(table)");
-  await page.locator(".btn-icon:has(.lucide-gem)").first().click();
+  await page.locator(".btn-icon:has(.lucide-volume-2)").first().click();
   await plans.locator("tr[aria-current=true]:has(th .lucide-volume-2)").waitFor();
   await check("sound");
   await plans.locator("tbody button").nth(1).click();
