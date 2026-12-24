@@ -47,6 +47,7 @@ export type {
   FriendRepository,
   Friendship,
   FriendshipStatus,
+  Inviter,
 } from "./ports/friend.repository.js";
 export type { IdentityRepository } from "./ports/identity.repository.js";
 export type { CachedLanguage, LanguageCachePort } from "./ports/language-cache.port.js";
@@ -470,6 +471,8 @@ export { validateLanguageSettings } from "./modules/settings/validate-language-s
 export * from "./modules/shared-dictionaries/people.js";
 export * from "./modules/shared-dictionaries/words.js";
 export { wordOfEntry } from "./modules/shared-words/for-learner.js";
+export * from "./modules/shared-words/link.js";
+export { isWordToken, newWordToken } from "./modules/shared-words/link-token.js";
 export * from "./modules/shared-words/service.js";
 export * from "./modules/srs/index.js";
 export { saveStarterWord } from "./modules/starter-words/save-starter-word.js";

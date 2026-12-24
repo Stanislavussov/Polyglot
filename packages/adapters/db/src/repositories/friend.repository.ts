@@ -1,7 +1,7 @@
-import { type FriendRepository, type Friendship, readMonster } from "@polyglot/core";
+import { type FriendRepository, type Friendship, isWordToken, readMonster } from "@polyglot/core";
 import { and, count, desc, eq, gt, inArray, ne, or, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
-import { friendInvites, friendships, learnerProfiles, users } from "../schema.js";
+import { friendInvites, friendships, learnerProfiles, users, wordLinks } from "../schema.js";
 
 const inPair = (userId: number) => or(eq(friendships.lowUserId, userId), eq(friendships.highUserId, userId));
 
@@ -93,18 +93,32 @@ export const friendRepository: FriendRepository = {
   },
 
   async findInviter(token, now) {
+    const person = { userId: users.id, nickname: learnerProfiles.nickname, monster: learnerProfiles.monster };
+    if (isWordToken(token)) {
+      const [row] = await getDb()
+        .select({ ...person, linkId: wordLinks.id, word: wordLinks.word })
+        .from(wordLinks)
+        .innerJoin(users, and(eq(users.id, wordLinks.userId), eq(users.isActive, true)))
+        .innerJoin(learnerProfiles, eq(learnerProfiles.userId, users.id))
+        .where(and(eq(wordLinks.token, token), gt(wordLinks.expiresAt, now)))
+        .limit(1);
+      if (!row) return null;
+      const { linkId, word, monster, ...rest } = row;
+      return { ...rest, monster: readMonster(monster), wordLink: { id: linkId, word } };
+    }
     const rows = await getDb()
-      .select({ userId: users.id, nickname: learnerProfiles.nickname, monster: learnerProfiles.monster })
+      .select(person)
       .from(friendInvites)
       .innerJoin(users, and(eq(users.id, friendInvites.userId), eq(users.isActive, true)))
       .innerJoin(learnerProfiles, eq(learnerProfiles.userId, users.id))
       .where(and(eq(friendInvites.token, token), gt(friendInvites.expiresAt, now)))
       .limit(1);
     const row = rows[0];
-    return row ? { ...row, monster: readMonster(row.monster) } : null;
+    return row ? { ...row, monster: readMonster(row.monster), wordLink: null } : null;
   },
 
-  async dropInvite(userId) {
+  async dropInvites(userId) {
     await getDb().delete(friendInvites).where(eq(friendInvites.userId, userId));
+    await getDb().delete(wordLinks).where(eq(wordLinks.userId, userId));
   },
 };

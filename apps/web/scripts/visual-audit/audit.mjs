@@ -68,8 +68,9 @@ export const PAGES = {
   card: "/extension/",
   monster: "/monster/",
   friends: "/friends/",
-  invite: "/friends/?invite=audit",
+  invite: "/friends/?invite=w.audit",
   words: "/friends/words/?with=3",
+  share: "/dictionary/",
   promo: "/promo/?code=SPRING",
   promoEntry: "/promo/",
 };
@@ -411,6 +412,42 @@ async function feedWalk(page, shot) {
   return problems;
 }
 
+/** "Send to a friend" from a word: whom to pick, then the link for someone new, then the same with no friends at all. */
+async function shareWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(400);
+    states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(state, false);
+  };
+  const open = async () => {
+    // On a narrow card the button folds into the "more" menu.
+    const button = page.locator(".btn-icon:has(.lucide-send)").first();
+    if (await button.isVisible()) return button.click();
+    await page.locator(".btn-icon:has(.lucide-ellipsis)").first().click();
+    await page.locator("[role=menuitem]:has(.lucide-send)").click();
+  };
+  await open();
+  await page.locator("[role=dialog] li").first().waitFor();
+  await check("pick");
+  await page.locator("[role=dialog] .btn-secondary:has(.lucide-link-2)").click();
+  await page.locator("[role=dialog] a[href^=mailto]").waitFor();
+  await check("link");
+  await page.route("**/api/friends", (route) => route.fulfill({ json: { items: [] } }));
+  await page.keyboard.press("Escape");
+  await page.locator("[role=dialog]").waitFor({ state: "detached" });
+  await open();
+  await page.locator("[role=dialog] a[href='/friends/']").waitFor();
+  await page.locator("[role=dialog] a[href^=mailto]").waitFor();
+  await check("nobody");
+  return states;
+}
+
+/** Headless browsers have no share sheet, phones do: with it the links get one more button. */
+function withShareSheet() {
+  Navigator.prototype.share = () => Promise.resolve();
+}
+
 /** Headless browsers may lack the codec or the speaker, and real speech takes minutes: each clip ends at once. */
 function instantSpeech() {
   HTMLMediaElement.prototype.play = function () {
@@ -472,6 +509,7 @@ async function audit() {
       await context.addInitScript(watchShifts);
       await context.addInitScript(watchJumps);
       if (name === "kids") await context.addInitScript(instantSpeech);
+      if (name === "share") await context.addInitScript(withShareSheet);
       const page = await context.newPage();
       page.on("pageerror", (error) => process.stdout.write(`PAGE ERROR ${tag}: ${error.message}\n`));
       const shot = (suffix, fullPage = true) => page.screenshot({ path: path.join(OUT, `${tag}${suffix ? `_${suffix}` : ""}.png`), fullPage });
@@ -502,6 +540,10 @@ async function audit() {
         }
         if (name === "kids") entry.stage = await kidsWalk(page, shot);
         if (name === "feed") entry.feed = await feedWalk(page, shot);
+        if (name === "share") {
+          entry.share = await shareWalk(page, shot);
+          entry.contrast.push(...Object.values(entry.share).flatMap((state) => state.contrast));
+        }
         if (name === "review") {
           await page.locator("article.card .btn-primary").click();
           await shot("answer");
@@ -532,7 +574,7 @@ async function audit() {
 function summarize(report) {
   const problems = [];
   for (const entry of report) {
-    const checks = [entry, entry.card, entry.open].filter(Boolean);
+    const checks = [entry, entry.card, entry.open, ...Object.values(entry.share ?? {})].filter(Boolean);
     for (const check of checks) {
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));

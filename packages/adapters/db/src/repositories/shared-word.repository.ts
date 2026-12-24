@@ -1,7 +1,7 @@
 import type { SharedWord, SharedWordRepository } from "@polyglot/core";
-import { and, count, desc, eq, gte, isNull, lt, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, isNull, lt, or, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
-import { friendships, sharedWords, users, vocabularyEntries } from "../schema.js";
+import { friendships, sharedWords, users, vocabularyEntries, wordLinks } from "../schema.js";
 
 const columns = {
   id: sharedWords.id,
@@ -35,7 +35,14 @@ export const sharedWordRepository: SharedWordRepository = {
       const [sent] = await tx
         .select({ value: count() })
         .from(sharedWords)
-        .where(and(eq(sharedWords.senderId, senderId), gte(sharedWords.createdAt, limit.since)));
+        .where(
+          and(
+            eq(sharedWords.senderId, senderId),
+            gte(sharedWords.createdAt, limit.since),
+            // Words people took from a link were not sent one by one: a popular link must not use up the sender's day.
+            isNull(sharedWords.linkId),
+          ),
+        );
       if ((sent?.value ?? 0) >= limit.words) return null;
       const [row] = await tx
         .insert(sharedWords)
@@ -43,6 +50,42 @@ export const sharedWordRepository: SharedWordRepository = {
         .returning();
       return row ? { ...row, saved: false } : null;
     });
+  },
+
+  async keepLink(senderId, word, newToken, expiresAt, now, limit) {
+    return getDb().transaction(async (tx) => {
+      // As in `send`: one at a time, so two taps at once end with one link.
+      await tx.select({ id: users.id }).from(users).where(eq(users.id, senderId)).for("no key update");
+      const [kept] = await tx
+        .select({ id: wordLinks.id, token: wordLinks.token })
+        .from(wordLinks)
+        .where(and(eq(wordLinks.userId, senderId), eq(wordLinks.word, word), gt(wordLinks.expiresAt, now)))
+        .limit(1);
+      if (kept) {
+        await tx.update(wordLinks).set({ expiresAt }).where(eq(wordLinks.id, kept.id));
+        return kept.token;
+      }
+      const [made] = await tx
+        .select({ value: count() })
+        .from(wordLinks)
+        .where(and(eq(wordLinks.userId, senderId), gte(wordLinks.createdAt, limit.since)));
+      if ((made?.value ?? 0) >= limit.words) return null;
+      await tx.delete(wordLinks).where(and(eq(wordLinks.userId, senderId), lt(wordLinks.expiresAt, now)));
+      await tx.insert(wordLinks).values({ userId: senderId, token: newToken, word, expiresAt });
+      return newToken;
+    });
+  },
+
+  async takeFromLink(linkId, senderId, receiverId, word) {
+    const [row] = await getDb()
+      .insert(sharedWords)
+      .values({ senderId, receiverId, linkId, ...word })
+      .onConflictDoNothing({ target: [sharedWords.linkId, sharedWords.receiverId] })
+      .returning();
+    if (row) return { ...row, saved: false };
+    const [taken] = await select().where(and(eq(sharedWords.linkId, linkId), eq(sharedWords.receiverId, receiverId)));
+    if (!taken) throw new Error("The word link closed while its word was being taken");
+    return taken;
   },
 
   async find(id) {

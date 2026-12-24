@@ -1,4 +1,4 @@
-import type { FriendRepository, Friendship } from "../../ports/friend.repository.js";
+import type { FriendRepository, Friendship, Inviter } from "../../ports/friend.repository.js";
 import type { LearnerProfile } from "../../ports/learner-profile.repository.js";
 import { checkNickname } from "../learner-profile/rules.js";
 
@@ -14,7 +14,7 @@ export interface Friend extends LearnerProfile {
 }
 
 export type AskOutcome = "asked" | "friends" | "already" | "unknown" | "self" | "too_many";
-export type InviteAnswer = { status: "open" | "friends" | "own"; inviter: LearnerProfile } | { status: "expired" };
+export type InviteAnswer = { status: "open" | "friends" | "own"; inviter: Inviter } | { status: "expired" };
 
 const befriended = (requestedBy: number): Friendship => ({ requestedBy, status: "friends" });
 
@@ -94,7 +94,7 @@ export async function removeFriend(friends: FriendRepository, userId: number, ot
     return current.status === "waiting" ? null : { requestedBy: userId, status: "withdrawn" };
   });
   // Otherwise the removed person returns through the link they already have.
-  if (ended) await friends.dropInvite(userId);
+  if (ended) await friends.dropInvites(userId);
 }
 
 /** One link per learner, for any number of friends; each time they take it, it lives {@link INVITE_DAYS} more days. */
@@ -108,11 +108,10 @@ export async function openInvite(
   token: string,
   now: Date,
 ): Promise<InviteAnswer> {
-  const found = await friends.findInviter(token, now);
-  if (!found) return { status: "expired" };
-  const inviter = { nickname: found.nickname, monster: found.monster };
-  if (found.userId === userId) return { status: "own", inviter };
-  const known = (await friends.list(userId)).find((record) => record.userId === found.userId);
+  const inviter = await friends.findInviter(token, now);
+  if (!inviter) return { status: "expired" };
+  if (inviter.userId === userId) return { status: "own", inviter };
+  const known = (await friends.list(userId)).find((record) => record.userId === inviter.userId);
   return { status: known?.status === "friends" ? "friends" : "open", inviter };
 }
 
@@ -123,10 +122,9 @@ export async function acceptInvite(
   token: string,
   now: Date,
 ): Promise<InviteAnswer> {
-  const found = await friends.findInviter(token, now);
-  if (!found) return { status: "expired" };
-  const inviter = { nickname: found.nickname, monster: found.monster };
-  if (found.userId === userId) return { status: "own", inviter };
-  await friends.change(userId, found.userId, () => befriended(found.userId));
+  const inviter = await friends.findInviter(token, now);
+  if (!inviter) return { status: "expired" };
+  if (inviter.userId === userId) return { status: "own", inviter };
+  await friends.change(userId, inviter.userId, () => befriended(inviter.userId));
   return { status: "friends", inviter };
 }

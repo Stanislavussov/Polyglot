@@ -631,6 +631,13 @@
       "when": 1798100613758,
       "tag": "0089_panoramic_blue_marvel",
       "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "7",
+      "when": 1798103027502,
+      "tag": "0090_pink_juggernaut",
+      "breakpoints": true
     }
   ]
 }

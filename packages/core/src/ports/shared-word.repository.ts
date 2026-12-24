@@ -31,6 +31,20 @@ export interface SharedWordRepository {
     word: WordToShare,
     limit: { since: Date; words: number },
   ): Promise<SharedWord | null>;
+  /**
+   * The token of the sender's working link with this very word, kept until `expiresAt`; `newToken` is used only when
+   * they have none. Null when they have already made `limit.words` links since `limit.since`.
+   */
+  keepLink(
+    senderId: number,
+    word: WordToShare,
+    newToken: string,
+    expiresAt: Date,
+    now: Date,
+    limit: { since: Date; words: number },
+  ): Promise<string | null>;
+  /** The word from a link, in the receiver's history once however many times they take it. */
+  takeFromLink(linkId: number, senderId: number, receiverId: number, word: WordToShare): Promise<SharedWord>;
   find(id: number): Promise<SharedWord | null>;
   /** Both people's words, newest first, older than `beforeId` when given. */
   history(userId: number, otherId: number, beforeId: number | null, limit: number): Promise<SharedWord[]>;

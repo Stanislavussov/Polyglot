@@ -1,13 +1,15 @@
 import { randomBytes } from "node:crypto";
+import { setTimeout } from "node:timers/promises";
 import {
-  acceptInvite,
   answerFriend,
   askFriend,
   listFriends,
+  logEvent,
   openFriendCard,
-  openInvite,
+  openLink,
   removeFriend,
   shareInvite,
+  takeLink,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
@@ -20,7 +22,9 @@ const idParams = z.object({ id: z.coerce.number().int().positive().max(2_147_483
 // The answer tells whether a name exists, so nobody may ask it for a whole list of names.
 const perMinute = { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } };
 // 22 characters: the sign-in link through the bot carries the whole address, and Telegram allows 64 for it.
-const newToken = () => randomBytes(16).toString("base64url");
+export const newToken = () => randomBytes(16).toString("base64url");
+/** Waiting longer for the friend's languages is worse than the word without them: Save asks for them again. */
+const MAX_TRANSLATION_WAIT_MS = 6000;
 
 export function friendRoutes(app: FastifyInstance, services: WebServices): void {
   const friends = services.friendRepository;
@@ -69,14 +73,23 @@ export function friendRoutes(app: FastifyInstance, services: WebServices): void 
     token: await shareInvite(friends, request.learner.id, newToken(), new Date()),
   }));
 
-  for (const [action, run] of [
-    ["open", openInvite],
-    ["accept", acceptInvite],
-  ] as const) {
-    app.post(`/api/friends/invite/${action}`, perMinute, async (request, reply) => {
-      const parsed = inviteBody.safeParse(request.body);
-      if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
-      return run(friends, request.learner.id, parsed.data.token, new Date());
-    });
-  }
+  app.post("/api/friends/invite/open", perMinute, async (request, reply) => {
+    const parsed = inviteBody.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
+    return openLink(services, request.learner.id, parsed.data.token, new Date());
+  });
+
+  app.post("/api/friends/invite/accept", perMinute, async (request, reply) => {
+    const parsed = inviteBody.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
+    const { answer, taken } = await takeLink(services, request.learner.id, parsed.data.token, new Date());
+    if (taken) {
+      logEvent("shared_word.taken", { wordId: taken.wordId });
+      const translated = taken.translated.catch((error: unknown) => {
+        logEvent("shared_word.translate_failed", { wordId: taken.wordId, reason: String(error) }, "warn");
+      });
+      await Promise.race([translated, setTimeout(MAX_TRANSLATION_WAIT_MS, undefined, { ref: false })]);
+    }
+    return answer;
+  });
 }

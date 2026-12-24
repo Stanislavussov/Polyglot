@@ -262,6 +262,13 @@ module.exports = {
       to: { path: ".+" },
     },
     {
+      name: "word-link-browser-safe",
+      comment: "The login page reads a friend's link through @polyglot/core/word-link (link-token.ts): no imports.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/shared-words/link-token\\.ts$" },
+      to: { path: ".+" },
+    },
+    {
       name: "core-word-snake-allowlist",
       comment: "word-snake may import only starter-words (what it deals while the dictionary is small) among core modules",
       severity: "error",

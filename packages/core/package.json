@@ -29,6 +29,11 @@
       "types": "./dist/modules/identity/login-link.d.ts",
       "import": "./dist/modules/identity/login-link.js"
     },
+    "./word-link": {
+      "source": "./src/modules/shared-words/link-token.ts",
+      "types": "./dist/modules/shared-words/link-token.d.ts",
+      "import": "./dist/modules/shared-words/link-token.js"
+    },
     "./plan-price": {
       "source": "./src/modules/subscriptions/plan-price.ts",
       "types": "./dist/modules/subscriptions/plan-price.d.ts",
