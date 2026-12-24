@@ -252,3 +252,4 @@
 - Leaving kids mode is easier: hold the cross and a big countdown in the middle of the screen shows how long is left, no longer hidden under your finger.
 - On the website, the word on a review card now has the full width to itself: the buttons moved up beside the language, so long phrases are easier to read.
 - Built your own monster? It now lives in the logo at the top of the website and on the browser tab too.
+- “Feed the monster” no longer takes over your whole phone: you play right in the picture on the page, with the menu always at hand.
