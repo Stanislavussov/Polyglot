@@ -58,11 +58,11 @@ module.exports = {
       to: { path: "^packages/infra/" },
     },
     {
-      name: "adapters-payments-auth-only-core",
-      comment: "@polyglot/adapter-payments and adapter-auth talk to one vendor each: they import @polyglot/core, nothing else of ours",
+      name: "adapters-payments-auth-mail-only-core",
+      comment: "@polyglot/adapter-payments, adapter-auth and adapter-mail talk to one vendor each: they import @polyglot/core, nothing else of ours",
       severity: "error",
-      from: { path: "^packages/adapters/(payments|auth)/src" },
-      to: { path: ["^packages/infra/", "^packages/adapters/(?!payments/|auth/)", "^apps/"] },
+      from: { path: "^packages/adapters/(payments|auth|mail)/src" },
+      to: { path: ["^packages/infra/", "^packages/adapters/(?!payments/|auth/|mail/)", "^apps/"] },
     },
     {
       name: "no-adapter-db-importing-ai-or-notifications",

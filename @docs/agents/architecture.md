@@ -138,6 +138,16 @@ Behavioral invariants, not API surface — read source for signatures.
 - Comgate is off until `COMGATE_MERCHANT` and `COMGATE_SECRET` are set; recurring charges
   stay off until `COMGATE_RECURRING=on`, after Comgate support enables them for the shop.
 
+### Report mail — `packages/core/src/modules/issue-reports`, `packages/adapters/mail`
+
+- `withReportMail` wraps the report repository in both apps: a report from the bot or the web is saved, then mailed
+  to `support@polyglot.monster`, which WEDOS forwards to the owner's inbox. The row is the report; a failed
+  mail only logs `report_mail.failed`.
+- `createDirectMail` hands the mail straight to the domain's MX on port 25: no account, no key. WEDOS keeps the sender
+  address when it forwards, so Gmail checks the forwarder against our SPF. The TXT record on `polyglot.monster` must be
+  `v=spf1 ip4:176.102.64.115 ip4:46.28.105.4 ip6:2a02:2b88:1:4::18 ~all`: our server, then `redir.wedos.net`.
+- On in production (`REPORT_MAIL=on`, set by `deploy.yml`), off everywhere else.
+
 ### Core — `packages/core`
 
 - No AI-provider concerns in core; model selection and retry are explicit inputs.
