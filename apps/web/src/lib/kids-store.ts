@@ -28,7 +28,7 @@ export type KidsAge = (typeof KIDS_AGES)[number];
 const AGE_KEY = "polyglot.kids.age";
 
 const VOICE_KEY = "polyglot.kids.voice";
-const recorded = (code: string | null): KidsVoiceLang | undefined =>
+const recorded = (code: string | null | undefined): KidsVoiceLang | undefined =>
   KIDS_VOICE_LANGS.find((lang) => lang === code?.toLowerCase().split("-")[0]);
 
 /** Each level is a way of its own: a child who starts to read begins again, now with the words written. */
@@ -93,15 +93,18 @@ export function saveKidsAge(age: KidsAge): void {
   }
 }
 
-/** What the parent picked, or else the language of the device, or else of the site. */
-export function loadKidsVoiceLang(device: string, site: string): KidsVoiceLang {
+/**
+ * What the parent picked, or else the first recorded of the guesses, the best one first. The device is the weakest: many
+ * parents keep their phone in English, and then the child heard nothing but English.
+ */
+export function loadKidsVoiceLang(...guesses: (string | undefined)[]): KidsVoiceLang {
   let picked: string | null = null;
   try {
     picked = localStorage.getItem(VOICE_KEY);
   } catch {
-    // Blocked storage: the device decides.
+    // Blocked storage: the guesses decide.
   }
-  return recorded(picked) ?? recorded(device) ?? recorded(site) ?? "en";
+  return [picked, ...guesses].map(recorded).find(Boolean) ?? "en";
 }
 
 export function saveKidsVoiceLang(lang: KidsVoiceLang): void {

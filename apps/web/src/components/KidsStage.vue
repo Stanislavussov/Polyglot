@@ -273,6 +273,16 @@ onBeforeUnmount(() => {
   height: clamp(5rem, 20dvh, 13rem);
   flex-shrink: 0;
 }
+/* A layer of its own for all that moves, before, during and after: a tile that joins the page again when its animation
+   ends leaves scraps of its edge behind in Safari, as thin frames where a word or a picture was. */
+.tile,
+.piece,
+.monster > *,
+.go,
+.sticker,
+.prize {
+  will-change: transform;
+}
 .tile {
   background: var(--color-surface);
   border-radius: 28px;
@@ -394,9 +404,11 @@ onBeforeUnmount(() => {
 .piece.used {
   visibility: hidden;
 }
-/* Frames are shadows inside the tile, not outlines: Safari left scraps of a growing tile's outline on the screen. */
+/* The whole tile changes colour, with no frame around it: a frame looked like something left over from another picture.
+   Pale in both themes, so a picture and candy-ink stay clear on it. */
 .right {
-  box-shadow: inset 0 0 0 6px var(--color-hue-green);
+  background: color-mix(in srgb, var(--color-kids-green) 35%, white);
+  color: var(--color-candy-ink);
 }
 .other {
   opacity: 0.35;
@@ -405,7 +417,8 @@ onBeforeUnmount(() => {
   transform: scale(1.06);
 }
 .hint {
-  box-shadow: inset 0 0 0 6px var(--color-candy-yellow);
+  background: color-mix(in srgb, var(--color-candy-yellow) 45%, white);
+  color: var(--color-candy-ink);
   animation: bounce 0.8s infinite;
 }
 .sentence {
