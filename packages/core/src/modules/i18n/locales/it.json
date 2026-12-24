@@ -401,7 +401,6 @@
   "menuBtnExpressions": "Espressioni",
   "cmdDescLearn": "Allenarsi",
   "learnHubTitle": "🎓 Modalità di studio\n\nScegli come esercitarti adesso.",
-  "learnBtnTalk": "Parla ad alta voce",
   "learnBtnMistakes": "Correggi i miei errori",
   "mistakeCardPrompt": "✍️ Come si dice correttamente?",
   "mistakeCardWrong": "Errore: {fragment}",
