@@ -1,211 +1,226 @@
 <template>
-  <!-- One reward: a silly somebody, the same in both themes. Its name stands beside it. -->
+  <!-- One reward: a tough somebody who does not take himself seriously, the same in both themes. Its name stands beside it. -->
   <svg viewBox="0 0 64 64" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
-    <!-- A pale tile behind: the dark limbs and hats are lost on the dark theme without it. -->
-    <rect width="64" height="64" rx="16" class="tile" :style="{ '--tile': `var(--color-monster-${TILE[id]})` }" />
-    <g transform="translate(6.4 6.4) scale(.8)">
-    <template v-if="id === 'sock'">
-      <path d="M22 17Q6 28 4 50l9-4 4 7 8-8z" class="drop edge" />
-      <path d="M20 10h22v26q0 4 5 6l6 2c9 4 7 16-3 16H33q-13 0-13-14z" class="red edge" />
-      <path d="M20 35h22M20 42h25" class="stripe" />
-      <path d="M49 60c11 0 12-13 3-16q-6 6-3 16z" class="gold edge" />
-      <circle cx="58" cy="52" r="3.6" class="blush edge" />
-      <rect x="17.5" y="4" width="27" height="9" rx="4.5" class="white edge" />
-    </template>
-    <template v-else-if="id === 'potato'">
-      <path d="M13 38c-3-14 7-24 20-23 14 0 21 11 19 24-2 14-8 21-20 21S15 52 13 38z" class="potato edge" />
-      <path d="M20 51h.1M44 50h.1M47 44h.1M18 44h.1" class="dots" />
-      <path d="M22 12v7q10 5 21 0v-7z" class="dark" />
-      <path d="M32 3l22 8-22 8-22-8z" class="dark" />
-      <path d="M32 11l17 3v9" class="line gold-line" /><circle cx="49" cy="25" r="2.5" class="gold edge" />
-      <path d="M13 39Q4 42 6 50M52 39q8 0 7-9" class="limb" />
-    </template>
-    <template v-else-if="id === 'cactus'">
-      <path d="M25 40H14q-8 0-8-9v-7M39 40h11q8 0 8-9v-7" class="arm-edge" />
-      <path d="M25 40H14q-8 0-8-9v-7M39 40h11q8 0 8-9v-7" class="arm" />
-      <path d="M20 52V21a12 12 0 0 1 24 0v31z" class="green edge" />
-      <path d="M24 13l-3-3M40 13l3-3M20 45l-4 2M44 45l4 2M11 37l-3 4M53 37l3 4" class="line thin" />
-      <path d="M32 10q-8 0-6-5 4-2 6 1 2-3 6-1 2 5-6 5z" class="rose edge" />
-      <path d="M16 49h32l-4 12H20z" class="ginger edge" />
-      <path d="M32 58q-5-3-4-5 2-2 4 0 2-2 4 0 1 2-4 5z" class="white" />
-    </template>
-    <template v-else-if="id === 'duck'">
-      <path d="M8 38q8 3 14 0 8-5 20-2 8 2 15-5 3 28-23 29Q9 60 8 38z" class="gold edge" />
-      <circle cx="25" cy="23" r="16" class="gold edge" />
-      <path d="M22 8q-1-6 5-6-1 3 3 3" class="line thin" />
-      <path d="M8 26q-8 1-7 5 9 5 18 0 0-5-11-5z" class="ginger edge" />
-      <path d="M7 15h33l-1 5q-2 5-7 5t-7-6h-3q-1 6-7 6t-7-5z" class="dark" />
-      <path d="M13 18l-2 3M30 18l-2 3" class="shine" />
-      <path d="M23 38l5 1-1 5 3 9-5 4-4-5 3-8z" class="red edge" />
-      <path d="M38 44q9 6 15-3-2 12-10 11" class="line thin" />
-    </template>
-    <template v-else-if="id === 'avocado'">
-      <path d="M17 41L5 30M47 41L58 20M26 55l-6 6h-5M39 54l11 3 3-4" class="limb" />
-      <path d="M58 20V13M58 20l4-4" class="limb" />
-      <path d="M32 5c9 0 11 9 13 17 3 9 7 13 6 21-1 10-9 15-19 15s-18-5-19-15c-1-8 3-12 6-21 2-8 4-17 13-17z" class="green edge" />
-      <path d="M32 9c6 0 8 8 10 15 2 7 6 12 5 19-1 7-7 11-15 11s-14-4-15-11c-1-7 3-12 5-19 2-7 4-15 10-15z" class="blond" />
-      <!-- Its stone is a disco ball. -->
-      <circle cx="32" cy="43" r="8.5" class="violet edge" />
-      <path d="M24 40h16M24 46h16M32 34.500q-6 8 0 17M32 34.500q6 8 0 17" class="shine fine" />
-      <path d="M20 15q12-5 24 0" class="headband" />
-      <path d="M7 10v8M3 14h8M56 41v6M53 44h6" class="line gold-line" />
-    </template>
-    <template v-else-if="id === 'dumpling'">
-      <path d="M12 34Q3 46 5 61h54q2-15-7-27z" class="red edge" />
-      <path d="M6 58h52" class="fur" />
-      <path d="M6 44c0-14 11-25 26-25s26 11 26 25c0 9-12 13-26 13S6 53 6 44z" class="dough edge" />
-      <path d="M23 22l2 5M32 20v6M41 22l-2 5" class="line thin" />
-      <path d="M18 21L14 5l10 6 8-9 8 9 10-6-4 16q-14-5-28 0z" class="gold edge" />
-      <circle cx="32" cy="13" r="2.6" class="red" /><circle cx="22" cy="15.5" r="1.8" class="drop" /><circle cx="42" cy="15.5" r="1.8" class="drop" />
-      <path d="M32 45q-4-4-8 0-4 4-9-1 2 9 10 8 5 0 7-4 2 4 7 4 8 1 10-8-5 5-9 1-4-4-8 0z" class="chestnut" />
-    </template>
-    <template v-else-if="id === 'team_peas'">
-      <path d="M3 24Q32 74 61 24q3 38-29 38T3 24z" class="green edge" />
-      <circle cx="14" cy="33" r="9.5" class="mint edge" /><circle cx="50" cy="33" r="9.5" class="mint edge" />
-      <circle cx="32" cy="35" r="13" class="mint edge" />
-      <path d="M3 24Q10 50 32 51T61 24q3 38-29 38T3 24z" class="green edge" />
-      <path d="M61 24q-2-8 2-11" class="limb" />
-      <!-- The leader wears a cap back to front, the small ones a bandana and a mohawk. -->
-      <path d="M20 29a12.5 12.5 0 0 1 24 0q-12-5-24 0z" class="red edge" /><path d="M43 26l8-1" class="line cap" />
-      <path d="M5 29q9-6 18 0l-1-3q-8-7-16 0z" class="violet edge" />
-      <path d="M46 24l-1-7 4 4 2-6 2 6 4-3-2 7z" class="rose edge" />
-    </template>
-    <template v-else-if="id === 'team_sausages'">
-      <path d="M13 26L1 55l8-2 5 6 7-11zM51 26l12 29-8-2-5 6-7-11z" class="drop edge" />
-      <path d="M22 18L16 48h32l-6-30z" class="violet edge" />
-      <rect x="7" y="20" width="15" height="40" rx="7.5" class="rose edge" />
-      <rect x="42" y="20" width="15" height="40" rx="7.5" class="ginger edge" />
-      <rect x="23.5" y="6" width="17" height="54" rx="8.5" class="red edge" />
-      <path d="M7 27h15v7H7zM42 27h15v7H42zM23.5 15h17v8h-17z" class="dark" />
-      <path d="M32 34l6 4-6 8-6-8z" class="gold edge" />
-      <path d="M22 45l3 3M42 45l-3 3" class="limb" />
-      <path d="M28 6q4-8 8 0" class="line mustard" />
-    </template>
-    <template v-else>
-      <path d="M12 24Q2 12 0 30q0 9 9 10zM52 24Q62 12 64 30q0 9-9 10z" class="white edge" />
-      <path d="M10 25Q32 14 54 25L33 62q-1 1-2 0z" class="gold edge" />
-      <path d="M18 38v6q2 4 4 0v-3M43 41v8q-2 4-4 0" class="cheese" />
-      <circle cx="22" cy="27" r="2.5" class="red" /><circle cx="33" cy="52" r="3.5" class="red" /><circle cx="46" cy="28" r="2.5" class="red" />
-      <path d="M8 27q24-14 48 0" class="crust-edge" /><path d="M8 27q24-14 48 0" class="crust" />
-      <path d="M27 18L33 0l5 18z" class="rose edge" /><path d="M29.5 12l6-2M31 7l3.5-1" class="shine fine" />
-      <path d="M38 17q6-8 11-2" class="hair violet-line" /><path d="M43 19q7-6 11 1" class="hair drop-line" /><path d="M48 22q7-4 9 4" class="hair mint-line" />
-    </template>
+    <clipPath :id="clip"><rect width="64" height="64" rx="16" /></clipPath>
+    <g :clip-path="`url(#${clip})`">
+      <rect width="64" height="64" :style="{ fill: `var(--color-monster-${TILE[id]})` }" />
+      <!-- Comic-book rays. -->
+      <path d="M32 34L-6-10 14-10zM32 34L30-10 50-10zM32 34L74-2 74 18zM32 34L74 38 74 60zM32 34L52 74 30 74zM32 34L12 74-10 62zM32 34L-10 42-10 20z" class="rays" />
 
-    <template v-for="[x, y, r, dx, dy] in FACE[id].eyes" :key="`${x}-${y}`">
-      <circle :cx="x" :cy="y" :r="r" class="white edge" /><circle :cx="x + dx" :cy="y + dy" :r="r * 0.5" class="dark" />
-    </template>
-    <path v-for="grin in FACE[id].grins" :key="grin" :d="grin" class="dark" />
-    <path v-for="tooth in FACE[id].teeth" :key="tooth" :d="tooth" class="white" />
-    <path v-for="line in FACE[id].lines" :key="line" :d="line" class="line thin" />
+      <template v-if="id === 'ninja_cat'">
+        <path d="M58 6L10 60M6 6l48 54" class="blade-edge" /><path d="M58 6L10 60M6 6l48 54" class="blade" />
+        <path d="M58 6l-7 8M6 6l7 8" class="hilt" /><path d="M58 6l-7 8M6 6l7 8" class="grip" />
+        <path d="M53 28l10-6-2 7 3 5-11-1z" class="red edge" />
+        <path d="M12 9L24 18Q32 16 40 18L52 9Q56 26 53 40 48 58 32 58T11 40Q8 26 12 9z" class="graphite edge" />
+        <path d="M15.5 15l5 5-5 3zM48.5 15l-5 5 5 3z" class="rose" />
+        <path d="M12 34Q32 29 52 34 52 43 48 46 32 50 16 46 12 43 12 34z" class="ginger edge" />
+        <path d="M10 24Q32 18 54 24V32Q32 26 10 32z" class="red edge" />
+        <path d="M24 21.500q8-1.5 16 0v6q-8-1.5-16 0z" class="silver edge" /><path d="M29 26l3-3.5 3 3.5" class="line thin" />
+        <path d="M30.5 45h3l-1.5 2z" class="dark" />
+      </template>
+
+      <template v-else-if="id === 'boxer_crab'">
+        <path d="M14 48L4 52M15 53l-8 7M50 48l10 4M49 53l8 7" class="limb" />
+        <path d="M24 32V20M40 32V20" class="limb thick" />
+        <path d="M9 44Q9 28 32 28t23 16Q53 59 32 59T9 44z" class="ginger edge" />
+        <path d="M12 51q20 6 40 0l-2 5q-18 6-36 0z" class="gold edge" /><circle cx="32" cy="55" r="5" class="gold edge" /><path d="M32 52l1 2h2l-1.5 1.5.5 2-2-1-2 1 .5-2L29 54h2z" class="red" />
+        <path d="M12 40Q3 36 6 28M52 40q9-4 6-12" class="limb thick" />
+        <path d="M2 14Q2 4 11 4t10 9q0 3-2 5l-1 10H5l-1-6Q2 18 2 14z" class="red edge" /><path d="M5 24h13M16 18q-4-1-5-4" class="line thin white-line" />
+        <path d="M62 14Q62 4 53 4t-10 9q0 3 2 5l1 10h13l1-6q2-4 2-8z" class="red edge" /><path d="M59 24H46M48 18q4-1 5-4" class="line thin white-line" />
+        <path d="M22 39Q32 44 42 39 41 49 32 49T22 39z" class="dark" /><path d="M25 40.500l4 1v3.500h-4zM35 41.500l4-1v3h-4z" class="white" />
+        <path d="M44 34l6 5M49 33l-4 7" class="plaster" />
+      </template>
+
+      <template v-else-if="id === 'boss_shark'">
+        <path d="M14 42L-2 58l16 4zM50 42l16 16-16 4z" class="steel edge" />
+        <path d="M32 2Q51 14 53 42V68H11V42Q13 14 32 2z" class="steel edge" />
+        <path d="M15 44Q20 32 32 32t17 12V68H15z" class="white" />
+        <path d="M15 38Q32 30 49 38 47 53 32 53T15 38z" class="dark" />
+        <path d="M16 38.500Q32 31 48 38.500L45 44l-3.5-6-4 5L34 37l-2 5-2-5-3.5 6-4-5L19 44zM22 50l3-5 3.5 6.500L32 47l3.5 4.500L39 45l3 5q-10 5-20 0z" class="white" />
+        <path d="M37.5 37l4 .8-2.5 5z" class="gold" />
+        <path d="M11 20h42l-1 5q-1 6-8 6t-8-7h-8q-1 7-8 7t-8-6z" class="dark" /><path d="M19 23l-3 4M43 23l-3 4" class="shine" />
+        <path d="M14 55q18 11 36 0" class="chain-edge" /><path d="M14 55q18 11 36 0" class="chain" />
+        <path d="M25 12l3 2M39 12l-3 2" class="line thin" />
+      </template>
+
+      <template v-else-if="id === 'dj_gorilla'">
+        <path d="M4 68Q6 52 32 52T60 68z" class="graphite edge" />
+        <path d="M12 34Q10 6 32 6T52 34Q55 58 32 58T12 34z" class="graphite edge" />
+        <path d="M32 24Q40 16 46 24 49 29 45 35 51 40 48 47 43 55 32 55T16 47Q13 40 19 35 15 29 18 24 24 16 32 24z" class="tan edge" />
+        <path d="M17 26Q25 20 32 27 39 20 47 26L46 22Q38 16 32 22 26 16 18 22z" class="dark" />
+        <path d="M28 38q-2 3 1 3M36 38q2 3-1 3" class="line" />
+        <path d="M20 44Q32 49 44 44 42 53 32 53T20 44z" class="dark" /><path d="M23 45.500q9 3 18 0l-1 3q-8 3-16 0z" class="white" /><path d="M36 46.800l3-.6-.5 3-2.8.500z" class="gold" />
+        <path d="M10 32Q8 3 32 3t22 29" class="band-edge" /><path d="M10 32Q8 3 32 3t22 29" class="band" />
+        <rect x="3" y="24" width="12" height="19" rx="5" class="red edge" /><rect x="49" y="24" width="12" height="19" rx="5" class="red edge" />
+        <path d="M9 30v7M55 30v7" class="shine" />
+      </template>
+
+      <template v-else-if="id === 'gamer_trex'">
+        <path d="M2 70Q0 44 14 34L34 38Q46 50 44 70z" class="green edge" />
+        <path d="M10 28Q8 6 30 6h14Q61 7 61 20v9q0 3-4 3H38v4h17q0 8-9 8H26Q11 43 10 28z" class="green edge" />
+        <path d="M59 32l-2.5 5-2.5-5-2.5 5-2.5-5-2.5 5-2.5-5-2.5 5-2-5zM40 36l2-3.5 2 3.500zM47 36l2-3.5 2 3.500z" class="white" />
+        <path d="M38 32h20" class="line thin" /><circle cx="54" cy="15" r="1.5" class="dark" />
+        <path d="M3 44l-5-3 2 9-5 2 6 5-5 5 8 3" class="gold edge" />
+        <path d="M13 26Q8 0 30 3" class="band-edge" /><path d="M13 26Q8 0 30 3" class="band violet-line" />
+        <rect x="7" y="20" width="12" height="15" rx="5" class="violet edge" /><path d="M15 34q4 9 14 7" class="line" /><circle cx="30" cy="41" r="2.2" class="violet edge" />
+        <path d="M34 52l7 2M52 50l-3 4" class="limb" />
+        <path d="M36 52h22q5 0 5 9 0 4-4 3l-5-4H40l-5 4q-4 1-4-3 0-9 5-9z" class="silver edge" />
+        <path d="M37 57h5M39.5 54.500v5" class="line thin" /><circle cx="54" cy="55" r="1.5" class="red" /><circle cx="57" cy="58" r="1.5" class="violet" />
+      </template>
+
+      <template v-else-if="id === 'skull_king'">
+        <path d="M32 66Q4 66 5 42 6 32 12 26q0 6 4 7-3-16 8-26 0 7 5 9 0-9 7-15 0 9 6 14 3-3 3-8 8 9 6 24 3-2 3-6 8 9 6 20-3 21-28 21z" class="red edge" />
+        <path d="M32 64Q10 62 11 44q1-6 5-9 2 5 5 5-2-12 4-18 3 6 7 4 5 0 7-6 6 9 4 20 3 0 5-6 6 5 5 13-2 17-21 17z" class="gold" />
+        <path d="M13 36Q13 18 32 18t19 18q0 8-6 11v7q0 4-4 4H23q-4 0-4-4v-7Q13 44 13 36z" class="white edge" />
+        <path d="M17 33l12 4q0 7-6 7t-6-11zM47 33l-12 4q0 7 6 7t6-11z" class="dark" /><circle cx="24" cy="38.5" r="2" class="red" /><circle cx="40" cy="38.5" r="2" class="red" />
+        <path d="M32 42l-2.5 5h5z" class="dark" /><path d="M22 51.500h20M26 49v6M30 49v6M34 49v6M38 49v6" class="line thin" />
+        <path d="M36.5 51.500h-3v5h4v-5z" class="gold edge fine" />
+        <path d="M16 23L11 7l11 6 10-10 10 10 11-6-5 16q-16-6-32 0z" class="gold edge" /><circle cx="32" cy="14" r="2.6" class="red" /><circle cx="22" cy="17" r="1.8" class="drop" /><circle cx="42" cy="17" r="1.8" class="drop" />
+      </template>
+
+      <template v-else-if="id === 'team_raccoons'">
+        <g v-for="[x, y, size, role] in TRIO" :key="role" :transform="`translate(${x} ${y}) scale(${size})`">
+          <path d="M-15-12L-14-22Q-6-22-4-17H4Q6-22 14-22L15-12Q22 0 14 9 6 16 0 17-6 16-14 9-22 0-15-12z" class="grey edge" />
+          <path d="M-18 2Q-10-8 0-1 10-8 18 2 15 9 7 8L0 5-7 8Q-15 9-18 2z" class="dark" />
+          <path d="M-13-6Q-7-10-2-5M13-6Q7-10 2-5" class="brow" />
+          <path d="M-6 9Q0 3 6 9 5 15 0 16-5 15-6 9z" class="white" /><path d="M-3 8h6L0 11.500z" class="dark" />
+          <path d="M-11-1L-3 2Q-4 6-7 5.5-11 5-11-1z" class="white" /><path d="M11-1L3 2Q4 6 7 5.5 11 5 11-1z" class="white" />
+          <circle cx="-6.5" cy="2.8" r="1.7" class="dark" /><circle cx="6.5" cy="2.8" r="1.7" class="dark" />
+          <template v-if="role === 'boss'"><path d="M-15-10Q-14-24 0-24T15-10Q0-16-15-10z" class="red edge" /><path d="M-15-10Q0-16 15-10L22-7Q8-13-8-9z" class="red edge" /><path d="M-2-15v-5h2.500q2 1.500 0 3H-2" class="shine" /></template>
+          <path v-else-if="role === 'left'" d="M-13 8Q0 15 13 8L9 19 0 25-9 19z" class="violet edge" />
+          <path v-else d="M3 14l11 4" class="straw" />
+        </g>
+      </template>
+
+      <template v-else-if="id === 'team_wolves'">
+        <circle cx="32" cy="17" r="15" class="blond" /><circle cx="26" cy="12" r="2.5" class="crater" /><circle cx="38" cy="8" r="1.8" class="crater" />
+        <g v-for="[x, y, size, role] in TRIO" :key="role" :transform="`translate(${x} ${y}) scale(${size})`">
+          <path d="M-14-24L-4-13H4L14-24 17-6 22 3 16 4 17 11 10 10 0 20-10 10-17 11-16 4-22 3-17-6z" :class="[WOLF[role], 'edge']" />
+          <path d="M-12-18l5 6-6 3zM12-18l-5 6 6 3z" class="dark" />
+          <path d="M-4-2L0-9 4-2 11 5 7 10 0 18-7 10-11 5z" class="white" />
+          <path d="M-12-5L-3 0Q-5 4-8 3-12 2-12-5zM12-5L3 0Q5 4 8 3 12 2 12-5z" class="gold edge fine" /><circle cx="-7" cy="0" r="1.5" class="dark" /><circle cx="7" cy="0" r="1.5" class="dark" />
+          <path d="M-3.5 5h7L0 9z" class="dark" /><path d="M-7 10Q0 14 7 10L4 15 0 18-4 15z" class="dark" /><path d="M-5 11.300l3 1-1.5 3zM5 11.300l-3 1 1.5 3z" class="white" />
+          <path v-if="role === 'boss'" d="M7-9l4 14" class="scar" />
+          <path v-else-if="role === 'left'" d="M-15-9L15-9 14-5H-14z" class="red edge" />
+          <circle v-else cx="13" cy="-15" r="2.5" class="ring" />
+        </g>
+      </template>
+
+      <template v-else>
+        <path d="M2 40L-4 14 12 24 18 34zM62 40l6-26-16 10-6 10z" class="violet edge" />
+        <path d="M14 26Q12 46 26 66M50 26Q52 46 38 66" class="neck-edge" /><path d="M14 26Q12 46 26 66M50 26Q52 46 38 66" class="neck" />
+        <path d="M32 26V70" class="neck-edge wide" /><path d="M32 26V70" class="neck wide" /><path d="M28 48h8M28 54h8M28 60h8" class="scales" />
+        <g v-for="[x, y, size, role] in HEADS" :key="role" :transform="`translate(${x} ${y}) scale(${size})`">
+          <path v-if="role === 'boss'" d="M-6 14Q-20 24-13 40-10 36-8 35-6 42 0 46 6 42 8 35 10 36 13 40 20 24 6 14z" class="ginger edge" /><path v-if="role === 'boss'" d="M-4 15Q-11 24-7 32-5 30-4 29-3 35 0 39 3 35 4 29 5 30 7 32 11 24 4 15z" class="gold" />
+          <path d="M-9-11Q-18-14-16-25-10-19-4-14zM9-11Q18-14 16-25 10-19 4-14z" class="blond edge" />
+          <path d="M-14-4Q-14-15 0-15T14-4L11 6Q13 17 0 17T-11 6z" class="green edge" />
+          <path d="M-14-2l-7-4 3 8 5 2zM14-2l7-4-3 8-5 2z" class="green edge" />
+          <circle cx="-4" cy="7" r="1.5" class="dark" /><circle cx="4" cy="7" r="1.5" class="dark" />
+          <path d="M-9 11Q0 15 9 11" class="line" /><path d="M-7 12l1.5 4 2-3zM7 12l-1.5 4-2-3z" class="white edge fine" />
+          <path v-if="role === 'left'" d="M-13-7H13L12-3Q11 2 6.5 2T1-4H-1Q-2 2-6.5 2T-12-3z" class="dark" />
+          <template v-else>
+            <path d="M-11-7L-2-2Q-4 3-7 2-11 1-11-7zM11-7L2-2Q4 3 7 2 11 1 11-7z" class="gold edge fine" /><path d="M-6.5-3v3.500M6.5-3V.5" class="line" />
+          </template>
+          <path v-if="role === 'right'" d="M2 13v7q3 4 6 0l-1-7z" class="rose edge" />
+        </g>
+      </template>
+
+      <template v-for="[x, y, size, way] in EYES[id] ?? []" :key="x">
+        <g :transform="`translate(${x} ${y}) scale(${size * way} ${size})`">
+          <path d="M-7-5L6 0Q6 7 0 7T-7-5z" class="white edge" /><circle cx="1.5" cy="2.5" r="2.4" class="dark" />
+        </g>
+      </template>
     </g>
   </svg>
 </template>
 
 <script setup lang="ts">
 import type { RewardId } from "@polyglot/core/rewards";
-
-interface Face {
-  /** Centre, radius and where the pupil looks. */
-  eyes?: readonly (readonly [x: number, y: number, r: number, dx: number, dy: number])[];
-  /** Open mouths. */
-  grins?: readonly string[];
-  teeth?: readonly string[];
-  /** Brows, closed eyes, thin smiles. */
-  lines?: readonly string[];
-}
+import { useId } from "vue";
 
 defineProps<{ id: RewardId }>();
 
+const clip = useId();
+
 const TILE: Record<RewardId, string> = {
-  sock: "gold",
-  potato: "mint",
-  cactus: "rose",
-  duck: "drop",
-  avocado: "violet",
-  dumpling: "green",
-  team_peas: "gold",
-  team_sausages: "mint",
-  team_pizza: "violet",
+  ninja_cat: "yellow",
+  boxer_crab: "drop",
+  boss_shark: "red",
+  dj_gorilla: "mint",
+  gamer_trex: "pink",
+  skull_king: "tile",
+  team_raccoons: "ginger",
+  team_wolves: "violet",
+  team_dragon: "red",
 };
 
-const FACE: Record<RewardId, Face> = {
-  sock: {
-    eyes: [[25.5, 21, 5.5, 1.5, 1], [37, 20, 4.2, -1, 1]],
-    grins: ["M24 29q7 3 14-1-1 8-7 8t-7-7z"],
-    teeth: ["M27 30h4v3h-4z"],
-  },
-  potato: {
-    eyes: [[24, 33, 7, 1.5, 1.5], [41, 33, 7, -1.5, 1.5]],
-    lines: ["M31 32q1.5-2 3 0", "M27 47q6 5 13-1"],
-    teeth: ["M31 48.500h4v4h-4z"],
-  },
-  cactus: {
-    eyes: [[27, 25, 4.8, 0.8, -1], [37.5, 25, 4.8, -0.8, -1]],
-    grins: ["M25 33h14q0 9-7 9t-7-9z"],
-    teeth: ["M27 33h10v2.500h-10z"],
-  },
-  duck: {},
-  avocado: {
-    eyes: [[27, 23, 4.8, 0, -1.5], [37, 23, 4.8, 1.5, 0]],
-    grins: ["M28 29.500h9q-1 4.5-4.5 4.500t-4.5-4.500z"],
-  },
-  dumpling: { eyes: [[24, 37, 5, 0.5, 2], [40, 37, 5, -0.5, 2]], lines: ["M18 31l10 1", "M46 31l-10 1"] },
-  team_peas: {
-    eyes: [[28, 36, 4.5, 1, 1], [37, 36, 4.5, -1, 1], [11, 34, 2.8, 1, 0], [18, 34, 2.8, 1, 0], [47, 33, 3.4, -1, 0.5], [54, 33, 2.4, -0.8, 0.5]],
-    grins: ["M27 42h11q-1 6-5.5 6t-5.5-6z"],
-    teeth: ["M30 42h3v2.500h-3z"],
-    lines: ["M12 39q3 2 5-1", "M48 39h5"],
-  },
-  team_sausages: {
-    eyes: [[28.5, 19, 3.2, 0.6, 0], [35.5, 19, 3.2, -0.6, 0], [11.5, 30.5, 2.8, 0.8, 0], [18, 30.5, 2.8, 0.8, 0], [46.5, 30.5, 2.8, -0.8, 0], [53, 30.5, 2.8, -0.8, 0]],
-    grins: ["M27 26h10q-1 5-5 5t-5-5z", "M11 38h7q-1 4-3.5 4t-3.5-4z"],
-    lines: ["M47 40q3-3 6 0"],
-  },
-  team_pizza: {
-    eyes: [[26, 33, 5, 1.2, 1], [38, 33, 5, -1.2, 1]],
-    grins: ["M26 41h12q-1 7-6 7t-6-7z"],
-    teeth: ["M28 41h3v2.500h-3zM33 41h3v2.500h-3z"],
-  },
+/** Narrowed, angry eyes: centre, size, and 1 for the left one, -1 for the right. */
+const EYES: Partial<Record<RewardId, readonly (readonly [number, number, number, 1 | -1])[]>> = {
+  ninja_cat: [[23, 38, 0.95, 1], [41, 38, 0.95, -1]],
+  boxer_crab: [[24, 16, 0.95, 1], [40, 16, 0.95, -1]],
+  dj_gorilla: [[24, 30, 0.8, 1], [40, 30, 0.8, -1]],
+  gamer_trex: [[37, 17, 1.1, 1]],
 };
+
+type Role = "left" | "right" | "boss";
+/** Drawn in this order, the leader in front: centre, size and who it is. */
+const TRIO: readonly (readonly [number, number, number, Role])[] = [
+  [15, 29, 0.72, "left"],
+  [49, 29, 0.72, "right"],
+  [32, 43, 1, "boss"],
+];
+const HEADS: readonly (readonly [number, number, number, Role])[] = [
+  [14, 27, 0.72, "left"],
+  [50, 27, 0.72, "right"],
+  [32, 25, 0.95, "boss"],
+];
+const WOLF: Record<Role, string> = { left: "chestnut", right: "steel", boss: "graphite" };
 </script>
 
 <style scoped>
-.edge { stroke: var(--color-monster-pupil); stroke-width: 1.6; }
-.line, .limb, .shine, .stripe, .dots, .arm, .arm-edge, .headband, .fur, .cheese, .crust, .crust-edge, .hair { fill: none; }
+.rays { fill: var(--color-monster-eye); opacity: 0.16; }
+.edge { stroke: var(--color-monster-pupil); stroke-width: 1.8; }
+.edge.fine { stroke-width: 1; }
+.line, .limb, .shine, .blade, .blade-edge, .hilt, .grip, .plaster, .chain, .chain-edge, .band, .band-edge, .brow, .straw, .scar, .ring, .neck, .neck-edge, .scales { fill: none; }
 .line { stroke: var(--color-monster-pupil); stroke-width: 2.2; }
 .line.thin { stroke-width: 1.6; }
-.line.cap { stroke: var(--color-monster-red); stroke-width: 3; }
-.line.gold-line { stroke: var(--color-monster-gold); stroke-width: 2; }
-.line.mustard { stroke: var(--color-monster-yellow); }
-.limb { stroke: var(--color-monster-pupil); stroke-width: 2.4; }
-.shine { stroke: var(--color-monster-eye); stroke-width: 1.8; }
-.shine.fine { stroke-width: 1; }
-.stripe { stroke: var(--color-monster-gold); stroke-width: 3; stroke-linecap: butt; }
-.dots { stroke: var(--color-monster-chestnut); stroke-width: 2.6; }
-.arm-edge { stroke: var(--color-monster-pupil); stroke-width: 10.2; }
-.arm { stroke: var(--color-monster-green); stroke-width: 7; }
-.headband { stroke: var(--color-monster-red); stroke-width: 4; }
-.fur { stroke: var(--color-monster-eye); stroke-width: 5; }
-.cheese { stroke: var(--color-monster-gold); stroke-width: 3; }
-.crust-edge { stroke: var(--color-monster-pupil); stroke-width: 9; }
-.crust { stroke: var(--color-monster-ginger); stroke-width: 6; }
-.hair { stroke-width: 4; }
-.violet-line { stroke: var(--color-monster-violet); }
-.drop-line { stroke: var(--color-monster-drop); }
-.mint-line { stroke: var(--color-monster-mint); }
-.tile { fill: color-mix(in srgb, var(--tile) 45%, var(--color-monster-eye)); }
-.white, .dough { fill: var(--color-monster-eye); }
-.dough { fill: color-mix(in srgb, var(--color-monster-blond) 35%, var(--color-monster-eye)); }
-.potato { fill: color-mix(in srgb, var(--color-monster-ginger) 40%, var(--color-monster-blond)); }
+.line.white-line { stroke: var(--color-monster-eye); }
+.limb { stroke: var(--color-monster-pupil); stroke-width: 3; }
+.limb.thick { stroke-width: 5; }
+.shine { stroke: var(--color-monster-eye); stroke-width: 2; }
+.blade-edge { stroke: var(--color-monster-pupil); stroke-width: 6; }
+.blade { stroke: var(--color-monster-silver); stroke-width: 2.8; }
+.hilt { stroke: var(--color-monster-pupil); stroke-width: 8; }
+.grip { stroke: var(--color-monster-red); stroke-width: 4; }
+.plaster { stroke: var(--color-monster-blond); stroke-width: 3; }
+.chain-edge { stroke: var(--color-monster-pupil); stroke-width: 6; }
+.chain { stroke: var(--color-monster-gold); stroke-width: 3.6; stroke-dasharray: 0.1 4.4; }
+.band-edge { stroke: var(--color-monster-pupil); stroke-width: 7; }
+.band { stroke: var(--color-monster-gold); stroke-width: 3.6; }
+.band.violet-line { stroke: var(--color-monster-violet); }
+.brow { stroke: var(--color-monster-eye); stroke-width: 2.6; }
+.straw { stroke: var(--color-monster-blond); stroke-width: 1.8; }
+.scar { stroke: var(--color-monster-red); stroke-width: 1.8; }
+.ring { stroke: var(--color-monster-gold); stroke-width: 1.8; }
+.neck-edge { stroke: var(--color-monster-pupil); stroke-width: 13.6; }
+.neck { stroke: var(--color-monster-green); stroke-width: 10; }
+.neck-edge.wide { stroke-width: 19.6; }
+.neck.wide { stroke-width: 16; }
+.scales { stroke: var(--color-monster-blond); stroke-width: 3; }
+.crater { fill: var(--color-monster-pupil); opacity: 0.15; }
+.white { fill: var(--color-monster-eye); }
 .dark { fill: var(--color-monster-pupil); }
+.steel { fill: color-mix(in srgb, var(--color-monster-graphite) 60%, var(--color-monster-drop)); }
+.grey { fill: color-mix(in srgb, var(--color-monster-graphite) 55%, var(--color-monster-silver)); }
+.tan { fill: color-mix(in srgb, var(--color-monster-chestnut) 45%, var(--color-monster-blond)); }
+.graphite { fill: var(--color-monster-graphite); }
+.silver { fill: var(--color-monster-silver); }
 .gold { fill: var(--color-monster-gold); }
 .drop { fill: var(--color-monster-drop); }
 .red { fill: var(--color-monster-red); }
 .rose { fill: var(--color-monster-rose); }
-.blush { fill: var(--color-monster-blush); }
 .ginger { fill: var(--color-monster-ginger); }
 .green { fill: var(--color-monster-green); }
-.mint { fill: var(--color-monster-mint); }
 .violet { fill: var(--color-monster-violet); }
 .blond { fill: var(--color-monster-blond); }
 .chestnut { fill: var(--color-monster-chestnut); }

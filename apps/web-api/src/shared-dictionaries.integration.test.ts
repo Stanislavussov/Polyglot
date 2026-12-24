@@ -305,15 +305,15 @@ describe("rewards for words day after day", () => {
     expect((await rewardsOf(ann)).earned).toEqual([]);
 
     await ann.put(await ann.save("nůž", "нож"), annsId);
-    expect(await rewardsOf(ann)).toEqual({ days: 5, addedToday: true, earned: ["sock"] });
-    expect(await newRewards(ann)).toEqual(["sock"]);
+    expect(await rewardsOf(ann)).toEqual({ days: 5, addedToday: true, earned: ["ninja_cat"] });
+    expect(await newRewards(ann)).toEqual(["ninja_cat"]);
     await ann.call("POST", "/api/rewards/seen");
     expect(await newRewards(ann)).toEqual([]);
 
     const seenByBob = async () => (await bob.call<FriendCard>("GET", `/api/friends/${ann.userId}`)).body.progress;
     expect(await seenByBob()).toBeNull();
     await ann.call("PUT", "/api/profile/shows-progress", { shown: true });
-    expect(await seenByBob()).toMatchObject({ rewards: ["sock"] });
+    expect(await seenByBob()).toMatchObject({ rewards: ["ninja_cat"] });
     // Bob, who has added nothing, holds the team back.
     expect((await ann.call<object>("GET", `/api/dictionaries/${annsId}/people`)).body).toMatchObject({
       team: { days: 0 },
@@ -334,8 +334,8 @@ describe("rewards for words day after day", () => {
     const stamp = () => web.services.friendNews.stampOf(ann.userId);
     const before = stamp();
     await bob.put(await bob.save("talíř", "тарелка"), bobsId);
-    expect((await rewardsOf(ann)).earned).toEqual(["sock", "team_peas"]);
-    expect((await rewardsOf(bob)).earned.sort()).toEqual(["sock", "team_peas"]);
+    expect((await rewardsOf(ann)).earned).toEqual(["ninja_cat", "team_raccoons"]);
+    expect((await rewardsOf(bob)).earned.sort()).toEqual(["ninja_cat", "team_raccoons"]);
     // Ann's open page hears of it though she did nothing.
     expect(stamp()).not.toBe(before);
     expect(await cover(ann, annsId)).toBe(5);
@@ -360,7 +360,7 @@ describe("rewards for words day after day", () => {
       }),
     );
     const texts = web.bot.sent.filter(({ method }) => method === "sendMessage").map(({ payload }) => payload.text);
-    expect(texts).toContain("🎁 New reward: Brave sock");
-    expect((await rewardsOf(ann)).earned).toEqual(["sock"]);
+    expect(texts).toContain("🎁 New reward: Ninja cat");
+    expect((await rewardsOf(ann)).earned).toEqual(["ninja_cat"]);
   });
 });
