@@ -8,6 +8,7 @@ import {
   MonitorPlay,
   Newspaper,
   Presentation,
+  Rabbit,
   SpellCheck2,
   WandSparkles,
   Worm,
@@ -25,11 +26,12 @@ export interface LearnMode {
   lobes: number;
   /** A large tile on top of the phone's Learn sheet. */
   featured?: true;
-  /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin. */
+  /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin, the phrase run
+   *  to those who learn English, the one language it has phrases in. */
   needs?: keyof LearnFeatures;
 }
 
-export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk">;
+export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk"> & { english: boolean };
 
 export interface LearnModeGroup {
   key: "play" | "discover" | "practice" | "kids";
@@ -45,6 +47,7 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
     modes: [
       { page: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8, featured: true },
       { page: "feed", href: "/learn/feed/", icon: Candy, hue: "blue", lobes: 10 },
+      { page: "run", href: "/learn/run/", icon: Rabbit, hue: "red", lobes: 6, needs: "english" },
     ],
   },
   {

@@ -16,7 +16,7 @@ describe("quick buttons", () => {
   });
 
   it("keeps Learn lit on its page and in every mode, games included", () => {
-    for (const page of ["learn", "pick", "snake", "feed", "grammar", "mentor", "expressions", "talk"] as const) {
+    for (const page of ["learn", "pick", "snake", "feed", "run", "grammar", "mentor", "expressions", "talk"] as const) {
       expect(quickTargetFor(page)).toBe("learn");
     }
   });

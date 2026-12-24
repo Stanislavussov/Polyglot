@@ -25,6 +25,7 @@
     "postcss": "^8.5.28",
     "reka-ui": "^2.9.9",
     "tailwindcss": "^3.4.17",
+    "three": "0.160.1",
     "vue": "^3.5.17"
   },
   "devDependencies": {
@@ -39,6 +40,7 @@
     "@tesseract.js-data/rus": "^1.0.0",
     "@tesseract.js-data/spa": "^1.0.0",
     "@tesseract.js-data/ukr": "^1.0.0",
+    "@types/three": "0.160.0",
     "tesseract.js": "7.0.0"
   }
 }

@@ -158,6 +158,12 @@ Behavioral invariants, not API surface — read source for signatures.
   from another card of the entry or its `nativeMeaning`; a word with neither is not asked. A right pick of three grades only a due word (`FeedItem.due`); a miss always does.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 
+- "Run by the phrase" needs no server: its 72 English phrases (`phrases.json`, prepared by a model, with their meaning in every
+  site language) and the host's recordings (`public/run/audio`) ship with `apps/web`. All of it is in `apps/web/src/lib/phrase-run`:
+  `run.ts` holds the rules and is tested by playing whole runs, `engine.ts` draws them. `engine.ts` is imported when a run begins,
+  because it brings three.js; the service worker leaves that file out of what every visitor saves. Phrases are not the learner's
+  words, so a run grades nothing; it reports only `started` and `finished`.
+
 ### Friends — `packages/core/src/modules/friends`
 
 - `service.ts` decides who becomes a friend: a request by nickname needs the other person's yes; a personal link is that yes

@@ -5,6 +5,7 @@ export const PRACTICE_MODES = [
   "cards",
   "snake",
   "feed",
+  "run",
   "kids",
   "pick",
   "expressions",
