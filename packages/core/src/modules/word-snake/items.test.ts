@@ -141,6 +141,8 @@ describe("isPlayable", () => {
 
   it("keeps out sentences, punctuation and tiles too long to read", () => {
     expect(plays("I would like a cup of tea", b1)).toBe(false);
+    expect(plays("I like green tea", b1)).toBe(false);
+    expect(plays("break the ice", b1)).toBe(true);
     expect(plays("don't", b1)).toBe(false);
     expect(plays("well-known", b1)).toBe(false);
     expect(plays("weather forecast", snakeDifficulty("C1"))).toBe(false);

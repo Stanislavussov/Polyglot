@@ -14,10 +14,11 @@ import { getAllLangs, loadLanguageCache } from "../language-cache.js";
 import { languageRepository } from "../repositories/language.repository.js";
 import { userRepository } from "../repositories/user.repository.js";
 import { vocabularyRepository } from "../repositories/vocabulary.repository.js";
+import { wordReviewRepository } from "../repositories/word-review.repository.js";
 import { vocabularyTranslations } from "../schema.js";
 import { uniqueTelegramId } from "../test-helpers/integration/id-factory.js";
 
-const deps = { vocabularyRepository, userRepository, languageCache: { getAllLangs } };
+const deps = { vocabularyRepository, userRepository, wordReviewRepository, languageCache: { getAllLangs } };
 const NOW = new Date("2026-12-21T09:00:00Z");
 
 async function langId(code: string): Promise<number> {
@@ -70,6 +71,7 @@ const DICTIONARY: Saved[] = [
   { original: "weather", text: "погода", dueInDays: -3 },
   { original: "bottle", text: "бутылка" },
   { original: "neighbourhood", text: "район", dueInDays: -2 },
+  { original: "I like green tea", text: "я люблю зелёный чай", dueInDays: -6 },
   { original: "I would like some tea", text: "я бы выпил чаю", inputType: "sentence", dueInDays: -5 },
   { original: "blorf", text: "блорф", unverified: true, dueInDays: -4 },
 ];
@@ -95,7 +97,7 @@ describe("Snake word game (integration)", () => {
   });
 
   // @business The daily game reviews the learner's own words, oldest-due first, at the level they stated.
-  it("deals today's game from the learner's own words and phrases, due ones first", async () => {
+  it("deals today's game from the learner's own words and phrases, single words first", async () => {
     const userId = await learner("B1");
     await save(userId, DICTIONARY);
 
@@ -103,11 +105,11 @@ describe("Snake word game (integration)", () => {
 
     expect(game?.languageCode).toBe("en");
     expect(game?.level).toBe("B1");
-    expect(game?.items.slice(0, 4).map(({ answer, clue, kind }) => ({ answer, clue, kind }))).toEqual([
+    expect(ownWords(game).map(({ answer, clue, kind }) => ({ answer, clue, kind }))).toEqual([
       { answer: "weather", clue: "погода", kind: "word" },
+      { answer: "bottle", clue: "бутылка", kind: "word" },
       { answer: "give up", clue: "сдаваться", kind: "phrasal_verb" },
       { answer: "break the ice", clue: "растопить лёд", kind: "expression" },
-      { answer: "bottle", clue: "бутылка", kind: "word" },
     ]);
     expect(ownWords(game)).toHaveLength(4);
     expect(game?.items).toHaveLength(10);
@@ -117,7 +119,7 @@ describe("Snake word game (integration)", () => {
     const userId = await learner("A2");
     await save(userId, DICTIONARY);
     const beginner = await startWordSnake(deps, userId, NOW);
-    expect(ownWords(beginner).map((i) => i.answer)).toEqual(["give up", "break the ice", "bottle"]);
+    expect(ownWords(beginner).map((i) => i.answer)).toEqual(["bottle", "give up", "break the ice"]);
 
     await userRepository.setLanguageLevel(userId, "en", "C1");
     const advanced = await startWordSnake(deps, userId, NOW);

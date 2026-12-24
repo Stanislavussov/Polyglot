@@ -3,13 +3,14 @@ import { withoutNotes } from "../word-feed/options.js";
 import { seededRandom, shuffled } from "../word-snake/board.js";
 import { nativeClues } from "../word-snake/clues.js";
 import { pickSnakeItems } from "../word-snake/pick.js";
+import { playedBefore } from "../word-snake/played.js";
 import type { SnakeRequest, WordSnakeDeps } from "../word-snake/service.js";
 import { EXPLAIN_OPENER } from "./opener.js";
 import type { ExplainGame } from "./types.js";
 
 /** Describing takes a minute a word, so a game stays a short one. */
 export const EXPLAIN_ITEMS_PER_GAME = 5;
-const CANDIDATE_ROWS = 60;
+const CANDIDATE_ROWS = 200;
 const MAX_WORDS = 3;
 const MAX_LETTERS = 30;
 
@@ -29,22 +30,24 @@ export async function startWordExplain(
   { seen = [], seenStarters = [], language }: SnakeRequest = {},
 ): Promise<ExplainGame | null> {
   const rows = CANDIDATE_ROWS + seen.length;
-  const [settings, levels, due, ahead] = await Promise.all([
+  const [settings, levels, due, ahead, played] = await Promise.all([
     deps.userRepository.getSettings(userId),
     deps.userRepository.getLanguageLevels(userId),
     deps.vocabularyRepository.findDueForSrs(userId, now, rows),
     deps.vocabularyRepository.findAheadForSrs(userId, now, rows),
+    playedBefore(deps.wordReviewRepository, userId),
   ]);
   const codes = new Map(deps.languageCache.getAllLangs().map((l) => [l.id, l.code]));
   const nativeLang = settings?.nativeLang;
-  const played = new Set(seenStarters);
   const rng = seededRandom(`${userId}:${now.toISOString().slice(0, 10)}:explain`);
   const picked = pickSnakeItems(
     {
       due,
       ahead,
       nativeLang,
+      played,
       seen,
+      seenStarters,
       language,
       learningLangs: (settings?.learningLangs ?? levels.map((l) => l.languageCode)).filter((c) => c !== nativeLang),
       levels,
@@ -53,7 +56,7 @@ export async function startWordExplain(
       startersFor: (code, level) => {
         // "Good morning" or "because" is a word to use, not one to describe.
         const words = starterWords(level, code, nativeLang ?? "").filter((w) => w.kind === "word" && w.pos !== "other");
-        return shuffled(words, rng).sort((a, b) => Number(played.has(a.id)) - Number(played.has(b.id)));
+        return shuffled(words, rng);
       },
     },
     EXPLAIN_ITEMS_PER_GAME,

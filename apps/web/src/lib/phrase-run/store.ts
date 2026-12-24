@@ -14,6 +14,8 @@ export interface RunSettings {
   trainTips: number;
   /** Runs begun: each starts further along the way, so the views change. */
   runs: number;
+  /** Phrases finished in earlier runs, the longest ago first. */
+  met: readonly string[];
 }
 
 const KEY = "polyglot.run";
@@ -27,6 +29,7 @@ const FIRST: RunSettings = {
   taught: false,
   trainTips: TRAIN_TIPS,
   runs: 0,
+  met: [],
 };
 
 export function loadRun(): RunSettings {

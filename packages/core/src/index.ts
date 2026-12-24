@@ -612,7 +612,12 @@ export type {
   ShownDailyWord,
   WordOfDayRepository,
 } from "./ports/word-of-day.repository.js";
-export type { AnswerDetails, AnsweredWord, WordReviewRepository } from "./ports/word-review.repository.js";
+export type {
+  AnswerDetails,
+  AnsweredWord,
+  PlayedGameWord,
+  WordReviewRepository,
+} from "./ports/word-review.repository.js";
 export {
   type AICircuitEvent,
   type AICircuitObserver,
