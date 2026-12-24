@@ -72,7 +72,7 @@
             </DialogClose>
           </div>
           <!-- The dock's pages too: new learners looked for them here (owner, 2026-12-24). -->
-          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" @close="drawerOpen = false" /></div>
+          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" /></div>
           <UserMenu :active="page === 'extension' || page === 'promo'" @navigate="navigate" @close="drawerOpen = false" />
         </DialogContent>
       </DialogPortal>
