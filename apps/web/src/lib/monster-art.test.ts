@@ -1,6 +1,6 @@
 import { DEFAULT_MONSTER, MONSTER_PART_NAMES, MONSTER_PARTS, type Monster } from "@polyglot/core/learner-profile";
 import { describe, expect, it } from "vitest";
-import { drawMonster, type MonsterFace } from "./monster-art";
+import { drawMonster, drawMonsterBack, type MonsterFace, monsterEars } from "./monster-art";
 
 const FACES: MonsterFace[] = ["calm", "think", "smile", "happy", "open", "yuck", "sleep"];
 const BROKEN = /NaN|undefined|null|\[object/;
@@ -34,5 +34,30 @@ describe("a drawn monster", () => {
     const fanged: Monster = { ...DEFAULT_MONSTER, mouth: "fang" };
     expect(drawMonster(fanged, "happy")).not.toBe(drawMonster({ ...fanged, mouth: "smile" }, "happy"));
     expect(drawMonster(fanged, "smile")).toBe(drawMonster(fanged, "calm"));
+  });
+});
+
+describe("a monster from behind", () => {
+  it("shows its hair and body but no face", () => {
+    const monster: Monster = { ...DEFAULT_MONSTER, hair: "long", glasses: "round", mouth: "smile" };
+    const back = drawMonsterBack(monster);
+    expect(back).not.toMatch(BROKEN);
+    expect(back).not.toContain('class="eyes"');
+    expect(drawMonsterBack({ ...monster, hair: "none" })).not.toBe(back);
+    expect(drawMonsterBack({ ...monster, body: "cube" })).not.toBe(back);
+  });
+
+  it("hands out the ears one by one and leaves them off the picture, except a crest, which is one piece", () => {
+    for (const ears of MONSTER_PARTS.ears) {
+      const monster: Monster = { ...DEFAULT_MONSTER, ears };
+      const pair = monsterEars(monster);
+      expect(pair === null).toBe(ears === "crest");
+      if (!pair) expect(drawMonster(monster, "calm", { ears: false })).toBe(drawMonster(monster));
+      for (const ear of pair ?? []) {
+        expect(drawMonster(monster)).toContain(ear);
+        expect(drawMonster(monster, "calm", { ears: false })).not.toContain(ear);
+        expect(drawMonsterBack(monster)).not.toContain(ear);
+      }
+    }
   });
 });

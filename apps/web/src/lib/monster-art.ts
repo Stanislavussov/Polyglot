@@ -317,10 +317,35 @@ export function monsterColor(monster: Monster): string {
   return COLOR[monster.color];
 }
 
-/** The monster as SVG in a 64-unit box, from fixed shapes only: nothing a learner typed ever gets in here. */
-export function drawMonster(monster: Monster, face: MonsterFace = "calm"): string {
+const paintHair = (monster: Monster, shape?: string): string =>
+  shape ? `<g fill="${HAIR_COLOR[monster.hairColor]}">${shape}</g>` : "";
+
+/** The ears one by one, for a picture that moves them itself; null for a crest, which is one piece. */
+export function monsterEars(monster: Monster): readonly [left: string, right: string] | null {
+  const pair = /^<g class="ear ear-left">(.*)<\/g><g class="ear ear-right">(.*)<\/g>$/.exec(EARS[monster.ears]);
+  return pair?.[1] && pair[2] ? [pair[1], pair[2]] : null;
+}
+
+/** The monster from behind: no face, and the hair covers the back of the head. Ears that move are left out. */
+export function drawMonsterBack(monster: Monster): string {
   const { front, back } = HAIR[monster.hair];
-  const hair = (shape?: string) => (shape ? `<g fill="${HAIR_COLOR[monster.hairColor]}">${shape}</g>` : "");
+  const [lobeX, lobeY] = LOBE[monster.ears];
+  const earring = EARRINGS[monster.earrings];
+  const shapes = [
+    monsterEars(monster) ? "" : EARS[monster.ears],
+    BODY[monster.body],
+    paintHair(monster, front),
+    paintHair(monster, back),
+    earring ? earring(lobeX, lobeY) + earring(64 - lobeX, lobeY) : "",
+  ].join("");
+  // Mirrored, or a single earring would change ears when the monster turns round.
+  return `<g transform="translate(64 0) scale(-1 1)">${shapes}</g>`;
+}
+
+/** The monster as SVG in a 64-unit box, from fixed shapes only: nothing a learner typed ever gets in here. */
+export function drawMonster(monster: Monster, face: MonsterFace = "calm", { ears = true } = {}): string {
+  const { front, back } = HAIR[monster.hair];
+  const hair = (shape?: string) => paintHair(monster, shape);
   const { brows, lenses } = EYES[monster.eyes];
   const [lobeX, lobeY] = LOBE[monster.ears];
   // A nose needs room above the mouth.
@@ -332,7 +357,7 @@ export function drawMonster(monster: Monster, face: MonsterFace = "calm"): strin
   const earring = EARRINGS[monster.earrings];
   return [
     hair(back),
-    EARS[monster.ears],
+    ears || !monsterEars(monster) ? EARS[monster.ears] : "",
     BODY[monster.body],
     MARK[monster.mark],
     hair(front),

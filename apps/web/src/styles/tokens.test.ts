@@ -7,6 +7,9 @@ const SRC_DIR = fileURLToPath(new URL("..", import.meta.url));
 const TOKENS_PATH = join(SRC_DIR, "styles/tokens.css");
 const SCANNED_EXTENSIONS = /\.(vue|astro|ts|css)$/;
 // 3, 4, 6 and 8 digit forms; the boundary keeps words such as "#content" out.
+// The scenery of the phrase run: paint of 3D shapes, the same in both themes, which a stylesheet cannot reach. Its texts
+// and buttons lie outside this folder and take their colours from the tokens like everything else.
+const SCENERY = /^lib\/phrase-run\/(?:scenery\/|engine\.ts$)/;
 const HEX_COLOR = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b/;
 
 type TokenMap = Record<string, string>;
@@ -67,11 +70,12 @@ describe("theme tokens", () => {
     }
   });
 
-  it("keeps hex colour literals out of every file except tokens.css", () => {
+  it("keeps hex colour literals out of every file except tokens.css and the painted 3D scenery", () => {
     const offenders = sourceFiles(SRC_DIR)
       .filter((path) => path !== TOKENS_PATH)
       .filter((path) => HEX_COLOR.test(readFileSync(path, "utf8")))
-      .map((path) => relative(SRC_DIR, path));
+      .map((path) => relative(SRC_DIR, path))
+      .filter((path) => !SCENERY.test(path));
     expect(offenders).toEqual([]);
   });
 

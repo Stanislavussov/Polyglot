@@ -6,6 +6,7 @@ export const PRACTICE_MODES = [
   "snake",
   "feed",
   "explain",
+  "run",
   "kids",
   "pick",
   "expressions",

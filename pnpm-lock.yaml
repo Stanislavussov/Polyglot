@@ -53,16 +53,16 @@ importers:
     dependencies:
       '@astrojs/node':
         specifier: ^11.1.6
-        version: 11.1.6(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))
+        version: 11.1.6(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))
       '@astrojs/vue':
         specifier: ^7.0.3
-        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
+        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
       '@polyglot/admin-contracts':
         specifier: workspace:*
         version: link:../../packages/admin-contracts
       astro:
         specifier: ^7.3.5
-        version: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
+        version: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
       autoprefixer:
         specifier: ^10.6.1
         version: 10.6.1(postcss@8.5.28)
@@ -286,13 +286,13 @@ importers:
     dependencies:
       '@astrojs/vue':
         specifier: ^7.0.3
-        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
+        version: 7.0.3(@types/node@25.5.0)(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))(esbuild@0.28.2)(jiti@1.21.7)(tsx@4.21.0)(vue@3.5.35(typescript@5.9.3))(yaml@2.9.1)
       '@polyglot/core':
         specifier: workspace:*
         version: link:../../packages/core
       astro:
         specifier: ^7.3.5
-        version: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
+        version: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
       autoprefixer:
         specifier: ^10.6.1
         version: 10.6.1(postcss@8.5.28)
@@ -311,6 +311,9 @@ importers:
       tailwindcss:
         specifier: ^3.4.17
         version: 3.4.19(tsx@4.21.0)(yaml@2.9.1)
+      three:
+        specifier: 0.160.1
+        version: 0.160.1
       vue:
         specifier: ^3.5.17
         version: 3.5.35(typescript@5.9.3)
@@ -348,6 +351,9 @@ importers:
       '@tesseract.js-data/ukr':
         specifier: ^1.0.0
         version: 1.0.0
+      '@types/three':
+        specifier: 0.160.0
+        version: 0.160.0
       tesseract.js:
         specifier: 7.0.0
         version: 7.0.0
@@ -2395,6 +2401,12 @@ packages:
   '@types/node@25.5.0':
     resolution: {integrity: sha512-jp2P3tQMSxWugkCUKLRPVUpGaL5MVFwF8RDuSRztfwgN1wmqJeMSbKlnEtQqU8UrhTmzEmZdu2I6v2dpp7XIxw==}
 
+  '@types/stats.js@0.17.4':
+    resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
+
+  '@types/three@0.160.0':
+    resolution: {integrity: sha512-jWlbUBovicUKaOYxzgkLlhkiEQJkhCVvg4W2IYD2trqD2om3VK4DGLpHH5zQHNr7RweZK/5re/4IVhbhvxbV9w==}
+
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
 
@@ -2403,6 +2415,9 @@ packages:
 
   '@types/web-push@3.6.4':
     resolution: {integrity: sha512-GnJmSr40H3RAnj0s34FNTcJi1hmWFV5KXugE0mYWnYhgTAHLJ/dJKAwDmvPJYMke0RplY2XE9LnM4hqSqKIjhQ==}
+
+  '@types/webxr@0.5.24':
+    resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
 
   '@ungap/structured-clone@1.3.1':
     resolution: {integrity: sha512-mUFwbeTqrVgDQxFveS+df2yfap6iuP20NAKAsBt5jDEoOTDew+zwLAOilHCeQJOVSvmgCX4ogqIrA0mnyr08yQ==}
@@ -3285,6 +3300,9 @@ packages:
       picomatch:
         optional: true
 
+  fflate@0.6.11:
+    resolution: {integrity: sha512-3JyEFWGjFn7zHmoa9+zG1BmW7X2okcmAB+0Cnu9UFbVs/jCBnl2A8o065ZlXiw145K3eBM3uLuzrYXC0RK7eDg==}
+
   fill-range@7.1.1:
     resolution: {integrity: sha512-YsGpe3WHLK8ZYi4tWDg2Jy3ebRz2rXowDxnld4bkQB00cc/1Zw9AWnC0i9ztDJitivtQvaI9KaLyKrc+hBW0yg==}
     engines: {node: '>=8'}
@@ -3740,6 +3758,9 @@ packages:
   merge2@1.4.1:
     resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
     engines: {node: '>= 8'}
+
+  meshoptimizer@0.18.1:
+    resolution: {integrity: sha512-ZhoIoL7TNV4s5B6+rx5mC//fw8/POGyNxS/DZyCJeiZ12ScLfVwRE/GfsxwiTkMYYD5DmK2/JXnEVXqL4rF+Sw==}
 
   micromark-util-character@2.1.1:
     resolution: {integrity: sha512-wv8tdUTJ3thSFFFJKtpYKOYiGP2+v96Hvk4Tu8KpCAsTMs6yi+nVmGh1syvSCsaxz45J6Jbw+9DD6g97+NV67Q==}
@@ -4381,6 +4402,9 @@ packages:
     resolution: {integrity: sha512-4iMVL6HAINXWf1ZKZjIPcz5wYaOdPhtO8ATvZ+Xqp3BTdaqtAwQkNmKORqcIo5YkQqGXq5cwfswDwMqqQNrpJA==}
     engines: {node: '>=20'}
 
+  three@0.160.1:
+    resolution: {integrity: sha512-Bgl2wPJypDOZ1stAxwfWAcJ0WQf7QzlptsxkjYiURPz+n5k4RBDLsq+6f9Y75TYxn6aHLcWz+JNmwTOXWrQTBQ==}
+
   tiny-inflate@1.0.3:
     resolution: {integrity: sha512-pkY1fj1cKHb2seWDy0B16HeWyczlJA9/WW3u3c4z/NiWDsO3DOU5D7nhTLE9CF0yXv/QZFY7sEJmj24dK+Rrqw==}
 
@@ -4955,10 +4979,10 @@ snapshots:
       github-slugger: 2.0.0
       satteri: 0.10.5
 
-  '@astrojs/node@11.1.6(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1))':
+  '@astrojs/node@11.1.6(astro@7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))':
     dependencies:
       '@astrojs/internal-helpers': 0.11.0
-      astro: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@1.21.7)(tsx@4.21.0)(yaml@2.9.1)
+      astro: 7.3.5(@types/node@25.5.0)(idb-keyval@6.3.0)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1)
       send: 1.2.1
       server-destroy: 1.0.1
     transitivePeerDependencies:
@@ -6339,6 +6363,15 @@ snapshots:
     dependencies:
       undici-types: 7.18.2
 
+  '@types/stats.js@0.17.4': {}
+
+  '@types/three@0.160.0':
+    dependencies:
+      '@types/stats.js': 0.17.4
+      '@types/webxr': 0.5.24
+      fflate: 0.6.11
+      meshoptimizer: 0.18.1
+
   '@types/unist@3.0.3': {}
 
   '@types/web-bluetooth@0.0.21': {}
@@ -6346,6 +6379,8 @@ snapshots:
   '@types/web-push@3.6.4':
     dependencies:
       '@types/node': 25.5.0
+
+  '@types/webxr@0.5.24': {}
 
   '@ungap/structured-clone@1.3.1': {}
 
@@ -7456,6 +7491,8 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
+  fflate@0.6.11: {}
+
   fill-range@7.1.1:
     dependencies:
       to-regex-range: 5.0.1
@@ -7897,6 +7934,8 @@ snapshots:
   mdn-data@2.27.1: {}
 
   merge2@1.4.1: {}
+
+  meshoptimizer@0.18.1: {}
 
   micromark-util-character@2.1.1:
     dependencies:
@@ -8635,6 +8674,8 @@ snapshots:
   thread-stream@4.0.0:
     dependencies:
       real-require: 0.2.0
+
+  three@0.160.1: {}
 
   tiny-inflate@1.0.3: {}
 

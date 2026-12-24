@@ -20,12 +20,16 @@ interface Build {
   precache: string[];
 }
 
+/** The phrase run with three.js in it: half a megabyte for one game. The worker keeps it once the game is opened. */
+const ON_USE = /^_astro\/engine\./;
+
 /** URLs the worker saves on install, from paths relative to the build output. */
 export function precacheEntries(files: string[]): string[] {
   const urls = files.flatMap((file) => {
     if (file === "index.html") return ["/"];
     if (file.endsWith("/index.html")) return [`/${file.slice(0, -"index.html".length)}`];
     // Flag SVGs are most of the output's weight; a learner sees only a handful of them.
+    if (ON_USE.test(file)) return [];
     if (file.startsWith("_astro/") && /\.(js|css)$/.test(file)) return [`/${file}`];
     return STATIC_FILES.has(file) ? [`/${file}`] : [];
   });

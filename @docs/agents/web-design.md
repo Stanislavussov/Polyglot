@@ -140,7 +140,7 @@ Every new or changed screen works on all of them; "it fits on my phone" is not a
   BROWSER=webkit VIEWS=all PAGES=<page> pnpm --filter @polyglot/web visual
   ```
 
-  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`) and "Feed the monster" (`feedWalk`) have.
+  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`), "Feed the monster" (`feedWalk`) and "Run by the phrase" (`runWalk`) have.
   WebKit on a computer is close to an iPhone, not equal: sound, the keyboard and the notch need a real device, and
   the reply says so when none was used.
 
@@ -318,7 +318,7 @@ The phone drawer holds only what the dock lacks — Progress, Plan, Settings —
 second copy of a tab. Desktop shows neither the panel nor the tabs. Every tab and menu item has
 its own icon: two places never share one.
 
-## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`)
+## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`)
 
 Games live in the Learn hub's "Play" group. They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
@@ -343,6 +343,12 @@ Every other game shares `GameLanguage` (the language badge opens the choice), `G
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
 line) and `ComposerCard`, whose placeholder is a way to begin; the owner asked to keep it this simple. So voice and typing work as everywhere else.
+"Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
+(`lib/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the
+tokens. The monster there is the learner's own drawing, cut out flat: the owner turned down a rounded one (2026-12-24). Cities on
+the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
+the flag for the language of the answer. One press is a short jump, two reach the roof of a train; the first run teaches each
+movement while time waits. The mode shows only to those who learn English, the one language it has phrases in.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## The monster

@@ -22,6 +22,7 @@ describe("quick buttons", () => {
       "snake",
       "feed",
       "explain",
+      "run",
       "grammar",
       "mentor",
       "expressions",

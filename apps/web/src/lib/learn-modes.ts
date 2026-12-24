@@ -9,6 +9,7 @@ import {
   MonitorPlay,
   Newspaper,
   Presentation,
+  Rabbit,
   Speech,
   SpellCheck2,
   WandSparkles,
@@ -25,13 +26,14 @@ export interface LearnMode {
   hue: Hue;
   /** Scallops of the icon's shape: a different outline per mode, so tiles differ by more than colour. */
   lobes: number;
-  /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin. */
+  /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin, the phrase run
+   *  to those who learn English, the one language it has phrases in. */
   needs?: keyof LearnFeatures;
   /** Sold with a plan: without it the entry stays, wears the gem and opens the plans. Videos have none here: Free can try one. */
   feature?: PaidFeatureId;
 }
 
-export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk">;
+export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk"> & { english: boolean };
 
 export interface LearnModeGroup {
   key: "play" | "discover" | "practice" | "kids";
@@ -48,6 +50,7 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
       { page: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8 },
       { page: "feed", href: "/learn/feed/", icon: Candy, hue: "blue", lobes: 10 },
       { page: "explain", href: "/learn/explain/", icon: Speech, hue: "yellow", lobes: 7 },
+      { page: "run", href: "/learn/run/", icon: Rabbit, hue: "red", lobes: 6, needs: "english" },
     ],
   },
   {

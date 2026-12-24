@@ -215,6 +215,7 @@ import FriendWordsView from "./FriendWordsView.vue";
 import ExplainView from "./ExplainView.vue";
 import FeedView from "./FeedView.vue";
 import KidsView from "./KidsView.vue";
+import RunView from "./RunView.vue";
 import SnakeView from "./SnakeView.vue";
 import WordAskView from "./WordAskView.vue";
 import WordPickerView from "./WordPickerView.vue";
@@ -246,6 +247,7 @@ const views = {
   snake: SnakeView,
   feed: FeedView,
   explain: ExplainView,
+  run: RunView,
   kids: KidsView,
   ask: WordAskView,
   extension: ConnectExtensionView,
@@ -276,6 +278,7 @@ const PAGE_PATH: Record<PageName, string> = {
   snake: "/learn/snake/",
   feed: "/learn/feed/",
   explain: "/learn/explain/",
+  run: "/learn/run/",
   kids: "/learn/kids/",
   ask: "/dictionary/ask/",
   extension: "/extension/",
@@ -306,6 +309,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   snake: "web.snake.title",
   feed: "web.feed.title",
   explain: "web.explain.title",
+  run: "web.run.title",
   kids: "web.kids.title",
   ask: "web.nav.dictionary",
   extension: "web.extension.title",
