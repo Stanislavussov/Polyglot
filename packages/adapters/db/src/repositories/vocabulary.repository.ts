@@ -680,7 +680,12 @@ export const vocabularyRepository = {
       .from(vocabularyTranslations)
       .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
       .where(dueForSrsFilter(userId, now, dictionaryId))
-      .orderBy(asc(vocabularyTranslations.srsDueDate), asc(vocabularyTranslations.createdAt))
+      // Languages saved together share both times: without the id Postgres returns them in any order.
+      .orderBy(
+        asc(vocabularyTranslations.srsDueDate),
+        asc(vocabularyTranslations.createdAt),
+        asc(vocabularyTranslations.id),
+      )
       .limit(limit);
 
     return rows;
@@ -703,6 +708,7 @@ export const vocabularyRepository = {
         asc(vocabularyTranslations.srsEaseFactor),
         asc(vocabularyTranslations.srsDueDate),
         asc(vocabularyTranslations.createdAt),
+        asc(vocabularyTranslations.id),
       )
       .limit(limit);
 
@@ -788,7 +794,11 @@ export const vocabularyRepository = {
       .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
       .where(and(reviewableTranslationsOf(userId), eq(vocabularyTranslations.entryId, entryId)))
       // NULL (never reviewed) is due, so it must lead — plain ASC would sort it after a future date.
-      .orderBy(sql`${vocabularyTranslations.srsDueDate} asc nulls first`, asc(vocabularyTranslations.createdAt))
+      .orderBy(
+        sql`${vocabularyTranslations.srsDueDate} asc nulls first`,
+        asc(vocabularyTranslations.createdAt),
+        asc(vocabularyTranslations.id),
+      )
       .limit(1);
     return card ?? null;
   },
