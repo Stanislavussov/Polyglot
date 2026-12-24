@@ -12,10 +12,13 @@
  *    for that range, a short clip yields too few phrases, and longer ones get slow and
  *    costly. Unknown durations are dropped too, along with duplicates, and the list is capped.
  * 5. An unknown creator or a language without creators returns null without searching.
+ * 6. A creator's picture comes from a channel of their very name, else from one that shares
+ *    the name and has at least two of the found videos; otherwise there is none.
  */
 import { describe, expect, it, vi } from "vitest";
 import type { FoundVideo, VideoSearchPort } from "../../../ports/video-search.port.js";
 import {
+  creatorAvatar,
   findVideos,
   getVideoCreatorGroups,
   getVideoCreatorLanguages,
@@ -109,5 +112,28 @@ describe("video creators — findVideos", () => {
     expect(await findVideos(search, "kk", { query: "тамақ" })).toBeNull();
     expect(await findVideos(search, "en", { query: "   " })).toBeNull();
     expect(search.search).not.toHaveBeenCalled();
+  });
+});
+
+describe("creatorAvatar", () => {
+  const by = (channel: string, id: string) => ({
+    ...video(id, 3600, channel),
+    channelAvatarUrl: `https://a/${channel}`,
+  });
+
+  it("takes the channel of that very name over a namesake with more videos", () => {
+    const videos = [by("Ludwig Museum", "a"), by("Ludwig Museum", "b"), by("ludwig", "c")];
+    expect(creatorAvatar("en", "ludwig", videos)).toBe("https://a/ludwig");
+  });
+
+  it("takes a channel that shares the name when it has several of the videos", () => {
+    expect(creatorAvatar("ru", "редакция-пивоваров", [by("Редакция", "a"), by("Редакция", "b")])).toBe(
+      "https://a/Редакция",
+    );
+  });
+
+  it("has none when only a stranger or a single namesake turned up", () => {
+    expect(creatorAvatar("en", "ludwig", [by("Ludwig Museum", "a"), by("Clips", "b")])).toBeNull();
+    expect(creatorAvatar("en", "nobody", [by("nobody", "a")])).toBeNull();
   });
 });

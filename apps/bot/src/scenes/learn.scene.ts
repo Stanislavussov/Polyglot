@@ -75,21 +75,16 @@ export const LEARN_BACK_CALLBACK = "menu:root";
  */
 export const LEARN_CALLBACK_PATTERN = /^lrn:/;
 
-/** What the hub shows beyond the modes every learner has. */
-export interface LearnHubAccess {
-  readonly features: ReadonlySet<FeatureKey>;
-  /** The web call screen; null when the learner lacks the feature or the bot knows no web origin. */
-  readonly talkUrl: string | null;
-}
+const NO_FEATURES: ReadonlySet<FeatureKey> = new Set();
 
-const BASIC_HUB: LearnHubAccess = { features: new Set(), talkUrl: null };
-
-export function buildLearnKeyboard(lang: SupportedLang, access: LearnHubAccess = BASIC_HUB): InlineKeyboard {
+/** `features`: what the hub shows beyond the modes every learner has. */
+export function buildLearnKeyboard(
+  lang: SupportedLang,
+  features: ReadonlySet<FeatureKey> = NO_FEATURES,
+): InlineKeyboard {
   const kb = new InlineKeyboard();
-  // A voice call needs a microphone stream the Bot API does not have, so it opens on the web.
-  if (access.talkUrl) kb.url(`🎙 ${t("learnBtnTalk", lang)}`, access.talkUrl).row();
   for (const mode of LEARN_MODES) {
-    if (mode.feature && !access.features.has(mode.feature)) continue;
+    if (mode.feature && !features.has(mode.feature)) continue;
     kb.text(`${mode.icon} ${t(mode.labelKey, lang)}`, mode.callback).row();
   }
   kb.text(`⬅️ ${t("back", lang)}`, LEARN_BACK_CALLBACK).row();
@@ -101,13 +96,9 @@ async function hasFeature(ctx: BotContext, feature: FeatureKey): Promise<boolean
   return (await access.checkFeatureAccess(ctx.user, feature)).hasAccess;
 }
 
-export async function resolveLearnHubAccess(ctx: BotContext): Promise<LearnHubAccess> {
-  if (!(await hasFeature(ctx, FEATURE_KEYS.liveConversation))) return BASIC_HUB;
-  return {
-    features: new Set([FEATURE_KEYS.liveConversation]),
-    talkUrl:
-      ctx.webAppOrigin && (await hasFeature(ctx, FEATURE_KEYS.liveTalk)) ? `${ctx.webAppOrigin}/learn/talk/` : null,
-  };
+export async function resolveLearnHubFeatures(ctx: BotContext): Promise<ReadonlySet<FeatureKey>> {
+  const allowed = await hasFeature(ctx, FEATURE_KEYS.liveConversation);
+  return allowed ? new Set([FEATURE_KEYS.liveConversation]) : NO_FEATURES;
 }
 
 async function resolveLang(ctx: BotContext): Promise<SupportedLang> {
@@ -121,7 +112,7 @@ export async function handleLearnCommand(ctx: BotContext): Promise<void> {
   const lang = await resolveLang(ctx);
   logEvent("menu.hub_opened", { hub: "learn" });
   await ctx.reply(t("learnHubTitle", lang), {
-    reply_markup: buildLearnKeyboard(lang, await resolveLearnHubAccess(ctx)),
+    reply_markup: buildLearnKeyboard(lang, await resolveLearnHubFeatures(ctx)),
   });
 }
 

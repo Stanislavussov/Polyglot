@@ -401,7 +401,6 @@
   "menuBtnExpressions": "Redewendungen",
   "cmdDescLearn": "Üben",
   "learnHubTitle": "🎓 Lernmodi\n\nWähle, womit du jetzt üben möchtest.",
-  "learnBtnTalk": "Laut sprechen",
   "learnBtnMistakes": "Fehler üben",
   "mistakeCardPrompt": "✍️ Wie sagt man es richtig?",
   "mistakeCardWrong": "Fehler: {fragment}",

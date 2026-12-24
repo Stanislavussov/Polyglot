@@ -401,7 +401,6 @@
   "menuBtnExpressions": "Expresiones",
   "cmdDescLearn": "Practicar",
   "learnHubTitle": "🎓 Modos de aprendizaje\n\nElige cómo quieres practicar ahora.",
-  "learnBtnTalk": "Hablar en voz alta",
   "learnBtnMistakes": "Corregir mis errores",
   "mistakeCardPrompt": "✍️ ¿Cómo se dice correctamente?",
   "mistakeCardWrong": "Error: {fragment}",

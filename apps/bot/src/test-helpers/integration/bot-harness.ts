@@ -63,8 +63,6 @@ export interface HarnessOptions {
    * test would see production's closed checkout. False is production.
    */
   testPayments?: boolean;
-  /** The web app origin the bot links to; unset hides web links, as in a deploy without one. */
-  webAppOrigin?: string;
 }
 
 export interface BotHarness {
@@ -314,7 +312,6 @@ export function createBotHarness(options: HarnessOptions = {}): BotHarness {
     services,
     sessionStorage: createPostgresSessionStorage(),
     fetch: fakeFetch as typeof fetch,
-    webAppOrigin: options.webAppOrigin,
   });
   bot.botInfo = BOT_INFO;
 

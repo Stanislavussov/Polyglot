@@ -677,8 +677,15 @@
     {
       "idx": 96,
       "version": "7",
-      "when": 1798150377462,
-      "tag": "0096_tearful_starhawk",
+      "when": 1798151446610,
+      "tag": "0096_mute_gauntlet",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1798152451872,
+      "tag": "0097_absent_kat_farrell",
       "breakpoints": true
     }
   ]

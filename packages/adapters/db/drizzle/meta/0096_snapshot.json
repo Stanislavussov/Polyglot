@@ -1,5 +1,5 @@
 {
-  "id": "0ac9f836-d64e-47e3-9861-8e4bcce5807d",
+  "id": "2fb2c359-fdc1-4fed-a7ad-85d04614abd3",
   "prevId": "fa74b6ca-75db-475c-bf10-93449428b06c",
   "version": "7",
   "dialect": "postgresql",
@@ -235,24 +235,6 @@
         "error": {
           "name": "error",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "feature": {
-          "name": "feature",
-          "type": "varchar(64)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "channel": {
-          "name": "channel",
-          "type": "varchar(16)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "plan": {
-          "name": "plan",
-          "type": "varchar(32)",
           "primaryKey": false,
           "notNull": false
         },
@@ -6610,6 +6592,52 @@
           ]
         }
       },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.video_creator_avatars": {
+      "name": "video_creator_avatars",
+      "schema": "",
+      "columns": {
+        "language": {
+          "name": "language",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "creator_id": {
+          "name": "creator_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "avatar_url": {
+          "name": "avatar_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "video_creator_avatars_language_creator_id_pk": {
+          "name": "video_creator_avatars_language_creator_id_pk",
+          "columns": [
+            "language",
+            "creator_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

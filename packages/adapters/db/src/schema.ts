@@ -1655,6 +1655,19 @@ export const videoTranscriptCache = pgTable(
 
 export type VideoTranscriptCache = typeof videoTranscriptCache.$inferSelect;
 
+/** Pictures of the creators on offer, kept from learners' own searches: YouTube is never asked for them separately. */
+export const videoCreatorAvatars = pgTable(
+  "video_creator_avatars",
+  {
+    language: text("language").notNull(),
+    /** `VideoCreator.id` in core's catalogue. */
+    creatorId: text("creator_id").notNull(),
+    avatarUrl: text("avatar_url").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.language, t.creatorId] })],
+);
+
 // ─────────────────────────────────────────────
 // Article vocabulary — a web article the learner sent, cleaned to its body
 // ─────────────────────────────────────────────

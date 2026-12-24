@@ -401,7 +401,6 @@
   "menuBtnExpressions": "Выражения",
   "cmdDescLearn": "Учиться",
   "learnHubTitle": "🎓 Режимы обучения\n\nВыберите, чем заняться сейчас.",
-  "learnBtnTalk": "Поговорить голосом",
   "learnBtnMistakes": "Работа над ошибками",
   "mistakeCardPrompt": "✍️ Как сказать правильно?",
   "mistakeCardWrong": "Ошибка: {fragment}",
