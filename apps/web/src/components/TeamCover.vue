@@ -13,10 +13,11 @@
         </g>
         <g v-else-if="days >= 14">
           <rect width="400" height="120" class="ember" />
-          <path d="M150 0q20 26 42 32h22q10-20 46-32z" class="smoke" />
-          <path d="M0 120l60-40 40 22 82-72h40l78 66 46-24 54 34v14z" class="rock" />
-          <path d="M182 30h40l12 11q-6 14-12 4-5 26-13 6-5 38-14 4-8 18-15-6-5 8-11-7z" class="lava" />
-          <path d="M176 26l-14-14M202 20V4M228 26l16-16" class="spark" />
+          <!-- To the side: the members' monsters stand in the middle. -->
+          <path d="M262 0q18 20 34 24h20q8-14 38-24z" class="smoke" />
+          <path d="M0 120V98l58-30 44 24 60-22 48 20 80-62h32l78 66v26z" class="rock" />
+          <path d="M290 28h32l10 9q-6 14-11 4-5 26-12 6-5 34-12 4-7 16-12-6-4 6-8-6z" class="lava" />
+          <path d="M288 23l-11-12M306 18V4M324 23l12-13" class="spark" />
         </g>
         <g v-else>
           <rect width="400" height="120" class="violet" />
@@ -52,10 +53,10 @@ const WINDOWS = [
 .night { fill: var(--color-monster-tile); }
 .white { fill: var(--color-monster-eye); }
 .gold { fill: var(--color-monster-gold); }
-.violet { fill: var(--color-monster-violet); }
-.ember { fill: var(--color-monster-red); }
-.rock { fill: var(--color-monster-chestnut); }
-.lava { fill: var(--color-monster-yellow); }
+.violet { fill: color-mix(in srgb, var(--color-monster-violet) 45%, var(--color-monster-tile)); }
+.ember { fill: color-mix(in srgb, var(--color-monster-red) 45%, var(--color-monster-tile)); }
+.rock { fill: color-mix(in srgb, var(--color-monster-chestnut) 45%, var(--color-monster-tile)); }
+.lava { fill: color-mix(in srgb, var(--color-monster-yellow) 70%, var(--color-monster-tile)); }
 .smoke { fill: var(--color-monster-tile); opacity: 0.35; }
 .spark { fill: none; stroke: var(--color-monster-gold); stroke-width: 4; stroke-linecap: round; }
 .ring { fill: none; stroke: var(--color-monster-rose); stroke-width: 3; }

@@ -24,8 +24,8 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
    `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
    sub-page's title, `LibraryRow` for a saved video or article, `TopStrip`, `BottomSheet`,
-   `DaysBar` for days towards a reward, `RewardShelf` for the rewards (drawn with attitude, not for a
-   nursery: `AGENTS.md` rule 10).
+   `DaysBar` for days towards a reward, `RewardShelf` for the rewards (emblems, not cartoons:
+   `AGENTS.md` rule 10).
 6. **Appear and leave smoothly.** A block that comes or goes above other content (a banner, the
    greeting) sits in `<Transition name="collapse">` with `.collapse-box`, so what is below glides.
    Something the next visit will show again is remembered and drawn by the loading page
