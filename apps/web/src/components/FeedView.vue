@@ -55,12 +55,11 @@
       </div>
     </template>
 
-    <!-- touchstart stops here, or a swipe over the cover pulls the phone menu open. -->
-    <div v-else-if="view && game" ref="table" class="playing card scroll-mt-16 space-y-3 md:scroll-mt-4" @touchstart.stop.passive>
+    <div v-else-if="view && game" ref="table" class="playing card scroll-mt-16 space-y-3 md:scroll-mt-4">
       <div class="status flex min-h-11 items-center gap-3">
         <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.leave')" :title="t('web.feed.leave')" @click="open"><X class="size-5" aria-hidden="true" /></button>
         <div class="fullness min-w-0 flex-1">
-          <p class="flex justify-between gap-2 text-sm text-ink-muted"><span class="truncate">{{ t("web.feed.level", { level: game.level }) }}</span><span class="shrink-0">{{ t("web.feed.eaten", { fed: eaten, goal: game.goal }) }}</span></p>
+          <p class="counts flex justify-between gap-2 text-sm text-ink-muted"><span class="truncate">{{ t("web.feed.level", { level: game.level }) }}</span><span class="shrink-0">{{ t("web.feed.eaten", { fed: eaten, goal: game.goal }) }}</span></p>
           <div class="mt-1 h-2 overflow-hidden rounded-full bg-line" aria-hidden="true"><div class="h-full rounded-full bg-hue-green transition-[width]" :style="{ width: `${(eaten / game.goal) * 100}%` }" /></div>
         </div>
         <p class="flex shrink-0 gap-0.5" role="img" :aria-label="t('web.feed.lives', { count: game.lives })">
@@ -70,9 +69,9 @@
       </div>
       <!-- The language stands in the order itself: apart from it, it was missed and a word in another language was fed. -->
       <h2 ref="clue" tabindex="-1" class="min-w-0 outline-none">
-        <span class="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted">{{ t("web.feed.wants") }} <LangBadge :code="view.item.lang" /></span>
+        <span class="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted"><span class="wants">{{ t("web.feed.wants") }}</span> <LangBadge :code="view.item.lang" /></span>
         <!-- Never clamped, and a new element for every order: an iPhone painted a clamped word cut in mid-letter with room to spare. -->
-        <span :key="view.index" :class="['block break-words font-semibold', clueSize]">{{ view.item.clue }}</span>
+        <span :key="view.index" :class="['clue block break-words font-semibold', clueSize]">{{ view.item.clue }}</span>
       </h2>
       <div class="stage-slot relative max-sm:-mx-2">
         <FeedStage :view="view" :label="`${t('web.feed.wants')}: ${view.item.clue}, ${languageName(view.item.lang)}`" :seconds="seconds" :fullness="eaten / game.goal" :paused="paused" :calm="calm" @play="play" />
@@ -247,10 +246,13 @@ function next(): void {
   void toClue();
 }
 
+const isOutside = (target: EventTarget | null) =>
+  target instanceof Element && target !== document.body && !table.value?.contains(target);
+
 watch(paused, async (now) => {
   if (!now) return;
   await nextTick();
-  resumeButton.value?.focus({ preventScroll: true });
+  if (!isOutside(document.activeElement)) resumeButton.value?.focus({ preventScroll: true });
 });
 watch(
   () => view.value?.tone,
@@ -273,15 +275,22 @@ watch(phase, async (now) => {
   }
 });
 
-// Nobody watches a game in a hidden tab.
+// Nobody watches a game in a hidden tab, or behind the menu that stays in reach while playing.
 const onHidden = () => {
   if (document.hidden) pause();
 };
+const onFocus = (event: FocusEvent) => {
+  if (isOutside(event.target)) pause();
+};
 onMounted(() => {
   document.addEventListener("visibilitychange", onHidden);
+  document.addEventListener("focusin", onFocus);
   void open();
 });
-onBeforeUnmount(() => document.removeEventListener("visibilitychange", onHidden));
+onBeforeUnmount(() => {
+  document.removeEventListener("visibilitychange", onHidden);
+  document.removeEventListener("focusin", onFocus);
+});
 </script>
 
 <style scoped>
@@ -290,35 +299,36 @@ onBeforeUnmount(() => document.removeEventListener("visibilitychange", onHidden)
   fill: var(--color-candy-yellow);
   color: var(--color-hue-yellow);
 }
-/* On a phone the game covers the screen, header and dock included: a falling sweet needs the height, and a page that
-   scrolls under the finger spoils every throw. */
+/* A finger on the stage never scrolls the page, so on a phone the card fills what the header and the dock leave, and
+   the stage takes all of it that the words do not need. svh, not dvh: no resizing as Safari's bar folds. */
 @media (max-width: 767px), ((max-height: 480px) and (orientation: landscape)) {
   .playing {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    /* The page's vertical rhythm (space-y) would push the cover down. */
-    margin: 0 !important;
+    --room: calc(100svh - 3.5rem - var(--dock-h, 0px) - 1rem);
     display: flex;
     flex-direction: column;
-    border-radius: 0;
-    padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(0.75rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-    touch-action: none;
+    /* Past this the picture would only grow emptier: a tablet upright. */
+    min-height: min(var(--room), 42rem);
+    padding: 0.75rem 1rem;
   }
   .playing > .stage-slot {
-    flex: 1;
-    min-height: 0;
+    display: grid;
+    flex: 1 0 12rem;
   }
 }
-/* On its side: what the monster wants on the left, the stage on the right. */
+/* On its side: what the monster wants on the left, the stage on the right, whole however long the words beside it are. */
 @media (max-height: 480px) and (orientation: landscape) {
   .playing {
     display: grid;
-    grid-template: auto minmax(0, 1fr) auto / minmax(0, 2fr) minmax(0, 5fr);
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 3fr) minmax(0, 5fr);
     column-gap: 1rem;
+  }
+  .playing > :not(:first-child, .stage-slot) {
+    margin-top: 0.5rem;
   }
   .playing > .stage-slot {
     grid-area: 1 / 2 / -1 / 3;
+    align-self: start;
+    height: calc(var(--room) - 1.5rem);
     margin: 0;
   }
   .status {
@@ -328,6 +338,35 @@ onBeforeUnmount(() => document.removeEventListener("visibilitychange", onHidden)
   .fullness {
     order: 1;
     flex-basis: 100%;
+  }
+}
+/* With the header and the dock on a screen this low, only the word, its language and the bar are shown; the rest is read aloud. */
+@media (max-width: 767px) and (max-height: 480px) and (orientation: landscape) {
+  .playing {
+    padding-block: 0.5rem;
+  }
+  .playing > .stage-slot {
+    height: calc(var(--room) - 1rem);
+  }
+  .clue {
+    line-height: 1.25;
+  }
+  .status {
+    flex-wrap: nowrap;
+  }
+  .fullness {
+    order: 0;
+    flex-basis: 0;
+  }
+  .counts,
+  .wants {
+    @apply sr-only;
+  }
+}
+/* From this width there is no header, and the menu stands at the side. */
+@media (min-width: 768px) and (max-height: 480px) and (orientation: landscape) {
+  .playing {
+    --room: calc(100svh - 2rem);
   }
 }
 </style>

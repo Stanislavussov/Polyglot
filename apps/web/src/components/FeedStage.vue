@@ -413,10 +413,10 @@ onBeforeUnmount(() => {
   height: clamp(12rem, calc(100svh - 22rem), 32rem);
   -webkit-touch-callout: none;
 }
-/* On a phone the game covers the screen, and FeedView gives the stage the height that is left. */
+/* On a phone FeedView gives the stage the height that is left. */
 @media (max-width: 767px), ((max-height: 480px) and (orientation: landscape)) {
   .stage {
-    height: 100%;
+    height: auto;
   }
 }
 .sweet {

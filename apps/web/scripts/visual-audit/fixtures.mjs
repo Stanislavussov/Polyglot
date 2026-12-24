@@ -319,7 +319,8 @@ export function fixtures(long, ui = "en") {
       audio: "ok",
       game: createFeedSession(
         [
-          { entryId: 1, answer: "die Katze", clue: long ? W.sentence : "кошка", due: true, traps: [["kočka", "cs", "кошка"], ["der Hund", "de", "собака"]] },
+          // 48 letters is the longest clue the server deals (MAX_CLUE_LETTERS).
+          { entryId: 1, answer: "die Katze", clue: long ? "достопримечательность, заслуживающая посещения" : "кошка", due: true, traps: [["kočka", "cs", "кошка"], ["der Hund", "de", "собака"]] },
           { entryId: null, starterId: "bottle", answer: long ? "das Schwimmbad" : "Flasche", clue: W.tr, due: false, traps: [["láhev", "cs", W.tr], ["die Großmutter", "de", "бабушка"]] },
           { entryId: null, starterId: "tree", answer: "der Baum", clue: "дерево", due: false, traps: [["strom", "cs", "дерево"], ["das Haus", "de", "дом"]] },
           { entryId: 4, answer: "das Haus", clue: "дом", due: true, traps: [["dům", "cs", "дом"], ["der Baum", "de", "дерево"]] },
