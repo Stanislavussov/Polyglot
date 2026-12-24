@@ -19,6 +19,8 @@ import type { Component } from "vue";
 import type { Hue } from "./hues";
 import type { LearnPageName, Me } from "./types";
 
+export type GamePage = "snake" | "feed" | "explain" | "run";
+
 export interface LearnMode {
   page: Exclude<LearnPageName, "learn" | "games">;
   href: string;
@@ -95,6 +97,10 @@ export function isGamesPage(page: string): boolean {
     page === "games" ||
     LEARN_MODE_GROUPS.some((group) => group.key === "play" && group.modes.some((mode) => mode.page === page))
   );
+}
+
+export function isGame(page: string): page is GamePage {
+  return isGamesPage(page) && page !== "games";
 }
 
 export function learnModes(features: LearnFeatures): readonly LearnModeGroup[] {

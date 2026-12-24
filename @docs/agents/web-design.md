@@ -92,6 +92,10 @@ mode tiles (`LearnTiles`) each wear their own hue, as on the landing: a soft med
 shape (`ShapeIcon`, a different number of scallops per mode), so the modes read apart at a glance. Colour never carries meaning alone:
 an icon and a label always come with it.
 
+The Games page shows a moment of each game instead of the icon (`GamePicture`; owner, 2026-12-24: real pictures from the games, bright and
+colourful). They are drawn from the game's own parts, so they follow the game and the learner's monster; a new game needs one. Only
+the 3D run is a photo, `public/games/run.webp`: a 16:9 crop of its stage with the texts hidden, taken anew when its look changes.
+
 ## Type scale — the only allowed sizes
 
 | Class | Size | Use |
