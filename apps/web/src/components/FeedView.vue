@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <BackLink href="/learn/" :label="t('web.learn.back')" />
+    <BackLink href="/learn/games/" :label="t('web.learn.hub.group.play')" />
     <h1 class="page-title">{{ t("web.feed.title") }}</h1>
 
     <div v-if="saveFailed" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">

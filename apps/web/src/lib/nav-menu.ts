@@ -1,7 +1,18 @@
-import { BookOpen, Gem, GraduationCap, Languages, Settings, Smile, Sparkles, TrendingUp, Users } from "lucide-vue-next";
+import {
+  BookOpen,
+  Gamepad2,
+  Gem,
+  GraduationCap,
+  Languages,
+  Settings,
+  Smile,
+  Sparkles,
+  TrendingUp,
+  Users,
+} from "lucide-vue-next";
 import type { Component } from "vue";
 import type { Hue } from "./hues";
-import { isLearnPage } from "./learn-modes";
+import { isGamesPage, isLearnPage } from "./learn-modes";
 import type { PageName } from "./types";
 
 interface MenuItem {
@@ -30,6 +41,7 @@ const GROUPS: readonly MenuGroup[] = [
       { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
       { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
       { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
+      { page: "games", href: "/learn/games/", label: "web.learn.hub.group.play", icon: Gamepad2, hue: "red" },
       { page: "learn", href: "/learn/", label: "web.nav.learn", icon: Sparkles, hue: "violet" },
     ],
   },
@@ -63,7 +75,8 @@ export function menuGroups(progress: boolean): readonly MenuGroup[] {
 /** Pages without an item of their own light the one they are reached from. */
 export function isInMenuItem(item: PageName, page: PageName): boolean {
   if (item === page) return true;
-  if (item === "learn") return isLearnPage(page);
+  if (item === "games") return isGamesPage(page);
+  if (item === "learn") return isLearnPage(page) && !isGamesPage(page);
   if (item === "dictionary") return page === "ask";
   return item === "friends" && (page === "friend" || page === "words");
 }

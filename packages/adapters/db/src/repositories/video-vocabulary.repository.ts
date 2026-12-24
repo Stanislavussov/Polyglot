@@ -1,6 +1,12 @@
-import { and, count, desc, eq, gte, lt, ne, notInArray, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, lt, ne, notInArray, or } from "drizzle-orm";
 import { getDb } from "../connection.js";
-import { type VideoProcessStatus, videoPhrases, videoProcesses, videoTranscriptCache } from "../schema.js";
+import {
+  type VideoProcessStatus,
+  videoCreatorAvatars,
+  videoPhrases,
+  videoProcesses,
+  videoTranscriptCache,
+} from "../schema.js";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -277,6 +283,29 @@ export const videoVocabularyRepository = {
       .where(and(eq(videoTranscriptCache.videoId, videoId), eq(videoTranscriptCache.language, language)))
       .limit(1);
     return row ?? null;
+  },
+
+  async findCreatorAvatars(languages: string[]) {
+    const db = getDb();
+    return db
+      .select({
+        language: videoCreatorAvatars.language,
+        creatorId: videoCreatorAvatars.creatorId,
+        avatarUrl: videoCreatorAvatars.avatarUrl,
+      })
+      .from(videoCreatorAvatars)
+      .where(inArray(videoCreatorAvatars.language, languages));
+  },
+
+  async saveCreatorAvatar(avatar: { language: string; creatorId: string; avatarUrl: string }) {
+    const db = getDb();
+    await db
+      .insert(videoCreatorAvatars)
+      .values(avatar)
+      .onConflictDoUpdate({
+        target: [videoCreatorAvatars.language, videoCreatorAvatars.creatorId],
+        set: { avatarUrl: avatar.avatarUrl, updatedAt: new Date() },
+      });
   },
 
   async cacheTranscript(videoId: string, language: string, transcript: string, transcriptType?: string) {

@@ -56,6 +56,12 @@ export interface SaveVideoPhraseInput {
   sortOrder: number;
 }
 
+export interface CreatorAvatar {
+  language: string;
+  creatorId: string;
+  avatarUrl: string;
+}
+
 export interface VideoVocabularyRepository {
   createProcess(input: CreateVideoProcessInput): Promise<VideoProcess>;
   updateProcessStatus(
@@ -91,5 +97,8 @@ export interface VideoVocabularyRepository {
     videoId: string,
     language: string,
   ): Promise<{ transcript: string; transcriptType: string | null } | null>;
+  /** Known pictures of the creators on offer in these languages. */
+  findCreatorAvatars(languages: string[]): Promise<CreatorAvatar[]>;
+  saveCreatorAvatar(avatar: CreatorAvatar): Promise<void>;
   cacheTranscript(videoId: string, language: string, transcript: string, transcriptType?: string): Promise<void>;
 }

@@ -9,10 +9,13 @@ import {
 import {
   buildQuotaPorts,
   checkVideoAllowance,
+  creatorAvatar,
+  errorFields,
   findVideos,
   getVideoCreatorGroups,
   getVideoSuggestionsForLangs,
   logEvent,
+  logger,
   processVideo,
   recordAiUsage,
   resolveVideoSuggestion,
@@ -92,11 +95,15 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
       services.videoVocabularyRepository.countProcessesByUser(user.id, UNLISTED),
       learnerSettings(services, user),
     ]);
+    const learningLangs = settings?.learningLangs ?? [];
+    const avatars = await services.videoVocabularyRepository.findCreatorAvatars(learningLangs);
+    const avatarOf = (lang: string, creatorId: string) =>
+      avatars.find((avatar) => avatar.language === lang && avatar.creatorId === creatorId)?.avatarUrl ?? null;
     return {
       videos: processes.map(processView),
       page,
       totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
-      suggestions: getVideoSuggestionsForLangs(settings?.learningLangs ?? []).map((s) => ({
+      suggestions: getVideoSuggestionsForLangs(learningLangs).map((s) => ({
         lang: s.lang,
         index: s.index,
         title: s.title,
@@ -106,8 +113,14 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
         flag: services.languageCache.getLangFlag(s.lang),
       })),
       // Per learning language, in the learner's order; a language with no creators is left out.
-      creators: (settings?.learningLangs ?? [])
-        .map((lang) => ({ lang, groups: getVideoCreatorGroups(lang) }))
+      creators: learningLangs
+        .map((lang) => ({
+          lang,
+          groups: getVideoCreatorGroups(lang).map(({ group, creators }) => ({
+            group,
+            creators: creators.map((creator) => ({ ...creator, avatarUrl: avatarOf(lang, creator.id) })),
+          })),
+        }))
         .filter((entry) => entry.groups.length > 0),
     };
   });
@@ -127,6 +140,15 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
       return reply.status(502).send({ code: "search_failed" });
     }
     if (found === null) return reply.status(400).send({ code: "invalid_request" });
+    if ("creator" in parsed.data) {
+      const { creator: creatorId } = parsed.data;
+      const avatarUrl = creatorAvatar(lang, creatorId, found);
+      // A picture is an extra: the videos are answered even when it cannot be kept.
+      if (avatarUrl)
+        await services.videoVocabularyRepository
+          .saveCreatorAvatar({ language: lang, creatorId, avatarUrl })
+          .catch((error) => logger.warn(errorFields(error), "Could not keep a creator's picture"));
+    }
     return {
       videos: found.map((video) => ({
         ...video,

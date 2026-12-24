@@ -5,15 +5,7 @@
       <div class="space-y-1">
         <component :is="heading" class="text-xl font-semibold [overflow-wrap:anywhere]">{{ title }}</component>
         <p v-if="channel" class="flex items-center gap-2 text-base">
-          <img
-            v-if="avatarUrl && !avatarFailed"
-            :src="avatarUrl"
-            alt=""
-            loading="lazy"
-            referrerpolicy="no-referrer"
-            class="size-6 shrink-0 rounded-full bg-surface-muted object-cover"
-            @error="avatarFailed = true"
-          />
+          <ChannelAvatar v-if="avatarUrl" class="size-6 text-sm" :name="channel" :url="avatarUrl" />
           <span class="min-w-0 [overflow-wrap:anywhere]">{{ channel }}</span>
         </p>
         <p v-if="meta" class="text-sm text-ink-muted">{{ meta }}</p>
@@ -27,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import ChannelAvatar from "./ChannelAvatar.vue";
 import VideoThumb from "./VideoThumb.vue";
 
 withDefaults(
@@ -43,5 +35,4 @@ withDefaults(
   }>(),
   { as: "li", heading: "p" },
 );
-const avatarFailed = ref(false);
 </script>

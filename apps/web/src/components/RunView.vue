@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <BackLink href="/learn/" :label="t('web.learn.back')" />
+    <BackLink href="/learn/games/" :label="t('web.learn.hub.group.play')" />
     <h1 class="page-title">{{ t("web.run.title") }}</h1>
 
     <div v-if="!english" class="card space-y-4">

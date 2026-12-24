@@ -440,6 +440,30 @@ describe("web videos", () => {
     const found = (res.body as { videos: { videoId: string; url: string }[] }).videos;
     expect(found.map((video) => video.videoId)).toEqual([fitting]);
 
+    // Their picture, once seen in a search, is on the tile for everyone from then on.
+    const avatarUrl = "https://yt3.ggpht.com/krause";
+    vi.mocked(searchVideos).mockResolvedValue([
+      {
+        videoId: fitting,
+        title: "Rozhovor",
+        channel: creator.name,
+        durationSeconds: 3600,
+        views: 10,
+        channelAvatarUrl: avatarUrl,
+      },
+    ]);
+    await web.call(cookie, "GET", `/api/videos/search?lang=cs&creator=${creator.id}`);
+    const other = await arrange("plus");
+    expect((await other.web.call(other.cookie, "GET", "/api/videos")).body).toMatchObject({
+      creators: [
+        {
+          groups: expect.arrayContaining([
+            { group: "talk", creators: expect.arrayContaining([{ ...creator, avatarUrl }]) },
+          ]),
+        },
+      ],
+    });
+
     vi.mocked(fetchMetadata).mockResolvedValue({ title: "Rozhovor", channel: "@c", durationSeconds: 3600 } as Awaited<
       ReturnType<typeof fetchMetadata>
     >);

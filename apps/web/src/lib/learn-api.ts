@@ -95,7 +95,7 @@ export type VideoCreatorGroupId = "talk" | "streamers" | "news";
 
 export interface VideoCreatorLang {
   lang: string;
-  groups: { group: VideoCreatorGroupId; creators: { id: string; name: string }[] }[];
+  groups: { group: VideoCreatorGroupId; creators: { id: string; name: string; avatarUrl: string | null }[] }[];
 }
 
 export interface FoundVideo {

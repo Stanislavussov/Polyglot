@@ -382,7 +382,7 @@ export function fixtures(long, ui = "en") {
       page: 1,
       totalPages: 2,
       suggestions: [{ lang: "de", index: 0, title: long ? W.sentence : "Easy German", channel: long ? "Easy Languages Channel Official" : "Easy German", videoId: "dQw4w9WgXcQ", flag: "🇩🇪" }],
-      creators: [{ lang: "de", groups: [{ group: "talk", creators: [{ id: "a", name: long ? "Very Long Creator Name Channel" : "Easy German" }] }] }],
+      creators: [{ lang: "de", groups: [{ group: "talk", creators: [{ id: "a", name: long ? "Very Long Creator Name Channel" : "Easy German", avatarUrl: "https://yt3.ggpht.com/audit" }, { id: "b", name: long ? "Gemeinschaftsproduktionsgesellschaft" : "Hotel Matze", avatarUrl: null }] }] }],
     },
     "GET /videos/search": { videos: [1, 2].map((i) => ({ videoId: `dQw4w9WgXc${i}`, title: video.title, channel: video.channel, durationSeconds: 3723, views: i === 1 ? 1234567 : null, channelAvatarUrl: "https://yt3.ggpht.com/audit", url: W.url })) },
     "GET /videos/1": { video, page: 1, totalPages: 3, totalPhrases: 23, phrases: [1, 2, 3].map(phrase) },
