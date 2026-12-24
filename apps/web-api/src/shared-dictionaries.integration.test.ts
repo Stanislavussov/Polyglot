@@ -298,22 +298,22 @@ describe("rewards for words day after day", () => {
     expect(await rewardsOf(ann)).toMatchObject({ days: 1, addedToday: true });
   });
 
-  it("gives the first star on the fifth day, tells about it once, and shows it to friends who may see the progress", async () => {
+  it("gives the first reward on the fifth day, tells about it once, and shows it to friends who may see the progress", async () => {
     const { ann, bob, annsId, join, daysBefore } = await kitchen();
     await join(bob);
     await daysBefore(ann, annsId, 4);
     expect((await rewardsOf(ann)).earned).toEqual([]);
 
     await ann.put(await ann.save("nůž", "нож"), annsId);
-    expect(await rewardsOf(ann)).toEqual({ days: 5, addedToday: true, earned: ["bronze_star"] });
-    expect(await newRewards(ann)).toEqual(["bronze_star"]);
+    expect(await rewardsOf(ann)).toEqual({ days: 5, addedToday: true, earned: ["sock"] });
+    expect(await newRewards(ann)).toEqual(["sock"]);
     await ann.call("POST", "/api/rewards/seen");
     expect(await newRewards(ann)).toEqual([]);
 
     const seenByBob = async () => (await bob.call<FriendCard>("GET", `/api/friends/${ann.userId}`)).body.progress;
     expect(await seenByBob()).toBeNull();
     await ann.call("PUT", "/api/profile/shows-progress", { shown: true });
-    expect(await seenByBob()).toMatchObject({ rewards: ["bronze_star"] });
+    expect(await seenByBob()).toMatchObject({ rewards: ["sock"] });
     // Bob, who has added nothing, holds the team back.
     expect((await ann.call<object>("GET", `/api/dictionaries/${annsId}/people`)).body).toMatchObject({
       team: { days: 0 },
@@ -334,8 +334,8 @@ describe("rewards for words day after day", () => {
     const stamp = () => web.services.friendNews.stampOf(ann.userId);
     const before = stamp();
     await bob.put(await bob.save("talíř", "тарелка"), bobsId);
-    expect((await rewardsOf(ann)).earned).toEqual(["bronze_star", "team_bronze"]);
-    expect((await rewardsOf(bob)).earned.sort()).toEqual(["bronze_star", "team_bronze"]);
+    expect((await rewardsOf(ann)).earned).toEqual(["sock", "team_peas"]);
+    expect((await rewardsOf(bob)).earned.sort()).toEqual(["sock", "team_peas"]);
     // Ann's open page hears of it though she did nothing.
     expect(stamp()).not.toBe(before);
     expect(await cover(ann, annsId)).toBe(5);
@@ -360,7 +360,7 @@ describe("rewards for words day after day", () => {
       }),
     );
     const texts = web.bot.sent.filter(({ method }) => method === "sendMessage").map(({ payload }) => payload.text);
-    expect(texts).toContain("🎁 New reward: Bronze star");
-    expect((await rewardsOf(ann)).earned).toEqual(["bronze_star"]);
+    expect(texts).toContain("🎁 New reward: Brave sock");
+    expect((await rewardsOf(ann)).earned).toEqual(["sock"]);
   });
 });
