@@ -195,11 +195,12 @@ Behavioral invariants, not API surface — read source for signatures.
   dictionary definition and a verdict: a description that fits the word and is enough passes even when the guesser named another word. A description that says the word itself is refused before any AI call. The allowance is its own
   (`word_explain` setting, zero credits). The server grades a guessed word; a miss is no grade.
 
-- "Run by the phrase" needs no server: its 72 English phrases (`phrases.json`, prepared by a model, with their meaning in every
-  site language) and the host's recordings (`public/run/audio`) ship with `apps/web`. All of it is in `apps/web/src/lib/phrase-run`:
+- "Run by the phrase" needs no server: its 299 English phrases (`phrases.json`, prepared by a model, with their meaning in every
+  site language) and the host's recordings (`public/run/audio`, made by `run:audio`) ship with `apps/web`. All of it is in `apps/web/src/lib/phrase-run`:
   `run.ts` holds the rules and is tested by playing whole runs, `engine.ts` draws them. `engine.ts` is imported when a run begins,
   because it brings three.js; the service worker leaves that file out of what every visitor saves. Phrases are not the learner's
-  words, so a run grades nothing; it reports only `started` and `finished`.
+  words, so a run grades nothing. Each phrase has one topic (`RUN_TOPICS`), and every topic has at least four phrases for each stretch of each
+  level, so a run can be made of one topic alone; a new topic needs that many. A run reports only `started` and `finished`.
 
 ### Friends — `packages/core/src/modules/friends`
 

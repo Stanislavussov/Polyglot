@@ -469,6 +469,20 @@ async function runWalk(page, shot) {
     for (const problem of await page.evaluate(runStageChecks)) problems.push(`${state}: ${problem}`);
     await shot(state, false);
   };
+  // One topic alone: the field with everything ticked, nothing ticked, then one.
+  await page.locator("section .field[aria-haspopup=dialog]").click();
+  const topics = page.locator("[role=dialog] input[type=checkbox]");
+  await topics.first().waitFor();
+  await page.waitForTimeout(300);
+  const menu = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  await shot("topics", false);
+  await topics.first().click();
+  if (await page.locator("section .btn-primary").first().isEnabled()) problems.push("topics: a run can begin with none");
+  await page.waitForTimeout(300);
+  await shot("none", false);
+  await topics.nth(2).click();
+  await page.keyboard.press("Escape");
+  await page.locator("[role=dialog]").waitFor({ state: "detached" });
   await page.locator("section .btn-primary").first().click();
   // Software rendering is slow, hence the long waits.
   await page.locator(".stage .hud").waitFor({ timeout: 60_000 });
@@ -481,7 +495,12 @@ async function runWalk(page, shot) {
   await page.locator(".stage .btn-primary").click();
   await page.locator(".stage").waitFor({ state: "detached", timeout: 240_000 });
   await shot("done", false);
-  return { problems, checks: await page.evaluate(pageChecks), contrast: await page.evaluate(contrastChecks) };
+  return {
+    problems,
+    menu,
+    checks: await page.evaluate(pageChecks),
+    contrast: [...menu.contrast, ...(await page.evaluate(contrastChecks))],
+  };
 }
 
 /** "Send to a friend" from a word: whom to pick, then the link for someone new, then the same with no friends at all. */
@@ -814,7 +833,7 @@ async function audit() {
 function summarize(report) {
   const problems = [];
   for (const entry of report) {
-    const checks = [entry, entry.card, entry.open, entry.run?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
+    const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));
