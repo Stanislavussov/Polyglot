@@ -47,6 +47,7 @@ export type {
   FriendRepository,
   Friendship,
   FriendshipStatus,
+  Inviter,
 } from "./ports/friend.repository.js";
 export type { IdentityRepository } from "./ports/identity.repository.js";
 export type { CachedLanguage, LanguageCachePort } from "./ports/language-cache.port.js";
@@ -169,6 +170,7 @@ export type {
   SubscriptionRepository,
   SubscriptionStatus,
 } from "./ports/subscription.repository.js";
+export type { TestAccount, TestAccountRepository } from "./ports/test-account.repository.js";
 export type {
   TranslationRequest,
   TranslationRequestRepository,
@@ -217,6 +219,7 @@ export type {
   VocabularyDictionaryRepository,
   VocabularyDictionaryWithCount,
 } from "./ports/vocabulary-dictionary.repository.js";
+export type { WebLoginRepository } from "./ports/web-login.repository.js";
 export type {
   ActiveWordPackItem,
   PublishWordPackInput,
@@ -324,6 +327,8 @@ export * from "./modules/grammar-check/index.js";
 export { defaultDictionaryName } from "./modules/i18n/default-dictionary-name.js";
 export * from "./modules/i18n/index.js";
 export * from "./modules/identity/accounts.js";
+export { canUseTestAccounts, createTestAccounts, removeOldTestAccounts } from "./modules/identity/test-accounts.js";
+export { createWebLogin } from "./modules/identity/web-login.js";
 export * from "./modules/idiom-analysis/index.js";
 export * from "./modules/input-analysis/index.js";
 export * from "./modules/issue-reports/index.js";
@@ -453,6 +458,7 @@ export {
   resolveVideoSuggestion,
 } from "./modules/onboarding/video-suggestions.js";
 export * from "./modules/photo-words/index.js";
+export * from "./modules/practice/index.js";
 export * from "./modules/promo/promo.js";
 export * from "./modules/promo/promo.service.js";
 export * from "./modules/quick-lookup/index.js";
@@ -469,6 +475,8 @@ export { validateLanguageSettings } from "./modules/settings/validate-language-s
 export * from "./modules/shared-dictionaries/people.js";
 export * from "./modules/shared-dictionaries/words.js";
 export { wordOfEntry } from "./modules/shared-words/for-learner.js";
+export * from "./modules/shared-words/link.js";
+export { isWordToken, newWordToken } from "./modules/shared-words/link-token.js";
 export * from "./modules/shared-words/service.js";
 export * from "./modules/srs/index.js";
 export { saveStarterWord } from "./modules/starter-words/save-starter-word.js";
@@ -555,6 +563,8 @@ export {
 } from "./modules/vocabulary/translation-order.js";
 export { type LangResolver, toTranslateOutput, toVocabularyInput } from "./modules/vocabulary/vocabulary-mapper.js";
 export * from "./modules/word-feed/index.js";
+export { dailyWordRows } from "./modules/word-of-day/daily-words.js";
+export { findWordOfDay, saveWordOfDay, type WordOfDay, wordOfDay } from "./modules/word-of-day/word-of-day.js";
 export { localizePackWords, WORD_PACK_MIN_LEVEL } from "./modules/word-packs/localize.service.js";
 export type { LocalizedPackWord, PackLocalizationResult, PackSourceWord } from "./modules/word-packs/types.js";
 export type {
@@ -582,6 +592,8 @@ export {
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";
 export type * from "./ports/lookup-history.repository.js";
+export type { DailyWord, DailyWordRow, WordOfDayRepository } from "./ports/word-of-day.repository.js";
+export type { AnswerDetails, AnsweredWord, WordReviewRepository } from "./ports/word-review.repository.js";
 export {
   type AICircuitEvent,
   type AICircuitObserver,

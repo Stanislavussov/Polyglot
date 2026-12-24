@@ -10,6 +10,8 @@ import {
   quickDetailRepository,
   quickTranslationRepository,
   sharedWordRepository,
+  testAccountRepository,
+  wordOfDayRepository,
 } from "@polyglot/adapter-db";
 import type { EncyclopediaPort } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
@@ -79,8 +81,10 @@ export async function createWebHarness(options: HarnessOptions = {}): Promise<We
     learnerProfileRepository,
     friendRepository,
     sharedWordRepository,
+    testAccountRepository,
     lookupHistoryRepository,
     lookupSectionsRepository,
+    wordOfDayRepository,
     // No test reaches the real encyclopedia; one that needs an article swaps this.
     encyclopedia: { find: async () => null } as EncyclopediaPort,
   });

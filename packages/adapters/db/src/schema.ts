@@ -13,6 +13,7 @@ import type {
   PlanDays,
   ProductEvent,
   ScreenshotMime,
+  SrsRating,
   StoredLookupSection,
   TranslateOutput,
   WordMeaning,
@@ -176,6 +177,30 @@ export const identities = pgTable(
     index("identities_user_id_idx").on(t.userId),
   ],
 );
+
+/** Throwaway learners an admin made on the site to test with. Deleting the user deletes everything of theirs. */
+export const testAccounts = pgTable(
+  "test_accounts",
+  {
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .primaryKey(),
+    ownerId: integer("owner_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("test_accounts_owner_idx").on(t.ownerId)],
+);
+
+/** Sign-ins to the site confirmed in the bot, kept for the minutes until the waiting page collects them. */
+export const webLoginApprovals = pgTable("web_login_approvals", {
+  challenge: varchar("challenge", { length: 43 }).primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id, { onDelete: "cascade" })
+    .notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
 
 // ─────────────────────────────────────────────
 // User language settings (1-to-1 with users)
@@ -359,27 +384,37 @@ export const vocabularyTranslations = pgTable(
 );
 
 // ─────────────────────────────────────────────
-// Word review log — tracks flashcard, notification, quiz reviews
-// Required for 'least_reviewed' strategy and future SRS scheduling
+// Word review log — every answered word of every game and mode: the analysis of words and mistakes.
+// Never pruned: a learner's mistakes are compared over months.
 // ─────────────────────────────────────────────
 export const wordReviewLog = pgTable(
   "word_review_log",
   {
     id: serial("id").primaryKey(),
-    /** References vocabulary_entries.id (not deprecated words table) */
-    entryId: integer("entry_id")
-      .references(() => vocabularyEntries.id, { onDelete: "cascade" })
-      .notNull(),
+    /** Null for a ready-made word that is not in the dictionary: then `starter_id` names it. */
+    entryId: integer("entry_id").references(() => vocabularyEntries.id, { onDelete: "cascade" }),
+    /** `StarterWord.id`, with `lang` the language it was asked in. */
+    starterId: varchar("starter_id", { length: 60 }),
+    lang: varchar("lang", { length: 8 }),
     userId: integer("user_id")
       .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
-    /** What triggered this review: 'flashcard' | 'notification' | 'quiz' | 'srs' */
+    /** Where it was answered: 'flashcard' (bot cards) | 'web' (web cards) | 'snake' | 'feed' */
     sessionType: text("session_type").notNull(),
+    /** 'again' is a mistake. Null in rows older than this column. */
+    rating: varchar("rating", { length: 8 }).$type<SrsRating>(),
+    /** Wrong tries before the answer. */
+    misses: integer("misses").notNull().default(0),
+    /** What was answered instead of the word. */
+    given: text("given"),
+    /** The client's own id of the answer: sent again after a lost reply, it is written once. */
+    answerId: uuid("answer_id"),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
     index("word_review_log_entry_idx").on(t.entryId),
     index("word_review_log_user_date_idx").on(t.userId, t.reviewedAt),
+    uniqueIndex("word_review_log_answer_idx").on(t.userId, t.answerId),
   ],
 );
 
@@ -697,6 +732,25 @@ export const quickDetails = pgTable(
   ],
 );
 
+/** The words of the day, the same for every learner of a level. Written by the seed on each deploy (`dailyWordRows`). */
+export const dailyWords = pgTable(
+  "daily_words",
+  {
+    id: serial("id").primaryKey(),
+    /** CEFR level: "A1" … "C2". */
+    level: varchar("level", { length: 2 }).notNull(),
+    /** The word's turn within its level, from 0. */
+    position: integer("position").notNull(),
+    /** Language code → the word in that language; one row serves every language pair. */
+    texts: jsonb("texts").$type<Record<string, string>>().notNull(),
+    /** Language code → what the word means, explained in that language. */
+    meanings: jsonb("meanings").$type<Record<string, string>>().notNull(),
+    /** Language code → one sentence with the word, the same in every language. */
+    examples: jsonb("examples").$type<Record<string, string>>().notNull(),
+  },
+  (t) => [uniqueIndex("daily_words_turn_idx").on(t.level, t.position)],
+);
+
 /** The learner's own monster and the name others know them by. A random name is given on the first visit to the site. */
 export const learnerProfiles = pgTable("learner_profiles", {
   userId: integer("user_id")
@@ -743,6 +797,23 @@ export const friendInvites = pgTable("friend_invites", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
+/** A link that brings one word, for a person who is not a friend yet; taking the word makes them friends. */
+export const wordLinks = pgTable(
+  "word_links",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    /** A copy, as in `shared_words`: the friend gets the word that was shared, whatever happens to the entry. */
+    word: jsonb("word").$type<WordToShare>().notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("word_links_user_idx").on(t.userId)],
+);
+
 /** Words friends sent each other, each a copy taken when it was sent. Kept when a friendship ends, but shown to friends only. */
 export const sharedWords = pgTable(
   "shared_words",
@@ -764,9 +835,12 @@ export const sharedWords = pgTable(
     /** The receiver's own entry, once they saved the word. */
     savedEntryId: integer("saved_entry_id").references(() => vocabularyEntries.id, { onDelete: "set null" }),
     seenAt: timestamp("seen_at", { withTimezone: true }),
+    /** The link the receiver took it from; null for a word sent straight to a friend. */
+    linkId: integer("link_id").references(() => wordLinks.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
+    uniqueIndex("shared_words_link_idx").on(t.linkId, t.receiverId),
     index("shared_words_pair_idx").on(t.senderId, t.receiverId, t.id),
     index("shared_words_unseen_idx").on(t.receiverId).where(sql`${t.seenAt} is null`),
     index("shared_words_saved_entry_idx").on(t.savedEntryId),
@@ -1396,6 +1470,7 @@ export const featureGrants = pgTable(
     /** When the ending was announced; it is announced once. */
     noticedAt: timestamp("noticed_at", { withTimezone: true }),
     /** The announcement waits on the website, for someone Telegram could not reach. */
+    // Unused since the website stopped mentioning the ending (2026-12-24); drop once no deployed version reads it.
     noticeOnSite: boolean("notice_on_site").default(false).notNull(),
   },
   (t) => [

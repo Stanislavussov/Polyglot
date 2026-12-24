@@ -106,6 +106,7 @@ export type {
 export { onboardingDemoCardRepository } from "./repositories/onboarding-demo-card.repository.js";
 export { paymentRepository } from "./repositories/payment.repository.js";
 export { planFeatureAccessRepository } from "./repositories/plan-feature-access.repository.js";
+export { practiceStatsRepository } from "./repositories/practice-stats.repository.js";
 export type {
   ProductEventBreakdownRow,
   ProductEventDayRow,
@@ -145,6 +146,7 @@ export type {
 } from "./repositories/subscription.repository.js";
 export { subscriptionRepository } from "./repositories/subscription.repository.js";
 export { systemSettingsRepository } from "./repositories/system-settings.repository.js";
+export { testAccountRepository } from "./repositories/test-account.repository.js";
 export type {
   NewTopicTranslation,
   TopicTranslation,
@@ -192,7 +194,9 @@ export type {
   VocabularyDictionaryWithCount,
 } from "./repositories/vocabulary-dictionary.repository.js";
 export { vocabularyDictionaryRepository } from "./repositories/vocabulary-dictionary.repository.js";
+export { webLoginRepository } from "./repositories/web-login.repository.js";
 export { wordContextRepository } from "./repositories/word-context.repository.js";
+export { wordOfDayRepository } from "./repositories/word-of-day.repository.js";
 export { wordPackRepository } from "./repositories/word-pack.repository.js";
 export type { WordPickerPreset, WordPickerPresetInput } from "./repositories/word-picker-preset.repository.js";
 export { wordPickerPresetRepository } from "./repositories/word-picker-preset.repository.js";
@@ -203,7 +207,6 @@ export type {
   WordPickerRun,
 } from "./repositories/word-picker-run.repository.js";
 export { wordPickerRunRepository } from "./repositories/word-picker-run.repository.js";
-
 export { wordReviewRepository } from "./repositories/word-review.repository.js";
 export type { RetentionResult } from "./retention.js";
 export { DEFAULT_RETENTION_DAYS, PRODUCT_EVENT_RETENTION_DAYS, runTelemetryRetention } from "./retention.js";

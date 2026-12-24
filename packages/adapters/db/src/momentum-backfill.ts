@@ -23,7 +23,7 @@ import {
   localDayKey,
   logEvent,
 } from "@polyglot/core";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { getDb } from "./connection.js";
 import { momentumRepository } from "./repositories/momentum.repository.js";
 import { translationRequests, userLanguageSettings, vocabularyEntries, wordReviewLog } from "./schema.js";
@@ -88,7 +88,7 @@ async function collectFacts(
     db
       .select({ entryId: wordReviewLog.entryId, reviewedAt: wordReviewLog.reviewedAt })
       .from(wordReviewLog)
-      .where(eq(wordReviewLog.userId, userId)),
+      .where(and(eq(wordReviewLog.userId, userId), isNotNull(wordReviewLog.entryId))),
     db
       .select({ id: vocabularyEntries.id, createdAt: vocabularyEntries.createdAt })
       .from(vocabularyEntries)

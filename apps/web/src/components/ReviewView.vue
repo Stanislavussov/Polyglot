@@ -175,6 +175,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
+import { practiceStep } from "../lib/practice-log";
 import { splitAnswer } from "../lib/card-order";
 import { useWordExplore } from "../lib/use-word-explore";
 import { settings } from "../lib/settings-store";
@@ -305,6 +306,7 @@ async function rate(rating: Rating): Promise<void> {
       api.rate(current.entryId, rating, seenWith(current.entryId), dictionaryId).then(
         (next) => {
           tally(current.front.headword, rating, next.stageUp ?? null);
+          if (!next.card) practiceStep("cards", "finished");
           return next;
         },
         (error: unknown) => {
@@ -320,6 +322,7 @@ async function rate(rating: Rating): Promise<void> {
 }
 
 function tally(word: string, rating: Rating, stageUp: WordStage | null): void {
+  if (session.value.cards === 0) practiceStep("cards", "started");
   const recalled = rating === "good" || rating === "easy";
   session.value = {
     cards: session.value.cards + 1,

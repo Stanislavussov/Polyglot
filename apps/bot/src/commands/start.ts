@@ -1,5 +1,5 @@
 import { isSupported, logger, type SupportedLang, t } from "@polyglot/core";
-import { readLoginStartPayload } from "@polyglot/core/login-link";
+import { readSignInStartPayload } from "@polyglot/core/login-link";
 import { InlineKeyboard } from "grammy";
 import { installMainKeyboard } from "../middlewares/main-keyboard.js";
 import { getRequestSettings } from "../middlewares/request-settings.js";
@@ -9,7 +9,10 @@ import type { BotContext } from "../types.js";
 import { resolveChatLang } from "../utils/chat-lang.js";
 import { setUserCommands } from "./commands.js";
 import { activatePromoInChat } from "./promo.js";
+import { askWebLogin } from "./web-login.js";
 
+/** `login` or `login_<page>`: the link of login pages opened before sign-ins were confirmed in the bot. */
+const START_PAYLOAD_OLD_LOGIN = /^login(?:_|$)/;
 /** `t.me/<bot>?start=plan` — the deep link the web plan page opens. */
 const START_PAYLOAD_PLAN = "plan";
 /** `t.me/<bot>?start=promo_<CODE>` — a promo code as a link. */
@@ -41,16 +44,20 @@ export async function startCommand(ctx: BotContext): Promise<void> {
   }
 
   // Ahead of onboarding: a new learner who chose the website finishes it there.
-  const login = typeof ctx.match === "string" ? readLoginStartPayload(ctx.match) : null;
-  if (login && ctx.webAppOrigin) {
-    const next = login.path ? `?next=${encodeURIComponent(login.path)}` : "";
-    await sendWebLogin(ctx, user.id, `${ctx.webAppOrigin}/login/${next}`);
+  const payload = typeof ctx.match === "string" ? ctx.match : "";
+  const challenge = readSignInStartPayload(payload);
+  if (challenge) {
+    await askWebLogin(ctx, challenge);
+    return;
+  }
+  if (ctx.webAppOrigin && START_PAYLOAD_OLD_LOGIN.test(payload)) {
+    await sendWebLogin(ctx, user.id, `${ctx.webAppOrigin}/login/`);
     return;
   }
 
   // Also ahead of onboarding, which keeps no memory of the link that started it.
-  if (typeof ctx.match === "string" && ctx.match.startsWith(START_PAYLOAD_PROMO)) {
-    await activatePromoInChat(ctx, ctx.match.slice(START_PAYLOAD_PROMO.length));
+  if (payload.startsWith(START_PAYLOAD_PROMO)) {
+    await activatePromoInChat(ctx, payload.slice(START_PAYLOAD_PROMO.length));
   }
 
   if (user.onboarded) {

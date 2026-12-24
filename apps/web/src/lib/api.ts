@@ -1,3 +1,4 @@
+import { outdatedBy } from "./required-update";
 import { loginUrl } from "./return-path";
 import type {
   AskFriendOutcome,
@@ -18,6 +19,7 @@ import type {
   HistoryWord,
   IssueReport,
   LearnerProfile,
+  LinkWord,
   LoaderPhrases,
   LookupSections,
   Me,
@@ -37,9 +39,11 @@ import type {
   ShareableWord,
   TemplateFields,
   TemplateState,
+  TestAccount,
   TranslateAnswer,
   TranslateResult,
   WordHistory,
+  WordOfDay,
 } from "./types";
 
 interface ErrorBody {
@@ -88,6 +92,9 @@ export async function request<T>(method: string, path: string, body?: unknown): 
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+
+  // Whatever it refused, the cause is this old page: neither a sign-in nor another try would help.
+  if (outdatedBy(response) && !response.ok) throw new ApiError(426, { code: "update_required" });
 
   // Back to the same page after signing in: a lost session should cost a login, not the learner's place.
   if (response.status === 401 && window.location.pathname !== LOGIN_PATH) {
@@ -219,7 +226,14 @@ export const api = {
   saveLookupSections: (sections: LookupSections["sections"]) =>
     request<LookupSections>("PUT", "/extensions/sections", { sections }),
   devLogin: () => request<Me>("POST", "/auth/dev"),
+  /** `me` is null until the learner confirms in the bot. */
+  claimBotSignIn: (secret: string) => request<{ me: Me | null }>("POST", "/auth/telegram/claim", { secret }),
   loginWithTelegram: (user: TelegramLoginUser) => request<Me>("POST", "/auth/telegram", user),
+  testAccounts: () => request<{ items: TestAccount[] }>("GET", "/test-accounts"),
+  createTestAccount: () => request<{ id: number }>("POST", "/test-accounts"),
+  openTestAccount: (id: number) => request<{ id: number }>("POST", `/test-accounts/${id}/open`),
+  deleteTestAccount: (id: number) => request<void>("DELETE", `/test-accounts/${id}`),
+  leaveTestAccount: () => request<{ id: number }>("POST", "/test-accounts/leave"),
   logout: () => request<void>("POST", "/auth/logout"),
   saveProfile: (profile: LearnerProfile) => request<LearnerProfile>("PATCH", "/profile", profile),
   friends: () => request<{ items: FriendInList[] }>("GET", "/friends"),
@@ -239,6 +253,7 @@ export const api = {
   saveFriendWord: (id: number, wordId: number) =>
     request<{ entryId: number }>("POST", `/friends/${id}/words/${wordId}/save`),
   friendInvite: () => request<{ token: string }>("POST", "/friends/invite"),
+  wordLink: (word: ShareableWord) => request<{ token: string; word: LinkWord }>("POST", "/friends/invite/word", word),
   openFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/open", { token }),
   acceptFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/accept", { token }),
   me: () => request<Me>("GET", "/me"),
@@ -260,7 +275,6 @@ export const api = {
   settlePayment: (chargeId: string) => request<{ outcome: SettleOutcome }>("POST", "/plan/settle", { chargeId }),
   checkPromo: (code: string) => request<PromoAnswer>("POST", "/promo/check", { code }),
   activatePromo: (code: string) => request<PromoAnswer>("POST", "/promo/activate", { code }),
-  dismissAccessEnding: () => request<void>("POST", "/promo/notice/dismiss"),
   report: (report: IssueReport) => request<void>("POST", "/report", report),
   dictionaries: () => request<{ items: Dictionary[] }>("GET", "/dictionaries"),
   createDictionary: (name: string, icon: string | null) => request<Dictionary>("POST", "/dictionaries", { name, icon }),
@@ -336,6 +350,12 @@ export const api = {
   /** A ready-made word of the word game; the server takes its text from the set. */
   starterAudio: (id: string, language: string): Promise<Blob> =>
     fetchAudio(`/api/games/snake/starters/audio?${new URLSearchParams({ id, language })}`),
+  wordOfDay: () => request<{ word: WordOfDay | null }>("GET", "/word-of-day"),
+  saveWordOfDay: (id: number, language: string) =>
+    request<{ entryId: number }>("POST", `/word-of-day/${id}/save`, { language }),
+  /** The word of the day before it is saved; the server takes its text from the table. */
+  wordOfDayAudio: (id: number, language: string): Promise<Blob> =>
+    fetchAudio(`/api/word-of-day/${id}/audio?${new URLSearchParams({ language })}`),
   /** A fresh translation, spoken before it is saved; the signed card names the words. */
   translateAudio: (token: string, lang: string): Promise<Blob> => fetchAudio("/api/translate/audio", { token, lang }),
   onboarding: () =>

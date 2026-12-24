@@ -1,4 +1,5 @@
 import type { ServiceContainer } from "../../ports/container.js";
+import type { SourceUsage } from "../../ports/vocabulary.repository.js";
 import { type EnrichSavedEntryDeps, enrichSavedEntry } from "./enrich-saved-entry.js";
 
 export type SaveReadyEntryDeps = EnrichSavedEntryDeps & Pick<ServiceContainer, "vocabularyDictionaryRepository">;
@@ -9,6 +10,8 @@ export interface ReadyEntry {
   lang: string;
   inputType: "word" | "phrase" | "sentence";
   emoji?: string | null;
+  /** The note about the word, for one whose explanation and examples were prepared in advance. */
+  sourceUsage?: SourceUsage;
   /** The learner's own language first: it is also the entry's short meaning. */
   translations: readonly { lang: string; text: string }[];
   plan?: string;
@@ -46,6 +49,7 @@ export async function keepReadyEntry(
     inputType,
     ...(input.emoji ? { emoji: input.emoji } : {}),
     nativeMeaning: first.text,
+    ...(input.sourceUsage ? { sourceUsage: input.sourceUsage } : {}),
     translations,
   });
   await deps.vocabularyDictionaryRepository.addEntryToDefault(userId, entry.id);

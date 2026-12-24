@@ -9,8 +9,8 @@
  * external cron in the app-deploy pipeline (the release-announcement CLI is a
  * one-shot `docker compose run`, not a recurring job).
  */
-import { runTelemetryRetention } from "@polyglot/adapter-db";
-import { errorFields, logEvent, newTraceId, runWithTrace } from "@polyglot/core";
+import { runTelemetryRetention, testAccountRepository } from "@polyglot/adapter-db";
+import { errorFields, logEvent, newTraceId, removeOldTestAccounts, runWithTrace } from "@polyglot/core";
 import cron from "node-cron";
 
 /** Internal state for the running cron task. */
@@ -24,7 +24,8 @@ async function runRetentionSweep(): Promise<void> {
   await runWithTrace({ traceId: newTraceId(), source: "cron", jobName: "telemetry_retention" }, async () => {
     try {
       const deleted = await runTelemetryRetention();
-      logEvent("retention.sweep_finished", { deleted });
+      const testAccounts = await removeOldTestAccounts(testAccountRepository, new Date());
+      logEvent("retention.sweep_finished", { deleted: { ...deleted, test_accounts: testAccounts } });
     } catch (err) {
       // Never let a failed sweep crash the process — it retries on the next tick.
       logEvent("retention.sweep_failed", errorFields(err), "error");

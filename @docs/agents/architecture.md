@@ -83,14 +83,22 @@ Behavioral invariants, not API surface — read source for signatures.
 - **Methods join only by proof.** Telegram gives no email, so nothing is matched
   automatically. A signed-in person adds a method in web settings by passing its check
   (Telegram widget, Google ID token).
-- **Telegram has two doors, one check.** The widget asks for a phone number and confirms it in
-  a chat, which Telegram's in-app browser covers; there the login page opens
-  `t.me/<bot>?start=login` instead and the bot answers with a `login_url` button. Both carry
-  the same signed fields to `POST /api/auth/telegram`. Settings keeps the widget: opening the
-  bot would create a second account before the link, and accounts are never merged.
+- **Telegram sign-in ends in the window it began in.** Safari, an installed app and Telegram's own
+  browser each keep their own session, so a sign-in that finishes elsewhere leaves them on different
+  accounts. The login page keeps a secret and opens `t.me/<bot>?start=signin_<sha256 of it>`
+  (`login-link.ts`); the bot names the account and the page's code and asks; a yes writes a
+  five-minute row to `web_login_approvals`; the page, asking `POST /api/auth/telegram/claim` while
+  visible, trades the secret for a session once. The bot's answer never links to the site.
+  The question matters: anyone can send a link of their own, and a silent yes would hand them the account.
+- **Telegram's phone-number window is the second way**, shown only in an ordinary browser: an installed
+  app and Telegram's browser cannot finish it. Settings still links Telegram through it, because
+  opening the bot would create a second account before the link, and accounts are never merged.
 - **Two existing accounts are never merged.** Linking a method that already opens another
   account answers 409 `taken`; one account holds at most one id per method (`channel_taken`).
   The login page steers bot users to Telegram so they do not create a second account.
+- **An admin's test accounts** (`test-accounts.ts`, Settings on the site) are ordinary empty learners listed
+  in `test_accounts`. Switching re-signs the session with an `owner` claim, the only way back. They go by hand
+  or after seven days, except one that holds a payment.
 - `users.telegram_id` is null for a Google-only account until Telegram is linked; linking
   fills it. Anything that sends a Telegram message must skip rows without it.
 - A legacy Telegram row (before `identities`, migration 0044) is found by `telegram_id`
@@ -153,7 +161,8 @@ Behavioral invariants, not API surface — read source for signatures.
 - `service.ts` decides who becomes a friend: a request by nickname needs the other person's yes; a personal link is that yes
   already. One row per pair (`friendships`), changed only through `FriendRepository.change`, which locks both people.
 - A declined request stays "waiting" for its sender, and asking again does not reach the person who declined.
-- One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it.
+- One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it,
+  the links with a word too.
 - `GET /api/me` returns `friendRequests`, `newWords` and `dictionaryInvites`, added up on the menu. Nobody is told in Telegram or by push yet.
 
 ### Words between friends — `packages/core/src/modules/shared-words`
@@ -164,6 +173,9 @@ Behavioral invariants, not API surface — read source for signatures.
   language saves the same meaning in one they do learn.
 - `translate.ts` adds the receiver's missing languages after the send has answered. One small AI call per word, meaning and
   language, kept for everyone in `quick_translations`; no plan pays. If it failed, Save asks again.
+- `link.ts`: a word for someone who is not a friend yet. The link (`word_links`) holds a copy of the word; taking it makes the
+  two friends and puts the word into their history, once per person. It opens the same `/friends/?invite=` page: a token that
+  starts with `w.` brings a word (`link-token.ts`, shipped to the browser as `@polyglot/core/word-link`).
 - When a friendship ends the history stays stored but closed, and opens again if they become friends again.
 - At most 100 words per sender in 24 hours. The page asks for new words when the learner returns to the tab, never on a timer.
 
@@ -198,6 +210,15 @@ Behavioral invariants, not API surface — read source for signatures.
   takes the text from the set (`findStarterWord`, `saveStarterWord`), so nobody saves or speaks free text through a game.
 - No two rows may share a text in any language, or be synonyms: a game shows another row's translation as the wrong
   answer. The test catches a shared text; a synonym only a reader can.
+
+### Word of the day — `packages/core/src/modules/word-of-day`
+
+- 60 prepared words per CEFR level, one row per concept with the word, its meaning and an example in all eleven
+  languages. Neither showing nor saving one asks the AI or spends a limit (`saveWordOfDay` skips the usual enrichment).
+  The lists in `levels/`, `meanings/` and `examples/` own the text; `admin:seed` writes it to `daily_words` on every deploy, corrections included.
+  The app reads only the table.
+- The day changes at the learner's own midnight. Several studied languages take turns, one a day. After 60 words it starts over.
+- A client names a word by id and a studied language; the server takes the text from the table, as with starter words.
 
 ### Browser extension — `apps/extension`, `packages/core/src/modules/quick-lookup`
 

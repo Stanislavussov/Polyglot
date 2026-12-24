@@ -1,4 +1,5 @@
 const OWNER_KEY = "polyglot.owner";
+const STASH_KEY = "polyglot.beforeTestAccount";
 // Device preferences, not the learner's data: a shared computer keeps its menu width.
 const DEVICE_KEYS = new Set(["web.sidebar"]);
 
@@ -20,6 +21,31 @@ export function forgetAccountData(): void {
     if (key !== null && !DEVICE_KEYS.has(key)) keys.push(key);
   }
   for (const key of keys) store.removeItem(key);
+}
+
+/** Sets the admin's data aside while a test account is open here, so coming back finds chats and history in place. */
+export function stashAccountData(): void {
+  const store = storage();
+  if (!store) return;
+  const kept = Object.fromEntries(
+    Array.from({ length: store.length }, (_, i) => store.key(i) ?? "")
+      .filter((key) => !DEVICE_KEYS.has(key))
+      .map((key) => [key, store.getItem(key) ?? ""]),
+  );
+  forgetAccountData();
+  try {
+    store.setItem(STASH_KEY, JSON.stringify(kept));
+  } catch {
+    // No room for a copy: the admin starts with a clean browser, as after signing in again.
+  }
+}
+
+export function restoreAccountData(): void {
+  const store = storage();
+  if (!store) return;
+  const kept = JSON.parse(store.getItem(STASH_KEY) ?? "{}") as Record<string, string>;
+  forgetAccountData();
+  for (const [key, value] of Object.entries(kept)) store.setItem(key, value);
 }
 
 /**

@@ -149,6 +149,7 @@ export function createServicesStub(overrides: Partial<ServiceContainer> = {}): S
   const base: ServiceContainer = {
     userRepository: autoMockObject<ServiceContainer["userRepository"]>(),
     identityRepository: autoMockObject<ServiceContainer["identityRepository"]>(),
+    webLoginRepository: autoMockObject<ServiceContainer["webLoginRepository"]>(),
     vocabularyRepository: autoMockObject<ServiceContainer["vocabularyRepository"]>(),
     sharedDictionaryRepository: {
       ...autoMockObject<ServiceContainer["sharedDictionaryRepository"]>(),

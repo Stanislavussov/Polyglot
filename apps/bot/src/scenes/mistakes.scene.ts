@@ -17,6 +17,7 @@ import {
 } from "@polyglot/core";
 import { InlineKeyboard } from "grammy";
 import { getRequestSettings } from "../middlewares/request-settings.js";
+import { trackPractice } from "../observability/product-events.js";
 import {
   MISTAKES_PRACTICE_CALLBACK,
   renderMistakeAnswer,
@@ -54,7 +55,9 @@ async function dueMistake(ctx: BotContext, id: number, now: Date): Promise<Learn
 
 async function sendNextCard(ctx: BotContext, lang: SupportedLang, afterAnswer: boolean): Promise<void> {
   const [next] = await ctx.services.learningMistakeRepository.listDue(ctx.user.id, new Date(), 1);
+  if (next && !afterAnswer) trackPractice(ctx, "mistakes", "started");
   if (!next) {
+    if (afterAnswer) trackPractice(ctx, "mistakes", "finished");
     await ctx.reply(t(afterAnswer ? "mistakesDone" : "mistakesNoneDue", lang));
     return;
   }

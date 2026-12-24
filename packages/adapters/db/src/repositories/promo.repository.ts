@@ -96,27 +96,8 @@ export const promoRepository = {
     await getDb().update(featureGrants).set({ expiresAt, extendedAt: now }).where(eq(featureGrants.id, grantId));
   },
 
-  async markNoticed(grantId: number, now: Date, onSite: boolean): Promise<void> {
-    await getDb()
-      .update(featureGrants)
-      .set({ noticedAt: now, noticeOnSite: onSite })
-      .where(eq(featureGrants.id, grantId));
-  },
-
-  async findSiteNotice(userId: number, now: Date): Promise<FeatureGrant | null> {
-    const rows = await getDb()
-      .select()
-      .from(featureGrants)
-      .where(
-        and(eq(featureGrants.userId, userId), eq(featureGrants.noticeOnSite, true), gt(featureGrants.expiresAt, now)),
-      )
-      .orderBy(asc(featureGrants.expiresAt))
-      .limit(1);
-    return rows[0] ?? null;
-  },
-
-  async dismissSiteNotice(userId: number): Promise<void> {
-    await getDb().update(featureGrants).set({ noticeOnSite: false }).where(eq(featureGrants.userId, userId));
+  async markNoticed(grantId: number, now: Date): Promise<void> {
+    await getDb().update(featureGrants).set({ noticedAt: now }).where(eq(featureGrants.id, grantId));
   },
 
   // ── Admin panel ──

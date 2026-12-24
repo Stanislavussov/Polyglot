@@ -8,6 +8,7 @@ import {
   type UserLanguageSettings,
 } from "@polyglot/core";
 import { keyboardWithoutTappedButton, nudgedWord } from "../../notifications/notification.callbacks.js";
+import { trackPractice } from "../../observability/product-events.js";
 import { buildExpressionHubKeyboard, formatExpressionCard } from "../../renderers/expression.renderer.js";
 import type { BotContext } from "../../types.js";
 import { resolveDefaultAIModel } from "../../utils/ai-model.js";
@@ -33,6 +34,7 @@ async function showExpression(ctx: BotContext, settings: UserLanguageSettings | 
   if (creditCost === null) return;
 
   const nativeLang = settings?.nativeLang ?? "en";
+  trackPractice(ctx, "expressions", "started");
   const notice = await ctx.reply(t("exprGenerating", lang));
 
   let expression: GeneratedExpression;
@@ -62,6 +64,7 @@ async function showExpression(ctx: BotContext, settings: UserLanguageSettings | 
     parse_mode: "HTML",
     reply_markup: buildExpressionHubKeyboard(lang),
   });
+  trackPractice(ctx, "expressions", "finished");
 }
 
 /** Learn hub → 💬 Expressions. */

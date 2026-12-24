@@ -1,32 +1,21 @@
-import { ensureLearnerProfile, FEATURE_KEYS, isUnlimitedRole, type User } from "@polyglot/core";
+import { canUseTestAccounts, ensureLearnerProfile, FEATURE_KEYS, type User } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import type { WebServices } from "../services.js";
 import { hasFeature } from "./learn-shared.js";
-import { siteNotice } from "./promo.js";
 import { countNewWords } from "./shared-words.js";
 
 export async function toMe(services: WebServices, user: User) {
-  const [
-    settings,
-    motivation,
-    talk,
-    liveTalk,
-    accessEnding,
-    friendRequests,
-    newWords,
-    dictionaryInvites,
-    showsProgress,
-  ] = await Promise.all([
-    services.userRepository.getSettings(user.id),
-    services.settings.getMotivationConfig(),
-    hasFeature(services, user, FEATURE_KEYS.liveConversation),
-    hasFeature(services, user, FEATURE_KEYS.liveTalk),
-    siteNotice(services, user),
-    services.friendRepository.countIncoming(user.id),
-    countNewWords(services, user.id),
-    services.sharedDictionaryRepository.invitations(user.id),
-    services.learnerProfileRepository.showsProgress(user.id),
-  ]);
+  const [settings, motivation, talk, liveTalk, friendRequests, newWords, dictionaryInvites, showsProgress] =
+    await Promise.all([
+      services.userRepository.getSettings(user.id),
+      services.settings.getMotivationConfig(),
+      hasFeature(services, user, FEATURE_KEYS.liveConversation),
+      hasFeature(services, user, FEATURE_KEYS.liveTalk),
+      services.friendRepository.countIncoming(user.id),
+      countNewWords(services, user.id),
+      services.sharedDictionaryRepository.invitations(user.id),
+      services.learnerProfileRepository.showsProgress(user.id),
+    ]);
   const interfaceLang = settings?.interfaceLang ?? "en";
   // Not before onboarding: the language chosen there is the language of the name.
   const profile = user.onboarded
@@ -40,9 +29,7 @@ export async function toMe(services: WebServices, user: User) {
     interfaceLang,
     // What the shell may offer: a menu item that only opened "not available" or a 403 is left out instead.
     // `talk` is lessons and mistakes, for testers and the admin; `liveTalk` is the talk with the tutor, the admin's alone.
-    // `kids` is for both while testers try it with their children.
-    features: { progress: motivation.enabled, talk, liveTalk, kids: isUnlimitedRole(user.audienceGroup) },
-    accessEnding,
+    features: { progress: motivation.enabled, talk, liveTalk, testAccounts: canUseTestAccounts(user) },
     /** Nickname and monster; null until onboarding is done. */
     profile,
     /** Whether friends may see how this learner is doing. */
@@ -57,5 +44,8 @@ export async function toMe(services: WebServices, user: User) {
 }
 
 export function meRoutes(app: FastifyInstance, services: WebServices): void {
-  app.get("/api/me", async (request) => toMe(services, request.learner));
+  app.get("/api/me", async (request) => ({
+    ...(await toMe(services, request.learner)),
+    testAccount: request.testOwnerId !== null,
+  }));
 }

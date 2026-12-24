@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { claimDevice, forgetAccountData } from "./device-data";
+import { claimDevice, forgetAccountData, restoreAccountData, stashAccountData } from "./device-data";
 
 function memoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -39,6 +39,18 @@ describe("account data held by the browser", () => {
     claimDevice(2);
 
     expect(localStorage.getItem("polyglot.mentor.threads")).toBeNull();
+  });
+
+  it("sets the admin's data aside for a test account and brings it back without the test's", () => {
+    localStorage.setItem("polyglot.mentor.threads", "[1]");
+
+    stashAccountData();
+    expect(localStorage.getItem("polyglot.mentor.threads")).toBeNull();
+    localStorage.setItem("polyglot.translate.history", "[2]");
+    restoreAccountData();
+
+    expect(localStorage.length).toBe(1);
+    expect(localStorage.getItem("polyglot.mentor.threads")).toBe("[1]");
   });
 
   it("keeps the data when the same learner signs back in", () => {

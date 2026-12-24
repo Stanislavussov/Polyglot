@@ -5,6 +5,7 @@ import {
   reactToWord,
   saveSharedWord,
   sendWord,
+  shareWordLink,
   type WordToShare,
   wordOfEntry,
 } from "@polyglot/core";
@@ -12,6 +13,7 @@ import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { ownedLiveEntry } from "./dictionary.js";
+import { newToken } from "./friends.js";
 import { verifySaveToken } from "./save-token.js";
 
 const id = z.coerce.number().int().positive().max(2_147_483_647);
@@ -72,6 +74,18 @@ export function sharedWordRoutes(app: FastifyInstance, services: WebServices, sa
     });
     logEvent("shared_word.sent", { wordId: outcome.word.id, sourceLang: word.sourceLang });
     return reply.status(201).send(outcome.word);
+  });
+
+  /** The same word for someone who is not a friend yet: the link brings it and makes them friends. */
+  app.post("/api/friends/invite/word", async (request, reply) => {
+    const body = sendBody.safeParse(request.body);
+    if (!body.success) return badRequest(reply);
+    const word = await wordToShare(request.learner.id, body.data);
+    if (!word) return notFound(reply);
+    const link = await shareWordLink(services, request.learner.id, word, newToken(), new Date());
+    if (!link) return reply.status(429).send({ code: "too_many_words" });
+    logEvent("shared_word.link_made", { sourceLang: word.sourceLang });
+    return link;
   });
 
   app.post("/api/friends/:id/words/seen", async (request, reply) => {

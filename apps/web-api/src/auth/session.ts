@@ -7,11 +7,15 @@ import { SESSION_TTL_SECONDS, sessionCookie, sessionToken } from "./session-cook
 declare module "fastify" {
   interface FastifyRequest {
     learner: User;
+    /** The admin behind a test account opened in this browser; null in every other session. */
+    testOwnerId: number | null;
   }
 }
 
 export interface SessionClaims {
   sub: number;
+  /** Set while an admin is in a test account: whose account to go back to. */
+  owner?: number;
   /** Seconds since the epoch, set by the signer. */
   iat?: number;
 }
@@ -31,6 +35,7 @@ const PUBLIC_PATHS = new Set([
   "/livez",
   "/api/auth/config",
   "/api/auth/telegram",
+  "/api/auth/telegram/claim",
   "/api/auth/google",
   "/api/auth/dev",
   "/api/auth/logout",
@@ -61,8 +66,12 @@ export function installSessionGuard(app: FastifyInstance, services: WebServices,
     const user = await services.userRepository.findById(claims.sub);
     if (!user?.isActive) return reply.status(401).send({ code: "unauthorized" });
     request.learner = user;
+    request.testOwnerId = claims.owner ?? null;
     if (needsRenewal(claims, Math.floor(Date.now() / 1000))) {
-      reply.header("set-cookie", sessionCookie(app.jwt.sign({ sub: user.id }), production));
+      reply.header(
+        "set-cookie",
+        sessionCookie(app.jwt.sign({ sub: user.id, ...(claims.owner && { owner: claims.owner }) }), production),
+      );
     }
   });
 }

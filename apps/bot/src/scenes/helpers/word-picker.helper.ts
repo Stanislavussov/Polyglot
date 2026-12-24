@@ -21,6 +21,7 @@ import {
   type WordPickerRun,
 } from "@polyglot/core";
 import { wordPickCounter, wordPickEnrichmentCounter } from "../../metrics.js";
+import { trackPractice } from "../../observability/product-events.js";
 import {
   buildLangKeyboard,
   buildPickedSetKeyboard,
@@ -193,6 +194,7 @@ export async function handlePickSaveCallback(ctx: BotContext): Promise<void> {
   }
 
   await saveItem(ctx, userId, run, item, sourceLang.id);
+  trackPractice(ctx, "pick", "saved");
   await ctx.answerCallbackQuery({ text: t("pickSaved", lang) });
   await rerenderSet(ctx, run.id, lang);
 }
@@ -223,6 +225,7 @@ export async function handlePickSaveAllCallback(ctx: BotContext): Promise<void> 
     await saveItem(ctx, userId, run, item, sourceLang.id);
   }
 
+  if (unsaved.length > 0) trackPractice(ctx, "pick", "saved");
   await ctx.answerCallbackQuery({ text: `✅ ${unsaved.length}` });
   await rerenderSet(ctx, runId, lang);
 }
@@ -262,6 +265,7 @@ async function generateAndShowSet(
   const creditCost = await ensureAiQuota(ctx, ctx.user.subscriptionPlan, lang, "wordPick");
   if (creditCost === null) return;
 
+  trackPractice(ctx, "pick", "started");
   let progressMessageId: number | undefined;
   if (options.progressBy === "edit") {
     await editMessageTextOrReply(ctx, t("pickGenerating", lang));
@@ -298,6 +302,7 @@ async function generateAndShowSet(
   const { run, items } = outcome;
 
   wordPickCounter.inc({ status: "generated" });
+  trackPractice(ctx, "pick", "finished");
 
   await ctx.reply(renderPickedSet(run, items, langLabel(ctx, langCode, lang), lang), {
     parse_mode: "HTML",

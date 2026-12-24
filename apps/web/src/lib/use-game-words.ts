@@ -1,6 +1,7 @@
 import { ref } from "vue";
 import { api } from "./api";
 import { learnApi } from "./learn-api";
+import { practiceStep } from "./practice-log";
 import type { SaveState } from "./save-button";
 
 export interface GameWordRef {
@@ -10,6 +11,7 @@ export interface GameWordRef {
 
 /** Keeping, removing and putting back the words met in a game, the same in every game. */
 export function useGameWords(
+  game: "snake" | "feed",
   onSaved: (starterId: string, lang: string, entryId: number) => void,
   remember: () => void,
 ) {
@@ -43,6 +45,7 @@ export function useGameWords(
       for (const { starterId, entryId, lang } of words) {
         if (!starterId || entryId !== null) continue;
         onSaved(starterId, lang, (await learnApi.snakeSaveStarter(starterId, lang)).entryId);
+        practiceStep(game, "saved");
       }
     });
 

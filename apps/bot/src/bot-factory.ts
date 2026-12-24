@@ -17,6 +17,7 @@ import { changesCommand } from "./commands/changes.js";
 import { setBotCommands } from "./commands/commands.js";
 import { promoCommand } from "./commands/promo.js";
 import { startCommand } from "./commands/start.js";
+import { handleWebLoginCallback, WEB_LOGIN_PATTERN } from "./commands/web-login.js";
 import { createContainer } from "./container.js";
 import { authMiddleware } from "./middlewares/auth.js";
 import { conversationAuthPlugin } from "./middlewares/conversation-auth.js";
@@ -470,6 +471,9 @@ export function createPolyglotBot(options: CreatePolyglotBotOptions): Bot<BotCon
 
   // Inert loading button shown while a long operation runs.
   onCallback(NOOP_CALLBACK, (ctx) => ctx.answerCallbackQuery());
+
+  // The yes or no to signing the site in, asked by /start signin_….
+  onCallback(WEB_LOGIN_PATTERN, handleWebLoginCallback);
 
   // "🔄 Try again" on a timeout notice — re-runs the operation that timed out.
   onCallback(RETRY_CALLBACK, handleRetryCallback);

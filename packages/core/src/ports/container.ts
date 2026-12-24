@@ -33,6 +33,7 @@ import type { UserRepository } from "./user.repository.js";
 import type { VideoVocabularyRepository } from "./video-vocabulary.repository.js";
 import type { VocabularyRepository } from "./vocabulary.repository.js";
 import type { VocabularyDictionaryRepository } from "./vocabulary-dictionary.repository.js";
+import type { WebLoginRepository } from "./web-login.repository.js";
 import type { WordPackRepository } from "./word-pack.repository.js";
 import type { WordPickerPresetRepository, WordPickerRunRepository } from "./word-picker.repository.js";
 import type { WordReviewRepository } from "./word-review.repository.js";
@@ -45,6 +46,8 @@ export interface ServiceContainer {
   userRepository: UserRepository;
   /** Channel identity resolution (userId ↔ channel externalId), Fable T24/A1. */
   identityRepository: IdentityRepository;
+  /** Sign-ins to the site confirmed in the bot. */
+  webLoginRepository: WebLoginRepository;
   vocabularyRepository: VocabularyRepository;
   vocabularyDictionaryRepository: VocabularyDictionaryRepository;
   /** Dictionaries learners keep together with friends. */

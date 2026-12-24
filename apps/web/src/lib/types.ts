@@ -16,11 +16,17 @@ export interface Me {
   newWords: number;
   /** Shared dictionaries that wait for this learner's yes. */
   dictionaryInvites: number;
-  /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only);
-   * `kids`: kids mode (testers and the admin). */
-  features: { progress: boolean; talk: boolean; liveTalk: boolean; kids: boolean };
-  /** Personal access about to end, for someone the bot could not tell; null once closed. */
-  accessEnding: AccessEnding | null;
+  /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only). */
+  features: { progress: boolean; talk: boolean; liveTalk: boolean; testAccounts?: boolean };
+  /** An admin is trying the site as this throwaway learner. */
+  testAccount?: boolean;
+}
+
+export interface TestAccount {
+  id: number;
+  plan: string;
+  onboarded: boolean;
+  createdAt: string;
 }
 
 export interface LearnerProfile {
@@ -72,17 +78,14 @@ export type ShareableWord = { entryId: number } | { saveToken: string };
 
 export type AskFriendOutcome = "asked" | "friends" | "already" | "unknown" | "self" | "too_many";
 
+/** The word a link brings, in the languages of whoever looks at it. */
+export type LinkWord = Pick<HistoryWord, "original" | "sourceLang" | "emoji" | "meanings">;
+
 /** What a friend's link opens, before and after the learner accepts it. */
 export type FriendInviteAnswer =
-  | { status: "open" | "friends" | "own"; inviter: LearnerProfile }
+  | { status: "open" | "own"; inviter: LearnerProfile; word: LinkWord | null }
+  | { status: "friends"; friendId: number; inviter: LearnerProfile; word: LinkWord | null }
   | { status: "expired" };
-
-export interface AccessEnding {
-  features: string[];
-  uses: number;
-  expiresAt: string;
-  planLabel: string | null;
-}
 
 /** Words looked up in the extension, kept in the account by choice. Newest first. */
 export interface ExtensionHistoryPage {
@@ -571,4 +574,16 @@ export interface PhotoWordsResult {
   sourceLang: string;
   words: { text: string; translation: string }[];
   canSave: boolean;
+}
+
+/** The word above the translate box; `entryId` once it is in the learner's dictionary. */
+export interface WordOfDay {
+  id: number;
+  lang: string;
+  text: string;
+  translations: { lang: string; text: string }[];
+  meaning: string;
+  example: { target: string; native: string };
+  entryId: number | null;
+  audio: AudioAccess;
 }

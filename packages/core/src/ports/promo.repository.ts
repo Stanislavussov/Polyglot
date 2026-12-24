@@ -46,9 +46,5 @@ export interface PromoRepository {
   /** Grants nobody has been told about yet that end inside the window. */
   findEndingBetween(from: Date, to: Date): Promise<FeatureGrant[]>;
   extend(grantId: number, expiresAt: Date, now: Date): Promise<void>;
-  /** `onSite`: nobody could be told in Telegram, so the website says it until the person closes the line. */
-  markNoticed(grantId: number, now: Date, onSite: boolean): Promise<void>;
-  /** The ending the website still has to mention, or null. */
-  findSiteNotice(userId: number, now: Date): Promise<FeatureGrant | null>;
-  dismissSiteNotice(userId: number): Promise<void>;
+  markNoticed(grantId: number, now: Date): Promise<void>;
 }

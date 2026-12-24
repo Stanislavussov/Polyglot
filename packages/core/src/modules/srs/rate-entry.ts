@@ -1,5 +1,5 @@
 import type { EntrySrsRow, VocabDifficulty, VocabularyRepository } from "../../ports/vocabulary.repository.js";
-import type { WordReviewRepository } from "../../ports/word-review.repository.js";
+import type { AnswerDetails, WordReviewRepository } from "../../ports/word-review.repository.js";
 import { scheduleCardRating } from "./cards-deck.js";
 import type { SrsRating, SrsReviewResult } from "./types.js";
 
@@ -96,7 +96,7 @@ export async function rateEntry(
   entryId: number,
   rating: SrsRating,
   sessionType: string,
-  options: { retry?: boolean } = {},
+  options: { retry?: boolean; answer?: Omit<AnswerDetails, "rating"> } = {},
   now: Date = new Date(),
 ): Promise<Map<number, RatedRow> | null> {
   const rows = await ports.vocabulary.findEntrySrsRows(userId, entryId);
@@ -108,6 +108,6 @@ export async function rateEntry(
     if (!saved) return null;
   }
   const written = await writeSchedules(ports.vocabulary, planned);
-  await ports.reviews.logReview(userId, entryId, sessionType);
+  await ports.reviews.logReview(userId, entryId, sessionType, { ...options.answer, rating });
   return written;
 }

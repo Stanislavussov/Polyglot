@@ -90,7 +90,7 @@ export interface EndingGrant {
   planLabel: string | null;
 }
 
-/** The facts an ending is judged and worded by, shared by the bot's message and the website's line. */
+/** The facts an ending is judged and worded by, for the bot's message. */
 export async function describeEnding(
   deps: {
     promo: Pick<PromoRepository, "listOpenGrants">;

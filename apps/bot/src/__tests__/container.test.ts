@@ -12,6 +12,7 @@ vi.mock("@polyglot/adapter-db", () => ({
     create: vi.fn().mockResolvedValue({ id: 1 }),
     getSettings: vi.fn().mockResolvedValue({ userId: 1, interfaceLang: "en" }),
   },
+  webLoginRepository: { approve: vi.fn(), claim: vi.fn() },
   identityRepository: {
     resolveUserId: vi.fn().mockResolvedValue(1),
     findExternalId: vi.fn().mockResolvedValue("123"),

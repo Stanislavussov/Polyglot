@@ -1,4 +1,5 @@
 import fastifyJwt from "@fastify/jwt";
+import { WEB_RELEASE, WEB_RELEASE_HEADER } from "@polyglot/core/web-release";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import { installExtensionCors, installExtensionGuard, isExtensionPath } from "./auth/extension-guard.js";
 import { readExtensionToken } from "./auth/extension-token.js";
@@ -26,6 +27,7 @@ import { mistakeRoutes } from "./routes/mistakes.js";
 import { onboardingRoutes } from "./routes/onboarding.js";
 import { photoRoutes } from "./routes/photo.js";
 import { planRoutes } from "./routes/plan.js";
+import { practiceRoutes } from "./routes/practice.js";
 import { profileRoutes } from "./routes/profile.js";
 import { progressRoutes } from "./routes/progress.js";
 import { promoRoutes } from "./routes/promo.js";
@@ -37,9 +39,11 @@ import { sharedDictionaryRoutes } from "./routes/shared-dictionaries.js";
 import { sharedWordRoutes } from "./routes/shared-words.js";
 import { snakeRoutes } from "./routes/snake.js";
 import { templateRoutes } from "./routes/template.js";
+import { testAccountRoutes } from "./routes/test-accounts.js";
 import { translateRoutes } from "./routes/translate.js";
 import { videoRoutes } from "./routes/videos.js";
 import { voiceRoutes } from "./routes/voice.js";
+import { wordOfDayRoutes } from "./routes/word-of-day.js";
 import { wordPickerRoutes } from "./routes/word-picker.js";
 import type { WebServices } from "./services.js";
 import { inlineScriptHashes } from "./static-csp.js";
@@ -90,6 +94,7 @@ export async function buildWebApiApp(
   const csp = contentSecurityPolicy(config.staticDir ? inlineScriptHashes(config.staticDir) : []);
   app.addHook("onSend", async (request, reply) => {
     reply.header("content-security-policy", csp);
+    if (request.url.startsWith("/api/")) reply.header(WEB_RELEASE_HEADER, WEB_RELEASE);
     // A cached service worker keeps an old push handler alive; the browser must revalidate it every time.
     if (request.url === "/sw.js") reply.header("cache-control", "no-cache");
     reply.header("x-content-type-options", "nosniff");
@@ -113,6 +118,7 @@ export async function buildWebApiApp(
 
   authRoutes(app, services, config, options.now);
   meRoutes(app, services);
+  testAccountRoutes(app, services, config.production);
   profileRoutes(app, services);
   friendRoutes(app, services);
   sharedDictionaryRoutes(app, services);
@@ -124,6 +130,8 @@ export async function buildWebApiApp(
   reviewRoutes(app, services);
   snakeRoutes(app, services);
   feedRoutes(app, services);
+  practiceRoutes(app, services);
+  wordOfDayRoutes(app, services);
   cardAudioRoutes(app, services);
   cardExploreRoutes(app, services);
   entryExploreRoutes(app, services);

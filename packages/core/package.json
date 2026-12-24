@@ -9,6 +9,11 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./practice": {
+      "source": "./src/modules/practice/modes.ts",
+      "types": "./dist/modules/practice/modes.d.ts",
+      "import": "./dist/modules/practice/modes.js"
+    },
     "./word-feed": {
       "source": "./src/modules/word-feed/session.ts",
       "types": "./dist/modules/word-feed/session.d.ts",
@@ -23,6 +28,16 @@
       "source": "./src/modules/identity/login-link.ts",
       "types": "./dist/modules/identity/login-link.d.ts",
       "import": "./dist/modules/identity/login-link.js"
+    },
+    "./web-release": {
+      "source": "./src/modules/web-release.ts",
+      "types": "./dist/modules/web-release.d.ts",
+      "import": "./dist/modules/web-release.js"
+    },
+    "./word-link": {
+      "source": "./src/modules/shared-words/link-token.ts",
+      "types": "./dist/modules/shared-words/link-token.d.ts",
+      "import": "./dist/modules/shared-words/link-token.js"
     },
     "./plan-price": {
       "source": "./src/modules/subscriptions/plan-price.ts",

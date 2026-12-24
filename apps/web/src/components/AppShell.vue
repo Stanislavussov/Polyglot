@@ -1,5 +1,5 @@
 <template>
-  <ShellSkeleton v-if="!ready" :label="t('web.common.loading')" :placeholder="page === 'translate' ? '…' : undefined" />
+  <ShellSkeleton v-if="!ready" :label="t('web.common.loading')" :placeholder="page === 'translate' ? '…' : undefined" :onboarding="onboarding" />
   <div v-else class="flex min-h-dvh flex-col pt-14 md:flex-row md:pt-0">
     <!-- Onboarding shows no way out: the menu let learners skip into a translator with no languages. -->
     <aside
@@ -78,19 +78,16 @@
     </DialogRoot>
 
     <main class="relative flex min-w-0 flex-1 flex-col">
+      <!-- In onboarding too: walking it is what a test account is for. -->
+      <TestAccountBar />
+      <!-- No way to close it while the site is in beta. Not in onboarding, which has one thing to finish. -->
+      <BetaBar v-if="!onboarding" />
       <!-- Silent by default: a gift just earned shows once, the install offer only on the start page, never over a task. -->
       <Transition name="collapse">
         <div v-if="stripNews" class="collapse-box">
           <div>
             <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
-            <TopStrip
-              v-else
-              offer
-              :text="t('web.pwa.installTitle')"
-              :hide-label="t('web.install.later')"
-              @open="acceptInstallOffer"
-              @hide="answerInstallOffer('later')"
-            />
+            <InstallBanner v-else @install="acceptInstallOffer" @later="answerInstallOffer('later')" />
           </div>
         </div>
       </Transition>
@@ -125,13 +122,12 @@
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
         <component :is="content" :key="page" />
-        <!-- On one page and under its content: nothing moves when it arrives, and nobody meets it on every screen. -->
-        <AccessEndingNotice v-if="page === 'translate' && me?.accessEnding" :ending="me.accessEnding" @close="closeAccessEnding" />
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
     <InstallGuide />
     <ShareWordSheet />
+    <ReportSheet />
   </div>
   <AppToast />
 </template>
@@ -175,10 +171,12 @@ import { showTabIcon } from "../lib/monster-icon";
 import { toast } from "../lib/toast";
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName } from "../lib/types";
+import { flushOutbox } from "../lib/outbox";
+import { modeOfPage, practiceStep } from "../lib/practice-log";
 import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
-import AccessEndingNotice from "./AccessEndingNotice.vue";
+import BetaBar from "./BetaBar.vue";
 import BrandMark from "./BrandMark.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
@@ -195,13 +193,16 @@ import MonsterView from "./MonsterView.vue";
 import PlanView from "./PlanView.vue";
 import PromoView from "./PromoView.vue";
 import ProgressView from "./ProgressView.vue";
+import ReportSheet from "./ReportSheet.vue";
 import ReviewView from "./ReviewView.vue";
 import SettingsView from "./SettingsView.vue";
 import { captureEarlyInput, rememberTitle } from "../lib/early-input";
 import AppToast from "./AppToast.vue";
+import InstallBanner from "./InstallBanner.vue";
 import InstallGuide from "./InstallGuide.vue";
 import ShareWordSheet from "./ShareWordSheet.vue";
 import ShellSkeleton from "./ShellSkeleton.vue";
+import TestAccountBar from "./TestAccountBar.vue";
 import TopStrip from "./TopStrip.vue";
 import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";
@@ -368,13 +369,10 @@ onMounted(async () => {
   ready.value = true;
   setTitle(page.value);
   void registerServiceWorker();
+  // What an earlier visit could not send.
+  void flushOutbox();
   void autoSwitchToApp();
 });
-
-function closeAccessEnding(): void {
-  if (me.value) me.value = { ...me.value, accessEnding: null };
-  void api.dismissAccessEnding().catch(() => undefined);
-}
 
 const pushOffer = ref(false);
 const pushSwitched = ref(false);
@@ -446,6 +444,11 @@ watch([ready, page], ([isReady]) => {
   if (isReady) void nextTick(rememberTitle);
 });
 
+watch([ready, page], ([isReady, current]) => {
+  const mode = modeOfPage(current);
+  if (isReady && mode) practiceStep(mode, "opened");
+});
+
 // Fetched only off the Progress tab: that tab announces a fresh gift itself, and the claim is consumed by whichever
 // request makes it, so it is shown on whatever page made it. A failure leaves the strip out.
 let giftRequested = false;
@@ -483,11 +486,13 @@ onMounted(() => {
   window.addEventListener("touchstart", onTouchStart, { passive: true });
   window.addEventListener("touchend", onTouchEnd, { passive: true });
   window.addEventListener("popstate", onPopState);
+  window.addEventListener("online", flushOutbox);
 });
 
 onBeforeUnmount(() => {
   window.removeEventListener("touchstart", onTouchStart);
   window.removeEventListener("touchend", onTouchEnd);
   window.removeEventListener("popstate", onPopState);
+  window.removeEventListener("online", flushOutbox);
 });
 </script>

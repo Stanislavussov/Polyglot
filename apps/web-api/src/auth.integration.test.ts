@@ -2,11 +2,13 @@
  * AC 1 — Telegram Login on the web opens a session on the bot user's row, and
  * creates (not onboarded) a user the bot has never seen.
  */
-import { getDb, userRepository } from "@polyglot/adapter-db";
-import { loginStartPayload } from "@polyglot/core/login-link";
+
+import { getDb, userRepository, webLoginRepository } from "@polyglot/adapter-db";
+import { loginChallenge, loginCode, newLoginSecret, signInStartPayload } from "@polyglot/core/login-link";
+import { WEB_RELEASE, WEB_RELEASE_HEADER } from "@polyglot/core/web-release";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
-import { messageUpdate } from "../../bot/src/test-helpers/integration/bot-harness.js";
+import { callbackQueryUpdate, messageUpdate } from "../../bot/src/test-helpers/integration/bot-harness.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { createWebHarness, WEB_ORIGIN } from "./test-helpers/web-harness.js";
 
@@ -44,33 +46,74 @@ describe("web login (Telegram)", () => {
   it.each([
     { who: "a brand-new person", onboarded: false },
     { who: "a bot user", onboarded: true },
-  ])("answers the login page's bot link with a sign-in button for $who", async ({ onboarded }) => {
-    const web = await createWebHarness({ webAppOrigin: "https://learn.test" });
+  ])("signs in the waiting page after $who confirms in the bot, once", async ({ onboarded }) => {
+    const web = await createWebHarness();
     const telegramId = uniqueTelegramId();
     if (onboarded) await arrangeOnboardedTranslator(telegramId);
-    const { botLoginUrl } = (await web.call("", "GET", "/api/auth/config")).body as { botLoginUrl: string };
-    const payload = new URL(botLoginUrl).searchParams.get("start");
+    const secret = newLoginSecret();
+    const challenge = await loginChallenge(secret);
+    const claim = () => web.call("", "POST", "/api/auth/telegram/claim", { secret });
 
-    await web.bot.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: `/start ${payload}` }));
+    await web.bot.dispatch(
+      messageUpdate({ chatId: telegramId, fromId: telegramId, text: `/start ${signInStartPayload(challenge)}` }),
+    );
+
+    // The question names the code on the page; asking alone opens nothing.
+    const question = web.bot.sent.filter((call) => call.method === "sendMessage").at(-1)?.payload;
+    expect(question?.text).toContain(loginCode(challenge));
+    expect(question?.reply_markup).toMatchObject({
+      inline_keyboard: [[{ callback_data: `weblogin:ok:${challenge}` }], [{ callback_data: "weblogin:no" }]],
+    });
+    expect((await claim()).body).toEqual({ me: null });
+
+    web.bot.reset();
+    await web.bot.dispatch(
+      callbackQueryUpdate({ chatId: telegramId, fromId: telegramId, messageId: 1, data: `weblogin:ok:${challenge}` }),
+    );
+
+    expect(web.bot.sent.map((call) => call.method)).toContain("editMessageText");
+    const claimed = await web.app.inject({
+      method: "POST",
+      url: "/api/auth/telegram/claim",
+      headers: { origin: WEB_ORIGIN },
+      payload: { secret },
+    });
+    const owner = await web.bot.services.identityRepository.resolveUserId("telegram", String(telegramId));
+    expect(claimed.json()).toMatchObject({ me: { id: owner, onboarded } });
+    const cookie = String(claimed.headers["set-cookie"]).split(";")[0] ?? "";
+    expect((await web.call(cookie, "GET", "/api/me")).body).toMatchObject({ id: owner });
+    expect((await claim()).body).toEqual({ me: null });
+  });
+
+  it("signs nobody in after a no, an expired yes, or for a deactivated account", async () => {
+    const web = await createWebHarness();
+    const telegramId = uniqueTelegramId();
+    const userId = await arrangeOnboardedTranslator(telegramId);
+    const secret = newLoginSecret();
+    const challenge = await loginChallenge(secret);
+    const claim = () => web.call("", "POST", "/api/auth/telegram/claim", { secret });
+    const tap = (data: string) =>
+      web.bot.dispatch(callbackQueryUpdate({ chatId: telegramId, fromId: telegramId, messageId: 1, data }));
+
+    await tap("weblogin:no");
+    expect((await claim()).body).toEqual({ me: null });
+
+    await webLoginRepository.approve(challenge, userId, new Date(Date.now() - 1000));
+    expect((await claim()).body).toEqual({ me: null });
+
+    await tap(`weblogin:ok:${challenge}`);
+    await getDb().$client`update users set is_active = false where id = ${userId}`;
+    expect((await claim()).status).toBe(401);
+  });
+
+  it("still answers the link of a login page opened before the update", async () => {
+    const web = await createWebHarness({ webAppOrigin: "https://learn.test" });
+    const telegramId = uniqueTelegramId();
+
+    await web.bot.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: "/start login_L2xlYXJuLw" }));
 
     const markup = web.bot.sent.filter((call) => call.method === "sendMessage").at(-1)?.payload.reply_markup;
     expect(markup).toMatchObject({ inline_keyboard: [[{ login_url: { url: "https://learn.test/login/" } }]] });
-    // The site then lands on the account the bot just resolved, not on a second one.
-    const { body } = await web.login(telegramId);
-    const owner = await web.bot.services.identityRepository.resolveUserId("telegram", String(telegramId));
-    expect(body).toMatchObject({ id: owner, onboarded });
-  });
-
-  it("brings the learner back to the page the login interrupted", async () => {
-    const web = await createWebHarness({ webAppOrigin: "https://learn.test" });
-    const telegramId = uniqueTelegramId();
-    const start = loginStartPayload("/learn/talk/?session=7d3b9fa0-2483-49f1-a2fc-007b2c95d201");
-
-    await web.bot.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: `/start ${start}` }));
-
-    const markup = web.bot.sent.filter((call) => call.method === "sendMessage").at(-1)?.payload.reply_markup;
-    const url = "https://learn.test/login/?next=%2Flearn%2Ftalk%2F%3Fsession%3D7d3b9fa0-2483-49f1-a2fc-007b2c95d201";
-    expect(markup).toMatchObject({ inline_keyboard: [[{ login_url: { url } }]] });
   });
 
   it("rejects a forged login and requests without a session", async () => {
@@ -93,5 +136,13 @@ describe("web login (Telegram)", () => {
     await getDb().$client`update users set is_active = false where id = ${userId}`;
 
     expect((await web.call(cookie, "GET", "/api/me")).status).toBe(401);
+  });
+
+  it("names the site's release in every API answer, a refusal too, so an old page can tell it is too old", async () => {
+    const web = await createWebHarness();
+    for (const url of ["/api/auth/config", "/api/me"]) {
+      const res = await web.app.inject({ method: "GET", url });
+      expect(res.headers[WEB_RELEASE_HEADER]).toBe(String(WEB_RELEASE));
+    }
   });
 });
