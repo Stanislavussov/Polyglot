@@ -112,6 +112,8 @@ interface AiScript {
   turnEnd?: { complete: boolean; reason: string } | Error;
   issues?: { fragment: string; correction: string }[];
   reply?: string;
+  /** The stronger model's verdict on each reported mistake; by default all are real. */
+  verdicts?: { number: number; real: boolean }[] | Error;
   /** What the second look finds mis-heard; by default nothing. */
   fixes?: TranscriptFix[] | Error;
   /** Holds the second look's answer back until it resolves. */
@@ -133,6 +135,10 @@ function setup(script: AiScript = {}) {
     if (prompt.includes("finished their turn")) {
       if (script.turnEnd instanceof Error) throw script.turnEnd;
       return script.turnEnd ?? { complete: true, reason: "complete" };
+    }
+    if (prompt.includes("Decide for each report")) {
+      if (script.verdicts instanceof Error) throw script.verdicts;
+      return { verdicts: script.verdicts ?? (script.issues ?? []).map((_, i) => ({ number: i + 1, real: true })) };
     }
     if (prompt.includes("Find their real mistakes")) {
       return {
@@ -374,6 +380,42 @@ describe("takeLearnerTurn", () => {
       "What did you watch?",
     ]);
     expect(t.repos.turns.at(-1)?.text).toBe("Oh, you went to the cinema! What did you watch?");
+  });
+
+  it("never accuses a correct sentence: a mistake the stronger model rejects is neither shown nor saved", async () => {
+    const t = setup({
+      heard: "Don't you speak Czech? I go there yesterday.",
+      issues: [
+        { fragment: "Don't you speak", correction: "Do you not speak" },
+        { fragment: "I go", correction: "I went" },
+      ],
+      verdicts: [
+        { number: 1, real: false },
+        { number: 2, real: true },
+      ],
+    });
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+
+    expect(t.events.find((e) => e.type === "mistakes")).toMatchObject({ items: [{ fragment: "I go" }] });
+    expect(t.repos.mistakes.map((m) => m.fragment)).toEqual(["I go"]);
+    const verify = vi.mocked(t.ai.generateObject).mock.calls.find(([p]) => p.includes("Decide for each report"));
+    expect(verify?.[2]).toBe("review");
+  });
+
+  it("saves nothing unconfirmed when the second look fails, and still answers", async () => {
+    const t = setup({ issues: [{ fragment: "I go", correction: "I went" }], verdicts: new Error("down") });
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+
+    expect(t.repos.mistakes).toEqual([]);
+    expect(t.events.map((e) => e.type)).toEqual(["heard", "mistakes", "say", "say", "done"]);
+  });
+
+  it("asks for no second look when the check found nothing", async () => {
+    const t = setup();
+    await takeLearnerTurn(t.deps, t.ctx, audio, t.emit);
+
+    const prompts = vi.mocked(t.ai.generateObject).mock.calls.map(([prompt]) => prompt);
+    expect(prompts.some((prompt) => prompt.includes("Decide for each report"))).toBe(false);
   });
 
   it("does not hold the voice back for a slow mistake check", async () => {

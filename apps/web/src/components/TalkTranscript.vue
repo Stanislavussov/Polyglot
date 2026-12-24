@@ -27,7 +27,7 @@
                   <s>{{ part.mistake.fragment }}</s> → <b>{{ part.mistake.correction }}</b>
                 </p>
                 <p>{{ part.mistake.explanation }}</p>
-                <p v-if="part.mistake.example" class="italic text-ink-muted">{{ part.mistake.example }}</p>
+                <p v-if="part.mistake.example" class="text-ink-muted">{{ t("web.learn.grammar.example") }} <i>{{ part.mistake.example }}</i></p>
               </PopoverContent>
             </PopoverPortal>
           </PopoverRoot>

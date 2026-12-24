@@ -53,7 +53,23 @@ function scriptedAi(heard: string[]) {
       return { fixes: heardText.includes("grin") ? [{ heard: "grin", meant: "green", kind: "misheard" }] : [] };
     }
     if (prompt.includes("has just paused")) return { complete: true, reason: "complete" };
+    if (prompt.includes("Decide for each report")) {
+      return { verdicts: [{ number: 1, real: !prompt.includes("Do you not speak") }] };
+    }
     if (prompt.includes("Find their real mistakes")) {
+      if (prompt.includes("Don't you speak Czech?")) {
+        return {
+          errors: [
+            {
+              fragment: "Don't you speak",
+              correction: "Do you not speak",
+              category: "grammar",
+              explanation: "A question takes no negation.",
+              example: "Do you speak Czech?",
+            },
+          ],
+        };
+      }
       return prompt.includes("goed")
         ? {
             errors: [
@@ -303,6 +319,15 @@ describe("web live conversation", () => {
 
     const history = await call("GET", "/api/conversations");
     expect(history.body).toMatchObject({ remainingSec: null, items: [{ id: sessionId, mistakeCount: 1 }] });
+  });
+
+  it("keeps a correct phrase the quick check accused out of the call and out of My mistakes", async () => {
+    const { stream, call } = await setUp("admin", ["Don't you speak Czech?"]);
+    const opened = await stream("/api/conversation");
+    const turn = await stream(`/api/conversation/${String(opened.lines[0]!.id)}/turn`, wav(1));
+
+    expect(turn.lines.find((line) => line.type === "mistakes")).toMatchObject({ items: [] });
+    expect((await call("GET", "/api/mistakes")).body).toMatchObject({ items: [] });
   });
 
   it("keeps mistakes from a call and a grammar check together, until fixed three times in a row", async () => {

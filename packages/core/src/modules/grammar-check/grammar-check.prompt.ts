@@ -1,4 +1,5 @@
 import { getLanguageName } from "../i18n/language-registry.js";
+import { NOT_A_MISTAKE_RULE } from "./not-a-mistake.prompt.js";
 
 export interface GrammarCheckPromptInput {
   /** The learner's text, verbatim. */
@@ -41,6 +42,8 @@ ${describeLanguages(input)}
 Step 1. Detect the language of the text and put its ISO 639-1 code in detectedLanguage. If it is none of the languages above, return errors [], correctedText "" and naturalAlternative null, and stop.
 
 Step 2. Check everything in that language's grammar basics: grammar, vocabulary and word choice, prepositions, articles, word order, agreement (gender, number, case), tense and aspect, spelling, punctuation.
+
+${NOT_A_MISTAKE_RULE}
 
 For each mistake:
 - fragment: the wrong part, copied exactly from the text.
