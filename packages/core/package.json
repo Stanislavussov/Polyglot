@@ -59,6 +59,18 @@
       "types": "./dist/modules/entitlements/paid-features.d.ts",
       "import": "./dist/modules/entitlements/paid-features.js"
     },
+    "./run-phrases": {
+      "source": "./src/modules/game-phrases/run-phrases.ts",
+      "types": "./dist/modules/game-phrases/run-phrases.d.ts",
+      "import": "./dist/modules/game-phrases/run-phrases.js"
+    },
+    "./run-phrases.json": "./dist/modules/game-phrases/datasets/run-phrases.json",
+    "./slope-pairs": {
+      "source": "./src/modules/game-phrases/slope-pairs.ts",
+      "types": "./dist/modules/game-phrases/slope-pairs.d.ts",
+      "import": "./dist/modules/game-phrases/slope-pairs.js"
+    },
+    "./slope-pairs.json": "./dist/modules/game-phrases/datasets/slope-pairs.json",
     "./word-snake": {
       "source": "./src/modules/word-snake/session.ts",
       "types": "./dist/modules/word-snake/session.d.ts",
@@ -66,7 +78,7 @@
     }
   },
   "scripts": {
-    "build": "tsc && rm -rf dist/modules/i18n/locales && cp -r src/modules/i18n/locales dist/modules/i18n/locales && cp -r src/modules/topics/datasets dist/modules/topics/datasets",
+    "build": "tsc && rm -rf dist/modules/i18n/locales && cp -r src/modules/i18n/locales dist/modules/i18n/locales && rm -rf dist/modules/game-phrases/datasets && cp -r src/modules/topics/datasets dist/modules/topics/datasets && cp -r src/modules/game-phrases/datasets dist/modules/game-phrases/datasets",
     "dev": "tsc --watch",
     "clean": "rm -rf dist tsconfig.tsbuildinfo"
   },

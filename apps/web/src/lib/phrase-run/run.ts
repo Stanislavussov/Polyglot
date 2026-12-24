@@ -1,4 +1,4 @@
-import { type PhraseGap, phraseGaps, type RunPhrase } from "./phrases";
+import { type PhraseGap, phraseGaps, type RunPhrase } from "@polyglot/core/run-phrases";
 
 /**
  * The rules of the run, without a picture: tests play whole runs of it. Distances are metres, times are seconds.

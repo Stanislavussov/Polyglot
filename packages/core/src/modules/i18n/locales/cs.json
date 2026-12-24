@@ -1731,6 +1731,7 @@
   "web.run.record": "Nový rekord!",
   "web.run.best": "Nejlepší běh, slov: {count}",
   "web.run.missed": "Fráze k zapamatování",
+  "web.run.right": "Fráze bez chyb: {count}",
   "web.run.again": "Běžet znovu",
   "web.learn.hub.slope.title": "Slovní sjezd",
   "web.slope.title": "Slovní sjezd",

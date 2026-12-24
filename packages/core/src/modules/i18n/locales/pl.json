@@ -1731,6 +1731,7 @@
   "web.run.record": "Nowy rekord!",
   "web.run.best": "Najlepszy bieg, słów: {count}",
   "web.run.missed": "Zdania do zapamiętania",
+  "web.run.right": "Zdania bez błędów: {count}",
   "web.run.again": "Biegnij jeszcze raz",
   "web.learn.hub.slope.title": "Zjazd ze słowami",
   "web.slope.title": "Zjazd ze słowami",

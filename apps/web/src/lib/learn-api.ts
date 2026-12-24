@@ -4,6 +4,9 @@ import type { SnakeSession } from "@polyglot/core/word-snake";
 import { request } from "./api";
 import type { AudioAccess, MentorTurn } from "./types";
 
+/** The games with phrases of their own. */
+export type PhraseGame = "run" | "slope";
+
 export interface GrammarIssue {
   fragment: string;
   correction: string;
@@ -166,6 +169,10 @@ export const learnApi = {
     request<{ game: SnakeSession | null; audio: AudioAccess }>("POST", "/games/snake", body),
   snakeSaveStarter: (id: string, language: string) =>
     request<{ entryId: number }>("POST", "/games/snake/starters", { id, language }),
+  savedGamePhrases: (game: PhraseGame, ids: readonly string[]) =>
+    request<{ ids: string[] }>("POST", `/games/${game}/phrases/saved`, { ids }),
+  saveGamePhrase: (game: PhraseGame, id: string) =>
+    request<{ entryId: number }>("POST", `/games/${game}/phrases`, { id }),
   feedGame: (body: {
     seen: number[];
     seenStarters: string[];

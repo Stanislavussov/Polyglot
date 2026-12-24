@@ -1731,6 +1731,7 @@
   "web.run.record": "Новий рекорд!",
   "web.run.best": "Найкращий забіг, слів: {count}",
   "web.run.missed": "Ці фрази варто запам’ятати",
+  "web.run.right": "Фрази без помилок: {count}",
   "web.run.again": "Ще забіг",
   "web.learn.hub.slope.title": "Словесний спуск",
   "web.slope.title": "Словесний спуск",

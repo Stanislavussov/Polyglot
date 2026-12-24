@@ -34,19 +34,7 @@
           </div>
         </div>
         <button type="button" class="btn-primary max-sm:w-full" @click="begin">{{ t("web.slope.again") }}</button>
-        <div v-if="result.missed.length > 0" class="space-y-2">
-          <h3 class="text-xl font-semibold">{{ t("web.run.missed") }}</h3>
-          <ul class="divide-y divide-line">
-            <li v-for="pair in result.missed" :key="pair.id" class="flex items-center gap-3 py-3">
-              <div class="min-w-0 flex-1">
-                <p lang="en" class="break-words text-base font-semibold">{{ fullPair(pair) }}</p>
-                <p :lang="meaningOf(pair, hintLang).lang" class="break-words text-sm text-ink-muted">{{ meaningOf(pair, hintLang).text }}</p>
-                <p lang="en" class="break-words text-sm">{{ pair.example }}</p>
-              </div>
-              <button type="button" class="btn-icon" :aria-label="t('web.audio.listenLabel', { text: pair.example })" :title="t('web.audio.listen')" @click="sound?.sayNow(pair.id)"><Volume2 class="size-4" aria-hidden="true" /></button>
-            </li>
-          </ul>
-        </div>
+        <GamePhrases :key="game" game="slope" :missed="result.missed.map(shown)" :right="right.map(shown)" @listen="sound?.sayNow($event)" />
       </template>
       <template v-else>
         <p class="text-base">{{ t("web.slope.intro") }}</p>
@@ -88,7 +76,6 @@
 </template>
 
 <script setup lang="ts">
-import { Volume2 } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from "vue";
 import { lang, t } from "../lib/i18n";
 import { dayOf, remember } from "../lib/kids-memory";
@@ -98,10 +85,12 @@ import { RunSound } from "../lib/phrase-run/sound";
 import { practiceStep } from "../lib/practice-log";
 import { settings } from "../lib/settings-store";
 import type { SlopeResult } from "../lib/slope/game";
-import { fullPair, meaningOf, PAIR_LEVELS, type PairKind, type WordPair } from "../lib/slope/pairs";
+import { fullPair, meaningOf, PAIR_LEVELS, type PairKind, type WordPair } from "@polyglot/core/slope-pairs";
 import { chooseFamilies, type Family } from "../lib/slope/ride";
 import { loadSlope, type SlopeSettings, saveSlope } from "../lib/slope/store";
+import type { PlayedPhrase } from "../lib/use-game-phrases";
 import BackLink from "./BackLink.vue";
+import GamePhrases from "./GamePhrases.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import SlopeStage from "./SlopeStage.vue";
 import ToggleChip from "./ToggleChip.vue";
@@ -128,6 +117,20 @@ const families = shallowRef<readonly Family[]>([]);
 const known = shallowRef<ReadonlySet<string>>(new Set());
 const sound = shallowRef<RunSound | null>(null);
 const result = shallowRef<SlopeResult | null>(null);
+const right = computed(() => {
+  const { played, missed = [] } = result.value ?? {};
+  const wrong = new Set(missed.map(({ id }) => id));
+  return families.value.flatMap(({ partners }) => partners).filter(({ id }) => played?.has(id) && !wrong.has(id));
+});
+
+const shown = (pair: WordPair): PlayedPhrase => ({
+  id: pair.id,
+  text: fullPair(pair),
+  meaning: meaningOf(pair, hintLang.value),
+  example: pair.example,
+  // An explanation in English is no translation: a card needs the learner's own language.
+  savable: hintLang.value !== "en" && Boolean(pair.meanings[hintLang.value]),
+});
 const play = ref<HTMLElement | null>(null);
 const doneTitle = ref<HTMLElement | null>(null);
 
@@ -137,7 +140,7 @@ async function begin(): Promise<void> {
   sound.value = new RunSound(true, saved.value.sound, "/slope/audio");
   const { kind, level, known: knowledge } = saved.value;
   try {
-    const all = (await loadPart("slope-pairs", () => import("../lib/slope/pairs.json")))
+    const all = (await loadPart("slope-pairs", () => import("@polyglot/core/slope-pairs.json")))
       .default as unknown as readonly WordPair[];
     const fitting = all.filter((pair) => pair.kind === kind && pair.level === level);
     families.value = chooseFamilies(fitting, knowledge, dayOf(new Date()), Math.random);

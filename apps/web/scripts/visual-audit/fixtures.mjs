@@ -327,6 +327,11 @@ export function fixtures(long, ui = "en") {
         ].map((item, i) => (long ? { ...item, lang: ["kk", "de", "de"][i] } : item)),
       }),
     },
+    "POST /games/snake/starters": { entryId: 900 },
+    "POST /games/run/phrases/saved": ({ ids }) => ({ ids: ids.slice(0, 1) }),
+    "POST /games/run/phrases": { entryId: 901 },
+    "POST /games/slope/phrases/saved": ({ ids }) => ({ ids: ids.slice(0, 1) }),
+    "POST /games/slope/phrases": { entryId: 902 },
     "POST /games/feed": {
       audio: "ok",
       game: createFeedSession(

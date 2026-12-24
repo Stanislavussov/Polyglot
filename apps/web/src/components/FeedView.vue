@@ -40,7 +40,7 @@
       <!-- Words met last time and not kept: this is their second chance before the new game brings others. -->
       <div v-if="fresh.length > 0" class="card space-y-3">
         <h2 class="text-2xl font-semibold">{{ t("web.feed.lastWords") }}</h2>
-        <FeedWordList v-bind="listProps" :words="fresh.map((item) => ({ item }))" @open="wordFailed = false" @change="changeWord" />
+        <FeedWordList v-bind="listProps" :words="fresh.map((item) => ({ item }))" @open="wordFailed = null" @change="changeWord" />
         <button v-if="unsaved.length > 0" type="button" class="btn-secondary w-full sm:w-auto" :disabled="savingWord" @click="saveAll">{{ t("web.feed.saveAll") }}</button>
         <p role="status" :class="['text-sm', { 'text-danger': allFailed, 'sr-only': !allMessage }]">{{ allMessage }}</p>
       </div>
@@ -98,7 +98,7 @@
         <button v-if="unsaved.length > 0" type="button" class="btn-secondary max-sm:w-full" :disabled="savingWord" @click="saveAll">{{ t("web.feed.saveAll") }}</button>
       </div>
       <p role="status" :class="['text-sm', { 'text-danger': allFailed, 'sr-only': !allMessage }]">{{ allMessage }}</p>
-      <FeedWordList v-bind="listProps" :words="played" @open="wordFailed = false" @change="changeWord" />
+      <FeedWordList v-bind="listProps" :words="played" @open="wordFailed = null" @change="changeWord" />
     </div>
   </section>
 </template>
@@ -108,6 +108,7 @@ import { FEED_LIVES, type FeedItem, feedEaten, feedStars, feedWon } from "@polyg
 import { Heart, Pause, SkipForward, Star, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
+import { feedWordKey } from "../lib/feed-store";
 import { sceneTime } from "../lib/scene-time";
 import { languageName } from "../lib/settings-store";
 import { useFeedGame } from "../lib/use-feed-game";
@@ -154,7 +155,7 @@ const clue = ref<HTMLElement | null>(null);
 const nextButton = ref<HTMLElement | null>(null);
 const resumeButton = ref<HTMLElement | null>(null);
 const doneTitle = ref<HTMLElement | null>(null);
-const wordFailed = ref(false);
+const wordFailed = ref<string | null>(null);
 const allFailed = ref(false);
 const allSaved = ref(false);
 
@@ -189,7 +190,9 @@ const message = computed(() => {
 
 async function changeWord(item: FeedItem, change: "save" | "remove" | "restore"): Promise<void> {
   const run = { save: (word: FeedItem) => saveWords([word]), remove: removeWord, restore: restoreWord }[change];
-  wordFailed.value = !(await run(item));
+  const key = feedWordKey(item);
+  if (!(await run(item))) wordFailed.value = key;
+  else if (wordFailed.value === key) wordFailed.value = null;
 }
 
 async function saveAll(): Promise<void> {

@@ -1,8 +1,8 @@
 import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { fullPhrase, phraseGaps, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase } from "@polyglot/core/run-phrases";
+import phrasesJson from "@polyglot/core/run-phrases.json";
 import { describe, expect, it } from "vitest";
-import { fullPhrase, phraseGaps, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase } from "./phrases";
-import phrasesJson from "./phrases.json";
 
 const PHRASES = phrasesJson as unknown as readonly RunPhrase[];
 const AUDIO = fileURLToPath(new URL("../../../public/run/audio/", import.meta.url));

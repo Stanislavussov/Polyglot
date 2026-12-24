@@ -21,6 +21,7 @@ import { extensionRoutes } from "./routes/extension.js";
 import { feedRoutes } from "./routes/feed.js";
 import { friendLiveRoutes } from "./routes/friend-live.js";
 import { friendRoutes } from "./routes/friends.js";
+import { gamePhraseRoutes } from "./routes/game-phrases.js";
 import { learnPracticeRoutes } from "./routes/learn-practice.js";
 import { lessonRoutes } from "./routes/lesson.js";
 import { loaderRoutes } from "./routes/loader.js";
@@ -136,6 +137,7 @@ export async function buildWebApiApp(
   reviewRoutes(app, services);
   snakeRoutes(app, services);
   feedRoutes(app, services);
+  gamePhraseRoutes(app, services);
   practiceRoutes(app, services);
   wordOfDayRoutes(app, services);
   explainRoutes(app, services);

@@ -1,8 +1,8 @@
 import type { Monster } from "@polyglot/core/learner-profile";
+import type { WordPair } from "@polyglot/core/slope-pairs";
 import { haptic } from "../haptics";
 import type { RunSound } from "../phrase-run/sound";
 import { loadPainter, type Painter, type Room } from "./painter";
-import type { WordPair } from "./pairs";
 import { type Answer, type Family, Ride, type RideEvent, type Word } from "./ride";
 
 export interface SlopeHud {

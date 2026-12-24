@@ -1731,6 +1731,7 @@
   "web.run.record": "Nuovo record!",
   "web.run.best": "Corsa migliore, parole: {count}",
   "web.run.missed": "Frasi da ricordare",
+  "web.run.right": "Frasi senza errori: {count}",
   "web.run.again": "Corri ancora",
   "web.learn.hub.slope.title": "Discesa di parole",
   "web.slope.title": "Discesa di parole",

@@ -37,18 +37,7 @@
         </div>
         <p class="text-base text-ink-muted">{{ t("web.run.result", { right: result.right, total: result.gates, streak: result.best, coins: result.coins }) }}</p>
         <button type="button" class="btn-primary max-sm:w-full" :disabled="topics.length === 0" @click="begin">{{ t("web.run.again") }}</button>
-        <div v-if="result.missed.length > 0" class="space-y-2">
-          <h3 class="text-xl font-semibold">{{ t("web.run.missed") }}</h3>
-          <ul class="divide-y divide-line">
-            <li v-for="phrase in result.missed" :key="phrase.id" class="flex items-center gap-3 py-3">
-              <div class="min-w-0 flex-1">
-                <p lang="en" class="break-words text-base font-semibold">{{ fullPhrase(phrase) }}</p>
-                <p v-if="phrase.hints[hintLang]" :lang="hintLang" class="break-words text-sm text-ink-muted">{{ phrase.hints[hintLang] }}</p>
-              </div>
-              <button type="button" class="btn-icon" :aria-label="t('web.audio.listenLabel', { text: fullPhrase(phrase) })" :title="t('web.audio.listen')" @click="listen(phrase.id)"><Volume2 class="size-4" aria-hidden="true" /></button>
-            </li>
-          </ul>
-        </div>
+        <GamePhrases :key="game" game="run" :missed="result.missed.map(shown)" :right="right.map(shown)" @listen="listen" />
       </template>
       <template v-else>
         <div class="flex items-center gap-4">
@@ -99,19 +88,20 @@
 </template>
 
 <script setup lang="ts">
-import { Volume2 } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from "vue";
 import { lang, t } from "../lib/i18n";
 import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
 import type { RunResult } from "../lib/phrase-run/engine";
-import { fullPhrase, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase, type RunTopic } from "../lib/phrase-run/phrases";
+import { fullPhrase, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase, type RunTopic } from "@polyglot/core/run-phrases";
 import { RunSound } from "../lib/phrase-run/sound";
 import { loadRun, type RunSettings, saveRun } from "../lib/phrase-run/store";
 import { practiceStep } from "../lib/practice-log";
 import { settings } from "../lib/settings-store";
+import type { PlayedPhrase } from "../lib/use-game-phrases";
 import AppChecks from "./AppChecks.vue";
 import BackLink from "./BackLink.vue";
+import GamePhrases from "./GamePhrases.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import RunStage from "./RunStage.vue";
 import ToggleChip from "./ToggleChip.vue";
@@ -156,6 +146,22 @@ const sound = shallowRef<RunSound | null>(null);
 const pace = shallowRef({ calm: false, teach: false, trainTips: 0, start: 0, met: [] as readonly string[] });
 const result = shallowRef<RunResult | null>(null);
 const record = ref(false);
+/** Finished in this run, by id. */
+const finished = new Set<string>();
+const right = computed(() => {
+  const missed = new Set(result.value?.missed.map(({ id }) => id));
+  return result.value ? phrases.value.filter(({ id }) => finished.has(id) && !missed.has(id)) : [];
+});
+
+function shown(phrase: RunPhrase): PlayedPhrase {
+  const text = phrase.hints[hintLang.value];
+  return {
+    id: phrase.id,
+    text: fullPhrase(phrase),
+    ...(text ? { meaning: { lang: hintLang.value, text } } : {}),
+    savable: Boolean(text),
+  };
+}
 const play = ref<HTMLElement | null>(null);
 const doneTitle = ref<HTMLElement | null>(null);
 
@@ -165,7 +171,7 @@ async function begin(): Promise<void> {
   sound.value = new RunSound(saved.value.voice, saved.value.sound);
   const { level, taught, trainTips, runs, met } = saved.value;
   try {
-    const all = (await loadPart("run-phrases", () => import("../lib/phrase-run/phrases.json")))
+    const all = (await loadPart("run-phrases", () => import("@polyglot/core/run-phrases.json")))
       .default as unknown as readonly RunPhrase[];
     phrases.value = phrasesFor(all, level, topics.value);
   } catch {
@@ -173,6 +179,7 @@ async function begin(): Promise<void> {
     return;
   }
   pace.value = { calm: calm.value, teach: !taught, trainTips, start: runs * PLACES_PER_RUN, met };
+  finished.clear();
   game.value += 1;
   phase.value = "running";
 }
@@ -194,6 +201,7 @@ function usedTrainTip(): void {
 
 /** At once, not at the end: a run left halfway counts too. */
 function remember(phraseId: string): void {
+  finished.add(phraseId);
   change({ met: [...saved.value.met.filter((id) => id !== phraseId), phraseId] });
 }
 

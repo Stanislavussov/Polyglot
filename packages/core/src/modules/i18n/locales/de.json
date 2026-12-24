@@ -1731,6 +1731,7 @@
   "web.run.record": "Neuer Rekord!",
   "web.run.best": "Bester Lauf, Wörter: {count}",
   "web.run.missed": "Sätze zum Merken",
+  "web.run.right": "Sätze ohne Fehler: {count}",
   "web.run.again": "Noch ein Lauf",
   "web.learn.hub.slope.title": "Wörterabfahrt",
   "web.slope.title": "Wörterabfahrt",

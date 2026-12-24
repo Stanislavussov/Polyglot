@@ -1,7 +1,7 @@
 import type { Monster } from "@polyglot/core/learner-profile";
+import { phraseGaps, type RunPhrase } from "@polyglot/core/run-phrases";
 import * as THREE from "three";
 import { ease, type Hero, type HeroMode, loadHero } from "./hero";
-import { phraseGaps, type RunPhrase } from "./phrases";
 import { type PassedGate, ROOF, Run, type RunEvent, type Thing } from "./run";
 import { bend, LANE } from "./scenery/kit";
 import { World } from "./scenery/world";

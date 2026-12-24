@@ -10,6 +10,7 @@
  * 6. No playable word is an answer of its own, not an error.
  * 7. A finished or skipped word the learner opened waits for them; a chosen language is asked for now and on later days.
  * 8. A ready-made word is reported under its own name; saved from the game, it becomes a dictionary word that can be removed and put back.
+ *    Words saved one after another wait their turn: none is lost, none is saved twice.
  * 9. Finished words are kept, the latest first and each once, through new games and other days.
  * 10. The hint's message goes away together with the hint.
  * 11. A game in one language lists only the finished words of that language; a mixed one lists all, each in its own.
@@ -380,6 +381,25 @@ describe("useSnakeGame", () => {
 
     await game.deal();
     expect(server.snakeGame).toHaveBeenLastCalledWith(expect.objectContaining({ seenStarters: ["give up"] }));
+  });
+
+  it("saves every word pressed one after another, and each of them once", async () => {
+    const [first, second, ...rest] = deal().items;
+    if (!first || !second) throw new Error("no items");
+    const one = { ...first, entryId: null, starterId: "one" };
+    const two = { ...second, entryId: null, starterId: "two" };
+    server.snakeGame.mockResolvedValue({ game: { ...deal(), items: [one, two, ...rest] }, audio: "ok" });
+    server.snakeSaveStarter.mockReset().mockImplementation(async (id: string) => ({ entryId: id === "one" ? 71 : 72 }));
+    const game = visit();
+    await game.open();
+    const kept = await Promise.all([game.saveWord(one, "en"), game.saveWord(one, "en"), game.saveWord(two, "en")]);
+    expect(kept).toEqual([true, true, true]);
+    expect(server.snakeSaveStarter.mock.calls).toEqual([
+      ["one", "en"],
+      ["two", "en"],
+    ]);
+    expect(game.game.value?.items.slice(0, 2).map((item) => item.entryId)).toEqual([71, 72]);
+    expect(game.savingWord.value).toBe(false);
   });
 
   it("tells an empty dictionary from a failure", async () => {

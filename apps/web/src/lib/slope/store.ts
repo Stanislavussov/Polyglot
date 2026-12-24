@@ -1,5 +1,5 @@
+import { PAIR_LEVELS, type PairKind, type PairLevel } from "@polyglot/core/slope-pairs";
 import type { KidsKnowledge as Knowledge } from "../kids-memory";
-import { PAIR_LEVELS, type PairKind, type PairLevel } from "./pairs";
 
 /** How this learner rides. Kept on this device only. */
 export interface SlopeSettings {

@@ -1,5 +1,5 @@
+import { RUN_TOPICS } from "@polyglot/core/run-phrases";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { RUN_TOPICS } from "./phrases";
 import { loadRun, saveRun, TRAIN_TIPS } from "./store";
 
 function storage(value: string | null) {

@@ -1,5 +1,5 @@
+import { headOf, type WordPair } from "@polyglot/core/slope-pairs";
 import { type KidsKnowledge as Knowledge, toRepeat } from "../kids-memory";
-import { headOf, type WordPair } from "./pairs";
 
 /**
  * The rules of the ride, without a picture: tests ride whole ones. The skier holds one word and slides on by itself;

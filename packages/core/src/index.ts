@@ -346,6 +346,7 @@ export * from "./modules/expressions/index.js";
 export * from "./modules/friends/friend-card.js";
 export { withFriendNews } from "./modules/friends/friend-news.js";
 export * from "./modules/friends/service.js";
+export { type PhraseGame, savedGamePhrases, saveGamePhrase } from "./modules/game-phrases/game-phrases.js";
 export * from "./modules/grammar-check/index.js";
 export { defaultDictionaryName } from "./modules/i18n/default-dictionary-name.js";
 export * from "./modules/i18n/index.js";
