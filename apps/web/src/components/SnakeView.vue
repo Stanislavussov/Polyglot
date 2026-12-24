@@ -25,8 +25,12 @@
         <GameLanguage compact :code="game.languageCode" @pick="playInLanguage" />
       </div>
       <div>
-        <div class="flex min-h-6 items-baseline justify-between gap-3">
-          <p class="word-tag min-w-0">{{ kindLabel }}</p>
+        <div class="flex min-h-6 items-center justify-between gap-3">
+          <!-- In a mixed game the clue alone does not say which language to spell. -->
+          <div class="flex min-w-0 flex-wrap items-center gap-x-3">
+            <LangBadge v-if="game.languageCode === ALL_LANGUAGES" :code="itemLang" />
+            <p v-if="kindLabel" class="word-tag min-w-0">{{ kindLabel }}</p>
+          </div>
           <p class="shrink-0 text-sm text-ink-muted">{{ t("web.snake.score", { score: game.score }) }}</p>
         </div>
         <h2 ref="clue" tabindex="-1" class="break-words text-2xl font-semibold outline-none">{{ view.item.clue }}</h2>
@@ -35,9 +39,9 @@
       <div class="grid min-h-14 grid-cols-[2.25rem_minmax(0,1fr)_2.25rem] items-center gap-2 text-center">
         <div class="col-start-2">
           <p v-if="view.tone === 'solved' || view.tone === 'answer'" :class="['text-xl font-semibold', WORD_TONE[view.tone]]">
-            <GameWord v-bind="wordProps({ item: view.item, language: game.languageCode })" @open="onWordOpen" @change="changeWord({ item: view.item, language: game.languageCode }, $event)" />
+            <GameWord v-bind="wordProps({ item: view.item, language: itemLang })" @open="onWordOpen" @change="changeWord({ item: view.item, language: itemLang }, $event)" />
           </p>
-          <p v-else-if="built" :lang="game.languageCode" :class="['break-words text-xl font-semibold', WORD_TONE[view.tone]]">{{ built }}</p>
+          <p v-else-if="built" :lang="itemLang" :class="['break-words text-xl font-semibold', WORD_TONE[view.tone]]">{{ built }}</p>
           <!-- The answer stands right above as a word to open; said once more only to a screen reader. -->
           <p role="status" :class="['text-sm', view.tone === 'answer' ? 'sr-only' : status.kind === 'intro' ? 'text-ink-muted' : 'font-semibold']">{{ message }}</p>
         </div>
@@ -45,7 +49,7 @@
           <RotateCcw class="size-4" aria-hidden="true" />
         </button>
       </div>
-      <SnakeBoard :board="view.board" :chain="view.chain" :hint="view.hint" :tone="view.tone" :lang="game.languageCode" @act="act" />
+      <SnakeBoard :board="view.board" :chain="view.chain" :hint="view.hint" :tone="view.tone" :lang="itemLang" @act="act" />
       <div class="mx-auto grid max-w-md grid-cols-2 gap-2 pt-1">
         <button v-if="view.tone === 'answer'" ref="nextButton" type="button" class="btn-primary col-span-2" @click="goOn">{{ t("web.snake.next") }}</button>
         <template v-else>
@@ -70,9 +74,9 @@
 </template>
 
 <script setup lang="ts">
-import { type SnakeItem, type SnakeResult, spelledText } from "@polyglot/core/word-snake";
-import { Check, Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
-import { type Component, computed, nextTick, onMounted, ref, watch } from "vue";
+import { ALL_LANGUAGES, type SnakeItem, snakeItemLang, spelledText } from "@polyglot/core/word-snake";
+import { Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { settings } from "../lib/settings-store";
 import { type BoardTone, useSnakeGame } from "../lib/use-snake-game";
@@ -82,6 +86,7 @@ import GameHistory from "./GameHistory.vue";
 import GameLanguage from "./GameLanguage.vue";
 import GameWord from "./GameWord.vue";
 import GameWordList from "./GameWordList.vue";
+import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SnakeBoard from "./SnakeBoard.vue";
 import StepProgress from "./StepProgress.vue";
@@ -135,12 +140,15 @@ const kindLabel = computed(() => {
   return [kind && t(kind), saveState(item) === "unsaved" && t("web.games.newWord")].filter(Boolean).join(" · ");
 });
 
+/** The language of the word on the board. */
+const itemLang = computed(() => (game.value && view.value ? snakeItemLang(game.value, view.value.item) : ""));
+
 const emptyLanguage = computed(() => language.value ?? settings.value?.learningLangs[0]);
 
 const results = computed<HistoryWord[]>(() => {
   const played = game.value;
   if (!played) return [];
-  return played.items.map((item, i) => ({ item, language: played.languageCode, result: played.results[i] ?? "skipped" }));
+  return played.items.map((item, i) => ({ item, language: snakeItemLang(played, item), result: played.results[i] ?? "skipped" }));
 });
 
 type GameWordRef = Pick<HistoryWord, "item" | "language">;
