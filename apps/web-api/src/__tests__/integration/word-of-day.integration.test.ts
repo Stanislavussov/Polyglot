@@ -3,6 +3,7 @@
  *
  * Spec:
  * - The learner gets a word of their level with its translation, meaning and example, and the same one when asked again.
+ * - A word already in the dictionary (in either direction, removed too) or already looked up is not shown.
  * - Saving puts the prepared card into the dictionary once and asks the AI for nothing, and the word then comes back as saved.
  * - Seeding again changes nothing; a corrected word is rewritten in place.
  * - A language the learner does not study, an unknown id and a visitor with no session get nothing.
@@ -72,13 +73,50 @@ describe("word of the day (integration)", () => {
     expect(todayOf(await browser.get("/api/word-of-day"))).toMatchObject({ id: today?.id, entryId });
   });
 
+  // @business A learner is not taught a word they have already met.
+  it("skips a word already saved in either direction, removed, or looked up", async () => {
+    const harness = await createWebHarness();
+    const { languageCache, vocabularyRepository: vocabulary, translationRequestRepository } = harness.services;
+    const idOf = (code: string) => languageCache.getLang(code)?.id ?? 0;
+    const todayFor = async (userId: number) => todayOf(await harness.as(userId).get("/api/word-of-day"));
+    const card = (original: string, from: string, text: string, to: string) => ({
+      original,
+      sourceLangId: idOf(from),
+      inputType: "word" as const,
+      translations: [{ targetLangId: idOf(to), text, details: { synonyms: [], examples: [] } }],
+    });
+
+    const newcomer = await todayFor(await arrangeWebLearner(uniqueTelegramId()));
+    const german = newcomer?.text ?? "";
+    const bare = german.replace(/^(der|die|das) /, "");
+    const native = newcomer?.translations[0]?.text ?? "";
+
+    const saved = await arrangeWebLearner(uniqueTelegramId());
+    await vocabulary.create(saved, card(bare, "de", native, "ru"));
+    const reversed = await arrangeWebLearner(uniqueTelegramId());
+    await vocabulary.create(reversed, card(native, "ru", german, "de"));
+    const removed = await arrangeWebLearner(uniqueTelegramId());
+    const { id } = await vocabulary.create(removed, card(german, "de", native, "ru"));
+    await vocabulary.delete(id, removed);
+    const lookedUp = await arrangeWebLearner(uniqueTelegramId());
+    await translationRequestRepository.logTranslationRequest(lookedUp, bare, "de", ["ru"]);
+
+    for (const userId of [saved, reversed, removed, lookedUp]) {
+      const today = await todayFor(userId);
+      expect(today?.text).toBeTruthy();
+      expect(today?.text).not.toBe(german);
+      expect(await todayFor(userId)).toMatchObject({ id: today?.id });
+    }
+  });
+
   it("writes nothing on a second seed and corrects a changed word in place", async () => {
     const rows = dailyWordRows();
     expect(await wordOfDayRepository.putAll(rows)).toBe(0);
 
     const first = rows[0];
     if (!first) throw new Error("Expected prepared words");
-    const before = await wordOfDayRepository.findByTurn(first.level, first.position);
+    const words = await wordOfDayRepository.listTexts(first.level, "de");
+    const before = words.find((word) => word.position === first.position);
     expect(await wordOfDayRepository.putAll([{ ...first, texts: { ...first.texts, ru: "сестрица" } }])).toBe(1);
     expect(await wordOfDayRepository.findById(before?.id ?? 0)).toMatchObject({ texts: { ru: "сестрица" } });
     expect(await wordOfDayRepository.putAll(rows)).toBe(1);
