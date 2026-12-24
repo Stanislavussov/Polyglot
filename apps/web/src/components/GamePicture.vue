@@ -1,8 +1,15 @@
 <template>
-  <!-- A bright moment of a game, made of the game's own parts, so the picture follows the game and the learner's own monster.
+  <!-- A moment of a game, made of the game's own parts, so the picture follows the game and the learner's own monster.
+       Deep, rich colours and words first, no toys: the learners are grown-ups (owner, 2026-12-24).
        The words are in English for everyone: they are a drawing, and the title under it says the rest. -->
-  <div class="picture relative aspect-video overflow-hidden" :class="game" aria-hidden="true">
+  <div :class="['picture relative aspect-video overflow-hidden', `of-${game}`]" aria-hidden="true">
     <svg v-if="game === 'snake'" class="absolute inset-0 size-full" viewBox="0 0 320 180">
+      <defs>
+        <linearGradient :id="paint" gradientUnits="userSpaceOnUse" x1="72" y1="72" x2="264" y2="168">
+          <stop offset="0" stop-color="var(--color-kids-blue)" />
+          <stop offset="1" stop-color="var(--color-kids-green)" />
+        </linearGradient>
+      </defs>
       <g transform="translate(160 90) rotate(-9) translate(-192 -120)">
         <template v-for="(row, y) in LETTERS" :key="y">
           <g v-for="(letter, x) in row" :key="x">
@@ -10,35 +17,26 @@
             <text v-if="!onSnake(x, y)" :x="x * 48 + 24" :y="y * 48 + 25" class="letter">{{ letter }}</text>
           </g>
         </template>
-        <polyline :points="SNAKE.map(([x, y]) => `${x * 48 + 24},${y * 48 + 24}`).join(' ')" class="snake" />
+        <polyline :points="SNAKE.map(([x, y]) => `${x * 48 + 24},${y * 48 + 24}`).join(' ')" class="body" :stroke="`url(#${paint})`" />
         <text v-for="[x, y] in SNAKE" :key="`${x}-${y}`" :x="x * 48 + 24" :y="y * 48 + 25" class="letter on-snake">{{ LETTERS[y]?.[x] }}</text>
-        <g :transform="`translate(${HEAD[0] * 48 + 24} ${HEAD[1] * 48 + 6})`">
-          <g v-for="side in [-10, 10]" :key="side">
-            <circle :cx="side" r="7.5" fill="var(--color-monster-eye)" />
-            <circle :cx="side + 1.5" cy="0.5" r="3.6" fill="var(--color-monster-pupil)" />
-          </g>
-        </g>
       </g>
     </svg>
 
     <template v-else-if="game === 'feed'">
       <FeedScene />
-      <div class="absolute bottom-[4%] left-1/2 h-[52%] -translate-x-1/2"><FeedMonster mood="open" /></div>
+      <div class="absolute bottom-[5%] left-1/2 h-[38%] -translate-x-1/2"><FeedMonster mood="smile" /></div>
       <span v-for="sweet in SWEETS" :key="sweet.word" class="sweet absolute w-max text-xl font-bold" :style="{ '--candy': `var(--color-candy-${sweet.color})`, left: sweet.left, top: sweet.top, rotate: sweet.turn }">
         <span class="pill"><span class="px-4">{{ sweet.word }}</span></span>
       </span>
     </template>
 
     <svg v-else-if="game === 'explain'" class="absolute inset-0 size-full" viewBox="0 0 320 180">
-      <circle cx="78" cy="196" r="118" class="glow" />
-      <svg x="8" y="62" width="112" height="120" viewBox="4 -4 56 60" class="overflow-visible text-primary" fill="currentColor"><MonsterBody face="happy" /></svg>
-      <path d="M134 30h152a18 18 0 0 1 18 18v14a18 18 0 0 1-18 18H134a18 18 0 0 1-18-18V48a18 18 0 0 1 18-18z" class="told" />
-      <path d="M278 74h20l4 20z" class="told" />
-      <text x="210" y="56" class="telling">Red, sweet, on a tree</text>
-      <circle cx="218" cy="128" r="38" class="guess" />
-      <circle cx="170" cy="134" r="8" class="guess" />
-      <circle cx="152" cy="130" r="4.5" class="guess" />
-      <image href="/kids/pictures/apple.svg" x="190" y="99" width="56" height="56" />
+      <rect x="92" y="28" width="204" height="58" rx="18" class="told" />
+      <text x="110" y="49" class="telling">You open it when it rains</text>
+      <text x="110" y="68" class="telling">and forget it on the bus.</text>
+      <svg x="22" y="98" width="52" height="56" viewBox="4 -4 56 60" class="overflow-visible text-primary" fill="currentColor"><MonsterBody /></svg>
+      <rect x="88" y="106" width="136" height="44" rx="18" class="guess" />
+      <text x="106" y="129" class="telling guessed">An umbrella!</text>
     </svg>
 
     <img v-else src="/games/run.webp" alt="" width="880" height="495" class="absolute inset-0 size-full object-cover" />
@@ -46,15 +44,17 @@
 </template>
 
 <script setup lang="ts">
+import { useId } from "vue";
 import type { GamePage } from "../lib/learn-modes";
 import FeedMonster from "./FeedMonster.vue";
 import FeedScene from "./FeedScene.vue";
 import MonsterBody from "./MonsterBody.vue";
 
 defineProps<{ game: GamePage }>();
+const paint = useId();
 
 // Wider and taller than the picture: the board runs off every edge of it.
-const LETTERS = ["KAEWPLUD", "BMONITHG", "RCASTVEF", "OYLHERSN", "DIUGNABK"];
+const LETTERS = ["KAEWPLUD", "BJOUITHG", "RCARNVEF", "OYLHEYSN", "DIUGNABK"];
 const SNAKE = [
   [1, 1],
   [2, 1],
@@ -64,66 +64,80 @@ const SNAKE = [
   [4, 3],
   [5, 3],
 ] as const;
-const HEAD = SNAKE[6];
 const onSnake = (x: number, y: number): boolean => SNAKE.some(([a, b]) => a === x && b === y);
 
 const SWEETS = [
-  { word: "cat", color: "yellow", left: "4%", top: "12%", turn: "-9deg" },
-  { word: "Katze", color: "green", left: "34%", top: "7%", turn: "4deg" },
-  { word: "gato", color: "red", left: "67%", top: "20%", turn: "10deg" },
+  { word: "cat", color: "yellow", left: "5%", top: "14%", turn: "-5deg" },
+  { word: "Katze", color: "green", left: "34%", top: "8%", turn: "2deg" },
+  { word: "gato", color: "red", left: "66%", top: "18%", turn: "5deg" },
 ];
 </script>
 
 <style scoped src="../styles/sweet.css"></style>
 <style scoped>
-.picture.snake {
-  background: linear-gradient(135deg, var(--color-candy-yellow), var(--color-kids-pink));
+/* The same in both themes, like the photo of the run beside them. */
+.of-snake {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-kids-purple) 55%, var(--color-candy-ink)),
+    color-mix(in srgb, var(--color-kids-blue) 45%, var(--color-candy-ink))
+  );
 }
 .tile {
-  fill: var(--color-monster-eye);
+  fill: color-mix(in srgb, var(--color-monster-eye) 12%, transparent);
 }
 .letter {
-  fill: var(--color-candy-ink);
+  fill: color-mix(in srgb, var(--color-monster-eye) 72%, transparent);
   font: 700 22px var(--font-display);
   text-anchor: middle;
   dominant-baseline: central;
 }
-polyline.snake {
+.body {
   fill: none;
-  stroke: var(--color-kids-blue);
-  stroke-width: 40;
+  stroke-width: 42;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.on-snake {
+.letter.on-snake {
   fill: var(--color-monster-eye);
 }
-/* The game's own scene at sunset: its everyday greys keep the words readable in play, here colour comes first. */
-.picture.feed {
-  --color-scene-sky-top: var(--color-kids-purple);
-  --color-scene-sky-low: var(--color-candy-yellow);
+/* The app's monster takes the text blue, too dark here in the light theme. */
+.of-feed,
+.of-explain {
+  --color-primary-text: color-mix(in srgb, var(--color-kids-blue) 60%, var(--color-monster-eye));
+}
+/* The game's own scene at dusk: its everyday greys keep the words readable in play, here colour comes first. */
+.of-feed {
+  --dusk: color-mix(in srgb, var(--color-kids-blue) 45%, var(--color-candy-ink));
+  --color-scene-sky-top: color-mix(in srgb, var(--color-kids-purple) 40%, var(--color-candy-ink));
+  --color-scene-sky-low: color-mix(in srgb, var(--color-candy-red) 75%, var(--color-kids-purple));
   --color-scene-star: var(--color-monster-eye);
-  --color-scene-far: color-mix(in srgb, var(--color-kids-pink) 75%, var(--color-kids-purple));
-  --color-scene-mid: color-mix(in srgb, var(--color-candy-green) 80%, var(--color-kids-blue));
-  --color-scene-near: var(--color-kids-green);
-  --color-scene-tree: color-mix(in srgb, var(--color-kids-green) 70%, var(--color-candy-ink));
+  --color-scene-far: color-mix(in srgb, var(--color-kids-purple) 60%, var(--dusk));
+  --color-scene-mid: color-mix(in srgb, var(--color-kids-purple) 28%, var(--dusk));
+  --color-scene-near: color-mix(in srgb, var(--dusk) 75%, var(--color-candy-ink));
+  --color-scene-tree: color-mix(in srgb, var(--dusk) 60%, var(--color-candy-ink));
 }
-.picture.explain {
-  background: linear-gradient(135deg, var(--color-kids-purple), var(--color-kids-pink));
-}
-.glow {
-  fill: var(--color-candy-yellow);
+.of-explain {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-kids-green) 60%, var(--color-candy-ink)),
+    color-mix(in srgb, var(--color-kids-blue) 50%, var(--color-candy-ink))
+  );
 }
 .told {
-  fill: var(--color-candy-green);
-}
-.telling {
-  fill: var(--color-candy-ink);
-  font: 700 15px var(--font-display);
-  text-anchor: middle;
-  dominant-baseline: central;
+  fill: color-mix(in srgb, var(--color-monster-eye) 16%, transparent);
 }
 .guess {
   fill: var(--color-monster-eye);
+}
+.telling {
+  fill: var(--color-monster-eye);
+  font: 600 14px var(--font-display);
+  dominant-baseline: central;
+}
+.guessed {
+  fill: var(--color-candy-ink);
+  font-weight: 700;
+  font-size: 16px;
 }
 </style>
