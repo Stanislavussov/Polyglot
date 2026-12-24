@@ -237,6 +237,8 @@ export const api = {
   logout: () => request<void>("POST", "/auth/logout"),
   saveProfile: (profile: LearnerProfile) => request<LearnerProfile>("PATCH", "/profile", profile),
   friends: () => request<{ items: FriendInList[] }>("GET", "/friends"),
+  /** Changes when friends did something; answered without the database, so it may be asked on a timer. */
+  friendNews: () => request<{ stamp: string }>("GET", "/friends/news"),
   askFriend: (nickname: string) =>
     request<{ outcome: AskFriendOutcome; items: FriendInList[] }>("POST", "/friends", { nickname }),
   answerFriend: (id: number, accept: boolean) =>
