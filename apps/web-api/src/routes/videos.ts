@@ -30,6 +30,8 @@ import { learnerSettings, meterCredits } from "./learn-shared.js";
 
 const PAGE_SIZE = 5;
 const PHRASES_PER_PAGE = 10;
+/** Never started or did not work out: nothing to open, so "My videos" leaves them out. */
+const UNLISTED: VideoProcess["status"][] = ["pending", "failed"];
 /** A run older than this never finished (a restart mid-extraction); expiring it refunds the slot. */
 const STALE_PROCESS_MINUTES = 10;
 
@@ -85,11 +87,9 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
   app.get("/api/videos", async (request) => {
     const user = request.learner;
     const { page } = pageQuery.parse(request.query);
-    // A failed run is noise to a learner; admins keep seeing it, as in the bot.
-    const excludeFailed = user.audienceGroup !== "admin";
     const [processes, total, { settings }] = await Promise.all([
-      services.videoVocabularyRepository.findProcessesByUser(user.id, page, PAGE_SIZE, excludeFailed),
-      services.videoVocabularyRepository.countProcessesByUser(user.id, excludeFailed),
+      services.videoVocabularyRepository.findProcessesByUser(user.id, page, PAGE_SIZE, UNLISTED),
+      services.videoVocabularyRepository.countProcessesByUser(user.id, UNLISTED),
       learnerSettings(services, user),
     ]);
     return {
@@ -150,7 +150,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
     await services.videoVocabularyRepository.expireStaleProcesses(STALE_PROCESS_MINUTES);
     const existing = await services.videoVocabularyRepository.findProcessByUserAndVideo(user.id, videoId);
     if (existing?.status === "completed") return { status: "existing", video: processView(existing) };
-    if (existing?.status === "processing" || existing?.status === "pending") {
+    if (existing?.status === "processing") {
       return reply.status(409).send({ code: "already_processing" });
     }
 
@@ -158,6 +158,16 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
     if (!allowance.ok) {
       logEvent("limit.reached", { userId: user.id, reason: "video", channel: "web" });
       return reply.status(429).send({ code: "video_limit" });
+    }
+
+    // Left before confirming, and in no list to go on from: picking it again asks the same question.
+    if (existing?.status === "pending") {
+      return {
+        status: "confirm",
+        video: processView(existing),
+        remaining: allowance.remaining,
+        limit: allowance.limit,
+      };
     }
 
     let metadata: { title: string; channel: string; durationSeconds: number };

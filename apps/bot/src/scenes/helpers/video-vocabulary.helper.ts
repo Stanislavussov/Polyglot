@@ -21,6 +21,7 @@ import {
   saveVideoPhrase,
   type TranscriptSource,
   t,
+  type VideoProcess,
 } from "@polyglot/core";
 import { InlineKeyboard } from "grammy";
 import { videoEnrichmentCounter, videoProcessingCounter, videoProcessingDuration } from "../../metrics.js";
@@ -347,15 +348,10 @@ export async function handleVideosCommand(ctx: BotContext): Promise<void> {
   const lang = await resolveInterfaceLang(ctx);
   const page = 1;
   const pageSize = 5;
-  const excludeFailed = ctx.user?.audienceGroup !== "admin";
+  const hidden: VideoProcess["status"][] = ctx.user?.audienceGroup === "admin" ? [] : ["failed"];
 
-  const processes = await ctx.services.videoVocabularyRepository.findProcessesByUser(
-    userId,
-    page,
-    pageSize,
-    excludeFailed,
-  );
-  const totalCount = await ctx.services.videoVocabularyRepository.countProcessesByUser(userId, excludeFailed);
+  const processes = await ctx.services.videoVocabularyRepository.findProcessesByUser(userId, page, pageSize, hidden);
+  const totalCount = await ctx.services.videoVocabularyRepository.countProcessesByUser(userId, hidden);
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
   // A user who has just finished onboarding has nothing here, and the bare
@@ -526,14 +522,9 @@ async function showPhraseBrowserEdit(
 
 async function showVideoListEdit(ctx: BotContext, userId: number, page: number, lang: SupportedLang): Promise<void> {
   const pageSize = 5;
-  const excludeFailed = ctx.user?.audienceGroup !== "admin";
-  const processes = await ctx.services.videoVocabularyRepository.findProcessesByUser(
-    userId,
-    page,
-    pageSize,
-    excludeFailed,
-  );
-  const totalCount = await ctx.services.videoVocabularyRepository.countProcessesByUser(userId, excludeFailed);
+  const hidden: VideoProcess["status"][] = ctx.user?.audienceGroup === "admin" ? [] : ["failed"];
+  const processes = await ctx.services.videoVocabularyRepository.findProcessesByUser(userId, page, pageSize, hidden);
+  const totalCount = await ctx.services.videoVocabularyRepository.countProcessesByUser(userId, hidden);
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
 
   const text = renderVideoList(processes, page, totalPages, lang);
