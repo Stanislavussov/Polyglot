@@ -1,5 +1,6 @@
 import { ref, shallowRef } from "vue";
 import { type GuideExit, type GuideKind, type GuideOffer, guideKind, offerAfter } from "./install-guide";
+import { newBuildSaved } from "./new-build";
 import { isStandalone } from "./push";
 import { installedHere, launchTarget } from "./pwa";
 
@@ -12,7 +13,7 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-/** A new build is installed and waits for the learner's "Update". */
+/** Other bundles than this page's are saved and wait for the learner's "Update". */
 export const updateReady = ref(false);
 export const offline = ref(typeof navigator !== "undefined" && navigator.onLine === false);
 const installPrompt = shallowRef<InstallPromptEvent | null>(null);
@@ -48,10 +49,14 @@ if (typeof window !== "undefined") {
 
 let registration: ServiceWorkerRegistration | null = null;
 
+async function offerNewBuild(): Promise<void> {
+  // With no controller this is the first install, not an update: nothing old to replace.
+  if (navigator.serviceWorker.controller && (await newBuildSaved())) updateReady.value = true;
+}
+
 function watchInstalling(worker: ServiceWorker): void {
   worker.addEventListener("statechange", () => {
-    // With no controller this is the first install, not an update: nothing old to replace.
-    if (worker.state === "installed" && navigator.serviceWorker.controller) updateReady.value = true;
+    if (worker.state === "installed") void offerNewBuild();
   });
 }
 
@@ -59,7 +64,7 @@ export async function registerServiceWorker(): Promise<void> {
   if (!("serviceWorker" in navigator)) return;
   registration = await navigator.serviceWorker.register("/sw.js").catch(() => null);
   if (!registration) return;
-  if (registration.waiting && navigator.serviceWorker.controller) updateReady.value = true;
+  if (registration.waiting) void offerNewBuild();
   registration.addEventListener("updatefound", () => {
     if (registration?.installing) watchInstalling(registration.installing);
   });
