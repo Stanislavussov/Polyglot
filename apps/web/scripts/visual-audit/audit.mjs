@@ -381,6 +381,7 @@ async function kidsWalk(page, shot) {
 /** Holds the cross with a finger that slides off it: the count must show clear of the finger, then the lesson closes. */
 async function kidsWayOut(page, shot) {
   const problems = [];
+  await page.evaluate(() => void (window.unhurried = true));
   const cross = await page.locator("dialog .hold").boundingBox();
   const [x, y] = [cross.x + cross.width / 2, cross.y + cross.height / 2];
   await page.mouse.move(x, y);
@@ -571,6 +572,10 @@ function withShareSheet() {
 
 /** Headless browsers may lack the codec or the speaker, and real speech takes minutes: each clip ends at once. */
 function instantSpeech() {
+  // A lesson is slow on purpose; its silences (PACE in use-kids-game.ts) are cut short here, but not the count of the
+  // way out, which `kidsWayOut` watches.
+  const later = window.setTimeout;
+  window.setTimeout = (run, ms = 0, ...rest) => later(run, !window.unhurried && ms >= 400 && ms <= 2000 ? ms / 10 : ms, ...rest);
   HTMLMediaElement.prototype.play = function () {
     setTimeout(() => this.onended?.(new Event("ended")), 20);
     return Promise.resolve();

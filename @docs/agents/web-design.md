@@ -388,11 +388,16 @@ nobody answers. The parent turns it off on the page or by the note beside the cr
 own, played by `scripts/kids-music.ts`.
 Every question is heard, at every age: a seven-year-old reads their own language, not yet English, so a written word is
 never asked in silence (owner, 2026-12-24). A new word is said twice; its picture says it again, only the arrow goes on.
+The pace is `PACE` in `lib/use-kids-game.ts`, one row per age: silences to look, to say a word along and to rest after the
+joy. For 4–6 it should feel a little too slow to a grown-up, and a tap counts only after the word was heard.
+Nothing on the child's screen has a frame drawn on answering: the right tile turns green, a hint yellow, as a whole. All
+that moves keeps a layer of its own (`will-change`), or Safari leaves scraps of its edges behind.
 A right answer first repeats the word alone, then comes the fun: `KidsBurst`, a silly move of the monster and one of
 `KIDS_SOUNDS` behind the praise. The next sticker stands as an outline at the end of the progress bar. The sounds are our own,
 drawn by `scripts/kids-sounds.ts`: never a cartoon's.
-Two voices: Eve says what the child copies, slowed down; the monster (Puck) says only its own few lines
-(`MONSTER_LINES`), always the same, so a child learns to say them along.
+Two voices: Eve says the English the child copies, slowed down (`scripts/kids-audio.ts`); the monster says everything else in
+the child's own language, praise included (`lib/kids-lines.ts`, recorded by `scripts/kids-lines.py`), always the same few
+lines. For 4–6 it says what to do before every new question. Its language is the parent's own until the parent picks one.
 The lessons are one list, `lib/kids-content.ts`. After adding to it, record the new clips with
 `scripts/kids-audio.ts` and listen to them; a test fails while a clip or a picture is missing.
 Nothing about the child leaves the device: no account, no requests, progress in `localStorage` only.

@@ -210,7 +210,6 @@ export const KIDS_STICKERS: readonly string[] =
 /** Pictures that fly up at a right answer. */
 export const KIDS_TREATS = ["candy", "balloon", "ice-cream", "cookie", "gift"] as const;
 
-export const KIDS_PRAISE = ["yum", "woo-hoo", "high-five", "yes-yes", "super"] as const;
 /** Silly noises behind the praise, in turn, so a right answer never sounds quite the same; the last one ends a lesson. */
 export const KIDS_SOUNDS = ["boing", "giggle", "xylophone", "babble", "whistle", "bubbles", "fanfare"] as const;
 /** The monster yawns, and a little lullaby: enough for today. */
@@ -219,26 +218,16 @@ export type KidsSound = (typeof KIDS_SOUNDS)[number] | typeof KIDS_GOODNIGHT;
 /** Tunes to play behind the lessons, a different one each time. */
 export const KIDS_TUNES = ["bounce", "jungle", "disco", "space"] as const;
 export type KidsTune = (typeof KIDS_TUNES)[number];
-/** Drawn by `scripts/kids-music.ts` to repeat after exactly this long. */
-export const KIDS_TUNE_SECONDS: Record<KidsTune, number> = { bounce: 34, jungle: 38, disco: 32, space: 42 };
-/** The monster's shouts of joy, English for everyone: the tone says it all. The rest it says is in `kids-lines`. */
-const MONSTER_SHOUTS: Record<string, string> = {
-  yum: "Yum, yum, yum!",
-  "woo-hoo": "Woo-hoo!",
-  "high-five": "High five!",
-  "yes-yes": "Yes, yes, yes!",
-  super: "Wow! Super!",
-};
-
-/** The English recordings: `public/kids/audio/<id>.mp3` says `text`. */
-export function kidsClips(): { id: string; text: string; monster?: true }[] {
+/** Drawn by `scripts/kids-music.ts` to repeat after exactly this long: 16 bars at 77 to 96 beats a minute, so nothing hurries the child. */
+export const KIDS_TUNE_SECONDS: Record<KidsTune, number> = { bounce: 42, jungle: 46, disco: 40, space: 50 };
+/** The English recordings: `public/kids/audio/<id>.mp3` says `text`. What the monster says is in `kids-lines`. */
+export function kidsClips(): { id: string; text: string }[] {
   return [
     ...[...ITEMS.values()].map(({ id, text }) => ({ id, text })),
     ...KIDS_LESSONS.flatMap((lesson) => (lesson.kind === "sentences" ? lesson.sentences : [])).map(({ id, text }) => ({
       id,
       text,
     })),
-    ...Object.entries(MONSTER_SHOUTS).map(([id, text]) => ({ id, text, monster: true as const })),
   ];
 }
 
