@@ -29,7 +29,7 @@
         <button type="button" role="switch" :aria-checked="soundOn" class="plate btn-icon" :aria-label="t('web.run.sound')" :title="t('web.run.sound')" @click="onSound"><component :is="soundOn ? Volume2 : VolumeX" :class="['size-5', { 'text-danger': !soundOn }]" aria-hidden="true" /></button>
         <button type="button" class="plate btn-icon" :aria-label="t('web.feed.pause')" :title="t('web.feed.pause')" @click="pause"><Pause class="size-4" aria-hidden="true" /></button>
       </div>
-      <div ref="phrase" tabindex="-1" role="status" class="phrase plate rounded-2xl px-3 py-2 text-center outline-none">
+      <div ref="phrase" tabindex="-1" role="status" :class="['phrase plate rounded-2xl px-3 py-2 text-center outline-none transition-opacity', { 'opacity-0': hud.warmingUp }]">
         <p v-if="hint" class="hint text-sm text-ink-muted" :lang="hintLang">{{ hint }}</p>
         <p lang="en" class="sentence break-words font-semibold"><span>
           <template v-for="(part, i) in hud.phrase.parts" :key="i">

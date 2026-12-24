@@ -14,6 +14,11 @@ const STEPS = [
 /** Seconds from the words to their gate. It never shrinks as the run gets faster: the run teaches words, not reactions (owner, 2026-12-24). */
 const CHOOSE = { usual: 4.5, calm: 6.5 };
 
+/** Every run opens with this many seconds of nothing but running: no obstacles, no phrase (owner, 2026-12-24). */
+const WARM_UP = 4;
+/** Metres from the end of the warm-up to the first row. */
+const FIRST_ROW = 9;
+
 /** One character per lane: j is jumped over, s slid under, T a standing train, M one that comes closer, a dot is free. */
 const ROWS = [
   ["j..", ".j.", "..j", "T..", "..T", ".T.", "jj.", ".jj"],
@@ -138,6 +143,8 @@ export class Run {
   /** Every phrase of this run, in the order of its stretches. */
   readonly phrases: readonly RunPhrase[];
 
+  /** Where the warm-up ends and the game begins. */
+  private readonly begins: number;
   private readonly stretches: RunPhrase[][];
   private queue: RunPhrase[];
   private readonly returned = new Set<string>();
@@ -169,7 +176,12 @@ export class Run {
     const first = this.queue.shift();
     if (!first) throw new Error("A run needs phrases for its first stretch");
     this.phrase = first;
-    this.plan(9);
+    this.begins = this.pace * WARM_UP;
+    this.plan(this.begins + FIRST_ROW);
+  }
+
+  get warmingUp(): boolean {
+    return this.dist < this.begins;
   }
 
   get gap(): PhraseGap {

@@ -6,6 +6,7 @@ import { LIVES, Run, type RunEvent, type RunOptions, type Thing, type ThingKind,
 /**
  * Spec:
  * - Whoever knows the words and dodges in time always reaches the end, at every level, calm or not.
+ * - Every run opens with a few seconds of nothing but running, the first run and a calm one too.
  * - A wrong word costs a life, is listed at the end and comes back once; three right in a row give a life back.
  * - One press clears a barrier, and one reaches the roof of a train standing next in the lane; two still do. No early or late press inside the window fails.
  * - Obstacles of the first run cost nothing.
@@ -109,6 +110,24 @@ describe("the whole run", () => {
         expect(run.missed.size).toBe(0);
         expect(seconds).toBeLessThan(calm ? 240 : 180);
       }
+  });
+
+  it.each([
+    [false, false],
+    [true, false],
+    [false, true],
+    [true, true],
+  ])("opens with nothing but running (calm: %s, first run: %s)", (calm, teach) => {
+    const { run, events } = track({ calm, teach });
+    let seconds = 0;
+    while (run.warmingUp) {
+      run.tick(TICK);
+      seconds += TICK;
+    }
+    expect(seconds).toBeGreaterThan(4);
+    expect(seconds).toBeLessThan(5);
+    expect(events).toEqual([]);
+    expect(Math.min(...run.things.map(({ at }) => at))).toBeGreaterThan(run.dist);
   });
 
   it("ends when three words are wrong, and names their phrases", () => {

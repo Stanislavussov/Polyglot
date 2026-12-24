@@ -1,9 +1,10 @@
 <template>
+  <!-- An odd last tile takes the whole row, but not with a picture: it would fill the screen. -->
   <ul class="mt-4 grid gap-3 sm:grid-cols-2 sm:gap-4">
     <li
       v-for="(mode, index) in modes"
       :key="mode.page"
-      :class="modes.length % 2 === 1 && index === modes.length - 1 ? 'sm:col-span-2' : ''"
+      :class="!pictures && modes.length % 2 === 1 && index === modes.length - 1 ? 'sm:col-span-2' : ''"
     >
       <a
         :href="mode.href"
