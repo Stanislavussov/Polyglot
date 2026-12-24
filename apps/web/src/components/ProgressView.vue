@@ -180,6 +180,8 @@
         </CardFold>
       </template>
     </template>
+    <!-- Also while the progress figures are off: rewards do not depend on them. -->
+    <RewardsCard v-if="data || failed" class="mt-4" />
   </section>
 </template>
 
@@ -190,6 +192,7 @@ import { t } from "../lib/i18n";
 import { type InsightKey, monthPace, progressInsights } from "../lib/progress-insights";
 import type { MomentumBand, Progress, ProgressMetrics, WordStage } from "../lib/types";
 import CardFold from "./CardFold.vue";
+import RewardsCard from "./RewardsCard.vue";
 
 const BANDS: MomentumBand[] = ["resting", "warming", "steady", "strong"];
 const STAGES: WordStage[] = ["new", "learning", "known", "mature"];

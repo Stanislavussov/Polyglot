@@ -52,7 +52,7 @@ retention is the control bounding it — check it before widening what is logged
 | Onboarding | `onboarding.started`, `.screen_rendered`, `.native_lang_selected`, `.learning_lang_confirmed`, `.languages_done`, `.completed`, `.demo_failed`, `.gate_redirected` (`kind`) |
 | Settings | `settings.native_lang_changed`, `.interface_lang_changed`, `.learning_lang_added`/`_removed`, `.notifications_toggled`, `.notification_*_changed`, `.timezone_changed` |
 | Words between friends (web) | `shared_word.sent`, `shared_word.link_made`, `shared_word.taken` (from a link), `shared_word.saved`, `shared_word.translate_failed` |
-| Shared dictionaries | `shared_dictionary.invited`, `.joined`, `.person_removed`, `.delivery_failed` |
+| Shared dictionaries | `shared_dictionary.invited`, `.joined`, `.person_removed`, `.delivery_failed`, `.reward_earned` (`userId`, `rewards`), `.reward_failed` |
 | Word game (web) | `web.snake_started`, `web.snake_word_played`, `web.snake_word_saved`, `web.feed_started`, `web.feed_word_played` (`entryId` or `starterId`, `result`, `misses`), `web.explain_started`, `word_explain.completed`, `word_explain.failed`, `word_explain.grade_failed` |
 | Sign-in confirmed in the bot | `web.login_answered` |
 | Admin's test accounts (web) | `web.test_account_created` |

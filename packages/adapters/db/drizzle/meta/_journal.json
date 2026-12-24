@@ -666,6 +666,13 @@
       "when": 1798147621032,
       "tag": "0094_yellow_supernaut",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1798149201087,
+      "tag": "0095_supreme_lady_vermin",
+      "breakpoints": true
     }
   ]
 }

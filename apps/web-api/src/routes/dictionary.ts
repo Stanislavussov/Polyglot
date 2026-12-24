@@ -155,6 +155,9 @@ export function dictionaryRoutes(app: FastifyInstance, services: WebServices): v
     // Catches up on words that did not arrive when they were added: the AI was down, or the server restarted.
     if (!dictionary.isDefault && page === 1 && !search) await shareNewWords(services, dictionary.id);
     const total = await services.vocabularyRepository.countByUser(userId, dictionary.id, search, filters);
+    const teamDays = dictionary.isDefault
+      ? 0
+      : (await services.sharedDictionaryRepository.dictionariesOf(userId)).get(dictionary.id);
     const entries = await services.vocabularyRepository.findByUserPaginated(
       userId,
       (page - 1) * DICTIONARY_PAGE_SIZE,
@@ -166,7 +169,8 @@ export function dictionaryRoutes(app: FastifyInstance, services: WebServices): v
     return {
       items: entries.map((entry) => toDictionaryItem(services, entry, order)),
       audio: await audioAccess(services, request.learner),
-      dictionary: toDictionaryView(dictionary),
+      // The reward step its members reached together picks the cover. With the words: arriving later it pushed them down.
+      dictionary: { ...toDictionaryView(dictionary), teamDays: teamDays ?? 0 },
       total,
       page,
       pageSize: DICTIONARY_PAGE_SIZE,

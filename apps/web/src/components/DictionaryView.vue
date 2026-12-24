@@ -68,6 +68,10 @@
       </div>
     </div>
 
+    <TeamCover v-if="teamDays > 0 && sendTo === null" :days="teamDays" class="mt-4">
+      <MonsterFigure face="happy" class="h-20" />
+    </TeamCover>
+
     <!-- The default dictionary is every word: "Review" in the menu already covers it, and it stays private. -->
     <div v-if="data && !data.dictionary.isDefault && sendTo === null" class="mt-3 flex flex-wrap gap-2">
       <a v-if="data.total > 0 || filtersActive || query" :href="`/review/?dict=${data.dictionary.id}`" class="btn-secondary">
@@ -81,6 +85,7 @@
       v-if="data && !data.dictionary.isDefault"
       :open="peopleOpen"
       :dictionary-id="data.dictionary.id"
+      :team-days="teamDays"
       @close="peopleOpen = false"
       @shared="loadDictionaries"
     />
@@ -159,7 +164,9 @@
 </template>
 
 <script setup lang="ts">
+import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import TeamCover from "./TeamCover.vue";
 import { ArrowDownAZ, ChevronLeft, ChevronRight, Clock, GraduationCap, Search, SlidersHorizontal, Users, X } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -308,6 +315,7 @@ const undoTimers = new Map<number, ReturnType<typeof setTimeout>>();
 const pageCount = computed(() => (data.value ? Math.max(1, Math.ceil(data.value.total / data.value.pageSize)) : 1));
 
 const peopleOpen = ref(false);
+const teamDays = computed(() => data.value?.dictionary.teamDays ?? 0);
 const isShared = computed(() => dictionaries.value.some((d) => d.shared && d.id === data.value?.dictionary.id));
 const otherDictionaries = computed(() => dictionaries.value.filter((d) => d.id !== data.value?.dictionary.id));
 

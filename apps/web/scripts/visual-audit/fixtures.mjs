@@ -115,7 +115,7 @@ export function fixtures(long, ui = "en") {
   });
   const dictionaries = [
     { id: 1, name: "Main", icon: "📘", isDefault: true, count: 128 },
-    { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345 },
+    { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345, ...(process.env.REWARDS && { shared: true, teamDays: Number(process.env.REWARDS) }) },
   ];
   const plans = [
     { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: [], extensionDaily: 30, current: false, buyable: false },
@@ -206,14 +206,17 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, showsProgress: true, features: { progress: true, talk: true, liveTalk: true }, access: { video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", mentor: "ok", etymology: "ok" }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["bronze_star", "team_bronze"] : [], showsProgress: true, features: { progress: true, talk: true, liveTalk: true }, access: { video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", mentor: "ok", etymology: "ok" }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
+    "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["bronze_star", "silver_star", "team_bronze"] },
+    "POST /rewards/seen": null,
     "GET /dictionaries/2/people": {
+      team: { days: 6 },
       admin: true,
       people: ["admin", "member", "invited"].map((role, i) => ({ id: i + 20, role, nickname: long ? "W".repeat(20) : ["Bagel", "Brave Crab", "Bodrý Krab"][i], monster: BUILT_MONSTER })),
     },
-    "GET /friends/3": { dictionaries: [{ id: 2, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", joined: true }, { id: 3, name: "Travel", icon: null, joined: false }], progress: { words: long ? 12480 : 120, mature: long ? 10240 : 35, activeDays: 14 } },
+    "GET /friends/3": { dictionaries: [{ id: 2, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", joined: true }, { id: 3, name: "Travel", icon: null, joined: false }], progress: { words: long ? 12480 : 120, mature: long ? 10240 : 35, activeDays: 14, rewards: long ? ["bronze_star", "silver_star", "gold_star", "cup", "diamond", "crown", "team_bronze", "team_silver", "team_gold"] : ["bronze_star", "team_bronze"] } },
     "GET /friends/3/words": {
       friend: { id: 3, state: "friend", nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } },
       more: true,

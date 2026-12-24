@@ -144,6 +144,7 @@ export type {
   RecordRequestTimingInput,
   RequestTimingRepository,
 } from "./ports/request-timing.repository.js";
+export type { EarnedReward, RewardRepository } from "./ports/reward.repository.js";
 export type {
   AIGenerationDefaults,
   ConversationConfig,
@@ -163,9 +164,11 @@ export type {
 } from "./ports/settings.port.js";
 export type {
   DictionaryInvitation,
+  PublishOutcome,
   SharedDictionaryPerson,
   SharedDictionaryRepository,
   SharedDictionaryWord,
+  WordAddition,
 } from "./ports/shared-dictionary.repository.js";
 export type {
   SharedWord,
@@ -484,6 +487,8 @@ export type {
 } from "./modules/settings/validate-language-settings.js";
 export { validateLanguageSettings } from "./modules/settings/validate-language-settings.js";
 export * from "./modules/shared-dictionaries/people.js";
+export * from "./modules/shared-dictionaries/reward-list.js";
+export * from "./modules/shared-dictionaries/rewards.js";
 export * from "./modules/shared-dictionaries/words.js";
 export { wordOfEntry } from "./modules/shared-words/for-learner.js";
 export * from "./modules/shared-words/link.js";

@@ -27,6 +27,22 @@
             </button>
           </PersonRow>
         </ul>
+
+        <template v-if="state.team">
+          <h3 class="mt-5 text-xl font-bold">{{ t("web.rewards.team") }}</h3>
+          <TeamCover v-if="teamDays > 0" :days="teamDays" class="mt-3">
+            <MonsterFigure v-for="person in joined" :key="person.id" :monster="person.monster" face="happy" class="h-16 min-w-0 flex-1 basis-0 sm:h-20 max-w-20" />
+          </TeamCover>
+          <p class="mt-2 text-base text-ink-muted">{{ t("web.rewards.teamIntro") }}</p>
+          <DaysBar
+            v-if="nextTeamStep"
+            class="mt-3"
+            :label="t('web.rewards.teamDays', { n: Math.min(state.team.days, nextTeamStep), total: nextTeamStep })"
+            :days="state.team.days"
+            :total="nextTeamStep"
+          />
+          <a href="/progress/" class="btn-secondary mt-4"><Award class="size-5" aria-hidden="true" />{{ t("web.rewards.title") }}</a>
+        </template>
       </template>
 
       <template v-if="state.admin">
@@ -56,7 +72,8 @@
 </template>
 
 <script setup lang="ts">
-import { UserMinus, UserPlus } from "lucide-vue-next";
+import { TEAM_REWARDS } from "@polyglot/core/rewards";
+import { Award, UserMinus, UserPlus } from "lucide-vue-next";
 import { computed, nextTick, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { MAX_DICTIONARY_PEOPLE, MAX_SHARED_DICTIONARIES } from "../lib/dictionary-limits";
@@ -64,10 +81,13 @@ import { t } from "../lib/i18n";
 import { toast } from "../lib/toast";
 import type { DictionaryPeople, DictionaryPerson, Friend } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
+import DaysBar from "./DaysBar.vue";
+import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import PersonRow from "./PersonRow.vue";
+import TeamCover from "./TeamCover.vue";
 
-const props = defineProps<{ open: boolean; dictionaryId: number }>();
+const props = defineProps<{ open: boolean; dictionaryId: number; teamDays: number }>();
 /** `shared`: the first invitation has made the dictionary a shared one. */
 const emit = defineEmits<{ close: []; shared: [] }>();
 
@@ -77,7 +97,9 @@ const failed = ref(false);
 const busy = ref(false);
 const peopleTitle = ref<HTMLElement | null>(null);
 
-const members = computed(() => state.value?.people.filter((person) => person.role !== "invited").length ?? 0);
+const joined = computed(() => state.value?.people.filter((person) => person.role !== "invited") ?? []);
+const members = computed(() => joined.value.length);
+const nextTeamStep = computed(() => TEAM_REWARDS.find(({ days }) => days > props.teamDays)?.days);
 const others = computed(() =>
   friends.value.filter((friend) => !state.value?.people.some((person) => person.id === friend.id)),
 );
