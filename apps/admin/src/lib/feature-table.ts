@@ -1,5 +1,9 @@
 import type { FeatureStatsRow } from "./api";
 
+/** Blue is what people do, orange is what it costs, everywhere on the page. */
+export const USE_COLOR = "#4f46e5";
+export const COST_COLOR = "#ea580c";
+
 const FEATURE_NAMES: Record<string, string> = {
   translation: "Translation",
   clarification: "Clarify / other meaning",
@@ -37,8 +41,8 @@ const FEATURE_NAMES: Record<string, string> = {
 /** A feature added in core shows under its key until it is named here. */
 export const featureName = (key: string): string => FEATURE_NAMES[key] ?? key;
 
-const whole = (value: number): string => value.toLocaleString("en-US");
-const ratio = (part: number, all: number): number | null => (all > 0 ? part / all : null);
+export const whole = (value: number): string => value.toLocaleString("en-US");
+export const ratio = (part: number, all: number): number | null => (all > 0 ? part / all : null);
 const NONE = "—";
 
 /** Most calls cost a fraction of a cent; "$0.00" would read as free. */
@@ -83,7 +87,7 @@ function column(
   return { key, label, about, value, text };
 }
 
-const percent = (value: number): string => `${Math.round(value * 100)}%`;
+export const percent = (value: number): string => `${Math.round(value * 100)}%`;
 /** A cost with an unpriced part is a lower bound, and says so. */
 const withUnpriced = (base: FeatureColumn): FeatureColumn => ({
   ...base,
@@ -166,16 +170,5 @@ export function fillDays(
   });
 }
 
-/** The longest bars of a ranking; a feature with nothing to show takes no place. */
-export function topFeatures(
-  rows: FeatureStatsRow[],
-  columnKey: string,
-  count: number,
-): { label: string; value: number }[] {
-  const by = FEATURE_COLUMNS.find(({ key }) => key === columnKey);
-  if (!by) return [];
-  return sortRows(rows, by, true)
-    .map((row) => ({ label: featureName(row.key), value: by.value(row) ?? 0 }))
-    .filter(({ value }) => value > 0)
-    .slice(0, count);
-}
+const DAY_NAME = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+export const dayName = (day: string): string => DAY_NAME.format(new Date(`${day}T00:00:00Z`));

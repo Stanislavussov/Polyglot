@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FeatureStatsRow } from "./api";
-import { FEATURE_COLUMNS, fillDays, money, sortRows, topFeatures } from "./feature-table";
+import { FEATURE_COLUMNS, fillDays, money, sortRows } from "./feature-table";
 
 const row = (key: string, part: Partial<FeatureStatsRow> = {}): FeatureStatsRow => ({
   key,
@@ -44,14 +44,6 @@ describe("the features table", () => {
     const rows = [row("none"), row("cheap", { uses: 1, costUsd: 1 }), row("dear", { uses: 1, costUsd: 2 })];
     expect(sortRows(rows, perUse, true).map(({ key }) => key)).toEqual(["dear", "cheap", "none"]);
     expect(sortRows(rows, perUse, false).map(({ key }) => key)).toEqual(["cheap", "dear", "none"]);
-  });
-
-  it("ranks only features that have something to show", () => {
-    const rows = [row("snake", { uses: 1 }), row("feed"), row("translation", { uses: 3 }), row("photo", { uses: 2 })];
-    expect(topFeatures(rows, "uses", 2)).toEqual([
-      { label: "Translation", value: 3 },
-      { label: "Words from a photo", value: 2 },
-    ]);
   });
 
   it("shows every day of the period", () => {

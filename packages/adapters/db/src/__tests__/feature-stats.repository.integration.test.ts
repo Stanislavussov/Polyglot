@@ -5,6 +5,7 @@
  * - A feature's uses in the bot, on the website and in the extension are one row; its AI calls stand next to them.
  * - Whoever used it on two days came back; a use with no account counts as a use and as nobody.
  * - The team is left out unless asked for; so are other periods, places and plans.
+ * - A period is compared with the one before it only when that one was recorded from its first day.
  * - Calls made outside any feature are shown, not lost; spoken words are counted as having no known price.
  *
  * The database is shared by the whole lane, so every case is told apart by its own feature or plan.
@@ -115,6 +116,19 @@ describe("feature stats (integration)", () => {
     expect(await uses({ days: 30 })).toMatchObject({ uses: 2 });
     expect(await uses({ includeTeam: true })).toMatchObject({ uses: 2, aiCalls: 1 });
     expect(await uses({ includeTeam: true, channel: "bot" })).toMatchObject({ uses: 1, aiCalls: 1 });
+  });
+
+  it("compares with the days before, once they were recorded in full", async () => {
+    const plan = ownPlan();
+    const userId = await seedUser();
+    // Older than anything another case seeds, so 60 days are never on record in full.
+    await use(plan, userId, "photo", 40);
+    await use(plan, userId, "photo", 10);
+    await use(plan, userId, "photo", 1);
+    await use(plan, userId, "photo", 2);
+
+    expect((await featureStatsRepository.detail("photo", { days: 7, plan })).previous).toMatchObject({ uses: 1 });
+    expect((await featureStatsRepository.detail("photo", { days: 60, plan })).previous).toBeNull();
   });
 
   it("shows calls of no feature, and spoken words as having no known price", async () => {

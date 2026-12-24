@@ -27,19 +27,9 @@
         v-for="row in sorted"
         :key="row.key"
         class="border-b border-gray-100 last:border-0"
-        :class="{ 'bg-indigo-50': row.key === selected }"
       >
         <th scope="row" class="min-w-32 py-2 pr-4 text-left font-medium text-gray-900 [overflow-wrap:anywhere]">
-          <button
-            v-if="selectable"
-            type="button"
-            :aria-expanded="row.key === selected"
-            class="rounded text-left text-indigo-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-            @click="emit('select', row.key)"
-          >
-            {{ name(row.key) }}
-          </button>
-          <template v-else>{{ name(row.key) }}</template>
+          {{ name(row.key) }}
         </th>
         <td
           v-for="column in columns"
@@ -65,12 +55,9 @@ const props = withDefaults(
     rows: FeatureStatsRow[];
     initialSort: string;
     name?: (key: string) => string;
-    selectable?: boolean;
-    selected?: string | null;
   }>(),
-  { name: (key: string) => key, selectable: false, selected: null },
+  { name: (key: string) => key },
 );
-const emit = defineEmits<{ select: [key: string] }>();
 
 const sortKey = ref(props.initialSort);
 const descending = ref(true);

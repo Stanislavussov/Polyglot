@@ -1,5 +1,6 @@
 import type { FeatureChannel, ProductEvent } from "@polyglot/core";
-import { and, eq, exists, gte, inArray, isNull, not, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, exists, gte, inArray, isNull, lt, not, or, type SQL, sql } from "drizzle-orm";
+import type { PgColumn } from "drizzle-orm/pg-core";
 import { getDb } from "../connection.js";
 import { aiRequestLatencies, productEvents, testAccounts, users } from "../schema.js";
 
@@ -8,6 +9,8 @@ export const UNATTRIBUTED = "unattributed";
 
 export interface FeatureStatsFilter {
   days: number;
+  /** Ends the period this many days ago instead of now. */
+  endedDaysAgo?: number;
   channel?: FeatureChannel;
   plan?: string;
   /** Admins, testers and test accounts: a small product's numbers are mostly theirs. */
@@ -48,6 +51,8 @@ export const emptyFeatureStats = (key: string): FeatureStatsRow => ({
 /** One feature, or the whole product, from every side. */
 export interface FeatureStatsSlices {
   total: FeatureStatsRow;
+  /** The same number of days before; null when they were not recorded in full. */
+  previous: FeatureStatsRow | null;
   byDay: FeatureStatsRow[];
   byChannel: FeatureStatsRow[];
   byPlan: FeatureStatsRow[];
@@ -85,7 +90,14 @@ const CALL = {
   model: sql<string>`${aiRequestLatencies.modelId}`,
 };
 
-const since = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+
+function inPeriod(column: PgColumn, { days, endedDaysAgo = 0 }: FeatureStatsFilter): SQL | undefined {
+  return and(
+    gte(column, daysAgo(endedDaysAgo + days)),
+    endedDaysAgo > 0 ? lt(column, daysAgo(endedDaysAgo)) : undefined,
+  );
+}
 
 /** A row with no user stays in: kids mode names nobody, and a deleted learner was still a learner. */
 function learnersOnly(userId: typeof productEvents.userId | typeof aiRequestLatencies.userId): SQL | undefined {
@@ -118,7 +130,7 @@ async function useRows(key: SQL<string>, filter: FeatureStatsFilter, feature?: s
     .where(
       and(
         inArray(productEvents.event, USE_EVENTS),
-        gte(productEvents.createdAt, since(filter.days)),
+        inPeriod(productEvents.createdAt, filter),
         filter.channel && eq(USE.channel, filter.channel),
         filter.plan ? eq(productEvents.plan, filter.plan) : undefined,
         filter.includeTeam ? undefined : learnersOnly(productEvents.userId),
@@ -154,7 +166,7 @@ async function callRows(key: SQL<string>, filter: FeatureStatsFilter, feature?: 
     .from(aiRequestLatencies)
     .where(
       and(
-        gte(aiRequestLatencies.createdAt, since(filter.days)),
+        inPeriod(aiRequestLatencies.createdAt, filter),
         filter.channel ? eq(aiRequestLatencies.channel, filter.channel) : undefined,
         filter.plan ? eq(aiRequestLatencies.plan, filter.plan) : undefined,
         filter.includeTeam ? undefined : learnersOnly(aiRequestLatencies.userId),
@@ -195,6 +207,19 @@ async function topPeople(rows: FeatureStatsRow[]): Promise<FeatureStatsRow[]> {
   return top.map((row) => ({ ...row, key: [nameOf.get(row.key), `#${row.key}`].filter(Boolean).join(" ") }));
 }
 
+/** A period only half recorded would make every change look like growth. */
+async function previousTotal(filter: FeatureStatsFilter, feature?: string): Promise<FeatureStatsRow | null> {
+  const recordedBefore = await getDb()
+    .select({ id: productEvents.id })
+    .from(productEvents)
+    .where(and(eq(productEvents.event, "feature.run"), lt(productEvents.createdAt, daysAgo(2 * filter.days))))
+    .limit(1);
+  if (recordedBefore.length === 0) return null;
+  const before = { ...filter, endedDaysAgo: filter.days };
+  const [uses, calls] = await Promise.all([useRows(USE.total, before, feature), callRows(CALL.total, before, feature)]);
+  return join(uses, calls)[0] ?? emptyFeatureStats("total");
+}
+
 async function slices(filter: FeatureStatsFilter, feature?: string): Promise<FeatureStatsSlices> {
   const slice = async (name: Exclude<keyof typeof USE, "feature">) => {
     const [uses, calls] = await Promise.all([
@@ -203,16 +228,18 @@ async function slices(filter: FeatureStatsFilter, feature?: string): Promise<Fea
     ]);
     return join(uses, calls);
   };
-  const [[total], byDay, byChannel, byPlan, models, people] = await Promise.all([
+  const [[total], byDay, byChannel, byPlan, models, people, previous] = await Promise.all([
     slice("total"),
     slice("day"),
     slice("channel"),
     slice("plan"),
     callRows(CALL.model, filter, feature),
     slice("person"),
+    previousTotal(filter, feature),
   ]);
   return {
     total: total ?? emptyFeatureStats("total"),
+    previous,
     byDay: byDay.sort((a, b) => a.key.localeCompare(b.key)),
     byChannel,
     byPlan,

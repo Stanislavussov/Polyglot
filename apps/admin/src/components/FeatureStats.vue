@@ -13,53 +13,70 @@
     </p>
 
     <template v-else>
-      <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 class="mb-6 text-lg font-semibold text-gray-900">The whole product</h2>
-        <FeatureSlices :slices="overview" :days="Number(days)">
-          <div class="grid gap-8 lg:grid-cols-2">
-            <div class="space-y-3">
-              <SegmentedControl v-model="spending" label="Measure of spending" :options="SPENDING" />
-              <FeatureBars title="What it is spent on" :hint="TOP_HINT" :bars="ranking(spending)" :show="showSpending" ranked />
-            </div>
-            <div class="space-y-3">
-              <SegmentedControl v-model="usage" label="Measure of use" :options="USAGE" />
-              <FeatureBars title="What people use" :hint="TOP_HINT" :bars="ranking(usage)" ranked />
-            </div>
+      <section class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+        <h2 class="text-lg font-semibold text-gray-900">In short</h2>
+        <p v-if="summary.length === 0" class="mt-2 text-sm text-gray-600">Nothing recorded in this period yet.</p>
+        <dl v-else class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div v-for="line in summary" :key="line.question">
+            <dt class="text-sm text-gray-600">{{ line.question }}</dt>
+            <dd class="mt-0.5 text-lg font-semibold text-gray-900">{{ line.answer }}</dd>
+            <dd class="text-sm text-gray-600">{{ line.detail }}</dd>
           </div>
-        </FeatureSlices>
+        </dl>
       </section>
 
-      <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 class="text-lg font-semibold text-gray-900">All features</h2>
-        <p class="mb-6 max-w-3xl text-sm text-gray-500">
-          Choose a feature to see it on its own. Screens such as the dictionary count once per half an hour on the
-          website; games and modes count when they are started. AI calls made before features were recorded, and calls
-          outside any feature, are under Not attributed.
+      <section class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+        <h2 class="text-lg font-semibold text-gray-900">How it changes</h2>
+        <p class="mb-4 text-sm text-gray-600">Choose a number to see it day by day.</p>
+        <FeatureTrend :slices="overview" :days="Number(days)" />
+      </section>
+
+      <section class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+        <h2 class="text-lg font-semibold text-gray-900">What each feature gives and costs</h2>
+        <p class="mb-4 max-w-3xl text-sm text-gray-600">
+          A long blue bar with a short orange one is a cheap feature people like; the other way round, an expensive one
+          for few. Choose a feature to see it on its own.
         </p>
-        <div class="overflow-x-auto">
-          <FeatureStatsTable
-            title="Feature"
-            :columns="FEATURE_COLUMNS"
-            :rows="overview.features"
-            :name="featureName"
-            :selected="selected"
-            initial-sort="users"
-            selectable
-            @select="select"
-          />
-        </div>
+        <FeatureCompare :features="overview.features" :total="overview.total" :selected="selected" @select="select" />
       </section>
 
       <section
         v-if="selected"
         ref="detailSection"
         tabindex="-1"
-        class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm focus:outline-none"
+        class="space-y-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm focus:outline-none sm:p-6"
         :aria-label="featureName(selected)"
       >
-        <h2 class="mb-6 text-lg font-semibold text-gray-900">{{ featureName(selected) }}</h2>
-        <FeatureSlices v-if="detail" :slices="detail" :days="Number(days)" />
-        <p v-else class="text-sm text-gray-500">Loading...</p>
+        <h2 class="text-lg font-semibold text-gray-900">{{ featureName(selected) }}</h2>
+        <template v-if="detail">
+          <FeatureTrend :slices="detail" :days="Number(days)" />
+          <FeatureTables :slices="detail" />
+        </template>
+        <p v-else class="text-sm text-gray-600">Loading...</p>
+      </section>
+
+      <section class="space-y-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+        <div>
+          <h2 class="text-lg font-semibold text-gray-900">All numbers</h2>
+          <p class="max-w-3xl text-sm text-gray-600">
+            Screens such as the dictionary count once per half an hour on the website; games and modes count when they
+            are started. AI calls made before features were recorded, and calls outside any feature, are under Not
+            attributed.
+          </p>
+        </div>
+        <details>
+          <summary class="cursor-pointer text-sm font-medium text-gray-900">By feature</summary>
+          <div class="mt-4 overflow-x-auto">
+            <FeatureStatsTable
+              title="Feature"
+              :columns="FEATURE_COLUMNS"
+              :rows="overview.features"
+              :name="featureName"
+              initial-sort="users"
+            />
+          </div>
+        </details>
+        <FeatureTables :slices="overview" />
       </section>
     </template>
   </div>
@@ -68,10 +85,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { type FeatureStatsOverview, type FeatureStatsQuery, type FeatureStatsSlices, featureStats } from "../lib/api";
-import { FEATURE_COLUMNS, featureName, money, topFeatures } from "../lib/feature-table";
-import FeatureBars from "./FeatureBars.vue";
-import FeatureSlices from "./FeatureSlices.vue";
+import { summarize } from "../lib/feature-summary";
+import { FEATURE_COLUMNS, featureName } from "../lib/feature-table";
+import FeatureCompare from "./FeatureCompare.vue";
 import FeatureStatsTable from "./FeatureStatsTable.vue";
+import FeatureTables from "./FeatureTables.vue";
+import FeatureTrend from "./FeatureTrend.vue";
 import CheckboxField from "./ui/CheckboxField.vue";
 import SegmentedControl from "./ui/SegmentedControl.vue";
 import SelectField from "./ui/SelectField.vue";
@@ -92,24 +111,11 @@ const PLANS = [
   { value: "", label: "All plans" },
   ...["free", "plus", "pro", "unlimited"].map((value) => ({ value, label: value })),
 ];
-const SPENDING = [
-  { value: "cost", label: "Cost" },
-  { value: "tokens", label: "Tokens" },
-  { value: "aiCalls", label: "AI calls" },
-] as const;
-const USAGE = [
-  { value: "users", label: "People" },
-  { value: "uses", label: "Uses" },
-] as const;
-const TOP = 10;
-const TOP_HINT = `The first ${TOP}; the rest are in the table below`;
 
 const days = ref<(typeof PERIODS)[number]["value"]>("30");
 const channel = ref("");
 const plan = ref("");
 const team = ref(false);
-const spending = ref<(typeof SPENDING)[number]["value"]>("cost");
-const usage = ref<(typeof USAGE)[number]["value"]>("users");
 const overview = ref<FeatureStatsOverview | null>(null);
 const selected = ref<string | null>(null);
 const detail = ref<FeatureStatsSlices | null>(null);
@@ -123,8 +129,7 @@ const query = computed<FeatureStatsQuery>(() => ({
   team: team.value,
 }));
 
-const ranking = (column: string) => topFeatures(overview.value?.features ?? [], column, TOP);
-const showSpending = (value: number) => (spending.value === "cost" ? money(value) : value.toLocaleString("en-US"));
+const summary = computed(() => (overview.value ? summarize(overview.value.features, overview.value.total) : []));
 
 /** Answers can come back out of order; only the one to the latest question is shown. */
 let asked = 0;

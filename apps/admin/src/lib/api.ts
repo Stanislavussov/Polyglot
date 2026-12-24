@@ -340,6 +340,8 @@ export interface FeatureStatsRow {
 /** One feature, or the whole product, from every side. */
 export interface FeatureStatsSlices {
   total: FeatureStatsRow;
+  /** The same number of days before; null when they were not recorded in full. */
+  previous: FeatureStatsRow | null;
   byDay: FeatureStatsRow[];
   byChannel: FeatureStatsRow[];
   byPlan: FeatureStatsRow[];
