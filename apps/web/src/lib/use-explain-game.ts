@@ -1,0 +1,245 @@
+import type { ExplainAnswer, ExplainGame } from "@polyglot/core/word-explain";
+import type { SnakeItem } from "@polyglot/core/word-snake";
+import { computed, ref, shallowRef } from "vue";
+import { ApiError } from "./api";
+import { haptic } from "./haptics";
+import { learnApi } from "./learn-api";
+import { practiceStep } from "./practice-log";
+import { type HistoryWord, today } from "./snake-store";
+import type { AudioAccess } from "./types";
+import { useGameWords } from "./use-game-words";
+
+const KEY = "polyglot.explain";
+/** The server takes at most this many. */
+const MAX_SEEN = 200;
+
+/** What closing the app mid-game must not lose. */
+interface SavedExplain {
+  day: string;
+  game: ExplainGame;
+  results: HistoryWord["result"][];
+  /** The translation of the word on screen was looked at. */
+  helped: boolean;
+  seen: number[];
+  seenStarters: string[];
+  language?: string;
+  audio: AudioAccess;
+  removed: number[];
+}
+
+function load(): SavedExplain | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as SavedExplain | null;
+    return saved && Array.isArray(saved.game?.items) && Array.isArray(saved.results) ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+/** One visit to "Explain it to the monster". The server listens to each description and grades a guessed word itself. */
+export function useExplainGame() {
+  const phase = ref<"loading" | "failed" | "empty" | "ready">("loading");
+  const game = shallowRef<ExplainGame | null>(null);
+  /** One per finished word; the next word is the one after them. */
+  const results = ref<HistoryWord["result"][]>([]);
+  const audio = ref<AudioAccess>("off");
+  const language = ref<string>();
+  const text = ref("");
+  const answer = shallowRef<ExplainAnswer | null>(null);
+  const busy = ref(false);
+  const failed = ref(false);
+  const limit = shallowRef<{ resetAt?: string } | null>(null);
+  /** A look at the translation makes a guessed word count as recalled with effort; a missed description does not. */
+  const helped = ref(false);
+  /** The word was guessed and stays on screen until the learner goes on. */
+  const guessed = ref(false);
+  let seen: number[] = [];
+  let seenStarters: string[] = [];
+  /** An answer to a word already left must not land on the next one. */
+  let round = 0;
+
+  const words = useGameWords(
+    "explain",
+    (starterId, lang, entryId) => {
+      if (game.value?.languageCode !== lang) return;
+      const saved = (item: SnakeItem) => (item.starterId === starterId ? { ...item, entryId } : item);
+      game.value = { ...game.value, items: game.value.items.map(saved) };
+    },
+    remember,
+  );
+  const { removed } = words;
+
+  const index = computed(() => results.value.length - (guessed.value ? 1 : 0));
+  const item = computed(() => game.value?.items[index.value] ?? null);
+  const finished = computed(() => phase.value === "ready" && item.value === null);
+  const played = computed<HistoryWord[]>(() => {
+    const { items = [], languageCode = "" } = game.value ?? {};
+    return items.flatMap((word, i) => {
+      const result = results.value[i];
+      return result ? [{ item: word, language: languageCode, result }] : [];
+    });
+  });
+
+  function remember(): void {
+    if (!game.value) return;
+    const saved: SavedExplain = {
+      day: today(),
+      game: game.value,
+      results: results.value,
+      helped: helped.value && !guessed.value,
+      seen,
+      seenStarters,
+      language: language.value,
+      audio: audio.value,
+      removed: removed.value,
+    };
+    try {
+      localStorage.setItem(KEY, JSON.stringify(saved));
+    } catch {
+      // A full or blocked storage loses only the way back into this game.
+    }
+  }
+
+  function clearRound(): void {
+    round++;
+    text.value = "";
+    answer.value = null;
+    busy.value = false;
+    failed.value = false;
+    helped.value = false;
+    guessed.value = false;
+  }
+
+  function finish(result: HistoryWord["result"]): void {
+    const { entryId, starterId } = item.value ?? {};
+    if (entryId) seen = [...seen.filter((id) => id !== entryId), entryId].slice(-MAX_SEEN);
+    if (starterId) seenStarters = [...seenStarters.filter((id) => id !== starterId), starterId].slice(-MAX_SEEN);
+    results.value = [...results.value, result];
+    if (results.value.length === game.value?.items.length) practiceStep("explain", "finished");
+    remember();
+  }
+
+  async function tell(): Promise<void> {
+    const word = item.value;
+    const description = text.value.trim();
+    if (!word || !game.value || busy.value || guessed.value || !description) return;
+    const asked = round;
+    busy.value = true;
+    failed.value = false;
+    limit.value = null;
+    try {
+      const said = await learnApi.explainWord({
+        // A ready-made word saved mid-game keeps both ids: as a dictionary word it can be graded.
+        word: word.entryId === null ? { starterId: word.starterId ?? "" } : { entryId: word.entryId },
+        language: game.value.languageCode,
+        description,
+        helped: helped.value,
+      });
+      if (asked !== round) return;
+      answer.value = said;
+      if (said.status === "guessed") {
+        haptic("success");
+        finish(helped.value ? "helped" : "solved");
+        guessed.value = true;
+        // Once more: the help belonged to the word just finished, not to the one a reload brings up.
+        remember();
+      }
+    } catch (error) {
+      if (asked !== round) return;
+      if (error instanceof ApiError && error.code === "limit") limit.value = { resetAt: error.body.resetAt };
+      // The word or its language is gone from the account: no description of it can work any more.
+      else if (error instanceof ApiError && error.code === "not_found") await deal();
+      else failed.value = true;
+    } finally {
+      if (asked === round) busy.value = false;
+    }
+  }
+
+  function help(): void {
+    helped.value = true;
+    remember();
+  }
+
+  /** From a guessed word to the next one. */
+  function next(): void {
+    clearRound();
+  }
+
+  function skip(): void {
+    // The server grades a guess on its own: a word skipped in the meantime would be both skipped and recalled.
+    if (!item.value || guessed.value || busy.value) return;
+    clearRound();
+    finish("skipped");
+  }
+
+  async function deal(): Promise<void> {
+    clearRound();
+    const asked = round;
+    phase.value = "loading";
+    try {
+      const dealt = await learnApi.explainGame({ seen, seenStarters, language: language.value });
+      if (asked !== round) return;
+      game.value = dealt.game;
+      results.value = [];
+      audio.value = dealt.audio;
+      phase.value = dealt.game ? "ready" : "empty";
+      if (dealt.game) practiceStep("explain", "started");
+      remember();
+    } catch {
+      if (asked === round) phase.value = "failed";
+    }
+  }
+
+  async function playIn(code: string): Promise<void> {
+    language.value = code;
+    await deal();
+  }
+
+  async function open(): Promise<void> {
+    const saved = load();
+    if (saved) {
+      language.value = saved.language;
+      removed.value = saved.removed;
+      if (saved.day === today()) {
+        ({ seen, seenStarters } = saved);
+        if (saved.results.length < saved.game.items.length) {
+          game.value = saved.game;
+          results.value = saved.results;
+          helped.value = saved.helped;
+          audio.value = saved.audio;
+          phase.value = "ready";
+          return;
+        }
+      }
+    }
+    await deal();
+  }
+
+  const saveWord = (word: SnakeItem, code: string) => words.saveWords([{ ...word, lang: code }]);
+
+  return {
+    ...words,
+    answer,
+    audio,
+    busy,
+    deal,
+    failed,
+    finished,
+    game,
+    guessed,
+    help,
+    index,
+    item,
+    language,
+    limit,
+    next,
+    open,
+    phase,
+    playIn,
+    played,
+    saveWord,
+    skip,
+    tell,
+    text,
+  };
+}

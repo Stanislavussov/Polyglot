@@ -203,6 +203,14 @@ export interface PhotoWordsConfig {
   dailyByPlan: Record<string, number | null>;
 }
 
+/** "Explain it to the monster": one description, counted by an allowance of its own. */
+export interface WordExplainConfig {
+  /** OpenRouter model id. Empty = the regular translate model chain. */
+  modelId: string;
+  /** Descriptions per day by plan name. null = the shared safety cap only; a missing plan = 0. */
+  dailyByPlan: Record<string, number | null>;
+}
+
 export interface SettingsPort {
   getPlanLimits(): Promise<PlanLimitConfig[]>;
   getPlanLimit(plan: SubscriptionPlan): Promise<PlanLimitConfig | null>;
@@ -229,5 +237,6 @@ export interface SettingsPort {
   getConversationConfig(): Promise<ConversationConfig>;
   getQuickLookupConfig(): Promise<QuickLookupConfig>;
   getPhotoWordsConfig(): Promise<PhotoWordsConfig>;
+  getWordExplainConfig(): Promise<WordExplainConfig>;
   getMotivationConfig(): Promise<MotivationConfig>;
 }

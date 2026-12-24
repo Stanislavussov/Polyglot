@@ -15,6 +15,7 @@ import { cardExploreRoutes } from "./routes/card-explore.js";
 import { conversationRoutes } from "./routes/conversation.js";
 import { dictionaryRoutes } from "./routes/dictionary.js";
 import { entryExploreRoutes } from "./routes/entry-explore.js";
+import { explainRoutes } from "./routes/explain.js";
 import { extensionRoutes } from "./routes/extension.js";
 import { feedRoutes } from "./routes/feed.js";
 import { friendRoutes } from "./routes/friends.js";
@@ -132,6 +133,7 @@ export async function buildWebApiApp(
   feedRoutes(app, services);
   practiceRoutes(app, services);
   wordOfDayRoutes(app, services);
+  explainRoutes(app, services);
   cardAudioRoutes(app, services);
   cardExploreRoutes(app, services);
   entryExploreRoutes(app, services);

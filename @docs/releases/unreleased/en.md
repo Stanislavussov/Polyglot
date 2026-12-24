@@ -265,3 +265,5 @@
 - Kids mode has music: four cheerful tunes that turn down whenever the monster speaks. Had enough? Switch them off before the game or right in it, with the note beside the cross.
 - After three lessons in kids mode the monster yawns and falls asleep, so it is easier to put the phone away. One more round is still there if you want it.
 - A random monster is now simpler and friendlier: it wears one or two special things, such as a hairstyle, glasses or freckles, instead of everything at once.
+- New game on the website, in Learning: Explain it to the monster. Describe a word in your own words, by typing or by voice, and the monster guesses it. Then see how a dictionary puts it.
+- All games now live together: open Learning and they are the first group, called Games.

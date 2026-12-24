@@ -15,11 +15,13 @@ import type {
   TranslationPresetConfig,
   TtsConfig,
   VideoVocabularyConfig,
+  WordExplainConfig,
 } from "@polyglot/core";
 import {
   DEFAULT_CONVERSATION_CONFIG,
   DEFAULT_PHOTO_WORDS_CONFIG,
   DEFAULT_QUICK_LOOKUP_CONFIG,
+  DEFAULT_WORD_EXPLAIN_CONFIG,
   parseAIGenerationDefaults,
   parseMotivationConfig,
 } from "@polyglot/core";
@@ -235,6 +237,10 @@ export const settingsAdapter: SettingsPort = {
 
   async getPhotoWordsConfig(): Promise<PhotoWordsConfig> {
     return getWithFallback<PhotoWordsConfig>("photo_words", DEFAULT_PHOTO_WORDS_CONFIG);
+  },
+
+  async getWordExplainConfig(): Promise<WordExplainConfig> {
+    return getWithFallback<WordExplainConfig>("word_explain", DEFAULT_WORD_EXPLAIN_CONFIG);
   },
 
   async getMotivationConfig(): Promise<MotivationConfig> {
