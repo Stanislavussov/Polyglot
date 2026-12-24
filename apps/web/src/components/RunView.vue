@@ -17,6 +17,7 @@
       :sound="sound"
       :sound-on="saved.sound"
       :pace="pace"
+      @started="started"
       @leave="leave"
       @end="end"
       @failed="fail"
@@ -89,6 +90,7 @@
 import { Volume2 } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from "vue";
 import { lang, t } from "../lib/i18n";
+import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
 import type { RunResult } from "../lib/phrase-run/engine";
 import { fullPhrase, RUN_LEVELS, type RunPhrase } from "../lib/phrase-run/phrases";
@@ -132,16 +134,21 @@ async function begin(): Promise<void> {
   sound.value = new RunSound(saved.value.voice, saved.value.sound);
   const { level, taught, trainTips, runs } = saved.value;
   try {
-    const all = (await import("../lib/phrase-run/phrases.json")).default as unknown as readonly RunPhrase[];
+    const all = (await loadPart("run-phrases", () => import("../lib/phrase-run/phrases.json")))
+      .default as unknown as readonly RunPhrase[];
     phrases.value = all.filter((phrase) => phrase.level === level);
   } catch {
     fail();
     return;
   }
   pace.value = { calm: calm.value, teach: !taught, trainTips, start: runs * PLACES_PER_RUN };
-  change({ taught: true, runs: runs + 1 });
   game.value += 1;
   phase.value = "running";
+}
+
+/** Counted only now: a run that never opened must not use up the lessons of the first one. */
+function started(): void {
+  change({ taught: true, runs: saved.value.runs + 1 });
   practiceStep("run", "started");
 }
 
