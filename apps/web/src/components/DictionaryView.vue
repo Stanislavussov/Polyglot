@@ -71,6 +71,8 @@
       </div>
     </div>
 
+    <TeamCover v-if="data?.cover && sendTo === null" :cover="data.cover" class="mt-4" />
+
     <AddWordsSheet
       v-if="data && !data.dictionary.isDefault"
       :open="addingWords"
@@ -83,6 +85,7 @@
       v-if="data && !data.dictionary.isDefault"
       :open="peopleOpen"
       :dictionary-id="data.dictionary.id"
+      :team-days="teamDays"
       @close="peopleOpen = false"
       @shared="loadDictionaries"
     />
@@ -165,6 +168,7 @@
 
 <script setup lang="ts">
 import MonsterLoader from "./MonsterLoader.vue";
+import TeamCover from "./TeamCover.vue";
 import { ArrowDownAZ, ChevronLeft, ChevronRight, Clock, Plus, Search, SlidersHorizontal, X } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -309,6 +313,7 @@ const undoTimers = new Map<number, ReturnType<typeof setTimeout>>();
 const pageCount = computed(() => (data.value ? Math.max(1, Math.ceil(data.value.total / data.value.pageSize)) : 1));
 
 const peopleOpen = ref(false);
+const teamDays = computed(() => data.value?.cover?.teamDays ?? 0);
 const addingWords = ref(false);
 const isShared = computed(() => dictionaries.value.some((d) => d.shared && d.id === data.value?.dictionary.id));
 const otherDictionaries = computed(() => dictionaries.value.filter((d) => d.id !== data.value?.dictionary.id));

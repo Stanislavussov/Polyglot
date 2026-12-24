@@ -254,6 +254,19 @@ Behavioral invariants, not API surface — read source for signatures.
 - Limits: 10 people, 500 words, 10 shared dictionaries per person. Each word costs one full AI card per member; cards are
   asked for one by one. Opening the dictionary on the site catches up on words that failed to arrive.
 
+- **Days in a row earn rewards.** `shared_dictionary_additions` keeps who first added a word and on which day
+  of their own calendar, from the moment a friend is in the dictionary. `streak.ts` counts the days: one miss in any seven is
+  forgiven. A word taken out the same day does not count, nor does a word that was in the dictionary before.
+- `rewards.ts` hands rewards out right after a word is published (`syncSharedDictionary` returns them): `LEARNER_REWARDS` to the
+  learner, over all their shared dictionaries; `TEAM_REWARDS` to every member, by the member with the fewest days in that
+  dictionary, with a cover over its words, and nowhere else (`shared_dictionaries.team_days`):
+  another place every day, the same for all members, more places with every step (`apps/web/src/lib/team-cover.ts`). What is earned (`learner_rewards`) is never taken back, and
+  nobody is reminded or warned about their days: they invite, they do not press.
+- They stand on the Progress page, and on the friend's page for those who show their progress (`reward-list.ts`, shipped to
+  the browser as `@polyglot/core/rewards`). They are not worn: dressed in them the monster was overloaded (owner, 2026-12-24).
+- The site tells about a new one on the strip above any page (`newRewards` in `/api/me`), the bot right under the word
+  that earned it. A team medal completed by somebody else's word is told on the site only.
+
 ### The learner's own monster — `packages/core/src/modules/learner-profile`
 
 - `rules.ts` names every part a monster can have, reads a stored one and checks a nickname; the browser gets it as

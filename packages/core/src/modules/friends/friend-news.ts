@@ -1,5 +1,6 @@
 import type { FriendRepository, Friendship } from "../../ports/friend.repository.js";
 import type { FriendNewsPort } from "../../ports/friend-news.port.js";
+import type { RewardRepository } from "../../ports/reward.repository.js";
 import type { SharedDictionaryRepository } from "../../ports/shared-dictionary.repository.js";
 import type { SharedWordRepository } from "../../ports/shared-word.repository.js";
 import { friendStateFor } from "./service.js";
@@ -8,6 +9,7 @@ interface SocialRepositories {
   friendRepository: FriendRepository;
   sharedWordRepository: SharedWordRepository;
   sharedDictionaryRepository: SharedDictionaryRepository;
+  rewardRepository: RewardRepository;
 }
 
 /**
@@ -15,7 +17,7 @@ interface SocialRepositories {
  * including ones not written yet.
  */
 export function withFriendNews(repositories: SocialRepositories, news: FriendNewsPort): SocialRepositories {
-  const { friendRepository, sharedWordRepository, sharedDictionaryRepository } = repositories;
+  const { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository } = repositories;
 
   return {
     friendRepository: {
@@ -76,6 +78,15 @@ export function withFriendNews(repositories: SocialRepositories, news: FriendNew
       async removePerson(sharedId, userId) {
         await sharedDictionaryRepository.removePerson(sharedId, userId);
         news.changed(userId);
+      },
+    },
+    rewardRepository: {
+      ...rewardRepository,
+      // A friend's word can complete the days of the whole team.
+      async grant(userId, rewards) {
+        const fresh = await rewardRepository.grant(userId, rewards);
+        if (fresh.length > 0) news.changed(userId);
+        return fresh;
       },
     },
   };

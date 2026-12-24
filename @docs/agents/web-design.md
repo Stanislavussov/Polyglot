@@ -23,7 +23,9 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 5. **Same thing, same look.** Reuse the shared component instead of restyling in place:
    `LangBadge` for a language label, `.card`, `.btn-primary`, `.btn-secondary`, `.field`,
    `.page-title` (every page's `h1`, no exceptions — the loading page draws it too), `BackLink` above a
-   sub-page's title, `LibraryRow` for a saved video or article, `TopStrip`, `BottomSheet`.
+   sub-page's title, `LibraryRow` for a saved video or article, `TopStrip`, `BottomSheet`,
+   `DaysBar` for days towards a reward, `RewardShelf` for the rewards (emblems, not cartoons:
+   `AGENTS.md` rule 10).
 6. **Appear and leave smoothly.** A block that comes or goes above other content (a banner, the
    greeting) sits in `<Transition name="collapse">` with `.collapse-box`, so what is below glides.
    Something the next visit will show again is remembered and drawn by the loading page
@@ -34,8 +36,8 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
    detail folds under a `CardFold` (Progress). No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
-   a gift just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice to add a
-   second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
+   a gift or a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
+   to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
    Above it, while the site is in beta, `BetaBar` stands on every page but onboarding and cannot be closed (owner,
    2026-12-24): it opens the feedback form (`ReportSheet`) in place. The sign-in page only says "beta", with no link:
    the form needs an account.
@@ -432,7 +434,7 @@ Nothing about the child leaves the device: no account, no requests, progress in 
 ## Sign-in buttons (`SignInButtons`)
 
 Every place that signs in or adds a way to sign in (the login page, Settings → Ways to sign in)
-uses `SignInButtons`: Telegram first, then Google, then "Face ID or fingerprint" (a passkey), stacked, equally wide, one style
+uses `SignInButtons`: Telegram first, then Google, stacked, equally wide, one style
 (`.provider-btn`, `provider-*` tokens, after Google's branding guidelines): a 40px pill, the
 provider's logo on the left, "Continue with …" centred, light and dark. Google's button is ours
 too (Google's token client opens its window on our click), never the one Google draws, so the

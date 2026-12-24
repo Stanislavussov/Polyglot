@@ -219,11 +219,14 @@ import { disarmPendingPrompts } from "./utils/disarm-prompts.js";
 import { NOOP_CALLBACK } from "./utils/long-op.js";
 import { mainMenuLabels, matchMenuTap } from "./utils/main-menu.js";
 import { RETRY_CALLBACK } from "./utils/retry-action.js";
+import { linkableWebOrigin } from "./utils/web-app-origin.js";
 
 export interface CreatePolyglotBotOptions {
   token: string;
   services?: BotContext["services"];
   sessionStorage?: StorageAdapter<SessionData>;
+  /** The web app's origin, for buttons that open a web-only screen such as the rewards. */
+  webAppOrigin?: string;
   apiRoot?: string;
   /**
    * Test seam: custom transport, passed through as a grammY client option so it
@@ -365,8 +368,10 @@ export function createPolyglotBot(options: CreatePolyglotBotOptions): Bot<BotCon
   bot.use(conversations());
 
   const services = options.services ?? createContainer();
+  const webAppOrigin = linkableWebOrigin(options.webAppOrigin);
   bot.use((ctx, next) => {
     ctx.services = services;
+    ctx.webAppOrigin = webAppOrigin;
     return next();
   });
 

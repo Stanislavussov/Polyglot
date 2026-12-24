@@ -1,13 +1,15 @@
 /** Shared dictionaries on the web: invite, join, everybody adds, the admin manages; real routes, real database. */
-import { getLang, userRepository, vocabularyRepository } from "@polyglot/adapter-db";
+import { getDb, getLang, userRepository, vocabularyRepository } from "@polyglot/adapter-db";
 import {
   DEFAULT_MOTIVATION_CONFIG,
   type DictionaryInvitation,
   type DictionaryPeople,
   type FriendCard,
+  type RewardId,
 } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
+import { callbackQueryUpdate } from "../../bot/src/test-helpers/integration/bot-harness.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { deterministicTranslateAi } from "../../bot/src/test-helpers/integration/translate-ai-mock.js";
 import { createWebHarness } from "./test-helpers/web-harness.js";
@@ -33,6 +35,7 @@ async function signIn(web: Web, learningLangs: string[]) {
   };
   await call("GET", "/api/me");
   return {
+    telegramId,
     userId,
     call,
     createDictionary: async (name: string) =>
@@ -66,6 +69,7 @@ const originals = (words: Listed["items"]) => words.map((word) => word.original)
 /** Ann's "Kitchen" with one word, joined by Bob, who learns German and no Czech, and by Cyril, who learns Czech. */
 async function kitchen() {
   const web = await createWebHarness({
+    webAppOrigin: "https://learn.example.com",
     ai: deterministicTranslateAi(),
     settings: { getMotivationConfig: async () => ({ ...DEFAULT_MOTIVATION_CONFIG, enabled: true }) },
   });
@@ -73,6 +77,16 @@ async function kitchen() {
   await befriend(ann, bob);
   await befriend(ann, cyril);
   const annsId = await ann.createDictionary("Kitchen");
+  /** As if this member had added a word on each of the days before today. */
+  const daysBefore = async (person: Person, dictionaryId: number, count: number) => {
+    for (let ago = 1; ago <= count; ago++) {
+      const day = new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
+      await getDb().$client`
+        insert into shared_dictionary_additions (shared_id, user_id, original, source_lang, day)
+        select shared_id, ${person.userId}, ${`${person.userId}-${ago}`}, 'cs', ${day}
+        from shared_dictionary_people where dictionary_id = ${dictionaryId}`;
+    }
+  };
   await ann.put(await ann.save("hrnec", "кастрюля"), annsId);
   const join = async (person: Person) => {
     expect((await ann.call("POST", `/api/dictionaries/${annsId}/people`, { friendId: person.userId })).status).toBe(
@@ -86,7 +100,7 @@ async function kitchen() {
     );
     return answer.body.dictionaryId;
   };
-  return { web, ann, bob, cyril, annsId, join };
+  return { web, ann, bob, cyril, annsId, join, daysBefore };
 }
 
 describe("shared dictionaries", () => {
@@ -239,7 +253,11 @@ describe("shared dictionaries", () => {
 
     // Cyril keeps the dictionary as an ordinary one: new words no longer come.
     await bob.put(await bob.save("talíř", "тарелка"), bobsId);
-    expect((await cyril.call<DictionaryPeople>("GET", people(cyrilsId))).body).toEqual({ admin: true, people: [] });
+    expect((await cyril.call<DictionaryPeople>("GET", people(cyrilsId))).body).toEqual({
+      admin: true,
+      people: [],
+      team: null,
+    });
     expect(originals(await cyril.words(cyrilsId))).toEqual(["hrnec"]);
   });
 
@@ -280,5 +298,107 @@ describe("shared dictionaries", () => {
     expect((await card(bob, cyril)).status).toBe(404);
     await bob.call("DELETE", `/api/friends/${ann.userId}`);
     expect((await card(bob, ann)).status).toBe(404);
+  });
+});
+
+interface Rewards {
+  days: number;
+  addedToday: boolean;
+  earned: RewardId[];
+}
+const rewardsOf = async (person: Person) => (await person.call<Rewards>("GET", "/api/rewards")).body;
+const newRewards = async (person: Person) =>
+  (await person.call<{ newRewards: RewardId[] }>("GET", "/api/friends/counts")).body.newRewards;
+
+describe("rewards for words day after day", () => {
+  it("counts a day once a friend is in, and not for a word taken out the same day", async () => {
+    const { ann, cyril, annsId, join } = await kitchen();
+    const cyrilsId = await join(cyril);
+    // "hrnec" was there before Cyril.
+    expect(await rewardsOf(ann)).toEqual({ days: 0, addedToday: false, earned: [] });
+
+    const knife = await ann.save("nůž", "нож");
+    await ann.put(knife, annsId);
+    expect(await rewardsOf(ann)).toMatchObject({ days: 1, addedToday: true });
+    // Cyril received it; adding is what counts.
+    await vi.waitFor(async () => expect(await cyril.words(cyrilsId)).toHaveLength(2));
+    expect(await rewardsOf(cyril)).toMatchObject({ days: 0 });
+
+    await ann.call("DELETE", `/api/dictionary/${knife}?dictionary=${annsId}`);
+    expect(await rewardsOf(ann)).toMatchObject({ days: 0, addedToday: false });
+    await ann.call("POST", `/api/dictionary/${knife}/restore?dictionary=${annsId}`);
+    expect(await rewardsOf(ann)).toMatchObject({ days: 1, addedToday: true });
+  });
+
+  it("gives the first reward on the fifth day, tells about it once, and shows it to friends who may see the progress", async () => {
+    const { ann, bob, annsId, join, daysBefore } = await kitchen();
+    await join(bob);
+    await daysBefore(ann, annsId, 4);
+    expect((await rewardsOf(ann)).earned).toEqual([]);
+
+    await ann.put(await ann.save("nůž", "нож"), annsId);
+    expect(await rewardsOf(ann)).toEqual({ days: 5, addedToday: true, earned: ["fox"] });
+    expect(await newRewards(ann)).toEqual(["fox"]);
+    await ann.call("POST", "/api/rewards/seen");
+    expect(await newRewards(ann)).toEqual([]);
+
+    const seenByBob = async () => (await bob.call<FriendCard>("GET", `/api/friends/${ann.userId}`)).body.progress;
+    expect(await seenByBob()).toBeNull();
+    await ann.call("PUT", "/api/profile/shows-progress", { shown: true });
+    expect(await seenByBob()).toMatchObject({ rewards: ["fox"] });
+    // Bob, who has added nothing, holds the team back.
+    expect((await ann.call<object>("GET", `/api/dictionaries/${annsId}/people`)).body).toMatchObject({
+      team: { days: 0 },
+    });
+  });
+
+  it("gives everyone a medal and the dictionary a cover when the last member completes the days", async () => {
+    const { web, ann, bob, annsId, join, daysBefore } = await kitchen();
+    const bobsId = await join(bob);
+    await daysBefore(ann, annsId, 4);
+    await daysBefore(bob, bobsId, 4);
+    await ann.put(await ann.save("nůž", "нож"), annsId);
+    const cover = async (person: Person, dictionaryId: number) =>
+      (
+        await person.call<{ cover: { teamDays: number; sharedId: number; monsters: object[] } | null }>(
+          "GET",
+          `/api/dictionary?dictionary=${dictionaryId}`,
+        )
+      ).body.cover;
+    expect(await cover(ann, annsId)).toBeNull();
+
+    const stamp = () => web.services.friendNews.stampOf(ann.userId);
+    const before = stamp();
+    await bob.put(await bob.save("talíř", "тарелка"), bobsId);
+    expect((await rewardsOf(ann)).earned).toEqual(["fox", "team_squad"]);
+    expect((await rewardsOf(bob)).earned.sort()).toEqual(["fox", "team_squad"]);
+    // Ann's open page hears of it though she did nothing.
+    expect(stamp()).not.toBe(before);
+    const earned = await cover(ann, annsId);
+    expect(earned).toMatchObject({ teamDays: 5, monsters: [{}, {}] });
+    // The same place of the day for both.
+    expect(await cover(bob, bobsId)).toEqual(earned);
+  });
+
+  it("counts a word added in the bot, and the bot says what it earned", async () => {
+    const { web, ann, bob, annsId, join, daysBefore } = await kitchen();
+    await join(bob);
+    await daysBefore(ann, annsId, 4);
+    const main = (
+      await ann.call<{ items: { id: number; isDefault: boolean }[] }>("GET", "/api/dictionaries")
+    ).body.items.find(({ isDefault }) => isDefault);
+    const entryId = await ann.save("nůž", "нож");
+    web.bot.reset();
+    await web.bot.dispatch(
+      callbackQueryUpdate({
+        chatId: ann.telegramId,
+        fromId: ann.telegramId,
+        messageId: 1,
+        data: `dict:add:${main?.id}:${entryId}:${annsId}:1`,
+      }),
+    );
+    const told = web.bot.sent.find(({ payload }) => payload.text === "🎁 New reward: Fox");
+    expect(JSON.stringify(told?.payload.reply_markup)).toContain("https://learn.example.com/progress/");
+    expect((await rewardsOf(ann)).earned).toEqual(["fox"]);
   });
 });

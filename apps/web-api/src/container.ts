@@ -48,6 +48,7 @@ import {
   quickDetailRepository,
   quickTranslationRepository,
   reportedIssueRepository,
+  rewardRepository,
   settingsAdapter,
   sharedDictionaryRepository,
   sharedWordRepository,
@@ -128,7 +129,10 @@ export function createWebServices(): WebServices {
   const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const botSignals = createBotSignals(process.env.BOT_INTERNAL_URL);
   const friendNews = createFriendNews();
-  const social = withFriendNews({ friendRepository, sharedWordRepository, sharedDictionaryRepository }, friendNews);
+  const social = withFriendNews(
+    { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository },
+    friendNews,
+  );
 
   return {
     ...(hostedCheckout && { hostedCheckout }),

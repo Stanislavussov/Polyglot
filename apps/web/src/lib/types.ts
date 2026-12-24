@@ -1,5 +1,6 @@
 import type { Monster } from "@polyglot/core/learner-profile";
 import type { FeatureState, PaidFeatureId } from "@polyglot/core/paid-features";
+import type { RewardId } from "@polyglot/core/rewards";
 import type { GOAL_LEVELS } from "./learning-langs";
 
 export interface Me {
@@ -18,6 +19,8 @@ export interface Me {
   newWords: number;
   /** Shared dictionaries that wait for this learner's yes. */
   dictionaryInvites: number;
+  /** Rewards the learner has not been told about. */
+  newRewards: RewardId[];
   /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only). */
   features: { progress: boolean; talk: boolean; liveTalk: boolean; testAccounts?: boolean };
   /** Every paid feature by id, for this learner. */
@@ -48,7 +51,7 @@ export interface Friend extends LearnerProfile {
 export interface FriendCard {
   /** `joined`: false while the friend has not answered the invitation. */
   dictionaries: { id: number; name: string; icon: string | null; joined: boolean }[];
-  progress: { words: number; mature: number; activeDays: number } | null;
+  progress: { words: number; mature: number; activeDays: number; rewards: RewardId[] } | null;
 }
 
 export interface FriendInList extends Friend {
@@ -261,6 +264,14 @@ export interface Dictionary {
   shared?: boolean;
 }
 
+/** Earned by the members of a shared dictionary together; every one of them sees the same. */
+export interface TeamCover {
+  /** The step reached: 5, 14 or 30. */
+  teamDays: number;
+  sharedId: number;
+  monsters: Monster[];
+}
+
 export interface DictionaryPerson extends LearnerProfile {
   id: number;
   role: "admin" | "member" | "invited";
@@ -271,6 +282,15 @@ export interface DictionaryPeople {
   admin: boolean;
   /** Empty while the dictionary is not shared. */
   people: DictionaryPerson[];
+  /** Days in a row everybody has added a word; null while there is no friend in it. */
+  team: { days: number } | null;
+}
+
+/** How the learner's days with a word in a shared dictionary are going, and what they have earned. */
+export interface Rewards {
+  days: number;
+  addedToday: boolean;
+  earned: RewardId[];
 }
 
 export interface DictionaryInvitation {
@@ -285,6 +305,7 @@ export interface DictionaryPage {
   items: DictionaryItem[];
   audio: AudioAccess;
   dictionary: Dictionary;
+  cover: TeamCover | null;
   total: number;
   page: number;
   pageSize: number;

@@ -14,6 +14,7 @@ import type {
   PlanDays,
   ProductEvent,
   ProductFeature,
+  RewardId,
   ScreenshotMime,
   SrsRating,
   StoredLookupSection,
@@ -898,6 +899,8 @@ export const sharedWords = pgTable(
 /** A group of members' own dictionaries; its name is the admin's name for theirs. */
 export const sharedDictionaries = pgTable("shared_dictionaries", {
   id: serial("id").primaryKey(),
+  /** The longest reward step all members reached together: it picks the cover, which is never taken away. */
+  teamDays: integer("team_days").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
@@ -936,6 +939,46 @@ export const sharedDictionaryWords = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [uniqueIndex("shared_dictionary_words_word_idx").on(t.sharedId, t.sourceLang, t.original)],
+);
+
+/**
+ * Who first added a word to a shared dictionary, and on which day of their own calendar: the days in a row are counted
+ * from here. Kept when the word is removed, so adding the same word again is not a new day.
+ */
+export const sharedDictionaryAdditions = pgTable(
+  "shared_dictionary_additions",
+  {
+    id: serial("id").primaryKey(),
+    sharedId: integer("shared_id")
+      .notNull()
+      .references(() => sharedDictionaries.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    original: text("original").notNull(),
+    sourceLang: varchar("source_lang", { length: 16 }).notNull(),
+    day: date("day", { mode: "string" }).notNull(),
+    removedAt: timestamp("removed_at", { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex("shared_dictionary_additions_word_idx").on(t.sharedId, t.sourceLang, t.original),
+    index("shared_dictionary_additions_user_idx").on(t.userId),
+  ],
+);
+
+/** Rewards a learner has earned: theirs for good, whatever happens to the dictionary. */
+export const learnerRewards = pgTable(
+  "learner_rewards",
+  {
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reward: text("reward").$type<RewardId>().notNull(),
+    earnedAt: timestamp("earned_at", { withTimezone: true }).defaultNow().notNull(),
+    /** Null until the learner has been told on the site. */
+    seenAt: timestamp("seen_at", { withTimezone: true }),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.reward] })],
 );
 
 /** Which entry of a member's own each shared word became. The row stays when they remove the word for themselves. */

@@ -18,7 +18,7 @@
 <script setup lang="ts">
 import { X } from "lucide-vue-next";
 
-// News above a page, shown only when there is any: a gift just earned, an account with one way in.
+// News above a page, shown only when there is any: a gift or a reward just earned, an account with one way in.
 defineProps<{ text: string; href: string; hideLabel: string }>();
 const emit = defineEmits<{ open: []; hide: [] }>();
 </script>

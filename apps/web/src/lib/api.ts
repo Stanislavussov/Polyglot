@@ -39,6 +39,7 @@ import type {
   PushSubscriptionBody,
   Rating,
   ReviewState,
+  Rewards,
   Settings,
   SettingsPatch,
   SettleOutcome,
@@ -249,8 +250,11 @@ export const api = {
   leaveTestAccount: () => request<{ id: number }>("POST", "/test-accounts/leave"),
   logout: () => request<void>("POST", "/auth/logout"),
   saveProfile: (profile: LearnerProfile) => request<LearnerProfile>("PATCH", "/profile", profile),
+  rewards: () => request<Rewards>("GET", "/rewards"),
+  rewardsSeen: () => request<void>("POST", "/rewards/seen"),
   friends: () => request<{ items: FriendInList[] }>("GET", "/friends"),
-  friendCounts: () => request<Pick<Me, "friendRequests" | "newWords" | "dictionaryInvites">>("GET", "/friends/counts"),
+  friendCounts: () =>
+    request<Pick<Me, "friendRequests" | "newWords" | "dictionaryInvites" | "newRewards">>("GET", "/friends/counts"),
   askFriend: (nickname: string) =>
     request<{ outcome: AskFriendOutcome; items: FriendInList[] }>("POST", "/friends", { nickname }),
   answerFriend: (id: number, accept: boolean) =>
