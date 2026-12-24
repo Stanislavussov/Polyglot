@@ -19,9 +19,18 @@ export interface AnswerDetails {
 /** A dictionary entry, or a ready-made word that is not in the dictionary. */
 export type AnsweredWord = { entryId: number } | { starterId: string; lang: string };
 
+/** A word met in a game. Exactly one of the ids is set; `lang` always comes with a ready-made one. */
+export interface PlayedGameWord {
+  entryId: number | null;
+  starterId: string | null;
+  lang: string | null;
+}
+
 export interface WordReviewRepository {
   logReview(userId: number, entryId: number, sessionType: string, details?: AnswerDetails): Promise<void>;
   /** An answer that is no review: it moves no schedule and earns no momentum. */
   logPractice(userId: number, word: AnsweredWord, sessionType: string, details?: AnswerDetails): Promise<void>;
+  /** The words answered last in these games, each once per language, the longest ago first. */
+  findPlayedWords(userId: number, sessionTypes: readonly string[], limit: number): Promise<PlayedGameWord[]>;
   hasAnswer(userId: number, answerId: string): Promise<boolean>;
 }

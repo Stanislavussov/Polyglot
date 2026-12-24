@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <BackLink href="/learn/" :label="t('web.learn.back')" />
+    <BackLink href="/learn/games/" :label="t('web.learn.hub.group.play')" />
     <h1 class="page-title">{{ t("web.run.title") }}</h1>
 
     <div v-if="!english" class="card space-y-4">
@@ -22,6 +22,7 @@
       @end="end"
       @failed="fail"
       @train-tip="usedTrainTip"
+      @met="remember"
       @sound="turnSound"
     />
 
@@ -122,7 +123,7 @@ const phase = ref<"intro" | "running" | "done" | "failed">("intro");
 const game = ref(0);
 const phrases = shallowRef<readonly RunPhrase[]>([]);
 const sound = shallowRef<RunSound | null>(null);
-const pace = shallowRef({ calm: false, teach: false, trainTips: 0, start: 0 });
+const pace = shallowRef({ calm: false, teach: false, trainTips: 0, start: 0, met: [] as readonly string[] });
 const result = shallowRef<RunResult | null>(null);
 const record = ref(false);
 const play = ref<HTMLElement | null>(null);
@@ -132,7 +133,7 @@ async function begin(): Promise<void> {
   sound.value?.close();
   // Before the first wait: a phone lets sound out only from inside the tap.
   sound.value = new RunSound(saved.value.voice, saved.value.sound);
-  const { level, taught, trainTips, runs } = saved.value;
+  const { level, taught, trainTips, runs, met } = saved.value;
   try {
     const all = (await loadPart("run-phrases", () => import("../lib/phrase-run/phrases.json")))
       .default as unknown as readonly RunPhrase[];
@@ -141,7 +142,7 @@ async function begin(): Promise<void> {
     fail();
     return;
   }
-  pace.value = { calm: calm.value, teach: !taught, trainTips, start: runs * PLACES_PER_RUN };
+  pace.value = { calm: calm.value, teach: !taught, trainTips, start: runs * PLACES_PER_RUN, met };
   game.value += 1;
   phase.value = "running";
 }
@@ -159,6 +160,11 @@ function turnSound(on: boolean): void {
 
 function usedTrainTip(): void {
   change({ trainTips: Math.max(0, saved.value.trainTips - 1) });
+}
+
+/** At once, not at the end: a run left halfway counts too. */
+function remember(phraseId: string): void {
+  change({ met: [...saved.value.met.filter((id) => id !== phraseId), phraseId] });
 }
 
 async function end(outcome: RunResult): Promise<void> {

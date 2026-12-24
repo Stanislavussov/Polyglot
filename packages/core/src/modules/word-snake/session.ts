@@ -1,6 +1,7 @@
 import { buildBoard, decoyTiles, type SnakeBoard, seededRandom } from "./board.js";
 import { type ChainMove, hintCell, judgeChain, moveChain } from "./chain.js";
 import { type SnakeItem, snakeDifficulty, snakeTokens } from "./items.js";
+import { WARM_UP_WORDS } from "./warm-up.js";
 
 export { type SnakeItem, spelledText } from "./items.js";
 
@@ -65,8 +66,9 @@ function boardFor(session: Pick<SnakeSession, "items" | "seed" | "languageCode" 
   const fillLetters = [answer, ...others].flatMap((tokens) =>
     tokens.filter((t) => t.type === "letter").map((t) => t.value),
   );
-  const decoys = decoyTiles(answer, difficultyOf(session, item).decoys, tilePool, lang, rng);
-  return buildBoard({ answer, decoys, fillLetters, rng });
+  const warmUp = index < WARM_UP_WORDS;
+  const decoys = decoyTiles(answer, warmUp ? 0 : difficultyOf(session, item).decoys, tilePool, lang, rng);
+  return buildBoard({ answer, decoys, fillLetters, rng, straight: warmUp });
 }
 
 export function createSnakeSession(input: CreateSnakeSessionInput): SnakeSession {

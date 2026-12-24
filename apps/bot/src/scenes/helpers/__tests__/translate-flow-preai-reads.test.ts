@@ -202,6 +202,7 @@ function createMockCtx(opts: { userId?: number; telegramId?: number; text?: stri
     },
     user: { id: userId, telegramId, onboarded: true, subscriptionPlan: "free" },
     services: {
+      productEventRepository: { record: vi.fn().mockResolvedValue(undefined) },
       userRepository: mockUserRepository,
       identityRepository: mockIdentityRepository,
       vocabularyRepository: mockVocabularyRepository,

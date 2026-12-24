@@ -2,6 +2,7 @@
  * AI Port.
  */
 import type { ZodSchema } from "zod";
+import type { FeatureChannel, ProductFeature } from "../modules/product-features/features.js";
 
 export interface AIModel {
   id: string;
@@ -85,6 +86,26 @@ export interface ChatOptions extends GenerateOptions {
    * reply: the text then no longer begins with what was passed before.
    */
   onText?: (soFar: string) => void;
+}
+
+/** What is known about one finished AI call, whether it worked or not. */
+export interface AIRequestLog {
+  model: string;
+  requestKind: "object" | "text" | "chat" | "speech" | "transcription";
+  tokens: { input: number; output: number };
+  cost_usd: number;
+  duration_ms: number;
+  success: boolean;
+  userId?: number;
+  error?: string;
+  /** Wall-clock budget this call was given, in ms. */
+  budgetMs?: number;
+  /** True when the budget — not the provider — ended the call. */
+  timedOut?: boolean;
+  /** Taken from the trace, like the two below: a call site never passes them. */
+  feature?: ProductFeature;
+  channel?: FeatureChannel;
+  plan?: string;
 }
 
 /** Input for a single text-to-speech synthesis. */

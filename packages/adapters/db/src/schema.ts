@@ -4,6 +4,7 @@ import type {
   ConversationRole,
   ConversationStatus,
   EncyclopediaArticle,
+  FeatureChannel,
   FriendshipStatus,
   IssueArea,
   LessonSource,
@@ -12,6 +13,7 @@ import type {
   Monster,
   PlanDays,
   ProductEvent,
+  ProductFeature,
   ScreenshotMime,
   SrsRating,
   StoredLookupSection,
@@ -425,9 +427,9 @@ export const wordReviewLog = pgTable(
     userId: integer("user_id")
       .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
-    /** Where it was answered: 'flashcard' (bot cards) | 'web' (web cards) | 'snake' | 'feed' */
+    /** Where it was answered: 'flashcard' (bot cards) | 'web' (web cards) | 'snake' | 'feed' | 'explain' */
     sessionType: text("session_type").notNull(),
-    /** 'again' is a mistake. Null in rows older than this column. */
+    /** 'again' is a mistake. Null in rows older than this column, and for a description that is no grade. */
     rating: varchar("rating", { length: 8 }).$type<SrsRating>(),
     /** Wrong tries before the answer. */
     misses: integer("misses").notNull().default(0),
@@ -1353,6 +1355,11 @@ export const aiRequestLatencies = pgTable(
     success: boolean("success").notNull(),
     userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
     error: text("error"),
+    /** NULL = the call ran outside any known feature, or before features were recorded (2026-12-24). */
+    feature: varchar("feature", { length: 64 }).$type<ProductFeature>(),
+    channel: varchar("channel", { length: 16 }).$type<FeatureChannel>(),
+    /** The user's plan when the call was made, not their plan today. */
+    plan: varchar("plan", { length: 32 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
@@ -1673,6 +1680,19 @@ export const videoTranscriptCache = pgTable(
 );
 
 export type VideoTranscriptCache = typeof videoTranscriptCache.$inferSelect;
+
+/** Pictures of the creators on offer, kept from learners' own searches: YouTube is never asked for them separately. */
+export const videoCreatorAvatars = pgTable(
+  "video_creator_avatars",
+  {
+    language: text("language").notNull(),
+    /** `VideoCreator.id` in core's catalogue. */
+    creatorId: text("creator_id").notNull(),
+    avatarUrl: text("avatar_url").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.language, t.creatorId] })],
+);
 
 // ─────────────────────────────────────────────
 // Article vocabulary — a web article the learner sent, cleaned to its body

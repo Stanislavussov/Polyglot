@@ -78,9 +78,9 @@ describe("runTelemetryRetention", () => {
     await runTelemetryRetention(DEFAULT_RETENTION_DAYS);
     const after = Date.now();
 
-    // One delete + one lt predicate per telemetry table (14 tables).
+    // One delete + one lt predicate per telemetry table (14 tables, product events in two parts).
     expect(mockDb.delete).toHaveBeenCalledTimes(14);
-    expect(ltCalls).toHaveLength(14);
+    expect(ltCalls).toHaveLength(15);
 
     // Every timestamp cutoff is exactly `now - 90d`; the compact daily counter
     // uses the same instant rendered as a UTC "YYYY-MM-DD" day string.
@@ -88,16 +88,16 @@ describe("runTelemetryRetention", () => {
     const expectedHi = after - DEFAULT_RETENTION_DAYS * MS_PER_DAY;
     const expectedDay = new Date(expectedLo).toISOString().slice(0, 10);
 
-    const productLo = before - PRODUCT_EVENT_RETENTION_DAYS * MS_PER_DAY;
+    // Product events run on their own, shorter horizon, except feature uses: they are read next to AI calls.
+    const productCutoffs = ltCalls.filter(({ column }) => column === productEvents.createdAt);
+    expect(productCutoffs.map(({ cutoff }) => Math.round((before - (cutoff as Date).getTime()) / MS_PER_DAY))).toEqual([
+      PRODUCT_EVENT_RETENTION_DAYS,
+      DEFAULT_RETENTION_DAYS,
+    ]);
 
     for (const { column, cutoff } of ltCalls) {
-      if (column === productEvents.createdAt) {
-        // Product events run on their own, shorter horizon — see the constant.
-        expect((cutoff as Date).getTime()).toBeGreaterThanOrEqual(productLo - 1000);
-        expect((cutoff as Date).getTime()).toBeLessThanOrEqual(
-          after - PRODUCT_EVENT_RETENTION_DAYS * MS_PER_DAY + 1000,
-        );
-      } else if (cutoff instanceof Date) {
+      if (column === productEvents.createdAt) continue;
+      if (cutoff instanceof Date) {
         expect(cutoff.getTime()).toBeGreaterThanOrEqual(expectedLo - 1000);
         expect(cutoff.getTime()).toBeLessThanOrEqual(expectedHi + 1000);
       } else {

@@ -20,6 +20,7 @@ import {
 } from "@polyglot/core";
 import { inputCorrectionCounter, unrecognizedWordCounter } from "../../metrics.js";
 import { commitRecovery, resolveRecoveryPrefix } from "../../momentum/recovery.helper.js";
+import { trackFeature } from "../../observability/product-events.js";
 import { renderSentenceTranslation, renderTranslation } from "../../renderers/translation.renderer.js";
 import type { BotContext } from "../../types.js";
 import { resolveDefaultAIModel } from "../../utils/ai-model.js";
@@ -216,6 +217,7 @@ export async function handleTranslationClarificationContextText(ctx: BotContext,
     const lang = (isSupported(iLang) ? iLang : "en") as SupportedLang;
     const nativeLang = settings?.nativeLang ?? "en";
 
+    trackFeature(ctx, "clarification");
     // Replace context (not accumulate)
     entry.contextHint = text.trim();
 

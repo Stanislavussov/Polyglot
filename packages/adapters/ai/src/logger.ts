@@ -6,7 +6,7 @@
  */
 
 import type { Logger } from "@polyglot/core";
-import { getLogger, logEvent } from "@polyglot/core";
+import { getLogger, getTraceContext, logEvent, traceChannel } from "@polyglot/core";
 import type { AIRequestLog, AIRequestMetricSink } from "./types.js";
 
 let requestMetricSink: AIRequestMetricSink | null = null;
@@ -39,10 +39,25 @@ function persistMetric(log: AIRequestLog, logger: Logger): void {
   }
 }
 
+/** Read when the call ends, on the trace it began in, so no call site has to name its feature. */
+function withTrace(log: AIRequestLog): AIRequestLog {
+  const trace = getTraceContext();
+  const channel = traceChannel();
+  const userId = log.userId ?? trace?.userId;
+  return {
+    ...log,
+    ...(userId !== undefined && { userId }),
+    ...(trace?.feature !== undefined && { feature: trace.feature }),
+    ...(trace?.plan !== undefined && { plan: trace.plan }),
+    ...(channel !== undefined && { channel }),
+  };
+}
+
 /**
  * Log a completed AI request (success or failure).
  */
-export function logRequest(log: AIRequestLog): void {
+export function logRequest(request: AIRequestLog): void {
+  const log = withTrace(request);
   const { model, requestKind, tokens, cost_usd, duration_ms, success, userId, error, budgetMs, timedOut } = log;
   const logger = getAiLogger();
 

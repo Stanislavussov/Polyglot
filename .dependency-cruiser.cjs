@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|promo|photo-words|word-explain)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|promo|photo-words|word-explain|product-features)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -185,8 +185,8 @@ module.exports = {
         "The web plays the game with the real rules through @polyglot/core/word-snake (session.ts), so everything that " +
         "entry reaches ships to the browser: it may import only its own engine files, never a package or a port.",
       severity: "error",
-      from: { path: "^packages/core/src/modules/word-snake/(session|chain|board|items)\\.ts$" },
-      to: { pathNot: "^packages/core/src/modules/word-snake/(session|chain|board|items)\\.ts$" },
+      from: { path: "^packages/core/src/modules/word-snake/(session|chain|board|items|warm-up)\\.ts$" },
+      to: { pathNot: "^packages/core/src/modules/word-snake/(session|chain|board|items|warm-up)\\.ts$" },
     },
     {
       name: "word-feed-engine-browser-safe",
@@ -208,6 +208,16 @@ module.exports = {
       severity: "error",
       from: { path: "^packages/core/src/modules/word-explain/types\\.ts$" },
       to: { pathNot: "^packages/core/src/modules/word-snake/items\\.ts$" },
+    },
+    {
+      name: "core-product-features-allowlist",
+      comment: "product-features may import only practice: every game and mode is a feature under the same name",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/product-features/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(product-features|practice)/",
+      },
     },
     {
       name: "core-word-feed-allowlist",

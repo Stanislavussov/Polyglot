@@ -85,6 +85,8 @@ export interface RunOptions {
   /** Slower, for whoever wants time to read. */
   calm?: boolean;
   teach?: boolean;
+  /** Phrases finished in earlier runs, the longest ago first: the others come before them. */
+  met?: readonly string[];
   random?: () => number;
   on?: (event: RunEvent) => void;
 }
@@ -158,12 +160,15 @@ export class Run {
     this.teach = options.teach ?? false;
     this.random = options.random ?? Math.random;
     this.on = options.on ?? (() => undefined);
-    this.stretches = STEPS.map((_, step) =>
-      shuffled(
+    const met = new Map(options.met?.map((id, turn) => [id, turn]));
+    const turnOf = ({ id }: RunPhrase): number => met.get(id) ?? -1;
+    this.stretches = STEPS.map((_, step) => {
+      const waiting = shuffled(
         phrases.filter((phrase) => phrase.step === step),
         this.random,
-      ).slice(0, PHRASES_PER_STEP),
-    );
+      ).sort((a, b) => turnOf(a) - turnOf(b));
+      return shuffled(waiting.slice(0, PHRASES_PER_STEP), this.random);
+    });
     this.phrases = this.stretches.flat();
     this.queue = [...(this.stretches[0] ?? [])];
     const first = this.queue.shift();

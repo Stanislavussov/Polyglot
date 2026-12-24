@@ -9,6 +9,7 @@
 
 import {
   type ChatMessage,
+  enrichTrace,
   FEATURE_KEYS,
   isSupported,
   logger,
@@ -132,6 +133,7 @@ export async function handleMentorText(ctx: BotContext, text: string, opts?: Men
 
   // A conversation is counted once, as on the website: by its first question and its first answer.
   const first = history.length === 0;
+  enrichTrace({ feature: "mentor" });
   if (first) trackPractice(ctx, "mentor", "started");
 
   // Show loading indicator

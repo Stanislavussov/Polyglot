@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LEARN_MODE_GROUPS, learnModes } from "./learn-modes";
+import { isLearnPage, LEARN_MODE_GROUPS, learnModes } from "./learn-modes";
 
 const NONE = { talk: false, liveTalk: false, english: false };
 const TESTER = { ...NONE, talk: true };
@@ -27,18 +27,19 @@ describe("learning modes", () => {
     expect(shown).not.toContain("talk");
   });
 
-  it("shows the admin all of them", () => {
-    expect(pages(learnModes(ADMIN).flatMap((group) => group.modes))).toEqual(
-      expect.arrayContaining(["talk", "lesson", "mistakes"]),
-    );
+  it("offers the talk with the tutor to nobody, the admin included, while its page stays a learning page", () => {
+    const shown = pages(learnModes(ADMIN).flatMap((group) => group.modes));
+    expect(shown).toEqual(expect.arrayContaining(["lesson", "mistakes"]));
+    expect(shown).not.toContain("talk");
+    expect(isLearnPage("talk")).toBe(true);
   });
 });
 
 describe("the phrase run", () => {
-  it("is offered among the games to whoever learns English, and to nobody else", () => {
+  it("comes first among the games for whoever learns English, and is not offered to anybody else", () => {
     const games = (english: boolean) => pages(learnModes({ ...NONE, english })[0]?.modes ?? []);
     expect(games(false)).toEqual(["snake", "feed", "explain"]);
-    expect(games(true)).toEqual(["snake", "feed", "explain", "run"]);
+    expect(games(true)).toEqual(["run", "snake", "feed", "explain"]);
   });
 });
 
