@@ -1731,5 +1731,22 @@
   "web.run.record": "¡Nuevo récord!",
   "web.run.best": "Mejor carrera, palabras: {count}",
   "web.run.missed": "Frases para recordar",
-  "web.run.again": "Correr otra vez"
+  "web.run.again": "Correr otra vez",
+  "web.learn.hub.slope.title": "Descenso de palabras",
+  "web.slope.title": "Descenso de palabras",
+  "web.learn.hub.slope.desc": "Baja por la pendiente y aprende phrasal verbs y colocaciones.",
+  "web.slope.intro": "Una palabra viene hacia ti. ¿Va con la que llevas? Salta y atrápala. ¿No va? Déjala pasar.",
+  "web.slope.controls": "Toca cualquier parte de la pantalla para saltar. En el ordenador, pulsa la barra espaciadora.",
+  "web.slope.who": "¿Qué quieres practicar?",
+  "web.slope.phrasal": "Verbos con partícula",
+  "web.slope.collocation": "Colocaciones: palabras que van juntas",
+  "web.slope.new": "¡Nueva! Salta y atrápala",
+  "web.slope.start": "Bajar",
+  "web.slope.again": "Bajar otra vez",
+  "web.slope.done": "¡Has llegado abajo!",
+  "web.slope.result": "Bien a la primera: {right} de {total}. Cola más larga: {streak}.",
+  "web.slope.failed": "El juego no se ha abierto. Comprueba la conexión e inténtalo de nuevo.",
+  "web.slope.jump": "Saltar",
+  "web.slope.hold": "Atrapa lo que va con",
+  "web.slope.hint": "¿Encaja? Salta. ¿No? Déjala pasar."
 }

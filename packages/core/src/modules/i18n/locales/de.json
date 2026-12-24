@@ -1731,5 +1731,22 @@
   "web.run.record": "Neuer Rekord!",
   "web.run.best": "Bester Lauf, Wörter: {count}",
   "web.run.missed": "Sätze zum Merken",
-  "web.run.again": "Noch ein Lauf"
+  "web.run.again": "Noch ein Lauf",
+  "web.learn.hub.slope.title": "Wörterabfahrt",
+  "web.slope.title": "Wörterabfahrt",
+  "web.learn.hub.slope.desc": "Fahr den Hang hinunter und lerne Phrasal Verbs und Kollokationen.",
+  "web.slope.intro": "Ein Wort kommt auf dich zu. Passt es zu dem, das du hältst? Spring und fang es. Passt es nicht? Lass es vorbei.",
+  "web.slope.controls": "Tippe irgendwo auf den Bildschirm, um zu springen. Am Computer drückst du die Leertaste.",
+  "web.slope.who": "Was willst du üben?",
+  "web.slope.phrasal": "Phrasal Verbs",
+  "web.slope.collocation": "Kollokationen: Wörter, die zusammengehören",
+  "web.slope.new": "Neu! Spring und fang es",
+  "web.slope.start": "Losfahren",
+  "web.slope.again": "Noch eine Abfahrt",
+  "web.slope.done": "Du bist unten!",
+  "web.slope.result": "Beim ersten Mal richtig: {right} von {total}. Längster Schweif: {streak}.",
+  "web.slope.failed": "Das Spiel wurde nicht geöffnet. Prüfe die Verbindung und versuche es noch einmal.",
+  "web.slope.jump": "Springen",
+  "web.slope.hold": "Fang, was passt zu",
+  "web.slope.hint": "Passt? Spring. Passt nicht? Lass es vorbei."
 }

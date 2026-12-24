@@ -96,7 +96,8 @@ icon and a label always come with it.
 The tiles of the Games and Activities pages (`LearnTiles`) show a moment of each mode instead of an icon: `GamePicture` for games,
 `ActivityPicture` for the rest (owner, 2026-12-24: real pictures, not childish: deep tones, words first). All share one muted palette
 (`styles/picture.css`): dulled tones, paper and one gold accent, no toys or emoji, kids mode included. A new mode needs one. Games are drawn from the game's own parts, so they follow the game;
-the learner's monster is in both, small outside the games. Only the 3D run is a photo, `public/games/run.webp`: a 16:9 crop of its stage with the texts hidden,
+the learner's monster is in both, small outside the games. Only the two painted in a canvas are photos, `public/games/run.webp` and
+`slope.webp`: a 16:9 picture of the stage with the texts hidden, muted by `.photo`,
 taken anew when its look changes.
 
 ## Type scale — the only allowed sizes
@@ -148,7 +149,7 @@ Every new or changed screen works on all of them; "it fits on my phone" is not a
   BROWSER=webkit VIEWS=all PAGES=<page> pnpm --filter @polyglot/web visual
   ```
 
-  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`), "Feed the monster" (`feedWalk`) and "Run by the phrase" (`runWalk`) have.
+  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`), "Feed the monster" (`feedWalk`) "Run by the phrase" (`runWalk`) and "Word slope" (`slopeWalk`) have.
   WebKit on a computer is close to an iPhone, not equal: sound, the keyboard and the notch need a real device, and
   the reply says so when none was used.
 
@@ -347,7 +348,7 @@ News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictiona
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
 `architecture.md` → Friends.
 
-## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`)
+## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`, `SlopeView`, `SlopeStage`)
 
 Games live on their own page (`GamesView`). They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
@@ -381,6 +382,14 @@ tokens. The monster there is the learner's own drawing, cut out flat: the owner 
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a train is next in the lane (owner, 2026-12-24); the first run teaches each
 movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). Before a run the learner ticks what to practise in one field (`AppChecks`; owner, 2026-12-24), each topic with an example under its name. The mode shows only to those who learn English, the one language it has phrases in.
+"Word slope" is seen from the side, at sunset, and never asks to pick one of several words: that read as a second run (owner,
+2026-12-24). There is one hero, the skier (owner, 2026-12-24). They hold one word and slide on by themselves; the only move is a
+jump, which catches the word that comes, and letting it go by is the other answer. Caught words trail behind as lanterns; a wrong
+one breaks the tail. It trains only words that stick together, phrasal verbs or collocations. A new pair is first shown and asked
+for later in the same ride. Everything is written, so it plays in full without sound (owner, 2026-12-24). The time to decide never
+shrinks, and a jump pressed at any moment of it reaches the word. In `pairs.json` the wrong words must not fit the meaning at all,
+not merely sound worse: a family's strangers are taken only from them.
+A game drawn in a stage takes its frame from `.game-stage`, `.game-plate`, `GameStatus`, `GamePaused` and `useGamePause`.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## The monster

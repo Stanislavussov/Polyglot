@@ -1,7 +1,7 @@
-/** The recorded host and the short signals of the run. */
+/** The recordings and the short signals of the run and of the slope. */
 
-const HOST = ["start", "streak", "good1", "good2", "good3", "again", "win", "over"] as const;
-export type HostLine = (typeof HOST)[number];
+export const HOST_LINES = ["start", "streak", "good1", "good2", "good3", "again", "win", "over"] as const;
+export type HostLine = (typeof HOST_LINES)[number];
 
 interface Tone {
   from: number;
@@ -23,6 +23,7 @@ export class RunSound {
   constructor(
     private readonly speaks: boolean,
     private on = true,
+    private readonly folder = "/run/audio",
   ) {
     this.context = typeof AudioContext === "undefined" ? null : new AudioContext();
     this.wake();
@@ -42,9 +43,9 @@ export class RunSound {
     if (!on) this.hush();
   }
 
-  /** Clips on their way when the run begins; one that fails to load is simply not heard. */
-  prepare(phraseIds: readonly string[]): void {
-    if (this.speaks) for (const id of [...HOST, ...phraseIds]) void this.load(id);
+  /** Clips on their way when the game begins; one that fails to load is simply not heard. */
+  prepare(clips: readonly string[]): void {
+    if (this.speaks) for (const clip of clips) void this.load(clip);
   }
 
   /** The host never cuts a phrase short: what comes meanwhile waits, and only the last of it is said. */
@@ -101,7 +102,7 @@ export class RunSound {
   }
 
   private async fetchClip(clip: string): Promise<AudioBuffer | null> {
-    const response = await fetch(`/run/audio/${clip}.mp3`);
+    const response = await fetch(`${this.folder}/${clip}.mp3`);
     if (!response.ok || !this.context) return null;
     return this.context.decodeAudioData(await response.arrayBuffer());
   }

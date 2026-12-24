@@ -484,6 +484,7 @@ export type LearnPageName =
   | "feed"
   | "explain"
   | "run"
+  | "slope"
   | "kids";
 export type PageName =
   | "translate"

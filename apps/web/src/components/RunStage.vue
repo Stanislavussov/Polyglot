@@ -2,7 +2,7 @@
   <!-- touch-none: a swipe steers instead of scrolling; stopping touchstart keeps it from pulling the phone menu open. -->
   <div
     ref="root"
-    class="stage relative mx-auto w-full touch-none select-none overflow-hidden rounded-2xl bg-scene-sky-low"
+    class="stage game-stage relative mx-auto w-full touch-none select-none overflow-hidden rounded-2xl bg-scene-sky-low"
     role="group"
     :aria-label="t('web.run.title')"
     @pointerdown="onDown"
@@ -15,21 +15,15 @@
     <canvas ref="canvas" class="absolute inset-0 size-full font-display" aria-hidden="true" />
 
     <div v-if="hud" class="hud absolute inset-x-0 top-0 mx-auto flex max-w-2xl flex-col gap-2 p-2 sm:p-3" :inert="paused">
-      <div class="status flex items-center gap-2">
-        <button type="button" class="plate btn-icon" :aria-label="t('web.feed.leave')" :title="t('web.feed.leave')" @click="emit('leave')"><X class="size-5" aria-hidden="true" /></button>
-        <div class="h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-surface" role="img" :aria-label="t('web.run.progress', { done: hud.done, total: hud.total })">
-          <div class="h-full rounded-full bg-hue-green transition-[width]" :style="{ width: `${(hud.done / hud.total) * 100}%` }" />
-        </div>
-        <p class="plate flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2.5" role="img" :aria-label="t('web.feed.lives', { count: hud.lives })">
+      <GameStatus class="status" :done="hud.done" :total="hud.total" :sound-on="soundOn" @leave="emit('leave')" @sound="onSound" @pause="pause">
+        <p class="game-plate flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2.5" role="img" :aria-label="t('web.feed.lives', { count: hud.lives })">
           <Heart v-for="n in LIVES" :key="n" :class="['size-5', n <= hud.lives ? 'fill-current text-hue-red' : 'text-control-line']" aria-hidden="true" />
         </p>
-        <p class="coins plate flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-sm font-semibold tabular-nums" role="img" :aria-label="t('web.run.coins', { count: hud.coins })">
+        <p class="coins game-plate flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-sm font-semibold tabular-nums" role="img" :aria-label="t('web.run.coins', { count: hud.coins })">
           <Coins class="size-4" aria-hidden="true" />{{ hud.coins }}
         </p>
-        <button type="button" role="switch" :aria-checked="soundOn" class="plate btn-icon" :aria-label="t('web.run.sound')" :title="t('web.run.sound')" @click="onSound"><component :is="soundOn ? Volume2 : VolumeX" :class="['size-5', { 'text-danger': !soundOn }]" aria-hidden="true" /></button>
-        <button type="button" class="plate btn-icon" :aria-label="t('web.feed.pause')" :title="t('web.feed.pause')" @click="pause"><Pause class="size-4" aria-hidden="true" /></button>
-      </div>
-      <div ref="phrase" tabindex="-1" role="status" class="phrase plate rounded-2xl px-3 py-2 text-center outline-none">
+      </GameStatus>
+      <div ref="phrase" tabindex="-1" role="status" class="phrase game-plate rounded-2xl px-3 py-2 text-center outline-none">
         <p v-if="hint" class="hint text-sm text-ink-muted" :lang="hintLang">{{ hint }}</p>
         <p lang="en" class="sentence break-words font-semibold"><span>
           <template v-for="(part, i) in hud.phrase.parts" :key="i">
@@ -44,7 +38,7 @@
           v-for="lane in [0, 1, 2]"
           :key="lane"
           type="button"
-          :class="['lane plate min-h-12 rounded-xl px-1 text-base font-semibold leading-tight', { chosen: hud.lane === lane }]"
+          :class="['lane game-plate min-h-12 rounded-xl px-1 text-base font-semibold leading-tight', { chosen: hud.lane === lane }]"
           :aria-pressed="hud.lane === lane"
           @click="onLane(lane)"
         >
@@ -54,21 +48,17 @@
     </div>
 
     <p role="status" class="note absolute inset-x-3 bottom-4 mx-auto w-fit max-w-sm">
-      <span v-if="hud?.note && !paused" class="plate block rounded-3xl px-5 py-2 text-center text-base font-semibold">{{ t(`web.run.note.${hud.note}`) }}</span>
+      <span v-if="hud?.note && !paused" class="game-plate block rounded-3xl px-5 py-2 text-center text-base font-semibold">{{ t(`web.run.note.${hud.note}`) }}</span>
     </p>
 
     <div v-if="!hud" class="absolute inset-0 grid place-content-center bg-surface-muted p-4"><MonsterLoader :label="t('web.common.loading')" compact /></div>
-    <div v-if="paused" class="absolute inset-0 grid place-content-center gap-4 rounded-2xl bg-surface-muted p-4 text-center">
-      <p class="text-2xl font-semibold">{{ t("web.feed.paused") }}</p>
-      <button ref="resumeButton" type="button" class="btn-primary" @click="resume">{{ t("web.feed.resume") }}</button>
-      <button type="button" class="btn-secondary" @click="emit('leave')">{{ t("web.feed.leave") }}</button>
-    </div>
+    <GamePaused v-if="paused" @resume="resume" @leave="emit('leave')" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
-import { Coins, Heart, Pause, Volume2, VolumeX, X } from "lucide-vue-next";
+import { Coins, Heart } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { t } from "../lib/i18n";
 import { loadPart } from "../lib/load-part";
@@ -77,6 +67,9 @@ import type { RunEngine, RunEngineOptions, RunHud, RunMove, RunResult } from "..
 import type { RunPhrase } from "../lib/phrase-run/phrases";
 import { LIVES } from "../lib/phrase-run/run";
 import type { RunSound } from "../lib/phrase-run/sound";
+import { useGamePause } from "../lib/use-game-pause";
+import GamePaused from "./GamePaused.vue";
+import GameStatus from "./GameStatus.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 
 const props = defineProps<{
@@ -98,9 +91,7 @@ const SECOND_SWIPE = 90;
 const root = ref<HTMLElement | null>(null);
 const canvas = ref<HTMLCanvasElement | null>(null);
 const phrase = ref<HTMLElement | null>(null);
-const resumeButton = ref<HTMLElement | null>(null);
 const hud = shallowRef<RunHud | null>(null);
-const paused = ref(false);
 let engine: RunEngine | null = null;
 let gone = false;
 
@@ -108,18 +99,10 @@ const hint = computed(() => hud.value?.phrase.hints[props.hintLang]);
 const gapAt = (part: number): number =>
   (hud.value?.phrase.parts ?? []).slice(0, part).filter((other) => typeof other !== "string").length;
 
-function pause(): void {
-  if (!engine?.pause()) return;
-  paused.value = true;
-  void nextTick(() => {
-    if (!isOutside(document.activeElement)) resumeButton.value?.focus({ preventScroll: true });
-  });
-}
-
+const { paused, pause, resume: goOn } = useGamePause(root, () => engine);
 // The pressed button is gone afterwards, so focus goes back to the phrase.
 function resume(): void {
-  paused.value = false;
-  engine?.resume();
+  goOn();
   void nextTick(() => phrase.value?.focus({ preventScroll: true }));
 }
 
@@ -190,16 +173,6 @@ function onSound(event: MouseEvent): void {
   if (event.detail > 0) phrase.value?.focus({ preventScroll: true });
 }
 
-const isOutside = (target: EventTarget | null): boolean =>
-  target instanceof Element && target !== document.body && !root.value?.contains(target);
-// Nobody watches a run in a hidden tab, or behind the menu that stays in reach while playing.
-const onHidden = (): void => {
-  if (document.hidden) pause();
-};
-const onFocus = (event: FocusEvent): void => {
-  if (isOutside(event.target)) pause();
-};
-
 async function begin(): Promise<void> {
   if (!canvas.value) return;
   const { startRunEngine } = await loadPart("run-engine", () => import("../lib/phrase-run/engine"));
@@ -234,8 +207,6 @@ async function begin(): Promise<void> {
 onMounted(() => {
   root.value?.scrollIntoView({ block: "start" });
   window.addEventListener("keydown", onKey);
-  document.addEventListener("visibilitychange", onHidden);
-  document.addEventListener("focusin", onFocus);
   begin().catch(() => {
     if (!gone) emit("failed");
   });
@@ -244,30 +215,10 @@ onBeforeUnmount(() => {
   gone = true;
   engine?.dispose();
   window.removeEventListener("keydown", onKey);
-  document.removeEventListener("visibilitychange", onHidden);
-  document.removeEventListener("focusin", onFocus);
 });
 </script>
 
 <style scoped>
-/* A finger on the stage never scrolls the page, so the whole game fits what the header and the dock leave. svh, not dvh:
-   no resizing as Safari's bar folds. */
-.stage {
-  --room: calc(100svh - 2rem);
-  height: min(var(--room), 52rem);
-  scroll-margin-top: 1rem;
-  -webkit-touch-callout: none;
-}
-@media (max-width: 767px) {
-  .stage {
-    --room: calc(100svh - 3.5rem - var(--dock-h, 0px) - 1rem);
-    scroll-margin-top: 4rem;
-  }
-}
-.plate {
-  background: var(--color-surface);
-  color: var(--color-ink);
-}
 /* No room for everything on a small phone: the coins are counted at the end anyway. */
 @media (max-width: 379px) {
   .coins {
@@ -307,9 +258,6 @@ onBeforeUnmount(() => {
   }
   .status {
     order: 1;
-  }
-  .status [role="img"].flex-1 {
-    display: none;
   }
   .lanes {
     order: 2;

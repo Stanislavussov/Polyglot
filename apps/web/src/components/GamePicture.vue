@@ -39,7 +39,7 @@
       <text x="106" y="129" class="telling guessed">An umbrella!</text>
     </svg>
 
-    <img v-else src="/games/run.webp" alt="" width="880" height="495" class="photo absolute inset-0 size-full object-cover" />
+    <img v-else :src="`/games/${game}.webp`" alt="" width="880" height="495" class="photo absolute inset-0 size-full object-cover" />
   </div>
 </template>
 

@@ -7,6 +7,7 @@ import {
   MessageSquareQuote,
   MessagesSquare,
   MonitorPlay,
+  MountainSnow,
   Newspaper,
   Presentation,
   Rabbit,
@@ -19,7 +20,7 @@ import type { Component } from "vue";
 import type { Hue } from "./hues";
 import type { LearnPageName, Me } from "./types";
 
-export type GamePage = "snake" | "feed" | "explain" | "run";
+export type GamePage = "snake" | "feed" | "explain" | "run" | "slope";
 
 export type ActivityPage = Exclude<LearnPageName, "learn" | "games" | GamePage>;
 
@@ -29,7 +30,7 @@ export interface LearnMode {
   icon: Component;
   hue: Hue;
   /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin, the phrase run
-   *  to those who learn English, the one language it has phrases in. */
+   *  and the slope to those who learn English, the one language they have content in. */
   needs?: keyof LearnFeatures;
   /** In no menu for anyone, the admin included (owner, 2026-12-24). The page itself still opens by its address. */
   hidden?: boolean;
@@ -52,6 +53,7 @@ export const GAMES: readonly LearnMode[] = [
   { page: "snake", href: "/learn/snake/", icon: Worm, hue: "green" },
   { page: "feed", href: "/learn/feed/", icon: Candy, hue: "blue" },
   { page: "explain", href: "/learn/explain/", icon: Speech, hue: "yellow" },
+  { page: "slope", href: "/learn/slope/", icon: MountainSnow, hue: "violet", needs: "english" },
 ];
 
 // Ways to collect words, then ways to train them. Flashcards are not here: Review has its own place in the menu.

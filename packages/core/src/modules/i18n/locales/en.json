@@ -1731,5 +1731,22 @@
   "web.run.record": "New record!",
   "web.run.best": "Best run: {count} words",
   "web.run.missed": "Phrases to remember",
-  "web.run.again": "Run again"
+  "web.run.again": "Run again",
+  "web.learn.hub.slope.title": "Word slope",
+  "web.slope.title": "Word slope",
+  "web.learn.hub.slope.desc": "Ride down the slope and learn phrasal verbs and collocations.",
+  "web.slope.intro": "A word lights up ahead. Goes with the one you hold? Jump and catch it. Does not? Let it go by.",
+  "web.slope.controls": "Tap anywhere to jump. On a computer, press the space bar.",
+  "web.slope.who": "What will you train?",
+  "web.slope.phrasal": "Phrasal verbs",
+  "web.slope.collocation": "Collocations: words that go together",
+  "web.slope.new": "New! Jump and catch it",
+  "web.slope.start": "Ride",
+  "web.slope.again": "Ride again",
+  "web.slope.done": "You made it down!",
+  "web.slope.result": "Right the first time: {right} of {total}. Longest tail: {streak}.",
+  "web.slope.failed": "The game did not open. Check your connection and try again.",
+  "web.slope.jump": "Jump",
+  "web.slope.hold": "Catch what goes with",
+  "web.slope.hint": "Fits? Jump. Does not? Let it go by."
 }

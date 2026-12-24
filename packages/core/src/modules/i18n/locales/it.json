@@ -1731,5 +1731,22 @@
   "web.run.record": "Nuovo record!",
   "web.run.best": "Corsa migliore, parole: {count}",
   "web.run.missed": "Frasi da ricordare",
-  "web.run.again": "Corri ancora"
+  "web.run.again": "Corri ancora",
+  "web.learn.hub.slope.title": "Discesa di parole",
+  "web.slope.title": "Discesa di parole",
+  "web.learn.hub.slope.desc": "Scendi lungo la pista e impara phrasal verb e collocazioni.",
+  "web.slope.intro": "Una parola ti viene incontro. Va con quella che tieni? Salta e prendila. Non va? Lasciala passare.",
+  "web.slope.controls": "Tocca un punto qualsiasi dello schermo per saltare. Al computer premi la barra spaziatrice.",
+  "web.slope.who": "Che cosa vuoi allenare?",
+  "web.slope.phrasal": "Verbi frasali",
+  "web.slope.collocation": "Collocazioni: parole che vanno insieme",
+  "web.slope.new": "Nuova! Salta e prendila",
+  "web.slope.start": "Via",
+  "web.slope.again": "Scendi ancora",
+  "web.slope.done": "Sei arrivato in fondo!",
+  "web.slope.result": "Giuste al primo colpo: {right} su {total}. Coda più lunga: {streak}.",
+  "web.slope.failed": "Il gioco non si è aperto. Controlla la connessione e riprova.",
+  "web.slope.jump": "Salta",
+  "web.slope.hold": "Prendi ciò che va con",
+  "web.slope.hint": "Va bene? Salta. No? Lasciala passare."
 }

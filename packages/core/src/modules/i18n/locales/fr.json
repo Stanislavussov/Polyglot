@@ -1731,5 +1731,22 @@
   "web.run.record": "Nouveau record !",
   "web.run.best": "Meilleure course, mots : {count}",
   "web.run.missed": "Phrases à retenir",
-  "web.run.again": "Recourir"
+  "web.run.again": "Recourir",
+  "web.learn.hub.slope.title": "Descente des mots",
+  "web.slope.title": "Descente des mots",
+  "web.learn.hub.slope.desc": "Dévalez la pente et apprenez des verbes à particule et des collocations.",
+  "web.slope.intro": "Un mot arrive en face. Il va avec celui que vous tenez ? Sautez et attrapez-le. Sinon, laissez-le passer.",
+  "web.slope.controls": "Touchez l'écran n'importe où pour sauter. Sur ordinateur, appuyez sur la barre d'espace.",
+  "web.slope.who": "Que voulez-vous travailler ?",
+  "web.slope.phrasal": "Verbes à particule",
+  "web.slope.collocation": "Collocations : des mots qui vont ensemble",
+  "web.slope.new": "Nouveau ! Sautez et attrapez-le",
+  "web.slope.start": "C'est parti",
+  "web.slope.again": "Encore une descente",
+  "web.slope.done": "Vous êtes en bas !",
+  "web.slope.result": "Juste du premier coup : {right} sur {total}. Plus longue traîne : {streak}.",
+  "web.slope.failed": "Le jeu ne s'est pas ouvert. Vérifiez votre connexion et réessayez.",
+  "web.slope.jump": "Sauter",
+  "web.slope.hold": "Attrapez ce qui va avec",
+  "web.slope.hint": "Ça va ? Sautez. Sinon, laissez passer."
 }
