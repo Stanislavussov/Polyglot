@@ -170,6 +170,7 @@ export type {
   SubscriptionRepository,
   SubscriptionStatus,
 } from "./ports/subscription.repository.js";
+export type { TestAccount, TestAccountRepository } from "./ports/test-account.repository.js";
 export type {
   TranslationRequest,
   TranslationRequestRepository,
@@ -218,6 +219,7 @@ export type {
   VocabularyDictionaryRepository,
   VocabularyDictionaryWithCount,
 } from "./ports/vocabulary-dictionary.repository.js";
+export type { WebLoginRepository } from "./ports/web-login.repository.js";
 export type {
   ActiveWordPackItem,
   PublishWordPackInput,
@@ -325,6 +327,8 @@ export * from "./modules/grammar-check/index.js";
 export { defaultDictionaryName } from "./modules/i18n/default-dictionary-name.js";
 export * from "./modules/i18n/index.js";
 export * from "./modules/identity/accounts.js";
+export { canUseTestAccounts, createTestAccounts, removeOldTestAccounts } from "./modules/identity/test-accounts.js";
+export { createWebLogin } from "./modules/identity/web-login.js";
 export * from "./modules/idiom-analysis/index.js";
 export * from "./modules/input-analysis/index.js";
 export * from "./modules/issue-reports/index.js";

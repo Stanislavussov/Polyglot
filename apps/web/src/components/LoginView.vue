@@ -12,13 +12,14 @@
           <button v-if="devLogin" type="button" class="btn-primary w-full" @click="enter(() => api.devLogin())">
             Dev login
           </button>
+          <BotSignInWait v-else-if="waiting" :href="waiting.href" :code="waiting.code" @cancel="stopWaiting" />
           <SignInButtons
             v-else-if="config"
             :bot-id="config.botId"
             :google-client-id="config.googleClientId"
-            :telegram-href="throughBot ? config.botLoginUrl : null"
+            :telegram-href="config.botSignIn.href"
             :busy="notice === 'signing-in'"
-            @telegram="onTelegram"
+            @telegram-opened="waitForBot(config.botSignIn, Date.now())"
             @google="(credential) => enter(() => api.loginWithGoogle(credential))"
             @unavailable="notice = 'unavailable'"
           />
@@ -29,7 +30,7 @@
         </div>
 
         <!-- One slot: the hint for bot users, replaced by a message when there is one, so nothing jumps. -->
-        <div class="mt-4 min-h-11" aria-live="polite">
+        <div class="mt-4" :class="{ 'min-h-11': !waiting }" aria-live="polite">
           <p v-if="notice === 'signing-in'" class="flex items-center justify-center gap-2 text-sm text-ink-muted">
             <LoaderCircle class="size-4 animate-spin" aria-hidden="true" />
             {{ t("web.login.signingIn") }}
@@ -44,18 +45,20 @@
           </p>
           <!-- A reload, as the installed app has no reload button of its own; the address keeps the page to return to. -->
           <button v-if="notice === 'unavailable'" type="button" class="btn-secondary mt-3" @click="reload">{{ t("web.common.retry") }}</button>
-          <p v-if="!notice && config && config.botId !== null" class="text-sm text-ink-muted">
-            {{ t(throughBot ? "web.login.viaBotHint" : "web.login.botHint") }}
+          <p v-if="!notice && config && !waiting" class="text-sm text-ink-muted">
+            {{ t("web.login.botHint") }}
           </p>
         </div>
 
-        <a
-          v-if="config && config.botId !== null && !throughBot"
-          :href="config.botLoginUrl"
+        <button
+          v-if="config && phoneReady && !waiting"
+          type="button"
+          :disabled="notice === 'signing-in'"
           class="mt-2 inline-flex min-h-11 items-center text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
+          @click="openPhoneLogin"
         >
-          {{ t("web.login.viaBot") }}
-        </a>
+          {{ t("web.login.byPhone") }}
+        </button>
       </section>
     </div>
   </main>
@@ -64,17 +67,25 @@
 <script setup lang="ts">
 import { isWordToken } from "@polyglot/core/word-link";
 import { LoaderCircle } from "lucide-vue-next";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, onUnmounted, ref } from "vue";
 import { api } from "../lib/api";
+import { type BotSignIn, forgetBotSignIn, newBotSignIn, pollBotSignIn, savedBotSignIn } from "../lib/bot-sign-in";
 import { claimDevice } from "../lib/device-data";
-import { botLoginLink, returnPath } from "../lib/return-path";
+import { returnPath } from "../lib/return-path";
 import type { Me } from "../lib/types";
-import { setLang, t } from "../lib/i18n";
+import { lang, setLang, t } from "../lib/i18n";
 import { inviteTokenIn } from "../lib/invite-link";
 import { promoCodeIn } from "../lib/promo";
 import { inTelegramBrowser } from "../lib/pwa-runtime";
+import { isStandalone } from "../lib/push";
 import { withRetries } from "../lib/retry";
-import { takeTelegramButtonLogin, takeTelegramRedirect } from "../lib/sign-in-widgets";
+import {
+  loadTelegramWidget,
+  openTelegramLogin,
+  takeTelegramButtonLogin,
+  takeTelegramRedirect,
+} from "../lib/sign-in-widgets";
+import BotSignInWait from "./BotSignInWait.vue";
 import MonsterMark from "./MonsterMark.vue";
 import SignInButtons from "./SignInButtons.vue";
 
@@ -85,10 +96,13 @@ const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
   unavailable: "web.login.unavailable",
 };
 
-// Telegram's own browser covers the chat where Telegram asks to confirm a phone number, so the
-// widget cannot be finished there; the bot's sign-in button needs no number.
-const throughBot = inTelegramBrowser();
-const config = ref<{ botId: number | null; botLoginUrl: string; googleClientId: string | null } | null>(null);
+// Telegram's phone-number window cannot be finished in Telegram's own browser, which covers the chat with the
+// confirmation, nor in an installed app, where it opens as a separate browser that cannot answer this page.
+const phoneWorks = !inTelegramBrowser() && !isStandalone();
+const phoneReady = ref(false);
+const config = ref<{ botId: number; botSignIn: BotSignIn; googleClientId: string | null } | null>(null);
+const waiting = ref<BotSignIn | null>(null);
+let stopPolling: (() => void) | null = null;
 const promoCode = promoCodeIn(returnPath(window.location.search));
 const invite = inviteTokenIn(returnPath(window.location.search));
 const devLogin = ref(false);
@@ -109,11 +123,43 @@ async function enter(login: () => Promise<Me>): Promise<void> {
   }
 }
 
+function waitForBot(signIn: BotSignIn, since: number): void {
+  stopPolling?.();
+  notice.value = null;
+  waiting.value = signIn;
+  stopPolling = pollBotSignIn(signIn.secret, since, api.claimBotSignIn, {
+    signedIn: (me) => {
+      waiting.value = null;
+      void enter(async () => me);
+    },
+    ended: (reason) => {
+      void stopWaiting();
+      notice.value = reason === "expired" ? "cancelled" : "failed";
+    },
+  });
+}
+
+/** The next try gets a new link: a confirmation given to this one must not sign anyone in later. */
+async function stopWaiting(): Promise<void> {
+  stopPolling?.();
+  stopPolling = null;
+  forgetBotSignIn();
+  const old = waiting.value;
+  waiting.value = null;
+  if (config.value && old) config.value.botSignIn = await newBotSignIn(old.botUrl);
+}
+
+function openPhoneLogin(): void {
+  if (config.value && !openTelegramLogin(config.value.botId, lang.value, onTelegram)) notice.value = "unavailable";
+}
+
 // null: the Telegram window was closed before the learner confirmed.
 function onTelegram(user: TelegramLoginUser | null): void {
   if (user) void enter(() => api.loginWithTelegram(user));
   else notice.value = "cancelled";
 }
+
+onUnmounted(() => stopPolling?.());
 
 function reload(): void {
   window.location.reload();
@@ -126,11 +172,16 @@ async function showSignIn(): Promise<void> {
     devLogin.value = auth.devLogin;
     // A local run cannot use Telegram (it refuses localhost as a bot domain), so dev login replaces it.
     if (!auth.devLogin) {
+      // An installed app may be restarted while the learner is in Telegram: pick the same sign-in up again.
+      const saved = await savedBotSignIn(auth.botLoginUrl, Date.now());
       config.value = {
         botId: auth.botId,
-        botLoginUrl: botLoginLink(auth.botLoginUrl, window.location.search),
+        botSignIn: saved?.signIn ?? (await newBotSignIn(auth.botLoginUrl)),
         googleClientId: auth.googleClientId,
       };
+      if (saved) waitForBot(saved.signIn, saved.since);
+      // A blocked telegram.org only takes this second way away.
+      if (phoneWorks) void loadTelegramWidget().then(() => (phoneReady.value = true), () => undefined);
     }
   } catch {
     notice.value = "unavailable";

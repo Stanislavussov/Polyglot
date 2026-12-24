@@ -38,6 +38,7 @@ import type {
   ShareableWord,
   TemplateFields,
   TemplateState,
+  TestAccount,
   TranslateAnswer,
   TranslateResult,
   WordHistory,
@@ -221,7 +222,14 @@ export const api = {
   saveLookupSections: (sections: LookupSections["sections"]) =>
     request<LookupSections>("PUT", "/extensions/sections", { sections }),
   devLogin: () => request<Me>("POST", "/auth/dev"),
+  /** `me` is null until the learner confirms in the bot. */
+  claimBotSignIn: (secret: string) => request<{ me: Me | null }>("POST", "/auth/telegram/claim", { secret }),
   loginWithTelegram: (user: TelegramLoginUser) => request<Me>("POST", "/auth/telegram", user),
+  testAccounts: () => request<{ items: TestAccount[] }>("GET", "/test-accounts"),
+  createTestAccount: () => request<{ id: number }>("POST", "/test-accounts"),
+  openTestAccount: (id: number) => request<{ id: number }>("POST", `/test-accounts/${id}/open`),
+  deleteTestAccount: (id: number) => request<void>("DELETE", `/test-accounts/${id}`),
+  leaveTestAccount: () => request<{ id: number }>("POST", "/test-accounts/leave"),
   logout: () => request<void>("POST", "/auth/logout"),
   saveProfile: (profile: LearnerProfile) => request<LearnerProfile>("PATCH", "/profile", profile),
   friends: () => request<{ items: FriendInList[] }>("GET", "/friends"),

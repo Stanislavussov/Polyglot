@@ -1,7 +1,15 @@
 export type CallbackRestartSafetyClass = "stateless-restorable" | "session-backed" | "intentionally-ephemeral";
 
 export interface CallbackContract {
-  family: "translation" | "flashcard" | "dictionary" | "template" | "settings" | "notification" | "subscription";
+  family:
+    | "translation"
+    | "flashcard"
+    | "dictionary"
+    | "template"
+    | "settings"
+    | "notification"
+    | "subscription"
+    | "sign-in";
   prefix: string;
   restartSafety: CallbackRestartSafetyClass;
   durableLookupKey: string;
@@ -339,6 +347,15 @@ export const callbackContracts = [
     dbSource: "vocabulary entries + notification history",
     expiryBehavior: "answer callback and remove stale keyboard when possible",
     maxExampleData: "notif:fb:normal:123",
+  },
+  {
+    family: "sign-in",
+    prefix: "weblogin",
+    restartSafety: "stateless-restorable",
+    durableLookupKey: "the sign-in challenge the page made",
+    dbSource: "web_login_approvals",
+    expiryBehavior: "confirms again; a page that stopped waiting collects nothing and the approval expires",
+    maxExampleData: "weblogin:ok:47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
   },
 ] as const satisfies readonly CallbackContract[];
 

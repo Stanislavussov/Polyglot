@@ -1,6 +1,13 @@
 <template>
   <div class="flex flex-col gap-3">
-    <a v-if="botId !== null && telegramHref" :href="telegramHref" class="provider-btn">
+    <a
+      v-if="botId !== null && telegramHref"
+      :href="telegramHref"
+      target="_blank"
+      rel="noopener"
+      class="provider-btn"
+      @click="emit('telegramOpened')"
+    >
       <TelegramLogo class="absolute left-4 size-5" />
       {{ t("web.login.button") }}
     </a>
@@ -39,11 +46,12 @@ const props = defineProps<{
   botId: number | null;
   googleClientId: string | null;
   busy?: boolean;
-  /** Set where Telegram's phone-number window cannot be finished: the button then opens the bot instead. */
+  /** The bot's sign-in link; without it the button opens Telegram's own window, which asks for a phone number. */
   telegramHref?: string | null;
 }>();
 const emit = defineEmits<{
   telegram: [user: TelegramLoginUser | null];
+  telegramOpened: [];
   google: [accessToken: string];
   unavailable: [];
 }>();

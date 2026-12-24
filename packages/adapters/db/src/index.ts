@@ -146,6 +146,7 @@ export type {
 } from "./repositories/subscription.repository.js";
 export { subscriptionRepository } from "./repositories/subscription.repository.js";
 export { systemSettingsRepository } from "./repositories/system-settings.repository.js";
+export { testAccountRepository } from "./repositories/test-account.repository.js";
 export type {
   NewTopicTranslation,
   TopicTranslation,
@@ -193,6 +194,7 @@ export type {
   VocabularyDictionaryWithCount,
 } from "./repositories/vocabulary-dictionary.repository.js";
 export { vocabularyDictionaryRepository } from "./repositories/vocabulary-dictionary.repository.js";
+export { webLoginRepository } from "./repositories/web-login.repository.js";
 export { wordContextRepository } from "./repositories/word-context.repository.js";
 export { wordOfDayRepository } from "./repositories/word-of-day.repository.js";
 export { wordPackRepository } from "./repositories/word-pack.repository.js";

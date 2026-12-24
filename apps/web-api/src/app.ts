@@ -38,6 +38,7 @@ import { sharedDictionaryRoutes } from "./routes/shared-dictionaries.js";
 import { sharedWordRoutes } from "./routes/shared-words.js";
 import { snakeRoutes } from "./routes/snake.js";
 import { templateRoutes } from "./routes/template.js";
+import { testAccountRoutes } from "./routes/test-accounts.js";
 import { translateRoutes } from "./routes/translate.js";
 import { videoRoutes } from "./routes/videos.js";
 import { voiceRoutes } from "./routes/voice.js";
@@ -115,6 +116,7 @@ export async function buildWebApiApp(
 
   authRoutes(app, services, config, options.now);
   meRoutes(app, services);
+  testAccountRoutes(app, services, config.production);
   profileRoutes(app, services);
   friendRoutes(app, services);
   sharedDictionaryRoutes(app, services);

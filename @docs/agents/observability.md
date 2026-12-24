@@ -53,6 +53,8 @@ retention is the control bounding it — check it before widening what is logged
 | Words between friends (web) | `shared_word.sent`, `shared_word.link_made`, `shared_word.taken` (from a link), `shared_word.saved`, `shared_word.translate_failed` |
 | Shared dictionaries | `shared_dictionary.invited`, `.joined`, `.person_removed`, `.delivery_failed` |
 | Word game (web) | `web.snake_started`, `web.snake_word_played`, `web.snake_word_saved`, `web.feed_started`, `web.feed_word_played` (`entryId` or `starterId`, `result`, `misses`) |
+| Sign-in confirmed in the bot | `web.login_answered` |
+| Admin's test accounts (web) | `web.test_account_created` |
 | Cards | `cards.session_started`, `.card_rated`, `.session_finished`, `.rating_persist_failed` |
 | Notifications | `notification.sent`, `.delivery_log_failed`, `.interaction` (`deliveryId`, `kind`, `action`), `.interaction_log_failed`, `.dictionary_exhausted`, `.preset.picked`/`.exhausted`/`.no_candidates`/`.unresolvable`, `nudge.*`, `retention.*` |
 | Momentum | `momentum.effort_recorded` (debug), `.record_failed`, `.mature_word`, `.band_changed`, `.praise_shown`, `.recovery_shown`, `.progress_opened`, `.weekly_line_shown`, `.backfill_finished`, `.recompute_failed` |

@@ -63,6 +63,7 @@ import {
   videoVocabularyRepository,
   vocabularyDictionaryRepository,
   vocabularyRepository,
+  webLoginRepository,
   wordPackRepository,
   wordPickerPresetRepository,
   wordPickerRunRepository,
@@ -255,6 +256,7 @@ export function createContainer(): ServiceContainer {
   const container: ServiceContainer = {
     ...withScheduleSignal({ userRepository, notificationRepository }, () => notificationSchedule.invalidate()),
     identityRepository,
+    webLoginRepository,
     vocabularyRepository,
     vocabularyDictionaryRepository,
     sharedDictionaryRepository,

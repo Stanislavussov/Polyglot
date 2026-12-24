@@ -14,6 +14,7 @@ import type {
   QuickTranslationRepository,
   ServiceContainer,
   SharedWordRepository,
+  TestAccountRepository,
   WordOfDayRepository,
 } from "@polyglot/core";
 
@@ -26,6 +27,7 @@ export type WebServices = Pick<
   ServiceContainer,
   | "userRepository"
   | "identityRepository"
+  | "webLoginRepository"
   | "vocabularyRepository"
   | "vocabularyDictionaryRepository"
   | "sharedDictionaryRepository"
@@ -75,6 +77,8 @@ export type WebServices = Pick<
   lookupHistoryRepository: LookupHistoryRepository;
   /** Web-only: the facts behind the card's "what is it". */
   encyclopedia: EncyclopediaPort;
+  /** Web-only: throwaway learners an admin tests with. */
+  testAccountRepository: TestAccountRepository;
   /** Web-only until the bot gets articles. */
   articleVocabularyRepository: ArticleVocabularyRepository;
   /** Web-only card checkout; absent while the shop has no provider credentials — the page then links to the bot. */

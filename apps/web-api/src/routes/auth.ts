@@ -1,4 +1,11 @@
-import { createAccounts, logEvent, TELEGRAM_CHANNEL, type VerifiedLogin } from "@polyglot/core";
+import {
+  createAccounts,
+  createWebLogin,
+  logEvent,
+  TELEGRAM_CHANNEL,
+  type User,
+  type VerifiedLogin,
+} from "@polyglot/core";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { clearedSessionCookie, sessionCookie } from "../auth/session-cookie.js";
@@ -7,6 +14,7 @@ import type { WebApiConfig } from "../config.js";
 import type { WebServices } from "../services.js";
 import { toMe } from "./me.js";
 
+const claimBody = z.object({ secret: z.string().min(1).max(64) });
 const googleBody = z.object({ credential: z.string().min(1).max(4096) });
 
 export function authRoutes(
@@ -20,10 +28,12 @@ export function authRoutes(
   // The same rule the bot's auth middleware follows: a web login lands on the bot user's row.
   const accounts = createAccounts({ identities: services.identityRepository, users: services.userRepository });
 
+  const webLogin = createWebLogin(services.webLoginRepository);
+
   app.get("/api/auth/config", async () => ({
     botId,
-    // The bot answers this deep link with a `login_url` button (apps/bot start command).
-    botLoginUrl: `https://t.me/${config.botUsername}?start=login`,
+    // The login page adds its own `start` value (core login-link).
+    botLoginUrl: `https://t.me/${config.botUsername}`,
     devLogin: config.devUserId !== null,
     googleClientId: services.googleLogin ? config.googleClientId : null,
   }));
@@ -70,9 +80,13 @@ export function authRoutes(
   async function startSession(reply: FastifyReply, login: VerifiedLogin) {
     const { user, created } = await accounts.signIn(login);
     if (created) logEvent("user.identity_linked", { userId: user.id, onboarded: false, channel: login.channel });
+    return openSession(reply, user, login.channel);
+  }
+
+  async function openSession(reply: FastifyReply, user: User, method: string) {
     if (!user.isActive) return reply.status(401).send({ code: "invalid_login" });
     reply.header("set-cookie", sessionCookie(app.jwt.sign({ sub: user.id }), config.production));
-    logEvent("web.login", { userId: user.id, onboarded: user.onboarded, method: login.channel });
+    logEvent("web.login", { userId: user.id, onboarded: user.onboarded, method });
     return toMe(services, user);
   }
 
@@ -93,6 +107,19 @@ export function authRoutes(
   app.post("/api/auth/telegram", loginLimit, async (request, reply) => {
     const login = await checkTelegram(request, reply, 401);
     return login ? startSession(reply, login) : reply;
+  });
+
+  // Asked every few seconds while the learner confirms in the bot, so it has a wider limit than the other
+  // logins. Guessing gains nothing: the secret is 256 random bits.
+  const claimLimit = { config: { rateLimit: { max: 120, timeWindow: "1 minute" } } };
+  app.post("/api/auth/telegram/claim", claimLimit, async (request, reply) => {
+    const parsed = claimBody.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
+    const userId = await webLogin.claim(parsed.data.secret);
+    if (userId === null) return { me: null };
+    const user = await services.userRepository.findById(userId);
+    if (!user?.isActive) return reply.status(401).send({ code: "invalid_login" });
+    return { me: await openSession(reply, user, "telegram_bot") };
   });
 
   app.post("/api/auth/google", loginLimit, async (request, reply) => {

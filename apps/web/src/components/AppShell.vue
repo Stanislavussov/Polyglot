@@ -78,6 +78,8 @@
     </DialogRoot>
 
     <main class="relative flex min-w-0 flex-1 flex-col">
+      <!-- In onboarding too: walking it is what a test account is for. -->
+      <TestAccountBar />
       <!-- No way to close it while the site is in beta. Not in onboarding, which has one thing to finish. -->
       <BetaBar v-if="!onboarding" />
       <!-- Silent by default: a gift just earned shows once, the install offer only on the start page, never over a task. -->
@@ -200,6 +202,7 @@ import InstallBanner from "./InstallBanner.vue";
 import InstallGuide from "./InstallGuide.vue";
 import ShareWordSheet from "./ShareWordSheet.vue";
 import ShellSkeleton from "./ShellSkeleton.vue";
+import TestAccountBar from "./TestAccountBar.vue";
 import TopStrip from "./TopStrip.vue";
 import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";

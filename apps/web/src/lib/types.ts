@@ -17,7 +17,16 @@ export interface Me {
   /** Shared dictionaries that wait for this learner's yes. */
   dictionaryInvites: number;
   /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only). */
-  features: { progress: boolean; talk: boolean; liveTalk: boolean };
+  features: { progress: boolean; talk: boolean; liveTalk: boolean; testAccounts?: boolean };
+  /** An admin is trying the site as this throwaway learner. */
+  testAccount?: boolean;
+}
+
+export interface TestAccount {
+  id: number;
+  plan: string;
+  onboarded: boolean;
+  createdAt: string;
 }
 
 export interface LearnerProfile {
