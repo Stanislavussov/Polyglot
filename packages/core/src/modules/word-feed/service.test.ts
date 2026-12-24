@@ -9,6 +9,7 @@
  * 5. The order is always in the learner's own language, and no wrong sweet reads like the order; a word with no native
  *    meaning at hand is not asked. Notes in brackets stay off the sweets.
  *    Nor is a wrong sweet a synonym the card names, or the answer with a word, an article or an accent more or less.
+ *    Words not due yet are drawn from the whole dictionary, others on another day.
  * 6. Only a word up for review is marked due.
  */
 import { describe, expect, it } from "vitest";
@@ -184,6 +185,22 @@ describe("startWordFeed", () => {
     const due = [card(1, "groß", "большой"), card(2, "riesig", "огромный, большой"), card(3, "klein", "маленький")];
     const game = await startWordFeed(learner(["de"], { due }), 7, NOW);
     expect(game?.items[0]?.options.map((o) => o.text)).not.toContain("riesig");
+  });
+
+  it("draws the words not due yet from a large dictionary, others every day", async () => {
+    const saved = Array.from({ length: 250 }, (_, i) => {
+      const letters = String.fromCharCode(97 + Math.floor(i / 26), 97 + (i % 26));
+      return card(i + 1, `wort${letters}`, `слово${i}`);
+    });
+    const deps = learner(["de"]);
+    deps.vocabularyRepository.findAheadForSrs = async (_user, _now, limit) => saved.slice(0, limit);
+    const met = new Set<number | null>();
+    for (let day = 0; day < 10; day++) {
+      const game = await startWordFeed(deps, 7, new Date(NOW.getTime() + day * 86_400_000));
+      for (const item of game?.items ?? []) met.add(item.entryId);
+    }
+    expect(met.size).toBeGreaterThan(80);
+    expect(Math.max(...[...met].map(Number))).toBeGreaterThan(200);
   });
 
   it("brings missed words first and played ones last", async () => {

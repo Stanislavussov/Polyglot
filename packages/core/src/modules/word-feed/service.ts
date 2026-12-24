@@ -14,7 +14,8 @@ export type WordFeedDeps = WordSnakeDeps;
 export const FEED_ITEMS_PER_GAME = 15;
 /** Words that only serve as traps, so a short dictionary still has some that mean something else. */
 const SPARE_WORDS = 10;
-const CANDIDATE_ROWS = 60;
+/** One row per word and translation language: enough for a game to draw on a dictionary of hundreds of words. */
+const CANDIDATE_ROWS = 300;
 
 export interface FeedRequest {
   /** One studied language, or `ALL_LANGUAGES`, with the same word in another of them as a trap. Anything else plays the main one. */
@@ -100,6 +101,8 @@ export async function startWordFeed(
   const dueEntries = new Set(due.map((card) => card.entryId));
   // The day and what was played already make the seed, so another game the same day lays its traps anew.
   const rng = seededRandom(`${userId}:${now.toISOString().slice(0, 10)}:${seen.length}:${seenStarters.length}`);
+  // A right answer leaves a word that is not due where it stood, so in the schedule's order the same ones would open every day.
+  const anyOrder = shuffled(ahead, rng);
   const twins = wordInOtherLanguages(cards, learning, codeOf);
 
   const perLanguage = learningLangs.map((language): FeedWord[] => {
@@ -109,7 +112,7 @@ export async function startWordFeed(
           ...cards.filter((card) => missed.has(card.entryId)),
           ...due.filter((card) => askable(card) && !missed.has(card.entryId)),
         ],
-        ahead: ahead.filter((card) => askable(card) && !missed.has(card.entryId)),
+        ahead: anyOrder.filter((card) => askable(card) && !missed.has(card.entryId)),
         nativeLang,
         seen: seen.filter((id) => !missed.has(id)),
         language,
