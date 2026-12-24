@@ -228,8 +228,8 @@
 - On a phone the page no longer zooms by accident: play “Feed the monster” and “Word snake” with quick taps and swipes, and everything stays in place.
 - Settings are easier to find your way around: your languages come first, and everything else is a short list that opens with one tap.
 - Word picks are easier on the eyes: the language now shows on each word card only, not again under the title.
-- Build a monster of your own: choose its shape, face, hair, glasses and more, and it keeps you company all over the site while you learn. You also get a fun nickname; keep it or type your own. Find “My monster” in the menu under your name.
-- Learn together: open “Friends” in the menu under your name, add a friend by nickname or invite them with a link through Telegram or email.
+- Build a monster of your own: choose its shape, face, hair, glasses and more, and it keeps you company all over the site while you learn. You also get a fun nickname; keep it or type your own. Find “My monster” in the menu.
+- Learn together: open “Friends” in the menu, add a friend by nickname or invite them with a link through Telegram or email.
 - Send a word to a friend from any word card, and answer theirs with any emoji. Each of you sees it in your own languages and can save it.
 - Tap a friend’s monster to see the dictionaries you share and how they are doing, if they choose to show it. You can show your own progress on the “Friends” page; nobody sees it until you do.
 - Keep a dictionary together with friends: open one of your dictionaries, press “Together with friends” and invite them. Everyone adds words, and each of you gets them in the languages you learn. You can now also review a single dictionary.
@@ -272,3 +272,4 @@
 - After your plan changes, words you translated earlier open their paid parts, such as word origins. Pressing one used to reload the page and lose the word.
 - A word's etymology now opens for words in your own language too, not only for the ones you are learning.
 - While your mentor is thinking, you now see a small, calm sign right where the answer will appear.
+- The site’s menu is easier to read: “My monster”, “Friends”, settings and your plan are now in plain sight, sorted into groups, and the arrow beside Learning opens every game and mode. When a friend sends you something new, the menu shows a mark.

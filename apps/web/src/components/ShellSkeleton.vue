@@ -4,13 +4,19 @@
 
     <aside class="app-sidebar hidden shrink-0 flex-col overflow-hidden bg-sidebar md:flex md:h-screen" aria-hidden="true">
       <div class="flex h-16 items-center gap-2.5 whitespace-nowrap px-5 font-display text-xl font-extrabold tracking-tight text-sidebar-fg"><BrandMark class="size-8" /> Polyglot Monster</div>
-      <div class="space-y-1 px-3 py-4">
-        <div v-for="width in navWidths" :key="width" class="flex h-12 items-center gap-3 px-3">
-          <div class="skeleton-dark size-5 rounded-md" />
-          <div class="sb-label skeleton-dark h-3 rounded" :style="{ width }" />
+      <!-- NavList's three groups, headings included, line for line. -->
+      <div class="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pb-4 pt-1 [.sidebar-collapsed_&]:pt-4">
+        <div v-for="(widths, index) in navWidths" :key="index" :class="index > 0 && NAV_FOLDED_LINE">
+          <div class="sb-label h-9 px-3 pt-4"><div class="skeleton-dark h-3 w-20 rounded" /></div>
+          <div class="space-y-1 [@media(max-height:800px)]:space-y-0">
+            <div v-for="width in widths" :key="width" class="flex h-12 items-center gap-3 px-3 [@media(max-height:800px)]:h-10">
+              <div class="skeleton-dark size-5 rounded-md" />
+              <div class="sb-label skeleton-dark h-3 rounded" :style="{ width }" />
+            </div>
+          </div>
         </div>
       </div>
-      <div class="mt-auto flex items-center gap-3 p-3">
+      <div class="flex items-center gap-3 p-3">
         <div class="skeleton-dark size-10 rounded-full" />
         <div class="sb-label flex-1 space-y-1.5">
           <div class="skeleton-dark h-3 w-24 rounded" />
@@ -108,7 +114,9 @@ onMounted(() => {
   }
 });
 
-const navWidths = ["60%", "72%", "52%", "58%", "66%"];
+const navWidths = [["60%", "72%", "52%", "58%"], ["55%", "48%", "66%"], ["62%", "40%"]];
+const NAV_FOLDED_LINE =
+  "[.sidebar-collapsed_&]:mt-3 [.sidebar-collapsed_&]:border-t [.sidebar-collapsed_&]:border-line [.sidebar-collapsed_&]:pt-3";
 </script>
 
 <style scoped>

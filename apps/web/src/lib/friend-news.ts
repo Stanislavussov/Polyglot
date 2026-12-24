@@ -1,7 +1,16 @@
-import { onBeforeUnmount, onMounted } from "vue";
+import { computed, onBeforeUnmount, onMounted } from "vue";
 import { api } from "./api";
 import { me } from "./me-store";
 import { createNewsWatch } from "./news-watch";
+
+/** Friend requests, unseen words and dictionary invitations: all of them wait on the Friends page. */
+export const friendNews = computed(
+  () => (me.value?.friendRequests ?? 0) + (me.value?.newWords ?? 0) + (me.value?.dictionaryInvites ?? 0),
+);
+
+export function newsLabel(count: number): string {
+  return count > 99 ? "99+" : String(count);
+}
 
 const ASK_TIMEOUT_MS = 10_000;
 const listeners = new Set<() => void>();

@@ -155,7 +155,8 @@ const load = oneAtATime(async () => {
     invitations.value = waiting.items;
     show(friends.items);
   } catch {
-    failed.value = true;
+    // A list already shown stays when a refresh fails.
+    failed.value = people.value === null;
   }
 });
 
