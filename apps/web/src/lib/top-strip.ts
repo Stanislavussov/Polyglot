@@ -1,12 +1,20 @@
 import type { PageName } from "./types";
 
-export type TopStripNews = "gift" | "install" | null;
+export type TopStripNews = "gift" | "second-way" | "install" | null;
 
 /**
  * What the strip above a page may say. Silence is the default: a gift just earned is announced once, wherever the
- * learner is, because the server hands it over only once; the install offer waits for the start page.
+ * learner is, because the server hands it over only once; the rest waits for the start page, where not losing the
+ * account comes before installing the app.
  */
-export function topStripNews(state: { page: PageName; gift: string | null; installOffer: boolean }): TopStripNews {
+export function topStripNews(state: {
+  page: PageName;
+  gift: string | null;
+  secondWay: boolean;
+  installOffer: boolean;
+}): TopStripNews {
   if (state.gift) return "gift";
-  return state.installOffer && state.page === "translate" ? "install" : null;
+  if (state.page !== "translate") return null;
+  if (state.secondWay) return "second-way";
+  return state.installOffer ? "install" : null;
 }

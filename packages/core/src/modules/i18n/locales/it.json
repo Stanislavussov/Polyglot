@@ -632,6 +632,7 @@
   "web.passkey.otherDevice": "Accesso non completato. Se hai creato l'account su un altro dispositivo, scegli «telefono» nella finestra del browser e scansiona con quello il codice QR.",
   "web.passkey.onDevice": "Questo dispositivo è già configurato.",
   "web.passkey.onlyWay": "È il tuo unico modo per accedere. Aggiungine un altro o configura un secondo dispositivo per non perdere l'account.",
+  "web.passkey.strip": "Aggiungi un secondo modo per accedere, così non perdi l'account.",
   "web.extension.title": "Estensione del browser",
   "web.extension.installButton": "Aggiungi a Chrome",
   "web.extension.installHint": "Per Chrome, Edge, Brave, Opera e Yandex Browser su computer.",

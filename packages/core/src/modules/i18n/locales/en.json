@@ -632,6 +632,7 @@
   "web.passkey.otherDevice": "Sign-in wasn't finished. If you made the account on another device, choose “phone” in the browser's window and scan the QR code with it.",
   "web.passkey.onDevice": "This device is already set up.",
   "web.passkey.onlyWay": "This is your only way to sign in. Add another one, or set up a second device, so you don't lose your account.",
+  "web.passkey.strip": "Add a second way to sign in, so you don't lose your account.",
   "web.extension.title": "Browser extension",
   "web.extension.installButton": "Add to Chrome",
   "web.extension.installHint": "For Chrome, Edge, Brave, Opera and Yandex Browser on a computer.",

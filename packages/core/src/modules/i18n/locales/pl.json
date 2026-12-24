@@ -632,6 +632,7 @@
   "web.passkey.otherDevice": "Logowanie nie zostało dokończone. Jeśli konto powstało na innym urządzeniu, wybierz w oknie przeglądarki „telefon” i zeskanuj nim kod QR.",
   "web.passkey.onDevice": "To urządzenie jest już skonfigurowane.",
   "web.passkey.onlyWay": "To Twój jedyny sposób logowania. Dodaj kolejny lub skonfiguruj drugie urządzenie, żeby nie stracić konta.",
+  "web.passkey.strip": "Dodaj drugi sposób logowania, żeby nie stracić konta.",
   "web.extension.title": "Rozszerzenie przeglądarki",
   "web.extension.installButton": "Dodaj do Chrome",
   "web.extension.installHint": "Dla Chrome, Edge, Brave, Opery i Yandex Browser na komputerze.",

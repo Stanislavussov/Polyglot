@@ -16,8 +16,8 @@
           <PasskeyPanel
             v-else-if="choosingPasskey"
             :busy="notice === 'signing-in'"
-            @sign-in="enter(signInWithPasskey, 'other-device')"
-            @sign-up="enter(signUpWithPasskey)"
+            @sign-in="enter(signInWithPasskey, { whenCancelled: 'other-device' })"
+            @sign-up="enter(signUpWithPasskey, { isNew: true })"
             @cancel="closePasskey"
           />
           <SignInButtons
@@ -89,6 +89,7 @@ import { promoCodeIn } from "../lib/promo";
 import { inTelegramBrowser } from "../lib/pwa-runtime";
 import { isStandalone } from "../lib/push";
 import { withRetries } from "../lib/retry";
+import { offerSecondWay } from "../lib/second-way";
 import {
   loadTelegramWidget,
   openTelegramLogin,
@@ -125,11 +126,16 @@ const noticeText = computed(() =>
   notice.value && notice.value !== "signing-in" ? t(NOTICE_TEXT[notice.value]) : null,
 );
 
-async function enter(login: () => Promise<Me>, whenCancelled: Notice = "cancelled"): Promise<void> {
+async function enter(
+  login: () => Promise<Me>,
+  { whenCancelled = "cancelled", isNew = false }: { whenCancelled?: Notice; isNew?: boolean } = {},
+): Promise<void> {
   notice.value = "signing-in";
   try {
     const me = await login();
     claimDevice(me.id);
+    // After claiming, which clears what the last person left here.
+    if (isNew) offerSecondWay();
     await setLang(me.interfaceLang);
     window.location.replace(returnPath(window.location.search));
   } catch (error) {

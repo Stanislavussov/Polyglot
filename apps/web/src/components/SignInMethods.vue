@@ -40,6 +40,7 @@ import { ApiError, api } from "../lib/api";
 import { takeGoogleReturn } from "../lib/google-sign-in";
 import { t } from "../lib/i18n";
 import { addPasskey, passkeyFailure, passkeysWork } from "../lib/passkey";
+import { endSecondWayOffer, takeSignInSheet } from "../lib/second-way";
 import { takeTelegramRedirect } from "../lib/sign-in-widgets";
 import SettingsRow from "./SettingsRow.vue";
 import SignInButtons from "./SignInButtons.vue";
@@ -55,7 +56,7 @@ const methods = ref<string[] | null>(null);
 const config = ref<{ botId: number | null; googleClientId: string | null } | null>(null);
 const error = ref<string | null>(null);
 const linking = ref(false);
-const open = ref(false);
+const open = ref(takeSignInSheet());
 
 const connected = computed(() => PROVIDERS.value.filter((provider) => methods.value?.includes(provider.id)));
 
@@ -67,6 +68,7 @@ async function link(call: () => Promise<{ methods: string[] }>): Promise<void> {
   linking.value = true;
   try {
     methods.value = (await call()).methods;
+    if (methods.value.length > 1) endSecondWayOffer();
     if (config.value) config.value = availableProviders(config.value, methods.value);
   } catch (failure) {
     const passkey = passkeyFailure(failure);

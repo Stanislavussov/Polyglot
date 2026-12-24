@@ -87,7 +87,15 @@
       <Transition name="collapse">
         <div v-if="stripNews" class="collapse-box">
           <div>
-            <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
+            <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" href="/progress/" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
+            <TopStrip
+              v-else-if="stripNews === 'second-way'"
+              :text="t('web.passkey.strip')"
+              href="/settings/"
+              :hide-label="t('web.push.noticeClose')"
+              @open="openSecondWay"
+              @hide="endSecondWayOffer"
+            />
             <InstallBanner v-else @install="acceptInstallOffer" @later="answerInstallOffer('later')" />
           </div>
         </div>
@@ -176,6 +184,7 @@ import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
+import { askForSignInSheet, endSecondWayOffer, secondWayOffer } from "../lib/second-way";
 import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
@@ -466,7 +475,7 @@ const installOffer = computed(
     shouldOfferGuide({ kind: guideKind.value, onboarding: onboarding.value, offer: guideOffer, now: Date.now() }),
 );
 
-const stripNews = computed(() => topStripNews({ page: page.value, gift: gift.value, installOffer: installOffer.value }));
+const stripNews = computed(() => topStripNews({ page: page.value, gift: gift.value, secondWay: secondWayOffer.value, installOffer: installOffer.value }));
 
 // The browser's own install window needs this very tap, so a browser that has one skips the guide.
 async function acceptInstallOffer(): Promise<void> {
@@ -501,6 +510,12 @@ watch(
   },
   { immediate: true },
 );
+
+function openSecondWay(): void {
+  endSecondWayOffer();
+  askForSignInSheet();
+  navigate("settings");
+}
 
 function openGift(): void {
   gift.value = null;

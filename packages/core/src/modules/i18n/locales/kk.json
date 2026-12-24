@@ -632,6 +632,7 @@
   "web.passkey.otherDevice": "Кіру аяқталмады. Аккаунт басқа құрылғыда ашылған болса, браузер терезесінде «телефон» дегенді таңдап, QR-кодты сонымен сканерлеңіз.",
   "web.passkey.onDevice": "Бұл құрылғы қосылып қойған.",
   "web.passkey.onlyWay": "Бұл — жалғыз кіру тәсіліңіз. Аккаунтты жоғалтпау үшін тағы бірін қосыңыз немесе екінші құрылғыны баптаңыз.",
+  "web.passkey.strip": "Аккаунтты жоғалтпау үшін екінші кіру тәсілін қосыңыз.",
   "web.extension.title": "Браузер кеңейтімі",
   "web.extension.installButton": "Chrome-ға қосу",
   "web.extension.installHint": "Компьютердегі Chrome, Edge, Brave, Opera және Yandex Browser үшін.",

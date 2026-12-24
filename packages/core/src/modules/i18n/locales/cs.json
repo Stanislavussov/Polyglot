@@ -632,6 +632,7 @@
   "web.passkey.otherDevice": "Přihlášení se nedokončilo. Pokud jste účet vytvořili na jiném zařízení, vyberte v okně prohlížeče „telefon“ a naskenujte jím QR kód.",
   "web.passkey.onDevice": "Toto zařízení už je připojené.",
   "web.passkey.onlyWay": "Je to váš jediný způsob přihlášení. Přidejte další nebo připojte druhé zařízení, ať o účet nepřijdete.",
+  "web.passkey.strip": "Přidejte druhý způsob přihlášení, ať o účet nepřijdete.",
   "web.extension.title": "Rozšíření prohlížeče",
   "web.extension.installButton": "Přidat do Chromu",
   "web.extension.installHint": "Pro Chrome, Edge, Brave, Operu a Yandex Browser v počítači.",

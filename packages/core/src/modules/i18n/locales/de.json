@@ -632,6 +632,7 @@
   "web.passkey.otherDevice": "Die Anmeldung wurde nicht abgeschlossen. Hast du das Konto auf einem anderen Gerät erstellt, wähle im Browserfenster „Smartphone“ und scanne damit den QR-Code.",
   "web.passkey.onDevice": "Dieses Gerät ist schon eingerichtet.",
   "web.passkey.onlyWay": "Das ist deine einzige Anmeldemethode. Füge eine weitere hinzu oder richte ein zweites Gerät ein, damit du dein Konto nicht verlierst.",
+  "web.passkey.strip": "Füge eine zweite Anmeldemethode hinzu, damit du dein Konto nicht verlierst.",
   "web.extension.title": "Browser-Erweiterung",
   "web.extension.installButton": "Zu Chrome hinzufügen",
   "web.extension.installHint": "Für Chrome, Edge, Brave, Opera und Yandex Browser am Computer.",
