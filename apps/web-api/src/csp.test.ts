@@ -13,10 +13,8 @@ describe("contentSecurityPolicy", () => {
     expect(directive(policy, "connect-src")).toContain("https://oauth.telegram.org");
   });
 
-  it("lets the Telegram and Google sign-in scripts load", () => {
-    expect(directive(policy, "script-src")).toEqual(
-      expect.arrayContaining(["https://telegram.org", "https://accounts.google.com/gsi/client", "'sha256-abc'"]),
-    );
+  it("lets the Telegram sign-in script load", () => {
+    expect(directive(policy, "script-src")).toEqual(expect.arrayContaining(["https://telegram.org", "'sha256-abc'"]));
   });
 
   it("never allows eval, which the embedded Telegram widget would need", () => {

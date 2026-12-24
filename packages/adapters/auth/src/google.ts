@@ -23,10 +23,10 @@ async function readJson(response: Promise<Response>): Promise<Record<string, unk
 
 /**
  * "Sign in with Google". Two proofs reach us:
- * - an ID token (Google's own button): signature against Google's keys, issuer,
+ * - an ID token (the page's visit to Google and back): signature against Google's keys, issuer,
  *   expiry and that it was minted for our client id;
- * - an access token (our own button through Google's token client, so it can look
- *   like every other sign-in button): Google's tokeninfo must name our client id as
+ * - an access token (login pages saved before 24 Dec 2026, which still open Google's
+ *   window): Google's tokeninfo must name our client id as
  *   its audience — a token another app obtained for the same person is refused.
  * `sub` is the account id — never the email, which a Google account can change.
  */
