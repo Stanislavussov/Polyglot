@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <BackLink href="/learn/" :label="t('web.learn.back')" />
+    <BackLink href="/learn/games/" :label="t('web.learn.hub.group.play')" />
     <h1 class="page-title">{{ t("web.explain.title") }}</h1>
 
     <div v-if="phase === 'loading'" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>

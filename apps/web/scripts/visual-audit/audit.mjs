@@ -53,6 +53,7 @@ export const PAGES = {
   planlink: "/plan/?feature=extension",
   locked: "/dictionary/",
   learn: "/learn/",
+  games: "/learn/games/",
   mentor: "/learn/mentor/",
   grammar: "/learn/grammar/",
   expressions: "/learn/expressions/",
