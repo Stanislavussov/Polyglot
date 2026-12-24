@@ -454,7 +454,8 @@ wait begins, and in a live call its place is always kept, so coming and going ne
 ## Loading inside a card
 
 A paragraph that is still loading inside a card shows `MonsterLoader inline` (a small monster
-beside text-shaped lines), never a bare "Working…".
+beside text-shaped lines), never a bare "Working…". The monster is always in colour: the learner's own, or the app's
+blue one (the owner turned down the grey silhouette, 2026-12-24).
 The translate card is one card from the moment a word is sent to the last part of the answer: every block and
 button holds its place from the first frame (Save, sound and the word's menu shown but not pressable until the card
 is final), placeholders are soft bars the size of what replaces them, and arriving text types itself out via
