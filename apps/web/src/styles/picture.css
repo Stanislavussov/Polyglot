@@ -1,0 +1,5 @@
+/* What the pictures of the games and the other modes share. The app's monster takes the text blue, too dark on their
+   deep colours in the light theme. */
+.picture {
+  --color-primary-text: color-mix(in srgb, var(--color-kids-blue) 60%, var(--color-monster-eye));
+}
