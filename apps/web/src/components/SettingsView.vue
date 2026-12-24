@@ -56,6 +56,7 @@
       <ExtensionConnections row>
         <a href="/extension/" class="btn-secondary">{{ t("web.lookup.customize") }}</a>
       </ExtensionConnections>
+      <TestAccounts />
       <SettingsRow :icon="MessageSquarePlus" :title="t('web.report.title')" @press="reportOpen = true" />
     </div>
   </section>
@@ -77,6 +78,7 @@ import NotificationSettings from "./NotificationSettings.vue";
 import SettingsRow from "./SettingsRow.vue";
 import SignInMethods from "./SignInMethods.vue";
 import TemplateEditor from "./TemplateEditor.vue";
+import TestAccounts from "./TestAccounts.vue";
 import ThemeSettings from "./ThemeSettings.vue";
 import WordGameSettings from "./WordGameSettings.vue";
 

@@ -178,6 +178,21 @@ export const identities = pgTable(
   ],
 );
 
+/** Throwaway learners an admin made on the site to test with. Deleting the user deletes everything of theirs. */
+export const testAccounts = pgTable(
+  "test_accounts",
+  {
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .primaryKey(),
+    ownerId: integer("owner_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("test_accounts_owner_idx").on(t.ownerId)],
+);
+
 /** Sign-ins to the site confirmed in the bot, kept for the minutes until the waiting page collects them. */
 export const webLoginApprovals = pgTable("web_login_approvals", {
   challenge: varchar("challenge", { length: 43 }).primaryKey(),

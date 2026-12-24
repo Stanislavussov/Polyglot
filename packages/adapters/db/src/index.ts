@@ -146,6 +146,7 @@ export type {
 } from "./repositories/subscription.repository.js";
 export { subscriptionRepository } from "./repositories/subscription.repository.js";
 export { systemSettingsRepository } from "./repositories/system-settings.repository.js";
+export { testAccountRepository } from "./repositories/test-account.repository.js";
 export type {
   NewTopicTranslation,
   TopicTranslation,

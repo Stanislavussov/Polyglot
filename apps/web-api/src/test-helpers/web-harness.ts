@@ -10,6 +10,7 @@ import {
   quickDetailRepository,
   quickTranslationRepository,
   sharedWordRepository,
+  testAccountRepository,
   wordOfDayRepository,
 } from "@polyglot/adapter-db";
 import type { EncyclopediaPort } from "@polyglot/core";
@@ -80,6 +81,7 @@ export async function createWebHarness(options: HarnessOptions = {}): Promise<We
     learnerProfileRepository,
     friendRepository,
     sharedWordRepository,
+    testAccountRepository,
     lookupHistoryRepository,
     lookupSectionsRepository,
     wordOfDayRepository,
