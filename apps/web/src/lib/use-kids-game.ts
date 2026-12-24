@@ -212,7 +212,9 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     explained.add(now.type);
     const told = !known || now.type === "pairs" || troubles.value === HINT_AFTER || (fresh && level === "little");
     if (!told) return null;
-    return known && now.type === "find" && index.value % 2 === 1 ? "show" : now.type;
+    if (now.type !== "find") return now.type;
+    // `find` speaks of a picture: not where the answers are written words.
+    return now.cue === "picture" || (known && index.value % 2 === 1) ? "show" : "find";
   }
 
   /**

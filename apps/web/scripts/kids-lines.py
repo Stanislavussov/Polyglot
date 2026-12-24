@@ -28,12 +28,16 @@ TAKES = 5
 GOOD = 0.9
 SPEAKER = 3
 KAZAKH_SPEAKER = 0
-# A grown-up's voice sped up and slowed back down: higher and smaller, like a little monster, at the same pace.
-HIGHER = 1.32
+# A grown-up's voice sped up and slowed back down: a little higher, like a small monster. At 1.32 it was shrill: the owner
+# heard it as shouting and could not make out what it meant.
+HIGHER = 1.14
+# Slower than the model's own pace, for a child of four.
+SPEED = 0.82
 # Its reader speaks fast, and the more it is raised the less clear it gets.
-KAZAKH_HIGHER = 1.2
-KAZAKH_SLOWER = 1.3
-EVEN = "loudnorm=I=-19:TP=-1.5"
+KAZAKH_HIGHER = 1.1
+KAZAKH_SLOWER = 1.5
+# Softer than the English words (-19 in kids-audio.ts): those are what is to be learned.
+EVEN = "loudnorm=I=-22:TP=-3"
 
 
 def lines() -> dict[str, dict[str, str]]:
@@ -56,7 +60,7 @@ def supertonic():
 
     def speak(text: str, lang: str):
         how = sherpa_onnx.GenerationConfig()
-        how.sid, how.num_steps, how.extra = SPEAKER, 16, {"lang": lang}
+        how.sid, how.num_steps, how.speed, how.extra = SPEAKER, 16, SPEED, {"lang": lang}
         sound = tts.generate(text, how)
         return sound.samples, sound.sample_rate
 
