@@ -143,8 +143,14 @@
     @apply state-layer relative inline-flex size-9 shrink-0 items-center justify-center rounded-[1.125rem] bg-secondary text-secondary-fg active:rounded-lg disabled:cursor-not-allowed disabled:opacity-60;
   }
 
+  /* Takes something away: red at rest, so it never reads as one more neutral action. */
+  .btn-icon-danger {
+    @apply btn-icon bg-danger-soft text-danger;
+  }
+
   /* The circle must fit the headword's 36px line; the invisible ring keeps the 44px tap target. */
-  .btn-icon::after {
+  .btn-icon::after,
+  .btn-icon-danger::after {
     @apply absolute -inset-1 rounded-full content-[''];
   }
 

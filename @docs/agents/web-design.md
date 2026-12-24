@@ -61,7 +61,7 @@ One build per kind of element, so screens read as one system:
 
 - **Cards** (`.card`) — a filled card: 28px corners, no border, no shadow. A card you can press adds `.state-layer`.
 - **Buttons** — pills. `.btn-primary` is M3's filled button, `.btn-secondary` its tonal one, `.btn-icon` the tonal icon
-  button, `.filter-reset` a text button. No border, no shadow, no lift: hover and press lay a tint of the text's own
+  button, `.btn-icon-danger` its red twin with a trash can for taking a word or a person away, `.filter-reset` a text button. No border, no shadow, no lift: hover and press lay a tint of the text's own
   colour over the fill (`.state-layer`), and the corners tighten while pressed.
 - **Fields** (`.field`, selects, `.composer`) — outlined, 16px corners (28px for the composer); focus thickens the
   outline and turns it primary.

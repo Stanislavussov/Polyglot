@@ -17,13 +17,13 @@
             <button
               v-if="state.admin && person.role !== 'admin'"
               type="button"
-              class="btn-secondary"
+              class="btn-icon-danger"
               :disabled="busy"
               :aria-label="`${removeLabel(person)}: ${person.nickname}`"
               :title="removeLabel(person)"
               @click="change(() => api.removeFromDictionary(dictionaryId, person.id))"
             >
-              <UserMinus class="size-5" aria-hidden="true" />
+              <Trash2 class="size-4" aria-hidden="true" />
             </button>
           </PersonRow>
         </ul>
@@ -56,7 +56,7 @@
 </template>
 
 <script setup lang="ts">
-import { UserMinus, UserPlus } from "lucide-vue-next";
+import { Trash2, UserPlus } from "lucide-vue-next";
 import { computed, nextTick, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { MAX_DICTIONARY_PEOPLE, MAX_SHARED_DICTIONARIES } from "../lib/dictionary-limits";
