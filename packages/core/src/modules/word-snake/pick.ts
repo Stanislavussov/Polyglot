@@ -15,6 +15,8 @@ export interface SnakeCandidates {
   nativeLang?: string;
   /** Entries already played this visit: they come last, so "play again" brings new words first. */
   seen?: readonly number[];
+  /** Ready-made words already played. Given, the ones not played yet come before the learner's own played ones. */
+  seenStarters?: readonly string[];
   /** The learner's choice; ignored unless they study it. Without one, the language with the most words is played. */
   language?: string;
   /** Ready-made words for a language, not in the dictionary: they fill the places the learner's own words leave. */
@@ -96,35 +98,40 @@ export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_
   if (!languageCode) return null;
   const level = levelOf.get(languageCode) ?? DEFAULT_LEVEL;
 
+  const keyOf = (item: SnakeItem): string => item.answer.trim().toLowerCase();
+  const own = playable.filter((c) => c.languageCode === languageCode).map((c) => c.item);
+  const ownAnswers = new Set(own.map(keyOf));
+  const readyMade = (source.startersFor?.(languageCode, level) ?? [])
+    .map(
+      (word): SnakeItem => ({
+        entryId: null,
+        starterId: word.id,
+        answer: word.text,
+        clue: word.translation,
+        kind: snakeItemKind(word.text, languageCode),
+        ...(source.nativeLang ? { clueLang: source.nativeLang } : {}),
+      }),
+    )
+    // A saved word is dealt as the learner's own, never as a new one.
+    .filter((item) => !ownAnswers.has(keyOf(item)) && fits(item, level));
+
   const played = new Set<number | null>(source.seen);
-  const ordered = [
-    ...playable.filter((c) => !played.has(c.item.entryId)),
-    ...playable.filter((c) => played.has(c.item.entryId)),
-  ];
-  const usedEntries = new Set<number | null>();
+  const playedReadyMade = new Set<string | undefined>(source.seenStarters);
+  const isNew = (item: SnakeItem): boolean =>
+    item.entryId === null ? !playedReadyMade.has(item.starterId) : !played.has(item.entryId);
+  const ownInTurn = [...own.filter(isNew), ...own.filter((item) => !isNew(item))];
+  const ordered = source.seenStarters
+    ? [...own.filter(isNew), ...readyMade.filter(isNew), ...[...own, ...readyMade].filter((item) => !isNew(item))]
+    : [...ownInTurn, ...readyMade];
+
+  const usedEntries = new Set<number>();
   const usedAnswers = new Set<string>();
   const items: SnakeItem[] = [];
-  for (const { item, languageCode: code } of ordered) {
+  for (const item of ordered) {
     if (items.length >= count) break;
-    const key = item.answer.trim().toLowerCase();
-    if (code !== languageCode || usedEntries.has(item.entryId) || usedAnswers.has(key)) continue;
-    usedEntries.add(item.entryId);
-    usedAnswers.add(key);
-    items.push(item);
-  }
-  for (const word of source.startersFor?.(languageCode, level) ?? []) {
-    if (items.length >= count) break;
-    const kind = snakeItemKind(word.text, languageCode);
-    const key = word.text.toLowerCase();
-    const item: SnakeItem = {
-      entryId: null,
-      starterId: word.id,
-      answer: word.text,
-      clue: word.translation,
-      kind,
-      ...(source.nativeLang ? { clueLang: source.nativeLang } : {}),
-    };
-    if (usedAnswers.has(key) || !fits(item, level)) continue;
+    const key = keyOf(item);
+    if (usedAnswers.has(key) || (item.entryId !== null && usedEntries.has(item.entryId))) continue;
+    if (item.entryId !== null) usedEntries.add(item.entryId);
     usedAnswers.add(key);
     items.push(item);
   }

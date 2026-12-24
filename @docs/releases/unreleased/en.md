@@ -275,3 +275,4 @@
 - The site’s menu is easier to read: “My monster”, “Friends”, settings and your plan are now in plain sight, sorted into groups, and the arrow beside Learning opens every game and mode. When a friend sends you something new, the menu shows a mark.
 - “Word snake” is easier to get into: every game opens with three short words on simple boards, the letters bend diagonally less often, and whole sentences no longer turn up, only words and short phrases from your dictionary. Not enough of your own yet? Ready-made ones join in.
 - “Feed the monster” now draws on your whole dictionary: words you have not reviewed for a while turn up too, and every day brings different ones.
+- In “Feed the monster”, playing again brings new words every time, even with a small dictionary: the ones already played come back only after the rest.

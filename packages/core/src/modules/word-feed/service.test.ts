@@ -5,7 +5,8 @@
  * 2. Exactly one option of an order is right: no trap is the answer again, nor another word for the same clue.
  * 3. A game is in one language, the main one unless the learner picked another; no sweet is in a different language.
  *    Asked for all of them, it takes every studied language, one word once, with the same word in another as a trap.
- * 4. Own words come before ready-made ones; words missed earlier come first of all; words already played come last.
+ * 4. Own words come before ready-made ones; words missed earlier come first of all; words already played come last,
+ *    after ready-made ones not played yet: a small dictionary does not repeat itself game after game.
  * 5. The order is always in the learner's own language, and no wrong sweet reads like the order; a word with no native
  *    meaning at hand is not asked. Notes in brackets stay off the sweets.
  *    Nor is a wrong sweet a synonym the card names, or the answer with a word, an article or an accent more or less.
@@ -207,7 +208,9 @@ describe("startWordFeed", () => {
     const due = [card(1, "Baum", "дерево"), card(2, "Tisch", "стол"), card(3, "Haus", "дом")];
     const deps = learner(["de"], { due });
     const game = await startWordFeed(deps, 7, NOW, { seen: [1, 3], again: [3] });
-    expect(game?.items.slice(0, 3).map((item) => item.entryId)).toEqual([3, 2, 1]);
+    expect(game?.items.slice(0, 2).map((item) => item.entryId)).toEqual([3, 2]);
+    expect(game?.items.slice(2).every((item) => item.starterId)).toBe(true);
+    expect(game?.items.some((item) => ["Baum", "der Baum"].includes(item.answer))).toBe(false);
 
     const first = await startWordFeed(learner(["de"]), 7, NOW);
     const played = first?.items.flatMap((item) => item.starterId ?? []) ?? [];
@@ -217,6 +220,21 @@ describe("startWordFeed", () => {
     });
     expect(next?.items[0]?.starterId).toBe(played[4]);
     expect(next?.items.slice(1).some((item) => played.includes(item.starterId ?? ""))).toBe(false);
+  });
+
+  it("gives new words game after game to a learner with a small dictionary", async () => {
+    const deps = learner(["de"], { ahead: [card(1, "Baum", "дерево"), card(2, "Tisch", "стол")] });
+    const seen: number[] = [];
+    const seenStarters: string[] = [];
+    for (let round = 0; round < 5; round++) {
+      const game = await startWordFeed(deps, 7, NOW, { seen, seenStarters });
+      for (const { entryId, starterId } of game?.items ?? []) {
+        if (entryId !== null) seen.push(entryId);
+        if (starterId) seenStarters.push(starterId);
+      }
+    }
+    expect(seen.sort()).toEqual([1, 2]);
+    expect(new Set(seenStarters).size).toBe(5 * FEED_ITEMS_PER_GAME - 2);
   });
 
   it("has no game for a learner with no language to play in", async () => {

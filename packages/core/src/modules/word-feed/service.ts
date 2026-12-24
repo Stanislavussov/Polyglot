@@ -93,7 +93,6 @@ export async function startWordFeed(
 
   const missed = new Set(again);
   const missedStarters = new Set(againStarters);
-  const playedStarters = new Set(seenStarters);
   const saved = [...due, ...ahead];
   const clues = nativeLang ? nativeClues(saved, nativeLang, codeOf, MAX_CLUE_LETTERS) : null;
   const askable = (card: SrsDueVocabularyCard) => !clues || clues.has(card.entryId);
@@ -115,6 +114,7 @@ export async function startWordFeed(
         ahead: anyOrder.filter((card) => askable(card) && !missed.has(card.entryId)),
         nativeLang,
         seen: seen.filter((id) => !missed.has(id)),
+        seenStarters: seenStarters.filter((id) => !missedStarters.has(id)),
         language,
         learningLangs,
         levels,
@@ -122,8 +122,7 @@ export async function startWordFeed(
         fits: (item) => fitsFeed(withoutNotes(item.answer)),
         startersFor: (code, level) => {
           const words = shuffled(starterWords(level, code, nativeLang ?? ""), rng);
-          const rank = (id: string) => (missedStarters.has(id) ? 0 : playedStarters.has(id) ? 2 : 1);
-          return words.sort((a, b) => rank(a.id) - rank(b.id));
+          return words.sort((a, b) => Number(missedStarters.has(b.id)) - Number(missedStarters.has(a.id)));
         },
       },
       FEED_ITEMS_PER_GAME + SPARE_WORDS,
