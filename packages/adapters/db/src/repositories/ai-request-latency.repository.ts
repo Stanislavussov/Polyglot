@@ -1,20 +1,7 @@
+import type { AIRequestLog } from "@polyglot/core";
 import { desc, gte, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { aiRequestLatencies } from "../schema.js";
-
-export type AIRequestKind = "object" | "text" | "chat" | "speech" | "transcription";
-
-export interface RecordAIRequestLatencyInput {
-  modelId: string;
-  requestKind: AIRequestKind;
-  durationMs: number;
-  inputTokens: number;
-  outputTokens: number;
-  costUsd: number;
-  success: boolean;
-  userId?: number;
-  error?: string;
-}
 
 export interface AIRequestLatencySummary {
   modelId: string;
@@ -27,18 +14,21 @@ export interface AIRequestLatencySummary {
 }
 
 export const aiRequestLatencyRepository = {
-  async record(input: RecordAIRequestLatencyInput): Promise<void> {
-    const db = getDb();
-    await db.insert(aiRequestLatencies).values({
-      modelId: input.modelId,
-      requestKind: input.requestKind,
-      durationMs: input.durationMs,
-      inputTokens: input.inputTokens,
-      outputTokens: input.outputTokens,
-      costUsd: input.costUsd,
-      success: input.success,
-      userId: input.userId,
-      error: input.error,
+  /** The metric sink of the AI adapter, wired as it is by every app that calls AI. */
+  async record(log: AIRequestLog): Promise<void> {
+    await getDb().insert(aiRequestLatencies).values({
+      modelId: log.model,
+      requestKind: log.requestKind,
+      durationMs: log.duration_ms,
+      inputTokens: log.tokens.input,
+      outputTokens: log.tokens.output,
+      costUsd: log.cost_usd,
+      success: log.success,
+      userId: log.userId,
+      error: log.error,
+      feature: log.feature,
+      channel: log.channel,
+      plan: log.plan,
     });
   },
 

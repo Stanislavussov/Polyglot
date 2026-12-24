@@ -401,7 +401,6 @@
   "menuBtnExpressions": "Wyrażenia",
   "cmdDescLearn": "Ćwicz",
   "learnHubTitle": "🎓 Tryby nauki\n\nWybierz, co chcesz teraz poćwiczyć.",
-  "learnBtnTalk": "Porozmawiaj na głos",
   "learnBtnMistakes": "Popraw swoje błędy",
   "mistakeCardPrompt": "✍️ Jak powiedzieć to poprawnie?",
   "mistakeCardWrong": "Błąd: {fragment}",

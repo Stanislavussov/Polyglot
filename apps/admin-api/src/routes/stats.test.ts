@@ -68,7 +68,12 @@ const mocks = vi.hoisted(() => {
   const getLanguageDetectionByDay = vi.fn(() => Promise.resolve([]));
   const getLanguageDetectionByOutcome = vi.fn(() => Promise.resolve([]));
 
+  const featureOverview = vi.fn(() => Promise.resolve({ features: [{ key: "translation", uses: 4 }], byDay: [] }));
+  const featureDetail = vi.fn(() => Promise.resolve({ byDay: [] }));
+
   return {
+    featureOverview,
+    featureDetail,
     getOnboardingFunnel,
     getUserRequestCountsByDay,
     getDictionaryLookupSummary,
@@ -81,6 +86,9 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock("@polyglot/adapter-db", () => ({
+  DEFAULT_RETENTION_DAYS: 90,
+  emptyFeatureStats: (key: string) => ({ key, uses: 0 }),
+  featureStatsRepository: { overview: mocks.featureOverview, detail: mocks.featureDetail },
   dictionaryLookupLogRepository: {
     getSummary: mocks.getDictionaryLookupSummary,
     listRecent: mocks.listRecentDictionaryLookups,
@@ -143,6 +151,32 @@ describe("statsRoutes", () => {
       total: 8,
       counts: { "2026-06-22": 5, "2026-06-21": 3 },
     });
+    await app.close();
+  });
+
+  it("lists every feature once, the untouched ones with zeros, and leaves the team out unless asked", async () => {
+    const app = await buildApp();
+    const response = await app.inject({ method: "GET", url: "/stats/features" });
+
+    const keys = response.json().features.map((row: { key: string }) => row.key);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(response.json().features).toContainEqual({ key: "translation", uses: 4 });
+    expect(response.json().features).toContainEqual({ key: "photo", uses: 0 });
+    expect(mocks.featureOverview).toHaveBeenCalledWith({ days: 30, includeTeam: false });
+    await app.close();
+  });
+
+  it("passes the filters to one feature, and refuses a period longer than the data is kept", async () => {
+    const app = await buildApp();
+    await app.inject({ method: "GET", url: "/stats/features/photo?days=7&channel=web&plan=free&team=1" });
+    expect(mocks.featureDetail).toHaveBeenCalledWith("photo", {
+      days: 7,
+      channel: "web",
+      plan: "free",
+      includeTeam: true,
+    });
+    const tooLong = await app.inject({ method: "GET", url: "/stats/features?days=365" });
+    expect(tooLong.statusCode).toBe(400);
     await app.close();
   });
 

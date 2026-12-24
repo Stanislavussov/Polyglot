@@ -10,6 +10,7 @@ import type {
 } from "@polyglot/core";
 import {
   acceptDictionaryName,
+  enrichTrace,
   errorFields,
   isSupported,
   languageOrderFromSettings,
@@ -654,6 +655,8 @@ export async function handleDictTranslate(ctx: BotContext): Promise<void> {
   if (creditCost === null) {
     return;
   }
+
+  enrichTrace({ feature: "dictionary" });
 
   // Show loading state in the message itself (persists until translation completes)
   const order = await resolveLanguageOrder(ctx);

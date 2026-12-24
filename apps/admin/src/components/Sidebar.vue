@@ -50,6 +50,7 @@ const items = [
   { href: "/notifications", label: "Notifications", icon: "🔔" },
   { href: "/release-notes", label: "Release notes", icon: "📣" },
   { href: "/request-stats", label: "Request Stats", icon: "📅" },
+  { href: "/features", label: "Features", icon: "🧩" },
   { href: "/product-metrics", label: "Product Metrics", icon: "💰" },
   { href: "/practice", label: "Games and Modes", icon: "🎮" },
   { href: "/dictionary-lookups", label: "Dictionary Lookups", icon: "🔎" },

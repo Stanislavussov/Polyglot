@@ -140,8 +140,8 @@
           </h3>
           <ul class="grid gap-3 sm:grid-cols-2">
             <li v-for="creator in group.creators" :key="creator.id">
-              <button type="button" class="card flex min-h-16 w-full items-center text-left text-xl font-semibold state-layer" @click="search({ creator: creator.id }, creator.name)">
-                {{ creator.name }}
+              <button type="button" class="card flex min-h-16 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="search({ creator: creator.id }, creator.name)">
+                  <ChannelAvatar class="size-12" :name="creator.name" :url="creator.avatarUrl" /><span class="min-w-0 [overflow-wrap:anywhere]">{{ creator.name }}</span>
               </button>
             </li>
           </ul>
@@ -168,6 +168,7 @@ import { languageName } from "../lib/settings-store";
 import { scrollToBlock } from "../lib/scroll-to-block";
 import { shortCount } from "../lib/video-format";
 import AppSelect from "./AppSelect.vue";
+import ChannelAvatar from "./ChannelAvatar.vue";
 import { needsPlan, showPlansFor } from "../lib/paid-features";
 import PaidBadge from "./PaidBadge.vue";
 import LimitNotice from "./LimitNotice.vue";
@@ -303,6 +304,8 @@ async function search(by: { creator: string } | { q: string }, name: string): Pr
   try {
     const { videos } = await learnApi.searchVideos(spoken, by);
     if (asked === searches) found.value = videos;
+    // The search may have brought the creator's picture: it is there when the learner goes back.
+    if ("creator" in by) void refresh().catch(() => undefined);
   } catch {
     if (asked === searches) searchErrorKey.value = "web.learn.videos.creators.failed";
   } finally {

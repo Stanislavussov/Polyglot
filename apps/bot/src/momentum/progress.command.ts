@@ -22,7 +22,7 @@ import {
 } from "@polyglot/core";
 import { InlineKeyboard } from "grammy";
 import { motivationProgressOpenedCounter } from "../metrics.js";
-import { trackProductEvent } from "../observability/product-events.js";
+import { trackFeature, trackProductEvent } from "../observability/product-events.js";
 import type { BotContext } from "../types.js";
 
 /**
@@ -119,6 +119,7 @@ async function renderProgress(ctx: BotContext, entry: ProgressEntry): Promise<vo
     });
   }
 
+  trackFeature(ctx, "progress");
   logEvent("momentum.progress_opened", { band: snapshot.band, entry });
   motivationProgressOpenedCounter.inc({ band: snapshot.band });
 }

@@ -35,6 +35,11 @@ export const PRODUCT_EVENTS = [
   "plan.downgrade_blocked",
   /** A paid feature was used by someone entitled to it. `context`: feature key. */
   "feature.used",
+  /**
+   * Any feature was used, paid or free. `context`: a `ProductFeature`, see `featureContext`.
+   * Games and modes are not counted here: `practice.started` is their use.
+   */
+  "feature.run",
   /** A paid feature was refused for want of a plan. `context`: feature key. */
   "feature.locked",
   /** A usage ceiling was hit. `context`: `translation`, `video`, `mentor`, `grammar_check` or `daily_ceiling`. */
