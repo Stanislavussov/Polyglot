@@ -1085,6 +1085,7 @@
   "web.learn.videos.noPhrases": "Из этого видео не извлечено фраз.",
   "web.learn.videos.saveAll": "Сохранить все",
   "web.learn.videos.duration": "Длительность",
+  "web.learn.videos.views": "Просмотров: {count}",
   "web.learn.videos.remaining": "Осталось",
   "web.learn.videos.page": "Стр. {page} из {total}",
   "web.learn.videos.onlyYouTube": "Пока поддерживается только YouTube.",

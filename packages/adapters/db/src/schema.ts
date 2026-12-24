@@ -1542,6 +1542,8 @@ export const videoProcesses = pgTable(
     videoId: text("video_id").notNull(),
     videoUrl: text("video_url").notNull(),
     title: text("title"),
+    /** Who published it; null for a video added before this was kept. */
+    channel: text("channel"),
     durationSeconds: integer("duration_seconds"),
     /** Transcript language code (ISO 639-1) */
     language: text("language").notNull(),

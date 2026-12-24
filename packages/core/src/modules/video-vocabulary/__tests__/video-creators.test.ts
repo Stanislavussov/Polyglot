@@ -24,7 +24,14 @@ import {
 } from "../video-creators.js";
 
 function video(id: string, durationSeconds: number | null = 3600, channel = "Someone"): FoundVideo {
-  return { videoId: id.padEnd(11, "x"), title: `Video ${id}`, channel, durationSeconds };
+  return {
+    videoId: id.padEnd(11, "x"),
+    title: `Video ${id}`,
+    channel,
+    durationSeconds,
+    views: null,
+    channelAvatarUrl: null,
+  };
 }
 
 function fakeSearch(results: FoundVideo[]): VideoSearchPort & { search: ReturnType<typeof vi.fn> } {

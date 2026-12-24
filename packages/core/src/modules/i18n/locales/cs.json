@@ -1085,6 +1085,7 @@
   "web.learn.videos.noPhrases": "Z tohoto videa nebyly extrahovány žádné fráze.",
   "web.learn.videos.saveAll": "Uložit vše",
   "web.learn.videos.duration": "Délka",
+  "web.learn.videos.views": "Zhlédnutí: {count}",
   "web.learn.videos.remaining": "Zbývá",
   "web.learn.videos.page": "Str. {page} z {total}",
   "web.learn.videos.onlyYouTube": "Zatím je podporován pouze YouTube.",

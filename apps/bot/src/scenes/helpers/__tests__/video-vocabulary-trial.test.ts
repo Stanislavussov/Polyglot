@@ -70,7 +70,7 @@ function createCtx(
 
 beforeEach(() => {
   vi.clearAllMocks();
-  fetchMetadata.mockResolvedValue({ title: "Straßeninterview", durationSeconds: 600 });
+  fetchMetadata.mockResolvedValue({ title: "Straßeninterview", channel: "@easygerman", durationSeconds: 600 });
 });
 
 describe("onboarding starter video — allowance exemption", () => {

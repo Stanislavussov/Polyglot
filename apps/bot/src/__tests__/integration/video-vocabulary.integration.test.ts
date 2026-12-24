@@ -124,7 +124,7 @@ describe("video vocabulary flow (integration)", () => {
     // native en, learning cs; video access needs a paid plan
     const userId = await arrangeOnboardedTranslator(id, { plan: "plus" });
     const videoId = uniqueVideoId();
-    metadataMock.mockResolvedValue({ videoId, title: "Test video", durationSeconds: 0 });
+    metadataMock.mockResolvedValue({ videoId, title: "Test video", channel: "Easy Channel", durationSeconds: 0 });
     transcriptMock.mockResolvedValue(EN_TRANSCRIPT);
 
     // Act — send the URL, get the confirmation card.
@@ -175,7 +175,7 @@ describe("video vocabulary flow (integration)", () => {
     const id = uniqueTelegramId();
     const userId = await arrangeOnboardedTranslator(id, { plan: "plus" });
     const videoId = uniqueVideoId();
-    metadataMock.mockResolvedValue({ videoId, title: "Silent video", durationSeconds: 0 });
+    metadataMock.mockResolvedValue({ videoId, title: "Silent video", channel: "Easy Channel", durationSeconds: 0 });
     transcriptMock.mockRejectedValue(new TranscriptNotAvailableError(videoId));
 
     // Act
@@ -225,7 +225,7 @@ describe("video vocabulary flow (integration)", () => {
       plan: "plus",
     });
     const videoId = uniqueVideoId();
-    metadataMock.mockResolvedValue({ videoId, title: "Test video", durationSeconds: 0 });
+    metadataMock.mockResolvedValue({ videoId, title: "Test video", channel: "Easy Channel", durationSeconds: 0 });
     transcriptMock.mockResolvedValue(EN_TRANSCRIPT);
 
     // Act — URL → confirm → wait for the phrases to land.
