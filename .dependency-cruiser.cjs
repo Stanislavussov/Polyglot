@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo|photo-words)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|promo|photo-words)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -279,6 +279,16 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(starter-words|vocabulary)/",
+      },
+    },
+    {
+      name: "core-word-of-day-allowlist",
+      comment: "word-of-day may import vocabulary (a saved word becomes a full card) and momentum (the learner's local day)",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/word-of-day/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(word-of-day|vocabulary|momentum)/",
       },
     },
     {

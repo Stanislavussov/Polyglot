@@ -261,6 +261,9 @@ frame in `TranslateView`: an action row (`min-h-11`: history on phones, "New top
 then on desktop the greeting while the mode is empty, then the box. So the box never moves when the
 mode changes; the visual audit checks this.
 
+The row above the box holds the word of the day on its left (`WordOfDay`, translate mode only): one quiet line in a height that
+is always held, so it can arrive late. A tap opens the games' word card (`GameWord`).
+
 ## Words from a photo (`PhotoWords`)
 
 The camera button in the translate box opens a `BottomSheet`: the photo with the useful words marked and

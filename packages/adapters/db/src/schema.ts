@@ -697,6 +697,21 @@ export const quickDetails = pgTable(
   ],
 );
 
+/** The words of the day, the same for every learner of a level. Written by the seed on each deploy (`dailyWordRows`). */
+export const dailyWords = pgTable(
+  "daily_words",
+  {
+    id: serial("id").primaryKey(),
+    /** CEFR level: "A1" … "C2". */
+    level: varchar("level", { length: 2 }).notNull(),
+    /** The word's turn within its level, from 0. */
+    position: integer("position").notNull(),
+    /** Language code → the word in that language; one row serves every language pair. */
+    texts: jsonb("texts").$type<Record<string, string>>().notNull(),
+  },
+  (t) => [uniqueIndex("daily_words_turn_idx").on(t.level, t.position)],
+);
+
 /** The learner's own monster and the name others know them by. A random name is given on the first visit to the site. */
 export const learnerProfiles = pgTable("learner_profiles", {
   userId: integer("user_id")

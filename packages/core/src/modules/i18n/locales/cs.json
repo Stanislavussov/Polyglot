@@ -684,6 +684,7 @@
   "web.translate.remove": "Odebrat",
   "web.translate.removeFromDictionary": "Odebrat ze slovníku",
   "web.translate.removed": "Odebráno ze slovníku",
+  "web.wordOfDay.title": "Slovo dne",
   "web.translate.recent": "Nedávné překlady",
   "web.translate.recentEmpty": "Zde se zobrazí vaše poslední překlady.",
   "web.translate.clearHistory": "Smazat historii",

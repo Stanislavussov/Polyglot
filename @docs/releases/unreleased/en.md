@@ -254,3 +254,4 @@
 - Built your own monster? It now lives in the logo at the top of the website and on the browser tab too.
 - “Feed the monster” no longer takes over your whole phone: you play right in the picture on the page, with the menu always at hand.
 - “Word snake” in the language you choose now stays in that language: words and clues from the other one you learn no longer slip in. Want them all together? Pick “All mixed”.
+- New above the translator: a word of the day at your level — tap it to hear it, see the translation and keep it in your dictionary.
