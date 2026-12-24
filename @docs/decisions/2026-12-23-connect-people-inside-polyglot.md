@@ -113,4 +113,6 @@ anything is opened. The friend signs in, sees the word and who sent it, and one 
 Someone who has friends finds the same link under their list. On phones the system's share sheet comes first.
 **Rejected:** keeping the word until the friend accepts a request by nickname (the friend would have to be on Polyglot already);
 the word in the address (anyone could write any text under a learner's name, and the sign-in through Telegram has no room for it).
-**Still open:** showing the word to someone who has not signed in.
+
+**Decided by the owner, same day:** the word is shown only after signing in; without an account there is no point.
+**Rejected:** an open page with the word for anyone who has the link.
