@@ -126,7 +126,8 @@ Live one-offs and when they die:
 ## Breaking web releases
 
 Phones keep the site's pages and may open an old copy long after a deploy. An ordinary release is offered
-("Update") and can wait. When a saved page cannot work with the new server, raise `WEB_RELEASE`
+("Update") only while the page on screen runs other bundles than the saved new build (`lib/new-build.ts` compares
+their hashes), so a backend-only deploy shows nothing; ignored, it applies at the next start of the app. When a saved page cannot work with the new server, raise `WEB_RELEASE`
 (`packages/core/src/modules/web-release.ts`) in the same change: every older page closes behind "Update" at its
 next request. Raise it when a route or a field the site uses is removed or changes meaning, or when the old page
 is itself a trap (a broken sign-in); not for new features. Pages built before this check existed (24 Dec 2026)
