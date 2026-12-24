@@ -1545,7 +1545,7 @@
   "web.friends.betweenYou": "Wasze słowa do siebie",
   "web.friends.allWords": "Wszystkie słowa",
   "web.shared.dictionaries": "Wspólne słowniki",
-  "web.shared.none": "Jeszcze żadnych. Utwórz nowy albo otwórz swój i naciśnij „Razem ze znajomymi”.",
+  "web.shared.none": "Jeszcze żadnych. Utwórz nowy albo otwórz swój, naciśnij jego nazwę i wybierz „Razem ze znajomymi”.",
   "web.shared.create": "Utwórz wspólny słownik",
   "web.shared.createAction": "Utwórz",
   "web.shared.createHint": "{name} dostanie zaproszenie. Potem oboje możecie dodawać słowa.",

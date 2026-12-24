@@ -1545,7 +1545,7 @@
   "web.friends.betweenYou": "Vos mots échangés",
   "web.friends.allWords": "Tous les mots",
   "web.shared.dictionaries": "Dictionnaires partagés",
-  "web.shared.none": "Aucun pour l’instant. Créez-en un ou ouvrez un des vôtres et appuyez sur « Avec des amis ».",
+  "web.shared.none": "Aucun pour l’instant. Créez-en un ou ouvrez un des vôtres, appuyez sur son nom et choisissez « Avec des amis ».",
   "web.shared.create": "Créer un dictionnaire partagé",
   "web.shared.createAction": "Créer",
   "web.shared.createHint": "{name} recevra une invitation. Ensuite, vous pourrez tous les deux ajouter des mots.",

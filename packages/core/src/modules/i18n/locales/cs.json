@@ -1545,7 +1545,7 @@
   "web.friends.betweenYou": "Vaše slova navzájem",
   "web.friends.allWords": "Všechna slova",
   "web.shared.dictionaries": "Společné slovníky",
-  "web.shared.none": "Zatím žádné. Vytvořte nový, nebo otevřete svůj a stiskněte „Společně s kamarády“.",
+  "web.shared.none": "Zatím žádné. Vytvořte nový, nebo otevřete svůj, stiskněte jeho název a vyberte „Společně s kamarády“.",
   "web.shared.create": "Vytvořit společný slovník",
   "web.shared.createAction": "Vytvořit",
   "web.shared.createHint": "{name} dostane pozvánku. Potom můžete slova přidávat oba.",

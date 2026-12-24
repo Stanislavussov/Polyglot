@@ -232,7 +232,7 @@
 - Learn together: open “Friends” in the menu under your name, add a friend by nickname or invite them with a link through Telegram or email.
 - Send a word to a friend from any word card, and answer theirs with any emoji. Each of you sees it in your own languages and can save it.
 - Tap a friend’s monster to see the dictionaries you share and how they are doing, if they choose to show it. You can show your own progress on the “Friends” page; nobody sees it until you do.
-- Keep a dictionary together with friends: open one of your dictionaries, press “Together with friends” and invite them. Everyone adds words, and each of you gets them in the languages you learn. “Add words” takes several words at once from your other dictionaries, and they stay there too. You can now also review a single dictionary.
+- Keep a dictionary together with friends: open one of your dictionaries, press its name, choose “Together with friends” and invite them. Everyone adds words, and each of you gets them in the languages you learn. “Add words” in the same menu takes several words at once from your other dictionaries, and they stay there too. You can now also review a single dictionary.
 - In Review, the “How well did you remember it?” buttons now sit right under the word, so you can answer without scrolling.
 - “Feed the monster” now has a goal: fill the monster up to pass the level and earn up to three stars, then move on to a harder one. On a phone the game takes the whole screen, and the cross at the top brings you back.
 - Plan prices are now in euros — pay with any card, and your bank converts the amount for you.

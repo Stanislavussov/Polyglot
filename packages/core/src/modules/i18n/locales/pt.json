@@ -1545,7 +1545,7 @@
   "web.friends.betweenYou": "As palavras entre vocês",
   "web.friends.allWords": "Todas as palavras",
   "web.shared.dictionaries": "Dicionários compartilhados",
-  "web.shared.none": "Ainda não há. Crie um novo ou abra um dos seus e toque em “Junto com amigos”.",
+  "web.shared.none": "Ainda não há. Crie um novo ou abra um dos seus, toque no nome dele e escolha “Junto com amigos”.",
   "web.shared.create": "Criar dicionário compartilhado",
   "web.shared.createAction": "Criar",
   "web.shared.createHint": "{name} receberá um convite. Depois, vocês dois poderão adicionar palavras.",

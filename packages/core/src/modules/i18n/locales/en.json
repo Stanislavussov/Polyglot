@@ -1545,7 +1545,7 @@
   "web.friends.betweenYou": "Your words to each other",
   "web.friends.allWords": "All words",
   "web.shared.dictionaries": "Shared dictionaries",
-  "web.shared.none": "None yet. Create a new one, or open one of yours and press “Together with friends”.",
+  "web.shared.none": "None yet. Create a new one, or open one of yours, press its name and choose “Together with friends”.",
   "web.shared.create": "Create a shared dictionary",
   "web.shared.createAction": "Create",
   "web.shared.createHint": "{name} will get an invitation. After that you can both add words.",

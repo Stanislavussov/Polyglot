@@ -15,7 +15,10 @@
           :dictionaries="dictionaries"
           :current-id="data?.dictionary.id ?? dictionaryId"
           @select="selectDictionary"
+          :manageable="sendTo === null"
           @changed="onDictionariesChanged"
+          @add-words="addingWords = true"
+          @people="peopleOpen = true"
         />
         <div v-else class="flex-1" />
         <PopoverRoot v-model:open="filtersOpen">
@@ -68,18 +71,6 @@
       </div>
     </div>
 
-    <!-- The default dictionary is every word: "Review" in the menu already covers it, and it stays private. -->
-    <div v-if="data && !data.dictionary.isDefault && sendTo === null" class="mt-3 flex flex-wrap gap-2">
-      <a v-if="data.total > 0 || filtersActive || query" :href="`/review/?dict=${data.dictionary.id}`" class="btn-secondary">
-        <GraduationCap class="size-5" aria-hidden="true" />{{ t("web.shared.review") }}
-      </a>
-      <button v-if="otherDictionaries.length > 0" type="button" class="btn-secondary" @click="addingWords = true">
-        <Plus class="size-5" aria-hidden="true" />{{ t("web.dictionaries.addWords") }}
-      </button>
-      <button type="button" class="btn-secondary" @click="peopleOpen = true">
-        <Users class="size-5" aria-hidden="true" />{{ t("web.shared.together") }}
-      </button>
-    </div>
     <AddWordsSheet
       v-if="data && !data.dictionary.isDefault"
       :open="addingWords"
@@ -133,6 +124,9 @@
     <div v-else-if="data && data.items.length === 0" class="mt-6">
       <p class="text-sm text-ink-muted">{{ filtersActive ? t("web.dictionary.emptyFiltered") : t(isShared ? "web.shared.empty" : "web.dictionary.empty") }}</p>
       <button v-if="filtersActive" type="button" class="btn-secondary mt-3" @click="resetFilters">{{ t("web.dictionary.filterReset") }}</button>
+      <button v-else-if="canAddWords" type="button" class="btn-primary mt-3" @click="addingWords = true">
+        <Plus class="size-5" aria-hidden="true" />{{ t("web.dictionaries.addWords") }}
+      </button>
     </div>
 
     <ul v-if="data && data.items.length > 0" class="mt-3 space-y-3" :aria-busy="loading">
@@ -171,7 +165,7 @@
 
 <script setup lang="ts">
 import MonsterLoader from "./MonsterLoader.vue";
-import { ArrowDownAZ, ChevronLeft, ChevronRight, Clock, GraduationCap, Plus, Search, SlidersHorizontal, Users, X } from "lucide-vue-next";
+import { ArrowDownAZ, ChevronLeft, ChevronRight, Clock, Plus, Search, SlidersHorizontal, X } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
@@ -322,6 +316,10 @@ const peopleOpen = ref(false);
 const addingWords = ref(false);
 const isShared = computed(() => dictionaries.value.some((d) => d.shared && d.id === data.value?.dictionary.id));
 const otherDictionaries = computed(() => dictionaries.value.filter((d) => d.id !== data.value?.dictionary.id));
+
+const canAddWords = computed(
+  () => !data.value?.dictionary.isDefault && !query.value.trim() && sendTo.value === null && otherDictionaries.value.length > 0,
+);
 
 async function loadDictionaries(): Promise<void> {
   try {
