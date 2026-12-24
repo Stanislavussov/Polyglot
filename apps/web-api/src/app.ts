@@ -165,6 +165,9 @@ export async function buildWebApiApp(
     // Astro emits one directory per page; an unknown non-API path falls back to the app shell.
     app.setNotFoundHandler((request, reply) => {
       if (request.url.startsWith("/api/")) return reply.status(404).send({ code: "not_found" });
+      // A script of an earlier build, asked for by a page opened before the deploy: with the start page for an
+      // answer, the service worker saved that HTML as the script and the game stayed broken (2026-12-24).
+      if (request.url.startsWith("/_astro/")) return reply.status(404).send();
       return reply.sendFile("index.html");
     });
   }
