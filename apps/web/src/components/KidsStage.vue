@@ -5,11 +5,12 @@
     <FeedScene />
     <div class="relative flex h-full flex-col">
       <div class="flex items-center gap-4">
-        <HoldButton :label="t('web.kids.hold')" @held="emit('leave')" @short="hinted = true" />
-        <p v-if="hinted" role="status" class="rounded-2xl bg-surface px-4 py-2 text-sm">{{ t("web.kids.hold") }}</p>
+        <p v-if="hinted" role="status" class="ml-auto rounded-2xl bg-surface px-4 py-2 text-sm">{{ t("web.kids.hold") }}</p>
         <div v-else class="h-4 flex-1 overflow-hidden rounded-full bg-surface" aria-hidden="true">
           <div class="h-full rounded-full bg-hue-green transition-[width]" :style="{ width: `${progress * 100}%` }" />
         </div>
+        <!-- On the right: in full screen an iPad puts its own cross over the left corner. -->
+        <HoldButton :label="t('web.kids.hold')" @held="emit('leave')" @short="hinted = true" />
       </div>
 
       <div v-if="phase === 'won'" class="scene-body">
