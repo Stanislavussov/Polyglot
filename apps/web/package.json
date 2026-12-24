@@ -9,6 +9,7 @@
     "build": "pnpm run i18n && pnpm run ocr && astro build",
     "preview": "astro preview",
     "kids:audio": "node scripts/kids-audio.ts",
+    "kids:sounds": "node scripts/kids-sounds.ts",
     "clean": "rm -rf dist .astro node_modules/.astro src/i18n/generated public/ocr",
     "visual": "pnpm run build && node scripts/visual-audit/audit.mjs",
     "visual:serve": "pnpm run build && node scripts/visual-audit/audit.mjs --serve",
