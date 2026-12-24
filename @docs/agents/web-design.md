@@ -87,14 +87,15 @@ side as corner radius, 20px on cards.
 Each section owns one of Google's brand hues (`hue-*` tokens, `apps/web/src/lib/hues.ts`):
 Translate blue, Dictionary yellow, Review green, Learn violet, Progress red. The hue marks the
 section in the sidebar and the phone tabs (a pill in the hue's soft tone behind the current one), and tints only the
-*icon* of a secondary action (`BarAction.hue`); buttons, cards and text stay neutral. One exception: the Learn hub's
-mode tiles (`LearnTiles`) each wear their own hue, as on the landing: a soft media area with the icon on an M3 "cookie"
-shape (`ShapeIcon`, a different number of scallops per mode), so the modes read apart at a glance. Colour never carries meaning alone:
-an icon and a label always come with it.
+*icon* of a secondary action (`BarAction.hue`); buttons, cards and text stay neutral. One exception: the games' tiles in
+`LearnSheet` each wear their own hue, with the icon on an M3 "cookie" shape (`ShapeIcon`, a different number of scallops per
+mode), so they read apart at a glance. Colour never carries meaning alone: an icon and a label always come with it.
 
-The Games page shows a moment of each game instead of the icon (`GamePicture`; owner, 2026-12-24: real pictures from the games, rich in
-colour but not childish: deep tones, words first). They are drawn from the game's own parts, so they follow the game and the learner's monster; a new game needs one. Only
-the 3D run is a photo, `public/games/run.webp`: a 16:9 crop of its stage with the texts hidden, taken anew when its look changes.
+The tiles of the Games and Activities pages (`LearnTiles`) show a moment of each mode instead of an icon: `GamePicture` for games,
+`ActivityPicture` for the rest (owner, 2026-12-24: real pictures, rich in colour but not childish: deep tones, words first; only kids
+mode looks like a children's book). A new mode needs one. Games are drawn from the game's own parts, so they follow the game;
+the learner's monster is in both. Only the 3D run is a photo, `public/games/run.webp`: a 16:9 crop of its stage with the texts hidden,
+taken anew when its look changes.
 
 ## Type scale — the only allowed sizes
 

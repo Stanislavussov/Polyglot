@@ -74,6 +74,7 @@ const SWEETS = [
 </script>
 
 <style scoped src="../styles/sweet.css"></style>
+<style scoped src="../styles/picture.css"></style>
 <style scoped>
 /* The same in both themes, like the photo of the run beside them. */
 .of-snake {
@@ -101,10 +102,22 @@ const SWEETS = [
 .letter.on-snake {
   fill: var(--color-monster-eye);
 }
-/* The app's monster takes the text blue, too dark here in the light theme. */
-.of-feed,
-.of-explain {
-  --color-primary-text: color-mix(in srgb, var(--color-kids-blue) 60%, var(--color-monster-eye));
+/* A sweet has the game's fixed size, and three of them do not fit a tablet's narrow tile. */
+.of-feed {
+  container-type: inline-size;
+}
+.sweet {
+  transform-origin: top left;
+}
+@container (max-width: 400px) {
+  .sweet {
+    scale: 0.75;
+  }
+}
+@container (max-width: 270px) {
+  .sweet {
+    scale: 0.55;
+  }
 }
 /* The game's own scene at dusk: its everyday greys keep the words readable in play, here colour comes first. */
 .of-feed {
