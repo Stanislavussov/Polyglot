@@ -14,11 +14,15 @@
  * 5. An unknown creator or a language without creators returns null without searching.
  * 6. A creator's picture comes from a channel of their very name, else from one that shares
  *    the name and has at least two of the found videos; otherwise there is none.
+ * 7. Missing pictures are filled in for every creator; known ones are not searched again.
+ * 8. Three failed searches in a row end the filling; a single one does not.
  */
 import { describe, expect, it, vi } from "vitest";
 import type { FoundVideo, VideoSearchPort } from "../../../ports/video-search.port.js";
+import type { CreatorAvatar } from "../../../ports/video-vocabulary.repository.js";
 import {
   creatorAvatar,
+  fillCreatorAvatars,
   findVideos,
   getVideoCreatorGroups,
   getVideoCreatorLanguages,
@@ -135,5 +139,45 @@ describe("creatorAvatar", () => {
   it("has none when only a stranger or a single namesake turned up", () => {
     expect(creatorAvatar("en", "ludwig", [by("Ludwig Museum", "a"), by("Clips", "b")])).toBeNull();
     expect(creatorAvatar("en", "nobody", [by("nobody", "a")])).toBeNull();
+  });
+});
+
+describe("fillCreatorAvatars", () => {
+  const everyone = getVideoCreatorLanguages().flatMap((language) =>
+    getVideoCreatorGroups(language).flatMap((group) => group.creators.map((creator) => ({ language, ...creator }))),
+  );
+  const own = async (name: string) => [{ ...video("a", 3600, `${name}!`), channelAvatarUrl: `https://a/${name}` }];
+  const setup = (search: VideoSearchPort["search"], known: CreatorAvatar[] = []) => {
+    const saveCreatorAvatar = vi.fn(async (_avatar: CreatorAvatar) => {});
+    const repository = { findCreatorAvatars: async () => known, saveCreatorAvatar };
+    return {
+      saveCreatorAvatar,
+      run: () => fillCreatorAvatars({ search: { search }, repository, pause: async () => {} }),
+    };
+  };
+
+  it("finds a picture for everyone but those who have one", async () => {
+    const [first, second] = everyone;
+    const search = vi.fn(own);
+    const known = [{ language: first!.language, creatorId: first!.id, avatarUrl: "https://a/known" }];
+    const { run, saveCreatorAvatar } = setup(search, known);
+    expect(await run()).toEqual({ saved: everyone.length - 1, notFound: [], failed: 0 });
+    expect(search).not.toHaveBeenCalledWith(first!.name, first!.language);
+    expect(saveCreatorAvatar).toHaveBeenCalledWith({
+      language: second!.language,
+      creatorId: second!.id,
+      avatarUrl: `https://a/${second!.name}`,
+    });
+  });
+
+  it("goes on after one failed search", async () => {
+    const { run } = setup(vi.fn(own).mockRejectedValueOnce(new Error("timeout")));
+    expect(await run()).toEqual({ saved: everyone.length - 1, notFound: [], failed: 1 });
+  });
+
+  it("stops after three failures in a row", async () => {
+    const search = vi.fn(async () => Promise.reject(new Error("blocked")));
+    expect(await setup(search).run()).toEqual({ saved: 0, notFound: [], failed: 3 });
+    expect(search).toHaveBeenCalledTimes(3);
   });
 });
