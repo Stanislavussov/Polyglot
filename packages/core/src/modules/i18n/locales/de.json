@@ -1609,5 +1609,8 @@
   "web.kids.repeat": "Noch einmal",
   "web.kids.next": "Weiter",
   "web.kids.won": "Ein neuer Sticker!",
-  "web.kids.card": "Karte {number}"
+  "web.kids.card": "Karte {number}",
+  "web.kids.music": "Musik",
+  "web.kids.more": "Noch eine Runde",
+  "web.kids.goodnight": "Genug für heute. Bis morgen!"
 }

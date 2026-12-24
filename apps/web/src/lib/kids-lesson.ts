@@ -5,11 +5,12 @@ import { type KidsKnowledge, toRepeat } from "./kids-memory";
  * `meet`: look and listen. `find`: tap what you hear. `build`: put the pictures of a sentence in, one after another.
  * `pairs`: turn cards over and find two alike; at the places in `words` the word is written instead of drawn.
  * `arrange`: put letters into a word, or words into a sentence.
+ * `reshow`: met on an earlier day, so not shown first; a miss says it was forgotten, and then it is shown again.
  * What to `find` is heard; for a child who reads it may be a written word, or a picture whose word is to be found.
  */
 export type KidsStep =
   | { type: "meet"; item: string }
-  | { type: "find"; item: string; options: string[]; cue?: "word" | "picture" }
+  | { type: "find"; item: string; options: string[]; cue?: "word" | "picture"; reshow?: true }
   | { type: "build"; sentence: KidsSentence; options: [string[], string[]] }
   | { type: "pairs"; cards: string[]; words?: number[] }
   | { type: "arrange"; clip: string; pictures: readonly string[]; pieces: string[]; tiles: string[] };
@@ -22,8 +23,17 @@ type Random = () => number;
 const CHOICES = 3;
 /** For something new or missed: one right, one wrong. */
 const EASY_CHOICES = 2;
+/** Old things in a lesson of new ones: at least three, more when more have waited, as far as the lesson stays short. */
 const OLD_ITEMS = 3;
-const REVIEW_ITEMS = 6;
+const MOST_OLD_ITEMS = 5;
+const LONGEST_LESSON = 14;
+/** Of the old things, how many open the lesson. */
+const WARM_UP = 2;
+const REVIEW_ITEMS = 8;
+/** With more than this waiting, something new would only push out what is half learned. */
+const BACKLOG = 5;
+/** Days without playing after which the first lesson brings nothing new. */
+const LONG_AWAY = 10;
 const PAIRS = 3;
 /** Other questions between a miss and the same thing asked again. */
 const RETRY_AFTER = 2;
@@ -32,8 +42,23 @@ const SPELLABLE = /^[a-z]{2,6}$/;
 const LESSON_SPELLINGS = 3;
 const REVIEW_SPELLINGS = 2;
 
-/** After the last lesson there is no end: what was learned goes on coming back. */
-export const lessonAt = (done: number): KidsLesson => KIDS_LESSONS[done] ?? { kind: "review" };
+/** Where a child stands: the next lesson of the course, the last day they played and the lessons finished on it. */
+export interface KidsPlace {
+  next: number;
+  lastDay: number | null;
+  today: number;
+}
+
+/**
+ * The first lesson of a day brings something new, or a child with much to repeat would never move on; the others do
+ * only when little is waiting. After the last lesson there is no end: what was learned goes on coming back.
+ */
+export function lessonOf({ next, lastDay, today }: KidsPlace, knowledge: KidsKnowledge, day: number): KidsLesson {
+  const waiting = toRepeat(knowledge, day).length;
+  const first = lastDay !== day || today === 0;
+  const longAway = lastDay !== null && day - lastDay >= LONG_AWAY && waiting > 0;
+  return KIDS_LESSONS[next] && (first ? !longAway : waiting <= BACKLOG) ? KIDS_LESSONS[next] : { kind: "review" };
+}
 export const stickerAt = (lesson: number): string => KIDS_STICKERS[lesson % KIDS_STICKERS.length] as string;
 
 function shuffled<T>(list: readonly T[], random: Random): T[] {
@@ -91,17 +116,33 @@ const written = (steps: readonly KidsStep[]): KidsStep[] =>
       : step,
   );
 
-/** What the lesson repeats. The best known comes last, so a lesson always ends with something the child can do. */
-function repeats(knowledge: KidsKnowledge, done: number, except: readonly string[], count: number): string[] {
-  return (
-    toRepeat(knowledge, done)
-      .filter((id) => !except.includes(id))
-      // Without another of its kind there is nothing to choose from.
-      .filter((id, _, all) => all.some((other) => other !== id && kidsItem(other).kind === kidsItem(id).kind))
-      .slice(0, count)
-      .sort((a, b) => (knowledge[a]?.good ?? 0) - (knowledge[b]?.good ?? 0))
-  );
+/** What the lesson repeats: what waits, filled up to `least`. The best known comes last, so a lesson ends in success. */
+function repeats(
+  knowledge: KidsKnowledge,
+  day: number,
+  except: readonly string[],
+  least: number,
+  most: number,
+  random: Random,
+): string[] {
+  const waiting = toRepeat(knowledge, day);
+  const rest = Object.keys(knowledge).filter((id) => !waiting.includes(id));
+  // Without another of its kind there is nothing to choose from.
+  const fits = (id: string, _: number, all: string[]) =>
+    all.some((other) => other !== id && kidsItem(other).kind === kidsItem(id).kind);
+  const able = [...waiting, ...shuffled(rest, random)].filter((id) => !except.includes(id)).filter(fits);
+  const count = Math.min(most, Math.max(least, able.filter((id) => waiting.includes(id)).length));
+  return able.slice(0, count).sort((a, b) => (knowledge[a]?.good ?? 0) - (knowledge[b]?.good ?? 0));
 }
+
+/** Something familiar first ("I know this one!"), then the new, and the best known at the very end. */
+function amongOld(fresh: KidsStep[], old: readonly KidsStep[]): KidsStep[] {
+  const last = old.length - 1;
+  const warm = Math.max(0, last - WARM_UP);
+  return [...old.slice(warm, last), ...fresh, ...old.slice(0, warm), ...old.slice(Math.max(0, last))];
+}
+
+const room = (fresh: readonly KidsStep[]): number => Math.min(MOST_OLD_ITEMS, LONGEST_LESSON - fresh.length);
 
 const findOld =
   (knowledge: KidsKnowledge, random: Random) =>
@@ -111,39 +152,50 @@ const findOld =
     options: choices(item, [Object.keys(knowledge)], knowledge[item]?.good ? CHOICES : EASY_CHOICES, random),
   });
 
-function itemSteps(items: readonly string[], knowledge: KidsKnowledge, done: number, random: Random): KidsStep[] {
+function itemSteps(items: readonly string[], knowledge: KidsKnowledge, day: number, random: Random): KidsStep[] {
+  const known = (item: string): boolean => item in knowledge;
   const find = (item: string, pool: readonly string[], count = CHOICES): KidsStep => ({
     type: "find",
     item,
     options: choices(item, [pool], count, random),
+    ...(known(item) ? { reshow: true } : {}),
   });
-  // A new thing is always shown before it is asked for, and the first questions have fewer pictures.
+  // A new thing is always shown before it is asked for, and the first questions have fewer pictures. What a lesson left
+  // halfway showed on another day is only asked for: a child who sees the same cat every time learns to be bored.
   const meeting = items.flatMap((item, index): KidsStep[] => [
-    { type: "meet", item },
+    ...(known(item) ? [] : [{ type: "meet", item } as const]),
     ...(index > 0 ? [find(item, items.slice(0, index), Math.min(index + 1, CHOICES))] : []),
   ]);
   const again = shuffledAgain(items, random).map((id) => find(id, items));
   // Letters look alike face down and up; pictures make a game.
   const play = items.length === PAIRS && kidsItem(items[0] as string).kind === "word" ? [pairs(items, random)] : [];
-  const old = repeats(knowledge, done, items, OLD_ITEMS).map(findOld(knowledge, random));
-  return [...meeting, ...again, ...play, ...old];
+  const fresh = [...meeting, ...again, ...play];
+  const old = repeats(knowledge, day, items, OLD_ITEMS, room(fresh), random);
+  return amongOld(fresh, old.map(findOld(knowledge, random)));
 }
 
-function readingSteps(items: readonly string[], knowledge: KidsKnowledge, done: number, random: Random): KidsStep[] {
+function readingSteps(items: readonly string[], knowledge: KidsKnowledge, day: number, random: Random): KidsStep[] {
   const read = shuffled(items, random).map(
-    (item): KidsStep => ({ type: "find", item, options: choices(item, [items], CHOICES, random), cue: "word" }),
+    (item): KidsStep => ({
+      type: "find",
+      item,
+      options: choices(item, [items], CHOICES, random),
+      cue: "word",
+      ...(item in knowledge ? { reshow: true } : {}),
+    }),
   );
-  return [
-    ...items.map((item): KidsStep => ({ type: "meet", item })),
+  const fresh = [
+    ...items.filter((item) => !(item in knowledge)).map((item): KidsStep => ({ type: "meet", item })),
     ...read,
     ...(items.length === PAIRS ? [wordPairs(items, random)] : []),
     ...spellings(shuffled(items, random), random).slice(0, LESSON_SPELLINGS),
-    ...written(repeats(knowledge, done, items, OLD_ITEMS).map(findOld(knowledge, random))),
   ];
+  const old = repeats(knowledge, day, items, OLD_ITEMS, room(fresh), random);
+  return amongOld(fresh, written(old.map(findOld(knowledge, random))));
 }
 
-function readingReview(knowledge: KidsKnowledge, done: number, random: Random): KidsStep[] {
-  return reviewSteps(knowledge, done, random).flatMap((step, at, all) => {
+function readingReview(knowledge: KidsKnowledge, day: number, random: Random): KidsStep[] {
+  return reviewSteps(knowledge, day, random).flatMap((step, at, all) => {
     if (step.type !== "pairs") return written(all).slice(at, at + 1);
     const others = Object.keys(knowledge).filter((id) => !step.cards.includes(id));
     const spelled = spellings(shuffled(others, random), random).slice(0, REVIEW_SPELLINGS);
@@ -151,15 +203,17 @@ function readingReview(knowledge: KidsKnowledge, done: number, random: Random): 
   });
 }
 
-function reviewSteps(knowledge: KidsKnowledge, done: number, random: Random): KidsStep[] {
-  const asked = repeats(knowledge, done, [], REVIEW_ITEMS);
+function reviewSteps(knowledge: KidsKnowledge, day: number, random: Random): KidsStep[] {
+  const asked = repeats(knowledge, day, [], REVIEW_ITEMS, REVIEW_ITEMS, random);
   const words = shuffled(
     Object.keys(knowledge).filter((id) => kidsItem(id).kind === "word"),
     random,
   );
-  const finds = asked.map(findOld(knowledge, random));
+  const game = words.length >= PAIRS ? [pairs(words, random)] : [];
+  // The pairs stand in the middle, not first: a lesson opens and ends with something the child can do.
+  const finds = amongOld([], asked.map(findOld(knowledge, random)));
   const middle = Math.ceil(finds.length / 2);
-  return [...finds.slice(0, middle), ...(words.length >= PAIRS ? [pairs(words, random)] : []), ...finds.slice(middle)];
+  return [...finds.slice(0, middle), ...game, ...finds.slice(middle)];
 }
 
 function sentenceSteps(sentences: readonly KidsSentence[], knowledge: KidsKnowledge, random: Random): KidsStep[] {
@@ -183,40 +237,44 @@ function sentenceSteps(sentences: readonly KidsSentence[], knowledge: KidsKnowle
   ];
 }
 
-/** The lesson that comes after `done` finished ones. */
+/** The steps of a lesson, dealt anew each time. */
 export function kidsSteps(
-  done: number,
+  lesson: KidsLesson,
   knowledge: KidsKnowledge,
+  day: number,
   random: Random = Math.random,
   level: KidsLevel = "little",
 ): KidsStep[] {
-  const lesson = lessonAt(done);
-  if (level === "reader") {
-    if (lesson.kind === "review") return readingReview(knowledge, done, random);
-    // Seen as pictures first, so the words to put in order already mean something.
-    if (lesson.kind === "sentences") {
-      const { sentences } = lesson;
-      const seen = sentenceSteps(sentences, knowledge, random).slice(sentences.length);
-      return [...seen, ...sentences.map((sentence) => wordOrder(sentence, random))];
-    }
+  const reads = level === "reader";
+  if (lesson.kind === "review") return (reads ? readingReview : reviewSteps)(knowledge, day, random);
+  if (lesson.kind === "items") {
+    if (!reads) return itemSteps(lesson.items, knowledge, day, random);
     if (kidsItem(lesson.items[0] as string).kind !== "letter")
-      return readingSteps(lesson.items, knowledge, done, random);
-    return written(itemSteps(lesson.items, knowledge, done, random));
+      return readingSteps(lesson.items, knowledge, day, random);
+    return written(itemSteps(lesson.items, knowledge, day, random));
   }
-  if (lesson.kind === "items") return itemSteps(lesson.items, knowledge, done, random);
-  if (lesson.kind === "sentences") return sentenceSteps(lesson.sentences, knowledge, random);
-  return reviewSteps(knowledge, done, random);
+  const { sentences } = lesson;
+  const built = sentenceSteps(sentences, knowledge, random);
+  // Seen as pictures first, so the words to put in order already mean something.
+  const fresh = reads
+    ? [...built.slice(sentences.length), ...sentences.map((sentence) => wordOrder(sentence, random))]
+    : built;
+  const inside = sentences.flatMap(({ slots }) => slots);
+  const old = repeats(knowledge, day, inside, OLD_ITEMS, room(fresh), random).map(findOld(knowledge, random));
+  return amongOld(fresh, reads ? written(old) : old);
 }
 
 /** A thing just missed is asked for once more a little later, with fewer pictures: the child leaves it having done it. */
 export function withRetry(steps: readonly KidsStep[], index: number, random: Random = Math.random): KidsStep[] {
   const now = steps[index];
   if (now?.type !== "find") return [...steps];
-  const retry: KidsStep = { ...now, options: choices(now.item, [now.options], EASY_CHOICES, random) };
+  const { reshow, ...question } = now;
+  const retry: KidsStep = { ...question, options: choices(now.item, [now.options], EASY_CHOICES, random) };
+  const back: KidsStep[] = reshow ? [{ type: "meet", item: now.item }, retry] : [retry];
   const same = (step: KidsStep | undefined) => step?.type === "find" && step.item === now.item;
   let at = index + 1 + RETRY_AFTER;
   while (at < steps.length && (same(steps[at - 1]) || same(steps[at]))) at += 1;
-  return [...steps.slice(0, at), retry, ...steps.slice(at)];
+  return [...steps.slice(0, at), ...back, ...steps.slice(at)];
 }
 
 /** The English of a step, clip by clip. A game of pairs has none: there is only its rule. */

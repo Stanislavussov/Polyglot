@@ -1609,5 +1609,8 @@
   "web.kids.repeat": "Repetir",
   "web.kids.next": "Siguiente",
   "web.kids.won": "¡Una pegatina nueva!",
-  "web.kids.card": "Carta {number}"
+  "web.kids.card": "Carta {number}",
+  "web.kids.music": "Música",
+  "web.kids.more": "Una más",
+  "web.kids.goodnight": "Por hoy es suficiente. ¡Hasta mañana!"
 }

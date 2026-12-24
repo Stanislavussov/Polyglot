@@ -1609,5 +1609,8 @@
   "web.kids.repeat": "Répéter",
   "web.kids.next": "Suivant",
   "web.kids.won": "Un nouvel autocollant !",
-  "web.kids.card": "Carte {number}"
+  "web.kids.card": "Carte {number}",
+  "web.kids.music": "Musique",
+  "web.kids.more": "Encore une",
+  "web.kids.goodnight": "C'est assez pour aujourd'hui. À demain !"
 }
