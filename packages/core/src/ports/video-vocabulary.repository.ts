@@ -8,6 +8,7 @@ export interface VideoProcess {
   videoId: string;
   videoUrl: string;
   title: string | null;
+  channel: string | null;
   durationSeconds: number | null;
   language: string;
   transcriptType: string | null;
@@ -37,6 +38,7 @@ export interface CreateVideoProcessInput {
   videoId: string;
   videoUrl: string;
   title?: string;
+  channel?: string;
   durationSeconds?: number;
   language: string;
   transcriptType?: string;
@@ -70,9 +72,9 @@ export interface VideoVocabularyRepository {
     userId: number,
     page?: number,
     pageSize?: number,
-    excludeFailed?: boolean,
+    hidden?: VideoProcess["status"][],
   ): Promise<VideoProcess[]>;
-  countProcessesByUser(userId: number, excludeFailed?: boolean): Promise<number>;
+  countProcessesByUser(userId: number, hidden?: VideoProcess["status"][]): Promise<number>;
   /** Completed videos this month, excluding the onboarding trial. */
   getMonthlyUsageCount(userId: number, yearMonth: string): Promise<number>;
   /** Completed videos since `since`, excluding the onboarding trial. */

@@ -1,6 +1,7 @@
 import type { Monster } from "@polyglot/core/learner-profile";
 import type { FeatureState, PaidFeatureId } from "@polyglot/core/paid-features";
 import type { RewardId } from "@polyglot/core/rewards";
+import type { GOAL_LEVELS } from "./learning-langs";
 
 export interface Me {
   id: number;
@@ -121,10 +122,14 @@ export interface Language {
   flag: string;
 }
 
+export type GoalLevel = (typeof GOAL_LEVELS)[number];
+
 export interface Settings {
   interfaceLang: string;
   nativeLang: string;
   learningLangs: string[];
+  /** Learning language → the level to reach. Absent in settings cached before levels came to the web. */
+  levels?: Record<string, GoalLevel>;
   interfaceLanguages: string[];
   languages: Language[];
   notifications: NotificationSettings;
@@ -233,7 +238,7 @@ export interface IssueReport {
   screenshot?: string;
 }
 
-export type SettingsPatch = Partial<Pick<Settings, "interfaceLang" | "nativeLang" | "learningLangs">>;
+export type SettingsPatch = Partial<Pick<Settings, "interfaceLang" | "nativeLang" | "learningLangs" | "levels">>;
 
 export interface DictionaryItem {
   id: number;
@@ -257,8 +262,14 @@ export interface Dictionary {
   count: number;
   /** Kept together with friends; only the list of dictionaries tells. */
   shared?: boolean;
-  /** Which team cover it has earned: 0, 5, 14 or 30 days. Comes with a dictionary's words. */
-  teamDays?: number;
+}
+
+/** Earned by the members of a shared dictionary together; every one of them sees the same. */
+export interface TeamCover {
+  /** The step reached: 5, 14 or 30. */
+  teamDays: number;
+  sharedId: number;
+  monsters: Monster[];
 }
 
 export interface DictionaryPerson extends LearnerProfile {
@@ -294,6 +305,7 @@ export interface DictionaryPage {
   items: DictionaryItem[];
   audio: AudioAccess;
   dictionary: Dictionary;
+  cover: TeamCover | null;
   total: number;
   page: number;
   pageSize: number;

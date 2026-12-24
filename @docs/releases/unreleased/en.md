@@ -232,7 +232,7 @@
 - Learn together: open “Friends” in the menu, add a friend by nickname or invite them with a link through Telegram or email.
 - Send a word to a friend from any word card, and answer theirs with any emoji. Each of you sees it in your own languages and can save it.
 - Tap a friend’s monster to see the dictionaries you share and how they are doing, if they choose to show it. You can show your own progress on the “Friends” page; nobody sees it until you do.
-- Keep a dictionary together with friends: open one of your dictionaries, press “Together with friends” and invite them. Everyone adds words, and each of you gets them in the languages you learn. You can now also review a single dictionary.
+- Keep a dictionary together with friends: open one of your dictionaries, press its name, choose “Together with friends” and invite them. Everyone adds words, and each of you gets them in the languages you learn. “Add words” in the same menu takes several words at once from your other dictionaries, and they stay there too. You can now also review a single dictionary.
 - In Review, the “How well did you remember it?” buttons now sit right under the word, so you can answer without scrolling.
 - “Feed the monster” now has a goal: fill the monster up to pass the level and earn up to three stars, then move on to a harder one. On a phone the game takes the whole screen, and the cross at the top brings you back.
 - Plan prices are now in euros — pay with any card, and your bank converts the amount for you.
@@ -273,3 +273,8 @@
 - A word's etymology now opens for words in your own language too, not only for the ones you are learning.
 - While your mentor is thinking, you now see a small, calm sign right where the answer will appear.
 - The site’s menu is easier to read: “My monster”, “Friends”, settings and your plan are now in plain sight, sorted into groups, and the arrow beside Learning opens every game and mode. When a friend sends you something new, the menu shows a mark.
+- “Word snake” is easier to get into: every game opens with three short words on simple boards, the letters bend diagonally less often, and whole sentences no longer turn up, only words and short phrases from your dictionary. Not enough of your own yet? Ready-made ones join in.
+- “Feed the monster” now draws on your whole dictionary: words you have not reviewed for a while turn up too, and every day brings different ones.
+- In “Feed the monster”, playing again brings new words every time, even with a small dictionary: the ones already played come back only after the rest.
+- Games now remember what you have played, on every device: “Word snake”, “Feed the monster” and “Explain it to the monster” open with new words each time instead of the same first ones.
+- “Run by the phrase” no longer repeats itself: phrases you have already met come back only after all the others.

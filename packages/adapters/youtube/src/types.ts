@@ -20,6 +20,7 @@ export interface TranscriptResult {
 export interface VideoMetadata {
   videoId: string;
   title: string;
+  channel: string;
   /** Duration in seconds (0 if unknown) */
   durationSeconds: number;
 }
@@ -30,4 +31,7 @@ export interface SearchedVideo {
   channel: string;
   /** Null when YouTube shows no length (a live stream, a premiere). */
   durationSeconds: number | null;
+  /** Null when the provider did not say. */
+  views: number | null;
+  channelAvatarUrl: string | null;
 }

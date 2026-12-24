@@ -18,6 +18,34 @@ describe("web settings", () => {
     expect(stored).toMatchObject({ interfaceLang: "de", nativeLang: "en", learningLangs: ["cs", "de"] });
   });
 
+  it("saves the level to reach, which the bot and the word of the day then read", async () => {
+    const web = await createWebHarness();
+    const telegramId = uniqueTelegramId();
+    const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "en", learningLangs: ["cs", "de"] });
+    const { cookie } = await web.login(telegramId);
+    expect((await web.call(cookie, "GET", "/api/settings")).body).toMatchObject({ levels: { de: "B1" } });
+
+    const res = await web.call(cookie, "PATCH", "/api/settings", { levels: { de: "C1" } });
+
+    expect(res).toMatchObject({ status: 200, body: { learningLangs: ["cs", "de"], levels: { de: "C1" } } });
+    expect(await web.bot.services.userRepository.getLanguageLevels(userId)).toContainEqual(
+      expect.objectContaining({ languageCode: "de", proficiencyLevel: "C1" }),
+    );
+  });
+
+  it("refuses an unknown level and a level for a language not learned", async () => {
+    const web = await createWebHarness();
+    const telegramId = uniqueTelegramId();
+    const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "en", learningLangs: ["cs"] });
+    const { cookie } = await web.login(telegramId);
+
+    for (const levels of [{ cs: "D9" }, { de: "C1" }]) {
+      expect((await web.call(cookie, "PATCH", "/api/settings", { levels })).status).toBe(400);
+    }
+    const stored = await web.bot.services.userRepository.getLanguageLevels(userId);
+    expect(stored.filter((level) => level.languageCode === "de")).toEqual([]);
+  });
+
   it("refuses a learning language equal to the native one", async () => {
     const web = await createWebHarness();
     const telegramId = uniqueTelegramId();

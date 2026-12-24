@@ -168,7 +168,10 @@ Behavioral invariants, not API surface — read source for signatures.
 
 - The server deals (`startWordSnake`: the learner's own words, due first, fitting their level, then starter
   words up to a full game); the browser plays, since a finger cannot wait for a request; each own word played comes back
-  as one review (`SNAKE_REVIEW_RATING`).
+  as one review (`SNAKE_REVIEW_RATING`). No sentences: a phrase has at most three words, since `inputType` calls up to six
+  a phrase. The first `WARM_UP_WORDS` boards are short single words with no diagonal step and no wrong tile.
+- All word games share one memory of played words, on the account (`playedBefore` reads `word_review_log`): new words
+  first, ready-made ones included, then played ones, the longest ago first. A due word is dealt whatever was played.
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
@@ -177,11 +180,12 @@ Behavioral invariants, not API surface — read source for signatures.
   language, or every one with `language: "all"`, with `pickSnakeItems` and its own `fits`, and lays two traps per word (in a mixed game the same word in another studied language
   first; never a synonym of the answer nor a sweet that reads like the order). The order is always in the native language,
   from another card of the entry or its `nativeMeaning`; a word with neither is not asked. A right pick of three grades only a due word (`FeedItem.due`); a miss always does.
+  Words not due are drawn at random from the dictionary.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
   description on the server with two AI calls side by side. The guesser never sees the word (a model that knows the answer
-  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, the corrected text, each mistake with its reason and a
-  dictionary definition. A description that says the word itself is refused before any AI call. The allowance is its own
+  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, at most two clear mistakes with a reason, a
+  dictionary definition and a verdict: a description that fits the word and is enough passes even when the guesser named another word. A description that says the word itself is refused before any AI call. The allowance is its own
   (`word_explain` setting, zero credits). The server grades a guessed word; a miss is no grade.
 
 - "Run by the phrase" needs no server: its 72 English phrases (`phrases.json`, prepared by a model, with their meaning in every
@@ -233,6 +237,8 @@ Behavioral invariants, not API surface — read source for signatures.
   as an entry of their own, in their languages, so reviews, search and the bot know nothing about sharing.
 - After a word is put into any dictionary call `syncSharedDictionary`; after one is taken out call `wordLeftDictionary`. Both
   do nothing for a dictionary that is not shared. The web and the bot use the same two.
+- A person's word is one entry however many of their dictionaries it is in: a dictionary only links to it. "Add words" on the
+  site (`addEntries`) adds links, so nothing is copied and the word keeps its place and its review progress.
 - A new one can be made from a friend's page in one step (`createSharedDictionary`): if the invitation fails, the dictionary goes too.
 - The admin is the member who joined first: when they leave, the next one takes over. Only the admin invites (friends),
   removes people, and takes a word out for everybody. A member removes a word only for themselves.
@@ -246,7 +252,8 @@ Behavioral invariants, not API surface — read source for signatures.
   forgiven. A word taken out the same day does not count, nor does a word that was in the dictionary before.
 - `rewards.ts` hands rewards out right after a word is published (`syncSharedDictionary` returns them): `LEARNER_REWARDS` to the
   learner, over all their shared dictionaries; `TEAM_REWARDS` to every member, by the member with the fewest days in that
-  dictionary, with a cover (`shared_dictionaries.team_days`). What is earned (`learner_rewards`) is never taken back, and
+  dictionary, with a cover over its words, and nowhere else (`shared_dictionaries.team_days`):
+  another place every day, the same for all members, more places with every step (`apps/web/src/lib/team-cover.ts`). What is earned (`learner_rewards`) is never taken back, and
   nobody is reminded or warned about their days: they invite, they do not press.
 - They stand on the Progress page, and on the friend's page for those who show their progress (`reward-list.ts`, shipped to
   the browser as `@polyglot/core/rewards`). They are not worn: dressed in them the monster was overloaded (owner, 2026-12-24).
@@ -279,7 +286,8 @@ Behavioral invariants, not API surface — read source for signatures.
   The lists in `levels/`, `meanings/` and `examples/` own the text; `admin:seed` writes it to `daily_words` on every deploy, corrections included.
   The app reads only the table.
 - The day changes at the learner's own midnight. Several studied languages take turns, one a day.
-- The level is the one the learner wants to reach (`user_learning_languages.proficiency_level` holds the goal, B1 when none is set).
+- The level is the one the learner wants to reach (`user_learning_languages.proficiency_level` holds the goal, B1 when none is set;
+  `goalLevelOf` reads it). The bot asks for it with the language; the web asks in onboarding and in Settings.
   A word they already saved, removed, got as a translation or asked to translate is skipped, whatever its article, case or accents.
 - `shown_daily_words` keeps what was shown each day: the word stays all day, even once saved (a new goal level changes it at once),
   and comes back after 30 days at the earliest. No such word left at the goal level: the next level up fills in.

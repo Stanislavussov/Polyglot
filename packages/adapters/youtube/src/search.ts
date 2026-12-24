@@ -35,6 +35,21 @@ export function parseDuration(label: string | null): number | null {
   return label.split(":").reduce((total, part) => total * 60 + Number.parseInt(part, 10), 0);
 }
 
+/** "1,234,567 views" → 1234567, whatever the language and its separators; null when there is no number. */
+export function parseViews(label: string | null): number | null {
+  const digits = label?.replace(/\D/g, "") ?? "";
+  return digits ? Number.parseInt(digits, 10) : null;
+}
+
+function avatarUrl(renderer: Json): string | null {
+  const path = ["channelThumbnailSupportedRenderers", "channelThumbnailWithLinkRenderer", "thumbnail"];
+  const image = path.reduce<unknown>((node, key) => (isObject(node) ? node[key] : undefined), renderer);
+  const first: unknown = isObject(image) && Array.isArray(image.thumbnails) ? image.thumbnails[0] : null;
+  const url = isObject(first) && typeof first.url === "string" ? first.url : null;
+  // YouTube sends some of these without the scheme.
+  return url?.startsWith("//") ? `https:${url}` : url;
+}
+
 function collectVideoRenderers(node: unknown, out: Json[]): void {
   if (Array.isArray(node)) {
     for (const item of node) collectVideoRenderers(item, out);
@@ -60,6 +75,8 @@ export function parseSearchResponse(body: unknown): SearchedVideo[] {
       title,
       channel: text(renderer.ownerText) ?? text(renderer.longBylineText) ?? "",
       durationSeconds: parseDuration(text(renderer.lengthText)),
+      views: parseViews(text(renderer.viewCountText)),
+      channelAvatarUrl: avatarUrl(renderer),
     });
   }
   return videos;

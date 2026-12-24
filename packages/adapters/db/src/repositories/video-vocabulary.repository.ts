@@ -1,6 +1,6 @@
-import { and, count, desc, eq, gte, lt, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, gte, lt, ne, notInArray, or } from "drizzle-orm";
 import { getDb } from "../connection.js";
-import { videoPhrases, videoProcesses, videoTranscriptCache } from "../schema.js";
+import { type VideoProcessStatus, videoPhrases, videoProcesses, videoTranscriptCache } from "../schema.js";
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -11,6 +11,7 @@ export interface CreateVideoProcessInput {
   videoId: string;
   videoUrl: string;
   title?: string;
+  channel?: string;
   durationSeconds?: number;
   language: string;
   transcriptType?: string;
@@ -45,6 +46,7 @@ export const videoVocabularyRepository = {
         videoId: input.videoId,
         videoUrl: input.videoUrl,
         title: input.title,
+        channel: input.channel,
         durationSeconds: input.durationSeconds,
         language: input.language,
         transcriptType: input.transcriptType,
@@ -107,12 +109,10 @@ export const videoVocabularyRepository = {
     return row ?? null;
   },
 
-  async findProcessesByUser(userId: number, page = 1, pageSize = 5, excludeFailed = false) {
+  async findProcessesByUser(userId: number, page = 1, pageSize = 5, hidden: VideoProcessStatus[] = []) {
     const db = getDb();
     const offset = (page - 1) * pageSize;
-    const condition = excludeFailed
-      ? and(eq(videoProcesses.userId, userId), ne(videoProcesses.status, "failed"))
-      : eq(videoProcesses.userId, userId);
+    const condition = and(eq(videoProcesses.userId, userId), notInArray(videoProcesses.status, hidden));
     const rows = await db
       .select()
       .from(videoProcesses)
@@ -123,11 +123,9 @@ export const videoVocabularyRepository = {
     return rows;
   },
 
-  async countProcessesByUser(userId: number, excludeFailed = false) {
+  async countProcessesByUser(userId: number, hidden: VideoProcessStatus[] = []) {
     const db = getDb();
-    const condition = excludeFailed
-      ? and(eq(videoProcesses.userId, userId), ne(videoProcesses.status, "failed"))
-      : eq(videoProcesses.userId, userId);
+    const condition = and(eq(videoProcesses.userId, userId), notInArray(videoProcesses.status, hidden));
     const [row] = await db.select({ count: count() }).from(videoProcesses).where(condition);
     return row?.count ?? 0;
   },

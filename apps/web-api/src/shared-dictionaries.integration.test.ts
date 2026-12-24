@@ -169,6 +169,37 @@ describe("shared dictionaries", () => {
     expect(await deck("")).toHaveLength(3);
   });
 
+  it("takes several words from the learner's other dictionaries as links, and gives them to every member", async () => {
+    const { ann, bob, cyril, annsId, join } = await kitchen();
+    const cyrilsId = await join(cyril);
+    const knife = await ann.save("nůž", "нож");
+    const plate = await ann.save("talíř", "тарелка");
+    await ann.save("strom", "дерево");
+    const homeId = await ann.createDictionary("Home");
+    await ann.put(knife, homeId);
+    const offered = async (from = "") =>
+      originals((await ann.call<Listed>("GET", `/api/dictionary?notIn=${annsId}&sort=alpha${from}`)).body.items);
+    // Without a source, every word of hers that Kitchen lacks.
+    expect(await offered()).toEqual(["nůž", "strom", "talíř"]);
+    expect(await offered(`&dictionary=${homeId}`)).toEqual(["nůž"]);
+
+    const add = (person: Person, to: number, entryIds: number[]) =>
+      person.call("POST", `/api/dictionaries/${to}/entries`, { entryIds });
+    const bobs = await bob.save("okno", "окно");
+    // Somebody else's word is left out, and a word sent twice counts once.
+    expect((await add(ann, annsId, [knife, plate, bobs])).body).toEqual({ added: 2, full: false });
+    expect((await add(ann, annsId, [knife])).body).toEqual({ added: 0, full: false });
+    expect(originals(await ann.words(annsId))).toEqual(["hrnec", "nůž", "talíř"]);
+    // The very same entry, still in the dictionary it came from.
+    expect((await ann.words(homeId)).map((word) => word.id)).toEqual([knife]);
+    expect((await ann.words(annsId)).map((word) => word.id)).toContain(knife);
+    expect(await offered()).toEqual(["strom"]);
+    await vi.waitFor(async () => expect(originals(await cyril.words(cyrilsId))).toEqual(["hrnec", "nůž", "talíř"]));
+
+    expect((await add(bob, annsId, [bobs])).status).toBe(404);
+    expect((await add(ann, annsId, [])).status).toBe(400);
+  });
+
   it("lets a member remove a word for themselves and the admin for everybody, and nobody loses it", async () => {
     const { ann, bob, cyril, annsId, join } = await kitchen();
     const cyrilsId = await join(cyril);
@@ -327,9 +358,13 @@ describe("rewards for words day after day", () => {
     await daysBefore(bob, bobsId, 4);
     await ann.put(await ann.save("nůž", "нож"), annsId);
     const cover = async (person: Person, dictionaryId: number) =>
-      (await person.call<{ dictionary: { teamDays: number } }>("GET", `/api/dictionary?dictionary=${dictionaryId}`))
-        .body.dictionary.teamDays;
-    expect(await cover(ann, annsId)).toBe(0);
+      (
+        await person.call<{ cover: { teamDays: number; sharedId: number; monsters: object[] } | null }>(
+          "GET",
+          `/api/dictionary?dictionary=${dictionaryId}`,
+        )
+      ).body.cover;
+    expect(await cover(ann, annsId)).toBeNull();
 
     const stamp = () => web.services.friendNews.stampOf(ann.userId);
     const before = stamp();
@@ -338,8 +373,10 @@ describe("rewards for words day after day", () => {
     expect((await rewardsOf(bob)).earned.sort()).toEqual(["fox", "team_squad"]);
     // Ann's open page hears of it though she did nothing.
     expect(stamp()).not.toBe(before);
-    expect(await cover(ann, annsId)).toBe(5);
-    expect(await cover(bob, bobsId)).toBe(5);
+    const earned = await cover(ann, annsId);
+    expect(earned).toMatchObject({ teamDays: 5, monsters: [{}, {}] });
+    // The same place of the day for both.
+    expect(await cover(bob, bobsId)).toEqual(earned);
   });
 
   it("counts a word added in the bot, and the bot says what it earned", async () => {

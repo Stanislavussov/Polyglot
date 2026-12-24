@@ -171,6 +171,8 @@ export interface DictionaryFilters {
   difficulty?: VocabDifficulty;
   /** due = a language is due now; new = never reviewed; learned = every language past the mature interval. */
   review?: "due" | "new" | "learned";
+  /** Only words that this dictionary does not have yet. */
+  notInDictionaryId?: number;
 }
 
 /** Optional filters/ordering for the paginated dictionary browse list. */

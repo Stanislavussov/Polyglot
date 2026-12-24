@@ -30,6 +30,8 @@ import { learnerSettings, meterCredits } from "./learn-shared.js";
 
 const PAGE_SIZE = 5;
 const PHRASES_PER_PAGE = 10;
+/** Never started or did not work out: nothing to open, so "My videos" leaves them out. */
+const UNLISTED: VideoProcess["status"][] = ["pending", "failed"];
 /** A run older than this never finished (a restart mid-extraction); expiring it refunds the slot. */
 const STALE_PROCESS_MINUTES = 10;
 
@@ -64,7 +66,9 @@ const pageQuery = z.object({ page: z.coerce.number().int().min(1).default(1) });
 function processView(process: VideoProcess) {
   return {
     id: process.id,
+    videoId: process.videoId,
     title: process.title,
+    channel: process.channel,
     url: process.videoUrl,
     durationSeconds: process.durationSeconds,
     language: process.language,
@@ -83,11 +87,9 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
   app.get("/api/videos", async (request) => {
     const user = request.learner;
     const { page } = pageQuery.parse(request.query);
-    // A failed run is noise to a learner; admins keep seeing it, as in the bot.
-    const excludeFailed = user.audienceGroup !== "admin";
     const [processes, total, { settings }] = await Promise.all([
-      services.videoVocabularyRepository.findProcessesByUser(user.id, page, PAGE_SIZE, excludeFailed),
-      services.videoVocabularyRepository.countProcessesByUser(user.id, excludeFailed),
+      services.videoVocabularyRepository.findProcessesByUser(user.id, page, PAGE_SIZE, UNLISTED),
+      services.videoVocabularyRepository.countProcessesByUser(user.id, UNLISTED),
       learnerSettings(services, user),
     ]);
     return {
@@ -100,6 +102,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
         title: s.title,
         channel: s.channel,
         url: s.url,
+        videoId: extractVideoId(s.url),
         flag: services.languageCache.getLangFlag(s.lang),
       })),
       // Per learning language, in the learner's order; a language with no creators is left out.
@@ -147,7 +150,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
     await services.videoVocabularyRepository.expireStaleProcesses(STALE_PROCESS_MINUTES);
     const existing = await services.videoVocabularyRepository.findProcessByUserAndVideo(user.id, videoId);
     if (existing?.status === "completed") return { status: "existing", video: processView(existing) };
-    if (existing?.status === "processing" || existing?.status === "pending") {
+    if (existing?.status === "processing") {
       return reply.status(409).send({ code: "already_processing" });
     }
 
@@ -157,7 +160,17 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
       return reply.status(429).send({ code: "video_limit" });
     }
 
-    let metadata: { title: string; durationSeconds: number };
+    // Left before confirming, and in no list to go on from: picking it again asks the same question.
+    if (existing?.status === "pending") {
+      return {
+        status: "confirm",
+        video: processView(existing),
+        remaining: allowance.remaining,
+        limit: allowance.limit,
+      };
+    }
+
+    let metadata: { title: string; channel: string; durationSeconds: number };
     try {
       metadata = await fetchMetadata(videoId);
     } catch {
@@ -171,6 +184,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
       videoId,
       videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
       title: metadata.title,
+      channel: metadata.channel,
       durationSeconds: metadata.durationSeconds,
       // A best guess the transcript refines.
       language: settings?.learningLangs?.[0] ?? settings?.nativeLang ?? "en",
@@ -229,6 +243,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
       video: processView(process),
       page,
       totalPages: Math.max(1, Math.ceil(total / PHRASES_PER_PAGE)),
+      totalPhrases: total,
       phrases: phrases.map((p) => ({
         id: p.id,
         phrase: p.phrase,

@@ -1,0 +1,1 @@
+ALTER TABLE "video_processes" ADD COLUMN "channel" text;

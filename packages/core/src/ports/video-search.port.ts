@@ -5,6 +5,9 @@ export interface FoundVideo {
   channel: string;
   /** Null when the provider did not say (a live stream, a premiere). */
   durationSeconds: number | null;
+  /** Null when the provider did not say. */
+  views: number | null;
+  channelAvatarUrl: string | null;
 }
 
 /** Search a video provider for captioned videos spoken in `lang`. */

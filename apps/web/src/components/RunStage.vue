@@ -86,9 +86,9 @@ const props = defineProps<{
   hintLang: string;
   sound: RunSound;
   soundOn: boolean;
-  pace: Pick<RunEngineOptions, "calm" | "teach" | "trainTips" | "start">;
+  pace: Pick<RunEngineOptions, "calm" | "teach" | "trainTips" | "start" | "met">;
 }>();
-const emit = defineEmits<{ started: []; leave: []; end: [result: RunResult]; failed: []; trainTip: []; sound: [on: boolean] }>();
+const emit = defineEmits<{ started: []; leave: []; end: [result: RunResult]; failed: []; trainTip: []; met: [phraseId: string]; sound: [on: boolean] }>();
 
 /** Shorter than this a finger's travel is a tap. */
 const SWIPE = 16;
@@ -216,6 +216,7 @@ async function begin(): Promise<void> {
       if (next.note === "trainAgain" && hud.value?.note !== "trainAgain") emit("trainTip");
       hud.value = next;
     },
+    onMet: (phraseId) => emit("met", phraseId),
     onEnd: (result) => emit("end", result),
   });
   // Left while the game was loading.

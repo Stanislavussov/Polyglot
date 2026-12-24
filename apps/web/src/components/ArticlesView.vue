@@ -43,24 +43,13 @@
     </p>
     <p v-else-if="gaveUp" class="card text-sm" role="status">{{ t("web.learn.stillWorking") }}</p>
 
-    <article v-if="open" class="card space-y-3" aria-live="polite">
-      <h2 class="text-xl font-semibold">
+    <section v-if="open" class="space-y-4" aria-live="polite">
+      <h2 class="text-2xl font-semibold [overflow-wrap:anywhere]">
         <a :href="open.article.url" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ open.article.title }}</a>
       </h2>
-      <p v-if="open.phrases.length === 0" class="text-base">{{ t("web.learn.articles.noPhrases") }}</p>
-      <ul class="space-y-2">
-        <li v-for="phrase in open.phrases" :key="phrase.id" class="flex items-start justify-between gap-3 rounded-2xl bg-surface-muted px-4 py-3">
-          <div class="min-w-0 space-y-1">
-            <p class="text-base font-semibold">
-              {{ phrase.emoji }} {{ phrase.phrase }}
-              <span v-if="phrase.nativeTranslation" class="font-normal">— {{ phrase.nativeTranslation }}</span>
-            </p>
-            <p v-if="phrase.context" class="text-sm italic text-ink-muted">{{ phrase.context }}</p>
-          </div>
-          <button type="button" class="btn-secondary shrink-0" :disabled="phrase.saved" @click="savePhrase(phrase)">
-            {{ phrase.saved ? t("web.common.saved") : t("web.common.save") }}
-          </button>
-        </li>
+      <p v-if="open.phrases.length === 0" class="card text-base">{{ t("web.learn.articles.noPhrases") }}</p>
+      <ul v-else ref="phrasesBlock" class="scroll-mt-20 space-y-3 md:scroll-mt-6">
+        <PhraseCard v-for="phrase in open.phrases" :key="phrase.id" :phrase="phrase" :lang="open.article.language" @save="savePhrase(phrase)" />
       </ul>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" class="btn-secondary" :disabled="open.phrases.every((p) => p.saved)" @click="saveAll">
@@ -76,9 +65,9 @@
           </button>
         </template>
       </div>
-    </article>
+    </section>
 
-    <section class="space-y-2">
+    <section ref="mineBlock" class="scroll-mt-20 space-y-2 md:scroll-mt-6">
       <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.learn.articles.mine") }}</h2>
       <p v-if="listing && listing.articles.length === 0" class="text-base">{{ t("web.learn.articles.none") }}</p>
       <ul v-if="listing" class="space-y-1">
@@ -113,9 +102,11 @@ import { onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
 import { practiceStep } from "../lib/practice-log";
-import { type Article, type ArticlePhrase, learnApi } from "../lib/learn-api";
+import { type Article, type ExtractedPhrase, learnApi } from "../lib/learn-api";
 import { pollLoop } from "../lib/poll-loop";
+import { scrollToBlock } from "../lib/scroll-to-block";
 import LimitNotice from "./LimitNotice.vue";
+import PhraseCard from "./PhraseCard.vue";
 
 const POLL_MS = 3000;
 // About ten minutes: past that the job is stuck or slow, and the page stops asking until the next visit.
@@ -133,6 +124,8 @@ const open = ref<Opened | null>(null);
 const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
 const errorKey = ref<string | null>(null);
 const gaveUp = ref(false);
+const mineBlock = ref<HTMLElement | null>(null);
+const phrasesBlock = ref<HTMLElement | null>(null);
 
 const ERRORS: Record<string, string> = {
   already_processing: "web.learn.articles.busy",
@@ -163,9 +156,12 @@ async function refresh(page = listing.value?.page ?? 1): Promise<void> {
 }
 
 async function showPage(page: number): Promise<void> {
-  await refresh(page).catch(() => {
+  try {
+    await refresh(page);
+    await scrollToBlock(() => mineBlock.value);
+  } catch {
     errorKey.value = "web.common.error";
-  });
+  }
 }
 
 function resume(article: Article): void {
@@ -255,14 +251,16 @@ function watchProcessing(): void {
 async function openArticle(id: number, page: number): Promise<void> {
   clearNotices();
   try {
+    const turned = open.value?.article.id === id;
     open.value = await learnApi.article(id, page);
+    if (turned) void scrollToBlock(() => phrasesBlock.value);
     if (page === 1 && open.value.article.status === "completed") practiceStep("articles", "finished");
   } catch (err) {
     showError(err);
   }
 }
 
-async function savePhrase(phrase: ArticlePhrase): Promise<void> {
+async function savePhrase(phrase: ExtractedPhrase): Promise<void> {
   try {
     await learnApi.saveArticlePhrase(phrase.id);
     phrase.saved = true;

@@ -4,6 +4,7 @@
  */
 import {
   type CardFrontFields,
+  CEFR_LEVELS,
   DEFAULT_NOTIFICATION_BATCH_SIZE,
   formatNotificationTime,
   isCardFrontField,
@@ -167,9 +168,6 @@ export async function handleSetLearningCallback(ctx: BotContext): Promise<void> 
   await ctx.answerCallbackQuery();
 }
 
-/** CEFR proficiency levels offered when adding a learning language. */
-const PROFICIENCY_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
-
 /** Build multi-select keyboard for learning languages */
 function buildLearningKeyboard(
   ctx: BotContext,
@@ -191,7 +189,7 @@ function buildLearningKeyboard(
 /** Build the CEFR level picker shown after a new learning language is chosen. */
 function buildLevelKeyboard(code: string, lang: SupportedLang): InlineKeyboard {
   const kb = new InlineKeyboard();
-  for (const level of PROFICIENCY_LEVELS) {
+  for (const level of CEFR_LEVELS) {
     kb.text(level, `set:learn:lvl:${code}:${level}`).row();
   }
   kb.text(`⬅️ ${t("back", lang)}`, "set:learning").row();

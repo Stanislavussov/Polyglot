@@ -34,6 +34,7 @@ export function fixtures(long, ui = "en") {
     interfaceLang: ui,
     nativeLang: "ru",
     learningLangs: long ? ["de", "en", "cs", "kk"] : ["de", "en"],
+    levels: { de: "B2", en: "A2", cs: "B1", kk: "C2" },
     interfaceLanguages: ["en", "ru", "de", "cs", "kk"],
     languages,
     notifications: {
@@ -115,7 +116,7 @@ export function fixtures(long, ui = "en") {
   });
   const dictionaries = [
     { id: 1, name: "Main", icon: "📘", isDefault: true, count: 128 },
-    { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345, ...(process.env.REWARDS && { shared: true, teamDays: Number(process.env.REWARDS) }) },
+    { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345, ...(process.env.REWARDS && { shared: true }) },
   ];
   const plans = [
     { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: [], extensionDaily: 30, current: false, buyable: false },
@@ -141,7 +142,7 @@ export function fixtures(long, ui = "en") {
     rewardDays: 7,
     milestone: { target: 100, remaining: 37 },
   };
-  const video = { id: 1, title: long ? W.sentence : "Morning routine", url: W.url, durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
+  const video = { id: 1, videoId: "dQw4w9WgXcQ", channel: long ? "Easy Languages Channel Official" : "Easy German", title: long ? W.sentence : "Morning routine", url: W.url, durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
   const article = { id: 1, title: long ? W.sentence : "Short news", url: W.url, siteName: long ? "Frankfurter Allgemeine Zeitung Online Edition" : "FAZ", language: "de", wordCount: 1234, truncated: long, status: "completed", createdAt: "2026-12-01T10:00:00Z" };
   const phrase = (i) => ({ id: i, phrase: i % 2 ? W.word : "gut", nativeTranslation: W.tr, emoji: "🙂", type: "noun", level: "B2", context: W.sentence, timestampSeconds: 61 * i, saved: i === 2 });
 
@@ -211,6 +212,7 @@ export function fixtures(long, ui = "en") {
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["fox", "owl", "team_squad"] },
     "POST /rewards/seen": null,
+    "POST /dictionaries/2/entries": ({ entryIds }) => ({ added: entryIds.length, full: false }),
     "GET /dictionaries/2/people": {
       team: { days: 6 },
       admin: true,
@@ -234,6 +236,7 @@ export function fixtures(long, ui = "en") {
     "POST /promo/check": { status: "open", features: long ? ["etymology", "clarification", "pronunciation", "voiceInput", "mentor"] : ["etymology"], days: 60 },
     "POST /promo/activate": { status: "granted", features: ["etymology"], expiresAt: "2027-02-21T00:00:00Z" },
     "GET /settings": settings,
+    "PATCH /settings": (patch) => ({ ...settings, ...patch, levels: { ...settings.levels, ...patch.levels } }),
     "GET /extensions/sections": {
       sections: [
         { id: "translation", mode: "auto" },
@@ -266,7 +269,7 @@ export function fixtures(long, ui = "en") {
       upgradeUrl: "https://t.me/bot",
     },
     "GET /dictionaries": { items: dictionaries },
-    "GET /dictionary": { items: [1, 2, 3, 4, 5, 6].map(item), audio: "ok", dictionary: dictionaries[process.env.SHARED ? 1 : 0], total: long ? 12345 : 6, page: 1, pageSize: 20 },
+    "GET /dictionary": { items: [1, 2, 3, 4, 5, 6].map(item), audio: "ok", dictionary: dictionaries[process.env.SHARED ? 1 : 0], cover: process.env.REWARDS ? { teamDays: Number(process.env.REWARDS), sharedId: Number(process.env.COVER ?? 1), monsters: ["pear", "ghost", "round", "cube"].slice(0, long ? 4 : 3).map((body) => ({ ...BUILT_MONSTER, body })) } : null, total: long ? 12345 : 6, page: 1, pageSize: 20 },
     "GET /dictionary/1": entry,
     "GET /loader/translate": { emoji: ["🤔"], stages: [["Thinking…"]] },
     "POST /translate": card,
@@ -355,9 +358,8 @@ export function fixtures(long, ui = "en") {
     "POST /games/explain/descriptions": ({ description }) => ({
       status: description.includes("Dach") ? "guessed" : "missed",
       guesses: description.includes("Dach") ? [long ? W.word : "Haus"] : long ? [W.word, W.tr2, W.word] : ["Hotel", "Zelt"],
-      corrected: long ? W.sentence : description.includes("Dach") ? null : "Man wohnt dort.",
       mistakes: long
-        ? [1, 2, 3].map(() => ({ fragment: description.split(" ")[0], correction: W.word, explanation: W.sentence }))
+        ? [1, 2].map(() => ({ fragment: description.split(" ")[0], correction: W.word, explanation: W.sentence }))
         : description.includes("Dach")
           ? []
           : [{ fragment: "wohnen", correction: "wohnt", explanation: "After “man” the verb stands in the singular." }],
@@ -379,13 +381,14 @@ export function fixtures(long, ui = "en") {
       items: [1, 2, 3].map((i) => ({ id: i, word: i % 2 ? W.word : "Zug", nativeTranslation: W.tr, emoji: "🚆", type: "noun", level: "A2", exampleTarget: W.sentence, exampleNative: W.tr, note: long ? W.sentence : null, saved: i === 2, entryId: i === 2 ? 5 : null })),
     },
     "GET /videos": {
-      videos: [video, { ...video, id: 2, status: "processing", title: null }],
+      videos: [video, { ...video, id: 2, status: "processing", title: null, channel: null }],
       page: 1,
       totalPages: 2,
-      suggestions: [{ lang: "de", index: 0, title: long ? W.sentence : "Easy German", channel: long ? "Easy Languages Channel Official" : "Easy German", flag: "🇩🇪" }],
+      suggestions: [{ lang: "de", index: 0, title: long ? W.sentence : "Easy German", channel: long ? "Easy Languages Channel Official" : "Easy German", videoId: "dQw4w9WgXcQ", flag: "🇩🇪" }],
       creators: [{ lang: "de", groups: [{ group: "talk", creators: [{ id: "a", name: long ? "Very Long Creator Name Channel" : "Easy German" }] }] }],
     },
-    "GET /videos/1": { video, page: 1, totalPages: 3, phrases: [1, 2, 3].map(phrase) },
+    "GET /videos/search": { videos: [1, 2].map((i) => ({ videoId: `dQw4w9WgXc${i}`, title: video.title, channel: video.channel, durationSeconds: 3723, views: i === 1 ? 1234567 : null, channelAvatarUrl: "https://yt3.ggpht.com/audit", url: W.url })) },
+    "GET /videos/1": { video, page: 1, totalPages: 3, totalPhrases: 23, phrases: [1, 2, 3].map(phrase) },
     "GET /articles": { articles: [article, { ...article, id: 2, status: "failed" }], page: 1, totalPages: 1 },
     "GET /articles/1": { article, page: 1, totalPages: 1, phrases: [1, 2, 3].map(phrase) },
     "POST /expressions": { expression: { expression: long ? W.sentence : "Daumen drücken", translation: W.tr, meaning: W.sentence, sourceKind: "idiom", sourceTitle: null, example: W.sentence, lang: "de" } },

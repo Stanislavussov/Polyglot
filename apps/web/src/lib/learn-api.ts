@@ -71,7 +71,9 @@ export type PickOutcome = ({ status: "generated" } & PickedSet) | { status: "emp
 
 export interface Video {
   id: number;
+  videoId: string;
   title: string | null;
+  channel: string | null;
   url: string;
   durationSeconds: number | null;
   language: string;
@@ -85,6 +87,7 @@ export interface VideoSuggestion {
   title: string;
   channel: string;
   url: string;
+  videoId: string | null;
   flag: string | null;
 }
 
@@ -100,10 +103,13 @@ export interface FoundVideo {
   title: string;
   channel: string;
   durationSeconds: number | null;
+  views: number | null;
+  channelAvatarUrl: string | null;
   url: string;
 }
 
-export interface VideoPhrase {
+/** A phrase found in a video or an article. */
+export interface ExtractedPhrase {
   id: number;
   phrase: string;
   nativeTranslation: string | null;
@@ -111,8 +117,11 @@ export interface VideoPhrase {
   type: string | null;
   level: string | null;
   context: string | null;
-  timestampSeconds: number | null;
   saved: boolean;
+}
+
+export interface VideoPhrase extends ExtractedPhrase {
+  timestampSeconds: number | null;
 }
 
 export type VideoSubmit =
@@ -129,17 +138,6 @@ export interface Article {
   truncated: boolean;
   status: "pending" | "processing" | "completed" | "failed";
   createdAt: string;
-}
-
-export interface ArticlePhrase {
-  id: number;
-  phrase: string;
-  nativeTranslation: string | null;
-  emoji: string | null;
-  type: string | null;
-  level: string | null;
-  context: string | null;
-  saved: boolean;
 }
 
 export type ArticleSubmit =
@@ -194,7 +192,7 @@ export const learnApi = {
   confirmVideo: (id: number) => request<{ status: "processing" }>("POST", `/videos/${id}/confirm`),
   cancelVideo: (id: number) => request<void>("POST", `/videos/${id}/cancel`),
   video: (id: number, page: number) =>
-    request<{ video: Video; page: number; totalPages: number; phrases: VideoPhrase[] }>(
+    request<{ video: Video; page: number; totalPages: number; totalPhrases: number; phrases: VideoPhrase[] }>(
       "GET",
       `/videos/${id}?page=${page}`,
     ),
@@ -206,7 +204,7 @@ export const learnApi = {
   confirmArticle: (id: number) => request<{ status: "processing" }>("POST", `/articles/${id}/confirm`),
   cancelArticle: (id: number) => request<void>("POST", `/articles/${id}/cancel`),
   article: (id: number, page: number) =>
-    request<{ article: Article; page: number; totalPages: number; phrases: ArticlePhrase[] }>(
+    request<{ article: Article; page: number; totalPages: number; phrases: ExtractedPhrase[] }>(
       "GET",
       `/articles/${id}?page=${page}`,
     ),

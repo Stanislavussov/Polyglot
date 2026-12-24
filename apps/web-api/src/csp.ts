@@ -7,7 +7,8 @@ export function contentSecurityPolicy(scriptHashes: string[]): string {
     // unlike 'unsafe-eval' it opens nothing for JavaScript.
     ["script-src 'self' 'wasm-unsafe-eval' https://telegram.org", ...scriptHashes].join(" "),
     "frame-src https://oauth.telegram.org",
-    "img-src 'self' data: https://t.me https://*.telegram.org",
+    // YouTube's two image hosts: a video's preview and its channel's picture.
+    "img-src 'self' data: https://t.me https://*.telegram.org https://i.ytimg.com https://yt3.ggpht.com https://yt3.googleusercontent.com",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     // Telegram's widget fetches the login from oauth.telegram.org once its popup closes. A first-time

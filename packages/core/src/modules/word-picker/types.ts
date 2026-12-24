@@ -5,9 +5,11 @@
  * AI-generated batch of items for one learner, language and angle.
  */
 
+import type { CefrLevel } from "../../shared/cefr.js";
+
 export type PickedItemType = "word" | "phrase" | "idiom" | "collocation";
 
-export type CefrLevel = "A1" | "A2" | "B1" | "B2" | "C1" | "C2";
+export type { CefrLevel };
 
 /** One item the model picked for an angle. */
 export interface PickedItem {

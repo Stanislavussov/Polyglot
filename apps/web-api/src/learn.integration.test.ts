@@ -377,9 +377,11 @@ describe("web videos", () => {
 
   it("gives Free one curated starter video, extracts it after a billed confirm, and saves a phrase", async () => {
     const { web, cookie, userId, billed } = await arrange();
-    vi.mocked(fetchMetadata).mockResolvedValue({ title: "Starter", durationSeconds: 60 } as Awaited<
-      ReturnType<typeof fetchMetadata>
-    >);
+    vi.mocked(fetchMetadata).mockResolvedValue({
+      title: "Starter",
+      channel: "Easy Czech",
+      durationSeconds: 60,
+    } as Awaited<ReturnType<typeof fetchMetadata>>);
     vi.mocked(fetchTranscript).mockResolvedValue({
       text: "nice phrase",
       segments: [{ text: "nice phrase", offset: 6, duration: 4 }],
@@ -400,6 +402,7 @@ describe("web videos", () => {
     expect(await billed("[video]")).toBe(1);
     const done = await waitForStatus(web, cookie, video.id, "completed");
     expect(done.phrases.map((p) => p.phrase)).toEqual(["nice phrase"]);
+    expect(done).toMatchObject({ video: { channel: "Easy Czech", videoId: expect.any(String) }, totalPhrases: 1 });
 
     expect(await web.call(cookie, "POST", `/api/videos/phrases/${done.phrases[0]!.id}/save`)).toEqual({
       status: 200,
@@ -422,19 +425,44 @@ describe("web videos", () => {
 
     const fitting = uniqueVideoId();
     vi.mocked(searchVideos).mockResolvedValue([
-      { videoId: uniqueVideoId(), title: "Too short", channel: "@c", durationSeconds: 600 },
-      { videoId: fitting, title: "Rozhovor", channel: "@c", durationSeconds: 3600 },
+      {
+        videoId: uniqueVideoId(),
+        title: "Too short",
+        channel: "@c",
+        durationSeconds: 600,
+        views: 10,
+        channelAvatarUrl: null,
+      },
+      { videoId: fitting, title: "Rozhovor", channel: "@c", durationSeconds: 3600, views: 10, channelAvatarUrl: null },
     ]);
     const res = await web.call(cookie, "GET", `/api/videos/search?lang=cs&creator=${creator.id}`);
     expect(searchVideos).toHaveBeenCalledWith(creator.name, "cs");
     const found = (res.body as { videos: { videoId: string; url: string }[] }).videos;
     expect(found.map((video) => video.videoId)).toEqual([fitting]);
 
-    vi.mocked(fetchMetadata).mockResolvedValue({ title: "Rozhovor", durationSeconds: 3600 } as Awaited<
+    vi.mocked(fetchMetadata).mockResolvedValue({ title: "Rozhovor", channel: "@c", durationSeconds: 3600 } as Awaited<
       ReturnType<typeof fetchMetadata>
     >);
     const submitted = await web.call(cookie, "POST", "/api/videos", { url: found[0]!.url });
     expect((submitted.body as { status: string }).status).toBe("confirm");
+  });
+
+  it("lists neither a video waiting for a yes nor a cancelled one, and picking a waiting one asks again", async () => {
+    const { web, cookie } = await arrange("plus");
+    vi.mocked(fetchMetadata).mockResolvedValue({ title: "Rozhovor", channel: "@c", durationSeconds: 3600 } as Awaited<
+      ReturnType<typeof fetchMetadata>
+    >);
+    const url = `https://youtu.be/${uniqueVideoId()}`;
+    const submit = async () =>
+      (await web.call(cookie, "POST", "/api/videos", { url })).body as { status: string; video: { id: number } };
+    const listed = async () => (await web.call(cookie, "GET", "/api/videos")).body;
+
+    const first = await submit();
+    expect(await listed()).toMatchObject({ videos: [], totalPages: 1 });
+    expect(await submit()).toMatchObject({ status: "confirm", video: { id: first.video.id } });
+
+    await web.call(cookie, "POST", `/api/videos/${first.video.id}/cancel`);
+    expect(await listed()).toMatchObject({ videos: [], totalPages: 1 });
   });
 
   it("answers 502 when the search provider fails, and 400 for an unknown creator", async () => {

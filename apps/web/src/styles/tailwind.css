@@ -118,6 +118,11 @@
     @apply btn bg-secondary text-secondary-fg;
   }
 
+  /* Confirms taking something away. The soft pair, as .btn-icon-danger: white on --color-danger is unreadable in the dark theme. */
+  .btn-danger {
+    @apply btn bg-danger-soft text-danger;
+  }
+
   /* A sign-in provider button: 40px pill, logo left, label centred; a long label wraps and the pill grows instead of overflowing. */
   .provider-btn {
     @apply relative flex min-h-10 w-full items-center justify-center rounded-full border border-provider-line bg-provider px-12 py-2 text-center text-sm leading-tight font-medium text-provider-fg transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100;
@@ -143,8 +148,14 @@
     @apply state-layer relative inline-flex size-9 shrink-0 items-center justify-center rounded-[1.125rem] bg-secondary text-secondary-fg active:rounded-lg disabled:cursor-not-allowed disabled:opacity-60;
   }
 
+  /* Takes something away: red at rest, so it never reads as one more neutral action. */
+  .btn-icon-danger {
+    @apply btn-icon bg-danger-soft text-danger;
+  }
+
   /* The circle must fit the headword's 36px line; the invisible ring keeps the 44px tap target. */
-  .btn-icon::after {
+  .btn-icon::after,
+  .btn-icon-danger::after {
     @apply absolute -inset-1 rounded-full content-[''];
   }
 

@@ -54,15 +54,14 @@
               <p v-if="!busy && !answer" class="flex flex-wrap items-center gap-x-2 text-base">{{ t("web.explain.answerIn") }} <LangBadge class="!text-base" :code="game.languageCode" /></p>
             </div>
             <template v-if="checked">
-              <p v-if="!checked.corrected" class="flex items-center gap-2 text-base"><Check class="size-4 shrink-0" aria-hidden="true" />{{ t("web.explain.correct") }}</p>
+              <p v-if="checked.mistakes.length === 0" class="flex items-center gap-2 text-base"><Check class="size-4 shrink-0" aria-hidden="true" />{{ t("web.explain.correct") }}</p>
               <dl class="space-y-3">
-                <div v-if="checked.corrected">
+                <div v-if="checked.mistakes.length > 0">
                   <dt class="text-sm text-ink-muted">{{ t("web.explain.better") }}</dt>
-                  <dd :lang="game.languageCode" class="break-words text-base font-medium">{{ checked.corrected }}</dd>
-                  <dd v-if="checked.mistakes.length > 0">
-                    <ul class="mt-2 space-y-2 text-sm">
+                  <dd>
+                    <ul class="mt-1 space-y-2 text-base">
                       <li v-for="(mistake, i) in checked.mistakes" :key="i" class="break-words">
-                        <span :lang="game.languageCode"><s>{{ mistake.fragment }}</s> → <b>{{ mistake.correction }}</b></span><br />{{ mistake.explanation }}
+                        <span :lang="game.languageCode"><s>{{ mistake.fragment }}</s> → <b>{{ mistake.correction }}</b></span><br /><span class="text-sm">{{ mistake.explanation }}</span>
                       </li>
                     </ul>
                   </dd>

@@ -670,8 +670,15 @@
     {
       "idx": 95,
       "version": "7",
-      "when": 1798149201087,
-      "tag": "0095_supreme_lady_vermin",
+      "when": 1798148602317,
+      "tag": "0095_silent_joystick",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1798151542067,
+      "tag": "0096_sticky_starhawk",
       "breakpoints": true
     }
   ]
