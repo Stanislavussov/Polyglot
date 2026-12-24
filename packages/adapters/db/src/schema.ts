@@ -177,6 +177,15 @@ export const identities = pgTable(
   ],
 );
 
+/** Sign-ins to the site confirmed in the bot, kept for the minutes until the waiting page collects them. */
+export const webLoginApprovals = pgTable("web_login_approvals", {
+  challenge: varchar("challenge", { length: 43 }).primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id, { onDelete: "cascade" })
+    .notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
 // ─────────────────────────────────────────────
 // User language settings (1-to-1 with users)
 // ─────────────────────────────────────────────

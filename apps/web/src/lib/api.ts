@@ -220,6 +220,8 @@ export const api = {
   saveLookupSections: (sections: LookupSections["sections"]) =>
     request<LookupSections>("PUT", "/extensions/sections", { sections }),
   devLogin: () => request<Me>("POST", "/auth/dev"),
+  /** `me` is null until the learner confirms in the bot. */
+  claimBotSignIn: (secret: string) => request<{ me: Me | null }>("POST", "/auth/telegram/claim", { secret }),
   loginWithTelegram: (user: TelegramLoginUser) => request<Me>("POST", "/auth/telegram", user),
   logout: () => request<void>("POST", "/auth/logout"),
   saveProfile: (profile: LearnerProfile) => request<LearnerProfile>("PATCH", "/profile", profile),

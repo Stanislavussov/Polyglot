@@ -31,6 +31,7 @@ const PUBLIC_PATHS = new Set([
   "/livez",
   "/api/auth/config",
   "/api/auth/telegram",
+  "/api/auth/telegram/claim",
   "/api/auth/google",
   "/api/auth/dev",
   "/api/auth/logout",

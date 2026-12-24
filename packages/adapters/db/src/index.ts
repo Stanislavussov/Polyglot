@@ -192,6 +192,7 @@ export type {
   VocabularyDictionaryWithCount,
 } from "./repositories/vocabulary-dictionary.repository.js";
 export { vocabularyDictionaryRepository } from "./repositories/vocabulary-dictionary.repository.js";
+export { webLoginRepository } from "./repositories/web-login.repository.js";
 export { wordContextRepository } from "./repositories/word-context.repository.js";
 export { wordOfDayRepository } from "./repositories/word-of-day.repository.js";
 export { wordPackRepository } from "./repositories/word-pack.repository.js";

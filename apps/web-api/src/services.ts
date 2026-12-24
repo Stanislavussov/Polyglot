@@ -26,6 +26,7 @@ export type WebServices = Pick<
   ServiceContainer,
   | "userRepository"
   | "identityRepository"
+  | "webLoginRepository"
   | "vocabularyRepository"
   | "vocabularyDictionaryRepository"
   | "sharedDictionaryRepository"
