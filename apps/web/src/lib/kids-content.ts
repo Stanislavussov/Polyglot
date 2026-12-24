@@ -221,20 +221,16 @@ export const KIDS_TUNES = ["bounce", "jungle", "disco", "space"] as const;
 export type KidsTune = (typeof KIDS_TUNES)[number];
 /** Drawn by `scripts/kids-music.ts` to repeat after exactly this long. */
 export const KIDS_TUNE_SECONDS: Record<KidsTune, number> = { bounce: 34, jungle: 38, disco: 32, space: 42 };
-/** The monster's own lines, the same few every time: a child soon says them along. */
-const MONSTER_LINES: Record<string, string> = {
+/** The monster's shouts of joy, English for everyone: the tone says it all. The rest it says is in `kids-lines`. */
+const MONSTER_SHOUTS: Record<string, string> = {
   yum: "Yum, yum, yum!",
   "woo-hoo": "Woo-hoo!",
   "high-five": "High five!",
   "yes-yes": "Yes, yes, yes!",
   super: "Wow! Super!",
-  oops: "Oopsie! Try again!",
-  "lets-play": "Hello, hello! Let's play!",
-  "you-did-it": "Hooray! You did it!",
-  "find-pairs": "Peekaboo! Find two the same!",
 };
 
-/** Every recording the mode needs: `public/kids/audio/<id>.mp3` says `text`. */
+/** The English recordings: `public/kids/audio/<id>.mp3` says `text`. */
 export function kidsClips(): { id: string; text: string; monster?: true }[] {
   return [
     ...[...ITEMS.values()].map(({ id, text }) => ({ id, text })),
@@ -242,7 +238,7 @@ export function kidsClips(): { id: string; text: string; monster?: true }[] {
       id,
       text,
     })),
-    ...Object.entries(MONSTER_LINES).map(([id, text]) => ({ id, text, monster: true as const })),
+    ...Object.entries(MONSTER_SHOUTS).map(([id, text]) => ({ id, text, monster: true as const })),
   ];
 }
 

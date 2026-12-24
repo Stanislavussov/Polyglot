@@ -1,6 +1,5 @@
 import { isSupported, logger, type SupportedLang, t } from "@polyglot/core";
 import { readSignInStartPayload } from "@polyglot/core/login-link";
-import { InlineKeyboard } from "grammy";
 import { installMainKeyboard } from "../middlewares/main-keyboard.js";
 import { getRequestSettings } from "../middlewares/request-settings.js";
 import { startOnboarding } from "../onboarding/onboarding-handlers.js";
@@ -19,17 +18,6 @@ const START_PAYLOAD_PLAN = "plan";
 const START_PAYLOAD_PROMO = "promo_";
 
 /**
- * Telegram signs the person's id into the button's address, so whoever taps it signs in as
- * themselves; nothing secret travels in the deep link that brought them here.
- */
-async function sendWebLogin(ctx: BotContext, userId: number, loginUrl: string): Promise<void> {
-  const lang = resolveChatLang(ctx, await getRequestSettings(ctx, userId));
-  await ctx.reply(t("webLoginPrompt", lang), {
-    reply_markup: new InlineKeyboard().login(t("webLoginButton", lang), loginUrl),
-  });
-}
-
-/**
  * /start command handler.
  *
  * - If user is not onboarded → render the onboarding screen they are up to
@@ -45,13 +33,14 @@ export async function startCommand(ctx: BotContext): Promise<void> {
 
   // Ahead of onboarding: a new learner who chose the website finishes it there.
   const payload = typeof ctx.match === "string" ? ctx.match : "";
-  const challenge = readSignInStartPayload(payload);
-  if (challenge) {
-    await askWebLogin(ctx, challenge);
+  const signIn = readSignInStartPayload(payload);
+  if (signIn) {
+    await askWebLogin(ctx, signIn.challenge, signIn.from);
     return;
   }
-  if (ctx.webAppOrigin && START_PAYLOAD_OLD_LOGIN.test(payload)) {
-    await sendWebLogin(ctx, user.id, `${ctx.webAppOrigin}/login/`);
+  // A button to the site would sign in the browser, not the app or the page the person came from.
+  if (START_PAYLOAD_OLD_LOGIN.test(payload)) {
+    await ctx.reply(t("webLoginOldPage", resolveChatLang(ctx, await getRequestSettings(ctx, user.id))));
     return;
   }
 

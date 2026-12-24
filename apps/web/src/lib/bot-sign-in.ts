@@ -1,5 +1,6 @@
 import { loginChallenge, loginCode, newLoginSecret, signInStartPayload } from "@polyglot/core/login-link";
 import { ApiError } from "./api";
+import { isStandalone } from "./push";
 import type { Me } from "./types";
 
 const STORE_KEY = "polyglot.botSignIn";
@@ -11,15 +12,24 @@ export interface BotSignIn {
   /** Stays in this browser: whoever holds it collects the sign-in. */
   secret: string;
   code: string;
+  /** The first press: from an installed app on a phone it goes straight to Telegram. */
   href: string;
+  /** The bot's web address, which works without Telegram installed too. */
+  webHref: string;
   botUrl: string;
 }
 
 async function botSignIn(secret: string, botUrl: string): Promise<BotSignIn> {
   const challenge = await loginChallenge(secret);
   const url = new URL(botUrl);
-  url.searchParams.set("start", signInStartPayload(challenge));
-  return { secret, code: loginCode(challenge), href: url.href, botUrl };
+  const installed = isStandalone();
+  const start = signInStartPayload(challenge, installed ? "app" : "page");
+  url.searchParams.set("start", start);
+  // A web address leaves an installed app through a browser, and Telegram's "back" then leads to that browser.
+  // On a computer Telegram may live in a browser tab only, so there the web address stays.
+  const direct = installed && navigator.maxTouchPoints > 0;
+  const href = direct ? `tg://resolve?domain=${url.pathname.slice(1)}&start=${start}` : url.href;
+  return { secret, code: loginCode(challenge), href, webHref: url.href, botUrl };
 }
 
 export const newBotSignIn = (botUrl: string): Promise<BotSignIn> => botSignIn(newLoginSecret(), botUrl);

@@ -12,7 +12,7 @@
           <button v-if="devLogin" type="button" class="btn-primary w-full" @click="enter(() => api.devLogin())">
             Dev login
           </button>
-          <BotSignInWait v-else-if="waiting" :href="waiting.href" :code="waiting.code" @cancel="stopWaiting" />
+          <BotSignInWait v-else-if="waiting" :href="waiting.webHref" :code="waiting.code" @cancel="stopWaiting" />
           <SignInButtons
             v-else-if="config"
             :bot-id="config.botId"

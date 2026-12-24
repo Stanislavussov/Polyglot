@@ -4,7 +4,9 @@
  * trades the secret for a session: the sign-in ends in the window it began in, whichever browser,
  * installed app or Telegram window that is, and whoever sees the link alone cannot use it.
  */
-const SIGN_IN_PREFIX = "signin_";
+/** Where the sign-in began, so the bot can say where to go back to. */
+export type SignInFrom = "page" | "app";
+const PREFIX: Record<SignInFrom, string> = { page: "signin_", app: "signapp_" };
 /** SHA-256 in base64url. */
 const CHALLENGE = /^[A-Za-z0-9_-]{43}$/;
 const CODE_DIGITS = 4;
@@ -28,11 +30,13 @@ export function loginCode(challenge: string): string {
   return String(sum).padStart(CODE_DIGITS, "0");
 }
 
-export const signInStartPayload = (challenge: string): string => SIGN_IN_PREFIX + challenge;
+export const signInStartPayload = (challenge: string, from: SignInFrom): string => PREFIX[from] + challenge;
 
 /** null = not a sign-in link. */
-export function readSignInStartPayload(payload: string): string | null {
-  if (!payload.startsWith(SIGN_IN_PREFIX)) return null;
-  const challenge = payload.slice(SIGN_IN_PREFIX.length);
-  return CHALLENGE.test(challenge) ? challenge : null;
+export function readSignInStartPayload(payload: string): { challenge: string; from: SignInFrom } | null {
+  for (const from of ["page", "app"] as const) {
+    const challenge = payload.slice(PREFIX[from].length);
+    if (payload.startsWith(PREFIX[from]) && CHALLENGE.test(challenge)) return { challenge, from };
+  }
+  return null;
 }

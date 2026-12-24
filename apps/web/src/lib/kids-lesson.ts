@@ -277,9 +277,9 @@ export function withRetry(steps: readonly KidsStep[], index: number, random: Ran
   return [...steps.slice(0, at), ...back, ...steps.slice(at)];
 }
 
-/** What the monster says at a step, clip by clip. */
+/** The English of a step, clip by clip. A game of pairs has none: there is only its rule. */
 export function stepClips(step: KidsStep): string[] {
-  if (step.type === "pairs") return ["find-pairs"];
+  if (step.type === "pairs") return [];
   if (step.type === "build") return [step.sentence.id];
   if (step.type === "arrange") return [step.clip];
   const { example } = kidsItem(step.item);

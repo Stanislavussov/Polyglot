@@ -14,6 +14,11 @@
         </div>
       </div>
       <p v-if="age" class="text-base">{{ t(ABOUT[age]) }}</p>
+      <div v-if="level" class="space-y-2">
+        <label for="kids-voice" class="block text-base font-medium">{{ t("web.kids.voice") }}</label>
+        <AppSelect id="kids-voice" :model-value="voiceLang" :options="voices" @update:model-value="pickVoice" />
+        <p class="text-sm text-ink-muted">{{ t("web.kids.voiceNote") }}</p>
+      </div>
       <SceneTime v-if="level" />
       <label v-if="level" class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
         <span class="min-w-0 text-base">{{ t("web.kids.music") }}</span>
@@ -68,19 +73,22 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { t } from "../lib/i18n";
+import { lang, t } from "../lib/i18n";
 import { KIDS_STICKERS } from "../lib/kids-content";
 import type { KidsLevel } from "../lib/kids-lesson";
+import { KIDS_VOICE_LANGS, type KidsVoiceLang } from "../lib/kids-lines";
 import { musicOn, refreshMusic, setMusic } from "../lib/kids-music";
-import { KIDS_AGES, type KidsAge, loadKidsAge, saveKidsAge } from "../lib/kids-store";
+import { KIDS_AGES, type KidsAge, loadKidsAge, loadKidsVoiceLang, saveKidsAge, saveKidsVoiceLang } from "../lib/kids-store";
+import { languageName } from "../lib/settings-store";
 import { useKidsGame } from "../lib/use-kids-game";
+import AppSelect from "./AppSelect.vue";
 import BackLink from "./BackLink.vue";
 import FeedMonster from "./FeedMonster.vue";
 import KidsStage from "./KidsStage.vue";
 import SceneTime from "./SceneTime.vue";
 import ToggleChip from "./ToggleChip.vue";
 
-const { asking, busy, cardHint, cheers, choose, done, hint, hush, index, leave, matched, misfit, mood, next, open, options, phase, placed, prize, put, repeat, resume, sleepy, slot, start, step, steps, sticker, tap, tileHint, tried, turn, wrong } = useKidsGame();
+const { asking, busy, cardHint, cheers, choose, done, hint, hush, index, leave, matched, misfit, mood, next, open, options, phase, placed, prize, put, repeat, resume, sleepy, slot, speak, start, step, steps, sticker, tap, tileHint, tried, turn, wrong } = useKidsGame();
 
 const LEVELS: Record<KidsAge, KidsLevel | null> = { "4–6": "little", "7–9": "reader", "10+": null };
 const ABOUT = { "4–6": "web.kids.little", "7–9": "web.kids.reader", "10+": "web.kids.older" } as const;
@@ -95,6 +103,16 @@ function pick(option: KidsAge): void {
 }
 
 refreshMusic();
+
+const voiceLang = ref(loadKidsVoiceLang(navigator.language, lang.value));
+speak(voiceLang.value);
+const voices = computed(() => KIDS_VOICE_LANGS.map((code) => ({ value: code, label: languageName(code), lang: code })));
+
+function pickVoice(code: KidsVoiceLang): void {
+  voiceLang.value = code;
+  saveKidsVoiceLang(code);
+  speak(code);
+}
 
 const play = ref<HTMLElement | null>(null);
 const stickers = computed(() => KIDS_STICKERS.slice(0, done.value));

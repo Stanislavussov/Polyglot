@@ -11,6 +11,7 @@ import {
   stickerAt,
   withRetry,
 } from "./kids-lesson";
+import { KIDS_LINES, type KidsLine, type KidsVoiceLang, lineClip } from "./kids-lines";
 import { dayOf, remember } from "./kids-memory";
 import { createKidsMusic, type KidsMusic, musicOn, tuneOf } from "./kids-music";
 import { type KidsProgress, loadKids, saveKids } from "./kids-store";
@@ -36,6 +37,10 @@ const LESSONS_A_DAY = 3;
  */
 export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMusic = createKidsMusic()) {
   let level: KidsLevel = "little";
+  let home: KidsVoiceLang = "en";
+  const line = (name: KidsLine): string => lineClip(home, name);
+  /** Kinds of step whose rule was told on this visit. */
+  const explained = new Set<KidsStep["type"]>();
   const phase = ref<"idle" | "loading" | "failed" | "lesson" | "won">("idle");
   const progress = shallowRef<KidsProgress>(loadKids());
   const done = computed(() => progress.value.done);
@@ -181,12 +186,27 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     }, REMIND_MS);
   }
 
+  /** The first time a kind of step comes, and once more for a child who is stuck: told every time, it would drown the English. */
+  function needsRule(now: KidsStep): boolean {
+    const known = explained.has(now.type);
+    explained.add(now.type);
+    return !known || now.type === "pairs" || troubles.value === HINT_AFTER;
+  }
+
   /** Whether the question was heard to its end, with nothing else begun meanwhile. */
   async function ask(): Promise<boolean> {
     clearTimeout(reminder);
     scene += 1;
     const mine = scene;
     asking.value = true;
+    const now = step.value;
+    if (now && needsRule(now)) {
+      await say([line(now.type)]);
+      if (scene !== mine) return false;
+      // A breath between the two languages, so the English word stands alone.
+      await breathe();
+      if (scene !== mine) return false;
+    }
     await say(question());
     if (scene !== mine) return false;
     asking.value = false;
@@ -249,7 +269,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     band();
     restSoon();
     voice.cheer(KIDS_SOUNDS.at(-1) as string);
-    await say(["you-did-it"]);
+    await say([line("you-did-it")]);
     if (!sleepy.value || scene !== mine) return;
     await breathe();
     if (scene === mine) voice.cheer(KIDS_GOODNIGHT);
@@ -282,7 +302,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
       wrong.value = option;
       mood.value = "yuck";
       haptic("tick");
-      await say([option, "oops"]);
+      await say([option, line("oops")]);
       if (scene !== mine) return;
       wrong.value = null;
       mood.value = "open";
@@ -334,7 +354,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
       mood.value = "yuck";
       haptic("tick");
       if (word && troubles.value >= HINT_AFTER) note(word, false);
-      await say(["oops"]);
+      await say([line("oops")]);
       if (scene !== mine) return;
       misfit.value = null;
       mood.value = "open";
@@ -388,7 +408,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
       haptic("success");
     }
     const full = matched.value.length === now.cards.length;
-    await (same ? rejoice([card], matched.value.length / 2) : voice.say([card]));
+    await (same ? rejoice([card], matched.value.length / 2) : say([card]));
     if (scene !== mine) return;
     if (full) {
       await breathe();
@@ -434,8 +454,9 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     phase.value = "loading";
     const dealt = deal();
     try {
-      const said = [...lessonClips(dealt.steps), ...KIDS_PRAISE, ...KIDS_SOUNDS, KIDS_GOODNIGHT];
-      await voice.load([...said, "oops", "lets-play", "you-did-it"]);
+      const lines = (Object.keys(KIDS_LINES[home]) as KidsLine[]).map(line);
+      const noises = [...KIDS_PRAISE, ...KIDS_SOUNDS, KIDS_GOODNIGHT];
+      await voice.load([...lessonClips(dealt.steps), ...noises, ...lines]);
     } catch {
       if (scene === mine) phase.value = "failed";
       return;
@@ -450,7 +471,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     phase.value = "lesson";
     if (!dealt.resumed) practiceStep("kids", "started");
     band();
-    await say(["lets-play"]);
+    await say([line("lets-play")]);
     if (scene === mine) await show(dealt.index);
   }
 
@@ -474,6 +495,14 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     level = next;
     progress.value = loadKids(level);
     phase.value = "idle";
+  }
+
+  /** The language the monster explains in. Before a lesson, never during one. */
+  function speak(lang: KidsVoiceLang): void {
+    if (lang === home || (phase.value !== "idle" && phase.value !== "failed")) return;
+    home = lang;
+    // Told once in a language the child may not know, the rules were not told.
+    explained.clear();
   }
 
   /** Back from another app: a step cut short is asked again from its beginning. */
@@ -513,6 +542,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     resume,
     sleepy,
     slot,
+    speak,
     start,
     step,
     steps,
