@@ -15,24 +15,6 @@ import { isSupported, type SupportedLang } from "@polyglot/core";
 import type { BotContext } from "../types.js";
 import { ONBOARDING_STEPS, type OnboardingStep } from "./onboarding-steps.js";
 
-/** CEFR levels offered on the inline level row, in display order. */
-export const PROFICIENCY_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
-
-export type ProficiencyLevel = (typeof PROFICIENCY_LEVELS)[number];
-
-/**
- * What "🤷 I don't know" persists. Deliberately the same value as the
- * `user_learning_languages.proficiency_level` column default, so a shrugged
- * answer is indistinguishable downstream from an explicit B1 — most people do
- * not know their CEFR level, and a dead end there is worse than a slightly
- * wrong level.
- */
-export const DEFAULT_PROFICIENCY_LEVEL: ProficiencyLevel = "B1";
-
-export function isProficiencyLevel(value: string): value is ProficiencyLevel {
-  return (PROFICIENCY_LEVELS as readonly string[]).includes(value);
-}
-
 export interface OnboardingState {
   userId: number;
   /**

@@ -47,6 +47,7 @@
 
     <!-- Everything else is one line each: found by its name, opened in a sheet, so the page stays short and still. -->
     <div v-if="settings" class="card mt-6 divide-y divide-line !py-2">
+      <GoalLevelSettings />
       <NotificationSettings />
       <TemplateEditor />
       <ThemeSettings />
@@ -73,6 +74,7 @@ import { t } from "../lib/i18n";
 import { reportOpen } from "../lib/report-form";
 import { languageName, saveSettings, settings } from "../lib/settings-store";
 import ExtensionConnections from "./ExtensionConnections.vue";
+import GoalLevelSettings from "./GoalLevelSettings.vue";
 import InstallApp from "./InstallApp.vue";
 import NotificationSettings from "./NotificationSettings.vue";
 import SettingsRow from "./SettingsRow.vue";
