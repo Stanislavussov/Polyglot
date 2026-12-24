@@ -236,11 +236,13 @@ The translate card ends with a quiet "Customize" text button that opens the card
 same `TemplateChoices` as in Settings). A part turned off leaves the card at once; one the card was made without needs
 a new translation, and the sheet says so before offering it.
 
-## Row actions (`ActionMenu`)
+## Row actions (`ActionRow`, `ActionMenu`)
 
-A row in a list shows one button ("Open", tonal, bottom-right under a right-handed thumb) and a "⋯" beside it:
-`ActionMenu`, fed a `BarAction[]` in priority order, the destructive action last. A toast confirms what gives no
-other sign (Copy).
+A word in the dictionary list shows its actions in one line (owner, 2026-12-24: not behind a "⋯" while they fit):
+`ActionRow` draws a `BarAction[]` as `.btn-icon`s on the left, "Open" (`.btn-card`) stands bottom-right under a
+right-handed thumb. Remove comes first, the furthest from Open. An action with `children` opens a menu. The line
+never wraps: what does not fit its measured width folds under a "⋯" at its end, the rarest first. Where there is no room for icons (a person's row), `ActionMenu` folds the same `BarAction[]` under
+a "⋯", the destructive action last. A toast confirms what gives no other sign (Copy).
 
 ## Settings list (`SettingsRow`)
 
