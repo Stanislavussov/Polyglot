@@ -4,13 +4,16 @@
 
     <aside class="app-sidebar hidden shrink-0 flex-col overflow-hidden bg-sidebar md:flex md:h-screen" aria-hidden="true">
       <div class="flex h-16 items-center gap-2.5 whitespace-nowrap px-5 font-display text-xl font-extrabold tracking-tight text-sidebar-fg"><BrandMark class="size-8" /> Polyglot Monster</div>
-      <div class="space-y-1 px-3 py-4">
-        <div v-for="width in navWidths" :key="width" class="flex h-12 items-center gap-3 px-3">
-          <div class="skeleton-dark size-5 rounded-md" />
-          <div class="sb-label skeleton-dark h-3 rounded" :style="{ width }" />
+      <!-- NavList's three groups, line for line. -->
+      <div class="flex min-h-0 flex-1 flex-col overflow-hidden px-3 py-4">
+        <div v-for="(widths, index) in navWidths" :key="index" :class="['space-y-1', NAV_GROUP[index]]">
+          <div v-for="width in widths" :key="width" class="flex h-12 items-center gap-3 px-3">
+            <div class="skeleton-dark size-5 rounded-md" />
+            <div class="sb-label skeleton-dark h-3 rounded" :style="{ width }" />
+          </div>
         </div>
       </div>
-      <div class="mt-auto flex items-center gap-3 p-3">
+      <div class="flex items-center gap-3 p-3">
         <div class="skeleton-dark size-10 rounded-full" />
         <div class="sb-label flex-1 space-y-1.5">
           <div class="skeleton-dark h-3 w-24 rounded" />
@@ -108,7 +111,8 @@ onMounted(() => {
   }
 });
 
-const navWidths = ["60%", "72%", "52%", "58%", "66%"];
+const navWidths = [["60%", "72%", "52%", "58%"], ["48%", "66%"], ["62%", "40%"]];
+const NAV_GROUP = ["", "my-3 border-t border-line pt-3", "mt-auto border-t border-line pt-3"];
 </script>
 
 <style scoped>

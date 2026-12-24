@@ -24,7 +24,7 @@
         </SidebarTip>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"><NavList :page="page" :collapsed="collapsed" @navigate="navigate" /></div>
-      <UserMenu :active="page === 'settings' || page === 'plan' || page === 'monster' || page === 'friends' || page === 'friend' || page === 'words'" :collapsed="collapsed" @navigate="navigate" />
+      <UserMenu :active="page === 'monster' || page === 'extension'" :collapsed="collapsed" @navigate="navigate" />
       <div
         class="group absolute inset-y-0 -right-1.5 z-20 w-3 cursor-col-resize"
         role="separator"
@@ -45,11 +45,12 @@
       <button
         v-if="!onboarding"
         type="button"
-        class="ml-auto grid size-11 place-items-center rounded-full hover:bg-sidebar-hover"
-        :aria-label="t('web.nav.openMenu')"
+        class="relative ml-auto grid size-11 place-items-center rounded-full hover:bg-sidebar-hover"
+        :aria-label="friendNews ? `${t('web.nav.openMenu')}. ${t('web.friends.news', { n: friendNews })}` : t('web.nav.openMenu')"
         @click="drawerOpen = true"
       >
         <Menu class="size-6" aria-hidden="true" />
+        <NewsDot v-if="friendNews" class="right-2 top-2" />
       </button>
     </header>
 
@@ -70,9 +71,9 @@
               <X class="size-5" aria-hidden="true" />
             </DialogClose>
           </div>
-          <!-- The dock already holds the everyday pages: the drawer adds only what it lacks, account pages included. -->
-          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" phone @navigate="navigate" /></div>
-          <UserMenu :active="page === 'settings' || page === 'plan' || page === 'monster' || page === 'friends' || page === 'friend' || page === 'words'" @navigate="navigate" />
+          <!-- The dock's pages too: new learners looked for them here (owner, 2026-12-24). -->
+          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" @plans="drawerOpen = false" /></div>
+          <UserMenu :active="page === 'monster' || page === 'extension'" @navigate="navigate" />
         </DialogContent>
       </DialogPortal>
     </DialogRoot>
@@ -138,7 +139,8 @@ import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, Di
 import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
-import { loadMe, me } from "../lib/me-store";
+import { friendNews, refreshFriendNews } from "../lib/friend-news";
+import { loadMe } from "../lib/me-store";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { navigationStep } from "../lib/navigation";
@@ -189,6 +191,7 @@ import MistakesView from "./MistakesView.vue";
 import TalkView from "./TalkView.vue";
 import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
+import NewsDot from "./NewsDot.vue";
 import MobileDock from "./MobileDock.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
@@ -470,6 +473,16 @@ watch([ready, page], ([isReady, current]) => {
   if (isReady && mode) practiceStep(mode, "opened");
 });
 
+// No timer asks for news: that would keep the database awake. Opening another page or coming back to the app does.
+// Not on a friend's words, which marks them seen: an answer from before that would light the dot again.
+function checkFriendNews(): void {
+  if (ready.value && !onboarding.value && page.value !== "words") void refreshFriendNews();
+}
+watch(page, checkFriendNews);
+function onVisible(): void {
+  if (document.visibilityState === "visible") checkFriendNews();
+}
+
 // Fetched only off the Progress tab: that tab announces a fresh gift itself, and the claim is consumed by whichever
 // request makes it, so it is shown on whatever page made it. A failure leaves the strip out.
 let giftRequested = false;
@@ -508,6 +521,7 @@ onMounted(() => {
   window.addEventListener("touchend", onTouchEnd, { passive: true });
   window.addEventListener("popstate", onPopState);
   window.addEventListener("online", flushOutbox);
+  document.addEventListener("visibilitychange", onVisible);
 });
 
 onBeforeUnmount(() => {
@@ -515,5 +529,6 @@ onBeforeUnmount(() => {
   window.removeEventListener("touchend", onTouchEnd);
   window.removeEventListener("popstate", onPopState);
   window.removeEventListener("online", flushOutbox);
+  document.removeEventListener("visibilitychange", onVisible);
 });
 </script>

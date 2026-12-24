@@ -99,7 +99,7 @@
 
 <script setup lang="ts">
 import { Link2, UserMinus, UserRound } from "lucide-vue-next";
-import { computed, nextTick, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import type { BarAction } from "../lib/action-bar";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
@@ -153,7 +153,8 @@ async function load(): Promise<void> {
     invitations.value = waiting.items;
     show(friends.items);
   } catch {
-    failed.value = true;
+    // A list already shown stays when a refresh fails.
+    failed.value = people.value === null;
   }
 }
 
@@ -234,5 +235,13 @@ const removal = (person: Friend): BarAction => ({
   onSelect: () => void change(() => api.removeFriend(person.id)),
 });
 
-onMounted(load);
+// The menu's dot is brought up to date on return too: without this it would point at a list that does not show the news.
+const onVisible = (): void => {
+  if (document.visibilityState === "visible" && !busy.value) void load();
+};
+onMounted(() => {
+  void load();
+  document.addEventListener("visibilitychange", onVisible);
+});
+onBeforeUnmount(() => document.removeEventListener("visibilitychange", onVisible));
 </script>

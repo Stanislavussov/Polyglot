@@ -314,9 +314,19 @@ M3's square, flat bar; without the edge the curve vanishes against a white card 
 Learn opens `LearnSheet`, a sheet over the page with every learning mode: games first, as large tiles in a group of their own, the rest as
 rows. A new game or mode is one entry in `lib/learn-modes.ts`, which also feeds the Learn page; it never gets a tab of
 its own, because a fifth name does not fit a small phone in the longer languages.
-The phone drawer holds only what the dock lacks — Progress, Plan, Settings — never a
-second copy of a tab. Desktop shows neither the panel nor the tabs. Every tab and menu item has
-its own icon: two places never share one.
+Desktop shows neither the panel nor the tabs. Every tab and menu item has its own icon: two places never share one.
+
+## Side menu (`NavList`, `lib/nav-menu.ts`)
+
+One menu for the desktop sidebar and the phone drawer, in three groups parted by a hairline: study (Translate, Dictionary,
+Review, Learning), then Friends and Progress, and at the foot the account (Settings, Plan). The dock's four pages are in the
+drawer too: new learners looked for them there (owner, 2026-12-24). The arrow beside Learning opens the list of modes from
+`lib/learn-modes.ts` in place; the name opens the Learn page. The avatar's menu keeps only the monster, the extension and
+signing out: nothing stands in both.
+
+News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
+`NewsDot` where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. It is brought up to
+date on opening a page and on coming back to the app, never by a timer.
 
 ## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`)
 

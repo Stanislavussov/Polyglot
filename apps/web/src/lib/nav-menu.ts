@@ -1,0 +1,61 @@
+import { BookOpen, Gem, GraduationCap, Languages, Settings, Sparkles, TrendingUp, Users } from "lucide-vue-next";
+import type { Component } from "vue";
+import type { Hue } from "./hues";
+import { isLearnPage } from "./learn-modes";
+import type { PageName } from "./types";
+
+interface MenuItem {
+  page: PageName;
+  href: string;
+  /** Message key. */
+  label: string;
+  icon: Component;
+  hue: Hue;
+}
+
+interface MenuGroup {
+  key: "study" | "people" | "account";
+  items: readonly MenuItem[];
+}
+
+const GROUPS: readonly MenuGroup[] = [
+  {
+    key: "study",
+    items: [
+      { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
+      { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
+      { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
+      { page: "learn", href: "/learn/", label: "web.nav.learn", icon: Sparkles, hue: "violet" },
+    ],
+  },
+  {
+    key: "people",
+    items: [
+      { page: "friends", href: "/friends/", label: "web.friends.title", icon: Users, hue: "green" },
+      { page: "progress", href: "/progress/", label: "web.nav.progress", icon: TrendingUp, hue: "red" },
+    ],
+  },
+  {
+    key: "account",
+    items: [
+      { page: "settings", href: "/settings/", label: "web.nav.settings", icon: Settings, hue: "blue" },
+      { page: "plan", href: "/plan/", label: "web.nav.plan", icon: Gem, hue: "yellow" },
+    ],
+  },
+];
+
+/** Progress leaves the menu while the feature is off: it only opened a page saying "not available". */
+export function menuGroups(progress: boolean): readonly MenuGroup[] {
+  return GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => progress || item.page !== "progress"),
+  }));
+}
+
+/** Pages without an item of their own light the one they are reached from. */
+export function isInMenuItem(item: PageName, page: PageName): boolean {
+  if (item === page) return true;
+  if (item === "learn") return isLearnPage(page);
+  if (item === "dictionary") return page === "ask";
+  return item === "friends" && (page === "friend" || page === "words");
+}
