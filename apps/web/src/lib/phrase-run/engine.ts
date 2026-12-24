@@ -30,8 +30,6 @@ export interface RunHud {
   coins: number;
   done: number;
   total: number;
-  /** Only running yet: the phrase waits until it ends. */
-  warmingUp: boolean;
   phrase: RunPhrase;
   /** Gaps of the phrase already filled. */
   filled: number;
@@ -199,9 +197,7 @@ export class RunEngine {
         if (this.note) this.note.left = Math.max(this.note.left, 0.3);
       }
       const ticks = Math.ceil(dt / TICK);
-      const { warmingUp } = run;
       for (let i = 0; i < ticks && !run.over; i += 1) run.tick(dt / ticks);
-      if (warmingUp && !run.warmingUp) this.tell();
       this.teachNext();
       this.expire(dt);
     }
@@ -304,7 +300,6 @@ export class RunEngine {
       coins: run.coins,
       done: run.solved,
       total: run.phrases.length,
-      warmingUp: run.warmingUp,
       phrase,
       filled: held ? phraseGaps(phrase).length : run.gapIndex,
       missedPart: missed ? passed.part : null,

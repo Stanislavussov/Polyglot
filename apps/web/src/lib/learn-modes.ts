@@ -49,10 +49,11 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
   {
     key: "play",
     modes: [
+      // First by the owner's choice (2026-12-24).
+      { page: "run", href: "/learn/run/", icon: Rabbit, hue: "red", lobes: 6, needs: "english" },
       { page: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8 },
       { page: "feed", href: "/learn/feed/", icon: Candy, hue: "blue", lobes: 10 },
       { page: "explain", href: "/learn/explain/", icon: Speech, hue: "yellow", lobes: 7 },
-      { page: "run", href: "/learn/run/", icon: Rabbit, hue: "red", lobes: 6, needs: "english" },
     ],
   },
   {
