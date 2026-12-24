@@ -571,3 +571,15 @@ export interface PhotoWordsResult {
   words: { text: string; translation: string }[];
   canSave: boolean;
 }
+
+/** The word above the translate box; `entryId` once it is in the learner's dictionary. */
+export interface WordOfDay {
+  id: number;
+  lang: string;
+  text: string;
+  translations: { lang: string; text: string }[];
+  meaning: string;
+  example: { target: string; native: string };
+  entryId: number | null;
+  audio: AudioAccess;
+}

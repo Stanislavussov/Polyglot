@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAppleMobile, launchTarget, sharedText } from "./pwa";
+import { installedHere, isAppleMobile, launchTarget, sharedText } from "./pwa";
 
 describe("isAppleMobile", () => {
   it("recognises an iPhone", () => {
@@ -56,5 +56,22 @@ describe("launchTarget", () => {
 
   it("does nothing when the window already shows that page", () => {
     expect(launchTarget("https://app.test/review", "https://app.test/review/", start)).toBeNull();
+  });
+});
+
+describe("installedHere", () => {
+  it("knows the app is installed when the browser lists this site's own app", async () => {
+    expect(await installedHere({ getInstalledRelatedApps: async () => [{ platform: "webapp" }] })).toBe(true);
+  });
+
+  it("says no when nothing is installed", async () => {
+    expect(await installedHere({ getInstalledRelatedApps: async () => [] })).toBe(false);
+  });
+
+  it("cannot know where the browser has no such question, or refuses it", async () => {
+    expect(await installedHere({})).toBe(false);
+    expect(await installedHere({ getInstalledRelatedApps: () => Promise.reject(new Error("not allowed")) })).toBe(
+      false,
+    );
   });
 });
