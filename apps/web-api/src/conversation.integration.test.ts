@@ -331,7 +331,7 @@ describe("web live conversation", () => {
   });
 
   it("ignores the tutor's own voice heard over the reply, and takes real words said over it as a turn", async () => {
-    const { userId, stream } = await setUp("tester", ["you went to the park", "Wait, I have a question"]);
+    const { userId, stream } = await setUp("admin", ["you went to the park", "Wait, I have a question"]);
     const opened = await stream("/api/conversation");
     const sessionId = String(opened.lines[0]!.id);
 
