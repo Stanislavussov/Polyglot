@@ -33,7 +33,7 @@ const describeSchema = z.object({
 type Described = Pick<z.infer<typeof describeSchema>, "word" | "language" | "helped">;
 
 /**
- * Graded here, not by the browser: the server is the one that knows the monster guessed. A miss is no grade, since a
+ * Graded here, not by the browser: the server is the one that knows the word was understood. A miss is no grade, since a
  * word can be known well and still be hard to describe, and a ready-made word has no schedule: both are only
  * remembered as played, with no rating. An answer already paid for must reach the learner even when this fails.
  */

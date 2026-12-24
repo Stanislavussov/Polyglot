@@ -659,6 +659,20 @@
       "when": 1798145792890,
       "tag": "0093_eminent_tyger_tiger",
       "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1798147621032,
+      "tag": "0094_yellow_supernaut",
+      "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1798148602317,
+      "tag": "0095_silent_joystick",
+      "breakpoints": true
     }
   ]
 }

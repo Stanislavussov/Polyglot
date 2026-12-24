@@ -3,8 +3,8 @@
  * guarantees the model cannot be trusted with are enforced here.
  */
 import type { GenerateObjectFn } from "../../ports/ai.port.js";
+import { CEFR_LEVELS, type CefrLevel } from "../../shared/cefr.js";
 import { normalizeWord } from "../word-picker/normalize.js";
-import type { CefrLevel } from "../word-picker/types.js";
 import { buildPackLocalizationPrompt } from "./localize.prompt.js";
 import { packLocalizationSchema } from "./localize.schema.js";
 import type {
@@ -20,7 +20,6 @@ export const WORD_PACK_MIN_LEVEL: CefrLevel = "B2";
 
 const BATCH_SIZE = 10;
 const MAX_OUTPUT_TOKENS = 4096;
-const CEFR_ORDER: readonly CefrLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
 export interface LocalizePackWordsDeps {
   generateObjectFn: GenerateObjectFn;
@@ -28,7 +27,7 @@ export interface LocalizePackWordsDeps {
 }
 
 export function meetsLevel(level: CefrLevel, minLevel: CefrLevel): boolean {
-  return CEFR_ORDER.indexOf(level) >= CEFR_ORDER.indexOf(minLevel);
+  return CEFR_LEVELS.indexOf(level) >= CEFR_LEVELS.indexOf(minLevel);
 }
 
 function uniqueWords(words: readonly PackSourceWord[]): PackSourceWord[] {

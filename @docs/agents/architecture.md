@@ -184,8 +184,8 @@ Behavioral invariants, not API surface — read source for signatures.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
   description on the server with two AI calls side by side. The guesser never sees the word (a model that knows the answer
-  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, the corrected text, each mistake with its reason and a
-  dictionary definition. A description that says the word itself is refused before any AI call. The allowance is its own
+  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, at most two clear mistakes with a reason, a
+  dictionary definition and a verdict: a description that fits the word and is enough passes even when the guesser named another word. A description that says the word itself is refused before any AI call. The allowance is its own
   (`word_explain` setting, zero credits). The server grades a guessed word; a miss is no grade.
 
 - "Run by the phrase" needs no server: its 72 English phrases (`phrases.json`, prepared by a model, with their meaning in every
@@ -237,6 +237,8 @@ Behavioral invariants, not API surface — read source for signatures.
   as an entry of their own, in their languages, so reviews, search and the bot know nothing about sharing.
 - After a word is put into any dictionary call `syncSharedDictionary`; after one is taken out call `wordLeftDictionary`. Both
   do nothing for a dictionary that is not shared. The web and the bot use the same two.
+- A person's word is one entry however many of their dictionaries it is in: a dictionary only links to it. "Add words" on the
+  site (`addEntries`) adds links, so nothing is copied and the word keeps its place and its review progress.
 - A new one can be made from a friend's page in one step (`createSharedDictionary`): if the invitation fails, the dictionary goes too.
 - The admin is the member who joined first: when they leave, the next one takes over. Only the admin invites (friends),
   removes people, and takes a word out for everybody. A member removes a word only for themselves.
@@ -270,7 +272,12 @@ Behavioral invariants, not API surface — read source for signatures.
   languages. Neither showing nor saving one asks the AI or spends a limit (`saveWordOfDay` skips the usual enrichment).
   The lists in `levels/`, `meanings/` and `examples/` own the text; `admin:seed` writes it to `daily_words` on every deploy, corrections included.
   The app reads only the table.
-- The day changes at the learner's own midnight. Several studied languages take turns, one a day. After 60 words it starts over.
+- The day changes at the learner's own midnight. Several studied languages take turns, one a day.
+- The level is the one the learner wants to reach (`user_learning_languages.proficiency_level` holds the goal, B1 when none is set;
+  `goalLevelOf` reads it). The bot asks for it with the language; the web asks in onboarding and in Settings.
+  A word they already saved, removed, got as a translation or asked to translate is skipped, whatever its article, case or accents.
+- `shown_daily_words` keeps what was shown each day: the word stays all day, even once saved (a new goal level changes it at once),
+  and comes back after 30 days at the earliest. No such word left at the goal level: the next level up fills in.
 - A client names a word by id and a studied language; the server takes the text from the table, as with starter words.
 
 ### Browser extension — `apps/extension`, `packages/core/src/modules/quick-lookup`

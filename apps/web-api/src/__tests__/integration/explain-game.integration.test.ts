@@ -4,7 +4,8 @@
  * Spec:
  * - The game is dealt from the learner's own words first, then ready-made ones.
  * - A guessed word of one's own moves its review schedule; a missed one does not. A guess after help moves it less.
- * - Every judged description comes back checked: the corrected text and what was wrong, guessed or not.
+ * - Every judged description comes back checked: what was wrong, guessed or not.
+ * - A description the judge finds good enough passes and is graded like a guess.
  * - A described word, guessed or not, does not come again until the new ones run out.
  * - Saying the word itself, and a failed AI answer, spend nothing; every other description counts towards the day,
  *   and none touches the normal translations.
@@ -22,15 +23,15 @@ const PATH = "/api/games/explain/descriptions";
 const MISTAKE = { fragment: "ist groß", correction: "ist sehr groß", explanation: "One word was missing." };
 
 async function setUp({ perDay = 10 } = {}) {
-  const monster = { guesses: ["der Stuhl"], down: false };
+  const monster = { guesses: ["der Stuhl"], accepts: false, down: false };
   const generateObject: AIPort["generateObject"] = async (_prompt, schema) => {
     if (monster.down) throw new Error("provider down");
     const guess = schema.safeParse({ monsterGuesses: monster.guesses });
     if (guess.success) return guess.data;
     return schema.parse({
       inAskedLanguage: true,
+      describesWord: monster.accepts,
       alsoCounts: [],
-      corrected: "Es ist sehr groß.",
       mistakesFound: [MISTAKE],
       dictionaryDefinition: "eine große Pflanze",
     });
@@ -96,7 +97,6 @@ describe("explain it to the monster (integration)", () => {
     expect(missed.body).toMatchObject({
       status: "missed",
       guesses: ["der Stuhl"],
-      corrected: "Es ist sehr groß.",
       mistakes: [MISTAKE],
     });
     expect(await dueInDays(userId, tree)).toBe(-1);
@@ -104,6 +104,15 @@ describe("explain it to the monster (integration)", () => {
     monster.guesses = ["Baum"];
     const guessed = await browser.post(PATH, about(tree, "Es wächst im Wald."));
     expect(guessed.body).toMatchObject({ status: "guessed", guesses: ["Baum"], definition: "eine große Pflanze" });
+    expect(await dueInDays(userId, tree)).toBeGreaterThan(6);
+  });
+
+  it("reschedules a word whose description only the judge accepted", async () => {
+    const { browser, monster, userId } = await setUp();
+    const tree = await seedDueWord(userId, "der Baum", "дерево");
+    monster.accepts = true;
+    const passed = await browser.post(PATH, about(tree, "Es wächst im Wald."));
+    expect(passed.body).toMatchObject({ status: "guessed", guesses: ["der Baum"] });
     expect(await dueInDays(userId, tree)).toBeGreaterThan(6);
   });
 

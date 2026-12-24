@@ -9,12 +9,11 @@
  * All callback data shares the `onb:` prefix so the whole flow registers as one
  * handler group and nothing can collide with the translate/settings namespaces.
  */
-import { type SupportedLang, t } from "@polyglot/core";
+import { CEFR_LEVELS, type SupportedLang, t } from "@polyglot/core";
 import { InlineKeyboard } from "grammy";
 import type { BotContext } from "../types.js";
 import { getHookWordsForLangs } from "./hook-cards.js";
 import type { OnboardingState } from "./onboarding-state.js";
-import { PROFICIENCY_LEVELS } from "./onboarding-state.js";
 
 /** Callback-data prefixes emitted by the onboarding screens. */
 export const ONB = {
@@ -111,7 +110,7 @@ export function buildLearningKeyboard(
   const { languageCache } = ctx.services;
 
   if (expandedLang) {
-    for (const level of PROFICIENCY_LEVELS) {
+    for (const level of CEFR_LEVELS) {
       keyboard.text(level, `${ONB.level}${expandedLang}:${level}`);
     }
     keyboard.row();

@@ -514,6 +514,32 @@ async function shareWalk(page, shot) {
   return states;
 }
 
+const inspect = async (page) => ({ ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) });
+
+/** The phrases found in an article: each is a word card. */
+async function articleWalk(page, shot) {
+  await page.locator("section section li button").first().click();
+  await page.locator("section[aria-live] li.card").first().waitFor();
+  await page.waitForTimeout(400);
+  await shot("phrases");
+  return { phrases: await inspect(page) };
+}
+
+/** A creator's videos, Back to the list, then an opened video with its phrases. */
+async function videoWalk(page, shot) {
+  await page.locator("li button.state-layer").first().click();
+  await page.locator("section[aria-live] li.card").first().waitFor();
+  await page.waitForTimeout(400);
+  const found = await inspect(page);
+  await shot("found");
+  await page.goBack();
+  await page.locator("li.card .btn-primary").first().click();
+  await page.locator("section[aria-live] li.card").first().waitFor();
+  await page.waitForTimeout(400);
+  await shot("phrases");
+  return { found, phrases: await inspect(page) };
+}
+
 /** The same answers for a learner whose plan has none of the paid features. */
 async function lockPaidFeatures(context) {
   await context.route("**/api/**", async (route) => {
@@ -632,6 +658,39 @@ async function explainWalk(page, shot) {
   return stages;
 }
 
+/** The level to reach: the sheet from Settings, then its list of levels. */
+async function levelsWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  await page.locator("button:has(.lucide-target)").click();
+  await page.locator("#goal-level-de").waitFor();
+  await check("levels");
+  await page.locator("#goal-level-de").click();
+  await page.locator("[role=option]").first().waitFor();
+  await check("levels_open");
+  return check.stages;
+}
+
+/** The first visit up to the level step: native language, languages, levels. */
+async function welcomeWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  await page.locator(".card .choice").nth(1).click();
+  await page.locator(".card .btn-primary").click();
+  await page.locator("#goal-level-de").waitFor();
+  await check("levels");
+  return check.stages;
+}
+
+/** Collects the checks of each state a walk stops at. */
+function stageChecker(page, shot) {
+  const check = async (name) => {
+    await page.waitForTimeout(400);
+    check.stages[name] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(name);
+  };
+  check.stages = {};
+  return check;
+}
+
 /** Taps every fold of the card, so what hides under "Details" is checked too; a second call shuts them again. */
 async function openFolds(page) {
   for (const fold of await page.locator("article.card details > summary").all()) await fold.click();
@@ -666,6 +725,9 @@ async function audit() {
       const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: theme, serviceWorkers: "block" });
       await context.addInitScript(watchShifts);
       await context.addInitScript(watchJumps);
+      // Pictures from YouTube, drawn here so a run needs no network.
+      const picture = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#7a8"/><circle cx="240" cy="180" r="90" fill="#fc6"/></svg>';
+      await context.route(/ytimg\.com|ggpht\.com/, (route) => route.fulfill({ contentType: "image/svg+xml", body: picture }));
       if (name === "kids") await context.addInitScript(instantSpeech);
       if (name === "share") await context.addInitScript(withShareSheet);
       if (name === "locked") await lockPaidFeatures(context);
@@ -707,7 +769,16 @@ async function audit() {
           entry.run = await runWalk(page, shot);
           entry.contrast.push(...entry.run.contrast);
         }
-        const walk = { share: shareWalk, locked: lockedWalk, planlink: planLinkWalk }[name];
+        const walks = {
+          share: shareWalk,
+          locked: lockedWalk,
+          planlink: planLinkWalk,
+          videos: videoWalk,
+          articles: articleWalk,
+          settings: levelsWalk,
+          welcome: welcomeWalk,
+        };
+        const walk = walks[name];
         if (walk) {
           entry.walk = await walk(page, shot);
           entry.contrast.push(...Object.values(entry.walk).flatMap((state) => state.contrast));

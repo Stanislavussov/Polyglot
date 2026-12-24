@@ -1,13 +1,14 @@
-export type WelcomeStep = "native" | "languages" | "demo" | "done";
+export type WelcomeStep = "native" | "languages" | "levels" | "demo" | "done";
 
-const NUMBERED: readonly WelcomeStep[] = ["native", "languages", "demo"];
+const NUMBERED: readonly WelcomeStep[] = ["native", "languages", "levels", "demo"];
 export const WELCOME_STEP_COUNT = NUMBERED.length;
 
 // More chips than this turned the demo into a wall of words with up to four learning languages.
 export const DEMO_WORD_LIMIT = 6;
 
+// "levels" is not saved as a step of its own: the bot asks for the level inside its languages step.
 // `savedStep` is the bot's `users.onboarding_step` (1 native, 2 languages, 3 demo).
-export function resumeStep(savedStep: number, learningLangs: string[]): Exclude<WelcomeStep, "done"> {
+export function resumeStep(savedStep: number, learningLangs: string[]): Exclude<WelcomeStep, "levels" | "done"> {
   if (savedStep >= 3 && learningLangs.length > 0) return "demo";
   if (savedStep >= 2) return "languages";
   return "native";

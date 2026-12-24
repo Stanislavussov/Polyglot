@@ -17,6 +17,12 @@ describe("contentSecurityPolicy", () => {
     expect(directive(policy, "script-src")).toEqual(expect.arrayContaining(["https://telegram.org", "'sha256-abc'"]));
   });
 
+  it("lets a video's preview and its channel's picture load", () => {
+    expect(directive(policy, "img-src")).toEqual(
+      expect.arrayContaining(["https://i.ytimg.com", "https://yt3.ggpht.com", "https://yt3.googleusercontent.com"]),
+    );
+  });
+
   it("never allows eval, which the embedded Telegram widget would need", () => {
     expect(directive(policy, "script-src")).not.toContain("'unsafe-eval'");
   });

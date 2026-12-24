@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("./i18n", () => ({ t: (key: string) => key }));
 vi.mock("./settings-store", () => ({ isOwnLanguage: () => true }));
 
-const { expressionCard, pickItemCard } = await import("./explore-cards");
+const { expressionCard, phraseCard, pickItemCard } = await import("./explore-cards");
 
 const expression = {
   expression: "costar un ojo de la cara",
@@ -74,5 +74,39 @@ describe("pickItemCard", () => {
 
   it("offers etymology in the learner's own language too", () => {
     expect(pickItemCard(item, "en", "en").etymologyEligible).toBe(true);
+  });
+});
+
+describe("phraseCard", () => {
+  const phrase = {
+    id: 1,
+    phrase: "aufstehen",
+    nativeTranslation: "to get up",
+    emoji: "⏰",
+    type: "word",
+    level: "A1",
+    context: "Ich muss früh aufstehen.",
+    saved: false,
+  };
+
+  it("carries the phrase, its translation and the sentence it was found in", () => {
+    expect(phraseCard(phrase, "de", "en")).toMatchObject({
+      original: "aufstehen",
+      sourceLang: "de",
+      emoji: "⏰",
+      inputType: "word",
+      etymologyEligible: true,
+      translations: [
+        { lang: "en", text: "to get up", examples: [{ target: "Ich muss früh aufstehen.", native: null }] },
+      ],
+    });
+  });
+
+  it("is a phrase for every other type, as when it is saved", () => {
+    expect(phraseCard({ ...phrase, type: "idiom" }, "de", "en").inputType).toBe("phrase");
+  });
+
+  it("has no translation when none was found", () => {
+    expect(phraseCard({ ...phrase, nativeTranslation: null }, "de", "en").translations).toEqual([]);
   });
 });

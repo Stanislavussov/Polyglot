@@ -296,13 +296,25 @@ export const api = {
   /** Into another dictionary; with `from`, out of that one too (move). */
   placeEntry: (entryId: number, to: number, from?: number) =>
     request<Dictionary & { full: boolean }>("POST", `/dictionary/${entryId}/dictionaries`, { to, from }),
+  /** Links words to a dictionary; they stay where they were. */
+  addWords: (dictionaryId: number, entryIds: number[]) =>
+    request<{ added: number; full: boolean }>("POST", `/dictionaries/${dictionaryId}/entries`, { entryIds }),
+  /** `notIn`: only words that dictionary does not have yet. */
   dictionary: (
-    query: { q: string; sort: DictionarySort; page: number; dictionary?: number } & DictionaryFilterState,
+    query: {
+      q: string;
+      sort: DictionarySort;
+      page: number;
+      dictionary?: number;
+      notIn?: number;
+    } & Partial<DictionaryFilterState>,
   ) => {
     const params = new URLSearchParams({ q: query.q, sort: query.sort, page: String(query.page) });
     if (query.dictionary) params.set("dictionary", String(query.dictionary));
+    if (query.notIn) params.set("notIn", String(query.notIn));
     for (const key of ["type", "difficulty", "review"] as const) {
-      if (query[key]) params.set(key, query[key]);
+      const value = query[key];
+      if (value) params.set(key, value);
     }
     return request<DictionaryPage>("GET", `/dictionary?${params}`);
   },

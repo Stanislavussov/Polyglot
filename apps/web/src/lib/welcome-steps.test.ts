@@ -18,12 +18,13 @@ describe("resumeStep", () => {
 });
 
 describe("stepNumber", () => {
-  it("counts three visible steps and keeps the last one on the closing screen", () => {
-    expect(WELCOME_STEP_COUNT).toBe(3);
+  it("counts four visible steps and keeps the last one on the closing screen", () => {
+    expect(WELCOME_STEP_COUNT).toBe(4);
     expect(stepNumber("native")).toBe(1);
     expect(stepNumber("languages")).toBe(2);
-    expect(stepNumber("demo")).toBe(3);
-    expect(stepNumber("done")).toBe(3);
+    expect(stepNumber("levels")).toBe(3);
+    expect(stepNumber("demo")).toBe(4);
+    expect(stepNumber("done")).toBe(4);
   });
 });
 

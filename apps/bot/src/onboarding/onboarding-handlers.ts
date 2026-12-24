@@ -9,7 +9,7 @@
  * its state from the database, so a pause of any length is invisible and an
  * unrecognised update simply falls through to the rest of the middleware chain.
  */
-import { errorFields, logEvent, t } from "@polyglot/core";
+import { DEFAULT_GOAL_LEVEL, errorFields, isCefrLevel, logEvent, t } from "@polyglot/core";
 import type { NextFunction } from "grammy";
 import { MAX_LEARNING_LANGS } from "../constants.js";
 import { handleDictionaryCommand } from "../scenes/dictionary.scene.js";
@@ -27,13 +27,7 @@ import {
   type OnboardingFeature,
 } from "./onboarding-keyboards.js";
 import { showDemoScreen, showFinalScreen, showLanguagesScreen, showNativeScreen } from "./onboarding-screens.js";
-import {
-  DEFAULT_PROFICIENCY_LEVEL,
-  inferInterfaceLang,
-  isProficiencyLevel,
-  loadOnboardingState,
-  type OnboardingState,
-} from "./onboarding-state.js";
+import { inferInterfaceLang, loadOnboardingState, type OnboardingState } from "./onboarding-state.js";
 import { ONBOARDING_STEPS, recordOnboardingStep } from "./onboarding-steps.js";
 
 /** Every callback this module owns. Registered as one group in the bot factory. */
@@ -220,8 +214,8 @@ async function handleLevelChosen(ctx: BotContext, state: OnboardingState, payloa
 
   // "🤷 I don't know" stores the schema default, so it is indistinguishable
   // downstream from an explicit B1.
-  const level = choice === LEVEL_UNKNOWN ? DEFAULT_PROFICIENCY_LEVEL : choice;
-  if (!isProficiencyLevel(level)) {
+  const level = choice === LEVEL_UNKNOWN ? DEFAULT_GOAL_LEVEL : choice;
+  if (!isCefrLevel(level)) {
     await ctx.answerCallbackQuery();
     return;
   }

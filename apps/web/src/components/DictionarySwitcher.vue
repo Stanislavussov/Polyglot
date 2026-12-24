@@ -22,6 +22,20 @@
             <Users v-if="d.shared" class="size-4 shrink-0 text-ink-muted" role="img" :aria-label="t('web.shared.together')" />
             <span class="text-ink-muted">{{ d.count }}</span>
           </DropdownMenuItem>
+          <!-- What can be done with this dictionary stays here, or its buttons pushed the words off a phone's screen.
+               The default one is every word: "Review" in the menu already covers it, and it stays private. -->
+          <template v-if="manageable && current && !current.isDefault">
+            <DropdownMenuSeparator class="my-1 h-px bg-line" />
+            <DropdownMenuItem v-if="current.count > 0" as="a" :href="`/review/?dict=${current.id}`" :class="MENU_ITEM">
+              <GraduationCap class="size-4" aria-hidden="true" />{{ t("web.shared.review") }}
+            </DropdownMenuItem>
+            <DropdownMenuItem v-if="dictionaries.length > 1" :class="MENU_ITEM" @select="emit('addWords')">
+              <FolderPlus class="size-4" aria-hidden="true" />{{ t("web.dictionaries.addWords") }}
+            </DropdownMenuItem>
+            <DropdownMenuItem :class="MENU_ITEM" @select="emit('people')">
+              <Users class="size-4" aria-hidden="true" />{{ t("web.shared.together") }}
+            </DropdownMenuItem>
+          </template>
           <DropdownMenuSeparator class="my-1 h-px bg-line" />
           <DropdownMenuItem :class="MENU_ITEM" @select="open('create')">
             <Plus class="size-4" aria-hidden="true" />{{ t("web.dictionaries.create") }}
@@ -45,7 +59,7 @@
       <template #footer>
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button type="button" class="btn-secondary" @click="close">{{ t("web.dictionaries.cancel") }}</button>
-          <button v-if="mode === 'delete'" type="button" class="btn-primary !bg-danger" :disabled="busy" @click="confirmDelete">{{ deleteLabel }}</button>
+          <button v-if="mode === 'delete'" type="button" class="btn-danger" :disabled="busy" @click="confirmDelete">{{ deleteLabel }}</button>
           <button v-else type="submit" form="dictionary-name-form" class="btn-primary" :disabled="busy || name.trim() === ''">{{ t("web.dictionaries.save") }}</button>
         </div>
       </template>
@@ -54,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { Check, ChevronDown, LogOut, Pencil, Plus, Trash2, Users } from "lucide-vue-next";
+import { Check, ChevronDown, FolderPlus, GraduationCap, LogOut, Pencil, Plus, Trash2, Users } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -72,8 +86,8 @@ import { MAX_DICTIONARY_NAME } from "../lib/dictionary-limits";
 import { t } from "../lib/i18n";
 import type { Dictionary } from "../lib/types";
 
-const props = defineProps<{ dictionaries: Dictionary[]; currentId: number | null }>();
-const emit = defineEmits<{ select: [id: number]; changed: [selectId: number | null] }>();
+const props = defineProps<{ dictionaries: Dictionary[]; currentId: number | null; manageable: boolean }>();
+const emit = defineEmits<{ select: [id: number]; changed: [selectId: number | null]; addWords: []; people: [] }>();
 
 const current = computed(() => props.dictionaries.find((d) => d.id === props.currentId) ?? props.dictionaries[0] ?? null);
 // Deleting one's own part of a shared dictionary is leaving it: the others keep theirs.

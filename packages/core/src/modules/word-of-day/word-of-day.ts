@@ -1,15 +1,17 @@
 import type { UserLanguageSettings, UserRepository } from "../../ports/user.repository.js";
-import type { DailyWord, WordOfDayRepository } from "../../ports/word-of-day.repository.js";
+import type { DailyWord, DailyWordText, WordOfDayRepository } from "../../ports/word-of-day.repository.js";
+import { CEFR_LEVELS, type CefrLevel, goalLevelOf } from "../../shared/cefr.js";
 import { localDayKey } from "../momentum/momentum.math.js";
 import { keepReadyEntry, type SaveReadyEntryDeps } from "../vocabulary/save-ready-entry.js";
-import { DAILY_WORDS_PER_LEVEL, isDailyWordLevel } from "./daily-words.js";
+import { wordKey } from "../word-explain/rules.js";
+import { DAILY_WORDS_PER_LEVEL } from "./daily-words.js";
 
-/** The level every learning language starts at (schema default). */
-const DEFAULT_LEVEL = "B1";
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** A shown word comes back no sooner: with few new words left at the level, the next level fills in. */
+const REST_DAYS = 30;
 
 export interface WordOfDayDeps {
-  wordOfDayRepository: Pick<WordOfDayRepository, "findByTurn" | "findById">;
+  wordOfDayRepository: Omit<WordOfDayRepository, "putAll">;
   userRepository: Pick<UserRepository, "getSettings" | "getLanguageLevels">;
 }
 
@@ -24,7 +26,10 @@ export interface WordOfDay {
   example: { target: string; native: string };
 }
 
-/** Today's word at the learner's level, or null when their languages have none. */
+/**
+ * Today's word: of the level the learner aims for and new to them. Null when their languages have none.
+ * The choice is written down, so saving the word does not swap it for another one the same day.
+ */
 export async function wordOfDay(deps: WordOfDayDeps, userId: number, now: Date): Promise<WordOfDay | null> {
   const [settings, levels] = await Promise.all([
     deps.userRepository.getSettings(userId),
@@ -36,16 +41,59 @@ export async function wordOfDay(deps: WordOfDayDeps, userId: number, now: Date):
 
   // Languages take turns day by day, and each moves to its next word only on its own day: a shared counter
   // would skip half of the words for someone who learns two.
-  const day = Date.parse(localDayKey(settings.timezone, now)) / DAY_MS;
+  const today = localDayKey(settings.timezone, now);
+  const day = Date.parse(today) / DAY_MS;
   const lang = langs[day % langs.length] as string;
-  const position = Math.floor(day / langs.length) % DAILY_WORDS_PER_LEVEL;
-  const stated =
-    levels
-      .find((level) => level.languageCode === lang)
-      ?.proficiencyLevel.trim()
-      .toUpperCase() ?? "";
-  const row = await deps.wordOfDayRepository.findByTurn(isDailyWordLevel(stated) ? stated : DEFAULT_LEVEL, position);
-  return row && inLanguages(row, lang, settings);
+  const goalLevel = goalLevelOf(levels, lang);
+
+  const shown = await deps.wordOfDayRepository.findShown(userId, today);
+  const stillFits = shown?.lang === lang && shown.goalLevel === goalLevel;
+  const dailyWordId = stillFits
+    ? shown.dailyWordId
+    : await chooseWord(deps, { userId, lang, goalLevel, today, turn: Math.floor(day / langs.length) });
+  const row = dailyWordId === null ? null : await deps.wordOfDayRepository.findById(dailyWordId);
+  const word = row && inLanguages(row, lang, settings);
+  if (word && !stillFits)
+    await deps.wordOfDayRepository.markShown(userId, today, { dailyWordId: word.id, lang, goalLevel });
+  return word;
+}
+
+interface Choice {
+  userId: number;
+  lang: string;
+  goalLevel: CefrLevel;
+  today: string;
+  /** How many days this language has had, so that an unseen level is walked through in order. */
+  turn: number;
+}
+
+async function chooseWord(deps: WordOfDayDeps, choice: Choice): Promise<number | null> {
+  const { userId, lang, goalLevel, today, turn } = choice;
+  const repository = deps.wordOfDayRepository;
+  const [metTexts, lastShown] = await Promise.all([
+    repository.listMetTexts(userId, lang),
+    repository.listLastShown(userId, lang, today),
+  ]);
+  const met = new Set(metTexts.map(wordKey));
+  const lastDayOf = new Map(lastShown.map((shown) => [shown.dailyWordId, shown.day]));
+  const restedSince = new Date(Date.parse(today) - REST_DAYS * DAY_MS).toISOString().slice(0, 10);
+
+  const stepsFromTurn = ({ position }: DailyWordText) =>
+    (((position - turn) % DAILY_WORDS_PER_LEVEL) + DAILY_WORDS_PER_LEVEL) % DAILY_WORDS_PER_LEVEL;
+  // Never shown first, then the longest ago.
+  const next = (words: DailyWordText[]): number | null =>
+    words.sort(
+      (a, b) =>
+        (lastDayOf.get(a.id) ?? "").localeCompare(lastDayOf.get(b.id) ?? "") || stepsFromTurn(a) - stepsFromTurn(b),
+    )[0]?.id ?? null;
+
+  const goalWords = await repository.listTexts(goalLevel, lang);
+  for (const level of CEFR_LEVELS.slice(CEFR_LEVELS.indexOf(goalLevel))) {
+    const words = level === goalLevel ? goalWords : await repository.listTexts(level, lang);
+    const fresh = words.filter(({ id, text }) => !met.has(wordKey(text)) && (lastDayOf.get(id) ?? "") < restedSince);
+    if (fresh.length > 0) return next(fresh);
+  }
+  return next(goalWords);
 }
 
 /** A word of the day by its id: a client names it, the server says what it is. */

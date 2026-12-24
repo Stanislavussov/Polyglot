@@ -61,7 +61,8 @@ One build per kind of element, so screens read as one system:
 
 - **Cards** (`.card`) — a filled card: 28px corners, no border, no shadow. A card you can press adds `.state-layer`.
 - **Buttons** — pills. `.btn-primary` is M3's filled button, `.btn-secondary` its tonal one, `.btn-icon` the tonal icon
-  button, `.filter-reset` a text button. No border, no shadow, no lift: hover and press lay a tint of the text's own
+  button, `.btn-icon-danger` its red twin with a trash can for taking a word or a person away, `.btn-danger` the named one that
+  confirms it, `.filter-reset` a text button. No border, no shadow, no lift: hover and press lay a tint of the text's own
   colour over the fill (`.state-layer`), and the corners tighten while pressed.
 - **Fields** (`.field`, selects, `.composer`) — outlined, 16px corners (28px for the composer); focus thickens the
   outline and turns it primary.
@@ -198,7 +199,8 @@ only for the English string is broken.
 - **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
   free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`, a paid button wears `PaidBadge`, a link to a
   video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise), a video
-  in a list is `VideoCard` (title, one meta line, actions flush right), the bar and "Step 2 of 3" of any
+  is `VideoCard` everywhere (`VideoThumb` preview with the length, title, channel, one meta line, actions flush right), a phrase found in a video or an article is
+  `PhraseCard`, the bar and "Step 2 of 3" of any
   walk-through is `StepProgress` (the onboarding, the install guide). A new
   shared component that others should reach for gets a line in this file.
 
@@ -280,6 +282,7 @@ No component decides what is paid. Three places do, and each is data:
 Settings opens on the languages; every other setting is a `SettingsRow` in one card: icon, name, what is set now
 (when a word says it), and a `BottomSheet` with the setting itself. A row without a slot acts at once (Install the app).
 A new setting is a new row, never a new card on the page.
+`GoalLevels` (the level to reach, one select per learned language, saved at once) is shared by its row and by the welcome steps.
 
 ## Text input (`ComposerCard`)
 
@@ -356,8 +359,8 @@ Every other game shares `GameLanguage` (the language badge opens the choice), `G
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
 line) and `ComposerCard`, whose placeholder is a way to begin. The bubble's first words name the language to answer in, with its flag. Every judged answer,
-guessed or not, ends the word: the learner's text with its mistakes underlined (`TalkTranscript`), the monster's check (corrected text, each reason, a
-dictionary definition), then only "Next word". One description and one check a word, no chat under it: the owner asked that it never grows (2026-12-24).
+guessed or not, ends the word: the learner's text with its mistakes underlined (`TalkTranscript`), the monster's check (at most two
+clear mistakes with a short friendly reason, never remarks on style, and a dictionary definition; owner, 2026-12-24), then only "Next word". One description and one check a word, no chat under it: the owner asked that it never grows (2026-12-24).
 The box empties on sending; the save button stands by the word. Voice and typing work as everywhere else.
 "Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
 (`lib/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the

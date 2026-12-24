@@ -605,7 +605,13 @@ export {
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";
 export type * from "./ports/lookup-history.repository.js";
-export type { DailyWord, DailyWordRow, WordOfDayRepository } from "./ports/word-of-day.repository.js";
+export type {
+  DailyWord,
+  DailyWordRow,
+  DailyWordText,
+  ShownDailyWord,
+  WordOfDayRepository,
+} from "./ports/word-of-day.repository.js";
 export type {
   AnswerDetails,
   AnsweredWord,
@@ -639,6 +645,7 @@ export {
   DEFAULT_CARD_FRONT_FIELDS,
   isCardFrontField,
 } from "./shared/card-template.types.js";
+export { CEFR_LEVELS, DEFAULT_GOAL_LEVEL, goalLevelOf, isCefrLevel } from "./shared/cefr.js";
 export * from "./shared/errors.js";
 export { formatLongDate } from "./shared/format-date.js";
 export type { NotificationTemplateFields } from "./shared/notification-template.types.js";

@@ -50,6 +50,15 @@
       </div>
     </div>
 
+    <div v-else-if="step === 'levels'" class="card mt-6" role="group" :aria-labelledby="HEADING_ID">
+      <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.level.question") }}</h2>
+      <GoalLevels v-model:saving="busy" class="mt-3" />
+      <div class="mt-6 flex items-center justify-between gap-3">
+        <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'languages'">{{ t("web.welcome.back") }}</button>
+        <button type="button" class="btn-primary" :disabled="busy" @click="openDemo">{{ t("web.welcome.next") }}</button>
+      </div>
+    </div>
+
     <div v-else-if="step === 'demo'" class="card mt-6" role="group" :aria-labelledby="HEADING_ID">
       <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.welcome.demo") }}</h2>
       <ul class="mt-4 flex flex-wrap gap-2">
@@ -73,7 +82,7 @@
         </template>
       </div>
       <div class="mt-6 flex items-center justify-between gap-3">
-        <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'languages'">{{ t("web.welcome.back") }}</button>
+        <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'levels'">{{ t("web.welcome.back") }}</button>
         <button type="button" :class="demo ? 'btn-primary' : 'btn-secondary'" :disabled="busy" @click="finish">
           {{ t("web.welcome.finish") }}
         </button>
@@ -104,6 +113,7 @@ import { saveSettings, settings } from "../lib/settings-store";
 import type { TranslateResult } from "../lib/types";
 import { demoWords, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
 import ChoiceFlag from "./ChoiceFlag.vue";
+import GoalLevels from "./GoalLevels.vue";
 import LangFlag from "./LangFlag.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import StepProgress from "./StepProgress.vue";
@@ -176,6 +186,12 @@ async function loadDemo(): Promise<void> {
 function saveLearning(): void {
   void run(async () => {
     await saveSettings({ learningLangs: learning.value });
+    step.value = "levels";
+  });
+}
+
+function openDemo(): void {
+  void run(async () => {
     await api.onboardingStep("demo");
     await loadDemo();
   });

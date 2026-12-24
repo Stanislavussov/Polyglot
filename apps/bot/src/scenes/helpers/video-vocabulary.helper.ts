@@ -125,11 +125,12 @@ export async function handleVideoVocabularyUrl(
   }
 
   // Fetch video metadata
-  let metadata: { title: string; durationSeconds: number; language: string };
+  let metadata: { title: string; channel: string; durationSeconds: number; language: string };
   try {
     const meta = await fetchMetadata(videoId);
     metadata = {
       title: meta.title,
+      channel: meta.channel,
       durationSeconds: meta.durationSeconds,
       language: "auto", // will be determined from transcript
     };
@@ -149,6 +150,7 @@ export async function handleVideoVocabularyUrl(
     videoId,
     videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
     title: metadata.title,
+    channel: metadata.channel,
     durationSeconds: metadata.durationSeconds,
     language: videoLang,
     isTrial: allowance.isTrial,

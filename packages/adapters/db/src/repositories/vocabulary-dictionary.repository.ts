@@ -182,6 +182,28 @@ export const vocabularyDictionaryRepository = {
     await db.insert(vocabularyDictionaryEntries).values({ dictionaryId, entryId }).onConflictDoNothing();
   },
 
+  async addEntries(userId: number, dictionaryId: number, entryIds: number[]): Promise<number> {
+    if (!(await vocabularyDictionaryRepository.findOwnedById(userId, dictionaryId))) return 0;
+    const db = getDb();
+    const own = await db
+      .select({ entryId: vocabularyEntries.id })
+      .from(vocabularyEntries)
+      .where(
+        and(
+          inArray(vocabularyEntries.id, entryIds),
+          eq(vocabularyEntries.userId, userId),
+          eq(vocabularyEntries.isActive, true),
+        ),
+      );
+    if (own.length === 0) return 0;
+    const added = await db
+      .insert(vocabularyDictionaryEntries)
+      .values(own.map(({ entryId }) => ({ dictionaryId, entryId })))
+      .onConflictDoNothing()
+      .returning({ entryId: vocabularyDictionaryEntries.entryId });
+    return added.length;
+  },
+
   async addEntryToDefault(userId: number, entryId: number): Promise<VocabularyDictionary> {
     const dictionary = await vocabularyDictionaryRepository.getOrCreateDefault(userId);
     await vocabularyDictionaryRepository.addEntry(dictionary.id, entryId);
