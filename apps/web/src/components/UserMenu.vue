@@ -15,7 +15,7 @@
           <span v-if="news" class="absolute right-0 top-0 size-2.5 rounded-full bg-primary ring-2 ring-sidebar" aria-hidden="true" />
         </span>
         <span class="sb-label min-w-0 flex-1">
-          <span class="block truncate text-sm font-semibold text-sidebar-fg">{{ name }}</span>
+          <span class="block break-words text-sm font-semibold text-sidebar-fg">{{ name }}</span>
           <span class="block truncate text-sm text-sidebar-muted">{{ plan }}</span>
         </span>
         <ChevronsUpDown class="sb-label size-4 shrink-0 text-sidebar-muted" aria-hidden="true" />
@@ -79,9 +79,8 @@ const emit = defineEmits<{ navigate: [page: PageName] }>();
 
 const menuItem = "menu-item";
 
-const name = computed(
-  () => me.value?.profile?.nickname ?? (me.value?.username ? `@${me.value.username}` : "Polyglot Monster"),
-);
+// No "@": the username is a Telegram handle or, for a Google sign-up, a first name. Telegram may have none, hence the nickname.
+const name = computed(() => me.value?.username || me.value?.profile?.nickname || "Polyglot Monster");
 const news = computed(() => (me.value?.friendRequests ?? 0) + (me.value?.newWords ?? 0) + (me.value?.dictionaryInvites ?? 0));
 const plan = computed(() => {
   const value = me.value?.plan ?? "free";

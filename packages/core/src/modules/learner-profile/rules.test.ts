@@ -20,7 +20,40 @@ describe("a random monster", () => {
       const monster = randomMonster(() => roll);
       expect(readMonster(monster)).toEqual(monster);
     }
-    expect(randomMonster(() => 0.999999).hair).toBe(MONSTER_PARTS.hair.at(-1));
+  });
+
+  const EXTRAS = ["brows", "nose", "mark", "hair", "glasses", "earrings"] as const;
+  /** A fixed sequence instead of chance, so every option comes up and the test cannot flake. */
+  const crowd = () => {
+    let seed = 1;
+    const random = () => {
+      seed = (seed * 48271) % 2147483647;
+      return seed / 2147483647;
+    };
+    return Array.from({ length: 2000 }, () => randomMonster(random));
+  };
+
+  it("wears one or two extras, never all of them at once", () => {
+    const counts = crowd().map((monster) => EXTRAS.filter((part) => monster[part] !== "none").length);
+    expect(new Set(counts)).toEqual(new Set([1, 2]));
+  });
+
+  it("is friendly: it has a mouth and no angry brows, scar or queasy face", () => {
+    for (const monster of crowd()) {
+      expect(["none", "wave"]).not.toContain(monster.mouth);
+      expect(monster.brows).not.toBe("angry");
+      expect(monster.mark).not.toBe("scar");
+    }
+  });
+
+  it("takes turns: every other option comes up", () => {
+    const monsters = crowd();
+    const left = Object.entries(MONSTER_PARTS).flatMap(([part, options]) =>
+      options
+        .filter((option) => !monsters.some((monster) => monster[part as keyof typeof monster] === option))
+        .map((option) => `${part}:${option}`),
+    );
+    expect(left).toEqual(["brows:angry", "mouth:none", "mouth:wave", "mark:scar"]);
   });
 });
 
