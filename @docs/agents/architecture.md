@@ -199,6 +199,15 @@ Behavioral invariants, not API surface — read source for signatures.
 - No two rows may share a text in any language, or be synonyms: a game shows another row's translation as the wrong
   answer. The test catches a shared text; a synonym only a reader can.
 
+### Word of the day — `packages/core/src/modules/word-of-day`
+
+- 60 prepared words per CEFR level, one row per concept with the word, its meaning and an example in all eleven
+  languages. Neither showing nor saving one asks the AI or spends a limit (`saveWordOfDay` skips the usual enrichment).
+  The lists in `levels/`, `meanings/` and `examples/` own the text; `admin:seed` writes it to `daily_words` on every deploy, corrections included.
+  The app reads only the table.
+- The day changes at the learner's own midnight. Several studied languages take turns, one a day. After 60 words it starts over.
+- A client names a word by id and a studied language; the server takes the text from the table, as with starter words.
+
 ### Browser extension — `apps/extension`, `packages/core/src/modules/quick-lookup`
 
 - Two steps. A lookup (`runQuickLookup`) is a word into one short translation, answered by the

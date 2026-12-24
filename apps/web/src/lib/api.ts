@@ -40,6 +40,7 @@ import type {
   TranslateAnswer,
   TranslateResult,
   WordHistory,
+  WordOfDay,
 } from "./types";
 
 interface ErrorBody {
@@ -335,6 +336,12 @@ export const api = {
   /** A ready-made word of the word game; the server takes its text from the set. */
   starterAudio: (id: string, language: string): Promise<Blob> =>
     fetchAudio(`/api/games/snake/starters/audio?${new URLSearchParams({ id, language })}`),
+  wordOfDay: () => request<{ word: WordOfDay | null }>("GET", "/word-of-day"),
+  saveWordOfDay: (id: number, language: string) =>
+    request<{ entryId: number }>("POST", `/word-of-day/${id}/save`, { language }),
+  /** The word of the day before it is saved; the server takes its text from the table. */
+  wordOfDayAudio: (id: number, language: string): Promise<Blob> =>
+    fetchAudio(`/api/word-of-day/${id}/audio?${new URLSearchParams({ language })}`),
   /** A fresh translation, spoken before it is saved; the signed card names the words. */
   translateAudio: (token: string, lang: string): Promise<Blob> => fetchAudio("/api/translate/audio", { token, lang }),
   onboarding: () =>

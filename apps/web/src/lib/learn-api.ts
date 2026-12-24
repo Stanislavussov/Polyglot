@@ -1,5 +1,5 @@
-import type { FeedResult, FeedSession } from "@polyglot/core/word-feed";
-import type { SnakeResult, SnakeSession } from "@polyglot/core/word-snake";
+import type { FeedSession } from "@polyglot/core/word-feed";
+import type { SnakeSession } from "@polyglot/core/word-snake";
 import { request } from "./api";
 import type { AudioAccess, MentorTurn } from "./types";
 
@@ -167,8 +167,6 @@ export const learnApi = {
     request<{ game: SnakeSession | null; audio: AudioAccess }>("POST", "/games/snake", body),
   snakeSaveStarter: (id: string, language: string) =>
     request<{ entryId: number }>("POST", "/games/snake/starters", { id, language }),
-  snakeResult: (entryId: number, result: SnakeResult) =>
-    request<void>("POST", `/games/snake/words/${entryId}`, { result }),
   feedGame: (body: {
     seen: number[];
     seenStarters: string[];
@@ -176,8 +174,6 @@ export const learnApi = {
     againStarters: string[];
     language?: string;
   }) => request<{ game: FeedSession | null; audio: AudioAccess }>("POST", "/games/feed", body),
-  feedResult: (entryId: number, result: FeedResult) =>
-    request<void>("POST", `/games/feed/words/${entryId}`, { result }),
   videos: (page: number) =>
     request<{
       videos: Video[];

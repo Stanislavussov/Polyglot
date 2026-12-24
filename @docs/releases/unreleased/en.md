@@ -248,7 +248,7 @@
 - On the website, the ✨ button on an expression card now sits in the top right corner, right where you find it on your other cards.
 - Hints in “Word snake” now truly help: the letters you got right stay, every press opens one more, and a skipped word shows its answer and moves on by itself.
 - “Word snake” now writes the word you build the way it is really written: “das Haus” with its capital letter, “Straße” with its ß.
-- New in Learning: kids mode — hand your phone to a little one from the age of 4, and they learn English on their own: letters, numbers, more than a hundred words and short sentences, with bright pictures, a funny monster and a sticker after every lesson. Choose the age: little ones listen and tap, those who can read also spell words.
+- New in Learning: kids mode — hand your phone to a little one from the age of 4, and they learn English on their own: letters, numbers, more than a hundred words and short sentences, with bright pictures, a funny monster and a sticker after every lesson. Choose the age: little ones listen and tap, those who can read also spell words. Free for everyone, with no limits.
 - Leaving kids mode is easier: hold the cross and a big countdown in the middle of the screen shows how long is left, no longer hidden under your finger.
 - On the website, the word on a review card now has the full width to itself: the buttons moved up beside the language, so long phrases are easier to read.
 - Built your own monster? It now lives in the logo at the top of the website and on the browser tab too.
@@ -256,6 +256,8 @@
 - The monster builder is now family-friendly: piercings are gone, while hairstyles, glasses and earrings stay.
 - “Feed the monster” no longer takes over your whole phone: you play right in the picture on the page, with the menu always at hand.
 - “Word snake” in the language you choose now stays in that language: words and clues from the other one you learn no longer slip in. Want them all together? Pick “All mixed”.
+- New above the translator: a word of the day at your level — tap it to hear it, see what it means with an example, and keep it in your dictionary.
 - Kids mode now says every word it asks for, so nobody has to read what they have not learned yet: tap a picture to hear it again, tap the arrow to go on.
 - Every right answer in kids mode is a little party: hearts, stars, sweets and balloons fly, the monster fools around with silly noises, and a mystery sticker waits at the end of the way.
 - “Feed the monster” and kids mode are calmer to look at, with nothing behind the sweets, and you choose day or night for them yourself.
+- The offer to install the app now looks like one: one small button with the app's icon. In Chrome and Edge it no longer appears once the app is on your device.

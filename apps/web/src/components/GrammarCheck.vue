@@ -53,6 +53,7 @@
 import { computed, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
+import { practiceStep } from "../lib/practice-log";
 import { type GrammarResult, learnApi } from "../lib/learn-api";
 import ComposerCard from "./ComposerCard.vue";
 import LimitNotice from "./LimitNotice.vue";
@@ -75,8 +76,10 @@ async function check(): Promise<void> {
   busy.value = true;
   limit.value = null;
   errorText.value = null;
+  practiceStep("grammar", "started");
   try {
     result.value = await learnApi.grammarCheck(text.value.trim());
+    if (result.value.status === "checked") practiceStep("grammar", "finished");
   } catch (err) {
     result.value = null;
     if (err instanceof ApiError && err.code === "grammar_limit") {

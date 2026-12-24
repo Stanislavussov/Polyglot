@@ -9,7 +9,7 @@
  * 5. Playing again sends the results first and names the words already played.
  * 6. No playable word is an answer of its own, not an error.
  * 7. A finished or skipped word the learner opened waits for them; a chosen language is asked for now and on later days.
- * 8. A ready-made word is not graded; saved from the game, it becomes a dictionary word that can be removed and put back.
+ * 8. A ready-made word is reported under its own name; saved from the game, it becomes a dictionary word that can be removed and put back.
  * 9. Finished words are kept, the latest first and each once, through new games and other days.
  * 10. The hint's message goes away together with the hint.
  * 11. A game in one language lists only the finished words of that language; a mixed one lists all, each in its own.
@@ -22,10 +22,11 @@ import { ApiError } from "./api";
 import { settings } from "./settings-store";
 import type { Settings } from "./types";
 
-const server = vi.hoisted(() => ({ snakeGame: vi.fn(), snakeResult: vi.fn(), snakeSaveStarter: vi.fn() }));
+const server = vi.hoisted(() => ({ snakeGame: vi.fn(), snakeSaveStarter: vi.fn() }));
+const request = vi.hoisted(() => vi.fn());
 const dictionary = vi.hoisted(() => ({ removeEntry: vi.fn(), restoreEntry: vi.fn() }));
 vi.mock("./learn-api", () => ({ learnApi: server }));
-vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), api: dictionary }));
+vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), api: dictionary, request }));
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
 
 const { useSnakeGame } = await import("./use-snake-game");
@@ -55,6 +56,17 @@ function solve(game: Visit): void {
 }
 
 const settle = () => vi.advanceTimersByTimeAsync(2000);
+/** Fails only played words, not the steps of the funnel. */
+const failAnswers = (error: Error) =>
+  request.mockImplementation(async (_method: string, path: string) => {
+    if (path.startsWith("/games/")) throw error;
+  });
+/** What reached the server: where, and what was said. */
+const sent = (path = "/games/snake/") =>
+  request.mock.calls.flatMap(([, to, body]) => {
+    const { at: _, answerId: __, ...said } = body;
+    return to.startsWith(path) ? [[to.slice(path.length), said]] : [];
+  });
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date("2026-12-21T12:00:00") });
@@ -64,7 +76,7 @@ beforeEach(() => {
     setItem: (key: string, value: string) => store.set(key, value),
   });
   server.snakeGame.mockReset().mockImplementation(async () => ({ game: deal(), audio: "ok" }));
-  server.snakeResult.mockReset().mockResolvedValue(undefined);
+  request.mockReset().mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -84,10 +96,11 @@ describe("useSnakeGame", () => {
     solve(game);
     await settle();
 
-    expect(server.snakeResult.mock.calls).toEqual([
-      [11, "solved"],
-      [12, "helped"],
+    expect(sent()).toEqual([
+      ["words/11", { result: "solved", misses: 0, lang: "en" }],
+      ["words/12", { result: "helped", misses: 0, lang: "en" }],
     ]);
+    expect(sent("/practice/steps").map(([, { step }]) => step)).toEqual(["started", "finished"]);
     expect(game.finished.value).toBe(true);
     expect(game.summary.value).toMatchObject({ total: 2, solved: 1, helped: 1 });
   });
@@ -110,7 +123,8 @@ describe("useSnakeGame", () => {
     solve(game);
     game.act(action);
     expect(game.view.value).toMatchObject({ index: 1, tone: "play", chain: [] });
-    expect(server.snakeResult).toHaveBeenCalledTimes(1);
+    await settle();
+    expect(sent()).toHaveLength(1);
   });
 
   it("shows the answer of a skipped word, then moves on by itself", async () => {
@@ -170,28 +184,28 @@ describe("useSnakeGame", () => {
   });
 
   it("keeps a result the server did not take and sends it again on retry", async () => {
-    server.snakeResult.mockRejectedValueOnce(new Error("offline"));
+    failAnswers(new Error("offline"));
     const game = visit();
     await game.open();
     solve(game);
     await settle();
     expect(game.saveFailed.value).toBe(true);
-    expect(game.unsent.value).toEqual([{ entryId: 11, result: "solved" }]);
 
+    request.mockReset().mockResolvedValue(undefined);
     await game.send();
-    expect(server.snakeResult).toHaveBeenLastCalledWith(11, "solved");
+    expect(sent()).toEqual([["words/11", expect.objectContaining({ result: "solved" })]]);
     expect(game.saveFailed.value).toBe(false);
-    expect(game.unsent.value).toEqual([]);
   });
 
   it("drops the result of a word deleted in the meantime", async () => {
-    server.snakeResult.mockRejectedValue(new ApiError(404, { code: "not_found" }));
+    failAnswers(new ApiError(404, { code: "not_found" }));
     const game = visit();
     await game.open();
     solve(game);
     await settle();
-    expect(game.unsent.value).toEqual([]);
     expect(game.saveFailed.value).toBe(false);
+    await game.send();
+    expect(sent()).toHaveLength(1);
   });
 
   it("resumes the unfinished game on the same day without dealing another", async () => {
@@ -207,16 +221,17 @@ describe("useSnakeGame", () => {
   });
 
   it("deals a new game the next day and still sends yesterday's results", async () => {
-    server.snakeResult.mockRejectedValueOnce(new Error("offline"));
+    failAnswers(new Error("offline"));
     const first = visit();
     await first.open();
     solve(first);
     await settle();
 
     vi.setSystemTime(new Date("2026-12-22T09:00:00"));
+    request.mockReset().mockResolvedValue(undefined);
     const second = visit();
     await second.open();
-    expect(server.snakeResult).toHaveBeenLastCalledWith(11, "solved");
+    expect(sent()).toEqual([["words/11", expect.objectContaining({ result: "solved" })]]);
     expect(second.view.value).toMatchObject({ index: 0 });
     expect(server.snakeGame).toHaveBeenLastCalledWith({ seen: [], seenStarters: [], language: undefined });
   });
@@ -230,7 +245,7 @@ describe("useSnakeGame", () => {
     game.next();
     await game.deal();
     expect(server.snakeGame).toHaveBeenLastCalledWith({ seen: [11, 12], seenStarters: [], language: undefined });
-    expect(server.snakeResult).toHaveBeenCalledTimes(2);
+    expect(sent()).toHaveLength(2);
   });
 
   it("holds the finished word for as long as the learner looks at it", async () => {
@@ -335,7 +350,7 @@ describe("useSnakeGame", () => {
     expect(again.history.value.map((w) => w.item.answer)).toEqual(["give up"]);
   });
 
-  it("does not grade a ready-made word, and turns it into a dictionary word once saved", async () => {
+  it("reports a ready-made word under its own name, and turns it into a dictionary word once saved", async () => {
     const [first, ...rest] = deal().items;
     if (!first) throw new Error("no items");
     const items = [{ ...first, entryId: null, starterId: "give up" }, ...rest];
@@ -345,7 +360,8 @@ describe("useSnakeGame", () => {
     const word = () => game.game.value?.items[0] ?? first;
     await game.open();
     solve(game);
-    expect(server.snakeResult).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sent()).toEqual([["starters/played", { result: "solved", misses: 0, id: "give up", language: "en" }]]);
     expect(game.saveState(word())).toBe("unsaved");
 
     expect(await game.saveWord(word(), "en")).toBe(true);

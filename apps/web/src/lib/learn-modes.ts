@@ -25,11 +25,11 @@ export interface LearnMode {
   lobes: number;
   /** A large tile on top of the phone's Learn sheet. */
   featured?: true;
-  /** Shown only to those who have it: lessons, mistakes and kids mode to testers, the talk with the tutor to the admin. */
+  /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin. */
   needs?: keyof LearnFeatures;
 }
 
-export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk" | "kids">;
+export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk">;
 
 export interface LearnModeGroup {
   key: "play" | "discover" | "practice" | "kids";
@@ -66,10 +66,10 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
       { page: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", lobes: 4, needs: "talk" },
     ],
   },
-  // Last: most learners have no small child beside them.
+  // Last: most learners have no small child beside them. Free for everyone, for good (owner, 2026-12-24): no `needs` here.
   {
     key: "kids",
-    modes: [{ page: "kids", href: "/learn/kids/", icon: Baby, hue: "yellow", lobes: 8, needs: "kids" }],
+    modes: [{ page: "kids", href: "/learn/kids/", icon: Baby, hue: "yellow", lobes: 8 }],
   },
 ];
 

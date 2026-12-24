@@ -13,6 +13,7 @@ import type {
   PlanDays,
   ProductEvent,
   ScreenshotMime,
+  SrsRating,
   StoredLookupSection,
   TranslateOutput,
   WordMeaning,
@@ -359,27 +360,37 @@ export const vocabularyTranslations = pgTable(
 );
 
 // ─────────────────────────────────────────────
-// Word review log — tracks flashcard, notification, quiz reviews
-// Required for 'least_reviewed' strategy and future SRS scheduling
+// Word review log — every answered word of every game and mode: the analysis of words and mistakes.
+// Never pruned: a learner's mistakes are compared over months.
 // ─────────────────────────────────────────────
 export const wordReviewLog = pgTable(
   "word_review_log",
   {
     id: serial("id").primaryKey(),
-    /** References vocabulary_entries.id (not deprecated words table) */
-    entryId: integer("entry_id")
-      .references(() => vocabularyEntries.id, { onDelete: "cascade" })
-      .notNull(),
+    /** Null for a ready-made word that is not in the dictionary: then `starter_id` names it. */
+    entryId: integer("entry_id").references(() => vocabularyEntries.id, { onDelete: "cascade" }),
+    /** `StarterWord.id`, with `lang` the language it was asked in. */
+    starterId: varchar("starter_id", { length: 60 }),
+    lang: varchar("lang", { length: 8 }),
     userId: integer("user_id")
       .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
-    /** What triggered this review: 'flashcard' | 'notification' | 'quiz' | 'srs' */
+    /** Where it was answered: 'flashcard' (bot cards) | 'web' (web cards) | 'snake' | 'feed' */
     sessionType: text("session_type").notNull(),
+    /** 'again' is a mistake. Null in rows older than this column. */
+    rating: varchar("rating", { length: 8 }).$type<SrsRating>(),
+    /** Wrong tries before the answer. */
+    misses: integer("misses").notNull().default(0),
+    /** What was answered instead of the word. */
+    given: text("given"),
+    /** The client's own id of the answer: sent again after a lost reply, it is written once. */
+    answerId: uuid("answer_id"),
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
     index("word_review_log_entry_idx").on(t.entryId),
     index("word_review_log_user_date_idx").on(t.userId, t.reviewedAt),
+    uniqueIndex("word_review_log_answer_idx").on(t.userId, t.answerId),
   ],
 );
 
@@ -695,6 +706,25 @@ export const quickDetails = pgTable(
     uniqueIndex("quick_details_key_idx").on(t.text, t.sourceLang, t.section, t.lang, t.contextKey),
     index("quick_details_created_at_idx").on(t.createdAt),
   ],
+);
+
+/** The words of the day, the same for every learner of a level. Written by the seed on each deploy (`dailyWordRows`). */
+export const dailyWords = pgTable(
+  "daily_words",
+  {
+    id: serial("id").primaryKey(),
+    /** CEFR level: "A1" … "C2". */
+    level: varchar("level", { length: 2 }).notNull(),
+    /** The word's turn within its level, from 0. */
+    position: integer("position").notNull(),
+    /** Language code → the word in that language; one row serves every language pair. */
+    texts: jsonb("texts").$type<Record<string, string>>().notNull(),
+    /** Language code → what the word means, explained in that language. */
+    meanings: jsonb("meanings").$type<Record<string, string>>().notNull(),
+    /** Language code → one sentence with the word, the same in every language. */
+    examples: jsonb("examples").$type<Record<string, string>>().notNull(),
+  },
+  (t) => [uniqueIndex("daily_words_turn_idx").on(t.level, t.position)],
 );
 
 /** The learner's own monster and the name others know them by. A random name is given on the first visit to the site. */

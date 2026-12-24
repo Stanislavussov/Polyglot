@@ -205,7 +205,7 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, showsProgress: true, features: { progress: true, talk: true, liveTalk: true, kids: true }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, showsProgress: true, features: { progress: true, talk: true, liveTalk: true }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /dictionaries/2/people": {
@@ -301,6 +301,9 @@ export function fixtures(long, ui = "en") {
         audio: { langs: ["de"], access: "ok" },
       },
       dueCount: long ? 4321 : 5,
+    },
+    "GET /word-of-day": {
+      word: { id: 1, lang: long ? "kk" : "de", text: long ? "дәлелсіз айыптаудан қорғалған" : "der Regenbogen", translations: [{ lang: "ru", text: long ? W.tr : "радуга" }, { lang: "en", text: long ? W.tr2 : "rainbow" }], meaning: long ? W.sentence : "разноцветная дуга на небе после дождя", example: { target: long ? W.sentence : "Nach dem Regen sahen wir einen Regenbogen.", native: long ? W.sentence : "После дождя мы увидели радугу." }, entryId: null, audio: "ok" },
     },
     "POST /games/snake": {
       audio: "ok",

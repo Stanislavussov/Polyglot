@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { featuredModes, LEARN_MODE_GROUPS, learnModes } from "./learn-modes";
 
-const NONE = { talk: false, liveTalk: false, kids: false };
-const TESTER = { talk: true, liveTalk: false, kids: false };
-const ADMIN = { talk: true, liveTalk: true, kids: false };
+const NONE = { talk: false, liveTalk: false };
+const TESTER = { talk: true, liveTalk: false };
+const ADMIN = { talk: true, liveTalk: true };
 
 const pages = (modes: readonly { page: string }[]) => modes.map((mode) => mode.page);
 
@@ -35,9 +35,9 @@ describe("learning modes", () => {
 });
 
 describe("kids mode", () => {
-  it("is offered last, and only to a learner who has it", () => {
-    expect(learnModes(NONE).map((group) => group.key)).not.toContain("kids");
-    expect(learnModes({ ...NONE, kids: true }).at(-1)?.key).toBe("kids");
+  it("is offered to everyone, a free learner too, and comes last", () => {
+    expect(learnModes(NONE).at(-1)?.key).toBe("kids");
+    expect(learnModes(TESTER).at(-1)?.key).toBe("kids");
   });
 });
 
@@ -55,7 +55,8 @@ describe("the Learn sheet", () => {
       "articles",
       "grammar",
       "mentor",
+      "kids",
     ]);
-    expect(rest.map((group) => group.key)).toEqual(["play", "discover", "practice"]);
+    expect(rest.map((group) => group.key)).toEqual(["play", "discover", "practice", "kids"]);
   });
 });

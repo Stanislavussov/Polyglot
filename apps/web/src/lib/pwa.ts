@@ -4,6 +4,24 @@ export function isAppleMobile(userAgent: string, maxTouchPoints: number): boolea
   return /Macintosh/.test(userAgent) && maxTouchPoints > 1;
 }
 
+interface RelatedAppsNavigator {
+  getInstalledRelatedApps?(): Promise<{ platform: string }[]>;
+}
+
+/**
+ * Whether this site is already installed as an app on the device. Only Chromium answers, through the manifest's
+ * `related_applications`; everywhere else, Safari included, the site cannot know and this says false.
+ */
+export async function installedHere(browser: RelatedAppsNavigator): Promise<boolean> {
+  try {
+    const apps = (await browser.getInstalledRelatedApps?.()) ?? [];
+    return apps.some((app) => app.platform === "webapp");
+  } catch {
+    // Chromium rejects outside a top-level page.
+    return false;
+  }
+}
+
 const LINK = /https?:\/\/\S+/g;
 
 /** What the share sheet handed to Translate (manifest share_target): the text, without the link a browser adds. */

@@ -10,14 +10,15 @@ import {
 } from "@polyglot/core/word-feed";
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
-import { type FedWord, loadFeed, saveFeed } from "./feed-store";
+import { loadFeed, saveFeed } from "./feed-store";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
+import { answersStuck, flushOutbox } from "./outbox";
+import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
 import { settings } from "./settings-store";
 import { today } from "./snake-store";
 import type { AudioAccess } from "./types";
 import { useGameWords } from "./use-game-words";
-import { useResultQueue } from "./use-result-queue";
 
 /** Long enough to see the monster eat; a miss waits for the learner instead. */
 const FED_MS = 950;
@@ -45,7 +46,6 @@ export function useFeedGame() {
   const game = shallowRef<FeedSession | null>(null);
   // The word just played stays on screen for a moment while the engine is already on the next one.
   const frozen = shallowRef<FeedView | null>(null);
-  const unsent = ref<FedWord[]>(saved.unsent);
   const audio = ref<AudioAccess>("off");
   const fresh = shallowRef<FeedItem[]>(saved.fresh);
   const level = ref(saved.level);
@@ -70,7 +70,6 @@ export function useFeedGame() {
 
   function remember(): void {
     saveFeed({
-      unsent: unsent.value,
       day: today(),
       seen,
       seenStarters,
@@ -85,17 +84,20 @@ export function useFeedGame() {
   }
   watch([calm, picked], remember);
 
-  const { saveFailed, send } = useResultQueue(
-    unsent,
-    ({ entryId, result }) => learnApi.feedResult(entryId, result),
+  if (saved.unsent?.length) {
+    adoptUnsent("feed", saved.unsent);
+    remember();
+  }
+  const { removeWord, restoreWord, saveState, saveWords, savingWord } = useGameWords(
+    "feed",
+    (starterId, lang, entryId) => {
+      const withEntry = (item: FeedItem) =>
+        item.starterId === starterId && item.lang === lang ? { ...item, entryId } : item;
+      fresh.value = fresh.value.map(withEntry);
+      if (game.value) game.value = { ...game.value, items: game.value.items.map(withEntry) };
+    },
     remember,
   );
-  const { removeWord, restoreWord, saveState, saveWords, savingWord } = useGameWords((starterId, lang, entryId) => {
-    const withEntry = (item: FeedItem) =>
-      item.starterId === starterId && item.lang === lang ? { ...item, entryId } : item;
-    fresh.value = fresh.value.map(withEntry);
-    if (game.value) game.value = { ...game.value, items: game.value.items.map(withEntry) };
-  }, remember);
 
   const view = computed<FeedView | null>(() => {
     if (phase.value !== "playing") return null;
@@ -114,7 +116,14 @@ export function useFeedGame() {
   );
   const unsaved = computed(() => fresh.value.filter((item) => item.entryId === null));
 
-  function record(item: FeedItem, result: FeedResult): void {
+  function record(item: FeedItem, result: FeedResult, choice: number | null): void {
+    // Picking one of three is weak evidence: a right answer grades only a word due now, but every answer is kept.
+    practiceAnswer(item, {
+      game: "feed",
+      result,
+      practice: result === "fed" && !item.due,
+      ...(result === "missed" && choice !== null ? { given: item.options[choice]?.text } : {}),
+    });
     const { entryId, starterId } = item;
     const missed = result === "missed";
     if (starterId) {
@@ -125,9 +134,6 @@ export function useFeedGame() {
     if (entryId === null) return;
     seen = append(seen, entryId);
     again = missed ? append(again, entryId) : again.filter((id) => id !== entryId);
-    if (!missed && !item.due) return;
-    unsent.value = [...unsent.value, { entryId, result }];
-    void send();
   }
 
   /** `choice` is the option given to the monster, or null when the right one hit the ground. */
@@ -145,7 +151,8 @@ export function useFeedGame() {
       level.value = next.session.level + 1;
       stars.value += earned;
     }
-    record(next.event.item, next.event.type);
+    record(next.event.item, next.event.type, choice);
+    if (feedFinished(next.session)) practiceStep("feed", "finished");
     remember();
     if (next.event.type === "fed") timer = setTimeout(goOn, FED_MS);
   }
@@ -162,7 +169,7 @@ export function useFeedGame() {
     clearTimeout(timer);
     frozen.value = null;
     // Sent first: the server picks the next words by the schedule these results change.
-    await send();
+    await flushOutbox();
     try {
       dealtFor = language.value;
       const dealt = await learnApi.feedGame({
@@ -175,6 +182,7 @@ export function useFeedGame() {
       game.value = dealt.game && createFeedSession(dealt.game.items, level.value);
       audio.value = dealt.audio;
       phase.value = dealt.game ? then : "empty";
+      if (phase.value === "playing") practiceStep("feed", "started");
       if (dealt.game && then === "playing") fresh.value = [];
     } catch {
       phase.value = "failed";
@@ -186,6 +194,7 @@ export function useFeedGame() {
     if (language.value !== dealtFor) return deal("playing");
     fresh.value = [];
     phase.value = "playing";
+    practiceStep("feed", "started");
     remember();
   }
 
@@ -210,12 +219,12 @@ export function useFeedGame() {
     played,
     removeWord,
     restoreWord,
-    saveFailed,
+    saveFailed: answersStuck,
     saveState,
     saveWords,
     savingWord,
     seconds,
-    send,
+    send: flushOutbox,
     stars,
     start,
     unsaved,

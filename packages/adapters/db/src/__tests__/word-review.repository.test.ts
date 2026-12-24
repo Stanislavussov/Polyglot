@@ -8,7 +8,7 @@ const mockDb = {
   insert: vi.fn(() => ({
     values: vi.fn((vals: unknown) => {
       insertCalls.push({ values: vals });
-      return Promise.resolve();
+      return { onConflictDoNothing: () => Promise.resolve() };
     }),
   })),
 };
@@ -26,7 +26,7 @@ beforeEach(() => {
   mockDb.insert.mockImplementation(() => ({
     values: vi.fn((vals: unknown) => {
       insertCalls.push({ values: vals });
-      return Promise.resolve();
+      return { onConflictDoNothing: () => Promise.resolve() };
     }),
   }));
 });

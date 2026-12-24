@@ -16,9 +16,8 @@ export interface Me {
   newWords: number;
   /** Shared dictionaries that wait for this learner's yes. */
   dictionaryInvites: number;
-  /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only);
-   * `kids`: kids mode (testers and the admin). */
-  features: { progress: boolean; talk: boolean; liveTalk: boolean; kids: boolean };
+  /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only). */
+  features: { progress: boolean; talk: boolean; liveTalk: boolean };
 }
 
 export interface LearnerProfile {
@@ -562,4 +561,16 @@ export interface PhotoWordsResult {
   sourceLang: string;
   words: { text: string; translation: string }[];
   canSave: boolean;
+}
+
+/** The word above the translate box; `entryId` once it is in the learner's dictionary. */
+export interface WordOfDay {
+  id: number;
+  lang: string;
+  text: string;
+  translations: { lang: string; text: string }[];
+  meaning: string;
+  example: { target: string; native: string };
+  entryId: number | null;
+  audio: AudioAccess;
 }

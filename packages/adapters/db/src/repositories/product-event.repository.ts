@@ -67,6 +67,7 @@ export const productEventRepository = {
         event: input.event,
         context: input.context,
         plan: input.plan,
+        createdAt: input.at,
       });
     } catch (err) {
       if (isMissingTableError(err)) {

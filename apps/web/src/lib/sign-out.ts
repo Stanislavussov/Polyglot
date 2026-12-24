@@ -1,9 +1,11 @@
 import { api } from "./api";
 import { forgetAccountData } from "./device-data";
+import { flushOutbox } from "./outbox";
 import { pushSupported } from "./push";
 
 // A service worker that never became ready must not hold the learner on the page.
 const PUSH_LOOKUP_TIMEOUT_MS = 3000;
+const OUTBOX_TIMEOUT_MS = 3000;
 
 async function currentPushSubscription(): Promise<PushSubscription | null> {
   if (!pushSupported()) return null;
@@ -24,6 +26,8 @@ export async function signOut(): Promise<void> {
     await api.pushUnsubscribe(subscription.endpoint).catch(() => undefined);
     await subscription.unsubscribe().catch(() => false);
   }
+  // Answers still on this device are wiped below, so they go first; without a network signing out must still work.
+  await Promise.race([flushOutbox(), new Promise((resolve) => setTimeout(resolve, OUTBOX_TIMEOUT_MS))]);
   // Even if the call fails the cookie may be gone; the login page re-checks the session either way.
   await api.logout().catch(() => undefined);
   forgetAccountData();

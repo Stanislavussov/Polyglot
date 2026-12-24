@@ -1,7 +1,13 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { adminUserRepository, aiModelRepository, closeDb, wordPickerPresetRepository } from "@polyglot/adapter-db";
-import { DEFAULT_WORD_PICKER_PRESETS } from "@polyglot/core";
+import {
+  adminUserRepository,
+  aiModelRepository,
+  closeDb,
+  wordOfDayRepository,
+  wordPickerPresetRepository,
+} from "@polyglot/adapter-db";
+import { DEFAULT_WORD_PICKER_PRESETS, dailyWordRows } from "@polyglot/core";
 import bcrypt from "bcryptjs";
 import { config as dotenvConfig } from "dotenv";
 import { bootstrapPlanCatalog } from "./plan-catalog.js";
@@ -78,6 +84,12 @@ async function seed() {
   console.log(
     `Word-picker angles: ${insertedAngles} added, ${DEFAULT_WORD_PICKER_PRESETS.length - insertedAngles} already present`,
   );
+
+  // Unlike the blocks above, nobody edits these in the admin panel: the list in the code is the owner, so a
+  // corrected translation reaches the table with the next deploy.
+  const changedWords = await wordOfDayRepository.putAll(dailyWordRows());
+  // biome-ignore lint/suspicious/noConsole: CLI script output
+  console.log(`Words of the day: ${changedWords} written`);
 
   const email = process.env.ADMIN_EMAIL;
   const password = process.env.ADMIN_PASSWORD;

@@ -62,6 +62,7 @@ import BackLink from "./BackLink.vue";
 import { computed, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
+import { practiceStep } from "../lib/practice-log";
 import { type LangOption, learnApi, type PickedSet, type PickItem, type PickPreset } from "../lib/learn-api";
 import type { SaveState } from "../lib/save-button";
 import { settings } from "../lib/settings-store";
@@ -104,6 +105,7 @@ async function generate(presetId: number | null): Promise<void> {
   busy.value = true;
   limit.value = null;
   errorKey.value = null;
+  practiceStep("pick", "started");
   try {
     const outcome = await learnApi.pickSet(presetId, code);
     if (outcome.status === "empty") {
@@ -114,6 +116,7 @@ async function generate(presetId: number | null): Promise<void> {
     } else {
       empty.value = false;
       set.value = { audio: outcome.audio, run: outcome.run, items: outcome.items };
+      practiceStep("pick", "finished");
     }
   } catch (err) {
     if (err instanceof ApiError && err.code === "limit")
@@ -154,6 +157,7 @@ function save(item: PickItem): Promise<void> {
     try {
       item.entryId = (await learnApi.pickSave(item.id)).entryId;
       item.saved = true;
+      practiceStep("pick", "saved");
       toast(t("web.translate.savedToDictionary"));
     } catch {
       errorKey.value = "web.learn.pick.stale";
@@ -187,6 +191,7 @@ async function saveAll(): Promise<void> {
       item.entryId = entries.find((entry) => entry.itemId === item.id)?.entryId ?? item.entryId;
     }
     removedIds.value = new Set();
+    practiceStep("pick", "saved");
     toast(t("web.translate.savedToDictionary"));
   } catch {
     errorKey.value = "web.learn.pick.stale";

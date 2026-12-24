@@ -682,6 +682,7 @@
   "web.translate.remove": "Удалить",
   "web.translate.removeFromDictionary": "Удалить из словаря",
   "web.translate.removed": "Удалено из словаря",
+  "web.wordOfDay.title": "Слово дня",
   "web.translate.recent": "Недавние переводы",
   "web.translate.recentEmpty": "Здесь появятся ваши последние переводы.",
   "web.translate.clearHistory": "Очистить историю",

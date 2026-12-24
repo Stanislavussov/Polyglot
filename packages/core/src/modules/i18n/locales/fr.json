@@ -682,6 +682,7 @@
   "web.translate.remove": "Retirer",
   "web.translate.removeFromDictionary": "Retirer du dictionnaire",
   "web.translate.removed": "Retiré de votre dictionnaire",
+  "web.wordOfDay.title": "Mot du jour",
   "web.translate.recent": "Traductions récentes",
   "web.translate.recentEmpty": "Vos dernières traductions apparaîtront ici.",
   "web.translate.clearHistory": "Effacer l’historique",

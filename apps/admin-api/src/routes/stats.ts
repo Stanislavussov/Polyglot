@@ -3,6 +3,7 @@ import {
   dictionaryLookupLogRepository,
   languageDetectionRepository,
   PRODUCT_EVENT_RETENTION_DAYS,
+  practiceStatsRepository,
   productEventRepository,
   requestTimingRepository,
   statsRepository,
@@ -11,6 +12,8 @@ import {
 } from "@polyglot/adapter-db";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+
+const practiceQuerySchema = z.object({ days: z.coerce.number().int().min(1).max(365).default(30) });
 
 const daysQuerySchema = z.object({
   // Non-numeric `days` is rejected (400); out-of-range values are clamped to 1..90.
@@ -77,6 +80,18 @@ export async function statsRoutes(app: FastifyInstance) {
     ]);
 
     return { days, retentionDays: PRODUCT_EVENT_RETENTION_DAYS, totals, breakdown, byDay };
+  });
+
+  /** Every game and learning mode: its funnel, how the words went, and the mistakes. Kept for good, so a year is a fair window. */
+  app.get("/stats/practice", async (request) => {
+    const { days } = practiceQuerySchema.parse(request.query);
+    const [steps, answers, missedWords, mistakeKinds] = await Promise.all([
+      practiceStatsRepository.steps(days),
+      practiceStatsRepository.answers(days),
+      practiceStatsRepository.missedWords(days),
+      practiceStatsRepository.mistakeKinds(days),
+    ]);
+    return { days, steps, answers, missedWords, mistakeKinds };
   });
 
   app.get("/stats/dictionary-lookups", async (request) => {

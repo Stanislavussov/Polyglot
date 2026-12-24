@@ -82,6 +82,7 @@ import { AppWindow, ChevronRight, CircleDot, Headphones, Info, Mic, PanelTop } f
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
 import { lang, t } from "../lib/i18n";
+import { practiceStep } from "../lib/practice-log";
 import { type LessonHistory, lessonApi } from "../lib/lesson-api";
 import { canShareAudio, type LessonSource } from "../lib/lesson-capture";
 import { languageName, settings } from "../lib/settings-store";
@@ -110,7 +111,10 @@ const detail = ref<TalkDetail | null>(null);
 const noticeText = ref<string | null>(null);
 const opening = ref<string | null>(null);
 
-const recording = useLessonRecording((next) => showReview(next));
+const recording = useLessonRecording((next) => {
+  practiceStep("lesson", "finished");
+  showReview(next);
+});
 
 const shareAudio = canShareAudio(navigator as Navigator & { userAgentData?: { mobile?: boolean } });
 function offered(value: LessonSource): boolean {
@@ -176,6 +180,7 @@ async function begin(): Promise<void> {
     return;
   }
   stage.value = "recording";
+  practiceStep("lesson", "started");
   askToNotify();
 }
 
