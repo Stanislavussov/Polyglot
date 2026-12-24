@@ -1,7 +1,7 @@
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
 import { findStarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "../word-snake/board.js";
-import { nativeClues } from "../word-snake/clues.js";
+import { MAX_CLUE_LETTERS, nativeClues } from "../word-snake/clues.js";
 import { pickSnakeItems } from "../word-snake/pick.js";
 import type { WordSnakeDeps } from "../word-snake/service.js";
 import { ALL_LANGUAGES } from "../word-snake/session.js";
@@ -64,9 +64,6 @@ function otherRightAnswers(cards: readonly SrsDueVocabularyCard[]): Map<number, 
   }
   return found;
 }
-
-/** A longer meaning is an explanation, not a word the monster can ask for; it would not be read in time either. */
-const MAX_CLUE_LETTERS = 48;
 
 /**
  * A game in one language the learner studies, or in all of them: their own words, due first, then ready-made words of their level

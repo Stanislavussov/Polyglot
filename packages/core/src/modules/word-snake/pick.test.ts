@@ -101,6 +101,13 @@ describe("pickSnakeItems", () => {
     expect(pickSnakeItems(source({ due: [sentence, foreign] }))).toBeNull();
   });
 
+  it("leaves out a word whose clue is a whole explanation", () => {
+    const explained = card("weather", "состояние атмосферы в данном месте в данное время суток");
+    expect(pickSnakeItems(source({ due: [explained, card("bottle", "бутылка")] }))?.items.map((i) => i.answer)).toEqual(
+      ["bottle"],
+    );
+  });
+
   it("offers each dictionary entry once even when it is due in several languages", () => {
     const first = card("weather", "погода");
     const twin = { ...card("weather", "Wetter"), entryId: first.entryId, targetLangId: 3 };

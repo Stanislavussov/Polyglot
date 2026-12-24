@@ -5,6 +5,7 @@
  * 2. The same day deals the same words; words already played come after the ones not played yet.
  * 3. A chosen language is the only one in the game: its words, clues in the native language, tiles of its own words.
  *    `ALL_LANGUAGES` mixes every studied one, each word once and at its language's level; with one language it is that one.
+ * 4. The game opens with short single words; sentences, saved or ready-made, never get in, however many come first.
  */
 import { describe, expect, it } from "vitest";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
@@ -45,6 +46,16 @@ describe("startWordSnake for an empty dictionary", () => {
     const second = await startWordSnake(newcomer("de", "A2"), 7, NOW, { seenStarters: played });
     expect(second?.items.some((item) => played.includes(item.starterId ?? ""))).toBe(false);
   });
+});
+
+it("never deals a ready-made sentence, in whatever language it is short", async () => {
+  const seenStarters: string[] = [];
+  for (let round = 0; round < 20; round++) {
+    const game = await startWordSnake(newcomer("de", "A1"), 7, NOW, { seenStarters });
+    seenStarters.push(...(game?.items.flatMap((item) => item.starterId ?? []) ?? []));
+  }
+  expect(seenStarters).toContain("at home");
+  for (const sentence of ["good night", "I don't know"]) expect(seenStarters).not.toContain(sentence);
 });
 
 const LANG_ID = { ru: 1, en: 2, cs: 3 };
@@ -92,6 +103,18 @@ describe("startWordSnake for a learner of several languages", () => {
     const saved = game?.items.filter((item) => item.entryId !== null).map((item) => item.answer);
     // "počasí" has six letters: it fits a beginner's board.
     expect(saved).toEqual(own);
+  });
+
+  it("finds the learner's own words behind a hundred saved sentences and opens with the short ones", async () => {
+    const sentences = Array.from({ length: 100 }, (_, i) => card(100 + i, "I like green tea", "en", "чай", "ru"));
+    const phrase = card(1, "break the ice", "en", "растопить лёд", "ru");
+    const words = ["tree", "bottle", "friend"].map((word, i) => card(2 + i, word, "en", "x", "ru"));
+    const saved = [...sentences, phrase, ...words];
+    const deps = learnerOf(["en"], []);
+    deps.vocabularyRepository.findDueForSrs = async (_user, _now, limit) => saved.slice(0, limit);
+    const game = await startWordSnake(deps, 7, NOW);
+    expect(game?.items.slice(0, 4).map((item) => item.answer)).toEqual(["tree", "bottle", "friend", "break the ice"]);
+    expect(game?.items.slice(4).every((item) => item.starterId)).toBe(true);
   });
 
   it("mixes every studied language only when asked, each word once and at its own level", async () => {

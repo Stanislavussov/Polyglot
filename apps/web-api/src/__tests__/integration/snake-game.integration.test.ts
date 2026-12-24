@@ -4,6 +4,7 @@
  * Spec:
  * - The game is dealt from the learner's own words in the language they study, clued in their native one;
  *   places their dictionary leaves empty go to ready-made words of their level.
+ * - A game opens with short single words; phrases come after them.
  * - A ready-made word can be saved into the dictionary once, by its id; an unknown id or a language not studied cannot.
  * - The learner chooses which of their languages to play: no word or clue in another studied one gets in.
  *   Only a mix, when asked for, brings all of them.
@@ -85,11 +86,16 @@ describe("web word game (integration)", () => {
 
     const game = gameOf(await browser.post("/api/games/snake"));
     expect(game?.languageCode).toBe("de");
-    expect(game?.items.slice(0, 2)).toEqual([
-      { entryId: house, answer: "das Haus", clue: "дом", clueLang: "ru", kind: "expression" },
-      { entryId: tree, answer: "Baum", clue: "дерево", clueLang: "ru", kind: "word" },
-    ]);
-    expect(game?.items.slice(2).every((item) => item.entryId === null)).toBe(true);
+    // Short single words open the game; the phrase waits for the fourth board.
+    expect(game?.items[0]).toEqual({ entryId: tree, answer: "Baum", clue: "дерево", clueLang: "ru", kind: "word" });
+    expect(game?.items[3]).toEqual({
+      entryId: house,
+      answer: "das Haus",
+      clue: "дом",
+      clueLang: "ru",
+      kind: "expression",
+    });
+    expect(game?.items.filter((item) => item.entryId === null)).toHaveLength(8);
 
     // The JSON that reached the browser is a playable game: walking its path solves the first word.
     let session = game as SnakeSession;

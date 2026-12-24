@@ -185,8 +185,8 @@ module.exports = {
         "The web plays the game with the real rules through @polyglot/core/word-snake (session.ts), so everything that " +
         "entry reaches ships to the browser: it may import only its own engine files, never a package or a port.",
       severity: "error",
-      from: { path: "^packages/core/src/modules/word-snake/(session|chain|board|items)\\.ts$" },
-      to: { pathNot: "^packages/core/src/modules/word-snake/(session|chain|board|items)\\.ts$" },
+      from: { path: "^packages/core/src/modules/word-snake/(session|chain|board|items|warm-up)\\.ts$" },
+      to: { pathNot: "^packages/core/src/modules/word-snake/(session|chain|board|items|warm-up)\\.ts$" },
     },
     {
       name: "word-feed-engine-browser-safe",

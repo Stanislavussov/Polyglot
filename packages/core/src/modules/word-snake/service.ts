@@ -1,11 +1,12 @@
 import type { LanguageCachePort } from "../../ports/language-cache.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
-import { starterWords } from "../starter-words/starter-words.js";
+import { type StarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "./board.js";
 import { pickSnakeItems, SNAKE_ITEMS_PER_GAME, type SnakeCandidates } from "./pick.js";
 import { ALL_LANGUAGES, createSnakeSession, type SnakeSession } from "./session.js";
 import { takeInTurn } from "./turns.js";
+import { easeIn } from "./warm-up.js";
 
 export interface WordSnakeDeps {
   vocabularyRepository: Pick<VocabularyRepository, "findDueForSrs" | "findAheadForSrs">;
@@ -13,8 +14,15 @@ export interface WordSnakeDeps {
   languageCache: Pick<LanguageCachePort, "getAllLangs">;
 }
 
-/** Enough rows that words filtered out by level or language still leave a full game. */
-const CANDIDATE_ROWS = 60;
+/**
+ * Enough rows that a learner's own words fill the game even when sentences, long phrases and other languages,
+ * which it leaves out, come first in the schedule.
+ */
+const CANDIDATE_ROWS = 200;
+
+/** The ready-made set keeps sentences too: "how are you" as a phrase of no part of speech, "I don't know" as a verb. */
+const isWordOrPhrase = (word: StarterWord): boolean =>
+  word.kind === "word" || (word.pos !== "other" && !word.id.startsWith("I "));
 
 export interface SnakeRequest {
   /** Entries already played this visit; other words come before them. */
@@ -55,7 +63,10 @@ export async function startWordSnake(
     nativeLang: settings?.nativeLang,
     seen,
     startersFor: (code, level) => {
-      const words = shuffled(starterWords(level, code, settings?.nativeLang ?? ""), seededRandom(seed));
+      const words = shuffled(
+        starterWords(level, code, settings?.nativeLang ?? "").filter(isWordOrPhrase),
+        seededRandom(seed),
+      );
       return [...words.filter((w) => !played.has(w.id)), ...words.filter((w) => played.has(w.id))];
     },
     learningLangs,
@@ -69,9 +80,11 @@ export async function startWordSnake(
       SNAKE_ITEMS_PER_GAME,
     );
     const [main] = picks;
-    return main ? createSnakeSession({ items, seed, languageCode: ALL_LANGUAGES, level: main.level }) : null;
+    return main
+      ? createSnakeSession({ items: easeIn(items), seed, languageCode: ALL_LANGUAGES, level: main.level })
+      : null;
   }
   const picked = pickSnakeItems({ ...candidates, language });
   if (!picked) return null;
-  return createSnakeSession({ ...picked, seed });
+  return createSnakeSession({ ...picked, items: easeIn(picked.items), seed });
 }

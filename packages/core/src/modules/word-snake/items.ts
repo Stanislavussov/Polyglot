@@ -38,7 +38,11 @@ export function snakeDifficulty(level: string): SnakeDifficulty {
   return INTERMEDIATE;
 }
 
-const MAX_WORDS = 4;
+/**
+ * The dictionary files everything up to six words as a "phrase", so "I would like tea" reaches the game as one:
+ * the length keeps sentences out.
+ */
+const MAX_WORDS = 3;
 /** A whole-word tile must still read at the smallest type size on a 390px phone. */
 const MAX_TILE_LETTERS = 6;
 const LETTERS_ONLY = /^\p{L}+$/u;

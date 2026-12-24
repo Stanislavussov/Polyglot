@@ -53,12 +53,28 @@ export function neighbours(cell: number, size: number): number[] {
 
 export const areAdjacent = (a: number, b: number, size: number): boolean => neighbours(a, size).includes(b);
 
-function walk(length: number, size: number, rng: Random): number[] {
+const isDiagonal = (a: number, b: number, size: number): boolean =>
+  a % size !== b % size && Math.floor(a / size) !== Math.floor(b / size);
+
+/** How likely a diagonal step is beside a straight one: a finger follows a mostly straight snake more easily. */
+const DIAGONAL_WEIGHT = 0.4;
+
+/** The cells to try next in random order, the likelier ones tending to come first. */
+function nextSteps(cell: number, size: number, diagonalWeight: number, rng: Random): number[] {
+  return neighbours(cell, size)
+    .map((next) => ({ next, weight: isDiagonal(cell, next, size) ? diagonalWeight : 1 }))
+    .filter(({ weight }) => weight > 0)
+    .map(({ next, weight }) => ({ next, rank: rng() ** (1 / weight) }))
+    .sort((a, b) => b.rank - a.rank)
+    .map(({ next }) => next);
+}
+
+function walk(length: number, size: number, diagonalWeight: number, rng: Random): number[] {
   for (let attempt = 0; attempt < 200; attempt++) {
     const path = [Math.floor(rng() * size * size)];
     const extend = (): boolean => {
       if (path.length === length) return true;
-      for (const next of shuffled(neighbours(path[path.length - 1] as number, size), rng)) {
+      for (const next of nextSteps(path[path.length - 1] as number, size, diagonalWeight, rng)) {
         if (path.includes(next)) continue;
         path.push(next);
         if (extend()) return true;
@@ -102,17 +118,27 @@ export interface BuildBoardInput {
   fillLetters: readonly string[];
   rng: Random;
   size?: number;
+  /** No diagonal steps at all. */
+  straight?: boolean;
 }
 
-export function buildBoard({ answer, decoys, fillLetters, rng, size = 5 }: BuildBoardInput): SnakeBoard {
+export function buildBoard({
+  answer,
+  decoys,
+  fillLetters,
+  rng,
+  size = 5,
+  straight = false,
+}: BuildBoardInput): SnakeBoard {
+  const diagonalWeight = straight ? 0 : DIAGONAL_WEIGHT;
   const firstTile = answer.findIndex((t) => t.type === "tile");
   // The letter touching the first tile: the one before it, or after it when the phrase opens with a tile ("das Haus").
   const anchorStep = firstTile > 0 ? firstTile - 1 : 1;
   const roomForTrap = (p: number[]) =>
     firstTile < 0 || !decoys.length || neighbours(p[anchorStep] as number, size).some((c) => !p.includes(c));
-  let path = walk(answer.length, size, rng);
+  let path = walk(answer.length, size, diagonalWeight, rng);
   // A path that curls round that letter leaves no cell beside it for the wrong tile.
-  for (let retry = 0; retry < 50 && !roomForTrap(path); retry++) path = walk(answer.length, size, rng);
+  for (let retry = 0; retry < 50 && !roomForTrap(path); retry++) path = walk(answer.length, size, diagonalWeight, rng);
   const cells: (SnakeToken | null)[] = Array(size * size).fill(null);
   path.forEach((cell, i) => {
     cells[cell] = answer[i] as SnakeToken;

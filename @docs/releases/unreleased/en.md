@@ -273,3 +273,4 @@
 - A word's etymology now opens for words in your own language too, not only for the ones you are learning.
 - While your mentor is thinking, you now see a small, calm sign right where the answer will appear.
 - The site’s menu is easier to read: “My monster”, “Friends”, settings and your plan are now in plain sight, sorted into groups, and the arrow beside Learning opens every game and mode. When a friend sends you something new, the menu shows a mark.
+- “Word snake” is easier to get into: every game opens with three short words on simple boards, the letters bend diagonally less often, and whole sentences no longer turn up, only words and short phrases from your dictionary. Not enough of your own yet? Ready-made ones join in.

@@ -168,7 +168,8 @@ Behavioral invariants, not API surface — read source for signatures.
 
 - The server deals (`startWordSnake`: the learner's own words, due first, fitting their level, then starter
   words up to a full game); the browser plays, since a finger cannot wait for a request; each own word played comes back
-  as one review (`SNAKE_REVIEW_RATING`).
+  as one review (`SNAKE_REVIEW_RATING`). No sentences: a phrase has at most three words, since `inputType` calls up to six
+  a phrase. The first `WARM_UP_WORDS` boards are short single words with no diagonal step and no wrong tile.
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.

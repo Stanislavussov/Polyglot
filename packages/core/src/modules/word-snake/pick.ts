@@ -1,7 +1,7 @@
 import type { UserLearningLanguage } from "../../ports/user.repository.js";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
 import type { StarterWord } from "../starter-words/starter-words.js";
-import { nativeClues } from "./clues.js";
+import { MAX_CLUE_LETTERS, nativeClues } from "./clues.js";
 import { isPlayable, type SnakeItem, snakeDifficulty, snakeItemKind } from "./items.js";
 
 export const SNAKE_ITEMS_PER_GAME = 10;
@@ -33,6 +33,9 @@ export interface SnakePick {
   level: string;
   items: SnakeItem[];
 }
+
+const fitsSnake = (item: SnakeItem, level: string): boolean =>
+  isPlayable(item, snakeDifficulty(level)) && Array.from(item.clue).length <= MAX_CLUE_LETTERS;
 
 interface Candidate {
   languageCode: string;
@@ -73,7 +76,7 @@ function candidateOf(
 export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_GAME): SnakePick | null {
   const levelOf = new Map(source.levels.map((l) => [l.languageCode, l.proficiencyLevel]));
   const chosen = source.learningLangs.filter((code) => code === source.language);
-  const fits = source.fits ?? ((item, level) => isPlayable(item, snakeDifficulty(level)));
+  const fits = source.fits ?? fitsSnake;
   const learning = new Set(chosen.length > 0 ? chosen : source.learningLangs);
   const cards = [...source.due, ...source.ahead];
   const native = source.nativeLang
