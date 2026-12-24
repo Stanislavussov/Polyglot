@@ -60,9 +60,8 @@
               <span class="sr-only">{{ senderOf(word)!.nickname }}</span>
             </template>
             <div class="min-w-0 flex-1 break-words">
-              <p class="text-base font-semibold" :lang="word.sourceLang">
-                <span v-if="word.emoji" class="mr-2" aria-hidden="true">{{ word.emoji }}</span>{{ word.original }}
-              </p>
+              <!-- No word emoji: beside the monster and the reaction it was a third picture in the row. -->
+              <p class="text-base font-semibold" :lang="word.sourceLang">{{ word.original }}</p>
               <p v-if="word.meanings.length" class="text-sm text-ink-muted">{{ word.meanings.map(({ text }) => text).join(", ") }}</p>
             </div>
             <span v-if="word.reaction" class="shrink-0 text-2xl leading-none">{{ word.reaction }}</span>
