@@ -352,7 +352,26 @@ async function kidsWalk(page, shot) {
       await page.waitForTimeout(100);
     }
   }
+  for (const problem of await kidsWayOut(page, shot)) problems.add(problem);
   return [...problems];
+}
+
+/** Holds the cross with a finger that slides off it: the count must show clear of the finger, then the lesson closes. */
+async function kidsWayOut(page, shot) {
+  const problems = [];
+  const cross = await page.locator("dialog .hold").boundingBox();
+  const [x, y] = [cross.x + cross.width / 2, cross.y + cross.height / 2];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 10, y + 60);
+  const count = await page.locator("dialog .countdown").boundingBox({ timeout: 1000 });
+  const clear = count.y > cross.y + cross.height || count.x + count.width < cross.x;
+  if (!clear) problems.push("the countdown is under the finger");
+  await shot("hold", false);
+  const left = await page.locator("dialog").waitFor({ state: "detached", timeout: 4000 }).then(() => true, () => false);
+  await page.mouse.up();
+  if (!left) problems.push("holding the cross does not leave the lesson");
+  return problems;
 }
 
 /** Headless browsers may lack the codec or the speaker, and real speech takes minutes: each clip ends at once. */

@@ -321,6 +321,8 @@ lessons with written words, and letters and words to put in order. From 10 the o
 links to them. The grown-up's page (`KidsView`) is an ordinary page, the child's screen
 (`KidsStage`) covers everything as a modal dialog. On it nothing can be lost and there
 is no clock, and before 7 nothing has to be read. The only way out is `HoldButton`, held for two seconds.
+It sits on the right, since an iPad in full screen puts its own cross over the left corner, and counts down in the
+middle of the screen, where the finger does not cover it.
 Letters and pictures there are drawn as large as the screen allows, the one exception to the type scale; it borrows the
 `scene-*` tokens from "Feed the monster" and owns `kids-*`. Pictures are Microsoft's Fluent Emoji (flat, MIT) as files
 in `public/kids/pictures`, never the phone's own emoji; what must take any colour is drawn in `KidsPicture`.
