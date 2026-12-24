@@ -5,7 +5,7 @@
  *    be described, at any level and in any language. Every language has an opener.
  * 2. The one who guesses is never told the word; the one who reviews is.
  * 3. The monster guesses when one of its guesses is the word, or another name for exactly the same thing.
- * 4. After a miss the learner gets a tip; after a hit only the right guess. The definition comes with both.
+ * 4. After a miss the learner sees the wrong guesses; after a hit only the right one. The definition comes with both.
  *    So does the check of the language: the corrected text and each mistake with its reason, or neither when there was nothing to correct.
  * 5. Saying the word itself costs nothing: no AI call, no attempt.
  * 6. The daily allowance comes from settings per plan and is checked before the AI is called; no plan and no role passes
@@ -40,7 +40,6 @@ const REVIEW = {
   alsoCounts: ["job interview"],
   corrected: "",
   mistakesFound: [] as (typeof MISTAKE)[],
-  tip: "Скажите, где это бывает.",
   dictionaryDefinition: "a formal meeting where somebody asks you questions",
 };
 
@@ -129,7 +128,6 @@ describe("explainWord", () => {
       guesses: ["Interview"],
       corrected: null,
       mistakes: [],
-      tip: null,
       definition: REVIEW.dictionaryDefinition,
     });
     const [guess, review] = prompts as [string, string];
@@ -142,7 +140,7 @@ describe("explainWord", () => {
     expect(await setup({ guesses: ["a job interview"] }).describeIt("a meeting")).toMatchObject({ status: "guessed" });
   });
 
-  it("answers a miss with its guesses, a tip and the corrected text", async () => {
+  it("answers a miss with its guesses and the corrected text", async () => {
     const { describeIt } = setup({
       review: { corrected: "People ask you questions.", mistakesFound: [MISTAKE, { ...MISTAKE, fragment: " " }] },
     });
@@ -151,7 +149,6 @@ describe("explainWord", () => {
       guesses: ["meeting", "exam"],
       corrected: "People ask you questions.",
       mistakes: [MISTAKE],
-      tip: REVIEW.tip,
       definition: REVIEW.dictionaryDefinition,
     });
   });

@@ -14,8 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import type { SnakeResult } from "@polyglot/core/word-snake";
-import { Check, Lightbulb, SkipForward } from "lucide-vue-next";
+import { Check, Lightbulb, SkipForward, X } from "lucide-vue-next";
 import type { Component } from "vue";
 import { t } from "../lib/i18n";
 import type { HistoryWord } from "../lib/snake-store";
@@ -25,9 +24,10 @@ import GameWord from "./GameWord.vue";
 defineProps<{ words: HistoryWord[]; propsOf: (word: HistoryWord) => InstanceType<typeof GameWord>["$props"] }>();
 const emit = defineEmits<{ open: [open: boolean]; change: [word: HistoryWord, change: "save" | "remove" | "restore"] }>();
 
-const RESULT: Record<SnakeResult, { icon: Component; label: string }> = {
+const RESULT: Record<HistoryWord["result"], { icon: Component; label: string }> = {
   solved: { icon: Check, label: "web.snake.result.solved" },
   helped: { icon: Lightbulb, label: "web.snake.result.helped" },
+  missed: { icon: X, label: "web.explain.result.missed" },
   skipped: { icon: SkipForward, label: "web.snake.result.skipped" },
 };
 </script>

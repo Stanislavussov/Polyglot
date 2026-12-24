@@ -343,8 +343,9 @@ Every other game shares `GameLanguage` (the language badge opens the choice), `G
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
 line) and `ComposerCard`, whose placeholder is a way to begin. The bubble's first words name the language to answer in, with its flag. Every judged answer,
-guessed or not, becomes a short talk: the learner's text with its mistakes underlined (`TalkTranscript`), the monster's check (corrected text, each reason, a
-dictionary definition), then "Explain in more detail", which asks the mentor and lets the learner ask on. The box empties on sending; the save button stands by the word; the owner asked to keep it this simple. So voice and typing work as everywhere else.
+guessed or not, ends the word: the learner's text with its mistakes underlined (`TalkTranscript`), the monster's check (corrected text, each reason, a
+dictionary definition), then only "Next word". One description and one check a word, no chat under it: the owner asked that it never grows (2026-12-24).
+The box empties on sending; the save button stands by the word. Voice and typing work as everywhere else.
 "Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
 (`lib/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the
 tokens. The monster there is the learner's own drawing, cut out flat: the owner turned down a rounded one (2026-12-24). Cities on

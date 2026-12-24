@@ -31,8 +31,6 @@ export type ExplainAnswer =
       corrected: string | null;
       /** Empty when nothing was corrected. */
       mistakes: ExplainMistake[];
-      /** What to add, in the interface language; only after a miss. */
-      tip: string | null;
       definition: string;
     }
   /** The description says the word itself; no attempt is spent. */

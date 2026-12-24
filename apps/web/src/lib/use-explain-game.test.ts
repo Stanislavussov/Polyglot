@@ -1,10 +1,9 @@
 /**
  * Spec — one visit to "Explain it to the monster":
  *
- * 1. A guessed word stays on screen until the learner goes on; the box empties as the text is sent. A text not checked
+ * 1. One description a word: checked, guessed or not, it stays on screen until the learner goes on; the box empties as the text is sent. A text not checked
  *    (it says the word, or is in another language) comes back to be mended, unless something new was typed meanwhile.
- * 2. Looking at the translation makes a later guess count as helped, after a reload too; so does a miss,
- *    since its check shows a model description.
+ * 2. Looking at the translation makes a later guess count as helped, after a reload too.
  * 3. A failed request and a reached limit keep the text and the word.
  * 4. A word cannot be skipped while the monster thinks; an answer to a game already left is dropped.
  *    A word no longer in the account brings a new game.
@@ -29,10 +28,9 @@ const GUESSED = {
   guesses: ["tree"],
   corrected: null,
   mistakes: [],
-  tip: null,
   definition: "a tall plant",
 };
-const MISSED = { ...GUESSED, status: "missed", guesses: ["house"], tip: "Say more." };
+const MISSED = { ...GUESSED, status: "missed", guesses: ["house"] };
 
 async function visit() {
   const game = useExplainGame();
@@ -68,7 +66,7 @@ describe("useExplainGame", () => {
       description: "It is tall.",
       helped: false,
     });
-    expect([game.guessed.value, game.index.value, game.item.value?.entryId]).toEqual([true, 0, 11]);
+    expect([game.judged.value, game.index.value, game.item.value?.entryId]).toEqual([true, 0, 11]);
     game.next();
     expect([game.text.value, game.answer.value, game.index.value]).toEqual(["", null, 1]);
     game.skip();
@@ -76,13 +74,22 @@ describe("useExplainGame", () => {
     expect(game.played.value.map((w) => w.result)).toEqual(["solved", "skipped"]);
   });
 
-  it("empties the box after a miss, which shows a model description and so is help", async () => {
+  it("takes one description a word: a missed one is checked and the game goes on", async () => {
     server.explainWord.mockResolvedValueOnce(MISSED);
     const game = await visit();
     await tell(game);
-    expect([game.text.value, game.told.value, game.guessed.value]).toEqual(["", "It is tall.", false]);
+    expect([game.text.value, game.told.value, game.judged.value, game.index.value]).toEqual([
+      "",
+      "It is tall.",
+      true,
+      0,
+    ]);
     await tell(game, "It is tall and green.");
-    expect(game.played.value[0]?.result).toBe("helped");
+    expect(server.explainWord).toHaveBeenCalledTimes(1);
+    game.next();
+    expect([game.text.value, game.answer.value, game.index.value]).toEqual(["", null, 1]);
+    expect(game.played.value.map((w) => w.result)).toEqual(["missed"]);
+    expect((await visit()).index.value).toBe(1);
   });
 
   it.each([
@@ -104,7 +111,7 @@ describe("useExplainGame", () => {
     const asked = tell(game);
     expect([game.text.value, game.told.value]).toEqual(["", "It is tall."]);
     game.text.value = "It is tall. It is green.";
-    reply(MISSED);
+    reply({ status: "named", said: "tree" });
     await asked;
     expect(game.text.value).toBe("It is tall. It is green.");
   });

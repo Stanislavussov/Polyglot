@@ -358,7 +358,6 @@ export function fixtures(long, ui = "en") {
         : description.includes("Dach")
           ? []
           : [{ fragment: "wohnen", correction: "wohnt", explanation: "After “man” the verb stands in the singular." }],
-      tip: description.includes("Dach") ? null : long ? W.sentence : "Say what it is made of.",
       definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
     }),
     "GET /onboarding": { onboarded: false, step: 0, hookWords: { de: ["Hund", "Katze"] } },

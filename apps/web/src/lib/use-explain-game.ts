@@ -51,10 +51,10 @@ export function useExplainGame() {
   const busy = ref(false);
   const failed = ref(false);
   const limit = shallowRef<{ resetAt?: string } | null>(null);
-  /** A look at the translation makes a guessed word count as recalled with effort; a missed description does not. */
+  /** A look at the translation makes a guessed word count as recalled with effort; a missed description is no grade. */
   const helped = ref(false);
-  /** The word was guessed and stays on screen until the learner goes on. */
-  const guessed = ref(false);
+  /** One description a word: it was checked and stays on screen, guessed or not, until the learner goes on. */
+  const judged = ref(false);
   let seen: number[] = [];
   let seenStarters: string[] = [];
   /** An answer to a word already left must not land on the next one. */
@@ -71,7 +71,7 @@ export function useExplainGame() {
   );
   const { removed } = words;
 
-  const index = computed(() => results.value.length - (guessed.value ? 1 : 0));
+  const index = computed(() => results.value.length - (judged.value ? 1 : 0));
   const item = computed(() => game.value?.items[index.value] ?? null);
   const finished = computed(() => phase.value === "ready" && item.value === null);
   const played = computed<HistoryWord[]>(() => {
@@ -88,7 +88,7 @@ export function useExplainGame() {
       day: today(),
       game: game.value,
       results: results.value,
-      helped: helped.value && !guessed.value,
+      helped: helped.value && !judged.value,
       seen,
       seenStarters,
       language: language.value,
@@ -110,7 +110,7 @@ export function useExplainGame() {
     busy.value = false;
     failed.value = false;
     helped.value = false;
-    guessed.value = false;
+    judged.value = false;
   }
 
   function finish(result: HistoryWord["result"]): void {
@@ -130,7 +130,7 @@ export function useExplainGame() {
   async function tell(): Promise<void> {
     const word = item.value;
     const description = text.value.trim();
-    if (!word || !game.value || busy.value || guessed.value || !description) return;
+    if (!word || !game.value || busy.value || judged.value || !description) return;
     const asked = round;
     busy.value = true;
     failed.value = false;
@@ -149,15 +149,12 @@ export function useExplainGame() {
       if (asked !== round) return;
       answer.value = said;
       if (!("definition" in said)) giveBack(description);
-      if (said.status === "guessed") {
-        haptic("success");
-        finish(helped.value ? "helped" : "solved");
-        guessed.value = true;
+      if (said.status === "guessed" || said.status === "missed") {
+        if (said.status === "guessed") haptic("success");
+        finish(said.status === "missed" ? "missed" : helped.value ? "helped" : "solved");
+        judged.value = true;
         // Once more: the help belonged to the word just finished, not to the one a reload brings up.
         remember();
-      } else if (said.status === "missed") {
-        // The check shows a model description: a guess after reading it is a guess with help.
-        help();
       }
     } catch (error) {
       if (asked !== round) return;
@@ -177,14 +174,14 @@ export function useExplainGame() {
     remember();
   }
 
-  /** From a guessed word to the next one. */
+  /** From a checked word to the next one. */
   function next(): void {
     clearRound();
   }
 
   function skip(): void {
     // The server grades a guess on its own: a word skipped in the meantime would be both skipped and recalled.
-    if (!item.value || guessed.value || busy.value) return;
+    if (!item.value || judged.value || busy.value) return;
     clearRound();
     finish("skipped");
   }
@@ -243,10 +240,10 @@ export function useExplainGame() {
     failed,
     finished,
     game,
-    guessed,
     help,
     index,
     item,
+    judged,
     language,
     limit,
     next,

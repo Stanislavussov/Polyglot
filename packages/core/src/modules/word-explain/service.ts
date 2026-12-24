@@ -123,7 +123,6 @@ export async function explainWord(request: ExplainRequest, deps: WordExplainDeps
     guesses: hit ? [hit] : guesses,
     corrected,
     mistakes: corrected ? review.mistakes : [],
-    tip: hit || !review.tip ? null : review.tip,
     definition: review.definition,
   };
 }

@@ -31,7 +31,6 @@ async function setUp({ perDay = 10 } = {}) {
       alsoCounts: [],
       corrected: "Es ist sehr groß.",
       mistakesFound: [MISTAKE],
-      tip: "Say where it grows.",
       dictionaryDefinition: "eine große Pflanze",
     });
   };
@@ -98,7 +97,6 @@ describe("explain it to the monster (integration)", () => {
       guesses: ["der Stuhl"],
       corrected: "Es ist sehr groß.",
       mistakes: [MISTAKE],
-      tip: "Say where it grows.",
     });
     expect(await dueInDays(userId, tree)).toBe(-1);
 
