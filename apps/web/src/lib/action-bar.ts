@@ -16,7 +16,9 @@ export interface BarAction {
   locked?: boolean;
 }
 
-export const MENU = "menu z-50 min-w-52 p-1";
+// Never larger than the room Reka measured: a long menu scrolls instead of leaving a low screen.
+export const MENU =
+  "menu z-50 min-w-52 max-h-[var(--reka-dropdown-menu-content-available-height)] max-w-[var(--reka-dropdown-menu-content-available-width)] overflow-y-auto p-1";
 export const MENU_ITEM = "menu-item";
 
 // `.btn-icon` (36px) and the row's `gap-2`.

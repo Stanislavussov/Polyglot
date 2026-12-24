@@ -5,6 +5,7 @@ import {
   type LanguageOrderContext,
   logEvent,
   MATURE_INTERVAL_DAYS,
+  MAX_SHARED_WORDS,
   selectPronounceableLangs,
   type VocabularyDictionary,
   type VocabularyEntryWithTranslations,
@@ -28,6 +29,7 @@ const querySchema = z.object({
   difficulty: z.enum(["hard", "normal", "easy"]).optional(),
   review: z.enum(["due", "new", "learned"]).optional(),
   dictionary: z.coerce.number().int().positive().optional(),
+  notIn: z.coerce.number().int().positive().optional(),
 });
 
 // One emoji, possibly several code points (flags, skin tones, ZWJ sequences) — never free text.
@@ -38,6 +40,7 @@ const dictionaryParams = z.object({ dictionaryId: z.coerce.number().int().positi
 const entryParams = z.object({ entryId: z.coerce.number().int().positive() });
 const targetQuery = z.object({ dictionary: z.coerce.number().int().positive().optional() });
 const difficultyBody = z.object({ difficulty: z.enum(["hard", "normal", "easy"]) });
+const addWordsBody = z.object({ entryIds: z.array(z.number().int().positive()).min(1).max(MAX_SHARED_WORDS) });
 const placeBody = z.object({ to: z.number().int().positive(), from: z.number().int().positive().optional() });
 
 export function toDictionaryItem(
@@ -137,16 +140,29 @@ export function dictionaryRoutes(app: FastifyInstance, services: WebServices): v
     return reply.status(204).send();
   });
 
+  // Several words at once, as links: they stay in the dictionaries they are in.
+  app.post("/api/dictionaries/:dictionaryId/entries", async (request, reply) => {
+    const params = dictionaryParams.safeParse(request.params);
+    const body = addWordsBody.safeParse(request.body);
+    if (!params.success || !body.success) return reply.status(400).send({ code: "bad_request" });
+    const { dictionaryId } = params.data;
+    const userId = request.learner.id;
+    if (!(await repo.findOwnedById(userId, dictionaryId))) return reply.status(404).send({ code: "not_found" });
+    const added = await repo.addEntries(userId, dictionaryId, body.data.entryIds);
+    logEvent("dictionary.entries_added", { toDictionaryId: dictionaryId, added, surface: "web" });
+    return { added, full: await shareNewWords(services, dictionaryId) };
+  });
+
   // Without `dictionary`, the default one: what the bot's /dictionary opens and every save lands in.
   app.get("/api/dictionary", async (request, reply) => {
     const parsed = querySchema.safeParse(request.query);
     if (!parsed.success) return reply.status(400).send({ code: "invalid_query" });
-    const { q, sort, page, lang, type, difficulty, review } = parsed.data;
+    const { q, sort, page, lang, type, difficulty, review, notIn } = parsed.data;
     const userId = request.learner.id;
     const search = q?.trim() || undefined;
     const langId = lang ? services.languageCache.getLang(lang)?.id : undefined;
     if (lang && langId === undefined) return reply.status(400).send({ code: "invalid_query" });
-    const filters = { langId, inputType: type, difficulty, review };
+    const filters = { langId, inputType: type, difficulty, review, notInDictionaryId: notIn };
 
     const dictionary = parsed.data.dictionary
       ? await repo.findOwnedById(userId, parsed.data.dictionary)
