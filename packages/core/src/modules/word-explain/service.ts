@@ -66,7 +66,7 @@ async function findWord(
   return { text: withoutNotes(text), meaning };
 }
 
-/** One description of a word: does somebody who does not know the word guess it? */
+/** One description of a word: does somebody who does not know it guess it, or a judge who does find it good enough? */
 export async function explainWord(request: ExplainRequest, deps: WordExplainDeps): Promise<ExplainOutcome> {
   const log = deps.logEvent ?? defaultLogEvent;
   const startedAt = Date.now();
@@ -108,21 +108,22 @@ export async function explainWord(request: ExplainRequest, deps: WordExplainDeps
 
   const right = [word.text, ...review.alsoCounts];
   const hit = guesses.find((guess) => right.some((answer) => sameWord(guess, answer)));
-  const status = !review.inAskedLanguage ? "other_language" : hit ? "guessed" : "missed";
+  // The guesser may land on a neighbour of the word ("focus" for "meticulously"): a fair description still passes.
+  const understood = hit ?? (review.describesWord ? word.text : null);
+  const status = !review.inAskedLanguage ? "other_language" : understood ? "guessed" : "missed";
   log("word_explain.completed", {
     status,
+    byJudge: status === "guessed" && !hit,
     language,
     level: question.level,
     chars: description.length,
     ms: Date.now() - startedAt,
   });
   if (status === "other_language") return { status };
-  const corrected = review.corrected && review.corrected !== description ? review.corrected : null;
   return {
     status,
-    guesses: hit ? [hit] : guesses,
-    corrected,
-    mistakes: corrected ? review.mistakes : [],
+    guesses: understood ? [understood] : guesses,
+    mistakes: review.mistakes,
     definition: review.definition,
   };
 }

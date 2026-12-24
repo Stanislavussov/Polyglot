@@ -48,7 +48,7 @@
         <a :href="open.article.url" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ open.article.title }}</a>
       </h2>
       <p v-if="open.phrases.length === 0" class="card text-base">{{ t("web.learn.articles.noPhrases") }}</p>
-      <ul v-else class="space-y-3">
+      <ul v-else ref="phrasesBlock" class="scroll-mt-20 space-y-3 md:scroll-mt-6">
         <PhraseCard v-for="phrase in open.phrases" :key="phrase.id" :phrase="phrase" :lang="open.article.language" @save="savePhrase(phrase)" />
       </ul>
       <div class="flex flex-wrap items-center gap-2">
@@ -67,7 +67,7 @@
       </div>
     </section>
 
-    <section class="space-y-2">
+    <section ref="mineBlock" class="scroll-mt-20 space-y-2 md:scroll-mt-6">
       <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.learn.articles.mine") }}</h2>
       <p v-if="listing && listing.articles.length === 0" class="text-base">{{ t("web.learn.articles.none") }}</p>
       <ul v-if="listing" class="space-y-1">
@@ -104,6 +104,7 @@ import { t } from "../lib/i18n";
 import { practiceStep } from "../lib/practice-log";
 import { type Article, type ExtractedPhrase, learnApi } from "../lib/learn-api";
 import { pollLoop } from "../lib/poll-loop";
+import { scrollToBlock } from "../lib/scroll-to-block";
 import LimitNotice from "./LimitNotice.vue";
 import PhraseCard from "./PhraseCard.vue";
 
@@ -123,6 +124,8 @@ const open = ref<Opened | null>(null);
 const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
 const errorKey = ref<string | null>(null);
 const gaveUp = ref(false);
+const mineBlock = ref<HTMLElement | null>(null);
+const phrasesBlock = ref<HTMLElement | null>(null);
 
 const ERRORS: Record<string, string> = {
   already_processing: "web.learn.articles.busy",
@@ -153,9 +156,12 @@ async function refresh(page = listing.value?.page ?? 1): Promise<void> {
 }
 
 async function showPage(page: number): Promise<void> {
-  await refresh(page).catch(() => {
+  try {
+    await refresh(page);
+    await scrollToBlock(() => mineBlock.value);
+  } catch {
     errorKey.value = "web.common.error";
-  });
+  }
 }
 
 function resume(article: Article): void {
@@ -245,7 +251,9 @@ function watchProcessing(): void {
 async function openArticle(id: number, page: number): Promise<void> {
   clearNotices();
   try {
+    const turned = open.value?.article.id === id;
     open.value = await learnApi.article(id, page);
+    if (turned) void scrollToBlock(() => phrasesBlock.value);
     if (page === 1 && open.value.article.status === "completed") practiceStep("articles", "finished");
   } catch (err) {
     showError(err);

@@ -170,6 +170,7 @@ import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { MAX_SHARED_WORDS } from "../lib/dictionary-limits";
+import { scrollToBlock } from "../lib/scroll-to-block";
 import { t } from "../lib/i18n";
 import { sendFailure } from "../lib/send-failure";
 import { friendToSendTo, SEND_TO_PARAM } from "../lib/send-to-friend";
@@ -281,12 +282,7 @@ function resetFilters(): void {
   restart();
 }
 
-function scrollToList(): void {
-  const el = toolbar.value;
-  if (!el || el.getBoundingClientRect().top >= 0) return;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-}
+const scrollToList = (): Promise<void> => scrollToBlock(() => toolbar.value);
 
 function syncUrl(): void {
   const params = new URLSearchParams();
