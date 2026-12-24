@@ -11,6 +11,9 @@
   "background_color": "#eceeef",
   "theme_color": "#eceeef",
   "categories": ["education", "productivity"],
+  "related_applications": [
+    { "platform": "webapp", "url": "/manifest.webmanifest", "id": "https://learn.polyglot.monster/" }
+  ],
   "launch_handler": { "client_mode": ["focus-existing", "auto"] },
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

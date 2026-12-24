@@ -83,14 +83,7 @@
         <div v-if="stripNews" class="collapse-box">
           <div>
             <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
-            <TopStrip
-              v-else
-              offer
-              :text="t('web.pwa.installTitle')"
-              :hide-label="t('web.install.later')"
-              @open="acceptInstallOffer"
-              @hide="answerInstallOffer('later')"
-            />
+            <InstallBanner v-else @install="acceptInstallOffer" @later="answerInstallOffer('later')" />
           </div>
         </div>
       </Transition>
@@ -199,6 +192,7 @@ import ReviewView from "./ReviewView.vue";
 import SettingsView from "./SettingsView.vue";
 import { captureEarlyInput, rememberTitle } from "../lib/early-input";
 import AppToast from "./AppToast.vue";
+import InstallBanner from "./InstallBanner.vue";
 import InstallGuide from "./InstallGuide.vue";
 import ShareWordSheet from "./ShareWordSheet.vue";
 import ShellSkeleton from "./ShellSkeleton.vue";

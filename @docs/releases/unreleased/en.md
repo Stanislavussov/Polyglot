@@ -260,3 +260,4 @@
 - Kids mode now says every word it asks for, so nobody has to read what they have not learned yet: tap a picture to hear it again, tap the arrow to go on.
 - Every right answer in kids mode is a little party: hearts, stars, sweets and balloons fly, the monster fools around with silly noises, and a mystery sticker waits at the end of the way.
 - “Feed the monster” and kids mode are calmer to look at, with nothing behind the sweets, and you choose day or night for them yourself.
+- The offer to install the app now looks like one: one small button with the app's icon. In Chrome and Edge it no longer appears once the app is on your device.
