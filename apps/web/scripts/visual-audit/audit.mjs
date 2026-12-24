@@ -613,13 +613,13 @@ async function explainWalk(page, shot) {
     await page.press("#explain-input", "Enter");
   };
   await tell("Man wohnen dort.");
-  await page.locator("[role=status] p + p").waitFor();
+  await page.locator("#explain-input").waitFor({ state: "detached" });
   await check("missed");
+  await page.locator(".card .btn-primary").click();
   await tell("Man wohnt dort. Es hat ein Dach.");
   await page.locator("#explain-input").waitFor({ state: "detached" });
   await check("guessed");
   await page.locator(".card .btn-primary").click();
-  await page.locator("button:has(svg.lucide-skip-forward)").click();
   await check("done");
   return stages;
 }

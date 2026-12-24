@@ -180,7 +180,7 @@ Behavioral invariants, not API surface — read source for signatures.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
   description on the server with two AI calls side by side. The guesser never sees the word (a model that knows the answer
-  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, the corrected text, a tip and a
+  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, the corrected text, each mistake with its reason and a
   dictionary definition. A description that says the word itself is refused before any AI call. The allowance is its own
   (`word_explain` setting, zero credits). The server grades a guessed word; a miss is no grade.
 
