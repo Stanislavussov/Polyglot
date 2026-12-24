@@ -1,4 +1,4 @@
-import type { Expression, PickItem } from "./learn-api";
+import type { Expression, ExtractedPhrase, PickItem } from "./learn-api";
 import type { TranslateExample, TranslateResult, TranslateTarget } from "./types";
 import { etymologyEligible } from "./use-word-explore";
 
@@ -60,5 +60,18 @@ export function pickItemCard(item: PickItem, lang: string, nativeLang: string): 
     inputType: /\s/.test(item.word.trim()) ? "phrase" : "word",
     sourceUsage: item.note ? { headword: null, explanation: item.note, synonyms: [], examples: [] } : null,
     translations: [target(nativeLang, item.nativeTranslation, examples)],
+  });
+}
+
+/** A phrase from a video or an article; the sentence it was found in is its example. */
+export function phraseCard(phrase: ExtractedPhrase, lang: string, nativeLang: string): TranslateResult {
+  const examples = phrase.context ? [{ context: "", target: phrase.context, native: null }] : [];
+  return card({
+    original: phrase.phrase,
+    sourceLang: lang,
+    emoji: phrase.emoji,
+    inputType: phrase.type === "word" ? "word" : "phrase",
+    sourceUsage: null,
+    translations: phrase.nativeTranslation ? [target(nativeLang, phrase.nativeTranslation, examples)] : [],
   });
 }

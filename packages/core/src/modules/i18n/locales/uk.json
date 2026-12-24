@@ -1096,6 +1096,7 @@
   "web.learn.videos.noPhrases": "З цього відео не витягнуто фраз.",
   "web.learn.videos.saveAll": "Зберегти всі",
   "web.learn.videos.duration": "Тривалість",
+  "web.learn.videos.views": "Переглядів: {count}",
   "web.learn.videos.remaining": "Залишилося",
   "web.learn.videos.page": "Стор. {page} з {total}",
   "web.learn.videos.onlyYouTube": "Наразі підтримується лише YouTube.",

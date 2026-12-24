@@ -8,6 +8,7 @@ export interface VideoProcess {
   videoId: string;
   videoUrl: string;
   title: string | null;
+  channel: string | null;
   durationSeconds: number | null;
   language: string;
   transcriptType: string | null;
@@ -37,6 +38,7 @@ export interface CreateVideoProcessInput {
   videoId: string;
   videoUrl: string;
   title?: string;
+  channel?: string;
   durationSeconds?: number;
   language: string;
   transcriptType?: string;

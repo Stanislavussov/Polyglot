@@ -64,7 +64,9 @@ const pageQuery = z.object({ page: z.coerce.number().int().min(1).default(1) });
 function processView(process: VideoProcess) {
   return {
     id: process.id,
+    videoId: process.videoId,
     title: process.title,
+    channel: process.channel,
     url: process.videoUrl,
     durationSeconds: process.durationSeconds,
     language: process.language,
@@ -100,6 +102,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
         title: s.title,
         channel: s.channel,
         url: s.url,
+        videoId: extractVideoId(s.url),
         flag: services.languageCache.getLangFlag(s.lang),
       })),
       // Per learning language, in the learner's order; a language with no creators is left out.
@@ -157,7 +160,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
       return reply.status(429).send({ code: "video_limit" });
     }
 
-    let metadata: { title: string; durationSeconds: number };
+    let metadata: { title: string; channel: string; durationSeconds: number };
     try {
       metadata = await fetchMetadata(videoId);
     } catch {
@@ -171,6 +174,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
       videoId,
       videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
       title: metadata.title,
+      channel: metadata.channel,
       durationSeconds: metadata.durationSeconds,
       // A best guess the transcript refines.
       language: settings?.learningLangs?.[0] ?? settings?.nativeLang ?? "en",
@@ -229,6 +233,7 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
       video: processView(process),
       page,
       totalPages: Math.max(1, Math.ceil(total / PHRASES_PER_PAGE)),
+      totalPhrases: total,
       phrases: phrases.map((p) => ({
         id: p.id,
         phrase: p.phrase,

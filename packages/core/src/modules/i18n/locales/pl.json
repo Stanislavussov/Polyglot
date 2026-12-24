@@ -1096,6 +1096,7 @@
   "web.learn.videos.noPhrases": "Nie wyodrębniono żadnych wyrażeń z tego filmu.",
   "web.learn.videos.saveAll": "Zapisz wszystkie",
   "web.learn.videos.duration": "Czas trwania",
+  "web.learn.videos.views": "Wyświetlenia: {count}",
   "web.learn.videos.remaining": "Pozostało",
   "web.learn.videos.page": "Strona {page} z {total}",
   "web.learn.videos.onlyYouTube": "Na razie obsługiwany jest tylko YouTube.",
