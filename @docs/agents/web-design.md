@@ -36,7 +36,8 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
    detail folds under a `CardFold` (Progress). No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
-   a gift or a reward just earned (`TopStrip`, any page, once) or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
+   a gift or a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
+   to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
    Above it, while the site is in beta, `BetaBar` stands on every page but onboarding and cannot be closed (owner,
    2026-12-24): it opens the feedback form (`ReportSheet`) in place. The sign-in page only says "beta", with no link:
    the form needs an account.
@@ -89,14 +90,15 @@ side as corner radius, 20px on cards.
 Each section owns one of Google's brand hues (`hue-*` tokens, `apps/web/src/lib/hues.ts`):
 Translate blue, Dictionary yellow, Review green, Learn violet, Progress red. The hue marks the
 section in the sidebar and the phone tabs (a pill in the hue's soft tone behind the current one), and tints only the
-*icon* of a secondary action (`BarAction.hue`); buttons, cards and text stay neutral. One exception: the Learn hub's
-mode tiles (`LearnTiles`) each wear their own hue, as on the landing: a soft media area with the icon on an M3 "cookie"
-shape (`ShapeIcon`, a different number of scallops per mode), so the modes read apart at a glance. Colour never carries meaning alone:
-an icon and a label always come with it.
+*icon* of a secondary action (`BarAction.hue`); buttons, cards and text stay neutral. One exception: the games' tiles in
+`LearnSheet` each wear their own hue, with the icon on an M3 "cookie" shape (`ShapeIcon`, a different number of scallops per
+mode), so they read apart at a glance. Colour never carries meaning alone: an icon and a label always come with it.
 
-The Games page shows a moment of each game instead of the icon (`GamePicture`; owner, 2026-12-24: real pictures from the games, rich in
-colour but not childish: deep tones, words first). They are drawn from the game's own parts, so they follow the game and the learner's monster; a new game needs one. Only
-the two painted in a canvas are photos, `public/games/run.webp` and `slope.webp`: a 16:9 picture of the stage with the texts hidden,
+The tiles of the Games and Activities pages (`LearnTiles`) show a moment of each mode instead of an icon: `GamePicture` for games,
+`ActivityPicture` for the rest (owner, 2026-12-24: real pictures, not childish: deep tones, words first). The games' are rich in colour;
+the rest are quieter still: muted tones, paper and one gold accent, no toys or emoji, kids mode included. A new mode needs one. Games are drawn from the game's own parts, so they follow the game;
+the learner's monster is in both, small outside the games. Only the two painted in a canvas are photos, `public/games/run.webp` and
+`slope.webp`: a 16:9 picture of the stage with the texts hidden,
 taken anew when its look changes.
 
 ## Type scale — the only allowed sizes
@@ -209,7 +211,8 @@ only for the English string is broken.
   is `VideoCard` everywhere (`VideoThumb` preview with the length, title, channel, one meta line, actions flush right), a channel's round picture
   is `ChannelAvatar` (its first letter until there is one), a phrase found in a video or an article is
   `PhraseCard`, the bar and "Step 2 of 3" of any
-  walk-through is `StepProgress` (the onboarding, the install guide). A new
+  walk-through is `StepProgress` (the onboarding, the install guide), a choice of one is `AppSelect`, of several in a field `AppChecks`, a tick row in a
+  floating panel `MenuCheck`. A new
   shared component that others should reach for gets a line in this file.
 
 ## Word card kit (`apps/web/src/components/word/`)
@@ -376,7 +379,7 @@ The box empties on sending; the save button stands by the word. Voice and typing
 tokens. The monster there is the learner's own drawing, cut out flat: the owner turned down a rounded one (2026-12-24). Cities on
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a train is next in the lane (owner, 2026-12-24); the first run teaches each
-movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
+movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). Before a run the learner ticks what to practise in one field (`AppChecks`; owner, 2026-12-24), each topic with an example under its name. The mode shows only to those who learn English, the one language it has phrases in.
 "Word slope" is seen from the side, at sunset, and never asks to pick one of several words: that read as a second run (owner,
 2026-12-24). There is one hero, the skier (owner, 2026-12-24). They hold one word and slide on by themselves; the only move is a
 jump, which catches the word that comes, and letting it go by is the other answer. Caught words trail behind as lanterns; a wrong

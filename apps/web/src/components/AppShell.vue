@@ -89,6 +89,14 @@
           <div>
             <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" href="/progress/" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
             <TopStrip
+              v-else-if="stripNews === 'second-way'"
+              :text="t('web.passkey.strip')"
+              href="/settings/"
+              :hide-label="t('web.push.noticeClose')"
+              @open="openSecondWay"
+              @hide="endSecondWayOffer"
+            />
+            <TopStrip
               v-else-if="stripNews === 'reward'"
               :text="t('web.rewards.new', { name: rewardNames(newRewards) })"
               href="/progress/"
@@ -185,6 +193,7 @@ import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
+import { askForSignInSheet, endSecondWayOffer, secondWayOffer } from "../lib/second-way";
 import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
@@ -481,7 +490,7 @@ const installOffer = computed(
 
 const newRewards = computed(() => me.value?.newRewards ?? []);
 const stripNews = computed(() =>
-  topStripNews({ page: page.value, gift: gift.value, rewards: newRewards.value.length > 0, installOffer: installOffer.value }),
+  topStripNews({ page: page.value, gift: gift.value, rewards: newRewards.value.length > 0, secondWay: secondWayOffer.value, installOffer: installOffer.value }),
 );
 
 // The browser's own install window needs this very tap, so a browser that has one skips the guide.
@@ -517,6 +526,12 @@ watch(
   },
   { immediate: true },
 );
+
+function openSecondWay(): void {
+  endSecondWayOffer();
+  askForSignInSheet();
+  navigate("settings");
+}
 
 function openGift(): void {
   gift.value = null;

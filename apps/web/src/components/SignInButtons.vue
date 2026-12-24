@@ -31,10 +31,15 @@
       <GoogleLogo class="absolute left-4 size-5" />
       {{ t("web.login.google") }}
     </button>
+    <button v-if="passkey" type="button" class="provider-btn" :disabled="busy" @click="emit('passkey')">
+      <Fingerprint class="absolute left-4 size-5" aria-hidden="true" />
+      {{ t("web.login.passkey") }}
+    </button>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Fingerprint } from "lucide-vue-next";
 import { onMounted, ref } from "vue";
 import { startGoogleSignIn } from "../lib/google-sign-in";
 import { lang, t } from "../lib/i18n";
@@ -46,6 +51,8 @@ import TelegramLogo from "./TelegramLogo.vue";
 const props = defineProps<{
   botId: number | null;
   googleClientId: string | null;
+  /** Face ID, fingerprint or device PIN; the parent asks `passkeysWork` first. */
+  passkey?: boolean;
   busy?: boolean;
   /** The bot's sign-in link; without it the button opens Telegram's own window, which asks for a phone number. */
   telegramHref?: string | null;
@@ -53,6 +60,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   telegram: [user: TelegramLoginUser | null];
   telegramOpened: [];
+  passkey: [];
   unavailable: [];
 }>();
 

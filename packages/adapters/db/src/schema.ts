@@ -205,6 +205,32 @@ export const webLoginApprovals = pgTable("web_login_approvals", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
+/** The public halves of learners' passkeys, one per device. The account is found by `credential_id`. */
+export const passkeys = pgTable(
+  "passkeys",
+  {
+    credentialId: text("credential_id").primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    publicKey: text("public_key").notNull(),
+    // Unsigned 32-bit in WebAuthn, which does not fit Postgres's integer.
+    counter: bigint("counter", { mode: "number" }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("passkeys_user_id_idx").on(t.userId)],
+);
+
+/** Passkey requests waiting for the browser's answer, each good for one answer within minutes. */
+export const passkeyChallenges = pgTable("passkey_challenges", {
+  challenge: text("challenge").primaryKey(),
+  /** Set when a passkey is being made. */
+  handle: text("handle"),
+  /** Set when a signed-in learner is adding one. */
+  userId: integer("user_id").references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
 // ─────────────────────────────────────────────
 // User language settings (1-to-1 with users)
 // ─────────────────────────────────────────────
