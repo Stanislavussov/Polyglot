@@ -261,7 +261,6 @@ export const api = {
   settlePayment: (chargeId: string) => request<{ outcome: SettleOutcome }>("POST", "/plan/settle", { chargeId }),
   checkPromo: (code: string) => request<PromoAnswer>("POST", "/promo/check", { code }),
   activatePromo: (code: string) => request<PromoAnswer>("POST", "/promo/activate", { code }),
-  dismissAccessEnding: () => request<void>("POST", "/promo/notice/dismiss"),
   report: (report: IssueReport) => request<void>("POST", "/report", report),
   dictionaries: () => request<{ items: Dictionary[] }>("GET", "/dictionaries"),
   createDictionary: (name: string, icon: string | null) => request<Dictionary>("POST", "/dictionaries", { name, icon }),

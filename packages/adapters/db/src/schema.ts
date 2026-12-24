@@ -1426,6 +1426,7 @@ export const featureGrants = pgTable(
     /** When the ending was announced; it is announced once. */
     noticedAt: timestamp("noticed_at", { withTimezone: true }),
     /** The announcement waits on the website, for someone Telegram could not reach. */
+    // Unused since the website stopped mentioning the ending (2026-12-24); drop once no deployed version reads it.
     noticeOnSite: boolean("notice_on_site").default(false).notNull(),
   },
   (t) => [
