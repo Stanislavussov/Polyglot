@@ -224,7 +224,9 @@ export function fixtures(long, ui = "en") {
     },
     "POST /friends/3/words/seen": { newWords: 0 },
     "POST /friends/invite": { token: "audit" },
-    "POST /friends/invite/open": { status: "open", inviter: { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } } },
+    "POST /friends/invite/word": { token: "w.audit", word: { original: W.word, sourceLang: "de", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }] } },
+    // One canned answer per address, so the link with a word stands for both.
+    "POST /friends/invite/open": { status: "open", inviter: { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } }, word: { original: W.word, sourceLang: "de", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }, { lang: "cs", text: W.word }] } },
     "POST /promo/check": { status: "open", features: long ? ["etymology", "clarification", "pronunciation", "voiceInput", "mentor"] : ["etymology"], days: 60 },
     "POST /promo/activate": { status: "granted", features: ["etymology"], expiresAt: "2027-02-21T00:00:00Z" },
     "GET /settings": settings,

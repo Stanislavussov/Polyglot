@@ -1,5 +1,5 @@
 {
-  "id": "d0941800-abac-4c50-b57e-cd0f66558795",
+  "id": "ede37ad4-129b-427d-ab1b-f80c7f8a1d64",
   "prevId": "88a1c1d7-bb24-42b0-a60d-d6c9021f7652",
   "version": "7",
   "dialect": "postgresql",
@@ -4594,6 +4594,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "link_id": {
+          "name": "link_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -4603,6 +4609,27 @@
         }
       },
       "indexes": {
+        "shared_words_link_idx": {
+          "name": "shared_words_link_idx",
+          "columns": [
+            {
+              "expression": "link_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "receiver_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "shared_words_pair_idx": {
           "name": "shared_words_pair_idx",
           "columns": [
@@ -4695,6 +4722,19 @@
           "tableTo": "vocabulary_entries",
           "columnsFrom": [
             "saved_entry_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "shared_words_link_id_word_links_id_fk": {
+          "name": "shared_words_link_id_word_links_id_fk",
+          "tableFrom": "shared_words",
+          "tableTo": "word_links",
+          "columnsFrom": [
+            "link_id"
           ],
           "columnsTo": [
             "id"
@@ -7338,51 +7378,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.web_login_approvals": {
-      "name": "web_login_approvals",
-      "schema": "",
-      "columns": {
-        "challenge": {
-          "name": "challenge",
-          "type": "varchar(43)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "expires_at": {
-          "name": "expires_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "web_login_approvals_user_id_users_id_fk": {
-          "name": "web_login_approvals_user_id_users_id_fk",
-          "tableFrom": "web_login_approvals",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.word_context": {
       "name": "word_context",
       "schema": "",
@@ -7525,6 +7520,94 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.word_links": {
+      "name": "word_links",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "word": {
+          "name": "word",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "word_links_user_idx": {
+          "name": "word_links_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "word_links_user_id_users_id_fk": {
+          "name": "word_links_user_id_users_id_fk",
+          "tableFrom": "word_links",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "word_links_token_unique": {
+          "name": "word_links_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

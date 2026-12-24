@@ -78,9 +78,13 @@ export type ShareableWord = { entryId: number } | { saveToken: string };
 
 export type AskFriendOutcome = "asked" | "friends" | "already" | "unknown" | "self" | "too_many";
 
+/** The word a link brings, in the languages of whoever looks at it. */
+export type LinkWord = Pick<HistoryWord, "original" | "sourceLang" | "emoji" | "meanings">;
+
 /** What a friend's link opens, before and after the learner accepts it. */
 export type FriendInviteAnswer =
-  | { status: "open" | "friends" | "own"; inviter: LearnerProfile }
+  | { status: "open" | "own"; inviter: LearnerProfile; word: LinkWord | null }
+  | { status: "friends"; friendId: number; inviter: LearnerProfile; word: LinkWord | null }
   | { status: "expired" };
 
 /** Words looked up in the extension, kept in the account by choice. Newest first. */

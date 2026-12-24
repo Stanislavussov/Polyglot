@@ -18,6 +18,7 @@ import type {
   HistoryWord,
   IssueReport,
   LearnerProfile,
+  LinkWord,
   LoaderPhrases,
   LookupSections,
   Me,
@@ -248,6 +249,7 @@ export const api = {
   saveFriendWord: (id: number, wordId: number) =>
     request<{ entryId: number }>("POST", `/friends/${id}/words/${wordId}/save`),
   friendInvite: () => request<{ token: string }>("POST", "/friends/invite"),
+  wordLink: (word: ShareableWord) => request<{ token: string; word: LinkWord }>("POST", "/friends/invite/word", word),
   openFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/open", { token }),
   acceptFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/accept", { token }),
   me: () => request<Me>("GET", "/me"),

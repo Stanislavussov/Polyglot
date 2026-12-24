@@ -161,7 +161,8 @@ Behavioral invariants, not API surface — read source for signatures.
 - `service.ts` decides who becomes a friend: a request by nickname needs the other person's yes; a personal link is that yes
   already. One row per pair (`friendships`), changed only through `FriendRepository.change`, which locks both people.
 - A declined request stays "waiting" for its sender, and asking again does not reach the person who declined.
-- One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it.
+- One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it,
+  the links with a word too.
 - `GET /api/me` returns `friendRequests`, `newWords` and `dictionaryInvites`, added up on the menu. Nobody is told in Telegram or by push yet.
 
 ### Words between friends — `packages/core/src/modules/shared-words`
@@ -172,6 +173,9 @@ Behavioral invariants, not API surface — read source for signatures.
   language saves the same meaning in one they do learn.
 - `translate.ts` adds the receiver's missing languages after the send has answered. One small AI call per word, meaning and
   language, kept for everyone in `quick_translations`; no plan pays. If it failed, Save asks again.
+- `link.ts`: a word for someone who is not a friend yet. The link (`word_links`) holds a copy of the word; taking it makes the
+  two friends and puts the word into their history, once per person. It opens the same `/friends/?invite=` page: a token that
+  starts with `w.` brings a word (`link-token.ts`, shipped to the browser as `@polyglot/core/word-link`).
 - When a friendship ends the history stays stored but closed, and opens again if they become friends again.
 - At most 100 words per sender in 24 hours. The page asks for new words when the learner returns to the tab, never on a timer.
 
