@@ -139,6 +139,7 @@ import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { loadMe, me } from "../lib/me-store";
+import { followFriendNews } from "../lib/friend-news";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { navigationStep } from "../lib/navigation";
@@ -394,6 +395,13 @@ onMounted(async () => {
   void flushOutbox();
   void autoSwitchToApp();
 });
+
+let unfollow: (() => void) | undefined;
+// Before the page asks for anything itself, so no change falls between its answer and the first stamp.
+onMounted(() => {
+  if (props.page !== "welcome") unfollow = followFriendNews();
+});
+onBeforeUnmount(() => unfollow?.());
 
 const pushOffer = ref(false);
 const pushSwitched = ref(false);

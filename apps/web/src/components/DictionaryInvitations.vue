@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref } from "vue";
+import { nextTick, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { me } from "../lib/me-store";
@@ -43,6 +43,16 @@ const invitations = ref(props.waiting);
 /** Accepted on this visit, with the dictionary each one became. */
 const joined = ref(new Map<number, number>());
 const busy = ref(false);
+// News while the page is open: the accepted ones are no longer waiting, and keep their link.
+watch(
+  () => props.waiting,
+  (waiting) => {
+    const accepted = invitations.value.filter(
+      ({ sharedId }) => joined.value.has(sharedId) && !waiting.some((invitation) => invitation.sharedId === sharedId),
+    );
+    invitations.value = [...accepted, ...waiting];
+  },
+);
 const openLinks = ref<HTMLAnchorElement[]>([]);
 
 function drop(sharedId: number): void {

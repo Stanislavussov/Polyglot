@@ -49,6 +49,7 @@ export type {
   FriendshipStatus,
   Inviter,
 } from "./ports/friend.repository.js";
+export type { FriendNewsPort } from "./ports/friend-news.port.js";
 export type { IdentityRepository } from "./ports/identity.repository.js";
 export type { CachedLanguage, LanguageCachePort } from "./ports/language-cache.port.js";
 export type {
@@ -325,6 +326,7 @@ export { keepWrittenMistakes } from "./modules/conversation/written-mistakes.js"
 export * from "./modules/entitlements/index.js";
 export * from "./modules/expressions/index.js";
 export * from "./modules/friends/friend-card.js";
+export { withFriendNews } from "./modules/friends/friend-news.js";
 export * from "./modules/friends/service.js";
 export * from "./modules/grammar-check/index.js";
 export { defaultDictionaryName } from "./modules/i18n/default-dictionary-name.js";

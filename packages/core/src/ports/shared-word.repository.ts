@@ -23,6 +23,8 @@ export interface SharedWord extends WordToShare {
   createdAt: Date;
 }
 
+export type WordPair = Pick<SharedWord, "senderId" | "receiverId">;
+
 export interface SharedWordRepository {
   /** Null when the sender has already sent `limit.words` since `limit.since`. */
   send(
@@ -48,8 +50,9 @@ export interface SharedWordRepository {
   find(id: number): Promise<SharedWord | null>;
   /** Both people's words, newest first, older than `beforeId` when given. */
   history(userId: number, otherId: number, beforeId: number | null, limit: number): Promise<SharedWord[]>;
-  setTranslations(id: number, translations: WordMeaning[]): Promise<void>;
-  setReaction(id: number, reaction: string | null): Promise<void>;
+  /** Whose word it is; null when there is no such word. */
+  setTranslations(id: number, translations: WordMeaning[]): Promise<WordPair | null>;
+  setReaction(id: number, reaction: string | null): Promise<WordPair | null>;
   setSavedEntry(id: number, entryId: number): Promise<void>;
   markSeen(receiverId: number, senderId: number): Promise<void>;
   /** Words not seen yet, by the friend who sent them. People who are no longer friends are left out. */

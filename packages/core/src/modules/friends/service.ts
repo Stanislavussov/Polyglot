@@ -18,13 +18,21 @@ export type InviteAnswer = { status: "open" | "friends" | "own"; inviter: Invite
 
 const befriended = (requestedBy: number): Friendship => ({ requestedBy, status: "friends" });
 
+/** What one of the two people sees of it; null = nothing. */
+export function friendStateFor(userId: number, friendship: Friendship | null): Friend["state"] | null {
+  if (!friendship) return null;
+  const { requestedBy, status } = friendship;
+  if (status === "friends") return "friend";
+  const mine = requestedBy === userId;
+  // The sender of a declined request sees it still waiting: a "no" is not announced.
+  if (mine && status !== "withdrawn") return "outgoing";
+  return !mine && status === "waiting" ? "incoming" : null;
+}
+
 export async function listFriends(friends: FriendRepository, userId: number): Promise<Friend[]> {
-  return (await friends.list(userId)).flatMap(({ userId: id, nickname, monster, requestedBy, status }): Friend[] => {
-    if (status === "friends") return [{ id, nickname, monster, state: "friend" }];
-    const mine = requestedBy === userId;
-    // The sender of a declined request sees it still waiting: a "no" is not announced.
-    if (mine && status !== "withdrawn") return [{ id, nickname, monster, state: "outgoing" }];
-    return !mine && status === "waiting" ? [{ id, nickname, monster, state: "incoming" }] : [];
+  return (await friends.list(userId)).flatMap(({ userId: id, nickname, monster, ...friendship }): Friend[] => {
+    const state = friendStateFor(userId, friendship);
+    return state ? [{ id, nickname, monster, state }] : [];
   });
 }
 
