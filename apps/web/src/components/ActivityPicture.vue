@@ -1,123 +1,119 @@
 <template>
-  <!-- A moment of a learning mode, the pair of GamePicture: deep colours, words first, the learner's own monster in it.
+  <!-- A moment of a learning mode. Quieter than the games' pictures: muted tones, paper and one gold accent, no toys or
+       emoji (owner, 2026-12-24: less bright, more grown-up).
        The words are in English for everyone: they are a drawing, and the title under it says the rest. -->
   <div :class="['picture relative aspect-video overflow-hidden', `of-${activity}`]" aria-hidden="true">
     <svg class="absolute inset-0 size-full" viewBox="0 0 320 180">
       <template v-if="activity === 'pick'">
-        <circle cx="160" cy="112" r="62" class="low-sun" /><path d="M0 112h320v68H0z" class="sea" />
-        <path d="M18 62Q130-22 284 34" class="route" />
-        <image href="/kids/pictures/plane.svg" x="272" y="20" width="34" height="34" />
-        <g v-for="card in PICKS" :key="card.word" :transform="card.at">
-          <rect x="-48" y="-40" width="96" height="86" rx="14" :fill="card.color" />
-          <image :href="`/kids/pictures/${card.picture}.svg`" x="-19" y="-30" width="38" height="38" />
-          <text y="29" class="words middle ink" font-size="16">{{ card.word }}</text>
+        <path d="M-10 40q90-50 180-10t170-20M-10 66q90-50 180-10t170-20M-10 92q90-50 180-10t170-20M-10 118q90-50 180-10t170-20M-10 144q90-50 180-10t170-20M-10 170q90-50 180-10t170-20" class="contour" />
+        <rect x="78" y="44" width="176" height="96" rx="12" class="paper far" transform="rotate(8 160 92)" />
+        <rect x="74" y="42" width="176" height="96" rx="12" class="paper mid" transform="rotate(2 160 92)" />
+        <g transform="rotate(-4 160 92)">
+          <rect x="70" y="40" width="176" height="96" rx="12" class="paper" />
+          <text x="88" y="62" class="words soft" font-size="11">Travel</text>
+          <text x="88" y="87" class="words ink" font-size="26">journey</text>
+          <path d="M88 107h22" class="accent-line" />
+          <text x="88" y="122" class="words soft" font-size="12">a long trip somewhere</text>
         </g>
       </template>
 
       <!-- "The elephant in the room", taken literally. -->
       <template v-else-if="activity === 'expressions'">
-        <rect y="146" width="320" height="34" class="floor" />
-        <rect x="22" y="26" width="66" height="74" rx="4" class="night" />
-        <circle cx="68" cy="46" r="8" class="yellow" />
-        <path d="M55 26v74M22 63h66" class="frame" />
-        <path d="M262 74l-34 72h84l-18-72z" class="light" />
-        <path d="M278 74v72M264 148h28" class="stand" />
-        <path d="M264 48h28l10 28h-48z" class="yellow" />
-        <image href="/kids/pictures/elephant.svg" x="82" y="14" width="152" height="152" />
-        <path d="M14 122q0-12 12-12h50q12 0 12 12v30H14z" class="sofa" />
-        <rect x="6" y="126" width="18" height="32" rx="8" class="sofa arm" /><rect x="78" y="126" width="18" height="32" rx="8" class="sofa arm" />
-        <text x="306" y="164" class="words end white" font-size="14">the elephant in the room</text>
+        <rect y="142" width="320" height="38" class="floor" />
+        <rect x="24" y="28" width="56" height="68" rx="2" class="pane" /><path d="M52 28v68M24 60h56" class="frame" />
+        <path d="M262 72l-40 70h92l-24-70z" class="light" />
+        <path d="M276 72v68M264 141h24" class="stand" /><path d="M264 48h24l9 25h-42z" class="accent" />
+        <image href="/kids/pictures/elephant.svg" x="84" y="14" width="146" height="146" class="elephant" />
+        <path d="M14 122q0-10 10-10h50q10 0 10 10v26H14z" class="sofa" />
+        <rect x="8" y="126" width="15" height="26" rx="6" class="sofa arm" /><rect x="75" y="126" width="15" height="26" rx="6" class="sofa arm" />
+        <text x="302" y="162" class="words end light-ink" font-size="13">the elephant in the room</text>
       </template>
 
       <template v-else-if="activity === 'videos'">
-        <circle cx="244" cy="46" r="20" class="yellow" />
+        <circle cx="250" cy="42" r="14" class="moon" />
         <path d="M0 96h26V62h34v22h22V44h30v48h24V70h36v26h20V58h32v30h26V74h30v20h40v86H0z" class="far-city" />
         <path d="M0 122h38V92h30v26h44V84h28v40h52V98h36v22h34V90h26v30h32v60H0z" class="near-city" />
         <path :d="WINDOWS" class="windows" />
-        <circle cx="160" cy="70" r="26" class="white" /><path d="M152 57v26l22-13z" class="ink" />
-        <rect x="46" y="112" width="228" height="34" rx="10" class="subtitle" />
-        <text x="160" y="130" class="words middle white" font-size="17">We'll <tspan class="yellow">figure it out</tspan>, trust me</text>
-        <rect x="18" y="160" width="284" height="5" rx="2.500" class="glass" /><rect x="18" y="160" width="124" height="5" rx="2.500" class="red" />
-        <circle cx="142" cy="162.500" r="6" class="red" />
+        <circle cx="160" cy="66" r="22" class="veil" /><path d="M154 55v22l18-11z" class="light-ink" />
+        <text x="160" y="134" class="words middle light-ink" font-size="18">We'll <tspan class="accent">figure it out</tspan>, trust me</text>
+        <path d="M24 160h272" class="track" /><path d="M24 160h112" class="track played" /><circle cx="136" cy="160" r="4.500" class="light-ink" />
       </template>
 
       <template v-else-if="activity === 'articles'">
-        <g transform="rotate(-6 160 90)">
-          <rect x="40" y="22" width="236" height="200" rx="6" class="paper" />
-          <text x="58" y="48" class="words ink" font-size="16" font-weight="800">The city that never sleeps</text>
-          <path d="M58 66h200" class="rule" />
-          <image href="/kids/pictures/ferris-wheel.svg" x="60" y="78" width="70" height="70" />
-          <text x="144" y="86" class="words ink" font-size="13">At dawn the streets</text>
-          <rect x="199" y="96" width="62" height="20" rx="4" class="yellow" />
-          <text x="144" y="106" class="words ink" font-size="13">are still <tspan x="204" font-weight="800">bustling</tspan></text>
-          <path d="M146 128h98M146 142h80M60 160h196M60 174h180" class="lines" />
+        <g transform="rotate(-4 160 90)">
+          <rect x="46" y="22" width="228" height="200" rx="3" class="paper" />
+          <text x="64" y="48" class="words ink" font-size="15.500">The city that never sleeps</text>
+          <path d="M64 66h192" class="rule" />
+          <path d="M64 82h84M64 94h84M64 106h76M64 118h84M64 130h70M64 142h84M64 154h80M64 166h84" class="lines" />
+          <text x="164" y="84" class="words ink" font-size="12">At dawn the</text>
+          <text x="164" y="102" class="words ink" font-size="12">streets are still</text>
+          <rect x="160" y="111" width="56" height="18" rx="2" class="marker" /><text x="164" y="120" class="words ink" font-size="12">bustling</text>
+          <path d="M164 166h84" class="lines" />
         </g>
-        <path d="M234 108l9 16h-18z" class="note" /><rect x="152" y="122" width="150" height="40" rx="14" class="note" />
-        <text x="227" y="142" class="words middle white" font-size="14">full of life and noise</text>
+        <path d="M200 125l7 10h-14z" class="note" /><rect x="156" y="134" width="146" height="30" rx="8" class="note" />
+        <text x="229" y="150" class="words middle light-ink" font-size="12.500">full of life and noise</text>
       </template>
 
       <template v-else-if="activity === 'grammar'">
-        <path d="M0 45h320M0 95h320M0 145h320" class="ruled" />
-        <text x="28" y="78" class="words white" font-size="29">She <tspan class="wrong">go</tspan></text>
-        <path d="M89 81q16-7 34 0" class="strike" />
-        <text x="134" y="78" class="words white" font-size="29">to work</text>
-        <rect x="67" y="20" width="74" height="34" rx="12" class="green" /><path d="M104 62l-8-9h16z" class="green" />
-        <text x="104" y="38" class="words middle ink" font-size="21">goes</text>
-        <text x="28" y="128" class="words white" font-size="29">by bus every day.</text>
-        <image href="/kids/pictures/pencil.svg" x="264" y="102" width="50" height="52" />
+        <g transform="rotate(-2 160 90)">
+          <rect x="34" y="18" width="252" height="190" rx="4" class="paper" />
+          <path d="M34 92h252M34 134h252M34 176h252" class="ruled" /><path d="M58 18v190" class="margin" />
+          <text x="72" y="80" class="words ink" font-size="24">She go</text>
+          <path d="M122 82q14-6 30 0" class="pen" /><path d="M129 62l7-9 7 9" class="pen" />
+          <text x="136" y="41" class="words middle corrected" font-size="20">goes</text>
+          <text x="162" y="80" class="words ink" font-size="24">to work</text>
+          <text x="72" y="122" class="words ink" font-size="24">by bus every day.</text>
+        </g>
       </template>
 
       <template v-else-if="activity === 'mentor'">
-        <rect x="58" y="18" width="244" height="38" rx="18" class="glass" />
-        <text x="180" y="38" class="words middle white" font-size="15">“Make” or “do”: which one?</text>
-        <rect x="124" y="68" width="178" height="66" rx="18" class="white" />
-        <text x="142" y="89" class="words ink" font-size="16"><tspan class="blue">make</tspan> a cake,</text>
-        <text x="142" y="113" class="words ink" font-size="16">but <tspan class="purple">do</tspan> the dishes</text>
-        <rect y="154" width="320" height="26" class="desk" />
-        <svg x="28" y="66" width="78" height="82" viewBox="4 -4 56 60" class="overflow-visible text-primary" fill="currentColor"><MonsterBody face="smile" /></svg>
-        <rect x="14" y="154" width="106" height="10" rx="3" class="red" /><rect x="22" y="144" width="92" height="10" rx="3" class="yellow" />
+        <rect x="104" y="18" width="198" height="34" rx="16" class="veil" />
+        <text x="203" y="36" class="words middle light-ink" font-size="14">“Make” or “do”?</text>
+        <svg x="18" y="122" width="34" height="37" viewBox="4 -4 56 60" class="overflow-visible text-primary" fill="currentColor"><MonsterBody /></svg>
+        <rect x="64" y="66" width="238" height="94" rx="16" class="paper" />
+        <path d="M183 82v62" class="ruled" />
+        <text x="82" y="88" class="words ink" font-size="19">make</text><text x="201" y="88" class="words ink" font-size="19">do</text>
+        <path d="M82 103h18M201 103h18" class="accent-line" />
+        <text x="82" y="119" class="words soft" font-size="13">a decision</text><text x="201" y="119" class="words soft" font-size="13">the dishes</text>
+        <text x="82" y="138" class="words soft" font-size="13">a mistake</text><text x="201" y="138" class="words soft" font-size="13">your best</text>
       </template>
 
       <template v-else-if="activity === 'mistakes'">
-        <g transform="rotate(-5 160 90)">
-          <g v-for="(row, index) in FIXES" :key="row.start" :transform="`translate(${row.x} ${10 + index * 56})`">
-            <rect width="262" height="46" rx="16" :class="row.fixed ? 'white' : 'glass'" />
-            <circle cx="26" cy="23" r="12" :class="row.fixed ? 'green' : 'open'" />
-            <path v-if="row.fixed" d="M20 23l4.500 5 8-9" class="check" />
-            <text x="50" y="24" :class="['words', row.fixed ? 'ink' : 'white']" font-size="17">
-              {{ row.start }} <tspan :class="row.fixed ? 'crossed' : 'doubt'">{{ row.wrong }}</tspan> <tspan font-weight="800">{{ row.right }}</tspan> {{ row.end }}
-            </text>
-          </g>
+        <g v-for="(row, index) in FIXES" :key="row.start" :transform="`translate(32 ${20 + index * 50})`">
+          <rect width="256" height="40" rx="10" :class="row.fixed ? 'paper' : 'veil'" />
+          <circle cx="22" cy="20" r="9" :class="row.fixed ? 'done' : 'open'" />
+          <path v-if="row.fixed" d="M17.500 20l3.500 4 6-7" class="check" />
+          <text x="44" y="21" :class="['words', row.fixed ? 'ink' : 'light-ink']" font-size="16">
+            {{ row.start }} <tspan :class="row.fixed ? 'crossed' : 'doubt'">{{ row.wrong }}</tspan> {{ row.right }} {{ row.end }}
+          </text>
         </g>
       </template>
 
       <template v-else-if="activity === 'kids'">
-        <image href="/kids/pictures/sun.svg" x="252" y="8" width="54" height="54" />
-        <image href="/kids/pictures/rainbow.svg" x="-4" y="26" width="130" height="130" />
-        <path d="M0 128q80-36 170-8t150-14v74H0z" class="hill" /><path d="M0 154q110-24 320-2v28H0z" class="meadow" />
+        <rect y="140" width="320" height="40" class="floor" />
         <g v-for="block in BLOCKS" :key="block.letter" :transform="block.at">
-          <rect x="-27" y="-27" width="54" height="54" rx="10" :fill="block.color" />
-          <text y="2" class="words middle white" font-size="36" font-weight="800">{{ block.letter }}</text>
+          <rect x="-28" y="-28" width="56" height="56" rx="5" :class="['block', block.tone]" />
+          <rect x="-21" y="-21" width="42" height="42" rx="3" class="inset" />
+          <text y="1" class="words middle light-ink" font-size="30">{{ block.letter }}</text>
         </g>
-        <image href="/kids/pictures/balloon.svg" x="196" y="14" width="44" height="44" />
-        <image href="/kids/pictures/giraffe.svg" x="236" y="78" width="76" height="76" />
-        <image href="/kids/pictures/apple.svg" x="28" y="130" width="34" height="34" />
+        <path d="M216 132h72v8h-72z" class="block clay" /><path d="M222 122h62v10h-62z" class="block sage" /><path d="M218 113h58v9h-58z" class="block sand" />
       </template>
 
       <!-- A lesson on a call, and the talk with the tutor, which is a call too. -->
       <template v-else>
-        <rect x="16" y="16" width="178" height="116" rx="14" class="wall" />
-        <rect x="30" y="28" width="46" height="60" rx="3" class="shelf" /><path d="M36 54V36M43 54V33M50 54V38M60 54l5-18M36 84V66M46 84V63M54 84V68M64 84V64" class="books" />
-        <path d="M62 132q2-34 43-34t43 34z" class="shirt" /><rect x="96" y="84" width="18" height="22" rx="8" class="skin shade" />
-        <path d="M78 66q0-32 27-32t27 32v26q-10 8-54 0z" class="hair" /><ellipse cx="105" cy="69" rx="19" ry="23" class="skin" />
-        <path d="M85 64q2-22 22-22t18 22q-22 0-26-12-4 10-14 12z" class="hair" />
-        <circle cx="97" cy="70" r="6" class="glasses" /><circle cx="114" cy="70" r="6" class="glasses" /><path d="M103 70h5M99 82q6 5 13 0" class="glasses" />
-        <rect x="204" y="16" width="100" height="116" rx="14" class="yours" />
-        <svg x="222" y="46" width="64" height="70" viewBox="4 -4 56 60" class="overflow-visible text-primary" fill="currentColor"><MonsterBody face="smile" /></svg>
-        <rect x="26" y="142" width="268" height="28" rx="14" class="white" />
-        <text x="160" y="157" class="words middle ink" font-size="14">I look forward to <tspan class="crossed">see</tspan> <tspan font-weight="800">seeing</tspan> you</text>
-        <rect x="236" y="22" width="62" height="20" rx="10" class="subtitle" /><circle cx="248" cy="32" r="4" class="red" />
-        <text x="275" y="33" class="words middle white" font-size="12">24:10</text>
+        <g v-for="person in CALL" :key="person.at" :transform="`translate(${person.at} 16)`">
+          <svg width="138" height="108" viewBox="0 0 138 108">
+            <rect width="138" height="108" rx="10" :class="['wall', person.look]" />
+            <path d="M22 118q0-38 47-38t47 38z" :class="['shirt', person.look]" />
+            <path v-if="person.look === 'teacher'" d="M44 48q0-30 25-30t25 30v26q-8 8-50 0z" class="hair" />
+            <path d="M60 66h18v16q-9 9-18 0z" class="skin shade" /><ellipse cx="69" cy="49" rx="17" ry="21" class="skin" />
+            <path :d="person.hair" class="hair" />
+          </svg>
+        </g>
+        <rect x="26" y="134" width="268" height="30" rx="8" class="paper" />
+        <text x="160" y="150" class="words middle ink" font-size="14">I look forward to <tspan class="crossed">see</tspan> seeing you</text>
+        <rect x="256" y="21" width="43" height="16" rx="8" class="note" /><circle cx="264" cy="29" r="2.500" class="recording" />
+        <text x="282" y="30" class="words middle light-ink" font-size="10">24:10</text>
       </template>
     </svg>
   </div>
@@ -129,70 +125,71 @@ import MonsterBody from "./MonsterBody.vue";
 
 defineProps<{ activity: ActivityPage }>();
 
-const PICKS = [
-  { word: "luggage", picture: "bag", color: "var(--color-candy-green)", at: "translate(58 118) rotate(-8)" },
-  { word: "shore", picture: "palm-tree", color: "var(--color-candy-red)", at: "translate(262 118) rotate(8)" },
-  { word: "journey", picture: "compass", color: "var(--color-candy-yellow)", at: "translate(160 106)" },
-];
-
-const WINDOWS = "M46 102h6M56 110h6M120 94h6M128 106h6M200 108h6M212 104h6M270 100h6M278 110h6M12 132h6M302 132h6M92 56h6M100 70h6M36 72h6M218 70h6";
+const WINDOWS = "M46 102h5M56 110h5M120 94h5M128 106h5M212 104h5M270 100h5M278 110h5M92 56h5M100 70h5M36 72h5M218 70h5";
 
 const FIXES = [
-  { start: "It depends", wrong: "of", right: "on", end: "you", fixed: true, x: 18 },
-  { start: "I", wrong: "am agree", right: "agree", end: "", fixed: true, x: 40 },
-  { start: "We", wrong: "was", right: "", end: "late again", fixed: false, x: 24 },
+  { start: "It depends", wrong: "of", right: "on", end: "you", fixed: true },
+  { start: "I", wrong: "am agree", right: "agree", end: "", fixed: true },
+  { start: "We", wrong: "was", right: "", end: "late again", fixed: false },
 ];
 
 const BLOCKS = [
-  { letter: "A", color: "var(--color-kids-red)", at: "translate(108 134) rotate(-4)" },
-  { letter: "B", color: "var(--color-kids-blue)", at: "translate(168 132) rotate(3)" },
-  { letter: "C", color: "var(--color-kids-purple)", at: "translate(140 77) rotate(-7)" },
+  { letter: "A", tone: "clay", at: "translate(82 112)" },
+  { letter: "B", tone: "sage", at: "translate(144 112)" },
+  { letter: "C", tone: "sand", at: "translate(116 56) rotate(-6)" },
+];
+
+const CALL = [
+  { look: "teacher", at: 16, hair: "M50 46q0-26 21-26 19 0 18 26-20-2-25-14-4 10-14 14z" },
+  { look: "learner", at: 166, hair: "M51 46q-4-28 19-28 21 0 17 28-3-12-9-15-14 4-24 2-2 5-3 13z" },
 ];
 </script>
 
 <style scoped src="../styles/picture.css"></style>
 <style scoped>
-/* The same in both themes, like the pictures of the games beside them. */
+/* The same in both themes, like the pictures of the games beside them. Every tone is a hue dulled by the ink. */
 .picture {
-  --white: var(--color-monster-eye);
-  --ink: var(--color-candy-ink);
-  --yellow: var(--color-candy-yellow);
+  --ink: var(--color-monster-pupil);
+  --light: color-mix(in srgb, var(--color-monster-blond) 12%, var(--color-monster-eye));
+  --paper: color-mix(in srgb, var(--color-monster-blond) 20%, var(--color-monster-silver));
+  --gold: color-mix(in srgb, var(--color-monster-yellow) 40%, var(--color-monster-blond));
+  --clay: color-mix(in srgb, var(--color-monster-ginger) 48%, var(--color-monster-graphite));
+  --sage: color-mix(in srgb, var(--color-monster-green) 35%, var(--color-monster-graphite));
+  --sand: color-mix(in srgb, var(--color-monster-yellow) 45%, var(--color-monster-graphite));
+  --slate: color-mix(in srgb, var(--color-kids-blue) 24%, var(--color-monster-graphite));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 72%, var(--ink)), color-mix(in srgb, var(--tone) 48%, var(--ink)));
 }
 .of-pick {
-  background: linear-gradient(160deg, color-mix(in srgb, var(--color-kids-purple) 55%, var(--ink)), color-mix(in srgb, var(--color-kids-pink) 65%, var(--color-kids-purple)));
+  --tone: color-mix(in srgb, var(--color-kids-purple) 28%, var(--color-monster-graphite));
 }
 .of-expressions {
-  background: color-mix(in srgb, var(--color-monster-mint) 38%, var(--color-monster-tile));
+  --tone: color-mix(in srgb, var(--color-monster-mint) 22%, var(--color-monster-graphite));
 }
-.of-videos {
-  background: linear-gradient(color-mix(in srgb, var(--color-kids-purple) 45%, var(--ink)), color-mix(in srgb, var(--color-candy-red) 85%, var(--color-kids-purple)) 65%);
-}
+.of-videos,
 .of-articles {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-kids-blue) 80%, var(--ink)), color-mix(in srgb, var(--color-monster-mint) 55%, var(--color-kids-blue)));
+  --tone: var(--slate);
 }
 .of-grammar {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-kids-blue) 40%, var(--ink)), color-mix(in srgb, var(--color-kids-blue) 70%, var(--ink)));
+  --tone: var(--clay);
 }
 .of-mentor {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-kids-purple) 45%, var(--ink)), color-mix(in srgb, var(--color-kids-purple) 85%, var(--ink)));
+  --tone: color-mix(in srgb, var(--color-kids-blue) 40%, var(--color-monster-graphite));
 }
 .of-mistakes {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-kids-red) 45%, var(--ink)), color-mix(in srgb, var(--color-monster-ginger) 80%, var(--ink)));
+  --tone: color-mix(in srgb, var(--color-monster-red) 38%, var(--color-monster-graphite));
 }
 .of-kids {
-  background: linear-gradient(color-mix(in srgb, var(--color-kids-blue) 65%, var(--white)), color-mix(in srgb, var(--color-kids-blue) 25%, var(--white)));
+  --tone: color-mix(in srgb, var(--color-monster-mint) 30%, var(--color-monster-graphite));
 }
 .of-lesson,
 .of-talk {
-  background: color-mix(in srgb, var(--color-kids-green) 32%, var(--ink));
+  --tone: var(--sage);
 }
 
 .words {
   font-family: var(--font-display);
-  dominant-baseline: central;
-}
-.words:not([font-weight]) {
   font-weight: 700;
+  dominant-baseline: central;
 }
 .middle {
   text-anchor: middle;
@@ -200,178 +197,189 @@ const BLOCKS = [
 .end {
   text-anchor: end;
 }
-.white {
-  fill: var(--white);
-}
 .ink {
   fill: var(--ink);
 }
-.yellow {
-  fill: var(--yellow);
+.soft {
+  fill: color-mix(in srgb, var(--ink) 70%, var(--paper));
+  font-weight: 600;
 }
-.green {
-  fill: var(--color-candy-green);
+.light-ink {
+  fill: var(--light);
 }
-.red {
-  fill: var(--color-kids-red);
+.accent {
+  fill: var(--gold);
 }
-.blue {
-  fill: var(--color-kids-blue);
-}
-.purple {
-  fill: var(--color-kids-purple);
-}
-.glass {
-  fill: color-mix(in srgb, var(--white) 20%, transparent);
-}
-.wrong {
-  fill: var(--color-candy-red);
+.corrected {
+  fill: var(--color-monster-red);
 }
 .crossed {
   text-decoration: line-through;
-  opacity: 0.6;
+  opacity: 0.5;
 }
 .doubt {
-  text-decoration: underline wavy var(--yellow);
-}
-.subtitle {
-  fill: color-mix(in srgb, var(--ink) 82%, transparent);
+  text-decoration: underline wavy var(--gold);
 }
 
-.route,
+.paper {
+  fill: var(--paper);
+}
+.paper.mid {
+  fill: color-mix(in srgb, var(--paper) 72%, var(--tone));
+}
+.paper.far {
+  fill: color-mix(in srgb, var(--paper) 45%, var(--tone));
+}
+.note {
+  fill: var(--ink);
+}
+.veil {
+  fill: color-mix(in srgb, var(--light) 18%, transparent);
+}
+.marker {
+  fill: color-mix(in srgb, var(--gold) 75%, transparent);
+}
+
+.contour,
+.accent-line,
 .frame,
 .stand,
 .rule,
 .lines,
 .ruled,
-.strike,
+.margin,
+.pen,
+.track,
 .check,
+.open,
 .windows,
-.books,
-.glasses {
+.inset {
   fill: none;
-  stroke: var(--white);
+  stroke: var(--light);
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.route {
-  stroke-dasharray: 1 8;
-  stroke-width: 3;
+.contour {
+  stroke-width: 1;
+  opacity: 0.14;
 }
-
-.low-sun {
-  fill: color-mix(in srgb, var(--color-candy-red) 70%, var(--yellow));
-}
-.sea {
-  fill: color-mix(in srgb, var(--color-kids-purple) 50%, var(--ink));
-}
-
-.floor {
-  fill: color-mix(in srgb, var(--color-monster-chestnut) 75%, var(--ink));
-}
-.night {
-  fill: color-mix(in srgb, var(--color-kids-blue) 35%, var(--ink));
-}
-.frame {
-  stroke-width: 4;
-}
-.stand {
-  stroke: var(--ink);
-  stroke-width: 4;
-}
-.light {
-  fill: color-mix(in srgb, var(--yellow) 18%, transparent);
-}
-.sofa {
-  fill: var(--color-monster-ginger);
-}
-.sofa.arm {
-  fill: color-mix(in srgb, var(--color-monster-ginger) 80%, var(--ink));
-}
-
-.far-city {
-  fill: color-mix(in srgb, var(--color-kids-purple) 55%, var(--ink));
-}
-.near-city {
-  fill: color-mix(in srgb, var(--color-kids-purple) 22%, var(--ink));
-}
-.windows {
-  stroke: var(--yellow);
-  stroke-width: 4;
-  stroke-linecap: butt;
-}
-
-.paper {
-  fill: color-mix(in srgb, var(--color-monster-blond) 18%, var(--white));
+.accent-line {
+  stroke: color-mix(in srgb, var(--gold) 80%, var(--ink));
 }
 .rule {
   stroke: var(--ink);
+  stroke-width: 1.5;
 }
 .lines {
-  stroke: color-mix(in srgb, var(--ink) 22%, transparent);
-  stroke-width: 4;
+  stroke: color-mix(in srgb, var(--ink) 16%, transparent);
+  stroke-width: 3;
 }
-.note {
-  fill: var(--ink);
-}
-
 .ruled {
-  stroke: color-mix(in srgb, var(--white) 16%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 14%, transparent);
   stroke-width: 1;
 }
-.strike {
-  stroke: var(--color-kids-red);
-  stroke-width: 4;
+.margin {
+  stroke: color-mix(in srgb, var(--color-monster-red) 40%, transparent);
+  stroke-width: 1;
 }
-
-.desk {
-  fill: color-mix(in srgb, var(--color-monster-chestnut) 70%, var(--ink));
-}
-.open {
-  fill: none;
-  stroke: var(--white);
+.pen {
+  stroke: var(--color-monster-red);
   stroke-width: 2.5;
 }
-.check {
+
+.floor {
+  fill: color-mix(in srgb, var(--color-monster-chestnut) 45%, var(--ink));
+}
+.pane {
+  fill: color-mix(in srgb, var(--slate) 45%, var(--ink));
+}
+.frame {
+  opacity: 0.65;
+}
+.stand {
   stroke: var(--ink);
   stroke-width: 3;
 }
+.light {
+  fill: color-mix(in srgb, var(--gold) 14%, transparent);
+}
+.elephant {
+  filter: brightness(0.86);
+}
+.sofa {
+  fill: var(--clay);
+}
+.sofa.arm {
+  fill: color-mix(in srgb, var(--clay) 78%, var(--ink));
+}
 
-.hill {
-  fill: color-mix(in srgb, var(--color-kids-green) 75%, var(--yellow));
+.moon {
+  fill: var(--paper);
 }
-.meadow {
-  fill: var(--color-kids-green);
+.far-city {
+  fill: color-mix(in srgb, var(--slate) 52%, var(--ink));
 }
-
-.wall {
-  fill: color-mix(in srgb, var(--color-monster-blond) 75%, var(--color-monster-ginger));
+.near-city {
+  fill: color-mix(in srgb, var(--slate) 24%, var(--ink));
 }
-.shelf {
-  fill: var(--color-monster-chestnut);
-}
-.books {
-  stroke: var(--color-monster-mint);
-  stroke-width: 5;
+.windows {
+  stroke: var(--gold);
+  stroke-width: 3;
   stroke-linecap: butt;
+  opacity: 0.7;
 }
-.shirt {
-  fill: var(--color-kids-green);
+.track {
+  stroke-width: 3;
+  opacity: 0.3;
+}
+.track.played {
+  opacity: 1;
+}
+
+.done {
+  fill: var(--sage);
+}
+.open {
+  opacity: 0.8;
+}
+
+.block.clay {
+  fill: var(--clay);
+}
+.block.sage {
+  fill: var(--sage);
+}
+.block.sand {
+  fill: var(--sand);
+}
+.inset {
+  stroke-width: 1.5;
+  opacity: 0.35;
+}
+
+.wall.teacher {
+  fill: color-mix(in srgb, var(--paper) 62%, var(--sand));
+}
+.wall.learner {
+  fill: color-mix(in srgb, var(--paper) 45%, var(--slate));
+}
+.shirt.teacher {
+  fill: color-mix(in srgb, var(--sage) 70%, var(--ink));
+}
+.shirt.learner {
+  fill: color-mix(in srgb, var(--slate) 55%, var(--ink));
 }
 .skin {
-  fill: color-mix(in srgb, var(--color-monster-ginger) 30%, var(--color-monster-blond));
+  fill: color-mix(in srgb, var(--color-monster-chestnut) 28%, var(--color-monster-blond));
 }
 .skin.shade {
-  fill: color-mix(in srgb, var(--color-monster-ginger) 50%, var(--color-monster-blond));
+  fill: color-mix(in srgb, var(--color-monster-chestnut) 42%, var(--color-monster-blond));
 }
 .hair {
-  fill: color-mix(in srgb, var(--color-monster-chestnut) 70%, var(--ink));
+  fill: color-mix(in srgb, var(--color-monster-chestnut) 40%, var(--ink));
 }
-.glasses {
-  stroke: var(--ink);
-}
-.yours {
-  fill: color-mix(in srgb, var(--color-kids-green) 55%, var(--ink));
+.recording {
+  fill: var(--color-monster-red);
 }
 </style>
