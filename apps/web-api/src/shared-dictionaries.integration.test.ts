@@ -69,6 +69,7 @@ const originals = (words: Listed["items"]) => words.map((word) => word.original)
 /** Ann's "Kitchen" with one word, joined by Bob, who learns German and no Czech, and by Cyril, who learns Czech. */
 async function kitchen() {
   const web = await createWebHarness({
+    webAppOrigin: "https://learn.example.com",
     ai: deterministicTranslateAi(),
     settings: { getMotivationConfig: async () => ({ ...DEFAULT_MOTIVATION_CONFIG, enabled: true }) },
   });
@@ -396,8 +397,8 @@ describe("rewards for words day after day", () => {
         data: `dict:add:${main?.id}:${entryId}:${annsId}:1`,
       }),
     );
-    const texts = web.bot.sent.filter(({ method }) => method === "sendMessage").map(({ payload }) => payload.text);
-    expect(texts).toContain("🎁 New reward: Fox");
+    const told = web.bot.sent.find(({ payload }) => payload.text === "🎁 New reward: Fox");
+    expect(JSON.stringify(told?.payload.reply_markup)).toContain("https://learn.example.com/progress/");
     expect((await rewardsOf(ann)).earned).toEqual(["fox"]);
   });
 });
