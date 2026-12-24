@@ -121,9 +121,8 @@ export class SlopeGame {
   };
 
   private finish(): void {
-    const { played, missed, best } = this.ride;
-    const right = [...played.values()].filter(Boolean).length;
-    this.options.onEnd({ pairs: played.size, right, streak: best, played, missed: [...missed.values()] });
+    const { played, missed, best, asked, right } = this.ride;
+    this.options.onEnd({ pairs: asked, right, streak: best, played, missed: [...missed.values()] });
   }
 
   private tell(): void {

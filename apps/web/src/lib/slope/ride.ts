@@ -136,7 +136,10 @@ export class Ride {
   best = 0;
   done = 0;
   readonly total: number;
-  /** Every pair that belongs to a head, and whether it was caught the first time it was asked. */
+  /** Words asked about, and those answered right the first time: caught or, just as well, let go by. */
+  asked = 0;
+  right = 0;
+  /** What to remember: partners by their first answer, and strangers taken for one. Letting a stranger go by proves little. */
   readonly played = new Map<string, boolean>();
   readonly missed = new Map<string, WordPair>();
 
@@ -242,7 +245,11 @@ export class Ride {
   }
 
   private grade({ pair, kind, fits, again }: Word, good: boolean): void {
-    if (fits && !this.played.has(pair.id)) this.played.set(pair.id, good);
+    if (!again) {
+      this.asked += 1;
+      if (good) this.right += 1;
+    }
+    if ((fits || !good) && !this.played.has(pair.id)) this.played.set(pair.id, good);
     if (good) return;
     this.missed.set(pair.id, pair);
     if (again) return;

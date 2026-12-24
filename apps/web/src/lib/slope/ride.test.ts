@@ -9,6 +9,7 @@ import { type Answer, chooseFamilies, familiesOf, ground, Ride, type RideOptions
  * - A pressed jump always reaches the word, however early or late it was pressed while the word was open.
  * - A new partner is first shown as one, then asked for later while the same word is held; one met before is asked at once.
  * - A caught partner joins the tail. A caught stranger breaks it; a partner let go does not. Either mistake comes back once.
+ * - The result counts both kinds of answer, so jumping at everything is no perfect ride.
  * - Whatever is done, nothing at all included, the ride ends.
  * - From the word to the lantern there are at least 3.9 s, 6.9 s with no hurry, at any speed.
  * - Only words marked as not fitting come as strangers.
@@ -68,6 +69,7 @@ describe("the ride", () => {
     expect(ride.done).toBe(ride.total);
     expect(new Set(answers.map(({ outcome }) => outcome))).toEqual(new Set(["caught", "passed"]));
     expect(ride.played.size).toBe(9);
+    expect([ride.right, ride.asked]).toEqual([15, 15]);
     expect(ride.best).toBe(18);
     expect(seconds).toBeLessThan(190);
   });
@@ -121,6 +123,7 @@ describe("the ride", () => {
       const { ride } = play({}, () => act);
       expect(ride.over).toBe(true);
       expect(ride.done).toBe(ride.total);
+      expect([ride.right, ride.asked]).toEqual([act === "catch" ? 9 : 6, 15]);
     }
   });
 
