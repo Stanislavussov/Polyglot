@@ -26,6 +26,7 @@ import { mistakeRoutes } from "./routes/mistakes.js";
 import { onboardingRoutes } from "./routes/onboarding.js";
 import { photoRoutes } from "./routes/photo.js";
 import { planRoutes } from "./routes/plan.js";
+import { practiceRoutes } from "./routes/practice.js";
 import { profileRoutes } from "./routes/profile.js";
 import { progressRoutes } from "./routes/progress.js";
 import { promoRoutes } from "./routes/promo.js";
@@ -125,6 +126,7 @@ export async function buildWebApiApp(
   reviewRoutes(app, services);
   snakeRoutes(app, services);
   feedRoutes(app, services);
+  practiceRoutes(app, services);
   wordOfDayRoutes(app, services);
   cardAudioRoutes(app, services);
   cardExploreRoutes(app, services);

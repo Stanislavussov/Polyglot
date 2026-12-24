@@ -6,6 +6,7 @@
  * from i18n, the model's strings are escaped, so a model that slips markup into a
  * field can never break the Telegram HTML send.
  */
+
 import {
   checkGrammar,
   errorFields,
@@ -24,6 +25,7 @@ import { GrammyError } from "grammy";
 import type { InlineKeyboardMarkup } from "grammy/types";
 import { grammarCheckCounter, grammarCheckDuration } from "../../metrics.js";
 import { getRequestSettings } from "../../middlewares/request-settings.js";
+import { trackPractice } from "../../observability/product-events.js";
 import { esc } from "../../renderers/card-sections.js";
 import type { BotContext } from "../../types.js";
 import { buildAiFailover } from "../../utils/ai-model.js";
@@ -158,6 +160,7 @@ export async function handleGrammarCheckText(ctx: BotContext, text: string): Pro
 
   const { model, fallbackModel, levels } = await resolveMentorModels(ctx.services, ctx.user.id, plan);
 
+  trackPractice(ctx, "grammar", "started");
   const loader = await sendLoader(ctx, "mentor", lang, learningLangs);
   const stopTimer = grammarCheckDuration.startTimer();
   try {
@@ -196,6 +199,7 @@ export async function handleGrammarCheckText(ctx: BotContext, text: string): Pro
       return;
     }
 
+    trackPractice(ctx, "grammar", "finished");
     logEvent("grammar_check.completed", { language: outcome.language, issues: outcome.errors.length });
     await replyHtmlOrPlain(ctx, renderGrammarCheck(outcome, lang), keyboard);
     await keepWrittenMistakes(ctx.services, ctx.user, {

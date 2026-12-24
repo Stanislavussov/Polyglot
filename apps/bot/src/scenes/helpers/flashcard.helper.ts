@@ -1,6 +1,7 @@
 /**
  * Cards session — `fc:*` callbacks over one deck built on the SM-2 state (Task 85).
  */
+
 import {
   buildCardsDeck,
   type CardsDeckCard,
@@ -17,8 +18,8 @@ import {
   type VocabularyEntryWithTranslations,
 } from "@polyglot/core";
 import type { InlineKeyboard } from "grammy";
-
 import { resolvePraiseLine } from "../../momentum/praise.footer.js";
+import { trackPractice } from "../../observability/product-events.js";
 import {
   buildFlashCardBackKeyboard,
   buildFlashCardDoneKeyboard,
@@ -73,6 +74,7 @@ export async function buildCardsSession(ctx: BotContext): Promise<CardsSession |
   }
   if (deck.length === 0) return null;
 
+  trackPractice(ctx, "cards", "started");
   logEvent("cards.session_started", { deckSize: deck.length, ahead: deck.filter((card) => card.ahead).length });
   return { deck, currentIndex: 0, revealed: false, recalled: 0 };
 }
@@ -102,6 +104,7 @@ export async function buildNotificationDeck(
   const deck = [...head, ...buildCardsDeck(others(due), others(ahead), size - head.length)];
   if (deck.length === 0) return null;
 
+  trackPractice(ctx, "cards", "started");
   logEvent("cards.session_started", {
     deckSize: deck.length,
     ahead: deck.filter((card) => card.ahead).length,
@@ -152,6 +155,7 @@ async function finishSession(
   undoEntryId?: number,
 ): Promise<void> {
   const reviewed = cards.deck.filter((card) => !card.retry).length;
+  trackPractice(ctx, "cards", "finished");
   logEvent("cards.session_finished", {
     cards: reviewed,
     recalled: cards.recalled,

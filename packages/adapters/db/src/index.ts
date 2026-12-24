@@ -106,6 +106,7 @@ export type {
 export { onboardingDemoCardRepository } from "./repositories/onboarding-demo-card.repository.js";
 export { paymentRepository } from "./repositories/payment.repository.js";
 export { planFeatureAccessRepository } from "./repositories/plan-feature-access.repository.js";
+export { practiceStatsRepository } from "./repositories/practice-stats.repository.js";
 export type {
   ProductEventBreakdownRow,
   ProductEventDayRow,
