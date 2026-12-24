@@ -1,12 +1,11 @@
-import type { UserLanguageSettings, UserLearningLanguage, UserRepository } from "../../ports/user.repository.js";
+import type { UserLanguageSettings, UserRepository } from "../../ports/user.repository.js";
 import type { DailyWord, DailyWordText, WordOfDayRepository } from "../../ports/word-of-day.repository.js";
+import { CEFR_LEVELS, type CefrLevel, goalLevelOf } from "../../shared/cefr.js";
 import { localDayKey } from "../momentum/momentum.math.js";
 import { keepReadyEntry, type SaveReadyEntryDeps } from "../vocabulary/save-ready-entry.js";
 import { wordKey } from "../word-explain/rules.js";
-import { DAILY_WORD_LEVELS, DAILY_WORDS_PER_LEVEL } from "./daily-words.js";
+import { DAILY_WORDS_PER_LEVEL } from "./daily-words.js";
 
-/** The level every learning language starts at (schema default). */
-const DEFAULT_LEVEL = "B1";
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A shown word comes back no sooner: with few new words left at the level, the next level fills in. */
 const REST_DAYS = 30;
@@ -59,19 +58,10 @@ export async function wordOfDay(deps: WordOfDayDeps, userId: number, now: Date):
   return word;
 }
 
-/** The stored level is the one the learner wants to reach: that is what the bot asks for (`chooseProficiencyLevel`). */
-function goalLevelOf(levels: readonly UserLearningLanguage[], lang: string): string {
-  const stated = levels
-    .find((level) => level.languageCode === lang)
-    ?.proficiencyLevel.trim()
-    .toUpperCase();
-  return stated && DAILY_WORD_LEVELS.includes(stated) ? stated : DEFAULT_LEVEL;
-}
-
 interface Choice {
   userId: number;
   lang: string;
-  goalLevel: string;
+  goalLevel: CefrLevel;
   today: string;
   /** How many days this language has had, so that an unseen level is walked through in order. */
   turn: number;
@@ -98,7 +88,7 @@ async function chooseWord(deps: WordOfDayDeps, choice: Choice): Promise<number |
     )[0]?.id ?? null;
 
   const goalWords = await repository.listTexts(goalLevel, lang);
-  for (const level of DAILY_WORD_LEVELS.slice(DAILY_WORD_LEVELS.indexOf(goalLevel))) {
+  for (const level of CEFR_LEVELS.slice(CEFR_LEVELS.indexOf(goalLevel))) {
     const words = level === goalLevel ? goalWords : await repository.listTexts(level, lang);
     const fresh = words.filter(({ id, text }) => !met.has(wordKey(text)) && (lastDayOf.get(id) ?? "") < restedSince);
     if (fresh.length > 0) return next(fresh);

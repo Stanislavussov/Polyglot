@@ -267,7 +267,8 @@ Behavioral invariants, not API surface — read source for signatures.
   The lists in `levels/`, `meanings/` and `examples/` own the text; `admin:seed` writes it to `daily_words` on every deploy, corrections included.
   The app reads only the table.
 - The day changes at the learner's own midnight. Several studied languages take turns, one a day.
-- The level is the one the learner wants to reach (`user_learning_languages.proficiency_level` holds the goal, B1 when none is set).
+- The level is the one the learner wants to reach (`user_learning_languages.proficiency_level` holds the goal, B1 when none is set;
+  `goalLevelOf` reads it). The bot asks for it with the language; the web asks in onboarding and in Settings.
   A word they already saved, removed, got as a translation or asked to translate is skipped, whatever its article, case or accents.
 - `shown_daily_words` keeps what was shown each day: the word stays all day, even once saved (a new goal level changes it at once),
   and comes back after 30 days at the earliest. No such word left at the goal level: the next level up fills in.

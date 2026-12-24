@@ -1,4 +1,5 @@
 import type { DailyWordRow } from "../../ports/word-of-day.repository.js";
+import type { CefrLevel } from "../../shared/cefr.js";
 import { A1_EXAMPLES } from "./examples/a1.js";
 import { A2_EXAMPLES } from "./examples/a2.js";
 import { B1_EXAMPLES } from "./examples/b1.js";
@@ -21,7 +22,7 @@ import { C2_MEANINGS } from "./meanings/c2.js";
 /** The order of the language cells in every row; `meanings` and `examples` put the English word before them as an id. */
 const LANGUAGES = ["en", "ru", "uk", "cs", "pl", "de", "fr", "es", "it", "pt", "kk"] as const;
 
-const LEVELS: Record<string, { words: string; meanings: string; examples: string }> = {
+const LEVELS: Record<CefrLevel, { words: string; meanings: string; examples: string }> = {
   A1: { words: A1_DAYS, meanings: A1_MEANINGS, examples: A1_EXAMPLES },
   A2: { words: A2_DAYS, meanings: A2_MEANINGS, examples: A2_EXAMPLES },
   B1: { words: B1_DAYS, meanings: B1_MEANINGS, examples: B1_EXAMPLES },
@@ -52,9 +53,6 @@ export function dailyWordRows(): DailyWordRow[] {
     });
   });
 }
-
-/** From the easiest to the hardest. */
-export const DAILY_WORD_LEVELS: readonly string[] = Object.keys(LEVELS);
 
 const cellsOf = (rows: string): string[][] =>
   rows

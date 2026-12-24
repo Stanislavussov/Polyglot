@@ -281,6 +281,7 @@ No component decides what is paid. Three places do, and each is data:
 Settings opens on the languages; every other setting is a `SettingsRow` in one card: icon, name, what is set now
 (when a word says it), and a `BottomSheet` with the setting itself. A row without a slot acts at once (Install the app).
 A new setting is a new row, never a new card on the page.
+`GoalLevels` (the level to reach, one select per learned language, saved at once) is shared by its row and by the welcome steps.
 
 ## Text input (`ComposerCard`)
 

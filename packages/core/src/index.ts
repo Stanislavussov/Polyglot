@@ -640,6 +640,7 @@ export {
   DEFAULT_CARD_FRONT_FIELDS,
   isCardFrontField,
 } from "./shared/card-template.types.js";
+export { CEFR_LEVELS, DEFAULT_GOAL_LEVEL, goalLevelOf, isCefrLevel } from "./shared/cefr.js";
 export * from "./shared/errors.js";
 export { formatLongDate } from "./shared/format-date.js";
 export type { NotificationTemplateFields } from "./shared/notification-template.types.js";

@@ -1,10 +1,13 @@
 import {
   type CardFrontFields,
+  CEFR_LEVELS,
   DEFAULT_NOTIFICATION_BATCH_SIZE,
   formatNotificationTime,
   getSupportedLangs,
+  goalLevelOf,
   isNotificationBatchSize,
   isSupported,
+  logEvent,
   MAX_LEARNING_LANGS,
   MAX_NOTIFICATION_TIMES,
   NOTIFICATION_BATCH_SIZES,
@@ -22,6 +25,8 @@ const settingsPatchSchema = z
     interfaceLang: z.string().optional(),
     nativeLang: z.string().optional(),
     learningLangs: z.array(z.string()).min(1).max(MAX_LEARNING_LANGS).optional(),
+    /** Learning language → the level to reach. */
+    levels: z.record(z.string(), z.enum(CEFR_LEVELS)).optional(),
   })
   .strict();
 
@@ -57,13 +62,17 @@ function isValidTimezone(timezone: string): boolean {
 }
 
 export async function readSettings(services: WebServices, userId: number, vapidPublicKey: string | null) {
-  const settings = await services.userRepository.getSettings(userId);
+  const [settings, levels] = await Promise.all([
+    services.userRepository.getSettings(userId),
+    services.userRepository.getLanguageLevels(userId),
+  ]);
   const cache = services.languageCache;
   const display = settings?.interfaceLang ?? "en";
   return {
     interfaceLang: display,
     nativeLang: settings?.nativeLang ?? "en",
     learningLangs: settings?.learningLangs ?? [],
+    levels: Object.fromEntries((settings?.learningLangs ?? []).map((lang) => [lang, goalLevelOf(levels, lang)])),
     interfaceLanguages: getSupportedLangs(),
     languages: cache.getSupportedLangs().map((lang) => ({
       code: lang.code,
@@ -95,13 +104,22 @@ export function settingsRoutes(app: FastifyInstance, services: WebServices, vapi
     if (!parsed.success) return reply.status(400).send({ code: "invalid_settings" });
     const userId = request.learner.id;
     const current = await services.userRepository.getSettings(userId);
-    const validation = validateLanguageSettings(parsed.data, {
+    const { levels = {}, ...languages } = parsed.data;
+    const validation = validateLanguageSettings(languages, {
       currentNativeLang: current?.nativeLang,
       isKnownLang: (code) => services.languageCache.getLang(code)?.isSupported === true,
       isInterfaceLang: isSupported,
     });
     if (!validation.ok) return reply.status(400).send({ code: "invalid_settings", reason: validation.reason });
     const patch = validation.patch;
+    const learned = patch.learningLangs ?? current?.learningLangs ?? [];
+    if (Object.keys(levels).some((lang) => !learned.includes(lang))) {
+      return reply.status(400).send({ code: "invalid_settings" });
+    }
+    for (const [lang, level] of Object.entries(levels)) {
+      await services.userRepository.setLanguageLevel(userId, lang, level);
+      logEvent("settings.goal_level_set", { langCode: lang, level, surface: "web" });
+    }
 
     // A web-first learner has no settings row yet, and the per-field updates write
     // nothing without one; the upsert creates it, as the bot's onboarding does.

@@ -1,5 +1,6 @@
 import type { Monster } from "@polyglot/core/learner-profile";
 import type { FeatureState, PaidFeatureId } from "@polyglot/core/paid-features";
+import type { GOAL_LEVELS } from "./learning-langs";
 
 export interface Me {
   id: number;
@@ -118,10 +119,14 @@ export interface Language {
   flag: string;
 }
 
+export type GoalLevel = (typeof GOAL_LEVELS)[number];
+
 export interface Settings {
   interfaceLang: string;
   nativeLang: string;
   learningLangs: string[];
+  /** Learning language → the level to reach. Absent in settings cached before levels came to the web. */
+  levels?: Record<string, GoalLevel>;
   interfaceLanguages: string[];
   languages: Language[];
   notifications: NotificationSettings;
@@ -230,7 +235,7 @@ export interface IssueReport {
   screenshot?: string;
 }
 
-export type SettingsPatch = Partial<Pick<Settings, "interfaceLang" | "nativeLang" | "learningLangs">>;
+export type SettingsPatch = Partial<Pick<Settings, "interfaceLang" | "nativeLang" | "learningLangs" | "levels">>;
 
 export interface DictionaryItem {
   id: number;
