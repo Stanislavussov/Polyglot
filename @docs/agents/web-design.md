@@ -199,7 +199,8 @@ only for the English string is broken.
 - **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
   free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`, a paid button wears `PaidBadge`, a link to a
   video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise), a video
-  is `VideoCard` everywhere (`VideoThumb` preview with the length, title, channel, one meta line, actions flush right), a phrase found in a video or an article is
+  is `VideoCard` everywhere (`VideoThumb` preview with the length, title, channel, one meta line, actions flush right), a channel's round picture
+  is `ChannelAvatar` (its first letter until there is one), a phrase found in a video or an article is
   `PhraseCard`, the bar and "Step 2 of 3" of any
   walk-through is `StepProgress` (the onboarding, the install guide). A new
   shared component that others should reach for gets a line in this file.
