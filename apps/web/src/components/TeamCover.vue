@@ -1,7 +1,7 @@
 <template>
   <!-- The cover a team has earned for its shared dictionary: another place every day (lib/team-cover.ts). -->
   <figure v-if="today">
-    <div class="relative h-28 overflow-hidden rounded-2xl sm:h-36">
+    <div class="relative h-28 overflow-hidden rounded-2xl sm:h-44 lg:h-56">
       <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" :class="['absolute inset-0 size-full', today.light]" aria-hidden="true">
         <defs>
           <linearGradient :id="`${key}-sky`" x1="0" y1="0" x2="0" y2="1">

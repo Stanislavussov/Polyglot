@@ -539,6 +539,7 @@ export {
   extractPhrasesFromTranscript,
 } from "./modules/video-vocabulary/index.js";
 export {
+  creatorAvatar,
   findVideos,
   getVideoCreatorGroups,
   getVideoCreatorLanguages,

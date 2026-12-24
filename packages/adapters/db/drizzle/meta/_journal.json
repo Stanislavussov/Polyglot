@@ -677,8 +677,15 @@
     {
       "idx": 96,
       "version": "7",
-      "when": 1798151542067,
-      "tag": "0096_sticky_starhawk",
+      "when": 1798151446610,
+      "tag": "0096_mute_gauntlet",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1798152417687,
+      "tag": "0097_regular_carnage",
       "breakpoints": true
     }
   ]
