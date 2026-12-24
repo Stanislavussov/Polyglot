@@ -938,6 +938,7 @@
   "web.paid.yes": "Ano",
   "web.paid.no": "Ne",
   "web.paid.unlimited": "Bez omezení",
+  "web.paid.nowOpen": "Tohle už máte odemčené. Zkuste to znovu.",
   "web.plan.title": "Tarify",
   "web.plan.subtitle": "Vyberte si, jak se chcete učit. Tarif můžete kdykoli změnit.",
   "web.plan.yourPlan": "Váš tarif",

@@ -66,7 +66,8 @@ import { Check, Infinity as InfinityIcon, Minus } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
-import { isCounted, PLAN_ROWS, type PlanRowId, planGives } from "../lib/paid-features";
+import { isCounted, openedMeanwhile, PLAN_ROWS, type PlanRowId, planGives } from "../lib/paid-features";
+import { toast } from "../lib/toast";
 import type { PlanInfo } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
 import MonsterLoader from "./MonsterLoader.vue";
@@ -101,9 +102,10 @@ watch(
     failed.value = false;
     try {
       const plan = await api.plan();
-      // Bought in the bot, or by a code, while this page stood open: every lock on it is out of date.
-      if (plan.current.features.includes(feature)) window.location.reload();
-      else info.value = plan;
+      if (await openedMeanwhile(feature, plan)) {
+        toast(t("web.paid.nowOpen"));
+        emit("close");
+      } else info.value = plan;
     } catch {
       failed.value = true;
     }

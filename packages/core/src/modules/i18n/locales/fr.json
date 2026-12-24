@@ -938,6 +938,7 @@
   "web.paid.yes": "Oui",
   "web.paid.no": "Non",
   "web.paid.unlimited": "Illimité",
+  "web.paid.nowOpen": "C’est déjà ouvert pour vous. Appuyez encore une fois.",
   "web.plan.title": "Forfaits",
   "web.plan.subtitle": "Choisissez comment vous voulez apprendre. Vous pouvez changer de formule à tout moment.",
   "web.plan.yourPlan": "Votre formule",

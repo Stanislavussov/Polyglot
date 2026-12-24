@@ -938,6 +938,7 @@
   "web.paid.yes": "Yes",
   "web.paid.no": "No",
   "web.paid.unlimited": "No limit",
+  "web.paid.nowOpen": "This is already open for you. Try again.",
   "web.plan.title": "Plans",
   "web.plan.subtitle": "Pick how you want to learn. You can change your plan any time.",
   "web.plan.yourPlan": "Your plan",

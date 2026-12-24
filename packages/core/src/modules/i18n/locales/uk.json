@@ -938,6 +938,7 @@
   "web.paid.yes": "Є",
   "web.paid.no": "Немає",
   "web.paid.unlimited": "Без обмежень",
+  "web.paid.nowOpen": "Це у вас уже відкрито. Натисніть ще раз.",
   "web.plan.title": "Тарифи",
   "web.plan.subtitle": "Оберіть, як ви хочете вчитися. Тариф можна змінити будь-коли.",
   "web.plan.yourPlan": "Ваш тариф",
