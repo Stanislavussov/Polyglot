@@ -107,6 +107,10 @@ Behavioral invariants, not API surface — read source for signatures.
   and its identity row self-heals; the common sign-in path does no write.
 - Google: `sub` is the account id, never the email. The verifier checks signature
   (Google JWKS), issuer, expiry and our client id (`GOOGLE_CLIENT_ID`).
+- **Google sign-in is a full-page visit, never a popup** (`google-sign-in.ts`): the page goes to Google and comes
+  back to `/login/` with an ID token after `#`. A popup must message the page that opened it and stays white when
+  it cannot (an installed app, a page reloaded by a new build). `<WEB_APP_ORIGIN>/login/` must be an "Authorized
+  redirect URI" of the OAuth client in Google Cloud, or Google answers `redirect_uri_mismatch`.
 
 ### Paid features — `packages/core/src/modules/entitlements`
 

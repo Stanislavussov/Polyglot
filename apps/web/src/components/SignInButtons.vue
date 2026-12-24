@@ -25,8 +25,8 @@
       v-if="googleClientId"
       type="button"
       class="provider-btn"
-      :disabled="busy || openGoogle === null"
-      @click="openGoogleLogin"
+      :disabled="busy"
+      @click="openGoogle"
     >
       <GoogleLogo class="absolute left-4 size-5" />
       {{ t("web.login.google") }}
@@ -35,9 +35,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, shallowRef } from "vue";
+import { onMounted, ref } from "vue";
+import { startGoogleSignIn } from "../lib/google-sign-in";
 import { lang, t } from "../lib/i18n";
-import { loadGoogleLogin, loadTelegramWidget, openTelegramLogin } from "../lib/sign-in-widgets";
+import { loadTelegramWidget, openTelegramLogin } from "../lib/sign-in-widgets";
 import GoogleLogo from "./GoogleLogo.vue";
 import TelegramLogo from "./TelegramLogo.vue";
 
@@ -52,26 +53,26 @@ const props = defineProps<{
 const emit = defineEmits<{
   telegram: [user: TelegramLoginUser | null];
   telegramOpened: [];
-  google: [accessToken: string];
   unavailable: [];
 }>();
 
 const telegram = ref<"loading" | "ready" | "failed">("loading");
-const openGoogle = shallowRef<((onResult: (token: string | null) => void) => void) | null>(null);
 
 function openTelegram(): void {
   if (props.botId === null) return;
   if (!openTelegramLogin(props.botId, lang.value, (user) => emit("telegram", user))) emit("unavailable");
 }
 
-// Closing Google's window is not an error: like big sites, the page just stays as it was.
-function openGoogleLogin(): void {
-  openGoogle.value?.((token) => {
-    if (token) emit("google", token);
-  });
+// Google answers by opening the page again (takeGoogleReturn). Blocked storage would leave that answer unproven.
+function openGoogle(): void {
+  if (!props.googleClientId) return;
+  try {
+    startGoogleSignIn(props.googleClientId, lang.value);
+  } catch {
+    emit("unavailable");
+  }
 }
 
-// Each provider loads on its own: a blocked telegram.org must not keep the Google button away, and back.
 onMounted(() => {
   if (props.botId !== null && !props.telegramHref) {
     loadTelegramWidget().then(
@@ -80,12 +81,6 @@ onMounted(() => {
         telegram.value = "failed";
         emit("unavailable");
       },
-    );
-  }
-  if (props.googleClientId) {
-    loadGoogleLogin(props.googleClientId).then(
-      (open) => (openGoogle.value = open),
-      () => emit("unavailable"),
     );
   }
 });
