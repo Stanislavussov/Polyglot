@@ -218,20 +218,16 @@ export const KIDS_PRAISE = ["yum", "woo-hoo", "high-five", "yes-yes", "super"] a
 /** Silly noises behind the praise, in turn, so a right answer never sounds quite the same; the last one ends a lesson. */
 export const KIDS_SOUNDS = ["boing", "giggle", "xylophone", "babble", "whistle", "bubbles", "fanfare"] as const;
 export type KidsSound = (typeof KIDS_SOUNDS)[number];
-/** The monster's own lines, the same few every time: a child soon says them along. */
-const MONSTER_LINES: Record<string, string> = {
+/** The monster's shouts of joy, English for everyone: the tone says it all. The rest it says is in `kids-lines`. */
+const MONSTER_SHOUTS: Record<string, string> = {
   yum: "Yum, yum, yum!",
   "woo-hoo": "Woo-hoo!",
   "high-five": "High five!",
   "yes-yes": "Yes, yes, yes!",
   super: "Wow! Super!",
-  oops: "Oopsie! Try again!",
-  "lets-play": "Hello, hello! Let's play!",
-  "you-did-it": "Hooray! You did it!",
-  "find-pairs": "Peekaboo! Find two the same!",
 };
 
-/** Every recording the mode needs: `public/kids/audio/<id>.mp3` says `text`. */
+/** The English recordings: `public/kids/audio/<id>.mp3` says `text`. */
 export function kidsClips(): { id: string; text: string; monster?: true }[] {
   return [
     ...[...ITEMS.values()].map(({ id, text }) => ({ id, text })),
@@ -239,7 +235,7 @@ export function kidsClips(): { id: string; text: string; monster?: true }[] {
       id,
       text,
     })),
-    ...Object.entries(MONSTER_LINES).map(([id, text]) => ({ id, text, monster: true as const })),
+    ...Object.entries(MONSTER_SHOUTS).map(([id, text]) => ({ id, text, monster: true as const })),
   ];
 }
 

@@ -1,4 +1,5 @@
 import fastifyJwt from "@fastify/jwt";
+import { WEB_RELEASE, WEB_RELEASE_HEADER } from "@polyglot/core/web-release";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import { installExtensionCors, installExtensionGuard, isExtensionPath } from "./auth/extension-guard.js";
 import { readExtensionToken } from "./auth/extension-token.js";
@@ -93,6 +94,7 @@ export async function buildWebApiApp(
   const csp = contentSecurityPolicy(config.staticDir ? inlineScriptHashes(config.staticDir) : []);
   app.addHook("onSend", async (request, reply) => {
     reply.header("content-security-policy", csp);
+    if (request.url.startsWith("/api/")) reply.header(WEB_RELEASE_HEADER, WEB_RELEASE);
     // A cached service worker keeps an old push handler alive; the browser must revalidate it every time.
     if (request.url === "/sw.js") reply.header("cache-control", "no-cache");
     reply.header("x-content-type-options", "nosniff");

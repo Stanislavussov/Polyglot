@@ -13,10 +13,32 @@ const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (event) => {
   if (!SHELL) return;
-  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(BUILD.precache)));
-  // No skipWaiting here: an open page may still load chunks of its own version. The page
-  // offers "Update" and sends SKIP_WAITING; closing every window updates too.
+  event.waitUntil(
+    (async () => {
+      await (await caches.open(SHELL)).addAll(BUILD.precache);
+      // No skipWaiting elsewhere: an open page may still load chunks of its own version. The page
+      // offers "Update" and sends SKIP_WAITING; closing every window updates too.
+      if (self.registration.active && (await onlySignInOpen())) {
+        reloadSignIn = true;
+        self.skipWaiting();
+      }
+    })(),
+  );
 });
+
+// The sign-in page has no "Update" to press, so an installed app kept showing an old one whose way in was broken.
+// Nothing is lost by reloading it: a sign-in waiting for the bot is picked up again.
+let reloadSignIn = false;
+
+const signInWindows = async () => {
+  const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  return { windows, signIn: windows.filter((client) => /^\/login\/?$/.test(new URL(client.url).pathname)) };
+};
+
+async function onlySignInOpen() {
+  const { windows, signIn } = await signInWindows();
+  return windows.length > 0 && signIn.length === windows.length;
+}
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
@@ -27,6 +49,10 @@ self.addEventListener("activate", (event) => {
       );
       await pruneRuntime();
       await self.clients.claim();
+      if (!reloadSignIn) return;
+      const { signIn } = await signInWindows();
+      // Not awaited: the reload itself waits for this activation to finish.
+      for (const client of signIn) client.navigate(client.url).catch(() => undefined);
     })(),
   );
 });

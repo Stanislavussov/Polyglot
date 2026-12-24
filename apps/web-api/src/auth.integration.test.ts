@@ -2,8 +2,10 @@
  * AC 1 — Telegram Login on the web opens a session on the bot user's row, and
  * creates (not onboarded) a user the bot has never seen.
  */
+
 import { getDb, userRepository, webLoginRepository } from "@polyglot/adapter-db";
 import { loginChallenge, loginCode, newLoginSecret, signInStartPayload } from "@polyglot/core/login-link";
+import { WEB_RELEASE, WEB_RELEASE_HEADER } from "@polyglot/core/web-release";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { callbackQueryUpdate, messageUpdate } from "../../bot/src/test-helpers/integration/bot-harness.js";
@@ -134,5 +136,13 @@ describe("web login (Telegram)", () => {
     await getDb().$client`update users set is_active = false where id = ${userId}`;
 
     expect((await web.call(cookie, "GET", "/api/me")).status).toBe(401);
+  });
+
+  it("names the site's release in every API answer, a refusal too, so an old page can tell it is too old", async () => {
+    const web = await createWebHarness();
+    for (const url of ["/api/auth/config", "/api/me"]) {
+      const res = await web.app.inject({ method: "GET", url });
+      expect(res.headers[WEB_RELEASE_HEADER]).toBe(String(WEB_RELEASE));
+    }
   });
 });

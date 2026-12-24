@@ -122,3 +122,13 @@ Live one-offs and when they die:
   `WEB_APP_ORIGIN` and secret `WEB_JWT_SECRET` (per environment) to turn it on.
 - `VPS_SSH_KEY` is a path in `.env.prod`. The workflow uses the key contents from the field
   `DEPLOY_SSH_PRIVATE_KEY`, and the user from `DEPLOY_SSH_USER` (`deploy`, never `root`).
+
+## Breaking web releases
+
+Phones keep the site's pages and may open an old copy long after a deploy. An ordinary release is offered
+("Update") only while the page on screen runs other bundles than the saved new build (`lib/new-build.ts` compares
+their hashes), so a backend-only deploy shows nothing; ignored, it applies at the next start of the app. When a saved page cannot work with the new server, raise `WEB_RELEASE`
+(`packages/core/src/modules/web-release.ts`) in the same change: every older page closes behind "Update" at its
+next request. Raise it when a route or a field the site uses is removed or changes meaning, or when the old page
+is itself a trap (a broken sign-in); not for new features. Pages built before this check existed (24 Dec 2026)
+do not know it. The sign-in page needs no press: the new service worker reloads it when nothing else is open.
