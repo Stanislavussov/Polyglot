@@ -147,6 +147,11 @@ Behavioral invariants, not API surface — read source for signatures.
   first; never a synonym of the answer nor a sweet that reads like the order). The order is always in the native language,
   from another card of the entry or its `nativeMeaning`; a word with neither is not asked. A right pick of three grades only a due word (`FeedItem.due`); a miss always does.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
+- `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
+  description on the server with two AI calls side by side. The guesser never sees the word (a model that knows the answer
+  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, the corrected text, a tip and a
+  dictionary definition. A description that says the word itself is refused before any AI call. The allowance is its own
+  (`word_explain` setting, zero credits). The server grades a guessed word; a miss is no grade.
 
 ### Friends — `packages/core/src/modules/friends`
 

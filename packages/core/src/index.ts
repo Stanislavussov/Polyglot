@@ -155,6 +155,7 @@ export type {
   TranslationPresetConfig,
   TtsConfig,
   VideoVocabularyConfig,
+  WordExplainConfig,
 } from "./ports/settings.port.js";
 export type {
   DictionaryInvitation,
@@ -554,6 +555,7 @@ export {
   orderTranslations,
 } from "./modules/vocabulary/translation-order.js";
 export { type LangResolver, toTranslateOutput, toVocabularyInput } from "./modules/vocabulary/vocabulary-mapper.js";
+export * from "./modules/word-explain/index.js";
 export * from "./modules/word-feed/index.js";
 export { localizePackWords, WORD_PACK_MIN_LEVEL } from "./modules/word-packs/localize.service.js";
 export type { LocalizedPackWord, PackLocalizationResult, PackSourceWord } from "./modules/word-packs/types.js";

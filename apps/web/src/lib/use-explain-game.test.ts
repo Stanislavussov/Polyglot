@@ -1,0 +1,139 @@
+/**
+ * Spec — one visit to "Explain it to the monster":
+ *
+ * 1. A guessed word stays on screen until the learner goes on; a missed one keeps the text, to add to it.
+ * 2. Looking at the translation makes a later guess count as helped, after a reload too; a miss does not.
+ * 3. A failed request and a reached limit keep the text and the word.
+ * 4. A word cannot be skipped while the monster thinks; an answer to a game already left is dropped.
+ *    A word no longer in the account brings a new game.
+ * 5. Closing the page mid-game brings the same game back the same day; a finished one is followed by other words.
+ * 6. A ready-made word saved mid-game is described as a dictionary word from then on.
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "./api";
+
+const server = vi.hoisted(() => ({ explainGame: vi.fn(), explainWord: vi.fn(), snakeSaveStarter: vi.fn() }));
+vi.mock("./learn-api", () => ({ learnApi: server }));
+vi.mock("./haptics", () => ({ haptic: () => undefined }));
+
+const { useExplainGame } = await import("./use-explain-game");
+
+const word = (over: object) => ({ entryId: null, answer: "tree", clue: "дерево", kind: "word", ...over });
+const GUESSED = { status: "guessed", guesses: ["tree"], corrected: null, tip: null, definition: "a tall plant" };
+const MISSED = { ...GUESSED, status: "missed", guesses: ["house"], tip: "Say more." };
+
+async function visit() {
+  const game = useExplainGame();
+  await game.open();
+  return game;
+}
+async function tell(game: Awaited<ReturnType<typeof visit>>, text = "It is tall.") {
+  game.text.value = text;
+  await game.tell();
+}
+
+beforeEach(() => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => kept.get(key) ?? null,
+    setItem: (key: string, value: string) => kept.set(key, value),
+  });
+  vi.resetAllMocks();
+  server.explainGame.mockResolvedValue({
+    audio: "ok",
+    game: { languageCode: "en", opener: null, items: [word({ entryId: 11 }), word({ starterId: "house" })] },
+  });
+  server.explainWord.mockResolvedValue(GUESSED);
+});
+
+describe("useExplainGame", () => {
+  it("keeps a guessed word until the learner goes on, then ends the game", async () => {
+    const game = await visit();
+    await tell(game);
+    expect(server.explainWord).toHaveBeenCalledWith({
+      word: { entryId: 11 },
+      language: "en",
+      description: "It is tall.",
+      helped: false,
+    });
+    expect([game.guessed.value, game.index.value, game.item.value?.entryId]).toEqual([true, 0, 11]);
+    game.next();
+    expect([game.text.value, game.answer.value, game.index.value]).toEqual(["", null, 1]);
+    game.skip();
+    expect(game.finished.value).toBe(true);
+    expect(game.played.value.map((w) => w.result)).toEqual(["solved", "skipped"]);
+  });
+
+  it("keeps the text after a miss, which is not help", async () => {
+    server.explainWord.mockResolvedValueOnce(MISSED);
+    const game = await visit();
+    await tell(game);
+    expect([game.text.value, game.guessed.value]).toEqual(["It is tall.", false]);
+    await tell(game, "It is tall and green.");
+    expect(game.played.value[0]?.result).toBe("solved");
+  });
+
+  it("remembers that the translation was looked at, for that word only", async () => {
+    (await visit()).help();
+    const game = await visit();
+    await tell(game);
+    expect(server.explainWord).toHaveBeenLastCalledWith(expect.objectContaining({ helped: true }));
+    expect(game.played.value[0]?.result).toBe("helped");
+    await tell(await visit());
+    expect(server.explainWord).toHaveBeenLastCalledWith(expect.objectContaining({ helped: false }));
+  });
+
+  it("keeps the word and the text when the request fails or the day is used up", async () => {
+    const game = await visit();
+    server.explainWord.mockRejectedValueOnce(new Error("offline"));
+    await tell(game);
+    expect([game.failed.value, game.busy.value, game.text.value]).toEqual([true, false, "It is tall."]);
+    server.explainWord.mockRejectedValueOnce(new ApiError(429, { code: "limit", resetAt: "2026-12-25T00:00:00Z" }));
+    await game.tell();
+    expect([game.failed.value, game.limit.value]).toEqual([false, { resetAt: "2026-12-25T00:00:00Z" }]);
+    expect(game.index.value).toBe(0);
+  });
+
+  it("does not skip while the monster thinks, and drops its answer once another game is dealt", async () => {
+    let reply: (value: unknown) => void = () => undefined;
+    server.explainWord.mockReturnValueOnce(new Promise((resolve) => (reply = resolve)));
+    const game = await visit();
+    const asked = tell(game);
+    game.skip();
+    expect(game.index.value).toBe(0);
+    await game.playIn("de");
+    reply(GUESSED);
+    await asked;
+    expect([game.index.value, game.answer.value, game.busy.value]).toEqual([0, null, false]);
+  });
+
+  it("deals a new game when the word is gone from the account", async () => {
+    server.explainWord.mockRejectedValueOnce(new ApiError(404, { code: "not_found" }));
+    const game = await visit();
+    await tell(game);
+    expect(server.explainGame).toHaveBeenCalledTimes(2);
+    expect([game.failed.value, game.busy.value, game.phase.value]).toEqual([false, false, "ready"]);
+  });
+
+  it("resumes the day's game, and after a finished one asks for other words", async () => {
+    const first = await visit();
+    await tell(first);
+    const again = await visit();
+    expect(server.explainGame).toHaveBeenCalledTimes(1);
+    expect(again.index.value).toBe(1);
+    again.skip();
+    await visit();
+    expect(server.explainGame).toHaveBeenLastCalledWith({ seen: [11], seenStarters: ["house"], language: undefined });
+  });
+
+  it("describes a ready-made word saved mid-game as a dictionary word", async () => {
+    server.snakeSaveStarter.mockResolvedValue({ entryId: 40 });
+    const game = await visit();
+    game.skip();
+    const starter = game.item.value;
+    if (!starter) throw new Error("no word");
+    await game.saveWord(starter, "en");
+    await tell(game);
+    expect(server.explainWord).toHaveBeenLastCalledWith(expect.objectContaining({ word: { entryId: 40 } }));
+  });
+});

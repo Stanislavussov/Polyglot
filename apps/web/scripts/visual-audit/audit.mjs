@@ -62,6 +62,7 @@ export const PAGES = {
   practice: "/learn/mistakes/?practice=1",
   snake: "/learn/snake/",
   feed: "/learn/feed/",
+  explain: "/learn/explain/",
   kids: "/learn/kids/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
@@ -93,15 +94,23 @@ function staticFile(urlPath) {
   return null;
 }
 
+async function sentJson(req) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  return JSON.parse(Buffer.concat(chunks).toString() || "{}");
+}
+
 /** The built site plus the mocked API on one origin, as web-api serves it in production. */
 function startServer(length) {
   const base = fixtures(length === "long", UI);
   const answers = length === "phrasal" ? withPhrasalVerb(base) : base;
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (url.pathname.startsWith("/api/")) {
       const key = `${req.method} ${url.pathname.slice(4)}`;
-      const body = answers[key];
+      const answer = answers[key];
+      // A function answers by what was sent.
+      const body = typeof answer === "function" ? answer(await sentJson(req)) : answer;
       if (body === undefined) {
         if (req.method === "GET") process.stdout.write(`MISSING ${key}\n`);
         res.writeHead(req.method === "GET" ? 404 : 204, { "content-type": "application/json" });
@@ -400,6 +409,30 @@ async function modeDrift(page, shot) {
   return tops;
 }
 
+/** "Explain it to the monster": a miss, a guessed word, then the list at the end. */
+async function explainWalk(page, shot) {
+  const stages = {};
+  const check = async (name) => {
+    await page.waitForTimeout(400);
+    stages[name] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(name);
+  };
+  const tell = async (text) => {
+    await page.fill("#explain-input", text);
+    await page.press("#explain-input", "Enter");
+  };
+  await tell("Man wohnen dort.");
+  await page.locator("[role=status] p + p").waitFor();
+  await check("missed");
+  await tell("Man wohnt dort. Es hat ein Dach.");
+  await page.locator("#explain-input").waitFor({ state: "detached" });
+  await check("guessed");
+  await page.locator(".card .btn-primary").click();
+  await page.locator("button:has(svg.lucide-skip-forward)").click();
+  await check("done");
+  return stages;
+}
+
 /** Taps every fold of the card, so what hides under "Details" is checked too; a second call shuts them again. */
 async function openFolds(page) {
   for (const fold of await page.locator("article.card details > summary").all()) await fold.click();
@@ -463,6 +496,10 @@ async function audit() {
           await openFolds(page);
           entry.modeBoxTops = await modeDrift(page, shot);
         }
+        if (name === "explain") {
+          entry.walk = await explainWalk(page, shot);
+          entry.contrast.push(...Object.values(entry.walk).flatMap((stage) => stage.contrast));
+        }
         if (name === "kids") entry.stage = await kidsWalk(page, shot);
         if (name === "review") {
           await page.locator("article.card .btn-primary").click();
@@ -494,7 +531,7 @@ async function audit() {
 function summarize(report) {
   const problems = [];
   for (const entry of report) {
-    const checks = [entry, entry.card, entry.open].filter(Boolean);
+    const checks = [entry, entry.card, entry.open, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));

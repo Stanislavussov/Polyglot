@@ -330,6 +330,25 @@ export function fixtures(long, ui = "en") {
         }),
       ),
     },
+    "POST /games/explain": {
+      audio: "ok",
+      game: {
+        languageCode: "de",
+        items: [
+          { entryId: 1, answer: long ? W.word : "das Haus", clue: long ? W.sentence : "дом", kind: "word" },
+          { entryId: null, starterId: "bottle", answer: "Flasche", clue: W.tr, kind: "word" },
+        ],
+        opener: "Das ist etwas, das",
+      },
+    },
+    // The audit first misses, then says "Dach" and is understood (explainWalk).
+    "POST /games/explain/descriptions": ({ description }) => ({
+      status: description.includes("Dach") ? "guessed" : "missed",
+      guesses: description.includes("Dach") ? [long ? W.word : "Haus"] : long ? [W.word, W.tr2, W.word] : ["Hotel", "Zelt"],
+      corrected: long ? W.sentence : "Man wohnt dort.",
+      tip: description.includes("Dach") ? null : long ? W.sentence : "Say what it is made of.",
+      definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
+    }),
     "GET /onboarding": { onboarded: false, step: 0, hookWords: { de: ["Hund", "Katze"] } },
     "GET /word-picker/presets": {
       presets: [

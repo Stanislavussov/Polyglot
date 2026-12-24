@@ -75,7 +75,7 @@ const MAX_CLUE_LETTERS = 48;
  * Each entry in the learner's own language. A word saved from one studied language into another has a card with no native
  * side, and its other side would read as the order itself: "wants Fractional" beside a sweet saying "Fractional".
  */
-function nativeClues(
+export function nativeClues(
   cards: readonly SrsDueVocabularyCard[],
   nativeLang: string,
   codeOf: (id: number) => string | undefined,

@@ -7,7 +7,7 @@
       class="composer"
       @click="focusField"
     >
-      <label class="sr-only" :for="id">{{ placeholder }}</label>
+      <label class="sr-only" :for="id">{{ label ?? placeholder }}</label>
       <!-- While a voice note is recorded or read, the wave takes the text's place; the box keeps its height. -->
       <div v-if="voice.recording.value || voice.transcribing.value" class="flex min-h-32 items-center px-2 py-2 md:min-h-20">
         <VoiceWave
@@ -124,6 +124,8 @@ const props = defineProps<{
   id: string;
   modelValue: string;
   placeholder: string;
+  /** Names the box when the placeholder is only an example of what to write. */
+  label?: string;
   submitLabel: string;
   maxLength: number;
   busy: boolean;

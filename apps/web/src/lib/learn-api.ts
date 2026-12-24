@@ -1,3 +1,4 @@
+import type { ExplainAnswer, ExplainGame, ExplainWordRef } from "@polyglot/core/word-explain";
 import type { FeedResult, FeedSession } from "@polyglot/core/word-feed";
 import type { SnakeResult, SnakeSession } from "@polyglot/core/word-snake";
 import { request } from "./api";
@@ -178,6 +179,10 @@ export const learnApi = {
   }) => request<{ game: FeedSession | null; audio: AudioAccess }>("POST", "/games/feed", body),
   feedResult: (entryId: number, result: FeedResult) =>
     request<void>("POST", `/games/feed/words/${entryId}`, { result }),
+  explainGame: (body: { seen: number[]; seenStarters: string[]; language?: string }) =>
+    request<{ game: ExplainGame | null; audio: AudioAccess }>("POST", "/games/explain", body),
+  explainWord: (body: { word: ExplainWordRef; language: string; description: string; helped: boolean }) =>
+    request<ExplainAnswer>("POST", "/games/explain/descriptions", body),
   videos: (page: number) =>
     request<{
       videos: Video[];

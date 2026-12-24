@@ -274,7 +274,7 @@ Phones show M3's navigation bar (`MobileDock`) on every page, four tabs with an 
 Dictionary, Review, Learn. The current tab's icon sits in a pill. Keep the names to one short word in every language.
 The bar's top corners are rounded (28px) with a hairline and an upward shadow (`shadow-dock`): the owner's choice over
 M3's square, flat bar; without the edge the curve vanishes against a white card scrolling under it.
-Learn opens `LearnSheet`, a sheet over the page with every learning mode: `featured` ones as large tiles, the rest as
+Learn opens `LearnSheet`, a sheet over the page with every learning mode: games first, as large tiles in a group of their own, the rest as
 rows. A new game or mode is one entry in `lib/learn-modes.ts`, which also feeds the Learn page; it never gets a tab of
 its own, because a fifth name does not fit a small phone in the longer languages.
 The phone drawer holds only what the dock lacks — Progress, Plan, Settings — never a
@@ -301,6 +301,8 @@ the game covers the header and the dock, with a cross to leave it. A level is pa
 engine); level and stars are kept on the device. The timer never runs in a hidden tab.
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
+"Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
+line) and `ComposerCard`, whose placeholder is a way to begin; the owner asked to keep it this simple. So voice and typing work as everywhere else.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## The monster

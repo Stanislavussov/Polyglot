@@ -252,3 +252,5 @@
 - Leaving kids mode is easier: hold the cross and a big countdown in the middle of the screen shows how long is left, no longer hidden under your finger.
 - On the website, the word on a review card now has the full width to itself: the buttons moved up beside the language, so long phrases are easier to read.
 - Built your own monster? It now lives in the logo at the top of the website and on the browser tab too.
+- New game on the website, in Learning: Explain it to the monster. Describe a word in your own words, by typing or by voice, and the monster guesses it. Then see how a dictionary puts it.
+- All games now live together: open Learning and they are the first group, called Games.

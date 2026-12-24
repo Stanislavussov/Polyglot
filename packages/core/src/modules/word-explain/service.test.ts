@@ -1,0 +1,199 @@
+/**
+ * Spec — "Explain it to the monster":
+ *
+ * 1. A game is five words in one studied language, own ones first; a learner with no words gets ready-made ones that can
+ *    be described, at any level and in any language. Every language has an opener.
+ * 2. The one who guesses is never told the word; the one who reviews is.
+ * 3. The monster guesses when one of its guesses is the word, or another name for exactly the same thing.
+ * 4. After a miss the learner gets a tip; after a hit only the right guess. The definition comes with both.
+ * 5. Saying the word itself costs nothing: no AI call, no attempt.
+ * 6. The daily allowance comes from settings per plan and is checked before the AI is called; no plan and no role passes
+ *    the safety cap. An answered description is recorded with zero credits, a failed one not at all.
+ * 7. Only a word of one's own, or a ready-made one, in a studied language can be described.
+ */
+import { describe, expect, it, vi } from "vitest";
+import { getSupportedLangs } from "../i18n/i18n.js";
+import type { WordSnakeDeps } from "../word-snake/service.js";
+import { DEFAULT_WORD_EXPLAIN_CONFIG, WORD_EXPLAIN_DAILY_CEILING } from "./config.js";
+import { EXPLAIN_ITEMS_PER_GAME, startWordExplain } from "./deal.js";
+import { explainWord, type WordExplainDeps, wordExplainLimit } from "./service.js";
+
+const NOW = new Date("2026-12-24T10:00:00Z");
+const LANGS = [
+  { id: 1, code: "ru" },
+  { id: 2, code: "en" },
+];
+const user = { id: 7, audienceGroup: "product" as const, subscriptionPlan: "free" as const };
+const entry = {
+  id: 5,
+  userId: 7,
+  original: "interview",
+  sourceLangId: 2,
+  nativeMeaning: null,
+  translations: [{ targetLangId: 1, text: "собеседование" }],
+};
+
+const REVIEW = {
+  inAskedLanguage: true,
+  alsoCounts: ["job interview"],
+  corrected: "",
+  tip: "Скажите, где это бывает.",
+  dictionaryDefinition: "a formal meeting where somebody asks you questions",
+};
+
+function setup({
+  guesses = ["meeting", "exam"],
+  review = {},
+  used = 0,
+}: {
+  guesses?: string[];
+  review?: Partial<typeof REVIEW>;
+  used?: number;
+} = {}) {
+  const prompts: string[] = [];
+  const generateObject = vi.fn(async (prompt: string, schema: { safeParse: (v: unknown) => { success: boolean } }) => {
+    prompts.push(prompt);
+    const guess = { monsterGuesses: guesses };
+    return schema.safeParse(guess).success ? guess : { ...REVIEW, ...review };
+  });
+  const logTranslationRequest = vi.fn().mockResolvedValue(1);
+  const deps = {
+    settings: { getWordExplainConfig: async () => DEFAULT_WORD_EXPLAIN_CONFIG },
+    translationRequests: { countRequestsInWindow: async () => used, logTranslationRequest },
+    users: {
+      getSettings: async () => ({ nativeLang: "ru", interfaceLang: "ru", learningLangs: ["en"] }),
+      getLanguageLevels: async () => [{ languageCode: "en", proficiencyLevel: "A2" }],
+    },
+    vocabulary: {
+      findById: async (id: number) => (id === entry.id ? entry : id === 6 ? { ...entry, userId: 8 } : null),
+    },
+    languageCache: { getAllLangs: () => LANGS },
+    ai: { generateObject },
+    logEvent: vi.fn(),
+  } as unknown as WordExplainDeps;
+  const describeIt = (description: string, over: Partial<Parameters<typeof explainWord>[0]> = {}) =>
+    explainWord({ user, word: { entryId: 5 }, language: "en", description, ...over }, deps);
+  return { describeIt, generateObject, logTranslationRequest, prompts };
+}
+
+describe("startWordExplain", () => {
+  const learner = (lang: string, level: string) =>
+    ({
+      vocabularyRepository: { findDueForSrs: async () => [], findAheadForSrs: async () => [] },
+      userRepository: {
+        getSettings: async () => ({ nativeLang: lang === "ru" ? "en" : "ru", learningLangs: [lang] }),
+        getLanguageLevels: async () => [{ languageCode: lang, proficiencyLevel: level }],
+      },
+      languageCache: { getAllLangs: () => LANGS },
+    }) as unknown as WordSnakeDeps;
+
+  it.each(["A1", "B1", "C2"])("deals a full game at %s in every language", async (level) => {
+    for (const lang of getSupportedLangs()) {
+      const game = await startWordExplain(learner(lang, level), 7, NOW);
+      expect(game?.items, lang).toHaveLength(EXPLAIN_ITEMS_PER_GAME);
+      expect(game?.opener, lang).toBeTruthy();
+    }
+  });
+
+  it("shows the meaning in the learner's own language, also when the word was saved from another studied one", async () => {
+    const deps = learner("en", "A1");
+    const card = {
+      entryId: 5,
+      original: "der Baum",
+      text: "tree",
+      sourceLangId: 3,
+      targetLangId: 2,
+      nativeMeaning: "дерево",
+    };
+    Object.assign(deps.vocabularyRepository, { findDueForSrs: async () => [card] });
+    const game = await startWordExplain(deps, 7, NOW);
+    expect(game?.items[0]).toMatchObject({ entryId: 5, answer: "tree", clue: "дерево", clueLang: "ru" });
+  });
+
+  it("brings words not played yet first", async () => {
+    const first = await startWordExplain(learner("en", "A1"), 7, NOW);
+    const seenStarters = first?.items.map((item) => item.starterId as string) ?? [];
+    const next = await startWordExplain(learner("en", "A1"), 7, NOW, { seenStarters });
+    expect(next?.items.some((item) => seenStarters.includes(item.starterId as string))).toBe(false);
+  });
+});
+
+describe("explainWord", () => {
+  it("lets the monster guess without telling it the word", async () => {
+    const { describeIt, prompts, logTranslationRequest } = setup({ guesses: ["exam", "Interview"] });
+    expect(await describeIt("a formal meeting to get a job")).toEqual({
+      status: "guessed",
+      guesses: ["Interview"],
+      corrected: null,
+      tip: null,
+      definition: REVIEW.dictionaryDefinition,
+    });
+    const [guess, review] = prompts as [string, string];
+    expect(guess).not.toMatch(/interview|собеседование/i);
+    expect(review).toContain("собеседование");
+    expect(logTranslationRequest).toHaveBeenCalledWith(7, "[wordExplain]", "en", [], 0);
+  });
+
+  it("accepts another name for the same thing", async () => {
+    expect(await setup({ guesses: ["a job interview"] }).describeIt("a meeting")).toMatchObject({ status: "guessed" });
+  });
+
+  it("answers a miss with its guesses, a tip and the corrected text", async () => {
+    const { describeIt } = setup({ review: { corrected: "People ask you questions." } });
+    expect(await describeIt("People asks you questions.")).toEqual({
+      status: "missed",
+      guesses: ["meeting", "exam"],
+      corrected: "People ask you questions.",
+      tip: REVIEW.tip,
+      definition: REVIEW.dictionaryDefinition,
+    });
+  });
+
+  it("says when the description is in another language", async () => {
+    const { describeIt } = setup({ review: { inAskedLanguage: false } });
+    expect(await describeIt("встреча с вопросами")).toEqual({ status: "other_language" });
+  });
+
+  it("asks nobody when the word itself is said", async () => {
+    const { describeIt, generateObject, logTranslationRequest } = setup();
+    expect(await describeIt("An interview is a meeting")).toEqual({ status: "named", said: "interview" });
+    expect(generateObject).not.toHaveBeenCalled();
+    expect(logTranslationRequest).not.toHaveBeenCalled();
+  });
+
+  it("stops at the plan's daily allowance before the AI is called", async () => {
+    const { describeIt, generateObject } = setup({ used: DEFAULT_WORD_EXPLAIN_CONFIG.dailyByPlan.free as number });
+    expect(await describeIt("a meeting")).toMatchObject({ status: "limit", resetAt: expect.any(Date) });
+    expect(generateObject).not.toHaveBeenCalled();
+  });
+
+  it("spends nothing on a failed answer", async () => {
+    const { describeIt, generateObject, logTranslationRequest } = setup();
+    generateObject.mockRejectedValue(new Error("down"));
+    await expect(describeIt("a meeting")).rejects.toThrow("down");
+    expect(logTranslationRequest).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["another learner's word", { word: { entryId: 6 } }],
+    ["a deleted word", { word: { entryId: 99 } }],
+    ["an unknown ready-made word", { word: { starterId: "no such word" } }],
+    ["a language not studied", { language: "de" }],
+  ])("refuses %s", async (_name, over) => {
+    expect(await setup().describeIt("a meeting", over)).toEqual({ status: "not_found" });
+  });
+});
+
+describe("wordExplainLimit", () => {
+  it("follows the plan and never passes the cap", () => {
+    const limit = (
+      over: object,
+      dailyByPlan: Record<string, number | null> = DEFAULT_WORD_EXPLAIN_CONFIG.dailyByPlan,
+    ) => wordExplainLimit({ ...user, ...over }, { dailyByPlan });
+    expect(limit({})).toBe(DEFAULT_WORD_EXPLAIN_CONFIG.dailyByPlan.free);
+    expect(limit({ audienceGroup: "admin" })).toBe(WORD_EXPLAIN_DAILY_CEILING);
+    expect(limit({}, { free: null })).toBe(WORD_EXPLAIN_DAILY_CEILING);
+    expect(limit({}, { free: 9999 })).toBe(WORD_EXPLAIN_DAILY_CEILING);
+    expect(limit({}, {})).toBe(0);
+  });
+});

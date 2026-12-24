@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo|photo-words)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo|photo-words|word-explain)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -194,6 +194,13 @@ module.exports = {
       severity: "error",
       from: { path: "^packages/core/src/modules/word-feed/session\\.ts$" },
       to: { path: "." },
+    },
+    {
+      name: "word-explain-types-browser-safe",
+      comment: "@polyglot/core/word-explain (types.ts) ships to the browser: beside types it imports nothing.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/word-explain/types\\.ts$" },
+      to: { pathNot: "^packages/core/src/modules/word-snake/items\\.ts$" },
     },
     {
       name: "core-word-feed-allowlist",
@@ -350,6 +357,19 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(photo-words|entitlements|i18n|rate-limit)/",
+      },
+    },
+    {
+      name: "core-word-explain-allowlist",
+      comment:
+        "word-explain deals words as the other word games do (word-snake's picker, starter-words), needs language names " +
+        "from i18n and meters through entitlements",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/word-explain/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot:
+          "^packages/core/src/modules/(word-explain|word-snake|word-feed|starter-words|entitlements|i18n|rate-limit)/",
       },
     },
     {
