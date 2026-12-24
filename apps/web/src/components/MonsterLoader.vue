@@ -3,7 +3,7 @@
   <div :class="inline ? 'flex items-start gap-3 py-1' : ['flex flex-col items-center gap-5', compact ? 'py-4' : 'py-10']">
     <svg
       viewBox="0 0 64 64"
-      :class="['monster shrink-0 overflow-visible', !ownMonster && 'silhouette', inline ? 'size-10' : compact ? 'size-16' : 'size-24']"
+      :class="['monster shrink-0 overflow-visible text-primary', inline ? 'size-10' : compact ? 'size-16' : 'size-24']"
       fill="currentColor"
       aria-hidden="true"
       :data-prerendered="PRERENDERED"
@@ -30,7 +30,6 @@
 </template>
 
 <script setup lang="ts">
-import { ownMonster } from "../lib/own-monster";
 import { PRERENDERED } from "../lib/prerendered";
 import MonsterBody from "./MonsterBody.vue";
 
@@ -49,13 +48,6 @@ defineProps<{ label?: string; compact?: boolean; inline?: boolean; onMuted?: boo
   );
   background-size: 300% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
-}
-
-/* The app's own monster waits as a quiet shape; a learner's keeps its colours. */
-.silhouette {
-  color: var(--color-silhouette);
-  --color-monster-eye: var(--color-surface);
-  --color-monster-pupil: var(--color-line);
 }
 
 .monster {

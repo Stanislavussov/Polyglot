@@ -23,6 +23,9 @@
         <template v-for="(word, index) in words" :key="word.id">
           <li v-if="startsDay(index)" class="py-2 text-center text-sm text-ink-muted">{{ dayOf(word) }}</li>
           <SharedWordBubble
+            :id="`word-${word.id}`"
+            tabindex="-1"
+            class="rounded-3xl outline-offset-8 focus:outline-2 focus:outline-ring"
             :word="word"
             :sender="word.mine ? myself : friend"
             :reader="word.mine ? friend : myself"
@@ -64,7 +67,10 @@ import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SharedWordBubble from "./SharedWordBubble.vue";
 
-const friendId = Number(new URLSearchParams(window.location.search).get("with"));
+const asked = new URLSearchParams(window.location.search);
+const friendId = Number(asked.get("with"));
+/** The word a Telegram message brought the learner to. */
+const askedWordId = Number(asked.get("word"));
 const profileHref = `/friends/profile/?with=${friendId}`;
 
 const NEAR_END_PX = 160;
@@ -94,6 +100,15 @@ async function toLatest(): Promise<void> {
   window.scrollTo({ top: document.documentElement.scrollHeight });
 }
 
+/** False when the word is not on the page: older than what is loaded, or not in this history at all. */
+async function toWord(id: number): Promise<boolean> {
+  await nextTick();
+  const bubble = document.getElementById(`word-${id}`);
+  bubble?.scrollIntoView({ block: "center" });
+  bubble?.focus({ preventScroll: true });
+  return bubble !== null;
+}
+
 const load = oneAtATime(async () => {
   try {
     const [history] = await Promise.all([api.friendWords(friendId), loadMe()]);
@@ -102,7 +117,8 @@ const load = oneAtATime(async () => {
     const first = latest[0]?.id ?? 0;
     // Coming back to the tab brings the newest page again: what was loaded above it stays.
     // Unless more came in meanwhile than one page holds: then the history starts anew, without a hole in it.
-    const reading = friend.value !== null && !atEnd();
+    const opening = friend.value === null;
+    const reading = !opening && !atEnd();
     const joined = words.value.some((word) => word.id >= first);
     const earlier = joined ? words.value.filter((word) => word.id < first) : [];
     if (earlier.length === 0) more.value = history.more;
@@ -112,7 +128,7 @@ const load = oneAtATime(async () => {
     if (words.value.at(-1)?.id !== newest) {
       // Someone reading further up stays there; the button tells them.
       if (reading) below.value += words.value.filter((word) => !word.mine && word.id > (newest ?? 0)).length;
-      else await toLatest();
+      else if (!(opening && (await toWord(askedWordId)))) await toLatest();
     }
     const { newWords } = await api.seenWords(friendId);
     if (me.value) me.value = { ...me.value, newWords };

@@ -22,7 +22,7 @@
             >
               <span class="relative mx-px shrink-0">
                 <component :is="item.icon" :class="['size-[22px]', HUE_ICON[item.hue]]" aria-hidden="true" />
-                <NewsDot v-if="collapsed && newsOf(item.page)" class="-right-1 -top-1" />
+                <NewsBadge v-if="collapsed && newsOf(item.page)" class="-top-2" />
               </span>
               <span :class="['sb-label min-w-0 truncate', isInMenuItem(item.page, page) && 'text-sidebar-fg']">{{ t(item.label) }}</span>
               <span v-if="item.page === 'plan'" class="sb-label ml-auto shrink-0 font-medium">{{ plan }}</span>
@@ -85,7 +85,7 @@ import { isPlainClick } from "../lib/navigation";
 import { needsPlan, showPlansFor } from "../lib/paid-features";
 import type { PageName } from "../lib/types";
 import { useLearnFeatures } from "../lib/use-learn-features";
-import NewsDot from "./NewsDot.vue";
+import NewsBadge from "./NewsBadge.vue";
 import PaidBadge from "./PaidBadge.vue";
 import SidebarTip from "./SidebarTip.vue";
 

@@ -23,7 +23,6 @@ const config: Config = {
           muted: "var(--color-surface-muted)",
           overlay: "var(--color-surface-overlay)",
         },
-        silhouette: "var(--color-silhouette)",
         line: "var(--color-line)",
         "control-line": "var(--color-control-line)",
         ink: { DEFAULT: "var(--color-ink)", muted: "var(--color-ink-muted)" },

@@ -198,14 +198,20 @@ Behavioral invariants, not API surface — read source for signatures.
 - One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it,
   the links with a word too.
 - `friend-card.ts` is what the friend's page (`/friends/profile/`) shows: shared dictionaries, and numbers only if their owner opened them.
-- `GET /api/me` returns `friendRequests`, `newWords` and `dictionaryInvites`, added up on the menu. Nobody is told in Telegram or by push yet.
+- `GET /api/me` returns `friendRequests`, `newWords` and `dictionaryInvites`, added up on the menu. Requests and invitations are shown only there; a sent word also reaches Telegram, see below.
 - **An open page learns what friends did without the database.** `withFriendNews` wraps the repositories and reports every
-  write the other person can see; web-api keeps a stamp per learner in memory. A visible page asks `GET /api/friends/news`
-  every 20 seconds, which checks only the signed token (`NO_DATABASE_PATHS`), and asks the real routes when the stamp has
-  changed: `GET /api/friends/counts` for the menu, and the page's own. Never add a database read to `/news`: it would keep
-  Neon awake. A refused question or a failing refresh ends in a stop, not in endless tries, for the same reason. A declined request makes no news for its
-  sender. One web-api process only; a second needs a shared store. Not a WebSocket on purpose: a short delay is fine here,
-  and sockets would need nginx, reconnects and heartbeats.
+  write the other person can see; web-api keeps a stamp per learner in memory and sends it down one open connection
+  (`GET /api/friends/live`, Server-Sent Events) at once and at every change. The connection checks only the signed token
+  (`NO_DATABASE_PATHS`). On a new stamp the page asks the real routes: `GET /api/friends/counts` for the menu, and its own.
+  Never add a database read to `/live`: it would keep Neon awake. Only a page on the screen is connected; a refused
+  connection or a failing refresh is tried a few times and then left until the learner returns, for the same reason. A
+  declined request makes no news for its sender. One web-api process only; a second needs a shared store.
+- **A word in Telegram, for a friend who is not on the site.** `friend-reminder.ts` (web-api) waits `TELL_AFTER_MS` after a
+  sent word. If the receiver has a page on the screen, the word counts as told (`shared_words.told_at`); if not, the bot gets
+  the `friend-word` signal and writes one message per friend, whose button opens the first new word
+  (`/friends/words/?with=…&word=…`). `telling.ts` holds the rules: not at night by the learner's clock, not again within an
+  hour while the last words are unopened. The switch for reminders turns it off too. The same sweep runs whenever the
+  scheduler wakes the database, which catches a lost signal and brings what waited out the night.
 
 ### Words between friends — `packages/core/src/modules/shared-words`
 

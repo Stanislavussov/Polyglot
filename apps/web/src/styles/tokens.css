@@ -38,8 +38,6 @@
   --color-surface: #ffffff;
   --color-surface-muted: #e4e6e8;
   --color-surface-overlay: #ffffff;
-  /* The loading monster's silhouette: one step past surface-muted, which vanished against the dark canvas. */
-  --color-silhouette: #cdd1d4;
   /* The waiting monster's eyes and shadow, one look in both themes: surface and ink turned its eyes inside out on dark. */
   --color-monster-eye: #ffffff;
   --color-monster-pupil: #1b1d1f;
@@ -134,7 +132,6 @@
   --color-surface: #1b1d1f;
   --color-surface-muted: #292c2e;
   --color-surface-overlay: #232628;
-  --color-silhouette: #3a3d3f;
   --color-monster-eye: #ffffff;
   --color-monster-pupil: #1b1d1f;
   --color-monster-tile: #0b1f33;
@@ -226,7 +223,6 @@
     --color-surface: #1b1d1f;
     --color-surface-muted: #292c2e;
     --color-surface-overlay: #232628;
-    --color-silhouette: #3a3d3f;
     --color-monster-eye: #ffffff;
     --color-monster-pupil: #1b1d1f;
     --color-monster-tile: #0b1f33;

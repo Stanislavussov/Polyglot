@@ -1,5 +1,5 @@
 {
-  "id": "ec70b85a-e307-4720-997b-39f9428042a0",
+  "id": "03c07178-730d-4298-914c-b3536d865fae",
   "prevId": "87c9ac13-1672-40fb-9770-8c644b09354f",
   "version": "7",
   "dialect": "postgresql",
@@ -4606,6 +4606,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "told_at": {
+          "name": "told_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "link_id": {
           "name": "link_id",
           "type": "integer",
@@ -6677,12 +6683,6 @@
         },
         "title": {
           "name": "title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "channel": {
-          "name": "channel",
           "type": "text",
           "primaryKey": false,
           "notNull": false

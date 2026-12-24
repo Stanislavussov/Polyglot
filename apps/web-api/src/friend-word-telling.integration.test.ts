@@ -1,0 +1,149 @@
+/** A word sent on the site reaches a friend who is not there through the bot: real routes, real sweep, real database. */
+import { getLang, sharedWordRepository, userRepository, vocabularyRepository } from "@polyglot/adapter-db";
+import { type HistoryWord, TELL_MAX_AGE_MS, TELL_QUIET_MS } from "@polyglot/core";
+import { describe, expect, it, vi } from "vitest";
+import { deliverFriendWords } from "../../bot/src/friends/friend-word.wiring.js";
+import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
+import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
+import { deterministicTranslateAi } from "../../bot/src/test-helpers/integration/translate-ai-mock.js";
+import { createWebHarness } from "./test-helpers/web-harness.js";
+
+type Web = Awaited<ReturnType<typeof createWebHarness>>;
+
+const NOON = new Date("2026-12-24T12:00:00Z");
+const MIDNIGHT = new Date("2026-12-24T23:30:00Z");
+
+async function arrangeLearner(web: Web) {
+  const telegramId = uniqueTelegramId();
+  const userId = await arrangeOnboardedTranslator(telegramId);
+  await userRepository.updateSettings(userId, {
+    interfaceLang: "en",
+    nativeLang: "ru",
+    learningLangs: ["cs"],
+    lastSourceLang: null,
+  });
+  const { cookie } = await web.login(telegramId);
+  const call = (method: "GET" | "POST", url: string, payload?: unknown) => web.call(cookie, method, url, payload);
+  const { profile } = (await call("GET", "/api/me")).body as { profile: { nickname: string } };
+  return { telegramId, userId, nickname: profile.nickname, call };
+}
+
+async function arrangeFriends() {
+  const web = await createWebHarness({ ai: deterministicTranslateAi(), friendReminderMs: 0 });
+  const signal = vi.fn();
+  web.services.botSignals = { send: signal };
+  const ann = await arrangeLearner(web);
+  const bob = await arrangeLearner(web);
+  const { token } = (await ann.call("POST", "/api/friends/invite")).body as { token: string };
+  await bob.call("POST", "/api/friends/invite/accept", { token });
+
+  const sendWord = async (original: string) => {
+    const { id: entryId } = await vocabularyRepository.create(ann.userId, {
+      original,
+      sourceLangId: getLang("cs")?.id ?? 0,
+      inputType: "word",
+      emoji: "🏰",
+      translations: [
+        { targetLangId: getLang("ru")?.id ?? 0, text: "перевод", details: { synonyms: [], examples: [] } },
+      ],
+    });
+    return (await ann.call("POST", `/api/friends/${bob.userId}/words`, { entryId })).body as HistoryWord;
+  };
+  /** One sweep of the bot; returns what it wrote to Bob. Other tests' words may be told in the same sweep. */
+  const sweep = async ({ now = NOON, quietMs = TELL_QUIET_MS } = {}) => {
+    web.bot.reset();
+    await deliverFriendWords({
+      services: web.bot.services,
+      api: web.bot.bot.api,
+      webAppOrigin: "https://app.example.test",
+      now,
+      ages: { minAgeMs: 0, quietMs },
+    });
+    return web.bot.sent
+      .filter(({ method, payload }) => method === "sendMessage" && Number(payload.chat_id) === bob.telegramId)
+      .map(({ payload }) => payload);
+  };
+  return { web, ann, bob, signal, sendWord, sweep };
+}
+
+describe("a friend's word in Telegram", () => {
+  it("names the friend, shows the words and opens the first new one, once", async () => {
+    const { ann, bob, signal, sendWord, sweep } = await arrangeFriends();
+    const first = await sendWord("zámek");
+    await sendWord("hrad");
+    await vi.waitFor(() => expect(signal).toHaveBeenCalledWith("friend-word"));
+
+    const [message, ...rest] = await sweep();
+    expect(rest).toEqual([]);
+    expect(message?.text).toBe(`New words from ${ann.nickname}\n\n🏰 <b>zámek</b>\n🏰 <b>hrad</b>`);
+    expect(message?.reply_markup).toEqual({
+      inline_keyboard: [
+        [{ text: "Open", url: `https://app.example.test/friends/words/?with=${ann.userId}&word=${first.id}` }],
+      ],
+    });
+    expect(await sweep()).toEqual([]);
+    // Telling is not reading: the dot stays on the site.
+    expect((await bob.call("GET", "/api/friends/counts")).body).toMatchObject({ newWords: 2 });
+  });
+
+  it("leaves it to the site while the friend has it open", async () => {
+    const { web, bob, signal, sendWord, sweep } = await arrangeFriends();
+    const close = web.services.friendNews.listen(bob.userId, () => undefined);
+    await sendWord("zámek");
+    await vi.waitFor(async () => {
+      const untold = await sharedWordRepository.untoldPairs({ minAgeMs: 0, maxAgeMs: TELL_MAX_AGE_MS, quietMs: 0 });
+      expect(untold.filter(({ receiverId }) => receiverId === bob.userId)).toEqual([]);
+    });
+    close();
+    expect(signal).not.toHaveBeenCalledWith("friend-word");
+    expect(await sweep()).toEqual([]);
+  });
+
+  it("says nothing about a word already seen", async () => {
+    const { ann, bob, sendWord, sweep } = await arrangeFriends();
+    await sendWord("zámek");
+    await bob.call("POST", `/api/friends/${ann.userId}/words/seen`);
+    expect(await sweep()).toEqual([]);
+  });
+
+  it("writes again within the hour only to a friend who opened the last ones", async () => {
+    const { ann, bob, sendWord, sweep } = await arrangeFriends();
+    await sendWord("zámek");
+    expect(await sweep()).toHaveLength(1);
+    await sendWord("hrad");
+    expect(await sweep()).toEqual([]);
+
+    await bob.call("POST", `/api/friends/${ann.userId}/words/seen`);
+    await sendWord("most");
+    expect(await sweep()).toHaveLength(1);
+
+    await sendWord("řeka");
+    expect(await sweep()).toEqual([]);
+    // The hour is over.
+    const [message] = await sweep({ quietMs: 0 });
+    expect(message?.text).toContain("řeka");
+  });
+
+  it("waits out the night", async () => {
+    const { sendWord, sweep } = await arrangeFriends();
+    await sendWord("zámek");
+    expect(await sweep({ now: MIDNIGHT })).toEqual([]);
+    expect(await sweep()).toHaveLength(1);
+  });
+
+  it("does not write to a learner who switched notifications off, nor about a former friend", async () => {
+    const off = await arrangeFriends();
+    await off.web.bot.services.notificationRepository.updatePrefs(off.bob.userId, { notificationEnabled: false });
+    await off.sendWord("zámek");
+    expect(await off.sweep()).toEqual([]);
+
+    const over = await arrangeFriends();
+    await over.sendWord("zámek");
+    await over.web.call(
+      (await over.web.login(over.bob.telegramId)).cookie,
+      "DELETE",
+      `/api/friends/${over.ann.userId}`,
+    );
+    expect(await over.sweep()).toEqual([]);
+  });
+});

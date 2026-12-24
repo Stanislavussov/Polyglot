@@ -40,11 +40,6 @@ export function friendRoutes(app: FastifyInstance, services: WebServices): void 
 
   app.get("/api/friends", async (request) => list(request.learner.id));
 
-  // Every open page asks this all the time: no database (see the session guard), and no line in the log for each.
-  app.get("/api/friends/news", { logLevel: "warn" }, async (request) => ({
-    stamp: services.friendNews.stampOf(request.learnerId),
-  }));
-
   app.get("/api/friends/:id", async (request, reply) => {
     const params = idParams.safeParse(request.params);
     if (!params.success) return reply.status(400).send({ code: "bad_request" });

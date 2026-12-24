@@ -24,6 +24,7 @@ import {
 import { buildWebApiApp } from "../app.js";
 import type { WebApiConfig } from "../config.js";
 import { createFriendNews } from "../friend-news.js";
+import { withFriendReminder } from "../friend-reminder.js";
 import type { WebServices } from "../services.js";
 
 export const WEB_ORIGIN = "http://learn.test";
@@ -61,7 +62,9 @@ export function signTelegramLogin(fields: Record<string, string | number>, token
   return { ...fields, hash: createHmac("sha256", key).update(dcs).digest("hex") };
 }
 
-export async function createWebHarness(options: HarnessOptions = {}): Promise<WebHarness> {
+export async function createWebHarness(
+  options: HarnessOptions & { friendReminderMs?: number } = {},
+): Promise<WebHarness> {
   const bot = createBotHarness(options);
   const config: WebApiConfig = {
     port: 0,
@@ -77,15 +80,21 @@ export async function createWebHarness(options: HarnessOptions = {}): Promise<We
     googleClientId: HARNESS_GOOGLE_CLIENT_ID,
   };
   const friendNews = createFriendNews();
+  const social = withFriendNews({ friendRepository, sharedWordRepository, sharedDictionaryRepository }, friendNews);
   // The same object, not a spread copy: tests swap services on `web.bot.services` after start.
-  const services = Object.assign(bot.services, {
+  const services: BotHarness["services"] & WebServices = Object.assign(bot.services, {
     pushSubscriptionRepository,
     articleVocabularyRepository,
     extensionConnectionRepository,
     quickTranslationRepository,
     quickDetailRepository,
     learnerProfileRepository,
-    ...withFriendNews({ friendRepository, sharedWordRepository, sharedDictionaryRepository }, friendNews),
+    ...social,
+    sharedWordRepository: withFriendReminder(social.sharedWordRepository, {
+      friendNews,
+      botSignals: { send: (signal) => services.botSignals?.send(signal) },
+      ...(options.friendReminderMs !== undefined && { delayMs: options.friendReminderMs }),
+    }),
     friendNews,
     testAccountRepository,
     lookupHistoryRepository,

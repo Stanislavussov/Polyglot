@@ -91,7 +91,7 @@ async function kitchen() {
 
 describe("shared dictionaries", () => {
   it("makes a new one for a friend in one step, and keeps nothing when the friend cannot be invited", async () => {
-    const { ann, bob, cyril } = await kitchen();
+    const { web, ann, bob, cyril } = await kitchen();
     const create = (person: Person, friend: Person, name: string) =>
       person.call<{ dictionaryId: number }>("POST", `/api/friends/${friend.userId}/dictionaries`, { name, icon: "🌍" });
     const names = async (person: Person) =>
@@ -107,10 +107,10 @@ describe("shared dictionaries", () => {
     const [invitation] = await bob.invitations();
     expect(invitation).toMatchObject({ name: "Trip", icon: "🌍", words: 0 });
 
-    const stamp = async () => (await ann.call<{ stamp: string }>("GET", "/api/friends/news")).body.stamp;
-    const before = await stamp();
+    const stamp = () => web.services.friendNews.stampOf(ann.userId);
+    const before = stamp();
     await bob.call("POST", `/api/dictionary-invitations/${invitation?.sharedId}`, { accept: true });
-    expect(await stamp()).not.toBe(before);
+    expect(stamp()).not.toBe(before);
     expect(await shared(ann, bob)).toMatchObject([{ name: "Trip", joined: true }]);
 
     expect(await create(ann, bob, "trip")).toMatchObject({ status: 400, body: { code: "invalid_name" } });

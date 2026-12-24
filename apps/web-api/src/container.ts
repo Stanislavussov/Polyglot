@@ -79,6 +79,7 @@ import {
 } from "@polyglot/core";
 import { createBotSignals } from "./bot-signal.js";
 import { createFriendNews } from "./friend-news.js";
+import { withFriendReminder } from "./friend-reminder.js";
 import type { WebServices } from "./services.js";
 
 /** The production wiring: the same adapters the bot's container uses, minus bot-only surfaces. */
@@ -120,6 +121,7 @@ export function createWebServices(): WebServices {
   const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const botSignals = createBotSignals(process.env.BOT_INTERNAL_URL);
   const friendNews = createFriendNews();
+  const social = withFriendNews({ friendRepository, sharedWordRepository, sharedDictionaryRepository }, friendNews);
 
   return {
     ...(hostedCheckout && { hostedCheckout }),
@@ -133,7 +135,8 @@ export function createWebServices(): WebServices {
     webLoginRepository,
     vocabularyRepository,
     vocabularyDictionaryRepository,
-    ...withFriendNews({ friendRepository, sharedWordRepository, sharedDictionaryRepository }, friendNews),
+    ...social,
+    sharedWordRepository: withFriendReminder(social.sharedWordRepository, { friendNews, botSignals }),
     friendNews,
     wordReviewRepository: withReviewRecording(wordReviewRepository, () => momentumService),
     translationRequestRepository,

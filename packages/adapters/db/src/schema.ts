@@ -835,6 +835,8 @@ export const sharedWords = pgTable(
     /** The receiver's own entry, once they saved the word. */
     savedEntryId: integer("saved_entry_id").references(() => vocabularyEntries.id, { onDelete: "set null" }),
     seenAt: timestamp("seen_at", { withTimezone: true }),
+    /** When the receiver was told of it, on an open page or in Telegram; null for a word nobody has told them of yet. */
+    toldAt: timestamp("told_at", { withTimezone: true }),
     /** The link the receiver took it from; null for a word sent straight to a friend. */
     linkId: integer("link_id").references(() => wordLinks.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -969,6 +971,7 @@ export const NOTIFICATION_DELIVERY_KINDS = [
   "feature_grant",
   "release_announcement",
   "expression",
+  "friend_word",
 ] as const;
 
 export type NotificationDeliveryKind = (typeof NOTIFICATION_DELIVERY_KINDS)[number];

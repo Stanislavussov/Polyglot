@@ -1,3 +1,5 @@
+import { kidsSoundUrl } from "./kids-content";
+
 export interface KidsVoice {
   /** Call inside a tap: iOS plays sound later only from an element first started by a finger. */
   unlock(): void;
@@ -24,7 +26,7 @@ export function createKidsVoice(): KidsVoice {
   // Fetched whole, not streamed by the element: its range requests get a 206, which the service worker cannot cache.
   const fetchClip = async (clip: string): Promise<void> => {
     if (urls.has(clip)) return;
-    const response = await fetch(`/kids/audio/${clip}.mp3`);
+    const response = await fetch(kidsSoundUrl(`audio/${clip}`));
     if (!response.ok) throw new Error(`No kids clip: ${clip}`);
     urls.set(clip, URL.createObjectURL(await response.blob()));
   };

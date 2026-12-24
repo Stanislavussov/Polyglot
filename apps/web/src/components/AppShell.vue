@@ -50,7 +50,7 @@
         @click="drawerOpen = true"
       >
         <Menu class="size-6" aria-hidden="true" />
-        <NewsDot v-if="friendNews" class="right-2 top-2" />
+        <NewsBadge v-if="friendNews" class="top-0.5" />
       </button>
     </header>
 
@@ -191,7 +191,7 @@ import MistakesView from "./MistakesView.vue";
 import TalkView from "./TalkView.vue";
 import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
-import NewsDot from "./NewsDot.vue";
+import NewsBadge from "./NewsBadge.vue";
 import MobileDock from "./MobileDock.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";

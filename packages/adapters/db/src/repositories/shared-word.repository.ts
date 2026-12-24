@@ -1,5 +1,6 @@
 import type { SharedWord, SharedWordRepository } from "@polyglot/core";
-import { and, count, desc, eq, gt, gte, isNull, lt, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, isNull, lt, lte, notExists, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "../connection.js";
 import { friendships, sharedWords, users, vocabularyEntries, wordLinks } from "../schema.js";
 
@@ -28,6 +29,12 @@ const select = () =>
 
 const sentTo = (senderId: number, receiverId: number) =>
   and(eq(sharedWords.senderId, senderId), eq(sharedWords.receiverId, receiverId));
+
+const stillFriends = and(
+  eq(friendships.status, "friends"),
+  eq(friendships.lowUserId, sql`least(${sharedWords.senderId}, ${sharedWords.receiverId})`),
+  eq(friendships.highUserId, sql`greatest(${sharedWords.senderId}, ${sharedWords.receiverId})`),
+);
 
 export const sharedWordRepository: SharedWordRepository = {
   async send(senderId, receiverId, word, limit): Promise<SharedWord | null> {
@@ -133,16 +140,60 @@ export const sharedWordRepository: SharedWordRepository = {
       .select({ senderId: sharedWords.senderId, value: count() })
       .from(sharedWords)
       .innerJoin(users, and(eq(users.id, sharedWords.senderId), eq(users.isActive, true)))
-      .innerJoin(
-        friendships,
-        and(
-          eq(friendships.status, "friends"),
-          eq(friendships.lowUserId, sql`least(${sharedWords.senderId}, ${sharedWords.receiverId})`),
-          eq(friendships.highUserId, sql`greatest(${sharedWords.senderId}, ${sharedWords.receiverId})`),
-        ),
-      )
+      .innerJoin(friendships, stillFriends)
       .where(and(eq(sharedWords.receiverId, receiverId), isNull(sharedWords.seenAt)))
       .groupBy(sharedWords.senderId);
     return new Map(rows.map((row) => [row.senderId, row.value]));
+  },
+
+  async untoldPairs({ minAgeMs, maxAgeMs, quietMs }) {
+    // Ages by the database's own clock, which wrote the times: the bot's may be a second off.
+    const ago = (ms: number) => sql`now() - ${ms} * interval '1 millisecond'`;
+    const receivers = alias(users, "receivers");
+    const told = alias(sharedWords, "told");
+    return getDb()
+      .selectDistinct(pair)
+      .from(sharedWords)
+      .innerJoin(users, and(eq(users.id, sharedWords.senderId), eq(users.isActive, true)))
+      .innerJoin(receivers, and(eq(receivers.id, sharedWords.receiverId), eq(receivers.isActive, true)))
+      .innerJoin(friendships, stillFriends)
+      .where(
+        and(
+          isNull(sharedWords.seenAt),
+          isNull(sharedWords.toldAt),
+          isNull(sharedWords.linkId),
+          lte(sharedWords.createdAt, ago(minAgeMs)),
+          gte(sharedWords.createdAt, ago(maxAgeMs)),
+          notExists(
+            getDb()
+              .select({ id: told.id })
+              .from(told)
+              .where(
+                and(
+                  eq(told.senderId, sharedWords.senderId),
+                  eq(told.receiverId, sharedWords.receiverId),
+                  isNull(told.seenAt),
+                  gt(told.toldAt, ago(quietMs)),
+                ),
+              ),
+          ),
+        ),
+      );
+  },
+
+  async markTold(receiverId, senderId) {
+    const rows = await getDb()
+      .update(sharedWords)
+      .set({ toldAt: sql`now()` })
+      .where(
+        and(
+          senderId === undefined ? eq(sharedWords.receiverId, receiverId) : sentTo(senderId, receiverId),
+          isNull(sharedWords.seenAt),
+          isNull(sharedWords.toldAt),
+          isNull(sharedWords.linkId),
+        ),
+      )
+      .returning({ id: sharedWords.id, original: sharedWords.original, emoji: sharedWords.emoji });
+    return rows.sort((a, b) => a.id - b.id);
   },
 };

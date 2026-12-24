@@ -8,6 +8,7 @@ import { stopAiCreditPoll, wireAiCreditPoll } from "./ai-credit.wiring.js";
 import { createPolyglotBot, installBotCommands } from "./bot-factory.js";
 import { createContainer } from "./container.js";
 import { createTalkReviewDelivery } from "./conversation/talk-review.wiring.js";
+import { createFriendWordDelivery } from "./friends/friend-word.wiring.js";
 import { setRunnerHandle } from "./liveness-state.js";
 import { closeMetricsServer, startMetricsServer } from "./metrics.js";
 import { stopProgressClose, wireProgressClose } from "./momentum/progress-close.wiring.js";
@@ -105,9 +106,11 @@ async function main(): Promise<void> {
 
   await installBotCommands(bot);
 
-  const deliverTalkReviews = createTalkReviewDelivery(bot.api, services, linkableWebOrigin(config.WEB_APP_ORIGIN));
+  const webAppOrigin = linkableWebOrigin(config.WEB_APP_ORIGIN);
+  const deliverTalkReviews = createTalkReviewDelivery(bot.api, services, webAppOrigin);
+  const deliverFriendWords = createFriendWordDelivery(bot.api, services, webAppOrigin);
   const sweepWhileDatabaseAwake = async (): Promise<void> => {
-    await Promise.all([deliverTalkReviews(), runPendingAnnouncements(bot.api)]);
+    await Promise.all([deliverTalkReviews(), deliverFriendWords(), runPendingAnnouncements(bot.api)]);
   };
   await wireNotificationScheduler(bot.api, sweepWhileDatabaseAwake);
   wireTelemetryRetention();
@@ -122,6 +125,7 @@ async function main(): Promise<void> {
     signals: {
       "notification-schedule": () => notificationSchedule.invalidate(),
       "talk-review": () => void deliverTalkReviews(),
+      "friend-word": () => void deliverFriendWords(),
     },
   });
 

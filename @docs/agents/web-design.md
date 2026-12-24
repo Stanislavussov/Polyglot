@@ -101,7 +101,7 @@ an icon and a label always come with it.
 | `text-2xl` | 24px | big numbers, section headings |
 | `text-3xl` | 30px | page titles (`.page-title`), the headword on a card |
 
-`text-xs` (12px) is M3's navigation bar label and appears nowhere but `QuickNav`. `text-lg` is not used. Extra sizes create the "every line a different size" look.
+`text-xs` (12px) is M3's navigation bar label and appears nowhere but `QuickNav` and the count on the menu button (`NewsBadge`). `text-lg` is not used. Extra sizes create the "every line a different size" look.
 Never add arbitrary sizes like `text-[13px]`.
 A headline never shrinks to fit: when its last word and button need more than a line, the button
 moves under the word.
@@ -329,7 +329,8 @@ The button at the foot (`UserMenu`) says "More options" and keeps only the rare 
 a promo code, feedback, signing out. Nothing stands in both.
 
 News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
-`NewsDot` where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon.
+`NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
+`architecture.md` → Friends.
 
 ## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`)
 
@@ -415,7 +416,8 @@ Two voices: Eve says the English the child copies, slowed down (`scripts/kids-au
 the child's own language, praise included (`lib/kids-lines.ts`, recorded by `scripts/kids-lines.py`), always the same few
 lines. For 4–6 it says what to do before every new question. Its language is the parent's own until the parent picks one.
 The lessons are one list, `lib/kids-content.ts`. After adding to it, record the new clips with
-`scripts/kids-audio.ts` and listen to them; a test fails while a clip or a picture is missing.
+`scripts/kids-audio.ts` and listen to them; a test fails while a clip or a picture is missing. Recorded something anew under
+the same name? Raise `KIDS_SOUND_VERSION`, or the saved copy plays once more.
 Nothing about the child leaves the device: no account, no requests, progress in `localStorage` only.
 
 ## Sign-in buttons (`SignInButtons`)
@@ -453,7 +455,8 @@ wait begins, and in a live call its place is always kept, so coming and going ne
 ## Loading inside a card
 
 A paragraph that is still loading inside a card shows `MonsterLoader inline` (a small monster
-beside text-shaped lines), never a bare "Working…".
+beside text-shaped lines), never a bare "Working…". The monster is always in colour: the learner's own, or the app's
+blue one (the owner turned down the grey silhouette, 2026-12-24).
 The translate card is one card from the moment a word is sent to the last part of the answer: every block and
 button holds its place from the first frame (Save, sound and the word's menu shown but not pressable until the card
 is final), placeholders are soft bars the size of what replaces them, and arriving text types itself out via
