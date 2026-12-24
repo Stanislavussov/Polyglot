@@ -18,6 +18,7 @@ import {
 } from "@polyglot/core";
 import type { InlineKeyboard } from "grammy";
 import { recordEffort } from "../../momentum/momentum.wiring.js";
+import { trackFeature } from "../../observability/product-events.js";
 import { renderFlashCardBackScreen } from "../../renderers/flashcard.renderer.js";
 import { renderSentenceTranslation, renderTranslation } from "../../renderers/translation.renderer.js";
 import type { BotContext } from "../../types.js";
@@ -264,6 +265,8 @@ export async function handleAltMeaningCallback(ctx: BotContext): Promise<void> {
   const lang = (isSupported(iLang) ? iLang : "en") as SupportedLang;
   const nativeLang = settings?.nativeLang ?? "en";
 
+  trackFeature(ctx, "clarification");
+
   // Accumulate negative constraints
   const prev = entry.previousTranslations ?? {};
   for (const [langCode, translation] of Object.entries(entry.output.translations)) {
@@ -390,6 +393,7 @@ export async function handleEtymologyCallback(ctx: BotContext): Promise<void> {
   if (!(await ensurePaidFeature(ctx, FEATURE_KEYS.etymology, lang))) {
     return;
   }
+  trackFeature(ctx, "etymology");
 
   // Use cached if available
   if (entry.etymology) {

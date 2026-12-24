@@ -152,6 +152,7 @@ export function createServicesStub(overrides: Partial<ServiceContainer> = {}): S
     identityRepository: autoMockObject<ServiceContainer["identityRepository"]>(),
     webLoginRepository: autoMockObject<ServiceContainer["webLoginRepository"]>(),
     vocabularyRepository: autoMockObject<ServiceContainer["vocabularyRepository"]>(),
+    rewardRepository: autoMockObject<ServiceContainer["rewardRepository"]>(),
     sharedDictionaryRepository: {
       ...autoMockObject<ServiceContainer["sharedDictionaryRepository"]>(),
       findByDictionary: vi.fn(async () => null),

@@ -11,11 +11,14 @@
  * trade for never being on a user's critical path.
  */
 import {
+  enrichTrace,
   errorFields,
+  featureContext,
   logEvent,
   type PracticeMode,
   type PracticeStep,
   type ProductEvent,
+  type ProductFeature,
   practiceEvent,
 } from "@polyglot/core";
 import type { MiddlewareFn, NextFunction } from "grammy";
@@ -44,8 +47,18 @@ export function trackProductEvent(ctx: TrackableContext, event: ProductEvent, co
     });
 }
 
+/**
+ * One use of a feature, counted when its result is ready. Every AI call of this update goes under the
+ * same name, so a flow that calls AI first names itself with `enrichTrace({ feature })` before the call.
+ */
+export function trackFeature(ctx: TrackableContext, feature: ProductFeature): void {
+  enrichTrace({ feature });
+  trackProductEvent(ctx, "feature.run", featureContext("bot", feature));
+}
+
 /** A step in the funnel of a learning mode. The website reports the same modes without the prefix. */
 export function trackPractice(ctx: TrackableContext, mode: PracticeMode, step: PracticeStep): void {
+  enrichTrace({ feature: mode });
   trackProductEvent(ctx, practiceEvent(step), `bot.${mode}`);
 }
 

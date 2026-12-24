@@ -1,5 +1,6 @@
 import {
   dictionaryPeople,
+  dictionaryTeam,
   inviteToDictionary,
   joinDictionary,
   logEvent,
@@ -30,10 +31,15 @@ export function sharedDictionaryRoutes(app: FastifyInstance, services: WebServic
   const badRequest = (reply: FastifyReply) => reply.status(400).send({ code: "bad_request" });
   const notFound = (reply: FastifyReply) => reply.status(404).send({ code: "not_found" });
 
+  async function peopleAndTeam(userId: number, dictionaryId: number) {
+    const people = await dictionaryPeople(services, userId, dictionaryId);
+    return people && { ...people, team: await dictionaryTeam(services, dictionaryId) };
+  }
+
   app.get("/api/dictionaries/:dictionaryId/people", async (request, reply) => {
     const params = dictionaryParams.safeParse(request.params);
     if (!params.success) return badRequest(reply);
-    return (await dictionaryPeople(services, request.learner.id, params.data.dictionaryId)) ?? notFound(reply);
+    return (await peopleAndTeam(request.learner.id, params.data.dictionaryId)) ?? notFound(reply);
   });
 
   app.post("/api/dictionaries/:dictionaryId/people", async (request, reply) => {
@@ -47,7 +53,7 @@ export function sharedDictionaryRoutes(app: FastifyInstance, services: WebServic
     logEvent("shared_dictionary.invited", { dictionaryId });
     // The words that are in it already: the invitation tells how many there are.
     await shareNewWords(services, dictionaryId);
-    return dictionaryPeople(services, request.learner.id, dictionaryId);
+    return peopleAndTeam(request.learner.id, dictionaryId);
   });
 
   app.delete("/api/dictionaries/:dictionaryId/people/:personId", async (request, reply) => {
@@ -56,7 +62,7 @@ export function sharedDictionaryRoutes(app: FastifyInstance, services: WebServic
     const { dictionaryId, personId } = params.data;
     if (!(await removeFromDictionary(services, request.learner.id, dictionaryId, personId))) return notFound(reply);
     logEvent("shared_dictionary.person_removed", { dictionaryId });
-    return dictionaryPeople(services, request.learner.id, dictionaryId);
+    return peopleAndTeam(request.learner.id, dictionaryId);
   });
 
   app.get("/api/dictionary-invitations", async (request) => ({

@@ -32,6 +32,7 @@ export type WebServices = Pick<
   | "vocabularyRepository"
   | "vocabularyDictionaryRepository"
   | "sharedDictionaryRepository"
+  | "rewardRepository"
   | "wordReviewRepository"
   | "translationRequestRepository"
   | "languageDetectionRepository"

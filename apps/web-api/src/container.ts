@@ -4,11 +4,14 @@ import {
   generateSpeech,
   generateText,
   setAIApiKey,
+  setAIModelPriceProvider,
+  setAIRequestMetricSink,
   setAIRequestTimeoutProvider,
   transcribeAudio,
 } from "@polyglot/adapter-ai";
 import { createGoogleVerifier } from "@polyglot/adapter-auth";
 import {
+  aiRequestLatencyRepository,
   articleVocabularyRepository,
   cardTemplateRepository,
   conversationRepository,
@@ -44,6 +47,7 @@ import {
   quickDetailRepository,
   quickTranslationRepository,
   reportedIssueRepository,
+  rewardRepository,
   settingsAdapter,
   sharedDictionaryRepository,
   sharedWordRepository,
@@ -87,6 +91,9 @@ export function createWebServices(): WebServices {
   setAIApiKey(process.env.OPENROUTER_API_KEY ?? null);
   const settings = new SettingsService(settingsAdapter);
   setAIRequestTimeoutProvider(async () => (await settings.getAIGenerationDefaults()).requestTimeoutMs);
+  // The same journal the bot writes: without it the website's and the extension's AI spending is seen nowhere.
+  setAIRequestMetricSink(aiRequestLatencyRepository.record);
+  setAIModelPriceProvider((modelId) => settings.getAIModelPrice(modelId));
   // Same service the bot builds, so web efforts land in the same journal under the same keys.
   const getTimezone = async (userId: number) => (await userRepository.getSettings(userId))?.timezone ?? "UTC";
   const momentumService = createMomentumService({
@@ -121,7 +128,10 @@ export function createWebServices(): WebServices {
   const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const botSignals = createBotSignals(process.env.BOT_INTERNAL_URL);
   const friendNews = createFriendNews();
-  const social = withFriendNews({ friendRepository, sharedWordRepository, sharedDictionaryRepository }, friendNews);
+  const social = withFriendNews(
+    { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository },
+    friendNews,
+  );
 
   return {
     ...(hostedCheckout && { hostedCheckout }),

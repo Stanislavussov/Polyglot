@@ -31,11 +31,7 @@ export type { AdminUser } from "./repositories/admin-user.repository.js";
 export { adminUserRepository } from "./repositories/admin-user.repository.js";
 export type { AIModelRow } from "./repositories/ai-model.repository.js";
 export { aiModelRepository } from "./repositories/ai-model.repository.js";
-export type {
-  AIRequestKind,
-  AIRequestLatencySummary,
-  RecordAIRequestLatencyInput,
-} from "./repositories/ai-request-latency.repository.js";
+export type { AIRequestLatencySummary } from "./repositories/ai-request-latency.repository.js";
 export { aiRequestLatencyRepository } from "./repositories/ai-request-latency.repository.js";
 export { articleVocabularyRepository } from "./repositories/article-vocabulary.repository.js";
 export type { StoredBotSession } from "./repositories/bot-session.repository.js";
@@ -50,6 +46,13 @@ export type {
 } from "./repositories/dictionary-lookup-log.repository.js";
 export { dictionaryLookupLogRepository } from "./repositories/dictionary-lookup-log.repository.js";
 export { extensionConnectionRepository } from "./repositories/extension-connection.repository.js";
+export type {
+  FeatureStatsFilter,
+  FeatureStatsOverview,
+  FeatureStatsRow,
+  FeatureStatsSlices,
+} from "./repositories/feature-stats.repository.js";
+export { emptyFeatureStats, featureStatsRepository, UNATTRIBUTED } from "./repositories/feature-stats.repository.js";
 export { friendRepository } from "./repositories/friend.repository.js";
 export {
   backfillGrammarCheckLimits,
@@ -134,6 +137,7 @@ export type {
   RequestTimingSegmentSummary,
 } from "./repositories/request-timing.repository.js";
 export { requestTimingRepository } from "./repositories/request-timing.repository.js";
+export { rewardRepository } from "./repositories/reward.repository.js";
 export { deleteSelfLanguageTranslations } from "./repositories/self-language-translation-repair.js";
 export { sharedDictionaryRepository } from "./repositories/shared-dictionary.repository.js";
 export { sharedWordRepository } from "./repositories/shared-word.repository.js";

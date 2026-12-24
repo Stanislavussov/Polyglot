@@ -1,8 +1,9 @@
 // Direct adapter import from a middleware (precedent: auth.ts): the delivery journal
 // is adapter-db's alone, and the core service container does not carry it.
 import { notificationDeliveryRepository } from "@polyglot/adapter-db";
-import { errorFields, logEvent } from "@polyglot/core";
+import { errorFields, featureContext, logEvent } from "@polyglot/core";
 import type { NextFunction } from "grammy";
+import { trackProductEvent } from "../observability/product-events.js";
 import type { BotContext } from "../types.js";
 
 /**
@@ -30,7 +31,11 @@ async function recordTap(ctx: BotContext): Promise<void> {
 
   try {
     const linked = await notificationDeliveryRepository.recordInteraction({ userId, telegramMessageId, action });
-    if (linked) logEvent("notification.interaction", { deliveryId: linked.deliveryId, kind: linked.kind, action });
+    if (linked) {
+      logEvent("notification.interaction", { deliveryId: linked.deliveryId, kind: linked.kind, action });
+      // Only the count: the tap may have started something else, whose AI calls keep their own name.
+      trackProductEvent(ctx, "feature.run", featureContext("bot", "notifications"));
+    }
   } catch (err) {
     // Analytics only: a failed write must never surface as a failed tap.
     logEvent("notification.interaction_log_failed", { action, ...errorFields(err) }, "error");

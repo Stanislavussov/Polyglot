@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|promo|photo-words|word-explain)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|promo|photo-words|word-explain|product-features)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -210,6 +210,16 @@ module.exports = {
       to: { pathNot: "^packages/core/src/modules/word-snake/items\\.ts$" },
     },
     {
+      name: "core-product-features-allowlist",
+      comment: "product-features may import only practice: every game and mode is a feature under the same name",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/product-features/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(product-features|practice)/",
+      },
+    },
+    {
       name: "core-word-feed-allowlist",
       comment: "word-feed deals words as word-snake does (its picker) and fills up from starter-words",
       severity: "error",
@@ -243,12 +253,13 @@ module.exports = {
     },
     {
       name: "core-shared-dictionaries-allowlist",
-      comment: "shared-dictionaries invites friends, hands words out as shared-words does and keeps them through vocabulary",
+      comment:
+        "shared-dictionaries invites friends, hands words out as shared-words does, keeps them through vocabulary, and counts days in a row on the learner's calendar (momentum)",
       severity: "error",
       from: { path: "^packages/core/src/modules/shared-dictionaries/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(shared-dictionaries|friends|shared-words|vocabulary)/",
+        pathNot: "^packages/core/src/modules/(shared-dictionaries|friends|shared-words|vocabulary|momentum)/",
       },
     },
     {
@@ -266,6 +277,13 @@ module.exports = {
       comment: "The monster page uses the real rules through @polyglot/core/learner-profile (rules.ts): no imports.",
       severity: "error",
       from: { path: "^packages/core/src/modules/learner-profile/rules\\.ts$" },
+      to: { path: ".+" },
+    },
+    {
+      name: "reward-list-browser-safe",
+      comment: "The rewards on the Progress page come from @polyglot/core/rewards (reward-list.ts): no imports.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/shared-dictionaries/reward-list\\.ts$" },
       to: { path: ".+" },
     },
     {

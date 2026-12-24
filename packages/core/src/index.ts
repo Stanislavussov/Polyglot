@@ -5,6 +5,7 @@ export type {
   AIImage,
   AIModel,
   AIPort,
+  AIRequestLog,
   ChatMessage,
   ChatOptions,
   GenerateObjectFn,
@@ -144,6 +145,7 @@ export type {
   RecordRequestTimingInput,
   RequestTimingRepository,
 } from "./ports/request-timing.repository.js";
+export type { EarnedReward, RewardRepository } from "./ports/reward.repository.js";
 export type {
   AIGenerationDefaults,
   ConversationConfig,
@@ -163,9 +165,11 @@ export type {
 } from "./ports/settings.port.js";
 export type {
   DictionaryInvitation,
+  PublishOutcome,
   SharedDictionaryPerson,
   SharedDictionaryRepository,
   SharedDictionaryWord,
+  WordAddition,
 } from "./ports/shared-dictionary.repository.js";
 export type {
   SharedWord,
@@ -257,7 +261,13 @@ export { getLogger, setLogger } from "./logger-interface.js";
 export type { EventFields, EventLevel } from "./observability/events.js";
 export { errorFields, logEvent, tracedOperation } from "./observability/events.js";
 export type { TraceContext } from "./observability/trace-context.js";
-export { enrichTrace, getTraceContext, newTraceId, runWithTrace } from "./observability/trace-context.js";
+export {
+  enrichTrace,
+  getTraceContext,
+  newTraceId,
+  runWithTrace,
+  traceChannel,
+} from "./observability/trace-context.js";
 
 // Modules
 
@@ -470,6 +480,7 @@ export {
 } from "./modules/onboarding/video-suggestions.js";
 export * from "./modules/photo-words/index.js";
 export * from "./modules/practice/index.js";
+export * from "./modules/product-features/index.js";
 export * from "./modules/promo/promo.js";
 export * from "./modules/promo/promo.service.js";
 export * from "./modules/quick-lookup/index.js";
@@ -484,6 +495,8 @@ export type {
 } from "./modules/settings/validate-language-settings.js";
 export { validateLanguageSettings } from "./modules/settings/validate-language-settings.js";
 export * from "./modules/shared-dictionaries/people.js";
+export * from "./modules/shared-dictionaries/reward-list.js";
+export * from "./modules/shared-dictionaries/rewards.js";
 export * from "./modules/shared-dictionaries/words.js";
 export { wordOfEntry } from "./modules/shared-words/for-learner.js";
 export * from "./modules/shared-words/link.js";

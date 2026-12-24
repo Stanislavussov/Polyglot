@@ -181,6 +181,7 @@ function createMockCtx(): BotContext {
     },
     user: { id: 1, telegramId: 123456789 },
     services: {
+      productEventRepository: { record: vi.fn().mockResolvedValue(undefined) },
       userRepository: mockUserRepository,
       vocabularyRepository: mockVocabularyRepository,
       vocabularyDictionaryRepository: {

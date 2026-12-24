@@ -1,8 +1,9 @@
 import { readMonster, type SharedDictionaryRepository } from "@polyglot/core";
-import { and, asc, count, eq, inArray, isNotNull, isNull, notExists, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNotNull, isNull, lt, notExists, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "../connection.js";
 import {
+  sharedDictionaryAdditions as additions,
   learnerProfiles,
   sharedDictionaryPeople as people,
   sharedDictionaries,
@@ -34,8 +35,12 @@ export const sharedDictionaryRepository: SharedDictionaryRepository = {
   },
 
   async dictionariesOf(userId) {
-    const rows = await getDb().select({ id: people.dictionaryId }).from(people).where(eq(people.userId, userId));
-    return new Set(rows.flatMap(({ id }) => id ?? []));
+    const rows = await getDb()
+      .select({ id: people.dictionaryId, teamDays: sharedDictionaries.teamDays })
+      .from(people)
+      .innerJoin(sharedDictionaries, eq(sharedDictionaries.id, people.sharedId))
+      .where(eq(people.userId, userId));
+    return new Map(rows.flatMap(({ id, teamDays }) => (id === null ? [] : [[id, teamDays] as const])));
   },
 
   async inCommon(userId, otherId) {
@@ -170,7 +175,7 @@ export const sharedDictionaryRepository: SharedDictionaryRepository = {
       .orderBy(asc(vocabularyDictionaryEntries.createdAt), asc(vocabularyEntries.id));
   },
 
-  async publish(sharedId, userId, entryId, word, maxWords) {
+  async publish(sharedId, userId, entryId, word, { maxWords, day }) {
     return getDb().transaction(async (tx) => {
       await lock(tx, sharedId);
       const sameWord = and(
@@ -179,17 +184,51 @@ export const sharedDictionaryRepository: SharedDictionaryRepository = {
         eq(words.original, word.original),
       );
       let [row] = await tx.select({ id: words.id }).from(words).where(sameWord);
+      let counted = false;
       if (!row) {
         const [size] = await tx.select({ value: count() }).from(words).where(eq(words.sharedId, sharedId));
-        if ((size?.value ?? 0) >= maxWords) return false;
+        if ((size?.value ?? 0) >= maxWords) return "full";
         [row] = await tx
           .insert(words)
           .values({ sharedId, ...word })
           .returning({ id: words.id });
+        const joined = await tx
+          .select({ userId: people.userId })
+          .from(people)
+          .where(and(eq(people.sharedId, sharedId), isNotNull(people.dictionaryId)));
+        // Alone in it, a learner shares with nobody yet: days start with the first friend.
+        if (joined.length > 1) {
+          const { original, sourceLang } = word;
+          const made = await tx
+            .insert(additions)
+            .values({ sharedId, userId, original, sourceLang, day })
+            .onConflictDoUpdate({
+              target: [additions.sharedId, additions.sourceLang, additions.original],
+              // Brought back by the one who added it, with Undo or later: it is their first day's word again.
+              set: { removedAt: null },
+              setWhere: eq(additions.userId, userId),
+            })
+            .returning({ id: additions.id });
+          counted = made.length > 0;
+        }
       }
       await tx.insert(wordEntries).values({ wordId: row!.id, userId, entryId }).onConflictDoNothing();
-      return true;
+      return counted ? "counted" : "kept";
     });
+  },
+
+  async additions(of) {
+    return getDb()
+      .select({ userId: additions.userId, day: additions.day, removedAt: additions.removedAt })
+      .from(additions)
+      .where("userId" in of ? eq(additions.userId, of.userId) : eq(additions.sharedId, of.sharedId));
+  },
+
+  async reachTeamDays(sharedId, days) {
+    await getDb()
+      .update(sharedDictionaries)
+      .set({ teamDays: days })
+      .where(and(eq(sharedDictionaries.id, sharedId), lt(sharedDictionaries.teamDays, days)));
   },
 
   async undelivered(sharedId, userId) {
@@ -234,7 +273,7 @@ export const sharedDictionaryRepository: SharedDictionaryRepository = {
   async removeWord(sharedId, userId, entryId) {
     await getDb().transaction(async (tx) => {
       const [word] = await tx
-        .select({ id: words.id })
+        .select({ id: words.id, original: words.original, sourceLang: words.sourceLang })
         .from(wordEntries)
         .innerJoin(words, and(eq(words.id, wordEntries.wordId), eq(words.sharedId, sharedId)))
         .where(and(eq(wordEntries.userId, userId), eq(wordEntries.entryId, entryId)))
@@ -246,6 +285,16 @@ export const sharedDictionaryRepository: SharedDictionaryRepository = {
         .innerJoin(people, and(eq(people.userId, wordEntries.userId), eq(people.sharedId, sharedId)))
         .where(and(eq(wordEntries.wordId, word.id), isNotNull(people.dictionaryId)));
       await tx.delete(words).where(eq(words.id, word.id));
+      await tx
+        .update(additions)
+        .set({ removedAt: new Date() })
+        .where(
+          and(
+            eq(additions.sharedId, sharedId),
+            eq(additions.sourceLang, word.sourceLang),
+            eq(additions.original, word.original),
+          ),
+        );
       for (const copy of copies) {
         // Two words can mean the same in this member's language and share an entry: it stays while one of them does.
         const [other] = await tx
