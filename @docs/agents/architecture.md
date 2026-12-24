@@ -194,6 +194,12 @@ Behavioral invariants, not API surface — read source for signatures.
   because it brings three.js; the service worker leaves that file out of what every visitor saves. Phrases are not the learner's
   words, so a run grades nothing; it reports only `started` and `finished`.
 
+- "Crack the code" needs no server and no AI either; it lives in `apps/web/src/lib/code-lock`. `puzzle.ts` makes a lock from a random code: true
+  clues are added until one code of the thousand is left, then every clue it can do without is dropped. `sayings.ts` says each
+  kind of clue as a whole sentence in all 11 languages, so the translation is the same clue said in the native language;
+  `numbers.ts` holds the number words to 99. A new language needs both. The clues are not the learner's words, so nothing is
+  graded; only `started` and `finished` are reported.
+
 ### Friends — `packages/core/src/modules/friends`
 
 - `service.ts` decides who becomes a friend: a request by nickname needs the other person's yes; a personal link is that yes

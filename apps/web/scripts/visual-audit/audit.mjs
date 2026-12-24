@@ -68,6 +68,7 @@ export const PAGES = {
   feed: "/learn/feed/",
   explain: "/learn/explain/",
   run: "/learn/run/",
+  lock: "/learn/lock/",
   kids: "/learn/kids/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
@@ -484,6 +485,33 @@ async function runWalk(page, shot) {
   return { problems, checks: await page.evaluate(pageChecks), contrast: await page.evaluate(contrastChecks) };
 }
 
+/** "Crack the code": a lock with a wrong code and a translation, the same lock opened, then the end of the game. */
+async function lockWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(600);
+    states[state] = await inspect(page);
+    await shot(state);
+  };
+  await page.locator("section .filter-chip").last().click();
+  await page.locator("section .card > .btn-primary").click();
+  await page.locator("ol .btn-icon").first().click();
+  const next = page.locator(".game .btn-primary");
+  // Three nines go against the clues of nearly every lock; an open one is as good a picture.
+  for (const _ of [0, 1, 2]) await page.locator(".arrow").nth(1).click();
+  await next.click();
+  await check("wrong");
+  await page.locator(".game .btn-secondary").last().click();
+  await check("shown");
+  await next.click();
+  for (let left = 4; left > 0; left--) {
+    await page.locator(".game .btn-secondary").last().click();
+    await next.click();
+  }
+  await check("done");
+  return states;
+}
+
 /** "Send to a friend" from a word: whom to pick, then the link for someone new, then the same with no friends at all. */
 async function shareWalk(page, shot) {
   const states = {};
@@ -771,6 +799,7 @@ async function audit() {
           entry.contrast.push(...entry.run.contrast);
         }
         const walks = {
+          lock: lockWalk,
           share: shareWalk,
           locked: lockedWalk,
           planlink: planLinkWalk,

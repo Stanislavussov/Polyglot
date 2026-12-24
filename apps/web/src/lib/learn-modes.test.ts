@@ -38,8 +38,8 @@ describe("learning modes", () => {
 describe("the phrase run", () => {
   it("comes first among the games for whoever learns English, and is not offered to anybody else", () => {
     const games = (english: boolean) => pages(learnModes({ ...NONE, english })[0]?.modes ?? []);
-    expect(games(false)).toEqual(["snake", "feed", "explain"]);
-    expect(games(true)).toEqual(["run", "snake", "feed", "explain"]);
+    expect(games(false)).toEqual(["snake", "feed", "explain", "lock"]);
+    expect(games(true)).toEqual(["run", "snake", "feed", "explain", "lock"]);
   });
 });
 
@@ -54,7 +54,7 @@ describe("games", () => {
   it("are one group of their own, ahead of the rest", () => {
     const [first, ...rest] = learnModes(NONE);
     expect(first?.key).toBe("play");
-    expect(pages(first?.modes ?? [])).toEqual(["snake", "feed", "explain"]);
+    expect(pages(first?.modes ?? [])).toEqual(["snake", "feed", "explain", "lock"]);
     expect(rest.map((group) => group.key)).toEqual(["discover", "practice", "kids"]);
   });
 });

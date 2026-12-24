@@ -25,6 +25,7 @@ const FEATURE_NAMES: Record<string, string> = {
   feed: "Game: feed",
   explain: "Game: explain it to the monster",
   run: "Game: run",
+  lock: "Game: crack the code",
   kids: "Kids mode",
   pick: "Word picker",
   expressions: "Expressions",

@@ -147,7 +147,7 @@ Every new or changed screen works on all of them; "it fits on my phone" is not a
   BROWSER=webkit VIEWS=all PAGES=<page> pnpm --filter @polyglot/web visual
   ```
 
-  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`), "Feed the monster" (`feedWalk`) and "Run by the phrase" (`runWalk`) have.
+  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`), "Feed the monster" (`feedWalk`), "Crack the code" (`lockWalk`) and "Run by the phrase" (`runWalk`) have.
   WebKit on a computer is close to an iPhone, not equal: sound, the keyboard and the notch need a real device, and
   the reply says so when none was used.
 
@@ -342,7 +342,7 @@ News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictiona
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
 `architecture.md` → Friends.
 
-## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`)
+## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`, `LockView`, `CodeLock`)
 
 Games live in the Learn hub's "Play" group. They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
@@ -376,6 +376,10 @@ tokens. The monster there is the learner's own drawing, cut out flat: the owner 
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a train is next in the lane (owner, 2026-12-24); the first run teaches each
 movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
+"Crack the code" (`LockView`, `CodeLock`) trains what no other game does: understanding a rule said in the language, with its number
+words, comparisons and "neither … nor". A new kind of clue must keep to that; single words belong to the other games. Numbers in a
+clue are always words. A wrong code points at one clue it goes against, tries are not limited, and the code can be shown. Translations open one by
+one, never all at once, so the lock does not move. The dials turn by arrows, a finger, the arrow keys or a typed digit.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## The monster

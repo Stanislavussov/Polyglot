@@ -39,6 +39,19 @@
       <text x="106" y="129" class="telling guessed">An umbrella!</text>
     </svg>
 
+    <svg v-else-if="game === 'lock'" class="absolute inset-0 size-full" viewBox="0 0 320 180">
+      <text x="20" y="62" class="telling">The first two digits</text>
+      <text x="20" y="82" class="telling">make forty-seven.</text>
+      <text x="20" y="114" class="telling">The third one is</text>
+      <text x="20" y="134" class="telling">twice the first.</text>
+      <path d="M209 78V60a32 32 0 0 1 64 0v18" class="shackle" />
+      <rect x="180" y="74" width="122" height="82" rx="18" class="steel" />
+      <g v-for="(digit, i) in ['4', '7', '?']" :key="digit">
+        <rect :x="190 + i * 35" y="87" width="32" height="56" rx="9" class="drum" />
+        <text :x="206 + i * 35" y="116" class="letter on-snake">{{ digit }}</text>
+      </g>
+    </svg>
+
     <img v-else src="/games/run.webp" alt="" width="880" height="495" class="absolute inset-0 size-full object-cover" />
   </div>
 </template>
@@ -123,6 +136,24 @@ const SWEETS = [
     color-mix(in srgb, var(--color-kids-green) 60%, var(--color-candy-ink)),
     color-mix(in srgb, var(--color-kids-blue) 50%, var(--color-candy-ink))
   );
+}
+.of-lock {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-candy-red) 45%, var(--color-candy-ink)),
+    color-mix(in srgb, var(--color-kids-purple) 45%, var(--color-candy-ink))
+  );
+}
+.shackle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-monster-eye) 62%, var(--color-candy-ink));
+  stroke-width: 13;
+}
+.steel {
+  fill: color-mix(in srgb, var(--color-monster-eye) 46%, var(--color-candy-ink));
+}
+.drum {
+  fill: var(--color-candy-ink);
 }
 .told {
   fill: color-mix(in srgb, var(--color-monster-eye) 16%, transparent);

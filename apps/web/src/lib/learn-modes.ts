@@ -12,6 +12,7 @@ import {
   Rabbit,
   Speech,
   SpellCheck2,
+  Vault,
   WandSparkles,
   Worm,
 } from "lucide-vue-next";
@@ -19,7 +20,7 @@ import type { Component } from "vue";
 import type { Hue } from "./hues";
 import type { LearnPageName, Me } from "./types";
 
-export type GamePage = "snake" | "feed" | "explain" | "run";
+export type GamePage = "snake" | "feed" | "explain" | "run" | "lock";
 
 export interface LearnMode {
   page: Exclude<LearnPageName, "learn" | "games">;
@@ -56,6 +57,8 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
       { page: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8 },
       { page: "feed", href: "/learn/feed/", icon: Candy, hue: "blue", lobes: 10 },
       { page: "explain", href: "/learn/explain/", icon: Speech, hue: "yellow", lobes: 7 },
+      // A safe, not a lock: a lock beside a name reads as "paid".
+      { page: "lock", href: "/learn/lock/", icon: Vault, hue: "violet", lobes: 9 },
     ],
   },
   {

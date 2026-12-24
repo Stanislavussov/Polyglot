@@ -1,0 +1,232 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`say > cs says every kind of clue as a sentence 1`] = `
+[
+  "Druhá číslice je čtyři.",
+  "V kódu je číslice osm.",
+  "V kódu není číslice nula.",
+  "Součet všech číslic je patnáct.",
+  "Třetí číslice je lichá.",
+  "Poslední dvě číslice tvoří číslo čtyřicet sedm.",
+  "První číslice je menší než třetí.",
+  "První číslice je dvakrát větší než druhá.",
+  "Druhá číslice je o dva větší než první.",
+  "První a třetí číslice jsou stejné.",
+  "Druhá číslice je buď jedna, nebo sedm.",
+  "Druhá číslice není ani tři, ani šest.",
+  "První číslice je větší než dva, ale menší než šest.",
+  "Třetí číslice je největší.",
+  "Jen jedna číslice je sudá.",
+  "Všechny číslice jsou různé.",
+]
+`;
+
+exports[`say > de says every kind of clue as a sentence 1`] = `
+[
+  "Die zweite Ziffer ist eine Vier.",
+  "Im Code gibt es eine Acht.",
+  "Im Code gibt es keine Null.",
+  "Die Summe aller Ziffern ist fünfzehn.",
+  "Die dritte Ziffer ist ungerade.",
+  "Die letzten zwei Ziffern bilden die Zahl siebenundvierzig.",
+  "Die erste Ziffer ist kleiner als die dritte.",
+  "Die erste Ziffer ist doppelt so groß wie die zweite.",
+  "Die zweite Ziffer ist um zwei größer als die erste.",
+  "Die erste und die dritte Ziffer sind gleich.",
+  "Die zweite Ziffer ist entweder eine Eins oder eine Sieben.",
+  "Die zweite Ziffer ist weder eine Drei noch eine Sechs.",
+  "Die erste Ziffer ist größer als zwei, aber kleiner als sechs.",
+  "Die dritte Ziffer ist die größte.",
+  "Nur eine Ziffer ist gerade.",
+  "Alle Ziffern sind verschieden.",
+]
+`;
+
+exports[`say > en says every kind of clue as a sentence 1`] = `
+[
+  "The second digit is four.",
+  "There is an eight in the code.",
+  "There isn’t a zero in the code.",
+  "The digits add up to fifteen.",
+  "The third digit is odd.",
+  "The last two digits make the number forty-seven.",
+  "The first digit is less than the third.",
+  "The first digit is twice as big as the second.",
+  "The second digit is two more than the first.",
+  "The first and third digits are the same.",
+  "The second digit is either one or seven.",
+  "The second digit is neither three nor six.",
+  "The first digit is greater than two but less than six.",
+  "The third digit is the largest.",
+  "Only one digit is even.",
+  "All the digits are different.",
+]
+`;
+
+exports[`say > es says every kind of clue as a sentence 1`] = `
+[
+  "La segunda cifra es un cuatro.",
+  "En el código hay un ocho.",
+  "En el código no hay ningún cero.",
+  "La suma de las cifras es quince.",
+  "La tercera cifra es impar.",
+  "Las dos últimas cifras forman el número cuarenta y siete.",
+  "La primera cifra es menor que la tercera.",
+  "La primera cifra es el doble de la segunda.",
+  "La segunda cifra es dos unidades mayor que la primera.",
+  "La primera y la tercera cifra son iguales.",
+  "La segunda cifra es o un uno o un siete.",
+  "La segunda cifra no es ni un tres ni un seis.",
+  "La primera cifra es mayor que dos, pero menor que seis.",
+  "La tercera cifra es la mayor.",
+  "Solo una cifra es par.",
+  "Todas las cifras son diferentes.",
+]
+`;
+
+exports[`say > fr says every kind of clue as a sentence 1`] = `
+[
+  "Le deuxième chiffre est un quatre.",
+  "Il y a un huit dans le code.",
+  "Il n’y a pas de zéro dans le code.",
+  "La somme des chiffres est quinze.",
+  "Le troisième chiffre est impair.",
+  "Les deux derniers chiffres forment le nombre quarante-sept.",
+  "Le premier chiffre est plus petit que le troisième.",
+  "Le premier chiffre est le double du deuxième.",
+  "Le deuxième chiffre vaut deux de plus que le premier.",
+  "Le premier et le troisième chiffre sont identiques.",
+  "Le deuxième chiffre est soit un un, soit un sept.",
+  "Le deuxième chiffre n’est ni un trois ni un six.",
+  "Le premier chiffre est plus grand que deux, mais plus petit que six.",
+  "Le troisième chiffre est le plus grand.",
+  "Un seul chiffre est pair.",
+  "Tous les chiffres sont différents.",
+]
+`;
+
+exports[`say > it says every kind of clue as a sentence 1`] = `
+[
+  "La seconda cifra è un quattro.",
+  "Nel codice c’è un otto.",
+  "Nel codice non c’è nessuno zero.",
+  "La somma delle cifre è quindici.",
+  "La terza cifra è dispari.",
+  "Le ultime due cifre formano il numero quarantasette.",
+  "La prima cifra è minore della terza.",
+  "La prima cifra è il doppio della seconda.",
+  "La seconda cifra supera la prima di due.",
+  "La prima e la terza cifra sono uguali.",
+  "La seconda cifra è o un uno o un sette.",
+  "La seconda cifra non è né un tre né un sei.",
+  "La prima cifra è maggiore di due, ma minore di sei.",
+  "La terza cifra è la più grande.",
+  "Una sola cifra è pari.",
+  "Tutte le cifre sono diverse.",
+]
+`;
+
+exports[`say > kk says every kind of clue as a sentence 1`] = `
+[
+  "Екінші цифр — төрт.",
+  "Кодта сегіз цифры бар.",
+  "Кодта нөл цифры жоқ.",
+  "Барлық цифрдың қосындысы — он бес.",
+  "Үшінші цифр — тақ.",
+  "Соңғы екі цифр қырық жеті санын құрайды.",
+  "Бірінші цифр үшіншісінен кіші.",
+  "Бірінші цифр екіншісінен екі есе үлкен.",
+  "Екінші цифр біріншісінен екіге артық.",
+  "Бірінші және үшінші цифр бірдей.",
+  "Екінші цифр — не бір, не жеті.",
+  "Екінші цифр үш те, алты да емес.",
+  "Бірінші цифр екіден үлкен, бірақ алтыдан кіші.",
+  "Үшінші цифр — ең үлкені.",
+  "Тек бір цифр ғана жұп.",
+  "Барлық цифр әртүрлі.",
+]
+`;
+
+exports[`say > pl says every kind of clue as a sentence 1`] = `
+[
+  "Druga cyfra to cztery.",
+  "W kodzie jest cyfra osiem.",
+  "W kodzie nie ma cyfry zero.",
+  "Suma wszystkich cyfr to piętnaście.",
+  "Trzecia cyfra jest nieparzysta.",
+  "Ostatnie dwie cyfry tworzą liczbę czterdzieści siedem.",
+  "Pierwsza cyfra jest mniejsza od trzeciej.",
+  "Pierwsza cyfra jest dwa razy większa od drugiej.",
+  "Druga cyfra jest o dwa większa od pierwszej.",
+  "Pierwsza i trzecia cyfra są takie same.",
+  "Druga cyfra to albo jeden, albo siedem.",
+  "Druga cyfra to ani trzy, ani sześć.",
+  "Pierwsza cyfra jest większa niż dwa, ale mniejsza niż sześć.",
+  "Trzecia cyfra jest największa.",
+  "Tylko jedna cyfra jest parzysta.",
+  "Wszystkie cyfry są różne.",
+]
+`;
+
+exports[`say > pt says every kind of clue as a sentence 1`] = `
+[
+  "O segundo dígito é quatro.",
+  "Há um oito no código.",
+  "Não há nenhum zero no código.",
+  "A soma dos dígitos é quinze.",
+  "O terceiro dígito é ímpar.",
+  "Os dois últimos dígitos formam o número quarenta e sete.",
+  "O primeiro dígito é menor que o terceiro.",
+  "O primeiro dígito é o dobro do segundo.",
+  "O segundo dígito é duas unidades maior que o primeiro.",
+  "O primeiro e o terceiro dígito são iguais.",
+  "O segundo dígito é ou um ou sete.",
+  "O segundo dígito não é nem três nem seis.",
+  "O primeiro dígito é maior que dois, mas menor que seis.",
+  "O terceiro dígito é o maior.",
+  "Só um dígito é par.",
+  "Todos os dígitos são diferentes.",
+]
+`;
+
+exports[`say > ru says every kind of clue as a sentence 1`] = `
+[
+  "Вторая цифра — четыре.",
+  "В коде есть цифра восемь.",
+  "В коде нет цифры ноль.",
+  "Сумма всех цифр — пятнадцать.",
+  "Третья цифра нечётная.",
+  "Последние две цифры образуют число сорок семь.",
+  "Первая цифра меньше третьей.",
+  "Первая цифра вдвое больше второй.",
+  "Вторая цифра на два больше первой.",
+  "Первая и третья цифры одинаковые.",
+  "Вторая цифра — либо один, либо семь.",
+  "Вторая цифра — не три и не шесть.",
+  "Первая цифра больше, чем два, но меньше, чем шесть.",
+  "Третья цифра самая большая.",
+  "Только одна цифра чётная.",
+  "Все цифры разные.",
+]
+`;
+
+exports[`say > uk says every kind of clue as a sentence 1`] = `
+[
+  "Друга цифра — чотири.",
+  "У коді є цифра вісім.",
+  "У коді немає цифри нуль.",
+  "Сума всіх цифр — п’ятнадцять.",
+  "Третя цифра непарна.",
+  "Останні дві цифри утворюють число сорок сім.",
+  "Перша цифра менша за третю.",
+  "Перша цифра вдвічі більша за другу.",
+  "Друга цифра на два більша за першу.",
+  "Перша і третя цифри однакові.",
+  "Друга цифра — або один, або сім.",
+  "Друга цифра — не три і не шість.",
+  "Перша цифра більша, ніж два, але менша, ніж шість.",
+  "Третя цифра найбільша.",
+  "Лише одна цифра парна.",
+  "Усі цифри різні.",
+]
+`;

@@ -199,6 +199,7 @@ import LearnView from "./LearnView.vue";
 import LessonView from "./LessonView.vue";
 import MistakesView from "./MistakesView.vue";
 import TalkView from "./TalkView.vue";
+import LockView from "./LockView.vue";
 import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
 import NewsBadge from "./NewsBadge.vue";
@@ -263,6 +264,7 @@ const views = {
   feed: FeedView,
   explain: ExplainView,
   run: RunView,
+  lock: LockView,
   kids: KidsView,
   ask: WordAskView,
   extension: ConnectExtensionView,
@@ -296,6 +298,7 @@ const PAGE_PATH: Record<PageName, string> = {
   feed: "/learn/feed/",
   explain: "/learn/explain/",
   run: "/learn/run/",
+  lock: "/learn/lock/",
   kids: "/learn/kids/",
   ask: "/dictionary/ask/",
   extension: "/extension/",
@@ -329,6 +332,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   feed: "web.feed.title",
   explain: "web.explain.title",
   run: "web.run.title",
+  lock: "web.lock.title",
   kids: "web.kids.title",
   ask: "web.nav.dictionary",
   extension: "web.extension.title",
