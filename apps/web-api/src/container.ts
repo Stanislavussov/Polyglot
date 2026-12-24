@@ -61,6 +61,7 @@ import {
   wordPickerRunRepository,
   wordReviewRepository,
 } from "@polyglot/adapter-db";
+import { resendFromEnv } from "@polyglot/adapter-mail";
 import { comgateFromEnv } from "@polyglot/adapter-payments";
 import { wikipedia } from "@polyglot/adapter-wikipedia";
 import {
@@ -71,6 +72,7 @@ import {
   MATURE_INTERVAL_DAYS,
   PLAN_CURRENCY,
   SettingsService,
+  withReportMail,
   withReviewRecording,
   withScheduleSignal,
 } from "@polyglot/core";
@@ -155,7 +157,7 @@ export function createWebServices(): WebServices {
     wordOfDayRepository,
     encyclopedia: wikipedia,
     articleVocabularyRepository,
-    reportedIssueRepository,
+    reportedIssueRepository: withReportMail(reportedIssueRepository, resendFromEnv(process.env)),
     conversationRepository,
     learningMistakeRepository,
     videoVocabularyRepository,

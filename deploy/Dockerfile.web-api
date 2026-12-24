@@ -27,6 +27,7 @@ COPY packages/adapters/youtube/package.json packages/adapters/youtube/
 COPY packages/adapters/article/package.json packages/adapters/article/
 COPY packages/adapters/wikipedia/package.json packages/adapters/wikipedia/
 COPY packages/adapters/payments/package.json packages/adapters/payments/
+COPY packages/adapters/mail/package.json packages/adapters/mail/
 COPY packages/adapters/auth/package.json packages/adapters/auth/
 
 RUN pnpm install --frozen-lockfile
@@ -67,6 +68,7 @@ COPY packages/adapters/youtube/package.json packages/adapters/youtube/
 COPY packages/adapters/article/package.json packages/adapters/article/
 COPY packages/adapters/wikipedia/package.json packages/adapters/wikipedia/
 COPY packages/adapters/payments/package.json packages/adapters/payments/
+COPY packages/adapters/mail/package.json packages/adapters/mail/
 COPY packages/adapters/auth/package.json packages/adapters/auth/
 
 RUN pnpm install --frozen-lockfile --prod
@@ -82,6 +84,7 @@ COPY --from=build /app/packages/adapters/youtube/dist packages/adapters/youtube/
 COPY --from=build /app/packages/adapters/article/dist packages/adapters/article/dist
 COPY --from=build /app/packages/adapters/wikipedia/dist packages/adapters/wikipedia/dist
 COPY --from=build /app/packages/adapters/payments/dist packages/adapters/payments/dist
+COPY --from=build /app/packages/adapters/mail/dist packages/adapters/mail/dist
 COPY --from=build /app/packages/adapters/auth/dist packages/adapters/auth/dist
 
 ENV WEB_STATIC_DIR=/app/apps/web/dist

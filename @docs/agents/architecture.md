@@ -138,6 +138,13 @@ Behavioral invariants, not API surface — read source for signatures.
 - Comgate is off until `COMGATE_MERCHANT` and `COMGATE_SECRET` are set; recurring charges
   stay off until `COMGATE_RECURRING=on`, after Comgate support enables them for the shop.
 
+### Report mail — `packages/core/src/modules/issue-reports`, `packages/adapters/mail`
+
+- `withReportMail` wraps the report repository in both apps: a report from the bot or the web is saved, then mailed
+  (Resend) to `support@polyglot.monster`, which WEDOS forwards to the owner's inbox. The row is the report; a failed
+  mail only logs `report_mail.failed`.
+- Off until `RESEND_API_KEY` is set (a GitHub Actions secret) and `polyglot.monster` is verified in Resend.
+
 ### Core — `packages/core`
 
 - No AI-provider concerns in core; model selection and retry are explicit inputs.

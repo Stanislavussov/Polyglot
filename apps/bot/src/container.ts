@@ -69,6 +69,7 @@ import {
   wordPickerRunRepository,
   wordReviewRepository,
 } from "@polyglot/adapter-db";
+import { resendFromEnv } from "@polyglot/adapter-mail";
 import type {
   AICircuitEvent,
   AIFailover,
@@ -86,6 +87,7 @@ import {
   type ServiceContainer,
   SettingsService,
   setAICircuitObserver,
+  withReportMail,
   withReviewRecording,
   withScheduleSignal,
 } from "@polyglot/core";
@@ -278,7 +280,7 @@ export function createContainer(): ServiceContainer {
     languageDetectionRepository,
     productEventRepository,
     requestTimingRepository,
-    reportedIssueRepository,
+    reportedIssueRepository: withReportMail(reportedIssueRepository, resendFromEnv(process.env)),
     contextLookup: createContextLookup(),
     wordLanguageSweep: createWordLanguageSweep(),
     languageCache: {
