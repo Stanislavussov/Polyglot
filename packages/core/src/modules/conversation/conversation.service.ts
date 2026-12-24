@@ -1,4 +1,4 @@
-import { logEvent } from "../../observability/events.js";
+import { errorFields, logEvent } from "../../observability/events.js";
 import type { AIPort, ChatMessage } from "../../ports/ai.port.js";
 import type {
   ConversationRepository,
@@ -10,6 +10,7 @@ import type { LearningMistake, LearningMistakeRepository } from "../../ports/lea
 import type { ConversationConfig } from "../../ports/settings.port.js";
 import { buildAiFailover } from "../../shared/ai-model.js";
 import { shouldWrapUp } from "./minutes.js";
+import { buildMistakeVerifyPrompt, keepConfirmed, mistakeVerdictsSchema } from "./mistake-verify.js";
 import { buildOralCheckPrompt, keepLocatableIssues, type OralIssue, oralCheckSchema } from "./oral-check.js";
 import { buildConversationReviewPrompt, conversationReviewSchema, trimReview } from "./review.js";
 import { createSentenceFeed } from "./sentence-feed.js";
@@ -28,6 +29,7 @@ const HISTORY_TURNS = 24;
 const REPLY_MAX_TOKENS = 220;
 const REPLY_BUDGET_MS = 15_000;
 const CHECK_BUDGET_MS = 8_000;
+const VERIFY_BUDGET_MS = 12_000;
 // The reply is drafted on the raw transcript while the second look runs; a slow look only delays
 // the rare turn it changes, but it still gets little time.
 const REPAIR_BUDGET_MS = 2_500;
@@ -286,7 +288,53 @@ export async function checkTurn(deps: ConversationDeps, ctx: ConversationContext
     ctx.config.checkModelId,
     { userId: ctx.userId, budgetMs: CHECK_BUDGET_MS, temperature: 0 },
   );
-  return keepLocatableIssues(text, result.errors);
+  return confirmIssues(deps, ctx, text, keepLocatableIssues(text, result.errors));
+}
+
+/**
+ * The check runs on a cheap model on every turn, and that model accuses correct sentences; a
+ * stronger one confirms what it found. Unconfirmed reports are dropped, also when the second look
+ * fails: a missed mistake costs less than practising a made-up one.
+ */
+async function confirmIssues(
+  deps: ConversationDeps,
+  ctx: ConversationContext,
+  text: string,
+  issues: OralIssue[],
+): Promise<OralIssue[]> {
+  if (issues.length === 0) return [];
+  const startedAt = Date.now();
+  const finish = (outcome: "checked" | "failed", confirmed: OralIssue[], detail: Record<string, unknown> = {}) => {
+    logEvent(
+      "conversation.mistake_verify",
+      {
+        outcome,
+        lang: ctx.session.lang,
+        reported: issues.length,
+        confirmed: confirmed.length,
+        ms: Date.now() - startedAt,
+        ...detail,
+      },
+      outcome === "failed" ? "warn" : "info",
+    );
+    return confirmed;
+  };
+  try {
+    const verdicts = await deps.ai.generateObject(
+      buildMistakeVerifyPrompt({ utterance: text, lang: ctx.session.lang, issues }),
+      mistakeVerdictsSchema,
+      ctx.reviewModel,
+      {
+        userId: ctx.userId,
+        budgetMs: VERIFY_BUDGET_MS,
+        temperature: 0,
+        failover: buildAiFailover(VERIFY_BUDGET_MS, ctx.fallbackModel),
+      },
+    );
+    return finish("checked", keepConfirmed(issues, verdicts));
+  } catch (err) {
+    return finish("failed", [], errorFields(err));
+  }
 }
 
 export async function saveMistakes(
