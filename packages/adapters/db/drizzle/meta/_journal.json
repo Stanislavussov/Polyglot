@@ -694,6 +694,13 @@
       "when": 1798152669931,
       "tag": "0098_real_oracle",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1798153181232,
+      "tag": "0099_living_turbo",
+      "breakpoints": true
     }
   ]
 }
