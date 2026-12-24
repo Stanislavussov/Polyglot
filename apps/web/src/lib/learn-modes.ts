@@ -20,7 +20,7 @@ import type { Hue } from "./hues";
 import type { LearnPageName, Me } from "./types";
 
 export interface LearnMode {
-  page: Exclude<LearnPageName, "learn">;
+  page: Exclude<LearnPageName, "learn" | "games">;
   href: string;
   icon: Component;
   hue: Hue;
@@ -81,11 +81,20 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
 
 const LEARN_PAGES: ReadonlySet<string> = new Set([
   "learn",
+  "games",
   ...LEARN_MODE_GROUPS.flatMap((group) => group.modes.map((mode) => mode.page)),
 ]);
 
 export function isLearnPage(page: string): boolean {
   return LEARN_PAGES.has(page);
+}
+
+/** The games' own page and every game on it. */
+export function isGamesPage(page: string): boolean {
+  return (
+    page === "games" ||
+    LEARN_MODE_GROUPS.some((group) => group.key === "play" && group.modes.some((mode) => mode.page === page))
+  );
 }
 
 export function learnModes(features: LearnFeatures): readonly LearnModeGroup[] {

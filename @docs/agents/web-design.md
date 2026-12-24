@@ -87,7 +87,7 @@ Each section owns one of Google's brand hues (`hue-*` tokens, `apps/web/src/lib/
 Translate blue, Dictionary yellow, Review green, Learn violet, Progress red. The hue marks the
 section in the sidebar and the phone tabs (a pill in the hue's soft tone behind the current one), and tints only the
 *icon* of a secondary action (`BarAction.hue`); buttons, cards and text stay neutral. One exception: the Learn hub's
-mode tiles (`LearnView`) each wear their own hue, as on the landing: a soft media area with the icon on an M3 "cookie"
+mode tiles (`LearnTiles`) each wear their own hue, as on the landing: a soft media area with the icon on an M3 "cookie"
 shape (`ShapeIcon`, a different number of scallops per mode), so the modes read apart at a glance. Colour never carries meaning alone:
 an icon and a label always come with it.
 
@@ -310,10 +310,10 @@ Save button. A tap on any other printed word translates and selects it. Labels n
 ## Quick buttons (`QuickNav`)
 
 Phones show M3's navigation bar (`MobileDock`) on every page, four tabs with an icon over a one-word name: Translate,
-Dictionary, Review, Learn. The current tab's icon sits in a pill. Keep the names to one short word in every language.
+Dictionary, Review, Activities. The current tab's icon sits in a pill. Keep the names to one short word in every language.
 The bar's top corners are rounded (28px) with a hairline and an upward shadow (`shadow-dock`): the owner's choice over
 M3's square, flat bar; without the edge the curve vanishes against a white card scrolling under it.
-Learn opens `LearnSheet`, a sheet over the page with every learning mode: games first, as large tiles in a group of their own, the rest as
+Activities opens `LearnSheet`, a sheet over the page with every learning mode: games first, as large tiles in a group of their own, the rest as
 rows. A new game or mode is one entry in `lib/learn-modes.ts`, which also feeds the Learn page; it never gets a tab of
 its own, because a fifth name does not fit a small phone in the longer languages.
 Desktop shows neither the panel nor the tabs. Every tab and menu item has its own icon: two places never share one.
@@ -321,10 +321,11 @@ Desktop shows neither the panel nor the tabs. Every tab and menu item has its ow
 ## Side menu (`NavList`, `lib/nav-menu.ts`)
 
 One menu for the desktop sidebar and the phone drawer, in three groups with a heading each: every day (Translate, Dictionary,
-Review, Learning), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). Whatever a learner may want to
+Review, Games, Activities), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). Whatever a learner may want to
 find has a line here: the monster and the friends behind the avatar went unnoticed (owner, 2026-12-24). The dock's four
-pages are in the drawer too: new learners looked for them there. Learning is a plain link to the Learn
-page like every other line, with no list unfolding under it (owner, 2026-12-24).
+pages are in the drawer too: new learners looked for them there. Games opens the games' own page
+(`GamesView`), Activities the page of every mode (`LearnView`), both drawn with `LearnTiles`. They are plain links like every
+other line, with no list unfolding under them; a game lights Games, any other mode Activities (owner, 2026-12-24).
 
 The button at the foot (`UserMenu`) says "More options" and keeps only the rare things: the extension, installing the app,
 a promo code, feedback, signing out. Nothing stands in both.
