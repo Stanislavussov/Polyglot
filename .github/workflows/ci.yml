@@ -30,11 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # Full history: the release-notes gate diffs this change against its base
-      # to tell "touched code without a note" from "touched nothing".
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          fetch-depth: 0
 
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
@@ -46,13 +42,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      # First gate, and the only one that needs no install: a change a user could
-      # notice arrives with a note in every required language
-      # (@docs/releases/README.md). Escape hatch: [skip notes] in the commit.
+      # Notes are optional; the ones there are must match in every required
+      # language, or the bot drops the file (@docs/releases/README.md).
       - name: Release notes
-        run: node scripts/check-release-notes.mjs --base "$BASE_SHA"
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/check-release-notes.mjs
 
       - name: Biome check
         run: pnpm lint

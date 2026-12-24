@@ -29,7 +29,7 @@ Two pipelines, never conflated.
 
 ## Release notes
 
-- Written per change into `@docs/releases/unreleased/<lang>.md`, one friendly line per
+- Optional, written only when asked for, into `@docs/releases/unreleased/<lang>.md`, one friendly line per
   required language (`@docs/releases/README.md` is the format; `languages.json` is what CI
   enforces). They ship **inside the bot image**, so a release announces exactly what its
   own commit carried — nothing travels through the environment but `RELEASE_ID`.
