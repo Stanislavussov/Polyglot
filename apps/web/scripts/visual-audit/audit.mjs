@@ -77,6 +77,7 @@ export const PAGES = {
   words: "/friends/words/?with=3",
   friend: "/friends/profile/?with=3",
   share: "/dictionary/",
+  send: "/dictionary/?sendTo=3",
   promo: "/promo/?code=SPRING",
   promoEntry: "/promo/",
 };

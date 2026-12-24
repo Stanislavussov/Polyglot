@@ -72,8 +72,8 @@ import {
   MATURE_INTERVAL_DAYS,
   PLAN_CURRENCY,
   SettingsService,
-  withReportMail,
   withFriendNews,
+  withReportMail,
   withReviewRecording,
   withScheduleSignal,
 } from "@polyglot/core";

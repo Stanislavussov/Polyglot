@@ -39,11 +39,10 @@
         <button v-if="below" type="button" class="btn-secondary shadow-level2" @click="toLatest">
           <ArrowDown class="size-5" aria-hidden="true" />{{ t("web.friends.newWords", { n: below }) }}
         </button>
-        <button type="button" class="btn-primary shadow-level2" @click="choosing = true">
+        <a :href="chooseWordUrl(friend.id)" class="btn-primary shadow-level2">
           <Send class="size-5" aria-hidden="true" />{{ t("web.friends.sendWord") }}
-        </button>
+        </a>
       </div>
-      <SendWordSheet :open="choosing" :friend-id="friend.id" @close="choosing = false" @sent="added" />
     </template>
   </section>
 </template>
@@ -57,12 +56,12 @@ import { longDate } from "../lib/long-date";
 import { loadMe, me } from "../lib/me-store";
 import { oneAtATime } from "../lib/one-at-a-time";
 import { useFriendNews } from "../lib/friend-news";
+import { chooseWordUrl } from "../lib/send-to-friend";
 import { toast } from "../lib/toast";
 import type { Friend, HistoryWord } from "../lib/types";
 import BackLink from "./BackLink.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
-import SendWordSheet from "./SendWordSheet.vue";
 import SharedWordBubble from "./SharedWordBubble.vue";
 
 const friendId = Number(new URLSearchParams(window.location.search).get("with"));
@@ -78,7 +77,6 @@ const more = ref(false);
 const below = ref(0);
 const problem = ref<string | null>(null);
 const loadingEarlier = ref(false);
-const choosing = ref(false);
 const savingId = ref<number | null>(null);
 const myself = computed(() => me.value?.profile ?? null);
 
@@ -145,13 +143,6 @@ async function loadEarlier(): Promise<void> {
   } finally {
     loadingEarlier.value = false;
   }
-}
-
-function added(word: HistoryWord): void {
-  // A refresh may have brought it already.
-  if (!words.value.some(({ id }) => id === word.id)) words.value = [...words.value, word];
-  choosing.value = false;
-  void toLatest();
 }
 
 function update(id: number, patch: Partial<HistoryWord>): void {

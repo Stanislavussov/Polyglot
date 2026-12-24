@@ -1,6 +1,10 @@
 <template>
   <section class="min-w-0">
-    <h1 class="page-title">{{ t("web.dictionary.title") }}</h1>
+    <template v-if="sendTo !== null">
+      <BackLink :href="friendPage" :label="friendName ?? t('web.friends.title')" />
+      <h1 class="page-title mt-2">{{ t("web.friends.sendWord") }}</h1>
+    </template>
+    <h1 v-else class="page-title">{{ t("web.dictionary.title") }}</h1>
 
     <!-- Phones: the list menu and the filter and sort icons share one row, so the search below gets the full width. -->
     <div ref="toolbar" class="scroll-mt-20 md:scroll-mt-6">
@@ -65,7 +69,7 @@
     </div>
 
     <!-- The default dictionary is every word: "Review" in the menu already covers it, and it stays private. -->
-    <div v-if="data && !data.dictionary.isDefault" class="mt-3 flex flex-wrap gap-2">
+    <div v-if="data && !data.dictionary.isDefault && sendTo === null" class="mt-3 flex flex-wrap gap-2">
       <a v-if="data.total > 0 || filtersActive || query" :href="`/review/?dict=${data.dictionary.id}`" class="btn-secondary">
         <GraduationCap class="size-5" aria-hidden="true" />{{ t("web.shared.review") }}
       </a>
@@ -129,6 +133,8 @@
         :busy="busyIds.has(item.id)"
         :others="otherDictionaries"
         :audio="data.audio"
+        :choosing="sendTo !== null"
+        @send="send(item)"
         @details="openId = item.id"
         @notice="(key) => (notice = key)"
         @remove="remove(item)"
@@ -159,10 +165,13 @@ import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
+import { sendFailure } from "../lib/send-failure";
+import { friendToSendTo, SEND_TO_PARAM } from "../lib/send-to-friend";
 import { toast } from "../lib/toast";
 import { useMainInput } from "../lib/use-main-input";
 import type { Dictionary, DictionaryFilterState, DictionaryItem, DictionaryPage, DictionarySort } from "../lib/types";
 import { haptic } from "../lib/haptics";
+import BackLink from "./BackLink.vue";
 import BottomSheet from "./BottomSheet.vue";
 import DictionaryFilters from "./DictionaryFilters.vue";
 import DictionaryPeopleSheet from "./DictionaryPeopleSheet.vue";
@@ -211,6 +220,9 @@ const filtersOpen = ref(false);
 const initialDictionary = Number.parseInt(initial.get("dict") ?? "", 10);
 const dictionaryId = ref<number | null>(initialDictionary > 0 ? initialDictionary : null);
 const dictionaries = ref<Dictionary[]>([]);
+const sendTo = ref(friendToSendTo(window.location.search));
+const friendName = ref<string | null>(null);
+const friendPage = computed(() => `/friends/words/?with=${sendTo.value}`);
 const placedMessage = ref("");
 const toolbar = ref<HTMLElement | null>(null);
 const searchInput = ref<HTMLInputElement | null>(null);
@@ -277,6 +289,7 @@ function syncUrl(): void {
   if (sort.value !== "recent") params.set("sort", sort.value);
   if (page.value > 1) params.set("page", String(page.value));
   if (dictionaryId.value !== null) params.set("dict", String(dictionaryId.value));
+  if (sendTo.value !== null) params.set(SEND_TO_PARAM, String(sendTo.value));
   for (const key of ["type", "difficulty", "review"] as const) {
     if (filters.value[key]) params.set(key, filters.value[key]);
   }
@@ -391,6 +404,38 @@ async function undo(item: DictionaryItem): Promise<void> {
   }
 }
 
+async function loadFriend(): Promise<void> {
+  if (sendTo.value === null) return;
+  try {
+    const friend = (await api.friends()).items.find((person) => person.id === sendTo.value && person.state === "friend");
+    if (friend) {
+      friendName.value = friend.nickname;
+      return;
+    }
+  } catch {
+    // Only the name is missing: the word can still be sent.
+    return;
+  }
+  toast(t("web.friends.gone"));
+  sendTo.value = null;
+}
+
+async function send(item: DictionaryItem): Promise<void> {
+  // One word a visit: a second tap before the friend's page opens must not send another.
+  if (sendTo.value === null || busyIds.value.size > 0) return;
+  mark(busyIds, item.id, true);
+  try {
+    await api.sendWord(sendTo.value, { entryId: item.id });
+  } catch (error) {
+    toast(t(sendFailure(error)));
+    mark(busyIds, item.id, false);
+    return;
+  }
+  haptic("success");
+  // Replaced, so Back from the friend's page does not offer to send again.
+  window.location.replace(friendPage.value);
+}
+
 async function copy(item: DictionaryItem): Promise<void> {
   const text = `${item.original} — ${item.translations.map((translation) => `${translation.lang}: ${translation.text}`).join("; ")}`;
   try {
@@ -475,11 +520,12 @@ watch(page, () => {
   void load();
 });
 
-watch([query, sort, page, filters, dictionaryId], syncUrl);
+watch([query, sort, page, filters, dictionaryId, sendTo], syncUrl);
 
 onMounted(() => {
   void load();
   void loadDictionaries();
+  void loadFriend();
 });
 onBeforeUnmount(() => {
   clearTimeout(timer);
