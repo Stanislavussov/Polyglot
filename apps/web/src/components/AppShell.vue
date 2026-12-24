@@ -9,7 +9,7 @@
     >
       <div class="flex h-16 items-center gap-2 px-3">
         <span class="sb-label flex min-w-0 flex-1 items-center gap-2.5 whitespace-nowrap pl-2 text-xl font-display font-extrabold tracking-tight text-sidebar-fg">
-          <img src="/favicon.svg" alt="" class="size-8 shrink-0 rounded-lg" /> <span class="truncate">Polyglot Monster</span>
+          <BrandMark class="size-8" /> <span class="truncate">Polyglot Monster</span>
         </span>
         <SidebarTip :text="collapsed ? t('web.nav.expandMenu') : t('web.nav.collapseMenu')" :collapsed="collapsed">
           <button
@@ -40,7 +40,7 @@
     <!-- Fixed, with the page padded under it, not sticky: iOS left a sticky header stranded mid-screen once the
          page scrolled back under it (seen on the word page), while the fixed dock stayed put. -->
     <header class="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 top-bar px-3 text-sidebar-fg md:hidden">
-      <span class="flex items-center gap-2 pl-1 text-xl font-display font-extrabold tracking-tight"><img src="/favicon.svg" alt="" class="size-7 rounded-lg" /> Polyglot Monster</span>
+      <span class="flex items-center gap-2 pl-1 text-xl font-display font-extrabold tracking-tight"><BrandMark class="size-7" /> Polyglot Monster</span>
       <!-- On the right, as in DeepL: the logo leads, the menu waits under the right thumb. -->
       <button
         v-if="!onboarding"
@@ -170,7 +170,8 @@ import {
   registerServiceWorker,
   updateReady,
 } from "../lib/pwa-runtime";
-import { restoreOwnMonster } from "../lib/own-monster";
+import { ownMonster, restoreOwnMonster } from "../lib/own-monster";
+import { showTabIcon } from "../lib/monster-icon";
 import { toast } from "../lib/toast";
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName } from "../lib/types";
@@ -178,6 +179,7 @@ import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
 import AccessEndingNotice from "./AccessEndingNotice.vue";
+import BrandMark from "./BrandMark.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
@@ -339,6 +341,7 @@ function onPopState(): void {
 // Before the first render replaces the static fallback, which may already hold typed text.
 captureEarlyInput();
 restoreOwnMonster();
+watch(ownMonster, showTabIcon, { immediate: true });
 const ready = ref(false);
 const drawerOpen = ref(false);
 useTouchScrollLock(drawerOpen);

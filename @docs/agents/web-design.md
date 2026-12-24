@@ -311,6 +311,8 @@ drawing. It is glad with the learner or thinks; it is never sad, ill or angry wi
 Another person is shown by `PersonRow`: their monster, nickname and the actions.
 `/monster/` is where it is built. A monster in the static page carries `data-prerendered` (`lib/prerendered.ts`), so the
 app's one never flashes before the learner's.
+The logo beside the app's name (`BrandMark`) and the browser tab's icon (`showTabIcon`) are the learner's monster too, on the
+logo's navy tile. Signed-out pages and the installed app's icon keep the app's own.
 
 ## Kids mode (`KidsView`, `KidsStage`)
 

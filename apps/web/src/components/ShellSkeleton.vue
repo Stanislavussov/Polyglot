@@ -3,7 +3,7 @@
     <p class="sr-only" role="status">{{ label }}</p>
 
     <aside class="app-sidebar hidden shrink-0 flex-col overflow-hidden bg-sidebar md:flex md:h-screen" aria-hidden="true">
-      <div class="flex h-16 items-center gap-2.5 whitespace-nowrap px-5 font-display text-xl font-extrabold tracking-tight text-sidebar-fg"><img src="/favicon.svg" alt="" class="size-8 rounded-lg" /> Polyglot Monster</div>
+      <div class="flex h-16 items-center gap-2.5 whitespace-nowrap px-5 font-display text-xl font-extrabold tracking-tight text-sidebar-fg"><BrandMark class="size-8" /> Polyglot Monster</div>
       <div class="space-y-1 px-3 py-4">
         <div v-for="width in navWidths" :key="width" class="flex h-12 items-center gap-3 px-3">
           <div class="skeleton-dark size-5 rounded-md" />
@@ -20,7 +20,7 @@
     </aside>
 
     <header class="flex h-14 items-center gap-3 bg-canvas px-3 text-sidebar-fg md:hidden" aria-hidden="true">
-      <span class="flex items-center gap-2 pl-1 font-display text-xl font-extrabold tracking-tight"><img src="/favicon.svg" alt="" class="size-7 rounded-lg" /> Polyglot Monster</span>
+      <span class="flex items-center gap-2 pl-1 font-display text-xl font-extrabold tracking-tight"><BrandMark class="size-7" /> Polyglot Monster</span>
       <div class="ml-auto grid size-11 place-items-center"><div class="skeleton-dark h-4 w-6 rounded" /></div>
     </header>
 
@@ -84,6 +84,7 @@
 <script setup lang="ts">
 import { ArrowUp, Mic } from "lucide-vue-next";
 import { onMounted } from "vue";
+import BrandMark from "./BrandMark.vue";
 import MonsterMark from "./MonsterMark.vue";
 import { EARLY_INPUT_ID, earlyFocused, earlyText, rememberedTitle } from "../lib/early-input";
 import MonsterLoader from "./MonsterLoader.vue";
