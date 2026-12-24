@@ -80,7 +80,7 @@ import PaidFeatureName from "./PaidFeatureName.vue";
 const props = defineProps<{ feature: PaidFeatureId | null }>();
 const emit = defineEmits<{ close: [] }>();
 
-const COLUMN = "w-16 px-0.5 max-[359px]:w-11 max-[359px]:px-0 text-center sm:w-24";
+const COLUMN = "w-[3.25rem] px-0.5 max-[359px]:w-11 max-[359px]:px-0 text-center sm:w-24";
 const CELL = "py-1 align-middle";
 
 // Kept after closing: the sheet must not empty while it slides away.
