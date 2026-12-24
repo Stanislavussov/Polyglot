@@ -18,8 +18,8 @@ import {
 import { type Component, computed, ref } from "vue";
 import { ApiError } from "./api";
 import { t } from "./i18n";
-import { me } from "./me-store";
-import type { PlanOffer } from "./types";
+import { me, refreshMe } from "./me-store";
+import type { PlanInfo, PlanOffer } from "./types";
 
 // What decides how a paid button behaves, so that no component does:
 // - which plan includes which feature is data, edited in the admin panel (`plan_feature_access`; Free is a plan like the
@@ -113,6 +113,24 @@ export function featureAccess(id: PaidFeatureId): FeatureState {
   return me.value?.access?.[id] ?? "ok";
 }
 
+/**
+ * A card keeps the lock it was made with, and the translation history keeps the card for weeks: once the plan or the role
+ * has opened the feature, that lock is out of date.
+ */
+export function currentState(id: PaidFeatureId, kept: FeatureState): FeatureState {
+  return kept === "locked" && me.value?.access?.[id] === "ok" ? "ok" : kept;
+}
+
+/**
+ * True when a feature pressed as locked is in fact open: bought in the bot, or by a code, while this page stood open. Every
+ * lock on the page follows. The page used to reload here instead, which took the card away and looked like a freeze.
+ */
+export async function openedMeanwhile(id: PlanRowId, plan: PlanInfo): Promise<boolean> {
+  if (isCounted(id) || !plan.current.features.includes(id)) return false;
+  await refreshMe();
+  return me.value?.access?.[id] === "ok";
+}
+
 /** For lists of many entries (menus, tiles): the feature to buy before this entry opens, or null when it opens. */
 export function needsPlan(id: PaidFeatureId | undefined): PaidFeatureId | null {
   return id && FEATURE_GATES[featureAccess(id)].opensPlans ? id : null;
@@ -120,7 +138,7 @@ export function needsPlan(id: PaidFeatureId | undefined): PaidFeatureId | null {
 
 /** For a component that is one paid feature: it draws `gate`, and every press goes through `press`. */
 export function usePaidFeature(id: PaidFeatureId, access: () => FeatureState, onLocked: (id: PaidFeatureId) => void) {
-  const gate = computed(() => FEATURE_GATES[access()]);
+  const gate = computed(() => FEATURE_GATES[currentState(id, access())]);
   return {
     gate,
     nameOf: (action: string) => (gate.value.gem ? `${action}. ${t("web.explore.locked")}` : action),
