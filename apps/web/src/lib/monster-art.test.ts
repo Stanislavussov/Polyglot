@@ -16,13 +16,12 @@ describe("a drawn monster", () => {
     }
   });
 
-  it("has no broken numbers in any face, whichever eyes the glasses, brows and piercings follow", () => {
+  it("has no broken numbers in any face, whichever eyes the glasses and brows follow", () => {
     for (const face of FACES)
       for (const eyes of MONSTER_PARTS.eyes)
         for (const glasses of MONSTER_PARTS.glasses)
           for (const brows of MONSTER_PARTS.brows)
-            for (const piercing of MONSTER_PARTS.piercing)
-              expect(drawMonster({ ...DEFAULT_MONSTER, eyes, glasses, brows, piercing }, face)).not.toMatch(BROKEN);
+            expect(drawMonster({ ...DEFAULT_MONSTER, eyes, glasses, brows }, face)).not.toMatch(BROKEN);
   });
 
   it("keeps the parts the wait animations move", () => {

@@ -3,8 +3,10 @@
     <!-- The page needs no visible title: the greeting and the box say what it is for. -->
     <h1 class="sr-only">{{ t("web.translate.title") }}</h1>
     <!-- One frame for all three modes: the action row, the greeting and then the box, so the box stays exactly where it
-         was when the mode changes. Only the row's button differs: history (phones), a new mentor topic, or none. -->
+         was when the mode changes. Only the row's button differs: history (phones), a new mentor topic, or none.
+         The word of the day takes the row's free side. -->
     <div class="flex min-h-11 items-center justify-end gap-2">
+      <WordOfDay v-show="mode === 'translate'" />
       <button
         v-if="mode === 'translate' && phone"
         type="button"
@@ -406,6 +408,7 @@ import MentorChat from "./MentorChat.vue";
 import GrammarCheck from "./GrammarCheck.vue";
 import MentorNewTopic from "./MentorNewTopic.vue";
 import ModeMenu from "./ModeMenu.vue";
+import WordOfDay from "./WordOfDay.vue";
 import PhotoWords from "./PhotoWords.vue";
 import type { ComposerMode } from "../lib/composer-modes";
 import { sharedText } from "../lib/pwa";

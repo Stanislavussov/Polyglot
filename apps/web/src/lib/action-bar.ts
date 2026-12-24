@@ -16,3 +16,15 @@ export interface BarAction {
 
 export const MENU = "menu z-50 min-w-52 p-1";
 export const MENU_ITEM = "menu-item";
+
+// `.btn-icon` (36px) and the row's `gap-2`.
+const ICON_BUTTON = 36;
+const GAP = 8;
+
+/** What an icon row shows in `width` pixels; the rest goes under a "⋯" that takes one place itself. */
+export function splitByRoom(actions: BarAction[], width: number): { shown: BarAction[]; folded: BarAction[] } {
+  const places = Math.floor((width + GAP) / (ICON_BUTTON + GAP));
+  if (actions.length <= places) return { shown: actions, folded: [] };
+  const count = Math.max(0, places - 1);
+  return { shown: actions.slice(0, count), folded: actions.slice(count) };
+}

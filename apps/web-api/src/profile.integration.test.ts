@@ -46,6 +46,12 @@ describe("a learner's monster and nickname", () => {
     expect(await learner.profile()).toEqual({ nickname: learner.name, monster: PEAR });
   });
 
+  it("still saves from a tab opened before a part was dropped, without that part", async () => {
+    const learner = await signIn(await createWebHarness());
+    expect((await learner.save(learner.name, { ...PEAR, piercing: "nose" })).status).toBe(200);
+    expect(await learner.profile()).toEqual({ nickname: learner.name, monster: PEAR });
+  });
+
   it("gives one name to one person, whatever the case, and frees it when they rename", async () => {
     const web = await createWebHarness();
     const [first, second] = [await signIn(web), await signIn(web)];

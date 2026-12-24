@@ -23,8 +23,8 @@ import type { AudioAccess } from "../lib/types";
 // `small` sits inside a line of text (a translation row): the same 36px button as every card button, its margin
 // trimmed so the line does not grow.
 // `pickItemId` speaks a word picker item that is not in the dictionary yet; `saveToken` a translation not saved yet;
-// `starterId` a ready-made word of the word game.
-const props = defineProps<{ entryId?: number; pickItemId?: number; saveToken?: string; starterId?: string; lang: string; text: string; access: AudioAccess; small?: boolean }>();
+// `starterId` a ready-made word of the word game; `dayWordId` the word of the day.
+const props = defineProps<{ entryId?: number; pickItemId?: number; saveToken?: string; starterId?: string; dayWordId?: number; lang: string; text: string; access: AudioAccess; small?: boolean }>();
 const ICON = "size-4";
 /** A message key for the card to show; the button itself has no room for text. */
 const emit = defineEmits<{ notice: [key: string] }>();
@@ -38,21 +38,24 @@ async function audioUrl(): Promise<string> {
   const pick = props.pickItemId;
   const token = props.saveToken;
   const starter = props.starterId;
-  const key = starter !== undefined ? `starter:${starter}:${props.lang}` : pick !== undefined ? `pick:${pick}` : token !== undefined ? `token:${token}:${props.lang}` : `${props.entryId}:${props.lang}`;
+  const dayWord = props.dayWordId;
+  const key = dayWord !== undefined ? `day:${dayWord}:${props.lang}` : starter !== undefined ? `starter:${starter}:${props.lang}` : pick !== undefined ? `pick:${pick}` : token !== undefined ? `token:${token}:${props.lang}` : `${props.entryId}:${props.lang}`;
   const known = urls.get(key);
   if (known) return known;
   const entry = props.entryId;
   const audio =
-    starter !== undefined
-      ? api.starterAudio(starter, props.lang)
-      : pick !== undefined
-        ? api.pickAudio(pick)
-        : entry !== undefined
-          ? api.audio(entry, props.lang)
-          : token !== undefined
-            ? api.translateAudio(token, props.lang)
-            : null;
-  if (!audio) throw new Error("SpeakButton needs entryId, pickItemId, saveToken or starterId");
+    dayWord !== undefined
+      ? api.wordOfDayAudio(dayWord, props.lang)
+      : starter !== undefined
+        ? api.starterAudio(starter, props.lang)
+        : pick !== undefined
+          ? api.pickAudio(pick)
+          : entry !== undefined
+            ? api.audio(entry, props.lang)
+            : token !== undefined
+              ? api.translateAudio(token, props.lang)
+              : null;
+  if (!audio) throw new Error("SpeakButton needs entryId, pickItemId, saveToken, starterId or dayWordId");
   const url = URL.createObjectURL(await audio);
   urls.set(key, url);
   return url;

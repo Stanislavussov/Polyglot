@@ -236,11 +236,13 @@ The translate card ends with a quiet "Customize" text button that opens the card
 same `TemplateChoices` as in Settings). A part turned off leaves the card at once; one the card was made without needs
 a new translation, and the sheet says so before offering it.
 
-## Row actions (`ActionMenu`)
+## Row actions (`ActionRow`, `ActionMenu`)
 
-A row in a list shows one button ("Open", tonal, bottom-right under a right-handed thumb) and a "⋯" beside it:
-`ActionMenu`, fed a `BarAction[]` in priority order, the destructive action last. A toast confirms what gives no
-other sign (Copy).
+A word in the dictionary list shows its actions in one line (owner, 2026-12-24: not behind a "⋯" while they fit):
+`ActionRow` draws a `BarAction[]` as `.btn-icon`s on the left, "Open" (`.btn-card`) stands bottom-right under a
+right-handed thumb. Remove comes first, the furthest from Open. An action with `children` opens a menu. The line
+never wraps: what does not fit its measured width folds under a "⋯" at its end, the rarest first. Where there is no room for icons (a person's row), `ActionMenu` folds the same `BarAction[]` under
+a "⋯", the destructive action last. A toast confirms what gives no other sign (Copy).
 
 ## Settings list (`SettingsRow`)
 
@@ -260,6 +262,10 @@ The translate page's box has three modes (translate, mentor, check — `ModeMenu
 frame in `TranslateView`: an action row (`min-h-11`: history on phones, "New topic" for the mentor),
 then on desktop the greeting while the mode is empty, then the box. So the box never moves when the
 mode changes; the visual audit checks this.
+
+The row above the box holds the word of the day on its left (`WordOfDay`, translate mode only): one quiet line in a height that
+is always held, so it can arrive late. A tap opens a `BottomSheet` with the word, its
+translations, meaning, an example and Save.
 
 ## Words from a photo (`PhotoWords`)
 
@@ -312,7 +318,8 @@ Everywhere the app shows its monster it shows the learner's own one, if they bui
 (inside a scene) or `MonsterFigure` (standing still), never with a copy of its shapes. A mood is the `face` prop, not a new
 drawing. It is glad with the learner or thinks; it is never sad, ill or angry with them. `monster-*` colours belong to it alone.
 Another person is shown by `PersonRow`: their monster, nickname and the actions.
-`/monster/` is where it is built. A monster in the static page carries `data-prerendered` (`lib/prerendered.ts`), so the
+`/monster/` is where it is built. One floating Save bar serves the monster and the nickname together, with a small live monster on phones.
+No piercings or anything else a parent would mind: children build monsters too. A monster in the static page carries `data-prerendered` (`lib/prerendered.ts`), so the
 app's one never flashes before the learner's.
 The logo beside the app's name (`BrandMark`) and the browser tab's icon (`showTabIcon`) are the learner's monster too, on the
 logo's navy tile. Signed-out pages and the installed app's icon keep the app's own.

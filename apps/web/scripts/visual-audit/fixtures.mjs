@@ -7,7 +7,7 @@
 import { createFeedSession } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
 
-const BUILT_MONSTER = { body: "pear", ears: "bunny", color: "violet", eyes: "uneven", brows: "raised", nose: "dog", mouth: "fang", mark: "freckles", hair: "mohawk", hairColor: "mint", glasses: "round", earrings: "drops", piercing: "none" };
+const BUILT_MONSTER = { body: "pear", ears: "bunny", color: "violet", eyes: "uneven", brows: "raised", nose: "dog", mouth: "fang", mark: "freckles", hair: "mohawk", hairColor: "mint", glasses: "round", earrings: "drops" };
 
 export function fixtures(long, ui = "en") {
   const W = long
@@ -301,6 +301,9 @@ export function fixtures(long, ui = "en") {
         audio: { langs: ["de"], access: "ok" },
       },
       dueCount: long ? 4321 : 5,
+    },
+    "GET /word-of-day": {
+      word: { id: 1, lang: long ? "kk" : "de", text: long ? "дәлелсіз айыптаудан қорғалған" : "der Regenbogen", translations: [{ lang: "ru", text: long ? W.tr : "радуга" }, { lang: "en", text: long ? W.tr2 : "rainbow" }], meaning: long ? W.sentence : "разноцветная дуга на небе после дождя", example: { target: long ? W.sentence : "Nach dem Regen sahen wir einen Regenbogen.", native: long ? W.sentence : "После дождя мы увидели радугу." }, entryId: null, audio: "ok" },
     },
     "POST /games/snake": {
       audio: "ok",

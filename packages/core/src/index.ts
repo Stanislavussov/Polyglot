@@ -556,6 +556,8 @@ export {
 } from "./modules/vocabulary/translation-order.js";
 export { type LangResolver, toTranslateOutput, toVocabularyInput } from "./modules/vocabulary/vocabulary-mapper.js";
 export * from "./modules/word-feed/index.js";
+export { dailyWordRows } from "./modules/word-of-day/daily-words.js";
+export { findWordOfDay, saveWordOfDay, type WordOfDay, wordOfDay } from "./modules/word-of-day/word-of-day.js";
 export { localizePackWords, WORD_PACK_MIN_LEVEL } from "./modules/word-packs/localize.service.js";
 export type { LocalizedPackWord, PackLocalizationResult, PackSourceWord } from "./modules/word-packs/types.js";
 export type {
@@ -583,6 +585,7 @@ export {
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";
 export type * from "./ports/lookup-history.repository.js";
+export type { DailyWord, DailyWordRow, WordOfDayRepository } from "./ports/word-of-day.repository.js";
 export type { AnswerDetails, AnsweredWord, WordReviewRepository } from "./ports/word-review.repository.js";
 export {
   type AICircuitEvent,
