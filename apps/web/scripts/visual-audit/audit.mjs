@@ -514,6 +514,32 @@ async function shareWalk(page, shot) {
   return states;
 }
 
+const inspect = async (page) => ({ ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) });
+
+/** The phrases found in an article: each is a word card. */
+async function articleWalk(page, shot) {
+  await page.locator("section section li button").first().click();
+  await page.locator("section[aria-live] li.card").first().waitFor();
+  await page.waitForTimeout(400);
+  await shot("phrases");
+  return { phrases: await inspect(page) };
+}
+
+/** A creator's videos, Back to the list, then an opened video with its phrases. */
+async function videoWalk(page, shot) {
+  await page.locator("li button.state-layer").first().click();
+  await page.locator("section[aria-live] li.card").first().waitFor();
+  await page.waitForTimeout(400);
+  const found = await inspect(page);
+  await shot("found");
+  await page.goBack();
+  await page.locator("li.card .btn-primary").first().click();
+  await page.locator("section[aria-live] li.card").first().waitFor();
+  await page.waitForTimeout(400);
+  await shot("phrases");
+  return { found, phrases: await inspect(page) };
+}
+
 /** The same answers for a learner whose plan has none of the paid features. */
 async function lockPaidFeatures(context) {
   await context.route("**/api/**", async (route) => {
@@ -699,6 +725,9 @@ async function audit() {
       const context = await browser.newContext({ viewport: { width, height }, isMobile: phone, hasTouch: phone, colorScheme: theme, serviceWorkers: "block" });
       await context.addInitScript(watchShifts);
       await context.addInitScript(watchJumps);
+      // Pictures from YouTube, drawn here so a run needs no network.
+      const picture = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#7a8"/><circle cx="240" cy="180" r="90" fill="#fc6"/></svg>';
+      await context.route(/ytimg\.com|ggpht\.com/, (route) => route.fulfill({ contentType: "image/svg+xml", body: picture }));
       if (name === "kids") await context.addInitScript(instantSpeech);
       if (name === "share") await context.addInitScript(withShareSheet);
       if (name === "locked") await lockPaidFeatures(context);
@@ -740,7 +769,16 @@ async function audit() {
           entry.run = await runWalk(page, shot);
           entry.contrast.push(...entry.run.contrast);
         }
-        const walk = { share: shareWalk, locked: lockedWalk, planlink: planLinkWalk, settings: levelsWalk, welcome: welcomeWalk }[name];
+        const walks = {
+          share: shareWalk,
+          locked: lockedWalk,
+          planlink: planLinkWalk,
+          videos: videoWalk,
+          articles: articleWalk,
+          settings: levelsWalk,
+          welcome: welcomeWalk,
+        };
+        const walk = walks[name];
         if (walk) {
           entry.walk = await walk(page, shot);
           entry.contrast.push(...Object.values(entry.walk).flatMap((state) => state.contrast));

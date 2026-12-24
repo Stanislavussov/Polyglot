@@ -11,6 +11,7 @@ export interface CreateVideoProcessInput {
   videoId: string;
   videoUrl: string;
   title?: string;
+  channel?: string;
   durationSeconds?: number;
   language: string;
   transcriptType?: string;
@@ -45,6 +46,7 @@ export const videoVocabularyRepository = {
         videoId: input.videoId,
         videoUrl: input.videoUrl,
         title: input.title,
+        channel: input.channel,
         durationSeconds: input.durationSeconds,
         language: input.language,
         transcriptType: input.transcriptType,

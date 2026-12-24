@@ -1097,6 +1097,7 @@
   "web.learn.videos.noPhrases": "Aucune expression extraite de cette vidéo.",
   "web.learn.videos.saveAll": "Tout enregistrer",
   "web.learn.videos.duration": "Durée",
+  "web.learn.videos.views": "{count} vues",
   "web.learn.videos.remaining": "Restant",
   "web.learn.videos.page": "Page {page} sur {total}",
   "web.learn.videos.onlyYouTube": "Seul YouTube est pris en charge pour l'instant.",

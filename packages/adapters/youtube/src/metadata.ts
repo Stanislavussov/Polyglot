@@ -29,6 +29,7 @@ export async function fetchMetadata(videoId: string): Promise<VideoMetadata> {
   return {
     videoId,
     title: data.title,
+    channel: data.author_name,
     durationSeconds: 0, // oEmbed doesn't provide duration
   };
 }

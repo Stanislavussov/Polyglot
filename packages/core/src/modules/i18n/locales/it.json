@@ -1097,6 +1097,7 @@
   "web.learn.videos.noPhrases": "Nessuna frase estratta da questo video.",
   "web.learn.videos.saveAll": "Salva tutto",
   "web.learn.videos.duration": "Durata",
+  "web.learn.videos.views": "{count} visualizzazioni",
   "web.learn.videos.remaining": "Rimanenti",
   "web.learn.videos.page": "Pagina {page} di {total}",
   "web.learn.videos.onlyYouTube": "Per ora è supportato solo YouTube.",

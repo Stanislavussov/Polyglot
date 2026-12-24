@@ -142,7 +142,7 @@ export function fixtures(long, ui = "en") {
     rewardDays: 7,
     milestone: { target: 100, remaining: 37 },
   };
-  const video = { id: 1, title: long ? W.sentence : "Morning routine", url: W.url, durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
+  const video = { id: 1, videoId: "dQw4w9WgXcQ", channel: long ? "Easy Languages Channel Official" : "Easy German", title: long ? W.sentence : "Morning routine", url: W.url, durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
   const article = { id: 1, title: long ? W.sentence : "Short news", url: W.url, siteName: long ? "Frankfurter Allgemeine Zeitung Online Edition" : "FAZ", language: "de", wordCount: 1234, truncated: long, status: "completed", createdAt: "2026-12-01T10:00:00Z" };
   const phrase = (i) => ({ id: i, phrase: i % 2 ? W.word : "gut", nativeTranslation: W.tr, emoji: "🙂", type: "noun", level: "B2", context: W.sentence, timestampSeconds: 61 * i, saved: i === 2 });
 
@@ -378,13 +378,14 @@ export function fixtures(long, ui = "en") {
       items: [1, 2, 3].map((i) => ({ id: i, word: i % 2 ? W.word : "Zug", nativeTranslation: W.tr, emoji: "🚆", type: "noun", level: "A2", exampleTarget: W.sentence, exampleNative: W.tr, note: long ? W.sentence : null, saved: i === 2, entryId: i === 2 ? 5 : null })),
     },
     "GET /videos": {
-      videos: [video, { ...video, id: 2, status: "processing", title: null }],
+      videos: [video, { ...video, id: 2, status: "processing", title: null, channel: null }],
       page: 1,
       totalPages: 2,
-      suggestions: [{ lang: "de", index: 0, title: long ? W.sentence : "Easy German", channel: long ? "Easy Languages Channel Official" : "Easy German", flag: "🇩🇪" }],
+      suggestions: [{ lang: "de", index: 0, title: long ? W.sentence : "Easy German", channel: long ? "Easy Languages Channel Official" : "Easy German", videoId: "dQw4w9WgXcQ", flag: "🇩🇪" }],
       creators: [{ lang: "de", groups: [{ group: "talk", creators: [{ id: "a", name: long ? "Very Long Creator Name Channel" : "Easy German" }] }] }],
     },
-    "GET /videos/1": { video, page: 1, totalPages: 3, phrases: [1, 2, 3].map(phrase) },
+    "GET /videos/search": { videos: [1, 2].map((i) => ({ videoId: `dQw4w9WgXc${i}`, title: video.title, channel: video.channel, durationSeconds: 3723, views: i === 1 ? 1234567 : null, channelAvatarUrl: "https://yt3.ggpht.com/audit", url: W.url })) },
+    "GET /videos/1": { video, page: 1, totalPages: 3, totalPhrases: 23, phrases: [1, 2, 3].map(phrase) },
     "GET /articles": { articles: [article, { ...article, id: 2, status: "failed" }], page: 1, totalPages: 1 },
     "GET /articles/1": { article, page: 1, totalPages: 1, phrases: [1, 2, 3].map(phrase) },
     "POST /expressions": { expression: { expression: long ? W.sentence : "Daumen drücken", translation: W.tr, meaning: W.sentence, sourceKind: "idiom", sourceTitle: null, example: W.sentence, lang: "de" } },

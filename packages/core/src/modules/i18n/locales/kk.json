@@ -1097,6 +1097,7 @@
   "web.learn.videos.noPhrases": "Бұл видеодан тіркестер шығарылмады.",
   "web.learn.videos.saveAll": "Барлығын сақтау",
   "web.learn.videos.duration": "Ұзақтығы",
+  "web.learn.videos.views": "Қаралым: {count}",
   "web.learn.videos.remaining": "Қалғаны",
   "web.learn.videos.page": "{total} ішінен {page}-бет",
   "web.learn.videos.onlyYouTube": "Әзірге тек YouTube қолдау табады.",
