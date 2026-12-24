@@ -10,11 +10,13 @@
  * 3. The mentor's answer joins the thread; a failure leaves the thread as it was and says why, the same everywhere.
  * 4. A locked feature the card already knows about is said without a request.
  * 5. Another card starts clean: no thread, no answer, no notice from the previous one.
- * 6. Nothing is sent while a request is on its way.
+ * 6. A saved word, or a card the server signed, can go to a friend; a card it cannot vouch for has no such action.
+ * 7. Nothing is sent while a request is on its way.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref } from "vue";
 import { ApiError } from "./api";
+import { wordToShare } from "./share-word";
 import type { TranslateResult } from "./types";
 import type { ExploreEntry } from "./use-word-explore";
 
@@ -69,9 +71,15 @@ describe("actions", () => {
     expect(explore.actions.value.map((action) => action.key)).toEqual(["clarify", "mentor", "etymology"]);
   });
 
-  it("offers the mentor and the etymology on a saved word, without clarify", () => {
+  it("offers the mentor, the etymology and sending to a friend on a saved word, without clarify", () => {
     const explore = useWordExplore(() => ({ kind: "entry", entry }));
-    expect(explore.actions.value.map((action) => action.key)).toEqual(["mentor", "etymology"]);
+    expect(explore.actions.value.map((action) => action.key)).toEqual(["mentor", "etymology", "share"]);
+  });
+
+  it("sends an unsaved card to a friend by its signed token, never by its text", () => {
+    const explore = useWordExplore(() => ({ kind: "card", card: card({ saveToken: "signed" }) }));
+    explore.actions.value.find((action) => action.key === "share")?.onSelect?.();
+    expect(wordToShare.value).toEqual({ text: "casa", word: { saveToken: "signed" } });
   });
 
   it("leaves the etymology out when the word has none to tell", () => {

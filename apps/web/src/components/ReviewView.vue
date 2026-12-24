@@ -2,6 +2,10 @@
   <!-- One card to read: a little narrower than the page, so its lines stay easy to follow on a wide screen. -->
   <section class="max-w-4xl">
     <h1 class="page-title">{{ t("web.review.title") }}</h1>
+    <!-- Kept from the start when one dictionary was asked for, so the card below does not move. -->
+    <p v-if="dictionaryId" class="mt-1 min-h-7 break-words text-xl text-ink-muted">
+      <template v-if="state?.dictionary">{{ state.dictionary.icon ? `${state.dictionary.icon} ` : "" }}{{ state.dictionary.name }}</template>
+    </p>
 
     <!-- Only good news interrupts the deck; the visit's tally waits for the end of the round. -->
     <div role="status">
@@ -33,7 +37,7 @@
       <p v-if="session.cards > 0" class="text-base text-ink-muted">{{ t("web.review.session", session) }}</p>
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-primary" :disabled="busy" @click="anotherRound">{{ t("web.review.doneMore") }}</button>
-        <a class="btn-secondary" href="/dictionary/">{{ t("web.review.doneDictionary") }}</a>
+        <a class="btn-secondary" :href="dictionaryId ? `/dictionary/?dict=${dictionaryId}` : '/dictionary/'">{{ t("web.review.doneDictionary") }}</a>
       </div>
     </div>
 
@@ -41,9 +45,10 @@
       <header class="space-y-3">
         <p v-if="picked" class="text-sm font-semibold uppercase tracking-wide text-primary">{{ t("web.review.picked") }}</p>
         <p v-else-if="card.ahead" class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.review.ahead") }}</p>
-        <!-- Sound sits by the language, on every card: you want to hear the word while reading it. -->
+        <!-- Sound sits by the language, on every card: you want to hear the word while reading it.
+             The card's buttons share this row, so the word below has the full width. -->
         <div class="flex items-center gap-2">
-          <LangBadge :code="card.detail.sourceLang" />
+          <LangBadge yielding :code="card.detail.sourceLang" />
           <SpeakButton
             v-if="speaks(card.detail.sourceLang)"
             :entry-id="card.entryId"
@@ -52,49 +57,49 @@
             :access="card.audio.access"
             @notice="showNotice"
           />
-        </div>
-        <div class="flex items-start gap-2">
-          <WordHeadline class="flex-1" as="h2" size="xl" :text="card.front.headword" :emoji="card.detail.emoji" />
-          <WordExploreMenu :explore="explore" />
-          <PopoverRoot :open="frontOpen" @update:open="setFrontPanel">
-            <PopoverTrigger class="btn-icon" :aria-label="t('web.review.frontSettings')" :title="t('web.review.frontSettings')">
-              <Settings2 class="size-4" aria-hidden="true" />
-            </PopoverTrigger>
-            <PopoverPortal>
-              <!-- A floating panel, not an inline block: opening it must not push the card down. -->
-              <PopoverContent
-                align="end"
-                :side-offset="8"
-                :collision-padding="16"
-                class="z-30 w-80 max-w-[calc(100vw-2rem)] menu p-2 [overflow-wrap:normal]"
-              >
-                <p class="px-3 pb-2 pt-2 text-sm font-semibold text-ink-muted">{{ t("web.review.frontSettings") }}</p>
-                <p v-if="!frontFields" class="px-3 py-2 text-sm text-ink-muted">{{ t("web.common.loading") }}</p>
-                <label
-                  v-for="field in frontFieldKeys"
-                  v-else
-                  :key="field"
-                  :class="[
-                    'flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base',
-                    frontHas(field) ? 'cursor-pointer [@media(hover:hover)]:hover:bg-surface-muted' : 'cursor-not-allowed opacity-50',
-                  ]"
+          <div class="ml-auto flex shrink-0 items-center gap-2">
+            <WordExploreMenu :explore="explore" />
+            <PopoverRoot :open="frontOpen" @update:open="setFrontPanel">
+              <PopoverTrigger class="btn-icon" :aria-label="t('web.review.frontSettings')" :title="t('web.review.frontSettings')">
+                <Settings2 class="size-4" aria-hidden="true" />
+              </PopoverTrigger>
+              <PopoverPortal>
+                <!-- A floating panel, not an inline block: opening it must not push the card down. -->
+                <PopoverContent
+                  align="end"
+                  :side-offset="8"
+                  :collision-padding="16"
+                  class="z-30 w-80 max-w-[calc(100vw-2rem)] menu p-2 [overflow-wrap:normal]"
                 >
-                  <input
-                    type="checkbox"
-                    class="size-5 shrink-0"
-                    :checked="frontFields[field] && frontHas(field)"
-                    :disabled="!frontHas(field)"
-                    @change="setFrontField(field, ($event.target as HTMLInputElement).checked)"
-                  />
-                  <span class="flex min-w-0 flex-1 flex-col">
-                    {{ t(`web.review.front.${field}`) }}
-                    <span v-if="!frontHas(field)" class="text-sm text-ink-muted">{{ t("web.review.front.missing") }}</span>
-                  </span>
-                </label>
-              </PopoverContent>
-            </PopoverPortal>
-          </PopoverRoot>
+                  <p class="px-3 pb-2 pt-2 text-sm font-semibold text-ink-muted">{{ t("web.review.frontSettings") }}</p>
+                  <p v-if="!frontFields" class="px-3 py-2 text-sm text-ink-muted">{{ t("web.common.loading") }}</p>
+                  <label
+                    v-for="field in frontFieldKeys"
+                    v-else
+                    :key="field"
+                    :class="[
+                      'flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base',
+                      frontHas(field) ? 'cursor-pointer [@media(hover:hover)]:hover:bg-surface-muted' : 'cursor-not-allowed opacity-50',
+                    ]"
+                  >
+                    <input
+                      type="checkbox"
+                      class="size-5 shrink-0"
+                      :checked="frontFields[field] && frontHas(field)"
+                      :disabled="!frontHas(field)"
+                      @change="setFrontField(field, ($event.target as HTMLInputElement).checked)"
+                    />
+                    <span class="flex min-w-0 flex-1 flex-col">
+                      {{ t(`web.review.front.${field}`) }}
+                      <span v-if="!frontHas(field)" class="text-sm text-ink-muted">{{ t("web.review.front.missing") }}</span>
+                    </span>
+                  </label>
+                </PopoverContent>
+              </PopoverPortal>
+            </PopoverRoot>
+          </div>
         </div>
+        <WordHeadline as="h2" size="xl" :text="card.front.headword" :emoji="card.detail.emoji" />
         <SynonymList :synonyms="card.front.synonyms" />
         <p v-if="card.front.hint" class="flex items-start gap-2 text-base italic text-ink-muted"><Lightbulb class="mt-1 size-4 shrink-0" aria-hidden="true" />{{ card.front.hint }}</p>
         <p v-if="card.front.example" class="border-l-2 border-line pl-3 text-base font-medium">{{ card.front.example }}</p>
@@ -191,6 +196,8 @@ const ratings = [
   { value: "easy", label: "web.review.easy" },
 ] as const satisfies readonly { value: Rating; label: string }[];
 
+// "Review" on a dictionary's page asks for that dictionary's words only.
+const dictionaryId = Number(new URLSearchParams(window.location.search).get("dict")) || undefined;
 const state = ref<ReviewState | null>(null);
 const card = computed(() => state.value?.card ?? null);
 const split = computed(() =>
@@ -295,14 +302,14 @@ async function rate(rating: Rating): Promise<void> {
   haptic("tap");
   try {
     await show(
-      api.rate(current.entryId, rating, seenWith(current.entryId)).then(
+      api.rate(current.entryId, rating, seenWith(current.entryId), dictionaryId).then(
         (next) => {
           tally(current.front.headword, rating, next.stageUp ?? null);
           return next;
         },
         (error: unknown) => {
           // The word was deleted elsewhere (e.g. in the bot): skip to the next card instead of failing.
-          if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value);
+          if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value, dictionaryId);
           throw error;
         },
       ),
@@ -337,7 +344,7 @@ async function remove(): Promise<void> {
       },
     );
     removed.value = wasRemoved ? { entryId: current.entryId, word: current.front.headword } : null;
-    await show(api.reviewNext(seenWith(current.entryId)));
+    await show(api.reviewNext(seenWith(current.entryId), dictionaryId));
   } catch {
     failed.value = true;
   } finally {
@@ -363,9 +370,9 @@ async function undo(): Promise<void> {
 // "Review this word" from the dictionary opens with that card; a deleted or unreviewable word falls back to the deck.
 function requestedCard(): Promise<ReviewState> {
   const entryId = Number(new URLSearchParams(window.location.search).get("entry"));
-  if (!Number.isInteger(entryId) || entryId <= 0) return api.reviewNext(seen.value);
+  if (!Number.isInteger(entryId) || entryId <= 0) return api.reviewNext(seen.value, dictionaryId);
   return api.reviewCard(entryId).catch((error: unknown) => {
-    if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value);
+    if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value, dictionaryId);
     throw error;
   });
 }
@@ -379,7 +386,7 @@ async function retry(): Promise<void> {
   if (busy.value) return;
   busy.value = true;
   try {
-    await show(state.value ? api.reviewNext(seen.value) : requestedCard());
+    await show(state.value ? api.reviewNext(seen.value, dictionaryId) : requestedCard());
   } finally {
     busy.value = false;
   }
@@ -390,7 +397,7 @@ async function anotherRound(): Promise<void> {
   seen.value = [];
   busy.value = true;
   try {
-    await show(api.reviewNext([]));
+    await show(api.reviewNext([], dictionaryId));
   } finally {
     busy.value = false;
   }

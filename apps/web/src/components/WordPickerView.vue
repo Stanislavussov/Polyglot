@@ -28,10 +28,7 @@
     <p v-else-if="errorKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
 
     <section v-if="set && !busy" class="space-y-4" aria-live="polite">
-      <header class="space-y-2">
-        <h2 class="text-2xl font-semibold">{{ set.run.emoji }} {{ set.run.title }}</h2>
-        <LangBadge :code="set.run.lang.code" :label="set.run.lang.name" />
-      </header>
+      <h2 class="text-2xl font-semibold">{{ set.run.emoji }} {{ set.run.title }}</h2>
       <ul class="space-y-3">
         <li v-for="item in set.items" :key="item.id">
           <PickItemCard
@@ -70,7 +67,6 @@ import type { SaveState } from "../lib/save-button";
 import { settings } from "../lib/settings-store";
 import { toast } from "../lib/toast";
 import AppSelect from "./AppSelect.vue";
-import LangBadge from "./LangBadge.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import PickItemCard from "./PickItemCard.vue";

@@ -1,15 +1,23 @@
 import { loginUrl } from "./return-path";
 import type {
+  AskFriendOutcome,
   CardFrontFields,
   ClarificationOption,
   Dictionary,
   DictionaryFilterState,
+  DictionaryInvitation,
   DictionaryPage,
+  DictionaryPeople,
   DictionarySort,
   EntryDetail,
   ExtensionConnection,
   ExtensionHistoryPage,
+  FriendCard,
+  FriendInList,
+  FriendInviteAnswer,
+  HistoryWord,
   IssueReport,
+  LearnerProfile,
   LoaderPhrases,
   LookupSections,
   Me,
@@ -26,10 +34,12 @@ import type {
   Settings,
   SettingsPatch,
   SettleOutcome,
+  ShareableWord,
   TemplateFields,
   TemplateState,
   TranslateAnswer,
   TranslateResult,
+  WordHistory,
 } from "./types";
 
 interface ErrorBody {
@@ -211,6 +221,26 @@ export const api = {
   devLogin: () => request<Me>("POST", "/auth/dev"),
   loginWithTelegram: (user: TelegramLoginUser) => request<Me>("POST", "/auth/telegram", user),
   logout: () => request<void>("POST", "/auth/logout"),
+  saveProfile: (profile: LearnerProfile) => request<LearnerProfile>("PATCH", "/profile", profile),
+  friends: () => request<{ items: FriendInList[] }>("GET", "/friends"),
+  askFriend: (nickname: string) =>
+    request<{ outcome: AskFriendOutcome; items: FriendInList[] }>("POST", "/friends", { nickname }),
+  answerFriend: (id: number, accept: boolean) =>
+    request<{ items: FriendInList[] }>("POST", `/friends/${id}/answer`, { accept }),
+  removeFriend: (id: number) => request<{ items: FriendInList[] }>("DELETE", `/friends/${id}`),
+  friendCard: (id: number) => request<FriendCard>("GET", `/friends/${id}`),
+  showProgress: (shown: boolean) => request<{ shown: boolean }>("PUT", "/profile/shows-progress", { shown }),
+  friendWords: (id: number, before?: number) =>
+    request<WordHistory>("GET", `/friends/${id}/words${before ? `?before=${before}` : ""}`),
+  sendWord: (id: number, word: ShareableWord) => request<HistoryWord>("POST", `/friends/${id}/words`, word),
+  seenWords: (id: number) => request<{ newWords: number }>("POST", `/friends/${id}/words/seen`),
+  reactToWord: (id: number, wordId: number, reaction: string | null) =>
+    request<void>("PATCH", `/friends/${id}/words/${wordId}`, { reaction }),
+  saveFriendWord: (id: number, wordId: number) =>
+    request<{ entryId: number }>("POST", `/friends/${id}/words/${wordId}/save`),
+  friendInvite: () => request<{ token: string }>("POST", "/friends/invite"),
+  openFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/open", { token }),
+  acceptFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/accept", { token }),
   me: () => request<Me>("GET", "/me"),
   settings: () => request<Settings>("GET", "/settings"),
   updateSettings: (patch: SettingsPatch) => request<Settings>("PATCH", "/settings", patch),
@@ -237,10 +267,18 @@ export const api = {
   setDictionaryIcon: (id: number, icon: string | null) =>
     request<Dictionary>("PATCH", `/dictionaries/${id}/icon`, { icon }),
   renameDictionary: (id: number, name: string) => request<Dictionary>("PATCH", `/dictionaries/${id}`, { name }),
+  dictionaryPeople: (id: number) => request<DictionaryPeople>("GET", `/dictionaries/${id}/people`),
+  inviteToDictionary: (id: number, friendId: number) =>
+    request<DictionaryPeople>("POST", `/dictionaries/${id}/people`, { friendId }),
+  removeFromDictionary: (id: number, personId: number) =>
+    request<DictionaryPeople>("DELETE", `/dictionaries/${id}/people/${personId}`),
+  dictionaryInvitations: () => request<{ items: DictionaryInvitation[] }>("GET", "/dictionary-invitations"),
+  answerDictionaryInvitation: (sharedId: number, accept: boolean) =>
+    request<{ dictionaryId: number | null }>("POST", `/dictionary-invitations/${sharedId}`, { accept }),
   deleteDictionary: (id: number) => request<void>("DELETE", `/dictionaries/${id}`),
   /** Into another dictionary; with `from`, out of that one too (move). */
   placeEntry: (entryId: number, to: number, from?: number) =>
-    request<Dictionary>("POST", `/dictionary/${entryId}/dictionaries`, { to, from }),
+    request<Dictionary & { full: boolean }>("POST", `/dictionary/${entryId}/dictionaries`, { to, from }),
   dictionary: (
     query: { q: string; sort: DictionarySort; page: number; dictionary?: number } & DictionaryFilterState,
   ) => {
@@ -320,9 +358,13 @@ export const api = {
   progress: () => request<Progress>("GET", "/progress"),
   progressGoal: () => request<ProgressGoal>("GET", "/progress/goal"),
   // `seen`: the words this session already showed, so the server neither repeats one nor runs forever.
-  reviewNext: (seen: readonly number[]) =>
-    request<ReviewState>("GET", seen.length > 0 ? `/review/next?seen=${seen.join(",")}` : "/review/next"),
+  reviewNext: (seen: readonly number[], dictionary?: number) => {
+    const params = new URLSearchParams();
+    if (seen.length > 0) params.set("seen", seen.join(","));
+    if (dictionary) params.set("dictionary", String(dictionary));
+    return request<ReviewState>("GET", `/review/next?${params}`);
+  },
   reviewCard: (entryId: number) => request<ReviewState>("GET", `/review/card/${entryId}`),
-  rate: (entryId: number, rating: Rating, seen: readonly number[]) =>
-    request<ReviewState>("POST", `/review/${entryId}`, { rating, seen }),
+  rate: (entryId: number, rating: Rating, seen: readonly number[], dictionary?: number) =>
+    request<ReviewState>("POST", `/review/${entryId}`, { rating, seen, dictionary }),
 };

@@ -41,12 +41,13 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, Copy, FolderInput, FolderPlus, Trash2, Undo2 } from "lucide-vue-next";
+import { BookOpen, Copy, FolderInput, FolderPlus, Send, Trash2, Undo2 } from "lucide-vue-next";
 import { computed } from "vue";
 import type { BarAction } from "../lib/action-bar";
 import { splitNative } from "../lib/card-order";
 import { t } from "../lib/i18n";
 import { settings } from "../lib/settings-store";
+import { shareWord } from "../lib/share-word";
 import type { AudioAccess, Dictionary, DictionaryItem } from "../lib/types";
 import { headlineSizeFor } from "../lib/word-card";
 import ActionMenu from "./ActionMenu.vue";
@@ -86,6 +87,13 @@ const actions = computed<BarAction[]>(() => [
         },
       ]
     : []),
+  {
+    key: "share",
+    label: t("web.friends.share"),
+    icon: Send,
+    hue: "violet",
+    onSelect: () => shareWord(props.item.original, { entryId: props.item.id }),
+  },
   {
     key: "copy",
     label: t("web.dictionary.copy"),

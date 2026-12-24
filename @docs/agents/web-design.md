@@ -16,7 +16,7 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 2. **One thing is the focus.** Each screen and each card has one obvious main element
    (the word, the rating block, the primary button). Everything else is quieter.
 3. **No decoration for its own sake.** No arrows, emoji, or ornaments as UI — in templates and in
-   `web.*` strings alike. Icons come
+   `web.*` strings alike. The one exception is a person's own emoji: a reaction to a friend's word. Icons come
    from `lucide-vue-next`; language flags only through `LangFlag` / `LangBadge`.
 4. **Nothing jumps.** Opening a setting, saving, or reloading a card must not shift the
    layout. Settings open in a popover or sheet, never as an inline block that pushes content.
@@ -108,6 +108,8 @@ moves under the word.
 - No horizontal scroll at any width. Which screens to check: "Every screen and platform" below.
 - Tap targets at least 44px high (`min-h-11`) on phones.
 - Phone sheets open to at most `75dvh` so the close control stays in thumb reach.
+- One width for every page (owner, 2026-12-23): `AppShell` sets it and centres it. A page's own `<section>` never narrows it
+  with `max-w-*`: the page then stands crooked, to the left of the others.
 - Page content aligns left like every other page; do not center one page alone.
 - The review card is one thing to read, so its page stops at `max-w-4xl` (896px), still aligned left.
 
@@ -300,6 +302,15 @@ engine); level and stars are kept on the device. The timer never runs in a hidde
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
+
+## The monster
+
+Everywhere the app shows its monster it shows the learner's own one, if they built it: draw it with `MonsterBody`
+(inside a scene) or `MonsterFigure` (standing still), never with a copy of its shapes. A mood is the `face` prop, not a new
+drawing. It is glad with the learner or thinks; it is never sad, ill or angry with them. `monster-*` colours belong to it alone.
+Another person is shown by `PersonRow`: their monster, nickname and the actions.
+`/monster/` is where it is built. A monster in the static page carries `data-prerendered` (`lib/prerendered.ts`), so the
+app's one never flashes before the learner's.
 
 ## Kids mode (`KidsView`, `KidsStage`)
 

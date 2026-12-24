@@ -610,6 +610,13 @@
       "when": 1798060580285,
       "tag": "0086_mean_longshot",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1798069520620,
+      "tag": "0087_light_justin_hammer",
+      "breakpoints": true
     }
   ]
 }

@@ -47,6 +47,10 @@ const { title } = Astro.props;
         const theme = localStorage.getItem("web.theme");
         if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
       } catch {}
+      // Key mirrors lib/own-monster.ts: the loading page's monster is the app's, so it stays hidden from someone with their own.
+      try {
+        if (localStorage.getItem("web.monster")) document.documentElement.classList.add("own-monster");
+      } catch {}
     </script>
     <!-- iOS Safari ignores user-scalable=no; cancelling its own gesture event is what stops the pinch there. Phones and
          tablets only: a Mac trackpad sends the same event, and zoom stays on computers. -->

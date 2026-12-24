@@ -22,10 +22,10 @@
             <span class="absolute left-1/2 top-0 -translate-x-1/2 rounded-full bg-primary" :class="n === 1 ? 'size-1.5' : 'size-1'" />
           </span>
         </span>
-        <svg viewBox="0 0 64 64" class="float relative size-8 text-primary" fill="currentColor"><MonsterBody /></svg>
+        <svg viewBox="0 0 64 64" class="float relative size-8 overflow-visible text-primary" fill="currentColor"><MonsterBody /></svg>
       </template>
 
-      <svg v-else viewBox="0 0 64 64" class="size-full overflow-visible text-primary" fill="currentColor">
+      <svg v-else viewBox="0 0 64 64" class="size-full overflow-visible text-primary" :style="{ color: ownColor }" fill="currentColor">
         <!-- Runs to the right in a real gait: thigh and shin per leg, half a stride apart; the body sinks as a foot takes
              the weight and lifts in the flight between steps, leaning into the run; its shadow shrinks as it lifts. -->
         <template v-if="mood === 'run'">
@@ -101,10 +101,16 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
+import { monsterColor } from "../lib/monster-art";
 import type { MonsterMood } from "../lib/monster-moods";
+import { ownMonster } from "../lib/own-monster";
 import MonsterBody from "./MonsterBody.vue";
 
 const SIZE = { sm: "-m-2 size-11", md: "size-12", lg: "size-40" } as const;
+
+// The legs are drawn here, not by MonsterBody, so they need its colour.
+const ownColor = computed(() => (ownMonster.value ? monsterColor(ownMonster.value) : undefined));
 
 const since = `${-Math.round(performance.now())}ms`;
 

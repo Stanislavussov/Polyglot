@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo|photo-words)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo|photo-words)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -206,6 +206,38 @@ module.exports = {
       },
     },
     {
+      name: "core-friends-allowlist",
+      comment: "friends may import learner-profile (what counts as the same nickname) and srs (which words count as learned)",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/friends/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(friends|learner-profile|srs)/",
+      },
+    },
+    {
+      name: "core-shared-words-allowlist",
+      comment:
+        "shared-words sends to friends, translates once for everyone (translate-flow's small call, quick-lookup's store " +
+        "key) and saves through vocabulary",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/shared-words/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(shared-words|friends|translate-flow|quick-lookup|vocabulary|i18n)/",
+      },
+    },
+    {
+      name: "core-shared-dictionaries-allowlist",
+      comment: "shared-dictionaries invites friends, hands words out as shared-words does and keeps them through vocabulary",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/shared-dictionaries/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(shared-dictionaries|friends|shared-words|vocabulary)/",
+      },
+    },
+    {
       name: "core-promo-allowlist",
       comment: "promo may import only entitlements and subscriptions (what a plan already gives, and which plan to name)",
       severity: "error",
@@ -214,6 +246,13 @@ module.exports = {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(promo|entitlements|subscriptions)/",
       },
+    },
+    {
+      name: "learner-profile-rules-browser-safe",
+      comment: "The monster page uses the real rules through @polyglot/core/learner-profile (rules.ts): no imports.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/learner-profile/rules\\.ts$" },
+      to: { path: ".+" },
     },
     {
       name: "login-link-browser-safe",

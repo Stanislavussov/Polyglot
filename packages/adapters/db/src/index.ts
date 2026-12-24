@@ -50,6 +50,7 @@ export type {
 } from "./repositories/dictionary-lookup-log.repository.js";
 export { dictionaryLookupLogRepository } from "./repositories/dictionary-lookup-log.repository.js";
 export { extensionConnectionRepository } from "./repositories/extension-connection.repository.js";
+export { friendRepository } from "./repositories/friend.repository.js";
 export {
   backfillGrammarCheckLimits,
   GRAMMAR_CHECK_LIMIT_UNSET,
@@ -67,6 +68,7 @@ export type {
   RecordLanguageDetectionEventInput,
 } from "./repositories/language-detection.repository.js";
 export { languageDetectionRepository } from "./repositories/language-detection.repository.js";
+export { learnerProfileRepository } from "./repositories/learner-profile.repository.js";
 export { learningMistakeRepository } from "./repositories/learning-mistake.repository.js";
 export { lookupHistoryRepository } from "./repositories/lookup-history.repository.js";
 export { lookupSectionsRepository } from "./repositories/lookup-sections.repository.js";
@@ -132,6 +134,8 @@ export type {
 } from "./repositories/request-timing.repository.js";
 export { requestTimingRepository } from "./repositories/request-timing.repository.js";
 export { deleteSelfLanguageTranslations } from "./repositories/self-language-translation-repair.js";
+export { sharedDictionaryRepository } from "./repositories/shared-dictionary.repository.js";
+export { sharedWordRepository } from "./repositories/shared-word.repository.js";
 export type { AdminOverviewStats } from "./repositories/stats.repository.js";
 export { statsRepository } from "./repositories/stats.repository.js";
 export type {

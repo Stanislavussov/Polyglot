@@ -17,6 +17,7 @@
         <MonsterMark class="mx-auto size-14" />
         <h1 id="login-title" class="mt-6 text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
         <p v-if="promoCode" class="mt-3 text-base">{{ t("web.promo.loginHint") }}</p>
+        <p v-else-if="invited" class="mt-3 text-base">{{ t("web.friends.loginHint") }}</p>
 
         <div class="mt-8">
           <button v-if="devLogin" type="button" class="btn-primary w-full" @click="enter(() => api.devLogin())">
@@ -78,6 +79,7 @@ import { asksForFeedback, FEEDBACK_PATH } from "../lib/feedback-link";
 import { botLoginLink, loginUrl, returnPath } from "../lib/return-path";
 import type { Me } from "../lib/types";
 import { setLang, t } from "../lib/i18n";
+import { inviteTokenIn } from "../lib/invite-link";
 import { promoCodeIn } from "../lib/promo";
 import { inTelegramBrowser } from "../lib/pwa-runtime";
 import { takeTelegramButtonLogin, takeTelegramRedirect } from "../lib/sign-in-widgets";
@@ -96,6 +98,7 @@ const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
 const throughBot = inTelegramBrowser();
 const config = ref<{ botId: number | null; botLoginUrl: string; googleClientId: string | null } | null>(null);
 const promoCode = promoCodeIn(returnPath(window.location.search));
+const invited = inviteTokenIn(returnPath(window.location.search)) !== null;
 const feedback = asksForFeedback(returnPath(window.location.search));
 const feedbackLogin = loginUrl(FEEDBACK_PATH, "");
 const devLogin = ref(false);

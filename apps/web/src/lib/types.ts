@@ -1,15 +1,81 @@
+import type { Monster } from "@polyglot/core/learner-profile";
+
 export interface Me {
   id: number;
   username: string | null;
   plan: string;
   onboarded: boolean;
   interfaceLang: string;
+  /** Null until onboarding is done. */
+  profile: LearnerProfile | null;
+  /** Whether friends may see how this learner is doing. */
+  showsProgress: boolean;
+  /** People who wait for this learner's yes to be friends. */
+  friendRequests: number;
+  /** Words friends sent that this learner has not seen. */
+  newWords: number;
+  /** Shared dictionaries that wait for this learner's yes. */
+  dictionaryInvites: number;
   /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only);
    * `kids`: kids mode (testers and the admin). */
   features: { progress: boolean; talk: boolean; liveTalk: boolean; kids: boolean };
   /** Personal access about to end, for someone the bot could not tell; null once closed. */
   accessEnding: AccessEnding | null;
 }
+
+export interface LearnerProfile {
+  nickname: string;
+  monster: Monster;
+}
+
+/** A person the learner shares words with, or will: "incoming" waits for the learner, "outgoing" for the other. */
+export interface Friend extends LearnerProfile {
+  id: number;
+  state: "friend" | "incoming" | "outgoing";
+}
+
+/** A friend up close; `progress` is null unless they chose to show it. */
+export interface FriendCard {
+  dictionaries: { id: number; name: string; icon: string | null }[];
+  progress: { words: number; mature: number; activeDays: number } | null;
+}
+
+export interface FriendInList extends Friend {
+  /** Their words the learner has not seen. */
+  newWords: number;
+}
+
+/** A word sent between friends, already in the reader's own languages. */
+export interface HistoryWord {
+  id: number;
+  mine: boolean;
+  original: string;
+  sourceLang: string;
+  emoji: string | null;
+  meanings: { lang: string; text: string }[];
+  /** What Save keeps when it is not the word itself: the same meaning in a language the reader learns. */
+  savesAs: string | null;
+  reaction: string | null;
+  saved: boolean;
+  createdAt: string;
+}
+
+/** Newest first. */
+export interface WordHistory {
+  friend: Friend;
+  words: HistoryWord[];
+  more: boolean;
+}
+
+/** A saved word, or a card not saved yet by its signed token. */
+export type ShareableWord = { entryId: number } | { saveToken: string };
+
+export type AskFriendOutcome = "asked" | "friends" | "already" | "unknown" | "self" | "too_many";
+
+/** What a friend's link opens, before and after the learner accepts it. */
+export type FriendInviteAnswer =
+  | { status: "open" | "friends" | "own"; inviter: LearnerProfile }
+  | { status: "expired" };
 
 export interface AccessEnding {
   features: string[];
@@ -177,6 +243,28 @@ export interface Dictionary {
   icon: string | null;
   isDefault: boolean;
   count: number;
+  /** Kept together with friends; only the list of dictionaries tells. */
+  shared?: boolean;
+}
+
+export interface DictionaryPerson extends LearnerProfile {
+  id: number;
+  role: "admin" | "member" | "invited";
+}
+
+export interface DictionaryPeople {
+  /** Whether this learner manages the people. */
+  admin: boolean;
+  /** Empty while the dictionary is not shared. */
+  people: DictionaryPerson[];
+}
+
+export interface DictionaryInvitation {
+  sharedId: number;
+  name: string;
+  icon: string | null;
+  words: number;
+  admin: LearnerProfile;
 }
 
 export interface DictionaryPage {
@@ -338,6 +426,8 @@ export interface ReviewCard {
 export interface ReviewState {
   card: ReviewCard | null;
   dueCount: number;
+  /** The one dictionary being reviewed; null when it is every word. */
+  dictionary?: { name: string; icon: string | null } | null;
   /** Only on a rating's answer: the stage that rating lifted the word to. */
   stageUp?: WordStage | null;
 }
@@ -368,6 +458,9 @@ export type PageName =
   | "ask"
   | "extension"
   | "promo"
+  | "monster"
+  | "friends"
+  | "words"
   | LearnPageName;
 
 /** A browser whose extension may translate and save for this learner. */

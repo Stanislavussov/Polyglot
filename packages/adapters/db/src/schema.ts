@@ -4,15 +4,19 @@ import type {
   ConversationRole,
   ConversationStatus,
   EncyclopediaArticle,
+  FriendshipStatus,
   IssueArea,
   LessonSource,
   MistakeSource,
   MomentumEventKind,
+  Monster,
   PlanDays,
   ProductEvent,
   ScreenshotMime,
   StoredLookupSection,
   TranslateOutput,
+  WordMeaning,
+  WordToShare,
 } from "@polyglot/core";
 import { sql } from "drizzle-orm";
 import {
@@ -690,6 +694,146 @@ export const quickDetails = pgTable(
   (t) => [
     uniqueIndex("quick_details_key_idx").on(t.text, t.sourceLang, t.section, t.lang, t.contextKey),
     index("quick_details_created_at_idx").on(t.createdAt),
+  ],
+);
+
+/** The learner's own monster and the name others know them by. A random name is given on the first visit to the site. */
+export const learnerProfiles = pgTable("learner_profiles", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  nickname: text("nickname").notNull(),
+  /** `checkNickname`'s key, compared instead of lower(): that depends on the database's locale for Cyrillic. */
+  nicknameKey: text("nickname_key").notNull().unique(),
+  monster: jsonb("monster").$type<Monster>().notNull(),
+  /** Friends see the learner's progress only after the learner turns this on. */
+  showsProgress: boolean("shows_progress").notNull().default(false),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** One row per pair, the smaller id first, so two people can never have two friendships. */
+export const friendships = pgTable(
+  "friendships",
+  {
+    lowUserId: integer("low_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    highUserId: integer("high_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    requestedBy: integer("requested_by")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    status: text("status").$type<FriendshipStatus>().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.lowUserId, t.highUserId] }),
+    index("friendships_high_user_idx").on(t.highUserId),
+    index("friendships_requested_by_idx").on(t.requestedBy),
+  ],
+);
+
+/** A learner's link for friends. Stored readable: it opens nothing but a friendship, and they come back for it. */
+export const friendInvites = pgTable("friend_invites", {
+  userId: integer("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  token: text("token").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+/** Words friends sent each other, each a copy taken when it was sent. Kept when a friendship ends, but shown to friends only. */
+export const sharedWords = pgTable(
+  "shared_words",
+  {
+    id: serial("id").primaryKey(),
+    senderId: integer("sender_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    receiverId: integer("receiver_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    original: text("original").notNull(),
+    /** Language codes, as in `quick_translations`: the copy must not depend on the sender's rows. */
+    sourceLang: varchar("source_lang", { length: 16 }).notNull(),
+    inputType: text("input_type").$type<WordToShare["inputType"]>().notNull(),
+    emoji: text("emoji"),
+    translations: jsonb("translations").$type<WordMeaning[]>().notNull(),
+    reaction: text("reaction"),
+    /** The receiver's own entry, once they saved the word. */
+    savedEntryId: integer("saved_entry_id").references(() => vocabularyEntries.id, { onDelete: "set null" }),
+    seenAt: timestamp("seen_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("shared_words_pair_idx").on(t.senderId, t.receiverId, t.id),
+    index("shared_words_unseen_idx").on(t.receiverId).where(sql`${t.seenAt} is null`),
+    index("shared_words_saved_entry_idx").on(t.savedEntryId),
+  ],
+);
+
+/** A group of members' own dictionaries; its name is the admin's name for theirs. */
+export const sharedDictionaries = pgTable("shared_dictionaries", {
+  id: serial("id").primaryKey(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const sharedDictionaryPeople = pgTable(
+  "shared_dictionary_people",
+  {
+    sharedId: integer("shared_id")
+      .notNull()
+      .references(() => sharedDictionaries.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    /** Null while invited. Deleting one's own dictionary, on the site or in the bot, is leaving. */
+    dictionaryId: integer("dictionary_id")
+      .unique()
+      .references(() => vocabularyDictionaries.id, { onDelete: "cascade" }),
+    /** The admin is the earliest of these. */
+    joinedAt: timestamp("joined_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sharedId, t.userId] }), index("shared_dictionary_people_user_idx").on(t.userId)],
+);
+
+export const sharedDictionaryWords = pgTable(
+  "shared_dictionary_words",
+  {
+    id: serial("id").primaryKey(),
+    sharedId: integer("shared_id")
+      .notNull()
+      .references(() => sharedDictionaries.id, { onDelete: "cascade" }),
+    original: text("original").notNull(),
+    sourceLang: varchar("source_lang", { length: 16 }).notNull(),
+    inputType: text("input_type").$type<WordToShare["inputType"]>().notNull(),
+    emoji: text("emoji"),
+    translations: jsonb("translations").$type<WordMeaning[]>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [uniqueIndex("shared_dictionary_words_word_idx").on(t.sharedId, t.sourceLang, t.original)],
+);
+
+/** Which entry of a member's own each shared word became. The row stays when they remove the word for themselves. */
+export const sharedDictionaryWordEntries = pgTable(
+  "shared_dictionary_word_entries",
+  {
+    wordId: integer("word_id")
+      .notNull()
+      .references(() => sharedDictionaryWords.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    entryId: integer("entry_id")
+      .notNull()
+      .references(() => vocabularyEntries.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.wordId, t.userId] }),
+    index("shared_dictionary_word_entries_entry_idx").on(t.entryId),
+    index("shared_dictionary_word_entries_user_idx").on(t.userId),
   ],
 );
 

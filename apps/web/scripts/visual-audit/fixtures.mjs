@@ -7,6 +7,8 @@
 import { createFeedSession } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
 
+const BUILT_MONSTER = { body: "pear", ears: "bunny", color: "violet", eyes: "uneven", brows: "raised", nose: "dog", mouth: "fang", mark: "freckles", hair: "mohawk", hairColor: "mint", glasses: "round", earrings: "drops", piercing: "none" };
+
 export function fixtures(long, ui = "en") {
   const W = long
     ? {
@@ -203,7 +205,26 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, features: { progress: true, talk: true, liveTalk: true, kids: true }, accessEnding: { features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], uses: long ? 1234 : 14, expiresAt: "2027-02-21T00:00:00Z", planLabel: "Plus" } },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, showsProgress: true, features: { progress: true, talk: true, liveTalk: true, kids: true }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null, accessEnding: { features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], uses: long ? 1234 : 14, expiresAt: "2027-02-21T00:00:00Z", planLabel: "Plus" } },
+    "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
+    "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
+    "GET /dictionaries/2/people": {
+      admin: true,
+      people: ["admin", "member", "invited"].map((role, i) => ({ id: i + 20, role, nickname: long ? "W".repeat(20) : ["Bagel", "Brave Crab", "Bodrý Krab"][i], monster: BUILT_MONSTER })),
+    },
+    "GET /friends/3": { dictionaries: [{ id: 2, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳" }, { id: 3, name: "Travel", icon: null }], progress: { words: long ? 12480 : 120, mature: long ? 10240 : 35, activeDays: 14 } },
+    "GET /friends/3/words": {
+      friend: { id: 3, state: "friend", nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } },
+      more: true,
+      words: [
+        { id: 3, mine: false, original: long ? W.sentence : "pod", sourceLang: "cs", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }, { lang: "de", text: W.word }], savesAs: long ? W.word : null, reaction: null, saved: false, createdAt: "2026-12-21T10:00:00Z" },
+        { id: 2, mine: true, original: W.word, sourceLang: "de", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }], savesAs: null, reaction: "🤯", saved: false, createdAt: "2026-12-20T10:00:00Z" },
+        { id: 1, mine: false, original: W.word, sourceLang: "de", emoji: null, meanings: [{ lang: "ru", text: W.tr }], savesAs: null, reaction: "👍", saved: true, createdAt: "2026-12-20T09:00:00Z" },
+      ],
+    },
+    "POST /friends/3/words/seen": { newWords: 0 },
+    "POST /friends/invite": { token: "audit" },
+    "POST /friends/invite/open": { status: "open", inviter: { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } } },
     "POST /promo/check": { status: "open", features: long ? ["etymology", "clarification", "pronunciation", "voiceInput", "mentor"] : ["etymology"], days: 60 },
     "POST /promo/activate": { status: "granted", features: ["etymology"], expiresAt: "2027-02-21T00:00:00Z" },
     "GET /settings": settings,
@@ -239,7 +260,7 @@ export function fixtures(long, ui = "en") {
       upgradeUrl: "https://t.me/bot",
     },
     "GET /dictionaries": { items: dictionaries },
-    "GET /dictionary": { items: [1, 2, 3, 4, 5, 6].map(item), audio: "ok", dictionary: dictionaries[0], total: long ? 12345 : 6, page: 1, pageSize: 20 },
+    "GET /dictionary": { items: [1, 2, 3, 4, 5, 6].map(item), audio: "ok", dictionary: dictionaries[process.env.SHARED ? 1 : 0], total: long ? 12345 : 6, page: 1, pageSize: 20 },
     "GET /dictionary/1": entry,
     "GET /loader/translate": { emoji: ["🤔"], stages: [["Thinking…"]] },
     "POST /translate": card,
