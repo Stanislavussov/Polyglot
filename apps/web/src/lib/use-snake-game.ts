@@ -1,14 +1,17 @@
 import {
+  ALL_LANGUAGES,
   playSnake,
   type SnakeAction,
   type SnakeEvent,
   type SnakeItem,
   type SnakeSession,
+  snakeItemLang,
   snakeSummary,
 } from "@polyglot/core/word-snake";
 import { computed, onScopeDispose, ref, shallowRef } from "vue";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
+import { settings } from "./settings-store";
 import { type HistoryWord, historyOf, loadSnake, type PlayedWord, saveSnake, today } from "./snake-store";
 import type { AudioAccess } from "./types";
 import { useGameWords } from "./use-game-words";
@@ -25,6 +28,17 @@ const MAX_HISTORY = 200;
 
 const sameWord = (a: HistoryWord, b: HistoryWord) =>
   a.language === b.language && a.item.answer.toLowerCase() === b.item.answer.toLowerCase();
+
+/** A kept game goes on only while it is still in the languages of Settings: one dropped since then, or a clue in another language, asks for a new deal. */
+function stillFits(game: SnakeSession): boolean {
+  const current = settings.value;
+  if (!current) return true;
+  return game.items.every(
+    (item) =>
+      current.learningLangs.includes(snakeItemLang(game, item)) &&
+      (!item.clueLang || item.clueLang === current.nativeLang),
+  );
+}
 
 export type BoardTone = "play" | "solved" | "missed" | "answer";
 
@@ -69,7 +83,12 @@ export function useSnakeGame() {
   const words = useGameWords((starterId, lang, entryId) => {
     const saved = (item: SnakeItem) => (item.starterId === starterId ? { ...item, entryId } : item);
     history.value = history.value.map((word) => (word.language === lang ? { ...word, item: saved(word.item) } : word));
-    if (game.value?.languageCode === lang) game.value = { ...game.value, items: game.value.items.map(saved) };
+    const current = game.value;
+    if (!current) return;
+    game.value = {
+      ...current,
+      items: current.items.map((item) => (snakeItemLang(current, item) === lang ? saved(item) : item)),
+    };
   }, remember);
   const { removed, removeWord, restoreWord, saveState, savingWord } = words;
 
@@ -80,6 +99,13 @@ export function useSnakeGame() {
     const item = current?.items[current.index];
     if (!current?.board || !item) return null;
     return { item, index: current.index, board: current.board, chain: current.chain, hint: current.hint, tone: "play" };
+  });
+  /** Words of other languages stay kept, but out of a game played in one. */
+  const shownHistory = computed(() => {
+    const playing = game.value?.languageCode;
+    return !playing || playing === ALL_LANGUAGES
+      ? history.value
+      : history.value.filter((word) => word.language === playing);
   });
   const finished = computed(() => phase.value === "ready" && view.value === null);
   const summary = computed(() => (game.value ? snakeSummary(game.value) : null));
@@ -121,7 +147,7 @@ export function useSnakeGame() {
   function record(event: Extract<SnakeEvent, { type: "solved" | "skipped" }>): void {
     const { entryId, starterId } = event.item;
     const result = event.type === "solved" ? event.result : "skipped";
-    const word = { item: event.item, language: game.value?.languageCode ?? "", result };
+    const word = { item: event.item, language: game.value ? snakeItemLang(game.value, event.item) : "", result };
     history.value = [word, ...history.value.filter((other) => !sameWord(word, other))].slice(0, MAX_HISTORY);
     if (starterId) seenStarters = [...seenStarters.filter((id) => id !== starterId), starterId].slice(-MAX_SEEN);
     if (entryId === null) return;
@@ -211,7 +237,7 @@ export function useSnakeGame() {
       if (saved.day === today()) {
         seen = saved.seen;
         seenStarters = saved.seenStarters ?? [];
-        if (saved.game.board) {
+        if (saved.game.board && stillFits(saved.game)) {
           game.value = saved.game;
           phase.value = "ready";
           void send();
@@ -230,7 +256,7 @@ export function useSnakeGame() {
     deal,
     finished,
     game,
-    history,
+    history: shownHistory,
     language,
     next: release,
     open,

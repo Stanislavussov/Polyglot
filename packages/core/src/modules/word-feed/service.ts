@@ -1,8 +1,11 @@
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
 import { findStarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "../word-snake/board.js";
+import { nativeClues } from "../word-snake/clues.js";
 import { pickSnakeItems } from "../word-snake/pick.js";
 import type { WordSnakeDeps } from "../word-snake/service.js";
+import { ALL_LANGUAGES } from "../word-snake/session.js";
+import { takeInTurn } from "../word-snake/turns.js";
 import { type FeedWord, fitsFeed, withOptions, withoutNotes } from "./options.js";
 import { createFeedSession, type FeedOption, type FeedSession } from "./session.js";
 
@@ -13,11 +16,8 @@ export const FEED_ITEMS_PER_GAME = 15;
 const SPARE_WORDS = 10;
 const CANDIDATE_ROWS = 60;
 
-/** Every studied language in one game, the same word in another of them as a trap: only when the learner asks for it. */
-export const FEED_ALL_LANGUAGES = "all";
-
 export interface FeedRequest {
-  /** One studied language, or `FEED_ALL_LANGUAGES`. Anything else plays the main one. */
+  /** One studied language, or `ALL_LANGUAGES`, with the same word in another of them as a trap. Anything else plays the main one. */
   language?: string;
   /** Played this visit: they come after the words not played yet. */
   seen?: readonly number[];
@@ -65,52 +65,8 @@ function otherRightAnswers(cards: readonly SrsDueVocabularyCard[]): Map<number, 
   return found;
 }
 
-/** A stress mark helps with a word being learned; in the learner's own language it only gets in the way. */
-const withoutStress = (text: string): string => text.replace(/(?<=\p{Script=Cyrillic})\u0301/gu, "");
-
 /** A longer meaning is an explanation, not a word the monster can ask for; it would not be read in time either. */
 const MAX_CLUE_LETTERS = 48;
-
-/**
- * Each entry in the learner's own language. A word saved from one studied language into another has a card with no native
- * side, and its other side would read as the order itself: "wants Fractional" beside a sweet saying "Fractional".
- */
-function nativeClues(
-  cards: readonly SrsDueVocabularyCard[],
-  nativeLang: string,
-  codeOf: (id: number) => string | undefined,
-): Map<number, string> {
-  const clues = new Map<number, string>();
-  const add = (entryId: number, text: string | null | undefined): void => {
-    const clue = withoutStress(text?.trim() ?? "");
-    if (clue && Array.from(clue).length <= MAX_CLUE_LETTERS) clues.set(entryId, clue);
-  };
-  for (const { entryId, nativeMeaning } of cards) add(entryId, nativeMeaning);
-  for (const card of cards) {
-    if (codeOf(card.targetLangId) === nativeLang) add(card.entryId, card.text);
-    if (codeOf(card.sourceLangId) === nativeLang) add(card.entryId, card.original);
-  }
-  return clues;
-}
-
-const wordKey = (word: FeedWord): string => (word.entryId === null ? `s:${word.starterId}` : `e:${word.entryId}`);
-
-/** Takes one word per language in turn, each word once: the same concept asked in two languages is one word played twice. */
-function takeInTurn(perLanguage: readonly (readonly FeedWord[])[], count: number): FeedWord[] {
-  const queues = perLanguage.map((words) => [...words]);
-  const used = new Set<string>();
-  const taken: FeedWord[] = [];
-  while (taken.length < count && queues.some((queue) => queue.length > 0)) {
-    for (const queue of queues) {
-      let next = queue.shift();
-      while (next && used.has(wordKey(next))) next = queue.shift();
-      if (!next || taken.length >= count) continue;
-      used.add(wordKey(next));
-      taken.push(next);
-    }
-  }
-  return taken;
-}
 
 /**
  * A game in one language the learner studies, or in all of them: their own words, due first, then ready-made words of their level
@@ -134,14 +90,14 @@ export async function startWordFeed(
   const nativeLang = settings?.nativeLang;
   const studied = (settings?.learningLangs ?? levels.map((l) => l.languageCode)).filter((code) => code !== nativeLang);
   const single = studied.find((code) => code === asked) ?? studied[0];
-  const learningLangs = asked === FEED_ALL_LANGUAGES || !single ? studied : [single];
+  const learningLangs = asked === ALL_LANGUAGES || !single ? studied : [single];
   const learning = new Set(learningLangs);
 
   const missed = new Set(again);
   const missedStarters = new Set(againStarters);
   const playedStarters = new Set(seenStarters);
   const saved = [...due, ...ahead];
-  const clues = nativeLang ? nativeClues(saved, nativeLang, codeOf) : null;
+  const clues = nativeLang ? nativeClues(saved, nativeLang, codeOf, MAX_CLUE_LETTERS) : null;
   const askable = (card: SrsDueVocabularyCard) => !clues || clues.has(card.entryId);
   const cards = saved.filter(askable);
   const dueEntries = new Set(due.map((card) => card.entryId));

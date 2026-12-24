@@ -252,6 +252,7 @@
 - Leaving kids mode is easier: hold the cross and a big countdown in the middle of the screen shows how long is left, no longer hidden under your finger.
 - On the website, the word on a review card now has the full width to itself: the buttons moved up beside the language, so long phrases are easier to read.
 - Built your own monster? It now lives in the logo at the top of the website and on the browser tab too.
+- “Word snake” in the language you choose now stays in that language: words and clues from the other one you learn no longer slip in. Want them all together? Pick “All mixed”.
 - Kids mode now says every word it asks for, so nobody has to read what they have not learned yet: tap a picture to hear it again, tap the arrow to go on.
 - Every right answer in kids mode is a little party: hearts, stars, sweets and balloons fly, the monster fools around with silly noises, and a mystery sticker waits at the end of the way.
 - “Feed the monster” and kids mode are calmer to look at, with nothing behind the sweets, and you choose day or night for them yourself.

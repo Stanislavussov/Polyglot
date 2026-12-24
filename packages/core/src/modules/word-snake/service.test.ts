@@ -3,11 +3,16 @@
  *
  * 1. Any level and any studied language gives a full game of ready-made words, clued in the native language.
  * 2. The same day deals the same words; words already played come after the ones not played yet.
+ * 3. A chosen language is the only one in the game: its words, clues in the native language, tiles of its own words.
+ *    `ALL_LANGUAGES` mixes every studied one, each word once and at its language's level; with one language it is that one.
  */
 import { describe, expect, it } from "vitest";
+import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
 import { getSupportedLangs } from "../i18n/i18n.js";
+import { snakeTokens } from "./items.js";
 import { SNAKE_ITEMS_PER_GAME } from "./pick.js";
 import { startWordSnake, type WordSnakeDeps } from "./service.js";
+import { ALL_LANGUAGES, createSnakeSession } from "./session.js";
 
 const NOW = new Date("2026-12-23T10:00:00Z");
 const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"] as const;
@@ -39,5 +44,78 @@ describe("startWordSnake for an empty dictionary", () => {
     const played = first?.items.flatMap((item) => item.starterId ?? []) ?? [];
     const second = await startWordSnake(newcomer("de", "A2"), 7, NOW, { seenStarters: played });
     expect(second?.items.some((item) => played.includes(item.starterId ?? ""))).toBe(false);
+  });
+});
+
+const LANG_ID = { ru: 1, en: 2, cs: 3 };
+
+const card = (entryId: number, original: string, from: "en" | "cs", text: string, to: "ru" | "en" | "cs") =>
+  ({
+    entryId,
+    original,
+    text,
+    sourceLangId: LANG_ID[from],
+    targetLangId: LANG_ID[to],
+    inputType: "word",
+  }) as SrsDueVocabularyCard;
+
+function learnerOf(learningLangs: string[], due: SrsDueVocabularyCard[]): WordSnakeDeps {
+  return {
+    vocabularyRepository: { findDueForSrs: async () => due, findAheadForSrs: async () => [] },
+    userRepository: {
+      getSettings: async () => ({ nativeLang: "ru", learningLangs }),
+      getLanguageLevels: async () => [
+        { languageCode: "en", proficiencyLevel: "C1" },
+        { languageCode: "cs", proficiencyLevel: "A1" },
+      ],
+    },
+    languageCache: { getAllLangs: () => Object.entries(LANG_ID).map(([code, id]) => ({ id, code })) },
+  } as unknown as WordSnakeDeps;
+}
+
+describe("startWordSnake for a learner of several languages", () => {
+  const due = [
+    card(1, "weather", "en", "počasí", "cs"),
+    card(1, "weather", "en", "погода", "ru"),
+    card(2, "voda", "cs", "вода", "ru"),
+    card(3, "bottle", "en", "láhev", "cs"),
+  ];
+
+  it.each([
+    { language: "en", own: ["weather"] },
+    { language: "cs", own: ["počasí", "voda"] },
+  ])("plays $language alone when it is chosen", async ({ language, own }) => {
+    const game = await startWordSnake(learnerOf(["en", "cs"], due), 7, NOW, { language });
+    expect(game?.languageCode).toBe(language);
+    expect(game?.items).toHaveLength(SNAKE_ITEMS_PER_GAME);
+    expect(game?.items.every((item) => item.clueLang === "ru" && item.lang === undefined)).toBe(true);
+    const saved = game?.items.filter((item) => item.entryId !== null).map((item) => item.answer);
+    // "počasí" has six letters: it fits a beginner's board.
+    expect(saved).toEqual(own);
+  });
+
+  it("mixes every studied language only when asked, each word once and at its own level", async () => {
+    const game = await startWordSnake(learnerOf(["en", "cs"], due), 7, NOW, { language: ALL_LANGUAGES });
+    expect(game?.languageCode).toBe(ALL_LANGUAGES);
+    expect(game?.items).toHaveLength(SNAKE_ITEMS_PER_GAME);
+    expect(new Set(game?.items.map((item) => `${item.lang} ${item.level}`))).toEqual(new Set(["en C1", "cs A1"]));
+    expect(game?.items.filter((item) => item.entryId === 1)).toHaveLength(1);
+    expect(game?.items.every((item) => item.clueLang === "ru")).toBe(true);
+  });
+
+  it("plays the only studied language when a mix is asked for", async () => {
+    const game = await startWordSnake(learnerOf(["cs"], due), 7, NOW, { language: ALL_LANGUAGES });
+    expect(game?.languageCode).toBe("cs");
+  });
+
+  it("lays only tiles of the word's own language on a mixed board", () => {
+    const english = { entryId: 1, answer: "bottle", clue: "бутылка", kind: "word", lang: "en" } as const;
+    const czech = { entryId: 2, answer: "žízeň má", clue: "жажда", kind: "expression", lang: "cs" } as const;
+    const game = createSnakeSession({ items: [english, czech], seed: "x", languageCode: ALL_LANGUAGES, level: "B1" });
+    const allowed = [...snakeTokens(english).map((t) => t.value), "up out off in on down away over back around along"];
+    const known = new Set(allowed.flatMap((value) => value.split(" ")));
+    const foreign = new Set(snakeTokens(czech).map((t) => t.value));
+    const laid = game.board?.cells.map((cell) => cell.value) ?? [];
+    expect(laid.filter((value) => foreign.has(value) && !known.has(value))).toEqual([]);
   });
 });

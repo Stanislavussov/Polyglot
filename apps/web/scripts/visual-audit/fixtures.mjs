@@ -306,13 +306,13 @@ export function fixtures(long, ui = "en") {
       audio: "ok",
       game: createSnakeSession({
         seed: "audit",
-        languageCode: "de",
+        languageCode: long ? "all" : "de",
         level: "C1",
         items: [
           { entryId: 1, answer: long ? "keine Ahnung haben" : "das Haus", clue: long ? W.sentence : "дом", kind: "expression" },
           { entryId: null, starterId: "bottle", answer: "Flasche", clue: W.tr, kind: "word" },
           { entryId: 3, answer: "die Katze", clue: "кошка", kind: "expression" },
-        ],
+        ].map((item, i) => (long ? { ...item, lang: ["kk", "de", "de"][i] } : item)),
       }),
     },
     "POST /games/feed": {
