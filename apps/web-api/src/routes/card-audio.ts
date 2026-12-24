@@ -1,5 +1,6 @@
 import {
   defaultFeatureAccess,
+  extensionAccess,
   FEATURE_KEYS,
   type FeatureState,
   hashTtsText,
@@ -39,10 +40,17 @@ export function speakableCard(services: WebServices, entry: VocabularyEntryWithT
   );
 }
 
-export async function audioAccess(services: WebServices, user: User): Promise<AudioAccess> {
+type AudioChannel = "web" | "extension";
+
+export async function audioAccess(
+  services: WebServices,
+  user: User,
+  channel: AudioChannel = "web",
+): Promise<AudioAccess> {
   const config = await services.settings.getTtsConfig();
   const off = !config.enabled || !config.modelId ? new Set([FEATURE_KEYS.pronunciation]) : new Set<string>();
-  const access = services.featureAccess ?? defaultFeatureAccess;
+  const base = services.featureAccess ?? defaultFeatureAccess;
+  const access = channel === "extension" ? extensionAccess(base) : base;
   const states = await resolveFeatureStates(access, user, [FEATURE_KEYS.pronunciation], off);
   return states.get(FEATURE_KEYS.pronunciation) ?? "off";
 }
@@ -78,9 +86,9 @@ export async function speak(
   reply: FastifyReply,
   lang: string,
   rawText: string,
-  channel: "web" | "extension" = "web",
+  channel: AudioChannel = "web",
 ): Promise<FastifyReply> {
-  const access = await audioAccess(services, user);
+  const access = await audioAccess(services, user, channel);
   if (access === "locked") return reply.status(403).send({ code: "locked" });
   if (access === "off") return reply.status(503).send({ code: "tts_off" });
 

@@ -40,13 +40,16 @@ export const featureKeySchema = z.enum([
 ]);
 
 /** What a promo code or an admin can open for one person; mirrors `GRANTABLE_FEATURES` in core (same drift test). */
-export const grantableFeatureSchema = featureKeySchema.extract([
+export const grantableFeatureSchema = z.enum([
+  "extension",
   "etymology",
   "clarification",
   "pronunciation",
   "voiceInput",
   "mentor",
 ]);
+
+export type AudienceGroup = z.infer<typeof audienceGroupSchema>;
 
 export const PROMO_DEFAULT_DAYS = 60;
 

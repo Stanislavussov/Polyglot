@@ -5,7 +5,7 @@
  * core), so these tests are the lockstep.
  */
 import { featureKeySchema, grantableFeatureSchema, rateLimitPlanSchema } from "@polyglot/admin-contracts";
-import { ALL_FEATURES, FREE_FALLBACK, GRANTABLE_FEATURES, ROLE_ONLY_FEATURES } from "@polyglot/core";
+import { FREE_FALLBACK, GRANTABLE_FEATURES, PLAN_FEATURES } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PLAN_CATALOG } from "./plan-catalog.js";
 
@@ -13,9 +13,7 @@ describe("plan catalog drift guards", () => {
   it("contracts featureKeySchema lists exactly the feature keys a plan can grant", () => {
     // A key present in core but missing here would be impossible to grant from
     // the admin panel; a key present here but not in core would grant nothing.
-    // Role-only keys are left out on purpose: a plan never unlocks them.
-    const grantable = ALL_FEATURES.filter((key) => !ROLE_ONLY_FEATURES.includes(key));
-    expect([...featureKeySchema.options].sort()).toEqual([...grantable].sort());
+    expect([...featureKeySchema.options].sort()).toEqual([...PLAN_FEATURES].sort());
   });
 
   it("a promo code can open exactly the features core lists for it", () => {

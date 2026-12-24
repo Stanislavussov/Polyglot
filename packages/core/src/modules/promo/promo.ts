@@ -9,8 +9,9 @@ import type { FeatureGrant, PromoCode, PromoRefusal } from "../../ports/promo.re
 import { FEATURE_KEYS, type FeatureKey } from "../entitlements/entitlements.js";
 import { addDays } from "../subscriptions/trial.js";
 
-/** What a code can open: the plan features that still have a button, in the order screens list them. */
+/** What a code can open: the extension alone, and the plan features that still have a button, as screens list them. */
 export const GRANTABLE_FEATURES = [
+  FEATURE_KEYS.extension,
   FEATURE_KEYS.etymology,
   FEATURE_KEYS.clarification,
   FEATURE_KEYS.pronunciation,

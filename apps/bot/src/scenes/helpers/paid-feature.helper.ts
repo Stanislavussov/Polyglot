@@ -8,10 +8,9 @@
  * why no handler may infer access from the keyboard it was tapped on.
  */
 import {
-  ALL_FEATURES,
   defaultFeatureAccess,
   type FeatureKey,
-  ROLE_ONLY_FEATURES,
+  PLAN_FEATURES,
   resolveFeatureStates,
   type SupportedLang,
 } from "@polyglot/core";
@@ -34,10 +33,9 @@ type EntitledContext = Pick<BotContext, "services" | "user">;
  */
 export async function resolveLockedBadges(ctx: EntitledContext): Promise<ReadonlyMap<string, string>> {
   const access = ctx.services.featureAccess ?? defaultFeatureAccess;
-  // No plan sells a role-only feature, so there is no badge to look up for one.
-  const sold = ALL_FEATURES.filter((key) => !ROLE_ONLY_FEATURES.includes(key));
-  const states = await resolveFeatureStates(access, ctx.user, sold);
-  const locked = sold.filter((key) => states.get(key) === "locked");
+  // What no plan sells has no badge to look up.
+  const states = await resolveFeatureStates(access, ctx.user, PLAN_FEATURES);
+  const locked = PLAN_FEATURES.filter((key) => states.get(key) === "locked");
   if (locked.length === 0) return new Map();
   return resolveFeatureBadges(ctx, locked);
 }

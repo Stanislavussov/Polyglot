@@ -930,6 +930,7 @@
   "web.plan.feature.etymology": "Origine des mots (étymologie)",
   "web.plan.feature.voiceInput": "Traduction des messages vocaux",
   "web.plan.feature.mentor": "Mentor linguistique IA",
+  "web.plan.feature.extension": "Extension de navigateur sans limites",
   "web.plan.perMonth": "{price}/mois",
   "web.plan.upgrade": "Passer à l'offre dans Telegram",
   "web.plan.upgradeHint": "Le paiement se fait dans le bot Telegram.",

@@ -930,6 +930,7 @@
   "web.plan.feature.etymology": "Сөздердің шығу тегі (этимология)",
   "web.plan.feature.voiceInput": "Дауыстық хабарламаларды аудару",
   "web.plan.feature.mentor": "ЖИ тіл тәлімгері",
+  "web.plan.feature.extension": "Браузер кеңейтімі шектеусіз",
   "web.plan.perMonth": "{price}/ай",
   "web.plan.upgrade": "Telegram-да жаңарту",
   "web.plan.upgradeHint": "Төлем Telegram-ботта өтеді.",

@@ -83,7 +83,7 @@ export async function runQuickDetail(request: QuickDetailRequest, deps: QuickDet
   }
 
   const config = await deps.settings.getQuickLookupConfig();
-  const spent = await spentAllowance(deps.translationRequests, user, config);
+  const spent = await spentAllowance(deps.translationRequests, user, config, deps.featureAccess);
   if (spent) {
     log("limit.reached", { userId: user.id, reason: "quick_lookup", channel: "extension" });
     return spent;

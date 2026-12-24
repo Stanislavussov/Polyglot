@@ -930,6 +930,7 @@
   "web.plan.feature.etymology": "Происхождение слов (этимология)",
   "web.plan.feature.voiceInput": "Перевод голосовых сообщений",
   "web.plan.feature.mentor": "ИИ-наставник по языку",
+  "web.plan.feature.extension": "Расширение для браузера без ограничений",
   "web.plan.perMonth": "{price}/мес",
   "web.plan.upgrade": "Перейти в Telegram",
   "web.plan.upgradeHint": "Оплата проходит в Telegram-боте.",

@@ -1,3 +1,4 @@
+export { extensionAccess } from "./extension-access.js";
 export { MAX_CONTEXT_LENGTH } from "./lookup-context.js";
 export {
   arrangeLookupSections,

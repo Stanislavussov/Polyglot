@@ -627,8 +627,6 @@ export const wordPickerPresets = {
 };
 
 // Users
-export type AudienceGroup = "admin" | "tester" | "product";
-
 export interface User {
   id: number;
   telegramId: number | null;
@@ -640,6 +638,8 @@ export interface User {
   interfaceLang: string | null;
   nativeLang: string | null;
   learningLangs: string[] | null;
+  /** Opened personally and still open. */
+  grants: FeatureGrant[];
 }
 
 export interface UsersResponse {
@@ -683,11 +683,12 @@ export const featureGrants = {
 };
 
 export const users = {
-  list: (page = 1, limit = 20, search = "") => {
+  list: (page = 1, limit = 20, search = "", audienceGroup: AudienceGroup | "" = "") => {
     const params = new URLSearchParams({
       page: String(page),
       limit: String(limit),
       ...(search ? { search } : {}),
+      ...(audienceGroup ? { audienceGroup } : {}),
     });
     return get<UsersResponse>(`/api/users?${params}`);
   },

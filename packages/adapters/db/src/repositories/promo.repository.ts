@@ -9,7 +9,7 @@ import {
   refusePromoCode,
   TRIAL_PROVIDER,
 } from "@polyglot/core";
-import { and, asc, desc, eq, gt, gte, isNull, lte, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lte, notInArray, or, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { featureGrants, promoCodes, subscriptions, userMomentum } from "../schema.js";
 
@@ -120,6 +120,16 @@ export const promoRepository = {
   },
 
   // ── Admin panel ──
+
+  /** Open grants of a page of users in one read. */
+  async listOpenGrantsOf(userIds: number[], now: Date): Promise<FeatureGrant[]> {
+    if (userIds.length === 0) return [];
+    return getDb()
+      .select()
+      .from(featureGrants)
+      .where(and(inArray(featureGrants.userId, userIds), openAt(now)))
+      .orderBy(asc(featureGrants.expiresAt));
+  },
 
   async listCodes(now: Date): Promise<PromoCodeSummary[]> {
     const db = getDb();
