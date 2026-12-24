@@ -414,7 +414,8 @@ Two voices: Eve says the English the child copies, slowed down (`scripts/kids-au
 the child's own language, praise included (`lib/kids-lines.ts`, recorded by `scripts/kids-lines.py`), always the same few
 lines. For 4–6 it says what to do before every new question. Its language is the parent's own until the parent picks one.
 The lessons are one list, `lib/kids-content.ts`. After adding to it, record the new clips with
-`scripts/kids-audio.ts` and listen to them; a test fails while a clip or a picture is missing.
+`scripts/kids-audio.ts` and listen to them; a test fails while a clip or a picture is missing. Recorded something anew under
+the same name? Raise `KIDS_SOUND_VERSION`, or the saved copy plays once more.
 Nothing about the child leaves the device: no account, no requests, progress in `localStorage` only.
 
 ## Sign-in buttons (`SignInButtons`)
