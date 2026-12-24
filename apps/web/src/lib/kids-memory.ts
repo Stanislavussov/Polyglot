@@ -1,33 +1,38 @@
 /** How well a child knows one thing. */
 export interface KidsKnown {
-  /** Lessons in a row in which it was always found at the first try. */
+  /** Days it was found at the first try when its time had come, less one for every miss. */
   good: number;
-  /** The lesson it was last played in, counted from 0. */
-  at: number;
+  /** The day it is to be asked again, as `dayOf` counts. */
+  due: number;
 }
 
 export type KidsKnowledge = Readonly<Record<string, KidsKnown>>;
 
-/** Lessons until a thing comes back, by how many good ones it has behind it: a missed one is there in the next lesson. */
-const COMES_BACK_AFTER = [1, 2, 4, 8, 16, 32];
+/** Days until a thing comes back after its first, second… good day; after a miss it is the next one. In days, not lessons: five lessons in a row are one evening to a memory. */
+const COMES_BACK_AFTER = [1, 3, 7, 16, 35];
 
-const overdue = ({ good, at }: KidsKnown, lesson: number): number =>
-  (lesson - at) / (COMES_BACK_AFTER[Math.min(good, COMES_BACK_AFTER.length - 1)] as number);
+/** The calendar day where the child is, so "tomorrow" begins at their midnight. */
+export const dayOf = (now: Date): number => Math.floor((now.getTime() / 60_000 - now.getTimezoneOffset()) / 1440);
 
-/** What to repeat in this lesson, the most forgotten first. */
-export function toRepeat(knowledge: KidsKnowledge, lesson: number): string[] {
+/** What it is time to repeat, the weakest first, then what has waited longest. */
+export function toRepeat(knowledge: KidsKnowledge, day: number): string[] {
   return Object.entries(knowledge)
-    .sort(([, a], [, b]) => overdue(b, lesson) - overdue(a, lesson) || a.good - b.good)
+    .filter(([, { due }]) => due <= day)
+    .sort(([, a], [, b]) => a.good - b.good || a.due - b.due)
     .map(([id]) => id);
 }
 
 /** `played`: everything met or asked for in the lesson, and whether it went without a miss. */
-export function remember(
-  knowledge: KidsKnowledge,
-  played: ReadonlyMap<string, boolean>,
-  lesson: number,
-): KidsKnowledge {
+export function remember(knowledge: KidsKnowledge, played: ReadonlyMap<string, boolean>, day: number): KidsKnowledge {
   const after = { ...knowledge };
-  for (const [id, clean] of played) after[id] = { good: clean ? (knowledge[id]?.good ?? 0) + 1 : 0, at: lesson };
+  for (const [id, clean] of played) {
+    const known = knowledge[id];
+    // Found again before its time: nice, but it says nothing about remembering longer.
+    if (clean && known && known.due > day) continue;
+    // One step back, not to the start: a slip of a small finger must not undo weeks and bury the child in repeats.
+    const good = Math.max(0, (known?.good ?? 0) + (clean ? 1 : -1));
+    const wait = clean ? (COMES_BACK_AFTER[Math.min(good, COMES_BACK_AFTER.length) - 1] as number) : 1;
+    after[id] = { good, due: day + wait };
+  }
   return after;
 }

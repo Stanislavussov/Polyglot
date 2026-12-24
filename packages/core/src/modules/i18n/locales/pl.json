@@ -1588,5 +1588,8 @@
   "web.kids.repeat": "Powtórz",
   "web.kids.next": "Dalej",
   "web.kids.won": "Nowa naklejka!",
-  "web.kids.card": "Karta {number}"
+  "web.kids.card": "Karta {number}",
+  "web.kids.music": "Muzyka",
+  "web.kids.more": "Jeszcze raz",
+  "web.kids.goodnight": "Na dziś wystarczy. Do jutra!"
 }

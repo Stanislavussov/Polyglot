@@ -1,9 +1,19 @@
-import { computed, onScopeDispose, ref, shallowRef } from "vue";
+import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { haptic } from "./haptics";
-import { KIDS_PRAISE, KIDS_SOUNDS } from "./kids-content";
-import { type KidsLevel, type KidsStep, kidsSteps, lessonClips, stepClips, stickerAt, withRetry } from "./kids-lesson";
-import { remember } from "./kids-memory";
-import { loadKids, saveKids } from "./kids-store";
+import { KIDS_GOODNIGHT, KIDS_PRAISE, KIDS_SOUNDS } from "./kids-content";
+import {
+  type KidsLevel,
+  type KidsStep,
+  kidsSteps,
+  lessonClips,
+  lessonOf,
+  stepClips,
+  stickerAt,
+  withRetry,
+} from "./kids-lesson";
+import { dayOf, remember } from "./kids-memory";
+import { createKidsMusic, type KidsMusic, musicOn, tuneOf } from "./kids-music";
+import { type KidsProgress, loadKids, saveKids } from "./kids-store";
 import { createKidsVoice, type KidsVoice } from "./kids-voice";
 import { practiceStep } from "./practice-log";
 
@@ -15,17 +25,23 @@ const HINT_AFTER = 2;
 /** Two different cards stay open this long, so the child can see where they are. */
 const LOOK_MS = 700;
 const BREATH_MS = 350;
+/** Nobody answers for this long: a phone left on a sofa must not go on playing. */
+const EMPTY_ROOM_MS = 15_000;
+/** Five to ten minutes: after these the monster falls asleep. One more is allowed, but no longer the obvious next thing. */
+const LESSONS_A_DAY = 3;
 
 /**
  * The rules of kids mode: no lives, no clock, no way to lose. A wrong tap says what was tapped, takes that picture out
  * of the question and asks again, so every question ends with the right answer given by the child.
  */
-export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
-  const saved = loadKids();
+export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMusic = createKidsMusic()) {
   let level: KidsLevel = "little";
   const phase = ref<"idle" | "loading" | "failed" | "lesson" | "won">("idle");
-  const done = ref(saved.done);
-  let knowledge = saved.knowledge;
+  const progress = shallowRef<KidsProgress>(loadKids());
+  const done = computed(() => progress.value.done);
+  /** Enough for today: the monster sleeps beside the sticker. */
+  const sleepy = ref(false);
+  let isNew = false;
   /** What this lesson showed or asked for, and whether without a miss. */
   const played = new Map<string, boolean>();
 
@@ -90,25 +106,53 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
   let reminder: ReturnType<typeof setTimeout> | undefined;
   let reminders = 0;
 
+  let speaking = 0;
+  /** The music steps back while somebody speaks. What is cut short ends too, so the count always returns to nothing. */
+  async function say(clips: readonly string[]): Promise<void> {
+    speaking += 1;
+    music.duck(true);
+    await voice.say(clips);
+    speaking -= 1;
+    if (speaking === 0) music.duck(false);
+  }
+
+  /** Plays while a child plays: not over a sleeping monster, and not to an empty room (`remindLater`). */
+  function band(): void {
+    const playing = phase.value === "lesson" || (phase.value === "won" && !sleepy.value);
+    if (!playing || !musicOn.value) {
+      music.stop();
+      return;
+    }
+    music.unlock();
+    // The tune lasts through the sticker and changes with the next lesson.
+    music.play(tuneOf(phase.value === "won" ? done.value - 1 : done.value));
+  }
+  watch(musicOn, band);
+
+  const today = (): number => dayOf(new Date());
+
+  /** Written down at every step and every miss: a browser closed in the middle of a lesson says nothing first. */
+  function save(over: Partial<KidsProgress> = {}): void {
+    progress.value = { ...progress.value, ...over };
+    saveKids(progress.value, level);
+  }
+  function saveLesson(): void {
+    save({ unfinished: { day: today(), isNew, steps: steps.value, index: index.value, played: [...played] } });
+  }
+
   const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, BREATH_MS));
 
   /** The word first and alone, so it is heard clearly; the fun starts after it. */
   async function rejoice(said: readonly string[], praise: number): Promise<void> {
     const mine = scene;
-    await voice.say(said);
+    await say(said);
     if (scene !== mine) return;
     voice.cheer(KIDS_SOUNDS[cheers.value % (KIDS_SOUNDS.length - 1)] as string);
-    await voice.say([KIDS_PRAISE[praise % KIDS_PRAISE.length] as string]);
+    await say([KIDS_PRAISE[praise % KIDS_PRAISE.length] as string]);
   }
 
   function note(id: string, clean: boolean): void {
     played.set(id, clean && (played.get(id) ?? true));
-  }
-
-  /** Written down once a lesson, also one left halfway: three right taps in a row are one thing learned, not three. */
-  function keep(): void {
-    knowledge = remember(knowledge, played, done.value);
-    played.clear();
   }
 
   /** Never silent, a written word included: a child of seven reads their own language, not yet English. */
@@ -119,9 +163,17 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     return now.type === "build" && slot.value > 0 && answer.value ? [answer.value] : stepClips(now);
   }
 
+  function restSoon(): void {
+    clearTimeout(reminder);
+    reminder = setTimeout(() => music.stop(), EMPTY_ROOM_MS);
+  }
+
   function remindLater(): void {
     clearTimeout(reminder);
-    if (reminders >= REMINDERS) return;
+    if (reminders >= REMINDERS) {
+      restSoon();
+      return;
+    }
     reminder = setTimeout(() => {
       reminders += 1;
       troubles.value += 1;
@@ -135,7 +187,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     scene += 1;
     const mine = scene;
     asking.value = true;
-    await voice.say(question());
+    await say(question());
     if (scene !== mine) return false;
     asking.value = false;
     remindLater();
@@ -146,6 +198,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
   function repeat(): void {
     if (busy.value || phase.value !== "lesson") return;
     reminders = 0;
+    band();
     void ask();
   }
 
@@ -161,6 +214,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     placed.value = [];
     misfit.value = null;
     mood.value = "open";
+    saveLesson();
     // A new card is heard twice, to listen and to say along, before a quick finger can turn it.
     const meeting = step.value?.type === "meet";
     busy.value = meeting;
@@ -173,20 +227,38 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
   async function advance(): Promise<void> {
     if (index.value + 1 < steps.value.length) return show(index.value + 1);
     scene += 1;
-    keep();
-    done.value += 1;
-    saveKids({ done: done.value, knowledge }, level);
+    const mine = scene;
+    const day = today();
+    const { knowledge, next: place, lastDay, today: before } = progress.value;
+    const finished = (lastDay === day ? before : 0) + 1;
+    save({
+      done: done.value + 1,
+      next: place + (isNew ? 1 : 0),
+      lastDay: day,
+      today: finished,
+      // Once a lesson: three right taps in a row are one thing learned, not three.
+      knowledge: remember(knowledge, played, day),
+      unfinished: null,
+    });
+    played.clear();
+    sleepy.value = finished >= LESSONS_A_DAY;
     phase.value = "won";
     practiceStep("kids", "finished");
     mood.value = "smile";
     haptic("success");
+    band();
+    restSoon();
     voice.cheer(KIDS_SOUNDS.at(-1) as string);
-    await voice.say(["you-did-it"]);
+    await say(["you-did-it"]);
+    if (!sleepy.value || scene !== mine) return;
+    await breathe();
+    if (scene === mine) voice.cheer(KIDS_GOODNIGHT);
   }
 
   function next(): void {
     if (phase.value !== "lesson" || step.value?.type !== "meet" || busy.value) return;
     haptic("tap");
+    band();
     note(step.value.item, true);
     void advance();
   }
@@ -195,6 +267,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     const right = answer.value;
     if (phase.value !== "lesson" || busy.value || !right || tried.value.includes(option)) return;
     clearTimeout(reminder);
+    band();
     asking.value = false;
     scene += 1;
     const mine = scene;
@@ -205,10 +278,11 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
       if (tried.value.length === 0) steps.value = withRetry(steps.value, index.value);
       tried.value = [...tried.value, option];
       note(right, false);
+      saveLesson();
       wrong.value = option;
       mood.value = "yuck";
       haptic("tick");
-      await voice.say([option, "oops"]);
+      await say([option, "oops"]);
       if (scene !== mine) return;
       wrong.value = null;
       mood.value = "open";
@@ -224,14 +298,15 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     note(right, true);
     const now = step.value;
     if (now?.type === "build" && slot.value === 0) {
-      await voice.say([right]);
+      await say([right]);
       if (scene !== mine) return;
       slot.value = 1;
       troubles.value = 0;
       tried.value = [];
       mood.value = "open";
       busy.value = false;
-      return ask();
+      await ask();
+      return;
     }
     if (now?.type === "build") slot.value = 2;
     await rejoice(now?.type === "build" ? [right, now.sentence.id] : [right], index.value);
@@ -245,6 +320,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     const now = step.value;
     if (now?.type !== "arrange" || phase.value !== "lesson" || busy.value || placed.value.includes(at)) return;
     clearTimeout(reminder);
+    band();
     asking.value = false;
     scene += 1;
     const mine = scene;
@@ -258,7 +334,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
       mood.value = "yuck";
       haptic("tick");
       if (word && troubles.value >= HINT_AFTER) note(word, false);
-      await voice.say(["oops"]);
+      await say(["oops"]);
       if (scene !== mine) return;
       misfit.value = null;
       mood.value = "open";
@@ -288,6 +364,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     if (now?.type !== "pairs" || !card || phase.value !== "lesson" || busy.value) return;
     if (open.value.includes(at) || matched.value.includes(at)) return;
     clearTimeout(reminder);
+    band();
     asking.value = false;
     scene += 1;
     const mine = scene;
@@ -296,7 +373,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     open.value = [...open.value, at];
     haptic("tap");
     if (first === undefined) {
-      await voice.say([card]);
+      await say([card]);
       if (scene === mine) remindLater();
       return;
     }
@@ -329,30 +406,52 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     remindLater();
   }
 
+  /** The lesson left today, from the step it was left at; else a new one. */
+  function deal(): { steps: KidsStep[]; index: number; resumed: boolean } {
+    const day = today();
+    played.clear();
+    const left = progress.value.unfinished;
+    if (left?.day === day) {
+      isNew = left.isNew;
+      for (const [id, clean] of left.played) played.set(id, clean);
+      return { steps: left.steps, index: left.index, resumed: true };
+    }
+    // Yesterday's half a lesson still counts: what it showed is asked for today, not shown again.
+    if (left) save({ knowledge: remember(progress.value.knowledge, new Map(left.played), left.day), unfinished: null });
+    const { knowledge } = progress.value;
+    const lesson = lessonOf(progress.value, knowledge, day);
+    isNew = lesson.kind !== "review";
+    return { steps: kidsSteps(lesson, knowledge, day, Math.random, level), index: 0, resumed: false };
+  }
+
   /** Call inside a tap: the first sound needs one. */
   async function start(): Promise<void> {
     voice.unlock();
+    music.unlock();
+    clearTimeout(reminder);
     scene += 1;
     const mine = scene;
     phase.value = "loading";
-    played.clear();
-    const dealt = kidsSteps(done.value, knowledge, Math.random, level);
+    const dealt = deal();
     try {
-      await voice.load([...lessonClips(dealt), ...KIDS_PRAISE, ...KIDS_SOUNDS, "oops", "lets-play", "you-did-it"]);
+      const said = [...lessonClips(dealt.steps), ...KIDS_PRAISE, ...KIDS_SOUNDS, KIDS_GOODNIGHT];
+      await voice.load([...said, "oops", "lets-play", "you-did-it"]);
     } catch {
       if (scene === mine) phase.value = "failed";
       return;
     }
     if (scene !== mine) return;
-    steps.value = dealt;
-    index.value = 0;
+    steps.value = dealt.steps;
+    index.value = dealt.index;
     slot.value = 0;
     busy.value = true;
     mood.value = "smile";
+    sleepy.value = false;
     phase.value = "lesson";
-    practiceStep("kids", "started");
-    await voice.say(["lets-play"]);
-    if (scene === mine) await show(0);
+    if (!dealt.resumed) practiceStep("kids", "started");
+    band();
+    await say(["lets-play"]);
+    if (scene === mine) await show(dealt.index);
   }
 
   function hush(): void {
@@ -360,12 +459,12 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     scene += 1;
     clearTimeout(reminder);
     voice.stop();
+    music.stop();
   }
 
   function leave(): void {
     hush();
-    keep();
-    saveKids({ done: done.value, knowledge }, level);
+    if (phase.value === "lesson") saveLesson();
     phase.value = "idle";
   }
 
@@ -373,14 +472,13 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
   function choose(next: KidsLevel): void {
     if (phase.value !== "idle" && phase.value !== "failed") return;
     level = next;
-    const own = loadKids(level);
-    done.value = own.done;
-    knowledge = own.knowledge;
+    progress.value = loadKids(level);
     phase.value = "idle";
   }
 
   /** Back from another app: a step cut short is asked again from its beginning. */
   function resume(): void {
+    band();
     if (phase.value === "lesson") void show(index.value);
   }
 
@@ -413,6 +511,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     phase,
     repeat,
     resume,
+    sleepy,
     slot,
     start,
     step,

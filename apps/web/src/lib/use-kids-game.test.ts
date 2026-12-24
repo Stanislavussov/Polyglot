@@ -9,23 +9,34 @@
  * 5. A sentence is built from left to right and then said whole.
  * 5a. A right answer is celebrated: first the word alone, then praise with a silly noise behind it, another each time.
  * 6. A finished lesson gives a sticker and is kept, with what went well and what was missed.
+ * 6a. A lesson left halfway, or lost with the browser, goes on the same day at the step it stopped at. On another day it
+ *    begins anew, but what it showed is asked for, not shown again.
+ * 6b. After the third lesson of a day the monster falls asleep; one more is possible, and the next day it is awake.
  * 7. Pairs: two alike stay open, two different ones turn back, and after two misses the right card is pointed out.
  * 8. Every question is heard, a written word too: nobody is asked to read what they were never told. Letters are put in order, a wrong one
  *    costs nothing and after two misses the next one is pointed out. Each level keeps its own way.
+ * 8a. Music plays behind a lesson if the parent wants it, a new tune each time, quieter while somebody speaks. It stops when
+ *    nobody answers and when the monster sleeps.
  * 9. Leaving silences the monster, and nothing goes on behind the grown-up's page.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope } from "vue";
+import { dayOf } from "./kids-memory";
+import type { KidsMusic } from "./kids-music";
+import type { KidsProgress } from "./kids-store";
 import type { KidsVoice } from "./kids-voice";
 
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
 const { useKidsGame } = await import("./use-kids-game");
 const { loadKids, saveKids } = await import("./kids-store");
+const { setMusic } = await import("./kids-music");
 
 const CLIP_MS = 500;
 const scopes: ReturnType<typeof effectScope>[] = [];
 let said: string[] = [];
 let noises: string[] = [];
+/** What plays behind now, and every tune so far. */
+let band: { tune: string | null; ducked: boolean; tunes: string[] };
 
 function visit(over: Partial<KidsVoice> = {}) {
   const voice: KidsVoice = {
@@ -39,9 +50,22 @@ function visit(over: Partial<KidsVoice> = {}) {
     stop: vi.fn(),
     ...over,
   };
+  const music: KidsMusic = {
+    unlock: () => undefined,
+    play: (tune) => {
+      if (band.tune !== tune) band.tunes.push(tune);
+      band.tune = tune;
+    },
+    duck: (on) => {
+      band.ducked = on;
+    },
+    stop: () => {
+      band.tune = null;
+    },
+  };
   const scope = effectScope();
   scopes.push(scope);
-  const game = scope.run(() => useKidsGame(voice));
+  const game = scope.run(() => useKidsGame(voice, music));
   if (!game) throw new Error("no scope");
   return { game, voice };
 }
@@ -72,8 +96,17 @@ async function finish(game: ReturnType<typeof visit>["game"]) {
     await settle();
   }
 }
+const place = (over: Partial<KidsProgress> = {}): KidsProgress => ({
+  done: 0,
+  next: 0,
+  lastDay: null,
+  today: 0,
+  knowledge: {},
+  unfinished: null,
+  ...over,
+});
 async function started(done = 0) {
-  saveKids({ done, knowledge: {} });
+  saveKids(place({ next: done, done }));
   const { game, voice } = visit();
   void game.start();
   await settle();
@@ -82,6 +115,8 @@ async function started(done = 0) {
 
 beforeEach(() => {
   vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 24, 12));
+  band = { tune: null, ducked: false, tunes: [] };
   said = [];
   noises = [];
   const store = new Map<string, string>();
@@ -89,6 +124,7 @@ beforeEach(() => {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => void store.set(key, value),
   });
+  setMusic(true);
 });
 afterEach(() => {
   for (const scope of scopes.splice(0)) scope.stop();
@@ -104,7 +140,7 @@ describe("useKidsGame", () => {
   });
 
   it("turns a card only after it was heard", async () => {
-    saveKids({ done: 0, knowledge: {} });
+    saveKids(place());
     const { game } = visit();
     void game.start();
     await vi.advanceTimersByTimeAsync(CLIP_MS + 10);
@@ -184,7 +220,7 @@ describe("useKidsGame", () => {
   });
 
   it("builds a sentence from left to right and says it whole", async () => {
-    const { game } = await started(5);
+    const { game } = await started(4);
     const now = game.step.value;
     if (now?.type !== "build") throw new Error("a sentence was expected");
     expect(said.at(-1)).toBe(now.sentence.id);
@@ -204,24 +240,97 @@ describe("useKidsGame", () => {
     await finish(game);
     expect(game.phase.value).toBe("won");
     expect(game.sticker.value).toBe("unicorn");
-    const good = { good: 1, at: 0 };
-    expect(loadKids()).toEqual({ done: 1, knowledge: { cat: good, dog: good, fish: good } });
+    const day = dayOf(new Date());
+    const good = { good: 1, due: day + 1 };
+    const knowledge = { cat: good, dog: good, fish: good };
+    expect(loadKids()).toEqual({ done: 1, next: 1, lastDay: day, today: 1, knowledge, unfinished: null });
     void game.start();
     await settle();
-    expect(game.step.value).toEqual({ type: "meet", item: "apple" });
+    expect(game.steps.value).toContainEqual({ type: "meet", item: "apple" });
   });
 
-  it("keeps what was missed, also when the lesson is left halfway", async () => {
+  it("goes on where it was left the same day, without a word about leaving", async () => {
     const { game } = await started();
     await toQuestion(game);
     const right = game.answer.value as string;
     void game.tap(game.options.value.find((id) => id !== right) as string);
     await settle();
-    void game.tap(right);
+    const { value: at } = game.index;
+    const { value: steps } = game.steps;
+    // No leave(): the browser was simply closed.
+    const { game: later } = visit();
+    void later.start();
     await settle();
+    expect(later.index.value).toBe(at);
+    expect(later.steps.value).toEqual(steps);
+    await finish(later);
+    expect(loadKids()).toMatchObject({ done: 1, next: 1, unfinished: null });
+    expect(loadKids().knowledge[right]?.good).toBe(0);
+  });
+
+  it("asks the next day for what half a lesson showed, instead of showing it again", async () => {
+    const { game } = await started();
+    await toQuestion(game);
+    const shown = game.steps.value.slice(0, game.index.value).flatMap((s) => (s.type === "meet" ? [s.item] : []));
+    expect(shown.length).toBeGreaterThan(0);
     game.leave();
-    expect(loadKids().done).toBe(0);
-    expect(loadKids().knowledge[right]).toEqual({ good: 0, at: 0 });
+    vi.setSystemTime(new Date(2026, 11, 25, 12));
+    void game.start();
+    await settle();
+    const met = game.steps.value.flatMap((s) => (s.type === "meet" ? [s.item] : []));
+    expect(met.length).toBeGreaterThan(0);
+    for (const id of shown) expect(met).not.toContain(id);
+  });
+
+  it("puts the monster to sleep after three lessons, wakes it for one more and is awake the next day", async () => {
+    const { game } = await started();
+    for (const asleep of [false, false, true, true]) {
+      if (game.phase.value === "won") void game.start();
+      await settle();
+      expect(game.sleepy.value).toBe(false);
+      await finish(game);
+      await settle();
+      expect(game.sleepy.value).toBe(asleep);
+      expect(band.tune === null).toBe(asleep);
+      expect(noises.at(-1)).toMatch(asleep ? /^goodnight/ : /^fanfare/);
+    }
+    expect(loadKids()).toMatchObject({ done: 4, today: 4 });
+    vi.setSystemTime(new Date(2026, 11, 25, 12));
+    void game.start();
+    await settle();
+    await finish(game);
+    expect(game.sleepy.value).toBe(false);
+  });
+
+  it("plays another tune each lesson, quieter under the voice, and none to an empty room", async () => {
+    const { game } = await started();
+    expect(band.tune).toBe("bounce");
+    await toQuestion(game);
+    game.repeat();
+    expect(band.ducked).toBe(true);
+    await settle();
+    expect(band.ducked).toBe(false);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(band.tune).toBeNull();
+    void game.tap(game.answer.value as string);
+    expect(band.tune).toBe("bounce");
+    await settle();
+    await finish(game);
+    expect(band.tune).toBe("bounce");
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(band.tune).toBeNull();
+    void game.start();
+    await settle();
+    expect(band.tune).toBe("jungle");
+  });
+
+  it("is quiet at once when the parent turns the music off, and stays so", async () => {
+    const { game } = await started();
+    setMusic(false);
+    await settle();
+    expect(band.tune).toBeNull();
+    await finish(game);
+    expect(band.tunes).toEqual(["bounce"]);
   });
 
   it("says a written word aloud as it asks for it", async () => {
@@ -318,8 +427,8 @@ describe("useKidsGame", () => {
     await settle();
     expect(game.index.value).toBe(at + 1);
     game.leave();
-    expect(loadKids("reader").knowledge[clip]).toEqual({ good: 0, at: 0 });
-    expect(loadKids("little").knowledge).toEqual({});
+    expect(loadKids("reader").unfinished?.played).toContainEqual([clip, false]);
+    expect(loadKids("little").unfinished).toBeNull();
   });
 
   it("falls silent when the grown-up leaves", async () => {

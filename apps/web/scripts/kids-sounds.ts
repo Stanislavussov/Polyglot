@@ -3,7 +3,7 @@
 //   pnpm --filter @polyglot/web kids:sounds
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { KIDS_SOUNDS, type KidsSound } from "../src/lib/kids-content.ts";
+import { KIDS_GOODNIGHT, KIDS_SOUNDS, type KidsSound } from "../src/lib/kids-content.ts";
 
 const OUT = fileURLToPath(new URL("../public/kids/audio", import.meta.url));
 const RATE = 24000;
@@ -125,9 +125,23 @@ const SOUNDS: Record<KidsSound, () => Float64Array> = {
       { at: 0.94, length: 0.8, hz: (s) => 587 + 6 * Math.sin(s * 40), wave: kazoo, loud: swell },
       ...tune([1175, 1480, 1760, 2349], 0.1, 0.7, { wave: bell }).map((tone) => ({ ...tone, at: tone.at + 1.1 })),
     ]),
+  // Bells going down, slower and slower, as eyes that close.
+  goodnight: () =>
+    mix(
+      [
+        [784, 0],
+        [659, 0.45],
+        [523, 0.95],
+        [587, 1.5],
+        [440, 2.1],
+        [392, 2.8],
+        [262, 3.6],
+      ].map(([note = 0, at = 0]) => ({ at, length: 1.6, hz: () => note, wave: bell })),
+    ),
 };
 
-for (const id of KIDS_SOUNDS) {
+const ids: KidsSound[] = [...KIDS_SOUNDS, KIDS_GOODNIGHT];
+for (const id of ids) {
   const sound = SOUNDS[id]();
   const power = sound.reduce((all, value) => all + value * value, 0) / sound.length;
   const input = Buffer.from(Float32Array.from(sound, (value) => (value / Math.sqrt(power)) * LOUDNESS).buffer);

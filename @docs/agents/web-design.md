@@ -341,8 +341,14 @@ Letters and pictures there are drawn as large as the screen allows, the one exce
 `scene-*` tokens from "Feed the monster" and owns `kids-*`. Pictures are Microsoft's Fluent Emoji (flat, MIT) as files
 in `public/kids/pictures`, never the phone's own emoji; what must take any colour is drawn in `KidsPicture`.
 A child must succeed: a wrong picture fades out of the question until the right one is left, a missed thing is asked for
-again more easily in the same lesson, and a lesson ends with something well known. `lib/kids-memory.ts` brings things
-back after 1, 2, 4, 8… lessons. Lessons stay under 15 steps, and every fifth one only repeats.
+again more easily in the same lesson, and a lesson opens with two familiar things and ends with the best known one.
+`lib/kids-memory.ts` brings things back after 1, 3, 7, 16 and 35 days. `lessonOf` decides what a lesson is: the first of a
+day always brings something new, the others only while little waits to be repeated. Lessons stay under 15 steps. One left
+halfway, or lost with the browser, goes on the same day where it stopped; on another day its things are asked for, not
+shown again. After the third lesson of a day the monster falls asleep: the way on is still there, but small and still.
+Music plays behind (`lib/kids-music.ts`), another tune each lesson, much quieter while anything is said, and stops when
+nobody answers. The parent turns it off on the page or by the note beside the cross; the voice stays. The tunes are our
+own, played by `scripts/kids-music.ts`.
 Every question is heard, at every age: a seven-year-old reads their own language, not yet English, so a written word is
 never asked in silence (owner, 2026-12-24). A new word is said twice; its picture says it again, only the arrow goes on.
 A right answer first repeats the word alone, then comes the fun: `KidsBurst`, a silly move of the monster and one of

@@ -15,13 +15,17 @@
       </div>
       <p v-if="age" class="text-base">{{ t(ABOUT[age]) }}</p>
       <SceneTime v-if="level" />
+      <label v-if="level" class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
+        <span class="min-w-0 text-base">{{ t("web.kids.music") }}</span>
+        <input :checked="musicOn" type="checkbox" role="switch" class="switch" @change="setMusic(($event.target as HTMLInputElement).checked)" />
+      </label>
       <p v-if="phase === 'failed'" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
       <button v-if="level" ref="play" type="button" class="btn-primary w-full sm:w-auto" :disabled="phase === 'loading'" @click="begin">{{ t("web.kids.start") }}</button>
       <a v-if="age && !level" href="/learn/" class="btn-primary w-full sm:w-auto">{{ t("web.kids.toLearn") }}</a>
     </div>
 
     <div v-if="level && stickers.length > 0" class="card space-y-3">
-      <h2 class="text-2xl font-semibold">{{ t("web.kids.stickers", { count: stickers.length, total: KIDS_LESSONS.length }) }}</h2>
+      <h2 class="text-2xl font-semibold">{{ t("web.kids.stickers", { count: stickers.length, total: KIDS_STICKERS.length }) }}</h2>
       <ul class="flex flex-wrap gap-3" aria-hidden="true">
         <li v-for="name in stickers" :key="name" class="size-14"><img :src="`/kids/pictures/${name}.svg`" alt="" class="size-full" /></li>
       </ul>
@@ -43,6 +47,7 @@
       :wrong="wrong"
       :hint="hint"
       :sticker="sticker"
+      :sleepy="sleepy"
       :tried="tried"
       :open="open"
       :matched="matched"
@@ -64,8 +69,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
-import { KIDS_LESSONS, KIDS_STICKERS } from "../lib/kids-content";
+import { KIDS_STICKERS } from "../lib/kids-content";
 import type { KidsLevel } from "../lib/kids-lesson";
+import { musicOn, refreshMusic, setMusic } from "../lib/kids-music";
 import { KIDS_AGES, type KidsAge, loadKidsAge, saveKidsAge } from "../lib/kids-store";
 import { useKidsGame } from "../lib/use-kids-game";
 import BackLink from "./BackLink.vue";
@@ -74,7 +80,7 @@ import KidsStage from "./KidsStage.vue";
 import SceneTime from "./SceneTime.vue";
 import ToggleChip from "./ToggleChip.vue";
 
-const { asking, busy, cardHint, cheers, choose, done, hint, hush, index, leave, matched, misfit, mood, next, open, options, phase, placed, prize, put, repeat, resume, slot, start, step, steps, sticker, tap, tileHint, tried, turn, wrong } = useKidsGame();
+const { asking, busy, cardHint, cheers, choose, done, hint, hush, index, leave, matched, misfit, mood, next, open, options, phase, placed, prize, put, repeat, resume, sleepy, slot, start, step, steps, sticker, tap, tileHint, tried, turn, wrong } = useKidsGame();
 
 const LEVELS: Record<KidsAge, KidsLevel | null> = { "4–6": "little", "7–9": "reader", "10+": null };
 const ABOUT = { "4–6": "web.kids.little", "7–9": "web.kids.reader", "10+": "web.kids.older" } as const;
@@ -88,8 +94,10 @@ function pick(option: KidsAge): void {
   if (level.value) choose(level.value);
 }
 
+refreshMusic();
+
 const play = ref<HTMLElement | null>(null);
-const stickers = computed(() => KIDS_STICKERS.slice(0, Math.min(done.value, KIDS_LESSONS.length)));
+const stickers = computed(() => KIDS_STICKERS.slice(0, done.value));
 
 // The next lesson loads while the child still looks at the sticker: closing the stage would show the grown-up's page.
 const inside = ref(false);

@@ -183,15 +183,11 @@ const BETWEEN: readonly KidsLesson[] = [
   sentences(have("drum", "guitar"), have("rocket", "robot"), have("spoon", "cup")),
 ];
 
-const REVIEW_EVERY = 5;
-
-/** Words and something else in turn, so no two lessons in a row feel the same; every fifth one brings nothing new. */
+/** Words and something else in turn, so no two lessons in a row feel the same. When to repeat is `lessonOf`'s to say. */
 function course(): KidsLesson[] {
   const lessons: KidsLesson[] = [];
   const add = (lesson: KidsLesson | undefined): void => {
-    if (!lesson) return;
-    if (lessons.length % REVIEW_EVERY === REVIEW_EVERY - 1) lessons.push({ kind: "review" });
-    lessons.push(lesson);
+    if (lesson) lessons.push(lesson);
   };
   // Fewer lessons stand between than there are themes: the last themes would follow each other with nothing between.
   const every = WORD_THEMES.length / BETWEEN.length;
@@ -205,7 +201,7 @@ function course(): KidsLesson[] {
 
 export const KIDS_LESSONS: readonly KidsLesson[] = course();
 
-/** A new one for every lesson. None is a word taught here, so a sticker is always a surprise. */
+/** A new one for every finished lesson, reviews too, until all are collected. None is a word taught here, so a sticker is always a surprise. */
 export const KIDS_STICKERS: readonly string[] =
   "unicorn snowman trophy lollipop cupcake sauropod hedgehog lobster peacock flamingo swan racing-car otter party-popper sloth skunk squirrel raccoon flying-saucer hippopotamus gorilla llama rooster ferris-wheel hatching-chick turkey seal shrimp magic-wand jellyfish blowfish beaver bison fire-engine ladybug cricket sunflower cactus ringed-planet palm-tree cherry-blossom rose four-leaf-clover volcano maple-leaf spiral-shell glowing-star comet dragon desert-island roller-coaster carousel-horse circus-tent astronaut police-car motorcycle kick-scooter satellite t-rex parachute anchor speedboat ship crystal-ball canoe skateboard roller-skate medal fireworks gem confetti-ball puzzle-piece mammoth bowling baseball basketball tennis nesting-dolls bullseye flying-disc violin saxophone dodo accordion maracas banjo microphone doughnut bell cherries grapes kiwi taco avocado pancakes waffle pretzel treasure custard pie croissant popsicle ninja hot-dog hamburger lantern telescope ribbon top-hat squid camera compass world-map scorpion volleyball softball".split(
     " ",
@@ -217,7 +213,14 @@ export const KIDS_TREATS = ["candy", "balloon", "ice-cream", "cookie", "gift"] a
 export const KIDS_PRAISE = ["yum", "woo-hoo", "high-five", "yes-yes", "super"] as const;
 /** Silly noises behind the praise, in turn, so a right answer never sounds quite the same; the last one ends a lesson. */
 export const KIDS_SOUNDS = ["boing", "giggle", "xylophone", "babble", "whistle", "bubbles", "fanfare"] as const;
-export type KidsSound = (typeof KIDS_SOUNDS)[number];
+/** The monster yawns, and a little lullaby: enough for today. */
+export const KIDS_GOODNIGHT = "goodnight";
+export type KidsSound = (typeof KIDS_SOUNDS)[number] | typeof KIDS_GOODNIGHT;
+/** Tunes to play behind the lessons, a different one each time. */
+export const KIDS_TUNES = ["bounce", "jungle", "disco", "space"] as const;
+export type KidsTune = (typeof KIDS_TUNES)[number];
+/** Drawn by `scripts/kids-music.ts` to repeat after exactly this long. */
+export const KIDS_TUNE_SECONDS: Record<KidsTune, number> = { bounce: 34, jungle: 38, disco: 32, space: 42 };
 /** The monster's own lines, the same few every time: a child soon says them along. */
 const MONSTER_LINES: Record<string, string> = {
   yum: "Yum, yum, yum!",

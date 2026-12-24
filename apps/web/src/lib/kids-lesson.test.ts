@@ -4,9 +4,11 @@
  * 1. A new letter, word or colour is shown before it is ever asked for; sentences use only what was taught before.
  * 2. Every question has its right answer among the options once, and only things of the same kind beside it.
  * 3. The same question is never asked twice in a row.
- * 4. Old things come back in every lesson of new ones, what was missed among them, the best known last.
+ * 4. Old things come back in every lesson: two familiar ones open it, the best known one ends it.
  * 5. In a sentence, the other half of it is never offered as a trap.
- * 6. Every fifth lesson brings nothing new, and after the last lesson only such lessons follow.
+ * 6. The first lesson of a day brings something new, the others only when little waits to be repeated. After a long
+ *    break the first one only repeats; after the last lesson of the course all do.
+ * 6a. What was met on an earlier day is asked for, not shown again, unless it is missed.
  * 7. A missed thing is asked for again in the same lesson, a little later and with one wrong picture only.
  * 8. A lesson stays short enough for a small child.
  * 9. A child who reads gets the same lessons in writing: read a word, find a word, pairs of picture and word, letters
@@ -16,21 +18,34 @@
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { KIDS_LESSONS, KIDS_SOUNDS, KIDS_STICKERS, kidsClips, kidsItem, kidsPictureFiles } from "./kids-content";
-import { type KidsStep, kidsSteps, lessonAt, lessonClips, stickerAt, withRetry } from "./kids-lesson";
+import {
+  KIDS_GOODNIGHT,
+  KIDS_LESSONS,
+  KIDS_SOUNDS,
+  KIDS_STICKERS,
+  KIDS_TUNES,
+  kidsClips,
+  kidsItem,
+  kidsPictureFiles,
+} from "./kids-content";
+import { type KidsStep, kidsSteps, lessonClips, lessonOf, stickerAt, withRetry } from "./kids-lesson";
 import type { KidsKnowledge } from "./kids-memory";
 
 const LONGEST_LESSON = 14;
+const DAY = 100;
 const RANDOMS = [() => 0, () => 0.5, () => 0.999, Math.random];
 /** Taught in the lessons before this one. */
 const taught = (done: number): string[] =>
   KIDS_LESSONS.slice(0, done).flatMap((lesson) => (lesson.kind === "items" ? lesson.items : []));
 const knowledge = (done: number, good = 1): KidsKnowledge =>
-  Object.fromEntries(taught(done).map((id, at) => [id, { good, at: Math.min(at, done - 1) }]));
+  Object.fromEntries(taught(done).map((id, at) => [id, { good, due: at % 2 ? DAY : DAY + 3 }]));
+const REVIEW = { kind: "review" } as const;
+/** After so many lessons of the course, one that only repeats. */
+const REVIEWED = [2, 5, 20, KIDS_LESSONS.length];
 const everyLesson = RANDOMS.flatMap((random) =>
-  [...KIDS_LESSONS.keys(), KIDS_LESSONS.length, KIDS_LESSONS.length + 50].map((done) => ({
+  [...KIDS_LESSONS.entries(), ...REVIEWED.map((done) => [done, REVIEW] as const)].map(([done, lesson]) => ({
     done,
-    steps: kidsSteps(done, knowledge(done), random),
+    steps: kidsSteps(lesson, knowledge(done), DAY, random),
   })),
 );
 const asked = (step: KidsStep): [string, string[]][] => {
@@ -39,9 +54,9 @@ const asked = (step: KidsStep): [string, string[]][] => {
   return [];
 };
 const readerLessons = RANDOMS.flatMap((random) =>
-  [...KIDS_LESSONS.keys(), KIDS_LESSONS.length].map((done) => ({
+  [...KIDS_LESSONS.entries(), ...REVIEWED.map((done) => [done, REVIEW] as const)].map(([done, lesson]) => ({
     done,
-    steps: kidsSteps(done, knowledge(done), random, "reader"),
+    steps: kidsSteps(lesson, knowledge(done), DAY, random, "reader"),
   })),
 );
 const publicFile = (path: string) => fileURLToPath(new URL(`../../public/kids/${path}`, import.meta.url));
@@ -94,20 +109,29 @@ describe("kidsSteps", () => {
     }
   });
 
-  it("repeats what was missed, more easily, and ends with what the child knows best", () => {
-    const now = {
-      ...knowledge(6, 2),
-      dog: { good: 0, at: 4 },
-      cat: { good: 0, at: 4 },
-      apple: { good: 5, at: -60 },
-    };
-    const last = kidsSteps(6, now).slice(-3);
-    expect(last.map((step) => step.type === "find" && step.item)).toEqual([
-      expect.stringMatching(/dog|cat/),
-      expect.stringMatching(/dog|cat/),
-      "apple",
-    ]);
-    expect(last.map((step) => step.type === "find" && step.options.length)).toEqual([2, 2, 3]);
+  it("opens with two familiar things and ends with the best known", () => {
+    const later = Object.fromEntries(taught(6).map((id) => [id, { good: 2, due: DAY + 1 }]));
+    const missed = { good: 0, due: 90 };
+    const now = { ...later, dog: missed, cat: missed, apple: { good: 5, due: 90 } };
+    const steps = kidsSteps({ kind: "items", items: ["sun", "moon", "star"] }, now, DAY);
+    expect(steps.slice(0, 3).map(({ type }) => type)).toEqual(["find", "find", "meet"]);
+    expect(steps.at(-1)).toMatchObject({ type: "find", item: "apple" });
+    // Missed before, so only one wrong picture stands beside it.
+    const again = steps.find((step) => step.type === "find" && step.item === "dog");
+    expect(again?.type === "find" && again.options.length).toBe(2);
+  });
+
+  it("asks for what an unfinished lesson showed on another day, and shows it again only after a miss", () => {
+    for (const level of ["little", "reader"] as const) {
+      const now = { cat: { good: 1, due: DAY }, dog: { good: 1, due: DAY } };
+      const steps = kidsSteps({ kind: "items", items: ["cat", "dog", "fish"] }, now, DAY, () => 0.5, level);
+      expect(steps.flatMap((step) => (step.type === "meet" ? [step.item] : []))).toEqual(["fish"]);
+      const at = steps.findIndex((step) => step.type === "find" && step.item === "dog");
+      const after = withRetry(steps, at);
+      const shown = after.findIndex((step) => step.type === "meet" && step.item === "dog");
+      expect(shown).toBeGreaterThan(at);
+      expect(after[shown + 1]).toMatchObject({ type: "find", item: "dog" });
+    }
   });
 
   it("does not offer the other half of a sentence", () => {
@@ -121,12 +145,6 @@ describe("kidsSteps", () => {
     }
   });
 
-  it("brings nothing new in every fifth lesson and after the last one", () => {
-    const reviews = KIDS_LESSONS.flatMap(({ kind }, at) => (kind === "review" ? [at + 1] : []));
-    expect(reviews).toEqual(reviews.map((_, i) => (i + 1) * 5));
-    expect(lessonAt(KIDS_LESSONS.length + 7)).toEqual({ kind: "review" });
-  });
-
   it("has pairs of three pictures, two of each", () => {
     const games = everyLesson.flatMap(({ steps }) => steps).filter((step) => step.type === "pairs");
     expect(games.length).toBeGreaterThan(0);
@@ -134,6 +152,31 @@ describe("kidsSteps", () => {
       expect(cards).toHaveLength(6);
       expect(new Set(cards).size).toBe(3);
     }
+  });
+});
+
+describe("lessonOf", () => {
+  const waiting = (count: number): KidsKnowledge =>
+    Object.fromEntries(
+      taught(20)
+        .slice(0, count)
+        .map((id) => [id, { good: 1, due: DAY }]),
+    );
+  const place = { next: 4, lastDay: DAY, today: 1 };
+
+  it("brings something new in the first lesson of a day, whatever waits", () => {
+    expect(lessonOf({ ...place, lastDay: DAY - 1, today: 3 }, waiting(30), DAY)).toBe(KIDS_LESSONS[4]);
+    expect(lessonOf({ next: 0, lastDay: null, today: 0 }, {}, DAY)).toBe(KIDS_LESSONS[0]);
+  });
+
+  it("only repeats later in the day while much waits", () => {
+    expect(lessonOf(place, waiting(6), DAY)).toEqual(REVIEW);
+    expect(lessonOf(place, waiting(5), DAY)).toBe(KIDS_LESSONS[4]);
+  });
+
+  it("begins with what is known after a long break and never runs out", () => {
+    expect(lessonOf({ ...place, lastDay: DAY - 10 }, waiting(3), DAY)).toEqual(REVIEW);
+    expect(lessonOf({ next: KIDS_LESSONS.length, lastDay: null, today: 0 }, waiting(3), DAY)).toEqual(REVIEW);
   });
 });
 
@@ -229,10 +272,11 @@ describe("kids content", () => {
   });
 
   it("has a recording for everything said and a picture for everything shown", () => {
-    const recorded = [...kidsClips().map(({ id }) => id), ...KIDS_SOUNDS];
+    const recorded = [...kidsClips().map(({ id }) => id), ...KIDS_SOUNDS, KIDS_GOODNIGHT];
     for (const { steps } of [...everyLesson, ...readerLessons])
       expect(recorded).toEqual(expect.arrayContaining(lessonClips(steps)));
     expect(recorded.filter((id) => !existsSync(publicFile(`audio/${id}.mp3`)))).toEqual([]);
+    expect(KIDS_TUNES.filter((id) => !existsSync(publicFile(`music/${id}.mp3`)))).toEqual([]);
     expect(kidsPictureFiles().filter((id) => !existsSync(publicFile(`pictures/${id}.svg`)))).toEqual([]);
   });
 });

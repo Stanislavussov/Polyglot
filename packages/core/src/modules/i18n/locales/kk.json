@@ -1588,5 +1588,8 @@
   "web.kids.repeat": "Қайталау",
   "web.kids.next": "Келесі",
   "web.kids.won": "Жаңа жапсырма!",
-  "web.kids.card": "{number}-карта"
+  "web.kids.card": "{number}-карта",
+  "web.kids.music": "Музыка",
+  "web.kids.more": "Тағы бір рет",
+  "web.kids.goodnight": "Бүгінге жетеді. Ертең кездескенше!"
 }
