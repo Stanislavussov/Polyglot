@@ -374,6 +374,43 @@ async function kidsWayOut(page, shot) {
   return problems;
 }
 
+/** Runs in the page: the game is one card on it, whole between the header and the dock, with every sweet on its stage. */
+function feedStageChecks() {
+  const problems = [];
+  const card = document.querySelector(".playing").getBoundingClientRect();
+  const stage = document.querySelector(".playing .stage").getBoundingClientRect();
+  const bar = (selector) => [...document.querySelectorAll(selector)].map((el) => el.getBoundingClientRect()).find((box) => box.height > 0);
+  const top = bar("header")?.bottom ?? 0;
+  const bottom = bar(".shadow-dock")?.top ?? innerHeight;
+  if (card.top < top - 1) problems.push(`${Math.round(top - card.top)}px of the game is under the header`);
+  if (card.bottom > bottom + 1) problems.push(`${Math.round(card.bottom - bottom)}px of the game is under the dock or off the screen`);
+  if (document.querySelector(".playing").scrollWidth > card.width + 1) problems.push("the game is wider than its card");
+  for (const sweet of document.querySelectorAll(".playing .sweet")) {
+    const box = sweet.getBoundingClientRect();
+    if (box.left < stage.left - 1 || box.right > stage.right + 1 || box.bottom > stage.bottom + 1) problems.push(`"${sweet.textContent.trim()}" leaves the stage`);
+  }
+  return problems;
+}
+
+/** Starts "Feed the monster", then answers wrong, which brings the longest message and the button that goes on. */
+async function feedWalk(page, shot) {
+  const problems = [];
+  const check = async (state) => {
+    for (const problem of await page.evaluate(feedStageChecks)) problems.push(`${state}: ${problem}`);
+    await shot(state, false);
+  };
+  await page.locator("section .btn-primary").first().click();
+  await page.locator(".playing .sweet").first().waitFor();
+  await page.waitForTimeout(600);
+  await check("play");
+  // The first order's right answer is the first option (fixtures.mjs).
+  await page.keyboard.press("Digit2");
+  await page.locator(".playing .stage-slot > .btn-primary").waitFor();
+  await page.waitForTimeout(400);
+  await check("missed");
+  return problems;
+}
+
 /** Headless browsers may lack the codec or the speaker, and real speech takes minutes: each clip ends at once. */
 function instantSpeech() {
   HTMLMediaElement.prototype.play = function () {
@@ -464,6 +501,7 @@ async function audit() {
           entry.modeBoxTops = await modeDrift(page, shot);
         }
         if (name === "kids") entry.stage = await kidsWalk(page, shot);
+        if (name === "feed") entry.feed = await feedWalk(page, shot);
         if (name === "review") {
           await page.locator("article.card .btn-primary").click();
           await shot("answer");
@@ -508,6 +546,7 @@ function summarize(report) {
     if (entry.firstCls > 0.1) problems.push(`${entry.tag}: layout shift on a first visit ${entry.firstCls}`);
     for (const failure of new Set(entry.contrast)) problems.push(`${entry.tag}: contrast below WCAG AA, ${failure}`);
     for (const problem of entry.stage ?? []) problems.push(`${entry.tag}: kids mode, ${problem}`);
+    for (const problem of entry.feed ?? []) problems.push(`${entry.tag}: feed the monster, ${problem}`);
     if (entry.modeBoxTops) {
       const [, mentor, grammar] = entry.modeBoxTops;
       if (mentor !== grammar) problems.push(`${entry.tag}: the text box moves between modes ${entry.modeBoxTops.join(" → ")}`);

@@ -137,7 +137,7 @@ Every new or changed screen works on all of them; "it fits on my phone" is not a
   BROWSER=webkit VIEWS=all PAGES=<page> pnpm --filter @polyglot/web visual
   ```
 
-  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode has (`kidsWalk`).
+  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`) and "Feed the monster" (`feedWalk`) have.
   WebKit on a computer is close to an iPhone, not equal: sound, the keyboard and the notch need a real device, and
   the reply says so when none was used.
 
@@ -298,9 +298,10 @@ word. Day or night there is the learner's own choice (`SceneTime`), whatever the
 One language per game unless the learner picks "All mixed":
 `FeedLanguages` shows that choice before a game and after it. Three ways feed a sweet: a tap, a
 drop on the monster, a flick down; let go elsewhere, it floats back. Digits answer by the key's place, not its character.
-A race against time always has a way out: "No hurry" and `prefers-reduced-motion` both keep the sweets still. On a phone
-the game covers the header and the dock, with a cross to leave it. A level is passed when the monster is full (`goal` in the
-engine); level and stars are kept on the device. The timer never runs in a hidden tab.
+A race against time always has a way out: "No hurry" and `prefers-reduced-motion` both keep the sweets still. The
+game is played inside its card on every screen, never full screen (owner, 2026-12-24: only kids mode covers the screen);
+the stage takes the height left between header and dock. A level is passed when the monster is full (`goal` in the
+engine); level and stars are kept on the device. The timer never runs in a hidden tab or behind an open menu.
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
