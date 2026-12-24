@@ -264,3 +264,4 @@
 - Kids mode now helps little ones remember for real: a word comes back the next day, then after a few days, a week and longer. Every day brings something new, and a lesson left halfway goes on from the same place.
 - Kids mode has music: four cheerful tunes that turn down whenever the monster speaks. Had enough? Switch them off before the game or right in it, with the note beside the cross.
 - After three lessons in kids mode the monster yawns and falls asleep, so it is easier to put the phone away. One more round is still there if you want it.
+- A random monster is now simpler and friendlier: it wears one or two special things, such as a hairstyle, glasses or freckles, instead of everything at once.
