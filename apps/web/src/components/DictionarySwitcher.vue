@@ -45,7 +45,7 @@
       <template #footer>
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button type="button" class="btn-secondary" @click="close">{{ t("web.dictionaries.cancel") }}</button>
-          <button v-if="mode === 'delete'" type="button" class="btn-primary !bg-danger" :disabled="busy" @click="confirmDelete">{{ deleteLabel }}</button>
+          <button v-if="mode === 'delete'" type="button" class="btn-danger" :disabled="busy" @click="confirmDelete">{{ deleteLabel }}</button>
           <button v-else type="submit" form="dictionary-name-form" class="btn-primary" :disabled="busy || name.trim() === ''">{{ t("web.dictionaries.save") }}</button>
         </div>
       </template>
