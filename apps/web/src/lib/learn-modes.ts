@@ -21,12 +21,14 @@ import type { LearnPageName, Me } from "./types";
 
 export type GamePage = "snake" | "feed" | "explain" | "run";
 
+export type ActivityPage = Exclude<LearnPageName, "learn" | "games" | GamePage>;
+
 export interface LearnMode {
-  page: Exclude<LearnPageName, "learn" | "games">;
+  page: GamePage | ActivityPage;
   href: string;
   icon: Component;
   hue: Hue;
-  /** Scallops of the icon's shape: a different outline per mode, so tiles differ by more than colour. */
+  /** Scallops of the icon's shape: a different outline per mode, so the sheet's tiles differ by more than colour. */
   lobes: number;
   /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin, the phrase run
    *  to those who learn English, the one language it has phrases in. */
@@ -102,8 +104,8 @@ export function isGamesPage(page: string): boolean {
   );
 }
 
-export function isGame(page: string): page is GamePage {
-  return isGamesPage(page) && page !== "games";
+export function isGame(page: LearnMode["page"]): page is GamePage {
+  return isGamesPage(page);
 }
 
 export function learnModes(features: LearnFeatures): readonly LearnModeGroup[] {
