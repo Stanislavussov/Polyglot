@@ -58,7 +58,7 @@ retention is the control bounding it — check it before widening what is logged
 | Notifications | `notification.sent`, `.delivery_log_failed`, `.interaction` (`deliveryId`, `kind`, `action`), `.interaction_log_failed`, `.dictionary_exhausted`, `.preset.picked`/`.exhausted`/`.no_candidates`/`.unresolvable`, `nudge.*`, `retention.*` |
 | Momentum | `momentum.effort_recorded` (debug), `.record_failed`, `.mature_word`, `.band_changed`, `.praise_shown`, `.recovery_shown`, `.progress_opened`, `.weekly_line_shown`, `.backfill_finished`, `.recompute_failed` |
 | Progress | `progress.month_closed`, `.reward_granted` (`cycle`, `plan`, `action`), `.reward_deferred` (once per user-cycle), `.close_finished`, `.close_failed` |
-| Promo codes | `promo.activation` (`status`, `surface`: `web` \| `bot`), `.extended` (`code`), `.ending_announced` (`code`, `where`: `telegram` \| `site`), `.ending_failed`, `.sweep_failed` |
+| Promo codes | `promo.activation` (`status`, `surface`: `web` \| `bot`), `.extended` (`code`), `.ending_announced` (`code`, `where`: `telegram` \| `nowhere`), `.ending_failed`, `.sweep_failed` |
 | Voice | `voice.transcribed`, `.transcribe_failed`, `.transcribe_empty`, `.too_long` |
 | Words from a photo | `photo_words.completed`, `photo_words.failed` |
 | TTS | `card.tts_played`, `.tts_failed` |

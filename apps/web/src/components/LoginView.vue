@@ -1,18 +1,7 @@
 <template>
   <main class="grid min-h-dvh place-items-center bg-canvas px-4 py-10">
     <div class="w-full max-w-sm">
-      <aside class="mb-4 rounded-2xl bg-primary-soft px-4 py-3 text-center text-sm text-primary-soft-fg">
-        <p>{{ t("web.login.beta") }}</p>
-        <!-- The form needs an account: the link only remembers it for after the sign-in, so the page says so. -->
-        <p v-if="feedback" class="mt-2 font-semibold">{{ t("web.login.betaSignIn") }}</p>
-        <a
-          v-else
-          :href="feedbackLogin"
-          class="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
-        >
-          {{ t("web.login.betaLink") }}
-        </a>
-      </aside>
+      <p class="mb-4 rounded-2xl bg-primary-soft px-4 py-3 text-center text-sm text-primary-soft-fg">{{ t("web.login.beta") }}</p>
       <section class="card px-6 py-8 text-center sm:px-8 sm:py-10" aria-labelledby="login-title">
         <MonsterMark class="mx-auto size-14" />
         <h1 id="login-title" class="mt-6 text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
@@ -34,7 +23,7 @@
             @google="(credential) => enter(() => api.loginWithGoogle(credential))"
             @unavailable="notice = 'unavailable'"
           />
-          <div v-else-if="notice !== 'failed'" class="flex flex-col gap-3" aria-hidden="true">
+          <div v-else-if="notice !== 'unavailable'" class="flex flex-col gap-3" aria-hidden="true">
             <div class="skeleton h-10 rounded-full"></div>
             <div class="skeleton h-10 rounded-full"></div>
           </div>
@@ -54,7 +43,9 @@
           >
             {{ noticeText }}
           </p>
-          <p v-else-if="config && !waiting" class="text-sm text-ink-muted">
+          <!-- A reload, as the installed app has no reload button of its own; the address keeps the page to return to. -->
+          <button v-if="notice === 'unavailable'" type="button" class="btn-secondary mt-3" @click="reload">{{ t("web.common.retry") }}</button>
+          <p v-if="!notice && config && !waiting" class="text-sm text-ink-muted">
             {{ t("web.login.botHint") }}
           </p>
         </div>
@@ -79,14 +70,14 @@ import { computed, onMounted, onUnmounted, ref } from "vue";
 import { api } from "../lib/api";
 import { type BotSignIn, forgetBotSignIn, newBotSignIn, pollBotSignIn, savedBotSignIn } from "../lib/bot-sign-in";
 import { claimDevice } from "../lib/device-data";
-import { asksForFeedback, FEEDBACK_PATH } from "../lib/feedback-link";
-import { loginUrl, returnPath } from "../lib/return-path";
+import { returnPath } from "../lib/return-path";
 import type { Me } from "../lib/types";
 import { lang, setLang, t } from "../lib/i18n";
 import { inviteTokenIn } from "../lib/invite-link";
 import { promoCodeIn } from "../lib/promo";
 import { inTelegramBrowser } from "../lib/pwa-runtime";
 import { isStandalone } from "../lib/push";
+import { withRetries } from "../lib/retry";
 import {
   loadTelegramWidget,
   openTelegramLogin,
@@ -113,8 +104,6 @@ const waiting = ref<BotSignIn | null>(null);
 let stopPolling: (() => void) | null = null;
 const promoCode = promoCodeIn(returnPath(window.location.search));
 const invited = inviteTokenIn(returnPath(window.location.search)) !== null;
-const feedback = asksForFeedback(returnPath(window.location.search));
-const feedbackLogin = loginUrl(FEEDBACK_PATH, "");
 const devLogin = ref(false);
 const notice = ref<Notice | null>(null);
 const noticeText = computed(() =>
@@ -171,22 +160,14 @@ function onTelegram(user: TelegramLoginUser | null): void {
 
 onUnmounted(() => stopPolling?.());
 
-onMounted(async () => {
-  // Before anything else: inside Telegram's popup this hands the login back and closes the window.
-  const redirected = takeTelegramButtonLogin() ?? takeTelegramRedirect();
-  await setLang(navigator.language.slice(0, 2));
-  if (redirected) {
-    await enter(() => api.loginWithTelegram(redirected));
-    return;
-  }
-  // An open session skips the login; the lookup is silent on 401 because this is the login page.
-  const existing = await api.me().catch(() => null);
-  if (existing) {
-    window.location.replace(returnPath(window.location.search));
-    return;
-  }
+function reload(): void {
+  window.location.reload();
+}
+
+async function showSignIn(): Promise<void> {
   try {
-    const auth = await api.authConfig();
+    // A server restarting for a deploy is back in seconds: wait for it before giving up.
+    const auth = await withRetries(() => api.authConfig(), [1000, 3000]);
     devLogin.value = auth.devLogin;
     // A local run cannot use Telegram (it refuses localhost as a bot domain), so dev login replaces it.
     if (!auth.devLogin) {
@@ -202,7 +183,26 @@ onMounted(async () => {
       if (phoneWorks) void loadTelegramWidget().then(() => (phoneReady.value = true), () => undefined);
     }
   } catch {
-    notice.value = "failed";
+    notice.value = "unavailable";
   }
+}
+
+onMounted(async () => {
+  // Before anything else: inside Telegram's popup this hands the login back and closes the window.
+  const redirected = takeTelegramButtonLogin() ?? takeTelegramRedirect();
+  await setLang(navigator.language.slice(0, 2));
+  if (redirected) {
+    await enter(() => api.loginWithTelegram(redirected));
+    // Refused (an old link, say): without the buttons "try again" would be a dead end.
+    if (notice.value === "failed") await showSignIn();
+    return;
+  }
+  // An open session skips the login; the lookup is silent on 401 because this is the login page.
+  const existing = await api.me().catch(() => null);
+  if (existing) {
+    window.location.replace(returnPath(window.location.search));
+    return;
+  }
+  await showSignIn();
 });
 </script>

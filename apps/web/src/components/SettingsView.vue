@@ -56,23 +56,25 @@
       <ExtensionConnections row>
         <a href="/extension/" class="btn-secondary">{{ t("web.lookup.customize") }}</a>
       </ExtensionConnections>
-      <ReportIssue />
+      <SettingsRow :icon="MessageSquarePlus" :title="t('web.report.title')" @press="reportOpen = true" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { MessageSquarePlus } from "lucide-vue-next";
 import AppSelect from "./AppSelect.vue";
 import LangFlag from "./LangFlag.vue";
 import { computed, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import { t } from "../lib/i18n";
+import { reportOpen } from "../lib/report-form";
 import { languageName, saveSettings, settings } from "../lib/settings-store";
 import ExtensionConnections from "./ExtensionConnections.vue";
 import InstallApp from "./InstallApp.vue";
 import NotificationSettings from "./NotificationSettings.vue";
-import ReportIssue from "./ReportIssue.vue";
+import SettingsRow from "./SettingsRow.vue";
 import SignInMethods from "./SignInMethods.vue";
 import TemplateEditor from "./TemplateEditor.vue";
 import ThemeSettings from "./ThemeSettings.vue";
