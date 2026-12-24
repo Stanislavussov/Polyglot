@@ -27,6 +27,13 @@ describe("easeIn", () => {
     expect(answers([...ready, item("weather")])).toEqual(["cat", "dog", "weather", "sun"]);
   });
 
+  it("takes a noun with its article for one word", () => {
+    expect(answers([item("in Kontakt bleiben", "expression"), item("der Baum", "expression")])).toEqual([
+      "der Baum",
+      "in Kontakt bleiben",
+    ]);
+  });
+
   it("leaves a game of phrases alone as it was dealt", () => {
     const phrases = [item("give up", "phrasal_verb"), item("get on", "phrasal_verb")];
     expect(answers(phrases)).toEqual(["give up", "get on"]);

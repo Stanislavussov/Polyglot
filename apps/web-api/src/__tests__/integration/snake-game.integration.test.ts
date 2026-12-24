@@ -86,15 +86,10 @@ describe("web word game (integration)", () => {
 
     const game = gameOf(await browser.post("/api/games/snake"));
     expect(game?.languageCode).toBe("de");
-    // Short single words open the game; the phrase waits for the fourth board.
-    expect(game?.items[0]).toEqual({ entryId: tree, answer: "Baum", clue: "дерево", clueLang: "ru", kind: "word" });
-    expect(game?.items[3]).toEqual({
-      entryId: house,
-      answer: "das Haus",
-      clue: "дом",
-      clueLang: "ru",
-      kind: "expression",
-    });
+    expect(game?.items.slice(0, 2)).toEqual([
+      { entryId: house, answer: "das Haus", clue: "дом", clueLang: "ru", kind: "expression" },
+      { entryId: tree, answer: "Baum", clue: "дерево", clueLang: "ru", kind: "word" },
+    ]);
     expect(game?.items.filter((item) => item.entryId === null)).toHaveLength(8);
 
     // The JSON that reached the browser is a playable game: walking its path solves the first word.

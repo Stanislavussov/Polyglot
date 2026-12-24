@@ -1,4 +1,5 @@
-import { LEADS, withoutNotes } from "../word-feed/options.js";
+import { withoutNotes } from "../word-feed/options.js";
+import { LEADS } from "../word-snake/items.js";
 
 /** Below this an ending cannot be told from another word: "hear" is not "heart", nor "party" a "part". */
 const MIN_STEM = 7;
