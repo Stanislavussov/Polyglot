@@ -401,9 +401,9 @@ export const wordReviewLog = pgTable(
     userId: integer("user_id")
       .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
-    /** Where it was answered: 'flashcard' (bot cards) | 'web' (web cards) | 'snake' | 'feed' */
+    /** Where it was answered: 'flashcard' (bot cards) | 'web' (web cards) | 'snake' | 'feed' | 'explain' */
     sessionType: text("session_type").notNull(),
-    /** 'again' is a mistake. Null in rows older than this column. */
+    /** 'again' is a mistake. Null in rows older than this column, and for a description that is no grade. */
     rating: varchar("rating", { length: 8 }).$type<SrsRating>(),
     /** Wrong tries before the answer. */
     misses: integer("misses").notNull().default(0),

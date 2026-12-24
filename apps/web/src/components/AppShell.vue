@@ -72,7 +72,7 @@
             </DialogClose>
           </div>
           <!-- The dock's pages too: new learners looked for them here (owner, 2026-12-24). -->
-          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" @close="drawerOpen = false" /></div>
+          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" /></div>
           <UserMenu :active="page === 'extension' || page === 'promo'" @navigate="navigate" @close="drawerOpen = false" />
         </DialogContent>
       </DialogPortal>
@@ -185,6 +185,7 @@ import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
 import GrammarCheckView from "./GrammarCheckView.vue";
+import GamesView from "./GamesView.vue";
 import LearnView from "./LearnView.vue";
 import LessonView from "./LessonView.vue";
 import MistakesView from "./MistakesView.vue";
@@ -239,6 +240,7 @@ const views = {
   settings: SettingsView,
   plan: PlanView,
   learn: LearnView,
+  games: GamesView,
   mentor: MentorChatView,
   grammar: GrammarCheckView,
   expressions: ExpressionsView,
@@ -271,6 +273,7 @@ const PAGE_PATH: Record<PageName, string> = {
   welcome: "/welcome/",
   plan: "/plan/",
   learn: "/learn/",
+  games: "/learn/games/",
   mentor: "/learn/mentor/",
   grammar: "/learn/grammar/",
   expressions: "/learn/expressions/",
@@ -303,6 +306,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   welcome: "web.welcome.title",
   plan: "web.plan.title",
   learn: "web.nav.learn",
+  games: "web.learn.hub.group.play",
   mentor: "web.learn.mentor",
   grammar: "web.learn.grammar",
   expressions: "web.learn.expressions",

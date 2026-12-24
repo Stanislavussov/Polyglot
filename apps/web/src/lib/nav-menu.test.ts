@@ -6,7 +6,7 @@ const pages = (progress: boolean) => menuGroups(progress).map((group) => group.i
 describe("the side menu", () => {
   it("holds study, then what is the learner's own, then the account", () => {
     expect(pages(true)).toEqual([
-      ["translate", "dictionary", "review", "learn"],
+      ["translate", "dictionary", "review", "games", "learn"],
       ["monster", "friends", "progress"],
       ["settings", "plan"],
     ]);
@@ -25,7 +25,18 @@ describe("the side menu", () => {
     expect(isInMenuItem("friends", "words")).toBe(true);
     expect(isInMenuItem("friends", "friend")).toBe(true);
     expect(isInMenuItem("dictionary", "ask")).toBe(true);
-    expect(isInMenuItem("learn", "snake")).toBe(true);
+    expect(isInMenuItem("learn", "grammar")).toBe(true);
     expect(isInMenuItem("settings", "plan")).toBe(false);
+  });
+
+  it("lights Games alone on a game, and the rest of learning alone elsewhere", () => {
+    for (const page of ["games", "snake", "feed", "explain", "run"] as const) {
+      expect(isInMenuItem("games", page)).toBe(true);
+      expect(isInMenuItem("learn", page)).toBe(false);
+    }
+    for (const page of ["learn", "grammar", "kids"] as const) {
+      expect(isInMenuItem("learn", page)).toBe(true);
+      expect(isInMenuItem("games", page)).toBe(false);
+    }
   });
 });

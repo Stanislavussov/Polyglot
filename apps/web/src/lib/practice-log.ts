@@ -41,5 +41,5 @@ export function adoptUnsent(game: "snake" | "feed", unsent: readonly { entryId: 
 
 export function modeOfPage(page: PageName): PracticeMode | null {
   if (page === "review") return "cards";
-  return isLearnPage(page) && page !== "learn" ? (page as PracticeMode) : null;
+  return isLearnPage(page) && page !== "learn" && page !== "games" ? (page as PracticeMode) : null;
 }

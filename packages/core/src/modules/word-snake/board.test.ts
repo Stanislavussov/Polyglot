@@ -44,6 +44,20 @@ describe("buildBoard", () => {
     }
   });
 
+  it("turns diagonally now and then, and never on a straight board", () => {
+    const diagonalShare = (straight: boolean) => {
+      const steps = SEEDS.flatMap((seed) => {
+        const answer = tokensOf("neighbour");
+        const { path } = buildBoard({ answer, decoys: [], fillLetters: ["E"], rng: seededRandom(seed), straight });
+        return path.slice(1).map((cell, i) => Math.abs(cell - (path[i] as number)));
+      });
+      return steps.filter((step) => step === 4 || step === 6).length / steps.length;
+    };
+    expect(diagonalShare(false)).toBeGreaterThan(0.1);
+    expect(diagonalShare(false)).toBeLessThan(0.35);
+    expect(diagonalShare(true)).toBe(0);
+  });
+
   it("fills every cell of the 5x5 board", () => {
     const { board } = boardFor("weather", "fill");
     expect(board.cells).toHaveLength(25);

@@ -88,9 +88,13 @@ Each section owns one of Google's brand hues (`hue-*` tokens, `apps/web/src/lib/
 Translate blue, Dictionary yellow, Review green, Learn violet, Progress red. The hue marks the
 section in the sidebar and the phone tabs (a pill in the hue's soft tone behind the current one), and tints only the
 *icon* of a secondary action (`BarAction.hue`); buttons, cards and text stay neutral. One exception: the Learn hub's
-mode tiles (`LearnView`) each wear their own hue, as on the landing: a soft media area with the icon on an M3 "cookie"
+mode tiles (`LearnTiles`) each wear their own hue, as on the landing: a soft media area with the icon on an M3 "cookie"
 shape (`ShapeIcon`, a different number of scallops per mode), so the modes read apart at a glance. Colour never carries meaning alone:
 an icon and a label always come with it.
+
+The Games page shows a moment of each game instead of the icon (`GamePicture`; owner, 2026-12-24: real pictures from the games, rich in
+colour but not childish: deep tones, words first). They are drawn from the game's own parts, so they follow the game and the learner's monster; a new game needs one. Only
+the 3D run is a photo, `public/games/run.webp`: a 16:9 crop of its stage with the texts hidden, taken anew when its look changes.
 
 ## Type scale — the only allowed sizes
 
@@ -311,10 +315,10 @@ Save button. A tap on any other printed word translates and selects it. Labels n
 ## Quick buttons (`QuickNav`)
 
 Phones show M3's navigation bar (`MobileDock`) on every page, four tabs with an icon over a one-word name: Translate,
-Dictionary, Review, Learn. The current tab's icon sits in a pill. Keep the names to one short word in every language.
+Dictionary, Review, Activities. The current tab's icon sits in a pill. Keep the names to one short word in every language.
 The bar's top corners are rounded (28px) with a hairline and an upward shadow (`shadow-dock`): the owner's choice over
 M3's square, flat bar; without the edge the curve vanishes against a white card scrolling under it.
-Learn opens `LearnSheet`, a sheet over the page with every learning mode: games first, as large tiles in a group of their own, the rest as
+Activities opens `LearnSheet`, a sheet over the page with every learning mode: games first, as large tiles in a group of their own, the rest as
 rows. A new game or mode is one entry in `lib/learn-modes.ts`, which also feeds the Learn page; it never gets a tab of
 its own, because a fifth name does not fit a small phone in the longer languages.
 Desktop shows neither the panel nor the tabs. Every tab and menu item has its own icon: two places never share one.
@@ -322,10 +326,11 @@ Desktop shows neither the panel nor the tabs. Every tab and menu item has its ow
 ## Side menu (`NavList`, `lib/nav-menu.ts`)
 
 One menu for the desktop sidebar and the phone drawer, in three groups with a heading each: every day (Translate, Dictionary,
-Review, Learning), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). Whatever a learner may want to
+Review, Games, Activities), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). Whatever a learner may want to
 find has a line here: the monster and the friends behind the avatar went unnoticed (owner, 2026-12-24). The dock's four
-pages are in the drawer too: new learners looked for them there. The arrow beside Learning opens the list of modes from
-`lib/learn-modes.ts` in place, closed at first so the groups under it stay in sight; the name opens the Learn page.
+pages are in the drawer too: new learners looked for them there. Games opens the games' own page
+(`GamesView`), Activities the page of every mode (`LearnView`), both drawn with `LearnTiles`. They are plain links like every
+other line, with no list unfolding under them; a game lights Games, any other mode Activities (owner, 2026-12-24).
 
 The button at the foot (`UserMenu`) says "More options" and keeps only the rare things: the extension, installing the app,
 a promo code, feedback, signing out. Nothing stands in both.
@@ -359,8 +364,8 @@ Every other game shares `GameLanguage` (the language badge opens the choice), `G
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
 line) and `ComposerCard`, whose placeholder is a way to begin. The bubble's first words name the language to answer in, with its flag. Every judged answer,
-guessed or not, ends the word: the learner's text with its mistakes underlined (`TalkTranscript`), the monster's check (corrected text, each reason, a
-dictionary definition), then only "Next word". One description and one check a word, no chat under it: the owner asked that it never grows (2026-12-24).
+guessed or not, ends the word: the learner's text with its mistakes underlined (`TalkTranscript`), the monster's check (at most two
+clear mistakes with a short friendly reason, never remarks on style, and a dictionary definition; owner, 2026-12-24), then only "Next word". One description and one check a word, no chat under it: the owner asked that it never grows (2026-12-24).
 The box empties on sending; the save button stands by the word. Voice and typing work as everywhere else.
 "Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
 (`lib/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the

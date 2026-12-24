@@ -1,4 +1,5 @@
 import { shuffled } from "../word-snake/board.js";
+import { isPhrase } from "../word-snake/items.js";
 import type { FeedItem, FeedOption } from "./session.js";
 
 /** The right word and two traps: three fit side by side on a phone. */
@@ -51,15 +52,6 @@ export function lookAlike(a: string, b: string): boolean {
   const [short, long] = [bare(a), bare(b)].sort((x, y) => x.size - y.size) as [Set<string>, Set<string>];
   return short.size > 0 && [...short].every((word) => long.has(word));
 }
-
-/** "the table" and "to throw" are one word each to a learner. */
-export const LEADS: ReadonlySet<string> = new Set(
-  "to a an the der die das ein eine le la les un une el los las una il lo gli i o os as um uma".split(" "),
-);
-const isPhrase = (text: string): boolean => {
-  const words = normal(text).split(/\s+/);
-  return words.length > (LEADS.has(words[0] ?? "") ? 2 : 1);
-};
 
 export type FeedWord = Omit<FeedItem, "options" | "right">;
 

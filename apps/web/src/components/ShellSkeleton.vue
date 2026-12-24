@@ -114,7 +114,7 @@ onMounted(() => {
   }
 });
 
-const navWidths = [["60%", "72%", "52%", "58%"], ["55%", "48%", "66%"], ["62%", "40%"]];
+const navWidths = [["60%", "72%", "52%", "38%", "58%"], ["55%", "48%", "66%"], ["62%", "40%"]];
 const NAV_FOLDED_LINE =
   "[.sidebar-collapsed_&]:mt-3 [.sidebar-collapsed_&]:border-t [.sidebar-collapsed_&]:border-line [.sidebar-collapsed_&]:pt-3";
 </script>

@@ -1,5 +1,8 @@
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
 
+/** A longer clue is an explanation, not a word to recall, and pushes the game off a phone screen. */
+export const MAX_CLUE_LETTERS = 48;
+
 /** A stress mark helps with a word being learned; in the learner's own language it only gets in the way. */
 const withoutStress = (text: string): string => text.replace(/(?<=\p{Script=Cyrillic})\u0301/gu, "");
 
