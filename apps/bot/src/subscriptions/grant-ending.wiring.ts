@@ -151,9 +151,10 @@ async function handleOne(
   const told =
     reader.chatId !== null &&
     (await deliver(api, services, user.id, reader.chatId, endingText(ending, reader), reader.lang));
-  await services.promoRepository.markNoticed(grant.id, now, !told);
-  notificationCounter.inc({ status: told ? "grant_ending" : "grant_ending_on_site" });
-  logEvent("promo.ending_announced", { userId: user.id, code: grant.promoCode, where: told ? "telegram" : "site" });
+  // Marked even when Telegram cannot reach them: the Plan page shows the date, and nothing else speaks of it.
+  await services.promoRepository.markNoticed(grant.id, now);
+  notificationCounter.inc({ status: told ? "grant_ending" : "grant_ending_unreachable" });
+  logEvent("promo.ending_announced", { userId: user.id, code: grant.promoCode, where: told ? "telegram" : "nowhere" });
 }
 
 /** One failure must not cost the others their message; without `noticed_at` the grant is tried again tomorrow. */

@@ -127,8 +127,6 @@
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
         <component :is="content" :key="page" />
-        <!-- On one page and under its content: nothing moves when it arrives, and nobody meets it on every screen. -->
-        <AccessEndingNotice v-if="page === 'translate' && me?.accessEnding" :ending="me.accessEnding" @close="closeAccessEnding" />
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
@@ -181,7 +179,6 @@ import type { PageName } from "../lib/types";
 import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
-import AccessEndingNotice from "./AccessEndingNotice.vue";
 import BetaBar from "./BetaBar.vue";
 import BrandMark from "./BrandMark.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
@@ -375,11 +372,6 @@ onMounted(async () => {
   void registerServiceWorker();
   void autoSwitchToApp();
 });
-
-function closeAccessEnding(): void {
-  if (me.value) me.value = { ...me.value, accessEnding: null };
-  void api.dismissAccessEnding().catch(() => undefined);
-}
 
 const pushOffer = ref(false);
 const pushSwitched = ref(false);

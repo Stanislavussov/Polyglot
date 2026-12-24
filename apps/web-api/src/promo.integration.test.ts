@@ -169,7 +169,7 @@ describe("promo codes", () => {
 describe("access that is running out", () => {
   it("is mentioned once, with the person's own numbers, and closes by itself", async () => {
     const web = await createWebHarness();
-    const { userId, telegramId, cookie } = await learner(web);
+    const { userId, telegramId } = await learner(web);
     await arrangeEndingGrant(userId);
     for (let i = 0; i < 3; i++) await useEtymology(userId);
     const { run, to } = sweep(web);
@@ -179,8 +179,6 @@ describe("access that is running out", () => {
 
     expect(to(telegramId)).toHaveLength(1);
     expect(to(telegramId)[0]).toMatch(/stay with you[\s\S]*3×[\s\S]*Plus/);
-    // Told in Telegram, so the site keeps quiet.
-    expect((await web.call(cookie, "GET", "/api/me")).body).toMatchObject({ accessEnding: null });
     expect(await promoRepository.listOpenGrants(userId, new Date(Date.now() + 4 * DAY))).toEqual([]);
   });
 
@@ -227,23 +225,20 @@ describe("access that is running out", () => {
     expect(to(telegramId)).toHaveLength(2);
   });
 
-  it("waits on the site for someone who turned bot messages off, until they close it", async () => {
+  it("stays a date on the Plan page for someone who turned bot messages off", async () => {
     const web = await createWebHarness();
     const { userId, telegramId, cookie } = await learner(web);
     await web.bot.services.notificationRepository.disableNotifications(userId);
-    await arrangeEndingGrant(userId);
+    const grant = await arrangeEndingGrant(userId);
     await useEtymology(userId);
     const { run, to } = sweep(web);
 
     await run();
 
     expect(to(telegramId)).toEqual([]);
-    expect((await web.call(cookie, "GET", "/api/me")).body).toMatchObject({
-      accessEnding: { features: ["etymology"], uses: 1, planLabel: "Plus" },
+    expect((await web.call(cookie, "GET", "/api/plan")).body).toMatchObject({
+      personal: [{ features: ["etymology"], expiresAt: grant.expiresAt!.toISOString() }],
     });
-    expect((await web.call(cookie, "POST", "/api/promo/notice/dismiss")).status).toBe(204);
-    await run();
-    expect((await web.call(cookie, "GET", "/api/me")).body).toMatchObject({ accessEnding: null });
   });
 });
 
