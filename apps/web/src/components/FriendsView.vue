@@ -68,6 +68,7 @@
             :note="person.newWords ? t('web.friends.newWords', { n: person.newWords }) : t('web.friends.sendWord')"
             :fresh="person.newWords > 0"
           >
+            <a :href="`/friends/profile/?with=${person.id}`" class="btn-secondary" :aria-label="`${t('web.friends.profile')}: ${person.nickname}`">{{ t("web.friends.profile") }}</a>
             <ActionMenu :actions="[removal(person)]" />
           </PersonRow>
         </ul>

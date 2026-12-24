@@ -470,6 +470,7 @@ export type PageName =
   | "promo"
   | "monster"
   | "friends"
+  | "friend"
   | "words"
   | LearnPageName;
 

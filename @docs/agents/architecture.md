@@ -183,6 +183,7 @@ Behavioral invariants, not API surface — read source for signatures.
 - A declined request stays "waiting" for its sender, and asking again does not reach the person who declined.
 - One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it,
   the links with a word too.
+- `friend-card.ts` is what the friend's page (`/friends/profile/`) shows: shared dictionaries, and numbers only if their owner opened them.
 - `GET /api/me` returns `friendRequests`, `newWords` and `dictionaryInvites`, added up on the menu. Nobody is told in Telegram or by push yet.
 
 ### Words between friends — `packages/core/src/modules/shared-words`

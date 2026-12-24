@@ -116,3 +116,16 @@ the word in the address (anyone could write any text under a learner's name, and
 
 **Decided by the owner, same day:** the word is shown only after signing in; without an account there is no point.
 **Rejected:** an open page with the word for anyone who has the link.
+
+## 2026-12-24: a friend gets a page of their own
+
+**Asked by the owner:** they switched "Show my progress" on, and the friend saw nothing, "not even a button". The card opened
+only by a tap on the monster inside the history, and nothing said so. They want a page to click around: the friend's progress,
+shared dictionaries and other things the two have in common.
+
+**Built (my choices):** `/friends/profile/` replaces the sheet. A button "Profile" opens it from the list of friends and from
+the history. It shows the progress its owner opened, the dictionaries the two share, and the latest three words they sent.
+**Rejected for now:** words both people have in their dictionaries. It would open a part of a private dictionary, and the
+switch promises numbers only: it needs its own consent.
+
+**Idea, not to be built yet:** playful unofficial levels, see `@docs/business/playful-levels.md`.
