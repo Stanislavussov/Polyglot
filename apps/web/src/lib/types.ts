@@ -16,9 +16,8 @@ export interface Me {
   newWords: number;
   /** Shared dictionaries that wait for this learner's yes. */
   dictionaryInvites: number;
-  /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only);
-   * `kids`: kids mode (testers and the admin). */
-  features: { progress: boolean; talk: boolean; liveTalk: boolean; kids: boolean };
+  /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only). */
+  features: { progress: boolean; talk: boolean; liveTalk: boolean };
   /** Personal access about to end, for someone the bot could not tell; null once closed. */
   accessEnding: AccessEnding | null;
 }
