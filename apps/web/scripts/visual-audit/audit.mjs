@@ -65,6 +65,7 @@ export const PAGES = {
   practice: "/learn/mistakes/?practice=1",
   snake: "/learn/snake/",
   feed: "/learn/feed/",
+  run: "/learn/run/",
   kids: "/learn/kids/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
@@ -423,6 +424,47 @@ async function feedWalk(page, shot) {
   return problems;
 }
 
+/** The run's stage in the page: it fits between header and dock, and no word on it is cut off. */
+function runStageChecks() {
+  const problems = [];
+  const stage = document.querySelector(".stage").getBoundingClientRect();
+  const bar = (selector) => [...document.querySelectorAll(selector)].map((el) => el.getBoundingClientRect()).find((box) => box.height > 0);
+  const top = bar("header")?.bottom ?? 0;
+  const bottom = bar(".shadow-dock")?.top ?? innerHeight;
+  if (stage.top < top - 1) problems.push(`${Math.round(top - stage.top)}px of the game is under the header`);
+  if (stage.bottom > bottom + 1) problems.push(`${Math.round(stage.bottom - bottom)}px of the game is under the dock or off the screen`);
+  const hud = document.querySelector(".stage .hud");
+  if (hud && hud.getBoundingClientRect().height > stage.height * 0.55) problems.push("the texts cover more than half of the way");
+  for (const el of document.querySelectorAll(".stage button, .stage p")) {
+    if (el.textContent.trim() && el.scrollWidth > el.clientWidth + 1) problems.push(`"${el.textContent.trim()}" is cut off`);
+    const box = el.getBoundingClientRect();
+    if (box.width > 0 && (box.left < stage.left - 1 || box.right > stage.right + 1)) problems.push(`"${el.textContent.trim()}" leaves the stage`);
+  }
+  return problems;
+}
+
+/** Runs by the phrase without a single key: the words at a gate, the pause, then the end with the missed phrases. */
+async function runWalk(page, shot) {
+  const problems = [];
+  const check = async (state) => {
+    for (const problem of await page.evaluate(runStageChecks)) problems.push(`${state}: ${problem}`);
+    await shot(state, false);
+  };
+  await page.locator("section .btn-primary").first().click();
+  // Software rendering is slow, hence the long waits.
+  await page.locator(".stage .hud").waitFor({ timeout: 60_000 });
+  await page.locator(".stage .lanes:not([inert])").waitFor({ timeout: 90_000 });
+  await page.waitForTimeout(400);
+  await check("words");
+  await page.keyboard.press("KeyP");
+  await page.locator(".stage .btn-primary").waitFor();
+  await check("paused");
+  await page.locator(".stage .btn-primary").click();
+  await page.locator(".stage").waitFor({ state: "detached", timeout: 240_000 });
+  await shot("done", false);
+  return { problems, checks: await page.evaluate(pageChecks), contrast: await page.evaluate(contrastChecks) };
+}
+
 /** "Send to a friend" from a word: whom to pick, then the link for someone new, then the same with no friends at all. */
 async function shareWalk(page, shot) {
   const states = {};
@@ -611,6 +653,10 @@ async function audit() {
         }
         if (name === "kids") entry.stage = await kidsWalk(page, shot);
         if (name === "feed") entry.feed = await feedWalk(page, shot);
+        if (name === "run") {
+          entry.run = await runWalk(page, shot);
+          entry.contrast.push(...entry.run.contrast);
+        }
         const walk = { share: shareWalk, locked: lockedWalk, planlink: planLinkWalk }[name];
         if (walk) {
           entry.walk = await walk(page, shot);
@@ -646,7 +692,7 @@ async function audit() {
 function summarize(report) {
   const problems = [];
   for (const entry of report) {
-    const checks = [entry, entry.card, entry.open, ...Object.values(entry.walk ?? {})].filter(Boolean);
+    const checks = [entry, entry.card, entry.open, entry.run?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));
@@ -661,6 +707,7 @@ function summarize(report) {
     for (const failure of new Set(entry.contrast)) problems.push(`${entry.tag}: contrast below WCAG AA, ${failure}`);
     for (const problem of entry.stage ?? []) problems.push(`${entry.tag}: kids mode, ${problem}`);
     for (const problem of entry.feed ?? []) problems.push(`${entry.tag}: feed the monster, ${problem}`);
+    for (const problem of entry.run?.problems ?? []) problems.push(`${entry.tag}: run by the phrase, ${problem}`);
     if (entry.modeBoxTops) {
       const [, mentor, grammar] = entry.modeBoxTops;
       if (mentor !== grammar) problems.push(`${entry.tag}: the text box moves between modes ${entry.modeBoxTops.join(" → ")}`);
