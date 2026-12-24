@@ -1,3 +1,9 @@
+import type {
+  AuthenticationResponseJSON,
+  PublicKeyCredentialCreationOptionsJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+  RegistrationResponseJSON,
+} from "@simplewebauthn/browser";
 import { outdatedBy } from "./required-update";
 import { loginUrl } from "./return-path";
 import type {
@@ -215,6 +221,13 @@ export const api = {
   signInMethods: () => request<{ methods: string[] }>("GET", "/auth/methods"),
   linkTelegram: (user: TelegramLoginUser) => request<{ methods: string[] }>("POST", "/auth/link/telegram", user),
   linkGoogle: (credential: string) => request<{ methods: string[] }>("POST", "/auth/link/google", { credential }),
+  passkeyRequest: () => request<PublicKeyCredentialRequestOptionsJSON>("POST", "/auth/passkey/request"),
+  loginWithPasskey: (answer: AuthenticationResponseJSON) => request<Me>("POST", "/auth/passkey", answer),
+  newPasskeyRequest: () => request<PublicKeyCredentialCreationOptionsJSON>("POST", "/auth/passkey/new/request"),
+  signUpWithPasskey: (answer: RegistrationResponseJSON) => request<Me>("POST", "/auth/passkey/new", answer),
+  linkPasskeyRequest: () => request<PublicKeyCredentialCreationOptionsJSON>("POST", "/auth/link/passkey/request"),
+  linkPasskey: (answer: RegistrationResponseJSON) =>
+    request<{ methods: string[] }>("POST", "/auth/link/passkey", answer),
   extensions: () => request<{ items: ExtensionConnection[] }>("GET", "/extensions"),
   extensionCode: (challenge: string) => request<{ code: string }>("POST", "/extensions/code", { challenge }),
   disconnectExtension: (id: number) => request<void>("DELETE", `/extensions/${id}`),

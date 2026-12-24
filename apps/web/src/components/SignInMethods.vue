@@ -13,13 +13,17 @@
         </li>
       </ul>
 
+      <p v-if="onlyPasskey" class="rounded-2xl bg-surface-muted px-4 py-3 text-sm">{{ t("web.passkey.onlyWay") }}</p>
+
       <!-- The same buttons as the login page, so adding a way to sign in looks like signing in. -->
       <SignInButtons
-        v-if="config && (config.botId !== null || config.googleClientId)"
+        v-if="config && (config.botId !== null || config.googleClientId || passkeysWork())"
         class="max-w-sm"
         :bot-id="config.botId"
         :google-client-id="config.googleClientId"
+        :passkey="passkeysWork()"
         :busy="linking"
+        @passkey="link(addPasskey)"
         @telegram="(user) => user && link(() => api.linkTelegram(user))"
         @unavailable="error = t('web.common.error')"
       />
@@ -35,14 +39,17 @@ import { computed, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { takeGoogleReturn } from "../lib/google-sign-in";
 import { t } from "../lib/i18n";
+import { addPasskey, passkeyFailure, passkeysWork } from "../lib/passkey";
 import { takeTelegramRedirect } from "../lib/sign-in-widgets";
 import SettingsRow from "./SettingsRow.vue";
 import SignInButtons from "./SignInButtons.vue";
 
-const PROVIDERS = [
+const PROVIDERS = computed(() => [
   { id: "telegram", name: "Telegram" },
   { id: "google", name: "Google" },
-] as const;
+  // Offered again after it is added: each device can have a passkey of its own.
+  { id: "passkey", name: t("web.login.passkey") },
+]);
 
 const methods = ref<string[] | null>(null);
 const config = ref<{ botId: number | null; googleClientId: string | null } | null>(null);
@@ -50,7 +57,9 @@ const error = ref<string | null>(null);
 const linking = ref(false);
 const open = ref(false);
 
-const connected = computed(() => PROVIDERS.filter((provider) => methods.value?.includes(provider.id)));
+const connected = computed(() => PROVIDERS.value.filter((provider) => methods.value?.includes(provider.id)));
+
+const onlyPasskey = computed(() => methods.value?.length === 1 && methods.value[0] === "passkey");
 
 // "taken": that Telegram or Google already has its own account. We never merge two accounts.
 async function link(call: () => Promise<{ methods: string[] }>): Promise<void> {
@@ -60,6 +69,12 @@ async function link(call: () => Promise<{ methods: string[] }>): Promise<void> {
     methods.value = (await call()).methods;
     if (config.value) config.value = availableProviders(config.value, methods.value);
   } catch (failure) {
+    const passkey = passkeyFailure(failure);
+    if (passkey === "cancelled") return;
+    if (passkey === "on-device") {
+      error.value = t("web.passkey.onDevice");
+      return;
+    }
     const code = failure instanceof ApiError ? failure.status : 0;
     error.value = t(code === 409 ? "web.methods.taken" : "web.common.error");
   } finally {

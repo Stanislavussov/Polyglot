@@ -98,10 +98,17 @@ Behavioral invariants, not API surface — read source for signatures.
 - **Two existing accounts are never merged.** Linking a method that already opens another
   account answers 409 `taken`; one account holds at most one id per method (`channel_taken`).
   The login page steers bot users to Telegram so they do not create a second account.
+- **Passkeys** (`passkeys.ts`, adapter `packages/adapters/auth/src/passkey.ts`): Face ID, a fingerprint or the
+  device's PIN, for people with neither Telegram nor Google. One `identities` row per account holds a random handle;
+  `passkeys` holds one public key per device. A challenge lives in `passkey_challenges`, serves one answer and only
+  the purpose it was made for. Signing in and signing up are two buttons: a browser does not tell "no passkey here"
+  from "closed the window". A passkey made on a phone opens the account on a computer through the browser's QR code, and
+  Settings then adds the computer's own. Passkeys are tied to the host of `WEB_APP_ORIGIN` for good: moving the site to another
+  host locks out everyone who has no other way in.
 - **An admin's test accounts** (`test-accounts.ts`, Settings on the site) are ordinary empty learners listed
   in `test_accounts`. Switching re-signs the session with an `owner` claim, the only way back. They go by hand
   or after seven days, except one that holds a payment.
-- `users.telegram_id` is null for a Google-only account until Telegram is linked; linking
+- `users.telegram_id` is null for an account made with Google or a passkey until Telegram is linked; linking
   fills it. Anything that sends a Telegram message must skip rows without it.
 - A legacy Telegram row (before `identities`, migration 0044) is found by `telegram_id`
   and its identity row self-heals; the common sign-in path does no write.

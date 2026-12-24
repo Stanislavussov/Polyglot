@@ -19,6 +19,7 @@
   "dependencies": {
     "@astrojs/vue": "^7.0.3",
     "@polyglot/core": "workspace:*",
+    "@simplewebauthn/browser": "14.2.0",
     "astro": "^7.3.5",
     "autoprefixer": "^10.6.1",
     "flag-icons": "7.5.0",

@@ -425,7 +425,7 @@ Nothing about the child leaves the device: no account, no requests, progress in 
 ## Sign-in buttons (`SignInButtons`)
 
 Every place that signs in or adds a way to sign in (the login page, Settings → Ways to sign in)
-uses `SignInButtons`: Telegram first, then Google, stacked, equally wide, one style
+uses `SignInButtons`: Telegram first, then Google, then "Face ID or fingerprint" (a passkey), stacked, equally wide, one style
 (`.provider-btn`, `provider-*` tokens, after Google's branding guidelines): a 40px pill, the
 provider's logo on the left, "Continue with …" centred, light and dark. Google's button is ours
 too (Google's token client opens its window on our click), never the one Google draws, so the
