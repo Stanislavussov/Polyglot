@@ -17,8 +17,10 @@ import {
   MAX_DICTIONARY_NAME_LENGTH,
   resolveOutputConfig,
   resolveTemplate,
+  syncSharedDictionary,
   t,
   translate,
+  wordLeftDictionary,
 } from "@polyglot/core";
 import { esc } from "../../renderers/card-sections.js";
 import {
@@ -308,6 +310,14 @@ export async function handleDictDelete(ctx: BotContext): Promise<void> {
   await ctx.answerCallbackQuery();
 }
 
+/** Words put into a shared dictionary reach its other members; the learner here does not wait for them. */
+async function shareNewWords(ctx: BotContext, dictionaryId: number): Promise<void> {
+  const sync = await syncSharedDictionary(ctx.services, dictionaryId);
+  sync?.delivered.catch((error: unknown) => {
+    logEvent("shared_dictionary.delivery_failed", { dictionaryId, reason: String(error) }, "warn");
+  });
+}
+
 export async function handleDictConfirmDelete(ctx: BotContext): Promise<void> {
   const parts = (ctx.callbackQuery?.data ?? "").split(":");
   const dictionaryId = parsePositiveInteger(parts[2]) ?? ctx.session.dictionary?.dictionaryId;
@@ -328,6 +338,7 @@ export async function handleDictConfirmDelete(ctx: BotContext): Promise<void> {
 
   const memberships = await ctx.services.vocabularyDictionaryRepository.listEntryDictionaries(ctx.user.id, entryId);
   const livesElsewhere = memberships.some((dictionary) => dictionary.id !== dictionaryId);
+  await wordLeftDictionary(ctx.services, ctx.user.id, dictionaryId, entryId);
   if (livesElsewhere) {
     await ctx.services.vocabularyDictionaryRepository.removeEntry(dictionaryId, entryId);
   } else {
@@ -368,6 +379,7 @@ export async function handleDictRestore(ctx: BotContext): Promise<void> {
   }
 
   await ctx.services.vocabularyDictionaryRepository.addEntry(dictionaryId, entryId);
+  await shareNewWords(ctx, dictionaryId);
   const lang = await getUserLang(ctx);
   await showDictionaryEntry(ctx, entry, dictionaryId, page, lang);
   await ctx.answerCallbackQuery({ text: t("wordRestored", lang) });
@@ -555,6 +567,7 @@ export async function handleDictAdd(ctx: BotContext): Promise<void> {
   }
 
   await ctx.services.vocabularyDictionaryRepository.addEntry(toDictionaryId, entryId);
+  await shareNewWords(ctx, toDictionaryId);
   logEvent("dictionary.entry_added", { fromDictionaryId, toDictionaryId, entryId });
   await ctx.answerCallbackQuery({ text: t("dictionaryEntryAdded", lang, { name: toDictionary.name }) });
   await showDictionaryList(ctx, fromDictionaryId, page);
@@ -584,6 +597,8 @@ export async function handleDictMove(ctx: BotContext): Promise<void> {
     return;
   }
 
+  await wordLeftDictionary(ctx.services, ctx.user.id, fromDictionaryId, entryId);
+  await shareNewWords(ctx, toDictionaryId);
   logEvent("dictionary.entry_moved", { fromDictionaryId, toDictionaryId, entryId });
   await ctx.answerCallbackQuery({ text: t("dictionaryEntryMoved", lang, { name: toDictionary.name }) });
   await showDictionaryList(ctx, fromDictionaryId, page);

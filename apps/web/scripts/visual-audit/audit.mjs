@@ -66,6 +66,10 @@ export const PAGES = {
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
   card: "/extension/",
+  monster: "/monster/",
+  friends: "/friends/",
+  invite: "/friends/?invite=audit",
+  words: "/friends/words/?with=3",
   promo: "/promo/?code=SPRING",
   promoEntry: "/promo/",
 };

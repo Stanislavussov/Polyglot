@@ -148,6 +148,48 @@ Behavioral invariants, not API surface — read source for signatures.
   from another card of the entry or its `nativeMeaning`; a word with neither is not asked. A right pick of three grades only a due word (`FeedItem.due`); a miss always does.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 
+### Friends — `packages/core/src/modules/friends`
+
+- `service.ts` decides who becomes a friend: a request by nickname needs the other person's yes; a personal link is that yes
+  already. One row per pair (`friendships`), changed only through `FriendRepository.change`, which locks both people.
+- A declined request stays "waiting" for its sender, and asking again does not reach the person who declined.
+- One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it.
+- `GET /api/me` returns `friendRequests`, `newWords` and `dictionaryInvites`, added up on the menu. Nobody is told in Telegram or by push yet.
+
+### Words between friends — `packages/core/src/modules/shared-words`
+
+- A sent word (`shared_words`) is a copy: later edits of the sender's entry do not rewrite the history. The browser names an
+  entry or hands back a signed card (`save-token.ts`), never text of its own.
+- `for-learner.ts` decides what each person sees and saves: only their own languages. Someone who does not learn the word's
+  language saves the same meaning in one they do learn.
+- `translate.ts` adds the receiver's missing languages after the send has answered. One small AI call per word, meaning and
+  language, kept for everyone in `quick_translations`; no plan pays. If it failed, Save asks again.
+- When a friendship ends the history stays stored but closed, and opens again if they become friends again.
+- At most 100 words per sender in 24 hours. The page asks for new words when the learner returns to the tab, never on a timer.
+
+### Shared dictionaries — `packages/core/src/modules/shared-dictionaries`
+
+- A shared dictionary is a group of the members' own dictionaries (`shared_dictionary_people`). Every member keeps each word
+  as an entry of their own, in their languages, so reviews, search and the bot know nothing about sharing.
+- After a word is put into any dictionary call `syncSharedDictionary`; after one is taken out call `wordLeftDictionary`. Both
+  do nothing for a dictionary that is not shared. The web and the bot use the same two.
+- The admin is the member who joined first: when they leave, the next one takes over. Only the admin invites (friends),
+  removes people, and takes a word out for everybody. A member removes a word only for themselves.
+- Nobody loses a word through another person: it leaves the shared dictionary and stays among their own words.
+- Deleting one's own dictionary, on the site or in the bot, is leaving. The default dictionary cannot be shared.
+- Limits: 10 people, 500 words, 10 shared dictionaries per person. Each word costs one full AI card per member; cards are
+  asked for one by one. Opening the dictionary on the site catches up on words that failed to arrive.
+
+### The learner's own monster — `packages/core/src/modules/learner-profile`
+
+- `rules.ts` names every part a monster can have, reads a stored one and checks a nickname; the browser gets it as
+  `@polyglot/core/learner-profile`, and `learner-profile-rules-browser-safe` keeps it free of imports. Part ids are stored
+  with the learner, so an id is never renamed or reused. `PATCH /api/profile` saves, `GET /api/me` returns `profile`.
+- `nickname-presets.ts` holds the ready names of every interface language. The first `GET /api/me`
+  after onboarding gives the learner a random free one (`ensureLearnerProfile`).
+- The drawings are in `apps/web/src/lib/monster-art.ts`: one function of parts and a face. `MonsterBody` draws the
+  learner's own (`lib/own-monster.ts`) or the app's; the landing site never fills that store, so it shows the app's.
+
 ### Starter words — `packages/core/src/modules/starter-words`
 
 - Ready-made words for a learner whose dictionary is too small for a game: one row per concept, all eleven languages in

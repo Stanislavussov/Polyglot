@@ -10,6 +10,7 @@
       >
         <span v-if="current?.icon" aria-hidden="true">{{ current.icon }}</span>
         <span class="min-w-0 truncate">{{ current?.name }}</span>
+        <Users v-if="current?.shared" class="size-4 shrink-0" aria-hidden="true" />
         <span v-if="current" class="shrink-0 font-normal text-ink-muted">{{ current.count }}</span>
         <ChevronDown class="size-4 shrink-0" aria-hidden="true" />
       </DropdownMenuTrigger>
@@ -18,6 +19,7 @@
           <DropdownMenuItem v-for="d in dictionaries" :key="d.id" :class="MENU_ITEM" @select="emit('select', d.id)">
             <Check :class="['size-4 shrink-0', d.id !== current?.id && 'invisible']" aria-hidden="true" />
             <span class="min-w-0 flex-1 truncate">{{ d.icon ? `${d.icon} ` : "" }}{{ d.name }}</span>
+            <Users v-if="d.shared" class="size-4 shrink-0 text-ink-muted" role="img" :aria-label="t('web.shared.together')" />
             <span class="text-ink-muted">{{ d.count }}</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator class="my-1 h-px bg-line" />
@@ -28,7 +30,7 @@
             <Pencil class="size-4" aria-hidden="true" />{{ t("web.dictionaries.rename") }}
           </DropdownMenuItem>
           <DropdownMenuItem v-if="current && !current.isDefault" :class="[MENU_ITEM, 'text-danger']" @select="open('delete')">
-            <Trash2 class="size-4" aria-hidden="true" />{{ t("web.dictionaries.delete") }}
+            <component :is="current.shared ? LogOut : Trash2" class="size-4" aria-hidden="true" />{{ deleteLabel }}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenuPortal>
@@ -36,7 +38,7 @@
 
     <!-- Create, rename and delete each get a roomy dialog instead of a row that pushes the list down. -->
     <BottomSheet :open="mode !== null" @close="close">
-      <template #title>{{ mode === "delete" ? t("web.dictionaries.delete") : mode === "rename" ? t("web.dictionaries.rename") : t("web.dictionaries.create") }}</template>
+      <template #title>{{ mode === "delete" ? deleteLabel : mode === "rename" ? t("web.dictionaries.rename") : t("web.dictionaries.create") }}</template>
       <form v-if="mode === 'create' || mode === 'rename'" id="dictionary-name-form" class="space-y-2" @submit.prevent="submitName">
         <label class="block text-sm font-medium" for="dictionary-name">{{ t("web.dictionaries.namePlaceholder") }}</label>
         <div class="flex items-center gap-3">
@@ -68,12 +70,12 @@
         </div>
         <p class="text-right text-sm text-ink-muted">{{ name.length }}/{{ MAX_NAME }}</p>
       </form>
-      <p v-else-if="current" class="text-base">{{ t("web.dictionaries.deleteConfirm", { name: current.name }) }}</p>
+      <p v-else-if="current" class="text-base">{{ t(current.shared ? "web.shared.leaveConfirm" : "web.dictionaries.deleteConfirm", { name: current.name }) }}</p>
       <p v-if="error" role="alert" class="mt-3 text-sm text-danger">{{ error }}</p>
       <template #footer>
         <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <button type="button" class="btn-secondary" @click="close">{{ t("web.dictionaries.cancel") }}</button>
-          <button v-if="mode === 'delete'" type="button" class="btn-primary !bg-danger" :disabled="busy" @click="confirmDelete">{{ t("web.dictionaries.delete") }}</button>
+          <button v-if="mode === 'delete'" type="button" class="btn-primary !bg-danger" :disabled="busy" @click="confirmDelete">{{ deleteLabel }}</button>
           <button v-else type="submit" form="dictionary-name-form" class="btn-primary" :disabled="busy || name.trim() === ''">{{ t("web.dictionaries.save") }}</button>
         </div>
       </template>
@@ -82,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { Check, ChevronDown, Pencil, Plus, SmilePlus, Trash2 } from "lucide-vue-next";
+import { Check, ChevronDown, LogOut, Pencil, Plus, SmilePlus, Trash2, Users } from "lucide-vue-next";
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -110,6 +112,8 @@ const props = defineProps<{ dictionaries: Dictionary[]; currentId: number | null
 const emit = defineEmits<{ select: [id: number]; changed: [selectId: number | null] }>();
 
 const current = computed(() => props.dictionaries.find((d) => d.id === props.currentId) ?? props.dictionaries[0] ?? null);
+// Deleting one's own part of a shared dictionary is leaving it: the others keep theirs.
+const deleteLabel = computed(() => t(current.value?.shared ? "web.shared.leave" : "web.dictionaries.delete"));
 const mode = ref<"create" | "rename" | "delete" | null>(null);
 const name = ref("");
 const busy = ref(false);

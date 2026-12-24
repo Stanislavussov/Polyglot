@@ -1,0 +1,82 @@
+import { randomBytes } from "node:crypto";
+import {
+  acceptInvite,
+  answerFriend,
+  askFriend,
+  listFriends,
+  openFriendCard,
+  openInvite,
+  removeFriend,
+  shareInvite,
+} from "@polyglot/core";
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import type { WebServices } from "../services.js";
+
+const askBody = z.object({ nickname: z.string().max(100) });
+const answerBody = z.object({ accept: z.boolean() });
+const inviteBody = z.object({ token: z.string().min(1).max(64) });
+const idParams = z.object({ id: z.coerce.number().int().positive().max(2_147_483_647) });
+// The answer tells whether a name exists, so nobody may ask it for a whole list of names.
+const perMinute = { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } };
+// 22 characters: the sign-in link through the bot carries the whole address, and Telegram allows 64 for it.
+const newToken = () => randomBytes(16).toString("base64url");
+
+export function friendRoutes(app: FastifyInstance, services: WebServices): void {
+  const friends = services.friendRepository;
+  const list = async (userId: number) => {
+    const [people, unseen] = await Promise.all([
+      listFriends(friends, userId),
+      services.sharedWordRepository.countUnseen(userId),
+    ]);
+    return { items: people.map((person) => ({ ...person, newWords: unseen.get(person.id) ?? 0 })) };
+  };
+
+  app.get("/api/friends", async (request) => list(request.learner.id));
+
+  app.get("/api/friends/:id", async (request, reply) => {
+    const params = idParams.safeParse(request.params);
+    if (!params.success) return reply.status(400).send({ code: "bad_request" });
+    const card = await openFriendCard(services, request.learner.id, params.data.id);
+    if (!card) return reply.status(404).send({ code: "not_found" });
+    // Progress switched off for everybody is not shown through a friend either.
+    return (await services.settings.getMotivationConfig()).enabled ? card : { ...card, progress: null };
+  });
+
+  app.post("/api/friends", perMinute, async (request, reply) => {
+    const parsed = askBody.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
+    const outcome = await askFriend(friends, request.learner.id, parsed.data.nickname);
+    return { outcome, ...(await list(request.learner.id)) };
+  });
+
+  app.post("/api/friends/:id/answer", async (request, reply) => {
+    const params = idParams.safeParse(request.params);
+    const body = answerBody.safeParse(request.body);
+    if (!params.success || !body.success) return reply.status(400).send({ code: "bad_request" });
+    await answerFriend(friends, request.learner.id, params.data.id, body.data.accept);
+    return list(request.learner.id);
+  });
+
+  app.delete("/api/friends/:id", async (request, reply) => {
+    const params = idParams.safeParse(request.params);
+    if (!params.success) return reply.status(400).send({ code: "bad_request" });
+    await removeFriend(friends, request.learner.id, params.data.id);
+    return list(request.learner.id);
+  });
+
+  app.post("/api/friends/invite", async (request) => ({
+    token: await shareInvite(friends, request.learner.id, newToken(), new Date()),
+  }));
+
+  for (const [action, run] of [
+    ["open", openInvite],
+    ["accept", acceptInvite],
+  ] as const) {
+    app.post(`/api/friends/invite/${action}`, perMinute, async (request, reply) => {
+      const parsed = inviteBody.safeParse(request.body);
+      if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
+      return run(friends, request.learner.id, parsed.data.token, new Date());
+    });
+  }
+}

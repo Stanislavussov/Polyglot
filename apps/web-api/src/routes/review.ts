@@ -16,12 +16,19 @@ import { rateWord } from "./rate-word.js";
 
 // The entries this browser session has shown: the server keeps no deck between requests.
 const seenSchema = z.array(z.number().int().positive()).max(200).default([]);
-const rateSchema = z.object({ rating: z.enum(["again", "hard", "good", "easy"]), seen: seenSchema });
+// Reviews only this dictionary's words; without it, every word.
+const dictionarySchema = z.coerce.number().int().positive().max(2_147_483_647).optional();
+const rateSchema = z.object({
+  rating: z.enum(["again", "hard", "good", "easy"]),
+  seen: seenSchema,
+  dictionary: dictionarySchema,
+});
 const nextQuerySchema = z.object({
   seen: z
     .string()
     .optional()
     .transform((raw) => (raw ? raw.split(",").map(Number) : [])),
+  dictionary: dictionarySchema,
 });
 /** Enough rows to fill a session past words shown in several languages, as the bot's overshoot. */
 const CANDIDATES_PER_CARD = 4;
@@ -86,17 +93,22 @@ async function toReviewCard(
  * Stateless "next card": due cards first, then practice-ahead ones, skipping the words
  * this session has already shown and ending after one session's worth, as the bot's deck.
  */
-async function nextCard(services: WebServices, user: User, seen: readonly number[]) {
+async function nextCard(services: WebServices, user: User, seen: readonly number[], dictionaryId?: number) {
   const now = new Date();
   const { flashcardLimit } = await services.settings.getDictionaryConfig();
   const candidates = (flashcardLimit + seen.length) * CANDIDATES_PER_CARD;
-  const [due, ahead, dueCount] = await Promise.all([
-    services.vocabularyRepository.findDueForSrs(user.id, now, candidates),
-    services.vocabularyRepository.findAheadForSrs(user.id, now, candidates),
-    services.vocabularyRepository.countDueForSrs(user.id, now),
+  const [due, ahead, dueCount, dictionary] = await Promise.all([
+    services.vocabularyRepository.findDueForSrs(user.id, now, candidates, dictionaryId),
+    services.vocabularyRepository.findAheadForSrs(user.id, now, candidates, dictionaryId),
+    services.vocabularyRepository.countDueForSrs(user.id, now, dictionaryId),
+    dictionaryId ? services.vocabularyDictionaryRepository.findOwnedById(user.id, dictionaryId) : null,
   ]);
   const head = nextSessionCard(due, ahead, seen, flashcardLimit);
-  return { card: head ? await toReviewCard(services, user, head, head.ahead) : null, dueCount };
+  return {
+    card: head ? await toReviewCard(services, user, head, head.ahead) : null,
+    dueCount,
+    dictionary: dictionary && { name: dictionary.name, icon: dictionary.icon },
+  };
 }
 
 export function reviewRoutes(app: FastifyInstance, services: WebServices): void {
@@ -104,7 +116,7 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
     const query = nextQuerySchema.safeParse(request.query);
     const seen = query.success ? seenSchema.safeParse(query.data.seen) : null;
     if (!seen?.success) return reply.status(400).send({ code: "invalid_seen" });
-    return nextCard(services, request.learner, seen.data);
+    return nextCard(services, request.learner, seen.data, query.data?.dictionary);
   });
 
   // "Review this word now" from the dictionary: the card the deck would draw for it.
@@ -133,6 +145,6 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
       scheduled: written.size,
       stageUp,
     });
-    return { ...(await nextCard(services, user, body.data.seen)), stageUp };
+    return { ...(await nextCard(services, user, body.data.seen, body.data.dictionary)), stageUp };
   });
 }

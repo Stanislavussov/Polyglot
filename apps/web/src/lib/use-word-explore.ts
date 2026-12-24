@@ -1,10 +1,11 @@
-import { Crosshair, History, MessageCircleQuestion } from "lucide-vue-next";
+import { Crosshair, History, MessageCircleQuestion, Send } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import type { BarAction } from "./action-bar";
 import { ApiError, api } from "./api";
 import { t } from "./i18n";
 import { isOwnLanguage } from "./settings-store";
-import type { CardFeatures, MentorTurn, TranslateResult } from "./types";
+import { shareWord } from "./share-word";
+import type { CardFeatures, MentorTurn, ShareableWord, TranslateResult } from "./types";
 
 export const MAX_EXPLORE_QUESTION = 1000;
 // The bot's mentor window; the server trims to it too, this keeps the request small.
@@ -53,6 +54,14 @@ export function exploreNotice(error: unknown): ExploreNotice {
     return { ...NO_NOTICE, errorKey: "web.explore.mentorLimit", errorParams: { limit: error.body.limit ?? 0 } };
   if (error.status === 504) return { ...NO_NOTICE, errorKey: "web.translate.timeout" };
   return { ...NO_NOTICE, errorKey: "web.common.error" };
+}
+
+/** Null for a card the server cannot vouch for: only its own text goes to a friend. */
+function shareable(subject: ExploreSubject): ShareableWord | null {
+  if (subject.kind === "entry") return { entryId: subject.entry.id };
+  const { saveToken, savedEntryId } = subject.card;
+  if (saveToken) return { saveToken };
+  return savedEntryId ? { entryId: savedEntryId } : null;
 }
 
 /** The client's copy of the server's rule, for cards the server did not judge (an expression, a picked word). */
@@ -275,6 +284,15 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
           reveal("etymology");
           void loadEtymology().then(() => reveal("etymology"));
         },
+      });
+    const word = shareable(subject.value);
+    if (word)
+      list.push({
+        key: "share",
+        label: t("web.friends.share"),
+        icon: Send,
+        hue: "green",
+        onSelect: () => shareWord(headword.value, word),
       });
     return list;
   });

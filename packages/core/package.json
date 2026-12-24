@@ -14,6 +14,11 @@
       "types": "./dist/modules/word-feed/session.d.ts",
       "import": "./dist/modules/word-feed/session.js"
     },
+    "./learner-profile": {
+      "source": "./src/modules/learner-profile/rules.ts",
+      "types": "./dist/modules/learner-profile/rules.d.ts",
+      "import": "./dist/modules/learner-profile/rules.js"
+    },
     "./login-link": {
       "source": "./src/modules/identity/login-link.ts",
       "types": "./dist/modules/identity/login-link.d.ts",

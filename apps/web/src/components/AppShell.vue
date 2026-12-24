@@ -24,7 +24,7 @@
         </SidebarTip>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"><NavList :page="page" :collapsed="collapsed" @navigate="navigate" /></div>
-      <UserMenu :active="page === 'settings' || page === 'plan'" :collapsed="collapsed" @navigate="navigate" />
+      <UserMenu :active="page === 'settings' || page === 'plan' || page === 'monster' || page === 'friends' || page === 'words'" :collapsed="collapsed" @navigate="navigate" />
       <div
         class="group absolute inset-y-0 -right-1.5 z-20 w-3 cursor-col-resize"
         role="separator"
@@ -72,7 +72,7 @@
           </div>
           <!-- The dock already holds the everyday pages: the drawer adds only what it lacks, account pages included. -->
           <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" phone @navigate="navigate" /></div>
-          <UserMenu :active="page === 'settings' || page === 'plan'" @navigate="navigate" />
+          <UserMenu :active="page === 'settings' || page === 'plan' || page === 'monster' || page === 'friends' || page === 'words'" @navigate="navigate" />
         </DialogContent>
       </DialogPortal>
     </DialogRoot>
@@ -131,6 +131,7 @@
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
     <InstallGuide />
+    <ShareWordSheet />
   </div>
   <AppToast />
 </template>
@@ -169,6 +170,7 @@ import {
   registerServiceWorker,
   updateReady,
 } from "../lib/pwa-runtime";
+import { restoreOwnMonster } from "../lib/own-monster";
 import { toast } from "../lib/toast";
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName } from "../lib/types";
@@ -187,6 +189,7 @@ import TalkView from "./TalkView.vue";
 import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
 import MobileDock from "./MobileDock.vue";
+import MonsterView from "./MonsterView.vue";
 import PlanView from "./PlanView.vue";
 import PromoView from "./PromoView.vue";
 import ProgressView from "./ProgressView.vue";
@@ -195,11 +198,14 @@ import SettingsView from "./SettingsView.vue";
 import { captureEarlyInput, rememberTitle } from "../lib/early-input";
 import AppToast from "./AppToast.vue";
 import InstallGuide from "./InstallGuide.vue";
+import ShareWordSheet from "./ShareWordSheet.vue";
 import ShellSkeleton from "./ShellSkeleton.vue";
 import TopStrip from "./TopStrip.vue";
 import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";
 import VideosView from "./VideosView.vue";
+import FriendsView from "./FriendsView.vue";
+import FriendWordsView from "./FriendWordsView.vue";
 import FeedView from "./FeedView.vue";
 import KidsView from "./KidsView.vue";
 import SnakeView from "./SnakeView.vue";
@@ -236,6 +242,9 @@ const views = {
   ask: WordAskView,
   extension: ConnectExtensionView,
   promo: PromoView,
+  monster: MonsterView,
+  friends: FriendsView,
+  words: FriendWordsView,
 } as const;
 
 const PAGE_PATH: Record<PageName, string> = {
@@ -262,6 +271,9 @@ const PAGE_PATH: Record<PageName, string> = {
   ask: "/dictionary/ask/",
   extension: "/extension/",
   promo: "/promo/",
+  monster: "/monster/",
+  friends: "/friends/",
+  words: "/friends/words/",
 };
 // Message keys: a tab title in English sat next to a page in the learner's language.
 const PAGE_TITLE: Record<PageName, string> = {
@@ -288,6 +300,9 @@ const PAGE_TITLE: Record<PageName, string> = {
   ask: "web.nav.dictionary",
   extension: "web.extension.title",
   promo: "web.promo.title",
+  monster: "web.monster.title",
+  friends: "web.friends.title",
+  words: "web.friends.title",
 };
 
 function setTitle(target: PageName): void {
@@ -323,6 +338,7 @@ function onPopState(): void {
 }
 // Before the first render replaces the static fallback, which may already hold typed text.
 captureEarlyInput();
+restoreOwnMonster();
 const ready = ref(false);
 const drawerOpen = ref(false);
 useTouchScrollLock(drawerOpen);

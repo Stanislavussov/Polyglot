@@ -1,7 +1,7 @@
 <template>
   <!-- The monster plugs itself into a browser window: waits with the plug in hand, then it is in and the monster is glad.
        The same drawing, standing still, is apps/extension/static/monster.svg. -->
-  <svg viewBox="0 0 200 96" class="h-auto w-full max-w-xs overflow-visible text-primary" :class="{ connected }" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <svg viewBox="0 0 200 96" class="h-auto w-full max-w-xs overflow-visible text-primary" :class="{ connected }" :style="{ color: ownColor }" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <ellipse cx="42" cy="91" rx="24" ry="2.5" fill="var(--color-monster-shadow)" opacity="0.18" />
     <g stroke="var(--color-control-line)" stroke-width="3">
       <rect x="128" y="14" width="68" height="62" rx="9" fill="var(--color-surface)" />
@@ -19,14 +19,18 @@
       <rect x="86" y="43" width="16" height="18" rx="5" fill="var(--color-ink-muted)" />
     </g>
     <g transform="translate(3.6 1) scale(1.2)" fill="currentColor">
-      <MonsterBody class="figure" />
-      <g class="glad" stroke="var(--color-monster-pupil)" stroke-width="2.6" fill="none"><path d="M21 35.5a3.5 3.5 0 0 1 7 0" /><path d="M36 35.5a3.5 3.5 0 0 1 7 0" /></g>
+      <MonsterBody class="figure" :face="connected ? 'happy' : 'calm'" />
     </g>
   </svg>
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
+import { monsterColor } from "../lib/monster-art";
+import { ownMonster } from "../lib/own-monster";
 import MonsterBody from "./MonsterBody.vue";
+
+const ownColor = computed(() => (ownMonster.value ? monsterColor(ownMonster.value) : undefined));
 
 defineProps<{ connected: boolean }>();
 </script>
@@ -39,19 +43,14 @@ defineProps<{ connected: boolean }>();
   transition: transform 350ms ease-in;
 }
 .tick,
-.glad,
-.page,
-.figure :deep(.pupils) {
+.page {
   transition: opacity 250ms ease 300ms;
 }
 .tick,
-.glad,
-.connected .page,
-.connected .figure :deep(.pupils) {
+.connected .page {
   opacity: 0;
 }
-.connected .tick,
-.connected .glad {
+.connected .tick {
   opacity: 1;
 }
 .connected .plug {

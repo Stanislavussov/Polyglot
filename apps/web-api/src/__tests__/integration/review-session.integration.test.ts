@@ -60,7 +60,7 @@ describe("web review session (integration)", () => {
     const response = await harness.as(userId).get("/api/review/next");
 
     // Assert
-    expect(response.body).toEqual({ card: null, dueCount: 0 });
+    expect(response.body).toEqual({ card: null, dueCount: 0, dictionary: null });
   });
 
   it("shows each word once and then ends, even when every word is practice ahead", async () => {

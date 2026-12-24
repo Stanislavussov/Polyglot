@@ -7,12 +7,14 @@ import {
   selectPronounceableLangs,
   type VocabularyDictionary,
   type VocabularyEntryWithTranslations,
+  wordLeftDictionary,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { audioAccess, languageOrder, speakableCard } from "./card-audio.js";
 import { langCode } from "./lang-code.js";
+import { shareNewWords } from "./shared-dictionaries.js";
 
 export const DICTIONARY_PAGE_SIZE = 20;
 
@@ -76,9 +78,15 @@ export function dictionaryRoutes(app: FastifyInstance, services: WebServices): v
   const repo = services.vocabularyDictionaryRepository;
 
   // The same collections the bot's dictionary switcher lists, default first.
-  app.get("/api/dictionaries", async (request) => ({
-    items: (await repo.listByUser(request.learner.id)).map(toDictionaryView),
-  }));
+  app.get("/api/dictionaries", async (request) => {
+    const [dictionaries, shared] = await Promise.all([
+      repo.listByUser(request.learner.id),
+      services.sharedDictionaryRepository.dictionariesOf(request.learner.id),
+    ]);
+    return {
+      items: dictionaries.map((dictionary) => ({ ...toDictionaryView(dictionary), shared: shared.has(dictionary.id) })),
+    };
+  });
 
   app.post("/api/dictionaries", async (request, reply) => {
     const body = nameSchema.safeParse(request.body);
@@ -144,6 +152,8 @@ export function dictionaryRoutes(app: FastifyInstance, services: WebServices): v
       ? await repo.findOwnedById(userId, parsed.data.dictionary)
       : await repo.getOrCreateDefault(userId);
     if (!dictionary) return reply.status(404).send({ code: "not_found" });
+    // Catches up on words that did not arrive when they were added: the AI was down, or the server restarted.
+    if (!dictionary.isDefault && page === 1 && !search) await shareNewWords(services, dictionary.id);
     const total = await services.vocabularyRepository.countByUser(userId, dictionary.id, search, filters);
     const entries = await services.vocabularyRepository.findByUserPaginated(
       userId,
@@ -193,6 +203,7 @@ export function dictionaryRoutes(app: FastifyInstance, services: WebServices): v
         return reply.status(404).send({ code: "not_found" });
       }
       const memberships = await repo.listEntryDictionaries(userId, entryId);
+      await wordLeftDictionary(services, userId, dictionaryId, entryId);
       if (memberships.some((dictionary) => dictionary.id !== dictionaryId)) {
         await repo.removeEntry(dictionaryId, entryId);
         logEvent("dictionary.entry_removed", { dictionaryId, entryId, wordRemoved: false, surface: "web" });
@@ -222,6 +233,7 @@ export function dictionaryRoutes(app: FastifyInstance, services: WebServices): v
         return reply.status(404).send({ code: "not_found" });
       }
       await repo.addEntry(dictionaryId, entryId);
+      await shareNewWords(services, dictionaryId);
     }
     logEvent("vocabulary.restored", { entryId, surface: "web" });
     return reply.status(204).send();
@@ -244,9 +256,10 @@ export function dictionaryRoutes(app: FastifyInstance, services: WebServices): v
       logEvent("dictionary.entry_added", { toDictionaryId: to, entryId, surface: "web" });
     } else {
       if (!(await repo.moveEntry(userId, from, to, entryId))) return reply.status(404).send({ code: "not_found" });
+      await wordLeftDictionary(services, userId, from, entryId);
       logEvent("dictionary.entry_moved", { fromDictionaryId: from, toDictionaryId: to, entryId, surface: "web" });
     }
-    return toDictionaryView(target);
+    return { ...toDictionaryView(target), full: await shareNewWords(services, to) };
   });
 
   // The full saved card: everything the bot shows on a saved word, plus its review schedule.
