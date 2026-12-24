@@ -3,7 +3,10 @@ import { checkNickname, DEFAULT_MONSTER, MONSTER_PARTS, randomMonster, readMonst
 
 describe("a stored monster", () => {
   it("keeps the learner's parts and fills what is missing or gone with the app's own", () => {
-    expect(readMonster({ body: "pear", ears: "wings", extra: "x" })).toEqual({ ...DEFAULT_MONSTER, body: "pear" });
+    expect(readMonster({ body: "pear", ears: "wings", piercing: "nose" })).toEqual({
+      ...DEFAULT_MONSTER,
+      body: "pear",
+    });
   });
 
   it("is the app's own monster when nothing readable is stored", () => {

@@ -17,7 +17,6 @@ export const MONSTER_PARTS = {
   hairColor: ["graphite", "chestnut", "ginger", "blond", "mint", "pink"],
   glasses: ["none", "round", "square", "dark", "monocle", "cinema"],
   earrings: ["none", "hoops", "studs", "drops", "stars", "single"],
-  piercing: ["none", "nose", "brow", "lip", "chin", "cheek"],
 } as const;
 
 export type MonsterPart = keyof typeof MONSTER_PARTS;
@@ -39,7 +38,7 @@ export function readMonster(value: unknown): Monster {
 }
 
 // Left off half the time, so a random monster has two or three things to know it by rather than everything at once.
-const EXTRAS: ReadonlySet<MonsterPart> = new Set(["brows", "nose", "mark", "glasses", "earrings", "piercing"]);
+const EXTRAS: ReadonlySet<MonsterPart> = new Set(["brows", "nose", "mark", "glasses", "earrings"]);
 
 /** `random` returns [0, 1): `Math.random` in the app, fixed in tests. */
 export function randomMonster(random: () => number): Monster {

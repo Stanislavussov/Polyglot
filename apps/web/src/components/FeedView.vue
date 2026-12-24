@@ -28,27 +28,18 @@
             <span v-if="stars > 0" class="flex items-center gap-1 text-base text-ink-muted" role="img" :aria-label="t('web.feed.stars', { count: stars })"><Star class="earned size-5" aria-hidden="true" />{{ stars }}</span>
           </h2>
         </div>
-        <div class="space-y-2">
-          <p class="text-base">{{ t("web.feed.intro") }}</p>
-          <p v-if="game" class="text-base">{{ t("web.feed.goal", { count: game.goal }) }}</p>
-          <p class="text-sm text-ink-muted [@media(hover:none)]:hidden">{{ t("web.feed.keys") }}</p>
-        </div>
+        <p class="text-base">{{ t("web.feed.intro") }}</p>
         <FeedLanguages :model-value="language" @update:model-value="pickLanguage" />
+        <SceneTime />
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
-          <span class="min-w-0">
-            <span class="block text-base">{{ t("web.feed.calm") }}</span>
-            <span class="mt-1 block text-sm text-ink-muted">{{ t("web.feed.calmHint") }}</span>
-          </span>
+          <span class="min-w-0 text-base">{{ t("web.feed.calm") }}</span>
           <input v-model="calm" type="checkbox" role="switch" class="switch" />
         </label>
         <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t("web.feed.start") }}</button>
       </div>
       <!-- Words met last time and not kept: this is their second chance before the new game brings others. -->
       <div v-if="fresh.length > 0" class="card space-y-3">
-        <div>
-          <h2 class="text-2xl font-semibold">{{ t("web.feed.lastWords") }}</h2>
-          <p class="mt-1 text-base text-ink-muted">{{ t("web.feed.lastHint") }}</p>
-        </div>
+        <h2 class="text-2xl font-semibold">{{ t("web.feed.lastWords") }}</h2>
         <FeedWordList v-bind="listProps" :words="fresh.map((item) => ({ item }))" @open="wordFailed = false" @change="changeWord" />
         <button v-if="unsaved.length > 0" type="button" class="btn-secondary w-full sm:w-auto" :disabled="savingWord" @click="saveAll">{{ t("web.feed.saveAll") }}</button>
         <p role="status" :class="['text-sm', { 'text-danger': allFailed, 'sr-only': !allMessage }]">{{ allMessage }}</p>
@@ -73,7 +64,7 @@
         <!-- Never clamped, and a new element for every order: an iPhone painted a clamped word cut in mid-letter with room to spare. -->
         <span :key="view.index" :class="['clue block break-words font-semibold', clueSize]">{{ view.item.clue }}</span>
       </h2>
-      <div class="stage-slot relative max-sm:-mx-2">
+      <div class="stage-slot relative text-ink max-sm:-mx-2" :data-theme="sceneTime">
         <FeedStage :view="view" :label="`${t('web.feed.wants')}: ${view.item.clue}, ${languageName(view.item.lang)}`" :seconds="seconds" :fullness="eaten / game.goal" :paused="paused" :calm="calm" @play="play" />
         <div v-if="paused" class="absolute inset-0 grid place-content-center gap-4 rounded-2xl bg-surface-muted text-center">
           <p class="text-2xl font-semibold">{{ t("web.feed.paused") }}</p>
@@ -117,6 +108,7 @@ import { FEED_LIVES, type FeedItem, feedEaten, feedStars, feedWon } from "@polyg
 import { Heart, Pause, Star, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
+import { sceneTime } from "../lib/scene-time";
 import { languageName } from "../lib/settings-store";
 import { useFeedGame } from "../lib/use-feed-game";
 import BackLink from "./BackLink.vue";
@@ -126,6 +118,7 @@ import FeedStage from "./FeedStage.vue";
 import FeedWordList from "./FeedWordList.vue";
 import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import SceneTime from "./SceneTime.vue";
 
 const {
   again,

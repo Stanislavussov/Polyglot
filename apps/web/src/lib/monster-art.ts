@@ -309,29 +309,6 @@ const EARRINGS: Record<Monster["earrings"], ((x: number, y: number) => string) |
   single: (x, y) => (x < 32 ? hoop(x, y + 3.5, 3.5) : ""),
 };
 
-interface FaceSpots {
-  nose: number;
-  brow: readonly [number, number];
-  lip: number;
-}
-const PIERCING: Record<Monster["piercing"], ((at: FaceSpots) => string) | null> = {
-  none: null,
-  nose: ({ nose }) =>
-    [
-      [PUPIL, 1.9],
-      [SILVER, 1.1],
-    ]
-      .map(
-        ([color, width]) =>
-          `<path d="M30.3 ${nose}a1.9 2.2 0 1 0 3.4 0" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`,
-      )
-      .join(""),
-  brow: ({ brow: [x, y] }) => gem(x + 2.5, y - 1.6, 1.1) + gem(x + 3.6, y + 1.4, 1.1),
-  lip: ({ lip }) => hoop(36, lip + 1.6, 1.6, SILVER),
-  chin: ({ lip }) => gem(32, lip + 4.6, 1.1),
-  cheek: () => gem(20.5, 43, 1.2),
-};
-
 export function monsterColor(monster: Monster): string {
   return COLOR[monster.color];
 }
@@ -344,7 +321,6 @@ export function drawMonster(monster: Monster, face: MonsterFace = "calm"): strin
   const [lobeX, lobeY] = LOBE[monster.ears];
   // A nose needs room above the mouth.
   const drop = monster.nose === "none" ? 0 : 1.5;
-  const lastBrow = brows.at(-1) ?? [32, 20];
   const brow = BROWS[monster.brows];
   const glasses = GLASSES[monster.glasses]?.(lenses) ?? "";
   // Dark glasses would hide the glad eyes, so they go up on the forehead.
@@ -361,7 +337,6 @@ export function drawMonster(monster: Monster, face: MonsterFace = "calm"): strin
     `<g transform="translate(0 ${drop})">${drawMouth(monster.mouth, face)}</g>`,
     NOSE[monster.nose],
     glasses && `<g transform="translate(0 ${lift})">${glasses}</g>`,
-    PIERCING[monster.piercing]?.({ nose: drop ? 42.3 : 40.8, brow: lastBrow, lip: 43.8 + drop }) ?? "",
     earring ? earring(lobeX, lobeY) + earring(64 - lobeX, lobeY) : "",
   ].join("");
 }

@@ -30,10 +30,11 @@
 
     <!-- Right-handed thumb zone. Tonal, not filled: a filled button on every row made a wall of blue. -->
     <template #footer>
-      <div class="flex items-center justify-end gap-2">
-        <ActionMenu :actions="actions" />
-        <button type="button" class="btn-secondary shrink-0" @click="emit('details')">
-          <BookOpen class="size-5" aria-hidden="true" />{{ t("web.dictionary.open") }}
+      <div class="flex items-center gap-2">
+        <ActionRow :actions="actions" />
+        <!-- Without its icon on the narrowest phones, so four actions and Open still share one line at 360px. -->
+        <button type="button" class="btn-card shrink-0" @click="emit('details')">
+          <BookOpen class="size-4 max-[379px]:hidden" aria-hidden="true" />{{ t("web.dictionary.open") }}
         </button>
       </div>
     </template>
@@ -50,7 +51,7 @@ import { settings } from "../lib/settings-store";
 import { shareWord } from "../lib/share-word";
 import type { AudioAccess, Dictionary, DictionaryItem } from "../lib/types";
 import { headlineSizeFor } from "../lib/word-card";
-import ActionMenu from "./ActionMenu.vue";
+import ActionRow from "./ActionRow.vue";
 import LangBadge from "./LangBadge.vue";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationLines from "./word/TranslationLines.vue";
@@ -71,15 +72,29 @@ const ordered = computed(() => {
   return native ? [native, ...others] : others;
 });
 
-// All behind ⋯, and etymology and the mentor behind Open: on a long list every extra button on every row was noise.
+// Etymology and the mentor stay behind Open: on a long list every extra button on every row was noise.
+// Remove comes first, the furthest from Open, so a thumb reaching for Open never deletes a word.
+// The rarest is last: a row too narrow for all folds from the end.
 const actions = computed<BarAction[]>(() => [
+  { key: "remove", label: t("web.dictionary.remove"), icon: Trash2, danger: true, onSelect: () => emit("remove") },
+  {
+    key: "share",
+    label: t("web.friends.share"),
+    icon: Send,
+    onSelect: () => shareWord(props.item.original, { entryId: props.item.id }),
+  },
+  {
+    key: "copy",
+    label: t("web.dictionary.copy"),
+    icon: Copy,
+    onSelect: () => emit("copy"),
+  },
   ...(props.others.length > 0
     ? [
         {
           key: "place",
           label: t("web.dictionaries.toOther"),
           icon: FolderInput,
-          hue: "blue" as const,
           children: props.others.flatMap((other) => [
             { key: `add-${other.id}`, label: t("web.dictionaries.addTo", { name: other.name }), icon: FolderPlus, onSelect: () => emit("place", other.id, false) },
             { key: `move-${other.id}`, label: t("web.dictionaries.moveTo", { name: other.name }), icon: FolderInput, onSelect: () => emit("place", other.id, true) },
@@ -87,20 +102,5 @@ const actions = computed<BarAction[]>(() => [
         },
       ]
     : []),
-  {
-    key: "share",
-    label: t("web.friends.share"),
-    icon: Send,
-    hue: "violet",
-    onSelect: () => shareWord(props.item.original, { entryId: props.item.id }),
-  },
-  {
-    key: "copy",
-    label: t("web.dictionary.copy"),
-    icon: Copy,
-    hue: "green",
-    onSelect: () => emit("copy"),
-  },
-  { key: "remove", label: t("web.dictionary.remove"), icon: Trash2, danger: true, onSelect: () => emit("remove") },
 ]);
 </script>

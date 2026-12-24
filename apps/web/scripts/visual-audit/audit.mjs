@@ -347,7 +347,7 @@ async function kidsWalk(page, shot) {
       if (Date.now() > end) throw new Error(`the kids lesson stopped at ${state}`);
       await page.evaluate(() => {
         const tiles = [...document.querySelectorAll("dialog :is(.tile:not(.right, .tried), .piece:not(.used))")];
-        (document.querySelector("dialog .hint") ?? tiles[Math.floor(Math.random() * tiles.length)])?.click();
+        (document.querySelector("dialog .hint") ?? document.querySelector("dialog .meet ~ .go:not(.invisible)") ?? tiles[Math.floor(Math.random() * tiles.length)])?.click();
       });
       await page.waitForTimeout(100);
     }

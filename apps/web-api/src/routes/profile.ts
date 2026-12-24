@@ -3,9 +3,8 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 
-const monsterBody = z.strictObject(
-  Object.fromEntries(MONSTER_PART_NAMES.map((part) => [part, z.enum(MONSTER_PARTS[part])])),
-);
+// Not strict: a tab opened before a part was dropped still sends it, and its Save must work; core ignores the extra.
+const monsterBody = z.object(Object.fromEntries(MONSTER_PART_NAMES.map((part) => [part, z.enum(MONSTER_PARTS[part])])));
 const profileBody = z.object({ nickname: z.string().max(100), monster: monsterBody });
 const progressBody = z.object({ shown: z.boolean() });
 // "Taken" tells whether a name exists, so nobody may ask it for a whole list of names.
