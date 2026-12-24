@@ -606,7 +606,12 @@ export {
 export * from "./modules/word-snake/index.js";
 export type * from "./ports/lookup-history.repository.js";
 export type { DailyWord, DailyWordRow, WordOfDayRepository } from "./ports/word-of-day.repository.js";
-export type { AnswerDetails, AnsweredWord, WordReviewRepository } from "./ports/word-review.repository.js";
+export type {
+  AnswerDetails,
+  AnsweredWord,
+  PlayedGameWord,
+  WordReviewRepository,
+} from "./ports/word-review.repository.js";
 export {
   type AICircuitEvent,
   type AICircuitObserver,

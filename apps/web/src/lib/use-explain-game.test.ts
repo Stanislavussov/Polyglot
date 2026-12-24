@@ -190,4 +190,18 @@ describe("useExplainGame", () => {
       ["explain", "finished"],
     ]);
   });
+
+  it("still knows the next day which ready-made words were played or skipped", async () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 24, 12), toFake: ["Date"] });
+    try {
+      const game = await visit();
+      game.skip();
+      game.skip();
+      vi.setSystemTime(new Date(2026, 11, 25, 12));
+      await visit();
+      expect(server.explainGame).toHaveBeenLastCalledWith({ seen: [], seenStarters: ["house"], language: undefined });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

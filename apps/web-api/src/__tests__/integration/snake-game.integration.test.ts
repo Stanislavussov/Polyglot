@@ -9,7 +9,7 @@
  * - The learner chooses which of their languages to play: no word or clue in another studied one gets in.
  *   Only a mix, when asked for, brings all of them.
  * - Each word played moves its review schedule as a flashcard would: solved later, skipped back to tomorrow.
- * - Playing again brings the words not played yet first.
+ * - Playing again brings the words not played yet first, on any day and device, whichever word game they were met in.
  * - Nobody can play, or grade, another learner's words; no session, no game.
  */
 import { languageRepository, vocabularyRepository } from "@polyglot/adapter-db";
@@ -145,7 +145,31 @@ describe("web word game (integration)", () => {
     const second = await seedDueWord(userId, "Tisch", "стол");
 
     const again = gameOf(await harness.as(userId).post("/api/games/snake", { seen: [first] }));
-    expect(again?.items.slice(0, 2).map((item) => item.entryId)).toEqual([second, first]);
+    expect(again?.items[0]?.entryId).toBe(second);
+    expect(again?.items.some((item) => item.entryId === first)).toBe(false);
+  });
+
+  // @business Coming back on another day or another phone, a learner meets new words, not the first ones again.
+  it("remembers in every word game what was played in any of them, with nothing kept in the browser", async () => {
+    const harness = await createWebHarness();
+    const userId = await arrangeWebLearner(uniqueTelegramId());
+    const browser = harness.as(userId);
+    const played = gameOf(await browser.post("/api/games/snake"))?.items.map((item) => item.starterId) ?? [];
+    expect(played).toHaveLength(10);
+    for (const id of played) {
+      const answer = { id, language: "de", result: "solved" };
+      expect((await browser.post("/api/games/snake/starters/played", answer)).status).toBe(204);
+    }
+    for (const game of ["snake", "feed", "explain"]) {
+      const { items } = (await browser.post(`/api/games/${game}`)).body.game as { items: { starterId?: string }[] };
+      expect(items.length, game).toBeGreaterThan(0);
+      expect(
+        items.filter((item) => played.includes(item.starterId)),
+        game,
+      ).toEqual([]);
+    }
+    const stranger = gameOf(await harness.as(await arrangeWebLearner(uniqueTelegramId())).post("/api/games/snake"));
+    expect(stranger?.items).toHaveLength(10);
   });
 
   it("refuses to grade another learner's word, an unknown result, and a visitor with no session", async () => {

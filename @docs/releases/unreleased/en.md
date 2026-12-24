@@ -276,3 +276,4 @@
 - “Word snake” is easier to get into: every game opens with three short words on simple boards, the letters bend diagonally less often, and whole sentences no longer turn up, only words and short phrases from your dictionary. Not enough of your own yet? Ready-made ones join in.
 - “Feed the monster” now draws on your whole dictionary: words you have not reviewed for a while turn up too, and every day brings different ones.
 - In “Feed the monster”, playing again brings new words every time, even with a small dictionary: the ones already played come back only after the rest.
+- Games now remember what you have played, on every device: “Word snake”, “Feed the monster” and “Explain it to the monster” open with new words each time instead of the same first ones.

@@ -26,6 +26,7 @@ function newcomer(learning: string, level: string): WordSnakeDeps {
       getSettings: async () => settings,
       getLanguageLevels: async () => [{ languageCode: learning, proficiencyLevel: level }],
     },
+    wordReviewRepository: { findPlayedWords: async () => [] },
     languageCache: { getAllLangs: () => [] },
   } as unknown as WordSnakeDeps;
 }
@@ -80,6 +81,7 @@ function learnerOf(learningLangs: string[], due: SrsDueVocabularyCard[]): WordSn
         { languageCode: "cs", proficiencyLevel: "A1" },
       ],
     },
+    wordReviewRepository: { findPlayedWords: async () => [] },
     languageCache: { getAllLangs: () => Object.entries(LANG_ID).map(([code, id]) => ({ id, code })) },
   } as unknown as WordSnakeDeps;
 }

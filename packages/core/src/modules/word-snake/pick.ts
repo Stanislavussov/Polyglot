@@ -1,5 +1,6 @@
 import type { UserLearningLanguage } from "../../ports/user.repository.js";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
+import type { PlayedGameWord } from "../../ports/word-review.repository.js";
 import type { StarterWord } from "../starter-words/starter-words.js";
 import { MAX_CLUE_LETTERS, nativeClues } from "./clues.js";
 import { isPlayable, type SnakeItem, snakeDifficulty, snakeItemKind } from "./items.js";
@@ -13,9 +14,14 @@ export interface SnakeCandidates {
   ahead: readonly SrsDueVocabularyCard[];
   /** Clues are always in it: a word with no meaning in it at hand is not dealt. */
   nativeLang?: string;
-  /** Entries already played this visit: they come last, so "play again" brings new words first. */
+  /**
+   * What was played on earlier days, on any device, the longest ago first. New words come before it, ready-made ones
+   * included, then it comes back in this order. A due word is dealt all the same: its schedule asked for it.
+   */
+  played?: readonly PlayedGameWord[];
+  /** Entries played today, due or not: they come after everything else. */
   seen?: readonly number[];
-  /** Ready-made words already played. Given, the ones not played yet come before the learner's own played ones. */
+  /** The same for ready-made words. */
   seenStarters?: readonly string[];
   /** The learner's choice; ignored unless they study it. Without one, the language with the most words is played. */
   language?: string;
@@ -38,6 +44,26 @@ export interface SnakePick {
 
 const fitsSnake = (item: SnakeItem, level: string): boolean =>
   isPlayable(item, snakeDifficulty(level)) && Array.from(item.clue).length <= MAX_CLUE_LETTERS;
+
+const NEVER = -1;
+
+/** When a word was played last, as its place in the line of all played ones. */
+function turnsPlayed(
+  { due, played = [], seen = [], seenStarters = [] }: SnakeCandidates,
+  languageCode: string,
+): (item: SnakeItem) => number {
+  const dueEntries = new Set(due.map((card) => card.entryId));
+  const line: (number | string)[] = [
+    ...played.flatMap(({ entryId, starterId, lang }): (number | string)[] => {
+      if (entryId !== null) return dueEntries.has(entryId) ? [] : [entryId];
+      return starterId !== null && lang === languageCode ? [starterId] : [];
+    }),
+    ...seen,
+    ...seenStarters,
+  ];
+  const turns = new Map(line.map((id, turn) => [id, turn]));
+  return ({ entryId, starterId }) => turns.get(entryId ?? starterId ?? "") ?? NEVER;
+}
 
 interface Candidate {
   languageCode: string;
@@ -72,7 +98,8 @@ function candidateOf(
 
 /**
  * One game in one language: the studied language with the most words that fit the learner's
- * level, due words first, one item per dictionary entry, then ready-made words up to a full game.
+ * level, due words first, one item per dictionary entry, then ready-made words up to a full game. Played words wait
+ * until the new ones run out.
  * Null when nothing fits.
  */
 export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_GAME): SnakePick | null {
@@ -115,14 +142,13 @@ export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_
     // A saved word is dealt as the learner's own, never as a new one.
     .filter((item) => !ownAnswers.has(keyOf(item)) && fits(item, level));
 
-  const played = new Set<number | null>(source.seen);
-  const playedReadyMade = new Set<string | undefined>(source.seenStarters);
-  const isNew = (item: SnakeItem): boolean =>
-    item.entryId === null ? !playedReadyMade.has(item.starterId) : !played.has(item.entryId);
-  const ownInTurn = [...own.filter(isNew), ...own.filter((item) => !isNew(item))];
-  const ordered = source.seenStarters
-    ? [...own.filter(isNew), ...readyMade.filter(isNew), ...[...own, ...readyMade].filter((item) => !isNew(item))]
-    : [...ownInTurn, ...readyMade];
+  const turnOf = turnsPlayed(source, languageCode);
+  const candidates = [...own, ...readyMade].map((item) => ({ item, turn: turnOf(item) }));
+  const isNew = ({ turn }: { turn: number }) => turn === NEVER;
+  const ordered = [
+    ...candidates.filter(isNew),
+    ...candidates.filter((c) => !isNew(c)).sort((a, b) => a.turn - b.turn),
+  ].map(({ item }) => item);
 
   const usedEntries = new Set<number>();
   const usedAnswers = new Set<string>();

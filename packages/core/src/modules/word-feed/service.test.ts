@@ -38,6 +38,7 @@ function learner(
       getSettings: async () => ({ nativeLang: learningLangs.includes("ru") ? "en" : "ru", learningLangs }),
       getLanguageLevels: async () => learningLangs.map((languageCode) => ({ languageCode, proficiencyLevel: level })),
     },
+    wordReviewRepository: { findPlayedWords: async () => [] },
     languageCache: { getAllLangs: () => Object.entries(LANG_ID).map(([code, id]) => ({ id, code })) },
   } as unknown as WordFeedDeps;
 }

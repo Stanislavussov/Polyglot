@@ -170,6 +170,8 @@ Behavioral invariants, not API surface — read source for signatures.
   words up to a full game); the browser plays, since a finger cannot wait for a request; each own word played comes back
   as one review (`SNAKE_REVIEW_RATING`). No sentences: a phrase has at most three words, since `inputType` calls up to six
   a phrase. The first `WARM_UP_WORDS` boards are short single words with no diagonal step and no wrong tile.
+- All word games share one memory of played words, on the account (`playedBefore` reads `word_review_log`): new words
+  first, ready-made ones included, then played ones, the longest ago first. A due word is dealt whatever was played.
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
@@ -178,7 +180,7 @@ Behavioral invariants, not API surface — read source for signatures.
   language, or every one with `language: "all"`, with `pickSnakeItems` and its own `fits`, and lays two traps per word (in a mixed game the same word in another studied language
   first; never a synonym of the answer nor a sweet that reads like the order). The order is always in the native language,
   from another card of the entry or its `nativeMeaning`; a word with neither is not asked. A right pick of three grades only a due word (`FeedItem.due`); a miss always does.
-  Words not due are drawn at random from the dictionary, and ready-made words not played yet come before played ones.
+  Words not due are drawn at random from the dictionary.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
   description on the server with two AI calls side by side. The guesser never sees the word (a model that knows the answer

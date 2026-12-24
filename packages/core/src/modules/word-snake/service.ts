@@ -1,9 +1,11 @@
 import type { LanguageCachePort } from "../../ports/language-cache.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
+import type { WordReviewRepository } from "../../ports/word-review.repository.js";
 import { type StarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "./board.js";
 import { pickSnakeItems, SNAKE_ITEMS_PER_GAME, type SnakeCandidates } from "./pick.js";
+import { playedBefore } from "./played.js";
 import { ALL_LANGUAGES, createSnakeSession, type SnakeSession } from "./session.js";
 import { takeInTurn } from "./turns.js";
 import { easeIn } from "./warm-up.js";
@@ -12,6 +14,7 @@ export interface WordSnakeDeps {
   vocabularyRepository: Pick<VocabularyRepository, "findDueForSrs" | "findAheadForSrs">;
   userRepository: Pick<UserRepository, "getSettings" | "getLanguageLevels">;
   languageCache: Pick<LanguageCachePort, "getAllLangs">;
+  wordReviewRepository: Pick<WordReviewRepository, "findPlayedWords">;
 }
 
 /**
@@ -45,30 +48,27 @@ export async function startWordSnake(
   { seen = [], seenStarters = [], language }: SnakeRequest = {},
 ): Promise<SnakeSession | null> {
   const rows = CANDIDATE_ROWS + seen.length;
-  const [settings, levels, due, ahead] = await Promise.all([
+  const [settings, levels, due, ahead, played] = await Promise.all([
     deps.userRepository.getSettings(userId),
     deps.userRepository.getLanguageLevels(userId),
     deps.vocabularyRepository.findDueForSrs(userId, now, rows),
     deps.vocabularyRepository.findAheadForSrs(userId, now, rows),
+    playedBefore(deps.wordReviewRepository, userId),
   ]);
   const codes = new Map(deps.languageCache.getAllLangs().map((l) => [l.id, l.code]));
   const learningLangs = (settings?.learningLangs ?? levels.map((l) => l.languageCode)).filter(
     (code) => code !== settings?.nativeLang,
   );
   const seed = `${userId}:${now.toISOString().slice(0, 10)}`;
-  const played = new Set(seenStarters);
   const candidates: SnakeCandidates = {
     due,
     ahead,
     nativeLang: settings?.nativeLang,
+    played,
     seen,
-    startersFor: (code, level) => {
-      const words = shuffled(
-        starterWords(level, code, settings?.nativeLang ?? "").filter(isWordOrPhrase),
-        seededRandom(seed),
-      );
-      return [...words.filter((w) => !played.has(w.id)), ...words.filter((w) => played.has(w.id))];
-    },
+    seenStarters,
+    startersFor: (code, level) =>
+      shuffled(starterWords(level, code, settings?.nativeLang ?? "").filter(isWordOrPhrase), seededRandom(seed)),
     learningLangs,
     levels,
     languageCodeOf: (id) => codes.get(id),

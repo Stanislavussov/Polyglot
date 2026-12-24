@@ -146,6 +146,38 @@ describe("pickSnakeItems", () => {
     expect(picked?.items.map((i) => i.answer)).toEqual(["quiet", "bottle", "friend"]);
   });
 
+  it("deals new words, ready-made ones too, before those of earlier days, which come back the longest ago first", () => {
+    const starter = (text: string) => ({
+      id: text,
+      kind: "word" as const,
+      pos: "noun" as const,
+      text,
+      translation: "x",
+    });
+    const [bottle, friend, quiet] = ["bottle", "friend", "quiet"].map((w) => card(w, "x")) as [
+      SrsDueVocabularyCard,
+      SrsDueVocabularyCard,
+      SrsDueVocabularyCard,
+    ];
+    const entry = ({ entryId }: SrsDueVocabularyCard) => ({ entryId, starterId: null, lang: "en" });
+    const ready = (starterId: string, lang: string) => ({ entryId: null, starterId, lang });
+    const answers = (over: Partial<SnakeCandidates>) =>
+      pickSnakeItems(source({ startersFor: () => ["house", "train"].map(starter), ...over }))?.items.map(
+        (i) => i.answer,
+      );
+    const played = [entry(quiet), ready("house", "en"), entry(bottle), ready("train", "de")];
+    expect(answers({ ahead: [bottle, friend, quiet], played })).toEqual([
+      "friend",
+      "train",
+      "quiet",
+      "house",
+      "bottle",
+    ]);
+    // Its schedule asked for the word again, whatever was played before.
+    expect(answers({ due: [bottle], ahead: [friend], played })).toEqual(["bottle", "friend", "train", "house"]);
+    expect(answers({ due: [bottle], ahead: [friend], played, seen: [bottle.entryId] })?.at(-1)).toBe("bottle");
+  });
+
   it("plays the language the learner chose, and ignores one they do not study", () => {
     const due = [card("weather", "погода"), ...["Wetter", "Flasche"].map((w) => card(w, "x", { sourceLangId: 3 }))];
     const both = { learningLangs: ["en", "de"], levels: [], due };

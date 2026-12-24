@@ -3,6 +3,7 @@ import { findStarterWord, starterWords } from "../starter-words/starter-words.js
 import { seededRandom, shuffled } from "../word-snake/board.js";
 import { MAX_CLUE_LETTERS, nativeClues } from "../word-snake/clues.js";
 import { pickSnakeItems } from "../word-snake/pick.js";
+import { playedBefore } from "../word-snake/played.js";
 import type { WordSnakeDeps } from "../word-snake/service.js";
 import { ALL_LANGUAGES } from "../word-snake/session.js";
 import { takeInTurn } from "../word-snake/turns.js";
@@ -77,11 +78,12 @@ export async function startWordFeed(
   { seen = [], seenStarters = [], again = [], againStarters = [], language: asked }: FeedRequest = {},
 ): Promise<FeedSession | null> {
   const rows = CANDIDATE_ROWS + seen.length;
-  const [settings, levels, due, ahead] = await Promise.all([
+  const [settings, levels, due, ahead, played] = await Promise.all([
     deps.userRepository.getSettings(userId),
     deps.userRepository.getLanguageLevels(userId),
     deps.vocabularyRepository.findDueForSrs(userId, now, rows),
     deps.vocabularyRepository.findAheadForSrs(userId, now, rows),
+    playedBefore(deps.wordReviewRepository, userId),
   ]);
   const codes = new Map(deps.languageCache.getAllLangs().map((l) => [l.id, l.code]));
   const codeOf = (id: number) => codes.get(id);
@@ -113,6 +115,7 @@ export async function startWordFeed(
         ],
         ahead: anyOrder.filter((card) => askable(card) && !missed.has(card.entryId)),
         nativeLang,
+        played: played.filter(({ starterId }) => !missedStarters.has(starterId ?? "")),
         seen: seen.filter((id) => !missed.has(id)),
         seenStarters: seenStarters.filter((id) => !missedStarters.has(id)),
         language,

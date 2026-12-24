@@ -5,6 +5,7 @@
  * - The game is dealt from the learner's own words first, then ready-made ones.
  * - A guessed word of one's own moves its review schedule; a missed one does not. A guess after help moves it less.
  * - Every judged description comes back checked: the corrected text and what was wrong, guessed or not.
+ * - A described word, guessed or not, does not come again until the new ones run out.
  * - Saying the word itself, and a failed AI answer, spend nothing; every other description counts towards the day,
  *   and none touches the normal translations.
  * - Nobody can describe another learner's word; no session, no game.
@@ -126,6 +127,13 @@ describe("explain it to the monster (integration)", () => {
       description: "xyz",
     });
     expect(answer.body).toMatchObject({ status: "guessed" });
+
+    monster.guesses = ["der Stuhl"];
+    const second = { word: { starterId: game.items[1]?.starterId }, language: "de", description: "xyz" };
+    expect((await browser.post(PATH, second)).body).toMatchObject({ status: "missed" });
+    const next = (await browser.post("/api/games/explain")).body as { game: ExplainGame };
+    const met = game.items.slice(0, 2).map((item) => item.starterId);
+    expect(next.game.items.filter((item) => met.includes(item.starterId))).toEqual([]);
   });
 
   it("counts only answered descriptions towards the day, and no translations", async () => {
