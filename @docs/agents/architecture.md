@@ -245,6 +245,11 @@ Behavioral invariants, not API surface — read source for signatures.
   taken from a field someone types in (`apps/extension/src/lib/context.ts`).
 - AI answers, sections included, have their own daily allowance per plan: the `quick_lookup` row of `system_settings`,
   default in `quick-lookup-config.ts`. It never touches the normal translation limit.
+- The extension can be opened for one person on top of any plan: the `extension` key of a grant or a promo code, with
+  its own number a day in `limits`. `spentAllowance` takes the larger of the plan's number and the gift's; a gift
+  without a number gets `EXTENSION_GRANT_DAILY`, never "no limit". Only routes of the extension pass `grants`.
+- A lookup names the paid feature behind each section the plan lacks (`sections[].locked`), and `audio.access`. The card
+  marks those with the gem and asks for nothing; it never decides itself what is paid or names a plan.
 - Routes under `/api/ext/` accept only the extension's bearer token and answer any origin; every
   other route accepts only the session cookie. Never let one open the other's routes: the open CORS
   is safe only because no cookie works there.

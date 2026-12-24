@@ -108,8 +108,8 @@
         <ul>
           <li v-for="(grant, index) in info.personal" :key="index">
             {{ grant.expiresAt
-              ? t("web.promo.openUntil", { date: longDate(grant.expiresAt), features: featureNames(grant.features) })
-              : t("web.promo.openForever", { features: featureNames(grant.features) }) }}
+              ? t("web.promo.openUntil", { date: longDate(grant.expiresAt), features: giftNames(grant) })
+              : t("web.promo.openForever", { features: giftNames(grant) }) }}
           </li>
         </ul>
       </div>
@@ -131,7 +131,7 @@ import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
 import { refreshMe } from "../lib/me-store";
 import { PAID_FEATURES } from "../lib/paid-features";
-import { featureNames } from "../lib/promo";
+import { giftNames } from "../lib/promo";
 import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
 
 const TAGLINES = new Set(["free", "plus", "pro"]);

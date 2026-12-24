@@ -1,30 +1,31 @@
-import { type FeatureState, isPaidFeatureId, type PaidFeatureId } from "@polyglot/core/paid-features";
-import { Crosshair, History, MessageCircleQuestion, Mic, MonitorPlay, Volume2 } from "lucide-vue-next";
+import {
+  FEATURE_GATES,
+  type FeatureState,
+  isPaidFeatureId,
+  type PaidFeatureId,
+  planIncludes,
+} from "@polyglot/core/paid-features";
+import {
+  Crosshair,
+  History,
+  Languages,
+  MessageCircleQuestion,
+  Mic,
+  MonitorPlay,
+  Puzzle,
+  Volume2,
+} from "lucide-vue-next";
 import { type Component, computed, ref } from "vue";
 import { ApiError } from "./api";
 import { t } from "./i18n";
 import { me } from "./me-store";
+import type { PlanOffer } from "./types";
 
 // What decides how a paid button behaves, so that no component does:
 // - which plan includes which feature is data, edited in the admin panel (`plan_feature_access`; Free is a plan like the
 //   others). The server turns it, the person's role and what was opened for them into one state per feature;
-// - `FEATURE_GATES` says what each state looks like and does;
+// - `FEATURE_GATES` in core says what each state looks like and does, here and in the browser extension;
 // - `PAID_FEATURES` says how each feature is drawn and called.
-
-export interface FeatureGate {
-  shown: boolean;
-  /** Wears the gem and says "Paid plan" to a screen reader. */
-  gem: boolean;
-  /** Pressed, it opens the plans instead of acting. */
-  opensPlans: boolean;
-}
-
-/** One line per state: a state added in core does not compile until it has its line here. */
-export const FEATURE_GATES: Record<FeatureState, FeatureGate> = {
-  ok: { shown: true, gem: false, opensPlans: false },
-  locked: { shown: true, gem: true, opensPlans: true },
-  off: { shown: false, gem: false, opensPlans: false },
-};
 
 /**
  * The contract of every component that is a paid feature: it is told its state and, pressed while locked, it tells the
@@ -35,8 +36,15 @@ export interface PaidFeatureProps {
 }
 export type PaidFeatureEmits = { locked: [id: PaidFeatureId] };
 
+interface FeatureLook {
+  icon: Component;
+  label: string;
+  short: string;
+  about: string;
+}
+
 /** How each feature looks and is called wherever it is listed: the icon is the one on its own button. */
-export const PAID_FEATURES: Record<PaidFeatureId, { icon: Component; label: string; short: string; about: string }> = {
+export const PAID_FEATURES: Record<PaidFeatureId, FeatureLook> = {
   video: { icon: MonitorPlay, label: "web.plan.video", short: "web.paid.short.video", about: "web.paid.about.video" },
   clarification: {
     icon: Crosshair,
@@ -70,6 +78,36 @@ export const PAID_FEATURES: Record<PaidFeatureId, { icon: Component; label: stri
   },
 };
 
+/** What every plan has, each its own number of (null = no limit): never locked, so no button wears a gem for it. */
+export type CountedFeatureId = "translations" | "extension";
+export const COUNTED_FEATURES: Record<CountedFeatureId, FeatureLook & { of: (plan: PlanOffer) => number | null }> = {
+  translations: {
+    icon: Languages,
+    label: "web.paid.short.translations",
+    short: "web.paid.short.translations",
+    about: "web.paid.about.translations",
+    of: (plan) => plan.translationLimit,
+  },
+  extension: {
+    icon: Puzzle,
+    label: "web.plan.feature.extension",
+    short: "web.paid.short.extension",
+    about: "web.paid.about.extension",
+    of: (plan) => plan.extensionDaily,
+  },
+};
+
+/** Every line of the plans' table. */
+export type PlanRowId = PaidFeatureId | CountedFeatureId;
+export const PLAN_ROWS: Record<PlanRowId, FeatureLook> = { ...PAID_FEATURES, ...COUNTED_FEATURES };
+
+export const isCounted = (id: PlanRowId): id is CountedFeatureId => id in COUNTED_FEATURES;
+
+/** What a plan gives of it: yes or no, or a number (null = no limit). */
+export function planGives(plan: PlanOffer, id: PlanRowId): boolean | number | null {
+  return isCounted(id) ? COUNTED_FEATURES[id].of(plan) : planIncludes(plan, id);
+}
+
 /** Open until the server has said otherwise: the routes check again, and a wrong lock is worse than a late one. */
 export function featureAccess(id: PaidFeatureId): FeatureState {
   return me.value?.access?.[id] ?? "ok";
@@ -94,10 +132,16 @@ export function usePaidFeature(id: PaidFeatureId, access: () => FeatureState, on
 }
 
 /** The feature whose plans are on screen; the shell's one sheet shows it, whatever page the button is on. */
-export const plansFor = ref<PaidFeatureId | null>(null);
+export const plansFor = ref<PlanRowId | null>(null);
 
-export function showPlansFor(id: PaidFeatureId): void {
+export function showPlansFor(id: PlanRowId): void {
   plansFor.value = id;
+}
+
+/** A link from outside the page, the browser extension's, names the feature it is about: `/plan/?feature=etymology`. */
+export function planRowIn(search: string): PlanRowId | null {
+  const id = new URLSearchParams(search).get("feature");
+  return id !== null && Object.hasOwn(PLAN_ROWS, id) ? (id as PlanRowId) : null;
 }
 
 /** Which feature the server refused, or null when the failure is about something else. */

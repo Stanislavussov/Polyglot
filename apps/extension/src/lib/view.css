@@ -216,6 +216,41 @@ a.secondary {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+/* Paid: the button's own look, dimmed, and the gem. */
+.paid > svg {
+  opacity: 0.6;
+}
+.gem {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-inline-start: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+}
+.gem svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.speaker .gem {
+  position: absolute;
+  inset-block-end: 5px;
+  inset-inline-end: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.speaker .gem svg {
+  width: 10px;
+  height: 10px;
+}
 .detail > * + * {
   margin-top: 8px;
 }

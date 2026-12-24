@@ -1,4 +1,5 @@
 import type { AudienceGroup } from "@polyglot/admin-contracts";
+import type { GrantLimits } from "./api";
 
 /** The roles in the order of what they open, with the words the panel explains them by. */
 export const ROLES: readonly { value: AudienceGroup; label: string; about: string }[] = [
@@ -26,6 +27,26 @@ export const FEATURE_LABELS: Record<string, string> = {
 
 export const featureList = (features: readonly string[]): string =>
   features.map((feature) => FEATURE_LABELS[feature] ?? feature).join(", ");
+
+/** What was given, with its number where it has one. */
+export const givenList = ({ features, limits }: { features: readonly string[]; limits: GrantLimits | null }): string =>
+  features
+    .map((feature) => {
+      const limit = limits?.[feature];
+      return `${FEATURE_LABELS[feature] ?? feature}${limit ? ` (${limit.count} a ${limit.window})` : ""}`;
+    })
+    .join(", ");
+
+/** The limits a form sends: the extension's number only when the extension itself is given. */
+export const limitsFor = (features: readonly string[], extensionDaily: string | number) =>
+  features.includes(EXTENSION_FEATURE)
+    ? {
+        extension: {
+          count: String(extensionDaily).trim() === "" ? Number.NaN : Number(extensionDaily),
+          window: "day" as const,
+        },
+      }
+    : {};
 
 /** An empty number field means "no limit" everywhere on these forms. */
 export const numberOrNull = (value: string | number): number | null =>

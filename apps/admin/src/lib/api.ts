@@ -1,4 +1,4 @@
-import type { FeatureGrantInput, PromoCodeInput } from "@polyglot/admin-contracts";
+import type { AudienceGroup, FeatureGrantInput, PromoCodeInput } from "@polyglot/admin-contracts";
 
 const BASE_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:3001";
 
@@ -692,9 +692,13 @@ export interface UsersResponse {
   total: number;
 }
 
+/** How much of a feature is given, by feature key. */
+export type GrantLimits = Partial<Record<string, { count: number; window: "day" }>>;
+
 export interface PromoCode {
   code: string;
   features: string[];
+  limits: GrantLimits | null;
   days: number | null;
   maxActivations: number | null;
   activations: number;
@@ -717,6 +721,7 @@ export const promoCodes = {
 export interface FeatureGrant {
   id: number;
   features: string[];
+  limits: GrantLimits | null;
   promoCode: string | null;
   expiresAt: string | null;
 }

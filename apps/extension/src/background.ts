@@ -40,7 +40,7 @@ async function speech(token: string): Promise<Result<string>> {
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${account}` },
     body: JSON.stringify({ token }),
   });
-  if (response.status === 403) return { ok: false, error: "errSpeechLocked" };
+  if (response.status === 403) return { ok: false, error: "errLocked" };
   if (!response.ok) return { ok: false, error: response.status === 401 ? "disconnected" : "errSpeech" };
   const bytes = new Uint8Array(await response.arrayBuffer());
   return { ok: true, value: btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join("")) };

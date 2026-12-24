@@ -202,6 +202,10 @@ importers:
         version: 4.21.0
 
   apps/extension:
+    dependencies:
+      '@polyglot/core':
+        specifier: workspace:*
+        version: link:../../packages/core
     devDependencies:
       '@types/chrome':
         specifier: ^0.1.0

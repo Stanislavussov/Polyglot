@@ -2,6 +2,7 @@ import { logEvent as defaultLogEvent, errorFields } from "../../observability/ev
 import type { AIPort } from "../../ports/ai.port.js";
 import type { EncyclopediaPort } from "../../ports/encyclopedia.port.js";
 import type { FeatureAccessPort } from "../../ports/feature-access.port.js";
+import type { PromoRepository } from "../../ports/promo.repository.js";
 import type { QuickDetail, QuickDetailRepository } from "../../ports/quick-detail.repository.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
@@ -27,6 +28,7 @@ export interface QuickDetailDeps {
   translationRequests: QuotaPorts["translationRequests"];
   users: Pick<UserRepository, "getSettings">;
   featureAccess: Pick<FeatureAccessPort, "listFeatures">;
+  grants: Pick<PromoRepository, "listOpenGrants">;
   quickDetails: QuickDetailRepository;
   encyclopedia: EncyclopediaPort;
   ai: Pick<AIPort, "generateObject">;
@@ -83,7 +85,7 @@ export async function runQuickDetail(request: QuickDetailRequest, deps: QuickDet
   }
 
   const config = await deps.settings.getQuickLookupConfig();
-  const spent = await spentAllowance(deps.translationRequests, user, config, deps.featureAccess);
+  const spent = await spentAllowance(deps.translationRequests, user, config, deps.grants);
   if (spent) {
     log("limit.reached", { userId: user.id, reason: "quick_lookup", channel: "extension" });
     return spent;

@@ -63,7 +63,8 @@ A feature nobody sells has no offer and is not shown at all.
 
 - `plan_feature_access` gets `limit_count` (null = no plan limit) and `limit_window`. Existing rows read as
   "no plan limit", which is what they mean today.
-- `promo_codes` and `feature_grants` get `limits`: a number and a period per feature. A feature without one takes the
+- `promo_codes` and `feature_grants` have `limits`: a number and a period per feature (**done** for the extension, the
+  only feature that reads it so far). A feature without one takes the
   smallest number among the plans on sale, as the mentor does already. It is never unlimited by omission.
 - `translation_requests` gets `feature`, instead of recognising a call by the text `[mentor]`. Video, talk and lessons
   keep counting from their own tables.

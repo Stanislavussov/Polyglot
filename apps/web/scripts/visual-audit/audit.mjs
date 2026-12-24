@@ -49,6 +49,8 @@ export const PAGES = {
   progress: "/progress/",
   settings: "/settings/",
   plan: "/plan/",
+  // Where the browser extension sends someone: the plans open by themselves at the line it names.
+  planlink: "/plan/?feature=extension",
   locked: "/dictionary/",
   learn: "/learn/",
   mentor: "/learn/mentor/",
@@ -493,6 +495,16 @@ async function lockedWalk(page, shot) {
   return states;
 }
 
+/** The address is cleaned once it has opened the plans, so the reload every page gets here shows them closed. */
+async function planLinkWalk(page, shot) {
+  await page.goto(`http://localhost:${PORT}${PAGES.planlink}`);
+  await page.locator("[role=dialog] tr[aria-current=true]:has(th .lucide-puzzle)").waitFor();
+  await page.waitForTimeout(500);
+  const plans = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  await shot("plans", false);
+  return { plans };
+}
+
 /** Headless browsers have no share sheet, phones do: with it the links get one more button. */
 function withShareSheet() {
   Navigator.prototype.share = () => Promise.resolve();
@@ -591,7 +603,7 @@ async function audit() {
         }
         if (name === "kids") entry.stage = await kidsWalk(page, shot);
         if (name === "feed") entry.feed = await feedWalk(page, shot);
-        const walk = { share: shareWalk, locked: lockedWalk }[name];
+        const walk = { share: shareWalk, locked: lockedWalk, planlink: planLinkWalk }[name];
         if (walk) {
           entry.walk = await walk(page, shot);
           entry.contrast.push(...Object.values(entry.walk).flatMap((state) => state.contrast));

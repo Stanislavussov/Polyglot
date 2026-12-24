@@ -4,7 +4,8 @@
  * 2. A locked feature's id is all the plans sheet needs.
  * 3. A refusal names its feature; any other failure, or a feature no plan sells, names none.
  * 4. What a state does is read from one table: open acts, locked wears the gem and hands over its id, off is not shown.
- * 5. Every id has an icon of its own, so two features never look the same.
+ * 5. A line of the plans is a yes, a no or a number; a link from the extension names its line by id.
+ * 6. Every id has an icon of its own, so two features never look the same.
  */
 import { type FeatureState, PAID_FEATURE_IDS } from "@polyglot/core/paid-features";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -16,11 +17,13 @@ import {
   lockedFeature,
   needsPlan,
   PAID_FEATURES,
+  planGives,
+  planRowIn,
   plansFor,
   showPlansFor,
   usePaidFeature,
 } from "./paid-features";
-import type { Me } from "./types";
+import type { Me, PlanOffer } from "./types";
 
 afterEach(() => {
   me.value = null;
@@ -72,6 +75,28 @@ describe("paid features", () => {
     expect(needsPlan("mentor")).toBe("mentor");
     expect(needsPlan("video")).toBeNull();
     expect(needsPlan(undefined)).toBeNull();
+  });
+
+  it("finds the line a link from outside names, and nothing it does not know", () => {
+    expect(planRowIn("?feature=etymology")).toBe("etymology");
+    expect(planRowIn("?feature=extension")).toBe("extension");
+    expect(planRowIn("?feature=toString")).toBeNull();
+    expect(planRowIn("?charge=1")).toBeNull();
+  });
+
+  it("reads a plan's line as yes, no or a number", () => {
+    const plus = {
+      video: false,
+      features: ["mentor"],
+      translationLimit: null,
+      extensionDaily: 150,
+    } as unknown as PlanOffer;
+    expect((["mentor", "video", "translations", "extension"] as const).map((id) => planGives(plus, id))).toEqual([
+      true,
+      false,
+      null,
+      150,
+    ]);
   });
 
   it("gives every feature its own icon", () => {

@@ -82,8 +82,11 @@
       }
     }
   },
-  "errSpeechLocked": {
-    "message": "Дыбыстау Pro тарифінде қолжетімді"
+  "errLocked": {
+    "message": "Бұл ақылы тарифке кіреді."
+  },
+  "paidPlan": {
+    "message": "Ақылы тариф"
   },
   "errSpeech": {
     "message": "Сөзді дыбыстау мүмкін болмады. Қайталап көріңіз."
@@ -114,9 +117,6 @@
   },
   "sectionLoading": {
     "message": "Іздеп жатырмын…"
-  },
-  "errSectionLocked": {
-    "message": "Бұл Plus және Pro тарифтеріне кіреді."
   },
   "errNoDetail": {
     "message": "Бұл сөз туралы ештеңе табылмады."

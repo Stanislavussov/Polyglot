@@ -1440,6 +1440,8 @@ export const promoCodes = pgTable("promo_codes", {
   /** Upper case, see `normalizePromoCode` in core. */
   code: varchar("code", { length: 32 }).primaryKey(),
   features: jsonb("features").$type<string[]>().notNull(),
+  /** How much of a feature it gives, by feature key; NULL = nothing here has a number of its own. */
+  limits: jsonb("limits").$type<Record<string, { count: number; window: "day" }>>(),
   /** Days of access from each person's own activation; NULL = forever. */
   days: integer("days"),
   /** NULL = any number of accounts. */
@@ -1460,6 +1462,8 @@ export const featureGrants = pgTable(
       .notNull(),
     /** A copy: changing a code later must not change what people already received. */
     features: jsonb("features").$type<string[]>().notNull(),
+    /** Copied with them, see `promo_codes.limits`. */
+    limits: jsonb("limits").$type<Record<string, { count: number; window: "day" }>>(),
     /** NULL = opened by hand in the admin panel. */
     promoCode: varchar("promo_code", { length: 32 }).references(() => promoCodes.code),
     grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),

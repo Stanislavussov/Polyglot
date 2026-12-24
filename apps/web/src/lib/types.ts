@@ -182,6 +182,8 @@ export interface PlanOffer {
   translationLimit: number | null;
   video: boolean;
   features: string[];
+  /** Quick translations a day in the browser extension; null = no plan limit. */
+  extensionDaily: number | null;
   current: boolean;
   /** False for the current plan and anything cheaper: buying it would replace a dearer one. */
   buyable: boolean;
@@ -201,7 +203,7 @@ export interface PlanInfo {
     renews: boolean | null;
   };
   /** Opened for this learner on top of the plan. */
-  personal: { features: string[]; expiresAt: string | null }[];
+  personal: { features: string[]; limits: Record<string, { count: number }> | null; expiresAt: string | null }[];
   plans: PlanOffer[];
   /** The site sells by card; false = buying happens in the bot via `upgradeUrl`. */
   checkout: boolean;

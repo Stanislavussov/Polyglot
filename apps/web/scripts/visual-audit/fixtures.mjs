@@ -118,8 +118,8 @@ export function fixtures(long, ui = "en") {
     { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345 },
   ];
   const plans = [
-    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: [], current: false, buyable: false },
-    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["mentor", "etymology"], current: true, buyable: false },
+    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: [], extensionDaily: 30, current: false, buyable: false },
+    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["mentor", "etymology"], extensionDaily: 150, current: true, buyable: false },
     {
       name: "pro",
       label: long ? "Professional Unlimited Plus" : "Pro",
@@ -127,6 +127,7 @@ export function fixtures(long, ui = "en") {
       translationLimit: null,
       video: true,
       features: ["clarification", "pronunciation", "voiceInput", "mentor", "etymology"],
+      extensionDaily: 300,
       current: false,
       buyable: true,
     },
@@ -256,7 +257,7 @@ export function fixtures(long, ui = "en") {
     "POST /plan/renewal": { renews: long },
     "GET /plan": {
       current: { name: "plus", label: "Plus", translationLimit: null, features: ["mentor"], periodEnd: "2027-01-01T00:00:00Z", trial: false, renews: !long },
-      personal: [{ features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], expiresAt: "2027-02-21T00:00:00Z" }, ...(long ? [{ features: ["voiceInput"], expiresAt: null }] : [])],
+      personal: [{ features: long ? ["etymology", "clarification", "mentor"] : ["extension", "etymology"], limits: { extension: { count: 100, window: "day" } }, expiresAt: "2027-02-21T00:00:00Z" }, ...(long ? [{ features: ["voiceInput"], expiresAt: null }] : [])],
       plans,
       checkout: true,
       upgradeUrl: "https://t.me/bot",

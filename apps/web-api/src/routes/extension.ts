@@ -152,9 +152,20 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
 
   /** The card's layout for the settings page, with the sections this plan does not include. */
   async function sectionSettings(user: User) {
-    const features = await featureAccess.listFeatures(user);
+    const [features, sections] = await Promise.all([featureAccess.listFeatures(user), cardSections(user.id)]);
     const locked = Object.entries(SECTION_FEATURES).flatMap(([id, feature]) => (features.has(feature) ? [] : [id]));
-    return { sections: await cardSections(user.id), locked };
+    return { sections, locked };
+  }
+
+  /** The sections of a looked-up word. One the plan lacks names the feature to buy, so the card can say so unasked. */
+  async function shownSections(user: User) {
+    const [features, sections] = await Promise.all([featureAccess.listFeatures(user), cardSections(user.id)]);
+    return sections
+      .filter(({ mode }) => mode !== "off")
+      .map((section) => {
+        const feature = SECTION_FEATURES[section.id];
+        return feature && !features.has(feature) ? { ...section, locked: feature } : section;
+      });
   }
 
   // ── The website's side: a signed-in learner connects a browser and can cut it off ──
@@ -260,10 +271,10 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
             languageCache: services.languageCache,
             quickTranslations: services.quickTranslationRepository,
             ai: services.ai,
-            featureAccess,
+            grants: services.promoRepository,
           },
         ),
-        cardSections(request.learner.id),
+        shownSections(request.learner),
       ]);
       if (outcome.status !== "done") return refuse(reply, outcome);
       const { status: _status, ...body } = outcome;
@@ -271,7 +282,7 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
       return {
         ...body,
         audio,
-        sections: sections.filter(({ mode }) => mode !== "off"),
+        sections,
       };
     });
   });
@@ -304,6 +315,7 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
           translationRequests: services.translationRequestRepository,
           users: services.userRepository,
           featureAccess,
+          grants: services.promoRepository,
           quickDetails: services.quickDetailRepository,
           encyclopedia: services.encyclopedia,
           ai: services.ai,

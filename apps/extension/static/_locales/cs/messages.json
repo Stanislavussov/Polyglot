@@ -82,8 +82,11 @@
       }
     }
   },
-  "errSpeechLocked": {
-    "message": "Hlasový přednes je součástí tarifu Pro"
+  "errLocked": {
+    "message": "Tohle je součástí placeného tarifu."
+  },
+  "paidPlan": {
+    "message": "Placený tarif"
   },
   "errSpeech": {
     "message": "Slovo se nepodařilo přehrát. Zkuste to znovu."
@@ -114,9 +117,6 @@
   },
   "sectionLoading": {
     "message": "Hledám…"
-  },
-  "errSectionLocked": {
-    "message": "Tohle je součástí tarifů Plus a Pro."
   },
   "errNoDetail": {
     "message": "K tomuto slovu se nic nenašlo."

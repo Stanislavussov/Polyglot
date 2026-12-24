@@ -10,15 +10,26 @@
         @update:model-value="toggle(feature, $event)"
       />
     </div>
+    <FormField
+      v-if="modelValue.includes(EXTENSION_FEATURE)"
+      id="extension-daily"
+      v-model="extensionDaily"
+      class="mt-3"
+      label="Extension: words a day"
+      required
+      hint="Free up to this number. If their plan gives more, the plan's number counts."
+    />
   </fieldset>
 </template>
 
 <script setup lang="ts">
 import { grantableFeatureSchema } from "@polyglot/admin-contracts";
-import { FEATURE_LABELS } from "../lib/access";
+import { EXTENSION_FEATURE, FEATURE_LABELS } from "../lib/access";
 import CheckboxField from "./ui/CheckboxField.vue";
+import FormField from "./ui/FormField.vue";
 
 const props = defineProps<{ modelValue: string[] }>();
+const extensionDaily = defineModel<string | number>("extensionDaily", { required: true });
 const emit = defineEmits<{ "update:modelValue": [value: string[]] }>();
 
 function toggle(feature: string, on: boolean): void {

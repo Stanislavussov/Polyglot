@@ -260,7 +260,7 @@ No component decides what is paid. Three places do, and each is data:
 |---|---|
 | Which plan has the feature, Free included | `plan_feature_access`, and the plan's video allowance; edited in the admin panel |
 | May this person use it (plan, role, personal opening) | the server, as `access` in `/api/me`: `ok`, `locked` or `off` |
-| What each state looks like and does; a feature's icon and name | `FEATURE_GATES` and `PAID_FEATURES` in `lib/paid-features.ts` |
+| What each state looks like and does; a feature's icon and name | `FEATURE_GATES` in core (`@polyglot/core/paid-features`), `PAID_FEATURES` in `lib/paid-features.ts` |
 
 - **A component that is one paid feature** takes `access` (`PaidFeatureProps`), emits `locked` with its own id
   (`PaidFeatureEmits`), and gets both from `usePaidFeature`: it draws `gate` and sends every press through `press`.
@@ -269,6 +269,9 @@ No component decides what is paid. Three places do, and each is data:
 - **A new paid feature** is an id in `packages/core/src/modules/entitlements/paid-features.ts`, a line in
   `PAID_FEATURES`, a label in the locales, and its plans in the admin panel. The first two do not compile apart.
 - The gem is a hint; the server checks again. A `feature_locked` answer goes to the same sheet (`lockedFeature`).
+- What every plan has, each its own number of, is a line in `COUNTED_FEATURES` (translations, the browser extension).
+- The browser extension draws the same gem from the same `FEATURE_GATES`. It has no sheet of its own: "See plans" opens
+  `/plan/?feature=<id>`, and the site shows the sheet at that line.
 - A spent limit is not a lock: it comes back by itself, and is said beside what was pressed.
 
 ## Settings list (`SettingsRow`)

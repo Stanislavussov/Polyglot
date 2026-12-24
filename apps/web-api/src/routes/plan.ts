@@ -31,11 +31,12 @@ export function planRoutes(
   app.get("/api/plan", async (request) => {
     const user = request.learner;
     const access = services.featureAccess ?? defaultFeatureAccess;
-    const [catalog, active, granted, grants] = await Promise.all([
+    const [catalog, active, granted, grants, quickLookup] = await Promise.all([
       services.settings.getPlanLimits(),
       services.subscriptionRepository?.findActiveByUser(user.id) ?? null,
       access.listFeatures(user),
       services.promoRepository.listOpenGrants(user.id, new Date()),
+      services.settings.getQuickLookupConfig(),
     ]);
     const current = catalog.find((plan) => plan.name === user.subscriptionPlan);
 
@@ -55,6 +56,8 @@ export function planRoutes(
           translationLimit: plan.translationLimit,
           video: plan.videoWindow !== "none" && plan.videoLimit !== 0,
           features: ALL_FEATURES.filter((key) => features.has(key)),
+          /** Quick translations a day in the browser extension; null = no plan limit. */
+          extensionDaily: quickLookup.dailyByPlan[plan.name] === undefined ? 0 : quickLookup.dailyByPlan[plan.name],
           current: plan.name === user.subscriptionPlan,
           buyable: decidePurchase(catalog, user.subscriptionPlan, active, plan.name).ok,
         };
@@ -73,7 +76,11 @@ export function planRoutes(
         renews: services.hostedCheckout?.renewalOf(active) ?? null,
       },
       /** Opened for this person on top of the plan; the plan's own features are listed with the plans. */
-      personal: grants.map(({ features, expiresAt }) => ({ features, expiresAt: expiresAt?.toISOString() ?? null })),
+      personal: grants.map(({ features, limits, expiresAt }) => ({
+        features,
+        limits,
+        expiresAt: expiresAt?.toISOString() ?? null,
+      })),
       plans,
       checkout: Boolean(services.hostedCheckout),
       upgradeUrl: `https://t.me/${config.botUsername}?start=plan`,

@@ -52,9 +52,9 @@ export async function promoCodeRoutes(app: FastifyInstance) {
 
   app.post("/users/:id/grants", superadminOnly, async (request, reply) => {
     const { id } = userParams.parse(request.params);
-    const { features, days } = featureGrantSchema.parse(request.body);
+    const grant = featureGrantSchema.parse(request.body);
     if (!(await userRepository.findById(id))) return reply.status(404).send({ error: "User not found" });
-    return reply.status(201).send(await promoRepository.grantByHand(id, features, days, new Date()));
+    return reply.status(201).send(await promoRepository.grantByHand(id, grant, new Date()));
   });
 
   app.delete("/users/:id/grants/:grantId", superadminOnly, async (request, reply) => {

@@ -192,7 +192,7 @@ import NavList from "./NavList.vue";
 import MobileDock from "./MobileDock.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
-import { plansFor } from "../lib/paid-features";
+import { planRowIn, plansFor, showPlansFor } from "../lib/paid-features";
 import PlanView from "./PlanView.vue";
 import PromoView from "./PromoView.vue";
 import ProgressView from "./ProgressView.vue";
@@ -371,6 +371,12 @@ onMounted(async () => {
   }
   ready.value = true;
   setTitle(page.value);
+  const askedFor = planRowIn(window.location.search);
+  if (askedFor) {
+    // Out of the address first: the sheet reloads the page when the plan already has the feature, and would open again.
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    showPlansFor(askedFor);
+  }
   void registerServiceWorker();
   // What an earlier visit could not send.
   void flushOutbox();

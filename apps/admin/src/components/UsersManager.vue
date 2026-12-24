@@ -19,7 +19,7 @@
       <div>
         <dt class="inline font-medium text-gray-700">Free extension:</dt>
         <dd class="ml-1 inline">
-          The browser extension free, word origins and audio included. Everything else stays as in the plan.
+          The browser extension free up to a number of words a day, word origins and audio included. One click gives {{ EXTENSION_DEFAULT_DAILY }} a day; "Access" sets another number or an end date. Everything else stays as in the plan.
         </dd>
       </div>
     </dl>
@@ -61,13 +61,13 @@
                 v-else
                 type="button"
                 :aria-pressed="user.grants.some(opensExtension)"
-                :aria-label="`Free extension for ${userLabel(user)}`"
+                :aria-label="`Free extension for ${userLabel(user)}: ${extensionState(user)}`"
                 :disabled="busyId === user.id"
                 class="rounded-md border px-3 py-1 text-sm font-medium shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-wait disabled:opacity-60"
                 :class="user.grants.some(opensExtension) ? 'border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
                 @click="toggleExtension(user)"
               >
-                {{ user.grants.some(opensExtension) ? "On" : "Off" }}
+                {{ extensionState(user) }}
               </button>
             </td>
             <td class="whitespace-nowrap px-4 py-3 text-sm">
@@ -148,9 +148,9 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { EXTENSION_FEATURE, featureList, ROLES } from "../lib/access";
+import { EXTENSION_FEATURE, featureList, limitsFor, ROLES } from "../lib/access";
 import { type FeatureGrant, featureGrants, type PlanLimitConfig, rateLimits, type User, users } from "../lib/api";
-import { type AudienceGroup, subscriptionPlanSchema, zodErrorMessage } from "@polyglot/admin-contracts";
+import { type AudienceGroup, EXTENSION_DEFAULT_DAILY, subscriptionPlanSchema, zodErrorMessage } from "@polyglot/admin-contracts";
 import AlertMessage from "./ui/AlertMessage.vue";
 import AppButton from "./ui/AppButton.vue";
 import AppModal from "./ui/AppModal.vue";
@@ -265,6 +265,13 @@ function changeRole(user: User, role: AudienceGroup): void {
 }
 
 const opensExtension = (grant: FeatureGrant) => grant.features.includes(EXTENSION_FEATURE);
+/** The largest number counts, as on the server. */
+function extensionState(user: User): string {
+  const open = user.grants.filter(opensExtension);
+  if (open.length === 0) return "Off";
+  return `${Math.max(...open.map((grant) => grant.limits?.[EXTENSION_FEATURE]?.count ?? EXTENSION_DEFAULT_DAILY))} a day`;
+}
+
 const hasRoleAccess = (user: User) => user.audienceGroup !== "product";
 
 function toggleExtension(user: User): void {
@@ -275,7 +282,11 @@ function toggleExtension(user: User): void {
     return;
   }
   void change(user, async () => {
-    if (open.length === 0) await featureGrants.create(user.id, { features: [EXTENSION_FEATURE], days: null });
+    if (open.length === 0) await featureGrants.create(user.id, {
+      features: [EXTENSION_FEATURE],
+      limits: limitsFor([EXTENSION_FEATURE], EXTENSION_DEFAULT_DAILY),
+      days: null,
+    });
     for (const grant of open) await featureGrants.end(user.id, grant.id);
     user.grants = await featureGrants.list(user.id);
   });

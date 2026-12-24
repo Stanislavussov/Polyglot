@@ -1,7 +1,7 @@
 import { logEvent as defaultLogEvent, errorFields } from "../../observability/events.js";
 import type { AIPort } from "../../ports/ai.port.js";
-import type { FeatureAccessPort } from "../../ports/feature-access.port.js";
 import type { LanguageCachePort } from "../../ports/language-cache.port.js";
+import type { PromoRepository } from "../../ports/promo.repository.js";
 import type { QuickTranslationEntry, QuickTranslationRepository } from "../../ports/quick-translation.repository.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
@@ -36,7 +36,7 @@ export interface QuickLookupDeps {
   quickTranslations: QuickTranslationRepository;
   ai: Pick<AIPort, "generateObject">;
   /** Only the extension passes it: an extension opened for one person lifts no limit on the website. */
-  featureAccess?: Pick<FeatureAccessPort, "listFeatures">;
+  grants?: Pick<PromoRepository, "listOpenGrants">;
   logEvent?: typeof defaultLogEvent;
 }
 
@@ -161,7 +161,7 @@ export async function runQuickLookup(request: QuickLookupRequest, deps: QuickLoo
     const ready = guess ? await known(guess, targetLangs) : null;
     if (guess && ready?.translations) return done(ready.origin, guess, ready.translations, ready.savedEntryId);
 
-    const spent = await spentAllowance(deps.translationRequests, user, config, deps.featureAccess);
+    const spent = await spentAllowance(deps.translationRequests, user, config, deps.grants);
     if (spent) {
       const plain = guess && context ? await known(guess, targetLangs, "") : null;
       if (guess && plain?.translations) return done(plain.origin, guess, plain.translations, plain.savedEntryId);

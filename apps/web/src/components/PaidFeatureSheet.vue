@@ -3,9 +3,9 @@
     <template #title>
       <span v-if="shown" class="flex items-center gap-3">
         <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-soft-fg">
-          <component :is="PAID_FEATURES[shown].icon" class="size-5" aria-hidden="true" />
+          <component :is="PLAN_ROWS[shown].icon" class="size-5" aria-hidden="true" />
         </span>
-        <span class="min-w-0">{{ t(PAID_FEATURES[shown].label) }}</span>
+        <span class="min-w-0">{{ t(PLAN_ROWS[shown].label) }}</span>
       </span>
     </template>
 
@@ -31,23 +31,20 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="id in rows" :key="id" :class="id === shown ? 'bg-primary-soft text-primary-soft-fg' : ''" :aria-current="id === shown || undefined">
+          <tr v-for="(id, index) in rows" :key="id" :class="id === shown ? 'bg-primary-soft text-primary-soft-fg' : ''" :aria-current="id === shown || undefined">
             <th scope="row" :class="[CELL, 'rounded-l-2xl pl-3 text-base', id === shown ? 'font-semibold' : 'font-normal']">
-              <PaidFeatureName :icon="PAID_FEATURES[id].icon" :short="PAID_FEATURES[id].short" :about="PAID_FEATURES[id].about" />
+              <PaidFeatureName :icon="PLAN_ROWS[id].icon" :short="PLAN_ROWS[id].short" :about="PLAN_ROWS[id].about" />
             </th>
-            <td v-for="plan in info.plans" :key="plan.name" :class="[COLUMN, CELL, 'last:rounded-r-2xl', plan.current && id !== shown && 'bg-surface-muted']">
-              <Check v-if="planIncludes(plan, id)" :class="['mx-auto size-5', id !== shown && 'text-primary']" aria-hidden="true" />
-              <Minus v-else :class="['mx-auto size-5', id !== shown && 'text-ink-muted']" aria-hidden="true" />
-              <span class="sr-only">{{ t(planIncludes(plan, id) ? "web.paid.yes" : "web.paid.no") }}</span>
-            </td>
-          </tr>
-          <tr>
-            <th scope="row" :class="[CELL, 'pl-3 text-base font-normal']">
-              <PaidFeatureName :icon="Languages" short="web.paid.short.translations" about="web.paid.about.translations" />
-            </th>
-            <td v-for="plan in info.plans" :key="plan.name" :class="[COLUMN, CELL, 'text-base', plan.current && 'rounded-b-2xl bg-surface-muted']">
-              <template v-if="plan.translationLimit !== null">{{ plan.translationLimit }}</template>
-              <template v-else><InfinityIcon class="mx-auto size-5 text-primary" aria-hidden="true" /><span class="sr-only">{{ t("web.plan.translationsUnlimited") }}</span></template>
+            <td
+              v-for="{ plan, gives } in cells(id)"
+              :key="plan.name"
+              :class="[COLUMN, CELL, 'text-base last:rounded-r-2xl', plan.current && id !== shown && 'bg-surface-muted', plan.current && index === rows.length - 1 && 'rounded-b-2xl']"
+            >
+              <template v-if="typeof gives === 'number' && gives > 0">{{ gives }}</template>
+              <template v-else>
+                <component :is="gives === null ? InfinityIcon : gives ? Check : Minus" :class="['mx-auto size-5', id !== shown && (gives || gives === null ? 'text-primary' : 'text-ink-muted')]" aria-hidden="true" />
+                <span class="sr-only">{{ t(gives === null ? "web.paid.unlimited" : gives ? "web.paid.yes" : "web.paid.no") }}</span>
+              </template>
             </td>
           </tr>
         </tbody>
@@ -65,35 +62,35 @@
 
 <script setup lang="ts">
 import { formatPlanPrice } from "@polyglot/core/plan-price";
-import { PAID_FEATURE_IDS, type PaidFeatureId, planIncludes } from "@polyglot/core/paid-features";
-import { Check, Infinity as InfinityIcon, Languages, Minus } from "lucide-vue-next";
+import { Check, Infinity as InfinityIcon, Minus } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
-import { PAID_FEATURES } from "../lib/paid-features";
+import { isCounted, PLAN_ROWS, type PlanRowId, planGives } from "../lib/paid-features";
 import type { PlanInfo } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import PaidFeatureName from "./PaidFeatureName.vue";
 
 /** The id a locked feature gave is all this needs: its name, icon and plans are looked up by it. */
-const props = defineProps<{ feature: PaidFeatureId | null }>();
+const props = defineProps<{ feature: PlanRowId | null }>();
 const emit = defineEmits<{ close: [] }>();
 
 const COLUMN = "w-[3.25rem] px-0.5 max-[359px]:w-11 max-[359px]:px-0 text-center sm:w-24";
 const CELL = "py-1 align-middle";
 
 // Kept after closing: the sheet must not empty while it slides away.
-const shown = ref<PaidFeatureId | null>(null);
+const shown = ref<PlanRowId | null>(null);
 const info = ref<PlanInfo | null>(null);
 const failed = ref(false);
 
 // What was pressed comes first, where the eye lands; the rest keep the plans' own order.
-const rows = computed(() => [...PAID_FEATURE_IDS].sort((a, b) => Number(b === shown.value) - Number(a === shown.value)));
+const rows = computed(() => (Object.keys(PLAN_ROWS) as PlanRowId[]).sort((a, b) => Number(b === shown.value) - Number(a === shown.value)));
+const cells = (id: PlanRowId) => (info.value?.plans ?? []).map((plan) => ({ plan, gives: planGives(plan, id) }));
 const current = computed(() => info.value?.plans.find((plan) => plan.current)?.label);
 const sellers = computed(() => {
   const id = shown.value;
-  return (info.value?.plans ?? []).flatMap((plan) => (id && planIncludes(plan, id) ? [plan.label] : [])).join(", ");
+  return (info.value?.plans ?? []).flatMap((plan) => (id && !isCounted(id) && planGives(plan, id) ? [plan.label] : [])).join(", ");
 });
 
 watch(

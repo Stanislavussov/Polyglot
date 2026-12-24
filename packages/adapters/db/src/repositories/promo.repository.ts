@@ -13,7 +13,7 @@ import { and, asc, desc, eq, gt, gte, inArray, isNull, lte, notInArray, or, sql 
 import { getDb } from "../connection.js";
 import { featureGrants, promoCodes, subscriptions, userMomentum } from "../schema.js";
 
-export type PromoCodeInput = Pick<PromoCode, "code" | "features" | "days" | "maxActivations" | "validUntil">;
+export type PromoCodeInput = Pick<PromoCode, "code" | "features" | "limits" | "days" | "maxActivations" | "validUntil">;
 
 /** A code with what became of the people who used it. */
 export interface PromoCodeSummary extends PromoCode {
@@ -62,6 +62,7 @@ export const promoRepository = {
         .values({
           userId,
           features: promo.features,
+          limits: promo.limits,
           promoCode: code,
           grantedAt: now,
           expiresAt: grantExpiry(promo.days, now),
@@ -167,10 +168,14 @@ export const promoRepository = {
     return rows.length > 0;
   },
 
-  async grantByHand(userId: number, features: string[], days: number | null, now: Date): Promise<FeatureGrant> {
+  async grantByHand(
+    userId: number,
+    { features, limits, days }: Pick<PromoCode, "features" | "limits" | "days">,
+    now: Date,
+  ): Promise<FeatureGrant> {
     const [grant] = await getDb()
       .insert(featureGrants)
-      .values({ userId, features, grantedAt: now, expiresAt: grantExpiry(days, now) })
+      .values({ userId, features, limits, grantedAt: now, expiresAt: grantExpiry(days, now) })
       .returning();
     if (!grant) throw new Error("Feature grant returned no row");
     return grant;
