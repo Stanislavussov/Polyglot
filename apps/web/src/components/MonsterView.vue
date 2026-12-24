@@ -6,7 +6,7 @@
     <MonsterLoader v-if="!loaded" :label="t('web.common.loading')" />
 
     <!-- On a phone: the monster, its parts, then the name; on a wide screen the parts stand beside both. -->
-    <div v-else class="mt-6 grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr]">
+    <form v-else class="mt-6 grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-[auto_1fr]" @submit.prevent="save">
       <div class="card grid place-items-center">
         <MonsterFigure :monster="draft" :face="face" class="my-2 h-44 w-44 sm:h-60 sm:w-60" />
         <div class="mt-4 flex flex-wrap justify-center gap-2">
@@ -58,7 +58,7 @@
         </div>
       </div>
 
-      <form class="card self-start" @submit.prevent="save">
+      <div class="card self-start">
         <label for="nickname" class="text-base font-medium">{{ t("web.monster.nickname") }}</label>
         <input
           id="nickname"
@@ -76,9 +76,7 @@
         <p id="nickname-hint" class="mt-2 text-sm" :class="problem ? 'text-danger' : 'text-ink-muted'" aria-live="polite">
           {{ t(problem ? `web.monster.problem.${problem}` : "web.monster.nicknameHint") }}
         </p>
-        <button type="submit" class="btn-primary mt-4 w-full" :disabled="busy || !changed">{{ t("web.common.save") }}</button>
-        <p v-if="failed" role="alert" class="mt-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-      </form>
+      </div>
 
       <div class="card lg:col-span-2">
         <h2 class="text-xl font-bold">{{ t("web.monster.ready") }}</h2>
@@ -96,7 +94,17 @@
           </button>
         </div>
       </div>
-    </div>
+
+      <!-- One Save for the monster and the name together, in reach from any part of the page: inside the name's card it read as saving only the name. -->
+      <div class="save-bar lg:col-span-2 lg:w-96 lg:justify-self-center">
+        <!-- On a phone the big monster scrolls away: this one shows each change and is glad when it is saved. -->
+        <MonsterFigure :monster="draft" :face="face" class="ml-2 size-11 shrink-0 lg:hidden" />
+        <button type="submit" class="btn-primary flex-1" :disabled="busy || !unsaved">
+          <Check v-if="!unsaved" class="size-5" aria-hidden="true" />{{ t(unsaved ? "web.monster.save" : "web.common.saved") }}
+        </button>
+        <p v-if="failed" role="alert" class="w-full px-2 text-center text-sm text-danger">{{ t("web.common.error") }}</p>
+      </div>
+    </form>
   </section>
 </template>
 
@@ -126,10 +134,10 @@ const GROUPS: Record<Group, readonly MonsterPart[]> = {
   shape: ["body", "ears", "color"],
   face: ["eyes", "brows", "nose", "mouth", "mark"],
   hair: ["hair", "hairColor"],
-  extras: ["glasses", "earrings", "piercing"],
+  extras: ["glasses", "earrings"],
 };
 // Too small to tell apart on a whole monster. Earrings are not here: they hang outside the face.
-const CLOSE_UP: ReadonlySet<MonsterPart> = new Set(["eyes", "brows", "nose", "mouth", "mark", "glasses", "piercing"]);
+const CLOSE_UP: ReadonlySet<MonsterPart> = new Set(["eyes", "brows", "nose", "mouth", "mark", "glasses"]);
 const READY_COUNT = 6;
 
 const crowd = () => Array.from({ length: READY_COUNT }, () => randomMonster(Math.random));
@@ -147,9 +155,9 @@ const failed = ref(false);
 const field = ref<HTMLInputElement | null>(null);
 
 const group = computed(() => (Object.keys(GROUPS) as Group[]).find((name) => GROUPS[name].includes(part.value)) ?? "shape");
-const changed = computed(() => {
+const unsaved = computed(() => {
   const saved = me.value?.profile;
-  return nickname.value.trim() !== (saved?.nickname ?? "") || !sameMonster(draft.value, saved?.monster ?? DEFAULT_MONSTER);
+  return !saved || nickname.value.trim() !== saved.nickname || !sameMonster(draft.value, saved.monster);
 });
 
 function change(monster: Monster): void {
@@ -202,13 +210,32 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* A folder tab: the open one grows out of the panel below it. */
+.save-bar {
+  @apply sticky z-20 flex flex-wrap items-center gap-3 rounded-3xl bg-surface-overlay p-2 shadow-level2;
+  bottom: calc(var(--dock-h, 0px) + max(0.5rem, env(safe-area-inset-bottom)));
+}
+
+/* A phone on its side has no height to spare: a floating bar would cover the parts being picked. */
+@media (max-height: 480px) {
+  .save-bar {
+    @apply static;
+  }
+}
+
+/* Tabbing to a control must not leave it under the save bar. */
+input,
+button {
+  scroll-margin-bottom: calc(var(--dock-h, 0px) + 6rem);
+}
+
+/* A folder tab: the open one grows out of the panel below it. As wide as its word needs: equal tabs broke the longer
+   ones mid-word on small phones ("Обличчя", "Cheveux"). */
 .group-tab {
-  @apply min-h-12 min-w-0 flex-1 rounded-t-2xl px-1 text-sm font-semibold text-ink-muted transition-colors sm:text-base;
+  @apply min-h-12 flex-auto whitespace-nowrap rounded-t-2xl px-0.5 text-sm font-semibold text-ink-muted transition-colors sm:text-base;
 }
 
 .group-tab[aria-pressed="true"] {
-  @apply bg-surface-muted font-bold text-ink;
+  @apply bg-surface-muted text-ink;
 }
 
 .part-tab {

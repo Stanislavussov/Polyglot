@@ -7,7 +7,7 @@
 import { createFeedSession } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
 
-const BUILT_MONSTER = { body: "pear", ears: "bunny", color: "violet", eyes: "uneven", brows: "raised", nose: "dog", mouth: "fang", mark: "freckles", hair: "mohawk", hairColor: "mint", glasses: "round", earrings: "drops", piercing: "none" };
+const BUILT_MONSTER = { body: "pear", ears: "bunny", color: "violet", eyes: "uneven", brows: "raised", nose: "dog", mouth: "fang", mark: "freckles", hair: "mohawk", hairColor: "mint", glasses: "round", earrings: "drops" };
 
 export function fixtures(long, ui = "en") {
   const W = long

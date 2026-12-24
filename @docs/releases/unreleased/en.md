@@ -252,3 +252,5 @@
 - Leaving kids mode is easier: hold the cross and a big countdown in the middle of the screen shows how long is left, no longer hidden under your finger.
 - On the website, the word on a review card now has the full width to itself: the buttons moved up beside the language, so long phrases are easier to read.
 - Built your own monster? It now lives in the logo at the top of the website and on the browser tab too.
+- Building your own monster on the website? The Save button now has a place of its own at the bottom of the screen and saves the monster and its nickname together. On a phone your monster stays beside it, changing as you build and beaming once it is saved.
+- The monster builder is now family-friendly: piercings are gone, while hairstyles, glasses and earrings stay.
