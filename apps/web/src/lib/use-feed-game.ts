@@ -8,6 +8,7 @@ import {
   feedStars,
   playFeed,
 } from "@polyglot/core/word-feed";
+import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { type FedWord, loadFeed, saveFeed } from "./feed-store";
 import { haptic } from "./haptics";
@@ -55,7 +56,7 @@ export function useFeedGame() {
   // A language dropped in Settings since then falls back to the main one.
   const language = computed(() => {
     const studied = settings.value?.learningLangs ?? [];
-    const known = picked.value === "all" ? studied.length > 1 : studied.includes(picked.value);
+    const known = picked.value === ALL_LANGUAGES ? studied.length > 1 : studied.includes(picked.value);
     return known ? picked.value : (studied[0] ?? "");
   });
   /** What the dealt game was asked for: another choice before the start needs another deal. */
