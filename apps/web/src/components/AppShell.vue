@@ -121,7 +121,7 @@
         class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-[calc(var(--dock-h)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
-        <component :is="content" :key="page" />
+        <component :is="content" :key="address" />
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
@@ -325,11 +325,16 @@ function setTitle(target: PageName): void {
 
 // Each page is its own Astro document; switching views in place keeps the menu from re-rendering on every click.
 const page = ref<PageName>(props.page);
+// The key of the view: the same page under another address (the Dictionary tab while a word is picked for a friend)
+// starts anew, while Back held inside a kids lesson, which keeps the address, does not restart it.
+const addressNow = (): string => window.location.pathname + window.location.search;
+const address = ref(addressNow());
 const content = computed(() => views[page.value]);
 const onboarding = computed(() => page.value === "welcome");
 
 function show(target: PageName): void {
   page.value = target;
+  address.value = addressNow();
   setTitle(target);
   drawerOpen.value = false;
 }

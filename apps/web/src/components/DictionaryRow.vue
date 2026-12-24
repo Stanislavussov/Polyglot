@@ -31,7 +31,16 @@
 
     <!-- Right-handed thumb zone. Tonal, not filled: a filled button on every row made a wall of blue. -->
     <template #footer>
-      <div class="flex items-center gap-2">
+      <!-- Picking a word for a friend: only what that needs, with Send where the thumb is. -->
+      <div v-if="choosing" class="flex flex-wrap items-center justify-end gap-2">
+        <button type="button" class="btn-card" @click="emit('details')">
+          <BookOpen class="size-4" aria-hidden="true" />{{ t("web.dictionary.open") }}
+        </button>
+        <button type="button" class="btn-card" :aria-disabled="busy" :aria-label="`${t('web.friends.send')}: ${item.original}`" @click="emit('send')">
+          <Send class="size-4" aria-hidden="true" />{{ t("web.friends.send") }}
+        </button>
+      </div>
+      <div v-else class="flex items-center gap-2">
         <ActionRow :actions="actions" />
         <!-- Without its icon on the narrowest phones, so four actions and Open still share one line at 360px. -->
         <button type="button" class="btn-card shrink-0" @click="emit('details')">
@@ -66,8 +75,10 @@ const props = defineProps<{
   busy: boolean;
   others: Dictionary[];
   audio: AudioAccess;
+  /** The dictionary is open to pick a word for a friend. */
+  choosing: boolean;
 }>();
-const emit = defineEmits<{ details: []; remove: []; undo: []; copy: []; place: [to: number, move: boolean]; notice: [key: string] }>();
+const emit = defineEmits<{ details: []; remove: []; undo: []; copy: []; place: [to: number, move: boolean]; notice: [key: string]; send: [] }>();
 
 const ordered = computed(() => {
   const { native, others } = splitNative(props.item.translations, settings.value?.nativeLang);

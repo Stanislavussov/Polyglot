@@ -116,3 +116,11 @@ the word in the address (anyone could write any text under a learner's name, and
 
 **Decided by the owner, same day:** the word is shown only after signing in; without an account there is no point.
 **Rejected:** an open page with the word for anyone who has the link.
+
+## 2026-12-24: the word is picked in the dictionary itself
+
+**Asked by the owner:** "Send a word" on a friend's page offered a ready-made list; the word should be chosen in the dictionary.
+
+**Built (my choices):** the button opens the dictionary for that friend (`/dictionary/?sendTo=<id>`), with all its lists, filters and
+pages. Each word there has only "Open" and "Send". Sending returns to the friend's page, where the word already stands.
+**Rejected:** a second, smaller dictionary in a sheet (the former `SendWordSheet`): only the newest 20 words and a search.

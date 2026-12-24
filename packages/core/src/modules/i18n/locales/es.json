@@ -1583,7 +1583,6 @@
   "web.friends.newWords": "Palabras nuevas: {n}",
   "web.friends.gone": "Esta persona no está entre tus amigos.",
   "web.friends.news": "Novedades de amigos: {n}",
-  "web.friends.findWord": "Una palabra de tu diccionario",
   "web.games.history": "Palabras del juego: {count}",
   "web.promo.title": "Código promocional",
   "web.promo.field": "Introduce tu código promocional",

@@ -37,11 +37,10 @@
       </ol>
       <!-- Within the thumb's reach however long the history is. -->
       <div class="sticky bottom-[calc(var(--dock-h)+1rem)] mt-auto flex justify-center pt-6">
-        <button type="button" class="btn-primary shadow-level2" @click="choosing = true">
+        <a :href="chooseWordUrl(friend.id)" class="btn-primary shadow-level2">
           <Send class="size-5" aria-hidden="true" />{{ t("web.friends.sendWord") }}
-        </button>
+        </a>
       </div>
-      <SendWordSheet :open="choosing" :friend-id="friend.id" @close="choosing = false" @sent="added" />
       <FriendSheet :open="meeting" :friend="friend" @close="meeting = false" />
     </template>
   </section>
@@ -54,13 +53,13 @@ import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
 import { loadMe, me } from "../lib/me-store";
+import { chooseWordUrl } from "../lib/send-to-friend";
 import { toast } from "../lib/toast";
 import type { Friend, HistoryWord } from "../lib/types";
 import BackLink from "./BackLink.vue";
 import FriendSheet from "./FriendSheet.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
-import SendWordSheet from "./SendWordSheet.vue";
 import SharedWordBubble from "./SharedWordBubble.vue";
 
 const friendId = Number(new URLSearchParams(window.location.search).get("with"));
@@ -71,7 +70,6 @@ const words = ref<HistoryWord[]>([]);
 const more = ref(false);
 const problem = ref<string | null>(null);
 const loadingEarlier = ref(false);
-const choosing = ref(false);
 const meeting = ref(false);
 const savingId = ref<number | null>(null);
 const myself = computed(() => me.value?.profile ?? null);
@@ -124,12 +122,6 @@ async function loadEarlier(): Promise<void> {
   } finally {
     loadingEarlier.value = false;
   }
-}
-
-function added(word: HistoryWord): void {
-  words.value = [...words.value, word];
-  choosing.value = false;
-  void toLatest();
 }
 
 function update(id: number, patch: Partial<HistoryWord>): void {

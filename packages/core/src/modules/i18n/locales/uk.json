@@ -1583,7 +1583,6 @@
   "web.friends.newWords": "Нові слова: {n}",
   "web.friends.gone": "Цієї людини немає серед ваших друзів.",
   "web.friends.news": "Нове від друзів: {n}",
-  "web.friends.findWord": "Слово з вашого словника",
   "web.games.history": "Слова з гри: {count}",
   "web.promo.title": "Промокод",
   "web.promo.field": "Введіть промокод",
