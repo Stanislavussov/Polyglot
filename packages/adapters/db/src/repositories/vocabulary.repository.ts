@@ -145,7 +145,7 @@ function liveTranslationWhere(condition: SQL | undefined) {
 /** The browse-list filters (language, type, grade, review state) as one AND-ed clause; undefined = none. */
 function entryFilters(filters: DictionaryFilters | undefined, now: Date = new Date()): SQL | undefined {
   if (!filters) return undefined;
-  const { langId, inputType, difficulty, review } = filters;
+  const { langId, inputType, difficulty, review, notInDictionaryId } = filters;
   return and(
     langId === undefined ? undefined : eq(vocabularyEntries.sourceLangId, langId),
     inputType === undefined ? undefined : eq(vocabularyEntries.inputType, inputType),
@@ -162,6 +162,15 @@ function entryFilters(filters: DictionaryFilters | undefined, now: Date = new Da
           not(liveTranslationWhere(lt(vocabularyTranslations.srsInterval, MATURE_INTERVAL_DAYS))),
         )
       : undefined,
+    notInDictionaryId === undefined
+      ? undefined
+      : notInArray(
+          vocabularyEntries.id,
+          getDb()
+            .select({ id: vocabularyDictionaryEntries.entryId })
+            .from(vocabularyDictionaryEntries)
+            .where(eq(vocabularyDictionaryEntries.dictionaryId, notInDictionaryId)),
+        ),
   );
 }
 

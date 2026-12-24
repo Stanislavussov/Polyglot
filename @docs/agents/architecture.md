@@ -233,6 +233,8 @@ Behavioral invariants, not API surface — read source for signatures.
   as an entry of their own, in their languages, so reviews, search and the bot know nothing about sharing.
 - After a word is put into any dictionary call `syncSharedDictionary`; after one is taken out call `wordLeftDictionary`. Both
   do nothing for a dictionary that is not shared. The web and the bot use the same two.
+- A person's word is one entry however many of their dictionaries it is in: a dictionary only links to it. "Add words" on the
+  site (`addEntries`) adds links, so nothing is copied and the word keeps its place and its review progress.
 - A new one can be made from a friend's page in one step (`createSharedDictionary`): if the invitation fails, the dictionary goes too.
 - The admin is the member who joined first: when they leave, the next one takes over. Only the admin invites (friends),
   removes people, and takes a word out for everybody. A member removes a word only for themselves.
