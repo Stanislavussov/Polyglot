@@ -1,13 +1,13 @@
 <template>
   <!-- A moment of a game, made of the game's own parts, so the picture follows the game and the learner's own monster.
-       Deep, rich colours and words first, no toys: the learners are grown-ups (owner, 2026-12-24).
+       Muted tones and words first, no toys: the learners are grown-ups (owner, 2026-12-24).
        The words are in English for everyone: they are a drawing, and the title under it says the rest. -->
   <div :class="['picture relative aspect-video overflow-hidden', `of-${game}`]" aria-hidden="true">
     <svg v-if="game === 'snake'" class="absolute inset-0 size-full" viewBox="0 0 320 180">
       <defs>
         <linearGradient :id="paint" gradientUnits="userSpaceOnUse" x1="72" y1="72" x2="264" y2="168">
-          <stop offset="0" stop-color="var(--color-kids-blue)" />
-          <stop offset="1" stop-color="var(--color-kids-green)" />
+          <stop offset="0" stop-color="var(--snake-tail)" />
+          <stop offset="1" stop-color="var(--snake-head)" />
         </linearGradient>
       </defs>
       <g transform="translate(160 90) rotate(-9) translate(-192 -120)">
@@ -39,7 +39,7 @@
       <text x="106" y="129" class="telling guessed">An umbrella!</text>
     </svg>
 
-    <img v-else :src="`/games/${game}.webp`" alt="" width="880" height="495" class="absolute inset-0 size-full object-cover" />
+    <img v-else :src="`/games/${game}.webp`" alt="" width="880" height="495" class="photo absolute inset-0 size-full object-cover" />
   </div>
 </template>
 
@@ -76,13 +76,14 @@ const SWEETS = [
 <style scoped src="../styles/sweet.css"></style>
 <style scoped src="../styles/picture.css"></style>
 <style scoped>
-/* The same in both themes, like the photos of the run and the slope beside them. */
 .of-snake {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-kids-purple) 55%, var(--color-candy-ink)),
-    color-mix(in srgb, var(--color-kids-blue) 45%, var(--color-candy-ink))
-  );
+  --tone: color-mix(in srgb, var(--color-kids-purple) 28%, var(--color-monster-graphite));
+  --snake-tail: color-mix(in srgb, var(--color-kids-blue) 45%, var(--color-monster-graphite));
+  --snake-head: color-mix(in srgb, var(--color-monster-green) 60%, var(--color-monster-graphite));
+}
+/* A frame of the game, which stays bright in play. */
+.photo {
+  filter: saturate(0.55) brightness(0.88);
 }
 .tile {
   fill: color-mix(in srgb, var(--color-monster-eye) 12%, transparent);
@@ -119,29 +120,28 @@ const SWEETS = [
     scale: 0.55;
   }
 }
-/* The game's own scene at dusk: its everyday greys keep the words readable in play, here colour comes first. */
+/* The game's own scene at dusk: its everyday greys are for play. */
 .of-feed {
-  --dusk: color-mix(in srgb, var(--color-kids-blue) 45%, var(--color-candy-ink));
-  --color-scene-sky-top: color-mix(in srgb, var(--color-kids-purple) 40%, var(--color-candy-ink));
-  --color-scene-sky-low: color-mix(in srgb, var(--color-candy-red) 75%, var(--color-kids-purple));
-  --color-scene-star: var(--color-monster-eye);
-  --color-scene-far: color-mix(in srgb, var(--color-kids-purple) 60%, var(--dusk));
-  --color-scene-mid: color-mix(in srgb, var(--color-kids-purple) 28%, var(--dusk));
-  --color-scene-near: color-mix(in srgb, var(--dusk) 75%, var(--color-candy-ink));
-  --color-scene-tree: color-mix(in srgb, var(--dusk) 60%, var(--color-candy-ink));
+  --dusk: color-mix(in srgb, var(--slate) 60%, var(--ink));
+  --color-scene-sky-top: color-mix(in srgb, var(--color-kids-purple) 14%, var(--dusk));
+  --color-scene-sky-low: color-mix(in srgb, var(--clay) 65%, var(--slate));
+  --color-scene-star: color-mix(in srgb, var(--light) 60%, transparent);
+  --color-scene-far: color-mix(in srgb, var(--color-kids-purple) 22%, var(--slate));
+  --color-scene-mid: color-mix(in srgb, var(--color-kids-purple) 12%, var(--dusk));
+  --color-scene-near: color-mix(in srgb, var(--dusk) 65%, var(--ink));
+  --color-scene-tree: color-mix(in srgb, var(--dusk) 40%, var(--ink));
+  --color-candy-yellow: var(--gold);
+  --color-candy-green: color-mix(in srgb, var(--color-monster-green) 38%, var(--color-monster-silver));
+  --color-candy-red: color-mix(in srgb, var(--color-monster-red) 40%, var(--color-monster-blond));
 }
 .of-explain {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-kids-green) 60%, var(--color-candy-ink)),
-    color-mix(in srgb, var(--color-kids-blue) 50%, var(--color-candy-ink))
-  );
+  --tone: var(--sage);
 }
 .told {
   fill: color-mix(in srgb, var(--color-monster-eye) 16%, transparent);
 }
 .guess {
-  fill: var(--color-monster-eye);
+  fill: var(--paper);
 }
 .telling {
   fill: var(--color-monster-eye);

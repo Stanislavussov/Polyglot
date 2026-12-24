@@ -1,5 +1,15 @@
-/* What the pictures of the games and the other modes share. The app's monster takes the text blue, too dark on their
-   deep colours in the light theme. */
+/* What the pictures of the games and the other modes share: one muted palette, every tone a hue dulled by the ink, the
+   same in both themes. A picture sets its --tone. */
 .picture {
-  --color-primary-text: color-mix(in srgb, var(--color-kids-blue) 60%, var(--color-monster-eye));
+  --ink: var(--color-monster-pupil);
+  --light: color-mix(in srgb, var(--color-monster-blond) 12%, var(--color-monster-eye));
+  --paper: color-mix(in srgb, var(--color-monster-blond) 20%, var(--color-monster-silver));
+  --gold: color-mix(in srgb, var(--color-monster-yellow) 40%, var(--color-monster-blond));
+  --clay: color-mix(in srgb, var(--color-monster-ginger) 48%, var(--color-monster-graphite));
+  --sage: color-mix(in srgb, var(--color-monster-green) 35%, var(--color-monster-graphite));
+  --sand: color-mix(in srgb, var(--color-monster-yellow) 45%, var(--color-monster-graphite));
+  --slate: color-mix(in srgb, var(--color-kids-blue) 24%, var(--color-monster-graphite));
+  /* The app's monster takes the text blue, too dark on these tones in the light theme. */
+  --color-primary-text: color-mix(in srgb, var(--color-kids-blue) 45%, var(--color-monster-silver));
+  background: linear-gradient(150deg, color-mix(in srgb, var(--tone) 72%, var(--ink)), color-mix(in srgb, var(--tone) 48%, var(--ink)));
 }
