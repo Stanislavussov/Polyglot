@@ -118,15 +118,16 @@ export function fixtures(long, ui = "en") {
     { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345 },
   ];
   const plans = [
-    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: ["Translate", "Dictionary"], current: false, buyable: false },
-    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["mentor"], current: true, buyable: false },
+    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: [], extensionDaily: 30, current: false, buyable: false },
+    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["mentor", "etymology"], extensionDaily: 150, current: true, buyable: false },
     {
       name: "pro",
       label: long ? "Professional Unlimited Plus" : "Pro",
-      priceUsdCents: 1050,
+      priceUsdCents: long ? 1050 : 1000,
       translationLimit: null,
       video: true,
-      features: long ? ["Unlimited translations in every language", "Mentor chat", W.sentence, "Voice"] : ["Unlimited", "Mentor", "Voice"],
+      features: ["clarification", "pronunciation", "voiceInput", "mentor", "etymology"],
+      extensionDaily: 300,
       current: false,
       buyable: true,
     },
@@ -205,7 +206,7 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, showsProgress: true, features: { progress: true, talk: true, liveTalk: true }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, showsProgress: true, features: { progress: true, talk: true, liveTalk: true }, access: { video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", mentor: "ok", etymology: "ok" }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /dictionaries/2/people": {
@@ -256,7 +257,7 @@ export function fixtures(long, ui = "en") {
     "POST /plan/renewal": { renews: long },
     "GET /plan": {
       current: { name: "plus", label: "Plus", translationLimit: null, features: ["mentor"], periodEnd: "2027-01-01T00:00:00Z", trial: false, renews: !long },
-      personal: [{ features: long ? ["etymology", "clarification", "mentor"] : ["etymology"], expiresAt: "2027-02-21T00:00:00Z" }, ...(long ? [{ features: ["voiceInput"], expiresAt: null }] : [])],
+      personal: [{ features: long ? ["etymology", "clarification", "mentor"] : ["extension", "etymology"], limits: { extension: { count: 100, window: "day" } }, expiresAt: "2027-02-21T00:00:00Z" }, ...(long ? [{ features: ["voiceInput"], expiresAt: null }] : [])],
       plans,
       checkout: true,
       upgradeUrl: "https://t.me/bot",

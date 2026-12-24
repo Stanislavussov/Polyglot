@@ -18,6 +18,7 @@
     @select="action.onSelect?.()"
   >
     <component :is="action.icon" :class="['size-4', action.hue && !action.danger && HUE_ICON[action.hue]]" aria-hidden="true" />{{ action.label }}
+    <PaidBadge v-if="action.locked" class="ml-auto" />
   </DropdownMenuItem>
 </template>
 
@@ -26,6 +27,7 @@ import { ChevronRight } from "lucide-vue-next";
 import { DropdownMenuItem, DropdownMenuPortal, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from "reka-ui";
 import { type BarAction, MENU, MENU_ITEM } from "../lib/action-bar";
 import { HUE_ICON } from "../lib/hues";
+import PaidBadge from "./PaidBadge.vue";
 
 defineProps<{ action: BarAction }>();
 </script>

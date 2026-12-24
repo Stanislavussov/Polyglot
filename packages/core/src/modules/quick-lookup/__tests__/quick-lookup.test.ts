@@ -16,6 +16,7 @@
  *    AI is asked, and the AI is told which they are.
  * 7. The daily allowance comes from settings per plan; no plan and no role passes the safety cap.
  *    A lookup is recorded with zero credits, so normal translations are untouched.
+ *    An extension opened for one person brings its own number: the larger of the two counts, never past the safety cap.
  * 8. A word read in a sentence is asked about in that sentence, and shared for that sentence only,
  *    as a hash. The bare word's answers step in only when the day's allowance is spent.
  */
@@ -23,8 +24,12 @@ import { describe, expect, it, vi } from "vitest";
 import type { QuickTranslationEntry } from "../../../ports/quick-translation.repository.js";
 import { guessLookupLanguage } from "../lookup-languages.js";
 import { cleanSelection, type QuickLookupDeps, runQuickLookup } from "../quick-lookup.service.js";
-import { quickLookupLimit } from "../quick-lookup-allowance.js";
-import { DEFAULT_QUICK_LOOKUP_CONFIG, QUICK_LOOKUP_DAILY_CEILING } from "../quick-lookup-config.js";
+import { quickLookupLimit, spentAllowance } from "../quick-lookup-allowance.js";
+import {
+  DEFAULT_QUICK_LOOKUP_CONFIG,
+  EXTENSION_GRANT_DAILY,
+  QUICK_LOOKUP_DAILY_CEILING,
+} from "../quick-lookup-config.js";
 
 const user = { id: 7, audienceGroup: "product" as const, subscriptionPlan: "free" as const };
 const LANGS = [
@@ -309,5 +314,38 @@ describe("quickLookupLimit", () => {
     ["free", "admin", QUICK_LOOKUP_DAILY_CEILING],
   ] as const)("%s / %s → %i", (subscriptionPlan, audienceGroup, limit) => {
     expect(quickLookupLimit({ id: 1, subscriptionPlan, audienceGroup }, config)).toBe(limit);
+  });
+});
+
+describe("spentAllowance for a person the extension was opened for", () => {
+  const gift = (count?: number) => ({
+    features: ["extension"],
+    limits: count === undefined ? null : { extension: { count, window: "day" as const } },
+  });
+  const other = { features: ["etymology"], limits: null };
+  // Free gives 30 a day in the default config, Plus 150.
+  it.each([
+    ["free", 30, [gift(100)], null],
+    ["free", 100, [gift(100)], 100],
+    ["free", 40, [gift(40), gift(60)], null],
+    ["free", 60, [gift(40), gift(60)], 60],
+    ["free", 30, [gift(10)], 30],
+    ["plus", 150, [gift(100)], 150],
+    ["free", EXTENSION_GRANT_DAILY - 1, [gift()], null],
+    ["free", EXTENSION_GRANT_DAILY, [gift()], EXTENSION_GRANT_DAILY],
+    ["free", QUICK_LOOKUP_DAILY_CEILING, [gift(1_000_000)], QUICK_LOOKUP_DAILY_CEILING],
+    ["free", 30, [other], 30],
+  ] as const)("%s, %i used, %j → stops at %s", async (subscriptionPlan, used, grants, stopsAt) => {
+    const counted = { countRequestsInWindow: vi.fn().mockResolvedValue(used) };
+    const opened = { listOpenGrants: vi.fn().mockResolvedValue(grants) };
+    const spent = await spentAllowance(counted, { ...user, subscriptionPlan }, DEFAULT_QUICK_LOOKUP_CONFIG, opened);
+    expect(spent?.limit ?? null).toBe(stopsAt);
+  });
+
+  it("is not asked about while the plan's own number lasts", async () => {
+    const counted = { countRequestsInWindow: vi.fn().mockResolvedValue(3) };
+    const opened = { listOpenGrants: vi.fn() };
+    expect(await spentAllowance(counted, user, DEFAULT_QUICK_LOOKUP_CONFIG, opened)).toBeNull();
+    expect(opened.listOpenGrants).not.toHaveBeenCalled();
   });
 });

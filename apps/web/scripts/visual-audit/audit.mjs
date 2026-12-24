@@ -49,6 +49,9 @@ export const PAGES = {
   progress: "/progress/",
   settings: "/settings/",
   plan: "/plan/",
+  // Where the browser extension sends someone: the plans open by themselves at the line it names.
+  planlink: "/plan/?feature=extension",
+  locked: "/dictionary/",
   learn: "/learn/",
   mentor: "/learn/mentor/",
   grammar: "/learn/grammar/",
@@ -289,7 +292,7 @@ function kidsStageChecks() {
     const by = outlineStyle === "none" ? 0 : Math.max(0, parseFloat(outlineWidth) + parseFloat(outlineOffset));
     return { left: left - by, top: top - by, right: right + by, bottom: bottom + by, width, height };
   };
-  const parts = [...document.querySelectorAll("dialog :is(.tile, .piece:not(.used), .gap, .cue-picture, .monster, .sentence, .go:not(.invisible), .hold, .sticker)")];
+  const parts = [...document.querySelectorAll("dialog :is(.tile, .piece:not(.used), .gap, .cue-picture, .monster, .sentence, .go:not(.invisible), .hold, .music, .goodnight, .sticker)")];
   const boxes = parts.map((el) => ({ name: el.classList.contains("word-tile") ? "word-tile" : el.classList[0], box: outlined(el) }));
   const problems = [];
   for (const el of document.querySelectorAll("dialog :is(.word-tile, .card-word, .piece, .sentence, .meet)")) {
@@ -314,21 +317,29 @@ async function kidsWalk(page, shot) {
   const seen = new Set();
   // Words with a game of pairs, letters with the widest card, the longest sentence, one with three pictures under it.
   // Then the reader's: letters and long words to read, a review, seven words to put in order.
-  const known = Object.fromEntries(["watermelon", "strawberry", "helicopter", "butterfly", "cat", "monkey"].map((id) => [id, { good: 1, at: 0 }]));
-  const walks = [...[0, 2, 5, 15].map((done) => ["4–6", "polyglot.kids", done]), ...[0, 4, 5].map((done) => ["7–9", "polyglot.kids.reader", done])];
-  for (const [age, key, done] of walks) {
+  // The review is the second lesson of a day with much to repeat; the last one is the third, after which the monster sleeps.
+  const known = Object.fromEntries(["watermelon", "strawberry", "helicopter", "butterfly", "cat", "monkey"].map((id) => [id, { good: 1, due: 0 }]));
+  const day = await page.evaluate(() => Math.floor((Date.now() / 60000 - new Date().getTimezoneOffset()) / 1440));
+  const walks = [
+    ...[0, 2, 4, 12].map((next) => ["4–6", "polyglot.kids", next, 0]),
+    ...[0, 4].map((next) => ["7–9", "polyglot.kids.reader", next, 0]),
+    ["7–9", "polyglot.kids.reader", 5, 1],
+    ["4–6", "polyglot.kids", 1, 2],
+  ];
+  for (const [age, key, next, today] of walks) {
     const knowledge = age === "7–9" ? known : {};
     await page.evaluate(([a, k, saved]) => {
       localStorage.setItem("polyglot.kids.age", a);
       localStorage.setItem(k, saved);
-    }, [age, key, JSON.stringify({ done, knowledge })]);
+    }, [age, key, JSON.stringify({ done: next, next, today, lastDay: today ? day : null, knowledge, unfinished: null })]);
     await page.reload();
     await page.locator("section .btn-primary").click();
     await page.locator("dialog :is(.tile, .piece, .sentence)").first().waitFor();
-    const end = Date.now() + 25000;
+    const end = Date.now() + 60000;
     for (;;) {
       const state = await page.evaluate(() => {
         const has = (selector) => document.querySelector(`dialog ${selector}`) !== null;
+        if (has(".goodnight")) return "asleep";
         if (has(".sticker")) return "won";
         if (has(".meet")) return "meet";
         if (has(".piece")) return document.querySelectorAll("dialog .cue-picture").length > 1 ? "arrange-words" : "arrange-letters";
@@ -345,7 +356,7 @@ async function kidsWalk(page, shot) {
         for (const problem of await page.evaluate(kidsStageChecks)) problems.add(`${state}: ${problem}`);
         await shot(state, false);
       }
-      if (state === "won") break;
+      if (state === "won" || state === "asleep") break;
       if (Date.now() > end) throw new Error(`the kids lesson stopped at ${state}`);
       await page.evaluate(() => {
         const tiles = [...document.querySelectorAll("dialog :is(.tile:not(.right, .tried), .piece:not(.used))")];
@@ -370,7 +381,7 @@ async function kidsWayOut(page, shot) {
   const clear = count.y > cross.y + cross.height || count.x + count.width < cross.x;
   if (!clear) problems.push("the countdown is under the finger");
   await shot("hold", false);
-  const left = await page.locator("dialog").waitFor({ state: "detached", timeout: 4000 }).then(() => true, () => false);
+  const left = await page.locator("dialog.stage").waitFor({ state: "detached", timeout: 4000 }).then(() => true, () => false);
   await page.mouse.up();
   if (!left) problems.push("holding the cross does not leave the lesson");
   return problems;
@@ -485,6 +496,65 @@ async function shareWalk(page, shot) {
   return states;
 }
 
+/** The same answers for a learner whose plan has none of the paid features. */
+async function lockPaidFeatures(context) {
+  await context.route("**/api/**", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text())
+      .replace(/"(audio|access|video|clarification|pronunciation|voiceInput|mentor|etymology)":"ok"/g, '"$1":"locked"')
+      .replace(/"(clarification|mentor|etymology)":true/g, '"$1":false')
+      .replace(/("current":\{"name":"plus"[^}]*?"features":)\[[^\]]*\]/, "$1[]");
+    await route.fulfill({ response, body });
+  });
+}
+
+/** What a locked button opens: the plans over a dictionary row, then over the word's own sheet. */
+async function lockedWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(500);
+    states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(state, false);
+  };
+  const plans = page.locator("[role=dialog]:has(table)");
+  await page.locator(".btn-icon:has(.lucide-volume-2)").first().click();
+  await plans.locator("tr[aria-current=true]:has(th .lucide-volume-2)").waitFor();
+  await check("sound");
+  await plans.locator("tbody button").nth(1).click();
+  await page.locator(".menu:not([role=menu])").waitFor();
+  await check("about");
+  // Escape closes the explanation first and leaves the plans.
+  await page.keyboard.press("Escape");
+  await page.locator(".menu").waitFor({ state: "detached" });
+  await plans.waitFor();
+  await page.keyboard.press("Escape");
+  await plans.waitFor({ state: "detached" });
+  await page.locator(".btn-card:has(.lucide-book-open)").first().click();
+  const more = page.locator("[role=dialog] .btn-icon:has(.lucide-sparkles)").first();
+  await more.click();
+  const mentor = page.locator("[role=menuitem]:has(.lucide-gem)").first();
+  await mentor.waitFor();
+  await check("word");
+  await mentor.click();
+  await plans.locator("tr[aria-current=true]").waitFor();
+  await check("word_plans");
+  await page.keyboard.press("Escape");
+  await plans.waitFor({ state: "detached" });
+  // Only the plans close: the word stays open under them.
+  await more.waitFor();
+  return states;
+}
+
+/** The address is cleaned once it has opened the plans, so the reload every page gets here shows them closed. */
+async function planLinkWalk(page, shot) {
+  await page.goto(`http://localhost:${PORT}${PAGES.planlink}`);
+  await page.locator("[role=dialog] tr[aria-current=true]:has(th .lucide-puzzle)").waitFor();
+  await page.waitForTimeout(500);
+  const plans = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  await shot("plans", false);
+  return { plans };
+}
+
 /** Headless browsers have no share sheet, phones do: with it the links get one more button. */
 function withShareSheet() {
   Navigator.prototype.share = () => Promise.resolve();
@@ -552,6 +622,7 @@ async function audit() {
       await context.addInitScript(watchJumps);
       if (name === "kids") await context.addInitScript(instantSpeech);
       if (name === "share") await context.addInitScript(withShareSheet);
+      if (name === "locked") await lockPaidFeatures(context);
       const page = await context.newPage();
       page.on("pageerror", (error) => process.stdout.write(`PAGE ERROR ${tag}: ${error.message}\n`));
       const shot = (suffix, fullPage = true) => page.screenshot({ path: path.join(OUT, `${tag}${suffix ? `_${suffix}` : ""}.png`), fullPage });
@@ -586,9 +657,10 @@ async function audit() {
           entry.run = await runWalk(page, shot);
           entry.contrast.push(...entry.run.contrast);
         }
-        if (name === "share") {
-          entry.share = await shareWalk(page, shot);
-          entry.contrast.push(...Object.values(entry.share).flatMap((state) => state.contrast));
+        const walk = { share: shareWalk, locked: lockedWalk, planlink: planLinkWalk }[name];
+        if (walk) {
+          entry.walk = await walk(page, shot);
+          entry.contrast.push(...Object.values(entry.walk).flatMap((state) => state.contrast));
         }
         if (name === "review") {
           await page.locator("article.card .btn-primary").click();
@@ -620,7 +692,7 @@ async function audit() {
 function summarize(report) {
   const problems = [];
   for (const entry of report) {
-    const checks = [entry, entry.card, entry.open, entry.run?.checks, ...Object.values(entry.share ?? {})].filter(Boolean);
+    const checks = [entry, entry.card, entry.open, entry.run?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));

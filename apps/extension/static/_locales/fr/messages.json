@@ -82,8 +82,11 @@
       }
     }
   },
-  "errSpeechLocked": {
-    "message": "La lecture audio fait partie de l'offre Pro"
+  "errLocked": {
+    "message": "Cela fait partie d'une offre payante."
+  },
+  "paidPlan": {
+    "message": "Offre payante"
   },
   "errSpeech": {
     "message": "Impossible de lire le mot. Réessayez."
@@ -114,9 +117,6 @@
   },
   "sectionLoading": {
     "message": "Recherche…"
-  },
-  "errSectionLocked": {
-    "message": "Inclus dans les offres Plus et Pro."
   },
   "errNoDetail": {
     "message": "Rien trouvé pour ce mot."

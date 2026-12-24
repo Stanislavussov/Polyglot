@@ -40,7 +40,8 @@ export const featureKeySchema = z.enum([
 ]);
 
 /** What a promo code or an admin can open for one person; mirrors `GRANTABLE_FEATURES` in core (same drift test). */
-export const grantableFeatureSchema = featureKeySchema.extract([
+export const grantableFeatureSchema = z.enum([
+  "extension",
   "etymology",
   "clarification",
   "pronunciation",
@@ -48,28 +49,58 @@ export const grantableFeatureSchema = featureKeySchema.extract([
   "mentor",
 ]);
 
+export type AudienceGroup = z.infer<typeof audienceGroupSchema>;
+
 export const PROMO_DEFAULT_DAYS = 60;
+
+/** Mirrors `EXTENSION_GRANT_DAILY` in core (same drift test): what the panel offers first. */
+export const EXTENSION_DEFAULT_DAILY = 150;
+
+/** How much of a feature is given. Only the extension has a number of its own so far. */
+const grantLimits = z
+  .object({
+    extension: z.object({
+      count: z
+        .number("Set a daily limit for the extension")
+        .int("The limit must be a whole number")
+        .min(1, "At least 1 a day")
+        .max(2000, "At most 2000 a day"),
+      window: z.literal("day"),
+    }),
+  })
+  .partial()
+  .default({});
+
+/** The extension is given with a number: free, but never without an end to it. */
+const extensionHasLimit = ({ features, limits }: { features: string[]; limits: z.output<typeof grantLimits> }) =>
+  !features.includes("extension") || limits.extension !== undefined;
+const NO_EXTENSION_LIMIT = { path: ["limits"], message: "Set a daily limit for the extension" };
 
 const grantedFeatures = z.array(grantableFeatureSchema).min(1, "Choose at least one feature");
 /** Null = forever. */
 const accessDays = z.number().int("Days must be a whole number").min(1, "At least one day").max(3650).nullable();
 
-export const promoCodeCreateSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .regex(/^[A-Z0-9-]{4,30}$/, "4 to 30 letters A–Z, digits or dashes"),
-  features: grantedFeatures,
-  days: accessDays,
-  maxActivations: z.number().int().min(1, "At least one activation").max(1_000_000).nullable(),
-  /** The last day it can be activated, whole (UTC). */
-  validUntil: z.iso.date("Enter a date").nullable(),
-});
+export const promoCodeCreateSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9-]{4,30}$/, "4 to 30 letters A–Z, digits or dashes"),
+    features: grantedFeatures,
+    limits: grantLimits,
+    days: accessDays,
+    maxActivations: z.number().int().min(1, "At least one activation").max(1_000_000).nullable(),
+    /** The last day it can be activated, whole (UTC). */
+    validUntil: z.iso.date("Enter a date").nullable(),
+  })
+  .refine(extensionHasLimit, NO_EXTENSION_LIMIT);
 
 export const promoCodeActiveSchema = z.object({ isActive: z.boolean() });
 
-export const featureGrantSchema = z.object({ features: grantedFeatures, days: accessDays });
+export const featureGrantSchema = z
+  .object({ features: grantedFeatures, limits: grantLimits, days: accessDays })
+  .refine(extensionHasLimit, NO_EXTENSION_LIMIT);
 
 export type PromoCodeInput = z.infer<typeof promoCodeCreateSchema>;
 export type FeatureGrantInput = z.infer<typeof featureGrantSchema>;

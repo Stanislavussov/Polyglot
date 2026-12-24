@@ -59,19 +59,15 @@
       <div class="flex items-center gap-1 sm:gap-2">
         <slot name="tools" :voice-busy="voice.recording.value || voice.transcribing.value" />
         <!-- Idle: the mic. Recording: Stop puts the words into the box to check first; the send button sends at once. -->
-        <button
+        <VoiceButton
           v-if="voiceAvailable"
-          type="button"
-          class="grid size-11 shrink-0 place-items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-          :class="voice.recording.value ? 'bg-surface-muted text-ink hover:bg-primary-soft' : 'text-ink-muted hover:bg-surface-muted hover:text-ink'"
-          :aria-label="voice.recording.value ? t('web.voice.stop') : t('web.voice.record')"
-          :title="voice.recording.value ? t('web.voice.stop') : t('web.voice.record')"
+          :access="featureAccess('voiceInput')"
+          :recording="voice.recording.value"
           :disabled="busy || voice.transcribing.value"
-          @mousedown.prevent
-          @click="voice.recording.value ? finishVoice(false) : voice.start()"
-        >
-          <Square v-if="voice.recording.value" class="size-5" fill="currentColor" aria-hidden="true" /><Mic v-else class="size-5" aria-hidden="true" />
-        </button>
+          @start="voice.start()"
+          @stop="finishVoice(false)"
+          @locked="showPlansFor"
+        />
         <!-- mousedown.prevent: a tap must not pull focus off the text box — the button turns disabled while busy,
              the browser then drops focus to <body>, and on phones the keyboard would fold mid-answer. -->
         <!-- A long answer can be stopped: the send button turns into stop for as long as the request runs. -->
@@ -113,11 +109,13 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowUp, ClipboardPaste, LoaderCircle, Mic, Square, X } from "lucide-vue-next";
+import { ArrowUp, ClipboardPaste, LoaderCircle, X } from "lucide-vue-next";
 import { pastedText } from "../lib/clipboard-paste";
 import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
 import { t } from "../lib/i18n";
 import { joinSpoken, useVoiceInput, voiceAvailable } from "../lib/use-voice-input";
+import { featureAccess, showPlansFor } from "../lib/paid-features";
+import VoiceButton from "./VoiceButton.vue";
 import VoiceWave from "./VoiceWave.vue";
 
 const props = defineProps<{
@@ -136,7 +134,7 @@ const el = useTemplateRef<HTMLTextAreaElement>("el");
 defineExpose({ el });
 
 
-const voice = useVoiceInput();
+const voice = useVoiceInput(showPlansFor);
 onBeforeUnmount(voice.cancel);
 
 const working = computed(() => props.busy || voice.transcribing.value);

@@ -1,7 +1,7 @@
 import type { Monster } from "@polyglot/core/learner-profile";
 
 /** The face for a moment: `smile` keeps a chosen mouth, the others borrow it and give it back. */
-export type MonsterFace = "calm" | "think" | "smile" | "happy" | "open" | "yuck";
+export type MonsterFace = "calm" | "think" | "smile" | "happy" | "open" | "yuck" | "sleep";
 
 const PUPIL = "var(--color-monster-pupil)";
 const EYE = "var(--color-monster-eye)";
@@ -150,6 +150,9 @@ function drawEyes(kind: Monster["eyes"], face: MonsterFace): string {
       .map(([x, y, r]) => line(`M${x - r * 0.6} ${y + 1.5}a${r * 0.6} ${r * 0.6} 0 0 1 ${r * 1.2} 0`, 2.6))
       .join("");
   }
+  if (face === "sleep") {
+    return eyes.map(([x, y, r]) => line(`M${x - r * 0.6} ${y}a${r * 0.6} ${r * 0.45} 0 0 0 ${r * 1.2} 0`)).join("");
+  }
   const up = face === "think";
   const white =
     kind === "dots" ? "" : eyes.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${EYE}"/>`).join("");
@@ -196,6 +199,7 @@ const MOUTH: Record<Monster["mouth"], string> = {
 
 function drawMouth(mouth: Monster["mouth"], face: MonsterFace): string {
   if (face === "smile") return mouth === "none" ? MOUTH.smile : MOUTH[mouth];
+  if (face === "sleep") return `<ellipse cx="32" cy="45" rx="2" ry="1.6" fill="${PUPIL}"/>`;
   if (face === "yuck") return line("M26 46q2-3 4 0t4 0 4 0", 1.8);
   if (face === "open") {
     return `<ellipse cx="32" cy="45" rx="6.5" ry="4.6" fill="${PUPIL}"/><path d="M27.8 41.6l1.4 2.4 1.4-2.8zM33.4 41.2l1.4 2.8 1.4-2.4z" fill="${EYE}"/>`;

@@ -7,8 +7,19 @@ import type { Me } from "./types";
 export const me = ref<Me | null>(null);
 let pending: Promise<Me | null> | null = null;
 
+/** After the plan changed on this page; waits for an answer already on its way, which would bring the old locks back. */
+export function refreshMe(): Promise<Me | null> {
+  pending = (pending ?? Promise.resolve(null)).then(fetchMe);
+  return pending;
+}
+
 export function loadMe(): Promise<Me | null> {
-  pending ??= api
+  pending ??= fetchMe();
+  return pending;
+}
+
+function fetchMe(): Promise<Me | null> {
+  return api
     .me()
     .then((value) => {
       me.value = value;
@@ -16,5 +27,4 @@ export function loadMe(): Promise<Me | null> {
       return value;
     })
     .catch(() => null);
-  return pending;
 }

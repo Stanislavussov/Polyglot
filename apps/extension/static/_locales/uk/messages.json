@@ -82,8 +82,11 @@
       }
     }
   },
-  "errSpeechLocked": {
-    "message": "Озвучення доступне в тарифі Pro"
+  "errLocked": {
+    "message": "Це входить у платний тариф."
+  },
+  "paidPlan": {
+    "message": "Платний тариф"
   },
   "errSpeech": {
     "message": "Не вдалося озвучити слово. Спробуйте ще раз."
@@ -114,9 +117,6 @@
   },
   "sectionLoading": {
     "message": "Шукаю…"
-  },
-  "errSectionLocked": {
-    "message": "Це входить у тарифи Plus і Pro."
   },
   "errNoDetail": {
     "message": "Про це слово нічого не знайдено."

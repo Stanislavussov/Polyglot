@@ -1,5 +1,6 @@
 /** The word and what can be done with it: one look for the card on a page and the toolbar window. */
-import { ask, type Detail, type Failure, type Lookup, type Selected } from "./messages.js";
+import { FEATURE_GATES, type FeatureGate, type PaidFeatureId } from "@polyglot/core/paid-features";
+import { ask, type CardSection, type Detail, type Failure, type Lookup, type Selected } from "./messages.js";
 import { createPlayer, speakerIcon } from "./speaker.js";
 
 export const msg = (key: string): string => chrome.i18n.getMessage(key) || key;
@@ -55,6 +56,19 @@ export function icon(d: string): SVGSVGElement {
   return svg;
 }
 
+// The website's gem: one sign for "paid" everywhere.
+const GEM = "M6 3h12l4 6-10 13L2 9ZM11 3 8 9l4 13 4-13-3-6M2 9h20";
+
+/** A paid button says so quietly: an icon alone only turns grey, a word gets a thin gem after it. */
+function markPaid(node: HTMLElement, name: string, gate: FeatureGate): void {
+  if (gate.gem) {
+    node.classList.add("paid");
+    node.title = msg("paidPlan");
+    if (node.textContent) node.append(el("span", { class: "gem" }, icon(GEM)));
+  }
+  node.setAttribute("aria-label", gate.gem ? `${name}. ${msg("paidPlan")}` : name);
+}
+
 /** What the card shows is set on the website, for every browser at once. */
 export function settingsLink(place = ""): HTMLAnchorElement {
   const label = msg("cardSettings");
@@ -78,14 +92,14 @@ const SECTIONS: Record<string, { label: string } | undefined> = {
 
 const SITE_LINKS: Partial<Record<Failure, { label: string; path: string }>> = {
   errNoLanguages: { label: "openSettings", path: "/settings/" },
-  errLimit: { label: "seePlans", path: "/plan/" },
+  errLimit: { label: "seePlans", path: "/plan/?feature=extension" },
   errSaveLimit: { label: "seePlans", path: "/plan/" },
-  errSectionLocked: { label: "seePlans", path: "/plan/" },
-  errSpeechLocked: { label: "seePlans", path: "/plan/" },
+  errLocked: { label: "seePlans", path: "/plan/" },
   errSentence: { label: "openSite", path: "/translate/" },
 };
 
-function failureView(error: Failure, retry: () => void): Child[] {
+/** `feature`: what was pressed; the website then opens its plans at that line. */
+function failureView(error: Failure, retry: () => void, feature?: string): Child[] {
   if (error === "disconnected") {
     return [
       el("p", { class: "note" }, msg("connectHint")),
@@ -93,6 +107,12 @@ function failureView(error: Failure, retry: () => void): Child[] {
     ];
   }
   const link = SITE_LINKS[error];
+  if (error === "errLocked" && link) {
+    // One line with a link in it, not a button: they came for a word, not for an offer.
+    const href = `${__SITE__}${link.path}${feature ? `?feature=${encodeURIComponent(feature)}` : ""}`;
+    const plans = el("a", { href, target: "_blank", rel: "noopener" }, msg(link.label));
+    return [el("p", { class: "note", role: "alert" }, `${msg(error)} `, plans)];
+  }
   const nodes: Child[] = [el("p", { class: "note", role: "alert" }, msg(error))];
   if (link) {
     nodes.push(
@@ -119,7 +139,7 @@ function detailText({ lang, lines, article }: Detail): Child[] {
 }
 
 /** One section, asked for as soon as it is made. */
-function detailView(section: string, lookup: Lookup, context: string | undefined): HTMLElement {
+function detailView({ id: section, locked }: CardSection, lookup: Lookup, context: string | undefined): HTMLElement {
   const node = el("div", { class: "detail" });
   const load = async () => {
     node.replaceChildren(el("p", { class: "note" }, msg("sectionLoading")));
@@ -131,9 +151,12 @@ function detailView(section: string, lookup: Lookup, context: string | undefined
       sourceLang,
       ...(context ? { context } : {}),
     });
-    node.replaceChildren(...(result.ok ? detailText(result.value) : failureView(result.error, () => void load())));
+    node.replaceChildren(
+      ...(result.ok ? detailText(result.value) : failureView(result.error, () => void load(), section)),
+    );
   };
-  void load();
+  if (locked) node.replaceChildren(...failureView("errLocked", () => undefined, locked));
+  else void load();
   return node;
 }
 
@@ -158,20 +181,26 @@ function saveButton(lookup: Lookup, context: string | undefined, problems: HTMLE
   return save;
 }
 
+/** The id the website knows hearing a word by. */
+const SPEECH: PaidFeatureId = "pronunciation";
+
 function speaker(lookup: Lookup, lang: string, text: string, problems: HTMLElement): Child[] {
   const token = lookup.audio.tokens[lang];
-  if (lookup.audio.access === "off" || !token) return [];
+  const gate = FEATURE_GATES[lookup.audio.access];
+  if (!gate.shown || !token) return [];
   const play = createPlayer(token);
+  const say = (error: Failure) => problems.replaceChildren(...failureView(error, () => undefined, SPEECH));
   const node = button("", "speaker", () => {
+    if (gate.opensPlans) return say("errLocked");
     problems.replaceChildren();
     node.disabled = true;
     void play().then((error) => {
       node.disabled = false;
-      if (error) problems.replaceChildren(...failureView(error, () => undefined));
+      if (error) say(error);
     });
   });
   node.append(speakerIcon());
-  node.setAttribute("aria-label", chrome.i18n.getMessage("listen", text));
+  markPaid(node, chrome.i18n.getMessage("listen", text), gate);
   return [node];
 }
 
@@ -199,13 +228,14 @@ function translationView(lookup: Lookup, problems: HTMLElement): HTMLElement {
 
 interface MenuItem {
   label: string;
+  gate: FeatureGate;
   draw: () => HTMLElement;
 }
 
 /** What the "⋯" menu holds: one section open at a time, so the card stays small, and each asked for once. */
 function menuView(items: MenuItem[]): HTMLElement {
   const panel = el("div", { class: "open-panel" });
-  const buttons = items.map(({ label, draw }) => {
+  const buttons = items.map(({ label, gate, draw }) => {
     let drawn: HTMLElement | undefined;
     const node = button(label, "chip", () => {
       const opening = node.getAttribute("aria-expanded") !== "true";
@@ -214,6 +244,7 @@ function menuView(items: MenuItem[]): HTMLElement {
       if (opening) drawn ??= draw();
       panel.replaceChildren(...(opening && drawn ? [drawn] : []));
     });
+    markPaid(node, label, gate);
     node.setAttribute("aria-expanded", "false");
     return node;
   });
@@ -237,11 +268,15 @@ function moreView(items: MenuItem[]): { toggle: Child[]; menu: Child[] } {
 }
 
 function lookupView(lookup: Lookup, context: string | undefined, problems: HTMLElement): Child[] {
-  const known = lookup.sections.flatMap(({ id, mode }) => {
+  const known = lookup.sections.flatMap((section) => {
+    const { id, locked } = section;
     const label = SECTIONS[id]?.label;
     if (!label) return [];
-    const draw = () => (id === "translation" ? translationView(lookup, problems) : detailView(id, lookup, context));
-    return [{ id, mode, label: msg(label), draw }];
+    const draw = () =>
+      id === "translation" ? translationView(lookup, problems) : detailView(section, lookup, context);
+    // A paid part never opens by itself: a refusal under every word would be an advertisement.
+    const mode = locked ? "tap" : section.mode;
+    return [{ id, mode, label: msg(label), gate: FEATURE_GATES[locked ? "locked" : "ok"], draw }];
   });
   const open = known
     .filter(({ mode }) => mode === "auto")

@@ -1,7 +1,11 @@
+import type { FeatureState } from "@polyglot/core/paid-features";
+
 /** One part of the card, in the learner's order; one they hid does not come. */
 export interface CardSection {
   id: string;
   mode: "auto" | "tap";
+  /** The paid feature the plan lacks; an older server does not say, and then a press finds out. */
+  locked?: string;
 }
 
 export interface Lookup {
@@ -14,7 +18,7 @@ export interface Lookup {
   canSave: boolean;
   sections: CardSection[];
   /** Which words can be heard: a token per language. "off" shows no speaker at all. */
-  audio: { access: "ok" | "locked" | "off"; tokens: Record<string, string> };
+  audio: { access: FeatureState; tokens: Record<string, string> };
 }
 
 /** What one section says: our own lines, an encyclopedia article, or both. */
@@ -47,9 +51,8 @@ export type Failure =
   | "errLimit"
   | "errSaveLimit"
   | "errCannotSave"
-  | "errSpeechLocked"
   | "errSpeech"
-  | "errSectionLocked"
+  | "errLocked"
   | "errNoDetail"
   | "errGeneral";
 

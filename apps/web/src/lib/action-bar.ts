@@ -12,6 +12,8 @@ export interface BarAction {
   href?: string;
   onSelect?: () => void;
   children?: BarAction[];
+  /** Not in the learner's plan: the row wears the gem, and `onSelect` opens the plans. */
+  locked?: boolean;
 }
 
 export const MENU = "menu z-50 min-w-52 p-1";

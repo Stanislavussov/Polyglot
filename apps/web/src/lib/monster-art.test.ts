@@ -2,7 +2,7 @@ import { DEFAULT_MONSTER, MONSTER_PART_NAMES, MONSTER_PARTS, type Monster } from
 import { describe, expect, it } from "vitest";
 import { drawMonster, drawMonsterBack, type MonsterFace, monsterEars } from "./monster-art";
 
-const FACES: MonsterFace[] = ["calm", "think", "smile", "happy", "open", "yuck"];
+const FACES: MonsterFace[] = ["calm", "think", "smile", "happy", "open", "yuck", "sleep"];
 const BROKEN = /NaN|undefined|null|\[object/;
 
 describe("a drawn monster", () => {

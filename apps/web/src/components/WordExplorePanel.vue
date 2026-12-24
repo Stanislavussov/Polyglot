@@ -59,10 +59,10 @@ const { panel, busy, thread, question, clarifyText, notice, noticeAt, headword, 
 // Several cards share a page (the dictionary, picked words): every id is the card's own.
 const uid = useId();
 
-const hasNotice = computed(() => noticeAt.value === "panel" && (notice.value.lockedHint || !!notice.value.limit || !!notice.value.errorKey));
+const hasNotice = computed(() => noticeAt.value === "panel" && (!!notice.value.limit || !!notice.value.errorKey));
 const visible = computed(() => panel.value !== null || (props.notices && hasNotice.value));
 
-const TARGET: Record<Exclude<RevealTarget, "etymology">, string> = { clarify: "clarify", mentor: "question", notice: "notice" };
+const TARGET: Record<Exclude<RevealTarget, "etymology">, string> = { clarify: "clarify", mentor: "question" };
 
 // Picked from a menu, what an action opens sits below the whole card: bring it to the learner.
 watch(revealed, (request) => {

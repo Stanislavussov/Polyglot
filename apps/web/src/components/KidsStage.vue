@@ -1,7 +1,7 @@
 <template>
   <!-- A modal dialog, so the menu behind cannot be reached by a finger, a key or a screen reader. The app opens its
        drawer on a swipe, so touches end here. Focus starts on the dialog itself: Safari would ring the way out. -->
-  <dialog ref="dialog" autofocus tabindex="-1" class="stage" :data-theme="sceneTime" :aria-label="t('web.kids.title')" @cancel.prevent="hinted = true" @close="emit('leave')" @touchstart.stop.passive @touchend.stop.passive @contextmenu.prevent>
+  <dialog ref="dialog" autofocus tabindex="-1" class="stage" :data-theme="sleepy ? 'dark' : sceneTime" :aria-label="t('web.kids.title')" @cancel.prevent="hinted = true" @close="emit('leave')" @touchstart.stop.passive @touchend.stop.passive @contextmenu.prevent>
     <FeedScene />
     <div class="relative flex h-full flex-col">
       <div class="flex items-center gap-4">
@@ -13,16 +13,21 @@
           <!-- The surprise the way leads to: only its outline, so the child wants to see the rest. -->
           <span v-if="phase !== 'won'" class="prize"><span class="block size-full" :style="{ '--picture': `url(/kids/pictures/${prize}.svg)` }" /></span>
         </div>
+        <!-- Here too, not only on the page before: it is in the middle of a lesson that a grown-up has had enough of it. -->
+        <button type="button" class="music" :aria-pressed="musicOn" :aria-label="t('web.kids.music')" :title="t('web.kids.music')" @click="setMusic(!musicOn)">
+          <Music class="size-5" aria-hidden="true" />
+        </button>
         <!-- On the right: in full screen an iPad puts its own cross over the left corner. -->
         <HoldButton :label="t('web.kids.hold')" @held="emit('leave')" @short="hinted = true" />
       </div>
 
       <div v-if="phase === 'won'" class="scene-body">
         <div class="sticker"><img :src="`/kids/pictures/${sticker}.svg`" alt="" draggable="false" class="size-full" /></div>
-        <p role="status" class="sr-only">{{ t("web.kids.won") }}</p>
+        <p role="status" :class="sleepy ? 'goodnight' : 'sr-only'">{{ t(sleepy ? "web.kids.goodnight" : "web.kids.won") }}</p>
         <div class="flex items-end gap-6">
-          <div class="hop endless h-28"><FeedMonster mood="smile" /></div>
-          <button ref="go" type="button" class="go" :aria-label="t('web.kids.next')" @click="emit('start')"><Play class="size-12 fill-current" aria-hidden="true" /></button>
+          <div :class="['h-28', { 'hop endless': !sleepy }]"><FeedMonster :mood="sleepy ? 'sleep' : 'smile'" /></div>
+          <!-- Asleep, the monster still wakes for one more: a way on, but small and still, so the evening can end here. -->
+          <button ref="go" type="button" :class="['go', { small: sleepy }]" :aria-label="t(sleepy ? 'web.kids.more' : 'web.kids.next')" :title="t(sleepy ? 'web.kids.more' : 'web.kids.next')" @click="emit('start')"><Play :class="['fill-current', sleepy ? 'size-6' : 'size-12']" aria-hidden="true" /></button>
         </div>
       </div>
 
@@ -105,11 +110,12 @@
 </template>
 
 <script setup lang="ts">
-import { PawPrint, Play, Volume2 } from "lucide-vue-next";
+import { Music, PawPrint, Play, Volume2 } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { KIDS_COLORS, KIDS_TREATS, type KidsColor, kidsItem } from "../lib/kids-content";
 import type { KidsStep } from "../lib/kids-lesson";
+import { musicOn, setMusic } from "../lib/kids-music";
 import { sceneTime } from "../lib/scene-time";
 import FeedMonster from "./FeedMonster.vue";
 import FeedScene from "./FeedScene.vue";
@@ -132,6 +138,7 @@ const props = defineProps<{
   wrong: string | null;
   hint: string | null;
   sticker: string;
+  sleepy: boolean;
   tried: string[];
   open: number[];
   matched: number[];
@@ -434,6 +441,47 @@ onBeforeUnmount(() => {
   color: var(--color-primary-fg);
   animation: bounce 1.6s infinite;
 }
+.go.small {
+  width: 3.5rem;
+  height: 3.5rem;
+  padding-left: 0.2rem;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  animation: none;
+}
+.music {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
+}
+/* Off is a line through the note, not a paler colour. */
+.music > * {
+  grid-area: 1 / 1;
+}
+.music[aria-pressed="false"]::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 1.75rem;
+  height: 3px;
+  border-radius: 9999px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+/* For the grown-up beside the child: the one line on this screen to read. */
+.goodnight {
+  max-width: 100%;
+  padding: 0.5rem 1.25rem;
+  border-radius: 28px;
+  background: var(--color-surface);
+  font-size: 24px;
+  font-weight: 600;
+  text-align: center;
+}
 .sticker {
   width: min(60vw, 40dvh);
   height: min(60vw, 40dvh);
@@ -607,6 +655,11 @@ onBeforeUnmount(() => {
   }
   .written .choice-tile {
     height: 32dvh;
+  }
+  /* Between the sticker and the monster, so all three stay in one row. */
+  .goodnight {
+    max-width: 30vw;
+    font-size: 20px;
   }
   .pieces {
     max-width: 60vw;

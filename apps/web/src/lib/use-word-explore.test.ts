@@ -8,7 +8,8 @@
  * 2. A saved word asks by its entry (the server keeps the etymology and reads the card); an unsaved card sends itself.
  *    A saved etymology shows without a request.
  * 3. The mentor's answer joins the thread; a failure leaves the thread as it was and says why, the same everywhere.
- * 4. A locked feature the card already knows about is said without a request.
+ * 4. A paid feature the plan lacks wears its lock in the menu; asked for, it hands its id to the place, with no request,
+ *    no notice and nothing opened. A refusal from the server ends the same way. What was already saved still opens.
  * 5. Another card starts clean: no thread, no answer, no notice from the previous one.
  * 6. A saved word, or a card the server signed, can go to a friend; a card it cannot vouch for has no such action.
  * 7. Nothing is sent while a request is on its way.
@@ -16,8 +17,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { nextTick, ref } from "vue";
 import { ApiError } from "./api";
+import { me } from "./me-store";
 import { wordToShare } from "./share-word";
-import type { TranslateResult } from "./types";
+import type { Me, TranslateResult } from "./types";
 import type { ExploreEntry } from "./use-word-explore";
 
 const api = vi.hoisted(() => ({
@@ -63,6 +65,7 @@ const entry: ExploreEntry = {
 
 beforeEach(() => {
   for (const fn of Object.values(api)) fn.mockReset();
+  me.value = null;
 });
 
 describe("actions", () => {
@@ -122,17 +125,9 @@ describe("etymology", () => {
     expect(api.entryEtymology).not.toHaveBeenCalled();
   });
 
-  it("says a locked etymology without asking", async () => {
-    const locked = card({ features: { clarification: true, mentor: true, etymology: false } });
-    const explore = useWordExplore(() => ({ kind: "card", card: locked }));
-    expect(await explore.loadEtymology()).toBe(false);
-    expect(api.etymology).not.toHaveBeenCalled();
-    expect(explore.notice.value.lockedHint).toBe(true);
-  });
-
   it("says its notice beside the etymology, and the mentor's in the panel", async () => {
-    const locked = card({ features: { clarification: true, mentor: false, etymology: false } });
-    const explore = useWordExplore(() => ({ kind: "card", card: locked }));
+    api.etymology.mockRejectedValue(new Error("boom"));
+    const explore = useWordExplore(() => ({ kind: "card", card: card() }));
     await explore.loadEtymology();
     expect(explore.noticeAt.value).toBe("etymology");
     explore.open("mentor");
@@ -197,6 +192,51 @@ describe("mentor", () => {
   });
 });
 
+describe("a feature the plan lacks", () => {
+  const closed = { clarification: false, mentor: false, etymology: false };
+
+  it("hands its id to the place without a request, and opens nothing", async () => {
+    const onLocked = vi.fn();
+    const locked = card({ features: closed });
+    const explore = useWordExplore(() => ({ kind: "card", card: locked }), { onReplace: () => {}, onLocked });
+    expect(explore.actions.value.map((action) => action.locked)).toEqual([true, true, true]);
+    for (const action of explore.actions.value) action.onSelect?.();
+    expect(await explore.ask("Why?")).toBe(false);
+    expect(onLocked.mock.calls).toEqual([["clarification"], ["mentor"], ["etymology"], ["mentor"]]);
+    expect(api.etymology).not.toHaveBeenCalled();
+    expect(api.mentor).not.toHaveBeenCalled();
+    expect(explore.etymologyOpen.value).toBe(false);
+    expect(explore.panel.value).toBeNull();
+    expect(explore.revealed.value).toBeNull();
+  });
+
+  it("knows a saved word's locks from the learner's plan", () => {
+    me.value = { access: { mentor: "locked", etymology: "ok" } } as Me;
+    const explore = useWordExplore(() => ({ kind: "entry", entry }));
+    expect(explore.gateOf("mentor").gem).toBe(true);
+    expect(explore.gateOf("etymology").gem).toBe(false);
+  });
+
+  it("ends the same way when only the server knew", async () => {
+    const onLocked = vi.fn();
+    api.entryEtymology.mockRejectedValue(new ApiError(403, { code: "feature_locked", feature: "etymology" }));
+    const explore = useWordExplore(() => ({ kind: "entry", entry }), { onLocked });
+    expect(await explore.loadEtymology()).toBe(false);
+    expect(onLocked).toHaveBeenCalledWith("etymology");
+    expect(explore.etymologyOpen.value).toBe(false);
+    expect(explore.notice.value).toEqual({ limit: null, errorKey: null, errorParams: {} });
+  });
+
+  it("still opens an etymology saved while the plan had it", async () => {
+    me.value = { access: { etymology: "locked" } } as Me;
+    const onLocked = vi.fn();
+    const explore = useWordExplore(() => ({ kind: "entry", entry: { ...entry, etymology: "Saved." } }), { onLocked });
+    await explore.loadEtymology();
+    expect(explore.etymologyOpen.value).toBe(true);
+    expect(onLocked).not.toHaveBeenCalled();
+  });
+});
+
 describe("clarify", () => {
   it("re-translates with the context and hands the fresh card back", async () => {
     const fresh = card({ original: "casa", translations: [] });
@@ -248,7 +288,6 @@ describe("another card", () => {
 
 describe("exploreNotice", () => {
   it.each([
-    [new ApiError(403, { code: "feature_locked" }), { lockedHint: true }],
     [
       new ApiError(429, { code: "limit", reason: "daily_ceiling", resetAt: "x" }),
       { limit: { reason: "daily_ceiling", resetAt: "x" } },

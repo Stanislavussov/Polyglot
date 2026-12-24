@@ -82,8 +82,11 @@
       }
     }
   },
-  "errSpeechLocked": {
-    "message": "Die Sprachausgabe ist Teil des Pro-Tarifs"
+  "errLocked": {
+    "message": "Das gehört zu einem Bezahltarif."
+  },
+  "paidPlan": {
+    "message": "Bezahltarif"
   },
   "errSpeech": {
     "message": "Das Wort konnte nicht abgespielt werden. Bitte versuche es erneut."
@@ -114,9 +117,6 @@
   },
   "sectionLoading": {
     "message": "Wird gesucht…"
-  },
-  "errSectionLocked": {
-    "message": "Das ist in den Tarifen Plus und Pro enthalten."
   },
   "errNoDetail": {
     "message": "Zu diesem Wort wurde nichts gefunden."

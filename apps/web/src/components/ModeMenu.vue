@@ -13,11 +13,12 @@
       <ChevronDown class="size-4" aria-hidden="true" />
     </DropdownMenuTrigger>
     <DropdownMenuPortal>
-      <DropdownMenuContent align="start" :side-offset="8" :collision-padding="16" :class="MENU" @close-auto-focus.prevent="emit('chosen')">
+      <DropdownMenuContent align="start" :side-offset="8" :collision-padding="16" :class="MENU" @close-auto-focus.prevent="onClosed">
         <DropdownMenuRadioGroup :model-value="modelValue" @update:model-value="pick">
           <DropdownMenuRadioItem v-for="option in COMPOSER_MODES" :key="option.mode" :value="option.mode" :class="MENU_ITEM">
             <component :is="option.icon" class="size-5" aria-hidden="true" />{{ t(option.label) }}
-            <DropdownMenuItemIndicator class="ml-auto"><Check class="size-4 text-primary" aria-hidden="true" /></DropdownMenuItemIndicator>
+            <PaidBadge v-if="lockedMode(option)" class="ml-auto" />
+            <DropdownMenuItemIndicator v-else class="ml-auto"><Check class="size-4 text-primary" aria-hidden="true" /></DropdownMenuItemIndicator>
           </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
@@ -26,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+import type { PaidFeatureId } from "@polyglot/core/paid-features";
 import { Check, ChevronDown } from "lucide-vue-next";
 import {
   DropdownMenuContent,
@@ -40,6 +42,8 @@ import { computed } from "vue";
 import { MENU, MENU_ITEM } from "../lib/action-bar";
 import { COMPOSER_MODES, type ComposerMode, composerMode } from "../lib/composer-modes";
 import { t } from "../lib/i18n";
+import { needsPlan, showPlansFor } from "../lib/paid-features";
+import PaidBadge from "./PaidBadge.vue";
 
 const props = defineProps<{ modelValue: ComposerMode; disabled?: boolean }>();
 // `chosen` fires once the menu has closed, so the page can hand focus back to its text box.
@@ -47,8 +51,21 @@ const emit = defineEmits<{ "update:modelValue": [mode: ComposerMode]; chosen: []
 
 const active = computed(() => composerMode(props.modelValue));
 
+let refused: PaidFeatureId | null = null;
+
+const lockedMode = (option: (typeof COMPOSER_MODES)[number]) => needsPlan("feature" in option ? option.feature : undefined);
+
 function pick(value: unknown): void {
   const option = COMPOSER_MODES.find((candidate) => candidate.mode === value);
-  if (option) emit("update:modelValue", option.mode);
+  if (!option) return;
+  refused = lockedMode(option);
+  if (refused) showPlansFor(refused);
+  else emit("update:modelValue", option.mode);
+}
+
+// The plans are opening: the text box must not take the focus from them.
+function onClosed(): void {
+  if (!refused) emit("chosen");
+  refused = null;
 }
 </script>

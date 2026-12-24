@@ -8,7 +8,7 @@ import type {
   UserLearningLanguage,
 } from "@polyglot/core";
 import { ACTIVATION_NUDGE_SOURCE, logger } from "@polyglot/core";
-import { and, count, eq, gte, ilike, inArray, isNotNull, lte, notExists, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, ilike, inArray, isNotNull, lte, notExists, or, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { escapeLikePattern } from "../like-escape.js";
 import {
@@ -285,10 +285,19 @@ export const userRepository = {
    * total stays consistent with the returned page when a search term is applied
    * (Fable T08/T27).
    */
-  async listAdmin(params: { page: number; limit: number; search?: string }) {
+  async listAdmin(params: { page: number; limit: number; search?: string; audienceGroup?: AudienceGroup }) {
     const db = getDb();
     const offset = (params.page - 1) * params.limit;
-    const searchFilter = params.search ? ilike(users.username, `%${escapeLikePattern(params.search)}%`) : undefined;
+    const term = params.search?.trim().replace(/^@/, "");
+    // Compared as text: a Telegram id does not fit the integer `users.id` and would fail the query.
+    const searchFilter = term
+      ? or(
+          ilike(users.username, `%${escapeLikePattern(term)}%`),
+          sql`${users.id}::text = ${term}`,
+          sql`${users.telegramId}::text = ${term}`,
+        )
+      : undefined;
+    const filter = and(searchFilter, params.audienceGroup ? eq(users.audienceGroup, params.audienceGroup) : undefined);
 
     const usersList = await db
       .select({
@@ -305,11 +314,13 @@ export const userRepository = {
       })
       .from(users)
       .leftJoin(userLanguageSettings, eq(users.id, userLanguageSettings.userId))
-      .where(searchFilter)
+      .where(filter)
+      // Without an order Postgres moves a row it has just updated, and a person jumps to another page.
+      .orderBy(desc(users.createdAt), desc(users.id))
       .limit(params.limit)
       .offset(offset);
 
-    const countResult = await db.select({ count: sql<number>`count(*)::int` }).from(users).where(searchFilter);
+    const countResult = await db.select({ count: sql<number>`count(*)::int` }).from(users).where(filter);
     const total = countResult[0]?.count ?? 0;
 
     return { users: usersList, total };

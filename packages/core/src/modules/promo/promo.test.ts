@@ -8,6 +8,7 @@ const day = (offset: number) => new Date(NOW.getTime() + offset * 24 * 60 * 60 *
 const code = (patch: Partial<PromoCode> = {}): PromoCode => ({
   code: "SPRING",
   features: ["etymology"],
+  limits: null,
   days: 60,
   maxActivations: null,
   activations: 0,
@@ -20,6 +21,7 @@ const grant = (patch: Partial<FeatureGrant> = {}): FeatureGrant => ({
   id: 1,
   userId: 1,
   features: ["etymology"],
+  limits: null,
   promoCode: "SPRING",
   grantedAt: day(-57),
   expiresAt: day(3),

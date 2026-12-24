@@ -110,6 +110,7 @@ export type {
 } from "./ports/progress.repository.js";
 export type {
   FeatureGrant,
+  GrantLimits,
   PromoActivation,
   PromoCode,
   PromoRefusal,

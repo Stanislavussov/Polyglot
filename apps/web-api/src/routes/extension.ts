@@ -4,6 +4,9 @@ import {
   arrangeLookupSections,
   DETAIL_SECTIONS,
   defaultFeatureAccess,
+  extensionAccess,
+  FEATURE_KEYS,
+  isUnlimitedRole,
   LOOKUP_SECTION_MODES,
   LOOKUP_SECTIONS,
   logEvent,
@@ -130,18 +133,39 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
       lang,
       signSpeechToken(secret, user.id, { lang, text: resolvePronounceableText(card, lang, order) }),
     ]);
-    return { access: await audioAccess(services, user), tokens: Object.fromEntries(tokens) as Record<string, string> };
+    return {
+      access: await audioAccess(services, user, "extension"),
+      tokens: Object.fromEntries(tokens) as Record<string, string>,
+    };
   }
 
-  const featureAccess = services.featureAccess ?? defaultFeatureAccess;
+  const featureAccess = extensionAccess(services.featureAccess ?? defaultFeatureAccess);
   const cardSections = async (userId: number) =>
     arrangeLookupSections(await services.lookupSectionsRepository.get(userId));
 
+  /** The ending of a personal opening is announced only to someone who used it, so its lookups are counted. */
+  async function countOpenedUse(user: User): Promise<void> {
+    if (isUnlimitedRole(user.audienceGroup)) return;
+    const features = await featureAccess.listFeatures(user);
+    if (features.has(FEATURE_KEYS.extension)) countFeatureUse(services, user, FEATURE_KEYS.extension);
+  }
+
   /** The card's layout for the settings page, with the sections this plan does not include. */
   async function sectionSettings(user: User) {
-    const features = await featureAccess.listFeatures(user);
+    const [features, sections] = await Promise.all([featureAccess.listFeatures(user), cardSections(user.id)]);
     const locked = Object.entries(SECTION_FEATURES).flatMap(([id, feature]) => (features.has(feature) ? [] : [id]));
-    return { sections: await cardSections(user.id), locked };
+    return { sections, locked };
+  }
+
+  /** The sections of a looked-up word. One the plan lacks names the feature to buy, so the card can say so unasked. */
+  async function shownSections(user: User) {
+    const [features, sections] = await Promise.all([featureAccess.listFeatures(user), cardSections(user.id)]);
+    return sections
+      .filter(({ mode }) => mode !== "off")
+      .map((section) => {
+        const feature = SECTION_FEATURES[section.id];
+        return feature && !features.has(feature) ? { ...section, locked: feature } : section;
+      });
   }
 
   // ── The website's side: a signed-in learner connects a browser and can cut it off ──
@@ -247,16 +271,18 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
             languageCache: services.languageCache,
             quickTranslations: services.quickTranslationRepository,
             ai: services.ai,
+            grants: services.promoRepository,
           },
         ),
-        cardSections(request.learner.id),
+        shownSections(request.learner),
       ]);
       if (outcome.status !== "done") return refuse(reply, outcome);
       const { status: _status, ...body } = outcome;
+      const [audio] = await Promise.all([wordAudio(request.learner, outcome), countOpenedUse(request.learner)]);
       return {
         ...body,
-        audio: await wordAudio(request.learner, outcome),
-        sections: sections.filter(({ mode }) => mode !== "off"),
+        audio,
+        sections,
       };
     });
   });
@@ -289,6 +315,7 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
           translationRequests: services.translationRequestRepository,
           users: services.userRepository,
           featureAccess,
+          grants: services.promoRepository,
           quickDetails: services.quickDetailRepository,
           encyclopedia: services.encyclopedia,
           ai: services.ai,

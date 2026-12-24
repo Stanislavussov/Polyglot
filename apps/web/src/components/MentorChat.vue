@@ -26,11 +26,11 @@
         :submit-label="t('web.explore.send')"
         :max-length="MAX_MENTOR_QUESTION"
         :busy="chat.busy.value"
-        @submit="ask"
+        @submit="press(ask)"
       >
         <template #tools="{ voiceBusy }"><slot name="tools" :busy="chat.busy.value || voiceBusy" /></template>
         <template #notice>
-          <MentorNotice :locked-hint="chat.lockedHint.value" :limit="chat.limit.value" :error-text="chat.errorText.value" />
+          <MentorNotice :limit="chat.limit.value" :error-text="chat.errorText.value" />
         </template>
       </ComposerCard>
     </div>
@@ -44,8 +44,10 @@
 </template>
 
 <script setup lang="ts">
+import type { PaidFeatureId } from "@polyglot/core/paid-features";
 import { computed, nextTick, ref } from "vue";
 import { t } from "../lib/i18n";
+import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../lib/paid-features";
 import { MAX_MENTOR_QUESTION, useMentorChat } from "../lib/use-mentor-chat";
 import ComposerCard from "./ComposerCard.vue";
 import MentorNewTopic from "./MentorNewTopic.vue";
@@ -53,10 +55,14 @@ import MentorNotice from "./MentorNotice.vue";
 import MentorTopics from "./MentorTopics.vue";
 import MentorTurns from "./MentorTurns.vue";
 
-withDefaults(defineProps<{ id: string; toolbar?: boolean; boxLast?: boolean }>(), { toolbar: true, boxLast: false });
+const props = withDefaults(defineProps<PaidFeatureProps & { id: string; toolbar?: boolean; boxLast?: boolean }>(), { toolbar: true, boxLast: false });
 const question = defineModel<string>("question", { default: "" });
 
-const chat = useMentorChat();
+const emit = defineEmits<PaidFeatureEmits>();
+
+const onLocked = (id: PaidFeatureId) => emit("locked", id);
+const { press } = usePaidFeature("mentor", () => props.access, onLocked);
+const chat = useMentorChat(onLocked);
 const box = ref<HTMLElement | null>(null);
 const composer = ref<InstanceType<typeof ComposerCard> | null>(null);
 const el = computed(() => composer.value?.el ?? null);

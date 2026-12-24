@@ -28,7 +28,7 @@
           <MonsterFigure class="h-24 shrink-0" :monster="ownMonster" :face="result.won ? 'happy' : 'smile'" />
           <div class="min-w-0 space-y-1">
             <h2 ref="doneTitle" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t(result.won ? "web.run.won" : "web.run.over") }}</h2>
-            <p class="text-base font-semibold">{{ record ? t("web.run.record") : t("web.run.best", { count: saved.best[saved.level] ?? 0 }) }}</p>
+            <p v-if="saved.best[saved.level]" class="text-base font-semibold">{{ record ? t("web.run.record") : t("web.run.best", { count: saved.best[saved.level] ?? 0 }) }}</p>
           </div>
         </div>
         <p class="text-base text-ink-muted">{{ t("web.run.result", { right: result.right, total: result.gates, streak: result.best, coins: result.coins }) }}</p>
