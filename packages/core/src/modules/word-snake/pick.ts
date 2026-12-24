@@ -1,7 +1,8 @@
 import type { UserLearningLanguage } from "../../ports/user.repository.js";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
+import type { PlayedGameWord } from "../../ports/word-review.repository.js";
 import type { StarterWord } from "../starter-words/starter-words.js";
-import { nativeClues } from "./clues.js";
+import { MAX_CLUE_LETTERS, nativeClues } from "./clues.js";
 import { isPlayable, type SnakeItem, snakeDifficulty, snakeItemKind } from "./items.js";
 
 export const SNAKE_ITEMS_PER_GAME = 10;
@@ -13,8 +14,15 @@ export interface SnakeCandidates {
   ahead: readonly SrsDueVocabularyCard[];
   /** Clues are always in it: a word with no meaning in it at hand is not dealt. */
   nativeLang?: string;
-  /** Entries already played this visit: they come last, so "play again" brings new words first. */
+  /**
+   * What was played on earlier days, on any device, the longest ago first. New words come before it, ready-made ones
+   * included, then it comes back in this order. A due word is dealt all the same: its schedule asked for it.
+   */
+  played?: readonly PlayedGameWord[];
+  /** Entries played today, due or not: they come after everything else. */
   seen?: readonly number[];
+  /** The same for ready-made words. */
+  seenStarters?: readonly string[];
   /** The learner's choice; ignored unless they study it. Without one, the language with the most words is played. */
   language?: string;
   /** Ready-made words for a language, not in the dictionary: they fill the places the learner's own words leave. */
@@ -32,6 +40,29 @@ export interface SnakePick {
   languageCode: string;
   level: string;
   items: SnakeItem[];
+}
+
+const fitsSnake = (item: SnakeItem, level: string): boolean =>
+  isPlayable(item, snakeDifficulty(level)) && Array.from(item.clue).length <= MAX_CLUE_LETTERS;
+
+const NEVER = -1;
+
+/** When a word was played last, as its place in the line of all played ones. */
+function turnsPlayed(
+  { due, played = [], seen = [], seenStarters = [] }: SnakeCandidates,
+  languageCode: string,
+): (item: SnakeItem) => number {
+  const dueEntries = new Set(due.map((card) => card.entryId));
+  const line: (number | string)[] = [
+    ...played.flatMap(({ entryId, starterId, lang }): (number | string)[] => {
+      if (entryId !== null) return dueEntries.has(entryId) ? [] : [entryId];
+      return starterId !== null && lang === languageCode ? [starterId] : [];
+    }),
+    ...seen,
+    ...seenStarters,
+  ];
+  const turns = new Map(line.map((id, turn) => [id, turn]));
+  return ({ entryId, starterId }) => turns.get(entryId ?? starterId ?? "") ?? NEVER;
 }
 
 interface Candidate {
@@ -67,13 +98,14 @@ function candidateOf(
 
 /**
  * One game in one language: the studied language with the most words that fit the learner's
- * level, due words first, one item per dictionary entry, then ready-made words up to a full game.
+ * level, due words first, one item per dictionary entry, then ready-made words up to a full game. Played words wait
+ * until the new ones run out.
  * Null when nothing fits.
  */
 export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_GAME): SnakePick | null {
   const levelOf = new Map(source.levels.map((l) => [l.languageCode, l.proficiencyLevel]));
   const chosen = source.learningLangs.filter((code) => code === source.language);
-  const fits = source.fits ?? ((item, level) => isPlayable(item, snakeDifficulty(level)));
+  const fits = source.fits ?? fitsSnake;
   const learning = new Set(chosen.length > 0 ? chosen : source.learningLangs);
   const cards = [...source.due, ...source.ahead];
   const native = source.nativeLang
@@ -93,35 +125,39 @@ export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_
   if (!languageCode) return null;
   const level = levelOf.get(languageCode) ?? DEFAULT_LEVEL;
 
-  const played = new Set<number | null>(source.seen);
+  const keyOf = (item: SnakeItem): string => item.answer.trim().toLowerCase();
+  const own = playable.filter((c) => c.languageCode === languageCode).map((c) => c.item);
+  const ownAnswers = new Set(own.map(keyOf));
+  const readyMade = (source.startersFor?.(languageCode, level) ?? [])
+    .map(
+      (word): SnakeItem => ({
+        entryId: null,
+        starterId: word.id,
+        answer: word.text,
+        clue: word.translation,
+        kind: snakeItemKind(word.text, languageCode),
+        ...(source.nativeLang ? { clueLang: source.nativeLang } : {}),
+      }),
+    )
+    // A saved word is dealt as the learner's own, never as a new one.
+    .filter((item) => !ownAnswers.has(keyOf(item)) && fits(item, level));
+
+  const turnOf = turnsPlayed(source, languageCode);
+  const candidates = [...own, ...readyMade].map((item) => ({ item, turn: turnOf(item) }));
+  const isNew = ({ turn }: { turn: number }) => turn === NEVER;
   const ordered = [
-    ...playable.filter((c) => !played.has(c.item.entryId)),
-    ...playable.filter((c) => played.has(c.item.entryId)),
-  ];
-  const usedEntries = new Set<number | null>();
+    ...candidates.filter(isNew),
+    ...candidates.filter((c) => !isNew(c)).sort((a, b) => a.turn - b.turn),
+  ].map(({ item }) => item);
+
+  const usedEntries = new Set<number>();
   const usedAnswers = new Set<string>();
   const items: SnakeItem[] = [];
-  for (const { item, languageCode: code } of ordered) {
+  for (const item of ordered) {
     if (items.length >= count) break;
-    const key = item.answer.trim().toLowerCase();
-    if (code !== languageCode || usedEntries.has(item.entryId) || usedAnswers.has(key)) continue;
-    usedEntries.add(item.entryId);
-    usedAnswers.add(key);
-    items.push(item);
-  }
-  for (const word of source.startersFor?.(languageCode, level) ?? []) {
-    if (items.length >= count) break;
-    const kind = snakeItemKind(word.text, languageCode);
-    const key = word.text.toLowerCase();
-    const item: SnakeItem = {
-      entryId: null,
-      starterId: word.id,
-      answer: word.text,
-      clue: word.translation,
-      kind,
-      ...(source.nativeLang ? { clueLang: source.nativeLang } : {}),
-    };
-    if (usedAnswers.has(key) || !fits(item, level)) continue;
+    const key = keyOf(item);
+    if (usedAnswers.has(key) || (item.entryId !== null && usedEntries.has(item.entryId))) continue;
+    if (item.entryId !== null) usedEntries.add(item.entryId);
     usedAnswers.add(key);
     items.push(item);
   }

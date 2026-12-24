@@ -1,5 +1,5 @@
-import type { AnswerDetails, AnsweredWord, WordReviewRepository } from "@polyglot/core";
-import { and, eq } from "drizzle-orm";
+import type { AnswerDetails, AnsweredWord, PlayedGameWord, WordReviewRepository } from "@polyglot/core";
+import { and, desc, eq, inArray, max } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { wordReviewLog } from "../schema.js";
 
@@ -27,6 +27,18 @@ export const wordReviewRepository: WordReviewRepository = {
     details: AnswerDetails = {},
   ): Promise<void> {
     await insert(userId, word, sessionType, details);
+  },
+
+  async findPlayedWords(userId: number, sessionTypes: readonly string[], limit: number): Promise<PlayedGameWord[]> {
+    const { entryId, starterId, lang, reviewedAt, sessionType } = wordReviewLog;
+    const latest = await getDb()
+      .select({ entryId, starterId, lang })
+      .from(wordReviewLog)
+      .where(and(eq(wordReviewLog.userId, userId), inArray(sessionType, [...sessionTypes])))
+      .groupBy(entryId, starterId, lang)
+      .orderBy(desc(max(reviewedAt)))
+      .limit(limit);
+    return latest.reverse();
   },
 
   async hasAnswer(userId: number, answerId: string): Promise<boolean> {

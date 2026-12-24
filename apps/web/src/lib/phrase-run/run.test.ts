@@ -8,6 +8,7 @@ import { LIVES, Run, type RunEvent, type RunOptions, type Thing, type ThingKind,
  * - Whoever knows the words and dodges in time always reaches the end, at every level, calm or not.
  * - A wrong word costs a life, is listed at the end and comes back once; three right in a row give a life back.
  * - One press clears a barrier, and one reaches the roof of a train standing next in the lane; two still do. No early or late press inside the window fails.
+ * - Phrases of earlier runs come back only when the new ones have run out, the longest ago first.
  * - Obstacles of the first run cost nothing.
  * - Words show only after the obstacles: nobody reads and dodges at once.
  * - From the moment the words show, there are at least 4.5 s to choose, 6.5 s in a calm run: the same at every stretch, for the second word of a phrase and after a mistake.
@@ -96,6 +97,18 @@ function rowAhead(kind: ThingKind, length = 0, calm = false, step = 0) {
   );
   return { ...tracked, at };
 }
+
+describe("the phrases of a run", () => {
+  it("are new while there are any, then those met the longest ago", () => {
+    const idsOf = (met: readonly string[], seed: number) =>
+      new Run(of("B1"), { met, random: dice(seed) }).phrases.map(({ id }) => id);
+    const first = idsOf([], 7);
+    const second = idsOf(first, 7);
+    expect(second.filter((id) => first.includes(id))).toEqual([]);
+    expect(first.length + second.length).toBe(of("B1").length);
+    expect(idsOf([...first, ...second], 99).sort()).toEqual([...first].sort());
+  });
+});
 
 describe("the whole run", () => {
   it.each(RUN_LEVELS)("is always finished by whoever knows the words and dodges in time: %s", (level) => {

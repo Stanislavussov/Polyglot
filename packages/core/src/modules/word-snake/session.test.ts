@@ -83,6 +83,20 @@ describe("a game of Snake", () => {
     expect(session.chain).toEqual([]);
   });
 
+  it("lets the learner feel the game first: three boards with no diagonals and no wrong tiles, then real ones", () => {
+    const items = [1, 2, 3, 4].map((entryId) => ({ ...ITEMS[0], entryId }) as (typeof ITEMS)[number]);
+    let game = createSnakeSession({ items, seed: "warm-up", languageCode: "en", level: "B1" });
+    const tileCounts: number[] = [];
+    while (game.board) {
+      const { cells, path, size } = game.board;
+      tileCounts.push(cells.filter((t) => t.type === "tile").length);
+      const straight = path.slice(1).every((cell, i) => [1, size].includes(Math.abs(cell - (path[i] as number))));
+      if (tileCounts.length <= 3) expect(straight).toBe(true);
+      game = run(game, drag(game)).session;
+    }
+    expect(tileCounts).toEqual([1, 1, 1, 3]);
+  });
+
   it("solves an item tapped cell by cell, without dragging", () => {
     const game = newGame();
     const taps = board(game).path.map((cell) => ({ type: "tap" as const, cell }));
