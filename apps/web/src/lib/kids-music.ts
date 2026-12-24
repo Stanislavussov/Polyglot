@@ -1,5 +1,5 @@
 import { ref } from "vue";
-import { KIDS_TUNE_SECONDS, KIDS_TUNES, type KidsTune } from "./kids-content.ts";
+import { KIDS_TUNE_SECONDS, KIDS_TUNES, type KidsTune, kidsSoundUrl } from "./kids-content.ts";
 
 export interface KidsMusic {
   /** Call inside a tap: a browser gives sound to a page only after one. */
@@ -56,7 +56,7 @@ export function createKidsMusic(): KidsMusic {
   };
   const level = (): number => (quiet ? BEHIND_VOICE : LOUD);
   const fetchTune = async (audio: AudioContext, tune: KidsTune): Promise<AudioBuffer> => {
-    const response = await fetch(`/kids/music/${tune}.mp3`);
+    const response = await fetch(kidsSoundUrl(`music/${tune}`));
     if (!response.ok) throw new Error(`No kids tune: ${tune}`);
     return audio.decodeAudioData(await response.arrayBuffer());
   };

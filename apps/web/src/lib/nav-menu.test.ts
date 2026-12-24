@@ -4,16 +4,16 @@ import { isInMenuItem, menuGroups } from "./nav-menu";
 const pages = (progress: boolean) => menuGroups(progress).map((group) => group.items.map((item) => item.page));
 
 describe("the side menu", () => {
-  it("holds study, then friends and progress, then the account", () => {
+  it("holds study, then what is the learner's own, then the account", () => {
     expect(pages(true)).toEqual([
       ["translate", "dictionary", "review", "learn"],
-      ["friends", "progress"],
+      ["monster", "friends", "progress"],
       ["settings", "plan"],
     ]);
   });
 
   it("leaves progress out while the feature is off", () => {
-    expect(pages(false)[1]).toEqual(["friends"]);
+    expect(pages(false)[1]).toEqual(["monster", "friends"]);
   });
 
   it("gives every item its own icon", () => {

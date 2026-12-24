@@ -318,11 +318,14 @@ Desktop shows neither the panel nor the tabs. Every tab and menu item has its ow
 
 ## Side menu (`NavList`, `lib/nav-menu.ts`)
 
-One menu for the desktop sidebar and the phone drawer, in three groups parted by a hairline: study (Translate, Dictionary,
-Review, Learning), then Friends and Progress, and at the foot the account (Settings, Plan). The dock's four pages are in the
-drawer too: new learners looked for them there (owner, 2026-12-24). The arrow beside Learning opens the list of modes from
-`lib/learn-modes.ts` in place; the name opens the Learn page. The avatar's menu keeps only the monster, the extension and
-signing out: nothing stands in both.
+One menu for the desktop sidebar and the phone drawer, in three groups with a heading each: every day (Translate, Dictionary,
+Review, Learning), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). Whatever a learner may want to
+find has a line here: the monster and the friends behind the avatar went unnoticed (owner, 2026-12-24). The dock's four
+pages are in the drawer too: new learners looked for them there. The arrow beside Learning opens the list of modes from
+`lib/learn-modes.ts` in place, closed at first so the groups under it stay in sight; the name opens the Learn page.
+
+The button at the foot (`UserMenu`) says "More options" and keeps only the rare things: the extension, installing the app,
+a promo code, feedback, signing out. Nothing stands in both.
 
 News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
@@ -412,7 +415,8 @@ Two voices: Eve says the English the child copies, slowed down (`scripts/kids-au
 the child's own language, praise included (`lib/kids-lines.ts`, recorded by `scripts/kids-lines.py`), always the same few
 lines. For 4–6 it says what to do before every new question. Its language is the parent's own until the parent picks one.
 The lessons are one list, `lib/kids-content.ts`. After adding to it, record the new clips with
-`scripts/kids-audio.ts` and listen to them; a test fails while a clip or a picture is missing.
+`scripts/kids-audio.ts` and listen to them; a test fails while a clip or a picture is missing. Recorded something anew under
+the same name? Raise `KIDS_SOUND_VERSION`, or the saved copy plays once more.
 Nothing about the child leaves the device: no account, no requests, progress in `localStorage` only.
 
 ## Sign-in buttons (`SignInButtons`)

@@ -1,21 +1,24 @@
 """Records what the monster says in the child's own language (src/lib/kids-lines.ts) into public/kids/audio/<lang>.
 
-Runs on this computer with open models, so it needs no key: Supertonic 3 (MIT) for every language it knows, Piper's
-"issai" voice (CC-BY-4.0, https://github.com/IS2AI/Kazakh_TTS) for Kazakh. Only missing clips are made: delete a file to
-record it again. Each take is read back by Whisper, and the closest of a few is kept; its score is printed.
+A calm human voice: Fish Audio S3 Pro (through OpenRouter) copies it from `kids-voice/<lang>.mp3`. Those samples were made by
+the model itself, so they are nobody's own voice; the owner picked the Russian one, and the others were taken close to it
+in pitch. One sample for all languages gave Czech and Kazakh a Russian accent. A sample says the language's first four
+lines (`SAMPLE`): after changing one of those, keep its old words for the sample. Only missing clips are made: delete a file to record it again. Each take is read back by Whisper on this computer, and the closest of a few is kept; its score is printed.
+All languages together cost a few cents.
 
-  pip install sherpa-onnx piper-tts soundfile        # and ffmpeg
-  # unpack into one folder, from github.com/k2-fsa/sherpa-onnx/releases (tts-models, asr-models):
-  #   sherpa-onnx-supertonic-3-tts-int8-2026-05-11, vits-piper-kk_KZ-issai-high, sherpa-onnx-whisper-medium
-  python apps/web/scripts/kids-lines.py <folder> [lang ...]
+  pip install sherpa-onnx soundfile        # and ffmpeg
+  # unpack into a folder, from github.com/k2-fsa/sherpa-onnx/releases (asr-models): sherpa-onnx-whisper-medium
+  op run --env-file=.env -- python apps/web/scripts/kids-lines.py <folder> [lang ...]
 """
 
+import base64
 import difflib
-import io
 import json
+import os
 import re
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 import sherpa_onnx
@@ -24,16 +27,14 @@ import soundfile
 WEB = Path(__file__).resolve().parent.parent
 OUT = WEB / "public/kids/audio"
 MODELS = Path(sys.argv[1])
+KEY = os.environ["OPENROUTER_API_KEY"]
+MODEL = "fish-audio/s3-pro"
 TAKES = 5
-GOOD = 0.9
-SPEAKER = 3
-KAZAKH_SPEAKER = 0
-# A grown-up's voice sped up and slowed back down: higher and smaller, like a little monster, at the same pace.
-HIGHER = 1.32
-# Its reader speaks fast, and the more it is raised the less clear it gets.
-KAZAKH_HIGHER = 1.2
-KAZAKH_SLOWER = 1.3
-EVEN = "loudnorm=I=-19:TP=-1.5"
+GOOD = 0.95
+SAMPLE = ("lets-play", "meet", "find", "build")
+# A little slower than it speaks, for a child of four, and softer than the English words (-19 in kids-audio.ts): those are
+# what is to be learned. The pitch is left alone: raised, it sounded like a shouting robot.
+TONE = "atempo=0.92,loudnorm=I=-21:TP=-3"
 
 
 def lines() -> dict[str, dict[str, str]]:
@@ -41,39 +42,21 @@ def lines() -> dict[str, dict[str, str]]:
     return json.loads(subprocess.check_output(["node", "-e", show], text=True))
 
 
-def supertonic():
-    folder = MODELS / "sherpa-onnx-supertonic-3-tts-int8-2026-05-11"
-    parts = ("duration_predictor", "text_encoder", "vector_estimator", "vocoder")
-    model = sherpa_onnx.OfflineTtsSupertonicModelConfig(
-        **{part: str(folder / f"{part}.int8.onnx") for part in parts},
-        tts_json=str(folder / "tts.json"),
-        unicode_indexer=str(folder / "unicode_indexer.bin"),
-        voice_style=str(folder / "voice.bin"),
-    )
-    tts = sherpa_onnx.OfflineTts(
-        sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(supertonic=model, num_threads=2))
-    )
-
-    def speak(text: str, lang: str):
-        how = sherpa_onnx.GenerationConfig()
-        how.sid, how.num_steps, how.extra = SPEAKER, 16, {"lang": lang}
-        sound = tts.generate(text, how)
-        return sound.samples, sound.sample_rate
-
-    return speak
-
-
-def kazakh():
-    import numpy
-    from piper import PiperVoice, SynthesisConfig
-
-    voice = PiperVoice.load(MODELS / "vits-piper-kk_KZ-issai-high/kk_KZ-issai-high.onnx")
-
-    def speak(text: str, _lang: str):
-        chunks = list(voice.synthesize(text, SynthesisConfig(speaker_id=KAZAKH_SPEAKER, length_scale=KAZAKH_SLOWER)))
-        return numpy.concatenate([chunk.audio_float_array for chunk in chunks]), chunks[0].sample_rate
-
-    return speak
+def speak(text: str, lang: str, sample: str) -> bytes:
+    voice = base64.b64encode((WEB / f"scripts/kids-voice/{lang}.mp3").read_bytes()).decode()
+    body = {
+        "model": MODEL,
+        "input": text,
+        "response_format": "mp3",
+        "input_references": [
+            {"type": "input_audio", "input_audio": {"data": f"data:audio/mpeg;base64,{voice}"}},
+            {"type": "text", "text": sample},
+        ],
+    }
+    headers = {"Authorization": f"Bearer {KEY}", "Content-Type": "application/json"}
+    request = urllib.request.Request("https://openrouter.ai/api/v1/audio/speech", json.dumps(body).encode(), headers)
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return response.read()
 
 
 def listener(lang: str):
@@ -98,12 +81,9 @@ def listener(lang: str):
     return hear
 
 
-def write(samples, rate: int, higher: float, file: Path) -> None:
-    raw = io.BytesIO()
-    soundfile.write(raw, samples, rate, format="WAV")
-    tone = f"asetrate={round(rate * higher)},aresample={rate},atempo={1 / higher:.4f},{EVEN}"
-    encode = ["-af", tone, "-ar", "24000", "-ac", "1", "-b:a", "48k", str(file)]
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "pipe:0", *encode], input=raw.getvalue(), check=True)
+def write(sound: bytes, file: Path) -> None:
+    encode = ["-map_metadata", "-1", "-af", TONE, "-ar", "24000", "-ac", "1", "-b:a", "48k", str(file)]
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "pipe:0", *encode], input=sound, check=True)
 
 
 def plain(text: str) -> str:
@@ -117,14 +97,14 @@ def main() -> None:
         if not todo:
             continue
         (OUT / lang).mkdir(parents=True, exist_ok=True)
-        speak, higher = (kazakh(), KAZAKH_HIGHER) if lang == "kk" else (supertonic(), HIGHER)
         hear = listener(lang)
+        sample = " ".join(wanted[lang][name] for name in SAMPLE)
         for name, text in todo.items():
             file, take = OUT / lang / f"{name}.mp3", OUT / lang / f".{name}.take.mp3"
             best = -1.0
             heard = ""
             for _ in range(TAKES):
-                write(*speak(text, lang), higher, take)
+                write(speak(text, lang, sample), take)
                 said = hear(take)
                 score = difflib.SequenceMatcher(None, plain(text), plain(said)).ratio()
                 if score > best:

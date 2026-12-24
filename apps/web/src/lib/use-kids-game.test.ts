@@ -35,6 +35,7 @@ import type { KidsVoice } from "./kids-voice";
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
 const { useKidsGame } = await import("./use-kids-game");
 const { loadKids, loadKidsVoiceLang, saveKids, saveKidsVoiceLang } = await import("./kids-store");
+const { KIDS_PRAISE } = await import("./kids-lines");
 const { setMusic } = await import("./kids-music");
 
 const CLIP_MS = 500;
@@ -485,7 +486,7 @@ describe("useKidsGame", () => {
     expect(count("meet")).toBe(3);
     expect(count("find", "show")).toBe(game.steps.value.filter(({ type }) => type === "find").length);
     expect(count("show")).toBeGreaterThan(0);
-    expect(count("well-done", "great", "super", "right")).toBe(game.cheers.value);
+    expect(count(...KIDS_PRAISE)).toBe(game.cheers.value);
   });
 
   it("explains each kind of step to a reader once, in the child's own language", async () => {

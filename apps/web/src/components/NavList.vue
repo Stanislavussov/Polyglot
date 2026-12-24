@@ -1,11 +1,9 @@
 <template>
-  <!-- As tall as its place, so the account group rests at the foot; with less room (Learning open, a phone on its side) it all scrolls. -->
-  <nav class="flex min-h-full flex-col px-3 py-4" aria-label="Polyglot Monster">
-    <ul
-      v-for="group in groups"
-      :key="group.key"
-      :class="['flex flex-col gap-1', group.key === 'people' && 'my-3 border-t border-line pt-3', group.key === 'account' && 'mt-auto border-t border-line pt-3']"
-    >
+  <nav :class="['flex flex-col px-3 pb-4', collapsed ? 'pt-4' : 'pt-1']" aria-label="Polyglot Monster">
+    <section v-for="(group, index) in groups" :key="group.key" :aria-labelledby="`${menuId}-${group.key}`">
+      <!-- Folded there is no room for words: a line parts the groups, and the heading stays for screen readers. -->
+      <h2 :id="`${menuId}-${group.key}`" :class="collapsed ? 'sr-only' : 'px-3 pb-1 pt-3 text-sm font-semibold text-sidebar-muted'">{{ t(group.label) }}</h2>
+      <ul :class="['flex flex-col md:gap-1 md:[@media(max-height:800px)]:gap-0', collapsed && index > 0 && 'mt-3 border-t border-line pt-3']">
       <li v-for="item in group.items" :key="item.page">
         <div class="relative">
           <SidebarTip :text="t(item.label)" :collapsed="collapsed">
@@ -14,7 +12,9 @@
               :aria-label="nameOf(item)"
               :aria-current="isInMenuItem(item.page, page) ? 'page' : undefined"
               :class="[
-                'flex min-h-12 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors',
+                'flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors md:min-h-12',
+                // A phone and a laptop's window are low: the last group must not end up under the fold.
+                'md:[@media(max-height:800px)]:min-h-10',
                 isInMenuItem(item.page, page) ? HUE_SOFT[item.hue] : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg',
                 item.page === 'learn' && !collapsed && 'pr-12',
               ]"
@@ -25,6 +25,7 @@
                 <NewsBadge v-if="collapsed && newsOf(item.page)" class="-top-2" />
               </span>
               <span :class="['sb-label min-w-0 truncate', isInMenuItem(item.page, page) && 'text-sidebar-fg']">{{ t(item.label) }}</span>
+              <span v-if="item.page === 'plan'" class="sb-label ml-auto shrink-0 font-medium">{{ plan }}</span>
               <span
                 v-if="newsOf(item.page)"
                 class="sb-label ml-auto grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-primary-fg"
@@ -38,7 +39,7 @@
           <button
             v-if="item.page === 'learn' && !collapsed"
             type="button"
-            class="absolute right-0.5 top-0.5 grid size-11 place-items-center rounded-full text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg"
+            class="absolute right-0.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg"
             :aria-label="t('web.learn.title')"
             :aria-expanded="learnOpen"
             :aria-controls="modesId"
@@ -66,7 +67,8 @@
           </li>
         </ul>
       </li>
-    </ul>
+      </ul>
+    </section>
   </nav>
 </template>
 
@@ -88,13 +90,18 @@ import PaidBadge from "./PaidBadge.vue";
 import SidebarTip from "./SidebarTip.vue";
 
 defineProps<{ page: PageName; collapsed?: boolean }>();
-const emit = defineEmits<{ navigate: [page: PageName]; plans: [] }>();
+const emit = defineEmits<{ navigate: [page: PageName]; close: [] }>();
 
 const groups = computed(() => menuGroups(me.value?.features.progress !== false));
 const features = useLearnFeatures();
 const modes = computed(() => learnModes(features.value).flatMap((group) => group.modes));
 const learnOpen = ref(false);
 const modesId = useId();
+const menuId = useId();
+const plan = computed(() => {
+  const value = me.value?.plan ?? "free";
+  return value.charAt(0).toUpperCase() + value.slice(1);
+});
 
 const newsOf = (page: PageName): number => (page === "friends" ? friendNews.value : 0);
 
@@ -116,7 +123,7 @@ function onMode(event: MouseEvent, mode: LearnMode): void {
   const locked = needsPlan(mode.feature);
   if (!locked) return emit("navigate", mode.page);
   // The drawer closes first, or the plans would open behind it.
-  emit("plans");
+  emit("close");
   showPlansFor(locked);
 }
 </script>

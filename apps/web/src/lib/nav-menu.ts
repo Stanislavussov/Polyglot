@@ -1,4 +1,4 @@
-import { BookOpen, Gem, GraduationCap, Languages, Settings, Sparkles, TrendingUp, Users } from "lucide-vue-next";
+import { BookOpen, Gem, GraduationCap, Languages, Settings, Smile, Sparkles, TrendingUp, Users } from "lucide-vue-next";
 import type { Component } from "vue";
 import type { Hue } from "./hues";
 import { isLearnPage } from "./learn-modes";
@@ -14,13 +14,18 @@ interface MenuItem {
 }
 
 interface MenuGroup {
-  key: "study" | "people" | "account";
+  key: "study" | "you" | "account";
+  /** Message key of the heading. */
+  label: string;
   items: readonly MenuItem[];
 }
 
+// Everything a learner may want to find has a line of its own here: what waited behind the avatar went unnoticed (owner,
+// 2026-12-24). The button at the foot keeps only the rare things.
 const GROUPS: readonly MenuGroup[] = [
   {
     key: "study",
+    label: "web.nav.group.study",
     items: [
       { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
       { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
@@ -29,14 +34,17 @@ const GROUPS: readonly MenuGroup[] = [
     ],
   },
   {
-    key: "people",
+    key: "you",
+    label: "web.nav.group.you",
     items: [
+      { page: "monster", href: "/monster/", label: "web.monster.title", icon: Smile, hue: "violet" },
       { page: "friends", href: "/friends/", label: "web.friends.title", icon: Users, hue: "green" },
       { page: "progress", href: "/progress/", label: "web.nav.progress", icon: TrendingUp, hue: "red" },
     ],
   },
   {
     key: "account",
+    label: "web.nav.group.account",
     items: [
       { page: "settings", href: "/settings/", label: "web.nav.settings", icon: Settings, hue: "blue" },
       { page: "plan", href: "/plan/", label: "web.nav.plan", icon: Gem, hue: "yellow" },

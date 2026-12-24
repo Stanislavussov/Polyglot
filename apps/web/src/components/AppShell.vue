@@ -24,7 +24,7 @@
         </SidebarTip>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"><NavList :page="page" :collapsed="collapsed" @navigate="navigate" /></div>
-      <UserMenu :active="page === 'monster' || page === 'extension'" :collapsed="collapsed" @navigate="navigate" />
+      <UserMenu :active="page === 'extension' || page === 'promo'" :collapsed="collapsed" @navigate="navigate" />
       <div
         class="group absolute inset-y-0 -right-1.5 z-20 w-3 cursor-col-resize"
         role="separator"
@@ -62,7 +62,7 @@
           :aria-describedby="undefined"
         >
           <!-- The header behind already shows the name: the drawer keeps it for screen readers only. -->
-          <div class="flex h-14 items-center justify-end px-3">
+          <div class="flex h-12 items-center justify-end px-3">
             <DialogTitle class="sr-only">Polyglot Monster</DialogTitle>
             <DialogClose
               class="grid size-11 place-items-center rounded-full hover:bg-sidebar-hover"
@@ -72,8 +72,8 @@
             </DialogClose>
           </div>
           <!-- The dock's pages too: new learners looked for them here (owner, 2026-12-24). -->
-          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" @plans="drawerOpen = false" /></div>
-          <UserMenu :active="page === 'monster' || page === 'extension'" @navigate="navigate" />
+          <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" @navigate="navigate" @close="drawerOpen = false" /></div>
+          <UserMenu :active="page === 'extension' || page === 'promo'" @navigate="navigate" @close="drawerOpen = false" />
         </DialogContent>
       </DialogPortal>
     </DialogRoot>
