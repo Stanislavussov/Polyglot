@@ -14,6 +14,11 @@
       "types": "./dist/modules/practice/modes.d.ts",
       "import": "./dist/modules/practice/modes.js"
     },
+    "./word-explain": {
+      "source": "./src/modules/word-explain/types.ts",
+      "types": "./dist/modules/word-explain/types.d.ts",
+      "import": "./dist/modules/word-explain/types.js"
+    },
     "./word-feed": {
       "source": "./src/modules/word-feed/session.ts",
       "types": "./dist/modules/word-feed/session.d.ts",

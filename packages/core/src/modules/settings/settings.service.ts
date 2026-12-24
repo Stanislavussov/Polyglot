@@ -14,6 +14,7 @@ import type {
   TranslationPresetConfig,
   TtsConfig,
   VideoVocabularyConfig,
+  WordExplainConfig,
 } from "../../ports/settings.port.js";
 import type { SubscriptionPlan } from "../../ports/user.repository.js";
 import type { MotivationConfig } from "../momentum/momentum.types.js";
@@ -462,6 +463,14 @@ export class SettingsService implements SettingsPort {
     if (cached) return cached;
     const config = await this.port.getPhotoWordsConfig();
     this.setCache("photoWords", config);
+    return config;
+  }
+
+  async getWordExplainConfig(): Promise<WordExplainConfig> {
+    const cached = this.getCached<WordExplainConfig>("wordExplain");
+    if (cached) return cached;
+    const config = await this.port.getWordExplainConfig();
+    this.setCache("wordExplain", config);
     return config;
   }
 

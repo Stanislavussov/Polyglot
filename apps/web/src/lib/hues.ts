@@ -18,6 +18,7 @@ const SECTION: Partial<Record<PageName, Hue>> = {
   articles: "violet",
   snake: "violet",
   feed: "violet",
+  explain: "violet",
   kids: "violet",
   progress: "red",
 };

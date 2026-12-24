@@ -38,6 +38,8 @@ export const AI_CALL_WEIGHTS = {
   quickLookup: 0,
   // Words from a photo: an allowance of its own, as above.
   photoWords: 0,
+  // A description in "Explain it to the monster": an allowance of its own, as above.
+  wordExplain: 0,
 } as const;
 
 export type AiCallType = keyof typeof AI_CALL_WEIGHTS;

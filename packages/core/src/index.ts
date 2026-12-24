@@ -157,6 +157,7 @@ export type {
   TranslationPresetConfig,
   TtsConfig,
   VideoVocabularyConfig,
+  WordExplainConfig,
 } from "./ports/settings.port.js";
 export type {
   DictionaryInvitation,
@@ -563,6 +564,7 @@ export {
   orderTranslations,
 } from "./modules/vocabulary/translation-order.js";
 export { type LangResolver, toTranslateOutput, toVocabularyInput } from "./modules/vocabulary/vocabulary-mapper.js";
+export * from "./modules/word-explain/index.js";
 export * from "./modules/word-feed/index.js";
 export { dailyWordRows } from "./modules/word-of-day/daily-words.js";
 export { findWordOfDay, saveWordOfDay, type WordOfDay, wordOfDay } from "./modules/word-of-day/word-of-day.js";

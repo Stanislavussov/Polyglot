@@ -11,7 +11,7 @@ export interface GameWordRef {
 
 /** Keeping, removing and putting back the words met in a game, the same in every game. */
 export function useGameWords(
-  game: "snake" | "feed",
+  game: "snake" | "feed" | "explain",
   onSaved: (starterId: string, lang: string, entryId: number) => void,
   remember: () => void,
 ) {

@@ -9,6 +9,7 @@ import {
   MonitorPlay,
   Newspaper,
   Presentation,
+  Speech,
   SpellCheck2,
   WandSparkles,
   Worm,
@@ -24,8 +25,6 @@ export interface LearnMode {
   hue: Hue;
   /** Scallops of the icon's shape: a different outline per mode, so tiles differ by more than colour. */
   lobes: number;
-  /** A large tile on top of the phone's Learn sheet. */
-  featured?: true;
   /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin. */
   needs?: keyof LearnFeatures;
   /** Sold with a plan: without it the entry stays, wears the gem and opens the plans. Videos have none here: Free can try one. */
@@ -46,14 +45,15 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
   {
     key: "play",
     modes: [
-      { page: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8, featured: true },
+      { page: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8 },
       { page: "feed", href: "/learn/feed/", icon: Candy, hue: "blue", lobes: 10 },
+      { page: "explain", href: "/learn/explain/", icon: Speech, hue: "yellow", lobes: 7 },
     ],
   },
   {
     key: "discover",
     modes: [
-      { page: "pick", href: "/learn/pick/", icon: WandSparkles, hue: "violet", lobes: 12, featured: true },
+      { page: "pick", href: "/learn/pick/", icon: WandSparkles, hue: "violet", lobes: 12 },
       { page: "expressions", href: "/learn/expressions/", icon: MessageSquareQuote, hue: "yellow", lobes: 6 },
       { page: "videos", href: "/learn/videos/", icon: MonitorPlay, hue: "red", lobes: 8 },
       { page: "articles", href: "/learn/articles/", icon: Newspaper, hue: "blue", lobes: 4 },
@@ -85,18 +85,9 @@ export function isLearnPage(page: string): boolean {
   return LEARN_PAGES.has(page);
 }
 
-export function learnModes(
-  features: LearnFeatures,
-  options: { withoutFeatured?: boolean } = {},
-): readonly LearnModeGroup[] {
+export function learnModes(features: LearnFeatures): readonly LearnModeGroup[] {
   return LEARN_MODE_GROUPS.map((group) => ({
     key: group.key,
-    modes: group.modes.filter(
-      (mode) => (!mode.needs || features[mode.needs]) && !(options.withoutFeatured && mode.featured),
-    ),
+    modes: group.modes.filter((mode) => !mode.needs || features[mode.needs]),
   })).filter((group) => group.modes.length > 0);
-}
-
-export function featuredModes(groups: readonly LearnModeGroup[]): readonly LearnMode[] {
-  return groups.flatMap((group) => group.modes.filter((mode) => mode.featured));
 }

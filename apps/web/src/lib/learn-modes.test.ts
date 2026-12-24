@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { featuredModes, LEARN_MODE_GROUPS, learnModes } from "./learn-modes";
+import { LEARN_MODE_GROUPS, learnModes } from "./learn-modes";
 
 const NONE = { talk: false, liveTalk: false };
 const TESTER = { talk: true, liveTalk: false };
@@ -41,22 +41,11 @@ describe("kids mode", () => {
   });
 });
 
-describe("the Learn sheet", () => {
-  it("puts the game and word pick on top", () => {
-    expect(pages(featuredModes(learnModes(NONE)))).toEqual(["snake", "pick"]);
-  });
-
-  it("never repeats a featured mode in the list below, nor leaves a heading with nothing under it", () => {
-    const rest = learnModes(NONE, { withoutFeatured: true });
-    expect(pages(rest.flatMap((group) => group.modes))).toEqual([
-      "feed",
-      "expressions",
-      "videos",
-      "articles",
-      "grammar",
-      "mentor",
-      "kids",
-    ]);
-    expect(rest.map((group) => group.key)).toEqual(["play", "discover", "practice", "kids"]);
+describe("games", () => {
+  it("are one group of their own, ahead of the rest", () => {
+    const [first, ...rest] = learnModes(NONE);
+    expect(first?.key).toBe("play");
+    expect(pages(first?.modes ?? [])).toEqual(["snake", "feed", "explain"]);
+    expect(rest.map((group) => group.key)).toEqual(["discover", "practice", "kids"]);
   });
 });
