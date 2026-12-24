@@ -87,7 +87,15 @@
       <Transition name="collapse">
         <div v-if="stripNews" class="collapse-box">
           <div>
-            <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
+            <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" href="/progress/" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
+            <TopStrip
+              v-else-if="stripNews === 'reward'"
+              :text="t('web.rewards.new', { name: rewardNames(newRewards) })"
+              href="/progress/"
+              :hide-label="t('web.push.noticeClose')"
+              @open="navigate('progress')"
+              @hide="markRewardsSeen"
+            />
             <InstallBanner v-else @install="acceptInstallOffer" @later="answerInstallOffer('later')" />
           </div>
         </div>
@@ -140,7 +148,8 @@ import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { followFriendNews, friendNews } from "../lib/friend-news";
-import { loadMe } from "../lib/me-store";
+import { loadMe, me } from "../lib/me-store";
+import { markRewardsSeen, rewardNames } from "../lib/rewards";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { navigationStep } from "../lib/navigation";
@@ -466,7 +475,10 @@ const installOffer = computed(
     shouldOfferGuide({ kind: guideKind.value, onboarding: onboarding.value, offer: guideOffer, now: Date.now() }),
 );
 
-const stripNews = computed(() => topStripNews({ page: page.value, gift: gift.value, installOffer: installOffer.value }));
+const newRewards = computed(() => me.value?.newRewards ?? []);
+const stripNews = computed(() =>
+  topStripNews({ page: page.value, gift: gift.value, rewards: newRewards.value.length > 0, installOffer: installOffer.value }),
+);
 
 // The browser's own install window needs this very tap, so a browser that has one skips the guide.
 async function acceptInstallOffer(): Promise<void> {

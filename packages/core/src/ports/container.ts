@@ -23,6 +23,7 @@ import type { PromoRepository } from "./promo.repository.js";
 import type { QuickTranslationRepository } from "./quick-translation.repository.js";
 import type { ReportedIssueRepository } from "./reported-issue.repository.js";
 import type { RequestTimingRepository } from "./request-timing.repository.js";
+import type { RewardRepository } from "./reward.repository.js";
 import type { SettingsPort } from "./settings.port.js";
 import type { SharedDictionaryRepository } from "./shared-dictionary.repository.js";
 import type { SubscriptionRepository } from "./subscription.repository.js";
@@ -52,6 +53,8 @@ export interface ServiceContainer {
   vocabularyDictionaryRepository: VocabularyDictionaryRepository;
   /** Dictionaries learners keep together with friends. */
   sharedDictionaryRepository: SharedDictionaryRepository;
+  /** What learners earned for adding words to shared dictionaries day after day. */
+  rewardRepository: RewardRepository;
   /** Short translations kept for everyone: the extension's, and those of words that friends share. */
   quickTranslationRepository: QuickTranslationRepository;
   translationTemplateRepository: TranslationTemplateRepository;

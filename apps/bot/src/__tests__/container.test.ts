@@ -22,6 +22,7 @@ vi.mock("@polyglot/adapter-db", () => ({
     findByUser: vi.fn().mockResolvedValue([]),
     create: vi.fn().mockResolvedValue({ id: 1 }),
   },
+  rewardRepository: {},
   sharedDictionaryRepository: {},
   quickTranslationRepository: {},
   vocabularyDictionaryRepository: {

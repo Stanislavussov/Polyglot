@@ -126,6 +126,10 @@ one group silently excludes the rest (the login page once spoke only to bot user
 - **Lifecycle:** brand-new (not onboarded, empty dictionary), returning, long-absent.
 - **Plan:** free, trial, paid, subscription expiring or expired, limit reached today.
 - **Channel:** bot only, web only (signed up with Google), both linked; Telegram blocked or slow.
+- **Age and taste:** teenagers and grown men as much as anyone. Kindergarten is not welcome: pictures, names and
+  rewards are restrained and well made (a cut-stone wolf in a steel frame), never cute food, cartoon mascots with props,
+  meadows or baby talk (owner, 2026-12-24). Check: would a grown man show it to a friend without embarrassment? Only the
+  learner's own monster and the section made for children are exempt.
 - **Context:** every interface language we ship, phone and desktop, light and dark, slow network.
 - **Access:** admin and tester (sees unreleased things), deactivated account.
 

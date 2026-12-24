@@ -253,12 +253,13 @@ module.exports = {
     },
     {
       name: "core-shared-dictionaries-allowlist",
-      comment: "shared-dictionaries invites friends, hands words out as shared-words does and keeps them through vocabulary",
+      comment:
+        "shared-dictionaries invites friends, hands words out as shared-words does, keeps them through vocabulary, and counts days in a row on the learner's calendar (momentum)",
       severity: "error",
       from: { path: "^packages/core/src/modules/shared-dictionaries/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(shared-dictionaries|friends|shared-words|vocabulary)/",
+        pathNot: "^packages/core/src/modules/(shared-dictionaries|friends|shared-words|vocabulary|momentum)/",
       },
     },
     {
@@ -276,6 +277,13 @@ module.exports = {
       comment: "The monster page uses the real rules through @polyglot/core/learner-profile (rules.ts): no imports.",
       severity: "error",
       from: { path: "^packages/core/src/modules/learner-profile/rules\\.ts$" },
+      to: { path: ".+" },
+    },
+    {
+      name: "reward-list-browser-safe",
+      comment: "The rewards on the Progress page come from @polyglot/core/rewards (reward-list.ts): no imports.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/shared-dictionaries/reward-list\\.ts$" },
       to: { path: ".+" },
     },
     {
