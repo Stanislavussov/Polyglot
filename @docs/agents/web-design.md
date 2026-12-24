@@ -209,7 +209,8 @@ only for the English string is broken.
   is `VideoCard` everywhere (`VideoThumb` preview with the length, title, channel, one meta line, actions flush right), a channel's round picture
   is `ChannelAvatar` (its first letter until there is one), a phrase found in a video or an article is
   `PhraseCard`, the bar and "Step 2 of 3" of any
-  walk-through is `StepProgress` (the onboarding, the install guide). A new
+  walk-through is `StepProgress` (the onboarding, the install guide), a choice of one is `AppSelect`, of several in a field `AppChecks`, a tick row in a
+  floating panel `MenuCheck`. A new
   shared component that others should reach for gets a line in this file.
 
 ## Word card kit (`apps/web/src/components/word/`)
@@ -376,7 +377,7 @@ The box empties on sending; the save button stands by the word. Voice and typing
 tokens. The monster there is the learner's own drawing, cut out flat: the owner turned down a rounded one (2026-12-24). Cities on
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a train is next in the lane (owner, 2026-12-24); the first run teaches each
-movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
+movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). Before a run the learner ticks what to practise in one field (`AppChecks`; owner, 2026-12-24), each topic with an example under its name. The mode shows only to those who learn English, the one language it has phrases in.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## The monster
