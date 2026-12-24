@@ -67,6 +67,7 @@ export const PAGES = {
   feed: "/learn/feed/",
   explain: "/learn/explain/",
   run: "/learn/run/",
+  slope: "/learn/slope/",
   kids: "/learn/kids/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
@@ -483,6 +484,39 @@ async function runWalk(page, shot) {
   return { problems, checks: await page.evaluate(pageChecks), contrast: await page.evaluate(contrastChecks) };
 }
 
+/**
+ * Rides down the slope: a new pair, a question, its answer, the pause. A whole ride takes two minutes, so only a phone and
+ * a computer ride to the end; its page is an ordinary card. The dark theme takes the skateboarder.
+ */
+async function slopeWalk(page, shot, { theme, view }) {
+  const problems = [];
+  const check = async (state) => {
+    for (const problem of await page.evaluate(runStageChecks)) problems.push(`${state}: ${problem}`);
+    await shot(state, false);
+  };
+  if (theme === "dark") await page.locator(".choice").nth(1).click();
+  const open = page.locator(".stage [role=group] .word:not([inert] *)").first();
+  await page.locator("section .btn-primary").first().click();
+  await open.waitFor({ timeout: 30_000 });
+  await page.waitForTimeout(400);
+  await check("new");
+  // The first question without its answer comes after two new pairs at the latest.
+  await page.locator(".stage .gap").waitFor({ timeout: 60_000 });
+  // The gates come into sight only a moment before they are reached.
+  await page.waitForTimeout(4500);
+  await check("ask");
+  await page.locator(".stage .text-danger, .stage .question .text-hue-green").first().waitFor({ timeout: 30_000 });
+  await check("answer");
+  await page.keyboard.press("KeyP");
+  await page.locator(".stage .btn-primary").waitFor();
+  await check("paused");
+  if (["390x844", "1440x900"].includes(view)) await page.locator(".stage .btn-primary").click();
+  else await page.locator(".stage .btn-secondary").click();
+  await page.locator(".stage").waitFor({ state: "detached", timeout: 400_000 });
+  await shot("done", false);
+  return { problems, checks: await page.evaluate(pageChecks), contrast: await page.evaluate(contrastChecks) };
+}
+
 /** "Send to a friend" from a word: whom to pick, then the link for someone new, then the same with no friends at all. */
 async function shareWalk(page, shot) {
   const states = {};
@@ -769,6 +803,10 @@ async function audit() {
           entry.run = await runWalk(page, shot);
           entry.contrast.push(...entry.run.contrast);
         }
+        if (name === "slope") {
+          entry.slope = await slopeWalk(page, shot, { theme, view });
+          entry.contrast.push(...entry.slope.contrast);
+        }
         const walks = {
           share: shareWalk,
           locked: lockedWalk,
@@ -813,7 +851,7 @@ async function audit() {
 function summarize(report) {
   const problems = [];
   for (const entry of report) {
-    const checks = [entry, entry.card, entry.open, entry.run?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
+    const checks = [entry, entry.card, entry.open, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));
@@ -829,6 +867,7 @@ function summarize(report) {
     for (const problem of entry.stage ?? []) problems.push(`${entry.tag}: kids mode, ${problem}`);
     for (const problem of entry.feed ?? []) problems.push(`${entry.tag}: feed the monster, ${problem}`);
     for (const problem of entry.run?.problems ?? []) problems.push(`${entry.tag}: run by the phrase, ${problem}`);
+    for (const problem of entry.slope?.problems ?? []) problems.push(`${entry.tag}: the slope, ${problem}`);
     if (entry.modeBoxTops) {
       const [, mentor, grammar] = entry.modeBoxTops;
       if (mentor !== grammar) problems.push(`${entry.tag}: the text box moves between modes ${entry.modeBoxTops.join(" → ")}`);

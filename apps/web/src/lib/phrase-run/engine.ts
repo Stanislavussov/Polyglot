@@ -5,7 +5,7 @@ import { phraseGaps, type RunPhrase } from "./phrases";
 import { type PassedGate, ROOF, Run, type RunEvent, type Thing } from "./run";
 import { bend, LANE } from "./scenery/kit";
 import { World } from "./scenery/world";
-import type { RunSound } from "./sound";
+import { HOST_LINES, type RunSound } from "./sound";
 
 /**
  * Plays a run in a canvas. The only module of the website that needs three.js: import it when a run begins, never at the
@@ -121,7 +121,7 @@ export class RunEngine {
     this.trainTips = trainTips;
     world.start = start;
     world.scene.add(hero.root, hero.shadow);
-    options.sound.prepare(this.run.phrases.map(({ id }) => id));
+    options.sound.prepare([...HOST_LINES, ...this.run.phrases.map(({ id }) => id)]);
     options.sound.say("start");
     const fit = (): void => {
       const { clientWidth, clientHeight } = canvas;

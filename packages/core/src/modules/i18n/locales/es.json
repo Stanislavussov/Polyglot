@@ -1692,5 +1692,21 @@
   "web.run.record": "¡Nuevo récord!",
   "web.run.best": "Mejor carrera, palabras: {count}",
   "web.run.missed": "Frases para recordar",
-  "web.run.again": "Correr otra vez"
+  "web.run.again": "Correr otra vez",
+  "web.learn.hub.slope.title": "Descenso de palabras",
+  "web.slope.title": "Descenso de palabras",
+  "web.learn.hub.slope.desc": "Baja por la pendiente y aprende phrasal verbs y colocaciones.",
+  "web.slope.intro": "Ves un significado. Pasa por la puerta con la palabra que falta.",
+  "web.slope.controls": "Mueve el dedo hacia donde quieras ir o toca una palabra. En el ordenador, usa las flechas o las teclas 1, 2 y 3.",
+  "web.slope.who": "¿Quién baja?",
+  "web.slope.phrasal": "Esquiador",
+  "web.slope.phrasal.about": "Phrasal verbs",
+  "web.slope.collocation": "Skater",
+  "web.slope.collocation.about": "Colocaciones: palabras que van juntas",
+  "web.slope.new": "¡Nuevo! Recuérdalo, volverá a salir",
+  "web.slope.start": "Bajar",
+  "web.slope.again": "Bajar otra vez",
+  "web.slope.done": "¡Has llegado abajo!",
+  "web.slope.result": "Bien a la primera: {right} de {total}. Mejor racha: {streak}.",
+  "web.slope.failed": "El juego no se ha abierto. Comprueba la conexión e inténtalo de nuevo."
 }

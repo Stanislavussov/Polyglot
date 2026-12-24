@@ -15,6 +15,7 @@
  * (7:1 or better); the scene is a day in light and a night in dark, both
  * greyed on purpose: what is played with stands out, never the hills behind it.
  * monster-* paint a learner's own monster (lib/monster-art.ts): the same in both themes, since it is their picture.
+ * slope-* paint the way down (lib/slope/painter.ts): snow or a street, in the evening when the theme is dark.
  * kids-* are the colours kids mode teaches: plain enough that each has one name, the same in both themes.
  * provider-* are the sign-in buttons, after Google's branding guidelines
  * (developers.google.com/identity/branding-guidelines); brand-* are the providers' own logo colours.
@@ -114,6 +115,15 @@
   --color-kids-pink: #ff7eb6;
   --color-kids-purple: #8e44d6;
   --color-kids-glass: #ffffff;
+  --color-slope-snow: #f3f8fc;
+  --color-slope-ridge: #d9e6f0;
+  --color-slope-track: #b9cddd;
+  --color-slope-road: #8e979e;
+  --color-slope-stripe: #f1f4f7;
+  --color-slope-verge: #a9cf9a;
+  --color-slope-pine: #2f7d5b;
+  --color-slope-bark: #7a4e34;
+  --color-slope-post: #26384d;
   --color-provider: #ffffff;
   --color-provider-line: #747775;
   --color-provider-fg: #1f1f1f;
@@ -206,6 +216,15 @@
   --color-kids-pink: #ff7eb6;
   --color-kids-purple: #8e44d6;
   --color-kids-glass: #ffffff;
+  --color-slope-snow: #4a5a70;
+  --color-slope-ridge: #3d4b5f;
+  --color-slope-track: #33404f;
+  --color-slope-road: #3a4148;
+  --color-slope-stripe: #a3abb3;
+  --color-slope-verge: #33503a;
+  --color-slope-pine: #1f5a45;
+  --color-slope-bark: #4f3525;
+  --color-slope-post: #10243a;
   --color-provider: #131314;
   --color-provider-line: #8e918f;
   --color-provider-fg: #e3e3e3;
@@ -297,6 +316,15 @@
   --color-kids-pink: #ff7eb6;
   --color-kids-purple: #8e44d6;
   --color-kids-glass: #ffffff;
+  --color-slope-snow: #4a5a70;
+  --color-slope-ridge: #3d4b5f;
+  --color-slope-track: #33404f;
+  --color-slope-road: #3a4148;
+  --color-slope-stripe: #a3abb3;
+  --color-slope-verge: #33503a;
+  --color-slope-pine: #1f5a45;
+  --color-slope-bark: #4f3525;
+  --color-slope-post: #10243a;
   --color-provider: #131314;
   --color-provider-line: #8e918f;
   --color-provider-fg: #e3e3e3;

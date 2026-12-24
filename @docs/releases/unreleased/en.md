@@ -273,3 +273,4 @@
 - A word's etymology now opens for words in your own language too, not only for the ones you are learning.
 - While your mentor is thinking, you now see a small, calm sign right where the answer will appear.
 - The site’s menu is easier to read: “My monster”, “Friends”, settings and your plan are now in plain sight, sorted into groups, and the arrow beside Learning opens every game and mode. When a friend sends you something new, the menu shows a mark.
+- New game “Word slope”: ride down on skis to learn English phrasal verbs, or on a skateboard to learn words that go together, like “make a mistake”. It works without sound too.

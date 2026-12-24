@@ -141,7 +141,7 @@ Every new or changed screen works on all of them; "it fits on my phone" is not a
   BROWSER=webkit VIEWS=all PAGES=<page> pnpm --filter @polyglot/web visual
   ```
 
-  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`), "Feed the monster" (`feedWalk`) and "Run by the phrase" (`runWalk`) have.
+  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`), "Feed the monster" (`feedWalk`) "Run by the phrase" (`runWalk`) and "Word slope" (`slopeWalk`) have.
   WebKit on a computer is close to an iPhone, not equal: sound, the keyboard and the notch need a real device, and
   the reply says so when none was used.
 
@@ -334,7 +334,7 @@ News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictiona
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
 `architecture.md` → Friends.
 
-## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`)
+## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`, `SlopeView`, `SlopeStage`)
 
 Games live in the Learn hub's "Play" group. They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
@@ -368,6 +368,12 @@ tokens. The monster there is the learner's own drawing, cut out flat: the owner 
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a train is next in the lane (owner, 2026-12-24); the first run teaches each
 movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
+"Word slope" is seen from above and ridden freely, so that it never reads as a second run (owner, 2026-12-24). It trains only words that
+stick together: phrasal verbs with the skier, who chooses the particle, and collocations with the skateboarder, who chooses the
+partner word. A new pair is first shown with its answer and asked for later in the same ride. Everything is written, so it plays
+in full without sound (owner, 2026-12-24). No lives: a wrong word costs speed and comes back. The time to choose never shrinks.
+A new pair needs two wrong words that do not fit its meaning at all, not merely sound worse.
+A game drawn in a stage takes its frame from `.game-stage`, `.game-plate`, `GameStatus`, `GamePaused` and `useGamePause`.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## The monster

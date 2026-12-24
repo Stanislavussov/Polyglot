@@ -1692,5 +1692,21 @@
   "web.run.record": "Nouveau record !",
   "web.run.best": "Meilleure course, mots : {count}",
   "web.run.missed": "Phrases à retenir",
-  "web.run.again": "Recourir"
+  "web.run.again": "Recourir",
+  "web.learn.hub.slope.title": "Descente des mots",
+  "web.slope.title": "Descente des mots",
+  "web.learn.hub.slope.desc": "Dévalez la pente et apprenez des verbes à particule et des collocations.",
+  "web.slope.intro": "Vous voyez un sens. Passez la porte avec le mot qui manque.",
+  "web.slope.controls": "Glissez le doigt là où vous voulez aller ou touchez un mot. Sur ordinateur : les flèches ou les touches 1, 2 et 3.",
+  "web.slope.who": "Qui descend ?",
+  "web.slope.phrasal": "Skieur",
+  "web.slope.phrasal.about": "Verbes à particule",
+  "web.slope.collocation": "Skateur",
+  "web.slope.collocation.about": "Collocations : les mots qui vont ensemble",
+  "web.slope.new": "Nouveau ! Retenez-le, il reviendra",
+  "web.slope.start": "C'est parti",
+  "web.slope.again": "Encore une descente",
+  "web.slope.done": "Vous êtes en bas !",
+  "web.slope.result": "Juste du premier coup : {right} sur {total}. Meilleure série : {streak}.",
+  "web.slope.failed": "Le jeu ne s'est pas ouvert. Vérifiez votre connexion et réessayez."
 }

@@ -1692,5 +1692,21 @@
   "web.run.record": "Nowy rekord!",
   "web.run.best": "Najlepszy bieg, słów: {count}",
   "web.run.missed": "Zdania do zapamiętania",
-  "web.run.again": "Biegnij jeszcze raz"
+  "web.run.again": "Biegnij jeszcze raz",
+  "web.learn.hub.slope.title": "Zjazd ze słowami",
+  "web.slope.title": "Zjazd ze słowami",
+  "web.learn.hub.slope.desc": "Zjeżdżaj ze stoku i ucz się czasowników frazowych i kolokacji.",
+  "web.slope.intro": "Widzisz znaczenie. Przejedź przez bramkę ze słowem, którego brakuje.",
+  "web.slope.controls": "Przesuwaj palec tam, gdzie chcesz jechać, albo dotknij słowa. Na komputerze użyj strzałek lub klawiszy 1, 2 i 3.",
+  "web.slope.who": "Kto pojedzie?",
+  "web.slope.phrasal": "Narciarz",
+  "web.slope.phrasal.about": "Czasowniki frazowe",
+  "web.slope.collocation": "Deskorolkarz",
+  "web.slope.collocation.about": "Kolokacje: słowa, które chodzą w parze",
+  "web.slope.new": "Nowe! Zapamiętaj, jeszcze wróci",
+  "web.slope.start": "Jedziemy",
+  "web.slope.again": "Jeszcze raz",
+  "web.slope.done": "Jesteś na dole!",
+  "web.slope.result": "Dobrze za pierwszym razem: {right} z {total}. Najlepsza seria: {streak}.",
+  "web.slope.failed": "Gra się nie otworzyła. Sprawdź połączenie i spróbuj ponownie."
 }

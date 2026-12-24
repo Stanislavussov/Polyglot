@@ -1692,5 +1692,21 @@
   "web.run.record": "Nový rekord!",
   "web.run.best": "Nejlepší běh, slov: {count}",
   "web.run.missed": "Fráze k zapamatování",
-  "web.run.again": "Běžet znovu"
+  "web.run.again": "Běžet znovu",
+  "web.learn.hub.slope.title": "Slovní sjezd",
+  "web.slope.title": "Slovní sjezd",
+  "web.learn.hub.slope.desc": "Jeďte ze svahu a učte se frázová slovesa a kolokace.",
+  "web.slope.intro": "Vidíte význam. Projeďte brankou se slovem, které chybí.",
+  "web.slope.controls": "Veďte prst tam, kam chcete jet, nebo klepněte na slovo. Na počítači použijte šipky nebo klávesy 1, 2 a 3.",
+  "web.slope.who": "Kdo pojede?",
+  "web.slope.phrasal": "Lyžař",
+  "web.slope.phrasal.about": "Frázová slovesa",
+  "web.slope.collocation": "Skateboardista",
+  "web.slope.collocation.about": "Kolokace: slova, která patří k sobě",
+  "web.slope.new": "Nové! Zapamatujte si ho, ještě se vrátí",
+  "web.slope.start": "Jedeme",
+  "web.slope.again": "Ještě jednou",
+  "web.slope.done": "Jste dole!",
+  "web.slope.result": "Správně napoprvé: {right} z {total}. Nejlepší série: {streak}.",
+  "web.slope.failed": "Hra se neotevřela. Zkontrolujte připojení a zkuste to znovu."
 }

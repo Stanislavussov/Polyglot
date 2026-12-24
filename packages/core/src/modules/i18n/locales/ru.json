@@ -1692,5 +1692,21 @@
   "web.run.record": "Новый рекорд!",
   "web.run.best": "Лучший забег, слов: {count}",
   "web.run.missed": "Эти фразы стоит запомнить",
-  "web.run.again": "Ещё забег"
+  "web.run.again": "Ещё забег",
+  "web.learn.hub.slope.title": "Словесный спуск",
+  "web.slope.title": "Словесный спуск",
+  "web.learn.hub.slope.desc": "Катитесь со склона и учите фразовые глаголы и коллокации.",
+  "web.slope.intro": "Вы видите значение. Проезжайте в ворота со словом, которого не хватает.",
+  "web.slope.controls": "Ведите пальцем туда, куда хотите ехать, или нажмите на слово. На компьютере — стрелки или клавиши 1, 2 и 3.",
+  "web.slope.who": "Кто поедет?",
+  "web.slope.phrasal": "Лыжник",
+  "web.slope.phrasal.about": "Фразовые глаголы",
+  "web.slope.collocation": "Скейтбордист",
+  "web.slope.collocation.about": "Коллокации: слова, которые ходят парой",
+  "web.slope.new": "Новое! Запомните, оно ещё вернётся",
+  "web.slope.start": "Поехали",
+  "web.slope.again": "Ещё спуск",
+  "web.slope.done": "Вы внизу!",
+  "web.slope.result": "Верно с первого раза: {right} из {total}. Лучшая серия: {streak}.",
+  "web.slope.failed": "Игра не открылась. Проверьте связь и попробуйте ещё раз."
 }

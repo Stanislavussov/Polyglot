@@ -1,6 +1,7 @@
 import type { Monster } from "@polyglot/core/learner-profile";
 import * as THREE from "three";
 import { drawMonster, drawMonsterBack, type MonsterFace, monsterColor, monsterEars } from "../monster-art";
+import { monsterPicture, PICTURE_BOX, withColors } from "../monster-picture";
 import type { Run } from "./run";
 import { FLAT, Kit, LANE, SHAPE } from "./scenery/kit";
 
@@ -14,34 +15,13 @@ export type HeroMode = "run" | "won" | "over";
 /** Metres in one full step. The step follows the way covered, not the time, so the feet never slide. */
 const STRIDE = 3.5;
 const UNIT = 0.034;
-/** The part of the drawing that is cut out, larger than its 64-unit box: ears and hair reach outside. */
-const BOX = { x: -6, y: -14, size: 76 };
+const BOX = PICTURE_BOX;
 const HIP = 51;
 const PIXELS = 768;
 const GREETING = Math.PI - 0.3;
 
-/** A picture is a document of its own, which the page's colour tokens do not reach. */
-function withColors(svg: string): string {
-  const styles = getComputedStyle(document.documentElement);
-  return svg.replace(/var\((--[\w-]+)\)/g, (_, name: string) => styles.getPropertyValue(name).trim());
-}
-
 async function picture(monster: Monster, inner: string): Promise<THREE.Texture> {
-  const color = monsterColor(monster);
-  const svg = withColors(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${PIXELS}" height="${PIXELS}" viewBox="${BOX.x} ${BOX.y} ${BOX.size} ${BOX.size}" color="${color}" fill="${color}">${inner}</svg>`,
-  );
-  const image = new Image();
-  await new Promise((resolve, reject) => {
-    image.onload = resolve;
-    image.onerror = reject;
-    image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-  });
-  const canvas = document.createElement("canvas");
-  canvas.width = PIXELS;
-  canvas.height = PIXELS;
-  canvas.getContext("2d")?.drawImage(image, 0, 0, PIXELS, PIXELS);
-  const map = new THREE.CanvasTexture(canvas);
+  const map = new THREE.CanvasTexture(await monsterPicture(monster, inner, PIXELS));
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
   return map;

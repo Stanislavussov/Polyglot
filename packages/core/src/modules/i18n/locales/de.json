@@ -1692,5 +1692,21 @@
   "web.run.record": "Neuer Rekord!",
   "web.run.best": "Bester Lauf, Wörter: {count}",
   "web.run.missed": "Sätze zum Merken",
-  "web.run.again": "Noch ein Lauf"
+  "web.run.again": "Noch ein Lauf",
+  "web.learn.hub.slope.title": "Wörterabfahrt",
+  "web.slope.title": "Wörterabfahrt",
+  "web.learn.hub.slope.desc": "Fahr den Hang hinunter und lerne Phrasal Verbs und Kollokationen.",
+  "web.slope.intro": "Du siehst eine Bedeutung. Fahr durch das Tor mit dem Wort, das fehlt.",
+  "web.slope.controls": "Zieh den Finger dorthin, wohin du fahren willst, oder tippe auf ein Wort. Am Computer: Pfeiltasten oder 1, 2 und 3.",
+  "web.slope.who": "Wer fährt?",
+  "web.slope.phrasal": "Skifahrer",
+  "web.slope.phrasal.about": "Phrasal Verbs",
+  "web.slope.collocation": "Skateboarder",
+  "web.slope.collocation.about": "Kollokationen: Wörter, die zusammengehören",
+  "web.slope.new": "Neu! Merk es dir, es kommt wieder",
+  "web.slope.start": "Losfahren",
+  "web.slope.again": "Noch eine Abfahrt",
+  "web.slope.done": "Du bist unten!",
+  "web.slope.result": "Beim ersten Mal richtig: {right} von {total}. Beste Serie: {streak}.",
+  "web.slope.failed": "Das Spiel wurde nicht geöffnet. Prüfe die Verbindung und versuche es noch einmal."
 }
