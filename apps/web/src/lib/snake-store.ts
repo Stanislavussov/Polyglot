@@ -1,11 +1,6 @@
 import type { SnakeItem, SnakeResult, SnakeSession } from "@polyglot/core/word-snake";
 import type { AudioAccess } from "./types";
 
-export interface PlayedWord {
-  entryId: number;
-  result: SnakeResult;
-}
-
 /** A word the learner finished, kept so they can come back to it after the game is gone. */
 export interface HistoryWord {
   item: SnakeItem;
@@ -17,8 +12,8 @@ export interface HistoryWord {
 export interface SavedSnake {
   day: string;
   game: SnakeSession;
-  /** Results the server has not confirmed yet. */
-  unsent: PlayedWord[];
+  /** Left by a page from before the outbox. */
+  unsent?: { entryId: number; result: string }[];
   /** Words already played today, so another game brings new ones first. */
   seen: number[];
   // Optional: a game saved by an older version of the page has none of these.
@@ -38,11 +33,11 @@ export function today(now: Date = new Date()): string {
   return `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
 }
 
-/** Yesterday's game is not resumed: other words are due today. Its unsent results still are worth sending. */
+/** Yesterday's game is not resumed: other words are due today. */
 export function loadSnake(): SavedSnake | null {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as SavedSnake | null;
-    return saved && Array.isArray(saved.game?.items) && Array.isArray(saved.unsent) ? saved : null;
+    return saved && Array.isArray(saved.game?.items) ? saved : null;
   } catch {
     return null;
   }

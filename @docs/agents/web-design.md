@@ -326,6 +326,7 @@ logo's navy tile. Signed-out pages and the installed app's icon keep the app's o
 
 ## Kids mode (`KidsView`, `KidsStage`)
 
+Free for everyone, with no limit, on every plan (owner, 2026-12-24).
 The parent first picks the age (kept on the device). 4–6 cannot read: hear a word, tap a picture. 7–9 read: the same
 lessons with written words, and letters and words to put in order. From 10 the ordinary modes fit, so the page only
 links to them. The grown-up's page (`KidsView`) is an ordinary page, the child's screen

@@ -10,7 +10,14 @@
  * its race with the process shutting down loses one row, which is the right
  * trade for never being on a user's critical path.
  */
-import { errorFields, logEvent, type ProductEvent } from "@polyglot/core";
+import {
+  errorFields,
+  logEvent,
+  type PracticeMode,
+  type PracticeStep,
+  type ProductEvent,
+  practiceEvent,
+} from "@polyglot/core";
 import type { MiddlewareFn, NextFunction } from "grammy";
 import type { BotContext } from "../types.js";
 
@@ -35,6 +42,11 @@ export function trackProductEvent(ctx: TrackableContext, event: ProductEvent, co
     .catch((err: unknown) => {
       logEvent("product_event.record_failed", { event, context, ...errorFields(err) }, "warn");
     });
+}
+
+/** A step in the funnel of a learning mode. The website reports the same modes without the prefix. */
+export function trackPractice(ctx: TrackableContext, mode: PracticeMode, step: PracticeStep): void {
+  trackProductEvent(ctx, practiceEvent(step), `bot.${mode}`);
 }
 
 /**

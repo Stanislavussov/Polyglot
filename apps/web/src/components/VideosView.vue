@@ -146,6 +146,7 @@ import { ChevronLeft, ChevronRight, Gamepad2, Loader2, Mic, Newspaper } from "lu
 import { type Component, computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
+import { practiceStep } from "../lib/practice-log";
 import { type FoundVideo, learnApi, type VideoCreatorGroupId, type Video, type VideoPhrase, type VideoSuggestion } from "../lib/learn-api";
 import { languageName } from "../lib/settings-store";
 import AppSelect from "./AppSelect.vue";
@@ -271,6 +272,7 @@ async function confirm(): Promise<void> {
   busy.value = true;
   try {
     await learnApi.confirmVideo(video.id);
+    practiceStep("videos", "started");
     pending.value = null;
     url.value = "";
     processing.value = video.id;
@@ -326,6 +328,7 @@ async function openVideo(id: number, page: number): Promise<void> {
   clearNotices();
   try {
     open.value = await learnApi.video(id, page);
+    if (page === 1 && open.value.video.status === "completed") practiceStep("videos", "finished");
   } catch (err) {
     showError(err);
   }
@@ -335,6 +338,7 @@ async function savePhrase(phrase: VideoPhrase): Promise<void> {
   try {
     await learnApi.saveVideoPhrase(phrase.id);
     phrase.saved = true;
+    practiceStep("videos", "saved");
   } catch (err) {
     showError(err);
   }
@@ -346,6 +350,7 @@ async function saveAll(): Promise<void> {
   try {
     await learnApi.saveAllVideoPhrases(current.video.id);
     for (const phrase of current.phrases) phrase.saved = true;
+    practiceStep("videos", "saved");
   } catch (err) {
     showError(err);
   }

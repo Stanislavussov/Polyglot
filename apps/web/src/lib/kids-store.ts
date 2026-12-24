@@ -1,7 +1,7 @@
 import type { KidsLevel } from "./kids-lesson";
 import type { KidsKnowledge } from "./kids-memory";
 
-/** A child's way through the lessons. Kept on this device only: nothing about a child reaches the server. */
+/** A child's way through the lessons. Kept on this device only: the server just counts lessons, with no account and no words. */
 export interface KidsProgress {
   /** Lessons finished; each one gave a sticker. */
   done: number;

@@ -4,6 +4,7 @@ import { haptic } from "./haptics";
 import { t } from "./i18n";
 import { learnApi } from "./learn-api";
 import { forgetThread, loadThreads, type MentorThread, newThread, saveThread } from "./mentor-threads";
+import { practiceStep } from "./practice-log";
 
 export const MAX_MENTOR_QUESTION = 1000;
 // The bot's mentor window; the server trims to it too, this keeps the request small.
@@ -46,6 +47,8 @@ export function useMentorChat() {
     busy.value = true;
     haptic("tap");
     const thread = current.value.turns.length === 0 ? { ...newThread(text), id: current.value.id } : current.value;
+    const first = thread.turns.length === 0;
+    if (first) practiceStep("mentor", "started");
     try {
       const { answer } = await learnApi.mentorChat(text, thread.turns.slice(-MAX_WINDOW));
       const turns = [
@@ -55,6 +58,7 @@ export function useMentorChat() {
       ];
       current.value = { ...thread, turns, updatedAt: Date.now() };
       threads.value = saveThread(threads.value, current.value);
+      if (first) practiceStep("mentor", "finished");
       haptic("success");
       return true;
     } catch (err) {

@@ -81,6 +81,19 @@ async function reviewLog(entryId: number): Promise<string[]> {
   return rows.map((row) => row.session_type);
 }
 
+/** What the analysis of games and modes reads: how each answer went, and how far the learner got. */
+async function practiceOf(userId: number): Promise<{ ratings: string[]; steps: string[] }> {
+  const db = getDb().$client;
+  const ratings = await db<Array<{ rating: string }>>`
+    select rating from word_review_log where user_id = ${userId} order by id
+  `;
+  const steps = await db<Array<{ step: string }>>`
+    select event || ' ' || context as step from product_events
+    where user_id = ${userId} and event like 'practice.%' order by id
+  `;
+  return { ratings: ratings.map((row) => row.rating), steps: steps.map((row) => row.step) };
+}
+
 /** Entry ids of the deck the session holds, in deck order. */
 async function deckEntryIds(chatId: number): Promise<number[]> {
   const session = (await botSessionRepository.get(String(chatId)))?.data as SessionData | undefined;
@@ -222,6 +235,10 @@ describe("Cards on spaced repetition (integration)", () => {
     expect(await srsOf(weak.entryId)).toEqual(scheduled);
     expect(await reviewLog(weak.entryId)).toEqual(["flashcard"]);
     expect(lastScreen(harness.sent).text).toContain(t("cardsDone", "en", { cards: 2, recalled: 1 }));
+    expect(await practiceOf(userId)).toEqual({
+      ratings: ["again", "good"],
+      steps: ["practice.started bot.cards", "practice.finished bot.cards"],
+    });
   });
 
   it("C4: a word saved in two languages appears once in a deck", async () => {

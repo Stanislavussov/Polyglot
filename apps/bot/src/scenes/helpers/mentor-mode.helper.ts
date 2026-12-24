@@ -6,6 +6,7 @@
  * Conversation history lives in `mentor_messages` (DB), windowed to
  * MAX_MENTOR_HISTORY per thread; the session only pins the current thread id.
  */
+
 import {
   type ChatMessage,
   FEATURE_KEYS,
@@ -20,6 +21,7 @@ import {
 import { mentorCounter, mentorDuration } from "../../metrics.js";
 import { markMentorActivity } from "../../modes/mode-policy.js";
 import { recordEffort } from "../../momentum/momentum.wiring.js";
+import { trackPractice } from "../../observability/product-events.js";
 import type { BotContext } from "../../types.js";
 import { buildAiFailover } from "../../utils/ai-model.js";
 import { ensureAiQuota, ensureMentorDailyQuota, recordAiUsage } from "../../utils/ai-quota.js";
@@ -128,6 +130,10 @@ export async function handleMentorText(ctx: BotContext, text: string, opts?: Men
     { role: "user", content: text },
   ];
 
+  // A conversation is counted once, as on the website: by its first question and its first answer.
+  const first = history.length === 0;
+  if (first) trackPractice(ctx, "mentor", "started");
+
   // Show loading indicator
   const loader = await sendLoader(ctx, "mentor", lang, settings?.learningLangs ?? []);
 
@@ -145,6 +151,7 @@ export async function handleMentorText(ctx: BotContext, text: string, opts?: Men
 
     stopTimer();
     mentorCounter.inc({ status: "success" });
+    if (first) trackPractice(ctx, "mentor", "finished");
 
     // Bill the successful call against the shared credit ledger (T16).
     await recordAiUsage(ctx, "mentor", creditCost);

@@ -112,6 +112,7 @@ import { ChevronLeft, ChevronRight, Loader2 } from "lucide-vue-next";
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
+import { practiceStep } from "../lib/practice-log";
 import { type Article, type ArticlePhrase, learnApi } from "../lib/learn-api";
 import { pollLoop } from "../lib/poll-loop";
 import LimitNotice from "./LimitNotice.vue";
@@ -199,6 +200,7 @@ async function confirm(): Promise<void> {
   busy.value = true;
   try {
     await learnApi.confirmArticle(article.id);
+    practiceStep("articles", "started");
     pending.value = null;
     url.value = "";
     processing.value = article.id;
@@ -254,6 +256,7 @@ async function openArticle(id: number, page: number): Promise<void> {
   clearNotices();
   try {
     open.value = await learnApi.article(id, page);
+    if (page === 1 && open.value.article.status === "completed") practiceStep("articles", "finished");
   } catch (err) {
     showError(err);
   }
@@ -263,6 +266,7 @@ async function savePhrase(phrase: ArticlePhrase): Promise<void> {
   try {
     await learnApi.saveArticlePhrase(phrase.id);
     phrase.saved = true;
+    practiceStep("articles", "saved");
   } catch (err) {
     showError(err);
   }
@@ -274,6 +278,7 @@ async function saveAll(): Promise<void> {
   try {
     await learnApi.saveAllArticlePhrases(current.article.id);
     for (const phrase of current.phrases) phrase.saved = true;
+    practiceStep("articles", "saved");
   } catch (err) {
     showError(err);
   }
