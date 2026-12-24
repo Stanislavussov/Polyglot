@@ -288,6 +288,8 @@ jobs:
           echo "RELEASE_ID=${{ github.sha }}" >> .env
           echo "RELEASE_AUDIENCE_GROUPS=admin,tester" >> .env
           echo "MOCK_PAYMENTS=${{ env.DEPLOY_ENV == 'production' && 'off' || 'on' }}" >> .env
+          # Mails feedback reports to support@polyglot.monster; needs no account or key.
+          echo "REPORT_MAIL=${{ env.DEPLOY_ENV == 'production' && 'on' || 'off' }}" >> .env
 
       - name: Copy Compose and Env to VPS
         # Pinned to the commit SHA of v1.0.0 (Fable T30, F8): this third-party

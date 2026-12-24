@@ -7,11 +7,11 @@
  * 2. The card template: save, reset, preview; a translated card drops what it turns off.
  * 3. The plan screen lists the admin-owned catalog and links upgrades to the bot.
  * 4. Release notes stay in the bot's /changes: the web serves none, to a tester neither.
- * 5. A report lands in the same table as the bot's /report-issue.
+ * 5. A report lands in the same table as the bot's /report-issue and is mailed to support.
  */
 import { reportedIssueRepository } from "@polyglot/adapter-db";
-import type { AIPort } from "@polyglot/core";
-import { describe, expect, it } from "vitest";
+import { type AIPort, type MailMessage, withReportMail } from "@polyglot/core";
+import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { deterministicTranslateAi } from "../../bot/src/test-helpers/integration/translate-ai-mock.js";
@@ -248,6 +248,19 @@ describe("web issue report", () => {
     expect(res.status).toBe(204);
     const [issue] = await reportedIssueRepository.findByUser(userId);
     expect(issue).toMatchObject({ type: "bug", description: "The play button is silent" });
+  });
+
+  it("is mailed to support, and a failing mail does not fail the report", async () => {
+    const { web, cookie, userId } = await arrange();
+    const send = vi.fn((_message: MailMessage) => Promise.reject(new Error("provider down")));
+    web.bot.services.reportedIssueRepository = withReportMail(reportedIssueRepository, { send });
+
+    const res = await web.call(cookie, "POST", "/api/report", { type: "bug", description: "The page is blank" });
+
+    expect(res.status).toBe(204);
+    const [issue] = await reportedIssueRepository.findByUser(userId);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]![0].subject).toBe(`[Bug #${issue!.id}] The page is blank`);
   });
 
   it("refuses an empty or over-long report", async () => {

@@ -19,6 +19,7 @@
     "@polyglot/adapter-article": "workspace:*",
     "@polyglot/adapter-auth": "workspace:*",
     "@polyglot/adapter-db": "workspace:*",
+    "@polyglot/adapter-mail": "workspace:*",
     "@polyglot/adapter-payments": "workspace:*",
     "@polyglot/adapter-wikipedia": "workspace:*",
     "@polyglot/adapter-youtube": "workspace:*",

@@ -7,7 +7,7 @@ import { LIVES, Run, type RunEvent, type RunOptions, type Thing, type ThingKind,
  * Spec:
  * - Whoever knows the words and dodges in time always reaches the end, at every level, calm or not.
  * - A wrong word costs a life, is listed at the end and comes back once; three right in a row give a life back.
- * - One press clears a barrier, two reach the roof of a train. No early or late press inside the window fails.
+ * - One press clears a barrier, and one reaches the roof of a train standing next in the lane; two still do. No early or late press inside the window fails.
  * - Obstacles of the first run cost nothing.
  * - Words show only after the obstacles: nobody reads and dodges at once.
  */
@@ -55,7 +55,6 @@ function play(run: Run, answers: () => boolean = () => true): number {
       if (thing?.kind === "j" && away > 0 && away < run.speed * 0.24 && !run.air) run.jump();
       if (thing && thing.length > 0 && away < run.speed * 0.6 && away > -0.4) {
         if (!run.air && run.ground === 0) run.jump();
-        else if (run.air && run.jumps === 1 && run.vy < 3) run.jump();
       }
       if (thing?.kind === "s" && away < run.speed * 0.18 && run.slide === 0) run.duck();
     }
@@ -72,11 +71,12 @@ function play(run: Run, answers: () => boolean = () => true): number {
 }
 
 /** An empty way with one row ahead, at full speed. */
-function rowAhead(kind: ThingKind, length = 0, calm = false) {
+function rowAhead(kind: ThingKind, length = 0, calm = false, step = 0) {
   const tracked = track({ calm });
   const { run } = tracked;
   run.things = [];
   run.gate = null;
+  run.step = step;
   for (let i = 0; i < 400; i += 1) run.tick(TICK);
   const at = run.dist + 30;
   run.things = [0, 1, 2].map(
@@ -188,17 +188,42 @@ describe("the movements", () => {
     expect(good).toHaveLength(Math.round((last - first) * 10) + 1);
   });
 
-  it("two presses reach the roof of a train, one does not", () => {
-    const landed = (presses: number): boolean => {
-      const { run, at, count } = rowAhead("T", TRAIN);
-      while (run.dist < at + 8) {
-        if (at - run.dist < 6 && run.jumps < presses && (run.jumps === 0 || run.vy < 3)) run.jump();
-        run.tick(TICK);
+  /** Presses up once, `early` seconds before the train, and maybe again right after, as a double swipe. */
+  const boards = (early: number, step: number, calm: boolean, twice = false): boolean => {
+    const { run, at, count } = rowAhead("T", TRAIN, calm, step);
+    let presses = 0;
+    while (run.dist < at + TRAIN + 0.5) {
+      const left = (at - run.dist) / run.speed;
+      if ((presses === 0 && left <= early) || (twice && presses === 1 && left <= early - 0.15)) {
+        run.jump();
+        presses += 1;
       }
-      return count("roof") === 1 && run.lives === LIVES;
-    };
-    expect(landed(2)).toBe(true);
-    expect(landed(1)).toBe(false);
+      run.tick(TICK);
+    }
+    return count("roof") === 1 && run.lives === LIVES;
+  };
+
+  it.each([
+    [0, false],
+    [0, true],
+    [1, false],
+    [2, false],
+    [2, true],
+  ])("one press reaches the roof of a train, early or late (stretch %s, calm: %s)", (step, calm) => {
+    for (let early = 0.08; early < 0.89; early += 0.02) {
+      expect(boards(early, step, calm), `${early.toFixed(2)} s before`).toBe(true);
+      expect(boards(early, step, calm, true), `twice, ${early.toFixed(2)} s before`).toBe(true);
+    }
+  });
+
+  it("jumps high only for a train that is next in the same lane", () => {
+    const { run, at, count } = rowAhead("T", TRAIN);
+    const [train] = run.things;
+    run.things = run.things.map((thing) => (thing.lane === 1 ? { ...thing, kind: "j" as const, length: 0 } : thing));
+    if (train) run.things.push({ ...train, lane: 1, at: at + 4 });
+    while (at - run.dist > 3) run.tick(TICK);
+    run.jump();
+    expect([count("jump"), count("leap")]).toEqual([1, 0]);
   });
 
   it("running into a train sideways bounces off and costs nothing", () => {

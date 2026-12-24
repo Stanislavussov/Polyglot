@@ -171,7 +171,7 @@ function onMove(event: PointerEvent): void {
   swiped = true;
   engine?.move(move);
 }
-/** A tap without movement jumps too, so two taps make the long jump. */
+/** A tap without movement jumps too. */
 function onUp(event: PointerEvent): void {
   const from = swipe.value;
   swipe.value = null;

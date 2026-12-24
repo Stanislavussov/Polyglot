@@ -268,3 +268,5 @@
 - New game on the website, in Learning: Explain it to the monster. Describe a word in your own words, by typing or by voice, and the monster guesses it. Then see how a dictionary puts it.
 - All games now live together: open Learning and they are the first group, called Games.
 - Signing in with Google no longer leaves you on a white page: Google opens in the same window and brings you straight back.
+- In “Run by the phrase”, one swipe up now takes you onto the roof of a train. You no longer need to swipe twice.
+- After your plan changes, words you translated earlier open their paid parts, such as word origins. Pressing one used to reload the page and lose the word.
