@@ -1,5 +1,6 @@
 import type { FriendRepository } from "../../ports/friend.repository.js";
 import type { LearnerProfileRepository } from "../../ports/learner-profile.repository.js";
+import type { EarnedReward, RewardRepository } from "../../ports/reward.repository.js";
 import type { CommonDictionary, SharedDictionaryRepository } from "../../ports/shared-dictionary.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { MATURE_INTERVAL_DAYS } from "../srs/word-stage.js";
@@ -11,6 +12,7 @@ export interface FriendCardDeps {
   friendRepository: FriendRepository;
   learnerProfileRepository: Pick<LearnerProfileRepository, "showsProgress">;
   sharedDictionaryRepository: Pick<SharedDictionaryRepository, "inCommon">;
+  rewardRepository: Pick<RewardRepository, "earned">;
   vocabularyRepository: Pick<VocabularyRepository, "countByUser" | "countMatureTranslations">;
   momentumService: { countActiveDays(userId: number, days: number): Promise<number> };
 }
@@ -20,6 +22,8 @@ export interface FriendProgress {
   mature: number;
   /** Out of the last four weeks. */
   activeDays: number;
+  /** What they earned with words in shared dictionaries. */
+  rewards: EarnedReward["reward"][];
 }
 
 export interface FriendCard {
@@ -43,10 +47,11 @@ export async function openFriendCard(
     deps.learnerProfileRepository.showsProgress(friendId),
   ]);
   if (!shown) return { friend, dictionaries, progress: null };
-  const [words, mature, activeDays] = await Promise.all([
+  const [words, mature, activeDays, earned] = await Promise.all([
     deps.vocabularyRepository.countByUser(friendId),
     deps.vocabularyRepository.countMatureTranslations(friendId, MATURE_INTERVAL_DAYS),
     deps.momentumService.countActiveDays(friendId, ACTIVE_DAYS_WINDOW),
+    deps.rewardRepository.earned(friendId),
   ]);
-  return { friend, dictionaries, progress: { words, mature, activeDays } };
+  return { friend, dictionaries, progress: { words, mature, activeDays, rewards: earned.map(({ reward }) => reward) } };
 }

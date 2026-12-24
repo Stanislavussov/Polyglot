@@ -1,3 +1,4 @@
+import { InlineKeyboard } from "grammy";
 /**
  * Dictionary callback handlers — dict:* callbacks for dictionary browsing.
  */
@@ -16,6 +17,7 @@ import {
   languageOrderFromSettings,
   logEvent,
   MAX_DICTIONARY_NAME_LENGTH,
+  type RewardId,
   resolveOutputConfig,
   resolveTemplate,
   syncSharedDictionary,
@@ -311,9 +313,21 @@ export async function handleDictDelete(ctx: BotContext): Promise<void> {
   await ctx.answerCallbackQuery();
 }
 
+async function tellRewards(ctx: BotContext, rewards: readonly RewardId[]): Promise<void> {
+  const lang = await getUserLang(ctx);
+  const name = rewards.map((reward) => t(`web.rewards.item.${reward}`, lang)).join(", ");
+  await ctx.reply(t("rewardEarned", lang, { name }), {
+    ...(ctx.webAppOrigin && {
+      reply_markup: new InlineKeyboard().url(t("rewardOpen", lang), `${ctx.webAppOrigin}/progress/`),
+    }),
+  });
+}
+
 /** Words put into a shared dictionary reach its other members; the learner here does not wait for them. */
 async function shareNewWords(ctx: BotContext, dictionaryId: number): Promise<void> {
   const sync = await syncSharedDictionary(ctx.services, dictionaryId);
+  const rewards = sync?.rewards.get(ctx.user.id) ?? [];
+  if (rewards.length > 0) await tellRewards(ctx, rewards);
   sync?.delivered.catch((error: unknown) => {
     logEvent("shared_dictionary.delivery_failed", { dictionaryId, reason: String(error) }, "warn");
   });
