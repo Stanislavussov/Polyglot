@@ -12,6 +12,8 @@
  * 7. Pairs: two alike stay open, two different ones turn back, and after two misses the right card is pointed out.
  * 8. Every question is heard, a written word too: nobody is asked to read what they were never told. Letters are put in order, a wrong one
  *    costs nothing and after two misses the next one is pointed out. Each level keeps its own way.
+ * 8a. The monster explains in the child's own language: each kind of step once a visit and again to a child who is
+ *    stuck, always apart from the English. The parent's pick wins over the device's language, that over the site's.
  * 9. Leaving silences the monster, and nothing goes on behind the grown-up's page.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,7 +22,7 @@ import type { KidsVoice } from "./kids-voice";
 
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
 const { useKidsGame } = await import("./use-kids-game");
-const { loadKids, saveKids } = await import("./kids-store");
+const { loadKids, loadKidsVoiceLang, saveKids, saveKidsVoiceLang } = await import("./kids-store");
 
 const CLIP_MS = 500;
 const scopes: ReturnType<typeof effectScope>[] = [];
@@ -45,7 +47,7 @@ function visit(over: Partial<KidsVoice> = {}) {
   if (!game) throw new Error("no scope");
   return { game, voice };
 }
-const settle = () => vi.advanceTimersByTimeAsync(CLIP_MS * 3);
+const settle = () => vi.advanceTimersByTimeAsync(CLIP_MS * 7);
 
 async function toQuestion(game: ReturnType<typeof visit>["game"]) {
   while (game.step.value?.type === "meet") {
@@ -126,7 +128,7 @@ describe("useKidsGame", () => {
     void game.tap(other);
     expect(game.wrong.value).toBe(other);
     await settle();
-    expect(said).toEqual([other, "oops", right]);
+    expect(said).toEqual([other, "en/oops", right]);
     expect(game.index.value).toBe(at);
     expect(game.wrong.value).toBeNull();
     // Two pictures in the first question: the one left is pointed out, the other cannot be tapped again.
@@ -179,7 +181,7 @@ describe("useKidsGame", () => {
     const right = game.answer.value;
     said = [];
     await vi.advanceTimersByTimeAsync(120_000);
-    expect(said).toEqual([right, right, right]);
+    expect(said).toEqual([right, "en/find", right, right]);
     expect(game.hint.value).toBe(right);
   });
 
@@ -243,7 +245,7 @@ describe("useKidsGame", () => {
       void game.start();
       let at = -1;
       while (game.phase.value !== "won") {
-        if (game.phase.value === "lesson" && game.index.value !== at && said.at(-1) !== "lets-play") {
+        if (game.phase.value === "lesson" && game.index.value !== at && said.at(-1) !== "en/lets-play") {
           at = game.index.value;
           expect(said.length).toBeGreaterThan(0);
         }
@@ -264,7 +266,7 @@ describe("useKidsGame", () => {
   it("says a new word twice, and again when its picture is tapped", async () => {
     const { game } = await started();
     await settle();
-    expect(said).toEqual(["lets-play", "cat", "cat"]);
+    expect(said).toEqual(["en/lets-play", "en/meet", "cat", "cat"]);
     game.repeat();
     expect(said.at(-1)).toBe("cat");
     expect(game.index.value).toBe(0);
@@ -320,6 +322,28 @@ describe("useKidsGame", () => {
     game.leave();
     expect(loadKids("reader").knowledge[clip]).toEqual({ good: 0, at: 0 });
     expect(loadKids("little").knowledge).toEqual({});
+  });
+
+  it("explains each kind of step once, in the child's own language", async () => {
+    const { game } = visit();
+    game.speak("ru");
+    void game.start();
+    await settle();
+    await finish(game);
+    const lines = said.filter((clip) => clip.includes("/"));
+    expect(lines).toEqual(["ru/lets-play", "ru/meet", "ru/find", "ru/pairs", "ru/you-did-it"]);
+    said = [];
+    void game.start();
+    await settle();
+    expect(said).toEqual(["ru/lets-play", "apple", "apple"]);
+  });
+
+  it("speaks as the parent picked, else as the device, else as the site", () => {
+    expect(loadKidsVoiceLang("uk-UA", "en")).toBe("uk");
+    expect(loadKidsVoiceLang("tr-TR", "ru")).toBe("ru");
+    expect(loadKidsVoiceLang("tr", "ja")).toBe("en");
+    saveKidsVoiceLang("kk");
+    expect(loadKidsVoiceLang("uk-UA", "en")).toBe("kk");
   });
 
   it("falls silent when the grown-up leaves", async () => {

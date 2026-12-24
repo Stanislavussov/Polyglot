@@ -1551,6 +1551,8 @@
   "web.kids.little": "Слушает и нажимает на картинки.",
   "web.kids.reader": "Слушает, читает и собирает слова.",
   "web.kids.older": "Подойдут обычные игры и уроки.",
+  "web.kids.voice": "На каком языке говорит монстр?",
+  "web.kids.voiceNote": "Слова для изучения всегда звучат на английском.",
   "web.kids.toLearn": "Открыть обучение",
   "web.kids.start": "Играть",
   "web.kids.stickers": "Наклейки: {count} из {total}",

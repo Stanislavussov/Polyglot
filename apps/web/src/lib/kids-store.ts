@@ -1,4 +1,5 @@
 import type { KidsLevel } from "./kids-lesson";
+import { KIDS_VOICE_LANGS, type KidsVoiceLang } from "./kids-lines";
 import type { KidsKnowledge } from "./kids-memory";
 
 /** A child's way through the lessons. Kept on this device only: nothing about a child reaches the server. */
@@ -12,6 +13,10 @@ export interface KidsProgress {
 export const KIDS_AGES = ["4–6", "7–9", "10+"] as const;
 export type KidsAge = (typeof KIDS_AGES)[number];
 const AGE_KEY = "polyglot.kids.age";
+
+const VOICE_KEY = "polyglot.kids.voice";
+const recorded = (code: string | null): KidsVoiceLang | undefined =>
+  KIDS_VOICE_LANGS.find((lang) => lang === code?.toLowerCase().split("-")[0]);
 
 /** Each level is a way of its own: a child who starts to read begins again, now with the words written. */
 const KEYS: Record<KidsLevel, string> = { little: "polyglot.kids", reader: "polyglot.kids.reader" };
@@ -49,5 +54,24 @@ export function saveKidsAge(age: KidsAge): void {
     localStorage.setItem(AGE_KEY, age);
   } catch {
     // Asked again on the next visit.
+  }
+}
+
+/** What the parent picked, or else the language of the device, or else of the site. */
+export function loadKidsVoiceLang(device: string, site: string): KidsVoiceLang {
+  let picked: string | null = null;
+  try {
+    picked = localStorage.getItem(VOICE_KEY);
+  } catch {
+    // Blocked storage: the device decides.
+  }
+  return recorded(picked) ?? recorded(device) ?? recorded(site) ?? "en";
+}
+
+export function saveKidsVoiceLang(lang: KidsVoiceLang): void {
+  try {
+    localStorage.setItem(VOICE_KEY, lang);
+  } catch {
+    // Picked again on the next visit.
   }
 }

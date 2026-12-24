@@ -2,6 +2,7 @@ import { computed, onScopeDispose, ref, shallowRef } from "vue";
 import { haptic } from "./haptics";
 import { KIDS_PRAISE, KIDS_SOUNDS } from "./kids-content";
 import { type KidsLevel, type KidsStep, kidsSteps, lessonClips, stepClips, stickerAt, withRetry } from "./kids-lesson";
+import { KIDS_LINES, type KidsLine, type KidsVoiceLang, lineClip } from "./kids-lines";
 import { remember } from "./kids-memory";
 import { loadKids, saveKids } from "./kids-store";
 import { createKidsVoice, type KidsVoice } from "./kids-voice";
@@ -22,6 +23,10 @@ const BREATH_MS = 350;
 export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
   const saved = loadKids();
   let level: KidsLevel = "little";
+  let home: KidsVoiceLang = "en";
+  const line = (name: KidsLine): string => lineClip(home, name);
+  /** Kinds of step whose rule was told on this visit. */
+  const explained = new Set<KidsStep["type"]>();
   const phase = ref<"idle" | "loading" | "failed" | "lesson" | "won">("idle");
   const done = ref(saved.done);
   let knowledge = saved.knowledge;
@@ -128,12 +133,27 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     }, REMIND_MS);
   }
 
+  /** The first time a kind of step comes, and once more for a child who is stuck: told every time, it would drown the English. */
+  function needsRule(now: KidsStep): boolean {
+    const known = explained.has(now.type);
+    explained.add(now.type);
+    return !known || now.type === "pairs" || troubles.value === HINT_AFTER;
+  }
+
   /** Whether the question was heard to its end, with nothing else begun meanwhile. */
   async function ask(): Promise<boolean> {
     clearTimeout(reminder);
     scene += 1;
     const mine = scene;
     asking.value = true;
+    const now = step.value;
+    if (now && needsRule(now)) {
+      await voice.say([line(now.type)]);
+      if (scene !== mine) return false;
+      // A breath between the two languages, so the English word stands alone.
+      await breathe();
+      if (scene !== mine) return false;
+    }
     await voice.say(question());
     if (scene !== mine) return false;
     asking.value = false;
@@ -179,7 +199,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     mood.value = "smile";
     haptic("success");
     voice.cheer(KIDS_SOUNDS.at(-1) as string);
-    await voice.say(["you-did-it"]);
+    await voice.say([line("you-did-it")]);
   }
 
   function next(): void {
@@ -206,7 +226,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
       wrong.value = option;
       mood.value = "yuck";
       haptic("tick");
-      await voice.say([option, "oops"]);
+      await voice.say([option, line("oops")]);
       if (scene !== mine) return;
       wrong.value = null;
       mood.value = "open";
@@ -256,7 +276,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
       mood.value = "yuck";
       haptic("tick");
       if (word && troubles.value >= HINT_AFTER) note(word, false);
-      await voice.say(["oops"]);
+      await voice.say([line("oops")]);
       if (scene !== mine) return;
       misfit.value = null;
       mood.value = "open";
@@ -336,7 +356,8 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     played.clear();
     const dealt = kidsSteps(done.value, knowledge, Math.random, level);
     try {
-      await voice.load([...lessonClips(dealt), ...KIDS_PRAISE, ...KIDS_SOUNDS, "oops", "lets-play", "you-did-it"]);
+      const lines = (Object.keys(KIDS_LINES[home]) as KidsLine[]).map(line);
+      await voice.load([...lessonClips(dealt), ...KIDS_PRAISE, ...KIDS_SOUNDS, ...lines]);
     } catch {
       if (scene === mine) phase.value = "failed";
       return;
@@ -348,7 +369,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     busy.value = true;
     mood.value = "smile";
     phase.value = "lesson";
-    await voice.say(["lets-play"]);
+    await voice.say([line("lets-play")]);
     if (scene === mine) await show(0);
   }
 
@@ -374,6 +395,14 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     done.value = own.done;
     knowledge = own.knowledge;
     phase.value = "idle";
+  }
+
+  /** The language the monster explains in. Before a lesson, never during one. */
+  function speak(lang: KidsVoiceLang): void {
+    if (lang === home || (phase.value !== "idle" && phase.value !== "failed")) return;
+    home = lang;
+    // Told once in a language the child may not know, the rules were not told.
+    explained.clear();
   }
 
   /** Back from another app: a step cut short is asked again from its beginning. */
@@ -411,6 +440,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     repeat,
     resume,
     slot,
+    speak,
     start,
     step,
     steps,
