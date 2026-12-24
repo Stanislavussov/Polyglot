@@ -53,7 +53,8 @@ export function dailyWordRows(): DailyWordRow[] {
   });
 }
 
-export const isDailyWordLevel = (level: string): boolean => Object.hasOwn(LEVELS, level);
+/** From the easiest to the hardest. */
+export const DAILY_WORD_LEVELS: readonly string[] = Object.keys(LEVELS);
 
 const cellsOf = (rows: string): string[][] =>
   rows

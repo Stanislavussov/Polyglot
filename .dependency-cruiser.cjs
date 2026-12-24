@@ -304,12 +304,14 @@ module.exports = {
     },
     {
       name: "core-word-of-day-allowlist",
-      comment: "word-of-day may import vocabulary (a saved word becomes a full card) and momentum (the learner's local day)",
+      comment:
+        "word-of-day may import vocabulary (a saved word becomes a full card), momentum (the learner's local day) and " +
+        "word-explain (when two spellings are one word)",
       severity: "error",
       from: { path: "^packages/core/src/modules/word-of-day/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(word-of-day|vocabulary|momentum)/",
+        pathNot: "^packages/core/src/modules/(word-of-day|vocabulary|momentum|word-explain)/",
       },
     },
     {

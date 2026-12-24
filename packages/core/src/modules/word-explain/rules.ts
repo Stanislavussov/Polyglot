@@ -44,8 +44,12 @@ export function spokenWord(description: string, word: string): string | null {
   return found.length > 0 && found.every(Boolean) ? [...new Set(found.map((token) => token?.written))].join(" ") : null;
 }
 
-/** The same word whatever its article, case or accents. */
+/** Equal for the same word whatever its article, case or accents. */
+export function wordKey(word: string): string {
+  return core(word).join(" ");
+}
+
 export function sameWord(a: string, b: string): boolean {
-  const left = core(a).join(" ");
-  return left !== "" && left === core(b).join(" ");
+  const left = wordKey(a);
+  return left !== "" && left === wordKey(b);
 }

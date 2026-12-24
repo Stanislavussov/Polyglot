@@ -1,5 +1,5 @@
 {
-  "id": "c3036675-70b4-4c41-9be0-adaa085c7afe",
+  "id": "a6a2d934-e73a-4a7e-a298-db5f29672bd6",
   "prevId": "03c07178-730d-4298-914c-b3536d865fae",
   "version": "7",
   "dialect": "postgresql",
@@ -4767,6 +4767,84 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.shown_daily_words": {
+      "name": "shown_daily_words",
+      "schema": "",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "daily_word_id": {
+          "name": "daily_word_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lang": {
+          "name": "lang",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "goal_level": {
+          "name": "goal_level",
+          "type": "varchar(2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "shown_daily_words_user_id_users_id_fk": {
+          "name": "shown_daily_words_user_id_users_id_fk",
+          "tableFrom": "shown_daily_words",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "shown_daily_words_daily_word_id_daily_words_id_fk": {
+          "name": "shown_daily_words_daily_word_id_daily_words_id_fk",
+          "tableFrom": "shown_daily_words",
+          "tableTo": "daily_words",
+          "columnsFrom": [
+            "daily_word_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "shown_daily_words_user_id_day_pk": {
+          "name": "shown_daily_words_user_id_day_pk",
+          "columns": [
+            "user_id",
+            "day"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.subscriptions": {
       "name": "subscriptions",
       "schema": "",
@@ -6683,12 +6761,6 @@
         },
         "title": {
           "name": "title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "channel": {
-          "name": "channel",
           "type": "text",
           "primaryKey": false,
           "notNull": false

@@ -751,6 +751,24 @@ export const dailyWords = pgTable(
   (t) => [uniqueIndex("daily_words_turn_idx").on(t.level, t.position)],
 );
 
+/** Which word of the day a learner was shown on each of their local days: it stays all day and does not come back soon. */
+export const shownDailyWords = pgTable(
+  "shown_daily_words",
+  {
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    day: date("day", { mode: "string" }).notNull(),
+    dailyWordId: integer("daily_word_id")
+      .references(() => dailyWords.id, { onDelete: "cascade" })
+      .notNull(),
+    lang: varchar("lang", { length: 8 }).notNull(),
+    /** The level the learner was aiming for: another goal means another word at once. */
+    goalLevel: varchar("goal_level", { length: 2 }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
 /** The learner's own monster and the name others know them by. A random name is given on the first visit to the site. */
 export const learnerProfiles = pgTable("learner_profiles", {
   userId: integer("user_id")
