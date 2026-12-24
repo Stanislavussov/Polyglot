@@ -1,33 +1,34 @@
 <template>
   <button
+    v-if="gate.shown"
     type="button"
     :class="['btn-icon', small && '-my-1']"
-    :aria-label="t('web.audio.listenLabel', { text })"
-    :title="access === 'locked' ? t('web.audio.locked') : t('web.audio.listen')"
+    :aria-label="nameOf(t('web.audio.listenLabel', { text }))"
+    :title="nameOf(t('web.audio.listen'))"
     :aria-busy="loading"
-    @click="play"
+    @click="press(play)"
   >
-    <Lock v-if="access === 'locked'" :class="ICON" aria-hidden="true" />
-    <LoaderCircle v-else-if="loading" :class="[ICON, 'animate-spin']" aria-hidden="true" />
-    <Volume2 v-else :class="ICON" aria-hidden="true" />
+    <LoaderCircle v-if="loading" :class="[ICON, 'animate-spin']" aria-hidden="true" />
+    <Volume2 v-else :class="[ICON, gate.gem && 'opacity-60']" aria-hidden="true" />
   </button>
 </template>
 
 <script setup lang="ts">
-import { LoaderCircle, Lock, Volume2 } from "lucide-vue-next";
+import { LoaderCircle, Volume2 } from "lucide-vue-next";
 import { ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
-import type { AudioAccess } from "../lib/types";
+import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "../lib/paid-features";
 
 // `small` sits inside a line of text (a translation row): the same 36px button as every card button, its margin
 // trimmed so the line does not grow.
 // `pickItemId` speaks a word picker item that is not in the dictionary yet; `saveToken` a translation not saved yet;
 // `starterId` a ready-made word of the word game; `dayWordId` the word of the day.
-const props = defineProps<{ entryId?: number; pickItemId?: number; saveToken?: string; starterId?: string; dayWordId?: number; lang: string; text: string; access: AudioAccess; small?: boolean }>();
+const props = defineProps<PaidFeatureProps & { entryId?: number; pickItemId?: number; saveToken?: string; starterId?: string; dayWordId?: number; lang: string; text: string; small?: boolean }>();
 const ICON = "size-4";
 /** A message key for the card to show; the button itself has no room for text. */
-const emit = defineEmits<{ notice: [key: string] }>();
+const emit = defineEmits<PaidFeatureEmits & { notice: [key: string] }>();
+const { gate, nameOf, press } = usePaidFeature("pronunciation", () => props.access, (id) => emit("locked", id));
 
 // Replaying a word must not pay for synthesis again: each button fetches its audio once.
 const urls = new Map<string, string>();
@@ -62,22 +63,19 @@ async function audioUrl(): Promise<string> {
 }
 
 function noticeFor(error: unknown): string {
-  if (error instanceof ApiError && error.code === "locked") return "web.audio.locked";
   if (error instanceof ApiError && error.code === "too_long") return "web.audio.tooLong";
   return "web.audio.failed";
 }
 
 async function play(): Promise<void> {
-  if (props.access === "locked") {
-    emit("notice", "web.audio.locked");
-    return;
-  }
   if (loading.value) return;
   loading.value = true;
   try {
     await new Audio(await audioUrl()).play();
   } catch (error) {
-    emit("notice", noticeFor(error));
+    // The plan ended while the card stood open.
+    if (error instanceof ApiError && error.code === "locked") emit("locked", "pronunciation");
+    else emit("notice", noticeFor(error));
   } finally {
     loading.value = false;
   }

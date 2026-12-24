@@ -34,6 +34,7 @@ async function arrangeCode(patch: Partial<PromoCode> = {}): Promise<string> {
   await promoRepository.createCode({
     code,
     features: patch.features ?? ["etymology"],
+    limits: patch.limits ?? null,
     days: patch.days === undefined ? 60 : patch.days,
     maxActivations: patch.maxActivations ?? null,
     validUntil: patch.validUntil ?? null,
@@ -63,7 +64,11 @@ const texts = (web: WebHarness) =>
 /** A grant given 57 days ago that ends in three. */
 async function arrangeEndingGrant(userId: number) {
   const now = new Date();
-  return promoRepository.grantByHand(userId, ["etymology"], 60, new Date(now.getTime() - 57 * DAY));
+  return promoRepository.grantByHand(
+    userId,
+    { features: ["etymology"], limits: null, days: 60 },
+    new Date(now.getTime() - 57 * DAY),
+  );
 }
 
 function sweep(web: WebHarness) {

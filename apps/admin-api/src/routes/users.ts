@@ -1,11 +1,11 @@
-import { rateLimitPlanRepository, userRepository } from "@polyglot/adapter-db";
+import { promoRepository, rateLimitPlanRepository, userRepository } from "@polyglot/adapter-db";
 import { audienceGroupSchema, subscriptionPlanSchema } from "@polyglot/admin-contracts";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { requireRole } from "../plugins/auth.js";
 import { paginationQuerySchema } from "./crud-factory.js";
 
-const listUsersQuerySchema = paginationQuerySchema();
+const listUsersQuerySchema = paginationQuerySchema().extend({ audienceGroup: audienceGroupSchema.optional() });
 const updatePlanSchema = z.object({ plan: subscriptionPlanSchema });
 const updateAudienceGroupSchema = z.object({ audienceGroup: audienceGroupSchema });
 
@@ -15,9 +15,14 @@ export async function userRoutes(app: FastifyInstance) {
   const superadminOnly = { preHandler: requireRole("superadmin") };
 
   app.get("/users", async (request: FastifyRequest) => {
-    const { page, limit, search } = listUsersQuerySchema.parse(request.query);
-    const { users, total } = await userRepository.listAdmin({ page, limit, search });
-    return { users, total, page, limit };
+    const { page, limit, search, audienceGroup } = listUsersQuerySchema.parse(request.query);
+    const { users, total } = await userRepository.listAdmin({ page, limit, search, audienceGroup });
+    const grants = await promoRepository.listOpenGrantsOf(
+      users.map((user) => user.id),
+      new Date(),
+    );
+    const withGrants = users.map((user) => ({ ...user, grants: grants.filter((grant) => grant.userId === user.id) }));
+    return { users: withGrants, total, page, limit };
   });
 
   app.put("/users/:id/plan", superadminOnly, async (request: FastifyRequest, reply: FastifyReply) => {

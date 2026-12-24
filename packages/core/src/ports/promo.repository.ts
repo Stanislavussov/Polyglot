@@ -1,8 +1,12 @@
+/** How much of a feature a grant gives, by feature key. A feature without a line has no number of its own. */
+export type GrantLimits = Record<string, { count: number; window: "day" }>;
+
 /** A code that opens features for whoever activates it. */
 export interface PromoCode {
   /** Normalized (see `normalizePromoCode`). */
   code: string;
   features: string[];
+  limits: GrantLimits | null;
   /** Days of access, counted for each person from their own activation; null = forever. */
   days: number | null;
   /** How many accounts may activate it; null = any number. */
@@ -18,6 +22,7 @@ export interface FeatureGrant {
   id: number;
   userId: number;
   features: string[];
+  limits: GrantLimits | null;
   /** Null when an admin opened it by hand. */
   promoCode: string | null;
   grantedAt: Date;

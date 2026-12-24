@@ -82,8 +82,11 @@
       }
     }
   },
-  "errSpeechLocked": {
-    "message": "Odczyt głosowy jest dostępny w planie Pro"
+  "errLocked": {
+    "message": "To jest w płatnym planie."
+  },
+  "paidPlan": {
+    "message": "Płatny plan"
   },
   "errSpeech": {
     "message": "Nie udało się odtworzyć słowa. Spróbuj ponownie."
@@ -114,9 +117,6 @@
   },
   "sectionLoading": {
     "message": "Szukam…"
-  },
-  "errSectionLocked": {
-    "message": "To jest w planach Plus i Pro."
   },
   "errNoDetail": {
     "message": "Nic nie znaleziono o tym słowie."

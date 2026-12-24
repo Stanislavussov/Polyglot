@@ -12,9 +12,15 @@
           <div class="min-w-0 flex-1 basis-40">
             <label class="block text-base font-semibold" :for="`lookup-${section.id}`">{{ name(section.id) }}</label>
             <p class="text-sm text-ink-muted">{{ t(`web.lookup.describe.${section.id}`) }}</p>
-            <a v-if="locked.includes(section.id)" href="/plan/" class="text-sm font-medium text-primary underline underline-offset-2">
-              {{ t("web.explore.lockedHint") }}
-            </a>
+            <!-- The one section a plan sells carries its feature's own id. -->
+            <button
+              v-if="locked.includes(section.id) && isPaidFeatureId(section.id)"
+              type="button"
+              class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary underline underline-offset-2"
+              @click="showPlansFor(section.id)"
+            >
+              <Gem class="size-4 shrink-0" aria-hidden="true" />{{ t("web.explore.locked") }}
+            </button>
           </div>
           <div class="flex shrink-0 gap-3">
             <button
@@ -48,10 +54,12 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowDown, ArrowUp } from "lucide-vue-next";
+import { isPaidFeatureId } from "@polyglot/core/paid-features";
+import { ArrowDown, ArrowUp, Gem } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
+import { showPlansFor } from "../lib/paid-features";
 import type { LookupSectionMode, LookupSections } from "../lib/types";
 import AppSelect from "./AppSelect.vue";
 

@@ -82,8 +82,11 @@
       }
     }
   },
-  "errSpeechLocked": {
-    "message": "La locución forma parte del plan Pro"
+  "errLocked": {
+    "message": "Esto está incluido en un plan de pago."
+  },
+  "paidPlan": {
+    "message": "Plan de pago"
   },
   "errSpeech": {
     "message": "No se pudo reproducir la palabra. Inténtalo de nuevo."
@@ -114,9 +117,6 @@
   },
   "sectionLoading": {
     "message": "Buscando…"
-  },
-  "errSectionLocked": {
-    "message": "Esto está incluido en los planes Plus y Pro."
   },
   "errNoDetail": {
     "message": "No se encontró nada sobre esta palabra."

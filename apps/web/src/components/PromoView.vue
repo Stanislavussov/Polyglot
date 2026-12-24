@@ -54,6 +54,7 @@ import { Check, Gift } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
+import { refreshMe } from "../lib/me-store";
 import { longDate } from "../lib/long-date";
 import { featureNames, promoCodeIn } from "../lib/promo";
 import type { PromoAnswer } from "../lib/types";
@@ -113,6 +114,7 @@ async function check(code: string): Promise<void> {
 async function activate(): Promise<void> {
   busy.value = true;
   await ask(() => api.activatePromo(typed.value));
+  if (answer.value?.status === "granted") void refreshMe();
   busy.value = false;
   await nextTick();
   result.value?.focus();

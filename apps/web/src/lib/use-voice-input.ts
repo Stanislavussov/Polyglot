@@ -1,5 +1,6 @@
 import { ref } from "vue";
 import { ApiError, api } from "./api";
+import { lockedFeature, type PaidFeatureEmits } from "./paid-features";
 import { startWavRecording, type WavRecording } from "./wav-recorder";
 
 // One switch for every box: once the server says voice is off, no box offers the mic again.
@@ -8,7 +9,6 @@ export const voiceAvailable = ref(
 );
 
 const VOICE_ERRORS: Record<string, string> = {
-  feature_locked: "web.voice.locked",
   voice_too_long: "web.voice.tooLong",
 };
 
@@ -17,7 +17,7 @@ export function joinSpoken(typed: string, spoken: string, maxLength: number): st
   return joined.slice(0, maxLength);
 }
 
-export function useVoiceInput() {
+export function useVoiceInput(onLocked: (...args: PaidFeatureEmits["locked"]) => void) {
   const recording = ref(false);
   const transcribing = ref(false);
   const errorKey = ref<string | null>(null);
@@ -50,6 +50,11 @@ export function useVoiceInput() {
     } catch (error) {
       const code = error instanceof ApiError ? (error.code ?? "") : "";
       if (code === "voice_off") voiceAvailable.value = false;
+      const locked = lockedFeature(error);
+      if (locked) {
+        onLocked(locked);
+        return null;
+      }
       errorKey.value = VOICE_ERRORS[code] ?? "web.voice.failed";
       errorParams.value = { max: error instanceof ApiError ? (error.body.max ?? 0) : 0 };
       return null;

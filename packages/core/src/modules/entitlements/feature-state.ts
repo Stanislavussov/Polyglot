@@ -1,7 +1,5 @@
 import type { FeatureAccessPort, FeatureAccessSubject } from "../../ports/feature-access.port.js";
-
-/** "off" = switched off for everyone (e.g. TTS disabled); "locked" = the plan does not include it. */
-export type FeatureState = "ok" | "locked" | "off";
+import type { FeatureState } from "./paid-features.js";
 
 /**
  * Each feature's state for one viewer, from ONE plan lookup. The bot's lock badges

@@ -32,6 +32,7 @@ function setup(options: { used?: number; features?: string[]; shared?: unknown }
     translationRequests: { countRequestsInWindow: async () => options.used ?? 0, logTranslationRequest },
     users: { getSettings: async () => ({ nativeLang: "ru", learningLangs: ["en"] }) },
     featureAccess: { listFeatures: async () => new Set(options.features ?? []) },
+    grants: { listOpenGrants: async () => [] },
     quickDetails: { find: vi.fn().mockResolvedValue(options.shared ?? null), save },
     encyclopedia: { find },
     ai: { generateObject },

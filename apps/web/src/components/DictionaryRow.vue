@@ -13,11 +13,12 @@
       <LangBadge :code="item.sourceLang" />
       <!-- Sound sits by the language: you want to hear the word while reading it. -->
       <SpeakButton
-        v-if="audio !== 'off' && item.speakLangs.includes(item.sourceLang)"
+        v-if="item.speakLangs.includes(item.sourceLang)"
         :entry-id="item.id"
         :lang="item.sourceLang"
         :text="item.original"
         :access="audio"
+        @locked="showPlansFor"
         @notice="(key) => emit('notice', key)"
       />
     </div>
@@ -53,6 +54,7 @@ import type { AudioAccess, Dictionary, DictionaryItem } from "../lib/types";
 import { headlineSizeFor } from "../lib/word-card";
 import ActionRow from "./ActionRow.vue";
 import LangBadge from "./LangBadge.vue";
+import { showPlansFor } from "../lib/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordCard from "./word/WordCard.vue";

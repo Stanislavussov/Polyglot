@@ -70,7 +70,7 @@ describe("failureOf", () => {
     ["lookup", 422, { code: "no_languages" }, "errNoLanguages"],
     ["lookup", 422, { code: "unknown_word" }, "errUnknown"],
     ["detail", 422, { code: "unknown_word" }, "errNoDetail"],
-    ["detail", 403, { code: "locked" }, "errSectionLocked"],
+    ["detail", 403, { code: "locked" }, "errLocked"],
     ["detail", 429, { code: "limit" }, "errLimit"],
     ["save", 422, { code: "cannot_save" }, "errCannotSave"],
     ["lookup", 504, { code: "timeout" }, "errGeneral"],

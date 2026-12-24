@@ -28,7 +28,7 @@
 
     <!-- The mentor and check modes are their Learn pages' own components, so they work and look the same wherever opened.
          Kept mounted while translating, so switching back returns to the same conversation or result. -->
-    <MentorChat v-show="mode === 'mentor'" id="translate-mentor-input" ref="mentorChat" v-model:question="text" class="mt-4" :toolbar="false">
+    <MentorChat v-show="mode === 'mentor'" id="translate-mentor-input" ref="mentorChat" v-model:question="text" class="mt-4" :toolbar="false" :access="featureAccess('mentor')" @locked="showPlansFor">
       <template #tools="{ busy: asking }">
         <ModeMenu :model-value="mode" :disabled="asking" @update:model-value="setMode" @chosen="focusInput()" />
       </template>
@@ -170,6 +170,7 @@
                   v-if="card && speakable(card.sourceLang)"
                   v-bind="speakSource(card.sourceLang)"
                   :text="card.sourceUsage?.headword ?? card.original"
+                  @locked="showPlansFor"
                   @notice="toast(t($event))"
                 />
                 <button v-else-if="waiting && !sentenceLike" type="button" class="btn-icon" disabled :title="t('web.audio.listen')" :aria-label="t('web.audio.listen')">
@@ -301,7 +302,7 @@
                 <!-- Padding inside the folding child: on the box itself it stayed when the row folded shut, then snapped. -->
                 <div><TranslationBlock class="py-4" :translation="translation" part="fold" stream :pending="waiting" :pickable="!waiting" @pick-synonym="searchSynonym">
                   <template #speak>
-                    <SpeakButton v-if="speakable(translation.lang)" v-bind="speakSource(translation.lang)" :text="translation.text" @notice="toast(t($event))" />
+                    <SpeakButton v-if="speakable(translation.lang)" v-bind="speakSource(translation.lang)" :text="translation.text" @locked="showPlansFor" @notice="toast(t($event))" />
                     <button v-else-if="waiting" type="button" class="btn-icon" disabled :title="t('web.audio.listen')" :aria-label="t('web.audio.listen')">
                       <Volume2 class="size-4" aria-hidden="true" />
                     </button>
@@ -400,6 +401,7 @@ import TranslationPlaceholder from "./TranslationPlaceholder.vue";
 import MonsterThinking from "./MonsterThinking.vue";
 import LimitNotice from "./LimitNotice.vue";
 import TranslateGreeting from "./TranslateGreeting.vue";
+import { featureAccess, lockedFeature, showPlansFor } from "../lib/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationBlock from "./TranslationBlock.vue";
 import TranslateHistory from "./TranslateHistory.vue";
@@ -528,7 +530,7 @@ const sourceSynonyms = computed(() => card.value?.sourceUsage?.synonyms ?? []);
 // Sound before saving rides the signed card; a saved card speaks through its dictionary entry.
 function speakable(lang: string): boolean {
   const current = result.value;
-  if (busy.value || !current?.audio || current.audio.access === "off" || !current.audio.langs.includes(lang)) return false;
+  if (busy.value || !current?.audio || !current.audio.langs.includes(lang)) return false;
   return current.savedEntryId != null || !!current.saveToken;
 }
 
@@ -831,6 +833,7 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
     // Only on success: a failed or clarifying answer keeps the text so the user can retry or edit it.
     text.value = "";
   } catch (error) {
+    const refused = lockedFeature(error);
     if (controller.signal.reason === "replaced") return;
     result.value = previous;
     if (controller.signal.aborted) {
@@ -878,8 +881,8 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
       errorKey.value = "web.translate.timeout";
     } else if (error instanceof ApiError && error.code === "no_more_meanings") {
       errorKey.value = "web.explore.noMoreMeanings";
-    } else if (error instanceof ApiError && error.code === "feature_locked") {
-      errorKey.value = "web.explore.lockedHint";
+    } else if (refused) {
+      showPlansFor(refused);
     } else {
       errorKey.value = "web.common.error";
     }

@@ -196,7 +196,7 @@ only for the English string is broken.
 - **Twice means shared.** A piece of UI needed on a second screen moves into its own
   component; do not paste it and restyle it in place.
 - **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
-  free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`, a link to a
+  free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`, a paid button wears `PaidBadge`, a link to a
   video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise), a video
   in a list is `VideoCard` (title, one meta line, actions flush right), the bar and "Step 2 of 3" of any
   walk-through is `StepProgress` (the onboarding, the install guide). A new
@@ -246,6 +246,34 @@ A word in the dictionary list shows its actions in one line (owner, 2026-12-24: 
 right-handed thumb. Remove comes first, the furthest from Open. An action with `children` opens a menu. The line
 never wraps: what does not fit its measured width folds under a "⋯" at its end, the rarest first. Where there is no room for icons (a person's row), `ActionMenu` folds the same `BarAction[]` under
 a "⋯", the destructive action last. A toast confirms what gives no other sign (Copy).
+
+## Paid features (`paid-features.ts`, `PaidBadge`, `PaidFeatureSheet`)
+
+A paid button always shows its own icon and stays quiet. An icon alone only turns grey; its name and tooltip say "Paid
+plan". A row or a button with words ends with a thin grey gem (`PaidBadge`). Never a filled or coloured mark: beside every
+word it read as an advertisement. Never a bare lock: it does not say what is being pressed. Pressed, it opens one sheet, `PaidFeatureSheet`, with
+the features against the plans and the pressed one first and highlighted. There a feature is one word with an info
+icon, and a tap explains it in a popover; the learner's own plan is the tinted column.
+
+No component decides what is paid. Three places do, and each is data:
+
+| Question | Where |
+|---|---|
+| Which plan has the feature, Free included | `plan_feature_access`, and the plan's video allowance; edited in the admin panel |
+| May this person use it (plan, role, personal opening) | the server, as `access` in `/api/me`: `ok`, `locked` or `off` |
+| What each state looks like and does; a feature's icon and name | `FEATURE_GATES` in core (`@polyglot/core/paid-features`), `PAID_FEATURES` in `lib/paid-features.ts` |
+
+- **A component that is one paid feature** takes `access` (`PaidFeatureProps`), emits `locked` with its own id
+  (`PaidFeatureEmits`), and gets both from `usePaidFeature`: it draws `gate` and sends every press through `press`.
+- **The place that shows it** passes `@locked="showPlansFor"`; `AppShell` holds the only sheet.
+- **A list** (a menu, tiles) puts `feature` on its entry and asks `needsPlan(entry.feature)`.
+- **A new paid feature** is an id in `packages/core/src/modules/entitlements/paid-features.ts`, a line in
+  `PAID_FEATURES`, a label in the locales, and its plans in the admin panel. The first two do not compile apart.
+- The gem is a hint; the server checks again. A `feature_locked` answer goes to the same sheet (`lockedFeature`).
+- What every plan has, each its own number of, is a line in `COUNTED_FEATURES` (translations, the browser extension).
+- The browser extension looks the same, from the same `FEATURE_GATES`. It has no sheet of its own: "See plans" opens
+  `/plan/?feature=<id>`, and the site shows the sheet at that line.
+- A spent limit is not a lock: it comes back by itself, and is said beside what was pressed.
 
 ## Settings list (`SettingsRow`)
 

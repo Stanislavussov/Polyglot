@@ -108,6 +108,13 @@ Behavioral invariants, not API surface — read source for signatures.
 - Google: `sub` is the account id, never the email. The verifier checks signature
   (Google JWKS), issuer, expiry and our client id (`GOOGLE_CLIENT_ID`).
 
+### Paid features — `packages/core/src/modules/entitlements`
+
+- `resolveFeatureStates` is the only rule: plan configuration, personal openings and role in, one state per feature
+  out. The bot asks it on every tap, the web sends its answers as `access` in `/api/me`.
+- `paid-features.ts` holds the ids a plan sells. The browser reads it through `@polyglot/core/paid-features`, and
+  `paid-features-browser-safe` keeps it free of imports. The web's buttons are in `web-design.md`, "Paid features".
+
 ### Payments — `packages/core/src/modules/subscriptions`, `packages/adapters/payments`
 
 - **One ledger for every channel.** Bot and web write the same `subscriptions` and
@@ -240,6 +247,11 @@ Behavioral invariants, not API surface — read source for signatures.
   taken from a field someone types in (`apps/extension/src/lib/context.ts`).
 - AI answers, sections included, have their own daily allowance per plan: the `quick_lookup` row of `system_settings`,
   default in `quick-lookup-config.ts`. It never touches the normal translation limit.
+- The extension can be opened for one person on top of any plan: the `extension` key of a grant or a promo code, with
+  its own number a day in `limits`. `spentAllowance` takes the larger of the plan's number and the gift's; a gift
+  without a number gets `EXTENSION_GRANT_DAILY`, never "no limit". Only routes of the extension pass `grants`.
+- A lookup names the paid feature behind each section the plan lacks (`sections[].locked`), and `audio.access`. The card
+  marks those quietly and asks for nothing; it never decides itself what is paid or names a plan.
 - Routes under `/api/ext/` accept only the extension's bearer token and answer any origin; every
   other route accepts only the session cookie. Never let one open the other's routes: the open CORS
   is safe only because no cookie works there.

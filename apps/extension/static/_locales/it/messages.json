@@ -82,8 +82,11 @@
       }
     }
   },
-  "errSpeechLocked": {
-    "message": "La pronuncia audio fa parte del piano Pro"
+  "errLocked": {
+    "message": "Fa parte di un piano a pagamento."
+  },
+  "paidPlan": {
+    "message": "Piano a pagamento"
   },
   "errSpeech": {
     "message": "Impossibile riprodurre la parola. Riprova."
@@ -114,9 +117,6 @@
   },
   "sectionLoading": {
     "message": "Sto cercando…"
-  },
-  "errSectionLocked": {
-    "message": "È incluso nei piani Plus e Pro."
   },
   "errNoDetail": {
     "message": "Non è stato trovato nulla su questa parola."

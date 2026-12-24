@@ -21,11 +21,11 @@
           <div class="flex items-center gap-2">
             <LangBadge :code="word.lang" />
             <SpeakButton
-              v-if="word.audio !== 'off'"
               :day-word-id="word.id"
               :lang="word.lang"
               :text="word.text"
               :access="word.audio"
+              @locked="showPlansFor"
               @notice="notice = $event"
             />
           </div>
@@ -62,6 +62,7 @@ import BottomSheet from "./BottomSheet.vue";
 import ExampleList from "./ExampleList.vue";
 import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
+import { showPlansFor } from "../lib/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";

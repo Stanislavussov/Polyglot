@@ -4,12 +4,13 @@
     <WordHeadline class="mt-2" tone="primary" :text="detail.text">
       <template #after>
         <SpeakButton
-          v-if="entryId !== undefined && audio && audio !== 'off' && speaks"
+          v-if="entryId !== undefined && audio && speaks"
           small
           :entry-id="entryId"
           :lang="detail.lang"
           :text="detail.text"
           :access="audio"
+          @locked="showPlansFor"
           @notice="(key) => emit('notice', key)"
       /></template>
     </WordHeadline>
@@ -47,6 +48,7 @@ import { formatDue } from "../lib/format";
 import { lang, t } from "../lib/i18n";
 import { languageName } from "../lib/settings-store";
 import type { AudioAccess, EntryDetail, EntryReviewState } from "../lib/types";
+import { showPlansFor } from "../lib/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import ExampleList from "./ExampleList.vue";
 

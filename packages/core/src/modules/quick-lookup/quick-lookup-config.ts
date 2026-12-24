@@ -10,5 +10,8 @@ export const DEFAULT_QUICK_LOOKUP_CONFIG: QuickLookupConfig = {
 /** No plan and no role goes past this many AI answers a day: it stops a looping client, not a reader. */
 export const QUICK_LOOKUP_DAILY_CEILING = 2000;
 
+/** A day's AI answers for someone the extension was opened for, unless their gift names another number. */
+export const EXTENSION_GRANT_DAILY = 150;
+
 /** Longer selections are sentences; the full translation on the website serves those. */
 export const MAX_QUICK_LOOKUP_LENGTH = 60;

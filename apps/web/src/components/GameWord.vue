@@ -11,12 +11,13 @@
           <LangBadge :code="lang" yielding />
           <div class="flex shrink-0 items-center gap-2">
             <SpeakButton
-              v-if="audio !== 'off' && state !== 'removed'"
+              v-if="state !== 'removed'"
               :entry-id="item.entryId ?? undefined"
               :starter-id="item.starterId"
               :lang="lang"
               :text="item.answer"
               :access="audio"
+              @locked="showPlansFor"
               @notice="notice = $event"
             />
             <SaveToggle :state="state" :pending="pending" @save="emit('change', 'save')" @remove="emit('change', 'remove')" @restore="emit('change', 'restore')" />
@@ -42,6 +43,7 @@ import { settings } from "../lib/settings-store";
 import type { AudioAccess } from "../lib/types";
 import { showGameTranslation } from "../lib/word-game-settings";
 import LangBadge from "./LangBadge.vue";
+import { showPlansFor } from "../lib/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import SaveToggle from "./word/SaveToggle.vue";
 import TranslationLines from "./word/TranslationLines.vue";

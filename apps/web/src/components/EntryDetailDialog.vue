@@ -8,11 +8,12 @@
         <DialogTitle class="sr-only">{{ headword }}</DialogTitle>
         <LangBadge v-if="sourceLang" :code="sourceLang" />
         <SpeakButton
-          v-if="entryId !== null && sourceLang && audio !== 'off' && speakLangs.includes(sourceLang)"
+          v-if="entryId !== null && sourceLang && speakLangs.includes(sourceLang)"
           :entry-id="entryId"
           :lang="sourceLang"
           :text="headword"
           :access="audio"
+          @locked="showPlansFor"
           @notice="(key) => (notice = key)"
         />
       </div>
@@ -29,6 +30,7 @@ import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import type { AudioAccess, DictionaryItem, EntryDetail as EntryDetailData } from "../lib/types";
 import LangBadge from "./LangBadge.vue";
+import { showPlansFor } from "../lib/paid-features";
 import SpeakButton from "./SpeakButton.vue";
 import BottomSheet from "./BottomSheet.vue";
 import EntryDetail from "./EntryDetail.vue";

@@ -1,24 +1,39 @@
 <template>
   <div class="mt-6">
-    <div class="mb-4">
+    <div class="mb-4 flex flex-wrap items-center gap-3">
       <input
         v-model="search"
         type="text"
-        placeholder="Search by username..."
+        aria-label="Search users"
+        placeholder="Username, user ID or Telegram ID"
         class="w-full max-w-md rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-gray-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
       />
+      <SegmentedControl v-model="roleFilter" label="Show role" :options="roleFilters" />
     </div>
 
-    <AlertMessage v-if="error">{{ error }}</AlertMessage>
-    <p v-else-if="!loading && list.length === 0" class="text-sm text-gray-400">No users found</p>
-    <p v-else-if="loading" class="text-sm text-gray-400">Loading...</p>
-    <div v-else class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+    <dl class="mb-4 space-y-1 text-sm text-gray-500">
+      <div v-for="role in ROLES" :key="role.value">
+        <dt class="inline font-medium text-gray-700">{{ role.label }}:</dt>
+        <dd class="ml-1 inline">{{ role.about }}</dd>
+      </div>
+      <div>
+        <dt class="inline font-medium text-gray-700">Free extension:</dt>
+        <dd class="ml-1 inline">
+          The browser extension free up to a number of words a day, word origins and audio included. One click gives {{ EXTENSION_DEFAULT_DAILY }} a day; "Access" sets another number or an end date. Everything else stays as in the plan.
+        </dd>
+      </div>
+    </dl>
+
+    <AlertMessage v-if="error" class="mb-4">{{ error }}</AlertMessage>
+    <p v-if="loading && list.length === 0" class="text-sm text-gray-400">Loading...</p>
+    <p v-else-if="!error && list.length === 0" class="text-sm text-gray-400">No users found</p>
+    <div v-else-if="list.length > 0" class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
       <table class="min-w-max divide-y divide-gray-200 sm:min-w-full">
         <thead class="bg-gray-50">
           <tr>
             <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">User</th>
-            <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Telegram ID</th>
-            <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Audience Group</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Role</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Free extension</th>
             <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Plan</th>
             <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Languages</th>
             <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Joined</th>
@@ -27,19 +42,33 @@
         </thead>
         <tbody class="divide-y divide-gray-100">
           <tr v-for="user in list" :key="user.id" class="transition-colors hover:bg-gray-50">
-            <td class="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900">{{ userLabel(user) }}</td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ user.telegramId }}</td>
+            <td class="px-4 py-3 text-sm">
+              <span class="block max-w-48 break-words font-medium text-gray-900">{{ userLabel(user) }}</span>
+              <span class="block text-xs text-gray-500">{{ user.telegramId ? `Telegram ${user.telegramId}` : "No Telegram" }}</span>
+            </td>
             <td class="whitespace-nowrap px-4 py-3 text-sm">
-              <select
-                :value="user.audienceGroup"
-                class="rounded-md border border-gray-300 bg-white px-2 py-1 text-sm capitalize text-gray-700 shadow-sm transition-colors focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 disabled:cursor-wait disabled:opacity-60"
-                :disabled="audienceUpdatingId === user.id"
-                @change="updateAudienceGroup(user, $event)"
+              <SegmentedControl
+                :label="`Role of ${userLabel(user)}`"
+                :model-value="user.audienceGroup"
+                :options="ROLES"
+                :disabled="busyId === user.id"
+                @update:model-value="changeRole(user, $event)"
+              />
+            </td>
+            <td class="whitespace-nowrap px-4 py-3 text-sm">
+              <span v-if="hasRoleAccess(user)" class="text-gray-500">By role</span>
+              <button
+                v-else
+                type="button"
+                :aria-pressed="user.grants.some(opensExtension)"
+                :aria-label="`Free extension for ${userLabel(user)}: ${extensionState(user)}`"
+                :disabled="busyId === user.id"
+                class="rounded-md border px-3 py-1 text-sm font-medium shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:cursor-wait disabled:opacity-60"
+                :class="user.grants.some(opensExtension) ? 'border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'"
+                @click="toggleExtension(user)"
               >
-                <option v-for="option in audienceGroupOptions" :key="option.value" :value="option.value">
-                  {{ option.label }}
-                </option>
-              </select>
+                {{ extensionState(user) }}
+              </button>
             </td>
             <td class="whitespace-nowrap px-4 py-3 text-sm">
               <span
@@ -48,6 +77,7 @@
               >
                 {{ user.subscriptionPlan }}
               </span>
+              <span v-if="otherAccess(user)" class="mt-1 block max-w-40 whitespace-normal text-xs text-gray-500">+ {{ otherAccess(user) }}</span>
             </td>
             <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ languageLabel(user) }}</td>
             <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
@@ -64,7 +94,7 @@
                 Access
               </AppButton>
               <AppButton variant="link" @click="openPlan(user)">
-                Change Plan
+                Plan
               </AppButton>
             </td>
           </tr>
@@ -112,17 +142,19 @@
         </form>
     </AppModal>
 
-    <UserAccessModal v-if="accessUser" :user-id="accessUser.id" :user-label="userLabel(accessUser)" @close="accessUser = null" />
+    <UserAccessModal v-if="accessUser" :user-id="accessUser.id" :user-label="userLabel(accessUser)" @close="closeAccess" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { type AudienceGroup, type PlanLimitConfig, type User, rateLimits, users } from "../lib/api";
-import { audienceGroupSchema, subscriptionPlanSchema, zodErrorMessage } from "@polyglot/admin-contracts";
+import { EXTENSION_FEATURE, featureList, limitsFor, ROLES } from "../lib/access";
+import { type FeatureGrant, featureGrants, type PlanLimitConfig, rateLimits, type User, users } from "../lib/api";
+import { type AudienceGroup, EXTENSION_DEFAULT_DAILY, subscriptionPlanSchema, zodErrorMessage } from "@polyglot/admin-contracts";
 import AlertMessage from "./ui/AlertMessage.vue";
 import AppButton from "./ui/AppButton.vue";
 import AppModal from "./ui/AppModal.vue";
+import SegmentedControl from "./ui/SegmentedControl.vue";
 import SelectField from "./ui/SelectField.vue";
 import UserAccessModal from "./UserAccessModal.vue";
 
@@ -137,24 +169,21 @@ const accessUser = ref<User | null>(null);
 const selectedPlan = ref("");
 const planError = ref("");
 const plans = ref<PlanLimitConfig[]>([]);
-const audienceUpdatingId = ref<number | null>(null);
+const busyId = ref<number | null>(null);
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / 20)));
 const planOptions = computed(() =>
   plans.value.filter((plan) => plan.isActive).map((plan) => ({ value: plan.name, label: plan.label })),
 );
-const audienceGroupOptions = [
-  { value: "admin", label: "Admin" },
-  { value: "tester", label: "Tester" },
-  { value: "product", label: "Product" },
-] as const satisfies readonly { value: AudienceGroup; label: string }[];
+const roleFilter = ref<AudienceGroup | "">("");
+const roleFilters: readonly { value: AudienceGroup | ""; label: string }[] = [{ value: "", label: "All" }, ...ROLES];
 
 async function loadUsers(): Promise<void> {
   loading.value = true;
   error.value = "";
   try {
-    const data = await users.list(currentPage.value, 20, search.value.trim());
+    const data = await users.list(currentPage.value, 20, search.value.trim(), roleFilter.value);
     list.value = data.users;
     total.value = data.total;
   } catch {
@@ -215,36 +244,72 @@ async function savePlan(): Promise<void> {
   }
 }
 
-async function updateAudienceGroup(user: User, event: Event): Promise<void> {
-  const select = event.target;
-  if (!(select instanceof HTMLSelectElement)) return;
+/** One quick change of a row: its buttons wait, and a refusal is said out loud. */
+async function change(user: User, action: () => Promise<void>): Promise<void> {
+  busyId.value = user.id;
+  error.value = "";
+  try {
+    await action();
+  } catch (err) {
+    error.value = `${userLabel(user)}: ${err instanceof Error ? err.message : "the change was not saved"}`;
+  } finally {
+    busyId.value = null;
+  }
+}
 
-  const parsed = audienceGroupSchema.safeParse(select.value);
-  if (!parsed.success) {
-    select.value = user.audienceGroup;
-    error.value = zodErrorMessage(parsed.error);
+function changeRole(user: User, role: AudienceGroup): void {
+  void change(user, async () => {
+    await users.changeAudienceGroup(user.id, role);
+    user.audienceGroup = role;
+  });
+}
+
+const opensExtension = (grant: FeatureGrant) => grant.features.includes(EXTENSION_FEATURE);
+/** The largest number counts, as on the server. */
+function extensionState(user: User): string {
+  const open = user.grants.filter(opensExtension);
+  if (open.length === 0) return "Off";
+  return `${Math.max(...open.map((grant) => grant.limits?.[EXTENSION_FEATURE]?.count ?? EXTENSION_DEFAULT_DAILY))} a day`;
+}
+
+const hasRoleAccess = (user: User) => user.audienceGroup !== "product";
+
+function toggleExtension(user: User): void {
+  const open = user.grants.filter(opensExtension);
+  // Closing a grant closes all of it, so one that opens more than the extension is ended knowingly, in the window.
+  if (open.some((grant) => grant.features.length > 1)) {
+    accessUser.value = user;
     return;
   }
+  void change(user, async () => {
+    if (open.length === 0) await featureGrants.create(user.id, {
+      features: [EXTENSION_FEATURE],
+      limits: limitsFor([EXTENSION_FEATURE], EXTENSION_DEFAULT_DAILY),
+      days: null,
+    });
+    for (const grant of open) await featureGrants.end(user.id, grant.id);
+    user.grants = await featureGrants.list(user.id);
+  });
+}
 
-  const previous = user.audienceGroup;
-  if (parsed.data === previous) return;
+function otherAccess(user: User): string {
+  const features = user.grants.flatMap((grant) => grant.features).filter((feature) => feature !== EXTENSION_FEATURE);
+  return featureList([...new Set(features)]);
+}
 
-  audienceUpdatingId.value = user.id;
-  error.value = "";
-  user.audienceGroup = parsed.data;
-  try {
-    await users.changeAudienceGroup(user.id, parsed.data);
-  } catch {
-    user.audienceGroup = previous;
-    select.value = previous;
-    error.value = "Failed to update audience group";
-  } finally {
-    audienceUpdatingId.value = null;
-  }
+function closeAccess(): void {
+  accessUser.value = null;
+  void loadUsers();
 }
 
 watch(currentPage, () => {
   void loadUsers();
+});
+
+watch(roleFilter, () => {
+  // On another page the watcher above loads; on the first there is nothing for it to notice.
+  if (currentPage.value === 1) void loadUsers();
+  else currentPage.value = 1;
 });
 
 watch(search, () => {

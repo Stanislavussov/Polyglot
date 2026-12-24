@@ -82,8 +82,11 @@
       }
     }
   },
-  "errSpeechLocked": {
-    "message": "Voice-over is part of the Pro plan"
+  "errLocked": {
+    "message": "This is part of a paid plan."
+  },
+  "paidPlan": {
+    "message": "Paid plan"
   },
   "errSpeech": {
     "message": "Couldn't play the word. Please try again."
@@ -114,9 +117,6 @@
   },
   "sectionLoading": {
     "message": "Looking it up…"
-  },
-  "errSectionLocked": {
-    "message": "This is part of the Plus and Pro plans."
   },
   "errNoDetail": {
     "message": "Nothing found for this word."

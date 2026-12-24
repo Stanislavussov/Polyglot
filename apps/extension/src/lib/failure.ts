@@ -9,7 +9,7 @@ export function failureOf(
   if (status === 401) return "disconnected";
   if (body.code === "limit") return action === "save" ? "errSaveLimit" : "errLimit";
   if (body.code === "no_languages") return "errNoLanguages";
-  if (body.code === "locked") return "errSectionLocked";
+  if (body.code === "locked") return "errLocked";
   if (body.code === "unknown_word") return action === "detail" ? "errNoDetail" : "errUnknown";
   if (body.code === "cannot_save") return "errCannotSave";
   if (body.code === "rejected") {

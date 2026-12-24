@@ -82,8 +82,11 @@
       }
     }
   },
-  "errSpeechLocked": {
-    "message": "A narração faz parte do plano Pro"
+  "errLocked": {
+    "message": "Isso faz parte de um plano pago."
+  },
+  "paidPlan": {
+    "message": "Plano pago"
   },
   "errSpeech": {
     "message": "Não foi possível reproduzir a palavra. Tente novamente."
@@ -114,9 +117,6 @@
   },
   "sectionLoading": {
     "message": "A procurar…"
-  },
-  "errSectionLocked": {
-    "message": "Isso faz parte dos planos Plus e Pro."
   },
   "errNoDetail": {
     "message": "Nada encontrado sobre esta palavra."

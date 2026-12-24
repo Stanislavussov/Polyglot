@@ -1,4 +1,4 @@
-import type { FeatureGrantInput, PromoCodeInput } from "@polyglot/admin-contracts";
+import type { AudienceGroup, FeatureGrantInput, PromoCodeInput } from "@polyglot/admin-contracts";
 
 const BASE_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:3001";
 
@@ -672,8 +672,6 @@ export const wordPickerPresets = {
 };
 
 // Users
-export type AudienceGroup = "admin" | "tester" | "product";
-
 export interface User {
   id: number;
   telegramId: number | null;
@@ -685,6 +683,8 @@ export interface User {
   interfaceLang: string | null;
   nativeLang: string | null;
   learningLangs: string[] | null;
+  /** Opened personally and still open. */
+  grants: FeatureGrant[];
 }
 
 export interface UsersResponse {
@@ -692,9 +692,13 @@ export interface UsersResponse {
   total: number;
 }
 
+/** How much of a feature is given, by feature key. */
+export type GrantLimits = Partial<Record<string, { count: number; window: "day" }>>;
+
 export interface PromoCode {
   code: string;
   features: string[];
+  limits: GrantLimits | null;
   days: number | null;
   maxActivations: number | null;
   activations: number;
@@ -717,6 +721,7 @@ export const promoCodes = {
 export interface FeatureGrant {
   id: number;
   features: string[];
+  limits: GrantLimits | null;
   promoCode: string | null;
   expiresAt: string | null;
 }
@@ -728,11 +733,12 @@ export const featureGrants = {
 };
 
 export const users = {
-  list: (page = 1, limit = 20, search = "") => {
+  list: (page = 1, limit = 20, search = "", audienceGroup: AudienceGroup | "" = "") => {
     const params = new URLSearchParams({
       page: String(page),
       limit: String(limit),
       ...(search ? { search } : {}),
+      ...(audienceGroup ? { audienceGroup } : {}),
     });
     return get<UsersResponse>(`/api/users?${params}`);
   },

@@ -8,12 +8,14 @@
     :label="t('web.dictionary.askEtymology')"
     :icon="History"
     :disabled="pending"
+    :locked="!pending && !etymology && gateOf('etymology').gem"
     :open="etymologyOpen"
+    @locked="loadEtymology"
     @update:open="onToggle"
   >
     <MonsterLoader v-if="busy === 'etymology'" inline on-muted :label="t('web.ask.etymologyLoading')" />
     <p v-else-if="etymology" class="whitespace-pre-line text-base">{{ etymology }}</p>
-    <!-- A limit or a locked feature is said where the tap was, not at the foot of the card. -->
+    <!-- A limit is said where the tap was, not at the foot of the card. -->
     <ExploreNotice v-else-if="noticeAt === 'etymology'" :notice="notice" />
   </CardFold>
 </template>
@@ -30,7 +32,7 @@ import MonsterLoader from "./MonsterLoader.vue";
 
 /** `pending`: the card is still streaming in; the row holds its place. */
 const props = defineProps<{ explore: WordExplore; pending?: boolean }>();
-const { busy, etymology, etymologyOpen, eligible, notice, noticeAt, revealed, loadEtymology } = props.explore;
+const { gateOf, busy, etymology, etymologyOpen, eligible, notice, noticeAt, revealed, loadEtymology } = props.explore;
 const id = useId();
 
 // A long history opens from its first line: centred, its start sat above the screen.

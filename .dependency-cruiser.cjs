@@ -196,6 +196,13 @@ module.exports = {
       to: { path: "." },
     },
     {
+      name: "paid-features-browser-safe",
+      comment: "@polyglot/core/paid-features ships to the browser, so it imports nothing.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/entitlements/paid-features\\.ts$" },
+      to: { path: "." },
+    },
+    {
       name: "core-word-feed-allowlist",
       comment: "word-feed deals words as word-snake does (its picker) and fills up from starter-words",
       severity: "error",

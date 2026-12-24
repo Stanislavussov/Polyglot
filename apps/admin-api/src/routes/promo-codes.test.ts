@@ -77,7 +77,7 @@ describe("promo codes in the admin panel", () => {
     const app = await buildApp();
     const payload = { features: ["mentor"], days: null };
     expect((await app.inject({ method: "POST", url: "/users/7/grants", payload })).statusCode).toBe(201);
-    expect(promoRepo.grantByHand).toHaveBeenCalledWith(7, ["mentor"], null, expect.any(Date));
+    expect(promoRepo.grantByHand).toHaveBeenCalledWith(7, { ...payload, limits: {} }, expect.any(Date));
 
     promoRepo.endGrant.mockResolvedValue(true);
     expect((await app.inject({ method: "DELETE", url: "/users/7/grants/3" })).statusCode).toBe(204);
@@ -86,6 +86,23 @@ describe("promo codes in the admin panel", () => {
 
     userRepo.findById.mockResolvedValue(null);
     expect((await app.inject({ method: "POST", url: "/users/8/grants", payload })).statusCode).toBe(404);
+  });
+
+  it("gives the extension only with a daily number, by hand and by code", async () => {
+    const app = await buildApp();
+    const gift = { features: ["extension"], days: null };
+    const limits = (count: number) => ({ extension: { count, window: "day" } });
+    const give = (payload: object) => app.inject({ method: "POST", url: "/users/7/grants", payload });
+    expect((await give(gift)).statusCode).toBe(400);
+    expect((await give({ ...gift, limits: limits(0) })).statusCode).toBe(400);
+    expect((await give({ ...gift, limits: limits(100) })).statusCode).toBe(201);
+    expect(promoRepo.grantByHand).toHaveBeenCalledWith(7, { ...gift, limits: limits(100) }, expect.any(Date));
+
+    const code = (extra: object) =>
+      app.inject({ method: "POST", url: "/promo-codes", payload: { ...SPRING, features: ["extension"], ...extra } });
+    expect((await code({})).statusCode).toBe(400);
+    expect((await code({ limits: limits(50) })).statusCode).toBe(201);
+    expect(promoRepo.createCode).toHaveBeenCalledWith(expect.objectContaining({ limits: limits(50) }));
   });
 
   it.each([

@@ -8,6 +8,9 @@
     "package": "pnpm run build && cd dist/chrome && zip -qr ../polyglot-chrome.zip . -x '.*'",
     "clean": "rm -rf dist tsconfig.tsbuildinfo"
   },
+  "dependencies": {
+    "@polyglot/core": "workspace:*"
+  },
   "devDependencies": {
     "@types/chrome": "^0.1.0",
     "esbuild": "^0.28.2",

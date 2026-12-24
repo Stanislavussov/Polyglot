@@ -1,3 +1,4 @@
+export { extensionAccess } from "./extension-access.js";
 export { MAX_CONTEXT_LENGTH } from "./lookup-context.js";
 export {
   arrangeLookupSections,
@@ -17,6 +18,7 @@ export {
 } from "./quick-lookup.service.js";
 export {
   DEFAULT_QUICK_LOOKUP_CONFIG,
+  EXTENSION_GRANT_DAILY,
   MAX_QUICK_LOOKUP_LENGTH,
   QUICK_LOOKUP_DAILY_CEILING,
 } from "./quick-lookup-config.js";

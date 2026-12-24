@@ -8,7 +8,7 @@
           :href="mode.href"
           :aria-current="mode.page === page ? 'page' : undefined"
           :class="['state-layer flex h-full flex-col items-center gap-2 rounded-3xl p-4 text-center', HUE_SOFT[mode.hue]]"
-          @click="onClick($event, mode.page)"
+          @click="onClick($event, mode)"
         >
           <ShapeIcon :hue="mode.hue" :lobes="mode.lobes" class="size-14"><component :is="mode.icon" class="size-6" /></ShapeIcon>
           <span class="flex max-w-full items-center gap-1 text-base font-semibold text-ink">
@@ -26,12 +26,13 @@
             :href="mode.href"
             :aria-current="mode.page === page ? 'page' : undefined"
             class="state-layer flex min-h-12 items-center gap-3 rounded-2xl px-2 py-1 text-base font-semibold"
-            @click="onClick($event, mode.page)"
+            @click="onClick($event, mode)"
           >
             <span :class="['grid size-10 shrink-0 place-items-center rounded-full', HUE_SOFT[mode.hue]]">
               <component :is="mode.icon" class="size-5" aria-hidden="true" />
             </span>
             <span class="min-w-0 flex-1">{{ t(`web.learn.hub.${mode.page}.title`) }}</span>
+            <PaidBadge v-if="needsPlan(mode.feature)" />
             <Check v-if="mode.page === page" class="size-5 shrink-0 text-primary" aria-hidden="true" />
           </a>
         </li>
@@ -45,10 +46,12 @@ import { Check } from "lucide-vue-next";
 import { computed } from "vue";
 import { HUE_SOFT } from "../lib/hues";
 import { t } from "../lib/i18n";
-import { featuredModes, learnModes } from "../lib/learn-modes";
-import { isPlainClick } from "../lib/navigation";
+import { featuredModes, type LearnMode, learnModes } from "../lib/learn-modes";
 import type { PageName } from "../lib/types";
+import { isPlainClick } from "../lib/navigation";
 import { useLearnFeatures } from "../lib/use-learn-features";
+import { needsPlan, showPlansFor } from "../lib/paid-features";
+import PaidBadge from "./PaidBadge.vue";
 import BottomSheet from "./BottomSheet.vue";
 import ShapeIcon from "./ShapeIcon.vue";
 
@@ -59,10 +62,12 @@ const features = useLearnFeatures();
 const featured = computed(() => featuredModes(learnModes(features.value)));
 const groups = computed(() => learnModes(features.value, { withoutFeatured: true }));
 
-function onClick(event: MouseEvent, target: PageName): void {
+function onClick(event: MouseEvent, mode: LearnMode): void {
   if (!isPlainClick(event)) return;
   event.preventDefault();
   emit("close");
-  emit("navigate", target);
+  const locked = needsPlan(mode.feature);
+  if (locked) showPlansFor(locked);
+  else emit("navigate", mode.page);
 }
 </script>
