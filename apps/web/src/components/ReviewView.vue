@@ -45,9 +45,10 @@
       <header class="space-y-3">
         <p v-if="picked" class="text-sm font-semibold uppercase tracking-wide text-primary">{{ t("web.review.picked") }}</p>
         <p v-else-if="card.ahead" class="text-sm font-semibold uppercase tracking-wide text-ink-muted">{{ t("web.review.ahead") }}</p>
-        <!-- Sound sits by the language, on every card: you want to hear the word while reading it. -->
+        <!-- Sound sits by the language, on every card: you want to hear the word while reading it.
+             The card's buttons share this row, so the word below has the full width. -->
         <div class="flex items-center gap-2">
-          <LangBadge :code="card.detail.sourceLang" />
+          <LangBadge yielding :code="card.detail.sourceLang" />
           <SpeakButton
             v-if="speaks(card.detail.sourceLang)"
             :entry-id="card.entryId"
@@ -56,49 +57,49 @@
             :access="card.audio.access"
             @notice="showNotice"
           />
-        </div>
-        <div class="flex items-start gap-2">
-          <WordHeadline class="flex-1" as="h2" size="xl" :text="card.front.headword" :emoji="card.detail.emoji" />
-          <WordExploreMenu :explore="explore" />
-          <PopoverRoot :open="frontOpen" @update:open="setFrontPanel">
-            <PopoverTrigger class="btn-icon" :aria-label="t('web.review.frontSettings')" :title="t('web.review.frontSettings')">
-              <Settings2 class="size-4" aria-hidden="true" />
-            </PopoverTrigger>
-            <PopoverPortal>
-              <!-- A floating panel, not an inline block: opening it must not push the card down. -->
-              <PopoverContent
-                align="end"
-                :side-offset="8"
-                :collision-padding="16"
-                class="z-30 w-80 max-w-[calc(100vw-2rem)] menu p-2 [overflow-wrap:normal]"
-              >
-                <p class="px-3 pb-2 pt-2 text-sm font-semibold text-ink-muted">{{ t("web.review.frontSettings") }}</p>
-                <p v-if="!frontFields" class="px-3 py-2 text-sm text-ink-muted">{{ t("web.common.loading") }}</p>
-                <label
-                  v-for="field in frontFieldKeys"
-                  v-else
-                  :key="field"
-                  :class="[
-                    'flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base',
-                    frontHas(field) ? 'cursor-pointer [@media(hover:hover)]:hover:bg-surface-muted' : 'cursor-not-allowed opacity-50',
-                  ]"
+          <div class="ml-auto flex shrink-0 items-center gap-2">
+            <WordExploreMenu :explore="explore" />
+            <PopoverRoot :open="frontOpen" @update:open="setFrontPanel">
+              <PopoverTrigger class="btn-icon" :aria-label="t('web.review.frontSettings')" :title="t('web.review.frontSettings')">
+                <Settings2 class="size-4" aria-hidden="true" />
+              </PopoverTrigger>
+              <PopoverPortal>
+                <!-- A floating panel, not an inline block: opening it must not push the card down. -->
+                <PopoverContent
+                  align="end"
+                  :side-offset="8"
+                  :collision-padding="16"
+                  class="z-30 w-80 max-w-[calc(100vw-2rem)] menu p-2 [overflow-wrap:normal]"
                 >
-                  <input
-                    type="checkbox"
-                    class="size-5 shrink-0"
-                    :checked="frontFields[field] && frontHas(field)"
-                    :disabled="!frontHas(field)"
-                    @change="setFrontField(field, ($event.target as HTMLInputElement).checked)"
-                  />
-                  <span class="flex min-w-0 flex-1 flex-col">
-                    {{ t(`web.review.front.${field}`) }}
-                    <span v-if="!frontHas(field)" class="text-sm text-ink-muted">{{ t("web.review.front.missing") }}</span>
-                  </span>
-                </label>
-              </PopoverContent>
-            </PopoverPortal>
-          </PopoverRoot>
+                  <p class="px-3 pb-2 pt-2 text-sm font-semibold text-ink-muted">{{ t("web.review.frontSettings") }}</p>
+                  <p v-if="!frontFields" class="px-3 py-2 text-sm text-ink-muted">{{ t("web.common.loading") }}</p>
+                  <label
+                    v-for="field in frontFieldKeys"
+                    v-else
+                    :key="field"
+                    :class="[
+                      'flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-base',
+                      frontHas(field) ? 'cursor-pointer [@media(hover:hover)]:hover:bg-surface-muted' : 'cursor-not-allowed opacity-50',
+                    ]"
+                  >
+                    <input
+                      type="checkbox"
+                      class="size-5 shrink-0"
+                      :checked="frontFields[field] && frontHas(field)"
+                      :disabled="!frontHas(field)"
+                      @change="setFrontField(field, ($event.target as HTMLInputElement).checked)"
+                    />
+                    <span class="flex min-w-0 flex-1 flex-col">
+                      {{ t(`web.review.front.${field}`) }}
+                      <span v-if="!frontHas(field)" class="text-sm text-ink-muted">{{ t("web.review.front.missing") }}</span>
+                    </span>
+                  </label>
+                </PopoverContent>
+              </PopoverPortal>
+            </PopoverRoot>
+          </div>
         </div>
+        <WordHeadline as="h2" size="xl" :text="card.front.headword" :emoji="card.detail.emoji" />
         <SynonymList :synonyms="card.front.synonyms" />
         <p v-if="card.front.hint" class="flex items-start gap-2 text-base italic text-ink-muted"><Lightbulb class="mt-1 size-4 shrink-0" aria-hidden="true" />{{ card.front.hint }}</p>
         <p v-if="card.front.example" class="border-l-2 border-line pl-3 text-base font-medium">{{ card.front.example }}</p>
