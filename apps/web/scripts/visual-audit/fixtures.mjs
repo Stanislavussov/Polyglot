@@ -4,6 +4,7 @@
  * Keys are "METHOD /path" without the /api prefix; a page that calls something missing gets a 404 and the
  * audit prints MISSING, so add the answer here when a page grows a new request.
  */
+import { createCustomsSession } from "@polyglot/core/word-customs";
 import { createFeedSession } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
 
@@ -330,6 +331,19 @@ export function fixtures(long, ui = "en") {
           return { ...item, lang: "de", options, right: i % 3 };
         }),
       ),
+    },
+    "POST /games/customs": {
+      audio: "ok",
+      game: {
+        language: "en",
+        level: "B2",
+        session: createCustomsSession([
+          { id: "get rid of", entryId: 1, meaning: "избавиться от", example: "I finally got rid of that old sofa.", forged: null, note: "Подходит и для вещей, и для привычек, и для простуды." },
+          long
+            ? { id: "err on the side of caution", entryId: null, meaning: "не было бы счастья, да несчастье помогло", example: "Under no circumstances should you open this door before the others arrive.", forged: { line: "example", text: "Under no circumstances you should open this door before the others arrive." }, note: "Если фраза начинается с not only и дальше идёт действие, порядок слов как в вопросе: was he." }
+            : { id: "stool", entryId: null, meaning: "табурет", example: "I made it.", forged: { line: "example", text: "I did it." }, note: "Стул — chair." },
+        ]),
+      },
     },
     "GET /onboarding": { onboarded: false, step: 0, hookWords: { de: ["Hund", "Katze"] } },
     "GET /word-picker/presets": {

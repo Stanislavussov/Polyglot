@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|starter-words|promo|photo-words)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-customs|starter-words|promo|photo-words)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -203,6 +203,23 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(word-feed|word-snake|starter-words|i18n)/",
+      },
+    },
+    {
+      name: "word-customs-engine-browser-safe",
+      comment: "Same as word-snake: @polyglot/core/word-customs (session.ts) ships to the browser, so it imports nothing.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/word-customs/session\\.ts$" },
+      to: { path: "." },
+    },
+    {
+      name: "core-word-customs-allowlist",
+      comment: "word-customs shuffles as word-snake does and saves its words through vocabulary",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/word-customs/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(word-customs|word-snake|vocabulary)/",
       },
     },
     {

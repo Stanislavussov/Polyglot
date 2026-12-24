@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { featuredModes, LEARN_MODE_GROUPS, learnModes } from "./learn-modes";
 
-const NONE = { talk: false, liveTalk: false, kids: false };
-const TESTER = { talk: true, liveTalk: false, kids: false };
-const ADMIN = { talk: true, liveTalk: true, kids: false };
+const NONE = { talk: false, liveTalk: false, kids: false, customs: false };
+const TESTER = { ...NONE, talk: true };
+const ADMIN = { ...TESTER, liveTalk: true };
 
 const pages = (modes: readonly { page: string }[]) => modes.map((mode) => mode.page);
 
@@ -31,6 +31,14 @@ describe("learning modes", () => {
     expect(pages(learnModes(ADMIN).flatMap((group) => group.modes))).toEqual(
       expect.arrayContaining(["talk", "lesson", "mistakes"]),
     );
+  });
+});
+
+describe("word customs", () => {
+  it("is offered among the games only to a learner whose languages it has words for", () => {
+    const games = (customs: boolean) => pages(learnModes({ ...NONE, customs })[0]?.modes ?? []);
+    expect(games(false)).toEqual(["snake", "feed"]);
+    expect(games(true)).toEqual(["snake", "feed", "customs"]);
   });
 });
 

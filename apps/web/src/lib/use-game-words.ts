@@ -12,6 +12,8 @@ export interface GameWordRef {
 export function useGameWords(
   onSaved: (starterId: string, lang: string, entryId: number) => void,
   remember: () => void,
+  /** How this game's ready-made words are saved: "Word customs" has a set of its own. */
+  saveReady: (id: string, lang: string) => Promise<{ entryId: number }> = learnApi.snakeSaveStarter,
 ) {
   /** Entries taken out of the dictionary from the game, so the word still offers to put them back. */
   const removed = ref<number[]>([]);
@@ -42,7 +44,7 @@ export function useGameWords(
     changeWord(async () => {
       for (const { starterId, entryId, lang } of words) {
         if (!starterId || entryId !== null) continue;
-        onSaved(starterId, lang, (await learnApi.snakeSaveStarter(starterId, lang)).entryId);
+        onSaved(starterId, lang, (await saveReady(starterId, lang)).entryId);
       }
     });
 

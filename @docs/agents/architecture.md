@@ -148,6 +148,13 @@ Behavioral invariants, not API surface — read source for signatures.
   from another card of the entry or its `nativeMeaning`; a word with neither is not asked. A right pick of three grades only a due word (`FeedItem.due`); a miss always does.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 
+- `packages/core/src/modules/word-customs` ("Word customs") plays ready-made passports, not the dictionary: a word, its translation
+  and an example, one of which may be forged. A set belongs to a pair of languages (`sets/en-ru.ts`), since a false friend is false
+  for one native language alone; `customsLanguage` says who has a game, and the web hides it from everybody else. Nothing there is
+  made by AI during play, so a mistake can be found before a learner sees it. The level is the one the learner wants to learn: picked
+  in the game, kept on the device, never written to their settings. Games grade nothing; a saved word becomes an ordinary entry.
+  A new pair is one more set file plus a row in `SETS` and `PAIRS`. Its browser entry is `@polyglot/core/word-customs` (`session.ts`).
+
 ### Friends — `packages/core/src/modules/friends`
 
 - `service.ts` decides who becomes a friend: a request by nickname needs the other person's yes; a personal link is that yes

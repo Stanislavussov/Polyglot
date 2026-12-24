@@ -446,6 +446,7 @@ export type LearnPageName =
   | "mistakes"
   | "snake"
   | "feed"
+  | "customs"
   | "kids";
 export type PageName =
   | "translate"

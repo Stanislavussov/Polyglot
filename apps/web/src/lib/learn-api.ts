@@ -1,3 +1,4 @@
+import type { CustomsLevel, CustomsSession } from "@polyglot/core/word-customs";
 import type { FeedResult, FeedSession } from "@polyglot/core/word-feed";
 import type { SnakeResult, SnakeSession } from "@polyglot/core/word-snake";
 import { request } from "./api";
@@ -178,6 +179,12 @@ export const learnApi = {
   }) => request<{ game: FeedSession | null; audio: AudioAccess }>("POST", "/games/feed", body),
   feedResult: (entryId: number, result: FeedResult) =>
     request<void>("POST", `/games/feed/words/${entryId}`, { result }),
+  customsGame: (body: { level?: CustomsLevel; seen: string[]; again: string[] }) =>
+    request<{
+      game: { session: CustomsSession; language: string; level: CustomsLevel } | null;
+      audio: AudioAccess;
+    }>("POST", "/games/customs", body),
+  customsSaveWord: (id: string) => request<{ entryId: number }>("POST", "/games/customs/words", { id }),
   videos: (page: number) =>
     request<{
       videos: Video[];

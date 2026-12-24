@@ -304,7 +304,10 @@ the stage takes the height left between header and dock. A level is passed when 
 engine); level and stars are kept on the device. The timer never runs in a hidden tab or behind an open menu.
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
-The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
+"Word customs" (`CustomsView`) has no clock and no lives: the learner reads. The passport's lines are the buttons, so catching a fake
+means pointing at what is wrong; the answer always says what is right and why, and waits for "Next". The barrier of `CustomsBooth`
+only repeats what the words say.
+The rules come from `@polyglot/core/word-snake`, `@polyglot/core/word-feed` and `@polyglot/core/word-customs`, the engines the web may import (`architecture.md`).
 
 ## The monster
 

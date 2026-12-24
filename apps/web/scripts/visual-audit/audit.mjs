@@ -62,6 +62,7 @@ export const PAGES = {
   practice: "/learn/mistakes/?practice=1",
   snake: "/learn/snake/",
   feed: "/learn/feed/",
+  customs: "/learn/customs/",
   kids: "/learn/kids/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
@@ -411,6 +412,46 @@ async function feedWalk(page, shot) {
   return problems;
 }
 
+/** Plays "Word customs" to the end: a right pass, a wrong accusation with its long note, then the result list. */
+async function customsWalk(page, shot) {
+  const problems = [];
+  const check = async (state) => {
+    const { overflowX, sizes } = await page.evaluate(pageChecks);
+    if (overflowX) problems.push(`${state}: horizontal scroll by ${overflowX}px`);
+    const offScale = sizes.filter((size) => !TYPE_SCALE.has(size));
+    if (offScale.length) problems.push(`${state}: font sizes off the scale ${offScale.join(" ")}`);
+    for (const failure of new Set(await page.evaluate(contrastChecks))) problems.push(`${state}: contrast below WCAG AA, ${failure}`);
+    const button = await page.evaluate(() => {
+      const box = document.activeElement?.getBoundingClientRect();
+      const dock = [...document.querySelectorAll(".shadow-dock")].map((el) => el.getBoundingClientRect()).find((el) => el.height > 0);
+      return document.activeElement?.tagName === "BUTTON" && box.bottom > (dock?.top ?? innerHeight) + 1;
+    });
+    if (button) problems.push(`${state}: the button that goes on is under the dock or off the screen`);
+    await shot(state, false);
+  };
+  const main = page.locator("section .card > .btn-primary");
+  await main.click();
+  await page.locator("#customs-word").waitFor();
+  await page.waitForTimeout(400);
+  await check("play");
+  // The first passport of fixtures.mjs is real; accusing the second one's translation is wrong.
+  await main.click();
+  await page.waitForTimeout(700);
+  await check("right");
+  await main.click();
+  await page.locator("[aria-labelledby=customs-word] > button").first().click();
+  await page.waitForTimeout(700);
+  await check("missed");
+  await main.click();
+  await main.click();
+  await page.waitForTimeout(400);
+  await main.click();
+  await page.locator("ul.divide-y").waitFor();
+  await page.waitForTimeout(400);
+  await check("done");
+  return problems;
+}
+
 /** Headless browsers may lack the codec or the speaker, and real speech takes minutes: each clip ends at once. */
 function instantSpeech() {
   HTMLMediaElement.prototype.play = function () {
@@ -502,6 +543,7 @@ async function audit() {
         }
         if (name === "kids") entry.stage = await kidsWalk(page, shot);
         if (name === "feed") entry.feed = await feedWalk(page, shot);
+        if (name === "customs") entry.customs = await customsWalk(page, shot);
         if (name === "review") {
           await page.locator("article.card .btn-primary").click();
           await shot("answer");
@@ -547,6 +589,7 @@ function summarize(report) {
     for (const failure of new Set(entry.contrast)) problems.push(`${entry.tag}: contrast below WCAG AA, ${failure}`);
     for (const problem of entry.stage ?? []) problems.push(`${entry.tag}: kids mode, ${problem}`);
     for (const problem of entry.feed ?? []) problems.push(`${entry.tag}: feed the monster, ${problem}`);
+    for (const problem of entry.customs ?? []) problems.push(`${entry.tag}: word customs, ${problem}`);
     if (entry.modeBoxTops) {
       const [, mentor, grammar] = entry.modeBoxTops;
       if (mentor !== grammar) problems.push(`${entry.tag}: the text box moves between modes ${entry.modeBoxTops.join(" → ")}`);

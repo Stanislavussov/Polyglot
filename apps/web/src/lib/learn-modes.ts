@@ -9,6 +9,7 @@ import {
   Newspaper,
   Presentation,
   SpellCheck2,
+  Stamp,
   WandSparkles,
   Worm,
 } from "lucide-vue-next";
@@ -25,11 +26,12 @@ export interface LearnMode {
   lobes: number;
   /** A large tile on top of the phone's Learn sheet. */
   featured?: true;
-  /** Shown only to those who have it: lessons, mistakes and kids mode to testers, the talk with the tutor to the admin. */
+  /** Shown only to those who have it: lessons, mistakes and kids mode to testers, the talk with the tutor to the admin,
+   *  word customs to those whose languages it has a set for. */
   needs?: keyof LearnFeatures;
 }
 
-export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk" | "kids">;
+export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk" | "kids"> & { customs: boolean };
 
 export interface LearnModeGroup {
   key: "play" | "discover" | "practice" | "kids";
@@ -45,6 +47,7 @@ export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
     modes: [
       { page: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8, featured: true },
       { page: "feed", href: "/learn/feed/", icon: Candy, hue: "blue", lobes: 10 },
+      { page: "customs", href: "/learn/customs/", icon: Stamp, hue: "yellow", lobes: 6, needs: "customs" },
     ],
   },
   {
