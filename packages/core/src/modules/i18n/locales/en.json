@@ -1581,6 +1581,8 @@
   "web.kids.little": "Listens and taps pictures.",
   "web.kids.reader": "Listens, reads and spells words.",
   "web.kids.older": "The usual games and lessons fit.",
+  "web.kids.voice": "What language does the monster speak?",
+  "web.kids.voiceNote": "The words to learn are always in English.",
   "web.kids.toLearn": "Open Learn",
   "web.kids.start": "Play",
   "web.kids.stickers": "Stickers: {count} of {total}",

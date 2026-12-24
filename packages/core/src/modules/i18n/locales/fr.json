@@ -1581,6 +1581,8 @@
   "web.kids.little": "Il écoute et touche des images.",
   "web.kids.reader": "Il écoute, lit et compose des mots.",
   "web.kids.older": "Les jeux et leçons habituels conviennent.",
+  "web.kids.voice": "Quelle langue parle le monstre ?",
+  "web.kids.voiceNote": "Les mots à apprendre sont toujours en anglais.",
   "web.kids.toLearn": "Ouvrir Apprendre",
   "web.kids.start": "Jouer",
   "web.kids.stickers": "Autocollants : {count} sur {total}",

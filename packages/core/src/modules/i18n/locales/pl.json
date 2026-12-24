@@ -1581,6 +1581,8 @@
   "web.kids.little": "Słucha i dotyka obrazków.",
   "web.kids.reader": "Słucha, czyta i układa słowa.",
   "web.kids.older": "Pasują zwykłe gry i lekcje.",
+  "web.kids.voice": "W jakim języku mówi potworek?",
+  "web.kids.voiceNote": "Słówka do nauki są zawsze po angielsku.",
   "web.kids.toLearn": "Otwórz naukę",
   "web.kids.start": "Graj",
   "web.kids.stickers": "Naklejki: {count} z {total}",

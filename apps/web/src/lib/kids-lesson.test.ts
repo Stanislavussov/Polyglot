@@ -13,11 +13,12 @@
  *    and words to put in order.
  * 10. Everything said or shown has its recording and picture in the build.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { KIDS_LESSONS, KIDS_SOUNDS, KIDS_STICKERS, kidsClips, kidsItem, kidsPictureFiles } from "./kids-content";
 import { type KidsStep, kidsSteps, lessonAt, lessonClips, stickerAt, withRetry } from "./kids-lesson";
+import { KIDS_VOICE_LANGS, kidsLineClips } from "./kids-lines";
 import type { KidsKnowledge } from "./kids-memory";
 
 const LONGEST_LESSON = 14;
@@ -232,7 +233,16 @@ describe("kids content", () => {
     const recorded = [...kidsClips().map(({ id }) => id), ...KIDS_SOUNDS];
     for (const { steps } of [...everyLesson, ...readerLessons])
       expect(recorded).toEqual(expect.arrayContaining(lessonClips(steps)));
-    expect(recorded.filter((id) => !existsSync(publicFile(`audio/${id}.mp3`)))).toEqual([]);
+    expect([...recorded, ...kidsLineClips()].filter((id) => !existsSync(publicFile(`audio/${id}.mp3`)))).toEqual([]);
     expect(kidsPictureFiles().filter((id) => !existsSync(publicFile(`pictures/${id}.svg`)))).toEqual([]);
+  });
+
+  it("has a monster that speaks every interface language", () => {
+    const locales = new URL("../../../../packages/core/src/modules/i18n/locales", import.meta.url);
+    expect([...KIDS_VOICE_LANGS]).toEqual(
+      readdirSync(locales)
+        .map((file) => file.replace(".json", ""))
+        .sort(),
+    );
   });
 });
