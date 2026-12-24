@@ -25,6 +25,10 @@ const PHRASES_PER_STEP = 4;
 export const TRAIN = 9;
 export const ROOF = 3.07;
 const JUMP = 10;
+/** Enough to come down on the roof of a train from a single press; a higher one would fly over the whole train. */
+const LEAP = 12.3;
+/** A press this long before a train, in seconds, still comes down on its roof. */
+const LEAP_AHEAD = 0.9;
 const GRAVITY = 24;
 const SLIDE = 0.85;
 const CALM = 0.68;
@@ -67,7 +71,7 @@ export interface PassedGate extends Gate {
 }
 
 export type RunEvent =
-  | { type: "jump" | "double" | "slide" | "land" | "roof" | "lane" | "bump" | "words" | "life" }
+  | { type: "jump" | "leap" | "slide" | "land" | "roof" | "lane" | "bump" | "words" | "life" }
   | { type: "coin" | "hit"; thing: Thing }
   | { type: "gate"; gate: PassedGate }
   | { type: "phrase"; phrase: RunPhrase; clean: boolean; back: boolean }
@@ -92,6 +96,11 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
 }
 
 const pickOf = <T>(items: readonly T[], random: () => number): T => items[Math.floor(random() * items.length)] as T;
+
+/** An early press needs a higher leap, to be still above the roof when the train comes. */
+function leapFor(seconds: number): number {
+  return seconds < 0.5 ? LEAP : Math.max(LEAP, ROOF / seconds + (GRAVITY / 2) * seconds);
+}
 
 export class Run {
   dist = 0;
@@ -132,6 +141,8 @@ export class Run {
   private clean = true;
   private streak = 0;
   private slowed = 0;
+  /** On the way up to a roof: a press at the last moment must not end in the front of the train. */
+  private leaping = false;
   private wanted: "jump" | "duck" | null = null;
   private wantedFor = 0;
   private readonly calm: boolean;
@@ -182,12 +193,12 @@ export class Run {
     this.steer(target);
   }
 
-  /** One press clears a barrier; a second one in the air makes the long jump that reaches the roof of a train. */
+  /** One press is enough for everything: a short jump over a barrier, a high one when a train is next in the lane. A second press in the air jumps once more. */
   jump(): void {
     if (this.air && this.jumps < 2) {
       this.jumps = 2;
       this.vy = JUMP;
-      this.on({ type: "double" });
+      this.on({ type: "leap" });
       return;
     }
     if (this.air) {
@@ -195,10 +206,12 @@ export class Run {
       return;
     }
     this.slide = 0;
-    this.vy = JUMP;
     this.air = true;
-    this.jumps = 1;
-    this.on({ type: "jump" });
+    const seconds = this.secondsToTrain();
+    this.leaping = seconds !== null;
+    this.vy = seconds === null ? JUMP : leapFor(seconds);
+    this.jumps = this.leaping ? 2 : 1;
+    this.on({ type: this.leaping ? "leap" : "jump" });
   }
 
   duck(): void {
@@ -248,6 +261,18 @@ export class Run {
   private want(what: "jump" | "duck", seconds: number): void {
     this.wanted = what;
     this.wantedFor = seconds;
+  }
+
+  /** From a roof the short jump already reaches the next one. */
+  private secondsToTrain(): number | null {
+    if (this.ground > 0) return null;
+    const next = this.things
+      .filter(
+        ({ kind, knocked, lane, at }) => kind !== "coin" && !knocked && lane === this.lane && at > this.dist - 0.45,
+      )
+      .sort((a, b) => a.at - b.at)[0];
+    const seconds = next && next.length > 0 ? (next.at - this.dist) / this.speed : LEAP_AHEAD;
+    return seconds < LEAP_AHEAD ? seconds : null;
   }
 
   private trainBeside(lane: number): boolean {
@@ -310,7 +335,7 @@ export class Run {
       this.on({ type: "coin", thing });
       return;
     }
-    if (length > 0 && this.y > ROOF - 0.6) return;
+    if (length > 0 && (this.y > ROOF - 0.6 || (this.leaping && this.vy > 0))) return;
     // Early and late presses are forgiven: one moment in the air, or sliding, near the barrier is enough.
     if (kind === "j" ? this.y > 0.3 : kind === "s" && this.slide > 0) thing.cleared = true;
     if (thing.cleared || (length === 0 && this.dist < at + 0.4) || this.safe > 0) return;

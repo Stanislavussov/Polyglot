@@ -327,7 +327,7 @@ export class RunEngine {
         hero.hop();
         sound.tone({ from: 240, to: 520, seconds: 0.16, volume: 0.04 });
         return;
-      case "double":
+      case "leap":
         hero.flip();
         sound.tone({ from: 380, to: 860, seconds: 0.2, volume: 0.045 });
         return;
