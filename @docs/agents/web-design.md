@@ -35,6 +35,9 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    detail folds under a `CardFold` (Progress). No monster beside page titles.
 8. **The strip above the page is silent by default.** `TopStrip` shows only news, decided by `lib/top-strip.ts`:
    a gift just earned (any page, once) or the install offer (Translate only). No standing goals or progress there.
+   Above it, while the site is in beta, `BetaBar` stands on every page but onboarding and cannot be closed (owner,
+   2026-12-24): it opens the feedback form (`ReportSheet`) in place. The sign-in page only says "beta", with no link:
+   the form needs an account.
 
 ## Colour
 

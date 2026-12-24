@@ -1,5 +1,5 @@
 <template>
-  <ShellSkeleton v-if="!ready" :label="t('web.common.loading')" :placeholder="page === 'translate' ? '…' : undefined" />
+  <ShellSkeleton v-if="!ready" :label="t('web.common.loading')" :placeholder="page === 'translate' ? '…' : undefined" :onboarding="onboarding" />
   <div v-else class="flex min-h-dvh flex-col pt-14 md:flex-row md:pt-0">
     <!-- Onboarding shows no way out: the menu let learners skip into a translator with no languages. -->
     <aside
@@ -78,6 +78,8 @@
     </DialogRoot>
 
     <main class="relative flex min-w-0 flex-1 flex-col">
+      <!-- No way to close it while the site is in beta. Not in onboarding, which has one thing to finish. -->
+      <BetaBar v-if="!onboarding" />
       <!-- Silent by default: a gift just earned shows once, the install offer only on the start page, never over a task. -->
       <Transition name="collapse">
         <div v-if="stripNews" class="collapse-box">
@@ -132,6 +134,7 @@
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
     <InstallGuide />
     <ShareWordSheet />
+    <ReportSheet />
   </div>
   <AppToast />
 </template>
@@ -179,6 +182,7 @@ import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
 import AccessEndingNotice from "./AccessEndingNotice.vue";
+import BetaBar from "./BetaBar.vue";
 import BrandMark from "./BrandMark.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
@@ -195,6 +199,7 @@ import MonsterView from "./MonsterView.vue";
 import PlanView from "./PlanView.vue";
 import PromoView from "./PromoView.vue";
 import ProgressView from "./ProgressView.vue";
+import ReportSheet from "./ReportSheet.vue";
 import ReviewView from "./ReviewView.vue";
 import SettingsView from "./SettingsView.vue";
 import { captureEarlyInput, rememberTitle } from "../lib/early-input";

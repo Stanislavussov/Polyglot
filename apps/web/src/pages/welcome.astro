@@ -6,6 +6,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <BaseLayout title="Welcome">
   <AppShell client:only="vue" page="welcome">
-    <ShellSkeleton slot="fallback" label="Loading…" />
+    <ShellSkeleton slot="fallback" onboarding label="Loading…" />
   </AppShell>
 </BaseLayout>
