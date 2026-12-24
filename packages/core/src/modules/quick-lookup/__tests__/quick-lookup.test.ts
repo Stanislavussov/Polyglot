@@ -16,6 +16,7 @@
  *    AI is asked, and the AI is told which they are.
  * 7. The daily allowance comes from settings per plan; no plan and no role passes the safety cap.
  *    A lookup is recorded with zero credits, so normal translations are untouched.
+ *    An extension opened for one person lifts their plan's number, never the safety cap.
  * 8. A word read in a sentence is asked about in that sentence, and shared for that sentence only,
  *    as a hash. The bare word's answers step in only when the day's allowance is spent.
  */
@@ -23,7 +24,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { QuickTranslationEntry } from "../../../ports/quick-translation.repository.js";
 import { guessLookupLanguage } from "../lookup-languages.js";
 import { cleanSelection, type QuickLookupDeps, runQuickLookup } from "../quick-lookup.service.js";
-import { quickLookupLimit } from "../quick-lookup-allowance.js";
+import { quickLookupLimit, spentAllowance } from "../quick-lookup-allowance.js";
 import { DEFAULT_QUICK_LOOKUP_CONFIG, QUICK_LOOKUP_DAILY_CEILING } from "../quick-lookup-config.js";
 
 const user = { id: 7, audienceGroup: "product" as const, subscriptionPlan: "free" as const };
@@ -309,5 +310,17 @@ describe("quickLookupLimit", () => {
     ["free", "admin", QUICK_LOOKUP_DAILY_CEILING],
   ] as const)("%s / %s → %i", (subscriptionPlan, audienceGroup, limit) => {
     expect(quickLookupLimit({ id: 1, subscriptionPlan, audienceGroup }, config)).toBe(limit);
+  });
+});
+
+describe("spentAllowance for a person the extension was opened for", () => {
+  it.each([
+    ["the plan's number is spent", 30, ["extension"], true],
+    ["the safety cap is reached", QUICK_LOOKUP_DAILY_CEILING, ["extension"], false],
+    ["only another feature is open", 30, ["etymology"], false],
+  ])("%s → may ask on: %#", async (_case, used, features, mayAsk) => {
+    const counted = { countRequestsInWindow: vi.fn().mockResolvedValue(used) };
+    const access = { listFeatures: vi.fn().mockResolvedValue(new Set(features)) };
+    expect((await spentAllowance(counted, user, DEFAULT_QUICK_LOOKUP_CONFIG, access)) === null).toBe(mayAsk);
   });
 });

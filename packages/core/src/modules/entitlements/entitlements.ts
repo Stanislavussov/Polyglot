@@ -29,6 +29,8 @@ export const FEATURE_KEYS = {
   liveConversation: "liveConversation",
   /** Live voice conversation with the tutor (Task 90). */
   liveTalk: "liveTalk",
+  /** The browser extension without its paid limits, and nothing outside it: see `extensionAccess`. */
+  extension: "extension",
 } as const;
 
 export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS];
@@ -47,6 +49,11 @@ const ADMIN_ONLY_FEATURES: readonly string[] = [FEATURE_KEYS.liveTalk];
  * to plans.
  */
 export const ROLE_ONLY_FEATURES: readonly string[] = [FEATURE_KEYS.liveConversation, FEATURE_KEYS.liveTalk];
+
+/** What a plan can sell: the extension is only ever opened for one person, by a code or by hand. */
+export const PLAN_FEATURES: readonly string[] = ALL_FEATURES.filter(
+  (key) => !ROLE_ONLY_FEATURES.includes(key) && key !== FEATURE_KEYS.extension,
+);
 
 /** Audience groups that bypass every plan limit. */
 const UNLIMITED_ROLES: readonly AudienceGroup[] = ["admin", "tester"];

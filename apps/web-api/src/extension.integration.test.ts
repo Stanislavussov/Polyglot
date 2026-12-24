@@ -15,9 +15,17 @@
  * 8. The sentence decides the meaning: its answer is not the bare word's, and it is not kept.
  * 9. Looked-up words reach the account only when the extension sends them for that; the learner reads and
  *    deletes them on the website or from the extension, and nobody else sees them.
+ * 10. An extension opened for one person is free for them there: no daily number, word origins and audio
+ *    included. The website and the bot keep the same features closed, and the end of the access closes it all.
  */
 import { createHash, randomBytes } from "node:crypto";
-import { settingsAdapter, translationRequestRepository, userRepository } from "@polyglot/adapter-db";
+import {
+  productEventRepository,
+  promoRepository,
+  settingsAdapter,
+  translationRequestRepository,
+  userRepository,
+} from "@polyglot/adapter-db";
 import { type AIPort, DEFAULT_QUICK_LOOKUP_CONFIG, SettingsService } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
@@ -235,6 +243,47 @@ describe("browser extension", () => {
     expect(await post(web, "detail", asked, auth)).toMatchObject({ status: 403, body: { code: "locked" } });
     await userRepository.updateSubscriptionPlan(userId, "plus");
     expect((await post(web, "detail", asked, auth)).status).toBe(200);
+  });
+
+  it("is free for a person it was opened for, and only there", async () => {
+    const getQuickLookupConfig = async () => ({ ...DEFAULT_QUICK_LOOKUP_CONFIG, dailyByPlan: { free: 1 } });
+    const generateSpeech = vi.fn().mockResolvedValue({ bytes: new Uint8Array([1]), generationId: null });
+    const web = await createWebHarness({
+      ai: { ...countingAi().ai, generateSpeech },
+      settings: { getQuickLookupConfig },
+    });
+    const { cookie, userId } = await learner(web);
+    const auth = await connect(web, cookie);
+    const grant = await promoRepository.grantByHand(userId, ["extension"], null, new Date());
+
+    const lookup = () => post(web, "lookup", { text: freshWord(), pageLang: "cs" }, auth);
+    const origin = () => post(web, "detail", { text: freshWord(), sourceLang: "cs", section: "etymology" }, auth);
+    expect((await lookup()).status).toBe(200);
+    const { body } = await lookup();
+    expect(body.audio.access).toBe("ok");
+    const spoken = await web.app.inject({
+      method: "POST",
+      url: "/api/ext/speak",
+      headers: auth,
+      payload: { token: body.audio.tokens.cs },
+    });
+    expect(spoken.statusCode).toBe(200);
+    expect((await origin()).status).toBe(200);
+    expect((await web.call(cookie, "GET", "/api/extensions/sections")).body).toMatchObject({ locked: [] });
+
+    const user = (await userRepository.findById(userId))!;
+    const elsewhere = await web.bot.services.featureAccess!.listFeatures(user);
+    expect([...elsewhere]).toEqual(["extension"]);
+    expect((await web.call(cookie, "POST", "/api/photo/lookup", { text: freshWord(), sourceLang: "cs" })).status).toBe(
+      429,
+    );
+    await vi.waitFor(async () =>
+      expect(await productEventRepository.countForUser(userId, "feature.used", ["extension"], new Date(0))).toBe(2),
+    );
+
+    await promoRepository.endGrant(userId, grant.id, new Date());
+    expect((await lookup()).status).toBe(429);
+    expect((await origin()).status).toBe(403);
   });
 
   it("asks about the word in its sentence, apart from the bare word", async () => {

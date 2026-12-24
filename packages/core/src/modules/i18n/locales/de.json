@@ -962,6 +962,7 @@
   "web.plan.feature.etymology": "Wortherkunft (Etymologie)",
   "web.plan.feature.voiceInput": "Übersetzung von Sprachnachrichten",
   "web.plan.feature.mentor": "KI-Sprachmentor",
+  "web.plan.feature.extension": "Browser-Erweiterung ohne Einschränkungen",
   "web.plan.perMonth": "{price}/Monat",
   "web.plan.upgrade": "In Telegram upgraden",
   "web.plan.upgradeHint": "Die Zahlung läuft im Telegram-Bot.",

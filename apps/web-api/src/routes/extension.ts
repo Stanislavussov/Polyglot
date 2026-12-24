@@ -4,6 +4,9 @@ import {
   arrangeLookupSections,
   DETAIL_SECTIONS,
   defaultFeatureAccess,
+  extensionAccess,
+  FEATURE_KEYS,
+  isUnlimitedRole,
   LOOKUP_SECTION_MODES,
   LOOKUP_SECTIONS,
   logEvent,
@@ -130,12 +133,22 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
       lang,
       signSpeechToken(secret, user.id, { lang, text: resolvePronounceableText(card, lang, order) }),
     ]);
-    return { access: await audioAccess(services, user), tokens: Object.fromEntries(tokens) as Record<string, string> };
+    return {
+      access: await audioAccess(services, user, "extension"),
+      tokens: Object.fromEntries(tokens) as Record<string, string>,
+    };
   }
 
-  const featureAccess = services.featureAccess ?? defaultFeatureAccess;
+  const featureAccess = extensionAccess(services.featureAccess ?? defaultFeatureAccess);
   const cardSections = async (userId: number) =>
     arrangeLookupSections(await services.lookupSectionsRepository.get(userId));
+
+  /** The ending of a personal opening is announced only to someone who used it, so its lookups are counted. */
+  async function countOpenedUse(user: User): Promise<void> {
+    if (isUnlimitedRole(user.audienceGroup)) return;
+    const features = await featureAccess.listFeatures(user);
+    if (features.has(FEATURE_KEYS.extension)) countFeatureUse(services, user, FEATURE_KEYS.extension);
+  }
 
   /** The card's layout for the settings page, with the sections this plan does not include. */
   async function sectionSettings(user: User) {
@@ -247,15 +260,17 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
             languageCache: services.languageCache,
             quickTranslations: services.quickTranslationRepository,
             ai: services.ai,
+            featureAccess,
           },
         ),
         cardSections(request.learner.id),
       ]);
       if (outcome.status !== "done") return refuse(reply, outcome);
       const { status: _status, ...body } = outcome;
+      const [audio] = await Promise.all([wordAudio(request.learner, outcome), countOpenedUse(request.learner)]);
       return {
         ...body,
-        audio: await wordAudio(request.learner, outcome),
+        audio,
         sections: sections.filter(({ mode }) => mode !== "off"),
       };
     });

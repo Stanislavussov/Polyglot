@@ -962,6 +962,7 @@
   "web.plan.feature.etymology": "Původ slov (etymologie)",
   "web.plan.feature.voiceInput": "Překlad hlasových zpráv",
   "web.plan.feature.mentor": "AI jazykový mentor",
+  "web.plan.feature.extension": "Rozšíření prohlížeče bez omezení",
   "web.plan.perMonth": "{price}/měs.",
   "web.plan.upgrade": "Přejít do Telegramu",
   "web.plan.upgradeHint": "Platba probíhá v Telegram botovi.",

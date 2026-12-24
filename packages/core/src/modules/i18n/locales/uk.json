@@ -962,6 +962,7 @@
   "web.plan.feature.etymology": "Походження слів (етимологія)",
   "web.plan.feature.voiceInput": "Переклад голосових повідомлень",
   "web.plan.feature.mentor": "ШІ-наставник з мови",
+  "web.plan.feature.extension": "Розширення для браузера без обмежень",
   "web.plan.perMonth": "{price}/міс",
   "web.plan.upgrade": "Перейти в Telegram",
   "web.plan.upgradeHint": "Оплата відбувається в Telegram-боті.",

@@ -24,10 +24,12 @@ const mocks = vi.hoisted(() => {
     updatePlan: vi.fn(),
     updateAudienceGroup: vi.fn(),
     findByName: vi.fn(),
+    listOpenGrantsOf: vi.fn(),
   };
 });
 
 vi.mock("@polyglot/adapter-db", () => ({
+  promoRepository: { listOpenGrantsOf: mocks.listOpenGrantsOf },
   rateLimitPlanRepository: { findByName: mocks.findByName },
   userRepository: {
     listAdmin: mocks.listAdmin,
@@ -52,6 +54,7 @@ async function buildApp(role = "superadmin") {
 
 describe("userRoutes", () => {
   beforeEach(() => {
+    mocks.listOpenGrantsOf.mockResolvedValue([]);
     mocks.listAdmin.mockResolvedValue({ users: mocks.userRows, total: mocks.userRows.length });
     mocks.updateAudienceGroup.mockResolvedValue({
       id: 1,
@@ -82,6 +85,22 @@ describe("userRoutes", () => {
       page: 1,
       limit: 20,
     });
+    await app.close();
+  });
+
+  it("shows what was opened for each person next to them", async () => {
+    mocks.listOpenGrantsOf.mockResolvedValue([
+      { id: 5, userId: 1, features: ["extension"] },
+      { id: 6, userId: 2, features: ["mentor"] },
+    ]);
+    const app = await buildApp();
+
+    const response = await app.inject({ method: "GET", url: "/users?audienceGroup=tester" });
+
+    expect(mocks.listAdmin).toHaveBeenCalledWith(expect.objectContaining({ audienceGroup: "tester" }));
+    expect(mocks.listOpenGrantsOf).toHaveBeenCalledWith([1], expect.any(Date));
+    expect(response.json().users[0].grants).toEqual([{ id: 5, userId: 1, features: ["extension"] }]);
+    expect((await app.inject({ method: "GET", url: "/users?audienceGroup=boss" })).statusCode).toBe(400);
     await app.close();
   });
 

@@ -4,6 +4,7 @@ export {
   FEATURE_KEYS,
   FREE_FALLBACK,
   isUnlimitedRole,
+  PLAN_FEATURES,
   ROLE_ONLY_FEATURES,
   resolveEntitlements,
 } from "./entitlements.js";

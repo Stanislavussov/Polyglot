@@ -61,6 +61,26 @@ describe("userRepository (integration)", () => {
     expect(rows).toHaveLength(1);
   });
 
+  it("lists people for the admin panel: newest first whatever was changed, found by name, id and role", async () => {
+    const tag = `list_${uniqueTelegramId()}`;
+    const telegramIds = [uniqueTelegramId(), uniqueTelegramId(), uniqueTelegramId()];
+    const ids: number[] = [];
+    for (const telegramId of telegramIds) {
+      ids.push((await userRepository.create({ telegramId, username: `${tag}_${ids.length}` })).id);
+    }
+    const [oldest, middle, newest] = ids as [number, number, number];
+    const found = async (search: string, audienceGroup?: "tester") =>
+      (await userRepository.listAdmin({ page: 1, limit: 20, search, audienceGroup })).users.map((user) => user.id);
+
+    await userRepository.updateAudienceGroup(middle, "tester");
+
+    expect(await found(tag)).toEqual([newest, middle, oldest]);
+    expect(await found(`@${tag}_0`)).toEqual([oldest]);
+    expect(await found(String(telegramIds[2]))).toEqual([newest]);
+    expect(await found(String(oldest))).toContain(oldest);
+    expect(await found(tag, "tester")).toEqual([middle]);
+  });
+
   it("returns null when looking up an unknown user", async () => {
     // A domain id far above anything this run created.
     expect(await userRepository.findById(2_147_000_000)).toBeNull();
