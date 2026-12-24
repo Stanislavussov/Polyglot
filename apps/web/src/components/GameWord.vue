@@ -1,8 +1,6 @@
 <template>
   <PopoverRoot @update:open="onOpen">
-    <PopoverTrigger v-if="$slots.default" as-child><slot /></PopoverTrigger>
     <PopoverTrigger
-      v-else
       :lang="lang"
       class="relative max-w-full break-words rounded-lg underline decoration-dotted decoration-2 underline-offset-4 after:absolute after:-inset-2 after:content-['']"
       :aria-label="t('web.games.openWord', { word: item.answer })"
@@ -16,7 +14,6 @@
               v-if="audio !== 'off' && state !== 'removed'"
               :entry-id="item.entryId ?? undefined"
               :starter-id="item.starterId"
-              :day-word-id="item.dayWordId"
               :lang="lang"
               :text="item.answer"
               :access="audio"
@@ -50,17 +47,16 @@ import SaveToggle from "./word/SaveToggle.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
-type PlayedWord = Pick<SnakeItem, "entryId" | "starterId" | "answer" | "clue" | "clueLang"> & { dayWordId?: number };
-// The default slot replaces the underlined word as what opens the card; `translationShown` skips the game's "show the translation".
-const props = defineProps<{ item: PlayedWord; lang: string; audio: AudioAccess; state: SaveState; pending: boolean; failed: boolean; translationShown?: boolean }>();
+type PlayedWord = Pick<SnakeItem, "entryId" | "starterId" | "answer" | "clue" | "clueLang">;
+defineProps<{ item: PlayedWord; lang: string; audio: AudioAccess; state: SaveState; pending: boolean; failed: boolean }>();
 const emit = defineEmits<{ open: [open: boolean]; change: [change: "save" | "remove" | "restore"] }>();
 
-const translated = ref(props.translationShown || showGameTranslation.value);
+const translated = ref(showGameTranslation.value);
 const notice = ref<string | null>(null);
 
 function onOpen(open: boolean): void {
   if (open) {
-    translated.value = props.translationShown || showGameTranslation.value;
+    translated.value = showGameTranslation.value;
     notice.value = null;
   }
   emit("open", open);

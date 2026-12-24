@@ -5,6 +5,10 @@ export interface DailyWordRow {
   position: number;
   /** The same word in every language that has one: language code → text. */
   texts: Record<string, string>;
+  /** Language code → what the word means, explained in that language. */
+  meanings: Record<string, string>;
+  /** Language code → one sentence with the word, the same in every language. */
+  examples: Record<string, string>;
 }
 
 export interface DailyWord extends DailyWordRow {

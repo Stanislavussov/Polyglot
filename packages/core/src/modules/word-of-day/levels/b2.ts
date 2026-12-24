@@ -1,6 +1,6 @@
 export const B2_DAYS = `
 ambition|амбиция|амбіція|ambice|ambicja|der Ehrgeiz|ambition|ambición|ambizione|ambição|өршіл мақсат
-anticipation|предвкушение|передчуття|očekávání|wyczekiwanie|die Vorfreude|anticipation|expectación|attesa|expectativa|асыға күту
+anticipation|предвкушение|передчуття|očekávání|wyczekiwanie|die Vorfreude|impatience|expectación|attesa|expectativa|асыға күту
 awareness|осведомлённость|обізнаність|povědomí|świadomość|das Bewusstsein|prise de conscience|concienciación|consapevolezza|conscientização|хабардарлық
 balance|равновесие|рівновага|rovnováha|równowaga|das Gleichgewicht|équilibre|equilibrio|equilibrio|equilíbrio|тепе-теңдік
 breakthrough|прорыв|прорив|průlom|przełom|der Durchbruch|percée|gran avance|svolta|avanço|серпіліс
@@ -47,7 +47,7 @@ cherish|дорожить|плекати|opatrovat|pielęgnować|in Ehren halten|
 emphasize|подчёркивать|підкреслювати|zdůraznit|podkreślać|betonen|souligner|destacar|sottolineare|enfatizar|баса айту
 overcome|преодолеть|подолати|překonat|pokonać|überwinden|surmonter|superar|superare|superar|жеңу
 persuade|уговорить|умовити|přemluvit|namówić|überreden|persuader|persuadir|persuadere|persuadir|көндіру
-reveal|раскрыть|розкрити|odhalit|ujawnić|enthüllen|révéler|revelar|rivelare|revelar|әшкере ету
+reveal|раскрыть|розкрити|odhalit|ujawnić|enthüllen|révéler|revelar|rivelare|revelar|ашу
 stroll|прогуливаться|прогулюватися|procházet se|przechadzać się|spazieren gehen|se promener|pasear|passeggiare|passear|серуендеу
 linger|задерживаться|затримуватися|otálet|ociągać się|verweilen|s'attarder|demorarse|indugiare|demorar-se|кідіру
 vivid|яркий|яскравий|živý|żywy|lebhaft|vif|vívido|vivido|vívido|айқын
@@ -58,5 +58,5 @@ elegant|элегантный|елегантний|elegantní|elegancki|elegant|�
 outstanding|выдающийся|видатний|vynikající|wybitny|herausragend|remarquable|sobresaliente|eccezionale|notável|көрнекті
 considerate|внимательный к другим|уважний до інших|ohleduplný|taktowny|rücksichtsvoll|prévenant|considerado|premuroso|atencioso|ізетті
 breathtaking|захватывающий дух|захопливий|dechberoucí|zapierający dech|atemberaubend|à couper le souffle|impresionante|mozzafiato|de tirar o fôlego|таңғажайып
-down-to-earth|приземлённый|приземлений|přízemní|twardo stąpający po ziemi|bodenständig|terre à terre|con los pies en la tierra|con i piedi per terra|pé no chão|қарапайым
+down-to-earth|приземлённый|приземлений|stojící nohama na zemi|twardo stąpający po ziemi|bodenständig|terre à terre|con los pies en la tierra|con i piedi per terra|pé no chão|қарапайым
 `;

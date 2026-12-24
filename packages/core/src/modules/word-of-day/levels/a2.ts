@@ -29,7 +29,7 @@ path|тропинка|стежка|stezka|ścieżka|der Pfad|sentier|sendero|sen
 peace|мир|мир|mír|pokój|der Frieden|paix|paz|pace|paz|бейбітшілік
 pepper|перец|перець|pepř|pieprz|der Pfeffer|poivre|pimienta|pepe|pimenta|бұрыш
 pocket|карман|кишеня|kapsa|kieszeń|die Tasche|poche|bolsillo|tasca|bolso|қалта
-postcard|открытка|листівка|pohlednice|pocztówka|die Postkarte|carte postale|postal|cartolina|cartão-postal|ашық хат
+postcard|открытка|листівка|pohlednice|pocztówka|die Postkarte|carte postale|postal|cartolina|cartão-postal|ашықхат
 queen|королева|королева|královna|królowa|die Königin|reine|reina|regina|rainha|патшайым
 king|король|король|král|król|der König|roi|rey|re|rei|король
 recipe|рецепт|рецепт|recept|przepis|das Rezept|recette|receta|ricetta|receita|рецепт
@@ -57,6 +57,6 @@ strange|странный|дивний|divný|dziwny|seltsam|étrange|extraño|st
 friendly|дружелюбный|привітний|přátelský|przyjazny|freundlich|amical|amable|amichevole|amigável|жайдары
 fresh|свежий|свіжий|čerstvý|świeży|frisch|frais|fresco|fresco|fresco|балғын
 round|круглый|круглий|kulatý|okrągły|rund|rond|redondo|rotondo|redondo|дөңгелек
-special|особенный|особливий|zvláštní|wyjątkowy|außergewöhnlich|spécial|especial|speciale|especial|ерекше
+special|особенный|особливий|zvláštní|wyjątkowy|besondere|spécial|especial|speciale|especial|ерекше
 comfortable|удобный|зручний|pohodlný|wygodny|bequem|confortable|cómodo|comodo|confortável|жайлы
 `;

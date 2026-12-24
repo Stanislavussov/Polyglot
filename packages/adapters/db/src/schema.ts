@@ -708,6 +708,10 @@ export const dailyWords = pgTable(
     position: integer("position").notNull(),
     /** Language code → the word in that language; one row serves every language pair. */
     texts: jsonb("texts").$type<Record<string, string>>().notNull(),
+    /** Language code → what the word means, explained in that language. */
+    meanings: jsonb("meanings").$type<Record<string, string>>().notNull(),
+    /** Language code → one sentence with the word, the same in every language. */
+    examples: jsonb("examples").$type<Record<string, string>>().notNull(),
   },
   (t) => [uniqueIndex("daily_words_turn_idx").on(t.level, t.position)],
 );

@@ -38,7 +38,7 @@ async function audioUrl(): Promise<string> {
   const pick = props.pickItemId;
   const token = props.saveToken;
   const starter = props.starterId;
-  const dayWord = props.entryId === undefined ? props.dayWordId : undefined;
+  const dayWord = props.dayWordId;
   const key = dayWord !== undefined ? `day:${dayWord}:${props.lang}` : starter !== undefined ? `starter:${starter}:${props.lang}` : pick !== undefined ? `pick:${pick}` : token !== undefined ? `token:${token}:${props.lang}` : `${props.entryId}:${props.lang}`;
   const known = urls.get(key);
   if (known) return known;

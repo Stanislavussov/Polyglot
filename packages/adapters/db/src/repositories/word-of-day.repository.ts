@@ -24,8 +24,12 @@ export const wordOfDayRepository: WordOfDayRepository = {
       .values([...rows])
       .onConflictDoUpdate({
         target: [dailyWords.level, dailyWords.position],
-        set: { texts: sql`excluded.texts` },
-        setWhere: sql`${dailyWords.texts} is distinct from excluded.texts`,
+        set: {
+          texts: sql`excluded.texts`,
+          meanings: sql`excluded.meanings`,
+          examples: sql`excluded.examples`,
+        },
+        setWhere: sql`(${dailyWords.texts}, ${dailyWords.meanings}, ${dailyWords.examples}) is distinct from (excluded.texts, excluded.meanings, excluded.examples)`,
       })
       .returning({ id: dailyWords.id });
     return written.length;

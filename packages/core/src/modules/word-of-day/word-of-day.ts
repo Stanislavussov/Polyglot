@@ -1,7 +1,7 @@
 import type { UserLanguageSettings, UserRepository } from "../../ports/user.repository.js";
 import type { DailyWord, WordOfDayRepository } from "../../ports/word-of-day.repository.js";
 import { localDayKey } from "../momentum/momentum.math.js";
-import { type SaveReadyEntryDeps, saveReadyEntry } from "../vocabulary/save-ready-entry.js";
+import { keepReadyEntry, type SaveReadyEntryDeps } from "../vocabulary/save-ready-entry.js";
 import { DAILY_WORDS_PER_LEVEL, isDailyWordLevel } from "./daily-words.js";
 
 /** The level every learning language starts at (schema default). */
@@ -17,8 +17,11 @@ export interface WordOfDay {
   id: number;
   lang: string;
   text: string;
-  nativeLang: string;
-  translation: string;
+  /** The native language first, then the others the learner studies. */
+  translations: { lang: string; text: string }[];
+  /** What the word means, in the native language. */
+  meaning: string;
+  example: { target: string; native: string };
 }
 
 /** Today's word at the learner's level, or null when their languages have none. */
@@ -58,25 +61,40 @@ export async function findWordOfDay(
   return row && inLanguages(row, lang, settings);
 }
 
-/** Saves the word, or finds the entry the learner already has for it. */
-export function saveWordOfDay(
+/**
+ * Saves the word with its prepared explanation, example and translations, or finds the entry the learner already has.
+ * Everything a card needs was written in advance, so no AI is asked (unlike `saveReadyEntry`).
+ */
+export async function saveWordOfDay(
   deps: SaveReadyEntryDeps,
   userId: number,
-  word: WordOfDay,
-  plan?: string,
+  { text, lang, translations, meaning, example }: WordOfDay,
 ): Promise<number | null> {
-  return saveReadyEntry(deps, {
+  const kept = await keepReadyEntry(deps, {
     userId,
-    text: word.text,
-    lang: word.lang,
+    text,
+    lang,
     inputType: "word",
-    translations: [{ lang: word.nativeLang, text: word.translation }],
-    ...(plan ? { plan } : {}),
+    translations,
+    sourceUsage: { explanation: meaning, synonyms: [], examples: [{ context: "", ...example }] },
   });
+  return kept?.entryId ?? null;
 }
 
-function inLanguages(row: DailyWord, lang: string, { nativeLang }: UserLanguageSettings): WordOfDay | null {
+function inLanguages(row: DailyWord, lang: string, settings: UserLanguageSettings): WordOfDay | null {
+  const { nativeLang, learningLangs } = settings;
   const text = row.texts[lang];
-  const translation = row.texts[nativeLang];
-  return text && translation && lang !== nativeLang ? { id: row.id, lang, text, nativeLang, translation } : null;
+  if (!text || !row.texts[nativeLang] || lang === nativeLang) return null;
+  const translations = [...new Set([nativeLang, ...learningLangs])].flatMap((code) => {
+    const translation = code === lang ? undefined : row.texts[code];
+    return translation ? [{ lang: code, text: translation }] : [];
+  });
+  return {
+    id: row.id,
+    lang,
+    text,
+    translations,
+    meaning: row.meanings[nativeLang] ?? "",
+    example: { target: row.examples[lang] ?? "", native: row.examples[nativeLang] ?? "" },
+  };
 }

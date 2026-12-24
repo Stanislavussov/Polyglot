@@ -64,7 +64,10 @@ describe("wordOfDay", () => {
   });
 
   it("names a word by id only in a studied language", async () => {
-    expect(await findWordOfDay(learner(), 1, 1, "de")).toMatchObject({ text: "die Schwester", translation: "сестра" });
+    expect(await findWordOfDay(learner(), 1, 1, "de")).toMatchObject({
+      text: "die Schwester",
+      translations: [{ lang: "ru", text: "сестра" }],
+    });
     expect(await findWordOfDay(learner(), 1, 1, "en")).toBeNull();
     expect(await findWordOfDay(learner(), 1, 99_999, "de")).toBeNull();
   });

@@ -578,8 +578,9 @@ export interface WordOfDay {
   id: number;
   lang: string;
   text: string;
-  nativeLang: string;
-  translation: string;
+  translations: { lang: string; text: string }[];
+  meaning: string;
+  example: { target: string; native: string };
   entryId: number | null;
   audio: AudioAccess;
 }

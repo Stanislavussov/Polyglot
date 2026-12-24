@@ -201,8 +201,9 @@ Behavioral invariants, not API surface — read source for signatures.
 
 ### Word of the day — `packages/core/src/modules/word-of-day`
 
-- 60 prepared words per CEFR level, one row per concept with all eleven languages in it, so any pair is served with no AI
-  call. The list in `levels/*.ts` owns the text; `admin:seed` writes it to `daily_words` on every deploy, corrections included.
+- 60 prepared words per CEFR level, one row per concept with the word, its meaning and an example in all eleven
+  languages. Neither showing nor saving one asks the AI or spends a limit (`saveWordOfDay` skips the usual enrichment).
+  The lists in `levels/`, `meanings/` and `examples/` own the text; `admin:seed` writes it to `daily_words` on every deploy, corrections included.
   The app reads only the table.
 - The day changes at the learner's own midnight. Several studied languages take turns, one a day. After 60 words it starts over.
 - A client names a word by id and a studied language; the server takes the text from the table, as with starter words.

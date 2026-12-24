@@ -9,7 +9,7 @@ nadir|низшая точка|найнижча точка|nejhlubší bod|najni�
 apotheosis|апофеоз|апофеоз|apoteóza|apoteoza|die Apotheose|apothéose|apoteosis|apoteosi|apoteose|апофеоз
 dichotomy|дихотомия|дихотомія|dichotomie|dychotomia|die Dichotomie|dichotomie|dicotomía|dicotomia|dicotomia|дихотомия
 conundrum|головоломка|головоломка|hlavolam|łamigłówka|die knifflige Frage|casse-tête|rompecabezas|rompicapo|quebra-cabeça|шешуі қиын мәселе
-enigma|энигма|енігма|enigma|enigma|das Enigma|énigme|enigma|enigma|enigma|сырлы жұмбақ
+enigma|загадка|загадка|enigma|enigma|das Enigma|énigme|enigma|enigma|enigma|сырлы жұмбақ
 idiosyncrasy|особенность характера|своєрідність|osobitost|osobliwość|die Eigenheit|particularité|idiosincrasia|idiosincrasia|idiossincrasia|өзіндік ерекшелік
 leitmotif|лейтмотив|лейтмотив|leitmotiv|motyw przewodni|das Leitmotiv|leitmotiv|leitmotiv|leitmotiv|leitmotiv|лейтмотив
 metamorphosis|метаморфоза|метаморфоза|metamorfóza|metamorfoza|die Metamorphose|métamorphose|metamorfosis|metamorfosi|metamorfose|метаморфоза
@@ -27,7 +27,7 @@ aphorism|афоризм|афоризм|aforismus|aforyzm|der Aphorismus|aphorism
 archetype|архетип|архетип|archetyp|archetyp|der Archetyp|archétype|arquetipo|archetipo|arquétipo|архетип
 cacophony|какофония|какофонія|kakofonie|kakofonia|die Kakofonie|cacophonie|cacofonía|cacofonia|cacofonia|какофония
 clairvoyance|ясновидение|ясновидіння|jasnovidectví|jasnowidzenie|die Hellseherei|clairvoyance|clarividencia|chiaroveggenza|clarividência|көріпкелдік
-eulogy|надгробная речь|надгробна промова|smuteční řeč|mowa pogrzebowa|die Grabrede|éloge funèbre|panegírico|elogio funebre|elogio fúnebre|қоштасу сөзі
+eulogy|надгробная речь|надгробна промова|smuteční řeč|mowa pogrzebowa|die Grabrede|éloge funèbre|elogio fúnebre|elogio funebre|elogio fúnebre|қоштасу сөзі
 euphemism|эвфемизм|евфемізм|eufemismus|eufemizm|der Euphemismus|euphémisme|eufemismo|eufemismo|eufemismo|эвфемизм
 hedonism|гедонизм|гедонізм|hédonismus|hedonizm|der Hedonismus|hédonisme|hedonismo|edonismo|hedonismo|гедонизм
 iconoclast|ниспровергатель устоев|руйнівник традицій|obrazoborec|obrazoburca|der Bilderstürmer|iconoclaste|iconoclasta|iconoclasta|iconoclasta|дәстүр бұзушы
@@ -38,7 +38,7 @@ nonchalance|небрежная непринуждённость|невимуше
 nihilism|нигилизм|нігілізм|nihilismus|nihilizm|der Nihilismus|nihilisme|nihilismo|nichilismo|niilismo|нигилизм
 schadenfreude|злорадство|зловтіха|škodolibost|radość z cudzego nieszczęścia|die Schadenfreude|joie malveillante|regodeo|gioia maligna|alegria maldosa|табалау
 ascetic|аскетичный|аскетичний|asketický|ascetyczny|asketisch|ascétique|ascético|ascetico|ascético|тақуалық өмір сүретін
-ethereal|неземной|ефірний|éterický|eteryczny|ätherisch|éthéré|etéreo|etereo|etéreo|көкке тән нәзік
+ethereal|неземной|неземний|éterický|eteryczny|ätherisch|éthéré|etéreo|etereo|etéreo|аспани
 immutable|непреложный|непорушний|neměnný|niezmienny|unabänderlich|immuable|inmutable|immutabile|imutável|өзгермейтін
 impetuous|порывистый|рвучкий|zbrklý|porywczy|ungestüm|impétueux|impetuoso|impetuoso|impetuoso|алып-ұшпа
 inexorable|неумолимый|невблаганний|neúprosný|nieubłagany|unerbittlich|inexorable|inexorable|inesorabile|inexorável|бұлтартпас

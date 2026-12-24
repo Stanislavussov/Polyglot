@@ -30,7 +30,7 @@ export function wordOfDayRoutes(app: FastifyInstance, services: WebServices): vo
   app.post("/api/word-of-day/:id/save", async (request, reply) => {
     const { learner } = request;
     const word = await named(learner.id, request.params, request.body);
-    const entryId = word && (await saveWordOfDay(services, learner.id, word, learner.subscriptionPlan));
+    const entryId = word && (await saveWordOfDay(services, learner.id, word));
     if (!entryId) return reply.status(404).send({ code: "not_found" });
     logEvent("web.word_of_day_saved", { entryId, language: word.lang });
     return { entryId };

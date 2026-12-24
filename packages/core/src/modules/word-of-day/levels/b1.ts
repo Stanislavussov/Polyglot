@@ -11,7 +11,7 @@ audience|зрители|глядачі|publikum|publiczność|das Publikum|publi
 challenge|вызов|виклик|výzva|wyzwanie|die Herausforderung|défi|desafío|sfida|desafio|сынақ
 choice|выбор|вибір|volba|wybór|die Wahl|choix|elección|scelta|escolha|таңдау
 coincidence|совпадение|збіг|náhoda|zbieg okoliczności|der Zufall|coïncidence|coincidencia|coincidenza|coincidência|кездейсоқтық
-confidence|уверенность|впевненість|jistota|pewność|die Zuversicht|assurance|seguridad|sicurezza|segurança|сенімділік
+confidence|уверенность|впевненість|sebevědomí|pewność siebie|das Selbstvertrauen|assurance|confianza|fiducia|confiança|сенімділік
 curiosity|любопытство|цікавість|zvědavost|ciekawość|die Neugier|curiosité|curiosidad|curiosità|curiosidade|қызығушылық
 decision|решение|рішення|rozhodnutí|decyzja|die Entscheidung|décision|decisión|decisione|decisão|шешім
 event|событие|подія|událost|wydarzenie|das Ereignis|événement|acontecimiento|evento|acontecimento|оқиға
@@ -27,8 +27,8 @@ miracle|чудо|диво|zázrak|cud|das Wunder|miracle|milagro|miracolo|milagr
 mood|настроение|настрій|nálada|nastrój|die Stimmung|humeur|humor|umore|humor|көңіл күй
 passion|страсть|пристрасть|vášeň|pasja|die Leidenschaft|passion|pasión|passione|paixão|құштарлық
 respect|уважение|повага|respekt|szacunek|der Respekt|respect|respeto|rispetto|respeito|құрмет
-safety|безопасность|безпека|bezpečnost|bezpieczeństwo|die Sicherheit|sécurité|protección|protezione|proteção|қауіпсіздік
-stranger|незнакомец|незнайомець|cizinec|nieznajomy|der Fremde|inconnu|desconocido|sconosciuto|desconhecido|бейтаныс адам
+safety|безопасность|безпека|bezpečnost|bezpieczeństwo|die Sicherheit|sécurité|seguridad|sicurezza|segurança|қауіпсіздік
+stranger|незнакомец|незнайомець|neznámý člověk|nieznajomy|der Fremde|inconnu|desconocido|sconosciuto|desconhecido|бейтаныс адам
 strength|сила|сила|síla|siła|die Kraft|force|fuerza|forza|força|күш
 surprise|сюрприз|сюрприз|překvapení|niespodzianka|die Überraschung|surprise|sorpresa|sorpresa|surpresa|тосынсый
 tradition|традиция|традиція|tradice|tradycja|die Tradition|tradition|tradición|tradizione|tradição|дәстүр
