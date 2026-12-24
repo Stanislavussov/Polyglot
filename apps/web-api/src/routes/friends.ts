@@ -3,6 +3,7 @@ import { setTimeout } from "node:timers/promises";
 import {
   answerFriend,
   askFriend,
+  createSharedDictionary,
   listFriends,
   logEvent,
   openFriendCard,
@@ -14,6 +15,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
+import { nameSchema } from "./dictionary.js";
 
 const askBody = z.object({ nickname: z.string().max(100) });
 const answerBody = z.object({ accept: z.boolean() });
@@ -72,6 +74,23 @@ export function friendRoutes(app: FastifyInstance, services: WebServices): void 
     if (!params.success) return reply.status(400).send({ code: "bad_request" });
     await removeFriend(friends, request.learner.id, params.data.id);
     return list(request.learner.id);
+  });
+
+  /** A new dictionary for the two of them, made and offered in one step. */
+  app.post("/api/friends/:id/dictionaries", async (request, reply) => {
+    const params = idParams.safeParse(request.params);
+    if (!params.success) return reply.status(400).send({ code: "bad_request" });
+    const body = nameSchema.safeParse(request.body);
+    if (!body.success) return reply.status(400).send({ code: "invalid_name" });
+    const { name, icon } = body.data;
+    const outcome = await createSharedDictionary(services, request.learner.id, params.data.id, name, icon ?? null);
+    if (outcome.status === "invalid_name") return reply.status(400).send({ code: "invalid_name" });
+    if (outcome.status === "not_found") return reply.status(404).send({ code: "not_found" });
+    if (outcome.status !== "created") return reply.status(409).send({ code: outcome.status });
+    const { dictionaryId } = outcome;
+    logEvent("dictionary.created", { dictionaryId, nameLength: name.length, surface: "web" });
+    logEvent("shared_dictionary.invited", { dictionaryId });
+    return reply.status(201).send({ dictionaryId });
   });
 
   app.post("/api/friends/invite", async (request) => ({

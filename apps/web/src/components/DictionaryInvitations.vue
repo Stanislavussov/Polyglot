@@ -27,14 +27,12 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
+import { MAX_SHARED_DICTIONARIES } from "../lib/dictionary-limits";
 import { t } from "../lib/i18n";
 import { me } from "../lib/me-store";
 import { toast } from "../lib/toast";
 import type { DictionaryInvitation } from "../lib/types";
 import MonsterFigure from "./MonsterFigure.vue";
-
-// Mirrors MAX_SHARED_DICTIONARIES in core; the server is what enforces it.
-const MAX_SHARED_DICTIONARIES = 10;
 
 const props = defineProps<{ waiting: DictionaryInvitation[] }>();
 

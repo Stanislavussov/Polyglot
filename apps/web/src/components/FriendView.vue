@@ -25,18 +25,26 @@
         </dl>
       </div>
 
+      <DictionaryInvitations :waiting="invitations" />
+
       <div class="card mt-4">
         <h2 class="text-xl font-bold">{{ t("web.shared.dictionaries") }}</h2>
         <ul v-if="card.dictionaries.length" class="mt-1">
           <li v-for="dictionary in card.dictionaries" :key="dictionary.id">
             <a :href="`/dictionary/?dict=${dictionary.id}`" class="state-layer -mx-2 flex min-h-12 items-center gap-3 rounded-2xl px-2 py-2 text-base font-semibold">
               <span v-if="dictionary.icon" aria-hidden="true">{{ dictionary.icon }}</span>
-              <span class="min-w-0 flex-1 break-words">{{ dictionary.name }}</span>
+              <span class="min-w-0 flex-1 break-words">
+                {{ dictionary.name }}
+                <span v-if="!dictionary.joined" class="block text-sm font-normal text-ink-muted">{{ t("web.shared.invited") }}</span>
+              </span>
               <ChevronRight class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
             </a>
           </li>
         </ul>
         <p v-else class="mt-2 text-base text-ink-muted">{{ t("web.shared.none") }}</p>
+        <button type="button" class="btn-secondary mt-4 max-w-full whitespace-normal text-center max-sm:w-full" @click="creating = true">
+          <Plus class="size-5 shrink-0" aria-hidden="true" />{{ t("web.shared.create") }}
+        </button>
       </div>
 
       <div class="card mt-4">
@@ -64,21 +72,27 @@
           <a v-if="words.length" :href="`/friends/words/?with=${friend.id}`" class="btn-secondary">{{ t("web.friends.allWords") }}</a>
         </div>
       </div>
+      <SharedDictionarySheet :open="creating" :friend="friend" @close="creating = false" @created="created" />
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ChevronRight, Send } from "lucide-vue-next";
+import { ChevronRight, Plus, Send } from "lucide-vue-next";
 import { onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
+import { useFriendNews } from "../lib/friend-news";
 import { t } from "../lib/i18n";
 import { loadMe, me } from "../lib/me-store";
+import { oneAtATime } from "../lib/one-at-a-time";
 import { chooseWordUrl } from "../lib/send-to-friend";
-import type { Friend, FriendCard, HistoryWord, LearnerProfile } from "../lib/types";
+import { toast } from "../lib/toast";
+import type { DictionaryInvitation, Friend, FriendCard, HistoryWord, LearnerProfile } from "../lib/types";
 import BackLink from "./BackLink.vue";
+import DictionaryInvitations from "./DictionaryInvitations.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import SharedDictionarySheet from "./SharedDictionarySheet.vue";
 
 const STATS = {
   words: "web.progress.stat.words",
@@ -93,23 +107,42 @@ const friend = ref<Friend | null>(null);
 const card = ref<FriendCard | null>(null);
 /** Newest first. */
 const words = ref<HistoryWord[]>([]);
+/** Dictionaries this friend offers and the learner has not answered. */
+const invitations = ref<DictionaryInvitation[]>([]);
+const creating = ref(false);
 const problem = ref<string | null>(null);
 
 const senderOf = (word: HistoryWord): LearnerProfile | null => (word.mine ? (me.value?.profile ?? null) : friend.value);
 
-async function load(): Promise<void> {
+const load = oneAtATime(async () => {
   problem.value = null;
   try {
     // The words are not marked as seen here: the learner has not opened them yet.
-    const [shown, history] = await Promise.all([api.friendCard(friendId), api.friendWords(friendId), loadMe()]);
+    const [shown, history, waiting] = await Promise.all([
+      api.friendCard(friendId),
+      api.friendWords(friendId),
+      api.dictionaryInvitations().catch(() => ({ items: [] })),
+      loadMe(),
+    ]);
     card.value = shown;
     friend.value = history.friend;
     words.value = history.words.slice(0, LATEST_WORDS);
+    // A nickname is unique, so it tells whose invitation it is.
+    invitations.value = waiting.items.filter(({ admin }) => admin.nickname === history.friend.nickname);
   } catch (error) {
     const gone = error instanceof ApiError && (error.status === 404 || error.status === 400);
-    problem.value = gone ? "web.friends.gone" : "web.common.error";
+    // A failed refresh leaves the page that is already on the screen.
+    if (gone) problem.value = "web.friends.gone";
+    else if (!card.value) problem.value = "web.common.error";
   }
+});
+
+function created(): void {
+  creating.value = false;
+  toast(t("web.shared.invited"));
+  void load();
 }
 
 onMounted(load);
+useFriendNews(() => void load());
 </script>

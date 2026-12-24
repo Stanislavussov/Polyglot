@@ -137,3 +137,10 @@ switch promises numbers only: it needs its own consent.
 **Built (my choices):** the button, in the history and on the friend's page, opens the dictionary for that friend (`/dictionary/?sendTo=<id>`), with all its lists, filters and
 pages. Each word there has only "Open" and "Send". Sending returns to the history, where the word already stands.
 **Rejected:** a second, smaller dictionary in a sheet (the former `SendWordSheet`): only the newest 20 words and a search.
+
+## 2026-12-24: a shared dictionary from the friend's page
+
+**Asked by the owner:** a shared dictionary should be created right on the friend's page.
+
+**Built (my choices):** a button under "Shared dictionaries" asks for a name and an icon, creates the dictionary and invites the
+friend in one step. The friend still has to say yes, on "Friends" or on your page. Until then it is listed as "Invitation sent".

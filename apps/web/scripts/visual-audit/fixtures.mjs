@@ -214,7 +214,7 @@ export function fixtures(long, ui = "en") {
       admin: true,
       people: ["admin", "member", "invited"].map((role, i) => ({ id: i + 20, role, nickname: long ? "W".repeat(20) : ["Bagel", "Brave Crab", "Bodrý Krab"][i], monster: BUILT_MONSTER })),
     },
-    "GET /friends/3": { dictionaries: [{ id: 2, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳" }, { id: 3, name: "Travel", icon: null }], progress: { words: long ? 12480 : 120, mature: long ? 10240 : 35, activeDays: 14 } },
+    "GET /friends/3": { dictionaries: [{ id: 2, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", joined: true }, { id: 3, name: "Travel", icon: null, joined: false }], progress: { words: long ? 12480 : 120, mature: long ? 10240 : 35, activeDays: 14 } },
     "GET /friends/3/words": {
       friend: { id: 3, state: "friend", nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } },
       more: true,

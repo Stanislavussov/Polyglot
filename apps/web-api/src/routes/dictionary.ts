@@ -32,7 +32,7 @@ const querySchema = z.object({
 
 // One emoji, possibly several code points (flags, skin tones, ZWJ sequences) — never free text.
 const iconValue = z.string().trim().min(1).max(16).nullable();
-const nameSchema = z.object({ name: z.string().max(200), icon: iconValue.optional() });
+export const nameSchema = z.object({ name: z.string().max(200), icon: iconValue.optional() });
 const iconSchema = z.object({ icon: iconValue });
 const dictionaryParams = z.object({ dictionaryId: z.coerce.number().int().positive() });
 const entryParams = z.object({ entryId: z.coerce.number().int().positive() });

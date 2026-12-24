@@ -12,6 +12,8 @@ export interface CommonDictionary {
   id: number;
   name: string;
   icon: string | null;
+  /** False while the other person has not answered the invitation. */
+  joined: boolean;
 }
 
 export interface DictionaryInvitation {
@@ -36,7 +38,7 @@ export interface SharedDictionaryRepository {
   findByDictionary(dictionaryId: number): Promise<number | null>;
   /** Which of the learner's own dictionaries are shared. */
   dictionariesOf(userId: number): Promise<Set<number>>;
-  /** The learner's dictionaries that the other person has joined too. */
+  /** The learner's dictionaries that the other person has joined or is invited to. */
   inCommon(userId: number, otherId: number): Promise<CommonDictionary[]>;
   /** Makes the learner's dictionary the first of a shared one; called again, it returns the same one. */
   start(userId: number, dictionaryId: number): Promise<number>;

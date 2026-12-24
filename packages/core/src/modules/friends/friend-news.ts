@@ -64,6 +64,15 @@ export function withFriendNews(repositories: SocialRepositories, news: FriendNew
         if (invited) news.changed(userId);
         return invited;
       },
+      async join(sharedId, userId, dictionaryId) {
+        const joined = await sharedDictionaryRepository.join(sharedId, userId, dictionaryId);
+        if (joined) {
+          for (const person of await sharedDictionaryRepository.people(sharedId)) {
+            if (person.userId !== userId) news.changed(person.userId);
+          }
+        }
+        return joined;
+      },
       async removePerson(sharedId, userId) {
         await sharedDictionaryRepository.removePerson(sharedId, userId);
         news.changed(userId);
