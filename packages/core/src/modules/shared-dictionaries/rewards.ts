@@ -4,7 +4,7 @@ import type { SharedDictionaryRepository, WordAddition } from "../../ports/share
 import type { UserRepository } from "../../ports/user.repository.js";
 import { localDayKey } from "../momentum/momentum.math.js";
 import { LEARNER_REWARDS, type Reward, type RewardId, TEAM_REWARDS } from "./reward-list.js";
-import { daysInRow } from "./streak.js";
+import { daysInRow, teamDaysInRow } from "./streak.js";
 
 export interface RewardDeps {
   sharedDictionaryRepository: SharedDictionaryRepository;
@@ -50,8 +50,8 @@ export async function learnerStreak(deps: RewardDeps, userId: number): Promise<L
 }
 
 interface Team {
-  members: number[];
-  /** Days in a row of the member who has the fewest: together means everybody. */
+  /** With each one's own days in a row in this dictionary. */
+  members: { userId: number; days: number }[];
   days: number;
 }
 
@@ -61,15 +61,12 @@ async function teamOf(deps: RewardDeps, sharedId: number): Promise<Team | null> 
   if (members.length < 2) return null;
   const additions = await deps.sharedDictionaryRepository.additions({ sharedId });
   const streaks = await Promise.all(
-    members.map((userId) =>
-      streakOf(
-        deps,
-        userId,
-        additions.filter((addition) => addition.userId === userId),
-      ),
-    ),
+    members.map(async (userId) => {
+      const own = additions.filter((addition) => addition.userId === userId);
+      return { userId, days: (await streakOf(deps, userId, own)).days };
+    }),
   );
-  return { members, days: Math.min(...streaks.map(({ days }) => days)) };
+  return { members: streaks, days: teamDaysInRow(streaks.map(({ days }) => days)) };
 }
 
 /** How the members of a dictionary are doing together; null while the learner has nobody in it. */
@@ -103,11 +100,11 @@ export async function rewardDays(
     for (const userId of userIds)
       await grant(userId, reached(LEARNER_REWARDS, (await learnerStreak(deps, userId)).days));
     const team = await teamOf(deps, sharedId);
-    const together = reached(TEAM_REWARDS, team?.days ?? 0);
-    if (team && together.length > 0) {
-      const step = Math.max(...TEAM_REWARDS.filter(({ days }) => days <= team.days).map(({ days }) => days));
-      await deps.sharedDictionaryRepository.reachTeamDays(sharedId, step);
-      for (const userId of team.members) await grant(userId, together);
+    if (team) {
+      const steps = TEAM_REWARDS.filter(({ days }) => days <= team.days).map(({ days }) => days);
+      const open = await deps.sharedDictionaryRepository.reachTeamDays(sharedId, Math.max(0, ...steps));
+      // The team opens a step for good; its reward goes to whoever has kept the days too, the others when they catch up.
+      for (const { userId, days } of team.members) await grant(userId, reached(TEAM_REWARDS, Math.min(open, days)));
     }
   } catch (error) {
     logEvent("shared_dictionary.reward_failed", { sharedId, ...errorFields(error) }, "error");

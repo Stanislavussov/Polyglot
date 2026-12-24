@@ -1,5 +1,5 @@
 import { readMonster, type SharedDictionaryRepository } from "@polyglot/core";
-import { and, asc, count, eq, inArray, isNotNull, isNull, lt, notExists, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNotNull, isNull, notExists, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "../connection.js";
 import {
@@ -225,10 +225,12 @@ export const sharedDictionaryRepository: SharedDictionaryRepository = {
   },
 
   async reachTeamDays(sharedId, days) {
-    await getDb()
+    const [row] = await getDb()
       .update(sharedDictionaries)
-      .set({ teamDays: days })
-      .where(and(eq(sharedDictionaries.id, sharedId), lt(sharedDictionaries.teamDays, days)));
+      .set({ teamDays: sql`greatest(${sharedDictionaries.teamDays}, ${days})` })
+      .where(eq(sharedDictionaries.id, sharedId))
+      .returning({ teamDays: sharedDictionaries.teamDays });
+    return row?.teamDays ?? 0;
   },
 
   async undelivered(sharedId, userId) {
