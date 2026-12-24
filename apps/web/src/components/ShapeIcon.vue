@@ -1,5 +1,5 @@
 <template>
-  <!-- An icon on Material 3's "cookie" shape, a scalloped disc: the landing's cards and the Learn page share the look. -->
+  <!-- An icon on Material 3's "cookie" shape, a scalloped disc: the look of the cards on the landing page, which imports it from here. -->
   <span class="relative grid place-items-center" aria-hidden="true">
     <svg viewBox="0 0 100 100" :class="['absolute inset-0 size-full', HUE_ICON[hue]]" fill="currentColor"><path :d="outline" /></svg>
     <span class="relative text-hue-fg"><slot /></span>

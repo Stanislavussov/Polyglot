@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <BackLink v-if="screen === null" href="/learn/" :label="t('web.learn.back')" />
+    <BackLink v-if="screen === null" href="/learn/" :label="t('web.nav.learn')" />
     <BackLink v-else href="/learn/videos/" :label="backLabel" @click.prevent="goBack" />
     <!-- Focused when one screen replaces another, so a keyboard or a screen reader starts at its top. -->
     <h1 ref="heading" tabindex="-1" class="page-title outline-none [overflow-wrap:anywhere]">{{ screen === "found" ? searchedFor : t("web.learn.videos") }}</h1>

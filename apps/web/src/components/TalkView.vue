@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-6">
-    <a href="/learn/" class="-mb-2 flex w-fit min-h-11 items-center text-sm text-ink-muted hover:underline">{{ t("web.learn.back") }}</a>
+    <a href="/learn/" class="-mb-2 flex w-fit min-h-11 items-center text-sm text-ink-muted hover:underline">{{ t("web.nav.learn") }}</a>
     <h1 class="page-title">{{ t("web.talk.title") }}</h1>
 
     <p v-if="loadFailed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>

@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <BackLink href="/learn/" :label="t('web.learn.back')" />
+    <BackLink href="/learn/" :label="t('web.nav.learn')" />
     <h1 class="page-title">{{ t("web.learn.expressions") }}</h1>
 
     <div v-if="busy" class="card"><MonsterLoader :label="t('web.learn.expr.generating')" /></div>

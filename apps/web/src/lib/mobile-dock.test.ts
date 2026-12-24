@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { QUICK_TARGETS, quickTargetFor } from "./mobile-dock";
 
 describe("quick buttons", () => {
-  it("offers translate, dictionary, review and learning, in that order", () => {
-    expect(QUICK_TARGETS).toEqual(["translate", "dictionary", "review", "learn"]);
+  it("offers translate, dictionary, review, games and activities, in that order", () => {
+    expect(QUICK_TARGETS).toEqual(["translate", "dictionary", "review", "games", "learn"]);
   });
 
   it("lights the button of the page the learner is on", () => {
@@ -15,20 +15,15 @@ describe("quick buttons", () => {
     expect(quickTargetFor("ask")).toBe("dictionary");
   });
 
-  it("keeps Learn lit on its page and in every mode, games included", () => {
-    for (const page of [
-      "learn",
-      "pick",
-      "snake",
-      "feed",
-      "explain",
-      "run",
-      "grammar",
-      "mentor",
-      "expressions",
-      "talk",
-    ] as const) {
+  it("keeps Activities lit on its page and in every activity", () => {
+    for (const page of ["learn", "pick", "grammar", "mentor", "expressions", "talk", "kids"] as const) {
       expect(quickTargetFor(page)).toBe("learn");
+    }
+  });
+
+  it("keeps Games lit on its page and in every game", () => {
+    for (const page of ["games", "snake", "feed", "explain", "run"] as const) {
+      expect(quickTargetFor(page)).toBe("games");
     }
   });
 

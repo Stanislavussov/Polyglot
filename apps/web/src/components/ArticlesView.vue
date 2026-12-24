@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <BackLink href="/learn/" :label="t('web.learn.back')" />
+    <BackLink href="/learn/" :label="t('web.nav.learn')" />
     <h1 class="page-title">{{ t("web.learn.articles") }}</h1>
     <p class="text-base text-ink-muted">{{ t("web.learn.articles.hint") }}</p>
 

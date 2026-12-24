@@ -1,6 +1,6 @@
 <template>
   <section class="space-y-4">
-    <BackLink href="/learn/" :label="t('web.learn.back')" />
+    <BackLink href="/learn/" :label="t('web.nav.learn')" />
     <h1 class="page-title">{{ t("web.learn.pick") }}</h1>
 
     <MonsterLoader v-if="loading" compact :label="t('web.common.loading')" />

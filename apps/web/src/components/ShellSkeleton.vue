@@ -82,8 +82,8 @@
 
     <!-- The quick buttons of the loaded app, shape for shape. -->
     <div class="fixed inset-x-0 bottom-0 z-40 rounded-t-3xl border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] pt-1 shadow-dock md:hidden" aria-hidden="true">
-      <div class="grid h-16 grid-cols-4 items-center gap-1 px-2">
-        <div v-for="n in 4" :key="n" class="flex flex-col items-center gap-1.5"><div class="skeleton h-7 w-12 rounded-full" /><div class="skeleton h-2.5 w-10 rounded" /></div>
+      <div class="grid h-16 grid-cols-5 items-center px-1">
+        <div v-for="n in 5" :key="n" class="flex flex-col items-center gap-1.5"><div class="skeleton h-7 w-12 rounded-full" /><div class="skeleton h-2.5 w-10 rounded" /></div>
       </div>
     </div>
   </div>

@@ -1,11 +1,11 @@
 <template>
-  <!-- The four things a learner reaches for most, one tap away under the thumb: M3's navigation bar, an icon in a pill over its name. -->
+  <!-- The five things a learner reaches for most, one tap away under the thumb: M3's navigation bar, an icon in a pill over its name. -->
   <nav :aria-label="t('web.nav.quick')">
     <!-- touch-none: the browser would take a sideways slide as a pan and cancel it; the bar has nothing to scroll.
          No callout: a held thumb would open the iOS link preview instead of sliding on. -->
     <ul
       ref="bar"
-      class="grid h-16 touch-none select-none grid-cols-4 items-center gap-1 px-2 [-webkit-touch-callout:none]"
+      class="flex h-16 touch-none select-none items-center px-1 [-webkit-touch-callout:none]"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
@@ -14,7 +14,8 @@
       @touchstart.passive="ticker.begin()"
       @touchmove.passive="ticker.flush()"
     >
-      <li v-for="(item, index) in ITEMS" :key="item.page">
+      <!-- Each as wide as its name plus an equal share of the rest: five equal columns cut the longer names off. -->
+      <li v-for="(item, index) in ITEMS" :key="item.page" class="min-w-0 flex-auto">
         <component
           :is="item.href ? 'a' : 'button'"
           v-bind="item.href ? { href: item.href } : { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': learnOpen }"
@@ -28,14 +29,15 @@
         >
           <span
             :class="[
-              'grid h-8 w-14 place-items-center rounded-full transition-[background-color,color,transform] duration-150 motion-reduce:transition-none',
+              'grid h-8 w-14 max-[359px]:w-12 place-items-center rounded-full transition-[background-color,color,transform] duration-150 motion-reduce:transition-none',
               lit === index ? HUE_SOFT[item.hue] : [HUE_ICON[item.hue], '[@media(hover:hover)]:group-hover:bg-surface-muted'],
               pressed === index && 'scale-110',
             ]"
           >
             <component :is="item.icon" class="size-6" aria-hidden="true" />
           </span>
-          <span class="max-w-full truncate">{{ t(item.label) }}</span>
+          <!-- On the narrowest phones the German names fill the bar: tighter letters keep a gap between them. -->
+          <span class="max-w-full truncate max-[359px]:tracking-tighter">{{ t(item.label) }}</span>
         </component>
       </li>
     </ul>
@@ -43,7 +45,7 @@
 </template>
 
 <script setup lang="ts">
-import { BookOpen, GraduationCap, Languages, Sparkles } from "lucide-vue-next";
+import { BookOpen, Gamepad2, GraduationCap, Languages, Sparkles } from "lucide-vue-next";
 import { computed, ref, useTemplateRef } from "vue";
 import { dockSlotAt, scrubTicks } from "../lib/dock-scrub";
 import { createGestureTicker } from "../lib/gesture-ticker";
@@ -61,7 +63,7 @@ const current = computed(() => quickTargetFor(props.page));
 
 interface Item {
   page: QuickTarget;
-  /** None for Learn: it opens the sheet of modes over the page instead of leaving it. */
+  /** None for Activities: it opens the sheet of modes over the page instead of leaving it. */
   href?: string;
   label: string;
   icon: typeof Languages;
@@ -72,6 +74,7 @@ const ITEMS: readonly Item[] = [
   { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
   { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
   { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
+  { page: "games", href: "/learn/games/", label: "web.learn.hub.group.play", icon: Gamepad2, hue: "red" },
   { page: "learn", label: "web.nav.learn", icon: Sparkles, hue: "violet" },
 ];
 
@@ -95,9 +98,9 @@ const CLICK_AFTER_SLIDE_MS = 600;
 let swallowClickUntil = 0;
 
 function slotFor(event: PointerEvent): number | null {
-  const rect = bar.value?.getBoundingClientRect();
-  if (!rect) return null;
-  return dockSlotAt({ x: event.clientX, y: event.clientY }, rect, ITEMS.length);
+  if (!bar.value) return null;
+  const rights = Array.from(bar.value.children, (button) => button.getBoundingClientRect().right);
+  return dockSlotAt({ x: event.clientX, y: event.clientY }, { top: bar.value.getBoundingClientRect().top, rights });
 }
 
 function onPointerDown(event: PointerEvent): void {
