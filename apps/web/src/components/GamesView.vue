@@ -2,7 +2,7 @@
   <section>
     <BackLink href="/learn/" :label="t('web.learn.back')" />
     <h1 class="page-title mt-4">{{ t("web.learn.hub.group.play") }}</h1>
-    <LearnTiles :modes="games" pictures />
+    <LearnTiles :modes="games" />
   </section>
 </template>
 
