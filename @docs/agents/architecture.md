@@ -189,8 +189,8 @@ Behavioral invariants, not API surface — read source for signatures.
   `run.ts` holds the rules and is tested by playing whole runs, `engine.ts` draws them. `engine.ts` is imported when a run begins,
   because it brings three.js; the service worker leaves that file out of what every visitor saves. Phrases are not the learner's
   words, so a run grades nothing; it reports only `started` and `finished`.
-- "Word slope" needs no server either: a skier trains English phrasal verbs, a skateboarder collocations, 36 of each
-  (`pairs.json`, prepared by a model, with their meaning in every site language) with a recorded example (`public/slope/audio`,
+- "Word slope" needs no server either: a skier trains English phrasal verbs or collocations. The 99 pairs come in families that
+  share a word: give, wake, grow with "up" (`pairs.json`, prepared by a model, with their meaning in every site language) with a recorded example (`public/slope/audio`,
   `pnpm --filter @polyglot/web slope:audio`). All of it is in `apps/web/src/lib/slope`: `ride.ts` holds the rules and is tested by
   riding whole slopes, `painter.ts` draws them in a plain 2D canvas, `game.ts` joins the two. When a pair comes back is kept on
   the device, on the schedule of kids mode (`lib/kids-memory.ts`). It reports only `started` and `finished`.

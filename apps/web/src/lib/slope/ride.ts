@@ -1,60 +1,67 @@
 import { type KidsKnowledge as Knowledge, toRepeat } from "../kids-memory";
-import type { WordPair } from "./pairs";
+import { headOf, type WordPair } from "./pairs";
 
 /**
- * The rules of the slope, without a picture: tests ride whole slopes of it. Across, the slope goes from -1 to 1; down, the
- * same unit is used. Times are seconds.
+ * The rules of the ride, without a picture: tests ride whole ones. The skier holds one word and slides on by itself;
+ * lanterns with other words come towards it, and a jump catches one. Lengths are about the skier's height, times seconds.
  */
 
-/** From the words to their gate. It never shrinks as the ride gets faster: the slope teaches words, not reactions. */
-const CHOOSE = { usual: 6.5, calm: 11 };
-/** How long the whole pair stays to be read after its gate, before the next question. */
-const READ = { met: 2.6, right: 2.2, wrong: 4 };
-const SPEED = { start: 0.8, step: 0.12, most: 1.5, calm: 0.55 };
-const AFTER_CRASH = 0.3;
-const SIDEWAYS = 2.4;
-const HIT = 0.15;
-const SAFE = 1.2;
-export const TRICK = 0.85;
-/** Trees keep away from a gate, so a word is never lost to one. */
-const CLEAR = 1;
-const TREE_EVERY = 0.85;
-/** How far ahead trees are put: more than any screen shows. */
-const SIGHT = 6;
-/** Other questions before a pair comes back. */
-const COMES_BACK_AFTER = 2;
-const MOST_RETURNS = 2;
+/** From the moment a word shows to the moment it is reached. It never shrinks as the ride gets faster: it trains words, not reactions. */
+const CHOOSE = { usual: 4, calm: 7 };
+/** Between a word and the next one: the answer and its example are read then. */
+const BREATH = { usual: 2, calm: 3.5 };
+/** Time to take in a new word to hold. */
+const NEW_HEAD = 2.6;
+const PACE = { start: 2.3, step: 0.14, most: 3.6, calm: 1.6 };
+const GRAVITY = 9;
+const HOP = 3.3;
+/** The skier takes off this long before the word it has decided to catch. */
+const LEAP = 0.6;
+/** How high the feet are when the hands reach a lantern. */
+const CATCH = 1.1;
+/** Decided at the last instant, it is grabbed from below: a higher jump would leave the screen. */
+const STRONGEST = 6;
 
-const PAIRS_PER_RIDE = 6;
-const NEW_PER_RIDE = 6;
+const FAMILIES_PER_RIDE = 3;
+const PARTNERS_PER_FAMILY = 3;
+const STRANGERS_PER_FAMILY = 2;
+/** Other words before a mistaken one comes back; it does so once. */
+const COMES_BACK_AFTER = 2;
 
 export type Random = () => number;
-/** `meet` shows the answer; `ask` does not. */
-export type QuestionKind = "meet" | "ask";
-interface Question {
+
+/** `meet` says that the word belongs here; `ask` does not. */
+export type FlightKind = "meet" | "ask";
+interface Flight {
   pair: WordPair;
-  kind: QuestionKind;
-  returns: number;
+  kind: FlightKind;
+  /** It goes with the word being held. */
+  fits: boolean;
+  again: boolean;
 }
-export interface Gate extends Question {
-  /** Where down the slope it stands. */
+export interface Word extends Flight {
+  /** Where on the way it hangs. */
   at: number;
-  /** In the order of the columns, left to right. */
-  words: readonly string[];
-  /** The column ridden through; null until then. */
-  passed: number | null;
-  good: boolean;
+  /** The learner decided to catch it. */
+  wanted: boolean;
 }
-export interface Tree {
-  x: number;
-  at: number;
-  size: number;
-  hit: boolean;
+export type Outcome = "caught" | "passed" | "missed" | "wrong";
+export interface Answer {
+  pair: WordPair;
+  kind: FlightKind;
+  outcome: Outcome;
+}
+export interface Family {
+  head: string;
+  partners: readonly WordPair[];
+  strangers: readonly WordPair[];
 }
 export type RideEvent =
-  | { type: "question"; gate: Gate }
-  | { type: "gate"; gate: Gate; back: boolean }
-  | { type: "crash" }
+  | { type: "head" }
+  | { type: "word" }
+  | { type: "answer"; answer: Answer; lost: number }
+  | { type: "jump" }
+  | { type: "land" }
   | { type: "end" };
 
 export interface RideOptions {
@@ -65,9 +72,6 @@ export interface RideOptions {
   on?: (event: RideEvent) => void;
 }
 
-export const columnOf = (x: number): number => Math.min(2, Math.max(0, Math.floor((x + 1) * 1.5)));
-export const middleOf = (column: number): number => (column - 1) * (2 / 3);
-
 function shuffled<T>(items: readonly T[], random: Random): T[] {
   return items
     .map((item) => ({ item, key: random() }))
@@ -75,171 +79,215 @@ function shuffled<T>(items: readonly T[], random: Random): T[] {
     .map(({ item }) => item);
 }
 
+/** The snow's height at a place. It falls away for ever, over long and short hills. */
+export const ground = (x: number): number => -0.2 * x + 0.42 * Math.sin(x * 0.55) + 0.16 * Math.sin(x * 1.27 + 1);
+export const steepness = (x: number): number => -0.2 + 0.231 * Math.cos(x * 0.55) + 0.2032 * Math.cos(x * 1.27 + 1);
+/** Faster downhill, slower uphill. It depends on the place alone, so where the skier will be is known beforehand. */
+const swiftness = (x: number): number => Math.min(1.35, Math.max(0.7, 0.85 - steepness(x) * 0.8));
+
+export function familiesOf(all: readonly WordPair[]): Family[] {
+  const heads = [...new Set(all.map(headOf))];
+  return heads
+    .map((head) => ({
+      head,
+      partners: all.filter((pair) => headOf(pair) === head),
+      // Only words marked as not going with it: "turn up" and "look up" exist too, a guess would teach nonsense.
+      strangers: all.filter(({ words }) => words.slice(1).includes(head)),
+    }))
+    .filter(({ partners, strangers }) => partners.length >= PARTNERS_PER_FAMILY && strangers.length > 0);
+}
+
 /** What waits to be repeated first, then new pairs, then what was met but is not due yet. */
-export function choosePairs(all: readonly WordPair[], knowledge: Knowledge, day: number, random: Random): WordPair[] {
-  const byId = new Map(all.map((pair) => [pair.id, pair]));
-  const due = toRepeat(knowledge, day).flatMap((id) => byId.get(id) ?? []);
-  const fresh = shuffled(
-    all.filter(({ id }) => !knowledge[id]),
-    random,
-  ).slice(0, NEW_PER_RIDE);
-  const early = all
-    .filter(({ id }) => (knowledge[id]?.due ?? 0) > day)
-    .sort((a, b) => (knowledge[a.id]?.due ?? 0) - (knowledge[b.id]?.due ?? 0));
-  return shuffled([...due, ...fresh, ...early].slice(0, PAIRS_PER_RIDE), random);
+export function chooseFamilies(
+  all: readonly WordPair[],
+  knowledge: Knowledge,
+  day: number,
+  random: Random,
+): readonly Family[] {
+  const due = toRepeat(knowledge, day);
+  const rank = ({ id }: WordPair): number => {
+    const place = due.indexOf(id);
+    if (place >= 0) return place - due.length;
+    return knowledge[id]?.due ?? 0;
+  };
+  const best = (pairs: readonly WordPair[]) => shuffled(pairs, random).sort((a, b) => rank(a) - rank(b));
+  return shuffled(familiesOf(all), random)
+    .map((family) => ({
+      head: family.head,
+      partners: best(family.partners).slice(0, PARTNERS_PER_FAMILY),
+      strangers: shuffled(family.strangers, random).slice(0, STRANGERS_PER_FAMILY),
+    }))
+    .sort((a, b) => Math.min(...a.partners.map(rank)) - Math.min(...b.partners.map(rank)))
+    .slice(0, FAMILIES_PER_RIDE);
 }
 
 export class Ride {
-  x = 0;
-  vx = 0;
   dist = 0;
-  speed: number;
-  gate: Gate | null = null;
-  trees: Tree[] = [];
-  /** Seconds of the trick left: a right word lifts the hero over everything. */
-  trick = 0;
-  safe = 0;
+  y = ground(0);
+  vy = 0;
+  air = false;
   over = false;
-  done = 0;
-  streak = 0;
+  head = "";
+  word: Word | null = null;
+  /** The last answer: read while the next word is on its way. */
+  answer: Answer | null = null;
+  /** Caught in a row, a new head included: the lanterns behind the skier. */
+  tail: WordPair[] = [];
   best = 0;
-  /** Every pair asked, and whether its first answer was right. */
+  done = 0;
+  readonly total: number;
+  /** Every pair that belongs to a head, and whether it was caught the first time it was asked. */
   readonly played = new Map<string, boolean>();
   readonly missed = new Map<string, WordPair>();
-  readonly total: number;
 
-  private readonly queue: Question[];
-  private readonly random: Random;
+  private readonly plan: { head: string; flights: Flight[] }[];
   private readonly calm: boolean;
   private readonly on: (event: RideEvent) => void;
   private pace: number;
-  private target = 0;
-  private push = 0;
-  private rest = 1.2;
-  private lastTree = 1.5;
+  private speed: number;
+  private rest = 0;
 
-  constructor(
-    pairs: readonly WordPair[],
-    { calm = false, known = new Set(), random = Math.random, on }: RideOptions = {},
-  ) {
+  constructor(families: readonly Family[], options: RideOptions = {}) {
+    const { calm = false, known = new Set<string>(), random = Math.random, on = () => undefined } = options;
     this.calm = calm;
-    this.random = random;
-    this.on = on ?? (() => undefined);
-    this.total = pairs.length;
-    this.pace = calm ? SPEED.calm : SPEED.start;
+    this.on = on;
+    this.pace = calm ? PACE.calm : PACE.start;
     this.speed = this.pace;
-    this.queue = pairs.map((pair) => ({ pair, kind: known.has(pair.id) ? "ask" : "meet", returns: 0 }));
+    this.plan = families.map(({ head, partners, strangers }) => {
+      const flight = (pair: WordPair, kind: FlightKind, fits: boolean): Flight => ({ pair, kind, fits, again: false });
+      const met = shuffled(
+        partners.filter(({ id }) => !known.has(id)),
+        random,
+      );
+      const asked = shuffled(
+        [...partners.map((pair) => flight(pair, "ask", true)), ...strangers.map((pair) => flight(pair, "ask", false))],
+        random,
+      );
+      // Asked right after it was shown, a word would test nothing.
+      if (asked[0]?.pair === met.at(-1)) asked.push(...asked.splice(0, 1));
+      return { head, flights: [...met.map((pair) => flight(pair, "meet", true)), ...asked] };
+    });
+    this.total = this.plan.reduce((sum, { flights }) => sum + flights.length, 0);
   }
 
-  /** A question is open: its words are to be chosen from. */
-  get asking(): boolean {
-    return this.gate !== null && this.gate.passed === null;
+  /** How fast the skier goes just now. */
+  get swift(): number {
+    return this.speed * swiftness(this.dist);
   }
 
-  /** Towards a place on the slope: where the finger is, or the middle of a chosen column. */
-  steer(x: number): void {
-    this.push = 0;
-    this.target = Math.max(-0.93, Math.min(0.93, x));
-  }
-
-  /** While a key is held: -1 to the left, 1 to the right, 0 when it is let go. */
-  hold(way: -1 | 0 | 1): void {
-    this.push = way;
-    if (way === 0) this.target = this.x;
+  /** Catch the word on its way; with none, a hop for the fun of it. */
+  jump(): void {
+    if (this.over) return;
+    if (this.word) this.word.wanted = true;
+    else if (!this.air) this.leave(HOP);
   }
 
   tick(dt: number): void {
     if (this.over) return;
-    this.move(dt);
-    this.crash();
-    this.plant();
-    const { gate } = this;
-    if (gate?.passed === null) {
-      if (this.dist >= gate.at) this.pass(gate);
+    this.slide(dt);
+    const { word } = this;
+    if (word) {
+      this.leap(word);
+      if (this.dist >= word.at) this.pass(word);
       return;
     }
     this.rest -= dt;
-    if (this.rest <= 0) this.ask();
+    if (this.rest <= 0) this.next();
   }
 
-  private move(dt: number): void {
-    if (this.push !== 0) this.target = Math.max(-0.93, Math.min(0.93, this.x + this.push * 0.35));
-    const wanted = Math.max(-SIDEWAYS, Math.min(SIDEWAYS, (this.target - this.x) * 7));
-    this.vx += (wanted - this.vx) * Math.min(1, dt * 14);
-    this.x = Math.max(-0.95, Math.min(0.95, this.x + this.vx * dt));
-    this.speed += (this.pace - this.speed) * Math.min(1, dt * 1.6);
-    this.dist += this.speed * dt;
-    this.trick = Math.max(0, this.trick - dt);
-    this.safe = Math.max(0, this.safe - dt);
-  }
-
-  private crash(): void {
-    if (this.trick > 0 || this.safe > 0) return;
-    const tree = this.trees.find(({ x, at, hit }) => !hit && Math.hypot(x - this.x, at - this.dist) < HIT);
-    if (!tree) return;
-    tree.hit = true;
-    this.speed *= AFTER_CRASH;
-    this.safe = SAFE;
-    this.on({ type: "crash" });
-  }
-
-  private plant(): void {
-    this.trees = this.trees.filter(({ at }) => at > this.dist - SIGHT);
-    if (this.calm) return;
-    while (this.lastTree < this.dist + SIGHT) {
-      this.lastTree += TREE_EVERY * (0.8 + this.random() * 0.6);
-      this.trees.push({
-        x: this.random() * 1.8 - 0.9,
-        at: this.lastTree,
-        size: 0.85 + this.random() * 0.4,
-        hit: false,
-      });
+  private slide(dt: number): void {
+    this.dist += this.swift * dt;
+    const snow = ground(this.dist);
+    if (!this.air) {
+      this.y = snow;
+      return;
     }
+    this.vy -= GRAVITY * dt;
+    this.y += this.vy * dt;
+    if (this.y > snow) return;
+    this.y = snow;
+    this.air = false;
+    this.on({ type: "land" });
   }
 
-  private ask(): void {
-    const next = this.queue.shift();
-    if (!next) {
+  private leave(vy: number): void {
+    this.air = true;
+    this.vy = vy;
+    this.on({ type: "jump" });
+  }
+
+  /** Aimed so that the lantern is met in flight, whether the decision came early or at the last moment. */
+  private leap(word: Word): void {
+    if (!word.wanted || this.air) return;
+    if (this.dist < word.at && this.placeIn(LEAP) < word.at) return;
+    const time = Math.max(this.timeTo(word.at), 0.05);
+    this.leave(Math.min(STRONGEST, (ground(word.at) + CATCH - this.y) / time + (GRAVITY * time) / 2));
+  }
+
+  private pass(word: Word): void {
+    const { pair, kind, fits, again, wanted } = word;
+    const outcome: Outcome = fits ? (wanted ? "caught" : "missed") : wanted ? "wrong" : "passed";
+    const lost = outcome === "wrong" ? this.tail.length : 0;
+    this.word = null;
+    this.answer = { pair, kind, outcome };
+    this.rest = this.calm ? BREATH.calm : BREATH.usual;
+    if (outcome === "caught") this.tail = [...this.tail, pair];
+    if (outcome === "wrong") this.tail = [];
+    this.best = Math.max(this.best, this.tail.length);
+    if (kind === "ask") this.grade(word, outcome === "caught" || outcome === "passed");
+    // A pair only shown was not asked for yet, so letting it go by costs nothing.
+    if (kind === "meet" || again || outcome === "caught" || outcome === "passed") this.done += 1;
+    if (!this.calm) this.pace = Math.min(PACE.most, PACE.start + this.tail.length * PACE.step);
+    this.on({ type: "answer", answer: this.answer, lost });
+  }
+
+  private grade({ pair, kind, fits, again }: Word, good: boolean): void {
+    if (fits && !this.played.has(pair.id)) this.played.set(pair.id, good);
+    if (good) return;
+    this.missed.set(pair.id, pair);
+    if (again) return;
+    const { flights } = this.plan[0] ?? {};
+    flights?.splice(Math.min(COMES_BACK_AFTER, flights.length), 0, { pair, kind, fits, again: true });
+  }
+
+  private next(): void {
+    // Not in the air and not between two words: the place of the next one is worked out from an even speed.
+    if (this.air) return;
+    const [family] = this.plan;
+    if (!family) {
       this.over = true;
       this.on({ type: "end" });
       return;
     }
-    // The gate stands where the hero will be after the promised time, however slow a crash has just made the start.
-    this.speed = this.pace;
-    const at = this.dist + this.pace * (this.calm ? CHOOSE.calm : CHOOSE.usual);
-    this.trees = this.trees.filter((tree) => Math.abs(tree.at - at) > CLEAR);
-    this.gate = { ...next, at, words: shuffled(next.pair.words, this.random), passed: null, good: false };
-    this.on({ type: "question", gate: this.gate });
-  }
-
-  private pass(gate: Gate): void {
-    const { pair, kind, returns } = gate;
-    gate.passed = columnOf(this.x);
-    gate.good = gate.words[gate.passed] === pair.words[0];
-    let back = false;
-    if (kind === "meet") {
-      this.later({ pair, kind: "ask", returns });
-      this.rest = READ.met;
-    } else {
-      if (!this.played.has(pair.id)) this.played.set(pair.id, gate.good);
-      back = !gate.good && returns < MOST_RETURNS;
-      if (back) this.later({ pair, kind: "ask", returns: returns + 1 });
-      else this.done += 1;
-      this.rest = gate.good ? READ.right : READ.wrong;
-      this.count(gate);
+    if (family.head !== this.head) {
+      this.head = family.head;
+      this.answer = null;
+      this.rest = NEW_HEAD;
+      this.on({ type: "head" });
+      return;
     }
-    if (gate.good) this.trick = TRICK;
-    this.on({ type: "gate", gate, back });
+    const flight = family.flights.shift();
+    if (!flight) {
+      this.plan.shift();
+      this.rest = 0;
+      return;
+    }
+    this.speed = this.pace;
+    this.word = { ...flight, at: this.placeIn(this.calm ? CHOOSE.calm : CHOOSE.usual), wanted: false };
+    this.on({ type: "word" });
   }
 
-  private count({ good, pair }: Gate): void {
-    this.streak = good ? this.streak + 1 : 0;
-    this.best = Math.max(this.best, this.streak);
-    if (!good) this.missed.set(pair.id, pair);
-    if (!this.calm) this.pace = Math.min(SPEED.most, SPEED.start + this.streak * SPEED.step);
+  /** Where the skier will be after so many seconds. */
+  private placeIn(seconds: number): number {
+    let x = this.dist;
+    for (let left = seconds; left > 0; left -= 1 / 60) x += (this.speed * swiftness(x)) / 60;
+    return x;
   }
 
-  private later(question: Question): void {
-    this.queue.splice(Math.min(COMES_BACK_AFTER, this.queue.length), 0, question);
+  /** Not the way divided by the speed: a hill between here and there would spoil the aim. */
+  private timeTo(place: number): number {
+    let seconds = 0;
+    for (let x = this.dist; x < place; seconds += 1 / 60) x += (this.speed * swiftness(x)) / 60;
+    return seconds;
   }
 }

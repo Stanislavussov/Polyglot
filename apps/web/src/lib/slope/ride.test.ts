@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
-import type { WordPair } from "./pairs";
+import { headOf, PAIR_KINDS, PAIR_LEVELS, type WordPair } from "./pairs";
 import pairsJson from "./pairs.json";
-import { choosePairs, columnOf, type Gate, middleOf, Ride, type RideEvent, type RideOptions } from "./ride";
+import { type Answer, chooseFamilies, familiesOf, ground, Ride, type RideOptions, type Word } from "./ride";
 
 /**
  * Spec:
- * - A new pair is first shown with its answer, then asked for later in the same ride; one met before is asked at once.
- * - A wrong word costs no life: the pair comes back after two others, at most twice, and is listed at the end.
- * - Whatever is answered, the ride ends.
- * - From the words to the gate there are at least 6.5 s, 11 s with no hurry: at any speed and after any crash.
- * - A tree slows the hero down but never decides a word: none stands near a gate. With no hurry there are none.
- * - Right words in a row make the ride faster; a wrong one takes the speed away.
+ * - The skier holds one word at a time and rides on by itself; a jump catches the word that comes, no jump lets it go by.
+ * - A pressed jump always reaches the word, however early or late it was pressed while the word was open.
+ * - A new partner is first shown as one, then asked for later while the same word is held; one met before is asked at once.
+ * - A caught partner joins the tail. A caught stranger breaks it; a partner let go does not. Either mistake comes back once.
+ * - Whatever is done, nothing at all included, the ride ends.
+ * - From the word to the lantern there are at least 3.9 s, 6.9 s with no hurry, at any speed.
+ * - Only words marked as not fitting come as strangers.
  * - What is due comes first, then what is new, then the rest.
  */
-const PAIRS = (pairsJson as unknown as readonly WordPair[]).filter(
-  ({ kind, level }) => kind === "phrasal" && level === "A2",
-);
+const PAIRS = pairsJson as unknown as readonly WordPair[];
+const EASY = PAIRS.filter(({ kind, level }) => kind === "phrasal" && level === "A2");
 const TICK = 1 / 120;
 const ALL = new Set(PAIRS.map(({ id }) => id));
 
@@ -27,136 +27,143 @@ function dice(seed: number): () => number {
   };
 }
 
-/** Rides to the end, answering as `answers` says. */
-function play(options: RideOptions = {}, answers: (gate: Gate) => boolean = () => true, count = 6) {
-  const events: RideEvent[] = [];
+type Act = "catch" | "leave";
+const right = ({ fits }: Word): Act => (fits ? "catch" : "leave");
+
+/** Rides to the end; `act` decides about each word `after` seconds. */
+function play(options: RideOptions = {}, act: (word: Word, index: number) => Act = right, after = 1, seed = 7) {
+  const answers: (Answer & { head: string; tail: number })[] = [];
   const waits: number[] = [];
-  const speeds: number[] = [];
   let seconds = 0;
-  let asked = 0;
-  const ride: Ride = new Ride(PAIRS.slice(0, count), {
-    random: dice(7),
+  let shown = 0;
+  let open = "leave" as Act;
+  const ride: Ride = new Ride(chooseFamilies(EASY, {}, 100, dice(seed)), {
+    random: dice(seed),
     ...options,
     on: (event) => {
-      events.push(event);
-      if (event.type === "question") {
-        const { gate } = event;
-        const right = gate.words.indexOf(gate.pair.words[0]);
-        asked = seconds;
-        ride.steer(middleOf(answers(gate) ? right : (right + 1) % 3));
-        expect(ride.trees.every(({ at }) => Math.abs(at - gate.at) > 1)).toBe(true);
+      if (event.type === "word" && ride.word) {
+        shown = seconds;
+        open = act(ride.word, answers.length);
       }
-      if (event.type === "gate") {
-        waits.push(seconds - asked);
-        speeds.push(ride.speed);
+      if (event.type === "answer") {
+        waits.push(seconds - shown);
+        answers.push({ ...event.answer, head: ride.head, tail: ride.tail.length });
       }
     },
   });
   while (!ride.over && seconds < 900) {
     seconds += TICK;
     ride.tick(TICK);
+    if (ride.word && !ride.word.wanted && open === "catch" && seconds - shown >= after) ride.jump();
+    expect(ride.y).toBeGreaterThanOrEqual(ground(ride.dist) - 1e-9);
   }
-  const gates = events.flatMap((event) => (event.type === "gate" ? [event.gate] : []));
-  return { ride, events, gates, waits, speeds, seconds };
+  return { ride, answers, waits, seconds };
 }
 
-describe("the slope", () => {
-  it("shows a new pair first and asks for it later in the same ride", () => {
-    const { ride, gates } = play();
+describe("the ride", () => {
+  it("catches every partner and lets every stranger go by", () => {
+    const { ride, answers, seconds } = play();
     expect(ride.over).toBe(true);
-    for (const pair of PAIRS.slice(0, 6))
-      expect(gates.filter((gate) => gate.pair === pair).map(({ kind }) => kind)).toEqual(["meet", "ask"]);
-    expect(ride.done).toBe(6);
-    expect(ride.best).toBe(6);
     expect(ride.missed.size).toBe(0);
+    expect(ride.done).toBe(ride.total);
+    expect(new Set(answers.map(({ outcome }) => outcome))).toEqual(new Set(["caught", "passed"]));
+    expect(ride.played.size).toBe(9);
+    expect(ride.best).toBe(18);
+    expect(seconds).toBeLessThan(190);
   });
 
-  it("asks at once for what was met on an earlier ride", () => {
-    expect(play({ known: ALL }).gates.every(({ kind }) => kind === "ask")).toBe(true);
+  it("reaches the word whenever the jump is pressed, from the first moment to the last", () => {
+    for (const after of [0, 0.5, 1.5, 2.5, 3.2, 3.7, 3.85])
+      for (const seed of [3, 11]) expect(play({}, right, after, seed).ride.missed.size, `${after} s`).toBe(0);
   });
 
-  it("brings a missed pair back after two others and then lets it go", () => {
-    let first = true;
-    const { ride, gates } = play({ known: ALL }, () => {
-      const good = !first;
-      first = false;
-      return good;
-    });
-    expect(gates.map(({ pair }) => pair.id).lastIndexOf(gates[0]?.pair.id ?? "")).toBe(3);
-    expect(gates).toHaveLength(7);
-    expect(ride.done).toBe(6);
-    expect([...ride.missed.keys()]).toEqual([gates[0]?.pair.id]);
-    expect(ride.played.get(gates[0]?.pair.id ?? "")).toBe(false);
-  });
-
-  it("ends even when every answer is wrong", () => {
-    const { ride, gates } = play({ known: ALL }, () => false);
-    expect(ride.over).toBe(true);
-    expect(gates).toHaveLength(18);
-    expect(ride.done).toBe(6);
-    expect(ride.streak).toBe(0);
-  });
-
-  it("gives the same time to choose at any speed, and more with no hurry", () => {
-    for (const seed of [1, 7, 42]) {
-      expect(Math.min(...play({ random: dice(seed), known: ALL }).waits)).toBeGreaterThan(6.4);
-      expect(Math.min(...play({ random: dice(seed), known: ALL, calm: true }).waits)).toBeGreaterThan(10.9);
+  it("shows a new partner before asking for it, never right before", () => {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const { answers } = play({}, right, 1, seed);
+      for (const { id } of EASY.filter((pair) =>
+        answers.some(({ pair: other, kind }) => other === pair && kind === "meet"),
+      )) {
+        const places = answers.flatMap((answer, i) =>
+          answer.pair.id === id && headOf(answer.pair) === answer.head ? [i] : [],
+        );
+        expect(answers[places[0] ?? 0]?.kind).toBe("meet");
+        expect((places[1] ?? 0) - (places[0] ?? 0)).toBeGreaterThan(1);
+      }
     }
+    expect(play({ known: ALL }).answers.every(({ kind }) => kind === "ask")).toBe(true);
   });
 
-  it("speeds up with right words in a row and slows down after a wrong one", () => {
-    const { speeds } = play({ known: ALL, calm: false }, ({ pair }) => pair !== PAIRS[4]);
-    expect(speeds[3]).toBeGreaterThan(speeds[0] ?? 9);
-    expect(speeds[5]).toBeLessThan(speeds[4] ?? 0);
-  });
-
-  it("has trees to ride round, which only slow the hero down, and none with no hurry", () => {
-    const calm = play({ calm: true });
-    expect(calm.ride.trees).toEqual([]);
-    expect(calm.events.some(({ type }) => type === "crash")).toBe(false);
-    const ride = new Ride(PAIRS.slice(0, 1), { random: dice(3) });
-    ride.tick(TICK);
-    ride.trees = [{ x: ride.x, at: ride.dist + 0.1, size: 1, hit: false }];
-    const before = ride.speed;
-    ride.tick(TICK);
-    expect(ride.speed).toBeLessThan(before);
-    expect(ride.over).toBe(false);
-  });
-
-  it("goes where it is steered: to a column, or sideways while a key is held", () => {
-    const ride = new Ride(PAIRS, { calm: true });
-    const wait = (seconds: number) => {
-      for (let t = 0; t < seconds; t += TICK) ride.tick(TICK);
+  it("breaks the tail on a stranger, keeps it when a partner is let go, and brings either back once", () => {
+    const wrongOnce = (fits: boolean) => {
+      let done = false;
+      return play({ known: ALL }, (word, index) => {
+        if (done || index < 2 || word.fits !== fits) return right(word);
+        done = true;
+        return word.fits ? "leave" : "catch";
+      });
     };
-    for (const column of [0, 1, 2]) {
-      ride.steer(middleOf(column));
-      wait(0.9);
-      expect(columnOf(ride.x)).toBe(column);
+    const stranger = wrongOnce(false);
+    const broken = stranger.answers.findIndex(({ outcome }) => outcome === "wrong");
+    expect(stranger.answers[broken]?.tail).toBe(0);
+    const partner = wrongOnce(true);
+    const missed = partner.answers.findIndex(({ outcome }) => outcome === "missed");
+    expect(partner.answers[missed]?.tail).toBe(partner.answers[missed - 1]?.tail);
+    for (const { ride, answers } of [stranger, partner]) {
+      expect(answers).toHaveLength(ride.total + 1);
+      expect(ride.missed.size).toBe(1);
+      expect(ride.done).toBe(ride.total);
     }
-    ride.hold(-1);
-    wait(1.2);
-    ride.hold(0);
-    expect(columnOf(ride.x)).toBe(0);
+    expect([...partner.ride.played.values()].filter((good) => !good)).toHaveLength(1);
+  });
+
+  it("ends for whoever never jumps and for whoever always does", () => {
+    for (const act of ["leave", "catch"] as const) {
+      const { ride } = play({}, () => act);
+      expect(ride.over).toBe(true);
+      expect(ride.done).toBe(ride.total);
+    }
+  });
+
+  it("gives the same time to decide at any speed, and more with no hurry", () => {
+    expect(Math.min(...play().waits)).toBeGreaterThan(3.9);
+    expect(Math.min(...play({ calm: true }).waits)).toBeGreaterThan(6.9);
+  });
+
+  it("hops when no word is on its way", () => {
+    const ride = new Ride(chooseFamilies(EASY, {}, 100, dice(1)));
+    ride.jump();
+    expect(ride.air).toBe(true);
+    for (let t = 0; t < 1.5; t += TICK) ride.tick(TICK);
+    expect(ride.air).toBe(false);
   });
 });
 
-describe("the pairs of a ride", () => {
+describe("the families of a ride", () => {
   const day = 100;
-  it("takes what is due, then what is new, then the rest", () => {
-    const [due, early] = PAIRS;
+  it("are four for either topic at every level, with strangers known not to fit", () => {
+    for (const kind of PAIR_KINDS)
+      for (const level of PAIR_LEVELS) {
+        const families = familiesOf(PAIRS.filter((pair) => pair.kind === kind && pair.level === level));
+        expect(families.length, `${kind} ${level}`).toBe(4);
+        for (const { head, partners, strangers } of families) {
+          expect(partners.length, `${kind} ${level} ${head}`).toBeGreaterThan(2);
+          expect(strangers.length, `${kind} ${level} ${head}`).toBeGreaterThan(2);
+          for (const { words } of strangers) expect(words.indexOf(head)).toBeGreaterThan(0);
+        }
+      }
+  });
+
+  it("begin with what is due and leave for later what is not", () => {
+    const up = PAIRS.filter(({ kind, level, words }) => kind === "phrasal" && level === "B2" && words[0] === "up");
+    const [due, early] = up;
     const knowledge = {
       [due?.id ?? ""]: { good: 1, due: day },
       [early?.id ?? ""]: { good: 2, due: day + 3 },
     };
-    const chosen = choosePairs(PAIRS, knowledge, day, dice(5));
-    expect(chosen).toHaveLength(6);
-    expect(chosen).toContain(due);
-    expect(chosen).not.toContain(early);
-  });
-
-  it("still finds a ride when everything is known and nothing is due", () => {
-    const knowledge = Object.fromEntries(PAIRS.map(({ id }, i) => [id, { good: 3, due: day + 1 + i }]));
-    const chosen = choosePairs(PAIRS, knowledge, day, dice(5));
-    expect(new Set(chosen)).toEqual(new Set(PAIRS.slice(0, 6)));
+    const all = PAIRS.filter(({ kind, level }) => kind === "phrasal" && level === "B2");
+    const [first] = chooseFamilies(all, knowledge, day, dice(5));
+    expect(first?.head).toBe("up");
+    expect(first?.partners).toContain(due);
+    expect(first?.partners).not.toContain(early);
   });
 });

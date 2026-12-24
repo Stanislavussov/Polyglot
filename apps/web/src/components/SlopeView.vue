@@ -11,8 +11,7 @@
     <SlopeStage
       v-else-if="phase === 'riding' && sound"
       :key="game"
-      :kind="saved.kind"
-      :pairs="pairs"
+      :families="families"
       :known="known"
       :calm="calm"
       :hint-lang="hintLang"
@@ -57,12 +56,11 @@
       <fieldset class="space-y-2">
         <legend class="text-base font-medium">{{ t("web.slope.who") }}</legend>
         <div class="grid gap-2 sm:grid-cols-2">
-          <label v-for="rider in RIDERS" :key="rider.kind" class="choice">
-            <input type="radio" name="slope-rider" class="size-5 shrink-0" :checked="saved.kind === rider.kind" @change="change({ kind: rider.kind })" />
+          <label v-for="topic in TOPICS" :key="topic.kind" class="choice">
+            <input type="radio" name="slope-topic" class="size-5 shrink-0" :checked="saved.kind === topic.kind" @change="change({ kind: topic.kind })" />
             <span class="min-w-0">
-              <span class="block text-base font-semibold">{{ t(`web.slope.${rider.kind}`) }}</span>
-              <span class="block text-sm">{{ t(`web.slope.${rider.kind}.about`) }}</span>
-              <span lang="en" class="block text-sm font-semibold">{{ rider.example }}</span>
+              <span class="block text-base font-semibold">{{ t(`web.slope.${topic.kind}`) }}</span>
+              <span lang="en" class="block text-sm font-semibold">{{ topic.example }}</span>
             </span>
           </label>
         </div>
@@ -101,16 +99,16 @@ import { practiceStep } from "../lib/practice-log";
 import { settings } from "../lib/settings-store";
 import type { SlopeResult } from "../lib/slope/game";
 import { fullPair, meaningOf, PAIR_LEVELS, type PairKind, type WordPair } from "../lib/slope/pairs";
-import { choosePairs } from "../lib/slope/ride";
+import { chooseFamilies, type Family } from "../lib/slope/ride";
 import { loadSlope, type SlopeSettings, saveSlope } from "../lib/slope/store";
 import BackLink from "./BackLink.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import SlopeStage from "./SlopeStage.vue";
 import ToggleChip from "./ToggleChip.vue";
 
-const RIDERS: readonly { kind: PairKind; example: string }[] = [
-  { kind: "phrasal", example: "give up, turn on, look for" },
-  { kind: "collocation", example: "make a mistake, heavy rain" },
+const TOPICS: readonly { kind: PairKind; example: string }[] = [
+  { kind: "phrasal", example: "give up, wake up, grow up" },
+  { kind: "collocation", example: "make a mistake, make friends" },
 ];
 
 const english = computed(() => settings.value?.learningLangs.includes("en") ?? false);
@@ -126,7 +124,7 @@ function change(patch: Partial<SlopeSettings>): void {
 
 const phase = ref<"intro" | "riding" | "done" | "failed">("intro");
 const game = ref(0);
-const pairs = shallowRef<readonly WordPair[]>([]);
+const families = shallowRef<readonly Family[]>([]);
 const known = shallowRef<ReadonlySet<string>>(new Set());
 const sound = shallowRef<RunSound | null>(null);
 const result = shallowRef<SlopeResult | null>(null);
@@ -142,7 +140,7 @@ async function begin(): Promise<void> {
     const all = (await loadPart("slope-pairs", () => import("../lib/slope/pairs.json")))
       .default as unknown as readonly WordPair[];
     const fitting = all.filter((pair) => pair.kind === kind && pair.level === level);
-    pairs.value = choosePairs(fitting, knowledge, dayOf(new Date()), Math.random);
+    families.value = chooseFamilies(fitting, knowledge, dayOf(new Date()), Math.random);
   } catch {
     fail();
     return;

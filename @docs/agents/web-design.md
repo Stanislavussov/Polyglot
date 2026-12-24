@@ -368,11 +368,13 @@ tokens. The monster there is the learner's own drawing, cut out flat: the owner 
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a train is next in the lane (owner, 2026-12-24); the first run teaches each
 movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
-"Word slope" is seen from above and ridden freely, so that it never reads as a second run (owner, 2026-12-24). It trains only words that
-stick together: phrasal verbs with the skier, who chooses the particle, and collocations with the skateboarder, who chooses the
-partner word. A new pair is first shown with its answer and asked for later in the same ride. Everything is written, so it plays
-in full without sound (owner, 2026-12-24). No lives: a wrong word costs speed and comes back. The time to choose never shrinks.
-A new pair needs two wrong words that do not fit its meaning at all, not merely sound worse.
+"Word slope" is seen from the side, at sunset, and never asks to pick one of several words: that read as a second run (owner,
+2026-12-24). There is one hero, the skier (owner, 2026-12-24). They hold one word and slide on by themselves; the only move is a
+jump, which catches the word that comes, and letting it go by is the other answer. Caught words trail behind as lanterns; a wrong
+one breaks the tail. It trains only words that stick together, phrasal verbs or collocations. A new pair is first shown and asked
+for later in the same ride. Everything is written, so it plays in full without sound (owner, 2026-12-24). The time to decide never
+shrinks, and a jump pressed at any moment of it reaches the word. In `pairs.json` the wrong words must not fit the meaning at all,
+not merely sound worse: a family's strangers are taken only from them.
 A game drawn in a stage takes its frame from `.game-stage`, `.game-plate`, `GameStatus`, `GamePaused` and `useGamePause`.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 

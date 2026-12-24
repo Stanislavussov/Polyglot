@@ -2,18 +2,18 @@ import type { Monster } from "@polyglot/core/learner-profile";
 import { haptic } from "../haptics";
 import type { RunSound } from "../phrase-run/sound";
 import { loadPainter, type Painter, type Room } from "./painter";
-import type { PairKind, WordPair } from "./pairs";
-import { columnOf, type Gate, middleOf, Ride, type RideEvent } from "./ride";
+import type { WordPair } from "./pairs";
+import { type Answer, type Family, Ride, type RideEvent, type Word } from "./ride";
 
 export interface SlopeHud {
   done: number;
   total: number;
-  /** The open question, or the one just answered while it is still to be read. */
-  gate: Gate | null;
-  open: boolean;
-  /** Just missed, and it will be asked again. */
-  back: boolean;
-  column: number;
+  /** The word the skier holds. */
+  head: string;
+  /** The word on its way, or null. */
+  word: Word | null;
+  /** The last answer, still to be read while no word is on its way. */
+  answer: Answer | null;
 }
 
 export interface SlopeResult {
@@ -27,8 +27,7 @@ export interface SlopeResult {
 export interface SlopeOptions {
   canvas: HTMLCanvasElement;
   monster: Monster;
-  kind: PairKind;
-  pairs: readonly WordPair[];
+  families: readonly Family[];
   known: ReadonlySet<string>;
   calm: boolean;
   /** The learner asked the system for less motion. */
@@ -38,13 +37,13 @@ export interface SlopeOptions {
   onEnd(result: SlopeResult): void;
 }
 
-/** Collisions must not depend on the screen's frame rate. */
+/** What happens must not depend on the screen's frame rate. */
 const TICK = 1 / 120;
 const LONGEST_FRAME = 0.05;
 const FAREWELL = 1.1;
 
 export async function startSlope(options: SlopeOptions): Promise<SlopeGame> {
-  return new SlopeGame(options, await loadPainter(options.canvas, options.monster, options.kind));
+  return new SlopeGame(options, await loadPainter(options.canvas, options.monster));
 }
 
 export class SlopeGame {
@@ -53,17 +52,15 @@ export class SlopeGame {
   private last = 0;
   private paused = false;
   private closed = false;
-  private back = false;
-  private column = 1;
   private farewell: number | null = null;
 
   constructor(
     private readonly options: SlopeOptions,
     private readonly painter: Painter,
   ) {
-    const { canvas, pairs, known, calm, sound } = options;
-    this.ride = new Ride(pairs, { calm, known, on: (event) => this.on(event) });
-    sound.prepare(pairs.map(({ id }) => id));
+    const { canvas, families, known, calm, sound } = options;
+    this.ride = new Ride(families, { calm, known, on: (event) => this.on(event) });
+    sound.prepare(families.flatMap(({ partners, strangers }) => [...partners, ...strangers].map(({ id }) => id)));
     const fit = (): void => {
       if (canvas.clientWidth === 0 || canvas.clientHeight === 0) return;
       painter.size(canvas.clientWidth, canvas.clientHeight);
@@ -81,23 +78,15 @@ export class SlopeGame {
     this.painter.room = room;
   }
 
-  /** Towards a point of the canvas, across. */
-  steer(x: number): void {
-    if (!this.paused) this.ride.steer(this.painter.across(x));
-  }
-
-  choose(column: number): void {
-    if (!this.paused) this.ride.steer(middleOf(column));
-  }
-
-  hold(way: -1 | 0 | 1): void {
-    if (!this.paused) this.ride.hold(way);
+  jump(): void {
+    if (this.paused) return;
+    this.ride.jump();
+    this.tell();
   }
 
   /** False when there is nothing to pause: the ride is over. */
   pause(): boolean {
     if (this.paused || this.closed || this.ride.over) return false;
-    this.ride.hold(0);
     this.paused = true;
     this.options.sound.rest();
     return true;
@@ -124,11 +113,6 @@ export class SlopeGame {
     const ticks = Math.max(1, Math.ceil(passed / TICK));
     for (let i = 0; i < ticks && !ride.over; i += 1) ride.tick(passed / ticks);
     painter.draw(ride, passed, options.still);
-    const column = columnOf(ride.x);
-    if (column !== this.column) {
-      this.column = column;
-      this.tell();
-    }
     if (this.farewell === null) return;
     this.farewell -= passed;
     if (this.farewell > 0) return;
@@ -137,49 +121,41 @@ export class SlopeGame {
   };
 
   private finish(): void {
-    const { played, missed, best, total } = this.ride;
+    const { played, missed, best } = this.ride;
     const right = [...played.values()].filter(Boolean).length;
-    this.options.onEnd({ pairs: total, right, streak: best, played, missed: [...missed.values()] });
+    this.options.onEnd({ pairs: played.size, right, streak: best, played, missed: [...missed.values()] });
   }
 
   private tell(): void {
-    const { ride, back, column } = this;
-    this.options.onHud({ done: ride.done, total: ride.total, gate: ride.gate, open: ride.asking, back, column });
+    const { done, total, head, word, answer } = this.ride;
+    // A copy: the ride changes its word in place, and the page compares.
+    this.options.onHud({ done, total, head, word: word && { ...word }, answer });
   }
 
   private on(event: RideEvent): void {
     const { sound, still } = this.options;
     const { ride, painter } = this;
-    if (event.type === "end") {
+    if (event.type === "jump") sound.tone({ from: 320, to: 620, seconds: 0.18, volume: 0.05 });
+    else if (event.type === "head") sound.tone({ from: 520, to: 780, seconds: 0.25, volume: 0.05 });
+    else if (event.type === "end") {
       this.farewell = FAREWELL;
-      if (!still) painter.burst(ride, ["right", "chosen"], 30);
-      return;
-    }
-    if (event.type === "crash") {
-      sound.tone({ from: 170, to: 60, seconds: 0.25, volume: 0.06, type: "square" });
-      if (!still) painter.burst(ride, ["ridge"], 12);
-      return;
-    }
-    const { gate } = event;
-    if (event.type === "question") {
-      this.back = false;
-      if (gate.kind === "meet") sound.say(gate.pair.id);
-    } else {
-      this.back = event.back;
-      this.answered(gate);
-    }
+      if (!still) painter.cheer(ride);
+    } else if (event.type === "word" && ride.word?.kind === "meet") sound.say(ride.word.pair.id);
+    else if (event.type === "answer") this.answered(event.answer, event.lost);
     this.tell();
   }
 
-  private answered({ good, kind, pair }: Gate): void {
+  private answered(answer: Answer, lost: number): void {
     const { sound, still } = this.options;
-    if (good) {
+    const { outcome, kind, pair } = answer;
+    this.painter.answered(this.ride, answer, lost, still);
+    if (outcome === "caught") {
       sound.tone({ from: 660, seconds: 0.14 });
       sound.tone({ from: 880, seconds: 0.14, after: 0.08 });
-      if (!still) this.painter.burst(this.ride, ["right", "chosen"], 16);
-    } else if (kind === "ask") sound.tone({ from: 260, to: 140, seconds: 0.3, volume: 0.06, type: "triangle" });
+    } else if (outcome !== "passed" && kind === "ask")
+      sound.tone({ from: 260, to: 140, seconds: 0.3, volume: 0.06, type: "triangle" });
     if (kind === "meet") return;
-    haptic(good ? "success" : "error");
+    haptic(outcome === "caught" || outcome === "passed" ? "success" : "error");
     sound.say(pair.id);
   }
 }
