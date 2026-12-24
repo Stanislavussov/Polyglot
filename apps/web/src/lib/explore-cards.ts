@@ -21,7 +21,6 @@ function target(lang: string, text: string, examples: TranslateExample[] = []): 
 
 function card(
   fields: Pick<TranslateResult, "original" | "sourceLang" | "emoji" | "sourceUsage" | "translations" | "inputType">,
-  nativeLang: string | null,
 ): TranslateResult {
   const inputType = fields.inputType ?? "word";
   return {
@@ -32,40 +31,34 @@ function card(
     unverified: false,
     correction: null,
     savedEntryId: null,
-    etymologyEligible: etymologyEligible(inputType, fields.sourceLang, nativeLang),
+    etymologyEligible: etymologyEligible(inputType),
   };
 }
 
 export function expressionCard(expression: Expression, nativeLang: string | null): TranslateResult {
-  return card(
-    {
-      original: expression.expression,
-      sourceLang: expression.lang,
-      emoji: null,
-      inputType: "phrase",
-      sourceUsage: {
-        headword: null,
-        explanation: expression.meaning,
-        synonyms: [],
-        examples: [{ context: "", target: expression.example, native: null }],
-      },
-      translations: expression.translation && nativeLang ? [target(nativeLang, expression.translation)] : [],
+  return card({
+    original: expression.expression,
+    sourceLang: expression.lang,
+    emoji: null,
+    inputType: "phrase",
+    sourceUsage: {
+      headword: null,
+      explanation: expression.meaning,
+      synonyms: [],
+      examples: [{ context: "", target: expression.example, native: null }],
     },
-    nativeLang,
-  );
+    translations: expression.translation && nativeLang ? [target(nativeLang, expression.translation)] : [],
+  });
 }
 
 export function pickItemCard(item: PickItem, lang: string, nativeLang: string): TranslateResult {
   const examples = item.exampleTarget ? [{ context: "", target: item.exampleTarget, native: item.exampleNative }] : [];
-  return card(
-    {
-      original: item.word,
-      sourceLang: lang,
-      emoji: item.emoji,
-      inputType: /\s/.test(item.word.trim()) ? "phrase" : "word",
-      sourceUsage: item.note ? { headword: null, explanation: item.note, synonyms: [], examples: [] } : null,
-      translations: [target(nativeLang, item.nativeTranslation, examples)],
-    },
-    nativeLang,
-  );
+  return card({
+    original: item.word,
+    sourceLang: lang,
+    emoji: item.emoji,
+    inputType: /\s/.test(item.word.trim()) ? "phrase" : "word",
+    sourceUsage: item.note ? { headword: null, explanation: item.note, synonyms: [], examples: [] } : null,
+    translations: [target(nativeLang, item.nativeTranslation, examples)],
+  });
 }

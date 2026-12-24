@@ -77,6 +77,7 @@ export const PAGES = {
   words: "/friends/words/?with=3",
   friend: "/friends/profile/?with=3",
   share: "/dictionary/",
+  send: "/dictionary/?sendTo=3",
   promo: "/promo/?code=SPRING",
   promoEntry: "/promo/",
 };
@@ -382,6 +383,7 @@ async function kidsWalk(page, shot) {
 /** Holds the cross with a finger that slides off it: the count must show clear of the finger, then the lesson closes. */
 async function kidsWayOut(page, shot) {
   const problems = [];
+  await page.evaluate(() => void (window.unhurried = true));
   const cross = await page.locator("dialog .hold").boundingBox();
   const [x, y] = [cross.x + cross.width / 2, cross.y + cross.height / 2];
   await page.mouse.move(x, y);
@@ -408,6 +410,10 @@ function feedStageChecks() {
   if (card.top < top - 1) problems.push(`${Math.round(top - card.top)}px of the game is under the header`);
   if (card.bottom > bottom + 1) problems.push(`${Math.round(card.bottom - bottom)}px of the game is under the dock or off the screen`);
   if (document.querySelector(".playing").scrollWidth > card.width + 1) problems.push("the game is wider than its card");
+  const monster = document.querySelector(".playing .monster").getBoundingClientRect();
+  if (Math.abs(monster.left + monster.right - stage.left - stage.right) > 2) problems.push("the monster is not in the middle");
+  const next = document.querySelector(".playing .next")?.getBoundingClientRect();
+  if (next && next.left < monster.right && next.right > monster.left && next.top < monster.bottom && next.bottom > monster.top) problems.push("the button covers the monster");
   for (const sweet of document.querySelectorAll(".playing .sweet")) {
     const box = sweet.getBoundingClientRect();
     if (box.left < stage.left - 1 || box.right > stage.right + 1 || box.bottom > stage.bottom + 1) problems.push(`"${sweet.textContent.trim()}" leaves the stage`);
@@ -428,7 +434,7 @@ async function feedWalk(page, shot) {
   await check("play");
   // The first order's right answer is the first option (fixtures.mjs).
   await page.keyboard.press("Digit2");
-  await page.locator(".playing .stage-slot > .btn-primary").waitFor();
+  await page.locator(".playing .next").waitFor();
   await page.waitForTimeout(400);
   await check("missed");
   return problems;
@@ -572,6 +578,10 @@ function withShareSheet() {
 
 /** Headless browsers may lack the codec or the speaker, and real speech takes minutes: each clip ends at once. */
 function instantSpeech() {
+  // A lesson is slow on purpose; its silences (PACE in use-kids-game.ts) are cut short here, but not the count of the
+  // way out, which `kidsWayOut` watches.
+  const later = window.setTimeout;
+  window.setTimeout = (run, ms = 0, ...rest) => later(run, !window.unhurried && ms >= 400 && ms <= 2000 ? ms / 10 : ms, ...rest);
   HTMLMediaElement.prototype.play = function () {
     setTimeout(() => this.onended?.(new Event("ended")), 20);
     return Promise.resolve();
@@ -609,13 +619,13 @@ async function explainWalk(page, shot) {
     await page.press("#explain-input", "Enter");
   };
   await tell("Man wohnen dort.");
-  await page.locator("[role=status] p + p").waitFor();
+  await page.locator("#explain-input").waitFor({ state: "detached" });
   await check("missed");
+  await page.locator(".card .btn-primary").click();
   await tell("Man wohnt dort. Es hat ein Dach.");
   await page.locator("#explain-input").waitFor({ state: "detached" });
   await check("guessed");
   await page.locator(".card .btn-primary").click();
-  await page.locator("button:has(svg.lucide-skip-forward)").click();
   await check("done");
   return stages;
 }

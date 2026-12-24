@@ -296,7 +296,7 @@ export async function handleTranslationClarificationContextText(ctx: BotContext,
         actionsExpanded: entry.actionsExpanded === true,
       });
       const newEntry = ctx.session.translationMap![String(newMsg.message_id)]!;
-      const keyboard = await buildCardKeyboard(ctx, newEntry, newMsg.message_id, lang, nativeLang);
+      const keyboard = await buildCardKeyboard(ctx, newEntry, newMsg.message_id, lang);
       await ctx.api.editMessageReplyMarkup(ctx.chat!.id, newMsg.message_id, { reply_markup: keyboard });
 
       ctx.session.pendingCardMsgId = newMsg.message_id;

@@ -40,7 +40,7 @@ export function renderMistakeQuestion(m: CardMistake, lang: SupportedLang): stri
 export function renderMistakeAnswer(m: CardMistake, lang: SupportedLang): string {
   const lines = [renderMistakeQuestion(m, lang), "", `✅ <b>${esc(m.correction)}</b>`];
   if (m.explanation) lines.push(esc(m.explanation));
-  if (m.example) lines.push(`<i>${esc(m.example)}</i>`);
+  if (m.example) lines.push(`${t("grammarCheckExampleLabel", lang)} <i>${esc(m.example)}</i>`);
   return lines.join("\n");
 }
 

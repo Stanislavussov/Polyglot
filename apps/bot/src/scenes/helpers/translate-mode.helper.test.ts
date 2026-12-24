@@ -146,7 +146,6 @@ import { handleEtymologyCallback, handleRegenCallback } from "./card-actions.js"
 import { handleTranslationClarificationCallback, handleTranslationClarificationContextText } from "./clarification.js";
 import { handleOutOfSetCallback } from "./out-of-set.js";
 import { handleTranslateText } from "./translate-flow.js";
-import { isEtymologyEligible } from "./translate-mode.shared.js";
 
 function createMockCtx(overrides?: Partial<SessionData>, callbackData?: string, callbackMsgId = 1): BotContext {
   const session: SessionData = {
@@ -1436,25 +1435,6 @@ describe("input typo correction (Task 69)", () => {
       expect.anything(),
     );
     expect(await readCounter("translate_as_written", "word")).toBe(before + 1);
-  });
-});
-
-describe("isEtymologyEligible", () => {
-  it("is eligible for a learning-language word", () => {
-    expect(isEtymologyEligible("word", "cs", "ru")).toBe(true);
-  });
-
-  it("is eligible for a learning-language phrase", () => {
-    expect(isEtymologyEligible("phrase", "de", "ru")).toBe(true);
-  });
-
-  it("is NOT eligible for sentences", () => {
-    expect(isEtymologyEligible("sentence", "cs", "ru")).toBe(false);
-  });
-
-  it("is NOT eligible when the source term is in the native language", () => {
-    expect(isEtymologyEligible("word", "ru", "ru")).toBe(false);
-    expect(isEtymologyEligible("phrase", "ru", "ru")).toBe(false);
   });
 });
 

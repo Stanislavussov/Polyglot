@@ -237,6 +237,7 @@ export const api = {
   logout: () => request<void>("POST", "/auth/logout"),
   saveProfile: (profile: LearnerProfile) => request<LearnerProfile>("PATCH", "/profile", profile),
   friends: () => request<{ items: FriendInList[] }>("GET", "/friends"),
+  friendCounts: () => request<Pick<Me, "friendRequests" | "newWords" | "dictionaryInvites">>("GET", "/friends/counts"),
   askFriend: (nickname: string) =>
     request<{ outcome: AskFriendOutcome; items: FriendInList[] }>("POST", "/friends", { nickname }),
   answerFriend: (id: number, accept: boolean) =>

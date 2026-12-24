@@ -207,6 +207,7 @@ export function fixtures(long, ui = "en") {
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
     "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, showsProgress: true, features: { progress: true, talk: true, liveTalk: true }, access: { video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", mentor: "ok", etymology: "ok" }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /friends/news": { stamp: "0" },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /dictionaries/2/people": {
@@ -352,8 +353,12 @@ export function fixtures(long, ui = "en") {
     "POST /games/explain/descriptions": ({ description }) => ({
       status: description.includes("Dach") ? "guessed" : "missed",
       guesses: description.includes("Dach") ? [long ? W.word : "Haus"] : long ? [W.word, W.tr2, W.word] : ["Hotel", "Zelt"],
-      corrected: long ? W.sentence : "Man wohnt dort.",
-      tip: description.includes("Dach") ? null : long ? W.sentence : "Say what it is made of.",
+      corrected: long ? W.sentence : description.includes("Dach") ? null : "Man wohnt dort.",
+      mistakes: long
+        ? [1, 2, 3].map(() => ({ fragment: description.split(" ")[0], correction: W.word, explanation: W.sentence }))
+        : description.includes("Dach")
+          ? []
+          : [{ fragment: "wohnen", correction: "wohnt", explanation: "After “man” the verb stands in the singular." }],
       definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
     }),
     "GET /onboarding": { onboarded: false, step: 0, hookWords: { de: ["Hund", "Katze"] } },

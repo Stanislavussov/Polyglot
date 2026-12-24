@@ -58,13 +58,12 @@
         </ul>
         <p v-else class="mt-2 text-base text-ink-muted">{{ t("web.friends.noWords") }}</p>
         <div class="mt-4 flex flex-wrap gap-2 max-sm:[&>*]:flex-auto">
-          <button type="button" class="btn-primary" @click="choosing = true">
+          <a :href="chooseWordUrl(friend.id)" class="btn-primary">
             <Send class="size-5" aria-hidden="true" />{{ t("web.friends.sendWord") }}
-          </button>
+          </a>
           <a v-if="words.length" :href="`/friends/words/?with=${friend.id}`" class="btn-secondary">{{ t("web.friends.allWords") }}</a>
         </div>
       </div>
-      <SendWordSheet :open="choosing" :friend-id="friend.id" @close="choosing = false" @sent="added" />
     </template>
   </section>
 </template>
@@ -75,11 +74,11 @@ import { onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { loadMe, me } from "../lib/me-store";
+import { chooseWordUrl } from "../lib/send-to-friend";
 import type { Friend, FriendCard, HistoryWord, LearnerProfile } from "../lib/types";
 import BackLink from "./BackLink.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
-import SendWordSheet from "./SendWordSheet.vue";
 
 const STATS = {
   words: "web.progress.stat.words",
@@ -95,7 +94,6 @@ const card = ref<FriendCard | null>(null);
 /** Newest first. */
 const words = ref<HistoryWord[]>([]);
 const problem = ref<string | null>(null);
-const choosing = ref(false);
 
 const senderOf = (word: HistoryWord): LearnerProfile | null => (word.mine ? (me.value?.profile ?? null) : friend.value);
 
@@ -111,11 +109,6 @@ async function load(): Promise<void> {
     const gone = error instanceof ApiError && (error.status === 404 || error.status === 400);
     problem.value = gone ? "web.friends.gone" : "web.common.error";
   }
-}
-
-function added(word: HistoryWord): void {
-  words.value = [word, ...words.value].slice(0, LATEST_WORDS);
-  choosing.value = false;
 }
 
 onMounted(load);

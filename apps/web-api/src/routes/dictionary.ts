@@ -1,6 +1,7 @@
 import {
   acceptDictionaryName,
   type Example,
+  isEtymologyEligible,
   type LanguageOrderContext,
   logEvent,
   MATURE_INTERVAL_DAYS,
@@ -50,8 +51,7 @@ export function toDictionaryItem(
     sourceLang: langCode(services, entry.sourceLangId),
     emoji: entry.emoji,
     etymology: entry.etymology ?? null,
-    // Sentences have no single origin; the route re-checks the language pair.
-    etymologyEligible: entry.inputType !== "sentence",
+    etymologyEligible: isEtymologyEligible(entry.inputType),
     // The same rule the audio route checks, so a speaker only shows where tapping it plays.
     speakLangs: order ? selectPronounceableLangs(speakableCard(services, entry), order) : [],
     createdAt: entry.createdAt.toISOString(),

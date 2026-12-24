@@ -9,11 +9,12 @@ import {
   pushSubscriptionRepository,
   quickDetailRepository,
   quickTranslationRepository,
+  sharedDictionaryRepository,
   sharedWordRepository,
   testAccountRepository,
   wordOfDayRepository,
 } from "@polyglot/adapter-db";
-import type { EncyclopediaPort } from "@polyglot/core";
+import { type EncyclopediaPort, withFriendNews } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import {
   type BotHarness,
@@ -22,6 +23,8 @@ import {
 } from "../../../bot/src/test-helpers/integration/bot-harness.js";
 import { buildWebApiApp } from "../app.js";
 import type { WebApiConfig } from "../config.js";
+import { createFriendNews } from "../friend-news.js";
+import type { WebServices } from "../services.js";
 
 export const WEB_ORIGIN = "http://learn.test";
 const BOT_TOKEN = "424242:web-harness-token";
@@ -36,6 +39,8 @@ export const HARNESS_GOOGLE_CLIENT_ID = "harness.apps.googleusercontent.com";
  */
 export interface WebHarness {
   bot: BotHarness;
+  /** The bot's container plus what only the web has. */
+  services: WebServices;
   app: FastifyInstance;
   /** Signs a Telegram Login Widget payload and posts it; returns the session cookie. */
   login(telegramId: number, username?: string): Promise<{ cookie: string; status: number; body: unknown }>;
@@ -71,6 +76,7 @@ export async function createWebHarness(options: HarnessOptions = {}): Promise<We
     vapidPublicKey: HARNESS_VAPID_PUBLIC_KEY,
     googleClientId: HARNESS_GOOGLE_CLIENT_ID,
   };
+  const friendNews = createFriendNews();
   // The same object, not a spread copy: tests swap services on `web.bot.services` after start.
   const services = Object.assign(bot.services, {
     pushSubscriptionRepository,
@@ -79,8 +85,8 @@ export async function createWebHarness(options: HarnessOptions = {}): Promise<We
     quickTranslationRepository,
     quickDetailRepository,
     learnerProfileRepository,
-    friendRepository,
-    sharedWordRepository,
+    ...withFriendNews({ friendRepository, sharedWordRepository, sharedDictionaryRepository }, friendNews),
+    friendNews,
     testAccountRepository,
     lookupHistoryRepository,
     lookupSectionsRepository,
@@ -111,5 +117,5 @@ export async function createWebHarness(options: HarnessOptions = {}): Promise<We
     return { cookie, status: res.statusCode, body: res.json() };
   };
 
-  return { bot, app, login, call };
+  return { bot, services, app, login, call };
 }

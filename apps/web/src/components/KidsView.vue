@@ -79,7 +79,7 @@ import type { KidsLevel } from "../lib/kids-lesson";
 import { KIDS_VOICE_LANGS, type KidsVoiceLang } from "../lib/kids-lines";
 import { musicOn, refreshMusic, setMusic } from "../lib/kids-music";
 import { KIDS_AGES, type KidsAge, loadKidsAge, loadKidsVoiceLang, saveKidsAge, saveKidsVoiceLang } from "../lib/kids-store";
-import { languageName } from "../lib/settings-store";
+import { languageName, settings } from "../lib/settings-store";
 import { useKidsGame } from "../lib/use-kids-game";
 import AppSelect from "./AppSelect.vue";
 import BackLink from "./BackLink.vue";
@@ -104,7 +104,7 @@ function pick(option: KidsAge): void {
 
 refreshMusic();
 
-const voiceLang = ref(loadKidsVoiceLang(navigator.language, lang.value));
+const voiceLang = ref(loadKidsVoiceLang(settings.value?.nativeLang, lang.value, navigator.language));
 speak(voiceLang.value);
 const voices = computed(() => KIDS_VOICE_LANGS.map((code) => ({ value: code, label: languageName(code), lang: code })));
 

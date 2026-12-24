@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { NOT_A_MISTAKE_RULE } from "../grammar-check/not-a-mistake.prompt.js";
 import { getLanguageName } from "../i18n/language-registry.js";
 
 // The written check's categories minus `spelling` and `punctuation`: in speech those come from
@@ -48,6 +49,8 @@ This is speech, transcribed by a machine:
 - Ignore style and anything a native speaker would also say in casual speech.
 - Ignore a word the machine plainly mis-heard: a word that makes no sense here but sounds like one that does is the machine's slip, not the learner's.
 - Report only what is wrong: grammar, word choice, prepositions, articles, word order, agreement, tense.
+
+${NOT_A_MISTAKE_RULE}
 
 For each mistake (at most ${MAX_ORAL_ISSUES}, the most important first):
 - fragment: the wrong words exactly as in the utterance, as few words as needed.

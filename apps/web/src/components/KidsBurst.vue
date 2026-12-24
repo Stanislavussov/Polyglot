@@ -71,6 +71,8 @@ const bits = props.big
   width: clamp(2rem, 7vmin, 4rem);
   aspect-ratio: 1;
   opacity: 0;
+  /* As in KidsStage: without a layer of its own a flying thing leaves its edges behind in Safari. */
+  will-change: transform, opacity;
   animation: fly 1.2s cubic-bezier(0.15, 0.7, 0.4, 1) both;
 }
 @keyframes fly {

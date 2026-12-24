@@ -24,7 +24,9 @@ export const DEFAULT_CONVERSATION_CONFIG: ConversationConfig = {
   ttsFallbackModelId: "x-ai/grok-voice-tts-1.0",
   ttsFallbackVoice: "eve",
   ttsStressMarks: false,
-  pauseMs: 700,
+  // Short, because it only starts the work: the browser holds the voice back until the silence is
+  // long enough to mean "I've finished" (turn-taking.ts).
+  pauseMs: 500,
   helpAfterMs: 8000,
   maxTurnSec: 60,
   maxSessionMin: 20,

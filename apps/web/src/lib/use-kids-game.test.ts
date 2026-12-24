@@ -2,7 +2,10 @@
  * Spec — a child alone with the phone:
  *
  * 1. The lesson starts only with its recordings loaded; without them it says so instead of playing in silence.
- * 2. A new card is heard twice and can be turned only then; tapping its picture says the word again.
+ * 2. A new card is heard twice, with time to say it along between, and can be turned only then; tapping its picture says
+ *    the word again.
+ * 2a. Nothing hurries a little child: pictures are looked at before anybody speaks, a tap counts once the word was heard, a
+ *    word to find is said twice, and the next question waits until the joy is over. A reader goes faster.
  * 3. A wrong tap costs nothing: what was tapped is named and taken out of the question, then it is asked again.
  * 4. When one picture is left it is pointed out, so every question ends with the right answer; a child who does nothing
  *    is asked again and helped too. A missed thing comes back later in the same lesson.
@@ -15,8 +18,9 @@
  * 7. Pairs: two alike stay open, two different ones turn back, and after two misses the right card is pointed out.
  * 8. Every question is heard, a written word too: nobody is asked to read what they were never told. Letters are put in order, a wrong one
  *    costs nothing and after two misses the next one is pointed out. Each level keeps its own way.
- * 8a. The monster explains in the child's own language: each kind of step once a visit and again to a child who is
- *    stuck, always apart from the English. The parent's pick wins over the device's language, that over the site's.
+ * 8a. The monster explains and praises in the child's own language, always apart from the English. A little child hears
+ *    what to do before every new question, a reader once a visit; both again when stuck. The parent's pick wins over the
+ *    parent's own language, that over the site's, and the device's comes last.
  * 8b. Music plays behind a lesson if the parent wants it, a new tune each time, quieter while somebody speaks. It stops when
  *    nobody answers and when the monster sleeps.
  * 9. Leaving silences the monster, and nothing goes on behind the grown-up's page.
@@ -71,7 +75,7 @@ function visit(over: Partial<KidsVoice> = {}) {
   if (!game) throw new Error("no scope");
   return { game, voice };
 }
-const settle = () => vi.advanceTimersByTimeAsync(CLIP_MS * 7);
+const settle = () => vi.advanceTimersByTimeAsync(CLIP_MS * 14);
 
 async function toQuestion(game: ReturnType<typeof visit>["game"]) {
   while (game.step.value?.type === "meet") {
@@ -145,7 +149,8 @@ describe("useKidsGame", () => {
     saveKids(place());
     const { game } = visit();
     void game.start();
-    await vi.advanceTimersByTimeAsync(CLIP_MS + 10);
+    await vi.advanceTimersByTimeAsync(CLIP_MS * 7);
+    expect(said.at(-1)).toBe("cat");
     expect(game.step.value).toEqual({ type: "meet", item: "cat" });
     game.next();
     expect(game.index.value).toBe(0);
@@ -218,7 +223,8 @@ describe("useKidsGame", () => {
     const right = game.answer.value;
     said = [];
     await vi.advanceTimersByTimeAsync(120_000);
-    expect(said).toEqual([right, "en/find", right, right]);
+    expect(said.filter((clip) => clip === right).length).toBeGreaterThanOrEqual(3);
+    expect(said.filter((clip) => clip.includes("/"))).toEqual(["en/find"]);
     expect(game.hint.value).toBe(right);
   });
 
@@ -292,7 +298,7 @@ describe("useKidsGame", () => {
       await settle();
       expect(game.sleepy.value).toBe(false);
       await finish(game);
-      await settle();
+      expect(said.at(-1)).toBe(asleep ? "en/bye" : "en/you-did-it");
       expect(game.sleepy.value).toBe(asleep);
       expect(band.tune === null).toBe(asleep);
       expect(noises.at(-1)).toMatch(asleep ? /^goodnight/ : /^fanfare/);
@@ -434,28 +440,74 @@ describe("useKidsGame", () => {
     expect(loadKids("little").unfinished).toBeNull();
   });
 
-  it("explains each kind of step once, in the child's own language", async () => {
+  it("gives a little child time, and a reader less of it", async () => {
+    const wait = async (level: "little" | "reader") => {
+      const { game } = visit();
+      game.choose(level);
+      said = [];
+      const from = Date.now();
+      void game.start();
+      await vi.advanceTimersByTimeAsync(CLIP_MS + 100);
+      expect(game.step.value?.type).toBe("meet");
+      expect(said).toEqual(["en/lets-play"]);
+      while (game.busy.value) await vi.advanceTimersByTimeAsync(100);
+      game.leave();
+      return Date.now() - from;
+    };
+    expect(await wait("little")).toBeGreaterThan((await wait("reader")) + 1000);
+  });
+
+  it("takes no guess before the word was heard, and says it twice", async () => {
+    const { game } = await started();
+    while (game.step.value?.type === "meet") {
+      game.next();
+      if (game.step.value?.type === "meet") await settle();
+    }
+    const right = game.answer.value as string;
+    void game.tap(right);
+    expect(game.cheers.value).toBe(0);
+    said = [];
+    await vi.advanceTimersByTimeAsync(CLIP_MS * 14);
+    expect(said.slice(-2)).toEqual([right, right]);
+    void game.tap(right);
+    expect(game.cheers.value).toBe(1);
+  });
+
+  it("tells a little child what to do every time and praises, in the child's own language", async () => {
     const { game } = visit();
     game.speak("ru");
     void game.start();
     await settle();
     await finish(game);
     const lines = said.filter((clip) => clip.includes("/"));
-    expect(lines).toEqual(["ru/lets-play", "ru/meet", "ru/find", "ru/pairs", "ru/you-did-it"]);
-    said = [];
-    void game.start();
-    await settle();
-    // The next lesson opens with a word already known: its question comes with no rule before it.
-    expect(said.filter((clip) => clip.includes("/"))).toEqual(["ru/lets-play"]);
-    expect(said.at(-1)).toBe(game.answer.value);
+    expect(lines.every((clip) => clip.startsWith("ru/"))).toBe(true);
+    const count = (...names: string[]) => lines.filter((clip) => names.includes(clip.slice(3))).length;
+    expect(count("meet")).toBe(3);
+    expect(count("find", "show")).toBe(game.steps.value.filter(({ type }) => type === "find").length);
+    expect(count("show")).toBeGreaterThan(0);
+    expect(count("well-done", "great", "super", "right")).toBe(game.cheers.value);
   });
 
-  it("speaks as the parent picked, else as the device, else as the site", () => {
-    expect(loadKidsVoiceLang("uk-UA", "en")).toBe("uk");
-    expect(loadKidsVoiceLang("tr-TR", "ru")).toBe("ru");
+  it("explains each kind of step to a reader once, in the child's own language", async () => {
+    const { game } = visit();
+    game.choose("reader");
+    game.speak("ru");
+    void game.start();
+    await settle();
+    await toQuestion(game);
+    void game.tap(game.answer.value as string);
+    await settle();
+    expect(game.step.value?.type).toBe("find");
+    expect(said.filter((clip) => /(meet|find|show)$/.test(clip))).toEqual(["ru/meet", "ru/find"]);
+  });
+
+  it("speaks as the parent picked, else the parent's language, the site's, the device's", () => {
+    expect(loadKidsVoiceLang("ru", "en", "en-US")).toBe("ru");
+    expect(loadKidsVoiceLang("tr", "uk", "en-US")).toBe("uk");
+    expect(loadKidsVoiceLang(undefined, "ja", "de-AT")).toBe("de");
     expect(loadKidsVoiceLang("tr", "ja")).toBe("en");
     saveKidsVoiceLang("kk");
-    expect(loadKidsVoiceLang("uk-UA", "en")).toBe("kk");
+    expect(loadKidsVoiceLang("ru", "en", "en-US")).toBe("kk");
   });
 
   it("falls silent when the grown-up leaves", async () => {

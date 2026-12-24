@@ -312,9 +312,9 @@ describe("exploreNotice", () => {
 });
 
 describe("etymologyEligible", () => {
-  it("tells words and phrases in another language, never a sentence or the learner's own", () => {
-    expect(etymologyEligible("phrase", "es", "en")).toBe(true);
-    expect(etymologyEligible("word", "en", "en")).toBe(false);
-    expect(etymologyEligible("sentence", "es", "en")).toBe(false);
+  it("tells words and phrases, never a sentence", () => {
+    expect(etymologyEligible("phrase")).toBe(true);
+    expect(etymologyEligible("word")).toBe(true);
+    expect(etymologyEligible("sentence")).toBe(false);
   });
 });

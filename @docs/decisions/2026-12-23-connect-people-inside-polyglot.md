@@ -129,3 +129,11 @@ the history first), and so does the button "Profile" above the history. It shows
 switch promises numbers only: it needs its own consent.
 
 **Idea, not to be built yet:** playful unofficial levels, see `@docs/business/playful-levels.md`.
+
+## 2026-12-24: the word is picked in the dictionary itself
+
+**Asked by the owner:** "Send a word" on a friend's page offered a ready-made list; the word should be chosen in the dictionary.
+
+**Built (my choices):** the button, in the history and on the friend's page, opens the dictionary for that friend (`/dictionary/?sendTo=<id>`), with all its lists, filters and
+pages. Each word there has only "Open" and "Send". Sending returns to the history, where the word already stands.
+**Rejected:** a second, smaller dictionary in a sheet (the former `SendWordSheet`): only the newest 20 words and a search.

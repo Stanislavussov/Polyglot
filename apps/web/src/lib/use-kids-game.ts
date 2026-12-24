@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { haptic } from "./haptics";
-import { KIDS_GOODNIGHT, KIDS_PRAISE, KIDS_SOUNDS } from "./kids-content";
+import { KIDS_GOODNIGHT, KIDS_SOUNDS } from "./kids-content";
 import {
   type KidsLevel,
   type KidsStep,
@@ -11,21 +11,38 @@ import {
   stickerAt,
   withRetry,
 } from "./kids-lesson";
-import { KIDS_LINES, type KidsLine, type KidsVoiceLang, lineClip } from "./kids-lines";
+import { KIDS_LINES, KIDS_PRAISE, type KidsLine, type KidsVoiceLang, lineClip } from "./kids-lines";
 import { dayOf, remember } from "./kids-memory";
 import { createKidsMusic, type KidsMusic, musicOn, tuneOf } from "./kids-music";
 import { type KidsProgress, loadKids, saveKids } from "./kids-store";
 import { createKidsVoice, type KidsVoice } from "./kids-voice";
 import { practiceStep } from "./practice-log";
 
-/** A child who does nothing hears the question again, a few times, then the monster waits quietly. */
-const REMIND_MS = 7000;
+/**
+ * The silences of a lesson, in milliseconds. A child of four needs several times longer than an adult to hear, look and
+ * decide; to a grown-up beside them it should feel a little too slow.
+ */
+interface Pace {
+  /** New pictures are looked at before anybody speaks. */
+  look: number;
+  /** Between two languages, so the English word stands alone. */
+  breath: number;
+  /** After an English word: the child's turn to say it, or to search, before it comes again. */
+  echo: number;
+  /** After the praise, before the next question. */
+  rest: number;
+  /** Two different cards stay open this long, so the child can see where they are. */
+  cards: number;
+  /** A child who does nothing hears the question again, a few times, then the monster waits quietly. */
+  remind: number;
+}
+const PACE: Record<KidsLevel, Pace> = {
+  little: { look: 900, breath: 800, echo: 2000, rest: 1500, cards: 1800, remind: 10_000 },
+  reader: { look: 400, breath: 500, echo: 1200, rest: 800, cards: 1200, remind: 8000 },
+};
 const REMINDERS = 3;
 /** Wrong taps, reminders or pairs that did not match after which the right picture starts to bounce: nobody can get stuck. */
 const HINT_AFTER = 2;
-/** Two different cards stay open this long, so the child can see where they are. */
-const LOOK_MS = 700;
-const BREATH_MS = 350;
 /** Nobody answers for this long: a phone left on a sofa must not go on playing. */
 const EMPTY_ROOM_MS = 15_000;
 /** Five to ten minutes: after these the monster falls asleep. One more is allowed, but no longer the obvious next thing. */
@@ -145,15 +162,15 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     save({ unfinished: { day: today(), isNew, steps: steps.value, index: index.value, played: [...played] } });
   }
 
-  const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, BREATH_MS));
+  const pause = (part: keyof Pace) => new Promise<void>((resolve) => setTimeout(resolve, PACE[level][part]));
 
   /** The word first and alone, so it is heard clearly; the fun starts after it. */
-  async function rejoice(said: readonly string[], praise: number): Promise<void> {
+  async function rejoice(said: readonly string[]): Promise<void> {
     const mine = scene;
     await say(said);
     if (scene !== mine) return;
     voice.cheer(KIDS_SOUNDS[cheers.value % (KIDS_SOUNDS.length - 1)] as string);
-    await say([KIDS_PRAISE[praise % KIDS_PRAISE.length] as string]);
+    await say([line(KIDS_PRAISE[cheers.value % KIDS_PRAISE.length] as KidsLine)]);
   }
 
   function note(id: string, clean: boolean): void {
@@ -183,35 +200,52 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
       reminders += 1;
       troubles.value += 1;
       void ask();
-    }, REMIND_MS);
+    }, PACE[level].remind);
   }
 
-  /** The first time a kind of step comes, and once more for a child who is stuck: told every time, it would drown the English. */
-  function needsRule(now: KidsStep): boolean {
+  /**
+   * What to do now, or nothing. A little child hears it before every new question, since a task given once is forgotten
+   * by the next; a reader the first time a kind of step comes. Both hear it again when stuck.
+   */
+  function rule(now: KidsStep, fresh: boolean): KidsLine | null {
     const known = explained.has(now.type);
     explained.add(now.type);
-    return !known || now.type === "pairs" || troubles.value === HINT_AFTER;
+    const told = !known || now.type === "pairs" || troubles.value === HINT_AFTER || (fresh && level === "little");
+    if (!told) return null;
+    return known && now.type === "find" && index.value % 2 === 1 ? "show" : now.type;
   }
 
-  /** Whether the question was heard to its end, with nothing else begun meanwhile. */
-  async function ask(): Promise<boolean> {
+  /**
+   * `fresh`: for the first time. Then a new word is said twice with the child's turn between, and to a little child so
+   * is a word to find; taps count from the first hearing, or a quick finger would guess before there is a question.
+   */
+  async function ask(fresh = false): Promise<void> {
     clearTimeout(reminder);
     scene += 1;
     const mine = scene;
     asking.value = true;
     const now = step.value;
-    if (now && needsRule(now)) {
-      await say([line(now.type)]);
-      if (scene !== mine) return false;
-      // A breath between the two languages, so the English word stands alone.
-      await breathe();
-      if (scene !== mine) return false;
+    const told = now ? rule(now, fresh) : null;
+    if (told) {
+      await say([line(told)]);
+      if (scene !== mine) return;
+      await pause("breath");
+      if (scene !== mine) return;
     }
     await say(question());
-    if (scene !== mine) return false;
+    if (scene !== mine) return;
+    if (fresh && now?.type !== "meet") busy.value = false;
+    if (fresh && (now?.type === "meet" || (now?.type === "find" && level === "little"))) {
+      asking.value = false;
+      await pause("echo");
+      if (scene !== mine) return;
+      asking.value = true;
+      await say(question());
+      if (scene !== mine) return;
+      busy.value = false;
+    }
     asking.value = false;
     remindLater();
-    return true;
   }
 
   /** Asked again by the child: the monster is patient from the start. */
@@ -223,6 +257,9 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
   }
 
   async function show(at: number): Promise<void> {
+    clearTimeout(reminder);
+    scene += 1;
+    const mine = scene;
     index.value = at;
     slot.value = 0;
     troubles.value = 0;
@@ -235,13 +272,11 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     misfit.value = null;
     mood.value = "open";
     saveLesson();
-    // A new card is heard twice, to listen and to say along, before a quick finger can turn it.
-    const meeting = step.value?.type === "meet";
-    busy.value = meeting;
-    if (!(await ask()) || !meeting) return;
-    const mine = scene;
-    await breathe();
-    if (scene === mine && (await ask())) busy.value = false;
+    // A reader may answer a written word at once, but nobody turns a new card before it was heard.
+    const now = step.value?.type;
+    busy.value = now === "meet" || (level === "little" && (now === "find" || now === "build"));
+    await pause("look");
+    if (scene === mine) await ask(true);
   }
 
   async function advance(): Promise<void> {
@@ -271,7 +306,10 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     voice.cheer(KIDS_SOUNDS.at(-1) as string);
     await say([line("you-did-it")]);
     if (!sleepy.value || scene !== mine) return;
-    await breathe();
+    await pause("breath");
+    if (scene !== mine) return;
+    // The line on the screen is for the parent; the child has to hear it.
+    await say([line("bye")]);
     if (scene === mine) voice.cheer(KIDS_GOODNIGHT);
   }
 
@@ -306,7 +344,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
       if (scene !== mine) return;
       wrong.value = null;
       mood.value = "open";
-      await breathe();
+      await pause("breath");
       if (scene === mine) await ask();
       return;
     }
@@ -329,9 +367,9 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
       return;
     }
     if (now?.type === "build") slot.value = 2;
-    await rejoice(now?.type === "build" ? [right, now.sentence.id] : [right], index.value);
+    await rejoice(now?.type === "build" ? [right, now.sentence.id] : [right]);
     if (scene !== mine) return;
-    await breathe();
+    await pause("rest");
     if (scene === mine) await advance();
   }
 
@@ -371,9 +409,9 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     cheers.value += 1;
     haptic("success");
     if (word) note(word, true);
-    await rejoice([now.clip], index.value);
+    await rejoice([now.clip]);
     if (scene !== mine) return;
-    await breathe();
+    await pause("rest");
     if (scene === mine) await advance();
   }
 
@@ -408,15 +446,15 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
       haptic("success");
     }
     const full = matched.value.length === now.cards.length;
-    await (same ? rejoice([card], matched.value.length / 2) : say([card]));
+    await (same ? rejoice([card]) : say([card]));
     if (scene !== mine) return;
     if (full) {
-      await breathe();
+      await pause("rest");
       if (scene === mine) await advance();
       return;
     }
     if (!same) {
-      await new Promise<void>((resolve) => setTimeout(resolve, LOOK_MS));
+      await pause("cards");
       if (scene !== mine) return;
       open.value = [];
       troubles.value += 1;
@@ -455,7 +493,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     const dealt = deal();
     try {
       const lines = (Object.keys(KIDS_LINES[home]) as KidsLine[]).map(line);
-      const noises = [...KIDS_PRAISE, ...KIDS_SOUNDS, KIDS_GOODNIGHT];
+      const noises = [...KIDS_SOUNDS, KIDS_GOODNIGHT];
       await voice.load([...lessonClips(dealt.steps), ...noises, ...lines]);
     } catch {
       if (scene === mine) phase.value = "failed";

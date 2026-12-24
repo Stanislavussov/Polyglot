@@ -70,11 +70,11 @@
           <p class="text-2xl font-semibold">{{ t("web.feed.paused") }}</p>
           <button ref="resumeButton" type="button" class="btn-primary" @click="resume">{{ t("web.feed.resume") }}</button>
         </div>
-        <button v-if="view.tone === 'missed'" ref="nextButton" type="button" class="btn-primary absolute bottom-3 right-3 whitespace-nowrap" @click="next">{{ t("web.snake.next") }}</button>
       </div>
-      <!-- The height is held, so the stage stays put while messages change. -->
-      <div class="flex min-h-12 items-center">
+      <!-- The height is held, so the stage stays put while messages change. The button is here, not on the picture: there it pushed the monster aside. -->
+      <div class="answer flex min-h-[4.25rem] items-center justify-between gap-3">
         <p role="status" class="min-w-0 break-words text-sm font-semibold">{{ message }}</p>
+        <button v-if="view.tone === 'missed'" ref="nextButton" type="button" class="next btn-primary shrink-0 whitespace-nowrap" :title="t('web.snake.next')" @click="next"><SkipForward class="next-icon hidden size-5" aria-hidden="true" /><span class="next-label">{{ t("web.snake.next") }}</span></button>
       </div>
     </div>
 
@@ -105,7 +105,7 @@
 
 <script setup lang="ts">
 import { FEED_LIVES, type FeedItem, feedEaten, feedStars, feedWon } from "@polyglot/core/word-feed";
-import { Heart, Pause, Star, X } from "lucide-vue-next";
+import { Heart, Pause, SkipForward, Star, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { sceneTime } from "../lib/scene-time";
@@ -360,6 +360,41 @@ onBeforeUnmount(() => {
 @media (min-width: 768px) and (max-height: 480px) and (orientation: landscape) {
   .playing {
     --room: calc(100svh - 2rem);
+  }
+}
+/* A small phone, or any on its side: a named button has no room under the picture, so an icon stands beside the monster. */
+@media (max-width: 767px) and (max-height: 600px), ((max-height: 480px) and (orientation: landscape)) {
+  .answer {
+    position: relative;
+    min-height: 3rem;
+  }
+  .next {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 1.25rem);
+    z-index: 3;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+  }
+  .next-icon {
+    display: block;
+  }
+  .next-label {
+    @apply sr-only;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .playing > .answer {
+    position: static;
+  }
+  .playing {
+    position: relative;
+  }
+  .next {
+    right: 1.5rem;
+    top: calc(var(--room) - 4.25rem);
+    bottom: auto;
   }
 }
 </style>
