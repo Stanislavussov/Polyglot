@@ -1590,5 +1590,8 @@
   "web.kids.repeat": "Zopakovat",
   "web.kids.next": "Další",
   "web.kids.won": "Nová samolepka!",
-  "web.kids.card": "Karta {number}"
+  "web.kids.card": "Karta {number}",
+  "web.kids.music": "Hudba",
+  "web.kids.more": "Ještě jednou",
+  "web.kids.goodnight": "Pro dnešek stačí. Zítra zase!"
 }

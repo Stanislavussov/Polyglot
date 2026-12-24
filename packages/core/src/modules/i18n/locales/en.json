@@ -1590,5 +1590,8 @@
   "web.kids.repeat": "Say it again",
   "web.kids.next": "Next",
   "web.kids.won": "A new sticker!",
-  "web.kids.card": "Card {number}"
+  "web.kids.card": "Card {number}",
+  "web.kids.music": "Music",
+  "web.kids.more": "One more",
+  "web.kids.goodnight": "That's enough for today. See you tomorrow!"
 }

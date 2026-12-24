@@ -288,7 +288,7 @@ function kidsStageChecks() {
     const by = outlineStyle === "none" ? 0 : Math.max(0, parseFloat(outlineWidth) + parseFloat(outlineOffset));
     return { left: left - by, top: top - by, right: right + by, bottom: bottom + by, width, height };
   };
-  const parts = [...document.querySelectorAll("dialog :is(.tile, .piece:not(.used), .gap, .cue-picture, .monster, .sentence, .go:not(.invisible), .hold, .sticker)")];
+  const parts = [...document.querySelectorAll("dialog :is(.tile, .piece:not(.used), .gap, .cue-picture, .monster, .sentence, .go:not(.invisible), .hold, .music, .goodnight, .sticker)")];
   const boxes = parts.map((el) => ({ name: el.classList.contains("word-tile") ? "word-tile" : el.classList[0], box: outlined(el) }));
   const problems = [];
   for (const el of document.querySelectorAll("dialog :is(.word-tile, .card-word, .piece, .sentence, .meet)")) {
@@ -313,21 +313,29 @@ async function kidsWalk(page, shot) {
   const seen = new Set();
   // Words with a game of pairs, letters with the widest card, the longest sentence, one with three pictures under it.
   // Then the reader's: letters and long words to read, a review, seven words to put in order.
-  const known = Object.fromEntries(["watermelon", "strawberry", "helicopter", "butterfly", "cat", "monkey"].map((id) => [id, { good: 1, at: 0 }]));
-  const walks = [...[0, 2, 5, 15].map((done) => ["4–6", "polyglot.kids", done]), ...[0, 4, 5].map((done) => ["7–9", "polyglot.kids.reader", done])];
-  for (const [age, key, done] of walks) {
+  // The review is the second lesson of a day with much to repeat; the last one is the third, after which the monster sleeps.
+  const known = Object.fromEntries(["watermelon", "strawberry", "helicopter", "butterfly", "cat", "monkey"].map((id) => [id, { good: 1, due: 0 }]));
+  const day = await page.evaluate(() => Math.floor((Date.now() / 60000 - new Date().getTimezoneOffset()) / 1440));
+  const walks = [
+    ...[0, 2, 4, 12].map((next) => ["4–6", "polyglot.kids", next, 0]),
+    ...[0, 4].map((next) => ["7–9", "polyglot.kids.reader", next, 0]),
+    ["7–9", "polyglot.kids.reader", 5, 1],
+    ["4–6", "polyglot.kids", 1, 2],
+  ];
+  for (const [age, key, next, today] of walks) {
     const knowledge = age === "7–9" ? known : {};
     await page.evaluate(([a, k, saved]) => {
       localStorage.setItem("polyglot.kids.age", a);
       localStorage.setItem(k, saved);
-    }, [age, key, JSON.stringify({ done, knowledge })]);
+    }, [age, key, JSON.stringify({ done: next, next, today, lastDay: today ? day : null, knowledge, unfinished: null })]);
     await page.reload();
     await page.locator("section .btn-primary").click();
     await page.locator("dialog :is(.tile, .piece, .sentence)").first().waitFor();
-    const end = Date.now() + 25000;
+    const end = Date.now() + 60000;
     for (;;) {
       const state = await page.evaluate(() => {
         const has = (selector) => document.querySelector(`dialog ${selector}`) !== null;
+        if (has(".goodnight")) return "asleep";
         if (has(".sticker")) return "won";
         if (has(".meet")) return "meet";
         if (has(".piece")) return document.querySelectorAll("dialog .cue-picture").length > 1 ? "arrange-words" : "arrange-letters";
@@ -344,7 +352,7 @@ async function kidsWalk(page, shot) {
         for (const problem of await page.evaluate(kidsStageChecks)) problems.add(`${state}: ${problem}`);
         await shot(state, false);
       }
-      if (state === "won") break;
+      if (state === "won" || state === "asleep") break;
       if (Date.now() > end) throw new Error(`the kids lesson stopped at ${state}`);
       await page.evaluate(() => {
         const tiles = [...document.querySelectorAll("dialog :is(.tile:not(.right, .tried), .piece:not(.used))")];
@@ -369,7 +377,7 @@ async function kidsWayOut(page, shot) {
   const clear = count.y > cross.y + cross.height || count.x + count.width < cross.x;
   if (!clear) problems.push("the countdown is under the finger");
   await shot("hold", false);
-  const left = await page.locator("dialog").waitFor({ state: "detached", timeout: 4000 }).then(() => true, () => false);
+  const left = await page.locator("dialog.stage").waitFor({ state: "detached", timeout: 4000 }).then(() => true, () => false);
   await page.mouse.up();
   if (!left) problems.push("holding the cross does not leave the lesson");
   return problems;

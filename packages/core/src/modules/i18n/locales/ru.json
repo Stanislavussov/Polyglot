@@ -1590,5 +1590,8 @@
   "web.kids.repeat": "Повторить",
   "web.kids.next": "Дальше",
   "web.kids.won": "Новая наклейка!",
-  "web.kids.card": "Карточка {number}"
+  "web.kids.card": "Карточка {number}",
+  "web.kids.music": "Музыка",
+  "web.kids.more": "Ещё разок",
+  "web.kids.goodnight": "На сегодня хватит. До завтра!"
 }

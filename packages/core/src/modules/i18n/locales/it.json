@@ -1590,5 +1590,8 @@
   "web.kids.repeat": "Ripeti",
   "web.kids.next": "Avanti",
   "web.kids.won": "Un nuovo adesivo!",
-  "web.kids.card": "Carta {number}"
+  "web.kids.card": "Carta {number}",
+  "web.kids.music": "Musica",
+  "web.kids.more": "Ancora una",
+  "web.kids.goodnight": "Per oggi basta. A domani!"
 }
