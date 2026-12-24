@@ -10,6 +10,7 @@
  * refused before a byte is downloaded.
  */
 import {
+  enrichTrace,
   errorFields,
   FEATURE_KEYS,
   isSupported,
@@ -19,6 +20,7 @@ import {
   tidyTranscript,
 } from "@polyglot/core";
 import { getRequestSettings } from "../../middlewares/request-settings.js";
+import { trackFeature } from "../../observability/product-events.js";
 import type { BotContext } from "../../types.js";
 import { sendTypingIndicator } from "../../utils/long-op.js";
 import { downloadTelegramFile } from "../../utils/telegram-file.js";
@@ -56,6 +58,7 @@ export async function handleVoiceMessage(ctx: BotContext): Promise<boolean> {
 
   sendTypingIndicator(ctx);
 
+  enrichTrace({ feature: "voiceInput" });
   let text: string;
   let generationId: string | null;
   try {
@@ -80,6 +83,7 @@ export async function handleVoiceMessage(ctx: BotContext): Promise<boolean> {
     return true;
   }
 
+  trackFeature(ctx, "voiceInput");
   logEvent("voice.transcribed", { durationSec: voice.duration, chars: text.length, generationId });
 
   // A voice reply to a mentor answer continues that thread, exactly as a typed

@@ -58,6 +58,7 @@ function createMockCtx(callbackData?: string) {
     services: {
       translationTemplateRepository,
       userRepository,
+      productEventRepository: { record: vi.fn().mockResolvedValue(undefined) },
     },
   } as any;
 }

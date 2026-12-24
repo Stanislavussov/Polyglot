@@ -4,6 +4,7 @@ import type {
   ConversationRole,
   ConversationStatus,
   EncyclopediaArticle,
+  FeatureChannel,
   FriendshipStatus,
   IssueArea,
   LessonSource,
@@ -12,6 +13,7 @@ import type {
   Monster,
   PlanDays,
   ProductEvent,
+  ProductFeature,
   ScreenshotMime,
   SrsRating,
   StoredLookupSection,
@@ -1327,6 +1329,11 @@ export const aiRequestLatencies = pgTable(
     success: boolean("success").notNull(),
     userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
     error: text("error"),
+    /** NULL = the call ran outside any known feature, or before features were recorded (2026-12-24). */
+    feature: varchar("feature", { length: 64 }).$type<ProductFeature>(),
+    channel: varchar("channel", { length: 16 }).$type<FeatureChannel>(),
+    /** The user's plan when the call was made, not their plan today. */
+    plan: varchar("plan", { length: 32 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [

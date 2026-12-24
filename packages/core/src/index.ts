@@ -5,6 +5,7 @@ export type {
   AIImage,
   AIModel,
   AIPort,
+  AIRequestLog,
   ChatMessage,
   ChatOptions,
   GenerateObjectFn,
@@ -257,7 +258,13 @@ export { getLogger, setLogger } from "./logger-interface.js";
 export type { EventFields, EventLevel } from "./observability/events.js";
 export { errorFields, logEvent, tracedOperation } from "./observability/events.js";
 export type { TraceContext } from "./observability/trace-context.js";
-export { enrichTrace, getTraceContext, newTraceId, runWithTrace } from "./observability/trace-context.js";
+export {
+  enrichTrace,
+  getTraceContext,
+  newTraceId,
+  runWithTrace,
+  traceChannel,
+} from "./observability/trace-context.js";
 
 // Modules
 
@@ -470,6 +477,7 @@ export {
 } from "./modules/onboarding/video-suggestions.js";
 export * from "./modules/photo-words/index.js";
 export * from "./modules/practice/index.js";
+export * from "./modules/product-features/index.js";
 export * from "./modules/promo/promo.js";
 export * from "./modules/promo/promo.service.js";
 export * from "./modules/quick-lookup/index.js";

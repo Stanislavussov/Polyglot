@@ -17,6 +17,7 @@ import {
   detectLanguageWithConfidenceAsync,
   detectOutOfSetByAlphabet,
   detectOutOfSetLanguage,
+  enrichTrace,
   errorFields,
   fallbackLanguageChoices,
   getLangFlag,
@@ -54,6 +55,7 @@ import { getRequestSettings } from "../../middlewares/request-settings.js";
 import { recordEffort } from "../../momentum/momentum.wiring.js";
 import { resolvePraiseLine } from "../../momentum/praise.footer.js";
 import { commitRecovery, resolveRecoveryPrefix } from "../../momentum/recovery.helper.js";
+import { trackFeature } from "../../observability/product-events.js";
 import { renderSentenceTranslation, renderTranslation } from "../../renderers/translation.renderer.js";
 import type { BotContext } from "../../types.js";
 import { resolveDefaultAIModel } from "../../utils/ai-model.js";
@@ -208,6 +210,7 @@ function observeTranslationPhase(phase: TranslationPhase, elapsedMs: number): vo
  */
 export async function handleTranslateText(ctx: BotContext, word: string): Promise<void> {
   const totalStart = Date.now();
+  enrichTrace({ feature: "translation" });
 
   // Instant feedback while the silent pre-phase (settings, quota, language
   // detection) runs — the "translating" loader appears only after it.
@@ -748,6 +751,7 @@ async function runTranslationPipeline(
   let model: string | undefined;
   let dbLookupMs = 0;
   let aiRequestMs = 0;
+  enrichTrace({ feature: "translation" });
   try {
     // The default-model resolution and the user's template (Task 32, for
     // template-aware output resolution) are independent reads — neither feeds
@@ -869,6 +873,7 @@ async function runTranslationPipeline(
     const needsReview = decision.status === "needs_review";
     const recordedModelId = decision.status === "accepted" ? decision.quality.modelId : model;
     translationCounter.inc({ status: "success" });
+    trackFeature(ctx, "translation");
 
     // The single record that answers "what did the user get, from which model,
     // how long did it take, and did the validator trust it".

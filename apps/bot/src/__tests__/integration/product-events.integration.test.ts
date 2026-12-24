@@ -19,7 +19,8 @@
  * feature.
  */
 import { getDb } from "@polyglot/adapter-db";
-import { describe, expect, it } from "vitest";
+import { type AIPort, getTraceContext, type TraceContext, traceChannel } from "@polyglot/core";
+import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../test-helpers/integration/arrange.js";
 import {
   type BotHarness,
@@ -42,7 +43,13 @@ interface ProductEventRow {
  * the port is write-only by design, so the rows are read through the driver the
  * adapter exposes — the same route `momentum-recording` takes.
  */
-function readProductEvents(userId: number): Promise<ProductEventRow[]> {
+async function readProductEvents(userId: number): Promise<ProductEventRow[]> {
+  const rows = await readAllEvents(userId);
+  // Every rendered card is also a use of the translation feature; the funnels below are counted without them.
+  return rows.filter((row) => row.event !== "feature.run");
+}
+
+function readAllEvents(userId: number): Promise<ProductEventRow[]> {
   return getDb().$client<ProductEventRow[]>`
     select event, context, plan
     from product_events
@@ -148,5 +155,34 @@ describe("product events (integration)", () => {
     const rows = await waitForEvents(userId, 2);
     expect(named(rows, "command.used")[0]).toMatchObject({ context: "translate", plan: "free" });
     expect(named(rows, "mode.switched")[0]).toMatchObject({ context: "translate" });
+  });
+
+  // @business The owner sees what each feature costs: a translation and its AI calls are counted under one name.
+  it("counts a translation as one use and gives its AI calls the same feature, place, person and plan", async () => {
+    // Arrange
+    const ai = deterministicTranslateAi();
+    const answer = ai.generateObject;
+    if (!answer) throw new Error("The AI stub answers no objects");
+    const seen: { trace: TraceContext | undefined; channel: string | undefined }[] = [];
+    const generateObject: AIPort["generateObject"] = (...args) => {
+      seen.push({ trace: { ...getTraceContext() } as TraceContext, channel: traceChannel() });
+      return answer(...args);
+    };
+    const harness = createBotHarness({ ai: { ...ai, generateObject } });
+    const id = uniqueTelegramId();
+    const userId = await arrangeOnboardedTranslator(id);
+
+    // Act
+    await renderCard(harness, id);
+
+    // Assert
+    await vi.waitFor(async () =>
+      expect(named(await readAllEvents(userId), "feature.run")).toEqual([
+        { event: "feature.run", context: "bot.translation", plan: "free" },
+      ]),
+    );
+    expect(seen.length).toBeGreaterThan(0);
+    for (const call of seen)
+      expect(call).toMatchObject({ channel: "bot", trace: { feature: "translation", userId, plan: "free" } });
   });
 });

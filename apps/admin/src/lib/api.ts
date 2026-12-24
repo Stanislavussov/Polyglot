@@ -320,6 +320,54 @@ export const productMetrics = {
   get: (days = 30) => get<ProductMetricsResponse>(`/api/stats/product-metrics?days=${days}`),
 };
 
+/** One slice of a feature: `key` is a feature, a day, a channel, a plan, a model or a person. */
+export interface FeatureStatsRow {
+  key: string;
+  uses: number;
+  users: number;
+  /** Used it on two days or more. */
+  returningUsers: number;
+  aiCalls: number;
+  aiFailed: number;
+  inputTokens: number;
+  outputTokens: number;
+  costUsd: number;
+  /** Spoken words, which the provider names no price for. */
+  unpricedCalls: number;
+  avgDurationMs: number | null;
+}
+
+/** One feature, or the whole product, from every side. */
+export interface FeatureStatsSlices {
+  total: FeatureStatsRow;
+  byDay: FeatureStatsRow[];
+  byChannel: FeatureStatsRow[];
+  byPlan: FeatureStatsRow[];
+  byModel: FeatureStatsRow[];
+  byPerson: FeatureStatsRow[];
+}
+
+export interface FeatureStatsOverview extends FeatureStatsSlices {
+  features: FeatureStatsRow[];
+}
+
+export interface FeatureStatsQuery {
+  days: string;
+  channel: string;
+  plan: string;
+  team: boolean;
+}
+
+function featureQuery({ days, channel, plan, team }: FeatureStatsQuery): string {
+  return `${new URLSearchParams({ days, ...(channel && { channel }), ...(plan && { plan }), ...(team && { team: "1" }) })}`;
+}
+
+export const featureStats = {
+  overview: (query: FeatureStatsQuery) => get<FeatureStatsOverview>(`/api/stats/features?${featureQuery(query)}`),
+  detail: (feature: string, query: FeatureStatsQuery) =>
+    get<FeatureStatsSlices>(`/api/stats/features/${feature}?${featureQuery(query)}`),
+};
+
 export interface PracticeStepRow {
   /** A game or mode; `bot.<mode>` in the bot. */
   mode: string;

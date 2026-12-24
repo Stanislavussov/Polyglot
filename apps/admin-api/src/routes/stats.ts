@@ -1,6 +1,9 @@
 import {
   aiRequestLatencyRepository,
+  DEFAULT_RETENTION_DAYS,
   dictionaryLookupLogRepository,
+  emptyFeatureStats,
+  featureStatsRepository,
   languageDetectionRepository,
   PRODUCT_EVENT_RETENTION_DAYS,
   practiceStatsRepository,
@@ -10,10 +13,24 @@ import {
   userRepository,
   userRequestCountRepository,
 } from "@polyglot/adapter-db";
+import { FEATURE_CHANNELS, PRODUCT_FEATURES } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
 const practiceQuerySchema = z.object({ days: z.coerce.number().int().min(1).max(365).default(30) });
+
+const featureQuerySchema = z.object({
+  // Both sides of the comparison, uses and AI calls, are kept for 90 days.
+  days: z.coerce.number().int().min(1).max(DEFAULT_RETENTION_DAYS).default(30),
+  channel: z.enum(FEATURE_CHANNELS).optional(),
+  plan: z.string().max(32).optional(),
+  team: z.enum(["0", "1"]).default("0"),
+});
+
+function featureFilter(query: unknown) {
+  const { team, ...filter } = featureQuerySchema.parse(query);
+  return { ...filter, includeTeam: team === "1" };
+}
 
 const daysQuerySchema = z.object({
   // Non-numeric `days` is rejected (400); out-of-range values are clamped to 1..90.
@@ -81,6 +98,18 @@ export async function statsRoutes(app: FastifyInstance) {
 
     return { days, retentionDays: PRODUCT_EVENT_RETENTION_DAYS, totals, breakdown, byDay };
   });
+
+  /** Every feature with its uses and its AI spending. One that nobody touched is in the list too: that is an answer. */
+  app.get("/stats/features", async (request) => {
+    const overview = await featureStatsRepository.overview(featureFilter(request.query));
+    const seen = new Set(overview.features.map((row) => row.key));
+    const untouched = PRODUCT_FEATURES.filter((key) => !seen.has(key)).map(emptyFeatureStats);
+    return { ...overview, features: [...overview.features, ...untouched] };
+  });
+
+  app.get<{ Params: { feature: string } }>("/stats/features/:feature", async (request) =>
+    featureStatsRepository.detail(request.params.feature, featureFilter(request.query)),
+  );
 
   /** Every game and learning mode: its funnel, how the words went, and the mistakes. Kept for good, so a year is a fair window. */
   app.get("/stats/practice", async (request) => {

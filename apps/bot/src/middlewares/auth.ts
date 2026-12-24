@@ -38,7 +38,7 @@ export async function authMiddleware(ctx: BotContext, next: NextFunction): Promi
   ctx.user = user;
   // Every record emitted from here on — DB reads, AI calls, outgoing replies —
   // carries the neutral userId without any call site passing it along.
-  enrichTrace({ userId: user.id });
+  enrichTrace({ userId: user.id, plan: user.subscriptionPlan });
 
   // Hydrate session activeMode from DB if user has settings.
   // This ensures the mode survives bot restarts.

@@ -13,6 +13,7 @@ import {
   templatePreviewOutput,
 } from "@polyglot/core";
 import { InlineKeyboard } from "grammy";
+import { trackFeature } from "../../observability/product-events.js";
 import { renderTranslation } from "../../renderers/translation.renderer.js";
 import type { BotContext } from "../../types.js";
 import { resolveLanguageOrder } from "../../utils/language-order.js";
@@ -150,6 +151,7 @@ export async function handleSaveTemplateCallback(ctx: BotContext): Promise<void>
   }
   const lang = await getLang(ctx);
   await ctx.services.translationTemplateRepository.upsert(ctx.user.id, "Custom", ctx.session.templateWizard.fields);
+  trackFeature(ctx, "cardTemplate");
   ctx.session.templateWizard = undefined;
   await editMessageTextOrReply(ctx, t("templateSaved", lang), {
     parse_mode: "HTML",

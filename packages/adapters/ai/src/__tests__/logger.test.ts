@@ -1,4 +1,4 @@
-import { setLogger } from "@polyglot/core";
+import { enrichTrace, runWithTrace, setLogger } from "@polyglot/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { logRequest, setAIRequestMetricSink } from "../logger.js";
 
@@ -39,6 +39,26 @@ describe("logger", () => {
     expect(data.outputTokens).toBe(50);
     expect(data.duration_ms).toBe(1200);
     expect(data.cost_usd).toBeDefined();
+  });
+
+  it("keeps the feature, the place, the plan and the person of the flow the call was made in", async () => {
+    const sink = vi.fn();
+    setAIRequestMetricSink(sink);
+    await runWithTrace({ traceId: "t", source: "extension.request", userId: 7, plan: "pro" }, async () => {
+      enrichTrace({ feature: "translation" });
+      await Promise.resolve();
+      logRequest({
+        model: "openai/gpt-4o",
+        requestKind: "object",
+        tokens: { input: 1, output: 1 },
+        cost_usd: 0,
+        duration_ms: 1,
+        success: true,
+      });
+    });
+    expect(sink).toHaveBeenCalledWith(
+      expect.objectContaining({ feature: "translation", channel: "extension", plan: "pro", userId: 7 }),
+    );
   });
 
   it("logs failed requests with error level", () => {
