@@ -35,10 +35,10 @@ describe("learning modes", () => {
 });
 
 describe("the phrase run", () => {
-  it("is offered among the games to whoever learns English, and to nobody else", () => {
+  it("comes first among the games for whoever learns English, and is not offered to anybody else", () => {
     const games = (english: boolean) => pages(learnModes({ ...NONE, english })[0]?.modes ?? []);
     expect(games(false)).toEqual(["snake", "feed", "explain"]);
-    expect(games(true)).toEqual(["snake", "feed", "explain", "run"]);
+    expect(games(true)).toEqual(["run", "snake", "feed", "explain"]);
   });
 });
 

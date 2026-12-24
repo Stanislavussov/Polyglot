@@ -449,6 +449,7 @@ export interface ReviewState {
 export type Rating = "again" | "hard" | "good" | "easy";
 export type LearnPageName =
   | "learn"
+  | "games"
   | "mentor"
   | "grammar"
   | "expressions"
