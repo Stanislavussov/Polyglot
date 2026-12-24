@@ -346,7 +346,7 @@ translation, save), `GameHistory` (a fold under the game with every word played 
 tokens. The monster there is the learner's own drawing, cut out flat: the owner turned down a rounded one (2026-12-24). Cities on
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press is a short jump, two reach the roof of a train; the first run teaches each
-movement while time waits. The mode shows only to those who learn English, the one language it has phrases in.
+movement while time waits. A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
 
 ## The monster

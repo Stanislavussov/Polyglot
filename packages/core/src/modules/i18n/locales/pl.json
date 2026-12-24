@@ -1619,6 +1619,7 @@
   "web.run.intro": "Przebiegnij przez bramę ze słowem, które pasuje do zdania.",
   "web.run.controls": "Przesuń w bok, by zmienić tor, w górę, by skoczyć, dwa razy w górę, by wskoczyć na pociąg, w dół, by zrobić wślizg. Na komputerze strzałkami.",
   "web.run.level": "Jakiego angielskiego chcesz się uczyć?",
+  "web.run.sound": "Dźwięk",
   "web.run.voice": "Głos prowadzącego",
   "web.run.start": "Biegnij",
   "web.run.onlyEnglish": "Zdania są na razie tylko po angielsku. Aby zagrać, dodaj angielski do języków, których się uczysz.",

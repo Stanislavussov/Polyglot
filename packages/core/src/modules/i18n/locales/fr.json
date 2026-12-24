@@ -1619,6 +1619,7 @@
   "web.run.intro": "Passez la porte avec le mot qui continue la phrase.",
   "web.run.controls": "Glissez sur le côté pour changer de voie, vers le haut pour sauter, deux fois vers le haut pour monter sur un train, vers le bas pour vous baisser. Sur ordinateur, avec les flèches.",
   "web.run.level": "Quel anglais voulez-vous apprendre ?",
+  "web.run.sound": "Son",
   "web.run.voice": "Voix de l'animateur",
   "web.run.start": "Courir",
   "web.run.onlyEnglish": "Les phrases sont pour l'instant en anglais. Pour jouer, ajoutez l'anglais aux langues que vous apprenez.",

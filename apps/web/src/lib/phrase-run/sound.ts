@@ -20,7 +20,10 @@ export class RunSound {
   private next: string | null = null;
 
   /** Make it inside a tap: iOS lets sound out later only when a finger started it. */
-  constructor(private readonly speaks: boolean) {
+  constructor(
+    private readonly speaks: boolean,
+    private on = true,
+  ) {
     this.context = typeof AudioContext === "undefined" ? null : new AudioContext();
     this.wake();
   }
@@ -33,6 +36,12 @@ export class RunSound {
     void this.context?.suspend().catch(() => undefined);
   }
 
+  /** Heard at once: a phrase being said stops in the middle. */
+  turn(on: boolean): void {
+    this.on = on;
+    if (!on) this.hush();
+  }
+
   /** Clips on their way when the run begins; one that fails to load is simply not heard. */
   prepare(phraseIds: readonly string[]): void {
     if (this.speaks) for (const id of [...HOST, ...phraseIds]) void this.load(id);
@@ -40,12 +49,12 @@ export class RunSound {
 
   /** The host never cuts a phrase short: what comes meanwhile waits, and only the last of it is said. */
   say(clip: HostLine | (string & {})): void {
-    if (!this.speaks) return;
+    if (!this.speaks || !this.on) return;
     if (this.now) this.next = clip;
     else void this.play(clip);
   }
 
-  /** What the learner asked to hear comes at once. */
+  /** What the learner asked to hear comes at once, even with the sound of the run off. */
   sayNow(clip: string): void {
     this.hush();
     this.wake();
@@ -61,7 +70,7 @@ export class RunSound {
 
   tone({ from, to = from, seconds, volume = 0.05, type = "sine", after = 0 }: Tone): void {
     const { context } = this;
-    if (!context) return;
+    if (!context || !this.on) return;
     const start = context.currentTime + after;
     const oscillator = context.createOscillator();
     const gain = context.createGain();

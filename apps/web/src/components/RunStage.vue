@@ -23,9 +23,10 @@
         <p class="plate flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2.5" role="img" :aria-label="t('web.feed.lives', { count: hud.lives })">
           <Heart v-for="n in LIVES" :key="n" :class="['size-5', n <= hud.lives ? 'fill-current text-hue-red' : 'text-control-line']" aria-hidden="true" />
         </p>
-        <p class="plate flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-sm font-semibold tabular-nums" role="img" :aria-label="t('web.run.coins', { count: hud.coins })">
+        <p class="coins plate flex h-9 shrink-0 items-center gap-1 rounded-full px-2.5 text-sm font-semibold tabular-nums" role="img" :aria-label="t('web.run.coins', { count: hud.coins })">
           <Coins class="size-4" aria-hidden="true" />{{ hud.coins }}
         </p>
+        <button type="button" role="switch" :aria-checked="soundOn" class="plate btn-icon" :aria-label="t('web.run.sound')" :title="t('web.run.sound')" @click="onSound"><component :is="soundOn ? Volume2 : VolumeX" :class="['size-5', { 'text-danger': !soundOn }]" aria-hidden="true" /></button>
         <button type="button" class="plate btn-icon" :aria-label="t('web.feed.pause')" :title="t('web.feed.pause')" @click="pause"><Pause class="size-4" aria-hidden="true" /></button>
       </div>
       <div ref="phrase" tabindex="-1" role="status" class="phrase plate rounded-2xl px-3 py-2 text-center outline-none">
@@ -67,7 +68,7 @@
 
 <script setup lang="ts">
 import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
-import { Coins, Heart, Pause, X } from "lucide-vue-next";
+import { Coins, Heart, Pause, Volume2, VolumeX, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { t } from "../lib/i18n";
 import { ownMonster } from "../lib/own-monster";
@@ -83,9 +84,10 @@ const props = defineProps<{
   /** The language the meaning of a phrase is given in. */
   hintLang: string;
   sound: RunSound;
+  soundOn: boolean;
   pace: Pick<RunEngineOptions, "calm" | "teach" | "trainTips" | "start">;
 }>();
-const emit = defineEmits<{ leave: []; end: [result: RunResult]; failed: []; trainTip: [] }>();
+const emit = defineEmits<{ leave: []; end: [result: RunResult]; failed: []; trainTip: []; sound: [on: boolean] }>();
 
 /** Shorter than this a finger's travel is a tap. */
 const SWIPE = 16;
@@ -138,6 +140,10 @@ function onKey(event: KeyboardEvent): void {
     pause();
     return;
   }
+  if (event.code === "KeyM") {
+    if (!event.repeat) emit("sound", !props.soundOn);
+    return;
+  }
   const move = KEYS[event.code];
   if (!move || (event.code === "Space" && event.target instanceof HTMLButtonElement)) return;
   event.preventDefault();
@@ -175,6 +181,12 @@ function onUp(event: PointerEvent): void {
 }
 function onLane(lane: number): void {
   if (!swiped) engine?.steer(lane);
+}
+
+function onSound(event: MouseEvent): void {
+  emit("sound", !props.soundOn);
+  // After a click with the mouse the space bar must jump again, not press this button once more.
+  if (event.detail > 0) phrase.value?.focus({ preventScroll: true });
 }
 
 const isOutside = (target: EventTarget | null): boolean =>
@@ -252,6 +264,12 @@ onBeforeUnmount(() => {
 .plate {
   background: var(--color-surface);
   color: var(--color-ink);
+}
+/* No room for everything on a small phone: the coins are counted at the end anyway. */
+@media (max-width: 379px) {
+  .coins {
+    display: none;
+  }
 }
 /* Two lines are held, so the words below never move while a phrase changes. */
 .sentence {

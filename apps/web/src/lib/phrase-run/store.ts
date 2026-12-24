@@ -6,6 +6,8 @@ export interface RunSettings {
   /** Null until chosen: then the system's wish for less motion decides. */
   calm: boolean | null;
   voice: boolean;
+  /** Every sound of the run, the host included. */
+  sound: boolean;
   /** The most right words in one run, by level. */
   best: Partial<Record<RunLevel, number>>;
   taught: boolean;
@@ -20,6 +22,7 @@ const FIRST: RunSettings = {
   level: "B1",
   calm: null,
   voice: true,
+  sound: true,
   best: {},
   taught: false,
   trainTips: TRAIN_TIPS,

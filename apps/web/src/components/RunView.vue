@@ -15,11 +15,13 @@
       :languages="languages"
       :hint-lang="hintLang"
       :sound="sound"
+      :sound-on="saved.sound"
       :pace="pace"
       @leave="leave"
       @end="end"
       @failed="fail"
       @train-tip="usedTrainTip"
+      @sound="turnSound"
     />
 
     <div v-else class="card space-y-5">
@@ -66,6 +68,10 @@
           <input type="checkbox" role="switch" class="switch" :checked="calm" @change="change({ calm: checked($event) })" />
         </label>
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
+          <span class="min-w-0 text-base">{{ t("web.run.sound") }}</span>
+          <input type="checkbox" role="switch" class="switch" :checked="saved.sound" @change="turnSound(checked($event))" />
+        </label>
+        <label v-if="saved.sound" class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
           <span class="min-w-0 text-base">{{ t("web.run.voice") }}</span>
           <input type="checkbox" role="switch" class="switch" :checked="saved.voice" @change="change({ voice: checked($event) })" />
         </label>
@@ -123,7 +129,7 @@ const doneTitle = ref<HTMLElement | null>(null);
 async function begin(): Promise<void> {
   sound.value?.close();
   // Before the first wait: a phone lets sound out only from inside the tap.
-  sound.value = new RunSound(saved.value.voice);
+  sound.value = new RunSound(saved.value.voice, saved.value.sound);
   const { level, taught, trainTips, runs } = saved.value;
   try {
     const all = (await import("../lib/phrase-run/phrases.json")).default as unknown as readonly RunPhrase[];
@@ -137,6 +143,11 @@ async function begin(): Promise<void> {
   game.value += 1;
   phase.value = "running";
   practiceStep("run", "started");
+}
+
+function turnSound(on: boolean): void {
+  change({ sound: on });
+  sound.value?.turn(on);
 }
 
 function usedTrainTip(): void {
