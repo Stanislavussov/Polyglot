@@ -211,7 +211,13 @@ export const KIDS_STICKERS: readonly string[] =
     " ",
   );
 
+/** Pictures that fly up at a right answer. */
+export const KIDS_TREATS = ["candy", "balloon", "ice-cream", "cookie", "gift"] as const;
+
 export const KIDS_PRAISE = ["yum", "woo-hoo", "high-five", "yes-yes", "super"] as const;
+/** Silly noises behind the praise, in turn, so a right answer never sounds quite the same; the last one ends a lesson. */
+export const KIDS_SOUNDS = ["boing", "giggle", "xylophone", "babble", "whistle", "bubbles", "fanfare"] as const;
+export type KidsSound = (typeof KIDS_SOUNDS)[number];
 /** The monster's own lines, the same few every time: a child soon says them along. */
 const MONSTER_LINES: Record<string, string> = {
   yum: "Yum, yum, yum!",

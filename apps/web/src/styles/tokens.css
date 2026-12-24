@@ -12,7 +12,8 @@
  * (text 40 light / 80 dark; soft 92 / 25 with chroma capped at 28 so tinted pills stay calm).
  * Each section of the app owns one hue. This is the only file that holds colour values.
  * candy-* and scene-* paint "Feed the monster": sweets are one bright thing in both themes, always under candy-ink
- * (7:1 or better); the scene is a day in light and a night in dark.
+ * (7:1 or better); the scene is a day in light and a night in dark, both
+ * greyed on purpose: what is played with stands out, never the hills behind it.
  * monster-* paint a learner's own monster (lib/monster-art.ts): the same in both themes, since it is their picture.
  * kids-* are the colours kids mode teaches: plain enough that each has one name, the same in both themes.
  * provider-* are the sign-in buttons, after Google's branding guidelines
@@ -20,6 +21,8 @@
  * Light is the default; dark applies by [data-theme=dark] or, with no explicit choice,
  * by the system preference.
  */
+/* On an element inside the page it pins that part alone: the monster's games have a day and night of their own. */
+[data-theme="light"],
 :root {
   color-scheme: light dark;
   --font-sans: "DM Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
@@ -99,15 +102,13 @@
   --color-candy-violet: #c69bff;
   --color-candy-red: #ff8f80;
   --color-candy-ink: #1b1d1f;
-  --color-scene-sky-top: #7cc4fb;
-  --color-scene-sky-low: #e6f5ff;
-  --color-scene-light: #fff3b8;
+  --color-scene-sky-top: #c6d3df;
+  --color-scene-sky-low: #dde5ec;
   --color-scene-star: transparent;
-  --color-scene-cloud: #ffffff;
-  --color-scene-far: #b9e2c4;
-  --color-scene-mid: #8bcf9c;
-  --color-scene-near: #5cb578;
-  --color-scene-tree: #3f9560;
+  --color-scene-far: #cfd9df;
+  --color-scene-mid: #c3ced5;
+  --color-scene-near: #b6c3cb;
+  --color-scene-tree: #a9b7c0;
   --color-kids-red: #e5342b;
   --color-kids-blue: #1a73e8;
   --color-kids-yellow: #ffc72e;
@@ -126,7 +127,8 @@
   --color-brand-google-green: #34a853;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-theme="dark"] {
   color-scheme: dark;
   --color-canvas: #0a0b0c;
   --color-surface: #1b1d1f;
@@ -193,15 +195,13 @@
   --color-candy-violet: #c69bff;
   --color-candy-red: #ff8f80;
   --color-candy-ink: #1b1d1f;
-  --color-scene-sky-top: #0b1640;
-  --color-scene-sky-low: #4a4a9c;
-  --color-scene-light: #ffeeb0;
-  --color-scene-star: #ffffff;
-  --color-scene-cloud: #ffffff;
-  --color-scene-far: #34407f;
-  --color-scene-mid: #26336b;
-  --color-scene-near: #1a2653;
-  --color-scene-tree: #121c42;
+  --color-scene-sky-top: #232936;
+  --color-scene-sky-low: #3b4354;
+  --color-scene-star: #8b94a8;
+  --color-scene-far: #343b4a;
+  --color-scene-mid: #2d3341;
+  --color-scene-near: #262b37;
+  --color-scene-tree: #20242f;
   --color-kids-red: #e5342b;
   --color-kids-blue: #1a73e8;
   --color-kids-yellow: #ffc72e;
@@ -287,15 +287,13 @@
   --color-candy-violet: #c69bff;
   --color-candy-red: #ff8f80;
   --color-candy-ink: #1b1d1f;
-  --color-scene-sky-top: #0b1640;
-  --color-scene-sky-low: #4a4a9c;
-  --color-scene-light: #ffeeb0;
-  --color-scene-star: #ffffff;
-  --color-scene-cloud: #ffffff;
-  --color-scene-far: #34407f;
-  --color-scene-mid: #26336b;
-  --color-scene-near: #1a2653;
-  --color-scene-tree: #121c42;
+  --color-scene-sky-top: #232936;
+  --color-scene-sky-low: #3b4354;
+  --color-scene-star: #8b94a8;
+  --color-scene-far: #343b4a;
+  --color-scene-mid: #2d3341;
+  --color-scene-near: #262b37;
+  --color-scene-tree: #20242f;
   --color-kids-red: #e5342b;
   --color-kids-blue: #1a73e8;
   --color-kids-yellow: #ffc72e;

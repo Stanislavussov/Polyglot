@@ -1,13 +1,17 @@
 <template>
   <!-- A modal dialog, so the menu behind cannot be reached by a finger, a key or a screen reader. The app opens its
        drawer on a swipe, so touches end here. Focus starts on the dialog itself: Safari would ring the way out. -->
-  <dialog ref="dialog" autofocus tabindex="-1" class="stage" :aria-label="t('web.kids.title')" @cancel.prevent="hinted = true" @close="emit('leave')" @touchstart.stop.passive @touchend.stop.passive @contextmenu.prevent>
+  <dialog ref="dialog" autofocus tabindex="-1" class="stage" :data-theme="sceneTime" :aria-label="t('web.kids.title')" @cancel.prevent="hinted = true" @close="emit('leave')" @touchstart.stop.passive @touchend.stop.passive @contextmenu.prevent>
     <FeedScene />
     <div class="relative flex h-full flex-col">
       <div class="flex items-center gap-4">
         <p v-if="hinted" role="status" class="ml-auto rounded-2xl bg-surface px-4 py-2 text-sm">{{ t("web.kids.hold") }}</p>
-        <div v-else class="h-4 flex-1 overflow-hidden rounded-full bg-surface" aria-hidden="true">
-          <div class="h-full rounded-full bg-hue-green transition-[width]" :style="{ width: `${progress * 100}%` }" />
+        <div v-else class="flex min-w-0 flex-1 items-center gap-2" aria-hidden="true">
+          <div class="h-4 min-w-0 flex-1 overflow-hidden rounded-full bg-surface">
+            <div class="h-full rounded-full bg-hue-green transition-[width]" :style="{ width: `${progress * 100}%` }" />
+          </div>
+          <!-- The surprise the way leads to: only its outline, so the child wants to see the rest. -->
+          <span v-if="phase !== 'won'" class="prize"><span class="block size-full" :style="{ '--picture': `url(/kids/pictures/${prize}.svg)` }" /></span>
         </div>
         <!-- On the right: in full screen an iPad puts its own cross over the left corner. -->
         <HoldButton :label="t('web.kids.hold')" @held="emit('leave')" @short="hinted = true" />
@@ -17,26 +21,27 @@
         <div class="sticker"><img :src="`/kids/pictures/${sticker}.svg`" alt="" draggable="false" class="size-full" /></div>
         <p role="status" class="sr-only">{{ t("web.kids.won") }}</p>
         <div class="flex items-end gap-6">
-          <div class="h-28"><FeedMonster mood="smile" /></div>
+          <div class="hop endless h-28"><FeedMonster mood="smile" /></div>
           <button ref="go" type="button" class="go" :aria-label="t('web.kids.next')" @click="emit('start')"><Play class="size-12 fill-current" aria-hidden="true" /></button>
         </div>
       </div>
 
       <div v-else class="scene-body">
         <button type="button" class="monster" :aria-label="t('web.kids.repeat')" :title="t('web.kids.repeat')" @click="emit('repeat')">
-          <FeedMonster :mood="mood" />
-          <span class="absolute -right-8 bottom-0 grid size-12 place-items-center rounded-full bg-surface text-primary"><Volume2 class="size-6" aria-hidden="true" /></span>
+          <span :key="cheers" :class="['block h-full', cheers > 0 && MOVES[cheers % MOVES.length]]"><FeedMonster :mood="mood" /></span>
+          <span :class="['speaker', { asking }]"><Volume2 class="size-6" aria-hidden="true" /></span>
         </button>
 
         <template v-if="step?.type === 'meet'">
-          <button :key="step.item" type="button" class="tile meet" lang="en" @click="emit('next')">
+          <button :key="step.item" type="button" class="tile meet" lang="en" @click="emit('repeat')">
             <span class="flex items-center justify-center gap-2">
               <span class="meet-picture"><KidsPicture :id="step.item" /></span>
               <span v-if="met?.example" class="meet-picture"><KidsPicture :id="met.example" /></span>
             </span>
             <span class="stage-text block">{{ met?.example ? kidsItem(met.example).text : met?.text }}</span>
           </button>
-          <span :class="['go', { invisible: busy }]" aria-hidden="true" @click="emit('next')"><Play class="size-12 fill-current" /></span>
+          <!-- A picture says its word, the arrow goes on: a child taps a picture to hear it, and must not lose it by that. -->
+          <button type="button" :class="['go', { invisible: busy }]" :aria-label="t('web.kids.next')" @click="emit('next')"><Play class="size-12 fill-current" aria-hidden="true" /></button>
         </template>
 
         <ul v-else-if="step?.type === 'pairs'" :key="`pairs-${index}`" :class="['tiles cards', { written: step.words }]" lang="en">
@@ -45,7 +50,7 @@
               type="button"
               :class="['tile choice-tile', { back: !faceUp(at), right: matched.includes(at), hint: at === cardHint }]"
               :aria-label="faceUp(at) ? kidsItem(id).text : t('web.kids.card', { number: at + 1 })"
-              @click="emit('turn', at)"
+              @click="answerAt($event, () => emit('turn', at))"
             ><span v-if="faceUp(at) && step.words?.includes(at)" class="card-word" :style="{ '--letters': kidsItem(id).text.length }">{{ kidsItem(id).text }}</span><KidsPicture v-else-if="faceUp(at)" :id="id" /><PawPrint v-else class="size-full fill-current" aria-hidden="true" /></button>
           </li>
         </ul>
@@ -65,7 +70,7 @@
                 type="button"
                 :class="['piece', { used: placed.includes(at), wrong: at === misfit, hint: at === tileHint && at !== misfit }]"
                 :aria-disabled="placed.includes(at)"
-                @click="emit('put', at)"
+                @click="answerAt($event, () => emit('put', at))"
               >{{ tile }}</button>
             </li>
           </ul>
@@ -84,16 +89,18 @@
             <li v-for="id in options" :key="id">
               <button
                 type="button"
-                :class="['tile choice-tile', { 'word-tile': inWords, wrong: id === wrong, tried: tried.includes(id), right: busy && id === fed, hint: id === hint && id !== wrong }]"
+                :class="['tile choice-tile', { 'word-tile': inWords, wrong: id === wrong, tried: tried.includes(id), right: busy && id === fed, other: busy && fed !== null && id !== fed, hint: !busy && id === hint && id !== wrong }]"
                 :aria-label="kidsItem(id).text"
                 :aria-disabled="tried.includes(id)"
-                @click="choose(id)"
+                @click="answerAt($event, () => choose(id))"
               ><template v-if="inWords">{{ kidsItem(id).text }}</template><KidsPicture v-else :id="id" :color="step.type === 'build' ? sentenceColor : null" /></button>
             </li>
           </ul>
         </template>
       </div>
     </div>
+    <KidsBurst v-if="phase === 'won'" key="won" big :from="from" :turn="0" />
+    <KidsBurst v-else-if="cheers > 0" :key="cheers" :from="from" :turn="cheers" />
   </dialog>
 </template>
 
@@ -101,11 +108,13 @@
 import { PawPrint, Play, Volume2 } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
-import { KIDS_COLORS, type KidsColor, kidsItem } from "../lib/kids-content";
+import { KIDS_COLORS, KIDS_TREATS, type KidsColor, kidsItem } from "../lib/kids-content";
 import type { KidsStep } from "../lib/kids-lesson";
+import { sceneTime } from "../lib/scene-time";
 import FeedMonster from "./FeedMonster.vue";
 import FeedScene from "./FeedScene.vue";
 import HoldButton from "./HoldButton.vue";
+import KidsBurst from "./KidsBurst.vue";
 import KidsPicture from "./KidsPicture.vue";
 
 const props = defineProps<{
@@ -117,6 +126,9 @@ const props = defineProps<{
   options: string[];
   mood: "open" | "smile" | "yuck";
   busy: boolean;
+  asking: boolean;
+  cheers: number;
+  prize: string;
   wrong: string | null;
   hint: string | null;
   sticker: string;
@@ -130,10 +142,15 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ leave: []; start: []; repeat: []; next: []; tap: [option: string]; turn: [at: number]; put: [at: number] }>();
 
+/** How the monster fools around when it is fed the right word. */
+const MOVES = ["hop", "spin", "wiggle"];
+
 const dialog = ref<HTMLDialogElement | null>(null);
 const go = ref<HTMLElement | null>(null);
 const hinted = ref(false);
 const fed = ref<string | null>(null);
+/** The middle of what was tapped last: the joy flies from there. */
+const from = ref({ x: 0, y: 0 });
 
 const progress = computed(() => (props.phase === "won" ? 1 : props.count ? props.index / props.count : 0));
 const met = computed(() => (props.step?.type === "meet" ? kidsItem(props.step.item) : null));
@@ -153,11 +170,23 @@ const arrangedColor = computed(() => {
 
 const faceUp = (at: number): boolean => props.open.includes(at) || props.matched.includes(at);
 
+function answerAt(event: MouseEvent, answer: () => void): void {
+  const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  if (!props.busy) from.value = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  answer();
+}
+
 function choose(id: string): void {
   if (props.busy) return;
   fed.value = id;
   emit("tap", id);
 }
+
+// The last answer must not frame the same picture when the next question brings it back.
+watch(
+  () => [props.phase, props.index, props.slot],
+  () => (fed.value = null),
+);
 
 let hintTimer: ReturnType<typeof setTimeout> | undefined;
 watch(hinted, (now) => {
@@ -176,6 +205,8 @@ watch(
 // A swipe back is a child's most common accident: it uses up this spare history entry, not the page.
 const guard = (): void => window.history.pushState(window.history.state, "", window.location.href);
 onMounted(() => {
+  // Fetched ahead, or the first party would begin without its pictures.
+  for (const name of KIDS_TREATS) new Image().src = `/kids/pictures/${name}.svg`;
   dialog.value?.showModal();
   guard();
   window.addEventListener("popstate", guard);
@@ -238,7 +269,9 @@ onBeforeUnmount(() => {
 .tile {
   background: var(--color-surface);
   border-radius: 28px;
-  transition: transform 0.15s;
+  transition:
+    transform 0.15s,
+    opacity 0.15s;
 }
 .tile:active {
   transform: scale(0.94);
@@ -354,17 +387,18 @@ onBeforeUnmount(() => {
 .piece.used {
   visibility: hidden;
 }
-/* Frames are drawn inside: neighbours stand close. */
+/* Frames are shadows inside the tile, not outlines: Safari left scraps of a growing tile's outline on the screen. */
 .right {
-  outline: 6px solid var(--color-hue-green);
-  outline-offset: -6px;
+  box-shadow: inset 0 0 0 6px var(--color-hue-green);
+}
+.other {
+  opacity: 0.35;
 }
 .tiles:not(.cards) .right {
   transform: scale(1.06);
 }
 .hint {
-  outline: 6px solid var(--color-candy-yellow);
-  outline-offset: -6px;
+  box-shadow: inset 0 0 0 6px var(--color-candy-yellow);
   animation: bounce 0.8s infinite;
 }
 .sentence {
@@ -403,7 +437,88 @@ onBeforeUnmount(() => {
 .sticker {
   width: min(60vw, 40dvh);
   height: min(60vw, 40dvh);
-  animation: pop 0.6s;
+  animation: reveal 1.4s;
+}
+.prize {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  padding: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  animation: bounce 2.4s infinite;
+}
+.prize > span {
+  background: currentColor;
+  mask: var(--picture) center / contain no-repeat;
+}
+.speaker {
+  position: absolute;
+  right: -2rem;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+.hop {
+  animation: hop 0.5s 2;
+}
+.spin {
+  animation: spin 0.9s;
+}
+.wiggle {
+  transform-origin: bottom;
+  animation: wiggle 0.3s 3;
+}
+.endless {
+  animation-iteration-count: infinite;
+}
+@keyframes hop {
+  40% {
+    transform: translateY(-14%) scale(0.96, 1.06);
+  }
+  90% {
+    transform: scale(1.08, 0.92);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+@keyframes wiggle {
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+/* The question comes from here, and here it can be heard again. */
+.speaker.asking {
+  background: var(--color-primary);
+  color: var(--color-primary-fg);
+  animation: bounce 0.6s infinite;
+}
+/* The outline from the way comes near and turns out to be the sticker. */
+@keyframes reveal {
+  from {
+    transform: scale(0.3);
+    filter: brightness(0);
+  }
+  50% {
+    transform: scale(0.9);
+    filter: brightness(0);
+  }
+  75% {
+    transform: scale(1.12);
+    filter: none;
+  }
 }
 @keyframes pop {
   from {

@@ -14,9 +14,9 @@
         </div>
       </div>
       <p v-if="age" class="text-base">{{ t(ABOUT[age]) }}</p>
+      <SceneTime v-if="level" />
       <p v-if="phase === 'failed'" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
       <button v-if="level" ref="play" type="button" class="btn-primary w-full sm:w-auto" :disabled="phase === 'loading'" @click="begin">{{ t("web.kids.start") }}</button>
-      <p v-if="level" class="text-sm text-ink-muted">{{ t("web.kids.leaveHint") }}</p>
       <a v-if="age && !level" href="/learn/" class="btn-primary w-full sm:w-auto">{{ t("web.kids.toLearn") }}</a>
     </div>
 
@@ -37,6 +37,9 @@
       :options="options"
       :mood="mood"
       :busy="busy"
+      :asking="asking"
+      :cheers="cheers"
+      :prize="prize"
       :wrong="wrong"
       :hint="hint"
       :sticker="sticker"
@@ -68,9 +71,10 @@ import { useKidsGame } from "../lib/use-kids-game";
 import BackLink from "./BackLink.vue";
 import FeedMonster from "./FeedMonster.vue";
 import KidsStage from "./KidsStage.vue";
+import SceneTime from "./SceneTime.vue";
 import ToggleChip from "./ToggleChip.vue";
 
-const { busy, cardHint, choose, done, hint, hush, index, leave, matched, misfit, mood, next, open, options, phase, placed, put, repeat, resume, slot, start, step, steps, sticker, tap, tileHint, tried, turn, wrong } = useKidsGame();
+const { asking, busy, cardHint, cheers, choose, done, hint, hush, index, leave, matched, misfit, mood, next, open, options, phase, placed, prize, put, repeat, resume, slot, start, step, steps, sticker, tap, tileHint, tried, turn, wrong } = useKidsGame();
 
 const LEVELS: Record<KidsAge, KidsLevel | null> = { "4–6": "little", "7–9": "reader", "10+": null };
 const ABOUT = { "4–6": "web.kids.little", "7–9": "web.kids.reader", "10+": "web.kids.older" } as const;

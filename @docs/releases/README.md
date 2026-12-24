@@ -1,7 +1,8 @@
 # Release notes
 
-What a user actually reads after a deploy. One short, friendly line per change, written by
-the developer to a person — not a commit log, not a spec.
+What a user actually reads after a deploy. Optional: written only when asked for.
+One short, friendly line per change, written by the developer to a person — not a commit log,
+not a spec.
 
 Today they reach the `admin` and `tester` audience groups only (`RELEASE_AUDIENCE_GROUPS`
 in `deploy.yml`); everything here is written as if the whole product read it, because one
@@ -88,11 +89,5 @@ be English anyway. Supported codes: `en ru cs de fr es it pt uk pl kk`.
 
 ## The CI gate
 
-`pnpm lint:release-notes` (a step in `ci.yml`) fails when:
-
-- a required language file is missing, empty, or has a different bullet count than `en.md`;
-- a change touches code (`apps/`, `packages/`, `deploy/`, `scripts/`, workflows, root
-  config) without touching `@docs/releases/unreleased/`.
-
-Escape hatch for a change no user can see: put `[skip notes]` in the commit message. It is
-read from the commits in the diff, so it never hides a later change.
+`pnpm lint:release-notes` (a step in `ci.yml`) fails when a required language file is missing,
+empty, or has a different bullet count than `en.md`. A note is optional: no change has to bring one.
