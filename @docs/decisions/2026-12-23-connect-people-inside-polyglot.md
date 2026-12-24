@@ -123,8 +123,8 @@ the word in the address (anyone could write any text under a learner's name, and
 only by a tap on the monster inside the history, and nothing said so. They want a page to click around: the friend's progress,
 shared dictionaries and other things the two have in common.
 
-**Built (my choices):** `/friends/profile/` replaces the sheet. A button "Profile" opens it from the list of friends and from
-the history. It shows the progress its owner opened, the dictionaries the two share, and the latest three words they sent.
+**Built (my choices):** `/friends/profile/` replaces the sheet. A tap on a friend in the list opens it (new words open
+the history first), and so does the button "Profile" above the history. It shows the progress its owner opened, the dictionaries the two share, and the latest three words they sent.
 **Rejected for now:** words both people have in their dictionaries. It would open a part of a private dictionary, and the
 switch promises numbers only: it needs its own consent.
 

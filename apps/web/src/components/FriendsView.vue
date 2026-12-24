@@ -64,12 +64,11 @@
             :key="person.id"
             :nickname="person.nickname"
             :monster="person.monster"
-            :href="`/friends/words/?with=${person.id}`"
-            :note="person.newWords ? t('web.friends.newWords', { n: person.newWords }) : t('web.friends.sendWord')"
+            :href="person.newWords ? `/friends/words/?with=${person.id}` : profileOf(person)"
+            :note="person.newWords ? t('web.friends.newWords', { n: person.newWords }) : t('web.friends.profile')"
             :fresh="person.newWords > 0"
           >
-            <a :href="`/friends/profile/?with=${person.id}`" class="btn-secondary" :aria-label="`${t('web.friends.profile')}: ${person.nickname}`">{{ t("web.friends.profile") }}</a>
-            <ActionMenu :actions="[removal(person)]" />
+            <ActionMenu :actions="[profile(person), removal(person)]" />
           </PersonRow>
         </ul>
       </div>
@@ -99,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { Link2, UserMinus } from "lucide-vue-next";
+import { Link2, UserMinus, UserRound } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
 import type { BarAction } from "../lib/action-bar";
 import { api } from "../lib/api";
@@ -217,6 +216,15 @@ async function accept(person: Friend): Promise<void> {
   await nextTick();
   friendsTitle.value?.focus();
 }
+
+const profileOf = (person: Friend): string => `/friends/profile/?with=${person.id}`;
+
+const profile = (person: Friend): BarAction => ({
+  key: "profile",
+  label: t("web.friends.profile"),
+  icon: UserRound,
+  href: profileOf(person),
+});
 
 const removal = (person: Friend): BarAction => ({
   key: "remove",

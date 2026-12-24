@@ -4,7 +4,7 @@
     <BackLink href="/friends/" :label="t('web.friends.title')" />
     <div class="mt-2 flex min-h-20 items-center gap-4">
       <!-- Its place is kept, so the name does not move when the monster comes. -->
-      <span class="size-20 shrink-0"><MonsterFigure v-if="friend" :monster="friend.monster" face="smile" class="size-20" /></span>
+      <span class="grid size-20 shrink-0 place-items-center rounded-full bg-surface"><MonsterFigure v-if="friend" :monster="friend.monster" face="smile" class="size-14" /></span>
       <h1 class="page-title min-w-0 break-words">{{ friend?.nickname ?? t("web.friends.profile") }}</h1>
     </div>
 
@@ -16,10 +16,11 @@
     <template v-else>
       <div v-if="card.progress" class="card mt-6">
         <h2 class="text-xl font-bold">{{ t("web.friends.progress") }}</h2>
-        <dl class="mt-2 grid grid-cols-3 gap-3">
-          <div v-for="(label, stat) in STATS" :key="stat" class="flex min-w-0 flex-col-reverse justify-end">
-            <dt class="hyphens-auto break-words text-sm text-ink-muted">{{ t(label) }}</dt>
-            <dd class="text-2xl font-bold">{{ card.progress[stat] }}</dd>
+        <!-- Lines on a phone: three narrow columns broke every caption into pieces. -->
+        <dl class="mt-3 grid gap-3 sm:grid-cols-3">
+          <div v-for="(label, stat) in STATS" :key="stat" class="flex min-w-0 items-baseline justify-between gap-4 sm:flex-col-reverse sm:justify-end sm:gap-0">
+            <dt class="min-w-0 text-base text-ink-muted">{{ t(label) }}</dt>
+            <dd class="shrink-0 whitespace-nowrap text-2xl font-bold">{{ card.progress[stat] }}</dd>
           </div>
         </dl>
       </div>
@@ -40,10 +41,10 @@
 
       <div class="card mt-4">
         <h2 class="text-xl font-bold">{{ t("web.friends.betweenYou") }}</h2>
-        <ul v-if="words.length" class="mt-3 space-y-4">
-          <li v-for="word in words" :key="word.id" class="flex items-start gap-3">
+        <ul v-if="words.length" class="mt-1 divide-y divide-line">
+          <li v-for="word in words" :key="word.id" class="flex items-center gap-3 py-3">
             <template v-if="senderOf(word)">
-              <MonsterFigure :monster="senderOf(word)!.monster" class="size-9 shrink-0" />
+              <span class="grid size-10 shrink-0 place-items-center self-start rounded-full bg-surface-muted"><MonsterFigure :monster="senderOf(word)!.monster" class="size-7" /></span>
               <span class="sr-only">{{ senderOf(word)!.nickname }}</span>
             </template>
             <div class="min-w-0 flex-1 break-words">
@@ -56,7 +57,7 @@
           </li>
         </ul>
         <p v-else class="mt-2 text-base text-ink-muted">{{ t("web.friends.noWords") }}</p>
-        <div class="mt-5 flex flex-wrap gap-2">
+        <div class="mt-4 flex flex-wrap gap-2 max-sm:[&>*]:flex-auto">
           <button type="button" class="btn-primary" @click="choosing = true">
             <Send class="size-5" aria-hidden="true" />{{ t("web.friends.sendWord") }}
           </button>
