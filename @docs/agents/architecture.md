@@ -264,8 +264,10 @@ Behavioral invariants, not API surface — read source for signatures.
   of their own calendar, from the moment a friend is in the dictionary. `streak.ts` counts the days: one miss in any seven is
   forgiven. A word taken out the same day does not count, nor does a word that was in the dictionary before.
 - `rewards.ts` hands rewards out right after a word is published (`syncSharedDictionary` returns them): `LEARNER_REWARDS` to the
-  learner, over all their shared dictionaries; `TEAM_REWARDS` to every member, by the member with the fewest days in that
-  dictionary, with a cover over its words, and nowhere else (`shared_dictionaries.team_days`):
+  learner, over all their shared dictionaries; `TEAM_REWARDS` by the days of the team in that dictionary: up to four
+  members it takes everybody, in a bigger team the best four (`teamDaysInRow`), so one who is away blocks nobody. A step
+  stays open once reached; its reward goes to each member whose own days reach it, a newcomer included. It brings a cover
+  over the words, and nowhere else (`shared_dictionaries.team_days`):
   another place every day, the same for all members, more places with every step (`apps/web/src/lib/team-cover.ts`). What is earned (`learner_rewards`) is never taken back, and
   nobody is reminded or warned about their days: they invite, they do not press.
 - They stand on the Progress page, and on the friend's page for those who show their progress (`reward-list.ts`, shipped to

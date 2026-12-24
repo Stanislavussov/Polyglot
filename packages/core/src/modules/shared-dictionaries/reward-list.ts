@@ -8,7 +8,7 @@ export const LEARNER_REWARDS = [
   { id: "dragon", days: 30 },
 ] as const;
 
-/** What every member earns when all of them add a word a day to one dictionary. It also gets a cover per step. */
+/** What members earn when the team adds a word a day to one dictionary (`teamDaysInRow`). It also gets a cover per step. */
 export const TEAM_REWARDS = [
   { id: "team_squad", days: 5 },
   { id: "team_crew", days: 14 },

@@ -81,8 +81,8 @@ export interface SharedDictionaryRepository {
   deliver(wordId: number, userId: number, dictionaryId: number, entryId: number): Promise<void>;
   /** Words added by one learner in all their shared dictionaries, or by everybody in one. */
   additions(of: { userId: number } | { sharedId: number }): Promise<WordAddition[]>;
-  /** The members reached this step together. A lower one than before changes nothing. */
-  reachTeamDays(sharedId: number, days: number): Promise<void>;
+  /** The members reached this step together. A lower one than before changes nothing. Answers the highest so far. */
+  reachTeamDays(sharedId: number, days: number): Promise<number>;
   /** Takes the word behind this member's entry out of every member's shared dictionary; the entries stay theirs. */
   removeWord(sharedId: number, userId: number, entryId: number): Promise<void>;
 }
