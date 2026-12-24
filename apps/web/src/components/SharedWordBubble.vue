@@ -2,10 +2,9 @@
   <li>
     <div :class="['flex items-end gap-2', word.mine && 'flex-row-reverse']">
       <component
-        :is="word.mine ? 'span' : 'button'"
-        v-bind="word.mine ? {} : meet"
+        :is="senderHref ? 'a' : 'span'"
+        v-bind="meet"
         :class="['shrink-0 rounded-full max-sm:hidden', !startsRun && 'invisible']"
-        @click="!word.mine && emit('meet')"
       >
         <MonsterFigure :monster="sender.monster" class="size-10" />
       </component>
@@ -18,11 +17,10 @@
         <span class="sr-only select-none">{{ sender.nickname }}</span>
         <!-- On a phone a column for the monster pushed every message to the middle: there it sits half over the corner. -->
         <component
-          :is="word.mine ? 'span' : 'button'"
+          :is="senderHref ? 'a' : 'span'"
           v-if="startsRun"
-          v-bind="word.mine ? {} : meet"
+          v-bind="meet"
           :class="['absolute -top-3 grid size-8 place-items-center rounded-full bg-surface-muted ring-2 ring-canvas sm:hidden', word.mine ? '-right-3' : '-left-3 before:absolute before:-inset-1.5']"
-          @click="!word.mine && emit('meet')"
         >
           <MonsterFigure :monster="sender.monster" class="size-6" />
         </component>
@@ -76,10 +74,9 @@ import MonsterFigure from "./MonsterFigure.vue";
 import ReactionPicker from "./ReactionPicker.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
-/** `reader`: who got the word, the only one who can answer it. `startsRun`: the first of several from one sender shows the monster. */
-const props = defineProps<{ word: HistoryWord; sender: LearnerProfile; reader: LearnerProfile; startsRun: boolean; saving: boolean }>();
-const emit = defineEmits<{ react: [reaction: string | null]; save: []; meet: [] }>();
+/** `reader`: who got the word, the only one who can answer it. `startsRun`: the first of several from one sender shows the monster. `senderHref`: the page the monster opens. */
+const props = defineProps<{ word: HistoryWord; sender: LearnerProfile; reader: LearnerProfile; startsRun: boolean; saving: boolean; senderHref?: string }>();
+const emit = defineEmits<{ react: [reaction: string | null]; save: [] }>();
 
-/** The friend's monster opens the friend; the learner's own one is only a picture. */
-const meet = computed(() => ({ type: "button", "aria-label": props.sender.nickname, "aria-haspopup": "dialog" }));
+const meet = computed(() => (props.senderHref ? { href: props.senderHref, "aria-label": props.sender.nickname } : {}));
 </script>

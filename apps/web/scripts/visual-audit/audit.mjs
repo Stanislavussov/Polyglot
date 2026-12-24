@@ -75,6 +75,7 @@ export const PAGES = {
   friends: "/friends/",
   invite: "/friends/?invite=w.audit",
   words: "/friends/words/?with=3",
+  friend: "/friends/profile/?with=3",
   share: "/dictionary/",
   promo: "/promo/?code=SPRING",
   promoEntry: "/promo/",

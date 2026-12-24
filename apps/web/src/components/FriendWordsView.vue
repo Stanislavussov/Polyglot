@@ -2,12 +2,11 @@
   <!-- One friend: every word the two sent each other, oldest on top as in any chat, and the button for the next one. -->
   <section class="flex flex-1 flex-col">
     <BackLink href="/friends/" :label="t('web.friends.title')" />
-    <div class="mt-2 flex min-h-12 items-center gap-3">
-      <!-- Here too: a friend who sent nothing yet has no monster below. -->
-      <button v-if="friend" type="button" class="state-layer shrink-0 rounded-full bg-surface p-1.5" :aria-label="friend.nickname" aria-haspopup="dialog" @click="meeting = true">
-        <MonsterFigure :monster="friend.monster" class="size-9" />
-      </button>
-      <h1 class="page-title min-w-0 break-words">{{ friend?.nickname ?? t("web.friends.title") }}</h1>
+    <div class="mt-2 flex min-h-12 flex-wrap items-center gap-3">
+      <span v-if="friend" class="shrink-0 rounded-full bg-surface p-1.5"><MonsterFigure :monster="friend.monster" class="size-9" /></span>
+      <h1 class="page-title min-w-0 flex-1 basis-40 break-words">{{ friend?.nickname ?? t("web.friends.title") }}</h1>
+      <!-- By name: when only the monster opened the friend, nobody found it. -->
+      <a v-if="friend" :href="profileHref" class="btn-secondary shrink-0">{{ t("web.friends.profile") }}</a>
     </div>
 
     <div v-if="problem" class="card mt-6">
@@ -29,9 +28,9 @@
             :reader="word.mine ? friend : myself"
             :starts-run="startsDay(index) || word.mine !== words[index - 1]?.mine"
             :saving="savingId === word.id"
+            :sender-href="word.mine ? undefined : profileHref"
             @react="(reaction) => react(word, reaction)"
             @save="save(word)"
-            @meet="meeting = true"
           />
         </template>
       </ol>
@@ -42,7 +41,6 @@
         </button>
       </div>
       <SendWordSheet :open="choosing" :friend-id="friend.id" @close="choosing = false" @sent="added" />
-      <FriendSheet :open="meeting" :friend="friend" @close="meeting = false" />
     </template>
   </section>
 </template>
@@ -57,13 +55,13 @@ import { loadMe, me } from "../lib/me-store";
 import { toast } from "../lib/toast";
 import type { Friend, HistoryWord } from "../lib/types";
 import BackLink from "./BackLink.vue";
-import FriendSheet from "./FriendSheet.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SendWordSheet from "./SendWordSheet.vue";
 import SharedWordBubble from "./SharedWordBubble.vue";
 
 const friendId = Number(new URLSearchParams(window.location.search).get("with"));
+const profileHref = `/friends/profile/?with=${friendId}`;
 
 const friend = ref<Friend | null>(null);
 /** Oldest first. */
@@ -72,7 +70,6 @@ const more = ref(false);
 const problem = ref<string | null>(null);
 const loadingEarlier = ref(false);
 const choosing = ref(false);
-const meeting = ref(false);
 const savingId = ref<number | null>(null);
 const myself = computed(() => me.value?.profile ?? null);
 

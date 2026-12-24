@@ -24,7 +24,7 @@
         </SidebarTip>
       </div>
       <div class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"><NavList :page="page" :collapsed="collapsed" @navigate="navigate" /></div>
-      <UserMenu :active="page === 'settings' || page === 'plan' || page === 'monster' || page === 'friends' || page === 'words'" :collapsed="collapsed" @navigate="navigate" />
+      <UserMenu :active="page === 'settings' || page === 'plan' || page === 'monster' || page === 'friends' || page === 'friend' || page === 'words'" :collapsed="collapsed" @navigate="navigate" />
       <div
         class="group absolute inset-y-0 -right-1.5 z-20 w-3 cursor-col-resize"
         role="separator"
@@ -72,7 +72,7 @@
           </div>
           <!-- The dock already holds the everyday pages: the drawer adds only what it lacks, account pages included. -->
           <div class="min-h-0 flex-1 overflow-y-auto"><NavList :page="page" phone @navigate="navigate" /></div>
-          <UserMenu :active="page === 'settings' || page === 'plan' || page === 'monster' || page === 'friends' || page === 'words'" @navigate="navigate" />
+          <UserMenu :active="page === 'settings' || page === 'plan' || page === 'monster' || page === 'friends' || page === 'friend' || page === 'words'" @navigate="navigate" />
         </DialogContent>
       </DialogPortal>
     </DialogRoot>
@@ -211,6 +211,7 @@ import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";
 import VideosView from "./VideosView.vue";
 import FriendsView from "./FriendsView.vue";
+import FriendView from "./FriendView.vue";
 import FriendWordsView from "./FriendWordsView.vue";
 import ExplainView from "./ExplainView.vue";
 import FeedView from "./FeedView.vue";
@@ -254,6 +255,7 @@ const views = {
   promo: PromoView,
   monster: MonsterView,
   friends: FriendsView,
+  friend: FriendView,
   words: FriendWordsView,
 } as const;
 
@@ -285,6 +287,7 @@ const PAGE_PATH: Record<PageName, string> = {
   promo: "/promo/",
   monster: "/monster/",
   friends: "/friends/",
+  friend: "/friends/profile/",
   words: "/friends/words/",
 };
 // Message keys: a tab title in English sat next to a page in the learner's language.
@@ -316,6 +319,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   promo: "web.promo.title",
   monster: "web.monster.title",
   friends: "web.friends.title",
+  friend: "web.friends.profile",
   words: "web.friends.title",
 };
 
