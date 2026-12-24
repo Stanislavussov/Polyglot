@@ -29,6 +29,11 @@
       "types": "./dist/modules/identity/login-link.d.ts",
       "import": "./dist/modules/identity/login-link.js"
     },
+    "./web-release": {
+      "source": "./src/modules/web-release.ts",
+      "types": "./dist/modules/web-release.d.ts",
+      "import": "./dist/modules/web-release.js"
+    },
     "./word-link": {
       "source": "./src/modules/shared-words/link-token.ts",
       "types": "./dist/modules/shared-words/link-token.d.ts",

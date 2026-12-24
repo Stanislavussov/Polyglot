@@ -17,7 +17,13 @@ type Network = (request: FakeRequest) => Promise<Response>;
 const keyOf = (input: FakeRequest | string): string => (typeof input === "string" ? input : input.url);
 
 /** Runs public/sw.js against an in-memory Cache Storage and a scripted network. */
-function loadWorker(options: { build: boolean; network: Network; presetCaches?: string[] }) {
+function loadWorker(options: {
+  build: boolean;
+  network: Network;
+  presetCaches?: string[];
+  updating?: boolean;
+  open?: string[];
+}) {
   const store = new Map<string, Map<string, Response>>((options.presetCaches ?? []).map((name) => [name, new Map()]));
   const open = async (name: string) => {
     const entries = store.get(name) ?? new Map<string, Response>();
@@ -48,13 +54,18 @@ function loadWorker(options: { build: boolean; network: Network; presetCaches?: 
     },
   };
   const listeners: Record<string, Listener> = {};
+  const windows = (options.open ?? []).map((path) => ({
+    url: new URL(path, ORIGIN).href,
+    navigate: vi.fn(async (_url: string) => null),
+  }));
   const self = {
+    registration: { active: options.updating ? {} : null },
     location: new URL(ORIGIN),
     addEventListener: (type: string, listener: Listener) => {
       listeners[type] = listener;
     },
     skipWaiting: vi.fn(),
-    clients: { claim: vi.fn(async () => undefined) },
+    clients: { claim: vi.fn(async () => undefined), matchAll: async () => windows },
   };
   const code = options.build
     ? injectBuild(SOURCE, { version: "v2", precache: ["/", "/translate/", "/_astro/app.js"] })
@@ -79,7 +90,7 @@ function loadWorker(options: { build: boolean; network: Network; presetCaches?: 
     return answer;
   }
 
-  return { store, self, lifecycle, request, message: (data: unknown) => listeners.message?.({ data }) };
+  return { store, self, windows, lifecycle, request, message: (data: unknown) => listeners.message?.({ data }) };
 }
 
 const site: Network = async (request) => new Response(`page ${new URL(request.url).pathname}`);
@@ -157,6 +168,27 @@ describe("service worker", () => {
 
     worker.message({ type: "SKIP_WAITING" });
     expect(worker.self.skipWaiting).toHaveBeenCalled();
+  });
+
+  it("replaces an old sign-in page by itself, as that page has no update button", async () => {
+    const worker = loadWorker({ build: true, network: site, updating: true, open: ["/login/?next=%2Fprogress%2F"] });
+    await worker.lifecycle("install");
+    await worker.lifecycle("activate");
+
+    expect(worker.self.skipWaiting).toHaveBeenCalled();
+    expect(worker.windows[0]?.navigate).toHaveBeenCalledWith(`${ORIGIN}/login/?next=%2Fprogress%2F`);
+  });
+
+  it.each([
+    ["another page is open too", { updating: true, open: ["/login/", "/translate/"] }],
+    ["it is the first install, with nothing old to replace", { updating: false, open: ["/login/"] }],
+  ])("leaves the sign-in page alone when %s", async (_case, options) => {
+    const worker = loadWorker({ build: true, network: site, ...options });
+    await worker.lifecycle("install");
+    await worker.lifecycle("activate");
+
+    expect(worker.self.skipWaiting).not.toHaveBeenCalled();
+    expect(worker.windows[0]?.navigate).not.toHaveBeenCalled();
   });
 
   it("caches nothing in development, where pages change on every save", async () => {

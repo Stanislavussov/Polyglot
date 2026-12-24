@@ -1,4 +1,5 @@
 ---
+import UpdateRequired from "../components/UpdateRequired.vue";
 import "../styles/tailwind.css";
 
 const BRAND = "Polyglot Monster";
@@ -63,6 +64,7 @@ const { title } = Astro.props;
   </head>
   <body class="min-h-dvh">
     <slot />
+    <UpdateRequired client:only="vue" />
     <!-- The installed app's title bar takes the phone header's colour, in whichever theme is showing. -->
     <script is:inline>
       document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--color-canvas").trim();

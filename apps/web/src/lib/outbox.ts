@@ -43,7 +43,7 @@ export const answersStuck = computed(() => stuck.value && waiting.value.some(({ 
 /** The server will never take it: a word deleted elsewhere, or a body it does not know. Kept, it would block all behind it. */
 function refused(error: unknown): boolean {
   if (!(error instanceof ApiError)) return false;
-  return error.status >= 400 && error.status < 500 && ![401, 408, 429].includes(error.status);
+  return error.status >= 400 && error.status < 500 && ![401, 408, 426, 429].includes(error.status);
 }
 
 async function sendAll(): Promise<void> {

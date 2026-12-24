@@ -1,3 +1,4 @@
+import { outdatedBy } from "./required-update";
 import { loginUrl } from "./return-path";
 import type {
   AskFriendOutcome,
@@ -91,6 +92,9 @@ export async function request<T>(method: string, path: string, body?: unknown): 
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+
+  // Whatever it refused, the cause is this old page: neither a sign-in nor another try would help.
+  if (outdatedBy(response) && !response.ok) throw new ApiError(426, { code: "update_required" });
 
   // Back to the same page after signing in: a lost session should cost a login, not the learner's place.
   if (response.status === 401 && window.location.pathname !== LOGIN_PATH) {

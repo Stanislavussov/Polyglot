@@ -1340,6 +1340,8 @@
   "web.push.bannerDismiss": "Non ora",
   "web.push.switched": "I promemoria ora arrivano in questa app. Puoi tornare a Telegram nelle Impostazioni.",
   "web.push.noticeClose": "Chiudi",
+  "web.pwa.requiredTitle": "Serve un aggiornamento",
+  "web.pwa.requiredText": "Questa versione non funziona più. L’aggiornamento richiede pochi secondi, parole e progressi restano.",
   "web.pwa.updateText": "È pronta una nuova versione di Polyglot Monster.",
   "web.pwa.updateButton": "Aggiorna",
   "web.pwa.offline": "Niente internet. L’app si apre comunque; traduzione, salvataggio e mentore tornano appena sei online.",
