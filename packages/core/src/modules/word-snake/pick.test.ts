@@ -122,6 +122,16 @@ describe("pickSnakeItems", () => {
     expect(picked?.items).toEqual([expect.objectContaining({ answer: "weather", clue: "погода" })]);
   });
 
+  it("never clues a word in another studied language: its native meaning or no word at all", () => {
+    const toGerman = card("weather", "Wetter", { targetLangId: 3 });
+    const studied = { nativeLang: "ru", learningLangs: ["en", "de"], language: "en" };
+    const explained = { ...toGerman, nativeMeaning: "погода" };
+    expect(pickSnakeItems(source({ ...studied, due: [explained] }))?.items).toEqual([
+      expect.objectContaining({ answer: "weather", clue: "погода", clueLang: "ru" }),
+    ]);
+    expect(pickSnakeItems(source({ ...studied, due: [toGerman] }))).toBeNull();
+  });
+
   it("brings words not played yet first on another round, then repeats the rest", () => {
     const due = ["bottle", "friend", "quiet"].map((w) => card(w, "x"));
     const seen = due.slice(0, 2).map((c) => c.entryId);

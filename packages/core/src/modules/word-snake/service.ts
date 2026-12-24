@@ -3,8 +3,9 @@ import type { UserRepository } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "./board.js";
-import { pickSnakeItems } from "./pick.js";
-import { createSnakeSession, type SnakeSession } from "./session.js";
+import { pickSnakeItems, SNAKE_ITEMS_PER_GAME, type SnakeCandidates } from "./pick.js";
+import { ALL_LANGUAGES, createSnakeSession, type SnakeSession } from "./session.js";
+import { takeInTurn } from "./turns.js";
 
 export interface WordSnakeDeps {
   vocabularyRepository: Pick<VocabularyRepository, "findDueForSrs" | "findAheadForSrs">;
@@ -20,12 +21,12 @@ export interface SnakeRequest {
   seen?: readonly number[];
   /** The same for ready-made words. */
   seenStarters?: readonly string[];
-  /** The studied language to play in. */
+  /** One studied language, or `ALL_LANGUAGES`. Without it, the one with the most words. */
   language?: string;
 }
 
 /**
- * Today's game from the learner's own dictionary, filled up with ready-made words of their level while
+ * Today's game from the learner's own dictionary, in one language or, when asked, in all they study, filled up with ready-made words of their level while
  * the dictionary is small. Null when there is neither: a language with no ready-made words and nothing
  * saved in it. Reopened the same UTC day, it deals the same boards.
  */
@@ -48,12 +49,11 @@ export async function startWordSnake(
   );
   const seed = `${userId}:${now.toISOString().slice(0, 10)}`;
   const played = new Set(seenStarters);
-  const picked = pickSnakeItems({
+  const candidates: SnakeCandidates = {
     due,
     ahead,
     nativeLang: settings?.nativeLang,
     seen,
-    language,
     startersFor: (code, level) => {
       const words = shuffled(starterWords(level, code, settings?.nativeLang ?? ""), seededRandom(seed));
       return [...words.filter((w) => !played.has(w.id)), ...words.filter((w) => played.has(w.id))];
@@ -61,7 +61,17 @@ export async function startWordSnake(
     learningLangs,
     levels,
     languageCodeOf: (id) => codes.get(id),
-  });
+  };
+  if (language === ALL_LANGUAGES && learningLangs.length > 1) {
+    const picks = learningLangs.flatMap((code) => pickSnakeItems({ ...candidates, language: code }) ?? []);
+    const items = takeInTurn(
+      picks.map((pick) => pick.items.map((item) => ({ ...item, lang: pick.languageCode, level: pick.level }))),
+      SNAKE_ITEMS_PER_GAME,
+    );
+    const [main] = picks;
+    return main ? createSnakeSession({ items, seed, languageCode: ALL_LANGUAGES, level: main.level }) : null;
+  }
+  const picked = pickSnakeItems({ ...candidates, language });
   if (!picked) return null;
   return createSnakeSession({ ...picked, seed });
 }

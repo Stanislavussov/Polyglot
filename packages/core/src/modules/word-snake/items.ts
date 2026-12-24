@@ -12,6 +12,9 @@ export interface SnakeItem {
   clue: string;
   clueLang?: string;
   kind: SnakeItemKind;
+  /** Set only in a game of several languages; otherwise the game's own language and level hold for every word. */
+  lang?: string;
+  level?: string;
 }
 
 export interface SnakeDifficulty {

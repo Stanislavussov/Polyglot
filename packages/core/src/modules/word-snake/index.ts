@@ -12,6 +12,7 @@ export { pickSnakeItems, SNAKE_ITEMS_PER_GAME, type SnakeCandidates, type SnakeP
 export { SNAKE_REVIEW_RATING } from "./rating.js";
 export { startWordSnake, type WordSnakeDeps } from "./service.js";
 export {
+  ALL_LANGUAGES,
   createSnakeSession,
   playSnake,
   type SnakeAction,
@@ -19,5 +20,6 @@ export {
   type SnakeResult,
   type SnakeSession,
   type SnakeSummary,
+  snakeItemLang,
   snakeSummary,
 } from "./session.js";

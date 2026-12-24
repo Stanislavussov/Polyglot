@@ -5,7 +5,8 @@
  * - The game is dealt from the learner's own words in the language they study, clued in their native one;
  *   places their dictionary leaves empty go to ready-made words of their level.
  * - A ready-made word can be saved into the dictionary once, by its id; an unknown id or a language not studied cannot.
- * - The learner chooses which of their languages to play.
+ * - The learner chooses which of their languages to play: no word or clue in another studied one gets in.
+ *   Only a mix, when asked for, brings all of them.
  * - Each word played moves its review schedule as a flashcard would: solved later, skipped back to tomorrow.
  * - Playing again brings the words not played yet first.
  * - Nobody can play, or grade, another learner's words; no session, no game.
@@ -100,6 +101,35 @@ describe("web word game (integration)", () => {
     expect((await browser.post(`/api/games/snake/words/${tree}`, { result: "skipped" })).status).toBe(204);
     expect(await dueInDays(userId, house)).toBeGreaterThan(6);
     expect(await dueInDays(userId, tree)).toBe(1);
+  });
+
+  // @business Learning two languages, a learner can practise one without the other getting in the way.
+  it("plays the chosen language alone and mixes them only on request", async () => {
+    const harness = await createWebHarness();
+    const userId = await arrangeWebLearner(uniqueTelegramId(), { learningLangs: ["en", "cs"] });
+    const entry = await vocabularyRepository.create(userId, {
+      original: "water",
+      sourceLangId: await langId("en"),
+      inputType: "word",
+      nativeMeaning: "вода",
+      translations: [{ targetLangId: await langId("cs"), text: "voda", details: { synonyms: [], examples: [] } }],
+    });
+    const browser = harness.as(userId);
+    const play = async (language: string) => gameOf(await browser.post("/api/games/snake", { language }));
+
+    for (const [language, answer] of [
+      ["en", "water"],
+      ["cs", "voda"],
+    ] as const) {
+      const game = await play(language);
+      expect(game?.languageCode).toBe(language);
+      expect(game?.items[0]).toMatchObject({ entryId: entry.id, answer, clue: "вода", clueLang: "ru" });
+      expect(new Set(game?.items.map((item) => item.clueLang))).toEqual(new Set(["ru"]));
+    }
+    const mix = await play("all");
+    expect(mix?.languageCode).toBe("all");
+    expect(new Set(mix?.items.map((item) => item.lang))).toEqual(new Set(["en", "cs"]));
+    expect(mix?.items.filter((item) => item.entryId === entry.id)).toHaveLength(1);
   });
 
   it("brings the words not played yet first in the next game", async () => {
