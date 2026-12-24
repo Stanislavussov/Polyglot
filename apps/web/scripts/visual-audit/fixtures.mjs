@@ -34,6 +34,7 @@ export function fixtures(long, ui = "en") {
     interfaceLang: ui,
     nativeLang: "ru",
     learningLangs: long ? ["de", "en", "cs", "kk"] : ["de", "en"],
+    levels: { de: "B2", en: "A2", cs: "B1", kk: "C2" },
     interfaceLanguages: ["en", "ru", "de", "cs", "kk"],
     languages,
     notifications: {
@@ -231,6 +232,7 @@ export function fixtures(long, ui = "en") {
     "POST /promo/check": { status: "open", features: long ? ["etymology", "clarification", "pronunciation", "voiceInput", "mentor"] : ["etymology"], days: 60 },
     "POST /promo/activate": { status: "granted", features: ["etymology"], expiresAt: "2027-02-21T00:00:00Z" },
     "GET /settings": settings,
+    "PATCH /settings": (patch) => ({ ...settings, ...patch, levels: { ...settings.levels, ...patch.levels } }),
     "GET /extensions/sections": {
       sections: [
         { id: "translation", mode: "auto" },

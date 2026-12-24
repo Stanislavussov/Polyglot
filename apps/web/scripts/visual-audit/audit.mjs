@@ -632,6 +632,39 @@ async function explainWalk(page, shot) {
   return stages;
 }
 
+/** The level to reach: the sheet from Settings, then its list of levels. */
+async function levelsWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  await page.locator("button:has(.lucide-target)").click();
+  await page.locator("#goal-level-de").waitFor();
+  await check("levels");
+  await page.locator("#goal-level-de").click();
+  await page.locator("[role=option]").first().waitFor();
+  await check("levels_open");
+  return check.stages;
+}
+
+/** The first visit up to the level step: native language, languages, levels. */
+async function welcomeWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  await page.locator(".card .choice").nth(1).click();
+  await page.locator(".card .btn-primary").click();
+  await page.locator("#goal-level-de").waitFor();
+  await check("levels");
+  return check.stages;
+}
+
+/** Collects the checks of each state a walk stops at. */
+function stageChecker(page, shot) {
+  const check = async (name) => {
+    await page.waitForTimeout(400);
+    check.stages[name] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(name);
+  };
+  check.stages = {};
+  return check;
+}
+
 /** Taps every fold of the card, so what hides under "Details" is checked too; a second call shuts them again. */
 async function openFolds(page) {
   for (const fold of await page.locator("article.card details > summary").all()) await fold.click();
@@ -707,7 +740,7 @@ async function audit() {
           entry.run = await runWalk(page, shot);
           entry.contrast.push(...entry.run.contrast);
         }
-        const walk = { share: shareWalk, locked: lockedWalk, planlink: planLinkWalk }[name];
+        const walk = { share: shareWalk, locked: lockedWalk, planlink: planLinkWalk, settings: levelsWalk, welcome: welcomeWalk }[name];
         if (walk) {
           entry.walk = await walk(page, shot);
           entry.contrast.push(...Object.values(entry.walk).flatMap((state) => state.contrast));
