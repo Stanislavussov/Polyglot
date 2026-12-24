@@ -354,9 +354,8 @@ export function fixtures(long, ui = "en") {
     "POST /games/explain/descriptions": ({ description }) => ({
       status: description.includes("Dach") ? "guessed" : "missed",
       guesses: description.includes("Dach") ? [long ? W.word : "Haus"] : long ? [W.word, W.tr2, W.word] : ["Hotel", "Zelt"],
-      corrected: long ? W.sentence : description.includes("Dach") ? null : "Man wohnt dort.",
       mistakes: long
-        ? [1, 2, 3].map(() => ({ fragment: description.split(" ")[0], correction: W.word, explanation: W.sentence }))
+        ? [1, 2].map(() => ({ fragment: description.split(" ")[0], correction: W.word, explanation: W.sentence }))
         : description.includes("Dach")
           ? []
           : [{ fragment: "wohnen", correction: "wohnt", explanation: "After “man” the verb stands in the singular." }],

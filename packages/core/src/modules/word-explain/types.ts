@@ -25,11 +25,9 @@ export interface ExplainMistake {
 export type ExplainAnswer =
   | {
       status: "guessed" | "missed";
-      /** The right word alone, or the wrong guesses. */
+      /** The right word alone, or the wrong guesses. "guessed" also when only the judge found the description good enough. */
       guesses: string[];
-      /** The description without its language mistakes; null when there were none. */
-      corrected: string | null;
-      /** Empty when nothing was corrected. */
+      /** Only what is clearly wrong, the most important first; empty when there is nothing to fix. */
       mistakes: ExplainMistake[];
       definition: string;
     }

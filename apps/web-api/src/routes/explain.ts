@@ -79,7 +79,7 @@ export function explainRoutes(app: FastifyInstance, services: WebServices): void
             .status(429)
             .send({ code: "limit", reason: "word_explain", resetAt: outcome.resetAt.toISOString() });
         }
-        // Graded here, not by the browser: the server is the one that knows the monster guessed. A miss is no grade,
+        // Graded here, not by the browser: the server is the one that knows the word was understood. A miss is no grade,
         // since a word can be known well and still be hard to describe.
         if (outcome.status === "guessed" && "entryId" in description.word) {
           await grade(services, user.id, description.word.entryId, helped);
