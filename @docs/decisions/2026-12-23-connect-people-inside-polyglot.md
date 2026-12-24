@@ -102,3 +102,15 @@ the friend made it visible. The whole feature goes straight to `master`.
 - Progress is off until its owner turns it on, on the "Friends" page, and names there exactly what friends see: words,
   words known for good, active days in four weeks. The rhythm step is left out: "Pause" would shame. (my choice)
 - A friend who keeps it closed is not marked as such.
+
+## 2026-12-24: the first word goes by a link
+
+**Asked by the owner:** someone with no friends yet must still be able to share a word ("by a link or some other way").
+Before, the sheet only sent them away to add a friend, and the word was lost on the way.
+
+**Built (my choices):** a link that carries the word. The message shows the word and its meaning, so it is worth reading before
+anything is opened. The friend signs in, sees the word and who sent it, and one button gives both the word and the friendship.
+Someone who has friends finds the same link under their list. On phones the system's share sheet comes first.
+**Rejected:** keeping the word until the friend accepts a request by nickname (the friend would have to be on Polyglot already);
+the word in the address (anyone could write any text under a learner's name, and the sign-in through Telegram has no room for it).
+**Still open:** showing the word to someone who has not signed in.

@@ -762,6 +762,23 @@ export const friendInvites = pgTable("friend_invites", {
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
 
+/** A link that brings one word, for a person who is not a friend yet; taking the word makes them friends. */
+export const wordLinks = pgTable(
+  "word_links",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    /** A copy, as in `shared_words`: the friend gets the word that was shared, whatever happens to the entry. */
+    word: jsonb("word").$type<WordToShare>().notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("word_links_user_idx").on(t.userId)],
+);
+
 /** Words friends sent each other, each a copy taken when it was sent. Kept when a friendship ends, but shown to friends only. */
 export const sharedWords = pgTable(
   "shared_words",
@@ -783,9 +800,12 @@ export const sharedWords = pgTable(
     /** The receiver's own entry, once they saved the word. */
     savedEntryId: integer("saved_entry_id").references(() => vocabularyEntries.id, { onDelete: "set null" }),
     seenAt: timestamp("seen_at", { withTimezone: true }),
+    /** The link the receiver took it from; null for a word sent straight to a friend. */
+    linkId: integer("link_id").references(() => wordLinks.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
+    uniqueIndex("shared_words_link_idx").on(t.linkId, t.receiverId),
     index("shared_words_pair_idx").on(t.senderId, t.receiverId, t.id),
     index("shared_words_unseen_idx").on(t.receiverId).where(sql`${t.seenAt} is null`),
     index("shared_words_saved_entry_idx").on(t.savedEntryId),

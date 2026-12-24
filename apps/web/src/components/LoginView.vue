@@ -17,7 +17,7 @@
         <MonsterMark class="mx-auto size-14" />
         <h1 id="login-title" class="mt-6 text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
         <p v-if="promoCode" class="mt-3 text-base">{{ t("web.promo.loginHint") }}</p>
-        <p v-else-if="invited" class="mt-3 text-base">{{ t("web.friends.loginHint") }}</p>
+        <p v-else-if="invite" class="mt-3 text-base">{{ t(isWordToken(invite) ? "web.friends.loginWordHint" : "web.friends.loginHint") }}</p>
 
         <div class="mt-8">
           <button v-if="devLogin" type="button" class="btn-primary w-full" @click="enter(() => api.devLogin())">
@@ -71,6 +71,7 @@
 </template>
 
 <script setup lang="ts">
+import { isWordToken } from "@polyglot/core/word-link";
 import { LoaderCircle } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
@@ -98,7 +99,7 @@ const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
 const throughBot = inTelegramBrowser();
 const config = ref<{ botId: number | null; botLoginUrl: string; googleClientId: string | null } | null>(null);
 const promoCode = promoCodeIn(returnPath(window.location.search));
-const invited = inviteTokenIn(returnPath(window.location.search)) !== null;
+const invite = inviteTokenIn(returnPath(window.location.search));
 const feedback = asksForFeedback(returnPath(window.location.search));
 const feedbackLogin = loginUrl(FEEDBACK_PATH, "");
 const devLogin = ref(false);

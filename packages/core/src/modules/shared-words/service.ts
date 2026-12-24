@@ -9,7 +9,7 @@ import { type TranslateSharedWordDeps, translateSharedWord } from "./translate.j
 /** Plenty for real people; a script cannot flood a friend, nor run up translations without end. */
 export const MAX_WORDS_SENT_PER_DAY = 100;
 export const HISTORY_PAGE = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
 
 interface ConversationDeps extends FriendsDeps {
   sharedWordRepository: SharedWordRepository;
@@ -86,7 +86,11 @@ export async function openWordHistory(
   };
 }
 
-async function addMeaningsFor(deps: SendWordDeps, word: SharedWord, reader: ReaderLanguages): Promise<SharedWord> {
+export async function addMeaningsFor(
+  deps: SendWordDeps,
+  word: SharedWord,
+  reader: ReaderLanguages,
+): Promise<SharedWord> {
   const added = await translateSharedWord(deps, word, missingLanguages(word, reader), word.receiverId);
   if (added.length === 0) return word;
   const translations = [...word.translations, ...added];
