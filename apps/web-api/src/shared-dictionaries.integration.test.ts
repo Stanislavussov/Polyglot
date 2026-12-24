@@ -354,10 +354,6 @@ describe("rewards for words day after day", () => {
 
   it("gives everyone a medal and the dictionary a cover when the last member completes the days", async () => {
     const { web, ann, bob, annsId, join, daysBefore } = await kitchen();
-    const bobsId = await join(bob);
-    await daysBefore(ann, annsId, 4);
-    await daysBefore(bob, bobsId, 4);
-    await ann.put(await ann.save("nůž", "нож"), annsId);
     const cover = async (person: Person, dictionaryId: number) =>
       (
         await person.call<{ cover: { teamDays: number; sharedId: number; monsters: object[] } | null }>(
@@ -366,6 +362,12 @@ describe("rewards for words day after day", () => {
         )
       ).body.cover;
     expect(await cover(ann, annsId)).toBeNull();
+    const bobsId = await join(bob);
+    await daysBefore(ann, annsId, 4);
+    await daysBefore(bob, bobsId, 4);
+    await ann.put(await ann.save("nůž", "нож"), annsId);
+    // The plain one a team starts with.
+    expect(await cover(ann, annsId)).toMatchObject({ teamDays: 0, monsters: [{}, {}] });
 
     const stamp = () => web.services.friendNews.stampOf(ann.userId);
     const before = stamp();

@@ -9,7 +9,10 @@ const PLACES = {
   30: ["moon", "saturn", "aurora", "launch"],
 } as const satisfies Record<TeamStep, readonly string[]>;
 
-export type Place = (typeof PLACES)[TeamStep][number];
+/** What a new team starts with: one quiet place, always the same, so the first step is seen to change something. */
+const FIRST_PLACE = "hills";
+
+export type Place = typeof FIRST_PLACE | (typeof PLACES)[TeamStep][number];
 export type Light = "dawn" | "day" | "dusk" | "night";
 
 /** What passes by in the sky. Five of them and 4, 8 or 12 places, so a pair comes back after 20 days at the soonest. */
@@ -21,11 +24,12 @@ const ALWAYS_NIGHT: readonly Place[] = ["moon", "saturn", "aurora", "launch"];
 export interface Cover {
   place: Place;
   light: Light;
-  passerBy: PasserBy;
+  passerBy: PasserBy | null;
 }
 
 export function placesFor(teamDays: number): readonly Place[] {
-  return Object.entries(PLACES).flatMap(([days, places]) => (teamDays >= Number(days) ? places : []));
+  const earned = Object.entries(PLACES).flatMap(([days, places]) => (teamDays >= Number(days) ? places : []));
+  return earned.length > 0 ? earned : [FIRST_PLACE];
 }
 
 function lightAt(hour: number): Light {
@@ -35,11 +39,10 @@ function lightAt(hour: number): Light {
 }
 
 /** A new place every day, every place once before any comes back, the same for all members; its light follows the learner's own clock. */
-export function coverFor(teamDays: number, sharedId: number, now: Date): Cover | null {
+export function coverFor(teamDays: number, sharedId: number, now: Date): Cover {
   const places = placesFor(teamDays);
   const day = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
-  const place = places[(day + sharedId) % places.length];
-  const passerBy = PASSERS_BY[day % PASSERS_BY.length];
-  if (!place || !passerBy) return null;
+  const place = places[(day + sharedId) % places.length] ?? FIRST_PLACE;
+  const passerBy = place === FIRST_PLACE ? null : (PASSERS_BY[day % PASSERS_BY.length] ?? null);
   return { place, passerBy, light: ALWAYS_NIGHT.includes(place) ? "night" : lightAt(now.getHours()) };
 }
