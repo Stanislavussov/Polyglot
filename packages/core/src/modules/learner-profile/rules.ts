@@ -37,15 +37,25 @@ export function readMonster(value: unknown): Monster {
   return build((part) => MONSTER_PARTS[part].find((option) => option === stored[part]) ?? MONSTER_PARTS[part][0]);
 }
 
-// Left off half the time, so a random monster has two or three things to know it by rather than everything at once.
-const EXTRAS: ReadonlySet<MonsterPart> = new Set(["brows", "nose", "mark", "glasses", "earrings"]);
+// A random monster wears one or two of these: with more, everything lands on one face and all monsters look alike.
+const EXTRAS: readonly MonsterPart[] = ["brows", "nose", "mark", "hair", "glasses", "earrings"];
+
+// A random monster is friendly, and children meet it too. These stay in the builder for whoever picks them.
+const NOT_BY_CHANCE: { readonly [P in MonsterPart]?: readonly Monster[P][] } = {
+  brows: ["angry"],
+  mouth: ["wave"],
+  mark: ["scar"],
+};
 
 /** `random` returns [0, 1): `Math.random` in the app, fixed in tests. */
 export function randomMonster(random: () => number): Monster {
+  const draw = <T>(from: readonly T[]): T => from[Math.floor(random() * from.length)] as T;
+  const first = draw(EXTRAS);
+  const worn = random() < 0.5 ? [first] : [first, draw(EXTRAS.filter((part) => part !== first))];
   return build((part) => {
-    const options = MONSTER_PARTS[part];
-    if (EXTRAS.has(part) && random() < 0.5) return options[0];
-    return options[Math.floor(random() * options.length)] ?? options[0];
+    if (EXTRAS.includes(part) && !worn.includes(part)) return "none";
+    const unwanted: readonly string[] = ["none", ...(NOT_BY_CHANCE[part] ?? [])];
+    return draw(MONSTER_PARTS[part].filter((option) => !unwanted.includes(option)));
   });
 }
 
