@@ -21,6 +21,7 @@ beforeEach(() => {
   });
   page = Object.assign(new EventTarget(), { visibilityState: "visible" });
   vi.stubGlobal("document", page);
+  openedIn("browser");
 });
 
 afterEach(() => {
@@ -28,15 +29,38 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const openedIn = (where: "browser" | "phone app" | "computer app") => {
+  vi.stubGlobal("navigator", { maxTouchPoints: where === "computer app" ? 0 : 5 });
+  vi.stubGlobal("window", { matchMedia: () => ({ matches: where !== "browser" }) });
+};
+
 const handlers = () => ({ signedIn: vi.fn(), ended: vi.fn() });
 
 describe("signing in through the bot", () => {
   it("links to the bot with the challenge and shows the code the bot will show", async () => {
     const signIn = await newBotSignIn(BOT);
-    const challenge = readSignInStartPayload(new URL(signIn.href).searchParams.get("start") ?? "");
-    expect(challenge).toBe(await loginChallenge(signIn.secret));
-    expect(signIn.code).toBe(loginCode(challenge ?? ""));
+    const challenge = await loginChallenge(signIn.secret);
+    expect(readSignInStartPayload(new URL(signIn.href).searchParams.get("start") ?? "")).toEqual({
+      challenge,
+      from: "page",
+    });
+    expect(signIn.code).toBe(loginCode(challenge));
     expect(signIn.href).not.toContain(signIn.secret);
+  });
+
+  it("goes from an installed phone app straight to Telegram, with no browser in between", async () => {
+    openedIn("phone app");
+    const signIn = await newBotSignIn(BOT);
+    const url = new URL(signIn.href);
+    expect(`${url.protocol}//${url.host}`).toBe("tg://resolve");
+    expect(url.searchParams.get("domain")).toBe("bot");
+    expect(readSignInStartPayload(url.searchParams.get("start") ?? "")?.from).toBe("app");
+    expect(signIn.webHref).toMatch(/^https:\/\/t\.me\/bot\?start=signapp_/);
+  });
+
+  it("keeps the web address in an app installed on a computer, where Telegram may be a browser tab", async () => {
+    openedIn("computer app");
+    expect((await newBotSignIn(BOT)).href).toMatch(/^https:\/\/t\.me\/bot\?start=signapp_/);
   });
 
   it("signs in once after the yes, riding out a lost connection", async () => {

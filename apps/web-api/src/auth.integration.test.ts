@@ -44,9 +44,10 @@ describe("web login (Telegram)", () => {
   });
 
   it.each([
-    { who: "a brand-new person", onboarded: false },
-    { who: "a bot user", onboarded: true },
-  ])("signs in the waiting page after $who confirms in the bot, once", async ({ onboarded }) => {
+    { who: "a brand-new person", from: "page", onboarded: false },
+    { who: "a bot user", from: "page", onboarded: true },
+    { who: "a bot user", from: "app", onboarded: true },
+  ] as const)("signs in the waiting $from after $who confirms in the bot, once", async ({ from, onboarded }) => {
     const web = await createWebHarness();
     const telegramId = uniqueTelegramId();
     if (onboarded) await arrangeOnboardedTranslator(telegramId);
@@ -55,23 +56,25 @@ describe("web login (Telegram)", () => {
     const claim = () => web.call("", "POST", "/api/auth/telegram/claim", { secret });
 
     await web.bot.dispatch(
-      messageUpdate({ chatId: telegramId, fromId: telegramId, text: `/start ${signInStartPayload(challenge)}` }),
+      messageUpdate({ chatId: telegramId, fromId: telegramId, text: `/start ${signInStartPayload(challenge, from)}` }),
     );
 
     // The question names the code on the page; asking alone opens nothing.
     const question = web.bot.sent.filter((call) => call.method === "sendMessage").at(-1)?.payload;
     expect(question?.text).toContain(loginCode(challenge));
+    const yes = `weblogin:${from === "app" ? "app" : "ok"}:${challenge}`;
     expect(question?.reply_markup).toMatchObject({
-      inline_keyboard: [[{ callback_data: `weblogin:ok:${challenge}` }], [{ callback_data: "weblogin:no" }]],
+      inline_keyboard: [[{ callback_data: yes }], [{ callback_data: "weblogin:no" }]],
     });
     expect((await claim()).body).toEqual({ me: null });
 
     web.bot.reset();
-    await web.bot.dispatch(
-      callbackQueryUpdate({ chatId: telegramId, fromId: telegramId, messageId: 1, data: `weblogin:ok:${challenge}` }),
-    );
+    await web.bot.dispatch(callbackQueryUpdate({ chatId: telegramId, fromId: telegramId, messageId: 1, data: yes }));
 
-    expect(web.bot.sent.map((call) => call.method)).toContain("editMessageText");
+    // Where to go back to, in words only: a link would open the browser, whichever window the sign-in began in.
+    const done = web.bot.sent.find((call) => call.method === "editMessageText")?.payload;
+    expect(String(done?.text).includes("home screen")).toBe(from === "app");
+    expect(done?.reply_markup).toBeUndefined();
     const claimed = await web.app.inject({
       method: "POST",
       url: "/api/auth/telegram/claim",
@@ -106,14 +109,15 @@ describe("web login (Telegram)", () => {
     expect((await claim()).status).toBe(401);
   });
 
-  it("still answers the link of a login page opened before the update", async () => {
+  it("sends a login page saved before the update to be reopened, not to a browser", async () => {
     const web = await createWebHarness({ webAppOrigin: "https://learn.test" });
     const telegramId = uniqueTelegramId();
 
     await web.bot.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: "/start login_L2xlYXJuLw" }));
 
-    const markup = web.bot.sent.filter((call) => call.method === "sendMessage").at(-1)?.payload.reply_markup;
-    expect(markup).toMatchObject({ inline_keyboard: [[{ login_url: { url: "https://learn.test/login/" } }]] });
+    const answer = web.bot.sent.filter((call) => call.method === "sendMessage").at(-1)?.payload;
+    expect(answer?.text).toContain("out of date");
+    expect(answer?.reply_markup).toBeUndefined();
   });
 
   it("rejects a forged login and requests without a session", async () => {
