@@ -1,0 +1,13 @@
+---
+import AdminLayout from "../layouts/AdminLayout.astro";
+import PracticeStats from "../components/PracticeStats.vue";
+---
+
+<AdminLayout title="Games and Modes">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-900">Games and Modes</h1>
+    <p class="mt-1 text-sm text-gray-500">How far people get in each one, and the words and mistakes that stop them</p>
+  </div>
+
+  <PracticeStats client:load />
+</AdminLayout>

@@ -43,6 +43,7 @@ import { BookOpen, Clapperboard, Landmark, Lightbulb, MessagesSquare, Music, Tro
 import { type Component, computed, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
+import { practiceStep } from "../lib/practice-log";
 import { expressionCard } from "../lib/explore-cards";
 import { type Expression, learnApi } from "../lib/learn-api";
 import { useWordExplore } from "../lib/use-word-explore";
@@ -97,10 +98,12 @@ async function next(): Promise<void> {
   busy.value = true;
   failed.value = false;
   limit.value = null;
+  practiceStep("expressions", "started");
   try {
     const fresh = (await learnApi.expression(shown.slice(-AVOID_SIZE))).expression;
     expression.value = fresh;
     shown.push(fresh.expression);
+    practiceStep("expressions", "finished");
   } catch (err) {
     if (err instanceof ApiError && err.code === "limit")
       limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };

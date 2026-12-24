@@ -2,7 +2,8 @@
  * Spec — one visit to "Feed the monster", around the engine's own rules (tested in packages/core):
  *
  * 1. The game waits for "Play"; a right word leaves by itself, a missed one waits for the learner.
- * 2. A right answer grades only a due dictionary word; a miss grades any dictionary word; ready-made words are never graded.
+ * 2. Every answer reaches the server: a right one to a word not due as practice, a miss with what was picked instead,
+ *    a ready-made word under its own name.
  * 3. A result the server did not take is kept, said out loud and sent again.
  * 4. Ready-made words that were met and not saved are offered on the next visit; saved ones are not.
  * 5. Missed words are asked for first in the next game, on another day too; feeding one takes it off the list.
@@ -15,7 +16,9 @@ import { createFeedSession, type FeedItem } from "@polyglot/core/word-feed";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 
-const server = vi.hoisted(() => ({ feedGame: vi.fn(), feedResult: vi.fn(), snakeSaveStarter: vi.fn() }));
+const server = vi.hoisted(() => ({ feedGame: vi.fn(), snakeSaveStarter: vi.fn() }));
+const request = vi.hoisted(() => vi.fn());
+vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), request }));
 vi.mock("./learn-api", () => ({ learnApi: server }));
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
 
@@ -57,6 +60,12 @@ async function win(game: Awaited<ReturnType<typeof visit>>) {
   }
 }
 const settle = () => vi.advanceTimersByTimeAsync(1500);
+/** What reached the server: where, and what was said. */
+const sent = (path: string) =>
+  request.mock.calls.flatMap(([, to, body]) => {
+    const { at: _, answerId: __, ...said } = body;
+    return to.startsWith(path) ? [[to.slice(path.length), said]] : [];
+  });
 
 beforeEach(() => {
   settings.value = { learningLangs: ["de", "cs"] } as typeof settings.value;
@@ -67,7 +76,7 @@ beforeEach(() => {
     setItem: (key: string, value: string) => store.set(key, value),
   });
   server.feedGame.mockReset().mockImplementation(async () => ({ game: deal(), audio: "ok" }));
-  server.feedResult.mockReset().mockResolvedValue(undefined);
+  request.mockReset().mockResolvedValue(undefined);
   server.snakeSaveStarter
     .mockReset()
     .mockImplementation(async (id: string) => ({ entryId: id === "tree" ? 101 : 102 }));
@@ -93,39 +102,42 @@ describe("useFeedGame", () => {
     expect(game.view.value).toMatchObject({ index: 2, tone: "play" });
   });
 
-  it("grades a due word either way, an early one only when missed, a ready-made one never", async () => {
+  it("reports every answer, and a miss with what was picked instead", async () => {
     const game = await visit();
     game.start();
-    for (const choice of [0, 0, 1]) {
+    for (const choice of [0, 0, 1, null]) {
       game.play(choice);
-      await settle();
+      game.goOn();
     }
-    expect(server.feedResult.mock.calls).toEqual([[11, "fed"]]);
-
-    const again = await visit();
-    again.start();
-    again.play(1);
-    again.goOn();
-    again.play(1);
     await settle();
-    expect(server.feedResult.mock.calls.slice(1)).toEqual([
-      [11, "missed"],
-      [12, "missed"],
+    expect(sent("/games/feed/")).toEqual([
+      ["words/11", { result: "fed", practice: false, lang: "de" }],
+      ["words/12", { result: "fed", practice: true, lang: "de" }],
+      ["starters/played", { result: "missed", practice: false, given: "wrong", id: "tree", language: "de" }],
+      ["starters/played", { result: "missed", practice: false, id: "house", language: "de" }],
     ]);
   });
 
-  it("keeps a result the server did not take and sends it again", async () => {
-    server.feedResult.mockRejectedValueOnce(new Error("offline"));
+  it("reports the start and the end of a game once", async () => {
     const game = await visit();
+    expect(sent("/practice/steps")).toEqual([]);
     game.start();
+    await win(game);
+    expect(sent("/practice/steps").map(([, { step }]) => step)).toEqual(["started", "finished"]);
+  });
+
+  it("keeps a result the server did not take and sends the same one again", async () => {
+    const game = await visit();
+    await game.start();
+    await settle();
+    request.mockClear().mockRejectedValueOnce(new Error("offline"));
     game.play(0);
     await settle();
     expect(game.saveFailed.value).toBe(true);
     await visit();
-    expect(server.feedResult.mock.calls).toEqual([
-      [11, "fed"],
-      [11, "fed"],
-    ]);
+    const [first, second] = request.mock.calls;
+    expect(first?.[1]).toBe("/games/feed/words/11");
+    expect(second).toEqual(first);
   });
 
   it("offers the unsaved new words of the last game on the next visit, and only those", async () => {

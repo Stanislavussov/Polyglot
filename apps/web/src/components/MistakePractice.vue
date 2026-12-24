@@ -38,8 +38,9 @@
 
 <script setup lang="ts">
 import { Check, X } from "lucide-vue-next";
-import { computed, nextTick, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
 import { t } from "../lib/i18n";
+import { practiceStep } from "../lib/practice-log";
 import { type MistakeCard, talkApi } from "../lib/talk-api";
 import { markMistakes } from "../lib/talk-transcript";
 
@@ -60,6 +61,10 @@ const contextParts = computed(() => {
   const current = card.value;
   if (!current) return [];
   return markMistakes(current.context, [{ id: current.id, fragment: current.fragment, correction: "", category: "", explanation: "", example: "" }]);
+});
+
+onMounted(() => {
+  if (props.cards.length > 0) practiceStep("mistakes", "started");
 });
 
 async function reveal(): Promise<void> {
@@ -83,6 +88,7 @@ async function answer(knew: boolean): Promise<void> {
     fixedNow.value = false;
     revealed.value = false;
     index.value++;
+    if (!card.value) practiceStep("mistakes", "finished");
     await nextTick();
     // The next card replaces this one: focus follows, so a keyboard user never lands on nothing.
     (card.value ? promptRef.value : doneRef.value)?.focus();

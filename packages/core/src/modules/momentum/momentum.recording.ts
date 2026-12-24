@@ -8,6 +8,7 @@
  * user on every SRS rating.
  */
 import { errorFields, logEvent } from "../../observability/events.js";
+import type { WordReviewRepository } from "../../ports/word-review.repository.js";
 import { MATURE_INTERVAL_DAYS } from "../srs/word-stage.js";
 import type { MomentumService, RecordEffortInput, RecordEffortResult } from "./momentum.service.js";
 import { EFFORT_WEIGHTS } from "./momentum.types.js";
@@ -42,13 +43,14 @@ export function creditEffort(momentum: MomentumService, effort: RecordEffortInpu
  * The credit is awaited: callers that await `logReview` then observe the journal row on
  * return. `momentum` is a getter so a test that swaps the service is honoured.
  */
-export function withReviewRecording<
-  T extends { logReview(userId: number, entryId: number, sessionType: string): Promise<void> },
->(repository: T, momentum: () => MomentumService): T {
+export function withReviewRecording<T extends Pick<WordReviewRepository, "logReview">>(
+  repository: T,
+  momentum: () => MomentumService,
+): T {
   return {
     ...repository,
-    async logReview(userId: number, entryId: number, sessionType: string): Promise<void> {
-      await repository.logReview(userId, entryId, sessionType);
+    async logReview(userId, entryId, sessionType, details): Promise<void> {
+      await repository.logReview(userId, entryId, sessionType, details);
       await creditEffort(momentum(), {
         userId,
         kind: "review",

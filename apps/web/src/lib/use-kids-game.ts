@@ -5,6 +5,7 @@ import { type KidsLevel, type KidsStep, kidsSteps, lessonClips, stepClips, stick
 import { remember } from "./kids-memory";
 import { loadKids, saveKids } from "./kids-store";
 import { createKidsVoice, type KidsVoice } from "./kids-voice";
+import { practiceStep } from "./practice-log";
 
 /** A child who does nothing hears the question again, a few times, then the monster waits quietly. */
 const REMIND_MS = 7000;
@@ -176,6 +177,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     done.value += 1;
     saveKids({ done: done.value, knowledge }, level);
     phase.value = "won";
+    practiceStep("kids", "finished");
     mood.value = "smile";
     haptic("success");
     voice.cheer(KIDS_SOUNDS.at(-1) as string);
@@ -348,6 +350,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice()) {
     busy.value = true;
     mood.value = "smile";
     phase.value = "lesson";
+    practiceStep("kids", "started");
     await voice.say(["lets-play"]);
     if (scene === mine) await show(0);
   }

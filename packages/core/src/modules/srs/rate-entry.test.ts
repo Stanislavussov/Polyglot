@@ -34,7 +34,7 @@ describe("rateEntry", () => {
     const written = await rateEntry(p, 1, 9, "good", "web", {}, NOW);
     expect(p.vocabulary.setDifficulty).toHaveBeenCalledWith(9, 1, "normal");
     expect([...(written?.keys() ?? [])]).toEqual([10, 11]);
-    expect(p.reviews.logReview).toHaveBeenCalledWith(1, 9, "web");
+    expect(p.reviews.logReview).toHaveBeenCalledWith(1, 9, "web", { rating: "good" });
   });
 
   it("keeps the state each row started from, so a channel can tell the word moved up", async () => {
@@ -62,7 +62,7 @@ describe("rateEntry", () => {
     const written = await rateEntry(p, 1, 9, "easy", "web", {}, NOW);
     expect(written?.size).toBe(0);
     expect(p.vocabulary.setDifficulty).not.toHaveBeenCalled();
-    expect(p.reviews.logReview).toHaveBeenCalledWith(1, 9, "web");
+    expect(p.reviews.logReview).toHaveBeenCalledWith(1, 9, "web", { rating: "easy" });
   });
 
   it("still grades a practice-ahead word rated hard, because that rating pulls it closer", async () => {

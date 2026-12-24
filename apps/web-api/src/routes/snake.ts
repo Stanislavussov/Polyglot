@@ -10,7 +10,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { audioAccess, speak } from "./card-audio.js";
-import { rateWord } from "./rate-word.js";
+import { playedStarterRoute, playedWordRoute } from "./played-word.js";
 
 const startSchema = z.object({
   // Words this visit already played: the next game brings others first.
@@ -19,8 +19,6 @@ const startSchema = z.object({
   language: z.string().min(2).max(8).optional(),
 });
 const starterSchema = z.object({ id: z.string().min(1).max(60), language: z.string().min(2).max(8) });
-const paramsSchema = z.object({ entryId: z.coerce.number().int().positive() });
-const resultSchema = z.object({ result: z.enum(["solved", "helped", "skipped"]) });
 
 /** The word game: the server deals it from the dictionary, the browser plays it, each word played comes back as a review. */
 export function snakeRoutes(app: FastifyInstance, services: WebServices): void {
@@ -69,15 +67,6 @@ export function snakeRoutes(app: FastifyInstance, services: WebServices): void {
     return speak(services, request.learner, reply, named.learningLang, named.word.text);
   });
 
-  app.post("/api/games/snake/words/:entryId", async (request, reply) => {
-    const params = paramsSchema.safeParse(request.params);
-    const body = resultSchema.safeParse(request.body);
-    if (!params.success || !body.success) return reply.status(400).send({ code: "invalid_result" });
-    const { entryId } = params.data;
-    const { result } = body.data;
-    const written = await rateWord(services, request.learner.id, entryId, SNAKE_REVIEW_RATING[result], "snake");
-    if (!written) return reply.status(404).send({ code: "not_found" });
-    logEvent("web.snake_word_played", { entryId, result, scheduled: written.size });
-    return reply.status(204).send();
-  });
+  playedWordRoute(app, services, "snake", SNAKE_REVIEW_RATING);
+  playedStarterRoute(app, services, "snake", SNAKE_REVIEW_RATING);
 }

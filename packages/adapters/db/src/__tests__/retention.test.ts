@@ -47,7 +47,7 @@ vi.mock("../connection.js", () => ({
 }));
 
 const { runTelemetryRetention, DEFAULT_RETENTION_DAYS, PRODUCT_EVENT_RETENTION_DAYS } = await import("../retention.js");
-const { momentumEvents, productEvents, userMomentum } = await import("../schema.js");
+const { momentumEvents, productEvents, userMomentum, wordReviewLog } = await import("../schema.js");
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
@@ -78,9 +78,9 @@ describe("runTelemetryRetention", () => {
     await runTelemetryRetention(DEFAULT_RETENTION_DAYS);
     const after = Date.now();
 
-    // One delete + one lt predicate per telemetry table (13 tables).
-    expect(mockDb.delete).toHaveBeenCalledTimes(15);
-    expect(ltCalls).toHaveLength(15);
+    // One delete + one lt predicate per telemetry table (14 tables).
+    expect(mockDb.delete).toHaveBeenCalledTimes(14);
+    expect(ltCalls).toHaveLength(14);
 
     // Every timestamp cutoff is exactly `now - 90d`; the compact daily counter
     // uses the same instant rendered as a UTC "YYYY-MM-DD" day string.
@@ -145,6 +145,12 @@ describe("runTelemetryRetention", () => {
     expect(shortCutoff.getTime()).toBe(Date.now() - 7 * MS_PER_DAY);
   });
 
+  // @business A learner's answers and mistakes are theirs: they are never swept away.
+  it("never prunes the learner's answers", async () => {
+    await runTelemetryRetention(1);
+    expect(deletedTables).not.toContain(wordReviewLog);
+  });
+
   it("honours a custom shorter horizon", async () => {
     const before = Date.now();
     await runTelemetryRetention(7);
@@ -156,8 +162,8 @@ describe("runTelemetryRetention", () => {
     // Fixed issue order in retention.ts:
     // [0] dictionary_lookup_logs [1] translation_requests [2] translation_request_timings
     // [3] ai_request_latencies [4] language_detection_events [5] notification_history
-    // [6] word_review_log [7] momentum_events [8] bot_sessions [9] user_daily_request_counts [10] mentor_messages
-    // [11] product_events [12] notification_deliveries [13] quick_translations [14] quick_details
+    // [6] momentum_events [7] bot_sessions [8] user_daily_request_counts [9] mentor_messages
+    // [10] product_events [11] notification_deliveries [12] quick_translations [13] quick_details
     rowsPerDelete = [
       [{ id: 1 }, { id: 2 }], // dictionary_lookup_logs → 2
       [{ id: 3 }], // translation_requests → 1
@@ -165,7 +171,6 @@ describe("runTelemetryRetention", () => {
       [{ id: 4 }, { id: 5 }, { id: 6 }], // ai_request_latencies → 3
       [], // language_detection_events → 0
       [{ id: 7 }], // notification_history → 1
-      [], // word_review_log → 0
       [{ id: 8 }, { id: 9 }], // momentum_events → 2
       [{ key: "a" }], // bot_sessions → 1
       [{ userId: 1 }, { userId: 2 }], // user_daily_request_counts → 2
@@ -185,7 +190,6 @@ describe("runTelemetryRetention", () => {
       ai_request_latencies: 3,
       language_detection_events: 0,
       notification_history: 1,
-      word_review_log: 0,
       momentum_events: 2,
       bot_sessions: 1,
       user_daily_request_counts: 2,
