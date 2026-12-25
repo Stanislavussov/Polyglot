@@ -42,15 +42,16 @@ const ROW = "state-layer flex min-h-11 w-full items-center gap-3 rounded-xl px-3
 const field = useTemplateRef<HTMLInputElement>("field");
 const typed = ref("");
 
-function named(code: string): NamedLanguage {
-  const [name, english] = [languageName(code), unlistedLanguageName(code, "en")];
-  // A browser without the name in the learner's language gives the bare code back.
-  return { code, name: name === code ? english : name, aliases: [unlistedLanguageName(code, code), english] };
-}
+const named = (code: string): NamedLanguage => ({
+  code,
+  name: languageName(code),
+  aliases: [unlistedLanguageName(code, code), unlistedLanguageName(code, "en")],
+});
 const own = computed(() => (settings.value?.learningLangs ?? []).map(named));
 const others = computed(() =>
   WORLD_LANGUAGES.filter((code) => !own.value.some((language) => language.code === code))
     .map(named)
+    // A browser that knows no name gives the bare code back.
     .filter((language) => language.name !== language.code)
     .sort((a, b) => a.name.localeCompare(b.name, lang.value)),
 );

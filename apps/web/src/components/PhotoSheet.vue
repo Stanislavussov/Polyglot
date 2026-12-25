@@ -57,7 +57,7 @@
           <p class="text-base">{{ t("web.photo.isIt", { lang: languageName(question[0]!) }) }}</p>
           <div class="flex flex-wrap gap-2">
             <button type="button" class="btn-primary" @click="agree">{{ t("web.photo.yes") }}</button>
-            <button v-for="code in question.slice(1)" :key="code" type="button" class="btn-secondary" @click="read(code)">
+            <button v-for="code in otherGuesses" :key="code" type="button" class="btn-secondary" @click="read(code)">
               <LangFlag :code="code" />{{ languageName(code) }}
             </button>
             <button type="button" class="btn-secondary" @click="picking = true">{{ t("web.photo.otherLanguage") }}</button>
@@ -128,6 +128,8 @@ const tabs = computed(() => [
   { mode: "translate" as const, icon: Languages, name: nameOf(t("web.photo.modeTranslate")), gem: gate.value.gem },
   { mode: "words" as const, icon: WholeWord, name: t("web.photo.modeWords"), gem: false },
 ]);
+// A language the browser has no name for would be a button with a bare code on it; the full search is next to it.
+const otherGuesses = computed(() => question.value.slice(1).filter((code) => languageName(code) !== code));
 const languageLabel = computed(() => (language.value ? languageName(language.value) : t("web.photo.language")));
 
 function enter(next: Mode): void {
