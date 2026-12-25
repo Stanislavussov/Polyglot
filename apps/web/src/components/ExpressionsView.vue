@@ -12,7 +12,18 @@
 
     <WordCard v-if="expression && !busy" as="article" aria-live="polite">
       <div class="flex min-h-9 items-center justify-between gap-2">
-        <LangBadge yielding :code="expression.lang" />
+        <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
+          <LangBadge yielding :code="expression.lang" />
+          <SpeakButton
+            v-if="expression.audio"
+            :expression-token="expression.audio.token"
+            :lang="expression.lang"
+            :text="expression.expression"
+            :access="expression.audio.access"
+            @locked="showPlansFor"
+            @notice="toast(t($event))"
+          />
+        </div>
         <WordExploreMenu :explore="explore" />
       </div>
       <WordHeadline as="h2" size="lg" :text="expression.expression" />
@@ -43,13 +54,16 @@ import { BookOpen, Clapperboard, Landmark, Lightbulb, MessagesSquare, Music, Tro
 import { type Component, computed, onMounted, ref } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
+import { showPlansFor } from "../lib/paid-features";
 import { practiceStep } from "../lib/practice-log";
 import { expressionCard } from "../lib/explore-cards";
 import { type Expression, learnApi } from "../lib/learn-api";
+import { toast } from "../lib/toast";
 import { useWordExplore } from "../lib/use-word-explore";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import { settings } from "../lib/settings-store";
+import SpeakButton from "./SpeakButton.vue";
 import TranslationLines from "./word/TranslationLines.vue";
 import WordCard from "./word/WordCard.vue";
 import LangBadge from "./LangBadge.vue";

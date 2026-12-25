@@ -410,6 +410,8 @@ export const api = {
     fetchAudio(`/api/word-of-day/${id}/audio?${new URLSearchParams({ language })}`),
   /** A fresh translation, spoken before it is saved; the signed card names the words. */
   translateAudio: (token: string, lang: string): Promise<Blob> => fetchAudio("/api/translate/audio", { token, lang }),
+  /** An expression from the feed, which is stored nowhere; the signed token names its text. */
+  expressionAudio: (token: string): Promise<Blob> => fetchAudio("/api/expressions/audio", { token }),
   onboarding: () =>
     request<{ onboarded: boolean; step: number; hookWords: Record<string, string[]> }>("GET", "/onboarding"),
   onboardingStep: (step: "native" | "languages" | "demo") => request<void>("POST", "/onboarding/step", { step }),
