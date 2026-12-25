@@ -1,7 +1,7 @@
 /**
  * Spec — the ready-made words a game falls back on:
  *
- * 1. Every level gives at least 100 words for every pair of the app's languages, phrases among them.
+ * 1. Every level gives at least 180 words for every pair of the app's languages, phrases among them.
  * 2. In one language no two rows share a text: a game shows another row's translation as the wrong
  *    answer, so it must really be wrong.
  * 3. Every cell is filled and written in its language's alphabet.
@@ -22,7 +22,7 @@ describe("starterWords", () => {
   it.each(LEVELS)("gives %s learners enough words and phrases in every language", (level) => {
     for (const lang of LANGS) {
       const words = starterWords(level, lang, otherThan(lang));
-      expect(words.length).toBeGreaterThanOrEqual(100);
+      expect(words.length).toBeGreaterThanOrEqual(180);
       expect(words.some((w) => w.kind === "phrase")).toBe(true);
     }
   });

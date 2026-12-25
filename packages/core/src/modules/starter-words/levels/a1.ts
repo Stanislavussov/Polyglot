@@ -184,6 +184,69 @@ word|adv|very|очень|дуже|velmi|bardzo|sehr|très|muy|molto|muito|өте
 word|adv|together|вместе|разом|spolu|razem|zusammen|ensemble|juntos|insieme|juntos|бірге
 word|adv|far|далеко|далеко|daleko|daleko|weit|loin|lejos|lontano|longe|алыс
 word|other|thanks|спасибо|дякую|děkuji|dziękuję|danke|merci|gracias|grazie|obrigado|рақмет
+word|noun|brother|брат|брат|bratr|brat|der Bruder|frère|hermano|fratello|irmão|аға
+word|noun|sister|сестра|сестра|sestra|siostra|die Schwester|sœur|hermana|sorella|irmã|әпке
+word|noun|boy|мальчик|хлопчик|chlapec|chłopiec|der Junge|garçon|chico|ragazzo|menino|ер бала
+word|noun|girl|девочка|дівчинка|holka|dziewczynka|das Mädchen|petite fille|chica|ragazza|menina|қыз бала
+word|noun|baby|младенец|немовля|miminko|niemowlę|das Baby|bébé|bebé|neonato|bebê|сәби
+word|noun|room|комната|кімната|pokoj|pokój|das Zimmer|chambre|habitación|stanza|quarto|бөлме
+word|noun|wall|стена|стіна|stěna|ściana|die Wand|mur|pared|muro|parede|қабырға
+word|noun|lamp|лампа|лампа|lampa|lampa|die Lampe|lampe|lámpara|lampada|lâmpada|шам
+word|noun|alarm clock|будильник|будильник|budík|budzik|der Wecker|réveil|despertador|sveglia|despertador|оятқыш
+word|noun|phone|телефон|телефон|telefon|telefon|das Telefon|téléphone|teléfono|telefono|telefone|телефон
+word|noun|computer|компьютер|комп'ютер|počítač|komputer|der Computer|ordinateur|ordenador|computer|computador|компьютер
+word|noun|fridge|холодильник|холодильник|lednička|lodówka|der Kühlschrank|réfrigérateur|frigorífico|frigorifero|geladeira|тоңазытқыш
+word|noun|cup|чашка|чашка|šálek|filiżanka|die Tasse|tasse|taza|tazza|xícara|кесе
+word|noun|glass|стакан|склянка|sklenice|szklanka|das Glas|verre|vaso|bicchiere|copo|стақан
+word|noun|bottle|бутылка|пляшка|láhev|butelka|die Flasche|bouteille|botella|bottiglia|garrafa|бөтелке
+word|noun|bathroom|ванная|ванна кімната|koupelna|łazienka|das Badezimmer|salle de bain|cuarto de baño|bagno|banheiro|жуынатын бөлме
+word|noun|sofa|диван|диван|pohovka|kanapa|das Sofa|canapé|sofá|divano|sofá|диван
+word|noun|chocolate|шоколад|шоколад|čokoláda|czekolada|die Schokolade|chocolat|chocolate|cioccolato|chocolate|шоколад
+word|noun|cake|торт|торт|dort|tort|die Torte|gâteau|tarta|torta|bolo|торт
+word|noun|soup|суп|суп|polévka|zupa|die Suppe|soupe|sopa|zuppa|sopa|сорпа
+word|noun|rice|рис|рис|rýže|ryż|der Reis|riz|arroz|riso|arroz|күріш
+word|noun|meat|мясо|м'ясо|maso|mięso|das Fleisch|viande|carne|carne|carne|ет
+word|noun|fish|рыба|риба|ryba|ryba|der Fisch|poisson|pez|pesce|peixe|балық
+word|noun|hen|курица|курка|slepice|kura|das Huhn|poule|gallina|gallina|galinha|тауық
+word|noun|pig|свинья|свиня|prase|świnia|das Schwein|cochon|cerdo|maiale|porco|шошқа
+word|noun|elephant|слон|слон|slon|słoń|der Elefant|éléphant|elefante|elefante|elefante|піл
+word|noun|lion|лев|лев|lev|lew|der Löwe|lion|león|leone|leão|арыстан
+word|noun|monkey|обезьяна|мавпа|opice|małpa|der Affe|singe|mono|scimmia|macaco|маймыл
+word|noun|tea|чай|чай|čaj|herbata|der Tee|thé|té|tè|chá|шай
+word|noun|coffee|кофе|кава|káva|kawa|der Kaffee|café|café|caffè|café|кофе
+word|noun|juice|сок|сік|džus|sok|der Saft|jus|zumo|succo|suco|шырын
+word|noun|sugar|сахар|цукор|cukr|cukier|der Zucker|sucre|azúcar|zucchero|açúcar|қант
+word|noun|butter|масло|вершкове масло|máslo|masło|die Butter|beurre|mantequilla|burro|manteiga|сары май
+word|noun|banana|банан|банан|banán|banan|die Banane|banane|plátano|banana|banana|банан
+word|noun|lemon|лимон|лимон|citron|cytryna|die Zitrone|citron|limón|limone|limão|лимон
+word|noun|tomato|помидор|помідор|rajče|pomidor|die Tomate|tomate|tomate|pomodoro|tomate|қызанақ
+word|noun|ice cream|мороженое|морозиво|zmrzlina|lody|das Eis|glace|helado|gelato|sorvete|балмұздақ
+word|noun|breakfast|завтрак|сніданок|snídaně|śniadanie|das Frühstück|petit déjeuner|desayuno|colazione|café da manhã|таңғы ас
+word|noun|lunch|обед|обід|oběd|obiad|das Mittagessen|déjeuner|almuerzo|pranzo|almoço|түскі ас
+word|noun|restaurant|ресторан|ресторан|restaurace|restauracja|das Restaurant|restaurant|restaurante|ristorante|restaurante|мейрамхана
+word|noun|hotel|гостиница|готель|hotel|hotel|das Hotel|hôtel|hotel|albergo|hotel|қонақүй
+word|noun|airport|аэропорт|аеропорт|letiště|lotnisko|der Flughafen|aéroport|aeropuerto|aeroporto|aeroporto|әуежай
+word|noun|bus|автобус|автобус|autobus|autobus|der Bus|bus|autobús|autobus|ônibus|автобус
+word|noun|ticket|билет|квиток|jízdenka|bilet|die Fahrkarte|billet|billete|biglietto|bilhete|билет
+word|noun|park|парк|парк|park|park|der Park|parc|parque|parco|parque|саябақ
+word|noun|zoo|зоопарк|зоопарк|zoo|zoo|der Zoo|zoo|zoo|zoo|zoológico|хайуанаттар бағы
+word|noun|market|рынок|ринок|trh|targ|der Markt|marché|mercado|mercato|mercado|базар
+word|noun|passport|паспорт|паспорт|pas|paszport|der Reisepass|passeport|pasaporte|passaporto|passaporte|төлқұжат
+word|noun|letter|письмо|лист|dopis|list|der Brief|lettre|carta|lettera|carta|хат
+word|noun|map|карта|мапа|mapa|mapa|die Landkarte|carte|mapa|mappa|mapa|карта
+word|noun|ball|мяч|м'яч|míč|piłka|der Ball|ballon|pelota|palla|bola|доп
+word|noun|coat|пальто|пальто|kabát|płaszcz|der Mantel|manteau|abrigo|cappotto|casaco|пальто
+word|noun|hat|шляпа|капелюх|klobouk|kapelusz|der Hut|chapeau|sombrero|cappello|chapéu|қалпақ
+word|noun|shoe|туфля|туфля|bota|but|der Schuh|chaussure|zapato|scarpa|sapato|туфли
+word|noun|finger|палец|палець|prst|palec|der Finger|doigt|dedo|dito|dedo|саусақ
+word|noun|evening|вечер|вечір|večer|wieczór|der Abend|soir|tarde|sera|anoitecer|кеш
+word|noun|spring|весна|весна|jaro|wiosna|der Frühling|printemps|primavera|primavera|primavera|көктем
+word|noun|autumn|осень|осінь|podzim|jesień|der Herbst|automne|otoño|autunno|outono|күз
+word|verb|play|играть|грати|hrát|grać|spielen|jouer|jugar|giocare|brincar|ойнау
+word|verb|sit|сидеть|сидіти|sedět|siedzieć|sitzen|être assis|estar sentado|sedere|sentar|отыру
+word|verb|listen|слушать|слухати|poslouchat|słuchać|zuhören|écouter|escuchar|ascoltare|escutar|тыңдау
+word|verb|close|закрыть|закрити|zavřít|zamknąć|schließen|fermer|cerrar|chiudere|fechar|жабу
+word|adj|blue|синий|синій|modrý|niebieski|blau|bleu|azul|blu|azul|көк
 phrase|other|good morning|доброе утро|доброго ранку|dobré ráno|dzień dobry|guten Morgen|bonjour|buenos días|buongiorno|bom dia|қайырлы таң
 phrase|other|good night|спокойной ночи|на добраніч|dobrou noc|dobranoc|gute Nacht|bonne nuit|buenas noches|buonanotte|boa noite|қайырлы түн
 phrase|other|see you tomorrow|до завтра|до завтра|uvidíme se zítra|do jutra|bis morgen|à demain|hasta mañana|a domani|até amanhã|ертең кездескенше

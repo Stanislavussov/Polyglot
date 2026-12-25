@@ -5,9 +5,13 @@ import { createNewsStream, type StreamHandlers } from "./news-stream";
 
 const listeners = new Set<() => void>();
 
-/** Friend requests, unseen words and dictionary invitations: all of them wait on the Friends page. */
+/** Friend requests, unseen words and reactions, and dictionary invitations: all of them wait on the Friends page. */
 export const friendNews = computed(
-  () => (me.value?.friendRequests ?? 0) + (me.value?.newWords ?? 0) + (me.value?.dictionaryInvites ?? 0),
+  () =>
+    (me.value?.friendRequests ?? 0) +
+    (me.value?.newWords ?? 0) +
+    (me.value?.newReactions ?? 0) +
+    (me.value?.dictionaryInvites ?? 0),
 );
 
 export function newsLabel(count: number): string {

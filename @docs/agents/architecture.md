@@ -184,7 +184,8 @@ Behavioral invariants, not API surface — read source for signatures.
   as one review (`SNAKE_REVIEW_RATING`). No sentences: a phrase has at most three words, since `inputType` calls up to six
   a phrase. The first `WARM_UP_WORDS` boards are short single words with no diagonal step and no wrong tile.
 - All word games share one memory of played words, on the account (`playedBefore` reads `word_review_log`): new words
-  first, ready-made ones included, then played ones, the longest ago first. A due word is dealt whatever was played.
+  first, ready-made ones included, then played ones, the longest ago first. A due word is dealt whatever was played, except in "Explain it to the monster": a miss there is no
+  grade, so the word stays due and would open every game; it rests until 100 other words were played.
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
@@ -232,7 +233,7 @@ Behavioral invariants, not API surface — read source for signatures.
 - One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it,
   the links with a word too.
 - `friend-card.ts` is what the friend's page (`/friends/profile/`) shows: shared dictionaries, and numbers only if their owner opened them.
-- `GET /api/me` returns `friendRequests`, `newWords` and `dictionaryInvites`, added up on the menu. Requests and invitations are shown only there; a sent word also reaches Telegram, see below.
+- `GET /api/me` returns `friendRequests`, `newWords`, `newReactions` and `dictionaryInvites`, added up on the menu. Requests and invitations are shown only there; a sent word also reaches Telegram, see below.
 - **An open page learns what friends did without the database.** `withFriendNews` wraps the repositories and reports every
   write the other person can see; web-api keeps a stamp per learner in memory and sends it down one open connection
   (`GET /api/friends/live`, Server-Sent Events) at once and at every change. The connection checks only the signed token
@@ -246,6 +247,8 @@ Behavioral invariants, not API surface — read source for signatures.
   (`/friends/words/?with=…&word=…`). `telling.ts` holds the rules: not at night by the learner's clock, not again within an
   hour while the last words are unopened. The switch for reminders turns it off too. The same sweep runs whenever the
   scheduler wakes the database, which catches a lost signal and brings what waited out the night.
+- **A reaction never writes to Telegram** (owner, 2026-12-25): it only adds to the count on the menu and the friend's row,
+  until the word's sender opens the history (`shared_words.reaction_new_at`).
 
 ### Words between friends — `packages/core/src/modules/shared-words`
 

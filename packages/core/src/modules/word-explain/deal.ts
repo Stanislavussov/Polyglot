@@ -1,6 +1,6 @@
 import { starterWords } from "../starter-words/starter-words.js";
 import { withoutNotes } from "../word-feed/options.js";
-import { seededRandom, shuffled } from "../word-snake/board.js";
+import { shuffled } from "../word-snake/board.js";
 import { nativeClues } from "../word-snake/clues.js";
 import { pickSnakeItems } from "../word-snake/pick.js";
 import { playedBefore } from "../word-snake/played.js";
@@ -11,6 +11,8 @@ import type { ExplainGame } from "./types.js";
 /** Describing takes a minute a word, so a game stays a short one. */
 export const EXPLAIN_ITEMS_PER_GAME = 5;
 const CANDIDATE_ROWS = 200;
+/** A missed word stays due, so without a rest it would open every game until it is guessed. */
+const RESTING_WORDS = 100;
 const MAX_WORDS = 3;
 const MAX_LETTERS = 30;
 
@@ -20,7 +22,8 @@ function describable(text: string): boolean {
 }
 
 /**
- * Words to describe in one studied language: the learner's own, due first, then ready-made ones of their level.
+ * Words to describe in one studied language: the learner's own, due first, then ready-made ones of their level,
+ * each group in a new order every time.
  * Null when there is nothing to play with.
  */
 export async function startWordExplain(
@@ -28,6 +31,7 @@ export async function startWordExplain(
   userId: number,
   now: Date,
   { seen = [], seenStarters = [], language }: SnakeRequest = {},
+  random: () => number = Math.random,
 ): Promise<ExplainGame | null> {
   const rows = CANDIDATE_ROWS + seen.length;
   const [settings, levels, due, ahead, played] = await Promise.all([
@@ -39,13 +43,13 @@ export async function startWordExplain(
   ]);
   const codes = new Map(deps.languageCache.getAllLangs().map((l) => [l.id, l.code]));
   const nativeLang = settings?.nativeLang;
-  const rng = seededRandom(`${userId}:${now.toISOString().slice(0, 10)}:explain`);
   const picked = pickSnakeItems(
     {
-      due,
-      ahead,
+      due: shuffled(due, random),
+      ahead: shuffled(ahead, random),
       nativeLang,
       played,
+      resting: RESTING_WORDS,
       seen,
       seenStarters,
       language,
@@ -56,7 +60,7 @@ export async function startWordExplain(
       startersFor: (code, level) => {
         // "Good morning" or "because" is a word to use, not one to describe.
         const words = starterWords(level, code, nativeLang ?? "").filter((w) => w.kind === "word" && w.pos !== "other");
-        return shuffled(words, rng);
+        return shuffled(words, random);
       },
     },
     EXPLAIN_ITEMS_PER_GAME,

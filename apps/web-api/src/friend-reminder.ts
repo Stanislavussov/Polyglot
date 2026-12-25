@@ -16,10 +16,9 @@ export function withFriendReminder(
   words: SharedWordRepository,
   { friendNews, botSignals, delayMs = TELL_AFTER_MS }: ReminderDeps,
 ): SharedWordRepository {
-  const waiting = new Set<number>();
+  const waiting = new Set<string>();
 
   async function remind(receiverId: number): Promise<void> {
-    waiting.delete(receiverId);
     if (friendNews.openPages(receiverId) === 0) return botSignals.send("friend-word");
     await words.markTold(receiverId);
   }
@@ -28,10 +27,12 @@ export function withFriendReminder(
     ...words,
     async send(senderId, receiverId, word, limit) {
       const sent = await words.send(senderId, receiverId, word, limit);
-      // Several words in a row are one message.
-      if (sent && !waiting.has(receiverId)) {
-        waiting.add(receiverId);
+      // Several words in a row are one message. Per sender: the bot leaves out a friend whose words are all too fresh.
+      const pair = `${senderId}:${receiverId}`;
+      if (sent && !waiting.has(pair)) {
+        waiting.add(pair);
         setTimeout(() => {
+          waiting.delete(pair);
           remind(receiverId).catch((err: unknown) => logEvent("friend_word.remind_failed", errorFields(err), "warn"));
         }, delayMs).unref();
       }

@@ -2,8 +2,8 @@ import { type SharedWord, type SupportedLang, t } from "@polyglot/core";
 import { esc } from "./card-sections.js";
 
 const MAX_WORDS = 5;
-/** A friend can send a whole sentence; the rest of it is behind the button. */
-const MAX_LENGTH = 120;
+/** A preview: a friend can send a whole sentence, and the rest of it is behind the button. */
+const MAX_LENGTH = 40;
 
 const shorten = (text: string): string => {
   const letters = [...text];

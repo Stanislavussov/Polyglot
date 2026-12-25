@@ -80,6 +80,7 @@ export const PAGES = {
   words: "/friends/words/?with=3",
   friend: "/friends/profile/?with=3",
   share: "/dictionary/",
+  icons: "/dictionary/",
   send: "/dictionary/?sendTo=3",
   promo: "/promo/?code=SPRING",
   promoEntry: "/promo/",
@@ -618,6 +619,38 @@ async function shareWalk(page, shot) {
   return states;
 }
 
+/** Naming a new dictionary: the emoji grid as it opens, its last group, a search, and a search that finds nothing. */
+async function iconsWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(300);
+    states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(state, false);
+  };
+  await page.locator("main button[aria-haspopup=menu]:has(.lucide-chevron-down)").first().click();
+  await page.locator("[role=menuitem]:has(.lucide-plus)").last().click();
+  await page.locator("[role=dialog] button[aria-haspopup=dialog]").click();
+  const grid = page.locator("[data-group]");
+  await grid.first().waitFor();
+  await check("grid");
+  const box = await page.locator(".menu:has([data-group])").boundingBox();
+  const { width, height } = page.viewportSize();
+  if (box.x < 0 || box.y < 0 || box.x + box.width > width || box.y + box.height > height)
+    throw new Error(`the emoji picker leaves the screen: ${JSON.stringify(box)}`);
+  const groups = page.locator("nav:has(+ * [data-group]) button");
+  // A phone on its side has no room for the bar of groups.
+  if (await groups.last().isVisible()) await groups.last().click();
+  else await grid.last().scrollIntoViewIfNeeded();
+  await check("flags");
+  const search = page.locator(".menu input[type=search]");
+  await search.fill("🦊");
+  await check("found");
+  await search.fill("qqqq");
+  await page.locator(".menu [role=status]").waitFor();
+  await check("nothing");
+  return states;
+}
+
 const inspect = async (page) => ({ ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) });
 
 /** The phrases found in an article: each is a word card. */
@@ -881,6 +914,7 @@ async function audit() {
         const walks = {
           lock: lockWalk,
           share: shareWalk,
+          icons: iconsWalk,
           locked: lockedWalk,
           planlink: planLinkWalk,
           videos: videoWalk,

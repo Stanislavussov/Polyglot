@@ -1,5 +1,5 @@
 {
-  "id": "93c19530-d34d-475d-8f03-df933e53e774",
+  "id": "6319270c-2fee-4e83-a745-9b9173e5b252",
   "prevId": "6ea6c168-cc32-4182-a07b-8cf5d4c2eddd",
   "version": "7",
   "dialect": "postgresql",
@@ -1239,18 +1239,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "plan": {
-          "name": "plan",
-          "type": "varchar(50)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "subscription_id": {
-          "name": "subscription_id",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
         "promo_code": {
           "name": "promo_code",
           "type": "varchar(32)",
@@ -1327,21 +1315,6 @@
           "method": "btree",
           "with": {}
         },
-        "feature_grants_subscription_idx": {
-          "name": "feature_grants_subscription_idx",
-          "columns": [
-            {
-              "expression": "subscription_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "feature_grants_expires_at_idx": {
           "name": "feature_grants_expires_at_idx",
           "columns": [
@@ -1370,19 +1343,6 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "feature_grants_subscription_id_subscriptions_id_fk": {
-          "name": "feature_grants_subscription_id_subscriptions_id_fk",
-          "tableFrom": "feature_grants",
-          "tableTo": "subscriptions",
-          "columnsFrom": [
-            "subscription_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         },
         "feature_grants_promo_code_promo_codes_code_fk": {
@@ -3591,12 +3551,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "plan": {
-          "name": "plan",
-          "type": "varchar(50)",
-          "primaryKey": false,
-          "notNull": false
-        },
         "days": {
           "name": "days",
           "type": "integer",
@@ -4975,6 +4929,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "reaction_new_at": {
+          "name": "reaction_new_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "saved_entry_id": {
           "name": "saved_entry_id",
           "type": "integer",
@@ -5068,6 +5028,22 @@
           ],
           "isUnique": false,
           "where": "\"shared_words\".\"seen_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "shared_words_new_reaction_idx": {
+          "name": "shared_words_new_reaction_idx",
+          "columns": [
+            {
+              "expression": "sender_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"shared_words\".\"reaction_new_at\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
