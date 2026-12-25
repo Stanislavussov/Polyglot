@@ -71,9 +71,9 @@ interface Item {
 }
 
 const ITEMS: readonly Item[] = [
-  { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
-  { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
   { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
+  { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
+  { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
   { page: "games", href: "/learn/games/", label: "web.learn.hub.group.play", icon: Gamepad2, hue: "red" },
   { page: "learn", label: "web.nav.learn", icon: Sparkles, hue: "violet" },
 ];

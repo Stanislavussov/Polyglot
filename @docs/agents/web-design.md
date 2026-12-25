@@ -403,8 +403,9 @@ On Free the sheet opens on the words, and the translation tab wears the gem and 
 
 ## Quick buttons (`QuickNav`)
 
-Phones show M3's navigation bar (`MobileDock`) on every page, five tabs with an icon over a one-word name: Translate,
-Dictionary, Review, Games, Activities. The current tab's icon sits in a pill. Keep the names to one short word in every language.
+Phones show M3's navigation bar (`MobileDock`) on every page, five tabs with an icon over a one-word name: Review,
+Dictionary, Translate, Games, Activities. The current tab's icon sits in a pill. Translate, the main action, stands in the
+middle, and that is its only emphasis: no outline or other mark of its own (owner, 2026-12-25). Keep the names to one short word in every language.
 The bar's top corners are rounded (28px) with a hairline and an upward shadow (`shadow-dock`): the owner's choice over
 M3's square, flat bar; without the edge the curve vanishes against a white card scrolling under it.
 Each tab is as wide as its name plus an equal share of the rest (`flex-auto`): five equal columns cut the longer names off.
