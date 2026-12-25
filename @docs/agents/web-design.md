@@ -504,7 +504,9 @@ The parent first picks the age (kept on the device). 4–6 cannot read: hear a w
 lessons with written words, and letters and words to put in order. From 10 the ordinary modes fit, so the page only
 links to them. The grown-up's page (`KidsView`) is an ordinary page, the child's screen
 (`KidsStage`) covers everything as a modal dialog. On it nothing can be lost and there
-is no clock, and before 7 nothing has to be read. The only way out is `HoldButton`, held for two seconds.
+is no clock. Nobody is asked their age (owner, 2026-12-25): everyone begins with sounds and pictures, three lessons
+without a miss bring written words, three more bring spelling, and two lessons with many misses lead a level back
+(`grown` in `lib/kids-lesson.ts`). The only way out is `HoldButton`, held for two seconds.
 It sits on the right, since an iPad in full screen puts its own cross over the left corner, and counts down in the
 middle of the screen, where the finger does not cover it.
 Letters and pictures there are drawn as large as the screen allows, the one exception to the type scale; it borrows the
@@ -519,10 +521,10 @@ shown again. After the third lesson of a day the monster falls asleep: the way o
 Music plays behind (`lib/kids-music.ts`), another tune each lesson, much quieter while anything is said, and stops when
 nobody answers. The parent turns it off on the page or by the note beside the cross; the voice stays. The tunes are our
 own, played by `scripts/kids-music.ts`.
-Every question is heard, at every age: a seven-year-old reads their own language, not yet English, so a written word is
+Every question is heard, at every level: who reads their own language does not read English yet, so a written word is
 never asked in silence (owner, 2026-12-24). A new word is said twice; its picture says it again, only the arrow goes on.
-The pace is `PACE` in `lib/use-kids-game.ts`, one row per age: silences to look, to say a word along and to rest after the
-joy. For 4–6 it should feel a little too slow to a grown-up, and a tap counts only after the word was heard.
+The pace is `PACE` in `lib/use-kids-game.ts`, one row per level: silences to look, to say a word along and to rest after the
+joy. At the first level it should feel a little too slow to a grown-up, and a tap counts only after the word was heard.
 Nothing on the child's screen has a frame drawn on answering: the right tile turns green, a hint yellow, as a whole. All
 that moves keeps a layer of its own (`will-change`), or Safari leaves scraps of its edges behind.
 A right answer first repeats the word alone, then comes the fun: `KidsBurst`, a silly move of the monster and one of
@@ -530,7 +532,7 @@ A right answer first repeats the word alone, then comes the fun: `KidsBurst`, a 
 drawn by `scripts/kids-sounds.ts`: never a cartoon's.
 Two voices: Eve says the English the child copies, slowed down (`scripts/kids-audio.ts`); the monster says everything else in
 the child's own language, praise included (`lib/kids-lines.ts`, recorded by `scripts/kids-lines.py`), always the same few
-lines. For 4–6 it says what to do before every new question. Its language is the parent's own until the parent picks one.
+lines. At the first level it says what to do before every new question. Its language is the parent's own until the parent picks one.
 The lessons are one list, `lib/kids-content.ts`. After adding to it, record the new clips with
 `scripts/kids-audio.ts` and listen to them; a test fails while a clip or a picture is missing. Recorded something anew under
 the same name? Raise `KIDS_SOUND_VERSION`, or the saved copy plays once more.

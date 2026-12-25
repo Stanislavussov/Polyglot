@@ -2,6 +2,7 @@ import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { haptic } from "./haptics";
 import { KIDS_GOODNIGHT, KIDS_SOUNDS } from "./kids-content";
 import {
+  grown,
   type KidsLevel,
   type KidsStep,
   kidsSteps,
@@ -19,8 +20,8 @@ import { createKidsVoice, type KidsVoice } from "./kids-voice";
 import { practiceStep } from "./practice-log";
 
 /**
- * The silences of a lesson, in milliseconds. A child of four needs several times longer than an adult to hear, look and
- * decide; to a grown-up beside them it should feel a little too slow.
+ * The silences of a lesson, in milliseconds. A small child needs several times longer than an adult to hear, look and
+ * decide; to a grown-up beside them the first level should feel a little too slow.
  */
 interface Pace {
   /** New pictures are looked at before anybody speaks. */
@@ -37,8 +38,9 @@ interface Pace {
   remind: number;
 }
 const PACE: Record<KidsLevel, Pace> = {
-  little: { look: 900, breath: 800, echo: 2000, rest: 1500, cards: 1800, remind: 10_000 },
-  reader: { look: 400, breath: 500, echo: 1200, rest: 800, cards: 1200, remind: 8000 },
+  pictures: { look: 900, breath: 800, echo: 2000, rest: 1500, cards: 1800, remind: 10_000 },
+  words: { look: 600, breath: 600, echo: 1600, rest: 1100, cards: 1500, remind: 9000 },
+  spelling: { look: 400, breath: 500, echo: 1200, rest: 800, cards: 1200, remind: 8000 },
 };
 const REMINDERS = 3;
 /** Wrong taps, reminders or pairs that did not match after which the right picture starts to bounce: nobody can get stuck. */
@@ -53,7 +55,6 @@ const LESSONS_A_DAY = 3;
  * of the question and asks again, so every question ends with the right answer given by the child.
  */
 export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMusic = createKidsMusic()) {
-  let level: KidsLevel = "little";
   let home: KidsVoiceLang = "en";
   const line = (name: KidsLine): string => lineClip(home, name);
   /** Kinds of step whose rule was told on this visit. */
@@ -61,6 +62,8 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
   const phase = ref<"idle" | "loading" | "failed" | "lesson" | "won">("idle");
   const progress = shallowRef<KidsProgress>(loadKids());
   const done = computed(() => progress.value.done);
+  /** Before any reading: more time, and the rule before every question. */
+  const beginner = (): boolean => progress.value.level === "pictures";
   /** Enough for today: the monster sleeps beside the sticker. */
   const sleepy = ref(false);
   let isNew = false;
@@ -156,13 +159,14 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
   /** Written down at every step and every miss: a browser closed in the middle of a lesson says nothing first. */
   function save(over: Partial<KidsProgress> = {}): void {
     progress.value = { ...progress.value, ...over };
-    saveKids(progress.value, level);
+    saveKids(progress.value);
   }
   function saveLesson(): void {
     save({ unfinished: { day: today(), isNew, steps: steps.value, index: index.value, played: [...played] } });
   }
 
-  const pause = (part: keyof Pace) => new Promise<void>((resolve) => setTimeout(resolve, PACE[level][part]));
+  const pause = (part: keyof Pace) =>
+    new Promise<void>((resolve) => setTimeout(resolve, PACE[progress.value.level][part]));
 
   /** The word first and alone, so it is heard clearly; the fun starts after it. */
   async function rejoice(said: readonly string[]): Promise<void> {
@@ -177,7 +181,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     played.set(id, clean && (played.get(id) ?? true));
   }
 
-  /** Never silent, a written word included: a child of seven reads their own language, not yet English. */
+  /** Never silent, a written word included: who reads their own language does not read English yet. */
   function question(): string[] {
     const now = step.value;
     if (!now) return [];
@@ -200,17 +204,17 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
       reminders += 1;
       troubles.value += 1;
       void ask();
-    }, PACE[level].remind);
+    }, PACE[progress.value.level].remind);
   }
 
   /**
-   * What to do now, or nothing. A little child hears it before every new question, since a task given once is forgotten
-   * by the next; a reader the first time a kind of step comes. Both hear it again when stuck.
+   * What to do now, or nothing. Among the pictures it is told before every new question, since a small child forgets a
+   * task by the next one; later only the first time a kind of step comes. It comes again when somebody is stuck.
    */
   function rule(now: KidsStep, fresh: boolean): KidsLine | null {
     const known = explained.has(now.type);
     explained.add(now.type);
-    const told = !known || now.type === "pairs" || troubles.value === HINT_AFTER || (fresh && level === "little");
+    const told = !known || now.type === "pairs" || troubles.value === HINT_AFTER || (fresh && beginner());
     if (!told) return null;
     if (now.type !== "find") return now.type;
     // `find` speaks of a picture: not where the answers are written words.
@@ -218,8 +222,8 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
   }
 
   /**
-   * `fresh`: for the first time. Then a new word is said twice with the child's turn between, and to a little child so
-   * is a word to find; taps count from the first hearing, or a quick finger would guess before there is a question.
+   * `fresh`: for the first time. Then a new word is said twice with the child's turn between, and at the first
+   * level so is a word to find; taps count from the first hearing, or a quick finger would guess before there is a question.
    */
   async function ask(fresh = false): Promise<void> {
     clearTimeout(reminder);
@@ -237,7 +241,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     await say(question());
     if (scene !== mine) return;
     if (fresh && now?.type !== "meet") busy.value = false;
-    if (fresh && (now?.type === "meet" || (now?.type === "find" && level === "little"))) {
+    if (fresh && (now?.type === "meet" || (now?.type === "find" && beginner()))) {
       asking.value = false;
       await pause("echo");
       if (scene !== mine) return;
@@ -274,9 +278,9 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     misfit.value = null;
     mood.value = "open";
     saveLesson();
-    // A reader may answer a written word at once, but nobody turns a new card before it was heard.
+    // Past the first level a word may be answered at once, but nobody turns a new card before it was heard.
     const now = step.value?.type;
-    busy.value = now === "meet" || (level === "little" && (now === "find" || now === "build"));
+    busy.value = now === "meet" || (beginner() && (now === "find" || now === "build"));
     await pause("look");
     if (scene === mine) await ask(true);
   }
@@ -296,6 +300,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
       // Once a lesson: three right taps in a row are one thing learned, not three.
       knowledge: remember(knowledge, played, day),
       unfinished: null,
+      ...grown(progress.value, [...played.values()].filter((clean) => !clean).length),
     });
     played.clear();
     sleepy.value = finished >= LESSONS_A_DAY;
@@ -481,7 +486,7 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     const { knowledge } = progress.value;
     const lesson = lessonOf(progress.value, knowledge, day);
     isNew = lesson.kind !== "review";
-    return { steps: kidsSteps(lesson, knowledge, day, Math.random, level), index: 0, resumed: false };
+    return { steps: kidsSteps(lesson, knowledge, day, Math.random, progress.value.level), index: 0, resumed: false };
   }
 
   /** Call inside a tap: the first sound needs one. */
@@ -529,14 +534,6 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     phase.value = "idle";
   }
 
-  /** Before a lesson, never during one. */
-  function choose(next: KidsLevel): void {
-    if (phase.value !== "idle" && phase.value !== "failed") return;
-    level = next;
-    progress.value = loadKids(level);
-    phase.value = "idle";
-  }
-
   /** The language the monster explains in. Before a lesson, never during one. */
   function speak(lang: KidsVoiceLang): void {
     if (lang === home || (phase.value !== "idle" && phase.value !== "failed")) return;
@@ -557,7 +554,6 @@ export function useKidsGame(voice: KidsVoice = createKidsVoice(), music: KidsMus
     asking,
     cardHint,
     cheers,
-    choose,
     matched,
     misfit,
     placed,

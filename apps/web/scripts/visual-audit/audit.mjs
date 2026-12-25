@@ -357,22 +357,20 @@ async function kidsWalk(page, shot) {
   const problems = new Set();
   const seen = new Set();
   // Words with a game of pairs, letters with the widest card, the longest sentence, one with three pictures under it.
-  // Then the reader's: letters and long words to read, a review, seven words to put in order.
+  // Then in writing: letters and long words to read, a review, seven words to put in order.
   // The review is the second lesson of a day with much to repeat; the last one is the third, after which the monster sleeps.
   const known = Object.fromEntries(["watermelon", "strawberry", "helicopter", "butterfly", "cat", "monkey"].map((id) => [id, { good: 1, due: 0 }]));
   const day = await page.evaluate(() => Math.floor((Date.now() / 60000 - new Date().getTimezoneOffset()) / 1440));
   const walks = [
-    ...[0, 2, 4, 12].map((next) => ["4–6", "polyglot.kids", next, 0]),
-    ...[0, 4].map((next) => ["7–9", "polyglot.kids.reader", next, 0]),
-    ["7–9", "polyglot.kids.reader", 5, 1],
-    ["4–6", "polyglot.kids", 1, 2],
+    ...[0, 2, 4, 12].map((next) => ["pictures", next, 0]),
+    ["words", 4, 0],
+    ...[0, 4].map((next) => ["spelling", next, 0]),
+    ["spelling", 5, 1],
+    ["pictures", 1, 2],
   ];
-  for (const [age, key, next, today] of walks) {
-    const knowledge = age === "7–9" ? known : {};
-    await page.evaluate(([a, k, saved]) => {
-      localStorage.setItem("polyglot.kids.age", a);
-      localStorage.setItem(k, saved);
-    }, [age, key, JSON.stringify({ done: next, next, today, lastDay: today ? day : null, knowledge, unfinished: null })]);
+  for (const [level, next, today] of walks) {
+    const knowledge = level === "pictures" ? {} : known;
+    await page.evaluate((saved) => localStorage.setItem("polyglot.kids", saved), JSON.stringify({ done: next, next, today, lastDay: today ? day : null, knowledge, unfinished: null, level, pull: 0 }));
     await page.reload();
     await page.locator("section .btn-primary").click();
     await page.locator("dialog :is(.tile, .piece, .sentence)").first().waitFor();

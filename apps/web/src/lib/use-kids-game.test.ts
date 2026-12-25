@@ -4,8 +4,8 @@
  * 1. The lesson starts only with its recordings loaded; without them it says so instead of playing in silence.
  * 2. A new card is heard twice, with time to say it along between, and can be turned only then; tapping its picture says
  *    the word again.
- * 2a. Nothing hurries a little child: pictures are looked at before anybody speaks, a tap counts once the word was heard, a
- *    word to find is said twice, and the next question waits until the joy is over. A reader goes faster.
+ * 2a. Nothing hurries a beginner: pictures are looked at before anybody speaks, a tap counts once the word was heard, a
+ *    word to find is said twice, and the next question waits until the joy is over. Later levels go faster.
  * 3. A wrong tap costs nothing: what was tapped is named and taken out of the question, then it is asked again.
  * 4. When one picture is left it is pointed out, so every question ends with the right answer; a child who does nothing
  *    is asked again and helped too. A missed thing comes back later in the same lesson.
@@ -17,9 +17,10 @@
  * 6b. After the third lesson of a day the monster falls asleep; one more is possible, and the next day it is awake.
  * 7. Pairs: two alike stay open, two different ones turn back, and after two misses the right card is pointed out.
  * 8. Every question is heard, a written word too: nobody is asked to read what they were never told. Letters are put in order, a wrong one
- *    costs nothing and after two misses the next one is pointed out. Each level keeps its own way.
- * 8a. The monster explains and praises in the child's own language, always apart from the English. A little child hears
- *    what to do before every new question, a reader once a visit; both again when stuck. The parent's pick wins over the
+ *    costs nothing and after two misses the next one is pointed out. Nobody is asked their age:
+ *    lessons without a miss lead from pictures to written words and then to spelling, on the same way.
+ * 8a. The monster explains and praises in the child's own language, always apart from the English. A beginner hears
+ *    what to do before every new question, later once a visit; both again when stuck. The parent's pick wins over the
  *    parent's own language, that over the site's, and the device's comes last.
  * 8b. Music plays behind a lesson if the parent wants it, a new tune each time, quieter while somebody speaks. It stops when
  *    nobody answers and when the monster sleeps.
@@ -36,6 +37,7 @@ vi.mock("./haptics", () => ({ haptic: () => undefined }));
 const { useKidsGame } = await import("./use-kids-game");
 const { loadKids, loadKidsVoiceLang, saveKids, saveKidsVoiceLang } = await import("./kids-store");
 const { KIDS_PRAISE } = await import("./kids-lines");
+const { KIDS_LEVELS } = await import("./kids-lesson");
 const { setMusic } = await import("./kids-music");
 
 const CLIP_MS = 500;
@@ -110,6 +112,8 @@ const place = (over: Partial<KidsProgress> = {}): KidsProgress => ({
   today: 0,
   knowledge: {},
   unfinished: null,
+  level: "pictures",
+  pull: 0,
   ...over,
 });
 async function started(done = 0) {
@@ -253,7 +257,7 @@ describe("useKidsGame", () => {
     const day = dayOf(new Date());
     const good = { good: 1, due: day + 1 };
     const knowledge = { cat: good, dog: good, fish: good };
-    expect(loadKids()).toEqual({ done: 1, next: 1, lastDay: day, today: 1, knowledge, unfinished: null });
+    expect(loadKids()).toEqual(place({ done: 1, next: 1, lastDay: day, today: 1, knowledge, pull: 1 }));
     void game.start();
     await settle();
     expect(game.steps.value).toContainEqual({ type: "meet", item: "apple" });
@@ -344,8 +348,8 @@ describe("useKidsGame", () => {
   });
 
   it("says a written word aloud as it asks for it", async () => {
+    saveKids(place({ level: "spelling" }));
     const { game } = visit();
-    game.choose("reader");
     void game.start();
     await settle();
     await toQuestion(game);
@@ -355,10 +359,10 @@ describe("useKidsGame", () => {
     expect(said.at(-1)).toBe(now.item);
   });
 
-  it("asks nothing in silence, at any age", async () => {
-    for (const level of ["little", "reader"] as const) {
+  it("asks nothing in silence, at any level", async () => {
+    for (const level of KIDS_LEVELS) {
+      saveKids(place({ level }));
       const { game } = visit();
-      game.choose(level);
       void game.start();
       let at = -1;
       while (game.phase.value !== "won") {
@@ -410,8 +414,8 @@ describe("useKidsGame", () => {
   });
 
   it("puts letters in order, points at the next one after two misses and says the word", async () => {
+    saveKids(place({ level: "spelling" }));
     const { game } = visit();
-    game.choose("reader");
     void game.start();
     await settle();
     while (game.step.value?.type !== "arrange") {
@@ -437,14 +441,13 @@ describe("useKidsGame", () => {
     await settle();
     expect(game.index.value).toBe(at + 1);
     game.leave();
-    expect(loadKids("reader").unfinished?.played).toContainEqual([clip, false]);
-    expect(loadKids("little").unfinished).toBeNull();
+    expect(loadKids().unfinished?.played).toContainEqual([clip, false]);
   });
 
-  it("gives a little child time, and a reader less of it", async () => {
-    const wait = async (level: "little" | "reader") => {
+  it("gives a beginner time, and less of it later", async () => {
+    const wait = async (level: "pictures" | "spelling") => {
+      saveKids(place({ level }));
       const { game } = visit();
-      game.choose(level);
       said = [];
       const from = Date.now();
       void game.start();
@@ -455,7 +458,7 @@ describe("useKidsGame", () => {
       game.leave();
       return Date.now() - from;
     };
-    expect(await wait("little")).toBeGreaterThan((await wait("reader")) + 1000);
+    expect(await wait("pictures")).toBeGreaterThan((await wait("spelling")) + 1000);
   });
 
   it("takes no guess before the word was heard, and says it twice", async () => {
@@ -474,7 +477,7 @@ describe("useKidsGame", () => {
     expect(game.cheers.value).toBe(1);
   });
 
-  it("tells a little child what to do every time and praises, in the child's own language", async () => {
+  it("tells a beginner what to do every time and praises, in the child's own language", async () => {
     const { game } = visit();
     game.speak("ru");
     void game.start();
@@ -489,9 +492,9 @@ describe("useKidsGame", () => {
     expect(count(...KIDS_PRAISE)).toBe(game.cheers.value);
   });
 
-  it("explains each kind of step to a reader once, in the child's own language", async () => {
+  it("explains each kind of step once to one who reads, in the child's own language", async () => {
+    saveKids(place({ level: "spelling" }));
     const { game } = visit();
-    game.choose("reader");
     game.speak("ru");
     void game.start();
     await settle();
@@ -500,6 +503,19 @@ describe("useKidsGame", () => {
     await settle();
     expect(game.step.value?.type).toBe("find");
     expect(said.filter((clip) => /(meet|find|show)$/.test(clip))).toEqual(["ru/meet", "ru/find"]);
+  });
+
+  it("goes from pictures to written words after three lessons without a miss, on the same way", async () => {
+    const { game } = await started();
+    for (let lesson = 0; lesson < 3; lesson += 1) {
+      expect(loadKids().level).toBe("pictures");
+      expect(game.steps.value.some((step) => step.type === "find" && step.cue)).toBe(false);
+      await finish(game);
+      void game.start();
+      await settle();
+    }
+    expect(loadKids()).toMatchObject({ level: "words", done: 3 });
+    expect(game.steps.value.some((step) => step.type === "find" && step.cue)).toBe(true);
   });
 
   it("speaks as the parent picked, else the parent's language, the site's, the device's", () => {

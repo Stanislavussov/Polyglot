@@ -1,5 +1,5 @@
 import { KIDS_LESSONS, kidsClips } from "./kids-content";
-import { type KidsLevel, type KidsPlace, type KidsStep, lessonClips } from "./kids-lesson";
+import { KIDS_LEVELS, type KidsGrowth, type KidsPlace, type KidsStep, lessonClips } from "./kids-lesson";
 import { KIDS_VOICE_LANGS, type KidsVoiceLang } from "./kids-lines";
 import type { KidsKnowledge } from "./kids-memory";
 
@@ -15,25 +15,31 @@ export interface KidsUnfinished {
 }
 
 /** A child's way through the lessons. Kept on this device only: the server just counts lessons, with no account and no words. */
-export interface KidsProgress extends KidsPlace {
+export interface KidsProgress extends KidsPlace, KidsGrowth {
   /** Lessons finished, reviews too; each one gave a sticker. */
   done: number;
   knowledge: KidsKnowledge;
   unfinished: KidsUnfinished | null;
 }
 
-/** What the parent picks. From ten on the ordinary modes fit better, so no level belongs to it. */
-export const KIDS_AGES = ["4–6", "7–9", "10+"] as const;
-export type KidsAge = (typeof KIDS_AGES)[number];
-const AGE_KEY = "polyglot.kids.age";
-
 const VOICE_KEY = "polyglot.kids.voice";
 const recorded = (code: string | null | undefined): KidsVoiceLang | undefined =>
   KIDS_VOICE_LANGS.find((lang) => lang === code?.toLowerCase().split("-")[0]);
 
-/** Each level is a way of its own: a child who starts to read begins again, now with the words written. */
-const KEYS: Record<KidsLevel, string> = { little: "polyglot.kids", reader: "polyglot.kids.reader" };
-const NOTHING: KidsProgress = { done: 0, next: 0, lastDay: null, today: 0, knowledge: {}, unfinished: null };
+const KEY = "polyglot.kids";
+/** Until 2026-12-25 the parent picked an age, and those from 7 to 9 went a way of their own, which spelled from the start. */
+const OLD_READER_KEY = "polyglot.kids.reader";
+const OLD_AGE_KEY = "polyglot.kids.age";
+const NOTHING: KidsProgress = {
+  done: 0,
+  next: 0,
+  lastDay: null,
+  today: 0,
+  knowledge: {},
+  unfinished: null,
+  level: "pictures",
+  pull: 0,
+};
 
 /** Until 2026-12-24 every fifth lesson of the course was a review, and things came back after lessons, not days. */
 function fromLessons(saved: Partial<KidsProgress>): Partial<KidsProgress> {
@@ -56,40 +62,36 @@ function playable({ steps, index }: KidsUnfinished): boolean {
   }
 }
 
-export function loadKids(level: KidsLevel = "little"): KidsProgress {
+type Saved = Partial<KidsProgress> | null;
+const read = (key: string): Saved => JSON.parse(localStorage.getItem(key) ?? "null") as Saved;
+
+/** The way being gone now. Of the two there used to be, the one last played, or the only one begun. */
+function current(): Saved {
+  const saved = read(KEY);
+  if (KIDS_LEVELS.some((level) => level === saved?.level)) return saved;
+  const reader = read(OLD_READER_KEY);
+  const reads = reader?.knowledge && (localStorage.getItem(OLD_AGE_KEY) === "7–9" || !saved?.knowledge);
+  return reads ? { ...reader, level: "spelling" } : saved && { ...saved, level: "pictures" };
+}
+
+export function loadKids(): KidsProgress {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEYS[level]) ?? "null") as Partial<KidsProgress> | null;
+    const saved = current();
     // Lessons done without a memory of them would leave a review with nothing to ask.
     if (!saved?.knowledge) return NOTHING;
-    const progress = { ...NOTHING, ...(saved.next === undefined ? fromLessons(saved) : saved) };
+    const { level = "pictures" } = saved;
+    const progress = { ...NOTHING, ...(saved.next === undefined ? fromLessons(saved) : saved), level };
     return progress.unfinished && !playable(progress.unfinished) ? { ...progress, unfinished: null } : progress;
   } catch {
     return NOTHING;
   }
 }
 
-export function saveKids(progress: KidsProgress, level: KidsLevel = "little"): void {
+export function saveKids(progress: KidsProgress): void {
   try {
-    localStorage.setItem(KEYS[level], JSON.stringify(progress));
+    localStorage.setItem(KEY, JSON.stringify(progress));
   } catch {
     // A full or blocked storage only means the next visit starts from the first lesson.
-  }
-}
-
-export function loadKidsAge(): KidsAge | null {
-  try {
-    const saved = localStorage.getItem(AGE_KEY);
-    return KIDS_AGES.find((age) => age === saved) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveKidsAge(age: KidsAge): void {
-  try {
-    localStorage.setItem(AGE_KEY, age);
-  } catch {
-    // Asked again on the next visit.
   }
 }
 
