@@ -1,5 +1,5 @@
-import { TRIAL_PROVIDER } from "@polyglot/core";
-import { and, desc, eq, gte, lte } from "drizzle-orm";
+import { TRIAL_PROVIDER, UNBILLED_PROVIDERS } from "@polyglot/core";
+import { and, desc, eq, gte, inArray, lte } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import type { Subscription, SubscriptionStatus } from "../schema.js";
 import { subscriptions } from "../schema.js";
@@ -58,6 +58,16 @@ export const subscriptionRepository = {
       .orderBy(desc(subscriptions.id))
       .limit(1);
     return rows[0] ?? null;
+  },
+
+  async findUnbilledEnd(userId: number): Promise<Date | null> {
+    const [row] = await getDb()
+      .select({ end: subscriptions.currentPeriodEnd })
+      .from(subscriptions)
+      .where(and(eq(subscriptions.userId, userId), inArray(subscriptions.provider, [...UNBILLED_PROVIDERS])))
+      .orderBy(desc(subscriptions.currentPeriodEnd))
+      .limit(1);
+    return row?.end ?? null;
   },
 
   /** Trial rows ending inside the window — the lifecycle sweep set (any status). */

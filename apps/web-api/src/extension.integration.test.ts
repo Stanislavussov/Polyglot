@@ -261,11 +261,11 @@ describe("browser extension", () => {
     });
     const { cookie, userId } = await learner(web);
     const auth = await connect(web, cookie);
-    const grant = await promoRepository.grantByHand(
+    const grant = (await promoRepository.grantByHand(
       userId,
-      { features: ["extension"], limits: { extension: { count: 3, window: "day" } }, days: null },
+      { features: ["extension"], limits: { extension: { count: 3, window: "day" } }, plan: null, days: null },
       new Date(),
-    );
+    ))!;
 
     const lookup = () => post(web, "lookup", { text: freshWord(), pageLang: "cs" }, auth);
     const origin = () => post(web, "detail", { text: freshWord(), sourceLang: "cs", section: "etymology" }, auth);

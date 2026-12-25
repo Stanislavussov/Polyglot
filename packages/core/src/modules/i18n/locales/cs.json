@@ -1658,6 +1658,7 @@
   "web.promo.openForever": "Otevřeno pro vás bez omezení: {features}",
   "web.promo.alreadyUsed": "Tento promo kód jste už použili.",
   "web.promo.included": "Všechno, co tento kód otevírá, už máte: {features}. Kód zůstal nevyužitý.",
+  "web.promo.hasPlan": "{plan} už máte, takže kód zůstal nevyužitý. Můžete ho otevřít, až {plan} skončí.",
   "web.promo.unknown": "Takový promo kód neexistuje. Zkontrolujte překlepy.",
   "web.promo.expired": "Tento promo kód už neplatí.",
   "web.promo.usedUp": "Tento promo kód je už vyčerpaný.",

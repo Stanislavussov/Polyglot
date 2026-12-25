@@ -50,7 +50,7 @@ export interface QuotaPorts {
     TranslationRequestRepository,
     "getUserCreditsInWindow" | "logTranslationRequest" | "countRequestsInWindow"
   >;
-  subscriptions?: Pick<SubscriptionRepository, "findTrialByUser">;
+  subscriptions?: Pick<SubscriptionRepository, "findUnbilledEnd">;
 }
 
 /** The container slice a channel holds; both the bot and the web app meter through this one assembly. */
@@ -164,8 +164,8 @@ export async function checkTranslationQuota(ports: QuotaPorts, user: QuotaSubjec
   });
 
   if (entitlements.translationsPerMonth !== null) {
-    const trial = await ports.subscriptions?.findTrialByUser(user.id);
-    const windowStart = resolveMeteredWindowStart(getMonthlyWindowStart(), trial?.currentPeriodEnd);
+    const unmeteredUntil = await ports.subscriptions?.findUnbilledEnd(user.id);
+    const windowStart = resolveMeteredWindowStart(getMonthlyWindowStart(), unmeteredUntil);
     const usedCredits = await ports.translationRequests.getUserCreditsInWindow(user.id, windowStart);
     if (usedCredits + creditCost > entitlements.translationsPerMonth) {
       return { ok: false, reason: "plan", resetAt: getMonthlyWindowReset() };

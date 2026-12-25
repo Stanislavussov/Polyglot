@@ -208,7 +208,7 @@ describe("buildQuotaPorts", () => {
       settings,
       translationRequests: translationRequestRepository,
     });
-    const subscriptionRepository = { findTrialByUser: vi.fn() };
+    const subscriptionRepository = { findUnbilledEnd: vi.fn() };
     expect(buildQuotaPorts({ settings, translationRequestRepository, subscriptionRepository }).subscriptions).toBe(
       subscriptionRepository,
     );

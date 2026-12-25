@@ -18,6 +18,7 @@ export function promoRoutes(app: FastifyInstance, services: WebServices): void {
   const deps = {
     promo: services.promoRepository,
     featureAccess: services.featureAccess ?? defaultFeatureAccess,
+    settings: services.settings,
     ...(services.subscriptionRepository && { subscriptions: services.subscriptionRepository }),
   };
 

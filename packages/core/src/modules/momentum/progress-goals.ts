@@ -3,7 +3,7 @@
  * months and the reward every N counted months. Pure — the live view, the month
  * close and the backfill all call these, so one month is judged one way everywhere.
  */
-import { REWARD_PROVIDER, TRIAL_PROVIDER } from "../subscriptions/trial.js";
+import { GIFT_PROVIDER, REWARD_PROVIDER, TRIAL_PROVIDER } from "../subscriptions/trial.js";
 import { localDayKey, localMidnight } from "./momentum.math.js";
 import { DEFAULT_MOTIVATION_CONFIG, type MotivationConfig } from "./momentum.types.js";
 
@@ -154,7 +154,8 @@ type DayCategory = "paid" | "reward" | "trial";
 const CATEGORY_RANK: Record<DayCategory, number> = { paid: 3, reward: 2, trial: 1 };
 
 function categoryOf(provider: string): DayCategory {
-  if (provider === TRIAL_PROVIDER) return "trial";
+  // The goal ladder rewards paying learners: days of a given plan earn no more than the free week does.
+  if (provider === TRIAL_PROVIDER || provider === GIFT_PROVIDER) return "trial";
   if (provider === REWARD_PROVIDER) return "reward";
   return "paid";
 }
@@ -279,7 +280,7 @@ export type GrantAction = "create" | "extend" | "replace_trial" | "defer";
  */
 export function grantAction(active: { provider: string } | null): GrantAction {
   if (!active) return "create";
-  if (active.provider === "mock" || active.provider === REWARD_PROVIDER) return "extend";
+  if (["mock", REWARD_PROVIDER, GIFT_PROVIDER].includes(active.provider)) return "extend";
   if (active.provider === TRIAL_PROVIDER) return "replace_trial";
   return "defer";
 }

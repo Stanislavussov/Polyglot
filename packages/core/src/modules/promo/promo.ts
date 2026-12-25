@@ -5,9 +5,17 @@
  * itself. Its ending is deliberately quiet: one message a few days before, only to someone who
  * used what was opened, and nothing after. Nothing here renders text or touches a channel.
  */
-import type { FeatureGrant, PromoCode, PromoRefusal } from "../../ports/promo.repository.js";
+import {
+  type FeatureGrant,
+  GIFT_PLANS,
+  type GiftPlan,
+  type PromoCode,
+  type PromoRefusal,
+} from "../../ports/promo.repository.js";
+import type { Subscription } from "../../ports/subscription.repository.js";
+import type { SubscriptionPlan } from "../../ports/user.repository.js";
 import { FEATURE_KEYS, type FeatureKey } from "../entitlements/entitlements.js";
-import { addDays } from "../subscriptions/trial.js";
+import { addDays, isTrial, UNBILLED_PROVIDERS } from "../subscriptions/trial.js";
 
 /** What a code can open: the extension alone, and the plan features that still have a button, as screens list them. */
 export const GRANTABLE_FEATURES = [
@@ -47,6 +55,27 @@ export function refusePromoCode(code: PromoCode | null, now: Date): PromoRefusal
 
 export function grantExpiry(days: number | null, now: Date): Date | null {
   return days === null ? null : addDays(now, days);
+}
+
+const planRank = (plan: string): number => (GIFT_PLANS as readonly string[]).indexOf(plan);
+
+/**
+ * From when the days of a given plan count, or null when the person must keep what they have: a paid
+ * subscription, a plan set by hand without an end, or a better gift. Days of the same plan that are still
+ * running, and of the free first week, are added rather than lost; a better plan starts at once.
+ */
+export function planGiftStart(
+  current: { plan: SubscriptionPlan; active: Pick<Subscription, "plan" | "provider" | "currentPeriodEnd"> | null },
+  gift: GiftPlan,
+  now: Date,
+): Date | null {
+  const { plan, active } = current;
+  if (!active) return plan === "free" ? now : null;
+  if (!UNBILLED_PROVIDERS.includes(active.provider)) return null;
+  // Over, but the nightly sweep has not closed it yet.
+  if (active.currentPeriodEnd.getTime() <= now.getTime()) return now;
+  if (isTrial(active) || active.plan === gift) return active.currentPeriodEnd;
+  return planRank(active.plan) < planRank(gift) ? now : null;
 }
 
 /**

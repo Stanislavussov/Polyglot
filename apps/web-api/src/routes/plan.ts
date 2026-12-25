@@ -75,12 +75,14 @@ export function planRoutes(
         /** null = nothing will be charged, so there is nothing to switch. */
         renews: services.hostedCheckout?.renewalOf(active) ?? null,
       },
-      /** Opened for this person on top of the plan; the plan's own features are listed with the plans. */
-      personal: grants.map(({ features, limits, expiresAt }) => ({
-        features,
-        limits,
-        expiresAt: expiresAt?.toISOString() ?? null,
-      })),
+      /** Opened for this person on top of the plan. A given plan is `current` itself, with its end. */
+      personal: grants
+        .filter(({ plan }) => plan === null)
+        .map(({ features, limits, expiresAt }) => ({
+          features,
+          limits,
+          expiresAt: expiresAt?.toISOString() ?? null,
+        })),
       plans,
       checkout: Boolean(services.hostedCheckout),
       upgradeUrl: `https://t.me/${config.botUsername}?start=plan`,

@@ -61,7 +61,8 @@
             >
               {{ t(info.current.renews ? "web.plan.renewalTurnOff" : "web.plan.renewalTurnOn") }}
             </button>
-            <button v-else-if="plan.current" type="button" class="btn-secondary w-full" disabled>
+            <!-- A given plan is on sale to whoever holds it: the paid month starts where the gift ends. -->
+            <button v-else-if="plan.current && (info.current.trial || !plan.buyable)" type="button" class="btn-secondary w-full" disabled>
               {{ t("web.plan.currentButton") }}
             </button>
             <button

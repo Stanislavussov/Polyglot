@@ -8,6 +8,7 @@ const promoRepo = vi.hoisted(() => ({
   listOpenGrants: vi.fn(),
   grantByHand: vi.fn(),
   endGrant: vi.fn(),
+  prolongGrant: vi.fn(),
 }));
 const userRepo = vi.hoisted(() => ({ findById: vi.fn() }));
 
@@ -77,7 +78,7 @@ describe("promo codes in the admin panel", () => {
     const app = await buildApp();
     const payload = { features: ["mentor"], days: null };
     expect((await app.inject({ method: "POST", url: "/users/7/grants", payload })).statusCode).toBe(201);
-    expect(promoRepo.grantByHand).toHaveBeenCalledWith(7, { ...payload, limits: {} }, expect.any(Date));
+    expect(promoRepo.grantByHand).toHaveBeenCalledWith(7, { ...payload, plan: null, limits: {} }, expect.any(Date));
 
     promoRepo.endGrant.mockResolvedValue(true);
     expect((await app.inject({ method: "DELETE", url: "/users/7/grants/3" })).statusCode).toBe(204);
@@ -96,7 +97,11 @@ describe("promo codes in the admin panel", () => {
     expect((await give(gift)).statusCode).toBe(400);
     expect((await give({ ...gift, limits: limits(0) })).statusCode).toBe(400);
     expect((await give({ ...gift, limits: limits(100) })).statusCode).toBe(201);
-    expect(promoRepo.grantByHand).toHaveBeenCalledWith(7, { ...gift, limits: limits(100) }, expect.any(Date));
+    expect(promoRepo.grantByHand).toHaveBeenCalledWith(
+      7,
+      { ...gift, plan: null, limits: limits(100) },
+      expect.any(Date),
+    );
 
     const code = (extra: object) =>
       app.inject({ method: "POST", url: "/promo-codes", payload: { ...SPRING, features: ["extension"], ...extra } });
@@ -105,10 +110,39 @@ describe("promo codes in the admin panel", () => {
     expect(promoRepo.createCode).toHaveBeenCalledWith(expect.objectContaining({ limits: limits(50) }));
   });
 
+  it("gives a whole plan only with days and without single features, and says when the person keeps theirs", async () => {
+    const app = await buildApp();
+    const plan = { plan: "pro", features: [], days: 60 };
+    const give = (patch: object) =>
+      app.inject({ method: "POST", url: "/users/7/grants", payload: { ...plan, ...patch } });
+    const code = (patch: object) =>
+      app.inject({ method: "POST", url: "/promo-codes", payload: { ...SPRING, ...plan, ...patch } });
+    for (const wrong of [{ days: null }, { features: ["mentor"] }, { plan: "free" }]) {
+      expect((await give(wrong)).statusCode).toBe(400);
+      expect((await code(wrong)).statusCode).toBe(400);
+    }
+    expect((await code({})).statusCode).toBe(201);
+    expect((await give({})).statusCode).toBe(201);
+    promoRepo.grantByHand.mockResolvedValue(null);
+    expect((await give({})).statusCode).toBe(409);
+  });
+
+  it("adds days to an open grant", async () => {
+    const app = await buildApp();
+    const add = (days: number) => app.inject({ method: "PUT", url: "/users/7/grants/3", payload: { days } });
+    promoRepo.prolongGrant.mockResolvedValue({ id: 3 });
+    expect((await add(30)).statusCode).toBe(200);
+    expect(promoRepo.prolongGrant).toHaveBeenCalledWith(7, 3, 30, expect.any(Date));
+    expect((await add(0)).statusCode).toBe(400);
+    promoRepo.prolongGrant.mockResolvedValue(null);
+    expect((await add(30)).statusCode).toBe(404);
+  });
+
   it.each([
     ["POST", "/promo-codes", SPRING],
     ["PUT", "/promo-codes/SPRING/active", { isActive: false }],
     ["POST", "/users/7/grants", { features: ["mentor"], days: 60 }],
+    ["PUT", "/users/7/grants/3", { days: 30 }],
     ["DELETE", "/users/7/grants/3", undefined],
   ] as const)("keeps %s %s to a superadmin", async (method, url, payload) => {
     const app = await buildApp("editor");

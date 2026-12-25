@@ -1658,6 +1658,7 @@
   "web.promo.openForever": "Otwarte dla Ciebie bezterminowo: {features}",
   "web.promo.alreadyUsed": "Ten kod promocyjny jest już przez Ciebie wykorzystany.",
   "web.promo.included": "Masz już wszystko, co otwiera ten kod: {features}. Kod pozostał niewykorzystany.",
+  "web.promo.hasPlan": "Masz już {plan}, więc kod pozostaje niewykorzystany. Możesz go otworzyć, gdy {plan} się skończy.",
   "web.promo.unknown": "Nie ma takiego kodu promocyjnego. Sprawdź, czy nie ma literówki.",
   "web.promo.expired": "Ten kod promocyjny już nie działa.",
   "web.promo.usedUp": "Ten kod promocyjny został już wyczerpany.",

@@ -10,6 +10,9 @@
  * 6. Close to the end: one message to someone who used it; silence for someone who did not; two more weeks,
  *    once, for someone who studies; a line on the site, until closed, for someone without Telegram messages.
  * 7. After the end the feature is closed again.
+ * 8. A code for a whole plan puts the person on it for its days: on both channels, added to the free week, never over
+ *    a paid plan. Its days can be added to or ended by hand; at the end the nightly sweep returns them to Free with
+ *    a fresh month of translations.
  */
 import {
   momentumRepository,
@@ -18,7 +21,7 @@ import {
   promoRepository,
   userRepository,
 } from "@polyglot/adapter-db";
-import type { PromoCode } from "@polyglot/core";
+import { createSubscriptionService, grantPaidPeriod, type PromoCode } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { runGrantEndingSweep } from "../../bot/src/subscriptions/grant-ending.wiring.js";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
@@ -35,6 +38,7 @@ async function arrangeCode(patch: Partial<PromoCode> = {}): Promise<string> {
     code,
     features: patch.features ?? ["etymology"],
     limits: patch.limits ?? null,
+    plan: patch.plan ?? null,
     days: patch.days === undefined ? 60 : patch.days,
     maxActivations: patch.maxActivations ?? null,
     validUntil: patch.validUntil ?? null,
@@ -64,11 +68,11 @@ const texts = (web: WebHarness) =>
 /** A grant given 57 days ago that ends in three. */
 async function arrangeEndingGrant(userId: number) {
   const now = new Date();
-  return promoRepository.grantByHand(
+  return (await promoRepository.grantByHand(
     userId,
-    { features: ["etymology"], limits: null, days: 60 },
+    { features: ["etymology"], limits: null, plan: null, days: 60 },
     new Date(now.getTime() - 57 * DAY),
-  );
+  ))!;
 }
 
 function sweep(web: WebHarness) {
@@ -94,7 +98,7 @@ describe("promo codes", () => {
     const code = await arrangeCode();
 
     const checked = await web.call(cookie, "POST", "/api/promo/check", { code: ` ${code.toLowerCase()} ` });
-    expect(checked).toEqual({ status: 200, body: { status: "open", features: ["etymology"], days: 60 } });
+    expect(checked).toEqual({ status: 200, body: { status: "open", plan: null, features: ["etymology"], days: 60 } });
     expect(await features(web, userId)).not.toContain("etymology");
 
     const first = (await activate(web, cookie, code)).body as { status: string; expiresAt: string };
@@ -134,7 +138,11 @@ describe("promo codes", () => {
 
     const pro = await learner(web, "pro");
     const code = await arrangeCode();
-    expect((await activate(web, pro.cookie, code)).body).toEqual({ status: "included", features: ["etymology"] });
+    expect((await activate(web, pro.cookie, code)).body).toEqual({
+      status: "included",
+      plan: null,
+      features: ["etymology"],
+    });
     expect((await promoRepository.findCode(code))?.activations).toBe(0);
   });
 
@@ -244,6 +252,146 @@ describe("access that is running out", () => {
     expect((await web.call(cookie, "GET", "/api/plan")).body).toMatchObject({
       personal: [{ features: ["etymology"], expiresAt: grant.expiresAt!.toISOString() }],
     });
+  });
+});
+
+describe("a whole plan for some days", () => {
+  const plan = async (userId: number) => (await userRepository.findById(userId))?.subscriptionPlan;
+  const renewals = (web: WebHarness, now: Date) =>
+    createSubscriptionService({
+      payment: { createCheckout: vi.fn(), verifyRenewal: vi.fn(async () => ({ paid: true })) } as never,
+      subscriptions: web.bot.services.subscriptionRepository!,
+      users: userRepository,
+    }).processRenewals(now);
+
+  it("opens the plan on both channels, shows its end, and returns to Free without a charge", async () => {
+    const web = await createWebHarness();
+    const { userId, cookie, telegramId } = await learner(web);
+    const code = await arrangeCode({ plan: "pro", features: [], days: 60 });
+
+    expect((await web.call(cookie, "POST", "/api/promo/check", { code })).body).toMatchObject({
+      status: "open",
+      plan: "Pro",
+      features: expect.arrayContaining(["etymology", "voiceInput"]),
+      days: 60,
+    });
+    expect(await plan(userId)).toBe("free");
+
+    const first = (await activate(web, cookie, code)).body as { status: string; plan: string; expiresAt: string };
+    expect(first).toMatchObject({ status: "granted", plan: "Pro" });
+    expect(await plan(userId)).toBe("pro");
+    const page = (await web.call(cookie, "GET", "/api/plan")).body as {
+      personal: unknown[];
+      plans: { name: string; buyable: boolean }[];
+    };
+    expect(page).toMatchObject({ current: { name: "pro", periodEnd: first.expiresAt, trial: false }, personal: [] });
+    // The gift may be continued by paying; a cheaper plan would only take it away.
+    expect(page.plans.find(({ name }) => name === "pro")?.buyable).toBe(true);
+    expect(page.plans.find(({ name }) => name === "plus")?.buyable).toBe(false);
+    await web.bot.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: `/promo ${code}` }));
+    expect(texts(web).at(-1)).toContain("Pro");
+
+    await renewals(web, new Date(Date.parse(first.expiresAt) + 1000));
+    expect(await plan(userId)).toBe("free");
+    const end = await web.bot.services.subscriptionRepository!.findUnbilledEnd(userId);
+    expect(end?.toISOString()).toBe(first.expiresAt);
+  });
+
+  it("is added to the free first week, and to a gift of the same plan", async () => {
+    const web = await createWebHarness();
+    const { userId, cookie } = await learner(web, "pro");
+    const trialEnd = new Date(Date.now() + 5 * DAY);
+    await web.bot.services.subscriptionRepository!.create({
+      userId,
+      plan: "pro",
+      provider: "trial",
+      currentPeriodEnd: trialEnd,
+    });
+    const give = async () =>
+      (await activate(web, cookie, await arrangeCode({ plan: "plus", features: [], days: 30 }))).body;
+
+    expect(await give()).toMatchObject({ expiresAt: new Date(trialEnd.getTime() + 30 * DAY).toISOString() });
+    expect(await give()).toMatchObject({ expiresAt: new Date(trialEnd.getTime() + 60 * DAY).toISOString() });
+    expect(await plan(userId)).toBe("plus");
+    expect(await promoRepository.listOpenGrants(userId, new Date())).toHaveLength(1);
+  });
+
+  it("leaves a paid plan alone and the code unspent, in the bot too", async () => {
+    const web = await createWebHarness();
+    const { userId, cookie, telegramId } = await learner(web, "plus");
+    const paidUntil = new Date(Date.now() + 20 * DAY);
+    await web.bot.services.subscriptionRepository!.create({
+      userId,
+      plan: "plus",
+      provider: "comgate",
+      currentPeriodEnd: paidUntil,
+    });
+    const code = await arrangeCode({ plan: "pro", features: [], days: 60 });
+
+    expect((await activate(web, cookie, code)).body).toEqual({ status: "has_plan", plan: "Plus" });
+    await web.bot.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: `/promo ${code}` }));
+    expect(texts(web).at(-1)).toContain("Plus");
+    expect((await promoRepository.findCode(code))?.activations).toBe(0);
+    expect(await plan(userId)).toBe("plus");
+    expect((await web.bot.services.subscriptionRepository!.findActiveByUser(userId))?.currentPeriodEnd).toEqual(
+      paidUntil,
+    );
+  });
+
+  it("opens one period when two gifts land at once", async () => {
+    const web = await createWebHarness();
+    const { userId, cookie } = await learner(web);
+    const codes = await Promise.all([1, 2].map(() => arrangeCode({ plan: "pro", features: [], days: 30 })));
+
+    await Promise.all(codes.map((code) => activate(web, cookie, code)));
+
+    const [open, ...rest] = await promoRepository.listOpenGrants(userId, new Date());
+    expect(rest).toEqual([]);
+    expect(Math.round((open!.expiresAt!.getTime() - Date.now()) / DAY)).toBe(60);
+  });
+
+  it("is prolonged and ended by hand", async () => {
+    const web = await createWebHarness();
+    const { userId } = await learner(web);
+    const now = new Date();
+    const terms = { plan: "pro" as const, features: [], limits: null, days: 60 };
+    const grant = (await promoRepository.grantByHand(userId, terms, now))!;
+    const active = () => web.bot.services.subscriptionRepository!.findActiveByUser(userId);
+
+    const longer = await promoRepository.prolongGrant(userId, grant.id, 30, now);
+    expect(longer?.expiresAt).toEqual(new Date(now.getTime() + 90 * DAY));
+    expect((await active())?.currentPeriodEnd).toEqual(longer?.expiresAt);
+
+    expect(await promoRepository.endGrant(userId, grant.id, now)).toBe(true);
+    expect(await active()).toBeNull();
+    expect(await plan(userId)).toBe("free");
+    expect(await promoRepository.endGrant(userId, grant.id, now)).toBe(false);
+  });
+
+  it("is mentioned by the plan's name before it ends, unless the plan was bought", async () => {
+    const web = await createWebHarness();
+    const [user, buyer] = [await learner(web), await learner(web)];
+    const terms = { plan: "pro" as const, features: [], limits: null, days: 60 };
+    const given = new Date(Date.now() - 57 * DAY);
+    for (const { userId } of [user, buyer]) {
+      await promoRepository.grantByHand(userId, terms, given);
+      await useEtymology(userId);
+    }
+    const giftEnd = new Date(given.getTime() + 60 * DAY);
+    const bought = await grantPaidPeriod(
+      { subscriptions: web.bot.services.subscriptionRepository!, users: userRepository },
+      { userId: buyer.userId, plan: "pro", provider: "comgate", externalId: null },
+      new Date(),
+    );
+    expect(bought.currentPeriodEnd.getTime()).toBeGreaterThan(giftEnd.getTime() + 27 * DAY);
+    const { run, to } = sweep(web);
+
+    await run();
+    await run();
+
+    expect(to(user.telegramId)).toHaveLength(1);
+    expect(to(user.telegramId)[0]).toMatch(/Open until[\s\S]*Pro/);
+    expect(to(buyer.telegramId)).toEqual([]);
   });
 });
 

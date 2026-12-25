@@ -111,9 +111,11 @@ export interface ExtensionHistoryPage {
 
 /** What a promo code would do, or did, for this learner. */
 export type PromoAnswer =
-  | { status: "open"; features: string[]; days: number | null }
-  | { status: "granted" | "already"; features: string[]; expiresAt: string | null }
-  | { status: "included"; features: string[] }
+  /** `plan`: the label of a whole plan the code gives; `features` is then what the plan includes. */
+  | { status: "open"; plan: string | null; features: string[]; days: number | null }
+  | { status: "granted" | "already"; plan: string | null; features: string[]; expiresAt: string | null }
+  | { status: "included"; plan: string | null; features: string[] }
+  | { status: "has_plan"; plan: string }
   | { status: "unknown" | "expired" | "used_up" };
 
 export interface Language {

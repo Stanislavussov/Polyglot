@@ -25,10 +25,12 @@ function outcomeText(outcome: PromoOutcome, lang: SupportedLang, timeZone: strin
     case "used_up":
       return t("web.promo.usedUp", lang);
     case "included":
-      return t("web.promo.included", lang, { features: featureNames(outcome.features, lang) });
+      return t("web.promo.included", lang, { features: outcome.plan ?? featureNames(outcome.features, lang) });
+    case "has_plan":
+      return t("web.promo.hasPlan", lang, { plan: outcome.plan });
   }
   const { status, expiresAt } = outcome;
-  const features = featureNames(outcome.features, lang);
+  const features = outcome.plan ?? featureNames(outcome.features, lang);
   const open = expiresAt
     ? t("web.promo.openUntil", lang, { date: formatLongDate(expiresAt, lang, timeZone), features })
     : t("web.promo.openForever", lang, { features });
@@ -46,6 +48,7 @@ export async function activatePromoInChat(ctx: BotContext, code: string): Promis
     {
       promo: promoRepository,
       featureAccess: featureAccess ?? defaultFeatureAccess,
+      settings: ctx.services.settings,
       ...(subscriptionRepository && { subscriptions: subscriptionRepository }),
     },
     ctx.user,

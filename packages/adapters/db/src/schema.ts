@@ -1539,6 +1539,8 @@ export const promoCodes = pgTable("promo_codes", {
   features: jsonb("features").$type<string[]>().notNull(),
   /** How much of a feature it gives, by feature key; NULL = nothing here has a number of its own. */
   limits: jsonb("limits").$type<Record<string, { count: number; window: "day" }>>(),
+  /** A whole plan instead of features (then `features` is empty and `days` is set). */
+  plan: varchar("plan", { length: 50 }).$type<"plus" | "pro">(),
   /** Days of access from each person's own activation; NULL = forever. */
   days: integer("days"),
   /** NULL = any number of accounts. */
@@ -1561,6 +1563,10 @@ export const featureGrants = pgTable(
     features: jsonb("features").$type<string[]>().notNull(),
     /** Copied with them, see `promo_codes.limits`. */
     limits: jsonb("limits").$type<Record<string, { count: number; window: "day" }>>(),
+    /** A whole plan instead of features. */
+    plan: varchar("plan", { length: 50 }).$type<"plus" | "pro">(),
+    /** The ledger period a given plan runs on. */
+    subscriptionId: integer("subscription_id").references(() => subscriptions.id, { onDelete: "set null" }),
     /** NULL = opened by hand in the admin panel. */
     promoCode: varchar("promo_code", { length: 32 }).references(() => promoCodes.code),
     grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
@@ -1578,6 +1584,7 @@ export const featureGrants = pgTable(
     // One account uses a code once. NULLs are distinct, so grants by hand are not limited.
     uniqueIndex("feature_grants_user_code_idx").on(t.userId, t.promoCode),
     index("feature_grants_promo_code_idx").on(t.promoCode),
+    index("feature_grants_subscription_idx").on(t.subscriptionId),
     index("feature_grants_expires_at_idx").on(t.expiresAt),
   ],
 );

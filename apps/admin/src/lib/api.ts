@@ -1,4 +1,4 @@
-import type { AudienceGroup, FeatureGrantInput, PromoCodeInput } from "@polyglot/admin-contracts";
+import type { AudienceGroup, FeatureGrantInput, GiftPlan, PromoCodeInput } from "@polyglot/admin-contracts";
 
 const BASE_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:3001";
 
@@ -749,6 +749,8 @@ export interface PromoCode {
   code: string;
   features: string[];
   limits: GrantLimits | null;
+  /** A whole plan instead of features. */
+  plan: GiftPlan | null;
   days: number | null;
   maxActivations: number | null;
   activations: number;
@@ -772,6 +774,7 @@ export interface FeatureGrant {
   id: number;
   features: string[];
   limits: GrantLimits | null;
+  plan: GiftPlan | null;
   promoCode: string | null;
   expiresAt: string | null;
 }
@@ -779,6 +782,8 @@ export interface FeatureGrant {
 export const featureGrants = {
   list: (userId: number) => get<FeatureGrant[]>(`/api/users/${userId}/grants`),
   create: (userId: number, input: FeatureGrantInput) => post<FeatureGrant>(`/api/users/${userId}/grants`, input),
+  prolong: (userId: number, grantId: number, days: number) =>
+    put<FeatureGrant>(`/api/users/${userId}/grants/${grantId}`, { days }),
   end: (userId: number, grantId: number) => del<void>(`/api/users/${userId}/grants/${grantId}`),
 };
 

@@ -1658,6 +1658,7 @@
   "web.promo.openForever": "Ouvert pour vous sans date de fin : {features}",
   "web.promo.alreadyUsed": "Vous avez déjà utilisé ce code promo.",
   "web.promo.included": "Vous avez déjà tout ce que ce code ouvre : {features}. Le code reste inutilisé.",
+  "web.promo.hasPlan": "Vous avez déjà {plan}, le code reste donc inutilisé. Vous pourrez l'ouvrir quand {plan} prendra fin.",
   "web.promo.unknown": "Ce code promo n’existe pas. Vérifiez qu’il n’y a pas de faute de frappe.",
   "web.promo.expired": "Ce code promo n’est plus valable.",
   "web.promo.usedUp": "Ce code promo est épuisé.",

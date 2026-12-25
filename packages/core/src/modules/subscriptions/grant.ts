@@ -1,6 +1,6 @@
 import type { Subscription, SubscriptionRepository } from "../../ports/subscription.repository.js";
 import type { SubscriptionPlan } from "../../ports/user.repository.js";
-import { REWARD_PROVIDER } from "./trial.js";
+import { GIFT_PROVIDER, REWARD_PROVIDER } from "./trial.js";
 
 /** Just the user-mutation the subscription lifecycle needs (kept narrow on purpose). */
 export interface SubscriptionUserUpdater {
@@ -36,8 +36,10 @@ export async function grantPaidPeriod(deps: GrantDeps, period: PaidPeriod, now: 
     await deps.subscriptions.updateStatus(existing.id, "canceled");
   }
   // A reward is days already earned: the bought month starts where they end, or buying would forfeit them.
-  const periodStart =
-    existing?.provider === REWARD_PROVIDER && existing.currentPeriodEnd > now ? existing.currentPeriodEnd : now;
+  // A given plan likewise, when the same plan is bought; a dearer one starts at once.
+  const keepsDays =
+    existing?.provider === REWARD_PROVIDER || (existing?.provider === GIFT_PROVIDER && existing.plan === period.plan);
+  const periodStart = existing && keepsDays && existing.currentPeriodEnd > now ? existing.currentPeriodEnd : now;
   await deps.users.updateSubscriptionPlan(period.userId, period.plan);
   return deps.subscriptions.create({ ...period, currentPeriodEnd: addOneMonth(periodStart) });
 }
