@@ -40,7 +40,7 @@ const props = defineProps<{ cover: TeamCover }>();
 
 /** `far`, `mid` and `near` are one silhouette colour, lighter with distance as in haze. The middle is kept for the monsters. */
 type Paint =
-  | "far" | "mid" | "near" | "water" | "snow" | "pale" | "red" | "glow" | "lamp" | "beam" | "smoke" | "lava" | "spark"
+  | "far" | "mid" | "near" | "water" | "snow" | "pale" | "red" | "glow" | "lamp" | "smoke" | "lava" | "spark"
   | "wave" | "moonground" | "crater" | "earth" | "land" | "planet" | "ring" | "aurora-a" | "aurora-b" | "cloud" | "speck" | "thread";
 type Layer = readonly [Paint, string];
 
@@ -77,12 +77,12 @@ const SCENES: Record<Place, readonly Layer[]> = {
     ["wave", "M20 98h40M84 106h30M180 96h34M230 108h42M120 114h26"],
     ["pale", "M112 86V54q16 12 18 30zM108 86V62q-10 10-12 22z"],
     ["near", "M92 88h44l-8 8h-28z"],
-    ["beam", "M330 36L150 14v40z"],
-    ["near", "M282 120q8-28 34-34h36q26 8 48 26v8z"],
-    ["pale", "M318 88l5-44h16l5 44z"],
-    ["red", "M321.5 58h19l1.2 10h-21.400zM319 78h24l1.2 10H318zM322 32l9-9 9 9z"],
-    ["near", "M320 42h22v3h-22z"],
-    ["lamp", "M325 32h12v10h-12z"],
+    ["far", "M250 90q40-34 90-26t60-14v42H250z"],
+    ["red", "M272 94V62l13-14 13 14v32zM350 94V54l14-15 14 15v40z"],
+    ["pale", "M298 94V56l14-15 14 15v38zM378 94V62l13-14 9 9.700v36.300z"],
+    ["mid", "M326 94V64l12-13 12 13v30z"],
+    ["lamp", windows([[277, 66], [289, 66], [277, 79], [303, 60], [317, 60], [317, 74], [331, 68], [341, 80], [355, 58], [369, 58], [355, 72], [369, 72], [383, 66], [393, 79]])],
+    ["near", "M256 120V94h144v26zM262 94v-5h5v5zM310 54l2-5 2 5zM362 52l2-5 2 5z"],
   ],
   volcano: [
     ["smoke", "M262 0q18 20 34 24h20q8-14 38-24z"],
@@ -205,8 +205,6 @@ const inSpace = computed(() => today.value.place === "moon" || today.value.place
 .day .lamp { fill: var(--low); }
 .lava { fill: color-mix(in srgb, var(--color-monster-yellow) 60%, var(--color-monster-ginger)); }
 .smoke { fill: var(--shade); opacity: 0.35; }
-.beam { fill: var(--color-monster-gold); opacity: 0; }
-.dusk .beam, .night .beam { opacity: 0.22; }
 .cloud { fill: color-mix(in srgb, var(--low) 45%, var(--color-monster-eye)); opacity: 0.85; }
 .wave, .spark, .thread, .speck, .meteor { fill: none; stroke-linecap: round; }
 .wave { stroke: var(--color-monster-eye); stroke-width: 1.4; opacity: 0.4; }
