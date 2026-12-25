@@ -574,6 +574,7 @@
   "web.firstSteps.title": "Primeros pasos",
   "web.firstSteps.left": "Por hacer: {count}",
   "web.firstSteps.setup": "Configurar idiomas y nivel",
+  "web.firstSteps.plan": "Empezar el plan del día",
   "web.firstSteps.reminders": "Elegir la hora de los recordatorios y la zona horaria",
   "web.firstSteps.pick": "Elegir un grupo de palabras ya preparado",
   "web.firstSteps.monster": "Crear tu monstruo",

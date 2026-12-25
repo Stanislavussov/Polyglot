@@ -574,6 +574,7 @@
   "web.firstSteps.title": "Первые шаги",
   "web.firstSteps.left": "Осталось сделать: {count}",
   "web.firstSteps.setup": "Настроить языки и уровень",
+  "web.firstSteps.plan": "Начать план дня",
   "web.firstSteps.reminders": "Выбрать время уведомлений и часовой пояс",
   "web.firstSteps.pick": "Взять готовый набор слов",
   "web.firstSteps.monster": "Создать своего монстра",

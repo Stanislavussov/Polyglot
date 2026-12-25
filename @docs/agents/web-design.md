@@ -35,7 +35,8 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
    detail folds under a `CardFold` (the Path). The Path and Progress are one page (`PathView`): the plan (`PathPlan`)
-   only for whom `path` is open, what was done (`DoneSoFar`: three figures, achievements) for everyone. No monster beside page titles.
+   only for whom `path` is open, what was done (`DoneSoFar`: three figures, achievements) for everyone. A page opened from the day's plan has `PathBar` above its title, the one
+   link to the next stage (`lib/path-stage.ts`). No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
    a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
    to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
@@ -574,7 +575,7 @@ A new provider gets the same `.provider-btn`, never a coloured button of its own
 A banner as wide as the page, on the soft primary fill, with a count badge of the steps still to do (owner, 2026-12-25:
 more visible than one quiet button). It opens the list in a sheet; the list never stands on the page itself.
 The steps are the level test and what we do not know yet, not a tour (owner, 2026-12-25): the skipped setup, the test,
-the reminders with the time zone (`NotificationSheet`, the same `NotificationForm` as in Settings), a set of words, the monster.
+the plan of the day (ticked by the first stage opened from it; both only for whom `path` is open), the reminders with the time zone (`NotificationSheet`, the same `NotificationForm` as in Settings), a set of words, the monster.
 
 The monster and the reminders open over the page the learner is on, in a sheet; the other steps lead to their own page.
 `MonsterEditor` is the one editor for that sheet and for the monster's own page. Saving closes the sheet and marks the step done.

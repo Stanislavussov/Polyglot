@@ -55,6 +55,7 @@ export const PAGES = {
   review: "/review/",
   progress: "/progress/",
   path: "/path/",
+  pathStage: "/review/?path=en.review",
   settings: "/settings/",
   plan: "/plan/",
   // Where the browser extension sends someone: the plans open by themselves at the line it names.
@@ -658,6 +659,29 @@ async function pathWalk(page, shot) {
   return states;
 }
 
+/** From one stage of the Path to the next by the bar alone, then back to the Path; Back returns to the stage before. */
+async function pathStageWalk(page, shot) {
+  const states = {};
+  const bar = page.locator("main nav a[href*='path']");
+  await bar.click();
+  await page.waitForURL("**/learn/expressions/?path=en.practice");
+  if (!(await page.evaluate(() => document.activeElement?.tagName === "MAIN"))) throw new Error("focus stayed on the stage left behind");
+  const practiced = page.locator("main nav button");
+  await practiced.waitFor();
+  await page.waitForTimeout(400);
+  states.practice = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  await shot("practice");
+  await page.goBack();
+  await page.waitForURL("**/review/?path=en.review");
+  await bar.waitFor();
+  await page.goForward();
+  await practiced.click();
+  await page.waitForURL("**/path/");
+  await page.locator("#path-today").waitFor();
+  if (await page.locator("main nav").count()) throw new Error("the bar followed to the Path itself");
+  return states;
+}
+
 /** The list with all topics open; and the way back from a topic. */
 async function rulesWalk(page, shot) {
   await page.locator("details summary").click();
@@ -874,7 +898,7 @@ async function asNewcomer(context) {
   await context.route(ME, async (route) => {
     const response = await route.fetch();
     const me = await response.json();
-    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone: false, picked: false, levelTested: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
+    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone: false, picked: false, levelTested: false, planBegun: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
   });
   await context.route("**/api/profile", (route) => route.fulfill({ json: route.request().postDataJSON() }));
   // The reminders were never set up.
@@ -922,7 +946,7 @@ async function stepsWalk(page, shot) {
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "detached" });
   await steps.click();
-  await sheet.locator("li").nth(2).locator("button").click();
+  await sheet.locator("li").nth(3).locator("button").click();
   await sheet.locator("[role=switch]").waitFor();
   await check("reminders");
   await page.keyboard.press("Escape");
@@ -1439,6 +1463,7 @@ async function audit() {
           articles: articleWalk,
           pick: pickWalk,
           path: pathWalk,
+          pathStage: pathStageWalk,
           rules: rulesWalk,
           rulesLesson: lessonWalk,
           steps: stepsWalk,

@@ -18,13 +18,28 @@ export function patchedPlan(plan: PathPlan, patch: PathPatch): PathPlan {
   };
 }
 
+// One queue for every place that shows the plan: the page opened next must not read it before the last save has landed.
+let saving: Promise<unknown> = Promise.resolve();
+
+/** The first stage opened from the plan ticks the newcomer's step; an empty patch is enough for the server to know it. */
+export function planBegun(lang: string): void {
+  if (me.value?.firstSteps?.planBegun !== false) return;
+  markStep("planBegun");
+  // Lost on the way, the step only stays in the list: the next stage opened says it again.
+  void api.savePath({ lang }).catch(() => undefined);
+}
+
 export function usePath() {
   const languages = ref<PathLanguage[] | null>(null);
   const failed = ref(false);
-  let saving: Promise<unknown> = Promise.resolve();
   let waiting = 0;
 
   async function load(): Promise<void> {
+    await saving;
+    await read();
+  }
+
+  async function read(): Promise<void> {
     failed.value = false;
     try {
       languages.value = (await api.path()).languages;
@@ -47,7 +62,8 @@ export function usePath() {
         // An answer to an earlier tap must not undo the one after it.
         if (waiting === 1) languages.value = answer.languages;
       } catch {
-        await load();
+        // Not `load`, which waits for this very save.
+        await read();
         failed.value = true;
       } finally {
         waiting--;

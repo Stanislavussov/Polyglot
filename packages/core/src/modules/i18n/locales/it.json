@@ -574,6 +574,7 @@
   "web.firstSteps.title": "Primi passi",
   "web.firstSteps.left": "Ancora da fare: {count}",
   "web.firstSteps.setup": "Impostare lingue e livello",
+  "web.firstSteps.plan": "Iniziare il piano del giorno",
   "web.firstSteps.reminders": "Scegliere l’orario dei promemoria e il fuso orario",
   "web.firstSteps.pick": "Prendere una lista di parole già pronta",
   "web.firstSteps.monster": "Creare il tuo mostro",

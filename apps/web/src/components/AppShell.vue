@@ -143,6 +143,7 @@
         </Transition>
         <!-- One invitation at a time: the first steps come first. -->
         <LevelOffer v-if="!stepsLeft.length && page === 'translate' && levelOffered" class="mb-6" @open="navigate('path')" @hide="hideLevelOffer" />
+        <PathBar v-if="pathStage" class="mb-6" :stage="pathStage" @go="follow" />
         <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
         <component :is="content" v-else :key="address" />
       </div>
@@ -205,6 +206,7 @@ import { toast } from "../lib/toast";
 import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
+import { pathStageIn } from "../lib/path-stage";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
 import { askForSignInSheet, endSecondWayOffer, secondWayOffer } from "../lib/second-way";
 import { topStripNews } from "../lib/top-strip";
@@ -234,6 +236,7 @@ import MonsterSheet from "./MonsterSheet.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
 import { featureAccess, planRowIn, plansFor, showPlansFor } from "../lib/paid-features";
+import PathBar from "./PathBar.vue";
 import PathView from "./PathView.vue";
 import PlanView from "./PlanView.vue";
 import PromoView from "./PromoView.vue";
@@ -397,6 +400,9 @@ const closedPage = computed(() => {
   const id = page.value;
   return me.value && isGroupedFeatureId(id) && featureAccess(id) !== "ok" ? id : null;
 });
+// Which stage of the Path this page was opened for: it stands in the address, so a reload and Back keep it.
+// Until the account has arrived too: a bar that came later would push the page down.
+const pathStage = computed(() => (!me.value || featureAccess("path") === "ok" ? pathStageIn(new URL(address.value, window.location.origin).search) : null));
 const onboarding = computed(() => page.value === "welcome");
 
 function show(target: PageName): void {
@@ -415,6 +421,15 @@ function navigate(target: PageName): void {
   }
   window.history.pushState({ page: target }, "", PAGE_PATH[target]);
   show(target);
+}
+
+/** To an address with more in it than the page: the next stage of the Path. */
+function follow(href: string): void {
+  window.history.pushState(null, "", href);
+  onPopState();
+  window.scrollTo({ top: 0 });
+  // What was pressed is gone or says something else now.
+  document.querySelector("main")?.focus({ preventScroll: true });
 }
 
 function onPopState(): void {
@@ -529,7 +544,7 @@ const stepsLeft = computed(() => {
   return here ? openSteps.value : [];
 });
 
-const STEP_PAGE = { pick: "pick", level: "path" } as const;
+const STEP_PAGE = { pick: "pick", level: "path", plan: "path" } as const;
 const monsterOpen = ref(false);
 const remindersOpen = ref(false);
 

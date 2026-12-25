@@ -46,6 +46,7 @@ import BottomSheet from "./BottomSheet.vue";
 const LABEL: Record<FirstStepId, string> = {
   setup: "web.firstSteps.setup",
   level: "web.path.level.title",
+  plan: "web.firstSteps.plan",
   reminders: "web.firstSteps.reminders",
   pick: "web.firstSteps.pick",
   monster: "web.firstSteps.monster",
