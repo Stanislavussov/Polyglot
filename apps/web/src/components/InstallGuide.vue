@@ -29,7 +29,7 @@
           <Download class="size-5" aria-hidden="true" />{{ t("web.pwa.installButton") }}
         </button>
         <button v-else-if="index < steps.length - 1" type="button" class="btn-primary" @click="go(index + 1)">{{ t("web.welcome.next") }}</button>
-        <button v-else type="button" class="btn-primary" @click="closeInstallGuide('done')">{{ t("web.install.done") }}</button>
+        <button v-else type="button" class="btn-primary" @click="closeInstallGuide('done')">{{ t("web.common.done") }}</button>
       </div>
     </template>
   </BottomSheet>

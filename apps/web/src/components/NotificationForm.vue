@@ -4,7 +4,7 @@
     <p class="text-sm text-ink-muted">{{ t("web.notif.hint") }}</p>
 
     <label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
-      <input type="checkbox" role="switch" class="switch" :checked="notif.enabled" :disabled="saving" @change="save({ enabled: !notif.enabled })" />
+      <input type="checkbox" role="switch" class="switch" :checked="notif.enabled" @change="save({ enabled: !notif.enabled })" />
       {{ t("web.notif.enabled") }}
     </label>
 
@@ -17,7 +17,7 @@
             :key="channel"
             type="button"
             :aria-pressed="notif.channel === channel"
-            :disabled="saving || (channel === 'web' && !appCanNotify)"
+            :disabled="subscribing || (channel === 'web' && !appCanNotify)"
             class="filter-chip !px-3"
             @click="chooseChannel(channel)"
           >
@@ -37,7 +37,7 @@
             <button
               type="button"
               class="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-soft px-4 text-sm font-semibold tabular-nums text-primary-soft-fg disabled:opacity-50"
-              :disabled="saving || !canToggle(slot)"
+              :disabled="!canToggle(slot)"
               :aria-label="t('web.notif.removeTime', { time: slot })"
               @click="toggleTime(slot)"
             >
@@ -51,7 +51,6 @@
             :model-value="undefined"
             :options="freeSlots"
             :placeholder="t('web.notif.addTime')"
-            :disabled="saving"
             @update:model-value="toggleTime"
           />
         </div>
@@ -59,48 +58,60 @@
 
       <div>
         <label class="mb-1 block text-sm font-medium" for="notif-type">{{ t("web.notif.type") }}</label>
-        <AppSelect id="notif-type" :model-value="notif.type" :options="typeOptions" :disabled="saving" @update:model-value="(value) => save({ type: value as NotificationType })" />
+        <AppSelect id="notif-type" :model-value="notif.type" :options="typeOptions" @update:model-value="(value) => save({ type: value as NotificationType })" />
       </div>
 
       <div v-if="sendsDeck">
         <label class="mb-1 block text-sm font-medium" for="notif-batch">{{ t("web.notif.batch") }}</label>
-        <AppSelect id="notif-batch" :model-value="String(notif.batchSize)" :options="batchOptions" :disabled="saving" @update:model-value="(value) => save({ batchSize: Number(value) })" />
+        <AppSelect id="notif-batch" :model-value="String(notif.batchSize)" :options="batchOptions" @update:model-value="(value) => save({ batchSize: Number(value) })" />
       </div>
 
       <div>
         <label class="mb-1 block text-sm font-medium" for="notif-tz">{{ t("web.notif.timezone") }}</label>
-        <AppSelect id="notif-tz" :model-value="notif.timezone" :options="timezoneOptions" :disabled="saving" @update:model-value="(value) => save({ timezone: value })" />
+        <AppSelect id="notif-tz" :model-value="notif.timezone" :options="timezoneOptions" @update:model-value="(value) => save({ timezone: value })" />
         <!-- Reminders kept arriving at UTC hours for learners who never opened this list. -->
         <button
           v-if="deviceZone && notif.timezone !== deviceZone"
           type="button"
           class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
-          :disabled="saving"
           @click="save({ timezone: deviceZone })"
         >
           {{ t("web.notif.useMyZone", { zone: deviceZone }) }}
         </button>
       </div>
 
-      <form v-if="notif.type === 'contextual'" @submit.prevent="save({ context: context.trim() || null })">
+      <div v-if="notif.type === 'contextual'">
         <label class="mb-1 block text-sm font-medium" for="notif-context">{{ t("web.notif.context") }}</label>
-        <p class="mb-2 text-sm text-ink-muted">{{ t("web.notif.contextHint") }}</p>
-        <textarea id="notif-context" v-model="context" class="field min-h-24" maxlength="500" />
-        <button type="submit" class="btn-secondary mt-2" :disabled="saving">{{ t("web.common.save") }}</button>
-      </form>
+        <p id="notif-context-hint" class="mb-2 text-sm text-ink-muted">{{ t("web.notif.contextHint") }}</p>
+        <textarea
+          id="notif-context"
+          :value="typedTopic ?? notif.context ?? ''"
+          class="field min-h-24"
+          maxlength="500"
+          aria-describedby="notif-context-hint"
+          @input="typedTopic = ($event.target as HTMLTextAreaElement).value"
+          @change="saveTopic"
+        />
+      </div>
     </template>
 
-    <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(failed) }}</p>
     <p v-else-if="saved" role="status" class="text-sm text-primary-soft-fg">{{ t("web.common.saved") }}</p>
   </div>
 </template>
 
+<script lang="ts">
+/** The topic as typed, until the server has it: outside the component, so a failed save does not lose it with the sheet. */
+const typedTopic = ref<string | null>(null);
+</script>
+
 <script setup lang="ts">
 import { browserZone } from "../lib/browser-zone";
 import { X } from "lucide-vue-next";
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import { t } from "../lib/i18n";
-import { saveNotifications, settings } from "../lib/settings-store";
+import { reminders as notif, saveNotifications } from "../lib/settings-store";
+import { toastFailure } from "../lib/toast";
 import AppSelect from "./AppSelect.vue";
 import { dismissOffer, isStandalone, pushPermission, pushSupported, subscribeThisDevice } from "../lib/push";
 import type { NotificationChannel, NotificationPatch, NotificationType } from "../lib/types";
@@ -110,8 +121,6 @@ const SLOTS = Array.from({ length: 48 }, (_, slot) => {
   const minutes = slot * 30;
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 });
-
-const notif = computed(() => settings.value?.notifications ?? null);
 
 const CHANNELS: NotificationChannel[] = ["bot", "web"];
 // Only an app opened from the home screen can receive pushes on iOS, so a browser tab never offers it.
@@ -126,33 +135,24 @@ async function chooseChannel(channel: NotificationChannel): Promise<void> {
   }
   const key = notif.value?.pushPublicKey;
   if (!key) return;
-  saving.value = true;
-  failed.value = false;
+  subscribing.value = true;
+  failed.value = null;
   try {
     const subscribed = await subscribeThisDevice(key, false);
     permissionDenied.value = !subscribed;
     if (!subscribed) return;
   } catch {
-    failed.value = true;
+    failed.value = "web.common.error";
     return;
   } finally {
-    saving.value = false;
+    subscribing.value = false;
   }
   await save({ channel });
 }
-const context = ref(notif.value?.context ?? "");
-// The page may open on the cached copy; the server's answer then replaces an untouched topic box.
-let shownContext = context.value;
-watch(
-  () => notif.value?.context ?? "",
-  (fresh) => {
-    if (context.value === shownContext) context.value = fresh;
-    shownContext = fresh;
-  },
-);
-const saving = ref(false);
+
+const subscribing = ref(false);
 const saved = ref(false);
-const failed = ref(false);
+const failed = ref<"web.common.error" | "web.notif.notSaved" | null>(null);
 
 // Contextual and expressions reminders bring AI content, never a deck, so the deck size does nothing for them.
 const sendsDeck = computed(() => notif.value?.type !== "contextual" && notif.value?.type !== "expressions");
@@ -188,17 +188,33 @@ function toggleTime(slot: string): void {
   void save({ times: times.includes(slot) ? times.filter((time) => time !== slot) : [...times, slot] });
 }
 
+let closed = false;
+
+/** Shown as saved at once; a refusal after the sheet has closed is told over the page. */
 async function save(patch: NotificationPatch): Promise<void> {
-  saving.value = true;
-  saved.value = false;
-  failed.value = false;
+  saved.value = true;
+  failed.value = null;
   try {
     await saveNotifications(patch);
-    saved.value = true;
+    if (patch.context !== undefined && topicOf(typedTopic.value) === patch.context) typedTopic.value = null;
   } catch {
-    failed.value = true;
-  } finally {
-    saving.value = false;
+    saved.value = false;
+    failed.value = "web.notif.notSaved";
+    if (closed) toastFailure(t("web.notif.notSaved"));
   }
 }
+
+const topicOf = (text: string | null): string | null => text?.trim() || null;
+
+function saveTopic(): void {
+  if (typedTopic.value === null || !notif.value) return;
+  const context = topicOf(typedTopic.value);
+  if (context !== notif.value.context) void save({ context });
+}
+
+// Escape or a pull down closes the sheet with the cursor still in the box, and then no `change` comes.
+onBeforeUnmount(() => {
+  closed = true;
+  saveTopic();
+});
 </script>
