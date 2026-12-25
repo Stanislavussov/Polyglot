@@ -6,7 +6,7 @@ import type {
   RenewableSubscription,
   RenewalResult,
 } from "../../ports/payment.port.js";
-import type { PaymentRepository } from "../../ports/payment.repository.js";
+import type { Payment, PaymentRepository } from "../../ports/payment.repository.js";
 import type { Subscription } from "../../ports/subscription.repository.js";
 import type { SubscriptionPlan } from "../../ports/user.repository.js";
 import { addOneMonth, type GrantDeps, grantPaidPeriod } from "./grant.js";
@@ -41,6 +41,22 @@ function orderId(userId: number, now: Date): string {
   return `u${userId}-${now.getTime()}`;
 }
 
+/** Nights a refused card is tried before the plan ends; Comgate advises up to five attempts with a delay. */
+const RENEWAL_ATTEMPTS = 5;
+/** An attempt with no answer and no notification for this long never reached the bank. Shorter than the nightly gap. */
+const UNANSWERED_MS = 12 * 60 * 60 * 1000;
+const RENEWAL_ORDER = "renewal-";
+
+/**
+ * One name per attempt at one period. A renewal row carries it as its charge id until the provider answers, so the
+ * unique `(provider, charge_id)` stops two sweeps from charging the same month, and a notification finds the row.
+ */
+function renewalOrderId(sub: RenewableSubscription, attempt: number): string {
+  return `${RENEWAL_ORDER}${sub.id}-${Math.floor(sub.currentPeriodEnd.getTime() / 1000)}-${attempt}`;
+}
+
+const isUnanswered = (payment: Payment) => payment.chargeId.startsWith(RENEWAL_ORDER);
+
 /**
  * Selling through a redirect-and-notify card gateway, onto the shared ledger.
  * The provider adapter only talks HTTP; every money decision is made here.
@@ -55,9 +71,86 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
     return sub.renewalCanceledAt === null;
   }
 
+  /** A notification may come before the charge id is stored, or instead of the answer: our order id ties the two. */
+  async function adoptByOrder(chargeId: string, order: string): Promise<Payment | null> {
+    const asked = await deps.payments.findByCharge(provider.name, order);
+    if (!asked) return null;
+    // The notification is unsigned, so only the provider's own record may say which order the charge belongs to.
+    if ((await provider.fetchCharge(chargeId)).orderId !== order) return null;
+    await deps.payments.setChargeId(asked.id, chargeId);
+    return { ...asked, chargeId };
+  }
+
+  /** Whether the customer already runs a dearer paid plan, which this money must not replace. */
+  async function wouldDowngrade(payment: Payment): Promise<boolean> {
+    const running = await deps.subscriptions.findActiveByUser(payment.userId);
+    if (!running || running.provider !== provider.name || running.plan === payment.plan) return false;
+    const paid = await deps.payments.findLastPaidForSubscription(running.id);
+    return paid !== null && paid.amountMinor > payment.amountMinor;
+  }
+
+  /** Turns a claimed payment into the month it paid for. Runs under the plan lock, in the claim's transaction. */
+  async function openPaidMonth(payment: Payment): Promise<void> {
+    const renewed = payment.renewsFrom && payment.subscriptionId ? payment.subscriptionId : null;
+    const sub = renewed === null ? null : await deps.subscriptions.findById(renewed);
+    if (sub?.status === "active" && payment.renewsFrom) {
+      const end = addOneMonth(payment.renewsFrom);
+      if (sub.currentPeriodEnd < end) await deps.subscriptions.extend(sub.id, end);
+      return;
+    }
+    if (await wouldDowngrade(payment)) {
+      logEvent("payment.refund_due", { paymentId: payment.id, userId: payment.userId, plan: payment.plan }, "error");
+      return;
+    }
+    const opened = await grantPaidPeriod(
+      deps,
+      {
+        userId: payment.userId,
+        plan: payment.plan,
+        provider: provider.name,
+        // The card is saved by the first payment; a renewal's own id cannot be charged again.
+        externalId: sub ? sub.externalId : payment.chargeId,
+      },
+      now(),
+    );
+    if (sub?.renewalCanceledAt) await deps.subscriptions.setRenewalCanceledAt(opened.id, sub.renewalCanceledAt);
+    await deps.payments.attachSubscription(payment.id, opened.id);
+  }
+
+  /** Called for every notification and every return to the site; safe to repeat. */
+  async function settle(chargeId: string, order?: string): Promise<SettleOutcome> {
+    const payment =
+      (await deps.payments.findByCharge(provider.name, chargeId)) ??
+      (order ? await adoptByOrder(chargeId, order) : null);
+    if (!payment) return "unknown";
+    if (payment.status !== "pending") return payment.status === "paid" ? "already" : "failed";
+
+    const charge = await provider.fetchCharge(chargeId);
+    if (charge.status === "failed") {
+      await deps.payments.markFailed(payment.id);
+      return "failed";
+    }
+    if (charge.status === "pending") return "pending";
+    if (!charge.price || !samePrice(charge.price, payment)) {
+      // Money was taken, so "failed" would invite the customer to pay again: it waits for a person to look.
+      logEvent("payment.amount_mismatch", { paymentId: payment.id, provider: provider.name }, "error");
+      return "pending";
+    }
+
+    const claimed = await deps.subscriptions.withPlanLock(payment.userId, async () => {
+      if (!(await deps.payments.claimPaid(payment.id, now()))) return false;
+      await openPaidMonth(payment);
+      return true;
+    });
+    if (!claimed) return "already";
+    logEvent("payment.granted", { paymentId: payment.id, userId: payment.userId, plan: payment.plan });
+    return "granted";
+  }
+
   return {
     provider: provider.name,
     renewalOf,
+    settle,
 
     /** The customer's own switch; `false` when they have no renewal to switch. */
     async setRenewal(userId: number, on: boolean): Promise<boolean> {
@@ -94,65 +187,58 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
       return { ok: true, url: checkout.redirectUrl };
     },
 
-    /** Called for every notification and every return to the site; safe to repeat. */
-    async settle(chargeId: string): Promise<SettleOutcome> {
-      const payment = await deps.payments.findByCharge(provider.name, chargeId);
-      if (!payment) return "unknown";
-      if (payment.status !== "pending") return payment.status === "paid" ? "already" : "failed";
+    /**
+     * The renewal sweep's question for subscriptions this provider sold. The attempt is written down before the card
+     * is charged, so that whatever breaks afterwards, the next sweep asks about that charge instead of making another.
+     */
+    async verifyRenewal(sub: RenewableSubscription, at: Date): Promise<RenewalResult> {
+      const attempts = await deps.payments.findRenewals(sub.id, sub.currentPeriodEnd);
+      const paid: RenewalResult = { paid: true, periodEnd: addOneMonth(sub.currentPeriodEnd) };
+      const wait: RenewalResult = { paid: false, retry: true };
+      // An attempt nobody answered says nothing about the card, so an outage never counts against the customer.
+      const refusals = attempts.filter((row) => row.status === "failed" && !isUnanswered(row)).length;
+      const refused = (count: number): RenewalResult => (count < RENEWAL_ATTEMPTS ? wait : { paid: false });
+      const outcomeOf = async (chargeId: string): Promise<RenewalResult> => {
+        const outcome = await settle(chargeId);
+        if (outcome === "granted" || outcome === "already") return paid;
+        return outcome === "failed" ? refused(refusals + 1) : wait;
+      };
 
-      const charge = await provider.fetchCharge(chargeId);
-      if (charge.status === "pending") return "pending";
-      const ordered = { amountMinor: payment.amountMinor, currency: payment.currency };
-      if (charge.status === "failed" || (charge.price && !samePrice(charge.price, ordered))) {
-        if (charge.status === "paid") {
-          logEvent("payment.amount_mismatch", { paymentId: payment.id, provider: provider.name }, "error");
-        }
-        await deps.payments.markFailed(payment.id);
-        return "failed";
+      const last = attempts.at(-1);
+      if (last?.status === "paid") return paid;
+      if (last?.status === "pending") {
+        if (!isUnanswered(last)) return outcomeOf(last.chargeId);
+        if (at.getTime() - last.createdAt.getTime() < UNANSWERED_MS) return wait;
+        await deps.payments.markFailed(last.id);
       }
 
-      const claimed = await deps.payments.claimPaid(payment.id, now());
-      if (!claimed) return "already";
-      try {
-        const sub = await grantPaidPeriod(
-          deps,
-          { userId: payment.userId, plan: payment.plan, provider: provider.name, externalId: chargeId },
-          now(),
-        );
-        await deps.payments.attachSubscription(payment.id, sub.id);
-      } catch (error) {
-        // No cross-repository transaction here: undo the claim so the provider's
-        // next notification retries the grant instead of leaving it paid-but-empty.
-        await deps.payments.releaseClaim(payment.id);
-        throw error;
-      }
-      logEvent("payment.granted", { paymentId: payment.id, userId: payment.userId, plan: payment.plan });
-      return "granted";
-    },
-
-    /** The renewal sweep's question for subscriptions this provider sold. */
-    async verifyRenewal(sub: RenewableSubscription): Promise<RenewalResult> {
-      const last = await deps.payments.findLastPaidForSubscription(sub.id);
-      if (!last || !sub.externalId) return { paid: false };
-      const price = { amountMinor: last.amountMinor, currency: last.currency };
-      const charge = await provider.chargeRenewal(sub.externalId, {
-        orderId: orderId(last.userId, now()),
-        label: `Polyglot ${sub.plan}`,
-        price,
-      });
-      if (!charge) return { paid: false };
-      await deps.payments.create({
-        userId: last.userId,
+      const price = await deps.payments.findLastPaidForSubscription(sub.id);
+      if (!provider.renews || !price || !sub.externalId) return { paid: false };
+      const order = renewalOrderId(sub, attempts.length + 1);
+      const attempt = await deps.payments.create({
+        userId: price.userId,
         plan: sub.plan,
         provider: provider.name,
-        chargeId: charge.chargeId,
+        chargeId: order,
         amountMinor: price.amountMinor,
         currency: price.currency,
-        status: charge.status,
+        status: "pending",
         subscriptionId: sub.id,
+        renewsFrom: sub.currentPeriodEnd,
+        createdAt: at,
       });
-      if (charge.status !== "paid") return { paid: false };
-      return { paid: true, periodEnd: addOneMonth(sub.currentPeriodEnd) };
+      const charge = await provider.chargeRenewal(sub.externalId, {
+        orderId: order,
+        label: `Polyglot ${sub.plan}`,
+        price: { amountMinor: price.amountMinor, currency: price.currency },
+      });
+      if (!charge) {
+        await deps.payments.setChargeId(attempt.id, `declined-${order}`);
+        await deps.payments.markFailed(attempt.id);
+        return refused(refusals + 1);
+      }
+      await deps.payments.setChargeId(attempt.id, charge.chargeId);
+      return outcomeOf(charge.chargeId);
     },
   };
 }
@@ -169,6 +255,6 @@ export function routeRenewalsByProvider(
 ): PaymentPort {
   return {
     createCheckout: (userId, plan) => fallback.createCheckout(userId, plan),
-    verifyRenewal: (sub) => (routes[sub.provider] ?? fallback).verifyRenewal(sub),
+    verifyRenewal: (sub, now) => (routes[sub.provider] ?? fallback).verifyRenewal(sub, now),
   };
 }

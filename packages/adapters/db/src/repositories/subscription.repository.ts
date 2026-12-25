@@ -1,8 +1,8 @@
 import { TRIAL_PROVIDER, UNBILLED_PROVIDERS } from "@polyglot/core";
 import { and, desc, eq, gte, inArray, lte } from "drizzle-orm";
-import { getDb } from "../connection.js";
+import { getDb, inTransaction } from "../connection.js";
 import type { Subscription, SubscriptionStatus } from "../schema.js";
-import { subscriptions } from "../schema.js";
+import { subscriptions, users } from "../schema.js";
 
 export type { Subscription, SubscriptionStatus };
 
@@ -17,6 +17,19 @@ export interface CreateSubscriptionInput {
 }
 
 export const subscriptionRepository = {
+  async withPlanLock<T>(userId: number, change: () => Promise<T>): Promise<T> {
+    return inTransaction(async () => {
+      // The row a promo gift locks too. NO KEY: inserts that only reference the user are not held up.
+      await getDb().select({ id: users.id }).from(users).where(eq(users.id, userId)).for("no key update");
+      return change();
+    });
+  },
+
+  async findById(id: number): Promise<Subscription | null> {
+    const [row] = await getDb().select().from(subscriptions).where(eq(subscriptions.id, id)).limit(1);
+    return row ?? null;
+  },
+
   async create(input: CreateSubscriptionInput): Promise<Subscription> {
     const db = getDb();
     const [row] = await db
@@ -40,6 +53,7 @@ export const subscriptionRepository = {
       .select()
       .from(subscriptions)
       .where(and(eq(subscriptions.userId, userId), eq(subscriptions.status, "active")))
+      .orderBy(desc(subscriptions.id))
       .limit(1);
     return rows[0] ?? null;
   },
@@ -98,8 +112,8 @@ export const subscriptionRepository = {
     const db = getDb();
     await db
       .update(subscriptions)
-      .set({ currentPeriodEnd: newPeriodEnd, status: "active", updatedAt: new Date() })
-      .where(eq(subscriptions.id, id));
+      .set({ currentPeriodEnd: newPeriodEnd, updatedAt: new Date() })
+      .where(and(eq(subscriptions.id, id), eq(subscriptions.status, "active")));
   },
 
   async updateStatus(id: number, status: SubscriptionStatus): Promise<void> {

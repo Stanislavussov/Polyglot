@@ -18,7 +18,9 @@ import {
 } from "./trial.js";
 
 function makeSubscriptionRepo(overrides: Partial<SubscriptionRepository> = {}): SubscriptionRepository {
-  return {
+  const repo: SubscriptionRepository = {
+    withPlanLock: (_userId, change) => change(),
+    findById: vi.fn(async (id) => (await repo.findExpired(new Date())).find((row) => row.id === id) ?? null),
     create: vi.fn(async (input) => ({
       id: 1,
       userId: input.userId,
@@ -41,6 +43,7 @@ function makeSubscriptionRepo(overrides: Partial<SubscriptionRepository> = {}): 
     setRenewalCanceledAt: vi.fn(async () => {}),
     ...overrides,
   };
+  return repo;
 }
 
 const paidProvider: PaymentPort = {
@@ -130,6 +133,22 @@ describe("subscription service — activate", () => {
   });
 });
 
+/** A card subscription whose month is over. */
+function dueSubscription(id: number): Subscription {
+  return {
+    id,
+    userId: id,
+    plan: "plus",
+    status: "active",
+    provider: "gateway",
+    externalId: "card",
+    currentPeriodEnd: new Date("2026-07-01T00:00:00Z"),
+    renewalCanceledAt: null,
+    createdAt: new Date("2026-06-01T00:00:00Z"),
+    updatedAt: new Date("2026-06-01T00:00:00Z"),
+  };
+}
+
 describe("subscription service — processRenewals", () => {
   it("never asks the provider to charge a customer who turned the renewal off", async () => {
     const users = { updateSubscriptionPlan: vi.fn(async () => null) };
@@ -142,7 +161,7 @@ describe("subscription service — processRenewals", () => {
 
     const result = await createSubscriptionService({ payment, subscriptions, users }).processRenewals();
 
-    expect(result).toEqual({ renewed: 0, expired: 1 });
+    expect(result).toEqual({ renewed: 0, expired: 1, waiting: 0, failed: 0 });
     expect(payment.verifyRenewal).not.toHaveBeenCalled();
     expect(users.updateSubscriptionPlan).toHaveBeenCalledWith(42, "free");
   });
@@ -167,7 +186,7 @@ describe("subscription service — processRenewals", () => {
 
     const result = await service.processRenewals(new Date("2026-07-02T00:00:00Z"));
 
-    expect(result).toEqual({ renewed: 1, expired: 0 });
+    expect(result).toEqual({ renewed: 1, expired: 0, waiting: 0, failed: 0 });
     expect(subscriptions.extend).toHaveBeenCalledWith(7, addOneMonth(expiredSub.currentPeriodEnd));
     expect(users.updateSubscriptionPlan).not.toHaveBeenCalled();
   });
@@ -183,7 +202,7 @@ describe("subscription service — processRenewals", () => {
 
     const result = await service.processRenewals();
 
-    expect(result).toEqual({ renewed: 0, expired: 1 });
+    expect(result).toEqual({ renewed: 0, expired: 1, waiting: 0, failed: 0 });
     expect(subscriptions.updateStatus).toHaveBeenCalledWith(7, "expired");
     expect(users.updateSubscriptionPlan).toHaveBeenCalledWith(42, "free");
   });
@@ -208,10 +227,46 @@ describe("subscription service — processRenewals", () => {
 
     const result = await service.processRenewals();
 
-    expect(result).toEqual({ renewed: 0, expired: 1 });
+    expect(result).toEqual({ renewed: 0, expired: 1, waiting: 0, failed: 0 });
     expect(subscriptions.updateStatus).toHaveBeenCalledWith(7, "expired");
     // A stale pointer would keep serving the expired row's plan.
     expect(users.updateSubscriptionPlan).toHaveBeenCalledWith(42, "pro");
+  });
+
+  it("leaves a row alone when an upgrade closed it after the sweep read its list", async () => {
+    const listed = dueSubscription(8);
+    const subscriptions = makeSubscriptionRepo({
+      findExpired: vi.fn(async () => [listed]),
+      findById: vi.fn(async () => ({ ...listed, status: "canceled" as const })),
+    });
+    const payment: PaymentPort = { createCheckout: vi.fn(), verifyRenewal: vi.fn(async () => ({ paid: true })) };
+    const users = { updateSubscriptionPlan: vi.fn(async () => null) };
+
+    const result = await createSubscriptionService({ payment, subscriptions, users }).processRenewals();
+
+    expect(result).toEqual({ renewed: 0, expired: 0, waiting: 0, failed: 0 });
+    expect(payment.verifyRenewal).not.toHaveBeenCalled();
+    expect(users.updateSubscriptionPlan).not.toHaveBeenCalled();
+  });
+
+  it("goes on with the next customer when one renewal throws, and keeps the plan of the one that failed", async () => {
+    const subscriptions = makeSubscriptionRepo({
+      findExpired: vi.fn(async () => [dueSubscription(8), dueSubscription(9)]),
+    });
+    const payment: PaymentPort = {
+      createCheckout: vi.fn(),
+      verifyRenewal: vi.fn(async (sub) => {
+        if (sub.id === 8) throw new Error("timeout");
+        return { paid: true };
+      }),
+    };
+    const users = { updateSubscriptionPlan: vi.fn(async () => null) };
+
+    const result = await createSubscriptionService({ payment, subscriptions, users }).processRenewals();
+
+    expect(result).toEqual({ renewed: 1, expired: 0, waiting: 0, failed: 1 });
+    expect(subscriptions.extend).toHaveBeenCalledWith(9, expect.any(Date));
+    expect(subscriptions.updateStatus).not.toHaveBeenCalled();
   });
 
   it("expires a progress reward at its end instead of asking the provider to renew it", async () => {
@@ -226,7 +281,7 @@ describe("subscription service — processRenewals", () => {
 
     const result = await service.processRenewals(new Date("2026-07-02T00:00:00Z"));
 
-    expect(result).toEqual({ renewed: 0, expired: 1 });
+    expect(result).toEqual({ renewed: 0, expired: 1, waiting: 0, failed: 0 });
     expect(payment.verifyRenewal).not.toHaveBeenCalled();
     expect(subscriptions.updateStatus).toHaveBeenCalledWith(7, "expired");
     expect(users.updateSubscriptionPlan).toHaveBeenCalledWith(42, "free");
@@ -243,8 +298,18 @@ describe("subscription service — processRenewals", () => {
     const service = createSubscriptionService({ payment: paidProvider, subscriptions, users });
 
     // The original period end has passed, the reward's has not: nothing is due.
-    expect(await service.processRenewals(new Date("2026-07-02T00:00:00Z"))).toEqual({ renewed: 0, expired: 0 });
-    expect(await service.processRenewals(new Date("2026-07-31T01:00:00Z"))).toEqual({ renewed: 1, expired: 0 });
+    expect(await service.processRenewals(new Date("2026-07-02T00:00:00Z"))).toEqual({
+      renewed: 0,
+      expired: 0,
+      waiting: 0,
+      failed: 0,
+    });
+    expect(await service.processRenewals(new Date("2026-07-31T01:00:00Z"))).toEqual({
+      renewed: 1,
+      expired: 0,
+      waiting: 0,
+      failed: 0,
+    });
     // Renewed from the extended end, not from the sweep's clock.
     expect(subscriptions.extend).toHaveBeenCalledWith(7, new Date("2026-08-31T00:00:00Z"));
   });
@@ -355,7 +420,7 @@ describe("onboarding trial — processRenewals never bills it", () => {
 
     const result = await service.processRenewals(new Date("2026-09-18T13:00:00Z"));
 
-    expect(result).toEqual({ renewed: 0, expired: 1 });
+    expect(result).toEqual({ renewed: 0, expired: 1, waiting: 0, failed: 0 });
     expect(provider.verifyRenewal).not.toHaveBeenCalled();
     expect(subscriptions.extend).not.toHaveBeenCalled();
     expect(subscriptions.updateStatus).toHaveBeenCalledWith(11, "expired");

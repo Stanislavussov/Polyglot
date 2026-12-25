@@ -115,6 +115,8 @@ function createCtx(options: {
         create: createSubscription,
         findActiveByUser: vi.fn(async () => options.active),
         findTrialByUser: vi.fn(async () => null),
+        withPlanLock: <T>(_userId: number, change: () => Promise<T>) => change(),
+        findById: vi.fn(async () => null),
         findUnbilledEnd: vi.fn(async () => null),
         findTrialsEndingBetween: vi.fn(async () => []),
         findExpired: vi.fn(async () => []),

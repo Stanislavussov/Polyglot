@@ -61,11 +61,23 @@ describe("comgate provider", () => {
     expect((await provider.fetchCharge("C1")).status).toBe("failed");
   });
 
-  it("treats a refused renewal as a declined charge, not an outage", async () => {
-    const http = fakeFetch({ "/recurring.json": { code: 1400, message: "card expired" } });
+  it.each([1317, 1318, 1319, 1500])("reads code %i on a renewal as a refused card", async (code) => {
+    const http = fakeFetch({ "/recurring.json": { code, message: "refused" } });
     const provider = createComgateProvider({ ...CONFIG, fetch: http });
 
-    expect(await provider.chargeRenewal("AB12", ORDER)).toEqual({ chargeId: "declined-u7-1", status: "failed" });
+    expect(await provider.chargeRenewal("AB12", ORDER)).toBeNull();
+  });
+
+  it.each([
+    ["a database error", { code: 1200 }],
+    ["recurring switched off for the shop", { code: 1316 }],
+    ["a bad request", { code: 1400 }],
+    ["a reply without a code", { message: "Service unavailable" }],
+    ["an accepted charge without an id", { code: 0 }],
+  ])("throws on %s, so a fault never ends a plan", async (_case, reply) => {
+    const provider = createComgateProvider({ ...CONFIG, fetch: fakeFetch({ "/recurring.json": reply }) });
+
+    await expect(provider.chargeRenewal("AB12", ORDER)).rejects.toThrow("comgate /recurring.json");
   });
 
   it("rethrows a network failure on renewal, so the sweep never expires a payer over an outage", async () => {
@@ -79,14 +91,19 @@ describe("comgate provider", () => {
     await expect(provider.chargeRenewal("AB12", ORDER)).rejects.toThrow("fetch failed");
   });
 
-  it("confirms a renewal through the status call before reporting it paid", async () => {
+  it("returns the id of an accepted renewal and leaves its state to the status call", async () => {
     const http = fakeFetch({
       "/recurring.json": { code: 0, transId: "R2" },
-      "/payment/transId/R2.json": { code: 0, status: "PAID", price: "500", curr: "USD" },
+      "/payment/transId/R2.json": { code: 0, status: "PAID", price: "500", curr: "USD", refId: "u7-1" },
     });
     const provider = createComgateProvider({ ...CONFIG, fetch: http });
 
-    expect(await provider.chargeRenewal("AB12", ORDER)).toEqual({ chargeId: "R2", status: "paid" });
+    expect(await provider.chargeRenewal("AB12", ORDER)).toEqual({ chargeId: "R2" });
+    expect(await provider.fetchCharge("R2")).toEqual({
+      status: "paid",
+      price: { amountMinor: 500, currency: "USD" },
+      orderId: "u7-1",
+    });
   });
 
   it("offers no renewal while recurring payments are not enabled for the shop", async () => {

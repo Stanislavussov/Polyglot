@@ -39,6 +39,7 @@ import {
 } from "@polyglot/adapter-db";
 import {
   grantOnboardingTrial,
+  grantPaidPeriod,
   TRIAL_DAYS,
   TRIAL_EXTENSION_DAYS,
   TRIAL_EXTENSION_WORDS,
@@ -57,6 +58,7 @@ import {
   messageUpdate,
 } from "../../test-helpers/integration/bot-harness.js";
 import { uniqueTelegramId } from "../../test-helpers/integration/id-factory.js";
+import { sweepRenewals } from "../../test-helpers/integration/renewal-sweep.js";
 import { deterministicTranslateAi } from "../../test-helpers/integration/translate-ai-mock.js";
 
 /** A window no other test's trial row can end inside — see the shared-database note. */
@@ -233,6 +235,29 @@ describe("onboarding reverse trial (integration)", () => {
       (label) => label.includes("⭐") || label.includes("💎"),
     );
     expect(badged).toEqual([]);
+  });
+
+  it("says nothing about the end of the week to someone who bought a plan after it", async () => {
+    const id = uniqueTelegramId();
+    const userId = await arrangeOnboardedTranslator(id);
+    await grantOnboardingTrial({ subscriptions: subscriptionRepository, users: userRepository }, userId);
+    const trial = await subscriptionRepository.findTrialByUser(userId);
+    await subscriptionRepository.extend(trial!.id, PARKED_END);
+    // The renewal sweep at midnight closes the week; the purchase comes in the morning, before the trial sweep.
+    await sweepRenewals(userId, { at: AFTER_PARKED_END });
+    expect((await userRepository.findById(userId))?.subscriptionPlan).toBe("free");
+    const now = new Date();
+    await grantPaidPeriod(
+      { subscriptions: subscriptionRepository, users: userRepository },
+      { userId, plan: "plus", provider: "comgate", externalId: "card" },
+      now,
+    );
+
+    const sendMessage = vi.fn().mockResolvedValue({ message_id: 1 });
+    await runTrialLifecycleSweep({ sendMessage }, sweepServices(), AFTER_PARKED_END);
+
+    expect(sendMessage.mock.calls.filter(([chatId]) => chatId === id)).toEqual([]);
+    expect((await userRepository.findById(userId))?.subscriptionPlan).toBe("plus");
   });
 
   it("spends the gift once per account, even after the trial is over", async () => {

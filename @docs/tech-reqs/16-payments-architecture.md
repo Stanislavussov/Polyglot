@@ -166,13 +166,14 @@ Charges are in EUR (`PLAN_CURRENCY`, since 2026-12-23: the shop refuses USD) at 
 Before going live: sign Comgate as the s.r.o., set the Result URL in the Comgate portal to
 `https://<web origin>/api/payments/comgate/notify`, set the secrets, and ask Comgate to
 enable recurring payments (then `COMGATE_RECURRING=on`). The customer turns the
-renewal off on `/plan` (`subscriptions.renewal_canceled_at`). Not built yet: refunds, a reconciliation job, terms/withdrawal-right pages the PSP requires on the site.
+renewal off on `/plan` (`subscriptions.renewal_canceled_at`). Not built yet: refunds (`payment.refund_due` in the log names who is owed one), a reconciliation job, a message to the customer when the bank refuses a renewal, terms/withdrawal-right pages the PSP requires on the site.
 
 ### Trying the whole flow locally (no Comgate account)
 
 `pnpm comgate:sandbox` starts a local stand-in for Comgate REST v2.0 on :3110 — same paths,
 JSON, Basic auth, push, status and recurring calls — with a checkout page (pay / Apple Pay /
-Google Pay / bank declines) and a dashboard that can make the bank decline renewals.
+Google Pay / bank declines) and a dashboard that can make the bank decline renewals. Tests make it fail in more ways
+(`SandboxFaults`): a late bank, a lost answer, Comgate's own error, lost or form-encoded notifications.
 
 1. `.env`: `COMGATE_BASE_URL=http://localhost:3110/v2.0`, `COMGATE_MERCHANT=sandbox`,
    `COMGATE_SECRET=sandbox-secret`, `COMGATE_TEST=on`, `COMGATE_RECURRING=on`.

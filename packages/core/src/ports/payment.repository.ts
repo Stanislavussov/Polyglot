@@ -13,6 +13,8 @@ export interface Payment {
   status: ChargeStatus;
   /** The period this charge paid for; null until it is granted. */
   subscriptionId: number | null;
+  /** On a renewal: the end of the period it continues. Null on a first purchase. */
+  renewsFrom: Date | null;
   createdAt: Date;
   paidAt: Date | null;
 }
@@ -26,6 +28,9 @@ export interface CreatePaymentInput {
   currency: string;
   status: ChargeStatus;
   subscriptionId?: number | null;
+  renewsFrom?: Date | null;
+  /** When it was asked for, if the caller's clock must decide; the database's otherwise. */
+  createdAt?: Date;
 }
 
 export interface PaymentRepository {
@@ -37,10 +42,12 @@ export interface PaymentRepository {
    * notification granting twice.
    */
   claimPaid(id: number, paidAt: Date): Promise<Payment | null>;
-  /** Undo a claim whose grant failed, so the next notification retries it. */
-  releaseClaim(id: number): Promise<void>;
+  /** The provider's id, once it is known: until then a renewal row carries our order id. */
+  setChargeId(id: number, chargeId: string): Promise<void>;
   markFailed(id: number): Promise<void>;
   attachSubscription(id: number, subscriptionId: number): Promise<void>;
+  /** Every attempt to renew the period that ends at `renewsFrom`, oldest first. */
+  findRenewals(subscriptionId: number, renewsFrom: Date): Promise<Payment[]>;
   /** The newest paid charge for a subscription — the price a renewal repeats. */
   findLastPaidForSubscription(subscriptionId: number): Promise<Payment | null>;
 }

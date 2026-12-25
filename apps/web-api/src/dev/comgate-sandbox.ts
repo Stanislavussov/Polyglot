@@ -9,6 +9,23 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
  * first real test payment still can.
  */
 
+/** What goes wrong at the gateway; tests change it between steps, the dashboard sets the declined renewals. */
+export interface SandboxFaults {
+  /**
+   * - `declined`: the bank refuses, code 1500 (Comgate uses it for an unpaid charge and for its own error alike);
+   * - `pending`: accepted, but the bank confirms later;
+   * - `unanswered`: the money is taken and the connection drops before the reply;
+   * - `broken`: Comgate's own failure, nothing is charged.
+   */
+  renewals?: "declined" | "pending" | "unanswered" | "broken";
+  /** The renewal fault hits only the card saved by this payment. */
+  onlyCard?: string;
+  /** The status call answers 503 without a Comgate code. */
+  statusDown?: boolean;
+  /** Notifications never arrive, or arrive as a form, the way older shops get them. */
+  pushes?: "lost" | "form";
+}
+
 export interface SandboxConfig {
   merchant: string;
   secret: string;
@@ -17,7 +34,13 @@ export interface SandboxConfig {
   /** This server's own origin, for the checkout redirect it hands out. */
   publicUrl: string;
   log?: (line: string) => void;
+  faults?: SandboxFaults;
 }
+
+export type ComgateSandbox = Server & {
+  /** Charges paid with the card that this payment saved, itself included. */
+  paidCharges(initialTransId: string): number;
+};
 
 type Status = "PENDING" | "PAID" | "CANCELLED";
 
@@ -70,10 +93,10 @@ function money(tx: Pick<Transaction, "price" | "curr">): string {
   return `${(tx.price / 100).toFixed(2)} ${tx.curr}`;
 }
 
-export function createComgateSandbox(config: SandboxConfig): Server {
+export function createComgateSandbox(config: SandboxConfig): ComgateSandbox {
   const log = config.log ?? (() => {});
   const transactions = new Map<string, Transaction>();
-  const settings = { declineRenewals: false };
+  const faults: SandboxFaults = config.faults ?? {};
   const expectedAuth = `Basic ${Buffer.from(`${config.merchant}:${config.secret}`).toString("base64")}`;
 
   function statusBody(tx: Transaction) {
@@ -95,12 +118,16 @@ export function createComgateSandbox(config: SandboxConfig): Server {
   // Comgate's push: a POST of the payment's fields; the shop must answer 2xx and
   // re-read the status itself — the push is not signed.
   async function push(tx: Transaction): Promise<void> {
+    if (faults.pushes === "lost") return;
     const body = { ...statusBody(tx), merchant: config.merchant, secret: config.secret, full_name: "Sandbox Tester" };
+    const form = faults.pushes === "form";
     try {
       const response = await fetch(config.notifyUrl, {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
+        headers: { "content-type": form ? "application/x-www-form-urlencoded" : "application/json" },
+        body: form
+          ? new URLSearchParams(Object.entries(body).map(([key, value]) => [key, String(value)])).toString()
+          : JSON.stringify(body),
       });
       log(`push ${tx.transId} ${tx.status} → ${response.status}`);
     } catch (error) {
@@ -141,12 +168,14 @@ export function createComgateSandbox(config: SandboxConfig): Server {
   function chargeRecurring(input: Record<string, unknown>): { code: number; message: string; transId?: string } {
     const initial = typeof input.initRecurringId === "string" ? transactions.get(input.initRecurringId) : undefined;
     if (!initial?.initRecurring || initial.status !== "PAID") {
-      return { code: 1400, message: "Initial recurring payment not found" };
+      return { code: 1318, message: "Initial payment not found" };
     }
     if (typeof input.price !== "number" || input.price <= 0) return { code: 1309, message: "Invalid price" };
-    if (settings.declineRenewals) {
+    const fault = !faults.onlyCard || faults.onlyCard === initial.transId ? faults.renewals : undefined;
+    if (fault === "broken") return { code: 1200, message: "Database error" };
+    if (fault === "declined") {
       log(`recurring on ${initial.transId} declined (sandbox setting)`);
-      return { code: 1400, message: "Payment declined by the bank" };
+      return { code: 1500, message: "Unexpected error" };
     }
     const tx: Transaction = {
       ...initial,
@@ -154,13 +183,14 @@ export function createComgateSandbox(config: SandboxConfig): Server {
       price: input.price,
       curr: typeof input.curr === "string" ? input.curr : initial.curr,
       refId: typeof input.refId === "string" ? input.refId : initial.refId,
-      status: "PAID",
+      status: fault === "pending" ? "PENDING" : "PAID",
       initRecurring: false,
       recurringOf: initial.transId,
       createdAt: new Date(),
     };
     transactions.set(tx.transId, tx);
-    log(`recurring ${tx.transId} on ${initial.transId} PAID ${money(tx)}`);
+    log(`recurring ${tx.transId} on ${initial.transId} ${tx.status} ${money(tx)}`);
+    if (fault === "unanswered") return { code: 0, message: "unanswered", transId: tx.transId };
     return { code: 0, message: "OK", transId: tx.transId };
   }
 
@@ -188,11 +218,11 @@ ${button("paid", "Pay by card", "pay")}${button("paid", "Apple Pay")}${button("p
       .join("");
     return `<h1>Comgate sandbox</h1>
 <p>Merchant <b>${escapeHtml(config.merchant)}</b> · push to <code>${escapeHtml(config.notifyUrl)}</code></p>
-<form method="post" action="/settings"><label><input type="checkbox" name="declineRenewals" ${settings.declineRenewals ? "checked" : ""} onchange="this.form.submit()"> Bank declines monthly renewals</label></form>
+<form method="post" action="/settings"><label><input type="checkbox" name="declineRenewals" ${faults.renewals === "declined" ? "checked" : ""} onchange="this.form.submit()"> Bank declines monthly renewals</label></form>
 <table><tr><th>transId</th><th>What</th><th>Amount</th><th>Status</th></tr>${rows || '<tr><td colspan="4">No payments yet.</td></tr>'}</table>`;
   }
 
-  return createServer(async (request, response) => {
+  const server = createServer(async (request, response) => {
     const url = new URL(request.url ?? "/", config.publicUrl);
     const path = url.pathname;
     try {
@@ -214,11 +244,18 @@ ${button("paid", "Pay by card", "pay")}${button("paid", "Apple Pay")}${button("p
         }
         const status = /^\/v2\.0\/payment\/transId\/([^/]+)\.json$/.exec(path);
         if (request.method === "GET" && status?.[1]) {
+          if (faults.statusDown) return json(response, 503, { message: "Service unavailable" });
           const tx = transactions.get(decodeURIComponent(status[1]));
           return tx ? json(response, 200, statusBody(tx)) : json(response, 404, { code: 1400, message: "Not found" });
         }
         if (request.method === "POST" && path === "/v2.0/recurring.json") {
-          return json(response, 200, chargeRecurring(JSON.parse((await readBody(request)) || "{}")));
+          const charged = chargeRecurring(JSON.parse((await readBody(request)) || "{}"));
+          if (charged.message === "unanswered") {
+            const tx = transactions.get(charged.transId ?? "");
+            request.socket.destroy();
+            return tx && push(tx);
+          }
+          return json(response, 200, charged);
         }
         return json(response, 404, { code: 1100, message: "Unknown endpoint" });
       }
@@ -237,7 +274,8 @@ ${button("paid", "Pay by card", "pay")}${button("paid", "Apple Pay")}${button("p
         return response.end();
       }
       if (request.method === "POST" && path === "/settings") {
-        settings.declineRenewals = new URLSearchParams(await readBody(request)).has("declineRenewals");
+        const declined = new URLSearchParams(await readBody(request)).has("declineRenewals");
+        faults.renewals = declined ? "declined" : undefined;
         response.writeHead(303, { location: "/" });
         return response.end();
       }
@@ -247,5 +285,12 @@ ${button("paid", "Pay by card", "pay")}${button("paid", "Apple Pay")}${button("p
     } catch (error) {
       json(response, 500, { code: 1500, message: error instanceof Error ? error.message : "error" });
     }
+  });
+
+  return Object.assign(server, {
+    paidCharges: (initialTransId: string) =>
+      [...transactions.values()].filter(
+        (tx) => tx.status === "PAID" && (tx.transId === initialTransId || tx.recurringOf === initialTransId),
+      ).length,
   });
 }

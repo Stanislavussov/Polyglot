@@ -71,11 +71,12 @@ describe("comgate sandbox", () => {
     expect(await provider.fetchCharge(checkout.chargeId)).toEqual({
       status: "paid",
       price: { amountMinor: 500, currency: "USD" },
+      orderId: "u7-1",
     });
 
     const renewal = await provider.chargeRenewal(checkout.chargeId, { ...order, orderId: "u7-2" });
-    expect(renewal?.status).toBe("paid");
     expect(renewal?.chargeId).not.toBe(checkout.chargeId);
+    expect((await provider.fetchCharge(renewal?.chargeId ?? "")).status).toBe("paid");
   });
 
   it("declines renewals when the dashboard says the bank declines", async () => {
@@ -90,10 +91,7 @@ describe("comgate sandbox", () => {
       redirect: "manual",
     });
 
-    expect(await provider.chargeRenewal(checkout.chargeId, order)).toEqual({
-      chargeId: "declined-u7-1",
-      status: "failed",
-    });
+    expect(await provider.chargeRenewal(checkout.chargeId, order)).toBeNull();
   });
 
   it("marks a declined checkout CANCELLED", async () => {

@@ -272,6 +272,15 @@ async function handleOne(
   // it needs no further query for the rest of the lookback window.
   if (notified.ended) return;
 
+  // Bought or given a plan after the nightly sweep had already expired this row, so nothing marked it superseded:
+  // "your Pro week is over" would reach someone who has just paid.
+  const running = await services.subscriptionRepository.findActiveByUser(sub.userId);
+  if (running && running.id !== sub.id) {
+    countTrial("trial_skipped");
+    logEvent("trial.skipped", { reason: "holds_another_plan" });
+    return;
+  }
+
   if (!(await stillTheirSubscription(services, sub))) {
     countTrial("trial_skipped");
     logEvent("trial.skipped", { reason: "plan_pointer_never_took", status: sub.status });

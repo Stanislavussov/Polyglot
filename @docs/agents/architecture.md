@@ -152,10 +152,21 @@ Behavioral invariants, not API surface — read source for signatures.
   only way a paid month opens.
 - **Only a re-fetched charge grants.** A provider notification is a hint (Comgate pushes
   are unsigned): `settle` re-reads the charge, compares the amount to the pending row, and
-  claims `pending → paid` once. A grant that throws releases the claim.
+  claims `pending → paid` once. A paid charge with another amount grants nothing and logs `payment.amount_mismatch`.
+- **Money, period and plan pointer move together.** Every change runs in `subscriptions.withPlanLock`: one database
+  transaction, one at a time per user. Repositories join it through `getDb()`. No network call inside.
+- **Paid twice is not lost.** The same plan again starts where the paid period ends. An old, cheaper checkout paid
+  after a dearer plan keeps the dearer one and logs `payment.refund_due`: a person refunds it.
 - **Renewals repeat the price last paid** and run in the bot's renewal sweep for every
   channel, routed by `subscriptions.provider` (`routeRenewalsByProvider`). The mock renews
-  only `provider = "mock"` rows. A network error rethrows — an outage never expires a payer.
+  only `provider = "mock"` rows.
+- **One month is charged once.** The attempt is a `payments` row (`renews_from` = the period end it continues) written
+  before the card is charged; the next sweep asks about that charge instead of making another. A lost answer is matched
+  by our order id in the notification; with no notification either, the charge is made again a day later.
+- **Only a refused card ends a plan, after five nights** (Comgate's own advice, code 1500). An outage, any other code
+  or missing keys throw: that row is logged as `subscription.renewal_failed`, stays, and the sweep goes on.
+- **The whole flow is tested over HTTP** in `apps/web-api/src/payments.integration.test.ts`: the sandbox, the web
+  server, Postgres and the bot's sweep. A new way to pay or to break gets a scenario there.
 - **The customer owns the renewal.** `subscriptions.renewal_canceled_at` set = the sweep never asks the provider;
   the paid period runs to its end, then Free. Switched on `/plan` through `setRenewal`.
 - Comgate is off until `COMGATE_MERCHANT` and `COMGATE_SECRET` are set; recurring charges

@@ -16,7 +16,7 @@ const FREE_PLAN = "free";
 const checkoutBody = z.object({ plan: z.string().min(1).max(50) });
 const renewalBody = z.object({ on: z.boolean() });
 const settleBody = z.object({ chargeId: z.string().min(1).max(100) });
-const notifyBody = z.object({ transId: z.string().min(1).max(100) });
+const notifyBody = z.object({ transId: z.string().min(1).max(100), refId: z.string().min(1).max(100).optional() });
 
 /**
  * The plan screen: the learner's plan, the admin-owned catalog, and — when the
@@ -137,14 +137,21 @@ export function planRoutes(
     return { outcome: await checkout.settle(parsed.data.chargeId) };
   });
 
-  app.post("/api/payments/comgate/notify", async (request, reply) => {
-    const checkout = services.hostedCheckout;
-    if (!checkout) return reply.status(503).send({ code: "checkout_closed" });
-    const parsed = notifyBody.safeParse(request.body);
-    if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
-    // A thrown settle answers 500, so Comgate resends; any answered outcome is final for this notice.
-    const outcome = await checkout.settle(parsed.data.transId);
-    logEvent("payment.notified", { provider: checkout.provider, outcome });
-    return reply.status(200).send({ ok: true });
+  app.register(async (scope) => {
+    // Comgate sends JSON or a form, by the shop's settings. Only this route takes a form: a page of another site can
+    // post one without the browser asking first.
+    scope.addContentTypeParser("application/x-www-form-urlencoded", { parseAs: "string" }, (_request, body, done) =>
+      done(null, Object.fromEntries(new URLSearchParams(String(body)))),
+    );
+    scope.post("/api/payments/comgate/notify", async (request, reply) => {
+      const checkout = services.hostedCheckout;
+      if (!checkout) return reply.status(503).send({ code: "checkout_closed" });
+      const parsed = notifyBody.safeParse(request.body);
+      if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
+      // A thrown settle answers 500, so Comgate resends; any answered outcome is final for this notice.
+      const outcome = await checkout.settle(parsed.data.transId, parsed.data.refId);
+      logEvent("payment.notified", { provider: checkout.provider, outcome });
+      return reply.status(200).send({ ok: true });
+    });
   });
 }

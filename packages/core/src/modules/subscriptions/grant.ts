@@ -1,6 +1,6 @@
 import type { Subscription, SubscriptionRepository } from "../../ports/subscription.repository.js";
 import type { SubscriptionPlan } from "../../ports/user.repository.js";
-import { GIFT_PROVIDER, REWARD_PROVIDER } from "./trial.js";
+import { REWARD_PROVIDER, TRIAL_PROVIDER } from "./trial.js";
 
 /** Just the user-mutation the subscription lifecycle needs (kept narrow on purpose). */
 export interface SubscriptionUserUpdater {
@@ -29,6 +29,7 @@ export function addOneMonth(from: Date): Date {
 /**
  * Open one paid month, whichever channel sold it. Supersedes any active row
  * (repeat buy, Plus→Pro upgrade) so a user never holds two concurrent ones.
+ * Call it inside `withPlanLock`: its writes only make sense together.
  */
 export async function grantPaidPeriod(deps: GrantDeps, period: PaidPeriod, now: Date): Promise<Subscription> {
   const existing = await deps.subscriptions.findActiveByUser(period.userId);
@@ -36,9 +37,9 @@ export async function grantPaidPeriod(deps: GrantDeps, period: PaidPeriod, now: 
     await deps.subscriptions.updateStatus(existing.id, "canceled");
   }
   // A reward is days already earned: the bought month starts where they end, or buying would forfeit them.
-  // A given plan likewise, when the same plan is bought; a dearer one starts at once.
+  // The same plan, given or already paid for (two tabs), likewise; a dearer one starts at once.
   const keepsDays =
-    existing?.provider === REWARD_PROVIDER || (existing?.provider === GIFT_PROVIDER && existing.plan === period.plan);
+    existing?.provider === REWARD_PROVIDER || (existing?.plan === period.plan && existing.provider !== TRIAL_PROVIDER);
   const periodStart = existing && keepsDays && existing.currentPeriodEnd > now ? existing.currentPeriodEnd : now;
   await deps.users.updateSubscriptionPlan(period.userId, period.plan);
   return deps.subscriptions.create({ ...period, currentPeriodEnd: addOneMonth(periodStart) });

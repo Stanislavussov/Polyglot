@@ -1,5 +1,5 @@
 import { paymentRepository, subscriptionRepository, userRepository } from "@polyglot/adapter-db";
-import { comgateFromEnv } from "@polyglot/adapter-payments";
+import { COMGATE_PROVIDER, comgateFromEnv } from "@polyglot/adapter-payments";
 import { createHostedCheckoutService, type PaymentPort, routeRenewalsByProvider } from "@polyglot/core";
 
 /**
@@ -54,7 +54,14 @@ export function renewalPaymentPort(raw = process.env.MOCK_PAYMENTS, env = proces
     mock: purchasePaymentPort(raw) ?? closedPaymentAdapter,
   };
   const provider = comgateFromEnv(env);
-  if (provider) {
+  if (!provider) {
+    // Someone paid by card and this process cannot charge it: a lost key is our fault, so it must not end their plan.
+    routes[COMGATE_PROVIDER] = {
+      verifyRenewal: async () => {
+        throw new Error("Comgate is not configured: COMGATE_MERCHANT or COMGATE_SECRET is empty");
+      },
+    };
+  } else {
     routes[provider.name] = createHostedCheckoutService({
       provider,
       payments: paymentRepository,

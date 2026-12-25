@@ -276,7 +276,8 @@ jobs:
           echo "COMGATE_MERCHANT=${{ secrets.COMGATE_MERCHANT }}" >> .env
           echo "COMGATE_SECRET=${{ secrets.COMGATE_SECRET }}" >> .env
           echo "COMGATE_TEST=${{ vars.COMGATE_TEST }}" >> .env
-          echo "COMGATE_RECURRING=${{ vars.COMGATE_RECURRING }}" >> .env
+          # Production only: dev runs on a copy of the production database, and its nightly sweep would charge real cards.
+          echo "COMGATE_RECURRING=${{ env.DEPLOY_ENV == 'production' && vars.COMGATE_RECURRING || 'off' }}" >> .env
           echo "BOT_TOKEN=${{ steps.op.outputs.BOT_TOKEN || secrets.BOT_TOKEN }}" >> .env
           echo "OPENROUTER_API_KEY=${{ steps.op.outputs.OPENROUTER_API_KEY || secrets.OPENROUTER_API_KEY }}" >> .env
           # Dev: the branch cut above. Prod: the managed production database.

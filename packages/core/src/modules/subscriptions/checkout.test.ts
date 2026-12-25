@@ -8,9 +8,11 @@
  * - settle(chargeId): only the provider's re-fetched state grants access. Pending
  *   grants nothing; failed marks the payment failed; paid grants one month exactly
  *   once — a duplicate notification is a no-op; a charged amount that differs from
- *   the order grants nothing; a grant that throws releases the claim for a retry.
+ *   the order, or is missing, grants nothing and waits for a person.
  * - renewal: charges the saved card at the price last paid (no silent repricing);
- *   paid extends one month from the old period end, anything else lets it run out.
+ *   paid extends one month from the old period end; a refused card gets five nights,
+ *   an unanswered charge is not repeated the same night, and an unknown answer throws.
+ *   The flows across the ledger are in apps/web-api/src/payments.integration.test.ts.
  * - switching the renewal: the customer turns it off and on; only a subscription this
  *   provider sold and can charge again has a renewal to switch.
  * - routing: the renewal sweep asks the provider that sold each subscription.
@@ -30,10 +32,11 @@ function memoryPayments(): PaymentRepository & { rows: Payment[] } {
     async create(input: CreatePaymentInput) {
       const row: Payment = {
         id: rows.length + 1,
-        subscriptionId: null,
-        createdAt: NOW,
-        paidAt: input.status === "paid" ? NOW : null,
         ...input,
+        subscriptionId: input.subscriptionId ?? null,
+        renewsFrom: input.renewsFrom ?? null,
+        createdAt: input.createdAt ?? NOW,
+        paidAt: input.status === "paid" ? NOW : null,
       };
       rows.push(row);
       return row;
@@ -47,9 +50,14 @@ function memoryPayments(): PaymentRepository & { rows: Payment[] } {
       Object.assign(row, { status: "paid", paidAt });
       return row;
     },
-    async releaseClaim(id) {
+    async setChargeId(id, chargeId) {
       const row = rows.find((r) => r.id === id);
-      if (row) Object.assign(row, { status: "pending", paidAt: null });
+      if (row) row.chargeId = chargeId;
+    },
+    async findRenewals(subscriptionId, renewsFrom) {
+      return rows.filter(
+        (r) => r.subscriptionId === subscriptionId && r.renewsFrom?.getTime() === renewsFrom.getTime(),
+      );
     },
     async markFailed(id) {
       const row = rows.find((r) => r.id === id);
@@ -69,6 +77,10 @@ function memorySubscriptions(): SubscriptionRepository & { rows: Subscription[] 
   const rows: Subscription[] = [];
   return {
     rows,
+    withPlanLock: (_userId, change) => change(),
+    async findById(id) {
+      return rows.find((r) => r.id === id) ?? null;
+    },
     async create(input) {
       const row: Subscription = {
         id: rows.length + 1,
@@ -116,7 +128,7 @@ function memorySubscriptions(): SubscriptionRepository & { rows: Subscription[] 
 }
 
 function fakeProvider(charge: ChargeState = { status: "paid", price: { amountMinor: 500, currency: "EUR" } }) {
-  const state = { charge, renewal: { chargeId: "renew-1", status: "paid" as const } as const };
+  const state = { charge, renewal: { chargeId: "renew-1" } as { chargeId: string } | null };
   const provider: HostedPaymentProvider & { state: typeof state } = {
     name: "gateway",
     renews: true,
@@ -216,34 +228,22 @@ describe("hosted checkout — settle", () => {
     expect(subscriptions.rows).toHaveLength(0);
   });
 
-  it("grants nothing when the provider charged a different amount than the order", async () => {
-    const { service, subscriptions } = arrange(
-      fakeProvider({ status: "paid", price: { amountMinor: 1, currency: "EUR" } }),
-    );
+  it.each([
+    ["a different amount", { amountMinor: 1, currency: "EUR" }],
+    ["another currency", { amountMinor: 500, currency: "CZK" }],
+    ["no amount", undefined],
+  ])("grants nothing, and does not call it failed, when the paid charge shows %s", async (_case, price) => {
+    const { service, subscriptions, payments } = arrange(fakeProvider({ status: "paid", ...(price && { price }) }));
     await service.start(START);
 
-    expect(await service.settle("ch-1")).toBe("failed");
+    expect(await service.settle("ch-1")).toBe("pending");
     expect(subscriptions.rows).toHaveLength(0);
+    expect(payments.rows[0]?.status).toBe("pending");
   });
 
   it("ignores a charge it never opened", async () => {
     const { service } = arrange();
     expect(await service.settle("forged")).toBe("unknown");
-  });
-
-  it("releases the claim when the grant fails, so the next notification grants", async () => {
-    const { service, subscriptions, payments } = arrange();
-    await service.start(START);
-    const create = subscriptions.create;
-    subscriptions.create = vi.fn(async () => {
-      throw new Error("db down");
-    });
-
-    await expect(service.settle("ch-1")).rejects.toThrow("db down");
-    expect(payments.rows[0]?.status).toBe("pending");
-
-    subscriptions.create = create;
-    expect(await service.settle("ch-1")).toBe("granted");
   });
 });
 
@@ -260,7 +260,7 @@ describe("hosted checkout — renewal", () => {
   it("charges the saved card at the price last paid and extends one month", async () => {
     const { service, provider, payments, sub } = await granted();
 
-    const result = await service.verifyRenewal(sub);
+    const result = await service.verifyRenewal(sub, NOW);
 
     expect(provider.chargeRenewal).toHaveBeenCalledWith(
       "ch-1",
@@ -270,21 +270,60 @@ describe("hosted checkout — renewal", () => {
     expect(payments.rows.at(-1)).toMatchObject({ chargeId: "renew-1", status: "paid", subscriptionId: sub.id });
   });
 
-  it("lets the period run out when the renewal charge is declined", async () => {
+  const night = (sub: Subscription, count: number) =>
+    new Date(sub.currentPeriodEnd.getTime() + count * 24 * 60 * 60 * 1000);
+
+  it("gives a refused card five nights before the plan ends", async () => {
     const provider = fakeProvider();
     const { service, payments, sub } = await granted(provider);
-    provider.state.renewal = { chargeId: "renew-1", status: "failed" } as never;
+    provider.state.renewal = null;
 
-    expect(await service.verifyRenewal(sub)).toEqual({ paid: false });
-    expect(payments.rows.at(-1)).toMatchObject({ chargeId: "renew-1", status: "failed" });
+    for (const count of [0, 1, 2, 3]) {
+      expect(await service.verifyRenewal(sub, night(sub, count))).toEqual({ paid: false, retry: true });
+    }
+    expect(await service.verifyRenewal(sub, night(sub, 4))).toEqual({ paid: false });
+    expect(payments.rows.slice(1).map((row) => row.status)).toEqual(Array(5).fill("failed"));
   });
 
-  it("lets the period run out when the provider has no recurring payments", async () => {
+  it("writes the attempt down before the card is charged, and does not repeat it the same night", async () => {
     const provider = fakeProvider();
-    const { service, sub } = await granted(provider);
-    provider.chargeRenewal = vi.fn(async () => null);
+    const { service, payments, sub } = await granted(provider);
+    vi.mocked(provider.chargeRenewal).mockImplementationOnce(async (_card, { orderId }) => {
+      expect(payments.rows.at(-1)).toMatchObject({ chargeId: orderId, status: "pending", subscriptionId: sub.id });
+      throw new Error("socket hang up");
+    });
 
-    expect(await service.verifyRenewal(sub)).toEqual({ paid: false });
+    await expect(service.verifyRenewal(sub, night(sub, 0))).rejects.toThrow("socket hang up");
+    expect(await service.verifyRenewal(sub, night(sub, 0))).toEqual({ paid: false, retry: true });
+    expect(provider.chargeRenewal).toHaveBeenCalledTimes(1);
+
+    // A day without an answer or a notification: the request never reached the bank.
+    expect(await service.verifyRenewal(sub, night(sub, 1))).toMatchObject({ paid: true });
+    expect(provider.chargeRenewal).toHaveBeenCalledTimes(2);
+  });
+
+  it("matches a notification to an attempt only by the provider's own record of the order", async () => {
+    const provider = fakeProvider();
+    const { service, payments, sub } = await granted(provider);
+    vi.mocked(provider.chargeRenewal).mockRejectedValueOnce(new Error("socket hang up"));
+    await service.verifyRenewal(sub, night(sub, 0)).catch(() => null);
+    const order = payments.rows.at(-1)!.chargeId;
+
+    // Somebody's own cheap payment, sent with another customer's order id.
+    provider.state.charge = { status: "paid", price: { amountMinor: 500, currency: "EUR" }, orderId: "other" };
+    expect(await service.settle("theirs", order)).toBe("unknown");
+
+    provider.state.charge = { ...provider.state.charge, orderId: order };
+    expect(await service.settle("renew-9", order)).toBe("granted");
+    expect(sub.currentPeriodEnd.toISOString()).toBe("2027-01-15T10:00:00.000Z");
+  });
+
+  it("lets the period run out when the shop cannot charge a card again", async () => {
+    const provider = { ...fakeProvider(), renews: false };
+    const { service, sub } = await granted(provider);
+
+    expect(await service.verifyRenewal(sub, night(sub, 0))).toEqual({ paid: false });
+    expect(provider.chargeRenewal).not.toHaveBeenCalled();
   });
 });
 
@@ -331,8 +370,8 @@ describe("routeRenewalsByProvider", () => {
     };
     const port = routeRenewalsByProvider({ gateway }, fallback);
 
-    expect(await port.verifyRenewal({ ...sub, provider: "gateway" })).toEqual({ paid: true, periodEnd: NOW });
-    expect(await port.verifyRenewal({ ...sub, provider: "mock" })).toEqual({ paid: false });
+    expect(await port.verifyRenewal({ ...sub, provider: "gateway" }, NOW)).toEqual({ paid: true, periodEnd: NOW });
+    expect(await port.verifyRenewal({ ...sub, provider: "mock" }, NOW)).toEqual({ paid: false });
     expect(fallback.verifyRenewal).toHaveBeenCalledTimes(1);
   });
 });

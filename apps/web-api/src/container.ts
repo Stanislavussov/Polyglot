@@ -41,7 +41,6 @@ import {
   notificationRepository,
   onboardingDemoWordRepository,
   passkeyRepository,
-  paymentRepository,
   placementRepository,
   planFeatureAccessRepository,
   productEventRepository,
@@ -74,13 +73,10 @@ import {
   wordReviewRepository,
 } from "@polyglot/adapter-db";
 import { directMailFromEnv } from "@polyglot/adapter-mail";
-import { comgateFromEnv } from "@polyglot/adapter-payments";
 import { wikipedia } from "@polyglot/adapter-wikipedia";
 import {
   createFeatureAccess,
-  createHostedCheckoutService,
   createMomentumService,
-  PLAN_CURRENCY,
   SettingsService,
   withFriendNews,
   withReportMail,
@@ -88,6 +84,7 @@ import {
   withScheduleSignal,
 } from "@polyglot/core";
 import { createBotSignals } from "@polyglot/infra";
+import { createWebCheckout } from "./checkout.js";
 import { createFriendNews } from "./friend-news.js";
 import { withFriendReminder } from "./friend-reminder.js";
 import type { WebServices } from "./services.js";
@@ -108,20 +105,7 @@ export function createWebServices(): WebServices {
     getTimezone,
   });
 
-  const provider = comgateFromEnv(process.env);
-  const hostedCheckout = provider
-    ? createHostedCheckoutService({
-        provider,
-        payments: paymentRepository,
-        subscriptions: subscriptionRepository,
-        users: userRepository,
-        // The catalog's price is what the page shows, so it is what the card is charged.
-        priceOf: async (plan) => {
-          const cents = (await settings.getPlanLimits()).find((row) => row.name === plan)?.priceUsdCents;
-          return cents ? { amountMinor: cents, currency: PLAN_CURRENCY } : null;
-        },
-      })
-    : undefined;
+  const hostedCheckout = createWebCheckout(process.env, settings);
 
   const googleClientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const botSignals = createBotSignals(process.env.BOT_INTERNAL_URL);

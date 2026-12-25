@@ -33,6 +33,12 @@ export interface CreateSubscriptionInput {
 }
 
 export interface SubscriptionRepository {
+  /**
+   * Runs `change` as one all-or-nothing step, one at a time per user: money, period and plan pointer move together,
+   * and two notifications, a gift and the nightly sweep never interleave. No network calls inside.
+   */
+  withPlanLock<T>(userId: number, change: () => Promise<T>): Promise<T>;
+  findById(id: number): Promise<Subscription | null>;
   create(input: CreateSubscriptionInput): Promise<Subscription>;
   findActiveByUser(userId: number): Promise<Subscription | null>;
   /**
@@ -53,6 +59,7 @@ export interface SubscriptionRepository {
   findTrialsEndingBetween(since: Date, cutoff: Date): Promise<Subscription[]>;
   /** Active subscriptions whose paid period has ended by `now` — the cron sweep set. */
   findExpired(now: Date): Promise<Subscription[]>;
+  /** Moves the end of an active period; a closed one is never reopened. */
   extend(id: number, newPeriodEnd: Date): Promise<void>;
   updateStatus(id: number, status: SubscriptionStatus): Promise<void>;
   /** `null` turns the renewal back on. */

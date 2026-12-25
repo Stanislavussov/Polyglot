@@ -1,0 +1,1 @@
+ALTER TABLE "payments" ADD COLUMN "renews_from" timestamp with time zone;

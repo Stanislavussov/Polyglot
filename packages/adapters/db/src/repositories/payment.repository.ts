@@ -1,5 +1,5 @@
 import type { CreatePaymentInput, Payment, PaymentRepository } from "@polyglot/core";
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { payments } from "../schema.js";
 
@@ -36,11 +36,8 @@ export const paymentRepository: PaymentRepository = {
     return rows[0] ?? null;
   },
 
-  async releaseClaim(id) {
-    await getDb()
-      .update(payments)
-      .set({ status: "pending", paidAt: null })
-      .where(and(eq(payments.id, id), eq(payments.status, "paid")));
+  async setChargeId(id, chargeId) {
+    await getDb().update(payments).set({ chargeId }).where(eq(payments.id, id));
   },
 
   async markFailed(id) {
@@ -52,6 +49,14 @@ export const paymentRepository: PaymentRepository = {
 
   async attachSubscription(id, subscriptionId) {
     await getDb().update(payments).set({ subscriptionId }).where(eq(payments.id, id));
+  },
+
+  async findRenewals(subscriptionId, renewsFrom) {
+    return getDb()
+      .select()
+      .from(payments)
+      .where(and(eq(payments.subscriptionId, subscriptionId), eq(payments.renewsFrom, renewsFrom)))
+      .orderBy(asc(payments.id));
   },
 
   async findLastPaidForSubscription(subscriptionId) {

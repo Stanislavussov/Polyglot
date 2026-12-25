@@ -34,6 +34,7 @@ interface ComgateReply {
   transId?: string;
   redirect?: string;
   status?: string;
+  refId?: string;
   price?: string | number;
   curr?: string;
 }
@@ -48,6 +49,13 @@ export class ComgateError extends Error {
     super(`comgate ${path}: code ${code} ${message}`.trim());
   }
 }
+
+/**
+ * Answers to a renewal that mean "this card was not charged": the method cannot repeat (1317), no saved card (1318),
+ * a problem at the bank (1319), and 1500, which Comgate uses for an unpaid charge and for its own error alike and
+ * advises to repeat up to five times. Every other code is a fault of theirs or of our keys, never the customer's.
+ */
+const REFUSED_RENEWAL = new Set([1317, 1318, 1319, 1500]);
 
 const STATUS: Record<string, ChargeStatus> = {
   PAID: "paid",
@@ -79,6 +87,7 @@ export function createComgateProvider(config: ComgateConfig): HostedPaymentProvi
       status: STATUS[reply.status ?? ""] ?? "pending",
       ...(reply.price !== undefined &&
         reply.curr && { price: { amountMinor: Number(reply.price), currency: reply.curr } }),
+      ...(reply.refId && { orderId: reply.refId }),
     };
   }
 
@@ -110,27 +119,21 @@ export function createComgateProvider(config: ComgateConfig): HostedPaymentProvi
 
     async chargeRenewal(initialChargeId, request) {
       if (!config.recurring) return null;
-      let transId: string | undefined;
       try {
-        transId = (
-          await call("POST", "/recurring.json", {
-            initRecurringId: initialChargeId,
-            price: request.price.amountMinor,
-            curr: request.price.currency,
-            label: request.label.slice(0, LABEL_MAX),
-            refId: request.orderId,
-            test: config.test,
-          })
-        ).transId;
+        const { transId } = await call("POST", "/recurring.json", {
+          initRecurringId: initialChargeId,
+          price: request.price.amountMinor,
+          curr: request.price.currency,
+          label: request.label.slice(0, LABEL_MAX),
+          refId: request.orderId,
+          test: config.test,
+        });
+        if (!transId) throw new Error("comgate /recurring.json: accepted without a transId");
+        return { chargeId: transId };
       } catch (error) {
-        // A non-zero code is a declined card: the period runs out. A network error
-        // rethrows, so an outage never expires a paying customer.
-        if (!(error instanceof ComgateError)) throw error;
-        return { chargeId: `declined-${request.orderId}`, status: "failed" };
+        if (error instanceof ComgateError && REFUSED_RENEWAL.has(error.code)) return null;
+        throw error;
       }
-      if (!transId) return { chargeId: `declined-${request.orderId}`, status: "failed" };
-      // The doc says code 0 means paid, yet asks for a status check before fulfilment.
-      return { chargeId: transId, status: (await fetchCharge(transId)).status };
     },
   };
 }

@@ -110,6 +110,8 @@ vi.mock("@polyglot/adapter-db", () => ({
     create: vi.fn().mockResolvedValue({ id: 1 }),
     findActiveByUser: vi.fn().mockResolvedValue(null),
     findExpired: vi.fn().mockResolvedValue([]),
+    withPlanLock: vi.fn((_userId: number, change: () => Promise<unknown>) => change()),
+    findById: vi.fn().mockResolvedValue(null),
     extend: vi.fn().mockResolvedValue(undefined),
     updateStatus: vi.fn().mockResolvedValue(undefined),
   },

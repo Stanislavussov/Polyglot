@@ -2123,6 +2123,8 @@ export const payments = pgTable(
     currency: varchar("currency", { length: 3 }).notNull(),
     status: text("status").$type<"pending" | "paid" | "failed">().notNull(),
     subscriptionId: integer("subscription_id").references(() => subscriptions.id, { onDelete: "set null" }),
+    /** On a renewal: the end of the period it continues, so that one month is never charged twice. Null on a purchase. */
+    renewsFrom: timestamp("renews_from", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     paidAt: timestamp("paid_at", { withTimezone: true }),
   },

@@ -49,9 +49,14 @@ const result = await createSubscriptionService({
 }).processRenewals();
 
 const after = await subscriptionRepository.findActiveByUser(userId);
-say(
-  result.renewed
-    ? `renewed: ${active.plan} via ${active.provider}, now until ${after?.currentPeriodEnd.toISOString()}`
-    : `not renewed: subscription expired, user is on ${(await userRepository.findById(userId))?.subscriptionPlan}`,
-);
+const plan = (await userRepository.findById(userId))?.subscriptionPlan;
+if (result.renewed) {
+  say(`renewed: ${active.plan} via ${active.provider}, now until ${after?.currentPeriodEnd.toISOString()}`);
+} else if (result.expired) {
+  say(`not renewed: subscription expired, user is on ${plan}`);
+} else {
+  say(
+    `not renewed yet (${result.waiting ? "refused or waiting for the bank" : "failed, see the log"}): still on ${plan}`,
+  );
+}
 await closeDb();

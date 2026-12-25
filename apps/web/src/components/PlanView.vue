@@ -280,9 +280,20 @@ async function settleReturn(): Promise<void> {
   recheck.start();
 }
 
+// Back from the payment page, Safari shows this page as it was left: every Buy button still waiting.
+function onPageShow(event: PageTransitionEvent): void {
+  if (!event.persisted) return;
+  buying.value = null;
+  void loadPlan();
+}
+
 onMounted(async () => {
+  window.addEventListener("pageshow", onPageShow);
   await settleReturn();
   await loadPlan();
 });
-onBeforeUnmount(() => recheck?.stop());
+onBeforeUnmount(() => {
+  window.removeEventListener("pageshow", onPageShow);
+  recheck?.stop();
+});
 </script>

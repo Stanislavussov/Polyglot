@@ -24,6 +24,8 @@ export interface RenewalResult {
   paid: boolean;
   /** New period end when the renewal was paid. */
   periodEnd?: Date;
+  /** Not paid yet, but not over: the plan stays, and the next sweep asks again. */
+  retry?: boolean;
 }
 
 /** Minimal subscription shape the provider needs to verify a renewal. */
@@ -37,7 +39,8 @@ export interface RenewableSubscription {
 
 export interface PaymentPort {
   createCheckout(userId: number, plan: SubscriptionPlan): Promise<CheckoutResult>;
-  verifyRenewal(subscription: RenewableSubscription): Promise<RenewalResult>;
+  /** `now` is the sweep's own clock. Throws when the provider's answer is unknown: that never ends a plan. */
+  verifyRenewal(subscription: RenewableSubscription, now: Date): Promise<RenewalResult>;
 }
 
 /** An amount in the currency's minor unit (cents), ISO 4217 currency code. */
@@ -75,6 +78,8 @@ export interface ChargeState {
   status: ChargeStatus;
   /** What the provider actually charged — compared to the order before granting. */
   price?: Money;
+  /** Our reference from the request, when the provider echoes it. */
+  orderId?: string;
 }
 
 export interface HostedPaymentProvider {
@@ -89,12 +94,8 @@ export interface HostedPaymentProvider {
    */
   fetchCharge(chargeId: string): Promise<ChargeState>;
   /**
-   * Charge the card saved by `initialChargeId` again. `null` when the provider
-   * (or this merchant account) has no recurring payments — the period then just
-   * runs out and the customer buys again.
+   * Charge the card saved by `initialChargeId` again. `null` = the charge was refused, no money moved.
+   * An accepted charge is not a paid one: its state still comes from `fetchCharge`. Any other failure throws.
    */
-  chargeRenewal(
-    initialChargeId: string,
-    request: HostedChargeRequest,
-  ): Promise<{ chargeId: string; status: ChargeStatus } | null>;
+  chargeRenewal(initialChargeId: string, request: HostedChargeRequest): Promise<{ chargeId: string } | null>;
 }

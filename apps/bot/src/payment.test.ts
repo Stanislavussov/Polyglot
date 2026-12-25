@@ -17,6 +17,8 @@ const SUBSCRIPTION: RenewableSubscription = {
   currentPeriodEnd: new Date("2026-10-01T00:00:00Z"),
 };
 
+const NOW = new Date("2026-10-01T00:30:00Z");
+
 describe("purchasePaymentPort", () => {
   it.each(["on", "true", "1", "yes", " ON "])("opens the test checkout for MOCK_PAYMENTS=%j", (value) => {
     expect(purchasePaymentPort(value)).toBe(mockPaymentAdapter);
@@ -37,20 +39,20 @@ describe("purchasePaymentPort", () => {
 
 describe("renewalPaymentPort", () => {
   it("does not renew a mock subscription once test payments are closed", async () => {
-    const result = await renewalPaymentPort(undefined).verifyRenewal(SUBSCRIPTION);
+    const result = await renewalPaymentPort(undefined).verifyRenewal(SUBSCRIPTION, NOW);
 
     expect(result.paid).toBe(false);
   });
 
   it("keeps renewing through the mock while test payments are on", async () => {
-    const result = await renewalPaymentPort("on").verifyRenewal(SUBSCRIPTION);
+    const result = await renewalPaymentPort("on").verifyRenewal(SUBSCRIPTION, NOW);
 
     expect(result).toEqual({ paid: true, periodEnd: new Date("2026-11-01T00:00:00Z") });
   });
 
-  it("never lets the mock renew a card subscription bought on the web", async () => {
-    const result = await renewalPaymentPort("on", {}).verifyRenewal({ ...SUBSCRIPTION, provider: "comgate" });
+  it("never lets the mock renew a card subscription, nor ends one because this process has no card keys", async () => {
+    const card = { ...SUBSCRIPTION, provider: "comgate" };
 
-    expect(result.paid).toBe(false);
+    await expect(renewalPaymentPort("on", {}).verifyRenewal(card, NOW)).rejects.toThrow("Comgate is not configured");
   });
 });
