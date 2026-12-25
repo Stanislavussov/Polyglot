@@ -60,11 +60,17 @@
                   <dd>
                     <ul class="mt-1 space-y-3">
                       <SuggestedWord v-for="(swap, i) in checked.swaps" :key="i" v-bind="suggested(swap.better)" @save="saveSuggested(swap.better)">
-                        <template #before><span :lang="game.languageCode">{{ swap.said }}</span> → </template>
+                        <template #before>
+                          <p>{{ t("web.explain.youSaid") }} <span :lang="game.languageCode">{{ swap.said }}</span>. {{ t("web.explain.tryWord") }}</p>
+                        </template>
                         {{ swap.why }}
                       </SuggestedWord>
                     </ul>
                   </dd>
+                </div>
+                <div v-if="checked.definition">
+                  <dt class="text-sm text-ink-muted">{{ t("web.explain.dictionary") }}</dt>
+                  <dd :lang="game.languageCode" class="break-words text-base">{{ checked.definition }}</dd>
                 </div>
                 <div v-if="checked.helpers.length > 0">
                   <dt class="text-sm text-ink-muted">{{ t("web.explain.helpers") }}</dt>
@@ -75,10 +81,6 @@
                       </SuggestedWord>
                     </ul>
                   </dd>
-                </div>
-                <div v-if="checked.definition">
-                  <dt class="text-sm text-ink-muted">{{ t("web.explain.dictionary") }}</dt>
-                  <dd :lang="game.languageCode" class="break-words text-base">{{ checked.definition }}</dd>
                 </div>
               </dl>
             </template>

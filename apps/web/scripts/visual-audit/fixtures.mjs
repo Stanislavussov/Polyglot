@@ -411,7 +411,7 @@ export function fixtures(long, ui = "en") {
         ? [1, 2].map(() => ({ said: description.split(" ")[0], better: W.word, why: W.sentence }))
         : description.includes("Dach")
           ? []
-          : [{ said: "dort", better: "in Räumen", why: "Says where exactly people live." }],
+          : [{ said: "dort", better: "in Räumen", why: "dort is any place over there, and in Räumen is inside a building." }],
       helpers: long
         ? [1, 2, 3, 4].map((n) => ({ text: `${W.word} ${n}`, meaning: W.sentence }))
         : [

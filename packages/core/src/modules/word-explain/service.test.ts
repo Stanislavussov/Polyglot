@@ -221,6 +221,7 @@ describe("explainWord", () => {
     ["an ending", { said: "peoples", better: "people" }],
     ["a small word", { said: "is evident", better: "it is evident" }],
     ["the played word itself", { said: "a talk", better: "an interview" }],
+    ["a word the learner has already said", { said: "a talk", better: "the room" }],
     ["words nobody said", { said: "a chat", better: "a discussion" }],
   ])("never offers %s as a better word", async (_name, swap) => {
     const { describeIt } = setup({ review: { betterWords: [{ ...swap, why: "потому что" }] } });

@@ -18,7 +18,7 @@ export interface ExplainSwap {
   /** Copied from the description. */
   said: string;
   better: string;
-  /** Why, in the interface language. */
+  /** How the two differ, in the interface language. */
   why: string;
 }
 

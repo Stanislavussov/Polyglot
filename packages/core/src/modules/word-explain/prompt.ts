@@ -75,8 +75,8 @@ Return JSON:
   Never list grammar, a missing or extra small word, word endings, spelling, capital letters, punctuation or broken sentences: the text usually comes from speech recognition, so these may not be the learner's.
   Each one has:
   "said": the learner's words copied exactly from the description, as few as needed.
-  "better": what to say instead in ${language}, fitting the same place. Never the played word itself.
-  "why": what the better word says or when it is used, at most 8 plain words, written in ${reader}. No "you must", no "wrong".
+  "better": what to say instead in ${language}, fitting the same place. Never the played word itself, and never a word the description already has: the learner knows that one.
+  "why": a friendly tip written in ${reader}, whatever language the rest is in. For a learner who may know neither word: what "said" means, then what "better" means, by their meaning and not by grammar terms. One natural spoken ${reader} sentence of at most 16 plain words; only the two compared words stay in ${language}. No "you must", no "wrong", no "mistake".
 "helpfulWords": ${MAX_HELPERS} ${language} words or short set phrases that make this word easy to describe next time: near synonyms, the opposite, the kind of thing it is, what it is for. Common ones a CEFR ${level} learner can use, in dictionary form. Not the played word or its relatives, and nothing the description already has.
   "text": the word. "meaning": its short translation into ${reader}, in the sense that fits here.
 "dictionaryDefinition": how a good learner's dictionary defines the word in this meaning: one short phrase in ${language}, in words simple enough for CEFR ${level}, without the word itself. For example, for "interview": "a formal meeting where somebody asks you questions".
@@ -109,7 +109,8 @@ function offersWord({ said, better, why }: ExplainSwap, { word, description }: E
   const brings = lettersOnly(better)
     .split(" ")
     .some((one) => Array.from(one).length >= MIN_WORD && !old.some((other) => sameRoot(one, other)));
-  return brings && spokenWord(better, word.text) === null;
+  // "handle or trigger": to offer "trigger" for "handle" tells the learner to say what they have just said.
+  return brings && spokenWord(better, word.text) === null && spokenWord(description, better) === null;
 }
 
 function helpersOf(words: readonly ExplainHelper[], played: string): ExplainHelper[] {

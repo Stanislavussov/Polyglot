@@ -297,3 +297,4 @@
 - The Progress page is simpler: three numbers and new achievements for days of study. The days need not be in a row, and a day off takes nothing away. A new achievement greets you on the site the next morning.
 - Kids mode now says its English words in the monster's own warm voice, so they sound livelier and more natural.
 - “Create your monster” in “First steps” now opens right there in a window: save it and you are back where you were.
+- “Explain it to the monster” now answers more clearly: first a little tip on which of your words to swap and how the two differ, then the dictionary's explanation and words that make it even easier. It no longer suggests a word you have already said.
