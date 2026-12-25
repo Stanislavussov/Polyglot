@@ -5,8 +5,10 @@ import type { Me } from "./types";
 
 const profile = { nickname: "Bagel", monster: DEFAULT_MONSTER };
 const ownProfile = { ...profile, monster: { ...DEFAULT_MONSTER, body: "ghost" as const } };
-const none = { setupDone: true, translated: false, picked: false, levelTested: false };
-const all = { setupDone: true, translated: true, picked: true, levelTested: true };
+const none = { setupDone: true, picked: false, levelTested: false };
+const unset = { enabled: true, times: [], timezone: "UTC" };
+const chosen = { enabled: true, times: ["19:00"], timezone: "Europe/Prague" };
+const all = { setupDone: true, picked: true, levelTested: true };
 
 // The module remembers the visit, so every test is a visit of its own.
 async function visit() {
@@ -30,31 +32,46 @@ beforeEach(() => {
 describe("first steps", () => {
   it("lists things to do, and never installing the app", async () => {
     const { firstSteps } = await visit();
-    const ids = (steps: typeof none) => firstSteps({ firstSteps: steps, profile }).map(({ id }) => id);
-    expect(ids(none)).toEqual(["translate", "pick", "level", "monster"]);
-    expect(ids({ ...none, setupDone: false })).toEqual(["setup", "translate", "pick", "level", "monster"]);
+    const ids = (steps: typeof none) => firstSteps({ firstSteps: steps, profile }, unset).map(({ id }) => id);
+    expect(ids(none)).toEqual(["level", "reminders", "pick", "monster"]);
+    expect(ids({ ...none, setupDone: false })).toEqual(["setup", "level", "reminders", "pick", "monster"]);
   });
 
   it("leaves out what this learner cannot open", async () => {
     const { firstSteps } = await visit();
-    const steps = firstSteps({ firstSteps: { ...none, picked: null, levelTested: null }, profile });
-    expect(steps.map(({ id }) => id)).toEqual(["translate", "monster"]);
+    const steps = firstSteps({ firstSteps: { ...none, picked: null, levelTested: null }, profile }, unset);
+    expect(steps.map(({ id }) => id)).toEqual(["reminders", "monster"]);
   });
 
   it("counts a monster as made once it differs from the app's own, and goes away when everything is done", async () => {
     const { firstSteps } = await visit();
-    expect(firstSteps({ firstSteps: all, profile }).at(-1)).toEqual({ id: "monster", done: false });
-    expect(firstSteps({ firstSteps: all, profile: ownProfile })).toEqual([]);
-    expect(firstSteps({ firstSteps: null, profile })).toEqual([]);
+    expect(firstSteps({ firstSteps: all, profile }, chosen).at(-1)).toEqual({ id: "monster", done: false });
+    expect(firstSteps({ firstSteps: all, profile: ownProfile }, chosen)).toEqual([]);
+    expect(firstSteps({ firstSteps: null, profile }, unset)).toEqual([]);
+  });
+
+  it("asks for reminders until a time and a zone are chosen, or they are turned off", async () => {
+    vi.stubEnv("TZ", "Europe/Prague");
+    const { firstSteps } = await visit();
+    const done = (reminders: typeof chosen) =>
+      firstSteps({ firstSteps: none, profile }, reminders).find(({ id }) => id === "reminders")?.done;
+    expect(done(unset)).toBe(false);
+    expect(done({ ...chosen, times: [] })).toBe(false);
+    expect(done({ ...chosen, timezone: "UTC" })).toBe(false);
+    expect(done(chosen)).toBe(true);
+    expect(done({ ...unset, enabled: false })).toBe(true);
+    vi.stubEnv("TZ", "UTC");
+    expect(done({ ...chosen, timezone: "UTC" })).toBe(true);
+    vi.unstubAllEnvs();
   });
 
   it("ticks a step at once, and the next visit opens with it ticked", async () => {
     const first = await visit();
     first.arrive({ firstSteps: { ...none } });
-    first.markStep("translated");
-    expect(first.openSteps.value[0]).toEqual({ id: "translate", done: true });
+    first.markStep("levelTested");
+    expect(first.openSteps.value[0]).toEqual({ id: "level", done: true });
     await nextTick();
-    expect((await visit()).openSteps.value[0]).toEqual({ id: "translate", done: true });
+    expect((await visit()).openSteps.value[0]).toEqual({ id: "level", done: true });
   });
 });
 
@@ -71,8 +88,8 @@ describe("the offer to install the app", () => {
 
   it("comes on the visit after the last step", async () => {
     const last = await visit();
-    last.arrive({ firstSteps: { ...all, translated: false }, profile: ownProfile, installOfferDue: true });
-    last.markStep("translated");
+    last.arrive({ firstSteps: { ...all, picked: false }, profile: ownProfile, installOfferDue: true });
+    last.markStep("picked");
     expect(last.openSteps.value).toEqual([]);
     expect(last.installOfferDue.value).toBe(false);
     await nextTick();

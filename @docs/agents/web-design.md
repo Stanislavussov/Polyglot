@@ -563,7 +563,12 @@ A new provider gets the same `.provider-btn`, never a coloured button of its own
 
 ## First steps (`FirstSteps`)
 
-The monster is made over the page the learner is on, in `MonsterSheet`; the other steps lead to their own page.
+A banner as wide as the page, on the soft primary fill, with a count badge of the steps still to do (owner, 2026-12-25:
+more visible than one quiet button). It opens the list in a sheet; the list never stands on the page itself.
+The steps are the level test and what we do not know yet, not a tour (owner, 2026-12-25): the skipped setup, the test,
+the reminders with the time zone (`NotificationSheet`, the same `NotificationForm` as in Settings), a set of words, the monster.
+
+The monster and the reminders open over the page the learner is on, in a sheet; the other steps lead to their own page.
 `MonsterEditor` is the one editor for that sheet and for the monster's own page. Saving closes the sheet and marks the step done.
 
 ## Install guide (`InstallGuide`)

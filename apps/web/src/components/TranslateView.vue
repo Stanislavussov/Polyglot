@@ -199,7 +199,6 @@ import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { usePhoneLayout } from "../lib/mobile-dock";
 import { haptic } from "../lib/haptics";
 import { useLoaderText } from "../lib/use-loader-text";
-import { markStep, translateAsked } from "../lib/first-steps";
 import { captureEarlyInput, earlyFocused, earlyText } from "../lib/early-input";
 import { useMainInput } from "../lib/use-main-input";
 import { ApiError, api } from "../lib/api";
@@ -259,7 +258,6 @@ const { focus: focusInput } = useMainInput(() => {
   const box = { translate: composer, mentor: mentorChat, grammar: grammarCheck }[mode.value];
   return box.value?.el ?? null;
 });
-watch(translateAsked, () => void setMode("translate"));
 const busy = ref(false);
 let inFlight: AbortController | null = null;
 // Past the server's own model timeout: a stalled connection otherwise left the loader spinning for good.
@@ -543,7 +541,6 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
     template.cardShown(true);
     haptic("success");
     remember(fresh);
-    markStep("translated");
     // Only on success: a failed or clarifying answer keeps the text so the user can retry or edit it.
     text.value = "";
   } catch (error) {

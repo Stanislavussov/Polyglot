@@ -1,15 +1,16 @@
 <template>
-  <!-- What a newcomer may still do, in any order. One quiet button: the list opens only when asked for (owner, 2026-12-25). -->
+  <!-- What a newcomer may still do, in any order. A banner with how many are left; the list opens only when asked for (owner, 2026-12-25). -->
   <div>
     <button
       id="first-steps"
       type="button"
       aria-haspopup="dialog"
-      class="state-layer flex min-h-11 max-w-full items-center gap-3 rounded-3xl bg-surface px-4 py-2 text-left text-sm font-semibold text-primary"
+      class="state-layer flex min-h-14 w-full items-center gap-3 rounded-2xl bg-primary-soft px-4 py-3 text-left text-base font-semibold text-primary-soft-fg"
       @click="open = true"
     >
-      <ListChecks class="size-5 shrink-0" aria-hidden="true" />
-      <span class="min-w-0">{{ t("web.firstSteps.title") }}</span>
+      <ListChecks class="size-6 shrink-0" aria-hidden="true" />
+      <span class="min-w-0 flex-1">{{ t("web.firstSteps.title") }}<span class="sr-only"> – {{ t("web.firstSteps.left", { count: left }) }}</span></span>
+      <span class="grid h-7 min-w-7 shrink-0 place-items-center rounded-full bg-primary px-2 text-sm font-bold tabular-nums text-primary-fg" aria-hidden="true">{{ left }}</span>
       <ChevronRight class="size-5 shrink-0" aria-hidden="true" />
     </button>
 
@@ -37,22 +38,23 @@
 
 <script setup lang="ts">
 import { ChevronRight, Circle, CircleCheck, ListChecks } from "lucide-vue-next";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import type { FirstStep, FirstStepId } from "../lib/first-steps";
 import { t } from "../lib/i18n";
 import BottomSheet from "./BottomSheet.vue";
 
 const LABEL: Record<FirstStepId, string> = {
   setup: "web.firstSteps.setup",
-  translate: "web.firstSteps.translate",
-  pick: "web.firstSteps.pick",
   level: "web.path.level.title",
+  reminders: "web.firstSteps.reminders",
+  pick: "web.firstSteps.pick",
   monster: "web.firstSteps.monster",
 };
 
-defineProps<{ steps: FirstStep[] }>();
+const props = defineProps<{ steps: FirstStep[] }>();
 const emit = defineEmits<{ start: [id: FirstStepId]; hide: [] }>();
 
+const left = computed(() => props.steps.filter(({ done }) => !done).length);
 const open = ref(false);
 let chosen: FirstStepId | "hide" | null = null;
 
@@ -61,7 +63,7 @@ function leave(choice: FirstStepId | "hide"): void {
   open.value = false;
 }
 
-// Acted on once the sheet is gone: while it is open it holds the focus, and the text box could not take it.
+// Acted on once the sheet is gone: while it is open it holds the focus, and the next one could not take it.
 function afterClose(event: Event): void {
   const choice = chosen;
   chosen = null;
