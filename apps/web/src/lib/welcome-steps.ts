@@ -1,3 +1,5 @@
+import type { DemoCard } from "./types";
+
 export type WelcomeStep = "native" | "languages" | "levels" | "demo" | "done";
 
 const NUMBERED: readonly WelcomeStep[] = ["native", "languages", "levels", "demo"];
@@ -23,11 +25,21 @@ export function stepNumber(step: WelcomeStep): number {
   return step === "done" ? WELCOME_STEP_COUNT : NUMBERED.indexOf(step) + 1;
 }
 
-export function demoWords(hookWords: Record<string, string[]>): { lang: string; word: string }[] {
+export interface DemoWord {
+  lang: string;
+  word: string;
+}
+
+/** By language too: "no" and "si" are words of more than one language. */
+export function findDemoCard(cards: readonly DemoCard[], item: DemoWord | null): DemoCard | null {
+  return cards.find((card) => card.sourceLang === item?.lang && card.original === item.word) ?? null;
+}
+
+export function demoWords(hookWords: Record<string, string[]>): DemoWord[] {
   const lists = Object.entries(hookWords);
   const longest = Math.max(0, ...lists.map(([, words]) => words.length));
   const seen = new Set<string>();
-  const picked: { lang: string; word: string }[] = [];
+  const picked: DemoWord[] = [];
   for (let i = 0; i < longest; i++) {
     for (const [lang, words] of lists) {
       const word = words[i];

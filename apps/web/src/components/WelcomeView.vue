@@ -67,10 +67,10 @@
         <li v-for="item in hookWords" :key="item.word">
           <button
             type="button"
-            :class="item.word === tried ? 'btn-primary' : 'btn-secondary'"
-            :aria-pressed="item.word === tried"
+            :class="item === tried ? 'btn-primary' : 'btn-secondary'"
+            :aria-pressed="item === tried"
             :disabled="busy"
-            @click="tryWord(item.word)"
+            @click="tryWord(item)"
           >
             <LangFlag :code="item.lang" />{{ item.word }}
           </button>
@@ -114,8 +114,8 @@ import { inviteTokenIn } from "../lib/invite-link";
 import { returnPath } from "../lib/return-path";
 import { browserZone } from "../lib/browser-zone";
 import { saveSettings, settings } from "../lib/settings-store";
-import type { TranslateResult } from "../lib/types";
-import { demoWords, languageOfWord, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
+import type { DemoCard } from "../lib/types";
+import { type DemoWord, demoWords, findDemoCard, languageOfWord, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
 import ChoiceFlag from "./ChoiceFlag.vue";
 import GoalLevels from "./GoalLevels.vue";
 import LangFlag from "./LangFlag.vue";
@@ -132,9 +132,10 @@ const learning = ref<string[]>([]);
 const tooMany = ref(false);
 const busy = ref(false);
 const failed = ref(false);
-const hookWords = ref<{ lang: string; word: string }[]>([]);
-const tried = ref<string | null>(null);
-const demo = ref<TranslateResult | null>(null);
+const hookWords = ref<DemoWord[]>([]);
+const demoCards = ref<DemoCard[]>([]);
+const tried = ref<DemoWord | null>(null);
+const demo = computed(() => findDemoCard(demoCards.value, tried.value));
 const trial = ref<{ days: number; words: number; extraDays: number } | null>(null);
 const heading = ref<HTMLElement | null>(null);
 
@@ -189,8 +190,8 @@ function toggle(code: string): void {
 async function loadDemo(): Promise<void> {
   const status = await api.onboarding();
   hookWords.value = demoWords(status.hookWords);
+  demoCards.value = status.demoCards;
   tried.value = null;
-  demo.value = null;
   step.value = "demo";
 }
 
@@ -216,10 +217,14 @@ function openDemo(): void {
   });
 }
 
-function tryWord(word: string): void {
-  tried.value = word;
+function tryWord(item: DemoWord): void {
+  tried.value = item;
+  failed.value = false;
+  if (demo.value) return;
+  // Only a word with no prepared card waits for the AI, and only once.
   void run(async () => {
-    demo.value = await api.translate(word);
+    const { emoji, translations } = await api.translate(item.word, { lazyDetails: true });
+    demoCards.value.push({ sourceLang: item.lang, original: item.word, emoji, translations });
   });
 }
 
@@ -258,7 +263,10 @@ onMounted(async () => {
   const resumed = inviter.value ? "native" : status && (!status.onboarded || status.step === 2) ? resumeStep(status.step, learning.value) : "native";
   // Announcing "native" unconditionally rewound a learner's saved step on every reload.
   if (resumed === "native") void api.onboardingStep("native").catch(() => undefined);
-  if (resumed === "demo" && status) hookWords.value = demoWords(status.hookWords);
+  if (resumed === "demo" && status) {
+    hookWords.value = demoWords(status.hookWords);
+    demoCards.value = status.demoCards;
+  }
   step.value = resumed;
   starting.value = false;
 });

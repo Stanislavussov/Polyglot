@@ -390,7 +390,20 @@ export function fixtures(long, ui = "en") {
           ],
       definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
     }),
-    "GET /onboarding": { onboarded: false, step: 0, hookWords: { de: ["Hund", "Katze"] } },
+    // "Hund" has a prepared card, "Katze" goes to the live translator.
+    "GET /onboarding": {
+      onboarded: false,
+      step: 0,
+      hookWords: { de: ["Hund", "Katze"] },
+      demoCards: [
+        {
+          sourceLang: "de",
+          original: "Hund",
+          emoji: "🐕",
+          translations: [{ lang: "ru", text: long ? W.sentence : "собака" }, { lang: "en", text: long ? W.word : "dog" }],
+        },
+      ],
+    },
     "GET /word-picker/presets": {
       presets: [
         { id: 1, emoji: "✈️", title: long ? "Путешествия, аэропорты, гостиницы и общественный транспорт" : "Travel", langs: [{ code: "de", flag: "🇩🇪", name: "Deutsch" }] },

@@ -6,8 +6,10 @@
  * - the device's timezone becomes the new learner's own: daily limits end at their midnight;
  * - someone brought by a friend's link gets in with their languages alone, trial included; the rest stays in the
  *   first steps until they finish it, and finishing is not a second onboarding;
+ * - every demo word of every language comes with its card already translated, so a tap asks the AI for nothing;
  * - completing marks the account onboarded, so the bot skips its own onboarding.
  */
+import { getHookWordLanguages } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { createWebHarness } from "./test-helpers/web-harness.js";
@@ -45,6 +47,32 @@ describe("web onboarding", () => {
     expect(done).toMatchObject({ status: 200, body: { trial: { days: 7 } } });
     expect((await users.findById(me.id))?.onboarded).toBe(true);
     expect((await call("GET", "/api/me")).body).toMatchObject({ onboarded: true });
+  });
+
+  it("has a ready card for every demo word, in the learner's native language first", async () => {
+    const web = await createWebHarness();
+    const login = await web.login(uniqueTelegramId());
+    const all = getHookWordLanguages();
+    for (const lang of all) {
+      const nativeLang = lang === "ru" ? "kk" : "ru";
+      const others = all.filter((code) => code !== lang && code !== nativeLang);
+      // Four learning languages at most: every pair is met in three turns.
+      for (let i = 0; i < others.length; i += 3) {
+        const more = others.slice(i, i + 3);
+        const learningLangs = [lang, ...more];
+        await web.call(login.cookie, "PATCH", "/api/settings", { nativeLang });
+        expect((await web.call(login.cookie, "PATCH", "/api/settings", { learningLangs })).status).toBe(200);
+        const { hookWords, demoCards } = (await web.call(login.cookie, "GET", "/api/onboarding")).body as {
+          hookWords: Record<string, string[]>;
+          demoCards: { sourceLang: string; original: string; emoji: string; translations: { lang: string }[] }[];
+        };
+        for (const word of hookWords[lang] ?? []) {
+          const card = demoCards.find((c) => c.sourceLang === lang && c.original === word);
+          expect(card?.emoji, `${lang}: ${word}`).toBeTruthy();
+          expect(card?.translations.map((line) => line.lang)).toEqual([nativeLang, ...more]);
+        }
+      }
+    }
   });
 
   it("lets a friend's guest in after the languages, and keeps the rest of the setup for later", async () => {

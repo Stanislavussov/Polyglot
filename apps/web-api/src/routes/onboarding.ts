@@ -5,6 +5,7 @@ import {
   isTrial,
   isUnlimitedRole,
   logEvent,
+  type OnboardingDemoTranslation,
   SETUP_DONE_STEP,
   SETUP_LEFT_STEP,
   TRIAL_DAYS,
@@ -27,6 +28,15 @@ const HOOK_PICKS = 3;
 const completeSchema = z.object({ quick: z.boolean().optional() });
 const stepSchema = z.object({ step: z.enum(["native", "languages", "demo"]) });
 
+/** The word's card for this learner, as the page shows it; null when a language they use has no prepared text. */
+function demoCard(row: OnboardingDemoTranslation, langs: string[]) {
+  const translations = langs
+    .filter((lang) => lang !== row.sourceLang)
+    .map((lang) => ({ lang, text: row.translations[lang] ?? "" }));
+  if (translations.length === 0 || translations.some(({ text }) => text === "")) return null;
+  return { sourceLang: row.sourceLang, original: row.headword, emoji: row.emoji, translations };
+}
+
 // A gift, not a step: a failure leaves the learner on free and onboarding goes on, as in the bot.
 async function grantTrialQuietly(services: WebServices, user: User): Promise<void> {
   const subscriptions = services.subscriptionRepository;
@@ -45,6 +55,8 @@ export function onboardingRoutes(app: FastifyInstance, services: WebServices): v
     const user = request.learner;
     const settings = await services.userRepository.getSettings(user.id);
     const learningLangs = settings?.learningLangs ?? [];
+    const cardLangs = [...new Set([...(settings?.nativeLang ? [settings.nativeLang] : []), ...learningLangs])];
+    const prepared = await services.onboardingDemoTranslationRepository.listByLangs(learningLangs);
     return {
       onboarded: user.onboarded,
       step: user.onboardingStep,
@@ -56,6 +68,8 @@ export function onboardingRoutes(app: FastifyInstance, services: WebServices): v
             .map((w) => w.headword),
         ]),
       ),
+      // Shown the moment a word is tapped; a word without one is translated live.
+      demoCards: prepared.flatMap((row) => demoCard(row, cardLangs) ?? []),
     };
   });
 

@@ -1056,13 +1056,23 @@ async function levelsWalk(page, shot) {
   return check.stages;
 }
 
-/** The first visit up to the level step: native language, languages, levels. */
+/** The first visit up to the demo: native language, languages, levels, a prepared word. */
 async function welcomeWalk(page, shot) {
   const check = stageChecker(page, shot);
   await page.locator(".card .choice").nth(1).click();
   await page.locator(".card .btn-primary").click();
   await page.locator("#goal-level-de").waitFor();
   await check("levels");
+  await page.locator(".card .btn-primary").click();
+  // A prepared word must open without asking the translator.
+  let asked = 0;
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/translate")) asked += 1;
+  });
+  await page.locator(".card ul button").first().click();
+  await page.locator("[aria-live] ul").waitFor({ timeout: 1000 });
+  if (asked > 0) throw new Error("welcome: a prepared demo word asked the translator");
+  await check("demo");
   return check.stages;
 }
 

@@ -11,6 +11,7 @@ import type {
   CardDetailsPart,
   CardFrontFields,
   ClarificationOption,
+  DemoCard,
   Dictionary,
   DictionaryFilterState,
   DictionaryInvitation,
@@ -416,7 +417,10 @@ export const api = {
   /** An expression from the feed, which is stored nowhere; the signed token names its text. */
   expressionAudio: (token: string): Promise<Blob> => fetchAudio("/api/expressions/audio", { token }),
   onboarding: () =>
-    request<{ onboarded: boolean; step: number; hookWords: Record<string, string[]> }>("GET", "/onboarding"),
+    request<{ onboarded: boolean; step: number; hookWords: Record<string, string[]>; demoCards: DemoCard[] }>(
+      "GET",
+      "/onboarding",
+    ),
   onboardingStep: (step: "native" | "languages" | "demo") => request<void>("POST", "/onboarding/step", { step }),
   completeOnboarding: (quick = false) =>
     request<{ trial: { days: number; words: number; extraDays: number } | null }>("POST", "/onboarding/complete", {
