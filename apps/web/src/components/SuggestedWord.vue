@@ -1,18 +1,22 @@
 <template>
   <li class="break-words text-base">
     <slot name="before" />
-    <!-- The word itself is the button: a pill at the end of the row was too big, and it was unclear which line it saved (owner, 2026-12-25). -->
+    <b :lang="lang">{{ word }}</b>
+    <!-- Right after its word: at the end of the row it was unclear which line it saved, and a pill with a name was too big (owner, 2026-12-25). -->
     <button
       type="button"
-      :class="['relative max-w-full break-words rounded-lg text-left after:absolute after:-inset-2 after:content-[\'\']', saving && 'opacity-60']"
+      :class="[
+        'state-layer relative ml-2 inline-grid size-7 place-items-center rounded-full align-middle after:absolute after:-inset-2 after:rounded-full after:content-[\'\']',
+        saved ? 'bg-secondary text-secondary-fg' : 'bg-primary text-primary-fg',
+        saving && 'opacity-60',
+      ]"
       :aria-label="`${label}: ${word}`"
       :title="label"
       :aria-disabled="saved || undefined"
       :aria-busy="saving || undefined"
       @click="emit('save')"
     >
-      <b :lang="lang" :class="!saved && 'underline decoration-dotted decoration-2 underline-offset-4'">{{ word }}</b>
-      <component :is="saved ? Check : BookmarkPlus" class="ml-1.5 inline size-4 align-[-0.125em] text-primary-text" aria-hidden="true" />
+      <component :is="saved ? Check : BookmarkPlus" class="size-4" aria-hidden="true" />
     </button>
     <p class="text-sm"><slot /></p>
     <LimitNotice v-if="failed && limit" class="mt-2" :reset-at="limit.resetAt" />
@@ -26,7 +30,7 @@ import { computed } from "vue";
 import { t } from "../lib/i18n";
 import LimitNotice from "./LimitNotice.vue";
 
-/** A word the app suggests, saved by a tap on it: nothing the learner may want to keep is only to be read. */
+/** A word the app suggests, with its own Save: nothing the learner may want to keep is only to be read. */
 const props = defineProps<{
   word: string;
   lang: string;
