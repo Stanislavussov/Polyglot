@@ -14,9 +14,9 @@ function storage(value: string | null) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("what the slope remembers", () => {
-  it("begins with the skier at A2 and comes back as it was saved", () => {
+  it("begins with the skier, no level chosen, and comes back as it was saved", () => {
     storage(null);
-    expect(loadSlope()).toMatchObject({ kind: "phrasal", level: "A2", known: {} });
+    expect(loadSlope()).toMatchObject({ kind: "phrasal", level: null, known: {} });
     const settings = {
       ...loadSlope(),
       kind: "collocation" as const,
@@ -29,8 +29,8 @@ describe("what the slope remembers", () => {
 
   it("starts afresh from a broken record or an unknown choice", () => {
     storage("{oops");
-    expect(loadSlope().level).toBe("A2");
+    expect(loadSlope().level).toBeNull();
     storage('{"level":"Z9","kind":"sledge"}');
-    expect(loadSlope()).toMatchObject({ kind: "phrasal", level: "A2" });
+    expect(loadSlope()).toMatchObject({ kind: "phrasal", level: null });
   });
 });

@@ -55,12 +55,7 @@
           </label>
         </div>
       </fieldset>
-      <div role="group" aria-labelledby="slope-level" class="space-y-2">
-        <p id="slope-level" class="text-base font-medium">{{ t("web.run.level") }}</p>
-        <div class="flex flex-wrap gap-2">
-          <ToggleChip v-for="level in PAIR_LEVELS" :key="level" :pressed="saved.level === level" @click="change({ level })">{{ level }}</ToggleChip>
-        </div>
-      </div>
+      <GameLevel :levels="PAIR_LEVELS" :model-value="level" @update:model-value="change({ level: $event })" />
       <div>
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
           <span class="min-w-0 text-base">{{ t("web.feed.calm") }}</span>
@@ -81,6 +76,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from "vue";
+import { gameLevel } from "../lib/game-level";
 import { lang, t } from "../lib/i18n";
 import { dayOf, remember } from "../lib/kids-memory";
 import { loadPart } from "../lib/load-part";
@@ -94,10 +90,10 @@ import { chooseFamilies, type Family } from "../lib/slope/ride";
 import { loadSlope, type SlopeSettings, saveSlope } from "../lib/slope/store";
 import type { PlayedPhrase } from "../lib/use-game-phrases";
 import BackLink from "./BackLink.vue";
+import GameLevel from "./GameLevel.vue";
 import GamePhrases from "./GamePhrases.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import SlopeStage from "./SlopeStage.vue";
-import ToggleChip from "./ToggleChip.vue";
 
 const TOPICS: readonly { kind: PairKind; example: string }[] = [
   { kind: "phrasal", example: "give up, wake up, grow up" },
@@ -108,6 +104,7 @@ const english = computed(() => settings.value?.learningLangs.includes("en") ?? f
 const hintLang = computed(() => settings.value?.nativeLang ?? lang.value);
 
 const saved = shallowRef(loadSlope());
+const level = computed(() => saved.value.level ?? gameLevel(PAIR_LEVELS, settings.value?.levels?.en));
 const calm = computed(() => saved.value.calm ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const checked = (event: Event): boolean => (event.target as HTMLInputElement).checked;
 function change(patch: Partial<SlopeSettings>): void {
@@ -142,11 +139,11 @@ async function begin(): Promise<void> {
   sound.value?.close();
   // Before the first wait: a phone lets sound out only from inside the tap.
   sound.value = new RunSound(true, saved.value.sound, "/slope/audio");
-  const { kind, level, known: knowledge } = saved.value;
+  const { kind, known: knowledge } = saved.value;
   try {
     const all = (await loadPart("slope-pairs", () => import("@polyglot/core/slope-pairs.json")))
       .default as unknown as readonly WordPair[];
-    const fitting = all.filter((pair) => pair.kind === kind && pair.level === level);
+    const fitting = all.filter((pair) => pair.kind === kind && pair.level === level.value);
     families.value = chooseFamilies(fitting, knowledge, dayOf(new Date()), Math.random);
   } catch {
     fail();
