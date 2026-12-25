@@ -26,6 +26,7 @@ import { dismissMenuMessage } from "./helpers/edit-message.helper.js";
 import { handleExpressionsCommand } from "./helpers/expressions.helper.js";
 import { handleVideosCommand } from "./helpers/video-vocabulary.helper.js";
 import { handlePickWordsCommand } from "./helpers/word-picker.helper.js";
+import { handleLevelTestStart } from "./level-test.scene.js";
 import { handleMentorCommand } from "./mentor.scene.js";
 import { handleMistakesStart } from "./mistakes.scene.js";
 
@@ -43,6 +44,13 @@ interface LearnMode {
  * over words you do, then the open-ended sources.
  */
 const LEARN_MODES: readonly LearnMode[] = [
+  {
+    callback: "lrn:level",
+    icon: "🧭",
+    labelKey: "web.path.level.title",
+    run: handleLevelTestStart,
+    feature: FEATURE_KEYS.path,
+  },
   {
     callback: "lrn:pick",
     icon: "✨",
@@ -100,7 +108,7 @@ export const LEARN_BACK_CALLBACK = "menu:root";
  */
 export const LEARN_CALLBACK_PATTERN = /^lrn:/;
 
-const NOT_FOR_EVERYONE: ReadonlySet<FeatureKey> = new Set([FEATURE_KEYS.mistakes]);
+const NOT_FOR_EVERYONE: ReadonlySet<FeatureKey> = new Set([FEATURE_KEYS.mistakes, FEATURE_KEYS.path]);
 
 /** `hidden`: the modes kept from this learner; by default what is still being tried out. */
 export function buildLearnKeyboard(

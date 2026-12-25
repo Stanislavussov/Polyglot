@@ -18,6 +18,7 @@ import type { NotificationRepository } from "./notification.repository.js";
 import type { NotificationTemplateRepository } from "./notification-template.repository.js";
 import type { OnboardingDemoCardRepository } from "./onboarding-demo-card.repository.js";
 import type { PaymentPort } from "./payment.port.js";
+import type { PlacementRepository } from "./placement.repository.js";
 import type { ProductEventRepository } from "./product-event.repository.js";
 import type { PromoRepository } from "./promo.repository.js";
 import type { QuickTranslationRepository } from "./quick-translation.repository.js";
@@ -70,6 +71,8 @@ export interface ServiceContainer {
   conversationRepository: ConversationRepository;
   /** Mistakes from every section, scheduled for review until fixed (Task 90). */
   learningMistakeRepository: LearningMistakeRepository;
+  /** The level a learner really has, from the level test (Task 100). */
+  placementRepository: PlacementRepository;
   /** Effort journal and momentum snapshot — the only writer of `momentum_events` (Task 81). */
   momentumService: MomentumService;
   /** Goal ladder on `/progress`: month ledger and the every-N-months reward. */

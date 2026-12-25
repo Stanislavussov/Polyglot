@@ -25,8 +25,6 @@ export {
 } from "./language-cache.js";
 export type { MomentumBackfillOptions, MomentumBackfillResult } from "./momentum-backfill.js";
 export { runMomentumBackfill } from "./momentum-backfill.js";
-export type { ProgressBackfillResult } from "./progress-backfill.js";
-export { runProgressBackfill } from "./progress-backfill.js";
 export type { AdminUser } from "./repositories/admin-user.repository.js";
 export { adminUserRepository } from "./repositories/admin-user.repository.js";
 export type { AIModelRow } from "./repositories/ai-model.repository.js";
@@ -110,6 +108,7 @@ export { onboardingDemoCardRepository } from "./repositories/onboarding-demo-car
 export { onboardingDemoTranslationRepository } from "./repositories/onboarding-demo-translation.repository.js";
 export { passkeyRepository } from "./repositories/passkey.repository.js";
 export { paymentRepository } from "./repositories/payment.repository.js";
+export { placementRepository } from "./repositories/placement.repository.js";
 export { planFeatureAccessRepository } from "./repositories/plan-feature-access.repository.js";
 export { practiceStatsRepository } from "./repositories/practice-stats.repository.js";
 export type {

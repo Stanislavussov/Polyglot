@@ -59,6 +59,7 @@ export type WebServices = Pick<
   | "progressService"
   | "conversationRepository"
   | "learningMistakeRepository"
+  | "placementRepository"
 > & {
   /** Web-only: the bot reads subscriptions straight from adapter-db when it delivers. */
   pushSubscriptionRepository: PushSubscriptionRepository;

@@ -36,7 +36,7 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
    detail folds under a `CardFold` (Progress). No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
-   a gift or a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
+   a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
    to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
    Above it, while the site is in beta, `BetaBar` stands on every page but onboarding and cannot be closed (owner,
    2026-12-24): it opens the feedback form (`ReportSheet`) in place. The sign-in page only says "beta", with no link:

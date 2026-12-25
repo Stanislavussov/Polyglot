@@ -32,22 +32,6 @@ async function learnerLang(services: WebServices, userId: number): Promise<Suppo
 }
 
 export function progressRoutes(app: FastifyInstance, services: WebServices): void {
-  // The thin bar every page shows: only the nearest step (and a gift, if this open granted one).
-  // No seen/recovery marks here — those belong to opening the Progress tab itself.
-  app.get("/api/progress/goal", async (request) => {
-    if (!(await services.settings.getMotivationConfig()).enabled) return { nearest: null, rewards: [] };
-    const userId = request.learner.id;
-    const now = new Date();
-    const view = await services.progressService.getProgressView(userId, now);
-    if (!view) return { nearest: null, rewards: [] };
-    const [lang, snapshot] = await Promise.all([
-      learnerLang(services, userId),
-      services.momentumService.getSnapshot(userId, now),
-    ]);
-    const copy = renderProgressLadder(view, snapshot.band, lang);
-    return { nearest: copy.nearest, rewards: copy.rewards };
-  });
-
   app.get("/api/progress", async (request) => {
     const config = await services.settings.getMotivationConfig();
     if (!config.enabled) return { enabled: false };
@@ -110,17 +94,6 @@ export function progressRoutes(app: FastifyInstance, services: WebServices): voi
               ladder: {
                 day: ladder.day,
                 week: ladder.week,
-                month: {
-                  activeDays: ladder.month.activeDays,
-                  minActiveDays: ladder.month.minActiveDays,
-                  mature: ladder.month.matureGained,
-                  saved: ladder.month.savedGained,
-                  minNewWords: ladder.month.minNewWords,
-                  counted: ladder.month.counted,
-                },
-                cycleMonths: ladder.cycleMonths,
-                monthsForReward: ladder.monthsForReward,
-                gift: ladder.gift,
                 milestone: ladder.milestone,
               },
             }

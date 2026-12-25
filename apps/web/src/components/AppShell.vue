@@ -81,13 +81,12 @@
       <TestAccountBar />
       <!-- No way to close it while the site is in beta. Not in onboarding, which has one thing to finish. -->
       <BetaBar v-if="!onboarding" />
-      <!-- Silent by default: a gift just earned shows once, the install offer only on the start page, never over a task. -->
+      <!-- Silent by default: a reward just earned shows once, the install offer only on the start page, never over a task. -->
       <Transition name="collapse">
         <div v-if="stripNews" class="collapse-box">
           <div>
-            <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" href="/progress/" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
             <TopStrip
-              v-else-if="stripNews === 'second-way'"
+              v-if="stripNews === 'second-way'"
               :text="t('web.passkey.strip')"
               href="/settings/"
               :hide-label="t('web.push.noticeClose')"
@@ -137,6 +136,8 @@
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
         <FirstSteps v-if="stepsLeft.length" class="mb-6" :steps="stepsLeft" @start="startStep" @hide="hideFirstSteps" />
+        <!-- One invitation at a time: the first steps come first. -->
+        <LevelOffer v-else-if="page === 'translate' && levelOffered" class="mb-6" @open="navigate('path')" @hide="hideLevelOffer" />
         <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
         <component :is="content" v-else :key="address" />
       </div>
@@ -176,6 +177,7 @@ import {
   switchNoticeShown,
 } from "../lib/push";
 import { type FirstStepId, firstSteps, hideFirstSteps, knownSteps, rememberSteps } from "../lib/first-steps";
+import { hideLevelOffer, levelOffered } from "../lib/level-offer";
 import { shouldOfferGuide } from "../lib/install-guide";
 import { inviteTokenIn } from "../lib/invite-link";
 import {
@@ -210,6 +212,7 @@ import GrammarCheckView from "./GrammarCheckView.vue";
 import HomeLink from "./HomeLink.vue";
 import GamesView from "./GamesView.vue";
 import LearnView from "./LearnView.vue";
+import LevelOffer from "./LevelOffer.vue";
 import LessonView from "./LessonView.vue";
 import MistakesView from "./MistakesView.vue";
 import TalkView from "./TalkView.vue";
@@ -222,6 +225,7 @@ import MobileDock from "./MobileDock.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
 import { featureAccess, planRowIn, plansFor, showPlansFor } from "../lib/paid-features";
+import PathView from "./PathView.vue";
 import PlanView from "./PlanView.vue";
 import PromoView from "./PromoView.vue";
 import ProgressView from "./ProgressView.vue";
@@ -290,6 +294,7 @@ const views = {
   friends: FriendsView,
   friend: FriendView,
   words: FriendWordsView,
+  path: PathView,
 } as const;
 
 const PAGE_PATH: Record<PageName, string> = {
@@ -325,6 +330,7 @@ const PAGE_PATH: Record<PageName, string> = {
   friends: "/friends/",
   friend: "/friends/profile/",
   words: "/friends/words/",
+  path: "/path/",
 };
 // Message keys: a tab title in English sat next to a page in the learner's language.
 const PAGE_TITLE: Record<PageName, string> = {
@@ -360,6 +366,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   friends: "web.friends.title",
   friend: "web.friends.profile",
   words: "web.friends.title",
+  path: "web.learn.hub.path.title",
 };
 
 function setTitle(target: PageName): void {
@@ -411,7 +418,6 @@ const ready = ref(false);
 const drawerOpen = ref(false);
 useTouchScrollLock(drawerOpen);
 const { collapsed, dragging, toggle: toggleSidebar, startDrag } = useSidebar();
-const gift = ref<string | null>(null);
 
 onMounted(async () => {
   // A 401 here redirects to the login page inside the api client; any other failure still renders the shell in English.
@@ -524,7 +530,7 @@ function startStep(id: FirstStepId): void {
 
 const newRewards = computed(() => me.value?.newRewards ?? []);
 const stripNews = computed(() =>
-  topStripNews({ page: page.value, gift: gift.value, rewards: newRewards.value.length > 0, secondWay: secondWayOffer.value, installOffer: installOffer.value && !stepsLeft.value.length }),
+  topStripNews({ page: page.value, rewards: newRewards.value.length > 0, secondWay: secondWayOffer.value, installOffer: installOffer.value && !stepsLeft.value.length }),
 );
 
 // The browser's own install window needs this very tap, so a browser that has one skips the guide.
@@ -548,28 +554,10 @@ watch([ready, page], ([isReady, current]) => {
   if (isReady && mode) practiceStep(mode, "opened");
 });
 
-// Fetched only off the Progress tab: that tab announces a fresh gift itself, and the claim is consumed by whichever
-// request makes it, so it is shown on whatever page made it. A failure leaves the strip out.
-let giftRequested = false;
-watch(
-  [ready, page],
-  async ([isReady, current]) => {
-    if (!isReady || current === "progress" || giftRequested) return;
-    giftRequested = true;
-    gift.value = (await api.progressGoal().catch(() => null))?.rewards[0] ?? null;
-  },
-  { immediate: true },
-);
-
 function openSecondWay(): void {
   endSecondWayOffer();
   askForSignInSheet();
   navigate("settings");
-}
-
-function openGift(): void {
-  gift.value = null;
-  navigate("progress");
 }
 
 let swipeStart: SwipePoint | null = null;

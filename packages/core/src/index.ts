@@ -100,19 +100,14 @@ export type {
   RenewalResult,
 } from "./ports/payment.port.js";
 export type { CreatePaymentInput, Payment, PaymentRepository } from "./ports/payment.repository.js";
+export type { NewPlacementResult, PlacementRepository, PlacementResult } from "./ports/placement.repository.js";
 export type {
   ProductEvent,
   ProductEventRepository,
   RecordProductEventInput,
 } from "./ports/product-event.repository.js";
 export { PRODUCT_EVENTS } from "./ports/product-event.repository.js";
-export type {
-  CloseAndClaimInput,
-  CloseAndClaimResult,
-  ProgressMonth,
-  ProgressRepository,
-  RewardGrant,
-} from "./ports/progress.repository.js";
+export type { ProgressRepository } from "./ports/progress.repository.js";
 export type {
   FeatureGrant,
   GiftPlan,
@@ -464,29 +459,15 @@ export type { ProgressLadderCopy } from "./modules/momentum/progress-copy.js";
 export { renderProgressLadder } from "./modules/momentum/progress-copy.js";
 export type {
   ActivityEvent,
-  GrantAction,
-  MonthStats,
-  PlanDays,
-  PlanInterval,
   ProgressGoalsConfig,
   ProgressGoalType,
 } from "./modules/momentum/progress-goals.js";
 export {
-  activityStats,
-  cyclesToClaim,
   DEFAULT_PROGRESS_GOALS,
   dayTaskState,
-  grantAction,
-  isMonthCounted,
-  longestHeldPlan,
-  monthBounds,
-  monthKey,
-  monthsBetween,
   nearestGoal,
   nextMilestone,
   PROGRESS_MILESTONES,
-  planDaysForMonth,
-  previousMonth,
   progressGoalsConfig,
   rhythmWeek,
   safeTimezone,
@@ -505,6 +486,7 @@ export {
 } from "./modules/onboarding/video-suggestions.js";
 export * from "./modules/photo-translate/index.js";
 export * from "./modules/photo-words/index.js";
+export * from "./modules/placement/index.js";
 export * from "./modules/practice/index.js";
 export * from "./modules/product-features/index.js";
 export * from "./modules/promo/promo.js";

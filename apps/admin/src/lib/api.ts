@@ -660,12 +660,8 @@ export interface MotivationSettings {
   praiseEnabled: boolean;
   recoveryEnabled: boolean;
   progressGoalsEnabled: boolean;
-  progressMinActiveDays: number;
-  progressMinNewWords: number;
   progressDayTaskReviews: number;
   progressRhythmDays: number;
-  progressMonthsForReward: number;
-  progressRewardDays: number;
 }
 
 export const settings = {

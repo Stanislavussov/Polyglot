@@ -19,12 +19,8 @@ describe("parseMotivationConfig", () => {
       praiseEnabled: false,
       recoveryEnabled: false,
       progressGoalsEnabled: false,
-      progressMinActiveDays: 12,
-      progressMinNewWords: 10,
       progressDayTaskReviews: 5,
       progressRhythmDays: 4,
-      progressMonthsForReward: 5,
-      progressRewardDays: 30,
     });
   });
 
@@ -46,7 +42,7 @@ describe("parseMotivationConfig", () => {
 
   it("keeps the goal ladder hidden and its thresholds sane when a value is garbage", () => {
     expect(
-      parseMotivationConfig({ progressGoalsEnabled: "on", progressMinActiveDays: 0, progressRewardDays: 14 }),
-    ).toEqual({ ...DEFAULT_MOTIVATION_CONFIG, progressRewardDays: 14 });
+      parseMotivationConfig({ progressGoalsEnabled: "on", progressDayTaskReviews: 0, progressRhythmDays: 3 }),
+    ).toEqual({ ...DEFAULT_MOTIVATION_CONFIG, progressRhythmDays: 3 });
   });
 });

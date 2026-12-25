@@ -136,10 +136,6 @@ export function fixtures(long, ui = "en") {
   const ladder = {
     day: { reviews: 3, target: 10, done: false },
     week: { days: 2, target: 5, met: false },
-    month: { activeDays: 6, minActiveDays: 12, mature: 4, saved: 20, minNewWords: 30, counted: false },
-    cycleMonths: 3,
-    monthsForReward: 1,
-    rewardDays: 7,
     milestone: { target: 100, remaining: 37 },
   };
   const video = { id: 1, videoId: "dQw4w9WgXcQ", channel: long ? "Easy Languages Channel Official" : "Easy German", title: long ? W.sentence : "Morning routine", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
@@ -207,7 +203,7 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false } : null, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, access: { lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false } : null, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), access: { path: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, newReactions: i === 2 ? 3 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["fox", "owl", "team_squad"] },
@@ -289,6 +285,24 @@ export function fixtures(long, ui = "en") {
     "POST /photo/lookup": { text: "Knödeln", sourceLang: "de", translation: "кнедлики" },
     "POST /photo/save": { entryId: 1 },
     "POST /translate/etymology": { etymology: W.sentence },
+    "GET /path": {
+      languages: [
+        { lang: "de", level: null, opensAt: null },
+        { lang: "en", level: { title: long ? W.sentence : "Вы между A2 и B1", text: W.sentence }, opensAt: null },
+        { lang: "cs", level: { title: "Вы между A2 и B1", text: W.sentence }, opensAt: "2027-01-24T10:00:00Z" },
+      ],
+    },
+    "POST /path/level": ({ answers }) =>
+      answers.length >= 4
+        ? { status: "done", title: "Вы между A2 и B1", text: W.sentence }
+        : {
+            status: "ask",
+            questions: [1, 2, 3, 4].map((n) => ({
+              id: `de-A2-${n}`,
+              sentence: long ? `${W.sentence} ___ ${W.sentence}` : "Gestern ___ ich ins Kino gegangen.",
+              options: long ? [W.sentence, "Donaudampfschifffahrtsgesellschaft", "bin"] : ["bin", "habe", "werde"],
+            })),
+          },
     "GET /mistakes/due": { dueCount: long ? 1234 : 3, resolveStreak: 3, items: [mistake] },
     "GET /mistakes": {
       items: [mistake, { ...mistake, id: 2, source: "grammar_check" }],
@@ -301,7 +315,6 @@ export function fixtures(long, ui = "en") {
         { category: "article", label: "Article", count: 1 },
       ],
     },
-    "GET /progress/goal": { nearest: long ? W.sentence : "3 more reviews today", rewards: [] },
     "GET /progress": {
       enabled: true,
       title: long ? "Неутомимый исследователь иностранных языков" : "Explorer",
@@ -311,7 +324,7 @@ export function fixtures(long, ui = "en") {
       stats: ["128 words", "12 learned"],
       reviewLabel: "Review",
       metrics: { band: "steady", words: long ? 123456 : 128, mature: long ? 98765 : 12, stages: long ? { new: 1234, learning: 12345, known: 11112, mature: 98765 } : { new: 40, learning: 50, known: 26, mature: 12 }, due: long ? 4321 : 5, activeDays: 14, ladder },
-      ladder: { lines: ["a", "b"], nearest: "3 more", rewards: [] },
+      ladder: { lines: ["a", "b"], nearest: "3 more" },
     },
     "GET /review/next": {
       card: {
