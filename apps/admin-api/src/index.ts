@@ -13,6 +13,7 @@ import { aiDefaultRoutes } from "./routes/ai-defaults.js";
 import { aiModelRoutes } from "./routes/ai-models.js";
 import { authRoutes } from "./routes/auth.js";
 import { dictionaryRoutes } from "./routes/dictionary.js";
+import { featureCatalogRoutes } from "./routes/feature-catalog.js";
 import { mentorRoutes } from "./routes/mentor.js";
 import { motivationRoutes } from "./routes/motivation.js";
 import { notificationDeliveryRoutes } from "./routes/notification-deliveries.js";
@@ -82,6 +83,7 @@ export async function buildAdminApiApp() {
 
   await app.register(authRoutes, { prefix: "/api/auth" });
   await app.register(rateLimitRoutes, { prefix: "/api/settings" });
+  await app.register(featureCatalogRoutes, { prefix: "/api/settings" });
   await app.register(aiModelRoutes, { prefix: "/api/settings" });
   await app.register(aiDefaultRoutes, { prefix: "/api/settings" });
   await app.register(notificationRoutes, { prefix: "/api/settings" });

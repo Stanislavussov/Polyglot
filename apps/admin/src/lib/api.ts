@@ -488,6 +488,28 @@ export const rateLimits = {
     del<{ fallbackPlan: string; reassignedUsers: number }>(`/api/settings/rate-limits/${encodeURIComponent(name)}`),
 };
 
+// The full list of features, with who has each
+export type FeatureAnswer = { count: number | null; per: "day" | "month" | "lifetime" | null; shared?: true } | null;
+
+export interface FeatureListItem {
+  name: string;
+  about: string | null;
+  modes: string[];
+  /** The cheapest plan that has it, or the role when no plan does. */
+  group: string;
+  plans: Record<string, FeatureAnswer>;
+  parts: FeatureListItem[];
+}
+
+export interface FeatureListResponse {
+  plans: { name: string; label: string }[];
+  sections: { category: string; name: string; items: FeatureListItem[] }[];
+}
+
+export const featureList = {
+  get: () => get<FeatureListResponse>("/api/settings/feature-catalog"),
+};
+
 // AI Models
 export interface AIModel {
   id: string;
