@@ -125,6 +125,27 @@ moves under the word.
 - Page content aligns left like every other page; do not center one page alone.
 - The review card is one thing to read, so its page stops at `max-w-4xl` (896px), still aligned left.
 
+## The main action floats on a phone
+
+The app is mobile first: on a phone the button that moves things on (start, play again, next, save) must not be lost at the top
+of a result or under a long list (owner, 2026-12-25). It floats in a bar above the quick buttons, the way Save does on
+`/monster/`, so the thumb presses one place again and again. **Not on every page** (owner, the same day), only where one of these holds:
+
+- the same press comes round again and again: games, Review, expressions, picking words, the welcome steps;
+- without it the one thing the page is for is off the screen: a form that starts or saves something, ending a recording.
+
+A Save floats only once there is something to save. Pages for reading or browsing (a friend, the found phrases, a talk's review) have none. A wider screen keeps the button where the page put it, and so does a phone on its side, which has no height to spare.
+
+- **`.page-action`** wraps the action of the whole page. It is always on screen, wherever in the page it is written, and the
+  page gets room under it by itself. One per screen.
+- **`.block-action`** wraps the action of one block of a longer page (the languages in Settings, a set of words). It floats
+  while its block is in view and leaves with it: write it last in the block, as a direct child, since it sticks inside its parent.
+- **`.floating-bar`** is the look of both, for a bar that floats on every screen (`/monster/`).
+
+At most two short buttons in a bar, the main one last. Notes, errors and rare actions stay in the page. Not for a chat box
+(`ComposerCard`), a sheet (it has its own footer), a game's board, or an answer that belongs beside what it answers
+(`ReviewRating`).
+
 ## Every screen and platform
 
 The app is one website on every device: browser tabs, the installed app on iPhone, iPad and Android, and computers.
@@ -166,6 +187,7 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | Open the keyboard (tap any field) | The field and what it is about stay visible above the keyboard |
 | Go through it by Tab, Enter, Escape | Every control is reached, Escape closes only the top layer, focus returns |
 | Longest language, a 30-letter word, an empty list | Nothing cut off, overlapping or jumping |
+| On a phone, look for the main action without scrolling, then scroll to the end | It floats above the quick buttons and covers nothing at the end (`bars` in the audit) |
 | Slow network, then offline | A loading state, then an error with a way to retry; nothing typed is lost |
 
 **Every popover, menu and sheet**
@@ -469,7 +491,7 @@ Everywhere the app shows its monster it shows the learner's own one, if they bui
 (inside a scene) or `MonsterFigure` (standing still), never with a copy of its shapes. A mood is the `face` prop, not a new
 drawing. It is glad with the learner or thinks; it is never sad, ill or angry with them. `monster-*` colours belong to it alone.
 Another person is shown by `PersonRow`: their monster, nickname and the actions.
-`/monster/` is where it is built. One floating Save bar serves the monster and the nickname together, with a small live monster on phones.
+`/monster/` is where it is built. One floating Save bar (`.floating-bar`) serves the monster and the nickname together, with a small live monster on phones.
 No piercings or anything else a parent would mind: children build monsters too. A random monster wears one or two extras and nothing
 unfriendly (`randomMonster`). A monster in the static page carries `data-prerendered` (`lib/prerendered.ts`), so the
 app's one never flashes before the learner's.

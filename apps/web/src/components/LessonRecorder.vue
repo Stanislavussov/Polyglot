@@ -29,9 +29,11 @@
       <p v-if="recording.lost.value > 0" role="status" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t("web.lesson.lost") }}</p>
 
       <div class="flex flex-wrap items-center gap-3">
-        <button v-if="phase === 'recording'" type="button" class="btn-primary" @click="recording.end()">
-          <Square class="size-4" aria-hidden="true" />{{ t("web.lesson.end") }}
-        </button>
+        <div v-if="phase === 'recording'" class="page-action">
+          <button type="button" class="btn-primary" @click="recording.end()">
+            <Square class="size-4" aria-hidden="true" />{{ t("web.lesson.end") }}
+          </button>
+        </div>
         <div v-else-if="phase === 'finishing' || phase === 'reviewing'" class="min-w-0 flex-1">
           <MonsterLoader inline :label="t(phase === 'finishing' ? 'web.lesson.finishing' : 'web.talk.reviewing')" />
         </div>

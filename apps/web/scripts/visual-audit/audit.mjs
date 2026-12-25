@@ -172,7 +172,22 @@ function pageChecks() {
     sizes.add(style.fontSize);
     fonts.add(style.fontFamily.split(",")[0].replaceAll('"', "").trim());
   }
+  // The floating bar of a phone: whole above the dock, nothing in it cut off, and the page's last lines can be scrolled clear of it.
+  const bars = [];
+  const dock = document.querySelector(".shadow-dock")?.getBoundingClientRect();
+  const floor = dock?.height ? dock.top : innerHeight;
+  for (const bar of document.querySelectorAll(".page-action, .block-action, .floating-bar")) {
+    const { position } = getComputedStyle(bar);
+    const box = bar.getBoundingClientRect();
+    if (!["fixed", "sticky"].includes(position) || !box.height) continue;
+    if (box.left < 0 || box.right > innerWidth) bars.push("wider than the screen");
+    if (position === "sticky") continue;
+    if (box.top < 0 || box.bottom > floor) bars.push("under the dock or off the screen");
+    const room = [...document.querySelectorAll("main > div")].at(-1);
+    if (parseFloat(getComputedStyle(room).paddingBottom) < innerHeight - box.top) bars.push("covers the end of the page");
+  }
   const result = {
+    bars,
     overflowX: root.scrollWidth > root.clientWidth + 1 ? root.scrollWidth - root.clientWidth : 0,
     sizes: [...sizes].sort(),
     fonts: [...fonts],
@@ -564,7 +579,7 @@ async function lockWalk(page, shot) {
     await shot(state);
   };
   await page.locator("section .filter-chip").last().click();
-  await page.locator("section .card > .btn-primary").click();
+  await page.locator("section .card > .page-action .btn-primary").click();
   const next = page.locator(".game .btn-primary");
   const seen = new Set();
   await next.waitFor();
@@ -740,6 +755,15 @@ async function withOwnMonster(context) {
 }
 
 const inspect = async (page) => ({ ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) });
+
+/** A topic opened: its words, with "Save all" and "More words" floating over them on a phone. */
+async function pickWalk(page, shot) {
+  await page.locator("li button.state-layer").first().click();
+  await page.locator("section[aria-live] li").first().waitFor();
+  await page.waitForTimeout(400);
+  await shot("words");
+  return { words: await inspect(page) };
+}
 
 /** The phrases found in an article: each is a word card. */
 async function articleWalk(page, shot) {
@@ -1102,6 +1126,7 @@ async function audit() {
           planlink: planLinkWalk,
           videos: videoWalk,
           articles: articleWalk,
+          pick: pickWalk,
           settings: levelsWalk,
           welcome: welcomeWalk,
         };
@@ -1147,6 +1172,7 @@ function summarize(report, failures) {
     const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
+      for (const problem of check.bars ?? []) problems.push(`${entry.tag}: the floating bar, ${problem}`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));
       if (offScale.length) problems.push(`${entry.tag}: font sizes off the scale ${offScale.join(" ")}`);
       const otherFonts = check.fonts.filter((font) => !FONT_FAMILIES.has(font));

@@ -35,8 +35,9 @@
         </div>
       </fieldset>
 
-      <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failed }}</p>
-      <div class="flex items-center gap-3">
+      <!-- Floats only once there is something to save: Settings is mostly opened for the rows below. -->
+      <div :class="['flex flex-wrap items-center gap-3', { 'block-action': changed || saving || saved }]">
+        <p v-if="failed" role="alert" class="w-full rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ failed }}</p>
         <button type="submit" class="btn-primary" :disabled="saving || learningLangs.length === 0">{{ t("web.common.save") }}</button>
         <!-- Said only when it is what keeps Save off. -->
         <span v-if="learningLangs.length === 0" role="status" class="text-sm text-ink-muted">{{ t("web.settings.learningHint") }}</span>
@@ -108,6 +109,16 @@ watch(settings, (fresh) => {
 });
 watch(nativeLang, (code) => {
   learningLangs.value = learningLangs.value.filter((learning) => learning !== code);
+});
+const changed = computed(() => {
+  const now = settings.value;
+  if (!now) return false;
+  const langs = (codes: readonly string[]) => [...codes].sort().join();
+  return (
+    interfaceLang.value !== now.interfaceLang ||
+    nativeLang.value !== now.nativeLang ||
+    langs(learningLangs.value) !== langs(now.learningLangs)
+  );
 });
 const saving = ref(false);
 const saved = ref(false);

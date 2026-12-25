@@ -139,7 +139,7 @@
 
         <WordExplorePanel :explore="explore" />
       </template>
-      <div v-else class="text-center">
+      <div v-else class="page-action text-center">
         <button type="button" class="btn-primary w-full sm:w-auto" @click="revealed = true">
           {{ t("web.review.reveal") }}
           <span class="btn-chip" aria-hidden="true"><Eye class="size-4" /></span>

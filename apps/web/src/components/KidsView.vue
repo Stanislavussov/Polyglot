@@ -25,8 +25,10 @@
         <input :checked="musicOn" type="checkbox" role="switch" class="switch" @change="setMusic(($event.target as HTMLInputElement).checked)" />
       </label>
       <p v-if="phase === 'failed'" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-      <button v-if="level" ref="play" type="button" class="btn-primary w-full sm:w-auto" :disabled="phase === 'loading'" @click="begin">{{ t("web.kids.start") }}</button>
-      <a v-if="age && !level" href="/learn/" class="btn-primary w-full sm:w-auto">{{ t("web.kids.toLearn") }}</a>
+      <div v-if="age" class="page-action">
+        <button v-if="level" ref="play" type="button" class="btn-primary w-full sm:w-auto" :disabled="phase === 'loading'" @click="begin">{{ t("web.kids.start") }}</button>
+        <a v-else href="/learn/" class="btn-primary w-full sm:w-auto">{{ t("web.kids.toLearn") }}</a>
+      </div>
     </div>
 
     <div v-if="level && stickers.length > 0" class="card space-y-3">

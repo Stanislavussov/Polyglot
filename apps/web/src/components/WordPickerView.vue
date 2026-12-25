@@ -46,12 +46,14 @@
         </li>
       </ul>
       <!-- Right-handed thumb zone: the main action, more words, sits last on the right. -->
-      <div class="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-        <button type="button" class="btn-secondary" @click="set = null">{{ t("web.learn.pick.otherTopics") }}</button>
-        <button type="button" class="btn-secondary" :disabled="set.items.every((item) => saveState(item) === 'saved')" @click="saveAll">
-          {{ t("web.learn.pick.saveAll") }}
-        </button>
-        <button type="button" class="btn-primary col-span-2" @click="generate(set.run.presetId)">{{ t("web.learn.pick.more") }}</button>
+      <div class="flex justify-end gap-2 max-md:contents">
+        <button type="button" class="btn-secondary max-md:mt-4 max-md:w-full" @click="set = null">{{ t("web.learn.pick.otherTopics") }}</button>
+        <div class="block-action flex justify-end gap-2 max-md:mt-4">
+          <button type="button" class="btn-secondary" :disabled="set.items.every((item) => saveState(item) === 'saved')" @click="saveAll">
+            {{ t("web.learn.pick.saveAll") }}
+          </button>
+          <button type="button" class="btn-primary" @click="generate(set.run.presetId)">{{ t("web.learn.pick.more") }}</button>
+        </div>
       </div>
     </section>
   </section>

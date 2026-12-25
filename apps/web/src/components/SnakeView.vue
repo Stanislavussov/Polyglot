@@ -67,7 +67,9 @@
       </div>
       <p class="text-base text-ink-muted">{{ t("web.snake.doneText", { solved: summary.solved, total: summary.total, score: summary.score }) }}</p>
       <GameWordList :words="results" :props-of="wordProps" @open="onWordOpen" @change="changeWord" />
-      <button type="button" class="btn-primary w-full sm:w-auto" @click="deal">{{ t("web.snake.again") }}</button>
+      <div class="page-action">
+        <button type="button" class="btn-primary w-full sm:w-auto" @click="deal">{{ t("web.snake.again") }}</button>
+      </div>
       <GameHistory v-if="history.length > 0" :words="history" :props-of="wordProps" @open="onWordOpen" @change="changeWord" />
     </div>
   </section>

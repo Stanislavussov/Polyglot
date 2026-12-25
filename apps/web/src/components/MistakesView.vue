@@ -19,9 +19,11 @@
         <p class="min-w-0 flex-1 text-xl">
           {{ page.dueCount > 0 ? t("web.mistakes.due", { count: page.dueCount }) : t("web.mistakes.nothingDue") }}
         </p>
-        <button v-if="page.dueCount > 0" type="button" class="btn-primary" :disabled="starting" @click="startPractice">
-          <Dumbbell class="size-4" aria-hidden="true" />{{ t("web.mistakes.practice") }}
-        </button>
+        <div v-if="page.dueCount > 0" class="page-action">
+          <button type="button" class="btn-primary" :disabled="starting" @click="startPractice">
+            <Dumbbell class="size-4" aria-hidden="true" />{{ t("web.mistakes.practice") }}
+          </button>
+        </div>
       </div>
 
       <p v-if="page.totals.open + page.totals.resolved === 0" class="text-ink-muted">{{ t("web.mistakes.empty") }}</p>

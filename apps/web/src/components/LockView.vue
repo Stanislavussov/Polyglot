@@ -108,7 +108,9 @@
         </div>
         <p class="min-h-12 text-base text-ink-muted" aria-live="polite">{{ t(`web.lock.about.${level}`) }}</p>
       </div>
-      <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t(phase === "done" ? "web.snake.again" : "web.feed.start") }}</button>
+      <div class="page-action">
+        <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t(phase === "done" ? "web.snake.again" : "web.feed.start") }}</button>
+      </div>
     </div>
   </section>
 </template>

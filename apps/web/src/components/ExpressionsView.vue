@@ -38,7 +38,7 @@
         <WordExplorePanel :explore="explore" />
       </template>
       <template #footer>
-        <div class="flex flex-wrap items-center justify-end gap-2">
+        <div class="page-action flex flex-wrap items-center justify-end gap-2">
           <!-- The bot's save button translates the expression and lands on its card, which carries the save. -->
           <a class="btn-secondary" :href="`/translate/?q=${encodeURIComponent(expression.expression)}`">{{ t("web.learn.expr.save") }}</a>
           <button type="button" class="btn-primary" @click="next">{{ t("web.learn.expr.more") }}</button>
