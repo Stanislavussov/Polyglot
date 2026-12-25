@@ -1,16 +1,18 @@
 <template>
-  <div class="space-y-4">
+  <div class="space-y-4" :data-words-found="printed.length > 0">
     <!-- Pointer only: the list below holds the same words as real buttons for a keyboard or a screen reader. -->
-    <PhotoStage ref="photoStage" :url="photo.url" :class="{ 'cursor-pointer': printed.length > 0 }" @tap="onTap">
-      <template v-for="word in marked" :key="word.id">
-        <span class="absolute rounded-sm before:absolute before:inset-0 before:rounded-sm before:opacity-25 before:content-['']" :class="word.selected || word.saved ? 'ring-2 ring-primary before:bg-primary' : 'ring-2 ring-hue-yellow before:bg-hue-yellow'" :style="boxStyle(word.box)" />
+    <PhotoStage ref="photoStage" :url="photo.url" class="select-none" :class="{ 'cursor-pointer': printed.length > 0 }" @tap="onTap" @pointerdown="onPress" @pointermove="onSweep" @pointerup="onRelease" @pointercancel="draft = null">
+      <template v-for="mark in marks" :key="mark.id">
+        <span v-for="(box, line) in mark.boxes" :key="line" class="absolute rounded-sm before:absolute before:inset-0 before:rounded-sm before:content-['']" :class="mark.taken ? 'ring-2 ring-primary before:bg-primary before:opacity-30' : 'before:bg-hue-yellow before:opacity-30'" :style="boxStyle(box)" />
         <span
-          :ref="(el) => setLabel(word.id, el)"
-          class="absolute left-0 top-0 whitespace-nowrap rounded-md px-1.5 text-sm font-semibold shadow-card"
-          :class="word.selected || word.saved ? 'bg-primary text-primary-fg' : 'bg-surface text-ink'"
-          :style="labelStyle(word.id)"
-        >{{ word.translation }}</span>
+          v-if="mark.translation && (!active || mark.taken)"
+          :ref="(el) => setLabel(mark.id, el)"
+          class="absolute left-0 top-0 inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-sm font-semibold shadow-card"
+          :class="mark.taken ? 'bg-primary text-primary-fg' : 'bg-surface text-ink'"
+          :style="labelStyle(mark.id)"
+        ><Check v-if="mark.taken" class="size-3.5" />{{ mark.translation }}</span>
       </template>
+      <PhotoHandles v-if="activeBoxes" :boxes="activeBoxes" :stage="stage" @drag="onHandle" @drop="dropHandle" @cancel="draft = null" />
     </PhotoStage>
 
     <MonsterLoader v-if="reading" inline :label="t('web.photo.reading')" />
@@ -18,7 +20,11 @@
     <p v-else-if="errorKey" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
 
     <template v-if="words.length > 0">
-      <p class="text-base text-ink-muted" role="status">{{ t(locating ? "web.photo.locating" : "web.photo.hint") }}</p>
+      <PhotoPick v-if="active" class="z-20 [@media(min-height:500px)]:sticky [@media(min-height:500px)]:bottom-0" :text="draft ? rangeText(printed, draft) : active.text" :translation="draft ? '…' : active.translation" :lang="active.sourceLang" :before="neighbour('before')" :after="neighbour('after')" @add="addNeighbour" />
+      <p v-else class="text-base text-ink-muted" role="status">
+        {{ t(locating ? "web.photo.locating" : "web.photo.hint") }}
+        <template v-if="printed.length > 0">{{ t("web.photo.hintPhrase") }}</template>
+      </p>
       <ul class="flex flex-wrap gap-2">
         <li v-for="word in words" :key="word.id" class="min-w-0">
           <ToggleChip class="min-h-11 max-w-full text-left" :pressed="word.selected || word.saved" :disabled="word.saved || !canSave" @click="toggle(word)">
@@ -32,17 +38,21 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import { Check } from "lucide-vue-next";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { saveInBackground } from "../lib/background-saves";
 import { t } from "../lib/i18n";
-import { type Box, findPrinted, type PrintedWord, placeLabels, plainWord, wordAt } from "../lib/photo-match";
+import { findPrinted, placeLabels, plainWord, wordAt } from "../lib/photo-match";
 import { readPhoto } from "../lib/photo-ocr";
 import { boxStyle } from "../lib/photo-overlay";
 import type { PreparedPhoto } from "../lib/photo-prepare";
+import { extendTo, grownBy, overlaps, type PlacedWord, rangeBoxes, rangeText, sameRange, type WordRange } from "../lib/photo-selection";
 import { toast } from "../lib/toast";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import PhotoHandles from "./PhotoHandles.vue";
+import PhotoPick from "./PhotoPick.vue";
 import PhotoStage from "./PhotoStage.vue";
 import ToggleChip from "./ToggleChip.vue";
 
@@ -54,13 +64,20 @@ interface ShownWord {
   text: string;
   translation: string;
   sourceLang: string;
-  box: Box | null;
+  /** Where it is printed; null until the device has found it, or when it cannot. */
+  range: WordRange | null;
+  /** Picked by the learner, not offered by the AI. */
+  own: boolean;
   selected: boolean;
   saved: boolean;
 }
 
 /** How far from a printed word a fingertip may land, in pixels. */
 const TAP_REACH = 16;
+/** The second tap of a double tap takes the word too: it must not put it back. */
+const DOUBLE_TAP_MS = 400;
+/** Words added one after another are translated once, together. */
+const ADD_PAUSE_MS = 600;
 
 const photoStage = useTemplateRef<InstanceType<typeof PhotoStage>>("photoStage");
 const stage = computed(() => photoStage.value?.stage ?? null);
@@ -69,15 +86,39 @@ const locating = ref(false);
 const canSave = ref(true);
 const pageLang = ref("");
 const words = ref<ShownWord[]>([]);
-const printed = ref<PrintedWord[]>([]);
+const printed = shallowRef<PlacedWord[]>([]);
+const activeId = ref<number | null>(null);
+/** The selection while its end is being dragged. */
+const draft = ref<WordRange | null>(null);
 const limit = ref<{ reason: "plan"; resetAt?: string } | null>(null);
 const errorKey = ref<string | null>(null);
 // An answer that comes after the sheet has closed is dropped.
 let gone = false;
+const SWEPT = -1;
 let nextId = 0;
 
 const chosen = computed(() => words.value.filter((word) => word.selected && !word.saved));
-const marked = computed(() => words.value.filter((word): word is ShownWord & { box: Box } => word.box !== null));
+const active = computed(() => words.value.find((word) => word.id === activeId.value) ?? null);
+const activeBoxes = computed(() => {
+  const range = draft.value ?? active.value?.range;
+  return range && active.value ? rangeBoxes(printed.value, range) : null;
+});
+const isTaken = (word: ShownWord) => word.selected || word.saved || word.id === activeId.value;
+
+const marks = computed(() => {
+  const swept = draft.value;
+  const shown = words.value.flatMap((word) => {
+    const held = swept !== null && word.id === activeId.value;
+    return word.range && !held ? [{ id: word.id, range: word.range, taken: isTaken(word), translation: word.translation }] : [];
+  });
+  // The translation of a phrase still being chosen is not known yet.
+  if (swept) shown.push({ id: SWEPT, range: swept, taken: true, translation: "" });
+  const taken = shown.filter((mark) => mark.taken);
+  return shown
+    // A word offered inside a phrase the learner took is part of that phrase now.
+    .filter((mark) => mark.taken || !taken.some((other) => overlaps(mark.range, other.range)))
+    .map((mark) => ({ ...mark, boxes: rangeBoxes(printed.value, mark.range) }));
+});
 
 const ERRORS: Record<string, string> = {
   no_text: "web.photo.noText",
@@ -108,7 +149,7 @@ onMounted(async () => {
     if (gone) return;
     pageLang.value = found.sourceLang;
     canSave.value = found.canSave;
-    words.value = found.words.map((word) => shown(word.text, word.translation, found.sourceLang, null));
+    words.value = found.words.map((word) => shown(word.text, word.translation, found.sourceLang));
   } catch (err) {
     showError(err);
     return;
@@ -122,7 +163,10 @@ onMounted(async () => {
     const places = await readPhoto(props.photo.canvas, pageLang.value);
     if (gone) return;
     printed.value = places;
-    for (const word of words.value) word.box = findPrinted(word.text, places)?.box ?? null;
+    for (const word of words.value) {
+      const place = findPrinted(word.text, places);
+      if (place) word.range = single(places.indexOf(place));
+    }
   } catch (err) {
     console.warn("photo reader failed", err);
   } finally {
@@ -130,45 +174,167 @@ onMounted(async () => {
   }
 });
 
-function shown(text: string, translation: string, sourceLang: string, box: Box | null): ShownWord {
-  return { id: nextId++, text, translation, sourceLang, box, selected: false, saved: false };
+const single = (index: number): WordRange => ({ from: index, to: index });
+
+function shown(text: string, translation: string, sourceLang: string): ShownWord {
+  return { id: nextId++, text, translation, sourceLang, range: null, own: false, selected: false, saved: false };
 }
 
+/** From the list. */
 function toggle(word: ShownWord): void {
-  if (!word.saved && canSave.value) word.selected = !word.selected;
+  if (word.saved || !canSave.value) return;
+  word.selected = !word.selected;
+  activeId.value = word.selected ? word.id : null;
 }
 
-const lookingUp = new Set<string>();
+// ── Taking words on the photo ──
 
-async function onTap(event: MouseEvent): Promise<void> {
-  const area = stage.value?.getBoundingClientRect();
-  if (!area) return;
-  const hit = wordAt({ x: event.clientX - area.left, y: event.clientY - area.top }, printed.value, area, TAP_REACH);
-  if (!hit) return;
-  const key = plainWord(hit.text);
-  const known = words.value.find((word) => word.box === hit.box || plainWord(word.text) === key);
-  if (known) return toggle(known);
-  if (lookingUp.has(key)) return;
-
-  lookingUp.add(key);
+/** Takes these printed words together: the word or phrase that is already here, else a new one. */
+function take(range: WordRange, pause = 0): void {
+  const text = rangeText(printed.value, range);
+  const key = plainWord(text);
+  if (!key) return;
   clearNotices();
-  try {
-    const found = await api.photoLookup(hit.text, pageLang.value);
-    if (gone) return;
-    const word = shown(found.text, found.translation, found.sourceLang, hit.box);
-    word.selected = canSave.value;
-    words.value.push(word);
-  } catch (err) {
-    showError(err);
-  } finally {
-    lookingUp.delete(key);
+  let word = words.value.find((other) => (other.range && sameRange(other.range, range)) || plainWord(other.text) === key);
+  if (!word) {
+    words.value.push({ ...shown(text, "", pageLang.value), own: true });
+    word = words.value.at(-1)!;
   }
+  // Of a word printed twice, the one under the finger is marked.
+  word.range = range;
+  if (canSave.value && !word.saved) word.selected = true;
+  activeId.value = word.id;
+  if (!word.translation) void translate(word, pause);
+}
+
+/** The selection now covers other words: a phrase takes the place of the piece it grew from. */
+function retake(from: ShownWord, range: WordRange, pause = 0): void {
+  if (from.range && sameRange(from.range, range)) return;
+  if (from.own && !from.saved) words.value = words.value.filter((word) => word !== from);
+  else if (!from.saved) from.selected = false;
+  take(range, pause);
+}
+
+const known = new Map<string, { translation: string; sourceLang: string }>();
+const asking = new Set<string>();
+
+async function translate(word: ShownWord, pause: number): Promise<void> {
+  const { text } = word;
+  if (pause > 0) await new Promise((resolve) => setTimeout(resolve, pause));
+  // Already part of a longer phrase, or asked for by the same words taken a moment ago.
+  if (gone || !words.value.some((other) => other.id === word.id) || asking.has(text)) return;
+  asking.add(text);
+  try {
+    const found = known.get(text) ?? (await api.photoLookup(text, pageLang.value));
+    known.set(text, found);
+    for (const other of words.value) if (other.text === text) Object.assign(other, { translation: found.translation, sourceLang: found.sourceLang });
+  } catch (err) {
+    if (gone) return;
+    const before = words.value.length;
+    words.value = words.value.filter((other) => other.text !== text || other.saved || other.translation);
+    // Nobody waits for a phrase that has been changed since.
+    if (words.value.length < before) showError(err);
+  } finally {
+    asking.delete(text);
+  }
+}
+
+function pointOn(event: MouseEvent): { point: { x: number; y: number }; area: DOMRect } | null {
+  const area = stage.value?.getBoundingClientRect();
+  return area ? { point: { x: event.clientX - area.left, y: event.clientY - area.top }, area } : null;
+}
+
+function indexAt(event: MouseEvent): number | null {
+  const at = pointOn(event);
+  const hit = at && wordAt(at.point, printed.value, at.area, TAP_REACH);
+  return hit ? printed.value.indexOf(hit) : null;
+}
+
+let lastTap = { index: -1, at: 0 };
+
+function onTap(event: MouseEvent): void {
+  if (swept) {
+    swept = false;
+    return;
+  }
+  const index = indexAt(event);
+  if (index === null) {
+    activeId.value = null;
+    return;
+  }
+  const again = lastTap.index === index && event.timeStamp - lastTap.at < DOUBLE_TAP_MS;
+  lastTap = { index, at: event.timeStamp };
+  if (again) return;
+
+  const covering = words.value.filter((word) => isTaken(word) && word.range && overlaps(word.range, single(index)));
+  const word = covering.find(({ id }) => id === activeId.value) ?? covering[0];
+  if (!word) return take(single(index));
+  if (word.id !== activeId.value) {
+    activeId.value = word.id;
+    return;
+  }
+  if ((event.target as HTMLElement).closest("[data-handle]")) return;
+  word.selected = false;
+  activeId.value = null;
+}
+
+// A mouse sweeps over the words themselves; a finger there scrolls the photo, and has the handles.
+let pressed: { index: number; x: number; y: number } | null = null;
+let swept = false;
+const SWEEP_AFTER = 6;
+
+function onPress(event: PointerEvent): void {
+  swept = false;
+  if (event.pointerType !== "mouse" || event.button !== 0) return;
+  const index = indexAt(event);
+  pressed = index === null ? null : { index, x: event.clientX, y: event.clientY };
+}
+
+function onSweep(event: PointerEvent): void {
+  if (!pressed || (!draft.value && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) < SWEEP_AFTER)) return;
+  const at = pointOn(event);
+  const hit = at && wordAt(at.point, printed.value, at.area, Number.POSITIVE_INFINITY);
+  if (hit) draft.value = extendTo(printed.value, pressed.index, printed.value.indexOf(hit));
+}
+
+function onRelease(): void {
+  if (pressed && draft.value) {
+    take(draft.value);
+    swept = true;
+  }
+  pressed = null;
+  draft.value = null;
+}
+
+function onHandle(side: "start" | "end", point: { x: number; y: number }): void {
+  const range = active.value?.range;
+  const area = stage.value?.getBoundingClientRect();
+  const hit = range && area && wordAt(point, printed.value, area, Number.POSITIVE_INFINITY);
+  if (hit) draft.value = extendTo(printed.value, side === "start" ? range.to : range.from, printed.value.indexOf(hit));
+}
+
+function dropHandle(): void {
+  if (active.value && draft.value) retake(active.value, draft.value);
+  draft.value = null;
+}
+
+function neighbour(side: "before" | "after"): string | null {
+  const range = active.value?.range;
+  if (!range || !grownBy(printed.value, range, side)) return null;
+  return rangeText(printed.value, single(side === "before" ? range.from - 1 : range.to + 1)) || null;
+}
+
+function addNeighbour(side: "before" | "after"): void {
+  const range = active.value?.range;
+  const grown = range && grownBy(printed.value, range, side);
+  if (active.value && grown) retake(active.value, grown, ADD_PAUSE_MS);
 }
 
 function save(): void {
   clearNotices();
   const batch = chosen.value;
   for (const word of batch) Object.assign(word, { saved: true, selected: false });
+  activeId.value = null;
   toast(t("web.photo.saved", { count: batch.length }));
   saveInBackground(batch, (word, err) => {
     Object.assign(word, { saved: false, selected: true });
@@ -192,22 +358,25 @@ function labelStyle(id: number) {
   return spot ? { transform: `translate(${spot.x}px, ${spot.y}px)` } : { visibility: "hidden" as const };
 }
 
+const rank = (mark: { id: number; taken: boolean }) => Number(mark.taken) + Number(mark.id === activeId.value);
+
 function layOut(): void {
   const area = stage.value;
   if (!area) return;
   // The learner's own choice first: where two translations fight for a place, the chosen word keeps it.
-  const order = [...marked.value].sort((a, b) => Number(b.selected || b.saved) - Number(a.selected || a.saved));
+  const order = marks.value.filter(({ id }) => labels.has(id)).sort((a, b) => rank(b) - rank(a));
   const placed = placeLabels(
-    order.map((word) => {
-      const el = labels.get(word.id);
-      return { box: word.box, size: { width: el?.offsetWidth ?? 0, height: el?.offsetHeight ?? 0 } };
+    order.map((mark) => {
+      const el = labels.get(mark.id);
+      // Under the selection are its handles.
+      return { box: mark.boxes[0]!, onlyAbove: mark.id === activeId.value, size: { width: el?.offsetWidth ?? 0, height: el?.offsetHeight ?? 0 } };
     }),
     { width: area.clientWidth, height: area.clientHeight },
   );
-  spots.value = new Map(order.flatMap((word, i) => (placed[i] ? [[word.id, placed[i]] as const] : [])));
+  spots.value = new Map(order.flatMap((mark, i) => (placed[i] ? [[mark.id, placed[i]] as const] : [])));
 }
 
-watch(marked, () => void nextTick(layOut), { deep: true });
+watch(marks, () => void nextTick(layOut));
 const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(layOut);
 watch(stage, (el, before) => {
   if (before) resize?.unobserve(before);

@@ -851,11 +851,23 @@ async function photoWalk(page, shot) {
   await tab("lucide-whole-word").click();
   await dialog.locator("li .filter-chip").first().waitFor();
   await check("words");
+  // A word nobody offered, taken by a double tap on the photo itself, then made a phrase.
+  const image = dialog.locator("img[alt]:not([alt='']):visible").first();
+  const { width, height } = await image.boundingBox();
+  const taken = dialog.locator("p[tabindex='-1']");
+  const at = { x: width * 0.17, y: height * 0.215 };
+  // Until the device has found the words, a tap on the photo has nothing to take.
+  await dialog.locator("[data-words-found=true]").waitFor({ timeout: 20_000 });
+  await image.dblclick({ position: at, force: true });
+  await taken.waitFor({ timeout: 2000 });
+  await dialog.locator(".border-dashed").last().click();
+  if ((await taken.innerText()).trim().split(" ").length !== 2) throw new Error("the neighbour did not join the word");
+  await check("words_phrase");
   // The server never answers here: the word must still show as saved, with nothing left to wait for.
   await page.route("**/api/photo/save", () => {});
   await dialog.locator("li .filter-chip").first().click();
   await dialog.locator(".btn-primary").last().click();
-  await dialog.locator("li .filter-chip[aria-pressed=true]:disabled").waitFor({ timeout: 1000 });
+  await dialog.locator("li .filter-chip[aria-pressed=true]:disabled").first().waitFor({ timeout: 1000 });
   await dialog.locator("li .filter-chip:enabled").first().waitFor({ timeout: 1000 });
   await check("words_saved");
   await page.keyboard.press("Escape");

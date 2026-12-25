@@ -1,6 +1,6 @@
 import type { Worker } from "tesseract.js";
 import { OCR_LANGS, OCR_VERSION } from "./ocr-files";
-import type { PrintedWord } from "./photo-match";
+import type { PlacedWord } from "./photo-selection";
 
 const PATH = `/ocr/${OCR_VERSION}`;
 /** Below this the reader is guessing at a stain or a drawing. */
@@ -8,7 +8,7 @@ const MIN_CONFIDENCE = 30;
 const LSTM_ONLY = 1;
 
 /** Where every printed word is, as fractions of the photo. Runs on the learner's device. */
-export async function readPhoto(photo: HTMLCanvasElement, lang: string): Promise<PrintedWord[]> {
+export async function readPhoto(photo: HTMLCanvasElement, lang: string): Promise<PlacedWord[]> {
   const { createWorker } = await import("tesseract.js");
   let worker: Worker | null = null;
   try {
@@ -20,13 +20,20 @@ export async function readPhoto(photo: HTMLCanvasElement, lang: string): Promise
       workerBlobURL: false,
     });
     const { data } = await worker.recognize(photo, { rotateAuto: false }, { blocks: true, text: false });
-    const words = (data.blocks ?? []).flatMap((block) =>
-      block.paragraphs.flatMap((paragraph) => paragraph.lines.flatMap((line) => line.words)),
+    const paragraphs = (data.blocks ?? []).flatMap((block) => block.paragraphs);
+    let lineNumber = 0;
+    const words = paragraphs.flatMap(({ lines }, paragraph) =>
+      lines.flatMap((line) => {
+        lineNumber++;
+        return line.words.map((word) => ({ ...word, line: lineNumber, paragraph }));
+      }),
     );
     return words
       .filter((word) => word.confidence >= MIN_CONFIDENCE && /\p{L}/u.test(word.text))
-      .map(({ text, bbox }) => ({
+      .map(({ text, bbox, line, paragraph }) => ({
         text,
+        line,
+        paragraph,
         box: {
           x: bbox.x0 / photo.width,
           y: bbox.y0 / photo.height,

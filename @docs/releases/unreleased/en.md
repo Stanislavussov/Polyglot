@@ -288,3 +288,4 @@
 - Dictation on the website and in the bot no longer puts a full stop in the middle of a sentence when you pause to think.
 - Daily limits now come back in full at midnight in your timezone, and the limit message names the right time.
 - Words from a photo are saved at once: no more waiting.
+- You can now take a whole phrase from a photo, not only a word: tap a word and drag the edge of the selection.

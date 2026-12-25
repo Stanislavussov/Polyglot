@@ -370,8 +370,12 @@ left when a text could not be placed.
   opens `LanguageSearch` with every language, the learner's own first. "Is it Turkish?" stands above the photo, once per
   language and again only when a text fits several (`usePhotoTranslation`).
 - **Words (`PhotoWords`, every plan):** the useful words marked and translated, the same words as `ToggleChip`s, one Save
-  button. A tap on any other printed word translates and selects it. Labels never cover each other (`placeLabels`); one
-  without room is only in the list.
+  button. Labels never cover each other (`placeLabels`); one without room is only in the list.
+  **Taking words works as selecting text does on a phone** (owner, 2026-12-25): a tap or a double tap on any printed word takes
+  it, the handles at its ends stretch it to a phrase (`PhotoHandles`), a mouse sweeps over the words. `PhotoPick` stays at the
+  bottom with what is taken, its translation and the neighbouring words to add: the way for small print and a keyboard. A second
+  tap on the word held now lets it go; the second tap of a double tap never does. A phrase stays inside its paragraph and under six
+  words (`photo-selection.ts`). While something is held, the labels of the offered words are hidden.
 
 On Free the sheet opens on the words, and the translation tab wears the gem and opens the plans.
 

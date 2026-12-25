@@ -62,6 +62,10 @@ describe("placeLabels", () => {
     expect(edge?.x).toBe(880);
   });
 
+  it("is left out at the top edge when nothing may stand below", () => {
+    expect(placeLabels([{ box: at(0.4, 0), size, onlyAbove: true }], stage)).toEqual([null]);
+  });
+
   it("never covers another translation or a marked word", () => {
     const boxes = [at(0.4, 0.5), at(0.45, 0.5), at(0.42, 0.5)];
     const spots = placeLabels(
