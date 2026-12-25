@@ -161,7 +161,7 @@ describe("web onboarding", () => {
     const me = async () => (await web.call(cookie, "GET", "/api/me")).body;
 
     // The level test is not open to everyone yet.
-    const nothing = { setupDone: true, picked: false, levelTested: null };
+    const nothing = { setupDone: true, picked: false, levelTested: null, planBegun: null };
     expect(await me()).toMatchObject({ firstSteps: nothing, installOfferDue: false });
 
     const step = { mode: "pick", step: "finished", at: new Date().toISOString() };
@@ -169,6 +169,10 @@ describe("web onboarding", () => {
     expect(await me()).toMatchObject({ firstSteps: { ...nothing, picked: true } });
 
     await web.bot.services.userRepository.updateAudienceGroup(userId, "tester");
-    expect(await me()).toMatchObject({ firstSteps: { levelTested: false }, offersLevelTest: true });
+    expect(await me()).toMatchObject({ firstSteps: { levelTested: false, planBegun: false }, offersLevelTest: true });
+
+    // The site says so with nothing else to store when the first stage of the day is opened.
+    expect((await web.call(cookie, "PUT", "/api/path", { lang: "de" })).status).toBe(200);
+    expect(await me()).toMatchObject({ firstSteps: { levelTested: false, planBegun: true } });
   });
 });

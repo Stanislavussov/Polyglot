@@ -78,6 +78,7 @@ export function fixtures(long, ui = "en") {
     interfaceLanguages: ["en", "ru", "de", "cs", "kk"],
     languages,
     notifications: {
+      offered: true,
       enabled: true,
       times: ["09:00", "18:30"],
       type: "srs",
@@ -269,7 +270,7 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false, picked: false, levelTested: false, ...(process.env.FIRST_STEPS === "1" ? {} : JSON.parse(process.env.FIRST_STEPS)) } : null, installOfferDue: true, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), access: { rules: "ok", path: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false, picked: false, levelTested: false, planBegun: false, ...(process.env.FIRST_STEPS === "1" ? {} : JSON.parse(process.env.FIRST_STEPS)) } : null, installOfferDue: true, username: W.user, plan: "free", planLabel: "Free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), access: { rules: "ok", path: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, newReactions: i === 2 ? 3 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["fox", "owl", "team_squad", "study_torch", "study_compass"] },
@@ -298,6 +299,7 @@ export function fixtures(long, ui = "en") {
     "POST /promo/check": { status: "open", features: long ? ["etymology", "clarification", "pronunciation", "voiceInput", "mentor"] : ["etymology"], days: 60 },
     "POST /promo/activate": { status: "granted", features: ["etymology"], expiresAt: "2027-02-21T00:00:00Z" },
     "GET /settings": settings,
+    "PATCH /settings/notifications": (patch) => ({ ...settings, notifications: { ...settings.notifications, ...patch } }),
     "PATCH /settings": (patch) => ({ ...settings, ...patch, levels: { ...settings.levels, ...patch.levels } }),
     "GET /extensions/sections": {
       sections: [
@@ -478,6 +480,7 @@ export function fixtures(long, ui = "en") {
         },
       ],
     },
+    "POST /onboarding/complete": { trial: { days: 7, words: 100, extraDays: 7 } },
     "POST /translate/save": { entryId: 1 },
     "GET /word-picker/presets": {
       presets: ["dark-past", "self-contradicting", "said-vs-meant", "hidden-sting", "beyond-very", "born-online", "false-friends", "added-in-admin"].map((slug, i) => ({

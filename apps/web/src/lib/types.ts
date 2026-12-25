@@ -8,6 +8,8 @@ export interface Me {
   id: number;
   username: string | null;
   plan: string;
+  /** The plan's name for people, from the same catalog as the plan page. */
+  planLabel: string;
   onboarded: boolean;
   interfaceLang: string;
   /** Null for whoever needs no list of first steps. */
@@ -16,6 +18,7 @@ export interface Me {
     /** Null: not open to this learner, so not listed. The same for the level test. */
     picked: boolean | null;
     levelTested: boolean | null;
+    planBegun?: boolean | null;
   } | null;
   /** The account is old enough to be offered the app. */
   installOfferDue?: boolean;
@@ -158,6 +161,8 @@ export interface Settings {
 export type NotificationType = "suggested" | "srs" | "contextual" | "expressions";
 
 export interface NotificationSettings {
+  /** False: reminders come through the bot, and this learner has no Telegram. */
+  offered: boolean;
   enabled: boolean;
   /** "HH:MM" half-hour slots in the learner's timezone. */
   times: string[];

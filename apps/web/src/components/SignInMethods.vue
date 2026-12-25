@@ -41,6 +41,7 @@ import { takeGoogleReturn } from "../lib/google-sign-in";
 import { t } from "../lib/i18n";
 import { addPasskey, passkeyFailure, passkeysWork } from "../lib/passkey";
 import { endSecondWayOffer, takeSignInSheet } from "../lib/second-way";
+import { loadSettings } from "../lib/settings-store";
 import { takeTelegramRedirect } from "../lib/sign-in-widgets";
 import SettingsRow from "./SettingsRow.vue";
 import SignInButtons from "./SignInButtons.vue";
@@ -75,6 +76,8 @@ async function link(call: () => Promise<{ methods: string[] }>): Promise<void> {
     methods.value = (await call()).methods;
     if (methods.value.length > 1) endSecondWayOffer();
     if (config.value) config.value = availableProviders(config.value, methods.value);
+    // With Telegram come the reminders; a failure only leaves their row for the next visit.
+    void loadSettings().catch(() => undefined);
   } catch (failure) {
     const passkey = passkeyFailure(failure);
     if (passkey === "cancelled") return;

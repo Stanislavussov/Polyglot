@@ -20,11 +20,11 @@
         <li v-for="step in steps" :key="step.id">
           <p v-if="step.done" class="flex min-h-12 items-center gap-3 text-base text-ink-muted">
             <CircleCheck class="size-6 shrink-0 text-primary" aria-hidden="true" />
-            <span class="min-w-0"><span class="line-through">{{ t(LABEL[step.id]) }}</span><span class="sr-only"> – {{ t("web.firstSteps.done") }}</span></span>
+            <span class="min-w-0"><span class="line-through">{{ t(STEP_LABEL[step.id]) }}</span><span class="sr-only"> – {{ t("web.firstSteps.done") }}</span></span>
           </p>
           <button v-else type="button" class="state-layer -mx-2 flex min-h-12 w-[calc(100%+1rem)] items-center gap-3 rounded-2xl px-2 text-left text-base font-semibold" @click="leave(step.id)">
             <Circle class="size-6 shrink-0 text-control-line" aria-hidden="true" />
-            <span class="min-w-0 flex-1">{{ t(LABEL[step.id]) }}</span>
+            <span class="min-w-0 flex-1">{{ t(STEP_LABEL[step.id]) }}</span>
             <ChevronRight class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
           </button>
         </li>
@@ -39,17 +39,9 @@
 <script setup lang="ts">
 import { ChevronRight, Circle, CircleCheck, ListChecks } from "lucide-vue-next";
 import { computed, ref } from "vue";
-import type { FirstStep, FirstStepId } from "../lib/first-steps";
+import { type FirstStep, type FirstStepId, STEP_LABEL } from "../lib/first-steps";
 import { t } from "../lib/i18n";
 import BottomSheet from "./BottomSheet.vue";
-
-const LABEL: Record<FirstStepId, string> = {
-  setup: "web.firstSteps.setup",
-  level: "web.path.level.title",
-  reminders: "web.firstSteps.reminders",
-  pick: "web.firstSteps.pick",
-  monster: "web.firstSteps.monster",
-};
 
 const props = defineProps<{ steps: FirstStep[] }>();
 const emit = defineEmits<{ start: [id: FirstStepId]; hide: [] }>();

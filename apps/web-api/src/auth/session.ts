@@ -1,4 +1,5 @@
 import type { User } from "@polyglot/core";
+import { LEARNER_PLAN_HEADER } from "@polyglot/core/web-release";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { WebServices } from "../services.js";
 import { isExtensionPath } from "./extension-guard.js";
@@ -79,6 +80,7 @@ export function installSessionGuard(app: FastifyInstance, services: WebServices,
     if (!user?.isActive) return reply.status(401).send({ code: "unauthorized" });
     request.learner = user;
     request.testOwnerId = claims.owner ?? null;
+    reply.header(LEARNER_PLAN_HEADER, encodeURIComponent(user.subscriptionPlan));
     if (needsRenewal(claims, Math.floor(Date.now() / 1000))) {
       reply.header(
         "set-cookie",

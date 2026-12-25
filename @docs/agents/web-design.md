@@ -35,7 +35,8 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
    detail folds under a `CardFold` (the Path). The Path and Progress are one page (`PathView`): the plan (`PathPlan`)
-   only for whom `path` is open, what was done (`DoneSoFar`: three figures, achievements) for everyone. No monster beside page titles.
+   only for whom `path` is open, what was done (`DoneSoFar`: three figures, achievements) for everyone. A page opened from the day's plan has `PathBar` above its title, the one
+   link to the next stage (`lib/path-stage.ts`). No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
    a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
    to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
@@ -221,7 +222,8 @@ once and the request follows by itself. No greyed-out list, no "Saving…".
 - **Wait for the answer** when the next step needs it (the translation itself, a check of an answer), and always for money,
   signing in and deleting what cannot be brought back.
 
-`lib/background-saves.ts` does this for the words of a photo; what a page did not hear the end of is asked again on the next.
+`saveNotifications` in `lib/settings-store.ts` does this for settings: changes go one after another, and a refused one is taken
+back alone. `lib/background-saves.ts` does it for the words of a photo; what a page did not hear the end of is asked again on the next.
 
 ## Accessibility
 
@@ -367,6 +369,9 @@ No component decides what is paid. Three places do, and each is data:
 Settings opens on the languages; every other setting is a `SettingsRow` in one card: icon, name, what is set now
 (when a word says it), and a `BottomSheet` with the setting itself. A row without a slot acts at once (Install the app).
 A new setting is a new row, never a new card on the page.
+The reminders (`NotificationSheet`, the same sheet from Settings and from the first steps) save each change as it is made and
+end with **Done**, not Close (owner, 2026-12-25): "Close" left people unsure whether anything was saved. They come through the bot,
+so the row and the first step are only for a learner with Telegram (`reminders` in `settings-store.ts`, `remindersOffered` in core).
 `GoalLevels` (the level to reach, one select per learned language, saved at once) is shared by its row and by the welcome steps.
 
 ## Text input (`ComposerCard`)
@@ -444,6 +449,9 @@ The button at the foot (`UserMenu`) shows the name, the plan and three dots, wit
 screen readers still hear it), and keeps only the rare things: the extension, installing the app,
 a promo code, feedback, signing out. Nothing but the plan's name stands in both.
 
+The plan's name is never guessed: while `/api/me` is unknown both places leave it out, as "Free" there told a paying learner
+their plan was gone (2026-12-25). How it stays true to the plan page: `architecture.md` → Paid features.
+
 News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
 `architecture.md` → Friends.
@@ -483,9 +491,10 @@ or punctuation: dictation makes slips of its own (owner, 2026-12-25). Then only 
 The box empties on sending; the save button stands by the word. Voice and typing work as everywhere else.
 "Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
 (`lib/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the
-tokens. The monster there is the learner's own drawing, cut out flat: the owner turned down a rounded one (2026-12-24). Cities on
+tokens. It must look like Polyglot Monster and no other runner (owner, 2026-12-25): a paved way instead of rails, stacks of books instead of
+trains, a pencil and a ruler as barriers, the monster's head on the coins. The monster there is the learner's own drawing, cut out flat: the owner turned down a rounded one (2026-12-24). Cities on
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
-the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a train is next in the lane (owner, 2026-12-24); the first run teaches each
+the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a stack of books is next in the lane (owner, 2026-12-24); the first run teaches each
 movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). Before a run the learner ticks what to practise in one field (`AppChecks`; owner, 2026-12-24), each topic with an example under its name. The mode shows only to those who learn English, the one language it has phrases in.
 "Word slope" is seen from the side, at sunset, and never asks to pick one of several words: that read as a second run (owner,
 2026-12-24). There is one hero, the skier (owner, 2026-12-24). They hold one word and slide on by themselves; the only move is a
@@ -571,10 +580,13 @@ A new provider gets the same `.provider-btn`, never a coloured button of its own
 A banner as wide as the page, on the soft primary fill, with a count badge of the steps still to do (owner, 2026-12-25:
 more visible than one quiet button). It opens the list in a sheet; the list never stands on the page itself.
 The steps are the level test and what we do not know yet, not a tour (owner, 2026-12-25): the skipped setup, the test,
-the reminders with the time zone (`NotificationSheet`, the same `NotificationForm` as in Settings), a set of words, the monster.
+the plan of the day (both only for whom `path` is open), the reminders with the time zone
+(`NotificationSheet`, for a learner with Telegram), a set of words, the monster. The plan is ticked by the first stage opened from it.
 
-The monster and the reminders open over the page the learner is on, in a sheet; the other steps lead to their own page.
-`MonsterEditor` is the one editor for that sheet and for the monster's own page. Saving closes the sheet and marks the step done.
+Every step opens over the page the learner is on, in a sheet (`FirstStepSheet`), so closing it brings them back (owner,
+2026-12-25); none leads to another page. The sheet shows the step's own page with `in-sheet`, which leaves out what the sheet
+has already: the title, the way back. A step half done is not lost with the sheet: the level test goes on from the same question.
+Saving the monster closes the sheet; every step is ticked the moment it is done.
 
 ## Install guide (`InstallGuide`)
 

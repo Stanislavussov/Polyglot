@@ -37,12 +37,13 @@ async function firstSteps(services: WebServices, user: User, access: Record<Acce
 }
 
 export async function toMe(services: WebServices, user: User, { adminPanelUrl }: PanelConfig) {
-  const [settings, motivation, counts, showsProgress, access] = await Promise.all([
+  const [settings, motivation, counts, showsProgress, access, plan] = await Promise.all([
     services.userRepository.getSettings(user.id),
     services.settings.getMotivationConfig(),
     friendCounts(services, user.id),
     services.learnerProfileRepository.showsProgress(user.id),
     paidAccess(services, user),
+    services.settings.getPlanLimit(user.subscriptionPlan),
   ]);
   const interfaceLang = settings?.interfaceLang ?? "en";
   // Not before onboarding: the language chosen there is the language of the name.
@@ -51,18 +52,26 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     : null;
   const now = new Date();
   const canTestLevel = access.path === "ok";
-  const [steps, levels] = await Promise.all([
+  const [steps, levels, plans] = await Promise.all([
     firstSteps(services, user, access, now),
     canTestLevel ? services.placementRepository.latest(user.id) : [],
+    canTestLevel && firstStepsFor(user, now) ? services.learningPathRepository.list(user.id) : [],
   ]);
   return {
     id: user.id,
     username: user.username,
     plan: user.subscriptionPlan,
+    /** As the plan page calls it: the name is the admin panel's to change. */
+    planLabel: plan?.label ?? user.subscriptionPlan,
     onboarded: user.onboarded,
     interfaceLang,
     /** The short list for a newcomer; null when it has no reason to be there. */
-    firstSteps: steps && { ...steps, levelTested: canTestLevel ? levels.length > 0 : null },
+    firstSteps: steps && {
+      ...steps,
+      levelTested: canTestLevel ? levels.length > 0 : null,
+      // Nothing is stored of a plan until a stage of it is opened or its pace chosen.
+      planBegun: canTestLevel ? plans.length > 0 : null,
+    },
     /** Old enough an account to be offered the app. */
     installOfferDue: installOfferDue(user, now),
     // What the shell may offer: a menu item that only opened "not available" or a 403 is left out instead.

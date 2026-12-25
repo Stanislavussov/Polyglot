@@ -9,10 +9,13 @@
  *   tester; "off" when it is switched off for everyone, whatever the plan.
  * - Which plan has what is configuration: an edit in the admin panel, or a feature opened for one person, changes
  *   `access` on the next request.
+ * - The plan is named as the plan page names it, and every answer to a signed-in learner carries the current plan in a
+ *   header, so a page left open notices a change made elsewhere.
  */
 
 import { planFeatureAccessRepository, rateLimitPlanRepository } from "@polyglot/adapter-db";
 import { PAID_FEATURE_IDS } from "@polyglot/core";
+import { LEARNER_PLAN_HEADER } from "@polyglot/core/web-release";
 import { afterAll, describe, expect, it } from "vitest";
 import { uniqueTelegramId } from "../../test-helpers/integration/id-factory.js";
 import { arrangeWebLearner, createWebHarness } from "../../test-helpers/integration/web-harness.js";
@@ -127,6 +130,21 @@ describe("GET /api/me features (integration)", () => {
 
     await planFeatureAccessRepository.setFeaturesForPlan(CONFIGURED_PLAN, ["pronunciation"]);
     expect(await accessOf(harness, userId)).toEqual({ ...all("locked"), pronunciation: "ok" });
+  });
+
+  it("names the same plan as the plan page, and tells an open page that it changed", async () => {
+    const harness = await createWebHarness();
+    const userId = await arrangeWebLearner(uniqueTelegramId());
+    const learner = harness.as(userId);
+    expect((await learner.get("/api/settings")).headers[LEARNER_PLAN_HEADER]).toBe("free");
+
+    // As the bot, a payment notice or an admin does it: past the open page.
+    await harness.services.userRepository.updateSubscriptionPlan(userId, "pro");
+
+    expect((await learner.get("/api/settings")).headers[LEARNER_PLAN_HEADER]).toBe("pro");
+    const me = (await learner.get("/api/me")).body as { plan: string; planLabel: string };
+    const page = (await learner.get("/api/plan")).body as { current: { name: string; label: string } };
+    expect({ name: me.plan, label: me.planLabel }).toEqual({ name: page.current.name, label: page.current.label });
   });
 
   it("reports a feature switched off for everyone as off, not as something to buy", async () => {

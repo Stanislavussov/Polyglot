@@ -134,6 +134,9 @@ Behavioral invariants, not API surface — read source for signatures.
   Code that writes `feature_groups` reads the stored row, not `getFeatureGroups`, or it would save the closed ones.
 - `paid-features.ts` holds the ids a plan sells. The browser reads it through `@polyglot/core/paid-features`, and
   `paid-features-browser-safe` keeps it free of imports. The web's buttons are in `web-design.md`, "Paid features".
+- **An open page follows a plan that changed elsewhere** (the bot, another tab, a late bank, an admin, the end of a
+  period). Every web answer to a signed-in learner carries `LEARNER_PLAN_HEADER`; `me-store` asks `/api/me` again when it
+  differs from the plan it holds, and the plan page reloads when `me.plan` changes. Never keep a second copy of the plan.
 - Every daily limit is counted in the learner's calendar day (`learnerDay`, their timezone from the settings) and comes
   back whole at their midnight. Never count a sliding 24 hours: there is no moment to tell the learner. Someone who
   begins on the website gets the device's timezone; the others are on UTC until they choose one.
@@ -250,6 +253,10 @@ Behavioral invariants, not API surface — read source for signatures.
   because it brings three.js; the service worker leaves that file out of what every visitor saves. Phrases are not the learner's
   words, so a run grades nothing. Each phrase has one topic (`RUN_TOPICS`), and every topic has at least four phrases for each stretch of each
   level, so a run can be made of one topic alone; a new topic needs that many. A run reports only `started`, `finished` and `saved`.
+  Its finds and its shop serve the words: a rocket ends before the words appear, a shield never takes a wrong word, coins are worth more for right
+  words in a row, and the letters on the way spell a word of the first stretch, already met (a missed one first), so no gate is given away. A press up at an open gate is
+  a dash to the chosen word: the time to choose is cut short only by the learner. Coins and the bag are kept on the device (`shop.ts`, `store.ts`);
+  a helper from the bag is spent when it saves the run, not when the run begins.
 - "Word slope" needs the server only for that too: a skier trains English phrasal verbs or collocations. The 126 pairs come in families that
   share a word: give, wake, grow with "up" (`slope-pairs.json`, prepared by a model, with their meaning in every site language) with a recorded example (`public/slope/audio`,
   `pnpm --filter @polyglot/web slope:audio`). All but the pairs is in `apps/web/src/lib/slope`: `ride.ts` holds the rules and is tested by
