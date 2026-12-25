@@ -8,9 +8,7 @@
       :class="{ 'is-dragging': dragging }"
     >
       <div class="flex h-16 items-center gap-2 px-3">
-        <span class="sb-label flex min-w-0 flex-1 items-center gap-2.5 whitespace-nowrap pl-2 text-xl font-display font-extrabold tracking-tight text-sidebar-fg">
-          <BrandMark class="size-8" /> <span class="truncate">Polyglot Monster</span>
-        </span>
+        <div class="sb-label min-w-0 flex-1"><HomeLink class="w-fit max-w-full gap-2.5 pl-2" mark-size="size-8" @home="navigate('translate')" /></div>
         <SidebarTip :text="collapsed ? t('web.nav.expandMenu') : t('web.nav.collapseMenu')" :collapsed="collapsed">
           <button
             type="button"
@@ -40,7 +38,7 @@
     <!-- Fixed, with the page padded under it, not sticky: iOS left a sticky header stranded mid-screen once the
          page scrolled back under it (seen on the word page), while the fixed dock stayed put. -->
     <header class="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-3 top-bar px-3 text-sidebar-fg md:hidden">
-      <span class="flex items-center gap-2 pl-1 text-xl font-display font-extrabold tracking-tight"><BrandMark class="size-7" /> Polyglot Monster</span>
+      <HomeLink class="gap-2 px-1" mark-size="size-7" :off="onboarding" @home="navigate('translate')" />
       <!-- On the right, as in DeepL: the logo leads, the menu waits under the right thumb. -->
       <button
         v-if="!onboarding"
@@ -204,12 +202,12 @@ import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
 import BetaBar from "./BetaBar.vue";
-import BrandMark from "./BrandMark.vue";
 import FirstSteps from "./FirstSteps.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
 import GrammarCheckView from "./GrammarCheckView.vue";
+import HomeLink from "./HomeLink.vue";
 import GamesView from "./GamesView.vue";
 import LearnView from "./LearnView.vue";
 import LessonView from "./LessonView.vue";

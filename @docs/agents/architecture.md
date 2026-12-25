@@ -420,6 +420,8 @@ Behavioral invariants, not API surface — read source for signatures.
   with its CEFR level.
 - Callback data uses the `onb:` prefix as one handler group; anything an onboarded user can
   tap uses a different prefix.
+- The web's demo words come ready from `onboarding_demo_translations`: one row a word, every language, filled by a
+  migration. A new or reordered first-three word in `hook-words.ts` needs its row, or the learner waits for the AI.
 - Generating demo cards never publishes — only the explicit `setActive` review does;
   unreviewed rows are invisible to reads. The demo tap never calls an AI adapter; a cache
   miss falls back to the production translate flow.

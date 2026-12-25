@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEMO_WORD_LIMIT,
   demoWords,
+  findDemoCard,
   languageOfWord,
   resumeStep,
   stepNumber,
@@ -65,5 +66,19 @@ describe("languageOfWord", () => {
     expect(languageOfWord("ru", "ru", ["cs", "de"])).toBeNull();
     expect(languageOfWord("xx", "ru", ["cs", "de"])).toBeNull();
     expect(languageOfWord(null, "ru", ["cs", "de"])).toBeNull();
+  });
+});
+
+describe("findDemoCard", () => {
+  const card = (sourceLang: string) => ({ sourceLang, original: "no", emoji: null, translations: [] });
+
+  it("tells apart the same word in two languages", () => {
+    const cards = [card("en"), card("pl")];
+    expect(findDemoCard(cards, { lang: "pl", word: "no" })).toBe(cards[1]);
+  });
+
+  it("finds nothing for a word that was not prepared, or before one is tapped", () => {
+    expect(findDemoCard([card("pl")], { lang: "es", word: "no" })).toBeNull();
+    expect(findDemoCard([card("pl")], null)).toBeNull();
   });
 });

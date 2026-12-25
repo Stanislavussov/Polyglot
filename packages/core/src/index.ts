@@ -645,6 +645,7 @@ export {
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";
 export type * from "./ports/lookup-history.repository.js";
+export type * from "./ports/onboarding-demo-translation.repository.js";
 export type {
   DailyWord,
   DailyWordRow,

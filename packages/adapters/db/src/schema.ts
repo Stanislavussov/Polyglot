@@ -575,6 +575,20 @@ export const onboardingDemoCards = pgTable(
 export type OnboardingDemoCard = typeof onboardingDemoCards.$inferSelect;
 export type NewOnboardingDemoCard = typeof onboardingDemoCards.$inferInsert;
 
+// The web onboarding's demo words, translated into every language we support and filled by a migration. Apart from
+// `onboarding_demo_cards`: the bot serves those as full cards for one native language, these hold translations only.
+export const onboardingDemoTranslations = pgTable(
+  "onboarding_demo_translations",
+  {
+    sourceLang: text("source_lang").notNull(),
+    headword: text("headword").notNull(),
+    emoji: text("emoji").notNull(),
+    /** Language code → translation, for every supported language but `source_lang`. */
+    translations: jsonb("translations").$type<Record<string, string>>().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sourceLang, t.headword] })],
+);
+
 // ─────────────────────────────────────────────
 // User translation templates — customizable output fields
 // 1-to-1 with users. Controls which sections appear in translation output.

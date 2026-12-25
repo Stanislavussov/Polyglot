@@ -9,6 +9,7 @@ import type {
   LoginVerifier,
   LookupHistoryRepository,
   LookupSectionsRepository,
+  OnboardingDemoTranslationRepository,
   PasskeyRepository,
   PushSubscriptionRepository,
   QuickDetailRepository,
@@ -79,6 +80,8 @@ export type WebServices = Pick<
   friendNews: FriendNews;
   /** Web-only: the prepared words shown above the translate box. */
   wordOfDayRepository: WordOfDayRepository;
+  /** Web-only: the onboarding's demo words, translated ahead of time. */
+  onboardingDemoTranslationRepository: OnboardingDemoTranslationRepository;
   /** Web-only: how a learner arranged the extension's card. */
   lookupSectionsRepository: LookupSectionsRepository;
   /** Web-only: words looked up in the extension, for learners who keep them in their account. */
