@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|product-features|placement|learning-path)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|product-features|placement|learning-path|grammar-track)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -514,6 +514,17 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(learning-path|placement|momentum)/",
+      },
+    },
+    {
+      name: "core-grammar-track-allowlist",
+      comment:
+        "grammar-track lives without the Path, so it never imports learning-path: it asks exercises, and credits a day of study (momentum)",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/grammar-track/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(grammar-track|exercises|momentum)/",
       },
     },
     {

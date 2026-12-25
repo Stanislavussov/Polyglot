@@ -60,6 +60,8 @@ export type WebServices = Pick<
   | "learningMistakeRepository"
   | "placementRepository"
   | "learningPathRepository"
+  | "studyContentRepository"
+  | "studyProgressRepository"
   | "studyDayRepository"
   | "progressRepository"
 > & {

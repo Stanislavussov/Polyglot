@@ -1,0 +1,162 @@
+{
+  "l1/1": {
+    "hash": "1msncu775ve",
+    "answers": [
+      "like",
+      "like"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/2": {
+    "hash": "1qsjyok04i5",
+    "answers": [
+      "0101",
+      "0101"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/3": {
+    "hash": "11l13elcfur",
+    "answers": [
+      "tired",
+      "tired"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/4": {
+    "hash": "0unl0xzcotk",
+    "answers": [
+      "like",
+      "like"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/5": {
+    "hash": "0emgtbxf75c",
+    "answers": [
+      "It looks as if nobody lives here.",
+      "It looks as if nobody lives here."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/6": {
+    "hash": "07x00pn5x65",
+    "answers": [
+      "as if",
+      "as if"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/7": {
+    "hash": "2ew8vo4l6yy",
+    "answers": [
+      "She looks as if she has been crying.",
+      "She looks as if she has been crying."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/8": {
+    "hash": "207jobvi7wb",
+    "answers": [
+      "delicious",
+      "delicious"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/1": {
+    "hash": "2a6aoxttcso",
+    "answers": [
+      "like",
+      "like"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/2": {
+    "hash": "2adjgbbsw4u",
+    "answers": [
+      "angry",
+      "angry"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/3": {
+    "hash": "27dj0qnr689",
+    "answers": [
+      "You look as if you have seen a ghost.",
+      "You look as if you have seen a ghost."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/4": {
+    "hash": "016cmnmic67",
+    "answers": [
+      "as if",
+      "as if"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/5": {
+    "hash": "1umcejk62d0",
+    "answers": [
+      "like",
+      "like"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/6": {
+    "hash": "1we9111k82a",
+    "answers": [
+      "He looks as if he needs help.",
+      "He looks as if he needs help."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/7": {
+    "hash": "22qc3i1rvj3",
+    "answers": [
+      "like",
+      "like"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/8": {
+    "hash": "1xzfgpog6vm",
+    "answers": [
+      "It sounds like a good idea.",
+      "It sounds like a good idea."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/9": {
+    "hash": "00pudvg0h3r",
+    "answers": [
+      "happy",
+      "happy"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/10": {
+    "hash": "1cbnyre8mob",
+    "answers": [
+      "like",
+      "like"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/11": {
+    "hash": "22tf0af5vv5",
+    "answers": [
+      "They look as though they know each other.",
+      "They look as though they know each other."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/12": {
+    "hash": "1r993b4d0so",
+    "answers": [
+      "comfortable",
+      "comfortable"
+    ],
+    "wrongOptionsImpossible": true
+  }
+}

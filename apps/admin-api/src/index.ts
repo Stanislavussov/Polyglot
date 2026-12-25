@@ -27,6 +27,7 @@ import { reportedIssueRoutes } from "./routes/reported-issues.js";
 import { srsRoutes } from "./routes/srs.js";
 import { statsRoutes } from "./routes/stats.js";
 import { sttRoutes } from "./routes/stt.js";
+import { studyContentRoutes } from "./routes/study-content.js";
 import { testAccountRoutes } from "./routes/test-accounts.js";
 import { ttsRoutes } from "./routes/tts.js";
 import { userRoutes } from "./routes/users.js";
@@ -100,6 +101,7 @@ export async function buildAdminApiApp() {
   await app.register(userRoutes, { prefix: "/api" });
   await app.register(testAccountRoutes, { prefix: "/api" });
   await app.register(promoCodeRoutes, { prefix: "/api" });
+  await app.register(studyContentRoutes, { prefix: "/api" });
   await app.register(reportedIssueRoutes, { prefix: "/api" });
   await app.register(notificationDeliveryRoutes, { prefix: "/api" });
   await app.register(releaseNoteRoutes, { prefix: "/api" });

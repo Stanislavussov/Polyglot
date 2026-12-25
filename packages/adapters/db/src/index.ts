@@ -145,7 +145,9 @@ export { sharedDictionaryRepository } from "./repositories/shared-dictionary.rep
 export { sharedWordRepository } from "./repositories/shared-word.repository.js";
 export type { AdminOverviewStats } from "./repositories/stats.repository.js";
 export { statsRepository } from "./repositories/stats.repository.js";
+export { studyContentRepository } from "./repositories/study-content.repository.js";
 export { studyDayRepository } from "./repositories/study-day.repository.js";
+export { studyProgressRepository } from "./repositories/study-progress.repository.js";
 export type {
   CreateSubscriptionInput,
   Subscription,

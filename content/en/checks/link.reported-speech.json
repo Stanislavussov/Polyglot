@@ -1,0 +1,322 @@
+{
+  "l1/1": {
+    "hash": "2anlq1gjasx",
+    "answers": [
+      "was",
+      "was"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/2": {
+    "hash": "0gwcftcb8k2",
+    "answers": [
+      "She told me she couldn't swim.",
+      "She told me she couldn't swim."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/3": {
+    "hash": "122fjj8qc3b",
+    "answers": [
+      "told",
+      "told"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/4": {
+    "hash": "0ngmbj9my0h",
+    "answers": [
+      "would help",
+      "would help"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/5": {
+    "hash": "0nwiui58ea2",
+    "answers": [
+      "0101",
+      "0101"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/6": {
+    "hash": "12a1j25o91d",
+    "answers": [
+      "told",
+      "told"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/7": {
+    "hash": "0dx0wm663co",
+    "answers": [
+      "would be",
+      "would be"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/8": {
+    "hash": "1jp94hpz82x",
+    "answers": [
+      "They told us they were moving to Leeds.",
+      "They told us they were moving to Leeds."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/1": {
+    "hash": "0sakj78a4cu",
+    "answers": [
+      "I lived",
+      "I lived"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/2": {
+    "hash": "0wwhwcqlt2d",
+    "answers": [
+      "He asked me where the station was.",
+      "He asked me where the station was."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/3": {
+    "hash": "0zipcmg8y0a",
+    "answers": [
+      "if",
+      "if"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/4": {
+    "hash": "1buzupezqez",
+    "answers": [
+      "He wanted to know what time it was.",
+      "He wanted to know what time it was."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/5": {
+    "hash": "0x1ndjmmle3",
+    "answers": [
+      "I worked",
+      "I worked"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/6": {
+    "hash": "2afpnh28y1d",
+    "answers": [
+      "She asked me if I spoke Czech.",
+      "She asked me if I spoke Czech."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/7": {
+    "hash": "05g1p30jjxh",
+    "answers": [
+      "cost",
+      "cost"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/8": {
+    "hash": "11250gkmuul",
+    "answers": [
+      "if",
+      "if"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/9": {
+    "hash": "1fp02j25qro",
+    "answers": [
+      "Nobody asked me why I was late.",
+      "Nobody asked me why I was late."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/10": {
+    "hash": "2165y4dqlrk",
+    "answers": [
+      "Tom asked when the film started.",
+      "Tom asked when the film started."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/1": {
+    "hash": "1rjv0xcpdcq",
+    "answers": [
+      "to open",
+      "to open"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/2": {
+    "hash": "11zndaht73w",
+    "answers": [
+      "She told me not to touch the wire.",
+      "She told me not to touch the wire."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/3": {
+    "hash": "0x1i1a0l48g",
+    "answers": [
+      "to drink",
+      "to drink"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/4": {
+    "hash": "1q6zxthn39i",
+    "answers": [
+      "us",
+      "us"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/5": {
+    "hash": "0ql4kk752yz",
+    "answers": [
+      "She warned me not to swim there.",
+      "She warned me not to swim there."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/6": {
+    "hash": "1ulp8ws2urz",
+    "answers": [
+      "asked",
+      "asked"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/7": {
+    "hash": "1yiqi3nkr23",
+    "answers": [
+      "The nurse asked us to wait outside.",
+      "The nurse asked us to wait outside."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/8": {
+    "hash": "0494w6xtu5l",
+    "answers": [
+      "not to tell",
+      "not to tell"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/9": {
+    "hash": "16yt3a3egps",
+    "answers": [
+      "not to talk",
+      "not to talk"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/10": {
+    "hash": "0efp1n6ytvr",
+    "answers": [
+      "to see",
+      "to see"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/1": {
+    "hash": "07d4mx5xcfy",
+    "answers": [
+      "said",
+      "said"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/2": {
+    "hash": "1gs8a5cyoqr",
+    "answers": [
+      "They asked us if we were ready.",
+      "They asked us if we were ready."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/3": {
+    "hash": "0n3w22cotcs",
+    "answers": [
+      "her name was",
+      "her name was"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/4": {
+    "hash": "1jqjdy1s8r5",
+    "answers": [
+      "would never leave",
+      "would never leave"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/5": {
+    "hash": "0li1vghgqlm",
+    "answers": [
+      "told",
+      "told"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/6": {
+    "hash": "1th0n1haoap",
+    "answers": [
+      "He told me not to open the box.",
+      "He told me not to open the box."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/7": {
+    "hash": "1t10s36omlm",
+    "answers": [
+      "whether",
+      "whether"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/8": {
+    "hash": "0qsbl8i1km7",
+    "answers": [
+      "to stay",
+      "to stay"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/9": {
+    "hash": "0bc7ojh3ztt",
+    "answers": [
+      "He asked me how old I was.",
+      "He asked me how old I was."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/10": {
+    "hash": "12fnzgc3osh",
+    "answers": [
+      "to put away",
+      "to put away"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/11": {
+    "hash": "0oqbiaa4gcs",
+    "answers": [
+      "could",
+      "could"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/12": {
+    "hash": "26uci6217uw",
+    "answers": [
+      "The man asked me what I wanted.",
+      "The man asked me what I wanted."
+    ],
+    "wrongOptionsImpossible": true
+  }
+}

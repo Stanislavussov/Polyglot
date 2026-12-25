@@ -1,0 +1,486 @@
+{
+  "id": "en.verb.passive-full",
+  "kind": "topic",
+  "lang": "en",
+  "group": "verb",
+  "level": "B2",
+  "form": "passive in different tenses, passive infinitive",
+  "variety": "en-GB",
+  "sources": [
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/passives",
+      "section": "Passives: tenses",
+      "reasons": [
+        "r1",
+        "r2"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/active-passive-voice",
+      "section": "Active and passive voice",
+      "reasons": [
+        "r1",
+        "r3",
+        "r4"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/c1/advanced-passives-review",
+      "section": "Passives with modals",
+      "reasons": [
+        "r3"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/by",
+      "section": "by or with: usage note",
+      "reasons": [
+        "r4"
+      ],
+      "readOn": "2026-12-25"
+    }
+  ],
+  "prerequisites": [
+    "en.verb.passive-simple",
+    "en.verb.present-continuous"
+  ],
+  "related": [
+    "en.verb.present-perfect-result"
+  ],
+  "forms": [
+    [
+      "@usual",
+      "it is made",
+      "they are made"
+    ],
+    [
+      "@now",
+      "it is being made",
+      "they are being made"
+    ],
+    [
+      "@done",
+      "it has been made",
+      "they have been made"
+    ],
+    [
+      "@must",
+      "it must be made",
+      "they have to be made"
+    ]
+  ],
+  "reasons": [
+    "r1",
+    "r2",
+    "r3",
+    "r4"
+  ],
+  "examples": [
+    "The bread is baked at night.",
+    "Your room is being cleaned.",
+    "The paint has to be dried first."
+  ],
+  "lessons": [
+    {
+      "n": 1,
+      "place": "B2.1.4/2",
+      "notice": {
+        "text": "How is a letter delivered in my street? First it is written, usually by my aunt. Then it is taken to the post office, where it is weighed and stamped. At night it is sorted by a machine that can read better than my aunt can write. In the morning it is put into the wrong letterbox. It is opened by my neighbour, who is interested in everything. Finally, it is brought to my door, with a short summary.",
+        "questions": [
+          {
+            "id": "n1/1",
+            "answer": "the neighbour",
+            "wrong": [
+              "the storyteller",
+              "the postman"
+            ]
+          },
+          {
+            "id": "n1/2",
+            "answer": "It sorts it.",
+            "wrong": [
+              "It stamps it.",
+              "It opens it."
+            ]
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "id": "l1/1",
+          "kind": "sort",
+          "reason": "r1",
+          "groups": [
+            "doer",
+            "nodoer"
+          ],
+          "items": [
+            {
+              "text": "She makes glass.",
+              "group": 0
+            },
+            {
+              "text": "The glass is made here.",
+              "group": 1
+            },
+            {
+              "text": "He keeps his keys in a box.",
+              "group": 0
+            },
+            {
+              "text": "The keys are kept in a box.",
+              "group": 1
+            }
+          ]
+        },
+        {
+          "id": "l1/2",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "These cars ___ in Slovakia.",
+          "answer": "are made",
+          "wrong": [
+            "make",
+            "are making"
+          ]
+        },
+        {
+          "id": "l1/3",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "These days the letters ___ at nine every morning.",
+          "base": "deliver",
+          "accept": [
+            "are delivered",
+            "are being delivered"
+          ]
+        },
+        {
+          "id": "l1/4",
+          "kind": "choose",
+          "reason": "r2",
+          "prompt": "You can't use the lift: it ___ right now.",
+          "answer": "is being repaired",
+          "wrong": [
+            "is repairing",
+            "repairs"
+          ]
+        },
+        {
+          "id": "l1/5",
+          "kind": "fix",
+          "reason": "r1",
+          "prompt": "This bread [is bake] every night.",
+          "accept": [
+            "is baked"
+          ]
+        },
+        {
+          "id": "l1/6",
+          "kind": "choose",
+          "reason": "r4",
+          "prompt": "The soup is stirred ___ a wooden spoon.",
+          "answer": "with",
+          "wrong": [
+            "by",
+            "from"
+          ]
+        },
+        {
+          "id": "l1/7",
+          "kind": "order",
+          "reason": "r2",
+          "tiles": [
+            "the road",
+            "is",
+            "being",
+            "repaired",
+            "at the moment"
+          ],
+          "accept": [
+            "The road is being repaired at the moment.",
+            "At the moment the road is being repaired.",
+            "The road is at the moment being repaired."
+          ]
+        },
+        {
+          "id": "l1/8",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "The paper is very old. It ___ by hand two hundred years ago.",
+          "base": "make",
+          "accept": [
+            "was made"
+          ]
+        }
+      ],
+      "samples": [
+        "The coffee is ground first, and then hot water is poured over it.",
+        "My street is being repaired again."
+      ]
+    },
+    {
+      "n": 2,
+      "place": "B2.1.4/6",
+      "exercises": [
+        {
+          "id": "l2/1",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "The wood must ___ before you paint it.",
+          "answer": "be cleaned",
+          "wrong": [
+            "cleaned",
+            "clean"
+          ]
+        },
+        {
+          "id": "l2/2",
+          "kind": "form",
+          "reason": "r3",
+          "prompt": "The paint has to ___ well before you start.",
+          "base": "mix",
+          "accept": [
+            "be mixed"
+          ]
+        },
+        {
+          "id": "l2/3",
+          "kind": "choose",
+          "reason": "r2",
+          "prompt": "Don't come in yet: the floor ___.",
+          "answer": "is being washed",
+          "wrong": [
+            "is washing",
+            "washes"
+          ]
+        },
+        {
+          "id": "l2/4",
+          "kind": "fix",
+          "reason": "r3",
+          "prompt": "The meat should [keep] in the fridge.",
+          "accept": [
+            "be kept"
+          ]
+        },
+        {
+          "id": "l2/5",
+          "kind": "order",
+          "reason": "r3",
+          "tiles": [
+            "the keys",
+            "have",
+            "to",
+            "be",
+            "returned",
+            "before noon"
+          ],
+          "accept": [
+            "The keys have to be returned before noon.",
+            "Before noon the keys have to be returned."
+          ]
+        },
+        {
+          "id": "l2/6",
+          "kind": "join",
+          "reason": "r3",
+          "from": [
+            "You must water the plants twice a week."
+          ],
+          "start": "The plants",
+          "accept": [
+            "The plants must be watered twice a week.",
+            "The plants have to be watered twice a week."
+          ]
+        },
+        {
+          "id": "l2/7",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "The box can only ___ with this key.",
+          "answer": "be opened",
+          "wrong": [
+            "opened",
+            "opening"
+          ]
+        },
+        {
+          "id": "l2/8",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "The strings ___, so you can play now.",
+          "base": "already / change",
+          "accept": [
+            "have already been changed",
+            "have been changed already"
+          ]
+        },
+        {
+          "id": "l2/9",
+          "kind": "join",
+          "reason": "r1",
+          "from": [
+            "Somebody has stolen my bike."
+          ],
+          "start": "My bike",
+          "accept": [
+            "My bike has been stolen.",
+            "My bike has been stolen by somebody.",
+            "My bike has been stolen by someone."
+          ]
+        },
+        {
+          "id": "l2/10",
+          "kind": "fix",
+          "reason": "r4",
+          "prompt": "The cake has to be cut [by] a wet knife.",
+          "accept": [
+            "with"
+          ]
+        }
+      ],
+      "samples": [
+        "The plants must be watered on Mondays. The cat has to be fed twice a day. The door should be closed quietly.",
+        "The beans have to be washed. Then they must be boiled for an hour. They can be eaten cold."
+      ]
+    }
+  ],
+  "reserve": [
+    {
+      "id": "reserve/1",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "English ___ in more than fifty countries.",
+      "answer": "is spoken",
+      "wrong": [
+        "speaks",
+        "is speaking"
+      ]
+    },
+    {
+      "id": "reserve/2",
+      "kind": "form",
+      "reason": "r2",
+      "prompt": "Sorry about the noise: the house opposite ___ at the moment.",
+      "base": "rebuild",
+      "accept": [
+        "is being rebuilt"
+      ]
+    },
+    {
+      "id": "reserve/3",
+      "kind": "fix",
+      "reason": "r3",
+      "prompt": "The form must [sign] by both of you.",
+      "accept": [
+        "be signed"
+      ]
+    },
+    {
+      "id": "reserve/4",
+      "kind": "choose",
+      "reason": "r4",
+      "prompt": "The picture was painted ___ a six-year-old child.",
+      "answer": "by",
+      "wrong": [
+        "with",
+        "from"
+      ]
+    },
+    {
+      "id": "reserve/5",
+      "kind": "join",
+      "reason": "r1",
+      "from": [
+        "Somebody will tell you the result tomorrow."
+      ],
+      "start": "You",
+      "accept": [
+        "You will be told the result tomorrow.",
+        "You are going to be told the result tomorrow.",
+        "You will be told the result tomorrow by somebody."
+      ]
+    },
+    {
+      "id": "reserve/6",
+      "kind": "form",
+      "reason": "r3",
+      "prompt": "The first part has to ___ by Friday.",
+      "base": "finish",
+      "accept": [
+        "be finished"
+      ]
+    },
+    {
+      "id": "reserve/7",
+      "kind": "choose",
+      "reason": "r2",
+      "prompt": "Quiet, please: a film ___ here.",
+      "answer": "is being made",
+      "wrong": [
+        "is making",
+        "makes"
+      ]
+    },
+    {
+      "id": "reserve/8",
+      "kind": "fix",
+      "reason": "r1",
+      "prompt": "My name [spells] with a K.",
+      "accept": [
+        "is spelt",
+        "is spelled"
+      ]
+    },
+    {
+      "id": "reserve/9",
+      "kind": "order",
+      "reason": "r1",
+      "tiles": [
+        "all the rooms",
+        "are",
+        "cleaned",
+        "every day"
+      ],
+      "accept": [
+        "All the rooms are cleaned every day.",
+        "Every day all the rooms are cleaned.",
+        "Are all the rooms cleaned every day?"
+      ]
+    },
+    {
+      "id": "reserve/10",
+      "kind": "choose",
+      "reason": "r3",
+      "prompt": "This medicine can ___ without a prescription.",
+      "answer": "be bought",
+      "wrong": [
+        "bought",
+        "buy"
+      ]
+    },
+    {
+      "id": "reserve/11",
+      "kind": "form",
+      "reason": "r1",
+      "prompt": "The bridge ___ in 1357.",
+      "base": "build",
+      "accept": [
+        "was built"
+      ]
+    },
+    {
+      "id": "reserve/12",
+      "kind": "fix",
+      "reason": "r2",
+      "prompt": "Your car is [been] washed right now.",
+      "accept": [
+        "being"
+      ]
+    }
+  ]
+}

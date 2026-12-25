@@ -1,0 +1,40 @@
+{
+  "title": "Said, asked, told",
+  "can": "pass on someone's words, question or request",
+  "about": "Pass on what another person said, asked or wanted",
+  "rule": "Someone's words belong to the past, so the tense moves one step back: am → was, can → could, will → would. If it is still true now, the tense may stay.",
+  "extra": {
+    "2": "A reported question is no longer a question: normal word order, no do. Where do you live? → She asked where I lived. No question word? Use if or whether.",
+    "3": "A request or advice: the person, then to + verb. He asked me to wait. The opposite takes not to: He told me not to wait."
+  },
+  "choice": "Say it from your own point of view.",
+  "labels": {
+    "say": "said …",
+    "tell": "told …",
+    "words": "Words",
+    "question": "Question",
+    "request": "Request"
+  },
+  "reasons": {
+    "r1": "It was said then, so the tense moves one step back.",
+    "r2": "If it is still true, the tense may move back or stay.",
+    "r3": "Told takes the person at once: told me. Said goes without one, or with to me.",
+    "r4": "A reported question has normal word order, without do.",
+    "r5": "A yes-or-no question takes if or whether.",
+    "r6": "A request or advice: person + to + verb. The opposite takes not to."
+  },
+  "examples": [
+    "His words: \"I'm busy.\"",
+    "Her question: \"Where do you live?\"",
+    "Their request: \"Please wait.\""
+  ],
+  "notice": {
+    "n1/1": "What did the landlord really say?",
+    "n1/2": "Why did he get a cake?"
+  },
+  "own": {
+    "1": "Somebody promised something and did not do it. One sentence: what they said and what came of it. You may invent it.",
+    "2": "The strangest question anyone has asked you. Three sentences: who asked, what about, and what you answered. You may invent it.",
+    "3": "A piece of advice you remember. Three sentences: who gave it, what it was, and whether you followed it."
+  }
+}

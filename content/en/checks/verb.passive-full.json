@@ -1,0 +1,242 @@
+{
+  "l1/1": {
+    "hash": "1rwbwqxdmqq",
+    "answers": [
+      "0101",
+      "0101"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/2": {
+    "hash": "0r7gr11a78h",
+    "answers": [
+      "are made",
+      "are made"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/3": {
+    "hash": "1c2jd0lhdpo",
+    "answers": [
+      "are delivered",
+      "are delivered"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/4": {
+    "hash": "26iuusq7vhj",
+    "answers": [
+      "is being repaired",
+      "is being repaired"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/5": {
+    "hash": "1a2n000s4vg",
+    "answers": [
+      "is baked",
+      "is baked"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/6": {
+    "hash": "1iadqyjv9ac",
+    "answers": [
+      "with",
+      "with"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/7": {
+    "hash": "02qjxye0bfw",
+    "answers": [
+      "The road is being repaired at the moment.",
+      "The road is being repaired at the moment."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/8": {
+    "hash": "0zxv6pdxsft",
+    "answers": [
+      "was made",
+      "was made"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/1": {
+    "hash": "28ly78ejlzv",
+    "answers": [
+      "be cleaned",
+      "be cleaned"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/2": {
+    "hash": "1rj7zh5b2b5",
+    "answers": [
+      "be mixed",
+      "be mixed"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/3": {
+    "hash": "1dcvrz10hng",
+    "answers": [
+      "is being washed",
+      "is being washed"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/4": {
+    "hash": "09wa7qzhpdg",
+    "answers": [
+      "be kept",
+      "be kept"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/5": {
+    "hash": "07qud17d7rh",
+    "answers": [
+      "The keys have to be returned before noon.",
+      "The keys have to be returned before noon."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/6": {
+    "hash": "1r1lmamh168",
+    "answers": [
+      "The plants must be watered twice a week.",
+      "The plants must be watered twice a week."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/7": {
+    "hash": "1gmw3p87gen",
+    "answers": [
+      "be opened",
+      "be opened"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/8": {
+    "hash": "10vaapeyw8p",
+    "answers": [
+      "have already been changed",
+      "have already been changed"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/9": {
+    "hash": "1h536ugfq3t",
+    "answers": [
+      "My bike has been stolen.",
+      "My bike has been stolen."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/10": {
+    "hash": "1lpavvxx1bm",
+    "answers": [
+      "with",
+      "with"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/1": {
+    "hash": "1p5r793b3pk",
+    "answers": [
+      "is spoken",
+      "is spoken"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/2": {
+    "hash": "00fs3v6vqhd",
+    "answers": [
+      "is being rebuilt",
+      "is being rebuilt"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/3": {
+    "hash": "0uw7da7nbhl",
+    "answers": [
+      "be signed",
+      "be signed"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/4": {
+    "hash": "06w739fcl1b",
+    "answers": [
+      "by",
+      "by"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/5": {
+    "hash": "1yqmduvzqrn",
+    "answers": [
+      "You will be told the result tomorrow.",
+      "You will be told the result tomorrow."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/6": {
+    "hash": "2364o7vme51",
+    "answers": [
+      "be finished",
+      "be finished"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/7": {
+    "hash": "0h0u6hbmpzo",
+    "answers": [
+      "is being made",
+      "is being made"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/8": {
+    "hash": "0boujrbj4w1",
+    "answers": [
+      "is spelt",
+      "is spelt"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/9": {
+    "hash": "17ue2xafze0",
+    "answers": [
+      "All the rooms are cleaned every day.",
+      "All the rooms are cleaned every day."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/10": {
+    "hash": "0vgkfaegbfj",
+    "answers": [
+      "be bought",
+      "be bought"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/11": {
+    "hash": "1m4b2aivxfq",
+    "answers": [
+      "was built",
+      "was built"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/12": {
+    "hash": "0i3yd3u8i3z",
+    "answers": [
+      "being",
+      "being"
+    ],
+    "wrongOptionsImpossible": true
+  }
+}

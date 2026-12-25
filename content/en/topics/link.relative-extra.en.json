@@ -1,0 +1,36 @@
+{
+  "title": "Adding a detail",
+  "can": "add a detail about a person or a thing",
+  "about": "Add a detail about a person, a thing or a place",
+  "rule": "The person or thing is already named, and you add a detail: who for people, which for things, whose for belonging, where for a place where something happens. The detail stands between commas, or after a comma at the end. Do not use “that” here.",
+  "choice": "To choose from: who, which, whose, where.",
+  "labels": {
+    "needed": "Needed to know who or what",
+    "extra": "Just a detail",
+    "people": "People",
+    "things": "Things",
+    "owner": "Belonging",
+    "place": "Place"
+  },
+  "reasons": {
+    "r1": "A detail about a person takes who, about a thing which.",
+    "r2": "“That” is not used in a detail between commas.",
+    "r3": "“Which” cannot be left out here or replaced by “that” or “it”.",
+    "r6": "Without these words we don't know who or what is meant: no commas. Just a detail: commas.",
+    "r4": "Belonging: whose, and the noun right after it. It fits people and things.",
+    "r5": "A place where something happened takes where."
+  },
+  "examples": [
+    "We know which brother; Oslo is a detail.",
+    "We know which key; the pocket is a detail.",
+    "Whose cat? The neighbour's."
+  ],
+  "notice": {
+    "n1/1": "What is the matter with the suitcase?",
+    "n1/2": "Who is Steve?"
+  },
+  "own": {
+    "1": "Name a thing or a person near you and add a detail between commas. You may invent it."
+  },
+  "extra": {}
+}

@@ -8,6 +8,8 @@ import type {
   FeatureChannel,
   FoundVideo,
   FriendshipStatus,
+  GrammarTexts,
+  GrammarTopic,
   IssueArea,
   LessonSource,
   MistakeSource,
@@ -20,6 +22,7 @@ import type {
   ScreenshotMime,
   SrsRating,
   StoredLookupSection,
+  StudyMarkKind,
   TranslateOutput,
   WordMeaning,
   WordToShare,
@@ -694,11 +697,17 @@ export const reportedIssues = pgTable(
     /** The product area the reporter picked; null for reports from the bot, which does not ask. */
     area: text("area").$type<IssueArea>(),
     description: text("description").notNull(),
+    /** A lesson's exercise and its version, `en.verb.past-background#l1/3@<hash>`; null for any other report. */
+    contentRef: text("content_ref"),
     status: text("status").$type<IssueStatus>().default("open").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [index("ri_user_id_idx").on(t.userId), index("ri_status_idx").on(t.status)],
+  (t) => [
+    index("ri_user_id_idx").on(t.userId),
+    index("ri_status_idx").on(t.status),
+    index("ri_content_ref_idx").on(t.contentRef).where(sql`${t.contentRef} is not null`),
+  ],
 );
 
 export type ReportedIssue = typeof reportedIssues.$inferSelect;
@@ -1715,6 +1724,101 @@ export const learningPaths = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lang] })],
+);
+
+/** Lessons written beforehand (Task 102). Rows come by migration alone; `retired_at` takes one away, nothing is deleted. */
+export const studyItems = pgTable(
+  "study_items",
+  {
+    /** `en.verb.past-background`: progress is kept by it. */
+    id: text("id").primaryKey(),
+    lang: text("lang").notNull(),
+    /** Version of the shape of `body`: a migration runs before the containers that know it. */
+    format: integer("format").notNull(),
+    hash: text("hash").notNull(),
+    body: jsonb("body").$type<GrammarTopic>().notNull(),
+    retiredAt: timestamp("retired_at", { withTimezone: true }),
+  },
+  (t) => [index("study_items_lang_idx").on(t.lang)],
+);
+
+/** Everything in a lesson that depends on the interface language. */
+export const studyTexts = pgTable(
+  "study_texts",
+  {
+    itemId: text("item_id")
+      .references(() => studyItems.id, { onDelete: "cascade" })
+      .notNull(),
+    uiLang: text("ui_lang").notNull(),
+    body: jsonb("body").$type<GrammarTexts>().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.itemId, t.uiLang] })],
+);
+
+/** Read by a native, taken down, put back. Rows are only added; the last one of a ref and its hash is in force. */
+export const studyMarks = pgTable(
+  "study_marks",
+  {
+    id: serial("id").primaryKey(),
+    ref: text("ref").notNull(),
+    hash: text("hash").notNull(),
+    mark: text("mark").$type<StudyMarkKind>().notNull(),
+    /** Null: taken down by itself, after complaints. */
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("study_marks_ref_idx").on(t.ref)],
+);
+
+/** Lessons of a learner, the same rows for the grammar track and for the Path. */
+export const studyProgress = pgTable(
+  "study_progress",
+  {
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    lang: text("lang").notNull(),
+    lessonId: text("lesson_id").notNull(),
+    part: integer("part").default(0).notNull(),
+    answers: jsonb("answers").$type<Record<string, string>>().default({}).notNull(),
+    /** Version of the lesson the last answers were given to. */
+    contentHash: text("content_hash").notNull(),
+    /** Plan on the day it began: a trial does not use up the free lessons. */
+    plan: text("plan").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
+    /** `YYYY-MM-DD` on the learner's calendar. */
+    finishedDay: text("finished_day"),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.lang, t.lessonId] })],
+);
+
+/** When a finished grammar topic comes back to its learner. */
+export const grammarTopics = pgTable(
+  "grammar_topics",
+  {
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    lang: text("lang").notNull(),
+    topicId: text("topic_id").notNull(),
+    step: integer("step").notNull(),
+    dueOn: text("due_on"),
+    weak: boolean("weak").default(false).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.lang, t.topicId] })],
+);
+
+/** How often each answer to an exercise is given. No learner is named: it only shows which questions mislead. */
+export const studyAnswerStats = pgTable(
+  "study_answer_stats",
+  {
+    ref: text("ref").notNull(),
+    hash: text("hash").notNull(),
+    answer: text("answer").notNull(),
+    count: integer("count").default(0).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ref, t.hash, t.answer] })],
 );
 
 /** Days on which a learner studied, for the rewards: `momentum_events` they come from is pruned after 90 days. */

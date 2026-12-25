@@ -29,6 +29,11 @@
       "types": "./dist/modules/learner-profile/rules.d.ts",
       "import": "./dist/modules/learner-profile/rules.js"
     },
+    "./study": {
+      "source": "./src/modules/exercises/index.ts",
+      "types": "./dist/modules/exercises/index.d.ts",
+      "import": "./dist/modules/exercises/index.js"
+    },
     "./rewards": {
       "source": "./src/modules/shared-dictionaries/reward-list.ts",
       "types": "./dist/modules/shared-dictionaries/reward-list.d.ts",

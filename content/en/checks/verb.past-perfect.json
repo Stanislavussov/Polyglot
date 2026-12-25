@@ -1,0 +1,242 @@
+{
+  "l2/1": {
+    "hash": "0jj1weera58",
+    "answers": [
+      "0101",
+      "0101"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/2": {
+    "hash": "1bv1vhqruci",
+    "answers": [
+      "had closed",
+      "had closed"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/3": {
+    "hash": "0930k00g5zn",
+    "answers": [
+      "had never met",
+      "had never met"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/4": {
+    "hash": "1dgk45ov7qg",
+    "answers": [
+      "threw",
+      "threw"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/5": {
+    "hash": "1dled6ddl1b",
+    "answers": [
+      "By the time we arrived, everyone else had eaten.",
+      "By the time we arrived, everyone else had eaten."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/6": {
+    "hash": "0ohmazg2gug",
+    "answers": [
+      "had baked",
+      "had baked"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/7": {
+    "hash": "19uwpmc2bcb",
+    "answers": [
+      "built",
+      "built"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/8": {
+    "hash": "0wjftfjxfhy",
+    "answers": [
+      "had already started",
+      "had already started"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/1": {
+    "hash": "0opmv4oyfuc",
+    "answers": [
+      "had been waiting",
+      "had been waiting"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/2": {
+    "hash": "1u5snrd4aca",
+    "answers": [
+      "had been raining",
+      "had been raining"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/3": {
+    "hash": "1aco6ogbmfc",
+    "answers": [
+      "had known",
+      "had known"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/4": {
+    "hash": "0xvd9lvt2r8",
+    "answers": [
+      "had been crying",
+      "had been crying"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/5": {
+    "hash": "22r3t7n0m3y",
+    "answers": [
+      "How long had you been living there when you met your neighbour?",
+      "How long had you been living there when you met your neighbour?"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/6": {
+    "hash": "1ic1cdlga3k",
+    "answers": [
+      "had been",
+      "had been"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/7": {
+    "hash": "0zvr7fa4z7b",
+    "answers": [
+      "had put",
+      "had put"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/8": {
+    "hash": "2ac1ntxt1ku",
+    "answers": [
+      "We had been driving for six hours when we saw the sea.",
+      "We had been driving for six hours when we saw the sea."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/9": {
+    "hash": "04w76ypwxzi",
+    "answers": [
+      "had been repairing",
+      "had been repairing"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l3/10": {
+    "hash": "0bp08cavnc7",
+    "answers": [
+      "had been",
+      "had been"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/1": {
+    "hash": "1h1q0y6cqdj",
+    "answers": [
+      "had taken",
+      "had taken"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/2": {
+    "hash": "2dxbd2m7lcq",
+    "answers": [
+      "had lived",
+      "had lived"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/3": {
+    "hash": "2fbj10tpchh",
+    "answers": [
+      "had been working",
+      "had been working"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/4": {
+    "hash": "1eauummm1cm",
+    "answers": [
+      "turned",
+      "turned"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/5": {
+    "hash": "0pphjgdk7il",
+    "answers": [
+      "had been playing",
+      "had been playing"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/6": {
+    "hash": "17dckjoyyhk",
+    "answers": [
+      "had known",
+      "had known"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/7": {
+    "hash": "0cw9dei3v7l",
+    "answers": [
+      "When we turned on the TV, the match had finished.",
+      "The match had finished when we turned on the TV."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/8": {
+    "hash": "1cf1p1eophb",
+    "answers": [
+      "had already eaten",
+      "had already eaten"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/9": {
+    "hash": "19euszwpcns",
+    "answers": [
+      "was born",
+      "was born"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/10": {
+    "hash": "0jg4oqrw87v",
+    "answers": [
+      "had been going on",
+      "had been going on"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/11": {
+    "hash": "0ibojm875ss",
+    "answers": [
+      "had already gone",
+      "had already gone"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/12": {
+    "hash": "11fay3hnn9y",
+    "answers": [
+      "walked",
+      "walked"
+    ],
+    "wrongOptionsImpossible": true
+  }
+}

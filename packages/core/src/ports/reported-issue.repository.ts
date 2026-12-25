@@ -30,8 +30,12 @@ export interface IssueScreenshot {
 export interface IssueReportExtras {
   area?: IssueArea;
   screenshot?: IssueScreenshot;
+  /** A lesson's exercise and its version, `<ref>@<hash>`. */
+  contentRef?: string;
 }
 
 export interface ReportedIssueRepository {
   create(userId: number, type: IssueType, description: string, extras?: IssueReportExtras): Promise<ReportedIssue>;
+  /** How many people complained about this version of an exercise, after `since` when given. */
+  countComplainers(contentRef: string, since: Date | null): Promise<number>;
 }

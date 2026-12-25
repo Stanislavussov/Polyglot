@@ -53,6 +53,7 @@ const items = [
   { href: "/feature-list", label: "All Features", icon: "📋" },
   { href: "/features", label: "Feature Use", icon: "🧩" },
   { href: "/product-metrics", label: "Product Metrics", icon: "💰" },
+  { href: "/study-content", label: "Grammar lessons", icon: "📖" },
   { href: "/practice", label: "Games and Modes", icon: "🎮" },
   { href: "/dictionary-lookups", label: "Dictionary Lookups", icon: "🔎" },
   { href: "/reported-issues", label: "Reports", icon: "📝" },

@@ -255,6 +255,7 @@ import FriendWordsView from "./FriendWordsView.vue";
 import ExplainView from "./ExplainView.vue";
 import FeedView from "./FeedView.vue";
 import KidsView from "./KidsView.vue";
+import RulesView from "./RulesView.vue";
 import RunView from "./RunView.vue";
 import SlopeView from "./SlopeView.vue";
 import SnakeView from "./SnakeView.vue";
@@ -278,6 +279,7 @@ const views = {
   learn: LearnView,
   games: GamesView,
   mentor: MentorChatView,
+  rules: RulesView,
   grammar: GrammarCheckView,
   expressions: ExpressionsView,
   pick: WordPickerView,
@@ -314,6 +316,7 @@ const PAGE_PATH: Record<PageName, string> = {
   learn: "/learn/",
   games: "/learn/games/",
   mentor: "/learn/mentor/",
+  rules: "/learn/rules/",
   grammar: "/learn/grammar/",
   expressions: "/learn/expressions/",
   pick: "/learn/pick/",
@@ -350,6 +353,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   learn: "web.nav.learn",
   games: "web.learn.hub.group.play",
   mentor: "web.learn.mentor",
+  rules: "web.learn.hub.rules.title",
   grammar: "web.learn.grammar",
   expressions: "web.learn.expressions",
   pick: "web.learn.pick",

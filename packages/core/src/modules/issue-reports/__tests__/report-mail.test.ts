@@ -14,7 +14,10 @@ const issue: ReportedIssue = {
   updatedAt: new Date(0),
 };
 
-const repositoryReturning = (saved: ReportedIssue): ReportedIssueRepository => ({ create: vi.fn(async () => saved) });
+const repositoryReturning = (saved: ReportedIssue): ReportedIssueRepository => ({
+  create: vi.fn(async () => saved),
+  countComplainers: async () => 0,
+});
 
 async function mailFor(saved: ReportedIssue, extras?: Parameters<ReportedIssueRepository["create"]>[3]) {
   const send = vi.fn(async (_message: MailMessage) => {});
@@ -55,7 +58,10 @@ describe("withReportMail", () => {
 
   it("sends nothing for a report that was not saved", async () => {
     const send = vi.fn(async () => {});
-    const repository: ReportedIssueRepository = { create: () => Promise.reject(new Error("db")) };
+    const repository: ReportedIssueRepository = {
+      create: () => Promise.reject(new Error("db")),
+      countComplainers: async () => 0,
+    };
     await expect(withReportMail(repository, { send }).create(42, "bug", "x")).rejects.toThrow("db");
     expect(send).not.toHaveBeenCalled();
   });

@@ -29,7 +29,9 @@ import type { RequestTimingRepository } from "./request-timing.repository.js";
 import type { RewardRepository } from "./reward.repository.js";
 import type { SettingsPort } from "./settings.port.js";
 import type { SharedDictionaryRepository } from "./shared-dictionary.repository.js";
+import type { StudyContentRepository } from "./study-content.repository.js";
 import type { StudyDayRepository } from "./study-day.repository.js";
+import type { StudyProgressRepository } from "./study-progress.repository.js";
 import type { SubscriptionRepository } from "./subscription.repository.js";
 import type { TranslationRequestRepository } from "./translation-request.repository.js";
 import type { TranslationTemplateRepository } from "./translation-template.repository.js";
@@ -77,6 +79,8 @@ export interface ServiceContainer {
   /** The level a learner really has, from the level test (Task 100). */
   placementRepository: PlacementRepository;
   learningPathRepository: LearningPathRepository;
+  studyContentRepository: StudyContentRepository;
+  studyProgressRepository: StudyProgressRepository;
   studyDayRepository: StudyDayRepository;
   progressRepository: ProgressRepository;
   /** Effort journal and momentum snapshot — the only writer of `momentum_events` (Task 81). */

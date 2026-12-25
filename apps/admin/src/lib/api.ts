@@ -806,6 +806,28 @@ export const promoCodes = {
     put<void>(`/api/promo-codes/${encodeURIComponent(code)}/active`, { isActive }),
 };
 
+export interface StudyExerciseRow {
+  ref: string;
+  hash: string;
+  text: string;
+  answer: string;
+  hidden: boolean;
+}
+export interface StudyTopic {
+  id: string;
+  lang: string;
+  hash: string;
+  title: string;
+  state: "checked" | "native-read" | "hidden";
+  exercises: StudyExerciseRow[];
+}
+
+export const studyContent = {
+  list: () => get<StudyTopic[]>("/api/study-content"),
+  setHidden: ({ ref, hash }: { ref: string; hash: string }, hidden: boolean) =>
+    put<void>("/api/study-content/hidden", { ref, hash, hidden }),
+};
+
 export interface FeatureGrant {
   id: number;
   features: string[];

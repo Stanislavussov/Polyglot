@@ -1,0 +1,37 @@
+{
+  "title": "Background and event",
+  "can": "show what was going on and what suddenly happened",
+  "about": "Tell what was going on and what suddenly happened",
+  "rule": "Picture a scene in a film. What was already going on is the background: was / were + verb with -ing. What happened and moved the story on is the event: past simple (stopped, ran).",
+  "extra": {
+    "2": "Use while before the thing that lasted and when before the short event. Before a noun, not a whole clause, use during: during dinner."
+  },
+  "choice": "Two forms to choose from: was / were + -ing, or past simple.",
+  "labels": {
+    "background": "Background",
+    "event": "Event",
+    "yes": "Yes",
+    "no": "No",
+    "ask": "Question"
+  },
+  "reasons": {
+    "r1": "It was still going on: it was interrupted or never reached its end. This is the background.",
+    "r2": "It happened and moved the story on, or events follow one another. This is an event.",
+    "r3": "The result is named: how many times it happened or how much was done. This is an event.",
+    "r4": "Know and belong are states, not actions. They do not normally take -ing.",
+    "r5": "While goes before what lasted, when before the short event, during before a noun."
+  },
+  "examples": [
+    "The queue was the background; the call was the event.",
+    "The drive was still going on when the deer appeared.",
+    "Three events, one after another."
+  ],
+  "notice": {
+    "n1/1": "What was already going on when the storyteller reached the door?",
+    "n1/2": "Which sentence moves the story on?"
+  },
+  "own": {
+    "1": "Remember something that happened unexpectedly. One sentence: what was going on and what happened. You may invent it.",
+    "2": "The last piece of cake is gone, and you are the suspect. Your alibi in three sentences: what you were doing, what you heard, what came next."
+  }
+}

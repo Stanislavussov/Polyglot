@@ -1,0 +1,134 @@
+{
+  "id": "en.mix.retelling",
+  "kind": "mix",
+  "lang": "en",
+  "group": "link",
+  "level": "B2",
+  "form": "reported speech, past perfect",
+  "variety": "en-GB",
+  "sources": [],
+  "prerequisites": [],
+  "related": [
+    "en.link.reported-speech",
+    "en.verb.past-perfect"
+  ],
+  "forms": [],
+  "reasons": [
+    "r1",
+    "r2",
+    "r3"
+  ],
+  "examples": [],
+  "lessons": [
+    {
+      "n": 1,
+      "place": "B2.1.6/2",
+      "exercises": [
+        {
+          "id": "l1/1",
+          "kind": "choose",
+          "reason": "r2",
+          "prompt": "She told me that someone ___ her bag the day before.",
+          "answer": "had stolen",
+          "wrong": [
+            "has stolen",
+            "steals"
+          ]
+        },
+        {
+          "id": "l1/2",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "He said he ___ hungry and ate my sandwich.",
+          "base": "be",
+          "accept": [
+            "was"
+          ]
+        },
+        {
+          "id": "l1/3",
+          "kind": "join",
+          "reason": "r2",
+          "from": [
+            "\"I've lost my ticket,\" the man said."
+          ],
+          "start": "The man said",
+          "accept": [
+            "The man said he had lost his ticket.",
+            "The man said he has lost his ticket.",
+            "The man said that he had lost his ticket.",
+            "The man said that he has lost his ticket."
+          ]
+        },
+        {
+          "id": "l1/4",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "I asked him what ___ at the station the night before.",
+          "answer": "he had seen",
+          "wrong": [
+            "had he seen",
+            "did he see"
+          ]
+        },
+        {
+          "id": "l1/5",
+          "kind": "fix",
+          "reason": "r2",
+          "prompt": "When we met, she said she [has never been] abroad before.",
+          "accept": [
+            "had never been"
+          ]
+        },
+        {
+          "id": "l1/6",
+          "kind": "order",
+          "reason": "r3",
+          "tiles": [
+            "the woman",
+            "asked",
+            "if",
+            "we",
+            "had",
+            "seen",
+            "her dog"
+          ],
+          "accept": [
+            "The woman asked if we had seen her dog.",
+            "We asked if the woman had seen her dog."
+          ]
+        },
+        {
+          "id": "l1/7",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "He promised that he ___, but no letter came.",
+          "base": "write",
+          "accept": [
+            "would write"
+          ]
+        },
+        {
+          "id": "l1/8",
+          "kind": "join",
+          "reason": "r3",
+          "from": [
+            "\"Did you lock the door?\" my wife asked me."
+          ],
+          "start": "My wife asked me",
+          "accept": [
+            "My wife asked me if I had locked the door.",
+            "My wife asked me if I locked the door.",
+            "My wife asked me whether I had locked the door.",
+            "My wife asked me whether I locked the door."
+          ]
+        }
+      ],
+      "samples": [
+        "My friend told me she had found a wallet. She asked whose it was. It had been mine for ten years.",
+        "He said he had never flown before. He asked if the window opened. I said it did not."
+      ]
+    }
+  ],
+  "reserve": []
+}

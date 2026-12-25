@@ -235,7 +235,7 @@ async function sendPhoto<T>(path: string, jpeg: Blob): Promise<T> {
   return (await response.json()) as T;
 }
 
-function zoneQuery(): string {
+export function zoneQuery(): string {
   const zone = browserZone();
   return zone ? `?tz=${encodeURIComponent(zone)}` : "";
 }
