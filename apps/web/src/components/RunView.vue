@@ -16,12 +16,15 @@
       :hint-lang="hintLang"
       :sound="sound"
       :sound-on="saved.sound"
+      :hints="saved.bag.hint"
       :pace="pace"
       @started="started"
       @leave="leave"
       @end="end"
       @failed="fail"
-      @train-tip="usedTrainTip"
+      @tip="usedTip"
+      @coins="earn"
+      @spend="use"
       @met="remember"
       @sound="turnSound"
     />
@@ -48,6 +51,11 @@
         </div>
         <p class="text-base text-ink-muted">{{ t("web.run.controls") }}</p>
       </template>
+
+      <button type="button" class="btn-secondary max-sm:w-full" @click="shopping = true">
+        <Coins class="size-5" aria-hidden="true" />{{ t("web.run.shop.open", { count: saved.coins }) }}
+      </button>
+      <RunShop :open="shopping" :wallet="saved" @buy="purchase" @close="shopping = false" />
 
       <div class="space-y-2">
         <p class="text-base font-medium">{{ t("web.run.topics") }}</p>
@@ -87,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import { Coins } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from "vue";
 import { gameLevel } from "../lib/game-level";
 import { lang, t } from "../lib/i18n";
@@ -94,6 +103,7 @@ import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
 import type { RunResult } from "../lib/phrase-run/engine";
 import { fullPhrase, phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunPhrase, type RunTopic } from "@polyglot/core/run-phrases";
+import { type BagItem, buy, type ShopItem, spend } from "../lib/phrase-run/shop";
 import { RunSound } from "../lib/phrase-run/sound";
 import { loadRun, type RunSettings, saveRun } from "../lib/phrase-run/store";
 import { practiceStep } from "../lib/practice-log";
@@ -104,6 +114,7 @@ import BackLink from "./BackLink.vue";
 import GameLevel from "./GameLevel.vue";
 import GamePhrases from "./GamePhrases.vue";
 import MonsterFigure from "./MonsterFigure.vue";
+import RunShop from "./RunShop.vue";
 import RunStage from "./RunStage.vue";
 
 /** Two views of nature follow each city, so this many places on is the next city. */
@@ -152,11 +163,30 @@ const topics = computed(() => RUN_TOPICS.filter((topic) => !saved.value.skipped.
 const pickTopics = (picked: readonly RunTopic[]): void =>
   change({ skipped: RUN_TOPICS.filter((topic) => !picked.includes(topic)) });
 
+const shopping = ref(false);
+function purchase(item: ShopItem): void {
+  const { coins, bag, trail } = saved.value;
+  const after = buy({ coins, bag, trail }, item);
+  if (after) change(after);
+}
+const earn = (count: number): void => change({ coins: saved.value.coins + count });
+const use = (item: BagItem): void => change({ bag: spend(saved.value.bag, item) });
+
 const phase = ref<"intro" | "running" | "done" | "failed">("intro");
 const game = ref(0);
 const phrases = shallowRef<readonly RunPhrase[]>([]);
 const sound = shallowRef<RunSound | null>(null);
-const pace = shallowRef({ calm: false, teach: false, trainTips: 0, start: 0, met: [] as readonly string[] });
+const pace = shallowRef({
+  calm: false,
+  teach: false,
+  trainTips: 0,
+  dashTips: 0,
+  start: 0,
+  met: [] as readonly string[],
+  spare: false,
+  shield: false,
+  trail: 0,
+});
 const result = shallowRef<RunResult | null>(null);
 const record = ref(false);
 /** Finished in this run, by id. */
@@ -182,7 +212,7 @@ async function begin(): Promise<void> {
   sound.value?.close();
   // Before the first wait: a phone lets sound out only from inside the tap.
   sound.value = new RunSound(saved.value.voice, saved.value.sound);
-  const { taught, trainTips, runs, met } = saved.value;
+  const { taught, trainTips, dashTips, runs, met, bag, trail } = saved.value;
   try {
     const all = (await loadPart("run-phrases", () => import("@polyglot/core/run-phrases.json")))
       .default as unknown as readonly RunPhrase[];
@@ -191,7 +221,17 @@ async function begin(): Promise<void> {
     fail();
     return;
   }
-  pace.value = { calm: calm.value, teach: !taught, trainTips, start: runs * PLACES_PER_RUN, met };
+  pace.value = {
+    calm: calm.value,
+    teach: !taught,
+    trainTips,
+    dashTips,
+    start: runs * PLACES_PER_RUN,
+    met,
+    spare: bag.life > 0,
+    shield: bag.shield > 0,
+    trail,
+  };
   finished.clear();
   game.value += 1;
   phase.value = "running";
@@ -208,8 +248,8 @@ function turnSound(on: boolean): void {
   sound.value?.turn(on);
 }
 
-function usedTrainTip(): void {
-  change({ trainTips: Math.max(0, saved.value.trainTips - 1) });
+function usedTip(name: "trainTips" | "dashTips"): void {
+  change({ [name]: Math.max(0, saved.value[name] - 1) });
 }
 
 /** At once, not at the end: a run left halfway counts too. */

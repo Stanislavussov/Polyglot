@@ -1,14 +1,16 @@
 import * as THREE from "three";
-import type { PassedGate, Run, Thing } from "../run";
+import { isObstacle, type PassedGate, type Run, type Thing } from "../run";
 import { GateBoards } from "./gate-boards";
 import { at, curved, Kit, LANE, LEN, SHAPE, seeded } from "./kit";
 import { isNature, placeAt, type ScenePlace } from "./places";
 import { SIGHTS, type Sight } from "./sights";
 import { PLACE_STRETCHES, stretch, VARIANTS } from "./stretch";
-import { THINGS } from "./things";
+import { letterTile, THINGS } from "./things";
 
 const VIEW = 135;
-const SCRAPS = 70;
+const SCRAPS = 120;
+/** Metres ahead at which a magnet begins to pull. */
+const PULL = 9;
 /** Slow frames in a row after which the picture gets coarser: a smooth run matters more than a sharp one. */
 const SLOW_FRAMES = 45;
 /** Sights whose outline is lost on the horizon at the usual size. */
@@ -67,7 +69,7 @@ export class World {
   constructor(
     canvas: HTMLCanvasElement,
     private readonly languages: readonly string[],
-    font: string,
+    private readonly font: string,
   ) {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.scene.fog = this.fog;
@@ -103,13 +105,21 @@ export class World {
     this.camera.updateProjectionMatrix();
   }
 
+  /** Sees wider at speed; `more` is in degrees. */
+  widen(more: number): void {
+    const fov = (this.tall ? 66 : 54) + more;
+    if (Math.abs(fov - this.camera.fov) < 0.05) return;
+    this.camera.fov = fov;
+    this.camera.updateProjectionMatrix();
+  }
+
   /** Lays the way around the runner and lets the sky follow the place; `blend` from 0 to 1 is how fast. */
   travel(dist: number, blend: number): void {
     this.lay(dist);
     this.paint(this.placeOf(Math.floor(dist / LEN)), blend);
   }
 
-  showThings(things: readonly Thing[], dist: number, clock: number): void {
+  showThings({ things, dist, magnet, rocket, x, y }: Run, clock: number): void {
     const seen = new Set<Thing>();
     for (const thing of things) {
       const ahead = thing.at - dist;
@@ -117,15 +127,30 @@ export class World {
       seen.add(thing);
       let shown = this.live.get(thing);
       if (!shown) {
-        shown = { ...this.take(thing.kind, THINGS[thing.kind]), tossedAt: 0 };
+        shown = { ...this.takeThing(thing), tossedAt: 0 };
         shown.mesh.rotation.set(0, 0, 0);
         this.live.set(thing, shown);
       }
       const { mesh } = shown;
       // The oncoming train is drawn further away than it is, so it closes in faster than the ground.
       const z = thing.kind === "M" && ahead > 0 ? -ahead * 1.7 : -ahead;
-      mesh.position.set((thing.lane - 1) * LANE, thing.kind === "coin" ? thing.height : 0, z);
+      mesh.position.set((thing.lane - 1) * LANE, isObstacle(thing) ? 0 : thing.height, z);
       if (thing.kind === "coin") mesh.rotation.y = clock * 3.4 + thing.at * 0.35;
+      // A letter must be readable and an item recognised, so they only sway.
+      else if (!isObstacle(thing)) {
+        mesh.rotation.y = Math.sin(clock * 2.6 + thing.at) * (thing.kind === "letter" ? 0.25 : 0.6);
+        mesh.position.y += Math.sin(clock * 3.2 + thing.at) * 0.1;
+      }
+      if (
+        (magnet > 0 || rocket) &&
+        !thing.passed &&
+        (thing.kind === "coin" || thing.kind === "letter") &&
+        ahead < PULL
+      ) {
+        const pull = (1 - Math.max(0, ahead) / PULL) ** 2;
+        mesh.position.x += (x * LANE - mesh.position.x) * pull;
+        mesh.position.y += (y + 0.9 - mesh.position.y) * pull;
+      }
       if (!thing.knocked) continue;
       shown.tossedAt ||= clock;
       const t = clock - shown.tossedAt;
@@ -201,6 +226,11 @@ export class World {
 
   private placeOf(index: number): ScenePlace {
     return placeAt(this.start + Math.max(0, Math.floor(index / PLACE_STRETCHES)), this.languages);
+  }
+
+  private takeThing({ kind, letter = "" }: Thing): Pooled {
+    if (kind === "letter") return this.take(`letter:${letter}`, () => letterTile(letter, this.font));
+    return this.take(kind, THINGS[kind]);
   }
 
   private take(key: string, make: () => THREE.Mesh): Pooled {

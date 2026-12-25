@@ -9,8 +9,9 @@ interface Pausable {
 /** The pause of a game drawn in a stage: by its button, and by itself when nobody watches. */
 export function useGamePause(stage: Ref<HTMLElement | null>, game: () => Pausable | null) {
   const paused = ref(false);
+  // A tap on the picture focuses whatever around the stage can take focus (`<main>`): that is not leaving the game.
   const isOutside = (target: EventTarget | null): boolean =>
-    target instanceof Element && target !== document.body && !stage.value?.contains(target);
+    target instanceof Element && !target.contains(stage.value) && !stage.value?.contains(target);
 
   function pause(): void {
     if (!game()?.pause()) return;

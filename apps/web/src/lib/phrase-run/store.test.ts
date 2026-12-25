@@ -1,5 +1,6 @@
 import { RUN_TOPICS } from "@polyglot/core/run-phrases";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { FIRST_BAG, TRAILS } from "./shop";
 import { loadRun, saveRun, TRAIN_TIPS } from "./store";
 
 function storage(value: string | null) {
@@ -34,6 +35,13 @@ describe("what the run remembers", () => {
     expect(loadRun().skipped).toEqual([]);
     storage('{"skipped":["idiom","gone"]}');
     expect(loadRun().skipped).toEqual(["idiom"]);
+  });
+
+  it("gives a record made before there was a shop its first helpers, and keeps a bag as it is", () => {
+    storage('{"runs":3}');
+    expect(loadRun()).toMatchObject({ coins: 0, bag: FIRST_BAG, trail: 0 });
+    storage('{"coins":70,"bag":{"life":0},"trail":9}');
+    expect(loadRun()).toMatchObject({ coins: 70, bag: { ...FIRST_BAG, life: 0 }, trail: TRAILS.length });
   });
 
   it("starts afresh from a broken record, an unknown level or no storage at all", () => {

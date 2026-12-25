@@ -516,6 +516,14 @@ async function runWalk(page, shot) {
     for (const problem of await page.evaluate(runStageChecks)) problems.push(`${state}: ${problem}`);
     await shot(state, false);
   };
+  // The shop: what one coin more would buy, and Escape back to its button.
+  await page.locator("section .btn-secondary").first().click();
+  await page.locator("[role=dialog] li .btn-secondary").first().waitFor();
+  await page.waitForTimeout(300);
+  const shop = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  await shot("shop", false);
+  await page.keyboard.press("Escape");
+  await page.locator("[role=dialog]").waitFor({ state: "detached" });
   // One topic alone: the field with everything ticked, nothing ticked, then one.
   await page.locator("section .field[aria-haspopup=dialog]").click();
   const topics = page.locator("[role=dialog] input[type=checkbox]");
@@ -536,6 +544,14 @@ async function runWalk(page, shot) {
   await page.locator(".stage .lanes:not([inert])").waitFor({ timeout: 90_000 });
   await page.waitForTimeout(400);
   await check("words");
+  const way = await page.locator(".stage canvas").boundingBox();
+  await page.mouse.click(way.x + way.width / 6, way.y + way.height * 0.9);
+  if ((await page.locator(".stage [data-resume]").count()) > 0) problems.push("words: a tap on the way pauses the game");
+  await page.locator(".stage .lane.chosen").first().waitFor();
+  if ((await page.locator(".stage .lane").first().getAttribute("aria-pressed")) !== "true") problems.push("words: a tap on the way does not choose the word above it");
+  await page.keyboard.press("KeyH");
+  if ((await page.locator(".stage .lane[disabled]").count()) !== 1) problems.push("hint: no wrong word was taken away");
+  await check("hint");
   await page.keyboard.press("KeyP");
   await page.locator(".stage .btn-primary").waitFor();
   await check("paused");
@@ -545,8 +561,9 @@ async function runWalk(page, shot) {
   return {
     problems,
     menu,
+    shop,
     checks: await page.evaluate(pageChecks),
-    contrast: [...menu.contrast, ...(await page.evaluate(contrastChecks))],
+    contrast: [...menu.contrast, ...shop.contrast, ...(await page.evaluate(contrastChecks))],
   };
 }
 
@@ -1451,7 +1468,7 @@ function summarize(report, failures) {
   // A page the checks could not finish is unchecked, not clean.
   const problems = [...failures];
   for (const entry of report) {
-    const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
+    const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.shop, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       for (const label of check.spilled) problems.push(`${entry.tag}: the button "${label}" leaves its row`);
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);

@@ -40,15 +40,40 @@
           type="button"
           :class="['lane game-plate min-h-12 rounded-xl px-1 text-base font-semibold leading-tight', { chosen: hud.lane === lane }]"
           :aria-pressed="hud.lane === lane"
+          :disabled="hud.words?.[lane] === ''"
           @click="onLane(lane)"
         >
-          {{ hud.words?.[lane] ?? "\u00a0" }}
+          {{ hud.words?.[lane] || "\u00a0" }}
         </button>
       </div>
     </div>
 
+    <!-- Above the note, out of the way of the runner in the middle. -->
+    <div v-if="hud" class="helpers pointer-events-none absolute inset-x-3 bottom-20 flex items-end justify-between" :inert="paused">
+      <div class="flex flex-col items-start gap-2">
+        <p v-if="hud.worth > 1" class="game-plate flex h-9 items-center gap-1 rounded-full px-2.5 text-sm font-semibold" role="img" :aria-label="t('web.run.worth', { count: hud.worth })"><Coins class="size-4" aria-hidden="true" />×{{ hud.worth }}</p>
+        <p v-if="hud.spare" class="game-plate grid size-9 place-items-center rounded-full" role="img" :aria-label="t('web.run.shop.life')"><HeartPlus class="size-5 text-hue-red" aria-hidden="true" /></p>
+        <p v-if="hud.shield" class="game-plate grid size-9 place-items-center rounded-full" role="img" :aria-label="t('web.run.shop.shield')"><Shield class="size-5 text-hue-blue" aria-hidden="true" /></p>
+        <p v-if="hud.magnet" class="game-plate grid size-9 place-items-center rounded-full" role="img" :aria-label="t('web.run.magnet')"><Magnet class="size-5 text-hue-red" aria-hidden="true" /></p>
+      </div>
+      <button
+        v-if="hints > 0"
+        type="button"
+        class="game-plate state-layer pointer-events-auto flex h-12 items-center gap-1.5 rounded-full px-4 text-base font-semibold disabled:opacity-60"
+        :disabled="!hud.words || hud.hinted"
+        :aria-label="t('web.run.hint', { count: hints })"
+        :title="t('web.run.hint', { count: hints })"
+        @click="onHint"
+      >
+        <Lightbulb class="size-5" aria-hidden="true" />{{ hints }}
+      </button>
+    </div>
+
     <p role="status" class="note absolute inset-x-3 bottom-4 mx-auto w-fit max-w-sm">
-      <span v-if="hud?.note && !paused" class="game-plate block rounded-3xl px-5 py-2 text-center text-base font-semibold">{{ t(`web.run.note.${hud.note}`) }}</span>
+      <span v-if="hud?.note && !paused" class="game-plate block rounded-3xl px-5 py-2 text-center text-base font-semibold">
+        <span v-if="hud.note === 'letter' && hud.hunt" lang="en" class="letters text-xl">{{ huntShown }}</span>
+        <template v-else>{{ hud.note === "word" ? t("web.run.note.word", { word: hud.hunt?.word ?? "", count: HUNT_COINS }) : t(`web.run.note.${hud.note}`) }}</template>
+      </span>
     </p>
 
     <div v-if="!hud" class="absolute inset-0 grid place-content-center bg-surface-muted p-4"><MonsterLoader :label="t('web.common.loading')" compact /></div>
@@ -58,14 +83,15 @@
 
 <script setup lang="ts">
 import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
-import { Coins, Heart } from "lucide-vue-next";
+import { Coins, Heart, HeartPlus, Lightbulb, Magnet, Shield } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { t } from "../lib/i18n";
 import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
 import type { RunEngine, RunEngineOptions, RunHud, RunMove, RunResult } from "../lib/phrase-run/engine";
 import type { RunPhrase } from "@polyglot/core/run-phrases";
-import { LIVES } from "../lib/phrase-run/run";
+import { HUNT_COINS, LIVES } from "../lib/phrase-run/run";
+import type { BagItem } from "../lib/phrase-run/shop";
 import type { RunSound } from "../lib/phrase-run/sound";
 import { useGamePause } from "../lib/use-game-pause";
 import GamePaused from "./GamePaused.vue";
@@ -79,9 +105,11 @@ const props = defineProps<{
   hintLang: string;
   sound: RunSound;
   soundOn: boolean;
-  pace: Pick<RunEngineOptions, "calm" | "teach" | "trainTips" | "start" | "met">;
+  /** Hints left in the bag. */
+  hints: number;
+  pace: Pick<RunEngineOptions, "calm" | "teach" | "trainTips" | "dashTips" | "start" | "met" | "spare" | "shield" | "trail">;
 }>();
-const emit = defineEmits<{ started: []; leave: []; end: [result: RunResult]; failed: []; trainTip: []; met: [phraseId: string]; sound: [on: boolean] }>();
+const emit = defineEmits<{ started: []; leave: []; end: [result: RunResult]; failed: []; tip: [name: "trainTips" | "dashTips"]; met: [phraseId: string]; coins: [count: number]; spend: [item: BagItem]; sound: [on: boolean] }>();
 
 /** Shorter than this a finger's travel is a tap. */
 const SWIPE = 16;
@@ -96,6 +124,10 @@ let engine: RunEngine | null = null;
 let gone = false;
 
 const hint = computed(() => hud.value?.phrase.hints[props.hintLang]);
+const huntShown = computed(() => {
+  const { word = "", got = 0 } = hud.value?.hunt ?? {};
+  return [...word].map((letter, i) => (i < got ? letter : "_")).join(" ");
+});
 const gapAt = (part: number): number =>
   (hud.value?.phrase.parts ?? []).slice(0, part).filter((other) => typeof other !== "string").length;
 
@@ -128,6 +160,10 @@ function onKey(event: KeyboardEvent): void {
     if (!event.repeat) emit("sound", !props.soundOn);
     return;
   }
+  if (event.code === "KeyH") {
+    if (!event.repeat && props.hints > 0) engine?.hint();
+    return;
+  }
   const move = KEYS[event.code];
   if (!move || (event.code === "Space" && event.target instanceof HTMLButtonElement)) return;
   event.preventDefault();
@@ -155,16 +191,28 @@ function onMove(event: PointerEvent): void {
   swiped = true;
   engine?.move(move);
 }
-/** A tap without movement jumps too. */
+/** A tap without movement jumps too. With words on the gate it points at one: a tap on the board itself must not dash past it. */
 function onUp(event: PointerEvent): void {
   const from = swipe.value;
   swipe.value = null;
   if (!from || from.id !== event.pointerId || swiped) return;
   if (event.target instanceof Element && event.target.closest("button")) return;
-  engine?.move("jump");
+  const box = root.value?.getBoundingClientRect();
+  if (hud.value?.words && box) choose(Math.floor(((event.clientX - box.left) / box.width) * 3));
+  else engine?.move("jump");
+}
+/** The second tap on a word says that the choice is made: no need to wait for the gate. */
+function choose(lane: number): void {
+  if (hud.value?.lane === lane) engine?.move("jump");
+  else engine?.steer(lane);
 }
 function onLane(lane: number): void {
-  if (!swiped) engine?.steer(lane);
+  if (!swiped) choose(lane);
+}
+function onHint(event: MouseEvent): void {
+  engine?.hint();
+  // After a click with the mouse the space bar must jump again; the button itself is disabled now.
+  if (event.detail > 0) phrase.value?.focus({ preventScroll: true });
 }
 
 function onSound(event: MouseEvent): void {
@@ -186,10 +234,15 @@ async function begin(): Promise<void> {
     still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     sound: props.sound,
     onHud: (next) => {
-      if (next.note === "trainAgain" && hud.value?.note !== "trainAgain") emit("trainTip");
+      if (next.note !== hud.value?.note) {
+        if (next.note === "trainAgain") emit("tip", "trainTips");
+        if (next.note === "dash") emit("tip", "dashTips");
+      }
       hud.value = next;
     },
     onMet: (phraseId) => emit("met", phraseId),
+    onCoins: (count) => emit("coins", count),
+    onSpend: (item) => emit("spend", item),
     onEnd: (result) => emit("end", result),
   });
   // Left while the game was loading.
@@ -243,6 +296,9 @@ onBeforeUnmount(() => {
 .gap.current {
   border-color: var(--color-primary);
 }
+.letters {
+  letter-spacing: 0.1em;
+}
 .lane.chosen {
   background: var(--color-primary);
   color: var(--color-primary-fg);
@@ -268,6 +324,9 @@ onBeforeUnmount(() => {
   .hud {
     gap: 0.25rem;
     padding: 0.375rem;
+  }
+  .helpers {
+    bottom: 0.75rem;
   }
   .phrase {
     padding-block: 0.25rem;
