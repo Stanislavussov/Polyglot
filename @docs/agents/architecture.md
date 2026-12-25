@@ -170,6 +170,12 @@ Behavioral invariants, not API surface — read source for signatures.
 - **Translation**: single entry `translate()`; does not persist, knows nothing about the
   user, always validates before returning; language names via `getLangName()`.
 - **Topics**: cache-first, batch translation calls.
+- **Folded details of the web's translate card**: a request with `lazyDetails` gets the translations, synonyms and
+  meaning only; `output.deferredDetails` names what is missing (a language, or `source`). Each row is one small AI call
+  when it is opened (`POST /api/translate/details`, asked with the signed card), never counted as a translation.
+  Save completes the rest behind the answer (`completeSavedCard`), since reviews and the bot read a saved word's
+  examples. The bot still gets whole cards: Telegram's expandable quote says nothing when it is opened.
+  Back to whole cards: stop sending `lazyDetails` (`apps/web/src/lib/api.ts`, `use-word-explore.ts`).
 
 ### Word games — `packages/core/src/modules/word-snake`
 

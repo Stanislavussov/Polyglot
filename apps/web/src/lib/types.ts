@@ -410,6 +410,8 @@ export interface TranslateResult {
   translations: TranslateTarget[];
   /** The word's meanings to pick from, the card's own first; absent on older history and for one-meaning words. */
   senses?: TranslateSenses | null;
+  /** Folded parts to fetch when opened: a language, or "source"; absent on older history, which came whole. */
+  deferredDetails?: string[];
   savedEntryId: number | null;
   /** Signed card for the Save button; null for a sentence, absent on stored history. */
   saveToken?: string | null;
@@ -421,6 +423,14 @@ export interface TranslateResult {
   features?: CardFeatures;
   /** What can be spoken before saving; null for a sentence, absent on stored history. */
   audio?: CardAudio | null;
+}
+
+/** One folded part of a card, and the signed card with it on. */
+export interface CardDetailsPart {
+  part: string;
+  sourceUsage: TranslateResult["sourceUsage"];
+  translation: TranslateTarget | null;
+  saveToken: string;
 }
 
 export interface CardFeatures {
@@ -605,6 +615,8 @@ export interface TranslateAnswer {
   addLanguage?: string;
   once?: boolean;
   sense?: string;
+  /** Leave the folded parts out; each is fetched when its row is opened. */
+  lazyDetails?: boolean;
 }
 
 /** The words worth learning on a photo; `text` is exactly as printed there. */

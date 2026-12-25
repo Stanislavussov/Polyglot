@@ -57,6 +57,8 @@ export interface RunTranslationRequest {
   text: string;
   channel: TranslationChannel;
   answer?: TranslationAnswer;
+  /** Leave a word's folded details out; the channel asks for each with `loadCardDetails` when it is opened. */
+  deferDetails?: boolean;
 }
 
 export interface RunTranslationDeps {
@@ -346,7 +348,10 @@ export async function runTranslation(
           ...(contextHint ? { topic: contextHint } : {}),
           // The confidence is what lets the AI preflight check the spelling and the language.
           ...(!answered && detection ? { detectionConfidence: detection.confidence } : {}),
-          outputConfig: resolveOutputConfig(userTpl, classification.type, text.length),
+          outputConfig: {
+            ...resolveOutputConfig(userTpl, classification.type, text.length),
+            ...(request.deferDetails && !sentence ? { deferDetails: true } : {}),
+          },
           inputType: classification.type,
           correctionPolicy: { assessSourceExistence: true, ...(answered ? { skipInputCorrection: true } : {}) },
           deadlineAt: aiStart + TRANSLATION_PIPELINE_BUDGET_MS,

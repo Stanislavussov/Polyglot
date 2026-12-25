@@ -6,6 +6,7 @@
  */
 
 import { getLanguageName } from "../i18n/language-registry.js";
+import { blockOutputConfig } from "./deferred-details.js";
 import { buildLanguageTraitsHint, getLanguageTraits } from "./language-traits.js";
 import { MAX_SENSES, senseLangs } from "./senses.js";
 import type { DictionaryContext, TranslationOutputConfig, TranslationRequest } from "./types.js";
@@ -28,6 +29,7 @@ function buildSourceUsageRule(
   sourceLang: string,
   sourceLangName: string,
   nativeLangName: string | null,
+  deferDetails: boolean,
 ): string {
   const traits = getLanguageTraits(sourceLang);
   const traitLine = traits
@@ -36,11 +38,19 @@ function buildSourceUsageRule(
   return `
 - Include top-level "sourceUsage" for the source word "${text}":
   * "headword": the canonical dictionary/citation form of "${text}" in ${sourceLangName} — add only the markers ${sourceLangName} convention requires (e.g. a German noun's article + capitalization, "die Arbeit"), WITHOUT changing the word itself; when nothing needs normalizing, repeat "${text}" unchanged.
-  * "explanation": written in ${nativeLangName ?? "the user's native language"}; explain the meaning, nuance, register, and when a learner should use or avoid this word.
-  * "synonyms": 2-3 close synonyms in ${sourceLangName}, not translations into another language.
+${
+  deferDetails
+    ? ""
+    : `  * "explanation": written in ${nativeLangName ?? "the user's native language"}; explain the meaning, nuance, register, and when a learner should use or avoid this word.
+`
+}  * "synonyms": 2-3 close synonyms in ${sourceLangName}, not translations into another language.${
+    deferDetails
+      ? ""
+      : `
   * "examples": exactly 3 realistic usage examples for "${text}". For each example put the FULL ${sourceLangName} sentence that uses "${text}" (or its normal inflected form) into the "target" field — "target" MUST be a complete ${sourceLangName} sentence, never just the word "${text}" on its own or a translation into another language.${nativeLangName ? ` Put a natural ${nativeLangName} translation of that ${sourceLangName} sentence into the "native" field.` : ""}
   * Prefer collocations or lexical chunks that show how the word naturally combines with other words.
-  * "recallHint": ONE short sentence in ${nativeLangName ?? "the user's native language"} shown on a flashcard BEFORE the answer, to nudge recall without giving it away. Hint at register, connotation, typical setting, or who says it (e.g. "Colloquial and a little disapproving; said about people"). NEVER translate, define, or paraphrase "${text}", and never name a synonym or the translation in any language. Use null when no such hint is possible.${traitLine}`;
+  * "recallHint": ONE short sentence in ${nativeLangName ?? "the user's native language"} shown on a flashcard BEFORE the answer, to nudge recall without giving it away. Hint at register, connotation, typical setting, or who says it (e.g. "Colloquial and a little disapproving; said about people"). NEVER translate, define, or paraphrase "${text}", and never name a synonym or the translation in any language. Use null when no such hint is possible.`
+  }${traitLine}`;
 }
 
 /**
@@ -79,6 +89,7 @@ export const USER_INPUT_INJECTION_GUARD =
  */
 function resolveConfig(config?: TranslationOutputConfig): Required<TranslationOutputConfig> {
   return {
+    deferDetails: config?.deferDetails === true,
     includeExamples: config?.includeExamples !== false,
     includeSynonyms: config?.includeSynonyms !== false,
     includeAlternatives: config?.includeAlternatives !== false,
@@ -99,7 +110,9 @@ function resolveConfig(config?: TranslationOutputConfig): Required<TranslationOu
  */
 export function buildTranslationPrompt(request: TranslationRequest): string {
   const { text, sourceLang, targetLangs, nativeLang, topic, dictionaryContext, outputConfig, inputType } = request;
-  const cfg = resolveConfig(outputConfig);
+  const isNativeBlock =
+    nativeLang !== undefined && sourceLang !== nativeLang && targetLangs.every((lang) => lang === nativeLang);
+  const cfg = resolveConfig(blockOutputConfig(outputConfig, isNativeBlock));
   const isSentence = inputType === "sentence";
 
   const topicHint = topic ? buildTopicHint(topic, isSentence, cfg) : "";
@@ -174,7 +187,7 @@ Rules:
       ? `
 - The user is translating from a learning language. Do not repeat the original input "${text}" as a displayed translation. Translate into ALL target languages, including the user's native language (${nativeLangName ?? nativeLang}). Provide a natural, accurate main translation for each target language — the native-language translation must be the direct word in the user's native language, not a description. Use "nativeMeaning" for a concise native-language summary and "sourceUsage" for source-language usage guidance.
 - For the native-language target block (${nativeLang ?? ""}) ONLY: provide "text" (the direct native translation word)${nativeBlockFields(cfg)}. OMIT "examples" and "usageNote" for the native target block — the source-language examples with native translations in "sourceUsage" already demonstrate usage, and the user already knows their native language.${
-          isSentence ? "" : buildSourceUsageRule(text, sourceLang, sourceLangName, nativeLangName)
+          isSentence ? "" : buildSourceUsageRule(text, sourceLang, sourceLangName, nativeLangName, cfg.deferDetails)
         }`
       : ""
   }${
@@ -366,7 +379,9 @@ export function buildMetadataPrompt(
   if (cfg.includeNativeSynonyms && nativeLangName) requestedFields.push(`2-3 source synonyms in ${nativeLangName}`);
   if (isLearningSource && !isSentence) {
     requestedFields.push(
-      `sourceUsage: usage guidance for "${text}" with explanation in ${nativeLangName ?? "the user's native language"}`,
+      cfg.deferDetails
+        ? `sourceUsage: the citation form and synonyms of "${text}"`
+        : `sourceUsage: usage guidance for "${text}" with explanation in ${nativeLangName ?? "the user's native language"}`,
     );
   }
   if (resolveSenseAnchor) {
@@ -383,7 +398,9 @@ export function buildMetadataPrompt(
   const anchoredFields = [
     ...(cfg.includeEmoji ? ["the emoji"] : []),
     ...(nativeLangName && cfg.includeNativeMeaning ? ['"nativeMeaning"'] : []),
-    ...(isLearningSource && !isSentence ? ['the "sourceUsage" examples'] : []),
+    ...(isLearningSource && !isSentence
+      ? [cfg.deferDetails ? 'the "sourceUsage" synonyms' : 'the "sourceUsage" examples']
+      : []),
   ];
   const chosenSense = normalizeSenseAnchor(request.chosenSense);
   const senseChoiceRule = chosenSense
@@ -426,7 +443,7 @@ Rules:${
       ? `
 - Include top-level "nativeMeaning" written in ${nativeLangName}. It must explain the original expression's meaning naturally in the user's native language, independent of any target-language translations.`
       : ""
-  }${isLearningSource && !isSentence ? buildSourceUsageRule(text, sourceLang, sourceLangName, nativeLangName) : ""}${
+  }${isLearningSource && !isSentence ? buildSourceUsageRule(text, sourceLang, sourceLangName, nativeLangName, cfg.deferDetails) : ""}${
     cfg.includeNativeSynonyms && nativeLangName
       ? `
 - Provide 2–3 synonyms of the source word "${text}" in ${nativeLangName} in the "nativeSynonyms" array.`

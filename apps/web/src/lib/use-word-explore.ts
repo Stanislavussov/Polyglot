@@ -248,6 +248,7 @@ export function useWordExplore(source: () => ExploreSubject | null, options: Exp
         ...once,
         context,
         clarify: true,
+        lazyDetails: true,
       });
       options.onReplace(fresh);
     } catch (error) {

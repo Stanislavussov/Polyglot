@@ -61,6 +61,7 @@ export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "POST /api/practice/steps": null,
   "POST /api/translate": action("translation"),
   "POST /api/translate/save": within("translation"),
+  "POST /api/translate/details": within("translation"),
   "POST /api/translate/audio": action("pronunciation"),
   "GET /api/dictionary/:entryId/audio/:lang": action("pronunciation"),
   "GET /api/word-of-day/:id/audio": action("pronunciation"),

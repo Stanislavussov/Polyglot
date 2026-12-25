@@ -29,4 +29,9 @@ export interface TranslationOutputConfig {
   includeEmoji?: boolean;
   /** Request a top-level native-language meaning/explanation. Default: true (sentences disable it). */
   includeNativeMeaning?: boolean;
+  /**
+   * Leave what a card folds away (examples, notes, alternatives, the note about the source word) for a later
+   * request per part (`generateCardDetails`). Default: false, the whole card at once.
+   */
+  deferDetails?: boolean;
 }
