@@ -3,9 +3,10 @@
     <form class="space-y-4" novalidate @submit.prevent="save">
       <AlertMessage v-if="error" role="alert">{{ error }}</AlertMessage>
 
-      <label v-if="item.movable" class="block">
-        <span class="mb-1 block text-sm font-medium text-gray-700">Starts with</span>
+      <div v-if="item.movable">
+        <label for="starts-with" class="mb-1 block text-sm font-medium text-gray-700">Starts with</label>
         <select
+          id="starts-with"
           v-model="group"
           class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
         >
@@ -14,7 +15,7 @@
           </option>
           <option v-for="role in list.roles" :key="role.id" :value="role.id">{{ role.label }}</option>
         </select>
-      </label>
+      </div>
 
       <fieldset v-if="item.limits">
         <legend class="text-sm font-medium text-gray-700">{{ numbersTitle }}</legend>

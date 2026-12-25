@@ -68,7 +68,7 @@ describe("promo codes in the admin panel", () => {
     const app = await buildApp();
     const create = (patch: object) =>
       app.inject({ method: "POST", url: "/promo-codes", payload: { ...SPRING, ...patch } });
-    expect((await create({ features: ["liveConversation"] })).statusCode).toBe(400);
+    expect((await create({ features: ["mistakes"] })).statusCode).toBe(400);
     expect((await create({ features: [] })).statusCode).toBe(400);
     promoRepo.createCode.mockResolvedValue(null);
     expect((await create({})).statusCode).toBe(409);

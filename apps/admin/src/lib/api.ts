@@ -1,4 +1,5 @@
 import type { AudienceGroup, FeatureGrantInput, GiftPlan, PromoCodeInput } from "@polyglot/admin-contracts";
+import { errorText } from "./error-text";
 
 const BASE_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:3001";
 
@@ -51,7 +52,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     const body = await response.text();
-    throw new ApiError(response.status, body || response.statusText);
+    throw new ApiError(response.status, errorText(body, response.statusText));
   }
 
   if (response.status === 204) {
