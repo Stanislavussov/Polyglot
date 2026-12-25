@@ -8,8 +8,8 @@
  * lexicalizes that the learner's own language does not, where it traps them,
  * what its machinery is made of.
  *
- * Titles carry `en`, `ru` and `cs`; any other interface language falls back to
- * `title`. Prompts stay in English — they are read by the model, not the user.
+ * The first fourteen titles carry `en`, `ru` and `cs`, the later ones every interface
+ * language; a missing one falls back to `title`. Prompts stay in English — they are read by the model, not the user.
  */
 
 export interface DefaultWordPickerPreset {
@@ -18,6 +18,8 @@ export interface DefaultWordPickerPreset {
   title: string;
   titleI18n: Record<string, string>;
   prompt: string;
+  /** Only where the language has enough real material, or the model starts inventing it. Left out: every language. */
+  learningLangs?: readonly string[];
   sortOrder: number;
 }
 
@@ -147,5 +149,129 @@ export const DEFAULT_WORD_PICKER_PRESETS: readonly DefaultWordPickerPreset[] = [
     prompt:
       "Pick expressions that locate emotion, thought or character in a body part, and compare that placement with the learner's own language — which organ carries courage, grief, memory, stubbornness here. Note the mismatch when there is one.",
     sortOrder: 140,
+  },
+  {
+    slug: "dark-past",
+    emoji: "💀",
+    title: "Words with a dark past",
+    titleI18n: {
+      ru: "Слова с тёмным прошлым",
+      cs: "Slova s temnou minulostí",
+      de: "Wörter mit dunkler Vergangenheit",
+      es: "Palabras con un pasado oscuro",
+      fr: "Des mots au passé sombre",
+      it: "Parole dal passato oscuro",
+      kk: "Өткені қараңғы сөздер",
+      pl: "Słowa z mroczną przeszłością",
+      pt: "Palavras com um passado sombrio",
+      uk: "Слова з темним минулим",
+    },
+    prompt:
+      "Pick everyday words and set phrases whose origin is dark or unsettling — prisons, plagues, executions, war, superstition — while today they sound harmless. In the note, tell that origin in one vivid sentence. Use only origins that etymological dictionaries document: a popular legend or a story you are unsure of disqualifies the word, and fewer items are better than an invented history.",
+    // Its words are written ahead in curated-words.ts: a language joins once its list is there.
+    learningLangs: ["en"],
+    sortOrder: 150,
+  },
+  {
+    slug: "self-contradicting",
+    emoji: "🪞",
+    title: "Words that contradict themselves",
+    titleI18n: {
+      ru: "Слова, которые спорят сами с собой",
+      cs: "Slova, která si protiřečí",
+      de: "Wörter, die sich selbst widersprechen",
+      es: "Palabras que se contradicen",
+      fr: "Des mots qui se contredisent",
+      it: "Parole che si contraddicono",
+      kk: "Өзіне өзі қайшы сөздер",
+      pl: "Słowa, które sobie przeczą",
+      pt: "Palavras que se contradizem",
+      uk: "Слова, що сперечаються самі з собою",
+    },
+    prompt:
+      'Pick contronyms: single words whose two dictionary meanings are direct opposites, such as English "sanction" (to permit, to punish) or "dust" (to remove dust, to sprinkle powder). Test each one: one meaning must undo or deny the other. A literal and a figurative sense, a noun and a verb, or two merely different meanings do not count. Give both meanings in the translation, use the less expected one in the example, and say in the note what in the sentence tells a native which one is meant. Fewer items are better than a forced pair.',
+    learningLangs: ["de", "en", "es", "fr", "it", "ru"],
+    sortOrder: 160,
+  },
+  {
+    slug: "said-vs-meant",
+    emoji: "🤐",
+    title: "Says one thing, means another",
+    titleI18n: {
+      ru: "Говорят одно, значат другое",
+      cs: "Říká se jedno, myslí se druhé",
+      de: "Gesagt ist nicht gemeint",
+      es: "Dicen una cosa, quieren decir otra",
+      fr: "On dit une chose, on en pense une autre",
+      it: "Si dice una cosa, se ne intende un'altra",
+      kk: "Айтқаны бір, мағынасы басқа",
+      pl: "Mówią jedno, myślą drugie",
+      pt: "Diz-se uma coisa, quer-se dizer outra",
+      uk: "Кажуть одне, мають на увазі інше",
+    },
+    prompt:
+      'Pick phrases natives say when they mean something else, such as English "I\'ll let you go" (I want to end this call): hints, face-saving exits, praise that is really doubt. Translate what is meant, not the words. In the note, say what a learner who takes it literally would get wrong. Leave out fixed idioms and openly polite refusals.',
+    sortOrder: 170,
+  },
+  {
+    slug: "hidden-sting",
+    emoji: "🌶",
+    title: "Same meaning, but it stings",
+    titleI18n: {
+      ru: "Одно и то же, но обидно",
+      cs: "Totéž, ale zabolí",
+      de: "Dasselbe, aber verletzend",
+      es: "Lo mismo, pero ofende",
+      fr: "La même chose, en plus blessant",
+      it: "La stessa cosa, ma offende",
+      kk: "Мағынасы бір, бірақ ренжітеді",
+      pl: "To samo, ale boli",
+      pt: "O mesmo, mas ofende",
+      uk: "Те саме, але образливо",
+    },
+    prompt:
+      'Pick words that name the same thing as a neutral or kind word but pass judgement on it, such as English "skinny" beside "slim" or "stubborn" beside "determined". The item is the word that stings. In the note, name its kinder twin and say what the listener hears in the sharper one. No slurs and no words aimed at a nationality, religion, gender or disability.',
+    sortOrder: 180,
+  },
+  {
+    slug: "beyond-very",
+    emoji: "🎯",
+    title: "Sharper than “very”",
+    titleI18n: {
+      ru: "Точнее, чем «очень»",
+      cs: "Přesnější než „velmi“",
+      de: "Treffender als „sehr“",
+      es: "Más preciso que «muy»",
+      fr: "Plus précis que « très »",
+      it: "Più preciso di «molto»",
+      kk: "«Өте» дегеннен дәлірек",
+      pl: "Trafniej niż „bardzo”",
+      pt: "Mais preciso do que “muito”",
+      uk: "Точніше, ніж «дуже»",
+    },
+    prompt:
+      'Pick single words that replace "very" plus a plain adjective or verb, such as English "exhausted" for "very tired". Prefer the ones natives reach for in speech over bookish ones. In the note, name the plain phrase it replaces and what the exact word adds beyond strength — a cause, a mood, a limit.',
+    sortOrder: 190,
+  },
+  {
+    slug: "born-online",
+    emoji: "💬",
+    title: "Born on the internet",
+    titleI18n: {
+      ru: "Рождены интернетом",
+      cs: "Zrozeno na internetu",
+      de: "Im Internet geboren",
+      es: "Nacidas en internet",
+      fr: "Nés sur Internet",
+      it: "Nate su internet",
+      kk: "Интернетте туған сөздер",
+      pl: "Zrodzone w internecie",
+      pt: "Nascidas na internet",
+      uk: "Народжені інтернетом",
+    },
+    prompt:
+      'Pick words and phrases that appeared or changed meaning online and are now said aloud too, such as English "doomscrolling". Leave out words that were just as common before the internet. Prefer ones this language made or reshaped itself over bare English loans, and leave out memes that have already died. In the note, say who uses it and whether it is safe outside a chat with friends.',
+    learningLangs: ["cs", "de", "en", "es", "fr", "it", "pl", "pt", "ru", "uk"],
+    sortOrder: 200,
   },
 ] as const;

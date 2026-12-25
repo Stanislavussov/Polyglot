@@ -43,7 +43,7 @@ ${anglePrompt}
 
 ## Task
 
-Pick exactly ${count} items from ${learningLanguage} that genuinely belong to this angle. The angle is the whole point — an item that would fit any generic vocabulary list does not belong here. Do not pad the set with survival-phrasebook material (ordering food, booking a hotel, asking directions) unless the angle explicitly asks for it.
+Pick exactly ${count} items from ${learningLanguage} that genuinely belong to this angle — fewer only where the angle itself says fewer are better. The angle is the whole point — an item that would fit any generic vocabulary list does not belong here. Do not pad the set with survival-phrasebook material (ordering food, booking a hotel, asking directions) unless the angle explicitly asks for it.
 
 For each item give:
 1. The item in ${learningLanguage}, in its dictionary form.

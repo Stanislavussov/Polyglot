@@ -46,7 +46,7 @@ export interface LangOption {
 
 export interface PickPreset {
   id: number;
-  emoji: string;
+  slug: string;
   title: string;
   langs: LangOption[];
 }
@@ -68,7 +68,7 @@ export interface PickItem {
 
 export interface PickedSet {
   audio: AudioAccess;
-  run: { id: number; presetId: number | null; title: string; emoji: string; lang: LangOption };
+  run: { id: number; presetId: number | null; title: string; lang: LangOption };
   items: PickItem[];
 }
 

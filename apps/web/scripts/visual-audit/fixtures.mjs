@@ -480,17 +480,18 @@ export function fixtures(long, ui = "en") {
     },
     "POST /translate/save": { entryId: 1 },
     "GET /word-picker/presets": {
-      presets: [
-        { id: 1, emoji: "✈️", title: long ? "Путешествия, аэропорты, гостиницы и общественный транспорт" : "Travel", langs: [{ code: "de", flag: "🇩🇪", name: "Deutsch" }] },
-        { id: 2, emoji: "🍕", title: "Food", langs: [{ code: "de", flag: "🇩🇪", name: "Deutsch" }] },
-        { id: 3, emoji: "💼", title: "Work", langs: [{ code: "de", flag: "🇩🇪", name: "Deutsch" }] },
-      ],
+      presets: ["dark-past", "self-contradicting", "said-vs-meant", "hidden-sting", "beyond-very", "born-online", "false-friends", "added-in-admin"].map((slug, i) => ({
+        id: i + 1,
+        slug,
+        title: long ? "Грамматика, которой нет в вашем родном языке" : ["Untranslatable", "False friends"][i % 2],
+        langs: [{ code: "de", flag: "🇩🇪", name: "Deutsch" }, { code: "en", flag: "🇬🇧", name: "English" }],
+      })),
       noLanguage: false,
     },
     "POST /word-picker/sets": {
       status: "generated",
       audio: "ok",
-      run: { id: 1, presetId: 1, title: "Travel", emoji: "✈️", lang: { code: "de", flag: "🇩🇪", name: "Deutsch" } },
+      run: { id: 1, presetId: 1, title: "Untranslatable", lang: { code: "de", flag: "🇩🇪", name: "Deutsch" } },
       items: [1, 2, 3].map((i) => ({ id: i, word: i % 2 ? W.word : "Zug", nativeTranslation: W.tr, emoji: "🚆", type: "noun", level: "A2", exampleTarget: W.sentence, exampleNative: W.tr, note: long ? W.sentence : null, saved: i === 2, entryId: i === 2 ? 5 : null })),
     },
     "GET /videos": {

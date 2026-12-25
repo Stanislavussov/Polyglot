@@ -4,6 +4,7 @@ import {
   generateWordPickSet,
   logEvent,
   presetTitle,
+  rotateTopics,
   type SupportedLang,
   savePickedItem,
   type WordPickerItem,
@@ -26,7 +27,7 @@ function langOption(services: WebServices, code: string, lang: SupportedLang) {
 function presetView(services: WebServices, preset: WordPickerPreset, learningLangs: string[], lang: SupportedLang) {
   return {
     id: preset.id,
-    emoji: preset.emoji,
+    slug: preset.slug,
     title: presetTitle(preset, lang),
     langs: eligiblePresetLangs(preset, learningLangs).map((code) => langOption(services, code, lang)),
   };
@@ -45,7 +46,6 @@ function setView(
       id: run.id,
       presetId: run.presetId,
       title: run.presetTitle,
-      emoji: run.presetEmoji,
       lang: langOption(services, run.langCode, lang),
     },
     items: items.map((item) => ({
@@ -66,12 +66,21 @@ function setView(
 
 /** The bot's word picker (`lrn:pick`): angles, a generated set, and saving its items. */
 export function wordPickerRoutes(app: FastifyInstance, services: WebServices): void {
+  async function offeredTopics(userId: number, learningLangs: string[], lang: SupportedLang) {
+    const [presets, lastOpened] = await Promise.all([
+      services.wordPickerPresetRepository.findActiveForLangs(learningLangs),
+      services.wordPickerRunRepository.findLastOpened(userId),
+    ]);
+    return rotateTopics(presets, lastOpened, { userId }).map((preset) =>
+      presetView(services, preset, learningLangs, lang),
+    );
+  }
+
   app.get("/api/word-picker/presets", async (request) => {
     const { settings, lang } = await learnerSettings(services, request.learner);
     const learningLangs = settings?.learningLangs ?? [];
     if (learningLangs.length === 0) return { presets: [], noLanguage: true };
-    const presets = await services.wordPickerPresetRepository.findActiveForLangs(learningLangs);
-    return { presets: presets.map((preset) => presetView(services, preset, learningLangs, lang)), noLanguage: false };
+    return { presets: await offeredTopics(request.learner.id, learningLangs, lang), noLanguage: false };
   });
 
   // "More words" is the same request again: the run history keeps the next set from repeating.
@@ -103,13 +112,8 @@ export function wordPickerRoutes(app: FastifyInstance, services: WebServices): v
     }
     if (outcome.status === "empty") {
       // An exhausted angle hands back the other angles, never itself: offering it again only invites a second billed call.
-      const others = await services.wordPickerPresetRepository.findActiveForLangs(settings?.learningLangs ?? []);
-      return {
-        status: "empty",
-        others: others
-          .filter((other) => other.id !== preset.id)
-          .map((other) => presetView(services, other, settings?.learningLangs ?? [], lang)),
-      };
+      const others = await offeredTopics(user.id, settings?.learningLangs ?? [], lang);
+      return { status: "empty", others: others.filter((other) => other.id !== preset.id) };
     }
     const audio = await audioAccess(services, user);
     return { status: "generated", ...setView(services, outcome.run, outcome.items, lang, audio) };

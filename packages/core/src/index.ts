@@ -642,6 +642,7 @@ export {
   pickResultSchema,
   pickWords,
   presetTitle,
+  rotateTopics,
   savePickedItem,
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";

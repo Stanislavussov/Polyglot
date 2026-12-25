@@ -79,6 +79,15 @@ const PICKED = ["prozvonit", "vyzvánět"].map((word) => ({
   exampleNative: "in a sentence",
   note: "no single English word for this",
 }));
+// Fits only the schema that translates words written ahead: the one that picks them wants more fields.
+const TRANSLATED = {
+  items: ["deadline", "salary"].map((word) => ({
+    word,
+    nativeTranslation: `${word} translated`,
+    exampleNative: "in a sentence",
+    note: "a dark story",
+  })),
+};
 const EXTRACTED = {
   phrases: [
     {
@@ -109,6 +118,7 @@ function learnAi(detectedLanguage = "cs") {
     }
     for (const [name, fixture] of [
       ["expression", GOLDFISH],
+      ["curated", TRANSLATED],
       ["pick", { items: PICKED }],
       ["video", EXTRACTED],
       ["title", { translation: "Whales" }],
@@ -131,7 +141,11 @@ function learnAi(detectedLanguage = "cs") {
   return { ai: { ...translate, generateObject, generateChat, generateSpeech }, calls, generateChat, generateSpeech };
 }
 
-async function arrange(plan?: string, detectedLanguage?: string) {
+async function arrange(
+  plan?: string,
+  detectedLanguage?: string,
+  languages = { nativeLang: "en", learningLangs: ["cs"] },
+) {
   const fixture = learnAi(detectedLanguage);
   const web = await createWebHarness({
     ai: fixture.ai,
@@ -143,8 +157,7 @@ async function arrange(plan?: string, detectedLanguage?: string) {
   });
   const telegramId = uniqueTelegramId();
   const userId = await arrangeOnboardedTranslator(telegramId, {
-    nativeLang: "en",
-    learningLangs: ["cs"],
+    ...languages,
     ...(plan ? { plan } : {}),
   });
   const { cookie } = await web.login(telegramId);
@@ -384,6 +397,57 @@ describe("web word picker", () => {
     expect(
       (await stranger.web.call(stranger.cookie, "POST", `/api/word-picker/runs/${picked.run.id}/save-all`)).status,
     ).toBe(404);
+  });
+
+  it("offers a topic only for the languages that have enough words for it", async () => {
+    const { web, cookie } = await arrange();
+    const { presets } = (await web.call(cookie, "GET", "/api/word-picker/presets")).body as {
+      presets: { slug: string }[];
+    };
+    const slugs = presets.map((preset) => preset.slug);
+    expect(slugs).toContain("said-vs-meant");
+    expect(slugs).not.toContain("self-contradicting");
+    expect(slugs).not.toContain("dark-past");
+  });
+
+  it("shows the words written ahead for a topic, and nothing the model added to them", async () => {
+    const { web, cookie, calls, billed } = await arrange(undefined, undefined, {
+      nativeLang: "ru",
+      learningLangs: ["en"],
+    });
+    const { presets } = (await web.call(cookie, "GET", "/api/word-picker/presets")).body as {
+      presets: { id: number; slug: string }[];
+    };
+    const presetId = presets.find((preset) => preset.slug === "dark-past")!.id;
+
+    const set = await web.call(cookie, "POST", "/api/word-picker/sets", { presetId, lang: "en" });
+
+    expect((set.body as PickedSet).items).toEqual([
+      expect.objectContaining({
+        word: "deadline",
+        nativeTranslation: "deadline translated",
+        exampleTarget: "The deadline for the report is Friday.",
+        note: "a dark story",
+      }),
+    ]);
+    expect(calls).toEqual(["curated"]);
+    expect(await billed("[wordPick]")).toBe(1);
+  });
+
+  it("moves a topic behind the ones not opened yet once its words were shown", async () => {
+    const { web, cookie, userId } = await arrange();
+    const opened = await arrangeAngle(`web-angle-opened-${userId}`);
+    const fresh = await arrangeAngle(`web-angle-fresh-${userId}`);
+
+    expect((await web.call(cookie, "POST", "/api/word-picker/sets", { presetId: opened, lang: "cs" })).status).toBe(
+      200,
+    );
+
+    const { presets } = (await web.call(cookie, "GET", "/api/word-picker/presets")).body as {
+      presets: { id: number; slug: string }[];
+    };
+    expect(presets.at(-1)).toMatchObject({ id: opened, slug: `web-angle-opened-${userId}` });
+    expect(presets.map((p) => p.id)).toContain(fresh);
   });
 
   it("speaks a picked item from the stored word, and only to its owner", async () => {

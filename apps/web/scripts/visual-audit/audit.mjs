@@ -200,7 +200,10 @@ function pageChecks() {
   const spilled = [...document.querySelectorAll(".btn-primary, .btn-secondary")]
     .filter((button) => {
       const box = button.getBoundingClientRect();
-      const row = button.parentElement.getBoundingClientRect();
+      // A `display: contents` parent has no box of its own: the row is the first one above it that has.
+      let parent = button.parentElement;
+      while (getComputedStyle(parent).display === "contents") parent = parent.parentElement;
+      const row = parent.getBoundingClientRect();
       return box.width > 0 && (box.left < row.left - 1 || box.right > row.right + 1);
     })
     .map((button) => button.textContent.trim());
@@ -921,8 +924,14 @@ async function withOwnMonster(context) {
 
 const inspect = async (page) => ({ ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) });
 
-/** A topic opened: its words, with "Save all" and "More words" floating over them on a phone. */
+/** Other topics dealt without moving the button, then a topic opened: its words, with "Save all" and "More words" floating over them on a phone. */
 async function pickWalk(page, shot) {
+  const topic = page.locator("li button.state-layer").first();
+  const others = page.locator("section > ul + button");
+  const before = { topic: await topic.innerHTML(), box: await others.boundingBox() };
+  await others.click();
+  if ((await topic.innerHTML()) === before.topic) throw new Error("pick: the same topics were dealt again");
+  if (Math.abs((await others.boundingBox()).height - before.box.height) > 1) throw new Error("pick: the button changed size");
   await page.locator("li button.state-layer").first().click();
   await page.locator("section[aria-live] li").first().waitFor();
   await page.waitForTimeout(400);

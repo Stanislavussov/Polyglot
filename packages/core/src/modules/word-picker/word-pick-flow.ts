@@ -8,6 +8,8 @@ import type { WordPickerItem, WordPickerPreset, WordPickerRun } from "../../port
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
 import { buildQuotaPorts, recordAiUsage } from "../entitlements/quota.js";
 import { type EnrichEntryInput, enrichSavedEntry } from "../vocabulary/enrich-saved-entry.js";
+import { nextCuratedWords } from "./curated-words.js";
+import { localizeCuratedWords } from "./localize-curated.service.js";
 import { pickWords } from "./pick.service.js";
 
 /** Items per generated set — one screenful of Telegram message plus its buttons. */
@@ -83,22 +85,31 @@ export async function generateWordPickSet(deps: WordPickDeps, request: WordPickS
   const levels = await deps.userRepository.getLanguageLevels(userId);
   const level = levels.find((entry) => entry.languageCode === langCode)?.proficiencyLevel ?? DEFAULT_LEVEL;
   const knownWords = await collectKnownWords(deps, userId, preset.id, langCode);
+  const curated = nextCuratedWords(preset.slug, langCode, knownWords, ITEMS_PER_SET);
+  // Known without asking the model, so it costs the learner nothing.
+  if (curated?.length === 0) return { status: "empty" };
   const model = await resolveDefaultAIModel(deps.settings, request.plan);
 
   let picked: Awaited<ReturnType<typeof pickWords>>;
   try {
-    picked = await pickWords(
-      {
-        angleTitle: presetTitle(preset, request.interfaceLang),
-        anglePrompt: preset.prompt,
-        learningLanguage: deps.languageCache.getLangName(langCode, "en"),
-        nativeLanguage: deps.languageCache.getLangName(nativeLang, "en"),
-        level,
-        count: ITEMS_PER_SET,
-        knownWords,
-      },
-      { generateObjectFn: deps.ai.generateObject, modelId: model },
-    );
+    const languages = {
+      learningLanguage: deps.languageCache.getLangName(langCode, "en"),
+      nativeLanguage: deps.languageCache.getLangName(nativeLang, "en"),
+    };
+    const aiDeps = { generateObjectFn: deps.ai.generateObject, modelId: model };
+    picked = curated
+      ? await localizeCuratedWords(curated, languages, aiDeps)
+      : await pickWords(
+          {
+            ...languages,
+            angleTitle: presetTitle(preset, request.interfaceLang),
+            anglePrompt: preset.prompt,
+            level,
+            count: ITEMS_PER_SET,
+            knownWords,
+          },
+          aiDeps,
+        );
   } catch (error) {
     return { status: "failed", error };
   }

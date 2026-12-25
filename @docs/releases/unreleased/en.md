@@ -298,3 +298,5 @@
 - Kids mode now says its English words in the monster's own warm voice, so they sound livelier and more natural.
 - “Create your monster” in “First steps” now opens right there in a window: save it and you are back where you were.
 - “Explain it to the monster” now answers short and clear: which word to swap for what, how a dictionary puts it, an example with the word and two more useful words. It no longer suggests a word you have already said.
+- Topics in “Pick” now change every day, starting with the ones you have not opened yet. “Other topics” shows the next ones at once, and every topic has its own icon.
+- Six new topics in “Pick”: words with a dark past, words that contradict themselves, phrases that say one thing and mean another, and three more. Which ones you see depends on the language you learn: the dark past is there only for English so far.

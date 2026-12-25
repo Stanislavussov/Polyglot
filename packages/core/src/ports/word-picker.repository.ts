@@ -79,6 +79,8 @@ export interface WordPickerRunRepository {
   findItemById(itemId: number): Promise<WordPickerItem | null>;
   findUnsavedItemsByRun(runId: number): Promise<WordPickerItem[]>;
   markItemSaved(itemId: number, entryId: number): Promise<void>;
+  /** Preset id → when this user last got a set for it, in any language. */
+  findLastOpened(userId: number): Promise<Map<number, Date>>;
   /** Every word already shown to this user for this angle and language. */
   findWordsShownTo(userId: number, presetId: number, langCode: string, limit?: number): Promise<string[]>;
 }

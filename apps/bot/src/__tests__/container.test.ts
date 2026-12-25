@@ -159,6 +159,7 @@ vi.mock("@polyglot/adapter-db", () => ({
     findItemById: vi.fn().mockResolvedValue(null),
     findUnsavedItemsByRun: vi.fn().mockResolvedValue([]),
     markItemSaved: vi.fn().mockResolvedValue(undefined),
+    findLastOpened: vi.fn().mockResolvedValue(new Map()),
     findWordsShownTo: vi.fn().mockResolvedValue([]),
   },
   settingsAdapter: {

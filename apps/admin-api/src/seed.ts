@@ -74,7 +74,7 @@ async function seed() {
       title: preset.title,
       titleI18n: preset.titleI18n,
       prompt: preset.prompt,
-      learningLangs: [],
+      learningLangs: [...(preset.learningLangs ?? [])],
       sortOrder: preset.sortOrder,
       isActive: true,
     });
