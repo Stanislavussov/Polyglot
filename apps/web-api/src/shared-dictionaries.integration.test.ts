@@ -356,7 +356,7 @@ describe("rewards for words day after day", () => {
     const { web, ann, bob, annsId, join, daysBefore } = await kitchen();
     const cover = async (person: Person, dictionaryId: number) =>
       (
-        await person.call<{ cover: { teamDays: number; sharedId: number; monsters: object[] } | null }>(
+        await person.call<{ cover: { teamDays: number; sharedId: number; people: object[] } | null }>(
           "GET",
           `/api/dictionary?dictionary=${dictionaryId}`,
         )
@@ -367,7 +367,7 @@ describe("rewards for words day after day", () => {
     await daysBefore(bob, bobsId, 4);
     await ann.put(await ann.save("nůž", "нож"), annsId);
     // The plain one a team starts with.
-    expect(await cover(ann, annsId)).toMatchObject({ teamDays: 0, monsters: [{}, {}] });
+    expect(await cover(ann, annsId)).toMatchObject({ teamDays: 0, people: [{}, {}] });
 
     const stamp = () => web.services.friendNews.stampOf(ann.userId);
     const before = stamp();
@@ -377,9 +377,33 @@ describe("rewards for words day after day", () => {
     // Ann's open page hears of it though she did nothing.
     expect(stamp()).not.toBe(before);
     const earned = await cover(ann, annsId);
-    expect(earned).toMatchObject({ teamDays: 5, monsters: [{}, {}] });
+    expect(earned).toMatchObject({ teamDays: 5, people: [{}, {}] });
     // The same place of the day for both.
-    expect(await cover(bob, bobsId)).toEqual(earned);
+    expect(await cover(bob, bobsId)).toMatchObject({ teamDays: 5, sharedId: earned?.sharedId, people: [{}, {}] });
+  });
+
+  it("tells on the cover whose page each member can open: their own, a friend's, not a stranger's", async () => {
+    const { ann, bob, cyril, annsId, join } = await kitchen();
+    const bobsId = await join(bob);
+    await join(cyril);
+    const seen = async (person: Person, dictionaryId: number) => {
+      const page = await person.call<{ cover: { people: { id: number; relation: string }[] } }>(
+        "GET",
+        `/api/dictionary?dictionary=${dictionaryId}`,
+      );
+      return page.body.cover.people.map(({ id, relation }) => [id, relation]);
+    };
+    expect(await seen(ann, annsId)).toEqual([
+      [ann.userId, "me"],
+      [bob.userId, "friend"],
+      [cyril.userId, "friend"],
+    ]);
+    // Bob and Cyril know each other through Ann only.
+    expect(await seen(bob, bobsId)).toEqual([
+      [ann.userId, "friend"],
+      [bob.userId, "me"],
+      [cyril.userId, "member"],
+    ]);
   });
 
   it("needs four of a bigger team, and rewards the fifth once they have kept the days too", async () => {

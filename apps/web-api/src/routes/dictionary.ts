@@ -3,6 +3,7 @@ import {
   type Example,
   isEtymologyEligible,
   type LanguageOrderContext,
+  listFriends,
   logEvent,
   MATURE_INTERVAL_DAYS,
   MAX_SHARED_WORDS,
@@ -83,11 +84,18 @@ async function teamCover(services: WebServices, userId: number, dictionaryId: nu
   const teamDays = (await shared.dictionariesOf(userId)).get(dictionaryId);
   const sharedId = teamDays === undefined ? null : await shared.findByDictionary(dictionaryId);
   if (teamDays === undefined || sharedId === null) return null;
-  const people = await shared.people(sharedId);
+  const [people, known] = await Promise.all([shared.people(sharedId), listFriends(services.friendRepository, userId)]);
   const joined = people.filter((person) => person.dictionaryId !== null);
   // An earned cover stays also with the one who is left.
   if (teamDays === 0 && joined.length < 2) return null;
-  return { teamDays, sharedId, monsters: joined.map(({ monster }) => monster) };
+  const friends = new Set(known.filter(({ state }) => state === "friend").map(({ id }) => id));
+  // Members may know each other through the admin only, and a profile opens to friends alone.
+  const relationOf = (id: number) => (id === userId ? "me" : friends.has(id) ? "friend" : "member");
+  return {
+    teamDays,
+    sharedId,
+    people: joined.map(({ userId: id, nickname, monster }) => ({ id, nickname, monster, relation: relationOf(id) })),
+  };
 }
 
 export function dictionaryRoutes(app: FastifyInstance, services: WebServices): void {

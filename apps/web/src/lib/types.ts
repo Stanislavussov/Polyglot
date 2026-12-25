@@ -276,12 +276,18 @@ export interface Dictionary {
   shared?: boolean;
 }
 
+/** A member on the cover. "member": not a friend of the learner, so there is no profile to open. */
+export interface CoverPerson extends LearnerProfile {
+  id: number;
+  relation: "me" | "friend" | "member";
+}
+
 /** Earned by the members of a shared dictionary together; every one of them sees the same. */
 export interface TeamCover {
   /** The step reached: 5, 14 or 30. */
   teamDays: number;
   sharedId: number;
-  monsters: Monster[];
+  people: CoverPerson[];
 }
 
 export interface DictionaryPerson extends LearnerProfile {
