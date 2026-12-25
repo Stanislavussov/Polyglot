@@ -8,6 +8,8 @@ export interface Me {
   id: number;
   username: string | null;
   plan: string;
+  /** The plan's name for people, from the same catalog as the plan page. */
+  planLabel: string;
   onboarded: boolean;
   interfaceLang: string;
   /** Null for whoever needs no list of first steps. */

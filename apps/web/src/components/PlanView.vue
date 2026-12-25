@@ -145,12 +145,12 @@
 import { PAID_FEATURE_IDS, planIncludes } from "@polyglot/core/paid-features";
 import { formatPlanPrice } from "@polyglot/core/plan-price";
 import { Check, CircleAlert, CircleCheck, Gift, LockKeyhole } from "lucide-vue-next";
-import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { pollLoop } from "../lib/poll-loop";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
-import { refreshMe } from "../lib/me-store";
+import { me, refreshMe } from "../lib/me-store";
 import { openedIn, PAID_FEATURES, PLAN_ROWS } from "../lib/paid-features";
 import { giftNames } from "../lib/promo";
 import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
@@ -255,9 +255,18 @@ async function loadPlan(): Promise<void> {
     info.value = await api.plan();
     failed.value = false;
   } catch {
-    failed.value = true;
+    // Plans already on the screen stay there: only a page with nothing to show is a failed one.
+    failed.value = info.value === null;
   }
 }
+
+// The menu and this page name the same plan: when it changed elsewhere, both follow.
+watch(
+  () => me.value?.plan,
+  (plan) => {
+    if (plan && info.value && info.value.current.name !== plan) void loadPlan();
+  },
+);
 
 // A bank that confirms a little later: ask again for about half a minute, then show the new plan by itself,
 // instead of telling the learner to refresh.
