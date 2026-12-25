@@ -104,7 +104,8 @@ Behavioral invariants, not API surface — read source for signatures.
   the purpose it was made for. Signing in and signing up are two buttons: a browser does not tell "no passkey here"
   from "closed the window". A passkey made on a phone opens the account on a computer through the browser's QR code, and
   Settings then adds the computer's own. Passkeys are tied to the host of `WEB_APP_ORIGIN` for good: moving the site to another
-  host locks out everyone who has no other way in.
+  host locks out everyone who has no other way in. **Off since 2026-12-25** (owner: they work badly),
+  until somebody switches them on in the admin panel, All Features.
 - **An admin's test accounts** (`test-accounts.ts`, Settings on the site) are ordinary empty learners listed
   in `test_accounts`. Switching re-signs the session with an `owner` claim, the only way back. They go by hand
   or with the nightly sweep (`retention.wiring.ts`) once a day old, except one that holds a payment.
@@ -127,6 +128,10 @@ Behavioral invariants, not API surface — read source for signatures.
 
 - `resolveFeatureStates` is the only rule: plan configuration, personal openings and role in, one state per feature
   out. The bot asks it on every tap, the web sends its answers as `access` in `/api/me`.
+- **A feature is hidden by its switch in the admin panel (All Features), never by a constant in code.** The setting
+  `feature_switches` closes it for everybody inside `getFeatureGroups` (`withSwitches`). To put a new feature behind it, add
+  its id to `GROUPED_FEATURE_IDS`, its row to `FEATURE_CATALOG` and its routes to `ROUTE_FEATURES`; tests name what is missing.
+  Code that writes `feature_groups` reads the stored row, not `getFeatureGroups`, or it would save the closed ones.
 - `paid-features.ts` holds the ids a plan sells. The browser reads it through `@polyglot/core/paid-features`, and
   `paid-features-browser-safe` keeps it free of imports. The web's buttons are in `web-design.md`, "Paid features".
 - Every daily limit is counted in the learner's calendar day (`learnerDay`, their timezone from the settings) and comes

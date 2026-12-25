@@ -163,7 +163,7 @@ export function fixtures(long, ui = "en") {
     createdAt: "2026-12-01T10:00:00.000Z",
   };
   return {
-    "GET /auth/config": { botId: 1, devLogin: true, googleClientId: null },
+    "GET /auth/config": { botId: 1, devLogin: true, googleClientId: null, passkey: false },
     "GET /auth/methods": { methods: ["telegram"] },
     "GET /conversations": {
       remainingSec: long ? 17_940 : 180,

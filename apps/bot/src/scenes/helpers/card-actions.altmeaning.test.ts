@@ -114,6 +114,7 @@ function createCtx(): BotContext {
     session,
     services: {
       productEventRepository: { record: vi.fn().mockResolvedValue(undefined) },
+      settings: { getFeatureGroups: vi.fn().mockResolvedValue({}) },
       userRepository: { getSettings: vi.fn().mockResolvedValue({ interfaceLang: "en", nativeLang: "ru" }) },
       translationTemplateRepository: { getByUserId: vi.fn().mockResolvedValue(null) },
       contextLookup: vi.fn().mockResolvedValue([]),

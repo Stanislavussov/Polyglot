@@ -235,7 +235,7 @@ async function sendPhoto<T>(path: string, jpeg: Blob): Promise<T> {
 
 export const api = {
   authConfig: () =>
-    request<{ botId: number; botLoginUrl: string; devLogin: boolean; googleClientId: string | null }>(
+    request<{ botId: number; botLoginUrl: string; devLogin: boolean; googleClientId: string | null; passkey: boolean }>(
       "GET",
       "/auth/config",
     ),

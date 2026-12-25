@@ -48,6 +48,8 @@ export function isGroupedFeatureId(id: unknown): id is GroupedFeatureId {
 /** Groups that are no plan. The prefix keeps them apart from a plan somebody names "admin". */
 export const TESTER_GROUP = "role:tester";
 export const ADMIN_GROUP = "role:admin";
+/** Switched off in the admin panel: nobody has it, admins included. */
+export const OFF_GROUP = "role:nobody";
 
 /** Where a feature starts until the admin panel moves it: everybody, but for what is still being tried out. */
 export function defaultGroup(id: GroupedFeatureId): string {
@@ -63,7 +65,7 @@ export function groupedFeatureLabel(id: GroupedFeatureId) {
   return id === "photo" ? "web.photo.open" : (`web.learn.hub.${id}.title` as const);
 }
 
-/** "off" = switched off for everyone (e.g. TTS disabled) or kept to testers and admins; "locked" = the plan does not include it. */
+/** "off" = switched off for everyone (the admin panel, or TTS disabled) or kept to testers and admins; "locked" = the plan does not include it. */
 export type FeatureState = "ok" | "locked" | "off";
 
 export interface FeatureGate {

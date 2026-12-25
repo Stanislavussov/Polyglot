@@ -167,7 +167,9 @@ export function featureAccess(id: AccessId): FeatureState {
  * has opened the feature, that lock is out of date.
  */
 export function currentState(id: PaidFeatureId, kept: FeatureState): FeatureState {
-  return kept === "locked" && me.value?.access?.[id] === "ok" ? "ok" : kept;
+  // "off" too: a lock on what is switched off for everybody would offer plans that do not have it.
+  const now = me.value?.access?.[id];
+  return kept === "locked" && (now === "ok" || now === "off") ? now : kept;
 }
 
 /**

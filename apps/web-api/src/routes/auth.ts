@@ -3,10 +3,12 @@ import {
   createAccounts,
   createPasskeys,
   createWebLogin,
+  isSwitchedOff,
   type LinkOutcome,
   logEvent,
   PASSKEY_CHANNEL,
   type PasskeyAnswer,
+  type SignInSwitch,
   TELEGRAM_CHANNEL,
   type User,
   type VerifiedLogin,
@@ -47,13 +49,18 @@ export function authRoutes(
 
   const webLogin = createWebLogin(services.webLoginRepository);
 
-  app.get("/api/auth/config", async () => ({
-    botId,
-    // The login page adds its own `start` value (core login-link).
-    botLoginUrl: `https://t.me/${config.botUsername}`,
-    devLogin: config.devUserId !== null,
-    googleClientId: services.googleLogin ? config.googleClientId : null,
-  }));
+  app.get("/api/auth/config", async () => {
+    const groups = await services.settings.getFeatureGroups();
+    const offered = (way: SignInSwitch) => !isSwitchedOff(groups, way);
+    return {
+      botId,
+      // The login page adds its own `start` value (core login-link).
+      botLoginUrl: `https://t.me/${config.botUsername}`,
+      devLogin: config.devUserId !== null,
+      googleClientId: services.googleLogin && offered("google") ? config.googleClientId : null,
+      passkey: offered("passkey"),
+    };
+  });
 
   /**
    * The Telegram widget payload, checked; the reply is already sent when this returns null.

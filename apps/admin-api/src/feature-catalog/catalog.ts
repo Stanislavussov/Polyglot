@@ -1,4 +1,4 @@
-import type { AI_CALL_WEIGHTS, FeatureKey, ProductFeature } from "@polyglot/core";
+import type { AI_CALL_WEIGHTS, FeatureKey, ProductFeature, SignInSwitch } from "@polyglot/core";
 import { RUN_LEVELS, RUN_TOPICS, type RunTopic } from "@polyglot/core/run-phrases";
 import { PAIR_KINDS, PAIR_LEVELS, type PairKind } from "@polyglot/core/slope-pairs";
 
@@ -27,6 +27,8 @@ export interface CatalogItem {
   name: string;
   /** The name it is counted under on the Features page. */
   feature?: ProductFeature;
+  /** A way to sign in: only on or off, as nobody is known before they are in. */
+  signIn?: SignInSwitch;
   about?: string;
   /** Absent: no number and no key, so its group alone decides, or it is free for everyone. */
   gate?: Gate;
@@ -246,5 +248,14 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     category: "Every day and friends",
     name: "Friends",
     items: [{ name: "Friends", feature: "friends", modes: ["Invitations", "Sending words", "Friend's dictionary"] }],
+  },
+  {
+    category: "Account",
+    name: "Signing in (website)",
+    items: [
+      { name: "Telegram", about: "Always on, so that nobody is left without a way in" },
+      { name: "Google", signIn: "google" },
+      { name: "Face ID, fingerprint or PIN", signIn: "passkey", about: "Passkeys" },
+    ],
   },
 ];

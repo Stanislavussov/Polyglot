@@ -3,6 +3,8 @@ import type {
   AIModel,
   ConversationConfig,
   DictionaryConfig,
+  FeatureGroups,
+  FeatureSwitches,
   MentorConfig,
   MotivationConfig,
   NotificationDefaults,
@@ -20,12 +22,14 @@ import type {
 } from "@polyglot/core";
 import {
   DEFAULT_CONVERSATION_CONFIG,
+  DEFAULT_FEATURE_SWITCHES,
   DEFAULT_PHOTO_TRANSLATE_CONFIG,
   DEFAULT_PHOTO_WORDS_CONFIG,
   DEFAULT_QUICK_LOOKUP_CONFIG,
   DEFAULT_WORD_EXPLAIN_CONFIG,
   parseAIGenerationDefaults,
   parseMotivationConfig,
+  withSwitches,
 } from "@polyglot/core";
 import { aiModelRepository } from "./repositories/ai-model.repository.js";
 import { rateLimitPlanRepository } from "./repositories/rate-limit-plan.repository.js";
@@ -238,7 +242,11 @@ export const settingsAdapter: SettingsPort = {
   },
 
   async getFeatureGroups(): Promise<Readonly<Record<string, string>>> {
-    return getWithFallback<Readonly<Record<string, string>>>("feature_groups", {});
+    const [groups, switches] = await Promise.all([
+      getWithFallback<FeatureGroups>("feature_groups", {}),
+      getWithFallback<FeatureSwitches>("feature_switches", DEFAULT_FEATURE_SWITCHES),
+    ]);
+    return withSwitches(groups, switches);
   },
 
   async getPhotoWordsConfig(): Promise<PhotoWordsConfig> {

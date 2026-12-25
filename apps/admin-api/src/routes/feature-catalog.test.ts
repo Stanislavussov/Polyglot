@@ -44,7 +44,6 @@ vi.mock("@polyglot/adapter-db", () => ({
     },
   },
   settingsAdapter: {
-    getFeatureGroups: async () => db.settings.feature_groups ?? {},
     getQuickLookupConfig: async () => DEFAULT_QUICK_LOOKUP_CONFIG,
     getPhotoWordsConfig: async () => ({ ...DEFAULT_PHOTO_WORDS_CONFIG, ...db.settings.photo_words }),
     getPhotoTranslateConfig: async () => DEFAULT_PHOTO_TRANSLATE_CONFIG,
@@ -101,7 +100,29 @@ describe("PUT /feature-catalog/:id", () => {
     });
   });
 
+  it("switches a feature off and on, and it keeps its plan", async () => {
+    db.settings.feature_groups = { snake: "plus" };
+    const itemsOf = (res: { json(): { sections: { items: { id: string }[] }[] } }) =>
+      res.json().sections.flatMap(({ items }) => items);
+    const off = await change("snake", { on: false });
+    expect(db.settings.feature_switches).toMatchObject({ snake: false });
+    expect(db.writes).toEqual(["setting:feature_switches"]);
+    expect(itemsOf(off).find(({ id }) => id === "snake")).toMatchObject({ on: false, group: { id: "plus" } });
+    const on = await change("snake", { on: true });
+    expect(itemsOf(on).find(({ id }) => id === "snake")).toMatchObject({ on: true, group: { id: "plus" } });
+    expect(db.settings.feature_groups).toEqual({ snake: "plus" });
+  });
+
+  it("switches passkeys, which are off until then, and leaves the other switches as they are", async () => {
+    db.settings.feature_switches = { snake: false };
+    expect((await change("passkey", { on: true })).statusCode).toBe(200);
+    expect(db.settings.feature_switches).toEqual({ snake: false, passkey: true });
+  });
+
   it.each([
+    ["snake", { on: false }, "viewer", 403],
+    ["translation", { on: false }, "superadmin", 409],
+    ["passkey", { group: "plus" }, "superadmin", 409],
     ["snake", { group: "plus" }, "viewer", 403],
     ["nothing", { group: "plus" }, "superadmin", 404],
     ["photo", { limits: { free: -1 } }, "superadmin", 400],
