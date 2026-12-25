@@ -1,7 +1,7 @@
 import { RUN_TOPICS } from "@polyglot/core/run-phrases";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FIRST_BAG, TRAILS } from "./shop";
-import { loadRun, saveRun, TRAIN_TIPS } from "./store";
+import { loadRun, STACK_TIPS, saveRun } from "./store";
 
 function storage(value: string | null) {
   const kept = { value };
@@ -18,7 +18,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("what the run remembers", () => {
   it("begins untaught, with no level chosen", () => {
     storage(null);
-    expect(loadRun()).toMatchObject({ level: null, taught: false, trainTips: TRAIN_TIPS, runs: 0, skipped: [] });
+    expect(loadRun()).toMatchObject({ level: null, taught: false, stackTips: STACK_TIPS, runs: 0, skipped: [] });
   });
 
   it("comes back as it was saved", () => {

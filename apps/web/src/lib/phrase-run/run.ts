@@ -14,7 +14,7 @@ const STEPS = [
 /** Seconds from the words to their gate. It never shrinks as the run gets faster: the run teaches words, not reactions (owner, 2026-12-24). */
 const CHOOSE = { usual: 4.5, calm: 6.5 };
 
-/** One character per lane: j is jumped over, s slid under, T a standing train, M one that comes closer, a dot is free. */
+/** One character per lane: j is jumped over, s slid under, T a standing stack of books, M one that comes closer, a dot is free. */
 const ROWS = [
   ["j..", ".j.", "..j", "T..", "..T", ".T.", "jj.", ".jj"],
   ["jjj", "sss", "T.T", "TT.", ".TT", "TjT", "Ts.", ".sT", "jTj"],
@@ -25,12 +25,12 @@ const LESSONS = ["jjj", "sss", "TTT"] as const;
 
 export const LIVES = 3;
 const PHRASES_PER_STEP = 4;
-export const TRAIN = 9;
+export const STACK = 9;
 export const ROOF = 3.07;
 const JUMP = 10;
-/** Enough to come down on the roof of a train from a single press; a higher one would fly over the whole train. */
+/** Enough to come down on the top of a stack of books from a single press; a higher one would fly over the whole stack. */
 const LEAP = 12.3;
-/** A press this long before a train, in seconds, still comes down on its roof. */
+/** A press this long before a stack, in seconds, still comes down on its roof. */
 const LEAP_AHEAD = 0.9;
 const GRAVITY = 24;
 const SLIDE = 0.85;
@@ -67,7 +67,7 @@ export interface Thing {
   lane: number;
   /** Where along the way it begins. */
   at: number;
-  /** Above zero only for trains. */
+  /** Above zero only for stacks. */
   length: number;
   height: number;
   /** Part of the first run's lessons: hitting it costs nothing. */
@@ -142,7 +142,7 @@ function shuffled<T>(items: readonly T[], random: () => number): T[] {
 
 const pickOf = <T>(items: readonly T[], random: () => number): T => items[Math.floor(random() * items.length)] as T;
 
-/** An early press needs a higher leap, to be still above the roof when the train comes. */
+/** An early press needs a higher leap, to be still above the roof when the stack comes. */
 function leapFor(seconds: number): number {
   return seconds < 0.5 ? LEAP : Math.max(LEAP, ROOF / seconds + (GRAVITY / 2) * seconds);
 }
@@ -158,7 +158,7 @@ export class Run {
   vy = 0;
   air = false;
   jumps = 0;
-  /** What is underfoot: the rails or the roof of a train. */
+  /** What is underfoot: the way or the top of a stack of books. */
   ground = 0;
   slide = 0;
   /** Seconds in which nothing can be hit, right after a hit. */
@@ -198,7 +198,7 @@ export class Run {
   private streak = 0;
   private slowed = 0;
   private ownShield: boolean;
-  /** On the way up to a roof: a press at the last moment must not end in the front of the train. */
+  /** On the way up to a roof: a press at the last moment must not end in the front of the stack. */
   private leaping = false;
   private wanted: "jump" | "duck" | null = null;
   private wantedFor = 0;
@@ -262,8 +262,8 @@ export class Run {
     if (target === this.lane || this.over) return;
     const side = target > this.lane ? 1 : -1;
     const next = this.lane + side;
-    // Nobody can run into a train sideways: the monster bounces off and loses nothing.
-    if (this.trainBeside(next)) {
+    // Nobody can run into a stack sideways: the monster bounces off and loses nothing.
+    if (this.stackBeside(next)) {
       this.vx += side * 5;
       this.on({ type: "bump" });
       return;
@@ -274,7 +274,7 @@ export class Run {
   }
 
   /**
-   * One press is enough for everything: a short jump over a barrier, a high one when a train is next in the lane. A second
+   * One press is enough for everything: a short jump over a barrier, a high one when a stack is next in the lane. A second
    * press in the air jumps once more. Before a gate there is nothing to jump over: the press is a dash to the chosen word.
    */
   jump(): void {
@@ -296,7 +296,7 @@ export class Run {
     }
     this.slide = 0;
     this.air = true;
-    const seconds = this.secondsToTrain();
+    const seconds = this.secondsToStack();
     this.leaping = seconds !== null;
     this.vy = seconds === null ? JUMP : leapFor(seconds);
     this.jumps = this.leaping ? 2 : 1;
@@ -362,7 +362,7 @@ export class Run {
   }
 
   /** From a roof the short jump already reaches the next one. */
-  private secondsToTrain(): number | null {
+  private secondsToStack(): number | null {
     if (this.ground > 0) return null;
     const next = this.things
       .filter((thing) => isObstacle(thing) && !thing.knocked && thing.lane === this.lane && thing.at > this.dist - 0.45)
@@ -371,7 +371,7 @@ export class Run {
     return seconds < LEAP_AHEAD ? seconds : null;
   }
 
-  private trainBeside(lane: number): boolean {
+  private stackBeside(lane: number): boolean {
     return (
       !this.rocket &&
       this.y < ROOF - 0.6 &&
@@ -548,7 +548,7 @@ export class Run {
     kinds.forEach((kind, lane) => {
       if (kind === "j" || kind === "s") this.put(kind, lane, at, { lesson });
       if (kind !== "T" && kind !== "M") return;
-      this.put(kind, lane, at, { length: TRAIN, lesson });
+      this.put(kind, lane, at, { length: STACK, lesson });
       // The prize for getting on the roof.
       if (kind === "T")
         for (let i = 0; i < 4; i += 1)
@@ -560,7 +560,7 @@ export class Run {
         const height = kinds[free] === "j" ? Math.max(0.6, 2.3 - from * from * 0.13) : kinds[free] === "s" ? 0.5 : 0.75;
         prize(free, at + from, height, i === 2);
       }
-    return kinds.some((kind) => kind === "T" || kind === "M") ? TRAIN : 0;
+    return kinds.some((kind) => kind === "T" || kind === "M") ? STACK : 0;
   }
 
   private gateFrom(shownFrom: number): Gate {

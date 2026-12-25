@@ -132,7 +132,7 @@ export class World {
         this.live.set(thing, shown);
       }
       const { mesh } = shown;
-      // The oncoming train is drawn further away than it is, so it closes in faster than the ground.
+      // The oncoming stack is drawn further away than it is, so it closes in faster than the ground.
       const z = thing.kind === "M" && ahead > 0 ? -ahead * 1.7 : -ahead;
       mesh.position.set((thing.lane - 1) * LANE, isObstacle(thing) ? 0 : thing.height, z);
       if (thing.kind === "coin") mesh.rotation.y = clock * 3.4 + thing.at * 0.35;

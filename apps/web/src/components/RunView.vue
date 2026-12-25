@@ -179,7 +179,7 @@ const sound = shallowRef<RunSound | null>(null);
 const pace = shallowRef({
   calm: false,
   teach: false,
-  trainTips: 0,
+  stackTips: 0,
   dashTips: 0,
   start: 0,
   met: [] as readonly string[],
@@ -212,7 +212,7 @@ async function begin(): Promise<void> {
   sound.value?.close();
   // Before the first wait: a phone lets sound out only from inside the tap.
   sound.value = new RunSound(saved.value.voice, saved.value.sound);
-  const { taught, trainTips, dashTips, runs, met, bag, trail } = saved.value;
+  const { taught, stackTips, dashTips, runs, met, bag, trail } = saved.value;
   try {
     const all = (await loadPart("run-phrases", () => import("@polyglot/core/run-phrases.json")))
       .default as unknown as readonly RunPhrase[];
@@ -224,7 +224,7 @@ async function begin(): Promise<void> {
   pace.value = {
     calm: calm.value,
     teach: !taught,
-    trainTips,
+    stackTips,
     dashTips,
     start: runs * PLACES_PER_RUN,
     met,
@@ -248,7 +248,7 @@ function turnSound(on: boolean): void {
   sound.value?.turn(on);
 }
 
-function usedTip(name: "trainTips" | "dashTips"): void {
+function usedTip(name: "stackTips" | "dashTips"): void {
   change({ [name]: Math.max(0, saved.value[name] - 1) });
 }
 

@@ -107,9 +107,9 @@ const props = defineProps<{
   soundOn: boolean;
   /** Hints left in the bag. */
   hints: number;
-  pace: Pick<RunEngineOptions, "calm" | "teach" | "trainTips" | "dashTips" | "start" | "met" | "spare" | "shield" | "trail">;
+  pace: Pick<RunEngineOptions, "calm" | "teach" | "stackTips" | "dashTips" | "start" | "met" | "spare" | "shield" | "trail">;
 }>();
-const emit = defineEmits<{ started: []; leave: []; end: [result: RunResult]; failed: []; tip: [name: "trainTips" | "dashTips"]; met: [phraseId: string]; coins: [count: number]; spend: [item: BagItem]; sound: [on: boolean] }>();
+const emit = defineEmits<{ started: []; leave: []; end: [result: RunResult]; failed: []; tip: [name: "stackTips" | "dashTips"]; met: [phraseId: string]; coins: [count: number]; spend: [item: BagItem]; sound: [on: boolean] }>();
 
 /** Shorter than this a finger's travel is a tap. */
 const SWIPE = 16;
@@ -235,7 +235,7 @@ async function begin(): Promise<void> {
     sound: props.sound,
     onHud: (next) => {
       if (next.note !== hud.value?.note) {
-        if (next.note === "trainAgain") emit("tip", "trainTips");
+        if (next.note === "stackAgain") emit("tip", "stackTips");
         if (next.note === "dash") emit("tip", "dashTips");
       }
       hud.value = next;

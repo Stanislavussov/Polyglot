@@ -16,8 +16,8 @@ import { HOST_LINES, type RunSound } from "./sound";
 export type RunNote =
   | "jump"
   | "slide"
-  | "train"
-  | "trainAgain"
+  | "stack"
+  | "stackAgain"
   | "right"
   | "back"
   | "remember"
@@ -73,8 +73,8 @@ export interface RunEngineOptions {
   calm: boolean;
   /** The first run: one lesson per movement, and time waits for each. */
   teach: boolean;
-  /** How many more times to say that a train can be jumped on. */
-  trainTips: number;
+  /** How many more times to say that a stack can be jumped on. */
+  stackTips: number;
   /** How many more times to say that a known word can be dashed to. */
   dashTips: number;
   /** From the learner's bag; told in `onSpend` when used. */
@@ -143,7 +143,7 @@ export class RunEngine {
   private note: { name: RunNote; left: number } | null = null;
   private lessonsLeft: number;
   private lesson: Thing | null = null;
-  private trainTips: number;
+  private stackTips: number;
   private dashTips: number;
   private banked = 0;
   private wide = 0;
@@ -154,10 +154,10 @@ export class RunEngine {
     private readonly hero: Hero,
     private readonly world: World,
   ) {
-    const { phrases, calm, teach, trainTips, dashTips, spare, shield, start, met, canvas } = options;
+    const { phrases, calm, teach, stackTips, dashTips, spare, shield, start, met, canvas } = options;
     this.run = new Run(phrases, { calm, teach, met, spare, shield, on: (event) => this.on(event) });
     this.lessonsLeft = teach ? LESSONS : 0;
-    this.trainTips = trainTips;
+    this.stackTips = stackTips;
     this.dashTips = dashTips;
     world.start = start;
     world.scene.add(hero.root, hero.shadow);
@@ -320,9 +320,9 @@ export class RunEngine {
       this.lesson = null;
       return false;
     }
-    const train = lesson.length > 0;
-    const done = train ? run.jumps === 2 && run.air : lesson.kind === "j" ? run.air : run.slide > 0;
-    return away < run.speed * (train ? 0.62 : 0.4) && !done;
+    const stack = lesson.length > 0;
+    const done = stack ? run.jumps === 2 && run.air : lesson.kind === "j" ? run.air : run.slide > 0;
+    return away < run.speed * (stack ? 0.62 : 0.4) && !done;
   }
 
   /** The hint comes when it is time to press, not before. */
@@ -339,7 +339,7 @@ export class RunEngine {
     if (!next) return;
     this.lessonsLeft -= 1;
     this.lesson = next;
-    this.say(next.length > 0 ? "train" : next.kind === "j" ? "jump" : "slide", 1.3);
+    this.say(next.length > 0 ? "stack" : next.kind === "j" ? "jump" : "slide", 1.3);
   }
 
   private say(name: RunNote, seconds: number): void {
@@ -466,9 +466,9 @@ export class RunEngine {
         hero.hurt();
         sound.tone({ from: 170, to: 55, seconds: 0.3, volume: 0.09, type: "square" });
         world.burst(x, 1, -0.6, ["#e8432e", "#ffcf33", "#ffffff"], 14, 6);
-        if (event.thing.length > 0 && this.trainTips > 0) {
-          this.trainTips -= 1;
-          this.say("trainAgain", 2.6);
+        if (event.thing.length > 0 && this.stackTips > 0) {
+          this.stackTips -= 1;
+          this.say("stackAgain", 2.6);
         }
         return;
       case "gate":

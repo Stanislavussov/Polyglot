@@ -19,7 +19,7 @@ interface Board {
   shown: string;
 }
 
-/** An arch over the rails with one word above each lane. */
+/** An arch over the way with one word above each lane. */
 export class GateBoards {
   readonly group = new THREE.Group();
   private readonly boards: Board[];

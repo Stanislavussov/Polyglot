@@ -15,7 +15,7 @@ export interface RunSettings {
   /** The most right words in one run, by level. */
   best: Partial<Record<RunLevel, number>>;
   taught: boolean;
-  trainTips: number;
+  stackTips: number;
   /** How many more times to say that a known word can be dashed to. */
   dashTips: number;
   /** Coins to spend, from every run. */
@@ -30,7 +30,7 @@ export interface RunSettings {
 }
 
 const KEY = "polyglot.run";
-export const TRAIN_TIPS = 4;
+export const STACK_TIPS = 4;
 const DASH_TIPS = 3;
 const FIRST: RunSettings = {
   level: null,
@@ -40,7 +40,7 @@ const FIRST: RunSettings = {
   sound: true,
   best: {},
   taught: false,
-  trainTips: TRAIN_TIPS,
+  stackTips: STACK_TIPS,
   dashTips: DASH_TIPS,
   coins: 0,
   bag: FIRST_BAG,
