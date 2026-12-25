@@ -15,9 +15,9 @@ function storage(value: string | null) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("what the run remembers", () => {
-  it("begins untaught at B1", () => {
+  it("begins untaught, with no level chosen", () => {
     storage(null);
-    expect(loadRun()).toMatchObject({ level: "B1", taught: false, trainTips: TRAIN_TIPS, runs: 0, skipped: [] });
+    expect(loadRun()).toMatchObject({ level: null, taught: false, trainTips: TRAIN_TIPS, runs: 0, skipped: [] });
   });
 
   it("comes back as it was saved", () => {
@@ -38,9 +38,9 @@ describe("what the run remembers", () => {
 
   it("starts afresh from a broken record, an unknown level or no storage at all", () => {
     storage("{oops");
-    expect(loadRun().level).toBe("B1");
+    expect(loadRun().level).toBeNull();
     storage('{"level":"A7"}');
-    expect(loadRun().level).toBe("B1");
+    expect(loadRun().level).toBeNull();
     vi.stubGlobal("localStorage", {
       getItem: () => {
         throw new Error("blocked");

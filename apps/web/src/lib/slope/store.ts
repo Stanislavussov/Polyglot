@@ -4,7 +4,8 @@ import type { KidsKnowledge as Knowledge } from "../kids-memory";
 /** How this learner rides. Kept on this device only. */
 export interface SlopeSettings {
   kind: PairKind;
-  level: PairLevel;
+  /** Null until chosen: then the level the learner set for English decides. */
+  level: PairLevel | null;
   /** Null until chosen: then the system's wish for less motion decides. */
   calm: boolean | null;
   sound: boolean;
@@ -13,7 +14,7 @@ export interface SlopeSettings {
 }
 
 const KEY = "polyglot.slope";
-const FIRST: SlopeSettings = { kind: "phrasal", level: "A2", calm: null, sound: true, known: {} };
+const FIRST: SlopeSettings = { kind: "phrasal", level: null, calm: null, sound: true, known: {} };
 
 export function loadSlope(): SlopeSettings {
   try {

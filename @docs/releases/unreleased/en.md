@@ -292,3 +292,4 @@
 - Videos now show what is trending today in the language you learn: science, talk shows, film, sport and travel, no politics. There are many more channels, including people who film their own life, workshop, truck or kitchen; different ones lead every day, and each has a short line on what it is about.
 - On a friend's page, once you two have a shared dictionary, making another one is under the "⋯" button beside the heading.
 - Came by a friend's link? Now you answer a question or two and see what your friend sent. The rest waits in "First steps" at the top of the start page: set up your languages, create your monster, install the app.
+- “Run by the phrase” and “Word slope” are now for beginners too: levels A1 and A2 with simple phrases. A game opens at the level you set for English, and you can change it at any time.

@@ -32,7 +32,7 @@
           <MonsterFigure class="h-24 shrink-0" :monster="ownMonster" :face="result.won ? 'happy' : 'smile'" />
           <div class="min-w-0 space-y-1">
             <h2 ref="doneTitle" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t(result.won ? "web.run.won" : "web.run.over") }}</h2>
-            <p v-if="saved.best[saved.level]" class="text-base font-semibold">{{ record ? t("web.run.record") : t("web.run.best", { count: saved.best[saved.level] ?? 0 }) }}</p>
+            <p v-if="saved.best[level]" class="text-base font-semibold">{{ record ? t("web.run.record") : t("web.run.best", { count: saved.best[level] ?? 0 }) }}</p>
           </div>
         </div>
         <p class="text-base text-ink-muted">{{ t("web.run.result", { right: result.right, total: result.gates, streak: result.best, coins: result.coins }) }}</p>
@@ -60,12 +60,7 @@
           @update:model-value="pickTopics"
         />
       </div>
-      <div role="group" aria-labelledby="run-level" class="space-y-2">
-        <p id="run-level" class="text-base font-medium">{{ t("web.run.level") }}</p>
-        <div class="flex flex-wrap gap-2">
-          <ToggleChip v-for="level in RUN_LEVELS" :key="level" :pressed="saved.level === level" @click="change({ level })">{{ level }}</ToggleChip>
-        </div>
-      </div>
+      <GameLevel :levels="RUN_LEVELS" :model-value="level" @update:model-value="change({ level: $event })" />
       <div>
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
           <span class="min-w-0 text-base">{{ t("web.feed.calm") }}</span>
@@ -93,6 +88,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from "vue";
+import { gameLevel } from "../lib/game-level";
 import { lang, t } from "../lib/i18n";
 import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
@@ -105,10 +101,10 @@ import { settings } from "../lib/settings-store";
 import type { PlayedPhrase } from "../lib/use-game-phrases";
 import AppChecks from "./AppChecks.vue";
 import BackLink from "./BackLink.vue";
+import GameLevel from "./GameLevel.vue";
 import GamePhrases from "./GamePhrases.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import RunStage from "./RunStage.vue";
-import ToggleChip from "./ToggleChip.vue";
 
 /** Two views of nature follow each city, so this many places on is the next city. */
 const PLACES_PER_RUN = 4;
@@ -118,6 +114,7 @@ const english = computed(() => languages.value.includes("en"));
 const hintLang = computed(() => settings.value?.nativeLang ?? lang.value);
 
 const saved = shallowRef(loadRun());
+const level = computed(() => saved.value.level ?? gameLevel(RUN_LEVELS, settings.value?.levels?.en));
 const calm = computed(() => saved.value.calm ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const checked = (event: Event): boolean => (event.target as HTMLInputElement).checked;
 function change(patch: Partial<RunSettings>): void {
@@ -136,8 +133,20 @@ const TOPIC_EXAMPLES: Readonly<Record<RunTopic, string>> = {
   confusing: "lend, borrow",
   grammar: "if I had time",
 };
+/** Where the usual example is from a later level. */
+const FIRST_EXAMPLES: Partial<Record<RunTopic, string>> = {
+  sentence: "drink water",
+  phrasal: "get up, sit down",
+  collocation: "have lunch",
+  preposition: "at home, in May",
+  idiom: "see you later",
+  confusing: "this, these",
+  grammar: "she likes",
+};
+const exampleOf = (topic: RunTopic): string =>
+  (level.value === "A1" ? FIRST_EXAMPLES[topic] : undefined) ?? TOPIC_EXAMPLES[topic];
 const topicOptions = computed(() =>
-  RUN_TOPICS.map((value) => ({ value, label: t(`web.run.topic.${value}`), example: TOPIC_EXAMPLES[value], exampleLang: "en" })),
+  RUN_TOPICS.map((value) => ({ value, label: t(`web.run.topic.${value}`), example: exampleOf(value), exampleLang: "en" })),
 );
 const topics = computed(() => RUN_TOPICS.filter((topic) => !saved.value.skipped.includes(topic)));
 const pickTopics = (picked: readonly RunTopic[]): void =>
@@ -173,11 +182,11 @@ async function begin(): Promise<void> {
   sound.value?.close();
   // Before the first wait: a phone lets sound out only from inside the tap.
   sound.value = new RunSound(saved.value.voice, saved.value.sound);
-  const { level, taught, trainTips, runs, met } = saved.value;
+  const { taught, trainTips, runs, met } = saved.value;
   try {
     const all = (await loadPart("run-phrases", () => import("@polyglot/core/run-phrases.json")))
       .default as unknown as readonly RunPhrase[];
-    phrases.value = phrasesFor(all, level, topics.value);
+    phrases.value = phrasesFor(all, level.value, topics.value);
   } catch {
     fail();
     return;
@@ -210,9 +219,9 @@ function remember(phraseId: string): void {
 }
 
 async function end(outcome: RunResult): Promise<void> {
-  const { level, best } = saved.value;
-  record.value = outcome.right > (best[level] ?? 0);
-  if (record.value) change({ best: { ...best, [level]: outcome.right } });
+  const { best } = saved.value;
+  record.value = outcome.right > (best[level.value] ?? 0);
+  if (record.value) change({ best: { ...best, [level.value]: outcome.right } });
   result.value = outcome;
   phase.value = "done";
   practiceStep("run", "finished");

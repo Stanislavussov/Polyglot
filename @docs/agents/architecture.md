@@ -212,13 +212,13 @@ Behavioral invariants, not API surface — read source for signatures.
   punctuation are never shown: most descriptions are dictated, and the slip may be the recogniser's (owner, 2026-12-25). A description that says the word itself is refused before any AI call. The allowance is its own
   (`word_explain` setting, zero credits). The server grades a guessed word; a miss is no grade.
 
-- "Run by the phrase" needs the server only to save a phrase: its 299 English phrases (`run-phrases.json`, prepared by a model, with their meaning in every
+- "Run by the phrase" needs the server only to save a phrase: its 491 English phrases (`run-phrases.json`, prepared by a model, with their meaning in every
   site language) and the host's recordings (`public/run/audio`, made by `run:audio`) ship with the site. All but the phrases is in `apps/web/src/lib/phrase-run`:
   `run.ts` holds the rules and is tested by playing whole runs, `engine.ts` draws them. `engine.ts` is imported when a run begins,
   because it brings three.js; the service worker leaves that file out of what every visitor saves. Phrases are not the learner's
   words, so a run grades nothing. Each phrase has one topic (`RUN_TOPICS`), and every topic has at least four phrases for each stretch of each
   level, so a run can be made of one topic alone; a new topic needs that many. A run reports only `started`, `finished` and `saved`.
-- "Word slope" needs the server only for that too: a skier trains English phrasal verbs or collocations. The 99 pairs come in families that
+- "Word slope" needs the server only for that too: a skier trains English phrasal verbs or collocations. The 126 pairs come in families that
   share a word: give, wake, grow with "up" (`slope-pairs.json`, prepared by a model, with their meaning in every site language) with a recorded example (`public/slope/audio`,
   `pnpm --filter @polyglot/web slope:audio`). All but the pairs is in `apps/web/src/lib/slope`: `ride.ts` holds the rules and is tested by
   riding whole slopes, `painter.ts` draws them in a plain 2D canvas, `game.ts` joins the two. When a pair comes back is kept on

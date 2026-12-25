@@ -1,5 +1,5 @@
-export type RunLevel = "B1" | "B2" | "C1";
-export const RUN_LEVELS: readonly RunLevel[] = ["B1", "B2", "C1"];
+export type RunLevel = "A1" | "A2" | "B1" | "B2" | "C1";
+export const RUN_LEVELS: readonly RunLevel[] = ["A1", "A2", "B1", "B2", "C1"];
 
 /** What a phrase practises. The menu before a run lists them in this order. */
 export const RUN_TOPICS = [
