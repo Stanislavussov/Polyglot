@@ -24,6 +24,7 @@ import http from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
 import { fixtures, translateStream, withLazyDetails } from "./fixtures.mjs";
 import { withPhrasalVerb } from "./phrasal-verb.mjs";
 
@@ -79,6 +80,7 @@ export const PAGES = {
   extension: "/extension/?challenge=audit",
   card: "/extension/",
   monster: "/monster/",
+  steps: "/translate/",
   friends: "/friends/",
   invite: "/friends/?invite=w.audit",
   words: "/friends/words/?with=3",
@@ -781,6 +783,42 @@ async function reactionWalk(page, shot) {
   return states;
 }
 
+/** A newcomer: the first steps stand on top, the monster is still the app's. */
+async function asNewcomer(context) {
+  await context.route("**/api/me", async (route) => {
+    const response = await route.fetch();
+    const me = await response.json();
+    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
+  });
+  await context.route("**/api/profile", (route) => route.fulfill({ json: route.request().postDataJSON() }));
+}
+
+/** The monster is made in a sheet over the page; saving closes it and marks the step done. */
+async function stepsWalk(page, shot) {
+  const check = stageChecker(page, (name) => shot(name, false));
+  const step = page.locator("[aria-labelledby=first-steps-title] li").nth(1);
+  const sheet = page.locator("[role=dialog]");
+  await step.locator("button").click();
+  await sheet.locator("form").waitFor();
+  await check("sheet");
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+  if (!(await step.locator("button").evaluate((button) => button === document.activeElement))) throw new Error("focus did not return to the step");
+  await step.locator("button").click();
+  await sheet.locator("fieldset label").nth(2).click();
+  await sheet.locator("#nickname").scrollIntoViewIfNeeded();
+  await check("sheet_name");
+  await sheet.locator(".overflow-y-auto").evaluate((body) => body.scrollTo(0, body.scrollHeight));
+  await check("sheet_end");
+  await sheet.locator("button[type=submit]").click();
+  await sheet.waitFor({ state: "detached" });
+  if (!page.url().endsWith("/translate/")) throw new Error("making the monster left the page");
+  if ((await step.count()) !== 1 || (await step.locator("button").count())) throw new Error("the monster's step is not marked done");
+  if (await page.evaluate(() => document.activeElement === document.body)) throw new Error("focus was lost after the monster was saved");
+  await check("done");
+  return check.stages;
+}
+
 /** The friend's words need the learner's own monster, which the canned learner has not made. */
 async function withOwnMonster(context) {
   await context.route("**/api/me", async (route) => {
@@ -1158,6 +1196,7 @@ async function audit() {
       if (name === "kids") await context.addInitScript(instantSpeech);
       if (name === "share") await context.addInitScript(withShareSheet);
       if (name === "locked") await lockPaidFeatures(context);
+      if (name === "steps") await asNewcomer(context);
       if (name === "words") await withOwnMonster(context);
       const page = await context.newPage();
       // Everything is served from this machine: what takes longer is not coming.
@@ -1216,6 +1255,7 @@ async function audit() {
           articles: articleWalk,
           pick: pickWalk,
           path: pathWalk,
+          steps: stepsWalk,
           settings: levelsWalk,
           welcome: welcomeWalk,
         };

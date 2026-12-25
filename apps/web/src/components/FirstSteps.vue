@@ -2,7 +2,7 @@
   <!-- What a newcomer may still do, in any order. Nothing here is required, so it can be put away for good. -->
   <section class="card" aria-labelledby="first-steps-title">
     <div class="flex items-center justify-between gap-3">
-      <h2 id="first-steps-title" class="min-w-0 text-xl font-bold">{{ t("web.firstSteps.title") }}</h2>
+      <h2 id="first-steps-title" tabindex="-1" class="outline-none min-w-0 text-xl font-bold">{{ t("web.firstSteps.title") }}</h2>
       <button type="button" class="state-layer -my-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-ink-muted" :aria-label="t('web.push.noticeClose')" @click="emit('hide')">
         <X class="size-5" aria-hidden="true" />
       </button>
