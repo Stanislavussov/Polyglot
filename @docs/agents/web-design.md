@@ -448,6 +448,9 @@ The button at the foot (`UserMenu`) shows the name, the plan and three dots, wit
 screen readers still hear it), and keeps only the rare things: the extension, installing the app,
 a promo code, feedback, signing out. Nothing but the plan's name stands in both.
 
+The plan's name is never guessed: while `/api/me` is unknown both places leave it out, as "Free" there told a paying learner
+their plan was gone (2026-12-25). How it stays true to the plan page: `architecture.md` → Paid features.
+
 News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
 `architecture.md` → Friends.

@@ -7,6 +7,7 @@ const learner = (news: Partial<Me> = {}): Me => ({
   id: 1,
   username: "Ann",
   plan: "free",
+  planLabel: "Free",
   onboarded: true,
   interfaceLang: "en",
   profile: null,

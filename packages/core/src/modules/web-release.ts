@@ -7,3 +7,6 @@ export const WEB_RELEASE = 1;
 
 /** The site's API sends its release in every answer. */
 export const WEB_RELEASE_HEADER = "x-web-release";
+
+/** The learner's plan at the time of the answer (URI-encoded), so an open page notices that it changed elsewhere. */
+export const LEARNER_PLAN_HEADER = "x-learner-plan";

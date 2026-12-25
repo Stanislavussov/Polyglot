@@ -7,6 +7,7 @@ import type {
 import { browserZone } from "./browser-zone";
 import { outdatedBy } from "./required-update";
 import { loginUrl } from "./return-path";
+import { noteServerPlan } from "./server-plan";
 import type {
   AskFriendOutcome,
   CardDetailsPart,
@@ -111,6 +112,7 @@ export async function request<T>(
     ...options,
   });
 
+  noteServerPlan(response);
   // Whatever it refused, the cause is this old page: neither a sign-in nor another try would help.
   if (outdatedBy(response) && !response.ok) throw new ApiError(426, { code: "update_required" });
 
@@ -156,6 +158,7 @@ async function translateProgressive(
     // To have whole cards again, drop `lazyDetails` here and in use-word-explore.ts.
     body: JSON.stringify({ text, ...answer, lazyDetails: true }),
   });
+  noteServerPlan(response);
   if (response.status === 401 && window.location.pathname !== LOGIN_PATH) {
     window.location.replace(loginUrl(window.location.pathname, window.location.search));
   }

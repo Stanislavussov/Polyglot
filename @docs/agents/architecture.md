@@ -134,6 +134,9 @@ Behavioral invariants, not API surface — read source for signatures.
   Code that writes `feature_groups` reads the stored row, not `getFeatureGroups`, or it would save the closed ones.
 - `paid-features.ts` holds the ids a plan sells. The browser reads it through `@polyglot/core/paid-features`, and
   `paid-features-browser-safe` keeps it free of imports. The web's buttons are in `web-design.md`, "Paid features".
+- **An open page follows a plan that changed elsewhere** (the bot, another tab, a late bank, an admin, the end of a
+  period). Every web answer to a signed-in learner carries `LEARNER_PLAN_HEADER`; `me-store` asks `/api/me` again when it
+  differs from the plan it holds, and the plan page reloads when `me.plan` changes. Never keep a second copy of the plan.
 - Every daily limit is counted in the learner's calendar day (`learnerDay`, their timezone from the settings) and comes
   back whole at their midnight. Never count a sliding 24 hours: there is no moment to tell the learner. Someone who
   begins on the website gets the device's timezone; the others are on UTC until they choose one.

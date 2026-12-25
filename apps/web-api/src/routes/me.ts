@@ -37,12 +37,13 @@ async function firstSteps(services: WebServices, user: User, access: Record<Acce
 }
 
 export async function toMe(services: WebServices, user: User, { adminPanelUrl }: PanelConfig) {
-  const [settings, motivation, counts, showsProgress, access] = await Promise.all([
+  const [settings, motivation, counts, showsProgress, access, plan] = await Promise.all([
     services.userRepository.getSettings(user.id),
     services.settings.getMotivationConfig(),
     friendCounts(services, user.id),
     services.learnerProfileRepository.showsProgress(user.id),
     paidAccess(services, user),
+    services.settings.getPlanLimit(user.subscriptionPlan),
   ]);
   const interfaceLang = settings?.interfaceLang ?? "en";
   // Not before onboarding: the language chosen there is the language of the name.
@@ -59,6 +60,8 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     id: user.id,
     username: user.username,
     plan: user.subscriptionPlan,
+    /** As the plan page calls it: the name is the admin panel's to change. */
+    planLabel: plan?.label ?? user.subscriptionPlan,
     onboarded: user.onboarded,
     interfaceLang,
     /** The short list for a newcomer; null when it has no reason to be there. */
