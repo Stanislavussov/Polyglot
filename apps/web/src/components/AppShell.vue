@@ -158,6 +158,7 @@ import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { followFriendNews, friendNews } from "../lib/friend-news";
+import { resumeSaves } from "../lib/background-saves";
 import { loadMe, me } from "../lib/me-store";
 import { markRewardsSeen, rewardNames } from "../lib/rewards";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
@@ -422,6 +423,7 @@ onMounted(async () => {
   // A learner who never finished the bot's onboarding gets the same first steps here.
   if (props.page !== "welcome") {
     const learner = await loadMe();
+    if (learner) resumeSaves(learner.id);
     if (learner && !learner.onboarded) {
       window.location.replace(welcomeUrl(window.location.pathname, window.location.search));
       return;

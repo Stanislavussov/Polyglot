@@ -125,6 +125,9 @@ Behavioral invariants, not API surface — read source for signatures.
   out. The bot asks it on every tap, the web sends its answers as `access` in `/api/me`.
 - `paid-features.ts` holds the ids a plan sells. The browser reads it through `@polyglot/core/paid-features`, and
   `paid-features-browser-safe` keeps it free of imports. The web's buttons are in `web-design.md`, "Paid features".
+- Every daily limit is counted in the learner's calendar day (`learnerDay`, their timezone from the settings) and comes
+  back whole at their midnight. Never count a sliding 24 hours: there is no moment to tell the learner. Someone who
+  begins on the website gets the device's timezone; the others are on UTC until they choose one.
 
 ### Payments — `packages/core/src/modules/subscriptions`, `packages/adapters/payments`
 

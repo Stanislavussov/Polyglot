@@ -2,7 +2,6 @@ import type { FeatureGrant, PromoRepository } from "../../ports/promo.repository
 import type { QuickLookupConfig } from "../../ports/settings.port.js";
 import { FEATURE_KEYS } from "../entitlements/entitlements.js";
 import { dailyAllowance, type QuotaPorts, type QuotaSubject } from "../entitlements/quota.js";
-import { getDailyWindowReset, getDailyWindowStart } from "../rate-limit/rate-limit.service.js";
 import { EXTENSION_GRANT_DAILY, QUICK_LOOKUP_DAILY_CEILING } from "./quick-lookup-config.js";
 
 /** How many AI answers this learner may get per day. A plan missing from the table gets 0, as for talk minutes. */
@@ -28,12 +27,13 @@ export async function spentAllowance(
   translationRequests: Pick<QuotaPorts["translationRequests"], "countRequestsInWindow">,
   user: QuotaSubject,
   config: Pick<QuickLookupConfig, "dailyByPlan">,
+  day: { start: Date; end: Date },
   opened?: Pick<PromoRepository, "listOpenGrants">,
 ): Promise<{ status: "limit"; limit: number; resetAt: Date } | null> {
   const inPlan = quickLookupLimit(user, config);
-  const used = await translationRequests.countRequestsInWindow(user.id, "[quickLookup]", getDailyWindowStart());
+  const used = await translationRequests.countRequestsInWindow(user.id, "[quickLookup]", day.start);
   if (used < inPlan) return null;
   const grants = opened && inPlan < QUICK_LOOKUP_DAILY_CEILING ? await opened.listOpenGrants(user.id, new Date()) : [];
   const limit = Math.max(inPlan, openedLimit(grants));
-  return used < limit ? null : { status: "limit", limit, resetAt: getDailyWindowReset() };
+  return used < limit ? null : { status: "limit", limit, resetAt: day.end };
 }

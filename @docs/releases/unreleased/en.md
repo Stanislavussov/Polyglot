@@ -286,3 +286,6 @@
 - “Explain it to the monster” now and then adds a ready-made new word and an old one you have described before, so you can check whether you explain it better now.
 - “Explain it to the monster” no longer shows mistakes: dictation often made them. The monster now suggests words instead: a better one for what you said, and a few that help you describe the word next time. Each one can be saved to your dictionary right there.
 - Dictation on the website and in the bot no longer puts a full stop in the middle of a sentence when you pause to think.
+- Daily limits now come back in full at midnight in your timezone, and the limit message names the right time.
+- Words from a photo are saved at once: no more waiting.
+- You can now take a whole phrase from a photo, not only a word: tap a word and drag the edge of the selection.

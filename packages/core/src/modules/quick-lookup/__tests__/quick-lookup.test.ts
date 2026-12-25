@@ -323,6 +323,7 @@ describe("spentAllowance for a person the extension was opened for", () => {
     limits: count === undefined ? null : { extension: { count, window: "day" as const } },
   });
   const other = { features: ["etymology"], limits: null };
+  const today = { start: new Date(0), end: new Date(1) };
   // Free gives 30 a day in the default config, Plus 150.
   it.each([
     ["free", 30, [gift(100)], null],
@@ -338,14 +339,20 @@ describe("spentAllowance for a person the extension was opened for", () => {
   ] as const)("%s, %i used, %j → stops at %s", async (subscriptionPlan, used, grants, stopsAt) => {
     const counted = { countRequestsInWindow: vi.fn().mockResolvedValue(used) };
     const opened = { listOpenGrants: vi.fn().mockResolvedValue(grants) };
-    const spent = await spentAllowance(counted, { ...user, subscriptionPlan }, DEFAULT_QUICK_LOOKUP_CONFIG, opened);
+    const spent = await spentAllowance(
+      counted,
+      { ...user, subscriptionPlan },
+      DEFAULT_QUICK_LOOKUP_CONFIG,
+      today,
+      opened,
+    );
     expect(spent?.limit ?? null).toBe(stopsAt);
   });
 
   it("is not asked about while the plan's own number lasts", async () => {
     const counted = { countRequestsInWindow: vi.fn().mockResolvedValue(3) };
     const opened = { listOpenGrants: vi.fn() };
-    expect(await spentAllowance(counted, user, DEFAULT_QUICK_LOOKUP_CONFIG, opened)).toBeNull();
+    expect(await spentAllowance(counted, user, DEFAULT_QUICK_LOOKUP_CONFIG, today, opened)).toBeNull();
     expect(opened.listOpenGrants).not.toHaveBeenCalled();
   });
 });

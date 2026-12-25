@@ -36,10 +36,10 @@ function editDistance(a: string, b: string): number {
 const slack = (length: number) => (length >= 9 ? 2 : length >= 5 ? 1 : 0);
 
 /** The printed word a picked one stands for: the first exact match on the page, else the nearest close one. */
-export function findPrinted(picked: string, printed: readonly PrintedWord[]): PrintedWord | null {
+export function findPrinted<T extends PrintedWord>(picked: string, printed: readonly T[]): T | null {
   const wanted = plainWord(picked);
   if (!wanted) return null;
-  let best: PrintedWord | null = null;
+  let best: T | null = null;
   let bestDistance = slack(wanted.length) + 1;
   for (const candidate of printed) {
     const text = plainWord(candidate.text);
@@ -60,13 +60,13 @@ interface Size {
 }
 
 /** The printed word under a finger, or the nearest one within `reach` pixels: small print is thinner than a fingertip. */
-export function wordAt(
+export function wordAt<T extends PrintedWord>(
   point: { x: number; y: number },
-  printed: readonly PrintedWord[],
+  printed: readonly T[],
   stage: Size,
   reach: number,
-): PrintedWord | null {
-  let best: PrintedWord | null = null;
+): T | null {
+  let best: T | null = null;
   let bestDistance = reach;
   for (const word of printed) {
     const left = word.box.x * stage.width;
@@ -86,6 +86,8 @@ export function wordAt(
 export interface Label {
   box: Box;
   size: Size;
+  /** The place below the word is taken by something else. */
+  onlyAbove?: boolean;
 }
 
 const GAP = 2;
@@ -103,11 +105,12 @@ export function placeLabels(labels: readonly Label[], stage: Size): ({ x: number
     height: box.height * stage.height,
   }));
   const taken: Box[] = [];
-  return labels.map(({ size }, index) => {
+  return labels.map(({ size, onlyAbove }, index) => {
     const word = words[index]!;
     const centred = word.x + word.width / 2 - size.width / 2;
     const x = Math.max(0, Math.min(centred, stage.width - size.width));
-    for (const y of [word.y - size.height - GAP, word.y + word.height + GAP]) {
+    const above = word.y - size.height - GAP;
+    for (const y of onlyAbove ? [above] : [above, word.y + word.height + GAP]) {
       const spot = { x, y, ...size };
       if (y < 0 || y + size.height > stage.height) continue;
       if (taken.some((other) => overlap(spot, other))) continue;

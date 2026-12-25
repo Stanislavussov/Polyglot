@@ -10,7 +10,7 @@
  * @business Every tier can check its sentences; the plan's daily limit is the gate.
  */
 import { botSessionRepository, translationRequestRepository, userRepository } from "@polyglot/adapter-db";
-import { type AIPort, getDailyWindowStart, getLangDisplay, grammarCheckResultSchema, t } from "@polyglot/core";
+import { type AIPort, getLangDisplay, grammarCheckResultSchema, learnerDay, t } from "@polyglot/core";
 import type { InlineKeyboardMarkup } from "grammy/types";
 import { describe, expect, it, vi } from "vitest";
 import { GRAMMAR_EXIT_CALLBACK } from "../../scenes/helpers/grammar-check.helper.js";
@@ -79,7 +79,7 @@ async function readSession(chatId: number): Promise<SessionData> {
 }
 
 async function checksToday(userId: number): Promise<number> {
-  return translationRequestRepository.countRequestsInWindow(userId, "[grammarCheck]", getDailyWindowStart());
+  return translationRequestRepository.countRequestsInWindow(userId, "[grammarCheck]", learnerDay(null).start);
 }
 
 describe("grammar check mode (integration)", () => {
@@ -192,7 +192,11 @@ describe("grammar check mode (integration)", () => {
     // The AI call is still billed to the credit meter, under its own ledger tag.
     expect(await checksToday(userId)).toBe(0);
     expect(
-      await translationRequestRepository.countRequestsInWindow(userId, "[grammarCheckOutOfSet]", getDailyWindowStart()),
+      await translationRequestRepository.countRequestsInWindow(
+        userId,
+        "[grammarCheckOutOfSet]",
+        learnerDay(null).start,
+      ),
     ).toBe(1);
   });
 

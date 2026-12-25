@@ -9,13 +9,16 @@ const DONE_SHOWN_MS = 2000;
 const FAILURE_SHOWN_MS = 6000;
 
 function show(message: string, failed: boolean): void {
-  toastMessage.value = message;
+  // A failure may be the only trace of what was lost: nothing takes its place before its time is up.
+  const unread = toastFailed.value ? toastMessage.value : null;
+  if (unread && !failed) return;
+  toastMessage.value = unread && unread !== message ? `${unread}\n${message}` : message;
   toastFailed.value = failed;
   clearTimeout(timer);
   timer = setTimeout(() => (toastMessage.value = null), failed ? FAILURE_SHOWN_MS : DONE_SHOWN_MS);
 }
 
-/** A short confirmation at the top of the screen; a newer one replaces the shown one. */
+/** A short confirmation at the top of the screen; a newer one replaces the shown one, but never a failure. */
 export const toast = (message: string): void => show(message, false);
 
 /** Something shown as done turned out not to be. */

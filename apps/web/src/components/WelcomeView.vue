@@ -109,6 +109,7 @@ import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import { returnPath } from "../lib/return-path";
+import { browserZone } from "../lib/browser-zone";
 import { saveSettings, settings } from "../lib/settings-store";
 import type { TranslateResult } from "../lib/types";
 import { demoWords, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
@@ -161,7 +162,7 @@ async function run(action: () => Promise<void>): Promise<void> {
 function chooseNative(code: string): void {
   // The bot derives the interface language from the native one; the web does the same.
   void run(async () => {
-    await saveSettings({ nativeLang: code, interfaceLang: interfaceFor(code) });
+    await saveSettings({ nativeLang: code, interfaceLang: interfaceFor(code), timezone: browserZone() ?? undefined });
     learning.value = (settings.value?.learningLangs ?? []).filter((l) => l !== code);
     await api.onboardingStep("languages");
     step.value = "languages";

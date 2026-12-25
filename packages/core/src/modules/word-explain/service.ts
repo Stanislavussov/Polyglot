@@ -5,8 +5,8 @@ import type { WordExplainConfig } from "../../ports/settings.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
+import { learnerDay } from "../entitlements/learner-day.js";
 import { dailyAllowance, type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
-import { getDailyWindowReset, getDailyWindowStart } from "../rate-limit/rate-limit.service.js";
 import { findStarterWord } from "../starter-words/starter-words.js";
 import { withoutNotes } from "../word-feed/options.js";
 import { WORD_EXPLAIN_DAILY_CEILING } from "./config.js";
@@ -78,10 +78,11 @@ export async function explainWord(request: ExplainRequest, deps: WordExplainDeps
   if (said) return { status: "named", said };
 
   const config = await deps.settings.getWordExplainConfig();
-  const used = await deps.translationRequests.countRequestsInWindow(user.id, "[wordExplain]", getDailyWindowStart());
+  const day = learnerDay(settings);
+  const used = await deps.translationRequests.countRequestsInWindow(user.id, "[wordExplain]", day.start);
   if (used >= wordExplainLimit(user, config)) {
     log("limit.reached", { userId: user.id, reason: "word_explain", channel: "web" });
-    return { status: "limit", resetAt: getDailyWindowReset() };
+    return { status: "limit", resetAt: day.end };
   }
 
   const levels = await deps.users.getLanguageLevels(user.id);

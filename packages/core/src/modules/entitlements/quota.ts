@@ -1,17 +1,16 @@
 import type { PlanLimitConfig, SettingsPort } from "../../ports/settings.port.js";
 import type { SubscriptionRepository } from "../../ports/subscription.repository.js";
 import type { TranslationRequestRepository } from "../../ports/translation-request.repository.js";
-import type { AudienceGroup, SubscriptionPlan } from "../../ports/user.repository.js";
+import type { AudienceGroup, SubscriptionPlan, UserRepository } from "../../ports/user.repository.js";
 import { evaluateDailyCeiling } from "../rate-limit/daily-ceiling.js";
 import {
   evaluatePlanRateLimit,
-  getDailyWindowReset,
-  getDailyWindowStart,
   getMonthlyWindowReset,
   getMonthlyWindowStart,
 } from "../rate-limit/rate-limit.service.js";
 import { resolveMeteredWindowStart } from "../subscriptions/trial.js";
 import { isUnlimitedRole, resolveEntitlements } from "./entitlements.js";
+import { learnerDay } from "./learner-day.js";
 
 /**
  * Credit weight per paid AI call type (Fable T16). Every paid AI call goes
@@ -52,6 +51,8 @@ export interface QuotaPorts {
     TranslationRequestRepository,
     "getUserCreditsInWindow" | "logTranslationRequest" | "countRequestsInWindow"
   >;
+  /** Whose midnight ends the day. */
+  users: Pick<UserRepository, "getSettings">;
   subscriptions?: Pick<SubscriptionRepository, "findUnbilledEnd">;
 }
 
@@ -59,6 +60,7 @@ export interface QuotaPorts {
 export interface QuotaServices {
   settings: SettingsPort;
   translationRequestRepository: QuotaPorts["translationRequests"];
+  userRepository: QuotaPorts["users"];
   subscriptionRepository?: QuotaPorts["subscriptions"];
 }
 
@@ -66,6 +68,7 @@ export function buildQuotaPorts(services: QuotaServices): QuotaPorts {
   return {
     settings: services.settings,
     translationRequests: services.translationRequestRepository,
+    users: services.userRepository,
     ...(services.subscriptionRepository ? { subscriptions: services.subscriptionRepository } : {}),
   };
 }
@@ -121,17 +124,21 @@ function ceilingDecision(
   usedCredits: number,
   requestedCredits: number,
   planCeiling: number | null | undefined,
+  resetAt: Date,
 ): QuotaDecision {
   const status = evaluateDailyCeiling(usedCredits, requestedCredits, planCeiling);
   if (status.allowed) return { ok: true, creditCost: requestedCredits };
   return {
     ok: false,
     reason: "daily_ceiling",
-    resetAt: getDailyWindowReset(),
+    resetAt,
     ceiling: status.ceiling,
     usedCredits: status.usedCredits,
   };
 }
+
+const today = async (ports: Pick<QuotaPorts, "users">, user: Pick<QuotaSubject, "id">) =>
+  learnerDay(await ports.users.getSettings(user.id));
 
 /**
  * The daily credit meter for every paid AI call except translate. An internal
@@ -145,7 +152,8 @@ export async function checkAiQuota(
 ): Promise<QuotaDecision> {
   const weight = AI_CALL_WEIGHTS[callType];
   const internal = isUnlimitedRole(user.audienceGroup);
-  const usedCredits = await ports.translationRequests.getUserCreditsInWindow(user.id, getDailyWindowStart());
+  const day = await today(ports, user);
+  const usedCredits = await ports.translationRequests.getUserCreditsInWindow(user.id, day.start);
   const planLimit = internal ? null : await resolvePlanLimit(ports.settings, user.subscriptionPlan);
   const requestedCredits = planLimit ? planLimit.creditCost * weight : weight;
 
@@ -154,14 +162,14 @@ export async function checkAiQuota(
       { plan: planLimit.name, label: planLimit.label, creditsPerDay: planLimit.translationLimit },
       usedCredits,
       requestedCredits,
-      getDailyWindowReset(),
+      day.end,
     );
     if (!status.allowed) return { ok: false, reason: "plan", resetAt: status.resetsAt };
   }
 
   // Ordered last on purpose: a metered plan that ran out meets its own limit
   // (and the upgrade offer) first; this is the ops guard.
-  return ceilingDecision(usedCredits, requestedCredits, planLimit?.dailyCreditCeiling);
+  return ceilingDecision(usedCredits, requestedCredits, planLimit?.dailyCreditCeiling, day.end);
 }
 
 /**
@@ -198,11 +206,12 @@ export async function checkDailyCeiling(
   user: QuotaSubject,
   requestedCredits: number,
 ): Promise<QuotaDecision> {
-  const usedCredits = await ports.translationRequests.getUserCreditsInWindow(user.id, getDailyWindowStart());
+  const day = await today(ports, user);
+  const usedCredits = await ports.translationRequests.getUserCreditsInWindow(user.id, day.start);
   const planConfig = isUnlimitedRole(user.audienceGroup)
     ? null
     : await resolvePlanLimit(ports.settings, user.subscriptionPlan);
-  return ceilingDecision(usedCredits, requestedCredits, planConfig?.dailyCreditCeiling);
+  return ceilingDecision(usedCredits, requestedCredits, planConfig?.dailyCreditCeiling, day.end);
 }
 
 function smallestMentorAllowance(plans: readonly PlanLimitConfig[]): number {
@@ -213,7 +222,7 @@ function smallestMentorAllowance(plans: readonly PlanLimitConfig[]): number {
 }
 
 /**
- * Per-plan cap on mentor turns per UTC day, on top of the credit meter: the mentor
+ * Per-plan cap on mentor turns per day, on top of the credit meter: the mentor
  * model is priced above the translate default, so the unmetered Plus plan still
  * needs a ceiling on the expensive calls while Pro sells them unlimited. Turns are
  * counted from the ledger's "[mentor]" rows, so a refused or failed turn (never
@@ -231,12 +240,13 @@ export async function checkMentorDailyQuota(
   // gets here had it opened personally: they get the allowance of the plans that do include it.
   const limit = own === 0 ? smallestMentorAllowance(await ports.settings.getPlanLimits()) : own;
   if (limit === null) return { ok: true };
-  const used = await ports.translationRequests.countRequestsInWindow(user.id, "[mentor]", getDailyWindowStart());
+  const { start } = await today(ports, user);
+  const used = await ports.translationRequests.countRequestsInWindow(user.id, "[mentor]", start);
   return used < limit ? { ok: true } : { ok: false, limit };
 }
 
 /**
- * Per-plan cap on grammar checks per UTC day — the only gate the check has: every
+ * Per-plan cap on grammar checks per day — the only gate the check has: every
  * tier includes it, so the limit stands in for a feature key and `0` is how a plan
  * goes without (`limit: 0` in the refusal). Counted from the ledger's
  * "[grammarCheck]" rows, so a failed check (never recorded) does not burn the allowance.
@@ -252,7 +262,8 @@ export async function checkGrammarCheckDailyQuota(
   // backfills before the bot starts; should one slip through, refusing is the cheap
   // mistake — reading it as a number would never refuse anyone.
   if (limit <= 0) return { ok: false, limit: 0 };
-  const used = await ports.translationRequests.countRequestsInWindow(user.id, "[grammarCheck]", getDailyWindowStart());
+  const { start } = await today(ports, user);
+  const used = await ports.translationRequests.countRequestsInWindow(user.id, "[grammarCheck]", start);
   return used < limit ? { ok: true } : { ok: false, limit };
 }
 

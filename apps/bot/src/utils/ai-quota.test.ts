@@ -19,6 +19,7 @@ function createCtx(usedCredits: number, options: CtxOptions = {}) {
     services: {
       productEventRepository: { record: vi.fn().mockResolvedValue(undefined) },
       translationRequestRepository: { getUserCreditsInWindow, logTranslationRequest },
+      userRepository: { getSettings: vi.fn().mockResolvedValue(null) },
       settings: {
         getPlanLimit: vi.fn().mockResolvedValue({
           name: "free",

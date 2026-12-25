@@ -124,6 +124,10 @@ translation number). Each gets its own row, first with what that pool allows now
 and **100** translations a month so that saving words does not stop at 30. This replaces the grant without a number
 that is on this branch now.
 
+**A day is the learner's calendar day** (owner, 2026-12-25): every daily number comes back whole at their midnight
+(`learnerDay`). It used to be a sliding 24 hours, and the screen always promised "in 24 hours". Two days' worth around
+midnight is accepted.
+
 ## Order of work
 
 Each step can go live alone.

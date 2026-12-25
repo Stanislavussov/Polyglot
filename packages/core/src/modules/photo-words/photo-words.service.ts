@@ -3,9 +3,9 @@ import type { AIImage, AIPort } from "../../ports/ai.port.js";
 import type { PhotoWordsConfig } from "../../ports/settings.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
+import { learnerDay } from "../entitlements/learner-day.js";
 import { dailyAllowance, type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
 import { isSupportedLanguage } from "../i18n/language-registry.js";
-import { getDailyWindowReset, getDailyWindowStart } from "../rate-limit/rate-limit.service.js";
 import { askPhotoWords, type PhotoWord } from "./photo-words.prompt.js";
 import { PHOTO_WORDS_DAILY_CEILING } from "./photo-words-config.js";
 
@@ -49,10 +49,11 @@ export async function runPhotoWords(
   if (learningLangs.length === 0) return { status: "no_languages" };
 
   const config = await deps.settings.getPhotoWordsConfig();
-  const used = await deps.translationRequests.countRequestsInWindow(user.id, "[photoWords]", getDailyWindowStart());
+  const day = learnerDay(settings);
+  const used = await deps.translationRequests.countRequestsInWindow(user.id, "[photoWords]", day.start);
   if (used >= photoWordsLimit(user, config)) {
     log("limit.reached", { userId: user.id, reason: "photo_words", channel: "web" });
-    return { status: "limit", resetAt: getDailyWindowReset() };
+    return { status: "limit", resetAt: day.end };
   }
 
   const model = config.modelId || (await resolveDefaultAIModel(deps.settings, user.subscriptionPlan));

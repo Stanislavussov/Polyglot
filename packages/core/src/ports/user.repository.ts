@@ -35,6 +35,9 @@ export interface UserLanguageSettings {
   nativeLang: string;
   learningLangs: string[];
   timezone: string;
+  /** The limit day that was running when the timezone last changed (`moveToTimezone`); absent in most rows. */
+  limitDayStart?: Date | null;
+  limitDayEnd?: Date | null;
   activeMode: string;
   lastSourceLang: string | null;
   notificationEnabled: boolean;

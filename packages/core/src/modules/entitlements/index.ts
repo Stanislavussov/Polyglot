@@ -11,6 +11,7 @@ export type { FeatureAccessDeps } from "./feature-access.js";
 export { createFeatureAccess } from "./feature-access.js";
 export { type FeatureGroups, groupOf, isRoleGroup, planReaches } from "./feature-groups.js";
 export { resolveFeatureStates } from "./feature-state.js";
+export { learnerDay, moveToTimezone } from "./learner-day.js";
 export type { AccessId, FeatureState, GroupedFeatureId, PaidFeatureId } from "./paid-features.js";
 export {
   ADMIN_GROUP,

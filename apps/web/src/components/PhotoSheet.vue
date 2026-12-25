@@ -65,7 +65,7 @@
           </div>
         </div>
       </PhotoTranslation>
-      <PhotoWords v-if="opened.has('words')" v-show="mode === 'words'" ref="wordsPanel" :key="`words ${photo.url}`" :photo="photo" />
+      <PhotoWords v-if="opened.has('words')" v-show="mode === 'words'" ref="wordsPanel" :key="`words ${photo.url}`" :photo="photo" @locked="onWordsLocked" />
     </template>
 
     <template #footer>
@@ -84,6 +84,7 @@ import { Camera, ChevronDown, Languages, ScanSearch, WholeWord } from "lucide-vu
 import { DialogTitle } from "reka-ui";
 import { computed, nextTick, ref, shallowRef, useTemplateRef } from "vue";
 import { t } from "../lib/i18n";
+import { refreshMe } from "../lib/me-store";
 import { featureAccess, needsPlan, showPlansFor, usePaidFeature } from "../lib/paid-features";
 import { type PreparedPhoto, preparePhoto } from "../lib/photo-prepare";
 import { languageName } from "../lib/settings-store";
@@ -125,6 +126,13 @@ const { result, busy, errorKey, limit, language, question, translate, confirm, r
   else close();
   showPlansFor(id);
 });
+
+/** The plan ended while the page stood open. */
+function onWordsLocked(): void {
+  close();
+  void refreshMe();
+  showPlansFor("photo");
+}
 
 const wordsAccess = computed(() => featureAccess("photo"));
 const wordsLocked = computed(() => needsPlan("photo"));

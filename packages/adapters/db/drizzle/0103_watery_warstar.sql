@@ -1,0 +1,2 @@
+ALTER TABLE "user_language_settings" ADD COLUMN "limit_day_start" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "user_language_settings" ADD COLUMN "limit_day_end" timestamp with time zone;

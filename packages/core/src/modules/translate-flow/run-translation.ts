@@ -289,6 +289,8 @@ export async function runTranslation(
     {
       settings: deps.settings,
       translationRequests: deps.translationRequests,
+      // Already read above: the word must not wait for the same row twice.
+      users: { getSettings: async () => settings },
       ...(deps.subscriptions ? { subscriptions: deps.subscriptions } : {}),
     },
     user,

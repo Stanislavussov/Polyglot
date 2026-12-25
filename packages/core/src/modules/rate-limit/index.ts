@@ -3,8 +3,6 @@ export { DEFAULT_DAILY_CREDIT_CEILING, evaluateDailyCeiling, resolveDailyCeiling
 export type { PlanLimit, RateLimitStatus } from "./rate-limit.service.js";
 export {
   evaluatePlanRateLimit,
-  getDailyWindowReset,
-  getDailyWindowStart,
   getMonthlyWindowReset,
   getMonthlyWindowStart,
 } from "./rate-limit.service.js";

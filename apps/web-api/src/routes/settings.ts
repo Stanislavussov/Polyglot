@@ -10,6 +10,7 @@ import {
   logEvent,
   MAX_LEARNING_LANGS,
   MAX_NOTIFICATION_TIMES,
+  moveToTimezone,
   NOTIFICATION_BATCH_SIZES,
   NOTIFICATION_TYPES,
   type NotificationChannel,
@@ -27,6 +28,8 @@ const settingsPatchSchema = z
     learningLangs: z.array(z.string()).min(1).max(MAX_LEARNING_LANGS).optional(),
     /** Learning language → the level to reach. */
     levels: z.record(z.string(), z.enum(CEFR_LEVELS)).optional(),
+    /** The device's timezone. Only a new learner's is taken: a chosen one belongs to the reminders' settings. */
+    timezone: z.string().min(1).max(64).optional(),
   })
   .strict();
 
@@ -104,7 +107,7 @@ export function settingsRoutes(app: FastifyInstance, services: WebServices, vapi
     if (!parsed.success) return reply.status(400).send({ code: "invalid_settings" });
     const userId = request.learner.id;
     const current = await services.userRepository.getSettings(userId);
-    const { levels = {}, ...languages } = parsed.data;
+    const { levels = {}, timezone, ...languages } = parsed.data;
     const validation = validateLanguageSettings(languages, {
       currentNativeLang: current?.nativeLang,
       isKnownLang: (code) => services.languageCache.getLang(code)?.isSupported === true,
@@ -128,6 +131,7 @@ export function settingsRoutes(app: FastifyInstance, services: WebServices, vapi
         interfaceLang: patch.interfaceLang ?? "en",
         nativeLang: patch.nativeLang ?? "en",
         learningLangs: patch.learningLangs ?? [],
+        ...(timezone && isValidTimezone(timezone) ? { timezone } : {}),
       });
       return readSettings(services, userId, vapidPublicKey);
     }
@@ -193,7 +197,7 @@ export function settingsRoutes(app: FastifyInstance, services: WebServices, vapi
         interfaceLang: current?.interfaceLang ?? "en",
         nativeLang: current?.nativeLang ?? "en",
         learningLangs: current?.learningLangs ?? [],
-        timezone: patch.timezone,
+        ...moveToTimezone(current, patch.timezone),
         activeMode: current?.activeMode ?? "translate",
       });
     }

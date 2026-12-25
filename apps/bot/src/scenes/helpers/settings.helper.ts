@@ -11,6 +11,7 @@ import {
   isNotificationBatchSize,
   isSupported,
   logEvent,
+  moveToTimezone,
   NOTIFICATION_BATCH_SIZES,
   NOTIFICATION_TYPES,
   type NotificationType,
@@ -563,7 +564,7 @@ export async function handleSetNotifTzSelectCallback(ctx: BotContext): Promise<v
     interfaceLang: settings?.interfaceLang ?? "en",
     nativeLang: settings?.nativeLang ?? "en",
     learningLangs: settings?.learningLangs ?? [],
-    timezone,
+    ...moveToTimezone(settings, timezone),
     activeMode: settings?.activeMode ?? "translate",
   });
   logEvent("settings.timezone_changed", { from: settings?.timezone ?? null, to: timezone });

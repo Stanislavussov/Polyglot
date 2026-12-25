@@ -23,7 +23,7 @@
  */
 
 /**
- * Credits per UTC day when a plan names no ceiling of its own.
+ * Credits per day when a plan names no ceiling of its own.
  *
  * Set from the cost side rather than the usage side, because the two are not
  * symmetric here. A very heavy legitimate day comes to roughly 80 credits by the
