@@ -23,7 +23,7 @@ import { arrangeWebLearner, createWebHarness } from "../../test-helpers/integrat
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PATH = "/api/games/explain/descriptions";
 
-const SWAP = { said: "ist groß", better: "ist riesig", why: "very big" };
+const SWAP = { said: "ist groß", better: "ist riesig", meaning: "very big" };
 const HELPER = { text: "der Wald", meaning: "forest" };
 
 async function setUp({ perDay = 10 } = {}) {

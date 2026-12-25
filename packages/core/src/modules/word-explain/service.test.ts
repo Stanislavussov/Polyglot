@@ -36,7 +36,7 @@ const entry = {
   translations: [{ targetLangId: 1, text: "собеседование" }],
 };
 
-const SWAP = { said: "talk to get work", better: "conversation about a job", why: "так говорят чаще" };
+const SWAP = { said: "talk to get work", better: "conversation about a job", meaning: "разговор о работе" };
 const HELPER = { text: "employer", meaning: "работодатель" };
 const REVIEW = {
   inAskedLanguage: true,
@@ -224,23 +224,28 @@ describe("explainWord", () => {
     ["a word the learner has already said", { said: "a talk", better: "the room" }],
     ["words nobody said", { said: "a chat", better: "a discussion" }],
   ])("never offers %s as a better word", async (_name, swap) => {
-    const { describeIt } = setup({ review: { betterWords: [{ ...swap, why: "потому что" }] } });
+    const { describeIt } = setup({ review: { betterWords: [{ ...swap, meaning: "слово" }] } });
     expect(await describeIt("a talk for peoples in the room. is evident")).toMatchObject({ swaps: [] });
   });
 
-  it("offers at most two better words and four helpers, never the played word or one twice", async () => {
-    const words = ["employer", "Employer", "an interview", " ", "job", "to hire", "candidate", "question"];
+  it("offers at most one better word and two helpers, never the played word or one twice", async () => {
+    const words = [
+      "conversation about a job",
+      "employer",
+      "Employer",
+      "an interview",
+      " ",
+      "job",
+      "to hire",
+      "candidate",
+      "question",
+    ];
     const { describeIt } = setup({
       review: { betterWords: [SWAP, SWAP, SWAP], helpfulWords: words.map((text) => ({ text, meaning: "слово" })) },
     });
     const answer = await describeIt("a talk to get work");
-    expect(answer).toMatchObject({ swaps: [SWAP, SWAP] });
-    expect("helpers" in answer && answer.helpers.map(({ text }) => text)).toEqual([
-      "Employer",
-      "job",
-      "to hire",
-      "candidate",
-    ]);
+    expect(answer).toMatchObject({ swaps: [SWAP] });
+    expect("helpers" in answer && answer.helpers.map(({ text }) => text)).toEqual(["Employer", "job"]);
   });
 
   it("says when the description is in another language", async () => {

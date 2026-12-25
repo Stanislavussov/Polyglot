@@ -18,8 +18,8 @@ export interface ExplainSwap {
   /** Copied from the description. */
   said: string;
   better: string;
-  /** How the two differ, in the interface language. */
-  why: string;
+  /** Of the better word, in the interface language. */
+  meaning: string;
 }
 
 /** A word that helps to describe the word played. */

@@ -1,12 +1,11 @@
 <template>
   <li class="break-words text-base">
-    <slot name="before" />
     <b :lang="lang">{{ word }}</b>
     <!-- Right after its word: at the end of the row it was unclear which line it saved, and a pill with a name was too big (owner, 2026-12-25). -->
     <button
       type="button"
       :class="[
-        'state-layer relative ml-2 inline-grid size-7 place-items-center rounded-full align-middle after:absolute after:-inset-2 after:rounded-full after:content-[\'\']',
+        'state-layer relative mx-2 inline-grid size-7 place-items-center rounded-full align-middle after:absolute after:-inset-2 after:rounded-full after:content-[\'\']',
         saved ? 'bg-secondary text-secondary-fg' : 'bg-primary text-primary-fg',
         saving && 'opacity-60',
       ]"
@@ -18,7 +17,7 @@
     >
       <component :is="saved ? Check : BookmarkPlus" class="size-4" aria-hidden="true" />
     </button>
-    <p class="text-sm"><slot /></p>
+    <span class="text-sm"><slot /></span>
     <LimitNotice v-if="failed && limit" class="mt-2" :reset-at="limit.resetAt" />
     <p v-else-if="failed" role="alert" class="text-sm text-danger">{{ t("web.common.error") }}</p>
   </li>

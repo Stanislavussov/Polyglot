@@ -55,16 +55,11 @@
             </div>
             <template v-if="checked">
               <dl class="space-y-3">
-                <div v-if="checked.swaps.length > 0">
-                  <dt class="text-sm text-ink-muted">{{ t("web.explain.better") }}</dt>
+                <div v-for="swap in checked.swaps" :key="swap.said">
+                  <dt class="break-words text-sm text-ink-muted">{{ aroundSaid[0] }}<span :lang="game.languageCode">{{ swap.said }}</span>{{ aroundSaid[1] }}</dt>
                   <dd>
-                    <ul class="mt-1 space-y-3">
-                      <SuggestedWord v-for="(swap, i) in checked.swaps" :key="i" v-bind="suggested(swap.better)" @save="saveSuggested(swap.better)">
-                        <template #before>
-                          <p>{{ t("web.explain.youSaid") }} <span :lang="game.languageCode">{{ swap.said }}</span>. {{ t("web.explain.tryWord") }}</p>
-                        </template>
-                        {{ swap.why }}
-                      </SuggestedWord>
+                    <ul>
+                      <SuggestedWord v-bind="suggested(swap.better)" @save="saveSuggested(swap.better)">{{ swap.meaning }}</SuggestedWord>
                     </ul>
                   </dd>
                 </div>
@@ -75,7 +70,7 @@
                 <div v-if="checked.helpers.length > 0">
                   <dt class="text-sm text-ink-muted">{{ t("web.explain.helpers") }}</dt>
                   <dd>
-                    <ul class="mt-1 space-y-3">
+                    <ul class="mt-1 space-y-2">
                       <SuggestedWord v-for="helper in checked.helpers" :key="helper.text" v-bind="suggested(helper.text)" @save="saveSuggested(helper.text)">
                         {{ helper.meaning }}
                       </SuggestedWord>
@@ -214,6 +209,9 @@ const guessedCount = computed(() => played.value.filter((word) => word.result ==
 /** The answer with the words that help in it: a text that names the word or is in another language has none. */
 const checked = computed(() => (answer.value && "definition" in answer.value ? answer.value : null));
 
+/** The label around the learner's word, which is in another language and needs its own `lang`. */
+const aroundSaid = computed(() => t("web.explain.instead", { said: "\n" }).split("\n"));
+
 const toldLine = computed<TalkLine>(() => ({ turnId: 0, role: "user", text: told.value, mistakes: [] }));
 
 const face = computed<MonsterFace>(() => (busy.value ? "think" : answer.value?.status === "guessed" ? "happy" : "smile"));
@@ -226,7 +224,7 @@ const speech = computed(() => {
       return t("web.explain.guessed", { word: said.guesses[0] ?? item.value?.answer ?? "" });
     case "missed":
       return said.guesses.length > 0
-        ? t("web.explain.missed", { guesses: said.guesses.join(", ") })
+        ? t("web.explain.missed", { guess: said.guesses[0] ?? "" })
         : t("web.explain.noGuess");
     case "named":
       return t("web.explain.named", { word: said.said });

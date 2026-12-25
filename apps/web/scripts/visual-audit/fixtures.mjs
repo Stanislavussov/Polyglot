@@ -408,16 +408,15 @@ export function fixtures(long, ui = "en") {
       status: description.includes("Dach") ? "guessed" : "missed",
       guesses: description.includes("Dach") ? [long ? W.word : "Haus"] : long ? [W.word, W.tr2, W.word] : ["Hotel", "Zelt"],
       swaps: long
-        ? [1, 2].map(() => ({ said: description.split(" ")[0], better: W.word, why: W.sentence }))
+        ? [{ said: description.split(" ")[0], better: W.word, meaning: W.sentence }]
         : description.includes("Dach")
           ? []
-          : [{ said: "dort", better: "in Räumen", why: "dort is any place over there, and in Räumen is inside a building." }],
+          : [{ said: "dort", better: "in Räumen", meaning: "in rooms" }],
       helpers: long
-        ? [1, 2, 3, 4].map((n) => ({ text: `${W.word} ${n}`, meaning: W.sentence }))
+        ? [1, 2].map((n) => ({ text: `${W.word} ${n}`, meaning: W.sentence }))
         : [
             { text: "das Gebäude", meaning: "building" },
             { text: "wohnen", meaning: "to live somewhere" },
-            { text: "die Wohnung", meaning: "flat" },
           ],
       definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
     }),
