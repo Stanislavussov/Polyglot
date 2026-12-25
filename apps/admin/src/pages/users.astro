@@ -1,5 +1,6 @@
 ---
 import AdminLayout from "../layouts/AdminLayout.astro";
+import TestAccountsPanel from "../components/TestAccountsPanel.vue";
 import UsersManager from "../components/UsersManager.vue";
 ---
 
@@ -11,5 +12,6 @@ import UsersManager from "../components/UsersManager.vue";
     </div>
   </div>
 
+  <TestAccountsPanel client:idle />
   <UsersManager client:idle />
 </AdminLayout>

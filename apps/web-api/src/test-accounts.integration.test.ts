@@ -84,7 +84,7 @@ describe("test accounts", () => {
     expect((await post(test.cookie, "/api/test-accounts/leave")).status).toBe(403);
   });
 
-  it("clears forgotten ones after a week and never one with a payment", async () => {
+  it("clears forgotten ones after a day and never one with a payment", async () => {
     const { web, adminId, cookie } = await arrange();
     const [old, paid, fresh] = [
       await testAccountRepository.create(adminId),
@@ -92,7 +92,7 @@ describe("test accounts", () => {
       await testAccountRepository.create(adminId),
     ];
     const sql = getDb().$client;
-    await sql`update test_accounts set created_at = now() - interval '8 days' where user_id in (${old.id}, ${paid.id})`;
+    await sql`update test_accounts set created_at = now() - interval '25 hours' where user_id in (${old.id}, ${paid.id})`;
     await sql`insert into payments (user_id, plan, provider, charge_id, amount_minor, currency, status)
       values (${paid.id}, 'free', 'test', ${`charge-${paid.id}`}, 100, 'EUR', 'paid'),
         (${old.id}, 'free', 'test', ${`charge-${old.id}`}, 100, 'EUR', 'failed')`;
