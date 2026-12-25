@@ -1,6 +1,6 @@
 <template>
   <section>
-    <h1 class="page-title">{{ t("web.welcome.title") }}</h1>
+    <h1 v-if="!inSheet" class="page-title">{{ t("web.welcome.title") }}</h1>
 
     <!-- Brought by a friend: one or two questions, then what the friend sent. -->
     <p v-if="inviter" class="mt-4 break-words text-base">{{ t(inviter.word ? "web.friends.wordFrom" : "web.friends.from", { name: inviter.name }) }}</p>
@@ -78,7 +78,8 @@
         <span>{{ t("web.welcome.trial", trial) }}</span>
       </p>
       <div class="page-action mt-6 flex justify-end">
-        <a :href="next" class="btn-primary">{{ t(next === "/translate/" ? "web.welcome.start" : "web.welcome.next") }}</a>
+        <button v-if="inSheet" type="button" class="btn-primary" @click="emit('done')">{{ t("web.common.done") }}</button>
+        <a v-else :href="next" class="btn-primary">{{ t(next === "/translate/" ? "web.welcome.start" : "web.welcome.next") }}</a>
       </div>
     </div>
   </section>
@@ -91,6 +92,7 @@ import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
 import { inviteTokenIn } from "../lib/invite-link";
+import { refreshMe } from "../lib/me-store";
 import { returnPath } from "../lib/return-path";
 import { browserZone } from "../lib/browser-zone";
 import { saveSettings, settings } from "../lib/settings-store";
@@ -101,6 +103,10 @@ import GoalLevels from "./GoalLevels.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import StepProgress from "./StepProgress.vue";
 import WelcomeDemo from "./WelcomeDemo.vue";
+
+/** `inSheet`: whoever skipped these steps takes them over the page they are on; the sheet has the title. */
+const props = defineProps<{ inSheet?: boolean }>();
+const emit = defineEmits<{ done: [] }>();
 
 const HEADING_ID = "welcome-step-heading";
 
@@ -197,6 +203,8 @@ function finish(): void {
     try {
       trial.value = (await api.completeOnboarding()).trial;
       step.value = "done";
+      // The page under the sheet stays: its list ticks the step.
+      if (props.inSheet) void refreshMe();
     } catch (error) {
       // The languages never reached the server: ask for them again rather than finish without them.
       if (!(error instanceof ApiError && error.code === "languages_missing")) throw error;

@@ -1,6 +1,6 @@
 <template>
   <article class="card space-y-6" aria-live="polite">
-    <TaskProgress :value="test.progress.value" :label="t('web.path.level.progress')" @close="emit('close')">
+    <TaskProgress :in-sheet="inSheet" :value="test.progress.value" :label="t('web.path.level.progress')" @close="emit('close')">
       <button v-if="test.canGoBack.value" type="button" class="btn-icon" :title="t('web.welcome.back')" :aria-label="t('web.welcome.back')" @click="test.back()">
         <ChevronLeft class="size-4" aria-hidden="true" />
       </button>
@@ -34,18 +34,18 @@ import { ChevronLeft } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useId, watch } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
-import { SKIP, useLevelTest } from "../lib/use-level-test";
+import { levelTestOf, SKIP } from "../lib/use-level-test";
 import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import TaskProgress from "./TaskProgress.vue";
 
-const props = defineProps<{ lang: string }>();
+const props = defineProps<{ lang: string; inSheet?: boolean }>();
 /** `done`: the result is stored; the page reads it anew. */
 const emit = defineEmits<{ done: []; close: [] }>();
 
 const promptId = useId();
 const heading = ref<HTMLElement | null>(null);
-const test = useLevelTest((answers) => api.levelStep(props.lang, answers));
+const test = levelTestOf(props.lang, (answers) => api.levelStep(props.lang, answers));
 const question = test.question;
 const before = computed(() => question.value?.sentence.split("___")[0] ?? "");
 const after = computed(() => question.value?.sentence.split("___")[1] ?? "");
@@ -59,14 +59,16 @@ function choose(answer: number | typeof SKIP): void {
   void test.choose(answer);
 }
 
-watch(question, async (next) => {
+watch(question, show);
+
+async function show(next: typeof question.value): Promise<void> {
   if (!next) return;
   shownAt = performance.now();
   await nextTick();
   heading.value?.focus({ preventScroll: true });
-});
+}
 watch(test.outcome, (outcome) => {
   if (outcome) emit("done");
 });
-onMounted(() => void test.load());
+onMounted(() => void (question.value ? show(question.value) : test.load()));
 </script>

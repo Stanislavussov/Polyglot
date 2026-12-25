@@ -276,6 +276,11 @@
       @apply fixed inset-x-4 !w-auto sm:inset-x-6;
     }
 
+    /* In a sheet there is no page to float over: the bar stays inside, at the foot of what scrolls. */
+    .sheet .page-action {
+      @apply sticky inset-x-0;
+    }
+
     .page-action > :is(a, button),
     .block-action > :is(a, button) {
       flex: 1 1 auto;

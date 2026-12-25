@@ -160,6 +160,8 @@ export interface Settings {
 export type NotificationType = "suggested" | "srs" | "contextual" | "expressions";
 
 export interface NotificationSettings {
+  /** False: reminders come through the bot, and this learner has no Telegram. */
+  offered: boolean;
   enabled: boolean;
   /** "HH:MM" half-hour slots in the learner's timezone. */
   times: string[];

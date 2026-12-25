@@ -78,6 +78,7 @@ export function fixtures(long, ui = "en") {
     interfaceLanguages: ["en", "ru", "de", "cs", "kk"],
     languages,
     notifications: {
+      offered: true,
       enabled: true,
       times: ["09:00", "18:30"],
       type: "srs",
@@ -298,6 +299,7 @@ export function fixtures(long, ui = "en") {
     "POST /promo/check": { status: "open", features: long ? ["etymology", "clarification", "pronunciation", "voiceInput", "mentor"] : ["etymology"], days: 60 },
     "POST /promo/activate": { status: "granted", features: ["etymology"], expiresAt: "2027-02-21T00:00:00Z" },
     "GET /settings": settings,
+    "PATCH /settings/notifications": (patch) => ({ ...settings, notifications: { ...settings.notifications, ...patch } }),
     "PATCH /settings": (patch) => ({ ...settings, ...patch, levels: { ...settings.levels, ...patch.levels } }),
     "GET /extensions/sections": {
       sections: [
@@ -478,6 +480,7 @@ export function fixtures(long, ui = "en") {
         },
       ],
     },
+    "POST /onboarding/complete": { trial: { days: 7, words: 100, extraDays: 7 } },
     "POST /translate/save": { entryId: 1 },
     "GET /word-picker/presets": {
       presets: ["dark-past", "self-contradicting", "said-vs-meant", "hidden-sting", "beyond-very", "born-online", "false-friends", "added-in-admin"].map((slug, i) => ({

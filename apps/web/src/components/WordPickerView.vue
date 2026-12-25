@@ -1,7 +1,9 @@
 <template>
   <section class="space-y-4">
-    <BackLink href="/learn/" :label="t('web.nav.learn')" />
-    <h1 class="page-title">{{ t("web.learn.pick") }}</h1>
+    <template v-if="!inSheet">
+      <BackLink href="/learn/" :label="t('web.nav.learn')" />
+      <h1 class="page-title">{{ t("web.learn.pick") }}</h1>
+    </template>
 
     <MonsterLoader v-if="loading" compact :label="t('web.common.loading')" />
     <p v-else-if="noLanguage" class="card text-base">{{ t("web.learn.pick.noLanguage") }}</p>
@@ -81,6 +83,9 @@ import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import PickItemCard from "./PickItemCard.vue";
 import TopicIcon from "./TopicIcon.vue";
+
+/** `inSheet`: one of the first steps, over the page the learner is on; the sheet has the title and the way back. */
+defineProps<{ inSheet?: boolean }>();
 
 const loading = ref(true);
 const noLanguage = ref(false);

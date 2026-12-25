@@ -3,10 +3,11 @@
  * 1. The server is asked once for each level, not for each question.
  * 2. Going back over a level's edge forgets the next level: another answer may lead elsewhere.
  * 3. A lost connection loses no answer: the retry sends them all again.
+ * 4. A test left half-way goes on where it was; a finished one starts anew.
  */
 import { describe, expect, it, vi } from "vitest";
 import type { LevelStep } from "./types";
-import { SKIP, useLevelTest } from "./use-level-test";
+import { levelTestOf, SKIP, useLevelTest } from "./use-level-test";
 
 const block = (name: string): LevelStep => ({
   status: "ask",
@@ -65,5 +66,20 @@ describe("the level test on the page", () => {
     expect(send).toHaveBeenLastCalledWith("000000");
     expect(test.failed.value).toBe(false);
     expect(test.question.value?.id).toBe("b1");
+  });
+
+  it("goes on where it was left, and starts anew once it has ended", async () => {
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce(block("a"))
+      .mockResolvedValueOnce({ status: "done", title: "Between", text: "…" });
+    const left = levelTestOf("de", send);
+    await left.load();
+    await answer(left, "01");
+    expect(levelTestOf("en", send).question.value).toBeNull();
+    const again = levelTestOf("de", send);
+    expect(again.question.value?.id).toBe("a3");
+    await answer(again, "0000");
+    expect(levelTestOf("de", send).question.value).toBeNull();
   });
 });
