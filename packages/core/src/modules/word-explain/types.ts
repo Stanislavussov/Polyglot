@@ -18,8 +18,8 @@ export interface ExplainSwap {
   /** Copied from the description. */
   said: string;
   better: string;
-  /** Why, in the interface language. */
-  why: string;
+  /** Of the better word, in the interface language. */
+  meaning: string;
 }
 
 /** A word that helps to describe the word played. */
@@ -38,6 +38,8 @@ export type ExplainAnswer =
       swaps: ExplainSwap[];
       helpers: ExplainHelper[];
       definition: string;
+      /** One sentence with the word played. */
+      example: string;
     }
   /** The description says the word itself; no attempt is spent. */
   | { status: "named"; said: string }

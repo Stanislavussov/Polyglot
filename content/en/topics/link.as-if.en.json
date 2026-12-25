@@ -1,0 +1,30 @@
+{
+  "title": "What it looks like",
+  "can": "say what something looks or sounds like",
+  "about": "Say what a thing you see, hear or taste is like",
+  "rule": "Before a noun use like: looks like a rabbit. Before a whole clause use as if or as though: looks as if it's going to rain. Before an adjective use nothing: looks tired.",
+  "choice": "To choose from: like, as if, or nothing.",
+  "labels": {
+    "noun": "Noun",
+    "clause": "Whole clause",
+    "adjective": "Adjective"
+  },
+  "reasons": {
+    "r1": "A thing or a person follows: like.",
+    "r2": "An adjective follows: no like and no -ly.",
+    "r3": "A whole clause with a verb follows: as if or as though. In conversation people often say like too."
+  },
+  "examples": [
+    "A person follows.",
+    "A whole clause follows.",
+    "An adjective follows."
+  ],
+  "notice": {
+    "n1/1": "What was the man really doing?",
+    "n1/2": "Why did the storyteller think of plates?"
+  },
+  "own": {
+    "1": "Look around: what does a thing, a sound or the weather remind you of? One sentence with like or as if."
+  },
+  "extra": {}
+}

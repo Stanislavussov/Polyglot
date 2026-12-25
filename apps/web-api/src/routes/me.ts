@@ -26,17 +26,14 @@ type PanelConfig = Pick<WebApiConfig, "adminPanelUrl">;
 async function firstSteps(services: WebServices, user: User, access: Record<AccessId, FeatureState>, now: Date) {
   const steps = firstStepsFor(user, now);
   if (!steps) return null;
-  const events = services.productEventRepository;
-  const [translations, sets] = await Promise.all([
-    events.countForUser(
-      user.id,
-      "feature.run",
-      ["translation", "bot.translation", "extension.translation"],
-      user.createdAt,
-    ),
-    events.countForUser(user.id, "practice.finished", ["pick", "bot.pick"], user.createdAt),
-  ]);
-  return { ...steps, translated: translations > 0, picked: access.pick === "ok" ? sets > 0 : null };
+  if (access.pick !== "ok") return { ...steps, picked: null };
+  const sets = await services.productEventRepository.countForUser(
+    user.id,
+    "practice.finished",
+    ["pick", "bot.pick"],
+    user.createdAt,
+  );
+  return { ...steps, picked: sets > 0 };
 }
 
 export async function toMe(services: WebServices, user: User, { adminPanelUrl }: PanelConfig) {

@@ -1,0 +1,491 @@
+{
+  "id": "en.verb.past-perfect",
+  "kind": "topic",
+  "lang": "en",
+  "group": "verb",
+  "level": "B2",
+  "form": "past perfect simple, past perfect continuous",
+  "variety": "en-GB",
+  "sources": [
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/past-perfect",
+      "section": "Past perfect for the earlier of two past actions",
+      "reasons": [
+        "r1",
+        "r2",
+        "r5"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/perfect-aspect",
+      "section": "Past perfect continuous",
+      "reasons": [
+        "r3"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-perfect",
+      "section": "Past perfect",
+      "reasons": [
+        "r4"
+      ],
+      "readOn": "2026-12-25"
+    }
+  ],
+  "prerequisites": [
+    "en.verb.past-simple",
+    "en.verb.present-perfect-result"
+  ],
+  "related": [
+    "en.verb.perfect-or-past"
+  ],
+  "forms": [
+    [
+      "",
+      "@before",
+      "@long"
+    ],
+    [
+      "@yes",
+      "it had left",
+      "it had been raining"
+    ],
+    [
+      "@no",
+      "it hadn't left",
+      "it hadn't been raining"
+    ],
+    [
+      "@ask",
+      "Had it left?",
+      "Had it been raining?"
+    ]
+  ],
+  "reasons": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5"
+  ],
+  "examples": [
+    "When we arrived, the train had already left.",
+    "I had never seen the sea before.",
+    "They had been waiting for an hour when the door opened."
+  ],
+  "lessons": [
+    {
+      "n": 2,
+      "place": "B2.1.1/4",
+      "notice": {
+        "text": "When I got to the station, the platform was empty. My train had left four minutes earlier. I sat down next to an old man. He had missed it too. \"I miss it every Friday,\" he said. I laughed, but he wasn't joking. His wife had worked in the station café for years. She had retired in spring, and he still came to drink his tea there. We had tea together. I caught the next train. Now I sometimes miss mine too.",
+        "questions": [
+          {
+            "id": "n2/1",
+            "answer": "The train left.",
+            "wrong": [
+              "The storyteller sat down.",
+              "They had tea."
+            ]
+          },
+          {
+            "id": "n2/2",
+            "answer": "The man's wife worked in the café.",
+            "wrong": [
+              "The train left.",
+              "The storyteller laughed."
+            ]
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "id": "l2/1",
+          "kind": "sort",
+          "reason": "r1",
+          "groups": [
+            "earlier",
+            "story"
+          ],
+          "items": [
+            {
+              "text": "Somebody had been in my room",
+              "group": 0
+            },
+            {
+              "text": "I opened the door",
+              "group": 1
+            },
+            {
+              "text": "They had left the window open",
+              "group": 0
+            },
+            {
+              "text": "I called my brother",
+              "group": 1
+            }
+          ]
+        },
+        {
+          "id": "l2/2",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "The shop was dark and the door was locked: it ___ an hour earlier.",
+          "answer": "had closed",
+          "wrong": [
+            "has closed",
+            "closes"
+          ]
+        },
+        {
+          "id": "l2/3",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "I recognised her at once, although we ___ before.",
+          "base": "never / meet",
+          "accept": [
+            "had never met"
+          ]
+        },
+        {
+          "id": "l2/4",
+          "kind": "choose",
+          "reason": "r2",
+          "prompt": "She opened the letter, read it twice and ___ it on the fire.",
+          "answer": "threw",
+          "wrong": [
+            "had thrown",
+            "has thrown"
+          ]
+        },
+        {
+          "id": "l2/5",
+          "kind": "order",
+          "reason": "r1",
+          "tiles": [
+            "by the time",
+            "we",
+            "arrived",
+            "everyone else",
+            "had eaten"
+          ],
+          "accept": [
+            "By the time we arrived, everyone else had eaten.",
+            "Everyone else had eaten by the time we arrived.",
+            "By the time everyone else arrived, we had eaten.",
+            "We had eaten by the time everyone else arrived."
+          ]
+        },
+        {
+          "id": "l2/6",
+          "kind": "fix",
+          "reason": "r1",
+          "prompt": "The kitchen smelled wonderful because my sister [has baked] bread.",
+          "accept": [
+            "had baked",
+            "had been baking",
+            "was baking",
+            "baked"
+          ]
+        },
+        {
+          "id": "l2/7",
+          "kind": "choose",
+          "reason": "r5",
+          "prompt": "My grandfather ___ this house in 1950. He still lives in it.",
+          "answer": "built",
+          "wrong": [
+            "had built",
+            "has built"
+          ]
+        },
+        {
+          "id": "l2/8",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "When we got to the cinema, the film ___, so we missed the beginning.",
+          "base": "already / start",
+          "accept": [
+            "had already started",
+            "already had started"
+          ]
+        }
+      ],
+      "samples": [
+        "When I got home, the cat had eaten my dinner.",
+        "I couldn't open the door: I had left my keys at work."
+      ]
+    },
+    {
+      "n": 3,
+      "place": "B2.1.3/4",
+      "exercises": [
+        {
+          "id": "l3/1",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "We ___ for two hours when the bus finally came.",
+          "answer": "had been waiting",
+          "wrong": [
+            "have been waiting",
+            "are waiting"
+          ]
+        },
+        {
+          "id": "l3/2",
+          "kind": "form",
+          "reason": "r3",
+          "prompt": "The ground was wet in the morning: it ___ all night.",
+          "base": "rain",
+          "accept": [
+            "had been raining",
+            "had rained"
+          ]
+        },
+        {
+          "id": "l3/3",
+          "kind": "choose",
+          "reason": "r4",
+          "prompt": "They got married in May. By then they ___ each other for ten years.",
+          "answer": "had known",
+          "wrong": [
+            "had been knowing",
+            "have known"
+          ]
+        },
+        {
+          "id": "l3/4",
+          "kind": "form",
+          "reason": "r3",
+          "prompt": "His eyes were red because he ___.",
+          "base": "cry",
+          "accept": [
+            "had been crying",
+            "had cried"
+          ]
+        },
+        {
+          "id": "l3/5",
+          "kind": "order",
+          "reason": "r3",
+          "tiles": [
+            "how long",
+            "had",
+            "you",
+            "been living",
+            "there",
+            "when",
+            "you",
+            "met",
+            "your neighbour"
+          ],
+          "accept": [
+            "How long had you been living there when you met your neighbour?",
+            "When you met your neighbour, how long had you been living there?"
+          ]
+        },
+        {
+          "id": "l3/6",
+          "kind": "fix",
+          "reason": "r4",
+          "prompt": "By 2010 my aunt [had been being] a nurse for thirty years.",
+          "accept": [
+            "had been"
+          ]
+        },
+        {
+          "id": "l3/7",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "The soup was too salty: I ___ salt in it twice.",
+          "answer": "had put",
+          "wrong": [
+            "had been putting",
+            "have put"
+          ]
+        },
+        {
+          "id": "l3/8",
+          "kind": "join",
+          "reason": "r3",
+          "from": [
+            "We started driving at noon.",
+            "At six we saw the sea."
+          ],
+          "use": "for six hours",
+          "start": "We had",
+          "accept": [
+            "We had been driving for six hours when we saw the sea.",
+            "We had driven for six hours when we saw the sea."
+          ]
+        },
+        {
+          "id": "l3/9",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "My hands were black: I ___ the bike all morning.",
+          "answer": "had been repairing",
+          "wrong": [
+            "have been repairing",
+            "am repairing"
+          ]
+        },
+        {
+          "id": "l3/10",
+          "kind": "form",
+          "reason": "r4",
+          "prompt": "When the doctor came, I ___ ill for three days.",
+          "base": "be",
+          "accept": [
+            "had been"
+          ]
+        }
+      ],
+      "samples": [
+        "I had been working there for six years when they closed the office. I had never looked for a job before. A week later I found a better one.",
+        "We had been arguing about the map for an hour. Then we saw the hotel. We had been standing in front of it."
+      ]
+    }
+  ],
+  "reserve": [
+    {
+      "id": "reserve/1",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "When I got home, the ice cream was soup: someone ___ it out of the freezer.",
+      "answer": "had taken",
+      "wrong": [
+        "has taken",
+        "takes"
+      ]
+    },
+    {
+      "id": "reserve/2",
+      "kind": "form",
+      "reason": "r1",
+      "prompt": "I knew the city well because I ___ there as a child.",
+      "base": "live",
+      "accept": [
+        "had lived",
+        "lived"
+      ]
+    },
+    {
+      "id": "reserve/3",
+      "kind": "fix",
+      "reason": "r3",
+      "prompt": "She was tired because she [has been working] since six.",
+      "accept": [
+        "had been working",
+        "had worked"
+      ]
+    },
+    {
+      "id": "reserve/4",
+      "kind": "choose",
+      "reason": "r2",
+      "prompt": "He put on his coat, ___ the lights off and left.",
+      "answer": "turned",
+      "wrong": [
+        "had turned",
+        "was turning"
+      ]
+    },
+    {
+      "id": "reserve/5",
+      "kind": "form",
+      "reason": "r3",
+      "prompt": "The children were dirty: they ___ in the garden all afternoon.",
+      "base": "play",
+      "accept": [
+        "had been playing",
+        "had played"
+      ]
+    },
+    {
+      "id": "reserve/6",
+      "kind": "choose",
+      "reason": "r4",
+      "prompt": "I ___ her for years before she told me her real name.",
+      "answer": "had known",
+      "wrong": [
+        "had been knowing",
+        "have known"
+      ]
+    },
+    {
+      "id": "reserve/7",
+      "kind": "order",
+      "reason": "r1",
+      "tiles": [
+        "the match",
+        "had finished",
+        "when",
+        "we",
+        "turned on",
+        "the TV"
+      ],
+      "accept": [
+        "The match had finished when we turned on the TV.",
+        "When we turned on the TV, the match had finished.",
+        "We turned on the TV when the match had finished."
+      ]
+    },
+    {
+      "id": "reserve/8",
+      "kind": "form",
+      "reason": "r1",
+      "prompt": "He said nothing about dinner because he ___ at work.",
+      "base": "already / eat",
+      "accept": [
+        "had already eaten",
+        "already had eaten"
+      ]
+    },
+    {
+      "id": "reserve/9",
+      "kind": "fix",
+      "reason": "r5",
+      "prompt": "My grandmother [had been born] in 1931.",
+      "accept": [
+        "was born"
+      ]
+    },
+    {
+      "id": "reserve/10",
+      "kind": "choose",
+      "reason": "r3",
+      "prompt": "The match ___ for only five minutes when it began to snow.",
+      "answer": "had been going on",
+      "wrong": [
+        "has been going on",
+        "goes on"
+      ]
+    },
+    {
+      "id": "reserve/11",
+      "kind": "form",
+      "reason": "r1",
+      "prompt": "We were late, and the best seats ___.",
+      "base": "already / go",
+      "accept": [
+        "had already gone",
+        "already had gone",
+        "were already gone"
+      ]
+    },
+    {
+      "id": "reserve/12",
+      "kind": "choose",
+      "reason": "r5",
+      "prompt": "In 1969 two people ___ on the Moon for the first time.",
+      "answer": "walked",
+      "wrong": [
+        "had walked",
+        "have walked"
+      ]
+    }
+  ]
+}

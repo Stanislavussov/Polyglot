@@ -63,6 +63,9 @@ export const PAGES = {
   learn: "/learn/",
   games: "/learn/games/",
   mentor: "/learn/mentor/",
+  rules: "/learn/rules/",
+  rulesTopic: "/learn/rules/?topic=en.verb.past-background",
+  rulesLesson: "/learn/rules/?lesson=en.verb.past-background/1",
   grammar: "/learn/grammar/",
   expressions: "/learn/expressions/",
   pick: "/learn/pick/",
@@ -197,7 +200,10 @@ function pageChecks() {
   const spilled = [...document.querySelectorAll(".btn-primary, .btn-secondary")]
     .filter((button) => {
       const box = button.getBoundingClientRect();
-      const row = button.parentElement.getBoundingClientRect();
+      // A `display: contents` parent has no box of its own: the row is the first one above it that has.
+      let parent = button.parentElement;
+      while (getComputedStyle(parent).display === "contents") parent = parent.parentElement;
+      const row = parent.getBoundingClientRect();
       return box.width > 0 && (box.left < row.left - 1 || box.right > row.right + 1);
     })
     .map((button) => button.textContent.trim());
@@ -652,6 +658,79 @@ async function pathWalk(page, shot) {
   return states;
 }
 
+/** The list with all topics open; and the way back from a topic. */
+async function rulesWalk(page, shot) {
+  await page.locator("details summary").click();
+  await page.waitForTimeout(300);
+  await shot("all");
+  const states = { all: { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) } };
+  await page.locator("details a").first().click();
+  await page.locator("table").waitFor();
+  await page.goBack();
+  await page.locator("details summary").waitFor();
+  return states;
+}
+
+/** A whole lesson: each kind of exercise asked and answered, a miss that comes back, one's own phrase, the end. */
+async function lessonWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(400);
+    states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(state);
+  };
+  const next = page.locator("article.card .page-action .btn-primary");
+  const seen = new Set();
+  for (let left = 40; left > 0; left--) {
+    await page.waitForTimeout(380);
+    const form = page.locator("article.card form");
+    if ((await form.count()) === 0) {
+      if (await page.locator("article.card textarea").count()) {
+        await page.locator("article.card textarea").fill("I was reading when the lights went out.");
+        await check("own");
+        await next.click();
+        await check("compared");
+        await next.click();
+        await page.locator("article.card textarea").waitFor({ state: "detached" });
+        await check("end");
+        return states;
+      }
+      await check("rule");
+      await next.click();
+      continue;
+    }
+    const kind = (await form.locator("fieldset").count()) ? "sort" : (await form.locator("input[type=text]").count()) ? "text" : (await form.locator(".filter-chip").count()) ? "order" : "choose";
+    const first = !seen.has(kind);
+    seen.add(kind);
+    if (first) await check(kind);
+    const place = () => next.evaluate((el) => el.getBoundingClientRect().top + (getComputedStyle(el.parentElement).position === "fixed" ? 0 : scrollY));
+    const button = (await next.count()) ? await place() : null;
+    if (kind === "choose") await form.locator(".choice").first().dblclick();
+    if (kind === "text") {
+      await form.locator("input[type=text]").fill("something else");
+      await form.locator("input[type=text]").press("Enter");
+    }
+    if (kind === "order") for (const tile of await form.locator("[aria-labelledby] .filter-chip").all()) await tile.click();
+    if (kind === "sort") for (const row of await form.locator("fieldset").all()) await row.locator("label").first().click();
+    if (kind === "order" || kind === "sort") await next.dblclick();
+    await form.locator("[id].rounded-2xl").waitFor();
+    if (first) await check(`${kind}-answered`);
+    const after = await place();
+    if (button !== null && Math.abs(button - after) > 1) throw new Error(`the button moved by ${after - button}px once a "${kind}" was answered`);
+    await page.waitForTimeout(400);
+    const hidden = await page.evaluate(() => {
+      const said = document.querySelector("article.card form [id].rounded-2xl").getBoundingClientRect();
+      const bar = document.querySelector(".page-action");
+      return said.bottom > (getComputedStyle(bar).position === "fixed" ? bar.getBoundingClientRect().top : innerHeight) + 1 && said.top > 80;
+    });
+    if (hidden) throw new Error(`what is said about a "${kind}" answer is under the button or off the screen`);
+    if (!(await next.evaluate((el) => el === document.activeElement))) throw new Error("the focus is not on Next after an answer");
+    await page.waitForTimeout(380);
+    await next.click();
+  }
+  throw new Error("the lesson has no end");
+}
+
 /** "Send to a friend" from a word: whom to pick, then the link for someone new, then the same with no friends at all. */
 async function shareWalk(page, shot) {
   const states = {};
@@ -795,9 +874,15 @@ async function asNewcomer(context) {
   await context.route(ME, async (route) => {
     const response = await route.fetch();
     const me = await response.json();
-    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone: false, translated: true, picked: false, levelTested: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
+    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone: false, picked: false, levelTested: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
   });
   await context.route("**/api/profile", (route) => route.fulfill({ json: route.request().postDataJSON() }));
+  // The reminders were never set up.
+  await context.route("**/api/settings", async (route) => {
+    const response = await route.fetch();
+    const settings = await response.json();
+    await route.fulfill({ response, json: { ...settings, notifications: { ...settings.notifications, times: [], timezone: "UTC" } } });
+  });
 }
 
 /** The monster is made in a sheet over the page; saving closes it and marks the step done. */
@@ -810,6 +895,9 @@ async function stepsWalk(page, shot) {
     await sheet.locator("li button").last().click();
     await sheet.locator("form").waitFor();
   };
+  const left = async () => Number(await steps.locator("span[aria-hidden]").textContent());
+  const before = await left();
+  await check("banner");
   const focusOnSteps = () => steps.evaluate((button) => button === document.activeElement);
   await open();
   await check("sheet");
@@ -826,10 +914,20 @@ async function stepsWalk(page, shot) {
   await sheet.waitFor({ state: "detached" });
   if (!page.url().endsWith("/translate/")) throw new Error("making the monster left the page");
   if (!(await focusOnSteps())) throw new Error("focus was lost after the monster was saved");
+  if ((await left()) !== before - 1) throw new Error("the count of steps left did not go down");
   await steps.click();
   await sheet.locator("li").first().waitFor();
   if (await sheet.locator("li").last().locator("button").count()) throw new Error("the monster's step is not marked done");
   await check("done");
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+  await steps.click();
+  await sheet.locator("li").nth(2).locator("button").click();
+  await sheet.locator("[role=switch]").waitFor();
+  await check("reminders");
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+  if (!(await focusOnSteps())) throw new Error("focus did not return after the reminders");
   return check.stages;
 }
 
@@ -845,8 +943,14 @@ async function withOwnMonster(context) {
 
 const inspect = async (page) => ({ ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) });
 
-/** A topic opened: its words, with "Save all" and "More words" floating over them on a phone. */
+/** Other topics dealt without moving the button, then a topic opened: its words, with "Save all" and "More words" floating over them on a phone. */
 async function pickWalk(page, shot) {
+  const topic = page.locator("li button.state-layer").first();
+  const others = page.locator("section > ul + button");
+  const before = { topic: await topic.innerHTML(), box: await others.boundingBox() };
+  await others.click();
+  if ((await topic.innerHTML()) === before.topic) throw new Error("pick: the same topics were dealt again");
+  if (Math.abs((await others.boundingBox()).height - before.box.height) > 1) throw new Error("pick: the button changed size");
   await page.locator("li button.state-layer").first().click();
   await page.locator("section[aria-live] li").first().waitFor();
   await page.waitForTimeout(400);
@@ -964,7 +1068,51 @@ function photoPage() {
     line("Izgara levrek, roka salatası ile", 0.1, 0.28, 42),
     line("Yanınızda çocuk varsa lütfen elini bırakmayınız.", 0.1, 0.38, 42, "width:800px"),
     line("Çıkış", 0.36, 0.56, 80, "width:280px;text-align:center;background:#0a6a3c;color:#fff"),
+    line("the committee published several specific recommendations that cover common situations and every claim must be supported by receipts ".repeat(3), 0.1, 0.74, 24, "width:800px"),
   ].join("")}`;
+}
+
+/** Small print under a finger: a double tap keeps to one word beside the handles, and two fingers zoom the photo alone. */
+async function smallPrint(page, dialog, taken) {
+  const stage = dialog.locator("img[alt]:not([alt='']):visible").first();
+  // Not Playwright's own `touchscreen`: it has one finger. WebKit has no way to send two.
+  const cdp = await page.context().newCDPSession(page).catch(() => null);
+  if (!cdp) return;
+  const touch = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const tap = async (x, y) => {
+    await touch("touchStart", { x, y });
+    await touch("touchEnd");
+    await page.waitForTimeout(80);
+  };
+  await stage.evaluate((img) => img.parentElement.parentElement.scrollTo(0, 1e6));
+  const seen = await stage.evaluate((img) => {
+    const { left, top, bottom, width } = img.parentElement.parentElement.getBoundingClientRect();
+    return { left, top, bottom, width };
+  });
+  for (const [x, y] of [[0.2, 0.755], [0.45, 0.775], [0.7, 0.795], [0.3, 0.815]]) {
+    const photo = await stage.boundingBox();
+    const at = [photo.x + photo.width * x, photo.y + photo.height * y];
+    await tap(...at);
+    const first = await taken.innerText();
+    await tap(...at);
+    const second = await taken.innerText();
+    if (first !== second) throw new Error(`a double tap took "${first}", then "${second}"`);
+    await page.waitForTimeout(450);
+  }
+  const before = await stage.boundingBox();
+  const [x, y] = [seen.left + seen.width / 2, seen.top + 80];
+  const fingers = (apart) => [{ x: x - apart, y, id: 0 }, { x: x + apart, y, id: 1 }];
+  await touch("touchStart", ...fingers(30));
+  for (let apart = 35; apart <= 90; apart += 5) await touch("touchMove", ...fingers(apart));
+  await touch("touchEnd");
+  await page.waitForTimeout(100);
+  const after = await stage.boundingBox();
+  const grown = after.width / before.width;
+  if (grown < 2.5 || grown > 3.5) throw new Error(`two fingers zoomed the photo ${grown.toFixed(2)} times, not 3`);
+  const place = (box) => (y - box.y) / box.height;
+  if (Math.abs(place(before) - place(after)) > 0.02) throw new Error("the place between the fingers moved away");
+  if (!(await dialog.isVisible())) throw new Error("two fingers closed the sheet");
+  await dialog.locator("button:has(.lucide-zoom-out)").click();
 }
 
 async function photoWalk(page, shot) {
@@ -1005,6 +1153,7 @@ async function photoWalk(page, shot) {
   // The price stands on the same line, far to the right: another column, no part of the phrase.
   if (await dialog.locator(".border-dashed").count()) throw new Error("a word of another column is offered to the phrase");
   await check("words_phrase");
+  if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) await smallPrint(page, dialog, taken);
   // The server never answers here: the word must still show as saved, with nothing left to wait for.
   await page.route("**/api/photo/save", () => {});
   await dialog.locator("li .filter-chip").first().click();
@@ -1290,6 +1439,8 @@ async function audit() {
           articles: articleWalk,
           pick: pickWalk,
           path: pathWalk,
+          rules: rulesWalk,
+          rulesLesson: lessonWalk,
           steps: stepsWalk,
           settings: levelsWalk,
           welcome: welcomeWalk,

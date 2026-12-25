@@ -29,7 +29,7 @@ export const PROGRESS_MILESTONES = [10, 50, 100, 250, 500] as const;
  * and `mentor_turn` because the mentor is Plus/Pro-only — a Free learner could
  * never use it to reach the same goal.
  */
-const ACTIVE_DAY_KINDS: ReadonlySet<string> = new Set(["review", "save", "mature"]);
+const ACTIVE_DAY_KINDS: ReadonlySet<string> = new Set(["review", "save", "mature", "lesson"]);
 
 export function isActiveDayKind(kind: string): boolean {
   return ACTIVE_DAY_KINDS.has(kind);

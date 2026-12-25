@@ -123,5 +123,6 @@ export async function explainWord(request: ExplainRequest, deps: WordExplainDeps
     swaps: review.swaps,
     helpers: review.helpers,
     definition: review.definition,
+    example: review.example,
   };
 }

@@ -1,0 +1,371 @@
+{
+  "id": "en.link.relative-extra",
+  "kind": "topic",
+  "lang": "en",
+  "group": "link",
+  "level": "B2",
+  "form": "non-defining relative clauses",
+  "variety": "en-GB",
+  "sources": [
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/relative-pronouns-relative-clauses",
+      "section": "Relative pronouns and relative clauses",
+      "reasons": [
+        "r1",
+        "r2",
+        "r3",
+        "r6"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/relative-clauses-non-defining-relative-clauses",
+      "section": "Non-defining relative clauses",
+      "reasons": [
+        "r1",
+        "r4",
+        "r5"
+      ],
+      "readOn": "2026-12-25"
+    }
+  ],
+  "prerequisites": [
+    "en.link.relative"
+  ],
+  "related": [
+    "en.link.relative"
+  ],
+  "forms": [
+    [
+      "@people",
+      "who",
+      "Anna, who lives here, …"
+    ],
+    [
+      "@things",
+      "which",
+      "my bike, which is old, …"
+    ],
+    [
+      "@owner",
+      "whose",
+      "Anna, whose brother sings, …"
+    ],
+    [
+      "@place",
+      "where",
+      "York, where I was born, …"
+    ]
+  ],
+  "reasons": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6"
+  ],
+  "examples": [
+    "My brother, who lives in Oslo, hates snow.",
+    "The key, which was in my pocket, has disappeared.",
+    "Our neighbour, whose cat sleeps at our place, has bought it a bed."
+  ],
+  "lessons": [
+    {
+      "n": 1,
+      "place": "B2.1.2/2",
+      "notice": {
+        "text": "LOST: a small blue suitcase, which belongs to a magician. The suitcase, whose lock is broken, was last seen at the station, where its owner bought a sandwich. Inside there is a white rabbit called Steve. Steve, who has travelled a lot, will not be afraid of you. He may, however, eat your ticket. If you find the suitcase, please do not say \"abracadabra\". Call Martin, who is very worried, or just follow the carrots.",
+        "questions": [
+          {
+            "id": "n1/1",
+            "answer": "Its lock is broken.",
+            "wrong": [
+              "It is empty.",
+              "It is too big."
+            ]
+          },
+          {
+            "id": "n1/2",
+            "answer": "a rabbit",
+            "wrong": [
+              "a magician",
+              "a ticket inspector"
+            ]
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "id": "l1/1",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "My sister, ___ lives in Rome, is coming on Friday.",
+          "answer": "who",
+          "wrong": [
+            "which",
+            "what"
+          ]
+        },
+        {
+          "id": "l1/2",
+          "kind": "sort",
+          "reason": "r6",
+          "groups": [
+            "needed",
+            "extra"
+          ],
+          "items": [
+            {
+              "text": "The man who called you is here.",
+              "group": 0
+            },
+            {
+              "text": "My father, who is seventy, still swims.",
+              "group": 1
+            },
+            {
+              "text": "The keys which were on the table are gone.",
+              "group": 0
+            },
+            {
+              "text": "London, which I love, is expensive.",
+              "group": 1
+            }
+          ]
+        },
+        {
+          "id": "l1/3",
+          "kind": "choose",
+          "reason": "r2",
+          "prompt": "My bike, ___ I bought last week, has already been stolen.",
+          "answer": "which",
+          "wrong": [
+            "that",
+            "what"
+          ]
+        },
+        {
+          "id": "l1/4",
+          "kind": "join",
+          "reason": "r4",
+          "from": [
+            "This is Anna.",
+            "Her brother plays for Arsenal."
+          ],
+          "use": "whose",
+          "start": "This is Anna,",
+          "accept": [
+            "This is Anna, whose brother plays for Arsenal."
+          ]
+        },
+        {
+          "id": "l1/5",
+          "kind": "choose",
+          "reason": "r5",
+          "prompt": "We stayed in York, ___ my grandmother was born.",
+          "answer": "where",
+          "wrong": [
+            "which",
+            "who"
+          ]
+        },
+        {
+          "id": "l1/6",
+          "kind": "fix",
+          "reason": "r2",
+          "prompt": "My laptop, [that] is only a year old, doesn't start.",
+          "accept": [
+            "which"
+          ]
+        },
+        {
+          "id": "l1/7",
+          "kind": "order",
+          "reason": "r1",
+          "tiles": [
+            "my uncle,",
+            "who",
+            "is",
+            "eighty,",
+            "still",
+            "rides",
+            "a motorbike"
+          ],
+          "accept": [
+            "My uncle, who is eighty, still rides a motorbike.",
+            "My uncle, who still rides a motorbike, is eighty."
+          ]
+        },
+        {
+          "id": "l1/8",
+          "kind": "join",
+          "reason": "r1",
+          "from": [
+            "The car was very cheap.",
+            "It has no back seats."
+          ],
+          "use": "which",
+          "start": "The car,",
+          "accept": [
+            "The car, which has no back seats, was very cheap.",
+            "The car, which was very cheap, has no back seats."
+          ]
+        }
+      ],
+      "samples": [
+        "My neighbour, who never says hello, brought me a cake yesterday.",
+        "My old jacket, which has no buttons left, is still the warmest."
+      ]
+    }
+  ],
+  "reserve": [
+    {
+      "id": "reserve/1",
+      "kind": "choose",
+      "reason": "r4",
+      "prompt": "The bag, ___ handle is broken, is still my favourite.",
+      "answer": "whose",
+      "wrong": [
+        "which",
+        "that"
+      ]
+    },
+    {
+      "id": "reserve/2",
+      "kind": "fix",
+      "reason": "r1",
+      "prompt": "My boss, [which] never smiles, laughed today.",
+      "accept": [
+        "who"
+      ]
+    },
+    {
+      "id": "reserve/3",
+      "kind": "join",
+      "reason": "r1",
+      "from": [
+        "I lost my umbrella.",
+        "It was a present from my mother."
+      ],
+      "use": "which",
+      "start": "I lost my umbrella,",
+      "accept": [
+        "I lost my umbrella, which was a present from my mother."
+      ]
+    },
+    {
+      "id": "reserve/4",
+      "kind": "choose",
+      "reason": "r5",
+      "prompt": "The Blue Café, ___ we first met, is now a bank.",
+      "answer": "where",
+      "wrong": [
+        "which",
+        "that"
+      ]
+    },
+    {
+      "id": "reserve/5",
+      "kind": "fix",
+      "reason": "r2",
+      "prompt": "Our teacher, [that] comes from Leeds, has a strong accent.",
+      "accept": [
+        "who"
+      ]
+    },
+    {
+      "id": "reserve/6",
+      "kind": "order",
+      "reason": "r1",
+      "tiles": [
+        "the red suitcase,",
+        "which",
+        "has",
+        "a broken lock,",
+        "is",
+        "mine"
+      ],
+      "accept": [
+        "The red suitcase, which has a broken lock, is mine.",
+        "The red suitcase, which is mine, has a broken lock."
+      ]
+    },
+    {
+      "id": "reserve/7",
+      "kind": "choose",
+      "reason": "r4",
+      "prompt": "My neighbour, ___ dog barks all night, is deaf.",
+      "answer": "whose",
+      "wrong": [
+        "who",
+        "which"
+      ]
+    },
+    {
+      "id": "reserve/8",
+      "kind": "join",
+      "reason": "r5",
+      "from": [
+        "We spent a week in Porto.",
+        "It rained every day there."
+      ],
+      "use": "where",
+      "start": "We spent a week in Porto,",
+      "accept": [
+        "We spent a week in Porto, where it rained every day."
+      ]
+    },
+    {
+      "id": "reserve/9",
+      "kind": "fix",
+      "reason": "r1",
+      "prompt": "This ring, [what] I found on the beach, is gold.",
+      "accept": [
+        "which"
+      ]
+    },
+    {
+      "id": "reserve/10",
+      "kind": "choose",
+      "reason": "r3",
+      "prompt": "My old phone, ___ I never liked, worked for nine years.",
+      "answer": "which",
+      "wrong": [
+        "that",
+        "it"
+      ]
+    },
+    {
+      "id": "reserve/11",
+      "kind": "order",
+      "reason": "r1",
+      "tiles": [
+        "my car,",
+        "which",
+        "is",
+        "red,",
+        "needs",
+        "a new door"
+      ],
+      "accept": [
+        "My car, which is red, needs a new door.",
+        "My car, which needs a new door, is red."
+      ]
+    },
+    {
+      "id": "reserve/12",
+      "kind": "join",
+      "reason": "r4",
+      "from": [
+        "Mr Hill is my dentist.",
+        "His hands are always cold."
+      ],
+      "use": "whose",
+      "start": "Mr Hill,",
+      "accept": [
+        "Mr Hill, whose hands are always cold, is my dentist."
+      ]
+    }
+  ]
+}

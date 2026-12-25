@@ -6,7 +6,7 @@
  * 2. The one who guesses is never told the word; the one who reviews is.
  * 3. A word is passed when one of the guesses is the word, or another name for exactly the same thing, or when the
  *    judge, who knows the word, finds that the description fits it and is enough.
- * 4. After a miss the learner sees the wrong guesses; after a hit only the right one. The definition comes with both.
+ * 4. After a miss the learner sees the wrong guesses; after a hit only the right one. The definition and a sentence with the word come with both.
  *    So does the check of the language: at most two mistakes with their reasons. A changed capital letter or comma is no mistake.
  * 5. Saying the word itself costs nothing: no AI call, no attempt.
  * 6. The daily allowance comes from settings per plan and is checked before the AI is called; no plan and no role passes
@@ -36,7 +36,7 @@ const entry = {
   translations: [{ targetLangId: 1, text: "собеседование" }],
 };
 
-const SWAP = { said: "talk to get work", better: "conversation about a job", why: "так говорят чаще" };
+const SWAP = { said: "talk to get work", better: "conversation about a job", meaning: "разговор о работе" };
 const HELPER = { text: "employer", meaning: "работодатель" };
 const REVIEW = {
   inAskedLanguage: true,
@@ -45,6 +45,7 @@ const REVIEW = {
   betterWords: [] as (typeof SWAP)[],
   helpfulWords: [HELPER],
   dictionaryDefinition: "a formal meeting where somebody asks you questions",
+  wordInUse: "She has an interview at the bank tomorrow.",
 };
 
 function setup({
@@ -189,6 +190,7 @@ describe("explainWord", () => {
       swaps: [],
       helpers: [HELPER],
       definition: REVIEW.dictionaryDefinition,
+      example: REVIEW.wordInUse,
     });
     const [guess, review] = prompts as [string, string];
     expect(guess).not.toMatch(/interview|собеседование/i);
@@ -208,6 +210,7 @@ describe("explainWord", () => {
       swaps: [SWAP],
       helpers: [HELPER],
       definition: REVIEW.dictionaryDefinition,
+      example: REVIEW.wordInUse,
     });
   });
 
@@ -221,25 +224,31 @@ describe("explainWord", () => {
     ["an ending", { said: "peoples", better: "people" }],
     ["a small word", { said: "is evident", better: "it is evident" }],
     ["the played word itself", { said: "a talk", better: "an interview" }],
+    ["a word the learner has already said", { said: "a talk", better: "the room" }],
     ["words nobody said", { said: "a chat", better: "a discussion" }],
   ])("never offers %s as a better word", async (_name, swap) => {
-    const { describeIt } = setup({ review: { betterWords: [{ ...swap, why: "потому что" }] } });
+    const { describeIt } = setup({ review: { betterWords: [{ ...swap, meaning: "слово" }] } });
     expect(await describeIt("a talk for peoples in the room. is evident")).toMatchObject({ swaps: [] });
   });
 
-  it("offers at most two better words and four helpers, never the played word or one twice", async () => {
-    const words = ["employer", "Employer", "an interview", " ", "job", "to hire", "candidate", "question"];
+  it("offers at most one better word and two helpers, never the played word or one twice", async () => {
+    const words = [
+      "conversation about a job",
+      "employer",
+      "Employer",
+      "an interview",
+      " ",
+      "job",
+      "to hire",
+      "candidate",
+      "question",
+    ];
     const { describeIt } = setup({
       review: { betterWords: [SWAP, SWAP, SWAP], helpfulWords: words.map((text) => ({ text, meaning: "слово" })) },
     });
     const answer = await describeIt("a talk to get work");
-    expect(answer).toMatchObject({ swaps: [SWAP, SWAP] });
-    expect("helpers" in answer && answer.helpers.map(({ text }) => text)).toEqual([
-      "Employer",
-      "job",
-      "to hire",
-      "candidate",
-    ]);
+    expect(answer).toMatchObject({ swaps: [SWAP] });
+    expect("helpers" in answer && answer.helpers.map(({ text }) => text)).toEqual(["Employer", "job"]);
   });
 
   it("says when the description is in another language", async () => {

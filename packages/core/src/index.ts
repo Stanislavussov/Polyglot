@@ -179,7 +179,19 @@ export type {
   WordPair,
   WordToShare,
 } from "./ports/shared-word.repository.js";
+export type {
+  NewStudyMark,
+  StudyContentRepository,
+  StudyMark,
+  StudyMarkKind,
+  StudyTopicRow,
+} from "./ports/study-content.repository.js";
 export type { StudyDayRepository } from "./ports/study-day.repository.js";
+export type {
+  GrammarTopicState,
+  StudyProgress,
+  StudyProgressRepository,
+} from "./ports/study-progress.repository.js";
 export type {
   CreateSubscriptionInput,
   Subscription,
@@ -353,12 +365,14 @@ export {
 export { tutorVoice, VOICE_SAMPLE_TEXT } from "./modules/conversation/tutor-voice.js";
 export { keepWrittenMistakes } from "./modules/conversation/written-mistakes.js";
 export * from "./modules/entitlements/index.js";
+export * from "./modules/exercises/index.js";
 export * from "./modules/expressions/index.js";
 export * from "./modules/friends/friend-card.js";
 export { withFriendNews } from "./modules/friends/friend-news.js";
 export * from "./modules/friends/service.js";
 export { type PhraseGame, savedGamePhrases, saveGamePhrase } from "./modules/game-phrases/game-phrases.js";
 export * from "./modules/grammar-check/index.js";
+export * from "./modules/grammar-track/index.js";
 export { defaultDictionaryName } from "./modules/i18n/default-dictionary-name.js";
 export * from "./modules/i18n/index.js";
 export * from "./modules/identity/accounts.js";
@@ -628,6 +642,7 @@ export {
   pickResultSchema,
   pickWords,
   presetTitle,
+  rotateTopics,
   savePickedItem,
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";

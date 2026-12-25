@@ -1,0 +1,411 @@
+{
+  "id": "en.link.reporting-verbs",
+  "kind": "topic",
+  "lang": "en",
+  "group": "link",
+  "level": "B2",
+  "form": "claim, argue, admit, deny, insist, doubt",
+  "variety": "en-GB",
+  "sources": [
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/c1/patterns-reporting-verbs",
+      "section": "Patterns with reporting verbs",
+      "reasons": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/argue",
+      "section": "argue: sense 2",
+      "reasons": [
+        "r1"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/admit",
+      "section": "GRAMMAR: admit",
+      "reasons": [
+        "r2"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/deny",
+      "section": "GRAMMAR: deny",
+      "reasons": [
+        "r2"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/insist",
+      "section": "GRAMMAR: insist",
+      "reasons": [
+        "r3"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/doubt",
+      "section": "GRAMMAR: doubt",
+      "reasons": [
+        "r4"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/according-to",
+      "section": "according to: usage note",
+      "reasons": [
+        "r5"
+      ],
+      "readOn": "2026-12-25"
+    }
+  ],
+  "prerequisites": [
+    "en.link.say-tell",
+    "en.verb.ing-or-to"
+  ],
+  "related": [
+    "en.link.reported-speech"
+  ],
+  "forms": [
+    [
+      "@claims",
+      "claim / argue + that",
+      "He claims that it works."
+    ],
+    [
+      "@admits",
+      "admit / deny + -ing",
+      "She denied taking it."
+    ],
+    [
+      "@insists",
+      "insist on + -ing",
+      "They insist on paying."
+    ],
+    [
+      "@doubts",
+      "doubt + whether / if",
+      "I doubt if it works."
+    ]
+  ],
+  "reasons": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5"
+  ],
+  "examples": [
+    "He claims that he saw a wolf.",
+    "She denies writing the letter.",
+    "I doubt whether he will come back."
+  ],
+  "lessons": [
+    {
+      "n": 1,
+      "place": "B2.1.6/6",
+      "notice": {
+        "text": "According to a new study, people who put things off are not lazy. The author, Dr Hale, argues that we run away from feelings, not from work. She admits that the study was small: only forty students took part. She denies blaming phones, although she mentions them on every page. Some of her colleagues doubt whether the results are true for older people. Dr Hale insists on repeating the study. She claims that it will start soon. It was planned for 2019.",
+        "questions": [
+          {
+            "id": "n1/1",
+            "answer": "The study was small.",
+            "wrong": [
+              "Students are lazy.",
+              "Phones are the problem."
+            ]
+          },
+          {
+            "id": "n1/2",
+            "answer": "some of her colleagues",
+            "wrong": [
+              "the students",
+              "Dr Hale"
+            ]
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "id": "l1/1",
+          "kind": "sort",
+          "reason": "r4",
+          "groups": [
+            "sure",
+            "unsure"
+          ],
+          "items": [
+            {
+              "text": "She claims that it works.",
+              "group": 0
+            },
+            {
+              "text": "He doubts whether it works.",
+              "group": 1
+            },
+            {
+              "text": "They insist that it is safe.",
+              "group": 0
+            },
+            {
+              "text": "I doubt if he knows.",
+              "group": 1
+            }
+          ]
+        },
+        {
+          "id": "l1/2",
+          "kind": "choose",
+          "reason": "r2",
+          "prompt": "He admitted ___ the window.",
+          "answer": "breaking",
+          "wrong": [
+            "to break",
+            "break"
+          ]
+        },
+        {
+          "id": "l1/3",
+          "kind": "fix",
+          "reason": "r5",
+          "prompt": "[According to me], the film is too long.",
+          "accept": [
+            "In my opinion",
+            "In my view",
+            "I think",
+            "I think that",
+            "To my mind",
+            "If you ask me"
+          ]
+        },
+        {
+          "id": "l1/4",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "She insisted ___ paying for dinner.",
+          "answer": "on",
+          "wrong": [
+            "in",
+            "to"
+          ]
+        },
+        {
+          "id": "l1/5",
+          "kind": "join",
+          "reason": "r2",
+          "from": [
+            "\"I didn't take the money,\" he said."
+          ],
+          "start": "He denied",
+          "accept": [
+            "He denied taking the money.",
+            "He denied that he had taken the money.",
+            "He denied he had taken the money.",
+            "He denied that he took the money.",
+            "He denied he took the money.",
+            "He denied having taken the money."
+          ]
+        },
+        {
+          "id": "l1/6",
+          "kind": "choose",
+          "reason": "r4",
+          "prompt": "Many scientists doubt ___ the plan will work.",
+          "answer": "whether",
+          "wrong": [
+            "about",
+            "what"
+          ]
+        },
+        {
+          "id": "l1/7",
+          "kind": "form",
+          "reason": "r2",
+          "prompt": "The minister denied ___ about the letter.",
+          "base": "know",
+          "accept": [
+            "knowing",
+            "having known"
+          ]
+        },
+        {
+          "id": "l1/8",
+          "kind": "order",
+          "reason": "r1",
+          "tiles": [
+            "the author",
+            "argues",
+            "that",
+            "cities",
+            "should",
+            "be",
+            "quieter"
+          ],
+          "accept": [
+            "The author argues that cities should be quieter."
+          ]
+        }
+      ],
+      "samples": [
+        "The author claims that cats understand us, but I doubt it.",
+        "He admits that the plan is expensive, but he insists on trying it."
+      ]
+    }
+  ],
+  "reserve": [
+    {
+      "id": "reserve/1",
+      "kind": "choose",
+      "reason": "r2",
+      "prompt": "The boy denied ___ the cake, but there was chocolate on his face.",
+      "answer": "eating",
+      "wrong": [
+        "to eat",
+        "eat"
+      ]
+    },
+    {
+      "id": "reserve/2",
+      "kind": "form",
+      "reason": "r3",
+      "prompt": "She insists on ___ everything herself.",
+      "base": "do",
+      "accept": [
+        "doing"
+      ]
+    },
+    {
+      "id": "reserve/3",
+      "kind": "fix",
+      "reason": "r2",
+      "prompt": "He admitted [to steal] the bike.",
+      "accept": [
+        "stealing",
+        "to stealing",
+        "having stolen",
+        "to having stolen",
+        "that he had stolen",
+        "he had stolen",
+        "that he stole",
+        "he stole"
+      ]
+    },
+    {
+      "id": "reserve/4",
+      "kind": "choose",
+      "reason": "r5",
+      "prompt": "___ the report, prices will rise in spring.",
+      "answer": "According to",
+      "wrong": [
+        "According",
+        "According by"
+      ]
+    },
+    {
+      "id": "reserve/5",
+      "kind": "fix",
+      "reason": "r3",
+      "prompt": "They insisted [to come] with us.",
+      "accept": [
+        "on coming"
+      ]
+    },
+    {
+      "id": "reserve/6",
+      "kind": "order",
+      "reason": "r4",
+      "tiles": [
+        "I",
+        "doubt",
+        "if",
+        "he",
+        "will",
+        "come",
+        "today"
+      ],
+      "accept": [
+        "I doubt if he will come today."
+      ]
+    },
+    {
+      "id": "reserve/7",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "The company claims ___ its water is the purest in the world.",
+      "answer": "that",
+      "wrong": [
+        "to",
+        "of"
+      ]
+    },
+    {
+      "id": "reserve/8",
+      "kind": "join",
+      "reason": "r2",
+      "from": [
+        "\"Yes, I forgot your birthday,\" he told me."
+      ],
+      "start": "He admitted",
+      "accept": [
+        "He admitted forgetting my birthday.",
+        "He admitted to forgetting my birthday.",
+        "He admitted having forgotten my birthday.",
+        "He admitted that he had forgotten my birthday.",
+        "He admitted he had forgotten my birthday.",
+        "He admitted that he forgot my birthday.",
+        "He admitted he forgot my birthday."
+      ]
+    },
+    {
+      "id": "reserve/9",
+      "kind": "form",
+      "reason": "r2",
+      "prompt": "Nobody admits to ___ it.",
+      "base": "break",
+      "accept": [
+        "breaking",
+        "having broken"
+      ]
+    },
+    {
+      "id": "reserve/10",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "He ___ that smaller classes are better and gives three reasons.",
+      "answer": "argues",
+      "wrong": [
+        "insists on",
+        "argues about"
+      ]
+    },
+    {
+      "id": "reserve/11",
+      "kind": "fix",
+      "reason": "r2",
+      "prompt": "She denied [to know] him.",
+      "accept": [
+        "knowing",
+        "that she knew",
+        "having known"
+      ]
+    },
+    {
+      "id": "reserve/12",
+      "kind": "choose",
+      "reason": "r4",
+      "prompt": "I ___ whether she will agree: she hates the idea.",
+      "answer": "doubt",
+      "wrong": [
+        "claim",
+        "insist"
+      ]
+    }
+  ]
+}

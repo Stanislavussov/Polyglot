@@ -1,6 +1,7 @@
 # Task 101 — Грамматика по темам и глубокий тест
 
 **Status:** 🔲 To Do (предложение, ждёт решения владельца)
+**Продолжение:** [Task 102](102-big-path/README.md) — весь план от нуля до C1; где расходятся, верен он
 **Category:** Feature / Learning content
 **Created:** 2026-12-25
 **Related:** Task 100 («Путь»), Task 89 (слабые места), `packages/core/src/modules/placement`, `learning_mistakes`

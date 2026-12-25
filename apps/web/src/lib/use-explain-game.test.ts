@@ -30,6 +30,7 @@ const GUESSED = {
   swaps: [],
   helpers: [],
   definition: "a tall plant",
+  example: "The tree gives shade.",
 };
 const MISSED = { ...GUESSED, status: "missed", guesses: ["house"] };
 

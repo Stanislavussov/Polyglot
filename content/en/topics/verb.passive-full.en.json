@@ -1,0 +1,37 @@
+{
+  "title": "No matter who does it",
+  "can": "explain what is done to a thing without naming who does it",
+  "about": "Explain how something is done when it does not matter who does it",
+  "rule": "When the work matters and not who does it: be in the right tense + past participle. The glass is made here. If it is going on right now, add being: is being made.",
+  "extra": {
+    "2": "After must, can, should and have to use be + past participle: must be cleaned, has to be dried."
+  },
+  "choice": "The form: be in the right tense + past participle.",
+  "labels": {
+    "doer": "Who does it matters",
+    "nodoer": "The work matters",
+    "usual": "Usually",
+    "now": "Right now",
+    "done": "Already done",
+    "must": "Has to be done"
+  },
+  "reasons": {
+    "r1": "The thing does nothing itself; something is done to it: be + past participle.",
+    "r2": "It is going on right now: is / are being + past participle.",
+    "r3": "After must, can, should, have to: be + past participle.",
+    "r4": "Use by for the person who did it and with for the tool."
+  },
+  "examples": [
+    "Every night, whoever the baker is.",
+    "Somebody is in there with a mop.",
+    "First dry it, then go on."
+  ],
+  "notice": {
+    "n1/1": "Who opens the letter?",
+    "n1/2": "What does the machine do with the letter?"
+  },
+  "own": {
+    "1": "How is the thing you eat or drink in the morning made? One sentence, no names.",
+    "2": "Somebody will stay at your place for a week. Three instructions: what has to be watered, closed, fed or washed."
+  }
+}

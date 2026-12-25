@@ -1,0 +1,35 @@
+{
+  "title": "The author claims",
+  "can": "pass on an author's idea and keep it apart from your own",
+  "about": "Refer to an author: they claim, admit, doubt",
+  "rule": "The verb shows how the author feels about the idea. Claim, argue, admit, deny, insist + that and a whole clause. Admit and deny + verb with -ing. Insist on + -ing. Doubt + whether, if or that.",
+  "choice": "Look at what follows the verb.",
+  "labels": {
+    "sure": "This person is sure",
+    "unsure": "This person is not sure",
+    "claims": "Claims",
+    "admits": "Admits, denies",
+    "insists": "Insists",
+    "doubts": "Doubts"
+  },
+  "reasons": {
+    "r1": "Claim and argue take that and a whole clause.",
+    "r2": "Admit and deny take a verb with -ing. Admit to breaking is also right, but not admit to break.",
+    "r3": "Insist on takes a verb with -ing.",
+    "r4": "Not sure: doubt + whether or if (that is possible too).",
+    "r5": "According to is for another person or a source. For yourself say in my opinion."
+  },
+  "examples": [
+    "He says so; we do not know.",
+    "She says she did not.",
+    "I think he probably won't."
+  ],
+  "notice": {
+    "n1/1": "What does Dr Hale admit?",
+    "n1/2": "Who is not sure about the results?"
+  },
+  "own": {
+    "1": "An idea you have read or heard lately. One sentence: who claims what, and whether you believe it."
+  },
+  "extra": {}
+}

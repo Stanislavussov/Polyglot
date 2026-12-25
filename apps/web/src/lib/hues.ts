@@ -12,6 +12,7 @@ const SECTION: Partial<Record<PageName, Hue>> = {
   learn: "violet",
   games: "violet",
   mentor: "violet",
+  rules: "violet",
   grammar: "violet",
   expressions: "violet",
   pick: "violet",

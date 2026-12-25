@@ -32,6 +32,7 @@ export const GROUPED_FEATURE_IDS = [
   "expressions",
   "videos",
   "articles",
+  "rules",
   "grammar",
   "lesson",
   "mistakes",
@@ -55,7 +56,7 @@ export const OFF_GROUP = "role:nobody";
 /** Where a feature starts until the admin panel moves it: everybody, but for what is still being tried out. */
 export function defaultGroup(id: GroupedFeatureId): string {
   if (id === "talk") return ADMIN_GROUP;
-  return id === "lesson" || id === "mistakes" || id === "path" ? TESTER_GROUP : "free";
+  return id === "lesson" || id === "mistakes" || id === "path" || id === "rules" ? TESTER_GROUP : "free";
 }
 
 /** Everything the website asks about before it draws a button, a tile or a page. */

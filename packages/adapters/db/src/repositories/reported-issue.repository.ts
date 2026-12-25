@@ -1,6 +1,6 @@
 import type { IssueArea, IssueReportExtras, ScreenshotMime } from "@polyglot/core";
 import type { SQL } from "drizzle-orm";
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, countDistinct, desc, eq, gt, ilike, or, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { escapeLikePattern } from "../like-escape.js";
 import type { IssueStatus, IssueType, ReportedIssue } from "../schema.js";
@@ -69,7 +69,13 @@ export const reportedIssueRepository = {
     extras: IssueReportExtras = {},
   ): Promise<ReportedIssue> {
     const db = getDb();
-    const values = { userId, type, description, ...(extras.area ? { area: extras.area } : {}) };
+    const values = {
+      userId,
+      type,
+      description,
+      ...(extras.area ? { area: extras.area } : {}),
+      ...(extras.contentRef ? { contentRef: extras.contentRef } : {}),
+    };
     const screenshot = extras.screenshot;
     if (!screenshot) {
       const rows = await db.insert(reportedIssues).values(values).returning();
@@ -83,6 +89,14 @@ export const reportedIssueRepository = {
         .values({ issueId: issue.id, mime: screenshot.mime, data: screenshot.bytes });
       return issue;
     });
+  },
+
+  async countComplainers(contentRef: string, since: Date | null): Promise<number> {
+    const [row] = await getDb()
+      .select({ people: countDistinct(reportedIssues.userId) })
+      .from(reportedIssues)
+      .where(and(eq(reportedIssues.contentRef, contentRef), since ? gt(reportedIssues.createdAt, since) : undefined));
+    return row?.people ?? 0;
   },
 
   async getScreenshot(issueId: number): Promise<{ mime: ScreenshotMime; data: Uint8Array } | null> {

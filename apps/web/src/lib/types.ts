@@ -15,7 +15,6 @@ export interface Me {
   /** Null for whoever needs no list of first steps. */
   firstSteps?: {
     setupDone: boolean;
-    translated: boolean;
     /** Null: not open to this learner, so not listed. The same for the level test. */
     picked: boolean | null;
     levelTested: boolean | null;
@@ -259,6 +258,8 @@ export interface IssueReport {
   description: string;
   /** base64 of the picture, already within the server's size limit. */
   screenshot?: string;
+  /** An exercise of a lesson, `en.verb.past-perfect#l2/3`, and the version that was on screen. */
+  content?: { ref: string; hash: string };
 }
 
 export type SettingsPatch = Partial<Pick<Settings, "interfaceLang" | "nativeLang" | "learningLangs" | "levels">> & {
@@ -513,6 +514,7 @@ export type LearnPageName =
   | "learn"
   | "games"
   | "mentor"
+  | "rules"
   | "grammar"
   | "expressions"
   | "pick"

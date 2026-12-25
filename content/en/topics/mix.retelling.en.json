@@ -1,0 +1,19 @@
+{
+  "title": "Retelling without jumps",
+  "can": "retell a story without mixing up the tenses",
+  "about": "Retell someone's story without mixing up the tenses",
+  "rule": "Retell the story in the past. What was already over for the teller moves one more step back: had + past participle.",
+  "choice": "The retelling is in the past: am → was, will → would, have seen → had seen.",
+  "reasons": {
+    "r1": "The retelling is in the past: the tense moves one step back.",
+    "r2": "It was already over at the time of that conversation: had + past participle.",
+    "r3": "Someone's question: normal word order, without do."
+  },
+  "own": {
+    "1": "Retell in three sentences the last thing a friend told you: what had happened to them and what they asked you."
+  },
+  "extra": {},
+  "labels": {},
+  "notice": {},
+  "examples": []
+}

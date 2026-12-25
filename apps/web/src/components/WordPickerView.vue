@@ -15,12 +15,16 @@
         <AppSelect id="pick-lang" v-model="lang" :options="langs.map((option) => ({ value: option.code, label: option.name, lang: option.code }))" />
       </div>
       <ul class="grid gap-3 sm:grid-cols-2">
-        <li v-for="preset in shownPresets" :key="preset.id">
-          <button type="button" class="card flex min-h-16 w-full items-center gap-3 text-left text-xl font-semibold state-layer" @click="generate(preset.id)">
-            <span class="text-2xl" aria-hidden="true">{{ preset.emoji }}</span>{{ preset.title }}
+        <li v-for="preset in offered" :key="preset.id" class="grid">
+          <!-- Room for two lines, so a deal of longer titles does not move the button below. -->
+          <button type="button" class="card flex min-h-24 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="generate(preset.id)">
+            <TopicIcon :slug="preset.slug" />{{ preset.title }}
           </button>
         </li>
       </ul>
+      <button v-if="shownPresets.length > TOPICS_AT_ONCE" type="button" class="btn-secondary max-md:w-full" @click="dealTopics">
+        <RefreshCw class="size-5" aria-hidden="true" />{{ t("web.learn.pick.otherTopics") }}
+      </button>
     </template>
 
     <MonsterLoader v-if="busy" compact :label="t('web.learn.pick.generating')" />
@@ -28,7 +32,7 @@
     <p v-else-if="errorKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(errorKey) }}</p>
 
     <section v-if="set && !busy" class="space-y-4" aria-live="polite">
-      <h2 class="text-2xl font-semibold">{{ set.run.emoji }} {{ set.run.title }}</h2>
+      <h2 class="flex items-center gap-3 text-2xl font-semibold"><TopicIcon :slug="openedSlug" />{{ set.run.title }}</h2>
       <ul class="space-y-3">
         <li v-for="item in set.items" :key="item.id">
           <PickItemCard
@@ -47,7 +51,7 @@
       </ul>
       <!-- Right-handed thumb zone: the main action, more words, sits last on the right. -->
       <div class="flex justify-end gap-2 max-md:contents">
-        <button type="button" class="btn-secondary max-md:mt-4 max-md:w-full" @click="set = null">{{ t("web.learn.pick.otherTopics") }}</button>
+        <button type="button" class="btn-secondary max-md:mt-4 max-md:w-full" @click="leaveSet">{{ t("web.learn.pick.otherTopics") }}</button>
         <div class="block-action flex justify-end gap-2 max-md:mt-4">
           <button type="button" class="btn-secondary" :disabled="set.items.every((item) => saveState(item) === 'saved')" @click="saveAll">
             {{ t("web.learn.pick.saveAll") }}
@@ -60,8 +64,9 @@
 </template>
 
 <script setup lang="ts">
+import { RefreshCw } from "lucide-vue-next";
 import BackLink from "./BackLink.vue";
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { markStep } from "../lib/first-steps";
@@ -70,10 +75,12 @@ import { type LangOption, learnApi, type PickedSet, type PickItem, type PickPres
 import type { SaveState } from "../lib/save-button";
 import { settings } from "../lib/settings-store";
 import { toast } from "../lib/toast";
+import { dealt, TOPICS_AT_ONCE } from "../lib/topic-deal";
 import AppSelect from "./AppSelect.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import PickItemCard from "./PickItemCard.vue";
+import TopicIcon from "./TopicIcon.vue";
 
 const loading = ref(true);
 const noLanguage = ref(false);
@@ -98,6 +105,23 @@ const langs = computed<LangOption[]>(() => {
 
 const shownPresets = computed(() => presets.value.filter((preset) => preset.langs.some((option) => option.code === lang.value)));
 
+const deal = ref(0);
+const offered = computed(() => dealt(shownPresets.value, deal.value));
+const openedSlug = computed(() => presets.value.find((preset) => preset.id === set.value?.run.presetId)?.slug);
+watch(lang, () => {
+  deal.value = 0;
+});
+
+function dealTopics(): void {
+  deal.value += 1;
+}
+
+// Back from a set, the learner asked for other topics: not the six they just chose from.
+function leaveSet(): void {
+  set.value = null;
+  dealTopics();
+}
+
 function keepLangValid(): void {
   if (!langs.value.some((option) => option.code === lang.value)) lang.value = langs.value[0]?.code;
 }
@@ -115,6 +139,7 @@ async function generate(presetId: number | null): Promise<void> {
       empty.value = true;
       set.value = null;
       presets.value = outcome.others;
+      deal.value = 0;
       keepLangValid();
     } else {
       empty.value = false;

@@ -281,7 +281,8 @@ only for the English string is broken.
   is `VideoCard` everywhere (`VideoThumb` preview with the length, title, channel, one meta line, actions flush right), a YouTube video to choose is `FoundVideoCard`, a channel's round picture
   is `ChannelAvatar` (its first letter until there is one), a phrase found in a video or an article is
   `PhraseCard`, the bar and "Step 2 of 3" of any
-  walk-through is `StepProgress` (the onboarding, the install guide), a choice of one is `AppSelect`, of several in a field `AppChecks`, a tick row in a
+  walk-through is `StepProgress` (the onboarding, the install guide), the language, bar and close button over a run of questions is
+  `TaskProgress` (the level test, a grammar lesson), one question with its answer and complaint is `StudyExercise`, a choice of one is `AppSelect`, of several in a field `AppChecks`, a tick row in a
   floating panel `MenuCheck`. A new
   shared component that others should reach for gets a line in this file.
 
@@ -404,9 +405,13 @@ left when a text could not be placed.
   **Taking words works as selecting text does on a phone** (owner, 2026-12-25): a tap or a double tap on any printed word takes
   it, the handles at its ends stretch it to a phrase (`PhotoHandles`), a mouse sweeps over the words. `PhotoPick` stays at the
   bottom with what is taken, its translation and the neighbouring words to add: the way for small print and a keyboard. A second
-  tap on the word held now lets it go; the second tap of a double tap never does. A phrase stays inside its paragraph and under six
+  tap on the word held now lets it go; the second tap of a double tap never does. The word is the one under the
+  finger's `pointerdown`: a phone moves the click to the nearest handle, and in small print another word stands there. A phrase stays inside its paragraph and under six
   words (`photo-selection.ts`). Paragraphs and columns are found from where the words stand (`photo-layout.ts`): Tesseract joins
   columns side by side into one line. While something is held, the labels of the offered words are hidden.
+
+Two fingers zoom the photo alone, in both tabs (`PhotoStage`, up to 5 times): the page does not zoom on a phone, and small print is
+too small to aim at. The button does the same for one finger, a mouse and a keyboard.
 
 On Free the sheet opens on the words, and the translation tab wears the gem and opens the plans.
 
@@ -474,8 +479,9 @@ Every other game shares `GameLanguage` (the language badge opens the choice), `G
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
 line) and `ComposerCard`, whose placeholder is a way to begin. The bubble's first words name the language to answer in, with its flag. Every judged answer,
-guessed or not, ends the word: the learner's text (`TalkTranscript`), then words from the monster: at most two better words with a short
-friendly reason, up to four that help to describe this one, each with a small round blue Save right after it (`SuggestedWord`), and a dictionary definition. Never grammar
+guessed or not, ends the word: the learner's text (`TalkTranscript`), then words from the monster: the verdict with one guess; one better word
+("Instead of X:", never a word they already used); how a dictionary puts it; one short sentence with the word; two words that make this one easier to describe. Each word is one line: the word, a small
+round blue Save (`SuggestedWord`), its translation. No explanations of the difference: that was "too many words" (owner, 2026-12-25). Never grammar
 or punctuation: dictation makes slips of its own (owner, 2026-12-25). Then only "Next word". One description and one answer a word, no chat under it: the owner asked that it never grows (2026-12-24).
 The box empties on sending; the save button stands by the word. Voice and typing work as everywhere else.
 "Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
@@ -565,7 +571,12 @@ A new provider gets the same `.provider-btn`, never a coloured button of its own
 
 ## First steps (`FirstSteps`)
 
-The monster is made over the page the learner is on, in `MonsterSheet`; the other steps lead to their own page.
+A banner as wide as the page, on the soft primary fill, with a count badge of the steps still to do (owner, 2026-12-25:
+more visible than one quiet button). It opens the list in a sheet; the list never stands on the page itself.
+The steps are the level test and what we do not know yet, not a tour (owner, 2026-12-25): the skipped setup, the test,
+the reminders with the time zone (`NotificationSheet`, the same `NotificationForm` as in Settings), a set of words, the monster.
+
+The monster and the reminders open over the page the learner is on, in a sheet; the other steps lead to their own page.
 `MonsterEditor` is the one editor for that sheet and for the monster's own page. Saving closes the sheet and marks the step done.
 
 ## Install guide (`InstallGuide`)

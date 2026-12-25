@@ -1,0 +1,242 @@
+{
+  "l1/1": {
+    "hash": "1qpeeepryr0",
+    "answers": [
+      "0101",
+      "0101"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/2": {
+    "hash": "0hh7oy3y4xs",
+    "answers": [
+      "was drowning",
+      "was drowning"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/3": {
+    "hash": "28omxa1p7ub",
+    "answers": [
+      "was crossing",
+      "was crossing"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/4": {
+    "hash": "15q7ox38cxr",
+    "answers": [
+      "fell",
+      "fell"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/5": {
+    "hash": "0u582o5clfy",
+    "answers": [
+      "We were crossing the bridge when the engine stopped.",
+      "We were crossing the bridge when the engine stopped."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/6": {
+    "hash": "0btbpvfmb62",
+    "answers": [
+      "knew",
+      "knew"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/7": {
+    "hash": "09n885wwgjr",
+    "answers": [
+      "Were you sleeping",
+      "Were you sleeping"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/8": {
+    "hash": "1hmk8ynlxws",
+    "answers": [
+      "was dying",
+      "was dying"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/1": {
+    "hash": "18w512ictdw",
+    "answers": [
+      "While",
+      "While"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/2": {
+    "hash": "1gx8vbm7ybg",
+    "answers": [
+      "was driving",
+      "was driving"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/3": {
+    "hash": "23x7ptw8hm6",
+    "answers": [
+      "during",
+      "during"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/4": {
+    "hash": "24oqkrfwcv4",
+    "answers": [
+      "called",
+      "called"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/5": {
+    "hash": "1ctv1grts5k",
+    "answers": [
+      "opened",
+      "opened"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/6": {
+    "hash": "1lnyieryxmo",
+    "answers": [
+      "What were you doing when the storm began?",
+      "What were you doing when the storm began?"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/7": {
+    "hash": "0gudinu8e1j",
+    "answers": [
+      "when",
+      "when"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/8": {
+    "hash": "2e4mkgx8d2t",
+    "answers": [
+      "belonged",
+      "belonged"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/9": {
+    "hash": "021pmbgrqr2",
+    "answers": [
+      "was writing",
+      "was writing"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l2/10": {
+    "hash": "28q3druj2ew",
+    "answers": [
+      "While I was tidying my room, I found an old letter.",
+      "While I was tidying my room, I found an old letter."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/1": {
+    "hash": "12nntk22b4y",
+    "answers": [
+      "drank",
+      "drank"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/2": {
+    "hash": "0ujdc59y3f6",
+    "answers": [
+      "was climbing",
+      "was climbing"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/3": {
+    "hash": "228ju70e202",
+    "answers": [
+      "broke",
+      "broke"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/4": {
+    "hash": "1u1qdfttg6c",
+    "answers": [
+      "was landing",
+      "was landing"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/5": {
+    "hash": "0a26bditnok",
+    "answers": [
+      "opened",
+      "opened"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/6": {
+    "hash": "1354wkhgcl4",
+    "answers": [
+      "I was crossing the bridge when I saw a whale.",
+      "I was crossing the bridge when I saw a whale."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/7": {
+    "hash": "09g3o8xs9s2",
+    "answers": [
+      "flew",
+      "flew"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/8": {
+    "hash": "0kik9gybfvz",
+    "answers": [
+      "Were you driving",
+      "Were you driving"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/9": {
+    "hash": "027g1bxlw4j",
+    "answers": [
+      "were sleeping",
+      "were sleeping"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/10": {
+    "hash": "01bxsej705p",
+    "answers": [
+      "was washing",
+      "was washing"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/11": {
+    "hash": "0b8m45bkv1q",
+    "answers": [
+      "didn't know",
+      "did not know"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/12": {
+    "hash": "15a2zfz9cd1",
+    "answers": [
+      "What did you do when you heard the news?",
+      "What did you do when you heard the news?"
+    ],
+    "wrongOptionsImpossible": true
+  }
+}

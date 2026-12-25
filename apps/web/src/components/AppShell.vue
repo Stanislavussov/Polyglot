@@ -150,6 +150,7 @@
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
     <InstallGuide />
     <MonsterSheet :open="monsterOpen" @close="monsterOpen = false" />
+    <NotificationSheet :open="remindersOpen" @close="remindersOpen = false" />
     <ShareWordSheet />
     <ReportSheet />
     <PaidFeatureSheet :feature="plansFor" @close="plansFor = null" />
@@ -182,7 +183,7 @@ import {
   subscribeThisDevice,
   switchNoticeShown,
 } from "../lib/push";
-import { type FirstStepId, hideFirstSteps, installOfferDue, openSteps, translateAsked } from "../lib/first-steps";
+import { type FirstStepId, hideFirstSteps, installOfferDue, openSteps } from "../lib/first-steps";
 import { hideLevelOffer, levelOffered } from "../lib/level-offer";
 import { shouldOfferGuide } from "../lib/install-guide";
 import { inviteTokenIn } from "../lib/invite-link";
@@ -227,6 +228,7 @@ import LockView from "./LockView.vue";
 import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
 import NewsBadge from "./NewsBadge.vue";
+import NotificationSheet from "./NotificationSheet.vue";
 import MobileDock from "./MobileDock.vue";
 import MonsterSheet from "./MonsterSheet.vue";
 import MonsterView from "./MonsterView.vue";
@@ -255,6 +257,7 @@ import FriendWordsView from "./FriendWordsView.vue";
 import ExplainView from "./ExplainView.vue";
 import FeedView from "./FeedView.vue";
 import KidsView from "./KidsView.vue";
+import RulesView from "./RulesView.vue";
 import RunView from "./RunView.vue";
 import SlopeView from "./SlopeView.vue";
 import SnakeView from "./SnakeView.vue";
@@ -278,6 +281,7 @@ const views = {
   learn: LearnView,
   games: GamesView,
   mentor: MentorChatView,
+  rules: RulesView,
   grammar: GrammarCheckView,
   expressions: ExpressionsView,
   pick: WordPickerView,
@@ -314,6 +318,7 @@ const PAGE_PATH: Record<PageName, string> = {
   learn: "/learn/",
   games: "/learn/games/",
   mentor: "/learn/mentor/",
+  rules: "/learn/rules/",
   grammar: "/learn/grammar/",
   expressions: "/learn/expressions/",
   pick: "/learn/pick/",
@@ -350,6 +355,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   learn: "web.nav.learn",
   games: "web.learn.hub.group.play",
   mentor: "web.learn.mentor",
+  rules: "web.learn.hub.rules.title",
   grammar: "web.learn.grammar",
   expressions: "web.learn.expressions",
   pick: "web.learn.pick",
@@ -525,13 +531,13 @@ const stepsLeft = computed(() => {
 
 const STEP_PAGE = { pick: "pick", level: "path" } as const;
 const monsterOpen = ref(false);
+const remindersOpen = ref(false);
 
 function startStep(id: FirstStepId): void {
   if (id === "setup") window.location.assign("/welcome/");
   else if (id === "monster") monsterOpen.value = true;
-  else if (id !== "translate") navigate(STEP_PAGE[id]);
-  else if (page.value === "translate") translateAsked.value += 1;
-  else navigate("translate");
+  else if (id === "reminders") remindersOpen.value = true;
+  else navigate(STEP_PAGE[id]);
 }
 
 const newRewards = computed(() => me.value?.newRewards ?? []);

@@ -13,7 +13,6 @@
  * - a demo word saved from its card is in the dictionary like any other;
  * - completing marks the account onboarded, so the bot skips its own onboarding.
  */
-import { productEventRepository } from "@polyglot/adapter-db";
 import { getHookWordLanguages } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
@@ -162,14 +161,12 @@ describe("web onboarding", () => {
     const me = async () => (await web.call(cookie, "GET", "/api/me")).body;
 
     // The level test is not open to everyone yet.
-    const nothing = { setupDone: true, translated: false, picked: false, levelTested: null };
+    const nothing = { setupDone: true, picked: false, levelTested: null };
     expect(await me()).toMatchObject({ firstSteps: nothing, installOfferDue: false });
 
     const step = { mode: "pick", step: "finished", at: new Date().toISOString() };
     expect((await web.call(cookie, "POST", "/api/practice/steps", step)).status).toBe(204);
     expect(await me()).toMatchObject({ firstSteps: { ...nothing, picked: true } });
-    await productEventRepository.record({ userId, event: "feature.run", context: "bot.translation" });
-    expect(await me()).toMatchObject({ firstSteps: { ...nothing, picked: true, translated: true } });
 
     await web.bot.services.userRepository.updateAudienceGroup(userId, "tester");
     expect(await me()).toMatchObject({ firstSteps: { levelTested: false }, offersLevelTest: true });

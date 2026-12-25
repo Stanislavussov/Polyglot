@@ -192,6 +192,22 @@ Behavioral invariants, not API surface — read source for signatures.
   examples. The bot still gets whole cards: Telegram's expandable quote says nothing when it is opened.
   Back to whole cards: stop sending `lazyDetails` (`apps/web/src/lib/api.ts`, `use-word-explore.ts`).
 
+### Grammar track — `packages/core/src/modules/grammar-track`, `packages/core/src/modules/exercises`
+
+- `exercises` knows the kinds of a question and grades an answer; it knows nothing about topics, so later lessons reuse
+  it. `grammar-track` holds the topic format, when a topic comes back, who may see it, and `validate.ts`: every defect
+  that the code can name.
+- **Lessons are files first, rows second.** `content/<lang>/topics/*.json` is written by hand with its texts beside it.
+  `pnpm study lint`, then `blind` and `judge` (two solvers who never see the answers), then `migration` fills an empty
+  custom migration and writes `content/published.lock.json`. `pnpm test` checks the files against the lock. No step calls
+  a paid model. A published topic changes only through a new migration.
+- **An unread topic is for testers and admins only.** The rule is `visibility.ts`, never the page.
+- A question leaves the lessons at its third complaint, or when a wrong option is chosen more often than the right one
+  after 20 answers. It is a mark on the row, so the admin can put it back ("Study content"). A topic is hidden there too,
+  with no deploy.
+- A complaint goes straight to `/api/report`, not through the web outbox: that route allows ten an hour, and a refused one
+  would hold back every save behind it.
+
 ### Word games — `packages/core/src/modules/word-snake`
 
 - The server deals (`startWordSnake`: the learner's own words, due first, fitting their level, then starter

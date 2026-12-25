@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, max } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import type { WordPickerItem, WordPickerRun } from "../schema.js";
 import { wordPickerItems, wordPickerRuns } from "../schema.js";
@@ -74,6 +74,18 @@ export const wordPickerRunRepository = {
   async markItemSaved(itemId: number, entryId: number): Promise<void> {
     const db = getDb();
     await db.update(wordPickerItems).set({ savedEntryId: entryId }).where(eq(wordPickerItems.id, itemId));
+  },
+
+  async findLastOpened(userId: number): Promise<Map<number, Date>> {
+    const db = getDb();
+    const rows = await db
+      .select({ presetId: wordPickerRuns.presetId, openedAt: max(wordPickerRuns.createdAt) })
+      .from(wordPickerRuns)
+      .where(eq(wordPickerRuns.userId, userId))
+      .groupBy(wordPickerRuns.presetId);
+    return new Map(
+      rows.flatMap((row) => (row.presetId && row.openedAt ? [[row.presetId, row.openedAt] as const] : [])),
+    );
   },
 
   /**

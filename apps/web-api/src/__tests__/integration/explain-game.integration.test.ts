@@ -23,7 +23,7 @@ import { arrangeWebLearner, createWebHarness } from "../../test-helpers/integrat
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PATH = "/api/games/explain/descriptions";
 
-const SWAP = { said: "ist groß", better: "ist riesig", why: "very big" };
+const SWAP = { said: "ist groß", better: "ist riesig", meaning: "very big" };
 const HELPER = { text: "der Wald", meaning: "forest" };
 
 async function setUp({ perDay = 10 } = {}) {
@@ -40,6 +40,7 @@ async function setUp({ perDay = 10 } = {}) {
       betterWords: [SWAP],
       helpfulWords: [HELPER],
       dictionaryDefinition: "eine große Pflanze",
+      wordInUse: "Der Baum steht im Garten.",
     });
     return review.success ? review.data : cards.generateObject!(prompt, schema, model, options);
   };
@@ -113,7 +114,12 @@ describe("explain it to the monster (integration)", () => {
 
     monster.guesses = ["Baum"];
     const guessed = await browser.post(PATH, about(tree, "Es wächst im Wald."));
-    expect(guessed.body).toMatchObject({ status: "guessed", guesses: ["Baum"], definition: "eine große Pflanze" });
+    expect(guessed.body).toMatchObject({
+      status: "guessed",
+      guesses: ["Baum"],
+      definition: "eine große Pflanze",
+      example: "Der Baum steht im Garten.",
+    });
     expect(await dueInDays(userId, tree)).toBeGreaterThan(6);
   });
 

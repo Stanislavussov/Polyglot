@@ -1,0 +1,139 @@
+{
+  "id": "en.mix.three-pasts",
+  "kind": "mix",
+  "lang": "en",
+  "group": "verb",
+  "level": "B2",
+  "form": "past simple, past continuous, past perfect",
+  "variety": "en-GB",
+  "sources": [],
+  "prerequisites": [],
+  "related": [
+    "en.verb.past-background",
+    "en.verb.past-perfect"
+  ],
+  "forms": [],
+  "reasons": [
+    "r1",
+    "r2",
+    "r3"
+  ],
+  "examples": [],
+  "lessons": [
+    {
+      "n": 1,
+      "place": "B2.1.3/2",
+      "exercises": [
+        {
+          "id": "l1/1",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "The platform was empty: the train ___ ten minutes earlier.",
+          "answer": "had left",
+          "wrong": [
+            "has left",
+            "leaves"
+          ]
+        },
+        {
+          "id": "l1/2",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "He ___ the ceiling when he fell, so half of it is still grey.",
+          "base": "paint",
+          "accept": [
+            "was painting"
+          ]
+        },
+        {
+          "id": "l1/3",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "The train ___ when I got to the station, and I jumped on at the last second.",
+          "answer": "was leaving",
+          "wrong": [
+            "had left",
+            "has left"
+          ]
+        },
+        {
+          "id": "l1/4",
+          "kind": "form",
+          "reason": "r2",
+          "prompt": "She closed the book, ___ off the lamp and went to bed.",
+          "base": "turn",
+          "accept": [
+            "turned"
+          ]
+        },
+        {
+          "id": "l1/5",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "When I opened the fridge, it was empty: my brother ___ everything.",
+          "answer": "had eaten",
+          "wrong": [
+            "was eating",
+            "eats"
+          ]
+        },
+        {
+          "id": "l1/6",
+          "kind": "form",
+          "reason": "r3",
+          "prompt": "I couldn't call you yesterday evening: I ___ my phone at work that morning.",
+          "base": "leave",
+          "accept": [
+            "had left",
+            "left"
+          ]
+        },
+        {
+          "id": "l1/7",
+          "kind": "choose",
+          "reason": "r2",
+          "prompt": "I opened the box, ___ the letter and read it aloud.",
+          "answer": "took out",
+          "wrong": [
+            "had taken out",
+            "was taking out"
+          ]
+        },
+        {
+          "id": "l1/8",
+          "kind": "fix",
+          "reason": "r3",
+          "prompt": "By the time we arrived, the guests [have eaten] all the pizza: only the empty boxes were left.",
+          "accept": [
+            "had eaten"
+          ]
+        },
+        {
+          "id": "l1/9",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "We spoke quietly: the baby ___, and nobody wanted to wake her.",
+          "answer": "was sleeping",
+          "wrong": [
+            "had slept",
+            "sleeps"
+          ]
+        },
+        {
+          "id": "l1/10",
+          "kind": "fix",
+          "reason": "r2",
+          "prompt": "I [was losing] my keys three times last year.",
+          "accept": [
+            "lost"
+          ]
+        }
+      ],
+      "samples": [
+        "I was waiting for the bus when I realised I had left my bag at home. I ran back.",
+        "We had just moved in. It was raining, and the roof began to sing."
+      ]
+    }
+  ],
+  "reserve": []
+}
