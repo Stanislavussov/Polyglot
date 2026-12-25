@@ -6,7 +6,7 @@ import { type KidsKnowledge, toRepeat } from "./kids-memory";
  * `pairs`: turn cards over and find two alike; at the places in `words` the word is written instead of drawn.
  * `arrange`: put letters into a word, or words into a sentence.
  * `reshow`: met on an earlier day, so not shown first; a miss says it was forgotten, and then it is shown again.
- * What to `find` is heard; for a child who reads it may be a written word, or a picture whose word is to be found.
+ * What to `find` is heard; later it may be a written word, or a picture whose word is to be found.
  */
 export type KidsStep =
   | { type: "meet"; item: string }
@@ -15,8 +15,33 @@ export type KidsStep =
   | { type: "pairs"; cards: string[]; words?: number[] }
   | { type: "arrange"; clip: string; pictures: readonly string[]; pieces: string[]; tiles: string[] };
 
-/** `little` cannot read and plays with sounds and pictures; `reader` gets the same lessons in writing. */
-export type KidsLevel = "little" | "reader";
+/** Sounds and pictures, then written words too, then words put together from letters. Everybody begins at the first. */
+export const KIDS_LEVELS = ["pictures", "words", "spelling"] as const;
+export type KidsLevel = (typeof KIDS_LEVELS)[number];
+
+/** How hard the lessons are, and how far the last ones pull to the next level (up) or to the one before (down). */
+export interface KidsGrowth {
+  level: KidsLevel;
+  pull: number;
+}
+
+const PULL_UP = 3;
+const PULL_DOWN = -2;
+/** So many things missed in one lesson, and it was too hard. */
+const TOO_MANY_MISSES = 2;
+
+/**
+ * Nobody is asked their age: clean lessons lead to harder ones, and hard ones back to easier. One who cannot read yet
+ * soon returns to the pictures, and tries the words again later.
+ */
+export function grown({ level, pull }: KidsGrowth, misses: number): KidsGrowth {
+  const pulled = pull + (misses === 0 ? 1 : misses < TOO_MANY_MISSES ? 0 : -1);
+  const step = pulled >= PULL_UP ? 1 : pulled <= PULL_DOWN ? -1 : 0;
+  const next = KIDS_LEVELS[KIDS_LEVELS.indexOf(level) + step];
+  if (step !== 0 && next) return { level: next, pull: 0 };
+  // Past either end there is nowhere to go, and nothing to save up.
+  return { level, pull: Math.min(PULL_UP - 1, Math.max(PULL_DOWN + 1, pulled)) };
+}
 
 type Random = () => number;
 
@@ -174,7 +199,13 @@ function itemSteps(items: readonly string[], knowledge: KidsKnowledge, day: numb
   return amongOld(fresh, old.map(findOld(knowledge, random)));
 }
 
-function readingSteps(items: readonly string[], knowledge: KidsKnowledge, day: number, random: Random): KidsStep[] {
+function readingSteps(
+  items: readonly string[],
+  knowledge: KidsKnowledge,
+  day: number,
+  random: Random,
+  spells: boolean,
+): KidsStep[] {
   const read = shuffled(items, random).map(
     (item): KidsStep => ({
       type: "find",
@@ -188,17 +219,17 @@ function readingSteps(items: readonly string[], knowledge: KidsKnowledge, day: n
     ...items.filter((item) => !(item in knowledge)).map((item): KidsStep => ({ type: "meet", item })),
     ...read,
     ...(items.length === PAIRS ? [wordPairs(items, random)] : []),
-    ...spellings(shuffled(items, random), random).slice(0, LESSON_SPELLINGS),
+    ...(spells ? spellings(shuffled(items, random), random).slice(0, LESSON_SPELLINGS) : []),
   ];
   const old = repeats(knowledge, day, items, OLD_ITEMS, room(fresh), random);
   return amongOld(fresh, written(old.map(findOld(knowledge, random))));
 }
 
-function readingReview(knowledge: KidsKnowledge, day: number, random: Random): KidsStep[] {
+function readingReview(knowledge: KidsKnowledge, day: number, random: Random, spells: boolean): KidsStep[] {
   return reviewSteps(knowledge, day, random).flatMap((step, at, all) => {
     if (step.type !== "pairs") return written(all).slice(at, at + 1);
     const others = Object.keys(knowledge).filter((id) => !step.cards.includes(id));
-    const spelled = spellings(shuffled(others, random), random).slice(0, REVIEW_SPELLINGS);
+    const spelled = spells ? spellings(shuffled(others, random), random).slice(0, REVIEW_SPELLINGS) : [];
     return [wordPairs([...new Set(step.cards)], random), ...spelled];
   });
 }
@@ -243,20 +274,22 @@ export function kidsSteps(
   knowledge: KidsKnowledge,
   day: number,
   random: Random = Math.random,
-  level: KidsLevel = "little",
+  level: KidsLevel = "pictures",
 ): KidsStep[] {
-  const reads = level === "reader";
-  if (lesson.kind === "review") return (reads ? readingReview : reviewSteps)(knowledge, day, random);
+  const reads = level !== "pictures";
+  const spells = level === "spelling";
+  if (lesson.kind === "review")
+    return reads ? readingReview(knowledge, day, random, spells) : reviewSteps(knowledge, day, random);
   if (lesson.kind === "items") {
     if (!reads) return itemSteps(lesson.items, knowledge, day, random);
     if (kidsItem(lesson.items[0] as string).kind !== "letter")
-      return readingSteps(lesson.items, knowledge, day, random);
+      return readingSteps(lesson.items, knowledge, day, random, spells);
     return written(itemSteps(lesson.items, knowledge, day, random));
   }
   const { sentences } = lesson;
   const built = sentenceSteps(sentences, knowledge, random);
   // Seen as pictures first, so the words to put in order already mean something.
-  const fresh = reads
+  const fresh = spells
     ? [...built.slice(sentences.length), ...sentences.map((sentence) => wordOrder(sentence, random))]
     : built;
   const inside = sentences.flatMap(({ slots }) => slots);

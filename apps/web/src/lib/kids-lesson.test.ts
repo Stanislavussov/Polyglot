@@ -11,8 +11,9 @@
  * 6a. What was met on an earlier day is asked for, not shown again, unless it is missed.
  * 7. A missed thing is asked for again in the same lesson, a little later and with one wrong picture only.
  * 8. A lesson stays short enough for a small child.
- * 9. A child who reads gets the same lessons in writing: read a word, find a word, pairs of picture and word, letters
+ * 9. Later the same lessons come in writing: read a word, find a word, pairs of picture and word; last of all, letters
  *    and words to put in order.
+ * 9a. Nobody is asked their age: three lessons without a miss lead to the next level, two with many misses back.
  * 10. Everything said or shown has its recording and picture in the build.
  */
 import { existsSync, readdirSync } from "node:fs";
@@ -28,7 +29,17 @@ import {
   kidsItem,
   kidsPictureFiles,
 } from "./kids-content";
-import { type KidsStep, kidsSteps, lessonClips, lessonOf, stickerAt, withRetry } from "./kids-lesson";
+import {
+  grown,
+  KIDS_LEVELS,
+  type KidsGrowth,
+  type KidsStep,
+  kidsSteps,
+  lessonClips,
+  lessonOf,
+  stickerAt,
+  withRetry,
+} from "./kids-lesson";
 import { KIDS_VOICE_LANGS, kidsLineClips } from "./kids-lines";
 import type { KidsKnowledge } from "./kids-memory";
 
@@ -57,7 +68,7 @@ const asked = (step: KidsStep): [string, string[]][] => {
 const readerLessons = RANDOMS.flatMap((random) =>
   [...KIDS_LESSONS.entries(), ...REVIEWED.map((done) => [done, REVIEW] as const)].map(([done, lesson]) => ({
     done,
-    steps: kidsSteps(lesson, knowledge(done), DAY, random, "reader"),
+    steps: kidsSteps(lesson, knowledge(done), DAY, random, "spelling"),
   })),
 );
 const publicFile = (path: string) => fileURLToPath(new URL(`../../public/kids/${path}`, import.meta.url));
@@ -123,7 +134,7 @@ describe("kidsSteps", () => {
   });
 
   it("asks for what an unfinished lesson showed on another day, and shows it again only after a miss", () => {
-    for (const level of ["little", "reader"] as const) {
+    for (const level of KIDS_LEVELS) {
       const now = { cat: { good: 1, due: DAY }, dog: { good: 1, due: DAY } };
       const steps = kidsSteps({ kind: "items", items: ["cat", "dog", "fish"] }, now, DAY, () => 0.5, level);
       expect(steps.flatMap((step) => (step.type === "meet" ? [step.item] : []))).toEqual(["fish"]);
@@ -181,7 +192,7 @@ describe("lessonOf", () => {
   });
 });
 
-describe("kidsSteps for a reader", () => {
+describe("kidsSteps in writing", () => {
   const steps = readerLessons.flatMap((lesson) => lesson.steps);
 
   it("stays short, and asks nothing twice in a row", () => {
@@ -219,6 +230,38 @@ describe("kidsSteps for a reader", () => {
     expect(puzzles.map(({ pieces }) => pieces.join(" "))).toEqual(
       expect.arrayContaining(["c a t", "I see a cat and a dog"]),
     );
+  });
+});
+
+describe("kidsSteps with words", () => {
+  it("asks in writing, but gives nothing to spell yet", () => {
+    const steps = [...KIDS_LESSONS.entries(), [20, REVIEW] as const].flatMap(([done, lesson]) =>
+      kidsSteps(lesson, knowledge(done), DAY, () => 0.5, "words"),
+    );
+    expect(steps.some((step) => step.type === "find" && step.cue === "picture")).toBe(true);
+    expect(steps.filter((step) => step.type === "arrange")).toEqual([]);
+  });
+});
+
+describe("grown", () => {
+  const after = (from: KidsGrowth, ...misses: number[]): KidsGrowth => misses.reduce(grown, from);
+  const begun: KidsGrowth = { level: "pictures", pull: 0 };
+
+  it("goes up after three lessons without a miss; one slip only delays it", () => {
+    expect(after(begun, 0, 0)).toMatchObject({ level: "pictures" });
+    expect(after(begun, 0, 0, 0)).toEqual({ level: "words", pull: 0 });
+    expect(after(begun, 0, 1, 0, 0)).toMatchObject({ level: "words" });
+    expect(after(begun, 0, 0, 0, 0, 0, 0)).toMatchObject({ level: "spelling" });
+  });
+
+  it("goes back after two lessons that were too hard, not after one", () => {
+    expect(after({ level: "words", pull: 0 }, 3)).toMatchObject({ level: "words" });
+    expect(after({ level: "words", pull: 0 }, 3, 2)).toEqual({ level: "pictures", pull: 0 });
+  });
+
+  it("saves nothing up past either end", () => {
+    expect(after(begun, 5, 5, 5, 5, 0, 0, 0, 0)).toMatchObject({ level: "words" });
+    expect(after({ level: "spelling", pull: 0 }, 0, 0, 0, 0, 0, 5, 5, 5, 5)).toMatchObject({ level: "words" });
   });
 });
 
