@@ -83,7 +83,7 @@ import {
   withReviewRecording,
   withScheduleSignal,
 } from "@polyglot/core";
-import { createBotSignals } from "./bot-signal.js";
+import { createBotSignals } from "@polyglot/infra";
 import { createFriendNews } from "./friend-news.js";
 import { withFriendReminder } from "./friend-reminder.js";
 import type { WebServices } from "./services.js";

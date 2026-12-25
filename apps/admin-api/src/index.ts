@@ -27,6 +27,7 @@ import { reportedIssueRoutes } from "./routes/reported-issues.js";
 import { srsRoutes } from "./routes/srs.js";
 import { statsRoutes } from "./routes/stats.js";
 import { sttRoutes } from "./routes/stt.js";
+import { testAccountRoutes } from "./routes/test-accounts.js";
 import { ttsRoutes } from "./routes/tts.js";
 import { userRoutes } from "./routes/users.js";
 import { videoVocabularyRoutes } from "./routes/video-vocabulary.js";
@@ -97,6 +98,7 @@ export async function buildAdminApiApp() {
   await app.register(presetRoutes, { prefix: "/api/settings" });
   await app.register(wordPickerPresetRoutes, { prefix: "/api/settings" });
   await app.register(userRoutes, { prefix: "/api" });
+  await app.register(testAccountRoutes, { prefix: "/api" });
   await app.register(promoCodeRoutes, { prefix: "/api" });
   await app.register(reportedIssueRoutes, { prefix: "/api" });
   await app.register(notificationDeliveryRoutes, { prefix: "/api" });

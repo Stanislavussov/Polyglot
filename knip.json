@@ -61,7 +61,6 @@
   "ignoreDependencies": [
     "@polyglot/adapter-db",
     "@polyglot/core",
-    "@polyglot/infra",
     "pino",
     "@types/bcryptjs"
   ],

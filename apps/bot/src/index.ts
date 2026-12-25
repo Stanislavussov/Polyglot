@@ -21,6 +21,7 @@ import { createPostgresSessionStorage } from "./session-storage.js";
 import { createGracefulShutdown } from "./shutdown.js";
 import { stopGrantEnding, wireGrantEnding } from "./subscriptions/grant-ending.wiring.js";
 import { stopTrialLifecycle, wireTrialLifecycle } from "./subscriptions/trial-lifecycle.wiring.js";
+import { deliverTestAccountLinks } from "./test-accounts/test-account-link.wiring.js";
 import { linkableWebOrigin } from "./utils/web-app-origin.js";
 
 function loadBotConfig(): ReturnType<typeof loadConfig<typeof botEnvSchema>> {
@@ -126,6 +127,7 @@ async function main(): Promise<void> {
       "notification-schedule": () => notificationSchedule.invalidate(),
       "talk-review": () => void deliverTalkReviews(),
       "friend-word": () => void deliverFriendWords(),
+      "test-account-link": () => void deliverTestAccountLinks({ services, api: bot.api, webAppOrigin }),
     },
   });
 

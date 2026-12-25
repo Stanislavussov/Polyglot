@@ -44,6 +44,7 @@ const PUBLIC_PATHS = new Set([
   "/api/auth/passkey/new/request",
   "/api/auth/passkey/new",
   "/api/auth/dev",
+  "/api/auth/test-link",
   "/api/auth/logout",
   ...PAYMENT_NOTIFY_PATHS,
 ]);

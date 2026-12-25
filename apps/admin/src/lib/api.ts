@@ -970,3 +970,31 @@ export const reportedIssues = {
 };
 
 export { ApiError };
+
+export interface TestAccountOwner {
+  id: number;
+  username: string | null;
+  hasTelegram: boolean;
+}
+
+export interface TestAccount {
+  id: number;
+  plan: string;
+  onboarded: boolean;
+  createdAt: string;
+  owner: TestAccountOwner;
+  link: { url: string; expiresAt: string } | null;
+}
+
+export interface TestAccountsOverview {
+  owners: TestAccountOwner[];
+  items: TestAccount[];
+}
+
+export const testAccounts = {
+  list: () => get<TestAccountsOverview>("/api/test-accounts"),
+  create: (ownerId: number) => post<TestAccountsOverview>("/api/test-accounts", { ownerId }),
+  newLink: (id: number) => post<TestAccountsOverview>(`/api/test-accounts/${id}/link`, {}),
+  remove: (id: number) => del<TestAccountsOverview>(`/api/test-accounts/${id}`),
+  removeAll: () => del<TestAccountsOverview>("/api/test-accounts"),
+};

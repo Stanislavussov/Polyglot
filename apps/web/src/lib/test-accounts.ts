@@ -1,5 +1,5 @@
 import { api } from "./api";
-import { restoreAccountData, stashAccountData } from "./device-data";
+import { claimDevice, forgetTestAccountData, restoreAccountData, stashAccountData } from "./device-data";
 import { flushOutbox } from "./outbox";
 import { dismissOffer } from "./push";
 
@@ -19,4 +19,15 @@ export async function leaveTestAccount(): Promise<void> {
   await api.leaveTestAccount();
   restoreAccountData();
   window.location.replace("/settings/");
+}
+
+/** A one-time link from the admin panel, on whatever device it was opened. */
+export async function enterByTestLink(token: string): Promise<void> {
+  const { id, leaves } = await api.openTestLink(token);
+  // Nothing is sent first, unlike above: this page may have no session. An admin's unsent answers are set aside too.
+  if (leaves === "admin") stashAccountData();
+  else if (leaves === "test") forgetTestAccountData();
+  else claimDevice(id);
+  dismissOffer();
+  window.location.replace("/translate/");
 }

@@ -13,12 +13,21 @@ function storage(): Storage | null {
 
 /** Wipes what a learner left in this browser: settings cache, history, mentor chats, page titles. */
 export function forgetAccountData(): void {
+  forgetExcept(DEVICE_KEYS);
+}
+
+/** From one test account to another: what the admin set aside waits on. */
+export function forgetTestAccountData(): void {
+  forgetExcept(new Set([...DEVICE_KEYS, STASH_KEY]));
+}
+
+function forgetExcept(kept: ReadonlySet<string>): void {
   const store = storage();
   if (!store) return;
   const keys: string[] = [];
   for (let i = 0; i < store.length; i++) {
     const key = store.key(i);
-    if (key !== null && !DEVICE_KEYS.has(key)) keys.push(key);
+    if (key !== null && !kept.has(key)) keys.push(key);
   }
   for (const key of keys) store.removeItem(key);
 }
