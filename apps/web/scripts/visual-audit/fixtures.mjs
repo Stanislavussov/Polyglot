@@ -371,15 +371,23 @@ export function fixtures(long, ui = "en") {
         opener: "Das ist etwas, das",
       },
     },
+    "POST /games/explain/words": { entryId: 901 },
     // The audit first misses, then says "Dach" and is understood (explainWalk).
     "POST /games/explain/descriptions": ({ description }) => ({
       status: description.includes("Dach") ? "guessed" : "missed",
       guesses: description.includes("Dach") ? [long ? W.word : "Haus"] : long ? [W.word, W.tr2, W.word] : ["Hotel", "Zelt"],
-      mistakes: long
-        ? [1, 2].map(() => ({ fragment: description.split(" ")[0], correction: W.word, explanation: W.sentence }))
+      swaps: long
+        ? [1, 2].map(() => ({ said: description.split(" ")[0], better: W.word, why: W.sentence }))
         : description.includes("Dach")
           ? []
-          : [{ fragment: "wohnen", correction: "wohnt", explanation: "After “man” the verb stands in the singular." }],
+          : [{ said: "dort", better: "in Räumen", why: "Says where exactly people live." }],
+      helpers: long
+        ? [1, 2, 3, 4].map((n) => ({ text: `${W.word} ${n}`, meaning: W.sentence }))
+        : [
+            { text: "das Gebäude", meaning: "building" },
+            { text: "wohnen", meaning: "to live somewhere" },
+            { text: "die Wohnung", meaning: "flat" },
+          ],
       definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
     }),
     "GET /onboarding": { onboarded: false, step: 0, hookWords: { de: ["Hund", "Katze"] } },

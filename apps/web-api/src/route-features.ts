@@ -138,6 +138,7 @@ export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "POST /api/games/slope/phrases/saved": within("slope"),
   "POST /api/games/explain": within("explain"),
   "POST /api/games/explain/descriptions": within("explain"),
+  "POST /api/games/explain/words": within("explain"),
   "GET /api/word-picker/presets": within("pick"),
   "POST /api/word-picker/sets": within("pick"),
   "POST /api/word-picker/items/:id/save": within("pick"),

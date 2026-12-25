@@ -119,7 +119,8 @@ export async function explainWord(request: ExplainRequest, deps: WordExplainDeps
   return {
     status,
     guesses: understood ? [understood] : guesses,
-    mistakes: review.mistakes,
+    swaps: review.swaps,
+    helpers: review.helpers,
     definition: review.definition,
   };
 }

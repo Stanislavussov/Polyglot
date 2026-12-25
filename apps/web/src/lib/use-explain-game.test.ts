@@ -27,7 +27,8 @@ const word = (over: object) => ({ entryId: null, answer: "tree", clue: "дере
 const GUESSED = {
   status: "guessed",
   guesses: ["tree"],
-  mistakes: [],
+  swaps: [],
+  helpers: [],
   definition: "a tall plant",
 };
 const MISSED = { ...GUESSED, status: "missed", guesses: ["house"] };

@@ -399,6 +399,7 @@ in the gaps, so it never covers a letter; its eyes sit on the top edge of the la
 message share one fixed-height row above the board, where the playing hand does not hide them.
 Tiles are capitals, but the built word is written as in the dictionary ("das Haus", never "das HAUS").
 Help never costs work: a hint keeps the letters that are right, and each further press puts the shown tile in place.
+Wherever the app shows or suggests a word in a studied language, it can be saved to the dictionary right there, in every part of the app (owner, 2026-12-25).
 After a game every word or phrase that is not in the dictionary has its own Save on its row (`GameSave`), in every game: hidden behind a
 tap on the word, it was not found (owner, 2026-12-24). Pressed, it stays and says "Saved". `GamePhrases` lists what a game with phrases of its own brought.
 Nothing makes the learner wait: a finished or skipped word leaves by itself, sooner on a tap, and stays only while it is open.
@@ -418,8 +419,9 @@ Every other game shares `GameLanguage` (the language badge opens the choice), `G
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
 line) and `ComposerCard`, whose placeholder is a way to begin. The bubble's first words name the language to answer in, with its flag. Every judged answer,
-guessed or not, ends the word: the learner's text with its mistakes underlined (`TalkTranscript`), the monster's check (at most two
-clear mistakes with a short friendly reason, never remarks on style, and a dictionary definition; owner, 2026-12-24), then only "Next word". One description and one check a word, no chat under it: the owner asked that it never grows (2026-12-24).
+guessed or not, ends the word: the learner's text (`TalkTranscript`), then words from the monster: at most two better words with a short
+friendly reason, up to four that help to describe this one, each with its own Save (`SuggestedWord`), and a dictionary definition. Never grammar
+or punctuation: dictation makes slips of its own (owner, 2026-12-25). Then only "Next word". One description and one answer a word, no chat under it: the owner asked that it never grows (2026-12-24).
 The box empties on sending; the save button stands by the word. Voice and typing work as everywhere else.
 "Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
 (`lib/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the

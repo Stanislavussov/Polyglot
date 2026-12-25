@@ -930,6 +930,7 @@ async function explainWalk(page, shot) {
   await page.locator(".card .btn-primary").click();
   await tell("Man wohnt dort. Es hat ein Dach.");
   await page.locator("#explain-input").waitFor({ state: "detached" });
+  await page.locator("[role=status] li button").first().click();
   await check("guessed");
   await page.locator(".card .btn-primary").click();
   await check("done");
