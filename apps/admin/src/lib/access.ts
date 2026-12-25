@@ -22,6 +22,7 @@ export const FEATURE_LABELS: Record<string, string> = {
   clarification: "Clarify and other meanings",
   pronunciation: "Word audio",
   voiceInput: "Voice messages",
+  photoTranslate: "Photo translation",
   mentor: "Mentor",
 };
 

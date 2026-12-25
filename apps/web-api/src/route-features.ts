@@ -109,6 +109,7 @@ export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "PATCH /api/friends/:id/words/:wordId": action("friends"),
   "POST /api/friends/:id/words/:wordId/save": action("friends"),
   "POST /api/photo/words": action("photo"),
+  "POST /api/photo/translate": action("photoTranslate"),
   "POST /api/photo/lookup": within("photo"),
   "POST /api/photo/save": within("photo"),
   "GET /api/word-of-day": within("wordOfDay"),

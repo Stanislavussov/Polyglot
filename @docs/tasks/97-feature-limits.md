@@ -107,7 +107,8 @@ in `product_events`.
 | Grammar check | 5 / day | 50 / day | ∞ |
 | Video | — | 20 / month | ∞ |
 | Quick translations (extension, photo words) | 30 / day | 150 / day | 300 / day |
-| Photos | 5 / day | 30 / day | 60 / day |
+| Photos (words) | 5 / day | 30 / day | 60 / day |
+| Photos (translation; the numbers are never shown) | — | 25 / day | 30 / day |
 | Recorded lessons (testers only for now) | — | — | 8 / month |
 | Live talk (admins only for now) | 3 min / month | 60 min / month | 300 min / month |
 
@@ -136,6 +137,17 @@ Each step can go live alone.
 - **One pool of credits for everything:** one number, but a person cannot tell what a tap costs, and heavy reading
   would use up the mentor.
 - **Adding a plan and a grant together:** nobody could say from the panel what a person really has.
+
+## New direction from the owner, to be thought through (2026-12-25)
+
+Not now, but before step 1 is built: limits should follow a **budget per person**, not a number per feature. Hidden weekly
+and monthly limits, as AI products have them, over everything the person uses; the plan sets the size of the budget. This
+reverses "One pool of credits for everything" under Rejected, so that reason needs an answer: how a person learns why they
+are stopped, and how heavy reading is kept from using up the mentor.
+
+Then a soft way over for the people who use the site today, who are test users: lower what Free gives so that it is not
+abused, sort every existing person into the right plan or grant, and lead them to a subscription. It needs a plan of its
+own: who is where now, what each loses, what they are told and when.
 
 ## For the owner to decide
 

@@ -56,7 +56,7 @@
       >
         <template #tools="{ voiceBusy }">
           <ModeMenu :model-value="mode" :disabled="busy || voiceBusy" @update:model-value="setMode" @chosen="focusInput()" />
-          <PhotoWords :disabled="busy || voiceBusy" />
+          <PhotoSheet :disabled="busy || voiceBusy" />
         </template>
         <template #notice>
           <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
@@ -414,7 +414,7 @@ import GrammarCheck from "./GrammarCheck.vue";
 import MentorNewTopic from "./MentorNewTopic.vue";
 import ModeMenu from "./ModeMenu.vue";
 import WordOfDay from "./WordOfDay.vue";
-import PhotoWords from "./PhotoWords.vue";
+import PhotoSheet from "./PhotoSheet.vue";
 import type { ComposerMode } from "../lib/composer-modes";
 import { sharedText } from "../lib/pwa";
 

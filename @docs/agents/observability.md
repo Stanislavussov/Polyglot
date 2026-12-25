@@ -63,6 +63,7 @@ retention is the control bounding it — check it before widening what is logged
 | Promo codes | `promo.activation` (`status`, `surface`: `web` \| `bot`), `.extended` (`code`), `.ending_announced` (`code`, `where`: `telegram` \| `nowhere`), `.ending_failed`, `.sweep_failed` |
 | Voice | `voice.transcribed`, `.transcribe_failed`, `.transcribe_empty`, `.too_long` |
 | Words from a photo | `photo_words.completed`, `photo_words.failed` |
+| Photo translation | `photo_translate.completed` (`sourceLang`, `corrected` — the learner named the language, `blocks`, `placed`, `ms`), `photo_translate.failed` |
 | Folded details (web) | `card.details_loaded` (`part`, `ms` — what the learner waited after the tap), `card.details_failed` |
 | TTS | `card.tts_played`, `.tts_failed` |
 | Errors | `bot.error`, `bot.error_handler_failed` |

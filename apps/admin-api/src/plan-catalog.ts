@@ -38,7 +38,7 @@ export interface PlanCatalogEntry {
 // The grammar check is in every tier, so it has no feature key: its daily limit is
 // the gate (5 free, 50 Plus, unlimited above), and `0` would take it off a plan.
 const GRAMMAR_FEATURES: FeatureKey[] = ["grammarBreakdown", "etymology", "grammarDetail"];
-const PLUS_FEATURES: FeatureKey[] = [...GRAMMAR_FEATURES, "clarification", "mentor"];
+const PLUS_FEATURES: FeatureKey[] = [...GRAMMAR_FEATURES, "clarification", "mentor", "photoTranslate"];
 const PRO_FEATURES: FeatureKey[] = [...PLUS_FEATURES, "pronunciation", "voiceInput"];
 
 export const DEFAULT_PLAN_CATALOG: PlanCatalogEntry[] = [
