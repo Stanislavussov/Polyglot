@@ -47,11 +47,13 @@
           </li>
         </ul>
 
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="submit" class="btn-primary" :disabled="history.lessonsLeft === 0 || recording.phase.value === 'starting'">
-            <CircleDot class="size-4" aria-hidden="true" />{{ t("web.lesson.start") }}
-          </button>
-          <p v-if="history.lessonsLeft && history.lessonLimit" class="min-w-0 text-sm text-ink-muted">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 max-md:contents">
+          <div class="block-action max-md:mt-5">
+            <button type="submit" class="btn-primary" :disabled="history.lessonsLeft === 0 || recording.phase.value === 'starting'">
+              <CircleDot class="size-4" aria-hidden="true" />{{ t("web.lesson.start") }}
+            </button>
+          </div>
+          <p v-if="history.lessonsLeft && history.lessonLimit" class="min-w-0 text-sm text-ink-muted max-md:mt-3">
             {{ t("web.lesson.left", { left: history.lessonsLeft, limit: history.lessonLimit, minutes: history.maxLessonMin }) }}
           </p>
         </div>

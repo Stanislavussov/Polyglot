@@ -104,7 +104,9 @@
         </template>
       </ComposerCard>
 
-      <button v-if="judged" ref="nextButton" type="button" class="btn-primary w-full sm:w-auto" @click="goOn(next)">{{ t("web.snake.next") }}</button>
+      <div v-if="judged" class="page-action">
+        <button ref="nextButton" type="button" class="btn-primary w-full sm:w-auto" @click="goOn(next)">{{ t("web.snake.next") }}</button>
+      </div>
       <button v-else type="button" class="btn-secondary" :disabled="busy" @click="goOn(skip)"><SkipForward class="size-4 shrink-0" aria-hidden="true" />{{ t("web.snake.skip") }}</button>
     </div>
 
@@ -115,7 +117,9 @@
       </div>
       <p class="text-base text-ink-muted">{{ t("web.explain.doneText", { guessed: guessedCount, total: played.length }) }}</p>
       <GameWordList :words="played" :props-of="wordProps" @open="wordFailed = null" @change="changeWord" />
-      <button type="button" class="btn-primary w-full sm:w-auto" @click="deal">{{ t("web.snake.again") }}</button>
+      <div class="page-action">
+        <button type="button" class="btn-primary w-full sm:w-auto" @click="deal">{{ t("web.snake.again") }}</button>
+      </div>
     </div>
   </section>
 </template>
