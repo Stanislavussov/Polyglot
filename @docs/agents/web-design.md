@@ -401,7 +401,8 @@ left when a text could not be placed.
   it, the handles at its ends stretch it to a phrase (`PhotoHandles`), a mouse sweeps over the words. `PhotoPick` stays at the
   bottom with what is taken, its translation and the neighbouring words to add: the way for small print and a keyboard. A second
   tap on the word held now lets it go; the second tap of a double tap never does. A phrase stays inside its paragraph and under six
-  words (`photo-selection.ts`). While something is held, the labels of the offered words are hidden.
+  words (`photo-selection.ts`). Paragraphs and columns are found from where the words stand (`photo-layout.ts`): Tesseract joins
+  columns side by side into one line. While something is held, the labels of the offered words are hidden.
 
 On Free the sheet opens on the words, and the translation tab wears the gem and opens the plans.
 

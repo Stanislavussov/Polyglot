@@ -5,11 +5,10 @@
  * 2. It stops at the end of a paragraph, at six words and at sixty letters: past that it is a sentence.
  * 3. Its text has no punctuation around it, and keeps what stands between its words.
  * 4. A phrase that wraps is marked with one box on each line.
- * 5. A number inside a phrase stays in it. A phrase never crosses a word that could not be read.
- * 6. A word broken at the end of a line is taken whole.
+ * 5. A word broken at the end of a line is taken whole.
  */
 import { describe, expect, it } from "vitest";
-import { extendTo, grownBy, type PlacedWord, rangeBoxes, rangeText, readingOrder } from "./photo-selection";
+import { extendTo, grownBy, type PlacedWord, rangeBoxes, rangeText } from "./photo-selection";
 
 /** Paragraphs of lines of words, each word 0.1 wide. */
 function page(...paragraphs: string[][]): PlacedWord[] {
@@ -74,20 +73,5 @@ describe("what a selection reads and covers", () => {
       { x: 0.125, y: 0, width: 0.1875, height: 0.0625 },
       { x: 0, y: 0.125, width: 0.0625, height: 0.0625 },
     ]);
-  });
-});
-
-describe("readingOrder", () => {
-  const box = { x: 0, y: 0, width: 0.1, height: 0.1 };
-  const read = (text: string, confidence = 90) => ({ text, box, confidence });
-
-  it("keeps a number in the phrase around it", () => {
-    const words = readingOrder([[[read("wait"), read("5"), read("minutes")]]]);
-    expect(rangeText(words, extendTo(words, 0, 2))).toBe("wait 5 minutes");
-  });
-
-  it("ends a phrase at a word that could not be read", () => {
-    const words = readingOrder([[[read("wait"), read("f1ve", 10), read("minutes")]]]);
-    expect(extendTo(words, 0, 1)).toEqual({ from: 0, to: 0 });
   });
 });

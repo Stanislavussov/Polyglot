@@ -881,6 +881,7 @@ function photoPage() {
   return `<body style="margin:0;height:1300px;background:linear-gradient(120deg,#e4d5b8,#f6ecd8);color:#3a2412">${[
     line("Anadolu Sofrası", 0.22, 0.06, 78, "color:#a01818"),
     line("Mercimek çorbası", 0.1, 0.2, 42),
+    line("120 TL", 0.7, 0.2, 42),
     line("Izgara levrek, roka salatası ile", 0.1, 0.28, 42),
     line("Yanınızda çocuk varsa lütfen elini bırakmayınız.", 0.1, 0.38, 42, "width:800px"),
     line("Çıkış", 0.36, 0.56, 80, "width:280px;text-align:center;background:#0a6a3c;color:#fff"),
@@ -922,6 +923,8 @@ async function photoWalk(page, shot) {
   await taken.waitFor({ timeout: 2000 });
   await dialog.locator(".border-dashed").last().click();
   if ((await taken.innerText()).trim().split(" ").length !== 2) throw new Error("the neighbour did not join the word");
+  // The price stands on the same line, far to the right: another column, no part of the phrase.
+  if (await dialog.locator(".border-dashed").count()) throw new Error("a word of another column is offered to the phrase");
   await check("words_phrase");
   // The server never answers here: the word must still show as saved, with nothing left to wait for.
   await page.route("**/api/photo/save", () => {});
