@@ -185,6 +185,18 @@ An iPhone's keyboard covers the page **without resizing it**: `innerHeight`, `dv
 Only `visualViewport` does, so a tall popover, or one with a field, takes its place from `lib/visible-spot.ts`. The audit
 imitates that keyboard; the real one still needs an iPhone.
 
+## Do not make the learner wait for a save
+
+A plain save, one whose answer nothing on the screen needs, is **optimistic** (owner, 2026-12-25): the screen shows it done at
+once and the request follows by itself. No greyed-out list, no "Saving…".
+
+- **What must still hold:** a refused save is taken back on the screen and named in a message, never lost in silence; leaving
+  the page or closing the sheet does not drop it; doing it twice changes nothing.
+- **Wait for the answer** when the next step needs it (the translation itself, a check of an answer), and always for money,
+  signing in and deleting what cannot be brought back.
+
+`lib/background-saves.ts` does this for the words of a photo.
+
 ## Accessibility
 
 A feature is not done until someone using only a keyboard or a screen reader can finish it.
@@ -352,7 +364,9 @@ left when a text could not be placed.
 - **Translation (`PhotoTranslation`, Plus and Pro):** the photo with each text painted over by its translation, in the colours of the
   original (`lib/photo-overlay.ts`). While it is read, a light passes over the photo; then each translated place
   lights up once, so the learner sees what was translated. A one-line text may take the clear paper beside
-  it, never a price or another text (`roomAround`, `above`). An eye button shows the original. The language stands at the left of the header: a tap
+  it, never a price or another text (`roomAround`, `above`). An eye button shows the original.
+  In the list under it each pair is one soft block of 15px text: the translation in bold, the original muted, each after
+  its flag. The language stands at the left of the header: a tap
   opens `LanguageSearch` with every language, the learner's own first. "Is it Turkish?" stands above the photo, once per
   language and again only when a text fits several (`usePhotoTranslation`).
 - **Words (`PhotoWords`, every plan):** the useful words marked and translated, the same words as `ToggleChip`s, one Save

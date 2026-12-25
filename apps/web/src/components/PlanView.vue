@@ -2,7 +2,8 @@
   <section>
     <header>
       <h1 class="page-title">{{ t("web.plan.title") }}</h1>
-      <p class="mt-3 text-base text-ink-muted" aria-live="polite">
+      <!-- Two lines of room below desktop width: the line that replaces the subtitle may be shorter, and the plans must not jump up. -->
+      <p ref="statusLine" tabindex="-1" class="mt-3 min-h-[3.25rem] text-base text-ink-muted lg:min-h-0" aria-live="polite">
         <template v-if="info">
           {{ t("web.plan.currentLine", { plan: info.current.label }) }}<!-- An element of its own: a browser's page translation swaps bare text nodes, and Vue then updates a detached one.
           --><span v-if="info.current.periodEnd">{{ ` · ${t(periodKey(info.current), { date: longDate(info.current.periodEnd) })}` }}</span>
@@ -53,13 +54,13 @@
           <div class="mt-6">
             <!-- Never `disabled` while saving: a disabled button would drop the keyboard focus. -->
             <button
-              v-if="plan.current && info.current.renews !== null"
+              v-if="plan.current && info.current.renews === false"
               type="button"
               class="btn-secondary w-full"
               :aria-busy="switching"
-              @click="switchRenewal(!info.current.renews)"
+              @click="turnRenewalOn"
             >
-              {{ t(info.current.renews ? "web.plan.renewalTurnOff" : "web.plan.renewalTurnOn") }}
+              {{ t("web.plan.renewalTurnOn") }}
             </button>
             <!-- A given plan is on sale to whoever holds it: the paid month starts where the gift ends. -->
             <button v-else-if="plan.current && (info.current.trial || !plan.buyable)" type="button" class="btn-secondary w-full" disabled>
@@ -118,6 +119,25 @@
     <a v-if="info" href="/promo/" class="mt-2 inline-flex min-h-11 items-center text-sm text-ink-muted underline underline-offset-4 hover:text-ink">
       {{ t("web.promo.haveCode") }}
     </a>
+    <!-- Last on the page and quiet, away from the plans on sale (owner, 2026-12-25), yet always in plain sight. -->
+    <div v-if="info?.current.renews" class="mt-2">
+      <button
+        type="button"
+        class="inline-flex min-h-11 items-center text-left text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
+        @click="leaving = true"
+      >
+        {{ t("web.plan.renewalTurnOff") }}
+      </button>
+    </div>
+    <RenewalOffSheet
+      v-if="info?.current.periodEnd"
+      :open="leaving"
+      :plan="info.current.label"
+      :until="longDate(info.current.periodEnd)"
+      @close="leaving = false"
+      @switched="(renews) => info && (info.current.renews = renews)"
+      @close-auto-focus="onSheetClosed"
+    />
   </section>
 </template>
 
@@ -125,7 +145,7 @@
 import { PAID_FEATURE_IDS, planIncludes } from "@polyglot/core/paid-features";
 import { formatPlanPrice } from "@polyglot/core/plan-price";
 import { Check, CircleAlert, CircleCheck, Gift, LockKeyhole } from "lucide-vue-next";
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { pollLoop } from "../lib/poll-loop";
 import { t } from "../lib/i18n";
@@ -134,6 +154,7 @@ import { refreshMe } from "../lib/me-store";
 import { openedIn, PAID_FEATURES, PLAN_ROWS } from "../lib/paid-features";
 import { giftNames } from "../lib/promo";
 import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
+import RenewalOffSheet from "./RenewalOffSheet.vue";
 
 const TAGLINES = new Set(["free", "plus", "pro"]);
 const RECHECK_MS = 3000;
@@ -144,6 +165,8 @@ const failed = ref(false);
 const notice = ref<{ text: string; tone: "ok" | "bad" } | null>(null);
 const buying = ref<string | null>(null);
 const switching = ref(false);
+const leaving = ref(false);
+const statusLine = ref<HTMLElement | null>(null);
 
 const OUTCOME_NOTICE: Record<SettleOutcome, { key: string; tone: "ok" | "bad" }> = {
   granted: { key: "web.plan.paid", tone: "ok" },
@@ -179,12 +202,21 @@ function periodKey(current: PlanInfo["current"]): string {
   return current.renews ? "web.plan.renewsOn" : "web.plan.renewalOff";
 }
 
-async function switchRenewal(on: boolean): Promise<void> {
+// Either switch takes its own button away, so focus goes to the line that says what is set now.
+function onSheetClosed(event: Event): void {
+  if (info.value?.current.renews) return;
+  event.preventDefault();
+  statusLine.value?.focus();
+}
+
+async function turnRenewalOn(): Promise<void> {
   if (switching.value || !info.value) return;
   switching.value = true;
   notice.value = null;
   try {
-    info.value.current.renews = (await api.setRenewal(on)).renews;
+    info.value.current.renews = (await api.setRenewal(true)).renews;
+    await nextTick();
+    statusLine.value?.focus();
   } catch {
     notice.value = { text: t("web.common.error"), tone: "bad" };
   } finally {

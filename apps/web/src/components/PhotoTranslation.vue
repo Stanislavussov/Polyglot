@@ -22,10 +22,18 @@
       </template>
     </PhotoStage>
     <section v-if="blocks.length > 0" :aria-label="t('web.photo.translation')">
-      <ul class="divide-y divide-line">
-        <li v-for="(block, index) in blocks" :key="index" class="space-y-1 py-3">
-          <p class="break-words text-base">{{ block.translation }}</p>
-          <p class="break-words text-sm text-ink-muted" :lang="lang" dir="auto">{{ block.text }}</p>
+      <!-- One soft block a pair, a flag before each line: which line is whose must be plain without reading either. -->
+      <ul class="space-y-2">
+        <li v-for="(block, index) in blocks" :key="index" class="space-y-1 rounded-xl bg-surface-muted px-3 py-2.5 text-sm">
+          <IconRow>
+            <template #icon><LangFlag v-if="native" :class="FLAG" :code="native" /></template>
+            <p class="break-words font-semibold">{{ block.translation }}</p>
+          </IconRow>
+          <IconRow>
+            <template #icon><LangFlag v-if="lang" :class="FLAG" :code="lang" /></template>
+            <!-- An Arabic line still begins beside its flag, not at the far edge. -->
+            <p class="break-words text-left text-ink-muted" :lang="lang" dir="auto">{{ block.text }}</p>
+          </IconRow>
         </li>
       </ul>
     </section>
@@ -38,10 +46,16 @@ import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
 import { t } from "../lib/i18n";
 import { above, boxStyle, fitText, grown, inkOf, LINE_HEIGHT, type Measure, printedLines, roomAround, widened } from "../lib/photo-overlay";
 import type { PreparedPhoto } from "../lib/photo-prepare";
+import { settings } from "../lib/settings-store";
 import type { PhotoBlock } from "../lib/types";
+import LangFlag from "./LangFlag.vue";
 import PhotoStage from "./PhotoStage.vue";
+import IconRow from "./word/IconRow.vue";
 
 const props = defineProps<{ photo: PreparedPhoto; blocks: readonly PhotoBlock[]; lang: string | undefined; busy: boolean }>();
+
+const FLAG = "mt-[calc((1lh_-_1.25rem)/2)] !size-5";
+const native = computed(() => settings.value?.nativeLang);
 
 /** How far from the middle of the photo a text may be and still be a centred one. */
 const CENTRED = 0.04;

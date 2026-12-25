@@ -8,6 +8,6 @@
 
 **Rejected:**
 - `status = 'canceled'`: that status ends access at once, and the customer paid for the month.
-- A confirmation dialog: the switch is reversible until the period ends.
+- A confirmation dialog: the switch is reversible until the period ends. Reversed on 2026-12-25, see `2026-12-25-renewal-off-asks-why.md`.
 
 **Breaks if:** the renewal sweep has already read the subscription at the moment of the click; that one charge still goes through.
