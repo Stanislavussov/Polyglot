@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parseDuration, parseSearchResponse, parseViews } from "../search.js";
+import { parseDuration } from "../innertube.js";
+import { parseSearchResponse, parseViews } from "../search.js";
 
 /** Trimmed from a real `youtubei/v1/search` response: one video, one shelf, one channel card. */
 const RESPONSE = {

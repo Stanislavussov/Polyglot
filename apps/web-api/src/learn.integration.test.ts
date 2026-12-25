@@ -22,12 +22,12 @@
  *    starter video, which a Free user gets once as a trial; confirm bills "[video]",
  *    the extraction completes in the background, and a phrase saves into the dictionary.
  * 6. Videos by creator: the listing offers popular creators for the learner's languages; a
- *    creator search returns only full-length (20 min – 2 h) videos, a provider failure
+ *    creator's videos come from their own channel (5 min – 2 h), a provider failure
  *    answers 502 search_failed, and a found video goes through the same submit flow as a
  *    pasted link.
  */
-import { getLang, vocabularyRepository, wordPickerPresetRepository } from "@polyglot/adapter-db";
-import { fetchMetadata, fetchTranscript, searchVideos } from "@polyglot/adapter-youtube";
+import { getDb, getLang, vocabularyRepository, wordPickerPresetRepository } from "@polyglot/adapter-db";
+import { fetchChannel, fetchMetadata, fetchTranscript, searchVideos } from "@polyglot/adapter-youtube";
 import { type AIPort, getVideoSuggestionsForLangs, grammarCheckResultSchema } from "@polyglot/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
@@ -40,6 +40,7 @@ vi.mock("@polyglot/adapter-youtube", async (importOriginal) => ({
   fetchMetadata: vi.fn(),
   fetchTranscript: vi.fn(),
   searchVideos: vi.fn(),
+  fetchChannel: vi.fn(),
 }));
 
 const MISTAKE = {
@@ -101,6 +102,8 @@ function learnAi(detectedLanguage = "cs") {
       ["expression", GOLDFISH],
       ["pick", { items: PICKED }],
       ["video", EXTRACTED],
+      ["fresh", { fit: [1] }],
+      ["abouts", { channels: [{ number: 1, about: "A talk show with guests" }] }],
     ] as const) {
       const parsed = schema.safeParse(fixture);
       if (parsed.success) {
@@ -143,6 +146,7 @@ beforeEach(() => {
   vi.mocked(fetchMetadata).mockReset();
   vi.mocked(fetchTranscript).mockReset();
   vi.mocked(searchVideos).mockReset();
+  vi.mocked(fetchChannel).mockReset();
 });
 
 describe("web mentor chat", () => {
@@ -487,51 +491,66 @@ describe("web videos", () => {
     const creator = listing.creators[0]!.groups[0]!.creators[0]!;
 
     const fitting = uniqueVideoId();
-    vi.mocked(searchVideos).mockResolvedValue([
-      {
-        videoId: uniqueVideoId(),
-        title: "Too short",
-        channel: "@c",
-        durationSeconds: 600,
-        views: 10,
-        channelAvatarUrl: null,
-      },
-      { videoId: fitting, title: "Rozhovor", channel: "@c", durationSeconds: 3600, views: 10, channelAvatarUrl: null },
-    ]);
-    const res = await web.call(cookie, "GET", `/api/videos/search?lang=cs&creator=${creator.id}`);
-    expect(searchVideos).toHaveBeenCalledWith(creator.name, "cs");
-    const found = (res.body as { videos: { videoId: string; url: string }[] }).videos;
-    expect(found.map((video) => video.videoId)).toEqual([fitting]);
-
-    // Their picture, once seen in a search, is on the tile for everyone from then on.
-    const avatarUrl = "https://yt3.ggpht.com/krause";
-    vi.mocked(searchVideos).mockResolvedValue([
-      {
-        videoId: fitting,
-        title: "Rozhovor",
-        channel: creator.name,
-        durationSeconds: 3600,
-        views: 10,
-        channelAvatarUrl: avatarUrl,
-      },
-    ]);
-    await web.call(cookie, "GET", `/api/videos/search?lang=cs&creator=${creator.id}`);
-    const other = await arrange("plus");
-    expect((await other.web.call(other.cookie, "GET", "/api/videos")).body).toMatchObject({
-      creators: [
-        {
-          groups: expect.arrayContaining([
-            { group: "talk", creators: expect.arrayContaining([{ ...creator, avatarUrl }]) },
-          ]),
-        },
+    const upload = { title: "Rozhovor", views: 10, publishedAt: new Date(Date.now() - 86_400_000) };
+    vi.mocked(fetchChannel).mockResolvedValue({
+      description: "Talk show",
+      avatarUrl: "https://yt3.ggpht.com/krause",
+      videos: [
+        { ...upload, videoId: uniqueVideoId(), durationSeconds: 60 },
+        { ...upload, videoId: fitting, durationSeconds: 3600 },
       ],
     });
+    const res = await web.call(cookie, "GET", `/api/videos/search?lang=cs&creator=${creator.id}`);
+    const found = (res.body as { videos: { videoId: string; url: string }[] }).videos;
+    expect(found.map((video) => video.videoId)).toEqual([fitting]);
 
     vi.mocked(fetchMetadata).mockResolvedValue({ title: "Rozhovor", channel: "@c", durationSeconds: 3600 } as Awaited<
       ReturnType<typeof fetchMetadata>
     >);
     const submitted = await web.call(cookie, "POST", "/api/videos", { url: found[0]!.url });
     expect((submitted.body as { status: string }).status).toBe("confirm");
+  });
+
+  it("chooses the day's videos and describes the creators once, then answers everyone with the listing", async () => {
+    const { web, cookie, calls } = await arrange("plus");
+    await getDb().$client`delete from video_fresh_picks where language = 'cs'`;
+    await getDb().$client`delete from video_creator_abouts where language = 'cs'`;
+    type Listed = {
+      creators: { fresh: unknown[] | null; groups: { creators: { id: string; about: string | null }[] }[] }[];
+    };
+    const listing = async (by: Awaited<ReturnType<typeof arrange>> | { web: typeof web; cookie: string }) =>
+      ((await by.web.call(by.cookie, "GET", "/api/videos")).body as Listed).creators[0]!;
+
+    const before = await listing({ web, cookie });
+    expect(before.fresh).toBeNull();
+    const { id } = before.groups[0]!.creators[0]!;
+    await web.bot.services.videoVocabularyRepository.saveCreatorProfile({
+      language: "cs",
+      creatorId: id,
+      avatarUrl: null,
+      description: "Show",
+    });
+
+    const videoId = uniqueVideoId();
+    const publishedAt = new Date(Date.now() - 86_400_000);
+    vi.mocked(fetchChannel).mockResolvedValue({
+      description: "",
+      avatarUrl: null,
+      videos: [{ videoId, title: "Velryby", durationSeconds: 900, views: 10, publishedAt }],
+    });
+    const chosen = await web.call(cookie, "GET", "/api/videos/fresh?lang=cs");
+    expect(chosen.body).toMatchObject({ videos: [{ videoId, title: "Velryby" }] });
+    const described = await web.call(cookie, "GET", "/api/videos/creators?lang=cs");
+    expect((described.body as { abouts: Record<string, string> }).abouts).toHaveProperty([id]);
+
+    const after = await listing(await arrange("plus"));
+    expect(after.fresh).toMatchObject([{ videoId, url: `https://www.youtube.com/watch?v=${videoId}` }]);
+    expect(after.groups.flatMap((group) => group.creators).find((creator) => creator.id === id)?.about).not.toBeNull();
+
+    const asked = calls.length;
+    await web.call(cookie, "GET", "/api/videos/fresh?lang=cs");
+    await web.call(cookie, "GET", "/api/videos/creators?lang=cs");
+    expect(calls).toHaveLength(asked);
   });
 
   it("lists neither a video waiting for a yes nor a cancelled one, and picking a waiting one asks again", async () => {
@@ -559,6 +578,8 @@ describe("web videos", () => {
       status: 502,
       body: { code: "search_failed" },
     });
+    vi.mocked(fetchChannel).mockRejectedValue(new Error("down"));
+    expect((await web.call(cookie, "GET", "/api/videos/search?lang=cs&creator=kovy")).status).toBe(502);
     expect((await web.call(cookie, "GET", "/api/videos/search?lang=cs&creator=nope")).status).toBe(400);
   });
 });

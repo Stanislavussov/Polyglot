@@ -86,6 +86,12 @@ const VIDEO_SUGGESTIONS: Readonly<Record<string, readonly VideoSuggestion[]>> = 
       channel: "@easyenglishvideos",
       url: "https://youtu.be/BNq17ed4Bc8",
     },
+    // Added 2026-12-25: a film star many learners know, being funny in English.
+    {
+      title: "@AmeliaDimoldenberg Pitches Yura Borisov As The Next James Bond Over Pre #Oscars Brunch",
+      channel: "@Oscars",
+      url: "https://youtu.be/hnTWP7jaXQY",
+    },
   ],
   ru: [
     {

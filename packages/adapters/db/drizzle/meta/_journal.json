@@ -729,6 +729,13 @@
       "when": 1798196621682,
       "tag": "0103_watery_warstar",
       "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "7",
+      "when": 1798197819317,
+      "tag": "0104_tearful_norrin_radd",
+      "breakpoints": true
     }
   ]
 }

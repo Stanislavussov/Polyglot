@@ -96,11 +96,21 @@ export interface VideoSuggestion {
   flag: string | null;
 }
 
-export type VideoCreatorGroupId = "talk" | "streamers" | "news";
+export type VideoCreatorGroupId = "talk" | "knowledge" | "leisure" | "languages" | "streamers";
+
+export interface VideoCreator {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  /** One line in the interface language; null until it is written, empty when there is nothing to say. */
+  about: string | null;
+}
 
 export interface VideoCreatorLang {
   lang: string;
-  groups: { group: VideoCreatorGroupId; creators: { id: string; name: string; avatarUrl: string | null }[] }[];
+  groups: { group: VideoCreatorGroupId; creators: VideoCreator[] }[];
+  /** Null: nobody asked for them today yet, `freshVideos` has them chosen. */
+  fresh: FoundVideo[] | null;
 }
 
 export interface FoundVideo {
@@ -198,6 +208,10 @@ export const learnApi = {
     }>("GET", `/videos?page=${page}`),
   searchVideos: (lang: string, by: { creator: string } | { q: string }) =>
     request<{ videos: FoundVideo[] }>("GET", `/videos/search?${new URLSearchParams({ lang, ...by })}`),
+  freshVideos: (lang: string) =>
+    request<{ videos: FoundVideo[] }>("GET", `/videos/fresh?${new URLSearchParams({ lang })}`),
+  creatorAbouts: (lang: string) =>
+    request<{ abouts: Record<string, string> }>("GET", `/videos/creators?${new URLSearchParams({ lang })}`),
   submitVideo: (body: { url: string } | { suggestion: { lang: string; index: number } }) =>
     request<VideoSubmit>("POST", "/videos", body),
   confirmVideo: (id: number) => request<{ status: "processing" }>("POST", `/videos/${id}/confirm`),

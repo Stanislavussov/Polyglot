@@ -2,6 +2,8 @@
  * Port interface for Video Vocabulary Repository.
  */
 
+import type { FoundVideo } from "./video-search.port.js";
+
 export interface VideoProcess {
   id: number;
   userId: number;
@@ -56,10 +58,28 @@ export interface SaveVideoPhraseInput {
   sortOrder: number;
 }
 
-export interface CreatorAvatar {
+export interface CreatorProfile {
   language: string;
   creatorId: string;
-  avatarUrl: string;
+  avatarUrl: string | null;
+  /** The channel's own words; null when it was never read. */
+  description: string | null;
+}
+
+export interface CreatorAbout {
+  language: string;
+  creatorId: string;
+  readerLang: string;
+  /** Empty when there was nothing to say. */
+  about: string;
+}
+
+/** The videos chosen for one day; one row per learning language, the next day replaces it. */
+export interface FreshVideosDay {
+  language: string;
+  /** `YYYY-MM-DD`, UTC. */
+  day: string;
+  videos: FoundVideo[];
 }
 
 export interface VideoVocabularyRepository {
@@ -97,8 +117,11 @@ export interface VideoVocabularyRepository {
     videoId: string,
     language: string,
   ): Promise<{ transcript: string; transcriptType: string | null } | null>;
-  /** Known pictures of the creators on offer in these languages. */
-  findCreatorAvatars(languages: string[]): Promise<CreatorAvatar[]>;
-  saveCreatorAvatar(avatar: CreatorAvatar): Promise<void>;
+  findCreatorProfiles(languages: string[]): Promise<CreatorProfile[]>;
+  saveCreatorProfile(profile: CreatorProfile): Promise<void>;
+  findCreatorAbouts(languages: string[], readerLang: string): Promise<CreatorAbout[]>;
+  saveCreatorAbouts(abouts: CreatorAbout[]): Promise<void>;
+  findFreshVideos(languages: string[]): Promise<FreshVideosDay[]>;
+  saveFreshVideos(day: FreshVideosDay): Promise<void>;
   cacheTranscript(videoId: string, language: string, transcript: string, transcriptType?: string): Promise<void>;
 }

@@ -1,5 +1,6 @@
 import {
   extractVideoId,
+  fetchChannel,
   fetchMetadata,
   fetchTranscript,
   formatSegmentedTranscript,
@@ -9,8 +10,12 @@ import {
 import {
   buildQuotaPorts,
   checkVideoAllowance,
-  creatorAvatar,
+  createCreatorAbouts,
+  createFreshVideos,
+  dayOf,
   errorFields,
+  type FoundVideo,
+  findCreatorVideos,
   findVideos,
   getVideoCreatorGroups,
   getVideoSuggestionsForLangs,
@@ -23,6 +28,7 @@ import {
   saveVideoPhrase,
   type TranscriptSource,
   type User,
+  type VideoChannelPort,
   type VideoProcess,
   type VideoSearchPort,
 } from "@polyglot/core";
@@ -54,6 +60,11 @@ const youtubeTranscripts: TranscriptSource = {
 // Looked up through the package export at call time so a test's module mock of it takes effect.
 const youtubeSearch: VideoSearchPort = { search: (query, lang) => searchVideos(query, lang) };
 
+const youtubeChannels: VideoChannelPort = { read: (channelId, lang) => fetchChannel(channelId, lang) };
+
+const foundView = (video: FoundVideo) => ({ ...video, url: `https://www.youtube.com/watch?v=${video.videoId}` });
+
+const langQuery = z.object({ lang: z.string().min(2).max(8) });
 const searchQuery = z.union([
   z.object({ lang: z.string().min(2).max(8), creator: z.string().min(1).max(80) }),
   z.object({ lang: z.string().min(2).max(8), q: z.string().trim().min(1).max(100) }),
@@ -87,18 +98,27 @@ async function ownProcess(services: WebServices, user: User, id: number): Promis
 
 /** The bot's video vocabulary (`lrn:videos`): a YouTube link → phrases → the dictionary. */
 export function videoRoutes(app: FastifyInstance, services: WebServices): void {
+  const { ai, settings: siteSettings, videoVocabularyRepository: repository } = services;
+  const freshVideos = createFreshVideos({ channels: youtubeChannels, ai, settings: siteSettings, repository });
+  const creatorAbouts = createCreatorAbouts({ ai, settings: siteSettings, repository });
+
   app.get("/api/videos", async (request) => {
     const user = request.learner;
     const { page } = pageQuery.parse(request.query);
-    const [processes, total, { settings }] = await Promise.all([
+    const [processes, total, { settings, lang: readerLang }] = await Promise.all([
       services.videoVocabularyRepository.findProcessesByUser(user.id, page, PAGE_SIZE, UNLISTED),
       services.videoVocabularyRepository.countProcessesByUser(user.id, UNLISTED),
       learnerSettings(services, user),
     ]);
     const learningLangs = settings?.learningLangs ?? [];
-    const avatars = await services.videoVocabularyRepository.findCreatorAvatars(learningLangs);
-    const avatarOf = (lang: string, creatorId: string) =>
-      avatars.find((avatar) => avatar.language === lang && avatar.creatorId === creatorId)?.avatarUrl ?? null;
+    const [profiles, abouts, freshDays] = await Promise.all([
+      repository.findCreatorProfiles(learningLangs),
+      repository.findCreatorAbouts(learningLangs, readerLang),
+      repository.findFreshVideos(learningLangs),
+    ]);
+    const now = new Date();
+    const of = <T extends { language: string; creatorId: string }>(rows: T[], lang: string, creatorId: string) =>
+      rows.find((row) => row.language === lang && row.creatorId === creatorId);
     return {
       videos: processes.map(processView),
       page,
@@ -116,45 +136,64 @@ export function videoRoutes(app: FastifyInstance, services: WebServices): void {
       creators: learningLangs
         .map((lang) => ({
           lang,
-          groups: getVideoCreatorGroups(lang).map(({ group, creators }) => ({
+          groups: getVideoCreatorGroups(lang, now).map(({ group, creators }) => ({
             group,
-            creators: creators.map((creator) => ({ ...creator, avatarUrl: avatarOf(lang, creator.id) })),
+            creators: creators.map(({ id, name }) => ({
+              id,
+              name,
+              avatarUrl: of(profiles, lang, id)?.avatarUrl ?? null,
+              about: of(abouts, lang, id)?.about ?? null,
+            })),
           })),
+          // Null: not chosen yet today, the page asks `/fresh` for them.
+          fresh:
+            freshDays.find((day) => day.language === lang && day.day === dayOf(now))?.videos.map(foundView) ?? null,
         }))
         .filter((entry) => entry.groups.length > 0),
     };
+  });
+
+  /** The day's videos; the first learner of the day waits a few seconds while they are chosen. */
+  app.get("/api/videos/fresh", async (request, reply) => {
+    const parsed = langQuery.safeParse(request.query);
+    if (!parsed.success) return reply.status(400).send({ code: "invalid_request" });
+    try {
+      return { videos: (await freshVideos(parsed.data.lang)).map(foundView) };
+    } catch (error) {
+      logger.warn({ lang: parsed.data.lang, ...errorFields(error) }, "Could not choose the day's videos");
+      return reply.status(502).send({ code: "search_failed" });
+    }
+  });
+
+  /** What the creators are about, in the reader's language, writing the lines nobody needed before. */
+  app.get("/api/videos/creators", async (request, reply) => {
+    const parsed = langQuery.safeParse(request.query);
+    if (!parsed.success) return reply.status(400).send({ code: "invalid_request" });
+    const { lang: readerLang } = await learnerSettings(services, request.learner);
+    const reader = { lang: readerLang, name: services.languageCache.getLangName(readerLang, "en") };
+    try {
+      return { abouts: Object.fromEntries(await creatorAbouts(parsed.data.lang, reader)) };
+    } catch (error) {
+      logger.warn({ lang: parsed.data.lang, readerLang, ...errorFields(error) }, "Could not describe the creators");
+      return reply.status(502).send({ code: "search_failed" });
+    }
   });
 
   app.get("/api/videos/search", async (request, reply) => {
     const parsed = searchQuery.safeParse(request.query);
     if (!parsed.success) return reply.status(400).send({ code: "invalid_request" });
     const { lang } = parsed.data;
-    let found: Awaited<ReturnType<typeof findVideos>>;
+    let found: FoundVideo[] | null;
     try {
-      found = await findVideos(
-        youtubeSearch,
-        lang,
-        "creator" in parsed.data ? { creator: parsed.data.creator } : { query: parsed.data.q },
-      );
+      found =
+        "creator" in parsed.data
+          ? await findCreatorVideos(youtubeChannels, lang, parsed.data.creator)
+          : await findVideos(youtubeSearch, lang, parsed.data.q);
     } catch {
       return reply.status(502).send({ code: "search_failed" });
     }
     if (found === null) return reply.status(400).send({ code: "invalid_request" });
-    if ("creator" in parsed.data) {
-      const { creator: creatorId } = parsed.data;
-      const avatarUrl = creatorAvatar(lang, creatorId, found);
-      // A picture is an extra: the videos are answered even when it cannot be kept.
-      if (avatarUrl)
-        await services.videoVocabularyRepository
-          .saveCreatorAvatar({ language: lang, creatorId, avatarUrl })
-          .catch((error) => logger.warn(errorFields(error), "Could not keep a creator's picture"));
-    }
-    return {
-      videos: found.map((video) => ({
-        ...video,
-        url: `https://www.youtube.com/watch?v=${video.videoId}`,
-      })),
-    };
+    return { videos: found.map(foundView) };
   });
 
   app.post("/api/videos", async (request, reply) => {

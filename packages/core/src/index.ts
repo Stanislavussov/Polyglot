@@ -209,6 +209,7 @@ export type {
   UserLearningLanguage,
 } from "./ports/user.repository.js";
 export { ACTIVATION_NUDGE_SOURCE } from "./ports/user.repository.js";
+export type { ChannelVideo, VideoChannel, VideoChannelPort } from "./ports/video-channel.port.js";
 export type { FoundVideo, VideoSearchPort } from "./ports/video-search.port.js";
 export type {
   VideoPhrase,
@@ -546,6 +547,8 @@ export {
   validateSchema,
   validateSemantic,
 } from "./modules/validation/index.js";
+export { createCreatorAbouts } from "./modules/video-vocabulary/creator-abouts.js";
+export { createFreshVideos, dayOf } from "./modules/video-vocabulary/fresh-videos.js";
 export type { ExtractedPhrase, ExtractionResult } from "./modules/video-vocabulary/index.js";
 export {
   buildExtractionPrompt,
@@ -555,17 +558,11 @@ export {
   extractPhrasesFromTranscript,
 } from "./modules/video-vocabulary/index.js";
 export {
-  creatorAvatar,
-  fillCreatorAvatars,
+  CREATORS_SHOWN,
+  fillCreatorProfiles,
+  findCreatorVideos,
   findVideos,
   getVideoCreatorGroups,
-  getVideoCreatorLanguages,
-  MAX_FOUND_VIDEOS,
-  VIDEO_CREATOR_GROUPS,
-  type VideoCreator,
-  type VideoCreatorGroup,
-  type VideoCreatorGroupId,
-  type VideoSearchRequest,
 } from "./modules/video-vocabulary/video-creators.js";
 export {
   checkVideoAllowance,

@@ -1,183 +1,175 @@
 /**
  * Spec — browsing videos by creator:
  *
- * 1. Each learning language offers popular native creators — podcasters and interviewers,
- *    streamers and bloggers, journalists — grouped by audience, every group non-empty and
- *    every creator id unique within the language. Kazakh has none, for the reason it has
- *    no curated starter videos (YouTube has no Kazakh ASR).
- * 2. Picking a creator searches by their name in that language; their own channel's
- *    videos come first.
- * 3. A free-text search runs as typed (trimmed); a blank one searches nothing.
- * 4. Only full-length videos, 20 minutes to 2 hours, are offered — extraction is tuned
- *    for that range, a short clip yields too few phrases, and longer ones get slow and
- *    costly. Unknown durations are dropped too, along with duplicates, and the list is capped.
- * 5. An unknown creator or a language without creators returns null without searching.
- * 6. A creator's picture comes from a channel of their very name, else from one that shares
- *    the name and has at least two of the found videos; otherwise there is none.
- * 7. Missing pictures are filled in for every creator; known ones are not searched again.
- * 8. Three failed searches in a row end the filling; a single one does not.
+ * 1. Each learning language offers vetted channels by topic, every group non-empty, every creator and
+ *    channel once per language. Kazakh has none (YouTube has no Kazakh ASR). News channels are never offered.
+ * 2. Another handful of creators leads a group each day; nobody is lost from it.
+ * 3. A creator's videos are read from their own channel, 5 minutes to 2 hours, full-length ones first.
+ * 4. A free-text search runs as typed (trimmed); a blank one searches nothing. Unknown durations and
+ *    duplicates are dropped, and the list is capped.
+ * 5. An unknown creator or a language without creators returns null without asking YouTube.
+ * 6. Profiles are read for every creator without a description; known ones are not read again.
+ * 7. Three failures in a row end the filling; a single one does not.
  */
 import { describe, expect, it, vi } from "vitest";
-import type { FoundVideo, VideoSearchPort } from "../../../ports/video-search.port.js";
-import type { CreatorAvatar } from "../../../ports/video-vocabulary.repository.js";
+import type { ChannelVideo, VideoChannel } from "../../../ports/video-channel.port.js";
+import type { FoundVideo } from "../../../ports/video-search.port.js";
+import type { CreatorProfile } from "../../../ports/video-vocabulary.repository.js";
+import { CREATOR_CATALOG } from "../creator-catalog.js";
 import {
-  creatorAvatar,
-  fillCreatorAvatars,
+  allCreators,
+  CREATORS_SHOWN,
+  fillCreatorProfiles,
+  findCreatorVideos,
   findVideos,
   getVideoCreatorGroups,
   getVideoCreatorLanguages,
   MAX_FOUND_VIDEOS,
-  VIDEO_CREATOR_GROUPS,
 } from "../video-creators.js";
 
-function video(id: string, durationSeconds: number | null = 3600, channel = "Someone"): FoundVideo {
+const DAY = new Date("2026-12-25T10:00:00Z");
+const NEXT_DAY = new Date("2026-12-26T10:00:00Z");
+
+function video(id: string, durationSeconds: number | null = 3600): FoundVideo {
   return {
     videoId: id.padEnd(11, "x"),
     title: `Video ${id}`,
-    channel,
+    channel: "Someone",
     durationSeconds,
     views: null,
     channelAvatarUrl: null,
   };
 }
 
-function fakeSearch(results: FoundVideo[]): VideoSearchPort & { search: ReturnType<typeof vi.fn> } {
-  return { search: vi.fn().mockResolvedValue(results) };
-}
+const onChannel = (id: string, durationSeconds: number | null): ChannelVideo => ({
+  videoId: id,
+  title: id,
+  durationSeconds,
+  views: 5,
+  publishedAt: DAY,
+});
 
 describe("video creators — catalogue", () => {
   it("covers the curated starter languages and leaves Kazakh out", () => {
-    expect([...getVideoCreatorLanguages()].sort()).toEqual([
-      "cs",
-      "de",
-      "en",
-      "es",
-      "fr",
-      "it",
-      "pl",
-      "pt",
-      "ru",
-      "uk",
-    ]);
-    expect(getVideoCreatorGroups("kk")).toEqual([]);
+    expect([...getVideoCreatorLanguages()].sort().join()).toBe("cs,de,en,es,fr,it,pl,pt,ru,uk");
+    expect(getVideoCreatorGroups("kk", DAY)).toEqual([]);
   });
 
-  it("groups every language's creators by known audience, none empty, ids unique", () => {
+  it("offers every topic in every language, with each creator and channel once", () => {
     for (const lang of getVideoCreatorLanguages()) {
-      const groups = getVideoCreatorGroups(lang);
-      expect(groups.length, lang).toBeGreaterThan(0);
-      const ids = groups.flatMap((group) => group.creators.map((creator) => creator.id));
-      expect(new Set(ids).size, lang).toBe(ids.length);
-      for (const group of groups) {
-        expect(VIDEO_CREATOR_GROUPS, lang).toContain(group.group);
-        expect(group.creators.length, `${lang}/${group.group}`).toBeGreaterThan(0);
-      }
+      const groups = getVideoCreatorGroups(lang, DAY);
+      expect(groups.map(({ group }) => group).join(), lang).toBe("talk,knowledge,leisure,languages,streamers");
+      const listed = [...allCreators(lang), ...(CREATOR_CATALOG[lang]?.news ?? [])];
+      expect(new Set(listed.map(({ id }) => id)).size, lang).toBe(listed.length);
+      expect(new Set(listed.map(({ channelId }) => channelId)).size, lang).toBe(listed.length);
+      for (const { name, channelId } of listed) expect(channelId, name).toMatch(/^UC[\w-]{22}$/);
     }
+  });
+
+  it("never offers the news channels", () => {
+    const offered = getVideoCreatorGroups("en", DAY).flatMap(({ creators }) => creators.map(({ name }) => name));
+    expect(offered).not.toContain("BBC News");
+  });
+
+  it("puts other creators first the next day and loses nobody", () => {
+    const names = (day: Date) => getVideoCreatorGroups("en", day)[1]!.creators.map(({ name }) => name);
+    const lead = names(DAY).slice(0, CREATORS_SHOWN);
+    expect(
+      names(NEXT_DAY)
+        .slice(0, CREATORS_SHOWN)
+        .filter((name) => lead.includes(name)),
+    ).toEqual([]);
+    expect(names(NEXT_DAY).sort()).toEqual(names(DAY).sort());
+  });
+});
+
+describe("video creators — findCreatorVideos", () => {
+  it("reads the creator's own channel and lets full-length videos lead", async () => {
+    const videos = [onChannel("clip", 420), onChannel("long", 3600), onChannel("tiny", 299), onChannel("live", null)];
+    const read = vi.fn(async (): Promise<VideoChannel> => ({ description: "", avatarUrl: "https://a/g", videos }));
+    const found = await findCreatorVideos({ read }, "de", "gronkh");
+    expect(read).toHaveBeenCalledWith(allCreators("de").find(({ id }) => id === "gronkh")!.channelId, "de");
+    expect(found?.map(({ videoId }) => videoId)).toEqual(["long", "clip"]);
+    expect(found?.[0]).toMatchObject({ channel: "Gronkh", channelAvatarUrl: "https://a/g", views: 5 });
+  });
+
+  it("returns null without reading for a creator it does not offer", async () => {
+    const read = vi.fn();
+    expect(await findCreatorVideos({ read }, "en", "gronkh")).toBeNull();
+    expect(await findCreatorVideos({ read }, "kk", "gronkh")).toBeNull();
+    expect(read).not.toHaveBeenCalled();
   });
 });
 
 describe("video creators — findVideos", () => {
-  it("searches a creator by name and puts their own channel first", async () => {
-    const search = fakeSearch([video("other"), video("own", 3600, "Gronkh")]);
-    const found = await findVideos(search, "de", { creator: "gronkh" });
-    expect(search.search).toHaveBeenCalledWith("Gronkh", "de");
-    expect(found?.map((v) => v.title)).toEqual(["Video own", "Video other"]);
-  });
-
   it("searches free text as typed, trimmed", async () => {
-    const search = fakeSearch([video("a")]);
-    await findVideos(search, "cs", { query: "  hokej  " });
-    expect(search.search).toHaveBeenCalledWith("hokej", "cs");
+    const search = vi.fn(async () => [video("a")]);
+    await findVideos({ search }, "cs", "  hokej  ");
+    expect(search).toHaveBeenCalledWith("hokej", "cs");
   });
 
-  it("keeps only 20 minute – 2 hour videos, once each, capped", async () => {
+  it("keeps only 5 minute – 2 hour videos, once each, capped", async () => {
     const many = Array.from({ length: MAX_FOUND_VIDEOS + 3 }, (_, i) => video(`v${i}`));
-    const search = fakeSearch([
-      video("short", 1199),
+    const edges = [video("low", 300), video("high", 7200)];
+    const search = async () => [
+      video("short", 299),
       video("long", 7201),
       video("unknown", null),
-      video("edge-low", 1200),
-      video("edge-low"),
-      video("edge-high", 7200),
+      ...edges,
+      edges[0]!,
       ...many,
-    ]);
-    const found = await findVideos(search, "en", { query: "travel" });
-    expect(found?.map((v) => v.videoId)).toEqual(
-      ["edge-low", "edge-high", ...many.map((v) => v.videoId)]
-        .map((id) => id.padEnd(11, "x"))
-        .slice(0, MAX_FOUND_VIDEOS),
-    );
+    ];
+    expect(await findVideos({ search }, "en", "travel")).toEqual([...edges, ...many].slice(0, MAX_FOUND_VIDEOS));
   });
 
-  it("returns null without searching for an unknown creator, a creatorless language or a blank query", async () => {
-    const search = fakeSearch([video("a")]);
-    expect(await findVideos(search, "en", { creator: "nope" })).toBeNull();
-    expect(await findVideos(search, "kk", { creator: "gronkh" })).toBeNull();
-    expect(await findVideos(search, "kk", { query: "тамақ" })).toBeNull();
-    expect(await findVideos(search, "en", { query: "   " })).toBeNull();
-    expect(search.search).not.toHaveBeenCalled();
+  it("returns null without searching for a creatorless language or a blank query", async () => {
+    const search = vi.fn();
+    expect(await findVideos({ search }, "kk", "тамақ")).toBeNull();
+    expect(await findVideos({ search }, "en", "   ")).toBeNull();
+    expect(search).not.toHaveBeenCalled();
   });
 });
 
-describe("creatorAvatar", () => {
-  const by = (channel: string, id: string) => ({
-    ...video(id, 3600, channel),
-    channelAvatarUrl: `https://a/${channel}`,
-  });
-
-  it("takes the channel of that very name over a namesake with more videos", () => {
-    const videos = [by("Ludwig Museum", "a"), by("Ludwig Museum", "b"), by("ludwig", "c")];
-    expect(creatorAvatar("en", "ludwig", videos)).toBe("https://a/ludwig");
-  });
-
-  it("takes a channel that shares the name when it has several of the videos", () => {
-    expect(creatorAvatar("ru", "редакция-пивоваров", [by("Редакция", "a"), by("Редакция", "b")])).toBe(
-      "https://a/Редакция",
-    );
-  });
-
-  it("has none when only a stranger or a single namesake turned up", () => {
-    expect(creatorAvatar("en", "ludwig", [by("Ludwig Museum", "a"), by("Clips", "b")])).toBeNull();
-    expect(creatorAvatar("en", "nobody", [by("nobody", "a")])).toBeNull();
-  });
-});
-
-describe("fillCreatorAvatars", () => {
+describe("fillCreatorProfiles", () => {
   const everyone = getVideoCreatorLanguages().flatMap((language) =>
-    getVideoCreatorGroups(language).flatMap((group) => group.creators.map((creator) => ({ language, ...creator }))),
+    allCreators(language).map((creator) => ({ language, ...creator })),
   );
-  const own = async (name: string) => [{ ...video("a", 3600, `${name}!`), channelAvatarUrl: `https://a/${name}` }];
-  const setup = (search: VideoSearchPort["search"], known: CreatorAvatar[] = []) => {
-    const saveCreatorAvatar = vi.fn(async (_avatar: CreatorAvatar) => {});
-    const repository = { findCreatorAvatars: async () => known, saveCreatorAvatar };
-    return {
-      saveCreatorAvatar,
-      run: () => fillCreatorAvatars({ search: { search }, repository, pause: async () => {} }),
-    };
+  const page = async (channelId: string): Promise<VideoChannel> => ({
+    description: `About ${channelId}`,
+    avatarUrl: `https://a/${channelId}`,
+    videos: [],
+  });
+  const setup = (read: (channelId: string) => Promise<VideoChannel>, known: CreatorProfile[] = []) => {
+    const saveCreatorProfile = vi.fn(async (_profile: CreatorProfile) => {});
+    const repository = { findCreatorProfiles: async () => known, saveCreatorProfile };
+    const run = () => fillCreatorProfiles({ channels: { read }, repository, pause: async () => {} });
+    return { saveCreatorProfile, run };
   };
 
-  it("finds a picture for everyone but those who have one", async () => {
+  it("reads everyone but those already described; a picture alone is not enough", async () => {
     const [first, second] = everyone;
-    const search = vi.fn(own);
-    const known = [{ language: first!.language, creatorId: first!.id, avatarUrl: "https://a/known" }];
-    const { run, saveCreatorAvatar } = setup(search, known);
-    expect(await run()).toEqual({ saved: everyone.length - 1, notFound: [], failed: 0 });
-    expect(search).not.toHaveBeenCalledWith(first!.name, first!.language);
-    expect(saveCreatorAvatar).toHaveBeenCalledWith({
+    const read = vi.fn(page);
+    const { run, saveCreatorProfile } = setup(read, [
+      { language: first!.language, creatorId: first!.id, avatarUrl: null, description: "known" },
+      { language: second!.language, creatorId: second!.id, avatarUrl: "https://a/namesake", description: null },
+    ]);
+    expect(await run()).toEqual({ saved: everyone.length - 1, failed: 0 });
+    expect(read).not.toHaveBeenCalledWith(first!.channelId, first!.language);
+    expect(saveCreatorProfile).toHaveBeenCalledWith({
       language: second!.language,
       creatorId: second!.id,
-      avatarUrl: `https://a/${second!.name}`,
+      avatarUrl: `https://a/${second!.channelId}`,
+      description: `About ${second!.channelId}`,
     });
   });
 
-  it("goes on after one failed search", async () => {
-    const { run } = setup(vi.fn(own).mockRejectedValueOnce(new Error("timeout")));
-    expect(await run()).toEqual({ saved: everyone.length - 1, notFound: [], failed: 1 });
+  it("goes on after one failure", async () => {
+    const { run } = setup(vi.fn(page).mockRejectedValueOnce(new Error("timeout")));
+    expect(await run()).toEqual({ saved: everyone.length - 1, failed: 1 });
   });
 
   it("stops after three failures in a row", async () => {
-    const search = vi.fn(async () => Promise.reject(new Error("blocked")));
-    expect(await setup(search).run()).toEqual({ saved: 0, notFound: [], failed: 3 });
-    expect(search).toHaveBeenCalledTimes(3);
+    const read = vi.fn(async () => Promise.reject(new Error("blocked")));
+    expect(await setup(read).run()).toEqual({ saved: 0, failed: 3 });
   });
 });

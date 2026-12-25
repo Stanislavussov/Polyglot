@@ -289,3 +289,4 @@
 - Daily limits now come back in full at midnight in your timezone, and the limit message names the right time.
 - Words from a photo are saved at once: no more waiting.
 - You can now take a whole phrase from a photo, not only a word: tap a word and drag the edge of the selection.
+- Videos now show what is trending today in the language you learn: science, talk shows, film, sport and travel, no politics. There are many more channels, different ones lead every day, and each has a short line on what it is about.

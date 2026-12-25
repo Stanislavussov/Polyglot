@@ -148,6 +148,8 @@ export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "POST /api/grammar-check": within("grammar"),
   "GET /api/videos": within("videos"),
   "GET /api/videos/search": within("videos"),
+  "GET /api/videos/fresh": within("videos"),
+  "GET /api/videos/creators": within("videos"),
   "POST /api/videos": within("videos"),
   "POST /api/videos/:id/confirm": within("videos"),
   "POST /api/videos/:id/cancel": within("videos"),

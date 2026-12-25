@@ -66,19 +66,7 @@
       <p v-else-if="searchErrorKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(searchErrorKey) }}</p>
       <p v-else-if="found.length === 0" class="card text-base">{{ t("web.learn.videos.creators.nothing") }}</p>
       <ul v-else class="space-y-3">
-        <VideoCard
-          v-for="video in found"
-          :key="video.videoId"
-          :title="video.title"
-          :video-id="video.videoId"
-          :channel="video.channel"
-          :avatar-url="video.channelAvatarUrl"
-          :duration-seconds="video.durationSeconds"
-          :meta="video.views === null ? null : t('web.learn.videos.views', { count: shortCount(video.views, lang) })"
-        >
-          <YouTubeLink :url="video.url" />
-          <button type="button" class="btn-primary" :disabled="busy" @click="submit({ url: video.url })">{{ t("web.learn.videos.creators.choose") }}</button>
-        </VideoCard>
+        <FoundVideoCard v-for="video in found" :key="video.videoId" :video="video" :busy="busy" @choose="submit({ url: video.url })" />
       </ul>
     </section>
 
@@ -127,24 +115,46 @@
         </ul>
       </section>
 
+      <div v-if="listing && listing.creators.length > 1">
+        <label class="mb-1 block text-sm font-medium" for="video-creator-lang">{{ t("web.learn.videos.creators.chooseLang") }}</label>
+        <AppSelect id="video-creator-lang" v-model="creatorLang" :options="listing.creators.map(({ lang }) => ({ value: lang, label: languageName(lang), lang }))" />
+      </div>
+
+      <section v-if="choosingFresh || shownFresh.length > 0" class="space-y-4" aria-live="polite">
+        <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.fresh.title") }}</h2>
+        <p class="text-base text-ink-muted">{{ t("web.learn.videos.fresh.intro") }}</p>
+        <MonsterLoader v-if="choosingFresh" compact :label="t('web.learn.videos.creators.searching')" />
+        <ul v-else class="space-y-3">
+          <FoundVideoCard v-for="video in shownFresh" :key="video.videoId" :video="video" :busy="busy" @choose="submit({ url: video.url })" />
+        </ul>
+        <button v-if="!choosingFresh && hiddenFresh > 0" type="button" class="btn-secondary" @click="showMore('fresh', FRESH_SHOWN, $event)">{{ t("web.translate.showMore") }}</button>
+      </section>
+
       <section v-if="listing && listing.creators.length > 0" class="space-y-4">
         <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.creators.title") }}</h2>
         <p class="text-base text-ink-muted">{{ t("web.learn.videos.creators.intro") }}</p>
-        <div v-if="listing.creators.length > 1">
-          <label class="mb-1 block text-sm font-medium" for="video-creator-lang">{{ t("web.learn.videos.creators.chooseLang") }}</label>
-          <AppSelect id="video-creator-lang" v-model="creatorLang" :options="listing.creators.map(({ lang }) => ({ value: lang, label: languageName(lang), lang }))" />
-        </div>
         <section v-for="group in shownGroups" :key="group.group" class="space-y-3">
           <h3 class="flex items-center gap-2 text-xl font-semibold">
             <component :is="GROUP_ICONS[group.group]" class="size-5 text-ink-muted" aria-hidden="true" />{{ t(`web.learn.videos.creators.group.${group.group}`) }}
           </h3>
           <ul class="grid gap-3 sm:grid-cols-2">
-            <li v-for="creator in group.creators" :key="creator.id">
-              <button type="button" class="card flex min-h-16 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="search({ creator: creator.id }, creator.name)">
-                  <ChannelAvatar class="size-12" :name="creator.name" :url="creator.avatarUrl" /><span class="min-w-0 [overflow-wrap:anywhere]">{{ creator.name }}</span>
+            <li v-for="creator in opened.has(group.group) ? group.creators : group.creators.slice(0, CREATORS_SHOWN)" :key="creator.id">
+              <button type="button" class="card flex h-full min-h-16 w-full items-center gap-4 text-left state-layer" @click="search({ creator: creator.id }, creator.name)">
+                <ChannelAvatar class="size-12 text-xl" :name="creator.name" :url="creator.avatarUrl" />
+                <span class="min-w-0 [overflow-wrap:anywhere]">
+                  <span class="block text-xl font-semibold">{{ creator.name }}</span>
+                  <span v-if="creator.about" class="block text-sm text-ink-muted">{{ creator.about }}</span>
+                </span>
               </button>
             </li>
           </ul>
+          <button
+            v-if="group.creators.length > CREATORS_SHOWN && !opened.has(group.group)"
+            type="button"
+            class="btn-secondary"
+            :aria-label="`${t('web.translate.showMore')}: ${t(`web.learn.videos.creators.group.${group.group}`)}`"
+            @click="showMore(group.group, CREATORS_SHOWN, $event)"
+          >{{ t("web.translate.showMore") }}</button>
         </section>
         <form class="flex flex-col gap-2 sm:flex-row" @submit.prevent="search({ q: freeQuery.trim() }, freeQuery.trim())">
           <label class="sr-only" for="video-free-query">{{ t("web.learn.videos.creators.searchLabel") }}</label>
@@ -158,17 +168,17 @@
 
 <script setup lang="ts">
 import BackLink from "./BackLink.vue";
-import { ChevronLeft, ChevronRight, Gamepad2, Loader2, Mic, Newspaper } from "lucide-vue-next";
-import { type Component, computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { ChevronLeft, ChevronRight, Clapperboard, FlaskConical, Gamepad2, Languages, Loader2, Mic } from "lucide-vue-next";
+import { type Component, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
-import { lang, t } from "../lib/i18n";
+import { t } from "../lib/i18n";
 import { practiceStep } from "../lib/practice-log";
 import { type FoundVideo, learnApi, type VideoCreatorGroupId, type Video, type VideoPhrase, type VideoSuggestion } from "../lib/learn-api";
 import { languageName } from "../lib/settings-store";
 import { scrollToBlock } from "../lib/scroll-to-block";
-import { shortCount } from "../lib/video-format";
 import AppSelect from "./AppSelect.vue";
 import ChannelAvatar from "./ChannelAvatar.vue";
+import FoundVideoCard from "./FoundVideoCard.vue";
 import { needsPlan, showPlansFor } from "../lib/paid-features";
 import PaidBadge from "./PaidBadge.vue";
 import LimitNotice from "./LimitNotice.vue";
@@ -195,9 +205,75 @@ const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null
 const errorKey = ref<string | null>(null);
 const creatorLang = ref<string | undefined>(undefined);
 const freeQuery = ref("");
-const shownGroups = computed(() => listing.value?.creators.find((entry) => entry.lang === creatorLang.value)?.groups ?? []);
+const shownCreators = computed(() => listing.value?.creators.find((entry) => entry.lang === creatorLang.value));
 
-const GROUP_ICONS: Record<VideoCreatorGroupId, Component> = { talk: Mic, streamers: Gamepad2, news: Newspaper };
+const CREATORS_SHOWN = 4;
+const FRESH_SHOWN = 3;
+/** What "Show more" was pressed on: a topic, or the day's videos. */
+const opened = ref(new Set<VideoCreatorGroupId | "fresh">());
+
+// Written or chosen while this page is open; the next listing already carries them.
+const abouts = ref<Record<string, Record<string, string>>>({});
+const fresh = ref<Record<string, FoundVideo[]>>({});
+const choosing = ref(new Set<string>());
+const shownGroups = computed(() =>
+  (shownCreators.value?.groups ?? []).map(({ group, creators }) => ({
+    group,
+    creators: creators.map((creator) => ({
+      ...creator,
+      about: creator.about ?? abouts.value[creatorLang.value ?? ""]?.[creator.id] ?? null,
+    })),
+  })),
+);
+const freshOfLang = computed(() => shownCreators.value?.fresh ?? fresh.value[creatorLang.value ?? ""] ?? []);
+const shownFresh = computed(() => (opened.value.has("fresh") ? freshOfLang.value : freshOfLang.value.slice(0, FRESH_SHOWN)));
+const hiddenFresh = computed(() => freshOfLang.value.length - shownFresh.value.length);
+const choosingFresh = computed(() => choosing.value.has(creatorLang.value ?? ""));
+
+/** Both are extras: a failure leaves the page as it is, and the next visit asks again. */
+async function askForMissing(spoken: string): Promise<void> {
+  const entry = shownCreators.value;
+  if (!entry) return;
+  if (entry.fresh === null && !fresh.value[spoken] && !choosing.value.has(spoken)) {
+    choosing.value.add(spoken);
+    learnApi
+      .freshVideos(spoken)
+      .then(({ videos }) => {
+        fresh.value[spoken] = videos;
+      })
+      .catch(() => undefined)
+      .finally(() => choosing.value.delete(spoken));
+  }
+  if (!abouts.value[spoken] && entry.groups.some(({ creators }) => creators.some(({ about }) => about === null))) {
+    abouts.value[spoken] = {};
+    learnApi
+      .creatorAbouts(spoken)
+      .then((answer) => {
+        abouts.value[spoken] = answer.abouts;
+      })
+      .catch(() => undefined);
+  }
+}
+watch(creatorLang, (spoken) => {
+  opened.value.clear();
+  if (spoken) void askForMissing(spoken);
+});
+
+/** The button goes away, so the focus moves on to the first item it brought. */
+async function showMore(what: VideoCreatorGroupId | "fresh", shown: number, event: MouseEvent): Promise<void> {
+  const list = (event.currentTarget as HTMLElement).previousElementSibling;
+  opened.value.add(what);
+  await nextTick();
+  list?.children[shown]?.querySelector<HTMLElement>("a, button")?.focus();
+}
+
+const GROUP_ICONS: Record<VideoCreatorGroupId, Component> = {
+  talk: Mic,
+  knowledge: FlaskConical,
+  leisure: Clapperboard,
+  languages: Languages,
+  streamers: Gamepad2,
+};
 const found = ref<FoundVideo[]>([]);
 const searchedFor = ref("");
 const searching = ref(false);
@@ -304,8 +380,6 @@ async function search(by: { creator: string } | { q: string }, name: string): Pr
   try {
     const { videos } = await learnApi.searchVideos(spoken, by);
     if (asked === searches) found.value = videos;
-    // The search may have brought the creator's picture: it is there when the learner goes back.
-    if ("creator" in by) void refresh().catch(() => undefined);
   } catch {
     if (asked === searches) searchErrorKey.value = "web.learn.videos.creators.failed";
   } finally {

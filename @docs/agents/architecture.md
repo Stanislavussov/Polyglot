@@ -335,6 +335,24 @@ Behavioral invariants, not API surface — read source for signatures.
   and comes back after 30 days at the earliest. No such word left at the goal level: the next level up fills in.
 - A client names a word by id and a studied language; the server takes the text from the table, as with starter words.
 
+### Channels and the day's videos — `packages/core/src/modules/video-vocabulary`
+
+- `creator-catalog.ts` is the vetted list, pinned by YouTube channel id: a name search returns
+  namesakes and re-uploads. A channel gets in when it is secular, not political, not vulgar, still
+  uploads, speaks the language it stands under and has captions. `news` channels are never offered;
+  they only feed the day's videos. A new channel is a line here and nothing else.
+- `getVideoCreatorGroups` moves the order on every day, so other channels lead each group.
+- `createFreshVideos` makes "Trending today" for a learning language on the first request of the
+  (UTC) day and keeps it in `video_fresh_picks` for everyone; no timer. It ranks the week's uploads
+  of that day's channels by views per hour, then a light model drops politics, tragedy and
+  preaching. Without the model's answer nothing new is shown: the last kept day stays.
+- `createCreatorAbouts` writes what each channel is about in the interface language, once per
+  channel and language (`video_creator_abouts`). An empty line is kept too, or a channel with
+  nothing to say would be asked about on every visit.
+- Both share one run between simultaneous visitors and rest after a failure (`shared-run.ts`).
+- Channels are read from their own page and feed (`packages/adapters/youtube/src/channel.ts`);
+  YouTube starts refusing frequent search requests.
+
 ### Browser extension — `apps/extension`, `packages/core/src/modules/quick-lookup`
 
 - Two steps. A lookup (`runQuickLookup`) is a word into one short translation, answered by the

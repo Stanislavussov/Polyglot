@@ -5,6 +5,7 @@ import type {
   ConversationStatus,
   EncyclopediaArticle,
   FeatureChannel,
+  FoundVideo,
   FriendshipStatus,
   IssueArea,
   LessonSource,
@@ -1737,18 +1738,40 @@ export const videoTranscriptCache = pgTable(
 
 export type VideoTranscriptCache = typeof videoTranscriptCache.$inferSelect;
 
-/** Pictures of the creators on offer, kept from learners' own searches: YouTube is never asked for them separately. */
+/** What a creator's channel says of itself: the picture, and the words `video_creator_abouts` is written from. */
 export const videoCreatorAvatars = pgTable(
   "video_creator_avatars",
   {
     language: text("language").notNull(),
     /** `VideoCreator.id` in core's catalogue. */
     creatorId: text("creator_id").notNull(),
-    avatarUrl: text("avatar_url").notNull(),
+    avatarUrl: text("avatar_url"),
+    /** Null: the channel was not read yet. */
+    description: text("description"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.language, t.creatorId] })],
 );
+
+/** One line on what a creator is about, written by a model once per reader's language. */
+export const videoCreatorAbouts = pgTable(
+  "video_creator_abouts",
+  {
+    language: text("language").notNull(),
+    creatorId: text("creator_id").notNull(),
+    readerLang: text("reader_lang").notNull(),
+    about: text("about").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.language, t.creatorId, t.readerLang] })],
+);
+
+/** The day's videos per learning language; the next day's replace them, so the table never grows. */
+export const videoFreshPicks = pgTable("video_fresh_picks", {
+  language: text("language").primaryKey(),
+  /** `YYYY-MM-DD`, UTC. */
+  day: text("day").notNull(),
+  videos: jsonb("videos").$type<FoundVideo[]>().notNull(),
+});
 
 // ─────────────────────────────────────────────
 // Article vocabulary — a web article the learner sent, cleaned to its body

@@ -35,3 +35,17 @@ export interface SearchedVideo {
   views: number | null;
   channelAvatarUrl: string | null;
 }
+
+export interface ChannelPage {
+  description: string;
+  avatarUrl: string | null;
+  /** Newest first, without Shorts. */
+  videos: {
+    videoId: string;
+    title: string;
+    durationSeconds: number | null;
+    /** Null for all but the newest fifteen. */
+    views: number | null;
+    publishedAt: Date | null;
+  }[];
+}

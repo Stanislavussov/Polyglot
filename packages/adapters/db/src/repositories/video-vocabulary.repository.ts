@@ -2,7 +2,9 @@ import { and, count, desc, eq, gte, inArray, lt, ne, notInArray, or } from "driz
 import { getDb } from "../connection.js";
 import {
   type VideoProcessStatus,
+  videoCreatorAbouts,
   videoCreatorAvatars,
+  videoFreshPicks,
   videoPhrases,
   videoProcesses,
   videoTranscriptCache,
@@ -285,27 +287,61 @@ export const videoVocabularyRepository = {
     return row ?? null;
   },
 
-  async findCreatorAvatars(languages: string[]) {
+  async findCreatorProfiles(languages: string[]) {
     const db = getDb();
     return db
       .select({
         language: videoCreatorAvatars.language,
         creatorId: videoCreatorAvatars.creatorId,
         avatarUrl: videoCreatorAvatars.avatarUrl,
+        description: videoCreatorAvatars.description,
       })
       .from(videoCreatorAvatars)
       .where(inArray(videoCreatorAvatars.language, languages));
   },
 
-  async saveCreatorAvatar(avatar: { language: string; creatorId: string; avatarUrl: string }) {
+  async saveCreatorProfile(profile: {
+    language: string;
+    creatorId: string;
+    avatarUrl: string | null;
+    description: string | null;
+  }) {
     const db = getDb();
+    const { avatarUrl, description } = profile;
     await db
       .insert(videoCreatorAvatars)
-      .values(avatar)
+      .values(profile)
       .onConflictDoUpdate({
         target: [videoCreatorAvatars.language, videoCreatorAvatars.creatorId],
-        set: { avatarUrl: avatar.avatarUrl, updatedAt: new Date() },
+        set: { avatarUrl, description, updatedAt: new Date() },
       });
+  },
+
+  async findCreatorAbouts(languages: string[], readerLang: string) {
+    const db = getDb();
+    return db
+      .select()
+      .from(videoCreatorAbouts)
+      .where(and(inArray(videoCreatorAbouts.language, languages), eq(videoCreatorAbouts.readerLang, readerLang)));
+  },
+
+  async saveCreatorAbouts(abouts: { language: string; creatorId: string; readerLang: string; about: string }[]) {
+    if (abouts.length === 0) return;
+    const db = getDb();
+    await db.insert(videoCreatorAbouts).values(abouts).onConflictDoNothing();
+  },
+
+  async findFreshVideos(languages: string[]) {
+    const db = getDb();
+    return db.select().from(videoFreshPicks).where(inArray(videoFreshPicks.language, languages));
+  },
+
+  async saveFreshVideos(day: typeof videoFreshPicks.$inferInsert) {
+    const db = getDb();
+    await db
+      .insert(videoFreshPicks)
+      .values(day)
+      .onConflictDoUpdate({ target: videoFreshPicks.language, set: { day: day.day, videos: day.videos } });
   },
 
   async cacheTranscript(videoId: string, language: string, transcript: string, transcriptType?: string) {
