@@ -617,7 +617,7 @@ async function lockWalk(page, shot) {
   return states;
 }
 
-/** The level test: a question, a double tap that must answer only one, back, and the test to its end. */
+/** The plan (goal and time open, a step ticked), then the level test: a double tap must answer only one, back, the end. */
 async function pathWalk(page, shot) {
   const states = {};
   const check = async (state) => {
@@ -625,16 +625,22 @@ async function pathWalk(page, shot) {
     states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
     await shot(state);
   };
+  await page.locator("details summary").first().click();
+  await page.locator("[aria-labelledby=path-minutes] button").last().click();
+  await page.locator("[aria-current=step] button").click();
+  if ((await page.locator("li > button[aria-pressed=true]").count()) !== 2) throw new Error("a ticked step did not show as done");
+  await check("plan");
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
+  await page.locator(".filter-chip").nth(1).click();
   await page.locator("article.card .btn-primary").first().click();
   await page.locator("article.card .choice").first().waitFor();
   await check("question");
   await page.locator("article.card .choice").first().dblclick();
   await page.waitForTimeout(400);
-  if ((await done()) !== "6") throw new Error("a double tap answered two questions");
+  if ((await done()) !== "4") throw new Error("a double tap answered two questions");
   await page.locator("article.card .btn-icon").first().click();
   if ((await done()) !== "0") throw new Error("back did not take the answer back");
-  for (let n = 0; n < 4; n++) {
+  for (let n = 0; n < 6; n++) {
     await page.waitForTimeout(400);
     await page.locator("article.card .choice").first().click();
   }

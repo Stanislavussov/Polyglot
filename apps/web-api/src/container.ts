@@ -32,6 +32,7 @@ import {
   languageDetectionRepository,
   learnerProfileRepository,
   learningMistakeRepository,
+  learningPathRepository,
   loadLanguageCache,
   lookupHistoryRepository,
   lookupSectionsRepository,
@@ -54,6 +55,7 @@ import {
   settingsAdapter,
   sharedDictionaryRepository,
   sharedWordRepository,
+  studyDayRepository,
   subscriptionRepository,
   testAccountRepository,
   translationRequestRepository,
@@ -76,8 +78,6 @@ import {
   createFeatureAccess,
   createHostedCheckoutService,
   createMomentumService,
-  createProgressService,
-  MATURE_INTERVAL_DAYS,
   PLAN_CURRENCY,
   SettingsService,
   withFriendNews,
@@ -104,12 +104,6 @@ export function createWebServices(): WebServices {
     momentumRepository,
     getMotivationConfig: () => settings.getMotivationConfig(),
     getTimezone,
-  });
-  const progressService = createProgressService({
-    progressRepository,
-    getMotivationConfig: () => settings.getMotivationConfig(),
-    getTimezone,
-    countMatureWords: (userId) => vocabularyRepository.countMatureTranslations(userId, MATURE_INTERVAL_DAYS),
   });
 
   const provider = comgateFromEnv(process.env);
@@ -139,7 +133,6 @@ export function createWebServices(): WebServices {
     ...(hostedCheckout && { hostedCheckout }),
     ...(googleClientId && { googleLogin: createGoogleVerifier(googleClientId) }),
     momentumService,
-    progressService,
     botSignals,
     ...withScheduleSignal({ userRepository, notificationRepository }, () => botSignals.send("notification-schedule")),
     identityRepository,
@@ -179,6 +172,9 @@ export function createWebServices(): WebServices {
     reportedIssueRepository: withReportMail(reportedIssueRepository, directMailFromEnv(process.env)),
     conversationRepository,
     learningMistakeRepository,
+    learningPathRepository,
+    progressRepository,
+    studyDayRepository,
     placementRepository,
     videoFeedbackRepository,
     videoVocabularyRepository,

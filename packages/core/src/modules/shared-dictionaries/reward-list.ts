@@ -15,10 +15,22 @@ export const TEAM_REWARDS = [
   { id: "team_legion", days: 30 },
 ] as const;
 
-export type RewardId = (typeof LEARNER_REWARDS)[number]["id"] | (typeof TEAM_REWARDS)[number]["id"];
+/** For days of study in all, not in a row: a day off takes nothing away (ADR 0002). */
+export const STUDY_REWARDS = [
+  { id: "study_torch", days: 3 },
+  { id: "study_compass", days: 7 },
+  { id: "study_summit", days: 14 },
+  { id: "study_lighthouse", days: 30 },
+  { id: "study_crown", days: 60 },
+] as const;
+
+export type RewardId =
+  | (typeof LEARNER_REWARDS)[number]["id"]
+  | (typeof TEAM_REWARDS)[number]["id"]
+  | (typeof STUDY_REWARDS)[number]["id"];
 
 export interface Reward {
   id: RewardId;
-  /** Days in a row it takes. */
+  /** Days it takes: in a row, or in all for `STUDY_REWARDS`. */
   days: number;
 }

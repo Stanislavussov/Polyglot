@@ -12,8 +12,8 @@ export function topStripNews(state: {
   secondWay: boolean;
   installOffer: boolean;
 }): TopStripNews {
-  // The Progress page shows them itself.
-  if (state.rewards && state.page !== "progress") return "reward";
+  // The page they stand on shows them itself.
+  if (state.rewards && state.page !== "progress" && state.page !== "path") return "reward";
   if (state.page !== "translate") return null;
   if (state.secondWay) return "second-way";
   return state.installOffer ? "install" : null;

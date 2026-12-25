@@ -1,7 +1,16 @@
-import { canUseTestAccounts, ensureLearnerProfile, firstStepsFor, type User } from "@polyglot/core";
+import {
+  canUseTestAccounts,
+  ensureLearnerProfile,
+  errorFields,
+  firstStepsFor,
+  grantStudyRewards,
+  logEvent,
+  type User,
+} from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import type { WebApiConfig } from "../config.js";
 import type { WebServices } from "../services.js";
+import { learnerZone } from "./learn-shared.js";
 import { paidAccess } from "./paid-access.js";
 import { friendCounts } from "./shared-words.js";
 
@@ -45,9 +54,21 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
   };
 }
 
+/** Never throws: without a reward the learner still gets the site. */
+async function morningRewards(services: WebServices, userId: number, query: unknown): Promise<void> {
+  try {
+    const settings = await services.userRepository.getSettings(userId);
+    const fresh = await grantStudyRewards(services, userId, learnerZone(settings?.timezone, query), new Date());
+    if (fresh.length > 0) logEvent("study.reward_earned", { userId, rewards: fresh.join(",") });
+  } catch (error) {
+    logEvent("study.reward_failed", { userId, ...errorFields(error) }, "error");
+  }
+}
+
 export function meRoutes(app: FastifyInstance, services: WebServices, config: PanelConfig): void {
-  app.get("/api/me", async (request) => ({
-    ...(await toMe(services, request.learner, config)),
-    testAccount: request.testOwnerId !== null,
-  }));
+  app.get("/api/me", async (request) => {
+    // First: what is granted now is in the answer.
+    await morningRewards(services, request.learner.id, request.query);
+    return { ...(await toMe(services, request.learner, config)), testAccount: request.testOwnerId !== null };
+  });
 }

@@ -293,3 +293,4 @@
 - On a friend's page, once you two have a shared dictionary, making another one is under the "⋯" button beside the heading.
 - Came by a friend's link? Now you answer a question or two and see what your friend sent. The rest waits in "First steps" at the top of the start page: set up your languages, create your monster, install the app.
 - “Run by the phrase” and “Word slope” are now for beginners too: levels A1 and A2 with simple phrases. A game opens at the level you set for English, and you can change it at any time.
+- The Progress page is simpler: three numbers and new achievements for days of study. The days need not be in a row, and a day off takes nothing away. A new achievement greets you on the site the next morning.

@@ -56,10 +56,12 @@ export type WebServices = Pick<
   | "wordPickerPresetRepository"
   | "wordPickerRunRepository"
   | "momentumService"
-  | "progressService"
   | "conversationRepository"
   | "learningMistakeRepository"
   | "placementRepository"
+  | "learningPathRepository"
+  | "studyDayRepository"
+  | "progressRepository"
 > & {
   /** Web-only: the bot reads subscriptions straight from adapter-db when it delivers. */
   pushSubscriptionRepository: PushSubscriptionRepository;

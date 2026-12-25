@@ -1,14 +1,17 @@
 <template>
-  <!-- What the learner has earned with a word a day in the dictionaries they keep with friends, and what comes next. -->
+  <!-- For days of study first, since everyone can earn them; what is earned with friends waits under a fold. -->
   <section class="card" aria-labelledby="rewards-title">
-    <h2 id="rewards-title" class="text-xl font-bold">{{ t("web.rewards.title") }}</h2>
-    <p class="mt-2 text-base text-ink-muted">{{ t("web.rewards.intro") }}</p>
+    <h2 id="rewards-title" class="text-xl font-bold">{{ t("web.rewards.study") }}</h2>
+    <p class="mt-2 text-base text-ink-muted">{{ t("web.rewards.studyIntro") }}</p>
     <div v-if="failed" class="mt-4">
       <p role="alert" class="text-sm text-danger">{{ t("web.common.error") }}</p>
       <button type="button" class="btn-secondary mt-3" @click="load">{{ t("web.common.retry") }}</button>
     </div>
     <MonsterLoader v-else-if="!rewards" :label="t('web.common.loading')" />
     <template v-else>
+      <RewardShelf class="mt-4" :rewards="STUDY_REWARDS" :earned="rewards.earned" />
+      <CardFold class="mt-4" plain :label="t('web.rewards.friends')">
+      <p class="text-base text-ink-muted">{{ t("web.rewards.intro") }}</p>
       <div class="mt-4 rounded-2xl bg-surface-muted p-4">
         <DaysBar
           v-if="next"
@@ -26,18 +29,20 @@
       <h3 class="mt-8 text-xl font-bold">{{ t("web.rewards.team") }}</h3>
       <p class="mt-2 text-base text-ink-muted">{{ t("web.rewards.teamIntro") }}</p>
       <RewardShelf class="mt-4" :rewards="TEAM_REWARDS" :earned="rewards.earned" />
+      </CardFold>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import { LEARNER_REWARDS, TEAM_REWARDS } from "@polyglot/core/rewards";
+import { LEARNER_REWARDS, STUDY_REWARDS, TEAM_REWARDS } from "@polyglot/core/rewards";
 import { Check, Users } from "lucide-vue-next";
 import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { markRewardsSeen, nextReward, rewardNames } from "../lib/rewards";
 import type { Rewards } from "../lib/types";
+import CardFold from "./CardFold.vue";
 import DaysBar from "./DaysBar.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import RewardShelf from "./RewardShelf.vue";

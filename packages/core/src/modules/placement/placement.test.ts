@@ -6,7 +6,7 @@ import { openPlacementQuestion, PLACEMENT_LANGUAGES, PLACEMENT_LEVELS, placement
 function take(knows: number): PlacementBlock[] {
   const blocks: PlacementBlock[] = [];
   for (let level = nextPlacementLevel(blocks); level; level = nextPlacementLevel(blocks)) {
-    blocks.push({ level, correct: PLACEMENT_LEVELS.indexOf(level) <= knows ? 3 : 2 });
+    blocks.push({ level, correct: PLACEMENT_LEVELS.indexOf(level) <= knows ? 4 : 3 });
   }
   return blocks;
 }
@@ -32,9 +32,10 @@ describe("entry test", () => {
 
   it.each(
     PLACEMENT_LANGUAGES.flatMap((lang) => PLACEMENT_LEVELS.map((level) => [lang, level] as const)),
-  )("%s %s: four whole questions", (lang, level) => {
+  )("%s %s: words, a collocation, a phrase and grammar", (lang, level) => {
     const questions = placementQuestions(lang, level);
-    expect(questions).toHaveLength(4);
+    const kinds = questions.map(({ id }) => id.split("-")[2]).sort();
+    expect(kinds).toEqual(["c1", "g1", "g2", "p1", "w1", "w2"]);
     for (const question of questions) {
       expect(question.sentence.split("___")).toHaveLength(2);
       const options = [question.answer, ...question.wrong];

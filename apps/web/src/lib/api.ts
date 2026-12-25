@@ -4,6 +4,7 @@ import type {
   PublicKeyCredentialRequestOptionsJSON,
   RegistrationResponseJSON,
 } from "@simplewebauthn/browser";
+import { browserZone } from "./browser-zone";
 import { outdatedBy } from "./required-update";
 import { loginUrl } from "./return-path";
 import type {
@@ -35,6 +36,7 @@ import type {
   MentorTurn,
   NotificationPatch,
   PathLanguage,
+  PathPatch,
   PhotoTranslation,
   PhotoWordsResult,
   PlanInfo,
@@ -234,6 +236,11 @@ async function sendPhoto<T>(path: string, jpeg: Blob): Promise<T> {
   return (await response.json()) as T;
 }
 
+function zoneQuery(): string {
+  const zone = browserZone();
+  return zone ? `?tz=${encodeURIComponent(zone)}` : "";
+}
+
 export const api = {
   authConfig: () =>
     request<{ botId: number; botLoginUrl: string; devLogin: boolean; googleClientId: string | null }>(
@@ -302,7 +309,8 @@ export const api = {
   wordLink: (word: ShareableWord) => request<{ token: string; word: LinkWord }>("POST", "/friends/invite/word", word),
   openFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/open", { token }),
   acceptFriendInvite: (token: string) => request<FriendInviteAnswer>("POST", "/friends/invite/accept", { token }),
-  me: () => request<Me>("GET", "/me"),
+  // The zone tells the server when the morning comes for a learner who never set one.
+  me: () => request<Me>("GET", `/me${zoneQuery()}`),
   settings: () => request<Settings>("GET", "/settings"),
   updateSettings: (patch: SettingsPatch) => request<Settings>("PATCH", "/settings", patch),
   updateNotifications: (patch: NotificationPatch) => request<Settings>("PATCH", "/settings/notifications", patch),
@@ -440,7 +448,8 @@ export const api = {
     return { text: parsed.text ?? "" };
   },
   progress: () => request<Progress>("GET", "/progress"),
-  path: () => request<{ languages: PathLanguage[] }>("GET", "/path"),
+  path: () => request<{ languages: PathLanguage[] }>("GET", `/path${zoneQuery()}`),
+  savePath: (patch: PathPatch) => request<{ languages: PathLanguage[] }>("PUT", `/path${zoneQuery()}`, patch),
   /** `answers`: one character for each question so far, or "new" from someone who only begins. */
   levelStep: (language: string, answers: string) =>
     request<LevelStep>("POST", "/path/level", { lang: language, answers }),

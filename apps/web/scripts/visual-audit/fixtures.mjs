@@ -133,10 +133,36 @@ export function fixtures(long, ui = "en") {
       buyable: true,
     },
   ];
-  const ladder = {
-    day: { reviews: 3, target: 10, done: false },
-    week: { days: 2, target: 5, met: false },
-    milestone: { target: 100, remaining: 37 },
+  const path = {
+    languages: [
+      {
+        lang: "en",
+        level: { title: long ? W.sentence : "You are between A2 and B1", text: long ? W.sentence : "Simple conversations are yours. Next: telling and explaining." },
+        opensAt: null,
+        plan: {
+          goal: "B2",
+          minutes: 30,
+          arrivals: [
+            { minutes: 10, at: "2033-07-23T00:00:00Z" },
+            { minutes: 30, at: "2029-03-04T00:00:00Z" },
+            { minutes: 60, at: "2028-01-29T00:00:00Z" },
+          ],
+          tasks: [
+            { id: "review", done: true, count: 20, target: 20 },
+            { id: "words", done: true, count: 5, target: 5 },
+            { id: "practice", done: false, count: 0, target: 1 },
+          ],
+          level: "B1",
+          steps: [
+            { id: "B1-1", done: true, practice: ["mentor", "grammar"] },
+            { id: "B1-2", done: false, practice: ["expressions", "mentor"] },
+            { id: "B1-3", done: false, practice: ["grammar", "mentor"] },
+            { id: "B1-4", done: false, practice: ["articles", "videos"] },
+          ],
+        },
+      },
+      { lang: "de", level: null, opensAt: null, plan: null },
+    ],
   };
   const video = { id: 1, videoId: "dQw4w9WgXcQ", channel: long ? "Easy Languages Channel Official" : "Easy German", title: long ? W.sentence : "Morning routine", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
   const article = { id: 1, title: long ? W.sentence : "Short news", url: W.url, siteName: long ? "Frankfurter Allgemeine Zeitung Online Edition" : "FAZ", language: "de", wordCount: 1234, truncated: long, status: "completed", createdAt: "2026-12-01T10:00:00Z" };
@@ -206,7 +232,7 @@ export function fixtures(long, ui = "en") {
     "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false } : null, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), access: { path: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, newReactions: i === 2 ? 3 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
-    "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["fox", "owl", "team_squad"] },
+    "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["fox", "owl", "team_squad", "study_torch", "study_compass"] },
     "POST /rewards/seen": null,
     "POST /dictionaries/2/entries": ({ entryIds }) => ({ added: entryIds.length, full: false }),
     "GET /dictionaries/2/people": {
@@ -285,19 +311,21 @@ export function fixtures(long, ui = "en") {
     "POST /photo/lookup": { text: "Knödeln", sourceLang: "de", translation: "кнедлики" },
     "POST /photo/save": { entryId: 1 },
     "POST /translate/etymology": { etymology: W.sentence },
-    "GET /path": {
-      languages: [
-        { lang: "de", level: null, opensAt: null },
-        { lang: "en", level: { title: long ? W.sentence : "Вы между A2 и B1", text: W.sentence }, opensAt: null },
-        { lang: "cs", level: { title: "Вы между A2 и B1", text: W.sentence }, opensAt: "2027-01-24T10:00:00Z" },
-      ],
-    },
+    "GET /path": path,
+    "PUT /path": ({ steps, minutes, practicedToday }) => ({
+      languages: path.languages.map((item) => {
+        if (!item.plan) return item;
+        const tasks = item.plan.tasks.map((task) => (task.id === "practice" && practicedToday ? { ...task, done: true, count: 1 } : task));
+        const ticked = item.plan.steps.map((step) => ({ ...step, done: steps?.includes(step.id) ?? step.done }));
+        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, tasks, steps: ticked } };
+      }),
+    }),
     "POST /path/level": ({ answers }) =>
-      answers.length >= 4
+      answers.length >= 6
         ? { status: "done", title: "Вы между A2 и B1", text: W.sentence }
         : {
             status: "ask",
-            questions: [1, 2, 3, 4].map((n) => ({
+            questions: [1, 2, 3, 4, 5, 6].map((n) => ({
               id: `de-A2-${n}`,
               sentence: long ? `${W.sentence} ___ ${W.sentence}` : "Gestern ___ ich ins Kino gegangen.",
               options: long ? [W.sentence, "Donaudampfschifffahrtsgesellschaft", "bin"] : ["bin", "habe", "werde"],
@@ -315,17 +343,7 @@ export function fixtures(long, ui = "en") {
         { category: "article", label: "Article", count: 1 },
       ],
     },
-    "GET /progress": {
-      enabled: true,
-      title: long ? "Неутомимый исследователь иностранных языков" : "Explorer",
-      level: 7,
-      phrase: long ? W.sentence : "Keep going!",
-      recovery: long ? W.sentence : null,
-      stats: ["128 words", "12 learned"],
-      reviewLabel: "Review",
-      metrics: { band: "steady", words: long ? 123456 : 128, mature: long ? 98765 : 12, stages: long ? { new: 1234, learning: 12345, known: 11112, mature: 98765 } : { new: 40, learning: 50, known: 26, mature: 12 }, due: long ? 4321 : 5, activeDays: 14, ladder },
-      ladder: { lines: ["a", "b"], nearest: "3 more" },
-    },
+    "GET /progress": { enabled: true, known: long ? 109877 : 38, learning: long ? 12345 : 50, activeDays: 14 },
     "GET /review/next": {
       card: {
         entryId: 1,

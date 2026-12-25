@@ -17,8 +17,10 @@ describe("the side menu", () => {
     expect(pages(false)[1]).toEqual(["monster", "friends"]);
   });
 
-  it("shows the Path only to whom it is open", () => {
-    expect(pages(true, true)[1]).toEqual(["monster", "friends", "path", "progress"]);
+  it("shows one line for the Path and Progress, which are one page", () => {
+    expect(pages(true, true)[1]).toEqual(["monster", "friends", "path"]);
+    expect(pages(false, true)[1]).toEqual(["monster", "friends", "path"]);
+    expect(isInMenuItem("path", "progress")).toBe(true);
   });
 
   it("gives every item its own icon", () => {
