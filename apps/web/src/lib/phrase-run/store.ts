@@ -2,7 +2,8 @@ import { RUN_LEVELS, RUN_TOPICS, type RunLevel, type RunTopic } from "@polyglot/
 
 /** How this learner runs. Kept on this device only. */
 export interface RunSettings {
-  level: RunLevel;
+  /** Null until chosen: then the level the learner set for English decides. */
+  level: RunLevel | null;
   /** Topics turned off, not those left on: a topic added later is then on for everyone. */
   skipped: readonly RunTopic[];
   /** Null until chosen: then the system's wish for less motion decides. */
@@ -23,7 +24,7 @@ export interface RunSettings {
 const KEY = "polyglot.run";
 export const TRAIN_TIPS = 4;
 const FIRST: RunSettings = {
-  level: "B1",
+  level: null,
   skipped: [],
   calm: null,
   voice: true,

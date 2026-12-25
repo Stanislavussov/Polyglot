@@ -71,8 +71,10 @@ services:
       - DATABASE_URL=${DATABASE_URL:?DATABASE_URL is required}
       - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required}
       - ADMIN_PANEL_URL=${ADMIN_PANEL_URL:?ADMIN_PANEL_URL is required}
-      # Only for the promo links the panel hands out.
+      # For the promo and test account links the panel hands out.
       - WEB_APP_ORIGIN=${WEB_APP_ORIGIN:-}
+      # Tells the bot there is a test account link to write.
+      - BOT_INTERNAL_URL=http://bot:9090
       - WEB_BOT_USERNAME=${WEB_BOT_USERNAME:-}
       # The link to the panel in an admin's menu; empty hides it.
       - ADMIN_PANEL_URL=${ADMIN_PANEL_URL:-}

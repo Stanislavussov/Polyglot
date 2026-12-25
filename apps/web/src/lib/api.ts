@@ -267,6 +267,9 @@ export const api = {
   createTestAccount: () => request<{ id: number }>("POST", "/test-accounts"),
   openTestAccount: (id: number) => request<{ id: number }>("POST", `/test-accounts/${id}/open`),
   deleteTestAccount: (id: number) => request<void>("DELETE", `/test-accounts/${id}`),
+  /** `leaves`: whose session this browser had: the admin's own, another test account's, or neither. */
+  openTestLink: (token: string) =>
+    request<{ id: number; leaves: "admin" | "test" | "other" }>("POST", "/auth/test-link", { token }),
   leaveTestAccount: () => request<{ id: number }>("POST", "/test-accounts/leave"),
   logout: () => request<void>("POST", "/auth/logout"),
   saveProfile: (profile: LearnerProfile) => request<LearnerProfile>("PATCH", "/profile", profile),

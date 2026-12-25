@@ -193,6 +193,11 @@ export const testAccounts = pgTable(
       .references(() => users.id, { onDelete: "cascade" })
       .notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    // Kept readable, unlike a password: the bot and the admin panel both show it, and it opens only an empty account.
+    linkToken: varchar("link_token", { length: 43 }).unique(),
+    linkExpiresAt: timestamp("link_expires_at", { withTimezone: true }),
+    /** The bot has yet to write the link to the owner. */
+    linkUntold: boolean("link_untold").default(false).notNull(),
   },
   (t) => [index("test_accounts_owner_idx").on(t.ownerId)],
 );
