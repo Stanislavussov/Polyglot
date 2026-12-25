@@ -64,11 +64,15 @@ describe("resolvePlanLimit", () => {
   });
 });
 
+const MOSCOW_MIDNIGHT = new Date("2026-12-24T21:00:00Z");
+const users = { getSettings: vi.fn().mockResolvedValue({ timezone: "Europe/Moscow" }) };
+
 describe("quota decisions", () => {
   function ports(used: number, plan: PlanLimitConfig | null) {
     const settings = settingsWith(vi.fn().mockResolvedValue(plan), vi.fn().mockResolvedValue([free]));
     return {
       settings,
+      users,
       translationRequests: {
         getUserCreditsInWindow: vi.fn().mockResolvedValue(used),
         logTranslationRequest: vi.fn().mockResolvedValue(1),
@@ -104,6 +108,17 @@ describe("quota decisions", () => {
     expect(await checkAiQuota(ports(10_000, free), tester, "translate")).toMatchObject({ reason: "daily_ceiling" });
   });
 
+  it("counts the learner's calendar day and names its end", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-25T17:00:00Z"), toFake: ["Date"] });
+    try {
+      const p = ports(10_000, free);
+      expect(await checkAiQuota(p, learner, "translate")).toMatchObject({ resetAt: new Date("2026-12-25T21:00:00Z") });
+      expect(p.translationRequests.getUserCreditsInWindow).toHaveBeenCalledWith(7, MOSCOW_MIDNIGHT);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("bills the ledger with the call-type tag", async () => {
     const p = ports(0, free);
     await recordAiUsage(p, 7, "mentor", 2, "en", ["de"]);
@@ -121,6 +136,7 @@ describe("checkMentorDailyQuota", () => {
       countRequestsInWindow,
       ports: {
         settings: settingsWith(vi.fn().mockResolvedValue(plan), vi.fn()),
+        users,
         translationRequests: { countRequestsInWindow, getUserCreditsInWindow: vi.fn(), logTranslationRequest: vi.fn() },
       },
     };
@@ -168,6 +184,7 @@ describe("checkGrammarCheckDailyQuota", () => {
       countRequestsInWindow,
       ports: {
         settings: settingsWith(vi.fn().mockResolvedValue(plan), vi.fn()),
+        users,
         translationRequests: { countRequestsInWindow, getUserCreditsInWindow: vi.fn(), logTranslationRequest: vi.fn() },
       },
     };
@@ -204,13 +221,15 @@ describe("buildQuotaPorts", () => {
       getUserCreditsInWindow: vi.fn(),
       logTranslationRequest: vi.fn(),
     };
-    expect(buildQuotaPorts({ settings, translationRequestRepository })).toEqual({
+    expect(buildQuotaPorts({ settings, userRepository: users, translationRequestRepository })).toEqual({
       settings,
+      users,
       translationRequests: translationRequestRepository,
     });
     const subscriptionRepository = { findUnbilledEnd: vi.fn() };
-    expect(buildQuotaPorts({ settings, translationRequestRepository, subscriptionRepository }).subscriptions).toBe(
-      subscriptionRepository,
-    );
+    expect(
+      buildQuotaPorts({ settings, userRepository: users, translationRequestRepository, subscriptionRepository })
+        .subscriptions,
+    ).toBe(subscriptionRepository);
   });
 });

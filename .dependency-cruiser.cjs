@@ -477,12 +477,12 @@ module.exports = {
     },
     {
       name: "core-entitlements-allowlist",
-      comment: "entitlements may import only rate-limit and subscriptions among core modules (quota decisions)",
+      comment: "entitlements may import only rate-limit and subscriptions (quota decisions) and momentum (the learner's local day) among core modules",
       severity: "error",
       from: { path: "^packages/core/src/modules/entitlements/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(entitlements|rate-limit|subscriptions)/",
+        pathNot: "^packages/core/src/modules/(entitlements|rate-limit|subscriptions|momentum)/",
       },
     },
     {

@@ -246,7 +246,9 @@ export interface IssueReport {
   screenshot?: string;
 }
 
-export type SettingsPatch = Partial<Pick<Settings, "interfaceLang" | "nativeLang" | "learningLangs" | "levels">>;
+export type SettingsPatch = Partial<Pick<Settings, "interfaceLang" | "nativeLang" | "learningLangs" | "levels">> & {
+  timezone?: string;
+};
 
 export interface DictionaryItem {
   id: number;

@@ -6,6 +6,7 @@ import type { PromoRepository } from "../../ports/promo.repository.js";
 import type { QuickDetail, QuickDetailRepository } from "../../ports/quick-detail.repository.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
+import { learnerDay } from "../entitlements/learner-day.js";
 import { type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
 import { cleanContext, contextKeyOf } from "./lookup-context.js";
 import { couldBeWrittenIn } from "./lookup-languages.js";
@@ -61,7 +62,8 @@ export async function runQuickDetail(request: QuickDetailRequest, deps: QuickDet
   if (feature && !(await deps.featureAccess.listFeatures(user)).has(feature)) return { status: "locked" };
 
   const context = cleanContext(request.context, text);
-  const lang = (await deps.users.getSettings(user.id))?.nativeLang ?? "en";
+  const settings = await deps.users.getSettings(user.id);
+  const lang = settings?.nativeLang ?? "en";
   const key = { text, sourceLang, section, lang, contextKey: contextKeyOf(context) };
   const done = (origin: "shared" | "encyclopedia" | "ai", detail: QuickDetail): QuickDetailOutcome => {
     log("quick_detail.completed", { origin, section, sourceLang, lang, ms: Date.now() - startedAt });
@@ -85,7 +87,7 @@ export async function runQuickDetail(request: QuickDetailRequest, deps: QuickDet
   }
 
   const config = await deps.settings.getQuickLookupConfig();
-  const spent = await spentAllowance(deps.translationRequests, user, config, deps.grants);
+  const spent = await spentAllowance(deps.translationRequests, user, config, learnerDay(settings), deps.grants);
   if (spent) {
     log("limit.reached", { userId: user.id, reason: "quick_lookup", channel: "extension" });
     return spent;

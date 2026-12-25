@@ -6,7 +6,6 @@ import {
   checkMentorDailyQuota,
   checkTranslationQuota,
   recordAiUsage as coreRecordAiUsage,
-  getDailyWindowReset,
   logEvent,
   type QuotaDecision,
   type QuotaPorts,
@@ -14,6 +13,7 @@ import {
   type SupportedLang,
   t,
 } from "@polyglot/core";
+import { getRequestSettings } from "../middlewares/request-settings.js";
 import { trackProductEvent } from "../observability/product-events.js";
 import { buildUpgradeKeyboard } from "../scenes/helpers/subscription.helper.js";
 import type { BotContext } from "../types.js";
@@ -21,7 +21,8 @@ import type { BotContext } from "../types.js";
 export type { AiCallType };
 
 function quotaPorts(ctx: BotContext): QuotaPorts {
-  return buildQuotaPorts(ctx.services);
+  // The copy read once per update: a limit must not cost the same row a second time.
+  return { ...buildQuotaPorts(ctx.services), users: { getSettings: (userId) => getRequestSettings(ctx, userId) } };
 }
 
 /**
@@ -79,10 +80,10 @@ async function replyToRefusal(
     "warn",
   );
   trackProductEvent(ctx, "limit.reached", "daily_ceiling");
-  await ctx.reply(t("dailyCeilingReached", lang, { resetsAt: formatResetTime(getDailyWindowReset()) }));
+  await ctx.reply(t("dailyCeilingReached", lang, { resetsAt: formatResetTime(decision.resetAt) }));
 }
 
-/** "14:05 UTC" — the window is a rolling 24 h, so a clock time is the only honest answer. */
+/** "21:00 UTC": the learner's midnight, named in UTC because many never chose their timezone. */
 function formatResetTime(at: Date): string {
   return `${String(at.getUTCHours()).padStart(2, "0")}:${String(at.getUTCMinutes()).padStart(2, "0")} UTC`;
 }

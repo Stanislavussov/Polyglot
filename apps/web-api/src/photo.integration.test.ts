@@ -8,14 +8,15 @@
  *    normal translation.
  * 4. The translation of the whole photo is for Plus and Pro (migration 0101 gives it to them): others are refused before
  *    the AI is called. The language may be one we do not teach, found by the AI or named by the learner.
- * 5. It saves nothing, spends no normal translations, and has a daily ceiling of its own.
+ * 5. It saves nothing, spends no normal translations, and has a daily ceiling of its own, counted in the learner's calendar day.
  */
-import { translationRequestRepository } from "@polyglot/adapter-db";
+import { getDb, translationRequestRepository, translationRequests, userRepository } from "@polyglot/adapter-db";
 import {
   type AIPort,
   DEFAULT_PHOTO_TRANSLATE_CONFIG,
   DEFAULT_PHOTO_WORDS_CONFIG,
   DEFAULT_QUICK_LOOKUP_CONFIG,
+  learnerDay,
 } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
@@ -138,7 +139,7 @@ describe("a photo translated in place", () => {
       return { status: res.statusCode, body: res.json() as Record<string, unknown> };
     };
     const credits = () => translationRequestRepository.getUserCreditsInWindow(userId, LONG_AGO);
-    return { translate, generateObject, credits };
+    return { translate, generateObject, credits, userId };
   }
 
   it("gives Plus the text of the photo with its places, up to the daily ceiling and for no translations", async () => {
@@ -156,6 +157,29 @@ describe("a photo translated in place", () => {
 
     expect(await translate()).toMatchObject({ status: 429, body: { code: "limit", reason: "photo_translate" } });
     expect(generateObject).toHaveBeenCalledTimes(1);
+  });
+
+  it("counts the learner's own day: yesterday's photo is free again, and the limit ends at their midnight", async () => {
+    const { translate, userId } = await setUpTranslate("plus", 1);
+    // Far from UTC, so a day counted in UTC or in a sliding 24 hours gives another answer.
+    const settings = await userRepository.getSettings(userId);
+    await userRepository.updateSettings(userId, {
+      interfaceLang: "en",
+      nativeLang: "en",
+      learningLangs: settings?.learningLangs ?? [],
+      timezone: "Pacific/Kiritimati",
+    });
+    const { start, end } = learnerDay({ timezone: "Pacific/Kiritimati" });
+    await getDb()
+      .insert(translationRequests)
+      .values({
+        userId,
+        original: "[photoTranslate]",
+        creditCost: 0,
+        createdAt: new Date(start.getTime() - 1000),
+      });
+    expect(await translate()).toMatchObject({ status: 200 });
+    expect(await translate()).toMatchObject({ status: 429, body: { resetAt: end.toISOString() } });
   });
 
   it("reads the photo as the language the learner named", async () => {

@@ -2,8 +2,8 @@ import { logEvent as defaultLogEvent } from "../../observability/events.js";
 import type { AIImage, AIPort } from "../../ports/ai.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
+import { learnerDay } from "../entitlements/learner-day.js";
 import { dailyAllowance, type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
-import { getDailyWindowReset, getDailyWindowStart } from "../rate-limit/rate-limit.service.js";
 import { askPhotoTranslation, type PhotoBlock } from "./photo-translate.prompt.js";
 import { PHOTO_TRANSLATE_DAILY_CEILING } from "./photo-translate-config.js";
 
@@ -35,14 +35,16 @@ export async function runPhotoTranslate(
   const startedAt = Date.now();
   const { user, image, fromLang } = request;
 
+  const settings = await deps.users.getSettings(user.id);
   const config = await deps.settings.getPhotoTranslateConfig();
-  const used = await deps.translationRequests.countRequestsInWindow(user.id, "[photoTranslate]", getDailyWindowStart());
+  const day = learnerDay(settings);
+  const used = await deps.translationRequests.countRequestsInWindow(user.id, "[photoTranslate]", day.start);
   if (used >= dailyAllowance(user, config.dailyByPlan, PHOTO_TRANSLATE_DAILY_CEILING)) {
     log("limit.reached", { userId: user.id, reason: "photo_translate", channel: "web" });
-    return { status: "limit", resetAt: getDailyWindowReset() };
+    return { status: "limit", resetAt: day.end };
   }
 
-  const nativeLang = (await deps.users.getSettings(user.id))?.nativeLang ?? "en";
+  const nativeLang = settings?.nativeLang ?? "en";
   const model = config.modelId || (await resolveDefaultAIModel(deps.settings, user.subscriptionPlan));
   const reply = await askPhotoTranslation(deps.ai, { image, nativeLang, fromLang, model, userId: user.id });
   await recordAiUsage(deps, user.id, "photoTranslate", 0, reply.sourceLang, [nativeLang]);

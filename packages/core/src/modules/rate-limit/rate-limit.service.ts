@@ -15,16 +15,6 @@ export interface RateLimitStatus {
   resetsAt: Date;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-export function getDailyWindowStart(now = new Date()): Date {
-  return new Date(now.getTime() - DAY_MS);
-}
-
-export function getDailyWindowReset(now = new Date()): Date {
-  return new Date(now.getTime() + DAY_MS);
-}
-
 /**
  * Start of the current calendar month in UTC. The translation quota uses a
  * monthly window (Free = N translations per calendar month), distinct from the

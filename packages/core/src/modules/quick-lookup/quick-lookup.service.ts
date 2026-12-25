@@ -6,6 +6,7 @@ import type { QuickTranslationEntry, QuickTranslationRepository } from "../../po
 import type { UserRepository } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
+import { learnerDay } from "../entitlements/learner-day.js";
 import { type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
 import { isSupportedLanguage } from "../i18n/language-registry.js";
 import { classifyInput } from "../input-analysis/input-analyzer.js";
@@ -161,7 +162,7 @@ export async function runQuickLookup(request: QuickLookupRequest, deps: QuickLoo
     const ready = guess ? await known(guess, targetLangs) : null;
     if (guess && ready?.translations) return done(ready.origin, guess, ready.translations, ready.savedEntryId);
 
-    const spent = await spentAllowance(deps.translationRequests, user, config, deps.grants);
+    const spent = await spentAllowance(deps.translationRequests, user, config, learnerDay(settings), deps.grants);
     if (spent) {
       const plain = guess && context ? await known(guess, targetLangs, "") : null;
       if (guess && plain?.translations) return done(plain.origin, guess, plain.translations, plain.savedEntryId);

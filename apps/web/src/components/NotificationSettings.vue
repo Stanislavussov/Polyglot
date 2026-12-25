@@ -72,13 +72,13 @@
           <AppSelect id="notif-tz" :model-value="notif.timezone" :options="timezoneOptions" :disabled="saving" @update:model-value="(value) => save({ timezone: value })" />
           <!-- Reminders kept arriving at UTC hours for learners who never opened this list. -->
           <button
-            v-if="browserZone && notif.timezone !== browserZone"
+            v-if="deviceZone && notif.timezone !== deviceZone"
             type="button"
             class="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline"
             :disabled="saving"
-            @click="save({ timezone: browserZone })"
+            @click="save({ timezone: deviceZone })"
           >
-            {{ t("web.notif.useMyZone", { zone: browserZone }) }}
+            {{ t("web.notif.useMyZone", { zone: deviceZone }) }}
           </button>
         </div>
 
@@ -97,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import { browserZone } from "../lib/browser-zone";
 import { Bell, X } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { t } from "../lib/i18n";
@@ -161,18 +162,12 @@ const failed = ref(false);
 // Contextual and expressions reminders bring AI content, never a deck, so the deck size does nothing for them.
 const sendsDeck = computed(() => notif.value?.type !== "contextual" && notif.value?.type !== "expressions");
 
-const browserZone = (() => {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
-  } catch {
-    return null;
-  }
-})();
+const deviceZone = browserZone();
 
 const timezones = computed(() => {
   const current = notif.value?.timezone ?? "UTC";
   const all = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : [];
-  return [...new Set([current, ...(browserZone ? [browserZone] : []), "UTC", ...all])];
+  return [...new Set([current, ...(deviceZone ? [deviceZone] : []), "UTC", ...all])];
 });
 
 const sortedTimes = computed(() => [...(notif.value?.times ?? [])].sort());
