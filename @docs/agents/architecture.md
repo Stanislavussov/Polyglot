@@ -170,6 +170,12 @@ Behavioral invariants, not API surface — read source for signatures.
 - **Translation**: single entry `translate()`; does not persist, knows nothing about the
   user, always validates before returning; language names via `getLangName()`.
 - **Topics**: cache-first, batch translation calls.
+- **Folded details of the web's translate card**: a request with `lazyDetails` gets the translations, synonyms and
+  meaning only; `output.deferredDetails` names what is missing (a language, or `source`). Each row is one small AI call
+  when it is opened (`POST /api/translate/details`, asked with the signed card), never counted as a translation.
+  Save completes the rest behind the answer (`completeSavedCard`), since reviews and the bot read a saved word's
+  examples. The bot still gets whole cards: Telegram's expandable quote says nothing when it is opened.
+  Back to whole cards: stop sending `lazyDetails` (`apps/web/src/lib/api.ts`, `use-word-explore.ts`).
 
 ### Word games — `packages/core/src/modules/word-snake`
 
@@ -178,7 +184,10 @@ Behavioral invariants, not API surface — read source for signatures.
   as one review (`SNAKE_REVIEW_RATING`). No sentences: a phrase has at most three words, since `inputType` calls up to six
   a phrase. The first `WARM_UP_WORDS` boards are short single words with no diagonal step and no wrong tile.
 - All word games share one memory of played words, on the account (`playedBefore` reads `word_review_log`): new words
-  first, ready-made ones included, then played ones, the longest ago first. A due word is dealt whatever was played.
+  first, ready-made ones included, then played ones, the longest ago first. A due word is dealt whatever was played, except in "Explain it to the monster": a miss there is no
+  grade, so the word stays due and would open every game; it rests until 100 other words were played.
+  There up to two places of five also go to guests, at random: a ready-made word, and one described at least 25 words ago,
+  so the learner can feel they explain it better now.
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
@@ -191,8 +200,9 @@ Behavioral invariants, not API surface — read source for signatures.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
   description on the server with two AI calls side by side. The guesser never sees the word (a model that knows the answer
-  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, at most two clear mistakes with a reason, a
-  dictionary definition and a verdict: a description that fits the word and is enough passes even when the guesser named another word. A description that says the word itself is refused before any AI call. The allowance is its own
+  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, at most two better words, up to four words that help to describe this one, a
+  dictionary definition and a verdict: a description that fits the word and is enough passes even when the guesser named another word. Grammar and
+  punctuation are never shown: most descriptions are dictated, and the slip may be the recogniser's (owner, 2026-12-25). A description that says the word itself is refused before any AI call. The allowance is its own
   (`word_explain` setting, zero credits). The server grades a guessed word; a miss is no grade.
 
 - "Run by the phrase" needs the server only to save a phrase: its 299 English phrases (`run-phrases.json`, prepared by a model, with their meaning in every
@@ -210,6 +220,14 @@ Behavioral invariants, not API surface — read source for signatures.
   (`@polyglot/core/run-phrases`, `/slope-pairs` and their `.json`), the server saves one by its id (`saveGamePhrase`), so nobody
   saves free text through a game. After a game `savedGamePhrases` says which ones the dictionary already has.
 
+- "Crack the code" needs no server and no AI either; it lives in `apps/web/src/lib/code-lock`. `puzzle.ts` makes a lock from a random
+  answer: true clues are added until one answer is left, then the needless ones are taken out. Digits: `clues.ts` holds the meaning,
+  `sayings.ts` and `numbers.ts` the sentences. Riddles: `stories.ts` holds the meaning of every sentence (`RULES`) and
+  `books/<lang>.json` the sentence itself **in the same order**, so a sentence is changed in all 11 books and in `RULES` together.
+  A book is loaded only for the studied and the native language. A clue's translation is the same clue in the other book. The clues are not
+  the learner's words, so nothing is graded; only `started` and `finished` are reported. A new language needs `sayings.ts`,
+  `numbers.ts` and a book.
+
 ### Friends — `packages/core/src/modules/friends`
 
 - `service.ts` decides who becomes a friend: a request by nickname needs the other person's yes; a personal link is that yes
@@ -218,7 +236,7 @@ Behavioral invariants, not API surface — read source for signatures.
 - One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it,
   the links with a word too.
 - `friend-card.ts` is what the friend's page (`/friends/profile/`) shows: shared dictionaries, and numbers only if their owner opened them.
-- `GET /api/me` returns `friendRequests`, `newWords` and `dictionaryInvites`, added up on the menu. Requests and invitations are shown only there; a sent word also reaches Telegram, see below.
+- `GET /api/me` returns `friendRequests`, `newWords`, `newReactions` and `dictionaryInvites`, added up on the menu. Requests and invitations are shown only there; a sent word also reaches Telegram, see below.
 - **An open page learns what friends did without the database.** `withFriendNews` wraps the repositories and reports every
   write the other person can see; web-api keeps a stamp per learner in memory and sends it down one open connection
   (`GET /api/friends/live`, Server-Sent Events) at once and at every change. The connection checks only the signed token
@@ -232,6 +250,8 @@ Behavioral invariants, not API surface — read source for signatures.
   (`/friends/words/?with=…&word=…`). `telling.ts` holds the rules: not at night by the learner's clock, not again within an
   hour while the last words are unopened. The switch for reminders turns it off too. The same sweep runs whenever the
   scheduler wakes the database, which catches a lost signal and brings what waited out the night.
+- **A reaction never writes to Telegram** (owner, 2026-12-25): it only adds to the count on the menu and the friend's row,
+  until the word's sender opens the history (`shared_words.reaction_new_at`).
 
 ### Words between friends — `packages/core/src/modules/shared-words`
 

@@ -15,6 +15,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import { getSupportedLangs } from "../i18n/i18n.js";
+import { seededRandom } from "../word-snake/board.js";
 import type { WordSnakeDeps } from "../word-snake/service.js";
 import { DEFAULT_WORD_EXPLAIN_CONFIG, WORD_EXPLAIN_DAILY_CEILING } from "./config.js";
 import { EXPLAIN_ITEMS_PER_GAME, startWordExplain } from "./deal.js";
@@ -35,12 +36,14 @@ const entry = {
   translations: [{ targetLangId: 1, text: "собеседование" }],
 };
 
-const MISTAKE = { fragment: "asks", correction: "ask", explanation: "People — множественное число." };
+const SWAP = { said: "talk to get work", better: "conversation about a job", why: "так говорят чаще" };
+const HELPER = { text: "employer", meaning: "работодатель" };
 const REVIEW = {
   inAskedLanguage: true,
   describesWord: false,
   alsoCounts: ["job interview"],
-  mistakesFound: [] as (typeof MISTAKE)[],
+  betterWords: [] as (typeof SWAP)[],
+  helpfulWords: [HELPER],
   dictionaryDefinition: "a formal meeting where somebody asks you questions",
 };
 
@@ -114,6 +117,61 @@ describe("startWordExplain", () => {
     expect(game?.items[0]).toMatchObject({ entryId: 5, answer: "tree", clue: "дерево", clueLang: "ru" });
   });
 
+  it("opens with another due word each time, and never with one just missed", async () => {
+    const deps = learner("en", "A1");
+    const texts = ["tree", "river", "house", "garden", "bridge", "window", "candle", "mirror"];
+    const due = texts.map((original, i) => ({
+      entryId: i + 1,
+      original,
+      text: "слово",
+      sourceLangId: 2,
+      targetLangId: 1,
+    }));
+    const missed = [{ entryId: 1, starterId: null, lang: "en" }];
+    Object.assign(deps.vocabularyRepository, { findDueForSrs: async () => due });
+    Object.assign(deps.wordReviewRepository, { findPlayedWords: async () => missed });
+    const openings = new Set<string | undefined>();
+    for (const roll of [0, 0.3, 0.6, 0.99]) {
+      const game = await startWordExplain(deps, 7, NOW, {}, () => roll);
+      expect(game?.items.map((item) => item.answer)).not.toContain("tree");
+      openings.add(game?.items[0]?.answer);
+    }
+    expect(openings.size).toBeGreaterThan(1);
+  });
+
+  it("lets up to two guests into a full dictionary: a ready-made word and one described long ago", async () => {
+    const deps = learner("en", "A1");
+    const letters = [..."abcdefghijklmnopqrstuvwxyz"];
+    const card = (entryId: number) => ({
+      entryId,
+      original: `${letters[Math.floor(entryId / 26)]}${letters[entryId % 26]}word`,
+      text: "слово",
+      sourceLangId: 2,
+      targetLangId: 1,
+    });
+    const cards = (from: number, count: number) => Array.from({ length: count }, (_, i) => card(from + i));
+    // Described: 1–5 long ago, 6–30 in the last five games. Never described: 100–139.
+    const described = cards(1, 30).map(({ entryId }) => ({ entryId, starterId: null, lang: "en" }));
+    Object.assign(deps.vocabularyRepository, {
+      findDueForSrs: async () => cards(100, 40),
+      findAheadForSrs: async () => cards(1, 30),
+    });
+    Object.assign(deps.wordReviewRepository, { findPlayedWords: async () => described });
+    const random = seededRandom("guests");
+    const seen = new Set<string>();
+    for (let i = 0; i < 200; i++) {
+      const items = (await startWordExplain(deps, 7, NOW, {}, random))?.items ?? [];
+      const ready = items.filter((item) => item.starterId).length;
+      const old = items.filter((item) => item.entryId !== null && item.entryId <= 5).length;
+      expect(items).toHaveLength(EXPLAIN_ITEMS_PER_GAME);
+      expect(new Set(items.map((item) => item.answer)).size).toBe(EXPLAIN_ITEMS_PER_GAME);
+      expect(items[0]?.entryId).toBeGreaterThanOrEqual(100);
+      expect(items.some(({ entryId }) => entryId !== null && entryId > 5 && entryId < 100)).toBe(false);
+      seen.add(`${ready} ready, ${old} old`);
+    }
+    expect([...seen].sort()).toEqual(["0 ready, 0 old", "0 ready, 1 old", "1 ready, 0 old", "1 ready, 1 old"]);
+  });
+
   it("brings words not played yet first", async () => {
     const first = await startWordExplain(learner("en", "A1"), 7, NOW);
     const seenStarters = first?.items.map((item) => item.starterId as string) ?? [];
@@ -128,7 +186,8 @@ describe("explainWord", () => {
     expect(await describeIt("a formal meeting to get a job")).toEqual({
       status: "guessed",
       guesses: ["Interview"],
-      mistakes: [],
+      swaps: [],
+      helpers: [HELPER],
       definition: REVIEW.dictionaryDefinition,
     });
     const [guess, review] = prompts as [string, string];
@@ -141,14 +200,13 @@ describe("explainWord", () => {
     expect(await setup({ guesses: ["a job interview"] }).describeIt("a meeting")).toMatchObject({ status: "guessed" });
   });
 
-  it("answers a miss with its guesses and the mistakes", async () => {
-    const { describeIt } = setup({
-      review: { mistakesFound: [MISTAKE, { ...MISTAKE, fragment: " " }] },
-    });
-    expect(await describeIt("People asks you questions.")).toEqual({
+  it("answers a miss with its guesses and the words that would help", async () => {
+    const { describeIt } = setup({ review: { betterWords: [SWAP] } });
+    expect(await describeIt("A talk to get work.")).toEqual({
       status: "missed",
       guesses: ["meeting", "exam"],
-      mistakes: [MISTAKE],
+      swaps: [SWAP],
+      helpers: [HELPER],
       definition: REVIEW.dictionaryDefinition,
     });
   });
@@ -158,10 +216,30 @@ describe("explainWord", () => {
     expect(await describeIt("a talk to get work")).toMatchObject({ status: "guessed", guesses: ["interview"] });
   });
 
-  it("names at most two mistakes, and no capital letters or commas", async () => {
-    const nit = { ...MISTAKE, fragment: "monday they", correction: "Monday, they" };
-    const { describeIt } = setup({ review: { mistakesFound: [nit, MISTAKE, MISTAKE, MISTAKE] } });
-    expect(await describeIt("on monday they asks")).toMatchObject({ mistakes: [MISTAKE, MISTAKE] });
+  it.each([
+    ["a full stop the recogniser put in the middle", { said: "room. is evident", better: "room, it is evident" }],
+    ["an ending", { said: "peoples", better: "people" }],
+    ["a small word", { said: "is evident", better: "it is evident" }],
+    ["the played word itself", { said: "a talk", better: "an interview" }],
+    ["words nobody said", { said: "a chat", better: "a discussion" }],
+  ])("never offers %s as a better word", async (_name, swap) => {
+    const { describeIt } = setup({ review: { betterWords: [{ ...swap, why: "потому что" }] } });
+    expect(await describeIt("a talk for peoples in the room. is evident")).toMatchObject({ swaps: [] });
+  });
+
+  it("offers at most two better words and four helpers, never the played word or one twice", async () => {
+    const words = ["employer", "Employer", "an interview", " ", "job", "to hire", "candidate", "question"];
+    const { describeIt } = setup({
+      review: { betterWords: [SWAP, SWAP, SWAP], helpfulWords: words.map((text) => ({ text, meaning: "слово" })) },
+    });
+    const answer = await describeIt("a talk to get work");
+    expect(answer).toMatchObject({ swaps: [SWAP, SWAP] });
+    expect("helpers" in answer && answer.helpers.map(({ text }) => text)).toEqual([
+      "Employer",
+      "job",
+      "to hire",
+      "candidate",
+    ]);
   });
 
   it("says when the description is in another language", async () => {

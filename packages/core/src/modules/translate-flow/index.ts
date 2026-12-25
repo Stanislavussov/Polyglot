@@ -1,4 +1,11 @@
 export {
+  type CardDetailsDeps,
+  type CardForDetails,
+  type CompleteSavedCardDeps,
+  completeSavedCard,
+  loadCardDetails,
+} from "./card-details.js";
+export {
   type DirectionDecision,
   decideDirection,
   detectOutOfSetSource,

@@ -14,6 +14,7 @@ export const PRODUCT_FEATURES = [
   "dictionary",
   "wordPacks",
   "photo",
+  "photoTranslate",
   /** Reading a page with the browser extension. */
   "extension",
   "friends",

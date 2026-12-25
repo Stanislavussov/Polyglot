@@ -1,12 +1,12 @@
 <template>
   <!-- The last used five at once, and every other emoji behind "+". Picking the same one again takes it back. -->
   <PopoverRoot v-model:open="open">
-    <PopoverTrigger class="btn-icon" :aria-label="t('web.friends.react')" :title="t('web.friends.react')">
+    <PopoverTrigger ref="button" class="btn-icon" :aria-label="t('web.friends.react')" :title="t('web.friends.react')">
       <SmilePlus class="size-5" aria-hidden="true" />
     </PopoverTrigger>
     <PopoverPortal>
-      <PopoverContent align="start" :side-offset="8" :collision-padding="16" class="menu z-50 p-2">
-        <EmojiPicker v-if="all" :model-value="reaction" first="faces" @update:model-value="pick" />
+      <PopoverContent v-bind="all ? spot : { sideOffset: 8, collisionPadding: 16 }" align="start" :class="['menu z-50', all ? 'p-3' : 'p-2']">
+        <EmojiPicker v-if="all" :model-value="reaction" @update:model-value="pick" />
         <div v-else class="flex">
           <button
             v-for="emoji in quick"
@@ -24,7 +24,7 @@
             class="state-layer grid size-11 place-items-center rounded-full"
             :aria-label="t('web.friends.otherEmoji')"
             :title="t('web.friends.otherEmoji')"
-            @click="all = true"
+            @click="showAll"
           >
             <Plus class="size-5" aria-hidden="true" />
           </button>
@@ -37,9 +37,11 @@
 <script setup lang="ts">
 import { Plus, SmilePlus } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
-import { ref, watch } from "vue";
+import { nextTick, ref, watch } from "vue";
+import { EMOJI_POPOVER_HEIGHT } from "../lib/emoji-set";
 import { t } from "../lib/i18n";
 import { quickReactions, recentReactions, rememberReaction } from "../lib/recent-reactions";
+import { visibleSpot } from "../lib/visible-spot";
 import EmojiPicker from "./EmojiPicker.vue";
 
 const props = defineProps<{ reaction: string | null }>();
@@ -47,6 +49,8 @@ const emit = defineEmits<{ react: [reaction: string | null] }>();
 
 const open = ref(false);
 const all = ref(false);
+const button = ref<InstanceType<typeof PopoverTrigger> | null>(null);
+const spot = visibleSpot(() => button.value?.$el, EMOJI_POPOVER_HEIGHT);
 const quick = ref<string[]>([]);
 watch(open, (now) => {
   if (!now) return;
@@ -54,6 +58,14 @@ watch(open, (now) => {
   // Read on opening only, so the row never reorders under the finger.
   quick.value = quickReactions(recentReactions());
 });
+
+// "+" goes away with the quick row, and the focus on it would go too.
+async function showAll(event: MouseEvent): Promise<void> {
+  const popover = (event.currentTarget as HTMLElement).closest<HTMLElement>("[role=dialog]");
+  all.value = true;
+  await nextTick();
+  popover?.focus({ preventScroll: true });
+}
 
 function pick(emoji: string | null): void {
   open.value = false;

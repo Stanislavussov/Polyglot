@@ -13,6 +13,7 @@ import {
   Rabbit,
   Speech,
   SpellCheck2,
+  Vault,
   WandSparkles,
   Worm,
 } from "lucide-vue-next";
@@ -20,7 +21,7 @@ import type { Component } from "vue";
 import type { Hue } from "./hues";
 import type { LearnPageName, Me } from "./types";
 
-export type GamePage = "snake" | "feed" | "explain" | "run" | "slope";
+export type GamePage = "snake" | "feed" | "explain" | "run" | "slope" | "lock";
 
 export type ActivityPage = Exclude<LearnPageName, "learn" | "games" | GamePage>;
 
@@ -54,6 +55,8 @@ export const GAMES: readonly LearnMode[] = [
   { page: "feed", href: "/learn/feed/", icon: Candy, hue: "blue" },
   { page: "explain", href: "/learn/explain/", icon: Speech, hue: "yellow" },
   { page: "slope", href: "/learn/slope/", icon: MountainSnow, hue: "violet", needs: "english" },
+  // A safe, not a lock: a lock beside a name reads as "paid".
+  { page: "lock", href: "/learn/lock/", icon: Vault, hue: "violet" },
 ];
 
 // Ways to collect words, then ways to train them. Flashcards are not here: Review has its own place in the menu.

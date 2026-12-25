@@ -1,6 +1,8 @@
 import { PassThrough } from "node:stream";
 import {
+  AITimeoutError,
   applyTemplateFields,
+  completeSavedCard,
   creditEffort,
   type Example,
   enrichTrace,
@@ -8,27 +10,32 @@ import {
   FEATURE_KEYS,
   isEtymologyEligible,
   isSupportedLanguage,
+  loadCardDetails,
   logEvent,
   MAX_LEARNING_LANGS,
   resolvePronounceableText,
   resolveTemplate,
   runTranslation,
+  SOURCE_DETAILS,
   saveTranslationToDictionary,
   selectPronounceableLangs,
   type TemplateFields,
   type TranslateOutput,
   type TranslationOutcome,
+  toTranslateOutput,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { audioAccess, languageOrder, speak } from "./card-audio.js";
 import { cardFeatures } from "./card-explore.js";
+import { langCode } from "./lang-code.js";
 import { countFeatureUse, featureLocked, hasFeature } from "./learn-shared.js";
 import { signSaveToken, verifySaveToken } from "./save-token.js";
 
 const saveSchema = z.object({ token: z.string().min(1).max(200_000) });
 const audioSchema = saveSchema.extend({ lang: z.string().min(2).max(8) });
+const detailsSchema = saveSchema.extend({ part: z.string().min(2).max(8) });
 
 const bodySchema = z.object({
   // Generous on purpose: the length rule (and its message) belongs to core's input validation.
@@ -48,6 +55,8 @@ const bodySchema = z.object({
   once: z.boolean().optional(),
   // A meaning picked from the card's own list: the card is re-made for that sense.
   sense: z.string().trim().min(1).max(200).optional(),
+  // The page asks for each folded part when it is opened. A page from before that sends nothing and gets a whole card.
+  lazyDetails: z.boolean().optional(),
 });
 
 const texts = (items: { text: string }[] | null | undefined) => (items ?? []).map((item) => item.text);
@@ -102,6 +111,8 @@ export function toTranslateResult(
           items: output.senses.items.map(({ anchor, labels }) => ({ anchor, labels })),
         }
       : null,
+    // What the card folds away and does not hold yet: a language, or "source".
+    deferredDetails: output.deferredDetails ?? [],
     savedEntryId,
   };
 }
@@ -120,7 +131,17 @@ async function activeEntryId(services: WebServices, userId: number, output: Tran
   return existing?.isActive ? existing.id : null;
 }
 
+const detailsDeps = (services: WebServices) => ({
+  settings: services.settings,
+  users: services.userRepository,
+  templates: services.translationTemplateRepository,
+  ai: services.ai,
+});
+
 export function translateRoutes(app: FastifyInstance, services: WebServices, saveSecret: string): void {
+  // Saved words whose missing parts are being written now: a row opened meanwhile waits for them, not paying twice.
+  const completing = new Map<number, Promise<void>>();
+
   // The bot's Save button: only an explicit tap puts a word in the dictionary.
   app.post("/api/translate/save", async (request, reply) => {
     const parsed = saveSchema.safeParse(request.body);
@@ -141,8 +162,66 @@ export function translateRoutes(app: FastifyInstance, services: WebServices, sav
     );
     if (entryId === null) return reply.status(422).send({ code: "unsupported_language" });
     await creditEffort(services.momentumService, { userId: user.id, kind: "save", dedupeKey: `save:${entryId}` });
+    // Save answers at once; what the learner never opened is written for their reviews behind it.
+    const completion = completeSavedCard(
+      { ...detailsDeps(services), languageCache: services.languageCache, vocabulary: services.vocabularyRepository },
+      { user, output: card.output, inputType: card.inputType },
+      entryId,
+    ).finally(() => {
+      if (completing.get(entryId) === completion) completing.delete(entryId);
+    });
+    completing.set(entryId, completion);
     return { entryId };
   });
+
+  // One folded part of a shown card, written when the learner opens it. The signed card is the permission: it was
+  // already counted as a translation, and nobody can have free text explained.
+  app.post(
+    "/api/translate/details",
+    { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
+    async (request, reply) => {
+      const parsed = detailsSchema.safeParse(request.body);
+      if (!parsed.success) return reply.status(400).send({ code: "invalid_token" });
+      const user = request.learner;
+      const { token, part } = parsed.data;
+      const card = verifySaveToken(saveSecret, token);
+      if (!card || card.userId !== user.id) return reply.status(403).send({ code: "invalid_token" });
+      if (!card.output.deferredDetails?.includes(part)) return reply.status(404).send({ code: "not_found" });
+      const startedAt = Date.now();
+      try {
+        const entryId = await activeEntryId(services, user.id, card.output);
+        if (entryId !== null) await completing.get(entryId);
+        const entry = entryId === null ? null : await services.vocabularyRepository.findById(entryId);
+        const output = await loadCardDetails(
+          detailsDeps(services),
+          { user, output: card.output, inputType: card.inputType },
+          part,
+          entry && toTranslateOutput(entry, (id) => langCode(services, id) || undefined),
+        );
+        logEvent("card.details_loaded", { word: output.original, part, channel: "web", ms: Date.now() - startedAt });
+        const shown = toTranslateResult(
+          applyTemplateFields(output, await templateFields(services, user.id)),
+          Object.keys(output.translations),
+          null,
+          false,
+        );
+        return {
+          part,
+          sourceUsage: part === SOURCE_DETAILS ? shown.sourceUsage : null,
+          translation: shown.translations.find((translation) => translation.lang === part) ?? null,
+          // The card with this part on it: Save then keeps exactly what was read.
+          saveToken: signSaveToken(saveSecret, { ...card, output }),
+        };
+      } catch (err) {
+        logEvent(
+          "card.details_failed",
+          { word: card.output.original, part, channel: "web", ms: Date.now() - startedAt, ...errorFields(err) },
+          "error",
+        );
+        return reply.status(err instanceof AITimeoutError ? 504 : 502).send({ code: "details_failed" });
+      }
+    },
+  );
 
   // A card not saved yet is spoken from its signed token: the text still comes from the server's own card,
   // never from the client, so nobody can spend speech credits on free text.
@@ -168,7 +247,7 @@ export function translateRoutes(app: FastifyInstance, services: WebServices, sav
   app.post("/api/translate", async (request, reply) => {
     const parsed = bodySchema.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ code: "invalid_text" });
-    const { text, clarify, addLanguage, ...answer } = parsed.data;
+    const { text, clarify, addLanguage, lazyDetails, ...answer } = parsed.data;
     const user = request.learner;
     if (addLanguage !== undefined) {
       if (!isSupportedLanguage(addLanguage)) return reply.status(400).send({ code: "invalid_language" });
@@ -214,7 +293,13 @@ export function translateRoutes(app: FastifyInstance, services: WebServices, sav
     let answered: Answered;
     try {
       const outcome = await runTranslation(
-        { user, text, channel: "web", ...(Object.keys(answer).length > 0 ? { answer } : {}) },
+        {
+          user,
+          text,
+          channel: "web",
+          ...(Object.keys(answer).length > 0 ? { answer } : {}),
+          ...(lazyDetails ? { deferDetails: true } : {}),
+        },
         {
           settings: services.settings,
           users: services.userRepository,

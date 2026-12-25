@@ -30,7 +30,7 @@ describe("the side menu", () => {
   });
 
   it("lights Games alone on a game, and the rest of learning alone elsewhere", () => {
-    for (const page of ["games", "snake", "feed", "explain", "run"] as const) {
+    for (const page of ["games", "snake", "feed", "explain", "run", "lock"] as const) {
       expect(isInMenuItem("games", page)).toBe(true);
       expect(isInMenuItem("learn", page)).toBe(false);
     }

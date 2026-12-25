@@ -13,12 +13,19 @@ export interface ExplainGame {
 /** The client names a word it was dealt; the text always comes from the dictionary or the ready-made set. */
 export type ExplainWordRef = { entryId: number } | { starterId: string };
 
-/** One mistake in a description; `fragment` is copied from it, so the browser can underline it. */
-export interface ExplainMistake {
-  fragment: string;
-  correction: string;
+/** A better word for what the learner said the long way or not quite right. */
+export interface ExplainSwap {
+  /** Copied from the description. */
+  said: string;
+  better: string;
   /** Why, in the interface language. */
-  explanation: string;
+  why: string;
+}
+
+/** A word that helps to describe the word played. */
+export interface ExplainHelper {
+  text: string;
+  meaning: string;
 }
 
 /** What the monster says to one description. */
@@ -27,8 +34,9 @@ export type ExplainAnswer =
       status: "guessed" | "missed";
       /** The right word alone, or the wrong guesses. "guessed" also when only the judge found the description good enough. */
       guesses: string[];
-      /** Only what is clearly wrong, the most important first; empty when there is nothing to fix. */
-      mistakes: ExplainMistake[];
+      /** Words only, never grammar or punctuation: most descriptions are dictated, and the slip may be the recogniser's. */
+      swaps: ExplainSwap[];
+      helpers: ExplainHelper[];
       definition: string;
     }
   /** The description says the word itself; no attempt is spent. */

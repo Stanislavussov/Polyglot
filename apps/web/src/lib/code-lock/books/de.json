@@ -1,0 +1,246 @@
+{
+  "home": {
+    "intro": "Jemand hat zu Hause etwas versteckt. Wer war es, was hat er versteckt und wo?",
+    "dials": [
+      {
+        "name": "Wer?",
+        "words": [
+          "die Großmutter",
+          "der Großvater",
+          "die Tochter",
+          "der Sohn"
+        ],
+        "not": "Es war nicht {x}."
+      },
+      {
+        "name": "Was?",
+        "words": [
+          "der Apfel",
+          "die Torte",
+          "der Brief",
+          "das Buch"
+        ],
+        "not": "Es ist nicht {x}."
+      },
+      {
+        "name": "Wo?",
+        "words": [
+          "in der Küche",
+          "im Schlafzimmer",
+          "im Garten",
+          "in der Garage"
+        ],
+        "not": "Die Sache ist nicht {x}."
+      }
+    ],
+    "clues": [
+      "Es war eine Frau oder ein Mädchen.",
+      "Es war ein Mann oder ein Junge.",
+      "Es war ein Kind.",
+      "Es war kein Kind.",
+      "Man kann es essen.",
+      "Man kann es lesen.",
+      "Es kam mit der Post.",
+      "Es ist an einem Baum gewachsen.",
+      "Dort wird gekocht.",
+      "Dort steht ein Bett.",
+      "Das Versteck ist nicht im Haus.",
+      "Dort wachsen Blumen.",
+      "Es ist entweder die Torte oder das Buch.",
+      "Das Versteck ist weder in der Küche noch im Garten.",
+      "Die Tochter war den ganzen Tag in der Schule, also war sie es nicht.",
+      "Dort riecht es nach Benzin.",
+      "Der Großvater war nur im Garten.",
+      "Niemand nimmt Essen mit ins Schlafzimmer.",
+      "Wenn es der Sohn war, dann war er in der Garage.",
+      "Die Tochter würde nie ein Buch verstecken.",
+      "Wer in der Küche war, hat die Torte genommen.",
+      "Die Großmutter kann nicht im Garten gewesen sein, weil ihr das Bein wehtut.",
+      "Der Brief ist noch im Haus, auch wenn ihn niemand finden kann.",
+      "Wenn man die Sache lesen kann, hat sie kein Kind genommen."
+    ]
+  },
+  "station": {
+    "intro": "Jemand geht auf Reisen. Wer ist es, wohin geht die Reise und womit?",
+    "dials": [
+      {
+        "name": "Wer?",
+        "words": [
+          "der Lehrer",
+          "der Arzt",
+          "der Musiker",
+          "der Koch"
+        ],
+        "not": "Es ist nicht {x}."
+      },
+      {
+        "name": "Wohin?",
+        "words": [
+          "ans Meer",
+          "in die Berge",
+          "in die Hauptstadt",
+          "ins Dorf"
+        ],
+        "not": "Die Reise geht nicht {x}."
+      },
+      {
+        "name": "Womit?",
+        "words": [
+          "mit dem Zug",
+          "mit dem Bus",
+          "mit dem Flugzeug",
+          "mit dem Auto"
+        ],
+        "not": "Diese Person reist nicht {x}."
+      }
+    ],
+    "clues": [
+      "Diese Person arbeitet in einer Schule.",
+      "Diese Person hilft kranken Menschen.",
+      "Diese Person arbeitet nicht im Krankenhaus.",
+      "Diese Person hat eine Gitarre.",
+      "Diese Person möchte dort schwimmen.",
+      "Es ist eine sehr große Stadt.",
+      "Dort gibt es nur ein paar Häuser.",
+      "Es liegt hoch oben, und dort liegt Schnee.",
+      "Diese Person fliegt.",
+      "Diese Person fliegt nicht.",
+      "Diese Person wartet am Bahnsteig.",
+      "Man fährt auf der Straße.",
+      "Die Reise geht entweder ans Meer oder in die Berge.",
+      "Es ist weder der Lehrer noch der Arzt.",
+      "Diese Person hat kein Auto und ist noch nie eins gefahren.",
+      "Flugzeuge fliegen nur in die Hauptstadt.",
+      "Ins Dorf fahren keine Züge.",
+      "Der Koch hat Angst vorm Fliegen.",
+      "Wenn es der Musiker ist, dann hat er ein Konzert in der Hauptstadt.",
+      "Wer in die Berge will, muss den Bus nehmen.",
+      "Der Arzt würde gern ans Meer fahren, hat aber keine Zeit dafür.",
+      "Der Lehrer nimmt immer den Zug, auch wenn es länger dauert.",
+      "Ans Meer kommt man nur mit dem Zug oder mit dem Auto.",
+      "Niemand fährt mit dem Auto in die Hauptstadt, weil man dort nirgends parken kann."
+    ]
+  },
+  "doctor": {
+    "intro": "Ein Patient ist beim Arzt. Was tut ihm weh, seit wann und was hilft ihm?",
+    "dials": [
+      {
+        "name": "Was tut weh?",
+        "words": [
+          "der Zahn",
+          "der Rücken",
+          "der Hals",
+          "das Bein"
+        ],
+        "not": "Es ist nicht {x}."
+      },
+      {
+        "name": "Seit wann?",
+        "words": [
+          "heute Morgen",
+          "gestern",
+          "vor einer Woche",
+          "vor einem Monat"
+        ],
+        "not": "Die Schmerzen haben nicht {x} angefangen."
+      },
+      {
+        "name": "Was hilft?",
+        "words": [
+          "Tee",
+          "Tabletten",
+          "Schlaf",
+          "Gymnastik"
+        ],
+        "not": "Was hilft, ist nicht {x}."
+      }
+    ],
+    "clues": [
+      "Dem Patienten fällt das Gehen schwer.",
+      "Der Patient kann kaum sprechen.",
+      "Der Patient braucht einen Zahnarzt.",
+      "Der Hals tut nicht weh.",
+      "Gestern war noch alles gut.",
+      "Die Schmerzen haben vor langer Zeit angefangen.",
+      "Die Schmerzen haben vor Kurzem angefangen.",
+      "Die Schmerzen haben vor sieben Tagen angefangen.",
+      "Der Patient soll etwas Warmes trinken.",
+      "Der Patient soll ins Bett gehen.",
+      "Der Patient muss in die Apotheke gehen.",
+      "Der Patient braucht keine Medikamente.",
+      "Es ist entweder der Zahn oder der Rücken.",
+      "Weder Tee noch Tabletten helfen.",
+      "Die Schmerzen dauern schon länger als eine Woche.",
+      "Die Schmerzen dauern noch keinen Monat.",
+      "Tee hilft nur bei Halsschmerzen.",
+      "Mit einem kranken Bein darf man keine Gymnastik machen.",
+      "Wenn es der Rücken ist, hilft nur Gymnastik.",
+      "Wenn es der Zahn ist, haben die Schmerzen gestern angefangen.",
+      "Wer schon einen Monat Schmerzen hat, braucht Tabletten.",
+      "Der Hals tut nie eine ganze Woche lang weh.",
+      "Schlaf hilft nur, wenn die Schmerzen heute Morgen angefangen haben.",
+      "Auch wenn das Bein sehr wehtut, nimmt der Patient keine Tabletten."
+    ]
+  },
+  "work": {
+    "intro": "Diese Woche gibt es ein wichtiges Treffen. Mit wem, wann und wo?",
+    "dials": [
+      {
+        "name": "Mit wem?",
+        "words": [
+          "mit dem Chef",
+          "mit dem Kunden",
+          "mit dem Kollegen",
+          "mit dem neuen Mitarbeiter"
+        ],
+        "not": "Das Treffen ist nicht {x}."
+      },
+      {
+        "name": "Wann?",
+        "words": [
+          "am Montag",
+          "am Mittwoch",
+          "am Freitag",
+          "am Sonntag"
+        ],
+        "not": "Das Treffen ist nicht {x}."
+      },
+      {
+        "name": "Wo?",
+        "words": [
+          "im Büro",
+          "im Café",
+          "im Park",
+          "online"
+        ],
+        "not": "Das Treffen ist nicht {x}."
+      }
+    ],
+    "clues": [
+      "Diese Person leitet die Firma.",
+      "Diese Person arbeitet nicht in unserer Firma.",
+      "Diese Person arbeitet in unserer Firma.",
+      "Diese Person ist die erste Woche hier.",
+      "Das Treffen ist am Wochenende.",
+      "Das Treffen ist an einem Arbeitstag.",
+      "Am Tag davor ist Sonntag.",
+      "Am nächsten Tag ist Samstag.",
+      "Alle sitzen am Computer.",
+      "Ein Kellner bringt den Kaffee.",
+      "Das Treffen ist im Freien.",
+      "Das Treffen ist nicht im Internet.",
+      "Das Treffen ist entweder am Montag oder am Mittwoch.",
+      "Es ist weder der Chef noch der Kunde.",
+      "Am Mittwoch ist es für das Treffen noch zu früh.",
+      "Am Sonntag ist das Büro geschlossen.",
+      "Der Chef geht nie ins Café.",
+      "Am Mittwoch arbeiten alle von zu Hause.",
+      "Wenn der Kunde kommt, treffen wir uns im Büro.",
+      "Der neue Mitarbeiter hat erst ab Freitag Zeit.",
+      "Im Park können wir uns nur am Freitag treffen, weil es an den anderen Tagen regnet.",
+      "Der Chef arbeitet freitags nicht und sonntags erst recht nicht.",
+      "Der Kollege trifft sich überall, nur nicht online.",
+      "Wer ins Café will, sollte wissen, dass es am Sonntag und am Montag geschlossen ist."
+    ]
+  }
+}

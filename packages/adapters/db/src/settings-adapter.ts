@@ -6,6 +6,7 @@ import type {
   MentorConfig,
   MotivationConfig,
   NotificationDefaults,
+  PhotoTranslateConfig,
   PhotoWordsConfig,
   PlanLimitConfig,
   QuickLookupConfig,
@@ -19,6 +20,7 @@ import type {
 } from "@polyglot/core";
 import {
   DEFAULT_CONVERSATION_CONFIG,
+  DEFAULT_PHOTO_TRANSLATE_CONFIG,
   DEFAULT_PHOTO_WORDS_CONFIG,
   DEFAULT_QUICK_LOOKUP_CONFIG,
   DEFAULT_WORD_EXPLAIN_CONFIG,
@@ -237,6 +239,10 @@ export const settingsAdapter: SettingsPort = {
 
   async getPhotoWordsConfig(): Promise<PhotoWordsConfig> {
     return getWithFallback<PhotoWordsConfig>("photo_words", DEFAULT_PHOTO_WORDS_CONFIG);
+  },
+
+  async getPhotoTranslateConfig(): Promise<PhotoTranslateConfig> {
+    return getWithFallback<PhotoTranslateConfig>("photo_translate", DEFAULT_PHOTO_TRANSLATE_CONFIG);
   },
 
   async getWordExplainConfig(): Promise<WordExplainConfig> {

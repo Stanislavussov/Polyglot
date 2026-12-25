@@ -23,7 +23,7 @@ import http from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fixtures, translateStream } from "./fixtures.mjs";
+import { fixtures, translateStream, withLazyDetails } from "./fixtures.mjs";
 import { withPhrasalVerb } from "./phrasal-verb.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -43,6 +43,8 @@ const FONT_FAMILIES = new Set(["DM Sans", "Manrope"]);
 
 export const PAGES = {
   translate: "/translate/",
+  // The same page with a photo opened: its translation, the languages, the words, and the plan that lacks it.
+  photo: "/translate/",
   dictionary: "/dictionary/",
   ask: "/dictionary/ask/?id=1",
   review: "/review/",
@@ -68,6 +70,7 @@ export const PAGES = {
   feed: "/learn/feed/",
   explain: "/learn/explain/",
   run: "/learn/run/",
+  lock: "/learn/lock/",
   slope: "/learn/slope/",
   kids: "/learn/kids/",
   welcome: "/welcome/",
@@ -79,6 +82,7 @@ export const PAGES = {
   words: "/friends/words/?with=3",
   friend: "/friends/profile/?with=3",
   share: "/dictionary/",
+  icons: "/dictionary/",
   send: "/dictionary/?sendTo=3",
   promo: "/promo/?code=SPRING",
   promoEntry: "/promo/",
@@ -112,7 +116,7 @@ async function sentJson(req) {
 /** The built site plus the mocked API on one origin, as web-api serves it in production. */
 function startServer(length) {
   const base = fixtures(length === "long", UI);
-  const answers = length === "phrasal" ? withPhrasalVerb(base) : base;
+  const answers = withLazyDetails(length === "phrasal" ? withPhrasalVerb(base) : base);
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (url.pathname.startsWith("/api/")) {
@@ -186,6 +190,12 @@ function pageChecks() {
 // background images (gradients, washes) are ignored, so a text over a wash is checked against the colour beneath it.
 function contrastChecks() {
   const parse = (c) => {
+    // What a `color-mix` computes to: channels from 0 to 1.
+    const mixed = c.match(/^color\(srgb ([^)]+)\)/);
+    if (mixed) {
+      const [r, g, b, a] = mixed[1].split(/[ /]+/).map(Number);
+      return [r * 255, g * 255, b * 255, a ?? 1];
+    }
     const m = c.match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
     const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
@@ -544,6 +554,42 @@ async function slopeWalk(page, shot, { theme, view }) {
   return { problems, checks: await page.evaluate(pageChecks), contrast: await page.evaluate(contrastChecks) };
 }
 
+/** "Crack the code": a lock with words and its translations, the lock with digits, each tried and then opened, and the end of the game. */
+async function lockWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(600);
+    states[state] = await inspect(page);
+    await shot(state);
+  };
+  await page.locator("section .filter-chip").last().click();
+  await page.locator("section .card > .btn-primary").click();
+  const next = page.locator(".game .btn-primary");
+  const seen = new Set();
+  await next.waitFor();
+  for (let left = 5; left > 0; left--) {
+    const kind = (await page.locator(".game fieldset").count()) > 0 ? "words" : "digits";
+    if (!seen.has(kind)) {
+      seen.add(kind);
+      await page.locator("ol .btn-icon").first().click();
+      if (kind === "words") {
+        await check("words");
+        await page.locator(".game .btn-secondary").first().click();
+        for (const dial of [0, 1, 2]) await page.locator(".game fieldset").nth(dial).locator("label").last().click();
+      } else for (const _ of [0, 1, 2]) await page.locator(".arrow").nth(1).click();
+      await next.click();
+      await check(`${kind}-tried`);
+    }
+    // The last words may have been the right ones.
+    const show = page.locator(".game .btn-secondary").last();
+    if (await show.isVisible()) await show.click();
+    if (left === 5) await check("open");
+    await next.click();
+  }
+  await check("done");
+  return states;
+}
+
 /** "Send to a friend" from a word: whom to pick, then the link for someone new, then the same with no friends at all. */
 async function shareWalk(page, shot) {
   const states = {};
@@ -573,6 +619,123 @@ async function shareWalk(page, shot) {
   await page.locator("[role=dialog] a[href^=mailto]").waitFor();
   await check("nobody");
   return states;
+}
+
+/**
+ * The scenarios of a tall popover (web-design.md, "Scenarios to try on every UI change"), on an open emoji picker.
+ * They throw, so a broken one is a FAILED line in the summary.
+ */
+async function pickerScenarios(page, check) {
+  const picker = page.locator(".menu:has(input[type=search])");
+  const search = picker.locator("input[type=search]");
+  const expect = (truth, problem) => {
+    if (!truth) throw new Error(`emoji picker: ${problem}`);
+  };
+  const staysVisible = async (when) => {
+    await page.waitForTimeout(300);
+    const box = await picker.boundingBox();
+    const seen = await page.evaluate(() => {
+      const { width, height, offsetTop } = visualViewport;
+      return { width, top: offsetTop, bottom: offsetTop + height };
+    });
+    const inside = box.x >= 0 && box.x + box.width <= seen.width && box.y >= seen.top && box.y + box.height <= seen.bottom;
+    expect(inside, `leaves the visible screen ${when}: ${JSON.stringify({ box, seen })}`);
+    const covered = await picker.locator("[data-group] button").first().evaluate((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return !el.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    });
+    expect(!covered, `its first emoji cannot be tapped ${when}`);
+  };
+  /** An iPhone's keyboard: what is visible shrinks and may slide down, the page keeps its size. */
+  const keyboard = (share, offsetTop) =>
+    page.evaluate(
+      ([share, offsetTop]) => {
+        Object.defineProperty(visualViewport, "height", { value: Math.round(innerHeight * share), configurable: true });
+        Object.defineProperty(visualViewport, "offsetTop", { value: offsetTop, configurable: true });
+        visualViewport.dispatchEvent(new Event("resize"));
+      },
+      [share, offsetTop],
+    );
+
+  await staysVisible("on opening");
+  const byFinger = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+  const typing = await search.evaluate((el) => el === document.activeElement);
+  expect(!(byFinger && typing), "brings the phone's keyboard up by itself");
+  expect(await picker.evaluate((el) => el.contains(document.activeElement)), "does not take the focus");
+
+  const before = await search.boundingBox();
+  await search.fill("🦊");
+  await check("found");
+  expect((await search.boundingBox()).y === before.y, "moves while searching");
+  await search.fill("qqqq");
+  await picker.locator("[role=status]").waitFor();
+  await check("nothing");
+  await search.fill("");
+
+  await keyboard(0.6, 0);
+  await staysVisible("over the keyboard");
+  await check("keyboard");
+  await keyboard(0.6, 60);
+  await staysVisible("over the keyboard, the page slid under it");
+  await keyboard(1, 0);
+  await staysVisible("after the keyboard is gone");
+}
+
+const walkStates = (page, shot) => {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(300);
+    states[state] = await inspect(page);
+    await shot(state, false);
+  };
+  return { states, check };
+};
+
+/** Naming a new dictionary: the emoji grid, its last group, the scenarios of a popover, and an emoji chosen. */
+async function iconsWalk(page, shot) {
+  const { states, check } = walkStates(page, shot);
+  await page.locator("main button[aria-haspopup=menu]:has(.lucide-chevron-down)").first().click();
+  await page.locator("[role=menuitem]:has(.lucide-plus)").last().click();
+  const button = page.locator("[role=dialog] button[aria-haspopup=dialog]");
+  await button.click();
+  const grid = page.locator("[data-group]");
+  await grid.first().waitFor();
+  await check("grid");
+  await pickerScenarios(page, check);
+  const groups = page.locator("nav:has(+ * [data-group]) button");
+  // A phone on its side has no room for the bar of groups.
+  if (await groups.last().isVisible()) await groups.last().click();
+  else await grid.last().scrollIntoViewIfNeeded();
+  await check("flags");
+  // Escape closes the picker first and leaves the sheet.
+  await page.keyboard.press("Escape");
+  await grid.first().waitFor({ state: "detached" });
+  await button.click();
+  await page.locator("[data-group] button").nth(1).click();
+  await grid.first().waitFor({ state: "detached" });
+  if ((await button.innerText()).trim() !== "📖") throw new Error("the chosen emoji is not on the button");
+  return states;
+}
+
+/** A reaction to a friend's word: the quick five, then every emoji behind "+". */
+async function reactionWalk(page, shot) {
+  const { states, check } = walkStates(page, shot);
+  await page.locator("main ol button[aria-haspopup=dialog]").last().click();
+  await check("quick");
+  await page.locator(".menu button:has(.lucide-plus)").click();
+  await page.locator("[data-group]").first().waitFor();
+  await pickerScenarios(page, check);
+  return states;
+}
+
+/** The friend's words need the learner's own monster, which the canned learner has not made. */
+async function withOwnMonster(context) {
+  await context.route("**/api/me", async (route) => {
+    const response = await route.fetch();
+    const me = await response.json();
+    const { friend } = await (await context.request.get(`http://localhost:${PORT}/api/friends/3/words`)).json();
+    await route.fulfill({ response, json: { ...me, profile: { nickname: "Bublik", monster: friend.monster } } });
+  });
 }
 
 const inspect = async (page) => ({ ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) });
@@ -606,7 +769,7 @@ async function lockPaidFeatures(context) {
   await context.route("**/api/**", async (route) => {
     const response = await route.fetch();
     const body = (await response.text())
-      .replace(/"(audio|access|video|clarification|pronunciation|voiceInput|mentor|etymology)":"ok"/g, '"$1":"locked"')
+      .replace(/"(audio|access|video|clarification|pronunciation|voiceInput|photoTranslate|mentor|etymology)":"ok"/g, '"$1":"locked"')
       .replace(/"(clarification|mentor|etymology)":true/g, '"$1":false')
       .replace(/("current":\{"name":"plus"[^}]*?"features":)\[[^\]]*\]/, "$1[]");
     await route.fulfill({ response, body });
@@ -648,6 +811,60 @@ async function lockedWalk(page, shot) {
   // Only the plans close: the word stays open under them.
   await more.waitFor();
   return states;
+}
+
+/** A photographed notice; its texts stand where the canned answer of `POST /photo/translate` says. */
+function photoPage() {
+  const line = (text, x, y, size, rest = "") =>
+    `<div style="position:absolute;left:${x * 1000}px;top:${y * 1300}px;font:${size}px/1.15 serif;${rest}">${text}</div>`;
+  return `<body style="margin:0;height:1300px;background:linear-gradient(120deg,#e4d5b8,#f6ecd8);color:#3a2412">${[
+    line("Anadolu Sofrası", 0.22, 0.06, 78, "color:#a01818"),
+    line("Mercimek çorbası", 0.1, 0.2, 42),
+    line("Izgara levrek, roka salatası ile", 0.1, 0.28, 42),
+    line("Yanınızda çocuk varsa lütfen elini bırakmayınız.", 0.1, 0.38, 42, "width:800px"),
+    line("Çıkış", 0.36, 0.56, 80, "width:280px;text-align:center;background:#0a6a3c;color:#fff"),
+  ].join("")}`;
+}
+
+async function photoWalk(page, shot) {
+  const check = stageChecker(page, (name) => shot(name, false));
+  const studio = await page.context().newPage();
+  await studio.setViewportSize({ width: 1000, height: 1300 });
+  await studio.setContent(photoPage());
+  const buffer = await studio.screenshot({ type: "jpeg" });
+  await studio.close();
+  const dialog = page.locator("[role=dialog]");
+  const tab = (icon) => dialog.locator(`button[aria-pressed]:has(.${icon})`);
+  await page.setInputFiles("input[type=file][accept='image/*']", { name: "photo.jpg", mimeType: "image/jpeg", buffer });
+  await dialog.locator("li").first().waitFor();
+  await check("asked");
+  await dialog.locator("[role=status] .btn-primary").click();
+  await check("translated");
+  await dialog.locator("button[aria-expanded]").click();
+  await dialog.locator("input[type=search]").waitFor();
+  await check("languages");
+  await dialog.locator("input[type=search]").fill("jap");
+  await check("languages_found");
+  await dialog.locator("li button").first().click();
+  await dialog.locator("button[aria-expanded=false]:focus").waitFor();
+  await tab("lucide-whole-word").click();
+  await dialog.locator("li .filter-chip").first().waitFor();
+  await check("words");
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
+
+  await lockPaidFeatures(page.context());
+  await page.reload();
+  await settle(page);
+  await page.setInputFiles("input[type=file][accept='image/*']", { name: "photo.jpg", mimeType: "image/jpeg", buffer });
+  await dialog.locator("li .filter-chip").first().waitFor();
+  await check("locked");
+  await tab("lucide-languages").click();
+  await page.locator("[role=dialog] tr[aria-current=true]:has(th .lucide-camera)").waitFor();
+  await check("plans");
+  await page.keyboard.press("Escape");
+  await dialog.locator("li .filter-chip").first().waitFor();
+  return check.stages;
 }
 
 /** The address is cleaned once it has opened the plans, so the reload every page gets here shows them closed. */
@@ -713,6 +930,7 @@ async function explainWalk(page, shot) {
   await page.locator(".card .btn-primary").click();
   await tell("Man wohnt dort. Es hat ein Dach.");
   await page.locator("#explain-input").waitFor({ state: "detached" });
+  await page.locator("[role=status] li button").first().click();
   await check("guessed");
   await page.locator(".card .btn-primary").click();
   await check("done");
@@ -771,6 +989,7 @@ async function audit() {
   const pages = Object.entries(PAGES).filter(([name]) => !process.env.PAGES || list("PAGES", "").includes(name));
   const views = process.env.VIEWS === "all" ? ALL_VIEWS : list("VIEWS", "390x844,820x1180,1180x820,1440x900");
   const report = [];
+  const failures = [];
   for (const length of list("LENS", "short,long,phrasal")) {
     if (server) await new Promise((resolve) => server.close(resolve));
     server = await startServer(length);
@@ -792,7 +1011,10 @@ async function audit() {
       if (name === "kids") await context.addInitScript(instantSpeech);
       if (name === "share") await context.addInitScript(withShareSheet);
       if (name === "locked") await lockPaidFeatures(context);
+      if (name === "words") await withOwnMonster(context);
       const page = await context.newPage();
+      // Everything is served from this machine: what takes longer is not coming.
+      page.setDefaultTimeout(15000);
       page.on("pageerror", (error) => process.stdout.write(`PAGE ERROR ${tag}: ${error.message}\n`));
       const shot = (suffix, fullPage = true) => page.screenshot({ path: path.join(OUT, `${tag}${suffix ? `_${suffix}` : ""}.png`), fullPage });
       try {
@@ -835,7 +1057,11 @@ async function audit() {
           entry.contrast.push(...entry.slope.contrast);
         }
         const walks = {
+          photo: photoWalk,
+          lock: lockWalk,
           share: shareWalk,
+          icons: iconsWalk,
+          words: reactionWalk,
           locked: lockedWalk,
           planlink: planLinkWalk,
           videos: videoWalk,
@@ -858,7 +1084,10 @@ async function audit() {
         }
         report.push(entry);
       } catch (error) {
-        process.stdout.write(`FAILED ${tag}: ${String(error.message).split("\n")[0]}\n`);
+        const reason = `FAILED ${tag}: ${String(error.message).split("\n").slice(0, 3).join(" ")}`;
+        process.stdout.write(`${reason}\n`);
+        failures.push(reason);
+        await shot("FAILED", false).catch(() => undefined);
       }
       await context.close();
     };
@@ -872,11 +1101,12 @@ async function audit() {
   await browser.close();
   server?.close();
   fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify(report, null, 1));
-  summarize(report);
+  summarize(report, failures);
 }
 
-function summarize(report) {
-  const problems = [];
+function summarize(report, failures) {
+  // A page the checks could not finish is unchecked, not clean.
+  const problems = [...failures];
   for (const entry of report) {
     const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
@@ -901,6 +1131,7 @@ function summarize(report) {
     }
   }
   process.stdout.write(`${report.length} shots in ${OUT}\n`);
+  if (problems.length) process.exitCode = 1;
   process.stdout.write(problems.length ? `${problems.join("\n")}\n` : "No problems found by the checks; now look at the shots.\n");
 }
 

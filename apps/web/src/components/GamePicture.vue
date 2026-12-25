@@ -39,6 +39,18 @@
       <text x="106" y="129" class="telling guessed">An umbrella!</text>
     </svg>
 
+    <svg v-else-if="game === 'lock'" class="absolute inset-0 size-full" viewBox="0 0 320 180">
+      <text x="20" y="58" class="telling">It was not a child.</text>
+      <text x="20" y="90" class="telling">You can eat it.</text>
+      <text x="20" y="122" class="telling">Flowers grow there.</text>
+      <path d="M207 64V46a32 32 0 0 1 64 0v18" class="shackle" />
+      <rect x="172" y="60" width="134" height="106" rx="18" class="steel" />
+      <g v-for="(word, i) in ['grandfather', 'cake', '?']" :key="word">
+        <rect x="182" :y="69 + i * 31" width="114" height="26" rx="8" :class="i < 2 ? 'set' : 'drum'" />
+        <text x="239" :y="82 + i * 31" :class="['telling middle', { guessed: i < 2 }]">{{ word }}</text>
+      </g>
+    </svg>
+
     <img v-else :src="`/games/${game}.webp`" alt="" width="880" height="495" class="photo absolute inset-0 size-full object-cover" />
   </div>
 </template>
@@ -137,6 +149,24 @@ const SWEETS = [
 .of-explain {
   --tone: var(--sage);
 }
+/* Rust, as an old padlock. */
+.of-lock {
+  --tone: color-mix(in srgb, var(--clay) 60%, var(--slate));
+}
+.shackle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-monster-eye) 62%, var(--color-candy-ink));
+  stroke-width: 13;
+}
+.steel {
+  fill: color-mix(in srgb, var(--color-monster-eye) 46%, var(--color-candy-ink));
+}
+.drum {
+  fill: var(--ink);
+}
+.set {
+  fill: var(--gold);
+}
 .told {
   fill: color-mix(in srgb, var(--color-monster-eye) 16%, transparent);
 }
@@ -147,6 +177,9 @@ const SWEETS = [
   fill: var(--color-monster-eye);
   font: 600 14px var(--font-display);
   dominant-baseline: central;
+}
+.middle {
+  text-anchor: middle;
 }
 .guessed {
   fill: var(--color-candy-ink);

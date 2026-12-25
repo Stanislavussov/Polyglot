@@ -25,6 +25,7 @@ import {
   spendableBeforeJudgeReserve,
   type TranslationBudget,
 } from "./budget.js";
+import { deferredParts } from "./deferred-details.js";
 import { PREFLIGHT_DEFAULTS } from "./preflight.config.js";
 import { buildPreflightPrompt } from "./preflight.prompt.js";
 import { type PreflightResult, preflightResultSchema } from "./preflight.schema.js";
@@ -1861,6 +1862,9 @@ function toOutput(
     translations,
   };
 
+  const deferred = deferredParts(input.outputConfig, { ...input, hasSourceUsage: output.sourceUsage !== undefined });
+  if (deferred.length > 0) output.deferredDetails = deferred;
+
   if (input.dictionaryContext) {
     output.dictionaryContext = input.dictionaryContext;
   }
@@ -1885,6 +1889,8 @@ function toOutput(
 function stripDisabledSourceUsage(sourceUsage: SourceUsage, config?: TranslationOutputConfig): SourceUsage {
   return {
     ...sourceUsage,
+    // Absent from the model's answer when the card defers its details.
+    explanation: sourceUsage.explanation ?? "",
     synonyms: config?.includeSynonyms === false ? [] : (sourceUsage.synonyms ?? []),
     examples: config?.includeExamples === false ? [] : (sourceUsage.examples ?? []),
   };

@@ -17,6 +17,8 @@ export interface Me {
   friendRequests: number;
   /** Words friends sent that this learner has not seen. */
   newWords: number;
+  /** Friends' reactions to this learner's words, not seen yet. */
+  newReactions: number;
   /** Shared dictionaries that wait for this learner's yes. */
   dictionaryInvites: number;
   /** Rewards the learner has not been told about. */
@@ -57,6 +59,8 @@ export interface FriendCard {
 export interface FriendInList extends Friend {
   /** Their words the learner has not seen. */
   newWords: number;
+  /** Their reactions to the learner's words, not seen yet. */
+  newReactions: number;
 }
 
 /** A word sent between friends, already in the reader's own languages. */
@@ -410,6 +414,8 @@ export interface TranslateResult {
   translations: TranslateTarget[];
   /** The word's meanings to pick from, the card's own first; absent on older history and for one-meaning words. */
   senses?: TranslateSenses | null;
+  /** Folded parts to fetch when opened: a language, or "source"; absent on older history, which came whole. */
+  deferredDetails?: string[];
   savedEntryId: number | null;
   /** Signed card for the Save button; null for a sentence, absent on stored history. */
   saveToken?: string | null;
@@ -421,6 +427,14 @@ export interface TranslateResult {
   features?: CardFeatures;
   /** What can be spoken before saving; null for a sentence, absent on stored history. */
   audio?: CardAudio | null;
+}
+
+/** One folded part of a card, and the signed card with it on. */
+export interface CardDetailsPart {
+  part: string;
+  sourceUsage: TranslateResult["sourceUsage"];
+  translation: TranslateTarget | null;
+  saveToken: string;
 }
 
 export interface CardFeatures {
@@ -484,6 +498,7 @@ export type LearnPageName =
   | "feed"
   | "explain"
   | "run"
+  | "lock"
   | "slope"
   | "kids";
 export type PageName =
@@ -604,6 +619,8 @@ export interface TranslateAnswer {
   addLanguage?: string;
   once?: boolean;
   sense?: string;
+  /** Leave the folded parts out; each is fetched when its row is opened. */
+  lazyDetails?: boolean;
 }
 
 /** The words worth learning on a photo; `text` is exactly as printed there. */
@@ -611,6 +628,19 @@ export interface PhotoWordsResult {
   sourceLang: string;
   words: { text: string; translation: string }[];
   canSave: boolean;
+}
+
+/** A photo's text in the learner's native language; `box` in fractions of the photo, null when its place is unknown. */
+export interface PhotoTranslation {
+  sourceLang: string;
+  /** Other languages a short sign could be in. */
+  otherLangs: string[];
+  blocks: PhotoBlock[];
+}
+export interface PhotoBlock {
+  text: string;
+  translation: string;
+  box: { x: number; y: number; width: number; height: number } | null;
 }
 
 /** The word above the translate box; `entryId` once it is in the learner's dictionary. */

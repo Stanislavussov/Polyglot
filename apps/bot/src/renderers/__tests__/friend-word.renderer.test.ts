@@ -17,7 +17,7 @@ describe("renderFriendWords", () => {
     );
     expect(many).toContain("<b>5</b>\n…");
     expect(many).not.toContain("<b>6</b>");
-    expect(renderFriendWords("Ann", [word("ž".repeat(500))], "en")).toContain(`<b>${"ž".repeat(120)}…</b>`);
+    expect(renderFriendWords("Ann", [word("ž".repeat(500))], "en")).toContain(`<b>${"ž".repeat(40)}…</b>`);
   });
 
   it("escapes what people typed", () => {

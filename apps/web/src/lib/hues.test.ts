@@ -17,6 +17,7 @@ describe("section colours", () => {
       "articles",
       "snake",
       "explain",
+      "lock",
     ] as const) {
       expect(sectionHue(page)).toBe(sectionHue("learn"));
     }

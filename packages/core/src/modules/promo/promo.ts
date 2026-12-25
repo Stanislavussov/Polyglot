@@ -16,6 +16,7 @@ export const GRANTABLE_FEATURES = [
   FEATURE_KEYS.clarification,
   FEATURE_KEYS.pronunciation,
   FEATURE_KEYS.voiceInput,
+  FEATURE_KEYS.photoTranslate,
   FEATURE_KEYS.mentor,
 ] as const satisfies readonly FeatureKey[];
 

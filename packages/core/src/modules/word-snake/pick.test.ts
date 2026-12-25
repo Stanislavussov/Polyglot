@@ -176,6 +176,14 @@ describe("pickSnakeItems", () => {
     // Its schedule asked for the word again, whatever was played before.
     expect(answers({ due: [bottle], ahead: [friend], played })).toEqual(["bottle", "friend", "train", "house"]);
     expect(answers({ due: [bottle], ahead: [friend], played, seen: [bottle.entryId] })?.at(-1)).toBe("bottle");
+    // Unless the game lets the words played last rest: only "bottle" is among the last two.
+    expect(answers({ due: [quiet, bottle], ahead: [friend], played, resting: 2 })).toEqual([
+      "quiet",
+      "friend",
+      "train",
+      "house",
+      "bottle",
+    ]);
   });
 
   it("plays the language the learner chose, and ignores one they do not study", () => {

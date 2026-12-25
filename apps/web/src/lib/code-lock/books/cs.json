@@ -1,0 +1,246 @@
+{
+  "home": {
+    "intro": "Někdo doma schoval jednu věc. Kdo to byl, co schoval a kam?",
+    "dials": [
+      {
+        "name": "Kdo?",
+        "words": [
+          "babička",
+          "dědeček",
+          "dcera",
+          "syn"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Co?",
+        "words": [
+          "jablko",
+          "dort",
+          "dopis",
+          "kniha"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Kde?",
+        "words": [
+          "v kuchyni",
+          "v ložnici",
+          "na zahradě",
+          "v garáži"
+        ],
+        "not": "Ta věc není {x}."
+      }
+    ],
+    "clues": [
+      "Byla to žena nebo dívka.",
+      "Byl to muž nebo chlapec.",
+      "Bylo to dítě.",
+      "Nebylo to dítě.",
+      "Dá se to sníst.",
+      "Dá se to přečíst.",
+      "Přišlo to poštou.",
+      "Vyrostlo to na stromě.",
+      "Vaří se tam.",
+      "Je tam postel.",
+      "Skrýš není v domě.",
+      "Rostou tam květiny.",
+      "Je to buď dort, nebo kniha.",
+      "Skrýš není ani v kuchyni, ani na zahradě.",
+      "Dcera byla celý den ve škole, takže to nebyla ona.",
+      "Je tam cítit benzin.",
+      "Dědeček byl jen na zahradě.",
+      "Do ložnice nikdo nenosí jídlo.",
+      "Pokud to byl syn, byl v garáži.",
+      "Dcera by nikdy neschovala knihu.",
+      "Ten, kdo byl v kuchyni, vzal dort.",
+      "Babička nemohla být na zahradě, protože ji bolí noha.",
+      "Dopis je pořád v domě, i když ho nikdo nemůže najít.",
+      "Pokud se ta věc dá přečíst, nevzalo ji dítě."
+    ]
+  },
+  "station": {
+    "intro": "Někdo se vydává na cestu. Kdo to je, kam jede a čím?",
+    "dials": [
+      {
+        "name": "Kdo?",
+        "words": [
+          "učitel",
+          "lékař",
+          "hudebník",
+          "kuchař"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Kam?",
+        "words": [
+          "k moři",
+          "na hory",
+          "do hlavního města",
+          "na vesnici"
+        ],
+        "not": "Cesta nevede {x}."
+      },
+      {
+        "name": "Čím?",
+        "words": [
+          "vlakem",
+          "autobusem",
+          "letadlem",
+          "autem"
+        ],
+        "not": "Tento člověk necestuje {x}."
+      }
+    ],
+    "clues": [
+      "Tento člověk pracuje ve škole.",
+      "Tento člověk pomáhá nemocným.",
+      "Tento člověk nepracuje v nemocnici.",
+      "Tento člověk má kytaru.",
+      "Tento člověk se tam chce koupat.",
+      "Je to velmi velké město.",
+      "Je tam jen pár domů.",
+      "Je to vysoko a leží tam sníh.",
+      "Tento člověk letí.",
+      "Tento člověk neletí.",
+      "Tento člověk čeká na nástupišti.",
+      "Jede se po silnici.",
+      "Cesta vede buď k moři, nebo na hory.",
+      "Není to ani učitel, ani lékař.",
+      "Tento člověk nemá auto a nikdy ho neřídil.",
+      "Letadla létají jen do hlavního města.",
+      "Na vesnici nejezdí vlaky.",
+      "Kuchař se bojí létat.",
+      "Pokud je to hudebník, má koncert v hlavním městě.",
+      "Kdo chce na hory, musí jet autobusem.",
+      "Lékař by rád jel k moři, ale nemá na to čas.",
+      "Učitel jezdí vždycky vlakem, i když to trvá déle.",
+      "K moři se dá dostat jen vlakem nebo autem.",
+      "Do hlavního města nikdo nejezdí autem, protože tam není kde zaparkovat."
+    ]
+  },
+  "doctor": {
+    "intro": "Pacient přišel k lékaři. Co ho bolí, odkdy a co mu pomůže?",
+    "dials": [
+      {
+        "name": "Co bolí?",
+        "words": [
+          "zub",
+          "záda",
+          "krk",
+          "noha"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Odkdy?",
+        "words": [
+          "dnes ráno",
+          "včera",
+          "před týdnem",
+          "před měsícem"
+        ],
+        "not": "Bolest nezačala {x}."
+      },
+      {
+        "name": "Co pomůže?",
+        "words": [
+          "čaj",
+          "prášky",
+          "spánek",
+          "cvičení"
+        ],
+        "not": "Nepomůže {x}."
+      }
+    ],
+    "clues": [
+      "Pacientovi se těžko chodí.",
+      "Pacient skoro nemůže mluvit.",
+      "Pacient potřebuje zubaře.",
+      "Krk nebolí.",
+      "Včera bylo všechno v pořádku.",
+      "Bolest začala už dávno.",
+      "Bolest začala nedávno.",
+      "Bolest začala před sedmi dny.",
+      "Pacient by měl pít něco teplého.",
+      "Pacient by si měl jít lehnout do postele.",
+      "Pacient musí jít do lékárny.",
+      "Pacient nepotřebuje žádné léky.",
+      "Je to buď zub, nebo záda.",
+      "Nepomůže ani čaj, ani prášky.",
+      "Bolest trvá déle než týden.",
+      "Bolest trvá méně než měsíc.",
+      "Čaj pomáhá jen na bolest v krku.",
+      "S nemocnou nohou se nesmí cvičit.",
+      "Pokud bolí záda, pomůže jen cvičení.",
+      "Pokud bolí zub, bolest začala včera.",
+      "Koho to bolí už měsíc, ten potřebuje prášky.",
+      "Krk nikdy nebolí celý týden.",
+      "Spánek pomůže, jen pokud bolest začala dnes ráno.",
+      "I kdyby noha hodně bolela, pacient si prášky nevezme."
+    ]
+  },
+  "work": {
+    "intro": "Tento týden je důležitá schůzka. S kým, kdy a kde?",
+    "dials": [
+      {
+        "name": "S kým?",
+        "words": [
+          "se šéfem",
+          "s klientem",
+          "s kolegou",
+          "s novým zaměstnancem"
+        ],
+        "not": "Schůzka není {x}."
+      },
+      {
+        "name": "Kdy?",
+        "words": [
+          "v pondělí",
+          "ve středu",
+          "v pátek",
+          "v neděli"
+        ],
+        "not": "Schůzka není {x}."
+      },
+      {
+        "name": "Kde?",
+        "words": [
+          "v kanceláři",
+          "v kavárně",
+          "v parku",
+          "online"
+        ],
+        "not": "Schůzka není {x}."
+      }
+    ],
+    "clues": [
+      "Tento člověk vede firmu.",
+      "Tento člověk nepracuje v naší firmě.",
+      "Tento člověk pracuje v naší firmě.",
+      "Tento člověk je tu první týden.",
+      "Schůzka je o víkendu.",
+      "Schůzka je v pracovní den.",
+      "Den předtím je neděle.",
+      "Další den je sobota.",
+      "Všichni sedí u počítače.",
+      "Kávu nosí číšník.",
+      "Schůzka je venku.",
+      "Schůzka není na internetu.",
+      "Schůzka je buď v pondělí, nebo ve středu.",
+      "Není to ani šéf, ani klient.",
+      "Ve středu je na schůzku ještě brzy.",
+      "V neděli je kancelář zavřená.",
+      "Šéf nikdy nechodí do kavárny.",
+      "Ve středu všichni pracují z domova.",
+      "Pokud přijde klient, sejdeme se v kanceláři.",
+      "Nový zaměstnanec nebude mít čas dřív než v pátek.",
+      "V parku se můžeme sejít jen v pátek, protože v ostatní dny bude pršet.",
+      "Šéf nepracuje v pátek, a už vůbec ne v neděli.",
+      "Kolega se sejde kdekoli, jen ne online.",
+      "Kdo chce do kavárny, měl by vědět, že v neděli a v pondělí je zavřená."
+    ]
+  }
+}

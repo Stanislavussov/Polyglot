@@ -127,6 +127,68 @@ word|adv|almost|почти|майже|skoro|prawie|fast|presque|casi|quasi|quase
 word|adv|unfortunately|к сожалению|на жаль|bohužel|niestety|leider|malheureusement|por desgracia|purtroppo|infelizmente|өкінішке қарай
 word|adv|immediately|немедленно|негайно|okamžitě|natychmiast|sofort|immédiatement|inmediatamente|immediatamente|imediatamente|дереу
 word|adv|gradually|постепенно|поступово|postupně|stopniowo|allmählich|progressivement|gradualmente|gradualmente|gradualmente|біртіндеп
+word|noun|compass|компас|компас|kompas|kompas|der Kompass|boussole|brújula|bussola|bússola|тұсбағдар
+word|noun|volcano|вулкан|вулкан|sopka|wulkan|der Vulkan|volcan|volcán|vulcano|vulcão|жанартау
+word|noun|rainbow|радуга|веселка|duha|tęcza|der Regenbogen|arc-en-ciel|arcoíris|arcobaleno|arco-íris|кемпірқосақ
+word|noun|lightning|молния|блискавка|blesk|błyskawica|der Blitz|éclair|relámpago|fulmine|relâmpago|найзағай
+word|noun|fog|туман|туман|mlha|mgła|der Nebel|brouillard|niebla|nebbia|nevoeiro|тұман
+word|noun|shark|акула|акула|žralok|rekin|der Hai|requin|tiburón|squalo|tubarão|акула
+word|noun|whale|кит|кит|velryba|wieloryb|der Wal|baleine|ballena|balena|baleia|кит
+word|noun|eagle|орёл|орел|orel|orzeł|der Adler|aigle|águila|aquila|águia|бүркіт
+word|noun|owl|сова|сова|sova|sowa|die Eule|chouette|búho|gufo|coruja|жапалақ
+word|noun|crab|краб|краб|krab|krab|die Krabbe|crabe|cangrejo|granchio|caranguejo|теңіз шаяны
+word|noun|turtle|черепаха|черепаха|želva|żółw|die Schildkröte|tortue|tortuga|tartaruga|tartaruga|тасбақа
+word|noun|camel|верблюд|верблюд|velbloud|wielbłąd|das Kamel|chameau|camello|cammello|camelo|түйе
+word|noun|snail|улитка|равлик|hlemýžď|ślimak|die Schnecke|escargot|caracol|lumaca|caracol|ұлу
+word|noun|mosquito|комар|комар|komár|komar|die Mücke|moustique|mosquito|zanzara|mosquito|маса
+word|noun|ladder|стремянка|драбина|žebřík|drabina|die Leiter|échelle|escalera de mano|scala a pioli|escada de mão|саты
+word|noun|saw|пила|пилка|pila|piła|die Säge|scie|sierra|sega|serra|ара пышақ
+word|noun|screwdriver|отвёртка|викрутка|šroubovák|śrubokręt|der Schraubenzieher|tournevis|destornillador|cacciavite|chave de fenda|бұрағыш
+word|noun|shovel|лопата|лопата|lopata|łopata|die Schaufel|pelle|pala|pala|pá|күрек
+word|noun|magnet|магнит|магніт|magnet|magnes|der Magnet|aimant|imán|calamita|ímã|магнит
+word|noun|torch|фонарик|ліхтарик|baterka|latarka|die Taschenlampe|lampe de poche|linterna|torcia elettrica|lanterna|қол шам
+word|noun|telescope|телескоп|телескоп|dalekohled|teleskop|das Teleskop|télescope|telescopio|telescopio|telescópio|телескоп
+word|noun|microscope|микроскоп|мікроскоп|mikroskop|mikroskop|das Mikroskop|microscope|microscopio|microscopio|microscópio|микроскоп
+word|noun|thermometer|градусник|термометр|teploměr|termometr|das Thermometer|thermomètre|termómetro|termometro|termômetro|термометр
+word|noun|wheelchair|инвалидная коляска|інвалідний візок|invalidní vozík|wózek inwalidzki|der Rollstuhl|fauteuil roulant|silla de ruedas|sedia a rotelle|cadeira de rodas|мүгедектер арбасы
+word|noun|bandage|бинт|бинт|obvaz|bandaż|der Verband|bandage|venda|benda|atadura|дәке
+word|noun|ambulance|скорая помощь|швидка допомога|sanitka|karetka|der Krankenwagen|ambulance|ambulancia|ambulanza|ambulância|жедел жәрдем
+word|noun|lawyer|адвокат|адвокат|advokát|adwokat|der Anwalt|avocat|abogado|avvocato|advogado|адвокат
+word|noun|judge|судья|суддя|soudce|sędzia|der Richter|juge|juez|giudice|juiz|төреші
+word|noun|scientist|учёный|науковець|vědec|naukowiec|der Wissenschaftler|scientifique|científico|scienziato|cientista|ғалым
+word|noun|journalist|журналист|журналіст|novinář|dziennikarz|der Journalist|journaliste|periodista|giornalista|jornalista|журналист
+word|noun|plumber|сантехник|сантехнік|instalatér|hydraulik|der Klempner|plombier|fontanero|idraulico|encanador|сантехник
+word|noun|spy|шпион|шпигун|špion|szpieg|der Spion|espion|espía|spia|espião|тыңшы
+word|noun|thief|вор|злодій|zloděj|złodziej|der Dieb|voleur|ladrón|ladro|ladrão|ұры
+word|noun|prison|тюрьма|в'язниця|vězení|więzienie|das Gefängnis|prison|cárcel|prigione|prisão|түрме
+word|noun|twin|близнец|близнюк|dvojče|bliźniak|der Zwilling|jumeau|gemelo|gemello|gêmeo|егіз
+word|noun|orphan|сирота|сирота|sirotek|sierota|das Waisenkind|orphelin|huérfano|orfano|órfão|жетім
+word|noun|widow|вдова|вдова|vdova|wdowa|die Witwe|veuve|viuda|vedova|viúva|жесір
+word|noun|stranger|незнакомец|незнайомець|cizinec|nieznajomy|der Fremde|inconnu|desconocido|sconosciuto|desconhecido|бейтаныс адам
+word|noun|stage|сцена|сцена|jeviště|scena|die Bühne|scène|escenario|palcoscenico|palco|сахна
+word|noun|fairy tale|сказка|казка|pohádka|bajka|das Märchen|conte de fées|cuento de hadas|fiaba|conto de fadas|ертегі
+word|noun|recipe|рецепт|рецепт|recept|przepis|das Rezept|recette|receta|ricetta|receita|рецепт
+word|noun|diary|дневник|щоденник|deník|pamiętnik|das Tagebuch|journal intime|diario|diario|diário|күнделік
+word|noun|cemetery|кладбище|кладовище|hřbitov|cmentarz|der Friedhof|cimetière|cementerio|cimitero|cemitério|зират
+word|noun|harbour|порт|порт|přístav|port|der Hafen|port|puerto|porto|porto|порт
+word|noun|fireplace|камин|камін|krb|kominek|der Kamin|cheminée|chimenea|camino|lareira|камин
+word|noun|curtain|занавеска|фіранка|záclona|zasłona|der Vorhang|rideau|cortina|tenda da finestra|cortina|перде
+word|noun|carpet|ковёр|килим|koberec|dywan|der Teppich|tapis|alfombra|tappeto|tapete|кілем
+word|noun|basement|подвал|підвал|sklep|piwnica|der Keller|cave|sótano|cantina|porão|жертөле
+word|noun|attic|чердак|горище|půda|strych|der Dachboden|grenier|desván|soffitta|sótão|шатыр асты
+word|noun|robot|робот|робот|robot|robot|der Roboter|robot|robot|robot|robô|робот
+word|noun|astronaut|космонавт|космонавт|kosmonaut|astronauta|der Astronaut|astronaute|astronauta|astronauta|astronauta|ғарышкер
+word|noun|pyramid|пирамида|піраміда|pyramida|piramida|die Pyramide|pyramide|pirámide|piramide|pirâmide|пирамида
+word|noun|treasure|сокровище|скарб|poklad|skarb|der Schatz|trésor|tesoro|tesoro|tesouro|қазына
+word|noun|pirate|пират|пірат|pirát|pirat|der Pirat|pirate|pirata|pirata|pirata|қарақшы
+word|verb|borrow|брать взаймы|позичати|půjčit si|pożyczać|ausleihen|emprunter|pedir prestado|prendere in prestito|pedir emprestado|қарызға алу
+word|verb|swallow|глотать|ковтати|polykat|połykać|schlucken|avaler|tragar|ingoiare|engolir|жұту
+word|verb|lick|лизать|лизати|lízat|lizać|lecken|lécher|lamer|leccare|lamber|жалау
+word|verb|bark|лаять|гавкати|štěkat|szczekać|bellen|aboyer|ladrar|abbaiare|latir|үру
+word|verb|dive|нырять|пірнати|potápět se|nurkować|tauchen|plonger|bucear|tuffarsi|mergulhar|сүңгу
+word|verb|climb|карабкаться|дертися|šplhat|wspinać się|klettern|grimper|trepar|arrampicarsi|escalar|өрмелеу
+word|adj|blind|слепой|сліпий|slepý|niewidomy|blind|aveugle|ciego|cieco|cego|соқыр
+word|adj|bald|лысый|лисий|plešatý|łysy|kahlköpfig|chauve|calvo|calvo|careca|тақырбас
 phrase|verb|give up|сдаться|здатися|vzdát se|poddać się|aufgeben|abandonner|rendirse|arrendersi|desistir|берілу
 phrase|verb|make a decision|принять решение|прийняти рішення|učinit rozhodnutí|podjąć decyzję|eine Entscheidung treffen|prendre une décision|tomar una decisión|prendere una decisione|tomar uma decisão|шешім қабылдау
 phrase|verb|look after|заботиться|піклуватися|starat se|opiekować się|sich kümmern|prendre soin|cuidar|prendersi cura|cuidar|қамқорлық жасау

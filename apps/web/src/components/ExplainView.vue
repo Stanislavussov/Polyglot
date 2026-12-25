@@ -43,9 +43,9 @@
         <p v-if="translated || judged" ref="meaning" tabindex="-1" class="break-words text-base text-ink-muted outline-none">{{ item.clue }}</p>
       </div>
 
-      <!-- A talk: the learner's text with its mistakes underlined, then the monster's check of it. One of each per word. -->
+      <!-- A talk: the learner's text, then the monster's answer with words that help. One of each per word. -->
       <div ref="reply" class="scroll-mt-20 space-y-3 md:scroll-mt-6">
-        <TalkTranscript v-if="told" :lang="game.languageCode" :lines="[toldLine]" show-mistakes />
+        <TalkTranscript v-if="told" :lang="game.languageCode" :lines="[toldLine]" :show-mistakes="false" />
         <div class="flex items-start gap-3">
           <MonsterFigure class="size-14 shrink-0" :face="face" />
           <div role="status" class="min-w-0 flex-1 space-y-3 rounded-2xl rounded-tl-md bg-surface-muted px-4 py-3">
@@ -54,15 +54,24 @@
               <p v-if="!busy && !answer" class="flex flex-wrap items-center gap-x-2 text-base">{{ t("web.explain.answerIn") }} <LangBadge class="!text-base" :code="game.languageCode" /></p>
             </div>
             <template v-if="checked">
-              <p v-if="checked.mistakes.length === 0" class="flex items-center gap-2 text-base"><Check class="size-4 shrink-0" aria-hidden="true" />{{ t("web.explain.correct") }}</p>
               <dl class="space-y-3">
-                <div v-if="checked.mistakes.length > 0">
+                <div v-if="checked.swaps.length > 0">
                   <dt class="text-sm text-ink-muted">{{ t("web.explain.better") }}</dt>
                   <dd>
                     <ul class="mt-1 space-y-2 text-base">
-                      <li v-for="(mistake, i) in checked.mistakes" :key="i" class="break-words">
-                        <span :lang="game.languageCode"><s>{{ mistake.fragment }}</s> → <b>{{ mistake.correction }}</b></span><br /><span class="text-sm">{{ mistake.explanation }}</span>
-                      </li>
+                      <SuggestedWord v-for="(swap, i) in checked.swaps" :key="i" v-bind="suggested(swap.better)" @save="saveSuggested(swap.better)">
+                        <span :lang="game.languageCode">{{ swap.said }} → <b>{{ swap.better }}</b></span><br /><span class="text-sm">{{ swap.why }}</span>
+                      </SuggestedWord>
+                    </ul>
+                  </dd>
+                </div>
+                <div v-if="checked.helpers.length > 0">
+                  <dt class="text-sm text-ink-muted">{{ t("web.explain.helpers") }}</dt>
+                  <dd>
+                    <ul class="mt-1 space-y-2 text-base">
+                      <SuggestedWord v-for="helper in checked.helpers" :key="helper.text" v-bind="suggested(helper.text)" @save="saveSuggested(helper.text)">
+                        <b :lang="game.languageCode">{{ helper.text }}</b><br /><span class="text-sm">{{ helper.meaning }}</span>
+                      </SuggestedWord>
                     </ul>
                   </dd>
                 </div>
@@ -112,14 +121,17 @@
 
 <script setup lang="ts">
 import { MAX_EXPLANATION_LENGTH } from "@polyglot/core/word-explain";
-import { Check, Eye, SkipForward } from "lucide-vue-next";
+import { Eye, SkipForward } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useTemplateRef } from "vue";
 import { t } from "../lib/i18n";
 import type { MonsterFace } from "../lib/monster-art";
 import { languageName, settings } from "../lib/settings-store";
 import type { HistoryWord } from "../lib/snake-store";
 import type { TalkLine } from "../lib/talk-transcript";
+import { learnApi } from "../lib/learn-api";
+import { practiceStep } from "../lib/practice-log";
 import { useExplainGame } from "../lib/use-explain-game";
+import { useSaves } from "../lib/use-saves";
 import BackLink from "./BackLink.vue";
 import ComposerCard from "./ComposerCard.vue";
 import GameLanguage from "./GameLanguage.vue";
@@ -130,6 +142,7 @@ import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SpeakButton from "./SpeakButton.vue";
 import StepProgress from "./StepProgress.vue";
+import SuggestedWord from "./SuggestedWord.vue";
 import TalkTranscript from "./TalkTranscript.vue";
 import SaveToggle from "./word/SaveToggle.vue";
 
@@ -163,6 +176,22 @@ const {
   told,
 } = useExplainGame();
 
+const suggestions = useSaves();
+const suggestedKey = (word: string) => `${game.value?.languageCode}:${word.toLowerCase()}`;
+function suggested(word: string) {
+  const key = suggestedKey(word);
+  const { failed: failedKey, limit: used, saved, saving } = suggestions;
+  return { word, saved: saved.value.has(key), saving: saving.value.has(key), failed: failedKey.value === key, limit: used.value };
+}
+function saveSuggested(word: string): void {
+  const code = game.value?.languageCode;
+  if (!code) return;
+  void suggestions.save(suggestedKey(word), async () => {
+    await learnApi.saveSuggestedWord(word, code);
+    practiceStep("explain", "saved");
+  });
+}
+
 const translated = ref(false);
 const audioNotice = ref<string | null>(null);
 const wordFailed = ref<string | null>(null);
@@ -175,15 +204,10 @@ const nextButton = useTemplateRef<HTMLElement>("nextButton");
 const emptyLanguage = computed(() => language.value ?? settings.value?.learningLangs[0]);
 const guessedCount = computed(() => played.value.filter((word) => word.result === "solved" || word.result === "helped").length);
 
-/** The answer with the language check in it: a text that names the word or is in another language has none. */
+/** The answer with the words that help in it: a text that names the word or is in another language has none. */
 const checked = computed(() => (answer.value && "definition" in answer.value ? answer.value : null));
 
-const toldLine = computed<TalkLine>(() => ({
-  turnId: 0,
-  role: "user",
-  text: told.value,
-  mistakes: (checked.value?.mistakes ?? []).map((mistake, id) => ({ ...mistake, id, category: "", example: "" })),
-}));
+const toldLine = computed<TalkLine>(() => ({ turnId: 0, role: "user", text: told.value, mistakes: [] }));
 
 const face = computed<MonsterFace>(() => (busy.value ? "think" : answer.value?.status === "guessed" ? "happy" : "smile"));
 

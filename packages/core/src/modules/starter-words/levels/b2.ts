@@ -89,6 +89,66 @@ word|adv|simultaneously|одновременно|одночасно|současně|j
 word|adv|mainly|в основном|переважно|především|głównie|hauptsächlich|principalement|principalmente|principalmente|principalmente|негізінен
 word|adv|otherwise|иначе|інакше|jinak|inaczej|sonst|sinon|de lo contrario|altrimenti|caso contrário|әйтпесе
 word|adv|moreover|кроме того|крім того|navíc|ponadto|außerdem|de plus|además|inoltre|além disso|сонымен қатар
+word|noun|hostage|заложник|заручник|rukojmí|zakładnik|die Geisel|otage|rehén|ostaggio|refém|кепілге алынған адам
+word|noun|refugee|беженец|біженець|uprchlík|uchodźca|der Flüchtling|réfugié|refugiado|rifugiato|refugiado|босқын
+word|noun|beggar|нищий|жебрак|žebrák|żebrak|der Bettler|mendiant|mendigo|mendicante|mendigo|қайыршы
+word|noun|tenant|квартирант|квартирант|nájemník|lokator|der Mieter|locataire|inquilino|inquilino|inquilino|пәтер жалдаушы
+word|noun|heir|наследник|спадкоємець|dědic|spadkobierca|der Erbe|héritier|heredero|erede|herdeiro|мұрагер
+word|noun|ally|союзник|союзник|spojenec|sojusznik|der Verbündete|allié|aliado|alleato|aliado|одақтас
+word|noun|rival|соперник|суперник|soupeř|rywal|der Rivale|rival|rival|rivale|rival|қарсылас
+word|noun|volunteer|доброволец|доброволець|dobrovolník|wolontariusz|der Freiwillige|bénévole|voluntario|volontario|voluntário|ерікті
+word|noun|surgeon|хирург|хірург|chirurg|chirurg|der Chirurg|chirurgien|cirujano|chirurgo|cirurgião|хирург
+word|noun|bodyguard|телохранитель|охоронець|osobní strážce|ochroniarz|der Leibwächter|garde du corps|guardaespaldas|guardia del corpo|guarda-costas|оққағар
+word|noun|auction|аукцион|аукціон|aukce|aukcja|die Auktion|vente aux enchères|subasta|asta|leilão|аукцион
+word|noun|bribe|взятка|хабар|úplatek|łapówka|das Bestechungsgeld|pot-de-vin|soborno|tangente|suborno|пара
+word|noun|alibi|алиби|алібі|alibi|alibi|das Alibi|alibi|coartada|alibi|álibi|алиби
+word|noun|parachute|парашют|парашут|padák|spadochron|der Fallschirm|parachute|paracaídas|paracadute|paraquedas|парашют
+word|noun|anchor|якорь|якір|kotva|kotwica|der Anker|ancre|ancla|ancora|âncora|зәкір
+word|noun|sail|парус|вітрило|plachta|żagiel|das Segel|voile|vela de barco|vela|vela de navio|желкен
+word|noun|oar|весло|весло|veslo|wiosło|das Ruder|rame|remo|remo|remo|ескек
+word|noun|submarine|подводная лодка|підводний човен|ponorka|okręt podwodny|das U-Boot|sous-marin|submarino|sottomarino|submarino|сүңгуір қайық
+word|noun|lighthouse|маяк|маяк|maják|latarnia morska|der Leuchtturm|phare|faro|faro|farol|шамшырақ
+word|noun|dam|плотина|гребля|přehrada|tama|der Staudamm|barrage|presa|diga|barragem|бөгет
+word|noun|windmill|ветряная мельница|вітряк|větrný mlýn|wiatrak|die Windmühle|moulin à vent|molino de viento|mulino a vento|moinho de vento|жел диірмен
+word|noun|trap|ловушка|пастка|past|pułapka|die Falle|piège|trampa|trappola|armadilha|қақпан
+word|noun|cage|клетка|клітка|klec|klatka|der Käfig|cage|jaula|gabbia|gaiola|тор
+word|noun|leash|поводок|повідець|vodítko|smycz|die Leine|laisse|correa|guinzaglio|guia|қарғыбау
+word|noun|saddle|седло|сідло|sedlo|siodło|der Sattel|selle|silla de montar|sella|sela|ер-тоқым
+word|noun|beak|клюв|дзьоб|zobák|dziób|der Schnabel|bec|pico|becco|bico|тұмсық
+word|noun|claw|коготь|кіготь|dráp|pazur|die Kralle|griffe|garra|artiglio|garra|тырнақ
+word|noun|fur|мех|хутро|kožešina|futro|das Fell|fourrure|pelaje|pelliccia|pelo|аң терісі
+word|noun|tail|хвост|хвіст|ocas|ogon|der Schwanz|queue|cola|coda|rabo|құйрық
+word|noun|shell|ракушка|мушля|mušle|muszla|die Muschel|coquillage|concha|conchiglia|concha do mar|бақалшақ
+word|noun|nest|гнездо|гніздо|hnízdo|gniazdo|das Nest|nid|nido|nido|ninho|ұя
+word|noun|shipwreck|кораблекрушение|корабельна аварія|ztroskotání|katastrofa statku|der Schiffbruch|naufrage|naufragio|naufragio|naufrágio|кеме апаты
+word|noun|avalanche|лавина|лавина|lavina|lawina|die Lawine|avalanche|avalancha|valanga|avalanche|көшкін
+word|noun|eclipse|затмение|затемнення|zatmění|zaćmienie|die Finsternis|éclipse|eclipse|eclissi|eclipse|тұтылу
+word|noun|epidemic|эпидемия|епідемія|epidemie|epidemia|die Epidemie|épidémie|epidemia|epidemia|epidemia|індет
+word|noun|bruise|синяк|синець|modřina|siniak|der blaue Fleck|hématome|moretón|livido|hematoma|көгерген жер
+word|noun|blister|волдырь|пухир|puchýř|pęcherz|die Blase|ampoule|ampolla|vescica|bolha|күлдіреуік
+word|noun|stain|пятно|пляма|skvrna|plama|der Fleck|tache|mancha|macchia|mancha|дақ
+word|noun|wrinkle|морщина|зморшка|vráska|zmarszczka|die Falte|ride|arruga|ruga|ruga|әжім
+word|noun|freckle|веснушка|веснянка|piha|pieg|die Sommersprosse|tache de rousseur|peca|lentiggine|sarda|секпіл
+word|noun|nightmare|кошмар|кошмар|noční můra|koszmar|der Albtraum|cauchemar|pesadilla|incubo|pesadelo|қорқынышты түс
+word|noun|echo|эхо|луна|ozvěna|echo|das Echo|écho|eco|eco|eco|жаңғырық
+word|noun|crossroads|перекрёсток|перехрестя|křižovatka|skrzyżowanie|die Kreuzung|carrefour|cruce|incrocio|cruzamento|жол айрығы
+word|noun|strike|забастовка|страйк|stávka|strajk|der Streik|grève|huelga|sciopero|greve|ереуіл
+word|noun|mortgage|ипотека|іпотека|hypotéka|hipoteka|die Hypothek|prêt immobilier|hipoteca|mutuo|hipoteca|ипотека
+word|noun|receipt|чек|чек|účtenka|paragon|der Kassenbon|ticket de caisse|recibo|scontrino|recibo|түбіртек
+word|noun|puppet|марионетка|маріонетка|loutka|marionetka|die Marionette|marionnette|marioneta|marionetta|marionete|марионетка
+word|noun|crown|корона|корона|koruna|korona|die Krone|couronne|corona|corona|coroa|тәж
+word|noun|throne|трон|трон|trůn|tron|der Thron|trône|trono|trono|trono|тақ
+word|noun|sword|меч|меч|meč|miecz|das Schwert|épée|espada|spada|espada|қылыш
+word|noun|shield|щит|щит|štít|tarcza|der Schild|bouclier|escudo|scudo|escudo|қалқан
+word|noun|ghost|привидение|привид|duch|duch|das Gespenst|fantôme|fantasma|fantasma|fantasma|елес
+word|noun|skeleton|скелет|скелет|kostra|szkielet|das Skelett|squelette|esqueleto|scheletro|esqueleto|қаңқа
+word|noun|tattoo|татуировка|татуювання|tetování|tatuaż|die Tätowierung|tatouage|tatuaje|tatuaggio|tatuagem|татуировка
+word|noun|fingerprint|отпечаток пальца|відбиток пальця|otisk prstu|odcisk palca|der Fingerabdruck|empreinte digitale|huella dactilar|impronta digitale|impressão digital|саусақ ізі
+word|noun|crossword|кроссворд|кросворд|křížovka|krzyżówka|das Kreuzworträtsel|mots croisés|crucigrama|cruciverba|palavras cruzadas|сөзжұмбақ
+word|noun|souvenir|сувенир|сувенір|suvenýr|pamiątka|das Souvenir|souvenir|recuerdo|souvenir|lembrança|кәдесый
+word|verb|snore|храпеть|хропіти|chrápat|chrapać|schnarchen|ronfler|roncar|russare|roncar|қорылдау
+word|verb|eavesdrop|подслушивать|підслуховувати|odposlouchávat|podsłuchiwać|lauschen|écouter aux portes|escuchar a escondidas|origliare|escutar às escondidas|жасырын тыңдау
+word|verb|juggle|жонглировать|жонглювати|žonglovat|żonglować|jonglieren|jongler|hacer malabares|fare il giocoliere|fazer malabarismo|жонглёрлік ету
 phrase|verb|put up with|терпеть|терпіти|snášet|znosić|ertragen|supporter|soportar|sopportare|suportar|төзу
 phrase|verb|look forward to|ждать с нетерпением|чекати з нетерпінням|těšit se|nie móc się doczekać|sich freuen auf|attendre avec impatience|esperar con ilusión|non vedere l'ora|não ver a hora|асыға күту
 phrase|verb|come up with|придумать|вигадати|vymyslet|wymyślić|sich ausdenken|inventer|idear|inventare|inventar|ойлап табу

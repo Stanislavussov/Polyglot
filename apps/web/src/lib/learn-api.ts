@@ -184,6 +184,8 @@ export const learnApi = {
     request<{ game: ExplainGame | null; audio: AudioAccess }>("POST", "/games/explain", body),
   explainWord: (body: { word: ExplainWordRef; language: string; description: string; helped: boolean }) =>
     request<ExplainAnswer>("POST", "/games/explain/descriptions", body),
+  saveSuggestedWord: (text: string, language: string) =>
+    request<{ entryId: number }>("POST", "/games/explain/words", { text, language }),
   videos: (page: number) =>
     request<{
       videos: Video[];

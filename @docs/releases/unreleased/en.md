@@ -280,4 +280,9 @@
 - “Run by the phrase” no longer repeats itself: phrases you have already met come back only after all the others.
 - In “Run by the phrase” you now choose what to practise: phrasal verbs, irregular verbs, collocations, idioms and more. Tick one or several before you run. There are also four times as many phrases.
 - No Telegram or Google? You can now create an account and sign in on the website with Face ID, a fingerprint or your device's PIN, and add it in Settings to the account you already have.
+- New in Plus and Pro: take a photo of a menu, a sign or a notice, and read it in your language right on the picture. It works with any language, so it helps on trips too.
 - New game “Word slope”: your monster skis down the hills and jumps to catch the words that go together. Learn English phrasal verbs and word pairs like “make a mistake”. It works without sound too.
+- “Explain it to the monster” no longer opens with the same word: every game starts with a new one, even if you left the last game at its first word or your description was not understood. There are also 364 more ready-made words for the word games.
+- “Explain it to the monster” now and then adds a ready-made new word and an old one you have described before, so you can check whether you explain it better now.
+- “Explain it to the monster” no longer shows mistakes: dictation often made them. The monster now suggests words instead: a better one for what you said, and a few that help you describe the word next time. Each one can be saved to your dictionary right there.
+- Dictation on the website and in the bot no longer puts a full stop in the middle of a sentence when you pause to think.

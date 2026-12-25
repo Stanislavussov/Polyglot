@@ -1,0 +1,246 @@
+{
+  "home": {
+    "intro": "Someone has hidden something at home. Who was it, what did they hide and where?",
+    "dials": [
+      {
+        "name": "Who?",
+        "words": [
+          "the grandmother",
+          "the grandfather",
+          "the daughter",
+          "the son"
+        ],
+        "not": "It was not {x}."
+      },
+      {
+        "name": "What?",
+        "words": [
+          "the apple",
+          "the cake",
+          "the letter",
+          "the book"
+        ],
+        "not": "It is not {x}."
+      },
+      {
+        "name": "Where?",
+        "words": [
+          "in the kitchen",
+          "in the bedroom",
+          "in the garden",
+          "in the garage"
+        ],
+        "not": "It is not {x}."
+      }
+    ],
+    "clues": [
+      "It was a woman or a girl.",
+      "It was a man or a boy.",
+      "It was a child.",
+      "It was not a child.",
+      "You can eat it.",
+      "You can read it.",
+      "It came by post.",
+      "It grew on a tree.",
+      "People cook there.",
+      "There is a bed there.",
+      "The hiding place is not in the house.",
+      "Flowers grow there.",
+      "It is either the cake or the book.",
+      "The hiding place is neither the kitchen nor the garden.",
+      "The daughter was at school all day, so it was not her.",
+      "It smells of petrol there.",
+      "The grandfather was only in the garden.",
+      "Nobody takes food into the bedroom.",
+      "If it was the son, he was in the garage.",
+      "The daughter would never hide a book.",
+      "Whoever was in the kitchen took the cake.",
+      "The grandmother can’t have been in the garden, because her leg hurts.",
+      "The letter is still in the house, even if nobody can find it.",
+      "If you can read the thing, it was not a child who took it."
+    ]
+  },
+  "station": {
+    "intro": "Someone is going on a journey. Who is it, where are they going and how?",
+    "dials": [
+      {
+        "name": "Who?",
+        "words": [
+          "the teacher",
+          "the doctor",
+          "the musician",
+          "the cook"
+        ],
+        "not": "It is not {x}."
+      },
+      {
+        "name": "Where to?",
+        "words": [
+          "to the sea",
+          "to the mountains",
+          "to the capital",
+          "to the village"
+        ],
+        "not": "The journey is not {x}."
+      },
+      {
+        "name": "How?",
+        "words": [
+          "by train",
+          "by bus",
+          "by plane",
+          "by car"
+        ],
+        "not": "The journey is not {x}."
+      }
+    ],
+    "clues": [
+      "This person works at a school.",
+      "This person helps sick people.",
+      "This person does not work in a hospital.",
+      "This person has a guitar.",
+      "This person wants to swim there.",
+      "It is a very big city.",
+      "There are only a few houses there.",
+      "It is high up, and there is snow.",
+      "This person is flying.",
+      "This person is not flying.",
+      "This person is waiting on the platform.",
+      "The journey is by road.",
+      "The journey is either to the sea or to the mountains.",
+      "It is neither the teacher nor the doctor.",
+      "This person has no car and has never driven one.",
+      "Planes fly only to the capital.",
+      "No trains go to the village.",
+      "The cook is afraid of flying.",
+      "If it is the musician, there is a concert in the capital.",
+      "Whoever wants to go to the mountains has to take the bus.",
+      "The doctor would like to go to the sea but has no time for it.",
+      "The teacher always takes the train, even if it takes longer.",
+      "You can get to the sea only by train or by car.",
+      "Nobody drives to the capital, because there is nowhere to park."
+    ]
+  },
+  "doctor": {
+    "intro": "A patient has come to the doctor. What hurts, since when, and what will help?",
+    "dials": [
+      {
+        "name": "What hurts?",
+        "words": [
+          "the tooth",
+          "the back",
+          "the throat",
+          "the leg"
+        ],
+        "not": "It is not {x}."
+      },
+      {
+        "name": "Since when?",
+        "words": [
+          "this morning",
+          "yesterday",
+          "a week ago",
+          "a month ago"
+        ],
+        "not": "The pain did not begin {x}."
+      },
+      {
+        "name": "What helps?",
+        "words": [
+          "tea",
+          "tablets",
+          "sleep",
+          "exercise"
+        ],
+        "not": "What helps is not {x}."
+      }
+    ],
+    "clues": [
+      "The patient finds it hard to walk.",
+      "The patient can hardly speak.",
+      "The patient needs a dentist.",
+      "The throat does not hurt.",
+      "Yesterday everything was fine.",
+      "The pain began long ago.",
+      "The pain began not long ago.",
+      "The pain began seven days ago.",
+      "The patient should drink something warm.",
+      "The patient should go to bed.",
+      "The patient has to go to the pharmacy.",
+      "The patient does not need any medicine.",
+      "It is either the tooth or the back.",
+      "Neither tea nor tablets help.",
+      "The pain has lasted longer than a week.",
+      "The pain has lasted less than a month.",
+      "Tea helps only a sore throat.",
+      "With a bad leg you must not exercise.",
+      "If it is the back, only exercise will help.",
+      "If it is the tooth, the pain began yesterday.",
+      "Whoever has been in pain for a month needs tablets.",
+      "The throat never hurts for as long as a week.",
+      "Sleep helps only if the pain began this morning.",
+      "Even if the leg hurts badly, the patient will not take tablets."
+    ]
+  },
+  "work": {
+    "intro": "There is an important meeting this week. Who is it with, when and where?",
+    "dials": [
+      {
+        "name": "Who with?",
+        "words": [
+          "with the boss",
+          "with the client",
+          "with the colleague",
+          "with the new employee"
+        ],
+        "not": "The meeting is not {x}."
+      },
+      {
+        "name": "When?",
+        "words": [
+          "on Monday",
+          "on Wednesday",
+          "on Friday",
+          "on Sunday"
+        ],
+        "not": "The meeting is not {x}."
+      },
+      {
+        "name": "Where?",
+        "words": [
+          "at the office",
+          "at the café",
+          "in the park",
+          "online"
+        ],
+        "not": "The meeting is not {x}."
+      }
+    ],
+    "clues": [
+      "This person runs the company.",
+      "This person does not work at our company.",
+      "This person works at our company.",
+      "This is the person’s first week here.",
+      "The meeting is at the weekend.",
+      "The meeting is on a working day.",
+      "The day before is Sunday.",
+      "The next day is Saturday.",
+      "Everyone sits at their computer.",
+      "A waiter brings the coffee.",
+      "The meeting is outdoors.",
+      "The meeting is not on the internet.",
+      "The meeting is either on Monday or on Wednesday.",
+      "It is neither the boss nor the client.",
+      "On Wednesday it is still too early for the meeting.",
+      "The office is closed on Sunday.",
+      "The boss never goes to the café.",
+      "On Wednesday everyone works from home.",
+      "If the client comes, we meet at the office.",
+      "The new employee will not have time until Friday.",
+      "We can meet in the park only on Friday, because it will rain on the other days.",
+      "The boss does not work on Friday, and certainly not on Sunday.",
+      "The colleague will meet anywhere, just not online.",
+      "Whoever wants to go to the café should know that it is closed on Sunday and Monday."
+    ]
+  }
+}

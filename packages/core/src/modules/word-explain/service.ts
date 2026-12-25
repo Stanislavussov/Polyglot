@@ -5,8 +5,7 @@ import type { WordExplainConfig } from "../../ports/settings.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
-import { isUnlimitedRole } from "../entitlements/entitlements.js";
-import { type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
+import { dailyAllowance, type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
 import { getDailyWindowReset, getDailyWindowStart } from "../rate-limit/rate-limit.service.js";
 import { findStarterWord } from "../starter-words/starter-words.js";
 import { withoutNotes } from "../word-feed/options.js";
@@ -38,10 +37,7 @@ export type ExplainOutcome = ExplainAnswer | { status: "not_found" } | { status:
 
 /** How many descriptions this learner may give per day. A plan missing from the table gets 0. */
 export function wordExplainLimit(user: QuotaSubject, config: Pick<WordExplainConfig, "dailyByPlan">): number {
-  if (isUnlimitedRole(user.audienceGroup)) return WORD_EXPLAIN_DAILY_CEILING;
-  const limit = config.dailyByPlan[user.subscriptionPlan];
-  if (limit === null) return WORD_EXPLAIN_DAILY_CEILING;
-  return typeof limit === "number" && limit > 0 ? Math.min(limit, WORD_EXPLAIN_DAILY_CEILING) : 0;
+  return dailyAllowance(user, config.dailyByPlan, WORD_EXPLAIN_DAILY_CEILING);
 }
 
 async function findWord(
@@ -123,7 +119,8 @@ export async function explainWord(request: ExplainRequest, deps: WordExplainDeps
   return {
     status,
     guesses: understood ? [understood] : guesses,
-    mistakes: review.mistakes,
+    swaps: review.swaps,
+    helpers: review.helpers,
     definition: review.definition,
   };
 }

@@ -120,14 +120,14 @@ export function fixtures(long, ui = "en") {
   ];
   const plans = [
     { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: [], extensionDaily: 30, current: false, buyable: false },
-    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["mentor", "etymology"], extensionDaily: 150, current: true, buyable: false },
+    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["photoTranslate", "mentor", "etymology"], extensionDaily: 150, current: true, buyable: false },
     {
       name: "pro",
       label: long ? "Professional Unlimited Plus" : "Pro",
       priceUsdCents: long ? 1050 : 1000,
       translationLimit: null,
       video: true,
-      features: ["clarification", "pronunciation", "voiceInput", "mentor", "etymology"],
+      features: ["clarification", "pronunciation", "voiceInput", "photoTranslate", "mentor", "etymology"],
       extensionDaily: 300,
       current: false,
       buyable: true,
@@ -207,8 +207,8 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true, talk: true, liveTalk: true }, access: { video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", mentor: "ok", etymology: "ok" }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
-    "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
+    "GET /me": { id: 1, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true, talk: true, liveTalk: true }, access: { video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok" }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, newReactions: i === 2 ? 3 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["fox", "owl", "team_squad"] },
     "POST /rewards/seen": null,
@@ -228,7 +228,7 @@ export function fixtures(long, ui = "en") {
         { id: 1, mine: false, original: W.word, sourceLang: "de", emoji: null, meanings: [{ lang: "ru", text: W.tr }], savesAs: null, reaction: "👍", saved: true, createdAt: "2026-12-20T09:00:00Z" },
       ],
     },
-    "POST /friends/3/words/seen": { newWords: 0 },
+    "POST /friends/3/words/seen": { newWords: 0, newReactions: 0 },
     "POST /friends/invite": { token: "audit" },
     "POST /friends/invite/word": { token: "w.audit", word: { original: W.word, sourceLang: "de", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }] } },
     // One canned answer per address, so the link with a word stands for both.
@@ -274,6 +274,18 @@ export function fixtures(long, ui = "en") {
     "GET /loader/translate": { emoji: ["🤔"], stages: [["Thinking…"]] },
     "POST /translate": card,
     "POST /photo/words": { sourceLang: "de", canSave: true, words: [{ text: "Schweinebraten", translation: long ? W.tr : "жаркое" }, { text: "Forelle", translation: "форель" }, { text: "Blattsalat", translation: "салат" }] },
+    // The places of the texts on `photoPage` of audit.mjs.
+    "POST /photo/translate": {
+      sourceLang: "tr",
+      otherLangs: long ? ["az", "tk", "gag"] : [],
+      blocks: [
+        ["Anadolu Sofrası", "Анатолийский стол", 0.22, 0.06, 0.56, 0.05],
+        ["Mercimek çorbası", "Чечевичный суп", 0.1, 0.2, 0.36, 0.033],
+        ["Izgara levrek, roka salatası ile", long ? W.tr : "Сибас на гриле с салатом из рукколы", 0.1, 0.28, 0.62, 0.033],
+        ["Yanınızda çocuk varsa lütfen elini bırakmayınız.", long ? W.sentence : "Если с вами ребёнок, держите его за руку.", 0.1, 0.38, 0.8, 0.075],
+        ["Çıkış", "Выход", 0.36, 0.56, 0.28, 0.07],
+      ].map(([text, translation, x, y, width, height]) => ({ text, translation, box: { x, y, width, height } })),
+    },
     "POST /photo/lookup": { text: "Knödeln", sourceLang: "de", translation: "кнедлики" },
     "POST /photo/save": { entryId: 1 },
     "POST /translate/etymology": { etymology: W.sentence },
@@ -359,15 +371,23 @@ export function fixtures(long, ui = "en") {
         opener: "Das ist etwas, das",
       },
     },
+    "POST /games/explain/words": { entryId: 901 },
     // The audit first misses, then says "Dach" and is understood (explainWalk).
     "POST /games/explain/descriptions": ({ description }) => ({
       status: description.includes("Dach") ? "guessed" : "missed",
       guesses: description.includes("Dach") ? [long ? W.word : "Haus"] : long ? [W.word, W.tr2, W.word] : ["Hotel", "Zelt"],
-      mistakes: long
-        ? [1, 2].map(() => ({ fragment: description.split(" ")[0], correction: W.word, explanation: W.sentence }))
+      swaps: long
+        ? [1, 2].map(() => ({ said: description.split(" ")[0], better: W.word, why: W.sentence }))
         : description.includes("Dach")
           ? []
-          : [{ fragment: "wohnen", correction: "wohnt", explanation: "After “man” the verb stands in the singular." }],
+          : [{ said: "dort", better: "in Räumen", why: "Says where exactly people live." }],
+      helpers: long
+        ? [1, 2, 3, 4].map((n) => ({ text: `${W.word} ${n}`, meaning: W.sentence }))
+        : [
+            { text: "das Gebäude", meaning: "building" },
+            { text: "wohnen", meaning: "to live somewhere" },
+            { text: "die Wohnung", meaning: "flat" },
+          ],
       definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
     }),
     "GET /onboarding": { onboarded: false, step: 0, hookWords: { de: ["Hund", "Katze"] } },
@@ -429,4 +449,28 @@ export function translateStream(card) {
     { delay: 600, line: { type: "preview", card: usage } },
     { delay: 500, line: { type: "done", card } },
   ];
+}
+
+/** The card as web-api sends it: without the folded parts of a studied language, each answered when it is opened. */
+export function withLazyDetails(answers) {
+  const card = answers["POST /translate"];
+  const native = answers["GET /settings"].nativeLang;
+  const { sourceUsage } = card;
+  return {
+    ...answers,
+    "POST /translate": {
+      ...card,
+      deferredDetails: ["source", ...card.translations.map(({ lang }) => lang).filter((lang) => lang !== native)],
+      sourceUsage: { ...sourceUsage, explanation: "", examples: [] },
+      translations: card.translations.map((shown) =>
+        shown.lang === native ? shown : { ...shown, usageNote: null, connotationWarning: null, alternatives: [], examples: [] },
+      ),
+    },
+    "POST /translate/details": ({ part }) => ({
+      part,
+      sourceUsage: part === "source" ? sourceUsage : null,
+      translation: card.translations.find(({ lang }) => lang === part) ?? null,
+      saveToken: card.saveToken,
+    }),
+  };
 }

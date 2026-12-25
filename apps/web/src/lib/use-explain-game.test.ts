@@ -7,7 +7,8 @@
  * 3. A failed request and a reached limit keep the text and the word.
  * 4. A word cannot be skipped while the monster thinks; an answer to a game already left is dropped.
  *    A word no longer in the account brings a new game.
- * 5. Closing the page mid-game brings the same game back the same day; a finished one is followed by other words.
+ * 5. Closing the page mid-game brings the same game back the same day; a finished one is followed by other words, and so
+ *    is one left at its first word. The word it was left at does not open the next game, the next day either.
  * 6. A ready-made word saved mid-game is described as a dictionary word from then on.
  * 7. A dealt game counts as started, its last word as finished; coming back to it starts nothing anew.
  */
@@ -26,7 +27,8 @@ const word = (over: object) => ({ entryId: null, answer: "tree", clue: "дере
 const GUESSED = {
   status: "guessed",
   guesses: ["tree"],
-  mistakes: [],
+  swaps: [],
+  helpers: [],
   definition: "a tall plant",
 };
 const MISSED = { ...GUESSED, status: "missed", guesses: ["house"] };
@@ -168,6 +170,13 @@ describe("useExplainGame", () => {
     expect(server.explainGame).toHaveBeenLastCalledWith({ seen: [11], seenStarters: ["house"], language: undefined });
   });
 
+  it("asks for other words when the game was left at its first one", async () => {
+    await visit();
+    await visit();
+    expect(server.explainGame).toHaveBeenCalledTimes(2);
+    expect(server.explainGame).toHaveBeenLastCalledWith({ seen: [11], seenStarters: [], language: undefined });
+  });
+
   it("describes a ready-made word saved mid-game as a dictionary word", async () => {
     server.snakeSaveStarter.mockResolvedValue({ entryId: 40 });
     const game = await visit();
@@ -190,7 +199,7 @@ describe("useExplainGame", () => {
     ]);
   });
 
-  it("still knows the next day which ready-made words were played or skipped", async () => {
+  it("still knows the next day which words were played or skipped", async () => {
     vi.useFakeTimers({ now: new Date(2026, 11, 24, 12), toFake: ["Date"] });
     try {
       const game = await visit();
@@ -198,7 +207,7 @@ describe("useExplainGame", () => {
       game.skip();
       vi.setSystemTime(new Date(2026, 11, 25, 12));
       await visit();
-      expect(server.explainGame).toHaveBeenLastCalledWith({ seen: [], seenStarters: ["house"], language: undefined });
+      expect(server.explainGame).toHaveBeenLastCalledWith({ seen: [11], seenStarters: ["house"], language: undefined });
     } finally {
       vi.useRealTimers();
     }

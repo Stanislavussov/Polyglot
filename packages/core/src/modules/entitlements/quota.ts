@@ -38,6 +38,8 @@ export const AI_CALL_WEIGHTS = {
   quickLookup: 0,
   // Words from a photo: an allowance of its own, as above.
   photoWords: 0,
+  // A translated photo: an allowance of its own, as above.
+  photoTranslate: 0,
   // A description in "Explain it to the monster": an allowance of its own, as above.
   wordExplain: 0,
 } as const;
@@ -66,6 +68,21 @@ export function buildQuotaPorts(services: QuotaServices): QuotaPorts {
     translationRequests: services.translationRequestRepository,
     ...(services.subscriptionRepository ? { subscriptions: services.subscriptionRepository } : {}),
   };
+}
+
+/**
+ * How many a day a plan gives of something counted by rows. null in the table = only the ceiling, which nobody
+ * passes: it stops a looping client. A plan missing from the table gets 0.
+ */
+export function dailyAllowance(
+  user: Pick<QuotaSubject, "audienceGroup" | "subscriptionPlan">,
+  byPlan: Record<string, number | null>,
+  ceiling: number,
+): number {
+  if (isUnlimitedRole(user.audienceGroup)) return ceiling;
+  const limit = byPlan[user.subscriptionPlan];
+  if (limit === null) return ceiling;
+  return typeof limit === "number" && limit > 0 ? Math.min(limit, ceiling) : 0;
 }
 
 export interface QuotaSubject {

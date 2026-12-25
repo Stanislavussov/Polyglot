@@ -39,6 +39,17 @@ describe("telling a friend about a word", () => {
     expect(signal).toHaveBeenCalledTimes(2);
   });
 
+  it("waits for each friend's words on their own", async () => {
+    const { words, signal } = setUp();
+    await words.send(ANN, BOB, WORD, LIMIT);
+    await vi.advanceTimersByTimeAsync(TELL_AFTER_MS - 1);
+    await words.send(EVE, BOB, WORD, LIMIT);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(signal).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(TELL_AFTER_MS);
+    expect(signal).toHaveBeenCalledTimes(2);
+  });
+
   it("leaves the bot out of it while the receiver has the site open", async () => {
     const { words, signal, markTold, friendNews } = setUp();
     const close = friendNews.listen(BOB, () => undefined);

@@ -62,6 +62,7 @@ describe("translating a shared word", () => {
 });
 
 describe("a reaction", () => {
-  it.each(["👍", "❤️", "👨‍👩‍👧", "🇨🇿", "👍🏽"])("may be %s", (emoji) => expect(isReaction(emoji)).toBe(true));
+  it.each(["👍", "❤️", "👨‍👩‍👧", "🇨🇿", "👍🏽", "1️⃣", "#️⃣", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"])("may be %s", (emoji) =>
+    expect(isReaction(emoji)).toBe(true));
   it.each(["", "👍👍", "ok", "1", "👍 "])("may not be %j", (text) => expect(isReaction(text)).toBe(false));
 });

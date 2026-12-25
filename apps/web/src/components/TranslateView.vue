@@ -56,7 +56,7 @@
       >
         <template #tools="{ voiceBusy }">
           <ModeMenu :model-value="mode" :disabled="busy || voiceBusy" @update:model-value="setMode" @chosen="focusInput()" />
-          <PhotoWords :disabled="busy || voiceBusy" />
+          <PhotoSheet :disabled="busy || voiceBusy" />
         </template>
         <template #notice>
           <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
@@ -283,6 +283,8 @@
               :usage="card?.sourceUsage ?? null"
               stream
               :pending="waiting"
+              :lazy="details.stateOf(SOURCE_PART)"
+              @load="details.load(SOURCE_PART)"
             />
             <!-- The word's history belongs with its meaning, not under the translations. Its place is held from the first
                  frame. -->
@@ -300,7 +302,7 @@
             <TransitionGroup :key="resultSeq" tag="div" name="collapse" class="divide-y divide-line rounded-2xl bg-surface-muted px-4">
               <div v-for="translation in rows" :key="`${resultSeq}:${translation.lang}`" class="collapse-box">
                 <!-- Padding inside the folding child: on the box itself it stayed when the row folded shut, then snapped. -->
-                <div><TranslationBlock class="py-4" :translation="translation" part="fold" stream :pending="waiting" :pickable="!waiting" @pick-synonym="searchSynonym">
+                <div><TranslationBlock class="py-4" :translation="translation" part="fold" stream :pending="waiting" :pickable="!waiting" :lazy="details.stateOf(translation.lang)" @load="details.load(translation.lang)" @pick-synonym="searchSynonym">
                   <template #speak>
                     <SpeakButton v-if="speakable(translation.lang)" v-bind="speakSource(translation.lang)" :text="translation.text" @locked="showPlansFor" @notice="toast(t($event))" />
                     <button v-else-if="waiting" type="button" class="btn-icon" disabled :title="t('web.audio.listen')" :aria-label="t('web.audio.listen')">
@@ -388,6 +390,7 @@ import type { AudioAccess, Clarification, ClarificationOption, Dictionary, Trans
 import type { BarAction } from "../lib/action-bar";
 import { withoutHiddenFields } from "../lib/card-template";
 import { useCardTemplate } from "../lib/use-card-template";
+import { SOURCE_PART, useCardDetails } from "../lib/use-card-details";
 import { etymologyEligible, useWordExplore } from "../lib/use-word-explore";
 import type { SaveState } from "../lib/save-button";
 import WordExploreMenu from "./WordExploreMenu.vue";
@@ -411,7 +414,7 @@ import GrammarCheck from "./GrammarCheck.vue";
 import MentorNewTopic from "./MentorNewTopic.vue";
 import ModeMenu from "./ModeMenu.vue";
 import WordOfDay from "./WordOfDay.vue";
-import PhotoWords from "./PhotoWords.vue";
+import PhotoSheet from "./PhotoSheet.vue";
 import type { ComposerMode } from "../lib/composer-modes";
 import { sharedText } from "../lib/pwa";
 
@@ -468,8 +471,22 @@ const card = computed(() => {
 });
 // The previous word, held dimmed under the waiting monster until the new card has something to show.
 const stale = computed(() => onScreen.value.stale);
-// The card being typed out is not checked yet: its actions wait for the final one.
-const explore = useWordExplore(() => (card.value && !busy.value ? { kind: "card", card: card.value } : null), { onReplace });
+// Bumped per shown result so each card opens folded, even when the same word is shown again.
+const resultSeq = ref(0);
+// The card being typed out is not checked yet: its actions wait for the final one. The key keeps the word's history
+// and the mentor's answers while a row opened on the card brings its text.
+const explore = useWordExplore(() => (card.value && !busy.value ? { kind: "card", card: card.value, key: `shown:${resultSeq.value}` } : null), { onReplace });
+const details = useCardDetails({
+  current: () => (busy.value ? null : result.value),
+  cardKey: () => resultSeq.value,
+  onLoaded: (loaded) => {
+    result.value = loaded;
+    updateHistory(loaded, () => loaded);
+  },
+  onExpired: () => {
+    staleSave.value = true;
+  },
+});
 const retranslating = explore.retranslating;
 // A word on its way, or a shown card being made again: the card holds every place and shows the wait in its header.
 const waiting = computed(() => busy.value || retranslating.value);
@@ -510,8 +527,6 @@ const answerOptions = computed(() =>
 );
 const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
 const history = ref<TranslateResult[]>([]);
-// Bumped per shown result so each card opens folded, even when the same word is shown again.
-const resultSeq = ref(0);
 const saveState = ref<SaveState>("unsaved");
 const savePending = ref(false);
 
@@ -672,7 +687,9 @@ async function save(target?: Dictionary): Promise<void> {
   try {
     const { entryId } = await api.saveTranslation(current.saveToken);
     if (target && !target.isDefault) await api.placeEntry(entryId, target.id);
-    current.savedEntryId = entryId;
+    // A row opened meanwhile puts a new copy of the card on screen.
+    const shown = result.value;
+    if (shown && historyKey(shown) === historyKey(current)) shown.savedEntryId = entryId;
     saveState.value = "saved";
     markHistory(current, entryId);
     toast(t("web.translate.savedToDictionary"));
@@ -713,8 +730,12 @@ function translateWithNewParts(): void {
 
 // History holds copies: keep their saved mark in step, or a reopened word shows a stale button.
 function markHistory(entry: TranslateResult, entryId: number | null): void {
+  updateHistory(entry, (item) => ({ ...item, savedEntryId: entryId }));
+}
+
+function updateHistory(entry: TranslateResult, change: (item: TranslateResult) => TranslateResult): void {
   const key = historyKey(entry);
-  history.value = history.value.map((item) => (historyKey(item) === key ? { ...item, savedEntryId: entryId } : item));
+  history.value = history.value.map((item) => (historyKey(item) === key ? change(item) : item));
   persistHistory();
 }
 

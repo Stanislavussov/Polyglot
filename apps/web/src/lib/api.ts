@@ -8,6 +8,7 @@ import { outdatedBy } from "./required-update";
 import { loginUrl } from "./return-path";
 import type {
   AskFriendOutcome,
+  CardDetailsPart,
   CardFrontFields,
   ClarificationOption,
   Dictionary,
@@ -31,6 +32,7 @@ import type {
   Me,
   MentorTurn,
   NotificationPatch,
+  PhotoTranslation,
   PhotoWordsResult,
   PlanInfo,
   Progress,
@@ -142,7 +144,8 @@ async function translateProgressive(
     signal,
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", Accept: `${NDJSON}, application/json` },
-    body: JSON.stringify({ text, ...answer }),
+    // To have whole cards again, drop `lazyDetails` here and in use-word-explore.ts.
+    body: JSON.stringify({ text, ...answer, lazyDetails: true }),
   });
   if (response.status === 401 && window.location.pathname !== LOGIN_PATH) {
     window.location.replace(loginUrl(window.location.pathname, window.location.search));
@@ -212,6 +215,17 @@ export async function fetchAudio(path: string, body?: unknown): Promise<Blob> {
   return response.blob();
 }
 
+async function sendPhoto<T>(path: string, jpeg: Blob): Promise<T> {
+  const response = await fetch(`/api${path}`, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "image/jpeg" },
+    body: jpeg,
+  });
+  if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => ({})));
+  return (await response.json()) as T;
+}
+
 export const api = {
   authConfig: () =>
     request<{ botId: number; botLoginUrl: string; devLogin: boolean; googleClientId: string | null }>(
@@ -254,7 +268,10 @@ export const api = {
   rewardsSeen: () => request<void>("POST", "/rewards/seen"),
   friends: () => request<{ items: FriendInList[] }>("GET", "/friends"),
   friendCounts: () =>
-    request<Pick<Me, "friendRequests" | "newWords" | "dictionaryInvites" | "newRewards">>("GET", "/friends/counts"),
+    request<Pick<Me, "friendRequests" | "newWords" | "newReactions" | "dictionaryInvites" | "newRewards">>(
+      "GET",
+      "/friends/counts",
+    ),
   askFriend: (nickname: string) =>
     request<{ outcome: AskFriendOutcome; items: FriendInList[] }>("POST", "/friends", { nickname }),
   answerFriend: (id: number, accept: boolean) =>
@@ -265,7 +282,7 @@ export const api = {
   friendWords: (id: number, before?: number) =>
     request<WordHistory>("GET", `/friends/${id}/words${before ? `?before=${before}` : ""}`),
   sendWord: (id: number, word: ShareableWord) => request<HistoryWord>("POST", `/friends/${id}/words`, word),
-  seenWords: (id: number) => request<{ newWords: number }>("POST", `/friends/${id}/words/seen`),
+  seenWords: (id: number) => request<Pick<Me, "newWords" | "newReactions">>("POST", `/friends/${id}/words/seen`),
   reactToWord: (id: number, wordId: number, reaction: string | null) =>
     request<void>("PATCH", `/friends/${id}/words/${wordId}`, { reaction }),
   saveFriendWord: (id: number, wordId: number) =>
@@ -339,22 +356,18 @@ export const api = {
   translate: (text: string, answer: TranslateAnswer = {}) =>
     request<TranslateResult>("POST", "/translate", { text, ...answer }),
   translateProgressive,
-  photoWords: async (jpeg: Blob): Promise<PhotoWordsResult> => {
-    const response = await fetch("/api/photo/words", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "image/jpeg" },
-      body: jpeg,
-    });
-    if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => ({})));
-    return (await response.json()) as PhotoWordsResult;
-  },
+  photoWords: (jpeg: Blob) => sendPhoto<PhotoWordsResult>("/photo/words", jpeg),
+  /** `from`: the language the learner named; null lets the server find it out. */
+  photoTranslate: (jpeg: Blob, from: string | null) =>
+    sendPhoto<PhotoTranslation>(`/photo/translate${from ? `?from=${from}` : ""}`, jpeg),
   photoLookup: (text: string, sourceLang: string) =>
     request<{ text: string; sourceLang: string; translation: string }>("POST", "/photo/lookup", { text, sourceLang }),
   photoSave: (text: string, sourceLang: string) =>
     request<{ entryId: number }>("POST", "/photo/save", { text, sourceLang }),
   etymology: (card: { original: string; sourceLang: string; inputType: "word" | "phrase" }) =>
     request<{ etymology: string }>("POST", "/translate/etymology", card),
+  /** One folded part of a shown card, asked with the signed card itself. */
+  cardDetails: (token: string, part: string) => request<CardDetailsPart>("POST", "/translate/details", { token, part }),
   mentor: (body: {
     card: TranslateResult;
     question?: string;
