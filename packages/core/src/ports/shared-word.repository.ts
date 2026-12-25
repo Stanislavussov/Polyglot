@@ -25,13 +25,6 @@ export interface SharedWord extends WordToShare {
 
 export type WordPair = Pick<SharedWord, "senderId" | "receiverId">;
 
-/** How long news waits before it is told, when it is too old to tell, and how long one friend's next news waits. */
-export interface TellingAges {
-  minAgeMs: number;
-  maxAgeMs: number;
-  quietMs: number;
-}
-
 export interface SharedWordRepository {
   /** Null when the sender has already sent `limit.words` since `limit.since`. */
   send(
@@ -72,11 +65,7 @@ export interface SharedWordRepository {
    * Who has words they neither saw nor were told of, and from which friend. Left out: a pair told of within `quietMs`
    * and still not opened, and words taken from a link, which their receiver chose themselves.
    */
-  untoldPairs(ages: TellingAges): Promise<WordPair[]>;
+  untoldPairs(ages: { minAgeMs: number; maxAgeMs: number; quietMs: number }): Promise<WordPair[]>;
   /** Marks the unseen words as told, from everybody or from one friend; returns the ones it marked, oldest first. */
   markTold(receiverId: number, senderId?: number): Promise<Pick<SharedWord, "id" | "original" | "emoji">[]>;
-  /** Whose words have reactions they neither saw nor were told of; the same quiet as for words. */
-  untoldReactionPairs(ages: TellingAges): Promise<WordPair[]>;
-  /** Marks the new reactions as told, from everybody or from one friend; returns the ones it marked, oldest word first. */
-  markReactionsTold(senderId: number, receiverId?: number): Promise<Pick<SharedWord, "id" | "original" | "reaction">[]>;
 }

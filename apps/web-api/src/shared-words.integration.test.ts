@@ -93,6 +93,36 @@ describe("words between friends", () => {
     expect((await bob.words(ann.userId))[0]?.saved).toBe(true);
   });
 
+  it("counts a friend's reactions until the sender opens the history", async () => {
+    const { ann, bob, entryId } = await pair();
+    await befriend(ann, bob);
+    const { id } = (await ann.call("POST", `/api/friends/${bob.userId}/words`, { entryId })).body as HistoryWord;
+    const react = (reaction: string | null) =>
+      bob.call("PATCH", `/api/friends/${ann.userId}/words/${id}`, { reaction });
+    const count = async () =>
+      ((await ann.call("GET", "/api/friends/counts")).body as { newReactions: number }).newReactions;
+
+    await react("❤️");
+    expect(await count()).toBe(1);
+    expect((await ann.call("GET", "/api/friends")).body).toMatchObject({ items: [{ newReactions: 1 }] });
+    await react(null);
+    expect(await count()).toBe(0);
+
+    await react("❤️");
+    expect((await ann.call("POST", `/api/friends/${bob.userId}/words/seen`)).body).toEqual({
+      newWords: 0,
+      newReactions: 0,
+    });
+    // The same one again is no news; another one is.
+    await react("❤️");
+    expect(await count()).toBe(0);
+    await react("🤯");
+    expect(await count()).toBe(1);
+
+    await ann.call("DELETE", `/api/friends/${bob.userId}`);
+    expect(await count()).toBe(0);
+  });
+
   it("lets nobody but friends send, read or react, and only the receiver react", async () => {
     const { web, ann, bob, entryId } = await pair();
     const eve = await signIn(web, "ru", ["cs"]);

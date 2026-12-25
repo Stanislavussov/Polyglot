@@ -881,8 +881,6 @@ export const sharedWords = pgTable(
     reaction: text("reaction"),
     /** When the receiver reacted; null once the sender has seen it, or when it was taken back. */
     reactionNewAt: timestamp("reaction_new_at", { withTimezone: true }),
-    /** When the sender was told of a reaction they have not seen since: taking it back and reacting again tells nothing new. */
-    reactionToldAt: timestamp("reaction_told_at", { withTimezone: true }),
     /** The receiver's own entry, once they saved the word. */
     savedEntryId: integer("saved_entry_id").references(() => vocabularyEntries.id, { onDelete: "set null" }),
     seenAt: timestamp("seen_at", { withTimezone: true }),
@@ -1066,7 +1064,6 @@ export const NOTIFICATION_DELIVERY_KINDS = [
   "release_announcement",
   "expression",
   "friend_word",
-  "friend_reaction",
 ] as const;
 
 export type NotificationDeliveryKind = (typeof NOTIFICATION_DELIVERY_KINDS)[number];

@@ -36,9 +36,6 @@ const stillFriends = and(
   eq(friendships.highUserId, sql`greatest(${sharedWords.senderId}, ${sharedWords.receiverId})`),
 );
 
-/** By the database's own clock, which wrote the times: the bot's may be a second off. */
-const ago = (ms: number) => sql`now() - ${ms} * interval '1 millisecond'`;
-
 export const sharedWordRepository: SharedWordRepository = {
   async send(senderId, receiverId, word, limit): Promise<SharedWord | null> {
     return getDb().transaction(async (tx) => {
@@ -142,13 +139,8 @@ export const sharedWordRepository: SharedWordRepository = {
       .where(and(sentTo(friendId, learnerId), isNull(sharedWords.seenAt)));
     await getDb()
       .update(sharedWords)
-      .set({ reactionNewAt: null, reactionToldAt: null })
-      .where(
-        and(
-          sentTo(learnerId, friendId),
-          or(isNotNull(sharedWords.reactionNewAt), isNotNull(sharedWords.reactionToldAt)),
-        ),
-      );
+      .set({ reactionNewAt: null })
+      .where(and(sentTo(learnerId, friendId), isNotNull(sharedWords.reactionNewAt)));
   },
 
   async countUnseen(receiverId) {
@@ -174,6 +166,8 @@ export const sharedWordRepository: SharedWordRepository = {
   },
 
   async untoldPairs({ minAgeMs, maxAgeMs, quietMs }) {
+    // Ages by the database's own clock, which wrote the times: the bot's may be a second off.
+    const ago = (ms: number) => sql`now() - ${ms} * interval '1 millisecond'`;
     const receivers = alias(users, "receivers");
     const told = alias(sharedWords, "told");
     return getDb()
@@ -219,51 +213,6 @@ export const sharedWordRepository: SharedWordRepository = {
         ),
       )
       .returning({ id: sharedWords.id, original: sharedWords.original, emoji: sharedWords.emoji });
-    return rows.sort((a, b) => a.id - b.id);
-  },
-
-  async untoldReactionPairs({ minAgeMs, maxAgeMs, quietMs }) {
-    const receivers = alias(users, "receivers");
-    const told = alias(sharedWords, "told");
-    return getDb()
-      .selectDistinct(pair)
-      .from(sharedWords)
-      .innerJoin(users, and(eq(users.id, sharedWords.senderId), eq(users.isActive, true)))
-      .innerJoin(receivers, and(eq(receivers.id, sharedWords.receiverId), eq(receivers.isActive, true)))
-      .innerJoin(friendships, stillFriends)
-      .where(
-        and(
-          isNull(sharedWords.reactionToldAt),
-          lte(sharedWords.reactionNewAt, ago(minAgeMs)),
-          gte(sharedWords.reactionNewAt, ago(maxAgeMs)),
-          notExists(
-            getDb()
-              .select({ id: told.id })
-              .from(told)
-              .where(
-                and(
-                  eq(told.senderId, sharedWords.senderId),
-                  eq(told.receiverId, sharedWords.receiverId),
-                  gt(told.reactionToldAt, ago(quietMs)),
-                ),
-              ),
-          ),
-        ),
-      );
-  },
-
-  async markReactionsTold(senderId, receiverId) {
-    const rows = await getDb()
-      .update(sharedWords)
-      .set({ reactionToldAt: sql`now()` })
-      .where(
-        and(
-          receiverId === undefined ? eq(sharedWords.senderId, senderId) : sentTo(senderId, receiverId),
-          isNotNull(sharedWords.reactionNewAt),
-          isNull(sharedWords.reactionToldAt),
-        ),
-      )
-      .returning({ id: sharedWords.id, original: sharedWords.original, reaction: sharedWords.reaction });
     return rows.sort((a, b) => a.id - b.id);
   },
 };
