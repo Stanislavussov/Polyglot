@@ -18,6 +18,7 @@ const within = (feature: ProductFeature): RouteFeature => ({ feature });
 export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "GET /api/auth/config": null,
   "POST /api/auth/dev": null,
+  "POST /api/auth/test-link": null,
   "POST /api/auth/telegram": null,
   "POST /api/auth/telegram/claim": null,
   "POST /api/auth/google": null,

@@ -1,5 +1,5 @@
 /** What another process can tell the bot, so the bot need not poll the database to find out. */
-export const BOT_SIGNALS = ["notification-schedule", "talk-review", "friend-word"] as const;
+export const BOT_SIGNALS = ["notification-schedule", "talk-review", "friend-word", "test-account-link"] as const;
 
 export type BotSignal = (typeof BOT_SIGNALS)[number];
 

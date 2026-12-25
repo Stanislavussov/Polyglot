@@ -55,7 +55,7 @@ retention is the control bounding it — check it before widening what is logged
 | Shared dictionaries | `shared_dictionary.invited`, `.joined`, `.person_removed`, `.delivery_failed`, `.reward_earned` (`userId`, `rewards`), `.reward_failed` |
 | Word game (web) | `web.snake_started`, `web.snake_word_played`, `web.snake_word_saved`, `web.feed_started`, `web.feed_word_played` (`entryId` or `starterId`, `result`, `misses`), `web.explain_started`, `word_explain.completed`, `word_explain.failed`, `word_explain.grade_failed` |
 | Sign-in confirmed in the bot | `web.login_answered` |
-| Admin's test accounts (web) | `web.test_account_created` |
+| Admin's test accounts | `web.test_account_created`, `admin.test_account_created`, `web.test_link_opened`, `test_account.link_failed` (`testUserId`) |
 | Cards | `cards.session_started`, `.card_rated`, `.session_finished`, `.rating_persist_failed` |
 | Notifications | `notification.sent`, `.delivery_log_failed`, `.interaction` (`deliveryId`, `kind`, `action`), `.interaction_log_failed`, `.dictionary_exhausted`, `.preset.picked`/`.exhausted`/`.no_candidates`/`.unresolvable`, `nudge.*`, `retention.*` |
 | Momentum | `momentum.effort_recorded` (debug), `.record_failed`, `.mature_word`, `.band_changed`, `.praise_shown`, `.recovery_shown`, `.progress_opened`, `.weekly_line_shown`, `.backfill_finished`, `.recompute_failed` |

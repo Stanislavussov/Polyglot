@@ -1,0 +1,8 @@
+---
+import TestLinkView from "../components/TestLinkView.vue";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="Test account">
+  <TestLinkView client:only="vue" />
+</BaseLayout>
