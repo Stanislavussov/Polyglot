@@ -17,16 +17,13 @@ describe("telling a friend about a word", () => {
   function setUp() {
     const send = vi.fn<SharedWordRepository["send"]>(async () => ({ id: 1 }) as SharedWord);
     const markTold = vi.fn<SharedWordRepository["markTold"]>(async () => []);
-    const setReaction = vi.fn<SharedWordRepository["setReaction"]>(async () => ({ senderId: ANN, receiverId: BOB }));
-    const markReactionsTold = vi.fn<SharedWordRepository["markReactionsTold"]>(async () => []);
     const signal = vi.fn();
     const friendNews = createFriendNews();
-    const stored = { send, markTold, setReaction, markReactionsTold };
-    const words = withFriendReminder(stored as Partial<SharedWordRepository> as SharedWordRepository, {
+    const words = withFriendReminder({ send, markTold } as Partial<SharedWordRepository> as SharedWordRepository, {
       friendNews,
       botSignals: { send: signal },
     });
-    return { words, send, markTold, markReactionsTold, signal, friendNews };
+    return { words, send, markTold, signal, friendNews };
   }
 
   it("asks the bot once for several words in a row, and only after a while", async () => {
@@ -54,22 +51,6 @@ describe("telling a friend about a word", () => {
     friendNews.listen(EVE, () => undefined);
     await words.send(ANN, BOB, WORD, LIMIT);
     await vi.advanceTimersByTimeAsync(TELL_AFTER_MS);
-    expect(signal).toHaveBeenCalledTimes(1);
-  });
-
-  it("tells the sender of a reaction the same way, and nobody of one taken back", async () => {
-    const { words, signal, markReactionsTold, friendNews } = setUp();
-    await words.setReaction(1, null);
-    await vi.advanceTimersByTimeAsync(TELL_AFTER_MS);
-    expect(signal).not.toHaveBeenCalled();
-    await words.setReaction(1, "❤️");
-    await vi.advanceTimersByTimeAsync(TELL_AFTER_MS);
-    expect(signal.mock.calls).toEqual([["friend-word"]]);
-
-    friendNews.listen(ANN, () => undefined);
-    await words.setReaction(1, "🤯");
-    await vi.advanceTimersByTimeAsync(TELL_AFTER_MS);
-    expect(markReactionsTold).toHaveBeenCalledWith(ANN);
     expect(signal).toHaveBeenCalledTimes(1);
   });
 
