@@ -1,6 +1,6 @@
 # Task 100 — A history of photos, and object storage for it
 
-Status: **idea of the owner, with a proposal that waits for a decision** · 2026-12-25
+Status: **put off by the owner, not to be built now** · 2026-12-25. The questions at the end are still open.
 
 ## Goal (owner)
 
