@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_WORD_LIMIT, demoWords, resumeStep, stepNumber, WELCOME_STEP_COUNT } from "./welcome-steps";
+import {
+  DEMO_WORD_LIMIT,
+  demoWords,
+  languageOfWord,
+  resumeStep,
+  stepNumber,
+  WELCOME_STEP_COUNT,
+} from "./welcome-steps";
 
 describe("resumeStep", () => {
   it("starts a learner who never opened onboarding at the native language", () => {
@@ -49,5 +56,14 @@ describe("demoWords", () => {
 
   it("returns nothing when there are no hook words", () => {
     expect(demoWords({})).toEqual([]);
+  });
+});
+
+describe("languageOfWord", () => {
+  it("takes the language of a friend's word as the one to learn, unless it is their own or not taught", () => {
+    expect(languageOfWord("cs", "ru", ["cs", "de"])).toBe("cs");
+    expect(languageOfWord("ru", "ru", ["cs", "de"])).toBeNull();
+    expect(languageOfWord("xx", "ru", ["cs", "de"])).toBeNull();
+    expect(languageOfWord(null, "ru", ["cs", "de"])).toBeNull();
   });
 });

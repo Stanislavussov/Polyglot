@@ -290,3 +290,5 @@
 - Words from a photo are saved at once: no more waiting.
 - You can now take a whole phrase from a photo, not only a word: tap a word and drag the edge of the selection.
 - Videos now show what is trending today in the language you learn: science, talk shows, film, sport and travel, no politics. There are many more channels, including people who film their own life, workshop, truck or kitchen; different ones lead every day, and each has a short line on what it is about.
+- On a friend's page, once you two have a shared dictionary, making another one is under the "⋯" button beside the heading.
+- Came by a friend's link? Now you answer a question or two and see what your friend sent. The rest waits in "First steps" at the top of the start page: set up your languages, create your monster, install the app.

@@ -117,7 +117,8 @@ export interface UserRepository {
   updateSubscriptionPlan(userId: number, plan: string): Promise<User | null>;
   hasReleaseAnnouncementDelivery(releaseId: string, audienceGroup: AudienceGroup, userId: number): Promise<boolean>;
   recordReleaseAnnouncementDelivery(releaseId: string, audienceGroup: AudienceGroup, userId: number): Promise<void>;
-  markOnboarded(userId: number): Promise<User>;
+  /** `step`: where onboarding ended; left out, all of it was walked. */
+  markOnboarded(userId: number, step?: number): Promise<User>;
   /**
    * Users due the one-off D+1 activation nudge: onboarded at least 24 h before
    * `now`, still active, with no translation since they finished and no nudge

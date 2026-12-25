@@ -32,7 +32,10 @@
       <DictionaryInvitations :waiting="invitations" />
 
       <div class="card mt-4">
-        <h2 class="text-xl font-bold">{{ t("web.shared.dictionaries") }}</h2>
+        <div class="flex min-h-11 items-center justify-between gap-3">
+          <h2 ref="dictionariesTitle" tabindex="-1" class="min-w-0 text-xl font-bold outline-none">{{ t("web.shared.dictionaries") }}</h2>
+          <ActionMenu v-if="card.dictionaries.length" :actions="[another]" />
+        </div>
         <ul v-if="card.dictionaries.length" class="mt-1">
           <li v-for="dictionary in card.dictionaries" :key="dictionary.id">
             <a :href="`/dictionary/?dict=${dictionary.id}`" class="state-layer -mx-2 flex min-h-12 items-center gap-3 rounded-2xl px-2 py-2 text-base font-semibold">
@@ -45,10 +48,13 @@
             </a>
           </li>
         </ul>
-        <p v-else class="mt-2 text-base text-ink-muted">{{ t("web.shared.none") }}</p>
-        <button type="button" class="btn-secondary mt-4 max-w-full whitespace-normal text-center max-sm:w-full" @click="creating = true">
-          <Plus class="size-5 shrink-0" aria-hidden="true" />{{ t("web.shared.create") }}
-        </button>
+        <!-- One is enough for most pairs: once there is one, the next is made from the menu above. -->
+        <template v-else>
+          <p class="mt-2 text-base text-ink-muted">{{ t("web.shared.none") }}</p>
+          <button type="button" class="btn-secondary mt-4 max-w-full whitespace-normal text-center max-sm:w-full" @click="creating = true">
+            <Plus class="size-5 shrink-0" aria-hidden="true" />{{ t("web.shared.create") }}
+          </button>
+        </template>
       </div>
 
       <div class="card mt-4">
@@ -83,7 +89,8 @@
 <script setup lang="ts">
 import { LEARNER_REWARDS, TEAM_REWARDS } from "@polyglot/core/rewards";
 import { ChevronRight, Plus, Send } from "lucide-vue-next";
-import { computed, onMounted, ref } from "vue";
+import { computed, nextTick, onMounted, ref } from "vue";
+import type { BarAction } from "../lib/action-bar";
 import { ApiError, api } from "../lib/api";
 import { useFriendNews } from "../lib/friend-news";
 import { t } from "../lib/i18n";
@@ -92,6 +99,7 @@ import { oneAtATime } from "../lib/one-at-a-time";
 import { chooseWordUrl } from "../lib/send-to-friend";
 import { toast } from "../lib/toast";
 import type { DictionaryInvitation, Friend, FriendCard, HistoryWord, LearnerProfile } from "../lib/types";
+import ActionMenu from "./ActionMenu.vue";
 import BackLink from "./BackLink.vue";
 import DictionaryInvitations from "./DictionaryInvitations.vue";
 import MonsterFigure from "./MonsterFigure.vue";
@@ -118,6 +126,7 @@ const earned = computed(() =>
   [...LEARNER_REWARDS, ...TEAM_REWARDS].filter(({ id }) => card.value?.progress?.rewards.includes(id)),
 );
 const creating = ref(false);
+const dictionariesTitle = ref<HTMLElement | null>(null);
 const problem = ref<string | null>(null);
 
 const senderOf = (word: HistoryWord): LearnerProfile | null => (word.mine ? (me.value?.profile ?? null) : friend.value);
@@ -145,10 +154,22 @@ const load = oneAtATime(async () => {
   }
 });
 
-function created(): void {
+const another: BarAction = {
+  key: "create",
+  label: t("web.shared.create"),
+  icon: Plus,
+  onSelect: () => {
+    creating.value = true;
+  },
+};
+
+async function created(): Promise<void> {
   creating.value = false;
   toast(t("web.shared.invited"));
-  void load();
+  await load();
+  // The first dictionary takes the button away: focus goes to the list that replaced it.
+  await nextTick();
+  dictionariesTitle.value?.focus();
 }
 
 onMounted(load);

@@ -7,7 +7,7 @@ import type {
   UserLanguageSettings,
   UserLearningLanguage,
 } from "@polyglot/core";
-import { ACTIVATION_NUDGE_SOURCE, logger } from "@polyglot/core";
+import { ACTIVATION_NUDGE_SOURCE, logger, SETUP_DONE_STEP } from "@polyglot/core";
 import { and, count, desc, eq, gte, ilike, inArray, isNotNull, lte, notExists, or, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { escapeLikePattern } from "../like-escape.js";
@@ -376,11 +376,11 @@ export const userRepository = {
    * and are not backfilled, so read `onboarded` — never the step alone — to tell
    * a finished user from one who abandoned on the demo screen.
    */
-  async markOnboarded(userId: number): Promise<User> {
+  async markOnboarded(userId: number, step = SETUP_DONE_STEP): Promise<User> {
     const db = getDb();
     const rows = await db
       .update(users)
-      .set({ onboarded: true, onboardingStep: 4, onboardedAt: new Date() })
+      .set({ onboarded: true, onboardingStep: step, onboardedAt: new Date() })
       .where(eq(users.id, userId))
       .returning();
     return rows[0]!;

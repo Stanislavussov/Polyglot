@@ -1,4 +1,4 @@
-import { canUseTestAccounts, ensureLearnerProfile, type User } from "@polyglot/core";
+import { canUseTestAccounts, ensureLearnerProfile, firstStepsFor, type User } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import type { WebApiConfig } from "../config.js";
 import type { WebServices } from "../services.js";
@@ -26,6 +26,8 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     plan: user.subscriptionPlan,
     onboarded: user.onboarded,
     interfaceLang,
+    /** The short list for a newcomer; null when it has no reason to be there. */
+    firstSteps: firstStepsFor(user, new Date()),
     // What the shell may offer: a menu item that only opened "not available" or a 403 is left out instead.
     features: { progress: motivation.enabled, testAccounts: canUseTestAccounts(user) },
     /** Only an address: the panel has a sign-in of its own, so this opens nothing by itself. */

@@ -415,8 +415,10 @@ export const api = {
   onboarding: () =>
     request<{ onboarded: boolean; step: number; hookWords: Record<string, string[]> }>("GET", "/onboarding"),
   onboardingStep: (step: "native" | "languages" | "demo") => request<void>("POST", "/onboarding/step", { step }),
-  completeOnboarding: () =>
-    request<{ trial: { days: number; words: number; extraDays: number } | null }>("POST", "/onboarding/complete"),
+  completeOnboarding: (quick = false) =>
+    request<{ trial: { days: number; words: number; extraDays: number } | null }>("POST", "/onboarding/complete", {
+      quick,
+    }),
   /** The bot's voice message: the server transcribes a WAV recording with the same model and gate. */
   transcribe: async (audio: Blob): Promise<{ text: string }> => {
     const response = await fetch("/api/voice/transcribe", {
