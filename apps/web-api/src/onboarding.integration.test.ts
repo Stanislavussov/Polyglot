@@ -4,6 +4,8 @@
  * - the step is stored in the same `onboarding_step` the bot uses (1, 2, 3);
  * - reaching the demo grants the onboarding trial once, as the bot does;
  * - the device's timezone becomes the new learner's own: daily limits end at their midnight;
+ * - someone brought by a friend's link gets in with their languages alone, trial included; the rest stays in the
+ *   first steps until they finish it, and finishing is not a second onboarding;
  * - completing marks the account onboarded, so the bot skips its own onboarding.
  */
 import { describe, expect, it } from "vitest";
@@ -43,5 +45,34 @@ describe("web onboarding", () => {
     expect(done).toMatchObject({ status: 200, body: { trial: { days: 7 } } });
     expect((await users.findById(me.id))?.onboarded).toBe(true);
     expect((await call("GET", "/api/me")).body).toMatchObject({ onboarded: true });
+  });
+
+  it("lets a friend's guest in after the languages, and keeps the rest of the setup for later", async () => {
+    const web = await createWebHarness();
+    const login = await web.login(uniqueTelegramId());
+    const call = (method: "GET" | "POST" | "PATCH", url: string, payload?: unknown) =>
+      web.call(login.cookie, method, url, payload);
+    const quick = () => call("POST", "/api/onboarding/complete", { quick: true });
+    const { id } = login.body as { id: number };
+
+    expect(((await call("GET", "/api/settings")).body as { learningLangs: string[] }).learningLangs).toEqual([]);
+    expect((await quick()).status).toBe(409);
+    await call("PATCH", "/api/settings", { nativeLang: "ru", interfaceLang: "ru" });
+    await call("PATCH", "/api/settings", { learningLangs: ["cs"] });
+    expect(await quick()).toMatchObject({ status: 200, body: { trial: { days: 7 } } });
+    const me = async () => (await call("GET", "/api/me")).body;
+    expect(await me()).toMatchObject({ onboarded: true, firstSteps: { setupDone: false } });
+    expect((await call("GET", "/api/onboarding")).body).toMatchObject({
+      step: 2,
+      hookWords: { cs: expect.any(Array) },
+    });
+
+    // Asked twice, it neither finishes the setup nor gives a second trial.
+    await quick();
+    expect(await me()).toMatchObject({ firstSteps: { setupDone: false } });
+    expect((await call("POST", "/api/onboarding/complete")).status).toBe(200);
+    expect(await me()).toMatchObject({ onboarded: true, firstSteps: { setupDone: true } });
+    const subscriptions = await web.bot.services.subscriptionRepository?.findActiveByUser(id);
+    expect(subscriptions?.provider).toBe("trial");
   });
 });

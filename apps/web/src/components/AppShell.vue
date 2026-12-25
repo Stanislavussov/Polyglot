@@ -138,6 +138,7 @@
         class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-[calc(var(--dock-h)+var(--bar-room,0px)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
+        <FirstSteps v-if="stepsLeft.length" class="mb-6" :steps="stepsLeft" @start="startStep" @hide="hideFirstSteps" />
         <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
         <component :is="content" v-else :key="address" />
       </div>
@@ -176,7 +177,9 @@ import {
   subscribeThisDevice,
   switchNoticeShown,
 } from "../lib/push";
+import { type FirstStepId, firstSteps, hideFirstSteps, knownSteps, rememberSteps } from "../lib/first-steps";
 import { shouldOfferGuide } from "../lib/install-guide";
+import { inviteTokenIn } from "../lib/invite-link";
 import {
   answerInstallOffer,
   applyUpdate,
@@ -202,6 +205,7 @@ import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
 import BetaBar from "./BetaBar.vue";
 import BrandMark from "./BrandMark.vue";
+import FirstSteps from "./FirstSteps.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
@@ -423,7 +427,10 @@ onMounted(async () => {
   // A learner who never finished the bot's onboarding gets the same first steps here.
   if (props.page !== "welcome") {
     const learner = await loadMe();
-    if (learner) resumeSaves(learner.id);
+    if (learner) {
+      resumeSaves(learner.id);
+      rememberSteps(learner);
+    }
     if (learner && !learner.onboarded) {
       window.location.replace(welcomeUrl(window.location.pathname, window.location.search));
       return;
@@ -502,9 +509,24 @@ const installOffer = computed(
     shouldOfferGuide({ kind: guideKind.value, onboarding: onboarding.value, offer: guideOffer, now: Date.now() }),
 );
 
+// On the start page and among friends, where a friend's link leads; never above the word that link brings.
+const stepsLeft = computed(() => {
+  const here = page.value === "translate" || (page.value === "friends" && !inviteTokenIn(window.location.pathname + window.location.search));
+  if (!here) return [];
+  // Read again once the offer is answered: the guide walked to its end, or declined for good.
+  const offer = installOfferAnswered.value ? readGuideOffer() : guideOffer;
+  return firstSteps(knownSteps.value, { kind: guideKind.value, offer });
+});
+
+function startStep(id: FirstStepId): void {
+  if (id === "monster") navigate("monster");
+  else if (id === "install") void acceptInstallOffer();
+  else window.location.assign("/welcome/");
+}
+
 const newRewards = computed(() => me.value?.newRewards ?? []);
 const stripNews = computed(() =>
-  topStripNews({ page: page.value, gift: gift.value, rewards: newRewards.value.length > 0, secondWay: secondWayOffer.value, installOffer: installOffer.value }),
+  topStripNews({ page: page.value, gift: gift.value, rewards: newRewards.value.length > 0, secondWay: secondWayOffer.value, installOffer: installOffer.value && !stepsLeft.value.length }),
 );
 
 // The browser's own install window needs this very tap, so a browser that has one skips the guide.

@@ -5,6 +5,8 @@ import {
   isTrial,
   isUnlimitedRole,
   logEvent,
+  SETUP_DONE_STEP,
+  SETUP_LEFT_STEP,
   TRIAL_DAYS,
   TRIAL_EXTENSION_DAYS,
   TRIAL_EXTENSION_WORDS,
@@ -21,6 +23,8 @@ const STEPS = { native: 1, languages: 2, demo: 3 } as const;
 // The first three hook words per language are the bot's demo picks.
 const HOOK_PICKS = 3;
 
+/** `quick`: came by a friend's link and answered only what the word needs; the rest waits in the first steps. */
+const completeSchema = z.object({ quick: z.boolean().optional() });
 const stepSchema = z.object({ step: z.enum(["native", "languages", "demo"]) });
 
 // A gift, not a step: a failure leaves the learner on free and onboarding goes on, as in the bot.
@@ -69,18 +73,25 @@ export function onboardingRoutes(app: FastifyInstance, services: WebServices): v
 
   app.post("/api/onboarding/complete", async (request, reply) => {
     const user = request.learner;
+    const quick = completeSchema.safeParse(request.body ?? {}).data?.quick ?? false;
     const settings = await services.userRepository.getSettings(user.id);
     // Without languages the translator has nothing to translate into; the page sends the learner back a step.
     if (!user.onboarded && (!settings?.nativeLang || (settings.learningLangs ?? []).length === 0)) {
       return reply.status(409).send({ code: "languages_missing" });
     }
     if (!user.onboarded) {
-      await services.userRepository.markOnboarded(user.id);
+      // They never open the demo, where the others get it.
+      if (quick) await grantTrialQuietly(services, user);
+      await services.userRepository.markOnboarded(user.id, quick ? SETUP_LEFT_STEP : SETUP_DONE_STEP);
       logEvent("onboarding.completed", {
         nativeLang: settings?.nativeLang,
         learningLangs: settings?.learningLangs,
         surface: "web",
+        quick,
       });
+    } else if (!quick && user.onboardingStep === SETUP_LEFT_STEP) {
+      await services.userRepository.updateOnboardingStep(user.id, SETUP_DONE_STEP);
+      logEvent("onboarding.setup_finished", { learningLangs: settings?.learningLangs, surface: "web" });
     }
     const active = await services.subscriptionRepository?.findActiveByUser(user.id).catch(() => null);
     return {
