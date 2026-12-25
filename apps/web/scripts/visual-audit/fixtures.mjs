@@ -269,7 +269,7 @@ export function fixtures(long, ui = "en") {
       upgradeUrl: "https://t.me/bot",
     },
     "GET /dictionaries": { items: dictionaries },
-    "GET /dictionary": { items: [1, 2, 3, 4, 5, 6].map(item), audio: "ok", dictionary: dictionaries[process.env.SHARED ? 1 : 0], cover: process.env.REWARDS ? { teamDays: Number(process.env.REWARDS), sharedId: Number(process.env.COVER ?? 1), monsters: ["pear", "ghost", "round", "cube"].slice(0, long ? 4 : 3).concat(process.env.TEAM === "10" ? ["pear", "ghost", "round", "cube", "pear", "ghost", "round"] : []).map((body) => ({ ...BUILT_MONSTER, body })) } : null, total: long ? 12345 : 6, page: 1, pageSize: 20 },
+    "GET /dictionary": { items: [1, 2, 3, 4, 5, 6].map(item), audio: "ok", dictionary: dictionaries[process.env.SHARED ? 1 : 0], cover: process.env.REWARDS || process.env.SHARED ? { teamDays: Number(process.env.REWARDS ?? 0), sharedId: Number(process.env.COVER ?? 1), monsters: Array.from({ length: Number(process.env.TEAM ?? (long ? 10 : 3)) }, (_, i) => ({ ...BUILT_MONSTER, body: ["pear", "ghost", "round", "cube"][i % 4] })) } : null, total: long ? 12345 : 6, page: 1, pageSize: 20 },
     "GET /dictionary/1": entry,
     "GET /loader/translate": { emoji: ["🤔"], stages: [["Thinking…"]] },
     "POST /translate": card,

@@ -354,10 +354,6 @@ describe("rewards for words day after day", () => {
 
   it("gives everyone a medal and the dictionary a cover when the last member completes the days", async () => {
     const { web, ann, bob, annsId, join, daysBefore } = await kitchen();
-    const bobsId = await join(bob);
-    await daysBefore(ann, annsId, 4);
-    await daysBefore(bob, bobsId, 4);
-    await ann.put(await ann.save("nůž", "нож"), annsId);
     const cover = async (person: Person, dictionaryId: number) =>
       (
         await person.call<{ cover: { teamDays: number; sharedId: number; monsters: object[] } | null }>(
@@ -366,6 +362,12 @@ describe("rewards for words day after day", () => {
         )
       ).body.cover;
     expect(await cover(ann, annsId)).toBeNull();
+    const bobsId = await join(bob);
+    await daysBefore(ann, annsId, 4);
+    await daysBefore(bob, bobsId, 4);
+    await ann.put(await ann.save("nůž", "нож"), annsId);
+    // The plain one a team starts with.
+    expect(await cover(ann, annsId)).toMatchObject({ teamDays: 0, monsters: [{}, {}] });
 
     const stamp = () => web.services.friendNews.stampOf(ann.userId);
     const before = stamp();
@@ -378,6 +380,31 @@ describe("rewards for words day after day", () => {
     expect(earned).toMatchObject({ teamDays: 5, monsters: [{}, {}] });
     // The same place of the day for both.
     expect(await cover(bob, bobsId)).toEqual(earned);
+  });
+
+  it("needs four of a bigger team, and rewards the fifth once they have kept the days too", async () => {
+    const { web, ann, bob, cyril, annsId, join, daysBefore } = await kitchen();
+    const friends = [bob, cyril, await signIn(web, ["cs"]), await signIn(web, ["cs"])];
+    const members = [];
+    for (const person of friends) {
+      if (person !== bob && person !== cyril) await befriend(ann, person);
+      members.push({ person, dictionaryId: await join(person) });
+    }
+    const late = members.pop();
+    if (!late) throw new Error("no fifth member");
+    for (const { person, dictionaryId } of members) await daysBefore(person, dictionaryId, 5);
+    await daysBefore(ann, annsId, 4);
+    await ann.put(await ann.save("nůž", "нож"), annsId);
+
+    for (const { person } of members) expect((await rewardsOf(person)).earned).toContain("team_squad");
+    expect((await rewardsOf(ann)).earned).toContain("team_squad");
+    expect((await rewardsOf(late.person)).earned).toEqual([]);
+    const page = await late.person.call<object>("GET", `/api/dictionary?dictionary=${late.dictionaryId}`);
+    expect(page.body).toMatchObject({ cover: { teamDays: 5 } });
+
+    await daysBefore(late.person, late.dictionaryId, 4);
+    await late.person.put(await late.person.save("talíř", "тарелка"), late.dictionaryId);
+    expect((await rewardsOf(late.person)).earned.sort()).toEqual(["fox", "team_squad"]);
   });
 
   it("counts a word added in the bot, and the bot says what it earned", async () => {

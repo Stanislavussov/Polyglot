@@ -4,7 +4,7 @@
       <p class="mb-4 rounded-2xl bg-primary-soft px-4 py-3 text-center text-sm text-primary-soft-fg">{{ t("web.login.beta") }}</p>
       <section class="card px-6 py-8 text-center sm:px-8 sm:py-10" aria-labelledby="login-title">
         <MonsterMark class="mx-auto size-14" />
-        <h1 id="login-title" class="mt-6 text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
+        <h1 id="login-title" ref="title" tabindex="-1" class="outline-none mt-6 text-balance text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
         <p v-if="promoCode" class="mt-3 text-base">{{ t("web.promo.loginHint") }}</p>
         <p v-else-if="invite" class="mt-3 text-base">{{ t(isWordToken(invite) ? "web.friends.loginWordHint" : "web.friends.loginHint") }}</p>
 
@@ -13,12 +13,21 @@
             Dev login
           </button>
           <BotSignInWait v-else-if="waiting" :href="waiting.webHref" :code="waiting.code" @cancel="stopWaiting" />
+          <PasskeyPanel
+            v-else-if="choosingPasskey"
+            :busy="notice === 'signing-in'"
+            @sign-in="enter(signInWithPasskey, { whenCancelled: 'other-device' })"
+            @sign-up="enter(signUpWithPasskey, { isNew: true })"
+            @cancel="closePasskey"
+          />
           <SignInButtons
             v-else-if="config"
             :bot-id="config.botId"
             :google-client-id="config.googleClientId"
             :telegram-href="config.botSignIn.href"
+            :passkey="passkeysWork()"
             :busy="notice === 'signing-in'"
+            @passkey="openPasskey"
             @telegram-opened="waitForBot(config.botSignIn, Date.now())"
             @unavailable="notice = 'unavailable'"
           />
@@ -29,7 +38,7 @@
         </div>
 
         <!-- One slot: the hint for bot users, replaced by a message when there is one, so nothing jumps. -->
-        <div class="mt-4" :class="{ 'min-h-11': !waiting }" aria-live="polite">
+        <div class="mt-4" :class="{ 'min-h-11': !waiting && !choosingPasskey }" aria-live="polite">
           <p v-if="notice === 'signing-in'" class="flex items-center justify-center gap-2 text-sm text-ink-muted">
             <LoaderCircle class="size-4 animate-spin" aria-hidden="true" />
             {{ t("web.login.signingIn") }}
@@ -37,20 +46,20 @@
           <p
             v-else-if="noticeText"
             role="alert"
-            class="rounded-xl px-4 py-3 text-sm"
-            :class="notice === 'cancelled' ? 'bg-surface-muted text-ink-muted' : 'bg-danger-soft text-danger'"
+            class="text-balance rounded-xl px-4 py-3 text-sm"
+            :class="notice === 'cancelled' || notice === 'other-device' ? 'bg-surface-muted text-ink-muted' : 'bg-danger-soft text-danger'"
           >
             {{ noticeText }}
           </p>
           <!-- A reload, as the installed app has no reload button of its own; the address keeps the page to return to. -->
           <button v-if="notice === 'unavailable'" type="button" class="btn-secondary mt-3" @click="reload">{{ t("web.common.retry") }}</button>
-          <p v-if="!notice && config && !waiting" class="text-sm text-ink-muted">
+          <p v-if="!notice && config && !waiting && !choosingPasskey" class="text-balance text-sm text-ink-muted">
             {{ t("web.login.botHint") }}
           </p>
         </div>
 
         <button
-          v-if="config && phoneReady && !waiting"
+          v-if="config && phoneReady && !waiting && !choosingPasskey"
           type="button"
           :disabled="notice === 'signing-in'"
           class="mt-2 inline-flex min-h-11 items-center text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
@@ -66,11 +75,12 @@
 <script setup lang="ts">
 import { isWordToken } from "@polyglot/core/word-link";
 import { LoaderCircle } from "lucide-vue-next";
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref } from "vue";
 import { api } from "../lib/api";
 import { type BotSignIn, forgetBotSignIn, newBotSignIn, pollBotSignIn, savedBotSignIn } from "../lib/bot-sign-in";
 import { claimDevice } from "../lib/device-data";
 import { takeGoogleReturn } from "../lib/google-sign-in";
+import { passkeyFailure, passkeysWork, signInWithPasskey, signUpWithPasskey } from "../lib/passkey";
 import { returnPath } from "../lib/return-path";
 import type { Me } from "../lib/types";
 import { lang, setLang, t } from "../lib/i18n";
@@ -79,6 +89,7 @@ import { promoCodeIn } from "../lib/promo";
 import { inTelegramBrowser } from "../lib/pwa-runtime";
 import { isStandalone } from "../lib/push";
 import { withRetries } from "../lib/retry";
+import { offerSecondWay } from "../lib/second-way";
 import {
   loadTelegramWidget,
   openTelegramLogin,
@@ -87,12 +98,14 @@ import {
 } from "../lib/sign-in-widgets";
 import BotSignInWait from "./BotSignInWait.vue";
 import MonsterMark from "./MonsterMark.vue";
+import PasskeyPanel from "./PasskeyPanel.vue";
 import SignInButtons from "./SignInButtons.vue";
 
-type Notice = "signing-in" | "failed" | "cancelled" | "unavailable";
+type Notice = "signing-in" | "failed" | "cancelled" | "other-device" | "unavailable";
 const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
   failed: "web.login.failed",
   cancelled: "web.login.cancelled",
+  "other-device": "web.passkey.otherDevice",
   unavailable: "web.login.unavailable",
 };
 
@@ -101,6 +114,8 @@ const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
 const phoneWorks = !inTelegramBrowser() && !isStandalone();
 const phoneReady = ref(false);
 const config = ref<{ botId: number; botSignIn: BotSignIn; googleClientId: string | null } | null>(null);
+const choosingPasskey = ref(false);
+const title = ref<HTMLElement | null>(null);
 const waiting = ref<BotSignIn | null>(null);
 let stopPolling: (() => void) | null = null;
 const promoCode = promoCodeIn(returnPath(window.location.search));
@@ -111,16 +126,34 @@ const noticeText = computed(() =>
   notice.value && notice.value !== "signing-in" ? t(NOTICE_TEXT[notice.value]) : null,
 );
 
-async function enter(login: () => Promise<Me>): Promise<void> {
+async function enter(
+  login: () => Promise<Me>,
+  { whenCancelled = "cancelled", isNew = false }: { whenCancelled?: Notice; isNew?: boolean } = {},
+): Promise<void> {
   notice.value = "signing-in";
   try {
     const me = await login();
     claimDevice(me.id);
+    // After claiming, which clears what the last person left here.
+    if (isNew) offerSecondWay();
     await setLang(me.interfaceLang);
     window.location.replace(returnPath(window.location.search));
-  } catch {
-    notice.value = "failed";
+  } catch (error) {
+    notice.value = passkeyFailure(error) === "cancelled" ? whenCancelled : "failed";
   }
+}
+
+function openPasskey(): void {
+  notice.value = null;
+  choosingPasskey.value = true;
+}
+
+async function closePasskey(): Promise<void> {
+  notice.value = null;
+  choosingPasskey.value = false;
+  // The pressed button is gone with its panel.
+  await nextTick();
+  title.value?.focus();
 }
 
 function waitForBot(signIn: BotSignIn, since: number): void {

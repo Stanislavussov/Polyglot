@@ -77,14 +77,16 @@ export async function ownedLiveEntry(services: WebServices, userId: number, entr
   return entry && entry.userId === userId && entry.isActive ? entry : null;
 }
 
-/** What the members of a shared dictionary see above its words once they have kept it up together; null before that. */
+/** What the members of a shared dictionary see above its words; null while nobody has joined yet. */
 async function teamCover(services: WebServices, userId: number, dictionaryId: number) {
   const shared = services.sharedDictionaryRepository;
   const teamDays = (await shared.dictionariesOf(userId)).get(dictionaryId);
-  const sharedId = teamDays ? await shared.findByDictionary(dictionaryId) : null;
-  if (!teamDays || sharedId === null) return null;
+  const sharedId = teamDays === undefined ? null : await shared.findByDictionary(dictionaryId);
+  if (teamDays === undefined || sharedId === null) return null;
   const people = await shared.people(sharedId);
   const joined = people.filter((person) => person.dictionaryId !== null);
+  // An earned cover stays also with the one who is left.
+  if (teamDays === 0 && joined.length < 2) return null;
   return { teamDays, sharedId, monsters: joined.map(({ monster }) => monster) };
 }
 

@@ -31,3 +31,12 @@ export function daysInRow(days: readonly string[], today: string): number {
   }
   return goOn(dayNumber(today)) ? count : 0;
 }
+
+/** So many keep the days for the whole team: in a big one somebody is always away, and nobody should be to blame. */
+const ENOUGH_MEMBERS = 4;
+
+/** Days in a row of the team, from its members' own: up to four members everybody counts, in a bigger team the best four. */
+export function teamDaysInRow(memberDays: readonly number[]): number {
+  const best = [...memberDays].sort((a, b) => b - a).slice(0, ENOUGH_MEMBERS);
+  return best.at(-1) ?? 0;
+}

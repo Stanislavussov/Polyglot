@@ -8,6 +8,7 @@ export const PRACTICE_MODES = [
   "explain",
   "run",
   "lock",
+  "slope",
   "kids",
   "pick",
   "expressions",

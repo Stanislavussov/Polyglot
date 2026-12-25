@@ -69,6 +69,7 @@ export const PAGES = {
   explain: "/learn/explain/",
   run: "/learn/run/",
   lock: "/learn/lock/",
+  slope: "/learn/slope/",
   kids: "/learn/kids/",
   welcome: "/welcome/",
   extension: "/extension/?challenge=audit",
@@ -476,6 +477,20 @@ async function runWalk(page, shot) {
     for (const problem of await page.evaluate(runStageChecks)) problems.push(`${state}: ${problem}`);
     await shot(state, false);
   };
+  // One topic alone: the field with everything ticked, nothing ticked, then one.
+  await page.locator("section .field[aria-haspopup=dialog]").click();
+  const topics = page.locator("[role=dialog] input[type=checkbox]");
+  await topics.first().waitFor();
+  await page.waitForTimeout(300);
+  const menu = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  await shot("topics", false);
+  await topics.first().click();
+  if (await page.locator("section .btn-primary").first().isEnabled()) problems.push("topics: a run can begin with none");
+  await page.waitForTimeout(300);
+  await shot("none", false);
+  await topics.nth(2).click();
+  await page.keyboard.press("Escape");
+  await page.locator("[role=dialog]").waitFor({ state: "detached" });
   await page.locator("section .btn-primary").first().click();
   // Software rendering is slow, hence the long waits.
   await page.locator(".stage .hud").waitFor({ timeout: 60_000 });
@@ -487,6 +502,51 @@ async function runWalk(page, shot) {
   await check("paused");
   await page.locator(".stage .btn-primary").click();
   await page.locator(".stage").waitFor({ state: "detached", timeout: 240_000 });
+  await shot("done", false);
+  return {
+    problems,
+    menu,
+    checks: await page.evaluate(pageChecks),
+    contrast: [...menu.contrast, ...(await page.evaluate(contrastChecks))],
+  };
+}
+
+/**
+ * Rides down the slope: the word to hold, a new pair, its tail, a question, its answer, the pause. A whole ride takes over
+ * two minutes, so only a phone and a computer go down to the end.
+ */
+async function slopeWalk(page, shot, { theme, view }) {
+  const problems = [];
+  const check = async (state) => {
+    for (const problem of await page.evaluate(runStageChecks)) problems.push(`${state}: ${problem}`);
+    await shot(state, false);
+  };
+  if (theme === "dark") await page.locator(".choice").nth(1).click();
+  await page.locator("section .btn-primary").first().click();
+  await page.locator(".stage .question .text-2xl").waitFor({ timeout: 30_000 });
+  await check("head");
+  await page.locator(".stage .question .text-xl").waitFor({ timeout: 30_000 });
+  // Always jumping: new words are caught, and sooner or later a wrong one breaks the tail.
+  const jumping = setInterval(() => {
+    page.evaluate(() => document.querySelector(".stage .jump:not(.chosen, [inert] *)")?.click()).catch(() => undefined);
+  }, 300);
+  try {
+    await page.waitForTimeout(3950);
+    await check("new");
+    await page.locator(".stage .try").waitFor({ timeout: 60_000 });
+    await page.waitForTimeout(3000);
+    await check("ask");
+    await page.locator(".stage .mark").waitFor({ timeout: 30_000 });
+    await check("answer");
+    await page.keyboard.press("KeyP");
+    await page.locator(".stage .btn-primary").waitFor();
+    await check("paused");
+    if (["390x844", "1440x900"].includes(view)) await page.locator(".stage .btn-primary").click();
+    else await page.locator(".stage .btn-secondary").click();
+    await page.locator(".stage").waitFor({ state: "detached", timeout: 400_000 });
+  } finally {
+    clearInterval(jumping);
+  }
   await shot("done", false);
   return { problems, checks: await page.evaluate(pageChecks), contrast: await page.evaluate(contrastChecks) };
 }
@@ -814,6 +874,10 @@ async function audit() {
           entry.run = await runWalk(page, shot);
           entry.contrast.push(...entry.run.contrast);
         }
+        if (name === "slope") {
+          entry.slope = await slopeWalk(page, shot, { theme, view });
+          entry.contrast.push(...entry.slope.contrast);
+        }
         const walks = {
           lock: lockWalk,
           share: shareWalk,
@@ -862,7 +926,7 @@ function summarize(report, failures) {
   // A page the checks could not finish is unchecked, not clean.
   const problems = [...failures];
   for (const entry of report) {
-    const checks = [entry, entry.card, entry.open, entry.run?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
+    const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));
@@ -878,6 +942,7 @@ function summarize(report, failures) {
     for (const problem of entry.stage ?? []) problems.push(`${entry.tag}: kids mode, ${problem}`);
     for (const problem of entry.feed ?? []) problems.push(`${entry.tag}: feed the monster, ${problem}`);
     for (const problem of entry.run?.problems ?? []) problems.push(`${entry.tag}: run by the phrase, ${problem}`);
+    for (const problem of entry.slope?.problems ?? []) problems.push(`${entry.tag}: the slope, ${problem}`);
     if (entry.modeBoxTops) {
       const [, mentor, grammar] = entry.modeBoxTops;
       if (mentor !== grammar) problems.push(`${entry.tag}: the text box moves between modes ${entry.modeBoxTops.join(" → ")}`);

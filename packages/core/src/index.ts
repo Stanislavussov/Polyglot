@@ -84,6 +84,8 @@ export type {
   NotificationUser,
 } from "./ports/notification.repository.js";
 export type { NotificationTemplateRepository } from "./ports/notification-template.repository.js";
+export type { PasskeyAnswer, PasskeyVerifier } from "./ports/passkey.port.js";
+export type { PasskeyRepository } from "./ports/passkey.repository.js";
 export type {
   ChargeState,
   ChargeStatus,
@@ -348,6 +350,7 @@ export * from "./modules/grammar-check/index.js";
 export { defaultDictionaryName } from "./modules/i18n/default-dictionary-name.js";
 export * from "./modules/i18n/index.js";
 export * from "./modules/identity/accounts.js";
+export { createPasskeys, PASSKEY_CHANNEL } from "./modules/identity/passkeys.js";
 export { canUseTestAccounts, createTestAccounts, removeOldTestAccounts } from "./modules/identity/test-accounts.js";
 export { createWebLogin } from "./modules/identity/web-login.js";
 export * from "./modules/idiom-analysis/index.js";
@@ -548,6 +551,7 @@ export {
 } from "./modules/video-vocabulary/index.js";
 export {
   creatorAvatar,
+  fillCreatorAvatars,
   findVideos,
   getVideoCreatorGroups,
   getVideoCreatorLanguages,

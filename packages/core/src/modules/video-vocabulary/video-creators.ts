@@ -1,4 +1,5 @@
 import type { FoundVideo, VideoSearchPort } from "../../ports/video-search.port.js";
+import type { VideoVocabularyRepository } from "../../ports/video-vocabulary.repository.js";
 
 export const VIDEO_CREATOR_GROUPS = ["talk", "streamers", "news"] as const;
 export type VideoCreatorGroupId = (typeof VIDEO_CREATOR_GROUPS)[number];
@@ -142,21 +143,76 @@ export async function findVideos(
   return found.slice(0, MAX_FOUND_VIDEOS);
 }
 
+/** Case and punctuation aside: a channel "А поговорить?" is the "А поговорить" of our list. */
+function plainName(name: string): string {
+  return name
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
 /**
  * The creator's picture, read off their own videos among the found ones; null when none is surely theirs. A name
  * search also returns namesakes and reuploads, so a channel called otherwise needs two videos and a shared name.
  */
 export function creatorAvatar(lang: string, creatorId: string, videos: readonly FoundVideo[]): string | null {
-  const name = findCreator(lang, creatorId)?.name.toLowerCase();
+  const name = findCreator(lang, creatorId)?.name;
   if (!name) return null;
-  const exact = videos.find((video) => video.channelAvatarUrl && video.channel.toLowerCase() === name);
+  const wanted = plainName(name);
+  const exact = videos.find((video) => video.channelAvatarUrl && plainName(video.channel) === wanted);
   if (exact) return exact.channelAvatarUrl;
   const byChannel = new Map<string, FoundVideo[]>();
   for (const video of videos) {
-    const channel = video.channel.toLowerCase();
-    if (!channel || !(channel.includes(name) || name.includes(channel))) continue;
+    const channel = plainName(video.channel);
+    if (!channel || !(channel.includes(wanted) || wanted.includes(channel))) continue;
     byChannel.set(channel, [...(byChannel.get(channel) ?? []), video]);
   }
   const [most] = [...byChannel.values()].sort((a, b) => b.length - a.length);
   return most && most.length > 1 ? (most[0]?.channelAvatarUrl ?? null) : null;
+}
+
+const AVATAR_SEARCH_GAP_MS = 2_000;
+const MAX_FAILURES_IN_A_ROW = 3;
+
+/**
+ * Finds the pictures still missing for the creators on offer, so a learner sees them without opening anyone.
+ * One search at a time with a pause, and none after several failures in a row: YouTube blocks an address that
+ * asks too fast, and the same address serves the learners' own searches.
+ */
+export async function fillCreatorAvatars(deps: {
+  search: VideoSearchPort;
+  repository: Pick<VideoVocabularyRepository, "findCreatorAvatars" | "saveCreatorAvatar">;
+  pause?: (ms: number) => Promise<void>;
+}): Promise<{ saved: number; notFound: string[]; failed: number }> {
+  const pause = deps.pause ?? ((ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const languages = [...getVideoCreatorLanguages()];
+  const known = new Set(
+    (await deps.repository.findCreatorAvatars(languages)).map((avatar) => `${avatar.language}:${avatar.creatorId}`),
+  );
+  const missing = languages.flatMap((language) =>
+    getVideoCreatorGroups(language)
+      .flatMap((group) => group.creators)
+      .filter((creator) => !known.has(`${language}:${creator.id}`))
+      .map((creator) => ({ language, creator })),
+  );
+
+  const result = { saved: 0, notFound: [] as string[], failed: 0 };
+  let failuresInARow = 0;
+  for (const { language, creator } of missing) {
+    try {
+      const avatarUrl = creatorAvatar(language, creator.id, await deps.search.search(creator.name, language));
+      if (avatarUrl) {
+        await deps.repository.saveCreatorAvatar({ language, creatorId: creator.id, avatarUrl });
+        result.saved++;
+      } else result.notFound.push(`${language}:${creator.id}`);
+      failuresInARow = 0;
+    } catch {
+      result.failed++;
+      failuresInARow++;
+      if (failuresInARow === MAX_FAILURES_IN_A_ROW) break;
+    }
+    await pause(AVATAR_SEARCH_GAP_MS);
+  }
+  return result;
 }

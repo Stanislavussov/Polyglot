@@ -44,11 +44,16 @@
   }
 
   input[type="checkbox"] {
-    @apply rounded checked:border-primary checked:bg-primary;
+    @apply rounded checked:border-primary checked:bg-primary indeterminate:border-primary indeterminate:bg-primary;
   }
 
   input[type="checkbox"]:checked {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.5 8.4 3 3 6-6.6'/%3E%3C/svg%3E");
+  }
+
+  /* Part of the list is ticked: a dash. */
+  input[type="checkbox"]:indeterminate {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
   }
 
   input[type="radio"] {
@@ -125,7 +130,7 @@
 
   /* A sign-in provider button: 40px pill, logo left, label centred; a long label wraps and the pill grows instead of overflowing. */
   .provider-btn {
-    @apply relative flex min-h-10 w-full items-center justify-center rounded-full border border-provider-line bg-provider px-12 py-2 text-center text-sm leading-tight font-medium text-provider-fg transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100;
+    @apply relative flex min-h-10 w-full items-center justify-center rounded-full border border-provider-line bg-provider px-10 py-2 text-center text-sm leading-tight font-medium text-provider-fg transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100;
   }
 
   .page-title {
@@ -225,6 +230,27 @@
   .collapse-box > * {
     min-width: 0;
     min-height: 0;
+  }
+
+  /* A game painted in a canvas. A finger on it never scrolls the page, so the whole game fits what the header and the dock
+     leave. svh, not dvh: no resizing as Safari's bar folds. */
+  .game-stage {
+    --room: calc(100svh - 2rem);
+    height: min(var(--room), 52rem);
+    scroll-margin-top: 1rem;
+    -webkit-touch-callout: none;
+  }
+  @media (max-width: 767px) {
+    .game-stage {
+      --room: calc(100svh - 3.5rem - var(--dock-h, 0px) - 1rem);
+      scroll-margin-top: 4rem;
+    }
+  }
+
+  /* What lies over the picture of such a game: a text or a button. */
+  .game-plate {
+    background: var(--color-surface);
+    color: var(--color-ink);
   }
 
   /* A pickable tile (checkbox, radio or toggle): outlined until chosen; a checked input inside, or .choice-on, fills it

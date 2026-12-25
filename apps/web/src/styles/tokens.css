@@ -15,6 +15,7 @@
  * (7:1 or better); the scene is a day in light and a night in dark, both
  * greyed on purpose: what is played with stands out, never the hills behind it.
  * monster-* paint a learner's own monster (lib/monster-art.ts): the same in both themes, since it is their picture.
+ * slope-* paint the snowy hills (lib/slope/painter.ts): at sunset, after it when the theme is dark.
  * kids-* are the colours kids mode teaches: plain enough that each has one name, the same in both themes.
  * provider-* are the sign-in buttons, after Google's branding guidelines
  * (developers.google.com/identity/branding-guidelines); brand-* are the providers' own logo colours.
@@ -114,6 +115,17 @@
   --color-kids-pink: #ff7eb6;
   --color-kids-purple: #8e44d6;
   --color-kids-glass: #ffffff;
+  --color-slope-sky: #8f7fc4;
+  --color-slope-glow: #ffc9a3;
+  --color-slope-sun: #fff1cf;
+  --color-slope-peaks: #b79ac9;
+  --color-slope-hills: #9a86bd;
+  --color-slope-snow: #fbf6fb;
+  --color-slope-shade: #d3c8e6;
+  --color-slope-pine: #4b5a8c;
+  --color-slope-bark: #4a3a5c;
+  --color-slope-post: #2c2748;
+  --color-slope-lantern: #ffd98a;
   --color-provider: #ffffff;
   --color-provider-line: #747775;
   --color-provider-fg: #1f1f1f;
@@ -206,6 +218,17 @@
   --color-kids-pink: #ff7eb6;
   --color-kids-purple: #8e44d6;
   --color-kids-glass: #ffffff;
+  --color-slope-sky: #141a3a;
+  --color-slope-glow: #7b3f68;
+  --color-slope-sun: #ffd9a0;
+  --color-slope-peaks: #3f3363;
+  --color-slope-hills: #2f2a55;
+  --color-slope-snow: #8f93bd;
+  --color-slope-shade: #4c4f80;
+  --color-slope-pine: #1d2347;
+  --color-slope-bark: #1a1733;
+  --color-slope-post: #0f0e24;
+  --color-slope-lantern: #ffc766;
   --color-provider: #131314;
   --color-provider-line: #8e918f;
   --color-provider-fg: #e3e3e3;
@@ -297,6 +320,17 @@
   --color-kids-pink: #ff7eb6;
   --color-kids-purple: #8e44d6;
   --color-kids-glass: #ffffff;
+  --color-slope-sky: #141a3a;
+  --color-slope-glow: #7b3f68;
+  --color-slope-sun: #ffd9a0;
+  --color-slope-peaks: #3f3363;
+  --color-slope-hills: #2f2a55;
+  --color-slope-snow: #8f93bd;
+  --color-slope-shade: #4c4f80;
+  --color-slope-pine: #1d2347;
+  --color-slope-bark: #1a1733;
+  --color-slope-post: #0f0e24;
+  --color-slope-lantern: #ffc766;
   --color-provider: #131314;
   --color-provider-line: #8e918f;
   --color-provider-fg: #e3e3e3;

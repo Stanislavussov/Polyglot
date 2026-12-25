@@ -89,6 +89,14 @@
           <div>
             <TopStrip v-if="stripNews === 'gift'" :text="gift ?? ''" href="/progress/" :hide-label="t('web.push.noticeClose')" @open="openGift" @hide="gift = null" />
             <TopStrip
+              v-else-if="stripNews === 'second-way'"
+              :text="t('web.passkey.strip')"
+              href="/settings/"
+              :hide-label="t('web.push.noticeClose')"
+              @open="openSecondWay"
+              @hide="endSecondWayOffer"
+            />
+            <TopStrip
               v-else-if="stripNews === 'reward'"
               :text="t('web.rewards.new', { name: rewardNames(newRewards) })"
               href="/progress/"
@@ -185,6 +193,7 @@ import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
+import { askForSignInSheet, endSecondWayOffer, secondWayOffer } from "../lib/second-way";
 import { topStripNews } from "../lib/top-strip";
 import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
@@ -231,6 +240,7 @@ import ExplainView from "./ExplainView.vue";
 import FeedView from "./FeedView.vue";
 import KidsView from "./KidsView.vue";
 import RunView from "./RunView.vue";
+import SlopeView from "./SlopeView.vue";
 import SnakeView from "./SnakeView.vue";
 import WordAskView from "./WordAskView.vue";
 import WordPickerView from "./WordPickerView.vue";
@@ -265,6 +275,7 @@ const views = {
   explain: ExplainView,
   run: RunView,
   lock: LockView,
+  slope: SlopeView,
   kids: KidsView,
   ask: WordAskView,
   extension: ConnectExtensionView,
@@ -299,6 +310,7 @@ const PAGE_PATH: Record<PageName, string> = {
   explain: "/learn/explain/",
   run: "/learn/run/",
   lock: "/learn/lock/",
+  slope: "/learn/slope/",
   kids: "/learn/kids/",
   ask: "/dictionary/ask/",
   extension: "/extension/",
@@ -333,6 +345,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   explain: "web.explain.title",
   run: "web.run.title",
   lock: "web.lock.title",
+  slope: "web.slope.title",
   kids: "web.kids.title",
   ask: "web.nav.dictionary",
   extension: "web.extension.title",
@@ -481,7 +494,7 @@ const installOffer = computed(
 
 const newRewards = computed(() => me.value?.newRewards ?? []);
 const stripNews = computed(() =>
-  topStripNews({ page: page.value, gift: gift.value, rewards: newRewards.value.length > 0, installOffer: installOffer.value }),
+  topStripNews({ page: page.value, gift: gift.value, rewards: newRewards.value.length > 0, secondWay: secondWayOffer.value, installOffer: installOffer.value }),
 );
 
 // The browser's own install window needs this very tap, so a browser that has one skips the guide.
@@ -517,6 +530,12 @@ watch(
   },
   { immediate: true },
 );
+
+function openSecondWay(): void {
+  endSecondWayOffer();
+  askForSignInSheet();
+  navigate("settings");
+}
 
 function openGift(): void {
   gift.value = null;

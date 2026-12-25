@@ -7,6 +7,7 @@ import {
   MessageSquareQuote,
   MessagesSquare,
   MonitorPlay,
+  MountainSnow,
   Newspaper,
   Presentation,
   Rabbit,
@@ -20,17 +21,17 @@ import type { Component } from "vue";
 import type { Hue } from "./hues";
 import type { LearnPageName, Me } from "./types";
 
-export type GamePage = "snake" | "feed" | "explain" | "run" | "lock";
+export type GamePage = "snake" | "feed" | "explain" | "run" | "slope" | "lock";
+
+export type ActivityPage = Exclude<LearnPageName, "learn" | "games" | GamePage>;
 
 export interface LearnMode {
-  page: Exclude<LearnPageName, "learn" | "games">;
+  page: GamePage | ActivityPage;
   href: string;
   icon: Component;
   hue: Hue;
-  /** Scallops of the icon's shape: a different outline per mode, so tiles differ by more than colour. */
-  lobes: number;
   /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin, the phrase run
-   *  to those who learn English, the one language it has phrases in. */
+   *  and the slope to those who learn English, the one language they have content in. */
   needs?: keyof LearnFeatures;
   /** In no menu for anyone, the admin included (owner, 2026-12-24). The page itself still opens by its address. */
   hidden?: boolean;
@@ -40,78 +41,82 @@ export interface LearnMode {
 
 export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk"> & { english: boolean };
 
-export interface LearnModeGroup {
-  key: "play" | "discover" | "practice" | "kids";
+export interface ActivityGroup {
+  key: "discover" | "practice" | "kids";
   modes: readonly LearnMode[];
 }
 
-// The one list behind the Learn page, the phone's Learn sheet and the lit menu entry: a new game or mode is added here only.
-// A game first, for a spare minute; then ways to collect words, ways to train them last. Flashcards are not here:
-// Review has its own place in the menu.
-export const LEARN_MODE_GROUPS: readonly LearnModeGroup[] = [
-  {
-    key: "play",
-    modes: [
-      // First by the owner's choice (2026-12-24).
-      { page: "run", href: "/learn/run/", icon: Rabbit, hue: "red", lobes: 6, needs: "english" },
-      { page: "snake", href: "/learn/snake/", icon: Worm, hue: "green", lobes: 8 },
-      { page: "feed", href: "/learn/feed/", icon: Candy, hue: "blue", lobes: 10 },
-      { page: "explain", href: "/learn/explain/", icon: Speech, hue: "yellow", lobes: 7 },
-      // A safe, not a lock: a lock beside a name reads as "paid".
-      { page: "lock", href: "/learn/lock/", icon: Vault, hue: "violet", lobes: 9 },
-    ],
-  },
+// Games and activities are two places that never list each other's modes (owner, 2026-12-24). A new game is added to GAMES,
+// a new activity to ACTIVITY_GROUPS, and nowhere else: the pages, the phone's sheet and the lit menu entry read these.
+export const GAMES: readonly LearnMode[] = [
+  // First by the owner's choice (2026-12-24).
+  { page: "run", href: "/learn/run/", icon: Rabbit, hue: "red", needs: "english" },
+  { page: "snake", href: "/learn/snake/", icon: Worm, hue: "green" },
+  { page: "feed", href: "/learn/feed/", icon: Candy, hue: "blue" },
+  { page: "explain", href: "/learn/explain/", icon: Speech, hue: "yellow" },
+  { page: "slope", href: "/learn/slope/", icon: MountainSnow, hue: "violet", needs: "english" },
+  // A safe, not a lock: a lock beside a name reads as "paid".
+  { page: "lock", href: "/learn/lock/", icon: Vault, hue: "violet" },
+];
+
+// Ways to collect words, then ways to train them. Flashcards are not here: Review has its own place in the menu.
+export const ACTIVITY_GROUPS: readonly ActivityGroup[] = [
   {
     key: "discover",
     modes: [
-      { page: "pick", href: "/learn/pick/", icon: WandSparkles, hue: "violet", lobes: 12 },
-      { page: "expressions", href: "/learn/expressions/", icon: MessageSquareQuote, hue: "yellow", lobes: 6 },
-      { page: "videos", href: "/learn/videos/", icon: MonitorPlay, hue: "red", lobes: 8 },
-      { page: "articles", href: "/learn/articles/", icon: Newspaper, hue: "blue", lobes: 4 },
+      { page: "pick", href: "/learn/pick/", icon: WandSparkles, hue: "violet" },
+      { page: "expressions", href: "/learn/expressions/", icon: MessageSquareQuote, hue: "yellow" },
+      { page: "videos", href: "/learn/videos/", icon: MonitorPlay, hue: "red" },
+      { page: "articles", href: "/learn/articles/", icon: Newspaper, hue: "blue" },
     ],
   },
   {
     key: "practice",
     modes: [
-      { page: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", lobes: 9, needs: "liveTalk", hidden: true },
-      { page: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", lobes: 5, needs: "talk" },
-      { page: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue", lobes: 7 },
-      { page: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet", lobes: 10, feature: "mentor" },
-      { page: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", lobes: 4, needs: "talk" },
+      { page: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", needs: "liveTalk", hidden: true },
+      { page: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", needs: "talk" },
+      { page: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue" },
+      { page: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet", feature: "mentor" },
+      { page: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", needs: "talk" },
     ],
   },
   // Last: most learners have no small child beside them. Free for everyone, for good (owner, 2026-12-24): no `needs` here.
   {
     key: "kids",
-    modes: [{ page: "kids", href: "/learn/kids/", icon: Baby, hue: "yellow", lobes: 8 }],
+    modes: [{ page: "kids", href: "/learn/kids/", icon: Baby, hue: "yellow" }],
   },
 ];
 
+const GAMES_PAGES: ReadonlySet<string> = new Set(["games", ...GAMES.map((mode) => mode.page)]);
 const LEARN_PAGES: ReadonlySet<string> = new Set([
   "learn",
-  "games",
-  ...LEARN_MODE_GROUPS.flatMap((group) => group.modes.map((mode) => mode.page)),
+  ...GAMES_PAGES,
+  ...ACTIVITY_GROUPS.flatMap((group) => group.modes.map((mode) => mode.page)),
 ]);
 
+/** Every page under /learn/, games included. */
 export function isLearnPage(page: string): boolean {
   return LEARN_PAGES.has(page);
 }
 
 /** The games' own page and every game on it. */
 export function isGamesPage(page: string): boolean {
-  return (
-    page === "games" ||
-    LEARN_MODE_GROUPS.some((group) => group.key === "play" && group.modes.some((mode) => mode.page === page))
+  return GAMES_PAGES.has(page);
+}
+
+export function isGame(page: LearnMode["page"]): page is GamePage {
+  return isGamesPage(page);
+}
+
+const offered = (modes: readonly LearnMode[], features: LearnFeatures): readonly LearnMode[] =>
+  modes.filter((mode) => !mode.hidden && (!mode.needs || features[mode.needs]));
+
+export function games(features: LearnFeatures): readonly LearnMode[] {
+  return offered(GAMES, features);
+}
+
+export function activityGroups(features: LearnFeatures): readonly ActivityGroup[] {
+  return ACTIVITY_GROUPS.map((group) => ({ key: group.key, modes: offered(group.modes, features) })).filter(
+    (group) => group.modes.length > 0,
   );
-}
-
-export function isGame(page: string): page is GamePage {
-  return isGamesPage(page) && page !== "games";
-}
-
-export function learnModes(features: LearnFeatures): readonly LearnModeGroup[] {
-  return LEARN_MODE_GROUPS.map((group) => ({
-    key: group.key,
-    modes: group.modes.filter((mode) => !mode.hidden && (!mode.needs || features[mode.needs])),
-  })).filter((group) => group.modes.length > 0);
 }

@@ -1,40 +1,8 @@
-// Records the teacher's voice of kids mode once, into public/kids/audio, so a game never calls the AI and works offline.
-// Only missing clips are made: delete a file to record it again. Needs ffmpeg.
+// Records the teacher's voice of kids mode into public/kids/audio.
 //   op run --env-file=.env -- pnpm --filter @polyglot/web kids:audio
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { kidsClips } from "../src/lib/kids-content.ts";
+import { recordMissing } from "./teacher-voice.ts";
 
-const OUT = fileURLToPath(new URL("../public/kids/audio", import.meta.url));
-const { OPENROUTER_API_KEY } = process.env;
-if (!OPENROUTER_API_KEY) throw new Error("OPENROUTER_API_KEY is not set");
-
-const AT_ONCE = 6;
-// The voice the rest of the product speaks with (FALLBACK_TTS in core). The monster's is made by `kids-lines.py`.
-const TEACHER = { model: "x-ai/grok-voice-tts-1.0", voice: "eve", response_format: "mp3" };
-// It speaks at an adult's pace.
-const SLOWER = "atempo=0.85";
-// Each clip comes at its own loudness. Silence is not trimmed: that also cut off quiet ends, "scarf" became "scar".
-const EVEN = "loudnorm=I=-19:TP=-1.5";
-
-async function record({ id, text }: ReturnType<typeof kidsClips>[number]): Promise<void> {
-  const response = await fetch("https://openrouter.ai/api/v1/audio/speech", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ ...TEACHER, input: text }),
-  });
-  if (!response.ok) throw new Error(`${id}: ${response.status} ${await response.text()}`);
-  const sound = Buffer.from(await response.arrayBuffer());
-  const mp3 = ["-af", `${SLOWER},${EVEN}`, "-ar", "24000", "-ac", "1", "-b:a", "48k", `${OUT}/${id}.mp3`];
-  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-i", "pipe:0", ...mp3], { input: sound });
-  process.stdout.write(`${id}: ${text}\n`);
-}
-
-mkdirSync(OUT, { recursive: true });
-const missing = kidsClips().filter(({ id }) => !existsSync(`${OUT}/${id}.mp3`));
-await Promise.all(
-  Array.from({ length: AT_ONCE }, async () => {
-    for (let clip = missing.shift(); clip; clip = missing.shift()) await record(clip);
-  }),
-);
+// Slower than an adult's pace.
+await recordMissing(fileURLToPath(new URL("../public/kids/audio", import.meta.url)), kidsClips(), 0.85);

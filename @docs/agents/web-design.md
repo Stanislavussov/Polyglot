@@ -36,7 +36,8 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
    detail folds under a `CardFold` (Progress). No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
-   a gift or a reward just earned (`TopStrip`, any page, once) or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
+   a gift or a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
+   to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
    Above it, while the site is in beta, `BetaBar` stands on every page but onboarding and cannot be closed (owner,
    2026-12-24): it opens the feedback form (`ReportSheet`) in place. The sign-in page only says "beta", with no link:
    the form needs an account.
@@ -87,16 +88,17 @@ its language, never after the headword. Every flag is a `LangFlag`: a square wit
 side as corner radius, 20px on cards.
 
 Each section owns one of Google's brand hues (`hue-*` tokens, `apps/web/src/lib/hues.ts`):
-Translate blue, Dictionary yellow, Review green, Learn violet, Progress red. The hue marks the
+Translate blue, Dictionary yellow, Review green, Games red, Activities violet, Progress red. The hue marks the
 section in the sidebar and the phone tabs (a pill in the hue's soft tone behind the current one), and tints only the
-*icon* of a secondary action (`BarAction.hue`); buttons, cards and text stay neutral. One exception: the Learn hub's
-mode tiles (`LearnTiles`) each wear their own hue, as on the landing: a soft media area with the icon on an M3 "cookie"
-shape (`ShapeIcon`, a different number of scallops per mode), so the modes read apart at a glance. Colour never carries meaning alone:
-an icon and a label always come with it.
+*icon* of a secondary action (`BarAction.hue`); buttons, cards and text stay neutral. Colour never carries meaning alone: an
+icon and a label always come with it.
 
-The Games page shows a moment of each game instead of the icon (`GamePicture`; owner, 2026-12-24: real pictures from the games, rich in
-colour but not childish: deep tones, words first). They are drawn from the game's own parts, so they follow the game and the learner's monster; a new game needs one. Only
-the 3D run is a photo, `public/games/run.webp`: a 16:9 crop of its stage with the texts hidden, taken anew when its look changes.
+The tiles of the Games and Activities pages (`LearnTiles`) show a moment of each mode instead of an icon: `GamePicture` for games,
+`ActivityPicture` for the rest (owner, 2026-12-24: real pictures, not childish: deep tones, words first). All share one muted palette
+(`styles/picture.css`): dulled tones, paper and one gold accent, no toys or emoji, kids mode included. A new mode needs one. Games are drawn from the game's own parts, so they follow the game;
+the learner's monster is in both, small outside the games. Only the two painted in a canvas are photos, `public/games/run.webp` and
+`slope.webp`: a 16:9 picture of the stage with the texts hidden, muted by `.photo`,
+taken anew when its look changes.
 
 ## Type scale — the only allowed sizes
 
@@ -147,7 +149,7 @@ Every new or changed screen works on all of them; "it fits on my phone" is not a
   BROWSER=webkit VIEWS=all PAGES=<page> pnpm --filter @polyglot/web visual
   ```
 
-  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`), "Feed the monster" (`feedWalk`), "Crack the code" (`lockWalk`) and "Run by the phrase" (`runWalk`) have.
+  A screen that opens only by playing or clicking needs its own walk in the script, as kids mode (`kidsWalk`), "Feed the monster" (`feedWalk`), "Crack the code" (`lockWalk`), "Run by the phrase" (`runWalk`) and "Word slope" (`slopeWalk`) have.
   WebKit on a computer is close to an iPhone, not equal: sound, the keyboard and the notch need a real device, and
   the reply says so when none was used.
 
@@ -208,7 +210,8 @@ only for the English string is broken.
   is `VideoCard` everywhere (`VideoThumb` preview with the length, title, channel, one meta line, actions flush right), a channel's round picture
   is `ChannelAvatar` (its first letter until there is one), a phrase found in a video or an article is
   `PhraseCard`, the bar and "Step 2 of 3" of any
-  walk-through is `StepProgress` (the onboarding, the install guide). A new
+  walk-through is `StepProgress` (the onboarding, the install guide), a choice of one is `AppSelect`, of several in a field `AppChecks`, a tick row in a
+  floating panel `MenuCheck`. A new
   shared component that others should reach for gets a line in this file.
 
 ## Word card kit (`apps/web/src/components/word/`)
@@ -317,22 +320,25 @@ Save button. A tap on any other printed word translates and selects it. Labels n
 
 ## Quick buttons (`QuickNav`)
 
-Phones show M3's navigation bar (`MobileDock`) on every page, four tabs with an icon over a one-word name: Translate,
-Dictionary, Review, Activities. The current tab's icon sits in a pill. Keep the names to one short word in every language.
+Phones show M3's navigation bar (`MobileDock`) on every page, five tabs with an icon over a one-word name: Translate,
+Dictionary, Review, Games, Activities. The current tab's icon sits in a pill. Keep the names to one short word in every language.
 The bar's top corners are rounded (28px) with a hairline and an upward shadow (`shadow-dock`): the owner's choice over
 M3's square, flat bar; without the edge the curve vanishes against a white card scrolling under it.
-Activities opens `LearnSheet`, a sheet over the page with every learning mode: games first, as large tiles in a group of their own, the rest as
-rows. A new game or mode is one entry in `lib/learn-modes.ts`, which also feeds the Learn page; it never gets a tab of
-its own, because a fifth name does not fit a small phone in the longer languages.
+Each tab is as wide as its name plus an equal share of the rest (`flex-auto`): five equal columns cut the longer names off.
+Five is the most M3 allows, and German fills a 320px phone: measure every language there before renaming a tab.
+
+Games and activities are two places, and neither lists the other's modes (owner, 2026-12-24). Games opens the games' page;
+Activities opens `LearnSheet`, a sheet over the page with every activity as a row. A new game is one entry in `GAMES`, a new
+activity one in `ACTIVITY_GROUPS` (`lib/learn-modes.ts`); neither gets a tab of its own.
 Desktop shows neither the panel nor the tabs. Every tab and menu item has its own icon: two places never share one.
 
 ## Side menu (`NavList`, `lib/nav-menu.ts`)
 
 One menu for the desktop sidebar and the phone drawer, in three groups with a heading each: every day (Translate, Dictionary,
 Review, Games, Activities), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). Whatever a learner may want to
-find has a line here: the monster and the friends behind the avatar went unnoticed (owner, 2026-12-24). The dock's four
+find has a line here: the monster and the friends behind the avatar went unnoticed (owner, 2026-12-24). The dock's five
 pages are in the drawer too: new learners looked for them there. Games opens the games' own page
-(`GamesView`), Activities the page of every mode (`LearnView`), both drawn with `LearnTiles`. They are plain links like every
+(`GamesView`), Activities the page of everything else (`LearnView`), both drawn with `LearnTiles`. They are plain links like every
 other line, with no list unfolding under them; a game lights Games, any other mode Activities (owner, 2026-12-24).
 
 The button at the foot (`UserMenu`) says "More options" and keeps only the rare things: the extension, installing the app,
@@ -342,9 +348,9 @@ News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictiona
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
 `architecture.md` → Friends.
 
-## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`, `LockView`, `WordLock`, `CodeLock`)
+## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`, `SlopeView`, `SlopeStage`, `LockView`, `WordLock`, `CodeLock`)
 
-Games live in the Learn hub's "Play" group. They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
+Games live on their own page (`GamesView`). They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
@@ -375,7 +381,15 @@ The box empties on sending; the save button stands by the word. Voice and typing
 tokens. The monster there is the learner's own drawing, cut out flat: the owner turned down a rounded one (2026-12-24). Cities on
 the way belong only to the languages being learned, shown by one small flag and no names, and alternate with nature, so nobody takes
 the flag for the language of the answer. One press up is enough for everything: a short jump, or a high one when a train is next in the lane (owner, 2026-12-24); the first run teaches each
-movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). The mode shows only to those who learn English, the one language it has phrases in.
+movement while time waits. The time to choose a word is the same however fast the run gets, and longer in a calm run: the game teaches words, not reactions (owner, 2026-12-24). A sound button stays in sight for the whole run and silences everything in one press (owner, 2026-12-24). Before a run the learner ticks what to practise in one field (`AppChecks`; owner, 2026-12-24), each topic with an example under its name. The mode shows only to those who learn English, the one language it has phrases in.
+"Word slope" is seen from the side, at sunset, and never asks to pick one of several words: that read as a second run (owner,
+2026-12-24). There is one hero, the skier (owner, 2026-12-24). They hold one word and slide on by themselves; the only move is a
+jump, which catches the word that comes, and letting it go by is the other answer. Caught words trail behind as lanterns; a wrong
+one breaks the tail. It trains only words that stick together, phrasal verbs or collocations. A new pair is first shown and asked
+for later in the same ride. Everything is written, so it plays in full without sound (owner, 2026-12-24). The time to decide never
+shrinks, and a jump pressed at any moment of it reaches the word. In `pairs.json` the wrong words must not fit the meaning at all,
+not merely sound worse: a family's strangers are taken only from them.
+A game drawn in a stage takes its frame from `.game-stage`, `.game-plate`, `GameStatus`, `GamePaused` and `useGamePause`.
 "Crack the code" (`LockView`, `WordLock`, `CodeLock`) trains what no other game does: understanding connected sentences and what
 follows from them. A game is five locks, one of every theme: four small riddles (home, station, doctor, work: who, what, where) and
 one with digits. On a riddle's lock all the words stay in sight, because it is solved by ruling them out; digits turn on dials by

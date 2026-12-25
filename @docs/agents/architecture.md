@@ -98,10 +98,17 @@ Behavioral invariants, not API surface — read source for signatures.
 - **Two existing accounts are never merged.** Linking a method that already opens another
   account answers 409 `taken`; one account holds at most one id per method (`channel_taken`).
   The login page steers bot users to Telegram so they do not create a second account.
+- **Passkeys** (`passkeys.ts`, adapter `packages/adapters/auth/src/passkey.ts`): Face ID, a fingerprint or the
+  device's PIN, for people with neither Telegram nor Google. One `identities` row per account holds a random handle;
+  `passkeys` holds one public key per device. A challenge lives in `passkey_challenges`, serves one answer and only
+  the purpose it was made for. Signing in and signing up are two buttons: a browser does not tell "no passkey here"
+  from "closed the window". A passkey made on a phone opens the account on a computer through the browser's QR code, and
+  Settings then adds the computer's own. Passkeys are tied to the host of `WEB_APP_ORIGIN` for good: moving the site to another
+  host locks out everyone who has no other way in.
 - **An admin's test accounts** (`test-accounts.ts`, Settings on the site) are ordinary empty learners listed
   in `test_accounts`. Switching re-signs the session with an `owner` claim, the only way back. They go by hand
   or after seven days, except one that holds a payment.
-- `users.telegram_id` is null for a Google-only account until Telegram is linked; linking
+- `users.telegram_id` is null for an account made with Google or a passkey until Telegram is linked; linking
   fills it. Anything that sends a Telegram message must skip rows without it.
 - A legacy Telegram row (before `identities`, migration 0044) is found by `telegram_id`
   and its identity row self-heals; the common sign-in path does no write.
@@ -188,11 +195,17 @@ Behavioral invariants, not API surface — read source for signatures.
   dictionary definition and a verdict: a description that fits the word and is enough passes even when the guesser named another word. A description that says the word itself is refused before any AI call. The allowance is its own
   (`word_explain` setting, zero credits). The server grades a guessed word; a miss is no grade.
 
-- "Run by the phrase" needs no server: its 72 English phrases (`phrases.json`, prepared by a model, with their meaning in every
-  site language) and the host's recordings (`public/run/audio`) ship with `apps/web`. All of it is in `apps/web/src/lib/phrase-run`:
+- "Run by the phrase" needs no server: its 299 English phrases (`phrases.json`, prepared by a model, with their meaning in every
+  site language) and the host's recordings (`public/run/audio`, made by `run:audio`) ship with `apps/web`. All of it is in `apps/web/src/lib/phrase-run`:
   `run.ts` holds the rules and is tested by playing whole runs, `engine.ts` draws them. `engine.ts` is imported when a run begins,
   because it brings three.js; the service worker leaves that file out of what every visitor saves. Phrases are not the learner's
-  words, so a run grades nothing; it reports only `started` and `finished`.
+  words, so a run grades nothing. Each phrase has one topic (`RUN_TOPICS`), and every topic has at least four phrases for each stretch of each
+  level, so a run can be made of one topic alone; a new topic needs that many. A run reports only `started` and `finished`.
+- "Word slope" needs no server either: a skier trains English phrasal verbs or collocations. The 99 pairs come in families that
+  share a word: give, wake, grow with "up" (`pairs.json`, prepared by a model, with their meaning in every site language) with a recorded example (`public/slope/audio`,
+  `pnpm --filter @polyglot/web slope:audio`). All of it is in `apps/web/src/lib/slope`: `ride.ts` holds the rules and is tested by
+  riding whole slopes, `painter.ts` draws them in a plain 2D canvas, `game.ts` joins the two. When a pair comes back is kept on
+  the device, on the schedule of kids mode (`lib/kids-memory.ts`). It reports only `started` and `finished`.
 
 - "Crack the code" needs no server and no AI either; it lives in `apps/web/src/lib/code-lock`. `puzzle.ts` makes a lock from a random
   answer: true clues are added until one answer is left, then the needless ones are taken out. Digits: `clues.ts` holds the meaning,
@@ -259,9 +272,12 @@ Behavioral invariants, not API surface — read source for signatures.
   of their own calendar, from the moment a friend is in the dictionary. `streak.ts` counts the days: one miss in any seven is
   forgiven. A word taken out the same day does not count, nor does a word that was in the dictionary before.
 - `rewards.ts` hands rewards out right after a word is published (`syncSharedDictionary` returns them): `LEARNER_REWARDS` to the
-  learner, over all their shared dictionaries; `TEAM_REWARDS` to every member, by the member with the fewest days in that
-  dictionary, with a cover over its words, and nowhere else (`shared_dictionaries.team_days`):
-  another place every day, the same for all members, more places with every step (`apps/web/src/lib/team-cover.ts`). What is earned (`learner_rewards`) is never taken back, and
+  learner, over all their shared dictionaries; `TEAM_REWARDS` by the days of the team in that dictionary: up to four
+  members it takes everybody, in a bigger team the best four (`teamDaysInRow`), so one who is away blocks nobody. A step
+  stays open once reached; its reward goes to each member whose own days reach it, a newcomer included. It brings a cover
+  over the words, and nowhere else (`shared_dictionaries.team_days`):
+  another place every day, the same for all members, more places with every step (`apps/web/src/lib/team-cover.ts`). Before the first step
+  a team of two or more sees one plain place that does not change. What is earned (`learner_rewards`) is never taken back, and
   nobody is reminded or warned about their days: they invite, they do not press.
 - They stand on the Progress page, and on the friend's page for those who show their progress (`reward-list.ts`, shipped to
   the browser as `@polyglot/core/rewards`). They are not worn: dressed in them the monster was overloaded (owner, 2026-12-24).
