@@ -111,7 +111,7 @@ describe("news from friends", () => {
     const bob = await openPage(web, ["cs"]);
     await ann.call("POST", "/api/friends", { nickname: bob.nickname });
     const counts = (await bob.call("GET", "/api/friends/counts")).body;
-    expect(counts).toEqual({ friendRequests: 1, newWords: 0, dictionaryInvites: 0, newRewards: [] });
+    expect(counts).toEqual({ friendRequests: 1, newWords: 0, newReactions: 0, dictionaryInvites: 0, newRewards: [] });
     expect((await bob.call("GET", "/api/me")).body).toMatchObject(counts as object);
   });
 

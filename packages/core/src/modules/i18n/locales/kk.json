@@ -1643,6 +1643,7 @@
   "web.friends.savesAs": "Сіз бұл тілді үйреніп жүрген жоқсыз, сондықтан «{word}» сақталады.",
   "web.friends.dayLimit": "Соңғы 24 сағатта көп сөз жібердіңіз. Ертең жалғастырыңыз.",
   "web.friends.newWords": "Жаңа сөздер: {n}",
+  "web.friends.newReactions": "Жаңа реакциялар: {n}",
   "web.friends.gone": "Бұл адам достарыңыздың арасында жоқ.",
   "web.friends.news": "Достардан жаңалық: {n}",
   "web.games.history": "Ойындағы сөздер: {count}",

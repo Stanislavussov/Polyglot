@@ -1,7 +1,7 @@
 const MINUTE_MS = 60_000;
 
-/** A person who has the site open sees the word there; the others are told in Telegram after this long. */
-export const TELL_AFTER_MS = 2 * MINUTE_MS;
+/** Time to come across the word on the site: only after it does Telegram make a sound (owner, 2026-12-25). */
+export const TELL_AFTER_MS = 15 * MINUTE_MS;
 /** Once told and still not opened, the next words from the same friend wait: one message is enough. */
 export const TELL_QUIET_MS = 60 * MINUTE_MS;
 /** Longer than a night, or a word sent in the evening would be too old by the morning. */

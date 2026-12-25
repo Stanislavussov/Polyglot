@@ -1643,6 +1643,7 @@
   "web.friends.savesAs": "Vous n’apprenez pas cette langue, c’est donc « {word} » qui sera enregistré.",
   "web.friends.dayLimit": "Vous avez envoyé beaucoup de mots en 24 heures. Continuez demain.",
   "web.friends.newWords": "Nouveaux mots : {n}",
+  "web.friends.newReactions": "Nouvelles réactions : {n}",
   "web.friends.gone": "Cette personne n’est pas parmi vos amis.",
   "web.friends.news": "Nouveautés de vos amis : {n}",
   "web.games.history": "Mots du jeu : {count}",

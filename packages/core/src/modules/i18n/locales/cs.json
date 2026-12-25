@@ -1643,6 +1643,7 @@
   "web.friends.savesAs": "Tento jazyk se neučíte, proto se uloží „{word}“.",
   "web.friends.dayLimit": "Za posledních 24 hodin jste poslali hodně slov. Pokračujte zítra.",
   "web.friends.newWords": "Nová slova: {n}",
+  "web.friends.newReactions": "Nové reakce: {n}",
   "web.friends.gone": "Tento člověk není mezi vašimi kamarády.",
   "web.friends.news": "Novinky od kamarádů: {n}",
   "web.games.history": "Slova ze hry: {count}",

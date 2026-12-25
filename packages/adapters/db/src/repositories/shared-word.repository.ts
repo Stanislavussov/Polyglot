@@ -1,5 +1,5 @@
 import type { SharedWord, SharedWordRepository } from "@polyglot/core";
-import { and, count, desc, eq, gt, gte, isNull, lt, lte, notExists, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, isNotNull, isNull, lt, lte, notExists, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "../connection.js";
 import { friendships, sharedWords, users, vocabularyEntries, wordLinks } from "../schema.js";
@@ -120,7 +120,11 @@ export const sharedWordRepository: SharedWordRepository = {
   },
 
   async setReaction(id, reaction) {
-    const [row] = await getDb().update(sharedWords).set({ reaction }).where(eq(sharedWords.id, id)).returning(pair);
+    const [row] = await getDb()
+      .update(sharedWords)
+      .set({ reaction, reactionNewAt: reaction === null ? null : sql`now()` })
+      .where(and(eq(sharedWords.id, id), sql`${sharedWords.reaction} is distinct from ${reaction}`))
+      .returning(pair);
     return row ?? null;
   },
 
@@ -128,11 +132,15 @@ export const sharedWordRepository: SharedWordRepository = {
     await getDb().update(sharedWords).set({ savedEntryId }).where(eq(sharedWords.id, id));
   },
 
-  async markSeen(receiverId, senderId) {
+  async markSeen(learnerId, friendId) {
     await getDb()
       .update(sharedWords)
       .set({ seenAt: new Date() })
-      .where(and(sentTo(senderId, receiverId), isNull(sharedWords.seenAt)));
+      .where(and(sentTo(friendId, learnerId), isNull(sharedWords.seenAt)));
+    await getDb()
+      .update(sharedWords)
+      .set({ reactionNewAt: null })
+      .where(and(sentTo(learnerId, friendId), isNotNull(sharedWords.reactionNewAt)));
   },
 
   async countUnseen(receiverId) {
@@ -144,6 +152,17 @@ export const sharedWordRepository: SharedWordRepository = {
       .where(and(eq(sharedWords.receiverId, receiverId), isNull(sharedWords.seenAt)))
       .groupBy(sharedWords.senderId);
     return new Map(rows.map((row) => [row.senderId, row.value]));
+  },
+
+  async countUnseenReactions(senderId) {
+    const rows = await getDb()
+      .select({ receiverId: sharedWords.receiverId, value: count() })
+      .from(sharedWords)
+      .innerJoin(users, and(eq(users.id, sharedWords.receiverId), eq(users.isActive, true)))
+      .innerJoin(friendships, stillFriends)
+      .where(and(eq(sharedWords.senderId, senderId), isNotNull(sharedWords.reactionNewAt)))
+      .groupBy(sharedWords.receiverId);
+    return new Map(rows.map((row) => [row.receiverId, row.value]));
   },
 
   async untoldPairs({ minAgeMs, maxAgeMs, quietMs }) {
