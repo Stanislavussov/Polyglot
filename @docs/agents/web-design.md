@@ -142,9 +142,12 @@ A Save floats only once there is something to save. Pages for reading or browsin
   while its block is in view and leaves with it: write it last in the block, as a direct child, since it sticks inside its parent.
 - **`.floating-bar`** is the look of both, for a bar that floats on every screen (`/monster/`).
 
-At most two short buttons in a bar, the main one last. Notes, errors and rare actions stay in the page. Not for a chat box
-(`ComposerCard`), a sheet (it has its own footer), a game's board, or an answer that belongs beside what it answers
-(`ReviewRating`).
+At most two short buttons in a bar, the main one last; the four grades of Review are the one exception. Notes, errors and rare actions stay in the page. Not for a chat box
+(`ComposerCard`), a sheet (it has its own footer) or a game's board.
+
+**Review's grades float too** (owner, 2026-12-25; `ReviewRating`, `.rating-bar`): the question and one row of four
+grades, where "Show answer" was, so a whole round is played with the thumb in one place. Because they appear under the
+finger, a double tap on "Show answer" is ignored, and the page scrolls so the answer's word stands above them. A wider screen keeps them under the answer's word.
 
 ## Every screen and platform
 
