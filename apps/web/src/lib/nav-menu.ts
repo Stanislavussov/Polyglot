@@ -64,6 +64,10 @@ const GROUPS: readonly MenuGroup[] = [
   },
 ];
 
+/** Parts one group of the menu from the one above. Shared with the loading page, so the menu does not move when it arrives. */
+export const MENU_GROUP_DIVIDER =
+  "mt-4 border-t border-line pt-4 [@media(max-height:850px)]:mt-3 [@media(max-height:850px)]:pt-3";
+
 /** Progress leaves the menu while the feature is off: it only opened a page saying "not available". */
 export function menuGroups(progress: boolean): readonly MenuGroup[] {
   return GROUPS.map((group) => ({

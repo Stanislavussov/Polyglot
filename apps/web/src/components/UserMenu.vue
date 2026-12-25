@@ -2,7 +2,7 @@
   <div class="p-3">
     <DropdownMenuRoot>
       <DropdownMenuTrigger
-        :aria-label="collapsed ? `${name}. ${t('web.nav.more')}` : undefined"
+        :aria-label="`${name}. ${planName}. ${t('web.nav.more')}`"
         :class="[
           'group flex w-full items-center text-left transition-colors hover:bg-sidebar-hover data-[state=open]:bg-sidebar-hover',
           // Folded, the button is a ring around the avatar: side padding there pushed the monster off centre.
@@ -15,7 +15,7 @@
         </span>
         <span class="sb-label min-w-0 flex-1">
           <span class="block break-words text-sm font-semibold text-sidebar-fg">{{ name }}</span>
-          <span class="block truncate text-sm text-sidebar-muted">{{ t('web.nav.more') }}</span>
+          <span class="block truncate text-sm text-sidebar-muted">{{ planName }}</span>
         </span>
         <Ellipsis class="sb-label size-5 shrink-0 text-sidebar-muted" aria-hidden="true" />
       </DropdownMenuTrigger>
@@ -63,7 +63,7 @@ import {
 import { computed, onMounted } from "vue";
 import { EXTENSION_STORE_URL } from "../lib/extension-store";
 import { installApp } from "../lib/install-app";
-import { loadMe, me } from "../lib/me-store";
+import { loadMe, me, planName } from "../lib/me-store";
 import { t } from "../lib/i18n";
 import { currentGuideKind } from "../lib/pwa-runtime";
 import { reportOpen } from "../lib/report-form";

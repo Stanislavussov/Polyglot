@@ -1,9 +1,9 @@
 <template>
   <nav :class="['flex flex-col px-3 pb-4', collapsed ? 'pt-4' : 'pt-1']" aria-label="Polyglot Monster">
-    <section v-for="(group, index) in groups" :key="group.key" :aria-labelledby="`${menuId}-${group.key}`">
-      <!-- Folded there is no room for words: a line parts the groups, and the heading stays for screen readers. -->
-      <h2 :id="`${menuId}-${group.key}`" :class="collapsed ? 'sr-only' : 'px-3 pb-1 pt-3 text-sm font-semibold text-sidebar-muted'">{{ t(group.label) }}</h2>
-      <ul :class="['flex flex-col md:gap-1 md:[@media(max-height:800px)]:gap-0', collapsed && index > 0 && 'mt-3 border-t border-line pt-3']">
+    <section v-for="(group, index) in groups" :key="group.key" :aria-labelledby="`${menuId}-${group.key}`" :class="index > 0 && MENU_GROUP_DIVIDER">
+      <!-- Folded there is no room for words: the line alone parts the groups, and the heading stays for screen readers. -->
+      <h2 :id="`${menuId}-${group.key}`" :class="collapsed ? 'sr-only' : ['px-3 pb-1 text-sm text-sidebar-muted', index === 0 && 'pt-3']">{{ t(group.label) }}</h2>
+      <ul class="flex flex-col md:gap-1 md:[@media(max-height:850px)]:gap-0">
       <li v-for="item in group.items" :key="item.page">
         <SidebarTip :text="t(item.label)" :collapsed="collapsed">
           <a
@@ -13,8 +13,8 @@
             :class="[
               'flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors md:min-h-12',
               // A phone and a laptop's window are low: the last group must not end up under the fold.
-              'md:[@media(max-height:800px)]:min-h-10',
-              isInMenuItem(item.page, page) ? HUE_SOFT[item.hue] : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg',
+              'md:[@media(max-height:850px)]:min-h-10',
+              isInMenuItem(item.page, page) ? HUE_SOFT[item.hue] : 'text-sidebar-fg hover:bg-sidebar-hover',
             ]"
             @click="onClick($event, item.page)"
           >
@@ -22,8 +22,8 @@
               <component :is="item.icon" :class="['size-[22px]', HUE_ICON[item.hue]]" aria-hidden="true" />
               <NewsBadge v-if="collapsed && newsOf(item.page)" class="-top-2" />
             </span>
-            <span :class="['sb-label min-w-0 truncate', isInMenuItem(item.page, page) && 'text-sidebar-fg']">{{ t(item.label) }}</span>
-            <span v-if="item.page === 'plan'" class="sb-label ml-auto shrink-0 font-medium">{{ plan }}</span>
+            <span class="sb-label min-w-0 truncate text-sidebar-fg">{{ t(item.label) }}</span>
+            <span v-if="item.page === 'plan'" class="sb-label ml-auto shrink-0 font-medium text-sidebar-muted">{{ planName }}</span>
             <span
               v-if="newsOf(item.page)"
               class="sb-label ml-auto grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-primary-fg"
@@ -44,8 +44,8 @@ import { computed, useId } from "vue";
 import { friendNews, newsLabel } from "../lib/friend-news";
 import { HUE_ICON, HUE_SOFT } from "../lib/hues";
 import { t } from "../lib/i18n";
-import { me } from "../lib/me-store";
-import { isInMenuItem, menuGroups } from "../lib/nav-menu";
+import { me, planName } from "../lib/me-store";
+import { isInMenuItem, MENU_GROUP_DIVIDER, menuGroups } from "../lib/nav-menu";
 import { isPlainClick } from "../lib/navigation";
 import type { PageName } from "../lib/types";
 import NewsBadge from "./NewsBadge.vue";
@@ -56,10 +56,6 @@ const emit = defineEmits<{ navigate: [page: PageName] }>();
 
 const groups = computed(() => menuGroups(me.value?.features.progress !== false));
 const menuId = useId();
-const plan = computed(() => {
-  const value = me.value?.plan ?? "free";
-  return value.charAt(0).toUpperCase() + value.slice(1);
-});
 
 const newsOf = (page: PageName): number => (page === "friends" ? friendNews.value : 0);
 
