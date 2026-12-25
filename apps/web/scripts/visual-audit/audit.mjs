@@ -1138,7 +1138,7 @@ async function levelsWalk(page, shot) {
   return check.stages;
 }
 
-/** The first visit up to the demo: native language, languages, levels, a prepared word. */
+/** The first visit up to the demo: native language, languages, levels, the prepared cards and a word asked live. */
 async function welcomeWalk(page, shot) {
   const check = stageChecker(page, shot);
   await page.locator(".card .choice").nth(1).click();
@@ -1151,10 +1151,31 @@ async function welcomeWalk(page, shot) {
   page.on("request", (request) => {
     if (request.url().endsWith("/api/translate")) asked += 1;
   });
-  await page.locator(".card ul button").first().click();
-  await page.locator("[aria-live] ul").waitFor({ timeout: 1000 });
-  if (asked > 0) throw new Error("welcome: a prepared demo word asked the translator");
+  const chips = page.locator(".card ul button[aria-pressed]");
+  const settled = page.locator("article.card[aria-busy=false]");
+  await settled.waitFor();
   await check("demo");
+  await openFolds(page);
+  await check("demo_open");
+  await chips.nth(1).click();
+  await settled.getByText("der Feierabend", { exact: true }).waitFor({ timeout: 1000 });
+  if ((await chips.nth(1).getAttribute("aria-pressed")) !== "true") throw new Error("welcome: the opened word's chip is not marked");
+  if (asked > 0) throw new Error("welcome: a prepared demo word asked the translator");
+  // Save shows as done at once, and stays so when the learner comes back to the word.
+  await settled.locator("header .btn-card").click();
+  if (await page.locator("[role=menuitem]").first().isVisible()) await page.locator("[role=menuitem]").first().click();
+  await settled.locator("header .btn-icon-danger").waitFor({ timeout: 1000 });
+  await chips.nth(0).click();
+  await settled.locator("header .btn-card").waitFor({ timeout: 1000 });
+  await chips.nth(1).click();
+  await settled.locator("header .btn-icon-danger").waitFor({ timeout: 1000 });
+  await check("demo_saved");
+  // A synonym opens its own card in the same place, from the live translator.
+  await settled.locator("header .word-chip-link").first().click();
+  await page.waitForFunction(() => !document.querySelector("article.card")?.textContent?.includes("der Feierabend"));
+  await settled.waitFor();
+  if (asked !== 1) throw new Error(`welcome: a synonym asked the translator ${asked} times`);
+  await check("demo_synonym");
   return check.stages;
 }
 

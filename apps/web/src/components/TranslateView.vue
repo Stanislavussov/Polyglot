@@ -153,177 +153,21 @@
       <!-- Silent while the card types itself out: every partial was read aloud again. -->
       <!-- Phones pad the page under a fixed 56px header: the card stops below it, not under it. -->
       <div ref="cardArea" class="min-w-0 scroll-mt-[4.5rem] md:scroll-mt-4 xl:col-start-1 xl:row-start-2" :aria-live="waiting ? 'off' : 'polite'">
-
-        <!-- One card from the first frame to the last: every block and button has its place before its content lands, so
-             the card fills in instead of being swapped and pushed around (task 91). -->
-        <article v-if="card || busy" :class="['card space-y-5 transition-opacity duration-300', { 'opacity-60': stale }]" :aria-busy="waiting">
-          <header class="space-y-3">
-            <div class="flex min-h-9 items-center justify-between gap-2">
-              <div class="flex min-w-0 flex-1 items-center gap-2.5 text-sm">
-                <LangBadge v-if="card" yielding :code="card.sourceLang" />
-                <div v-else class="flex h-9 items-center gap-2" aria-hidden="true">
-                  <div class="skeleton size-5 rounded-md" />
-                  <div class="skeleton h-3.5 w-20 rounded-full" />
-                </div>
-                <!-- Sound sits by the language, on every card: you want to hear the word while reading it. -->
-                <SpeakButton
-                  v-if="card && speakable(card.sourceLang)"
-                  v-bind="speakSource(card.sourceLang)"
-                  :text="card.sourceUsage?.headword ?? card.original"
-                  @locked="showPlansFor"
-                  @notice="toast(t($event))"
-                />
-                <button v-else-if="waiting && !sentenceLike" type="button" class="btn-icon" disabled :title="t('web.audio.listen')" :aria-label="t('web.audio.listen')">
-                  <Volume2 class="size-4" aria-hidden="true" />
-                </button>
-              </div>
-              <div class="flex shrink-0 items-center gap-2 text-sm">
-                <template v-if="saveControls">
-                  <!-- Several dictionaries: Save asks where to; with only one it saves straight away. -->
-                  <DropdownMenuRoot v-if="saveState === 'unsaved' && dictionaries.length > 1">
-                    <DropdownMenuTrigger as-child :disabled="savePending">
-                      <SaveButton />
-                    </DropdownMenuTrigger>
-                    <DropdownMenuPortal>
-                      <DropdownMenuContent align="end" :side-offset="8" :collision-padding="16" class="z-50 min-w-60 menu p-1.5">
-                        <DropdownMenuLabel class="px-3 pb-1 pt-2 text-sm text-ink-muted">{{ t("web.translate.saveTo") }}</DropdownMenuLabel>
-                        <DropdownMenuItem
-                          v-for="dictionary in dictionaries"
-                          :key="dictionary.id"
-                          class="menu-item !text-base"
-                          @select="save(dictionary)"
-                        >
-                          <span class="w-6 text-center text-xl" aria-hidden="true">{{ dictionary.icon ?? "📘" }}</span>
-                          <span class="min-w-0 flex-1 truncate">{{ dictionary.name }}</span>
-                          <span class="text-sm text-ink-muted">{{ dictionary.count }}</span>
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenuPortal>
-                  </DropdownMenuRoot>
-                  <SaveToggle v-else :state="saveState" :pending="savePending" @save="save()" @restore="setSaved(true)" @remove="setSaved(false)" />
-                </template>
-                <!-- Shown from the start but not pressable: the card being typed out is not checked yet, and Save needs the final one. -->
-                <SaveButton v-else-if="waiting && !sentenceLike" disabled />
-                <!-- Other meanings first: a wrong meaning is the first thing to fix, and the model already offered the others. -->
-                <WordExploreMenu v-if="!busy" :explore="explore" :lead="sensesAction ? [sensesAction] : []" />
-                <button v-else type="button" class="btn-icon" disabled :title="explore.menuLabel.value" :aria-label="explore.menuLabel.value">
-                  <Sparkles class="size-4" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            <!-- Blocks that glide in carry their gap inside (!mt-0 + pt-3): the header's space-y margin popped in at once.
-                 A fix to the word itself comes first: it says which word the card is about. It rides the very first part of
-                 the stream, when only placeholders are on screen, and glides them down rather than pushing. -->
-            <Transition name="collapse">
-              <div v-if="card?.correction" class="collapse-box !mt-0">
-                <div><div class="pt-3">
-                  <div class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
-                    <p class="font-semibold">{{ t("web.translate.corrected", { corrected: card.correction.corrected }) }}</p>
-                    <p class="mt-1">{{ card.correction.explanation || t("web.translate.typoFixed", { word: card.correction.original }) }}</p>
-                  </div>
-                </div></div>
-              </div>
-            </Transition>
-            <!-- The check that flags a card runs last, so this one glides in instead of jumping. -->
-            <Transition name="collapse">
-              <div v-if="card?.unverified" class="collapse-box !mt-0">
-                <div><div class="pt-3">
-                  <p class="flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
-                    <TriangleAlert class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                    {{ t("web.translate.unverified") }}
-                  </p>
-                </div></div>
-              </div>
-            </Transition>
-
-            <!-- While a word's card streams, the monster waits in the emoji's place beside the word — the top of the card,
-                 where the eye starts — and the emoji takes the same place when the card is done, so nothing moves.
-                 The placeholder folds shut as the word opens in its place: a long word on a phone takes three lines and
-                 pushed everything under it down at once. -->
-            <Transition name="collapse">
-              <div v-if="card" class="collapse-box !mt-0">
-                <div><div class="pt-3">
-                  <WordHeadline as="h2" :text="card.sourceUsage?.headword ?? card.original" :emoji="card.emoji" :reserve-icon="waiting && !sentenceLike">
-                    <template v-if="waiting && !sentenceLike" #icon><MonsterThinking size="sm" :mood="mood" /></template>
-                  </WordHeadline>
-                </div></div>
-              </div>
-              <div v-else class="collapse-box !mt-0">
-                <div><div class="pt-3">
-                  <div class="flex min-w-0 items-start gap-3">
-                    <span v-if="!sentenceLike" class="grid min-w-6 shrink-0 place-items-center"><MonsterThinking size="sm" :mood="mood" /></span>
-                    <div class="flex h-7 flex-1 items-center" aria-hidden="true"><div class="skeleton h-6 w-2/5 max-w-48 rounded-full" /></div>
-                  </div>
-                </div></div>
-              </div>
-            </Transition>
-            <!-- Synonyms belong to the word itself, so they sit under it, outside the translations. They land with the
-                 translations, so their place is held until then; the placeholder folds shut as they open in its place,
-                 so long ones that take more rows grow the card smoothly instead of pushing the meaning down at once. -->
-            <Transition name="collapse">
-              <div v-if="sourceSynonyms.length > 0" class="collapse-box !mt-0">
-                <div><SynonymList class="pt-3" :synonyms="sourceSynonyms" stream :pickable="!waiting" @pick="searchSynonym($event, card?.sourceLang)" /></div>
-              </div>
-              <div v-else-if="waiting && !sentenceLike && rows.length === 0" class="collapse-box !mt-0" aria-hidden="true">
-                <div><div class="pt-3">
-                  <div class="mb-1.5 flex h-[1.375rem] items-center"><div class="skeleton h-3.5 w-20 rounded-full" /></div>
-                  <div class="flex h-[2.125rem] gap-2">
-                    <div class="skeleton h-full w-16 rounded-lg" />
-                    <div class="skeleton h-full w-20 rounded-lg" />
-                  </div>
-                </div></div>
-              </div>
-            </Transition>
-            <!-- What the word means, in full; the note about it and its examples fold under "About this word". -->
-            <NativeMeaningBlock
-              v-if="!sentenceLike"
-              :key="resultSeq"
-              :meaning="card?.nativeMeaning ?? null"
-              :usage="card?.sourceUsage ?? null"
-              stream
-              :pending="waiting"
-              :lazy="details.stateOf(SOURCE_PART)"
-              @load="details.load(SOURCE_PART)"
-            />
-            <!-- The word's history belongs with its meaning, not under the translations. Its place is held from the first
-                 frame. -->
-            <Transition name="collapse">
-              <div v-if="etymologyShown" class="collapse-box !mt-0">
-                <div><div class="pt-2"><WordEtymology :explore="explore" :pending="waiting" /></div></div>
-              </div>
-            </Transition>
-          </header>
-
-          <!-- Every translation in one place: the word in each of the learner's languages with its synonyms, the answer
-                 on top, and its notes and examples folded right under it. Rows glide in as their words land; keyed by
-                 the word, so a new card replaces the old rows at once (folding them shut while new ones opened
-                 stretched the card and shrank it back). -->
-            <TransitionGroup :key="resultSeq" tag="div" name="collapse" class="divide-y divide-line rounded-2xl bg-surface-muted px-4">
-              <div v-for="translation in rows" :key="`${resultSeq}:${translation.lang}`" class="collapse-box">
-                <!-- Padding inside the folding child: on the box itself it stayed when the row folded shut, then snapped. -->
-                <div><TranslationBlock class="py-4" :translation="translation" part="fold" stream :pending="waiting" :pickable="!waiting" :lazy="details.stateOf(translation.lang)" @load="details.load(translation.lang)" @pick-synonym="searchSynonym">
-                  <template #speak>
-                    <SpeakButton v-if="speakable(translation.lang)" v-bind="speakSource(translation.lang)" :text="translation.text" @locked="showPlansFor" @notice="toast(t($event))" />
-                    <button v-else-if="waiting" type="button" class="btn-icon" disabled :title="t('web.audio.listen')" :aria-label="t('web.audio.listen')">
-                      <Volume2 class="size-4" aria-hidden="true" />
-                    </button>
-                  </template>
-                </TranslationBlock></div>
-              </div>
-              <div v-if="rows.length === 0 && waiting" :key="`${resultSeq}:wait`" class="collapse-box">
-                <div><TranslationPlaceholder class="py-4" :label="loaderText || t('web.translate.loading')" :monster="sentenceLike" :mood="mood" /></div>
-              </div>
-            </TransitionGroup>
-
-          <WordExplorePanel v-if="!busy" :explore="explore" />
-          <!-- Last and quiet: what the card shows is settled once it has been read. A sentence has no parts to choose. -->
-          <div v-if="!sentenceLike" class="!mt-2 -mb-2 flex justify-end">
-            <button type="button" class="filter-reset -mr-3 gap-2" :disabled="waiting" @click="openTemplate">
-              <SlidersHorizontal class="size-4" aria-hidden="true" />{{ t("web.template.customize") }}
-            </button>
-          </div>
-        </article>
+        <TranslateCard
+          v-if="card || busy"
+          :card="card"
+          :seq="resultSeq"
+          :busy="busy"
+          :stale="stale"
+          :asked="asked"
+          :wait-text="loaderText"
+          :explore="explore"
+          :details="details"
+          :saving="saving"
+          @pick-word="searchSynonym"
+          @pick-sense="pickSense"
+          @customize="openTemplate"
+        />
         <TranslateGreeting v-else-if="phone" />
       </div>
 
@@ -332,82 +176,48 @@
         class="card xl:col-start-2 xl:row-span-2 xl:row-start-1"
         titled
         :items="history"
-        :key-of="historyKey"
+        :key-of="wordKey"
         @open="openHistory"
         @forget="forget"
         @clear="clearHistory"
       />
     </div>
 
-    <CardSensesSheet
-      v-if="card"
-      :open="sensesOpen"
-      :word="card.sourceUsage?.headword ?? card.original"
-      :senses="card.senses"
-      :disabled="busy || retranslating"
-      @pick="onSensePicked"
-      @close="sensesOpen = false"
-    />
     <CardTemplateSheet :open="templateOpen" :template="template" @close="templateOpen = false" @again="translateWithNewParts" />
     <BottomSheet :open="historyOpen" @close="historyOpen = false">
       <template #title>{{ t("web.translate.recent") }}</template>
-      <TranslateHistory :items="history" :key-of="historyKey" @open="openFromSheet" @forget="forget" @clear="clearHistory" />
+      <TranslateHistory :items="history" :key-of="wordKey" @open="openFromSheet" @forget="forget" @clear="clearHistory" />
     </BottomSheet>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import SaveButton from "./word/SaveButton.vue";
-import SaveToggle from "./word/SaveToggle.vue";
-import WordHeadline from "./word/WordHeadline.vue";
-import SynonymList from "./word/SynonymList.vue";
-import LangBadge from "./LangBadge.vue";
 import LangFlag from "./LangFlag.vue";
-import { History, RefreshCw, SlidersHorizontal, Sparkles, TriangleAlert, Volume2 } from "lucide-vue-next";
-import {
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuPortal,
-  DropdownMenuRoot,
-  DropdownMenuTrigger,
-} from "reka-ui";
+import { History } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { usePhoneLayout } from "../lib/mobile-dock";
 import { haptic } from "../lib/haptics";
 import { useLoaderText } from "../lib/use-loader-text";
 import { markStep, translateAsked } from "../lib/first-steps";
 import { captureEarlyInput, earlyFocused, earlyText } from "../lib/early-input";
-import { toast } from "../lib/toast";
 import { useMainInput } from "../lib/use-main-input";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
-import { splitLead } from "../lib/card-order";
 import { isOwnLanguage, languageName, settings } from "../lib/settings-store";
-import { cardOnScreen, cardPieces, looksLikeSentence, showsTranslation } from "../lib/card-reveal";
-import { type MonsterMood, pickMood } from "../lib/monster-moods";
-import type { AudioAccess, Clarification, ClarificationOption, Dictionary, TranslateAnswer, TranslateResult } from "../lib/types";
-import type { BarAction } from "../lib/action-bar";
+import { cardOnScreen, cardPieces, showsTranslation } from "../lib/card-reveal";
+import type { Clarification, ClarificationOption, TranslateAnswer, TranslateResult } from "../lib/types";
 import { withoutHiddenFields } from "../lib/card-template";
 import { useCardTemplate } from "../lib/use-card-template";
-import { SOURCE_PART, useCardDetails } from "../lib/use-card-details";
-import { etymologyEligible, useWordExplore } from "../lib/use-word-explore";
-import type { SaveState } from "../lib/save-button";
-import WordExploreMenu from "./WordExploreMenu.vue";
-import WordEtymology from "./WordEtymology.vue";
-import WordExplorePanel from "./WordExplorePanel.vue";
+import { useCardDetails } from "../lib/use-card-details";
+import { useCardSave, wordKey } from "../lib/use-card-save";
+import { useWordExplore } from "../lib/use-word-explore";
 import CardTemplateSheet from "./CardTemplateSheet.vue";
-import CardSensesSheet from "./CardSensesSheet.vue";
 import ComposerCard from "./ComposerCard.vue";
-import NativeMeaningBlock from "./NativeMeaningBlock.vue";
-import TranslationPlaceholder from "./TranslationPlaceholder.vue";
-import MonsterThinking from "./MonsterThinking.vue";
 import LimitNotice from "./LimitNotice.vue";
 import TranslateGreeting from "./TranslateGreeting.vue";
 import { featureAccess, lockedFeature, showPlansFor } from "../lib/paid-features";
-import SpeakButton from "./SpeakButton.vue";
-import TranslationBlock from "./TranslationBlock.vue";
+import TranslateCard from "./TranslateCard.vue";
 import TranslateHistory from "./TranslateHistory.vue";
 import BottomSheet from "./BottomSheet.vue";
 import MentorChat from "./MentorChat.vue";
@@ -490,28 +300,8 @@ const details = useCardDetails({
   },
 });
 const retranslating = explore.retranslating;
-// A word on its way, or a shown card being made again: the card holds every place and shows the wait in its header.
 const waiting = computed(() => busy.value || retranslating.value);
-// What was sent, for the card's shape before the first part of the answer says whether it is a sentence.
 const asked = ref("");
-// One thing the monster does for the whole of a wait: running, searching or riding.
-const mood = ref<MonsterMood>(pickMood(Math.random()));
-watch(waiting, (now) => {
-  if (now) mood.value = pickMood(Math.random());
-});
-const sentenceLike = computed(() => card.value?.sentence ?? looksLikeSentence(asked.value));
-const etymologyShown = computed(() => {
-  if (!waiting.value) return explore.eligible.value;
-  if (sentenceLike.value) return false;
-  return !card.value || etymologyEligible(card.value.inputType ?? "word");
-});
-const sensesOpen = ref(false);
-// First in the card's menu: a wrong meaning is the first thing to fix, and the model already offered the others.
-const sensesAction = computed<BarAction | null>(() =>
-  (card.value?.senses?.items.length ?? 0) > 1
-    ? { key: "senses", label: t("web.translate.otherSenses"), icon: RefreshCw, hue: "green", onSelect: () => (sensesOpen.value = true) }
-    : null,
-);
 const errorKey = ref<string | null>(null);
 const errorParams = ref<Record<string, string | number>>({});
 const languageQuestion = ref<{ text: string; kind: "ambiguous" | "unrecognized"; languages: string[] } | null>(null);
@@ -529,42 +319,15 @@ const answerOptions = computed(() =>
 );
 const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
 const history = ref<TranslateResult[]>([]);
-const saveState = ref<SaveState>("unsaved");
-const savePending = ref(false);
 
-// The translation that answers the word leads the group; the learner's other languages follow it.
-const order = computed(() =>
-  splitLead(card.value?.translations ?? [], card.value?.sourceLang ?? "", settings.value?.nativeLang, settings.value?.learningLangs),
-);
-// Only languages with a word yet: a block still being typed has nothing to show in the group. A card being made again
-// keeps the shape of the old rows' place, not their words.
-const rows = computed(() =>
-  retranslating.value
-    ? []
-    : [...(order.value.lead ? [order.value.lead] : []), ...order.value.rest].filter((item) => item.text.trim() !== ""),
-);
-const sourceSynonyms = computed(() => card.value?.sourceUsage?.synonyms ?? []);
-// Sound before saving rides the signed card; a saved card speaks through its dictionary entry.
-function speakable(lang: string): boolean {
-  const current = result.value;
-  if (busy.value || !current?.audio || !current.audio.langs.includes(lang)) return false;
-  return current.savedEntryId != null || !!current.saveToken;
-}
-
-function speakSource(lang: string): { lang: string; access: AudioAccess; entryId?: number; saveToken?: string } {
-  const current = result.value;
-  const access = current?.audio?.access ?? "off";
-  if (current?.savedEntryId != null) return { lang, access, entryId: current.savedEntryId };
-  return { lang, access, saveToken: current?.saveToken ?? undefined };
-}
-
-const saveControls = computed(
-  () =>
-    !busy.value &&
-    !retranslating.value &&
-    !!result.value &&
-    (result.value.savedEntryId != null || !!result.value.saveToken),
-);
+// History holds copies: keep their saved mark in step, or a reopened word shows a stale button.
+const saving = useCardSave({
+  current: () => result.value,
+  onChanged: (saved, entryId) => updateHistory(saved, (item) => ({ ...item, savedEntryId: entryId })),
+  onExpired: () => {
+    staleSave.value = true;
+  },
+});
 
 function isStoredResult(value: unknown): value is TranslateResult {
   if (typeof value !== "object" || value === null) return false;
@@ -589,20 +352,16 @@ function persistHistory(): void {
   }
 }
 
-function historyKey(item: TranslateResult): string {
-  return `${item.sourceLang}:${item.original.toLowerCase()}`;
-}
-
 function remember(entry: TranslateResult): void {
-  const key = historyKey(entry);
+  const key = wordKey(entry);
   // The signed card stays, so a word reopened from history can still be saved.
-  history.value = [{ ...entry }, ...history.value.filter((item) => historyKey(item) !== key)].slice(0, HISTORY_SIZE);
+  history.value = [{ ...entry }, ...history.value.filter((item) => wordKey(item) !== key)].slice(0, HISTORY_SIZE);
   persistHistory();
 }
 
 function forget(entry: TranslateResult): void {
-  const key = historyKey(entry);
-  history.value = history.value.filter((item) => historyKey(item) !== key);
+  const key = wordKey(entry);
+  history.value = history.value.filter((item) => wordKey(item) !== key);
   persistHistory();
 }
 
@@ -615,14 +374,14 @@ function clearHistory(): void {
 // carry on typing where they are; a new key remounted every block and flashed the whole card.
 function show(entry: TranslateResult, sameCard = false): void {
   result.value = entry;
-  saveState.value = entry.savedEntryId != null ? "saved" : "unsaved";
+  saving.reset(entry);
   if (!sameCard) resultSeq.value += 1;
 }
 
 // A clarified card that arrives after the learner moved on to another word must not replace it.
 function onReplace(fresh: TranslateResult): void {
   const current = result.value;
-  if (busy.value || !current || historyKey(current) !== historyKey(fresh)) return;
+  if (busy.value || !current || wordKey(current) !== wordKey(fresh)) return;
   show(fresh);
   remember(fresh);
 }
@@ -669,48 +428,11 @@ function openFromSheet(entry: TranslateResult): void {
   openHistory(entry);
 }
 
-// Icon-only on a phone, labelled where there is room: the sparkles say "more about this word".
-const dictionaries = ref<Dictionary[]>([]);
-
-async function loadDictionaries(): Promise<void> {
-  try {
-    dictionaries.value = (await api.dictionaries()).items;
-  } catch {
-    dictionaries.value = []; // the plain Save still works without the list
-  }
-}
-
-// Every saved word lives in the default list; a chosen other list is added on top, as the bot's "add to" does.
-async function save(target?: Dictionary): Promise<void> {
-  const current = result.value;
-  if (!current?.saveToken || savePending.value) return;
-  savePending.value = true;
-  errorKey.value = null;
-  try {
-    const { entryId } = await api.saveTranslation(current.saveToken);
-    if (target && !target.isDefault) await api.placeEntry(entryId, target.id);
-    // A row opened meanwhile puts a new copy of the card on screen.
-    const shown = result.value;
-    if (shown && historyKey(shown) === historyKey(current)) shown.savedEntryId = entryId;
-    saveState.value = "saved";
-    markHistory(current, entryId);
-    toast(t("web.translate.savedToDictionary"));
-    haptic("success");
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 403) staleSave.value = true;
-    else errorKey.value = "web.common.error";
-    haptic("error");
-  } finally {
-    savePending.value = false;
-  }
-}
-
 // A synonym is a word of its own: its card, in the language it was shown in. The box shows the word, so a failed
 // search can be retried or edited, as one typed in.
-function searchSynonym(word: string, lang: string | undefined): void {
+function searchSynonym(word: string, lang: string): void {
   text.value = word;
-  const once = !lang || isOwnLanguage(lang) ? {} : { once: true };
-  void answer(word, { ...(lang ? { sourceLang: lang } : {}), ...once });
+  void answer(word, { sourceLang: lang, ...(isOwnLanguage(lang) ? {} : { once: true }) });
 }
 
 function translateAgain(): void {
@@ -730,38 +452,11 @@ function translateWithNewParts(): void {
   translateAgain();
 }
 
-// History holds copies: keep their saved mark in step, or a reopened word shows a stale button.
-function markHistory(entry: TranslateResult, entryId: number | null): void {
-  updateHistory(entry, (item) => ({ ...item, savedEntryId: entryId }));
-}
-
 function updateHistory(entry: TranslateResult, change: (item: TranslateResult) => TranslateResult): void {
-  const key = historyKey(entry);
-  history.value = history.value.map((item) => (historyKey(item) === key ? change(item) : item));
+  const key = wordKey(entry);
+  history.value = history.value.map((item) => (wordKey(item) === key ? change(item) : item));
   persistHistory();
 }
-
-async function setSaved(saved: boolean): Promise<void> {
-  const entryId = result.value?.savedEntryId;
-  if (entryId == null || savePending.value) return;
-  savePending.value = true;
-  errorKey.value = null;
-  try {
-    await (saved ? api.restoreEntry(entryId) : api.removeEntry(entryId));
-    saveState.value = saved ? "saved" : "removed";
-    if (result.value) markHistory(result.value, saved ? entryId : null);
-    toast(t(saved ? "web.translate.savedToDictionary" : "web.translate.removed"));
-    haptic(saved ? "success" : "tap");
-  } catch {
-    errorKey.value = "web.common.error";
-    haptic("error");
-  } finally {
-    savePending.value = false;
-  }
-}
-
-
-
 
 // The question above already offered to add the language; "once" means once, with no second question after.
 async function translateOnce(value: string, lang: string): Promise<void> {
@@ -785,11 +480,6 @@ function pick(option: ClarificationOption): void {
   } else {
     void answer(pending.text, { sourceLang, context: `${option.label ?? option.value}: ${option.value}` });
   }
-}
-
-function onSensePicked(anchor: string): void {
-  sensesOpen.value = false;
-  pickSense(anchor);
 }
 
 /** A meaning picked on the card: the same word again, made for that sense, in the language the card was in. */
@@ -923,7 +613,6 @@ async function answer(value: string, choice: TranslateAnswer): Promise<void> {
 }
 
 onMounted(() => {
-  void loadDictionaries();
   history.value = loadHistory();
   // A Learn page hands a phrase over as ?q= (the expression's "to dictionary"), as the bot's notif:tr translates it.
   if (earlyFocused.value) {

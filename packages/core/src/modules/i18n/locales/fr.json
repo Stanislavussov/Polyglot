@@ -566,7 +566,7 @@
   "web.welcome.learning": "Quelles langues apprenez-vous ? Choisissez-en jusqu’à quatre.",
   "web.welcome.next": "Suivant",
   "web.welcome.back": "Retour",
-  "web.welcome.demo": "Essayez : touchez un mot pour voir à quoi ressemble une traduction ici.",
+  "web.welcome.demo": "Voici la carte d’un mot. Écoutez-le, ouvrez les détails, interrogez le mentor, enregistrez-le.",
   "web.welcome.finish": "Terminer",
   "web.welcome.done": "C’est prêt. Tapez un mot, une expression ou une phrase : chaque mot traduit rejoint votre dictionnaire et revient en révision juste quand il commence à s’effacer.",
   "web.welcome.trial": "Pro est activé pour vos {days} premiers jours. Enregistrez {words} mots cette semaine et Pro dure {extraDays} jours de plus.",

@@ -318,6 +318,9 @@ How a word lands (`ConnotationNote`) is a muted line with a small amber icon, ne
 </WordCard>
 ```
 
+The translate card is `TranslateCard`, on the Translate page and in the onboarding demo (`WelcomeDemo`): the page owns the
+word, `useWordExplore`, `useCardDetails` and `useCardSave`, the card draws them all. A new action goes into the card, so both have it.
+
 The translate card ends with a quiet "Customize" text button that opens the card template (`CardTemplateSheet`, the
 same `TemplateChoices` as in Settings). A part turned off leaves the card at once; one the card was made without needs
 a new translation, and the sheet says so before offering it.
