@@ -570,7 +570,20 @@ async function slopeWalk(page, shot, { theme, view }) {
   return { problems, checks: await page.evaluate(pageChecks), contrast: await page.evaluate(contrastChecks) };
 }
 
-/** "Crack the code": a lock with words and its translations, the lock with digits, each tried and then opened, and the end of the game. */
+/** Sets the code of the lock, or with `off` a wrong one. */
+async function dialCode(page, off = 0) {
+  const { theme, code, dials } = await page.evaluate(() => {
+    const game = JSON.parse(localStorage.getItem("polyglot.lock"));
+    return game.locks[game.index];
+  });
+  for (const [dial, digit] of code.entries()) {
+    const right = (digit + (dial === 0 ? off : 0)) % (theme === "numbers" ? 10 : 4);
+    if (theme !== "numbers") await page.locator(".game fieldset").nth(dial).locator("label").nth(right).click();
+    else for (let n = dials[dial]; n !== right; n = (n + 1) % 10) await page.locator(".dial").nth(dial).locator(".arrow").first().click();
+  }
+}
+
+/** "Crack the code": a lock with words and its translations, the lock with digits, each tried, one shown, one opened, and the end of the game. */
 async function lockWalk(page, shot) {
   const states = {};
   const check = async (state) => {
@@ -591,15 +604,27 @@ async function lockWalk(page, shot) {
       if (kind === "words") {
         await check("words");
         await page.locator(".game .btn-secondary").first().click();
-        for (const dial of [0, 1, 2]) await page.locator(".game fieldset").nth(dial).locator("label").last().click();
-      } else for (const _ of [0, 1, 2]) await page.locator(".arrow").nth(1).click();
+      }
+      await dialCode(page, 1);
       await next.click();
       await check(`${kind}-tried`);
     }
-    // The last words may have been the right ones.
-    const show = page.locator(".game .btn-secondary").last();
-    if (await show.isVisible()) await show.click();
-    if (left === 5) await check("open");
+    if (left === 5) {
+      await page.locator(".game .btn-secondary:not(:has(svg))").first().click();
+      await check("open");
+    } else {
+      await dialCode(page);
+      await next.click();
+    }
+    if (left === 4) {
+      const place = await next.evaluate((button) => {
+        const { left, right, top, bottom } = button.getBoundingClientRect();
+        const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+        return { focused: document.activeElement === button, seen: hit === button };
+      });
+      if (!place.focused || !place.seen) throw new Error(`lock: the way on after an opened lock ${JSON.stringify(place)}`);
+      await check("opened");
+    }
     await next.click();
   }
   await check("done");

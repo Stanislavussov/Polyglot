@@ -26,8 +26,8 @@ export interface PlayedLock extends Lock {
   translated: number[];
   /** Clues a wrong code went against: read, but not understood. */
   broken: number[];
-  /** "shown": the learner asked for the code. */
-  outcome: "opened" | "shown" | null;
+  /** "shown": the learner asked for the code; "skipped": left it shut and went on. */
+  outcome: "opened" | "shown" | "skipped" | null;
 }
 
 export interface ClueToRemember {
@@ -186,6 +186,14 @@ export function useLockGame(studied: () => readonly string[], native: () => Lock
     if (!lock.value) practiceStep("lock", "finished");
   }
 
+  /** On to the next lock without opening this one. */
+  function skip(): void {
+    if (!lock.value || lock.value.outcome) return;
+    lock.value.outcome = "skipped";
+    against.value = null;
+    next();
+  }
+
   /** Begins anew only when a game is under way: before and after it a language is a choice, not a start. */
   async function playIn(code: string): Promise<void> {
     saved.value.language = code;
@@ -211,6 +219,7 @@ export function useLockGame(studied: () => readonly string[], native: () => Lock
     resume,
     retry: () => (saved.value.locks.length > 0 ? resume() : start()),
     showCode,
+    skip,
     start,
     toRemember,
     translate,

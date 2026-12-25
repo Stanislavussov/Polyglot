@@ -6,6 +6,7 @@
  * 2. The right code opens the lock. A wrong one changes nothing but points at a clue it goes against, until a dial turns.
  * 3. Tries are not limited. A lock counts as clean only when opened at once and without a translation.
  * 4. The learner may ask for the code; the lock then does not count as opened.
+ *    They may also skip it and go straight to the next one: it costs nothing and does not count as opened either.
  * 5. Clues that were translated or gone against come back at the end.
  * 6. A reload brings the same lock back with its dials, its clues and what was opened. A broken memory starts afresh.
  * 7. Only a dealt game counts as started, and only its last lock as finished.
@@ -143,6 +144,20 @@ describe("useLockGame", () => {
     expect(game.clean.value).toBe(1);
     expect(game.toRemember.value).toHaveLength(2);
     expect(game.toRemember.value[1]).toEqual({ clue: translated, lang: "de" });
+  });
+
+  it("skips a lock that did not open, keeping the clue it went against", async () => {
+    const game = await started();
+    miss(game);
+    game.skip();
+    expect(game.index.value).toBe(1);
+    expect(game.against.value).toBeNull();
+    expect(game.lock.value?.outcome).toBeNull();
+    for (let i = 1; i < LOCKS_PER_GAME; i++) game.skip();
+    expect(game.phase.value).toBe("done");
+    expect(game.clean.value).toBe(0);
+    expect(game.toRemember.value).toHaveLength(1);
+    expect(steps).toHaveBeenLastCalledWith("lock", "finished");
   });
 
   it("cannot leave a closed lock behind or change an open one", async () => {

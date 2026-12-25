@@ -9,13 +9,14 @@
       <button type="button" class="btn-primary" @click="retry">{{ t("web.common.retry") }}</button>
     </div>
 
-    <div v-else-if="phase === 'playing' && lock" class="card game space-y-4">
+    <div v-else-if="phase === 'playing' && lock" ref="board" class="card game scroll-mt-20 space-y-4 md:scroll-mt-6">
       <div class="flex items-center justify-between gap-x-4">
         <StepProgress :current="index + 1" :total="LOCKS_PER_GAME" />
         <GameLanguage compact :code="language" @pick="playInLanguage" />
       </div>
 
-      <div class="table gap-6">
+      <LockOpened v-if="lock.outcome === 'opened'" :last="isLast" @next="goOn" />
+      <div v-else class="table gap-6">
         <div class="min-w-0 space-y-3">
           <!-- The numbered sentences speak for themselves; on a phone a title over them only pushed the lock down. -->
           <h2 ref="heading" tabindex="-1" class="sr-only">{{ t("web.lock.clues") }}</h2>
@@ -62,10 +63,13 @@
           <!-- The height of two lines is held, so the buttons stay where the finger left them. -->
           <div role="status" class="grid min-h-12 place-items-center text-center text-base">
             <p v-if="lock.outcome" class="break-words">
-              <b v-if="lock.outcome === 'opened'">{{ t("web.lock.opened") }}</b>
               {{ t("web.lock.code", { code: sayAnswer(lock.theme, lock.code, lock.lang) }) }}
             </p>
-            <p v-else-if="against !== null" class="text-danger">{{ t("web.lock.against", { n: against + 1 }) }}</p>
+            <div v-else-if="against !== null" class="min-w-0 space-y-2">
+              <p class="text-danger">{{ t("web.lock.against", { n: against + 1 }) }}</p>
+              <!-- On a phone the clues are above the screen by now, and a number alone says nothing. -->
+              <ClueText v-if="brokenClue" class="said rounded-2xl bg-danger-soft px-4 py-2" :clue="brokenClue" :lang="lock.lang" :into="into" :translated="isTranslated(against)" />
+            </div>
           </div>
           <div class="flex flex-wrap justify-center gap-2">
             <button v-if="lock.outcome" ref="nextButton" type="button" class="btn-primary flex-1" @click="goOn">{{ t(isLast ? "web.welcome.finish" : "web.lock.next") }}</button>
@@ -73,6 +77,7 @@
               <button type="button" class="btn-primary flex-1" :disabled="!isSet" @click="open">{{ t("web.lock.open") }}</button>
               <button v-if="story && !ownStory" type="button" class="btn-secondary" @click="translate(WORDS)"><Languages class="size-4 shrink-0" aria-hidden="true" />{{ t("web.lock.words") }}</button>
               <button type="button" class="btn-secondary" @click="giveUp">{{ t("web.lock.show") }}</button>
+              <button v-if="lock.misses > 0" type="button" class="btn-secondary" @click="pass">{{ t("web.snake.skip") }}</button>
             </template>
           </div>
         </div>
@@ -133,6 +138,7 @@ import CodeLock from "./CodeLock.vue";
 import FeedLanguages from "./FeedLanguages.vue";
 import GameLanguage from "./GameLanguage.vue";
 import LangBadge from "./LangBadge.vue";
+import LockOpened from "./LockOpened.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import StepProgress from "./StepProgress.vue";
@@ -159,6 +165,7 @@ const {
   resume,
   retry,
   showCode,
+  skip,
   start,
   toRemember,
   translate,
@@ -170,10 +177,13 @@ const {
 );
 onMounted(resume);
 
+const board = useTemplateRef<HTMLElement>("board");
 const heading = useTemplateRef<HTMLElement>("heading");
 const clueRows = useTemplateRef<HTMLElement[]>("clueRows");
 const nextButton = useTemplateRef<HTMLElement>("nextButton");
 const isLast = computed(() => index.value === LOCKS_PER_GAME - 1);
+
+const brokenClue = computed(() => (against.value === null ? undefined : lock.value?.clues[against.value]));
 
 const story = computed(() => (lock.value ? storyText(lock.value.theme, lock.value.lang) : null));
 /** The story in the learner's own language, once they asked for its words. */
@@ -197,6 +207,11 @@ async function begin(): Promise<void> {
   await focusHeading();
 }
 
+async function pass(): Promise<void> {
+  skip();
+  await focusHeading();
+}
+
 async function goOn(): Promise<void> {
   next();
   lookedUp.value = [];
@@ -215,20 +230,18 @@ async function showTranslation(clue: number): Promise<void> {
   clueRows.value?.[clue]?.focus({ preventScroll: true });
 }
 
-async function focusNext(): Promise<void> {
-  if (!lock.value?.outcome) return;
-  await nextTick();
-  nextButton.value?.focus({ preventScroll: true });
-}
-
 async function open(): Promise<void> {
   tryCode();
-  await focusNext();
+  if (lock.value?.outcome !== "opened") return;
+  await nextTick();
+  // The board has just become much shorter, and the learner stood at its bottom.
+  board.value?.scrollIntoView({ block: "start" });
 }
 
 async function giveUp(): Promise<void> {
   showCode();
-  await focusNext();
+  await nextTick();
+  nextButton.value?.focus({ preventScroll: true });
 }
 </script>
 
@@ -245,6 +258,10 @@ async function giveUp(): Promise<void> {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
     /* A translation opened among the clues must not move the lock beside them. */
     align-items: start;
+  }
+  /* The clue itself stands marked beside the lock. */
+  .said {
+    display: none;
   }
 }
 </style>
