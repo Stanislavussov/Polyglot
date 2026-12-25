@@ -35,7 +35,9 @@
           <span class="min-w-0 text-base">{{ t("web.feed.calm") }}</span>
           <input v-model="calm" type="checkbox" role="switch" class="switch" />
         </label>
-        <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t("web.feed.start") }}</button>
+        <div class="page-action">
+          <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t("web.feed.start") }}</button>
+        </div>
       </div>
       <!-- Words met last time and not kept: this is their second chance before the new game brings others. -->
       <div v-if="fresh.length > 0" class="card space-y-3">
@@ -94,7 +96,9 @@
       </p>
       <FeedLanguages :model-value="language" @update:model-value="pickLanguage" />
       <div class="flex flex-wrap gap-2">
-        <button type="button" class="btn-primary max-sm:w-full" @click="playAgain">{{ won ? t("web.feed.nextLevel", { level }) : t("web.feed.retry") }}</button>
+        <div class="page-action max-sm:w-full">
+          <button type="button" class="btn-primary max-sm:w-full" @click="playAgain">{{ won ? t("web.feed.nextLevel", { level }) : t("web.feed.retry") }}</button>
+        </div>
         <button v-if="unsaved.length > 0" type="button" class="btn-secondary max-sm:w-full" :disabled="savingWord" @click="saveAll">{{ t("web.feed.saveAll") }}</button>
       </div>
       <p role="status" :class="['text-sm', { 'text-danger': allFailed, 'sr-only': !allMessage }]">{{ allMessage }}</p>

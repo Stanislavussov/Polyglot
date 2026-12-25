@@ -33,7 +33,9 @@
             <p class="text-base text-ink-muted">{{ t("web.slope.result", { right: result.right, total: result.pairs, streak: result.streak }) }}</p>
           </div>
         </div>
-        <button type="button" class="btn-primary max-sm:w-full" @click="begin">{{ t("web.slope.again") }}</button>
+        <div class="page-action">
+          <button type="button" class="btn-primary max-sm:w-full" @click="begin">{{ t("web.slope.again") }}</button>
+        </div>
         <GamePhrases :key="game" game="slope" :missed="result.missed.map(shown)" :right="right.map(shown)" @listen="sound?.sayNow($event)" />
       </template>
       <template v-else>
@@ -70,7 +72,9 @@
         </label>
       </div>
       <p v-if="phase === 'failed'" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.slope.failed") }}</p>
-      <button v-if="phase !== 'done'" ref="play" type="button" class="btn-primary max-sm:w-full" @click="begin">{{ t("web.slope.start") }}</button>
+      <div v-if="phase !== 'done'" class="page-action">
+        <button ref="play" type="button" class="btn-primary max-sm:w-full" @click="begin">{{ t("web.slope.start") }}</button>
+      </div>
     </div>
   </section>
 </template>

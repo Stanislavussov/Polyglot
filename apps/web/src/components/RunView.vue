@@ -36,7 +36,9 @@
           </div>
         </div>
         <p class="text-base text-ink-muted">{{ t("web.run.result", { right: result.right, total: result.gates, streak: result.best, coins: result.coins }) }}</p>
-        <button type="button" class="btn-primary max-sm:w-full" :disabled="topics.length === 0" @click="begin">{{ t("web.run.again") }}</button>
+        <div class="page-action">
+          <button type="button" class="btn-primary max-sm:w-full" :disabled="topics.length === 0" @click="begin">{{ t("web.run.again") }}</button>
+        </div>
         <GamePhrases :key="game" game="run" :missed="result.missed.map(shown)" :right="right.map(shown)" @listen="listen" />
       </template>
       <template v-else>
@@ -80,7 +82,9 @@
       </div>
       <p v-if="phase === 'failed'" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.run.failed") }}</p>
       <div class="flex flex-wrap gap-2">
-        <button v-if="phase !== 'done'" ref="play" type="button" class="btn-primary max-sm:w-full" :disabled="topics.length === 0" @click="begin">{{ t("web.run.start") }}</button>
+        <div v-if="phase !== 'done'" class="page-action max-sm:w-full">
+          <button ref="play" type="button" class="btn-primary max-sm:w-full" :disabled="topics.length === 0" @click="begin">{{ t("web.run.start") }}</button>
+        </div>
         <a href="/monster/" class="btn-secondary max-sm:w-full">{{ t("web.monster.title") }}</a>
       </div>
     </div>

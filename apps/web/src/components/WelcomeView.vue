@@ -42,7 +42,7 @@
         </li>
       </ul>
       <p v-if="tooMany" role="alert" class="mt-3 text-sm text-danger">{{ t("web.translate.maxLanguages", { max: MAX_LEARNING_LANGS }) }}</p>
-      <div class="mt-6 flex items-center justify-between gap-3">
+      <div class="page-action mt-6 flex items-center justify-between gap-3">
         <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'native'">{{ t("web.welcome.back") }}</button>
         <button type="button" class="btn-primary" :disabled="busy || learning.length === 0" @click="saveLearning">
           {{ t("web.welcome.next") }}
@@ -53,7 +53,7 @@
     <div v-else-if="step === 'levels'" class="card mt-6" role="group" :aria-labelledby="HEADING_ID">
       <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.level.question") }}</h2>
       <GoalLevels v-model:saving="busy" class="mt-3" />
-      <div class="mt-6 flex items-center justify-between gap-3">
+      <div class="page-action mt-6 flex items-center justify-between gap-3">
         <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'languages'">{{ t("web.welcome.back") }}</button>
         <button type="button" class="btn-primary" :disabled="busy" @click="openDemo">{{ t("web.welcome.next") }}</button>
       </div>
@@ -81,7 +81,7 @@
           <TranslationLines class="mt-2" :lines="demo.translations" size="xl" />
         </template>
       </div>
-      <div class="mt-6 flex items-center justify-between gap-3">
+      <div class="page-action mt-6 flex items-center justify-between gap-3">
         <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'levels'">{{ t("web.welcome.back") }}</button>
         <button type="button" :class="demo ? 'btn-primary' : 'btn-secondary'" :disabled="busy" @click="finish">
           {{ t("web.welcome.finish") }}
@@ -95,7 +95,7 @@
         <Gift class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <span>{{ t("web.welcome.trial", trial) }}</span>
       </p>
-      <div class="mt-6 flex justify-end">
+      <div class="page-action mt-6 flex justify-end">
         <a :href="next" class="btn-primary">{{ t(next === "/translate/" ? "web.welcome.start" : "web.welcome.next") }}</a>
       </div>
     </div>

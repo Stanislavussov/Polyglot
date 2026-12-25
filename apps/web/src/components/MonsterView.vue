@@ -96,7 +96,7 @@
       </div>
 
       <!-- One Save for the monster and the name together, in reach from any part of the page: inside the name's card it read as saving only the name. -->
-      <div class="save-bar lg:col-span-2 lg:w-96 lg:justify-self-center">
+      <div class="floating-bar lg:col-span-2 lg:w-96 lg:justify-self-center">
         <!-- On a phone the big monster scrolls away: this one shows each change and is glad when it is saved. -->
         <MonsterFigure :monster="draft" :face="face" class="ml-2 size-11 shrink-0 lg:hidden" />
         <button type="submit" class="btn-primary flex-1" :disabled="busy || !unsaved">
@@ -210,18 +210,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.save-bar {
-  @apply sticky z-20 flex flex-wrap items-center gap-3 rounded-3xl bg-surface-overlay p-2 shadow-level2;
-  bottom: calc(var(--dock-h, 0px) + max(0.5rem, env(safe-area-inset-bottom)));
-}
-
-/* A phone on its side has no height to spare: a floating bar would cover the parts being picked. */
-@media (max-height: 480px) {
-  .save-bar {
-    @apply static;
-  }
-}
-
 /* Tabbing to a control must not leave it under the save bar. */
 input,
 button {

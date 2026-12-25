@@ -38,18 +38,19 @@
             </button>
           </div>
           <div class="w-full sm:w-52">
-            <AppSelect :id="`lookup-${section.id}`" v-model="section.mode" :options="modes" @update:model-value="saved = false" />
+            <AppSelect :id="`lookup-${section.id}`" v-model="section.mode" :options="modes" @update:model-value="edited" />
           </div>
         </li>
       </ol>
       <p class="sr-only" role="status">{{ moved }}</p>
 
-      <div class="flex flex-wrap items-center gap-3">
+      <div :class="['flex flex-wrap items-center gap-3', { 'block-action': touched }]">
+        <p v-if="failed" role="alert" class="w-full rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
         <button type="button" class="btn-primary" :disabled="busy" @click="save">{{ t("web.common.save") }}</button>
         <span v-if="saved" role="status" class="text-sm text-primary-soft-fg">{{ t("web.common.saved") }}</span>
       </div>
     </template>
-    <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+    <p v-else-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
   </section>
 </template>
 
@@ -76,6 +77,12 @@ const list = ref<HTMLElement | null>(null);
 const moved = ref("");
 const busy = ref(false);
 const saved = ref(false);
+/** Save floats from the first change on: before it there is nothing to save. */
+const touched = ref(false);
+function edited(): void {
+  touched.value = true;
+  saved.value = false;
+}
 const failed = ref(false);
 
 const name = (id: string) => t(`web.lookup.section.${id}`);
@@ -89,7 +96,7 @@ async function move(index: number, step: (typeof STEPS)[number]): Promise<void> 
   const [section] = sections.value.splice(index, 1);
   if (!section) return;
   sections.value.splice(index + step.by, 0, section);
-  saved.value = false;
+  edited();
   moved.value = t("web.lookup.position", {
     name: name(section.id),
     position: index + step.by + 1,
