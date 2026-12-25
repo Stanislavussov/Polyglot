@@ -10,7 +10,7 @@ export const dockHeight = ref(0);
 // Games opens the page of all games, Activities a sheet of its modes: a new one never needs a tab of its own.
 export type QuickTarget = "translate" | "dictionary" | "review" | "games" | "learn";
 
-export const QUICK_TARGETS: readonly QuickTarget[] = ["translate", "dictionary", "review", "games", "learn"];
+export const QUICK_TARGETS: readonly QuickTarget[] = ["review", "dictionary", "translate", "games", "learn"];
 
 // A page reached from a quick button keeps that button lit (asking about a word is still the dictionary).
 export function quickTargetFor(page: PageName): QuickTarget | null {

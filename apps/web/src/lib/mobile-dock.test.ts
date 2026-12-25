@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { QUICK_TARGETS, quickTargetFor } from "./mobile-dock";
 
 describe("quick buttons", () => {
-  it("offers translate, dictionary, review, games and activities, in that order", () => {
-    expect(QUICK_TARGETS).toEqual(["translate", "dictionary", "review", "games", "learn"]);
+  it("offers review, dictionary, translate in the middle, games and activities, in that order", () => {
+    expect(QUICK_TARGETS).toEqual(["review", "dictionary", "translate", "games", "learn"]);
   });
 
   it("lights the button of the page the learner is on", () => {
