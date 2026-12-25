@@ -295,3 +295,4 @@
 - The offer to install the app no longer comes on the first day. It waits until you are done with the first steps and have used the site for a few days.
 - “Run by the phrase” and “Word slope” are now for beginners too: levels A1 and A2 with simple phrases. A game opens at the level you set for English, and you can change it at any time.
 - The Progress page is simpler: three numbers and new achievements for days of study. The days need not be in a row, and a day off takes nothing away. A new achievement greets you on the site the next morning.
+- Kids mode now says its English words in the monster's own warm voice, so they sound livelier and more natural.

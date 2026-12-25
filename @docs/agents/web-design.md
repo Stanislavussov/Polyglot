@@ -511,9 +511,7 @@ logo's navy tile. Signed-out pages and the installed app's icon keep the app's o
 ## Kids mode (`KidsView`, `KidsStage`)
 
 Free for everyone, with no limit, on every plan (owner, 2026-12-24).
-The parent first picks the age (kept on the device). 4–6 cannot read: hear a word, tap a picture. 7–9 read: the same
-lessons with written words, and letters and words to put in order. From 10 the ordinary modes fit, so the page only
-links to them. The grown-up's page (`KidsView`) is an ordinary page, the child's screen
+The grown-up's page (`KidsView`) is an ordinary page, the child's screen
 (`KidsStage`) covers everything as a modal dialog. On it nothing can be lost and there
 is no clock. Nobody is asked their age (owner, 2026-12-25): everyone begins with sounds and pictures, three lessons
 without a miss bring written words, three more bring spelling, and two lessons with many misses lead a level back
@@ -541,11 +539,10 @@ that moves keeps a layer of its own (`will-change`), or Safari leaves scraps of 
 A right answer first repeats the word alone, then comes the fun: `KidsBurst`, a silly move of the monster and one of
 `KIDS_SOUNDS` behind the praise. The next sticker stands as an outline at the end of the progress bar. The sounds are our own,
 drawn by `scripts/kids-sounds.ts`: never a cartoon's.
-Two voices: Eve says the English the child copies, slowed down (`scripts/kids-audio.ts`); the monster says everything else in
-the child's own language, praise included (`lib/kids-lines.ts`, recorded by `scripts/kids-lines.py`), always the same few
-lines. At the first level it says what to do before every new question. Its language is the parent's own until the parent picks one.
+One voice, the monster's, with nothing to choose (owner, 2026-12-25). It says the English to learn, and everything else in
+the child's own language, praise included (`lib/kids-lines.ts`), always the same few lines. `scripts/kids-lines.py` records both. At the first level it says what to do before every new question. Its language is the parent's own until the parent picks one.
 The lessons are one list, `lib/kids-content.ts`. After adding to it, record the new clips with
-`scripts/kids-audio.ts` and listen to them; a test fails while a clip or a picture is missing. Recorded something anew under
+`scripts/kids-lines.py <folder> words` and listen to them; a test fails while a clip or a picture is missing. Recorded something anew under
 the same name? Raise `KIDS_SOUND_VERSION`, or the saved copy plays once more.
 Nothing about the child leaves the device: no account, no requests, progress in `localStorage` only.
 

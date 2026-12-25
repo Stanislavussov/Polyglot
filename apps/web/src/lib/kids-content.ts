@@ -224,7 +224,7 @@ export const KIDS_TUNE_SECONDS: Record<KidsTune, number> = { bounce: 42, jungle:
  * Raise it when a recording or a tune changes under the same name: the service worker plays its saved copy first, so a
  * child who has played before would hear the old one once more.
  */
-const KIDS_SOUND_VERSION = 2;
+const KIDS_SOUND_VERSION = 3;
 export const kidsSoundUrl = (path: string): string => `/kids/${path}.mp3?v=${KIDS_SOUND_VERSION}`;
 
 /** The English recordings: `public/kids/audio/<id>.mp3` says `text`. What the monster says is in `kids-lines`. */
