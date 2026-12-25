@@ -36,6 +36,7 @@ export const featureKeySchema = z.enum([
   "clarification",
   "pronunciation",
   "voiceInput",
+  "photoTranslate",
   "mentor",
 ]);
 
@@ -46,6 +47,7 @@ export const grantableFeatureSchema = z.enum([
   "clarification",
   "pronunciation",
   "voiceInput",
+  "photoTranslate",
   "mentor",
 ]);
 

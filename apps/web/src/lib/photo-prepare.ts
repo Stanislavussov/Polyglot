@@ -7,8 +7,14 @@ export function fitWithin(width: number, height: number, maxSide: number): { wid
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
+export interface PreparedPhoto {
+  canvas: HTMLCanvasElement;
+  jpeg: Blob;
+  url: string;
+}
+
 /** The photo upright and shrunk. Redrawing it also drops the place and device a camera writes into the file. */
-export async function preparePhoto(file: Blob): Promise<{ canvas: HTMLCanvasElement; jpeg: Blob; url: string }> {
+export async function preparePhoto(file: Blob): Promise<PreparedPhoto> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   const canvas = document.createElement("canvas");
   Object.assign(canvas, fitWithin(bitmap.width, bitmap.height, MAX_SIDE));

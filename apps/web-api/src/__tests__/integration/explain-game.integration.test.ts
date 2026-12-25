@@ -4,41 +4,47 @@
  * Spec:
  * - The game is dealt from the learner's own words first, then ready-made ones.
  * - A guessed word of one's own moves its review schedule; a missed one does not. A guess after help moves it less.
- * - Every judged description comes back checked: what was wrong, guessed or not.
+ * - Every judged description comes back with words that help, guessed or not.
  * - A description the judge finds good enough passes and is graded like a guess.
  * - A described word, guessed or not, does not come again until the new ones run out.
  * - A missed word stays due, yet the next game does not open with it.
  * - Saying the word itself, and a failed AI answer, spend nothing; every other description counts towards the day,
  *   and none touches the normal translations.
+ * - A word the monster suggested is saved as a full card, once, as one normal translation.
  * - Nobody can describe another learner's word; no session, no game.
  */
 import { languageRepository, translationRequestRepository, vocabularyRepository } from "@polyglot/adapter-db";
 import type { AIPort, ExplainGame } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
+import { deterministicTranslateAi } from "../../../../bot/src/test-helpers/integration/translate-ai-mock.js";
 import { uniqueTelegramId } from "../../test-helpers/integration/id-factory.js";
 import { arrangeWebLearner, createWebHarness } from "../../test-helpers/integration/web-harness.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const PATH = "/api/games/explain/descriptions";
 
-const MISTAKE = { fragment: "ist groß", correction: "ist sehr groß", explanation: "One word was missing." };
+const SWAP = { said: "ist groß", better: "ist riesig", why: "very big" };
+const HELPER = { text: "der Wald", meaning: "forest" };
 
 async function setUp({ perDay = 10 } = {}) {
   const monster = { guesses: ["der Stuhl"], accepts: false, down: false };
-  const generateObject: AIPort["generateObject"] = async (_prompt, schema) => {
+  const cards = deterministicTranslateAi();
+  const generateObject: AIPort["generateObject"] = async (prompt, schema, model, options) => {
     if (monster.down) throw new Error("provider down");
     const guess = schema.safeParse({ monsterGuesses: monster.guesses });
     if (guess.success) return guess.data;
-    return schema.parse({
+    const review = schema.safeParse({
       inAskedLanguage: true,
       describesWord: monster.accepts,
       alsoCounts: [],
-      mistakesFound: [MISTAKE],
+      betterWords: [SWAP],
+      helpfulWords: [HELPER],
       dictionaryDefinition: "eine große Pflanze",
     });
+    return review.success ? review.data : cards.generateObject!(prompt, schema, model, options);
   };
   const harness = await createWebHarness((base) => ({
-    ai: { ...base.ai, generateObject },
+    ai: { ...base.ai, ...cards, generateObject },
     settings: Object.assign(Object.create(base.settings), {
       getWordExplainConfig: async () => ({ modelId: "test/model", dailyByPlan: { free: perDay } }),
     }),
@@ -98,7 +104,8 @@ describe("explain it to the monster (integration)", () => {
     expect(missed.body).toMatchObject({
       status: "missed",
       guesses: ["der Stuhl"],
-      mistakes: [MISTAKE],
+      swaps: [SWAP],
+      helpers: [HELPER],
     });
     expect(await dueInDays(userId, tree)).toBe(-1);
     const next = (await browser.post("/api/games/explain")).body as { game: ExplainGame };
@@ -161,6 +168,17 @@ describe("explain it to the monster (integration)", () => {
       body: { code: "limit", reason: "word_explain", resetAt: expect.any(String) },
     });
     expect(await translationRequestRepository.getUserCreditsInWindow(userId, new Date(0))).toBe(0);
+  });
+
+  it("saves a word the monster suggested once, as one translation", async () => {
+    const { browser, harness, userId } = await setUp();
+    const word = { text: HELPER.text, language: "de" };
+    const saved = await browser.post("/api/games/explain/words", word);
+    expect(saved).toMatchObject({ status: 200, body: { entryId: expect.any(Number) } });
+    expect((await browser.post("/api/games/explain/words", word)).body).toEqual(saved.body);
+    expect(await translationRequestRepository.getUserCreditsInWindow(userId, new Date(0))).toBe(1);
+    expect((await browser.post("/api/games/explain/words", { ...word, text: " " })).status).toBe(400);
+    expect((await harness.anonymous().post("/api/games/explain/words", word)).status).toBe(401);
   });
 
   it("refuses another learner's word, an empty description and a visitor with no session", async () => {

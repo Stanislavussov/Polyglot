@@ -89,6 +89,7 @@ export function createSettingsStub(): ServiceContainer["settings"] {
     getFeatureGroups: vi.fn().mockResolvedValue({}),
     getQuickLookupConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),
     getPhotoWordsConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),
+    getPhotoTranslateConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),
     getWordExplainConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),
     // A literal, not core's default: many bot tests mock @polyglot/core wholesale.
     getConversationConfig: vi.fn().mockResolvedValue({

@@ -5,6 +5,7 @@ import {
   type FeatureGroups,
   type FeatureKey,
   isGroupedFeatureId,
+  type PhotoTranslateConfig,
   type PhotoWordsConfig,
   PLAN_FEATURES,
   type PlanLimitConfig,
@@ -23,6 +24,7 @@ export type CatalogPlan = PlanLimitConfig & { features: readonly string[] };
 export interface CatalogConfigs {
   extension: Pick<QuickLookupConfig, "dailyByPlan">;
   photo: Pick<PhotoWordsConfig, "dailyByPlan">;
+  photoTranslate: Pick<PhotoTranslateConfig, "dailyByPlan">;
   explain: Pick<WordExplainConfig, "dailyByPlan">;
   conversation: Pick<ConversationConfig, "minutesPerMonth" | "lessonsPerMonth">;
 }
@@ -61,6 +63,7 @@ const LIMITS: Record<LimitId, (plan: CatalogPlan, configs: CatalogConfigs) => No
   grammar: (plan) => ({ count: plan.grammarCheckDailyLimit, per: "day" }),
   extension: ({ name }, { extension }) => byPlan(extension.dailyByPlan, name, "day"),
   photo: ({ name }, { photo }) => byPlan(photo.dailyByPlan, name, "day"),
+  photoTranslate: ({ name }, { photoTranslate }) => byPlan(photoTranslate.dailyByPlan, name, "day"),
   explain: ({ name }, { explain }) => byPlan(explain.dailyByPlan, name, "day"),
   talk: ({ name }, { conversation }) => byPlan(conversation.minutesPerMonth, name, "month"),
   lessons: ({ name }, { conversation }) => byPlan(conversation.lessonsPerMonth, name, "month"),

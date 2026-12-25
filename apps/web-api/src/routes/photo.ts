@@ -2,14 +2,17 @@ import {
   AICircuitOpenError,
   AITimeoutError,
   errorFields,
+  FEATURE_KEYS,
   logEvent,
   MAX_QUICK_LOOKUP_LENGTH,
+  runPhotoTranslate,
   runPhotoWords,
   runQuickLookup,
 } from "@polyglot/core";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
+import { featureLocked, hasFeature } from "./learn-shared.js";
 import { saveWordAsCard } from "./save-word.js";
 
 // The browser shrinks a photo to well under 1 MB first; the rest is headroom.
@@ -20,13 +23,32 @@ const wordSchema = z.object({
   sourceLang: z.string().min(2).max(8),
 });
 
+/** The language the learner named, when the detected one was wrong; any language, not only those we teach. */
+const translateQuerySchema = z.object({
+  from: z
+    .string()
+    .regex(/^[a-z]{2,3}$/)
+    .optional(),
+});
+
 const perMinute = (max: number) => ({ config: { rateLimit: { max, timeWindow: "1 minute" } } });
+
+function sendPhotoFailure(
+  reply: FastifyReply,
+  event: "photo_words.failed" | "photo_translate.failed",
+  userId: number,
+  err: unknown,
+) {
+  logEvent(event, { userId, ...errorFields(err) }, "error");
+  const busy = err instanceof AITimeoutError || err instanceof AICircuitOpenError;
+  return reply.status(busy ? 504 : 502).send({ code: busy ? "timeout" : "photo_failed" });
+}
 
 function isJpeg(body: unknown): body is Buffer {
   return Buffer.isBuffer(body) && body.length > 3 && body[0] === 0xff && body[1] === 0xd8 && body[2] === 0xff;
 }
 
-/** Words from a photo: the photo is read by the model and dropped; nothing of it is stored or logged. */
+/** A photo is read by the model and dropped; nothing of it is stored or logged. */
 export function photoRoutes(app: FastifyInstance, services: WebServices): void {
   app.addContentTypeParser("image/jpeg", { parseAs: "buffer", bodyLimit: MAX_JPEG_BYTES }, (_request, body, done) =>
     done(null, body),
@@ -51,9 +73,38 @@ export function photoRoutes(app: FastifyInstance, services: WebServices): void {
       const { status: _status, ...body } = outcome;
       return body;
     } catch (err) {
-      logEvent("photo_words.failed", { userId: request.learner.id, ...errorFields(err) }, "error");
-      const busy = err instanceof AITimeoutError || err instanceof AICircuitOpenError;
-      return reply.status(busy ? 504 : 502).send({ code: busy ? "timeout" : "photo_failed" });
+      return sendPhotoFailure(reply, "photo_words.failed", request.learner.id, err);
+    }
+  });
+
+  app.post("/api/photo/translate", { ...perMinute(10), bodyLimit: MAX_JPEG_BYTES }, async (request, reply) => {
+    const user = request.learner;
+    if (!(await hasFeature(services, user, FEATURE_KEYS.photoTranslate))) {
+      return featureLocked(reply, FEATURE_KEYS.photoTranslate);
+    }
+    if (!isJpeg(request.body)) return reply.status(400).send({ code: "invalid_photo" });
+    const query = translateQuerySchema.safeParse(request.query);
+    if (!query.success) return reply.status(400).send({ code: "invalid_language" });
+    try {
+      const outcome = await runPhotoTranslate(
+        { user, image: { bytes: request.body, mediaType: "image/jpeg" }, fromLang: query.data.from ?? null },
+        {
+          settings: services.settings,
+          translationRequests: services.translationRequestRepository,
+          users: services.userRepository,
+          ai: services.ai,
+        },
+      );
+      if (outcome.status === "limit") {
+        return reply
+          .status(429)
+          .send({ code: "limit", reason: "photo_translate", resetAt: outcome.resetAt.toISOString() });
+      }
+      if (outcome.status !== "done") return reply.status(422).send({ code: outcome.status });
+      const { status: _status, ...body } = outcome;
+      return body;
+    } catch (err) {
+      return sendPhotoFailure(reply, "photo_translate.failed", user.id, err);
     }
   });
 

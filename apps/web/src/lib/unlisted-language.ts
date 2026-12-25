@@ -3,12 +3,16 @@
 // browser's locale data fills the gap so the learner never reads a bare ISO code.
 
 export function unlistedLanguageName(code: string, displayLang: string): string {
-  try {
-    const name = new Intl.DisplayNames([displayLang, "en"], { type: "language", fallback: "none" }).of(code);
-    return name ? name.charAt(0).toLocaleUpperCase(displayLang) + name.slice(1) : code;
-  } catch {
-    return code;
+  // One by one: given both at once, the browser takes the first locale it knows, even without this name in it.
+  for (const locale of [displayLang, "en"]) {
+    try {
+      const name = new Intl.DisplayNames([locale], { type: "language", fallback: "none" }).of(code);
+      if (name) return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+    } catch {
+      // Not a locale or a code the browser takes.
+    }
   }
+  return code;
 }
 
 /** The lowercase country most associated with a language ("hr" → "hr", "cs" → "cz"), for its flag. */

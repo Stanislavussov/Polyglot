@@ -90,6 +90,7 @@ describe("GET /api/me features (integration)", () => {
     voiceInput: state,
     mentor: state,
     etymology: state,
+    photoTranslate: state,
   });
 
   it("locks every paid feature on Free and opens them on Pro and to a tester", async () => {

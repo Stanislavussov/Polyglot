@@ -153,6 +153,38 @@ Every new or changed screen works on all of them; "it fits on my phone" is not a
   WebKit on a computer is close to an iPhone, not equal: sound, the keyboard and the notch need a real device, and
   the reply says so when none was used.
 
+## Scenarios to try on every UI change
+
+What a still screenshot does not show. Go through the list for the screen you touched; a row that applies and is not
+checked is named in the reply. A bug the owner finds on a device becomes a row here and a check in the audit.
+
+**Every screen**
+
+| Try | Must happen |
+|---|---|
+| Turn the phone or tablet over | Text, step, open sheet and scroll stay; everything still fits |
+| Open the keyboard (tap any field) | The field and what it is about stay visible above the keyboard |
+| Go through it by Tab, Enter, Escape | Every control is reached, Escape closes only the top layer, focus returns |
+| Longest language, a 30-letter word, an empty list | Nothing cut off, overlapping or jumping |
+| Slow network, then offline | A loading state, then an error with a way to retry; nothing typed is lost |
+
+**Every popover, menu and sheet**
+
+| Try | Must happen | Checked by |
+|---|---|---|
+| Open it from a button at the top, middle and bottom | Whole popover inside the visible screen, never cut or stuck to an edge | `pickerScenarios`, `visible-spot.test.ts` |
+| Open it with the keyboard up, then hide the keyboard | It moves into what is visible above the keyboard, and back | `pickerScenarios` |
+| Let the phone slide the page under the keyboard | It follows the visible part | `pickerScenarios`, `visible-spot.test.ts` |
+| Open it by finger | The keyboard does not come up until a field is tapped | `pickerScenarios` |
+| Phone on its side, 320px phone | The list inside scrolls and its first item can be tapped | `pickerScenarios` with `VIEWS=all` |
+| Search or filter inside it | The field does not move while the results change | `pickerScenarios` |
+| Pick an item; press Escape | It closes and the choice shows; Escape leaves the sheet under it open | `iconsWalk` |
+
+The emoji picker passes them in both its places: `VIEWS=all PAGES=icons,words pnpm --filter @polyglot/web visual`.
+An iPhone's keyboard covers the page **without resizing it**: `innerHeight`, `dvh` and `position: fixed` do not notice.
+Only `visualViewport` does, so a tall popover, or one with a field, takes its place from `lib/visible-spot.ts`. The audit
+imitates that keyboard; the real one still needs an iPhone.
+
 ## Accessibility
 
 A feature is not done until someone using only a keyboard or a screen reader can finish it.
@@ -311,12 +343,23 @@ The row above the box holds the word of the day on its left (`WordOfDay`, transl
 is always held, so it can arrive late. A tap opens a `BottomSheet` with the word, its
 translations, meaning, an example and Save.
 
-## Words from a photo (`PhotoWords`)
+## A photo, translated or for words (`PhotoSheet`)
 
-The camera button in the translate box opens a `BottomSheet`: the photo with the useful words marked and
-translated on it, the same words as `ToggleChip`s under it (the keyboard's and screen reader's way in), one
-Save button. A tap on any other printed word translates and selects it. Labels never cover each other
-(`placeLabels`); one without room is only in the list.
+The camera button in the translate box opens a `BottomSheet` with two icon tabs over one photo, each asking the AI only when
+first opened. Under the photo is always the same content as a list: the keyboard's and screen reader's way in, and what is
+left when a text could not be placed.
+
+- **Translation (`PhotoTranslation`, Plus and Pro):** the photo with each text painted over by its translation, in the colours of the
+  original (`lib/photo-overlay.ts`). While it is read, a light passes over the photo; then each translated place
+  lights up once, so the learner sees what was translated. A one-line text may take the clear paper beside
+  it, never a price or another text (`roomAround`, `above`). An eye button shows the original. The language stands at the left of the header: a tap
+  opens `LanguageSearch` with every language, the learner's own first. "Is it Turkish?" stands above the photo, once per
+  language and again only when a text fits several (`usePhotoTranslation`).
+- **Words (`PhotoWords`, every plan):** the useful words marked and translated, the same words as `ToggleChip`s, one Save
+  button. A tap on any other printed word translates and selects it. Labels never cover each other (`placeLabels`); one
+  without room is only in the list.
+
+On Free the sheet opens on the words, and the translation tab wears the gem and opens the plans.
 
 ## Quick buttons (`QuickNav`)
 
@@ -356,6 +399,7 @@ in the gaps, so it never covers a letter; its eyes sit on the top edge of the la
 message share one fixed-height row above the board, where the playing hand does not hide them.
 Tiles are capitals, but the built word is written as in the dictionary ("das Haus", never "das HAUS").
 Help never costs work: a hint keeps the letters that are right, and each further press puts the shown tile in place.
+Wherever the app shows or suggests a word in a studied language, it can be saved to the dictionary right there, in every part of the app (owner, 2026-12-25).
 After a game every word or phrase that is not in the dictionary has its own Save on its row (`GameSave`), in every game: hidden behind a
 tap on the word, it was not found (owner, 2026-12-24). Pressed, it stays and says "Saved". `GamePhrases` lists what a game with phrases of its own brought.
 Nothing makes the learner wait: a finished or skipped word leaves by itself, sooner on a tap, and stays only while it is open.
@@ -375,8 +419,9 @@ Every other game shares `GameLanguage` (the language badge opens the choice), `G
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
 line) and `ComposerCard`, whose placeholder is a way to begin. The bubble's first words name the language to answer in, with its flag. Every judged answer,
-guessed or not, ends the word: the learner's text with its mistakes underlined (`TalkTranscript`), the monster's check (at most two
-clear mistakes with a short friendly reason, never remarks on style, and a dictionary definition; owner, 2026-12-24), then only "Next word". One description and one check a word, no chat under it: the owner asked that it never grows (2026-12-24).
+guessed or not, ends the word: the learner's text (`TalkTranscript`), then words from the monster: at most two better words with a short
+friendly reason, up to four that help to describe this one, each with its own Save (`SuggestedWord`), and a dictionary definition. Never grammar
+or punctuation: dictation makes slips of its own (owner, 2026-12-25). Then only "Next word". One description and one answer a word, no chat under it: the owner asked that it never grows (2026-12-24).
 The box empties on sending; the save button stands by the word. Voice and typing work as everywhere else.
 "Run by the phrase" is the one 3D screen, with the same card rule. Its scenery paints with its own colours
 (`lib/phrase-run/scenery`), the same in both themes, since WebGL reads no stylesheet; every text and button over it uses the
@@ -505,7 +550,7 @@ Run it after any visual change: `pnpm --filter @polyglot/web visual` builds the 
 page at 390/820/1180/1440, light and dark, with short words, extreme ones and a phrasal verb whose card has every part filled in (`fixtures.mjs` mocks the
 whole `/api`, no web-api or database needed). It prints what a screenshot hides: horizontal scroll,
 layout shift on a first and a repeat visit, font sizes off the scale, other fonts, and the translate box
-moving between modes. Screenshots land in `apps/web/.visual-audit/` (git-ignored); look at them too.
+moving between modes. Any problem makes the run exit with an error. Screenshots land in `apps/web/.visual-audit/` (git-ignored); look at them too.
 `VIEWS=all` adds every screen size above, `BROWSER=webkit` runs Safari's engine.
 Narrow a run with `PAGES=review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru`; judge a change to the word card on
 `phrasal` first, "put up with" as a learner would see it. `pnpm --filter

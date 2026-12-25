@@ -56,6 +56,7 @@ const FEATURE_BULLET: Partial<Record<FeatureKey, { emoji?: string; label: I18nKe
   pronunciation: { emoji: "🔊", label: "planLinePronunciation" },
   etymology: { emoji: "🔍", label: "planLineEtymology" },
   voiceInput: { label: "planLineVoiceInput" },
+  photoTranslate: { label: "planLinePhotoTranslate" },
   mentor: { emoji: "🧑‍🏫", label: "planLineMentor" },
   // A game or an activity has a line only once the admin panel has put it above Free (`planBullets`).
   ...(Object.fromEntries(GROUPED_FEATURE_IDS.map((id) => [id, { label: groupedFeatureLabel(id) }])) as Partial<
@@ -202,6 +203,9 @@ function planBullets(plan: PurchasablePlan, lang: SupportedLang): string[] {
   }
   if (plan.features.has(FEATURE_KEYS.voiceInput)) {
     bullets.push(t("planLineVoiceInput", lang));
+  }
+  if (plan.features.has(FEATURE_KEYS.photoTranslate)) {
+    bullets.push(t("planLinePhotoTranslate", lang));
   }
   if (plan.features.has(FEATURE_KEYS.mentor)) {
     bullets.push(t("planLineMentor", lang));

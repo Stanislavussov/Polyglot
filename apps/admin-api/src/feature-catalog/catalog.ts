@@ -10,6 +10,7 @@ export type LimitId =
   | "grammar"
   | "extension"
   | "photo"
+  | "photoTranslate"
   | "explain"
   | "talk"
   | "lessons";
@@ -87,6 +88,12 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
         modes: ["Translation", "Mentor", "Grammar check", "Explain it to the monster"],
       },
       { name: "Words from a photo", feature: "photo", gate: { limit: "photo" } },
+      {
+        name: "Photo translation",
+        feature: "photoTranslate",
+        about: "The whole text, translated on the photo itself. Its number is never shown to people",
+        gate: { key: "photoTranslate", limit: "photoTranslate" },
+      },
       { name: "Card template", feature: "cardTemplate", about: "What a card shows, and in which order" },
     ],
   },

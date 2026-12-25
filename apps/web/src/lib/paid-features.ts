@@ -72,6 +72,12 @@ export const PAID_FEATURES: Record<PaidFeatureId, FeatureLook> = {
     short: "web.paid.short.voiceInput",
     about: "web.paid.about.voiceInput",
   },
+  photoTranslate: {
+    icon: Camera,
+    label: "web.plan.feature.photoTranslate",
+    short: "web.paid.short.photoTranslate",
+    about: "web.paid.about.photoTranslate",
+  },
   mentor: {
     icon: MessageCircleQuestion,
     label: "web.plan.feature.mentor",

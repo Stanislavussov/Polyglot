@@ -14,6 +14,9 @@ export const EMOJI_GROUPS: EmojiGroup[] = Object.entries(catalogue).map(([key, e
   emoji: emoji.split(" "),
 }));
 
+/** The picker with the padding of its popover, in px. */
+export const EMOJI_POPOVER_HEIGHT = 472;
+
 /** What fits a list of words, ahead of the whole catalogue when a dictionary is named. */
 export const STUDY_GROUP: EmojiGroup = {
   key: "study",

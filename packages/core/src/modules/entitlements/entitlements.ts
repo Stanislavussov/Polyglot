@@ -25,6 +25,8 @@ export const FEATURE_KEYS = {
   pronunciation: "pronunciation",
   /** Voice message translation (STT). */
   voiceInput: "voiceInput",
+  /** A photo of any text, translated on the photo itself (website). */
+  photoTranslate: "photoTranslate",
   /** AI language mentor chat (`/mentor` + reply-thread continuations). */
   mentor: "mentor",
   photo: "photo",

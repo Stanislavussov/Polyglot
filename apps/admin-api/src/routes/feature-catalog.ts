@@ -15,11 +15,12 @@ type PlanRow = Awaited<ReturnType<typeof rateLimitPlanRepository.findAll>>[numbe
 type State = Omit<CatalogState, "plans"> & { plans: (PlanRow & { features: readonly string[] })[] };
 
 async function loadState(): Promise<State> {
-  const [plans, groups, extension, photo, explain, conversation] = await Promise.all([
+  const [plans, groups, extension, photo, photoTranslate, explain, conversation] = await Promise.all([
     rateLimitPlanRepository.findAll(),
     settingsAdapter.getFeatureGroups(),
     settingsAdapter.getQuickLookupConfig(),
     settingsAdapter.getPhotoWordsConfig(),
+    settingsAdapter.getPhotoTranslateConfig(),
     settingsAdapter.getWordExplainConfig(),
     settingsAdapter.getConversationConfig(),
   ]);
@@ -29,12 +30,13 @@ async function loadState(): Promise<State> {
       features: await planFeatureAccessRepository.findFeaturesForPlan(plan.name),
     })),
   );
-  return { plans: withFeatures, groups, configs: { extension, photo, explain, conversation } };
+  return { plans: withFeatures, groups, configs: { extension, photo, photoTranslate, explain, conversation } };
 }
 
 const SETTING: Record<keyof CatalogConfigs, { key: string; tables: readonly string[] }> = {
   extension: { key: "quick_lookup", tables: ["dailyByPlan"] },
   photo: { key: "photo_words", tables: ["dailyByPlan"] },
+  photoTranslate: { key: "photo_translate", tables: ["dailyByPlan"] },
   explain: { key: "word_explain", tables: ["dailyByPlan"] },
   conversation: { key: "conversation", tables: ["minutesPerMonth", "lessonsPerMonth"] },
 };

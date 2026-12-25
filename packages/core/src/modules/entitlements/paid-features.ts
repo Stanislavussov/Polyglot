@@ -9,6 +9,7 @@ export const PAID_FEATURE_IDS = [
   "clarification",
   "pronunciation",
   "voiceInput",
+  "photoTranslate",
   "mentor",
   "etymology",
 ] as const;

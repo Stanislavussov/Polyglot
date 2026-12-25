@@ -5,6 +5,7 @@ import {
   explainWord,
   logEvent,
   MAX_EXPLANATION_LENGTH,
+  MAX_QUICK_LOOKUP_LENGTH,
   startWordExplain,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
@@ -12,6 +13,7 @@ import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { audioAccess } from "./card-audio.js";
 import { rateWord } from "./rate-word.js";
+import { saveWordAsCard } from "./save-word.js";
 
 const languageCode = z.string().min(2).max(8);
 const startSchema = z.object({
@@ -28,6 +30,11 @@ const describeSchema = z.object({
   description: z.string().trim().min(1).max(MAX_EXPLANATION_LENGTH),
   /** The translation was looked at first: recalled, but with effort. */
   helped: z.boolean().default(false),
+});
+
+const suggestedSchema = z.object({
+  text: z.string().trim().min(1).max(MAX_QUICK_LOOKUP_LENGTH),
+  language: languageCode,
 });
 
 type Described = Pick<z.infer<typeof describeSchema>, "word" | "language" | "helped">;
@@ -69,6 +76,18 @@ export function explainRoutes(app: FastifyInstance, services: WebServices): void
     return { game, audio: await audioAccess(services, request.learner) };
   });
 
+  // A word the monster suggested is only text: it becomes a card the way a word from a photo does, as one translation.
+  app.post(
+    "/api/games/explain/words",
+    { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
+    async (request, reply) => {
+      const body = suggestedSchema.safeParse(request.body);
+      if (!body.success) return reply.status(400).send({ code: "invalid_text" });
+      const { text, language: sourceLang } = body.data;
+      return saveWordAsCard(services, request.learner, reply, { text, sourceLang }, "web");
+    },
+  );
+
   app.post(
     "/api/games/explain/descriptions",
     { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
@@ -98,7 +117,8 @@ export function explainRoutes(app: FastifyInstance, services: WebServices): void
         if (outcome.status === "guessed" || outcome.status === "missed") {
           await record(services, user.id, body.data, outcome.status === "guessed");
         }
-        return outcome;
+        // For pages opened before this list was gone: they read its length. Remove after 2027-01-15.
+        return "definition" in outcome ? { ...outcome, mistakes: [] } : outcome;
       } catch (err) {
         logEvent("word_explain.failed", { userId: user.id, ...errorFields(err) }, "error");
         const busy = err instanceof AITimeoutError || err instanceof AICircuitOpenError;
