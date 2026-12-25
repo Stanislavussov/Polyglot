@@ -20,14 +20,11 @@ describe("shipped TTS default", () => {
     expect(FALLBACK_TTS.voice).not.toBe("");
   });
 
-  it("keeps the model verified against the live API on 2026-08-22", () => {
-    // Pinned deliberately. Grok Voice TTS is the choice because it returns mp3
-    // (Telegram sendVoice takes mp3 directly, so no ffmpeg) and auto-detects the
-    // language, so one voice covers all 11 supported learning languages. Gemini
-    // 3.1 Flash TTS — better on paper for coverage — rejects mp3 outright and
-    // would fail on every call. Changing this line means re-probing the API.
-    expect(FALLBACK_TTS.modelId).toBe("x-ai/grok-voice-tts-1.0");
-    expect(FALLBACK_TTS.voice).toBe("eve");
+  it("keeps the model verified against the live API on 2026-12-25", () => {
+    // Pinned deliberately: a model that refuses mp3 or lacks one of the 11 languages fails on every tap. Changing this
+    // line means re-probing the API.
+    expect(FALLBACK_TTS.modelId).toBe("elevenlabs/eleven-v4");
+    expect(FALLBACK_TTS.voice).toBe("sarah");
   });
 
   it("caps synthesis length so a long card body can never be sent for billing", () => {

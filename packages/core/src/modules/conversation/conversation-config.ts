@@ -19,8 +19,8 @@ export const DEFAULT_CONVERSATION_CONFIG: ConversationConfig = {
   reviewModelId: "",
   ttsModelId: "elevenlabs/eleven-v4-turbo",
   voices: ["sarah", "laura", "alice", "george", "brian", "daniel"],
-  // Eleven v4 Turbo's language list stops short of Kazakh; Eleven v3 covers it, a little slower.
-  ttsByLang: { kk: { modelId: "elevenlabs/eleven-v3", voice: "sarah" } },
+  // Eleven v4 Turbo reads Kazakh less clearly; Eleven v4 is better at it, a little slower.
+  ttsByLang: { kk: { modelId: "elevenlabs/eleven-v4", voice: "sarah" } },
   ttsFallbackModelId: "x-ai/grok-voice-tts-1.0",
   ttsFallbackVoice: "eve",
   ttsStressMarks: false,
