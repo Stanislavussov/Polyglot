@@ -20,6 +20,12 @@ import { closeDb, loadLanguageCache, planFeatureAccessRepository } from "@polygl
 import { afterAll } from "vitest";
 import { DEFAULT_PLAN_CATALOG } from "../../apps/admin-api/src/plan-catalog.js";
 
+// Without Temporal the notification window treats every timezone as unparseable and selects
+// nobody, so an older Node fails dozens of tests with "expected [] to have a length of 1".
+if (!("Temporal" in globalThis)) {
+  throw new Error(`Node ${process.version} has no Temporal. Run the tests on the version in .nvmrc.`);
+}
+
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
 if (!testDatabaseUrl) {
   throw new Error(

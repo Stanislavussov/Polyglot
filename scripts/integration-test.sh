@@ -233,11 +233,16 @@ REMEDIATION
   mkdir -p "$PG_RUN_DIR/pgdata"
 
   echo "Creating a throwaway Postgres cluster…"
-  "$PG_BIN/initdb" -D "$PG_RUN_DIR/pgdata" -U postgres --auth=trust >"$PG_RUN_DIR/initdb.log" 2>&1 || {
+  # The locale is named, not inherited: under a bare "C" (cloud containers) Postgres
+  # lowercases ASCII only, so every lower() comparison of Cyrillic names goes wrong.
+  # The second name is for systems that do not ship C.UTF-8.
+  if ! "$PG_BIN/initdb" -D "$PG_RUN_DIR/pgdata" -U postgres --auth=trust --encoding=UTF8 --locale=C.UTF-8 >"$PG_RUN_DIR/initdb.log" 2>&1 &&
+    ! "$PG_BIN/initdb" -D "$PG_RUN_DIR/pgdata" -U postgres --auth=trust --encoding=UTF8 --locale=en_US.UTF-8 >>"$PG_RUN_DIR/initdb.log" 2>&1
+  then
     echo "ERROR: initdb failed; see $PG_RUN_DIR/initdb.log" >&2
     cat "$PG_RUN_DIR/initdb.log" >&2
     exit 1
-  }
+  fi
 
   # Claim a port by BINDING it, not by probing it. Two worktrees starting at the
   # same moment both see 55432 free and both try it; the loser gets "Address
@@ -286,8 +291,6 @@ echo "Running the integration lane…"
 # Extra arguments are forwarded to vitest, so the order-independence check the
 # bot-testing skill prescribes needs no database of its own either:
 #   pnpm test:integration -- --sequence.shuffle
-if [[ $# -gt 0 ]]; then
-  TEST_DATABASE_URL="$DB_URL" pnpm test:integration:run -- "$@"
-else
-  TEST_DATABASE_URL="$DB_URL" pnpm test:integration:run
-fi
+# pnpm hands "--" on to vitest, which then ignores every flag after it.
+[[ "${1:-}" == "--" ]] && shift
+TEST_DATABASE_URL="$DB_URL" pnpm test:integration:run "$@"
