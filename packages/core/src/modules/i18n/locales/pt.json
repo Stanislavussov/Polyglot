@@ -1664,6 +1664,7 @@
   "web.friends.savesAs": "Você não está aprendendo este idioma, então será salvo “{word}”.",
   "web.friends.dayLimit": "Você enviou muitas palavras nas últimas 24 horas. Continue amanhã.",
   "web.friends.newWords": "Palavras novas: {n}",
+  "web.friends.newReactions": "Reações novas: {n}",
   "web.friends.gone": "Esta pessoa não está entre os seus amigos.",
   "web.friends.news": "Novidades dos amigos: {n}",
   "web.games.history": "Palavras do jogo: {count}",

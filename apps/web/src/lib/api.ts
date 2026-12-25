@@ -268,7 +268,10 @@ export const api = {
   rewardsSeen: () => request<void>("POST", "/rewards/seen"),
   friends: () => request<{ items: FriendInList[] }>("GET", "/friends"),
   friendCounts: () =>
-    request<Pick<Me, "friendRequests" | "newWords" | "dictionaryInvites" | "newRewards">>("GET", "/friends/counts"),
+    request<Pick<Me, "friendRequests" | "newWords" | "newReactions" | "dictionaryInvites" | "newRewards">>(
+      "GET",
+      "/friends/counts",
+    ),
   askFriend: (nickname: string) =>
     request<{ outcome: AskFriendOutcome; items: FriendInList[] }>("POST", "/friends", { nickname }),
   answerFriend: (id: number, accept: boolean) =>
@@ -279,7 +282,7 @@ export const api = {
   friendWords: (id: number, before?: number) =>
     request<WordHistory>("GET", `/friends/${id}/words${before ? `?before=${before}` : ""}`),
   sendWord: (id: number, word: ShareableWord) => request<HistoryWord>("POST", `/friends/${id}/words`, word),
-  seenWords: (id: number) => request<{ newWords: number }>("POST", `/friends/${id}/words/seen`),
+  seenWords: (id: number) => request<Pick<Me, "newWords" | "newReactions">>("POST", `/friends/${id}/words/seen`),
   reactToWord: (id: number, wordId: number, reaction: string | null) =>
     request<void>("PATCH", `/friends/${id}/words/${wordId}`, { reaction }),
   saveFriendWord: (id: number, wordId: number) =>

@@ -17,6 +17,8 @@ export interface Me {
   friendRequests: number;
   /** Words friends sent that this learner has not seen. */
   newWords: number;
+  /** Friends' reactions to this learner's words, not seen yet. */
+  newReactions: number;
   /** Shared dictionaries that wait for this learner's yes. */
   dictionaryInvites: number;
   /** Rewards the learner has not been told about. */
@@ -57,6 +59,8 @@ export interface FriendCard {
 export interface FriendInList extends Friend {
   /** Their words the learner has not seen. */
   newWords: number;
+  /** Their reactions to the learner's words, not seen yet. */
+  newReactions: number;
 }
 
 /** A word sent between friends, already in the reader's own languages. */

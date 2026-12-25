@@ -621,36 +621,121 @@ async function shareWalk(page, shot) {
   return states;
 }
 
-/** Naming a new dictionary: the emoji grid as it opens, its last group, a search, and a search that finds nothing. */
-async function iconsWalk(page, shot) {
+/**
+ * The scenarios of a tall popover (web-design.md, "Scenarios to try on every UI change"), on an open emoji picker.
+ * They throw, so a broken one is a FAILED line in the summary.
+ */
+async function pickerScenarios(page, check) {
+  const picker = page.locator(".menu:has(input[type=search])");
+  const search = picker.locator("input[type=search]");
+  const expect = (truth, problem) => {
+    if (!truth) throw new Error(`emoji picker: ${problem}`);
+  };
+  const staysVisible = async (when) => {
+    await page.waitForTimeout(300);
+    const box = await picker.boundingBox();
+    const seen = await page.evaluate(() => {
+      const { width, height, offsetTop } = visualViewport;
+      return { width, top: offsetTop, bottom: offsetTop + height };
+    });
+    const inside = box.x >= 0 && box.x + box.width <= seen.width && box.y >= seen.top && box.y + box.height <= seen.bottom;
+    expect(inside, `leaves the visible screen ${when}: ${JSON.stringify({ box, seen })}`);
+    const covered = await picker.locator("[data-group] button").first().evaluate((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      return !el.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    });
+    expect(!covered, `its first emoji cannot be tapped ${when}`);
+  };
+  /** An iPhone's keyboard: what is visible shrinks and may slide down, the page keeps its size. */
+  const keyboard = (share, offsetTop) =>
+    page.evaluate(
+      ([share, offsetTop]) => {
+        Object.defineProperty(visualViewport, "height", { value: Math.round(innerHeight * share), configurable: true });
+        Object.defineProperty(visualViewport, "offsetTop", { value: offsetTop, configurable: true });
+        visualViewport.dispatchEvent(new Event("resize"));
+      },
+      [share, offsetTop],
+    );
+
+  await staysVisible("on opening");
+  const byFinger = await page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+  const typing = await search.evaluate((el) => el === document.activeElement);
+  expect(!(byFinger && typing), "brings the phone's keyboard up by itself");
+  expect(await picker.evaluate((el) => el.contains(document.activeElement)), "does not take the focus");
+
+  const before = await search.boundingBox();
+  await search.fill("🦊");
+  await check("found");
+  expect((await search.boundingBox()).y === before.y, "moves while searching");
+  await search.fill("qqqq");
+  await picker.locator("[role=status]").waitFor();
+  await check("nothing");
+  await search.fill("");
+
+  await keyboard(0.6, 0);
+  await staysVisible("over the keyboard");
+  await check("keyboard");
+  await keyboard(0.6, 60);
+  await staysVisible("over the keyboard, the page slid under it");
+  await keyboard(1, 0);
+  await staysVisible("after the keyboard is gone");
+}
+
+const walkStates = (page, shot) => {
   const states = {};
   const check = async (state) => {
     await page.waitForTimeout(300);
-    states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    states[state] = await inspect(page);
     await shot(state, false);
   };
+  return { states, check };
+};
+
+/** Naming a new dictionary: the emoji grid, its last group, the scenarios of a popover, and an emoji chosen. */
+async function iconsWalk(page, shot) {
+  const { states, check } = walkStates(page, shot);
   await page.locator("main button[aria-haspopup=menu]:has(.lucide-chevron-down)").first().click();
   await page.locator("[role=menuitem]:has(.lucide-plus)").last().click();
-  await page.locator("[role=dialog] button[aria-haspopup=dialog]").click();
+  const button = page.locator("[role=dialog] button[aria-haspopup=dialog]");
+  await button.click();
   const grid = page.locator("[data-group]");
   await grid.first().waitFor();
   await check("grid");
-  const box = await page.locator(".menu:has([data-group])").boundingBox();
-  const { width, height } = page.viewportSize();
-  if (box.x < 0 || box.y < 0 || box.x + box.width > width || box.y + box.height > height)
-    throw new Error(`the emoji picker leaves the screen: ${JSON.stringify(box)}`);
+  await pickerScenarios(page, check);
   const groups = page.locator("nav:has(+ * [data-group]) button");
   // A phone on its side has no room for the bar of groups.
   if (await groups.last().isVisible()) await groups.last().click();
   else await grid.last().scrollIntoViewIfNeeded();
   await check("flags");
-  const search = page.locator(".menu input[type=search]");
-  await search.fill("🦊");
-  await check("found");
-  await search.fill("qqqq");
-  await page.locator(".menu [role=status]").waitFor();
-  await check("nothing");
+  // Escape closes the picker first and leaves the sheet.
+  await page.keyboard.press("Escape");
+  await grid.first().waitFor({ state: "detached" });
+  await button.click();
+  await page.locator("[data-group] button").nth(1).click();
+  await grid.first().waitFor({ state: "detached" });
+  if ((await button.innerText()).trim() !== "📖") throw new Error("the chosen emoji is not on the button");
   return states;
+}
+
+/** A reaction to a friend's word: the quick five, then every emoji behind "+". */
+async function reactionWalk(page, shot) {
+  const { states, check } = walkStates(page, shot);
+  await page.locator("main ol button[aria-haspopup=dialog]").last().click();
+  await check("quick");
+  await page.locator(".menu button:has(.lucide-plus)").click();
+  await page.locator("[data-group]").first().waitFor();
+  await pickerScenarios(page, check);
+  return states;
+}
+
+/** The friend's words need the learner's own monster, which the canned learner has not made. */
+async function withOwnMonster(context) {
+  await context.route("**/api/me", async (route) => {
+    const response = await route.fetch();
+    const me = await response.json();
+    const { friend } = await (await context.request.get(`http://localhost:${PORT}/api/friends/3/words`)).json();
+    await route.fulfill({ response, json: { ...me, profile: { nickname: "Bublik", monster: friend.monster } } });
+  });
 }
 
 const inspect = async (page) => ({ ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) });
@@ -925,7 +1010,10 @@ async function audit() {
       if (name === "kids") await context.addInitScript(instantSpeech);
       if (name === "share") await context.addInitScript(withShareSheet);
       if (name === "locked") await lockPaidFeatures(context);
+      if (name === "words") await withOwnMonster(context);
       const page = await context.newPage();
+      // Everything is served from this machine: what takes longer is not coming.
+      page.setDefaultTimeout(15000);
       page.on("pageerror", (error) => process.stdout.write(`PAGE ERROR ${tag}: ${error.message}\n`));
       const shot = (suffix, fullPage = true) => page.screenshot({ path: path.join(OUT, `${tag}${suffix ? `_${suffix}` : ""}.png`), fullPage });
       try {
@@ -972,6 +1060,7 @@ async function audit() {
           lock: lockWalk,
           share: shareWalk,
           icons: iconsWalk,
+          words: reactionWalk,
           locked: lockedWalk,
           planlink: planLinkWalk,
           videos: videoWalk,
@@ -994,9 +1083,10 @@ async function audit() {
         }
         report.push(entry);
       } catch (error) {
-        const reason = `FAILED ${tag}: ${String(error.message).split("\n")[0]}`;
+        const reason = `FAILED ${tag}: ${String(error.message).split("\n").slice(0, 3).join(" ")}`;
         process.stdout.write(`${reason}\n`);
         failures.push(reason);
+        await shot("FAILED", false).catch(() => undefined);
       }
       await context.close();
     };
@@ -1040,6 +1130,7 @@ function summarize(report, failures) {
     }
   }
   process.stdout.write(`${report.length} shots in ${OUT}\n`);
+  if (problems.length) process.exitCode = 1;
   process.stdout.write(problems.length ? `${problems.join("\n")}\n` : "No problems found by the checks; now look at the shots.\n");
 }
 

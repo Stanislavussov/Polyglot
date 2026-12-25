@@ -1664,6 +1664,7 @@
   "web.friends.savesAs": "Ви не вивчаєте цю мову, тому збережеться «{word}».",
   "web.friends.dayLimit": "Ви вже надіслали багато слів за добу. Продовжте завтра.",
   "web.friends.newWords": "Нові слова: {n}",
+  "web.friends.newReactions": "Нові реакції: {n}",
   "web.friends.gone": "Цієї людини немає серед ваших друзів.",
   "web.friends.news": "Нове від друзів: {n}",
   "web.games.history": "Слова з гри: {count}",

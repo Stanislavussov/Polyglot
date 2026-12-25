@@ -52,11 +52,15 @@ export interface SharedWordRepository {
   history(userId: number, otherId: number, beforeId: number | null, limit: number): Promise<SharedWord[]>;
   /** Whose word it is; null when there is no such word. */
   setTranslations(id: number, translations: WordMeaning[]): Promise<WordPair | null>;
+  /** Null when nothing changed: no such word, or the same reaction again. */
   setReaction(id: number, reaction: string | null): Promise<WordPair | null>;
   setSavedEntry(id: number, entryId: number): Promise<void>;
-  markSeen(receiverId: number, senderId: number): Promise<void>;
+  /** The learner has this friend's history open: the friend's words and their reactions are both seen. */
+  markSeen(learnerId: number, friendId: number): Promise<void>;
   /** Words not seen yet, by the friend who sent them. People who are no longer friends are left out. */
   countUnseen(receiverId: number): Promise<Map<number, number>>;
+  /** Reactions the sender has not seen, by the friend who reacted. People who are no longer friends are left out. */
+  countUnseenReactions(senderId: number): Promise<Map<number, number>>;
   /**
    * Who has words they neither saw nor were told of, and from which friend. Left out: a pair told of within `quietMs`
    * and still not opened, and words taken from a link, which their receiver chose themselves.

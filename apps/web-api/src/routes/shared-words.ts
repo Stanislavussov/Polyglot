@@ -24,25 +24,33 @@ const pageQuery = z.object({ before: id.optional() });
 const sendBody = z.union([z.object({ entryId: id }), z.object({ saveToken: z.string().min(1).max(100_000) })]);
 const reactionBody = z.object({ reaction: z.string().max(32).refine(isReaction).nullable() });
 
-/** Words from friends this learner has not seen. */
-export async function countNewWords(services: WebServices, userId: number): Promise<number> {
-  const unseen = await services.sharedWordRepository.countUnseen(userId);
-  return [...unseen.values()].reduce((sum, count) => sum + count, 0);
+const total = (byFriend: Map<number, number>) => [...byFriend.values()].reduce((sum, count) => sum + count, 0);
+
+async function countWordNews({ sharedWordRepository }: WebServices, userId: number) {
+  const [words, reactions] = await Promise.all([
+    sharedWordRepository.countUnseen(userId),
+    sharedWordRepository.countUnseenReactions(userId),
+  ]);
+  return {
+    /** Words friends sent that this learner has not seen. */
+    newWords: total(words),
+    /** Friends' reactions to this learner's words, not seen yet. */
+    newReactions: total(reactions),
+  };
 }
 
 /** The numbers on the menu. Every open page asks for them after each piece of news, so they stay cheap. */
 export async function friendCounts(services: WebServices, userId: number) {
-  const [friendRequests, newWords, dictionaryInvites, rewards] = await Promise.all([
+  const [friendRequests, wordNews, dictionaryInvites, rewards] = await Promise.all([
     services.friendRepository.countIncoming(userId),
-    countNewWords(services, userId),
+    countWordNews(services, userId),
     services.sharedDictionaryRepository.invitations(userId),
     services.rewardRepository.earned(userId),
   ]);
   return {
     /** People who wait for this learner's yes. */
     friendRequests,
-    /** Words friends sent that this learner has not seen. */
-    newWords,
+    ...wordNews,
     /** Shared dictionaries that wait for this learner's yes. */
     dictionaryInvites: dictionaryInvites.length,
     /** Rewards the learner has not been told about: a friend's word can earn them too. */
@@ -114,7 +122,7 @@ export function sharedWordRoutes(app: FastifyInstance, services: WebServices, sa
     const params = friendParams.safeParse(request.params);
     if (!params.success) return badRequest(reply);
     await services.sharedWordRepository.markSeen(request.learner.id, params.data.id);
-    return { newWords: await countNewWords(services, request.learner.id) };
+    return countWordNews(services, request.learner.id);
   });
 
   app.patch("/api/friends/:id/words/:wordId", async (request, reply) => {

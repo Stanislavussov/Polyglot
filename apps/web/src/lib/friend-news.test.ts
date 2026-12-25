@@ -13,6 +13,7 @@ const learner = (news: Partial<Me> = {}): Me => ({
   showsProgress: false,
   friendRequests: 0,
   newWords: 0,
+  newReactions: 0,
   dictionaryInvites: 0,
   features: { progress: true, talk: false, liveTalk: false },
   ...news,
@@ -20,7 +21,7 @@ const learner = (news: Partial<Me> = {}): Me => ({
 
 /**
  * Spec — the mark in the menu that something came from friends.
- * 1. It counts friend requests, unseen words and dictionary invitations together; nobody signed in means none.
+ * 1. It counts friend requests, unseen words and reactions, and dictionary invitations together; nobody signed in means none.
  * 2. A large count stays short.
  */
 describe("news from friends", () => {
@@ -30,8 +31,8 @@ describe("news from friends", () => {
 
   it("adds up everything that waits", () => {
     expect(friendNews.value).toBe(0);
-    me.value = learner({ friendRequests: 1, newWords: 2, dictionaryInvites: 3 });
-    expect(friendNews.value).toBe(6);
+    me.value = learner({ friendRequests: 1, newWords: 2, newReactions: 4, dictionaryInvites: 3 });
+    expect(friendNews.value).toBe(10);
   });
 
   it("stays short however much has come", () => {

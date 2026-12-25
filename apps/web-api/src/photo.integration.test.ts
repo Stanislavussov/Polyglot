@@ -6,7 +6,7 @@
  * 2. Only a JPEG from a signed-in learner reaches the AI.
  * 3. Any other word can be looked up; Save puts the full card in the dictionary once, as one
  *    normal translation.
- * 4. The translation of the whole photo is Pro's (migration 0100 gives it to that plan): others are refused before
+ * 4. The translation of the whole photo is Pro's (migration 0101 gives it to that plan): others are refused before
  *    the AI is called. The language may be one we do not teach, found by the AI or named by the learner.
  * 5. It saves nothing, spends no normal translations, and has a daily ceiling of its own.
  */
