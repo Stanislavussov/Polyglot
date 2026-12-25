@@ -6,10 +6,10 @@
       <div class="flex h-16 items-center gap-2.5 whitespace-nowrap px-5 font-display text-xl font-extrabold tracking-tight text-sidebar-fg"><BrandMark class="size-8" /> Polyglot Monster</div>
       <!-- NavList's three groups, headings included, line for line. -->
       <div class="flex min-h-0 flex-1 flex-col overflow-hidden px-3 pb-4 pt-1 [.sidebar-collapsed_&]:pt-4">
-        <div v-for="(widths, index) in navWidths" :key="index" :class="index > 0 && NAV_FOLDED_LINE">
-          <div class="sb-label h-9 px-3 pt-4"><div class="skeleton-dark h-3 w-20 rounded" /></div>
-          <div class="space-y-1 [@media(max-height:800px)]:space-y-0">
-            <div v-for="width in widths" :key="width" class="flex h-12 items-center gap-3 px-3 [@media(max-height:800px)]:h-10">
+        <div v-for="(widths, index) in navWidths" :key="index" :class="index > 0 && MENU_GROUP_DIVIDER">
+          <div :class="['sb-label px-3', index > 0 ? 'h-6 pt-1' : 'h-9 pt-4']"><div class="skeleton-dark h-3 w-20 rounded" /></div>
+          <div class="space-y-1 [@media(max-height:850px)]:space-y-0">
+            <div v-for="width in widths" :key="width" class="flex h-12 items-center gap-3 px-3 [@media(max-height:850px)]:h-10">
               <div class="skeleton-dark size-5 rounded-md" />
               <div class="sb-label skeleton-dark h-3 rounded" :style="{ width }" />
             </div>
@@ -95,6 +95,7 @@ import { onMounted } from "vue";
 import BrandMark from "./BrandMark.vue";
 import MonsterMark from "./MonsterMark.vue";
 import { EARLY_INPUT_ID, earlyFocused, earlyText, rememberedTitle } from "../lib/early-input";
+import { MENU_GROUP_DIVIDER } from "../lib/nav-menu";
 import MonsterLoader from "./MonsterLoader.vue";
 
 // Rendered as static HTML by Astro before the app's JS loads, so it cannot rely on the
@@ -115,8 +116,6 @@ onMounted(() => {
 });
 
 const navWidths = [["60%", "72%", "52%", "38%", "58%"], ["55%", "48%", "66%"], ["62%", "40%"]];
-const NAV_FOLDED_LINE =
-  "[.sidebar-collapsed_&]:mt-3 [.sidebar-collapsed_&]:border-t [.sidebar-collapsed_&]:border-line [.sidebar-collapsed_&]:pt-3";
 </script>
 
 <style scoped>

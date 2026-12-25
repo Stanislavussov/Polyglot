@@ -378,14 +378,16 @@ Desktop shows neither the panel nor the tabs. Every tab and menu item has its ow
 ## Side menu (`NavList`, `lib/nav-menu.ts`)
 
 One menu for the desktop sidebar and the phone drawer, in three groups with a heading each: every day (Translate, Dictionary,
-Review, Games, Activities), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). Whatever a learner may want to
+Review, Games, Activities), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). A thin line with room around it parts the groups, folded or not, and the headings are
+quieter than the lines under them (`MENU_GROUP_DIVIDER`, shared with the loading page). Whatever a learner may want to
 find has a line here: the monster and the friends behind the avatar went unnoticed (owner, 2026-12-24). The dock's five
 pages are in the drawer too: new learners looked for them there. Games opens the games' own page
 (`GamesView`), Activities the page of everything else (`LearnView`), both drawn with `LearnTiles`. They are plain links like every
 other line, with no list unfolding under them; a game lights Games, any other mode Activities (owner, 2026-12-24).
 
-The button at the foot (`UserMenu`) says "More options" and keeps only the rare things: the extension, installing the app,
-a promo code, feedback, signing out. Nothing stands in both.
+The button at the foot (`UserMenu`) shows the name, the plan and three dots, with no caption saying "more" (owner, 2026-12-25;
+screen readers still hear it), and keeps only the rare things: the extension, installing the app,
+a promo code, feedback, signing out. Nothing but the plan's name stands in both.
 
 News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
