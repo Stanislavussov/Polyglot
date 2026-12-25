@@ -15,6 +15,7 @@ const SECTION: Partial<Record<PageName, Hue>> = {
   rules: "violet",
   grammar: "violet",
   expressions: "violet",
+  memes: "violet",
   pick: "violet",
   videos: "violet",
   articles: "violet",

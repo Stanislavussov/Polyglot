@@ -29,6 +29,16 @@
         <text x="302" y="162" class="words end light-ink" font-size="13">the elephant in the room</text>
       </template>
 
+      <!-- Two halves of one joke, and the monster that lives them. -->
+      <template v-else-if="activity === 'memes'">
+        <rect x="40" y="14" width="240" height="152" rx="8" class="paper" />
+        <text x="100" y="35" class="words middle ink" font-size="15">Payday</text><text x="220" y="35" class="words middle ink" font-size="15">3 days later</text>
+        <rect x="50" y="52" width="106" height="104" rx="4" class="block sage" /><rect x="164" y="52" width="106" height="104" rx="4" class="near-city" />
+        <svg x="70" y="72" width="66" height="71" viewBox="4 -4 56 60" class="overflow-visible text-primary" fill="currentColor"><MonsterBody face="happy" /></svg>
+        <svg x="184" y="72" width="66" height="71" viewBox="4 -4 56 60" class="overflow-visible text-primary" fill="currentColor"><MonsterBody face="yuck" /></svg>
+        <path d="M54 147h22M54 140h22M54 133h22M132 147h20M132 140h20" class="coins" />
+      </template>
+
       <template v-else-if="activity === 'videos'">
         <circle cx="250" cy="42" r="14" class="moon" />
         <path d="M0 96h26V62h34v22h22V44h30v48h24V70h36v26h20V58h32v30h26V74h30v20h40v86H0z" class="far-city" />
@@ -163,6 +173,9 @@ const CALL = [
 .of-expressions {
   --tone: color-mix(in srgb, var(--color-monster-mint) 22%, var(--color-monster-graphite));
 }
+.of-memes {
+  --tone: color-mix(in srgb, var(--color-monster-mint) 26%, var(--color-monster-graphite));
+}
 .of-videos,
 .of-articles {
   --tone: var(--slate);
@@ -257,6 +270,11 @@ const CALL = [
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.coins {
+  stroke: var(--gold);
+  stroke-width: 5;
+  stroke-linecap: round;
 }
 .contour {
   stroke-width: 1;

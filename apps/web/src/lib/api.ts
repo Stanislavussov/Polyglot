@@ -419,6 +419,8 @@ export const api = {
   /** A ready-made word of the word game; the server takes its text from the set. */
   starterAudio: (id: string, language: string): Promise<Blob> =>
     fetchAudio(`/api/games/snake/starters/audio?${new URLSearchParams({ id, language })}`),
+  /** The phrase of a meme; the server takes its text from the set. */
+  memeAudio: (id: string): Promise<Blob> => fetchAudio(`/api/games/memes/audio?${new URLSearchParams({ id })}`),
   wordOfDay: () => request<{ word: WordOfDay | null }>("GET", "/word-of-day"),
   saveWordOfDay: (id: number, language: string) =>
     request<{ entryId: number }>("POST", `/word-of-day/${id}/save`, { language }),

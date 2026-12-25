@@ -1,0 +1,1851 @@
+[
+ {
+  "id": "just-looking",
+  "level": "A2",
+  "phrase": "I'm just looking",
+  "inputType": "phrase",
+  "marked": "I'm just looking",
+  "decoy": "no-cap",
+  "layout": "chat",
+  "lines": [
+   {
+    "who": "Shop assistant",
+    "text": "Can I help you?"
+   },
+   {
+    "who": "Me, lost for 20 minutes",
+    "text": "I'm just looking."
+   }
+  ],
+  "shots": [
+   {
+    "face": "yuck",
+    "scene": "shop"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "jen se dívám",
+    "trap": "něco jsem ztratil",
+    "why": "Takhle se v obchodě zdvořile odmítá pomoc. Vtip je v tom, že tady by se hodila moc."
+   },
+   "de": {
+    "meaning": "ich schaue mich nur um",
+    "trap": "ich habe etwas verloren",
+    "why": "So lehnt man im Laden höflich Hilfe ab. Der Witz: Hier wäre Hilfe dringend nötig."
+   },
+   "en": {
+    "meaning": "I don't need help, thanks",
+    "trap": "I have lost something",
+    "why": "A polite way to refuse help in a shop. The joke: this person needs help badly."
+   },
+   "es": {
+    "meaning": "solo estoy mirando",
+    "trap": "he perdido algo",
+    "why": "Así se rechaza ayuda con educación en una tienda. Lo gracioso es que aquí hace muchísima falta."
+   },
+   "fr": {
+    "meaning": "je regarde seulement",
+    "trap": "j’ai perdu quelque chose",
+    "why": "C’est ainsi qu’on refuse poliment de l’aide en magasin. Le comique : ici, on en a vraiment besoin."
+   },
+   "it": {
+    "meaning": "sto solo guardando",
+    "trap": "ho perso qualcosa",
+    "why": "Così in negozio si rifiuta l’aiuto con gentilezza. Il bello è che qui servirebbe eccome."
+   },
+   "kk": {
+    "meaning": "жай ғана қарап жүрмін",
+    "trap": "бірдеңе жоғалтып алдым",
+    "why": "Дүкенде көмектен осылай сыпайы бас тартады. Күлкілісі: бұл жерде көмек өте керек."
+   },
+   "pl": {
+    "meaning": "tylko się rozglądam",
+    "trap": "coś mi zginęło",
+    "why": "Tak w sklepie grzecznie odmawia się pomocy. Śmieszne, bo tu pomoc bardzo by się przydała."
+   },
+   "pt": {
+    "meaning": "estou só olhando",
+    "trap": "perdi alguma coisa",
+    "why": "É assim que se recusa ajuda com educação numa loja. A graça é que aqui ela faz muita falta."
+   },
+   "ru": {
+    "meaning": "я просто смотрю",
+    "trap": "я что-то потерял",
+    "why": "Так в магазине вежливо отказываются от помощи. Смешно, потому что помощь как раз очень нужна."
+   },
+   "uk": {
+    "meaning": "я просто дивлюся",
+    "trap": "я щось загубив",
+    "why": "Так у магазині ввічливо відмовляються від допомоги. Смішно, бо допомога якраз дуже потрібна."
+   }
+  }
+ },
+ {
+  "id": "broke",
+  "level": "A2",
+  "phrase": "be broke",
+  "inputType": "phrase",
+  "marked": "I'm broke",
+  "decoy": "hits-different",
+  "layout": "pair",
+  "shots": [
+   {
+    "text": "Payday",
+    "face": "happy",
+    "scene": "coins"
+   },
+   {
+    "text": "Three days later: I'm broke",
+    "face": "yuck",
+    "scene": "empty"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "být bez peněz",
+    "trap": "něco rozbít",
+    "why": "Broke znamená „bez peněz“. Snadno se plete s break („rozbít“): tvar je stejný."
+   },
+   "de": {
+    "meaning": "pleite sein",
+    "trap": "etwas kaputt machen",
+    "why": "Broke heißt „ohne Geld“. Leicht mit break („kaputt machen“) zu verwechseln: Die Form ist dieselbe."
+   },
+   "en": {
+    "meaning": "to have no money",
+    "trap": "to damage something",
+    "why": "Broke means “without money”. It looks like the past of break, but nothing is damaged here except the plan."
+   },
+   "es": {
+    "meaning": "estar sin un duro",
+    "trap": "romper algo",
+    "why": "Broke significa «sin dinero». Es fácil confundirlo con break («romper»): la forma es la misma."
+   },
+   "fr": {
+    "meaning": "être fauché",
+    "trap": "casser quelque chose",
+    "why": "Broke veut dire « sans argent ». On le confond facilement avec break (« casser ») : la forme est la même."
+   },
+   "it": {
+    "meaning": "essere al verde",
+    "trap": "rompere qualcosa",
+    "why": "Broke significa «senza soldi». È facile confonderlo con break («rompere»): la forma è la stessa."
+   },
+   "kk": {
+    "meaning": "ақшасыз қалу",
+    "trap": "бірдеңені сындыру",
+    "why": "Broke — «ақшасыз» деген сөз. Break («сындыру») сөзімен оңай шатасады: формасы бірдей."
+   },
+   "pl": {
+    "meaning": "być bez grosza",
+    "trap": "coś zepsuć",
+    "why": "Broke znaczy „bez pieniędzy”. Łatwo pomylić z break („zepsuć”): forma jest ta sama."
+   },
+   "pt": {
+    "meaning": "estar sem dinheiro",
+    "trap": "quebrar alguma coisa",
+    "why": "Broke significa “sem dinheiro”. É fácil confundir com break (“quebrar”): a forma é a mesma."
+   },
+   "ru": {
+    "meaning": "быть на мели",
+    "trap": "сломать что-то",
+    "why": "Broke значит «без денег». Со словом break («ломать») легко спутать: форма та же."
+   },
+   "uk": {
+    "meaning": "бути без грошей",
+    "trap": "зламати щось",
+    "why": "Broke означає «без грошей». Зі словом break («ламати») легко сплутати: форма та сама."
+   }
+  }
+ },
+ {
+  "id": "oversleep",
+  "level": "A2",
+  "phrase": "oversleep",
+  "inputType": "word",
+  "marked": "oversleep",
+  "decoy": "sleep-on-it",
+  "layout": "scene",
+  "title": "I didn't oversleep. My bed and I had things to discuss.",
+  "shots": [
+   {
+    "face": "sleep",
+    "scene": "bed"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "zaspat",
+    "trap": "dobře se vyspat",
+    "why": "Nikdo se nepřizná: nebylo to zaspání, ale „jednání“ s postelí."
+   },
+   "de": {
+    "meaning": "verschlafen",
+    "trap": "gut ausschlafen",
+    "why": "Hier gibt es niemand zu: Es war kein Verschlafen, es war eine „Besprechung“ mit dem Bett."
+   },
+   "en": {
+    "meaning": "to wake up later than you should",
+    "trap": "to have a good night's sleep",
+    "why": "The hero won't admit it: it was a “meeting” with the bed."
+   },
+   "es": {
+    "meaning": "quedarse dormido por la mañana",
+    "trap": "dormir muy bien",
+    "why": "Aquí nadie lo reconoce: no fue eso, fue una «reunión» con la cama."
+   },
+   "fr": {
+    "meaning": "ne pas se réveiller à temps",
+    "trap": "bien dormir",
+    "why": "Personne n’avoue : ce n’était pas une panne de réveil, mais une « réunion » avec le lit."
+   },
+   "it": {
+    "meaning": "non svegliarsi in tempo",
+    "trap": "dormire benissimo",
+    "why": "Nessuno lo ammette: non era sonno, era una «riunione» con il letto."
+   },
+   "kk": {
+    "meaning": "ұйықтап қалу",
+    "trap": "жақсы ұйықтап, тынығу",
+    "why": "Кейіпкер мойындамайды: ұйықтап қалған жоқ, төсекпен «келіссөз» жүргізген."
+   },
+   "pl": {
+    "meaning": "zaspać",
+    "trap": "dobrze się wyspać",
+    "why": "Nikt się nie przyzna: to nie było zaspanie, tylko „spotkanie” z łóżkiem."
+   },
+   "pt": {
+    "meaning": "perder a hora de acordar",
+    "trap": "dormir muito bem",
+    "why": "Ninguém admite: não foi sono demais, foi uma “reunião” com a cama."
+   },
+   "ru": {
+    "meaning": "проспать",
+    "trap": "хорошо выспаться",
+    "why": "Oversleep — проспать нужное время. Герой не признаётся: у него с кроватью были «переговоры»."
+   },
+   "uk": {
+    "meaning": "проспати",
+    "trap": "добре виспатися",
+    "why": "Oversleep — проспати потрібний час. Герой не зізнається: у нього з ліжком були «перемовини»."
+   }
+  }
+ },
+ {
+  "id": "put-off",
+  "level": "A2",
+  "phrase": "put it off",
+  "inputType": "phrase",
+  "marked": "Put it off",
+  "decoy": "touch-grass",
+  "layout": "choice",
+  "shots": [
+   {
+    "text": "Do it today",
+    "face": "yuck",
+    "scene": "plain"
+   },
+   {
+    "text": "Put it off until tomorrow, every day",
+    "face": "happy",
+    "scene": "plain"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "odložit na později",
+    "trap": "vypnout",
+    "why": "Put off je odkládat. „Do zítřka, každý den“ znamená nikdy."
+   },
+   "de": {
+    "meaning": "etwas aufschieben",
+    "trap": "etwas ausschalten",
+    "why": "Put off heißt aufschieben. „Bis morgen, jeden Tag“ bedeutet: nie."
+   },
+   "en": {
+    "meaning": "to leave it for later",
+    "trap": "to switch it off",
+    "why": "To put something off is to do it later. “Until tomorrow, every day” means never."
+   },
+   "es": {
+    "meaning": "dejarlo para más tarde",
+    "trap": "apagarlo",
+    "why": "Put off es aplazar algo. «Hasta mañana, todos los días» quiere decir nunca."
+   },
+   "fr": {
+    "meaning": "remettre à plus tard",
+    "trap": "éteindre",
+    "why": "Put off, c’est repousser. « À demain, tous les jours » veut dire jamais."
+   },
+   "it": {
+    "meaning": "rimandare",
+    "trap": "spegnere",
+    "why": "Put off è rimandare. «A domani, ogni giorno» vuol dire mai."
+   },
+   "kk": {
+    "meaning": "кейінге қалдыру",
+    "trap": "өшіріп қою",
+    "why": "Put off — істі кейінге қалдыру. «Ертеңге дейін, күн сайын» дегені — ешқашан."
+   },
+   "pl": {
+    "meaning": "odłożyć na później",
+    "trap": "wyłączyć",
+    "why": "Put off to odkładać. „Do jutra, codziennie” znaczy nigdy."
+   },
+   "pt": {
+    "meaning": "deixar para depois",
+    "trap": "desligar",
+    "why": "Put off é adiar. “Até amanhã, todos os dias” quer dizer nunca."
+   },
+   "ru": {
+    "meaning": "отложить на потом",
+    "trap": "выключить",
+    "why": "Put off — откладывать дело. «До завтра, каждый день» значит, что дело не будет сделано никогда."
+   },
+   "uk": {
+    "meaning": "відкласти на потім",
+    "trap": "вимкнути",
+    "why": "Put off — відкладати справу. «До завтра, щодня» означає, що її не зроблять ніколи."
+   }
+  }
+ },
+ {
+  "id": "comfort-zone",
+  "level": "A2",
+  "phrase": "comfort zone",
+  "inputType": "phrase",
+  "marked": "comfort zone",
+  "decoy": "social-battery",
+  "layout": "scene",
+  "title": "“Leave your comfort zone!” My comfort zone:",
+  "shots": [
+   {
+    "face": "sleep",
+    "scene": "sofa"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "komfortní zóna",
+    "trap": "oddělení pohovek",
+    "why": "Všichni radí z ní vyjít, ale podívejte se na ni. Kdo by odsud odešel?"
+   },
+   "de": {
+    "meaning": "die Komfortzone",
+    "trap": "die Sofaabteilung",
+    "why": "Alle raten, sie zu verlassen. Aber sieh sie dir an: Wer würde da gehen?"
+   },
+   "en": {
+    "meaning": "what feels safe and familiar",
+    "trap": "the sofa department",
+    "why": "Everyone tells you to leave it, but look at it. Who would?"
+   },
+   "es": {
+    "meaning": "la zona de confort",
+    "trap": "la sección de sofás",
+    "why": "Todos aconsejan salir de ella, pero mírala. ¿Quién se iría de aquí?"
+   },
+   "fr": {
+    "meaning": "la zone de confort",
+    "trap": "le rayon des canapés",
+    "why": "Tout le monde conseille d’en sortir, mais regardez-la. Qui partirait d’ici ?"
+   },
+   "it": {
+    "meaning": "la zona di comfort",
+    "trap": "il reparto divani",
+    "why": "Tutti consigliano di uscirne, ma guardala. Chi se ne andrebbe?"
+   },
+   "kk": {
+    "meaning": "жайлылық аймағы",
+    "trap": "диван бөлімі",
+    "why": "Бәрі одан шығуға кеңес береді, бірақ қараңызшы. Бұл жерден кім кетеді?"
+   },
+   "pl": {
+    "meaning": "strefa komfortu",
+    "trap": "dział z kanapami",
+    "why": "Wszyscy radzą z niej wyjść, ale spójrz tylko. Kto by stąd poszedł?"
+   },
+   "pt": {
+    "meaning": "a zona de conforto",
+    "trap": "a seção de sofás",
+    "why": "Todos aconselham a sair dela, mas olhe só. Quem iria embora daqui?"
+   },
+   "ru": {
+    "meaning": "зона комфорта",
+    "trap": "отдел мягкой мебели",
+    "why": "Все советуют выйти из зоны комфорта, а она выглядит вот так. Кто же отсюда уйдёт?"
+   },
+   "uk": {
+    "meaning": "зона комфорту",
+    "trap": "відділ м’яких меблів",
+    "why": "Усі радять вийти із зони комфорту, а вона має ось такий вигляд. Хто ж звідси піде?"
+   }
+  }
+ },
+ {
+  "id": "binge-watch",
+  "level": "B1",
+  "phrase": "binge-watch",
+  "inputType": "word",
+  "marked": "binge-watch",
+  "decoy": "put-off",
+  "layout": "scene",
+  "title": "I don't binge-watch. Also me at 4 a.m.:",
+  "shots": [
+   {
+    "face": "open",
+    "scene": "screen"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "koukat na jeden díl za druhým",
+    "trap": "dívat se jedním okem",
+    "why": "Binge je přehánění, moc najednou. „Also me“ je klasika memů: něco řeknete a uděláte opak."
+   },
+   "de": {
+    "meaning": "viele Folgen am Stück schauen",
+    "trap": "mit einem Auge zuschauen",
+    "why": "Ein binge ist zu viel auf einmal. „Also me“ ist ein Meme-Klassiker: Man sagt das eine und tut das andere."
+   },
+   "en": {
+    "meaning": "to watch many episodes in a row",
+    "trap": "to watch with one eye",
+    "why": "A binge is too much of something at once. “Also me” is a classic of memes: you say one thing and do another."
+   },
+   "es": {
+    "meaning": "ver episodios sin parar",
+    "trap": "ver algo con un solo ojo",
+    "why": "Binge es un exceso, demasiado de una vez. «Also me» es un clásico de los memes: dices una cosa y haces otra."
+   },
+   "fr": {
+    "meaning": "enchaîner les épisodes",
+    "trap": "regarder d’un œil",
+    "why": "Binge, c’est l’excès, trop d’un seul coup. « Also me » est un classique des mèmes : on dit une chose et on fait le contraire."
+   },
+   "it": {
+    "meaning": "guardare un episodio dopo l’altro",
+    "trap": "guardare con un occhio solo",
+    "why": "Binge è un eccesso, troppo tutto insieme. «Also me» è un classico dei meme: dici una cosa e ne fai un’altra."
+   },
+   "kk": {
+    "meaning": "серияларды қатарынан көре беру",
+    "trap": "бір көзбен қарау",
+    "why": "Binge — бір нәрсенің шектен тыс көп болуы. «Also me» — мемдердің сүйікті тәсілі: айтқаны бір басқа, істегені бір басқа."
+   },
+   "pl": {
+    "meaning": "oglądać odcinek za odcinkiem",
+    "trap": "oglądać jednym okiem",
+    "why": "Binge to przesada, za dużo naraz. „Also me” to klasyka memów: mówisz jedno, a robisz drugie."
+   },
+   "pt": {
+    "meaning": "maratonar uma série",
+    "trap": "assistir com um olho só",
+    "why": "Binge é exagero, demais de uma vez só. “Also me” é um clássico dos memes: você diz uma coisa e faz outra."
+   },
+   "ru": {
+    "meaning": "смотреть серии запоем",
+    "trap": "смотреть одним глазом",
+    "why": "Binge — это запой, перебор. «Also me» — любимый приём мемов: сказал одно, а делаешь другое."
+   },
+   "uk": {
+    "meaning": "дивитися серію за серією",
+    "trap": "дивитися одним оком",
+    "why": "Binge — це коли чогось забагато за раз. «Also me» — улюблений прийом мемів: кажеш одне, а робиш інше."
+   }
+  }
+ },
+ {
+  "id": "no-cap",
+  "level": "B1",
+  "phrase": "no cap",
+  "inputType": "phrase",
+  "marked": "no cap",
+  "decoy": "just-looking",
+  "layout": "chat",
+  "lines": [
+   {
+    "who": "Me to everyone",
+    "text": "Best pizza of my life, no cap."
+   },
+   {
+    "who": "The box in my bin",
+    "text": "Frozen. 8 minutes."
+   }
+  ],
+  "shots": [
+   {
+    "face": "smile",
+    "scene": "pizza"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "vážně, nelžu",
+    "trap": "bez čepice",
+    "why": "Cap je ve slangu lež, no cap tedy „myslím to vážně“. Krabice všechno prozradila. Pro kamarády, ne pro šéfa."
+   },
+   "de": {
+    "meaning": "ehrlich, ungelogen",
+    "trap": "ohne Mütze",
+    "why": "Cap ist im Slang eine Lüge, no cap also „ganz im Ernst“. Die Schachtel verrät alles. Für Freunde, nicht für die Chefin."
+   },
+   "en": {
+    "meaning": "honestly, no lie",
+    "trap": "without a hat",
+    "why": "In slang cap is a lie, so no cap is “I'm serious”. The box tells the truth. For friends, not for your boss."
+   },
+   "es": {
+    "meaning": "de verdad, sin mentir",
+    "trap": "sin gorra",
+    "why": "En la jerga cap es una mentira, y no cap, «lo digo en serio». La caja lo cuenta todo. Para amigos, no para tu jefe."
+   },
+   "fr": {
+    "meaning": "sans mentir, franchement",
+    "trap": "sans casquette",
+    "why": "En argot, cap est un mensonge ; no cap, « je suis sérieux ». La boîte a tout révélé. Pour les amis, pas pour le patron."
+   },
+   "it": {
+    "meaning": "sul serio, senza bugie",
+    "trap": "senza cappello",
+    "why": "Nello slang cap è una bugia, no cap è «dico davvero». La scatola però ha svelato tutto. Per gli amici, non per il capo."
+   },
+   "kk": {
+    "meaning": "шын айтам, өтірік емес",
+    "trap": "бас киімсіз",
+    "why": "Сленгте cap — өтірік, no cap — «шын айтам». Ал қорап бәрін ашып берді. Достарға жазады, бастыққа емес."
+   },
+   "pl": {
+    "meaning": "serio, bez kłamstwa",
+    "trap": "bez czapki",
+    "why": "Cap to w slangu kłamstwo, a no cap to „mówię serio”. Pudełko wszystko zdradziło. Do znajomych, nie do szefa."
+   },
+   "pt": {
+    "meaning": "sério, sem mentira",
+    "trap": "sem boné",
+    "why": "Na gíria, cap é mentira, e no cap é “estou falando sério”. A caixa entregou tudo. Para amigos, não para o chefe."
+   },
+   "ru": {
+    "meaning": "честное слово, без вранья",
+    "trap": "без шапки",
+    "why": "Cap на сленге — враньё, no cap — «серьёзно, не вру». А коробка всё выдала. Пишут друзьям, не начальнику."
+   },
+   "uk": {
+    "meaning": "чесно, без брехні",
+    "trap": "без шапки",
+    "why": "Cap на сленгу — брехня, no cap — «серйозно, не брешу». А коробка все видала. Пишуть друзям, не начальнику."
+   }
+  }
+ },
+ {
+  "id": "hits-different",
+  "level": "B1",
+  "phrase": "hit different",
+  "inputType": "phrase",
+  "marked": "hits different",
+  "decoy": "under-the-weather",
+  "layout": "scene",
+  "title": "Cold pizza at 2 a.m. just hits different",
+  "shots": [
+   {
+    "face": "happy",
+    "scene": "fridge"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "mít něco zvláštního do sebe",
+    "trap": "udeřit z druhé strany",
+    "why": "Říká se to, když je obyčejná věc najednou skvělá. Je to slang: gramatiku tu nehledejte."
+   },
+   "de": {
+    "meaning": "sich ganz besonders anfühlen",
+    "trap": "von der anderen Seite zuschlagen",
+    "why": "Das sagt man, wenn etwas Alltägliches plötzlich großartig ist. Slang: Grammatik suchst du hier vergeblich."
+   },
+   "en": {
+    "meaning": "to feel special",
+    "trap": "to hit from another side",
+    "why": "Said when an ordinary thing is suddenly wonderful. It is slang, so don't look for grammar in it."
+   },
+   "es": {
+    "meaning": "sentirse como algo especial",
+    "trap": "golpear por otro lado",
+    "why": "Se dice cuando algo normal de repente es maravilloso. Es jerga: no busques gramática."
+   },
+   "fr": {
+    "meaning": "avoir quelque chose de spécial",
+    "trap": "frapper de l’autre côté",
+    "why": "Se dit quand une chose ordinaire devient soudain merveilleuse. C’est de l’argot : n’y cherchez pas de grammaire."
+   },
+   "it": {
+    "meaning": "avere qualcosa di speciale",
+    "trap": "colpire dall’altro lato",
+    "why": "Si dice quando una cosa normale all’improvviso è meravigliosa. È slang: non cercarci la grammatica."
+   },
+   "kk": {
+    "meaning": "ерекше әсер ету",
+    "trap": "басқа жағынан ұру",
+    "why": "Қарапайым нәрсе кенет ерекше ұнағанда айтады. Бұл сленг: одан грамматика іздемеңіз."
+   },
+   "pl": {
+    "meaning": "mieć w sobie coś wyjątkowego",
+    "trap": "uderzyć z drugiej strony",
+    "why": "Tak się mówi, gdy zwykła rzecz nagle jest cudowna. To slang: nie szukaj tu gramatyki."
+   },
+   "pt": {
+    "meaning": "ter um gosto especial",
+    "trap": "bater do outro lado",
+    "why": "Diz-se quando uma coisa comum de repente fica maravilhosa. É gíria: não procure gramática aqui."
+   },
+   "ru": {
+    "meaning": "ощущаться по-особенному",
+    "trap": "бить с другой стороны",
+    "why": "Так говорят, когда обычная вещь вдруг особенно хороша. Сленг: в грамматике тут ничего искать не надо."
+   },
+   "uk": {
+    "meaning": "відчуватися по-особливому",
+    "trap": "бити з іншого боку",
+    "why": "Так кажуть, коли звичайна річ раптом особливо гарна. Це сленг: граматики тут не шукайте."
+   }
+  }
+ },
+ {
+  "id": "under-the-weather",
+  "level": "B1",
+  "phrase": "under the weather",
+  "inputType": "phrase",
+  "marked": "under the weather",
+  "decoy": "broke",
+  "layout": "pair",
+  "shots": [
+   {
+    "text": "Sunday, 11 p.m.",
+    "face": "happy",
+    "scene": "party"
+   },
+   {
+    "text": "Monday, 7 a.m.: “I'm a bit under the weather”",
+    "face": "yuck",
+    "scene": "bed"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "necítit se úplně dobře",
+    "trap": "zmoknout",
+    "why": "Jemný způsob, jak říct, že jste nemocní. Počasí s tím nesouvisí a pondělí je podezřelý den."
+   },
+   "de": {
+    "meaning": "sich nicht ganz wohlfühlen",
+    "trap": "in den Regen geraten",
+    "why": "Eine sanfte Art, „krank“ zu sagen. Mit dem Wetter hat es nichts zu tun, und der Montag ist verdächtig."
+   },
+   "en": {
+    "meaning": "slightly ill",
+    "trap": "caught in the rain",
+    "why": "A soft way to say you are ill. The weather has nothing to do with it, and Monday is a suspicious day to fall ill."
+   },
+   "es": {
+    "meaning": "encontrarse un poco mal",
+    "trap": "mojarse con la lluvia",
+    "why": "Una forma suave de decir que estás malo. El tiempo no tiene nada que ver, y el lunes es un día sospechoso."
+   },
+   "fr": {
+    "meaning": "ne pas être dans son assiette",
+    "trap": "être surpris par la pluie",
+    "why": "Une façon douce de dire qu’on est malade. La météo n’y est pour rien, et le lundi est un jour suspect."
+   },
+   "it": {
+    "meaning": "non sentirsi tanto bene",
+    "trap": "prendere la pioggia",
+    "why": "Un modo delicato per dire che stai male. Il tempo non c’entra, e il lunedì è un giorno sospetto."
+   },
+   "kk": {
+    "meaning": "сырқаттанып тұру",
+    "trap": "жаңбырдың астында қалу",
+    "why": "«Ауырып қалдым» деудің жұмсақ түрі. Ауа райының қатысы жоқ, ал дүйсенбі күдік тудырады."
+   },
+   "pl": {
+    "meaning": "nie najlepiej się czuć",
+    "trap": "zmoknąć na deszczu",
+    "why": "Łagodny sposób, by powiedzieć o chorobie. Pogoda nie ma tu nic do rzeczy, a poniedziałek jest podejrzany."
+   },
+   "pt": {
+    "meaning": "estar meio indisposto",
+    "trap": "pegar chuva",
+    "why": "Um jeito suave de dizer que está doente. O tempo não tem nada a ver, e segunda-feira é um dia suspeito."
+   },
+   "ru": {
+    "meaning": "неважно себя чувствовать",
+    "trap": "попасть под дождь",
+    "why": "Мягкий способ сказать «приболел». Погода ни при чём, а болезнь подозрительно началась в понедельник."
+   },
+   "uk": {
+    "meaning": "трохи нездужати",
+    "trap": "потрапити під дощ",
+    "why": "М’який спосіб сказати «захворів». Погода ні до чого, а хвороба підозріло почалася в понеділок."
+   }
+  }
+ },
+ {
+  "id": "social-battery",
+  "level": "B1",
+  "phrase": "social battery",
+  "inputType": "phrase",
+  "marked": "My social battery",
+  "decoy": "plot-twist",
+  "layout": "pair",
+  "shots": [
+   {
+    "text": "Me, arriving at the party",
+    "face": "happy",
+    "scene": "party"
+   },
+   {
+    "text": "My social battery, 20 minutes later",
+    "face": "sleep",
+    "scene": "sofa"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "energie na lidi",
+    "trap": "powerbanka pro dva",
+    "why": "Lidé jsou jako telefony: někdo se ve společnosti nabíjí, jinému dojde baterie za dvacet minut."
+   },
+   "de": {
+    "meaning": "die Energie für andere Menschen",
+    "trap": "eine Powerbank für zwei",
+    "why": "Menschen sind wie Handys: Manche laden in Gesellschaft auf, andere sind nach zwanzig Minuten leer."
+   },
+   "en": {
+    "meaning": "your energy for being with people",
+    "trap": "a power bank for two",
+    "why": "People are compared to phones: some charge in company, others are empty in twenty minutes."
+   },
+   "es": {
+    "meaning": "la energía para estar con gente",
+    "trap": "una batería externa para dos",
+    "why": "Las personas son como móviles: unas se cargan en compañía y otras se quedan a cero en veinte minutos."
+   },
+   "fr": {
+    "meaning": "l’énergie pour voir du monde",
+    "trap": "une batterie externe pour deux",
+    "why": "On compare les gens à des téléphones : certains se rechargent en compagnie, d’autres sont à plat en vingt minutes."
+   },
+   "it": {
+    "meaning": "l’energia per stare con gli altri",
+    "trap": "una batteria esterna per due",
+    "why": "Le persone sono come telefoni: alcune si caricano in compagnia, altre si scaricano in venti minuti."
+   },
+   "kk": {
+    "meaning": "адамдармен араласуға жететін күш",
+    "trap": "екі адамға арналған павербанк",
+    "why": "Адамдарды телефонға теңейді: біреулер ортада қуат алады, біреулердің қуаты жиырма минутта бітеді."
+   },
+   "pl": {
+    "meaning": "siła na kontakty z ludźmi",
+    "trap": "powerbank dla dwojga",
+    "why": "Ludzie są jak telefony: jedni ładują się w towarzystwie, innym bateria pada po dwudziestu minutach."
+   },
+   "pt": {
+    "meaning": "a energia para estar com gente",
+    "trap": "um carregador portátil para dois",
+    "why": "As pessoas são como celulares: umas carregam em companhia, outras ficam sem bateria em vinte minutos."
+   },
+   "ru": {
+    "meaning": "запас сил на общение",
+    "trap": "внешний аккумулятор на двоих",
+    "why": "Людей сравнивают с телефоном: одни в компании заряжаются, а у других заряд кончается за двадцать минут."
+   },
+   "uk": {
+    "meaning": "запас сил на спілкування",
+    "trap": "зовнішній акумулятор на двох",
+    "why": "Людей порівнюють із телефоном: одні в компанії заряджаються, а в інших заряд зникає за двадцять хвилин."
+   }
+  }
+ },
+ {
+  "id": "adulting",
+  "level": "B1",
+  "phrase": "adulting",
+  "inputType": "word",
+  "marked": "Adulting",
+  "decoy": "fomo",
+  "layout": "scene",
+  "title": "Bought a new sponge. Showed it to friends. Adulting is wild.",
+  "shots": [
+   {
+    "face": "happy",
+    "scene": "sponge"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "nudné dospělé povinnosti",
+    "trap": "stárnutí",
+    "why": "Ze slova adult vzniklo sloveso. Vtip je v tom, že nová houbička opravdu potěší."
+   },
+   "de": {
+    "meaning": "lästiger Erwachsenenkram",
+    "trap": "das Altern",
+    "why": "Aus adult wurde ein Verb. Der Witz: Ein neuer Schwamm macht wirklich glücklich."
+   },
+   "en": {
+    "meaning": "doing boring grown-up things",
+    "trap": "getting old",
+    "why": "The noun adult became a verb. The joke is that a new sponge really does make you happy."
+   },
+   "es": {
+    "meaning": "hacer cosas aburridas de adultos",
+    "trap": "envejecer",
+    "why": "De adult salió un verbo. Lo gracioso es que una esponja nueva hace ilusión de verdad."
+   },
+   "fr": {
+    "meaning": "les corvées de la vie d’adulte",
+    "trap": "le vieillissement",
+    "why": "On a fait un verbe avec adult. Le comique : une éponge neuve rend vraiment heureux."
+   },
+   "it": {
+    "meaning": "fare noiose cose da adulti",
+    "trap": "invecchiare",
+    "why": "Da adult è nato un verbo. Il bello è che una spugna nuova rende davvero felici."
+   },
+   "kk": {
+    "meaning": "ересектердің күнделікті шаруасы",
+    "trap": "қартаю",
+    "why": "Adult сөзінен етістік жасаған. Күлкілісі: жаңа ысқыш шынымен қуантады."
+   },
+   "pl": {
+    "meaning": "nudne dorosłe obowiązki",
+    "trap": "starzenie się",
+    "why": "Ze słowa adult zrobiono czasownik. Śmieszne, że nowa gąbka naprawdę cieszy."
+   },
+   "pt": {
+    "meaning": "fazer coisas chatas de adulto",
+    "trap": "envelhecer",
+    "why": "De adult saiu um verbo. A graça é que uma esponja nova deixa a gente feliz de verdade."
+   },
+   "ru": {
+    "meaning": "взрослые бытовые дела",
+    "trap": "старение",
+    "why": "Из слова adult сделали глагол: «взрослить». Смешно, что новая губка и правда радует."
+   },
+   "uk": {
+    "meaning": "дорослі побутові справи",
+    "trap": "старіння",
+    "why": "Зі слова adult зробили дієслово. Смішно, що нова губка й справді тішить."
+   }
+  }
+ },
+ {
+  "id": "ghost",
+  "level": "B1",
+  "phrase": "ghost someone",
+  "inputType": "phrase",
+  "marked": "ghosting",
+  "decoy": "spill-the-tea",
+  "layout": "chat",
+  "lines": [
+   {
+    "who": "Me in January",
+    "text": "One year, please!"
+   },
+   {
+    "who": "My gym in February",
+    "text": "Hi. Are you ghosting us?"
+   }
+  ],
+  "shots": [
+   {
+    "face": "yuck",
+    "scene": "sofa"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "zmizet a neodpovídat",
+    "trap": "někoho vyděsit",
+    "why": "Ghost je duch a to ghost znamená zmizet beze slova. Obvykle se to říká o randění, tady se urazila posilovna."
+   },
+   "de": {
+    "meaning": "abtauchen und nicht mehr antworten",
+    "trap": "jemanden erschrecken",
+    "why": "Ghost ist ein Geist, to ghost heißt wortlos verschwinden. Meist geht es ums Dating, hier ist das Fitnessstudio gekränkt."
+   },
+   "en": {
+    "meaning": "to disappear and stop answering",
+    "trap": "to frighten someone",
+    "why": "To ghost is to vanish without a word. It is usually said about dating; here a gym is hurt."
+   },
+   "es": {
+    "meaning": "desaparecer y no contestar",
+    "trap": "asustar a alguien",
+    "why": "Ghost es «fantasma», y to ghost, desaparecer sin explicación. Se dice de las citas; aquí el dolido es un gimnasio."
+   },
+   "fr": {
+    "meaning": "disparaître sans répondre",
+    "trap": "faire peur à quelqu’un",
+    "why": "Ghost est un fantôme, to ghost, disparaître sans un mot. On le dit des rendez-vous ; ici, c’est la salle de sport qui est vexée."
+   },
+   "it": {
+    "meaning": "sparire senza rispondere",
+    "trap": "spaventare qualcuno",
+    "why": "Ghost è un fantasma, to ghost è sparire senza spiegazioni. Di solito si dice degli appuntamenti; qui si è offesa la palestra."
+   },
+   "kk": {
+    "meaning": "жоғалып кетіп, жауап бермеу",
+    "trap": "біреуді қорқыту",
+    "why": "Ghost — «елес», ал to ghost — түсіндірмей жоғалып кету. Әдетте кездесулер туралы айтады, мұнда спортзал ренжіп тұр."
+   },
+   "pl": {
+    "meaning": "zniknąć i nie odpisywać",
+    "trap": "przestraszyć kogoś",
+    "why": "Ghost to duch, a to ghost to zniknąć bez słowa. Zwykle mówi się tak o randkach, tu obraziła się siłownia."
+   },
+   "pt": {
+    "meaning": "sumir e não responder",
+    "trap": "assustar alguém",
+    "why": "Ghost é “fantasma”, e to ghost é sumir sem explicação. Costuma-se dizer de encontros; aqui a academia ficou magoada."
+   },
+   "ru": {
+    "meaning": "пропасть и не отвечать",
+    "trap": "напугать кого-то",
+    "why": "Ghost — «призрак», а to ghost — исчезнуть без объяснений. Обычно так говорят о свиданиях, а тут обиделся спортзал."
+   },
+   "uk": {
+    "meaning": "зникнути й не відповідати",
+    "trap": "налякати когось",
+    "why": "Ghost — «привид», а to ghost — зникнути без пояснень. Зазвичай так кажуть про побачення, а тут образився спортзал."
+   }
+  }
+ },
+ {
+  "id": "fomo",
+  "level": "B1",
+  "phrase": "FOMO",
+  "inputType": "word",
+  "marked": "FOMO",
+  "decoy": "adulting",
+  "layout": "scene",
+  "title": "Me: happy at home. Friends: post one photo. My FOMO:",
+  "shots": [
+   {
+    "face": "open",
+    "scene": "phone"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "strach, že o něco přijdu",
+    "trap": "strach z focení",
+    "why": "Zkratka z fear of missing out. Doma bylo krásně, dokud se neobjevila jedna fotka."
+   },
+   "de": {
+    "meaning": "die Angst, etwas zu verpassen",
+    "trap": "die Angst vor Fotos",
+    "why": "Kurz für fear of missing out. Zu Hause war alles perfekt, bis ein Foto auftauchte."
+   },
+   "en": {
+    "meaning": "the fear of missing something fun",
+    "trap": "the fear of being photographed",
+    "why": "Short for “fear of missing out”. Home was perfect until one photo appeared."
+   },
+   "es": {
+    "meaning": "el miedo a perderse algo bueno",
+    "trap": "el miedo a salir en fotos",
+    "why": "Son las siglas de fear of missing out. En casa se estaba genial hasta que apareció una foto."
+   },
+   "fr": {
+    "meaning": "la peur de rater quelque chose",
+    "trap": "la peur d’être pris en photo",
+    "why": "Abréviation de fear of missing out. On était bien chez soi, jusqu’à une seule photo."
+   },
+   "it": {
+    "meaning": "la paura di perdersi qualcosa",
+    "trap": "la paura di farsi fotografare",
+    "why": "È la sigla di fear of missing out. A casa si stava benissimo, finché non è arrivata una foto."
+   },
+   "kk": {
+    "meaning": "қызықты жіберіп алу қорқынышы",
+    "trap": "суретке түсуден қорқу",
+    "why": "Fear of missing out тіркесінің қысқасы. Үйде жақсы еді, бір сурет шыққанша."
+   },
+   "pl": {
+    "meaning": "strach, że coś cię omija",
+    "trap": "strach przed zdjęciami",
+    "why": "Skrót od fear of missing out. W domu było świetnie, dopóki nie pojawiło się jedno zdjęcie."
+   },
+   "pt": {
+    "meaning": "o medo de ficar de fora",
+    "trap": "o medo de tirar fotos",
+    "why": "É a sigla de fear of missing out. Em casa estava ótimo, até aparecer uma foto."
+   },
+   "ru": {
+    "meaning": "страх пропустить интересное",
+    "trap": "страх фотографироваться",
+    "why": "Сокращение от fear of missing out. Было хорошо и дома, пока не появилось одно фото."
+   },
+   "uk": {
+    "meaning": "страх пропустити цікаве",
+    "trap": "страх фотографуватися",
+    "why": "Скорочення від fear of missing out. Удома було добре, поки не з’явилося одне фото."
+   }
+  }
+ },
+ {
+  "id": "spill-the-tea",
+  "level": "B1",
+  "phrase": "spill the tea",
+  "inputType": "phrase",
+  "marked": "Spill the tea",
+  "decoy": "rain-check",
+  "layout": "chat",
+  "lines": [
+   {
+    "who": "Friend",
+    "text": "I really shouldn't tell you this…"
+   },
+   {
+    "who": "Me",
+    "text": "Spill the tea."
+   }
+  ],
+  "shots": [
+   {
+    "face": "open",
+    "scene": "tea"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "vyklopit všechny drby",
+    "trap": "rozlít čaj",
+    "why": "Tea jsou ve slangu drby. „To bych ti neměl říkat“ znamená, že hned uslyšíte všechno."
+   },
+   "de": {
+    "meaning": "den ganzen Klatsch erzählen",
+    "trap": "den Tee verschütten",
+    "why": "Tea ist im Slang Klatsch. „Ich dürfte es dir nicht sagen“ heißt: Gleich hörst du alles."
+   },
+   "en": {
+    "meaning": "to tell all the gossip",
+    "trap": "to knock over a cup",
+    "why": "In slang tea is gossip. “I shouldn't tell you” means you are about to hear everything."
+   },
+   "es": {
+    "meaning": "contar todo el cotilleo",
+    "trap": "derramar el té",
+    "why": "En la jerga tea es cotilleo. «No debería contártelo» significa que te lo van a contar todo."
+   },
+   "fr": {
+    "meaning": "raconter tous les potins",
+    "trap": "renverser le thé",
+    "why": "En argot, tea signifie « potins ». « Je ne devrais pas te le dire » annonce qu’on va tout vous dire."
+   },
+   "it": {
+    "meaning": "raccontare tutti i pettegolezzi",
+    "trap": "rovesciare il tè",
+    "why": "Nello slang tea sono i pettegolezzi. «Non dovrei dirtelo» significa che ora ti diranno tutto."
+   },
+   "kk": {
+    "meaning": "бар өсекті айтып беру",
+    "trap": "шайды төгіп алу",
+    "why": "Сленгте tea — өсек. «Саған айтпауым керек еді» дегені — қазір бәрін айтады."
+   },
+   "pl": {
+    "meaning": "opowiedzieć wszystkie plotki",
+    "trap": "rozlać herbatę",
+    "why": "Tea to w slangu plotki. „Nie powinienem ci mówić” znaczy, że zaraz usłyszysz wszystko."
+   },
+   "pt": {
+    "meaning": "contar toda a fofoca",
+    "trap": "derramar o chá",
+    "why": "Na gíria, tea é fofoca. “Eu não devia contar” significa que vão contar tudo."
+   },
+   "ru": {
+    "meaning": "выложить все сплетни",
+    "trap": "пролить чай",
+    "why": "Tea на сленге — сплетни. «Не стоило бы рассказывать» значит, что сейчас всё расскажут."
+   },
+   "uk": {
+    "meaning": "викласти всі плітки",
+    "trap": "розлити чай",
+    "why": "Tea на сленгу — плітки. «Не варто було б розповідати» означає, що зараз розкажуть усе."
+   }
+  }
+ },
+ {
+  "id": "sleep-on-it",
+  "level": "B1",
+  "phrase": "sleep on it",
+  "inputType": "phrase",
+  "marked": "sleep on it",
+  "decoy": "spill-the-tea",
+  "layout": "chat",
+  "lines": [
+   {
+    "who": "My boss",
+    "text": "Could you work this Saturday?"
+   },
+   {
+    "who": "Me",
+    "text": "Let me sleep on it."
+   }
+  ],
+  "shots": [
+   {
+    "face": "sleep",
+    "scene": "desk"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "nechat si to projít hlavou do rána",
+    "trap": "spát v práci",
+    "why": "Zdvořilý způsob, jak neodpovědět hned. Tady to někdo vzal doslova a už začal."
+   },
+   "de": {
+    "meaning": "eine Nacht darüber schlafen",
+    "trap": "bei der Arbeit schlafen",
+    "why": "Höflich, um nicht sofort zu antworten. Hier wurde es wörtlich genommen und gleich damit angefangen."
+   },
+   "en": {
+    "meaning": "to think about it until tomorrow",
+    "trap": "to sleep at work",
+    "why": "A polite way not to answer at once. This one took it literally and has already begun."
+   },
+   "es": {
+    "meaning": "consultarlo con la almohada",
+    "trap": "dormir en el trabajo",
+    "why": "Una forma educada de no contestar enseguida. Aquí se lo han tomado al pie de la letra."
+   },
+   "fr": {
+    "meaning": "laisser passer la nuit pour réfléchir",
+    "trap": "dormir au travail",
+    "why": "Une façon polie de ne pas répondre tout de suite. Ici, on l’a pris au pied de la lettre."
+   },
+   "it": {
+    "meaning": "dormirci su",
+    "trap": "dormire al lavoro",
+    "why": "Un modo gentile per non rispondere subito. Qui l’hanno preso alla lettera."
+   },
+   "kk": {
+    "meaning": "ертеңге дейін ойлану",
+    "trap": "жұмыста ұйықтау",
+    "why": "Бірден жауап бермеудің сыпайы жолы. Кейіпкер мұны тура түсініп, бастап та кетті."
+   },
+   "pl": {
+    "meaning": "przespać się z tym",
+    "trap": "spać w pracy",
+    "why": "Grzeczny sposób, żeby nie odpowiadać od razu. Tu ktoś wziął to dosłownie i już zaczął."
+   },
+   "pt": {
+    "meaning": "pensar até amanhã",
+    "trap": "dormir no trabalho",
+    "why": "Um jeito educado de não responder na hora. Aqui levaram ao pé da letra."
+   },
+   "ru": {
+    "meaning": "подумать до завтра",
+    "trap": "спать на работе",
+    "why": "Вежливый способ не отвечать сразу. Герой понял выражение буквально — и уже начал."
+   },
+   "uk": {
+    "meaning": "подумати до завтра",
+    "trap": "спати на роботі",
+    "why": "Ввічливий спосіб не відповідати одразу. Герой зрозумів вислів буквально — і вже почав."
+   }
+  }
+ },
+ {
+  "id": "it-is-what-it-is",
+  "level": "B1",
+  "phrase": "it is what it is",
+  "inputType": "phrase",
+  "marked": "It is what it is",
+  "decoy": "no-cap",
+  "layout": "scene",
+  "title": "I watered it once. It is what it is.",
+  "shots": [
+   {
+    "face": "calm",
+    "scene": "plant"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "je to, jak to je",
+    "trap": "je to přesně tak, jak to vypadá",
+    "why": "Říká se to, když už nejde nic změnit. I když tu kytku šlo zalévat."
+   },
+   "de": {
+    "meaning": "es ist, wie es ist",
+    "trap": "es ist genau so, wie es aussieht",
+    "why": "Das sagt man, wenn sich nichts mehr ändern lässt. Gießen hätte man die Pflanze allerdings können."
+   },
+   "en": {
+    "meaning": "nothing can be done about it",
+    "trap": "it is exactly as it looks",
+    "why": "Said when nothing can be changed. Although the plant could have been watered."
+   },
+   "es": {
+    "meaning": "es lo que hay",
+    "trap": "es justo lo que parece",
+    "why": "Se dice cuando ya no se puede cambiar nada. Aunque la planta sí se podía regar."
+   },
+   "fr": {
+    "meaning": "c’est comme ça",
+    "trap": "c’est exactement ce qu’on voit",
+    "why": "Se dit quand on ne peut plus rien changer. Quoique, la plante, on pouvait l’arroser."
+   },
+   "it": {
+    "meaning": "è quello che è",
+    "trap": "è proprio come sembra",
+    "why": "Si dice quando non si può più cambiare nulla. Anche se la pianta si poteva annaffiare."
+   },
+   "kk": {
+    "meaning": "болары болды",
+    "trap": "бәрі дәл көрінгендей",
+    "why": "Ештеңені өзгертуге болмайтын кезде айтады. Дегенмен гүлді суаруға болатын еді."
+   },
+   "pl": {
+    "meaning": "jest, jak jest",
+    "trap": "jest dokładnie tak, jak wygląda",
+    "why": "Tak się mówi, gdy nic już nie da się zmienić. Chociaż roślinę można było podlewać."
+   },
+   "pt": {
+    "meaning": "é a vida, fazer o quê",
+    "trap": "é exatamente o que parece",
+    "why": "Diz-se quando não dá mais para mudar nada. Se bem que a planta dava para regar."
+   },
+   "ru": {
+    "meaning": "что есть, то есть",
+    "trap": "всё именно так, как кажется",
+    "why": "Так говорят, когда уже ничего не изменить. Правда, растение можно было и поливать."
+   },
+   "uk": {
+    "meaning": "що є, те є",
+    "trap": "усе саме так, як здається",
+    "why": "Так кажуть, коли вже нічого не змінити. Хоча рослину можна було й поливати."
+   }
+  }
+ },
+ {
+  "id": "plot-twist",
+  "level": "B1",
+  "phrase": "plot twist",
+  "inputType": "phrase",
+  "marked": "Plot twist",
+  "decoy": "social-battery",
+  "layout": "scene",
+  "title": "Went to bed at ten. Plot twist: I fell asleep at three.",
+  "shots": [
+   {
+    "face": "open",
+    "scene": "night"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "nečekaný zvrat",
+    "trap": "konec filmu",
+    "why": "Slovo z filmu. V memech ohlašuje překvapení, které nikoho nepřekvapí."
+   },
+   "de": {
+    "meaning": "eine überraschende Wendung",
+    "trap": "das Ende eines Films",
+    "why": "Ein Wort aus dem Kino. In Memes kündigt es eine Überraschung an, die niemanden überrascht."
+   },
+   "en": {
+    "meaning": "a sudden turn in the story",
+    "trap": "the end of a film",
+    "why": "A word from films. In memes it announces a surprise that surprises nobody."
+   },
+   "es": {
+    "meaning": "un giro inesperado",
+    "trap": "el final de una película",
+    "why": "Viene del cine. En los memes anuncia una sorpresa que no sorprende a nadie."
+   },
+   "fr": {
+    "meaning": "un retournement de situation",
+    "trap": "la fin d’un film",
+    "why": "Un mot du cinéma. Dans les mèmes, il annonce une surprise qui ne surprend personne."
+   },
+   "it": {
+    "meaning": "un colpo di scena",
+    "trap": "la fine di un film",
+    "why": "Una parola del cinema. Nei meme annuncia una sorpresa che non sorprende nessuno."
+   },
+   "kk": {
+    "meaning": "күтпеген бұрылыс",
+    "trap": "фильмнің соңы",
+    "why": "Кинодан келген сөз. Мемдерде ешкімді таңғалдырмайтын тосынсыйды осылай жариялайды."
+   },
+   "pl": {
+    "meaning": "nagły zwrot akcji",
+    "trap": "koniec filmu",
+    "why": "Słowo z kina. W memach zapowiada niespodziankę, która nikogo nie dziwi."
+   },
+   "pt": {
+    "meaning": "uma reviravolta",
+    "trap": "o fim de um filme",
+    "why": "Vem do cinema. Nos memes, anuncia uma surpresa que não surpreende ninguém."
+   },
+   "ru": {
+    "meaning": "неожиданный поворот",
+    "trap": "конец фильма",
+    "why": "Слово из кино: сюжет резко повернул. В мемах так объявляют развязку, которую все и так ждали."
+   },
+   "uk": {
+    "meaning": "несподіваний поворот",
+    "trap": "кінець фільму",
+    "why": "Слово з кіно: сюжет різко повернув. У мемах так оголошують розв’язку, на яку всі й чекали."
+   }
+  }
+ },
+ {
+  "id": "rent-free",
+  "level": "B2",
+  "phrase": "live rent-free in someone's head",
+  "inputType": "phrase",
+  "marked": "living rent-free in my head",
+  "decoy": "ghost",
+  "layout": "scene",
+  "title": "One silly thing I said in 2014, still living rent-free in my head",
+  "shots": [
+   {
+    "face": "open",
+    "scene": "night"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "nejít někomu z hlavy",
+    "trap": "bydlet zadarmo u kamarádů",
+    "why": "Myšlenka se nastěhovala do hlavy a ani neplatí nájem. O všem, na co nejde zapomenout."
+   },
+   "de": {
+    "meaning": "jemandem nicht aus dem Kopf gehen",
+    "trap": "kostenlos bei Freunden wohnen",
+    "why": "Der Gedanke ist in den Kopf eingezogen und zahlt nicht einmal Miete. Für alles, was man nicht vergessen kann."
+   },
+   "en": {
+    "meaning": "to stay in someone's thoughts",
+    "trap": "to live with friends for free",
+    "why": "The thought moved into your head and doesn't even pay. Said about anything you can't forget."
+   },
+   "es": {
+    "meaning": "no salir de la cabeza de alguien",
+    "trap": "vivir gratis con amigos",
+    "why": "La idea se instaló en la cabeza y ni siquiera paga alquiler. Se dice de todo lo que no se olvida."
+   },
+   "fr": {
+    "meaning": "ne pas sortir de la tête de quelqu’un",
+    "trap": "loger gratuitement chez des amis",
+    "why": "La pensée s’est installée dans la tête sans même payer de loyer. Pour tout ce qu’on n’arrive pas à oublier."
+   },
+   "it": {
+    "meaning": "essere un chiodo fisso per qualcuno",
+    "trap": "vivere gratis dagli amici",
+    "why": "Il pensiero si è trasferito in testa e non paga nemmeno l’affitto. Per tutto ciò che non si riesce a dimenticare."
+   },
+   "kk": {
+    "meaning": "біреудің ойынан шықпау",
+    "trap": "достардың үйінде тегін тұру",
+    "why": "Ой басқа көшіп келіп, тіпті жалдау ақысын да төлемейді. Ұмытылмайтын нәрсенің бәрі туралы айтады."
+   },
+   "pl": {
+    "meaning": "nie wychodzić komuś z głowy",
+    "trap": "mieszkać u znajomych za darmo",
+    "why": "Myśl wprowadziła się do głowy i nawet nie płaci czynszu. O wszystkim, czego nie da się zapomnieć."
+   },
+   "pt": {
+    "meaning": "não sair da cabeça de alguém",
+    "trap": "morar de graça com amigos",
+    "why": "O pensamento se mudou para a cabeça e nem paga aluguel. Para tudo o que não dá para esquecer."
+   },
+   "ru": {
+    "meaning": "не выходить у кого-то из головы",
+    "trap": "жить у друзей бесплатно",
+    "why": "Мысль поселилась в голове и даже за жильё не платит. Говорят обо всём, что никак не забыть."
+   },
+   "uk": {
+    "meaning": "не виходити комусь із голови",
+    "trap": "жити в друзів безкоштовно",
+    "why": "Думка оселилася в голові й навіть за житло не платить. Кажуть про все, що ніяк не забути."
+   }
+  }
+ },
+ {
+  "id": "touch-grass",
+  "level": "B2",
+  "phrase": "touch grass",
+  "inputType": "phrase",
+  "marked": "Touch grass",
+  "decoy": "binge-watch",
+  "layout": "chat",
+  "lines": [
+   {
+    "who": "Me",
+    "text": "I've argued with a stranger online for six hours. I'm winning."
+   },
+   {
+    "who": "My best friend",
+    "text": "Touch grass."
+   }
+  ],
+  "shots": [
+   {
+    "face": "yuck",
+    "scene": "screen"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "jít ven a odpočinout si od internetu",
+    "trap": "pracovat na zahradě",
+    "why": "Doslova „sáhni si na trávu“. Pro toho, kdo je moc dlouho online. Kamarádovi vtip, cizímu hrubost."
+   },
+   "de": {
+    "meaning": "rausgehen und Pause vom Internet machen",
+    "trap": "im Garten arbeiten",
+    "why": "Wörtlich „Fass Gras an“. Für alle, die zu lange online sind. Unter Freunden ein Scherz, bei Fremden grob."
+   },
+   "en": {
+    "meaning": "to go outside and take a break from the internet",
+    "trap": "to work in the garden",
+    "why": "Said to someone who has been online too long. A joke to a friend, rude to a stranger."
+   },
+   "es": {
+    "meaning": "salir a la calle y descansar de internet",
+    "trap": "trabajar en el jardín",
+    "why": "Literalmente, «toca la hierba». Para quien lleva demasiado en línea. A un amigo, una broma; a un desconocido, una grosería."
+   },
+   "fr": {
+    "meaning": "sortir et décrocher d’Internet",
+    "trap": "travailler au jardin",
+    "why": "Mot à mot, « touche de l’herbe ». Pour qui passe trop de temps en ligne. Entre amis, une blague ; à un inconnu, c’est grossier."
+   },
+   "it": {
+    "meaning": "uscire e staccare da internet",
+    "trap": "lavorare in giardino",
+    "why": "Alla lettera, «tocca l’erba». Per chi sta troppo in rete. A un amico è uno scherzo, a uno sconosciuto è scortese."
+   },
+   "kk": {
+    "meaning": "далаға шығып, интернеттен демалу",
+    "trap": "бақта жұмыс істеу",
+    "why": "Сөзбе-сөз «шөпті ұстап көр». Желіде ұзақ отырған адамға айтады. Досқа — әзіл, бейтанысқа — дөрекілік."
+   },
+   "pl": {
+    "meaning": "wyjść z domu i odpocząć od internetu",
+    "trap": "popracować w ogrodzie",
+    "why": "Dosłownie „dotknij trawy”. Do kogoś, kto za długo siedzi w sieci. Do kolegi to żart, do obcego — niegrzeczność."
+   },
+   "pt": {
+    "meaning": "sair um pouco e largar a internet",
+    "trap": "trabalhar no jardim",
+    "why": "Ao pé da letra, “toque na grama”. Para quem passa tempo demais on-line. Com um amigo é brincadeira; com um estranho, grosseria."
+   },
+   "ru": {
+    "meaning": "выйти на воздух и отдохнуть от интернета",
+    "trap": "поработать в саду",
+    "why": "Буквально «потрогай траву». Так говорят тому, кто засиделся в сети. Другу — шутка, незнакомцу — грубость."
+   },
+   "uk": {
+    "meaning": "вийти надвір і відпочити від інтернету",
+    "trap": "попрацювати в саду",
+    "why": "Буквально «торкнися трави». Так кажуть тому, хто засидівся в мережі. Другові — жарт, незнайомцю — грубість."
+   }
+  }
+ },
+ {
+  "id": "main-character",
+  "level": "B2",
+  "phrase": "main character energy",
+  "inputType": "phrase",
+  "marked": "Main character energy",
+  "decoy": "comfort-zone",
+  "layout": "scene",
+  "title": "Rain. Headphones. Bus window. Main character energy.",
+  "shots": [
+   {
+    "face": "think",
+    "scene": "rain"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "připadat si jako hrdina filmu",
+    "trap": "hlavní role v divadle",
+    "why": "Energy tu znamená „styl, nálada“. Obyčejná cesta autobusem, ale v hlavě už hraje filmová hudba."
+   },
+   "de": {
+    "meaning": "sich fühlen wie im eigenen Film",
+    "trap": "die Hauptrolle im Theater",
+    "why": "Energy heißt hier „Ausstrahlung, Stimmung“. Eine normale Busfahrt, aber im Kopf läuft schon die Filmmusik."
+   },
+   "en": {
+    "meaning": "acting as if your life were a film",
+    "trap": "the leading role in a theatre",
+    "why": "Energy here means “look, mood”. It is an ordinary bus ride, but the soundtrack is already playing."
+   },
+   "es": {
+    "meaning": "sentirse el protagonista de una película",
+    "trap": "el papel principal en el teatro",
+    "why": "Energy aquí es «aire, actitud». Un viaje normal en autobús, pero en la cabeza ya suena la banda sonora."
+   },
+   "fr": {
+    "meaning": "se croire le héros d’un film",
+    "trap": "le premier rôle au théâtre",
+    "why": "Energy veut dire ici « allure, attitude ». Un simple trajet en bus, mais la musique du film joue déjà."
+   },
+   "it": {
+    "meaning": "sentirsi il protagonista di un film",
+    "trap": "il ruolo principale a teatro",
+    "why": "Energy qui è «aria, atteggiamento». È un normale viaggio in autobus, ma in testa suona già la colonna sonora."
+   },
+   "kk": {
+    "meaning": "өзін фильм кейіпкеріндей сезіну",
+    "trap": "театрдағы басты рөл",
+    "why": "Energy мұнда — «түр, көңіл күй». Кәдімгі автобус сапары, ал баста фильмнің әуені ойнап тұр."
+   },
+   "pl": {
+    "meaning": "czuć się jak bohater filmu",
+    "trap": "główna rola w teatrze",
+    "why": "Energy to tutaj „styl, nastrój”. Zwykła jazda autobusem, a w głowie już gra muzyka z filmu."
+   },
+   "pt": {
+    "meaning": "sentir-se o protagonista de um filme",
+    "trap": "o papel principal no teatro",
+    "why": "Energy aqui é “ar, atitude”. É só uma viagem de ônibus, mas na cabeça já toca a trilha sonora."
+   },
+   "ru": {
+    "meaning": "чувство, будто ты герой фильма",
+    "trap": "главная роль в театре",
+    "why": "Energy здесь — «вид, настроение». Обычная поездка на автобусе, а в голове уже играет музыка из фильма."
+   },
+   "uk": {
+    "meaning": "відчуття, ніби ти герой фільму",
+    "trap": "головна роль у театрі",
+    "why": "Energy тут — «вигляд, настрій». Звичайна поїздка автобусом, а в голові вже грає музика з фільму."
+   }
+  }
+ },
+ {
+  "id": "rain-check",
+  "level": "B2",
+  "phrase": "take a rain check",
+  "inputType": "phrase",
+  "marked": "take a rain check",
+  "decoy": "spill-the-tea",
+  "layout": "chat",
+  "lines": [
+   {
+    "who": "Friend",
+    "text": "Running at 6 a.m. tomorrow?"
+   },
+   {
+    "who": "Me",
+    "text": "Can I take a rain check?"
+   }
+  ],
+  "shots": [
+   {
+    "face": "sleep",
+    "scene": "bed"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "nechat to na jindy",
+    "trap": "podívat se na předpověď počasí",
+    "why": "Rain check kdysi dostávali diváci, když zápas přerušil déšť. Dnes je to zdvořilé „dneska ne“."
+   },
+   "de": {
+    "meaning": "es auf ein andermal verschieben",
+    "trap": "den Wetterbericht ansehen",
+    "why": "Einen rain check bekam man früher, wenn ein Spiel wegen Regen ausfiel. Heute ist es ein höfliches „Heute nicht“."
+   },
+   "en": {
+    "meaning": "to do it another time",
+    "trap": "to look at the weather forecast",
+    "why": "A rain check was once a ticket for a match stopped by rain. Now it is a polite “not today”."
+   },
+   "es": {
+    "meaning": "dejarlo para otro día",
+    "trap": "mirar el pronóstico del tiempo",
+    "why": "El rain check era una entrada para otro día si llovía durante el partido. Hoy es un «hoy no» educado."
+   },
+   "fr": {
+    "meaning": "remettre à une autre fois",
+    "trap": "regarder la météo",
+    "why": "Le rain check était un billet pour un match interrompu par la pluie. Aujourd’hui, c’est un « pas aujourd’hui » poli."
+   },
+   "it": {
+    "meaning": "fare un’altra volta",
+    "trap": "guardare le previsioni del tempo",
+    "why": "Il rain check era il biglietto per una partita sospesa per pioggia. Oggi è un «oggi no» gentile."
+   },
+   "kk": {
+    "meaning": "басқа күнге қалдыру",
+    "trap": "ауа райы болжамын қарау",
+    "why": "Бұрын матч жаңбырдан тоқтаса, көрермендерге rain check берген. Қазір бұл — сыпайы «бүгін емес»."
+   },
+   "pl": {
+    "meaning": "przełożyć na inny raz",
+    "trap": "sprawdzić prognozę pogody",
+    "why": "Rain check dawano kiedyś widzom, gdy mecz przerwał deszcz. Dziś to grzeczne „nie dzisiaj”."
+   },
+   "pt": {
+    "meaning": "deixar para outro dia",
+    "trap": "ver a previsão do tempo",
+    "why": "O rain check era um ingresso para um jogo cancelado pela chuva. Hoje é um “hoje não” educado."
+   },
+   "ru": {
+    "meaning": "перенести на другой раз",
+    "trap": "посмотреть прогноз погоды",
+    "why": "Rain check когда-то давали зрителям, если матч отменяли из-за дождя. Теперь это вежливое «не сегодня»."
+   },
+   "uk": {
+    "meaning": "перенести на інший раз",
+    "trap": "подивитися прогноз погоди",
+    "why": "Rain check колись давали глядачам, якщо матч скасовували через дощ. Тепер це ввічливе «не сьогодні»."
+   }
+  }
+ },
+ {
+  "id": "not-a-drill",
+  "level": "B2",
+  "phrase": "this is not a drill",
+  "inputType": "phrase",
+  "marked": "This is not a drill",
+  "decoy": "it-is-what-it-is",
+  "layout": "scene",
+  "title": "We are out of coffee. I repeat: out of coffee. This is not a drill.",
+  "shots": [
+   {
+    "face": "open",
+    "scene": "cup"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "tohle není cvičení",
+    "trap": "tohle není vrtačka",
+    "why": "Drill je vrtačka, ale i cvičný poplach. Věta patří ke skutečnému nebezpečí, a tady jen došla káva."
+   },
+   "de": {
+    "meaning": "das ist keine Übung",
+    "trap": "das ist keine Bohrmaschine",
+    "why": "Drill ist die Bohrmaschine und auch der Probealarm. Der Satz gilt echter Gefahr, hier fehlt nur Kaffee."
+   },
+   "en": {
+    "meaning": "this is real, not a practice",
+    "trap": "this is not a tool for making holes",
+    "why": "A drill is also a practice alarm. The phrase is for real danger, and here it is only coffee."
+   },
+   "es": {
+    "meaning": "esto no es un simulacro",
+    "trap": "esto no es un taladro",
+    "why": "Drill es un taladro y también un simulacro. La frase es para peligros de verdad, y aquí solo falta café."
+   },
+   "fr": {
+    "meaning": "ceci n’est pas un exercice",
+    "trap": "ceci n’est pas une perceuse",
+    "why": "Drill est une perceuse, mais aussi un exercice d’alerte. La phrase sert en cas de vrai danger ; ici, il manque du café."
+   },
+   "it": {
+    "meaning": "questa non è un’esercitazione",
+    "trap": "questo non è un trapano",
+    "why": "Drill è un trapano, ma anche un’esercitazione. La frase serve in caso di vero pericolo; qui manca solo il caffè."
+   },
+   "kk": {
+    "meaning": "бұл жаттығу емес, бәрі шын",
+    "trap": "бұл бұрғы емес",
+    "why": "Drill — бұрғы әрі оқу дабылы. Бұл сөз шын қауіп кезінде айтылады, ал мұнда тек кофе бітіпті."
+   },
+   "pl": {
+    "meaning": "to nie są ćwiczenia",
+    "trap": "to nie jest wiertarka",
+    "why": "Drill to wiertarka, ale też próbny alarm. Tak mówi się w prawdziwym niebezpieczeństwie, a tu skończyła się kawa."
+   },
+   "pt": {
+    "meaning": "isto não é um treinamento",
+    "trap": "isto não é uma furadeira",
+    "why": "Drill é furadeira e também simulação de emergência. A frase serve para perigo de verdade; aqui só acabou o café."
+   },
+   "ru": {
+    "meaning": "это не учения, всё серьёзно",
+    "trap": "это не дрель",
+    "why": "Drill — и дрель, и учебная тревога. Фразу говорят при настоящей опасности, а тут всего лишь кончился кофе."
+   },
+   "uk": {
+    "meaning": "це не навчання, усе серйозно",
+    "trap": "це не дриль",
+    "why": "Drill — і дриль, і навчальна тривога. Фразу кажуть при справжній небезпеці, а тут лише скінчилася кава."
+   }
+  }
+ },
+ {
+  "id": "skill-issue",
+  "level": "B2",
+  "phrase": "skill issue",
+  "inputType": "phrase",
+  "marked": "Skill issue",
+  "decoy": "plot-twist",
+  "layout": "chat",
+  "lines": [
+   {
+    "who": "Me",
+    "text": "This door is broken!"
+   },
+   {
+    "who": "My friend",
+    "text": "It says PULL. Skill issue."
+   }
+  ],
+  "shots": [
+   {
+    "face": "yuck",
+    "scene": "door"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "prostě to neumíš",
+    "trap": "vzácný talent",
+    "why": "Pochází z her: na vině je hráč, ne hra. Škádlí se tak kamarádi, ne někdo, komu je smutno."
+   },
+   "de": {
+    "meaning": "du kannst es einfach nicht",
+    "trap": "ein seltenes Talent",
+    "why": "Aus Videospielen: Schuld ist nicht das Spiel, sondern wer spielt. Zum Necken unter Freunden, nicht für Traurige."
+   },
+   "en": {
+    "meaning": "the problem is that you can't do it",
+    "trap": "a rare talent",
+    "why": "It comes from games: blame the player, not the game. Tease friends with it, not someone who is upset."
+   },
+   "es": {
+    "meaning": "el problema es que no sabes hacerlo",
+    "trap": "un talento poco común",
+    "why": "Viene de los videojuegos: la culpa no es del juego, sino de quien juega. Para picar a amigos, no a quien está triste."
+   },
+   "fr": {
+    "meaning": "le problème, c’est que tu ne sais pas faire",
+    "trap": "un talent rare",
+    "why": "Cela vient des jeux vidéo : la faute au joueur, pas au jeu. Pour taquiner des amis, pas quelqu’un de triste."
+   },
+   "it": {
+    "meaning": "il problema è che non sei capace",
+    "trap": "un talento raro",
+    "why": "Viene dai videogiochi: la colpa è di chi gioca, non del gioco. Per prendere in giro gli amici, non chi è triste."
+   },
+   "kk": {
+    "meaning": "мәселе сенің істей алмауыңда",
+    "trap": "сирек кездесетін талант",
+    "why": "Ойындардан келген: кінәлі — ойын емес, ойыншы. Достарды осылай қалжыңдайды, көңілсіз адамға айтпаған жөн."
+   },
+   "pl": {
+    "meaning": "po prostu nie umiesz",
+    "trap": "rzadki talent",
+    "why": "Z gier: winny jest gracz, nie gra. Można tak dokuczać znajomym, ale nie komuś, komu jest smutno."
+   },
+   "pt": {
+    "meaning": "o problema é que você não sabe fazer",
+    "trap": "um talento raro",
+    "why": "Vem dos jogos: a culpa é de quem joga, não do jogo. Para provocar amigos, não quem está triste."
+   },
+   "ru": {
+    "meaning": "дело в твоём неумении",
+    "trap": "редкий талант",
+    "why": "Пришло из игр: виновата не игра, а игрок. Дразнят так друзей; тому, кто расстроен, лучше не говорить."
+   },
+   "uk": {
+    "meaning": "річ у твоєму невмінні",
+    "trap": "рідкісний талант",
+    "why": "Прийшло з ігор: винна не гра, а гравець. Так дражнять друзів; засмученій людині краще не казати."
+   }
+  }
+ },
+ {
+  "id": "last-email",
+  "level": "C1",
+  "phrase": "as per my last email",
+  "inputType": "phrase",
+  "marked": "As per my last email",
+  "decoy": "it-is-what-it-is",
+  "layout": "choice",
+  "shots": [
+   {
+    "text": "“You didn't read it, did you?”",
+    "face": "yuck",
+    "scene": "plain"
+   },
+   {
+    "text": "“As per my last email…”",
+    "face": "smile",
+    "scene": "plain"
+   }
+  ],
+  "texts": {
+   "cs": {
+    "meaning": "jak už jsem psal",
+    "trap": "v mém posledním e-mailu před odchodem",
+    "why": "Velmi zdvořilé, ale v práci všichni slyší: „Nečetli jste to.“ Opatrně, pokud nechcete nikoho urazit."
+   },
+   "de": {
+    "meaning": "wie ich bereits schrieb",
+    "trap": "in meiner letzten Mail vor der Kündigung",
+    "why": "Sehr höflich, aber im Büro hören alle: „Du hast sie nicht gelesen.“ Vorsicht, wenn du niemanden kränken willst."
+   },
+   "en": {
+    "meaning": "as I already wrote to you",
+    "trap": "in my last email before I leave",
+    "why": "Very polite, yet everyone at work hears “you didn't read it”. Careful if you don't want to hurt anyone."
+   },
+   "es": {
+    "meaning": "como ya te escribí",
+    "trap": "en mi último correo antes de irme",
+    "why": "Muy educado, pero en la oficina todos oyen «no lo has leído». Cuidado si no quieres molestar."
+   },
+   "fr": {
+    "meaning": "comme je l’ai déjà écrit",
+    "trap": "dans mon dernier e-mail avant de partir",
+    "why": "Très poli, mais au bureau tout le monde entend « vous ne l’avez pas lu ». Prudence si vous ne voulez vexer personne."
+   },
+   "it": {
+    "meaning": "come ho già scritto",
+    "trap": "nella mia ultima email prima di andarmene",
+    "why": "Molto cortese, ma in ufficio tutti sentono «non l’hai letta». Attenzione se non vuoi offendere."
+   },
+   "kk": {
+    "meaning": "бұрын жазғанымдай",
+    "trap": "жұмыстан кетер алдындағы соңғы хатымда",
+    "why": "Өте сыпайы, бірақ жұмыста бәрі «оқымапсыз» деп естиді. Ренжіткіңіз келмесе, абай болыңыз."
+   },
+   "pl": {
+    "meaning": "jak już pisałem",
+    "trap": "w ostatnim mailu przed odejściem",
+    "why": "Bardzo grzecznie, ale w pracy każdy słyszy: „nie przeczytałeś”. Ostrożnie, jeśli nie chcesz nikogo urazić."
+   },
+   "pt": {
+    "meaning": "como já escrevi",
+    "trap": "no meu último e-mail antes de sair",
+    "why": "Muito educado, mas no trabalho todos ouvem “você não leu”. Cuidado se não quiser magoar ninguém."
+   },
+   "ru": {
+    "meaning": "как я уже писал",
+    "trap": "в моём последнем письме перед уходом",
+    "why": "Очень вежливо, но все на работе слышат: «Вы не прочитали». Осторожнее, если не хотите обидеть."
+   },
+   "uk": {
+    "meaning": "як я вже писав",
+    "trap": "у моєму останньому листі перед звільненням",
+    "why": "Дуже ввічливо, але всі на роботі чують: «Ви не прочитали». Обережно, якщо не хочете образити."
+   }
+  }
+ }
+]

@@ -203,6 +203,7 @@ import { ownMonster, restoreOwnMonster } from "../lib/own-monster";
 import { showTabIcon } from "../lib/monster-icon";
 import { toast } from "../lib/toast";
 import { loadSettings, reminders, restoreSettings, settings } from "../lib/settings-store";
+import { restoreTriedOut } from "../lib/tried-out";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
@@ -257,6 +258,7 @@ import FriendWordsView from "./FriendWordsView.vue";
 import ExplainView from "./ExplainView.vue";
 import FeedView from "./FeedView.vue";
 import KidsView from "./KidsView.vue";
+import MemesView from "./MemesView.vue";
 import RulesView from "./RulesView.vue";
 import RunView from "./RunView.vue";
 import SlopeView from "./SlopeView.vue";
@@ -284,6 +286,7 @@ const views = {
   rules: RulesView,
   grammar: GrammarCheckView,
   expressions: ExpressionsView,
+  memes: MemesView,
   pick: WordPickerView,
   videos: VideosView,
   articles: ArticlesView,
@@ -321,6 +324,7 @@ const PAGE_PATH: Record<PageName, string> = {
   rules: "/learn/rules/",
   grammar: "/learn/grammar/",
   expressions: "/learn/expressions/",
+  memes: "/learn/memes/",
   pick: "/learn/pick/",
   videos: "/learn/videos/",
   articles: "/learn/articles/",
@@ -358,6 +362,7 @@ const PAGE_TITLE: Record<PageName, string> = {
   rules: "web.learn.hub.rules.title",
   grammar: "web.learn.grammar",
   expressions: "web.learn.expressions",
+  memes: "web.learn.hub.memes.title",
   pick: "web.learn.pick",
   videos: "web.learn.videos",
   articles: "web.learn.articles",
@@ -425,6 +430,7 @@ function onPopState(): void {
 // Before the first render replaces the static fallback, which may already hold typed text.
 captureEarlyInput();
 restoreOwnMonster();
+restoreTriedOut();
 watch(ownMonster, showTabIcon, { immediate: true });
 const ready = ref(false);
 const drawerOpen = ref(false);

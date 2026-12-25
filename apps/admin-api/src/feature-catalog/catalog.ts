@@ -195,6 +195,7 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     items: [
       { name: "Word picks", feature: "pick", about: "Words on a chosen topic", gate: { pool: "wordPick" } },
       { name: "Expressions", feature: "expressions", about: "Idioms and sayings", gate: { pool: "expression" } },
+      { name: "English in memes", feature: "memes", about: ENGLISH_ONLY },
       {
         name: "Words from videos",
         feature: "videos",

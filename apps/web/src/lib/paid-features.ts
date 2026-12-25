@@ -1,12 +1,10 @@
 import {
   type AccessId,
-  defaultGroup,
   FEATURE_GATES,
   type FeatureState,
   GROUPED_FEATURE_IDS,
   type GroupedFeatureId,
   groupedFeatureLabel,
-  isGroupedFeatureId,
   isPaidFeatureId,
   type PaidFeatureId,
   planIncludes,
@@ -28,6 +26,7 @@ import { ApiError } from "./api";
 import { t } from "./i18n";
 import { ACTIVITY_GROUPS, GAMES } from "./learn-modes";
 import { me, refreshMe } from "./me-store";
+import { isTriedOut, wasOffered } from "./tried-out";
 import type { PlanInfo, PlanOffer } from "./types";
 
 // What decides how a paid button behaves, so that no component does:
@@ -157,10 +156,11 @@ export function planGives(plan: PlanOffer, id: PlanRowId): boolean | number | nu
 
 /**
  * Open until the server has said otherwise: the routes check again, and a wrong lock is worse than a late one. Only what
- * is still being tried out waits for the answer, or it would show itself to everybody for a moment.
+ * is still being tried out waits for the answer, or it would show itself to everybody for a moment; whoever had it on the
+ * last visit has it at once.
  */
 export function featureAccess(id: AccessId): FeatureState {
-  return me.value?.access?.[id] ?? (isGroupedFeatureId(id) && defaultGroup(id) !== "free" ? "off" : "ok");
+  return me.value?.access?.[id] ?? (isTriedOut(id) && !wasOffered(id) ? "off" : "ok");
 }
 
 /**

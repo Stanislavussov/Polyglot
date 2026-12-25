@@ -2,6 +2,7 @@ import { computed, ref } from "vue";
 import { api } from "./api";
 import { setOwnMonster } from "./own-monster";
 import { onServerPlan } from "./server-plan";
+import { rememberTriedOut } from "./tried-out";
 import type { Me } from "./types";
 
 /** The signed-in learner, shared by the shell, its menus and Settings; asked again when the server names another plan. */
@@ -55,6 +56,7 @@ async function fetchMe(): Promise<Me | null> {
     me.value = value;
     failures = 0;
     setOwnMonster(value.profile?.monster ?? null);
+    rememberTriedOut(value.access ?? {});
     return value;
   } catch {
     const pause = RETRY_PAUSES_MS[failures++];

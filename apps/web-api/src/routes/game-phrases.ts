@@ -1,9 +1,10 @@
-import { logEvent, type PhraseGame, savedGamePhrases, saveGamePhrase } from "@polyglot/core";
+import { gamePhraseText, logEvent, type PhraseGame, savedGamePhrases, saveGamePhrase } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
+import { speak } from "./card-audio.js";
 
-const GAMES: readonly PhraseGame[] = ["run", "slope"];
+const GAMES: readonly PhraseGame[] = ["run", "slope", "memes"];
 const idSchema = z.string().min(1).max(60);
 const saveSchema = z.object({ id: idSchema });
 const lookupSchema = z.object({ ids: z.array(idSchema).max(200) });
@@ -26,4 +27,12 @@ export function gamePhraseRoutes(app: FastifyInstance, services: WebServices): v
       return { entryId };
     });
   }
+
+  // The games play recordings that ship with the site; a meme's phrase is spoken like any other word.
+  app.get("/api/games/memes/audio", async (request, reply) => {
+    const query = saveSchema.safeParse(request.query);
+    const text = query.success ? gamePhraseText("memes", query.data.id) : null;
+    if (!text) return reply.status(404).send({ code: "not_found" });
+    return speak(services, request.learner, reply, "en", text);
+  });
 }

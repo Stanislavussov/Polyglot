@@ -76,6 +76,12 @@
       "import": "./dist/modules/game-phrases/slope-pairs.js"
     },
     "./slope-pairs.json": "./dist/modules/game-phrases/datasets/slope-pairs.json",
+    "./memes": {
+      "source": "./src/modules/game-phrases/memes.ts",
+      "types": "./dist/modules/game-phrases/memes.d.ts",
+      "import": "./dist/modules/game-phrases/memes.js"
+    },
+    "./memes.json": "./dist/modules/game-phrases/datasets/memes.json",
     "./word-snake": {
       "source": "./src/modules/word-snake/session.ts",
       "types": "./dist/modules/word-snake/session.d.ts",

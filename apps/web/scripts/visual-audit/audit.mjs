@@ -68,6 +68,7 @@ export const PAGES = {
   rulesLesson: "/learn/rules/?lesson=en.verb.past-background/1",
   grammar: "/learn/grammar/",
   expressions: "/learn/expressions/",
+  memes: "/learn/memes/",
   pick: "/learn/pick/",
   videos: "/learn/videos/",
   articles: "/learn/articles/",
@@ -668,6 +669,35 @@ async function rulesWalk(page, shot) {
   await page.locator("table").waitFor();
   await page.goBack();
   await page.locator("details summary").waitFor();
+  return states;
+}
+
+/** A round of memes: each asked, answered, saved, and the list at its end. The first is answered with a double tap. */
+async function memesWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(450);
+    states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(state);
+  };
+  const next = page.locator("article.card .page-action .btn-primary");
+  for (let meme = 1; meme <= 5; meme++) {
+    const question = page.locator("article.card h2");
+    await question.waitFor();
+    const asked = await question.textContent();
+    await page.waitForTimeout(400);
+    if (meme > 1) await check(`meme${meme}`);
+    await page.locator("article.card .choice").nth(meme % 3).dblclick();
+    await next.waitFor();
+    if ((await question.textContent()) !== asked) throw new Error("a double tap on an answer skipped the meme");
+    if (meme < 3) await check(`answered${meme}`);
+    const save = page.locator("article.card .bg-surface-muted button", { hasText: /\S/ }).last();
+    if (meme === 2) await save.click();
+    await page.waitForTimeout(400);
+    await next.click();
+  }
+  await page.locator("section .card ul li").first().waitFor();
+  await check("end");
   return states;
 }
 
@@ -1537,6 +1567,7 @@ async function audit() {
           path: pathWalk,
           rules: rulesWalk,
           rulesLesson: lessonWalk,
+          memes: memesWalk,
           steps: stepsWalk,
           settings: levelsWalk,
           welcome: welcomeWalk,

@@ -1,16 +1,17 @@
 import { createRequire } from "node:module";
 import { type SaveReadyEntryDeps, saveReadyEntry } from "../vocabulary/save-ready-entry.js";
+import type { Meme } from "./memes.js";
 import { fullPhrase, type RunPhrase } from "./run-phrases.js";
 import { fullPair, type WordPair } from "./slope-pairs.js";
 
 const require = createRequire(import.meta.url);
 
-/** The games that ship phrases of their own instead of dealing the learner's words. */
-export type PhraseGame = "run" | "slope";
+/** The games, and the memes, that ship phrases of their own instead of dealing the learner's words. */
+export type PhraseGame = "run" | "slope" | "memes";
 
 interface GamePhrase {
   text: string;
-  inputType: "phrase" | "sentence";
+  inputType: "word" | "phrase" | "sentence";
   meanings: Readonly<Record<string, string>>;
 }
 
@@ -30,7 +31,20 @@ const PHRASES: Readonly<Record<PhraseGame, ReadonlyMap<string, GamePhrase>>> = {
       { text: fullPair(pair), inputType: "phrase", meanings: pair.meanings },
     ]),
   ),
+  memes: new Map(
+    (require("./datasets/memes.json") as Meme[]).map(({ id, phrase, inputType, texts }) => [
+      id,
+      {
+        text: phrase,
+        inputType,
+        meanings: Object.fromEntries(Object.entries(texts).map(([lang, { meaning }]) => [lang, meaning])),
+      },
+    ]),
+  ),
 };
+
+/** What to say aloud: only a phrase of the set, never a text the client made up. */
+export const gamePhraseText = (game: PhraseGame, id: string): string | null => PHRASES[game].get(id)?.text ?? null;
 
 export interface GamePhrasesInput {
   userId: number;

@@ -24,8 +24,8 @@ import { type PaidFeatureEmits, type PaidFeatureProps, usePaidFeature } from "..
 // trimmed so the line does not grow.
 // `pickItemId` speaks a word picker item that is not in the dictionary yet; `saveToken` a translation not saved yet;
 // `starterId` a ready-made word of the word game; `dayWordId` the word of the day;
-// `expressionToken` an expression from the feed.
-const props = defineProps<PaidFeatureProps & { entryId?: number; pickItemId?: number; saveToken?: string; starterId?: string; dayWordId?: number; expressionToken?: string; lang: string; text: string; small?: boolean }>();
+// `expressionToken` an expression from the feed; `memeId` the phrase of a meme.
+const props = defineProps<PaidFeatureProps & { entryId?: number; pickItemId?: number; saveToken?: string; starterId?: string; dayWordId?: number; expressionToken?: string; memeId?: string; lang: string; text: string; small?: boolean }>();
 const ICON = "size-4";
 /** A message key for the card to show; the button itself has no room for text. */
 const emit = defineEmits<PaidFeatureEmits & { notice: [key: string] }>();
@@ -42,25 +42,28 @@ async function audioUrl(): Promise<string> {
   const starter = props.starterId;
   const dayWord = props.dayWordId;
   const expression = props.expressionToken;
-  const key = expression !== undefined ? `expression:${expression}` : dayWord !== undefined ? `day:${dayWord}:${props.lang}` : starter !== undefined ? `starter:${starter}:${props.lang}` : pick !== undefined ? `pick:${pick}` : token !== undefined ? `token:${token}:${props.lang}` : `${props.entryId}:${props.lang}`;
+  const meme = props.memeId;
+  const key = meme !== undefined ? `meme:${meme}` : expression !== undefined ? `expression:${expression}` : dayWord !== undefined ? `day:${dayWord}:${props.lang}` : starter !== undefined ? `starter:${starter}:${props.lang}` : pick !== undefined ? `pick:${pick}` : token !== undefined ? `token:${token}:${props.lang}` : `${props.entryId}:${props.lang}`;
   const known = urls.get(key);
   if (known) return known;
   const entry = props.entryId;
   const audio =
-    expression !== undefined
-      ? api.expressionAudio(expression)
-      : dayWord !== undefined
-        ? api.wordOfDayAudio(dayWord, props.lang)
-        : starter !== undefined
-          ? api.starterAudio(starter, props.lang)
-          : pick !== undefined
-            ? api.pickAudio(pick)
-            : entry !== undefined
-              ? api.audio(entry, props.lang)
-              : token !== undefined
-                ? api.translateAudio(token, props.lang)
-                : null;
-  if (!audio) throw new Error("SpeakButton needs entryId, pickItemId, saveToken, starterId, dayWordId or expressionToken");
+    meme !== undefined
+      ? api.memeAudio(meme)
+      : expression !== undefined
+        ? api.expressionAudio(expression)
+        : dayWord !== undefined
+          ? api.wordOfDayAudio(dayWord, props.lang)
+          : starter !== undefined
+            ? api.starterAudio(starter, props.lang)
+            : pick !== undefined
+              ? api.pickAudio(pick)
+              : entry !== undefined
+                ? api.audio(entry, props.lang)
+                : token !== undefined
+                  ? api.translateAudio(token, props.lang)
+                  : null;
+  if (!audio) throw new Error("SpeakButton needs entryId, pickItemId, saveToken, starterId, dayWordId, expressionToken or memeId");
   const url = URL.createObjectURL(await audio);
   urls.set(key, url);
   return url;

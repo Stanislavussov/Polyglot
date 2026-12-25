@@ -5,7 +5,7 @@ import { request } from "./api";
 import type { AudioAccess, MentorTurn } from "./types";
 
 /** The games with phrases of their own. */
-export type PhraseGame = "run" | "slope";
+export type PhraseGame = "run" | "slope" | "memes";
 
 export interface GrammarIssue {
   fragment: string;

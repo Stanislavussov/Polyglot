@@ -13,7 +13,7 @@ export interface PlayedPhrase {
 
 /** Keeping the phrases of a game that brings its own: they are not in the dictionary until the learner saves them. */
 export function useGamePhrases(game: PhraseGame) {
-  const { failed, mark, save: saveOnce, saved } = useSaves();
+  const { failed, limit, mark, save: saveOnce, saved } = useSaves({ atOnce: true });
 
   /** Marks what the dictionary already has. Without an answer every phrase offers Save, which finds the old entry. */
   async function lookUp(ids: readonly string[]): Promise<void> {
@@ -31,5 +31,5 @@ export function useGamePhrases(game: PhraseGame) {
       practiceStep(game, "saved");
     });
 
-  return { failed, lookUp, save, saved };
+  return { failed, limit, lookUp, save, saved };
 }
