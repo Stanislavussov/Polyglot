@@ -186,8 +186,17 @@ function pageChecks() {
     const room = [...document.querySelectorAll("main > div")].at(-1);
     if (parseFloat(getComputedStyle(room).paddingBottom) < innerHeight - box.top) bars.push("covers the end of the page");
   }
+  // A long label in another language pushes a button out of its row, over the picture beside it.
+  const spilled = [...document.querySelectorAll(".btn-primary, .btn-secondary")]
+    .filter((button) => {
+      const box = button.getBoundingClientRect();
+      const row = button.parentElement.getBoundingClientRect();
+      return box.width > 0 && (box.left < row.left - 1 || box.right > row.right + 1);
+    })
+    .map((button) => button.textContent.trim());
   const result = {
     bars,
+    spilled: [...new Set(spilled)],
     overflowX: root.scrollWidth > root.clientWidth + 1 ? root.scrollWidth - root.clientWidth : 0,
     sizes: [...sizes].sort(),
     fonts: [...fonts],
@@ -1183,6 +1192,7 @@ function summarize(report, failures) {
   for (const entry of report) {
     const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
+      for (const label of check.spilled) problems.push(`${entry.tag}: the button "${label}" leaves its row`);
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       for (const problem of check.bars ?? []) problems.push(`${entry.tag}: the floating bar, ${problem}`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));

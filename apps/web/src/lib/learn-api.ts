@@ -96,7 +96,7 @@ export interface VideoSuggestion {
   flag: string | null;
 }
 
-export type VideoCreatorGroupId = "talk" | "knowledge" | "leisure" | "languages" | "streamers";
+export type VideoCreatorGroupId = "life" | "talk" | "knowledge" | "leisure" | "languages" | "streamers";
 
 export interface VideoCreator {
   id: string;

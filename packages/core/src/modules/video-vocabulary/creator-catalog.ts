@@ -1,4 +1,4 @@
-export const VIDEO_CREATOR_GROUPS = ["talk", "knowledge", "leisure", "languages", "streamers"] as const;
+export const VIDEO_CREATOR_GROUPS = ["life", "talk", "knowledge", "leisure", "languages", "streamers"] as const;
 export type VideoCreatorGroupId = (typeof VIDEO_CREATOR_GROUPS)[number];
 
 export interface VideoCreator {
@@ -23,11 +23,13 @@ function channels(byName: Record<string, string>): VideoCreator[] {
 }
 
 /**
- * Hand-picked channels per learning language: science, talk shows, film, sport, travel, language lessons, bloggers.
+ * Hand-picked channels per learning language: people who film their own life, work or kitchen,
+ * talk shows, science, film, sport, travel, language lessons, streamers.
  *
  * To add one: it speaks the language natively, posts at least every few months, its videos have captions in
  * that language, and it is about the world, not about politics, religion, scandals or gambling (owner, 2026-12-25).
- * Take the channel id from the channel's page. Every entry was checked against YouTube on 2026-12-25.
+ * Take the channel id from the channel's page. Every entry was read from YouTube on 2026-12-25; the captions of the
+ * `life` channels were not seen then (YouTube refused them to the machine that checked).
  *
  * `news` is never offered to a learner: those channels only feed the day's videos, where a model leaves out politics.
  *
@@ -36,6 +38,23 @@ function channels(byName: Record<string, string>): VideoCreator[] {
  */
 export const CREATOR_CATALOG: Readonly<Record<string, LanguageChannels>> = {
   en: {
+    life: channels({
+      "Casey Neistat": "UCtinbF-Q-fVthA0qrFQTgXQ",
+      "Beryl Shereshewsky": "UCbPHHOiOY_tA9BSytK0jDYw",
+      "Laura Kampf": "UCRix1GJvSBNDpEFY561eSzw",
+      "Paolo fromTOKYO": "UCixD9UbKvDxzGNiPC_fgHyA",
+      "Yes Theory": "UCvK4bOhULCpmLabd2pDMtnA",
+      "Binging with Babish": "UCJHA_jMfCvEnv-3kRjTCQXw",
+      "Martijn Doolaard": "UClkUhTjFbQbtGfS14h9Vw5g",
+      "Nathaniel Drew": "UCrdWRLq10OHuy7HmSckV3Vg",
+      "Michelle Khare": "UCGGZ_POGmIWG1pQXTDzQv-g",
+      "Sorted Food": "UCfyehHM_eo4g5JUyWmms2LA",
+      "Simone Giertz": "UC3KEoMzNz8eYnwBC34RaKCQ",
+      "Kiun B": "UCewnpz5mc4Sjx4esAs54O0w",
+      "Safiya Nygaard": "UCbAwSkqJ1W_Eg7wr3cp5BUA",
+      "Tasting History": "UCsaGKqPZnGp_7N80hcHySGQ",
+      "Colin Furze": "UCp68_FLety0O-n9QU6phsgw",
+    }),
     talk: channels({
       "The Tonight Show Starring Jimmy Fallon": "UC8-Th83bH_thdKZDJCrn88g",
       "The Graham Norton Show": "UC4PziMH5MvvsmqM0VCZTy-g",
@@ -86,6 +105,19 @@ export const CREATOR_CATALOG: Readonly<Record<string, LanguageChannels>> = {
     }),
   },
   ru: {
+    life: channels({
+      Покашеварим: "UCYzkb8WCMF0av77kjC6DCXw",
+      "Гараж 54": "UCBByzLy3MGJT8UMVLYLScNg",
+      "Марьяна Ро": "UCcGVrf54UcSyIFKlJic8T8A",
+      "Один день из жизни": "UCyfJpl0F009k88JpaenAInA",
+      "Зона Лазерсонов": "UCbb-qqGdlVS7laUbUOTOXhg",
+      "Сашка япончик": "UCJU9l7ATT74znyLjdWS4fLw",
+      "Petya English": "UCQmRC_d2-ilErjEHUrzQF9A",
+      "Дом в деревне": "UCNdW2UCjmbE97i-ys4hjOaA",
+      "Рецепты в гостях у Вани": "UCpXsZ0ntv2szSaG3LzWI6OA",
+      "Анка — дальнобойщица": "UCmLSYJkWLEbcrF4By3StTvQ",
+      "Love Korea": "UCpwFVuATxG2m4A4vSqWCvDA",
+    }),
     talk: channels({
       ОСНОВА: "UC1a2rnuwCw6rEbAxclIHkng",
       "Радио Долин": "UCe5_WsZ_7RM14t3MImLWNZg",
@@ -119,6 +151,19 @@ export const CREATOR_CATALOG: Readonly<Record<string, LanguageChannels>> = {
     }),
   },
   cs: {
+    life: channels({
+      "Adam Tran": "UC32rv44FOJJjM_RXbwV5gLw",
+      "Zdeněk Pohlreich": "UCK4r7zWzlsEzF9hg9zEBOnA",
+      "Rendlova dílna": "UCGRSlAibXMNdC9EwMTSa15g",
+      "Týnuš Třešničková": "UCE-OctX0OHIGhuOBFf4_g4Q",
+      "Katka My Irish Life": "UCOOWLyu9assN-R6hFLE8JqA",
+      "Dnes vaří děda": "UC5tuReh8vvKqywA6g9Oe9Mg",
+      "Svépomocí.cz": "UCbxCaT7QrSewZNo1w1vzOeA",
+      "A Cup of Style": "UCFF4_XYNiGfcclJzrTByZOw",
+      Attack: "UCMxStfOxJOaE-RRkjFwUQtg",
+      "Můžeš taky": "UChUPV00kk8fi8aKXuXweXng",
+      "Xoxo Elis": "UCZ1b6mUP9LIq1OnBx6-lJhw",
+    }),
     talk: channels({
       "Show Jana Krause": "UC_6OViYQgyhsXaPoT99VDaA",
       "7 pádů Honzy Dědka": "UCoBVPh4f6Pd2eeSbUhqfn1Q",
@@ -150,6 +195,21 @@ export const CREATOR_CATALOG: Readonly<Record<string, LanguageChannels>> = {
     }),
   },
   de: {
+    life: channels({
+      "Lohnt sich das?": "UCVF_W6X2BFOh6TPv1Efm9YQ",
+      "Sallys Welt": "UCPNqPbXJHMvrH3NwRKKR5IQ",
+      "Let's Bastel": "UCtB2wHYHta5J8pxRGiUkzsw",
+      "Marti Fischer": "UC78yJH3WrmLE6AyL0OgPV7g",
+      "PULS Reportage": "UCBzai1GXVKDdVCrwlKZg_6Q",
+      CALLEkocht: "UCEqT0KhLPoPt6tn-0mRHHsw",
+      "Jonas Winkler": "UCy2Vejpl6vpeJi_hsUt9p0Q",
+      "Der Kiosk": "UCMx67Q1xiYdoN5WeYPveANw",
+      "Das schaffst du nie!": "UC6Nh0xrtXJfNGucGtVrqjHw",
+      Sturmwaffel: "UCtmpz7ZiNbRQPdvz607X_gA",
+      "SWR Handwerkskunst": "UC4-a6QWRyBlzTFGdS-T_wfw",
+      "Hof Vogelsang": "UC3fWvMwlxUNkjtfWZp8godA",
+      "Das Leben des Brian": "UCWrhCS5PAbxXTHKcYt7wifw",
+    }),
     talk: channels({
       "Hotel Matze": "UCjRo7YkneL44wPDUW-aQoww",
       "deep und deutlich": "UCT87TG9Rt5ThxMfAkjAJznw",
@@ -186,6 +246,19 @@ export const CREATOR_CATALOG: Readonly<Record<string, LanguageChannels>> = {
     }),
   },
   fr: {
+    life: channels({
+      Natoo: "UCtihF1ZtlYVzoaj_bKLQZ-Q",
+      "Hervé Cuisine": "UCgCEqjKOabA2_IvZ-agkQCQ",
+      "Les Frères Poulain": "UCjED9uS41ioeFuPfbR-OBlw",
+      "Sulivan Gwed": "UC-FWBPu6Aa4Vi24Ej6Awj6Q",
+      "McFly et Carlito": "UCDPK_MTu3uTUFJXRVcTJcEw",
+      "Whoogy's": "UCcVyMRkpb9IF1BLT3f4gRcw",
+      "Étienne, agri youtubeur": "UCcmBUG56igRMAK1mVPbOuaw",
+      "Juste Zoé": "UCLPSWyuMGlNMM1RK_2EFuIA",
+      "Pierre Croce": "UCC_r3spMB5i5QKgtdNVO0OQ",
+      "Morgan VS": "UCXwummUhfF-o4o9YXiJUT8A",
+      SEB: "UCK3inMNRNAVUleEbpDU1k2g",
+    }),
     talk: channels({
       Konbini: "UCHQda5vLxrH0Ff0I0kMq4zw",
       Popcorn: "UCnyR4T5qpgOrWGcQU6Jinkw",
@@ -228,6 +301,18 @@ export const CREATOR_CATALOG: Readonly<Record<string, LanguageChannels>> = {
     }),
   },
   es: {
+    life: channels({
+      "Nil Ojeda": "UChbaKJjkXutsq1N6OV9gJjQ",
+      "Paulina Cocina": "UCpNbMDNc_GXApuxL4aHjSsA",
+      "Paoson Woodworking": "UC4PI8VEr1ZaKn4TBcXoy3qg",
+      "Alex Tienda": "UC2RFakE0-eLOWgIVGGGn6tg",
+      Peldanyos: "UCHrXxI_9u9VzUynLqZEU1Sg",
+      "De mi Rancho a Tu Cocina": "UCJjyyWFwUIOfKhb35WgCqVg",
+      "Oscar Alejandro": "UCXCexi3Dc5eDLsNlxacuc6g",
+      "Cocina con Coqui": "UCjgl7IsyBNE6bl7d5RnnFXg",
+      "La Capital": "UCEwl20VxZ3AwOgiKMZtI1GQ",
+      "Cenando con Pablo": "UCuT9PETspCN7ObKV5tv088g",
+    }),
     talk: channels({
       "El Hormiguero": "UCLNZvDlwQJMaQg477NAxvjQ",
       "La Revuelta": "UCO5BR4Ex3EM8PSLU7OSqtOw",
@@ -268,6 +353,20 @@ export const CREATOR_CATALOG: Readonly<Record<string, LanguageChannels>> = {
     }),
   },
   it: {
+    life: channels({
+      "Marcello Ascani": "UCS5PaGnSnFUnrjSc80XRnqw",
+      "Fatto in Casa da Benedetta": "UCIIe8pQHrmWSzs1i5o3r10w",
+      "Stefano il falegname": "UCoFKp_9wRw6F_hP5cDnq2Pg",
+      "Tommaso in Giappone": "UCNJsa60W08xTI4lFpPn3SWw",
+      Jakidale: "UCz-KJn98sMCPW5kjG0ZnE-Q",
+      "Cucina con Ruben": "UCO_vz_PII2tUJmXlxQN0Eow",
+      "Federico Baffo": "UCNSH7XysNcmpJSsRCNkBWWQ",
+      "Space Valley": "UC6WJ32r35demIRvxV-xDU2g",
+      "Cooker Girl": "UCvV5bLT0uhk36Oi3iGq3hrg",
+      Mattley: "UCXo-9uvfq0VLZTUaYGsdyLQ",
+      "Casa Pappagallo": "UCcgF05LFpEsY5jB3gXfS7tw",
+      ZeccaMaker: "UC9lR3z7NI_ymgy5BVifbVhg",
+    }),
     talk: channels({
       "BSMT Gianluca Gazzoli": "UC0Ku9Mx_Q6MYrnrLpv5R-KA",
       "Tintoria Podcast": "UCvbLX67F72gQBrqE4IX5yGA",
@@ -306,6 +405,18 @@ export const CREATOR_CATALOG: Readonly<Record<string, LanguageChannels>> = {
     }),
   },
   pt: {
+    life: channels({
+      "Cadê a chave?": "UCtrjFP7i92_30uv6IehwE5Q",
+      "Ana Maria Brogui": "UCh8qpZhEwzejZ55cajXimqQ",
+      "Oficina de Casa": "UCFlRkaPucevpvPISeUmlmVw",
+      "Danielle Noce": "UCpCJ1AS4afAWOJ5pNMFh4Dw",
+      "Paulo Landim": "UCK5a66xCOjl0i1pG7OiLj_w",
+      Panelinha: "UCfSPnAlDUTiIOAvNOI-a4yQ",
+      "Paula Stephânia": "UC87V8rZPwCmQUP2ug5ND-TA",
+      "Taciele Alcolea": "UCy9xDEfMD8jrXU3NatFLLtw",
+      "Ser Sustentável": "UCOlpazGyJcT1zr1nXOTmEVA",
+      "Marceneiro Sardinha": "UCLw6DePU7RNOSodrNWlomlQ",
+    }),
     talk: channels({
       Podpah: "UCj9R9rOhl81fhnKxBpwJ-yw",
       PodDelas: "UCuUUWPHIioyfmctnDpwsFzw",
@@ -344,6 +455,18 @@ export const CREATOR_CATALOG: Readonly<Record<string, LanguageChannels>> = {
     }),
   },
   uk: {
+    life: channels({
+      Неїжко: "UCXrURGcafy5QCwNTX2rjN0g",
+      "Узол і Манько": "UCwv4Vw-oa1cTPd4sfvDuSJw",
+      "Як у нас в селі": "UCIcstVFsMa7ZT0L00FKejXA",
+      "Мандри водія": "UCGN5m3Y5xwZRgPgy5sJQOqg",
+      "Maki Asher": "UCk88AqOHYjr4tfLalPugvQA",
+      "Вікторія UA": "UC9CGnKedzq0833U8ICRYXlA",
+      "Моя дача, сад, город": "UCSnPsore662pNMDOq1-F3iw",
+      "Двоє в океані": "UCnT0MtA2314Ysd3Pc6X5Wgw",
+      ЧУШ: "UC7a3Uub07IL_FzGM6iu4mnw",
+      "Vasiliy Sarana": "UCQIv5wJIi-5kDnc3ChoGYag",
+    }),
     talk: channels({
       RAMINA: "UCLDEqLXMGf7tATPhB_eF1dA",
       "Маша Єфросиніна": "UCU6V_LEFT5orWJ8FoRqdjbg",
@@ -376,6 +499,17 @@ export const CREATOR_CATALOG: Readonly<Record<string, LanguageChannels>> = {
     }),
   },
   pl: {
+    life: channels({
+      BezPlanu: "UCNu7GSRF7Y10OIWHQHpAx1g",
+      "Tomasz Strzelczyk (Oddaszfartucha)": "UCHnTiRefXHNhLfr-vEF7ZLQ",
+      "Rolnik Kieszonkowy": "UCTFmO_drOLJkbNohT6V-Ugg",
+      "Red Lipstick Monster": "UCl0PF-MS9QRT1y8px7-NsuA",
+      "Kołem Się Toczy": "UCG2kQBVlgG7kOigXZTcKrQw",
+      "Maciej je": "UCmJICzQIRqRIDQjWAbN7nYA",
+      "Adrian Trucker Paker": "UCVJ4ghUrTwkxes-wywFgTLQ",
+      "Przez świat na fazie": "UC8uYStXS2ElBFLZVfuYzIxg",
+      "Miki Dabes": "UC5TxcH4c3t6nmbreNMvr7iQ",
+    }),
     talk: channels({
       "7 metrów pod ziemią": "UCwz-vpQaawff1CxXKpU-FAw",
       Żurnalista: "UC9zRB_xpaSpJxofUrltx1xQ",

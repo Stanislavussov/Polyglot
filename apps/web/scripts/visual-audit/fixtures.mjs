@@ -412,7 +412,7 @@ export function fixtures(long, ui = "en") {
       suggestions: [{ lang: "de", index: 0, title: long ? W.sentence : "Easy German", channel: long ? "Easy Languages Channel Official" : "Easy German", videoId: "dQw4w9WgXcQ", flag: "🇩🇪" }],
       creators: [{
         lang: "de",
-        groups: ["talk", "knowledge", "leisure", "languages", "streamers"].map((group) => ({ group, creators: [1, 2, 3, 4, 5, 6].map((i) => ({ id: `${group}${i}`, name: long ? (i % 2 ? "Very Long Creator Name Channel" : "Gemeinschaftsproduktionsgesellschaft") : "Easy German", avatarUrl: i % 2 ? "https://yt3.ggpht.com/audit" : null, about: i === 3 ? null : long ? W.sentence : "Street interviews" })) })),
+        groups: ["life", "talk", "knowledge", "leisure", "languages", "streamers"].map((group) => ({ group, creators: [1, 2, 3, 4, 5, 6].map((i) => ({ id: `${group}${i}`, name: long ? (i % 2 ? "Very Long Creator Name Channel" : "Gemeinschaftsproduktionsgesellschaft") : "Easy German", avatarUrl: i % 2 ? "https://yt3.ggpht.com/audit" : null, about: i === 3 ? null : long ? W.sentence : "Street interviews" })) })),
         fresh: [1, 2, 3, 4].map((i) => ({ videoId: `dQw4w9WgXa${i}`, title: video.title, channel: video.channel, durationSeconds: 723, views: 1234567, channelAvatarUrl: "https://yt3.ggpht.com/audit", url: W.url })),
       }],
     },

@@ -168,7 +168,7 @@
 
 <script setup lang="ts">
 import BackLink from "./BackLink.vue";
-import { ChevronLeft, ChevronRight, Clapperboard, FlaskConical, Gamepad2, Languages, Loader2, Mic } from "lucide-vue-next";
+import { ChevronLeft, ChevronRight, Clapperboard, CookingPot, FlaskConical, Gamepad2, Languages, Loader2, Mic } from "lucide-vue-next";
 import { type Component, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
@@ -268,6 +268,7 @@ async function showMore(what: VideoCreatorGroupId | "fresh", shown: number, even
 }
 
 const GROUP_ICONS: Record<VideoCreatorGroupId, Component> = {
+  life: CookingPot,
   talk: Mic,
   knowledge: FlaskConical,
   leisure: Clapperboard,

@@ -339,7 +339,8 @@ Behavioral invariants, not API surface — read source for signatures.
 
 - `creator-catalog.ts` is the vetted list, pinned by YouTube channel id: a name search returns
   namesakes and re-uploads. A channel gets in when it is secular, not political, not vulgar, still
-  uploads, speaks the language it stands under and has captions. `news` channels are never offered;
+  uploads, speaks the language it stands under and has captions. The list is not all
+  academic: `life` holds bloggers, craftsmen, cooks and people filming their ordinary work. `news` channels are never offered;
   they only feed the day's videos. A new channel is a line here and nothing else.
 - `getVideoCreatorGroups` moves the order on every day, so other channels lead each group.
 - `createFreshVideos` makes "Trending today" for a learning language on the first request of the

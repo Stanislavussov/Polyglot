@@ -1,5 +1,5 @@
 <template>
-  <!-- Phones show the logo alone; the name stays for screen readers and the tooltip. -->
+  <!-- Phones and upright tablets show the logo alone, the long name would not fit beside a preview; it stays for screen readers and the tooltip. -->
   <a
     :href="link.href"
     :target="link.newTab ? '_blank' : undefined"
@@ -9,7 +9,7 @@
     :title="t('web.learn.videos.openOnYouTube')"
   >
     <YouTubeLogo class="size-6 shrink-0" />
-    <span class="hidden sm:inline" aria-hidden="true">{{ t("web.learn.videos.openOnYouTube") }}</span>
+    <span class="hidden lg:inline" aria-hidden="true">{{ t("web.learn.videos.openOnYouTube") }}</span>
   </a>
 </template>
 

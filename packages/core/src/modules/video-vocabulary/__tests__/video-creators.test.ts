@@ -58,7 +58,7 @@ describe("video creators — catalogue", () => {
   it("offers every topic in every language, with each creator and channel once", () => {
     for (const lang of getVideoCreatorLanguages()) {
       const groups = getVideoCreatorGroups(lang, DAY);
-      expect(groups.map(({ group }) => group).join(), lang).toBe("talk,knowledge,leisure,languages,streamers");
+      expect(groups.map(({ group }) => group).join(), lang).toBe("life,talk,knowledge,leisure,languages,streamers");
       const listed = [...allCreators(lang), ...(CREATOR_CATALOG[lang]?.news ?? [])];
       expect(new Set(listed.map(({ id }) => id)).size, lang).toBe(listed.length);
       expect(new Set(listed.map(({ channelId }) => channelId)).size, lang).toBe(listed.length);
@@ -72,7 +72,10 @@ describe("video creators — catalogue", () => {
   });
 
   it("puts other creators first the next day and loses nobody", () => {
-    const names = (day: Date) => getVideoCreatorGroups("en", day)[1]!.creators.map(({ name }) => name);
+    const names = (day: Date) =>
+      getVideoCreatorGroups("en", day)
+        .find(({ group }) => group === "knowledge")!
+        .creators.map(({ name }) => name);
     const lead = names(DAY).slice(0, CREATORS_SHOWN);
     expect(
       names(NEXT_DAY)
