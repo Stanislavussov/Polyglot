@@ -757,7 +757,7 @@
   "web.photo.locating": "Фотодан сөздерді іздеп жатырмын…",
   "web.photo.hint": "Сақтағыңыз келетін сөздерді осы жерден немесе фотодан түртіңіз.",
   "web.photo.save": "Сөздерді сақтау: {count}",
-  "web.photo.saving": "Сақталуда…",
+  "web.photo.notSaved": "Сақталмады: {words}",
   "web.photo.saved": "Сақталған сөздер: {count}",
   "web.photo.another": "Басқа фото",
   "web.photo.zoomIn": "Үлкейту",

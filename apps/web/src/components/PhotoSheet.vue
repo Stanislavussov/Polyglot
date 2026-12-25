@@ -69,9 +69,9 @@
 
     <template #footer>
       <div class="flex flex-wrap justify-end gap-2">
-        <button type="button" class="btn-secondary min-h-11" :disabled="preparing || busy || wordsPanel?.saving" @click="picker?.click()">{{ t("web.photo.another") }}</button>
-        <button v-if="mode === 'words' && wordsPanel?.canSave && wordsPanel.words.length > 0" type="button" class="btn-primary min-h-11" :disabled="wordsPanel.saving || wordsPanel.chosen.length === 0" @click="wordsPanel.save()">
-          {{ wordsPanel.saving ? t("web.photo.saving") : t("web.photo.save", { count: wordsPanel.chosen.length }) }}
+        <button type="button" class="btn-secondary min-h-11" :disabled="preparing || busy" @click="picker?.click()">{{ t("web.photo.another") }}</button>
+        <button v-if="mode === 'words' && wordsPanel?.canSave && wordsPanel.words.length > 0" type="button" class="btn-primary min-h-11" :disabled="wordsPanel.chosen.length === 0" @click="wordsPanel.save()">
+          {{ t("web.photo.save", { count: wordsPanel.chosen.length }) }}
         </button>
       </div>
     </template>

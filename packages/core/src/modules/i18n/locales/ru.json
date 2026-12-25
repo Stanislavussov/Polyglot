@@ -757,7 +757,7 @@
   "web.photo.locating": "Ищу слова на фото…",
   "web.photo.hint": "Нажмите на слова, которые хотите сохранить, здесь или на фото.",
   "web.photo.save": "Сохранить слова: {count}",
-  "web.photo.saving": "Сохраняю…",
+  "web.photo.notSaved": "Не сохранились: {words}",
   "web.photo.saved": "Сохранено слов: {count}",
   "web.photo.another": "Другое фото",
   "web.photo.zoomIn": "Увеличить",

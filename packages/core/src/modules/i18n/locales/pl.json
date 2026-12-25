@@ -757,7 +757,7 @@
   "web.photo.locating": "Szukam słów na zdjęciu…",
   "web.photo.hint": "Dotknij słów, które chcesz zachować, tutaj lub na zdjęciu.",
   "web.photo.save": "Zapisz słowa: {count}",
-  "web.photo.saving": "Zapisuję…",
+  "web.photo.notSaved": "Nie zapisano: {words}",
   "web.photo.saved": "Zapisane słowa: {count}",
   "web.photo.another": "Inne zdjęcie",
   "web.photo.zoomIn": "Powiększ",

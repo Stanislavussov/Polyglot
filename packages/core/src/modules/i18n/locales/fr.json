@@ -757,7 +757,7 @@
   "web.photo.locating": "Recherche des mots sur la photo…",
   "web.photo.hint": "Touchez les mots à garder, ici ou sur la photo.",
   "web.photo.save": "Enregistrer les mots : {count}",
-  "web.photo.saving": "Enregistrement…",
+  "web.photo.notSaved": "Non enregistrés : {words}",
   "web.photo.saved": "Mots enregistrés : {count}",
   "web.photo.another": "Autre photo",
   "web.photo.zoomIn": "Agrandir",

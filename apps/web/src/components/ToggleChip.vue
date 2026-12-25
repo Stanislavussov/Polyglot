@@ -1,6 +1,6 @@
 <template>
   <button type="button" class="filter-chip" :aria-pressed="pressed">
-    <Check v-if="pressed" class="size-4" aria-hidden="true" /><slot />
+    <Check v-if="pressed" class="size-4 shrink-0" aria-hidden="true" /><slot />
   </button>
 </template>
 

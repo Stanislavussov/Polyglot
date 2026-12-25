@@ -757,7 +757,7 @@
   "web.photo.locating": "Hledám slova na fotce…",
   "web.photo.hint": "Klepněte na slova, která si chcete uložit, tady nebo na fotce.",
   "web.photo.save": "Uložit slova: {count}",
-  "web.photo.saving": "Ukládám…",
+  "web.photo.notSaved": "Neuložilo se: {words}",
   "web.photo.saved": "Uložená slova: {count}",
   "web.photo.another": "Jiná fotka",
   "web.photo.zoomIn": "Přiblížit",

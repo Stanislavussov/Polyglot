@@ -93,7 +93,7 @@ A request about the UI ("menu", "page", "sidebar", "site") targets `apps/web` �
 web app. Touch `apps/admin` only when the request names the admin panel; its design is not a
 priority.
 
-Every new or changed screen in `apps/web` meets five checks before it is done
+Every new or changed screen in `apps/web` meets six checks before it is done
 (`@docs/agents/web-design.md` → Every screen and platform, Scenarios to try on every UI change,
 Accessibility, Long and short text, Reuse before you build):
 
@@ -106,6 +106,8 @@ Accessibility, Long and short text, Reuse before you build):
   by colour alone, AA contrast, focus moved to new content that replaces the old.
 - **Any text length on a phone:** checked at 390px with the shortest and the longest locale and a
   long user value — nothing overflows, overlaps or is cut off without a way to read it.
+- **Never waiting for a plain save:** what only has to be stored is shown as done at once (optimistic), and taken back
+  with a message if it fails (`@docs/agents/web-design.md` → Do not make the learner wait for a save).
 - **Reused, not re-built:** an existing shared component or class is used or extended; a new
   pattern used twice becomes a shared component.
 

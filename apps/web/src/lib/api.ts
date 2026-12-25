@@ -94,12 +94,18 @@ export class ApiError extends Error {
 
 const LOGIN_PATH = "/login/";
 
-export async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+export async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  options: Pick<RequestInit, "keepalive"> = {},
+): Promise<T> {
   const response = await fetch(`/api${path}`, {
     method,
     credentials: "same-origin",
     headers: body === undefined ? undefined : { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
+    ...options,
   });
 
   // Whatever it refused, the cause is this old page: neither a sign-in nor another try would help.
@@ -363,7 +369,8 @@ export const api = {
   photoLookup: (text: string, sourceLang: string) =>
     request<{ text: string; sourceLang: string; translation: string }>("POST", "/photo/lookup", { text, sourceLang }),
   photoSave: (text: string, sourceLang: string) =>
-    request<{ entryId: number }>("POST", "/photo/save", { text, sourceLang }),
+    // Kept alive: the learner was told "saved" and may leave the page the next moment.
+    request<{ entryId: number }>("POST", "/photo/save", { text, sourceLang }, { keepalive: true }),
   etymology: (card: { original: string; sourceLang: string; inputType: "word" | "phrase" }) =>
     request<{ etymology: string }>("POST", "/translate/etymology", card),
   /** One folded part of a shown card, asked with the signed card itself. */

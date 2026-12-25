@@ -21,7 +21,7 @@
       <p class="text-base text-ink-muted" role="status">{{ t(locating ? "web.photo.locating" : "web.photo.hint") }}</p>
       <ul class="flex flex-wrap gap-2">
         <li v-for="word in words" :key="word.id" class="min-w-0">
-          <ToggleChip class="min-h-11 max-w-full text-left" :pressed="word.selected || word.saved" :disabled="word.saved || saving || !canSave" @click="toggle(word)">
+          <ToggleChip class="min-h-11 max-w-full text-left" :pressed="word.selected || word.saved" :disabled="word.saved || !canSave" @click="toggle(word)">
             <span class="min-w-0 break-words">{{ word.text }} <span class="font-normal">{{ word.translation }}</span></span>
           </ToggleChip>
         </li>
@@ -34,6 +34,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { ApiError, api } from "../lib/api";
+import { saveInBackground } from "../lib/background-saves";
 import { t } from "../lib/i18n";
 import { type Box, findPrinted, type PrintedWord, placeLabels, plainWord, wordAt } from "../lib/photo-match";
 import { readPhoto } from "../lib/photo-ocr";
@@ -60,13 +61,11 @@ interface ShownWord {
 
 /** How far from a printed word a fingertip may land, in pixels. */
 const TAP_REACH = 16;
-const PARALLEL_SAVES = 3;
 
 const photoStage = useTemplateRef<InstanceType<typeof PhotoStage>>("photoStage");
 const stage = computed(() => photoStage.value?.stage ?? null);
 const reading = ref(true);
 const locating = ref(false);
-const saving = ref(false);
 const canSave = ref(true);
 const pageLang = ref("");
 const words = ref<ShownWord[]>([]);
@@ -136,7 +135,7 @@ function shown(text: string, translation: string, sourceLang: string, box: Box |
 }
 
 function toggle(word: ShownWord): void {
-  if (!word.saved && !saving.value && canSave.value) word.selected = !word.selected;
+  if (!word.saved && canSave.value) word.selected = !word.selected;
 }
 
 const lookingUp = new Set<string>();
@@ -166,27 +165,15 @@ async function onTap(event: MouseEvent): Promise<void> {
   }
 }
 
-async function save(): Promise<void> {
+function save(): void {
   clearNotices();
-  saving.value = true;
-  const queue = [...chosen.value];
-  let count = 0;
-  const worker = async () => {
-    // A reached limit stops the rest: every one of them would be refused the same way.
-    for (let word = queue.shift(); word && !limit.value; word = queue.shift()) {
-      try {
-        await api.photoSave(word.text, word.sourceLang);
-        word.saved = true;
-        word.selected = false;
-        count++;
-      } catch (err) {
-        showError(err);
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: PARALLEL_SAVES }, worker));
-  saving.value = false;
-  if (count > 0) toast(t("web.photo.saved", { count }));
+  const batch = chosen.value;
+  for (const word of batch) Object.assign(word, { saved: true, selected: false });
+  toast(t("web.photo.saved", { count: batch.length }));
+  saveInBackground(batch, (word, err) => {
+    Object.assign(word, { saved: false, selected: true });
+    showError(err);
+  });
 }
 
 // ── The marks on the photo ──
@@ -231,5 +218,5 @@ onBeforeUnmount(() => {
   resize?.disconnect();
 });
 
-defineExpose({ reading, saving, canSave, pageLang, words, chosen, save });
+defineExpose({ reading, canSave, pageLang, words, chosen, save });
 </script>
