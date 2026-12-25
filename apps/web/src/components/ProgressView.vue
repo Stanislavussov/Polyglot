@@ -16,18 +16,6 @@
       <p class="mt-3 text-base text-ink-muted">{{ data.phrase }}</p>
 
       <p v-if="data.recovery" role="status" class="mt-4 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">{{ data.recovery }}</p>
-      <p
-        v-for="gift in data.ladder?.rewards ?? []"
-        :key="gift"
-        role="status"
-        class="mt-4 flex items-center gap-3 rounded-2xl bg-primary px-4 py-3 font-semibold text-primary-fg"
-      >
-        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <rect x="3" y="8" width="18" height="13" rx="2" /><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8Zm0 0c2-4 6-4 6-1.5S15 8 12 8Z" />
-        </svg>
-        {{ gift }}
-      </p>
-
       <!-- Nothing saved yet: one way forward instead of empty charts. -->
       <div v-if="m.words === 0" class="card mt-6 space-y-4">
         <p class="text-base text-ink-muted">{{ t("web.review.empty") }}</p>
@@ -128,49 +116,6 @@
             </article>
           </div>
 
-          <!-- Path to the gift: counted months as stations, the gift at the end. -->
-          <article v-if="ladder" class="card mt-4">
-            <div class="flex items-baseline justify-between gap-3">
-              <h2 class="text-sm font-semibold text-ink-muted">{{ t("web.progress.path") }}</h2>
-              <span class="text-sm text-ink-muted">{{ t("web.progress.pathMonths", { count: ladder.cycleMonths, total: ladder.monthsForReward }) }}</span>
-            </div>
-            <ol class="mt-4 flex items-center">
-              <template v-for="station in ladder.monthsForReward" :key="station">
-                <li
-                  :class="[
-                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold',
-                    station <= ladder.cycleMonths ? 'bg-primary text-primary-fg' : station === ladder.cycleMonths + 1 ? 'border border-primary text-primary' : 'bg-surface-muted text-ink-muted',
-                  ]"
-                >{{ station }}</li>
-                <span :class="['h-1 min-w-2 flex-1', station <= ladder.cycleMonths ? 'bg-primary' : 'bg-surface-muted']" aria-hidden="true" />
-              </template>
-              <!-- The gift is only promised where the ladder would grant it: Free and trial cycles earn none. -->
-              <li class="flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-sm font-semibold text-accent-fg">
-                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <rect x="3" y="8" width="18" height="13" rx="2" /><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1.5S9 8 12 8Zm0 0c2-4 6-4 6-1.5S15 8 12 8Z" />
-                </svg>
-                <template v-if="ladder.gift">{{ t("web.progress.pathGift", { days: ladder.gift.days, plan: PLAN_NAME[ladder.gift.plan] }) }}</template>
-              </li>
-            </ol>
-            <!-- Its own line: the explanation runs long in some languages and would push the path off the card. -->
-            <p v-if="!ladder.gift" class="mt-3 text-sm">
-              <a href="/plan/" class="text-primary underline">{{ t("web.progress.pathGiftLocked") }}</a>
-            </p>
-
-            <h3 class="mt-5 text-sm font-semibold">{{ ladder.month.counted ? t("web.progress.monthCounted") : t("web.progress.thisMonth") }}</h3>
-            <dl class="mt-2 space-y-3">
-              <div v-for="bar in monthBars" :key="bar.label">
-                <div class="flex justify-between text-sm">
-                  <dt class="text-ink-muted">{{ bar.label }}</dt>
-                  <dd class="font-semibold">{{ bar.value }} / {{ bar.target }}</dd>
-                </div>
-                <div class="mt-1 h-2 overflow-hidden rounded-full bg-surface-muted">
-                  <div :class="['h-full rounded-full transition-all', bar.ok ? 'bg-primary' : 'bg-warning-fg']" :style="{ width: `${bar.share * 100}%` }" />
-                </div>
-              </div>
-            </dl>
-          </article>
-
           <dl class="mt-4 grid grid-cols-2 gap-3 md:auto-cols-fr md:grid-flow-col md:grid-cols-none max-md:[&>*:last-child:nth-child(odd)]:col-span-2">
             <div v-for="stat in stats" :key="stat.label" class="card">
               <dd class="text-2xl font-bold tracking-tight">{{ stat.value }}</dd>
@@ -189,7 +134,7 @@
 import { computed, onMounted, ref } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
-import { type InsightKey, monthPace, progressInsights } from "../lib/progress-insights";
+import { type InsightKey, progressInsights } from "../lib/progress-insights";
 import type { MomentumBand, Progress, ProgressMetrics, WordStage } from "../lib/types";
 import CardFold from "./CardFold.vue";
 import RewardsCard from "./RewardsCard.vue";
@@ -203,14 +148,11 @@ const STAGE_TONE: Record<WordStage, string> = {
   known: "bg-accent",
   mature: "bg-primary",
 };
-const PLAN_NAME = { plus: "Plus", pro: "Pro" } as const;
 const RING = 2 * Math.PI * 15.5;
 const ACTION: Partial<Record<InsightKey, string>> = {
   reviewDue: "/review/",
   todayTodo: "/review/",
   weekTodo: "/review/",
-  monthBehind: "/review/",
-  newWords: "/translate/",
   firstWord: "/translate/",
 };
 const EMPTY: ProgressMetrics = {
@@ -228,33 +170,11 @@ const failed = ref(false);
 const m = computed(() => (data.value?.enabled ? data.value.metrics : EMPTY));
 const ladder = computed(() => m.value.ladder);
 const bandIndex = computed(() => BANDS.indexOf(m.value.band));
-const insights = computed(() => progressInsights(m.value, new Date()));
+const insights = computed(() => progressInsights(m.value));
 const todayShare = computed(() => {
   const day = ladder.value?.day;
   if (day) return Math.min(day.reviews / Math.max(day.target, 1), 1);
   return m.value.due === 0 ? 1 : 0;
-});
-
-const monthBars = computed(() => {
-  const month = ladder.value?.month;
-  if (!month) return [];
-  const share = (value: number, target: number) => Math.min(value / Math.max(target, 1), 1);
-  return [
-    {
-      label: t("web.progress.monthDays"),
-      value: month.activeDays,
-      target: month.minActiveDays,
-      share: share(month.activeDays, month.minActiveDays),
-      ok: month.counted || monthPace(month, new Date()).onPace,
-    },
-    {
-      label: t("web.progress.monthWords"),
-      value: month.saved,
-      target: month.minNewWords,
-      share: month.mature > 0 ? 1 : share(month.saved, month.minNewWords),
-      ok: month.counted || month.mature > 0 || month.saved >= month.minNewWords,
-    },
-  ];
 });
 
 const stats = computed(() => {

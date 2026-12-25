@@ -36,7 +36,7 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
    detail folds under a `CardFold` (Progress). No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
-   a gift or a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
+   a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
    to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
    Above it, while the site is in beta, `BetaBar` stands on every page but onboarding and cannot be closed (owner,
    2026-12-24): it opens the feedback form (`ReportSheet`) in place. The sign-in page only says "beta", with no link:
@@ -401,7 +401,8 @@ left when a text could not be placed.
   it, the handles at its ends stretch it to a phrase (`PhotoHandles`), a mouse sweeps over the words. `PhotoPick` stays at the
   bottom with what is taken, its translation and the neighbouring words to add: the way for small print and a keyboard. A second
   tap on the word held now lets it go; the second tap of a double tap never does. A phrase stays inside its paragraph and under six
-  words (`photo-selection.ts`). While something is held, the labels of the offered words are hidden.
+  words (`photo-selection.ts`). Paragraphs and columns are found from where the words stand (`photo-layout.ts`): Tesseract joins
+  columns side by side into one line. While something is held, the labels of the offered words are hidden.
 
 On Free the sheet opens on the words, and the translation tab wears the gem and opens the plans.
 

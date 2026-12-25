@@ -37,6 +37,7 @@ export const GROUPED_FEATURE_IDS = [
   "mistakes",
   "talk",
   "kids",
+  "path",
 ] as const;
 
 export type GroupedFeatureId = (typeof GROUPED_FEATURE_IDS)[number];
@@ -54,7 +55,7 @@ export const OFF_GROUP = "role:nobody";
 /** Where a feature starts until the admin panel moves it: everybody, but for what is still being tried out. */
 export function defaultGroup(id: GroupedFeatureId): string {
   if (id === "talk") return ADMIN_GROUP;
-  return id === "lesson" || id === "mistakes" ? TESTER_GROUP : "free";
+  return id === "lesson" || id === "mistakes" || id === "path" ? TESTER_GROUP : "free";
 }
 
 /** Everything the website asks about before it draws a button, a tile or a page. */

@@ -64,7 +64,7 @@ describe("PUT /motivation", () => {
       enabled: true,
       recoveryEnabled: true,
       progressGoalsEnabled: true,
-      progressMinActiveDays: 10,
+      progressDayTaskReviews: 10,
     };
 
     const res = await app.inject({ method: "PUT", url: "/motivation", payload });

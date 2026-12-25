@@ -22,6 +22,7 @@ export const PRODUCT_FEATURES = [
   "wordOfDay",
   "notifications",
   "progress",
+  "path",
   "cardTemplate",
   ...PRACTICE_MODES,
 ] as const;

@@ -60,6 +60,7 @@ import { HUE_ICON, HUE_SOFT } from "../lib/hues";
 import { t } from "../lib/i18n";
 import { me, planName } from "../lib/me-store";
 import { isInMenuItem, MENU_GROUP_DIVIDER, menuGroups } from "../lib/nav-menu";
+import { featureAccess } from "../lib/paid-features";
 import { isPlainClick } from "../lib/navigation";
 import type { PageName } from "../lib/types";
 import NewsBadge from "./NewsBadge.vue";
@@ -73,7 +74,7 @@ const MENU_LINE =
   "flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors md:min-h-12 md:[@media(max-height:850px)]:min-h-10";
 const MENU_LINE_IDLE = "text-sidebar-fg hover:bg-sidebar-hover";
 
-const groups = computed(() => menuGroups(me.value?.features.progress !== false));
+const groups = computed(() => menuGroups({ progress: me.value?.features.progress !== false, path: featureAccess("path") !== "off" }));
 const menuId = useId();
 
 const newsOf = (page: PageName): number => (page === "friends" ? friendNews.value : 0);

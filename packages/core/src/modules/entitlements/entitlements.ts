@@ -55,6 +55,8 @@ export const FEATURE_KEYS = {
   /** Live voice conversation with the tutor (Task 90). */
   talk: "talk",
   kids: "kids",
+  /** The way to a goal level: the level test, later the goal and the daily session (Task 100). */
+  path: "path",
   /** The browser extension without its paid limits, and nothing outside it: see `extensionAccess`. */
   extension: "extension",
 } as const;

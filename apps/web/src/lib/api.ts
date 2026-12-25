@@ -27,17 +27,18 @@ import type {
   HistoryWord,
   IssueReport,
   LearnerProfile,
+  LevelStep,
   LinkWord,
   LoaderPhrases,
   LookupSections,
   Me,
   MentorTurn,
   NotificationPatch,
+  PathLanguage,
   PhotoTranslation,
   PhotoWordsResult,
   PlanInfo,
   Progress,
-  ProgressGoal,
   PromoAnswer,
   PushSubscriptionBody,
   Rating,
@@ -439,7 +440,10 @@ export const api = {
     return { text: parsed.text ?? "" };
   },
   progress: () => request<Progress>("GET", "/progress"),
-  progressGoal: () => request<ProgressGoal>("GET", "/progress/goal"),
+  path: () => request<{ languages: PathLanguage[] }>("GET", "/path"),
+  /** `answers`: one character for each question so far, or "new" from someone who only begins. */
+  levelStep: (language: string, answers: string) =>
+    request<LevelStep>("POST", "/path/level", { lang: language, answers }),
   // `seen`: the words this session already showed, so the server neither repeats one nor runs forever.
   reviewNext: (seen: readonly number[], dictionary?: number) => {
     const params = new URLSearchParams();

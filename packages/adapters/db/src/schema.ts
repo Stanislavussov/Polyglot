@@ -12,7 +12,7 @@ import type {
   MistakeSource,
   MomentumEventKind,
   Monster,
-  PlanDays,
+  PlacementLevel,
   ProductEvent,
   ProductFeature,
   RewardId,
@@ -1659,6 +1659,29 @@ export const userLearningLanguages = pgTable(
 export type UserLearningLanguage = typeof userLearningLanguages.$inferSelect;
 
 // ─────────────────────────────────────────────
+// Placement results — the level a learner really has, one row per test taken (Task 100).
+// The newest row of a language is the current level; `proficiency_level` above is the goal.
+// ─────────────────────────────────────────────
+export const placementResults = pgTable(
+  "placement_results",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    lang: text("lang").notNull(),
+    /** Null: still on the way to A1. */
+    fromLevel: text("from_level").$type<PlacementLevel>(),
+    /** Null: above everything the test asks. */
+    toLevel: text("to_level").$type<PlacementLevel>(),
+    answers: text("answers").notNull(),
+    missed: text("missed").array().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("placement_results_user_lang_idx").on(t.userId, t.lang, t.createdAt)],
+);
+
+// ─────────────────────────────────────────────
 // Video vocabulary — YouTube video processing requests
 // ─────────────────────────────────────────────
 export const videoProcesses = pgTable(
@@ -2169,10 +2192,8 @@ export const momentumEvents = pgTable(
 );
 
 /**
- * Goal-ladder ledger: one closed month per user. Frozen at close because both of its
- * sources move after the fact — `momentum_events` is pruned at 90 days and
- * `subscriptions` rows are rewritten by `extend` — while a reward five months later
- * must be judged on what the month was. Never pruned.
+ * No longer read or written: the study-month gift it served was removed on 2026-12-25.
+ * Kept for one release because the old image still writes it during a deploy; drop it in the next one.
  */
 export const progressMonths = pgTable(
   "progress_months",
@@ -2189,7 +2210,7 @@ export const progressMonths = pgTable(
     matureGained: integer("mature_gained").notNull(),
     savedGained: integer("saved_gained").notNull(),
     counted: boolean("counted").notNull(),
-    planDays: jsonb("plan_days").$type<PlanDays>().notNull(),
+    planDays: jsonb("plan_days").$type<{ free: number; plus: number; pro: number; trial: number }>().notNull(),
     /** 'backfill' rows were rebuilt from history after the fact and are approximate. */
     source: text("source").$type<"live" | "backfill">().notNull(),
     closedAt: timestamp("closed_at", { withTimezone: true }).notNull(),

@@ -24,6 +24,7 @@ const SECTION: Partial<Record<PageName, Hue>> = {
   explain: "violet",
   kids: "violet",
   progress: "red",
+  path: "yellow",
 };
 
 export function sectionHue(page: PageName): Hue | null {

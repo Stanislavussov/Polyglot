@@ -50,6 +50,7 @@ export const PAGES = {
   ask: "/dictionary/ask/?id=1",
   review: "/review/",
   progress: "/progress/",
+  path: "/path/",
   settings: "/settings/",
   plan: "/plan/",
   // Where the browser extension sends someone: the plans open by themselves at the line it names.
@@ -616,6 +617,32 @@ async function lockWalk(page, shot) {
   return states;
 }
 
+/** The level test: a question, a double tap that must answer only one, back, and the test to its end. */
+async function pathWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(400);
+    states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(state);
+  };
+  const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
+  await page.locator("article.card .btn-primary").first().click();
+  await page.locator("article.card .choice").first().waitFor();
+  await check("question");
+  await page.locator("article.card .choice").first().dblclick();
+  await page.waitForTimeout(400);
+  if ((await done()) !== "6") throw new Error("a double tap answered two questions");
+  await page.locator("article.card .btn-icon").first().click();
+  if ((await done()) !== "0") throw new Error("back did not take the answer back");
+  for (let n = 0; n < 4; n++) {
+    await page.waitForTimeout(400);
+    await page.locator("article.card .choice").first().click();
+  }
+  await page.locator("[role=progressbar]").waitFor({ state: "detached" });
+  await check("done");
+  return states;
+}
+
 /** "Send to a friend" from a word: whom to pick, then the link for someone new, then the same with no friends at all. */
 async function shareWalk(page, shot) {
   const states = {};
@@ -881,6 +908,7 @@ function photoPage() {
   return `<body style="margin:0;height:1300px;background:linear-gradient(120deg,#e4d5b8,#f6ecd8);color:#3a2412">${[
     line("Anadolu Sofrası", 0.22, 0.06, 78, "color:#a01818"),
     line("Mercimek çorbası", 0.1, 0.2, 42),
+    line("120 TL", 0.7, 0.2, 42),
     line("Izgara levrek, roka salatası ile", 0.1, 0.28, 42),
     line("Yanınızda çocuk varsa lütfen elini bırakmayınız.", 0.1, 0.38, 42, "width:800px"),
     line("Çıkış", 0.36, 0.56, 80, "width:280px;text-align:center;background:#0a6a3c;color:#fff"),
@@ -922,6 +950,8 @@ async function photoWalk(page, shot) {
   await taken.waitFor({ timeout: 2000 });
   await dialog.locator(".border-dashed").last().click();
   if ((await taken.innerText()).trim().split(" ").length !== 2) throw new Error("the neighbour did not join the word");
+  // The price stands on the same line, far to the right: another column, no part of the phrase.
+  if (await dialog.locator(".border-dashed").count()) throw new Error("a word of another column is offered to the phrase");
   await check("words_phrase");
   // The server never answers here: the word must still show as saved, with nothing left to wait for.
   await page.route("**/api/photo/save", () => {});
@@ -1185,6 +1215,7 @@ async function audit() {
           videos: videoWalk,
           articles: articleWalk,
           pick: pickWalk,
+          path: pathWalk,
           settings: levelsWalk,
           welcome: welcomeWalk,
         };

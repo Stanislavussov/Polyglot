@@ -20,6 +20,7 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
   const profile = user.onboarded
     ? await ensureLearnerProfile(services.learnerProfileRepository, user.id, interfaceLang, Math.random)
     : null;
+  const offersLevelTest = access.path === "ok" && (await services.placementRepository.latest(user.id)).length === 0;
   return {
     id: user.id,
     username: user.username,
@@ -34,6 +35,8 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     adminPanelUrl: user.audienceGroup === "admin" ? adminPanelUrl : null,
     /** Every paid feature, game and activity by id; the routes re-check, this only draws the locks. */
     access,
+    /** The start page invites to the level test until it is taken once. */
+    offersLevelTest,
     /** Nickname and monster; null until onboarding is done. */
     profile,
     /** Whether friends may see how this learner is doing. */

@@ -11,7 +11,6 @@ import { createTalkReviewDelivery } from "./conversation/talk-review.wiring.js";
 import { createFriendWordDelivery } from "./friends/friend-word.wiring.js";
 import { setRunnerHandle } from "./liveness-state.js";
 import { closeMetricsServer, startMetricsServer } from "./metrics.js";
-import { stopProgressClose, wireProgressClose } from "./momentum/progress-close.wiring.js";
 import { wireNotificationScheduler } from "./notifications/notification.wiring.js";
 import { notificationSchedule } from "./notifications/notification-schedule.js";
 import { stopActivationNudge, wireActivationNudge } from "./onboarding/activation-nudge.wiring.js";
@@ -66,7 +65,6 @@ function setupGracefulShutdown(): void {
       { name: "activationNudge", run: () => stopActivationNudge() },
       { name: "trialLifecycle", run: () => stopTrialLifecycle() },
       { name: "grantEnding", run: () => stopGrantEnding() },
-      { name: "progressClose", run: () => stopProgressClose() },
       { name: "aiCreditPoll", run: () => stopAiCreditPoll() },
       {
         name: "runner",
@@ -118,7 +116,6 @@ async function main(): Promise<void> {
   wireActivationNudge(bot.api);
   wireTrialLifecycle(bot.api);
   wireGrantEnding(bot.api, services);
-  wireProgressClose(services.progressService);
   wireAiCreditPoll();
   // Startup has just read the database, so whatever queued up during the deploy goes out now.
   void sweepWhileDatabaseAwake();

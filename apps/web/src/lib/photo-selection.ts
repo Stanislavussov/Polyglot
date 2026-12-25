@@ -3,7 +3,7 @@ import type { Box, PrintedWord } from "./photo-match";
 /** A printed word that knows its neighbours: words are listed in reading order. */
 export interface PlacedWord extends PrintedWord {
   line: number;
-  /** A column, a menu item, a paragraph, cut where a word could not be read: the words of two of them never make a phrase. */
+  /** A column, a menu item, a paragraph, cut where a word could not be read (`photo-layout.ts`): the words of two of them never make a phrase. */
   paragraph: number;
 }
 
@@ -84,35 +84,6 @@ function around(a: Box, b: Box): Box {
 
 export const overlaps = (a: WordRange, b: WordRange): boolean => a.from <= b.to && b.from <= a.to;
 export const sameRange = (a: WordRange, b: WordRange): boolean => a.from === b.from && a.to === b.to;
-
-/** What the reader makes of one printed word. */
-export interface ReadWord extends PrintedWord {
-  confidence: number;
-}
-
-/** Below this the reader is guessing at a stain or a drawing. */
-const MIN_CONFIDENCE = 30;
-
-/**
- * Paragraphs of lines of words, as one list. Numbers and signs stay: a phrase taken over them must keep them. A word
- * that could not be read ends the paragraph, or a phrase over it would silently lose a word.
- */
-export function readingOrder(paragraphs: readonly (readonly (readonly ReadWord[])[])[]): PlacedWord[] {
-  const placed: PlacedWord[] = [];
-  let line = 0;
-  let paragraph = 0;
-  for (const lines of paragraphs) {
-    paragraph++;
-    for (const words of lines) {
-      line++;
-      for (const { text, box, confidence } of words) {
-        if (confidence < MIN_CONFIDENCE) paragraph++;
-        else placed.push({ text, box, line, paragraph });
-      }
-    }
-  }
-  return placed;
-}
 
 /** Whether there is anything to translate: a number alone is no word. */
 export const hasLetters = (text: string): boolean => /\p{L}/u.test(text);

@@ -31,6 +31,8 @@ export interface Me {
   adminPanelUrl?: string | null;
   /** Every paid feature, game and activity by id, for this learner. */
   access?: Record<AccessId, FeatureState>;
+  /** The start page invites to the level test. */
+  offersLevelTest?: boolean;
   /** An admin is trying the site as this throwaway learner. */
   testAccount?: boolean;
 }
@@ -530,6 +532,7 @@ export type PageName =
   | "friends"
   | "friend"
   | "words"
+  | "path"
   | LearnPageName;
 
 /** A browser whose extension may translate and save for this learner. */
@@ -549,6 +552,31 @@ export interface LookupSections {
   locked: string[];
 }
 
+/** A result of the level test, already in the learner's language. */
+export interface LevelSummary {
+  title: string;
+  text: string;
+}
+
+export interface PathLanguage {
+  lang: string;
+  level: LevelSummary | null;
+  /** When the test may be taken again; null: now. */
+  opensAt: string | null;
+}
+
+export interface LevelQuestion {
+  id: string;
+  /** With `___` for the gap. */
+  sentence: string;
+  options: string[];
+}
+
+export type LevelStep =
+  | { status: "ask"; questions: LevelQuestion[] }
+  | ({ status: "done" } & LevelSummary)
+  | { status: "wait"; until: string };
+
 export type Progress =
   | { enabled: false }
   | {
@@ -561,7 +589,7 @@ export type Progress =
       reviewLabel: string;
       metrics: ProgressMetrics;
       /** Absent while the goal ladder is hidden. */
-      ladder?: { lines: string[]; nearest: string; rewards: string[] };
+      ladder?: { lines: string[]; nearest: string | null };
     };
 
 export type MomentumBand = "resting" | "warming" | "steady" | "strong";
@@ -581,26 +609,8 @@ export interface ProgressMetrics {
   ladder?: {
     day: { reviews: number; target: number; done: boolean };
     week: { days: number; target: number; met: boolean };
-    month: {
-      activeDays: number;
-      minActiveDays: number;
-      mature: number;
-      saved: number;
-      minNewWords: number;
-      counted: boolean;
-    };
-    cycleMonths: number;
-    monthsForReward: number;
-    /** What finishing the cycle gifts; null when the learner's plan earns none. */
-    gift: { plan: "plus" | "pro"; days: number } | null;
     milestone: { target: number; remaining: number } | null;
   };
-}
-
-/** The thin goal bar: the nearest step, or nothing while the ladder is hidden. */
-export interface ProgressGoal {
-  nearest: string | null;
-  rewards: string[];
 }
 
 export interface LoaderPhrases {

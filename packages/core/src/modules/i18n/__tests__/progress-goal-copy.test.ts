@@ -7,19 +7,14 @@ const localesDir = join(dirname(fileURLToPath(import.meta.url)), "..", "locales"
 const locales = readdirSync(localesDir).filter((file) => file.endsWith(".json"));
 
 const BANDS = ["Resting", "Warming", "Steady", "Strong"];
-const GOALS = ["Day", "Week", "Month"];
+const GOALS = ["Day", "Week"];
 const GOAL_KEYS = GOALS.flatMap((goal) => BANDS.map((band) => `progressGoal${goal}${band}`));
 const LADDER_KEYS = [
   ...GOAL_KEYS,
-  "progressGoalMonths",
-  "progressGoalMonthsFirst",
-  "progressGoalMonth",
   "progressGoalMilestone",
   "progressGoalMilestonesAll",
   "progressGoalDayDone",
   "progressGoalDayTodo",
-  "progressRewardCreated",
-  "progressRewardExtended",
 ];
 
 /** The ladder is never strict: nothing burns, breaks or is lost. */
