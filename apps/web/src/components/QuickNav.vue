@@ -31,7 +31,6 @@
             :class="[
               'grid h-8 w-14 max-[359px]:w-12 place-items-center rounded-full transition-[background-color,color,transform] duration-150 motion-reduce:transition-none',
               lit === index ? HUE_SOFT[item.hue] : [HUE_ICON[item.hue], '[@media(hover:hover)]:group-hover:bg-surface-muted'],
-              item.lead && lit !== index && 'ring-1 ring-inset ring-hue-blue/40',
               pressed === index && 'scale-110',
             ]"
           >
@@ -69,14 +68,12 @@ interface Item {
   label: string;
   icon: typeof Languages;
   hue: Hue;
-  /** The app's main action: its icon keeps a thin outline while another page is open. */
-  lead?: boolean;
 }
 
 const ITEMS: readonly Item[] = [
   { page: "review", href: "/review/", label: "web.nav.review", icon: GraduationCap, hue: "green" },
   { page: "dictionary", href: "/dictionary/", label: "web.nav.dictionary", icon: BookOpen, hue: "yellow" },
-  { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue", lead: true },
+  { page: "translate", href: "/translate/", label: "web.nav.translate", icon: Languages, hue: "blue" },
   { page: "games", href: "/learn/games/", label: "web.learn.hub.group.play", icon: Gamepad2, hue: "red" },
   { page: "learn", label: "web.nav.learn", icon: Sparkles, hue: "violet" },
 ];
