@@ -52,8 +52,9 @@ export interface TranslationKeyboardOptions {
    * `resolveLockedBadges`. Deliberately a bare glyph and not a "premium only"
    * label: the card stays uncluttered and the explanation lives in the screen the
    * tap opens — a screen that then offers exactly the tier the glyph named.
+   * null: nobody can buy it (switched off, or kept to testers), so the button is not drawn.
    */
-  locked?: ReadonlyMap<string, string>;
+  locked?: ReadonlyMap<string, string | null>;
 }
 
 /** Resolve a string to SupportedLang with "en" fallback */
@@ -428,6 +429,7 @@ export function buildTranslationKeyboard(options: TranslationKeyboardOptions = {
     const badge = locked?.get(feature);
     return badge ? `${text} ${badge}` : text;
   };
+  const offered = (feature: FeatureKey): boolean => locked?.get(feature) !== null;
   /**
    * Pronunciation — Telegram has no per-word hit target inside message text, so
    * the speaker for each non-native word lives on the keyboard rather than beside
@@ -438,7 +440,7 @@ export function buildTranslationKeyboard(options: TranslationKeyboardOptions = {
    * screen.
    */
   const appendSpeakers = (): void => {
-    if (!pronounceLangs || pronounceLangs.length === 0) return;
+    if (!pronounceLangs || pronounceLangs.length === 0 || !offered(FEATURE_KEYS.pronunciation)) return;
     if (pronounceLangs.length === 1) {
       const code = pronounceLangs[0]!;
       appendInRows(
@@ -467,15 +469,17 @@ export function buildTranslationKeyboard(options: TranslationKeyboardOptions = {
   }
 
   const actions: CardButton[] = [];
-  actions.push({
-    text: label(t("clarifyTranslation", lang), FEATURE_KEYS.clarification),
-    data: `tr:clarifypost:${mid}`,
-  });
-  actions.push({ text: label(t("otherMeaning", lang), FEATURE_KEYS.clarification), data: `tr:altmeaning:${mid}` });
-  if (showMentorButton) {
+  if (offered(FEATURE_KEYS.clarification)) {
+    actions.push({
+      text: label(t("clarifyTranslation", lang), FEATURE_KEYS.clarification),
+      data: `tr:clarifypost:${mid}`,
+    });
+    actions.push({ text: label(t("otherMeaning", lang), FEATURE_KEYS.clarification), data: `tr:altmeaning:${mid}` });
+  }
+  if (showMentorButton && offered(FEATURE_KEYS.mentor)) {
     actions.push({ text: label(t("cardAskMentor", lang), FEATURE_KEYS.mentor), data: `tr:mentor:${mid}` });
   }
-  if (showEtymologyButton) {
+  if (showEtymologyButton && offered(FEATURE_KEYS.etymology)) {
     actions.push({ text: label(t("etymology", lang), FEATURE_KEYS.etymology), data: `tr:etymology:${mid}` });
   }
   appendInRows(kb, actions, ACTIONS_PER_ROW);

@@ -501,6 +501,9 @@ export interface FeatureListItem {
   /** The cheapest plan that has it, or the role when no plan does. */
   group: { id: string; label: string };
   movable: boolean;
+  /** Off: nobody has it, admins included. The group and the plans are what it comes back to. */
+  on: boolean;
+  switchable: boolean;
   /** Its own number on each plan (null = no limit), when it has one. */
   limits: Record<string, number | null> | null;
   plans: Record<string, FeatureAnswer>;
@@ -514,6 +517,7 @@ export interface FeatureListResponse {
 }
 
 export interface FeatureChange {
+  on?: boolean;
   group?: string;
   limits?: Record<string, number | null>;
 }

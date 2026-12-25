@@ -2,10 +2,10 @@ import {
   aiModelRepository,
   planFeatureAccessRepository,
   rateLimitPlanRepository,
-  settingsAdapter,
   systemSettingsRepository,
 } from "@polyglot/adapter-db";
 import { rateLimitPlanSchema } from "@polyglot/admin-contracts";
+import type { FeatureGroups } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { requireRole } from "../plugins/auth.js";
 import { HttpError } from "../services/http-error.js";
@@ -31,7 +31,7 @@ async function assertRoutableModel(modelId: string | null): Promise<void> {
 
 /** A feature kept to testers or admins is in no plan's list, so one ticked here has just been given to a plan. */
 async function reopen(features: readonly string[]): Promise<void> {
-  const groups = await settingsAdapter.getFeatureGroups();
+  const groups = (await systemSettingsRepository.get<FeatureGroups>("feature_groups")) ?? {};
   const kept = Object.entries(groups).filter(([feature]) => !features.includes(feature));
   if (kept.length === Object.keys(groups).length) return;
   await systemSettingsRepository.set("feature_groups", Object.fromEntries(kept));

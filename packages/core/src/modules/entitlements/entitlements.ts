@@ -1,6 +1,13 @@
 import type { VideoWindow } from "../../ports/settings.port.js";
 import type { AudienceGroup, SubscriptionPlan } from "../../ports/user.repository.js";
-import { type FeatureGroups, groupOf, isRoleGroup, type PlanPrice, planReaches } from "./feature-groups.js";
+import {
+  type FeatureGroups,
+  groupOf,
+  isRoleGroup,
+  isSwitchedOff,
+  type PlanPrice,
+  planReaches,
+} from "./feature-groups.js";
 import { ADMIN_GROUP, defaultGroup, GROUPED_FEATURE_IDS, isGroupedFeatureId } from "./paid-features.js";
 
 /**
@@ -12,7 +19,7 @@ import { ADMIN_GROUP, defaultGroup, GROUPED_FEATURE_IDS, isGroupedFeatureId } fr
  *
  * Precedence: the role override wins first (admin/tester ⇒ everything unlimited +
  * all features), otherwise plan entitlements apply. A feature the admin panel keeps to
- * testers or admins (`FeatureGroups`) is never granted by a plan.
+ * testers or admins (`FeatureGroups`) is never granted by a plan, and one switched off there is granted to nobody.
  */
 
 export const FEATURE_KEYS = {
@@ -114,13 +121,12 @@ export function resolveEntitlements(input: ResolveEntitlementsInput): Entitlemen
   const { groups = {}, plans = [] } = input;
   // Role override beats any plan: admin gets everything, a tester all but what is admin-only.
   if (isUnlimitedRole(input.audienceGroup)) {
+    const on = ALL_FEATURES.filter((key) => !isSwitchedOff(groups, key));
     return {
       translationsPerMonth: null,
       video: { limit: null, window: "monthly" },
       features: new Set(
-        input.audienceGroup === "admin"
-          ? ALL_FEATURES
-          : ALL_FEATURES.filter((key) => groupOf(groups, key) !== ADMIN_GROUP),
+        input.audienceGroup === "admin" ? on : on.filter((key) => groupOf(groups, key) !== ADMIN_GROUP),
       ),
     };
   }

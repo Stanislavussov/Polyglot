@@ -2,11 +2,12 @@
  * Spec — a feature moved in the admin panel, as the website sees it.
  * 1. A game put on Plus is locked for Free, in /api/me and at every route of it, and open on Plus.
  * 2. One kept to testers is not offered at all to anybody else, and its routes are closed.
+ * 4. One switched off is offered to nobody, an admin and a paying learner included, and no plan lists it.
  * 3. The plans say which of them has it. What was not moved stays open.
  * The setting itself is stubbed: a real row would move the game for every other test on this database.
  */
 import { planFeatureAccessRepository } from "@polyglot/adapter-db";
-import { createFeatureAccess, TESTER_GROUP } from "@polyglot/core";
+import { createFeatureAccess, TESTER_GROUP, withSwitches } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { uniqueTelegramId } from "../../test-helpers/integration/id-factory.js";
 import { arrangeWebLearner, createWebHarness } from "../../test-helpers/integration/web-harness.js";
@@ -60,5 +61,23 @@ describe("feature groups (integration)", () => {
       access: { articles: "ok", etymology: "ok" },
     });
     expect((await harness.as(tester!).get("/api/articles")).status).toBe(200);
+  });
+
+  it("switches a feature off for everybody", async () => {
+    const harness = await withGroups(
+      withSwitches({ snake: "plus" }, { snake: false, pronunciation: false, mentor: false }),
+    );
+    const [pro, admin] = await Promise.all([1, 2].map(() => arrangeWebLearner(uniqueTelegramId())));
+    await harness.services.userRepository.updateSubscriptionPlan(pro!, "pro");
+    await harness.services.userRepository.updateAudienceGroup(admin!, "admin");
+
+    for (const learner of [pro!, admin!]) {
+      expect((await harness.as(learner).get("/api/me")).body).toMatchObject({
+        access: { snake: "off", pronunciation: "off", mentor: "off", feed: "ok" },
+      });
+      expect((await harness.as(learner).post("/api/games/snake", {})).status).toBe(403);
+    }
+    const { plans } = (await harness.as(pro!).get("/api/plan")).body as { plans: { features: string[] }[] };
+    expect(plans.some(({ features }) => features.includes("snake") || features.includes("mentor"))).toBe(false);
   });
 });

@@ -5,6 +5,7 @@ import {
   systemSettingsRepository,
 } from "@polyglot/adapter-db";
 import { featureChangeSchema } from "@polyglot/admin-contracts";
+import { DEFAULT_FEATURE_SWITCHES, type FeatureGroups, type FeatureSwitches } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { type CatalogItem, FEATURE_CATALOG } from "../feature-catalog/catalog.js";
 import { changeFeature } from "../feature-catalog/change.js";
@@ -15,9 +16,11 @@ type PlanRow = Awaited<ReturnType<typeof rateLimitPlanRepository.findAll>>[numbe
 type State = Omit<CatalogState, "plans"> & { plans: (PlanRow & { features: readonly string[] })[] };
 
 async function loadState(): Promise<State> {
-  const [plans, groups, extension, photo, photoTranslate, explain, conversation] = await Promise.all([
+  const [plans, groups, switches, extension, photo, photoTranslate, explain, conversation] = await Promise.all([
     rateLimitPlanRepository.findAll(),
-    settingsAdapter.getFeatureGroups(),
+    // As stored: the settings adapter answers with the switched-off ones closed, and that must not be written back.
+    systemSettingsRepository.get<FeatureGroups>("feature_groups"),
+    systemSettingsRepository.get<FeatureSwitches>("feature_switches"),
     settingsAdapter.getQuickLookupConfig(),
     settingsAdapter.getPhotoWordsConfig(),
     settingsAdapter.getPhotoTranslateConfig(),
@@ -30,7 +33,12 @@ async function loadState(): Promise<State> {
       features: await planFeatureAccessRepository.findFeaturesForPlan(plan.name),
     })),
   );
-  return { plans: withFeatures, groups, configs: { extension, photo, photoTranslate, explain, conversation } };
+  return {
+    plans: withFeatures,
+    groups: groups ?? {},
+    switches: { ...DEFAULT_FEATURE_SWITCHES, ...switches },
+    configs: { extension, photo, photoTranslate, explain, conversation },
+  };
 }
 
 const SETTING: Record<keyof CatalogConfigs, { key: string; tables: readonly string[] }> = {
@@ -61,10 +69,14 @@ async function saveState(before: State, after: CatalogState): Promise<void> {
     await systemSettingsRepository.set(key, { ...stored, ...changed });
   }
   if (!same(before.groups, after.groups)) await systemSettingsRepository.set("feature_groups", after.groups);
+  if (!same(before.switches, after.switches)) await systemSettingsRepository.set("feature_switches", after.switches);
 }
 
 const ITEMS = new Map<string, CatalogItem>(
-  FEATURE_CATALOG.flatMap(({ items }) => items).flatMap((item) => (item.feature ? [[item.feature, item]] : [])),
+  FEATURE_CATALOG.flatMap(({ items }) => items).flatMap((item) => {
+    const id = item.signIn ?? item.feature;
+    return id ? [[id, item]] : [];
+  }),
 );
 
 export async function featureCatalogRoutes(app: FastifyInstance) {

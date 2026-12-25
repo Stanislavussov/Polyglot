@@ -10,13 +10,17 @@
  *   site, from a device that did not check the person, from an unknown or copied passkey, and
  *   an answer to a request made for something or someone else.
  * - A deactivated account does not open.
+ * - Switched off in the admin panel, they are not offered, and no request about them is answered.
  */
 import { getDb, passkeyRepository } from "@polyglot/adapter-db";
+import { DEFAULT_FEATURE_SWITCHES, withSwitches } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { softPasskey } from "./test-helpers/soft-passkey.js";
 import { createWebHarness, WEB_ORIGIN, type WebHarness } from "./test-helpers/web-harness.js";
 
+/** They are off until the admin panel says otherwise. */
+const PASSKEYS_ON = { settings: { getFeatureGroups: async () => ({}) } };
 const INVALID = { code: "invalid_login" };
 
 async function post(web: WebHarness, url: string, payload?: object, cookie = "") {
@@ -43,7 +47,7 @@ async function signUp(web: WebHarness, device = softPasskey({ origin: WEB_ORIGIN
 
 describe("passkey sign-in (integration)", () => {
   it("creates an account without Telegram or Google and opens it again", async () => {
-    const web = await createWebHarness();
+    const web = await createWebHarness(PASSKEYS_ON);
 
     const created = await signUp(web);
     expect(created.status).toBe(200);
@@ -59,7 +63,7 @@ describe("passkey sign-in (integration)", () => {
   });
 
   it("adds the passkeys of two devices to a Telegram account", async () => {
-    const web = await createWebHarness();
+    const web = await createWebHarness(PASSKEYS_ON);
     const telegram = await web.login(uniqueTelegramId());
     const userId = (telegram.body as { id: number }).id;
 
@@ -75,7 +79,7 @@ describe("passkey sign-in (integration)", () => {
   });
 
   it("asks a device that already has this account's passkey not to make another", async () => {
-    const web = await createWebHarness();
+    const web = await createWebHarness(PASSKEYS_ON);
     const { cookie, device } = await signUp(web);
     expect(await request(web, "link/passkey", cookie)).toMatchObject({
       excludeCredentials: [{ id: device.id.toString("base64url") }],
@@ -83,7 +87,7 @@ describe("passkey sign-in (integration)", () => {
   });
 
   it("takes each answer once", async () => {
-    const web = await createWebHarness();
+    const web = await createWebHarness(PASSKEYS_ON);
     const { device, answer } = await signUp(web);
     expect(await post(web, "passkey/new", answer)).toMatchObject({ status: 401, body: INVALID, cookie: "" });
 
@@ -96,12 +100,12 @@ describe("passkey sign-in (integration)", () => {
     ["another site", { origin: "http://evil.test" }],
     ["a device that did not check the person", { origin: WEB_ORIGIN, verifiesPerson: false }],
   ])("refuses a passkey from %s", async (_case, site) => {
-    const web = await createWebHarness();
+    const web = await createWebHarness(PASSKEYS_ON);
     expect(await signUp(web, softPasskey(site))).toMatchObject({ status: 401, body: INVALID, cookie: "" });
   });
 
   it("refuses an unknown passkey, a forged signature and a copied id", async () => {
-    const web = await createWebHarness();
+    const web = await createWebHarness(PASSKEYS_ON);
     const { device, body } = await signUp(web);
 
     const unknown = softPasskey({ origin: WEB_ORIGIN });
@@ -115,7 +119,7 @@ describe("passkey sign-in (integration)", () => {
   });
 
   it("refuses an answer to a request made for something or someone else", async () => {
-    const web = await createWebHarness();
+    const web = await createWebHarness(PASSKEYS_ON);
     const owner = await signUp(web);
     const other = await signUp(web);
     const device = softPasskey({ origin: WEB_ORIGIN });
@@ -131,7 +135,7 @@ describe("passkey sign-in (integration)", () => {
   });
 
   it("refuses a malformed answer and linking without a session", async () => {
-    const web = await createWebHarness();
+    const web = await createWebHarness(PASSKEYS_ON);
     for (const payload of [{}, { id: "x" }, { id: "x", response: { clientDataJSON: "e30" } }]) {
       expect((await post(web, "passkey", payload)).status).toBe(401);
       expect((await post(web, "passkey/new", payload)).status).toBe(401);
@@ -140,12 +144,24 @@ describe("passkey sign-in (integration)", () => {
   });
 
   it("does not open a deactivated account", async () => {
-    const web = await createWebHarness();
+    const web = await createWebHarness(PASSKEYS_ON);
     const { device, body } = await signUp(web);
     await getDb().$client`update users set is_active = false where id = ${body.id}`;
     expect(await post(web, "passkey", device.signIn(await request(web, "passkey")))).toMatchObject({
       status: 401,
       cookie: "",
     });
+  });
+
+  it("answers nothing about passkeys while they are switched off", async () => {
+    const web = await createWebHarness({
+      settings: { getFeatureGroups: async () => withSwitches({}, DEFAULT_FEATURE_SWITCHES) },
+    });
+    expect((await web.call("", "GET", "/api/auth/config")).body).toMatchObject({ passkey: false });
+    for (const url of ["passkey/request", "passkey", "passkey/new/request", "passkey/new"]) {
+      expect(await post(web, url)).toMatchObject({ status: 403, body: { code: "sign_in_off" } });
+    }
+    const { cookie } = await web.login(uniqueTelegramId());
+    expect((await post(web, "link/passkey/request", undefined, cookie)).status).toBe(403);
   });
 });
