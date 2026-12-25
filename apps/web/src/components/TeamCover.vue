@@ -20,20 +20,19 @@
         <path v-if="inSpace" d="M150 14l-26 12M214 8l-16 7" class="meteor" />
         <path v-else v-for="[paint, path] in today.passerBy ? PASSING[today.passerBy] : []" :key="path" :d="path" :class="paint" />
       </svg>
-      <!-- As tall as the cover: in a team of ten a monster alone is too narrow for a finger. -->
-      <div class="absolute inset-x-3 inset-y-0 flex justify-center">
+      <div class="absolute inset-x-3 bottom-1.5 flex items-end justify-center">
         <component
           :is="pageOf(person) ? 'a' : 'span'"
           v-for="person in cover.people"
           :key="person.id"
           :href="pageOf(person)"
           :title="person.nickname"
-          class="group flex min-w-0 max-w-16 flex-1 basis-0 items-end rounded-2xl pb-1.5 focus-visible:-outline-offset-2 sm:max-w-20"
+          class="group min-w-0 max-w-16 flex-1 basis-0 rounded-2xl [-webkit-tap-highlight-color:transparent] focus-visible:outline-offset-0 sm:max-w-20"
         >
           <MonsterFigure
             :monster="person.monster"
             face="happy"
-            :class="['h-14 w-full sm:h-20', pageOf(person) && 'transition-transform group-hover:-translate-y-1 group-active:scale-90']"
+            :class="['block h-14 w-full sm:h-20', pageOf(person) && 'transition-transform group-hover:-translate-y-1 group-active:scale-90']"
           />
           <span class="sr-only">{{ labelOf(person) }}</span>
         </component>
