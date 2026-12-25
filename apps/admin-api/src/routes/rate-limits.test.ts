@@ -20,8 +20,7 @@ vi.mock("@polyglot/adapter-db", () => ({
   rateLimitPlanRepository: planRepo,
   planFeatureAccessRepository: featureRepo,
   aiModelRepository: modelRepo,
-  settingsAdapter: { getFeatureGroups: async () => settings.groups },
-  systemSettingsRepository: { set: settings.set },
+  systemSettingsRepository: { get: async () => settings.groups, set: settings.set },
 }));
 
 const { rateLimitRoutes } = await import("./rate-limits.js");

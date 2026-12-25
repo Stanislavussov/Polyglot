@@ -34,7 +34,8 @@ simple, minimal, large — "broad strokes", sized like the Google Store
 7. **One or two things on arrival** (owner, 2026-12-23). A page opens on what it is for and one next step.
    Captions that repeat the title, the placeholder or the button are left out; counters and rare actions wait
    until they matter (Remove on a review card shows after the answer, the visit's tally at the end of the round);
-   detail folds under a `CardFold` (Progress). No monster beside page titles.
+   detail folds under a `CardFold` (the Path). The Path and Progress are one page (`PathView`): the plan (`PathPlan`)
+   only for whom `path` is open, what was done (`DoneSoFar`: three figures, achievements) for everyone. No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
    a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
    to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.
@@ -424,7 +425,7 @@ Desktop shows neither the panel nor the tabs. Every tab and menu item has its ow
 ## Side menu (`NavList`, `lib/nav-menu.ts`)
 
 One menu for the desktop sidebar and the phone drawer, in three groups with a heading each: every day (Translate, Dictionary,
-Review, Games, Activities), you and friends (My monster, Friends, Progress), account (Settings, Plan with its name). A thin line with room around it parts the groups, folded or not, and the headings are
+Review, Games, Activities), you and friends (My monster, Friends, the Path or Progress), account (Settings, Plan with its name). A thin line with room around it parts the groups, folded or not, and the headings are
 quieter than the lines under them (`MENU_GROUP_DIVIDER`, shared with the loading page). Whatever a learner may want to
 find has a line here: the monster and the friends behind the avatar went unnoticed (owner, 2026-12-24). The dock's five
 pages are in the drawer too: new learners looked for them there. Games opens the games' own page
@@ -559,7 +560,7 @@ A new provider gets the same `.provider-btn`, never a coloured button of its own
 
 ## First steps (`FirstSteps`)
 
-A step opens over the page the learner is on where it can: the monster in `MonsterSheet`, installing in `InstallGuide`.
+The monster is made over the page the learner is on, in `MonsterSheet`; the other steps lead to their own page.
 `MonsterEditor` is the one editor for that sheet and for the monster's own page. Saving closes the sheet and marks the step done.
 
 ## Install guide (`InstallGuide`)
@@ -571,7 +572,8 @@ Android, Chrome, Edge and the rest on a computer, and in-app browsers like Teleg
 browser first. A browser with its own install window gets that window instead.
 
 It is offered on the Translate page by `InstallBanner`, one pill as wide as its words: the app's icon, "Install
-the app" and a cross. Never during onboarding; "Not now" waits a week, "Don't show again",
+the app" and a cross. Never during onboarding, in an account's first three days, or on a visit that still had "First steps"
+open: the learner first finds out what the site is for. "Not now" waits a week, "Don't show again",
 finishing or installing stop it. Settings → Install the app opens the guide any time.
 Where the app is known to be installed, both the banner and the Settings row are gone: inside the app itself, and in Chrome
 and Edge, which answer `getInstalledRelatedApps` (the manifest's `related_applications`; its `id` is production's address,

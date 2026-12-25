@@ -1,88 +1,93 @@
 <template>
-  <section class="space-y-6">
-    <h1 class="page-title">{{ t("web.learn.hub.path.title") }}</h1>
+  <section class="space-y-4">
+    <h1 class="page-title">{{ t(open ? "web.learn.hub.path.title" : "web.nav.progress") }}</h1>
 
-    <LevelTest v-if="testing" :key="testing" :lang="testing" @done="show(testing)" @close="close" />
-    <div v-else-if="failed && !languages" class="space-y-4">
-      <p role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-      <button type="button" class="btn-secondary" @click="load">{{ t("web.common.retry") }}</button>
-    </div>
-    <div v-else-if="!languages" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
-    <p v-else-if="languages.length === 0" class="card text-base text-ink-muted">{{ t("web.path.level.none") }}</p>
-
+    <LevelTest v-if="testing" :key="testing" :lang="testing" @done="show(testing)" @close="testing = null" />
     <template v-else>
-      <p v-if="languages.some(({ level }) => !level)" class="text-base text-ink-muted">{{ t("web.path.level.intro") }}</p>
-      <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-      <article v-for="item in languages" :key="item.lang" class="card space-y-4">
-        <LangBadge :code="item.lang" />
-        <template v-if="item.level">
-          <div class="space-y-2">
-            <h2 :id="`level-${item.lang}`" tabindex="-1" class="text-2xl font-semibold outline-none">{{ item.level.title }}</h2>
-            <p class="text-base">{{ item.level.text }}</p>
-          </div>
-          <p class="text-sm text-ink-muted">{{ item.opensAt ? t("web.path.level.wait", { date: longDate(item.opensAt) }) : t("web.path.level.scope") }}</p>
-          <button v-if="!item.opensAt" type="button" class="btn-secondary" @click="testing = item.lang">{{ t("web.path.level.again") }}</button>
-        </template>
-        <div v-else class="flex flex-wrap gap-3">
-          <button type="button" class="btn-primary" :disabled="saving" @click="testing = item.lang">{{ t("web.path.level.title") }}</button>
-          <button type="button" class="btn-secondary" :disabled="saving" @click="beginner(item.lang)">{{ t("web.path.level.beginner") }}</button>
+      <template v-if="open">
+        <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+        <button v-if="failed && !languages" type="button" class="btn-secondary" @click="load">{{ t("web.common.retry") }}</button>
+        <div v-else-if="!languages" class="space-y-4" role="status" :aria-label="t('web.common.loading')">
+          <div v-for="height in ['h-24', 'h-40', 'h-64']" :key="height" class="card"><div :class="['skeleton rounded-xl', height]" /></div>
         </div>
-      </article>
+        <p v-else-if="!current" class="card text-base text-ink-muted">{{ t("web.path.level.none") }}</p>
+        <template v-else>
+          <div v-if="languages.length > 1" class="flex flex-wrap gap-2">
+            <ToggleChip v-for="item in languages" :key="item.lang" :pressed="item.lang === current.lang" @click="choose(item.lang)">
+              <LangFlag :code="item.lang" />{{ languageName(item.lang) }}
+            </ToggleChip>
+          </div>
+          <PathPlan
+            v-if="current.level && current.plan"
+            :key="current.lang"
+            :lang="current.lang"
+            :level="current.level"
+            :plan="current.plan"
+            :opens-at="current.opensAt"
+            @save="save"
+            @reload="load"
+            @test="testing = current.lang"
+          />
+          <article v-else class="card space-y-4">
+            <h2 class="text-2xl font-semibold">{{ t("web.path.level.title") }}</h2>
+            <p class="text-base text-ink-muted">{{ t("web.path.level.intro") }}</p>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" class="btn-primary" :disabled="saving" @click="testing = current.lang">{{ t("web.path.level.start") }}</button>
+              <button type="button" class="btn-secondary" :disabled="saving" @click="begin(current.lang)">{{ t("web.path.level.beginner") }}</button>
+            </div>
+          </article>
+        </template>
+      </template>
+      <!-- Under the plan, so it comes after it: otherwise the plan would push it down. -->
+      <DoneSoFar v-if="settled" />
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from "vue";
-import { api } from "../lib/api";
+import { computed, nextTick, ref, watch } from "vue";
 import { t } from "../lib/i18n";
-import { longDate } from "../lib/long-date";
 import { me } from "../lib/me-store";
-import type { PathLanguage } from "../lib/types";
-import LangBadge from "./LangBadge.vue";
+import { featureAccess } from "../lib/paid-features";
+import { languageName } from "../lib/settings-store";
+import { usePath } from "../lib/use-path";
+import DoneSoFar from "./DoneSoFar.vue";
+import LangFlag from "./LangFlag.vue";
 import LevelTest from "./LevelTest.vue";
-import MonsterLoader from "./MonsterLoader.vue";
+import PathPlan from "./PathPlan.vue";
+import ToggleChip from "./ToggleChip.vue";
 
-const languages = ref<PathLanguage[] | null>(null);
+const LANG_KEY = "web.path.lang";
+
+const { languages, failed, load, save, beginner, levelFound } = usePath();
+/** The plan is being tried out by a few; what was done is for everyone. */
+const open = computed(() => featureAccess("path") === "ok");
 const testing = ref<string | null>(null);
-const failed = ref(false);
 const saving = ref(false);
+const chosen = ref(localStorage.getItem(LANG_KEY));
+const current = computed(() => languages.value?.find(({ lang }) => lang === chosen.value) ?? languages.value?.[0] ?? null);
 
-async function load(): Promise<void> {
-  failed.value = false;
-  try {
-    languages.value = (await api.path()).languages;
-  } catch {
-    failed.value = true;
-  }
+function choose(lang: string): void {
+  chosen.value = lang;
+  localStorage.setItem(LANG_KEY, lang);
 }
 
-/** Focus follows to the result that took the place of what was pressed. */
+/** Read first, then swap: the old card must not flash between the last question and the result. */
 async function show(lang: string): Promise<void> {
-  if (me.value) me.value.offersLevelTest = false;
-  // Read first, then swap: the old card must not flash between the last question and the result.
-  await load();
+  await levelFound();
+  choose(lang);
   testing.value = null;
   await nextTick();
-  document.getElementById(`level-${lang}`)?.focus();
+  document.getElementById("path-level")?.focus();
 }
 
-function close(): void {
-  testing.value = null;
-}
-
-async function beginner(lang: string): Promise<void> {
+async function begin(lang: string): Promise<void> {
   saving.value = true;
-  failed.value = false;
-  try {
-    await api.levelStep(lang, "new");
-    await show(lang);
-  } catch {
-    failed.value = true;
-  } finally {
-    saving.value = false;
-  }
+  if (await beginner(lang)) await show(lang);
+  saving.value = false;
 }
 
-onMounted(load);
+/** Who the learner is may come after the page; until then nobody knows whether there is a plan above the figures. */
+const settled = computed(() => me.value !== null && (!open.value || languages.value !== null || failed.value));
+watch(open, (now) => now && !languages.value && load(), { immediate: true });
 </script>

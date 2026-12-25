@@ -32,7 +32,7 @@ import { ensurePaidFeatureForMessage } from "./helpers/paid-feature.helper.js";
 export const LEVEL_TEST_CALLBACK_PATTERN = /^lvt:/;
 
 /** `lvt:en` opens a language; `lvt:en:` begins its test, and what follows are the answers. */
-const TAP_PATTERN = /^lvt:([a-z]{2,8})(?::([012x]{0,16}|new))?$/;
+const TAP_PATTERN = /^lvt:([a-z]{2,8})(?::([012x]{0,24}|new))?$/;
 
 interface Screen {
   text: string;
@@ -60,6 +60,11 @@ function chooseLanguage(languages: readonly string[], lang: SupportedLang): Scre
   return { text: `<b>${esc(t("web.path.level.title", lang))}</b>`, keyboard };
 }
 
+/** The plan lives on the site: a result with nothing after it left people asking what to do next. */
+function addPlanButton(ctx: BotContext, keyboard: InlineKeyboard, lang: SupportedLang): void {
+  if (ctx.webAppOrigin) keyboard.url(t("web.path.open", lang), `${ctx.webAppOrigin}/path/`).row();
+}
+
 /** What is known of one language: its result, or what the test is, and the way in. */
 async function languageScreen(ctx: BotContext, code: string, lang: SupportedLang): Promise<Screen> {
   const last = (await ctx.services.placementRepository.latest(ctx.user.id)).find((result) => result.lang === code);
@@ -73,6 +78,7 @@ async function languageScreen(ctx: BotContext, code: string, lang: SupportedLang
     return { text: `${head}\n\n${esc(t("web.path.level.intro", lang))}`, keyboard };
   }
   const until = placementOpensAt(last, ctx.user, new Date());
+  addPlanButton(ctx, keyboard, lang);
   if (!until) keyboard.text(t("web.path.level.again", lang), `lvt:${code}:`);
   const lines = [head, summaryText(placementSummary(last, lang)), ...(until ? [esc(waitText(until, lang))] : [])];
   return { text: lines.join("\n\n"), keyboard };
@@ -91,6 +97,7 @@ async function stepScreen(ctx: BotContext, code: string, answers: string, lang: 
   if (step.status === "wait") return { text: esc(waitText(step.until, lang)), keyboard };
   if (step.status === "done") {
     logEvent("placement.finished", { channel: "bot", lang: code, from: step.range.from, to: step.range.to });
+    addPlanButton(ctx, keyboard, lang);
     const scope = answers === PLACEMENT_BEGINNER ? "" : `\n\n<i>${esc(t("web.path.level.scope", lang))}</i>`;
     return { text: summaryText(placementSummary(step.range, lang)) + scope, keyboard };
   }

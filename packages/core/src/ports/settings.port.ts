@@ -244,7 +244,7 @@ export interface SettingsPort {
   getMentorConfig(): Promise<MentorConfig>;
   getConversationConfig(): Promise<ConversationConfig>;
   getQuickLookupConfig(): Promise<QuickLookupConfig>;
-  /** Who each feature starts with, by feature: a plan's name or a role. Only what the admin panel moved. */
+  /** Who each feature starts with, by feature: a plan's name or a role, or nobody while it is switched off (`withSwitches`). */
   getFeatureGroups(): Promise<Readonly<Record<string, string>>>;
   getPhotoWordsConfig(): Promise<PhotoWordsConfig>;
   getPhotoTranslateConfig(): Promise<PhotoTranslateConfig>;

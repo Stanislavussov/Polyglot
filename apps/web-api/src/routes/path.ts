@@ -1,18 +1,37 @@
 import {
   hasPlacementTest,
+  learningPlans,
+  localDayKey,
+  PATH_MINUTES,
+  PATH_STEP_IDS,
   type PlacementStep,
   placementOpensAt,
   placementOptions,
   placementSummary,
   type SupportedLang,
   takePlacement,
+  type User,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { learnerSettings } from "./learn-shared.js";
+import { learnerSettings, learnerZone } from "./learn-shared.js";
 
 const levelBody = z.object({ lang: z.string().max(8), answers: z.string().max(32) });
+
+const planBody = z.object({
+  lang: z.string().max(8),
+  minutes: z
+    .number()
+    .refine((value) => (PATH_MINUTES as readonly number[]).includes(value))
+    .optional(),
+  /** Every step ticked, of all levels: the whole list, so two quick taps cannot undo each other. */
+  steps: z
+    .array(z.string().refine((id) => PATH_STEP_IDS.includes(id)))
+    .max(PATH_STEP_IDS.length)
+    .optional(),
+  practicedToday: z.boolean().optional(),
+});
 
 function toStep(step: PlacementStep, lang: SupportedLang) {
   if (step.status === "done") return { status: step.status, ...placementSummary(step.range, lang) };
@@ -26,24 +45,43 @@ function toStep(step: PlacementStep, lang: SupportedLang) {
   return { status: step.status, questions };
 }
 
-/** "Path" (Task 100): for now the level test and what it found, by language. */
+/** "Path" (Task 100): the level of each language, and the plan that follows from it. */
 export function pathRoutes(app: FastifyInstance, services: WebServices, now: () => Date = () => new Date()): void {
-  app.get("/api/path", async (request) => {
-    const user = request.learner;
-    const [{ settings, lang }, results] = await Promise.all([
-      learnerSettings(services, user),
-      services.placementRepository.latest(user.id),
-    ]);
+  async function pathOf(user: User, query: unknown) {
     const at = now();
+    const { settings, lang } = await learnerSettings(services, user);
+    const zone = learnerZone(settings?.timezone, query);
+    const [results, plans] = await Promise.all([
+      services.placementRepository.latest(user.id),
+      learningPlans(services, user.id, zone, at),
+    ]);
     const languages = (settings?.learningLangs ?? []).filter(hasPlacementTest).map((code) => {
       const last = results.find((result) => result.lang === code);
       return {
         lang: code,
         level: last ? placementSummary(last, lang) : null,
         opensAt: placementOpensAt(last, user, at)?.toISOString() ?? null,
+        plan: plans.get(code) ?? null,
       };
     });
     return { languages };
+  }
+
+  app.get("/api/path", async (request) => pathOf(request.learner, request.query));
+
+  app.put("/api/path", async (request, reply) => {
+    const body = planBody.safeParse(request.body);
+    if (!body.success) return reply.status(400).send({ code: "invalid_request" });
+    const user = request.learner;
+    const { lang, practicedToday, ...patch } = body.data;
+    const { settings } = await learnerSettings(services, user);
+    if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
+    const day = localDayKey(learnerZone(settings.timezone, request.query), now());
+    await services.learningPathRepository.save(user.id, lang, {
+      ...patch,
+      ...(practicedToday === undefined ? {} : { practicedOn: practicedToday ? day : null }),
+    });
+    return pathOf(user, request.query);
   });
 
   app.post("/api/path/level", async (request, reply) => {

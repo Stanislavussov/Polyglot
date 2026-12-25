@@ -70,11 +70,16 @@ const GROUPS: readonly MenuGroup[] = [
 export const MENU_GROUP_DIVIDER =
   "mt-4 border-t border-line pt-4 [@media(max-height:850px)]:mt-3 [@media(max-height:850px)]:pt-3";
 
-/** What is off leaves the menu: it only opened a page saying "not available". */
-export function menuGroups(shown: { progress: boolean; path: boolean }): readonly MenuGroup[] {
+/**
+ * The Path and Progress are one page (owner, 2026-12-25), so one line leads to it: the Path for whom it is open, Progress
+ * for the others. What is off leaves the menu: it only opened a page saying "not available".
+ */
+export function menuGroups(open: { progress: boolean; path: boolean }): readonly MenuGroup[] {
   return GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter(({ page }) => (page !== "progress" && page !== "path") || shown[page]),
+    items: group.items.filter(({ page }) =>
+      page === "path" ? open.path : page !== "progress" || (open.progress && !open.path),
+    ),
   }));
 }
 
@@ -84,5 +89,6 @@ export function isInMenuItem(item: PageName, page: PageName): boolean {
   if (item === "games") return isGamesPage(page);
   if (item === "learn") return isLearnPage(page) && !isGamesPage(page);
   if (item === "dictionary") return page === "ask";
+  if (item === "path") return page === "progress";
   return item === "friends" && (page === "friend" || page === "words");
 }

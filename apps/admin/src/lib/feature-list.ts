@@ -1,6 +1,10 @@
 import type { FeatureAnswer, FeatureChange, FeatureListItem, FeatureListResponse } from "./api";
 
 export const EVERYTHING = "All";
+export const SWITCHED_OFF = "Off";
+
+const inGroup = (item: FeatureListItem, group: string): boolean =>
+  group === EVERYTHING || (group === SWITCHED_OFF ? !item.on : item.group.label === group);
 
 export interface FeatureRow {
   item: FeatureListItem;
@@ -18,21 +22,21 @@ export function answerText(answer: FeatureAnswer): string {
   return answer.shared ? `${count}, shared` : count;
 }
 
-/** The filter's choices: everything, then each plan, then the roles, with how many features start there. */
+/** The filter's choices: everything, what is off, then each plan, then the roles, with how many features start there. */
 export function groupsOf({ plans, sections }: FeatureListResponse): { name: string; count: number }[] {
   const rows = sections.flatMap(({ items }) => rowsOf(items));
   const names = new Set([...plans.map(({ label }) => label), ...rows.map(({ item }) => item.group.label)]);
-  return [
-    { name: EVERYTHING, count: rows.length },
-    ...[...names].map((name) => ({ name, count: rows.filter(({ item }) => item.group.label === name).length })),
-  ];
+  return [EVERYTHING, SWITCHED_OFF, ...names].map((name) => ({
+    name,
+    count: rows.filter(({ item }) => inGroup(item, name)).length,
+  }));
 }
 
 /** Categories with their sections; what the filter leaves empty is not shown. */
 export function sectionsOf({ sections }: FeatureListResponse, group: string) {
   const categories = new Map<string, { name: string; rows: FeatureRow[] }[]>();
   for (const { category, name, items } of sections) {
-    const rows = rowsOf(items).filter(({ item }) => group === EVERYTHING || item.group.label === group);
+    const rows = rowsOf(items).filter(({ item }) => inGroup(item, group));
     if (rows.length > 0) categories.set(category, [...(categories.get(category) ?? []), { name, rows }]);
   }
   return [...categories].map(([name, list]) => ({ name, sections: list }));
@@ -58,4 +62,11 @@ export function changeOf(
 export function losers(item: FeatureListItem, group: string, { plans }: FeatureListResponse): string[] {
   const from = plans.findIndex(({ name }) => name === group);
   return plans.filter(({ name }, index) => item.plans[name] && (from < 0 || index < from)).map(({ label }) => label);
+}
+
+export function offWarning(item: FeatureListItem): string {
+  const signIn = item.id === "google" || item.id === "passkey";
+  return signIn
+    ? "Whoever has no other way to sign in cannot come back until it is on again. The website follows within a minute."
+    : "Nobody will have it, those who paid and admins included. The website and the bot follow within a minute.";
 }

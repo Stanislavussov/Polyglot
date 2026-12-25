@@ -66,6 +66,7 @@ export type {
   MistakeSrsState,
   NewLearningMistake,
 } from "./ports/learning-mistake.repository.js";
+export type { LearningPathRepository, LearningPathState } from "./ports/learning-path.repository.js";
 export type { LoginVerifier, VerifiedLogin } from "./ports/login-verifier.port.js";
 export type { LookupSectionsRepository, StoredLookupSection } from "./ports/lookup-sections.repository.js";
 export type { MailMessage, MailPort } from "./ports/mail.port.js";
@@ -178,6 +179,7 @@ export type {
   WordPair,
   WordToShare,
 } from "./ports/shared-word.repository.js";
+export type { StudyDayRepository } from "./ports/study-day.repository.js";
 export type {
   CreateSubscriptionInput,
   Subscription,
@@ -380,6 +382,7 @@ export {
   type SaveProfileOutcome,
   saveLearnerProfile,
 } from "./modules/learner-profile/service.js";
+export * from "./modules/learning-path/index.js";
 export { finishLesson, type LessonChunk, type LessonLine, takeLessonChunk } from "./modules/lesson/lesson.service.js";
 export {
   acceptsLessonChunks,
@@ -473,7 +476,7 @@ export {
   safeTimezone,
 } from "./modules/momentum/progress-goals.js";
 export * from "./modules/notifications/index.js";
-export { firstStepsFor, SETUP_DONE_STEP, SETUP_LEFT_STEP } from "./modules/onboarding/first-steps.js";
+export { firstStepsFor, installOfferDue, SETUP_DONE_STEP, SETUP_LEFT_STEP } from "./modules/onboarding/first-steps.js";
 export type { HookWord, HookWordCategory } from "./modules/onboarding/hook-words.js";
 export { getHookWordLanguages, getHookWords, HOOK_WORDS } from "./modules/onboarding/hook-words.js";
 export type { ResolvedVideoSuggestion, VideoSuggestion } from "./modules/onboarding/video-suggestions.js";
@@ -505,6 +508,7 @@ export { validateLanguageSettings } from "./modules/settings/validate-language-s
 export * from "./modules/shared-dictionaries/people.js";
 export * from "./modules/shared-dictionaries/reward-list.js";
 export * from "./modules/shared-dictionaries/rewards.js";
+export * from "./modules/shared-dictionaries/study-rewards.js";
 export * from "./modules/shared-dictionaries/words.js";
 export { wordOfEntry } from "./modules/shared-words/for-learner.js";
 export * from "./modules/shared-words/link.js";

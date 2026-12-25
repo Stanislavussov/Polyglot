@@ -4,6 +4,7 @@
  * - the server never says which option is right; the last answer stores the result, and sent again stores nothing more;
  * - the real level is its own fact: the goal level in the settings stays as it was;
  * - a language the learner does not learn, and answers that fit no test, are refused;
+ * - after the test there is a plan: a goal, things for today and steps, and what the learner ticks is kept;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
 import { placementRepository, userRepository } from "@polyglot/adapter-db";
@@ -41,24 +42,24 @@ describe("web level test", () => {
     const first = await call("POST", "/api/path/level", { lang: "en", answers: "" });
     expect(first).toMatchObject({ status: 200, body: { status: "ask" } });
     const { questions } = first.body as { questions: object[] };
-    expect(questions).toHaveLength(4);
+    expect(questions).toHaveLength(6);
     for (const question of questions) expect(Object.keys(question).sort()).toEqual(["id", "options", "sentence"]);
 
     const range = { from: null, to: "A1" } as const;
     const lang = (await userRepository.getSettings(userId))?.interfaceLang === "ru" ? "ru" : "en";
     const summary = placementSummary(range, lang);
     for (let sent = 0; sent < 2; sent++) {
-      const last = await call("POST", "/api/path/level", { lang: "en", answers: "xxxxxxxx" });
+      const last = await call("POST", "/api/path/level", { lang: "en", answers: "xxxxxxxxxxxx" });
       expect(last).toEqual({ status: 200, body: { status: "done", ...summary } });
     }
     const [stored] = await placementRepository.latest(userId);
-    expect(stored).toMatchObject({ lang: "en", ...range, answers: "xxxxxxxx" });
-    expect(stored?.missed).toHaveLength(8);
+    expect(stored).toMatchObject({ lang: "en", ...range, answers: "xxxxxxxxxxxx" });
+    expect(stored?.missed).toHaveLength(12);
 
-    expect((await call("GET", "/api/path")).body).toEqual({
+    expect((await call("GET", "/api/path")).body).toMatchObject({
       languages: [
-        { lang: "en", level: summary, opensAt: null },
-        { lang: "de", level: null, opensAt: null },
+        { lang: "en", level: summary, opensAt: null, plan: { level: "A1", minutes: 30 } },
+        { lang: "de", level: null, opensAt: null, plan: null },
       ],
     });
     expect((await call("GET", "/api/me")).body).toMatchObject({ offersLevelTest: false });
@@ -71,12 +72,56 @@ describe("web level test", () => {
     expect(String(shown?.payload.text)).toContain(summary.title);
   });
 
+  it("leads on from the result: goal, day and steps, kept by language", async () => {
+    const { call, userId } = await setUp("admin");
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    await userRepository.setLanguageLevel(userId, "en", "B1");
+    type Path = {
+      languages: {
+        plan: { goal: string; minutes: number; tasks: object[]; steps: { id: string; done: boolean }[] } | null;
+      }[];
+    };
+    const plan = async () => ((await call("GET", "/api/path?tz=Europe/Prague")).body as Path).languages[0]?.plan;
+    expect(await plan()).toMatchObject({
+      goal: "B1",
+      tasks: [
+        { id: "words", done: false, target: 5 },
+        { id: "practice", done: false },
+      ],
+    });
+
+    const saved = await call("PUT", "/api/path?tz=Europe/Prague", {
+      lang: "en",
+      steps: ["A1-1"],
+      practicedToday: true,
+    });
+    expect(saved.status).toBe(200);
+    await call("PUT", "/api/path?tz=Europe/Prague", { lang: "en", minutes: 60 });
+    const after = await plan();
+    expect(after).toMatchObject({
+      minutes: 60,
+      tasks: [
+        { id: "words", target: 7 },
+        { id: "practice", done: true },
+      ],
+    });
+    expect(after?.steps.filter(({ done }) => done).map(({ id }) => id)).toEqual(["A1-1"]);
+
+    for (const payload of [
+      { lang: "fr", minutes: 30 },
+      { lang: "en", minutes: 25 },
+      { lang: "en", steps: ["Z9-1"] },
+    ]) {
+      expect((await call("PUT", "/api/path", payload)).status).toBe(400);
+    }
+  });
+
   it("refuses what is no test of this learner", async () => {
     const { call, userId } = await setUp("admin");
     for (const payload of [
       { lang: "fr", answers: "" },
       { lang: "en", answers: "9" },
-      { lang: "en", answers: "xxxxxxxxx" },
+      { lang: "en", answers: "xxxxxxxxxxxxx" },
       {},
     ]) {
       expect((await call("POST", "/api/path/level", payload)).status).toBe(400);

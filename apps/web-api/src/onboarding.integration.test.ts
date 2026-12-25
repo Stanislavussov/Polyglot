@@ -6,11 +6,15 @@
  * - the device's timezone becomes the new learner's own: daily limits end at their midnight;
  * - someone brought by a friend's link gets in with their languages alone, trial included; the rest stays in the
  *   first steps until they finish it, and finishing is not a second onboarding;
+ * - a first step done anywhere, the bot included, is ticked; one the learner cannot open is not listed, and the app is
+ *   not offered to a new account;
  * - every demo word of every language comes with its card already translated, so a tap asks the AI for nothing;
  * - completing marks the account onboarded, so the bot skips its own onboarding.
  */
+import { productEventRepository } from "@polyglot/adapter-db";
 import { getHookWordLanguages } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
+import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { createWebHarness } from "./test-helpers/web-harness.js";
 
@@ -102,5 +106,26 @@ describe("web onboarding", () => {
     expect(await me()).toMatchObject({ onboarded: true, firstSteps: { setupDone: true } });
     const subscriptions = await web.bot.services.subscriptionRepository?.findActiveByUser(id);
     expect(subscriptions?.provider).toBe("trial");
+  });
+
+  it("ticks the first steps done on the site and in the bot, and lists only those open to the learner", async () => {
+    const web = await createWebHarness();
+    const telegramId = uniqueTelegramId();
+    const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "ru", learningLangs: ["de"] });
+    const { cookie } = await web.login(telegramId);
+    const me = async () => (await web.call(cookie, "GET", "/api/me")).body;
+
+    // The level test is not open to everyone yet.
+    const nothing = { setupDone: true, translated: false, picked: false, levelTested: null };
+    expect(await me()).toMatchObject({ firstSteps: nothing, installOfferDue: false });
+
+    const step = { mode: "pick", step: "finished", at: new Date().toISOString() };
+    expect((await web.call(cookie, "POST", "/api/practice/steps", step)).status).toBe(204);
+    expect(await me()).toMatchObject({ firstSteps: { ...nothing, picked: true } });
+    await productEventRepository.record({ userId, event: "feature.run", context: "bot.translation" });
+    expect(await me()).toMatchObject({ firstSteps: { ...nothing, picked: true, translated: true } });
+
+    await web.bot.services.userRepository.updateAudienceGroup(userId, "tester");
+    expect(await me()).toMatchObject({ firstSteps: { levelTested: false }, offersLevelTest: true });
   });
 });

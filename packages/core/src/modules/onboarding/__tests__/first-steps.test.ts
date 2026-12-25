@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstStepsFor, SETUP_DONE_STEP, SETUP_LEFT_STEP } from "../first-steps.js";
+import { firstStepsFor, installOfferDue, SETUP_DONE_STEP, SETUP_LEFT_STEP } from "../first-steps.js";
 
 const now = new Date("2026-12-25T12:00:00Z");
 const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
@@ -19,5 +19,14 @@ describe("firstStepsFor", () => {
   it("leaves alone an old account onboarded by the three-screen flow, and one still in onboarding", () => {
     expect(firstStepsFor({ onboarded: true, onboardingStep: 3, createdAt: daysAgo(200) }, now)).toBeNull();
     expect(firstStepsFor({ onboarded: false, onboardingStep: 2, createdAt: daysAgo(0) }, now)).toBeNull();
+  });
+});
+
+describe("installOfferDue", () => {
+  it("waits three days from the start, and for the end of onboarding", () => {
+    expect(installOfferDue({ onboarded: true, createdAt: daysAgo(0) }, now)).toBe(false);
+    expect(installOfferDue({ onboarded: true, createdAt: daysAgo(2) }, now)).toBe(false);
+    expect(installOfferDue({ onboarded: true, createdAt: daysAgo(3) }, now)).toBe(true);
+    expect(installOfferDue({ onboarded: false, createdAt: daysAgo(30) }, now)).toBe(false);
   });
 });

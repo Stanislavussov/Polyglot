@@ -1,9 +1,9 @@
 <template>
   <div class="mt-6">
-    <AlertMessage v-if="error" role="alert">{{ error }}</AlertMessage>
-    <p v-else-if="!list" class="text-sm text-gray-500">Loading...</p>
+    <AlertMessage v-if="error" role="alert" class="mb-4">{{ error }}</AlertMessage>
+    <p v-if="!list && !error" class="text-sm text-gray-500">Loading...</p>
 
-    <template v-else>
+    <template v-if="list">
       <div class="flex flex-wrap gap-2" role="group" aria-label="Show what starts with">
         <button
           v-for="option in groups"
@@ -20,6 +20,7 @@
       <p class="mt-3 max-w-3xl text-sm text-gray-600">
         ✓ is in the plan without a number of its own, — is not in it. "Shared" numbers come from one pool of credits a
         day: using one of these features leaves less for the others. Testers and admins have everything the plans have.
+        What is off is off for everybody, admins too; to try something out alone, move it to "Admins only".
       </p>
 
       <section v-for="category in categories" :key="category.name" class="mt-8">
@@ -30,6 +31,7 @@
             <thead>
               <tr class="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-600">
                 <th scope="col" class="w-[40%] px-4 py-2 font-medium">Feature</th>
+                <th scope="col" class="w-24 px-4 py-2 font-medium">State</th>
                 <th scope="col" class="px-4 py-2 font-medium">Starts with</th>
                 <th v-for="plan in list.plans" :key="plan.name" scope="col" class="px-4 py-2 font-medium">{{ plan.label }}</th>
               </tr>
@@ -44,9 +46,27 @@
                   </ul>
                 </th>
                 <td class="px-4 py-3">
+                  <button
+                    v-if="row.item.switchable"
+                    type="button"
+                    role="switch"
+                    :aria-checked="row.item.on"
+                    :aria-label="row.item.name"
+                    :disabled="switching"
+                    class="inline-flex min-h-8 items-center gap-2 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-60"
+                    @click="row.item.on ? (closing = row.item) : flip(row.item, true)"
+                  >
+                    <span class="flex h-5 w-9 items-center rounded-full p-0.5 transition-colors" :class="row.item.on ? 'bg-indigo-600' : 'bg-gray-400'" aria-hidden="true">
+                      <span class="size-4 rounded-full bg-white transition-transform" :class="row.item.on && 'translate-x-4'"></span>
+                    </span>
+                    {{ row.item.on ? "On" : "Off" }}
+                  </button>
+                  <span v-else class="text-gray-600">{{ !row.item.on ? "Off" : row.part ? "On" : "Always on" }}</span>
+                </td>
+                <td class="px-4 py-3">
                   <span class="inline-block rounded-full px-2 py-0.5 text-xs font-medium" :class="badge(row.item.group.label)">{{ row.item.group.label }}</span>
                   <button
-                    v-if="row.item.id"
+                    v-if="row.item.movable || row.item.limits"
                     type="button"
                     class="mt-1 block min-h-8 rounded text-sm font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                     :aria-label="`Change ${row.item.name}`"
@@ -55,8 +75,8 @@
                     Change
                   </button>
                 </td>
-                <td v-for="plan in list.plans" :key="plan.name" class="px-4 py-3" :class="row.item.plans[plan.name] ? 'text-gray-900' : 'text-gray-500'">
-                  {{ answerText(row.item.plans[plan.name] ?? null) }}
+                <td v-for="plan in list.plans" :key="plan.name" class="px-4 py-3" :class="row.item.on && row.item.plans[plan.name] ? 'text-gray-900' : 'text-gray-500'">
+                  {{ row.item.on ? answerText(row.item.plans[plan.name] ?? null) : "Off" }}
                 </td>
               </tr>
             </tbody>
@@ -65,6 +85,14 @@
       </section>
 
       <FeatureChangeModal v-if="editing" :item="editing" :list="list" @close="editing = null" @saved="onSaved" />
+      <ConfirmDialog
+        :open="closing !== null"
+        :title="`Switch off ${closing?.name ?? ''}?`"
+        :message="closing ? offWarning(closing) : ''"
+        confirm-label="Switch off"
+        @cancel="closing = null"
+        @confirm="closing && flip(closing, false)"
+      />
     </template>
   </div>
 </template>
@@ -72,7 +100,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { type FeatureListItem, type FeatureListResponse, featureList } from "../lib/api";
-import { answerText, EVERYTHING, groupsOf, sectionsOf } from "../lib/feature-list";
+import { answerText, EVERYTHING, groupsOf, offWarning, sectionsOf } from "../lib/feature-list";
+import ConfirmDialog from "./ConfirmDialog.vue";
 import FeatureChangeModal from "./FeatureChangeModal.vue";
 import AlertMessage from "./ui/AlertMessage.vue";
 
@@ -80,6 +109,22 @@ const list = ref<FeatureListResponse | null>(null);
 const error = ref("");
 const shown = ref(EVERYTHING);
 const editing = ref<FeatureListItem | null>(null);
+const closing = ref<FeatureListItem | null>(null);
+const switching = ref(false);
+
+async function flip(item: FeatureListItem, on: boolean): Promise<void> {
+  closing.value = null;
+  if (!item.id) return;
+  switching.value = true;
+  error.value = "";
+  try {
+    onSaved(await featureList.change(item.id, { on }));
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : "It was not saved";
+  } finally {
+    switching.value = false;
+  }
+}
 
 function onSaved(next: FeatureListResponse): void {
   list.value = next;

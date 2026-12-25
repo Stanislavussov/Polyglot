@@ -69,7 +69,7 @@ describe("level test", () => {
     expect(dataOf(last(harness.sent, "editMessageText"))).toEqual(["lvt:en:", "lvt:en:new"]);
 
     await tap("lvt:en:");
-    for (let answers = ""; answers.length < 8; answers += "x") {
+    for (let answers = ""; answers.length < 12; answers += "x") {
       const question = last(harness.sent, "editMessageText");
       expect(textOf(question)).toContain("___");
       expect(dataOf(question)).toEqual(["0", "1", "2", "x"].map((answer) => `lvt:en:${answers}${answer}`));
@@ -77,9 +77,9 @@ describe("level test", () => {
     }
     expect(textOf(last(harness.sent, "editMessageText"))).toContain(t("placementStart", "en"));
     const [stored] = await placementRepository.latest(userId);
-    expect(stored).toMatchObject({ lang: "en", from: null, to: "A1", answers: "xxxxxxxx" });
+    expect(stored).toMatchObject({ lang: "en", from: null, to: "A1", answers: "xxxxxxxxxxxx" });
 
-    await tap("lvt:en:xxxxxxxx");
+    await tap("lvt:en:xxxxxxxxxxxx");
     expect(textOf(last(harness.sent, "editMessageText"))).toContain(t("placementStart", "en"));
     expect(await placementRepository.latest(userId)).toEqual([stored]);
     expect(await mode()).toBe("translate");

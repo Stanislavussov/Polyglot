@@ -36,14 +36,17 @@ type EntitledContext = Pick<BotContext, "services" | "user">;
  * should wear — the emoji of the tier that sells it (⭐ Plus, 💎 Pro), so the card
  * points at the same plan the upgrade screen will offer. One plan lookup per card,
  * not one per button, and none at all for a viewer who has everything.
+ * null = switched off or kept to testers: no plan sells it, so its button is not drawn.
  */
-export async function resolveLockedBadges(ctx: EntitledContext): Promise<ReadonlyMap<string, string>> {
+export async function resolveLockedBadges(ctx: EntitledContext): Promise<ReadonlyMap<string, string | null>> {
   const access = ctx.services.featureAccess ?? defaultFeatureAccess;
+  const groups = await ctx.services.settings.getFeatureGroups();
   // What no plan sells has no badge to look up.
-  const states = await resolveFeatureStates(access, ctx.user, PLAN_FEATURES);
+  const states = await resolveFeatureStates(access, ctx.user, PLAN_FEATURES, new Set(), groups);
   const locked = PLAN_FEATURES.filter((key) => states.get(key) === "locked");
-  if (locked.length === 0) return new Map();
-  return resolveFeatureBadges(ctx, locked);
+  const closed = PLAN_FEATURES.filter((key) => states.get(key) === "off");
+  const badges = locked.length === 0 ? [] : await resolveFeatureBadges(ctx, locked);
+  return new Map<string, string | null>([...badges, ...closed.map((key) => [key, null] as const)]);
 }
 
 /**

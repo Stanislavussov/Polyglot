@@ -10,7 +10,7 @@ import { SKIP, useLevelTest } from "./use-level-test";
 
 const block = (name: string): LevelStep => ({
   status: "ask",
-  questions: [1, 2, 3, 4].map((n) => ({ id: `${name}${n}`, sentence: "a ___", options: ["x", "y", "z"] })),
+  questions: [1, 2, 3, 4, 5, 6].map((n) => ({ id: `${name}${n}`, sentence: "a ___", options: ["x", "y", "z"] })),
 });
 
 async function answer(test: ReturnType<typeof useLevelTest>, given: string): Promise<void> {
@@ -28,11 +28,11 @@ describe("the level test on the page", () => {
     const test = useLevelTest(send);
     await test.load();
     expect(test.question.value?.id).toBe("a1");
-    await answer(test, "01x2");
+    await answer(test, "01x201");
     expect(test.question.value?.id).toBe("b1");
-    await answer(test, "0000");
+    await answer(test, "000000");
     expect(test.outcome.value).toEqual(done);
-    expect(send.mock.calls.map(([answers]) => answers)).toEqual(["", "01x2", "01x20000"]);
+    expect(send.mock.calls.map(([answers]) => answers)).toEqual(["", "01x201", "01x201000000"]);
   });
 
   it("forgets the next level when an answer before it is taken back", async () => {
@@ -43,11 +43,11 @@ describe("the level test on the page", () => {
       .mockResolvedValueOnce(block("c"));
     const test = useLevelTest(send);
     await test.load();
-    await answer(test, "0000");
+    await answer(test, "000000");
     test.back();
-    expect(test.question.value?.id).toBe("a4");
+    expect(test.question.value?.id).toBe("a6");
     await answer(test, "x");
-    expect(send).toHaveBeenLastCalledWith("000x");
+    expect(send).toHaveBeenLastCalledWith("00000x");
     expect(test.question.value?.id).toBe("c1");
   });
 
@@ -59,10 +59,10 @@ describe("the level test on the page", () => {
       .mockResolvedValueOnce(block("b"));
     const test = useLevelTest(send);
     await test.load();
-    await answer(test, "0000");
+    await answer(test, "000000");
     expect(test.failed.value).toBe(true);
     await test.load();
-    expect(send).toHaveBeenLastCalledWith("0000");
+    expect(send).toHaveBeenLastCalledWith("000000");
     expect(test.failed.value).toBe(false);
     expect(test.question.value?.id).toBe("b1");
   });

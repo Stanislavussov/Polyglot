@@ -53,17 +53,17 @@ function answersUpTo(top: string | null, lang = "en"): string {
 describe("the answers are the state", () => {
   it("asks what is left of a level, then the next level", () => {
     const start = playPlacement("en", "");
-    expect(start).toMatchObject({ status: "ask", questions: [{ id: "en-A2-1" }, {}, {}, { id: "en-A2-4" }] });
-    expect(playPlacement("en", "xx")).toMatchObject({ questions: [{ id: "en-A2-3" }, { id: "en-A2-4" }] });
-    expect(playPlacement("en", "xxxx")).toMatchObject({ questions: [{ id: "en-A1-1" }, {}, {}, {}] });
-    expect(playPlacement("en", answersUpTo("C1").slice(0, 4))).toMatchObject({
-      questions: [{ id: "en-B1-1" }, {}, {}, {}],
+    expect(start).toMatchObject({ status: "ask", questions: [{ id: "en-A2-w1" }, {}, {}, {}, {}, { id: "en-A2-g2" }] });
+    expect(playPlacement("en", "xxxx")).toMatchObject({ questions: [{ id: "en-A2-c1" }, { id: "en-A2-g2" }] });
+    expect(playPlacement("en", "xxxxxx")).toMatchObject({ questions: [{ id: "en-A1-w1" }, {}, {}, {}, {}, {}] });
+    expect(playPlacement("en", answersUpTo("C1").slice(0, 6))).toMatchObject({
+      questions: [{ id: "en-B1-w1" }, {}, {}, {}, {}, {}],
     });
   });
 
   it("refuses what fits no test", () => {
     expect(playPlacement("en", "3")).toBeNull();
-    expect(playPlacement("en", "xxxxxxxxx")).toBeNull();
+    expect(playPlacement("en", "xxxxxxxxxxxxx")).toBeNull();
     expect(playPlacement("xx", "")).toBeNull();
   });
 
@@ -91,7 +91,7 @@ describe("taking the test", () => {
     expect(await take(answersUpTo("A2"))).toEqual(done);
     expect(await take(answersUpTo("A2"))).toEqual(done);
     expect(rows).toHaveLength(1);
-    expect(rows[0]?.missed).toEqual(["en-B1-1", "en-B1-2", "en-B1-3", "en-B1-4"]);
+    expect(rows[0]?.missed).toEqual(["w1", "g1", "p1", "w2", "c1", "g2"].map((id) => `en-B1-${id}`));
   });
 
   it("opens again after a month, for each language by itself", async () => {

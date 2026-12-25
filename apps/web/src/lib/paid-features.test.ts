@@ -47,7 +47,7 @@ describe("a lock that is out of date", () => {
     expect(currentState("etymology", "locked")).toBe("ok");
     expect(currentState("mentor", "locked")).toBe("locked");
     expect(currentState("mentor", "ok")).toBe("ok");
-    expect(currentState("pronunciation", "locked")).toBe("locked");
+    expect(currentState("pronunciation", "locked")).toBe("off");
   });
 
   it("is found out by asking the server again, once the plan has the feature", async () => {

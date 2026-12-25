@@ -6,7 +6,7 @@
  * could never unlock it. The badge is now the glyph of the cheapest tier on sale
  * that grants the feature, which is the same tier the offer opens by naming.
  */
-import { FEATURE_KEYS, type PlanLimitConfig, type ServiceContainer } from "@polyglot/core";
+import { FEATURE_KEYS, OFF_GROUP, type PlanLimitConfig, type ServiceContainer } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { createServicesStub, createSettingsStub } from "../../../test-helpers/services-stub.js";
 import type { BotContext } from "../../../types.js";
@@ -42,13 +42,14 @@ function plan(name: string, priceUsdCents: number | null): PlanLimitConfig {
 
 const LADDER = [plan("free", null), plan("plus", 500), plan("pro", 1000)];
 
-function createCtx(opts: { granted: string[]; plans?: PlanLimitConfig[] }) {
+function createCtx(opts: { granted: string[]; plans?: PlanLimitConfig[]; groups?: Record<string, string> }) {
   return {
     user: { id: 1, audienceGroup: "product", subscriptionPlan: "free" },
     services: createServicesStub({
       settings: {
         ...createSettingsStub(),
         getPlanLimits: vi.fn().mockResolvedValue(opts.plans ?? LADDER),
+        getFeatureGroups: vi.fn().mockResolvedValue(opts.groups ?? {}),
       },
       featureAccess: {
         listFeatures: vi.fn().mockResolvedValue(new Set(opts.granted)),
@@ -87,6 +88,13 @@ describe("resolveLockedBadges", () => {
 
     expect(await resolveLockedBadges(ctx)).toEqual(new Map());
     expect(ctx.services.settings.getPlanLimits).not.toHaveBeenCalled();
+  });
+
+  it("marks what is switched off as not offered, instead of selling it", async () => {
+    const badges = await resolveLockedBadges(createCtx({ granted: [], groups: { mentor: OFF_GROUP } }));
+
+    expect(badges.get(FEATURE_KEYS.mentor)).toBeNull();
+    expect(badges.get(FEATURE_KEYS.clarification)).toBe("⭐");
   });
 
   it("falls back to the neutral glyph when no plan is on sale yet", async () => {

@@ -1681,6 +1681,37 @@ export const placementResults = pgTable(
   (t) => [index("placement_results_user_lang_idx").on(t.userId, t.lang, t.createdAt)],
 );
 
+/** What a learner chose and ticked on the Path of one language. */
+export const learningPaths = pgTable(
+  "learning_paths",
+  {
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    lang: text("lang").notNull(),
+    /** Minutes a day the learner wants to give. */
+    minutes: integer("minutes").default(30).notNull(),
+    /** Step ids of core `pathSteps`. */
+    steps: text("steps").array().default([]).notNull(),
+    /** `YYYY-MM-DD` on the learner's calendar. */
+    practicedOn: text("practiced_on"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.lang] })],
+);
+
+/** Days on which a learner studied, for the rewards: `momentum_events` they come from is pruned after 90 days. */
+export const studyDays = pgTable(
+  "study_days",
+  {
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    day: text("day").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.day] })],
+);
+
 // ─────────────────────────────────────────────
 // Video vocabulary — YouTube video processing requests
 // ─────────────────────────────────────────────

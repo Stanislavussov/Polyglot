@@ -39,6 +39,9 @@ const list = (name, fallback) => (process.env[name] ?? fallback).split(",").filt
 const ALL_VIEWS =
   "320x568,360x740,390x844,430x932,667x375,844x390,507x1024,744x1133,1133x744,820x1180,1180x820,1024x1366,1366x1024,1440x900,1920x1080".split(",");
 
+// The account is asked with the time zone in its address, which a plain "**/api/me" does not match.
+const ME = /\/api\/me(\?|$)/;
+
 // The type scale of @docs/agents/web-design.md; 12px is the phone navigation bar's label only.
 const TYPE_SCALE = new Set(["12px", "15px", "17px", "20px", "24px", "30px"]);
 const FONT_FAMILIES = new Set(["DM Sans", "Manrope"]);
@@ -619,7 +622,7 @@ async function lockWalk(page, shot) {
   return states;
 }
 
-/** The level test: a question, a double tap that must answer only one, back, and the test to its end. */
+/** The plan (goal and time open, a step ticked), then the level test: a double tap must answer only one, back, the end. */
 async function pathWalk(page, shot) {
   const states = {};
   const check = async (state) => {
@@ -627,16 +630,22 @@ async function pathWalk(page, shot) {
     states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
     await shot(state);
   };
+  await page.locator("details summary").first().click();
+  await page.locator("[aria-labelledby=path-minutes] button").last().click();
+  await page.locator("[aria-current=step] button").click();
+  if ((await page.locator("li > button[aria-pressed=true]").count()) !== 2) throw new Error("a ticked step did not show as done");
+  await check("plan");
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
+  await page.locator(".filter-chip").nth(1).click();
   await page.locator("article.card .btn-primary").first().click();
   await page.locator("article.card .choice").first().waitFor();
   await check("question");
   await page.locator("article.card .choice").first().dblclick();
   await page.waitForTimeout(400);
-  if ((await done()) !== "6") throw new Error("a double tap answered two questions");
+  if ((await done()) !== "4") throw new Error("a double tap answered two questions");
   await page.locator("article.card .btn-icon").first().click();
   if ((await done()) !== "0") throw new Error("back did not take the answer back");
-  for (let n = 0; n < 4; n++) {
+  for (let n = 0; n < 6; n++) {
     await page.waitForTimeout(400);
     await page.locator("article.card .choice").first().click();
   }
@@ -785,10 +794,10 @@ async function reactionWalk(page, shot) {
 
 /** A newcomer: the first steps stand on top, the monster is still the app's. */
 async function asNewcomer(context) {
-  await context.route("**/api/me", async (route) => {
+  await context.route(ME, async (route) => {
     const response = await route.fetch();
     const me = await response.json();
-    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
+    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone: false, translated: true, picked: false, levelTested: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
   });
   await context.route("**/api/profile", (route) => route.fulfill({ json: route.request().postDataJSON() }));
 }
@@ -796,15 +805,20 @@ async function asNewcomer(context) {
 /** The monster is made in a sheet over the page; saving closes it and marks the step done. */
 async function stepsWalk(page, shot) {
   const check = stageChecker(page, (name) => shot(name, false));
-  const step = page.locator("[aria-labelledby=first-steps-title] li").nth(1);
+  const steps = page.locator("#first-steps");
   const sheet = page.locator("[role=dialog]");
-  await step.locator("button").click();
-  await sheet.locator("form").waitFor();
+  const open = async () => {
+    await steps.click();
+    await sheet.locator("li button").last().click();
+    await sheet.locator("form").waitFor();
+  };
+  const focusOnSteps = () => steps.evaluate((button) => button === document.activeElement);
+  await open();
   await check("sheet");
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "detached" });
-  if (!(await step.locator("button").evaluate((button) => button === document.activeElement))) throw new Error("focus did not return to the step");
-  await step.locator("button").click();
+  if (!(await focusOnSteps())) throw new Error("focus did not return to the first steps");
+  await open();
   await sheet.locator("fieldset label").nth(2).click();
   await sheet.locator("#nickname").scrollIntoViewIfNeeded();
   await check("sheet_name");
@@ -813,15 +827,17 @@ async function stepsWalk(page, shot) {
   await sheet.locator("button[type=submit]").click();
   await sheet.waitFor({ state: "detached" });
   if (!page.url().endsWith("/translate/")) throw new Error("making the monster left the page");
-  if ((await step.count()) !== 1 || (await step.locator("button").count())) throw new Error("the monster's step is not marked done");
-  if (await page.evaluate(() => document.activeElement === document.body)) throw new Error("focus was lost after the monster was saved");
+  if (!(await focusOnSteps())) throw new Error("focus was lost after the monster was saved");
+  await steps.click();
+  await sheet.locator("li").first().waitFor();
+  if (await sheet.locator("li").last().locator("button").count()) throw new Error("the monster's step is not marked done");
   await check("done");
   return check.stages;
 }
 
 /** The friend's words need the learner's own monster, which the canned learner has not made. */
 async function withOwnMonster(context) {
-  await context.route("**/api/me", async (route) => {
+  await context.route(ME, async (route) => {
     const response = await route.fetch();
     const me = await response.json();
     const { friend } = await (await context.request.get(`http://localhost:${PORT}/api/friends/3/words`)).json();

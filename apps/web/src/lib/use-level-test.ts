@@ -2,14 +2,14 @@ import { computed, ref } from "vue";
 import type { LevelQuestion, LevelStep } from "./types";
 
 /** Questions of one level; the server says which level comes next once all of them are answered. */
-const BLOCK = 4;
+const BLOCK = 6;
 /** The most a learner can be asked: four levels. */
-const LONGEST = 16;
+const LONGEST = 24;
 export const SKIP = "x";
 
 /**
  * The level test on the page. The answers are the whole state (see `playPlacement` in core): the questions of a level
- * come at once, so only every fourth answer waits for the network.
+ * come at once, so only every sixth answer waits for the network.
  */
 export function useLevelTest(send: (answers: string) => Promise<LevelStep>) {
   const questions = ref<LevelQuestion[]>([]);

@@ -25,7 +25,7 @@
             :bot-id="config.botId"
             :google-client-id="config.googleClientId"
             :telegram-href="config.botSignIn.href"
-            :passkey="passkeysWork()"
+            :passkey="config.passkey && passkeysWork()"
             :busy="notice === 'signing-in'"
             @passkey="openPasskey"
             @telegram-opened="waitForBot(config.botSignIn, Date.now())"
@@ -113,7 +113,7 @@ const NOTICE_TEXT: Record<Exclude<Notice, "signing-in">, string> = {
 // confirmation, nor in an installed app, where it opens as a separate browser that cannot answer this page.
 const phoneWorks = !inTelegramBrowser() && !isStandalone();
 const phoneReady = ref(false);
-const config = ref<{ botId: number; botSignIn: BotSignIn; googleClientId: string | null } | null>(null);
+const config = ref<{ botId: number; botSignIn: BotSignIn; googleClientId: string | null; passkey: boolean } | null>(null);
 const choosingPasskey = ref(false);
 const title = ref<HTMLElement | null>(null);
 const waiting = ref<BotSignIn | null>(null);
@@ -211,6 +211,7 @@ async function showSignIn(): Promise<void> {
         botId: auth.botId,
         botSignIn: saved?.signIn ?? (await newBotSignIn(auth.botLoginUrl)),
         googleClientId: auth.googleClientId,
+        passkey: auth.passkey,
       };
       if (saved) waitForBot(saved.signIn, saved.since);
       // A blocked telegram.org only takes this second way away.

@@ -1,3 +1,4 @@
+import type { PathMinutes, PathPractice } from "@polyglot/core";
 import type { Monster } from "@polyglot/core/learner-profile";
 import type { FeatureState } from "@polyglot/core/paid-features";
 import type { RewardId } from "@polyglot/core/rewards";
@@ -10,7 +11,15 @@ export interface Me {
   onboarded: boolean;
   interfaceLang: string;
   /** Null for whoever needs no list of first steps. */
-  firstSteps?: { setupDone: boolean } | null;
+  firstSteps?: {
+    setupDone: boolean;
+    translated: boolean;
+    /** Null: not open to this learner, so not listed. The same for the level test. */
+    picked: boolean | null;
+    levelTested: boolean | null;
+  } | null;
+  /** The account is old enough to be offered the app. */
+  installOfferDue?: boolean;
   /** Null until onboarding is done. */
   profile: LearnerProfile | null;
   /** Whether friends may see how this learner is doing. */
@@ -563,6 +572,27 @@ export interface PathLanguage {
   level: LevelSummary | null;
   /** When the test may be taken again; null: now. */
   opensAt: string | null;
+  /** Null until the level is known. */
+  plan: PathPlan | null;
+}
+
+export interface PathPlan {
+  goal: GoalLevel;
+  minutes: PathMinutes;
+  /** When the goal is reached, for every pace. */
+  arrivals: { minutes: PathMinutes; at: string }[];
+  tasks: { id: "review" | "words" | "practice"; done: boolean; count: number; target: number }[];
+  /** The level the steps lead to. */
+  level: GoalLevel;
+  steps: { id: string; done: boolean; practice: PathPractice[] }[];
+}
+
+export interface PathPatch {
+  lang: string;
+  minutes?: PathMinutes;
+  /** Every step ticked, not only the one just pressed. */
+  steps?: string[];
+  practicedToday?: boolean;
 }
 
 export interface LevelQuestion {
@@ -577,41 +607,10 @@ export type LevelStep =
   | ({ status: "done" } & LevelSummary)
   | { status: "wait"; until: string };
 
-export type Progress =
-  | { enabled: false }
-  | {
-      enabled: true;
-      title: string;
-      level: number;
-      phrase: string;
-      recovery: string | null;
-      stats: string[];
-      reviewLabel: string;
-      metrics: ProgressMetrics;
-      /** Absent while the goal ladder is hidden. */
-      ladder?: { lines: string[]; nearest: string | null };
-    };
-
-export type MomentumBand = "resting" | "warming" | "steady" | "strong";
+/** What was done, in three figures. */
+export type Progress = { enabled: false } | { enabled: true; known: number; learning: number; activeDays: number };
 
 export type WordStage = "new" | "learning" | "known" | "mature";
-
-/** Raw numbers behind the Progress page; the web draws them, the bot keeps its text lines. */
-export interface ProgressMetrics {
-  band: MomentumBand;
-  words: number;
-  mature: number;
-  /** Every saved word on one stage; the four add up to `words`. */
-  stages: Record<WordStage, number>;
-  due: number;
-  /** Active days over the last 4 weeks. */
-  activeDays: number;
-  ladder?: {
-    day: { reviews: number; target: number; done: boolean };
-    week: { days: number; target: number; met: boolean };
-    milestone: { target: number; remaining: number } | null;
-  };
-}
 
 export interface LoaderPhrases {
   emoji: string[];

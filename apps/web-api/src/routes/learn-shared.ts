@@ -8,11 +8,22 @@ import {
   isSupported,
   logEvent,
   type SupportedLang,
+  safeTimezone,
   type User,
   type UserLanguageSettings,
 } from "@polyglot/core";
 import type { FastifyReply } from "fastify";
 import type { WebServices } from "../services.js";
+
+/**
+ * The learner's calendar. Most rows still hold the default UTC, which nobody chose: there the browser knows better, and
+ * "in the morning" means their morning.
+ */
+export function learnerZone(stored: string | undefined, query: unknown): string {
+  if (stored && stored !== "UTC") return safeTimezone(stored);
+  const { tz } = (query ?? {}) as { tz?: unknown };
+  return safeTimezone(typeof tz === "string" ? tz : stored);
+}
 
 export async function learnerSettings(
   services: WebServices,

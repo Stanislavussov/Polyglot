@@ -13,6 +13,7 @@ import type { IdentityRepository } from "./identity.repository.js";
 import type { LanguageCachePort } from "./language-cache.port.js";
 import type { LanguageDetectionRepository } from "./language-detection.repository.js";
 import type { LearningMistakeRepository } from "./learning-mistake.repository.js";
+import type { LearningPathRepository } from "./learning-path.repository.js";
 import type { MentorMessageRepository } from "./mentor-message.repository.js";
 import type { NotificationRepository } from "./notification.repository.js";
 import type { NotificationTemplateRepository } from "./notification-template.repository.js";
@@ -20,6 +21,7 @@ import type { OnboardingDemoCardRepository } from "./onboarding-demo-card.reposi
 import type { PaymentPort } from "./payment.port.js";
 import type { PlacementRepository } from "./placement.repository.js";
 import type { ProductEventRepository } from "./product-event.repository.js";
+import type { ProgressRepository } from "./progress.repository.js";
 import type { PromoRepository } from "./promo.repository.js";
 import type { QuickTranslationRepository } from "./quick-translation.repository.js";
 import type { ReportedIssueRepository } from "./reported-issue.repository.js";
@@ -27,6 +29,7 @@ import type { RequestTimingRepository } from "./request-timing.repository.js";
 import type { RewardRepository } from "./reward.repository.js";
 import type { SettingsPort } from "./settings.port.js";
 import type { SharedDictionaryRepository } from "./shared-dictionary.repository.js";
+import type { StudyDayRepository } from "./study-day.repository.js";
 import type { SubscriptionRepository } from "./subscription.repository.js";
 import type { TranslationRequestRepository } from "./translation-request.repository.js";
 import type { TranslationTemplateRepository } from "./translation-template.repository.js";
@@ -73,6 +76,9 @@ export interface ServiceContainer {
   learningMistakeRepository: LearningMistakeRepository;
   /** The level a learner really has, from the level test (Task 100). */
   placementRepository: PlacementRepository;
+  learningPathRepository: LearningPathRepository;
+  studyDayRepository: StudyDayRepository;
+  progressRepository: ProgressRepository;
   /** Effort journal and momentum snapshot — the only writer of `momentum_events` (Task 81). */
   momentumService: MomentumService;
   /** Goal ladder on `/progress`: month ledger and the every-N-months reward. */

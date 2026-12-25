@@ -1,7 +1,7 @@
 import { PLACEMENT_LEVELS, type PlacementLevel, type PlacementQuestion, placementQuestions } from "./questions.js";
 
-/** Three of four: a learner who only guesses among three options gets there about one time in nine. */
-export const PLACEMENT_PASS = 3;
+/** Four of six: a learner who only guesses among three options gets there about one time in ten. */
+export const PLACEMENT_PASS = 4;
 
 /** Not the middle level: a beginner must not meet a wall of B1 sentences first. */
 const FIRST_LEVEL: PlacementLevel = "A2";

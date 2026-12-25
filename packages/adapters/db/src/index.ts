@@ -71,6 +71,7 @@ export type {
 export { languageDetectionRepository } from "./repositories/language-detection.repository.js";
 export { learnerProfileRepository } from "./repositories/learner-profile.repository.js";
 export { learningMistakeRepository } from "./repositories/learning-mistake.repository.js";
+export { learningPathRepository } from "./repositories/learning-path.repository.js";
 export { lookupHistoryRepository } from "./repositories/lookup-history.repository.js";
 export { lookupSectionsRepository } from "./repositories/lookup-sections.repository.js";
 export { mentorMessageRepository } from "./repositories/mentor-message.repository.js";
@@ -144,6 +145,7 @@ export { sharedDictionaryRepository } from "./repositories/shared-dictionary.rep
 export { sharedWordRepository } from "./repositories/shared-word.repository.js";
 export type { AdminOverviewStats } from "./repositories/stats.repository.js";
 export { statsRepository } from "./repositories/stats.repository.js";
+export { studyDayRepository } from "./repositories/study-day.repository.js";
 export type {
   CreateSubscriptionInput,
   Subscription,
