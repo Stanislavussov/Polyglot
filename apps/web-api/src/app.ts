@@ -152,7 +152,7 @@ export async function buildWebApiApp(
   promoRoutes(app, services);
   reportRoutes(app, services);
   mentorChatRoutes(app, services);
-  learnPracticeRoutes(app, services);
+  learnPracticeRoutes(app, services, config.jwtSecret);
   wordPickerRoutes(app, services);
   videoRoutes(app, services);
   articleRoutes(app, services);

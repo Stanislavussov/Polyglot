@@ -79,7 +79,16 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
         name: "Word audio",
         feature: "pronunciation",
         gate: { key: "pronunciation" },
-        modes: ["Translation card", "Dictionary", "Review", "Word of the day", "Word picks", "Word snake", "Extension"],
+        modes: [
+          "Translation card",
+          "Dictionary",
+          "Review",
+          "Word of the day",
+          "Word picks",
+          "Word snake",
+          "Expressions",
+          "Extension",
+        ],
       },
       {
         name: "Voice input",

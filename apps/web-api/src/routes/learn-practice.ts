@@ -16,17 +16,28 @@ import {
   resolveMentorModels,
   TRANSLATION_HARD_TIMEOUT_MS,
   t,
+  type User,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
+import { readSpeechToken, signSpeechToken } from "../auth/extension-token.js";
 import type { WebServices } from "../services.js";
+import { audioAccess, speak } from "./card-audio.js";
 import { learnerSettings, meterCredits } from "./learn-shared.js";
 
 const grammarBody = z.object({ text: z.string().trim().min(1) });
 const expressionBody = z.object({ avoid: z.array(z.string().max(300)).max(10).optional() });
+const speechBody = z.object({ token: z.string().min(1).max(2_000) });
 
 /** The bot's two text practices on the web: grammar check and the expressions feed. */
-export function learnPracticeRoutes(app: FastifyInstance, services: WebServices): void {
+export function learnPracticeRoutes(app: FastifyInstance, services: WebServices, secret: string): void {
+  // An expression is stored nowhere, so a signed token names its text: nobody spends credits on free text.
+  async function expressionAudio(user: User, lang: string, text: string, nativeLang: string) {
+    // As on every card, the learner's own language is not spoken.
+    if (lang === nativeLang) return null;
+    return { access: await audioAccess(services, user), token: signSpeechToken(secret, user.id, { lang, text }) };
+  }
+
   app.post("/api/grammar-check", async (request, reply) => {
     const parsed = grammarBody.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ code: "invalid_text" });
@@ -124,10 +135,18 @@ export function learnPracticeRoutes(app: FastifyInstance, services: WebServices)
         { generateObjectFn: services.ai.generateObject, modelId: model },
       );
       await recordAiUsage(buildQuotaPorts(services), user.id, "expression", creditCost, expression.lang, [nativeLang]);
-      return { expression };
+      const audio = await expressionAudio(user, expression.lang, expression.expression, nativeLang);
+      return { expression: { ...expression, audio } };
     } catch (err) {
       logEvent("expression.failed", { channel: "web", ...errorFields(err) }, "error");
       return reply.status(502).send({ code: "expression_failed" });
     }
+  });
+
+  app.post("/api/expressions/audio", async (request, reply) => {
+    const parsed = speechBody.safeParse(request.body);
+    const spoken = parsed.success ? readSpeechToken(secret, request.learner.id, parsed.data.token) : null;
+    if (!spoken) return reply.status(400).send({ code: "invalid_token" });
+    return speak(services, request.learner, reply, spoken.lang, spoken.text);
   });
 }

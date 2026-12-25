@@ -416,7 +416,7 @@ export function fixtures(long, ui = "en") {
     "GET /videos/1": { video, page: 1, totalPages: 3, totalPhrases: 23, phrases: [1, 2, 3].map(phrase) },
     "GET /articles": { articles: [article, { ...article, id: 2, status: "failed" }], page: 1, totalPages: 1 },
     "GET /articles/1": { article, page: 1, totalPages: 1, phrases: [1, 2, 3].map(phrase) },
-    "POST /expressions": { expression: { expression: long ? W.sentence : "Daumen drücken", translation: W.tr, meaning: W.sentence, sourceKind: "idiom", sourceTitle: null, example: W.sentence, lang: "de" } },
+    "POST /expressions": { expression: { expression: long ? W.sentence : "Daumen drücken", translation: W.tr, meaning: W.sentence, sourceKind: "idiom", sourceTitle: null, example: W.sentence, lang: "de", audio: { access: "ok", token: "expression" } } },
     "POST /grammar-check": {
       status: "checked",
       language: "de",
