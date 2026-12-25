@@ -1,4 +1,4 @@
-import type { PaidFeatureId } from "@polyglot/core/paid-features";
+import type { FeatureState } from "@polyglot/core/paid-features";
 import {
   AudioLines,
   Baby,
@@ -19,7 +19,7 @@ import {
 } from "lucide-vue-next";
 import type { Component } from "vue";
 import type { Hue } from "./hues";
-import type { LearnPageName, Me } from "./types";
+import type { LearnPageName } from "./types";
 
 export type GamePage = "snake" | "feed" | "explain" | "run" | "slope" | "lock";
 
@@ -30,16 +30,17 @@ export interface LearnMode {
   href: string;
   icon: Component;
   hue: Hue;
-  /** Shown only to those who have it: lessons and mistakes to testers, the talk with the tutor to the admin, the phrase run
-   *  and the slope to those who learn English, the one language they have content in. */
-  needs?: keyof LearnFeatures;
+  /** Shown only to those who learn English, the one language it has content in. */
+  needs?: "english";
   /** In no menu for anyone, the admin included (owner, 2026-12-24). The page itself still opens by its address. */
   hidden?: boolean;
-  /** Sold with a plan: without it the entry stays, wears the gem and opens the plans. Videos have none here: Free can try one. */
-  feature?: PaidFeatureId;
 }
 
-export type LearnFeatures = Pick<Me["features"], "talk" | "liveTalk"> & { english: boolean };
+/** `access`: who may open what is set in the admin panel. "off" is not offered; "locked" stays, wears the gem and opens the plans. */
+export interface LearnFeatures {
+  english: boolean;
+  access: (page: LearnMode["page"]) => FeatureState;
+}
 
 export interface ActivityGroup {
   key: "discover" | "practice" | "kids";
@@ -73,14 +74,14 @@ export const ACTIVITY_GROUPS: readonly ActivityGroup[] = [
   {
     key: "practice",
     modes: [
-      { page: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", needs: "liveTalk", hidden: true },
-      { page: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green", needs: "talk" },
+      { page: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", hidden: true },
+      { page: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green" },
       { page: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue" },
-      { page: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet", feature: "mentor" },
-      { page: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow", needs: "talk" },
+      { page: "mentor", href: "/learn/mentor/", icon: MessagesSquare, hue: "violet" },
+      { page: "mistakes", href: "/learn/mistakes/", icon: ListChecks, hue: "yellow" },
     ],
   },
-  // Last: most learners have no small child beside them. Free for everyone, for good (owner, 2026-12-24): no `needs` here.
+  // Last: most learners have no small child beside them.
   {
     key: "kids",
     modes: [{ page: "kids", href: "/learn/kids/", icon: Baby, hue: "yellow" }],
@@ -109,7 +110,7 @@ export function isGame(page: LearnMode["page"]): page is GamePage {
 }
 
 const offered = (modes: readonly LearnMode[], features: LearnFeatures): readonly LearnMode[] =>
-  modes.filter((mode) => !mode.hidden && (!mode.needs || features[mode.needs]));
+  modes.filter((mode) => !mode.hidden && (!mode.needs || features[mode.needs]) && features.access(mode.page) !== "off");
 
 export function games(features: LearnFeatures): readonly LearnMode[] {
   return offered(GAMES, features);

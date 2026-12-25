@@ -8,6 +8,7 @@ import { installSessionGuard, PAYMENT_NOTIFY_PATHS, type SessionClaims } from ".
 import { SESSION_TTL_SECONDS, sessionToken } from "./auth/session-cookie.js";
 import type { WebApiConfig } from "./config.js";
 import { contentSecurityPolicy } from "./csp.js";
+import { installFeatureGuard } from "./feature-guard.js";
 import { installFeatureTracking } from "./feature-tracking.js";
 import { articleRoutes } from "./routes/articles.js";
 import { authRoutes } from "./routes/auth.js";
@@ -107,7 +108,8 @@ export async function buildWebApiApp(
   app.addHook("preHandler", originGuard(config.appOrigin, PAYMENT_NOTIFY_PATHS));
   installSessionGuard(app, services, config.production);
   installExtensionGuard(app, services, config.jwtSecret);
-  // After both guards: a use is somebody's.
+  installFeatureGuard(app, services);
+  // After the guards: a use is somebody's.
   installFeatureTracking(app, services);
 
   app.setErrorHandler((error: FastifyError, request, reply) => {

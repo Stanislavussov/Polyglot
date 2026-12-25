@@ -44,7 +44,16 @@
                   </ul>
                 </th>
                 <td class="px-4 py-3">
-                  <span class="inline-block rounded-full px-2 py-0.5 text-xs font-medium" :class="badge(row.item.group)">{{ row.item.group }}</span>
+                  <span class="inline-block rounded-full px-2 py-0.5 text-xs font-medium" :class="badge(row.item.group.label)">{{ row.item.group.label }}</span>
+                  <button
+                    v-if="row.item.id"
+                    type="button"
+                    class="mt-1 block min-h-8 rounded text-sm font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    :aria-label="`Change ${row.item.name}`"
+                    @click="editing = row.item"
+                  >
+                    Change
+                  </button>
                 </td>
                 <td v-for="plan in list.plans" :key="plan.name" class="px-4 py-3" :class="row.item.plans[plan.name] ? 'text-gray-900' : 'text-gray-500'">
                   {{ answerText(row.item.plans[plan.name] ?? null) }}
@@ -54,6 +63,8 @@
           </table>
         </div>
       </section>
+
+      <FeatureChangeModal v-if="editing" :item="editing" :list="list" @close="editing = null" @saved="onSaved" />
     </template>
   </div>
 </template>
@@ -62,17 +73,26 @@
 import { computed, onMounted, ref } from "vue";
 import { type FeatureListItem, type FeatureListResponse, featureList } from "../lib/api";
 import { answerText, EVERYTHING, groupsOf, sectionsOf } from "../lib/feature-list";
+import FeatureChangeModal from "./FeatureChangeModal.vue";
 import AlertMessage from "./ui/AlertMessage.vue";
 
 const list = ref<FeatureListResponse | null>(null);
 const error = ref("");
 const shown = ref(EVERYTHING);
+const editing = ref<FeatureListItem | null>(null);
+
+function onSaved(next: FeatureListResponse): void {
+  list.value = next;
+  editing.value = null;
+  // The group the filter showed may have just lost its last feature.
+  if (!groups.value.some(({ name }) => name === shown.value)) shown.value = EVERYTHING;
+}
 
 const groups = computed(() => (list.value ? groupsOf(list.value) : []));
 const categories = computed(() => (list.value ? sectionsOf(list.value, shown.value) : []));
 
 const PLAN_BADGES = ["bg-gray-100 text-gray-800", "bg-blue-100 text-blue-800", "bg-indigo-100 text-indigo-800"];
-function badge(group: FeatureListItem["group"]): string {
+function badge(group: string): string {
   const plan = list.value?.plans.findIndex(({ label }) => label === group) ?? -1;
   return plan < 0 ? "bg-amber-100 text-amber-900" : (PLAN_BADGES[Math.min(plan, PLAN_BADGES.length - 1)] ?? "");
 }

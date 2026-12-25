@@ -10,6 +10,7 @@
 import {
   checkGrammar,
   errorFields,
+  FEATURE_KEYS,
   GRAMMAR_CATEGORY_KEYS,
   GRAMMAR_CHECK_MAX_TOKENS,
   GRAMMAR_MAX_INPUT_LENGTH,
@@ -40,6 +41,7 @@ import {
 } from "../../utils/long-op.js";
 import { replyWithRetry } from "../../utils/retry-action.js";
 import { activateTranslateMode } from "../translate.scene.js";
+import { ensurePaidFeatureForMessage } from "./paid-feature.helper.js";
 
 export const GRAMMAR_EXIT_CALLBACK = "grammar:exit";
 
@@ -147,6 +149,10 @@ export async function handleGrammarCheckText(ctx: BotContext, text: string): Pro
 
   // Re-checked on every turn, not only on entry: the mode outlives the day the
   // user entered it in, and a downgrade lands while the mode is still active.
+  if (!(await ensurePaidFeatureForMessage(ctx, FEATURE_KEYS.grammar, lang))) {
+    await leaveSpentMode(ctx);
+    return;
+  }
   const plan = ctx.user.subscriptionPlan;
   if (!(await ensureGrammarCheckDailyQuota(ctx, plan, lang))) {
     await leaveSpentMode(ctx);

@@ -3,7 +3,6 @@ import {
   type ConversationDeps,
   type ConversationSession,
   type ConversationSetup,
-  type FeatureKey,
   lessonOrder,
   logEvent,
   resolveConversationSetup,
@@ -11,7 +10,7 @@ import {
 } from "@polyglot/core";
 import type { FastifyReply } from "fastify";
 import type { WebServices } from "../services.js";
-import { featureLocked, hasFeature, learnerSettings } from "./learn-shared.js";
+import { learnerSettings } from "./learn-shared.js";
 
 /** What a talk with the tutor and a recorded lesson both stand on. */
 export function deps(services: WebServices): ConversationDeps {
@@ -52,17 +51,6 @@ export function contextFor(user: User, session: ConversationSession, loaded: Loa
     // Ending a talk and its review are never refused for a spent pool, so a refusal reads as 0.
     remainingSec: setup.minutes.ok ? setup.minutes.remainingSec : 0,
   };
-}
-
-export async function gate(
-  services: WebServices,
-  user: User,
-  reply: FastifyReply,
-  feature: FeatureKey,
-): Promise<boolean> {
-  if (await hasFeature(services, user, feature)) return true;
-  await featureLocked(reply, feature);
-  return false;
 }
 
 export async function refuseSpentPool(reply: FastifyReply, user: User, loaded: Loaded): Promise<boolean> {

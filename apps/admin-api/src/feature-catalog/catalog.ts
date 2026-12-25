@@ -14,7 +14,7 @@ export type LimitId =
   | "talk"
   | "lessons";
 
-/** What decides who may use it. `key`: the plan has to include it. `pool`: paid from the day's shared credits. */
+/** What decides who may use it, on top of its group (`feature_groups`). `key`: the plan has to include it. `pool`: paid from the day's shared credits. */
 export interface Gate {
   key?: FeatureKey;
   limit?: LimitId;
@@ -27,7 +27,7 @@ export interface CatalogItem {
   /** The name it is counted under on the Features page. */
   feature?: ProductFeature;
   about?: string;
-  /** Absent: free for everyone, without a number. */
+  /** Absent: no number and no key, so its group alone decides, or it is free for everyone. */
   gate?: Gate;
   /** Ways to use it that come with it. */
   modes?: readonly string[];
@@ -61,7 +61,12 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     category: "Translation and dictionary",
     name: "Translation",
     items: [
-      { name: "Translation card", feature: "translation", gate: { limit: "translations" } },
+      {
+        name: "Translation card",
+        feature: "translation",
+        about: "The same number is the day's shared credits",
+        gate: { limit: "translations" },
+      },
       {
         name: "Clarify, other meaning",
         feature: "clarification",
@@ -180,7 +185,7 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     items: [
       { name: "Review (cards)", feature: "cards", modes: ["Due words", "Ahead of time", "Card front settings"] },
       { name: "Grammar check", feature: "grammar", gate: { limit: "grammar" } },
-      { name: "My mistakes", feature: "mistakes", gate: { key: "liveConversation" } },
+      { name: "My mistakes", feature: "mistakes" },
     ],
   },
   {
@@ -197,14 +202,14 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
         name: "Lesson with a teacher",
         feature: "lesson",
         about: "Records a lesson and reviews it",
-        gate: { key: "liveConversation", limit: "lessons" },
+        gate: { limit: "lessons" },
         modes: ["Browser tab", "App on the computer", "Another device"],
       },
       {
         name: "Conversation with the tutor",
         feature: "talk",
         about: "Live voice talk, minutes. In no menu: opens by its address",
-        gate: { key: "liveTalk", limit: "talk" },
+        gate: { limit: "talk" },
       },
     ],
   },

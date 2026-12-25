@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import type { FeatureListItem, FeatureListResponse } from "./api";
-import { answerText, EVERYTHING, groupsOf, sectionsOf } from "./feature-list";
+import { answerText, changeOf, EVERYTHING, groupsOf, losers, sectionsOf } from "./feature-list";
 
 const item = (name: string, group: string, parts: FeatureListItem[] = []): FeatureListItem => ({
+  id: name,
   name,
   about: null,
   modes: [],
-  group,
+  group: { id: group.toLowerCase(), label: group },
+  movable: true,
+  limits: null,
   plans: {},
   parts,
 });
@@ -15,6 +18,7 @@ const list: FeatureListResponse = {
     { name: "free", label: "Free" },
     { name: "pro", label: "Pro" },
   ],
+  roles: [{ id: "role:tester", label: "Testers and admins" }],
   sections: [
     { category: "Games", name: "Word games", items: [item("Explain", "Free", [item("By voice", "Pro")])] },
     { category: "Games", name: "For children", items: [item("Kids", "Free")] },
@@ -48,5 +52,33 @@ describe("the list of all features", () => {
     expect(pro).toMatchObject([
       { name: "Games", sections: [{ name: "Word games", rows: [{ part: true, item: { name: "By voice" } }] }] },
     ]);
+  });
+
+  describe("a change", () => {
+    const photo = {
+      ...item("Photo", "Free"),
+      limits: { free: 5, pro: null },
+      plans: { free: { count: 5, per: "day" }, pro: { count: null, per: null } },
+    } as FeatureListItem;
+
+    it("sends the group and only the numbers that differ; an empty one is no limit", () => {
+      expect(changeOf(photo, "pro", { free: "5", pro: "" })).toEqual({ group: "pro" });
+      expect(changeOf(photo, "free", { free: " 0 ", pro: "60" })).toEqual({
+        group: "free",
+        limits: { free: 0, pro: 60 },
+      });
+      expect(changeOf(photo, "free", { free: "", pro: "" })).toEqual({ group: "free", limits: { free: null } });
+      expect(changeOf({ ...photo, movable: false }, "free", { free: "9", pro: "" })).toEqual({ limits: { free: 9 } });
+    });
+
+    it.each(["-1", "1.5", "many"])("refuses %s", (text) => {
+      expect(changeOf(photo, "free", { free: text, pro: "" })).toEqual(expect.any(String));
+    });
+
+    it("names who loses it", () => {
+      expect(losers(photo, "free", list)).toEqual([]);
+      expect(losers(photo, "pro", list)).toEqual(["Free"]);
+      expect(losers(photo, "role:tester", list)).toEqual(["Free", "Pro"]);
+    });
   });
 });

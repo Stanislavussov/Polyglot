@@ -27,7 +27,7 @@ import {
   translationRequestRepository,
   userRepository,
 } from "@polyglot/adapter-db";
-import { type AIPort, DEFAULT_QUICK_LOOKUP_CONFIG, SettingsService } from "@polyglot/core";
+import { type AIPort, DEFAULT_QUICK_LOOKUP_CONFIG, isGroupedFeatureId, SettingsService } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
@@ -286,7 +286,7 @@ describe("browser extension", () => {
 
     const user = (await userRepository.findById(userId))!;
     const elsewhere = await web.bot.services.featureAccess!.listFeatures(user);
-    expect([...elsewhere]).toEqual(["extension"]);
+    expect([...elsewhere].filter((key) => !isGroupedFeatureId(key))).toEqual(["extension"]);
     expect((await web.call(cookie, "POST", "/api/photo/lookup", { text: freshWord(), sourceLang: "cs" })).status).toBe(
       429,
     );

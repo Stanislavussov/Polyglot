@@ -5,7 +5,6 @@ import {
   channelFits,
   checkLessonAllowance,
   errorFields,
-  FEATURE_KEYS,
   finishLesson,
   isStaleSession,
   LESSON_CHANNELS,
@@ -22,7 +21,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { contextFor, deps, gate, type Loaded, load, sessionDetail } from "./conversation-shared.js";
+import { contextFor, deps, type Loaded, load, sessionDetail } from "./conversation-shared.js";
 import { learnerSettings } from "./learn-shared.js";
 import { installWavParser } from "./voice.js";
 
@@ -83,7 +82,6 @@ export function lessonRoutes(app: FastifyInstance, services: WebServices, now: (
     const parsed = startBody.safeParse(request.body ?? {});
     if (!parsed.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    if (!(await gate(services, user, reply, FEATURE_KEYS.liveConversation))) return reply;
     const at = now();
     const loaded = await load(services, user, at);
     const allowed = await allowance(services, user, loaded, at);
@@ -115,7 +113,6 @@ export function lessonRoutes(app: FastifyInstance, services: WebServices, now: (
     const query = chunkQuery.safeParse(request.query);
     if (!params.success || !query.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    if (!(await gate(services, user, reply, FEATURE_KEYS.liveConversation))) return reply;
     const session = await lessonSession(services, params.data.id, user.id);
     if (!session) return reply.status(404).send({ code: "not_found" });
     const at = now();
@@ -149,7 +146,6 @@ export function lessonRoutes(app: FastifyInstance, services: WebServices, now: (
     const params = idParams.safeParse(request.params);
     if (!params.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    if (!(await gate(services, user, reply, FEATURE_KEYS.liveConversation))) return reply;
     const session = await lessonSession(services, params.data.id, user.id);
     if (!session) return reply.status(404).send({ code: "not_found" });
     if (session.status !== "reviewed") {
@@ -160,9 +156,8 @@ export function lessonRoutes(app: FastifyInstance, services: WebServices, now: (
     return sessionDetail(services, fresh ?? session);
   });
 
-  app.get("/api/lessons", async (request, reply) => {
+  app.get("/api/lessons", async (request) => {
     const user = request.learner;
-    if (!(await gate(services, user, reply, FEATURE_KEYS.liveConversation))) return reply;
     const at = now();
     const [items, loaded] = await Promise.all([
       services.conversationRepository.list(user.id, HISTORY_LIMIT, "lesson"),
@@ -191,7 +186,6 @@ export function lessonRoutes(app: FastifyInstance, services: WebServices, now: (
     const params = idParams.safeParse(request.params);
     if (!params.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    if (!(await gate(services, user, reply, FEATURE_KEYS.liveConversation))) return reply;
     const session = await lessonSession(services, params.data.id, user.id);
     if (!session) return reply.status(404).send({ code: "not_found" });
     return sessionDetail(services, await reviewIfOver(services, user, session, now()));

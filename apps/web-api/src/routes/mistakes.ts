@@ -1,5 +1,4 @@
 import {
-  FEATURE_KEYS,
   type LearningMistake,
   mistakeCategoryLabel,
   RESOLVE_STREAK,
@@ -9,7 +8,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { featureLocked, hasFeature, learnerSettings } from "./learn-shared.js";
+import { learnerSettings } from "./learn-shared.js";
 
 const PAGE = 30;
 const DUE_BATCH = 20;
@@ -51,9 +50,6 @@ export function mistakeRoutes(app: FastifyInstance, services: WebServices, now: 
     const query = listQuery.safeParse(request.query);
     if (!query.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    if (!(await hasFeature(services, user, FEATURE_KEYS.liveConversation))) {
-      return featureLocked(reply, FEATURE_KEYS.liveConversation);
-    }
     const { lang } = await learnerSettings(services, user);
     const at = now();
     const since = new Date(at.getTime() - CATEGORY_WINDOW_DAYS * 24 * 60 * 60 * 1000);
@@ -79,11 +75,8 @@ export function mistakeRoutes(app: FastifyInstance, services: WebServices, now: 
     };
   });
 
-  app.get("/api/mistakes/due", async (request, reply) => {
+  app.get("/api/mistakes/due", async (request) => {
     const user = request.learner;
-    if (!(await hasFeature(services, user, FEATURE_KEYS.liveConversation))) {
-      return featureLocked(reply, FEATURE_KEYS.liveConversation);
-    }
     const { lang } = await learnerSettings(services, user);
     const at = now();
     const [items, dueCount] = await Promise.all([repo.listDue(user.id, at, DUE_BATCH), repo.countDue(user.id, at)]);
@@ -95,9 +88,6 @@ export function mistakeRoutes(app: FastifyInstance, services: WebServices, now: 
     const body = answerBody.safeParse(request.body);
     if (!params.success || !body.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    if (!(await hasFeature(services, user, FEATURE_KEYS.liveConversation))) {
-      return featureLocked(reply, FEATURE_KEYS.liveConversation);
-    }
     const result = await recordMistakeAnswer(repo, {
       userId: user.id,
       mistakeId: params.data.id,

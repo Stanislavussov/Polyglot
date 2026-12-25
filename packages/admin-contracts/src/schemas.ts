@@ -49,6 +49,12 @@ export const grantableFeatureSchema = z.enum([
   "mentor",
 ]);
 
+/** `group`: a plan's name or a role; `limits`: its number on a plan, null = no limit. */
+export const featureChangeSchema = z.object({
+  group: z.string().min(1).max(50).optional(),
+  limits: z.record(z.string().min(1).max(50), z.number().int().min(0).max(100_000).nullable()).optional(),
+});
+
 export type AudienceGroup = z.infer<typeof audienceGroupSchema>;
 
 export const PROMO_DEFAULT_DAYS = 60;

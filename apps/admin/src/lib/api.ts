@@ -492,22 +492,35 @@ export const rateLimits = {
 export type FeatureAnswer = { count: number | null; per: "day" | "month" | "lifetime" | null; shared?: true } | null;
 
 export interface FeatureListItem {
+  /** null: nothing here can be changed. */
+  id: string | null;
   name: string;
   about: string | null;
   modes: string[];
   /** The cheapest plan that has it, or the role when no plan does. */
-  group: string;
+  group: { id: string; label: string };
+  movable: boolean;
+  /** Its own number on each plan (null = no limit), when it has one. */
+  limits: Record<string, number | null> | null;
   plans: Record<string, FeatureAnswer>;
   parts: FeatureListItem[];
 }
 
 export interface FeatureListResponse {
   plans: { name: string; label: string }[];
+  roles: { id: string; label: string }[];
   sections: { category: string; name: string; items: FeatureListItem[] }[];
+}
+
+export interface FeatureChange {
+  group?: string;
+  limits?: Record<string, number | null>;
 }
 
 export const featureList = {
   get: () => get<FeatureListResponse>("/api/settings/feature-catalog"),
+  change: (id: string, change: FeatureChange) =>
+    put<FeatureListResponse>(`/api/settings/feature-catalog/${encodeURIComponent(id)}`, change),
 };
 
 // AI Models

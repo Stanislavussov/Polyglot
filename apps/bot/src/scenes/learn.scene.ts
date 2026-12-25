@@ -15,6 +15,7 @@ import {
   type I18nKey,
   isSupported,
   logEvent,
+  resolveFeatureStates,
   type SupportedLang,
   t,
 } from "@polyglot/core";
@@ -33,7 +34,7 @@ interface LearnMode {
   readonly icon: string;
   readonly labelKey: I18nKey;
   readonly run: (ctx: BotContext) => Promise<void>;
-  /** Shown and run only for a learner with this feature. */
+  /** Not in the hub of a learner it is kept from; one a plan sells stays, and opens the plans. */
   readonly feature?: FeatureKey;
 }
 
@@ -42,17 +43,41 @@ interface LearnMode {
  * over words you do, then the open-ended sources.
  */
 const LEARN_MODES: readonly LearnMode[] = [
-  { callback: "lrn:pick", icon: "✨", labelKey: "menuBtnPickWords", run: handlePickWordsCommand },
+  {
+    callback: "lrn:pick",
+    icon: "✨",
+    labelKey: "menuBtnPickWords",
+    run: handlePickWordsCommand,
+    feature: FEATURE_KEYS.pick,
+  },
   { callback: "lrn:cards", icon: "🎴", labelKey: "menuBtnFlashcards", run: handleFlashcardCommand },
-  { callback: "lrn:videos", icon: "🎬", labelKey: "menuBtnVideos", run: handleVideosCommand },
-  { callback: "lrn:mentor", icon: "🧑‍🏫", labelKey: "menuBtnMentor", run: handleMentorCommand },
-  { callback: "lrn:expr", icon: "💬", labelKey: "menuBtnExpressions", run: handleExpressionsCommand },
+  {
+    callback: "lrn:videos",
+    icon: "🎬",
+    labelKey: "menuBtnVideos",
+    run: handleVideosCommand,
+    feature: FEATURE_KEYS.videos,
+  },
+  {
+    callback: "lrn:mentor",
+    icon: "🧑‍🏫",
+    labelKey: "menuBtnMentor",
+    run: handleMentorCommand,
+    feature: FEATURE_KEYS.mentor,
+  },
+  {
+    callback: "lrn:expr",
+    icon: "💬",
+    labelKey: "menuBtnExpressions",
+    run: handleExpressionsCommand,
+    feature: FEATURE_KEYS.expressions,
+  },
   {
     callback: "lrn:mistakes",
     icon: "🩹",
     labelKey: "learnBtnMistakes",
     run: handleMistakesStart,
-    feature: FEATURE_KEYS.liveConversation,
+    feature: FEATURE_KEYS.mistakes,
   },
 ];
 
@@ -75,30 +100,28 @@ export const LEARN_BACK_CALLBACK = "menu:root";
  */
 export const LEARN_CALLBACK_PATTERN = /^lrn:/;
 
-const NO_FEATURES: ReadonlySet<FeatureKey> = new Set();
+const NOT_FOR_EVERYONE: ReadonlySet<FeatureKey> = new Set([FEATURE_KEYS.mistakes]);
 
-/** `features`: what the hub shows beyond the modes every learner has. */
+/** `hidden`: the modes kept from this learner; by default what is still being tried out. */
 export function buildLearnKeyboard(
   lang: SupportedLang,
-  features: ReadonlySet<FeatureKey> = NO_FEATURES,
+  hidden: ReadonlySet<FeatureKey> = NOT_FOR_EVERYONE,
 ): InlineKeyboard {
   const kb = new InlineKeyboard();
   for (const mode of LEARN_MODES) {
-    if (mode.feature && !features.has(mode.feature)) continue;
+    if (mode.feature && hidden.has(mode.feature)) continue;
     kb.text(`${mode.icon} ${t(mode.labelKey, lang)}`, mode.callback).row();
   }
   kb.text(`⬅️ ${t("back", lang)}`, LEARN_BACK_CALLBACK).row();
   return kb;
 }
 
-async function hasFeature(ctx: BotContext, feature: FeatureKey): Promise<boolean> {
+export async function resolveHiddenModes(ctx: BotContext): Promise<ReadonlySet<FeatureKey>> {
+  const features = LEARN_MODES.flatMap((mode) => mode.feature ?? []);
+  const groups = await ctx.services.settings.getFeatureGroups();
   const access = ctx.services.featureAccess ?? defaultFeatureAccess;
-  return (await access.checkFeatureAccess(ctx.user, feature)).hasAccess;
-}
-
-export async function resolveLearnHubFeatures(ctx: BotContext): Promise<ReadonlySet<FeatureKey>> {
-  const allowed = await hasFeature(ctx, FEATURE_KEYS.liveConversation);
-  return allowed ? new Set([FEATURE_KEYS.liveConversation]) : NO_FEATURES;
+  const states = await resolveFeatureStates(access, ctx.user, features, new Set(), groups);
+  return new Set(features.filter((feature) => states.get(feature) === "off"));
 }
 
 async function resolveLang(ctx: BotContext): Promise<SupportedLang> {
@@ -112,7 +135,7 @@ export async function handleLearnCommand(ctx: BotContext): Promise<void> {
   const lang = await resolveLang(ctx);
   logEvent("menu.hub_opened", { hub: "learn" });
   await ctx.reply(t("learnHubTitle", lang), {
-    reply_markup: buildLearnKeyboard(lang, await resolveLearnHubFeatures(ctx)),
+    reply_markup: buildLearnKeyboard(lang, await resolveHiddenModes(ctx)),
   });
 }
 
@@ -134,7 +157,8 @@ export async function handleLearnModeCallback(ctx: BotContext): Promise<void> {
   }
 
   // The keyboard is not the gate: a hub rendered before access changed still carries the button.
-  if (mode.feature && !(await hasFeature(ctx, mode.feature))) {
+  // What a plan sells is refused by the mode itself, with the plans.
+  if (mode.feature && (await resolveHiddenModes(ctx)).has(mode.feature)) {
     await ctx.answerCallbackQuery();
     return;
   }

@@ -54,7 +54,7 @@ export function planRoutes(
           label: plan.label,
           priceUsdCents: plan.name === FREE_PLAN ? 0 : plan.priceUsdCents,
           translationLimit: plan.translationLimit,
-          video: plan.videoWindow !== "none" && plan.videoLimit !== 0,
+          video: plan.videoWindow !== "none" && plan.videoLimit !== 0 && features.has("videos"),
           features: ALL_FEATURES.filter((key) => features.has(key)),
           /** Quick translations a day in the browser extension; null = no plan limit. */
           extensionDaily: quickLookup.dailyByPlan[plan.name] === undefined ? 0 : quickLookup.dailyByPlan[plan.name],

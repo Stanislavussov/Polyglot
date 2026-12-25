@@ -1,5 +1,5 @@
 import type { Monster } from "@polyglot/core/learner-profile";
-import type { FeatureState, PaidFeatureId } from "@polyglot/core/paid-features";
+import type { FeatureState } from "@polyglot/core/paid-features";
 import type { RewardId } from "@polyglot/core/rewards";
 import type { GOAL_LEVELS } from "./learning-langs";
 
@@ -23,12 +23,12 @@ export interface Me {
   dictionaryInvites: number;
   /** Rewards the learner has not been told about. */
   newRewards: RewardId[];
-  /** What the shell may offer this learner. `talk`: lessons and "My mistakes" (testers and the admin); `liveTalk`: the talk with the tutor (the admin only). */
-  features: { progress: boolean; talk: boolean; liveTalk: boolean; testAccounts?: boolean };
+  /** What the shell may offer this learner. */
+  features: { progress: boolean; testAccounts?: boolean };
   /** For an admin only: where the admin panel is. */
   adminPanelUrl?: string | null;
-  /** Every paid feature by id, for this learner. */
-  access?: Record<PaidFeatureId, FeatureState>;
+  /** Every paid feature, game and activity by id, for this learner. */
+  access?: Record<AccessId, FeatureState>;
   /** An admin is trying the site as this throwaway learner. */
   testAccount?: boolean;
 }

@@ -66,7 +66,7 @@ import { Check, Infinity as InfinityIcon, Minus } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
-import { isCounted, openedMeanwhile, PLAN_ROWS, type PlanRowId, planGives } from "../lib/paid-features";
+import { isCounted, openedMeanwhile, PLAN_ROWS, type PlanRowId, planGives, planRows } from "../lib/paid-features";
 import { toast } from "../lib/toast";
 import type { PlanInfo } from "../lib/types";
 import BottomSheet from "./BottomSheet.vue";
@@ -86,7 +86,7 @@ const info = ref<PlanInfo | null>(null);
 const failed = ref(false);
 
 // What was pressed comes first, where the eye lands; the rest keep the plans' own order.
-const rows = computed(() => (Object.keys(PLAN_ROWS) as PlanRowId[]).sort((a, b) => Number(b === shown.value) - Number(a === shown.value)));
+const rows = computed(() => (shown.value === null ? [] : [...new Set([shown.value, ...planRows(info.value?.plans ?? [])])]).sort((a, b) => Number(b === shown.value) - Number(a === shown.value)));
 const cells = (id: PlanRowId) => (info.value?.plans ?? []).map((plan) => ({ plan, gives: planGives(plan, id) }));
 const current = computed(() => info.value?.plans.find((plan) => plan.current)?.label);
 const sellers = computed(() => {

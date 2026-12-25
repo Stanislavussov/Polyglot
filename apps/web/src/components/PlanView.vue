@@ -131,7 +131,7 @@ import { pollLoop } from "../lib/poll-loop";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
 import { refreshMe } from "../lib/me-store";
-import { PAID_FEATURES } from "../lib/paid-features";
+import { openedIn, PAID_FEATURES, PLAN_ROWS } from "../lib/paid-features";
 import { giftNames } from "../lib/promo";
 import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
 
@@ -159,6 +159,7 @@ function lines(plan: PlanOffer): string[] {
       ? t("web.plan.translationsUnlimited")
       : t("web.plan.translations", { count: plan.translationLimit }),
     ...PAID_FEATURE_IDS.filter((id) => planIncludes(plan, id)).map((id) => t(PAID_FEATURES[id].label)),
+    ...openedIn(plan, info.value?.plans ?? []).map((id) => t(PLAN_ROWS[id].label)),
   ];
 }
 

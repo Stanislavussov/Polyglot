@@ -10,7 +10,9 @@
  * - Which plan has what is configuration: an edit in the admin panel, or a feature opened for one person, changes
  *   `access` on the next request.
  */
+
 import { planFeatureAccessRepository, rateLimitPlanRepository } from "@polyglot/adapter-db";
+import { PAID_FEATURE_IDS } from "@polyglot/core";
 import { afterAll, describe, expect, it } from "vitest";
 import { uniqueTelegramId } from "../../test-helpers/integration/id-factory.js";
 import { arrangeWebLearner, createWebHarness } from "../../test-helpers/integration/web-harness.js";
@@ -76,8 +78,11 @@ describe("GET /api/me features (integration)", () => {
         getSttConfig: async () => ({ ...(await base.settings.getSttConfig()), enabled, modelId: "stt" }),
       }),
     }));
-  const accessOf = async (harness: Awaited<ReturnType<typeof withVoice>>, userId: number) =>
-    ((await harness.as(userId).get("/api/me")).body as { access: Record<string, string> }).access;
+  /** Only what is sold one by one; games and activities have their own test. */
+  const accessOf = async (harness: Awaited<ReturnType<typeof withVoice>>, userId: number) => {
+    const { access } = (await harness.as(userId).get("/api/me")).body as { access: Record<string, string> };
+    return Object.fromEntries(PAID_FEATURE_IDS.map((id) => [id, access[id]]));
+  };
   const all = (state: string) => ({
     video: state,
     clarification: state,

@@ -86,6 +86,7 @@ export function createSettingsStub(): ServiceContainer["settings"] {
     // Empty modelId = follow the default chain, so stubbed contexts keep resolving
     // through getDefaultAIModel like production does without an override.
     getMentorConfig: vi.fn().mockResolvedValue({ modelId: "", maxTokens: 700 }),
+    getFeatureGroups: vi.fn().mockResolvedValue({}),
     getQuickLookupConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),
     getPhotoWordsConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),
     getWordExplainConfig: vi.fn().mockResolvedValue({ modelId: "", dailyByPlan: {} }),

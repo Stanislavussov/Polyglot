@@ -1,13 +1,14 @@
 <template>
   <button
+    v-if="access !== 'off'"
     type="button"
     class="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
-    :aria-label="t('web.photo.open')"
-    :title="t('web.photo.open')"
+    :aria-label="name"
+    :title="name"
     :disabled="disabled"
-    @click="picker?.click()"
+    @click="locked ? showPlansFor(locked) : picker?.click()"
   >
-    <Camera class="size-5" aria-hidden="true" />
+    <Camera :class="['size-5', locked && 'opacity-60']" aria-hidden="true" />
   </button>
   <!-- No `capture`: a phone then offers both the camera and the photos already taken. -->
   <input ref="picker" type="file" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true" @change="onPicked" />
@@ -76,6 +77,7 @@ import { Camera, ZoomIn, ZoomOut } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
+import { featureAccess, needsPlan, showPlansFor } from "../lib/paid-features";
 import { type Box, findPrinted, type PrintedWord, placeLabels, plainWord, wordAt } from "../lib/photo-match";
 import { readPhoto } from "../lib/photo-ocr";
 import { preparePhoto } from "../lib/photo-prepare";
@@ -86,6 +88,10 @@ import MonsterLoader from "./MonsterLoader.vue";
 import ToggleChip from "./ToggleChip.vue";
 
 defineProps<{ disabled?: boolean }>();
+
+const access = computed(() => featureAccess("photo"));
+const locked = computed(() => needsPlan("photo"));
+const name = computed(() => (locked.value ? `${t("web.photo.open")}. ${t("web.explore.locked")}` : t("web.photo.open")));
 
 interface ShownWord {
   id: number;

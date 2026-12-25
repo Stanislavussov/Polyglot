@@ -6,6 +6,8 @@
  * 4. What a state does is read from one table: open acts, locked wears the gem and hands over its id, off is not shown.
  * 5. A line of the plans is a yes, a no or a number; a link from the extension names its line by id.
  * 6. Every id has an icon of its own, so two features never look the same.
+ * 8. A game or an activity put above Free is locked like any paid feature and joins the plans' table; one that every plan
+ *    has does not. What is still being tried out is not shown before the server has answered.
  * 7. A lock kept on an old card gives way once the learner has the feature, never the other way round. Pressed before the
  *    page knew, the plans ask again who the learner is, and say so instead of showing plans that are not needed.
  */
@@ -19,10 +21,12 @@ import {
   featureAccess,
   lockedFeature,
   needsPlan,
+  openedIn,
   openedMeanwhile,
   PAID_FEATURES,
   planGives,
   planRowIn,
+  planRows,
   plansFor,
   showPlansFor,
   usePaidFeature,
@@ -62,6 +66,34 @@ describe("a lock that is out of date", () => {
   });
 });
 
+describe("a game or an activity moved in the admin panel", () => {
+  const plan = (name: string, features: string[]) => ({ name, features, video: false }) as unknown as PlanOffer;
+  const plans = [plan("free", ["feed"]), plan("plus", ["feed", "snake"]), plan("pro", ["feed", "snake"])];
+
+  it("is a line of the plans only while they differ in it", () => {
+    expect(planRows(plans)).toContain("snake");
+    expect(planRows(plans)).not.toContain("feed");
+    expect(planRows(plans)).not.toContain("lock");
+    expect(plans.map((offer) => planGives(offer, "snake"))).toEqual([false, true, true]);
+    expect(openedIn(plans[1]!, plans)).toEqual(["snake"]);
+    expect(openedIn(plans[0]!, plans)).toEqual([]);
+  });
+
+  it("asks for a plan; videos ask by the plans' own line", () => {
+    me.value = { access: { snake: "locked", videos: "locked", feed: "ok", mistakes: "off" } } as Me;
+    expect([needsPlan("snake"), needsPlan("videos"), needsPlan("feed"), needsPlan("mistakes")]).toEqual([
+      "snake",
+      "video",
+      null,
+      null,
+    ]);
+  });
+
+  it("is open before the server answers, but for what is still being tried out", () => {
+    expect([featureAccess("snake"), featureAccess("lesson"), featureAccess("talk")]).toEqual(["ok", "off", "off"]);
+  });
+});
+
 describe("paid features", () => {
   it("shows the server's state, and no lock before it is known", () => {
     expect(featureAccess("mentor")).toBe("ok");
@@ -77,7 +109,7 @@ describe("paid features", () => {
 
   it("reads the refused feature from the answer", () => {
     expect(lockedFeature(new ApiError(403, { code: "feature_locked", feature: "etymology" }))).toBe("etymology");
-    expect(lockedFeature(new ApiError(403, { code: "feature_locked", feature: "liveTalk" }))).toBeNull();
+    expect(lockedFeature(new ApiError(403, { code: "feature_locked", feature: "snake" }))).toBeNull();
     expect(lockedFeature(new ApiError(429, { code: "limit" }))).toBeNull();
     expect(lockedFeature(new Error("boom"))).toBeNull();
   });

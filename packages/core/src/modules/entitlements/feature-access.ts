@@ -14,7 +14,7 @@ interface FeatureGrantReader {
 }
 
 export interface FeatureAccessDeps {
-  settings: Pick<SettingsPort, "getPlanLimit">;
+  settings: Pick<SettingsPort, "getPlanLimit" | "getPlanLimits" | "getFeatureGroups">;
   planFeatureAccess: PlanFeatureAccessReader;
   grants: FeatureGrantReader;
 }
@@ -33,8 +33,10 @@ export function createFeatureAccess(deps: FeatureAccessDeps): FeatureAccessPort 
   ): Promise<ReadonlySet<string>> {
     // An internal role has everything already.
     const personal = userId !== undefined && !isUnlimitedRole(audienceGroup);
-    const [config, planFeatures, grants] = await Promise.all([
+    const [config, plans, groups, planFeatures, grants] = await Promise.all([
       deps.settings.getPlanLimit(plan),
+      deps.settings.getPlanLimits(),
+      deps.settings.getFeatureGroups(),
       deps.planFeatureAccess.findFeaturesForPlan(plan),
       personal ? deps.grants.listOpenGrants(userId, new Date()) : [],
     ]);
@@ -51,6 +53,8 @@ export function createFeatureAccess(deps: FeatureAccessDeps): FeatureAccessPort 
       plan,
       planConfig: config,
       planFeatures: [...planFeatures, ...granted],
+      groups,
+      plans,
     }).features;
   }
 

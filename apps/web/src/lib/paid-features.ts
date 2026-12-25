@@ -1,11 +1,18 @@
 import {
+  type AccessId,
+  defaultGroup,
   FEATURE_GATES,
   type FeatureState,
+  GROUPED_FEATURE_IDS,
+  type GroupedFeatureId,
+  groupedFeatureLabel,
+  isGroupedFeatureId,
   isPaidFeatureId,
   type PaidFeatureId,
   planIncludes,
 } from "@polyglot/core/paid-features";
 import {
+  Camera,
   Crosshair,
   History,
   Languages,
@@ -18,6 +25,7 @@ import {
 import { type Component, computed, ref } from "vue";
 import { ApiError } from "./api";
 import { t } from "./i18n";
+import { ACTIVITY_GROUPS, GAMES } from "./learn-modes";
 import { me, refreshMe } from "./me-store";
 import type { PlanInfo, PlanOffer } from "./types";
 
@@ -97,20 +105,55 @@ export const COUNTED_FEATURES: Record<CountedFeatureId, FeatureLook & { of: (pla
   },
 };
 
-/** Every line of the plans' table. */
-export type PlanRowId = PaidFeatureId | CountedFeatureId;
-export const PLAN_ROWS: Record<PlanRowId, FeatureLook> = { ...PAID_FEATURES, ...COUNTED_FEATURES };
+/** Videos are the plans' own `video` line: a number of them, with a starter one on Free. */
+type OpenedFeatureId = Exclude<GroupedFeatureId, "videos">;
+const isOpenedFeature = (id: GroupedFeatureId): id is OpenedFeatureId => id !== "videos";
+const OPENED_FEATURE_IDS = GROUPED_FEATURE_IDS.filter(isOpenedFeature);
+
+const PAGE_ICONS = new Map<string, Component>(
+  [...GAMES, ...ACTIVITY_GROUPS.flatMap(({ modes }) => modes)].map(({ page, icon }) => [page, icon]),
+);
+
+/** Games and activities look and are called as their tiles do. */
+const OPENED_FEATURES = Object.fromEntries(
+  OPENED_FEATURE_IDS.map((id) => {
+    const label = groupedFeatureLabel(id);
+    const about = id === "photo" ? "web.paid.about.photo" : `web.learn.hub.${id}.desc`;
+    return [id, { icon: PAGE_ICONS.get(id) ?? Camera, label, short: label, about }];
+  }),
+) as Record<OpenedFeatureId, FeatureLook>;
+
+/** Every line the plans' table can have. */
+export type PlanRowId = PaidFeatureId | CountedFeatureId | OpenedFeatureId;
+export const PLAN_ROWS: Record<PlanRowId, FeatureLook> = { ...PAID_FEATURES, ...COUNTED_FEATURES, ...OPENED_FEATURES };
+
+const isOpened = (id: PlanRowId): id is OpenedFeatureId => id in OPENED_FEATURES;
+
+/** The lines worth reading: a game that every plan has, or none, says nothing about what to buy. */
+export function planRows(plans: readonly PlanOffer[]): PlanRowId[] {
+  const differs = (id: PlanRowId) => new Set(plans.map((plan) => plan.features.includes(id))).size > 1;
+  return (Object.keys(PLAN_ROWS) as PlanRowId[]).filter((id) => !isOpened(id) || differs(id));
+}
 
 export const isCounted = (id: PlanRowId): id is CountedFeatureId => id in COUNTED_FEATURES;
 
-/** What a plan gives of it: yes or no, or a number (null = no limit). */
-export function planGives(plan: PlanOffer, id: PlanRowId): boolean | number | null {
-  return isCounted(id) ? COUNTED_FEATURES[id].of(plan) : planIncludes(plan, id);
+/** The games and activities a plan has while some other does not. */
+export function openedIn(plan: PlanOffer, plans: readonly PlanOffer[]): PlanRowId[] {
+  return planRows(plans).filter((id) => isOpened(id) && plan.features.includes(id));
 }
 
-/** Open until the server has said otherwise: the routes check again, and a wrong lock is worse than a late one. */
-export function featureAccess(id: PaidFeatureId): FeatureState {
-  return me.value?.access?.[id] ?? "ok";
+/** What a plan gives of it: yes or no, or a number (null = no limit). */
+export function planGives(plan: PlanOffer, id: PlanRowId): boolean | number | null {
+  if (isCounted(id)) return COUNTED_FEATURES[id].of(plan);
+  return isOpened(id) ? plan.features.includes(id) : planIncludes(plan, id);
+}
+
+/**
+ * Open until the server has said otherwise: the routes check again, and a wrong lock is worse than a late one. Only what
+ * is still being tried out waits for the answer, or it would show itself to everybody for a moment.
+ */
+export function featureAccess(id: AccessId): FeatureState {
+  return me.value?.access?.[id] ?? (isGroupedFeatureId(id) && defaultGroup(id) !== "free" ? "off" : "ok");
 }
 
 /**
@@ -132,8 +175,9 @@ export async function openedMeanwhile(id: PlanRowId, plan: PlanInfo): Promise<bo
 }
 
 /** For lists of many entries (menus, tiles): the feature to buy before this entry opens, or null when it opens. */
-export function needsPlan(id: PaidFeatureId | undefined): PaidFeatureId | null {
-  return id && FEATURE_GATES[featureAccess(id)].opensPlans ? id : null;
+export function needsPlan(id: AccessId | undefined): PlanRowId | null {
+  if (!id || !FEATURE_GATES[featureAccess(id)].opensPlans) return null;
+  return id === "videos" ? "video" : id;
 }
 
 /** For a component that is one paid feature: it draws `gate`, and every press goes through `press`. */

@@ -235,6 +235,10 @@ export const settingsAdapter: SettingsPort = {
     return getWithFallback<QuickLookupConfig>("quick_lookup", DEFAULT_QUICK_LOOKUP_CONFIG);
   },
 
+  async getFeatureGroups(): Promise<Readonly<Record<string, string>>> {
+    return getWithFallback<Readonly<Record<string, string>>>("feature_groups", {});
+  },
+
   async getPhotoWordsConfig(): Promise<PhotoWordsConfig> {
     return getWithFallback<PhotoWordsConfig>("photo_words", DEFAULT_PHOTO_WORDS_CONFIG);
   },
