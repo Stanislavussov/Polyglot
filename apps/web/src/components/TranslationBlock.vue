@@ -26,7 +26,7 @@
     </template>
     <SynonymList class="mt-3" :synonyms="translation.synonyms" :stream="stream" :pickable="pickable" @pick="emit('pickSynonym', $event, translation.lang)" />
     <!-- Held while the card streams in, so the notes arriving never push the next language down. -->
-    <CardFold v-if="part === 'fold' && (folded || pending)" plain :open="expanded" class="-mb-2 mt-2" :label="t('web.dictionary.details')" :disabled="!folded">
+    <LazyFold v-if="part === 'fold' && (folded || pending || lazy)" plain :expanded="expanded" class="-mb-2 mt-2" :label="t('web.dictionary.details')" :filled="folded" :lazy="lazy" :pending="pending" @load="emit('load')">
       <div v-if="folded" class="space-y-3 pb-1">
         <EquivalentNote :type="translation.expressionType" :note="translation.equivalentNote" />
         <ConnotationNote :note="translation.connotationWarning" />
@@ -39,7 +39,7 @@
         </div>
         <ExampleList v-if="translation.examples.length > 0" :examples="translation.examples" />
       </div>
-    </CardFold>
+    </LazyFold>
     <template v-if="!part">
       <ExampleList class="mt-3" :examples="translation.examples.slice(0, 1)" :stream="stream" />
       <CardFold v-if="hasMore" class="mt-3" :label="t('web.dictionary.details')">
@@ -73,17 +73,20 @@ import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
 import { toast } from "../lib/toast";
 import type { TranslateTarget } from "../lib/types";
+import type { FoldState } from "../lib/use-card-details";
 import CardFold from "./CardFold.vue";
+import LazyFold from "./LazyFold.vue";
 import ExampleList from "./ExampleList.vue";
 import StreamText from "./StreamText.vue";
 
 const COPIED_MS = 1800;
 
 /** `stream`: the translate card, typed out as it arrives; `pending`: more of this language is still on its way. */
+/** `lazy`: "Details" has more to fetch once opened. */
 /** `expanded`: "Details" starts open. */
 /** `pickable`: a tap on a synonym asks for that word's own card, in this language. */
-const props = defineProps<{ translation: TranslateTarget; stream?: boolean; part?: "fold"; pending?: boolean; pickable?: boolean; expanded?: boolean }>();
-const emit = defineEmits<{ pickSynonym: [synonym: string, lang: string] }>();
+const props = defineProps<{ translation: TranslateTarget; stream?: boolean; part?: "fold"; pending?: boolean; pickable?: boolean; expanded?: boolean; lazy?: FoldState }>();
+const emit = defineEmits<{ pickSynonym: [synonym: string, lang: string]; load: [] }>();
 
 const copied = ref(false);
 let copiedTimer: ReturnType<typeof setTimeout> | undefined;

@@ -8,6 +8,7 @@ import { outdatedBy } from "./required-update";
 import { loginUrl } from "./return-path";
 import type {
   AskFriendOutcome,
+  CardDetailsPart,
   CardFrontFields,
   ClarificationOption,
   Dictionary,
@@ -142,7 +143,8 @@ async function translateProgressive(
     signal,
     credentials: "same-origin",
     headers: { "Content-Type": "application/json", Accept: `${NDJSON}, application/json` },
-    body: JSON.stringify({ text, ...answer }),
+    // To have whole cards again, drop `lazyDetails` here and in use-word-explore.ts.
+    body: JSON.stringify({ text, ...answer, lazyDetails: true }),
   });
   if (response.status === 401 && window.location.pathname !== LOGIN_PATH) {
     window.location.replace(loginUrl(window.location.pathname, window.location.search));
@@ -355,6 +357,8 @@ export const api = {
     request<{ entryId: number }>("POST", "/photo/save", { text, sourceLang }),
   etymology: (card: { original: string; sourceLang: string; inputType: "word" | "phrase" }) =>
     request<{ etymology: string }>("POST", "/translate/etymology", card),
+  /** One folded part of a shown card, asked with the signed card itself. */
+  cardDetails: (token: string, part: string) => request<CardDetailsPart>("POST", "/translate/details", { token, part }),
   mentor: (body: {
     card: TranslateResult;
     question?: string;

@@ -332,6 +332,8 @@ export interface TranslateOutput {
   sourceUsage?: SourceUsage;
   nativeSynonyms: Synonym[];
   translations: Record<string, LanguageTranslation>;
+  /** Parts still to be asked for with `generateCardDetails`: a target language, or `SOURCE_DETAILS`. */
+  deferredDetails?: string[];
   senses?: WordSenses;
   dictionaryContext?: DictionaryContext;
   /**

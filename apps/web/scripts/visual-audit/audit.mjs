@@ -23,7 +23,7 @@ import http from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fixtures, translateStream } from "./fixtures.mjs";
+import { fixtures, translateStream, withLazyDetails } from "./fixtures.mjs";
 import { withPhrasalVerb } from "./phrasal-verb.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -113,7 +113,7 @@ async function sentJson(req) {
 /** The built site plus the mocked API on one origin, as web-api serves it in production. */
 function startServer(length) {
   const base = fixtures(length === "long", UI);
-  const answers = length === "phrasal" ? withPhrasalVerb(base) : base;
+  const answers = withLazyDetails(length === "phrasal" ? withPhrasalVerb(base) : base);
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (url.pathname.startsWith("/api/")) {
