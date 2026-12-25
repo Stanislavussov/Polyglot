@@ -16,7 +16,8 @@
     "clean": "rm -rf dist .astro node_modules/.astro src/i18n/generated public/ocr",
     "visual": "pnpm run build && node scripts/visual-audit/audit.mjs",
     "visual:serve": "pnpm run build && node scripts/visual-audit/audit.mjs --serve",
-    "ocr": "node scripts/copy-ocr.ts"
+    "ocr": "node scripts/copy-ocr.ts",
+    "emoji": "node scripts/build-emoji.ts"
   },
   "dependencies": {
     "@astrojs/vue": "^7.0.3",

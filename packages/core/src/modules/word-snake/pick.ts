@@ -19,6 +19,8 @@ export interface SnakeCandidates {
    * included, then it comes back in this order. A due word is dealt all the same: its schedule asked for it.
    */
   played?: readonly PlayedGameWord[];
+  /** How many of the words played last wait their turn even when due: 0 by default, a due word is never held back. */
+  resting?: number;
   /** Entries played today, due or not: they come after everything else. */
   seen?: readonly number[];
   /** The same for ready-made words. */
@@ -49,13 +51,14 @@ const NEVER = -1;
 
 /** When a word was played last, as its place in the line of all played ones. */
 function turnsPlayed(
-  { due, played = [], seen = [], seenStarters = [] }: SnakeCandidates,
+  { due, played = [], resting = 0, seen = [], seenStarters = [] }: SnakeCandidates,
   languageCode: string,
 ): (item: SnakeItem) => number {
   const dueEntries = new Set(due.map((card) => card.entryId));
   const line: (number | string)[] = [
-    ...played.flatMap(({ entryId, starterId, lang }): (number | string)[] => {
-      if (entryId !== null) return dueEntries.has(entryId) ? [] : [entryId];
+    ...played.flatMap(({ entryId, starterId, lang }, turn): (number | string)[] => {
+      const rested = turn < played.length - resting;
+      if (entryId !== null) return rested && dueEntries.has(entryId) ? [] : [entryId];
       return starterId !== null && lang === languageCode ? [starterId] : [];
     }),
     ...seen,

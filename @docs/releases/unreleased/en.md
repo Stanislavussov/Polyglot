@@ -282,3 +282,4 @@
 - No Telegram or Google? You can now create an account and sign in on the website with Face ID, a fingerprint or your device's PIN, and add it in Settings to the account you already have.
 - New in Pro: take a photo of a menu, a sign or a notice, and read it in your language right on the picture. It works with any language, so it helps on trips too.
 - New game “Word slope”: your monster skis down the hills and jumps to catch the words that go together. Learn English phrasal verbs and word pairs like “make a mistake”. It works without sound too.
+- “Explain it to the monster” no longer opens with the same word: every game starts with a new one, even if you left the last game at its first word or your description was not understood. There are also 364 more ready-made words for the word games.

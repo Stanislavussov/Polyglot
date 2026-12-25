@@ -7,6 +7,7 @@
  * - Every judged description comes back checked: what was wrong, guessed or not.
  * - A description the judge finds good enough passes and is graded like a guess.
  * - A described word, guessed or not, does not come again until the new ones run out.
+ * - A missed word stays due, yet the next game does not open with it.
  * - Saying the word itself, and a failed AI answer, spend nothing; every other description counts towards the day,
  *   and none touches the normal translations.
  * - Nobody can describe another learner's word; no session, no game.
@@ -100,6 +101,8 @@ describe("explain it to the monster (integration)", () => {
       mistakes: [MISTAKE],
     });
     expect(await dueInDays(userId, tree)).toBe(-1);
+    const next = (await browser.post("/api/games/explain")).body as { game: ExplainGame };
+    expect(next.game.items.map((item) => item.entryId)).not.toContain(tree);
 
     monster.guesses = ["Baum"];
     const guessed = await browser.post(PATH, about(tree, "Es wächst im Wald."));

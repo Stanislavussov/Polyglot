@@ -6,7 +6,7 @@
     </PopoverTrigger>
     <PopoverPortal>
       <PopoverContent align="start" :side-offset="8" :collision-padding="16" class="menu z-50 p-2">
-        <EmojiPicker v-if="all" :model-value="reaction" first="faces" @update:model-value="pick" />
+        <EmojiPicker v-if="all" :model-value="reaction" @update:model-value="pick" />
         <div v-else class="flex">
           <button
             v-for="emoji in quick"

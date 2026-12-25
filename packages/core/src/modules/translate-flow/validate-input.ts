@@ -17,9 +17,10 @@
  * - \u{20E3}                 — combining enclosing keycap (1️⃣)
  * - \u{1F1E6}–\u{1F1FF}     — regional indicator symbols (flags 🇺🇸)
  */
+// A keycap (1️⃣) starts with a plain digit, and the flags of England, Scotland and Wales spell their region in tag characters.
 const EMOJI_PATTERN =
   // biome-ignore lint/suspicious/noMisleadingCharacterClass: <fix>
-  /[\p{Extended_Pictographic}\p{Emoji_Modifier}\u{FE0F}\u{FE0E}\u{200D}\u{20E3}\u{1F1E6}-\u{1F1FF}]/gu;
+  /[0-9#*]\u{FE0F}?\u{20E3}|[\p{Extended_Pictographic}\p{Emoji_Modifier}\u{FE0F}\u{FE0E}\u{200D}\u{20E3}\u{1F1E6}-\u{1F1FF}\u{E0020}-\u{E007F}]/gu;
 
 export const MAX_TRANSLATE_INPUT_LENGTH = 500;
 

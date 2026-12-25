@@ -110,6 +110,66 @@ word|adv|literally|буквально|буквально|doslova|dosłownie|wör
 word|adv|hastily|поспешно|поспіхом|spěšně|pośpiesznie|hastig|à la hâte|apresuradamente|frettolosamente|apressadamente|асығыс
 word|adv|unanimously|единогласно|одноголосно|jednomyslně|jednogłośnie|einstimmig|à l'unanimité|por unanimidad|all'unanimità|por unanimidade|бірауыздан
 word|adv|tirelessly|неустанно|невтомно|neúnavně|niestrudzenie|unermüdlich|inlassablement|incansablemente|instancabilmente|incansavelmente|талмай
+word|noun|archipelago|архипелаг|архіпелаг|souostroví|archipelag|der Archipel|archipel|archipiélago|arcipelago|arquipélago|архипелаг
+word|noun|peninsula|полуостров|півострів|poloostrov|półwysep|die Halbinsel|péninsule|península|penisola|península|түбек
+word|noun|oasis|оазис|оазис|oáza|oaza|die Oase|oasis|oasis|oasi|oásis|оазис
+word|noun|mirage|мираж|міраж|fata morgána|miraż|die Fata Morgana|mirage|espejismo|miraggio|miragem|сағым
+word|noun|labyrinth|лабиринт|лабіринт|labyrint|labirynt|das Labyrinth|labyrinthe|laberinto|labirinto|labirinto|лабиринт
+word|noun|hourglass|песочные часы|пісочний годинник|přesýpací hodiny|klepsydra|die Sanduhr|sablier|reloj de arena|clessidra|ampulheta|құмсағат
+word|noun|pendulum|маятник|маятник|kyvadlo|wahadło|das Pendel|pendule|péndulo|pendolo|pêndulo|маятник
+word|noun|kaleidoscope|калейдоскоп|калейдоскоп|kaleidoskop|kalejdoskop|das Kaleidoskop|kaléidoscope|caleidoscopio|caleidoscopio|caleidoscópio|калейдоскоп
+word|noun|tightrope walker|канатоходец|канатоходець|provazochodec|linoskoczek|der Seiltänzer|funambule|funámbulo|funambolo|equilibrista|дарбаз
+word|noun|ventriloquist|чревовещатель|черевомовець|břichomluvec|brzuchomówca|der Bauchredner|ventriloque|ventrílocuo|ventriloquo|ventríloquo|іштен сөйлеуші
+word|noun|locksmith|слесарь по замкам|майстер із замків|zámečník|ślusarz|der Schlosser|serrurier|cerrajero|fabbro|chaveiro|құлып шебері
+word|noun|beekeeper|пчеловод|бджоляр|včelař|pszczelarz|der Imker|apiculteur|apicultor|apicoltore|apicultor|омарташы
+word|noun|clairvoyant|ясновидящий|ясновидець|jasnovidec|jasnowidz|der Hellseher|voyant|vidente|chiaroveggente|clarividente|көріпкел
+word|noun|impostor|самозванец|самозванець|podvodník|oszust|der Hochstapler|imposteur|impostor|impostore|impostor|алаяқ
+word|noun|deserter|дезертир|дезертир|dezertér|dezerter|der Deserteur|déserteur|desertor|disertore|desertor|қашқын солдат
+word|noun|mercenary|наёмник|найманець|žoldnéř|najemnik|der Söldner|mercenaire|mercenario|mercenario|mercenário|жалдамалы жауынгер
+word|noun|smuggler|контрабандист|контрабандист|pašerák|przemytnik|der Schmuggler|contrebandier|contrabandista|contrabbandiere|contrabandista|контрабандашы
+word|noun|hermit|отшельник|відлюдник|poustevník|pustelnik|der Einsiedler|ermite|ermitaño|eremita|eremita|тақуа
+word|noun|hypochondriac|ипохондрик|іпохондрик|hypochondr|hipochondryk|der Hypochonder|hypocondriaque|hipocondríaco|ipocondriaco|hipocondríaco|ипохондрик
+word|noun|philanthropist|филантроп|філантроп|filantrop|filantrop|der Philanthrop|philanthrope|filántropo|filantropo|filantropo|филантроп
+word|noun|polyglot|полиглот|поліглот|polyglot|poliglota|der Polyglott|polyglotte|políglota|poliglotta|poliglota|полиглот
+word|noun|jury|присяжные|присяжні|porota|ława przysięgłych|die Geschworenen|jury|jurado|giuria|júri|алқабилер
+word|noun|embargo|эмбарго|ембарго|embargo|embargo|das Embargo|embargo|embargo|embargo|embargo|эмбарго
+word|noun|curfew|комендантский час|комендантська година|zákaz vycházení|godzina policyjna|die Ausgangssperre|couvre-feu|toque de queda|coprifuoco|toque de recolher|коменданттық сағат
+word|noun|siege|осада|облога|obléhání|oblężenie|die Belagerung|siège|asedio|assedio|cerco|қоршау
+word|noun|mutiny|мятеж|заколот|vzpoura|bunt|die Meuterei|mutinerie|motín|ammutinamento|motim|бүлік
+word|noun|exile|изгнание|вигнання|vyhnanství|wygnanie|das Exil|exil|exilio|esilio|exílio|қуғын
+word|noun|referendum|референдум|референдум|referendum|referendum|das Referendum|référendum|referéndum|referendum|referendo|референдум
+word|noun|ultimatum|ультиматум|ультиматум|ultimátum|ultimatum|das Ultimatum|ultimatum|ultimátum|ultimatum|ultimato|ультиматум
+word|noun|censorship|цензура|цензура|cenzura|cenzura|die Zensur|censure|censura|censura|censura|цензура
+word|noun|propaganda|пропаганда|пропаганда|propaganda|propaganda|die Propaganda|propagande|propaganda|propaganda|propaganda|үгіт-насихат
+word|noun|monopoly|монополия|монополія|monopol|monopol|das Monopol|monopole|monopolio|monopolio|monopólio|монополия
+word|noun|nepotism|кумовство|кумівство|nepotismus|nepotyzm|die Vetternwirtschaft|népotisme|nepotismo|nepotismo|nepotismo|тамыр-таныстық
+word|noun|plagiarism|плагиат|плагіат|plagiátorství|plagiat|das Plagiat|plagiat|plagio|plagio|plágio|плагиат
+word|noun|blackmail|шантаж|шантаж|vydírání|szantaż|die Erpressung|chantage|chantaje|ricatto|chantagem|бопсалау
+word|noun|dowry|приданое|посаг|věno|posag|die Mitgift|dot|dote|dote|dote|қыз жасауы
+word|noun|heirloom|фамильная реликвия|сімейна реліквія|rodinná památka|pamiątka rodzinna|das Erbstück|objet de famille|reliquia familiar|cimelio di famiglia|relíquia de família|отбасылық жәдігер
+word|noun|obituary|некролог|некролог|nekrolog|nekrolog|der Nachruf|nécrologie|obituario|necrologio|obituário|қазанама
+word|noun|epitaph|эпитафия|епітафія|epitaf|epitafium|die Grabinschrift|épitaphe|epitafio|epitaffio|epitáfio|эпитафия
+word|noun|manuscript|рукопись|рукопис|rukopis|rękopis|das Manuskript|manuscrit|manuscrito|manoscritto|manuscrito|қолжазба
+word|noun|metaphor|метафора|метафора|metafora|metafora|die Metapher|métaphore|metáfora|metafora|metáfora|метафора
+word|noun|paradox|парадокс|парадокс|paradox|paradoks|das Paradox|paradoxe|paradoja|paradosso|paradoxo|парадокс
+word|noun|euphemism|эвфемизм|евфемізм|eufemismus|eufemizm|der Euphemismus|euphémisme|eufemismo|eufemismo|eufemismo|эвфемизм
+word|noun|sarcasm|сарказм|сарказм|sarkasmus|sarkazm|der Sarkasmus|sarcasme|sarcasmo|sarcasmo|sarcasmo|сарказм
+word|noun|utopia|утопия|утопія|utopie|utopia|die Utopie|utopie|utopía|utopia|utopia|утопия
+word|noun|insomnia|бессонница|безсоння|nespavost|bezsenność|die Schlaflosigkeit|insomnie|insomnio|insonnia|insônia|ұйқысыздық
+word|noun|amnesia|амнезия|амнезія|amnézie|amnezja|die Amnesie|amnésie|amnesia|amnesia|amnésia|амнезия
+word|noun|placebo|плацебо|плацебо|placebo|placebo|das Placebo|placebo|placebo|placebo|placebo|плацебо
+word|noun|antidote|противоядие|протиотрута|protijed|odtrutka|das Gegengift|antidote|antídoto|antidoto|antídoto|уға қарсы дәрі
+word|noun|quarantine|карантин|карантин|karanténa|kwarantanna|die Quarantäne|quarantaine|cuarentena|quarantena|quarentena|карантин
+word|noun|side dish|гарнир|гарнір|příloha|dodatek do dania|die Beilage|accompagnement|guarnición|contorno|guarnição|гарнир
+word|noun|hibernation|зимняя спячка|зимова сплячка|zimní spánek|sen zimowy|der Winterschlaf|hibernation|hibernación|letargo|hibernação|қысқы ұйқы
+word|noun|camouflage|маскировка|маскування|maskování|kamuflaż|die Tarnung|camouflage|camuflaje|mimetismo|camuflagem|бүркеніш
+word|noun|extinction|вымирание|вимирання|vyhynutí|wymarcie|das Aussterben|extinction|extinción|estinzione|extinção|жойылып кету
+word|noun|predator|хищник|хижак|dravec|drapieżnik|das Raubtier|prédateur|depredador|predatore|predador|жыртқыш
+word|noun|scapegoat|козёл отпущения|цап-відбувайло|obětní beránek|kozioł ofiarny|der Sündenbock|bouc émissaire|chivo expiatorio|capro espiatorio|bode expiatório|жазықсыз жапа шегуші
+word|noun|lawsuit|судебный иск|судовий позов|žaloba|pozew|die Klage|procès|demanda|causa legale|processo judicial|сот талабы
+word|noun|vaccination|прививка|щеплення|očkování|szczepienie|die Impfung|vaccination|vacunación|vaccinazione|vacinação|екпе
+word|noun|bankruptcy|банкротство|банкрутство|bankrot|bankructwo|der Bankrott|faillite|bancarrota|bancarotta|falência|банкроттық
+word|noun|coincidence|совпадение|збіг|shoda okolností|zbieg okoliczności|der Zufall|coïncidence|coincidencia|coincidenza|coincidência|сәйкестік
 phrase|verb|spill the beans|выдать секрет|видати таємницю|vyzradit tajemství|zdradzić tajemnicę|ein Geheimnis verraten|vendre la mèche|irse de la lengua|vuotare il sacco|abrir o bico|құпияны ашып қою
 phrase|verb|keep your word|сдержать слово|дотримати слова|dodržet slovo|dotrzymać słowa|Wort halten|tenir parole|cumplir la palabra|mantenere la parola|cumprir a palavra|сөзінде тұру
 phrase|verb|fan the flames|подливать масла в огонь|підливати олії у вогонь|přilévat olej do ohně|dolewać oliwy do ognia|Öl ins Feuer gießen|attiser le feu|echar leña al fuego|gettare benzina sul fuoco|pôr lenha na fogueira|отқа май құю

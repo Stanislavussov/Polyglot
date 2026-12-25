@@ -88,6 +88,63 @@ word|adj|dishevelled|растрёпанный|розпатланий|rozcuchaný
 word|adv|incessantly|беспрестанно|безперестанку|bez ustání|bezustannie|unablässig|sans cesse|sin cesar|incessantemente|sem cessar|толассыз
 word|adv|haphazardly|как попало|абияк|halabala|byle jak|planlos|n'importe comment|sin ton ni son|alla rinfusa|de qualquer jeito|қалай болса солай
 word|adv|henceforth|отныне|відтепер|od nynějška|odtąd|fortan|désormais|en adelante|d'ora in poi|doravante|бұдан былай
+word|noun|sundial|солнечные часы|сонячний годинник|sluneční hodiny|zegar słoneczny|die Sonnenuhr|cadran solaire|reloj de sol|meridiana|relógio de sol|күн сағаты
+word|noun|abacus|счёты|рахівниця|počitadlo|liczydło|der Abakus|boulier|ábaco|abaco|ábaco|есепшот
+word|noun|gargoyle|горгулья|горгулья|chrlič|gargulec|der Wasserspeier|gargouille|gárgola|gargolla|gárgula|горгулья
+word|noun|drawbridge|подъёмный мост|підйомний міст|padací most|most zwodzony|die Zugbrücke|pont-levis|puente levadizo|ponte levatoio|ponte levadiça|көтермелі көпір
+word|noun|moat|крепостной ров|фортечний рів|hradní příkop|fosa|der Burggraben|douve|foso|fossato|fosso|қамал оры
+word|noun|dungeon|темница|темниця|hladomorna|loch|das Verlies|cachot|mazmorra|segreta|masmorra|зындан
+word|noun|gallows|виселица|шибениця|šibenice|szubienica|der Galgen|potence|horca|forca|forca|дар ағашы
+word|noun|catapult|катапульта|катапульта|katapult|katapulta|das Katapult|catapulte|catapulta|catapulta|catapulta|катапульта
+word|noun|battering ram|таран|таран|beranidlo|taran|der Rammbock|bélier|ariete|ariete|aríete|таран
+word|noun|harpoon|гарпун|гарпун|harpuna|harpun|die Harpune|harpon|arpón|arpione|arpão|гарпун
+word|noun|anvil|наковальня|ковадло|kovadlina|kowadło|der Amboss|enclume|yunque|incudine|bigorna|төс
+word|noun|bellows|кузнечные мехи|ковальський міх|kovářský měch|miech|der Blasebalg|soufflet|fuelle|mantice|fole|көрік
+word|noun|loom|ткацкий станок|ткацький верстат|tkalcovský stav|krosno|der Webstuhl|métier à tisser|telar|telaio|tear|тоқыма станогы
+word|noun|scythe|коса|коса|kosa|kosa|die Sense|faux|guadaña|falce fienaia|gadanha|шалғы
+word|noun|sickle|серп|серп|srp|sierp|die Sichel|faucille|hoz|falcetto|foice|орақ
+word|noun|millstone|жёрнов|жорно|mlýnský kámen|kamień młyński|der Mühlstein|meule|rueda de molino|macina|mó|диірмен тасы
+word|noun|trough|корыто|корито|koryto|koryto|der Trog|auge|abrevadero|trogolo|cocho|астау
+word|noun|scarecrow|пугало|опудало|strašák|strach na wróble|die Vogelscheuche|épouvantail|espantapájaros|spaventapasseri|espantalho|бақша қарақшысы
+word|noun|stirrup|стремя|стремено|třmen|strzemię|der Steigbügel|étrier|estribo|staffa|estribo|үзеңгі
+word|noun|bridle|уздечка|вуздечка|uzda|uzda|das Zaumzeug|bride|brida|briglia|freio|жүген
+word|noun|horseshoe|подкова|підкова|podkova|podkowa|das Hufeisen|fer à cheval|herradura|ferro di cavallo|ferradura|таға
+word|noun|cobweb|паутина|павутиння|pavučina|pajęczyna|das Spinnennetz|toile d'araignée|telaraña|ragnatela|teia de aranha|өрмекшінің торы
+word|noun|cocoon|кокон|кокон|kokon|kokon|der Kokon|cocon|capullo|bozzolo|casulo|піллә
+word|noun|tadpole|головастик|пуголовок|pulec|kijanka|die Kaulquappe|têtard|renacuajo|girino|girino|итшабақ
+word|noun|mole|крот|кріт|krtek|kret|der Maulwurf|taupe|topo|talpa|toupeira|көртышқан
+word|noun|badger|барсук|борсук|jezevec|borsuk|der Dachs|blaireau|tejón|tasso|texugo|борсық
+word|noun|lynx|рысь|рись|rys|ryś|der Luchs|lynx|lince|lince|lince|сілеусін
+word|noun|vulture|стервятник|стерв'ятник|sup|sęp|der Geier|vautour|buitre|avvoltoio|abutre|тазқара
+word|noun|woodpecker|дятел|дятел|datel|dzięcioł|der Specht|pic|pájaro carpintero|picchio|pica-pau|тоқылдақ
+word|noun|cuckoo|кукушка|зозуля|kukačka|kukułka|der Kuckuck|coucou|cuco|cuculo|cuco|көкек
+word|noun|stork|аист|лелека|čáp|bocian|der Storch|cigogne|cigüeña|cicogna|cegonha|ләйлек
+word|noun|chameleon|хамелеон|хамелеон|chameleon|kameleon|das Chamäleon|caméléon|camaleón|camaleonte|camaleão|хамелеон
+word|noun|mistletoe|омела|омела|jmelí|jemioła|die Mistel|gui|muérdago|vischio|visco|омела
+word|noun|fern|папоротник|папороть|kapradina|paproć|der Farn|fougère|helecho|felce|samambaia|папоротник
+word|noun|moss|мох|мох|mech|mech|das Moos|mousse|musgo|muschio|musgo|мүк
+word|noun|thistle|чертополох|будяк|bodlák|oset|die Distel|chardon|cardo|cardo|cardo|ошаған
+word|noun|stalactite|сталактит|сталактит|krápník|stalaktyt|der Stalaktit|stalactite|estalactita|stalattite|estalactite|сталактит
+word|noun|geyser|гейзер|гейзер|gejzír|gejzer|der Geysir|geyser|géiser|geyser|gêiser|гейзер
+word|noun|quicksand|зыбучие пески|сипучі піски|pohyblivý písek|ruchome piaski|der Treibsand|sables mouvants|arenas movedizas|sabbie mobili|areia movediça|жылжымалы құм
+word|noun|equinox|равноденствие|рівнодення|rovnodennost|równonoc|die Tagundnachtgleiche|équinoxe|equinoccio|equinozio|equinócio|күн мен түннің теңелуі
+word|noun|solstice|солнцестояние|сонцестояння|slunovrat|przesilenie|die Sonnenwende|solstice|solsticio|solstizio|solstício|күн тоқырауы
+word|noun|sleepwalker|лунатик|сновида|náměsíčník|lunatyk|der Schlafwandler|somnambule|sonámbulo|sonnambulo|sonâmbulo|ұйқыда жүретін адам
+word|noun|blacksmith|кузнец|коваль|kovář|kowal|der Schmied|forgeron|herrero|maniscalco|ferreiro|ұста
+word|noun|cobbler|сапожник|швець|švec|szewc|der Schuster|cordonnier|zapatero|calzolaio|sapateiro|етікші
+word|noun|shepherd|пастух|пастух|pastýř|pasterz|der Hirte|berger|pastor|pastore|pastor|шопан
+word|noun|ferryman|паромщик|паромник|převozník|przewoźnik|der Fährmann|passeur|barquero|traghettatore|barqueiro|паромшы
+word|noun|executioner|палач|кат|kat|kat|der Henker|bourreau|verdugo|boia|carrasco|жендет
+word|noun|gravedigger|могильщик|гробар|hrobník|grabarz|der Totengräber|fossoyeur|sepulturero|becchino|coveiro|көр қазушы
+word|noun|jester|шут|блазень|šašek|błazen|der Hofnarr|bouffon|bufón|giullare|bobo da corte|сайқымазақ
+word|noun|heretic|еретик|єретик|kacíř|heretyk|der Ketzer|hérétique|hereje|eretico|herege|дінбұзар
+word|noun|alchemist|алхимик|алхімік|alchymista|alchemik|der Alchemist|alchimiste|alquimista|alchimista|alquimista|алхимик
+word|noun|turncoat|перебежчик|перебіжчик|přeběhlík|zdrajca|der Überläufer|transfuge|tránsfuga|voltagabbana|vira-casaca|сатқын
+word|noun|palindrome|палиндром|паліндром|palindrom|palindrom|das Palindrom|palindrome|palíndromo|palindromo|palíndromo|палиндром
+word|noun|anachronism|анахронизм|анахронізм|anachronismus|anachronizm|der Anachronismus|anachronisme|anacronismo|anacronismo|anacronismo|анахронизм
+word|noun|chain mail|кольчуга|кольчуга|kroužková zbroj|kolczuga|das Kettenhemd|cotte de mailles|cota de malla|cotta di maglia|cota de malha|кіреуке
+word|noun|weathercock|флюгер|флюгер|korouhvička|kurek na dachu|der Wetterhahn|girouette|veleta|banderuola|cata-vento|желбағар
+word|noun|sawdust|опилки|тирса|piliny|trociny|das Sägemehl|sciure|serrín|segatura|serragem|үгінді
 phrase|verb|quench one's thirst|утолить жажду|втамувати спрагу|uhasit žízeň|ugasić pragnienie|den Durst löschen|étancher sa soif|saciar la sed|placare la sete|matar a sede|шөл қандыру
 phrase|verb|lie in wait|подстерегать|підстерігати|číhat|czaić się|auf der Lauer liegen|être à l'affût|estar al acecho|stare in agguato|ficar à espreita|аңдып тұру
 phrase|verb|bask in the sun|нежиться на солнце|ніжитися на сонці|vyhřívat se na slunci|wygrzewać się na słońcu|sich in der Sonne aalen|se prélasser au soleil|tostarse al sol|crogiolarsi al sole|aquecer-se ao sol|күнге қыздырыну

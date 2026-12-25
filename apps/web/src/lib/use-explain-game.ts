@@ -12,6 +12,8 @@ import { useGameWords } from "./use-game-words";
 const KEY = "polyglot.explain";
 /** The server takes at most this many. */
 const MAX_SEEN = 200;
+/** Dictionary words kept from earlier days: fewer, or a word due again would wait too long. */
+const MAX_SEEN_BEFORE = 50;
 
 /** What closing the app mid-game must not lose. */
 interface SavedExplain {
@@ -113,10 +115,13 @@ export function useExplainGame() {
     judged.value = false;
   }
 
-  function finish(result: HistoryWord["result"]): void {
-    const { entryId, starterId } = item.value ?? {};
+  function markSeen({ entryId, starterId }: SnakeItem): void {
     if (entryId) seen = [...seen.filter((id) => id !== entryId), entryId].slice(-MAX_SEEN);
     if (starterId) seenStarters = [...seenStarters.filter((id) => id !== starterId), starterId].slice(-MAX_SEEN);
+  }
+
+  function finish(result: HistoryWord["result"]): void {
+    if (item.value) markSeen(item.value);
     results.value = [...results.value, result];
     if (results.value.length === game.value?.items.length) practiceStep("explain", "finished");
     remember();
@@ -214,19 +219,22 @@ export function useExplainGame() {
     if (saved) {
       language.value = saved.language;
       removed.value = saved.removed;
-      // The server never hears of a skipped word, so the ready-made ones are remembered here for longer than a day.
+      const sameDay = saved.day === today();
+      // The server never hears of a skipped word, so what was shown is remembered here for longer than a day.
       seenStarters = saved.seenStarters;
-      if (saved.day === today()) {
-        seen = saved.seen;
-        if (saved.results.length < saved.game.items.length) {
-          game.value = saved.game;
-          results.value = saved.results;
-          helped.value = saved.helped;
-          audio.value = saved.audio;
-          phase.value = "ready";
-          return;
-        }
+      seen = sameDay ? saved.seen : saved.seen.slice(-MAX_SEEN_BEFORE);
+      const left = saved.game.items[saved.results.length];
+      // A game left at its first word was not begun: coming back to it would show that same word every time.
+      const begun = saved.results.length > 0 || saved.helped;
+      if (sameDay && left && begun) {
+        game.value = saved.game;
+        results.value = saved.results;
+        helped.value = saved.helped;
+        audio.value = saved.audio;
+        phase.value = "ready";
+        return;
       }
+      if (left) markSeen(left);
     }
     await deal();
   }
