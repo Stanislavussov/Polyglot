@@ -405,9 +405,13 @@ left when a text could not be placed.
   **Taking words works as selecting text does on a phone** (owner, 2026-12-25): a tap or a double tap on any printed word takes
   it, the handles at its ends stretch it to a phrase (`PhotoHandles`), a mouse sweeps over the words. `PhotoPick` stays at the
   bottom with what is taken, its translation and the neighbouring words to add: the way for small print and a keyboard. A second
-  tap on the word held now lets it go; the second tap of a double tap never does. A phrase stays inside its paragraph and under six
+  tap on the word held now lets it go; the second tap of a double tap never does. The word is the one under the
+  finger's `pointerdown`: a phone moves the click to the nearest handle, and in small print another word stands there. A phrase stays inside its paragraph and under six
   words (`photo-selection.ts`). Paragraphs and columns are found from where the words stand (`photo-layout.ts`): Tesseract joins
   columns side by side into one line. While something is held, the labels of the offered words are hidden.
+
+Two fingers zoom the photo alone, in both tabs (`PhotoStage`, up to 5 times): the page does not zoom on a phone, and small print is
+too small to aim at. The button does the same for one finger, a mouse and a keyboard.
 
 On Free the sheet opens on the words, and the translation tab wears the gem and opens the plans.
 
