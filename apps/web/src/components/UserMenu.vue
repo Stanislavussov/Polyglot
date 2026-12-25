@@ -2,7 +2,7 @@
   <div class="p-3">
     <DropdownMenuRoot>
       <DropdownMenuTrigger
-        :aria-label="`${name}. ${planName}. ${t('web.nav.more')}`"
+        :aria-label="[name, planName, t('web.nav.more')].filter(Boolean).join('. ')"
         :class="[
           'group flex w-full items-center text-left transition-colors hover:bg-sidebar-hover data-[state=open]:bg-sidebar-hover',
           // Folded, the button is a ring around the avatar: side padding there pushed the monster off centre.
@@ -15,7 +15,8 @@
         </span>
         <span class="sb-label min-w-0 flex-1">
           <span class="block break-words text-sm font-semibold text-sidebar-fg">{{ name }}</span>
-          <span class="block truncate text-sm text-sidebar-muted">{{ planName }}</span>
+          <!-- Its height is kept while the plan is not known yet, so the name does not jump. -->
+          <span class="block min-h-5 truncate text-sm text-sidebar-muted">{{ planName }}</span>
         </span>
         <Ellipsis class="sb-label size-5 shrink-0 text-sidebar-muted" aria-hidden="true" />
       </DropdownMenuTrigger>

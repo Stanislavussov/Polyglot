@@ -21,7 +21,7 @@
               <NewsBadge v-if="collapsed && newsOf(item.page)" class="-top-2" />
             </span>
             <span class="sb-label min-w-0 truncate text-sidebar-fg">{{ t(item.label) }}</span>
-            <span v-if="item.page === 'plan'" class="sb-label ml-auto shrink-0 font-medium text-sidebar-muted">{{ planName }}</span>
+            <span v-if="item.page === 'plan' && planName" class="sb-label ml-auto shrink-0 font-medium text-sidebar-muted">{{ planName }}</span>
             <span
               v-if="newsOf(item.page)"
               class="sb-label ml-auto grid h-6 min-w-6 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-primary-fg"

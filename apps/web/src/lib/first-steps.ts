@@ -4,7 +4,7 @@ import { browserZone } from "./browser-zone";
 import { hideLevelOffer } from "./level-offer";
 import { me } from "./me-store";
 import { sameMonster } from "./own-monster";
-import { settings } from "./settings-store";
+import { reminders } from "./settings-store";
 import type { Me, NotificationSettings } from "./types";
 
 // Named anew when its shape changes: a list kept by an older page is not read.
@@ -12,6 +12,15 @@ const CACHE_KEY = "web.firstSteps.3";
 const HIDDEN_KEY = "web.firstSteps.hidden";
 
 export type FirstStepId = "setup" | "level" | "reminders" | "pick" | "monster";
+/** In the list, and over the sheet the step opens. */
+export const STEP_LABEL: Record<FirstStepId, string> = {
+  setup: "web.firstSteps.setup",
+  level: "web.path.level.title",
+  reminders: "web.firstSteps.reminders",
+  pick: "web.firstSteps.pick",
+  monster: "web.firstSteps.monster",
+};
+
 export interface FirstStep {
   id: FirstStepId;
   done: boolean;
@@ -78,7 +87,7 @@ const hidden = ref(read(HIDDEN_KEY) !== null);
 const known = computed<Known | null>(() =>
   me.value
     ? {
-        steps: firstSteps(me.value, settings.value?.notifications ?? null),
+        steps: firstSteps(me.value, reminders.value),
         installDue: me.value.installOfferDue === true,
       }
     : cached,

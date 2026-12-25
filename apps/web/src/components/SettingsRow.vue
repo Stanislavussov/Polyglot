@@ -4,7 +4,7 @@
     <button
       type="button"
       class="state-layer -mx-2 flex min-h-14 w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 text-left text-base font-medium"
-      :aria-haspopup="$slots.default ? 'dialog' : undefined"
+      aria-haspopup="dialog"
       @click="press"
     >
       <component :is="icon" class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />

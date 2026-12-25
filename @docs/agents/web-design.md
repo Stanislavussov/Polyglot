@@ -221,7 +221,8 @@ once and the request follows by itself. No greyed-out list, no "Saving…".
 - **Wait for the answer** when the next step needs it (the translation itself, a check of an answer), and always for money,
   signing in and deleting what cannot be brought back.
 
-`lib/background-saves.ts` does this for the words of a photo; what a page did not hear the end of is asked again on the next.
+`saveNotifications` in `lib/settings-store.ts` does this for settings: changes go one after another, and a refused one is taken
+back alone. `lib/background-saves.ts` does it for the words of a photo; what a page did not hear the end of is asked again on the next.
 
 ## Accessibility
 
@@ -367,6 +368,9 @@ No component decides what is paid. Three places do, and each is data:
 Settings opens on the languages; every other setting is a `SettingsRow` in one card: icon, name, what is set now
 (when a word says it), and a `BottomSheet` with the setting itself. A row without a slot acts at once (Install the app).
 A new setting is a new row, never a new card on the page.
+The reminders (`NotificationSheet`, the same sheet from Settings and from the first steps) save each change as it is made and
+end with **Done**, not Close (owner, 2026-12-25): "Close" left people unsure whether anything was saved. They come through the bot,
+so the row and the first step are only for a learner with Telegram (`reminders` in `settings-store.ts`, `remindersOffered` in core).
 `GoalLevels` (the level to reach, one select per learned language, saved at once) is shared by its row and by the welcome steps.
 
 ## Text input (`ComposerCard`)
@@ -405,9 +409,13 @@ left when a text could not be placed.
   **Taking words works as selecting text does on a phone** (owner, 2026-12-25): a tap or a double tap on any printed word takes
   it, the handles at its ends stretch it to a phrase (`PhotoHandles`), a mouse sweeps over the words. `PhotoPick` stays at the
   bottom with what is taken, its translation and the neighbouring words to add: the way for small print and a keyboard. A second
-  tap on the word held now lets it go; the second tap of a double tap never does. A phrase stays inside its paragraph and under six
+  tap on the word held now lets it go; the second tap of a double tap never does. The word is the one under the
+  finger's `pointerdown`: a phone moves the click to the nearest handle, and in small print another word stands there. A phrase stays inside its paragraph and under six
   words (`photo-selection.ts`). Paragraphs and columns are found from where the words stand (`photo-layout.ts`): Tesseract joins
   columns side by side into one line. While something is held, the labels of the offered words are hidden.
+
+Two fingers zoom the photo alone, in both tabs (`PhotoStage`, up to 5 times): the page does not zoom on a phone, and small print is
+too small to aim at. The button does the same for one finger, a mouse and a keyboard.
 
 On Free the sheet opens on the words, and the translation tab wears the gem and opens the plans.
 
@@ -439,6 +447,9 @@ other line, with no list unfolding under them; a game lights Games, any other mo
 The button at the foot (`UserMenu`) shows the name, the plan and three dots, with no caption saying "more" (owner, 2026-12-25;
 screen readers still hear it), and keeps only the rare things: the extension, installing the app,
 a promo code, feedback, signing out. Nothing but the plan's name stands in both.
+
+The plan's name is never guessed: while `/api/me` is unknown both places leave it out, as "Free" there told a paying learner
+their plan was gone (2026-12-25). How it stays true to the plan page: `architecture.md` → Paid features.
 
 News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictionary invitations) is a count on Friends, and a
 `NewsBadge` with the same number where Friends is out of sight: on the phone's menu button and on the folded sidebar's icon. How the numbers stay fresh:
@@ -568,10 +579,12 @@ A new provider gets the same `.provider-btn`, never a coloured button of its own
 A banner as wide as the page, on the soft primary fill, with a count badge of the steps still to do (owner, 2026-12-25:
 more visible than one quiet button). It opens the list in a sheet; the list never stands on the page itself.
 The steps are the level test and what we do not know yet, not a tour (owner, 2026-12-25): the skipped setup, the test,
-the reminders with the time zone (`NotificationSheet`, the same `NotificationForm` as in Settings), a set of words, the monster.
+the reminders with the time zone (`NotificationSheet`, for a learner with Telegram), a set of words, the monster.
 
-The monster and the reminders open over the page the learner is on, in a sheet; the other steps lead to their own page.
-`MonsterEditor` is the one editor for that sheet and for the monster's own page. Saving closes the sheet and marks the step done.
+Every step opens over the page the learner is on, in a sheet (`FirstStepSheet`), so closing it brings them back (owner,
+2026-12-25); none leads to another page. The sheet shows the step's own page with `in-sheet`, which leaves out what the sheet
+has already: the title, the way back. A step half done is not lost with the sheet: the level test goes on from the same question.
+Saving the monster closes the sheet; every step is ticked the moment it is done.
 
 ## Install guide (`InstallGuide`)
 

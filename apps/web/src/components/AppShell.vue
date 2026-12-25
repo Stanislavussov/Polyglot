@@ -149,8 +149,8 @@
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
     <InstallGuide />
-    <MonsterSheet :open="monsterOpen" @close="monsterOpen = false" />
-    <NotificationSheet :open="remindersOpen" @close="remindersOpen = false" />
+    <FirstStepSheet :step="stepOpen === 'reminders' ? null : stepOpen" @close="stepOpen = null" />
+    <NotificationSheet :open="stepOpen === 'reminders'" @close="stepOpen = null" @close-auto-focus="returnToFirstSteps" />
     <ShareWordSheet />
     <ReportSheet />
     <PaidFeatureSheet :feature="plansFor" @close="plansFor = null" />
@@ -183,7 +183,7 @@ import {
   subscribeThisDevice,
   switchNoticeShown,
 } from "../lib/push";
-import { type FirstStepId, hideFirstSteps, installOfferDue, openSteps } from "../lib/first-steps";
+import { type FirstStepId, hideFirstSteps, installOfferDue, openSteps, returnToFirstSteps } from "../lib/first-steps";
 import { hideLevelOffer, levelOffered } from "../lib/level-offer";
 import { shouldOfferGuide } from "../lib/install-guide";
 import { inviteTokenIn } from "../lib/invite-link";
@@ -202,7 +202,7 @@ import {
 import { ownMonster, restoreOwnMonster } from "../lib/own-monster";
 import { showTabIcon } from "../lib/monster-icon";
 import { toast } from "../lib/toast";
-import { loadSettings, restoreSettings, settings } from "../lib/settings-store";
+import { loadSettings, reminders, restoreSettings, settings } from "../lib/settings-store";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
@@ -212,6 +212,7 @@ import { welcomeUrl } from "../lib/return-path";
 import { dockHeight } from "../lib/mobile-dock";
 import BetaBar from "./BetaBar.vue";
 import FirstSteps from "./FirstSteps.vue";
+import FirstStepSheet from "./FirstStepSheet.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
 import ExpressionsView from "./ExpressionsView.vue";
@@ -230,7 +231,6 @@ import NavList from "./NavList.vue";
 import NewsBadge from "./NewsBadge.vue";
 import NotificationSheet from "./NotificationSheet.vue";
 import MobileDock from "./MobileDock.vue";
-import MonsterSheet from "./MonsterSheet.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
 import { featureAccess, planRowIn, plansFor, showPlansFor } from "../lib/paid-features";
@@ -475,7 +475,7 @@ const pushSwitched = ref(false);
 
 // An installed app takes over reminders the learner already gets in Telegram.
 async function autoSwitchToApp(): Promise<void> {
-  const notif = settings.value?.notifications;
+  const notif = reminders.value;
   if (!notif) return;
   const action = decideAutoSwitch({
     standalone: isStandalone(),
@@ -529,15 +529,12 @@ const stepsLeft = computed(() => {
   return here ? openSteps.value : [];
 });
 
-const STEP_PAGE = { pick: "pick", level: "path" } as const;
-const monsterOpen = ref(false);
-const remindersOpen = ref(false);
+const stepOpen = ref<FirstStepId | null>(null);
 
 function startStep(id: FirstStepId): void {
-  if (id === "setup") window.location.assign("/welcome/");
-  else if (id === "monster") monsterOpen.value = true;
-  else if (id === "reminders") remindersOpen.value = true;
-  else navigate(STEP_PAGE[id]);
+  stepOpen.value = id;
+  // The page of words says it by being opened; the sheet has to.
+  if (id === "pick") practiceStep("pick", "opened");
 }
 
 const newRewards = computed(() => me.value?.newRewards ?? []);

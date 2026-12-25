@@ -322,8 +322,8 @@ web-api (NDJSON-стрим, как translate.ts):
   `liveConversation` в `ROLE_ONLY_FEATURES`: тестеры и админы, без
   лимита минут. Выпуск для всех — убрать из списка и проверить цены минут в плане.
 - **Модели и голоса** — строка `conversation` в `system_settings` (поверх
-  `DEFAULT_CONVERSATION_CONFIG`). Сейчас: TTS `x-ai/grok-voice-tts-1.0`, STT
-  `openai/whisper-large-v3`, проверка `google/gemini-3.1-flash-lite`, собеседник — цепочка
+  `DEFAULT_CONVERSATION_CONFIG`). Сейчас: TTS `elevenlabs/eleven-v4-turbo` (казахский — `elevenlabs/eleven-v4`), STT
+  `elevenlabs/scribe-v2`, проверка `google/gemini-3.1-flash-lite`, собеседник — цепочка
   наставника. Фаза 0 (`pnpm voice:benchmark`) ещё не прогнана — значения стоит подтвердить ею.
 - **Перед звонком** — только язык (если изучаемых несколько) и необязательная тема-ситуация
   (`CONVERSATION_SCENES` в core: small talk, как прошёл день, планы, работа, собеседование,

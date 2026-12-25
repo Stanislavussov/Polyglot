@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4" :data-words-found="printed.length > 0">
     <!-- Pointer only: the list below holds the same words as real buttons for a keyboard or a screen reader. -->
-    <PhotoStage ref="photoStage" :url="photo.url" class="select-none" :class="{ 'cursor-pointer': printed.length > 0 }" @tap="onTap" @pointerdown="onPress" @pointermove="onSweep" @pointerup="onRelease" @pointercancel="onSweepLost">
+    <PhotoStage ref="photoStage" :url="photo.url" class="select-none" :class="{ 'cursor-pointer': printed.length > 0 }" @tap="onTap" @pointerdown.capture="onFinger" @pointerdown="onPress" @pointermove="onSweep" @pointerup="onRelease" @pointercancel="onSweepLost">
       <template v-for="mark in marks" :key="mark.id">
         <span v-for="(box, line) in mark.boxes" :key="line" class="absolute rounded-sm before:absolute before:inset-0 before:rounded-sm before:content-['']" :class="mark.taken ? 'ring-2 ring-primary before:bg-primary before:opacity-30' : 'before:bg-hue-yellow before:opacity-30'" :style="boxStyle(box)" />
         <span
@@ -77,8 +77,9 @@ interface ShownWord {
 
 /** How far from a printed word a fingertip may land, in pixels. */
 const TAP_REACH = 16;
-/** The second tap of a double tap takes the word too: it must not put it back. */
+/** The second tap of a double tap takes the word too: it must not put it back, nor take the word beside it. */
 const DOUBLE_TAP_MS = 400;
+const DOUBLE_TAP_REACH = 24;
 /** Words added one after another are translated once, together. */
 const ADD_PAUSE_MS = 600;
 
@@ -248,32 +249,46 @@ async function translate(word: ShownWord, pause: number): Promise<void> {
   }
 }
 
-function pointOn(event: MouseEvent): { point: { x: number; y: number }; area: DOMRect } | null {
+type Spot = Pick<MouseEvent, "clientX" | "clientY">;
+
+function pointOn(event: Spot): { point: { x: number; y: number }; area: DOMRect } | null {
   const area = stage.value?.getBoundingClientRect();
   return area ? { point: { x: event.clientX - area.left, y: event.clientY - area.top }, area } : null;
 }
 
-function indexAt(event: MouseEvent): number | null {
+function indexAt(event: Spot): number | null {
   const at = pointOn(event);
   const hit = at && wordAt(at.point, tappable.value, at.area, TAP_REACH);
   return hit ? printed.value.indexOf(hit) : null;
 }
 
-let lastTap = { index: -1, at: 0 };
+// A phone moves the click of a finger to the nearest thing to press, here a handle, and small print has another word
+// there. Where the finger really came down is told only by its pointerdown.
+let finger = { clientX: 0, clientY: 0, onHandle: false };
+
+function onFinger(event: PointerEvent): void {
+  const { clientX, clientY, target } = event;
+  finger = { clientX, clientY, onHandle: (target as Element).closest("[data-handle]") !== null };
+}
+
+let lastTap = { clientX: 0, clientY: 0, at: Number.NEGATIVE_INFINITY };
 
 function onTap(event: MouseEvent): void {
   if (swept) {
     swept = false;
     return;
   }
-  const index = indexAt(event);
+  const { clientX, clientY, onHandle } = finger;
+  const near = Math.hypot(clientX - lastTap.clientX, clientY - lastTap.clientY) < DOUBLE_TAP_REACH;
+  const again = near && event.timeStamp - lastTap.at < DOUBLE_TAP_MS;
+  lastTap = { clientX, clientY, at: event.timeStamp };
+  if (again) return;
+
+  const index = indexAt(finger);
   if (index === null) {
     activeId.value = null;
     return;
   }
-  const again = lastTap.index === index && event.timeStamp - lastTap.at < DOUBLE_TAP_MS;
-  lastTap = { index, at: event.timeStamp };
-  if (again) return;
 
   const covering = words.value.filter((word) => isTaken(word) && word.range && overlaps(word.range, single(index)));
   const word = covering.find(({ id }) => id === activeId.value) ?? covering[0];
@@ -282,7 +297,7 @@ function onTap(event: MouseEvent): void {
     activeId.value = word.id;
     return;
   }
-  if ((event.target as HTMLElement).closest("[data-handle]")) return;
+  if (onHandle) return;
   word.selected = false;
   activeId.value = null;
 }

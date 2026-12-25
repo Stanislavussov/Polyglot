@@ -888,10 +888,27 @@ async function reactionWalk(page, shot) {
 
 /** A newcomer: the first steps stand on top, the monster is still the app's. */
 async function asNewcomer(context) {
+  let setupDone = false;
+  let level = null;
+  await context.route("**/api/onboarding/complete", (route) => {
+    setupDone = true;
+    return route.fallback();
+  });
+  await context.route("**/api/path/level", (route) => {
+    if (route.request().postDataJSON().answers.length >= 6) level = "found";
+    return route.fallback();
+  });
+  // No level until the test is taken.
+  await context.route(/\/api\/path(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const path = await response.json();
+    const untested = path.languages.map((item) => ({ ...item, level: null, plan: null }));
+    await route.fulfill({ response, json: level ? path : { ...path, languages: untested } });
+  });
   await context.route(ME, async (route) => {
     const response = await route.fetch();
     const me = await response.json();
-    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone: false, picked: false, levelTested: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
+    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone, picked: false, levelTested: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
   });
   await context.route("**/api/profile", (route) => route.fulfill({ json: route.request().postDataJSON() }));
   // The reminders were never set up.
@@ -902,7 +919,7 @@ async function asNewcomer(context) {
   });
 }
 
-/** The monster is made in a sheet over the page; saving closes it and marks the step done. */
+/** Every step opens in a sheet over the page: closing it brings the learner back, and what was done is ticked. */
 async function stepsWalk(page, shot) {
   const check = stageChecker(page, (name) => shot(name, false));
   const steps = page.locator("#first-steps");
@@ -916,6 +933,14 @@ async function stepsWalk(page, shot) {
   const before = await left();
   await check("banner");
   const focusOnSteps = () => steps.evaluate((button) => button === document.activeElement);
+  /** The sheet closes, by its button or by Escape, and the learner is where they were. */
+  const back = async (button, from) => {
+    if (button) await button.click();
+    else await page.keyboard.press("Escape");
+    await sheet.waitFor({ state: "detached" });
+    if (!page.url().endsWith("/translate/")) throw new Error(`${from} left the page`);
+    if (!(await focusOnSteps())) throw new Error(`focus did not return after ${from}`);
+  };
   await open();
   await check("sheet");
   await page.keyboard.press("Escape");
@@ -942,9 +967,73 @@ async function stepsWalk(page, shot) {
   await sheet.locator("li").nth(2).locator("button").click();
   await sheet.locator("[role=switch]").waitFor();
   await check("reminders");
-  await page.keyboard.press("Escape");
-  await sheet.waitFor({ state: "detached" });
-  if (!(await focusOnSteps())) throw new Error("focus did not return after the reminders");
+  // A slow server: the change shows at once, and Done closes without waiting.
+  let sent = null;
+  await page.route("**/api/settings/notifications", async (route) => {
+    sent = route.request().postDataJSON();
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.fulfill({ status: 500, json: {} });
+  });
+  await sheet.locator("#notif-type").click();
+  await page.locator("[role=option]").nth(2).click();
+  await sheet.locator("#notif-context").waitFor({ timeout: 1000 });
+  await check("reminders_topic");
+  await back(sheet.locator(".btn-primary"), "the reminders");
+  if (!sent) throw new Error("a change of the reminders was not sent");
+  // The refusal is told over the page, not lost with the sheet.
+  await page.locator("[role=status] .lucide-circle-alert").waitFor();
+
+  const openStep = async (index) => {
+    await steps.click();
+    await sheet.locator("li").nth(index).locator("button").click();
+  };
+  await openStep(3);
+  await sheet.locator("li button.state-layer").first().click();
+  await sheet.locator("section[aria-live] li").first().waitFor();
+  await check("pick");
+  await back(null, "the words");
+
+  await openStep(1);
+  await sheet.locator("article.card .btn-primary").click();
+  await sheet.locator(".choice").first().waitFor();
+  const answer = async () => {
+    await page.waitForTimeout(400);
+    await sheet.locator(".choice").first().click();
+  };
+  await answer();
+  await answer();
+  await check("level");
+  await back(null, "the level test");
+  await openStep(1);
+  await sheet.locator("article.card .btn-primary").click();
+  if ((await sheet.locator("[role=progressbar]").getAttribute("aria-valuenow")) !== "8") throw new Error("the level test lost its answers with the sheet");
+  for (let n = 0; n < 4; n++) await answer();
+  await sheet.locator("#path-level").waitFor();
+  await check("level_done");
+  await back(null, "the level");
+
+  await steps.click();
+  await sheet.locator("li").first().waitFor();
+  for (const index of [1, 3]) {
+    if (await sheet.locator("li").nth(index).locator("button").count()) throw new Error(`step ${index + 1} is not ticked`);
+  }
+  await check("ticked");
+  await sheet.locator("li").first().locator("button").click();
+  await sheet.locator(".choice").nth(1).click();
+  await check("setup");
+  await sheet.locator(".page-action .btn-primary").click();
+  await sheet.locator("#goal-level-de").waitFor();
+  await sheet.locator(".page-action .btn-primary").click();
+  await sheet.locator("article.card[aria-busy=false]").waitFor();
+  await check("setup_demo");
+  await sheet.locator(".page-action .btn-primary").click();
+  await sheet.locator("p[tabindex]").waitFor();
+  await check("setup_done");
+  await back(sheet.locator(".page-action .btn-primary"), "the setup");
+  // The setup is listed only while it is still ahead.
+  await steps.click();
+  await sheet.locator("li").first().waitFor();
+  if ((await sheet.locator("li").count()) !== 4) throw new Error("the finished setup is still in the list");
   return check.stages;
 }
 
@@ -1085,7 +1174,51 @@ function photoPage() {
     line("Izgara levrek, roka salatası ile", 0.1, 0.28, 42),
     line("Yanınızda çocuk varsa lütfen elini bırakmayınız.", 0.1, 0.38, 42, "width:800px"),
     line("Çıkış", 0.36, 0.56, 80, "width:280px;text-align:center;background:#0a6a3c;color:#fff"),
+    line("the committee published several specific recommendations that cover common situations and every claim must be supported by receipts ".repeat(3), 0.1, 0.74, 24, "width:800px"),
   ].join("")}`;
+}
+
+/** Small print under a finger: a double tap keeps to one word beside the handles, and two fingers zoom the photo alone. */
+async function smallPrint(page, dialog, taken) {
+  const stage = dialog.locator("img[alt]:not([alt='']):visible").first();
+  // Not Playwright's own `touchscreen`: it has one finger. WebKit has no way to send two.
+  const cdp = await page.context().newCDPSession(page).catch(() => null);
+  if (!cdp) return;
+  const touch = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const tap = async (x, y) => {
+    await touch("touchStart", { x, y });
+    await touch("touchEnd");
+    await page.waitForTimeout(80);
+  };
+  await stage.evaluate((img) => img.parentElement.parentElement.scrollTo(0, 1e6));
+  const seen = await stage.evaluate((img) => {
+    const { left, top, bottom, width } = img.parentElement.parentElement.getBoundingClientRect();
+    return { left, top, bottom, width };
+  });
+  for (const [x, y] of [[0.2, 0.755], [0.45, 0.775], [0.7, 0.795], [0.3, 0.815]]) {
+    const photo = await stage.boundingBox();
+    const at = [photo.x + photo.width * x, photo.y + photo.height * y];
+    await tap(...at);
+    const first = await taken.innerText();
+    await tap(...at);
+    const second = await taken.innerText();
+    if (first !== second) throw new Error(`a double tap took "${first}", then "${second}"`);
+    await page.waitForTimeout(450);
+  }
+  const before = await stage.boundingBox();
+  const [x, y] = [seen.left + seen.width / 2, seen.top + 80];
+  const fingers = (apart) => [{ x: x - apart, y, id: 0 }, { x: x + apart, y, id: 1 }];
+  await touch("touchStart", ...fingers(30));
+  for (let apart = 35; apart <= 90; apart += 5) await touch("touchMove", ...fingers(apart));
+  await touch("touchEnd");
+  await page.waitForTimeout(100);
+  const after = await stage.boundingBox();
+  const grown = after.width / before.width;
+  if (grown < 2.5 || grown > 3.5) throw new Error(`two fingers zoomed the photo ${grown.toFixed(2)} times, not 3`);
+  const place = (box) => (y - box.y) / box.height;
+  if (Math.abs(place(before) - place(after)) > 0.02) throw new Error("the place between the fingers moved away");
+  if (!(await dialog.isVisible())) throw new Error("two fingers closed the sheet");
+  await dialog.locator("button:has(.lucide-zoom-out)").click();
 }
 
 async function photoWalk(page, shot) {
@@ -1126,6 +1259,7 @@ async function photoWalk(page, shot) {
   // The price stands on the same line, far to the right: another column, no part of the phrase.
   if (await dialog.locator(".border-dashed").count()) throw new Error("a word of another column is offered to the phrase");
   await check("words_phrase");
+  if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) await smallPrint(page, dialog, taken);
   // The server never answers here: the word must still show as saved, with nothing left to wait for.
   await page.route("**/api/photo/save", () => {});
   await dialog.locator("li .filter-chip").first().click();
@@ -1247,9 +1381,16 @@ async function explainWalk(page, shot) {
   return stages;
 }
 
-/** The level to reach: the sheet from Settings, then its list of levels. */
+/** The reminders, closed by Done; then the level to reach: the sheet from Settings, then its list of levels. */
 async function levelsWalk(page, shot) {
   const check = stageChecker(page, shot);
+  const row = page.locator("button:has(.lucide-bell)");
+  await row.click();
+  const sheet = page.locator("[role=dialog]");
+  await sheet.locator("[role=switch]").waitFor();
+  await sheet.locator(".btn-primary").click();
+  await sheet.waitFor({ state: "detached" });
+  if (!(await row.evaluate((button) => button === document.activeElement))) throw new Error("focus did not return to the row of the reminders");
   await page.locator("button:has(.lucide-target)").click();
   await page.locator("#goal-level-de").waitFor();
   await check("levels");
