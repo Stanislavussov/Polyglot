@@ -31,6 +31,7 @@
 | 92  | [Lesson recording — two tracks + review](./92-lesson-recording.md) | 🟡 In Progress (testers only) |
 | 96  | [Audit every screen on every device](./96-cross-platform-ui-audit.md) | 🔲 To Do |
 | 99  | [An admin panel that answers, and metrics as a domain](./99-admin-and-metrics.md) | 🔲 To Do (plan, open questions) |
+| 100 | [The Path: one goal, one route, a session for every day](./100-learning-path.md) | 🟡 In Progress (entry test questions and scoring done) |
 | 84  | [Onboarding Reverse Trial](./84-onboarding-reverse-trial.md) | ✅ Done (free tier limits still need the admin Rate Limits page on prod/dev) |
 
 ## Architecture — Debt Reduction
