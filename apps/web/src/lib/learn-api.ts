@@ -34,6 +34,8 @@ export interface Expression {
   sourceTitle?: string | null;
   example: string;
   lang: string;
+  /** Null for an expression in the learner's own language: that one is not spoken. */
+  audio: { access: AudioAccess; token: string } | null;
 }
 
 export interface LangOption {

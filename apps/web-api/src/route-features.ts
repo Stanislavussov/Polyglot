@@ -67,6 +67,7 @@ export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "GET /api/word-of-day/:id/audio": action("pronunciation"),
   "GET /api/word-picker/items/:id/audio": action("pronunciation"),
   "GET /api/games/snake/starters/audio": action("pronunciation"),
+  "POST /api/expressions/audio": action("pronunciation"),
   "POST /api/ext/speak": action("pronunciation"),
   "POST /api/translate/etymology": action("etymology"),
   "POST /api/dictionary/:entryId/etymology": action("etymology"),

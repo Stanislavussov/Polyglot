@@ -8,6 +8,9 @@
  *    grammar_limit, and an out-of-set text spends credits but no daily check.
  * 3. Expressions returns a generated expression and bills "[expression]"; an exhausted
  *    credit meter refuses with 429 limit before any AI call.
+ * 3a. A learned-language expression carries a signed token and the plan's word audio state: a plan
+ *    with it hears exactly the shown text, a plan without gets 403 locked, and a forged or another
+ *    learner's token is refused with no synthesis. One in the learner's own language has no audio.
  * 4. Word picker lists the angles for the learner's languages, generates a set,
  *    saves an item into the dictionary (idempotently) and saves the rest at once;
  *    another user's set is not theirs to save. Each item carries the dictionary entry it
@@ -30,7 +33,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { deterministicTranslateAi } from "../../bot/src/test-helpers/integration/translate-ai-mock.js";
-import { createWebHarness } from "./test-helpers/web-harness.js";
+import { createWebHarness, WEB_ORIGIN } from "./test-helpers/web-harness.js";
 
 vi.mock("@polyglot/adapter-youtube", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@polyglot/adapter-youtube")>()),
@@ -53,6 +56,9 @@ const GOLDFISH = {
   sourceTitle: "Ted Lasso",
   example: "Missed the penalty? Be a goldfish.",
 };
+// Of the learner's [en, cs], as rolled by the seeded pickExpressionAngle.
+const SEED_OWN = 0;
+const SEED_LEARNED = 1;
 const PICKED = ["prozvonit", "vyzvánět"].map((word) => ({
   word,
   nativeTranslation: `${word} translated`,
@@ -241,6 +247,63 @@ describe("web expressions", () => {
     expect(refused.status).toBe(429);
     expect(refused.body).toMatchObject({ code: "limit", reason: "plan" });
     expect(calls.filter((call) => call === "expression")).toHaveLength(1);
+  });
+
+  type Shown = { expression: { lang: string; audio: { access: string; token: string } | null } };
+
+  /** The language is rolled per request, so the roll is pinned: SEED_OWN lands on English, SEED_LEARNED on Czech. */
+  async function showExpression({ web, cookie }: Awaited<ReturnType<typeof arrange>>, seed: number) {
+    const random = vi.spyOn(Math, "random").mockReturnValue(seed / 2 ** 31);
+    try {
+      return ((await web.call(cookie, "POST", "/api/expressions", {})).body as Shown).expression;
+    } finally {
+      random.mockRestore();
+    }
+  }
+
+  it("speaks the shown expression, and only to the learner it was shown to", async () => {
+    const learner = await arrange("pro");
+    const shown = await showExpression(learner, SEED_LEARNED);
+    expect(shown).toMatchObject({ lang: "cs", audio: { access: "ok", token: expect.any(String) } });
+    const token = shown.audio!.token;
+
+    const res = await learner.web.app.inject({
+      method: "POST",
+      url: "/api/expressions/audio",
+      headers: { cookie: learner.cookie, origin: WEB_ORIGIN },
+      payload: { token },
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-type"]).toBe("audio/mpeg");
+    expect(res.rawPayload).toEqual(Buffer.from([1, 2, 3]));
+    expect(learner.generateSpeech).toHaveBeenCalledWith(
+      expect.objectContaining({ text: "Be a goldfish", userId: learner.userId }),
+    );
+
+    const stranger = await arrange("pro");
+    for (const refused of [token, `${token}x`, ""]) {
+      expect(await stranger.web.call(stranger.cookie, "POST", "/api/expressions/audio", { token: refused })).toEqual({
+        status: 400,
+        body: { code: "invalid_token" },
+      });
+    }
+    expect(stranger.generateSpeech).not.toHaveBeenCalled();
+  });
+
+  it("locks the sound for a plan without word audio", async () => {
+    const learner = await arrange();
+    const shown = await showExpression(learner, SEED_LEARNED);
+    expect(shown.audio?.access).toBe("locked");
+
+    const res = await learner.web.call(learner.cookie, "POST", "/api/expressions/audio", { token: shown.audio!.token });
+
+    expect(res).toEqual({ status: 403, body: { code: "locked" } });
+    expect(learner.generateSpeech).not.toHaveBeenCalled();
+  });
+
+  it("offers no sound for an expression in the learner's own language", async () => {
+    expect(await showExpression(await arrange("pro"), SEED_OWN)).toMatchObject({ lang: "en", audio: null });
   });
 });
 
