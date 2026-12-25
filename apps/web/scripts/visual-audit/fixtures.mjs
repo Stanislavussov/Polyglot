@@ -260,9 +260,9 @@ export function fixtures(long, ui = "en") {
     "GET /settings/card": { synonyms: true, example: true, hint: false },
     "GET /template": { fields: { synonyms: true, examples: true, alternatives: false, equivalentNote: true, connotationWarning: true }, custom: long },
     "POST /template/preview": { ...card, translations: [card.translations[0]] },
-    "POST /plan/renewal": { renews: long },
+    "POST /plan/renewal": { renews: false },
     "GET /plan": {
-      current: { name: "plus", label: "Plus", translationLimit: null, features: ["mentor"], periodEnd: "2027-01-01T00:00:00Z", trial: false, renews: !long },
+      current: { name: "plus", label: "Plus", translationLimit: null, features: ["mentor"], periodEnd: "2027-01-01T00:00:00Z", trial: false, renews: true },
       personal: [{ features: long ? ["etymology", "clarification", "mentor"] : ["extension", "etymology"], limits: { extension: { count: 100, window: "day" } }, expiresAt: "2027-02-21T00:00:00Z" }, ...(long ? [{ features: ["voiceInput"], expiresAt: null }] : [])],
       plans,
       checkout: true,

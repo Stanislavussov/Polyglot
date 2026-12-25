@@ -877,6 +877,33 @@ async function planLinkWalk(page, shot) {
   return { plans };
 }
 
+/** Turning the renewal off: the question, Escape back to the button, then the page that says it is off. */
+async function renewalOffWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const leave = page.locator("section > div:last-of-type > button");
+  const sheet = page.locator("[role=dialog]:has(#renewal-off-form)");
+  await leave.click();
+  await sheet.waitFor();
+  // Not `check`: its full-page shot replays the sheet's opening and catches it half-way.
+  await page.waitForTimeout(500);
+  check.stages.leaving = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  await shot("leaving", false);
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+  if (!(await leave.evaluate((button) => button === document.activeElement))) throw new Error("focus did not return to the button");
+  await leave.click();
+  await sheet.locator(".choice").first().click();
+  await sheet.locator("textarea").fill("Hund");
+  const report = page.waitForRequest((request) => request.url().endsWith("/api/report"));
+  await sheet.locator("button[type=submit]").click();
+  await report;
+  await sheet.waitFor({ state: "detached" });
+  if (await leave.count()) throw new Error("the button is still there after the renewal was turned off");
+  if (!(await page.evaluate(() => document.activeElement?.matches("header p")))) throw new Error("focus was lost after the renewal was turned off");
+  await check("left");
+  return check.stages;
+}
+
 /** Headless browsers have no share sheet, phones do: with it the links get one more button. */
 function withShareSheet() {
   Navigator.prototype.share = () => Promise.resolve();
@@ -1063,6 +1090,7 @@ async function audit() {
           icons: iconsWalk,
           words: reactionWalk,
           locked: lockedWalk,
+          plan: renewalOffWalk,
           planlink: planLinkWalk,
           videos: videoWalk,
           articles: articleWalk,
