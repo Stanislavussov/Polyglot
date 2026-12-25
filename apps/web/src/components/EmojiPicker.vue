@@ -1,7 +1,9 @@
 <template>
-  <!-- Sized by the room its popover has (the 1.5rem and 3.5rem are the popover's own padding and margins), and one
-       height whatever is found: a shorter list would make the popover jump to the other side of its button. -->
-  <div class="flex max-h-[calc(var(--reka-popover-content-available-height)-1.5rem)] w-[min(22rem,calc(100vw-3.5rem))] flex-col gap-3">
+  <!-- One height whatever is found, less only where the screen has less: the popover must not jump while searching.
+       With the popover's p-3 it is EMOJI_POPOVER_HEIGHT; the 3.5rem are that padding and the screen's margins. -->
+  <div
+    class="flex h-[min(448px,calc(var(--reka-popover-content-available-height)-1.5rem))] w-[min(22rem,calc(100vw-3.5rem))] flex-col gap-3"
+  >
     <div class="flex shrink-0 items-center gap-2">
       <div class="relative min-w-0 flex-1">
         <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
@@ -24,7 +26,7 @@
         {{ group.emoji[0] }}
       </button>
     </nav>
-    <div ref="scroller" class="relative h-[21rem] min-h-0 space-y-3 overflow-y-auto overscroll-contain pr-1">
+    <div ref="scroller" class="relative min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pr-1">
       <section v-for="group in shown" :key="group.key" :data-group="group.key">
         <h4 class="mb-1 text-sm text-ink-muted">{{ groupLabel(group.key) }}</h4>
         <div class="grid grid-cols-8 gap-1">

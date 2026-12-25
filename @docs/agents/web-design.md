@@ -153,6 +153,38 @@ Every new or changed screen works on all of them; "it fits on my phone" is not a
   WebKit on a computer is close to an iPhone, not equal: sound, the keyboard and the notch need a real device, and
   the reply says so when none was used.
 
+## Scenarios to try on every UI change
+
+What a still screenshot does not show. Go through the list for the screen you touched; a row that applies and is not
+checked is named in the reply. A bug the owner finds on a device becomes a row here and a check in the audit.
+
+**Every screen**
+
+| Try | Must happen |
+|---|---|
+| Turn the phone or tablet over | Text, step, open sheet and scroll stay; everything still fits |
+| Open the keyboard (tap any field) | The field and what it is about stay visible above the keyboard |
+| Go through it by Tab, Enter, Escape | Every control is reached, Escape closes only the top layer, focus returns |
+| Longest language, a 30-letter word, an empty list | Nothing cut off, overlapping or jumping |
+| Slow network, then offline | A loading state, then an error with a way to retry; nothing typed is lost |
+
+**Every popover, menu and sheet**
+
+| Try | Must happen | Checked by |
+|---|---|---|
+| Open it from a button at the top, middle and bottom | Whole popover inside the visible screen, never cut or stuck to an edge | `pickerScenarios`, `visible-spot.test.ts` |
+| Open it with the keyboard up, then hide the keyboard | It moves into what is visible above the keyboard, and back | `pickerScenarios` |
+| Let the phone slide the page under the keyboard | It follows the visible part | `pickerScenarios`, `visible-spot.test.ts` |
+| Open it by finger | The keyboard does not come up until a field is tapped | `pickerScenarios` |
+| Phone on its side, 320px phone | The list inside scrolls and its first item can be tapped | `pickerScenarios` with `VIEWS=all` |
+| Search or filter inside it | The field does not move while the results change | `pickerScenarios` |
+| Pick an item; press Escape | It closes and the choice shows; Escape leaves the sheet under it open | `iconsWalk` |
+
+The emoji picker passes them in both its places: `VIEWS=all PAGES=icons,words pnpm --filter @polyglot/web visual`.
+An iPhone's keyboard covers the page **without resizing it**: `innerHeight`, `dvh` and `position: fixed` do not notice.
+Only `visualViewport` does, so a tall popover, or one with a field, takes its place from `lib/visible-spot.ts`. The audit
+imitates that keyboard; the real one still needs an iPhone.
+
 ## Accessibility
 
 A feature is not done until someone using only a keyboard or a screen reader can finish it.
@@ -505,7 +537,7 @@ Run it after any visual change: `pnpm --filter @polyglot/web visual` builds the 
 page at 390/820/1180/1440, light and dark, with short words, extreme ones and a phrasal verb whose card has every part filled in (`fixtures.mjs` mocks the
 whole `/api`, no web-api or database needed). It prints what a screenshot hides: horizontal scroll,
 layout shift on a first and a repeat visit, font sizes off the scale, other fonts, and the translate box
-moving between modes. Screenshots land in `apps/web/.visual-audit/` (git-ignored); look at them too.
+moving between modes. Any problem makes the run exit with an error. Screenshots land in `apps/web/.visual-audit/` (git-ignored); look at them too.
 `VIEWS=all` adds every screen size above, `BROWSER=webkit` runs Safari's engine.
 Narrow a run with `PAGES=review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru`; judge a change to the word card on
 `phrasal` first, "put up with" as a learner would see it. `pnpm --filter
