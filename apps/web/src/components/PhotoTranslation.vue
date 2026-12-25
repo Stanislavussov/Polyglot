@@ -3,13 +3,14 @@
     <!-- Above the photo: below it a question is out of sight on a phone held sideways. -->
     <slot />
     <PhotoStage ref="photoStage" :url="photo.url">
+      <div v-if="busy" class="scan absolute inset-0 overflow-hidden" />
       <template v-if="!original">
         <div
           v-for="block in drawn"
           :key="block.key"
-          class="absolute grid items-center overflow-hidden rounded-sm"
+          class="lit absolute grid items-center overflow-hidden rounded-sm"
           :class="block.centred ? 'justify-items-center' : 'justify-items-start'"
-          :style="block.box"
+          :style="[block.box, { '--turn': block.turn }]"
         >
           <span class="whitespace-pre font-semibold" :style="block.type">{{ block.text }}</span>
         </div>
@@ -35,15 +36,17 @@
 import { Eye, EyeOff } from "lucide-vue-next";
 import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from "vue";
 import { t } from "../lib/i18n";
-import { boxStyle, fitText, grown, inkOf, LINE_HEIGHT, type Measure } from "../lib/photo-overlay";
+import { above, boxStyle, fitText, grown, inkOf, LINE_HEIGHT, type Measure, printedLines, roomAround, widened } from "../lib/photo-overlay";
 import type { PreparedPhoto } from "../lib/photo-prepare";
 import type { PhotoBlock } from "../lib/types";
 import PhotoStage from "./PhotoStage.vue";
 
-const props = defineProps<{ photo: PreparedPhoto; blocks: readonly PhotoBlock[]; lang: string | undefined }>();
+const props = defineProps<{ photo: PreparedPhoto; blocks: readonly PhotoBlock[]; lang: string | undefined; busy: boolean }>();
 
 /** How far from the middle of the photo a text may be and still be a centred one. */
 const CENTRED = 0.04;
+/** The texts light up one after another; from this one on together, or a long page would never settle. */
+const LAST_TURN = 10;
 
 const photoStage = useTemplateRef<InstanceType<typeof PhotoStage>>("photoStage");
 const original = ref(false);
@@ -81,8 +84,10 @@ watch(
 const placed = computed(() => {
   const { canvas } = props.photo;
   const pen = canvas.getContext("2d");
+  if (!pen || props.blocks.length === 0) return [];
+  const image = pen.getImageData(0, 0, canvas.width, canvas.height);
   return props.blocks.flatMap((block, key) => {
-    if (!block.box || !pen) return [];
+    if (!block.box) return [];
     const { x, y, width: w, height: h } = block.box;
     const side = (share: number, whole: number) => Math.max(1, Math.round(share * whole));
     const { data } = pen.getImageData(
@@ -91,7 +96,10 @@ const placed = computed(() => {
       side(w, canvas.width),
       side(h, canvas.height),
     );
-    return [{ key, text: block.translation, box: grown(block.box, canvas), ...inkOf(data) }];
+    const colours = inkOf(data);
+    const box = grown(block.box, canvas);
+    const room = roomAround(image, box, colours.paper);
+    return [{ key, text: block.translation, original: block.text, box: { ...box, height: box.height + room.bottom }, room, ...colours }];
   });
 });
 
@@ -99,15 +107,24 @@ const drawn = computed(() => {
   const { canvas } = props.photo;
   const stage = { width: width.value, height: (width.value * canvas.height) / canvas.width };
   if (stage.width === 0) return [];
-  return placed.value.map(({ key, text, box, paper, ink }) => {
-    const fit = fitText(text, { width: box.width * stage.width, height: box.height * stage.height }, measure);
+  const printedBoxes = placed.value.map(({ box }) => box);
+  return placed.value.map(({ key, text, original: source, box, room, paper, ink }) => {
+    const printed = above(box, printedBoxes);
+    const middle = Math.abs(printed.x + printed.width / 2 - 0.5) < CENTRED;
+    // Wide enough for one line as tall as the original; a paragraph has its width already.
+    const line = (printed.height * stage.height) / LINE_HEIGHT;
+    const size = { width: printed.width * stage.width, height: printed.height * stage.height };
+    const oneLine = printedLines(source, size, measure) === 1;
+    const place = oneLine ? widened(printed, room, (measure(text) * line) / stage.width, middle) : printed;
+    const fit = fitText(text, { width: place.width * stage.width, height: size.height }, measure);
     const colour = `rgb(${paper.join(" ")})`;
     return {
       key,
       text: fit.lines.join("\n"),
-      centred: fit.turned || (fit.lines.length === 1 && Math.abs(box.x + box.width / 2 - 0.5) < CENTRED),
+      turn: Math.min(key, LAST_TURN),
+      centred: fit.turned || (fit.lines.length === 1 && middle),
       // The soft edge melts the patch into a paper that is never quite one colour.
-      box: { ...boxStyle(box), backgroundColor: colour, boxShadow: `0 0 3px 1px ${colour}` },
+      box: { ...boxStyle(place), backgroundColor: colour, boxShadow: `0 0 3px 1px ${colour}` },
       type: {
         color: `rgb(${ink.join(" ")})`,
         fontSize: `${fit.fontSize}px`,
@@ -118,3 +135,46 @@ const drawn = computed(() => {
   });
 });
 </script>
+
+<style scoped>
+/* The tint stays with reduced motion too: the photo itself says that it is being read. */
+.scan {
+  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
+}
+.scan::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 60%, color-mix(in srgb, var(--color-primary) 55%, transparent) 98%, white);
+  animation: scan 1.8s ease-in-out infinite;
+}
+@keyframes scan {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(40%);
+  }
+}
+
+/* What has been translated lights up once, then the photo is just a photo again. */
+.lit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  opacity: 0;
+  animation: lit 1.4s ease-out calc(var(--turn) * 70ms) backwards;
+}
+@keyframes lit {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+</style>

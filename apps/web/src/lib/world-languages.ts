@@ -1,9 +1,10 @@
 /**
- * Every language a photo may be in: the living languages of ISO 639-1. A traveller's choice, so it is far wider than
- * the languages we teach, and nothing depends on how well each is translated. Names and flags come from the browser.
+ * Every language a photo may be in: the living languages of ISO 639-1 and the big ones it left out, such as Cantonese.
+ * A traveller's choice, so it is far wider than the languages we teach, and nothing depends on how well each is
+ * translated. Names and flags come from the browser.
  */
 export const WORLD_LANGUAGES: readonly string[] =
-  "aa ab af ak am an ar as av ay az ba be bg bi bm bn bo br bs ca ce ch co cs cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz id ig ii ik is it iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nd ne ng nl no nr nv ny oc oj om or os pa pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt ty ug uk ur uz ve vi wa wo xh yi yo za zh zu".split(
+  "aa ab af ak am an ar as av ay az ba be bg bi bm bn bo br bs ca ce ch co cs cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy hz id ig ii ik is it iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nd ne ng nl no nr nv ny oc oj om or os pa pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt ty ug uk ur uz ve vi wa wo xh yi yo za zh zu ast bho ceb ckb haw hmn ilo kok kri mai min mni nds nso sah sat scn tpi yue".split(
     " ",
   );
 

@@ -46,7 +46,7 @@
     <p v-if="badFile" role="alert" class="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.photo.badFile") }}</p>
     <LanguageSearch v-if="picking" :current="language" @pick="read" />
     <template v-if="photo">
-      <PhotoTranslation v-if="opened.has('translate')" v-show="mode === 'translate' && !picking" :key="photo.url" :photo="photo" :blocks="result?.blocks ?? []" :lang="language ?? undefined">
+      <PhotoTranslation v-if="opened.has('translate')" v-show="mode === 'translate' && !picking" :key="photo.url" :photo="photo" :blocks="result?.blocks ?? []" :lang="language ?? undefined" :busy="busy">
         <MonsterLoader v-if="busy" inline :label="t('web.photo.translating')" />
         <LimitNotice v-if="limit" reason="daily_ceiling" :reset-at="limit.resetAt" />
         <div v-else-if="errorKey" role="alert" class="space-y-3 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">

@@ -7,7 +7,19 @@
  * 4. Paper and ink are taken from the photo; an ink too faint to read becomes black or white.
  */
 import { describe, expect, it } from "vitest";
-import { contrast, fitText, grown, inkOf, LINE_HEIGHT, type Measure, wrap } from "./photo-overlay";
+import {
+  above,
+  contrast,
+  fitText,
+  grown,
+  inkOf,
+  LINE_HEIGHT,
+  type Measure,
+  printedLines,
+  roomAround,
+  widened,
+  wrap,
+} from "./photo-overlay";
 
 /** Every letter half as wide as it is tall. */
 const measure: Measure = (text) => text.length * 0.5;
@@ -80,6 +92,58 @@ describe("inkOf", () => {
   it("has an answer for an empty box", () => {
     expect(contrast(inkOf(new Uint8ClampedArray()).ink, inkOf(new Uint8ClampedArray()).paper)).toBeGreaterThan(4.5);
   });
+});
+
+describe("roomAround", () => {
+  const PAPER: [number, number, number] = [240, 235, 220];
+  /** A 100 by 50 page with ink where `inked` says. */
+  const page = (inked: (x: number, y: number) => boolean) => {
+    const pixels = Array.from({ length: 5000 }, (_, i) =>
+      inked(i % 100, Math.floor(i / 100)) ? [20, 20, 20, 255] : [...PAPER, 255],
+    );
+    return { data: new Uint8ClampedArray(pixels.flat()), width: 100, height: 50 };
+  };
+  const box = { x: 0.1, y: 0.2, width: 0.3, height: 0.2 };
+
+  it("ends before the price on the same line, and is not stopped by the line below", () => {
+    const room = roomAround(
+      page((x, y) => (x >= 80 && y < 20) || y >= 30),
+      box,
+      PAPER,
+    );
+    expect(room.right).toBeCloseTo(0.35);
+    expect(room.left).toBeCloseTo(0.05);
+    expect(room.bottom).toBe(0);
+  });
+
+  it("follows a letter that the bottom edge cuts", () => {
+    expect(
+      roomAround(
+        page((x, y) => x === 20 && y < 22),
+        box,
+        PAPER,
+      ).bottom,
+    ).toBeCloseTo(0.04);
+  });
+
+  it("gives a text only as much as it needs, on the right first", () => {
+    const room = { left: 0.05, right: 0.35, bottom: 0 };
+    expect(widened(box, room, 0.4)).toMatchObject({ x: 0.1, width: expect.closeTo(0.4) });
+    expect(widened(box, room, 2)).toMatchObject({ x: expect.closeTo(0.05), width: expect.closeTo(0.7) });
+    expect(widened(box, room, 0.1)).toEqual(box);
+    expect(widened(box, room, 0.36, true)).toMatchObject({ x: expect.closeTo(0.07), width: expect.closeTo(0.36) });
+  });
+});
+
+it("printedLines tells a paragraph from a line", () => {
+  expect(printedLines("a".repeat(20), { width: 200, height: 20 }, measure)).toBe(1);
+  expect(printedLines("a".repeat(120), { width: 200, height: 35 }, measure)).toBe(3);
+});
+
+it("above ends a box where the next text begins, and leaves one beside it alone", () => {
+  const box = { x: 0.1, y: 0.1, width: 0.4, height: 0.1 };
+  expect(above(box, [box, { ...box, y: 0.18 }]).height).toBeCloseTo(0.08);
+  expect(above(box, [{ ...box, x: 0.6, y: 0.18 }]).height).toBeCloseTo(0.1);
 });
 
 it("grown widens a box and stays on the photo", () => {

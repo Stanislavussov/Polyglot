@@ -11,8 +11,8 @@ export interface Fit {
 }
 
 export const LINE_HEIGHT = 1.15;
-/** Smaller than this nobody reads it; the text is in the list under the photo. */
-const MIN_FONT = 6;
+/** Too small to read before a zoom, but whole: half a word says nothing at any zoom. */
+const MIN_FONT = 3;
 const MAX_FONT = 96;
 /** From this height to width a box is a column of vertical writing. */
 const COLUMN = 2.5;
@@ -118,6 +118,80 @@ export function grown(box: Box, photo: { width: number; height: number }): Box {
   const x = Math.max(0, box.x - dx);
   const y = Math.max(0, box.y - dy);
   return { x, y, width: Math.min(1, box.x + box.width + dx) - x, height: Math.min(1, box.y + box.height + dy) - y };
+}
+
+/** Paper in uneven light still counts as clear up to this contrast; faint print does not. */
+const CLEAR = 1.6;
+/** How far a letter cut by the bottom edge is followed, as a share of the box: further down is the next line. */
+const CUT_LETTER = 0.35;
+
+export interface Room {
+  /** Clear paper beside the box, in shares of the photo's width. */
+  left: number;
+  right: number;
+  /** What to add at the bottom so that no letter is cut in half, in a share of the photo's height. */
+  bottom: number;
+}
+
+/**
+ * The space a translation may take around its original, read from the photo itself: the model names only the texts it
+ * translates, so a price beside a dish is known to nobody but the pixels.
+ */
+export function roomAround(image: Pick<ImageData, "data" | "width" | "height">, box: Box, paper: Rgb): Room {
+  const { data, width, height } = image;
+  const [x0, x1] = [Math.floor(box.x * width), Math.min(width, Math.ceil((box.x + box.width) * width))];
+  const [y0, y1] = [Math.floor(box.y * height), Math.min(height, Math.ceil((box.y + box.height) * height))];
+  const clear = (x: number, y: number) => {
+    const at = (y * width + x) * 4;
+    return contrast([data[at]!, data[at + 1]!, data[at + 2]!], paper) < CLEAR;
+  };
+  const clearColumn = (x: number) => {
+    for (let y = y0; y < y1; y++) if (!clear(x, y)) return false;
+    return true;
+  };
+  const clearRow = (y: number) => {
+    for (let x = x0; x < x1; x++) if (!clear(x, y)) return false;
+    return true;
+  };
+  let left = x0;
+  while (left > 0 && clearColumn(left - 1)) left--;
+  let right = x1;
+  while (right < width && clearColumn(right)) right++;
+  const lowest = Math.min(height, y1 + Math.floor((y1 - y0) * CUT_LETTER));
+  let bottom = y1;
+  while (bottom < lowest && !clearRow(bottom)) bottom++;
+  // A line's height is kept free of whatever stands next: glued to a price, a dish reads as one word with it.
+  const gap = Math.round((y1 - y0) / 2);
+  return {
+    left: Math.max(0, x0 - left - gap) / width,
+    right: Math.max(0, right - x1 - gap) / width,
+    bottom: (bottom - y1) / height,
+  };
+}
+
+/** Widens a box into the clear paper beside it until its text needs no more: to the right first, a centred one evenly. */
+export function widened(box: Box, room: Room, needed: number, centred = false): Box {
+  const extra = Math.max(0, needed - box.width);
+  const first = Math.min(room.right, centred ? extra / 2 : extra);
+  const left = Math.min(room.left, extra - first);
+  const right = Math.min(room.right, extra - left);
+  return { ...box, x: box.x - left, width: box.width + left + right };
+}
+
+/** How many lines the original had, from how much text stands in what shape. */
+export function printedLines(text: string, box: { width: number; height: number }, measure: Measure): number {
+  return Math.max(1, Math.round(Math.sqrt((measure(text) * LINE_HEIGHT * box.height) / box.width)));
+}
+
+/** A box cut at the top of the text below it: the places drift by a few pixels, and one patch must not hide another. */
+export function above(box: Box, others: readonly Box[]): Box {
+  let bottom = box.y + box.height;
+  for (const other of others) {
+    const beside = other.x >= box.x + box.width || other.x + other.width <= box.x;
+    // From half the height up it is a drifted neighbour; higher, the two are on one line.
+    if (!beside && other.y < bottom && other.y >= box.y + box.height / 2) bottom = other.y;
+  }
+  return { ...box, height: bottom - box.y };
 }
 
 const percent = (share: number) => `${share * 100}%`;

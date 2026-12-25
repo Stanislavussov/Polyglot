@@ -318,7 +318,9 @@ first opened. Under the photo is always the same content as a list: the keyboard
 left when a text could not be placed.
 
 - **Translation (`PhotoTranslation`, Pro):** the photo with each text painted over by its translation, in the colours of the
-  original (`lib/photo-overlay.ts`). An eye button shows the original. The language stands at the left of the header: a tap
+  original (`lib/photo-overlay.ts`). While it is read, a light passes over the photo; then each translated place
+  lights up once, so the learner sees what was translated. A one-line text may take the clear paper beside
+  it, never a price or another text (`roomAround`, `above`). An eye button shows the original. The language stands at the left of the header: a tap
   opens `LanguageSearch` with every language, the learner's own first. "Is it Turkish?" stands above the photo, once per
   language and again only when a text fits several (`usePhotoTranslation`).
 - **Words (`PhotoWords`, every plan):** the useful words marked and translated, the same words as `ToggleChip`s, one Save
