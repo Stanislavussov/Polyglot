@@ -22,7 +22,14 @@ import {
 import { and, asc, desc, eq, gte, inArray, lt, notExists } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { DEFAULT_RETENTION_DAYS } from "../retention.js";
-import { momentumEvents, progressMonths, subscriptions, userLanguageSettings, users } from "../schema.js";
+import {
+  featureGrants,
+  momentumEvents,
+  progressMonths,
+  subscriptions,
+  userLanguageSettings,
+  users,
+} from "../schema.js";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const LEARNING_KINDS = ["review", "save", "mature"] as const;
@@ -144,6 +151,11 @@ async function applyGrant(
       .set({ currentPeriodEnd, updatedAt: now })
       .where(and(eq(subscriptions.id, active.id), eq(subscriptions.status, "active")))
       .returning({ id: subscriptions.id });
+    // A given plan shows its end from its grant.
+    await tx
+      .update(featureGrants)
+      .set({ expiresAt: currentPeriodEnd })
+      .where(eq(featureGrants.subscriptionId, active.id));
     if (extended.length > 0) return { cycle, plan: active.plan, action, days: config.rewardDays, currentPeriodEnd };
   }
 

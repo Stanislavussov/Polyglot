@@ -39,6 +39,14 @@ describe("loadConfig", () => {
     expect(loadConfig({ ...base, VAPID_PUBLIC_KEY: " BPub " }).vapidPublicKey).toBe("BPub");
   });
 
+  it("links to the admin panel at the first of its origins, and nowhere when production names none", () => {
+    expect(loadConfig({ ...base, ADMIN_PANEL_URL: "https://a.example, https://b.example" }).adminPanelUrl).toBe(
+      "https://a.example",
+    );
+    const production = { ...base, NODE_ENV: "production", WEB_APP_ORIGIN: "https://x" };
+    expect(loadConfig(production).adminPanelUrl).toBeNull();
+  });
+
   it("enables the dev login outside production", () => {
     expect(loadConfig({ ...base, WEB_DEV_USER_ID: "1" }).devUserId).toBe(1);
   });

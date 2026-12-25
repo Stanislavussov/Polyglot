@@ -42,6 +42,8 @@ export interface SubscriptionRepository {
    * spent, or re-running onboarding would hand out Plus forever.
    */
   findTrialByUser(userId: number): Promise<Subscription | null>;
+  /** When the last period nobody paid for ends or ended (trial, reward, given plan); null when there was none. */
+  findUnbilledEnd(userId: number): Promise<Date | null>;
   /**
    * Trial rows whose period ends inside `[since, cutoff]` — the lifecycle sweep
    * set. Status is deliberately unfiltered: the renewal sweep may already have

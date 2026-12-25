@@ -5,7 +5,7 @@
         <GamePicture v-if="isGame(mode.page)" :game="mode.page" />
         <ActivityPicture v-else :activity="mode.page" />
         <span class="block min-w-0 p-5 sm:p-6">
-          <span class="flex items-center gap-2 text-xl font-semibold"><span class="min-w-0">{{ t(`web.learn.hub.${mode.page}.title`) }}</span><PaidBadge v-if="needsPlan(mode.feature)" /></span>
+          <span class="flex items-center gap-2 text-xl font-semibold"><span class="min-w-0">{{ t(`web.learn.hub.${mode.page}.title`) }}</span><PaidBadge v-if="needsPlan(mode.page)" /></span>
           <span class="mt-1 block text-base text-ink-muted">{{ t(`web.learn.hub.${mode.page}.desc`) }}</span>
         </span>
       </a>
@@ -25,7 +25,7 @@ import PaidBadge from "./PaidBadge.vue";
 defineProps<{ modes: readonly LearnMode[] }>();
 
 function onClick(event: MouseEvent, mode: LearnMode): void {
-  const locked = needsPlan(mode.feature);
+  const locked = needsPlan(mode.page);
   if (!locked || !isPlainClick(event)) return;
   event.preventDefault();
   showPlansFor(locked);

@@ -1,19 +1,24 @@
 import {
   addDays,
   type FeatureGrant,
+  GIFT_PROVIDER,
+  type GiftPlan,
   grantExpiry,
   type PromoActivation,
   type PromoCode,
   type PromoRepository,
-  REWARD_PROVIDER,
+  planGiftStart,
   refusePromoCode,
-  TRIAL_PROVIDER,
+  UNBILLED_PROVIDERS,
 } from "@polyglot/core";
-import { and, asc, desc, eq, gt, gte, inArray, isNull, lte, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, exists, gt, gte, inArray, isNull, lte, notInArray, or, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
-import { featureGrants, promoCodes, subscriptions, userMomentum } from "../schema.js";
+import { featureGrants, promoCodes, subscriptions, userMomentum, users } from "../schema.js";
 
-export type PromoCodeInput = Pick<PromoCode, "code" | "features" | "limits" | "days" | "maxActivations" | "validUntil">;
+export type PromoCodeInput = Pick<
+  PromoCode,
+  "code" | "features" | "limits" | "plan" | "days" | "maxActivations" | "validUntil"
+>;
 
 /** A code with what became of the people who used it. */
 export interface PromoCodeSummary extends PromoCode {
@@ -29,7 +34,122 @@ export interface PromoCodeSummary extends PromoCode {
 /** "Did they stay without it?" is asked two weeks after the end, not on the day itself. */
 const AFTER_END_DAYS = 14;
 
-const openAt = (now: Date) => or(isNull(featureGrants.expiresAt), gt(featureGrants.expiresAt, now));
+type Tx = Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0];
+
+/** A given plan is open while its period runs: buying a plan or being given a better one retires that period. */
+const openAt = (now: Date) =>
+  and(
+    or(isNull(featureGrants.expiresAt), gt(featureGrants.expiresAt, now)),
+    or(
+      isNull(featureGrants.plan),
+      exists(
+        getDb()
+          .select({ one: sql`1` })
+          .from(subscriptions)
+          .where(and(eq(subscriptions.id, featureGrants.subscriptionId), eq(subscriptions.status, "active"))),
+      ),
+    ),
+  );
+
+/** Puts the person on the plan for `days`; null when they must keep what they have (see `planGiftStart`). */
+async function openPlan(
+  tx: Tx,
+  userId: number,
+  gift: { plan: GiftPlan; days: number },
+  now: Date,
+): Promise<{ subscriptionId: number; expiresAt: Date } | null> {
+  // The same lock the progress reward takes, so two gifts landing at once cannot open two periods.
+  const [user] = await tx
+    .select({ plan: users.subscriptionPlan })
+    .from(users)
+    .where(eq(users.id, userId))
+    .for("update");
+  if (!user) return null;
+  const [active] = await tx
+    .select()
+    .from(subscriptions)
+    .where(and(eq(subscriptions.userId, userId), eq(subscriptions.status, "active")))
+    .orderBy(desc(subscriptions.id))
+    .limit(1);
+  const start = planGiftStart({ plan: user.plan, active: active ?? null }, gift.plan, now);
+  if (!start) return null;
+  const expiresAt = addDays(start, gift.days);
+  if (active) {
+    await tx.update(subscriptions).set({ status: "expired", updatedAt: now }).where(eq(subscriptions.id, active.id));
+  }
+  const [period] = await tx
+    .insert(subscriptions)
+    .values({
+      userId,
+      plan: gift.plan,
+      status: "active",
+      provider: GIFT_PROVIDER,
+      currentPeriodEnd: expiresAt,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .returning({ id: subscriptions.id });
+  if (!period) throw new Error("Plan gift returned no period");
+  await tx.update(users).set({ subscriptionPlan: gift.plan }).where(eq(users.id, userId));
+  return { subscriptionId: period.id, expiresAt };
+}
+
+type GrantTerms = Pick<PromoCode, "features" | "limits" | "plan" | "days">;
+
+async function openGrant(
+  tx: Tx,
+  userId: number,
+  { features, limits, plan, days }: GrantTerms,
+  promoCode: string | null,
+  now: Date,
+): Promise<FeatureGrant | null> {
+  let period: { subscriptionId: number | null; expiresAt: Date | null } | null;
+  if (plan) {
+    if (days === null) throw new Error("A given plan needs a number of days");
+    period = await openPlan(tx, userId, { plan, days }, now);
+  } else {
+    period = { subscriptionId: null, expiresAt: grantExpiry(days, now) };
+  }
+  if (!period) return null;
+  const [grant] = await tx
+    .insert(featureGrants)
+    .values({ userId, features, limits, plan, promoCode, grantedAt: now, ...period })
+    .returning();
+  if (!grant) throw new Error("Feature grant returned no row");
+  return grant;
+}
+
+/** The end of a given plan lives in the ledger too; both move together or the plan would outlive its date. */
+async function moveEnd(
+  tx: Tx,
+  grantId: number,
+  expiresAt: Date,
+  patch: { extendedAt?: Date | null; noticedAt?: Date | null },
+) {
+  const [grant] = await tx
+    .update(featureGrants)
+    .set({ expiresAt, ...patch })
+    .where(eq(featureGrants.id, grantId))
+    .returning();
+  if (grant?.subscriptionId) {
+    await tx
+      .update(subscriptions)
+      .set({ currentPeriodEnd: expiresAt, updatedAt: new Date() })
+      .where(and(eq(subscriptions.id, grant.subscriptionId), eq(subscriptions.status, "active")));
+  }
+  return grant ?? null;
+}
+
+async function lockOpenGrant(tx: Tx, userId: number, grantId: number, now: Date): Promise<FeatureGrant | null> {
+  // The user first, as every gift does: the other order could deadlock with one being opened.
+  await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
+  const [grant] = await tx
+    .select()
+    .from(featureGrants)
+    .where(and(eq(featureGrants.id, grantId), eq(featureGrants.userId, userId), openAt(now)))
+    .for("update");
+  return grant ?? null;
+}
 
 export const promoRepository = {
   async findCode(code: string): Promise<PromoCode | null> {
@@ -57,18 +177,8 @@ export const promoRepository = {
       if (mine) return { status: "already", grant: mine };
       const refusal = refusePromoCode(promo ?? null, now);
       if (refusal || !promo) return { status: refusal ?? "unknown" };
-      const [grant] = await tx
-        .insert(featureGrants)
-        .values({
-          userId,
-          features: promo.features,
-          limits: promo.limits,
-          promoCode: code,
-          grantedAt: now,
-          expiresAt: grantExpiry(promo.days, now),
-        })
-        .returning();
-      if (!grant) throw new Error("Promo activation returned no row");
+      const grant = await openGrant(tx, userId, promo, code, now);
+      if (!grant) return { status: "has_plan" };
       await tx
         .update(promoCodes)
         .set({ activations: sql`${promoCodes.activations} + 1` })
@@ -94,7 +204,7 @@ export const promoRepository = {
   },
 
   async extend(grantId: number, expiresAt: Date, now: Date): Promise<void> {
-    await getDb().update(featureGrants).set({ expiresAt, extendedAt: now }).where(eq(featureGrants.id, grantId));
+    await getDb().transaction((tx) => moveEnd(tx, grantId, expiresAt, { extendedAt: now }));
   },
 
   async markNoticed(grantId: number, now: Date): Promise<void> {
@@ -132,7 +242,7 @@ export const promoRepository = {
             and(
               eq(subscriptions.userId, featureGrants.userId),
               gte(subscriptions.createdAt, featureGrants.grantedAt),
-              notInArray(subscriptions.provider, [TRIAL_PROVIDER, REWARD_PROVIDER]),
+              notInArray(subscriptions.provider, [...UNBILLED_PROVIDERS]),
             ),
           )}))::int`.as("bought"),
       })
@@ -168,26 +278,33 @@ export const promoRepository = {
     return rows.length > 0;
   },
 
-  async grantByHand(
-    userId: number,
-    { features, limits, days }: Pick<PromoCode, "features" | "limits" | "days">,
-    now: Date,
-  ): Promise<FeatureGrant> {
-    const [grant] = await getDb()
-      .insert(featureGrants)
-      .values({ userId, features, limits, grantedAt: now, expiresAt: grantExpiry(days, now) })
-      .returning();
-    if (!grant) throw new Error("Feature grant returned no row");
-    return grant;
+  /** Null when a plan is given to someone who must keep the one they have. */
+  async grantByHand(userId: number, terms: GrantTerms, now: Date): Promise<FeatureGrant | null> {
+    return getDb().transaction((tx) => openGrant(tx, userId, terms, null, now));
   },
 
-  /** Closes an open grant now; false when there was none. */
+  /** Adds days to an open grant that has an end; null when there is none such. Its ending is announced anew. */
+  async prolongGrant(userId: number, grantId: number, days: number, now: Date): Promise<FeatureGrant | null> {
+    return getDb().transaction(async (tx) => {
+      const grant = await lockOpenGrant(tx, userId, grantId, now);
+      return grant?.expiresAt ? moveEnd(tx, grantId, addDays(grant.expiresAt, days), { noticedAt: null }) : null;
+    });
+  },
+
+  /** Closes an open grant now; false when there was none. A given plan falls back to Free at once. */
   async endGrant(userId: number, grantId: number, now: Date): Promise<boolean> {
-    const rows = await getDb()
-      .update(featureGrants)
-      .set({ expiresAt: now })
-      .where(and(eq(featureGrants.id, grantId), eq(featureGrants.userId, userId), openAt(now)))
-      .returning({ id: featureGrants.id });
-    return rows.length > 0;
+    return getDb().transaction(async (tx) => {
+      const grant = await lockOpenGrant(tx, userId, grantId, now);
+      if (!grant) return false;
+      await moveEnd(tx, grantId, now, {});
+      if (grant.subscriptionId) {
+        await tx
+          .update(subscriptions)
+          .set({ status: "expired", updatedAt: now })
+          .where(eq(subscriptions.id, grant.subscriptionId));
+        await tx.update(users).set({ subscriptionPlan: "free" }).where(eq(users.id, userId));
+      }
+      return true;
+    });
   },
 } satisfies PromoRepository & Record<string, unknown>;

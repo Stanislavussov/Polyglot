@@ -1,4 +1,10 @@
-import { aiModelRepository, planFeatureAccessRepository, rateLimitPlanRepository } from "@polyglot/adapter-db";
+import {
+  aiModelRepository,
+  planFeatureAccessRepository,
+  rateLimitPlanRepository,
+  settingsAdapter,
+  systemSettingsRepository,
+} from "@polyglot/adapter-db";
 import { rateLimitPlanSchema } from "@polyglot/admin-contracts";
 import type { FastifyInstance } from "fastify";
 import { requireRole } from "../plugins/auth.js";
@@ -21,6 +27,14 @@ async function assertRoutableModel(modelId: string | null): Promise<void> {
   if (!model.isEnabled) {
     throw new HttpError(409, "Cannot route a plan to a disabled model. Enable it first.");
   }
+}
+
+/** A feature kept to testers or admins is in no plan's list, so one ticked here has just been given to a plan. */
+async function reopen(features: readonly string[]): Promise<void> {
+  const groups = await settingsAdapter.getFeatureGroups();
+  const kept = Object.entries(groups).filter(([feature]) => !features.includes(feature));
+  if (kept.length === Object.keys(groups).length) return;
+  await systemSettingsRepository.set("feature_groups", Object.fromEntries(kept));
 }
 
 export async function rateLimitRoutes(app: FastifyInstance) {
@@ -59,6 +73,7 @@ export async function rateLimitRoutes(app: FastifyInstance) {
         const saved = await rateLimitPlanRepository.upsert(plan);
         if (features !== undefined) {
           await planFeatureAccessRepository.setFeaturesForPlan(saved.name, [...new Set(features)]);
+          await reopen(features);
         }
         return { ...saved, features: await planFeatureAccessRepository.findFeaturesForPlan(saved.name) };
       },

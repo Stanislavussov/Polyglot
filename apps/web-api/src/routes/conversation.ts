@@ -4,14 +4,11 @@ import {
   CONVERSATION_SCENES,
   CONVERSATION_TONES,
   type ConversationContext,
-  type ConversationDeps,
   type ConversationEmit,
   type ConversationEvent,
   type ConversationSession,
-  type ConversationSetup,
   conversationTone,
   errorFields,
-  FEATURE_KEYS,
   finishConversation,
   isStaleSession,
   logEvent,
@@ -28,7 +25,7 @@ import {
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { contextFor, deps, gate, load, refuseSpentPool, sessionDetail } from "./conversation-shared.js";
+import { contextFor, deps, load, refuseSpentPool, sessionDetail } from "./conversation-shared.js";
 import { learnerSettings } from "./learn-shared.js";
 import { installWavParser } from "./voice.js";
 
@@ -103,7 +100,7 @@ async function talkSession(services: WebServices, id: string, userId: number): P
   return session?.kind === "talk" ? session : null;
 }
 
-/** Gate, ownership, a call still open, and minutes left — in that order; sends the refusal itself. */
+/** Ownership, a call still open, and minutes left — in that order; sends the refusal itself. */
 async function liveContext(
   services: WebServices,
   user: User,
@@ -111,7 +108,6 @@ async function liveContext(
   sessionId: string,
   at: Date,
 ): Promise<ConversationContext | null> {
-  if (!(await gate(services, user, reply, FEATURE_KEYS.liveTalk))) return null;
   const session = await talkSession(services, sessionId, user.id);
   if (!session) {
     await reply.status(404).send({ code: "not_found" });
@@ -148,7 +144,6 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
     const parsed = startBody.safeParse(request.body ?? {});
     if (!parsed.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    if (!(await gate(services, user, reply, FEATURE_KEYS.liveTalk))) return reply;
     const loaded = await load(services, user, now());
     if (await refuseSpentPool(reply, user, loaded)) return reply;
 
@@ -245,7 +240,6 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
     const params = idParams.safeParse(request.params);
     if (!params.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    if (!(await gate(services, user, reply, FEATURE_KEYS.liveTalk))) return reply;
     const session = await talkSession(services, params.data.id, user.id);
     if (!session) return reply.status(404).send({ code: "not_found" });
     if (session.status !== "reviewed") {
@@ -256,9 +250,8 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
     return sessionDetail(services, fresh ?? session);
   });
 
-  app.get("/api/conversations", async (request, reply) => {
+  app.get("/api/conversations", async (request) => {
     const user = request.learner;
-    if (!(await gate(services, user, reply, FEATURE_KEYS.liveTalk))) return reply;
     const at = now();
     const [items, setup] = await Promise.all([
       services.conversationRepository.list(user.id, HISTORY_LIMIT, "talk"),
@@ -297,7 +290,6 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
     const query = sampleQuery.safeParse(request.query);
     if (!params.success || !query.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    if (!(await gate(services, user, reply, FEATURE_KEYS.liveTalk))) return reply;
     const [config, { settings }] = await Promise.all([
       services.settings.getConversationConfig(),
       learnerSettings(services, user),
@@ -332,7 +324,6 @@ export function conversationRoutes(app: FastifyInstance, services: WebServices, 
     const params = idParams.safeParse(request.params);
     if (!params.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    if (!(await gate(services, user, reply, FEATURE_KEYS.liveTalk))) return reply;
     let session = await talkSession(services, params.data.id, user.id);
     if (!session) return reply.status(404).send({ code: "not_found" });
     const at = now();

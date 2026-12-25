@@ -715,6 +715,13 @@
       "when": 1798191140457,
       "tag": "0101_photo_translate_for_pro",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1798192077983,
+      "tag": "0102_dizzy_stepford_cuckoos",
+      "breakpoints": true
     }
   ]
 }

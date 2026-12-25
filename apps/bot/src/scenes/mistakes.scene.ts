@@ -26,6 +26,7 @@ import {
 } from "../renderers/mistake.renderer.js";
 import type { BotContext } from "../types.js";
 import { editMessageTextOrReply } from "./helpers/edit-message.helper.js";
+import { ensurePaidFeatureForMessage } from "./helpers/paid-feature.helper.js";
 
 export const MISTAKES_CALLBACK_PATTERN = /^mst:/;
 
@@ -39,7 +40,7 @@ async function resolveLang(ctx: BotContext): Promise<SupportedLang> {
 
 async function hasAccess(ctx: BotContext): Promise<boolean> {
   const access = ctx.services.featureAccess ?? defaultFeatureAccess;
-  return (await access.checkFeatureAccess(ctx.user, FEATURE_KEYS.liveConversation)).hasAccess;
+  return (await access.checkFeatureAccess(ctx.user, FEATURE_KEYS.mistakes)).hasAccess;
 }
 
 /**
@@ -75,8 +76,8 @@ export async function dueMistakeCount(ctx: BotContext): Promise<number> {
 
 /** Hub entry: the first due card, or a word that there is nothing to practise. */
 export async function handleMistakesStart(ctx: BotContext): Promise<void> {
-  if (!(await hasAccess(ctx))) return;
   const lang = await resolveLang(ctx);
+  if (!(await ensurePaidFeatureForMessage(ctx, FEATURE_KEYS.mistakes, lang))) return;
   logEvent("mistakes.practice_started", { channel: "bot" });
   await sendNextCard(ctx, lang, false);
 }

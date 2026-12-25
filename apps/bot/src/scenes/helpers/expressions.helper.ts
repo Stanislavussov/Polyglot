@@ -1,4 +1,5 @@
 import {
+  FEATURE_KEYS,
   type GeneratedExpression,
   generateExpression,
   isSupported,
@@ -14,6 +15,7 @@ import type { BotContext } from "../../types.js";
 import { resolveDefaultAIModel } from "../../utils/ai-model.js";
 import { ensureAiQuota, recordAiUsage } from "../../utils/ai-quota.js";
 import { editMessageReplyMarkupOrIgnore } from "./edit-message.helper.js";
+import { ensurePaidFeatureForMessage } from "./paid-feature.helper.js";
 
 function interfaceLang(settings: UserLanguageSettings | null): SupportedLang {
   const iLang = settings?.interfaceLang ?? "en";
@@ -30,6 +32,7 @@ async function dropNotice(ctx: BotContext, messageId: number): Promise<void> {
 
 async function showExpression(ctx: BotContext, settings: UserLanguageSettings | null, avoid: string[]): Promise<void> {
   const lang = interfaceLang(settings);
+  if (!(await ensurePaidFeatureForMessage(ctx, FEATURE_KEYS.expressions, lang))) return;
   const creditCost = await ensureAiQuota(ctx, ctx.user.subscriptionPlan, lang, "expression");
   if (creditCost === null) return;
 

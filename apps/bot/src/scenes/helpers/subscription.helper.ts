@@ -16,6 +16,9 @@ import {
   type FeatureKey,
   formatLongDate,
   formatPlanPrice,
+  GROUPED_FEATURE_IDS,
+  type GroupedFeatureId,
+  groupedFeatureLabel,
   type I18nKey,
   isSupported,
   type PlanLimitConfig,
@@ -55,7 +58,14 @@ const FEATURE_BULLET: Partial<Record<FeatureKey, { emoji?: string; label: I18nKe
   voiceInput: { label: "planLineVoiceInput" },
   photoTranslate: { label: "planLinePhotoTranslate" },
   mentor: { emoji: "🧑‍🏫", label: "planLineMentor" },
+  // A game or an activity has a line only once the admin panel has put it above Free (`planBullets`).
+  ...(Object.fromEntries(GROUPED_FEATURE_IDS.map((id) => [id, { label: groupedFeatureLabel(id) }])) as Partial<
+    Record<FeatureKey, { label: I18nKey }>
+  >),
+  videos: { emoji: "🎬", label: "planLineVideo" },
 };
+
+const FREE_PLAN = "free";
 
 /** All a plan lookup needs — narrow so a conversation context satisfies it too. */
 type PlanReadingContext = Pick<BotContext, "services">;
@@ -68,6 +78,8 @@ interface PurchasablePlan {
   videoLimit: number | null;
   videoWindow: PlanLimitConfig["videoWindow"];
   features: ReadonlySet<string>;
+  /** Games and activities this plan has and Free does not. */
+  opened: readonly GroupedFeatureId[];
 }
 
 /** CTA shown on a gate (translation/video limit) — opens the plan comparison. */
@@ -97,17 +109,22 @@ async function resolveLang(ctx: BotContext): Promise<SupportedLang> {
 async function loadPurchasablePlans(ctx: PlanReadingContext): Promise<PurchasablePlan[]> {
   const access = ctx.services.featureAccess ?? defaultFeatureAccess;
   const priced = purchasableLadder(await ctx.services.settings.getPlanLimits());
+  const free = await access.listPlanFeatures(FREE_PLAN);
 
   return Promise.all(
-    priced.map(async (plan) => ({
-      name: plan.name,
-      label: plan.label,
-      priceUsdCents: plan.priceUsdCents,
-      translationLimit: plan.translationLimit,
-      videoLimit: plan.videoLimit,
-      videoWindow: plan.videoWindow,
-      features: await access.listPlanFeatures(plan.name),
-    })),
+    priced.map(async (plan) => {
+      const features = await access.listPlanFeatures(plan.name);
+      return {
+        name: plan.name,
+        label: plan.label,
+        priceUsdCents: plan.priceUsdCents,
+        translationLimit: plan.translationLimit,
+        videoLimit: plan.videoLimit,
+        videoWindow: plan.videoWindow,
+        features,
+        opened: GROUPED_FEATURE_IDS.filter((id) => id !== "videos" && features.has(id) && !free.has(id)),
+      };
+    }),
   );
 }
 
@@ -174,7 +191,7 @@ function planBullets(plan: PurchasablePlan, lang: SupportedLang): string[] {
       : t("planLineTranslations", lang, { count: String(plan.translationLimit) }),
   ];
 
-  if (plan.videoWindow !== "none" && plan.videoLimit !== 0) {
+  if (plan.videoWindow !== "none" && plan.videoLimit !== 0 && plan.features.has(FEATURE_KEYS.videos)) {
     bullets.push(t("planLineVideo", lang));
   }
 
@@ -196,6 +213,7 @@ function planBullets(plan: PurchasablePlan, lang: SupportedLang): string[] {
   if (plan.features.has(FEATURE_KEYS.etymology)) {
     bullets.push(t("planLineEtymology", lang));
   }
+  bullets.push(...plan.opened.map((id) => t(groupedFeatureLabel(id), lang)));
 
   return bullets;
 }

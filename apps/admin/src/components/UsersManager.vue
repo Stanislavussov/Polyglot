@@ -77,6 +77,7 @@
               >
                 {{ user.subscriptionPlan }}
               </span>
+              <span v-if="planEnd(user)" class="mt-1 block text-xs text-gray-500">Given until {{ planEnd(user) }}</span>
               <span v-if="otherAccess(user)" class="mt-1 block max-w-40 whitespace-normal text-xs text-gray-500">+ {{ otherAccess(user) }}</span>
             </td>
             <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ languageLabel(user) }}</td>
@@ -283,6 +284,7 @@ function toggleExtension(user: User): void {
   }
   void change(user, async () => {
     if (open.length === 0) await featureGrants.create(user.id, {
+      plan: null,
       features: [EXTENSION_FEATURE],
       limits: limitsFor([EXTENSION_FEATURE], EXTENSION_DEFAULT_DAILY),
       days: null,
@@ -290,6 +292,11 @@ function toggleExtension(user: User): void {
     for (const grant of open) await featureGrants.end(user.id, grant.id);
     user.grants = await featureGrants.list(user.id);
   });
+}
+
+function planEnd(user: User): string | null {
+  const end = user.grants.find((grant) => grant.plan)?.expiresAt;
+  return end ? new Date(end).toLocaleDateString() : null;
 }
 
 function otherAccess(user: User): string {

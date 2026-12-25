@@ -8,6 +8,7 @@
         :class="[{ 'sheet-dragged-out': dismissing }, panelClass]"
         class="sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-3xl bg-surface-overlay shadow-level3 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-h-[75dvh] sm:rounded-3xl"
         :aria-describedby="undefined"
+        @close-auto-focus="(event) => emit('closeAutoFocus', event)"
       >
         <!-- Header and footer stay put while long content scrolls between them, so closing is always one tap away.
              On phones the header is also the drag zone: pull it down to dismiss the sheet. -->
@@ -57,7 +58,8 @@ import { atTop, type DragSource, dragAllowed } from "../lib/sheet-drag";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 
 const props = defineProps<{ open: boolean; panelClass?: string }>();
-const emit = defineEmits<{ close: [] }>();
+/** `closeAutoFocus`: focus is about to return to what opened the sheet; prevent it when that is gone. */
+const emit = defineEmits<{ close: []; closeAutoFocus: [event: Event] }>();
 
 useTouchScrollLock(toRef(props, "open"));
 

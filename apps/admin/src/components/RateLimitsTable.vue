@@ -133,6 +133,10 @@
         </label>
         <fieldset>
           <legend class="mb-1 block text-sm font-medium text-gray-700">Unlocks</legend>
+          <p class="mb-2 text-xs text-gray-600">
+            Games and activities follow the price. To move a feature between plans, use
+            <a href="/feature-list" class="font-medium text-indigo-600 hover:text-indigo-700">All Features</a>.
+          </p>
           <div class="grid grid-cols-2 gap-x-4 gap-y-1">
             <CheckboxField
               v-for="key in FEATURE_OPTIONS"

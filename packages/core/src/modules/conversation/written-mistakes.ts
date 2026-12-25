@@ -51,7 +51,7 @@ export async function keepWrittenMistakes(
   if (input.issues.length === 0) return;
   try {
     const access = deps.featureAccess ?? defaultFeatureAccess;
-    if (!(await access.checkFeatureAccess(user, FEATURE_KEYS.liveConversation)).hasAccess) return;
+    if (!(await access.checkFeatureAccess(user, FEATURE_KEYS.mistakes)).hasAccess) return;
     await deps.learningMistakeRepository.addMany(
       writtenMistakes({ userId: user.id, lang: input.lang, text: input.text, issues: input.issues }),
     );

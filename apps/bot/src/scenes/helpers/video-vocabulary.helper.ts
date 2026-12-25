@@ -11,6 +11,7 @@ import {
 } from "@polyglot/adapter-youtube";
 import {
   checkVideoAllowance,
+  FEATURE_KEYS,
   getVideoSuggestionsForLangs,
   isSupported,
   logger,
@@ -37,6 +38,7 @@ import {
 import type { BotContext } from "../../types.js";
 import { ensureAiQuota, recordAiUsage } from "../../utils/ai-quota.js";
 import { editMessageTextOrReply } from "./edit-message.helper.js";
+import { ensurePaidFeatureForMessage } from "./paid-feature.helper.js";
 import { buildUpgradeKeyboard } from "./subscription.helper.js";
 
 const PHRASES_PER_PAGE = 5;
@@ -96,6 +98,8 @@ export async function handleVideoVocabularyUrl(
 
   const videoId = extractVideoId(text);
   if (!videoId) return;
+  // The starter video of the first steps is a gift, whoever the feature is for.
+  if (!options.fromOnboarding && !(await ensurePaidFeatureForMessage(ctx, FEATURE_KEYS.videos, lang))) return;
 
   // Auto-expire processes stuck for more than 10 minutes
   const expiredCount = await ctx.services.videoVocabularyRepository.expireStaleProcesses(10);
@@ -346,6 +350,7 @@ export async function handleVideosCommand(ctx: BotContext): Promise<void> {
   if (!userId) return;
 
   const lang = await resolveInterfaceLang(ctx);
+  if (!(await ensurePaidFeatureForMessage(ctx, FEATURE_KEYS.videos, lang))) return;
   const page = 1;
   const pageSize = 5;
   const hidden: VideoProcess["status"][] = ctx.user?.audienceGroup === "admin" ? [] : ["failed"];

@@ -173,6 +173,7 @@ function createHarness(opts: { languageCode?: string; langs?: typeof LANGS } = {
     // opened it. Filtering by provider here would have hidden the trial row from
     // the closing screen, which reads its own gift back through this call.
     findActiveByUser: vi.fn(async () => store.subscriptions.find((row) => row.status === "active") ?? null),
+    findUnbilledEnd: vi.fn(async () => null),
     findTrialByUser: vi.fn(async () => store.subscriptions.find((row) => row.provider === "trial") ?? null),
     findTrialsEndingBetween: vi.fn(async () => []),
     findExpired: vi.fn(async () => []),

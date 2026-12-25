@@ -80,6 +80,7 @@ export async function createWebHarness(
     botUsername: "harness_bot",
     vapidPublicKey: HARNESS_VAPID_PUBLIC_KEY,
     googleClientId: HARNESS_GOOGLE_CLIENT_ID,
+    adminPanelUrl: "https://admin.example",
   };
   const friendNews = createFriendNews();
   const social = withFriendNews(

@@ -20,6 +20,23 @@ once, very gently.
 Rules: `packages/core/src/modules/promo/`. Why it is built this way:
 [decision](../decisions/2026-12-23-promo-codes-and-personal-access.md).
 
+## A whole plan for some days (2026-12-25)
+
+A code, or the Access window of one person, can give **Plus or Pro for N days** instead of single features. It is a real
+subscription without a payment, so every limit of the plan follows by itself; then the person is back on Free and keeps
+all words and cards. Access → "Add 30 days" and "Close now" change it later.
+
+| Who opens it | What happens |
+|---|---|
+| Free | the plan starts today |
+| Free first week, or a gift/reward of the same plan | the days are added to its end |
+| Gift of a cheaper plan | the better plan starts today |
+| Pays, or has a better plan or one set by hand | nothing changes, **the code is not spent** |
+| Admin, tester | already have everything, the code is not spent |
+
+Buying the given plan is possible at any time: the paid month starts where the gift ends.
+Why: [decision](../decisions/2026-12-25-plan-as-a-gift.md).
+
 ## Before it works in production
 
 The website link appears in the panel only when `WEB_APP_ORIGIN` is set for the admin API (`deploy/docker-compose.yml`

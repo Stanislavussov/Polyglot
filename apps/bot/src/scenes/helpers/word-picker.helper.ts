@@ -10,6 +10,7 @@
 
 import {
   eligiblePresetLangs,
+  FEATURE_KEYS,
   generateWordPickSet,
   isSupported,
   logger,
@@ -32,6 +33,7 @@ import {
 import type { BotContext } from "../../types.js";
 import { ensureAiQuota } from "../../utils/ai-quota.js";
 import { editMessageTextOrReply } from "./edit-message.helper.js";
+import { ensurePaidFeatureForMessage } from "./paid-feature.helper.js";
 
 async function resolveInterfaceLang(ctx: BotContext): Promise<SupportedLang> {
   const userId = ctx.user?.id;
@@ -56,6 +58,7 @@ export async function handlePickWordsCommand(ctx: BotContext): Promise<void> {
   if (!userId) return;
 
   const lang = await resolveInterfaceLang(ctx);
+  if (!(await ensurePaidFeatureForMessage(ctx, FEATURE_KEYS.pick, lang))) return;
   const settings = await ctx.services.userRepository.getSettings(userId);
   const learningLangs = settings?.learningLangs ?? [];
 
@@ -262,6 +265,7 @@ async function generateAndShowSet(
   const userId = ctx.user?.id;
   if (!userId) return;
 
+  if (!(await ensurePaidFeatureForMessage(ctx, FEATURE_KEYS.pick, lang))) return;
   const creditCost = await ensureAiQuota(ctx, ctx.user.subscriptionPlan, lang, "wordPick");
   if (creditCost === null) return;
 

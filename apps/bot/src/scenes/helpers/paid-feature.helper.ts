@@ -10,10 +10,16 @@
 import {
   defaultFeatureAccess,
   type FeatureKey,
+  groupOf,
+  isGroupedFeatureId,
+  isRoleGroup,
+  isSupported,
   PLAN_FEATURES,
   resolveFeatureStates,
   type SupportedLang,
+  t,
 } from "@polyglot/core";
+import { getRequestSettings } from "../../middlewares/request-settings.js";
 import { trackProductEvent } from "../../observability/product-events.js";
 import type { BotContext } from "../../types.js";
 import { resolveFeatureBadges, sendUpgradeScreen } from "./subscription.helper.js";
@@ -76,12 +82,19 @@ async function gate(
   // here is what keeps "which features do people use, and which do they bounce
   // off" a single fact rather than one instrumented call site per feature.
   if (hasAccess) {
-    trackProductEvent(ctx, "feature.used", feature);
+    // Games and activities are counted by their practice steps.
+    if (!isGroupedFeatureId(feature)) trackProductEvent(ctx, "feature.used", feature);
     return true;
   }
   trackProductEvent(ctx, "feature.locked", feature);
-  trackProductEvent(ctx, "paywall.shown", feature);
   await acknowledge?.();
+  // Kept to testers or admins: an offer would name plans that do not have it either.
+  if (isRoleGroup(groupOf(await ctx.services.settings.getFeatureGroups(), feature))) {
+    const interfaceLang = lang ?? (await getRequestSettings(ctx, ctx.user.id))?.interfaceLang ?? "en";
+    await ctx.reply(t("web.paid.closed", isSupported(interfaceLang) ? interfaceLang : "en"));
+    return false;
+  }
+  trackProductEvent(ctx, "paywall.shown", feature);
   // `lang` is passed by callers that already loaded settings, sparing the upgrade
   // screen a second read of the same row. The feature travels with it so the offer
   // can open by naming the button that just refused.

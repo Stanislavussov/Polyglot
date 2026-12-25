@@ -138,7 +138,8 @@
         class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-[calc(var(--dock-h)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
         :style="{ '--dock-h': `${dockHeight}px` }"
       >
-        <component :is="content" :key="address" />
+        <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
+        <component :is="content" v-else :key="address" />
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
@@ -151,6 +152,7 @@
 </template>
 
 <script setup lang="ts">
+import { isGroupedFeatureId } from "@polyglot/core/paid-features";
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
 import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
@@ -208,6 +210,7 @@ import LearnView from "./LearnView.vue";
 import LessonView from "./LessonView.vue";
 import MistakesView from "./MistakesView.vue";
 import TalkView from "./TalkView.vue";
+import LockedPage from "./LockedPage.vue";
 import LockView from "./LockView.vue";
 import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
@@ -215,7 +218,7 @@ import NewsBadge from "./NewsBadge.vue";
 import MobileDock from "./MobileDock.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
-import { planRowIn, plansFor, showPlansFor } from "../lib/paid-features";
+import { featureAccess, planRowIn, plansFor, showPlansFor } from "../lib/paid-features";
 import PlanView from "./PlanView.vue";
 import PromoView from "./PromoView.vue";
 import ProgressView from "./ProgressView.vue";
@@ -367,6 +370,11 @@ const page = ref<PageName>(props.page);
 const addressNow = (): string => window.location.pathname + window.location.search;
 const address = ref(addressNow());
 const content = computed(() => views[page.value]);
+// Opened by its address, or closed in the admin panel while the page stood open. Not before the server has answered.
+const closedPage = computed(() => {
+  const id = page.value;
+  return me.value && isGroupedFeatureId(id) && featureAccess(id) !== "ok" ? id : null;
+});
 const onboarding = computed(() => page.value === "welcome");
 
 function show(target: PageName): void {
