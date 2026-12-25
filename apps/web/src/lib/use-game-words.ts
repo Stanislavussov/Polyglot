@@ -18,36 +18,55 @@ export function useGameWords(
   /** Entries taken out of the dictionary from the game, so the word still offers to put them back. */
   const removed = ref<number[]>([]);
   const savingWord = ref(false);
+  let waiting = 0;
+  let last: Promise<unknown> = Promise.resolve();
+  /** Asked to be kept and not answered yet: a second press must not save the word twice. */
+  const asked = new Set<string>();
 
   function saveState({ entryId }: GameWordRef): SaveState {
     if (entryId === null) return "unsaved";
     return removed.value.includes(entryId) ? "removed" : "saved";
   }
 
-  /** One change to the dictionary at a time; false when the server did not take it. */
-  async function changeWord(change: () => Promise<void>): Promise<boolean> {
-    if (savingWord.value) return true;
+  /**
+   * One change to the dictionary at a time; false when the server did not take it. The rest wait their turn: each row
+   * after a game has its own Save, and pressed one after another none of them may be lost.
+   */
+  function changeWord(change: () => Promise<void>): Promise<boolean> {
+    waiting++;
     savingWord.value = true;
-    try {
-      await change();
-      return true;
-    } catch {
-      return false;
-    } finally {
-      remember();
-      savingWord.value = false;
-    }
+    const done = last.then(async () => {
+      try {
+        await change();
+        return true;
+      } catch {
+        return false;
+      } finally {
+        remember();
+        savingWord.value = --waiting > 0;
+      }
+    });
+    last = done;
+    return done;
   }
 
   /** In turn, so what was saved before a failure stays saved and only the rest is offered again. */
-  const saveWords = (words: readonly (GameWordRef & { lang: string })[]) =>
-    changeWord(async () => {
-      for (const { starterId, entryId, lang } of words) {
-        if (!starterId || entryId !== null) continue;
+  async function saveWords(words: readonly (GameWordRef & { lang: string })[]): Promise<boolean> {
+    const fresh = words.flatMap(({ starterId, entryId, lang }) => {
+      const key = `${lang}:${starterId}`;
+      if (!starterId || entryId !== null || asked.has(key)) return [];
+      asked.add(key);
+      return [{ starterId, lang, key }];
+    });
+    const kept = await changeWord(async () => {
+      for (const { starterId, lang } of fresh) {
         onSaved(starterId, lang, (await learnApi.snakeSaveStarter(starterId, lang)).entryId);
         practiceStep(game, "saved");
       }
     });
+    for (const { key } of fresh) asked.delete(key);
+    return kept;
+  }
 
   const removeWord = ({ entryId }: GameWordRef) =>
     changeWord(async () => {

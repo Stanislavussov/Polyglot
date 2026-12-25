@@ -1732,6 +1732,7 @@
   "web.run.record": "Nový rekord!",
   "web.run.best": "Nejlepší běh, slov: {count}",
   "web.run.missed": "Fráze k zapamatování",
+  "web.run.right": "Fráze bez chyb: {count}",
   "web.run.again": "Běžet znovu",
   "web.learn.hub.lock.title": "Rozlušti kód",
   "web.learn.hub.lock.desc": "Přečtěte si nápovědy, najděte jedinou odpověď a otevřete zámek.",

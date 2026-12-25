@@ -1732,6 +1732,7 @@
   "web.run.record": "Neuer Rekord!",
   "web.run.best": "Bester Lauf, Wörter: {count}",
   "web.run.missed": "Sätze zum Merken",
+  "web.run.right": "Sätze ohne Fehler: {count}",
   "web.run.again": "Noch ein Lauf",
   "web.learn.hub.lock.title": "Knack den Code",
   "web.learn.hub.lock.desc": "Lies die Hinweise, finde die einzige Antwort und öffne das Schloss.",

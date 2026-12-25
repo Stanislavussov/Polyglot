@@ -1732,6 +1732,7 @@
   "web.run.record": "New record!",
   "web.run.best": "Best run: {count} words",
   "web.run.missed": "Phrases to remember",
+  "web.run.right": "Phrases you got right: {count}",
   "web.run.again": "Run again",
   "web.learn.hub.lock.title": "Crack the code",
   "web.learn.hub.lock.desc": "Read the clues, find the only answer and open the lock.",

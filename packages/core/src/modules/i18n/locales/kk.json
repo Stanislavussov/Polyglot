@@ -1732,6 +1732,7 @@
   "web.run.record": "Жаңа рекорд!",
   "web.run.best": "Ең жақсы жүгіру, сөз: {count}",
   "web.run.missed": "Есте сақтайтын сөйлемдер",
+  "web.run.right": "Қатесіз сөйлемдер: {count}",
   "web.run.again": "Қайта жүгіру",
   "web.learn.hub.lock.title": "Кодты тап",
   "web.learn.hub.lock.desc": "Кеңестерді оқып, жалғыз жауапты табыңыз да, құлыпты ашыңыз.",

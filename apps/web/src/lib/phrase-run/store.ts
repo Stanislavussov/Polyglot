@@ -1,4 +1,4 @@
-import { RUN_LEVELS, RUN_TOPICS, type RunLevel, type RunTopic } from "./phrases";
+import { RUN_LEVELS, RUN_TOPICS, type RunLevel, type RunTopic } from "@polyglot/core/run-phrases";
 
 /** How this learner runs. Kept on this device only. */
 export interface RunSettings {

@@ -356,6 +356,8 @@ in the gaps, so it never covers a letter; its eyes sit on the top edge of the la
 message share one fixed-height row above the board, where the playing hand does not hide them.
 Tiles are capitals, but the built word is written as in the dictionary ("das Haus", never "das HAUS").
 Help never costs work: a hint keeps the letters that are right, and each further press puts the shown tile in place.
+After a game every word or phrase that is not in the dictionary has its own Save on its row (`GameSave`), in every game: hidden behind a
+tap on the word, it was not found (owner, 2026-12-24). Pressed, it stays and says "Saved". `GamePhrases` lists what a game with phrases of its own brought.
 Nothing makes the learner wait: a finished or skipped word leaves by itself, sooner on a tap, and stays only while it is open.
 On the board a quick flick up or down scrolls the page; a finger held a moment, or moved sideways, spells
 (`board-gesture.ts`). The board still shrinks until the whole game fits between header and dock.
@@ -387,7 +389,7 @@ movement while time waits. The time to choose a word is the same however fast th
 jump, which catches the word that comes, and letting it go by is the other answer. Caught words trail behind as lanterns; a wrong
 one breaks the tail. It trains only words that stick together, phrasal verbs or collocations. A new pair is first shown and asked
 for later in the same ride. Everything is written, so it plays in full without sound (owner, 2026-12-24). The time to decide never
-shrinks, and a jump pressed at any moment of it reaches the word. In `pairs.json` the wrong words must not fit the meaning at all,
+shrinks, and a jump pressed at any moment of it reaches the word. In `slope-pairs.json` the wrong words must not fit the meaning at all,
 not merely sound worse: a family's strangers are taken only from them.
 A game drawn in a stage takes its frame from `.game-stage`, `.game-plate`, `GameStatus`, `GamePaused` and `useGamePause`.
 "Crack the code" (`LockView`, `WordLock`, `CodeLock`) trains what no other game does: understanding connected sentences and what

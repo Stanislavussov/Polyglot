@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|promo|photo-words|word-explain|product-features)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|word-explain|product-features)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -193,6 +193,13 @@ module.exports = {
       comment: "Same as word-snake: @polyglot/core/word-feed (session.ts) ships to the browser, so it imports nothing.",
       severity: "error",
       from: { path: "^packages/core/src/modules/word-feed/session\\.ts$" },
+      to: { path: "." },
+    },
+    {
+      name: "game-phrases-browser-safe",
+      comment: "@polyglot/core/run-phrases and /slope-pairs ship to the browser, so they import nothing.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/game-phrases/(run-phrases|slope-pairs)\\.ts$" },
       to: { path: "." },
     },
     {
@@ -318,6 +325,16 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(starter-words|vocabulary)/",
+      },
+    },
+    {
+      name: "core-game-phrases-allowlist",
+      comment: "game-phrases may import only vocabulary (a saved phrase becomes a full card) among core modules",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/game-phrases/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(game-phrases|vocabulary)/",
       },
     },
     {

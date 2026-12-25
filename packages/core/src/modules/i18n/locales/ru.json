@@ -1732,6 +1732,7 @@
   "web.run.record": "Новый рекорд!",
   "web.run.best": "Лучший забег, слов: {count}",
   "web.run.missed": "Эти фразы стоит запомнить",
+  "web.run.right": "Фразы без ошибок: {count}",
   "web.run.again": "Ещё забег",
   "web.learn.hub.lock.title": "Отгадай шифр",
   "web.learn.hub.lock.desc": "Прочитайте подсказки, найдите единственный ответ и откройте замок.",

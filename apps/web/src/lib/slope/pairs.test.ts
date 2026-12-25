@@ -1,8 +1,8 @@
 import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { fullPair, meaningOf, partnerOf, type WordPair } from "@polyglot/core/slope-pairs";
+import pairsJson from "@polyglot/core/slope-pairs.json";
 import { describe, expect, it } from "vitest";
-import { fullPair, meaningOf, partnerOf, type WordPair } from "./pairs";
-import pairsJson from "./pairs.json";
 
 const PAIRS = pairsJson as unknown as readonly WordPair[];
 const AUDIO = fileURLToPath(new URL("../../../public/slope/audio/", import.meta.url));

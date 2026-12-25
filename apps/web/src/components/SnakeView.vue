@@ -127,7 +127,8 @@ const {
   summary,
   view,
 } = useSnakeGame();
-const wordFailed = ref(false);
+const wordFailed = ref<string | null>(null);
+const keyOf = ({ item: { answer }, language: code }: GameWordRef) => `${code}:${answer}`;
 const table = ref<HTMLElement | null>(null);
 const clue = ref<HTMLElement | null>(null);
 const nextButton = ref<HTMLElement | null>(null);
@@ -160,19 +161,21 @@ function wordProps({ item, language }: GameWordRef) {
     audio: audio.value,
     state: saveState(item),
     pending: savingWord.value,
-    failed: wordFailed.value,
+    failed: wordFailed.value === keyOf({ item, language }),
   };
 }
 
 async function changeWord({ item, language: code }: GameWordRef, change: "save" | "remove" | "restore"): Promise<void> {
   const run = { save: saveWord, remove: removeWord, restore: restoreWord }[change];
-  wordFailed.value = !(await run(item, code));
+  const key = keyOf({ item, language: code });
+  if (!(await run(item, code))) wordFailed.value = key;
+  else if (wordFailed.value === key) wordFailed.value = null;
 }
 
 // Opening the word on show holds it. Closing a finished one deals the next, as the timer would have; a skipped one
 // still has its "Next" to press.
 function onWordOpen(opened: boolean): void {
-  wordFailed.value = false;
+  wordFailed.value = null;
   if (opened) pause();
   else if (view.value?.tone === "solved") void goOn();
 }

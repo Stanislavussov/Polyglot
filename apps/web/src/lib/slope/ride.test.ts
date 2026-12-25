@@ -1,6 +1,6 @@
+import { headOf, PAIR_KINDS, PAIR_LEVELS, type WordPair } from "@polyglot/core/slope-pairs";
+import pairsJson from "@polyglot/core/slope-pairs.json";
 import { describe, expect, it } from "vitest";
-import { headOf, PAIR_KINDS, PAIR_LEVELS, type WordPair } from "./pairs";
-import pairsJson from "./pairs.json";
 import { type Answer, chooseFamilies, familiesOf, ground, Ride, type RideOptions, type Word } from "./ride";
 
 /**

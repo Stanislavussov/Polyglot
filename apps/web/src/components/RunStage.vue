@@ -64,7 +64,7 @@ import { t } from "../lib/i18n";
 import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
 import type { RunEngine, RunEngineOptions, RunHud, RunMove, RunResult } from "../lib/phrase-run/engine";
-import type { RunPhrase } from "../lib/phrase-run/phrases";
+import type { RunPhrase } from "@polyglot/core/run-phrases";
 import { LIVES } from "../lib/phrase-run/run";
 import type { RunSound } from "../lib/phrase-run/sound";
 import { useGamePause } from "../lib/use-game-pause";

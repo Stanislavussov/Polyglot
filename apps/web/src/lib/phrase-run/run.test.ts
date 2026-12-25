@@ -1,6 +1,13 @@
+import {
+  phrasesFor,
+  RUN_LEVELS,
+  RUN_TOPICS,
+  type RunLevel,
+  type RunPhrase,
+  type RunTopic,
+} from "@polyglot/core/run-phrases";
+import phrasesJson from "@polyglot/core/run-phrases.json";
 import { describe, expect, it } from "vitest";
-import { phrasesFor, RUN_LEVELS, RUN_TOPICS, type RunLevel, type RunPhrase, type RunTopic } from "./phrases";
-import phrasesJson from "./phrases.json";
 import { LIVES, Run, type RunEvent, type RunOptions, type Thing, type ThingKind, TRAIN } from "./run";
 
 /**

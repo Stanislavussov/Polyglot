@@ -4,10 +4,12 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { fullPhrase, type RunPhrase } from "../src/lib/phrase-run/phrases.ts";
+import { fullPhrase, type RunPhrase } from "@polyglot/core/run-phrases";
 
 const OUT = fileURLToPath(new URL("../public/run/audio", import.meta.url));
-const PHRASES = fileURLToPath(new URL("../src/lib/phrase-run/phrases.json", import.meta.url));
+const PHRASES = fileURLToPath(
+  new URL("../../../packages/core/src/modules/game-phrases/datasets/run-phrases.json", import.meta.url),
+);
 const { OPENROUTER_API_KEY } = process.env;
 if (!OPENROUTER_API_KEY) throw new Error("OPENROUTER_API_KEY is not set");
 

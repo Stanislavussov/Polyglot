@@ -1732,6 +1732,7 @@
   "web.run.record": "¡Nuevo récord!",
   "web.run.best": "Mejor carrera, palabras: {count}",
   "web.run.missed": "Frases para recordar",
+  "web.run.right": "Frases sin errores: {count}",
   "web.run.again": "Correr otra vez",
   "web.learn.hub.lock.title": "Descifra el código",
   "web.learn.hub.lock.desc": "Lee las pistas, encuentra la única respuesta y abre la cerradura.",

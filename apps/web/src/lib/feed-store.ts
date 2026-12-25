@@ -22,6 +22,8 @@ export interface SavedFeed {
   calm: boolean;
 }
 
+export const feedWordKey = ({ lang, starterId, entryId }: FeedItem): string => `${lang}-${starterId ?? entryId}`;
+
 const KEY = "polyglot.feed";
 
 export const NOTHING_SAVED: SavedFeed = {

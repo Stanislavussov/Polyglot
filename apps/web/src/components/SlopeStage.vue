@@ -54,7 +54,7 @@ import { t } from "../lib/i18n";
 import { ownMonster } from "../lib/own-monster";
 import type { RunSound } from "../lib/phrase-run/sound";
 import { type SlopeGame, type SlopeHud, type SlopeResult, startSlope } from "../lib/slope/game";
-import { meaningOf } from "../lib/slope/pairs";
+import { meaningOf } from "@polyglot/core/slope-pairs";
 import type { Family } from "../lib/slope/ride";
 import { useGamePause } from "../lib/use-game-pause";
 import GamePaused from "./GamePaused.vue";
