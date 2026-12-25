@@ -1,12 +1,22 @@
 import { isGroupedFeatureId, isRoleGroup, planReaches } from "@polyglot/core";
 import type { CatalogItem, LimitId } from "./catalog.js";
-import { type CatalogConfigs, type CatalogPlan, type CatalogState, canMove, keyOf, resolveOne } from "./resolve.js";
+import {
+  type CatalogConfigs,
+  type CatalogPlan,
+  type CatalogState,
+  canMove,
+  keyOf,
+  resolveOne,
+  switchOf,
+} from "./resolve.js";
 
 export interface FeatureChange {
   /** A plan's name or a role: who it starts with. */
   group?: string | undefined;
   /** Its number on each plan named; null = no limit, 0 = not in the plan. */
   limits?: Record<string, number | null> | undefined;
+  /** false: nobody has it until it is switched on again. */
+  on?: boolean | undefined;
 }
 
 export type ChangeOutcome = { ok: true; state: CatalogState } | { ok: false; error: string };
@@ -76,8 +86,13 @@ function move(state: CatalogState, key: string, group: string): CatalogState {
 export function changeFeature(item: CatalogItem, change: FeatureChange, state: CatalogState): ChangeOutcome {
   const key = keyOf(item);
   const limit = item.gate?.limit;
-  const { group, limits } = change;
+  const { group, limits, on } = change;
   let next = state;
+  if (on !== undefined) {
+    const id = switchOf(item);
+    if (!id) return { ok: false, error: `${item.name} is always on` };
+    next = { ...next, switches: { ...next.switches, [id]: on } };
+  }
   if (limits) {
     if (!limit) return { ok: false, error: `${item.name} has no number of its own` };
     if (Object.keys(limits).some((name) => !state.plans.some((plan) => plan.name === name))) {

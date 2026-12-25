@@ -69,7 +69,8 @@ describe("createDirectMail", () => {
 
   it("tries the next mail server when the first is down", async () => {
     const { port, received } = await mailServer();
-    const mailServers = async () => ["127.0.0.2", "127.0.0.1"];
+    // The server listens on IPv4 only, so ::1 refuses at once. 127.0.0.2 does so on Linux, but on a Mac it never answers.
+    const mailServers = async () => ["::1", "127.0.0.1"];
     await createDirectMail({ heloName: "a.example.com", port, mailServers }).send(message);
     expect(received).toContain("DATA");
   });

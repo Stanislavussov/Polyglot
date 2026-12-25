@@ -91,6 +91,21 @@ describe("buildTranslationKeyboard — pronunciation row", () => {
     ]);
   });
 
+  it("draws no button for what is switched off", () => {
+    const locked = new Map(
+      ["pronunciation", "clarification", "mentor", "etymology"].map((key) => [key, null] as const),
+    );
+    const keyboard = buildTranslationKeyboard({
+      msgId: 7,
+      expanded: true,
+      pronounceLangs: ["de"],
+      showMentorButton: true,
+      showEtymologyButton: true,
+      locked,
+    });
+    expect(callbackData(keyboard)).toEqual(["tr:less:7"]);
+  });
+
   it("survives opening and closing the action list, unchanged", () => {
     const collapsed = pronounceRows(build(["de", "es"]));
     const opened = pronounceRows(

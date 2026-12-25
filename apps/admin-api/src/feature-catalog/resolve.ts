@@ -4,6 +4,7 @@ import {
   type ConversationConfig,
   type FeatureGroups,
   type FeatureKey,
+  type FeatureSwitches,
   isGroupedFeatureId,
   type PhotoTranslateConfig,
   type PhotoWordsConfig,
@@ -42,6 +43,9 @@ export interface ResolvedItem {
   group: { id: string; label: string };
   /** Whether another group can be chosen for it. */
   movable: boolean;
+  /** Off: nobody has it, whatever the plans below say. They come back with it. */
+  on: boolean;
+  switchable: boolean;
   /** Its own number on each plan (null = no limit), when it has one. */
   limits: Record<string, number | null> | null;
   plans: Record<string, PlanAnswer>;
@@ -80,7 +84,9 @@ function poolAnswer(plan: CatalogPlan, call: NonNullable<Gate["pool"]>): NonNull
 export interface CatalogState {
   plans: CatalogPlan[];
   configs: CatalogConfigs;
+  /** As set, without the switches: a feature that is off still has its place among the plans. */
   groups: FeatureGroups;
+  switches: FeatureSwitches;
 }
 
 /** The access key of an item: what the plans sell, or a game or activity with a group of its own. */
@@ -91,6 +97,11 @@ export function keyOf(item: CatalogItem): FeatureKey | null {
 export function canMove(item: CatalogItem): boolean {
   const key = keyOf(item);
   return key !== null && key === item.feature && (isGroupedFeatureId(key) || PLAN_FEATURES.includes(key));
+}
+
+/** The name its switch is kept under; null for the base of the product, which is always on. */
+export function switchOf(item: CatalogItem): string | null {
+  return item.signIn ?? (canMove(item) ? keyOf(item) : null);
 }
 
 function planAnswer(item: CatalogItem, plan: CatalogPlan, { plans, configs, groups }: CatalogState): PlanAnswer {
@@ -132,24 +143,27 @@ function roleOf(item: CatalogItem, groups: FeatureGroups): ResolvedItem["group"]
   return { id, label: ROLE_LABELS[id] ?? id };
 }
 
-function resolveItem(item: CatalogItem, shown: CatalogPlan[], state: CatalogState): ResolvedItem {
+function resolveItem(item: CatalogItem, shown: CatalogPlan[], state: CatalogState, wholeOn = true): ResolvedItem {
   const answers = shown.map((plan) => [plan, planAnswer(item, plan, state)] as const);
   const first = answers.find(([, answer]) => answer)?.[0];
   const limit = item.gate?.limit;
   const movable = canMove(item);
+  const on = wholeOn && state.switches[item.signIn ?? keyOf(item) ?? ""] !== false;
   return {
-    id: item.feature && (movable || limit) ? item.feature : null,
+    id: item.signIn ?? (item.feature && (movable || limit) ? item.feature : null),
     name: item.name,
     about: item.about ?? null,
     modes: item.modes ?? [],
     group: first ? { id: first.name, label: first.label } : roleOf(item, state.groups),
     movable,
+    on,
+    switchable: switchOf(item) !== null,
     limits:
       item.feature && limit
         ? Object.fromEntries(shown.map((plan) => [plan.name, LIMITS[limit](plan, state.configs).count]))
         : null,
     plans: Object.fromEntries(answers.map(([plan, answer]) => [plan.name, answer])),
-    parts: (item.parts ?? []).map((part) => resolveItem(part, shown, state)),
+    parts: (item.parts ?? []).map((part) => resolveItem(part, shown, state, on)),
   };
 }
 

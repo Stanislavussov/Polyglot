@@ -6,6 +6,7 @@ import {
   type PlanEntitlementConfig,
   resolveEntitlements,
 } from "./entitlements.js";
+import { withSwitches } from "./feature-groups.js";
 import { ADMIN_GROUP, GROUPED_FEATURE_IDS, isGroupedFeatureId, TESTER_GROUP } from "./paid-features.js";
 
 // The real free tier, not a hand-written copy of it: the limit is a pricing knob
@@ -139,6 +140,27 @@ describe("resolveEntitlements", () => {
       expect(tester({ snake: TESTER_GROUP, talk: TESTER_GROUP }).features.has("snake")).toBe(true);
       expect(tester({ talk: TESTER_GROUP }).features.has("talk")).toBe(true);
       expect(tester({ snake: ADMIN_GROUP }).features.has("snake")).toBe(false);
+    });
+
+    it("gives what is switched off to nobody: not to a plan, not to who had it opened, not to an admin", () => {
+      const groups = withSwitches({ snake: "plus" }, { snake: false, etymology: false, feed: true });
+      expect(has("snake", "unlimited", groups)).toBe(false);
+      expect(has("etymology", "pro", groups, ["etymology"])).toBe(false);
+      expect(has("feed", "free", groups)).toBe(true);
+      for (const audienceGroup of ["admin", "tester"] as const) {
+        const { features } = resolveEntitlements({
+          audienceGroup,
+          plan: "pro",
+          planConfig: null,
+          planFeatures: ["etymology"],
+          groups,
+        });
+        expect(["snake", "etymology", "feed"].filter((key) => features.has(key))).toEqual(["feed"]);
+      }
+    });
+
+    it("brings a feature back to where it was", () => {
+      expect(withSwitches({ snake: "plus" }, { snake: true })).toEqual({ snake: "plus" });
     });
   });
 });

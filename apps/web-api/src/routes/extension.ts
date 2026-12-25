@@ -6,6 +6,7 @@ import {
   defaultFeatureAccess,
   extensionAccess,
   FEATURE_KEYS,
+  isSwitchedOff,
   isUnlimitedRole,
   LOOKUP_SECTION_MODES,
   LOOKUP_SECTIONS,
@@ -139,7 +140,7 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
     };
   }
 
-  const featureAccess = extensionAccess(services.featureAccess ?? defaultFeatureAccess);
+  const featureAccess = extensionAccess(services.featureAccess ?? defaultFeatureAccess, services.settings);
   const cardSections = async (userId: number) =>
     arrangeLookupSections(await services.lookupSectionsRepository.get(userId));
 
@@ -152,16 +153,27 @@ export function extensionRoutes(app: FastifyInstance, services: WebServices, sec
 
   /** The card's layout for the settings page, with the sections this plan does not include. */
   async function sectionSettings(user: User) {
-    const [features, sections] = await Promise.all([featureAccess.listFeatures(user), cardSections(user.id)]);
-    const locked = Object.entries(SECTION_FEATURES).flatMap(([id, feature]) => (features.has(feature) ? [] : [id]));
+    const [features, sections, groups] = await Promise.all([
+      featureAccess.listFeatures(user),
+      cardSections(user.id),
+      services.settings.getFeatureGroups(),
+    ]);
+    // Switched off for everybody is not locked: there is no plan to buy it with. Its place in the layout is kept.
+    const locked = Object.entries(SECTION_FEATURES).flatMap(([id, feature]) =>
+      features.has(feature) || isSwitchedOff(groups, feature) ? [] : [id],
+    );
     return { sections, locked };
   }
 
   /** The sections of a looked-up word. One the plan lacks names the feature to buy, so the card can say so unasked. */
   async function shownSections(user: User) {
-    const [features, sections] = await Promise.all([featureAccess.listFeatures(user), cardSections(user.id)]);
+    const [features, sections, groups] = await Promise.all([
+      featureAccess.listFeatures(user),
+      cardSections(user.id),
+      services.settings.getFeatureGroups(),
+    ]);
     return sections
-      .filter(({ mode }) => mode !== "off")
+      .filter(({ id, mode }) => mode !== "off" && !isSwitchedOff(groups, SECTION_FEATURES[id] ?? ""))
       .map((section) => {
         const feature = SECTION_FEATURES[section.id];
         return feature && !features.has(feature) ? { ...section, locked: feature } : section;
