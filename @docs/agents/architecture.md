@@ -186,6 +186,8 @@ Behavioral invariants, not API surface — read source for signatures.
 - All word games share one memory of played words, on the account (`playedBefore` reads `word_review_log`): new words
   first, ready-made ones included, then played ones, the longest ago first. A due word is dealt whatever was played, except in "Explain it to the monster": a miss there is no
   grade, so the word stays due and would open every game; it rests until 100 other words were played.
+  There up to two places of five also go to guests, at random: a ready-made word, and one described at least 25 words ago,
+  so the learner can feel they explain it better now.
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
@@ -198,8 +200,9 @@ Behavioral invariants, not API surface — read source for signatures.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
   description on the server with two AI calls side by side. The guesser never sees the word (a model that knows the answer
-  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, at most two clear mistakes with a reason, a
-  dictionary definition and a verdict: a description that fits the word and is enough passes even when the guesser named another word. A description that says the word itself is refused before any AI call. The allowance is its own
+  "guesses" it from anything); the reviewer does, and returns the synonyms that also count, at most two better words, up to four words that help to describe this one, a
+  dictionary definition and a verdict: a description that fits the word and is enough passes even when the guesser named another word. Grammar and
+  punctuation are never shown: most descriptions are dictated, and the slip may be the recogniser's (owner, 2026-12-25). A description that says the word itself is refused before any AI call. The allowance is its own
   (`word_explain` setting, zero credits). The server grades a guessed word; a miss is no grade.
 
 - "Run by the phrase" needs the server only to save a phrase: its 299 English phrases (`run-phrases.json`, prepared by a model, with their meaning in every

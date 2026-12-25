@@ -10,7 +10,8 @@ export {
 export {
   type ExplainAnswer,
   type ExplainGame,
-  type ExplainMistake,
+  type ExplainHelper,
+  type ExplainSwap,
   type ExplainWordRef,
   MAX_EXPLANATION_LENGTH,
 } from "./types.js";
