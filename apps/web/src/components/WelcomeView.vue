@@ -61,33 +61,13 @@
       </div>
     </div>
 
-    <div v-else-if="step === 'demo'" class="card mt-6" role="group" :aria-labelledby="HEADING_ID">
-      <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.welcome.demo") }}</h2>
-      <ul class="mt-4 flex flex-wrap gap-2">
-        <li v-for="item in hookWords" :key="item.word">
-          <button
-            type="button"
-            :class="item === tried ? 'btn-primary' : 'btn-secondary'"
-            :aria-pressed="item === tried"
-            :disabled="busy"
-            @click="tryWord(item)"
-          >
-            <LangFlag :code="item.lang" />{{ item.word }}
-          </button>
-        </li>
-      </ul>
-      <div v-if="tried" class="mt-4 min-h-28 rounded-2xl bg-surface-muted p-4" aria-live="polite">
-        <MonsterLoader v-if="busy" inline :label="t('web.translate.loading')" />
-        <template v-else-if="demo">
-          <WordHeadline :text="demo.original" :emoji="demo.emoji" size="lg" />
-          <TranslationLines class="mt-2" :lines="demo.translations" size="xl" />
-        </template>
-      </div>
+    <div v-else-if="step === 'demo'" class="mt-6" role="group" :aria-labelledby="HEADING_ID">
+      <WelcomeDemo :words="hookWords" :prepared="demoCards">
+        <h2 :id="HEADING_ID" ref="heading" tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.welcome.demo") }}</h2>
+      </WelcomeDemo>
       <div class="page-action mt-6 flex items-center justify-between gap-3">
         <button type="button" class="btn-secondary" :disabled="busy" @click="step = 'levels'">{{ t("web.welcome.back") }}</button>
-        <button type="button" :class="demo ? 'btn-primary' : 'btn-secondary'" :disabled="busy" @click="finish">
-          {{ t("web.welcome.finish") }}
-        </button>
+        <button type="button" class="btn-primary" :disabled="busy" @click="finish">{{ t("web.welcome.finish") }}</button>
       </div>
     </div>
 
@@ -114,15 +94,13 @@ import { inviteTokenIn } from "../lib/invite-link";
 import { returnPath } from "../lib/return-path";
 import { browserZone } from "../lib/browser-zone";
 import { saveSettings, settings } from "../lib/settings-store";
-import type { DemoCard } from "../lib/types";
-import { type DemoWord, demoWords, findDemoCard, languageOfWord, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
+import type { TranslateResult } from "../lib/types";
+import { type DemoWord, demoWords, languageOfWord, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
 import ChoiceFlag from "./ChoiceFlag.vue";
 import GoalLevels from "./GoalLevels.vue";
-import LangFlag from "./LangFlag.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import StepProgress from "./StepProgress.vue";
-import TranslationLines from "./word/TranslationLines.vue";
-import WordHeadline from "./word/WordHeadline.vue";
+import WelcomeDemo from "./WelcomeDemo.vue";
 
 const HEADING_ID = "welcome-step-heading";
 
@@ -133,9 +111,7 @@ const tooMany = ref(false);
 const busy = ref(false);
 const failed = ref(false);
 const hookWords = ref<DemoWord[]>([]);
-const demoCards = ref<DemoCard[]>([]);
-const tried = ref<DemoWord | null>(null);
-const demo = computed(() => findDemoCard(demoCards.value, tried.value));
+const demoCards = ref<TranslateResult[]>([]);
 const trial = ref<{ days: number; words: number; extraDays: number } | null>(null);
 const heading = ref<HTMLElement | null>(null);
 
@@ -191,7 +167,6 @@ async function loadDemo(): Promise<void> {
   const status = await api.onboarding();
   hookWords.value = demoWords(status.hookWords);
   demoCards.value = status.demoCards;
-  tried.value = null;
   step.value = "demo";
 }
 
@@ -214,17 +189,6 @@ function openDemo(): void {
   void run(async () => {
     await api.onboardingStep("demo");
     await loadDemo();
-  });
-}
-
-function tryWord(item: DemoWord): void {
-  tried.value = item;
-  failed.value = false;
-  if (demo.value) return;
-  // Only a word with no prepared card waits for the AI, and only once.
-  void run(async () => {
-    const { emoji, translations } = await api.translate(item.word, { lazyDetails: true });
-    demoCards.value.push({ sourceLang: item.lang, original: item.word, emoji, translations });
   });
 }
 

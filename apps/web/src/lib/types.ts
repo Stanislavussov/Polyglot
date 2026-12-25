@@ -633,14 +633,6 @@ export interface Clarification {
   languages: string[];
 }
 
-/** What the onboarding shows for a demo word. */
-export interface DemoCard {
-  sourceLang: string;
-  original: string;
-  emoji: string | null;
-  translations: { lang: string; text: string }[];
-}
-
 export interface TranslateAnswer {
   sourceLang?: string;
   asWritten?: boolean;

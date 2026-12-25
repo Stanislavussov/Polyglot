@@ -159,7 +159,7 @@ export async function buildWebApiApp(
   articleRoutes(app, services);
   progressRoutes(app, services);
   pathRoutes(app, services);
-  onboardingRoutes(app, services);
+  onboardingRoutes(app, services, config.jwtSecret);
   voiceRoutes(app, services);
   photoRoutes(app, services);
   conversationRoutes(app, services);

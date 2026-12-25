@@ -1,4 +1,4 @@
-import type { DemoCard } from "./types";
+import type { TranslateResult } from "./types";
 
 export type WelcomeStep = "native" | "languages" | "levels" | "demo" | "done";
 
@@ -31,7 +31,10 @@ export interface DemoWord {
 }
 
 /** By language too: "no" and "si" are words of more than one language. */
-export function findDemoCard(cards: readonly DemoCard[], item: DemoWord | null): DemoCard | null {
+export function findDemoCard<T extends Pick<TranslateResult, "sourceLang" | "original">>(
+  cards: readonly T[],
+  item: DemoWord | null,
+): T | null {
   return cards.find((card) => card.sourceLang === item?.lang && card.original === item.word) ?? null;
 }
 

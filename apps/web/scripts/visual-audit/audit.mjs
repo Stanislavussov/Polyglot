@@ -24,6 +24,7 @@ import http from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
 import { fixtures, translateStream, withLazyDetails } from "./fixtures.mjs";
 import { withPhrasalVerb } from "./phrasal-verb.mjs";
 
@@ -37,6 +38,9 @@ const list = (name, fallback) => (process.env[name] ?? fallback).split(",").filt
 // Small and large phones upright and on their side, a tablet's split view, iPad mini, iPad and iPad Pro both ways, computers.
 const ALL_VIEWS =
   "320x568,360x740,390x844,430x932,667x375,844x390,507x1024,744x1133,1133x744,820x1180,1180x820,1024x1366,1366x1024,1440x900,1920x1080".split(",");
+
+// The account is asked with the time zone in its address, which a plain "**/api/me" does not match.
+const ME = /\/api\/me(\?|$)/;
 
 // The type scale of @docs/agents/web-design.md; 12px is the phone navigation bar's label only.
 const TYPE_SCALE = new Set(["12px", "15px", "17px", "20px", "24px", "30px"]);
@@ -79,6 +83,7 @@ export const PAGES = {
   extension: "/extension/?challenge=audit",
   card: "/extension/",
   monster: "/monster/",
+  steps: "/translate/",
   friends: "/friends/",
   invite: "/friends/?invite=w.audit",
   words: "/friends/words/?with=3",
@@ -368,22 +373,20 @@ async function kidsWalk(page, shot) {
   const problems = new Set();
   const seen = new Set();
   // Words with a game of pairs, letters with the widest card, the longest sentence, one with three pictures under it.
-  // Then the reader's: letters and long words to read, a review, seven words to put in order.
+  // Then in writing: letters and long words to read, a review, seven words to put in order.
   // The review is the second lesson of a day with much to repeat; the last one is the third, after which the monster sleeps.
   const known = Object.fromEntries(["watermelon", "strawberry", "helicopter", "butterfly", "cat", "monkey"].map((id) => [id, { good: 1, due: 0 }]));
   const day = await page.evaluate(() => Math.floor((Date.now() / 60000 - new Date().getTimezoneOffset()) / 1440));
   const walks = [
-    ...[0, 2, 4, 12].map((next) => ["4–6", "polyglot.kids", next, 0]),
-    ...[0, 4].map((next) => ["7–9", "polyglot.kids.reader", next, 0]),
-    ["7–9", "polyglot.kids.reader", 5, 1],
-    ["4–6", "polyglot.kids", 1, 2],
+    ...[0, 2, 4, 12].map((next) => ["pictures", next, 0]),
+    ["words", 4, 0],
+    ...[0, 4].map((next) => ["spelling", next, 0]),
+    ["spelling", 5, 1],
+    ["pictures", 1, 2],
   ];
-  for (const [age, key, next, today] of walks) {
-    const knowledge = age === "7–9" ? known : {};
-    await page.evaluate(([a, k, saved]) => {
-      localStorage.setItem("polyglot.kids.age", a);
-      localStorage.setItem(k, saved);
-    }, [age, key, JSON.stringify({ done: next, next, today, lastDay: today ? day : null, knowledge, unfinished: null })]);
+  for (const [level, next, today] of walks) {
+    const knowledge = level === "pictures" ? {} : known;
+    await page.evaluate((saved) => localStorage.setItem("polyglot.kids", saved), JSON.stringify({ done: next, next, today, lastDay: today ? day : null, knowledge, unfinished: null, level, pull: 0 }));
     await page.reload();
     await page.locator("section .btn-primary").click();
     await page.locator("dialog :is(.tile, .piece, .sentence)").first().waitFor();
@@ -787,9 +790,52 @@ async function reactionWalk(page, shot) {
   return states;
 }
 
+/** A newcomer: the first steps stand on top, the monster is still the app's. */
+async function asNewcomer(context) {
+  await context.route(ME, async (route) => {
+    const response = await route.fetch();
+    const me = await response.json();
+    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone: false, translated: true, picked: false, levelTested: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
+  });
+  await context.route("**/api/profile", (route) => route.fulfill({ json: route.request().postDataJSON() }));
+}
+
+/** The monster is made in a sheet over the page; saving closes it and marks the step done. */
+async function stepsWalk(page, shot) {
+  const check = stageChecker(page, (name) => shot(name, false));
+  const steps = page.locator("#first-steps");
+  const sheet = page.locator("[role=dialog]");
+  const open = async () => {
+    await steps.click();
+    await sheet.locator("li button").last().click();
+    await sheet.locator("form").waitFor();
+  };
+  const focusOnSteps = () => steps.evaluate((button) => button === document.activeElement);
+  await open();
+  await check("sheet");
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+  if (!(await focusOnSteps())) throw new Error("focus did not return to the first steps");
+  await open();
+  await sheet.locator("fieldset label").nth(2).click();
+  await sheet.locator("#nickname").scrollIntoViewIfNeeded();
+  await check("sheet_name");
+  await sheet.locator(".overflow-y-auto").evaluate((body) => body.scrollTo(0, body.scrollHeight));
+  await check("sheet_end");
+  await sheet.locator("button[type=submit]").click();
+  await sheet.waitFor({ state: "detached" });
+  if (!page.url().endsWith("/translate/")) throw new Error("making the monster left the page");
+  if (!(await focusOnSteps())) throw new Error("focus was lost after the monster was saved");
+  await steps.click();
+  await sheet.locator("li").first().waitFor();
+  if (await sheet.locator("li").last().locator("button").count()) throw new Error("the monster's step is not marked done");
+  await check("done");
+  return check.stages;
+}
+
 /** The friend's words need the learner's own monster, which the canned learner has not made. */
 async function withOwnMonster(context) {
-  await context.route("**/api/me", async (route) => {
+  await context.route(ME, async (route) => {
     const response = await route.fetch();
     const me = await response.json();
     const { friend } = await (await context.request.get(`http://localhost:${PORT}/api/friends/3/words`)).json();
@@ -1092,7 +1138,7 @@ async function levelsWalk(page, shot) {
   return check.stages;
 }
 
-/** The first visit up to the demo: native language, languages, levels, a prepared word. */
+/** The first visit up to the demo: native language, languages, levels, the prepared cards and a word asked live. */
 async function welcomeWalk(page, shot) {
   const check = stageChecker(page, shot);
   await page.locator(".card .choice").nth(1).click();
@@ -1105,10 +1151,31 @@ async function welcomeWalk(page, shot) {
   page.on("request", (request) => {
     if (request.url().endsWith("/api/translate")) asked += 1;
   });
-  await page.locator(".card ul button").first().click();
-  await page.locator("[aria-live] ul").waitFor({ timeout: 1000 });
-  if (asked > 0) throw new Error("welcome: a prepared demo word asked the translator");
+  const chips = page.locator(".card ul button[aria-pressed]");
+  const settled = page.locator("article.card[aria-busy=false]");
+  await settled.waitFor();
   await check("demo");
+  await openFolds(page);
+  await check("demo_open");
+  await chips.nth(1).click();
+  await settled.getByText("der Feierabend", { exact: true }).waitFor({ timeout: 1000 });
+  if ((await chips.nth(1).getAttribute("aria-pressed")) !== "true") throw new Error("welcome: the opened word's chip is not marked");
+  if (asked > 0) throw new Error("welcome: a prepared demo word asked the translator");
+  // Save shows as done at once, and stays so when the learner comes back to the word.
+  await settled.locator("header .btn-card").click();
+  if (await page.locator("[role=menuitem]").first().isVisible()) await page.locator("[role=menuitem]").first().click();
+  await settled.locator("header .btn-icon-danger").waitFor({ timeout: 1000 });
+  await chips.nth(0).click();
+  await settled.locator("header .btn-card").waitFor({ timeout: 1000 });
+  await chips.nth(1).click();
+  await settled.locator("header .btn-icon-danger").waitFor({ timeout: 1000 });
+  await check("demo_saved");
+  // A synonym opens its own card in the same place, from the live translator.
+  await settled.locator("header .word-chip-link").first().click();
+  await page.waitForFunction(() => !document.querySelector("article.card")?.textContent?.includes("der Feierabend"));
+  await settled.waitFor();
+  if (asked !== 1) throw new Error(`welcome: a synonym asked the translator ${asked} times`);
+  await check("demo_synonym");
   return check.stages;
 }
 
@@ -1164,6 +1231,7 @@ async function audit() {
       if (name === "kids") await context.addInitScript(instantSpeech);
       if (name === "share") await context.addInitScript(withShareSheet);
       if (name === "locked") await lockPaidFeatures(context);
+      if (name === "steps") await asNewcomer(context);
       if (name === "words") await withOwnMonster(context);
       const page = await context.newPage();
       // Everything is served from this machine: what takes longer is not coming.
@@ -1222,6 +1290,7 @@ async function audit() {
           articles: articleWalk,
           pick: pickWalk,
           path: pathWalk,
+          steps: stepsWalk,
           settings: levelsWalk,
           welcome: welcomeWalk,
         };

@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 
 const AT_ONCE = 6;
-// The voice the rest of the product speaks with (FALLBACK_TTS in core). The monster's is made by `kids-lines.py`.
+// The voice the rest of the product speaks with (FALLBACK_TTS in core). Kids mode has the monster's, made by `kids-lines.py`.
 const TEACHER = { model: "x-ai/grok-voice-tts-1.0", voice: "eve", response_format: "mp3" };
 // Each clip comes at its own loudness. Silence is not trimmed: that also cut off quiet ends, "scarf" became "scar".
 const EVEN = "loudnorm=I=-19:TP=-1.5";

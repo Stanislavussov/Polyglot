@@ -23,6 +23,7 @@ import {
   type TranslateOutput,
   type TranslationOutcome,
   toTranslateOutput,
+  type User,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
@@ -118,7 +119,7 @@ export function toTranslateResult(
 }
 
 /** The fields the user's cards show: their saved template, or the default one. */
-async function templateFields(services: WebServices, userId: number): Promise<TemplateFields> {
+export async function templateFields(services: WebServices, userId: number): Promise<TemplateFields> {
   const saved = await services.translationTemplateRepository.getByUserId(userId);
   return resolveTemplate(saved ? { name: saved.name, fields: saved.fields } : null).fields;
 }
@@ -129,6 +130,47 @@ async function activeEntryId(services: WebServices, userId: number, output: Tran
   if (!sourceLang) return null;
   const existing = await services.vocabularyRepository.findByOriginalAndSource(userId, output.original, sourceLang.id);
   return existing?.isActive ? existing.id : null;
+}
+
+/** What a card says about its learner rather than about the word: the same for every card of one reply. */
+export async function learnerCardContext(services: WebServices, user: User) {
+  const [features, order, access] = await Promise.all([
+    cardFeatures(services, user),
+    languageOrder(services, user.id),
+    audioAccess(services, user),
+  ]);
+  return { user, features, order, access };
+}
+
+interface WordCard {
+  output: TranslateOutput;
+  inputType: "word" | "phrase";
+  targetLangs: string[];
+  needsReview?: boolean;
+  context?: string | null;
+}
+
+/** A finished word card as the page gets it, with all its actions, whether the AI has just made it or it was ready. */
+export async function wordCardBody(
+  services: WebServices,
+  saveSecret: string,
+  learner: Awaited<ReturnType<typeof learnerCardContext>>,
+  fields: TemplateFields,
+  { output, inputType, targetLangs, needsReview, context }: WordCard,
+) {
+  const savedEntryId = await activeEntryId(services, learner.user.id, output);
+  return {
+    // The dictionary keeps the whole card; only the shown card drops what the template turns off, as the bot's does.
+    ...toTranslateResult(applyTemplateFields(output, fields), targetLangs, savedEntryId, false, needsReview),
+    inputType,
+    // The full card, signed: Save stores what the dictionary keeps, not the template-trimmed view.
+    saveToken: signSaveToken(saveSecret, { userId: learner.user.id, inputType, output }),
+    context: context ?? null,
+    etymologyEligible: isEtymologyEligible(inputType),
+    features: learner.features,
+    // The card's speaker buttons.
+    audio: { langs: selectPronounceableLangs(output, learner.order), access: learner.access },
+  };
 }
 
 const detailsDeps = (services: WebServices) => ({
@@ -358,7 +400,7 @@ type StreamLine =
 async function answerFor(
   services: WebServices,
   saveSecret: string,
-  user: Parameters<typeof cardFeatures>[1],
+  user: User,
   outcome: TranslationOutcome,
   fields: TemplateFields,
 ): Promise<Answered> {
@@ -392,42 +434,28 @@ async function answerFor(
     case "no_more_meanings":
       return { status: 422, body: { code: "no_more_meanings" } };
     case "done": {
-      const savedEntryId =
-        outcome.inputType === "sentence" ? null : await activeEntryId(services, user.id, outcome.output);
       await creditEffort(services.momentumService, {
         userId: user.id,
         kind: "translate",
         dedupeKey: `translate:${outcome.translationRequestId}`,
       });
-      // The dictionary keeps the whole card; only the shown card drops what the template turns off, as the bot's does.
-      const shown = applyTemplateFields(outcome.output, fields);
+      const { output, inputType, targetLangs, needsReview, contextHint: context } = outcome;
+      if (inputType !== "sentence") {
+        const learner = await learnerCardContext(services, user);
+        const card = { output, inputType, targetLangs, needsReview, context };
+        return { status: 200, body: await wordCardBody(services, saveSecret, learner, fields, card) };
+      }
       return {
         status: 200,
         body: {
-          ...toTranslateResult(
-            shown,
-            outcome.targetLangs,
-            savedEntryId,
-            outcome.inputType === "sentence",
-            outcome.needsReview,
-          ),
-          inputType: outcome.inputType,
-          // The full card, signed: Save stores what the dictionary keeps, not the template-trimmed view.
-          saveToken:
-            outcome.inputType === "sentence"
-              ? null
-              : signSaveToken(saveSecret, { userId: user.id, inputType: outcome.inputType, output: outcome.output }),
-          context: outcome.contextHint ?? null,
-          etymologyEligible: isEtymologyEligible(outcome.inputType),
+          ...toTranslateResult(applyTemplateFields(output, fields), targetLangs, null, true, needsReview),
+          inputType,
+          // A sentence is not saved, so it has no token to speak from either.
+          saveToken: null,
+          context: context ?? null,
+          etymologyEligible: isEtymologyEligible(inputType),
           features: await cardFeatures(services, user),
-          // The card's speaker buttons; a sentence has no token to speak from.
-          audio:
-            outcome.inputType === "sentence"
-              ? null
-              : {
-                  langs: selectPronounceableLangs(outcome.output, await languageOrder(services, user.id)),
-                  access: await audioAccess(services, user),
-                },
+          audio: null,
         },
       };
     }

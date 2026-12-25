@@ -8,7 +8,9 @@
  *   first steps until they finish it, and finishing is not a second onboarding;
  * - a first step done anywhere, the bot included, is ticked; one the learner cannot open is not listed, and the app is
  *   not offered to a new account;
- * - every demo word of every language comes with its card already translated, so a tap asks the AI for nothing;
+ * - every demo word of every language comes with its whole card, as the translator shows it: meaning, examples,
+ *   synonyms, sound and Save, so a tap asks the AI for nothing;
+ * - a demo word saved from its card is in the dictionary like any other;
  * - completing marks the account onboarded, so the bot skips its own onboarding.
  */
 import { productEventRepository } from "@polyglot/adapter-db";
@@ -17,6 +19,19 @@ import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { createWebHarness } from "./test-helpers/web-harness.js";
+
+interface Demo {
+  hookWords: Record<string, string[]>;
+  demoCards: {
+    sourceLang: string;
+    original: string;
+    nativeMeaning: string;
+    saveToken: string;
+    savedEntryId: number | null;
+    sourceUsage: { synonyms: string[]; examples: { native: string | null }[] } | null;
+    translations: { lang: string; text: string }[];
+  }[];
+}
 
 describe("web onboarding", () => {
   it("walks a new learner through languages and a demo word, then marks them onboarded", async () => {
@@ -53,7 +68,7 @@ describe("web onboarding", () => {
     expect((await call("GET", "/api/me")).body).toMatchObject({ onboarded: true });
   });
 
-  it("has a ready card for every demo word, in the learner's native language first", async () => {
+  it("has a whole card ready for every demo word, in the learner's native language first", async () => {
     const web = await createWebHarness();
     const login = await web.login(uniqueTelegramId());
     const all = getHookWordLanguages();
@@ -66,17 +81,48 @@ describe("web onboarding", () => {
         const learningLangs = [lang, ...more];
         await web.call(login.cookie, "PATCH", "/api/settings", { nativeLang });
         expect((await web.call(login.cookie, "PATCH", "/api/settings", { learningLangs })).status).toBe(200);
-        const { hookWords, demoCards } = (await web.call(login.cookie, "GET", "/api/onboarding")).body as {
-          hookWords: Record<string, string[]>;
-          demoCards: { sourceLang: string; original: string; emoji: string; translations: { lang: string }[] }[];
-        };
+        const { hookWords, demoCards } = (await web.call(login.cookie, "GET", "/api/onboarding")).body as Demo;
+        expect(hookWords[lang]?.length).toBeGreaterThanOrEqual(2);
         for (const word of hookWords[lang] ?? []) {
+          const name = `${lang}: ${word}`;
           const card = demoCards.find((c) => c.sourceLang === lang && c.original === word);
-          expect(card?.emoji, `${lang}: ${word}`).toBeTruthy();
+          expect(card, name).toMatchObject({
+            emoji: expect.stringMatching(/./),
+            nativeMeaning: expect.stringMatching(/./),
+            saveToken: expect.any(String),
+            etymologyEligible: true,
+            audio: { langs: expect.arrayContaining([lang]) },
+            // Every part is on the card already: opening one asks the AI for nothing.
+            deferredDetails: [],
+          });
+          expect(card?.sourceUsage?.synonyms.length, name).toBeGreaterThan(0);
+          expect(card?.sourceUsage?.examples, name).toHaveLength(2);
+          for (const example of card?.sourceUsage?.examples ?? []) expect(example.native, name).toBeTruthy();
           expect(card?.translations.map((line) => line.lang)).toEqual([nativeLang, ...more]);
+          for (const line of card?.translations ?? []) expect(line.text, name).toBeTruthy();
         }
       }
     }
+  });
+
+  it("saves a demo word from its card, whole, and shows it saved on the next visit", async () => {
+    const web = await createWebHarness();
+    const { cookie } = await web.login(uniqueTelegramId());
+    await web.call(cookie, "PATCH", "/api/settings", { nativeLang: "ru" });
+    await web.call(cookie, "PATCH", "/api/settings", { learningLangs: ["en", "de"] });
+    const demo = async () => (await web.call(cookie, "GET", "/api/onboarding")).body as Demo;
+    const [card] = (await demo()).demoCards;
+    expect(card?.savedEntryId).toBeNull();
+
+    const saved = await web.call(cookie, "POST", "/api/translate/save", { token: card?.saveToken });
+    expect(saved.status).toBe(200);
+    const { entryId } = saved.body as { entryId: number };
+
+    expect((await web.call(cookie, "GET", `/api/dictionary/${entryId}`)).body).toMatchObject({
+      original: card?.original,
+      nativeMeaning: card?.nativeMeaning,
+    });
+    expect((await demo()).demoCards[0]?.savedEntryId).toBe(entryId);
   });
 
   it("lets a friend's guest in after the languages, and keeps the rest of the setup for later", async () => {

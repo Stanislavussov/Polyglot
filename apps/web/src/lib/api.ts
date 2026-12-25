@@ -12,7 +12,6 @@ import type {
   CardDetailsPart,
   CardFrontFields,
   ClarificationOption,
-  DemoCard,
   Dictionary,
   DictionaryFilterState,
   DictionaryInvitation,
@@ -402,7 +401,9 @@ export const api = {
     request<{ question: string; answer: string }>("POST", `/dictionary/${entryId}/mentor`, body),
   entry: (entryId: number) => request<EntryDetail>("GET", `/dictionary/${entryId}`),
   // With a dictionary, a word kept in another one only leaves this list (the bot's dictionary delete).
-  saveTranslation: (token: string) => request<{ entryId: number }>("POST", "/translate/save", { token }),
+  saveTranslation: (token: string) =>
+    // Kept alive: the card already shows "saved" and the learner may leave the page. Browsers refuse such a body over 64 KB.
+    request<{ entryId: number }>("POST", "/translate/save", { token }, { keepalive: token.length < 30_000 }),
   removeEntry: (entryId: number, dictionary?: number) =>
     request<void>("DELETE", `/dictionary/${entryId}${dictionary ? `?dictionary=${dictionary}` : ""}`),
   restoreEntry: (entryId: number, dictionary?: number) =>
@@ -426,7 +427,7 @@ export const api = {
   /** An expression from the feed, which is stored nowhere; the signed token names its text. */
   expressionAudio: (token: string): Promise<Blob> => fetchAudio("/api/expressions/audio", { token }),
   onboarding: () =>
-    request<{ onboarded: boolean; step: number; hookWords: Record<string, string[]>; demoCards: DemoCard[] }>(
+    request<{ onboarded: boolean; step: number; hookWords: Record<string, string[]>; demoCards: TranslateResult[] }>(
       "GET",
       "/onboarding",
     ),

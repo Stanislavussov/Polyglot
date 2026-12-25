@@ -421,20 +421,23 @@ export function fixtures(long, ui = "en") {
           ],
       definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
     }),
-    // "Hund" has a prepared card, "Katze" goes to the live translator.
+    // The first two words have their whole card ready, "Katze" goes to the live translator.
     "GET /onboarding": {
       onboarded: false,
       step: 0,
-      hookWords: { de: ["Hund", "Katze"] },
+      hookWords: { de: [W.word, "Feierabend", "Katze"] },
       demoCards: [
+        { ...card, audio: { langs: ["de", "en"], access: "ok" } },
         {
-          sourceLang: "de",
-          original: "Hund",
-          emoji: "🐕",
-          translations: [{ lang: "ru", text: long ? W.sentence : "собака" }, { lang: "en", text: long ? W.word : "dog" }],
+          ...card,
+          original: "Feierabend",
+          emoji: "🍻",
+          sourceUsage: { ...card.sourceUsage, headword: "der Feierabend", synonyms: ["Dienstschluss"] },
+          senses: null,
         },
       ],
     },
+    "POST /translate/save": { entryId: 1 },
     "GET /word-picker/presets": {
       presets: [
         { id: 1, emoji: "✈️", title: long ? "Путешествия, аэропорты, гостиницы и общественный транспорт" : "Travel", langs: [{ code: "de", flag: "🇩🇪", name: "Deutsch" }] },

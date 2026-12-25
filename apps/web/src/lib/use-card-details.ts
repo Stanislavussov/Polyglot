@@ -64,3 +64,5 @@ export function useCardDetails(options: {
 
   return { stateOf, load };
 }
+
+export type CardDetails = ReturnType<typeof useCardDetails>;

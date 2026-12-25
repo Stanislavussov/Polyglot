@@ -3,6 +3,7 @@ import type {
   ConversationReview,
   ConversationRole,
   ConversationStatus,
+  DemoWordContent,
   EncyclopediaArticle,
   FeatureChannel,
   FoundVideo,
@@ -575,8 +576,24 @@ export const onboardingDemoCards = pgTable(
 export type OnboardingDemoCard = typeof onboardingDemoCards.$inferSelect;
 export type NewOnboardingDemoCard = typeof onboardingDemoCards.$inferInsert;
 
-// The web onboarding's demo words, translated into every language we support and filled by a migration. Apart from
-// `onboarding_demo_cards`: the bot serves those as full cards for one native language, these hold translations only.
+// The web onboarding's demo words, each with its whole card in every language we support, filled by a migration. Apart
+// from `onboarding_demo_cards`: the bot serves those for one native language, picked and reviewed on their own.
+export const onboardingDemoWords = pgTable(
+  "onboarding_demo_words",
+  {
+    sourceLang: text("source_lang").notNull(),
+    /** Order within the language, from 1. */
+    position: integer("position").notNull(),
+    headword: text("headword").notNull(),
+    emoji: text("emoji").notNull(),
+    inputType: text("input_type").$type<"word" | "phrase">().notNull(),
+    content: jsonb("content").$type<DemoWordContent>().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sourceLang, t.headword] })],
+);
+
+// Replaced by `onboarding_demo_words`; read only by the web-api that runs while this release rolls out. Drop it in a
+// later release.
 export const onboardingDemoTranslations = pgTable(
   "onboarding_demo_translations",
   {

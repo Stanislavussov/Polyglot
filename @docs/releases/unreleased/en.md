@@ -248,7 +248,7 @@
 - On the website, the ✨ button on an expression card now sits in the top right corner, right where you find it on your other cards.
 - Hints in “Word snake” now truly help: the letters you got right stay, every press opens one more, and a skipped word shows its answer and moves on by itself.
 - “Word snake” now writes the word you build the way it is really written: “das Haus” with its capital letter, “Straße” with its ß.
-- New in Learning: kids mode — hand your phone to a little one from the age of 4, and they learn English on their own: letters, numbers, more than a hundred words and short sentences, with bright pictures, a funny monster and a sticker after every lesson. Choose the age: little ones listen and tap, those who can read also spell words. Free for everyone, with no limits.
+- New in Learning: kids mode — English from the very first words, for anyone who likes to learn by playing: letters, numbers, more than a hundred words and short sentences, with bright pictures, a funny monster and a sticker after every lesson. It starts with listening and tapping, then come written words and spelling: play well and it gets harder, stumble and it gets easier. Free for everyone, with no limits.
 - Leaving kids mode is easier: hold the cross and a big countdown in the middle of the screen shows how long is left, no longer hidden under your finger.
 - On the website, the word on a review card now has the full width to itself: the buttons moved up beside the language, so long phrases are easier to read.
 - Built your own monster? It now lives in the logo at the top of the website and on the browser tab too.
@@ -295,3 +295,5 @@
 - The offer to install the app no longer comes on the first day. It waits until you are done with the first steps and have used the site for a few days.
 - “Run by the phrase” and “Word slope” are now for beginners too: levels A1 and A2 with simple phrases. A game opens at the level you set for English, and you can change it at any time.
 - The Progress page is simpler: three numbers and new achievements for days of study. The days need not be in a row, and a day off takes nothing away. A new achievement greets you on the site the next morning.
+- Kids mode now says its English words in the monster's own warm voice, so they sound livelier and more natural.
+- “Create your monster” in “First steps” now opens right there in a window: save it and you are back where you were.

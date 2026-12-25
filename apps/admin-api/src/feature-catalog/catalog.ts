@@ -176,8 +176,16 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
       {
         name: "Kids mode",
         feature: "kids",
-        about: "English from the age of 4",
-        modes: ["4–6: listens and taps", "7–9: reads and spells", "Find", "Pairs", "Build a sentence", "Put in order"],
+        about: "English from the first words, harder step by step",
+        modes: [
+          "Level 1: pictures",
+          "Level 2: written words",
+          "Level 3: spelling",
+          "Find",
+          "Pairs",
+          "Build a sentence",
+          "Put in order",
+        ],
       },
     ],
   },
