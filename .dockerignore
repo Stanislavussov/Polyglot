@@ -1,5 +1,10 @@
-node_modules
-dist
+# At any depth: `COPY apps/ apps/` would otherwise take the host's build output into
+# the image, and no build after `pnpm install` could share cache layers with a clean checkout.
+**/node_modules
+**/dist
+**/.astro
+**/*.tsbuildinfo
+apps/web/src/i18n/generated
 .git
 .env
 coverage

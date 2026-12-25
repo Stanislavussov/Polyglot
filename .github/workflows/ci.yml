@@ -10,8 +10,10 @@ on:
   workflow_dispatch:
   workflow_call:
 
+# actions: read lets ci-scope.mjs ask whether this tree or its base already passed.
 permissions:
   contents: read
+  actions: read
 
 # NOTE: inside a workflow_call invocation the `github` context belongs to the
 # CALLER, so when deploy.yml invokes this workflow the group below resolves to
@@ -26,7 +28,67 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
+  # Its own job, so that the three below start together instead of after `check`.
+  # A job is skipped only on an explicit "false": `!cancelled()` and `!= 'false'` make
+  # them run when this job fails or an output is lost.
+  scope:
+    # 1 core is enough: git, one script without dependencies and a few API calls.
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    outputs:
+      check: ${{ steps.guard.outputs.full == 'false' && steps.scope.outputs.check || '' }}
+      tests: ${{ steps.guard.outputs.full == 'false' && steps.scope.outputs.tests || '' }}
+      integration: ${{ steps.guard.outputs.full == 'false' && steps.scope.outputs.integration || '' }}
+      docker: ${{ steps.guard.outputs.full == 'false' && steps.scope.outputs.docker || '' }}
+      skip_images: ${{ steps.guard.outputs.full == 'false' && steps.scope.outputs.skip_images || '' }}
+    steps:
+      # Depth 2: HEAD^1 is the base of a pull request and the previous master.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+
+      # Here and not in the script, because a change must not decide on its own checks.
+      # A git error counts as a change.
+      - name: Force a full run when the pipeline itself changed
+        id: guard
+        run: |
+          if git diff --quiet HEAD^1 HEAD -- scripts/ci-scope.mjs scripts/check-docker-layers.mjs .github; then
+            echo "full=false" | tee -a "$GITHUB_OUTPUT"
+          else
+            echo "full=true" | tee -a "$GITHUB_OUTPUT"
+          fi
+
+      # Runs even when its answer is ignored, so a broken script fails in its own pull request.
+      - name: Decide what to check
+        id: scope
+        run: node scripts/ci-scope.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      # Proof for the master push: ci-scope.mjs trusts this name once the whole run is
+      # green. It names the tree, since GitHub files the run under the head commit,
+      # which is not the merge that was tested.
+      - name: Record the tested tree
+        id: tree
+        if: github.event_name == 'pull_request'
+        run: |
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "$tree" > "$RUNNER_TEMP/tested-tree"
+          echo "name=tested-$tree" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          name: ${{ steps.tree.outputs.name }}
+          path: ${{ runner.temp }}/tested-tree
+          if-no-files-found: error
+          retention-days: 7
+          # A re-run uploads the same name again.
+          overwrite: true
+
   check:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.check != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -98,7 +160,12 @@ jobs:
           DATABASE_URL: postgresql://unused:unused@127.0.0.1:1/unused
 
       - name: Tests
-        run: pnpm test
+        # Unquoted on purpose: a list of directories, one argument each. Empty runs all.
+        run: |
+          # shellcheck disable=SC2086
+          pnpm test $TESTS
+        env:
+          TESTS: ${{ needs.scope.outputs.tests }}
 
   # Real-DB integration lane (Task 71). CI supplies a throwaway Postgres service
   # container via TEST_DATABASE_URL and hands it to `pnpm test:integration`, the
@@ -109,6 +176,8 @@ jobs:
   # Neon branch with NEON_API_KEY/NEON_PROJECT_ID, otherwise a private local
   # cluster, so a fresh checkout or git worktree needs no setup at all.
   integration:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.integration != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -156,43 +225,83 @@ jobs:
         env:
           TEST_DATABASE_URL: ${{ env.CI_DATABASE_URL }}
 
-  # Builds every deploy image without pushing. Until now only deploy.yml ran
-  # `docker build`, and develop deploys are paused, so a broken Dockerfile first
-  # failed on master (fda35ba0: web-api copied an infra/dist its filtered build
-  # never produces). Skipped inside deploy.yml's workflow_call — there
+  # Builds, without pushing, the images whose build itself may have changed: a broken
+  # Dockerfile must not first fail on master (fda35ba0: web-api copied an infra/dist its
+  # filtered build never produces). A plain source change builds none: `check` compiles
+  # it, and the release builds every image before it touches the server. Skipped inside deploy.yml's workflow_call — there
   # github.workflow is the caller's name and the deploy builds the images anyway.
+  # One job for all images: each took about 25 s on a warm cache, and six jobs were
+  # billed as six minutes.
   docker-build:
-    if: github.workflow == 'CI'
+    needs: scope
+    if: ${{ !cancelled() && github.workflow == 'CI' && needs.scope.outputs.docker != 'false' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: bot, file: deploy/Dockerfile, target: production }
-          - { name: migrate, file: deploy/Dockerfile, target: migrate }
-          - { name: admin-api, file: deploy/Dockerfile.admin-api, target: production }
-          - { name: web-api, file: deploy/Dockerfile.web-api, target: production }
-          - { name: admin, file: deploy/Dockerfile.admin, target: production }
-          - { name: landing, file: deploy/Dockerfile.landing, target: production }
-    name: docker-build (${{ matrix.name }})
+    timeout-minutes: 30
+    env:
+      SKIP_IMAGES: ${{ needs.scope.outputs.skip_images }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
-      - name: Build ${{ matrix.name }}
+      # cache-from only, from the scopes deploy.yml writes on master: caches written by
+      # pull requests push those out of the repository's 10 GB limit.
+      - name: Build bot
+        if: ${{ !contains(env.SKIP_IMAGES, ',bot,') }}
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
-          file: ${{ matrix.file }}
-          target: ${{ matrix.target }}
+          file: deploy/Dockerfile
+          target: production
           push: false
-          # The second scope is written by deploy.yml on master, the only cache a pull
-          # request can count on: nothing writes ci-* there. migrate shares bot's.
-          cache-from: |
-            type=gha,scope=ci-${{ matrix.name }}
-            type=gha,scope=${{ matrix.name == 'migrate' && 'bot' || matrix.name }}
-          # ignore-error: a pull_request run that starts after its PR is merged gets a
-          # read-only cache token, and the failed cache write would fail a good build.
-          cache-to: type=gha,mode=max,scope=ci-${{ matrix.name }},ignore-error=true
+          cache-from: type=gha,scope=bot
+
+      - name: Build migrate
+        if: ${{ !contains(env.SKIP_IMAGES, ',migrate,') }}
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: deploy/Dockerfile
+          target: migrate
+          push: false
+          cache-from: type=gha,scope=bot
+
+      - name: Build admin-api
+        if: ${{ !contains(env.SKIP_IMAGES, ',admin-api,') }}
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: deploy/Dockerfile.admin-api
+          target: production
+          push: false
+          cache-from: type=gha,scope=admin-api
+
+      - name: Build web-api
+        if: ${{ !contains(env.SKIP_IMAGES, ',web-api,') }}
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: deploy/Dockerfile.web-api
+          target: production
+          push: false
+          cache-from: type=gha,scope=web-api
+
+      - name: Build admin
+        if: ${{ !contains(env.SKIP_IMAGES, ',admin,') }}
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: deploy/Dockerfile.admin
+          target: production
+          push: false
+          cache-from: type=gha,scope=admin
+
+      - name: Build landing
+        if: ${{ !contains(env.SKIP_IMAGES, ',landing,') }}
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+        with:
+          context: .
+          file: deploy/Dockerfile.landing
+          target: production
+          push: false
+          cache-from: type=gha,scope=landing

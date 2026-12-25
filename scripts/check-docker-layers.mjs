@@ -1,15 +1,18 @@
-// Every image must carry every workspace package it needs. Two mistakes have
-// shipped a broken build before (the payments/auth adapters, 2026-11-15):
+// Every image must carry every workspace package it needs. The first two mistakes
+// have shipped a broken build before (the payments/auth adapters, 2026-11-15):
 //
 // 1. A stage that runs `pnpm install --frozen-lockfile` with a package's
 //    package.json but not those of the workspace packages it depends on — their
 //    own dependencies are never installed and the build fails (TS2307 'jose').
 // 2. A runtime stage that copies an app's dist but not the dist of a workspace
 //    package the app imports — the container crashes on the first import.
+// 3. An image that copies one app instead of all of apps/ and packages/, while the
+//    app's source reaches outside it. The full checkout still builds, and pull
+//    requests build no image for a source change, so only the release would fail.
 //
 // Run: pnpm lint:docker
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, posix } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const WORKSPACE_GLOBS = ["packages", "packages/adapters", "apps"];
@@ -36,8 +39,11 @@ export function readWorkspace(root = ROOT) {
       const deps = Object.entries(manifest.dependencies ?? {})
         .filter(([, version]) => String(version).startsWith("workspace:"))
         .map(([name]) => name);
+      const devDeps = Object.entries(manifest.devDependencies ?? {})
+        .filter(([, version]) => String(version).startsWith("workspace:"))
+        .map(([name]) => name);
       const buildsDist = /\btsc\b/.test(manifest.scripts?.build ?? "");
-      packages.push({ dir, name: manifest.name, deps, buildsDist });
+      packages.push({ dir, name: manifest.name, deps, devDeps, buildsDist });
     }
   }
   return packages;
@@ -131,13 +137,48 @@ export function checkDockerfile(file, dockerfile, packages) {
   return problems;
 }
 
+/** Apps that a Dockerfile copies on their own, without the other workspace sources. */
+export function partlyCopiedApps(dockerfile) {
+  return [...dockerfile.matchAll(/^COPY\s+(apps\/[^/\s]+)\/\s/gm)].map((match) => match[1]);
+}
+
+/** Problems in one source file of a partly copied app. Sees literal specifiers only. */
+export function checkPartlyCopiedSource(file, text, packages) {
+  const app = packages.find(({ dir }) => file.startsWith(`${dir}/`));
+  const declared = [app.name, ...app.deps, ...app.devDeps];
+  const problems = [];
+  for (const [, specifier] of text.matchAll(/["'`]([^"'`\s]+)["'`]/g)) {
+    const target = posix.join(posix.dirname(file), specifier);
+    if (specifier.startsWith("../") && !target.startsWith(`${app.dir}/`)) {
+      problems.push(`${file}: "${specifier}" leaves ${app.dir}, and its image copies nothing else`);
+    }
+    const pkg = packages.find(({ name }) => specifier === name || specifier.startsWith(`${name}/`));
+    // Root dependencies resolve from every package, so the build here does not notice.
+    if (pkg && !declared.includes(pkg.name)) {
+      problems.push(`${file}: ${pkg.name} is not in ${app.dir}/package.json, so its image does not build it`);
+    }
+  }
+  return problems;
+}
+
 function main() {
   const packages = readWorkspace();
   const deployDir = join(ROOT, "deploy");
   const files = readdirSync(deployDir).filter((name) => /^Dockerfile(\..+)?$/.test(name));
-  const problems = files.flatMap((name) =>
-    checkDockerfile(`deploy/${name}`, readFileSync(join(deployDir, name), "utf8"), packages),
-  );
+  const problems = files.flatMap((name) => {
+    const dockerfile = readFileSync(join(deployDir, name), "utf8");
+    const sources = partlyCopiedApps(dockerfile).flatMap((dir) =>
+      readdirSync(join(ROOT, dir, "src"), { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => join(entry.parentPath, entry.name)),
+    );
+    return [
+      ...checkDockerfile(`deploy/${name}`, dockerfile, packages),
+      ...sources.flatMap((path) =>
+        checkPartlyCopiedSource(path.slice(ROOT.length), readFileSync(path, "utf8"), packages),
+      ),
+    ];
+  });
   if (problems.length > 0) {
     for (const problem of problems) console.error(`::error::${problem}`);
     process.exit(1);

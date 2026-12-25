@@ -5,8 +5,9 @@ Two pipelines, never conflated.
 ## App deploy — `.github/workflows/deploy.yml`
 
 - Push to `master` → production VPS; push to `develop` → dev VPS. Containers only — never
-  nginx, TLS or host packages. Order: CI → images → migrate → seed → data steps → `up -d`
-  → health gate.
+  nginx, TLS or host packages. Order: CI and images side by side → migrate → seed → data
+  steps → `up -d` → health gate. `deploy` needs both green; images of a red commit are pushed
+  but never deployed.
 - Branch selects the GitHub environment. `production` has no secrets of its own (inherits
   repository secrets); `development` overrides only what differs, under the same names.
 - Image names, ports, `NODE_ENV` and `*_URL` are computed in the workflow. Never store them
@@ -24,8 +25,21 @@ Two pipelines, never conflated.
   `vps-host-dev`. A newer pending run evicts an older one — an evicted `deploy-monitoring`
   run is lost; re-run it via `workflow_dispatch`. `ci.yml` must never cancel in-progress on
   `master`.
+- CI scope (job `scope`, `scripts/ci-scope.mjs`): decides first, then `check`, `integration`
+  and `docker-build` start together. A pull request on a green base tests the changed packages
+  and their dependents. It builds an image only when its Dockerfile or a package's build setup
+  (anything outside `src/`, `public/`, `drizzle/`, `reports-data/`) changed; source that only
+  breaks inside an image is caught by `pnpm lint:docker` or by the release build, before the
+  server is touched. A `master` push is skipped only when a
+  green pull request run recorded exactly its git tree (artifact `tested-<tree>`, kept 7 days).
+  Direct pushes, unknown files, manifests, the lockfile (on `master` too: only a full run there
+  stores the pnpm cache that pull requests restore), `.github/` and the scope scripts run
+  everything; so does a missing answer. A link between packages that `package.json` does not
+  show goes into `HIDDEN_LINKS`. Billing rounds each job up to a minute, so add a step before
+  adding a job.
 - Build cache: the bot's `production` target alone writes `scope=bot`; `migrate` is
-  `cache-from` only.
+  `cache-from` only, and so are all builds in `ci.yml`. `.dockerignore` keeps build output out
+  at any depth, so a clean checkout and a built one give the same context and share layers.
 
 ## Release notes
 
