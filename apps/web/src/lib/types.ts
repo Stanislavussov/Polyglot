@@ -9,6 +9,8 @@ export interface Me {
   plan: string;
   onboarded: boolean;
   interfaceLang: string;
+  /** Null for whoever needs no list of first steps. */
+  firstSteps?: { setupDone: boolean } | null;
   /** Null until onboarding is done. */
   profile: LearnerProfile | null;
   /** Whether friends may see how this learner is doing. */

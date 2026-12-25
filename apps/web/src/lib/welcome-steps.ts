@@ -14,6 +14,11 @@ export function resumeStep(savedStep: number, learningLangs: string[]): Exclude<
   return "native";
 }
 
+/** Someone brought by a friend's word learns its language: no need to ask. Null when that is their own, or unknown. */
+export function languageOfWord(wordLang: string | null, nativeLang: string, supported: string[]): string | null {
+  return wordLang !== null && wordLang !== nativeLang && supported.includes(wordLang) ? wordLang : null;
+}
+
 export function stepNumber(step: WelcomeStep): number {
   return step === "done" ? WELCOME_STEP_COUNT : NUMBERED.indexOf(step) + 1;
 }

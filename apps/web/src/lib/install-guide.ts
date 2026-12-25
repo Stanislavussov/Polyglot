@@ -187,13 +187,15 @@ const OFFERED_UNPROMPTED: ReadonlySet<GuideKind> = new Set<GuideKind>([
   "in-app",
 ]);
 
+export const isOfferedUnprompted = (kind: GuideKind): boolean => OFFERED_UNPROMPTED.has(kind);
+
 export function shouldOfferGuide(input: {
   kind: GuideKind;
   onboarding: boolean;
   offer: GuideOffer;
   now: number;
 }): boolean {
-  if (input.onboarding || input.offer.never || !OFFERED_UNPROMPTED.has(input.kind)) return false;
+  if (input.onboarding || input.offer.never || !isOfferedUnprompted(input.kind)) return false;
   return input.now >= (input.offer.snoozedUntil ?? 0);
 }
 

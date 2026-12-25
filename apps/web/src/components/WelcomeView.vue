@@ -2,7 +2,9 @@
   <section>
     <h1 class="page-title">{{ t("web.welcome.title") }}</h1>
 
-    <StepProgress class="mt-4" :current="current" :total="WELCOME_STEP_COUNT" />
+    <!-- Brought by a friend: one or two questions, then what the friend sent. -->
+    <p v-if="inviter" class="mt-4 break-words text-base">{{ t(inviter.word ? "web.friends.wordFrom" : "web.friends.from", { name: inviter.name }) }}</p>
+    <StepProgress v-else class="mt-4" :current="current" :total="WELCOME_STEP_COUNT" />
 
     <p v-if="failed" role="alert" class="mt-4 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
 
@@ -108,11 +110,12 @@ import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { MAX_LEARNING_LANGS } from "../lib/learning-langs";
+import { inviteTokenIn } from "../lib/invite-link";
 import { returnPath } from "../lib/return-path";
 import { browserZone } from "../lib/browser-zone";
 import { saveSettings, settings } from "../lib/settings-store";
 import type { TranslateResult } from "../lib/types";
-import { demoWords, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
+import { demoWords, languageOfWord, resumeStep, stepNumber, WELCOME_STEP_COUNT, type WelcomeStep } from "../lib/welcome-steps";
 import ChoiceFlag from "./ChoiceFlag.vue";
 import GoalLevels from "./GoalLevels.vue";
 import LangFlag from "./LangFlag.vue";
@@ -136,6 +139,8 @@ const trial = ref<{ days: number; words: number; extraDays: number } | null>(nul
 const heading = ref<HTMLElement | null>(null);
 
 const next = returnPath(window.location.search);
+/** Who sent the link that waits after these steps, and the language of its word. */
+const inviter = ref<{ name: string; word: boolean; wordLang: string | null } | null>(null);
 const current = computed(() => stepNumber(step.value));
 const learnable = computed(() => settings.value?.languages.filter((l) => l.code !== settings.value?.nativeLang) ?? []);
 
@@ -164,6 +169,11 @@ function chooseNative(code: string): void {
   void run(async () => {
     await saveSettings({ nativeLang: code, interfaceLang: interfaceFor(code), timezone: browserZone() ?? undefined });
     learning.value = (settings.value?.learningLangs ?? []).filter((l) => l !== code);
+    if (inviter.value) {
+      const known = languageOfWord(inviter.value.wordLang, code, learnable.value.map((l) => l.code));
+      if (learning.value.length === 0 && known) learning.value = [known];
+      if (learning.value.length > 0) return finishQuickly();
+    }
     await api.onboardingStep("languages");
     step.value = "languages";
   });
@@ -184,8 +194,16 @@ async function loadDemo(): Promise<void> {
   step.value = "demo";
 }
 
+/** The level, the demo and other languages wait in the first steps on the start page. */
+async function finishQuickly(): Promise<void> {
+  await saveSettings({ learningLangs: learning.value });
+  await api.completeOnboarding(true);
+  window.location.replace(next);
+}
+
 function saveLearning(): void {
   void run(async () => {
+    if (inviter.value) return finishQuickly();
     await saveSettings({ learningLangs: learning.value });
     step.value = "levels";
   });
@@ -224,10 +242,20 @@ watch(step, async () => {
   heading.value?.focus();
 });
 
+async function findInviter(): Promise<void> {
+  const token = inviteTokenIn(next);
+  // A dead link or no answer: the usual steps.
+  const answer = token ? await api.openFriendInvite(token).catch(() => null) : null;
+  if (!answer || answer.status === "expired") return;
+  inviter.value = { name: answer.inviter.nickname, word: answer.word !== null, wordLang: answer.word?.sourceLang ?? null };
+}
+
 onMounted(async () => {
   learning.value = settings.value?.learningLangs ?? [];
   const status = await api.onboarding().catch(() => null);
-  const resumed = status && !status.onboarded ? resumeStep(status.step, learning.value) : "native";
+  if (status && !status.onboarded) await findInviter();
+  // Onboarded at step 2: a friend's link brought them in, and the rest of the steps is still ahead.
+  const resumed = inviter.value ? "native" : status && (!status.onboarded || status.step === 2) ? resumeStep(status.step, learning.value) : "native";
   // Announcing "native" unconditionally rewound a learner's saved step on every reload.
   if (resumed === "native") void api.onboardingStep("native").catch(() => undefined);
   if (resumed === "demo" && status) hookWords.value = demoWords(status.hookWords);

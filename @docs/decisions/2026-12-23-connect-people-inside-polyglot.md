@@ -144,3 +144,22 @@ pages. Each word there has only "Open" and "Send". Sending returns to the histor
 
 **Built (my choices):** a button under "Shared dictionaries" asks for a name and an icon, creates the dictionary and invites the
 friend in one step. The friend still has to say yes, on "Friends" or on your page. Until then it is listed as "Invitation sent".
+
+## 2026-12-25: the second shared dictionary is less visible
+
+**Asked by the owner:** one shared dictionary is enough for most pairs, so making another should not stand in the open.
+
+**Built (my choices):** the big button shows only while the two share none. After that it is in the "⋯" menu of the same card.
+**Rejected:** allowing only one (the owner wants several to stay possible).
+
+## 2026-12-25: a friend's guest gets in fast, the rest waits in "First steps"
+
+**Decided by the owner:** someone who comes by a friend's link takes the short way. What they skipped, and for every newcomer
+their own monster and installing the app, stands on top as a short optional list. The larger learning path (task 100) comes later.
+
+**Built (my choices):** the guest is asked for their native language only; the language of the word is the one they learn. Without
+a word, or with one in their own language, they are asked what they learn too. They count as onboarded, with
+`onboarding_step = 2` until the setup is finished. The week of Pro starts at once, as for everybody.
+The list is on the start page and on "Friends", for two weeks or until the setup is done, and can be closed for good (on that device).
+**Rejected:** guessing the language for a link without a word; the list above the word a link brings.
+**Breaks if:** guests come once and return after a week: their Pro is over by then.
