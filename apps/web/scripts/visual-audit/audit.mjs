@@ -1068,7 +1068,51 @@ function photoPage() {
     line("Izgara levrek, roka salatası ile", 0.1, 0.28, 42),
     line("Yanınızda çocuk varsa lütfen elini bırakmayınız.", 0.1, 0.38, 42, "width:800px"),
     line("Çıkış", 0.36, 0.56, 80, "width:280px;text-align:center;background:#0a6a3c;color:#fff"),
+    line("the committee published several specific recommendations that cover common situations and every claim must be supported by receipts ".repeat(3), 0.1, 0.74, 24, "width:800px"),
   ].join("")}`;
+}
+
+/** Small print under a finger: a double tap keeps to one word beside the handles, and two fingers zoom the photo alone. */
+async function smallPrint(page, dialog, taken) {
+  const stage = dialog.locator("img[alt]:not([alt='']):visible").first();
+  // Not Playwright's own `touchscreen`: it has one finger. WebKit has no way to send two.
+  const cdp = await page.context().newCDPSession(page).catch(() => null);
+  if (!cdp) return;
+  const touch = (type, ...touchPoints) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
+  const tap = async (x, y) => {
+    await touch("touchStart", { x, y });
+    await touch("touchEnd");
+    await page.waitForTimeout(80);
+  };
+  await stage.evaluate((img) => img.parentElement.parentElement.scrollTo(0, 1e6));
+  const seen = await stage.evaluate((img) => {
+    const { left, top, bottom, width } = img.parentElement.parentElement.getBoundingClientRect();
+    return { left, top, bottom, width };
+  });
+  for (const [x, y] of [[0.2, 0.755], [0.45, 0.775], [0.7, 0.795], [0.3, 0.815]]) {
+    const photo = await stage.boundingBox();
+    const at = [photo.x + photo.width * x, photo.y + photo.height * y];
+    await tap(...at);
+    const first = await taken.innerText();
+    await tap(...at);
+    const second = await taken.innerText();
+    if (first !== second) throw new Error(`a double tap took "${first}", then "${second}"`);
+    await page.waitForTimeout(450);
+  }
+  const before = await stage.boundingBox();
+  const [x, y] = [seen.left + seen.width / 2, seen.top + 80];
+  const fingers = (apart) => [{ x: x - apart, y, id: 0 }, { x: x + apart, y, id: 1 }];
+  await touch("touchStart", ...fingers(30));
+  for (let apart = 35; apart <= 90; apart += 5) await touch("touchMove", ...fingers(apart));
+  await touch("touchEnd");
+  await page.waitForTimeout(100);
+  const after = await stage.boundingBox();
+  const grown = after.width / before.width;
+  if (grown < 2.5 || grown > 3.5) throw new Error(`two fingers zoomed the photo ${grown.toFixed(2)} times, not 3`);
+  const place = (box) => (y - box.y) / box.height;
+  if (Math.abs(place(before) - place(after)) > 0.02) throw new Error("the place between the fingers moved away");
+  if (!(await dialog.isVisible())) throw new Error("two fingers closed the sheet");
+  await dialog.locator("button:has(.lucide-zoom-out)").click();
 }
 
 async function photoWalk(page, shot) {
@@ -1109,6 +1153,7 @@ async function photoWalk(page, shot) {
   // The price stands on the same line, far to the right: another column, no part of the phrase.
   if (await dialog.locator(".border-dashed").count()) throw new Error("a word of another column is offered to the phrase");
   await check("words_phrase");
+  if (await page.evaluate(() => matchMedia("(pointer: coarse)").matches)) await smallPrint(page, dialog, taken);
   // The server never answers here: the word must still show as saved, with nothing left to wait for.
   await page.route("**/api/photo/save", () => {});
   await dialog.locator("li .filter-chip").first().click();
