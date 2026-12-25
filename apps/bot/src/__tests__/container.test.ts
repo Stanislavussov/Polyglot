@@ -60,15 +60,12 @@ vi.mock("@polyglot/adapter-db", () => ({
     listEventsForReplay: vi.fn().mockResolvedValue([]),
   },
   progressRepository: {
-    closeAndClaim: vi.fn().mockResolvedValue({ closedMonths: [], countedMonths: 0, granted: [], deferredCycles: [] }),
-    getLedger: vi.fn().mockResolvedValue([]),
     listActivityEvents: vi.fn().mockResolvedValue([]),
     claimMilestones: vi.fn().mockResolvedValue([]),
-    listActiveUserIds: vi.fn().mockResolvedValue([]),
-    listUsersToClose: vi.fn().mockResolvedValue([]),
   },
   conversationRepository: {},
   learningMistakeRepository: {},
+  placementRepository: {},
   mentorMessageRepository: {
     record: vi.fn().mockResolvedValue(undefined),
     findThreadByMessage: vi.fn().mockResolvedValue(null),

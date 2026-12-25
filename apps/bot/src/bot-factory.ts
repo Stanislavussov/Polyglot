@@ -207,6 +207,7 @@ import {
   handlePickWordsCommand,
 } from "./scenes/helpers/word-picker.helper.js";
 import { handleLearnCommand, handleLearnModeCallback, LEARN_CALLBACK_PATTERN } from "./scenes/learn.scene.js";
+import { handleLevelTestCallback, LEVEL_TEST_CALLBACK_PATTERN } from "./scenes/level-test.scene.js";
 import { handleMentorCommand } from "./scenes/mentor.scene.js";
 import { handleMenuCallback, handleMenuCommand, MENU_CALLBACK_PATTERN } from "./scenes/menu.scene.js";
 import { handleMistakesCallback, MISTAKES_CALLBACK_PATTERN } from "./scenes/mistakes.scene.js";
@@ -506,6 +507,7 @@ export function createPolyglotBot(options: CreatePolyglotBotOptions): Bot<BotCon
   onCallback(NUDGE_CALLBACK_PATTERN, handleNudgeCardCallback);
 
   onCallback(LEARN_CALLBACK_PATTERN, handleLearnModeCallback);
+  onCallback(LEVEL_TEST_CALLBACK_PATTERN, handleLevelTestCallback);
   onCallback(MISTAKES_CALLBACK_PATTERN, handleMistakesCallback);
   onCallback(/^expr:more$/, handleExpressionMoreCallback);
   onCallback(MENU_CALLBACK_PATTERN, handleMenuCallback);

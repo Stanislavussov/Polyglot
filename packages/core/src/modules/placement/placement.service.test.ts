@@ -1,0 +1,141 @@
+/**
+ * Spec — taking the level test, on any channel:
+ * 1. The answers alone say what to ask next; a wrong character, too many answers or an unknown language is refused.
+ * 2. "I don't know" counts as wrong. The options of a question always stand in the same order.
+ * 3. The last answer stores the result once: sent again it gives the same result and stores nothing.
+ * 4. The test opens again after 30 days; at once for a tester or an admin, and for who only said "I am starting".
+ * 5. The result is told in words, with no figure but the levels.
+ */
+import { describe, expect, it } from "vitest";
+import type { PlacementRepository, PlacementResult } from "../../ports/placement.repository.js";
+import { placementOptions, playPlacement } from "./placement.js";
+import { PLACEMENT_BEGINNER, placementSummary, takePlacement } from "./placement.service.js";
+import { PLACEMENT_LANGUAGES, PLACEMENT_LEVELS, placementQuestions } from "./questions.js";
+
+const NOW = new Date("2026-12-25T10:00:00Z");
+const daysLater = (days: number) => new Date(NOW.getTime() + days * 86_400_000);
+
+function memory() {
+  const rows: PlacementResult[] = [];
+  let at = NOW;
+  const repo: PlacementRepository = {
+    add: async (result) => void rows.unshift({ ...result, takenAt: at }),
+    latest: async (userId) =>
+      rows.filter((row, i) => row.userId === userId && rows.findIndex((r) => r.lang === row.lang) === i),
+  };
+  const take = (
+    answers: string,
+    options: { group?: "product" | "tester" | "admin"; now?: Date; lang?: string } = {},
+  ) => {
+    at = options.now ?? NOW;
+    return takePlacement(repo, {
+      learner: { id: 1, audienceGroup: options.group ?? "product" },
+      lang: options.lang ?? "en",
+      answers,
+      now: at,
+    });
+  };
+  return { rows, take };
+}
+
+/** Answers the whole test right up to a level and says "I don't know" above it. */
+function answersUpTo(top: string | null, lang = "en"): string {
+  let answers = "";
+  for (let play = playPlacement(lang, ""); play?.status === "ask"; play = playPlacement(lang, answers)) {
+    const [question] = play.questions;
+    if (!question) break;
+    const knows = top !== null && question.level <= top;
+    answers += knows ? placementOptions(question).indexOf(question.answer) : "x";
+  }
+  return answers;
+}
+
+describe("the answers are the state", () => {
+  it("asks what is left of a level, then the next level", () => {
+    const start = playPlacement("en", "");
+    expect(start).toMatchObject({ status: "ask", questions: [{ id: "en-A2-1" }, {}, {}, { id: "en-A2-4" }] });
+    expect(playPlacement("en", "xx")).toMatchObject({ questions: [{ id: "en-A2-3" }, { id: "en-A2-4" }] });
+    expect(playPlacement("en", "xxxx")).toMatchObject({ questions: [{ id: "en-A1-1" }, {}, {}, {}] });
+    expect(playPlacement("en", answersUpTo("C1").slice(0, 4))).toMatchObject({
+      questions: [{ id: "en-B1-1" }, {}, {}, {}],
+    });
+  });
+
+  it("refuses what fits no test", () => {
+    expect(playPlacement("en", "3")).toBeNull();
+    expect(playPlacement("en", "xxxxxxxxx")).toBeNull();
+    expect(playPlacement("xx", "")).toBeNull();
+  });
+
+  it.each(PLACEMENT_LANGUAGES)("%s: every level can be reached", (lang) => {
+    expect(PLACEMENT_LEVELS.map((level) => playPlacement(lang, answersUpTo(level, lang)))).toMatchObject(
+      PLACEMENT_LEVELS.map((from) => ({ status: "done", range: { from } })),
+    );
+    expect(playPlacement(lang, answersUpTo(null, lang))).toMatchObject({ range: { from: null, to: "A1" } });
+  });
+
+  it("does not always put the right answer in one place", () => {
+    const places = PLACEMENT_LEVELS.flatMap((level) =>
+      placementQuestions("en", level).map((question) => placementOptions(question).indexOf(question.answer)),
+    );
+    expect(new Set(places)).toEqual(new Set([0, 1, 2]));
+  });
+});
+
+describe("taking the test", () => {
+  it("stores the result once, with what was missed", async () => {
+    const { rows, take } = memory();
+    expect(await take("")).toMatchObject({ status: "ask" });
+    expect(rows).toEqual([]);
+    const done = { status: "done", range: { from: "A2", to: "B1" } };
+    expect(await take(answersUpTo("A2"))).toEqual(done);
+    expect(await take(answersUpTo("A2"))).toEqual(done);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.missed).toEqual(["en-B1-1", "en-B1-2", "en-B1-3", "en-B1-4"]);
+  });
+
+  it("opens again after a month, for each language by itself", async () => {
+    const { rows, take } = memory();
+    await take(answersUpTo("A2"));
+    expect(await take("", { now: daysLater(29) })).toEqual({ status: "wait", until: daysLater(30) });
+    expect(await take("", { now: daysLater(29), lang: "de" })).toMatchObject({ status: "ask" });
+    expect(await take(answersUpTo("A2"), { now: daysLater(30) })).toMatchObject({ status: "done" });
+    expect(rows).toHaveLength(2);
+  });
+
+  it("does not make a tester or an admin wait", async () => {
+    for (const group of ["tester", "admin"] as const) {
+      const { take } = memory();
+      await take(answersUpTo("A2"), { group });
+      expect(await take("", { group })).toMatchObject({ status: "ask" });
+    }
+  });
+
+  it("lets a beginner skip it, and take it any day", async () => {
+    const { rows, take } = memory();
+    expect(await take(PLACEMENT_BEGINNER)).toEqual({ status: "done", range: { from: null, to: "A1" } });
+    expect(rows).toHaveLength(1);
+    expect(await take("", { now: daysLater(1) })).toMatchObject({ status: "ask" });
+  });
+
+  it("refuses a language without a test", async () => {
+    expect(await memory().take(PLACEMENT_BEGINNER, { lang: "xx" })).toBeNull();
+  });
+});
+
+describe("the result in words", () => {
+  it("names the levels and no other figure", () => {
+    const ranges = [
+      { from: null, to: "A1" },
+      { from: "A2", to: "B1" },
+      { from: "C1", to: null },
+    ] as const;
+    const said = ranges.map((range) => placementSummary(range, "en"));
+    expect(said.map(({ title }) => title)).toEqual([
+      "You are at the start of the way to A1",
+      "You are between A2 and B1",
+      "You are at C1 or above",
+    ]);
+    for (const { title, text } of said) expect(`${title} ${text}`.replace(/[ABC][12]/g, "")).not.toMatch(/\d/);
+  });
+});

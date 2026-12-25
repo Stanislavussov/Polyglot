@@ -4,6 +4,7 @@ import {
   Gem,
   GraduationCap,
   Languages,
+  Route,
   Settings,
   Smile,
   Sparkles,
@@ -51,6 +52,7 @@ const GROUPS: readonly MenuGroup[] = [
     items: [
       { page: "monster", href: "/monster/", label: "web.monster.title", icon: Smile, hue: "violet" },
       { page: "friends", href: "/friends/", label: "web.friends.title", icon: Users, hue: "green" },
+      { page: "path", href: "/path/", label: "web.learn.hub.path.title", icon: Route, hue: "yellow" },
       { page: "progress", href: "/progress/", label: "web.nav.progress", icon: TrendingUp, hue: "red" },
     ],
   },
@@ -68,11 +70,11 @@ const GROUPS: readonly MenuGroup[] = [
 export const MENU_GROUP_DIVIDER =
   "mt-4 border-t border-line pt-4 [@media(max-height:850px)]:mt-3 [@media(max-height:850px)]:pt-3";
 
-/** Progress leaves the menu while the feature is off: it only opened a page saying "not available". */
-export function menuGroups(progress: boolean): readonly MenuGroup[] {
+/** What is off leaves the menu: it only opened a page saying "not available". */
+export function menuGroups(shown: { progress: boolean; path: boolean }): readonly MenuGroup[] {
   return GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => progress || item.page !== "progress"),
+    items: group.items.filter(({ page }) => (page !== "progress" && page !== "path") || shown[page]),
   }));
 }
 

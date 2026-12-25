@@ -46,6 +46,7 @@ import {
   notificationRepository,
   notificationTemplateRepository,
   onboardingDemoCardRepository,
+  placementRepository,
   planFeatureAccessRepository,
   productEventRepository,
   progressRepository,
@@ -238,7 +239,6 @@ export function createContainer(): ServiceContainer {
     getMotivationConfig: () => settings.getMotivationConfig(),
     getTimezone,
     countMatureWords: (userId) => vocabularyRepository.countMatureTranslations(userId, MATURE_INTERVAL_DAYS),
-    findActiveSubscription: (userId) => subscriptionRepository.findActiveByUser(userId),
   });
 
   const container: ServiceContainer = {
@@ -259,6 +259,7 @@ export function createContainer(): ServiceContainer {
     wordReviewRepository: withReviewRecording(wordReviewRepository, () => container.momentumService),
     conversationRepository,
     learningMistakeRepository,
+    placementRepository,
     mentorMessageRepository,
     momentumService,
     progressService,

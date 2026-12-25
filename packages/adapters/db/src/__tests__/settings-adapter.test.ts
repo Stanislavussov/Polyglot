@@ -224,7 +224,7 @@ describe("settingsAdapter.getMotivationConfig — kill switch read boundary", ()
       enabled: true,
       praiseEnabled: true,
       progressGoalsEnabled: true,
-      progressMinActiveDays: 8,
+      progressDayTaskReviews: 8,
     };
     mockGet.mockResolvedValueOnce(stored);
 

@@ -20,6 +20,7 @@ import {
   Mic,
   MonitorPlay,
   Puzzle,
+  Route,
   Volume2,
 } from "lucide-vue-next";
 import { type Component, computed, ref } from "vue";
@@ -125,7 +126,7 @@ const OPENED_FEATURES = Object.fromEntries(
   OPENED_FEATURE_IDS.map((id) => {
     const label = groupedFeatureLabel(id);
     const about = id === "photo" ? "web.paid.about.photo" : `web.learn.hub.${id}.desc`;
-    return [id, { icon: PAGE_ICONS.get(id) ?? Camera, label, short: label, about }];
+    return [id, { icon: PAGE_ICONS.get(id) ?? (id === "path" ? Route : Camera), label, short: label, about }];
   }),
 ) as Record<OpenedFeatureId, FeatureLook>;
 

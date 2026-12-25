@@ -41,6 +41,7 @@ import {
   onboardingDemoTranslationRepository,
   passkeyRepository,
   paymentRepository,
+  placementRepository,
   planFeatureAccessRepository,
   productEventRepository,
   progressRepository,
@@ -104,13 +105,11 @@ export function createWebServices(): WebServices {
     getMotivationConfig: () => settings.getMotivationConfig(),
     getTimezone,
   });
-  // The bot's progress service over the same ledger, so a reward is claimed once whichever channel opens first.
   const progressService = createProgressService({
     progressRepository,
     getMotivationConfig: () => settings.getMotivationConfig(),
     getTimezone,
     countMatureWords: (userId) => vocabularyRepository.countMatureTranslations(userId, MATURE_INTERVAL_DAYS),
-    findActiveSubscription: (userId) => subscriptionRepository.findActiveByUser(userId),
   });
 
   const provider = comgateFromEnv(process.env);
@@ -180,6 +179,7 @@ export function createWebServices(): WebServices {
     reportedIssueRepository: withReportMail(reportedIssueRepository, directMailFromEnv(process.env)),
     conversationRepository,
     learningMistakeRepository,
+    placementRepository,
     videoFeedbackRepository,
     videoVocabularyRepository,
     wordPickerPresetRepository,

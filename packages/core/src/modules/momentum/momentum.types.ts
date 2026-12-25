@@ -107,14 +107,10 @@ export interface MotivationConfig {
   enabled: boolean;
   praiseEnabled: boolean;
   recoveryEnabled: boolean;
-  /** Gates the goal ladder's render and its reward grant only — months are closed either way. */
+  /** Gates the goal ladder's render only. */
   progressGoalsEnabled: boolean;
-  progressMinActiveDays: number;
-  progressMinNewWords: number;
   progressDayTaskReviews: number;
   progressRhythmDays: number;
-  progressMonthsForReward: number;
-  progressRewardDays: number;
 }
 
 /** Fail-open on recording (invisible and irrecoverable if lost), fail-closed on every visible surface (§4.6). */
@@ -124,12 +120,8 @@ export const DEFAULT_MOTIVATION_CONFIG: MotivationConfig = {
   praiseEnabled: false,
   recoveryEnabled: false,
   progressGoalsEnabled: false,
-  progressMinActiveDays: 12,
-  progressMinNewWords: 10,
   progressDayTaskReviews: 5,
   progressRhythmDays: 4,
-  progressMonthsForReward: 5,
-  progressRewardDays: 30,
 };
 
 const positiveInt = (fallback: number) => z.number().int().min(1).catch(fallback);
@@ -147,12 +139,8 @@ const motivationConfigSchema = z.object({
   praiseEnabled: z.boolean().catch(DEFAULT_MOTIVATION_CONFIG.praiseEnabled),
   recoveryEnabled: z.boolean().catch(DEFAULT_MOTIVATION_CONFIG.recoveryEnabled),
   progressGoalsEnabled: z.boolean().catch(DEFAULT_MOTIVATION_CONFIG.progressGoalsEnabled),
-  progressMinActiveDays: positiveInt(DEFAULT_MOTIVATION_CONFIG.progressMinActiveDays),
-  progressMinNewWords: positiveInt(DEFAULT_MOTIVATION_CONFIG.progressMinNewWords),
   progressDayTaskReviews: positiveInt(DEFAULT_MOTIVATION_CONFIG.progressDayTaskReviews),
   progressRhythmDays: positiveInt(DEFAULT_MOTIVATION_CONFIG.progressRhythmDays),
-  progressMonthsForReward: positiveInt(DEFAULT_MOTIVATION_CONFIG.progressMonthsForReward),
-  progressRewardDays: positiveInt(DEFAULT_MOTIVATION_CONFIG.progressRewardDays),
 });
 
 /**

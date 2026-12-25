@@ -50,6 +50,7 @@ export const PAGES = {
   ask: "/dictionary/ask/?id=1",
   review: "/review/",
   progress: "/progress/",
+  path: "/path/",
   settings: "/settings/",
   plan: "/plan/",
   // Where the browser extension sends someone: the plans open by themselves at the line it names.
@@ -612,6 +613,32 @@ async function lockWalk(page, shot) {
     if (left === 5) await check("open");
     await next.click();
   }
+  await check("done");
+  return states;
+}
+
+/** The level test: a question, a double tap that must answer only one, back, and the test to its end. */
+async function pathWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(400);
+    states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(state);
+  };
+  const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
+  await page.locator("article.card .btn-primary").first().click();
+  await page.locator("article.card .choice").first().waitFor();
+  await check("question");
+  await page.locator("article.card .choice").first().dblclick();
+  await page.waitForTimeout(400);
+  if ((await done()) !== "6") throw new Error("a double tap answered two questions");
+  await page.locator("article.card .btn-icon").first().click();
+  if ((await done()) !== "0") throw new Error("back did not take the answer back");
+  for (let n = 0; n < 4; n++) {
+    await page.waitForTimeout(400);
+    await page.locator("article.card .choice").first().click();
+  }
+  await page.locator("[role=progressbar]").waitFor({ state: "detached" });
   await check("done");
   return states;
 }
@@ -1185,6 +1212,7 @@ async function audit() {
           videos: videoWalk,
           articles: articleWalk,
           pick: pickWalk,
+          path: pathWalk,
           settings: levelsWalk,
           welcome: welcomeWalk,
         };

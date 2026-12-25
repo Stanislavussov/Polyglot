@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { isInMenuItem, menuGroups } from "./nav-menu";
 
-const pages = (progress: boolean) => menuGroups(progress).map((group) => group.items.map((item) => item.page));
+const pages = (progress: boolean, path = false) =>
+  menuGroups({ progress, path }).map((group) => group.items.map((item) => item.page));
 
 describe("the side menu", () => {
   it("holds study, then what is the learner's own, then the account", () => {
@@ -16,8 +17,12 @@ describe("the side menu", () => {
     expect(pages(false)[1]).toEqual(["monster", "friends"]);
   });
 
+  it("shows the Path only to whom it is open", () => {
+    expect(pages(true, true)[1]).toEqual(["monster", "friends", "path", "progress"]);
+  });
+
   it("gives every item its own icon", () => {
-    const icons = menuGroups(true).flatMap((group) => group.items.map((item) => item.icon));
+    const icons = menuGroups({ progress: true, path: true }).flatMap((group) => group.items.map((item) => item.icon));
     expect(new Set(icons).size).toBe(icons.length);
   });
 

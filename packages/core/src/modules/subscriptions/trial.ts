@@ -28,7 +28,7 @@ import type { SubscriptionUserUpdater } from "./index.js";
 /** `subscriptions.provider` marking a granted, never-billed period. */
 export const TRIAL_PROVIDER = "trial";
 
-/** `subscriptions.provider` of a period granted by the `/progress` goal ladder — never billed either. */
+/** `subscriptions.provider` of a period the goal ladder once granted; none are given any more, old rows still run out. */
 export const REWARD_PROVIDER = "reward";
 
 /** `subscriptions.provider` of a plan given for some days by a promo code or an admin — never billed. */

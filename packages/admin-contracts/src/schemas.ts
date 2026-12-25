@@ -397,12 +397,8 @@ export const motivationSettingsSchema = z.object({
   praiseEnabled: z.boolean(),
   recoveryEnabled: z.boolean(),
   progressGoalsEnabled: z.boolean(),
-  progressMinActiveDays: progressThreshold.max(31),
-  progressMinNewWords: progressThreshold,
   progressDayTaskReviews: progressThreshold,
   progressRhythmDays: progressThreshold.max(7),
-  progressMonthsForReward: progressThreshold,
-  progressRewardDays: progressThreshold.max(366),
 });
 
 export const videoVocabularySettingsSchema = z

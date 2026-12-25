@@ -48,8 +48,6 @@ export const PRODUCT_EVENTS = [
   "command.used",
   /** The chat switched text-routing mode. `context`: the mode switched INTO. */
   "mode.switched",
-  /** A goal-ladder reward landed. `context`: plan name. */
-  "progress.reward_granted",
   /**
    * The funnel of every game and learning mode. `context`: a `PracticeMode`, as `bot.<mode>` in the bot.
    * Kids mode is counted with no user: nothing about a child is stored with an account.
