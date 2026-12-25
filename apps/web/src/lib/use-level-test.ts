@@ -1,6 +1,17 @@
 import { computed, ref } from "vue";
 import type { LevelQuestion, LevelStep } from "./types";
 
+const begun = new Map<string, ReturnType<typeof useLevelTest>>();
+
+/** A test left half-way, by a swipe that closed its sheet too, goes on from the same question until the page is loaded anew. */
+export function levelTestOf(lang: string, send: Parameters<typeof useLevelTest>[0]): ReturnType<typeof useLevelTest> {
+  const test = begun.get(lang);
+  if (test && !test.outcome.value) return test;
+  const fresh = useLevelTest(send);
+  begun.set(lang, fresh);
+  return fresh;
+}
+
 /** Questions of one level; the server says which level comes next once all of them are answered. */
 const BLOCK = 6;
 /** The most a learner can be asked: four levels. */

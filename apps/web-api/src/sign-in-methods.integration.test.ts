@@ -65,12 +65,19 @@ describe("sign-in methods (integration)", () => {
     expect(await userRepository.getTelegramIdById(userId)).toBeNull();
     expect((await web.call(first.cookie, "GET", "/api/auth/methods")).body).toEqual({ methods: ["google"] });
 
+    // Assert — reminders come through the bot, so they are not offered yet
+    const offered = async () =>
+      ((await web.call(first.cookie, "GET", "/api/settings")).body as { notifications: { offered: boolean } })
+        .notifications.offered;
+    expect(await offered()).toBe(false);
+
     // Act — link Telegram from settings
     const linked = await web.call(first.cookie, "POST", "/api/auth/link/telegram", widget(telegramId));
 
     // Assert — both methods, and the chat id the bot delivers to
     expect(linked).toEqual({ status: 200, body: { methods: ["google", "telegram"] } });
     expect(await userRepository.getTelegramIdById(userId)).toBe(telegramId);
+    expect(await offered()).toBe(true);
 
     // Act — that Telegram user writes to the bot
     await web.bot.dispatch(messageUpdate({ chatId: telegramId, fromId: telegramId, text: "/start" }));

@@ -12,7 +12,7 @@
     >
       <div class="h-full rounded-full bg-primary transition-[width]" :style="{ width: `${value * 100}%` }" />
     </div>
-    <button type="button" class="btn-icon" :title="t('web.push.noticeClose')" :aria-label="t('web.push.noticeClose')" @click="emit('close')">
+    <button v-if="!inSheet" type="button" class="btn-icon" :title="t('web.push.noticeClose')" :aria-label="t('web.push.noticeClose')" @click="emit('close')">
       <X class="size-4" aria-hidden="true" />
     </button>
   </div>
@@ -22,7 +22,7 @@
 import { X } from "lucide-vue-next";
 import { t } from "../lib/i18n";
 
-/** `value`: from 0 to 1. */
-defineProps<{ value: number; label: string }>();
+/** `value`: from 0 to 1. `inSheet`: the sheet has the way out, and a second cross beside its own would read as the same. */
+defineProps<{ value: number; label: string; inSheet?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 </script>

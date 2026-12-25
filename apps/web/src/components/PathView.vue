@@ -1,8 +1,8 @@
 <template>
   <section class="space-y-4">
-    <h1 class="page-title">{{ t(open ? "web.learn.hub.path.title" : "web.nav.progress") }}</h1>
+    <h1 v-if="!inSheet" class="page-title">{{ t(open ? "web.learn.hub.path.title" : "web.nav.progress") }}</h1>
 
-    <LevelTest v-if="testing" :key="testing" :lang="testing" @done="show(testing)" @close="testing = null" />
+    <LevelTest v-if="testing" :key="testing" :lang="testing" :in-sheet="inSheet" @done="show(testing)" @close="testing = null" />
     <template v-else>
       <template v-if="open">
         <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
@@ -39,7 +39,7 @@
         </template>
       </template>
       <!-- Under the plan, so it comes after it: otherwise the plan would push it down. -->
-      <DoneSoFar v-if="settled" />
+      <DoneSoFar v-if="settled && !inSheet" />
     </template>
   </section>
 </template>
@@ -56,6 +56,9 @@ import LangFlag from "./LangFlag.vue";
 import LevelTest from "./LevelTest.vue";
 import PathPlan from "./PathPlan.vue";
 import ToggleChip from "./ToggleChip.vue";
+
+/** `inSheet`: the level test or the plan as one of the first steps, over the page the learner is on; the sheet has the title. */
+defineProps<{ inSheet?: boolean }>();
 
 const LANG_KEY = "web.path.lang";
 

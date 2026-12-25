@@ -15,6 +15,7 @@ import {
   NOTIFICATION_TYPES,
   type NotificationChannel,
   parseNotificationMinutes,
+  remindersOffered,
   validateLanguageSettings,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
@@ -65,9 +66,10 @@ function isValidTimezone(timezone: string): boolean {
 }
 
 export async function readSettings(services: WebServices, userId: number, vapidPublicKey: string | null) {
-  const [settings, levels] = await Promise.all([
+  const [settings, levels, telegramId] = await Promise.all([
     services.userRepository.getSettings(userId),
     services.userRepository.getLanguageLevels(userId),
+    services.userRepository.getTelegramIdById(userId),
   ]);
   const cache = services.languageCache;
   const display = settings?.interfaceLang ?? "en";
@@ -83,6 +85,7 @@ export async function readSettings(services: WebServices, userId: number, vapidP
       flag: lang.flag ?? "",
     })),
     notifications: {
+      offered: remindersOffered(telegramId, settings?.notificationChannel ?? "bot"),
       // Defaults mirror the bot's notification screen, which reads the same row.
       enabled: settings?.notificationEnabled ?? true,
       times: settings?.notificationTimes ?? [],
