@@ -2,9 +2,10 @@ import type { Monster } from "@polyglot/core/learner-profile";
 import { phraseGaps, type RunPhrase } from "@polyglot/core/run-phrases";
 import * as THREE from "three";
 import { ease, type Hero, type HeroMode, loadHero } from "./hero";
-import { type PassedGate, ROOF, Run, type RunEvent, type Thing } from "./run";
-import { bend, LANE } from "./scenery/kit";
+import { type Hunt, type ItemKind, isObstacle, type PassedGate, ROOF, Run, type RunEvent, type Thing } from "./run";
+import { bend, LANE, SHIELD } from "./scenery/kit";
 import { World } from "./scenery/world";
+import type { BagItem } from "./shop";
 import { HOST_LINES, type RunSound } from "./sound";
 
 /**
@@ -15,14 +16,20 @@ import { HOST_LINES, type RunSound } from "./sound";
 export type RunNote =
   | "jump"
   | "slide"
-  | "train"
-  | "trainAgain"
+  | "stack"
+  | "stackAgain"
   | "right"
   | "back"
   | "remember"
   | "life"
   | "pairs"
-  | "hard";
+  | "hard"
+  | ItemKind
+  | "guard"
+  | "spare"
+  | "dash"
+  | "letter"
+  | "word";
 export type RunMove = "left" | "right" | "jump" | "duck";
 
 export interface RunHud {
@@ -37,6 +44,14 @@ export interface RunHud {
   missedPart: number | null;
   words: readonly string[] | null;
   lane: number;
+  /** What a coin is worth now. */
+  worth: number;
+  spare: boolean;
+  shield: boolean;
+  magnet: boolean;
+  /** A hint has already taken a word off this gate. */
+  hinted: boolean;
+  hunt: Hunt | null;
   note: RunNote | null;
 }
 
@@ -58,8 +73,15 @@ export interface RunEngineOptions {
   calm: boolean;
   /** The first run: one lesson per movement, and time waits for each. */
   teach: boolean;
-  /** How many more times to say that a train can be jumped on. */
-  trainTips: number;
+  /** How many more times to say that a stack can be jumped on. */
+  stackTips: number;
+  /** How many more times to say that a known word can be dashed to. */
+  dashTips: number;
+  /** From the learner's bag; told in `onSpend` when used. */
+  spare: boolean;
+  shield: boolean;
+  /** How many of the trails are bought. */
+  trail: number;
   /** Phrases finished in earlier runs, the longest ago first. */
   met: readonly string[];
   /** Where on the endless way this run begins. */
@@ -70,6 +92,9 @@ export interface RunEngineOptions {
   onHud(hud: RunHud): void;
   /** A phrase is behind the learner for this run. */
   onMet(phraseId: string): void;
+  /** Coins gathered since the last call: a run left halfway keeps them. */
+  onCoins(count: number): void;
+  onSpend(item: BagItem): void;
   onEnd(result: RunResult): void;
 }
 
@@ -79,6 +104,13 @@ const LONGEST_FRAME = 0.05;
 const PHRASE_HOLD = 1.9;
 const FAREWELL = { won: 1.8, over: 1 };
 const CONFETTI = ["#1f9d57", "#ffcf33", "#ffffff", "#3fb2e6"];
+const FLAME = ["#ff8a1f", "#ffcf33", "#fff0a6"];
+/** One for each trail of the shop (shop.ts), in the same order. */
+const TRAIL_COLORS = [
+  ["#ffffff", "#dfe6ea"],
+  ["#3fb2e6", "#bfe6f2"],
+  ["#ffcf33", "#ff8a1f", "#fff0a6"],
+];
 const LESSONS = 3;
 
 export async function startRunEngine(options: RunEngineOptions): Promise<RunEngine> {
@@ -111,7 +143,10 @@ export class RunEngine {
   private note: { name: RunNote; left: number } | null = null;
   private lessonsLeft: number;
   private lesson: Thing | null = null;
-  private trainTips: number;
+  private stackTips: number;
+  private dashTips: number;
+  private banked = 0;
+  private wide = 0;
   private farewell: number | null = null;
 
   constructor(
@@ -119,10 +154,11 @@ export class RunEngine {
     private readonly hero: Hero,
     private readonly world: World,
   ) {
-    const { phrases, calm, teach, trainTips, start, met, canvas } = options;
-    this.run = new Run(phrases, { calm, teach, met, on: (event) => this.on(event) });
+    const { phrases, calm, teach, stackTips, dashTips, spare, shield, start, met, canvas } = options;
+    this.run = new Run(phrases, { calm, teach, met, spare, shield, on: (event) => this.on(event) });
     this.lessonsLeft = teach ? LESSONS : 0;
-    this.trainTips = trainTips;
+    this.stackTips = stackTips;
+    this.dashTips = dashTips;
     world.start = start;
     world.scene.add(hero.root, hero.shadow);
     options.sound.prepare([...HOST_LINES, ...this.run.phrases.map(({ id }) => id)]);
@@ -151,6 +187,13 @@ export class RunEngine {
   steer(lane: number): void {
     if (!this.playing) return;
     this.run.steer(lane);
+    this.tell();
+  }
+
+  hint(): void {
+    if (!this.playing || !this.run.hint()) return;
+    this.options.sound.tone({ from: 520, to: 780, seconds: 0.18, type: "triangle" });
+    this.options.onSpend("hint");
     this.tell();
   }
 
@@ -207,11 +250,12 @@ export class RunEngine {
     }
     world.travel(run.dist, ease(dt, 0.9));
     if (!this.options.still) bend.value.x = Math.sin(run.dist / 170) * 0.0011;
-    world.showThings(run.things, run.dist, this.clock);
+    world.showThings(run, this.clock);
     world.showGates(run, this.passed);
     world.drift(dt, this.mode === "run" ? run.speed : 0);
     if (this.mode === "run" && run.slide > 0 && Math.random() < dt * 40)
       world.burst(run.x * LANE, 0.15, 0.3, ["#efe2c4", "#ffffff"], 1, 2);
+    if (this.mode === "run") this.leaveTrail(dt);
     hero.pose(run, dt, this.clock, this.mode, this.mode === "run" && this.hit && run.safe > 0);
     this.look(dt);
     if (this.farewell === null) return;
@@ -220,6 +264,20 @@ export class RunEngine {
     this.farewell = null;
     const { right, gates, best, coins, missed } = run;
     this.options.onEnd({ won: this.mode === "won", right, gates, best, coins, missed: [...missed.values()] });
+  }
+
+  private leaveTrail(dt: number): void {
+    const { run, world } = this;
+    const x = run.x * LANE;
+    if ((run.rocket || run.gate?.dashed) && Math.random() < dt * 45) world.burst(x, run.y + 0.7, 0.5, FLAME, 1, 1.5);
+    const trail = TRAIL_COLORS[this.options.trail - 1];
+    if (trail && Math.random() < dt * 24) world.burst(x, run.y + 0.4, 0.5, trail, 1, 1.5);
+  }
+
+  private bank(): void {
+    const { coins } = this.run;
+    if (coins > this.banked) this.options.onCoins(coins - this.banked);
+    this.banked = coins;
   }
 
   private look(dt: number): void {
@@ -247,6 +305,9 @@ export class RunEngine {
       camera.position.y += Math.sin(this.clock * 47) * this.shake * 0.5;
     }
     camera.lookAt(target);
+    const hasty = running && (run.rocket || run.gate?.dashed === true);
+    this.wide += ((hasty && !this.options.still ? 12 : 0) - this.wide) * ease(dt, 4);
+    world.widen(this.wide);
     if (!this.options.still) camera.rotation.z += run.vx * -0.0022;
   }
 
@@ -259,9 +320,9 @@ export class RunEngine {
       this.lesson = null;
       return false;
     }
-    const train = lesson.length > 0;
-    const done = train ? run.jumps === 2 && run.air : lesson.kind === "j" ? run.air : run.slide > 0;
-    return away < run.speed * (train ? 0.62 : 0.4) && !done;
+    const stack = lesson.length > 0;
+    const done = stack ? run.jumps === 2 && run.air : lesson.kind === "j" ? run.air : run.slide > 0;
+    return away < run.speed * (stack ? 0.62 : 0.4) && !done;
   }
 
   /** The hint comes when it is time to press, not before. */
@@ -269,13 +330,16 @@ export class RunEngine {
     if (this.lessonsLeft === 0 || this.lesson) return;
     const { run } = this;
     const next = run.things.find(
-      ({ kind, lesson, at, length }) =>
-        kind !== "coin" && lesson && at > run.dist && at - run.dist < run.speed * (length > 0 ? 1 : 0.75),
+      (thing) =>
+        isObstacle(thing) &&
+        thing.lesson &&
+        thing.at > run.dist &&
+        thing.at - run.dist < run.speed * (thing.length > 0 ? 1 : 0.75),
     );
     if (!next) return;
     this.lessonsLeft -= 1;
     this.lesson = next;
-    this.say(next.length > 0 ? "train" : next.kind === "j" ? "jump" : "slide", 1.3);
+    this.say(next.length > 0 ? "stack" : next.kind === "j" ? "jump" : "slide", 1.3);
   }
 
   private say(name: RunNote, seconds: number): void {
@@ -309,6 +373,12 @@ export class RunEngine {
       missedPart: missed ? passed.part : null,
       words: !held && run.gate?.open ? run.gate.words : null,
       lane: run.lane,
+      worth: run.worth,
+      spare: run.spare,
+      shield: run.shield,
+      magnet: run.magnet > 0,
+      hinted: run.gate?.words.includes("") ?? false,
+      hunt: run.hunt && { ...run.hunt },
       note: this.note?.name ?? null,
     });
   }
@@ -350,6 +420,42 @@ export class RunEngine {
       case "lane":
         sound.tone({ from: 330, to: 390, seconds: 0.06, volume: 0.018, type: "triangle" });
         return;
+      case "words":
+        // Not in the lessons of the first run: one thing at a time.
+        if (this.dashTips === 0 || this.lessonsLeft > 0) return;
+        this.dashTips -= 1;
+        this.say("dash", 3);
+        return;
+      case "dash":
+        this.dashTips = 0;
+        sound.tone({ from: 300, to: 900, seconds: 0.3, volume: 0.045, type: "triangle" });
+        return;
+      case "smash":
+        this.shake = 0.2;
+        sound.tone({ from: 190, to: 70, seconds: 0.16, volume: 0.07, type: "square" });
+        world.burst(x, 1, -0.6, ["#e8432e", "#ffcf33", "#ffffff"], 10, 6);
+        return;
+      case "item":
+        sound.tone({ from: 520, to: 1040, seconds: 0.22, volume: 0.05 });
+        world.burst(x, 1.2, -0.3, CONFETTI, 12, 5);
+        this.say(event.item, 2.4);
+        return;
+      case "letter":
+        sound.tone({ from: 740, to: 990, seconds: 0.14, volume: 0.05 });
+        this.say("letter", 1.8);
+        return;
+      case "word":
+        sound.tone({ from: 990, to: 1320, seconds: 0.3, after: 0.12 });
+        world.burst(x, 1.6, -0.4, CONFETTI, 22, 6);
+        this.say("word", 2.8);
+        return;
+      case "saved":
+        this.shake = 0.25;
+        sound.tone({ from: 300, to: 700, seconds: 0.3, volume: 0.06, type: "triangle" });
+        world.burst(x, 1.2, -0.4, [SHIELD, "#ffffff"], 18, 6);
+        if (event.own) this.options.onSpend(event.by);
+        this.say(event.by === "life" ? "spare" : "guard", 2.6);
+        return;
       case "bump":
         this.shake = 0.15;
         sound.tone({ from: 150, to: 90, seconds: 0.12, volume: 0.06, type: "square" });
@@ -360,9 +466,9 @@ export class RunEngine {
         hero.hurt();
         sound.tone({ from: 170, to: 55, seconds: 0.3, volume: 0.09, type: "square" });
         world.burst(x, 1, -0.6, ["#e8432e", "#ffcf33", "#ffffff"], 14, 6);
-        if (event.thing.length > 0 && this.trainTips > 0) {
-          this.trainTips -= 1;
-          this.say("trainAgain", 2.6);
+        if (event.thing.length > 0 && this.stackTips > 0) {
+          this.stackTips -= 1;
+          this.say("stackAgain", 2.6);
         }
         return;
       case "gate":
@@ -373,6 +479,7 @@ export class RunEngine {
       case "phrase":
         this.finished(event.phrase, event.clean, event.back);
         this.options.onMet(event.phrase.id);
+        this.bank();
         return;
       case "life":
         sound.say("streak");
@@ -384,6 +491,7 @@ export class RunEngine {
       case "end":
         this.mode = event.won ? "won" : "over";
         this.farewell = FAREWELL[this.mode];
+        this.bank();
         this.passed = null;
         run.things = [];
         run.gate = null;
@@ -413,6 +521,7 @@ export class RunEngine {
     else if (clean && this.run.solved % 3 === 1)
       sound.say(this.run.step === 2 ? "good3" : this.run.solved % 2 ? "good2" : "good1");
     this.held = { phrase, until: this.clock + PHRASE_HOLD };
-    this.say(clean ? "right" : back ? "back" : "remember", 1.6);
+    // That the last life was spent matters more than that the phrase comes back.
+    if (this.note?.name !== "spare") this.say(clean ? "right" : back ? "back" : "remember", 1.6);
   }
 }

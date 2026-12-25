@@ -1,16 +1,26 @@
 import type { Country, Scene } from "./countries";
 import { type Kit, LANE, LEN, pickOf, type Random, SHAPE } from "./kit";
 
-export function rails(k: Kit, c: Scene): void {
-  k.add(SHAPE.box, "#b98f6c", 0, -0.06, -LEN / 2, 7.6, 0.12, LEN);
+const STONES = ["#c9b9a3", "#bfae97", "#d3c5b0", "#c4b39d"];
+
+/** Three paved lanes, a light kerb between them. */
+export function paving(k: Kit, c: Scene): void {
+  k.add(SHAPE.box, "#9c8b78", 0, -0.06, -LEN / 2, 7.6, 0.12, LEN);
   for (const s of [-1, 1])
     k.add(SHAPE.box, "#efe2c4", s * 4.05, 0.04, -LEN / 2, 0.5, 0.32, LEN)
       .add(SHAPE.box, c.walk, s * 7.3, -0.02, -LEN / 2, 6.2, 0.14, LEN)
       .add(SHAPE.box, c.ground, s * 38, -0.07, -LEN / 2, 56, 0.12, LEN);
-  for (let z = 0.75; z < LEN; z += 1.5)
-    for (const l of [-1, 0, 1]) k.add(SHAPE.box, "#7d5540", l * LANE, 0.03, -z, 1.6, 0.1, 0.42);
-  for (const l of [-1, 0, 1])
-    for (const s of [-0.5, 0.5]) k.add(SHAPE.box, "#e8eef2", l * LANE + s, 0.14, -LEN / 2, 0.09, 0.13, LEN);
+  // A joint of the stones moves from side to side, as in laid paving.
+  const row = 1.2;
+  for (let i = 0; i < LEN / row; i++)
+    for (const l of [-1, 0, 1]) {
+      const left = (i + l + 1) % 2 ? 0.66 : 1.06;
+      const paint = (n: number) => STONES[(i * 3 + l + 1 + n) % STONES.length] as string;
+      const z = -(i + 0.5) * row;
+      k.add(SHAPE.box, paint(0), l * LANE - 0.88 + left / 2, 0.03, z, left, 0.1, row - 0.07);
+      k.add(SHAPE.box, paint(2), l * LANE + 0.91 - (1.72 - left) / 2, 0.03, z, 1.72 - left, 0.1, row - 0.07);
+    }
+  for (const s of [-0.5, 0.5]) k.add(SHAPE.box, "#f3ead6", s * LANE, 0.08, -LEN / 2, 0.14, 0.1, LEN);
 }
 
 export function lamp(k: Kit, side: number, z: number): void {
