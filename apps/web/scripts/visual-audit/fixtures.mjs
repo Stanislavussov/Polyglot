@@ -419,6 +419,7 @@ export function fixtures(long, ui = "en") {
             { text: "wohnen", meaning: "to live somewhere" },
           ],
       definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
+      example: long ? W.sentence : "Das Haus hat einen kleinen Garten.",
     }),
     // The first two words have their whole card ready, "Katze" goes to the live translator.
     "GET /onboarding": {

@@ -40,6 +40,7 @@ async function setUp({ perDay = 10 } = {}) {
       betterWords: [SWAP],
       helpfulWords: [HELPER],
       dictionaryDefinition: "eine große Pflanze",
+      wordInUse: "Der Baum steht im Garten.",
     });
     return review.success ? review.data : cards.generateObject!(prompt, schema, model, options);
   };
@@ -113,7 +114,12 @@ describe("explain it to the monster (integration)", () => {
 
     monster.guesses = ["Baum"];
     const guessed = await browser.post(PATH, about(tree, "Es wächst im Wald."));
-    expect(guessed.body).toMatchObject({ status: "guessed", guesses: ["Baum"], definition: "eine große Pflanze" });
+    expect(guessed.body).toMatchObject({
+      status: "guessed",
+      guesses: ["Baum"],
+      definition: "eine große Pflanze",
+      example: "Der Baum steht im Garten.",
+    });
     expect(await dueInDays(userId, tree)).toBeGreaterThan(6);
   });
 

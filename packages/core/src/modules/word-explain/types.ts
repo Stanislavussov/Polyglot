@@ -38,6 +38,8 @@ export type ExplainAnswer =
       swaps: ExplainSwap[];
       helpers: ExplainHelper[];
       definition: string;
+      /** One sentence with the word played. */
+      example: string;
     }
   /** The description says the word itself; no attempt is spent. */
   | { status: "named"; said: string }

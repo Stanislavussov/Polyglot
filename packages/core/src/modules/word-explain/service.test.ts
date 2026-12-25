@@ -6,7 +6,7 @@
  * 2. The one who guesses is never told the word; the one who reviews is.
  * 3. A word is passed when one of the guesses is the word, or another name for exactly the same thing, or when the
  *    judge, who knows the word, finds that the description fits it and is enough.
- * 4. After a miss the learner sees the wrong guesses; after a hit only the right one. The definition comes with both.
+ * 4. After a miss the learner sees the wrong guesses; after a hit only the right one. The definition and a sentence with the word come with both.
  *    So does the check of the language: at most two mistakes with their reasons. A changed capital letter or comma is no mistake.
  * 5. Saying the word itself costs nothing: no AI call, no attempt.
  * 6. The daily allowance comes from settings per plan and is checked before the AI is called; no plan and no role passes
@@ -45,6 +45,7 @@ const REVIEW = {
   betterWords: [] as (typeof SWAP)[],
   helpfulWords: [HELPER],
   dictionaryDefinition: "a formal meeting where somebody asks you questions",
+  wordInUse: "She has an interview at the bank tomorrow.",
 };
 
 function setup({
@@ -189,6 +190,7 @@ describe("explainWord", () => {
       swaps: [],
       helpers: [HELPER],
       definition: REVIEW.dictionaryDefinition,
+      example: REVIEW.wordInUse,
     });
     const [guess, review] = prompts as [string, string];
     expect(guess).not.toMatch(/interview|собеседование/i);
@@ -208,6 +210,7 @@ describe("explainWord", () => {
       swaps: [SWAP],
       helpers: [HELPER],
       definition: REVIEW.dictionaryDefinition,
+      example: REVIEW.wordInUse,
     });
   });
 

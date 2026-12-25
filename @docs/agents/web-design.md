@@ -472,7 +472,7 @@ translation, save), `GameHistory` (a fold under the game with every word played 
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
 line) and `ComposerCard`, whose placeholder is a way to begin. The bubble's first words name the language to answer in, with its flag. Every judged answer,
 guessed or not, ends the word: the learner's text (`TalkTranscript`), then words from the monster: the verdict with one guess; one better word
-("Instead of X:", never a word they already used); how a dictionary puts it; two words that make this one easier to describe. Each word is one line: the word, a small
+("Instead of X:", never a word they already used); how a dictionary puts it; one short sentence with the word; two words that make this one easier to describe. Each word is one line: the word, a small
 round blue Save (`SuggestedWord`), its translation. No explanations of the difference: that was "too many words" (owner, 2026-12-25). Never grammar
 or punctuation: dictation makes slips of its own (owner, 2026-12-25). Then only "Next word". One description and one answer a word, no chat under it: the owner asked that it never grows (2026-12-24).
 The box empties on sending; the save button stands by the word. Voice and typing work as everywhere else.

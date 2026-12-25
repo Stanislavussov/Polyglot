@@ -67,6 +67,10 @@
                   <dt class="text-sm text-ink-muted">{{ t("web.explain.dictionary") }}</dt>
                   <dd :lang="game.languageCode" class="break-words text-base">{{ checked.definition }}</dd>
                 </div>
+                <div v-if="checked.example">
+                  <dt class="text-sm text-ink-muted">{{ t("web.review.front.example") }}</dt>
+                  <dd :lang="game.languageCode" class="break-words text-base">{{ checked.example }}</dd>
+                </div>
                 <div v-if="checked.helpers.length > 0">
                   <dt class="text-sm text-ink-muted">{{ t("web.explain.helpers") }}</dt>
                   <dd>
