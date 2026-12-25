@@ -18,6 +18,7 @@ export interface Me {
     /** Null: not open to this learner, so not listed. The same for the level test. */
     picked: boolean | null;
     levelTested: boolean | null;
+    planBegun?: boolean | null;
   } | null;
   /** The account is old enough to be offered the app. */
   installOfferDue?: boolean;

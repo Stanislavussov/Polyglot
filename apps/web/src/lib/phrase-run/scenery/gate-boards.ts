@@ -19,7 +19,7 @@ interface Board {
   shown: string;
 }
 
-/** An arch over the rails with one word above each lane. */
+/** An arch over the way with one word above each lane. */
 export class GateBoards {
   readonly group = new THREE.Group();
   private readonly boards: Board[];
@@ -77,6 +77,9 @@ export class GateBoards {
     const { context, map } = board;
     const [paper, ink] = LOOK[look];
     context.clearRect(0, 0, WIDTH, HEIGHT);
+    map.needsUpdate = true;
+    // Taken away by a hint: the lane stands empty.
+    if (!word) return;
     const plate = (inset: number, radius: number, color: string): void => {
       context.fillStyle = color;
       context.beginPath();
@@ -92,6 +95,5 @@ export class GateBoards {
     const width = context.measureText(word).width;
     if (width > WIDTH - 64) context.font = `700 ${(138 * (WIDTH - 64)) / width}px ${this.font}`;
     context.fillText(word, WIDTH / 2, HEIGHT / 2 + 6);
-    map.needsUpdate = true;
   }
 }
