@@ -1,5 +1,10 @@
 import { promoRepository, userRepository } from "@polyglot/adapter-db";
-import { featureGrantSchema, promoCodeActiveSchema, promoCodeCreateSchema } from "@polyglot/admin-contracts";
+import {
+  featureGrantSchema,
+  prolongGrantSchema,
+  promoCodeActiveSchema,
+  promoCodeCreateSchema,
+} from "@polyglot/admin-contracts";
 import { PRODUCTION_BOT_USERNAME } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
@@ -54,7 +59,19 @@ export async function promoCodeRoutes(app: FastifyInstance) {
     const { id } = userParams.parse(request.params);
     const grant = featureGrantSchema.parse(request.body);
     if (!(await userRepository.findById(id))) return reply.status(404).send({ error: "User not found" });
-    return reply.status(201).send(await promoRepository.grantByHand(id, grant, new Date()));
+    const opened = await promoRepository.grantByHand(id, grant, new Date());
+    if (!opened) {
+      return reply.status(409).send({ error: "They already have this plan or a better one, so nothing was changed" });
+    }
+    return reply.status(201).send(opened);
+  });
+
+  app.put("/users/:id/grants/:grantId", superadminOnly, async (request, reply) => {
+    const { id, grantId } = grantParams.parse(request.params);
+    const { days } = prolongGrantSchema.parse(request.body);
+    const grant = await promoRepository.prolongGrant(id, grantId, days, new Date());
+    if (!grant) return reply.status(404).send({ error: "Access not found" });
+    return grant;
   });
 
   app.delete("/users/:id/grants/:grantId", superadminOnly, async (request, reply) => {

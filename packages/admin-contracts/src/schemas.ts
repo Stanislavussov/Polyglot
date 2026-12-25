@@ -51,6 +51,12 @@ export const grantableFeatureSchema = z.enum([
   "mentor",
 ]);
 
+/** `group`: a plan's name or a role; `limits`: its number on a plan, null = no limit. */
+export const featureChangeSchema = z.object({
+  group: z.string().min(1).max(50).optional(),
+  limits: z.record(z.string().min(1).max(50), z.number().int().min(0).max(100_000).nullable()).optional(),
+});
+
 export type AudienceGroup = z.infer<typeof audienceGroupSchema>;
 
 export const PROMO_DEFAULT_DAYS = 60;
@@ -78,7 +84,20 @@ const extensionHasLimit = ({ features, limits }: { features: string[]; limits: z
   !features.includes("extension") || limits.extension !== undefined;
 const NO_EXTENSION_LIMIT = { path: ["limits"], message: "Set a daily limit for the extension" };
 
-const grantedFeatures = z.array(grantableFeatureSchema).min(1, "Choose at least one feature");
+/** The plans that can be given for some days; mirrors `GIFT_PLANS` in core (same drift test). */
+export const giftPlanSchema = z.enum(["plus", "pro"]);
+export type GiftPlan = z.infer<typeof giftPlanSchema>;
+
+const grantedFeatures = z.array(grantableFeatureSchema);
+type GrantTerms = { plan: GiftPlan | null; features: string[]; days: number | null };
+/** Either a whole plan for some days, or at least one feature. */
+const givesSomething = ({ plan, features }: GrantTerms) =>
+  plan === null ? features.length > 0 : features.length === 0;
+const NOTHING_GIVEN = { path: ["features"], message: "Choose a plan or at least one feature" };
+/** A given plan always ends: one without an end is set with the Plan button. */
+const planHasDays = ({ plan, days }: GrantTerms) => plan === null || days !== null;
+const NO_PLAN_DAYS = { path: ["days"], message: "Set the days for the plan" };
+
 /** Null = forever. */
 const accessDays = z.number().int("Days must be a whole number").min(1, "At least one day").max(3650).nullable();
 
@@ -89,6 +108,7 @@ export const promoCodeCreateSchema = z
       .trim()
       .toUpperCase()
       .regex(/^[A-Z0-9-]{4,30}$/, "4 to 30 letters A–Z, digits or dashes"),
+    plan: giftPlanSchema.nullable().default(null),
     features: grantedFeatures,
     limits: grantLimits,
     days: accessDays,
@@ -96,13 +116,24 @@ export const promoCodeCreateSchema = z
     /** The last day it can be activated, whole (UTC). */
     validUntil: z.iso.date("Enter a date").nullable(),
   })
+  .refine(givesSomething, NOTHING_GIVEN)
+  .refine(planHasDays, NO_PLAN_DAYS)
   .refine(extensionHasLimit, NO_EXTENSION_LIMIT);
 
 export const promoCodeActiveSchema = z.object({ isActive: z.boolean() });
 
 export const featureGrantSchema = z
-  .object({ features: grantedFeatures, limits: grantLimits, days: accessDays })
+  .object({
+    plan: giftPlanSchema.nullable().default(null),
+    features: grantedFeatures,
+    limits: grantLimits,
+    days: accessDays,
+  })
+  .refine(givesSomething, NOTHING_GIVEN)
+  .refine(planHasDays, NO_PLAN_DAYS)
   .refine(extensionHasLimit, NO_EXTENSION_LIMIT);
+
+export const prolongGrantSchema = z.object({ days: z.number().int("Days must be a whole number").min(1).max(3650) });
 
 export type PromoCodeInput = z.infer<typeof promoCodeCreateSchema>;
 export type FeatureGrantInput = z.infer<typeof featureGrantSchema>;

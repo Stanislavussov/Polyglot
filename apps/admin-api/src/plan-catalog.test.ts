@@ -7,10 +7,11 @@
 import {
   EXTENSION_DEFAULT_DAILY,
   featureKeySchema,
+  giftPlanSchema,
   grantableFeatureSchema,
   rateLimitPlanSchema,
 } from "@polyglot/admin-contracts";
-import { EXTENSION_GRANT_DAILY, FREE_FALLBACK, GRANTABLE_FEATURES, PLAN_FEATURES } from "@polyglot/core";
+import { EXTENSION_GRANT_DAILY, FREE_FALLBACK, GIFT_PLANS, GRANTABLE_FEATURES, PLAN_FEATURES } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PLAN_CATALOG } from "./plan-catalog.js";
 
@@ -23,6 +24,10 @@ describe("plan catalog drift guards", () => {
 
   it("a promo code can open exactly the features core lists for it", () => {
     expect([...grantableFeatureSchema.options].sort()).toEqual([...GRANTABLE_FEATURES].sort());
+  });
+
+  it("the plans that can be given are the ones core knows how to give", () => {
+    expect(giftPlanSchema.options).toEqual([...GIFT_PLANS]);
   });
 
   it("the panel offers the number core falls back to for the extension", () => {

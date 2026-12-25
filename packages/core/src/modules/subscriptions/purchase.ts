@@ -1,7 +1,7 @@
 import type { PlanLimitConfig } from "../../ports/settings.port.js";
 import type { Subscription } from "../../ports/subscription.repository.js";
 import type { SubscriptionPlan } from "../../ports/user.repository.js";
-import { isTrial } from "./trial.js";
+import { GIFT_PROVIDER, isTrial } from "./trial.js";
 
 export type PricedPlan = PlanLimitConfig & { priceUsdCents: number };
 
@@ -12,14 +12,19 @@ export function purchasableLadder(catalog: PlanLimitConfig[]): PricedPlan[] {
     .sort((a, b) => a.priceUsdCents - b.priceUsdCents);
 }
 
-/** What the user pays for now; a trial or an unpriced plan counts as 0. */
+/**
+ * What the user pays for now, so that every dearer plan is on offer; a trial or an unpriced plan counts as 0.
+ * A given plan counts a cent under its price: it may be bought (the paid month begins where the gift ends),
+ * while a cheaper one would only take the gift away.
+ */
 export function paidPlanPrice(
   catalog: PlanLimitConfig[],
   currentPlan: SubscriptionPlan,
   active: Pick<Subscription, "provider"> | null,
 ): number {
   if (active && isTrial(active)) return 0;
-  return catalog.find((plan) => plan.name === currentPlan)?.priceUsdCents ?? 0;
+  const price = catalog.find((plan) => plan.name === currentPlan)?.priceUsdCents ?? 0;
+  return active?.provider === GIFT_PROVIDER ? Math.max(price - 1, 0) : price;
 }
 
 export type PurchaseDecision =

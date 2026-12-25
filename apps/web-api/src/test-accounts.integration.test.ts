@@ -32,6 +32,7 @@ describe("test accounts", () => {
     expect((await web.call(cookie, "GET", "/api/me")).body).toMatchObject({
       testAccount: false,
       features: { testAccounts: true },
+      adminPanelUrl: "https://admin.example",
     });
 
     const test = await post(cookie, "/api/test-accounts");
@@ -41,6 +42,7 @@ describe("test accounts", () => {
       plan: "free",
       testAccount: true,
       features: { testAccounts: false },
+      adminPanelUrl: null,
     });
 
     const back = await post(test.cookie, "/api/test-accounts/leave");

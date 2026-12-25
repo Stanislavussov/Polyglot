@@ -1,13 +1,14 @@
 <template>
   <button
+    v-if="tabs.length > 0"
     type="button"
     class="grid size-11 shrink-0 place-items-center rounded-full text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-60"
-    :aria-label="t('web.photo.open')"
-    :title="t('web.photo.open')"
+    :aria-label="name"
+    :title="name"
     :disabled="disabled"
-    @click="picker?.click()"
+    @click="locked ? showPlansFor(locked) : picker?.click()"
   >
-    <Camera class="size-5" aria-hidden="true" />
+    <Camera :class="['size-5', locked && 'opacity-60']" aria-hidden="true" />
   </button>
   <!-- No `capture`: a phone then offers both the camera and the photos already taken. -->
   <input ref="picker" type="file" accept="image/*" class="hidden" tabindex="-1" aria-hidden="true" @change="onPicked" />
@@ -83,7 +84,7 @@ import { Camera, ChevronDown, Languages, ScanSearch, WholeWord } from "lucide-vu
 import { DialogTitle } from "reka-ui";
 import { computed, nextTick, ref, shallowRef, useTemplateRef } from "vue";
 import { t } from "../lib/i18n";
-import { featureAccess, showPlansFor, usePaidFeature } from "../lib/paid-features";
+import { featureAccess, needsPlan, showPlansFor, usePaidFeature } from "../lib/paid-features";
 import { type PreparedPhoto, preparePhoto } from "../lib/photo-prepare";
 import { languageName } from "../lib/settings-store";
 import { usePhotoTranslation } from "../lib/use-photo-translation";
@@ -119,15 +120,24 @@ let round = 0;
 
 const { gate, nameOf, press } = usePaidFeature("photoTranslate", () => featureAccess("photoTranslate"), showPlansFor);
 const { result, busy, errorKey, limit, language, question, translate, confirm, reset } = usePhotoTranslation((id) => {
-  // The plan ended while the page stood open: the words are still theirs.
-  enter("words");
+  // The plan ended while the page stood open: the words are still theirs, unless they went with it.
+  if (wordsAccess.value === "ok") enter("words");
+  else close();
   showPlansFor(id);
 });
 
-const tabs = computed(() => [
-  { mode: "translate" as const, icon: Languages, name: nameOf(t("web.photo.modeTranslate")), gem: gate.value.gem },
-  { mode: "words" as const, icon: WholeWord, name: t("web.photo.modeWords"), gem: false },
-]);
+const wordsAccess = computed(() => featureAccess("photo"));
+const wordsLocked = computed(() => needsPlan("photo"));
+const tabs = computed(() => {
+  const words = t("web.photo.modeWords");
+  return [
+    { mode: "translate" as const, icon: Languages, name: nameOf(t("web.photo.modeTranslate")), gem: gate.value.gem, shown: gate.value.shown },
+    { mode: "words" as const, icon: WholeWord, name: wordsLocked.value ? `${words}. ${t("web.explore.locked")}` : words, gem: wordsLocked.value !== null, shown: wordsAccess.value !== "off" },
+  ].filter(({ shown }) => shown);
+});
+/** Nothing in the sheet is theirs yet: the button then opens the plans, not an empty photo. */
+const locked = computed(() => (tabs.value.every(({ gem }) => gem) ? (wordsLocked.value ?? "photoTranslate") : null));
+const name = computed(() => (locked.value ? `${t("web.photo.open")}. ${t("web.explore.locked")}` : t("web.photo.open")));
 // A language the browser has no name for would be a button with a bare code on it; the full search is next to it.
 const otherGuesses = computed(() => question.value.slice(1).filter((code) => languageName(code) !== code));
 const languageLabel = computed(() => (language.value ? languageName(language.value) : t("web.photo.language")));
@@ -142,6 +152,7 @@ function enter(next: Mode): void {
 
 function show(next: Mode): void {
   if (next === "translate") press(() => enter(next));
+  else if (wordsLocked.value) showPlansFor(wordsLocked.value);
   else enter(next);
 }
 
@@ -189,8 +200,10 @@ async function onPicked(event: Event): Promise<void> {
     const prepared = await preparePhoto(file);
     if (mine !== round) return;
     photo.value = prepared;
-    // Without the translation in their plan the learner starts where the photo already gives them something.
-    enter(gate.value.opensPlans ? "words" : (again ?? "translate"));
+    // The learner starts where the photo already gives them something.
+    const open = tabs.value.filter(({ gem }) => !gem).map((tab) => tab.mode);
+    const first = again && open.includes(again) ? again : open[0];
+    if (first) enter(first);
   } catch {
     if (mine === round) badFile.value = true;
   } finally {

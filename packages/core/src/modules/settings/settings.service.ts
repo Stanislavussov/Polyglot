@@ -464,6 +464,14 @@ export class SettingsService implements SettingsPort {
     return config;
   }
 
+  async getFeatureGroups(): Promise<Readonly<Record<string, string>>> {
+    const cached = this.getCached<Readonly<Record<string, string>>>("featureGroups");
+    if (cached) return cached;
+    const groups = await this.port.getFeatureGroups();
+    this.setCache("featureGroups", groups);
+    return groups;
+  }
+
   async getPhotoWordsConfig(): Promise<PhotoWordsConfig> {
     const cached = this.getCached<PhotoWordsConfig>("photoWords");
     if (cached) return cached;

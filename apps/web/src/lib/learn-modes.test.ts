@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { ACTIVITY_GROUPS, activityGroups, GAMES, games, isGamesPage, isLearnPage } from "./learn-modes";
+import {
+  ACTIVITY_GROUPS,
+  activityGroups,
+  GAMES,
+  games,
+  isGamesPage,
+  isLearnPage,
+  type LearnFeatures,
+} from "./learn-modes";
 
-const NONE = { talk: false, liveTalk: false, english: false };
-const TESTER = { ...NONE, talk: true };
-const ADMIN = { ...TESTER, liveTalk: true };
+const without = (...off: string[]): LearnFeatures => ({
+  english: false,
+  access: (page) => (off.includes(page) ? "off" : "ok"),
+});
+const NONE = without("talk", "lesson", "mistakes");
+const TESTER = without("talk");
+const ADMIN = without();
 
 const pages = (modes: readonly { page: string }[]) => modes.map((mode) => mode.page);
 
@@ -39,6 +51,13 @@ describe("the phrase run and the slope", () => {
   it("are among the games for whoever learns English, and are not offered to anybody else", () => {
     expect(pages(games(NONE))).toEqual(["snake", "feed", "explain", "lock"]);
     expect(pages(games({ ...NONE, english: true }))).toEqual(["run", "snake", "feed", "explain", "slope", "lock"]);
+  });
+});
+
+describe("a feature moved in the admin panel", () => {
+  it("stays in its list while a plan sells it, and leaves it once it is for testers only", () => {
+    expect(pages(games({ ...NONE, access: (page) => (page === "snake" ? "locked" : "ok") }))).toContain("snake");
+    expect(pages(games(without("snake")))).not.toContain("snake");
   });
 });
 

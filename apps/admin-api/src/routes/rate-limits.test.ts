@@ -12,12 +12,16 @@ const featureRepo = vi.hoisted(() => ({
   setFeaturesForPlan: vi.fn(),
 }));
 
+const settings = vi.hoisted(() => ({ groups: {} as Record<string, string>, set: vi.fn() }));
+
 const modelRepo = vi.hoisted(() => ({ findById: vi.fn() }));
 
 vi.mock("@polyglot/adapter-db", () => ({
   rateLimitPlanRepository: planRepo,
   planFeatureAccessRepository: featureRepo,
   aiModelRepository: modelRepo,
+  settingsAdapter: { getFeatureGroups: async () => settings.groups },
+  systemSettingsRepository: { set: settings.set },
 }));
 
 const { rateLimitRoutes } = await import("./rate-limits.js");
@@ -90,6 +94,15 @@ describe("PUT /rate-limits", () => {
     expect(featureRepo.setFeaturesForPlan).toHaveBeenCalledWith("plus", ["clarification", "mentor"]);
     // The response reflects what the junction now holds, not what the caller sent.
     expect(res.json().features).toEqual(["mentor", "clarification"]);
+  });
+
+  it("reopens a feature kept to testers once it is ticked for a plan, and only that one", async () => {
+    settings.groups = { mentor: "role:tester", snake: "plus" };
+    const app = await buildApp();
+    await app.inject({ method: "PUT", url: "/rate-limits", payload: { ...plan(), features: ["etymology"] } });
+    expect(settings.set).not.toHaveBeenCalled();
+    await app.inject({ method: "PUT", url: "/rate-limits", payload: { ...plan(), features: ["mentor"] } });
+    expect(settings.set).toHaveBeenCalledWith("feature_groups", { snake: "plus" });
   });
 
   it("leaves the junction untouched when the body has no features field", async () => {

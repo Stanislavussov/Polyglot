@@ -88,6 +88,7 @@ function harness(
       create: vi.fn(),
       findActiveByUser: vi.fn(async () => state.activeSubscription),
       findTrialByUser: vi.fn(async () => row),
+      findUnbilledEnd: vi.fn(async () => null),
       findTrialsEndingBetween: vi.fn(async () => [row]),
       findExpired: vi.fn(async () => []),
       extend: vi.fn(async (_id: number, newPeriodEnd: Date) => {

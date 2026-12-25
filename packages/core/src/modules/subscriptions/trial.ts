@@ -31,6 +31,12 @@ export const TRIAL_PROVIDER = "trial";
 /** `subscriptions.provider` of a period granted by the `/progress` goal ladder — never billed either. */
 export const REWARD_PROVIDER = "reward";
 
+/** `subscriptions.provider` of a plan given for some days by a promo code or an admin — never billed. */
+export const GIFT_PROVIDER = "gift";
+
+/** Periods nobody paid for: they run out by date, and no payment provider is ever asked about them. */
+export const UNBILLED_PROVIDERS: readonly string[] = [TRIAL_PROVIDER, REWARD_PROVIDER, GIFT_PROVIDER];
+
 /** The tier the first week runs on — the dearest one, so nothing is badged. */
 export const TRIAL_PLAN = "pro";
 

@@ -54,7 +54,7 @@ export function planRoutes(
           label: plan.label,
           priceUsdCents: plan.name === FREE_PLAN ? 0 : plan.priceUsdCents,
           translationLimit: plan.translationLimit,
-          video: plan.videoWindow !== "none" && plan.videoLimit !== 0,
+          video: plan.videoWindow !== "none" && plan.videoLimit !== 0 && features.has("videos"),
           features: ALL_FEATURES.filter((key) => features.has(key)),
           /** Quick translations a day in the browser extension; null = no plan limit. */
           extensionDaily: quickLookup.dailyByPlan[plan.name] === undefined ? 0 : quickLookup.dailyByPlan[plan.name],
@@ -75,12 +75,14 @@ export function planRoutes(
         /** null = nothing will be charged, so there is nothing to switch. */
         renews: services.hostedCheckout?.renewalOf(active) ?? null,
       },
-      /** Opened for this person on top of the plan; the plan's own features are listed with the plans. */
-      personal: grants.map(({ features, limits, expiresAt }) => ({
-        features,
-        limits,
-        expiresAt: expiresAt?.toISOString() ?? null,
-      })),
+      /** Opened for this person on top of the plan. A given plan is `current` itself, with its end. */
+      personal: grants
+        .filter(({ plan }) => plan === null)
+        .map(({ features, limits, expiresAt }) => ({
+          features,
+          limits,
+          expiresAt: expiresAt?.toISOString() ?? null,
+        })),
       plans,
       checkout: Boolean(services.hostedCheckout),
       upgradeUrl: `https://t.me/${config.botUsername}?start=plan`,

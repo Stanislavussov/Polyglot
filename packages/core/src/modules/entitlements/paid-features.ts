@@ -16,7 +16,54 @@ export const PAID_FEATURE_IDS = [
 
 export type PaidFeatureId = (typeof PAID_FEATURE_IDS)[number];
 
-/** "off" = switched off for everyone (e.g. TTS disabled); "locked" = the plan does not include it. */
+/**
+ * What is opened by a group alone, set in the admin panel (`feature_groups`), and by nothing else. The names are those of
+ * `PRODUCT_FEATURES`, so a route, a page of the website and this list speak of the same thing.
+ */
+export const GROUPED_FEATURE_IDS = [
+  "photo",
+  "run",
+  "snake",
+  "feed",
+  "explain",
+  "slope",
+  "lock",
+  "pick",
+  "expressions",
+  "videos",
+  "articles",
+  "grammar",
+  "lesson",
+  "mistakes",
+  "talk",
+  "kids",
+] as const;
+
+export type GroupedFeatureId = (typeof GROUPED_FEATURE_IDS)[number];
+
+export function isGroupedFeatureId(id: unknown): id is GroupedFeatureId {
+  return (GROUPED_FEATURE_IDS as readonly unknown[]).includes(id);
+}
+
+/** Groups that are no plan. The prefix keeps them apart from a plan somebody names "admin". */
+export const TESTER_GROUP = "role:tester";
+export const ADMIN_GROUP = "role:admin";
+
+/** Where a feature starts until the admin panel moves it: everybody, but for what is still being tried out. */
+export function defaultGroup(id: GroupedFeatureId): string {
+  if (id === "talk") return ADMIN_GROUP;
+  return id === "lesson" || id === "mistakes" ? TESTER_GROUP : "free";
+}
+
+/** Everything the website asks about before it draws a button, a tile or a page. */
+export type AccessId = PaidFeatureId | GroupedFeatureId;
+
+/** The message with its name: the one its tile on the website has. */
+export function groupedFeatureLabel(id: GroupedFeatureId) {
+  return id === "photo" ? "web.photo.open" : (`web.learn.hub.${id}.title` as const);
+}
+
+/** "off" = switched off for everyone (e.g. TTS disabled) or kept to testers and admins; "locked" = the plan does not include it. */
 export type FeatureState = "ok" | "locked" | "off";
 
 export interface FeatureGate {

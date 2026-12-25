@@ -115,12 +115,14 @@ export type {
 } from "./ports/progress.repository.js";
 export type {
   FeatureGrant,
+  GiftPlan,
   GrantLimits,
   PromoActivation,
   PromoCode,
   PromoRefusal,
   PromoRepository,
 } from "./ports/promo.repository.js";
+export { GIFT_PLANS } from "./ports/promo.repository.js";
 export type {
   NotificationChannel,
   PushSubscriptionKeys,

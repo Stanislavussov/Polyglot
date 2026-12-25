@@ -1,4 +1,5 @@
-import type { AudienceGroup, FeatureGrantInput, PromoCodeInput } from "@polyglot/admin-contracts";
+import type { AudienceGroup, FeatureGrantInput, GiftPlan, PromoCodeInput } from "@polyglot/admin-contracts";
+import { errorText } from "./error-text";
 
 const BASE_URL = import.meta.env.PUBLIC_API_URL || "http://localhost:3001";
 
@@ -51,7 +52,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (!response.ok) {
     const body = await response.text();
-    throw new ApiError(response.status, body || response.statusText);
+    throw new ApiError(response.status, errorText(body, response.statusText));
   }
 
   if (response.status === 204) {
@@ -488,6 +489,41 @@ export const rateLimits = {
     del<{ fallbackPlan: string; reassignedUsers: number }>(`/api/settings/rate-limits/${encodeURIComponent(name)}`),
 };
 
+// The full list of features, with who has each
+export type FeatureAnswer = { count: number | null; per: "day" | "month" | "lifetime" | null; shared?: true } | null;
+
+export interface FeatureListItem {
+  /** null: nothing here can be changed. */
+  id: string | null;
+  name: string;
+  about: string | null;
+  modes: string[];
+  /** The cheapest plan that has it, or the role when no plan does. */
+  group: { id: string; label: string };
+  movable: boolean;
+  /** Its own number on each plan (null = no limit), when it has one. */
+  limits: Record<string, number | null> | null;
+  plans: Record<string, FeatureAnswer>;
+  parts: FeatureListItem[];
+}
+
+export interface FeatureListResponse {
+  plans: { name: string; label: string }[];
+  roles: { id: string; label: string }[];
+  sections: { category: string; name: string; items: FeatureListItem[] }[];
+}
+
+export interface FeatureChange {
+  group?: string;
+  limits?: Record<string, number | null>;
+}
+
+export const featureList = {
+  get: () => get<FeatureListResponse>("/api/settings/feature-catalog"),
+  change: (id: string, change: FeatureChange) =>
+    put<FeatureListResponse>(`/api/settings/feature-catalog/${encodeURIComponent(id)}`, change),
+};
+
 // AI Models
 export interface AIModel {
   id: string;
@@ -749,6 +785,8 @@ export interface PromoCode {
   code: string;
   features: string[];
   limits: GrantLimits | null;
+  /** A whole plan instead of features. */
+  plan: GiftPlan | null;
   days: number | null;
   maxActivations: number | null;
   activations: number;
@@ -772,6 +810,7 @@ export interface FeatureGrant {
   id: number;
   features: string[];
   limits: GrantLimits | null;
+  plan: GiftPlan | null;
   promoCode: string | null;
   expiresAt: string | null;
 }
@@ -779,6 +818,8 @@ export interface FeatureGrant {
 export const featureGrants = {
   list: (userId: number) => get<FeatureGrant[]>(`/api/users/${userId}/grants`),
   create: (userId: number, input: FeatureGrantInput) => post<FeatureGrant>(`/api/users/${userId}/grants`, input),
+  prolong: (userId: number, grantId: number, days: number) =>
+    put<FeatureGrant>(`/api/users/${userId}/grants/${grantId}`, { days }),
   end: (userId: number, grantId: number) => del<void>(`/api/users/${userId}/grants/${grantId}`),
 };
 

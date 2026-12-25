@@ -4,7 +4,7 @@
       <div>
         <h1 class="text-2xl font-bold text-gray-900">Promo codes</h1>
         <p class="mt-1 text-sm text-gray-500">
-          Links that open paid features for a while. The days count for each person from their own activation.
+          Links that open paid features, or a whole plan, for a while. The days count for each person from their own activation.
         </p>
       </div>
       <AppButton @click="openForm">New code</AppButton>
@@ -73,9 +73,9 @@
       <h2 class="text-lg font-semibold text-gray-900">New promo code</h2>
       <form class="mt-4 space-y-4" @submit.prevent="save">
         <FormField id="promo-code" v-model="form.code" label="Code" required hint="Letters A–Z, digits, dashes. It becomes the end of the link." />
-        <FeatureChoice v-model="form.features" v-model:extension-daily="form.extensionDaily" />
+        <FeatureChoice v-model="form.features" v-model:gift="form.gift" v-model:extension-daily="form.extensionDaily" />
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField id="promo-days" v-model="form.days" label="Days of access" hint="Empty = forever" />
+          <FormField id="promo-days" v-model="form.days" label="Days of access" :hint="form.gift === 'features' ? 'Empty = forever' : 'A plan always has an end'" />
           <FormField id="promo-max" v-model="form.maxActivations" label="Max people" hint="Empty = any number" />
         </div>
         <FormField id="promo-until" v-model="form.validUntil" label="Can be activated until" type="date" hint="Empty = no end" />
@@ -92,7 +92,7 @@
 <script setup lang="ts">
 import { EXTENSION_DEFAULT_DAILY, PROMO_DEFAULT_DAYS, promoCodeCreateSchema, zodErrorMessage } from "@polyglot/admin-contracts";
 import { onMounted, reactive, ref } from "vue";
-import { givenList, limitsFor, numberOrNull } from "../lib/access";
+import { type Gift, givenList, numberOrNull, termsOf } from "../lib/access";
 import { type PromoCode, promoCodes } from "../lib/api";
 import FeatureChoice from "./FeatureChoice.vue";
 import AlertMessage from "./ui/AlertMessage.vue";
@@ -111,6 +111,7 @@ function randomCode(): string {
 
 const emptyForm = () => ({
   code: randomCode() as string | number,
+  gift: "features" as Gift,
   features: [] as string[],
   extensionDaily: String(EXTENSION_DEFAULT_DAILY) as string | number,
   days: String(PROMO_DEFAULT_DAYS) as string | number,
@@ -147,8 +148,7 @@ function openForm(): void {
 async function save(): Promise<void> {
   const parsed = promoCodeCreateSchema.safeParse({
     code: String(form.code),
-    features: form.features,
-    limits: limitsFor(form.features, form.extensionDaily),
+    ...termsOf(form.gift, form.features, form.extensionDaily),
     days: numberOrNull(form.days),
     maxActivations: numberOrNull(form.maxActivations),
     validUntil: form.validUntil || null,

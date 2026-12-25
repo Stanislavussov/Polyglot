@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PlanLimitConfig } from "../../ports/settings.port.js";
 import { createFeatureAccess } from "./feature-access.js";
+import { isGroupedFeatureId } from "./paid-features.js";
+
+const sold = (features: Iterable<string>) => [...features].filter((key) => !isGroupedFeatureId(key)).sort();
 
 const PLAN_CONFIGS: Record<string, PlanLimitConfig> = {
   free: {
@@ -55,7 +58,11 @@ function makeAccess(grants: { features: string[] }[] = []) {
   const findFeaturesForPlan = vi.fn(async (plan: string) => PLAN_FEATURES[plan] ?? []);
   const listOpenGrants = vi.fn(async () => grants);
   const access = createFeatureAccess({
-    settings: { getPlanLimit },
+    settings: {
+      getPlanLimit,
+      getPlanLimits: async () => Object.values(PLAN_CONFIGS),
+      getFeatureGroups: async () => ({}),
+    },
     planFeatureAccess: { findFeaturesForPlan },
     grants: { listOpenGrants },
   });
@@ -107,7 +114,7 @@ describe("createFeatureAccess", () => {
 
     const features = await access.listFeatures({ id: 1, audienceGroup: "product", subscriptionPlan: "plus" });
 
-    expect([...features].sort()).toEqual([...PLAN_FEATURES.plus!].sort());
+    expect(sold(features)).toEqual([...PLAN_FEATURES.plus!].sort());
     expect(getPlanLimit).toHaveBeenCalledTimes(1);
     expect(findFeaturesForPlan).toHaveBeenCalledTimes(1);
   });
@@ -115,18 +122,18 @@ describe("createFeatureAccess", () => {
   it("adds what was opened for one person to what their plan has", async () => {
     const { access } = makeAccess([{ features: ["etymology"] }, { features: ["pronunciation"] }]);
     const features = await access.listFeatures({ id: 7, audienceGroup: "product", subscriptionPlan: "free" });
-    expect([...features].sort()).toEqual(["etymology", "pronunciation"]);
+    expect(sold(features)).toEqual(["etymology", "pronunciation"]);
   });
 
   it("never opens a feature kept for internal roles", async () => {
-    const { access } = makeAccess([{ features: ["liveConversation"] }]);
+    const { access } = makeAccess([{ features: ["lesson"] }]);
     const features = await access.listFeatures({ id: 7, audienceGroup: "product", subscriptionPlan: "free" });
-    expect([...features]).toEqual([]);
+    expect(features.has("lesson")).toBe(false);
   });
 
   it("does not count personal access as part of the plan itself", async () => {
     const { access, listOpenGrants } = makeAccess([{ features: ["etymology"] }]);
-    expect([...(await access.listPlanFeatures("free"))]).toEqual([]);
+    expect(sold(await access.listPlanFeatures("free"))).toEqual([]);
     expect(listOpenGrants).not.toHaveBeenCalled();
   });
 });

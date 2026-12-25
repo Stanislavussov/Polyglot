@@ -16,7 +16,7 @@
               <component :is="mode.icon" class="size-5" aria-hidden="true" />
             </span>
             <span class="min-w-0 flex-1">{{ t(`web.learn.hub.${mode.page}.title`) }}</span>
-            <PaidBadge v-if="needsPlan(mode.feature)" />
+            <PaidBadge v-if="needsPlan(mode.page)" />
             <Check v-if="mode.page === page" class="size-5 shrink-0 text-primary" aria-hidden="true" />
           </a>
         </li>
@@ -48,7 +48,7 @@ function onClick(event: MouseEvent, mode: LearnMode): void {
   if (!isPlainClick(event)) return;
   event.preventDefault();
   emit("close");
-  const locked = needsPlan(mode.feature);
+  const locked = needsPlan(mode.page);
   if (locked) showPlansFor(locked);
   else emit("navigate", mode.page);
 }

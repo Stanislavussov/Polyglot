@@ -2,6 +2,11 @@
 
 Status: **design, waiting for the owner's answers** (see the end) · 2026-12-24
 
+**Already built (2026-12-25):** the admin panel's **All Features** page (`/feature-list`): every feature by category, with
+its modes, the plan it starts with and today's numbers. Names and order are in `apps/admin-api/src/feature-catalog/catalog.ts`;
+who has what is computed from the plans. A test fails when a new feature is missing from it. **Change** on a row moves the
+feature to another plan or role and sets its number per plan (`@docs/decisions/2026-12-25-features-move-in-the-admin-panel.md`).
+
 ## Goal (owner)
 
 - Every feature has its own limit, because some cost many tokens and some almost none.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FeatureGrant, PromoCode } from "../../ports/promo.repository.js";
-import { closingFeatures, decideGrantAction, normalizePromoCode, refusePromoCode } from "./promo.js";
+import { closingFeatures, decideGrantAction, normalizePromoCode, planGiftStart, refusePromoCode } from "./promo.js";
 
 const NOW = new Date("2026-03-01T10:00:00Z");
 const day = (offset: number) => new Date(NOW.getTime() + offset * 24 * 60 * 60 * 1000);
@@ -9,6 +9,7 @@ const code = (patch: Partial<PromoCode> = {}): PromoCode => ({
   code: "SPRING",
   features: ["etymology"],
   limits: null,
+  plan: null,
   days: 60,
   maxActivations: null,
   activations: 0,
@@ -22,6 +23,8 @@ const grant = (patch: Partial<FeatureGrant> = {}): FeatureGrant => ({
   userId: 1,
   features: ["etymology"],
   limits: null,
+  plan: null,
+  subscriptionId: null,
   promoCode: "SPRING",
   grantedAt: day(-57),
   expiresAt: day(3),
@@ -52,6 +55,28 @@ describe("refusePromoCode", () => {
     ["fully used", code({ maxActivations: 5, activations: 5 }), "used_up"],
   ] as const)("refuses a code that is %s", (_name, promo, reason) => {
     expect(refusePromoCode(promo, NOW)).toBe(reason);
+  });
+});
+
+describe("planGiftStart", () => {
+  const running = (provider: string, plan: string, end = day(5)) => ({
+    plan,
+    active: { provider, plan, currentPeriodEnd: end },
+  });
+
+  it.each([
+    ["someone on Free starts today", { plan: "free", active: null }, "pro", NOW],
+    ["the free first week is added", running("trial", "pro"), "plus", day(5)],
+    ["the same gift is added", running("gift", "pro"), "pro", day(5)],
+    ["a reward of the same plan is added", running("reward", "plus"), "plus", day(5)],
+    ["a better plan starts at once", running("gift", "plus"), "pro", NOW],
+    ["a gift already over holds nothing back", running("gift", "pro", day(-1)), "plus", NOW],
+    ["a worse plan never replaces a better gift", running("gift", "pro"), "plus", null],
+    ["a paid subscription is left alone", running("comgate", "plus"), "pro", null],
+    ["even one whose payment is late", running("comgate", "plus", day(-1)), "pro", null],
+    ["so is a plan set by hand without an end", { plan: "unlimited", active: null }, "pro", null],
+  ] as const)("%s", (_name, current, gift, start) => {
+    expect(planGiftStart(current, gift, NOW)).toEqual(start);
   });
 });
 

@@ -2,7 +2,7 @@ import type { PaymentPort } from "../../ports/payment.port.js";
 import type { Subscription, SubscriptionRepository } from "../../ports/subscription.repository.js";
 import type { SubscriptionPlan } from "../../ports/user.repository.js";
 import { addOneMonth, grantPaidPeriod, type SubscriptionUserUpdater } from "./grant.js";
-import { REWARD_PROVIDER, TRIAL_PROVIDER } from "./trial.js";
+import { UNBILLED_PROVIDERS } from "./trial.js";
 
 export { addOneMonth, grantPaidPeriod, type SubscriptionUserUpdater } from "./grant.js";
 
@@ -70,8 +70,8 @@ export function createSubscriptionService(deps: SubscriptionServiceDeps) {
         // provider to ask. The mock adapter answers `paid: true` to every
         // query — routing a trial through it would silently turn the
         // onboarding gift into a free Plus subscription for life.
-        // A progress reward was never billed either, and the same `paid: true` would renew it forever.
-        if (sub.provider === TRIAL_PROVIDER || sub.provider === REWARD_PROVIDER) {
+        // A progress reward or a given plan was never billed either, and the same `paid: true` would renew it forever.
+        if (UNBILLED_PROVIDERS.includes(sub.provider)) {
           await expireAndDowngrade(deps, sub);
           expired += 1;
           continue;

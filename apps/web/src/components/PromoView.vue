@@ -10,8 +10,9 @@
         <p class="text-base">
           {{ answer.days === null ? t("web.promo.offerForever") : t("web.promo.offerUntil", { date: longDate(endOf(answer.days)) }) }}
         </p>
+        <h2 v-if="answer.plan" class="mt-3 text-xl font-semibold">{{ answer.plan }}</h2>
         <ul class="mt-3 space-y-3">
-          <li v-for="feature in answer.features" :key="feature" class="flex items-start gap-3 text-xl font-semibold">
+          <li v-for="feature in answer.features" :key="feature" :class="['flex items-start gap-3', answer.plan ? 'text-base' : 'text-xl font-semibold']">
             <Check class="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
             <span class="min-w-0">{{ t(`web.plan.feature.${feature}`) }}</span>
           </li>
@@ -76,16 +77,17 @@ const failed = ref(false);
 const result = ref<HTMLElement | null>(null);
 
 const refusal = computed(() => {
+  if (answer.value?.status === "has_plan") return t("web.promo.hasPlan", { plan: answer.value.plan });
   const key = answer.value && REFUSALS[answer.value.status];
   return key ? t(key) : null;
 });
 
 const success = computed(() => {
   const current = answer.value;
-  if (current?.status === "included") return t("web.promo.included", { features: featureNames(current.features) });
+  if (current?.status === "included") return t("web.promo.included", { features: current.plan ?? featureNames(current.features) });
   if (current?.status !== "granted" && current?.status !== "already") return null;
   const { expiresAt, status } = current;
-  const features = featureNames(current.features);
+  const features = current.plan ?? featureNames(current.features);
   const open = expiresAt
     ? t("web.promo.openUntil", { date: longDate(expiresAt), features })
     : t("web.promo.openForever", { features });

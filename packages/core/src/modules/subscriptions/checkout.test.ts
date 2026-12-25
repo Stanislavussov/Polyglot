@@ -88,6 +88,9 @@ function memorySubscriptions(): SubscriptionRepository & { rows: Subscription[] 
     async findActiveByUser(userId) {
       return rows.find((r) => r.userId === userId && r.status === "active") ?? null;
     },
+    async findUnbilledEnd() {
+      return null;
+    },
     async findTrialByUser() {
       return null;
     },

@@ -62,7 +62,8 @@
             >
               {{ t("web.plan.renewalTurnOn") }}
             </button>
-            <button v-else-if="plan.current" type="button" class="btn-secondary w-full" disabled>
+            <!-- A given plan is on sale to whoever holds it: the paid month starts where the gift ends. -->
+            <button v-else-if="plan.current && (info.current.trial || !plan.buyable)" type="button" class="btn-secondary w-full" disabled>
               {{ t("web.plan.currentButton") }}
             </button>
             <button
@@ -150,7 +151,7 @@ import { pollLoop } from "../lib/poll-loop";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
 import { refreshMe } from "../lib/me-store";
-import { PAID_FEATURES } from "../lib/paid-features";
+import { openedIn, PAID_FEATURES, PLAN_ROWS } from "../lib/paid-features";
 import { giftNames } from "../lib/promo";
 import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
 import RenewalOffSheet from "./RenewalOffSheet.vue";
@@ -181,6 +182,7 @@ function lines(plan: PlanOffer): string[] {
       ? t("web.plan.translationsUnlimited")
       : t("web.plan.translations", { count: plan.translationLimit }),
     ...PAID_FEATURE_IDS.filter((id) => planIncludes(plan, id)).map((id) => t(PAID_FEATURES[id].label)),
+    ...openedIn(plan, info.value?.plans ?? []).map((id) => t(PLAN_ROWS[id].label)),
   ];
 }
 

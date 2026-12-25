@@ -33,6 +33,7 @@ function makeSubscriptionRepo(overrides: Partial<SubscriptionRepository> = {}): 
     })),
     findActiveByUser: vi.fn(async () => null),
     findTrialByUser: vi.fn(async () => null),
+    findUnbilledEnd: vi.fn(async () => null),
     findTrialsEndingBetween: vi.fn(async () => []),
     findExpired: vi.fn(async () => []),
     extend: vi.fn(async () => {}),

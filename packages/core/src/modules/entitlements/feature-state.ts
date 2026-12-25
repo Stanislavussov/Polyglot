@@ -1,4 +1,5 @@
 import type { FeatureAccessPort, FeatureAccessSubject } from "../../ports/feature-access.port.js";
+import { type FeatureGroups, groupOf, isRoleGroup } from "./feature-groups.js";
 import type { FeatureState } from "./paid-features.js";
 
 /**
@@ -11,9 +12,15 @@ export async function resolveFeatureStates<K extends string>(
   subject: FeatureAccessSubject,
   features: readonly K[],
   off: ReadonlySet<string> = new Set(),
+  groups: FeatureGroups = {},
 ): Promise<Map<K, FeatureState>> {
   const granted = await access.listFeatures(subject);
   return new Map(
-    features.map((feature) => [feature, off.has(feature) ? "off" : granted.has(feature) ? "ok" : "locked"]),
+    features.map((feature) => {
+      if (off.has(feature)) return [feature, "off"];
+      if (granted.has(feature)) return [feature, "ok"];
+      // Kept to testers or admins: there is no plan to buy it with, so it is not shown as locked.
+      return [feature, isRoleGroup(groupOf(groups, feature)) ? "off" : "locked"];
+    }),
   );
 }

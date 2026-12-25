@@ -72,7 +72,7 @@ function endingText(ending: EndingGrant, { lang, timeZone }: Reader): string {
     t("web.promo.kept", lang),
     t("web.promo.ending", lang, {
       date: formatLongDate(ending.expiresAt, lang, timeZone),
-      features: featureNames(ending.features, lang),
+      features: ending.plan ?? featureNames(ending.features, lang),
       uses: ending.uses,
     }),
     ...(ending.planLabel ? [t("web.promo.keepWithPlan", lang, { plan: ending.planLabel })] : []),
@@ -141,7 +141,7 @@ async function handleOne(
     if (reader.chatId === null) return;
     const text = t("promoExtended", reader.lang, {
       date: formatLongDate(action.expiresAt, reader.lang, reader.timeZone),
-      features: featureNames(ending.features, reader.lang),
+      features: ending.plan ?? featureNames(ending.features, reader.lang),
     });
     await deliver(api, services, user.id, reader.chatId, text, null);
     notificationCounter.inc({ status: "grant_extended" });

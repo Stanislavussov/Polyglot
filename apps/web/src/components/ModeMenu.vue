@@ -15,7 +15,7 @@
     <DropdownMenuPortal>
       <DropdownMenuContent align="start" :side-offset="8" :collision-padding="16" :class="MENU" @close-auto-focus.prevent="onClosed">
         <DropdownMenuRadioGroup :model-value="modelValue" @update:model-value="pick">
-          <DropdownMenuRadioItem v-for="option in COMPOSER_MODES" :key="option.mode" :value="option.mode" :class="MENU_ITEM">
+          <DropdownMenuRadioItem v-for="option in offered" :key="option.mode" :value="option.mode" :class="MENU_ITEM">
             <component :is="option.icon" class="size-5" aria-hidden="true" />{{ t(option.label) }}
             <PaidBadge v-if="lockedMode(option)" class="ml-auto" />
             <DropdownMenuItemIndicator v-else class="ml-auto"><Check class="size-4 text-primary" aria-hidden="true" /></DropdownMenuItemIndicator>
@@ -27,7 +27,6 @@
 </template>
 
 <script setup lang="ts">
-import type { PaidFeatureId } from "@polyglot/core/paid-features";
 import { Check, ChevronDown } from "lucide-vue-next";
 import {
   DropdownMenuContent,
@@ -42,7 +41,7 @@ import { computed } from "vue";
 import { MENU, MENU_ITEM } from "../lib/action-bar";
 import { COMPOSER_MODES, type ComposerMode, composerMode } from "../lib/composer-modes";
 import { t } from "../lib/i18n";
-import { needsPlan, showPlansFor } from "../lib/paid-features";
+import { featureAccess, needsPlan, type PlanRowId, showPlansFor } from "../lib/paid-features";
 import PaidBadge from "./PaidBadge.vue";
 
 const props = defineProps<{ modelValue: ComposerMode; disabled?: boolean }>();
@@ -51,7 +50,9 @@ const emit = defineEmits<{ "update:modelValue": [mode: ComposerMode]; chosen: []
 
 const active = computed(() => composerMode(props.modelValue));
 
-let refused: PaidFeatureId | null = null;
+const offered = computed(() => COMPOSER_MODES.filter((option) => !("feature" in option) || featureAccess(option.feature) !== "off"));
+
+let refused: PlanRowId | null = null;
 
 const lockedMode = (option: (typeof COMPOSER_MODES)[number]) => needsPlan("feature" in option ? option.feature : undefined);
 

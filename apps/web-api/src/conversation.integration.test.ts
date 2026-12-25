@@ -159,7 +159,9 @@ describe("web live conversation", () => {
   it("is invisible and refused for a regular learner, before any AI call", async () => {
     const { ai, stream, call } = await setUp("product");
 
-    expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: false } });
+    expect((await call("GET", "/api/me")).body).toMatchObject({
+      access: { talk: "off", lesson: "off", mistakes: "off" },
+    });
     expect(await stream("/api/conversation")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
     expect((await call("GET", "/api/mistakes")).status).toBe(403);
     expect(ai.generateChat).not.toHaveBeenCalled();
@@ -168,7 +170,9 @@ describe("web live conversation", () => {
   it("is hidden from a tester, who keeps their mistakes", async () => {
     const { ai, stream, call } = await setUp("tester");
 
-    expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: true, liveTalk: false } });
+    expect((await call("GET", "/api/me")).body).toMatchObject({
+      access: { lesson: "ok", mistakes: "ok", talk: "off" },
+    });
     expect(await stream("/api/conversation")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
     expect((await call("GET", "/api/conversations")).status).toBe(403);
     expect((await call("GET", "/api/mistakes")).status).toBe(200);
@@ -263,7 +267,9 @@ describe("web live conversation", () => {
       "I liked it because",
       "the trees were grin",
     ]);
-    expect((await call("GET", "/api/me")).body).toMatchObject({ features: { talk: true, liveTalk: true } });
+    expect((await call("GET", "/api/me")).body).toMatchObject({
+      access: { lesson: "ok", mistakes: "ok", talk: "ok" },
+    });
 
     const opened = await stream("/api/conversation");
     expect(opened.status).toBe(200);

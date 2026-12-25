@@ -18,6 +18,8 @@ export interface WebApiConfig {
   vapidPublicKey: string | null;
   /** Google OAuth client id for "Sign in with Google"; null hides the button. */
   googleClientId: string | null;
+  /** The admin panel an admin's menu links to; null hides the line. */
+  adminPanelUrl: string | null;
 }
 
 const MIN_SECRET_LENGTH = 32;
@@ -48,5 +50,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): WebApiConfig {
     botUsername: env.WEB_BOT_USERNAME?.trim() || PRODUCTION_BOT_USERNAME,
     vapidPublicKey: env.VAPID_PUBLIC_KEY?.trim() || null,
     googleClientId: env.GOOGLE_CLIENT_ID?.trim() || null,
+    // The admin API reads the same variable as a list of allowed origins; the first is the panel itself.
+    adminPanelUrl: env.ADMIN_PANEL_URL?.split(",")[0]?.trim() || (production ? null : "http://localhost:4321"),
   };
 }

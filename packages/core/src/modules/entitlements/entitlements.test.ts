@@ -6,6 +6,7 @@ import {
   type PlanEntitlementConfig,
   resolveEntitlements,
 } from "./entitlements.js";
+import { ADMIN_GROUP, GROUPED_FEATURE_IDS, isGroupedFeatureId, TESTER_GROUP } from "./paid-features.js";
 
 // The real free tier, not a hand-written copy of it: the limit is a pricing knob
 // that has moved once already (Task 84) and will move again.
@@ -17,11 +18,11 @@ const PLUS_FEATURES = [...PREMIUM_FEATURES, FEATURE_KEYS.clarification, FEATURE_
 const PRO_FEATURES = [...PLUS_FEATURES, FEATURE_KEYS.pronunciation, FEATURE_KEYS.voiceInput];
 
 describe("resolveEntitlements", () => {
-  it("gives free (product) the free monthly allowance, no video, no features", () => {
+  it("gives free (product) the free monthly allowance, no video, nothing that is sold", () => {
     const e = resolveEntitlements({ audienceGroup: "product", plan: "free", planConfig: FREE, planFeatures: [] });
     expect(e.translationsPerMonth).toBe(FREE_FALLBACK.translationLimit);
     expect(e.video).toEqual({ limit: 0, window: "none" });
-    expect(e.features.size).toBe(0);
+    expect([...e.features].filter((key) => !isGroupedFeatureId(key))).toEqual([]);
   });
 
   it("gives plus unlimited translations, 20 monthly videos, premium features + clarification", () => {
@@ -83,7 +84,7 @@ describe("resolveEntitlements", () => {
     expect(e.translationsPerMonth).toBeNull();
     expect(e.video.limit).toBeNull();
     expect(e.video.window).not.toBe("none");
-    const expected = ALL_FEATURES.filter((key) => audienceGroup === "admin" || key !== FEATURE_KEYS.liveTalk);
+    const expected = ALL_FEATURES.filter((key) => audienceGroup === "admin" || key !== FEATURE_KEYS.talk);
     expect([...e.features].sort()).toEqual([...expected].sort());
   });
 
@@ -93,14 +94,51 @@ describe("resolveEntitlements", () => {
     expect(e.video).toEqual({ limit: 0, window: "none" });
   });
 
-  it("does not grant plan features that are role-only (mechanism present)", () => {
-    // With no role-only features configured, plan features pass through unchanged.
-    const e = resolveEntitlements({
-      audienceGroup: "product",
-      plan: "plus",
-      planConfig: PLUS,
-      planFeatures: PREMIUM_FEATURES,
+  describe("groups set in the admin panel", () => {
+    const plans = [
+      { name: "free", priceUsdCents: null },
+      { name: "plus", priceUsdCents: 500 },
+      { name: "pro", priceUsdCents: 1000 },
+      { name: "unlimited", priceUsdCents: null },
+    ];
+    const has = (feature: string, plan: string, groups: Record<string, string>, planFeatures: string[] = []) =>
+      resolveEntitlements({
+        audienceGroup: "product",
+        plan,
+        planConfig: null,
+        planFeatures,
+        groups,
+        plans,
+      }).features.has(feature);
+
+    it("gives everybody every game and activity but what is still being tried out", () => {
+      const open = GROUPED_FEATURE_IDS.filter((id) => has(id, "free", {}));
+      expect(GROUPED_FEATURE_IDS.filter((id) => !open.includes(id))).toEqual(["lesson", "mistakes", "talk"]);
     });
-    expect(e.features.size).toBe(PREMIUM_FEATURES.length);
+
+    it.each([
+      ["free", [true, true, true, true]],
+      ["plus", [false, true, true, true]],
+      ["pro", [false, false, true, true]],
+      // A plan that was deleted: what it sold does not turn free.
+      ["gone", [false, false, false, true]],
+      [TESTER_GROUP, [false, false, false, false]],
+      [ADMIN_GROUP, [false, false, false, false]],
+    ])("a game that starts with %s", (group, expected) => {
+      expect(plans.map(({ name }) => has("snake", name, { snake: group }))).toEqual(expected);
+    });
+
+    it("keeps a sold feature from a plan that lists it, once it is for testers only", () => {
+      expect(has("etymology", "plus", {}, ["etymology"])).toBe(true);
+      expect(has("etymology", "plus", { etymology: TESTER_GROUP }, ["etymology"])).toBe(false);
+    });
+
+    it("shows a tester what is for testers, not what is for admins", () => {
+      const tester = (groups: Record<string, string>) =>
+        resolveEntitlements({ audienceGroup: "tester", plan: "free", planConfig: null, planFeatures: [], groups });
+      expect(tester({ snake: TESTER_GROUP, talk: TESTER_GROUP }).features.has("snake")).toBe(true);
+      expect(tester({ talk: TESTER_GROUP }).features.has("talk")).toBe(true);
+      expect(tester({ snake: ADMIN_GROUP }).features.has("snake")).toBe(false);
+    });
   });
 });

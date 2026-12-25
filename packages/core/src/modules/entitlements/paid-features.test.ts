@@ -5,14 +5,13 @@
  * 3. An unknown id (a newer server, a feature no plan sells) is not a paid feature.
  */
 import { describe, expect, it } from "vitest";
-import { ALL_FEATURES, ROLE_ONLY_FEATURES } from "./entitlements.js";
+import { PLAN_FEATURES } from "./entitlements.js";
 import { isPaidFeatureId, PAID_FEATURE_IDS, planIncludes } from "./paid-features.js";
 
 describe("paid features", () => {
   it("names only what a plan can sell", () => {
     for (const id of PAID_FEATURE_IDS.filter((key) => key !== "video")) {
-      expect(ALL_FEATURES).toContain(id);
-      expect(ROLE_ONLY_FEATURES).not.toContain(id);
+      expect(PLAN_FEATURES).toContain(id);
     }
   });
 
@@ -24,7 +23,7 @@ describe("paid features", () => {
 
   it("refuses an id it does not know", () => {
     expect(isPaidFeatureId("mentor")).toBe(true);
-    expect(isPaidFeatureId("liveTalk")).toBe(false);
+    expect(isPaidFeatureId("talk")).toBe(false);
     expect(isPaidFeatureId(undefined)).toBe(false);
   });
 });

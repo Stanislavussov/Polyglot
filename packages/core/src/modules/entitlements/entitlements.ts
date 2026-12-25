@@ -1,5 +1,7 @@
 import type { VideoWindow } from "../../ports/settings.port.js";
 import type { AudienceGroup, SubscriptionPlan } from "../../ports/user.repository.js";
+import { type FeatureGroups, groupOf, isRoleGroup, type PlanPrice, planReaches } from "./feature-groups.js";
+import { ADMIN_GROUP, defaultGroup, GROUPED_FEATURE_IDS, isGroupedFeatureId } from "./paid-features.js";
 
 /**
  * Entitlements resolver — the single source of truth for "what can this user do".
@@ -9,8 +11,8 @@ import type { AudienceGroup, SubscriptionPlan } from "../../ports/user.repositor
  *  - `audienceGroup` (admin/tester/product) — who the user is internally
  *
  * Precedence: the role override wins first (admin/tester ⇒ everything unlimited +
- * all features), otherwise plan entitlements apply. A small `ROLE_ONLY_FEATURES`
- * set is never granted by a plan (reserved for internal/beta features).
+ * all features), otherwise plan entitlements apply. A feature the admin panel keeps to
+ * testers or admins (`FeatureGroups`) is never granted by a plan.
  */
 
 export const FEATURE_KEYS = {
@@ -27,10 +29,25 @@ export const FEATURE_KEYS = {
   photoTranslate: "photoTranslate",
   /** AI language mentor chat (`/mentor` + reply-thread continuations). */
   mentor: "mentor",
-  /** Recorded lessons with a teacher (Task 92) and the learner's own mistakes. */
-  liveConversation: "liveConversation",
+  photo: "photo",
+  run: "run",
+  snake: "snake",
+  feed: "feed",
+  explain: "explain",
+  slope: "slope",
+  lock: "lock",
+  pick: "pick",
+  expressions: "expressions",
+  videos: "videos",
+  articles: "articles",
+  grammar: "grammar",
+  /** Recorded lessons with a teacher (Task 92). */
+  lesson: "lesson",
+  /** The learner's own mistakes, from lessons, talks and grammar checks. */
+  mistakes: "mistakes",
   /** Live voice conversation with the tutor (Task 90). */
-  liveTalk: "liveTalk",
+  talk: "talk",
+  kids: "kids",
   /** The browser extension without its paid limits, and nothing outside it: see `extensionAccess`. */
   extension: "extension",
 } as const;
@@ -39,22 +56,9 @@ export type FeatureKey = (typeof FEATURE_KEYS)[keyof typeof FEATURE_KEYS];
 
 export const ALL_FEATURES: readonly string[] = Object.values(FEATURE_KEYS);
 
-/**
- * Features only the admin gets. The live talk with the tutor is put aside until its turn-taking
- * is good enough; showing it to testers again means emptying this list.
- */
-const ADMIN_ONLY_FEATURES: readonly string[] = [FEATURE_KEYS.liveTalk];
-
-/**
- * Features only internal roles (admin/tester) ever get — never unlocked by a plan. They are
- * tested in production by testers first; releasing one means removing it here and granting it
- * to plans.
- */
-export const ROLE_ONLY_FEATURES: readonly string[] = [FEATURE_KEYS.liveConversation, FEATURE_KEYS.liveTalk];
-
-/** What a plan can sell: the extension is only ever opened for one person, by a code or by hand. */
+/** Sold one by one, in each plan's own list (`plan_feature_access`). The extension is only ever opened for one person. */
 export const PLAN_FEATURES: readonly string[] = ALL_FEATURES.filter(
-  (key) => !ROLE_ONLY_FEATURES.includes(key) && key !== FEATURE_KEYS.extension,
+  (key) => !isGroupedFeatureId(key) && key !== FEATURE_KEYS.extension,
 );
 
 /** Audience groups that bypass every plan limit. */
@@ -80,6 +84,10 @@ export interface ResolveEntitlementsInput {
   planConfig: PlanEntitlementConfig | null;
   /** Feature keys the plan unlocks (from plan_feature_access). */
   planFeatures: string[];
+  /** Who each feature starts with, as set in the admin panel. */
+  groups?: FeatureGroups;
+  /** Every plan with its price: what "Plus and up" means. */
+  plans?: readonly PlanPrice[];
 }
 
 /**
@@ -101,6 +109,7 @@ export function isUnlimitedRole(audienceGroup: AudienceGroup): boolean {
 }
 
 export function resolveEntitlements(input: ResolveEntitlementsInput): Entitlements {
+  const { groups = {}, plans = [] } = input;
   // Role override beats any plan: admin gets everything, a tester all but what is admin-only.
   if (isUnlimitedRole(input.audienceGroup)) {
     return {
@@ -109,13 +118,19 @@ export function resolveEntitlements(input: ResolveEntitlementsInput): Entitlemen
       features: new Set(
         input.audienceGroup === "admin"
           ? ALL_FEATURES
-          : ALL_FEATURES.filter((key) => !ADMIN_ONLY_FEATURES.includes(key)),
+          : ALL_FEATURES.filter((key) => groupOf(groups, key) !== ADMIN_GROUP),
       ),
     };
   }
 
   const config = input.planConfig ?? FREE_FALLBACK;
-  const features = new Set(input.planFeatures.filter((key) => !ROLE_ONLY_FEATURES.includes(key)));
+  const features = new Set([
+    ...input.planFeatures.filter((key) => !isRoleGroup(groupOf(groups, key))),
+    ...GROUPED_FEATURE_IDS.filter((key) => {
+      const group = groups[key] ?? defaultGroup(key);
+      return !isRoleGroup(group) && planReaches(plans, input.plan, group);
+    }),
+  ]);
 
   return {
     translationsPerMonth: config.translationLimit,
