@@ -12,6 +12,7 @@
     <template #body>
       <TranslationLines v-if="phrase.nativeTranslation" :lines="[{ lang: nativeLang, text: phrase.nativeTranslation }]" />
       <ExampleList :examples="examples" />
+      <slot name="context" />
       <WordEtymology :explore="explore" />
       <WordExplorePanel :explore="explore" />
     </template>

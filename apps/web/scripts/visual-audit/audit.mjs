@@ -783,19 +783,34 @@ async function articleWalk(page, shot) {
   return { phrases: await inspect(page) };
 }
 
-/** A creator's videos, Back to the list, then an opened video with its phrases. */
+/** A creator's videos, Back to the list, then an opened video with its phrases, then one still being extracted. */
 async function videoWalk(page, shot) {
+  const section = (n) => page.locator("[role=group] .filter-chip").nth(n).click();
+  await section(1);
+  await page.waitForTimeout(400);
+  await shot("trending");
+  await section(2);
+  await page.waitForTimeout(400);
+  await shot("creators");
+  const creators = await inspect(page);
   await page.locator("li button.state-layer").first().click();
   await page.locator("section[aria-live] li.card").first().waitFor();
   await page.waitForTimeout(400);
   const found = await inspect(page);
   await shot("found");
   await page.goBack();
+  await section(0);
   await page.locator("li.card .btn-primary").first().click();
   await page.locator("section[aria-live] li.card").first().waitFor();
   await page.waitForTimeout(400);
   await shot("phrases");
-  return { found, phrases: await inspect(page) };
+  const phrases = await inspect(page);
+  await page.goBack();
+  await page.locator("li.card .btn-primary").nth(1).click();
+  await page.locator("[role=progressbar]").waitFor();
+  await page.waitForTimeout(400);
+  await shot("extracting");
+  return { creators, found, phrases, extracting: await inspect(page) };
 }
 
 /** The same answers for a learner whose plan has none of the paid features. */

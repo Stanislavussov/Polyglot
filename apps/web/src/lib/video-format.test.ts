@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { shortCount, videoLength } from "./video-format";
+import { clockTime, shortCount, videoLength } from "./video-format";
+
+describe("clockTime", () => {
+  it("names a moment as a player shows it, the very start included", () => {
+    expect(clockTime(0)).toBe("0:00");
+    expect(clockTime(61)).toBe("1:01");
+    expect(clockTime(3723)).toBe("1:02:03");
+  });
+});
 
 describe("videoLength", () => {
   it("reads as a player shows it", () => {

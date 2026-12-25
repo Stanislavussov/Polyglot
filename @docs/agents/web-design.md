@@ -275,7 +275,8 @@ only for the English string is broken.
   component; do not paste it and restyle it in place.
 - **One look per thing.** A language is `LangFlag`/`LangBadge`, a word is the word card kit,
   free text is `ComposerCard`, loading is `MonsterLoader`, a sheet is `BottomSheet`, a paid button wears `PaidBadge`, a link to a
-  video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise), a video
+  video is `YouTubeLink` (opens the YouTube app where there is one, the site otherwise), the moment of a video where a phrase is said
+  is `VideoMoment`, a video
   is `VideoCard` everywhere (`VideoThumb` preview with the length, title, channel, one meta line, actions flush right), a YouTube video to choose is `FoundVideoCard`, a channel's round picture
   is `ChannelAvatar` (its first letter until there is one), a phrase found in a video or an article is
   `PhraseCard`, the bar and "Step 2 of 3" of any
@@ -575,6 +576,17 @@ so on a computer the dev site does not recognise itself). Safari never tells, so
 While the tutor or the mentor is thinking, `ThinkingPulse` stands where the answer will appear: two soft
 shapes, no bubble, no monster, no visible words (the owner's choice, 2026-12-23). It shows as soon as the
 wait begins, and in a live call its place is always kept, so coming and going never moves the text.
+
+## A page of several long lists
+
+Lists that would push each other out of reach (Videos: mine, trending, creators) are shown one at a time, chosen by a row
+of `ToggleChip`s under the page's main field (owner, 2026-12-25: no long scroll to the next one).
+
+## A job that takes a minute
+
+Extracting phrases opens the video's own page at once (owner, 2026-12-25), never a thin notice above the list:
+`ExtractingPhrases` shows the monster searching and a bar, above the video so that a phone's quick buttons do not cover
+it, and `PhraseSkeletons` hold the places of the phrases. The bar is an estimate (`expectedProgress`): it stops short of the end and says no number.
 
 ## Loading inside a card
 

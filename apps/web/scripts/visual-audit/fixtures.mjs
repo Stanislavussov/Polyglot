@@ -142,7 +142,7 @@ export function fixtures(long, ui = "en") {
     rewardDays: 7,
     milestone: { target: 100, remaining: 37 },
   };
-  const video = { id: 1, videoId: "dQw4w9WgXcQ", channel: long ? "Easy Languages Channel Official" : "Easy German", title: long ? W.sentence : "Morning routine", url: W.url, durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
+  const video = { id: 1, videoId: "dQw4w9WgXcQ", channel: long ? "Easy Languages Channel Official" : "Easy German", title: long ? W.sentence : "Morning routine", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
   const article = { id: 1, title: long ? W.sentence : "Short news", url: W.url, siteName: long ? "Frankfurter Allgemeine Zeitung Online Edition" : "FAZ", language: "de", wordCount: 1234, truncated: long, status: "completed", createdAt: "2026-12-01T10:00:00Z" };
   const phrase = (i) => ({ id: i, phrase: i % 2 ? W.word : "gut", nativeTranslation: W.tr, emoji: "🙂", type: "noun", level: "B2", context: W.sentence, timestampSeconds: 61 * i, saved: i === 2 });
 
@@ -419,6 +419,8 @@ export function fixtures(long, ui = "en") {
     "GET /videos/fresh": { videos: [] },
     "GET /videos/creators": { abouts: { talk3: W.sentence } },
     "GET /videos/search": { videos: [1, 2].map((i) => ({ videoId: `dQw4w9WgXc${i}`, title: video.title, channel: video.channel, durationSeconds: 3723, views: i === 1 ? 1234567 : null, channelAvatarUrl: "https://yt3.ggpht.com/audit", url: W.url })) },
+    // Still being extracted: its page shows the wait.
+    "GET /videos/2": { video: { ...video, id: 2, status: "processing", createdAt: new Date(Date.now() - 20_000).toISOString() }, page: 1, totalPages: 1, totalPhrases: 0, phrases: [] },
     "GET /videos/1": { video, page: 1, totalPages: 3, totalPhrases: 23, phrases: [1, 2, 3].map(phrase) },
     "GET /articles": { articles: [article, { ...article, id: 2, status: "failed" }], page: 1, totalPages: 1 },
     "GET /articles/1": { article, page: 1, totalPages: 1, phrases: [1, 2, 3].map(phrase) },

@@ -32,6 +32,10 @@
     </VideoCard>
 
     <section v-else-if="screen === 'open' && open" class="space-y-4" aria-live="polite">
+      <template v-if="open.video.status === 'processing'">
+        <p v-if="gaveUp" class="card text-base" role="status">{{ t("web.learn.stillWorking") }}</p>
+        <ExtractingPhrases v-else :label="t('web.learn.videos.processing')" :since="open.video.createdAt" />
+      </template>
       <VideoCard
         as="article"
         heading="h2"
@@ -39,15 +43,18 @@
         :video-id="open.video.videoId"
         :channel="open.video.channel"
         :duration-seconds="open.video.durationSeconds"
-        :meta="`${languageName(open.video.language)} · ${t('web.learn.videos.done', { count: open.totalPhrases })}`"
+        :meta="open.video.status === 'completed' ? `${languageName(open.video.language)} · ${t('web.learn.videos.done', { count: open.totalPhrases })}` : null"
       >
         <YouTubeLink :url="open.video.url" />
       </VideoCard>
-      <p v-if="open.phrases.length === 0" class="card text-base">{{ t("web.learn.videos.noPhrases") }}</p>
-      <ul v-else ref="phrasesBlock" class="scroll-mt-20 space-y-3 md:scroll-mt-6">
-        <PhraseCard v-for="phrase in open.phrases" :key="phrase.id" :phrase="phrase" :lang="open.video.language" @save="savePhrase(phrase)" />
+      <PhraseSkeletons v-if="open.video.status === 'processing' && !gaveUp" />
+      <p v-else-if="open.video.status === 'completed' && open.phrases.length === 0" class="card text-base">{{ t("web.learn.videos.noPhrases") }}</p>
+      <ul v-else-if="open.phrases.length > 0" ref="phrasesBlock" class="scroll-mt-20 space-y-3 md:scroll-mt-6">
+        <PhraseCard v-for="phrase in open.phrases" :key="phrase.id" :phrase="phrase" :lang="open.video.language" @save="savePhrase(phrase)">
+          <template v-if="phrase.timestampSeconds !== null" #context><VideoMoment :url="open.video.url" :seconds="phrase.timestampSeconds" /></template>
+        </PhraseCard>
       </ul>
-      <div class="flex flex-wrap items-center gap-2">
+      <div v-if="open.phrases.length > 0" class="flex flex-wrap items-center gap-2">
         <button type="button" class="btn-secondary" :disabled="open.phrases.every((p) => p.saved)" @click="saveAll">{{ t("web.learn.videos.saveAll") }}</button>
         <template v-if="open.totalPages > 1">
           <button type="button" class="btn-secondary min-w-11 px-0" :disabled="open.page <= 1" :aria-label="t('web.dictionary.previous')" @click="openVideo(open.video.id, open.page - 1)">
@@ -71,14 +78,16 @@
     </section>
 
     <template v-else>
-      <p v-if="processing" class="card flex items-center gap-2 text-sm" role="status">
-        <Loader2 class="size-4 animate-spin" aria-hidden="true" />{{ t("web.learn.videos.processing") }}
-      </p>
-      <p v-else-if="gaveUp" class="card text-sm" role="status">{{ t("web.learn.stillWorking") }}</p>
+      <p v-if="gaveUp" class="card text-sm" role="status">{{ t("web.learn.stillWorking") }}</p>
 
       <!-- Drawn with the list, not before it: the creators arrive in the same answer and would push it down. -->
       <div v-if="!listing" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
-      <section v-if="listing && listing.videos.length > 0" ref="mineBlock" class="scroll-mt-20 space-y-4 md:scroll-mt-6">
+      <!-- One section at a time, so none of them is a long scroll away. -->
+      <div v-if="sections.length > 1" class="flex flex-wrap gap-2" role="group" :aria-label="t('web.learn.videos')">
+        <ToggleChip v-for="name in sections" :key="name" class="!px-3" :pressed="section === name" @click="chosenSection = name">{{ t(`web.learn.videos.section.${name}`) }}</ToggleChip>
+      </div>
+
+      <section v-if="section === 'mine' && listing && listing.videos.length > 0" ref="mineBlock" class="scroll-mt-20 space-y-4 md:scroll-mt-6">
         <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.mine") }}</h2>
         <ul class="space-y-3">
           <VideoCard
@@ -91,7 +100,7 @@
             :meta="videoMeta(video)"
           >
             <YouTubeLink :url="video.url" />
-            <button v-if="video.status === 'completed'" type="button" class="btn-primary" @click="openVideo(video.id, 1)">{{ t("web.learn.videos.open") }}</button>
+            <button type="button" class="btn-primary" @click="openVideo(video.id, 1)">{{ t("web.learn.videos.open") }}</button>
           </VideoCard>
         </ul>
         <nav v-if="listing.totalPages > 1" class="flex items-center justify-between gap-3 pt-2">
@@ -105,7 +114,7 @@
         </nav>
       </section>
 
-      <section v-else-if="listing && listing.suggestions.length > 0" class="space-y-4">
+      <section v-else-if="section === 'mine' && listing && listing.suggestions.length > 0" class="space-y-4">
         <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.tryThese") }}</h2>
         <ul class="space-y-3">
           <VideoCard v-for="suggestion in listing.suggestions" :key="`${suggestion.lang}:${suggestion.index}`" :title="suggestion.title" :video-id="suggestion.videoId" :channel="suggestion.channel" :meta="languageName(suggestion.lang)">
@@ -115,22 +124,23 @@
         </ul>
       </section>
 
-      <div v-if="listing && listing.creators.length > 1">
+      <div v-if="section !== 'mine' && listing && listing.creators.length > 1">
         <label class="mb-1 block text-sm font-medium" for="video-creator-lang">{{ t("web.learn.videos.creators.chooseLang") }}</label>
         <AppSelect id="video-creator-lang" v-model="creatorLang" :options="listing.creators.map(({ lang }) => ({ value: lang, label: languageName(lang), lang }))" />
       </div>
 
-      <section v-if="choosingFresh || shownFresh.length > 0" class="space-y-4" aria-live="polite">
+      <section v-if="section === 'fresh'" class="space-y-4" aria-live="polite">
         <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.fresh.title") }}</h2>
         <p class="text-base text-ink-muted">{{ t("web.learn.videos.fresh.intro") }}</p>
         <MonsterLoader v-if="choosingFresh" compact :label="t('web.learn.videos.creators.searching')" />
+        <p v-else-if="shownFresh.length === 0" class="card text-base">{{ t("web.learn.videos.creators.nothing") }}</p>
         <ul v-else class="space-y-3">
           <FoundVideoCard v-for="video in shownFresh" :key="video.videoId" :video="video" :busy="busy" @choose="submit({ url: video.url })" />
         </ul>
         <button v-if="!choosingFresh && hiddenFresh > 0" type="button" class="btn-secondary" @click="showMore('fresh', FRESH_SHOWN, $event)">{{ t("web.translate.showMore") }}</button>
       </section>
 
-      <section v-if="listing && listing.creators.length > 0" class="space-y-4">
+      <section v-if="section === 'creators' && listing" class="space-y-4">
         <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.creators.title") }}</h2>
         <p class="text-base text-ink-muted">{{ t("web.learn.videos.creators.intro") }}</p>
         <section v-for="group in shownGroups" :key="group.group" class="space-y-3">
@@ -168,7 +178,7 @@
 
 <script setup lang="ts">
 import BackLink from "./BackLink.vue";
-import { ChevronLeft, ChevronRight, Clapperboard, CookingPot, FlaskConical, Gamepad2, Languages, Loader2, Mic } from "lucide-vue-next";
+import { ChevronLeft, ChevronRight, Clapperboard, CookingPot, FlaskConical, Gamepad2, Languages, Mic } from "lucide-vue-next";
 import { type Component, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
@@ -178,13 +188,17 @@ import { languageName } from "../lib/settings-store";
 import { scrollToBlock } from "../lib/scroll-to-block";
 import AppSelect from "./AppSelect.vue";
 import ChannelAvatar from "./ChannelAvatar.vue";
+import ExtractingPhrases from "./ExtractingPhrases.vue";
 import FoundVideoCard from "./FoundVideoCard.vue";
 import { needsPlan, showPlansFor } from "../lib/paid-features";
 import PaidBadge from "./PaidBadge.vue";
 import LimitNotice from "./LimitNotice.vue";
 import PhraseCard from "./PhraseCard.vue";
+import PhraseSkeletons from "./PhraseSkeletons.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import ToggleChip from "./ToggleChip.vue";
 import VideoCard from "./VideoCard.vue";
+import VideoMoment from "./VideoMoment.vue";
 import YouTubeLink from "./YouTubeLink.vue";
 import { pollLoop } from "../lib/poll-loop";
 
@@ -206,6 +220,18 @@ const errorKey = ref<string | null>(null);
 const creatorLang = ref<string | undefined>(undefined);
 const freeQuery = ref("");
 const shownCreators = computed(() => listing.value?.creators.find((entry) => entry.lang === creatorLang.value));
+
+type Section = "mine" | "fresh" | "creators";
+const sections = computed<Section[]>(() => {
+  if (!listing.value) return [];
+  const { videos, suggestions, creators } = listing.value;
+  return [
+    ...(videos.length > 0 || suggestions.length > 0 ? (["mine"] as const) : []),
+    ...(creators.length > 0 ? (["fresh", "creators"] as const) : []),
+  ];
+});
+const chosenSection = ref<Section>("mine");
+const section = computed(() => (sections.value.includes(chosenSection.value) ? chosenSection.value : sections.value[0]));
 
 const CREATORS_SHOWN = 4;
 const FRESH_SHOWN = 3;
@@ -305,10 +331,9 @@ function enter(next: Screen): void {
 
 const goBack = (): void => window.history.back();
 
-function goHome(): void {
-  const steps = trail.value.length;
-  trail.value = [];
-  if (steps > 0) window.history.go(-steps);
+/** The same step of the trail turns into another screen: Back still leads to where the video was picked. */
+function become(next: Screen): void {
+  trail.value = trail.value.map((step, i, all) => (i === all.length - 1 ? { ...step, screen: next } : step));
   void shown(0);
 }
 
@@ -413,18 +438,25 @@ async function submit(body: { url: string } | { suggestion: VideoSuggestion }): 
 
 async function confirm(): Promise<void> {
   const video = pending.value?.video;
-  if (!video) return;
+  if (!video || busy.value) return;
   clearNotices();
   busy.value = true;
   try {
     await learnApi.confirmVideo(video.id);
     practiceStep("videos", "started");
-    pending.value = null;
     url.value = "";
+    // Left with Back while the answer was on its way: the video goes on in the list.
+    if (screen.value === "pending" && pending.value?.video.id === video.id) {
+      pending.value = null;
+      // The work begins now, not when the video was picked.
+      const started: Video = { ...video, status: "processing", createdAt: new Date().toISOString() };
+      open.value = { video: started, page: 1, totalPages: 1, totalPhrases: 0, phrases: [] };
+      become("open");
+    }
     processing.value = video.id;
-    goHome();
-    await refresh(1);
     watchProcessing();
+    // The list behind this page; the poll brings it too if this one fails.
+    void refresh(1).catch(() => undefined);
   } catch (err) {
     showError(err);
   } finally {
@@ -439,20 +471,27 @@ async function leavePending(): Promise<void> {
   if (left) await learnApi.cancelVideo(left.video.id).catch(() => undefined);
 }
 
+const isOpen = (id: number): boolean => screen.value === "open" && open.value?.video.id === id;
+
+/** The awaited video is done: its page, if still open, fills in place; from anywhere else the list already says so. */
+async function settle(id: number): Promise<void> {
+  const answer = await learnApi.video(id, 1);
+  if (answer.video.status === "processing") return;
+  if (processing.value === id) processing.value = null;
+  if (answer.video.status === "failed") errorKey.value = "web.learn.videos.failed";
+  if (!isOpen(id)) return;
+  open.value = answer;
+  if (answer.video.status === "completed") practiceStep("videos", "finished");
+}
+
 // The list is what is polled, so rows started on another visit or in the bot also turn done on their own.
 const poll = pollLoop(
   async () => {
     await refresh();
     const watched = processing.value;
     const listed = listing.value?.videos ?? [];
-    let status = listed.find((video) => video.id === watched)?.status;
     // A failed one is not in the list, and one on another page is not either: only the video itself tells.
-    if (watched !== null && !status) status = (await learnApi.video(watched, 1)).video.status;
-    if (watched !== null && status !== "processing") {
-      processing.value = null;
-      if (status === "completed") await openVideo(watched, 1);
-      else errorKey.value = "web.learn.videos.failed";
-    }
+    if (watched !== null && listed.find((video) => video.id === watched)?.status !== "processing") await settle(watched);
     polling = processing.value !== null || listed.some((video) => video.status === "processing");
     return polling;
   },
@@ -478,12 +517,18 @@ function watchProcessing(): void {
 async function openVideo(id: number, page: number): Promise<void> {
   clearNotices();
   try {
-    const turned = screen.value === "open" && open.value?.video.id === id;
+    const turned = isOpen(id);
     open.value = await learnApi.video(id, page);
     if (turned) void scrollToBlock(() => phrasesBlock.value);
     else if (screen.value === "open") void shown(0);
     else enter("open");
-    if (page === 1 && open.value.video.status === "completed") practiceStep("videos", "finished");
+    const { status } = open.value.video;
+    if (page === 1 && status === "completed") practiceStep("videos", "finished");
+    if (status === "failed") errorKey.value = "web.learn.videos.failed";
+    if (status === "processing") {
+      processing.value = id;
+      watchProcessing();
+    }
   } catch (err) {
     showError(err);
   }

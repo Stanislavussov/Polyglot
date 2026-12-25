@@ -6,6 +6,7 @@
  * 2. Everywhere else the plain https link opens in a new tab: iOS hands it to the app by
  *    itself when the app is installed, desktop opens the site.
  * 3. A link that is not a recognisable YouTube video stays as it is.
+ * 4. A moment of the video opens at that second on every platform, the site fallback included.
  */
 import { describe, expect, it } from "vitest";
 import { youtubeLink } from "./youtube-link";
@@ -31,6 +32,13 @@ describe("youtubeLink", () => {
 
   it("reads short youtu.be links too", () => {
     expect(youtubeLink("https://youtu.be/Lfoai_nP7lc", ANDROID).href).toContain("watch?v=Lfoai_nP7lc#Intent");
+  });
+
+  it("opens at a moment of the video, in the app and on the site", () => {
+    const at = `${URL_}&t=58s`;
+    expect(youtubeLink(URL_, IPHONE, 58)).toEqual({ href: at, newTab: true });
+    expect(youtubeLink(URL_, ANDROID, 58).href).toContain("watch?v=Lfoai_nP7lc&t=58s#Intent");
+    expect(youtubeLink(URL_, ANDROID, 58).href).toContain(encodeURIComponent(at));
   });
 
   it("leaves a link that is not a YouTube video alone", () => {
