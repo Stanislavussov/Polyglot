@@ -557,6 +557,11 @@ two always match. The 40px height is the one exception to `min-h-11`, set by tho
 Brand logos (`TelegramLogo`, `GoogleLogo`, `YouTubeLogo`) are the one exception to "icons come from lucide".
 A new provider gets the same `.provider-btn`, never a coloured button of its own.
 
+## First steps (`FirstSteps`)
+
+The monster is made over the page the learner is on, in `MonsterSheet`; the other steps lead to their own page.
+`MonsterEditor` is the one editor for that sheet and for the monster's own page. Saving closes the sheet and marks the step done.
+
 ## Install guide (`InstallGuide`)
 
 How to add the app to the home screen or desktop is one walk-through in a `BottomSheet`, with steps for this

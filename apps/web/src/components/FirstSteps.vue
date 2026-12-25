@@ -2,6 +2,7 @@
   <!-- What a newcomer may still do, in any order. One quiet button: the list opens only when asked for (owner, 2026-12-25). -->
   <div>
     <button
+      id="first-steps"
       type="button"
       aria-haspopup="dialog"
       class="state-layer flex min-h-11 max-w-full items-center gap-3 rounded-3xl bg-surface px-4 py-2 text-left text-sm font-semibold text-primary"

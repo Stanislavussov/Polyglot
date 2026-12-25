@@ -76,7 +76,7 @@
       </DialogPortal>
     </DialogRoot>
 
-    <main class="relative flex min-w-0 flex-1 flex-col">
+    <main tabindex="-1" class="relative flex min-w-0 flex-1 flex-col outline-none">
       <!-- In onboarding too: walking it is what a test account is for. -->
       <TestAccountBar />
       <!-- No way to close it while the site is in beta. Not in onboarding, which has one thing to finish. -->
@@ -149,6 +149,7 @@
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
     <InstallGuide />
+    <MonsterSheet :open="monsterOpen" @close="monsterOpen = false" />
     <ShareWordSheet />
     <ReportSheet />
     <PaidFeatureSheet :feature="plansFor" @close="plansFor = null" />
@@ -227,6 +228,7 @@ import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
 import NewsBadge from "./NewsBadge.vue";
 import MobileDock from "./MobileDock.vue";
+import MonsterSheet from "./MonsterSheet.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
 import { featureAccess, planRowIn, plansFor, showPlansFor } from "../lib/paid-features";
@@ -521,10 +523,12 @@ const stepsLeft = computed(() => {
   return here ? openSteps.value : [];
 });
 
-const STEP_PAGE = { pick: "pick", level: "path", monster: "monster" } as const;
+const STEP_PAGE = { pick: "pick", level: "path" } as const;
+const monsterOpen = ref(false);
 
 function startStep(id: FirstStepId): void {
   if (id === "setup") window.location.assign("/welcome/");
+  else if (id === "monster") monsterOpen.value = true;
   else if (id !== "translate") navigate(STEP_PAGE[id]);
   else if (page.value === "translate") translateAsked.value += 1;
   else navigate("translate");
