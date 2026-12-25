@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { I18nKey } from "../i18n/types.js";
 
 /** Kinds that carry effort weight. `praise` is a journal token, not an effort — see {@link MomentumEventKind}. */
-export const EFFORT_KINDS = ["translate", "save", "review", "mentor_turn", "mature"] as const;
+export const EFFORT_KINDS = ["translate", "save", "review", "mentor_turn", "lesson", "mature"] as const;
 
 export type EffortKind = (typeof EFFORT_KINDS)[number];
 
@@ -33,6 +33,8 @@ export const EFFORT_WEIGHTS: Record<EffortKind, number> = {
   save: 2,
   review: 3,
   mentor_turn: 3,
+  /** A part of a lesson, about three minutes. */
+  lesson: 3,
   mature: 10,
 };
 
@@ -46,6 +48,7 @@ export const DAILY_CAPS: Record<Exclude<EffortKind, "mature">, number> = {
   save: 4,
   review: 6,
   mentor_turn: 6,
+  lesson: 6,
 };
 
 /** Decay half-life: a week away halves the score (§3.2). */

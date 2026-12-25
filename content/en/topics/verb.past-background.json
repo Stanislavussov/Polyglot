@@ -1,0 +1,506 @@
+{
+  "id": "en.verb.past-background",
+  "kind": "topic",
+  "lang": "en",
+  "group": "verb",
+  "level": "B2",
+  "form": "past continuous, past simple",
+  "variety": "en-GB",
+  "sources": [
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/a1-a2/past-continuous-past-simple",
+      "section": "Past continuous and past simple",
+      "reasons": [
+        "r1",
+        "r2"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-continuous",
+      "section": "Past continuous",
+      "reasons": [
+        "r1",
+        "r4"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/past-simple",
+      "section": "Past simple: uses",
+      "reasons": [
+        "r2",
+        "r3"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/while",
+      "section": "while (conjunction)",
+      "reasons": [
+        "r5"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/during",
+      "section": "during: usage note",
+      "reasons": [
+        "r5"
+      ],
+      "readOn": "2026-12-25"
+    }
+  ],
+  "prerequisites": [
+    "en.verb.past-simple",
+    "en.verb.past-continuous"
+  ],
+  "related": [
+    "en.verb.past-perfect",
+    "en.verb.used-to"
+  ],
+  "forms": [
+    [
+      "",
+      "@background",
+      "@event"
+    ],
+    [
+      "@yes",
+      "I was waiting · they were waiting",
+      "I waited · he ran"
+    ],
+    [
+      "@no",
+      "I wasn't waiting · they weren't waiting",
+      "I didn't wait · he didn't run"
+    ],
+    [
+      "@ask",
+      "Were you waiting?",
+      "Did you wait?"
+    ]
+  ],
+  "reasons": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5"
+  ],
+  "examples": [
+    "I was standing in the queue when somebody called my name.",
+    "We were driving home when a deer ran onto the road.",
+    "The lights went out, the music stopped and everybody laughed."
+  ],
+  "lessons": [
+    {
+      "n": 1,
+      "place": "B2.1.1/2",
+      "notice": {
+        "text": "Last winter I was walking home late. It was snowing, and the streets were empty. I was looking at my phone, so I didn't see the dog. It was sitting in front of my door. I stopped. The dog stood up, walked to the next door and barked twice. A window opened. \"There you are!\" a woman shouted. She was laughing and crying at the same time. That's how I met my neighbour, after five years in the same street.",
+        "questions": [
+          {
+            "id": "n1/1",
+            "answer": "It was snowing.",
+            "wrong": [
+              "A window opened.",
+              "A woman shouted."
+            ]
+          },
+          {
+            "id": "n1/2",
+            "answer": "The dog stood up.",
+            "wrong": [
+              "It was snowing.",
+              "The streets were empty."
+            ]
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "id": "l1/1",
+          "kind": "sort",
+          "reason": "r1",
+          "groups": [
+            "background",
+            "event"
+          ],
+          "items": [
+            {
+              "text": "The sun was setting",
+              "group": 0
+            },
+            {
+              "text": "A car stopped",
+              "group": 1
+            },
+            {
+              "text": "People were talking",
+              "group": 0
+            },
+            {
+              "text": "Somebody screamed",
+              "group": 1
+            }
+          ]
+        },
+        {
+          "id": "l1/2",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "The boy ___, but a lifeguard reached him in time and pulled him out alive.",
+          "answer": "was drowning",
+          "wrong": [
+            "drowned",
+            "drowns"
+          ]
+        },
+        {
+          "id": "l1/3",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "I ___ the road when a driver shouted, so I stopped in the middle.",
+          "base": "cross",
+          "accept": [
+            "was crossing"
+          ]
+        },
+        {
+          "id": "l1/4",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "The cup ___ off the table twice that day, but it never broke.",
+          "answer": "fell",
+          "wrong": [
+            "was falling",
+            "falls"
+          ]
+        },
+        {
+          "id": "l1/5",
+          "kind": "order",
+          "reason": "r1",
+          "tiles": [
+            "the engine",
+            "when",
+            "were crossing",
+            "stopped",
+            "we",
+            "the bridge"
+          ],
+          "accept": [
+            "We were crossing the bridge when the engine stopped.",
+            "When the engine stopped, we were crossing the bridge.",
+            "The engine stopped when we were crossing the bridge.",
+            "When we were crossing the bridge, the engine stopped."
+          ]
+        },
+        {
+          "id": "l1/6",
+          "kind": "choose",
+          "reason": "r4",
+          "prompt": "I ___ the answer, but I was too shy to say it.",
+          "answer": "knew",
+          "wrong": [
+            "was knowing",
+            "am knowing"
+          ]
+        },
+        {
+          "id": "l1/7",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "— ___ when I called? — Yes, your call woke me up.",
+          "base": "you / sleep",
+          "accept": [
+            "Were you sleeping"
+          ]
+        },
+        {
+          "id": "l1/8",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "My phone ___, so I used the last of the battery to call home.",
+          "answer": "was dying",
+          "wrong": [
+            "died",
+            "dies"
+          ]
+        }
+      ],
+      "samples": [
+        "I was cooking dinner when the lights went out.",
+        "We were waiting for the bus when it started to snow."
+      ]
+    },
+    {
+      "n": 2,
+      "place": "B2.1.1/6",
+      "exercises": [
+        {
+          "id": "l2/1",
+          "kind": "choose",
+          "reason": "r5",
+          "prompt": "___ we were eating, somebody stole our bikes.",
+          "answer": "While",
+          "wrong": [
+            "During",
+            "Until"
+          ]
+        },
+        {
+          "id": "l2/2",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "I ___ to the airport when I remembered my passport, so I turned back halfway.",
+          "base": "drive",
+          "accept": [
+            "was driving"
+          ]
+        },
+        {
+          "id": "l2/3",
+          "kind": "choose",
+          "reason": "r5",
+          "prompt": "The lights went out ___ dinner, and we finished eating in the dark.",
+          "answer": "during",
+          "wrong": [
+            "while",
+            "when"
+          ]
+        },
+        {
+          "id": "l2/4",
+          "kind": "fix",
+          "reason": "r3",
+          "prompt": "She [was calling] me three times yesterday, but I didn't hear the phone.",
+          "accept": [
+            "called"
+          ]
+        },
+        {
+          "id": "l2/5",
+          "kind": "form",
+          "reason": "r2",
+          "prompt": "She got up, ___ the window and shouted my name.",
+          "base": "open",
+          "accept": [
+            "opened"
+          ]
+        },
+        {
+          "id": "l2/6",
+          "kind": "order",
+          "reason": "r1",
+          "tiles": [
+            "doing",
+            "the storm",
+            "what",
+            "when",
+            "you",
+            "began",
+            "were"
+          ],
+          "accept": [
+            "What were you doing when the storm began?",
+            "When the storm began, what were you doing?"
+          ]
+        },
+        {
+          "id": "l2/7",
+          "kind": "choose",
+          "reason": "r5",
+          "prompt": "I was unlocking the door ___ the key broke in two.",
+          "answer": "when",
+          "wrong": [
+            "while",
+            "during"
+          ]
+        },
+        {
+          "id": "l2/8",
+          "kind": "fix",
+          "reason": "r4",
+          "prompt": "This house [was belonging] to my aunt when I was a child.",
+          "accept": [
+            "belonged"
+          ]
+        },
+        {
+          "id": "l2/9",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "When my sister came in, I ___ her birthday card, so I hid it half finished.",
+          "base": "write",
+          "accept": [
+            "was writing"
+          ]
+        },
+        {
+          "id": "l2/10",
+          "kind": "join",
+          "reason": "r5",
+          "from": [
+            "I was tidying my room.",
+            "I found an old letter."
+          ],
+          "use": "while",
+          "accept": [
+            "While I was tidying my room, I found an old letter.",
+            "I found an old letter while I was tidying my room.",
+            "While tidying my room, I found an old letter.",
+            "I found an old letter while tidying my room."
+          ]
+        }
+      ],
+      "samples": [
+        "I was sleeping on the sofa. A noise woke me up. I saw the cat, and the cat saw me.",
+        "We were watching a film. Somebody closed the fridge. Nobody said a word."
+      ]
+    }
+  ],
+  "reserve": [
+    {
+      "id": "reserve/1",
+      "kind": "choose",
+      "reason": "r3",
+      "prompt": "I ___ the whole bottle of water, so I had to buy another one.",
+      "answer": "drank",
+      "wrong": [
+        "was drinking",
+        "drink"
+      ]
+    },
+    {
+      "id": "reserve/2",
+      "kind": "form",
+      "reason": "r1",
+      "prompt": "Tom ___ the tree when the branch broke, so he never reached the top.",
+      "base": "climb",
+      "accept": [
+        "was climbing"
+      ]
+    },
+    {
+      "id": "reserve/3",
+      "kind": "fix",
+      "reason": "r3",
+      "prompt": "He [was breaking] his arm twice when he was a child.",
+      "accept": [
+        "broke"
+      ]
+    },
+    {
+      "id": "reserve/4",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "The plane ___ when the pilot saw a car on the runway and pulled up before the wheels touched the ground.",
+      "answer": "was landing",
+      "wrong": [
+        "landed",
+        "lands"
+      ]
+    },
+    {
+      "id": "reserve/5",
+      "kind": "form",
+      "reason": "r2",
+      "prompt": "He knocked once, ___ the door and came in.",
+      "base": "open",
+      "accept": [
+        "opened"
+      ]
+    },
+    {
+      "id": "reserve/6",
+      "kind": "join",
+      "reason": "r1",
+      "from": [
+        "I was crossing the bridge.",
+        "I saw a whale."
+      ],
+      "use": "when",
+      "accept": [
+        "I was crossing the bridge when I saw a whale.",
+        "When I was crossing the bridge, I saw a whale.",
+        "I saw a whale when I was crossing the bridge.",
+        "When I saw a whale, I was crossing the bridge.",
+        "When crossing the bridge, I saw a whale.",
+        "I saw a whale when crossing the bridge."
+      ]
+    },
+    {
+      "id": "reserve/7",
+      "kind": "choose",
+      "reason": "r3",
+      "prompt": "She ___ to Rome four times as a student.",
+      "answer": "flew",
+      "wrong": [
+        "was flying",
+        "flying"
+      ]
+    },
+    {
+      "id": "reserve/8",
+      "kind": "form",
+      "reason": "r1",
+      "prompt": "— ___ when I called? — Yes, so I stopped the car and called you back.",
+      "base": "you / drive",
+      "accept": [
+        "Were you driving"
+      ]
+    },
+    {
+      "id": "reserve/9",
+      "kind": "fix",
+      "reason": "r1",
+      "prompt": "We [slept] when the alarm woke us up.",
+      "accept": [
+        "were sleeping",
+        "were asleep"
+      ]
+    },
+    {
+      "id": "reserve/10",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "When you called, I ___ my hair: I came to the phone with soap in my eyes.",
+      "answer": "was washing",
+      "wrong": [
+        "washed",
+        "wash"
+      ]
+    },
+    {
+      "id": "reserve/11",
+      "kind": "form",
+      "reason": "r4",
+      "prompt": "I ___ his name, so I asked him.",
+      "base": "not / know",
+      "accept": [
+        "didn't know"
+      ]
+    },
+    {
+      "id": "reserve/12",
+      "kind": "order",
+      "reason": "r2",
+      "tiles": [
+        "did",
+        "heard",
+        "what",
+        "when",
+        "you",
+        "do",
+        "the news",
+        "you"
+      ],
+      "accept": [
+        "What did you do when you heard the news?",
+        "When you heard the news, what did you do?"
+      ]
+    }
+  ]
+}

@@ -40,6 +40,7 @@ import { promoRoutes } from "./routes/promo.js";
 import { pushRoutes } from "./routes/push.js";
 import { reportRoutes } from "./routes/report.js";
 import { reviewRoutes } from "./routes/review.js";
+import { rulesRoutes } from "./routes/rules.js";
 import { settingsRoutes } from "./routes/settings.js";
 import { sharedDictionaryRoutes } from "./routes/shared-dictionaries.js";
 import { sharedWordRoutes } from "./routes/shared-words.js";
@@ -159,6 +160,7 @@ export async function buildWebApiApp(
   articleRoutes(app, services);
   progressRoutes(app, services);
   pathRoutes(app, services);
+  rulesRoutes(app, services);
   onboardingRoutes(app, services, config.jwtSecret);
   voiceRoutes(app, services);
   photoRoutes(app, services);

@@ -1,0 +1,39 @@
+{
+  "title": "Even earlier",
+  "can": "show what had happened before and how long it had lasted",
+  "about": "Step back in a story: what had happened before that",
+  "rule": "The story is in the past and you step further back: had + past participle (had left). Events told in their order stay in past simple.",
+  "extra": {
+    "3": "How long it had lasted up to that moment: had been + verb with -ing (had been waiting for two hours). States such as know and be keep had + past participle: had known."
+  },
+  "choice": "Forms to choose from: past simple, had + past participle, or had been + -ing.",
+  "labels": {
+    "earlier": "Happened earlier",
+    "story": "Part of the story",
+    "before": "Earlier",
+    "long": "How long",
+    "yes": "Yes",
+    "no": "No",
+    "ask": "Question"
+  },
+  "reasons": {
+    "r1": "It was before the moment the story is about: had + past participle.",
+    "r2": "The events are told in their order: past simple.",
+    "r3": "It had been going on up to that moment: had been + -ing.",
+    "r4": "Know and be are states: had known, had been, without -ing.",
+    "r5": "There is one event and nothing to step back from: past simple, however long ago it was."
+  },
+  "examples": [
+    "The train left first; we came later.",
+    "Not once before that day.",
+    "An hour of waiting, up to the moment the door opened."
+  ],
+  "notice": {
+    "n2/1": "What happened before the storyteller reached the platform?",
+    "n2/2": "Which of these came first of all?"
+  },
+  "own": {
+    "2": "You arrived, and everything had already happened without you. One sentence: where you arrived and what had already happened. You may invent it.",
+    "3": "Remember a change: a move, a new job, the end of something. Three sentences: how long things had lasted and what happened."
+  }
+}

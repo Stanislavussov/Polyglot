@@ -67,6 +67,8 @@ vi.mock("@polyglot/adapter-db", () => ({
   learningMistakeRepository: {},
   placementRepository: {},
   learningPathRepository: {},
+  studyContentRepository: {},
+  studyProgressRepository: {},
   studyDayRepository: {},
   mentorMessageRepository: {
     record: vi.fn().mockResolvedValue(undefined),

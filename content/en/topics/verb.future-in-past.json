@@ -1,0 +1,344 @@
+{
+  "id": "en.verb.future-in-past",
+  "kind": "topic",
+  "lang": "en",
+  "group": "verb",
+  "level": "B2",
+  "form": "was going to, would, was about to",
+  "variety": "en-GB",
+  "sources": [
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/talking-about-past",
+      "section": "The future in the past",
+      "reasons": [
+        "r1",
+        "r2"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/be-about-to-do-something",
+      "section": "be about to do something",
+      "reasons": [
+        "r3"
+      ],
+      "readOn": "2026-12-25"
+    }
+  ],
+  "prerequisites": [
+    "en.verb.future-choice"
+  ],
+  "related": [
+    "en.verb.used-to"
+  ],
+  "forms": [
+    [
+      "@plan",
+      "was / were going to",
+      "We were going to call."
+    ],
+    [
+      "@later",
+      "would",
+      "He would become my friend."
+    ],
+    [
+      "@soon",
+      "was / were about to",
+      "I was about to call."
+    ]
+  ],
+  "reasons": [
+    "r1",
+    "r2",
+    "r3"
+  ],
+  "examples": [
+    "We were going to leave early, but we overslept.",
+    "Nobody knew then that she would become president.",
+    "I was about to go to bed when somebody knocked."
+  ],
+  "lessons": [
+    {
+      "n": 1,
+      "place": "B2.1.3/6",
+      "notice": {
+        "text": "In 1966 my grandmother was going to be a dentist. She had the books and a place at university. She was about to get on the train when a man asked her for a light. She didn't smoke. He didn't either; he just wanted to talk. She missed the train. Later that man would become my grandfather. He always said he was going to buy her a new ticket. He never did, and she told us that story for years.",
+        "questions": [
+          {
+            "id": "n1/1",
+            "answer": "a dentist",
+            "wrong": [
+              "a teacher",
+              "a train driver"
+            ]
+          },
+          {
+            "id": "n1/2",
+            "answer": "just before she got on the train",
+            "wrong": [
+              "after the train left",
+              "on the train"
+            ]
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "id": "l1/1",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "I ___ call you, but my phone died.",
+          "answer": "was going to",
+          "wrong": [
+            "am going to",
+            "will"
+          ]
+        },
+        {
+          "id": "l1/2",
+          "kind": "order",
+          "reason": "r1",
+          "tiles": [
+            "we",
+            "were",
+            "going",
+            "to",
+            "walk,",
+            "but",
+            "it",
+            "started",
+            "raining"
+          ],
+          "accept": [
+            "We were going to walk, but it started raining."
+          ]
+        },
+        {
+          "id": "l1/3",
+          "kind": "choose",
+          "reason": "r2",
+          "prompt": "In 1990 he met Eva. He did not know that ten years later she ___ his boss.",
+          "answer": "would become",
+          "wrong": [
+            "will become",
+            "becomes"
+          ]
+        },
+        {
+          "id": "l1/4",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "It ___ to rain, but then the sun came out.",
+          "base": "go",
+          "accept": [
+            "was going"
+          ]
+        },
+        {
+          "id": "l1/5",
+          "kind": "join",
+          "reason": "r1",
+          "from": [
+            "My plan was to stay for a week.",
+            "I stayed for a year."
+          ],
+          "use": "but",
+          "start": "I was going to",
+          "accept": [
+            "I was going to stay for a week, but I stayed for a year.",
+            "I was going to stay for a week, but I stayed a year.",
+            "I was going to stay for a week, but stayed for a year.",
+            "I was going to stay for a week, but stayed a year.",
+            "I was going to stay a week, but I stayed for a year.",
+            "I was going to stay a week, but I stayed a year.",
+            "I was going to stay a week, but stayed for a year.",
+            "I was going to stay a week, but stayed a year."
+          ]
+        },
+        {
+          "id": "l1/6",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "I was ___ to leave when you rang: I already had my coat on.",
+          "answer": "about",
+          "wrong": [
+            "almost",
+            "soon"
+          ]
+        },
+        {
+          "id": "l1/7",
+          "kind": "fix",
+          "reason": "r2",
+          "prompt": "They said goodbye. They didn't know that they [will] meet again.",
+          "accept": [
+            "would",
+            "were going to",
+            "were to"
+          ]
+        },
+        {
+          "id": "l1/8",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "What ___ to say before I interrupted you?",
+          "base": "you / go",
+          "accept": [
+            "were you going"
+          ]
+        }
+      ],
+      "samples": [
+        "I was going to clean the flat, but I found an old photo album.",
+        "She was about to say yes when the phone rang."
+      ]
+    }
+  ],
+  "reserve": [
+    {
+      "id": "reserve/1",
+      "kind": "choose",
+      "reason": "r2",
+      "prompt": "He moved to Prague in 2001. He did not know that he ___ there for the rest of his life.",
+      "answer": "would stay",
+      "wrong": [
+        "will stay",
+        "stays"
+      ]
+    },
+    {
+      "id": "reserve/2",
+      "kind": "fix",
+      "reason": "r1",
+      "prompt": "We [are going] to have a picnic yesterday, but it rained.",
+      "accept": [
+        "were going"
+      ]
+    },
+    {
+      "id": "reserve/3",
+      "kind": "order",
+      "reason": "r3",
+      "tiles": [
+        "I",
+        "was",
+        "about",
+        "to",
+        "close",
+        "the shop",
+        "when",
+        "they",
+        "came",
+        "in"
+      ],
+      "accept": [
+        "I was about to close the shop when they came in.",
+        "When they came in, I was about to close the shop."
+      ]
+    },
+    {
+      "id": "reserve/4",
+      "kind": "form",
+      "reason": "r1",
+      "prompt": "I ___ to tell you yesterday, but I forgot.",
+      "base": "go",
+      "accept": [
+        "was going"
+      ]
+    },
+    {
+      "id": "reserve/5",
+      "kind": "choose",
+      "reason": "r2",
+      "prompt": "Nobody knew then that the tiny company ___ famous.",
+      "answer": "would become",
+      "wrong": [
+        "will become",
+        "becomes"
+      ]
+    },
+    {
+      "id": "reserve/6",
+      "kind": "fix",
+      "reason": "r3",
+      "prompt": "The film was just [near] to start when the lights came on again.",
+      "accept": [
+        "about"
+      ]
+    },
+    {
+      "id": "reserve/7",
+      "kind": "choose",
+      "reason": "r3",
+      "prompt": "The plane was ___ to take off when a man stood up and shouted.",
+      "answer": "about",
+      "wrong": [
+        "almost",
+        "just"
+      ]
+    },
+    {
+      "id": "reserve/8",
+      "kind": "form",
+      "reason": "r1",
+      "prompt": "She ___ to be a lawyer, but then she discovered the theatre.",
+      "base": "go",
+      "accept": [
+        "was going"
+      ]
+    },
+    {
+      "id": "reserve/9",
+      "kind": "join",
+      "reason": "r1",
+      "from": [
+        "Our plan was to sell the car.",
+        "It stopped working."
+      ],
+      "use": "but",
+      "start": "We were going to",
+      "accept": [
+        "We were going to sell the car, but it stopped working.",
+        "We were going to sell the car, but then it stopped working."
+      ]
+    },
+    {
+      "id": "reserve/10",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "Sorry, ___ you going to say something before I came in?",
+      "answer": "were",
+      "wrong": [
+        "will",
+        "did"
+      ]
+    },
+    {
+      "id": "reserve/11",
+      "kind": "fix",
+      "reason": "r1",
+      "prompt": "I was going [call] you, but it was too late.",
+      "accept": [
+        "to call"
+      ]
+    },
+    {
+      "id": "reserve/12",
+      "kind": "order",
+      "reason": "r2",
+      "tiles": [
+        "he",
+        "would",
+        "never",
+        "see",
+        "that house",
+        "again"
+      ],
+      "accept": [
+        "He would never see that house again.",
+        "He would never again see that house."
+      ]
+    }
+  ]
+}

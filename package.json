@@ -45,6 +45,7 @@
     "db:studio": "pnpm --filter @polyglot/adapter-db db:studio",
     "db:check": "pnpm --filter @polyglot/adapter-db db:check",
     "db:schema:report": "pnpm --filter @polyglot/adapter-db schema:report && pnpm reports:sync-admin",
+    "study": "node scripts/study.ts",
     "admin:seed": "pnpm --filter @polyglot/admin-api run seed",
     "demo-cards:warm": "pnpm --filter @polyglot/bot run demo-cards:warm",
     "ansible": "./scripts/run-ansible.sh",

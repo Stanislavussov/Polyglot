@@ -1,0 +1,30 @@
+{
+  "title": "What lay ahead",
+  "can": "tell what was still ahead at that time",
+  "about": "Tell what people planned then and what was waiting for them",
+  "rule": "You stand in the past and look ahead. A plan at that time: was / were going to. What was still ahead at that time: would. The very next moment: was about to.",
+  "choice": "To choose from: was / were going to, would, was / were about to.",
+  "labels": {
+    "plan": "A plan",
+    "later": "Still ahead",
+    "soon": "The next moment"
+  },
+  "reasons": {
+    "r1": "It was a plan at that time: was / were going to.",
+    "r2": "Seen from that time it was still ahead: would, not will.",
+    "r3": "Only a moment was left: was / were about to."
+  },
+  "examples": [
+    "That was the plan, but it did not happen.",
+    "Seen from then, it was still ahead.",
+    "One more minute and I would have been in bed."
+  ],
+  "notice": {
+    "n1/1": "What did the grandmother plan to become?",
+    "n1/2": "When did the man speak to her?"
+  },
+  "own": {
+    "1": "Remember a plan that did not work out. One sentence: what you were going to do and what came of it. You may invent it."
+  },
+  "extra": {}
+}

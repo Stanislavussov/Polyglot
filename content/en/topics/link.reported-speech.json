@@ -1,0 +1,655 @@
+{
+  "id": "en.link.reported-speech",
+  "kind": "topic",
+  "lang": "en",
+  "group": "link",
+  "level": "B2",
+  "form": "reported speech",
+  "variety": "en-GB",
+  "sources": [
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/reported-speech-statements",
+      "section": "Reported speech: statements",
+      "reasons": [
+        "r1",
+        "r2"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/tell",
+      "section": "GRAMMAR: tell",
+      "reasons": [
+        "r3"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/say",
+      "section": "GRAMMAR: say or tell",
+      "reasons": [
+        "r3"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2/reported-speech-questions",
+      "section": "Reported speech: questions",
+      "reasons": [
+        "r4",
+        "r5"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/infinitives",
+      "section": "Verbs with an object and the to-infinitive",
+      "reasons": [
+        "r6"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/reported-speech",
+      "section": "Reported speech",
+      "reasons": [
+        "r4",
+        "r6"
+      ],
+      "readOn": "2026-12-25"
+    }
+  ],
+  "prerequisites": [
+    "en.link.say-tell",
+    "en.link.embedded-question",
+    "en.verb.past-perfect"
+  ],
+  "related": [
+    "en.link.embedded-question"
+  ],
+  "forms": [
+    [
+      "@words",
+      "\"I am tired.\"",
+      "He said he was tired."
+    ],
+    [
+      "@question",
+      "\"Where do you live?\"",
+      "She asked where I lived."
+    ],
+    [
+      "@question",
+      "\"Are you ready?\"",
+      "They asked if I was ready."
+    ],
+    [
+      "@request",
+      "\"Please wait.\"",
+      "He asked me to wait."
+    ]
+  ],
+  "reasons": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6"
+  ],
+  "examples": [
+    "He said he was busy.",
+    "She asked me where I lived.",
+    "They asked us to wait."
+  ],
+  "lessons": [
+    {
+      "n": 1,
+      "place": "B2.1.5/2",
+      "notice": {
+        "text": "Our landlord spoke for one minute. \"I'm not selling the house,\" he said. \"But the roof is old, and I can't pay for it alone.\" Mrs Black told everyone that he was selling the house. Mr Green said that the roof had fallen in. My brother said the landlord had no money and would soon leave the country. By evening somebody had brought him a farewell cake. He said it was delicious and asked what we were celebrating.",
+        "questions": [
+          {
+            "id": "n1/1",
+            "answer": "The roof is old.",
+            "wrong": [
+              "The roof has fallen in.",
+              "The house is for sale."
+            ]
+          },
+          {
+            "id": "n1/2",
+            "answer": "People thought he was leaving.",
+            "wrong": [
+              "It was his birthday.",
+              "He had repaired the roof."
+            ]
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "id": "l1/1",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "At breakfast he said he ___ tired, but by noon he was playing football.",
+          "answer": "was",
+          "wrong": [
+            "will be",
+            "be"
+          ]
+        },
+        {
+          "id": "l1/2",
+          "kind": "join",
+          "reason": "r2",
+          "from": [
+            "\"I can't swim,\" she told me."
+          ],
+          "start": "She told me",
+          "accept": [
+            "She told me she couldn't swim.",
+            "She told me she can't swim.",
+            "She told me that she couldn't swim.",
+            "She told me that she can't swim."
+          ]
+        },
+        {
+          "id": "l1/3",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "My sister ___ me that the shop was closed.",
+          "answer": "told",
+          "wrong": [
+            "said",
+            "spoke"
+          ]
+        },
+        {
+          "id": "l1/4",
+          "kind": "form",
+          "reason": "r1",
+          "prompt": "Last week you said you ___ me, but you didn't come.",
+          "base": "help",
+          "accept": [
+            "would help",
+            "were going to help"
+          ]
+        },
+        {
+          "id": "l1/5",
+          "kind": "sort",
+          "reason": "r3",
+          "groups": [
+            "say",
+            "tell"
+          ],
+          "items": [
+            {
+              "text": "… that she was ill",
+              "group": 0
+            },
+            {
+              "text": "… me that she was ill",
+              "group": 1
+            },
+            {
+              "text": "… to us, \"Wait here!\"",
+              "group": 0
+            },
+            {
+              "text": "… us that it was late",
+              "group": 1
+            }
+          ]
+        },
+        {
+          "id": "l1/6",
+          "kind": "fix",
+          "reason": "r3",
+          "prompt": "He [said] us that the road was closed.",
+          "accept": [
+            "told"
+          ]
+        },
+        {
+          "id": "l1/7",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "He promised that he ___ there at six, but he came at eight.",
+          "answer": "would be",
+          "wrong": [
+            "will be",
+            "is"
+          ]
+        },
+        {
+          "id": "l1/8",
+          "kind": "join",
+          "reason": "r2",
+          "from": [
+            "\"We're moving to Leeds,\" they told us."
+          ],
+          "start": "They told us",
+          "accept": [
+            "They told us they were moving to Leeds.",
+            "They told us they are moving to Leeds.",
+            "They told us that they were moving to Leeds.",
+            "They told us that they are moving to Leeds."
+          ]
+        }
+      ],
+      "samples": [
+        "My brother said he would fix the tap, but it is still dripping.",
+        "She told me she loved the soup, and then she gave it to the dog."
+      ]
+    },
+    {
+      "n": 2,
+      "place": "B2.1.5/4",
+      "exercises": [
+        {
+          "id": "l2/1",
+          "kind": "choose",
+          "reason": "r4",
+          "prompt": "She asked me where ___.",
+          "answer": "I lived",
+          "wrong": [
+            "did I live",
+            "do I live"
+          ]
+        },
+        {
+          "id": "l2/2",
+          "kind": "join",
+          "reason": "r4",
+          "from": [
+            "\"Where is the station?\" he asked me."
+          ],
+          "start": "He asked me",
+          "accept": [
+            "He asked me where the station was.",
+            "He asked me where the station is."
+          ]
+        },
+        {
+          "id": "l2/3",
+          "kind": "choose",
+          "reason": "r5",
+          "prompt": "They asked ___ we had children.",
+          "answer": "if",
+          "wrong": [
+            "that",
+            "do"
+          ]
+        },
+        {
+          "id": "l2/4",
+          "kind": "order",
+          "reason": "r4",
+          "tiles": [
+            "he",
+            "wanted",
+            "to",
+            "know",
+            "what time",
+            "it",
+            "was"
+          ],
+          "accept": [
+            "He wanted to know what time it was."
+          ]
+        },
+        {
+          "id": "l2/5",
+          "kind": "fix",
+          "reason": "r4",
+          "prompt": "She asked me where [did I work].",
+          "accept": [
+            "I worked",
+            "I work",
+            "I was working"
+          ]
+        },
+        {
+          "id": "l2/6",
+          "kind": "join",
+          "reason": "r5",
+          "from": [
+            "\"Do you speak Czech?\" she asked me."
+          ],
+          "use": "if",
+          "start": "She asked me",
+          "accept": [
+            "She asked me if I spoke Czech.",
+            "She asked me if I speak Czech."
+          ]
+        },
+        {
+          "id": "l2/7",
+          "kind": "choose",
+          "reason": "r4",
+          "prompt": "I asked him how much the bike ___.",
+          "answer": "cost",
+          "wrong": [
+            "did cost",
+            "does it cost"
+          ]
+        },
+        {
+          "id": "l2/8",
+          "kind": "fix",
+          "reason": "r5",
+          "prompt": "He asked [that] I was hungry.",
+          "accept": [
+            "if",
+            "whether"
+          ]
+        },
+        {
+          "id": "l2/9",
+          "kind": "order",
+          "reason": "r4",
+          "tiles": [
+            "nobody",
+            "asked",
+            "me",
+            "why",
+            "I",
+            "was",
+            "late"
+          ],
+          "accept": [
+            "Nobody asked me why I was late."
+          ]
+        },
+        {
+          "id": "l2/10",
+          "kind": "join",
+          "reason": "r4",
+          "from": [
+            "\"When does the film start?\" Tom asked."
+          ],
+          "start": "Tom asked",
+          "accept": [
+            "Tom asked when the film started.",
+            "Tom asked when the film starts.",
+            "Tom asked when the film would start."
+          ]
+        }
+      ],
+      "samples": [
+        "A man asked me if I was happy. I said it was only Tuesday. He asked what I did on Fridays.",
+        "The dentist asked me how my holiday had been. I couldn't answer. She asked if I was all right."
+      ]
+    },
+    {
+      "n": 3,
+      "place": "B2.1.5/6",
+      "exercises": [
+        {
+          "id": "l3/1",
+          "kind": "choose",
+          "reason": "r6",
+          "prompt": "He asked me ___ the window.",
+          "answer": "to open",
+          "wrong": [
+            "open",
+            "opening"
+          ]
+        },
+        {
+          "id": "l3/2",
+          "kind": "join",
+          "reason": "r6",
+          "from": [
+            "\"Don't touch the wire!\" she told me."
+          ],
+          "start": "She told me",
+          "accept": [
+            "She told me not to touch the wire.",
+            "She told me to not touch the wire."
+          ]
+        },
+        {
+          "id": "l3/3",
+          "kind": "choose",
+          "reason": "r6",
+          "prompt": "The doctor advised him ___ more water.",
+          "answer": "to drink",
+          "wrong": [
+            "drinking",
+            "drink"
+          ]
+        },
+        {
+          "id": "l3/4",
+          "kind": "fix",
+          "reason": "r3",
+          "prompt": "They told [to us] to wait.",
+          "accept": [
+            "us"
+          ]
+        },
+        {
+          "id": "l3/5",
+          "kind": "order",
+          "reason": "r6",
+          "tiles": [
+            "she",
+            "warned",
+            "me",
+            "not",
+            "to",
+            "swim",
+            "there"
+          ],
+          "accept": [
+            "She warned me not to swim there.",
+            "She warned me to not swim there."
+          ]
+        },
+        {
+          "id": "l3/6",
+          "kind": "choose",
+          "reason": "r6",
+          "prompt": "My boss ___ me to come earlier.",
+          "answer": "asked",
+          "wrong": [
+            "said",
+            "suggested"
+          ]
+        },
+        {
+          "id": "l3/7",
+          "kind": "join",
+          "reason": "r6",
+          "from": [
+            "\"Please wait outside,\" the nurse said to us."
+          ],
+          "start": "The nurse asked us",
+          "accept": [
+            "The nurse asked us to wait outside.",
+            "The nurse asked us to please wait outside."
+          ]
+        },
+        {
+          "id": "l3/8",
+          "kind": "form",
+          "reason": "r6",
+          "prompt": "I told you ___ anyone!",
+          "base": "not / tell",
+          "accept": [
+            "not to tell",
+            "to not tell"
+          ]
+        },
+        {
+          "id": "l3/9",
+          "kind": "choose",
+          "reason": "r6",
+          "prompt": "She asked us ___ so loudly.",
+          "answer": "not to talk",
+          "wrong": [
+            "don't talk",
+            "to don't talk"
+          ]
+        },
+        {
+          "id": "l3/10",
+          "kind": "fix",
+          "reason": "r6",
+          "prompt": "He advised me [see] a lawyer.",
+          "accept": [
+            "to see"
+          ]
+        }
+      ],
+      "samples": [
+        "My grandmother told me never to buy cheap shoes. She advised me to save a little every month. I bought the shoes.",
+        "The guide asked us to stay together. He warned us not to feed the monkeys. The monkeys told us nothing."
+      ]
+    }
+  ],
+  "reserve": [
+    {
+      "id": "reserve/1",
+      "kind": "choose",
+      "reason": "r3",
+      "prompt": "Tom ___ that he was sorry.",
+      "answer": "said",
+      "wrong": [
+        "told",
+        "asked"
+      ]
+    },
+    {
+      "id": "reserve/2",
+      "kind": "join",
+      "reason": "r5",
+      "from": [
+        "\"Are you ready?\" they asked us."
+      ],
+      "use": "if",
+      "start": "They asked us",
+      "accept": [
+        "They asked us if we were ready.",
+        "They asked us if we are ready."
+      ]
+    },
+    {
+      "id": "reserve/3",
+      "kind": "fix",
+      "reason": "r4",
+      "prompt": "I asked her what [was her name].",
+      "accept": [
+        "her name was",
+        "her name is"
+      ]
+    },
+    {
+      "id": "reserve/4",
+      "kind": "form",
+      "reason": "r1",
+      "prompt": "In 2019 he promised he ___ the village, but now he lives in Madrid.",
+      "base": "never / leave",
+      "accept": [
+        "would never leave"
+      ]
+    },
+    {
+      "id": "reserve/5",
+      "kind": "choose",
+      "reason": "r3",
+      "prompt": "I don't remember who ___ me about it.",
+      "answer": "told",
+      "wrong": [
+        "said",
+        "spoke"
+      ]
+    },
+    {
+      "id": "reserve/6",
+      "kind": "join",
+      "reason": "r6",
+      "from": [
+        "\"Don't open the box,\" he told me."
+      ],
+      "start": "He told me",
+      "accept": [
+        "He told me not to open the box.",
+        "He told me to not open the box."
+      ]
+    },
+    {
+      "id": "reserve/7",
+      "kind": "choose",
+      "reason": "r5",
+      "prompt": "She asked me ___ I could drive.",
+      "answer": "whether",
+      "wrong": [
+        "that",
+        "do"
+      ]
+    },
+    {
+      "id": "reserve/8",
+      "kind": "fix",
+      "reason": "r6",
+      "prompt": "The guide told us [stay] together.",
+      "accept": [
+        "to stay"
+      ]
+    },
+    {
+      "id": "reserve/9",
+      "kind": "order",
+      "reason": "r4",
+      "tiles": [
+        "he",
+        "asked",
+        "me",
+        "how old",
+        "I",
+        "was"
+      ],
+      "accept": [
+        "He asked me how old I was."
+      ]
+    },
+    {
+      "id": "reserve/10",
+      "kind": "choose",
+      "reason": "r6",
+      "prompt": "The teacher told us ___ our phones.",
+      "answer": "to put away",
+      "wrong": [
+        "put away",
+        "putting away"
+      ]
+    },
+    {
+      "id": "reserve/11",
+      "kind": "form",
+      "reason": "r1",
+      "prompt": "On Monday she said she ___ come, but on Friday she was busy.",
+      "base": "can",
+      "accept": [
+        "could"
+      ]
+    },
+    {
+      "id": "reserve/12",
+      "kind": "join",
+      "reason": "r4",
+      "from": [
+        "\"What do you want?\" the man asked me."
+      ],
+      "start": "The man asked me",
+      "accept": [
+        "The man asked me what I wanted.",
+        "The man asked me what I want."
+      ]
+    }
+  ]
+}

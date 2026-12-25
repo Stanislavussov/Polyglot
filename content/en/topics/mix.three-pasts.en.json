@@ -1,0 +1,19 @@
+{
+  "title": "Three pasts",
+  "can": "choose between background, event and what was even earlier",
+  "about": "Put a story together: background, event and what came before",
+  "rule": "Ask yourself: is it background, an event, or even earlier?",
+  "choice": "Three forms to choose from: was / were + -ing, past simple, had + past participle.",
+  "reasons": {
+    "r1": "It was still going on. Background: was / were + -ing.",
+    "r2": "Events in their order, or how many times something happened. Past simple.",
+    "r3": "It was before what the story is about: had + past participle."
+  },
+  "own": {
+    "1": "Who was in the kitchen when the cake disappeared? Three sentences: what was going on, what happened, and what had happened before."
+  },
+  "extra": {},
+  "labels": {},
+  "notice": {},
+  "examples": []
+}

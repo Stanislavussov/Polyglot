@@ -1,0 +1,372 @@
+{
+  "id": "en.noun.adjective-order",
+  "kind": "topic",
+  "lang": "en",
+  "group": "noun",
+  "level": "B2",
+  "form": "order of adjectives",
+  "variety": "en-GB",
+  "sources": [
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/adjective-order",
+      "section": "Three or more adjectives",
+      "reasons": [
+        "r1",
+        "r2"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/long",
+      "section": "GRAMMAR: Order of adjectives",
+      "reasons": [
+        "r2"
+      ],
+      "readOn": "2026-12-25"
+    }
+  ],
+  "prerequisites": [
+    "en.noun.adjective-place"
+  ],
+  "related": [
+    "en.noun.adjective-place"
+  ],
+  "forms": [
+    [
+      "@opinion",
+      "lovely, ugly"
+    ],
+    [
+      "@size",
+      "small, long"
+    ],
+    [
+      "@shape",
+      "round, square"
+    ],
+    [
+      "@age",
+      "old, new"
+    ],
+    [
+      "@colour",
+      "red, black"
+    ],
+    [
+      "@origin",
+      "Italian, Polish"
+    ],
+    [
+      "@material",
+      "wooden, glass"
+    ]
+  ],
+  "reasons": [
+    "r1",
+    "r2"
+  ],
+  "examples": [
+    "It was a lovely little old house.",
+    "I need a big round white plate.",
+    "He wore old black Italian shoes."
+  ],
+  "lessons": [
+    {
+      "n": 1,
+      "place": "B2.1.2/4",
+      "notice": {
+        "text": "FOR SALE: one beautiful old Italian coffee machine. It makes wonderful coffee and a terrible noise. It comes with four small white cups. There were six, but I have a large ginger cat. He isn't for sale, although the neighbours often ask. I am selling the machine because my doctor says I should sleep more. Price: fifty pounds, or one quiet new machine. Please call after ten. I am awake before ten too, but not friendly.",
+        "questions": [
+          {
+            "id": "n1/1",
+            "answer": "The cat broke two.",
+            "wrong": [
+              "The owner sold two.",
+              "The machine broke two."
+            ]
+          },
+          {
+            "id": "n1/2",
+            "answer": "old and Italian",
+            "wrong": [
+              "new and quiet",
+              "small and white"
+            ]
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "id": "l1/1",
+          "kind": "choose",
+          "reason": "r2",
+          "prompt": "She was carrying a ___ bag.",
+          "answer": "small old leather",
+          "wrong": [
+            "leather old small",
+            "old leather small"
+          ]
+        },
+        {
+          "id": "l1/2",
+          "kind": "sort",
+          "reason": "r1",
+          "groups": [
+            "opinion",
+            "fact"
+          ],
+          "items": [
+            {
+              "text": "a lovely day",
+              "group": 0
+            },
+            {
+              "text": "a wooden spoon",
+              "group": 1
+            },
+            {
+              "text": "a boring film",
+              "group": 0
+            },
+            {
+              "text": "a square table",
+              "group": 1
+            }
+          ]
+        },
+        {
+          "id": "l1/3",
+          "kind": "order",
+          "reason": "r2",
+          "tiles": [
+            "he",
+            "wore",
+            "a",
+            "long",
+            "black",
+            "coat"
+          ],
+          "accept": [
+            "He wore a long black coat."
+          ]
+        },
+        {
+          "id": "l1/4",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "We bought a ___ table.",
+          "answer": "beautiful round glass",
+          "wrong": [
+            "glass round beautiful",
+            "round glass beautiful"
+          ]
+        },
+        {
+          "id": "l1/5",
+          "kind": "fix",
+          "reason": "r2",
+          "prompt": "I found a [silver tiny] key under the mat.",
+          "accept": [
+            "tiny silver"
+          ]
+        },
+        {
+          "id": "l1/6",
+          "kind": "order",
+          "reason": "r1",
+          "tiles": [
+            "we",
+            "stayed",
+            "in",
+            "a",
+            "lovely",
+            "little",
+            "stone",
+            "house"
+          ],
+          "accept": [
+            "We stayed in a lovely little stone house."
+          ]
+        },
+        {
+          "id": "l1/7",
+          "kind": "choose",
+          "reason": "r2",
+          "prompt": "My grandfather drives a ___ car.",
+          "answer": "big old German",
+          "wrong": [
+            "German old big",
+            "old German big"
+          ]
+        },
+        {
+          "id": "l1/8",
+          "kind": "join",
+          "reason": "r1",
+          "from": [
+            "It's a lamp.",
+            "It's green.",
+            "It's plastic and ugly."
+          ],
+          "start": "It's an",
+          "accept": [
+            "It's an ugly green plastic lamp."
+          ]
+        }
+      ],
+      "samples": [
+        "I have a lovely old wooden desk.",
+        "She always wears a long grey woollen scarf."
+      ]
+    }
+  ],
+  "reserve": [
+    {
+      "id": "reserve/1",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "There was a ___ cat on the roof.",
+      "answer": "beautiful big black",
+      "wrong": [
+        "black beautiful big",
+        "big black beautiful"
+      ]
+    },
+    {
+      "id": "reserve/2",
+      "kind": "fix",
+      "reason": "r2",
+      "prompt": "He gave me a [wooden little] box.",
+      "accept": [
+        "little wooden"
+      ]
+    },
+    {
+      "id": "reserve/3",
+      "kind": "order",
+      "reason": "r2",
+      "tiles": [
+        "she",
+        "has",
+        "long",
+        "brown",
+        "hair"
+      ],
+      "accept": [
+        "She has long brown hair."
+      ]
+    },
+    {
+      "id": "reserve/4",
+      "kind": "choose",
+      "reason": "r2",
+      "prompt": "I'd like a ___ bowl for the salad.",
+      "answer": "large round wooden",
+      "wrong": [
+        "wooden round large",
+        "round wooden large"
+      ]
+    },
+    {
+      "id": "reserve/5",
+      "kind": "join",
+      "reason": "r2",
+      "from": [
+        "It's a jacket.",
+        "It's leather.",
+        "It's brown and old."
+      ],
+      "start": "It's an",
+      "accept": [
+        "It's an old brown leather jacket."
+      ]
+    },
+    {
+      "id": "reserve/6",
+      "kind": "fix",
+      "reason": "r1",
+      "prompt": "What a [new lovely] dress!",
+      "accept": [
+        "lovely new"
+      ]
+    },
+    {
+      "id": "reserve/7",
+      "kind": "order",
+      "reason": "r1",
+      "tiles": [
+        "they",
+        "live",
+        "in",
+        "an",
+        "ugly",
+        "modern",
+        "building"
+      ],
+      "accept": [
+        "They live in an ugly modern building."
+      ]
+    },
+    {
+      "id": "reserve/8",
+      "kind": "choose",
+      "reason": "r2",
+      "prompt": "The thief was driving a ___ van.",
+      "answer": "small blue French",
+      "wrong": [
+        "French blue small",
+        "blue French small"
+      ]
+    },
+    {
+      "id": "reserve/9",
+      "kind": "fix",
+      "reason": "r2",
+      "prompt": "We ate at a [plastic white] table.",
+      "accept": [
+        "white plastic"
+      ]
+    },
+    {
+      "id": "reserve/10",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "It was a ___ film about a family.",
+      "answer": "wonderful old Polish",
+      "wrong": [
+        "Polish old wonderful",
+        "old Polish wonderful"
+      ]
+    },
+    {
+      "id": "reserve/11",
+      "kind": "join",
+      "reason": "r1",
+      "from": [
+        "It's a scarf.",
+        "It's silk.",
+        "It's red and beautiful."
+      ],
+      "start": "It's a",
+      "accept": [
+        "It's a beautiful red silk scarf."
+      ]
+    },
+    {
+      "id": "reserve/12",
+      "kind": "order",
+      "reason": "r2",
+      "tiles": [
+        "he",
+        "collects",
+        "small",
+        "old",
+        "glass",
+        "bottles"
+      ],
+      "accept": [
+        "He collects small old glass bottles."
+      ]
+    }
+  ]
+}

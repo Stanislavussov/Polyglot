@@ -210,6 +210,7 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     name: "Practise",
     items: [
       { name: "Review (cards)", feature: "cards", modes: ["Due words", "Ahead of time", "Card front settings"] },
+      { name: "Grammar lessons", feature: "rules", about: "Topics with a rule and exercises, English first" },
       { name: "Grammar check", feature: "grammar", gate: { limit: "grammar" } },
       { name: "My mistakes", feature: "mistakes" },
       { name: "Path", feature: "path", about: "The level test for now", modes: ["Level test"] },

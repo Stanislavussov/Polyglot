@@ -1,0 +1,353 @@
+{
+  "id": "en.link.as-if",
+  "kind": "topic",
+  "lang": "en",
+  "group": "link",
+  "level": "B2",
+  "form": "look like, look as if, look + adjective",
+  "variety": "en-GB",
+  "sources": [
+    {
+      "url": "https://learnenglish.britishcouncil.org/free-resources/grammar/b1-b2-grammar/using-as-like",
+      "section": "Using as and like",
+      "reasons": [
+        "r1"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/look",
+      "section": "look: linking verb; look as if",
+      "reasons": [
+        "r2",
+        "r3"
+      ],
+      "readOn": "2026-12-25"
+    },
+    {
+      "url": "https://www.ldoceonline.com/dictionary/as",
+      "section": "USAGE: as, like, as if",
+      "reasons": [
+        "r1",
+        "r3"
+      ],
+      "readOn": "2026-12-25"
+    }
+  ],
+  "prerequisites": [
+    "en.sent.what-like",
+    "en.verb.look-seem"
+  ],
+  "related": [
+    "en.verb.look-seem"
+  ],
+  "forms": [
+    [
+      "@noun",
+      "like",
+      "It looks like a rabbit."
+    ],
+    [
+      "@clause",
+      "as if / as though",
+      "It looks as if it is broken."
+    ],
+    [
+      "@adjective",
+      "—",
+      "It looks old."
+    ]
+  ],
+  "reasons": [
+    "r1",
+    "r2",
+    "r3"
+  ],
+  "examples": [
+    "He looks like his father.",
+    "It looks as if it's going to rain.",
+    "You look happy."
+  ],
+  "lessons": [
+    {
+      "n": 1,
+      "place": "B2.1.2/6",
+      "notice": {
+        "text": "\"What does he look like?\" the policeman asked. \"He looks like a teacher,\" I said. \"Round glasses, an old jacket. He looks tired.\" \"Did he say anything?\" \"No, but he looked as if he wanted to sing.\" The policeman stopped writing. \"And the bag?\" \"It looked heavy. It sounded as if there were plates in it.\" The policeman sighed and opened the door. \"Is this the man?\" It was my new neighbour. He was moving in.",
+        "questions": [
+          {
+            "id": "n1/1",
+            "answer": "moving into a flat",
+            "wrong": [
+              "stealing plates",
+              "going to school"
+            ]
+          },
+          {
+            "id": "n1/2",
+            "answer": "because of the sound",
+            "wrong": [
+              "because of the smell",
+              "because the man said so"
+            ]
+          }
+        ]
+      },
+      "exercises": [
+        {
+          "id": "l1/1",
+          "kind": "choose",
+          "reason": "r1",
+          "prompt": "Your brother looks ___ a film star.",
+          "answer": "like",
+          "wrong": [
+            "as if",
+            "as"
+          ]
+        },
+        {
+          "id": "l1/2",
+          "kind": "sort",
+          "reason": "r1",
+          "groups": [
+            "noun",
+            "clause"
+          ],
+          "items": [
+            {
+              "text": "a wet dog",
+              "group": 0
+            },
+            {
+              "text": "he hasn't slept",
+              "group": 1
+            },
+            {
+              "text": "an old friend",
+              "group": 0
+            },
+            {
+              "text": "it's going to rain",
+              "group": 1
+            }
+          ]
+        },
+        {
+          "id": "l1/3",
+          "kind": "choose",
+          "reason": "r2",
+          "prompt": "You look ___. Go to bed!",
+          "answer": "tired",
+          "wrong": [
+            "tiredly",
+            "like tired"
+          ]
+        },
+        {
+          "id": "l1/4",
+          "kind": "fix",
+          "reason": "r1",
+          "prompt": "That cloud looks [as if] a rabbit.",
+          "accept": [
+            "like"
+          ]
+        },
+        {
+          "id": "l1/5",
+          "kind": "order",
+          "reason": "r3",
+          "tiles": [
+            "it",
+            "looks",
+            "as if",
+            "nobody",
+            "lives",
+            "here"
+          ],
+          "accept": [
+            "It looks as if nobody lives here."
+          ]
+        },
+        {
+          "id": "l1/6",
+          "kind": "choose",
+          "reason": "r3",
+          "prompt": "It sounds ___ they're having a party next door.",
+          "answer": "as if",
+          "wrong": [
+            "as",
+            "so"
+          ]
+        },
+        {
+          "id": "l1/7",
+          "kind": "join",
+          "reason": "r3",
+          "from": [
+            "Her eyes are red. Perhaps she has been crying."
+          ],
+          "use": "as if",
+          "start": "She looks",
+          "accept": [
+            "She looks as if she has been crying."
+          ]
+        },
+        {
+          "id": "l1/8",
+          "kind": "fix",
+          "reason": "r2",
+          "prompt": "The soup smells [deliciously].",
+          "accept": [
+            "delicious"
+          ]
+        }
+      ],
+      "samples": [
+        "My cat looks as if she has a secret.",
+        "This coffee smells like burnt toast."
+      ]
+    }
+  ],
+  "reserve": [
+    {
+      "id": "reserve/1",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "This cheese smells ___ old socks.",
+      "answer": "like",
+      "wrong": [
+        "as if",
+        "as"
+      ]
+    },
+    {
+      "id": "reserve/2",
+      "kind": "fix",
+      "reason": "r2",
+      "prompt": "He looks [angrily]. What have you done?",
+      "accept": [
+        "angry"
+      ]
+    },
+    {
+      "id": "reserve/3",
+      "kind": "order",
+      "reason": "r3",
+      "tiles": [
+        "you",
+        "look",
+        "as if",
+        "you",
+        "have seen",
+        "a ghost"
+      ],
+      "accept": [
+        "You look as if you have seen a ghost."
+      ]
+    },
+    {
+      "id": "reserve/4",
+      "kind": "choose",
+      "reason": "r3",
+      "prompt": "The house looks ___ nobody has lived there for years.",
+      "answer": "as if",
+      "wrong": [
+        "as",
+        "so"
+      ]
+    },
+    {
+      "id": "reserve/5",
+      "kind": "fix",
+      "reason": "r1",
+      "prompt": "It tastes [as] chicken.",
+      "accept": [
+        "like"
+      ]
+    },
+    {
+      "id": "reserve/6",
+      "kind": "join",
+      "reason": "r3",
+      "from": [
+        "Perhaps he needs help."
+      ],
+      "use": "as if",
+      "start": "He looks",
+      "accept": [
+        "He looks as if he needs help."
+      ]
+    },
+    {
+      "id": "reserve/7",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "The baby looks ___ his grandfather.",
+      "answer": "like",
+      "wrong": [
+        "as",
+        "as though"
+      ]
+    },
+    {
+      "id": "reserve/8",
+      "kind": "order",
+      "reason": "r1",
+      "tiles": [
+        "it",
+        "sounds",
+        "like",
+        "a",
+        "good",
+        "idea"
+      ],
+      "accept": [
+        "It sounds like a good idea."
+      ]
+    },
+    {
+      "id": "reserve/9",
+      "kind": "fix",
+      "reason": "r2",
+      "prompt": "You sound [happily] today. Any news?",
+      "accept": [
+        "happy"
+      ]
+    },
+    {
+      "id": "reserve/10",
+      "kind": "choose",
+      "reason": "r1",
+      "prompt": "Look at that sky! It looks ___ snow.",
+      "answer": "like",
+      "wrong": [
+        "as if",
+        "as"
+      ]
+    },
+    {
+      "id": "reserve/11",
+      "kind": "join",
+      "reason": "r3",
+      "from": [
+        "Perhaps they know each other."
+      ],
+      "use": "as though",
+      "start": "They look",
+      "accept": [
+        "They look as though they know each other."
+      ]
+    },
+    {
+      "id": "reserve/12",
+      "kind": "choose",
+      "reason": "r2",
+      "prompt": "That sofa looks ___, but it isn't.",
+      "answer": "comfortable",
+      "wrong": [
+        "comfortably",
+        "like comfortable"
+      ]
+    }
+  ]
+}

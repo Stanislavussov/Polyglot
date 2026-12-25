@@ -2,6 +2,7 @@ import type { FeatureState } from "@polyglot/core/paid-features";
 import {
   AudioLines,
   Baby,
+  BookOpenText,
   Candy,
   ListChecks,
   MessageSquareQuote,
@@ -74,6 +75,7 @@ export const ACTIVITY_GROUPS: readonly ActivityGroup[] = [
   {
     key: "practice",
     modes: [
+      { page: "rules", href: "/learn/rules/", icon: BookOpenText, hue: "violet" },
       { page: "talk", href: "/learn/talk/", icon: AudioLines, hue: "red", hidden: true },
       { page: "lesson", href: "/learn/lesson/", icon: Presentation, hue: "green" },
       { page: "grammar", href: "/learn/grammar/", icon: SpellCheck2, hue: "blue" },

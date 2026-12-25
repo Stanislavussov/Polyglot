@@ -63,6 +63,9 @@ export const PAGES = {
   learn: "/learn/",
   games: "/learn/games/",
   mentor: "/learn/mentor/",
+  rules: "/learn/rules/",
+  rulesTopic: "/learn/rules/?topic=en.verb.past-background",
+  rulesLesson: "/learn/rules/?lesson=en.verb.past-background/1",
   grammar: "/learn/grammar/",
   expressions: "/learn/expressions/",
   pick: "/learn/pick/",
@@ -650,6 +653,79 @@ async function pathWalk(page, shot) {
   await page.locator("[role=progressbar]").waitFor({ state: "detached" });
   await check("done");
   return states;
+}
+
+/** The list with all topics open; and the way back from a topic. */
+async function rulesWalk(page, shot) {
+  await page.locator("details summary").click();
+  await page.waitForTimeout(300);
+  await shot("all");
+  const states = { all: { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) } };
+  await page.locator("details a").first().click();
+  await page.locator("table").waitFor();
+  await page.goBack();
+  await page.locator("details summary").waitFor();
+  return states;
+}
+
+/** A whole lesson: each kind of exercise asked and answered, a miss that comes back, one's own phrase, the end. */
+async function lessonWalk(page, shot) {
+  const states = {};
+  const check = async (state) => {
+    await page.waitForTimeout(400);
+    states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+    await shot(state);
+  };
+  const next = page.locator("article.card .page-action .btn-primary");
+  const seen = new Set();
+  for (let left = 40; left > 0; left--) {
+    await page.waitForTimeout(380);
+    const form = page.locator("article.card form");
+    if ((await form.count()) === 0) {
+      if (await page.locator("article.card textarea").count()) {
+        await page.locator("article.card textarea").fill("I was reading when the lights went out.");
+        await check("own");
+        await next.click();
+        await check("compared");
+        await next.click();
+        await page.locator("article.card textarea").waitFor({ state: "detached" });
+        await check("end");
+        return states;
+      }
+      await check("rule");
+      await next.click();
+      continue;
+    }
+    const kind = (await form.locator("fieldset").count()) ? "sort" : (await form.locator("input[type=text]").count()) ? "text" : (await form.locator(".filter-chip").count()) ? "order" : "choose";
+    const first = !seen.has(kind);
+    seen.add(kind);
+    if (first) await check(kind);
+    const place = () => next.evaluate((el) => el.getBoundingClientRect().top + (getComputedStyle(el.parentElement).position === "fixed" ? 0 : scrollY));
+    const button = (await next.count()) ? await place() : null;
+    if (kind === "choose") await form.locator(".choice").first().dblclick();
+    if (kind === "text") {
+      await form.locator("input[type=text]").fill("something else");
+      await form.locator("input[type=text]").press("Enter");
+    }
+    if (kind === "order") for (const tile of await form.locator("[aria-labelledby] .filter-chip").all()) await tile.click();
+    if (kind === "sort") for (const row of await form.locator("fieldset").all()) await row.locator("label").first().click();
+    if (kind === "order" || kind === "sort") await next.dblclick();
+    await form.locator("[id].rounded-2xl").waitFor();
+    if (first) await check(`${kind}-answered`);
+    const after = await place();
+    if (button !== null && Math.abs(button - after) > 1) throw new Error(`the button moved by ${after - button}px once a "${kind}" was answered`);
+    await page.waitForTimeout(400);
+    const hidden = await page.evaluate(() => {
+      const said = document.querySelector("article.card form [id].rounded-2xl").getBoundingClientRect();
+      const bar = document.querySelector(".page-action");
+      return said.bottom > (getComputedStyle(bar).position === "fixed" ? bar.getBoundingClientRect().top : innerHeight) + 1 && said.top > 80;
+    });
+    if (hidden) throw new Error(`what is said about a "${kind}" answer is under the button or off the screen`);
+    if (!(await next.evaluate((el) => el === document.activeElement))) throw new Error("the focus is not on Next after an answer");
+    await page.waitForTimeout(380);
+    await next.click();
+  }
+  throw new Error("the lesson has no end");
 }
 
 /** "Send to a friend" from a word: whom to pick, then the link for someone new, then the same with no friends at all. */
@@ -1290,6 +1366,8 @@ async function audit() {
           articles: articleWalk,
           pick: pickWalk,
           path: pathWalk,
+          rules: rulesWalk,
+          rulesLesson: lessonWalk,
           steps: stepsWalk,
           settings: levelsWalk,
           welcome: welcomeWalk,

@@ -167,6 +167,8 @@ export function createServicesStub(overrides: Partial<ServiceContainer> = {}): S
     wordReviewRepository: autoMockObject<ServiceContainer["wordReviewRepository"]>(),
     conversationRepository: autoMockObject<ServiceContainer["conversationRepository"]>(),
     learningPathRepository: autoMockObject<ServiceContainer["learningPathRepository"]>(),
+    studyContentRepository: autoMockObject<ServiceContainer["studyContentRepository"]>(),
+    studyProgressRepository: autoMockObject<ServiceContainer["studyProgressRepository"]>(),
     progressRepository: autoMockObject<ServiceContainer["progressRepository"]>(),
     studyDayRepository: autoMockObject<ServiceContainer["studyDayRepository"]>(),
     placementRepository: autoMockObject<ServiceContainer["placementRepository"]>(),

@@ -257,6 +257,8 @@ export interface IssueReport {
   description: string;
   /** base64 of the picture, already within the server's size limit. */
   screenshot?: string;
+  /** An exercise of a lesson, `en.verb.past-perfect#l2/3`, and the version that was on screen. */
+  content?: { ref: string; hash: string };
 }
 
 export type SettingsPatch = Partial<Pick<Settings, "interfaceLang" | "nativeLang" | "learningLangs" | "levels">> & {
@@ -511,6 +513,7 @@ export type LearnPageName =
   | "learn"
   | "games"
   | "mentor"
+  | "rules"
   | "grammar"
   | "expressions"
   | "pick"

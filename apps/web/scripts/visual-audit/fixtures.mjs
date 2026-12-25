@@ -6,6 +6,46 @@
  */
 import { createFeedSession } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
+import fs from "node:fs";
+
+/** A lesson as web-api gives it, from the real files: the longest texts we have are the ones to look at. */
+function grammarFixtures(long, ui) {
+  const read = (file) => JSON.parse(fs.readFileSync(new URL(`../../../../content/en/topics/${file}.json`, import.meta.url), "utf8"));
+  const name = long ? "link.reported-speech" : "verb.past-background";
+  const topic = read(name);
+  const text = read(`${name}.${ui === "ru" ? "ru" : "en"}`);
+  const [lesson] = topic.lessons;
+  const cell = (value) => (value.startsWith("@") ? text.labels[value.slice(1)] : value);
+  const rule = {
+    topicId: topic.id, title: text.title, form: topic.form, about: text.about, rule: text.rule,
+    forms: topic.forms.map((row) => row.map(cell)),
+    examples: topic.examples.map((example, index) => ({ text: example, meaning: text.examples[index] })),
+    native: text.native, inEnglish: ui !== "ru", sources: topic.sources,
+  };
+  const words = { choice: text.choice, labels: text.labels, reasons: text.reasons };
+  const shown = (exercise) => ({ ...exercise, hash: "audit" });
+  const back = { ...words, topicId: topic.id, title: text.title, step: 0, dueOn: "2026-12-01", exercises: topic.reserve.slice(0, 3).map(shown) };
+  const others = ["verb.past-perfect", "link.relative-extra", "noun.adjective-order"].map((other) => ({ other, topic: read(other), text: read(`${other}.${ui === "ru" ? "ru" : "en"}`) }));
+  return {
+    "GET /rules": {
+      languages: long ? ["en", "de"] : ["en"], lang: "en",
+      next: { lessonId: `${topic.id}/1`, title: text.title, about: text.about, part: long ? 1 : 0, mix: false },
+      returns: others.slice(0, 2).map((item) => ({ topicId: item.topic.id, title: item.text.title })),
+      topics: others.map((item, index) => ({ id: item.topic.id, title: item.text.title, form: item.topic.form, about: item.text.about, group: item.topic.group, level: "B2", progress: ["begun", "sure", "new"][index] })),
+    },
+    "GET /rules/topic": { ...rule, extra: Object.values(text.extra), reasons: Object.values(text.reasons), lessonIds: topic.lessons.map(({ n }) => `${topic.id}/${n}`) },
+    "GET /rules/lesson": {
+      ...rule, ...words, id: `${topic.id}/1`, mix: false, can: text.can,
+      notice: { text: lesson.notice.text, questions: lesson.notice.questions.map((item) => ({ ...item, ask: text.notice[item.id] })) },
+      exercises: lesson.exercises.map(shown), own: { task: text.own["1"], samples: lesson.samples },
+      warmUp: long ? back : null, part: 0, answers: {},
+    },
+    "GET /rules/return": back,
+    "POST /rules/lesson": { finished: true },
+    "POST /rules/return": { sure: false },
+    "POST /report": null,
+  };
+}
 
 const BUILT_MONSTER = { body: "pear", ears: "bunny", color: "violet", eyes: "uneven", brows: "raised", nose: "dog", mouth: "fang", mark: "freckles", hair: "mohawk", hairColor: "mint", glasses: "round", earrings: "drops" };
 
@@ -229,7 +269,7 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false, translated: true, picked: false, levelTested: false, ...(process.env.FIRST_STEPS === "1" ? {} : JSON.parse(process.env.FIRST_STEPS)) } : null, installOfferDue: true, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), access: { path: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false, translated: true, picked: false, levelTested: false, ...(process.env.FIRST_STEPS === "1" ? {} : JSON.parse(process.env.FIRST_STEPS)) } : null, installOfferDue: true, username: W.user, plan: "free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), access: { rules: "ok", path: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, newReactions: i === 2 ? 3 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["fox", "owl", "team_squad", "study_torch", "study_compass"] },
@@ -311,6 +351,7 @@ export function fixtures(long, ui = "en") {
     "POST /photo/lookup": { text: "Knödeln", sourceLang: "de", translation: "кнедлики" },
     "POST /photo/save": { entryId: 1 },
     "POST /translate/etymology": { etymology: W.sentence },
+    ...grammarFixtures(long, ui),
     "GET /path": path,
     "PUT /path": ({ steps, minutes, practicedToday }) => ({
       languages: path.languages.map((item) => {

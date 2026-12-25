@@ -1,24 +1,11 @@
 <template>
   <article class="card space-y-6" aria-live="polite">
-    <div class="flex items-center gap-3">
+    <TaskProgress :value="test.progress.value" :label="t('web.path.level.progress')" @close="emit('close')">
       <button v-if="test.canGoBack.value" type="button" class="btn-icon" :title="t('web.welcome.back')" :aria-label="t('web.welcome.back')" @click="test.back()">
         <ChevronLeft class="size-4" aria-hidden="true" />
       </button>
       <LangBadge v-else :code="lang" />
-      <div
-        class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-line"
-        role="progressbar"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        :aria-valuenow="Math.round(test.progress.value * 100)"
-        :aria-label="t('web.path.level.progress')"
-      >
-        <div class="h-full rounded-full bg-primary transition-[width]" :style="{ width: `${test.progress.value * 100}%` }" />
-      </div>
-      <button type="button" class="btn-icon" :title="t('web.push.noticeClose')" :aria-label="t('web.push.noticeClose')" @click="emit('close')">
-        <X class="size-4" aria-hidden="true" />
-      </button>
-    </div>
+    </TaskProgress>
 
     <template v-if="question">
       <div class="min-h-24 space-y-2">
@@ -43,13 +30,14 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronLeft, X } from "lucide-vue-next";
+import { ChevronLeft } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useId, watch } from "vue";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { SKIP, useLevelTest } from "../lib/use-level-test";
 import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import TaskProgress from "./TaskProgress.vue";
 
 const props = defineProps<{ lang: string }>();
 /** `done`: the result is stored; the page reads it anew. */

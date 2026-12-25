@@ -1,0 +1,162 @@
+{
+  "l1/1": {
+    "hash": "0n790agpuh5",
+    "answers": [
+      "small old leather",
+      "small old leather"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/2": {
+    "hash": "1ww04amordf",
+    "answers": [
+      "0101",
+      "0101"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/3": {
+    "hash": "1tvuacmgqt7",
+    "answers": [
+      "He wore a long black coat.",
+      "He wore a long black coat."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/4": {
+    "hash": "2f6o4zz8cgt",
+    "answers": [
+      "beautiful round glass",
+      "beautiful round glass"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/5": {
+    "hash": "00t156hnmba",
+    "answers": [
+      "tiny silver",
+      "tiny silver"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/6": {
+    "hash": "22zjevcgv0u",
+    "answers": [
+      "We stayed in a lovely little stone house.",
+      "We stayed in a lovely little stone house."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/7": {
+    "hash": "1xxlu3zwpg4",
+    "answers": [
+      "big old German",
+      "big old German"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/8": {
+    "hash": "0djxfrxthrn",
+    "answers": [
+      "It's an ugly green plastic lamp.",
+      "It's an ugly green plastic lamp."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/1": {
+    "hash": "14ieme9zzhl",
+    "answers": [
+      "beautiful big black",
+      "beautiful big black"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/2": {
+    "hash": "28w8hc3t1vi",
+    "answers": [
+      "little wooden",
+      "little wooden"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/3": {
+    "hash": "0ea4d2k6wk6",
+    "answers": [
+      "She has long brown hair.",
+      "She has long brown hair."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/4": {
+    "hash": "16cjkmziv68",
+    "answers": [
+      "large round wooden",
+      "large round wooden"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/5": {
+    "hash": "21z758dgqbs",
+    "answers": [
+      "It's an old brown leather jacket.",
+      "It's an old brown leather jacket."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/6": {
+    "hash": "1docfp00l09",
+    "answers": [
+      "lovely new",
+      "lovely new"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/7": {
+    "hash": "1eupogf5roj",
+    "answers": [
+      "They live in an ugly modern building.",
+      "They live in an ugly modern building."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/8": {
+    "hash": "200f3o0dv04",
+    "answers": [
+      "small blue French",
+      "small blue French"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/9": {
+    "hash": "1xu0tg74uvw",
+    "answers": [
+      "white plastic",
+      "white plastic"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/10": {
+    "hash": "1iy6g01aoc6",
+    "answers": [
+      "wonderful old Polish",
+      "wonderful old Polish"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/11": {
+    "hash": "15t47ca2z5j",
+    "answers": [
+      "It's a beautiful red silk scarf.",
+      "It's a beautiful red silk scarf."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/12": {
+    "hash": "10htr0u8z3q",
+    "answers": [
+      "He collects small old glass bottles.",
+      "He collects small old glass bottles."
+    ],
+    "wrongOptionsImpossible": true
+  }
+}

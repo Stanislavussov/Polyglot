@@ -1,0 +1,162 @@
+{
+  "l1/1": {
+    "hash": "0qvqldbedmd",
+    "answers": [
+      "who",
+      "who"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/2": {
+    "hash": "1nztn4vbubd",
+    "answers": [
+      "0101",
+      "0101"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/3": {
+    "hash": "0t01tgudw65",
+    "answers": [
+      "which",
+      "which"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/4": {
+    "hash": "0n8e1j4boaw",
+    "answers": [
+      "This is Anna, whose brother plays for Arsenal.",
+      "This is Anna, whose brother plays for Arsenal."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/5": {
+    "hash": "1dsd6ftukzw",
+    "answers": [
+      "where",
+      "where"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/6": {
+    "hash": "1fbnd9qwpa9",
+    "answers": [
+      "which",
+      "which"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/7": {
+    "hash": "1xqj3of76s9",
+    "answers": [
+      "My uncle, who is eighty, still rides a motorbike.",
+      "My uncle, who is eighty, still rides a motorbike."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "l1/8": {
+    "hash": "17xxkhnp0zh",
+    "answers": [
+      "The car, which has no back seats, was very cheap.",
+      "The car, which has no back seats, was very cheap."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/1": {
+    "hash": "1fqa0b7xgvi",
+    "answers": [
+      "whose",
+      "whose"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/2": {
+    "hash": "1h3dv4hrd3h",
+    "answers": [
+      "who",
+      "who"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/3": {
+    "hash": "05kjfjuzoij",
+    "answers": [
+      "I lost my umbrella, which was a present from my mother.",
+      "I lost my umbrella, which was a present from my mother."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/4": {
+    "hash": "0pdvtp8babi",
+    "answers": [
+      "where",
+      "where"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/5": {
+    "hash": "291lahrv4dn",
+    "answers": [
+      "who",
+      "who"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/6": {
+    "hash": "01ouzhmcs2u",
+    "answers": [
+      "The red suitcase, which has a broken lock, is mine.",
+      "The red suitcase, which has a broken lock, is mine."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/7": {
+    "hash": "0egcpztenqj",
+    "answers": [
+      "whose",
+      "whose"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/8": {
+    "hash": "1ejwtj53773",
+    "answers": [
+      "We spent a week in Porto, where it rained every day.",
+      "We spent a week in Porto, where it rained every day."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/9": {
+    "hash": "1zurdgty1i2",
+    "answers": [
+      "which",
+      "which"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/10": {
+    "hash": "247m5oc3r0m",
+    "answers": [
+      "which",
+      "which"
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/11": {
+    "hash": "12mad7dex0t",
+    "answers": [
+      "My car, which is red, needs a new door.",
+      "My car, which is red, needs a new door."
+    ],
+    "wrongOptionsImpossible": true
+  },
+  "reserve/12": {
+    "hash": "0yic2ty139w",
+    "answers": [
+      "Mr Hill, whose hands are always cold, is my dentist.",
+      "Mr Hill, whose hands are always cold, is my dentist."
+    ],
+    "wrongOptionsImpossible": true
+  }
+}

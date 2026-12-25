@@ -47,6 +47,8 @@ export const FEATURE_KEYS = {
   expressions: "expressions",
   videos: "videos",
   articles: "articles",
+  /** Lessons on grammar topics (Task 102); `grammar` is the check of a text. */
+  rules: "rules",
   grammar: "grammar",
   /** Recorded lessons with a teacher (Task 92). */
   lesson: "lesson",

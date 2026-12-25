@@ -1,0 +1,34 @@
+{
+  "title": "Order of adjectives",
+  "can": "describe a thing so that people recognise it",
+  "about": "Describe a thing with several words in their natural order",
+  "rule": "First what you think of it (lovely), then the facts: size, shape, age, colour, where it is from, what it is made of. Two or three adjectives are usually enough.",
+  "choice": "Put the adjectives in their usual order.",
+  "labels": {
+    "opinion": "Opinion",
+    "fact": "Fact",
+    "size": "Size",
+    "shape": "Shape",
+    "age": "Age",
+    "colour": "Colour",
+    "origin": "Origin",
+    "material": "Material"
+  },
+  "reasons": {
+    "r1": "An opinion comes first; the facts follow it.",
+    "r2": "The usual order: size, shape, age, colour, origin, material."
+  },
+  "examples": [
+    "Opinion, size, age.",
+    "Size, shape, colour.",
+    "Age, colour, origin."
+  ],
+  "notice": {
+    "n1/1": "Why are there only four cups?",
+    "n1/2": "What is the coffee machine like?"
+  },
+  "own": {
+    "1": "You have lost something. Describe it in one sentence so that people recognise it: two or three adjectives."
+  },
+  "extra": {}
+}

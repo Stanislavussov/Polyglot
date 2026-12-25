@@ -54,6 +54,15 @@
         <text x="229" y="150" class="words middle light-ink" font-size="12.500">full of life and noise</text>
       </template>
 
+      <!-- A line of time: what went on, and what cut into it. -->
+      <template v-else-if="activity === 'rules'">
+        <rect x="30" y="24" width="260" height="132" rx="12" class="paper" />
+        <text x="50" y="54" class="words soft" font-size="15">I was crossing the road</text>
+        <path d="M50 78h196" class="ruled" /><path d="M50 78h108" class="accent-line" />
+        <circle cx="158" cy="78" r="6" class="note" /><path d="M158 84v20" class="ruled" />
+        <text x="158" y="122" class="words middle ink" font-size="20">when a car stopped</text>
+      </template>
+
       <template v-else-if="activity === 'grammar'">
         <g transform="rotate(-2 160 90)">
           <rect x="34" y="18" width="252" height="190" rx="4" class="paper" />
@@ -147,6 +156,7 @@ const CALL = [
 
 <style scoped src="../styles/picture.css"></style>
 <style scoped>
+.of-rules,
 .of-pick {
   --tone: color-mix(in srgb, var(--color-kids-purple) 28%, var(--color-monster-graphite));
 }

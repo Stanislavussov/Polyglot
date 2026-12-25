@@ -3,7 +3,7 @@ import { and, eq, gte, inArray, lt } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { momentumEvents } from "../schema.js";
 
-const LEARNING_KINDS = ["review", "save", "mature"] as const;
+const LEARNING_KINDS = ["review", "save", "mature", "lesson"] as const;
 
 export const progressRepository: ProgressRepository = {
   async listActivityEvents(userId: number, from: Date, to: Date): Promise<ActivityEvent[]> {

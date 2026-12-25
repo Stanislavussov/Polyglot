@@ -16,6 +16,7 @@ export const PRACTICE_MODES = [
   "articles",
   "talk",
   "lesson",
+  "rules",
   "grammar",
   "mentor",
   "mistakes",
