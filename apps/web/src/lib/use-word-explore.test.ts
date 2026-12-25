@@ -257,7 +257,12 @@ describe("clarify", () => {
     const explore = useWordExplore(() => ({ kind: "card", card: card() }), { onReplace });
     explore.clarifyText.value = "  a building ";
     await explore.clarify();
-    expect(api.translate).toHaveBeenCalledWith("casa", { sourceLang: "es", context: "a building", clarify: true });
+    expect(api.translate).toHaveBeenCalledWith("casa", {
+      sourceLang: "es",
+      context: "a building",
+      clarify: true,
+      lazyDetails: true,
+    });
     expect(onReplace).toHaveBeenCalledWith(fresh);
   });
 });

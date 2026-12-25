@@ -47,7 +47,7 @@ retention is the control bounding it — check it before widening what is logged
 | AI | `ai.request.completed`, `.failed` (`budgetMs`, `timedOut`) |
 | AI credit | `ai.credit.polled`, `.unlimited`, `.poll_failed`, `.poll_disabled`, `.scheduled`, `.schedule_duplicate_ignored`, `.poll_stopped` |
 | Callbacks | `callback.stale` (`action`, `recovered`) — for every stale-state guard |
-| Vocabulary | `vocabulary.saved`, `.save_skipped`, `.save_failed`, `.removed`, `.restored` (`surface`: `card` \| `notification` \| `flashcard` \| `dictionary`) |
+| Vocabulary | `vocabulary.saved`, `.save_skipped`, `.save_failed`, `.details_failed` (`entryId`, `part`), `.removed`, `.restored` (`surface`: `card` \| `notification` \| `flashcard` \| `dictionary`) |
 | Dictionary | `dictionary.created`, `.renamed`, `.deleted`, `.entry_added`, `.entry_moved`, `.entry_removed`, `.searched`, `.translate_failed` |
 | Onboarding | `onboarding.started`, `.screen_rendered`, `.native_lang_selected`, `.learning_lang_confirmed`, `.languages_done`, `.completed`, `.demo_failed`, `.gate_redirected` (`kind`) |
 | Settings | `settings.native_lang_changed`, `.interface_lang_changed`, `.learning_lang_added`/`_removed`, `.notifications_toggled`, `.notification_*_changed`, `.timezone_changed` |
@@ -63,6 +63,7 @@ retention is the control bounding it — check it before widening what is logged
 | Promo codes | `promo.activation` (`status`, `surface`: `web` \| `bot`), `.extended` (`code`), `.ending_announced` (`code`, `where`: `telegram` \| `nowhere`), `.ending_failed`, `.sweep_failed` |
 | Voice | `voice.transcribed`, `.transcribe_failed`, `.transcribe_empty`, `.too_long` |
 | Words from a photo | `photo_words.completed`, `photo_words.failed` |
+| Folded details (web) | `card.details_loaded` (`part`, `ms` — what the learner waited after the tap), `card.details_failed` |
 | TTS | `card.tts_played`, `.tts_failed` |
 | Errors | `bot.error`, `bot.error_handler_failed` |
 

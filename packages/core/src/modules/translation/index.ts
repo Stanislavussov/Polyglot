@@ -15,6 +15,7 @@ export {
   clarifiedTargetLangs,
   fallbackLanguageChoices,
 } from "./clarification.js";
+export { SOURCE_DETAILS } from "./deferred-details.js";
 // Etymology
 export type { EtymologyInput } from "./etymology.service.js";
 export { generateEtymology, isEtymologyEligible } from "./etymology.service.js";

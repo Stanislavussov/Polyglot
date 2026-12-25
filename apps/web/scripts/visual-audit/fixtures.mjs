@@ -430,3 +430,27 @@ export function translateStream(card) {
     { delay: 500, line: { type: "done", card } },
   ];
 }
+
+/** The card as web-api sends it: without the folded parts of a studied language, each answered when it is opened. */
+export function withLazyDetails(answers) {
+  const card = answers["POST /translate"];
+  const native = answers["GET /settings"].nativeLang;
+  const { sourceUsage } = card;
+  return {
+    ...answers,
+    "POST /translate": {
+      ...card,
+      deferredDetails: ["source", ...card.translations.map(({ lang }) => lang).filter((lang) => lang !== native)],
+      sourceUsage: { ...sourceUsage, explanation: "", examples: [] },
+      translations: card.translations.map((shown) =>
+        shown.lang === native ? shown : { ...shown, usageNote: null, connotationWarning: null, alternatives: [], examples: [] },
+      ),
+    },
+    "POST /translate/details": ({ part }) => ({
+      part,
+      sourceUsage: part === "source" ? sourceUsage : null,
+      translation: card.translations.find(({ lang }) => lang === part) ?? null,
+      saveToken: card.saveToken,
+    }),
+  };
+}

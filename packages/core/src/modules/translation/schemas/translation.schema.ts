@@ -5,6 +5,7 @@
  * prompt output and TypeScript types are derived from it.
  */
 import { z } from "zod";
+import { blockOutputConfig } from "../deferred-details.js";
 import type { TranslationOutputConfig } from "../types.js";
 
 /** Valid expression type values */
@@ -103,6 +104,12 @@ export const translationResultSchema = z.object({
 function buildSourceUsageSchema(config?: TranslationOutputConfig, requireExampleNative = false) {
   const includeExamples = config?.includeExamples !== false;
   const includeSynonyms = config?.includeSynonyms !== false;
+  if (config?.deferDetails) {
+    return z.object({
+      headword: z.string().nullish(),
+      synonyms: includeSynonyms ? z.array(synonymSchema) : z.array(synonymSchema).optional(),
+    });
+  }
 
   return z.object({
     headword: z.string().nullish(),
@@ -124,7 +131,7 @@ function buildSourceUsageSchema(config?: TranslationOutputConfig, requireExample
  * When a field is disabled (e.g. includeExamples: false), the schema
  * accepts empty arrays / missing fields instead of requiring them.
  *
- * @param config - Optional output config to relax disabled fields
+ * @param outputConfig - Optional output config to relax disabled fields
  * @param requireExampleNative - Require "native" on examples (non-native targets)
  * @param requireUsageNote - Require usageNote field
  * @param isMinimalNativeTarget - When true, examples and usageNote are omitted: sourceUsage
@@ -133,11 +140,12 @@ function buildSourceUsageSchema(config?: TranslationOutputConfig, requireExample
  * @returns Zod schema for a single language translation entry
  */
 export function buildLanguageTranslationSchema(
-  config?: TranslationOutputConfig,
+  outputConfig?: TranslationOutputConfig,
   requireExampleNative = false,
   requireUsageNote = false,
   isMinimalNativeTarget = false,
 ) {
+  const config = blockOutputConfig(outputConfig, isMinimalNativeTarget);
   const includeExamples = config?.includeExamples !== false && !isMinimalNativeTarget;
   const includeSynonyms = config?.includeSynonyms !== false || isMinimalNativeTarget;
   const includeAlternatives = config?.includeAlternatives !== false;
