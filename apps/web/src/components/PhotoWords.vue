@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4" :data-words-found="printed.length > 0">
     <!-- Pointer only: the list below holds the same words as real buttons for a keyboard or a screen reader. -->
-    <PhotoStage ref="photoStage" :url="photo.url" class="select-none" :class="{ 'cursor-pointer': printed.length > 0 }" @tap="onTap" @pointerdown="onPress" @pointermove="onSweep" @pointerup="onRelease" @pointercancel="draft = null">
+    <PhotoStage ref="photoStage" :url="photo.url" class="select-none" :class="{ 'cursor-pointer': printed.length > 0 }" @tap="onTap" @pointerdown="onPress" @pointermove="onSweep" @pointerup="onRelease" @pointercancel="onSweepLost">
       <template v-for="mark in marks" :key="mark.id">
         <span v-for="(box, line) in mark.boxes" :key="line" class="absolute rounded-sm before:absolute before:inset-0 before:rounded-sm before:content-['']" :class="mark.taken ? 'ring-2 ring-primary before:bg-primary before:opacity-30' : 'before:bg-hue-yellow before:opacity-30'" :style="boxStyle(box)" />
         <span
@@ -12,7 +12,7 @@
           :style="labelStyle(mark.id)"
         ><Check v-if="mark.taken" class="size-3.5" />{{ mark.translation }}</span>
       </template>
-      <PhotoHandles v-if="activeBoxes" :boxes="activeBoxes" :stage="stage" @drag="onHandle" @drop="dropHandle" @cancel="draft = null" />
+      <PhotoHandles v-if="activeBoxes" :boxes="activeBoxes" :stage="stage" @drag="onHandle" @drop="dropHandle" @cancel="endDrag" />
     </PhotoStage>
 
     <MonsterLoader v-if="reading" inline :label="t('web.photo.reading')" />
@@ -43,11 +43,12 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTem
 import { ApiError, api } from "../lib/api";
 import { saveInBackground } from "../lib/background-saves";
 import { t } from "../lib/i18n";
+import { lookUp } from "../lib/photo-lookup";
 import { findPrinted, placeLabels, plainWord, wordAt } from "../lib/photo-match";
 import { readPhoto } from "../lib/photo-ocr";
 import { boxStyle } from "../lib/photo-overlay";
 import type { PreparedPhoto } from "../lib/photo-prepare";
-import { extendTo, grownBy, overlaps, type PlacedWord, rangeBoxes, rangeText, sameRange, type WordRange } from "../lib/photo-selection";
+import { extendTo, grownBy, hasLetters, overlaps, type PlacedWord, rangeBoxes, rangeText, sameRange, type WordRange } from "../lib/photo-selection";
 import { toast } from "../lib/toast";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterLoader from "./MonsterLoader.vue";
@@ -58,6 +59,8 @@ import ToggleChip from "./ToggleChip.vue";
 
 /** One photo for the component's whole life: another photo is another component. */
 const props = defineProps<{ photo: PreparedPhoto }>();
+/** The plan no longer has the words of a photo. */
+const emit = defineEmits<{ locked: [] }>();
 
 interface ShownWord {
   id: number;
@@ -87,6 +90,8 @@ const canSave = ref(true);
 const pageLang = ref("");
 const words = ref<ShownWord[]>([]);
 const printed = shallowRef<PlacedWord[]>([]);
+/** A number is part of a phrase, but nothing to take by itself. */
+const tappable = computed(() => printed.value.filter(({ text }) => hasLetters(text)));
 const activeId = ref<number | null>(null);
 /** The selection while its end is being dragged. */
 const draft = ref<WordRange | null>(null);
@@ -151,7 +156,8 @@ onMounted(async () => {
     canSave.value = found.canSave;
     words.value = found.words.map((word) => shown(word.text, word.translation, found.sourceLang));
   } catch (err) {
-    showError(err);
+    if (err instanceof ApiError && err.code === "feature_locked") emit("locked");
+    else showError(err);
     return;
   } finally {
     reading.value = false;
@@ -192,14 +198,19 @@ function toggle(word: ShownWord): void {
 /** Takes these printed words together: the word or phrase that is already here, else a new one. */
 function take(range: WordRange, pause = 0): void {
   const text = rangeText(printed.value, range);
+  if (!hasLetters(text)) return;
   const key = plainWord(text);
-  if (!key) return;
   clearNotices();
   let word = words.value.find((other) => (other.range && sameRange(other.range, range)) || plainWord(other.text) === key);
   if (!word) {
     words.value.push({ ...shown(text, "", pageLang.value), own: true });
     word = words.value.at(-1)!;
   }
+  // The phrase takes the place of the pieces it covers, or both would be saved.
+  const { id } = word;
+  const covered = (other: ShownWord) => other.id !== id && !other.saved && other.range && overlaps(other.range, range);
+  for (const other of words.value) if (covered(other)) other.selected = false;
+  words.value = words.value.filter((other) => !(other.own && covered(other)));
   // Of a word printed twice, the one under the finger is marked.
   word.range = range;
   if (canSave.value && !word.saved) word.selected = true;
@@ -207,35 +218,33 @@ function take(range: WordRange, pause = 0): void {
   if (!word.translation) void translate(word, pause);
 }
 
-/** The selection now covers other words: a phrase takes the place of the piece it grew from. */
-function retake(from: ShownWord, range: WordRange, pause = 0): void {
-  if (from.range && sameRange(from.range, range)) return;
-  if (from.own && !from.saved) words.value = words.value.filter((word) => word !== from);
-  else if (!from.saved) from.selected = false;
-  take(range, pause);
-}
+/** The word being stretched turned out to be none: it goes when its handle is let go, not from under the finger. */
+let refused: (() => void) | null = null;
 
-const known = new Map<string, { translation: string; sourceLang: string }>();
-const asking = new Set<string>();
+function endDrag(): void {
+  draft.value = null;
+  refused?.();
+  refused = null;
+}
 
 async function translate(word: ShownWord, pause: number): Promise<void> {
   const { text } = word;
   if (pause > 0) await new Promise((resolve) => setTimeout(resolve, pause));
-  // Already part of a longer phrase, or asked for by the same words taken a moment ago.
-  if (gone || !words.value.some((other) => other.id === word.id) || asking.has(text)) return;
-  asking.add(text);
+  // Already part of a longer phrase.
+  if (gone || !words.value.some((other) => other.id === word.id)) return;
   try {
-    const found = known.get(text) ?? (await api.photoLookup(text, pageLang.value));
-    known.set(text, found);
+    const found = await lookUp(text, pageLang.value);
     for (const other of words.value) if (other.text === text) Object.assign(other, { translation: found.translation, sourceLang: found.sourceLang });
   } catch (err) {
     if (gone) return;
-    const before = words.value.length;
-    words.value = words.value.filter((other) => other.text !== text || other.saved || other.translation);
-    // Nobody waits for a phrase that has been changed since.
-    if (words.value.length < before) showError(err);
-  } finally {
-    asking.delete(text);
+    const letGo = () => {
+      const before = words.value.length;
+      words.value = words.value.filter((other) => other.text !== text || other.saved || other.translation);
+      // Nobody waits for a phrase that has been changed since.
+      if (words.value.length < before) showError(err);
+    };
+    if (draft.value && activeId.value === word.id) refused = letGo;
+    else letGo();
   }
 }
 
@@ -246,7 +255,7 @@ function pointOn(event: MouseEvent): { point: { x: number; y: number }; area: DO
 
 function indexAt(event: MouseEvent): number | null {
   const at = pointOn(event);
-  const hit = at && wordAt(at.point, printed.value, at.area, TAP_REACH);
+  const hit = at && wordAt(at.point, tappable.value, at.area, TAP_REACH);
   return hit ? printed.value.indexOf(hit) : null;
 }
 
@@ -285,13 +294,15 @@ const SWEEP_AFTER = 6;
 
 function onPress(event: PointerEvent): void {
   swept = false;
-  if (event.pointerType !== "mouse" || event.button !== 0) return;
+  if (event.pointerType !== "mouse" || event.button !== 0 || (event.target as HTMLElement).closest("button")) return;
   const index = indexAt(event);
   pressed = index === null ? null : { index, x: event.clientX, y: event.clientY };
 }
 
 function onSweep(event: PointerEvent): void {
   if (!pressed || (!draft.value && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) < SWEEP_AFTER)) return;
+  // Held on to, or a button let go outside the photo would never be heard of.
+  if (!draft.value) (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   const at = pointOn(event);
   const hit = at && wordAt(at.point, printed.value, at.area, Number.POSITIVE_INFINITY);
   if (hit) draft.value = extendTo(printed.value, pressed.index, printed.value.indexOf(hit));
@@ -300,10 +311,16 @@ function onSweep(event: PointerEvent): void {
 function onRelease(): void {
   if (pressed && draft.value) {
     take(draft.value);
+    // The click that ends the sweep, where the browser sends one, is no tap.
     swept = true;
+    setTimeout(() => (swept = false), 50);
   }
+  onSweepLost();
+}
+
+function onSweepLost(): void {
   pressed = null;
-  draft.value = null;
+  endDrag();
 }
 
 function onHandle(side: "start" | "end", point: { x: number; y: number }): void {
@@ -314,8 +331,8 @@ function onHandle(side: "start" | "end", point: { x: number; y: number }): void 
 }
 
 function dropHandle(): void {
-  if (active.value && draft.value) retake(active.value, draft.value);
-  draft.value = null;
+  if (draft.value) take(draft.value);
+  endDrag();
 }
 
 function neighbour(side: "before" | "after"): string | null {
@@ -327,7 +344,7 @@ function neighbour(side: "before" | "after"): string | null {
 function addNeighbour(side: "before" | "after"): void {
   const range = active.value?.range;
   const grown = range && grownBy(printed.value, range, side);
-  if (active.value && grown) retake(active.value, grown, ADD_PAUSE_MS);
+  if (active.value && grown) take(grown, ADD_PAUSE_MS);
 }
 
 function save(): void {
@@ -337,7 +354,9 @@ function save(): void {
   activeId.value = null;
   toast(t("web.photo.saved", { count: batch.length }));
   saveInBackground(batch, (word, err) => {
-    Object.assign(word, { saved: false, selected: true });
+    if (word.translation) Object.assign(word, { saved: false, selected: true });
+    // No word after all.
+    else words.value = words.value.filter(({ id }) => id !== word.id);
     showError(err);
   });
 }

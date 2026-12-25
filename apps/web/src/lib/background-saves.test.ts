@@ -6,6 +6,9 @@
  * 3. A reached limit stops the rest without asking for each.
  * 4. A cut connection is tried once more.
  * 5. When the page is hidden, everything that still waits is sent at once.
+ * 6. Two batches refused together are named in one message, and no confirmation hides it.
+ * 7. A word saved before its translation came is looked up first: its language is the one found, and no word is no card.
+ * 8. A save whose answer the page did not live to hear is asked again on the next page.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -24,23 +27,35 @@ vi.hoisted(() => {
   });
 });
 
+const stored = new Map<string, string>();
+vi.stubGlobal("sessionStorage", {
+  getItem: (key: string) => stored.get(key) ?? null,
+  setItem: (key: string, value: string) => stored.set(key, value),
+  removeItem: (key: string) => stored.delete(key),
+});
+
 vi.mock("./i18n", () => ({
   lang: { value: "en" },
   t: (key: string, params?: Record<string, unknown>) => `${key} ${JSON.stringify(params ?? {})}`,
 }));
 
 import { ApiError, api } from "./api";
-import { saveInBackground } from "./background-saves";
-import { toastMessage } from "./toast";
+import { resumeSaves, saveInBackground } from "./background-saves";
+import { me } from "./me-store";
+import { toast, toastFailed, toastMessage } from "./toast";
 
 const send = vi.spyOn(api, "photoSave");
-const words = (count: number) => Array.from({ length: count }, (_, i) => ({ text: `w${i}`, sourceLang: "en" }));
+const words = (count: number) =>
+  Array.from({ length: count }, (_, i) => ({ text: `w${i}`, sourceLang: "en", translation: "x" }));
 const flush = () => vi.advanceTimersByTimeAsync(0);
 
 beforeEach(() => {
   vi.useFakeTimers();
   send.mockReset().mockResolvedValue({ entryId: 1 });
   toastMessage.value = null;
+  toastFailed.value = false;
+  stored.clear();
+  me.value = { id: 7 } as typeof me.value;
 });
 afterEach(() => vi.useRealTimers());
 
@@ -90,6 +105,43 @@ describe("saveInBackground", () => {
     await vi.advanceTimersByTimeAsync(5000);
     expect(send).toHaveBeenCalledTimes(2);
     expect(onFailed).not.toHaveBeenCalled();
+  });
+
+  it("names the refused words of two batches in one message that nothing hides", async () => {
+    send.mockRejectedValue(new ApiError(422, { code: "cannot_save" }));
+    saveInBackground([{ text: "one", sourceLang: "en", translation: "x" }], vi.fn());
+    saveInBackground([{ text: "two", sourceLang: "en", translation: "x" }], vi.fn());
+    await flush();
+    toast("saved");
+    expect(toastMessage.value).toContain("one, two");
+  });
+
+  it("looks a word up before saving it when its translation has not come", async () => {
+    const lookup = vi.spyOn(api, "photoLookup");
+    lookup.mockResolvedValueOnce({ text: "okno", sourceLang: "cs", translation: "window" });
+    saveInBackground([{ text: "okno", sourceLang: "de", translation: "" }], vi.fn());
+    await flush();
+    expect(send).toHaveBeenCalledWith("okno", "cs");
+
+    send.mockClear();
+    lookup.mockRejectedValueOnce(new ApiError(422, { code: "unknown_word" }));
+    const onFailed = vi.fn();
+    saveInBackground([{ text: "xqz", sourceLang: "de", translation: "" }], onFailed);
+    await flush();
+    expect(send).not.toHaveBeenCalled();
+    expect(onFailed).toHaveBeenCalledOnce();
+  });
+
+  it("asks again on the next page for what this one did not hear the end of", async () => {
+    stored.set("polyglot.unsettled-saves.7", JSON.stringify(words(1)));
+    resumeSaves(8);
+    expect(send).not.toHaveBeenCalled();
+    send.mockRejectedValueOnce(new ApiError(429, { code: "limit" }));
+    resumeSaves(7);
+    expect(stored.size).toBe(1);
+    await flush();
+    expect(toastMessage.value).toContain("w0");
+    expect(stored.size).toBe(0);
   });
 
   it("sends everything at once when the page is hidden", () => {

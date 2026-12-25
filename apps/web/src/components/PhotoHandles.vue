@@ -1,22 +1,21 @@
 <template>
-  <!-- The two ends of a selection, as in any text on a phone. Smaller than a finger, so they reach 44px outwards. -->
-  <span
-    v-for="end in ENDS"
-    :key="end.side"
-    class="absolute z-10 grid size-11 cursor-ew-resize touch-none"
-    :class="end.class"
-    :style="end.side === 'start' ? startStyle : endStyle"
-    data-handle
-    @pointerdown.stop.prevent="(event) => onDown(event, end.side)"
-    @pointermove="onMove"
-    @pointerup="onUp"
-    @pointercancel="onCancel"
-    @touchstart.stop.passive
-    @touchmove.stop.passive
-    @click="onClick"
-  >
-    <span class="size-4 bg-primary shadow-card ring-2 ring-surface" :class="end.shape" />
-  </span>
+  <!-- The two ends of a selection, as in any text on a phone. Smaller than a finger, so what is held reaches 44px outwards.
+       Both stop at the edge of the photo: past it they would be cut off, or make the photo scroll. -->
+  <template v-for="end in ends" :key="end.side">
+    <span class="pointer-events-none absolute z-10 size-4 bg-primary shadow-card ring-2 ring-surface" :class="end.shape" :style="end.dot" />
+    <span
+      class="absolute z-10 size-11 cursor-ew-resize touch-none"
+      :style="end.reach"
+      data-handle
+      @pointerdown.stop.prevent="(event) => onDown(event, end.side)"
+      @pointermove="onMove"
+      @pointerup="onUp"
+      @pointercancel="onCancel"
+      @touchstart.stop.passive
+      @touchmove.stop.passive
+      @click="onClick"
+    />
+  </template>
 </template>
 
 <script setup lang="ts">
@@ -29,22 +28,32 @@ const props = defineProps<{ boxes: readonly Box[]; stage: HTMLElement | null }>(
 /** `drag`: the point on the photo, in pixels, that the held end has been moved to. */
 const emit = defineEmits<{ drag: [side: Side, point: { x: number; y: number }]; drop: []; cancel: [] }>();
 
-const ENDS = [
-  { side: "start", class: "-translate-x-full justify-items-end", shape: "rounded-l-full rounded-br-full" },
-  { side: "end", class: "", shape: "rounded-r-full rounded-bl-full" },
-] as const;
-
 /** Less than this is an unsteady tap. */
 const MOVED = 6;
 
 const percent = (part: number) => `${part * 100}%`;
 const first = computed(() => props.boxes[0]!);
 const last = computed(() => props.boxes.at(-1)!);
-const startStyle = computed(() => ({ left: percent(first.value.x), top: percent(first.value.y + first.value.height) }));
-const endStyle = computed(() => ({
-  left: percent(last.value.x + last.value.width),
-  top: percent(last.value.y + last.value.height),
-}));
+
+/** A square of `size` pixels outside this end of the selection, moved in where the photo ends. */
+function outside(side: Side, size: number) {
+  const box = side === "start" ? first.value : last.value;
+  const x = percent(side === "start" ? box.x : box.x + box.width);
+  return {
+    left: side === "start" ? `max(0px, calc(${x} - ${size}px))` : `min(${x}, calc(100% - ${size}px))`,
+    top: `min(${percent(box.y + box.height)}, calc(100% - ${size}px))`,
+  };
+}
+
+const SHAPES = { start: "rounded-l-full rounded-br-full", end: "rounded-r-full rounded-bl-full" };
+const ends = computed(() =>
+  (["start", "end"] as const).map((side) => ({
+    side,
+    shape: SHAPES[side],
+    dot: outside(side, 16),
+    reach: outside(side, 44),
+  })),
+);
 
 let held: { side: Side; pointer: number; x: number; y: number; from: { x: number; y: number }; moved: boolean } | null =
   null;

@@ -244,6 +244,9 @@ export const userLanguageSettings = pgTable("user_language_settings", {
   nativeLang: text("native_lang").notNull(),
   learningLangs: text("learning_langs").array().notNull().default([]),
   timezone: text("timezone").default("UTC").notNull(),
+  /** The limit day that was running when the timezone last changed: a move must not give daily limits back early. */
+  limitDayStart: timestamp("limit_day_start", { withTimezone: true }),
+  limitDayEnd: timestamp("limit_day_end", { withTimezone: true }),
   /** Current bot mode. Accepted values are `USER_MODES` in `user-modes.ts` — the column is plain text, so that list is the only guard. */
   activeMode: text("active_mode").default("translate").notNull(),
   /** Last explicitly selected source language code (nullable = auto-detect / never selected).

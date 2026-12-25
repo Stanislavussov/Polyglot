@@ -10,7 +10,7 @@
  * 5. A report lands in the same table as the bot's /report-issue and is mailed to support.
  */
 import { reportedIssueRepository } from "@polyglot/adapter-db";
-import { type AIPort, type MailMessage, withReportMail } from "@polyglot/core";
+import { type AIPort, learnerDay, type MailMessage, withReportMail } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
@@ -57,6 +57,16 @@ describe("web notification settings", () => {
       notificationContext: "I work in a hospital",
     });
     expect((res.body as { notifications: { times: string[] } }).notifications.times).toEqual(["08:00", "21:30"]);
+  });
+
+  it("gives no daily limit back when the timezone changes: the day that was running counts to its end", async () => {
+    const { web, cookie, userId } = await arrange();
+    const settings = () => web.bot.services.userRepository.getSettings(userId);
+    const before = learnerDay(await settings());
+    for (const timezone of ["Pacific/Kiritimati", "Pacific/Pago_Pago", "Asia/Tokyo"]) {
+      await web.call(cookie, "PATCH", "/api/settings/notifications", { timezone });
+      expect(learnerDay(await settings()).start.getTime()).toBeLessThanOrEqual(before.start.getTime());
+    }
   });
 
   it("refuses what the bot's screen never offers", async () => {

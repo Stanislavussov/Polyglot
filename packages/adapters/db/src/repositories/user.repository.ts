@@ -125,6 +125,8 @@ export const userRepository = {
       nativeLang: settings.nativeLang,
       learningLangs: settings.learningLangs,
       timezone: settings.timezone,
+      limitDayStart: settings.limitDayStart,
+      limitDayEnd: settings.limitDayEnd,
       activeMode: settings.activeMode,
       updatedAt: new Date(),
     };

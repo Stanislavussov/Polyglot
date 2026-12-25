@@ -1,11 +1,15 @@
 import { ApiError, api } from "./api";
 import { formatReset } from "./format";
 import { lang, t } from "./i18n";
+import { me } from "./me-store";
+import { lookUp } from "./photo-lookup";
 import { toastFailure } from "./toast";
 
 export interface WordToSave {
   text: string;
   sourceLang: string;
+  /** Without one nobody has said yet that this is a word, or of which language: that is asked first. */
+  translation: string;
 }
 
 interface Job {
@@ -17,20 +21,55 @@ interface Job {
 const PARALLEL = 3;
 const RETRY_AFTER_MS = 3000;
 
-// Outside any component: closing the sheet or opening another page must not lose a word already shown as saved.
+// Outside any component: closing the sheet must not lose a word already shown as saved.
 const waiting: Job[] = [];
 let running = 0;
+/** Refused words of every batch, told together once nothing is being saved: a second message would hide the first. */
+let refused: { word: WordToSave; error: unknown }[] = [];
+
+// Every page is loaded anew, and the answer to a save sent from the last one has nobody left to hear it.
+// Such saves are asked again on the next page: the server makes one card of a word, however often it is asked.
+const unsettled = new Set<WordToSave>();
+const storeKey = (userId: number) => `polyglot.unsettled-saves.${userId}`;
+
+function remember(): void {
+  if (!me.value) return;
+  const words = [...unsettled].map(({ text, sourceLang, translation }) => ({ text, sourceLang, translation }));
+  try {
+    if (words.length > 0) sessionStorage.setItem(storeKey(me.value.id), JSON.stringify(words));
+    else sessionStorage.removeItem(storeKey(me.value.id));
+  } catch {
+    // Storage is off or full: the saves themselves still go on.
+  }
+}
+
+/** Takes up the saves the previous page did not hear the end of. */
+export function resumeSaves(userId: number): void {
+  let words: WordToSave[] = [];
+  try {
+    words = JSON.parse(sessionStorage.getItem(storeKey(userId)) ?? "[]");
+  } catch {
+    return;
+  }
+  if (words.length > 0) saveInBackground(words, () => {});
+}
 
 const isLimit = (error: unknown): error is ApiError => error instanceof ApiError && error.code === "limit";
 
-async function send({ text, sourceLang }: WordToSave): Promise<void> {
+async function ask(word: WordToSave): Promise<void> {
+  const { text } = word;
+  const sourceLang = word.translation ? word.sourceLang : (await lookUp(text, word.sourceLang)).sourceLang;
+  await api.photoSave(text, sourceLang);
+}
+
+async function send(word: WordToSave): Promise<void> {
   try {
-    await api.photoSave(text, sourceLang);
+    await ask(word);
   } catch (error) {
-    // The server's refusal is final. A phone put away mid-request only cuts the line, and saving twice is harmless.
+    // The server's refusal is final. A phone put away mid-request only cuts the line, and the server makes one card of both.
     if (error instanceof ApiError) throw error;
     await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
-    await api.photoSave(text, sourceLang);
+    await ask(word);
   }
 }
 
@@ -46,6 +85,10 @@ async function run({ word, settle }: Job): Promise<void> {
   } finally {
     running--;
     fill();
+    if (running === 0 && refused.length > 0) {
+      toastFailure(failureText(refused));
+      refused = [];
+    }
   }
 }
 
@@ -58,23 +101,23 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") for (const job of waiting.splice(0)) void run(job);
 });
 
-/** Saves words the screen already shows as saved. Each one that fails is given back, and all are named in one message. */
+/** Saves words the screen already shows as saved. Each one that fails is given back, and named in a message. */
 export function saveInBackground<T extends WordToSave>(
   words: readonly T[],
   onFailed: (word: T, error: unknown) => void,
 ): void {
-  const failed: { word: T; error: unknown }[] = [];
-  let left = words.length;
   for (const word of words) {
+    unsettled.add(word);
     const settle = (error: unknown) => {
-      if (error) {
-        failed.push({ word, error });
-        onFailed(word, error);
-      }
-      if (--left === 0 && failed.length > 0) toastFailure(failureText(failed));
+      unsettled.delete(word);
+      remember();
+      if (!error) return;
+      refused.push({ word, error });
+      onFailed(word, error);
     };
     waiting.push({ word, settle });
   }
+  remember();
   fill();
 }
 

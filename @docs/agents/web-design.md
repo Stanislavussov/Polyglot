@@ -217,7 +217,7 @@ once and the request follows by itself. No greyed-out list, no "Saving…".
 - **Wait for the answer** when the next step needs it (the translation itself, a check of an answer), and always for money,
   signing in and deleting what cannot be brought back.
 
-`lib/background-saves.ts` does this for the words of a photo.
+`lib/background-saves.ts` does this for the words of a photo; what a page did not hear the end of is asked again on the next.
 
 ## Accessibility
 

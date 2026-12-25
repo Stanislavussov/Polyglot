@@ -102,7 +102,12 @@ describe("words from a photo", () => {
     });
     expect(await credits()).toBe(0);
 
-    const saved = await web.call(cookie, "POST", "/api/photo/save", word);
+    // The second comes while the first is still being made, as after a change of network.
+    const [saved, repeated] = await Promise.all([
+      web.call(cookie, "POST", "/api/photo/save", word),
+      web.call(cookie, "POST", "/api/photo/save", word),
+    ]);
+    expect(repeated).toEqual(saved);
     expect(saved).toMatchObject({ status: 200, body: { entryId: expect.any(Number) } });
     expect(await web.call(cookie, "POST", "/api/photo/save", word)).toEqual(saved);
     expect(await credits()).toBe(1);

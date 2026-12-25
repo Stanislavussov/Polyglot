@@ -10,6 +10,7 @@ import {
   logEvent,
   MAX_LEARNING_LANGS,
   MAX_NOTIFICATION_TIMES,
+  moveToTimezone,
   NOTIFICATION_BATCH_SIZES,
   NOTIFICATION_TYPES,
   type NotificationChannel,
@@ -196,7 +197,7 @@ export function settingsRoutes(app: FastifyInstance, services: WebServices, vapi
         interfaceLang: current?.interfaceLang ?? "en",
         nativeLang: current?.nativeLang ?? "en",
         learningLangs: current?.learningLangs ?? [],
-        timezone: patch.timezone,
+        ...moveToTimezone(current, patch.timezone),
         activeMode: current?.activeMode ?? "translate",
       });
     }
