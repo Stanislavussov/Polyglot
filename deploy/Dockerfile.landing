@@ -39,6 +39,9 @@ COPY apps/landing/ apps/landing/
 # The landing is drawn with the web app's palette, component classes and monster.
 COPY apps/web/tailwind.config.ts apps/web/
 COPY apps/web/src/ apps/web/src/
+# The pictures of the games and activities; apps/landing/public links to them.
+COPY apps/web/public/games/ apps/web/public/games/
+COPY apps/web/public/kids/pictures/elephant.svg apps/web/public/kids/pictures/
 COPY packages/core/src/modules/learner-profile/ packages/core/src/modules/learner-profile/
 
 RUN pnpm --filter @polyglot/landing exec astro build

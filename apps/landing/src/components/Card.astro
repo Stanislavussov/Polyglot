@@ -3,14 +3,17 @@ import type { Hue } from "../../../web/src/lib/hues";
 
 interface Props {
   as?: "article" | "li";
-  /** Tint of the media area. */
-  hue: Hue;
+  id?: string;
+  /** Tint of the media area; a picture of the app brings its own. */
+  hue?: Hue;
   title: string;
   text: string;
   mediaClass?: string;
+  /** Two in a row on a phone, with the name alone under the picture. */
+  compact?: boolean;
 }
 
-const { as: Tag = "article", hue, title, text, mediaClass } = Astro.props;
+const { as: Tag = "article", id, hue, title, text, mediaClass, compact = false } = Astro.props;
 
 // Whole class names: Tailwind only ships classes it finds spelled out.
 const MEDIA: Record<Hue, string> = {
@@ -22,11 +25,12 @@ const MEDIA: Record<Hue, string> = {
 };
 ---
 
-<!-- The app's card with media edge to edge on top, like the tiles on its Learn page. -->
-<Tag class="card flex min-w-0 flex-col overflow-hidden !p-0">
-  <div class:list={["relative overflow-hidden", MEDIA[hue], mediaClass]}><slot /></div>
-  <div class="p-6">
-    <h3 class="font-display text-2xl font-bold tracking-tight">{title}</h3>
-    <p class="mt-2 text-pretty text-base text-ink-muted">{text}</p>
+<!-- The app's card with media edge to edge on top, like the tiles on its Games and Activities pages. -->
+<Tag id={id} class="card flex min-w-0 flex-col overflow-hidden !p-0">
+  <div class:list={["relative overflow-hidden", hue && MEDIA[hue], mediaClass]}><slot /></div>
+  <div class:list={compact ? "p-4 sm:p-6" : "p-6"}>
+    <h3 class:list={["font-display font-bold tracking-tight", compact ? "text-base sm:text-2xl" : "text-2xl"]}>{title}</h3>
+    <p class:list={["mt-2 text-pretty text-base text-ink-muted", compact && "max-sm:hidden"]}>{text}</p>
+    <slot name="after" />
   </div>
 </Tag>

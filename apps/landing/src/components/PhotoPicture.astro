@@ -1,0 +1,79 @@
+---
+import "../../../web/src/styles/picture.css";
+import { ArrowRight } from "lucide-vue-next";
+import Flag from "./Flag.astro";
+
+// Read from the top down: the first dishes are in English already, the last ones still wait for their turn.
+const dishes = [
+  { name: "Lentil soup", price: 120, done: true },
+  { name: "Sea bass", price: 380, done: true },
+  { name: "Künefe", price: 160, done: false },
+  { name: "Türk kahvesi", price: 70, done: false },
+];
+---
+
+<!-- A photo of a menu being translated in place, as PhotoTranslation does it in the app. -->
+<div
+  class="picture photo grid h-[24rem] place-items-center p-6 sm:p-9"
+  role="img"
+  aria-label="A photo of a Turkish menu. The first dishes already read in English, right on the photo; the rest are still in Turkish."
+>
+  <div class="frame relative grid size-full max-w-[26rem] place-items-center">
+    <div class="menu relative w-[86%] overflow-hidden rounded px-5 py-6 sm:px-7">
+      <p class="text-center whitespace-nowrap font-display text-xl font-extrabold sm:text-2xl"><span class="lit">Anatolian table</span></p>
+      <ul class="mt-6 space-y-4 text-base font-semibold sm:text-xl">
+        {
+          dishes.map((dish) => (
+            <li class="flex items-baseline justify-between gap-3">
+              <span class:list={dish.done ? "lit" : "waiting"} lang={dish.done ? "en" : "tr"}>{dish.name}</span>
+              <span class="waiting">{dish.price}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <span class="scan"></span>
+    </div>
+  </div>
+  <span class="absolute bottom-4 flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-medium text-ink sm:bottom-6">
+    <Flag country="tr" />Turkish<ArrowRight class="size-4 text-ink-muted" /><Flag country="gb" />English
+  </span>
+</div>
+
+<style>
+  .photo {
+    --tone: var(--clay);
+  }
+  /* The corners of a viewfinder: four short angles, drawn as eight gradients. */
+  .frame {
+    --mark: linear-gradient(var(--light) 0 0);
+    background:
+      var(--mark) 0 0 / 2rem 3px, var(--mark) 0 0 / 3px 2rem,
+      var(--mark) 100% 0 / 2rem 3px, var(--mark) 100% 0 / 3px 2rem,
+      var(--mark) 0 100% / 2rem 3px, var(--mark) 0 100% / 3px 2rem,
+      var(--mark) 100% 100% / 2rem 3px, var(--mark) 100% 100% / 3px 2rem;
+    background-repeat: no-repeat;
+  }
+  .menu {
+    background: var(--paper);
+    color: var(--ink);
+    rotate: -2.5deg;
+  }
+  .lit {
+    border-radius: 0.25rem;
+    padding: 0.1em 0.3em;
+    margin-inline: -0.3em;
+    background: color-mix(in srgb, var(--color-primary) 16%, var(--paper));
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-primary) 60%, var(--paper));
+  }
+  .waiting {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+  }
+  .scan {
+    position: absolute;
+    inset: auto 0 38%;
+    height: 3.5rem;
+    border-bottom: 2px solid var(--color-primary);
+    background: linear-gradient(transparent, color-mix(in srgb, var(--color-primary) 30%, transparent));
+  }
+</style>
