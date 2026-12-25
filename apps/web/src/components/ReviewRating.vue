@@ -1,7 +1,7 @@
 <template>
-  <div role="group" aria-labelledby="review-how" class="space-y-3 rounded-2xl bg-primary-soft p-4 text-center">
-    <p id="review-how" class="text-base font-semibold text-primary-soft-fg">{{ t("web.review.how") }}</p>
-    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+  <div role="group" aria-labelledby="review-how" class="rating-bar page-action">
+    <p id="review-how" class="rating-question">{{ t("web.review.how") }}</p>
+    <div class="rating-grades">
       <button
         v-for="rating in ratings"
         :key="rating.value"
