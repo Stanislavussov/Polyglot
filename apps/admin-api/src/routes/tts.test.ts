@@ -87,6 +87,21 @@ describe("PUT /tts", () => {
 });
 
 describe("GET /tts/models", () => {
+  it("puts the model the product ships with first, with its voice", async () => {
+    const models = ["a/early", FALLBACK_TTS.modelId].map((id) => ({
+      id,
+      name: id,
+      supported_voices: ["george", "sarah"],
+    }));
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ data: models }), { status: 200 }));
+    const app = await buildApp();
+
+    const body = (await app.inject({ method: "GET", url: "/tts/models" })).json();
+
+    expect(body[0]).toMatchObject({ id: FALLBACK_TTS.modelId, recommendedVoice: FALLBACK_TTS.voice });
+    expect(body[1]).toMatchObject({ id: "a/early", recommendedVoice: null });
+  });
+
   it("returns speech models with voices and a per-million-character price", async () => {
     fetchMock.mockResolvedValue(
       new Response(
@@ -105,8 +120,8 @@ describe("GET /tts/models", () => {
 
     expect(fetchMock.mock.calls[0]![0]).toContain("output_modalities=speech");
     expect(body).toEqual([
-      { id: "a/early", name: "Alpha", voices: [], pricePerMillionChars: 0.62 },
-      { id: "z/late", name: "Zeta", voices: ["eve"], pricePerMillionChars: 15 },
+      { id: "a/early", name: "Alpha", voices: [], pricePerMillionChars: 0.62, recommendedVoice: null },
+      { id: "z/late", name: "Zeta", voices: ["eve"], pricePerMillionChars: 15, recommendedVoice: null },
     ]);
   });
 });

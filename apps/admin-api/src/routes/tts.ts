@@ -72,14 +72,17 @@ export async function ttsRoutes(app: FastifyInstance) {
     }
 
     const body = speechModelsResponseSchema.parse(await response.json());
+    const recommendedFirst = (id: string) => (id === FALLBACK_TTS.modelId ? 0 : 1);
     return body.data
       .map((model) => ({
         id: model.id,
         name: model.name,
         voices: model.supported_voices ?? [],
         pricePerMillionChars: Number(model.pricing?.prompt ?? 0) * 1_000_000,
+        // Set on the one model the product ships with; its voice was chosen along with it.
+        recommendedVoice: model.id === FALLBACK_TTS.modelId ? FALLBACK_TTS.voice : null,
       }))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) => recommendedFirst(a.id) - recommendedFirst(b.id) || a.name.localeCompare(b.name));
   });
 
   /**

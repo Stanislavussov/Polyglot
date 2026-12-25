@@ -329,6 +329,9 @@ watch(activeTab, (tab) => {
 });
 
 onMounted(() => {
+  // `/settings#tts` opens a tab directly, for links from other pages. Read here: the server renders without the hash.
+  const linkedTab = tabs.find((tab) => `#${tab.key}` === location.hash);
+  if (linkedTab) activeTab.value = linkedTab.key;
   void loadTab(activeTab.value);
 });
 </script>

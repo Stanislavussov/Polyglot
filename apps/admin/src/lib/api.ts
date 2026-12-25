@@ -618,6 +618,8 @@ export interface TtsModelOption {
   name: string;
   voices: string[];
   pricePerMillionChars: number;
+  /** The voice to take with the model the product ships with; null for every other model. */
+  recommendedVoice: string | null;
 }
 
 /** Outcome of synthesizing one probe word with a candidate model/voice. */

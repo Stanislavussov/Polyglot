@@ -99,7 +99,10 @@ const selectedModel = computed(() => models.value.find((m) => m.id === form.mode
  * reset a working configuration to whatever sorts first.
  */
 const modelOptions = computed(() => {
-  const options = models.value.map((m) => ({ value: m.id, label: `${m.name} (${m.id})` }));
+  const options = models.value.map((m) => ({
+    value: m.id,
+    label: `${m.recommendedVoice ? "Recommended: " : ""}${m.name} (${m.id})`,
+  }));
   if (form.modelId && !options.some((o) => o.value === form.modelId)) {
     options.unshift({ value: form.modelId, label: `${form.modelId} (not in catalogue)` });
   }
@@ -128,7 +131,7 @@ watch(
     probeResult.value = null;
     const voices = selectedModel.value?.voices ?? [];
     if (voices.length > 0 && !voices.includes(form.voice)) {
-      form.voice = voices[0]!;
+      form.voice = selectedModel.value?.recommendedVoice ?? voices[0]!;
     }
   },
 );
