@@ -21,21 +21,7 @@
         <path v-else v-for="[paint, path] in today.passerBy ? PASSING[today.passerBy] : []" :key="path" :d="path" :class="paint" />
       </svg>
       <div class="absolute inset-x-3 bottom-1.5 flex items-end justify-center">
-        <component
-          :is="pageOf(person) ? 'a' : 'span'"
-          v-for="person in cover.people"
-          :key="person.id"
-          :href="pageOf(person)"
-          :title="person.nickname"
-          class="group min-w-0 max-w-16 flex-1 basis-0 rounded-2xl [-webkit-tap-highlight-color:transparent] focus-visible:outline-offset-0 sm:max-w-20"
-        >
-          <MonsterFigure
-            :monster="person.monster"
-            face="happy"
-            :class="['block h-14 w-full sm:h-20', pageOf(person) && 'transition-transform group-hover:-translate-y-1 group-active:scale-90']"
-          />
-          <span class="sr-only">{{ labelOf(person) }}</span>
-        </component>
+        <CoverMember v-for="person in cover.people" :key="person.id" :person="person" class="min-w-0 max-w-16 flex-1 basis-0 sm:max-w-20" />
       </div>
     </div>
     <figcaption class="mt-2 text-sm text-ink-muted">{{ caption }}</figcaption>
@@ -47,8 +33,8 @@ import { TEAM_REWARDS } from "@polyglot/core/rewards";
 import { computed, useId } from "vue";
 import { t } from "../lib/i18n";
 import { coverFor, type Light, type PasserBy, type Place } from "../lib/team-cover";
-import type { CoverPerson, TeamCover } from "../lib/types";
-import MonsterFigure from "./MonsterFigure.vue";
+import type { TeamCover } from "../lib/types";
+import CoverMember from "./CoverMember.vue";
 
 const props = defineProps<{ cover: TeamCover }>();
 
@@ -173,15 +159,6 @@ const STARS = [
   [22, 22, 1], [104, 46, 0.8], [118, 14, 1.3], [148, 32, 0.8], [172, 10, 1], [198, 42, 1.1], [226, 16, 0.8],
   [252, 34, 1.3], [278, 10, 0.8], [356, 58, 1], [372, 12, 1.3], [390, 38, 0.8], [36, 58, 0.8],
 ] as const;
-
-const PAGES: Record<CoverPerson["relation"], ((id: number) => string) | null> = {
-  me: () => "/monster/",
-  friend: (id) => `/friends/profile/?with=${id}`,
-  member: null,
-};
-const pageOf = ({ relation, id }: CoverPerson) => PAGES[relation]?.(id);
-const labelOf = ({ relation, nickname }: CoverPerson) =>
-  relation === "me" ? t("web.monster.title") : relation === "friend" ? `${t("web.friends.profile")}: ${nickname}` : nickname;
 
 const key = useId();
 const today = computed(() => coverFor(props.cover.teamDays, props.cover.sharedId, new Date()));
