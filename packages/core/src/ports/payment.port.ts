@@ -31,6 +31,7 @@ export interface RenewalResult {
 /** Minimal subscription shape the provider needs to verify a renewal. */
 export interface RenewableSubscription {
   id: number;
+  userId: number;
   plan: SubscriptionPlan;
   provider: string;
   externalId: string | null;

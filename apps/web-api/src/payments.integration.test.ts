@@ -19,7 +19,7 @@
  */
 import { paymentRepository, subscriptionRepository, userRepository } from "@polyglot/adapter-db";
 import { addOneMonth } from "@polyglot/core";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { callbackQueryUpdate } from "../../bot/src/test-helpers/integration/bot-harness.js";
 import { type Buyer, createPaymentStack, type PaymentStack } from "./test-helpers/payment-stack.js";
 
@@ -376,12 +376,27 @@ describe("renewing every month (e2e)", () => {
     expect([await unlucky.plan(), await lucky.plan()]).toEqual(["plus", "plus"]);
   });
 
-  it("charges once when two sweeps run at the same moment", async () => {
+  it("charges once when a second sweep passes while the first is between looking and charging", async () => {
     const buyer = await shop.buyer();
     const card = await buyer.buy("plus");
     const end = (await buyer.running()).currentPeriodEnd;
+    const look = paymentRepository.findRenewals;
+    const looked = Promise.withResolvers<void>();
+    const passed = Promise.withResolvers<void>();
+    const looking = vi.spyOn(paymentRepository, "findRenewals").mockImplementationOnce(async (...asked) => {
+      const attempts = await look(...asked);
+      looked.resolve();
+      // A second sweep that rightly waits for this one must not hold it for ever; two seconds is ample for a whole one.
+      await Promise.race([passed.promise, new Promise((done) => setTimeout(done, 2000))]);
+      return attempts;
+    });
+    onTestFinished(() => looking.mockRestore());
 
-    await Promise.allSettled([shop.nightAfterEnd(buyer), shop.nightAfterEnd(buyer)]);
+    const first = shop.nightAfterEnd(buyer);
+    await looked.promise;
+    // Started from here and not from inside the first, where it would run in the first one's transaction.
+    await shop.nightAfterEnd(buyer).then(passed.resolve);
+    await first;
 
     expect(shop.taken(card)).toBe(2);
     expect((await buyer.running()).currentPeriodEnd).toEqual(addOneMonth(end));

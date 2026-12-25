@@ -164,7 +164,7 @@ Behavioral invariants, not API surface — read source for signatures.
   channel, routed by `subscriptions.provider` (`routeRenewalsByProvider`). The mock renews
   only `provider = "mock"` rows.
 - **One month is charged once.** The attempt is a `payments` row (`renews_from` = the period end it continues) written
-  before the card is charged; the next sweep asks about that charge instead of making another. A lost answer is matched
+  under the plan lock before the card is charged; the next sweep asks about that charge instead of making another. A lost answer is matched
   by our order id in the notification; with no notification either, the charge is made again a day later.
 - **Only a refused card ends a plan, after five nights** (Comgate's own advice, code 1500). An outage, any other code
   or missing keys throw: that row is logged as `subscription.renewal_failed`, stays, and the sweep goes on.

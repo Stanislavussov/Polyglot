@@ -11,6 +11,7 @@ import { mockPaymentAdapter, purchasePaymentPort, renewalPaymentPort } from "./p
 
 const SUBSCRIPTION: RenewableSubscription = {
   id: 1,
+  userId: 1,
   plan: "plus",
   provider: "mock",
   externalId: null,

@@ -254,7 +254,8 @@ describe("hosted checkout — renewal", () => {
     await ctx.service.settle("ch-1");
     const sub = ctx.subscriptions.rows[0];
     if (!sub) throw new Error("no subscription");
-    return { ...ctx, sub };
+    // A copy, as the sweep holds: the ledger moves its own row on.
+    return { ...ctx, sub: { ...sub } };
   }
 
   it("charges the saved card at the price last paid and extends one month", async () => {
@@ -304,7 +305,7 @@ describe("hosted checkout — renewal", () => {
 
   it("matches a notification to an attempt only by the provider's own record of the order", async () => {
     const provider = fakeProvider();
-    const { service, payments, sub } = await granted(provider);
+    const { service, payments, subscriptions, sub } = await granted(provider);
     vi.mocked(provider.chargeRenewal).mockRejectedValueOnce(new Error("socket hang up"));
     await service.verifyRenewal(sub, night(sub, 0)).catch(() => null);
     const order = payments.rows.at(-1)!.chargeId;
@@ -315,7 +316,7 @@ describe("hosted checkout — renewal", () => {
 
     provider.state.charge = { ...provider.state.charge, orderId: order };
     expect(await service.settle("renew-9", order)).toBe("granted");
-    expect(sub.currentPeriodEnd.toISOString()).toBe("2027-01-15T10:00:00.000Z");
+    expect(subscriptions.rows[0]?.currentPeriodEnd.toISOString()).toBe("2027-01-15T10:00:00.000Z");
   });
 
   it("lets the period run out when the shop cannot charge a card again", async () => {
@@ -360,7 +361,7 @@ describe("hosted checkout — switching the renewal", () => {
 });
 
 describe("routeRenewalsByProvider", () => {
-  const sub = { id: 1, plan: "plus", externalId: "x", currentPeriodEnd: NOW };
+  const sub = { id: 1, userId: 1, plan: "plus", externalId: "x", currentPeriodEnd: NOW };
 
   it("asks the provider that sold the subscription", async () => {
     const gateway = { verifyRenewal: vi.fn(async () => ({ paid: true, periodEnd: NOW })) };

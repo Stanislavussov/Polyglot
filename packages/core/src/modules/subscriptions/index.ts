@@ -66,6 +66,7 @@ export function createSubscriptionService(deps: SubscriptionServiceDeps) {
     const result = await deps.payment.verifyRenewal(
       {
         id: sub.id,
+        userId: sub.userId,
         plan: sub.plan,
         provider: sub.provider,
         externalId: sub.externalId,
