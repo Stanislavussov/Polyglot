@@ -176,6 +176,7 @@ export type {
 export type {
   SharedWord,
   SharedWordRepository,
+  TellingAges,
   WordMeaning,
   WordPair,
   WordToShare,

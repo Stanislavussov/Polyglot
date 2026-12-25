@@ -232,7 +232,7 @@ Behavioral invariants, not API surface — read source for signatures.
 - One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it,
   the links with a word too.
 - `friend-card.ts` is what the friend's page (`/friends/profile/`) shows: shared dictionaries, and numbers only if their owner opened them.
-- `GET /api/me` returns `friendRequests`, `newWords` and `dictionaryInvites`, added up on the menu. Requests and invitations are shown only there; a sent word also reaches Telegram, see below.
+- `GET /api/me` returns `friendRequests`, `newWords`, `newReactions` and `dictionaryInvites`, added up on the menu. Requests and invitations are shown only there; a sent word and a reaction to it also reach Telegram, see below.
 - **An open page learns what friends did without the database.** `withFriendNews` wraps the repositories and reports every
   write the other person can see; web-api keeps a stamp per learner in memory and sends it down one open connection
   (`GET /api/friends/live`, Server-Sent Events) at once and at every change. The connection checks only the signed token
@@ -246,6 +246,9 @@ Behavioral invariants, not API surface — read source for signatures.
   (`/friends/words/?with=…&word=…`). `telling.ts` holds the rules: not at night by the learner's clock, not again within an
   hour while the last words are unopened. The switch for reminders turns it off too. The same sweep runs whenever the
   scheduler wakes the database, which catches a lost signal and brings what waited out the night.
+- **A reaction reaches the word's sender the same way**, by the same signal, sweep and rules, in a message of its own
+  (`NEWS` in the bot's `friend-word.wiring.ts`). `reaction_new_at` is set until the sender opens the history;
+  `reaction_told_at` stays until then too, so putting and taking back an emoji cannot send message after message.
 
 ### Words between friends — `packages/core/src/modules/shared-words`
 

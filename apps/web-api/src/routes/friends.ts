@@ -31,11 +31,18 @@ const MAX_TRANSLATION_WAIT_MS = 6000;
 export function friendRoutes(app: FastifyInstance, services: WebServices): void {
   const friends = services.friendRepository;
   const list = async (userId: number) => {
-    const [people, unseen] = await Promise.all([
+    const [people, words, reactions] = await Promise.all([
       listFriends(friends, userId),
       services.sharedWordRepository.countUnseen(userId),
+      services.sharedWordRepository.countUnseenReactions(userId),
     ]);
-    return { items: people.map((person) => ({ ...person, newWords: unseen.get(person.id) ?? 0 })) };
+    return {
+      items: people.map((person) => ({
+        ...person,
+        newWords: words.get(person.id) ?? 0,
+        newReactions: reactions.get(person.id) ?? 0,
+      })),
+    };
   };
 
   app.get("/api/friends", async (request) => list(request.learner.id));

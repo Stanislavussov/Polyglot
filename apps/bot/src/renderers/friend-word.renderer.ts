@@ -10,15 +10,28 @@ const shorten = (text: string): string => {
   return letters.length > MAX_LENGTH ? `${letters.slice(0, MAX_LENGTH).join("").trimEnd()}…` : text;
 };
 
-/** Who sent the words, then the words themselves. */
-export function renderFriendWords(
-  nickname: string,
-  words: readonly Pick<SharedWord, "original" | "emoji">[],
-  lang: SupportedLang,
-): string {
-  const title = t(words.length === 1 ? "friendWordTold" : "friendWordsTold", lang, { name: nickname });
+type Line = Pick<SharedWord, "original" | "emoji">;
+
+function renderNews(title: string, words: readonly Line[]): string {
   const lines = words
     .slice(0, MAX_WORDS)
     .map(({ original, emoji }) => `${emoji ? `${esc(emoji)} ` : ""}<b>${esc(shorten(original))}</b>`);
   return [esc(title), "", ...lines, ...(words.length > MAX_WORDS ? ["…"] : [])].join("\n");
+}
+
+/** Who sent the words, then the words themselves. */
+export function renderFriendWords(nickname: string, words: readonly Line[], lang: SupportedLang): string {
+  return renderNews(t(words.length === 1 ? "friendWordTold" : "friendWordsTold", lang, { name: nickname }), words);
+}
+
+/** Who reacted, then each word behind the reaction it got. */
+export function renderFriendReactions(
+  nickname: string,
+  words: readonly Pick<SharedWord, "original" | "reaction">[],
+  lang: SupportedLang,
+): string {
+  return renderNews(
+    t(words.length === 1 ? "friendReactionTold" : "friendReactionsTold", lang, { name: nickname }),
+    words.map(({ original, reaction }) => ({ original, emoji: reaction })),
+  );
 }

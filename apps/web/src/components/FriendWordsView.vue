@@ -130,8 +130,8 @@ const load = oneAtATime(async () => {
       if (reading) below.value += words.value.filter((word) => !word.mine && word.id > (newest ?? 0)).length;
       else if (!(opening && (await toWord(askedWordId)))) await toLatest();
     }
-    const { newWords } = await api.seenWords(friendId);
-    if (me.value) me.value = { ...me.value, newWords };
+    const counts = await api.seenWords(friendId);
+    if (me.value) me.value = { ...me.value, ...counts };
   } catch (error) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) problem.value = "web.friends.gone";
     // A failed refresh leaves the history that is already on the screen.

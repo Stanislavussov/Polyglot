@@ -64,9 +64,9 @@
             :key="person.id"
             :nickname="person.nickname"
             :monster="person.monster"
-            :href="person.newWords ? `/friends/words/?with=${person.id}` : profileOf(person)"
-            :note="person.newWords ? t('web.friends.newWords', { n: person.newWords }) : t('web.friends.profile')"
-            :fresh="person.newWords > 0"
+            :href="hasNews(person) ? `/friends/words/?with=${person.id}` : profileOf(person)"
+            :note="noteOf(person)"
+            :fresh="hasNews(person)"
           >
             <ActionMenu :actions="[profile(person), removal(person)]" />
           </PersonRow>
@@ -221,6 +221,13 @@ async function accept(person: Friend): Promise<void> {
 }
 
 const profileOf = (person: Friend): string => `/friends/profile/?with=${person.id}`;
+
+const hasNews = (person: FriendInList): boolean => person.newWords + person.newReactions > 0;
+
+function noteOf({ newWords, newReactions }: FriendInList): string {
+  if (newWords) return t("web.friends.newWords", { n: newWords });
+  return newReactions ? t("web.friends.newReactions", { n: newReactions }) : t("web.friends.profile");
+}
 
 const profile = (person: Friend): BarAction => ({
   key: "profile",

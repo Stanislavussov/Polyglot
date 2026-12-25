@@ -879,6 +879,10 @@ export const sharedWords = pgTable(
     emoji: text("emoji"),
     translations: jsonb("translations").$type<WordMeaning[]>().notNull(),
     reaction: text("reaction"),
+    /** When the receiver reacted; null once the sender has seen it, or when it was taken back. */
+    reactionNewAt: timestamp("reaction_new_at", { withTimezone: true }),
+    /** When the sender was told of a reaction they have not seen since: taking it back and reacting again tells nothing new. */
+    reactionToldAt: timestamp("reaction_told_at", { withTimezone: true }),
     /** The receiver's own entry, once they saved the word. */
     savedEntryId: integer("saved_entry_id").references(() => vocabularyEntries.id, { onDelete: "set null" }),
     seenAt: timestamp("seen_at", { withTimezone: true }),
@@ -892,6 +896,7 @@ export const sharedWords = pgTable(
     uniqueIndex("shared_words_link_idx").on(t.linkId, t.receiverId),
     index("shared_words_pair_idx").on(t.senderId, t.receiverId, t.id),
     index("shared_words_unseen_idx").on(t.receiverId).where(sql`${t.seenAt} is null`),
+    index("shared_words_new_reaction_idx").on(t.senderId).where(sql`${t.reactionNewAt} is not null`),
     index("shared_words_saved_entry_idx").on(t.savedEntryId),
   ],
 );
@@ -1061,6 +1066,7 @@ export const NOTIFICATION_DELIVERY_KINDS = [
   "release_announcement",
   "expression",
   "friend_word",
+  "friend_reaction",
 ] as const;
 
 export type NotificationDeliveryKind = (typeof NOTIFICATION_DELIVERY_KINDS)[number];

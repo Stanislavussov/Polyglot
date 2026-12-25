@@ -806,7 +806,8 @@ export type NotificationDeliveryKind =
   | "feature_grant"
   | "release_announcement"
   | "expression"
-  | "friend_word";
+  | "friend_word"
+  | "friend_reaction";
 
 export interface NotificationDelivery {
   id: number;
