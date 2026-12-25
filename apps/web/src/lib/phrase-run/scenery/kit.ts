@@ -16,6 +16,8 @@ export const ring = (count: number, draw: (angle: number, index: number) => void
 
 /** Metres between the middles of two lanes. */
 export const LANE = 2.05;
+/** The bubble around a runner with a shield. */
+export const SHIELD = "#7fd0f5";
 /** Metres of way in one stretch of scenery. */
 export const LEN = 24;
 

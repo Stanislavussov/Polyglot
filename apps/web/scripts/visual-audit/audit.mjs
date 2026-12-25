@@ -55,6 +55,7 @@ export const PAGES = {
   review: "/review/",
   progress: "/progress/",
   path: "/path/",
+  pathStage: "/review/?path=en.review",
   settings: "/settings/",
   plan: "/plan/",
   // Where the browser extension sends someone: the plans open by themselves at the line it names.
@@ -516,6 +517,14 @@ async function runWalk(page, shot) {
     for (const problem of await page.evaluate(runStageChecks)) problems.push(`${state}: ${problem}`);
     await shot(state, false);
   };
+  // The shop: what one coin more would buy, and Escape back to its button.
+  await page.locator("section .btn-secondary").first().click();
+  await page.locator("[role=dialog] li .btn-secondary").first().waitFor();
+  await page.waitForTimeout(300);
+  const shop = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  await shot("shop", false);
+  await page.keyboard.press("Escape");
+  await page.locator("[role=dialog]").waitFor({ state: "detached" });
   // One topic alone: the field with everything ticked, nothing ticked, then one.
   await page.locator("section .field[aria-haspopup=dialog]").click();
   const topics = page.locator("[role=dialog] input[type=checkbox]");
@@ -536,6 +545,14 @@ async function runWalk(page, shot) {
   await page.locator(".stage .lanes:not([inert])").waitFor({ timeout: 90_000 });
   await page.waitForTimeout(400);
   await check("words");
+  const way = await page.locator(".stage canvas").boundingBox();
+  await page.mouse.click(way.x + way.width / 6, way.y + way.height * 0.9);
+  if ((await page.locator(".stage [data-resume]").count()) > 0) problems.push("words: a tap on the way pauses the game");
+  await page.locator(".stage .lane.chosen").first().waitFor();
+  if ((await page.locator(".stage .lane").first().getAttribute("aria-pressed")) !== "true") problems.push("words: a tap on the way does not choose the word above it");
+  await page.keyboard.press("KeyH");
+  if ((await page.locator(".stage .lane[disabled]").count()) !== 1) problems.push("hint: no wrong word was taken away");
+  await check("hint");
   await page.keyboard.press("KeyP");
   await page.locator(".stage .btn-primary").waitFor();
   await check("paused");
@@ -545,8 +562,9 @@ async function runWalk(page, shot) {
   return {
     problems,
     menu,
+    shop,
     checks: await page.evaluate(pageChecks),
-    contrast: [...menu.contrast, ...(await page.evaluate(contrastChecks))],
+    contrast: [...menu.contrast, ...shop.contrast, ...(await page.evaluate(contrastChecks))],
   };
 }
 
@@ -655,6 +673,29 @@ async function pathWalk(page, shot) {
   }
   await page.locator("[role=progressbar]").waitFor({ state: "detached" });
   await check("done");
+  return states;
+}
+
+/** From one stage of the Path to the next by the bar alone, then back to the Path; Back returns to the stage before. */
+async function pathStageWalk(page, shot) {
+  const states = {};
+  const bar = page.locator("main nav a[href*='path']");
+  await bar.click();
+  await page.waitForURL("**/learn/expressions/?path=en.practice");
+  if (!(await page.evaluate(() => document.activeElement?.tagName === "MAIN"))) throw new Error("focus stayed on the stage left behind");
+  const practiced = page.locator("main nav button");
+  await practiced.waitFor();
+  await page.waitForTimeout(400);
+  states.practice = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  await shot("practice");
+  await page.goBack();
+  await page.waitForURL("**/review/?path=en.review");
+  await bar.waitFor();
+  await page.goForward();
+  await practiced.click();
+  await page.waitForURL("**/path/");
+  await page.locator("#path-today").waitFor();
+  if (await page.locator("main nav").count()) throw new Error("the bar followed to the Path itself");
   return states;
 }
 
@@ -891,7 +932,7 @@ async function asNewcomer(context) {
   await context.route(ME, async (route) => {
     const response = await route.fetch();
     const me = await response.json();
-    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone, picked: false, levelTested: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
+    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone, picked: false, levelTested: false, planBegun: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
   });
   await context.route("**/api/profile", (route) => route.fulfill({ json: route.request().postDataJSON() }));
   // The reminders were never set up.
@@ -947,7 +988,7 @@ async function stepsWalk(page, shot) {
   await page.keyboard.press("Escape");
   await sheet.waitFor({ state: "detached" });
   await steps.click();
-  await sheet.locator("li").nth(2).locator("button").click();
+  await sheet.locator("li").nth(3).locator("button").click();
   await sheet.locator("[role=switch]").waitFor();
   await check("reminders");
   // A slow server: the change shows at once, and Done closes without waiting.
@@ -970,7 +1011,7 @@ async function stepsWalk(page, shot) {
     await steps.click();
     await sheet.locator("li").nth(index).locator("button").click();
   };
-  await openStep(3);
+  await openStep(4);
   await sheet.locator("li button.state-layer").first().click();
   await sheet.locator("section[aria-live] li").first().waitFor();
   await check("pick");
@@ -997,7 +1038,7 @@ async function stepsWalk(page, shot) {
 
   await steps.click();
   await sheet.locator("li").first().waitFor();
-  for (const index of [1, 3]) {
+  for (const index of [1, 4]) {
     if (await sheet.locator("li").nth(index).locator("button").count()) throw new Error(`step ${index + 1} is not ticked`);
   }
   await check("ticked");
@@ -1016,7 +1057,15 @@ async function stepsWalk(page, shot) {
   // The setup is listed only while it is still ahead.
   await steps.click();
   await sheet.locator("li").first().waitFor();
-  if ((await sheet.locator("li").count()) !== 4) throw new Error("the finished setup is still in the list");
+  if ((await sheet.locator("li").count()) !== 5) throw new Error("the finished setup is still in the list");
+  // The plan is the one step that goes on elsewhere: its first stage is a page, and opening it ticks the step.
+  await sheet.locator("li").nth(1).locator("button").click();
+  await sheet.locator("[aria-labelledby=path-today]").waitFor();
+  await check("plan");
+  const begun = page.waitForRequest((request) => request.method() === "PUT" && new URL(request.url()).pathname === "/api/path");
+  await sheet.locator("[aria-labelledby=path-today] a").click();
+  await page.waitForURL("**/?path=en.*");
+  await begun;
   return check.stages;
 }
 
@@ -1535,6 +1584,7 @@ async function audit() {
           articles: articleWalk,
           pick: pickWalk,
           path: pathWalk,
+          pathStage: pathStageWalk,
           rules: rulesWalk,
           rulesLesson: lessonWalk,
           steps: stepsWalk,
@@ -1592,7 +1642,7 @@ function summarize(report, failures) {
   // A page the checks could not finish is unchecked, not clean.
   const problems = [...failures];
   for (const entry of report) {
-    const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
+    const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.shop, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       for (const label of check.spilled) problems.push(`${entry.tag}: the button "${label}" leaves its row`);
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);

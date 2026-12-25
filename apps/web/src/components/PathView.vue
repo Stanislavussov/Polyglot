@@ -57,7 +57,7 @@ import LevelTest from "./LevelTest.vue";
 import PathPlan from "./PathPlan.vue";
 import ToggleChip from "./ToggleChip.vue";
 
-/** `inSheet`: the level test as one of the first steps, over the page the learner is on; the sheet has the title. */
+/** `inSheet`: the level test or the plan as one of the first steps, over the page the learner is on; the sheet has the title. */
 defineProps<{ inSheet?: boolean }>();
 
 const LANG_KEY = "web.path.lang";

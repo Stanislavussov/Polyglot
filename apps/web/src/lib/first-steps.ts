@@ -11,11 +11,12 @@ import type { Me, NotificationSettings } from "./types";
 const CACHE_KEY = "web.firstSteps.3";
 const HIDDEN_KEY = "web.firstSteps.hidden";
 
-export type FirstStepId = "setup" | "level" | "reminders" | "pick" | "monster";
+export type FirstStepId = "setup" | "level" | "plan" | "reminders" | "pick" | "monster";
 /** In the list, and over the sheet the step opens. */
 export const STEP_LABEL: Record<FirstStepId, string> = {
   setup: "web.firstSteps.setup",
   level: "web.path.level.title",
+  plan: "web.firstSteps.plan",
   reminders: "web.firstSteps.reminders",
   pick: "web.firstSteps.pick",
   monster: "web.firstSteps.monster",
@@ -45,6 +46,8 @@ export function firstSteps({ firstSteps: account, profile }: Account, reminders:
   if (!account) return [];
   const steps: FirstStep[] = account.setupDone ? [] : [{ id: "setup", done: false }];
   if (account.levelTested !== null) steps.push({ id: "level", done: account.levelTested });
+  // Missing in the answer of a server older than this page.
+  if (typeof account.planBegun === "boolean") steps.push({ id: "plan", done: account.planBegun });
   if (reminders) steps.push({ id: "reminders", done: remindersSet(reminders) });
   if (account.picked !== null) steps.push({ id: "pick", done: account.picked });
   steps.push({ id: "monster", done: profile !== null && !sameMonster(profile.monster, DEFAULT_MONSTER) });
@@ -113,7 +116,7 @@ watch(
 export const installOfferDue = computed(() => known.value?.installDue === true && !listSeen.value);
 
 /** Ticks a step the moment it is done; the server finds it out by itself. */
-export function markStep(step: "picked" | "levelTested"): void {
+export function markStep(step: "picked" | "levelTested" | "planBegun"): void {
   const steps = me.value?.firstSteps;
   if (steps && steps[step] === false) steps[step] = true;
 }

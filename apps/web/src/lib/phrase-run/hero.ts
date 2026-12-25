@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { drawMonster, drawMonsterBack, type MonsterFace, monsterColor, monsterEars } from "../monster-art";
 import { monsterPicture, PICTURE_BOX, withColors } from "../monster-picture";
 import type { Run } from "./run";
-import { FLAT, Kit, LANE, SHAPE } from "./scenery/kit";
+import { FLAT, Kit, LANE, SHAPE, SHIELD } from "./scenery/kit";
 
 /**
  * The learner's own monster, running. It is a flat figure cut out of the drawing the whole app uses, on purpose: rounded
@@ -97,6 +97,10 @@ export class Hero {
   private readonly pack: THREE.Group;
   private readonly arms: readonly Limb[];
   private readonly legs: readonly Leg[];
+  private readonly shield = new THREE.Mesh(
+    new THREE.SphereGeometry(1.3, 24, 16),
+    new THREE.MeshBasicMaterial({ color: SHIELD, transparent: true, opacity: 0.32, depthWrite: false }),
+  );
   private readonly weight = { air: 0, slide: 0, idle: 0, hurt: 0 };
   private readonly squash = new Spring(300, 17);
   private readonly earBend = new Spring(190, 11);
@@ -155,6 +159,8 @@ export class Hero {
       return { side, upper, lower, foot: joint(lower, 0, -0.36, 0, foot) };
     });
     this.shadow.position.y = 0.13;
+    this.shield.position.y = 1;
+    this.root.add(this.shield);
   }
 
   land(): void {
@@ -261,6 +267,7 @@ export class Hero {
       ear.rotation.set(bend, 0, sway * 0.6 + (i ? -1 : 1) * bend * 0.35);
     });
     this.pack.rotation.set(this.packLag.to(R * 0.09 * Math.cos(2 * f - 0.9) - rise * 0.16, dt), 0, sway * 0.25);
+    this.shield.visible = on && run.shield;
     this.root.visible = !blinking || Math.sin(clock * 34) <= 0.35;
 
     const ground = on ? run.ground : 0;

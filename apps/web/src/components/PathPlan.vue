@@ -49,19 +49,19 @@
         <button v-if="step.done" type="button" class="state-layer -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center gap-3 rounded-2xl px-2 py-2 text-left text-base text-ink-muted" aria-pressed="true" @click="toggle(step.id)">
           <CircleCheck class="size-6 shrink-0 text-primary" aria-hidden="true" /><span class="min-w-0">{{ t(`web.path.step.${step.id}`) }}</span>
         </button>
-        <div v-else-if="step.id === currentStep?.id" class="my-2 rounded-2xl bg-surface-muted p-4" aria-current="step">
+        <div v-else-if="step.id === current?.id" class="my-2 rounded-2xl bg-surface-muted p-4" aria-current="step">
           <p class="flex gap-3 text-base font-semibold"><span class="w-6 shrink-0 text-center" aria-hidden="true">{{ index + 1 }}</span><span class="min-w-0">{{ t(`web.path.step.${step.id}`) }}</span></p>
           <p class="mt-2 text-base text-ink-muted">{{ t("web.path.stepHint") }}</p>
           <div class="mt-4 flex flex-wrap gap-3">
-            <a v-for="mode in practice" :key="mode.page" :href="mode.href" class="btn-secondary max-w-full !px-4"><component :is="mode.icon" class="size-5 shrink-0" aria-hidden="true" /><span class="min-w-0">{{ t(`web.learn.hub.${mode.page}.title`) }}</span></a>
+            <a v-for="mode in practice" :key="mode.page" :href="inStage(mode.href, { lang, task: 'practice' })" class="btn-secondary max-w-full !px-4"><component :is="mode.icon" class="size-5 shrink-0" aria-hidden="true" /><span class="min-w-0">{{ t(`web.learn.hub.${mode.page}.title`) }}</span></a>
             <button type="button" class="btn-secondary" @click="toggle(step.id)"><Check class="size-5" aria-hidden="true" />{{ t("web.path.stepDone") }}</button>
           </div>
         </div>
         <p v-else class="flex min-h-11 items-center gap-3 text-base"><span class="w-6 shrink-0 text-center text-ink-muted" aria-hidden="true">{{ index + 1 }}</span><span class="min-w-0">{{ t(`web.path.step.${step.id}`) }}</span></p>
       </li>
     </ol>
-    <p v-if="!currentStep" role="status" class="mt-3 text-base font-semibold">{{ t("web.path.stepsDone") }}</p>
-    <CardFold class="mt-3" plain :label="t('web.path.testAbout')" :open="!currentStep">
+    <p v-if="!current" role="status" class="mt-3 text-base font-semibold">{{ t("web.path.stepsDone") }}</p>
+    <CardFold class="mt-3" plain :label="t('web.path.testAbout')" :open="!current">
       <p class="text-base text-ink-muted">{{ t("web.path.level.scope") }}</p>
       <p v-if="opensAt" class="mt-2 text-base text-ink-muted">{{ t("web.path.level.wait", { date: longDate(opensAt) }) }}</p>
       <button v-else type="button" class="btn-secondary mt-3" @click="emit('test')">{{ t("web.path.level.again") }}</button>
@@ -73,9 +73,8 @@
 import { Check, Circle, CircleCheck, Flag } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { t } from "../lib/i18n";
-import { modeOf } from "../lib/learn-modes";
 import { longDate, monthAndYear } from "../lib/long-date";
-import { featureAccess } from "../lib/paid-features";
+import { currentStep, inStage, practiceModes, stageHref } from "../lib/path-stage";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
 import GoalLevels from "./GoalLevels.vue";
@@ -89,16 +88,9 @@ const arrival = computed(() => {
   return pace ? monthAndYear(pace.at) : "";
 });
 const nextTask = computed(() => props.plan.tasks.find(({ done }) => !done) ?? null);
-const currentStep = computed(() => props.plan.steps.find(({ done }) => !done) ?? null);
-/** Only what opens for this learner; collecting words is open to everyone. */
-const practice = computed(() => {
-  const modes = (currentStep.value ?? props.plan.steps[0])?.practice.filter((page) => featureAccess(page) === "ok") ?? [];
-  return (modes.length > 0 ? modes : (["pick"] as const)).map(modeOf);
-});
-const nextHref = computed(() => {
-  if (nextTask.value?.id === "review") return "/review/";
-  return nextTask.value?.id === "words" ? modeOf("pick").href : practice.value[0]?.href;
-});
+const current = computed(() => currentStep(props.plan));
+const practice = computed(() => practiceModes(props.plan));
+const nextHref = computed(() => (nextTask.value ? stageHref(props.lang, props.plan, nextTask.value.id) : undefined));
 
 function toggle(id: string): void {
   const steps = props.plan.steps.filter((step) => (step.id === id ? !step.done : step.done)).map((step) => step.id);
