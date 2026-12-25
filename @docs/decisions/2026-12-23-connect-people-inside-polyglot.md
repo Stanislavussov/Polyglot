@@ -172,4 +172,5 @@ the site for a while. The list may show what the site can do instead, but nobody
 **Built (my choices):** the list is made of things worth doing: translate a word, get a ready-made set of words, take the level
 test (where it is open), create a monster; the setup only for whoever skipped it. A step done in the bot or the extension counts.
 The install strip waits for three days since signing up, and for a visit that opens without the list (done, closed or two weeks old).
+**Then, by the owner:** the list is one button that opens it in a dialog, so it does not stand on the page all the time.
 **Rejected:** a tour of the buttons; counting visits, which differ from device to device.

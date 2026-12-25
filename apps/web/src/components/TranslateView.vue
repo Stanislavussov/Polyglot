@@ -449,15 +449,7 @@ const { focus: focusInput } = useMainInput(() => {
   const box = { translate: composer, mentor: mentorChat, grammar: grammarCheck }[mode.value];
   return box.value?.el ?? null;
 });
-// Within the tap itself: iOS opens the keyboard only then.
-watch(
-  translateAsked,
-  () => {
-    if (mode.value === "translate") composer.value?.el?.focus();
-    else void setMode("translate");
-  },
-  { flush: "sync" },
-);
+watch(translateAsked, () => void setMode("translate"));
 const busy = ref(false);
 let inFlight: AbortController | null = null;
 // Past the server's own model timeout: a stalled connection otherwise left the loader spinning for good.
