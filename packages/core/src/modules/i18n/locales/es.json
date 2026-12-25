@@ -573,6 +573,8 @@
   "web.welcome.start": "Empezar a traducir",
   "web.firstSteps.title": "Primeros pasos",
   "web.firstSteps.setup": "Configurar idiomas y nivel",
+  "web.firstSteps.translate": "Traducir tu primera palabra",
+  "web.firstSteps.pick": "Elegir un grupo de palabras ya preparado",
   "web.firstSteps.monster": "Crear tu monstruo",
   "web.firstSteps.done": "hecho",
   "web.progress.off": "El progreso no está disponible ahora.",

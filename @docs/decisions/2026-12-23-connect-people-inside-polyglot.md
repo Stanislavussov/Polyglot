@@ -163,3 +163,13 @@ a word, or with one in their own language, they are asked what they learn too. T
 The list is on the start page and on "Friends", for two weeks or until the setup is done, and can be closed for good (on that device).
 **Rejected:** guessing the language for a link without a word; the list above the word a link brings.
 **Breaks if:** guests come once and return after a week: their Pro is over by then.
+
+## 2026-12-25: installing the app leaves "First steps"
+
+**Asked by the owner:** installing is no first step. It is offered later, once the list is behind the learner and they have used
+the site for a while. The list may show what the site can do instead, but nobody wants to click through a tour of buttons.
+
+**Built (my choices):** the list is made of things worth doing: translate a word, get a ready-made set of words, take the level
+test (where it is open), create a monster; the setup only for whoever skipped it. A step done in the bot or the extension counts.
+The install strip waits for three days since signing up, and for a visit that opens without the list (done, closed or two weeks old).
+**Rejected:** a tour of the buttons; counting visits, which differ from device to device.

@@ -64,6 +64,7 @@ import BackLink from "./BackLink.vue";
 import { computed, onMounted, ref } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
+import { markStep } from "../lib/first-steps";
 import { practiceStep } from "../lib/practice-log";
 import { type LangOption, learnApi, type PickedSet, type PickItem, type PickPreset } from "../lib/learn-api";
 import type { SaveState } from "../lib/save-button";
@@ -119,6 +120,7 @@ async function generate(presetId: number | null): Promise<void> {
       empty.value = false;
       set.value = { audio: outcome.audio, run: outcome.run, items: outcome.items };
       practiceStep("pick", "finished");
+      markStep("picked");
     }
   } catch (err) {
     if (err instanceof ApiError && err.code === "limit")

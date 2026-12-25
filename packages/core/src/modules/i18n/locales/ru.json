@@ -573,6 +573,8 @@
   "web.welcome.start": "Начать переводить",
   "web.firstSteps.title": "Первые шаги",
   "web.firstSteps.setup": "Настроить языки и уровень",
+  "web.firstSteps.translate": "Перевести первое слово",
+  "web.firstSteps.pick": "Взять готовый набор слов",
   "web.firstSteps.monster": "Создать своего монстра",
   "web.firstSteps.done": "готово",
   "web.progress.off": "Прогресс сейчас недоступен.",

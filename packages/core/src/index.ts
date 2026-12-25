@@ -473,7 +473,7 @@ export {
   safeTimezone,
 } from "./modules/momentum/progress-goals.js";
 export * from "./modules/notifications/index.js";
-export { firstStepsFor, SETUP_DONE_STEP, SETUP_LEFT_STEP } from "./modules/onboarding/first-steps.js";
+export { firstStepsFor, installOfferDue, SETUP_DONE_STEP, SETUP_LEFT_STEP } from "./modules/onboarding/first-steps.js";
 export type { HookWord, HookWordCategory } from "./modules/onboarding/hook-words.js";
 export { getHookWordLanguages, getHookWords, HOOK_WORDS } from "./modules/onboarding/hook-words.js";
 export type { ResolvedVideoSuggestion, VideoSuggestion } from "./modules/onboarding/video-suggestions.js";

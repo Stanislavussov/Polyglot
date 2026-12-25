@@ -35,6 +35,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from "vue";
 import { api } from "../lib/api";
+import { markStep } from "../lib/first-steps";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
 import { me } from "../lib/me-store";
@@ -60,6 +61,7 @@ async function load(): Promise<void> {
 /** Focus follows to the result that took the place of what was pressed. */
 async function show(lang: string): Promise<void> {
   if (me.value) me.value.offersLevelTest = false;
+  markStep("levelTested");
   // Read first, then swap: the old card must not flash between the last question and the result.
   await load();
   testing.value = null;

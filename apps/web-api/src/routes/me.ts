@@ -1,4 +1,12 @@
-import { canUseTestAccounts, ensureLearnerProfile, firstStepsFor, type User } from "@polyglot/core";
+import {
+  type AccessId,
+  canUseTestAccounts,
+  ensureLearnerProfile,
+  type FeatureState,
+  firstStepsFor,
+  installOfferDue,
+  type User,
+} from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import type { WebApiConfig } from "../config.js";
 import type { WebServices } from "../services.js";
@@ -6,6 +14,26 @@ import { paidAccess } from "./paid-access.js";
 import { friendCounts } from "./shared-words.js";
 
 type PanelConfig = Pick<WebApiConfig, "adminPanelUrl">;
+
+/**
+ * The newcomer's list with what they have already done, on the site, in the bot or in the extension. Null for a step:
+ * this learner cannot take it, so it is not listed.
+ */
+async function firstSteps(services: WebServices, user: User, access: Record<AccessId, FeatureState>, now: Date) {
+  const steps = firstStepsFor(user, now);
+  if (!steps) return null;
+  const events = services.productEventRepository;
+  const [translations, sets] = await Promise.all([
+    events.countForUser(
+      user.id,
+      "feature.run",
+      ["translation", "bot.translation", "extension.translation"],
+      user.createdAt,
+    ),
+    events.countForUser(user.id, "practice.finished", ["pick", "bot.pick"], user.createdAt),
+  ]);
+  return { ...steps, translated: translations > 0, picked: access.pick === "ok" ? sets > 0 : null };
+}
 
 export async function toMe(services: WebServices, user: User, { adminPanelUrl }: PanelConfig) {
   const [settings, motivation, counts, showsProgress, access] = await Promise.all([
@@ -20,7 +48,12 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
   const profile = user.onboarded
     ? await ensureLearnerProfile(services.learnerProfileRepository, user.id, interfaceLang, Math.random)
     : null;
-  const offersLevelTest = access.path === "ok" && (await services.placementRepository.latest(user.id)).length === 0;
+  const now = new Date();
+  const canTestLevel = access.path === "ok";
+  const [steps, levels] = await Promise.all([
+    firstSteps(services, user, access, now),
+    canTestLevel ? services.placementRepository.latest(user.id) : [],
+  ]);
   return {
     id: user.id,
     username: user.username,
@@ -28,7 +61,9 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     onboarded: user.onboarded,
     interfaceLang,
     /** The short list for a newcomer; null when it has no reason to be there. */
-    firstSteps: firstStepsFor(user, new Date()),
+    firstSteps: steps && { ...steps, levelTested: canTestLevel ? levels.length > 0 : null },
+    /** Old enough an account to be offered the app. */
+    installOfferDue: installOfferDue(user, now),
     // What the shell may offer: a menu item that only opened "not available" or a 403 is left out instead.
     features: { progress: motivation.enabled, testAccounts: canUseTestAccounts(user) },
     /** Only an address: the panel has a sign-in of its own, so this opens nothing by itself. */
@@ -36,7 +71,7 @@ export async function toMe(services: WebServices, user: User, { adminPanelUrl }:
     /** Every paid feature, game and activity by id; the routes re-check, this only draws the locks. */
     access,
     /** The start page invites to the level test until it is taken once. */
-    offersLevelTest,
+    offersLevelTest: canTestLevel && levels.length === 0,
     /** Nickname and monster; null until onboarding is done. */
     profile,
     /** Whether friends may see how this learner is doing. */

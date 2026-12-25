@@ -10,7 +10,15 @@ export interface Me {
   onboarded: boolean;
   interfaceLang: string;
   /** Null for whoever needs no list of first steps. */
-  firstSteps?: { setupDone: boolean } | null;
+  firstSteps?: {
+    setupDone: boolean;
+    translated: boolean;
+    /** Null: not open to this learner, so not listed. The same for the level test. */
+    picked: boolean | null;
+    levelTested: boolean | null;
+  } | null;
+  /** The account is old enough to be offered the app. */
+  installOfferDue?: boolean;
   /** Null until onboarding is done. */
   profile: LearnerProfile | null;
   /** Whether friends may see how this learner is doing. */

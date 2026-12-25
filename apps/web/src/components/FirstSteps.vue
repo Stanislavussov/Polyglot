@@ -7,7 +7,7 @@
         <X class="size-5" aria-hidden="true" />
       </button>
     </div>
-    <ul class="mt-2 grid gap-1 md:grid-cols-3 md:gap-3">
+    <ul :class="['mt-2 grid gap-1 md:gap-x-6', steps.length % 2 ? 'md:grid-cols-3' : 'md:grid-cols-2']">
       <li v-for="step in steps" :key="step.id">
         <p v-if="step.done" class="flex min-h-11 items-center gap-3 text-base text-ink-muted">
           <CircleCheck class="size-6 shrink-0 text-primary" aria-hidden="true" />
@@ -30,8 +30,10 @@ import { t } from "../lib/i18n";
 
 const LABEL: Record<FirstStepId, string> = {
   setup: "web.firstSteps.setup",
+  translate: "web.firstSteps.translate",
+  pick: "web.firstSteps.pick",
+  level: "web.path.level.title",
   monster: "web.firstSteps.monster",
-  install: "web.pwa.installTitle",
 };
 
 defineProps<{ steps: FirstStep[] }>();

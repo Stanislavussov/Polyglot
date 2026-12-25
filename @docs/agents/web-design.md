@@ -566,7 +566,8 @@ Android, Chrome, Edge and the rest on a computer, and in-app browsers like Teleg
 browser first. A browser with its own install window gets that window instead.
 
 It is offered on the Translate page by `InstallBanner`, one pill as wide as its words: the app's icon, "Install
-the app" and a cross. Never during onboarding; "Not now" waits a week, "Don't show again",
+the app" and a cross. Never during onboarding, in an account's first three days, or on a visit that still had "First steps"
+open: the learner first finds out what the site is for. "Not now" waits a week, "Don't show again",
 finishing or installing stop it. Settings → Install the app opens the guide any time.
 Where the app is known to be installed, both the banner and the Settings row are gone: inside the app itself, and in Chrome
 and Edge, which answer `getInstalledRelatedApps` (the manifest's `related_applications`; its `id` is production's address,
