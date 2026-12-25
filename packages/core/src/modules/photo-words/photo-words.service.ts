@@ -3,8 +3,7 @@ import type { AIImage, AIPort } from "../../ports/ai.port.js";
 import type { PhotoWordsConfig } from "../../ports/settings.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
-import { isUnlimitedRole } from "../entitlements/entitlements.js";
-import { type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
+import { dailyAllowance, type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
 import { isSupportedLanguage } from "../i18n/language-registry.js";
 import { getDailyWindowReset, getDailyWindowStart } from "../rate-limit/rate-limit.service.js";
 import { askPhotoWords, type PhotoWord } from "./photo-words.prompt.js";
@@ -32,10 +31,7 @@ export type PhotoWordsOutcome =
 
 /** How many photos this learner may read per day. A plan missing from the table gets 0. */
 export function photoWordsLimit(user: QuotaSubject, config: Pick<PhotoWordsConfig, "dailyByPlan">): number {
-  if (isUnlimitedRole(user.audienceGroup)) return PHOTO_WORDS_DAILY_CEILING;
-  const limit = config.dailyByPlan[user.subscriptionPlan];
-  if (limit === null) return PHOTO_WORDS_DAILY_CEILING;
-  return typeof limit === "number" && limit > 0 ? Math.min(limit, PHOTO_WORDS_DAILY_CEILING) : 0;
+  return dailyAllowance(user, config.dailyByPlan, PHOTO_WORDS_DAILY_CEILING);
 }
 
 /** A photo of a text into the words worth learning. The photo is read once and kept nowhere. */

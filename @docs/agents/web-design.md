@@ -349,7 +349,7 @@ The camera button in the translate box opens a `BottomSheet` with two icon tabs 
 first opened. Under the photo is always the same content as a list: the keyboard's and screen reader's way in, and what is
 left when a text could not be placed.
 
-- **Translation (`PhotoTranslation`, Pro):** the photo with each text painted over by its translation, in the colours of the
+- **Translation (`PhotoTranslation`, Plus and Pro):** the photo with each text painted over by its translation, in the colours of the
   original (`lib/photo-overlay.ts`). While it is read, a light passes over the photo; then each translated place
   lights up once, so the learner sees what was translated. A one-line text may take the clear paper beside
   it, never a price or another text (`roomAround`, `above`). An eye button shows the original. The language stands at the left of the header: a tap
@@ -359,7 +359,7 @@ left when a text could not be placed.
   button. A tap on any other printed word translates and selects it. Labels never cover each other (`placeLabels`); one
   without room is only in the list.
 
-Without Pro the sheet opens on the words, and the translation tab wears the gem and opens the plans.
+On Free the sheet opens on the words, and the translation tab wears the gem and opens the plans.
 
 ## Quick buttons (`QuickNav`)
 

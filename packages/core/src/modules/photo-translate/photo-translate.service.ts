@@ -2,9 +2,10 @@ import { logEvent as defaultLogEvent } from "../../observability/events.js";
 import type { AIImage, AIPort } from "../../ports/ai.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
-import { type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
+import { dailyAllowance, type QuotaPorts, type QuotaSubject, recordAiUsage } from "../entitlements/quota.js";
 import { getDailyWindowReset, getDailyWindowStart } from "../rate-limit/rate-limit.service.js";
 import { askPhotoTranslation, type PhotoBlock } from "./photo-translate.prompt.js";
+import { PHOTO_TRANSLATE_DAILY_CEILING } from "./photo-translate-config.js";
 
 export interface PhotoTranslateDeps {
   settings: QuotaPorts["settings"];
@@ -36,8 +37,7 @@ export async function runPhotoTranslate(
 
   const config = await deps.settings.getPhotoTranslateConfig();
   const used = await deps.translationRequests.countRequestsInWindow(user.id, "[photoTranslate]", getDailyWindowStart());
-  // For every role alike: the number stops a looping client, not a traveller.
-  if (used >= config.dailyLimit) {
+  if (used >= dailyAllowance(user, config.dailyByPlan, PHOTO_TRANSLATE_DAILY_CEILING)) {
     log("limit.reached", { userId: user.id, reason: "photo_translate", channel: "web" });
     return { status: "limit", resetAt: getDailyWindowReset() };
   }

@@ -6,7 +6,7 @@
  * 2. Only a JPEG from a signed-in learner reaches the AI.
  * 3. Any other word can be looked up; Save puts the full card in the dictionary once, as one
  *    normal translation.
- * 4. The translation of the whole photo is Pro's (migration 0101 gives it to that plan): others are refused before
+ * 4. The translation of the whole photo is for Plus and Pro (migration 0101 gives it to them): others are refused before
  *    the AI is called. The language may be one we do not teach, found by the AI or named by the learner.
  * 5. It saves nothing, spends no normal translations, and has a daily ceiling of its own.
  */
@@ -115,12 +115,14 @@ describe("a photo translated in place", () => {
     blocks: [{ printed: "Mercimek çorbası", rendered: "Lentil soup", box: [100, 50, 200, 550] }],
   };
 
-  async function setUpTranslate(plan: "free" | "pro", dailyLimit = 5) {
+  async function setUpTranslate(plan: "free" | "plus" | "pro", photosPerDay = 5) {
     const generateObject = vi.fn<NonNullable<AIPort["generateObject"]>>(async (_prompt, schema) => schema.parse(MENU));
     const web = await createWebHarness({
       ai: { ...deterministicTranslateAi(), generateObject },
       settings: {
-        getPhotoTranslateConfig: vi.fn().mockResolvedValue({ ...DEFAULT_PHOTO_TRANSLATE_CONFIG, dailyLimit }),
+        getPhotoTranslateConfig: vi
+          .fn()
+          .mockResolvedValue({ ...DEFAULT_PHOTO_TRANSLATE_CONFIG, dailyByPlan: { [plan]: photosPerDay } }),
       },
     });
     const telegramId = uniqueTelegramId();
@@ -139,8 +141,8 @@ describe("a photo translated in place", () => {
     return { translate, generateObject, credits };
   }
 
-  it("gives Pro the text of the photo with its places, up to the daily ceiling and for no translations", async () => {
-    const { translate, generateObject, credits } = await setUpTranslate("pro", 1);
+  it("gives Plus the text of the photo with its places, up to the daily ceiling and for no translations", async () => {
+    const { translate, generateObject, credits } = await setUpTranslate("plus", 1);
     const first = await translate();
     expect(first).toMatchObject({
       status: 200,

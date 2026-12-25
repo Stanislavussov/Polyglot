@@ -207,8 +207,8 @@ export interface PhotoWordsConfig {
 export interface PhotoTranslateConfig {
   /** OpenRouter model id; it must accept images. Empty = the regular translate model chain. */
   modelId: string;
-  /** Photos per day for whoever has the feature, every role alike. */
-  dailyLimit: number;
+  /** Photos per day by plan name, for whoever has the feature. null = the safety cap only; a missing plan = 0. */
+  dailyByPlan: Record<string, number | null>;
 }
 
 /** "Explain it to the monster": one description, counted by an allowance of its own. */

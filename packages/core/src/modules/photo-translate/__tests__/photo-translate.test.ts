@@ -8,7 +8,7 @@
  * 3. A language named by the learner is told to the model, wins over the detected one, and leaves nothing to ask.
  * 4. A block without text or translation is dropped; one with an unusable place is kept without a place.
  * 5. No readable text is `no_text`; a page wholly in the native language is `own_language`.
- * 6. The day's allowance is checked before the AI is called. Every answer is recorded with zero credits.
+ * 6. The day's allowance, 25 on Plus and 30 on Pro, is checked before the AI is called. Every answer is recorded with zero credits.
  */
 import { describe, expect, it, vi } from "vitest";
 import { type PhotoTranslateDeps, runPhotoTranslate } from "../photo-translate.service.js";
@@ -24,7 +24,7 @@ const sign = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-function setup(reply: unknown, options: { used?: number } = {}) {
+function setup(reply: unknown, options: { used?: number; plan?: "free" | "plus" | "pro" } = {}) {
   const generateObject = vi.fn().mockResolvedValue(reply);
   const logTranslationRequest = vi.fn().mockResolvedValue(1);
   const deps = {
@@ -39,7 +39,8 @@ function setup(reply: unknown, options: { used?: number } = {}) {
     logEvent: vi.fn(),
   } as unknown as PhotoTranslateDeps;
   return {
-    run: (fromLang: string | null = null) => runPhotoTranslate({ user, image, fromLang }, deps),
+    run: (fromLang: string | null = null) =>
+      runPhotoTranslate({ user: { ...user, subscriptionPlan: options.plan ?? "pro" }, image, fromLang }, deps),
     generateObject,
     logTranslationRequest,
   };
@@ -109,8 +110,15 @@ describe("runPhotoTranslate", () => {
     expect(logTranslationRequest).toHaveBeenCalledTimes(1);
   });
 
-  it("stops at the day's allowance before calling the AI", async () => {
-    const { run, generateObject } = setup({}, { used: DEFAULT_PHOTO_TRANSLATE_CONFIG.dailyLimit });
+  it.each([
+    ["plus", 25],
+    ["pro", 30],
+    // Free has the feature only by a personal grant, and a grant must not open a door with nothing behind it.
+    ["free", 25],
+  ] as const)("on %s stops after %i photos, before calling the AI", async (plan, limit) => {
+    const reply = { photoLang: "tr", alsoLangs: [], blocks: [sign()] };
+    expect(await setup(reply, { plan, used: limit - 1 }).run()).toMatchObject({ status: "done" });
+    const { run, generateObject } = setup(reply, { plan, used: limit });
     expect(await run()).toMatchObject({ status: "limit" });
     expect(generateObject).not.toHaveBeenCalled();
   });

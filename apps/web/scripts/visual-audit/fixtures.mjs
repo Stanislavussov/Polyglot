@@ -120,7 +120,7 @@ export function fixtures(long, ui = "en") {
   ];
   const plans = [
     { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: [], extensionDaily: 30, current: false, buyable: false },
-    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["mentor", "etymology"], extensionDaily: 150, current: true, buyable: false },
+    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["photoTranslate", "mentor", "etymology"], extensionDaily: 150, current: true, buyable: false },
     {
       name: "pro",
       label: long ? "Professional Unlimited Plus" : "Pro",

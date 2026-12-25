@@ -70,6 +70,21 @@ export function buildQuotaPorts(services: QuotaServices): QuotaPorts {
   };
 }
 
+/**
+ * How many a day a plan gives of something counted by rows. null in the table = only the ceiling, which nobody
+ * passes: it stops a looping client. A plan missing from the table gets 0.
+ */
+export function dailyAllowance(
+  user: Pick<QuotaSubject, "audienceGroup" | "subscriptionPlan">,
+  byPlan: Record<string, number | null>,
+  ceiling: number,
+): number {
+  if (isUnlimitedRole(user.audienceGroup)) return ceiling;
+  const limit = byPlan[user.subscriptionPlan];
+  if (limit === null) return ceiling;
+  return typeof limit === "number" && limit > 0 ? Math.min(limit, ceiling) : 0;
+}
+
 export interface QuotaSubject {
   id: number;
   audienceGroup: AudienceGroup;
