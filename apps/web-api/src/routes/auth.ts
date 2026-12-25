@@ -27,7 +27,10 @@ const googleBody = z.object({ credential: z.string().min(1).max(4096) });
 export function authRoutes(
   app: FastifyInstance,
   services: WebServices,
-  config: Pick<WebApiConfig, "appOrigin" | "botToken" | "botUsername" | "production" | "devUserId" | "googleClientId">,
+  config: Pick<
+    WebApiConfig,
+    "appOrigin" | "botToken" | "botUsername" | "production" | "devUserId" | "googleClientId" | "adminPanelUrl"
+  >,
   now: () => number = () => Math.floor(Date.now() / 1000),
 ): void {
   // The bot id is the token's public half (before ":"), never the secret part.
@@ -108,7 +111,7 @@ export function authRoutes(
     if (!user.isActive) return reply.status(401).send({ code: "invalid_login" });
     reply.header("set-cookie", sessionCookie(app.jwt.sign({ sub: user.id }), config.production));
     logEvent("web.login", { userId: user.id, onboarded: user.onboarded, method });
-    return toMe(services, user);
+    return toMe(services, user, config);
   }
 
   const loginLimit = { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } };
@@ -121,7 +124,7 @@ export function authRoutes(
       const user = await services.userRepository.findById(devUserId);
       if (!user?.isActive) return reply.status(401).send({ code: "invalid_login" });
       reply.header("set-cookie", sessionCookie(app.jwt.sign({ sub: user.id }), config.production));
-      return toMe(services, user);
+      return toMe(services, user, config);
     });
   }
 

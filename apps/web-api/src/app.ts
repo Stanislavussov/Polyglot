@@ -123,7 +123,7 @@ export async function buildWebApiApp(
   app.get("/livez", async () => ({ status: "ok" }));
 
   authRoutes(app, services, config, options.now);
-  meRoutes(app, services);
+  meRoutes(app, services, config);
   testAccountRoutes(app, services, config.production);
   profileRoutes(app, services);
   friendRoutes(app, services);

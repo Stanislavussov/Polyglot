@@ -918,6 +918,7 @@
   "web.settings.invalid.no_learning_langs": "Scegli almeno una lingua da imparare.",
   "web.settings.invalid.too_many_learning_langs": "Puoi scegliere fino a {max} lingue da imparare.",
   "web.nav.plan": "Piano",
+  "web.nav.admin": "Amministrazione",
   "web.notif.title": "Notifiche",
   "web.notif.hint": "I promemoria arrivano su Telegram. Anche le nuove parole degli amici, quando non sei sul sito.",
   "web.notif.enabled": "Inviami promemoria",

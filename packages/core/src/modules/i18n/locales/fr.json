@@ -918,6 +918,7 @@
   "web.settings.invalid.no_learning_langs": "Choisissez au moins une langue à apprendre.",
   "web.settings.invalid.too_many_learning_langs": "Vous pouvez choisir jusqu’à {max} langues à apprendre.",
   "web.nav.plan": "Forfait",
+  "web.nav.admin": "Administration",
   "web.notif.title": "Notifications",
   "web.notif.hint": "Les rappels arrivent dans Telegram. Les nouveaux mots de vos amis aussi, quand vous n’êtes pas sur le site.",
   "web.notif.enabled": "M'envoyer des rappels",

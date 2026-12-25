@@ -11,9 +11,7 @@
             :aria-label="nameOf(item)"
             :aria-current="isInMenuItem(item.page, page) ? 'page' : undefined"
             :class="[
-              'flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors md:min-h-12',
-              // A phone and a laptop's window are low: the last group must not end up under the fold.
-              'md:[@media(max-height:800px)]:min-h-10',
+              MENU_LINE,
               isInMenuItem(item.page, page) ? HUE_SOFT[item.hue] : 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg',
             ]"
             @click="onClick($event, item.page)"
@@ -34,12 +32,28 @@
           </a>
         </SidebarTip>
       </li>
+      <li v-if="group.key === 'account' && me?.adminPanelUrl">
+        <SidebarTip :text="t('web.nav.admin')" :collapsed="collapsed">
+          <a
+            :href="me.adminPanelUrl"
+            target="_blank"
+            rel="noopener"
+            :aria-label="t('web.nav.admin')"
+            :class="[MENU_LINE, 'text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-fg']"
+          >
+            <ShieldUser :class="['mx-px size-[22px] shrink-0', HUE_ICON.violet]" aria-hidden="true" />
+            <span class="sb-label min-w-0 truncate">{{ t("web.nav.admin") }}</span>
+            <ExternalLink class="sb-label ml-auto size-4 shrink-0" aria-hidden="true" />
+          </a>
+        </SidebarTip>
+      </li>
       </ul>
     </section>
   </nav>
 </template>
 
 <script setup lang="ts">
+import { ExternalLink, ShieldUser } from "lucide-vue-next";
 import { computed, useId } from "vue";
 import { friendNews, newsLabel } from "../lib/friend-news";
 import { HUE_ICON, HUE_SOFT } from "../lib/hues";
@@ -53,6 +67,10 @@ import SidebarTip from "./SidebarTip.vue";
 
 defineProps<{ page: PageName; collapsed?: boolean }>();
 const emit = defineEmits<{ navigate: [page: PageName] }>();
+
+// A phone and a laptop's window are low: the last group must not end up under the fold.
+const MENU_LINE =
+  "flex min-h-11 items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors md:min-h-12 md:[@media(max-height:800px)]:min-h-10";
 
 const groups = computed(() => menuGroups(me.value?.features.progress !== false));
 const menuId = useId();

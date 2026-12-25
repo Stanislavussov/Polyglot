@@ -918,6 +918,7 @@
   "web.settings.invalid.no_learning_langs": "Choose at least one language to learn.",
   "web.settings.invalid.too_many_learning_langs": "You can choose up to {max} languages to learn.",
   "web.nav.plan": "Plan",
+  "web.nav.admin": "Admin panel",
   "web.notif.title": "Notifications",
   "web.notif.hint": "Reminders come in Telegram. New words from friends too, when you are not on the site.",
   "web.notif.enabled": "Send me reminders",

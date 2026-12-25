@@ -918,6 +918,7 @@
   "web.settings.invalid.no_learning_langs": "Выберите хотя бы один язык для изучения.",
   "web.settings.invalid.too_many_learning_langs": "Можно выбрать не больше {max} языков для изучения.",
   "web.nav.plan": "Тариф",
+  "web.nav.admin": "Админка",
   "web.notif.title": "Уведомления",
   "web.notif.hint": "Напоминания приходят в Telegram. Новые слова от друзей тоже, если вы не на сайте.",
   "web.notif.enabled": "Присылать напоминания",

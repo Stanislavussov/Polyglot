@@ -8,7 +8,8 @@ export const ROLES: readonly { value: AudienceGroup; label: string; about: strin
   {
     value: "admin",
     label: "Admin",
-    about: "As a tester, plus the live talk with the tutor and publishing word packs. Does not open this panel.",
+    about:
+      "As a tester, plus the live talk with the tutor and publishing word packs. Has a link to this panel on the website; signing in here is separate.",
   },
 ];
 

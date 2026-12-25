@@ -918,6 +918,7 @@
   "web.settings.invalid.no_learning_langs": "Vyberte alespoň jeden jazyk k učení.",
   "web.settings.invalid.too_many_learning_langs": "Můžete vybrat nejvýše {max} jazyky k učení.",
   "web.nav.plan": "Tarif",
+  "web.nav.admin": "Administrace",
   "web.notif.title": "Upozornění",
   "web.notif.hint": "Připomínky chodí do Telegramu. Nová slova od přátel také, když nejste na webu.",
   "web.notif.enabled": "Posílat připomínky",
