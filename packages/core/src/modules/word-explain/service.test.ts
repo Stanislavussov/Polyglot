@@ -114,6 +114,28 @@ describe("startWordExplain", () => {
     expect(game?.items[0]).toMatchObject({ entryId: 5, answer: "tree", clue: "дерево", clueLang: "ru" });
   });
 
+  it("opens with another due word each time, and never with one just missed", async () => {
+    const deps = learner("en", "A1");
+    const texts = ["tree", "river", "house", "garden", "bridge", "window", "candle", "mirror"];
+    const due = texts.map((original, i) => ({
+      entryId: i + 1,
+      original,
+      text: "слово",
+      sourceLangId: 2,
+      targetLangId: 1,
+    }));
+    const missed = [{ entryId: 1, starterId: null, lang: "en" }];
+    Object.assign(deps.vocabularyRepository, { findDueForSrs: async () => due });
+    Object.assign(deps.wordReviewRepository, { findPlayedWords: async () => missed });
+    const openings = new Set<string | undefined>();
+    for (const roll of [0, 0.3, 0.6, 0.99]) {
+      const game = await startWordExplain(deps, 7, NOW, {}, () => roll);
+      expect(game?.items.map((item) => item.answer)).not.toContain("tree");
+      openings.add(game?.items[0]?.answer);
+    }
+    expect(openings.size).toBeGreaterThan(1);
+  });
+
   it("brings words not played yet first", async () => {
     const first = await startWordExplain(learner("en", "A1"), 7, NOW);
     const seenStarters = first?.items.map((item) => item.starterId as string) ?? [];
