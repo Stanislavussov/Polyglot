@@ -122,6 +122,68 @@ word|verb|thank|благодарить|дякувати|děkovat|dziękować|dan
 word|verb|begin|начать|почати|začít|zacząć|anfangen|commencer|empezar|iniziare|começar|бастау
 word|verb|finish|закончить|закінчити|skončit|skończyć|beenden|finir|terminar|finire|terminar|аяқтау
 word|verb|agree|соглашаться|погоджуватися|souhlasit|zgadzać się|zustimmen|être d'accord|estar de acuerdo|essere d'accordo|concordar|келісу
+word|noun|dentist|зубной врач|стоматолог|zubař|dentysta|der Zahnarzt|dentiste|dentista|dentista|dentista|тіс дәрігері
+word|noun|hairdresser|парикмахер|перукар|kadeřník|fryzjer|der Friseur|coiffeur|peluquero|parrucchiere|cabeleireiro|шаштараз
+word|noun|firefighter|пожарный|пожежник|hasič|strażak|der Feuerwehrmann|pompier|bombero|vigile del fuoco|bombeiro|өрт сөндіруші
+word|noun|police officer|полицейский|поліцейський|policista|policjant|der Polizist|policier|policía|poliziotto|policial|полицей
+word|noun|pilot|лётчик|пілот|pilot|pilot|der Pilot|pilote|piloto|pilota|piloto|ұшқыш
+word|noun|singer|певец|співак|zpěvák|piosenkarz|der Sänger|chanteur|cantante|cantante|cantor|әнші
+word|noun|artist|художник|художник|malíř|malarz|der Maler|peintre|pintor|pittore|pintor|суретші
+word|noun|farmer|фермер|фермер|zemědělec|rolnik|der Bauer|agriculteur|agricultor|contadino|agricultor|фермер
+word|noun|wedding|свадьба|весілля|svatba|wesele|die Hochzeit|mariage|boda|matrimonio|casamento|үйлену тойы
+word|noun|museum|музей|музей|muzeum|muzeum|das Museum|musée|museo|museo|museu|мұражай
+word|noun|theatre|театр|театр|divadlo|teatr|das Theater|théâtre|teatro|teatro|teatro|театр
+word|noun|cinema|кинотеатр|кінотеатр|kino|kino|das Kino|cinéma|cine|cinema|cinema|кинотеатр
+word|noun|church|церковь|церква|kostel|kościół|die Kirche|église|iglesia|chiesa|igreja|шіркеу
+word|noun|castle|замок|замок|hrad|zamek|die Burg|château|castillo|castello|castelo|қамал
+word|noun|tower|башня|вежа|věž|wieża|der Turm|tour|torre|torre|torre|мұнара
+word|noun|bakery|пекарня|пекарня|pekárna|piekarnia|die Bäckerei|boulangerie|panadería|panetteria|padaria|наубайхана
+word|noun|balcony|балкон|балкон|balkon|balkon|der Balkon|balcon|balcón|balcone|varanda|балкон
+word|noun|lift|лифт|ліфт|výtah|winda|der Aufzug|ascenseur|ascensor|ascensore|elevador|лифт
+word|noun|washing machine|стиральная машина|пральна машина|pračka|pralka|die Waschmaschine|lave-linge|lavadora|lavatrice|máquina de lavar|кір жуғыш машина
+word|noun|iron|утюг|праска|žehlička|żelazko|das Bügeleisen|fer à repasser|plancha|ferro da stiro|ferro de passar|үтік
+word|noun|broom|метла|мітла|koště|miotła|der Besen|balai|escoba|scopa|vassoura|сыпырғыш
+word|noun|bucket|ведро|відро|kbelík|wiadro|der Eimer|seau|cubo|secchio|balde|шелек
+word|noun|frying pan|сковорода|сковорідка|pánev|patelnia|die Pfanne|poêle|sartén|padella|frigideira|таба
+word|noun|backpack|рюкзак|рюкзак|batoh|plecak|der Rucksack|sac à dos|mochila|zaino|mochila|арқа қап
+word|noun|scarf|шарф|шарф|šála|szalik|der Schal|écharpe|bufanda|sciarpa|cachecol|мойынорағыш
+word|noun|ring|кольцо|каблучка|prsten|pierścionek|der Ring|bague|anillo|anello|anel|сақина
+word|noun|button|пуговица|ґудзик|knoflík|guzik|der Knopf|bouton|botón|bottone|botão|түйме
+word|noun|comb|расчёска|гребінець|hřeben|grzebień|der Kamm|peigne|peine|pettine|pente|тарақ
+word|noun|toothbrush|зубная щётка|зубна щітка|zubní kartáček|szczoteczka do zębów|die Zahnbürste|brosse à dents|cepillo de dientes|spazzolino da denti|escova de dentes|тіс щеткасы
+word|noun|tent|палатка|намет|stan|namiot|das Zelt|tente|tienda de campaña|tenda|barraca|шатыр үй
+word|noun|boat|лодка|човен|loďka|łódka|das Boot|barque|barca|barca|barco|қайық
+word|noun|motorcycle|мотоцикл|мотоцикл|motorka|motocykl|das Motorrad|moto|motocicleta|motocicletta|motocicleta|мотоцикл
+word|noun|helicopter|вертолёт|гелікоптер|vrtulník|helikopter|der Hubschrauber|hélicoptère|helicóptero|elicottero|helicóptero|тікұшақ
+word|noun|lorry|грузовик|вантажівка|nákladní auto|ciężarówka|der Lastwagen|camion|camión|camion|caminhão|жүк көлігі
+word|noun|cucumber|огурец|огірок|okurka|ogórek|die Gurke|concombre|pepino|cetriolo|pepino|қияр
+word|noun|grapes|виноград|виноград|hroznové víno|winogrona|die Weintrauben|raisin|uva|uva|uva|жүзім
+word|noun|pear|груша|груша|hruška|gruszka|die Birne|poire|pera|pera|pera|алмұрт
+word|noun|cherry|вишня|вишня|třešeň|wiśnia|die Kirsche|cerise|cereza|ciliegia|cereja|шие
+word|noun|watermelon|арбуз|кавун|meloun|arbuz|die Wassermelone|pastèque|sandía|anguria|melancia|қарбыз
+word|noun|nut|орех|горіх|ořech|orzech|die Nuss|noix|nuez|noce|noz|жаңғақ
+word|noun|salad|салат|салат|salát|sałatka|der Salat|salade|ensalada|insalata|salada|салат
+word|noun|pancake|блин|млинець|palačinka|naleśnik|der Pfannkuchen|crêpe|crepe|frittella|panqueca|құймақ
+word|noun|jam|варенье|варення|džem|dżem|die Marmelade|confiture|mermelada|marmellata|geleia|тосап
+word|noun|wolf|волк|вовк|vlk|wilk|der Wolf|loup|lobo|lupo|lobo|қасқыр
+word|noun|fox|лиса|лисиця|liška|lis|der Fuchs|renard|zorro|volpe|raposa|түлкі
+word|noun|tiger|тигр|тигр|tygr|tygrys|der Tiger|tigre|tigre|tigre|tigre|жолбарыс
+word|noun|frog|лягушка|жаба|žába|żaba|der Frosch|grenouille|rana|rana|sapo|бақа
+word|noun|snake|змея|змія|had|wąż|die Schlange|serpent|serpiente|serpente|cobra|жылан
+word|noun|bee|пчела|бджола|včela|pszczoła|die Biene|abeille|abeja|ape|abelha|ара
+word|noun|spider|паук|павук|pavouk|pająk|die Spinne|araignée|araña|ragno|aranha|өрмекші
+word|noun|crocodile|крокодил|крокодил|krokodýl|krokodyl|das Krokodil|crocodile|cocodrilo|coccodrillo|crocodilo|қолтырауын
+word|noun|penguin|пингвин|пінгвін|tučňák|pingwin|der Pinguin|pingouin|pingüino|pinguino|pinguim|пингвин
+word|noun|dolphin|дельфин|дельфін|delfín|delfin|der Delfin|dauphin|delfín|delfino|golfinho|дельфин
+word|noun|snowman|снеговик|сніговик|sněhulák|bałwan|der Schneemann|bonhomme de neige|muñeco de nieve|pupazzo di neve|boneco de neve|аққала
+word|noun|kite|воздушный змей|повітряний змій|papírový drak|latawiec|der Drachen|cerf-volant|cometa|aquilone|pipa|батпырауық
+word|noun|doll|кукла|лялька|panenka|lalka|die Puppe|poupée|muñeca|bambola|boneca|қуыршақ
+word|noun|balloon|воздушный шарик|повітряна кулька|balónek|balon|der Luftballon|ballon de baudruche|globo|palloncino|balão|әуе шары
+word|noun|chess|шахматы|шахи|šachy|szachy|das Schach|échecs|ajedrez|scacchi|xadrez|шахмат
+word|noun|guitar|гитара|гітара|kytara|gitara|die Gitarre|guitare|guitarra|chitarra|violão|гитара
+word|noun|drum|барабан|барабан|buben|bęben|die Trommel|tambour|tambor|tamburo|tambor|барабан
+word|noun|fever|температура|гарячка|horečka|gorączka|das Fieber|fièvre|fiebre|febbre|febre|қызба
+word|noun|headache|головная боль|головний біль|bolest hlavy|ból głowy|die Kopfschmerzen|mal de tête|dolor de cabeza|mal di testa|dor de cabeça|бас ауруы
 phrase|verb|get up|вставать|вставати|vstávat|wstawać|aufstehen|se lever|levantarse|alzarsi|levantar-se|төсектен тұру
 phrase|verb|wake up|просыпаться|прокидатися|probouzet se|budzić się|aufwachen|se réveiller|despertarse|svegliarsi|acordar|ояну
 phrase|verb|go to bed|ложиться спать|лягати спати|jít spát|iść spać|ins Bett gehen|se coucher|acostarse|andare a letto|ir para a cama|ұйқыға жату
