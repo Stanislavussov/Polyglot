@@ -47,11 +47,11 @@ export async function audioAccess(
   user: User,
   channel: AudioChannel = "web",
 ): Promise<AudioAccess> {
-  const config = await services.settings.getTtsConfig();
+  const [config, groups] = await Promise.all([services.settings.getTtsConfig(), services.settings.getFeatureGroups()]);
   const off = !config.enabled || !config.modelId ? new Set([FEATURE_KEYS.pronunciation]) : new Set<string>();
   const base = services.featureAccess ?? defaultFeatureAccess;
-  const access = channel === "extension" ? extensionAccess(base) : base;
-  const states = await resolveFeatureStates(access, user, [FEATURE_KEYS.pronunciation], off);
+  const access = channel === "extension" ? extensionAccess(base, services.settings) : base;
+  const states = await resolveFeatureStates(access, user, [FEATURE_KEYS.pronunciation], off, groups);
   return states.get(FEATURE_KEYS.pronunciation) ?? "off";
 }
 

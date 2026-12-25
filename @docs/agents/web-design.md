@@ -402,7 +402,8 @@ left when a text could not be placed.
   it, the handles at its ends stretch it to a phrase (`PhotoHandles`), a mouse sweeps over the words. `PhotoPick` stays at the
   bottom with what is taken, its translation and the neighbouring words to add: the way for small print and a keyboard. A second
   tap on the word held now lets it go; the second tap of a double tap never does. A phrase stays inside its paragraph and under six
-  words (`photo-selection.ts`). While something is held, the labels of the offered words are hidden.
+  words (`photo-selection.ts`). Paragraphs and columns are found from where the words stand (`photo-layout.ts`): Tesseract joins
+  columns side by side into one line. While something is held, the labels of the offered words are hidden.
 
 On Free the sheet opens on the words, and the translation tab wears the gem and opens the plans.
 
@@ -566,7 +567,8 @@ Android, Chrome, Edge and the rest on a computer, and in-app browsers like Teleg
 browser first. A browser with its own install window gets that window instead.
 
 It is offered on the Translate page by `InstallBanner`, one pill as wide as its words: the app's icon, "Install
-the app" and a cross. Never during onboarding; "Not now" waits a week, "Don't show again",
+the app" and a cross. Never during onboarding, in an account's first three days, or on a visit that still had "First steps"
+open: the learner first finds out what the site is for. "Not now" waits a week, "Don't show again",
 finishing or installing stop it. Settings → Install the app opens the guide any time.
 Where the app is known to be installed, both the banner and the Settings row are gone: inside the app itself, and in Chrome
 and Edge, which answer `getInstalledRelatedApps` (the manifest's `related_applications`; its `id` is production's address,

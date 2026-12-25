@@ -38,7 +38,7 @@ const change = (name: string, patch: Partial<CatalogPlan>) =>
 const flat = <T extends { parts?: readonly T[] }>(items: readonly T[]): T[] =>
   items.flatMap((item) => [item, ...flat(item.parts ?? [])]);
 
-const today: CatalogState = { plans, configs, groups: {} };
+const today: CatalogState = { plans, configs, groups: {}, switches: {} };
 
 function find(name: string, from = plans, state: CatalogState = { ...today, plans: from }): ResolvedItem {
   const { sections } = resolveCatalog(FEATURE_CATALOG, state);
@@ -116,6 +116,18 @@ describe("the full list of features", () => {
       group: { id: "free" },
       parts: [{ group: { id: "pro" }, plans: { pro: { count: 150, per: "day" } } }],
     });
+  });
+
+  it("says what is off, with the pieces of it and those of a feature elsewhere", () => {
+    const state = { ...today, switches: { voiceInput: false } };
+    expect(find("Voice input", plans, state)).toMatchObject({ on: false, switchable: true, group: { label: "Pro" } });
+    expect(find("Explain it to the monster", plans, state)).toMatchObject({ on: true, parts: [{ on: false }] });
+    expect(find("Explain it to the monster", plans, { ...today, switches: { explain: false } })).toMatchObject({
+      on: false,
+      parts: [{ on: false, switchable: false }],
+    });
+    expect(find("Own dictionaries")).toMatchObject({ on: true, switchable: false });
+    expect(find("Google")).toMatchObject({ id: "google", on: true, switchable: true, movable: false });
   });
 
   describe("changing it", () => {

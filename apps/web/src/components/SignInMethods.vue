@@ -17,11 +17,11 @@
 
       <!-- The same buttons as the login page, so adding a way to sign in looks like signing in. -->
       <SignInButtons
-        v-if="config && (config.botId !== null || config.googleClientId || passkeysWork())"
+        v-if="config && (config.botId !== null || config.googleClientId || config.passkey)"
         class="max-w-sm"
         :bot-id="config.botId"
         :google-client-id="config.googleClientId"
-        :passkey="passkeysWork()"
+        :passkey="config.passkey"
         :busy="linking"
         @passkey="link(addPasskey)"
         @telegram="(user) => user && link(() => api.linkTelegram(user))"
@@ -53,7 +53,12 @@ const PROVIDERS = computed(() => [
 ]);
 
 const methods = ref<string[] | null>(null);
-const config = ref<{ botId: number | null; googleClientId: string | null } | null>(null);
+interface Offered {
+  botId: number | null;
+  googleClientId: string | null;
+  passkey: boolean;
+}
+const config = ref<Offered | null>(null);
 const error = ref<string | null>(null);
 const linking = ref(false);
 const open = ref(takeSignInSheet());
@@ -84,11 +89,9 @@ async function link(call: () => Promise<{ methods: string[] }>): Promise<void> {
   }
 }
 
-function availableProviders(
-  auth: { botId: number | null; googleClientId: string | null },
-  current: string[],
-): { botId: number | null; googleClientId: string | null } {
+function availableProviders(auth: Offered, current: string[]): Offered {
   return {
+    ...auth,
     botId: current.includes("telegram") ? null : auth.botId,
     googleClientId: current.includes("google") ? null : auth.googleClientId,
   };
@@ -105,7 +108,10 @@ onMounted(async () => {
     methods.value = current.methods;
     // A local run cannot use Telegram (it refuses localhost as a bot domain).
     const botId = auth.devLogin ? null : auth.botId;
-    config.value = availableProviders({ botId, googleClientId: auth.googleClientId }, current.methods);
+    config.value = availableProviders(
+      { botId, googleClientId: auth.googleClientId, passkey: auth.passkey && passkeysWork() },
+      current.methods,
+    );
     if (redirected && config.value.botId !== null) await link(() => api.linkTelegram(redirected));
     const credential = google.kind === "here" ? google.credential : null;
     if (credential) await link(() => api.linkGoogle(credential));

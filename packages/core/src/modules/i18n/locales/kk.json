@@ -573,6 +573,8 @@
   "web.welcome.start": "Аударуды бастау",
   "web.firstSteps.title": "Алғашқы қадамдар",
   "web.firstSteps.setup": "Тілдер мен деңгейді баптау",
+  "web.firstSteps.translate": "Алғашқы сөзді аудару",
+  "web.firstSteps.pick": "Дайын сөздер жинағын алу",
   "web.firstSteps.monster": "Өз құбыжығыңызды жасау",
   "web.firstSteps.done": "дайын",
   "web.progress.off": "Прогресс қазір қолжетімсіз.",

@@ -573,6 +573,8 @@
   "web.welcome.start": "Почати перекладати",
   "web.firstSteps.title": "Перші кроки",
   "web.firstSteps.setup": "Налаштувати мови й рівень",
+  "web.firstSteps.translate": "Перекласти перше слово",
+  "web.firstSteps.pick": "Узяти готовий набір слів",
   "web.firstSteps.monster": "Створити свого монстра",
   "web.firstSteps.done": "готово",
   "web.progress.off": "Прогрес зараз недоступний.",

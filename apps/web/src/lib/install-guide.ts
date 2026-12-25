@@ -187,7 +187,7 @@ const OFFERED_UNPROMPTED: ReadonlySet<GuideKind> = new Set<GuideKind>([
   "in-app",
 ]);
 
-export const isOfferedUnprompted = (kind: GuideKind): boolean => OFFERED_UNPROMPTED.has(kind);
+const isOfferedUnprompted = (kind: GuideKind): boolean => OFFERED_UNPROMPTED.has(kind);
 
 export function shouldOfferGuide(input: {
   kind: GuideKind;

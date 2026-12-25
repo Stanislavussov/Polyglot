@@ -55,6 +55,7 @@ export const grantableFeatureSchema = z.enum([
 export const featureChangeSchema = z.object({
   group: z.string().min(1).max(50).optional(),
   limits: z.record(z.string().min(1).max(50), z.number().int().min(0).max(100_000).nullable()).optional(),
+  on: z.boolean().optional(),
 });
 
 export type AudienceGroup = z.infer<typeof audienceGroupSchema>;

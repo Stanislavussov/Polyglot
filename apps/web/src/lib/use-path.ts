@@ -1,5 +1,6 @@
 import { ref } from "vue";
 import { api } from "./api";
+import { markStep } from "./first-steps";
 import { me } from "./me-store";
 import type { PathLanguage, PathPatch, PathPlan } from "./types";
 
@@ -66,9 +67,10 @@ export function usePath() {
     }
   }
 
-  /** After a test: the start page stops inviting to it. */
+  /** After a test: the start page stops inviting to it, and the newcomer's list has it ticked. */
   async function levelFound(): Promise<void> {
     if (me.value) me.value.offersLevelTest = false;
+    markStep("levelTested");
     await load();
   }
 

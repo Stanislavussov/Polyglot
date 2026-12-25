@@ -8,7 +8,10 @@ import {
 import { api } from "./api";
 import { inTelegramBrowser } from "./pwa-runtime";
 
-/** Telegram's own browser may offer passkeys, but its app is not allowed to use this site's. */
+/**
+ * Whether this browser can; whether they are offered at all is the server's word (`authConfig`).
+ * Telegram's own browser may offer passkeys, but its app is not allowed to use this site's.
+ */
 export const passkeysWork = (): boolean => browserSupportsWebAuthn() && !inTelegramBrowser();
 
 export type PasskeyFailure = "cancelled" | "on-device" | "failed";

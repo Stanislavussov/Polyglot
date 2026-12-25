@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { FeatureListItem, FeatureListResponse } from "./api";
-import { answerText, changeOf, EVERYTHING, groupsOf, losers, sectionsOf } from "./feature-list";
+import { answerText, changeOf, EVERYTHING, groupsOf, losers, SWITCHED_OFF, sectionsOf } from "./feature-list";
 
 const item = (name: string, group: string, parts: FeatureListItem[] = []): FeatureListItem => ({
   id: name,
@@ -9,6 +9,8 @@ const item = (name: string, group: string, parts: FeatureListItem[] = []): Featu
   modes: [],
   group: { id: group.toLowerCase(), label: group },
   movable: true,
+  on: true,
+  switchable: true,
   limits: null,
   plans: {},
   parts,
@@ -40,6 +42,7 @@ describe("the list of all features", () => {
   it("offers each plan and role with its number of features", () => {
     expect(groupsOf(list)).toEqual([
       { name: EVERYTHING, count: 4 },
+      { name: SWITCHED_OFF, count: 0 },
       { name: "Free", count: 2 },
       { name: "Pro", count: 1 },
       { name: "Testers and admins", count: 1 },
@@ -52,6 +55,13 @@ describe("the list of all features", () => {
     expect(pro).toMatchObject([
       { name: "Games", sections: [{ name: "Word games", rows: [{ part: true, item: { name: "By voice" } }] }] },
     ]);
+  });
+
+  it("gathers what is off in one place, whatever plan it starts with", () => {
+    const off = { ...item("Snake", "Pro"), on: false };
+    const some = { ...list, sections: [...list.sections, { category: "Games", name: "More", items: [off] }] };
+    expect(groupsOf(some).find(({ name }) => name === SWITCHED_OFF)?.count).toBe(1);
+    expect(sectionsOf(some, SWITCHED_OFF)).toMatchObject([{ sections: [{ rows: [{ item: { name: "Snake" } }] }] }]);
   });
 
   describe("a change", () => {

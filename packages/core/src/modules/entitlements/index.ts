@@ -9,7 +9,17 @@ export {
 } from "./entitlements.js";
 export type { FeatureAccessDeps } from "./feature-access.js";
 export { createFeatureAccess } from "./feature-access.js";
-export { type FeatureGroups, groupOf, isRoleGroup, planReaches } from "./feature-groups.js";
+export {
+  DEFAULT_FEATURE_SWITCHES,
+  type FeatureGroups,
+  type FeatureSwitches,
+  groupOf,
+  isRoleGroup,
+  isSwitchedOff,
+  planReaches,
+  type SignInSwitch,
+  withSwitches,
+} from "./feature-groups.js";
 export { resolveFeatureStates } from "./feature-state.js";
 export { learnerDay, moveToTimezone } from "./learner-day.js";
 export type { AccessId, FeatureState, GroupedFeatureId, PaidFeatureId } from "./paid-features.js";
@@ -18,6 +28,7 @@ export {
   GROUPED_FEATURE_IDS,
   groupedFeatureLabel,
   isGroupedFeatureId,
+  OFF_GROUP,
   PAID_FEATURE_IDS,
   TESTER_GROUP,
 } from "./paid-features.js";

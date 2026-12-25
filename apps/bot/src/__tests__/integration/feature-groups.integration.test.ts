@@ -2,10 +2,11 @@
  * Spec — an activity moved in the admin panel, as the bot sees it.
  * 1. Put on Plus, it refuses a Free learner with the plans, by its command and in its mode, and lets Plus in.
  * 2. Kept to testers, it leaves the Learn menu of everybody else, and its command says it is not open: no plan sells it.
+ * 3. Switched off, it leaves the Learn menu of an admin too, and its command says it is not open.
  * The setting is stubbed: a real row would move the activity for every other test on this database.
  */
 import { planFeatureAccessRepository, userRepository } from "@polyglot/adapter-db";
-import { createFeatureAccess, TESTER_GROUP, t } from "@polyglot/core";
+import { createFeatureAccess, TESTER_GROUP, t, withSwitches } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../test-helpers/integration/arrange.js";
 import { type BotHarness, createBotHarness, messageUpdate } from "../../test-helpers/integration/bot-harness.js";
@@ -60,5 +61,16 @@ describe("feature groups (integration)", () => {
     await userRepository.updateAudienceGroup(userId, "tester");
     expect((await say(harness, learner, "/learn")).buttons).toContain("lrn:videos");
     expect((await say(harness, learner, "/videos")).text).not.toBe(t("web.paid.closed", "en"));
+  });
+
+  it("switches the videos off for everybody", async () => {
+    const harness = withGroups(withSwitches({}, { videos: false }));
+    const admin = uniqueTelegramId();
+    await userRepository.updateAudienceGroup(await arrangeOnboardedTranslator(admin, { plan: "pro" }), "admin");
+
+    expect((await say(harness, admin, "/learn")).buttons).not.toContain("lrn:videos");
+    const refused = await say(harness, admin, "/videos");
+    expect(refused.text).toBe(t("web.paid.closed", "en"));
+    expect(refused.buttons).not.toContain("plan:buy");
   });
 });
