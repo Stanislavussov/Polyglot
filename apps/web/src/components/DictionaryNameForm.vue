@@ -16,7 +16,7 @@
         </PopoverTrigger>
         <PopoverPortal>
           <PopoverContent align="start" :side-offset="8" :collision-padding="16" class="z-[60] menu p-3">
-            <EmojiPicker :model-value="icon" @update:model-value="pickIcon" />
+            <EmojiPicker study :model-value="icon" @update:model-value="pickIcon" />
           </PopoverContent>
         </PopoverPortal>
       </PopoverRoot>
