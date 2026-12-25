@@ -16,13 +16,8 @@
     <template v-else>
       <div v-if="card.progress" class="card mt-6">
         <h2 class="text-xl font-bold">{{ t("web.friends.progress") }}</h2>
-        <!-- Lines on a phone: three narrow columns broke every caption into pieces. -->
-        <dl class="mt-3 grid gap-3 sm:grid-cols-3">
-          <div v-for="(label, stat) in STATS" :key="stat" class="flex min-w-0 items-baseline justify-between gap-4 sm:flex-col-reverse sm:justify-end sm:gap-0">
-            <dt class="min-w-0 text-base text-ink-muted">{{ t(label) }}</dt>
-            <dd class="shrink-0 whitespace-nowrap text-2xl font-bold">{{ card.progress[stat] }}</dd>
-          </div>
-        </dl>
+        <StatList class="mt-3" :stats="totals" />
+        <FriendAchievements class="mt-6" :achievements="card.progress.achievements" />
         <template v-if="earned.length">
           <h3 class="mb-3 mt-6 text-xl font-bold">{{ t("web.rewards.title") }}</h3>
           <RewardShelf :rewards="earned" :earned="card.progress.rewards" />
@@ -102,16 +97,13 @@ import type { DictionaryInvitation, Friend, FriendCard, HistoryWord, LearnerProf
 import ActionMenu from "./ActionMenu.vue";
 import BackLink from "./BackLink.vue";
 import DictionaryInvitations from "./DictionaryInvitations.vue";
+import FriendAchievements from "./FriendAchievements.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import RewardShelf from "./RewardShelf.vue";
 import SharedDictionarySheet from "./SharedDictionarySheet.vue";
+import StatList from "./StatList.vue";
 
-const STATS = {
-  words: "web.progress.stat.words",
-  mature: "web.progress.stat.mature",
-  activeDays: "web.progress.stat.active",
-} as const;
 const LATEST_WORDS = 3;
 
 const friendId = Number(new URLSearchParams(window.location.search).get("with"));
@@ -125,6 +117,15 @@ const invitations = ref<DictionaryInvitation[]>([]);
 const earned = computed(() =>
   [...LEARNER_REWARDS, ...TEAM_REWARDS].filter(({ id }) => card.value?.progress?.rewards.includes(id)),
 );
+const totals = computed(() => {
+  const progress = card.value?.progress;
+  if (!progress) return [];
+  return [
+    { label: t("web.progress.stat.words"), value: progress.words },
+    { label: t("web.progress.stat.mature"), value: progress.mature },
+    { label: t("web.progress.stat.active"), value: progress.activeDays },
+  ];
+});
 const creating = ref(false);
 const dictionariesTitle = ref<HTMLElement | null>(null);
 const problem = ref<string | null>(null);

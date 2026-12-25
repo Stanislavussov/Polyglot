@@ -50,7 +50,7 @@ export function friendRoutes(app: FastifyInstance, services: WebServices): void 
   app.get("/api/friends/:id", async (request, reply) => {
     const params = idParams.safeParse(request.params);
     if (!params.success) return reply.status(400).send({ code: "bad_request" });
-    const card = await openFriendCard(services, request.learner.id, params.data.id);
+    const card = await openFriendCard(services, request.learner.id, params.data.id, new Date());
     if (!card) return reply.status(404).send({ code: "not_found" });
     // Progress switched off for everybody is not shown through a friend either.
     return (await services.settings.getMotivationConfig()).enabled ? card : { ...card, progress: null };

@@ -174,3 +174,12 @@ test (where it is open), create a monster; the setup only for whoever skipped it
 The install strip waits for three days since signing up, and for a visit that opens without the list (done, closed or two weeks old).
 **Then, by the owner:** the list is one button that opens it in a dialog, so it does not stand on the page all the time.
 **Rejected:** a tour of the buttons; counting visits, which differ from device to device.
+
+## 2026-12-25: what a friend did today, this week and this month
+
+**Asked by the owner:** for friends who share their progress, show what they achieved in a day, a week and a month.
+
+**Built (my choices):** three chips on the friend's page over three figures: new words, reviews, words that reached long-term memory. It
+opens on the week, since a day is empty in the morning. A week and a month are the last 7 and 30 days, so Monday does not start from
+zero. The switch on "Friends" names the new figures; whoever had it on keeps it on.
+**Rejected:** comparing with the learner's own figures: it turns friends into a race.

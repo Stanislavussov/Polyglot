@@ -238,12 +238,14 @@ module.exports = {
     },
     {
       name: "core-friends-allowlist",
-      comment: "friends may import learner-profile (what counts as the same nickname) and srs (which words count as learned)",
+      comment:
+        "friends may import learner-profile (what counts as the same nickname), srs (which words count as learned) and " +
+        "momentum (what a friend did lately, on their own calendar)",
       severity: "error",
       from: { path: "^packages/core/src/modules/friends/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(friends|learner-profile|srs)/",
+        pathNot: "^packages/core/src/modules/(friends|learner-profile|srs|momentum)/",
       },
     },
     {

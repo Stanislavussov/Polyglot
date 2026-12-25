@@ -283,7 +283,7 @@ only for the English string is broken.
   is `ChannelAvatar` (its first letter until there is one), a phrase found in a video or an article is
   `PhraseCard`, the bar and "Step 2 of 3" of any
   walk-through is `StepProgress` (the onboarding, the install guide), the language, bar and close button over a run of questions is
-  `TaskProgress` (the level test, a grammar lesson), one question with its answer and complaint is `StudyExercise`, a choice of one is `AppSelect`, of several in a field `AppChecks`, a tick row in a
+  `TaskProgress` (the level test, a grammar lesson), one question with its answer and complaint is `StudyExercise`, a few figures with captions inside a card are `StatList`, a choice of one is `AppSelect`, of several in a field `AppChecks`, a tick row in a
   floating panel `MenuCheck`. A new
   shared component that others should reach for gets a line in this file.
 

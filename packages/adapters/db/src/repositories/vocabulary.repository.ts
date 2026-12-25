@@ -663,6 +663,20 @@ export const vocabularyRepository = {
     return result[0]?.value ?? 0;
   },
 
+  async listAddedAt(userId: number, since: Date): Promise<Date[]> {
+    const rows = await getDb()
+      .select({ createdAt: vocabularyEntries.createdAt })
+      .from(vocabularyEntries)
+      .where(
+        and(
+          eq(vocabularyEntries.userId, userId),
+          eq(vocabularyEntries.isActive, true),
+          gte(vocabularyEntries.createdAt, since),
+        ),
+      );
+    return rows.map(({ createdAt }) => createdAt);
+  },
+
   /**
    * Find SRS-due translation cards for a user.
    * SRS state is per translation row, so a single vocabulary entry can appear

@@ -65,11 +65,21 @@ export interface Friend extends LearnerProfile {
   state: "friend" | "incoming" | "outgoing";
 }
 
+export type AchievementPeriod = "day" | "week" | "month";
+export type Achievements = Record<"added" | "reviews" | "matured", number>;
+
 /** A friend up close; `progress` is null unless they chose to show it. */
 export interface FriendCard {
   /** `joined`: false while the friend has not answered the invitation. */
   dictionaries: { id: number; name: string; icon: string | null; joined: boolean }[];
-  progress: { words: number; mature: number; activeDays: number; rewards: RewardId[] } | null;
+  progress: {
+    words: number;
+    mature: number;
+    activeDays: number;
+    /** Today, the last 7 and the last 30 days, by the friend's own calendar. */
+    achievements: Record<AchievementPeriod, Achievements>;
+    rewards: RewardId[];
+  } | null;
 }
 
 export interface FriendInList extends Friend {

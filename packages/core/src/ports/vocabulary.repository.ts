@@ -234,6 +234,8 @@ export interface VocabularyRepository {
   findEntrySrsCard(userId: number, entryId: number): Promise<SrsDueVocabularyCard | null>;
   search(userId: number, query: string): Promise<VocabularyEntryWithTranslations[]>;
   countByUser(userId: number, dictionaryId?: number, search?: string, filters?: DictionaryFilters): Promise<number>;
+  /** When each active entry added since then was added, in no particular order. */
+  listAddedAt(userId: number, since: Date): Promise<Date[]>;
   findByUserPaginated(
     userId: number,
     offset: number,

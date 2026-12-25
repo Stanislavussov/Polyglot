@@ -267,6 +267,9 @@ Behavioral invariants, not API surface — read source for signatures.
 - One link per learner (`friend_invites`): it lives 14 days after they last took it, and removing a friend closes it,
   the links with a word too.
 - `friend-card.ts` is what the friend's page (`/friends/profile/`) shows: shared dictionaries, and numbers only if their owner opened them.
+  What they did today, in the last 7 and the last 30 days is `countAchievements` (`momentum/achievements.ts`), by the friend's own
+  calendar. Added words come from the dictionary, not the effort journal: ready-made sets and shared words are not in the journal.
+  A new number here must be named in the hint under the switch (`web.friends.showProgressHint`): that is what its owner agrees to.
 - `GET /api/me` returns `friendRequests`, `newWords`, `newReactions` and `dictionaryInvites`, added up on the menu. Requests and invitations are shown only there; a sent word also reaches Telegram, see below.
 - **An open page learns what friends did without the database.** `withFriendNews` wraps the repositories and reports every
   write the other person can see; web-api keeps a stamp per learner in memory and sends it down one open connection

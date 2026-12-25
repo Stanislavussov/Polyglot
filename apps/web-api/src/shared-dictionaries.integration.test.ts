@@ -1,5 +1,5 @@
 /** Shared dictionaries on the web: invite, join, everybody adds, the admin manages; real routes, real database. */
-import { getDb, getLang, userRepository, vocabularyRepository } from "@polyglot/adapter-db";
+import { getDb, getLang, momentumRepository, userRepository, vocabularyRepository } from "@polyglot/adapter-db";
 import {
   DEFAULT_MOTIVATION_CONFIG,
   type DictionaryInvitation,
@@ -298,6 +298,40 @@ describe("shared dictionaries", () => {
     expect((await card(bob, cyril)).status).toBe(404);
     await bob.call("DELETE", `/api/friends/${ann.userId}`);
     expect((await card(bob, ann)).status).toBe(404);
+  });
+});
+
+describe("what a friend did lately", () => {
+  it("counts today, the week and the month, and shows them only to friends who may see the progress", async () => {
+    const { ann, bob } = await kitchen();
+    const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000);
+    const did = (kind: "review" | "mature", days: number) =>
+      momentumRepository.recordEvent({
+        userId: ann.userId,
+        kind,
+        weight: 0,
+        occurredAt: daysAgo(days),
+        dedupeKey: `${kind}:1:${days}`,
+      });
+    for (const days of [0, 3, 20, 40]) await did("review", days);
+    await did("mature", 20);
+    // "hrnec" was added today; these two went in without the journal, as a ready-made set does.
+    const [recent, old] = [await ann.save("nůž", "нож"), await ann.save("lžíce", "ложка")];
+    await getDb().$client`update vocabulary_entries set created_at = ${daysAgo(3).toISOString()} where id = ${recent}`;
+    await getDb().$client`update vocabulary_entries set created_at = ${daysAgo(40).toISOString()} where id = ${old}`;
+
+    const progress = async () => (await bob.call<FriendCard>("GET", `/api/friends/${ann.userId}`)).body.progress;
+    expect(await progress()).toBeNull();
+    await ann.call("PUT", "/api/profile/shows-progress", { shown: true });
+    expect((await progress())?.achievements).toEqual({
+      day: { added: 1, reviews: 1, matured: 0 },
+      week: { added: 2, reviews: 2, matured: 0 },
+      month: { added: 2, reviews: 3, matured: 1 },
+    });
+
+    // A word taken out is not an achievement any more.
+    await ann.call("DELETE", `/api/dictionary/${recent}`);
+    expect((await progress())?.achievements.week.added).toBe(1);
   });
 });
 
