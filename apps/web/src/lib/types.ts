@@ -13,7 +13,6 @@ export interface Me {
   /** Null for whoever needs no list of first steps. */
   firstSteps?: {
     setupDone: boolean;
-    translated: boolean;
     /** Null: not open to this learner, so not listed. The same for the level test. */
     picked: boolean | null;
     levelTested: boolean | null;

@@ -874,9 +874,15 @@ async function asNewcomer(context) {
   await context.route(ME, async (route) => {
     const response = await route.fetch();
     const me = await response.json();
-    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone: false, translated: true, picked: false, levelTested: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
+    await route.fulfill({ response, json: { ...me, firstSteps: { setupDone: false, picked: false, levelTested: false }, profile: { nickname: "Bublik", monster: DEFAULT_MONSTER } } });
   });
   await context.route("**/api/profile", (route) => route.fulfill({ json: route.request().postDataJSON() }));
+  // The reminders were never set up.
+  await context.route("**/api/settings", async (route) => {
+    const response = await route.fetch();
+    const settings = await response.json();
+    await route.fulfill({ response, json: { ...settings, notifications: { ...settings.notifications, times: [], timezone: "UTC" } } });
+  });
 }
 
 /** The monster is made in a sheet over the page; saving closes it and marks the step done. */
@@ -889,6 +895,9 @@ async function stepsWalk(page, shot) {
     await sheet.locator("li button").last().click();
     await sheet.locator("form").waitFor();
   };
+  const left = async () => Number(await steps.locator("span[aria-hidden]").textContent());
+  const before = await left();
+  await check("banner");
   const focusOnSteps = () => steps.evaluate((button) => button === document.activeElement);
   await open();
   await check("sheet");
@@ -905,10 +914,20 @@ async function stepsWalk(page, shot) {
   await sheet.waitFor({ state: "detached" });
   if (!page.url().endsWith("/translate/")) throw new Error("making the monster left the page");
   if (!(await focusOnSteps())) throw new Error("focus was lost after the monster was saved");
+  if ((await left()) !== before - 1) throw new Error("the count of steps left did not go down");
   await steps.click();
   await sheet.locator("li").first().waitFor();
   if (await sheet.locator("li").last().locator("button").count()) throw new Error("the monster's step is not marked done");
   await check("done");
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+  await steps.click();
+  await sheet.locator("li").nth(2).locator("button").click();
+  await sheet.locator("[role=switch]").waitFor();
+  await check("reminders");
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+  if (!(await focusOnSteps())) throw new Error("focus did not return after the reminders");
   return check.stages;
 }
 

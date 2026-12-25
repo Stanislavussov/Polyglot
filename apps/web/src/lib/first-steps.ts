@@ -1,31 +1,43 @@
 import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
 import { computed, ref, watch } from "vue";
+import { browserZone } from "./browser-zone";
 import { hideLevelOffer } from "./level-offer";
 import { me } from "./me-store";
 import { sameMonster } from "./own-monster";
-import type { Me } from "./types";
+import { settings } from "./settings-store";
+import type { Me, NotificationSettings } from "./types";
 
 // Named anew when its shape changes: a list kept by an older page is not read.
-const CACHE_KEY = "web.firstSteps.2";
+const CACHE_KEY = "web.firstSteps.3";
 const HIDDEN_KEY = "web.firstSteps.hidden";
 
-export type FirstStepId = "setup" | "translate" | "pick" | "level" | "monster";
+export type FirstStepId = "setup" | "level" | "reminders" | "pick" | "monster";
 export interface FirstStep {
   id: FirstStepId;
   done: boolean;
 }
+type Reminders = Pick<NotificationSettings, "enabled" | "times" | "timezone">;
 type Account = Pick<Me, "firstSteps" | "profile" | "installOfferDue">;
+
+/**
+ * Whether the reminders are this learner's own choice: turned off, or a time picked (no time means "never picked").
+ * UTC is what an account starts with, so on a device elsewhere it means the zone was never asked.
+ */
+function remindersSet({ enabled, times, timezone }: Reminders): boolean {
+  const zone = browserZone();
+  return !enabled || (times.length > 0 && (timezone !== "UTC" || zone === null || zone === "UTC"));
+}
 
 /**
  * Each step is a thing worth doing, not a tour of buttons; what this learner cannot open is left out. Empty when
  * nothing is left to do. The setup is listed only for whoever skipped it.
  */
-export function firstSteps({ firstSteps: account, profile }: Account): FirstStep[] {
+export function firstSteps({ firstSteps: account, profile }: Account, reminders: Reminders | null): FirstStep[] {
   if (!account) return [];
   const steps: FirstStep[] = account.setupDone ? [] : [{ id: "setup", done: false }];
-  steps.push({ id: "translate", done: account.translated });
-  if (account.picked !== null) steps.push({ id: "pick", done: account.picked });
   if (account.levelTested !== null) steps.push({ id: "level", done: account.levelTested });
+  if (reminders) steps.push({ id: "reminders", done: remindersSet(reminders) });
+  if (account.picked !== null) steps.push({ id: "pick", done: account.picked });
   steps.push({ id: "monster", done: profile !== null && !sameMonster(profile.monster, DEFAULT_MONSTER) });
   return steps.some(({ done }) => !done) ? steps : [];
 }
@@ -64,7 +76,12 @@ const cached = restore();
 const hidden = ref(read(HIDDEN_KEY) !== null);
 
 const known = computed<Known | null>(() =>
-  me.value ? { steps: firstSteps(me.value), installDue: me.value.installOfferDue === true } : cached,
+  me.value
+    ? {
+        steps: firstSteps(me.value, settings.value?.notifications ?? null),
+        installDue: me.value.installOfferDue === true,
+      }
+    : cached,
 );
 
 watch(known, (now) => {
@@ -87,7 +104,7 @@ watch(
 export const installOfferDue = computed(() => known.value?.installDue === true && !listSeen.value);
 
 /** Ticks a step the moment it is done; the server finds it out by itself. */
-export function markStep(step: "translated" | "picked" | "levelTested"): void {
+export function markStep(step: "picked" | "levelTested"): void {
   const steps = me.value?.firstSteps;
   if (steps && steps[step] === false) steps[step] = true;
 }
@@ -99,5 +116,8 @@ export function hideFirstSteps(): void {
   write(HIDDEN_KEY, "1");
 }
 
-/** Raised by "Translate your first word" on the start page, where the box is already in front of the learner. */
-export const translateAsked = ref(0);
+/** For a sheet the list opened: the list is closed by now, so back to its button, which goes away with the last step. */
+export function returnToFirstSteps(event: Event): void {
+  event.preventDefault();
+  (document.getElementById("first-steps") ?? document.querySelector("main"))?.focus();
+}

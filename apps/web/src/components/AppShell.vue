@@ -150,6 +150,7 @@
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
     <InstallGuide />
     <MonsterSheet :open="monsterOpen" @close="monsterOpen = false" />
+    <NotificationSheet :open="remindersOpen" @close="remindersOpen = false" />
     <ShareWordSheet />
     <ReportSheet />
     <PaidFeatureSheet :feature="plansFor" @close="plansFor = null" />
@@ -182,7 +183,7 @@ import {
   subscribeThisDevice,
   switchNoticeShown,
 } from "../lib/push";
-import { type FirstStepId, hideFirstSteps, installOfferDue, openSteps, translateAsked } from "../lib/first-steps";
+import { type FirstStepId, hideFirstSteps, installOfferDue, openSteps } from "../lib/first-steps";
 import { hideLevelOffer, levelOffered } from "../lib/level-offer";
 import { shouldOfferGuide } from "../lib/install-guide";
 import { inviteTokenIn } from "../lib/invite-link";
@@ -227,6 +228,7 @@ import LockView from "./LockView.vue";
 import MentorChatView from "./MentorChatView.vue";
 import NavList from "./NavList.vue";
 import NewsBadge from "./NewsBadge.vue";
+import NotificationSheet from "./NotificationSheet.vue";
 import MobileDock from "./MobileDock.vue";
 import MonsterSheet from "./MonsterSheet.vue";
 import MonsterView from "./MonsterView.vue";
@@ -529,13 +531,13 @@ const stepsLeft = computed(() => {
 
 const STEP_PAGE = { pick: "pick", level: "path" } as const;
 const monsterOpen = ref(false);
+const remindersOpen = ref(false);
 
 function startStep(id: FirstStepId): void {
   if (id === "setup") window.location.assign("/welcome/");
   else if (id === "monster") monsterOpen.value = true;
-  else if (id !== "translate") navigate(STEP_PAGE[id]);
-  else if (page.value === "translate") translateAsked.value += 1;
-  else navigate("translate");
+  else if (id === "reminders") remindersOpen.value = true;
+  else navigate(STEP_PAGE[id]);
 }
 
 const newRewards = computed(() => me.value?.newRewards ?? []);
