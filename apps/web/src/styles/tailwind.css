@@ -232,6 +232,24 @@
     min-height: 0;
   }
 
+  /* The grades of a review card: a panel under the answer, and with `.page-action` the floating bar of a phone. */
+  .rating-bar {
+    @apply flex flex-col gap-3 rounded-2xl bg-primary-soft p-4 text-center;
+  }
+
+  /* Holds the grades right under the answer's word: scrolling to it shows the word clear of the dock and the bar. */
+  .rating-anchor {
+    scroll-margin-bottom: calc(var(--dock-h, 0px) + var(--bar-room, 0px) + 1rem);
+  }
+
+  .rating-question {
+    @apply text-base font-semibold text-primary-soft-fg;
+  }
+
+  .rating-grades {
+    @apply grid grid-cols-2 gap-2 sm:grid-cols-4;
+  }
+
   /* The page's main action in thumb reach, floating over what scrolls under it. */
   .floating-bar {
     @apply sticky z-20 flex flex-wrap items-center gap-3 rounded-3xl bg-surface-overlay p-2 shadow-level2;
@@ -268,6 +286,29 @@
     /* Room for the bar under the page, so its last lines can be scrolled clear of it (AppShell). */
     main:has(.page-action) {
       --bar-room: calc(3.75rem + max(0.5rem, env(safe-area-inset-bottom)));
+    }
+
+    .rating-bar.page-action {
+      @apply flex-nowrap items-stretch gap-1.5;
+    }
+
+    .rating-bar.page-action .rating-question {
+      @apply text-sm text-ink;
+    }
+
+    /* One row, each grade as wide as its word: the bar covers as little of the answer as it can. */
+    .rating-bar.page-action .rating-grades {
+      @apply flex gap-1.5;
+    }
+
+    .rating-bar.page-action .rating-grades > button {
+      flex: 1 1 auto;
+      @apply whitespace-normal px-1.5 leading-tight [overflow-wrap:normal];
+    }
+
+    /* The question and the grades, with the question on two lines (French). */
+    main:has(.rating-bar.page-action) {
+      --bar-room: calc(7.5rem + max(0.5rem, env(safe-area-inset-bottom)));
     }
 
     /* Tabbing to a control must not leave it under the bar. */

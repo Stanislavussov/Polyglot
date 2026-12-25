@@ -1148,7 +1148,19 @@ async function audit() {
           entry.contrast.push(...Object.values(entry.walk).flatMap((state) => state.contrast));
         }
         if (name === "review") {
-          await page.locator("article.card .btn-primary").click();
+          // A double tap on "Show answer" lands on the grades that take its place: it must not grade the word.
+          let graded = 0;
+          page.on("request", (request) => (graded += request.method() === "POST" && request.url().includes("/review") ? 1 : 0));
+          await page.locator("article.card .btn-primary").dblclick();
+          await page.locator(".rating-grades").waitFor();
+          if (graded > 0) throw new Error("a double tap on Show answer graded the word");
+          // However long the front, the answer's word ends up above the floating grades (or, on a wide screen, the grades in view).
+          await page.waitForFunction(() => {
+            const anchor = document.querySelector(".rating-anchor").getBoundingClientRect();
+            const bar = document.querySelector(".rating-bar");
+            const floats = getComputedStyle(bar).position === "fixed";
+            return anchor.top > 0 && anchor.bottom <= (floats ? bar.getBoundingClientRect().top : innerHeight);
+          }, undefined, { timeout: 3000 });
           await shot("answer");
           await openFolds(page);
           entry.open = await page.evaluate(pageChecks);
