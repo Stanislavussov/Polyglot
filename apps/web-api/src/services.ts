@@ -16,6 +16,7 @@ import type {
   ServiceContainer,
   SharedWordRepository,
   TestAccountRepository,
+  VideoFeedbackRepository,
   WordOfDayRepository,
 } from "@polyglot/core";
 import type { FriendNews } from "./friend-news.js";
@@ -66,6 +67,8 @@ export type WebServices = Pick<
   quickTranslationRepository: QuickTranslationRepository;
   /** Web-only: the other sections of the extension's card, shared the same way. */
   quickDetailRepository: QuickDetailRepository;
+  /** Web-only: likes of offered videos and channels, and the channels learners recommend. */
+  videoFeedbackRepository: VideoFeedbackRepository;
   /** Web-only until the bot shows shared words: the learner's own monster and nickname. */
   learnerProfileRepository: LearnerProfileRepository;
   /** Web-only until the bot shows shared words: who a learner shares words with. */

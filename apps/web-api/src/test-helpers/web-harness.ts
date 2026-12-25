@@ -14,6 +14,7 @@ import {
   sharedDictionaryRepository,
   sharedWordRepository,
   testAccountRepository,
+  videoFeedbackRepository,
   wordOfDayRepository,
 } from "@polyglot/adapter-db";
 import { type EncyclopediaPort, withFriendNews } from "@polyglot/core";
@@ -94,6 +95,7 @@ export async function createWebHarness(
     extensionConnectionRepository,
     quickTranslationRepository,
     quickDetailRepository,
+    videoFeedbackRepository,
     learnerProfileRepository,
     ...social,
     sharedWordRepository: withFriendReminder(social.sharedWordRepository, {

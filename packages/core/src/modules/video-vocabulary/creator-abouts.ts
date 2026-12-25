@@ -16,6 +16,8 @@ export interface CreatorAboutsDeps {
   ai: Pick<AIPort, "generateObject">;
   settings: Pick<SettingsPort, "getVideoVocabularyConfig">;
   repository: Pick<VideoVocabularyRepository, "findCreatorProfiles" | "findCreatorAbouts" | "saveCreatorAbouts">;
+  /** Channels learners recommended, described beside our own. */
+  recommended?: (lang: string) => Promise<VideoCreator[]>;
 }
 
 function buildPrompt(creators: { name: string; description: string }[], readerLangName: string): string {
@@ -34,16 +36,20 @@ ${list}`;
 }
 
 /** One line on what each creator is about, in the reader's language: written once by a light model, then kept for everyone. */
-export function createCreatorAbouts({ ai, settings, repository }: CreatorAboutsDeps) {
+export function createCreatorAbouts({ ai, settings, repository, recommended }: CreatorAboutsDeps) {
   const sharedRun = createSharedRun<Map<string, string>>();
 
   const kept = async (lang: string, readerLang: string) =>
     new Map((await repository.findCreatorAbouts([lang], readerLang)).map(({ creatorId, about }) => [creatorId, about]));
 
   async function write(lang: string, readerLang: string, readerLangName: string): Promise<Map<string, string>> {
-    const [abouts, profiles] = await Promise.all([kept(lang, readerLang), repository.findCreatorProfiles([lang])]);
+    const [abouts, profiles, others] = await Promise.all([
+      kept(lang, readerLang),
+      repository.findCreatorProfiles([lang]),
+      recommended?.(lang) ?? [],
+    ]);
     const described = (creator: VideoCreator) => profiles.find((p) => p.creatorId === creator.id)?.description;
-    const missing = allCreators(lang).flatMap((creator) => {
+    const missing = [...allCreators(lang), ...others].flatMap((creator) => {
       const description = described(creator);
       return abouts.has(creator.id) || !description
         ? []

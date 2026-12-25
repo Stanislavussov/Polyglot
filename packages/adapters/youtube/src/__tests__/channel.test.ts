@@ -23,6 +23,7 @@ const card = (contentId: string, content: string, badge: string) => ({
 const PAGE = {
   metadata: {
     channelMetadataRenderer: {
+      title: "Książulo",
       description: "Testy jedzenia",
       avatar: { thumbnails: [{ url: "https://yt3.googleusercontent.com/abc=s900-c-k-c0x00ffffff-no-rj" }] },
     },
@@ -37,6 +38,7 @@ const PAGE = {
 describe("a YouTube channel", () => {
   it("joins the tab's titles and lengths with the feed's views and dates", () => {
     expect(parseChannelPage(PAGE, parseFeed(FEED))).toEqual({
+      name: "Książulo",
       description: "Testy jedzenia",
       avatarUrl: "https://yt3.googleusercontent.com/abc=s176-c-k-c0x00ffffff-no-rj",
       videos: [
@@ -54,6 +56,7 @@ describe("a YouTube channel", () => {
 
   it("survives an answer of another shape", () => {
     expect(parseChannelPage({ unexpected: [1, null] }, parseFeed("<html>"))).toEqual({
+      name: "",
       description: "",
       avatarUrl: null,
       videos: [],

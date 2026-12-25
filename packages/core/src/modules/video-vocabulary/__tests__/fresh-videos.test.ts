@@ -30,7 +30,7 @@ function setup(uploads: (nth: number) => ChannelVideo[], fit?: (prompt: string) 
   const order = new Map<string, number>();
   const read = vi.fn(async (channelId: string): Promise<VideoChannel> => {
     if (!order.has(channelId)) order.set(channelId, order.size);
-    return { description: "", avatarUrl: null, videos: uploads(order.get(channelId)!) };
+    return { name: "", description: "", avatarUrl: null, videos: uploads(order.get(channelId)!) };
   });
   const all = (prompt: string) => [...prompt.matchAll(/^(\d+)\. \[/gm)].map((match) => Number(match[1]));
   const choose = vi.fn(async (prompt: string) => ({ fit: (fit ?? all)(prompt) }));

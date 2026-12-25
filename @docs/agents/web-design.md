@@ -577,6 +577,14 @@ While the tutor or the mentor is thinking, `ThinkingPulse` stands where the answ
 shapes, no bubble, no monster, no visible words (the owner's choice, 2026-12-23). It shows as soon as the
 wait begins, and in a live call its place is always kept, so coming and going never moves the text.
 
+## Liking what is offered (`LikeButton`, `RecommendedMark`)
+
+There is a like and no dislike, and no counts (owner, 2026-12-25). One learner's like, or a channel one of them added,
+is enough: it gets a star and stands first for everyone, all of them shown. The like is a line icon without a fill,
+muted, never coloured; a given one is lightly filled in and pressed again is taken back. Shown at once
+(`lib/suggestion-likes.ts`).
+A video's title in a foreign language has "Translate the title" under it (`TitleTranslation`, inside `VideoCard`).
+
 ## A page of several long lists
 
 Lists that would push each other out of reach (Videos: mine, trending, creators) are shown one at a time, chosen by a row

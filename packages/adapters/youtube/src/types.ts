@@ -37,6 +37,7 @@ export interface SearchedVideo {
 }
 
 export interface ChannelPage {
+  name: string;
   description: string;
   avatarUrl: string | null;
   /** Newest first, without Shorts. */

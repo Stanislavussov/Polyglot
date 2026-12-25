@@ -123,5 +123,8 @@ export interface VideoVocabularyRepository {
   saveCreatorAbouts(abouts: CreatorAbout[]): Promise<void>;
   findFreshVideos(languages: string[]): Promise<FreshVideosDay[]>;
   saveFreshVideos(day: FreshVideosDay): Promise<void>;
+  /** A video's title in another language, shared by everyone who meets the same title. */
+  findTitleTranslation(title: string, targetLang: string): Promise<string | null>;
+  saveTitleTranslation(title: string, targetLang: string, translation: string): Promise<void>;
   cacheTranscript(videoId: string, language: string, transcript: string, transcriptType?: string): Promise<void>;
 }

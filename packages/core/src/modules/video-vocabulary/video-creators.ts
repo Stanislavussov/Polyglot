@@ -73,8 +73,10 @@ export async function findCreatorVideos(
   channels: VideoChannelPort,
   lang: string,
   creatorId: string,
+  /** Those learners recommended, beside our own. */
+  recommended: readonly VideoCreator[] = [],
 ): Promise<FoundVideo[] | null> {
-  const creator = allCreators(lang).find((candidate) => candidate.id === creatorId);
+  const creator = [...allCreators(lang), ...recommended].find((candidate) => candidate.id === creatorId);
   if (!creator) return null;
   const { videos, avatarUrl } = await channels.read(creator.channelId, lang);
   const isFull = (video: ChannelVideo) => (video.durationSeconds ?? 0) >= FULL_LENGTH_SECONDS;

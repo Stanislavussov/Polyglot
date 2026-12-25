@@ -209,7 +209,11 @@ export type {
   UserLearningLanguage,
 } from "./ports/user.repository.js";
 export { ACTIVATION_NUDGE_SOURCE } from "./ports/user.repository.js";
-export type { ChannelVideo, VideoChannel, VideoChannelPort } from "./ports/video-channel.port.js";
+export type { ChannelLinkPort, ChannelVideo, VideoChannel, VideoChannelPort } from "./ports/video-channel.port.js";
+export type {
+  ChannelRecommendation,
+  VideoFeedbackRepository,
+} from "./ports/video-feedback.repository.js";
 export type { FoundVideo, VideoSearchPort } from "./ports/video-search.port.js";
 export type {
   VideoPhrase,
@@ -558,6 +562,9 @@ export {
   extractionResultSchema,
   extractPhrasesFromTranscript,
 } from "./modules/video-vocabulary/index.js";
+export { recommendChannel } from "./modules/video-vocabulary/recommend-channel.js";
+export { byLikes, recommendedChannels } from "./modules/video-vocabulary/recommended.js";
+export { translateVideoTitle } from "./modules/video-vocabulary/title-translation.js";
 export {
   CREATORS_SHOWN,
   fillCreatorProfiles,

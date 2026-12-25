@@ -1773,6 +1773,49 @@ export const videoFreshPicks = pgTable("video_fresh_picks", {
   videos: jsonb("videos").$type<FoundVideo[]>().notNull(),
 });
 
+/** A title in a reader's language, kept by its own text: see `translateVideoTitle`. */
+export const videoTitleTranslations = pgTable(
+  "video_title_translations",
+  {
+    title: varchar("title", { length: 200 }).notNull(),
+    targetLang: varchar("target_lang", { length: 16 }).notNull(),
+    translation: text("translation").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.title, t.targetLang] })],
+);
+
+/** What a learner likes of the offered videos and channels. */
+export const videoLikes = pgTable(
+  "video_likes",
+  {
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    /** YouTube's own id of a video or a channel; the two never look alike. */
+    targetId: text("target_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.targetId] }), index("video_likes_target_idx").on(t.targetId)],
+);
+
+/** Channels learners recommended to each other, the refused ones too: each is checked once. */
+export const videoChannelRecommendations = pgTable(
+  "video_channel_recommendations",
+  {
+    language: text("language").notNull(),
+    channelId: text("channel_id").notNull(),
+    name: text("name").notNull(),
+    fit: boolean("fit").notNull(),
+    /** Null once that learner's account is gone; the channel stays for the others. */
+    userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.language, t.channelId] }),
+    index("video_channel_recommendations_user_idx").on(t.userId, t.createdAt),
+  ],
+);
+
 // ─────────────────────────────────────────────
 // Article vocabulary — a web article the learner sent, cleaned to its body
 // ─────────────────────────────────────────────

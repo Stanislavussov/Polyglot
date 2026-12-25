@@ -793,8 +793,19 @@ async function videoWalk(page, shot) {
   await page.waitForTimeout(400);
   await shot("creators");
   const creators = await inspect(page);
+  // A channel from a learner: the answer is said, and the like shows pressed at once.
+  await page.locator("#recommend-channel").fill("@bridges");
+  await page.locator("form:has(#recommend-channel) button").click();
+  await page.locator("form:has(#recommend-channel) [role=status]:not(:empty)").waitFor();
+  await page.locator("li.card button[aria-pressed=false]").first().click();
+  await page.locator("li.card button[aria-pressed=true]").first().waitFor();
+  await page.waitForTimeout(400);
+  const recommended = await inspect(page);
+  await shot("recommended");
   await page.locator("li button.state-layer").first().click();
   await page.locator("section[aria-live] li.card").first().waitFor();
+  await page.locator("li.card .filter-reset").first().click();
+  await page.locator("li.card [role=status]").first().waitFor();
   await page.waitForTimeout(400);
   const found = await inspect(page);
   await shot("found");
@@ -810,7 +821,7 @@ async function videoWalk(page, shot) {
   await page.locator("[role=progressbar]").waitFor();
   await page.waitForTimeout(400);
   await shot("extracting");
-  return { creators, found, phrases, extracting: await inspect(page) };
+  return { creators, recommended, found, phrases, extracting: await inspect(page) };
 }
 
 /** The same answers for a learner whose plan has none of the paid features. */

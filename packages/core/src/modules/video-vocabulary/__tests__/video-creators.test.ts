@@ -89,7 +89,9 @@ describe("video creators — catalogue", () => {
 describe("video creators — findCreatorVideos", () => {
   it("reads the creator's own channel and lets full-length videos lead", async () => {
     const videos = [onChannel("clip", 420), onChannel("long", 3600), onChannel("tiny", 299), onChannel("live", null)];
-    const read = vi.fn(async (): Promise<VideoChannel> => ({ description: "", avatarUrl: "https://a/g", videos }));
+    const read = vi.fn(
+      async (): Promise<VideoChannel> => ({ name: "", description: "", avatarUrl: "https://a/g", videos }),
+    );
     const found = await findCreatorVideos({ read }, "de", "gronkh");
     expect(read).toHaveBeenCalledWith(allCreators("de").find(({ id }) => id === "gronkh")!.channelId, "de");
     expect(found?.map(({ videoId }) => videoId)).toEqual(["long", "clip"]);
@@ -138,6 +140,7 @@ describe("fillCreatorProfiles", () => {
     allCreators(language).map((creator) => ({ language, ...creator })),
   );
   const page = async (channelId: string): Promise<VideoChannel> => ({
+    name: "",
     description: `About ${channelId}`,
     avatarUrl: `https://a/${channelId}`,
     videos: [],

@@ -9,6 +9,7 @@ export interface ChannelVideo {
 }
 
 export interface VideoChannel {
+  name: string;
   /** What the channel says about itself, in its own words. */
   description: string;
   avatarUrl: string | null;
@@ -19,4 +20,9 @@ export interface VideoChannel {
 /** One channel of a video provider, read in the language it speaks so that titles stay the original ones. */
 export interface VideoChannelPort {
   read(channelId: string, lang: string): Promise<VideoChannel>;
+}
+
+export interface ChannelLinkPort {
+  /** The id of the channel behind what a person pasted: its address, its @name or one of its videos; null for none. */
+  resolve(link: string): Promise<string | null>;
 }

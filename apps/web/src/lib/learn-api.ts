@@ -86,7 +86,7 @@ export interface Video {
   createdAt: string;
 }
 
-export interface VideoSuggestion {
+export interface VideoSuggestion extends Taste {
   lang: string;
   index: number;
   title: string;
@@ -96,10 +96,19 @@ export interface VideoSuggestion {
   flag: string | null;
 }
 
-export type VideoCreatorGroupId = "life" | "talk" | "knowledge" | "leisure" | "languages" | "streamers";
+export type VideoCreatorGroupId = "life" | "talk" | "knowledge" | "leisure" | "languages" | "streamers" | "recommended";
 
-export interface VideoCreator {
+export interface Taste {
+  /** By this learner. */
+  liked: boolean;
+  /** By any learner: it gets a star and stands first. */
+  recommended: boolean;
+}
+
+export interface VideoCreator extends Taste {
   id: string;
+  /** YouTube's own id: what a like is given to. */
+  channelId: string;
   name: string;
   avatarUrl: string | null;
   /** One line in the interface language; null until it is written, empty when there is nothing to say. */
@@ -113,7 +122,7 @@ export interface VideoCreatorLang {
   fresh: FoundVideo[] | null;
 }
 
-export interface FoundVideo {
+export interface FoundVideo extends Taste {
   videoId: string;
   title: string;
   channel: string;
@@ -212,6 +221,10 @@ export const learnApi = {
     request<{ videos: FoundVideo[] }>("GET", `/videos/fresh?${new URLSearchParams({ lang })}`),
   creatorAbouts: (lang: string) =>
     request<{ abouts: Record<string, string> }>("GET", `/videos/creators?${new URLSearchParams({ lang })}`),
+  likeVideo: (id: string, liked: boolean) => request<void>("PUT", "/videos/likes", { id, liked }, { keepalive: true }),
+  recommendChannel: (lang: string, link: string) =>
+    request<{ status: "added" | "known"; name: string }>("POST", "/videos/channels", { lang, link }),
+  translateVideoTitle: (title: string) => request<{ translation: string }>("POST", "/videos/title", { title }),
   submitVideo: (body: { url: string } | { suggestion: { lang: string; index: number } }) =>
     request<VideoSubmit>("POST", "/videos", body),
   confirmVideo: (id: number) => request<{ status: "processing" }>("POST", `/videos/${id}/confirm`),

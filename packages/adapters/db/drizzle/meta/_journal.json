@@ -736,6 +736,13 @@
       "when": 1798197819317,
       "tag": "0104_tearful_norrin_radd",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1798208151140,
+      "tag": "0105_breezy_talon",
+      "breakpoints": true
     }
   ]
 }

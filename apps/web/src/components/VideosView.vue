@@ -9,7 +9,7 @@
       <label class="sr-only" for="video-url">{{ t("web.learn.videos.urlLabel") }}</label>
       <input id="video-url" v-model="url" class="field" type="url" inputmode="url" :placeholder="t('web.learn.videos.urlLabel')" />
       <button type="submit" class="btn-primary shrink-0" :disabled="busy || url.trim() === ''">
-        {{ t("web.learn.videos.extract") }}<PaidBadge v-if="needsPlan('video')" class="!text-primary-fg" />
+        {{ t("web.learn.videos.add") }}<PaidBadge v-if="needsPlan('video')" class="!text-primary-fg" />
       </button>
     </form>
 
@@ -24,6 +24,7 @@
       :video-id="pending.video.videoId"
       :channel="pending.video.channel"
       :duration-seconds="pending.video.durationSeconds"
+      :title-lang="pending.video.title ? pending.video.language : undefined"
       :meta="pending.limit === null ? null : `${t('web.learn.videos.remaining')}: ${pending.remaining}/${pending.limit}`"
     >
       <YouTubeLink :url="pending.video.url" />
@@ -43,6 +44,7 @@
         :video-id="open.video.videoId"
         :channel="open.video.channel"
         :duration-seconds="open.video.durationSeconds"
+        :title-lang="open.video.title ? open.video.language : undefined"
         :meta="open.video.status === 'completed' ? `${languageName(open.video.language)} · ${t('web.learn.videos.done', { count: open.totalPhrases })}` : null"
       >
         <YouTubeLink :url="open.video.url" />
@@ -73,7 +75,7 @@
       <p v-else-if="searchErrorKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(searchErrorKey) }}</p>
       <p v-else-if="found.length === 0" class="card text-base">{{ t("web.learn.videos.creators.nothing") }}</p>
       <ul v-else class="space-y-3">
-        <FoundVideoCard v-for="video in found" :key="video.videoId" :video="video" :busy="busy" @choose="submit({ url: video.url })" />
+        <FoundVideoCard v-for="video in found" :key="video.videoId" :video="video" :title-lang="creatorLang ?? ''" :busy="busy" @choose="submit({ url: video.url })" />
       </ul>
     </section>
 
@@ -97,6 +99,7 @@
             :video-id="video.videoId"
             :channel="video.channel"
             :duration-seconds="video.durationSeconds"
+            :title-lang="video.title ? video.language : undefined"
             :meta="videoMeta(video)"
           >
             <YouTubeLink :url="video.url" />
@@ -117,7 +120,8 @@
       <section v-else-if="section === 'mine' && listing && listing.suggestions.length > 0" class="space-y-4">
         <h2 class="text-2xl font-semibold">{{ t("web.learn.videos.tryThese") }}</h2>
         <ul class="space-y-3">
-          <VideoCard v-for="suggestion in listing.suggestions" :key="`${suggestion.lang}:${suggestion.index}`" :title="suggestion.title" :video-id="suggestion.videoId" :channel="suggestion.channel" :meta="languageName(suggestion.lang)">
+          <VideoCard v-for="suggestion in listing.suggestions" :key="`${suggestion.lang}:${suggestion.index}`" :title="suggestion.title" :video-id="suggestion.videoId" :channel="suggestion.channel" :title-lang="suggestion.lang" :meta="languageName(suggestion.lang)" :recommended="suggestion.recommended || (suggestion.videoId !== null && isLiked(suggestion.videoId, suggestion.liked))">
+            <LikeButton v-if="suggestion.videoId" class="-ml-3 mr-auto" :id="suggestion.videoId" :known="suggestion.liked" :name="suggestion.title" />
             <YouTubeLink :url="suggestion.url" />
             <button type="button" class="btn-primary" :disabled="busy" @click="submit({ suggestion })">{{ t("web.learn.videos.creators.choose") }}</button>
           </VideoCard>
@@ -135,7 +139,7 @@
         <MonsterLoader v-if="choosingFresh" compact :label="t('web.learn.videos.creators.searching')" />
         <p v-else-if="shownFresh.length === 0" class="card text-base">{{ t("web.learn.videos.creators.nothing") }}</p>
         <ul v-else class="space-y-3">
-          <FoundVideoCard v-for="video in shownFresh" :key="video.videoId" :video="video" :busy="busy" @choose="submit({ url: video.url })" />
+          <FoundVideoCard v-for="video in shownFresh" :key="video.videoId" :video="video" :title-lang="creatorLang ?? ''" :busy="busy" @choose="submit({ url: video.url })" />
         </ul>
         <button v-if="!choosingFresh && hiddenFresh > 0" type="button" class="btn-secondary" @click="showMore('fresh', FRESH_SHOWN, $event)">{{ t("web.translate.showMore") }}</button>
       </section>
@@ -147,24 +151,28 @@
           <h3 class="flex items-center gap-2 text-xl font-semibold">
             <component :is="GROUP_ICONS[group.group]" class="size-5 text-ink-muted" aria-hidden="true" />{{ t(`web.learn.videos.creators.group.${group.group}`) }}
           </h3>
-          <ul class="grid gap-3 sm:grid-cols-2">
-            <li v-for="creator in opened.has(group.group) ? group.creators : group.creators.slice(0, CREATORS_SHOWN)" :key="creator.id">
-              <button type="button" class="card flex h-full min-h-16 w-full items-center gap-4 text-left state-layer" @click="search({ creator: creator.id }, creator.name)">
+          <p v-if="group.group === 'recommended'" class="text-base text-ink-muted">{{ t("web.learn.videos.recommend.intro") }}</p>
+          <ul v-if="group.creators.length > 0" class="grid gap-3 sm:grid-cols-2">
+            <li v-for="creator in creatorsOf(group)" :key="creator.id" class="card flex items-center gap-1 !py-2 !pl-2 !pr-2">
+              <button type="button" class="state-layer flex min-h-16 min-w-0 flex-1 items-center gap-4 self-stretch rounded-2xl p-2 text-left" @click="search({ creator: creator.id }, creator.name)">
                 <ChannelAvatar class="size-12 text-xl" :name="creator.name" :url="creator.avatarUrl" />
                 <span class="min-w-0 [overflow-wrap:anywhere]">
                   <span class="block text-xl font-semibold">{{ creator.name }}</span>
                   <span v-if="creator.about" class="block text-sm text-ink-muted">{{ creator.about }}</span>
+                  <RecommendedMark v-if="creator.recommended || isLiked(creator.channelId, creator.liked)" />
                 </span>
               </button>
+              <LikeButton :id="creator.channelId" :known="creator.liked" :name="creator.name" />
             </li>
           </ul>
           <button
-            v-if="group.creators.length > CREATORS_SHOWN && !opened.has(group.group)"
+            v-if="creatorsOf(group).length < group.creators.length"
             type="button"
             class="btn-secondary"
             :aria-label="`${t('web.translate.showMore')}: ${t(`web.learn.videos.creators.group.${group.group}`)}`"
             @click="showMore(group.group, CREATORS_SHOWN, $event)"
           >{{ t("web.translate.showMore") }}</button>
+          <RecommendChannel v-if="group.group === 'recommended' && creatorLang" :lang="creatorLang" @recommended="showRecommended" />
         </section>
         <form class="flex flex-col gap-2 sm:flex-row" @submit.prevent="search({ q: freeQuery.trim() }, freeQuery.trim())">
           <label class="sr-only" for="video-free-query">{{ t("web.learn.videos.creators.searchLabel") }}</label>
@@ -178,12 +186,13 @@
 
 <script setup lang="ts">
 import BackLink from "./BackLink.vue";
-import { ChevronLeft, ChevronRight, Clapperboard, CookingPot, FlaskConical, Gamepad2, Languages, Mic } from "lucide-vue-next";
+import { ChevronLeft, ChevronRight, Clapperboard, CookingPot, FlaskConical, Gamepad2, Languages, Mic, Star } from "lucide-vue-next";
 import { type Component, computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
 import { t } from "../lib/i18n";
 import { practiceStep } from "../lib/practice-log";
-import { type FoundVideo, learnApi, type VideoCreatorGroupId, type Video, type VideoPhrase, type VideoSuggestion } from "../lib/learn-api";
+import { type FoundVideo, learnApi, type VideoCreator, type VideoCreatorGroupId, type VideoCreatorLang, type Video, type VideoPhrase, type VideoSuggestion } from "../lib/learn-api";
+import { isLiked } from "../lib/suggestion-likes";
 import { languageName } from "../lib/settings-store";
 import { scrollToBlock } from "../lib/scroll-to-block";
 import AppSelect from "./AppSelect.vue";
@@ -196,6 +205,9 @@ import LimitNotice from "./LimitNotice.vue";
 import PhraseCard from "./PhraseCard.vue";
 import PhraseSkeletons from "./PhraseSkeletons.vue";
 import MonsterLoader from "./MonsterLoader.vue";
+import LikeButton from "./LikeButton.vue";
+import RecommendChannel from "./RecommendChannel.vue";
+import RecommendedMark from "./RecommendedMark.vue";
 import ToggleChip from "./ToggleChip.vue";
 import VideoCard from "./VideoCard.vue";
 import VideoMoment from "./VideoMoment.vue";
@@ -285,6 +297,20 @@ watch(creatorLang, (spoken) => {
   if (spoken) void askForMissing(spoken);
 });
 
+/** The recommended are all shown; of our own groups the first few. */
+function creatorsOf({ group, creators }: VideoCreatorLang["groups"][number]): VideoCreator[] {
+  return group === "recommended" || opened.value.has(group) ? creators : creators.slice(0, CREATORS_SHOWN);
+}
+
+/** The new channel is in the list, and nobody has written what it is about yet. */
+async function showRecommended(): Promise<void> {
+  const spoken = creatorLang.value;
+  await refresh().catch(() => undefined);
+  if (!spoken) return;
+  delete abouts.value[spoken];
+  await askForMissing(spoken);
+}
+
 /** The button goes away, so the focus moves on to the first item it brought. */
 async function showMore(what: VideoCreatorGroupId | "fresh", shown: number, event: MouseEvent): Promise<void> {
   const list = (event.currentTarget as HTMLElement).previousElementSibling;
@@ -294,6 +320,7 @@ async function showMore(what: VideoCreatorGroupId | "fresh", shown: number, even
 }
 
 const GROUP_ICONS: Record<VideoCreatorGroupId, Component> = {
+  recommended: Star,
   life: CookingPot,
   talk: Mic,
   knowledge: FlaskConical,

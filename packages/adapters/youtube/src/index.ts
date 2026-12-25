@@ -1,4 +1,5 @@
 export { fetchChannel } from "./channel.js";
+export { resolveChannelId } from "./channel-link.js";
 export { fetchMetadata } from "./metadata.js";
 export { searchVideos } from "./search.js";
 export {

@@ -32,7 +32,18 @@ export function parseDuration(label: string | null): number | null {
   return label.split(":").reduce((total, part) => total * 60 + Number.parseInt(part, 10), 0);
 }
 
-export async function innertube(endpoint: "search" | "browse", lang: string, request: Json): Promise<unknown> {
+export class InnertubeError extends Error {
+  constructor(
+    endpoint: string,
+    readonly status: number,
+  ) {
+    super(`YouTube ${endpoint} failed: ${status}`);
+  }
+}
+
+type Endpoint = "search" | "browse" | "navigation/resolve_url";
+
+export async function innertube(endpoint: Endpoint, lang: string, request: Json): Promise<unknown> {
   const response = await fetch(`${BASE_URL}/${endpoint}?prettyPrint=false`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -42,6 +53,6 @@ export async function innertube(endpoint: "search" | "browse", lang: string, req
     }),
     signal: AbortSignal.timeout(INNERTUBE_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error(`YouTube ${endpoint} failed: ${response.status}`);
+  if (!response.ok) throw new InnertubeError(endpoint, response.status);
   return response.json();
 }

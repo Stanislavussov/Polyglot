@@ -7,6 +7,7 @@ import {
   videoFreshPicks,
   videoPhrases,
   videoProcesses,
+  videoTitleTranslations,
   videoTranscriptCache,
 } from "../schema.js";
 
@@ -342,6 +343,18 @@ export const videoVocabularyRepository = {
       .insert(videoFreshPicks)
       .values(day)
       .onConflictDoUpdate({ target: videoFreshPicks.language, set: { day: day.day, videos: day.videos } });
+  },
+
+  async findTitleTranslation(title: string, targetLang: string) {
+    const [row] = await getDb()
+      .select({ translation: videoTitleTranslations.translation })
+      .from(videoTitleTranslations)
+      .where(and(eq(videoTitleTranslations.title, title), eq(videoTitleTranslations.targetLang, targetLang)));
+    return row?.translation ?? null;
+  },
+
+  async saveTitleTranslation(title: string, targetLang: string, translation: string) {
+    await getDb().insert(videoTitleTranslations).values({ title, targetLang, translation }).onConflictDoNothing();
   },
 
   async cacheTranscript(videoId: string, language: string, transcript: string, transcriptType?: string) {

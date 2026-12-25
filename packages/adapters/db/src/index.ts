@@ -180,6 +180,7 @@ export {
 } from "./repositories/user.repository.js";
 export type { UserRequestCountRow } from "./repositories/user-request-count.repository.js";
 export { userRequestCountRepository } from "./repositories/user-request-count.repository.js";
+export { videoFeedbackRepository } from "./repositories/video-feedback.repository.js";
 export type {
   CreateVideoProcessInput,
   SaveVideoPhraseInput,

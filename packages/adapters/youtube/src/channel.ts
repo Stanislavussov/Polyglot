@@ -54,6 +54,7 @@ export function parseChannelPage(body: unknown, feed: Map<string, FeedEntry>): C
     });
   }
   return {
+    name: typeof about.title === "string" ? about.title : "",
     description: typeof about.description === "string" ? about.description : "",
     // The picture comes 900px wide; a tile needs a fraction of it.
     avatarUrl: avatarUrl?.replace(/=s\d+-/, "=s176-") ?? null,
