@@ -58,9 +58,10 @@
                 <div v-if="checked.swaps.length > 0">
                   <dt class="text-sm text-ink-muted">{{ t("web.explain.better") }}</dt>
                   <dd>
-                    <ul class="mt-1 space-y-2 text-base">
+                    <ul class="mt-1 space-y-3">
                       <SuggestedWord v-for="(swap, i) in checked.swaps" :key="i" v-bind="suggested(swap.better)" @save="saveSuggested(swap.better)">
-                        <span :lang="game.languageCode">{{ swap.said }} → <b>{{ swap.better }}</b></span><br /><span class="text-sm">{{ swap.why }}</span>
+                        <template #before><span :lang="game.languageCode">{{ swap.said }}</span> → </template>
+                        {{ swap.why }}
                       </SuggestedWord>
                     </ul>
                   </dd>
@@ -68,9 +69,9 @@
                 <div v-if="checked.helpers.length > 0">
                   <dt class="text-sm text-ink-muted">{{ t("web.explain.helpers") }}</dt>
                   <dd>
-                    <ul class="mt-1 space-y-2 text-base">
+                    <ul class="mt-1 space-y-3">
                       <SuggestedWord v-for="helper in checked.helpers" :key="helper.text" v-bind="suggested(helper.text)" @save="saveSuggested(helper.text)">
-                        <b :lang="game.languageCode">{{ helper.text }}</b><br /><span class="text-sm">{{ helper.meaning }}</span>
+                        {{ helper.meaning }}
                       </SuggestedWord>
                     </ul>
                   </dd>
@@ -181,7 +182,7 @@ const suggestedKey = (word: string) => `${game.value?.languageCode}:${word.toLow
 function suggested(word: string) {
   const key = suggestedKey(word);
   const { failed: failedKey, limit: used, saved, saving } = suggestions;
-  return { word, saved: saved.value.has(key), saving: saving.value.has(key), failed: failedKey.value === key, limit: used.value };
+  return { word, lang: game.value?.languageCode ?? "", saved: saved.value.has(key), saving: saving.value.has(key), failed: failedKey.value === key, limit: used.value };
 }
 function saveSuggested(word: string): void {
   const code = game.value?.languageCode;
