@@ -626,6 +626,19 @@ export interface PhotoWordsResult {
   canSave: boolean;
 }
 
+/** A photo's text in the learner's native language; `box` in fractions of the photo, null when its place is unknown. */
+export interface PhotoTranslation {
+  sourceLang: string;
+  /** Other languages a short sign could be in. */
+  otherLangs: string[];
+  blocks: PhotoBlock[];
+}
+export interface PhotoBlock {
+  text: string;
+  translation: string;
+  box: { x: number; y: number; width: number; height: number } | null;
+}
+
 /** The word above the translate box; `entryId` once it is in the learner's dictionary. */
 export interface WordOfDay {
   id: number;

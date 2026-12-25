@@ -39,7 +39,7 @@ export interface PlanCatalogEntry {
 // the gate (5 free, 50 Plus, unlimited above), and `0` would take it off a plan.
 const GRAMMAR_FEATURES: FeatureKey[] = ["grammarBreakdown", "etymology", "grammarDetail"];
 const PLUS_FEATURES: FeatureKey[] = [...GRAMMAR_FEATURES, "clarification", "mentor"];
-const PRO_FEATURES: FeatureKey[] = [...PLUS_FEATURES, "pronunciation", "voiceInput"];
+const PRO_FEATURES: FeatureKey[] = [...PLUS_FEATURES, "pronunciation", "voiceInput", "photoTranslate"];
 
 export const DEFAULT_PLAN_CATALOG: PlanCatalogEntry[] = [
   {

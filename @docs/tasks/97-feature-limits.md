@@ -107,7 +107,8 @@ in `product_events`.
 | Grammar check | 5 / day | 50 / day | ∞ |
 | Video | — | 20 / month | ∞ |
 | Quick translations (extension, photo words) | 30 / day | 150 / day | 300 / day |
-| Photos | 5 / day | 30 / day | 60 / day |
+| Photos (words) | 5 / day | 30 / day | 60 / day |
+| Photos (translation) | — | — | 50 / day |
 | Recorded lessons (testers only for now) | — | — | 8 / month |
 | Live talk (admins only for now) | 3 min / month | 60 min / month | 300 min / month |
 

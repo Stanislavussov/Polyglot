@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|word-explain|product-features)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|product-features)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -418,6 +418,16 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(photo-words|entitlements|i18n|rate-limit)/",
+      },
+    },
+    {
+      name: "core-photo-translate-allowlist",
+      comment: "photo-translate writes a photo's text in the learner's language: it needs language names from i18n and meters through entitlements",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/photo-translate/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(photo-translate|entitlements|i18n|rate-limit)/",
       },
     },
     {

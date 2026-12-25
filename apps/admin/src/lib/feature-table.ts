@@ -13,6 +13,7 @@ const FEATURE_NAMES: Record<string, string> = {
   dictionary: "Dictionary",
   wordPacks: "Word packs (publishing)",
   photo: "Words from a photo",
+  photoTranslate: "Photo translation",
   extension: "Browser extension",
   friends: "Friends",
   sharedDictionaries: "Shared dictionaries",

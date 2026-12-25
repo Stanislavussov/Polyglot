@@ -43,6 +43,8 @@ const FONT_FAMILIES = new Set(["DM Sans", "Manrope"]);
 
 export const PAGES = {
   translate: "/translate/",
+  // The same page with a photo opened: its translation, the languages, the words, and the plan that lacks it.
+  photo: "/translate/",
   dictionary: "/dictionary/",
   ask: "/dictionary/ask/?id=1",
   review: "/review/",
@@ -649,7 +651,7 @@ async function lockPaidFeatures(context) {
   await context.route("**/api/**", async (route) => {
     const response = await route.fetch();
     const body = (await response.text())
-      .replace(/"(audio|access|video|clarification|pronunciation|voiceInput|mentor|etymology)":"ok"/g, '"$1":"locked"')
+      .replace(/"(audio|access|video|clarification|pronunciation|voiceInput|photoTranslate|mentor|etymology)":"ok"/g, '"$1":"locked"')
       .replace(/"(clarification|mentor|etymology)":true/g, '"$1":false')
       .replace(/("current":\{"name":"plus"[^}]*?"features":)\[[^\]]*\]/, "$1[]");
     await route.fulfill({ response, body });
@@ -691,6 +693,60 @@ async function lockedWalk(page, shot) {
   // Only the plans close: the word stays open under them.
   await more.waitFor();
   return states;
+}
+
+/** A photographed notice; its texts stand where the canned answer of `POST /photo/translate` says. */
+function photoPage() {
+  const line = (text, x, y, size, rest = "") =>
+    `<div style="position:absolute;left:${x * 1000}px;top:${y * 1300}px;font:${size}px/1.15 serif;${rest}">${text}</div>`;
+  return `<body style="margin:0;height:1300px;background:linear-gradient(120deg,#e4d5b8,#f6ecd8);color:#3a2412">${[
+    line("Anadolu Sofrası", 0.22, 0.06, 78, "color:#a01818"),
+    line("Mercimek çorbası", 0.1, 0.2, 42),
+    line("Izgara levrek, roka salatası ile", 0.1, 0.28, 42),
+    line("Yanınızda çocuk varsa lütfen elini bırakmayınız.", 0.1, 0.38, 42, "width:800px"),
+    line("Çıkış", 0.36, 0.56, 80, "width:280px;text-align:center;background:#0a6a3c;color:#fff"),
+  ].join("")}`;
+}
+
+async function photoWalk(page, shot) {
+  const check = stageChecker(page, (name) => shot(name, false));
+  const studio = await page.context().newPage();
+  await studio.setViewportSize({ width: 1000, height: 1300 });
+  await studio.setContent(photoPage());
+  const buffer = await studio.screenshot({ type: "jpeg" });
+  await studio.close();
+  const dialog = page.locator("[role=dialog]");
+  const tab = (icon) => dialog.locator(`button[aria-pressed]:has(.${icon})`);
+  await page.setInputFiles("input[type=file][accept='image/*']", { name: "photo.jpg", mimeType: "image/jpeg", buffer });
+  await dialog.locator("li").first().waitFor();
+  await check("asked");
+  await dialog.locator("[role=status] .btn-primary").click();
+  await check("translated");
+  await dialog.locator("button[aria-expanded]").click();
+  await dialog.locator("input[type=search]").waitFor();
+  await check("languages");
+  await dialog.locator("input[type=search]").fill("jap");
+  await check("languages_found");
+  await dialog.locator("li button").first().click();
+  await dialog.locator("button[aria-expanded=false]:focus").waitFor();
+  await tab("lucide-whole-word").click();
+  await dialog.locator("li .filter-chip").first().waitFor();
+  await check("words");
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "detached" });
+
+  await lockPaidFeatures(page.context());
+  await page.reload();
+  await settle(page);
+  await page.setInputFiles("input[type=file][accept='image/*']", { name: "photo.jpg", mimeType: "image/jpeg", buffer });
+  await dialog.locator("li .filter-chip").first().waitFor();
+  await check("locked");
+  await tab("lucide-languages").click();
+  await page.locator("[role=dialog] tr[aria-current=true]:has(th .lucide-camera)").waitFor();
+  await check("plans");
+  await page.keyboard.press("Escape");
+  await dialog.locator("li .filter-chip").first().waitFor();
+  return check.stages;
 }
 
 /** The address is cleaned once it has opened the plans, so the reload every page gets here shows them closed. */
@@ -879,6 +935,7 @@ async function audit() {
           entry.contrast.push(...entry.slope.contrast);
         }
         const walks = {
+          photo: photoWalk,
           lock: lockWalk,
           share: shareWalk,
           locked: lockedWalk,

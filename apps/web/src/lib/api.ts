@@ -32,6 +32,7 @@ import type {
   Me,
   MentorTurn,
   NotificationPatch,
+  PhotoTranslation,
   PhotoWordsResult,
   PlanInfo,
   Progress,
@@ -214,6 +215,17 @@ export async function fetchAudio(path: string, body?: unknown): Promise<Blob> {
   return response.blob();
 }
 
+async function sendPhoto<T>(path: string, jpeg: Blob): Promise<T> {
+  const response = await fetch(`/api${path}`, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "image/jpeg" },
+    body: jpeg,
+  });
+  if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => ({})));
+  return (await response.json()) as T;
+}
+
 export const api = {
   authConfig: () =>
     request<{ botId: number; botLoginUrl: string; devLogin: boolean; googleClientId: string | null }>(
@@ -341,16 +353,10 @@ export const api = {
   translate: (text: string, answer: TranslateAnswer = {}) =>
     request<TranslateResult>("POST", "/translate", { text, ...answer }),
   translateProgressive,
-  photoWords: async (jpeg: Blob): Promise<PhotoWordsResult> => {
-    const response = await fetch("/api/photo/words", {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "image/jpeg" },
-      body: jpeg,
-    });
-    if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => ({})));
-    return (await response.json()) as PhotoWordsResult;
-  },
+  photoWords: (jpeg: Blob) => sendPhoto<PhotoWordsResult>("/photo/words", jpeg),
+  /** `from`: the language the learner named; null lets the server find it out. */
+  photoTranslate: (jpeg: Blob, from: string | null) =>
+    sendPhoto<PhotoTranslation>(`/photo/translate${from ? `?from=${from}` : ""}`, jpeg),
   photoLookup: (text: string, sourceLang: string) =>
     request<{ text: string; sourceLang: string; translation: string }>("POST", "/photo/lookup", { text, sourceLang }),
   photoSave: (text: string, sourceLang: string) =>

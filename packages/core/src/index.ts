@@ -154,6 +154,7 @@ export type {
   DictionaryConfig,
   MentorConfig,
   NotificationDefaults,
+  PhotoTranslateConfig,
   PhotoWordsConfig,
   PlanLimitConfig,
   QuickLookupConfig,
@@ -482,6 +483,7 @@ export {
   MAX_VIDEO_SUGGESTIONS,
   resolveVideoSuggestion,
 } from "./modules/onboarding/video-suggestions.js";
+export * from "./modules/photo-translate/index.js";
 export * from "./modules/photo-words/index.js";
 export * from "./modules/practice/index.js";
 export * from "./modules/product-features/index.js";

@@ -280,4 +280,5 @@
 - “Run by the phrase” no longer repeats itself: phrases you have already met come back only after all the others.
 - In “Run by the phrase” you now choose what to practise: phrasal verbs, irregular verbs, collocations, idioms and more. Tick one or several before you run. There are also four times as many phrases.
 - No Telegram or Google? You can now create an account and sign in on the website with Face ID, a fingerprint or your device's PIN, and add it in Settings to the account you already have.
+- New in Pro: take a photo of a menu, a sign or a notice, and read it in your language right on the picture. It works with any language, so it helps on trips too.
 - New game “Word slope”: your monster skis down the hills and jumps to catch the words that go together. Learn English phrasal verbs and word pairs like “make a mistake”. It works without sound too.

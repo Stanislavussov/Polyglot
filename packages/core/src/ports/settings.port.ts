@@ -203,6 +203,14 @@ export interface PhotoWordsConfig {
   dailyByPlan: Record<string, number | null>;
 }
 
+/** A photo translated on the photo itself. Which plans have it is the feature key `photoTranslate`, not a number here. */
+export interface PhotoTranslateConfig {
+  /** OpenRouter model id; it must accept images. Empty = the regular translate model chain. */
+  modelId: string;
+  /** Photos per day for whoever has the feature, every role alike. */
+  dailyLimit: number;
+}
+
 /** "Explain it to the monster": one description, counted by an allowance of its own. */
 export interface WordExplainConfig {
   /** OpenRouter model id. Empty = the regular translate model chain. */
@@ -237,6 +245,7 @@ export interface SettingsPort {
   getConversationConfig(): Promise<ConversationConfig>;
   getQuickLookupConfig(): Promise<QuickLookupConfig>;
   getPhotoWordsConfig(): Promise<PhotoWordsConfig>;
+  getPhotoTranslateConfig(): Promise<PhotoTranslateConfig>;
   getWordExplainConfig(): Promise<WordExplainConfig>;
   getMotivationConfig(): Promise<MotivationConfig>;
 }

@@ -6,9 +6,17 @@
  * 2. Only a JPEG from a signed-in learner reaches the AI.
  * 3. Any other word can be looked up; Save puts the full card in the dictionary once, as one
  *    normal translation.
+ * 4. The translation of the whole photo is Pro's (migration 0100 gives it to that plan): others are refused before
+ *    the AI is called. The language may be one we do not teach, found by the AI or named by the learner.
+ * 5. It saves nothing, spends no normal translations, and has a daily ceiling of its own.
  */
 import { translationRequestRepository } from "@polyglot/adapter-db";
-import { type AIPort, DEFAULT_PHOTO_WORDS_CONFIG, DEFAULT_QUICK_LOOKUP_CONFIG } from "@polyglot/core";
+import {
+  type AIPort,
+  DEFAULT_PHOTO_TRANSLATE_CONFIG,
+  DEFAULT_PHOTO_WORDS_CONFIG,
+  DEFAULT_QUICK_LOOKUP_CONFIG,
+} from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
@@ -97,5 +105,71 @@ describe("words from a photo", () => {
     expect(saved).toMatchObject({ status: 200, body: { entryId: expect.any(Number) } });
     expect(await web.call(cookie, "POST", "/api/photo/save", word)).toEqual(saved);
     expect(await credits()).toBe(1);
+  });
+});
+
+describe("a photo translated in place", () => {
+  const MENU = {
+    photoLang: "tr",
+    alsoLangs: [],
+    blocks: [{ printed: "Mercimek çorbası", rendered: "Lentil soup", box: [100, 50, 200, 550] }],
+  };
+
+  async function setUpTranslate(plan: "free" | "pro", dailyLimit = 5) {
+    const generateObject = vi.fn<NonNullable<AIPort["generateObject"]>>(async (_prompt, schema) => schema.parse(MENU));
+    const web = await createWebHarness({
+      ai: { ...deterministicTranslateAi(), generateObject },
+      settings: {
+        getPhotoTranslateConfig: vi.fn().mockResolvedValue({ ...DEFAULT_PHOTO_TRANSLATE_CONFIG, dailyLimit }),
+      },
+    });
+    const telegramId = uniqueTelegramId();
+    const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "en", learningLangs: ["cs"], plan });
+    const { cookie } = await web.login(telegramId);
+    const translate = async (query = "", payload: Buffer = JPEG) => {
+      const res = await web.app.inject({
+        method: "POST",
+        url: `/api/photo/translate${query}`,
+        headers: { origin: WEB_ORIGIN, "content-type": "image/jpeg", cookie },
+        payload,
+      });
+      return { status: res.statusCode, body: res.json() as Record<string, unknown> };
+    };
+    const credits = () => translationRequestRepository.getUserCreditsInWindow(userId, LONG_AGO);
+    return { translate, generateObject, credits };
+  }
+
+  it("gives Pro the text of the photo with its places, up to the daily ceiling and for no translations", async () => {
+    const { translate, generateObject, credits } = await setUpTranslate("pro", 1);
+    const first = await translate();
+    expect(first).toMatchObject({
+      status: 200,
+      body: {
+        sourceLang: "tr",
+        otherLangs: [],
+        blocks: [{ text: "Mercimek çorbası", translation: "Lentil soup", box: { x: 0.05, y: 0.1 } }],
+      },
+    });
+    expect(await credits()).toBe(0);
+
+    expect(await translate()).toMatchObject({ status: 429, body: { code: "limit", reason: "photo_translate" } });
+    expect(generateObject).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads the photo as the language the learner named", async () => {
+    const { translate, generateObject } = await setUpTranslate("pro");
+    expect(await translate("?from=az")).toMatchObject({ status: 200, body: { sourceLang: "az" } });
+    expect(generateObject.mock.calls[0]?.[0]).toContain("Azerbaijani");
+  });
+
+  it("refuses Free, a wrong language and anything but a JPEG before the AI is called", async () => {
+    const free = await setUpTranslate("free");
+    expect(await free.translate()).toMatchObject({ status: 403, body: { code: "feature_locked" } });
+    expect(free.generateObject).not.toHaveBeenCalled();
+
+    const pro = await setUpTranslate("pro");
+    expect(await pro.translate("?from=Turkish!")).toMatchObject({ status: 400, body: { code: "invalid_language" } });
+    expect(await pro.translate("", Buffer.from("no"))).toMatchObject({ status: 400, body: { code: "invalid_photo" } });
+    expect(pro.generateObject).not.toHaveBeenCalled();
   });
 });

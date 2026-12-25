@@ -311,12 +311,21 @@ The row above the box holds the word of the day on its left (`WordOfDay`, transl
 is always held, so it can arrive late. A tap opens a `BottomSheet` with the word, its
 translations, meaning, an example and Save.
 
-## Words from a photo (`PhotoWords`)
+## A photo, translated or for words (`PhotoSheet`)
 
-The camera button in the translate box opens a `BottomSheet`: the photo with the useful words marked and
-translated on it, the same words as `ToggleChip`s under it (the keyboard's and screen reader's way in), one
-Save button. A tap on any other printed word translates and selects it. Labels never cover each other
-(`placeLabels`); one without room is only in the list.
+The camera button in the translate box opens a `BottomSheet` with two icon tabs over one photo, each asking the AI only when
+first opened. Under the photo is always the same content as a list: the keyboard's and screen reader's way in, and what is
+left when a text could not be placed.
+
+- **Translation (`PhotoTranslation`, Pro):** the photo with each text painted over by its translation, in the colours of the
+  original (`lib/photo-overlay.ts`). An eye button shows the original. The language stands at the left of the header: a tap
+  opens `LanguageSearch` with every language, the learner's own first. "Is it Turkish?" stands above the photo, once per
+  language and again only when a text fits several (`usePhotoTranslation`).
+- **Words (`PhotoWords`, every plan):** the useful words marked and translated, the same words as `ToggleChip`s, one Save
+  button. A tap on any other printed word translates and selects it. Labels never cover each other (`placeLabels`); one
+  without room is only in the list.
+
+Without Pro the sheet opens on the words, and the translation tab wears the gem and opens the plans.
 
 ## Quick buttons (`QuickNav`)
 
