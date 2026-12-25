@@ -1,0 +1,1 @@
+ALTER TABLE "video_channel_recommendations" ADD COLUMN "check_version" integer DEFAULT 1 NOT NULL;

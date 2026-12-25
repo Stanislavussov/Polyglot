@@ -351,6 +351,10 @@ Behavioral invariants, not API surface — read source for signatures.
   channel and language (`video_creator_abouts`). An empty line is kept too, or a channel with
   nothing to say would be asked about on every visit.
 - Both share one run between simultaneous visitors and rest after a failure (`shared-run.ts`).
+- A learner's own channel (`recommend-channel.ts`) is held to a looser rule than our list: any subject and opinion
+  goes, politics and long podcasts included (owner, 2026-12-25). The model only keeps out another language, porn,
+  calls to hatred or violence, and gambling or fraud. Such channels never feed the day's videos. Loosening the
+  check: raise `CHANNEL_CHECK_VERSION`, or the channels refused before stay refused.
 - Channels are read from their own page and feed (`packages/adapters/youtube/src/channel.ts`);
   YouTube starts refusing frequent search requests.
 

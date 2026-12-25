@@ -1798,7 +1798,7 @@ export const videoLikes = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.targetId] }), index("video_likes_target_idx").on(t.targetId)],
 );
 
-/** Channels learners recommended to each other, the refused ones too: each is checked once. */
+/** Channels learners recommended to each other, the refused ones too: each is checked once per version of the check. */
 export const videoChannelRecommendations = pgTable(
   "video_channel_recommendations",
   {
@@ -1806,6 +1806,7 @@ export const videoChannelRecommendations = pgTable(
     channelId: text("channel_id").notNull(),
     name: text("name").notNull(),
     fit: boolean("fit").notNull(),
+    checkVersion: integer("check_version").default(1).notNull(),
     /** Null once that learner's account is gone; the channel stays for the others. */
     userId: integer("user_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

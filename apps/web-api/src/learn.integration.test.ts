@@ -24,11 +24,17 @@
  * 5a. A learner recommends a channel and the others see it; one like recommends a channel of ours or a video of the
  *    day to everyone, the most liked first; a title is translated once and shared.
  * 6. Videos by creator: the listing offers popular creators for the learner's languages; a
- *    creator's videos come from their own channel (5 min – 2 h), a provider failure
+ *    creator's videos come from their own channel (5 min – 6 h), a provider failure
  *    answers 502 search_failed, and a found video goes through the same submit flow as a
  *    pasted link.
  */
-import { getDb, getLang, vocabularyRepository, wordPickerPresetRepository } from "@polyglot/adapter-db";
+import {
+  getDb,
+  getLang,
+  videoChannelRecommendations,
+  vocabularyRepository,
+  wordPickerPresetRepository,
+} from "@polyglot/adapter-db";
 import {
   fetchChannel,
   fetchMetadata,
@@ -604,6 +610,11 @@ describe("web videos", () => {
       avatarUrl: "https://yt3.ggpht.com/bridges",
       videos: [{ videoId: uniqueVideoId(), title: "Mosty", durationSeconds: 900, views: 1, publishedAt: null }],
     });
+
+    // The first of them was refused by an earlier version of the check, so it is checked anew.
+    await getDb()
+      .insert(videoChannelRecommendations)
+      .values({ language: "cs", channelId: one, name: "Old", fit: false, checkVersion: 1 });
 
     for (const channelId of [one, two]) {
       vi.mocked(resolveChannelId).mockResolvedValue(channelId);

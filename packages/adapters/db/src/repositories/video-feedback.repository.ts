@@ -8,6 +8,7 @@ const offered = {
   channelId: videoChannelRecommendations.channelId,
   name: videoChannelRecommendations.name,
   fit: videoChannelRecommendations.fit,
+  checkVersion: videoChannelRecommendations.checkVersion,
 };
 
 export const videoFeedbackRepository: VideoFeedbackRepository = {
@@ -60,7 +61,12 @@ export const videoFeedbackRepository: VideoFeedbackRepository = {
     await getDb()
       .insert(videoChannelRecommendations)
       .values({ userId, ...recommendation })
-      .onConflictDoNothing();
+      .onConflictDoUpdate({
+        target: [videoChannelRecommendations.language, videoChannelRecommendations.channelId],
+        // The date too: a repeated check counts towards the learner's daily limit like a first one.
+        set: { userId, ...recommendation, createdAt: new Date() },
+        setWhere: eq(videoChannelRecommendations.fit, false),
+      });
   },
 
   async countRecommendationsSince(userId: number, since: Date) {

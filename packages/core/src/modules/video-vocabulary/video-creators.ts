@@ -18,10 +18,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const CREATORS_SHOWN = 4;
 
 // Long videos give the most phrases (`computePhraseTarget`), so they lead; a talk show's clip is
-// shorter and still worth it. Past 2 hours the whole transcript in one AI request gets slow and costly.
+// shorter and still worth it. Podcasts run three to five hours; what is longer is mostly loops and streams.
 const MIN_DURATION_SECONDS = 5 * 60;
 const FULL_LENGTH_SECONDS = 20 * 60;
-const MAX_DURATION_SECONDS = 2 * 60 * 60;
+const MAX_DURATION_SECONDS = 6 * 60 * 60;
 export const MAX_FOUND_VIDEOS = 10;
 
 function ledByDay(creators: readonly VideoCreator[], day: Date): VideoCreator[] {

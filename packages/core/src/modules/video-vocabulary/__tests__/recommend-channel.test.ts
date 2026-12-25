@@ -3,21 +3,29 @@
  *
  * 1. A link that leads to no channel is refused before anything is asked of the model.
  * 2. A channel is offered only when the model says it speaks the language and suits everyone; recommending it is also
- *    a like. A refused one is remembered and not checked again.
- * 3. One already on offer only gets the like; a news channel of ours stays out.
+ *    a like. A refused one is remembered and not checked again, until the check itself changes.
+ * 3. One already on offer only gets the like. No subject is refused: a news channel of ours is checked like any other.
  * 4. A channel with nothing long enough to extract is refused, and a sixth new channel in a day too.
  */
 import { describe, expect, it, vi } from "vitest";
 import type { ChannelRecommendation } from "../../../ports/video-feedback.repository.js";
 import { CREATOR_CATALOG } from "../creator-catalog.js";
-import { recommendChannel } from "../recommend-channel.js";
+import { CHANNEL_CHECK_VERSION, recommendChannel } from "../recommend-channel.js";
 import { allCreators } from "../video-creators.js";
 
 const EN = { code: "en", name: "English" };
 const ID = "UCnewchannel000000000000";
 
-function setup(options: { verdict?: object; resolved?: string | null; seconds?: number; today?: number } = {}) {
-  const kept: ChannelRecommendation[] = [];
+function setup(
+  options: {
+    verdict?: object;
+    resolved?: string | null;
+    seconds?: number;
+    today?: number;
+    kept?: ChannelRecommendation[];
+  } = {},
+) {
+  const kept = options.kept ?? [];
   const likes: string[] = [];
   const check = vi.fn(async (_prompt: string) => options.verdict ?? { speaksTheLanguage: true, suitable: true });
   const saveCreatorProfile = vi.fn(async () => undefined);
@@ -47,7 +55,10 @@ function setup(options: { verdict?: object; resolved?: string | null; seconds?: 
         feedback: {
           findRecommendation: async (language, channelId) =>
             kept.find((row) => row.language === language && row.channelId === channelId) ?? null,
-          saveRecommendation: async (_userId, row) => void kept.push(row),
+          saveRecommendation: async (_userId, row) => {
+            const at = kept.findIndex(({ channelId }) => channelId === row.channelId);
+            kept.splice(at < 0 ? kept.length : at, 1, row);
+          },
           countRecommendationsSince: async () => options.today ?? 0,
           saveLike: async (_userId, id) => void likes.push(id),
         },
@@ -64,7 +75,9 @@ describe("recommendChannel", () => {
     const { recommend, check, kept, likes, saveCreatorProfile } = setup();
     expect(await recommend()).toEqual({ status: "added", name: "Bridges" });
     expect(check.mock.calls[0]![0]).toContain("How bridges stand");
-    expect(kept).toEqual([{ language: "en", channelId: ID, name: "Bridges", fit: true }]);
+    expect(kept).toEqual([
+      { language: "en", channelId: ID, name: "Bridges", fit: true, checkVersion: CHANNEL_CHECK_VERSION },
+    ]);
     expect(likes).toEqual([ID]);
     expect(saveCreatorProfile).toHaveBeenCalledOnce();
 
@@ -84,7 +97,23 @@ describe("recommendChannel", () => {
     expect(saveCreatorProfile).not.toHaveBeenCalled();
   });
 
-  it("only likes a channel we already offer, and keeps the news out", async () => {
+  it("checks a channel again when it was refused by an earlier version of the check", async () => {
+    const old = { language: "en", channelId: ID, name: "Bridges", fit: false, checkVersion: CHANNEL_CHECK_VERSION - 1 };
+    const { recommend, kept, likes } = setup({ kept: [old] });
+    expect(await recommend()).toEqual({ status: "added", name: "Bridges" });
+    expect(kept).toEqual([{ ...old, fit: true, checkVersion: CHANNEL_CHECK_VERSION }]);
+    expect(likes).toEqual([ID]);
+
+    const spent = setup({ kept: [old], today: 5 });
+    expect(await spent.recommend()).toEqual({ status: "daily_limit" });
+    expect(spent.check).not.toHaveBeenCalled();
+  });
+
+  it("takes a podcast of three-hour episodes", async () => {
+    expect(await setup({ seconds: 3 * 3600 }).recommend()).toMatchObject({ status: "added" });
+  });
+
+  it("only likes a channel we already offer, and checks a news channel like any other", async () => {
     const ours = allCreators("en")[0]!;
     const known = setup({ resolved: ours.channelId });
     expect(await known.recommend()).toEqual({ status: "known", name: ours.name });
@@ -92,8 +121,8 @@ describe("recommendChannel", () => {
 
     const [code, { news }] = Object.entries(CREATOR_CATALOG).find(([, catalog]) => catalog.news?.length)!;
     const reported = setup({ resolved: news![0]!.channelId });
-    expect(await reported.recommend({ code, name: code })).toEqual({ status: "not_fit" });
-    expect([...known.check.mock.calls, ...reported.check.mock.calls]).toEqual([]);
+    expect(await reported.recommend({ code, name: code })).toMatchObject({ status: "added" });
+    expect(known.check).not.toHaveBeenCalled();
   });
 
   it("asks the model nothing about a bad link, a channel of short videos, a sixth one in a day or another language", async () => {

@@ -1198,7 +1198,7 @@
   "web.learn.videos.recommend.added": "Thank you! Everyone learning this language now sees “{name}”.",
   "web.learn.videos.recommend.known": "“{name}” is already on the list. I've noted that you like it.",
   "web.learn.videos.recommend.invalid": "No such channel found. Paste a link to the channel or to any of its videos.",
-  "web.learn.videos.recommend.notFit": "This channel won't do. It needs videos in the language you're learning, at least 5 minutes long, with no politics, religion or betting.",
+  "web.learn.videos.recommend.notFit": "This channel won't do. It needs videos in the language you're learning, at least 5 minutes long, with no 18+ content, calls to hatred or gambling.",
   "web.learn.videos.recommend.limit": "That's enough for today: you can recommend 5 channels a day.",
   "web.learn.videos.recommend.failed": "The channel couldn't be checked. Try again in a moment.",
   "web.learn.videos.title.translate": "Translate the title",

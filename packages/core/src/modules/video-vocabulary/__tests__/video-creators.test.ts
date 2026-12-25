@@ -4,7 +4,7 @@
  * 1. Each learning language offers vetted channels by topic, every group non-empty, every creator and
  *    channel once per language. Kazakh has none (YouTube has no Kazakh ASR). News channels are never offered.
  * 2. Another handful of creators leads a group each day; nobody is lost from it.
- * 3. A creator's videos are read from their own channel, 5 minutes to 2 hours, full-length ones first.
+ * 3. A creator's videos are read from their own channel, 5 minutes to 6 hours, full-length ones first.
  * 4. A free-text search runs as typed (trimmed); a blank one searches nothing. Unknown durations and
  *    duplicates are dropped, and the list is capped.
  * 5. An unknown creator or a language without creators returns null without asking YouTube.
@@ -113,12 +113,12 @@ describe("video creators — findVideos", () => {
     expect(search).toHaveBeenCalledWith("hokej", "cs");
   });
 
-  it("keeps only 5 minute – 2 hour videos, once each, capped", async () => {
+  it("keeps only 5 minute – 6 hour videos, once each, capped", async () => {
     const many = Array.from({ length: MAX_FOUND_VIDEOS + 3 }, (_, i) => video(`v${i}`));
-    const edges = [video("low", 300), video("high", 7200)];
+    const edges = [video("low", 300), video("high", 21_600)];
     const search = async () => [
       video("short", 299),
-      video("long", 7201),
+      video("long", 21_601),
       video("unknown", null),
       ...edges,
       edges[0]!,

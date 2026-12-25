@@ -7,6 +7,8 @@ export interface ChannelRecommendation {
   name: string;
   /** Whether it passed the check. A refused one is kept so that nobody pays for checking it again. */
   fit: boolean;
+  /** Which version of the check answered (`CHANNEL_CHECK_VERSION`). */
+  checkVersion: number;
 }
 
 /** `targetId` is YouTube's own id of a video or a channel; the two never look alike. */
@@ -19,6 +21,7 @@ export interface VideoFeedbackRepository {
   /** Those that passed the check, newest first. */
   findRecommendedChannels(languages: string[]): Promise<ChannelRecommendation[]>;
   findRecommendation(language: string, channelId: string): Promise<ChannelRecommendation | null>;
+  /** A channel refused before is overwritten by its new check; one on offer stays as it is. */
   saveRecommendation(userId: number, recommendation: ChannelRecommendation): Promise<void>;
   countRecommendationsSince(userId: number, since: Date): Promise<number>;
 }

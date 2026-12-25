@@ -1198,7 +1198,7 @@
   "web.learn.videos.recommend.added": "¡Gracias! Ahora «{name}» lo ven todos los que aprenden este idioma.",
   "web.learn.videos.recommend.known": "«{name}» ya está en la lista. He anotado que te gusta.",
   "web.learn.videos.recommend.invalid": "No encontré ese canal. Pega un enlace al canal o a cualquiera de sus vídeos.",
-  "web.learn.videos.recommend.notFit": "Este canal no sirve. Hacen falta vídeos en el idioma que aprendes, de al menos 5 minutos, sin política, religión ni apuestas.",
+  "web.learn.videos.recommend.notFit": "Este canal no sirve. Hacen falta vídeos en el idioma que aprendes, de al menos 5 minutos, sin contenido para mayores de 18, incitación al odio ni apuestas.",
   "web.learn.videos.recommend.limit": "Por hoy es suficiente: puedes recomendar 5 canales al día.",
   "web.learn.videos.recommend.failed": "No se pudo revisar el canal. Inténtalo en un momento.",
   "web.learn.videos.title.translate": "Traducir el título",
