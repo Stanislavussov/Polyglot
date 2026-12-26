@@ -915,7 +915,7 @@
   "web.review.good": "Bien",
   "web.review.easy": "Fácil",
   "web.review.empty": "Aquí repasarás las palabras que guardes. Traduce tu primera palabra para empezar.",
-  "web.review.learnEmpty": "Ya ha recordado todas las palabras guardadas. Guarde otras y aparecerán aquí.",
+  "web.review.learnEmpty": "Ya has recordado todas las palabras guardadas. Guarda otras y aparecerán aquí.",
   "web.review.picked": "Palabra elegida de tu diccionario",
   "web.review.ahead": "Repaso por adelantado: esta palabra todavía no toca",
   "web.review.stageUp": "«{word}» sube de nivel: {stage}",

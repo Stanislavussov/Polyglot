@@ -1938,7 +1938,7 @@
   "web.path.today": "Бүгінгі жоспар",
   "web.path.task.review": "Сөздерді қайталау: {count} / {target}",
   "web.path.task.words": "Жаңа сөздер сақтау: {count} / {target}",
-  "web.path.task.learn": "Жаңа сөздерді жаттау: {target} ішінен {count}",
+  "web.path.task.learn": "Жаңа сөздерді жаттау: {count} / {target}",
   "web.path.task.practice": "Көріністі ойнау",
   "web.path.start": "Бастау",
   "web.path.todayDone": "Бүгінге осымен бітті. Ертең кездескенше!",
