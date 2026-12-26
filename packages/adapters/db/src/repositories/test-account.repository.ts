@@ -1,8 +1,8 @@
-import type { TestAccount, TestAccountLink, TestAccountRepository, User } from "@polyglot/core";
+import type { TestAccount, TestAccountLink, TestAccountRepository, TestAccountStart, User } from "@polyglot/core";
 import { and, desc, eq, gt, inArray, isNotNull, lt, ne, notExists, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getDb } from "../connection.js";
-import { payments, testAccounts, users } from "../schema.js";
+import { payments, subscriptions, testAccounts, users } from "../schema.js";
 
 /** So that the admin panel's user list tells them from people. */
 const TEST_USERNAME = "test_account";
@@ -17,10 +17,14 @@ const unpaid = () =>
   );
 
 export const testAccountRepository: TestAccountRepository = {
-  async create(ownerId: number): Promise<User> {
+  async create(ownerId: number, start?: TestAccountStart): Promise<User> {
     return getDb().transaction(async (tx) => {
-      const [user] = await tx.insert(users).values({ username: TEST_USERNAME }).returning();
+      const [user] = await tx
+        .insert(users)
+        .values({ username: TEST_USERNAME, subscriptionPlan: start?.plan })
+        .returning();
       await tx.insert(testAccounts).values({ userId: user!.id, ownerId });
+      if (start) await tx.insert(subscriptions).values({ ...start.period, userId: user!.id });
       return user!;
     });
   },

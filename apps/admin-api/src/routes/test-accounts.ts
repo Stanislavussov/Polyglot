@@ -1,11 +1,16 @@
-import { testAccountRepository } from "@polyglot/adapter-db";
-import { type BotSignalPort, logEvent, makeTestAccountLink, testAccountUrl } from "@polyglot/core";
+import { rateLimitPlanRepository, testAccountRepository } from "@polyglot/adapter-db";
+import { subscriptionPlanSchema } from "@polyglot/admin-contracts";
+import { type BotSignalPort, logEvent, makeTestAccountLink, startOnPlan, testAccountUrl } from "@polyglot/core";
 import { createBotSignals } from "@polyglot/infra";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { requireRole } from "../plugins/auth.js";
 
-const createSchema = z.object({ ownerId: z.number().int().positive() });
+const createSchema = z.object({
+  ownerId: z.number().int().positive(),
+  /** Left out: a newcomer, with the trial week that onboarding gives. */
+  plan: subscriptionPlanSchema.optional(),
+});
 const paramsSchema = z.object({ id: z.coerce.number().int().positive() });
 
 const webOrigin = () => process.env.WEB_APP_ORIGIN?.trim().replace(/\/+$/, "");
@@ -18,12 +23,14 @@ export async function testAccountRoutes(app: FastifyInstance, options: { signals
 
   async function overview() {
     const origin = webOrigin();
-    const [accounts, owners] = await Promise.all([
+    const [accounts, owners, plans] = await Promise.all([
       testAccountRepository.listAll(new Date()),
       testAccountRepository.listOwners(),
+      rateLimitPlanRepository.findAll(),
     ]);
     return {
       owners,
+      plans: plans.filter((plan) => plan.isActive).map(({ name, label }) => ({ name, label })),
       items: accounts.map(({ link, ...account }) => ({
         ...account,
         link: link && origin ? { url: testAccountUrl(origin, link.token), expiresAt: link.expiresAt } : null,
@@ -40,15 +47,18 @@ export async function testAccountRoutes(app: FastifyInstance, options: { signals
   app.get("/test-accounts", overview);
 
   app.post("/test-accounts", async (request, reply) => {
-    const { ownerId } = createSchema.parse(request.body);
+    const { ownerId, plan } = createSchema.parse(request.body);
     if (!webOrigin()) return reply.status(400).send(NO_ORIGIN);
     const owners = await testAccountRepository.listOwners();
     if (!owners.some((owner) => owner.id === ownerId)) {
       return reply.status(400).send({ error: "This user no longer has the Admin role" });
     }
-    const { id } = await testAccountRepository.create(ownerId);
+    if (plan && !(await rateLimitPlanRepository.findByName(plan))?.isActive) {
+      return reply.status(400).send({ error: "Plan is not available" });
+    }
+    const { id } = await testAccountRepository.create(ownerId, plan ? startOnPlan(plan, new Date()) : undefined);
     await giveLink(id);
-    logEvent("admin.test_account_created", { userId: ownerId, testUserId: id });
+    logEvent("admin.test_account_created", { userId: ownerId, testUserId: id, plan: plan ?? "newcomer" });
     return reply.status(201).send(await overview());
   });
 

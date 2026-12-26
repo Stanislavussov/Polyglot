@@ -4,7 +4,7 @@
       <div class="max-w-2xl">
         <h2 id="test-accounts-title" class="text-lg font-semibold text-gray-900">Test users</h2>
         <p class="mt-1 text-sm text-gray-500">
-          An empty account to walk the site as a newcomer. Its link comes in Telegram and stands here; it works once, for an hour, on any device. Test users are deleted within two days.
+          An empty account to walk the site as a newcomer. Its link comes in Telegram and stands here; it works once, for an hour, on any device. A chosen plan is there from the first page and stays, without the trial week. Test users are deleted within two days.
         </p>
       </div>
       <div class="flex flex-wrap items-end gap-3">
@@ -15,7 +15,8 @@
           label="Send the link to"
           :options="ownerOptions"
         />
-        <AppButton :disabled="busy || !ownerId" @click="run(() => testAccounts.create(Number(ownerId)))">Create test user</AppButton>
+        <SelectField id="test-account-plan" v-model="plan" label="Plan" :options="planOptions" />
+        <AppButton :disabled="busy || !ownerId" @click="run(() => testAccounts.create(Number(ownerId), plan || undefined))">Create test user</AppButton>
       </div>
     </div>
 
@@ -78,6 +79,8 @@ import SelectField from "./ui/SelectField.vue";
 const items = ref<TestAccount[]>([]);
 const owners = ref<TestAccountOwner[]>([]);
 const ownerId = ref("");
+const plans = ref<TestAccountsOverview["plans"]>([]);
+const plan = ref("");
 const loaded = ref(false);
 const busy = ref(false);
 const error = ref("");
@@ -90,6 +93,11 @@ const ownerOptions = computed(() => [
   ...owners.value.map((admin) => ({ value: String(admin.id), label: nameOf(admin) })),
 ]);
 
+const planOptions = computed(() => [
+  { value: "", label: "Newcomer: trial week, then Free" },
+  ...plans.value.map(({ name, label }) => ({ value: name, label })),
+]);
+
 const nameOf = (admin: TestAccountOwner) => admin.username || `User #${admin.id}`;
 const timeOf = (date: string) => new Date(date).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
@@ -100,6 +108,7 @@ async function run(action: () => Promise<TestAccountsOverview>): Promise<void> {
     const overview = await action();
     items.value = overview.items;
     owners.value = overview.owners;
+    plans.value = overview.plans;
     // With several admins the choice is made knowingly: the link would go to the wrong person's chat.
     if (overview.owners.length === 1) ownerId.value = String(overview.owners[0]!.id);
     loaded.value = true;

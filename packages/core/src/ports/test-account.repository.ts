@@ -1,4 +1,5 @@
-import type { User } from "./user.repository.js";
+import type { CreateSubscriptionInput, SubscriptionStatus } from "./subscription.repository.js";
+import type { SubscriptionPlan, User } from "./user.repository.js";
 
 /** A throwaway learner an admin made to see the product as a newcomer does. */
 export interface TestAccount {
@@ -26,9 +27,15 @@ export interface OwnedTestAccount extends TestAccount {
   link: TestAccountLink | null;
 }
 
+/** The plan a test account is on from the start, and the period behind it. */
+export interface TestAccountStart {
+  plan: SubscriptionPlan;
+  period: Omit<CreateSubscriptionInput, "userId"> & { status: SubscriptionStatus };
+}
+
 export interface TestAccountRepository {
-  /** A new, empty account that belongs to `ownerId`. */
-  create(ownerId: number): Promise<User>;
+  /** A new, empty account that belongs to `ownerId`; without `start` it is any newcomer's. */
+  create(ownerId: number, start?: TestAccountStart): Promise<User>;
   isTestAccount(userId: number): Promise<boolean>;
   listForOwner(ownerId: number): Promise<TestAccount[]>;
   /** Every owner's, newest first. */
