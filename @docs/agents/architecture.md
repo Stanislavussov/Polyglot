@@ -252,10 +252,11 @@ Behavioral invariants, not API surface — read source for signatures.
   streak, so whoever knows least meets all twelve phrases too. Three lives are a switch, off by default; without it nothing about lives is shown or sold, and
   spare lives stay in the bag. A phrase missed is asked again in the next runs, up to half of each stretch, until it is right the first time in a run (`missed` in `store.ts`).
 - "Word slope" needs the server only for that too: a skier trains English phrasal verbs or collocations. The 126 pairs come in families that
-  share a word: give, wake, grow with "up" (`slope-pairs.json`, prepared by a model, with their meaning in every site language) with a recorded example (`public/slope/audio`,
+  share a word: give, wake, grow with "up", and some words have one partner. Every such word needs three pairs of its level and kind that list it as wrong,
+  or it cannot be held (`slope-pairs.json`, prepared by a model, with their meaning in every site language) with a recorded example (`public/slope/audio`,
   `pnpm --filter @polyglot/web slope:audio`). All but the pairs is in `apps/web/src/lib/slope`: `ride.ts` holds the rules and is tested by
   riding whole slopes, `painter.ts` draws them in a plain 2D canvas, `game.ts` joins the two. When a pair comes back is kept on
-  the device, on the schedule of kids mode (`lib/kids-memory.ts`). It reports only `started`, `finished` and `saved`.
+  the device, on the schedule of kids mode (`lib/kids-memory.ts`), in the order the pairs were last met (`rememberRide`). It reports only `started`, `finished` and `saved`.
 - `packages/core/src/modules/meme-talk` ("English in memes", an activity, for testers until it is opened in the admin panel): the learner
   looks at a real meme and describes it in English; `describeMeme` answers with a comment, fixes, a native speaker's version and words to
   save, never a mark (owner, 2026-12-26). `memes.ts` says in our own words what each picture shows and why it is funny, and the judge compares

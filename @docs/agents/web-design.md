@@ -507,7 +507,7 @@ movement while time waits. The time to choose a word is the same however fast th
 2026-12-24). There is one hero, the skier (owner, 2026-12-24). They hold one word and slide on by themselves; the only move is a
 jump, which catches the word that comes, and letting it go by is the other answer. Caught words trail behind as lanterns; a wrong
 one breaks the tail. It trains only words that stick together, phrasal verbs or collocations. A new pair is first shown and asked
-for later in the same ride. Everything is written, so it plays in full without sound (owner, 2026-12-24). The time to decide never
+for later in the same ride. Words with a single partner (draw a conclusion) are held too, at most two in a ride. Everything is written, so it plays in full without sound (owner, 2026-12-24). The time to decide never
 shrinks, and a jump pressed at any moment of it reaches the word. In `slope-pairs.json` the wrong words must not fit the meaning at all,
 not merely sound worse: a family's strangers are taken only from them.
 A game drawn in a stage takes its frame from `.game-stage`, `.game-plate`, `GameStatus`, `GamePaused` and `useGamePause`.

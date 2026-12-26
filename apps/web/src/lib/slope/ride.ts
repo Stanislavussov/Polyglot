@@ -22,9 +22,12 @@ const CATCH = 1.1;
 /** Decided at the last instant, it is grabbed from below: a higher jump would leave the screen. */
 const STRONGEST = 6;
 
-const FAMILIES_PER_RIDE = 3;
 const PARTNERS_PER_FAMILY = 3;
 const STRANGERS_PER_FAMILY = 2;
+/** A family of one asks for three words, a full one for five: two of each, or three full ones, make about the same ride. */
+const ASKED_PER_RIDE = 16;
+/** Words with a partner or two in the ride. More of them, and the skier would change the word all the time and catch little. */
+const SMALL_FAMILIES_PER_RIDE = 2;
 /** Other words before a mistaken one comes back; it does so once. */
 const COMES_BACK_AFTER = 2;
 
@@ -94,10 +97,10 @@ export function familiesOf(all: readonly WordPair[]): Family[] {
       // Only words marked as not going with it: "turn up" and "look up" exist too, a guess would teach nonsense.
       strangers: all.filter(({ words }) => words.slice(1).includes(head)),
     }))
-    .filter(({ partners, strangers }) => partners.length >= PARTNERS_PER_FAMILY && strangers.length > 0);
+    .filter(({ strangers }) => strangers.length > 0);
 }
 
-/** What waits to be repeated first, then new pairs, then what was met but is not due yet. */
+/** What waits to be repeated first, then new pairs, then what was met longest ago: `knowledge` is in that order. */
 export function chooseFamilies(
   all: readonly WordPair[],
   knowledge: Knowledge,
@@ -105,20 +108,32 @@ export function chooseFamilies(
   random: Random,
 ): readonly Family[] {
   const due = toRepeat(knowledge, day);
+  const met = Object.keys(knowledge);
   const rank = ({ id }: WordPair): number => {
     const place = due.indexOf(id);
-    if (place >= 0) return place - due.length;
-    return knowledge[id]?.due ?? 0;
+    return place >= 0 ? place - due.length : met.indexOf(id) + 1;
   };
   const best = (pairs: readonly WordPair[]) => shuffled(pairs, random).sort((a, b) => rank(a) - rank(b));
-  return shuffled(familiesOf(all), random)
-    .map((family) => ({
-      head: family.head,
-      partners: best(family.partners).slice(0, PARTNERS_PER_FAMILY),
-      strangers: shuffled(family.strangers, random).slice(0, STRANGERS_PER_FAMILY),
+  const ranked = shuffled(familiesOf(all), random)
+    .map(({ head, partners, strangers }) => ({
+      head,
+      partners: best(partners).slice(0, PARTNERS_PER_FAMILY),
+      strangers: shuffled(strangers, random).slice(0, STRANGERS_PER_FAMILY),
     }))
-    .sort((a, b) => Math.min(...a.partners.map(rank)) - Math.min(...b.partners.map(rank)))
-    .slice(0, FAMILIES_PER_RIDE);
+    // Among equally new ones the small go first, or full families would leave them no room until everything else is met.
+    .sort((a, b) => rank(a.partners[0]) - rank(b.partners[0]) || a.partners.length - b.partners.length);
+  const chosen: Family[] = [];
+  let room = ASKED_PER_RIDE;
+  let small = SMALL_FAMILIES_PER_RIDE;
+  for (const family of ranked) {
+    const size = family.partners.length + family.strangers.length;
+    const isSmall = family.partners.length < PARTNERS_PER_FAMILY;
+    if (size > room || (isSmall && small === 0)) continue;
+    chosen.push(family);
+    room -= size;
+    if (isSmall) small -= 1;
+  }
+  return shuffled(chosen, random);
 }
 
 export class Ride {

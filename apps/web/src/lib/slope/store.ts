@@ -1,5 +1,5 @@
 import { PAIR_LEVELS, type PairKind, type PairLevel } from "@polyglot/core/slope-pairs";
-import type { KidsKnowledge as Knowledge } from "../kids-memory";
+import { type KidsKnowledge as Knowledge, remember } from "../kids-memory";
 
 /** How this learner rides. Kept on this device only. */
 export interface SlopeSettings {
@@ -9,7 +9,7 @@ export interface SlopeSettings {
   /** Null until chosen: then the system's wish for less motion decides. */
   calm: boolean | null;
   sound: boolean;
-  /** When each pair comes back, by its id. */
+  /** When each pair comes back, by its id. The one met longest ago stands first: see `rememberRide`. */
   known: Knowledge;
 }
 
@@ -35,4 +35,10 @@ export function saveSlope(settings: SlopeSettings): void {
   } catch {
     // A full or blocked storage only means the next visit starts afresh.
   }
+}
+
+/** Moves what was just ridden with to the end: `due` alone counts in days and cannot tell this ride from the one before it. */
+export function rememberRide(known: Knowledge, played: ReadonlyMap<string, boolean>, day: number): Knowledge {
+  const after = Object.entries(remember(known, played, day));
+  return Object.fromEntries([...after.filter(([id]) => !played.has(id)), ...after.filter(([id]) => played.has(id))]);
 }

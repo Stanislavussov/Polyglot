@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { loadSlope, saveSlope } from "./store";
+import { loadSlope, rememberRide, saveSlope } from "./store";
 
 function storage(value: string | null) {
   const kept = { value };
@@ -32,5 +32,22 @@ describe("what the slope remembers", () => {
     expect(loadSlope().level).toBeNull();
     storage('{"level":"Z9","kind":"sledge"}');
     expect(loadSlope()).toMatchObject({ kind: "phrasal", level: null });
+  });
+  it("keeps the pairs in the order they were last ridden with, through a save too", () => {
+    const old = { "c-tv": { good: 2, due: 90 }, "c-film": { good: 1, due: 104 }, "c-match": { good: 1, due: 104 } };
+    const known = rememberRide(
+      old,
+      new Map([
+        ["c-tv", true],
+        ["c-film", true],
+        ["c-chess", false],
+      ]),
+      100,
+    );
+    expect(Object.keys(known)).toEqual(["c-match", "c-tv", "c-film", "c-chess"]);
+    expect(known["c-film"]).toEqual(old["c-film"]);
+    storage(null);
+    saveSlope({ ...loadSlope(), known });
+    expect(Object.keys(loadSlope().known)).toEqual(Object.keys(known));
   });
 });

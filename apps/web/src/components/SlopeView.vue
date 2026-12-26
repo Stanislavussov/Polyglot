@@ -78,7 +78,7 @@
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef } from "vue";
 import { gameLevel } from "../lib/game-level";
 import { lang, t } from "../lib/i18n";
-import { dayOf, remember } from "../lib/kids-memory";
+import { dayOf } from "../lib/kids-memory";
 import { loadPart } from "../lib/load-part";
 import { ownMonster } from "../lib/own-monster";
 import { RunSound } from "../lib/phrase-run/sound";
@@ -87,7 +87,7 @@ import { settings } from "../lib/settings-store";
 import type { SlopeResult } from "../lib/slope/game";
 import { fullPair, meaningOf, PAIR_LEVELS, type PairKind, type WordPair } from "@polyglot/core/slope-pairs";
 import { chooseFamilies, type Family } from "../lib/slope/ride";
-import { loadSlope, type SlopeSettings, saveSlope } from "../lib/slope/store";
+import { loadSlope, rememberRide, type SlopeSettings, saveSlope } from "../lib/slope/store";
 import type { PlayedPhrase } from "../lib/use-game-phrases";
 import BackLink from "./BackLink.vue";
 import GameLevel from "./GameLevel.vue";
@@ -160,7 +160,7 @@ function turnSound(on: boolean): void {
 }
 
 async function end(outcome: SlopeResult): Promise<void> {
-  change({ known: remember(saved.value.known, outcome.played, dayOf(new Date())) });
+  change({ known: rememberRide(saved.value.known, outcome.played, dayOf(new Date())) });
   result.value = outcome;
   phase.value = "done";
   practiceStep("slope", "finished");
