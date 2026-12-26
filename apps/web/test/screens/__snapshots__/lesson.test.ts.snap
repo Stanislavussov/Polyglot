@@ -1,0 +1,1166 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`goes on without a phrase that was lost, and asks for the review again 1`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.lesson.start
+> asks for the share
+> asks for the microphone
+> POST /lessons {"source":"tab","lang":"de"}
+> POST /practice/steps {"mode":"lesson","step":"started","at":"2026-12-05T10:00:00.100Z"}
+- web.lesson.intro
+- web.lesson.language
+- combobox "Deutsch" [expanded=false]
+- web.lesson.sourceLegend
+- radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+- web.lesson.source.tabweb.lesson.source.tabDesc
+- radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+- web.lesson.source.screenweb.lesson.source.screenDesc
+- radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+- web.lesson.source.micweb.lesson.source.micDesc
+- web.lesson.hint.tab
+- web.lesson.headphones
+- button "web.lesson.start"
+- web.lesson.left(left=5, limit=8, minutes=60)
+- ## web.lesson.history
+- button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+- button "Dec 18, 2026, 9:00 AM"
++ ## web.lesson.recording
++ web.lesson.track.teacher
++ web.lesson.track.me
++ button "web.lesson.end"
++ ## web.lesson.transcriptLive
++ web.lesson.transcriptEmpty
+focus web.lesson.recording
+
+== the microphone is heard
+> GET /path
+> POST /lessons/l9/chunk?channel=me&offsetMs=0 <audio/wav>
++ web.lesson.lost
+
+== press web.lesson.end
+> share off
+> microphone off
+> POST /lessons/l9/end {}
+- button "web.lesson.end"
++ alert ""
++ web.lesson.reviewFailed
++ button "web.talk.retry"
++ button "web.lesson.history"
+focus lost
+
+== press web.talk.retry
+> POST /lessons/l9/end {}
+focus lost
+
+== press web.talk.retry
+> POST /lessons/l9/end {}
+> POST /practice/steps {"mode":"lesson","step":"finished","at":"2026-12-05T10:00:03.100Z"}
+- ## web.lesson.recording
+- web.lesson.track.teacher
+- web.lesson.track.me
+- web.lesson.lost
+- alert ""
+- web.lesson.reviewFailed
+- button "web.talk.retry"
+- button "web.lesson.history"
+- ## web.lesson.transcriptLive
+- web.lesson.transcriptEmpty
++ ## web.talk.review.title
++ Der Hund schläft.
++ ### web.talk.review.mistakes
++ habe
++ → bin
++ Der Hund schläft.
++ web.learn.grammar.example Ich bin gegangen.
++ ### web.talk.review.phrases
++ Der Hund schläft.
++ собака
++ ### web.talk.review.words
++ Hundсобака
++ link "web.talk.review.save" [/translate/?q=Hund]
++ button "web.talk.review.transcript"
++ web.lesson.track.teacher: Was hast du gestern gemacht?
++ web.talk.you: Ich
++ button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
++ gestern in Park gegangen.
++ button "web.lesson.review.again"
++ link "web.talk.review.practice" [/learn/mistakes/]
+focus web.talk.review.title
+"
+`;
+
+exports[`goes on without a phrase that was lost, and asks for the review again 2`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.lesson.start
+> asks for the share
+> asks for the microphone
+> POST /lessons {"source":"tab","lang":"de"}
+> POST /practice/steps {"mode":"lesson","step":"started","at":"2026-12-05T10:00:00.100Z"}
+- web.lesson.intro
+- web.lesson.language
+- combobox "Deutsch" [expanded=false]
+- web.lesson.sourceLegend
+- radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+- web.lesson.source.tabweb.lesson.source.tabDesc
+- radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+- web.lesson.source.screenweb.lesson.source.screenDesc
+- radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+- web.lesson.source.micweb.lesson.source.micDesc
+- web.lesson.hint.tab
+- web.lesson.headphones
+- button "web.lesson.start"
+- web.lesson.left(left=5, limit=8, minutes=60)
+- ## web.lesson.history
+- button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+- button "Dec 18, 2026, 9:00 AM"
++ ## web.lesson.recording
++ web.lesson.track.teacher
++ web.lesson.track.me
++ button "web.lesson.end"
++ ## web.lesson.transcriptLive
++ web.lesson.transcriptEmpty
+focus web.lesson.recording
+
+== the microphone is heard
+> GET /path
+> POST /lessons/l9/chunk?channel=me&offsetMs=0 <audio/wav>
+
+== press web.lesson.end
+> share off
+> microphone off
+- button "web.lesson.end"
++ web.lesson.finishing
+focus lost
+
+== wait 45000 ms
+> POST /lessons/l9/end {}
+- web.lesson.finishing
++ alert ""
++ web.lesson.reviewFailed
++ button "web.talk.retry"
++ button "web.lesson.history"
+
+== press web.lesson.history
+> GET /lessons
+- ## web.lesson.recording
+- web.lesson.track.teacher
+- web.lesson.track.me
+- alert ""
+- web.lesson.reviewFailed
+- button "web.talk.retry"
+- button "web.lesson.history"
+- ## web.lesson.transcriptLive
+- web.lesson.transcriptEmpty
++ web.lesson.intro
++ web.lesson.language
++ combobox "Deutsch" [expanded=false]
++ web.lesson.sourceLegend
++ radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
++ web.lesson.source.tabweb.lesson.source.tabDesc
++ radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
++ web.lesson.source.screenweb.lesson.source.screenDesc
++ radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
++ web.lesson.source.micweb.lesson.source.micDesc
++ web.lesson.hint.tab
++ web.lesson.headphones
++ button "web.lesson.start"
++ web.lesson.left(left=5, limit=8, minutes=60)
++ ## web.lesson.history
++ button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
++ button "Dec 18, 2026, 9:00 AM"
+focus lost
+"
+`;
+
+exports[`opens the review of an earlier lesson, also by its link 1`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.talk.historyMistakes(count=6)
+> GET /lessons/l1
+- web.lesson.intro
+- web.lesson.language
+- combobox "Deutsch" [expanded=false]
+- web.lesson.sourceLegend
+- radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+- web.lesson.source.tabweb.lesson.source.tabDesc
+- radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+- web.lesson.source.screenweb.lesson.source.screenDesc
+- radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+- web.lesson.source.micweb.lesson.source.micDesc
+- web.lesson.hint.tab
+- web.lesson.headphones
+- button "web.lesson.start"
+- web.lesson.left(left=5, limit=8, minutes=60)
+- ## web.lesson.history
+- button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+- button "Dec 18, 2026, 9:00 AM"
++ ## web.talk.review.title
++ Der Hund schläft.
++ ### web.talk.review.mistakes
++ habe
++ → bin
++ Der Hund schläft.
++ web.learn.grammar.example Ich bin gegangen.
++ ### web.talk.review.phrases
++ Der Hund schläft.
++ собака
++ ### web.talk.review.words
++ Hundсобака
++ link "web.talk.review.save" [/translate/?q=Hund]
++ button "web.talk.review.transcript"
++ web.lesson.track.teacher: Was hast du gestern gemacht?
++ web.talk.you: Ich
++ button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
++ gestern in Park gegangen.
++ button "web.lesson.review.again"
++ link "web.talk.review.practice" [/learn/mistakes/]
+focus web.talk.review.title
+
+== press web.lesson.review.again
+> GET /lessons
+> GET /path
+- ## web.talk.review.title
+- Der Hund schläft.
+- ### web.talk.review.mistakes
+- habe
+- → bin
+- Der Hund schläft.
+- web.learn.grammar.example Ich bin gegangen.
+- ### web.talk.review.phrases
+- Der Hund schläft.
+- собака
+- ### web.talk.review.words
+- Hundсобака
+- link "web.talk.review.save" [/translate/?q=Hund]
+- button "web.talk.review.transcript"
+- web.lesson.track.teacher: Was hast du gestern gemacht?
+- web.talk.you: Ich
+- button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
+- gestern in Park gegangen.
+- button "web.lesson.review.again"
+- link "web.talk.review.practice" [/learn/mistakes/]
++ web.lesson.intro
++ web.lesson.language
++ combobox "Deutsch" [expanded=false]
++ web.lesson.sourceLegend
++ radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
++ web.lesson.source.tabweb.lesson.source.tabDesc
++ radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
++ web.lesson.source.screenweb.lesson.source.screenDesc
++ radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
++ web.lesson.source.micweb.lesson.source.micDesc
++ web.lesson.hint.tab
++ web.lesson.headphones
++ button "web.lesson.start"
++ web.lesson.left(left=5, limit=8, minutes=60)
++ ## web.lesson.history
++ button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
++ button "Dec 18, 2026, 9:00 AM"
+focus lost
+
+== press Dec 18
+> GET /lessons/l2
++ alert ""
++ web.common.error
+"
+`;
+
+exports[`opens the review of an earlier lesson, also by its link 2`] = `
+"
+== open /learn/lesson/?session=l1
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /lessons/l1
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+## web.talk.review.title
+Der Hund schläft.
+### web.talk.review.mistakes
+habe
+→ bin
+Der Hund schläft.
+web.learn.grammar.example Ich bin gegangen.
+### web.talk.review.phrases
+Der Hund schläft.
+собака
+### web.talk.review.words
+Hundсобака
+link "web.talk.review.save" [/translate/?q=Hund]
+button "web.talk.review.transcript"
+web.lesson.track.teacher: Was hast du gestern gemacht?
+web.talk.you: Ich
+button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
+gestern in Park gegangen.
+button "web.lesson.review.again"
+link "web.talk.review.practice" [/learn/mistakes/]
+focus web.talk.review.title
+"
+`;
+
+exports[`records both sides, places the lines where they were said, and shows the review 1`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.lesson.start
+> asks for the share
+> asks for the microphone
+> POST /lessons {"source":"tab","lang":"de"}
+> POST /practice/steps {"mode":"lesson","step":"started","at":"2026-12-05T10:00:00.100Z"}
+- web.lesson.intro
+- web.lesson.language
+- combobox "Deutsch" [expanded=false]
+- web.lesson.sourceLegend
+- radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+- web.lesson.source.tabweb.lesson.source.tabDesc
+- radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+- web.lesson.source.screenweb.lesson.source.screenDesc
+- radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+- web.lesson.source.micweb.lesson.source.micDesc
+- web.lesson.hint.tab
+- web.lesson.headphones
+- button "web.lesson.start"
+- web.lesson.left(left=5, limit=8, minutes=60)
+- ## web.lesson.history
+- button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+- button "Dec 18, 2026, 9:00 AM"
++ ## web.lesson.recording
++ web.lesson.track.teacher
++ web.lesson.track.me
++ button "web.lesson.end"
++ ## web.lesson.transcriptLive
++ web.lesson.transcriptEmpty
+focus web.lesson.recording
+
+== the share is heard
+> GET /path
+> POST /lessons/l9/chunk?channel=teacher&offsetMs=0 <audio/wav>
+
+== the microphone is heard
+> POST /lessons/l9/chunk?channel=me&offsetMs=2450 <audio/wav>
+- web.lesson.transcriptEmpty
++ web.talk.you: Ins Kino.
+
+== the first line comes
++ web.lesson.track.teacher: Wohin gehst du?
+
+== the microphone is heard
+> POST /lessons/l9/chunk?channel=me&offsetMs=5300 <audio/wav>
+
+== press web.lesson.end
+> share off
+> microphone off
+> POST /lessons/l9/end {}
+> POST /practice/steps {"mode":"lesson","step":"finished","at":"2026-12-05T10:00:08.400Z"}
+- ## web.lesson.recording
+- web.lesson.track.teacher
+- web.lesson.track.me
+- button "web.lesson.end"
+- ## web.lesson.transcriptLive
+- web.lesson.track.teacher: Wohin gehst du?
+- web.talk.you: Ins Kino.
++ ## web.talk.review.title
++ Der Hund schläft.
++ ### web.talk.review.mistakes
++ habe
++ → bin
++ Der Hund schläft.
++ web.learn.grammar.example Ich bin gegangen.
++ ### web.talk.review.phrases
++ Der Hund schläft.
++ собака
++ ### web.talk.review.words
++ Hundсобака
++ link "web.talk.review.save" [/translate/?q=Hund]
++ button "web.talk.review.transcript"
++ web.lesson.track.teacher: Was hast du gestern gemacht?
++ web.talk.you: Ich
++ button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
++ gestern in Park gegangen.
++ button "web.lesson.review.again"
++ link "web.talk.review.practice" [/learn/mistakes/]
+focus web.talk.review.title
+
+== press web.lesson.review.again
+> GET /lessons
+- ## web.talk.review.title
+- Der Hund schläft.
+- ### web.talk.review.mistakes
+- habe
+- → bin
+- Der Hund schläft.
+- web.learn.grammar.example Ich bin gegangen.
+- ### web.talk.review.phrases
+- Der Hund schläft.
+- собака
+- ### web.talk.review.words
+- Hundсобака
+- link "web.talk.review.save" [/translate/?q=Hund]
+- button "web.talk.review.transcript"
+- web.lesson.track.teacher: Was hast du gestern gemacht?
+- web.talk.you: Ich
+- button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
+- gestern in Park gegangen.
+- button "web.lesson.review.again"
+- link "web.talk.review.practice" [/learn/mistakes/]
++ web.lesson.intro
++ web.lesson.language
++ combobox "Deutsch" [expanded=false]
++ web.lesson.sourceLegend
++ radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
++ web.lesson.source.tabweb.lesson.source.tabDesc
++ radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
++ web.lesson.source.screenweb.lesson.source.screenDesc
++ radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
++ web.lesson.source.micweb.lesson.source.micDesc
++ web.lesson.hint.tab
++ web.lesson.headphones
++ button "web.lesson.start"
++ web.lesson.left(left=5, limit=8, minutes=60)
++ ## web.lesson.history
++ button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
++ button "Dec 18, 2026, 9:00 AM"
+focus lost
+"
+`;
+
+exports[`remembers where the lesson sounds, and offers only what the browser can give 1`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== chooses the room
+- radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
++ radio "web.lesson.source.tabweb.lesson.source.tabDesc" [unchecked]
+- radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
++ radio "web.lesson.source.micweb.lesson.source.micDesc" [checked]
+- web.lesson.hint.tab
+- web.lesson.headphones
++ web.lesson.hint.mic
+"
+`;
+
+exports[`remembers where the lesson sounds, and offers only what the browser can give 2`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [unchecked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [checked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.mic
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+"
+`;
+
+exports[`remembers where the lesson sounds, and offers only what the browser can give 3`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [disabled unchecked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [disabled unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [checked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.shareUnavailable
+web.lesson.hint.mic
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+"
+`;
+
+exports[`says why it cannot listen 1`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.lesson.start
+> asks for the share
++ alert ""
++ web.lesson.error.share_cancelled
+"
+`;
+
+exports[`says why it cannot listen 2`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.lesson.start
+> asks for the share
++ alert ""
++ web.lesson.error.unsupported
+"
+`;
+
+exports[`says why it cannot listen 3`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.lesson.start
+> asks for the share
++ alert ""
++ web.lesson.error.no_share_audio
+"
+`;
+
+exports[`says why it cannot listen 4`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.lesson.start
+> asks for the share
+> asks for the microphone
+> share off
++ alert ""
++ web.lesson.error.mic_denied
+"
+`;
+
+exports[`says why it cannot listen 5`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.lesson.start
+> asks for the share
+> asks for the microphone
+> POST /lessons {"source":"tab","lang":"de"}
+> share off
+> microphone off
++ alert ""
++ web.common.error
+
+== press web.lesson.start
+> asks for the share
+> asks for the microphone
+> POST /lessons {"source":"tab","lang":"de"}
+> share off
+> microphone off
+> GET /lessons
+> GET /path
+- alert ""
+- web.common.error
++ web.lesson.limitReached
+- button "web.lesson.start"
+- web.lesson.left(left=5, limit=8, minutes=60)
++ button "web.lesson.start" [disabled]
+"
+`;
+
+exports[`stops at the end of its hour, and when the server takes no more 1`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=1)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.lesson.start
+> asks for the share
+> asks for the microphone
+> POST /lessons {"source":"tab","lang":"de"}
+> POST /practice/steps {"mode":"lesson","step":"started","at":"2026-12-05T10:00:00.100Z"}
+- web.lesson.intro
+- web.lesson.language
+- combobox "Deutsch" [expanded=false]
+- web.lesson.sourceLegend
+- radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+- web.lesson.source.tabweb.lesson.source.tabDesc
+- radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+- web.lesson.source.screenweb.lesson.source.screenDesc
+- radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+- web.lesson.source.micweb.lesson.source.micDesc
+- web.lesson.hint.tab
+- web.lesson.headphones
+- button "web.lesson.start"
+- web.lesson.left(left=5, limit=8, minutes=1)
+- ## web.lesson.history
+- button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+- button "Dec 18, 2026, 9:00 AM"
++ ## web.lesson.recording
++ web.lesson.track.teacher
++ web.lesson.track.me
++ button "web.lesson.end"
++ ## web.lesson.transcriptLive
++ web.lesson.transcriptEmpty
+focus web.lesson.recording
+
+== the microphone is heard
+> GET /path
+> POST /lessons/l9/chunk?channel=me&offsetMs=0 <audio/wav>
+- web.lesson.transcriptEmpty
++ web.lesson.track.teacher: Was hast du gestern gemacht?
+
+== wait 60000 ms
+> share off
+> microphone off
++ alert ""
++ web.lesson.tooLong
+
+== press web.lesson.end
+> POST /lessons/l9/end {}
+> POST /practice/steps {"mode":"lesson","step":"finished","at":"2026-12-05T10:01:03.000Z"}
+- ## web.lesson.recording
+- web.lesson.track.teacher
+- web.lesson.track.me
+- alert ""
+- web.lesson.tooLong
+- button "web.lesson.end"
+- ## web.lesson.transcriptLive
++ ## web.talk.review.title
++ Der Hund schläft.
++ ### web.talk.review.mistakes
++ habe
++ → bin
++ Der Hund schläft.
++ web.learn.grammar.example Ich bin gegangen.
++ ### web.talk.review.phrases
++ Der Hund schläft.
++ собака
++ ### web.talk.review.words
++ Hundсобака
++ link "web.talk.review.save" [/translate/?q=Hund]
++ button "web.talk.review.transcript"
++ web.talk.you: Ich
++ button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
++ gestern in Park gegangen.
++ button "web.lesson.review.again"
++ link "web.talk.review.practice" [/learn/mistakes/]
+focus web.talk.review.title
+"
+`;
+
+exports[`stops at the end of its hour, and when the server takes no more 2`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.lesson.start
+> asks for the share
+> asks for the microphone
+> POST /lessons {"source":"tab","lang":"de"}
+> POST /practice/steps {"mode":"lesson","step":"started","at":"2026-12-05T10:00:00.100Z"}
+- web.lesson.intro
+- web.lesson.language
+- combobox "Deutsch" [expanded=false]
+- web.lesson.sourceLegend
+- radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+- web.lesson.source.tabweb.lesson.source.tabDesc
+- radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+- web.lesson.source.screenweb.lesson.source.screenDesc
+- radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+- web.lesson.source.micweb.lesson.source.micDesc
+- web.lesson.hint.tab
+- web.lesson.headphones
+- button "web.lesson.start"
+- web.lesson.left(left=5, limit=8, minutes=60)
+- ## web.lesson.history
+- button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+- button "Dec 18, 2026, 9:00 AM"
++ ## web.lesson.recording
++ web.lesson.track.teacher
++ web.lesson.track.me
++ button "web.lesson.end"
++ ## web.lesson.transcriptLive
++ web.lesson.transcriptEmpty
+focus web.lesson.recording
+
+== the microphone is heard
+> GET /path
+> POST /lessons/l9/chunk?channel=me&offsetMs=0 <audio/wav>
+> share off
+> microphone off
++ alert ""
++ web.lesson.stopped
+"
+`;
+
+exports[`tells who has no lessons, or cannot read the list 1`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.locked
+"
+`;
+
+exports[`tells who has no lessons, or cannot read the list 2`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+alert ""
+web.common.error
+"
+`;
+
+exports[`tells who has no lessons, or cannot read the list 3`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.planOnly
+link "web.limit.seePlans" [/plan/]
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start" [disabled]
+## web.lesson.history
+web.lesson.historyEmpty
+"
+`;
+
+exports[`warns when a side is not heard, also from another tab, and shares again 1`] = `
+"
+== open /learn/lesson/
+> GET /settings
+> GET /me
+> GET /lessons
+> POST /practice/steps {"mode":"lesson","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.lesson.title
+web.lesson.intro
+web.lesson.language
+combobox "Deutsch" [expanded=false]
+web.lesson.sourceLegend
+radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+web.lesson.source.tabweb.lesson.source.tabDesc
+radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+web.lesson.source.screenweb.lesson.source.screenDesc
+radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+web.lesson.source.micweb.lesson.source.micDesc
+web.lesson.hint.tab
+web.lesson.headphones
+button "web.lesson.start"
+web.lesson.left(left=5, limit=8, minutes=60)
+## web.lesson.history
+button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+button "Dec 18, 2026, 9:00 AM"
+
+== press web.lesson.start
+> asks for the share
+> asks for the microphone
+> POST /lessons {"source":"tab","lang":"de"}
+> POST /practice/steps {"mode":"lesson","step":"started","at":"2026-12-05T10:00:00.100Z"}
+- web.lesson.intro
+- web.lesson.language
+- combobox "Deutsch" [expanded=false]
+- web.lesson.sourceLegend
+- radio "web.lesson.source.tabweb.lesson.source.tabDesc" [checked]
+- web.lesson.source.tabweb.lesson.source.tabDesc
+- radio "web.lesson.source.screenweb.lesson.source.screenDesc" [unchecked]
+- web.lesson.source.screenweb.lesson.source.screenDesc
+- radio "web.lesson.source.micweb.lesson.source.micDesc" [unchecked]
+- web.lesson.source.micweb.lesson.source.micDesc
+- web.lesson.hint.tab
+- web.lesson.headphones
+- button "web.lesson.start"
+- web.lesson.left(left=5, limit=8, minutes=60)
+- ## web.lesson.history
+- button "Dec 20, 2026, 5:00 PMweb.talk.historyMistakes(count=6)"
+- button "Dec 18, 2026, 9:00 AM"
++ ## web.lesson.recording
++ web.lesson.track.teacher
++ web.lesson.track.me
++ button "web.lesson.end"
++ ## web.lesson.transcriptLive
++ web.lesson.transcriptEmpty
+focus web.lesson.recording
+
+== wait 31000 ms
+> GET /path
++ alert ""
++ web.lesson.warn.teacher.never
++ alert ""
++ web.lesson.warn.me.never
+
+== goes to the lesson's own tab
+
+== comes back
+> GET /path
+
+== the share is heard
+> POST /lessons/l9/chunk?channel=teacher&offsetMs=31050 <audio/wav>
+- alert ""
+- web.lesson.warn.teacher.never
+- web.lesson.transcriptEmpty
++ web.lesson.track.teacher: Was hast du gestern gemacht?
+
+== stops sharing
++ alert ""
++ web.lesson.warn.teacher.ended
++ button "web.lesson.reshare"
+
+== press web.lesson.reshare
+> asks for the share
+> share off
+- alert ""
+- web.lesson.warn.teacher.ended
+- button "web.lesson.reshare"
+focus lost
+
+== the share is heard
+> POST /lessons/l9/chunk?channel=teacher&offsetMs=34200 <audio/wav>
+"
+`;

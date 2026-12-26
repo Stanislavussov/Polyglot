@@ -31,8 +31,26 @@ export class Late {
   }
 }
 
+/** An answer that comes line by line, as the scenario gives them. */
+export class Lines {
+  readonly body: ReadableStream<Uint8Array>;
+  give!: (...lines: object[]) => void;
+  end!: () => void;
+  constructor() {
+    this.body = new ReadableStream({
+      start: (to) => {
+        this.give = (...lines) => {
+          for (const line of lines) to.enqueue(new TextEncoder().encode(`${JSON.stringify(line)}\n`));
+        };
+        this.end = () => to.close();
+      },
+    });
+  }
+}
+
 const NOW = new Date("2026-12-05T10:00:00Z");
 const TICK_MS = 50;
+const NDJSON = { "content-type": "application/x-ndjson" };
 
 export interface Screen {
   press: (name: string, which?: number) => Promise<void>;
@@ -79,10 +97,11 @@ function fakeServer(answers: Answers, log: string[]): typeof fetch {
     const headers = { "content-type": "application/json" };
     if (answer instanceof Refusal) return new Response(JSON.stringify(answer.body), { status: answer.status, headers });
     if (answer instanceof Blob) return new Response(answer);
+    if (answer instanceof Lines) return new Response(answer.body, { headers: NDJSON });
     if (answer === null) return new Response(null, { status: 204 });
     if (key === "POST /translate" && new Headers(init.headers).get("accept")?.includes("application/x-ndjson")) {
       const lines = translateStream(answer).map(({ line }: { line: unknown }) => `${JSON.stringify(line)}\n`);
-      return new Response(lines.join(""), { headers: { "content-type": "application/x-ndjson" } });
+      return new Response(lines.join(""), { headers: NDJSON });
     }
     return new Response(JSON.stringify(answer), { headers });
   };
@@ -90,6 +109,7 @@ function fakeServer(answers: Answers, log: string[]): typeof fetch {
 
 class FakeAudio extends EventTarget {
   static log: string[] = [];
+  static last: FakeAudio | null = null;
   src: string;
   volume = 1;
   playbackRate = 1;
@@ -107,6 +127,7 @@ class FakeAudio extends EventTarget {
   }
   play(): Promise<void> {
     this.paused = false;
+    FakeAudio.last = this;
     FakeAudio.log.push("> sound");
     return Promise.resolve();
   }
@@ -117,6 +138,13 @@ class FakeAudio extends EventTarget {
   removeAttribute(): void {
     this.src = "";
   }
+}
+
+/** What sounds now has been heard to its end. */
+export function soundOver(): void {
+  if (FakeAudio.last) FakeAudio.last.paused = true;
+  FakeAudio.last?.onended?.();
+  FakeAudio.last?.dispatchEvent(new Event("ended"));
 }
 
 class Quiet {

@@ -1,0 +1,1218 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ends by itself when the tutor says goodbye 1`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.start
+> POST /practice/steps {"mode":"talk","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> sound
+> asks for the microphone
+> POST /conversation {"topic":null,"tone":null,"voice":"sarah","lang":"de"}
+- web.talk.language
+- combobox "Deutsch" [expanded=false]
+- button "web.talk.start"
+- button "web.talk.settings"
+- Sarah
+- ## web.talk.history
+- button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+- button "Dec 7, 2026, 7:30 PM"
++ web.talk.connecting
++ button "web.talk.done" [disabled]
++ web.talk.doneHint
++ switch "web.talk.pushToTalk" [unchecked]
++ web.talk.pushToTalk
++ button "web.talk.end"
+focus lost
+
+== the tutor greets
+> sound
+- web.talk.connecting
++ web.talk.tutor: Hallo! Wie geht's?
++ web.talk.tutorSpeaking
+
+== the first sentence is over
+> sound
+> GET /path
+
+== the greeting is over
+- web.talk.tutorSpeaking
++ web.talk.listening
+
+== speaks
+> POST /conversation/s1/turn?merge=0&final=0&over=0 <audio/wav>
+- web.talk.listening
++ web.talk.sending
+
+== the tutor says goodbye
+> sound
+- web.talk.sending
++ web.talk.you: Ja
++ web.talk.tutor: Tschüss!
++ web.talk.tutorSpeaking
+
+== wait 1000 ms
+
+== the goodbye is over
+> POST /conversation/s1/end {}
+> POST /practice/steps {"mode":"talk","step":"finished","at":"2026-12-05T10:00:03.600Z"}
+- web.talk.tutor: Hallo! Wie geht's?
+- web.talk.you: Ja
+- web.talk.tutor: Tschüss!
+- web.talk.tutorSpeaking
+- button "web.talk.done" [disabled]
+- web.talk.doneHint
+- switch "web.talk.pushToTalk" [unchecked]
+- web.talk.pushToTalk
+- button "web.talk.end"
++ ## web.talk.review.title
++ Der Hund schläft.
++ ### web.talk.review.mistakes
++ habe
++ → bin
++ Der Hund schläft.
++ web.learn.grammar.example Ich bin gegangen.
++ ### web.talk.review.phrases
++ Der Hund schläft.
++ собака
++ ### web.talk.review.words
++ Hundсобака
++ link "web.talk.review.save" [/translate/?q=Hund]
++ button "web.talk.review.transcript"
++ web.talk.tutor: Was hast du gestern gemacht?
++ web.talk.you: Ich
++ button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
++ gestern in Park gegangen.
++ button "web.talk.review.again"
++ link "web.talk.review.practice" [/learn/mistakes/]
+focus web.talk.review.title
+"
+`;
+
+exports[`goes on after a failure, and tells the learner when the review could not be written 1`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.start
+> POST /practice/steps {"mode":"talk","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> sound
+> asks for the microphone
+> POST /conversation {"topic":null,"tone":null,"voice":"sarah","lang":"de"}
+- web.talk.language
+- combobox "Deutsch" [expanded=false]
+- button "web.talk.start"
+- button "web.talk.settings"
+- Sarah
+- ## web.talk.history
+- button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+- button "Dec 7, 2026, 7:30 PM"
++ web.talk.connecting
++ button "web.talk.done" [disabled]
++ web.talk.doneHint
++ switch "web.talk.pushToTalk" [unchecked]
++ web.talk.pushToTalk
++ button "web.talk.end"
+focus lost
+
+== the tutor greets
+> sound
+- web.talk.connecting
++ web.talk.tutor: Hallo! Wie geht's?
++ web.talk.tutorSpeaking
+
+== the first sentence is over
+> sound
+> GET /path
+
+== the greeting is over
+- web.talk.tutorSpeaking
++ web.talk.listening
+
+== speaks
+> POST /conversation/s1/turn?merge=0&final=0&over=0 <audio/wav>
+- web.talk.listening
++ web.talk.sending
+
+== it breaks
+- web.talk.sending
+- button "web.talk.done" [disabled]
++ web.talk.paused
++ alert ""
++ web.talk.failed
++ button "web.talk.retry"
+
+== press web.talk.retry
+> POST /conversation/s1/reply {}
+- web.talk.paused
+- alert ""
+- web.talk.failed
+- button "web.talk.retry"
++ web.talk.replying
++ button "web.talk.done" [disabled]
+focus lost
+
+== nothing to answer
+- web.talk.replying
++ web.talk.listening
+
+== press web.talk.end
+> POST /conversation/s1/end {}
+- web.talk.listening
++ web.talk.ended
++ alert ""
++ web.talk.reviewFailed
++ button "web.talk.history"
+
+== press web.talk.history
+> GET /conversations
+- web.talk.tutor: Hallo! Wie geht's?
+- web.talk.ended
+- button "web.talk.done" [disabled]
+- web.talk.doneHint
+- switch "web.talk.pushToTalk" [unchecked]
+- web.talk.pushToTalk
+- button "web.talk.end"
+- alert ""
+- web.talk.reviewFailed
+- button "web.talk.history"
++ web.talk.language
++ combobox "Deutsch" [expanded=false]
++ button "web.talk.start"
++ button "web.talk.settings"
++ Sarah
++ ## web.talk.history
++ button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
++ button "Dec 7, 2026, 7:30 PM"
+focus lost
+"
+`;
+
+exports[`is held to talk, with the button and with the space bar 1`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.start
+> POST /practice/steps {"mode":"talk","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> sound
+> asks for the microphone
+> POST /conversation {"topic":null,"tone":null,"voice":"sarah","lang":"de"}
+- web.talk.language
+- combobox "Deutsch" [expanded=false]
+- button "web.talk.start"
+- button "web.talk.settings"
+- Sarah
+- ## web.talk.history
+- button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+- button "Dec 7, 2026, 7:30 PM"
++ web.talk.connecting
++ button "web.talk.done" [disabled]
++ web.talk.doneHint
++ switch "web.talk.pushToTalk" [unchecked]
++ web.talk.pushToTalk
++ button "web.talk.end"
+focus lost
+
+== the tutor greets
+> sound
+- web.talk.connecting
++ web.talk.tutor: Hallo! Wie geht's?
++ web.talk.tutorSpeaking
+
+== the first sentence is over
+> sound
+> GET /path
+
+== the greeting is over
+- web.talk.tutorSpeaking
++ web.talk.listening
+
+== press web.talk.pushToTalk
+- button "web.talk.done" [disabled]
+- web.talk.doneHint
+- switch "web.talk.pushToTalk" [unchecked]
++ button "web.talk.holdToTalk" [pressed=false]
++ web.talk.holdHint
++ switch "web.talk.pushToTalk" [checked]
+
+== holds the space bar
+- button "web.talk.holdToTalk" [pressed=false]
++ button "web.talk.holdToTalk" [pressed=true]
+
+== wait 1000 ms
+
+== lets it go
+> POST /conversation/s1/turn?merge=0&final=1&over=0 <audio/wav>
+- web.talk.listening
+- button "web.talk.holdToTalk" [pressed=true]
++ web.talk.sending
++ button "web.talk.holdToTalk" [disabled pressed=false]
+
+== the tutor answers
+> sound
+- web.talk.sending
+- button "web.talk.holdToTalk" [disabled pressed=false]
++ web.talk.you: Ja
++ web.talk.tutor: Gut!
++ web.talk.tutorSpeaking
++ button "web.talk.holdToTalk" [pressed=false]
+
+== presses the button over the tutor
+- web.talk.tutorSpeaking
+- button "web.talk.holdToTalk" [pressed=false]
++ web.talk.listening
++ button "web.talk.holdToTalk" [pressed=true]
+
+== wait 200 ms
+"
+`;
+
+exports[`keeps the scene, the tone and the voice that were chosen 1`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.settings
++ dialog ""
++ ## web.talk.settings
++ button "web.dictionary.close"
++ web.talk.sceneLegend
++ button "web.talk.scene.smallTalk" [pressed=false]
++ button "web.talk.scene.myDay" [pressed=false]
++ button "web.talk.scene.plans" [pressed=false]
++ button "web.talk.scene.work" [pressed=false]
++ button "web.talk.scene.interview" [pressed=false]
++ button "web.talk.scene.travel" [pressed=false]
++ button "web.talk.scene.movies" [pressed=false]
++ web.talk.toneLegend
++ button "web.talk.tone.formal" [pressed=false]
++ button "web.talk.tone.slang" [pressed=false]
++ button "web.talk.tone.street" [pressed=false]
++ button "web.talk.tone.funny" [pressed=false]
++ button "web.talk.tone.ironic" [pressed=false]
++ button "web.talk.tone.strict" [pressed=false]
++ button "web.talk.tone.gentle" [pressed=false]
++ button "web.talk.tone.posh" [pressed=false]
++ web.talk.toneOwn
++ input "web.talk.toneOwn" [value=""]
++ web.talk.voiceLegend
++ button "Sarah" [pressed=true]
++ button "web.talk.voiceListen(name=Sarah)" [busy=false]
++ button "Laura" [pressed=false]
++ button "web.talk.voiceListen(name=Laura)" [busy=false]
++ button "Alice" [pressed=false]
++ button "web.talk.voiceListen(name=Alice)" [busy=false]
++ button "George" [pressed=false]
++ button "web.talk.voiceListen(name=George)" [busy=false]
++ button "Brian" [pressed=false]
++ button "web.talk.voiceListen(name=Brian)" [busy=false]
++ button "Daniel" [pressed=false]
++ button "web.talk.voiceListen(name=Daniel)" [busy=false]
++ switch "web.talk.showMistakes" [checked]
++ web.talk.showMistakes
++ button "web.dictionary.close"
+focus web.dictionary.close
+
+== press web.talk.scene.travel
+> GET /path
+- Sarah
++ web.talk.scene.travel · Sarah
+- button "web.talk.scene.travel" [pressed=false]
++ button "web.talk.scene.travel" [pressed=true]
+
+== press web.talk.tone.funny
+- web.talk.scene.travel · Sarah
++ web.talk.scene.travel · web.talk.tone.funny · Sarah
+- button "web.talk.tone.funny" [pressed=false]
++ button "web.talk.tone.funny" [pressed=true]
+
+== press Laura
+- web.talk.scene.travel · web.talk.tone.funny · Sarah
++ web.talk.scene.travel · web.talk.tone.funny · Laura
+- button "Sarah" [pressed=true]
++ button "Sarah" [pressed=false]
+- button "Laura" [pressed=false]
++ button "Laura" [pressed=true]
+
+== press web.talk.voiceListen(name=Laura)
+> GET /conversation/voices/laura/sample?lang=de
+> sound
+
+== press web.talk.voiceListen(name=Laura)
+> sound
+
+== press web.talk.voiceListen(name=Sarah)
+> GET /conversation/voices/sarah/sample?lang=de
++ alert ""
++ web.talk.voiceUnavailable
+
+== press web.talk.showMistakes
+- switch "web.talk.showMistakes" [checked]
++ switch "web.talk.showMistakes" [unchecked]
+
+== type "like a pirate" into web.talk.toneOwn
+- web.talk.scene.travel · web.talk.tone.funny · Laura
++ web.talk.scene.travel · like a pirate · Laura
+- button "web.talk.tone.funny" [pressed=true]
++ button "web.talk.tone.funny" [pressed=false]
+- input "web.talk.toneOwn" [value=""]
++ input "web.talk.toneOwn" [value="like a pirate"]
+
+== press web.talk.scene.travel
+- web.talk.scene.travel · like a pirate · Laura
++ like a pirate · Laura
+- button "web.talk.scene.travel" [pressed=true]
++ button "web.talk.scene.travel" [pressed=false]
+"
+`;
+
+exports[`keeps the scene, the tone and the voice that were chosen 2`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+like a pirate · Laura
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.start
+> POST /practice/steps {"mode":"talk","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> sound
+> asks for the microphone
+> POST /conversation {"topic":null,"tone":"like a pirate","voice":"laura","lang":"de"}
+- web.talk.language
+- combobox "Deutsch" [expanded=false]
+- button "web.talk.start"
+- button "web.talk.settings"
+- like a pirate · Laura
+- ## web.talk.history
+- button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+- button "Dec 7, 2026, 7:30 PM"
++ web.talk.connecting
++ button "web.talk.done" [disabled]
++ web.talk.doneHint
++ switch "web.talk.pushToTalk" [unchecked]
++ web.talk.pushToTalk
++ button "web.talk.end"
+focus lost
+"
+`;
+
+exports[`lets the microphone go when nobody talks, and ends a call that was left 1`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.start
+> POST /practice/steps {"mode":"talk","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> sound
+> asks for the microphone
+> POST /conversation {"topic":null,"tone":null,"voice":"sarah","lang":"de"}
+- web.talk.language
+- combobox "Deutsch" [expanded=false]
+- button "web.talk.start"
+- button "web.talk.settings"
+- Sarah
+- ## web.talk.history
+- button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+- button "Dec 7, 2026, 7:30 PM"
++ web.talk.connecting
++ button "web.talk.done" [disabled]
++ web.talk.doneHint
++ switch "web.talk.pushToTalk" [unchecked]
++ web.talk.pushToTalk
++ button "web.talk.end"
+focus lost
+
+== the tutor greets
+> sound
+- web.talk.connecting
++ web.talk.tutor: Hallo! Wie geht's?
++ web.talk.tutorSpeaking
+
+== the first sentence is over
+> sound
+> GET /path
+
+== the greeting is over
+- web.talk.tutorSpeaking
++ web.talk.listening
+
+== puts the page away
+
+== comes back
+> GET /path
+
+== press web.talk.end
+> POST /conversation/s1/end {}
+> POST /practice/steps {"mode":"talk","step":"finished","at":"2026-12-05T10:00:00.700Z"}
+- web.talk.tutor: Hallo! Wie geht's?
+- web.talk.listening
+- button "web.talk.done" [disabled]
+- web.talk.doneHint
+- switch "web.talk.pushToTalk" [unchecked]
+- web.talk.pushToTalk
+- button "web.talk.end"
++ ## web.talk.review.title
++ Der Hund schläft.
++ ### web.talk.review.mistakes
++ habe
++ → bin
++ Der Hund schläft.
++ web.learn.grammar.example Ich bin gegangen.
++ ### web.talk.review.phrases
++ Der Hund schläft.
++ собака
++ ### web.talk.review.words
++ Hundсобака
++ link "web.talk.review.save" [/translate/?q=Hund]
++ button "web.talk.review.transcript"
++ web.talk.tutor: Was hast du gestern gemacht?
++ web.talk.you: Ich
++ button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
++ gestern in Park gegangen.
++ button "web.talk.review.again"
++ link "web.talk.review.practice" [/learn/mistakes/]
+focus web.talk.review.title
+
+== puts the page away
+> microphone off
+"
+`;
+
+exports[`opens the review of an earlier talk, also by its link 1`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.historyMistakes(count=3)
+> GET /conversation/a
+- web.talk.language
+- combobox "Deutsch" [expanded=false]
+- button "web.talk.start"
+- button "web.talk.settings"
+- Sarah
+- ## web.talk.history
+- button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+- button "Dec 7, 2026, 7:30 PM"
++ ## web.talk.review.title
++ Der Hund schläft.
++ ### web.talk.review.mistakes
++ habe
++ → bin
++ Der Hund schläft.
++ web.learn.grammar.example Ich bin gegangen.
++ ### web.talk.review.phrases
++ Der Hund schläft.
++ собака
++ ### web.talk.review.words
++ Hundсобака
++ link "web.talk.review.save" [/translate/?q=Hund]
++ button "web.talk.review.transcript"
++ web.talk.tutor: Was hast du gestern gemacht?
++ web.talk.you: Ich
++ button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
++ gestern in Park gegangen.
++ button "web.talk.review.again"
++ link "web.talk.review.practice" [/learn/mistakes/]
+focus web.talk.review.title
+
+== press web.talk.review.again
+> GET /conversations
+> GET /path
+- ## web.talk.review.title
+- Der Hund schläft.
+- ### web.talk.review.mistakes
+- habe
+- → bin
+- Der Hund schläft.
+- web.learn.grammar.example Ich bin gegangen.
+- ### web.talk.review.phrases
+- Der Hund schläft.
+- собака
+- ### web.talk.review.words
+- Hundсобака
+- link "web.talk.review.save" [/translate/?q=Hund]
+- button "web.talk.review.transcript"
+- web.talk.tutor: Was hast du gestern gemacht?
+- web.talk.you: Ich
+- button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
+- gestern in Park gegangen.
+- button "web.talk.review.again"
+- link "web.talk.review.practice" [/learn/mistakes/]
++ web.talk.language
++ combobox "Deutsch" [expanded=false]
++ button "web.talk.start"
++ button "web.talk.settings"
++ Sarah
++ ## web.talk.history
++ button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
++ button "Dec 7, 2026, 7:30 PM"
+focus lost
+
+== press Dec 7
+> GET /conversation/b
++ alert ""
++ web.common.error
+"
+`;
+
+exports[`opens the review of an earlier talk, also by its link 2`] = `
+"
+== open /learn/talk/?session=a
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /conversation/a
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+## web.talk.review.title
+Der Hund schläft.
+### web.talk.review.mistakes
+habe
+→ bin
+Der Hund schläft.
+web.learn.grammar.example Ich bin gegangen.
+### web.talk.review.phrases
+Der Hund schläft.
+собака
+### web.talk.review.words
+Hundсобака
+link "web.talk.review.save" [/translate/?q=Hund]
+button "web.talk.review.transcript"
+web.talk.tutor: Was hast du gestern gemacht?
+web.talk.you: Ich
+button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
+gestern in Park gegangen.
+button "web.talk.review.again"
+link "web.talk.review.practice" [/learn/mistakes/]
+focus web.talk.review.title
+"
+`;
+
+exports[`says that it is done with the space bar, and asks for help after a long silence 1`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.start
+> POST /practice/steps {"mode":"talk","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> sound
+> asks for the microphone
+> POST /conversation {"topic":null,"tone":null,"voice":"sarah","lang":"de"}
+- web.talk.language
+- combobox "Deutsch" [expanded=false]
+- button "web.talk.start"
+- button "web.talk.settings"
+- Sarah
+- ## web.talk.history
+- button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+- button "Dec 7, 2026, 7:30 PM"
++ web.talk.connecting
++ button "web.talk.done" [disabled]
++ web.talk.doneHint
++ switch "web.talk.pushToTalk" [unchecked]
++ web.talk.pushToTalk
++ button "web.talk.end"
+focus lost
+
+== the tutor greets
+> sound
+- web.talk.connecting
++ web.talk.tutor: Hallo! Wie geht's?
++ web.talk.tutorSpeaking
+
+== the first sentence is over
+> sound
+> GET /path
+
+== the greeting is over
+- web.talk.tutorSpeaking
++ web.talk.listening
+
+== speaks
+> POST /conversation/s1/turn?merge=0&final=0&over=0 <audio/wav>
+- web.talk.listening
++ web.talk.sending
+
+== the tutor waits
+- web.talk.sending
+- button "web.talk.done" [disabled]
++ web.talk.you: Ich
++ web.talk.thinking
++ button "web.talk.done"
+
+== wait 8100 ms
+> POST /conversation/s1/help {}
+
+== the tutor helps
+> sound
+- web.talk.thinking
+- button "web.talk.done"
++ web.talk.tutor: Du kannst sagen: gehen
++ web.talk.tutorSpeaking
++ button "web.talk.done" [disabled]
+
+== the help is over
+- web.talk.tutorSpeaking
++ web.talk.listening
+
+== presses the space bar
+"
+`;
+
+exports[`says why a call did not begin 1`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.start
+> POST /practice/steps {"mode":"talk","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> sound
+> asks for the microphone
+> POST /conversation {"topic":null,"tone":null,"voice":"sarah","lang":"de"}
+- web.talk.language
+- combobox "Deutsch" [expanded=false]
+- button "web.talk.start"
+- button "web.talk.settings"
+- Sarah
+- ## web.talk.history
+- button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+- button "Dec 7, 2026, 7:30 PM"
++ web.talk.paused
++ alert ""
++ web.talk.limitReached
++ button "web.talk.back"
++ web.talk.doneHint
++ switch "web.talk.pushToTalk" [unchecked]
++ web.talk.pushToTalk
++ button "web.talk.end"
+focus lost
+
+== press web.talk.back
+> GET /conversations
+- web.talk.paused
+- alert ""
+- web.talk.limitReached
+- button "web.talk.back"
+- web.talk.doneHint
+- switch "web.talk.pushToTalk" [unchecked]
+- web.talk.pushToTalk
+- button "web.talk.end"
++ web.talk.language
++ combobox "Deutsch" [expanded=false]
++ button "web.talk.start"
++ button "web.talk.settings"
++ Sarah
++ ## web.talk.history
++ button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
++ button "Dec 7, 2026, 7:30 PM"
+focus lost
+"
+`;
+
+exports[`says why a call did not begin 2`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.start
+> POST /practice/steps {"mode":"talk","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> sound
+> asks for the microphone
+> POST /conversation {"topic":null,"tone":null,"voice":"sarah","lang":"de"}
+- web.talk.language
+- combobox "Deutsch" [expanded=false]
+- button "web.talk.start"
+- button "web.talk.settings"
+- Sarah
+- ## web.talk.history
+- button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+- button "Dec 7, 2026, 7:30 PM"
++ web.talk.paused
++ alert ""
++ web.talk.noLanguage
++ button "web.talk.back"
++ web.talk.doneHint
++ switch "web.talk.pushToTalk" [unchecked]
++ web.talk.pushToTalk
++ button "web.talk.end"
+focus lost
+
+== press web.talk.back
+> GET /conversations
+- web.talk.paused
+- alert ""
+- web.talk.noLanguage
+- button "web.talk.back"
+- web.talk.doneHint
+- switch "web.talk.pushToTalk" [unchecked]
+- web.talk.pushToTalk
+- button "web.talk.end"
++ web.talk.language
++ combobox "Deutsch" [expanded=false]
++ button "web.talk.start"
++ button "web.talk.settings"
++ Sarah
++ ## web.talk.history
++ button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
++ button "Dec 7, 2026, 7:30 PM"
+focus lost
+"
+`;
+
+exports[`says why a call did not begin 3`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.start
+> POST /practice/steps {"mode":"talk","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> sound
+> asks for the microphone
+> POST /conversation {"topic":null,"tone":null,"voice":"sarah","lang":"de"}
+- web.talk.language
+- combobox "Deutsch" [expanded=false]
+- button "web.talk.start"
+- button "web.talk.settings"
+- Sarah
+- ## web.talk.history
+- button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+- button "Dec 7, 2026, 7:30 PM"
++ web.talk.paused
++ alert ""
++ web.talk.failed
++ button "web.talk.back"
++ web.talk.doneHint
++ switch "web.talk.pushToTalk" [unchecked]
++ web.talk.pushToTalk
++ button "web.talk.end"
+focus lost
+
+== press web.talk.back
+> GET /conversations
+- web.talk.paused
+- alert ""
+- web.talk.failed
+- button "web.talk.back"
+- web.talk.doneHint
+- switch "web.talk.pushToTalk" [unchecked]
+- web.talk.pushToTalk
+- button "web.talk.end"
++ web.talk.language
++ combobox "Deutsch" [expanded=false]
++ button "web.talk.start"
++ button "web.talk.settings"
++ Sarah
++ ## web.talk.history
++ button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
++ button "Dec 7, 2026, 7:30 PM"
+focus lost
+"
+`;
+
+exports[`says why a call did not begin 4`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.start
+> POST /practice/steps {"mode":"talk","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> sound
+> asks for the microphone
++ alert ""
++ web.talk.micDenied
+focus lost
+"
+`;
+
+exports[`talks: the tutor greets, the learner answers, and the review comes at the end 1`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start"
+button "web.talk.settings"
+Sarah
+## web.talk.history
+button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+button "Dec 7, 2026, 7:30 PM"
+
+== press web.talk.start
+> POST /practice/steps {"mode":"talk","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> sound
+> asks for the microphone
+> POST /conversation {"topic":null,"tone":null,"voice":"sarah","lang":"de"}
+- web.talk.language
+- combobox "Deutsch" [expanded=false]
+- button "web.talk.start"
+- button "web.talk.settings"
+- Sarah
+- ## web.talk.history
+- button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
+- button "Dec 7, 2026, 7:30 PM"
++ web.talk.connecting
++ button "web.talk.done" [disabled]
++ web.talk.doneHint
++ switch "web.talk.pushToTalk" [unchecked]
++ web.talk.pushToTalk
++ button "web.talk.end"
+focus lost
+
+== the tutor greets
+> sound
+- web.talk.connecting
++ web.talk.tutor: Hallo! Wie geht's?
++ web.talk.tutorSpeaking
+
+== the first sentence is over
+> sound
+> GET /path
+
+== the greeting is over
+- web.talk.tutorSpeaking
++ web.talk.listening
+
+== speaks
+> POST /conversation/s1/turn?merge=0&final=0&over=0 <audio/wav>
+- web.talk.listening
++ web.talk.sending
+
+== the tutor waits for more
+- web.talk.sending
+- button "web.talk.done" [disabled]
++ web.talk.you: Ich habe
++ web.talk.thinking
++ button "web.talk.done"
+
+== speaks
+> POST /conversation/s1/turn?merge=1&final=0&over=0 <audio/wav>
+- web.talk.thinking
+- button "web.talk.done"
++ web.talk.sending
++ button "web.talk.done" [disabled]
+
+== the tutor answers
+> sound
+- web.talk.you: Ich habe
+- web.talk.sending
++ web.talk.you: Ich
++ button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
++ gegangen.
++ web.talk.tutor: Wohin?
++ web.talk.tutorSpeaking
+
+== wait 1000 ms
+
+== the answer is over
+- web.talk.tutorSpeaking
++ web.talk.listening
+
+== press web.talk.end
+> POST /conversation/s1/end {}
+> POST /practice/steps {"mode":"talk","step":"finished","at":"2026-12-05T10:00:05.700Z"}
+- web.talk.tutor: Hallo! Wie geht's?
++ ## web.talk.review.title
++ Der Hund schläft.
++ ### web.talk.review.mistakes
++ habe
++ → bin
++ Der Hund schläft.
++ web.learn.grammar.example Ich bin gegangen.
++ ### web.talk.review.phrases
++ Der Hund schläft.
++ собака
++ ### web.talk.review.words
++ Hundсобака
++ link "web.talk.review.save" [/translate/?q=Hund]
++ button "web.talk.review.transcript"
++ web.talk.tutor: Was hast du gestern gemacht?
+- gegangen.
+- web.talk.tutor: Wohin?
+- web.talk.listening
+- button "web.talk.done" [disabled]
+- web.talk.doneHint
+- switch "web.talk.pushToTalk" [unchecked]
+- web.talk.pushToTalk
+- button "web.talk.end"
++ gestern in Park gegangen.
++ button "web.talk.review.again"
++ link "web.talk.review.practice" [/learn/mistakes/]
+focus web.talk.review.title
+
+== press web.talk.review.again
+> GET /conversations
+- ## web.talk.review.title
+- Der Hund schläft.
+- ### web.talk.review.mistakes
+- habe
+- → bin
+- Der Hund schläft.
+- web.learn.grammar.example Ich bin gegangen.
+- ### web.talk.review.phrases
+- Der Hund schläft.
+- собака
+- ### web.talk.review.words
+- Hundсобака
+- link "web.talk.review.save" [/translate/?q=Hund]
+- button "web.talk.review.transcript"
+- web.talk.tutor: Was hast du gestern gemacht?
+- web.talk.you: Ich
+- button "web.talk.mistakeLabel(fragment=habe)" [expanded=false]
+- gestern in Park gegangen.
+- button "web.talk.review.again"
+- link "web.talk.review.practice" [/learn/mistakes/]
++ web.talk.language
++ combobox "Deutsch" [expanded=false]
++ button "web.talk.start"
++ button "web.talk.settings"
++ Sarah
++ ## web.talk.history
++ button "web.talk.scene.travelDec 8, 2026, 10:00 AM · web.talk.historyMistakes(count=3)"
++ button "Dec 7, 2026, 7:30 PM"
+focus lost
+"
+`;
+
+exports[`tells of a used up month, of a list that cannot be read, and leads away who has no talks 1`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+alert ""
+web.talk.limitReached
+web.talk.language
+combobox "Deutsch" [expanded=false]
+button "web.talk.start" [disabled]
+button "web.talk.settings"
+## web.talk.history
+web.talk.historyEmpty
+"
+`;
+
+exports[`tells of a used up month, of a list that cannot be read, and leads away who has no talks 2`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+alert ""
+web.common.error
+"
+`;
+
+exports[`tells of a used up month, of a list that cannot be read, and leads away who has no talks 3`] = `
+"
+== open /learn/talk/
+> GET /settings
+> GET /me
+> GET /conversations
+> POST /practice/steps {"mode":"talk","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> leaves for /learn/
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.talk.title
+web.common.loading
+"
+`;
