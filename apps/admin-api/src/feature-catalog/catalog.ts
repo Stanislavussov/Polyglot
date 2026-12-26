@@ -219,7 +219,7 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
         feature: "memes",
         about: "Real memes to describe in English",
         gate: { limit: "memes" },
-        parts: [{ name: "Describe by voice", gate: { key: "voiceInput", limit: "memes" } }],
+        parts: [{ name: "Describe a meme by voice", gate: { key: "voiceInput", limit: "memes" } }],
       },
       { name: "Path", feature: "path", about: "The level test for now", modes: ["Level test"] },
     ],

@@ -4,12 +4,18 @@
  * Spec:
  * - For testers and admins until the admin panel opens it: nobody else describes a meme or saves its words.
  * - A description comes back with a comment, fixes, a native speaker's version and words; it counts towards the day.
+ * - Opened to everybody, it has a daily allowance; testers have none.
  * - A failed AI answer spends nothing; a day used up says when it begins again; none touches the normal translations.
  * - A suggested word is saved as a full card, once.
  * - A meme that is not in the set, an empty text, no session: refused.
  */
-import { translationRequestRepository, userRepository, vocabularyRepository } from "@polyglot/adapter-db";
-import type { AIPort } from "@polyglot/core";
+import {
+  planFeatureAccessRepository,
+  translationRequestRepository,
+  userRepository,
+  vocabularyRepository,
+} from "@polyglot/adapter-db";
+import { type AIPort, createFeatureAccess } from "@polyglot/core";
 import { MEMES } from "@polyglot/core/memes";
 import { describe, expect, it } from "vitest";
 import { deterministicTranslateAi } from "../../../../bot/src/test-helpers/integration/translate-ai-mock.js";
@@ -21,7 +27,7 @@ const id = MEMES[0]?.id ?? "";
 const FIX = { said: "cat want", better: "cat wants", why: "Глагол с -s." };
 const WORD = { text: "beg", meaning: "умолять" };
 
-async function setUp({ perDay = 10, group = "tester" as "tester" | "product" } = {}) {
+async function setUp({ perDay = 10, group = "tester" as "tester" | "product", opened = false } = {}) {
   const judge = { down: false };
   const cards = deterministicTranslateAi();
   const generateObject: AIPort["generateObject"] = async (prompt, schema, model, options) => {
@@ -37,12 +43,18 @@ async function setUp({ perDay = 10, group = "tester" as "tester" | "product" } =
     if (judge.down) throw new Error("provider down");
     return review.data;
   };
-  const harness = await createWebHarness((base) => ({
-    ai: { ...base.ai, ...cards, generateObject },
-    settings: Object.assign(Object.create(base.settings), {
+  const harness = await createWebHarness((base) => {
+    const settings = Object.assign(Object.create(base.settings), {
       getMemeTalkConfig: async () => ({ modelId: "test/model", dailyByPlan: { free: perDay } }),
-    }),
-  }));
+      ...(opened && { getFeatureGroups: async () => ({ memes: "free" }) }),
+    });
+    const grants = { listOpenGrants: async () => [] };
+    return {
+      ai: { ...base.ai, ...cards, generateObject },
+      settings,
+      featureAccess: createFeatureAccess({ settings, planFeatureAccess: planFeatureAccessRepository, grants }),
+    };
+  });
   const userId = await arrangeWebLearner(uniqueTelegramId(), { learningLangs: ["en"] });
   if (group === "tester") await userRepository.updateAudienceGroup(userId, "tester");
   return { browser: harness.as(userId), harness, judge, userId };
@@ -51,7 +63,7 @@ async function setUp({ perDay = 10, group = "tester" as "tester" | "product" } =
 describe("describing a meme (integration)", () => {
   // @business The learner tells in English what a meme shows and gets help to say it better, never a mark.
   it("answers with help and counts the description, not a translation", async () => {
-    const { browser, judge, userId } = await setUp({ perDay: 1 });
+    const { browser, judge, userId } = await setUp({ perDay: 1, group: "product", opened: true });
     judge.down = true;
     expect((await browser.post(PATH, { id, description: "The cat want food" })).status).toBe(502);
     judge.down = false;

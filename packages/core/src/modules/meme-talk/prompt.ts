@@ -46,7 +46,7 @@ Why it is funny: ${meme.joke}
 Return JSON:
 "isEnglish": is the description written in English, mistakes allowed?
 "isAboutPicture": could it be about this picture? Be kind: true when any part of it fits, however short or simple it is. false only when it is about something else or says nothing.
-"commentOnMeme": 1 or 2 short sentences in ${reader}, addressed to the learner. Say what they told well, then the one thing worth adding: a detail they left out, or why it is funny. When they missed the joke, explain it. Never a mark, a score, a percentage or a level, and no empty praise.
+"commentOnMeme": 1 or 2 short sentences in ${reader}, addressed to the learner. Say what they told well, then the one thing worth adding: a detail they left out, or why it is funny. When they missed the joke, explain it. Never a mark, a score, a percentage or a level, and no empty praise. Use the polite form of "you" where ${reader} has one, and no word that tells whether the learner is a man or a woman.
 "memeFixes": at most ${MAX_FIXES} places where the learner's English is wrong or a native speaker would not say it so, the most useful first. [] when there are none, which is common.
   Leave out capital letters, punctuation and spelling slips: the text often comes from speech recognition.
   "said": the learner's words copied exactly from the description, as few as needed.
