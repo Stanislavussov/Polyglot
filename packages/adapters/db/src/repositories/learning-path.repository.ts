@@ -5,9 +5,9 @@ import { learningPaths } from "../schema.js";
 
 export const learningPathRepository: LearningPathRepository = {
   async list(userId) {
-    const { lang, minutes, steps, practicedOn, startedOn, advisedAt, advice } = learningPaths;
+    const { lang, minutes, steps, practicedOn, startedOn, advisedAt, advice, note } = learningPaths;
     return getDb()
-      .select({ lang, minutes, steps, practicedOn, startedOn, advisedAt, advice })
+      .select({ lang, minutes, steps, practicedOn, startedOn, advisedAt, advice, note })
       .from(learningPaths)
       .where(eq(learningPaths.userId, userId));
   },

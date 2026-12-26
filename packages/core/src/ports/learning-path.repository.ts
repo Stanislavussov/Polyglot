@@ -20,6 +20,8 @@ export interface LearningPathState {
   startedOn: string | null;
   advisedAt: Date | null;
   advice: PathAdvice | null;
+  /** The learner's words to themselves. For their eyes only: no reminder quotes it and no model reads it. */
+  note: string | null;
 }
 
 export interface LearningPathRepository {
