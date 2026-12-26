@@ -246,10 +246,11 @@ export function zoneQuery(): string {
   return zone ? `?tz=${encodeURIComponent(zone)}` : "";
 }
 
-/** Which words to review: one dictionary, or those never recalled yet; without either, whatever is due. */
+/** Which words to review: one dictionary, those never recalled yet, or the due ones recalled before; without any, whatever is due. */
 export interface ReviewDeck {
   dictionary?: number;
   unlearnt?: boolean;
+  learnt?: boolean;
 }
 
 export const api = {
@@ -482,6 +483,7 @@ export const api = {
     if (seen.length > 0) params.set("seen", seen.join(","));
     if (deck.dictionary) params.set("dictionary", String(deck.dictionary));
     if (deck.unlearnt) params.set("unlearnt", "1");
+    if (deck.learnt) params.set("learnt", "1");
     return request<ReviewState>("GET", `/review/next?${params}`);
   },
   reviewCard: (entryId: number) => request<ReviewState>("GET", `/review/card/${entryId}`),

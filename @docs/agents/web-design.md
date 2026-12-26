@@ -199,6 +199,7 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | Longest language, a 30-letter word, an empty list | Nothing cut off, overlapping or jumping |
 | On a phone, look for the main action without scrolling, then scroll to the end | It floats above the quick buttons and covers nothing at the end (`bars` in the audit) |
 | With a day of the Path under way, open the page and scroll it | The Path's bar, the page's own buttons, the dock and the header never overlap (`PATH_STARTED=1`, `watchClashes` in the audit) |
+| Go through a day of the Path by its buttons alone, leaving it half-way in every stage | Each screen has one way on; coming back continues with the same card, words or scene (`pathDayWalk`) |
 | Open it from two other pages, then directly by its address, and press the link above the title | It names and opens the page the learner came from, as they left it; opened directly, the section above (`BackLink`; `rulesWalk`, `pathStageWalk`, `came-from.test.ts`) |
 | Slow network, then offline | A loading state, then an error with a way to retry; nothing typed is lost |
 
@@ -620,9 +621,17 @@ question or the day, then one floating button.
   colours are those of the other pictures (`styles/picture.css`); all it says stands in words beside it.
 - **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
-- **Today comes first,** the steps to the next level under it, the goal and the pace folded away. The only button leads to
-  the next thing to do: words to repeat, new ones to save, saved ones to learn (`/review/?path=en.learn` deals only those), then the scene of
-  the current step (`PathScene`). So there is no list of modes.
+- **Today comes first,** and all else is one card of folded rows: the steps to the next level, the topics, the goal and
+  the pace, the test. The day has at most three parts (`dayParts`): repeating, new words (saving them, then learning them),
+  the scene of the current step (`PathScene`). Only the one to do now has its count beside it. So there is no list of modes.
+- **One button leads through the day** (owner, 2026-12-26: "after a round it is not clear what to do next"). A stage has no
+  rounds: it deals cards until the plan has its words, only the words the plan counts (`/review/next?learnt=1`,
+  `?unlearnt=1`), then says "Done", what comes next, and has "Next"; no figures of how it went. After the last stage come
+  those skipped, then the plan. Half-way, the way on in `PathBar` is called "Skip", never "Next". At the end of a stage the
+  page has the button and the bar steps aside (`nextOnPage`).
+- **Left half-way, it goes on from there.** The device remembers for the day the stage and the scene (`lib/path-place.ts`),
+  the cards shown and the words picked (`lib/kept-today.ts`); "Continue" in the bar and on the plan leads back to them.
+  On another device the day goes on from its first open stage.
 - **The plan corrects itself** (core `learning-path/advice.ts`): once a week at most the model says in a few words how it
   goes, puts up to three steps first and may offer another pace on a button. No figure, no mark, no message while it is
   thinking or when it fails. Two weeks later the words are gone from the page.

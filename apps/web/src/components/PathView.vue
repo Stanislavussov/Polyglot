@@ -9,6 +9,7 @@
         :lang="scene.lang"
         :skill="scene.skill"
         :next="scene.next"
+        :left="scene.left"
         @tick="tick"
         @begun="begun"
         @played="played"
@@ -78,7 +79,8 @@ import { isPlainClick } from "../lib/navigation";
 import { featureAccess } from "../lib/paid-features";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { choosePath } from "../lib/path-choice";
-import { PATH_LANG_KEY, pathSkills, skillAfter, skillHref } from "../lib/path-stage";
+import { rememberPlace } from "../lib/path-place";
+import { nextStage, PATH_LANG_KEY, pathSkills, skillAfter, skillHref, stageHref } from "../lib/path-stage";
 import { myTopics } from "../lib/path-topics";
 import { languageName } from "../lib/settings-store";
 import { usePath } from "../lib/use-path";
@@ -132,7 +134,11 @@ const opened = ref<{ lang: string; id: string } | null>(null);
 const scene = computed(() => {
   const plan = open.value && languages.value?.find(({ lang }) => lang === opened.value?.lang)?.plan;
   const skill = plan && pathSkills(plan).find(({ id }) => id === opened.value?.id);
-  return plan && skill && opened.value ? { lang: opened.value.lang, plan, skill, next: skillAfter(plan, skill.id) } : null;
+  if (!plan || !skill || !opened.value) return null;
+  const { lang } = opened.value;
+  const task = nextStage(plan, "practice");
+  const left = task && { href: stageHref(lang, plan, task.id), title: t(`web.path.task.${task.id}`, { count: task.count, target: task.target }) };
+  return { lang, plan, skill, next: skillAfter(plan, skill.id), left };
 });
 
 function readPlace(): void {
@@ -161,7 +167,9 @@ function tick(done: boolean): void {
 
 /** The scene is a part of the day like the others: it sets the day's plan going. */
 function begun(): void {
-  if (!scene.value || scene.value.plan.started) return;
+  if (!scene.value) return;
+  rememberPlace({ lang: scene.value.lang, task: "practice", skill: scene.value.skill.id });
+  if (scene.value.plan.started) return;
   markStep("planBegun");
   void save({ lang: scene.value.lang, started: true });
 }

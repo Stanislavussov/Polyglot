@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { onBeforeUnmount, onMounted, type Ref, ref, watch } from "vue";
 
 const SETTLE_MS = 300;
 
@@ -12,13 +12,18 @@ export function noteWrite(method: string, path: string): void {
 
 /**
  * Reads anew what other changes add up to: after a save that lands late, on the way back to a page the browser kept as it
- * was, and when the app is opened again.
+ * was, and when the app is opened again. True from a change until it has been read.
  */
-export function refreshAfterWrites(refresh: () => unknown): void {
+export function refreshAfterWrites(refresh: () => unknown): Readonly<Ref<boolean>> {
+  const behind = ref(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
-  watch(writes, () => {
+  watch(writes, (turn) => {
+    behind.value = true;
     clearTimeout(timer);
-    timer = setTimeout(refresh, SETTLE_MS);
+    timer = setTimeout(async () => {
+      await refresh();
+      if (turn === writes.value) behind.value = false;
+    }, SETTLE_MS);
   });
   const onPageShow = (event: PageTransitionEvent): void => {
     if (event.persisted) refresh();
@@ -35,4 +40,5 @@ export function refreshAfterWrites(refresh: () => unknown): void {
     window.removeEventListener("pageshow", onPageShow);
     document.removeEventListener("visibilitychange", onVisible);
   });
+  return behind;
 }

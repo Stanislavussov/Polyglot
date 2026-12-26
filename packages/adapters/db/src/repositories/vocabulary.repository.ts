@@ -276,6 +276,23 @@ const srsCardColumns = {
   srsReviewCount: vocabularyTranslations.srsReviewCount,
 };
 
+function dueCards(where: SQL | undefined, limit: number): Promise<SrsDueVocabularyCard[]> {
+  return (
+    getDb()
+      .select(srsCardColumns)
+      .from(vocabularyTranslations)
+      .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
+      .where(where)
+      // Languages saved together share both times: without the id Postgres returns them in any order.
+      .orderBy(
+        asc(vocabularyTranslations.srsDueDate),
+        asc(vocabularyTranslations.createdAt),
+        asc(vocabularyTranslations.id),
+      )
+      .limit(limit)
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /*  Repository                                                         */
 /* ------------------------------------------------------------------ */
@@ -754,21 +771,11 @@ export const vocabularyRepository = {
     limit: number,
     dictionaryId?: number,
   ): Promise<SrsDueVocabularyCard[]> {
-    const db = getDb();
-    const rows = await db
-      .select(srsCardColumns)
-      .from(vocabularyTranslations)
-      .innerJoin(vocabularyEntries, eq(vocabularyTranslations.entryId, vocabularyEntries.id))
-      .where(dueForSrsFilter(userId, now, dictionaryId))
-      // Languages saved together share both times: without the id Postgres returns them in any order.
-      .orderBy(
-        asc(vocabularyTranslations.srsDueDate),
-        asc(vocabularyTranslations.createdAt),
-        asc(vocabularyTranslations.id),
-      )
-      .limit(limit);
+    return dueCards(dueForSrsFilter(userId, now, dictionaryId), limit);
+  },
 
-    return rows;
+  async findDueLearnt(userId: number, now: Date, limit: number): Promise<SrsDueVocabularyCard[]> {
+    return dueCards(and(dueForSrsFilter(userId, now), not(neverRecalled())), limit);
   },
 
   async findAheadForSrs(

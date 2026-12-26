@@ -4,7 +4,8 @@
  *   understood; an answer older than the grades is one;
  * - learnt in the stretch that holds its first such answer, repeated in any later one;
  * - several answers, or several languages of one word, count once;
- * - only a word learnt before is due to be repeated; somebody else's words are not counted.
+ * - only a word learnt before is due to be repeated; somebody else's words are not counted;
+ * - the cards dealt for repeating are the words counted as due, not the unlearnt ones that are due as well.
  */
 import { expect, it } from "vitest";
 import { getDb } from "../connection.js";
@@ -76,7 +77,7 @@ it("tells the words to learn, learnt, repeated and due apart", async () => {
     [YESTERDAY, null],
     [THIS_MORNING, "good"],
   ]);
-  await seed(userId, "fällig", YESTERDAY, [[YESTERDAY, "good"]]);
+  const due = await seed(userId, "fällig", YESTERDAY, [[YESTERDAY, "good"]]);
   await seed(stranger, "fremd", YESTERDAY, [[THIS_MORNING, "good"]]);
 
   expect(await vocabularyRepository.countForDay(userId, NOW, TODAY)).toEqual({
@@ -87,4 +88,6 @@ it("tells the words to learn, learnt, repeated and due apart", async () => {
   });
   const cards = await vocabularyRepository.findUnlearnt(userId, 10);
   expect([...new Set(cards.map(({ entryId }) => entryId))]).toEqual([forgotten, untouched]);
+  const toRepeat = await vocabularyRepository.findDueLearnt(userId, NOW, 10);
+  expect([...new Set(toRepeat.map(({ entryId }) => entryId))]).toEqual([due]);
 });

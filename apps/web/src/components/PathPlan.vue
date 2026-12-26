@@ -2,18 +2,20 @@
   <!-- Today first, with one button; under it the way it is a part of. -->
   <ClimbCard :plan="plan" :night="!nextTask" aria-labelledby="path-today">
     <h2 id="path-today" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.path.today") }}</h2>
-    <ul class="mt-4 space-y-3">
-      <li v-for="task in plan.tasks" :key="task.id" class="flex items-start gap-3 text-base">
-        <component :is="task.done ? CircleCheck : Circle" :class="['size-6 shrink-0', task.done ? 'text-primary' : 'text-control-line']" aria-hidden="true" />
-        <span class="min-w-0">
-          <span :class="task.done ? 'text-ink-muted' : task === nextTask && 'font-semibold'">{{ t(`web.path.task.${task.id}`, { count: task.count, target: task.target }) }}<span v-if="task.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
-          <span v-if="task.id === 'practice' && ofDay" class="block text-sm text-ink-muted">{{ ofDay.title }}</span>
-          <span v-if="task.id === 'words' && topic" class="block break-words text-sm text-ink-muted">{{ t("web.path.topics.today", { topic: topicName(topic) }) }}</span>
+    <ol class="mt-4 space-y-4">
+      <li v-for="(part, index) in parts" :key="part.id" class="flex items-start gap-3 text-base" :aria-current="part.id === nowPart ? 'step' : undefined">
+        <span :class="['grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold', part.done ? 'text-primary' : part.id === nowPart ? 'bg-primary text-primary-fg' : 'bg-surface-muted text-ink-muted']" aria-hidden="true">
+          <CircleCheck v-if="part.done" class="size-6" /><template v-else>{{ index + 1 }}</template>
+        </span>
+        <span class="min-w-0 pt-1">
+          <span :class="part.done ? 'text-ink-muted' : part.id === nowPart && 'font-semibold'">{{ t(PART_NAME[part.id]) }}<span v-if="part.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
+          <!-- Only of the one to do now: four counts at once said nothing about where to begin. -->
+          <span v-if="part.id === nowPart && nextTask" class="block break-words text-sm text-ink-muted">{{ part.id === "practice" ? ofDay?.title : t(`web.path.task.${nextTask.id}`, { count: nextTask.count, target: nextTask.target }) }}</span>
         </span>
       </li>
-    </ul>
+    </ol>
     <div v-if="nextTask" class="page-action mt-6 flex">
-      <a :href="stageHref(lang, plan, nextTask.id)" class="btn-primary" @click="nextTask.id === 'practice' && openScene($event)">{{ t(underWay ? "web.rules.next" : "web.path.start") }}</a>
+      <a :href="stageHref(lang, plan, nextTask.id, place?.skill)" class="btn-primary" @click="nextTask.id === 'practice' && openScene($event)">{{ t(underWay ? "web.rules.goOn" : "web.path.start") }}</a>
     </div>
     <template v-else>
       <p role="status" class="mt-4 text-base font-semibold">{{ t("web.path.todayDone") }}</p>
@@ -29,60 +31,46 @@
     </button>
   </article>
 
-  <article class="card" aria-labelledby="path-my-topics">
-    <h2 id="path-my-topics" class="text-xl font-bold">{{ t("web.path.topics.mine") }}</h2>
-    <ul v-if="topic" class="mt-3 flex flex-wrap gap-2">
-      <li v-for="item in myTopics" :key="item" class="max-w-full break-words rounded-xl bg-surface-muted px-4 py-2 text-base">{{ topicName(item) }}</li>
-    </ul>
-    <p v-else class="mt-1 text-base text-ink-muted">{{ t("web.path.topics.invite") }}</p>
-    <button type="button" class="btn-secondary mt-4" @click="emit('topics')">{{ t(topic ? "web.path.topics.change" : "web.path.topics.choose") }}</button>
-  </article>
-
-  <article class="card" aria-labelledby="path-steps">
-    <h2 id="path-steps" class="text-xl font-bold">{{ t("web.path.program", { level: plan.level }) }}</h2>
-    <p class="mt-1 text-base text-ink-muted">{{ level.title }}. {{ t("web.path.goal", { level: plan.goal }) }}</p>
-    <template v-if="stage && current">
-      <h3 class="mt-5 text-base font-semibold">{{ stage.title }}</h3>
-      <div class="mt-2 rounded-2xl bg-surface-muted p-4" aria-current="step">
-        <h4 class="text-base font-semibold">{{ current.title }}</h4>
-        <p class="mt-2 text-base">{{ current.scene }}</p>
-        <div class="mt-4 flex flex-wrap gap-3">
-          <a :href="skillHref(lang, current.id)" class="btn-secondary" @click="emit('open', $event, current.id)">{{ t("web.path.task.practice") }}</a>
-          <button type="button" class="btn-secondary" @click="emit('save', { lang, skill: { id: current.id, done: true } })"><Check class="size-5" aria-hidden="true" />{{ t("web.path.stepDone") }}</button>
-        </div>
-      </div>
-      <ul v-if="restOfStage.length > 0" class="mt-2">
-        <PathSkillRow v-for="skill in restOfStage" :key="skill.id" :lang="lang" :skill="skill" @open="(event, id) => emit('open', event, id)" />
-      </ul>
-    </template>
-    <p v-else role="status" class="mt-3 text-base font-semibold">{{ t("web.path.stepsDone") }}</p>
-    <div class="mt-3 divide-y divide-line border-t border-line">
-      <CardFold v-for="other in otherStages" :key="other.id" class="py-1" plain :icon="other.skills.every(({ done }) => done) ? CircleCheck : Circle" :label="other.title">
-        <ul>
-          <PathSkillRow v-for="skill in other.skills" :key="skill.id" :lang="lang" :skill="skill" @open="(event, id) => emit('open', event, id)" />
+  <!-- What is looked up now and then, folded: today is what the page is for. -->
+  <article class="card divide-y divide-line !py-2">
+    <CardFold class="py-1" plain :icon="Mountain" :label="t('web.path.program', { level: plan.level })">
+      <p class="text-base text-ink-muted">{{ level.title }}. {{ t("web.path.goal", { level: plan.goal }) }}</p>
+      <p v-if="!current" role="status" class="mt-3 text-base font-semibold">{{ t("web.path.stepsDone") }}</p>
+      <section v-for="group in plan.stages" :key="group.id" class="mt-4">
+        <h3 class="text-base font-semibold">{{ group.title }}</h3>
+        <ul class="mt-1">
+          <PathSkillRow v-for="skill in group.skills" :key="skill.id" :lang="lang" :skill="skill" @open="(event, id) => emit('open', event, id)" />
         </ul>
-      </CardFold>
-      <CardFold class="py-1" plain :icon="Flag" :label="t('web.path.change')">
-        <PathPace class="pt-2" :lang="lang" :plan="plan" @save="emit('save', $event)" @reload="emit('reload')" />
-        <button type="button" class="btn-secondary mt-5" @click="emit('leave')">{{ t("web.path.choice.free") }}</button>
-      </CardFold>
-      <CardFold class="py-1" plain :icon="ListChecks" :label="t('web.path.testAbout')" :open="!current">
-        <p class="text-base text-ink-muted">{{ t("web.path.level.scope") }}</p>
-        <p v-if="opensAt" class="mt-2 text-base text-ink-muted">{{ t("web.path.level.wait", { date: longDate(opensAt) }) }}</p>
-        <button v-else type="button" class="btn-secondary mt-3" @click="emit('test')">{{ t("web.path.level.again") }}</button>
-      </CardFold>
-    </div>
+      </section>
+    </CardFold>
+    <CardFold class="py-1" plain :icon="Tags" :label="t('web.path.topics.mine')">
+      <ul v-if="myTopics.length > 0" class="flex flex-wrap gap-2">
+        <li v-for="item in myTopics" :key="item" class="max-w-full break-words rounded-xl bg-surface-muted px-4 py-2 text-base">{{ topicName(item) }}</li>
+      </ul>
+      <p v-else class="text-base text-ink-muted">{{ t("web.path.topics.invite") }}</p>
+      <button type="button" class="btn-secondary mt-4" @click="emit('topics')">{{ t(myTopics.length > 0 ? "web.path.topics.change" : "web.path.topics.choose") }}</button>
+    </CardFold>
+    <CardFold class="py-1" plain :icon="Flag" :label="t('web.path.change')">
+      <PathPace class="pt-2" :lang="lang" :plan="plan" @save="emit('save', $event)" @reload="emit('reload')" />
+      <button type="button" class="btn-secondary mt-5" @click="emit('leave')">{{ t("web.path.choice.free") }}</button>
+    </CardFold>
+    <CardFold class="py-1" plain :icon="ListChecks" :label="t('web.path.testAbout')" :open="!current">
+      <p class="text-base text-ink-muted">{{ t("web.path.level.scope") }}</p>
+      <p v-if="opensAt" class="mt-2 text-base text-ink-muted">{{ t("web.path.level.wait", { date: longDate(opensAt) }) }}</p>
+      <button v-else type="button" class="btn-secondary mt-3" @click="emit('test')">{{ t("web.path.level.again") }}</button>
+    </CardFold>
   </article>
 </template>
 
 <script setup lang="ts">
 import { currentSkill } from "@polyglot/core/current-skill";
-import { Check, Circle, CircleCheck, Flag, ListChecks } from "lucide-vue-next";
+import { CircleCheck, Flag, ListChecks, Mountain, Tags } from "lucide-vue-next";
 import { computed } from "vue";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
-import { skillHref, skillOfDay, stageHref } from "../lib/path-stage";
-import { myTopics, topicName, topicsFrom } from "../lib/path-topics";
+import { placeIn } from "../lib/path-place";
+import { type DayPart, dayParts, partOf, skillOfDay, stageDue, stageHref } from "../lib/path-stage";
+import { myTopics, topicName } from "../lib/path-topics";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
 import ClimbCard from "./ClimbCard.vue";
@@ -92,14 +80,20 @@ import PathSkillRow from "./PathSkillRow.vue";
 const props = defineProps<{ lang: string; level: LevelSummary; plan: PathPlan; opensAt: string | null }>();
 const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; topics: []; leave: []; open: [event: MouseEvent, id: string] }>();
 
-const nextTask = computed(() => props.plan.tasks.find(({ done }) => !done) ?? null);
+const PART_NAME: Readonly<Record<DayPart["id"], string>> = {
+  review: "web.review.title",
+  new: "web.review.learnTitle",
+  practice: "web.path.task.practice",
+};
+
+const place = computed(() => placeIn(props.lang));
+const parts = computed(() => dayParts(props.plan));
+/** Where the learner left off; else the first thing still to do. */
+const nextTask = computed(() => stageDue(props.plan, place.value));
+const nowPart = computed(() => nextTask.value && partOf(nextTask.value.id));
 const underWay = computed(() => props.plan.started || props.plan.tasks.some(({ done }) => done));
-const topic = computed(() => topicsFrom()[0] ?? null);
 const current = computed(() => currentSkill(props.plan));
-const ofDay = computed(() => skillOfDay(props.plan));
-const stage = computed(() => props.plan.stages.find(({ skills }) => skills.some(({ id }) => id === current.value?.id)) ?? null);
-const restOfStage = computed(() => stage.value?.skills.filter(({ id }) => id !== current.value?.id) ?? []);
-const otherStages = computed(() => props.plan.stages.filter(({ id }) => id !== stage.value?.id));
+const ofDay = computed(() => skillOfDay(props.plan, place.value?.skill));
 /** A day without a scene is the day of someone whose plan has none to play. */
 const more = computed(() => (props.plan.tasks.some(({ id }) => id === "practice") ? "practice" : "words"));
 

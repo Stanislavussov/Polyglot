@@ -12,10 +12,10 @@
       </ul>
       <template v-if="!begun">
         <p class="mt-3 text-base text-ink-muted">{{ t("web.path.scene.intro") }}</p>
+        <ToggleChip class="mt-4" :pressed="skill.done" @click="emit('tick', !skill.done)">{{ t("web.path.stepDone") }}</ToggleChip>
         <MentorNotice class="mt-4" :limit="scene.limit.value" :error-text="scene.errorText.value" />
         <div class="page-action mt-5 flex flex-wrap gap-3">
           <button type="button" class="btn-primary" :aria-label="nameOf(t('web.path.start'))" @click="press(start)">{{ t("web.path.start") }}<PaidBadge v-if="gate.gem" /></button>
-          <ToggleChip :pressed="skill.done" @click="emit('tick', !skill.done)">{{ t("web.path.stepDone") }}</ToggleChip>
         </div>
       </template>
       <div v-else class="mt-4 flex flex-wrap gap-3">
@@ -58,11 +58,14 @@
           <SuggestedWord v-for="word in scene.words.value" :key="word.text" v-bind="suggested(word.text)" @save="saveWord(word.text)">{{ word.meaning }}</SuggestedWord>
         </ul>
       </template>
+      <p v-if="left" class="mt-5 text-base font-semibold"><span class="block text-sm font-normal text-ink-muted">{{ t("web.rules.next") }}</span>{{ left.title }}</p>
+      <p v-else class="mt-5 text-base font-semibold">{{ t("web.path.todayDone") }}</p>
       <div class="mt-5 flex flex-wrap gap-3">
         <div class="page-action">
-          <a v-if="next" :href="skillHref(lang, next.id)" class="btn-primary" @click="emit('open', $event, next.id)">{{ t("web.path.scene.next") }}</a>
-          <a v-else href="/path/" class="btn-primary" @click="emit('open', $event, null)">{{ t("web.learn.hub.path.title") }}</a>
+          <a v-if="left" :href="left.href" class="btn-primary">{{ t("web.rules.next") }}</a>
+          <a v-else href="/path/" class="btn-primary" @click="emit('open', $event, null)">{{ t("web.path.open") }}</a>
         </div>
+        <a v-if="next" :href="skillHref(lang, next.id)" class="btn-secondary" @click="emit('open', $event, next.id)">{{ t("web.path.scene.next") }}</a>
         <button type="button" class="btn-secondary" @click="press(start)">{{ t("web.path.scene.again") }}</button>
       </div>
       <MentorNotice class="mt-4" :limit="scene.limit.value" :error-text="scene.errorText.value" />
@@ -115,8 +118,11 @@ import SuggestedWord from "./SuggestedWord.vue";
 import ThinkingPulse from "./ThinkingPulse.vue";
 import ToggleChip from "./ToggleChip.vue";
 
-/** `next`: the skill to go on to; null: this was the last one still open. */
-const props = defineProps<{ lang: string; skill: PathSkill; next: PathSkill | null }>();
+/**
+ * `next`: the skill to go on to; null: this was the last one still open. `left`: what the day still asks for besides a scene;
+ * null: the day is done, and another scene is only offered.
+ */
+const props = defineProps<{ lang: string; skill: PathSkill; next: PathSkill | null; left: { href: string; title: string } | null }>();
 const emit = defineEmits<{
   /** The learner says it is theirs, or takes that back. */
   tick: [done: boolean];

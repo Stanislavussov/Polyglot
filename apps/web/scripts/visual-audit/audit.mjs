@@ -63,6 +63,8 @@ export const PAGES = {
   // One skill of the Path; with LENS=long the page has the texts of C1.
   pathScene: "/path/",
   pathStage: "/review/?path=en.review",
+  // A day of the Path from its first button to the scene.
+  pathDay: "/path/",
   settings: "/settings/",
   plan: "/plan/",
   // Where the browser extension sends someone: the plans open by themselves at the line it names.
@@ -833,7 +835,14 @@ async function chooseOwnTopic(place) {
   if (!(await place.locator("[aria-labelledby=path-topics] .filter-chip[aria-pressed=false]").first().isDisabled())) throw new Error("a sixth topic can be chosen");
 }
 
-/** The plan (goal and time open, a skill ticked), the topics, then the level test: a double tap must answer only one, back, the end. */
+/** A row of the plan that is folded away, opened. */
+async function openPlanRow(page, index) {
+  const row = page.locator("article details:has(> summary)").nth(index);
+  if ((await row.getAttribute("open")) === null) await row.locator("> summary").click();
+  return row;
+}
+
+/** The plan (every row of it open), the topics, then the level test: a double tap must answer only one, back, the end. */
 async function pathWalk(page, shot) {
   const states = {};
   const check = async (state) => {
@@ -842,22 +851,19 @@ async function pathWalk(page, shot) {
     await shot(state);
   };
   await check("today");
-  await page.locator("[aria-labelledby=path-steps] details summary").nth(-2).click();
+  await openPlanRow(page, 0);
+  await openPlanRow(page, 2);
   await page.locator("[aria-labelledby=path-minutes] button").last().click();
-  const current = page.locator("[aria-current=step] h4");
-  const before = await current.textContent();
-  await page.locator("[aria-current=step] button").click();
-  if ((await current.textContent()) === before) throw new Error("a ticked skill stayed the one to do");
-  await page.locator("[aria-labelledby=path-steps] details summary").nth(-2).click();
+  const topics = await openPlanRow(page, 1);
   await check("plan");
-  await page.locator("[aria-labelledby=path-my-topics] button").click();
+  await topics.locator("button").click();
   await page.locator("#path-topics").waitFor();
   if (!(await page.locator("#path-topics").evaluate((heading) => heading === document.activeElement))) throw new Error("the topics did not take the focus");
   await chooseOwnTopic(page);
   await check("topics");
   await page.locator(".page-action .btn-primary").click();
   await page.locator("#path-today").waitFor();
-  if ((await page.locator("[aria-labelledby=path-my-topics] li").count()) !== 5) throw new Error("the topics chosen are not on the plan");
+  if ((await (await openPlanRow(page, 1)).locator("li").count()) !== 5) throw new Error("the topics chosen are not on the plan");
   await check("topics_chosen");
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
   await page.locator(".filter-chip").nth(1).click();
@@ -881,15 +887,17 @@ async function pathWalk(page, shot) {
   await page.reload();
   await page.locator(".filter-chip").first().click();
   await page.locator("#path-today").waitFor();
-  // The fixture answers every tick with that one alone, so each answer here is held back: the ticks on the page stay.
-  await page.route(/\/api\/path(\?|$)/, (route) => (route.request().method() === "PUT" ? new Promise(() => {}) : route.fallback()));
-  const steps = page.locator("[aria-current=step]");
-  for (let left = 60; (await steps.count()) > 0; left--) {
-    if (left === 0) throw new Error("ticking the steps never ends");
-    await steps.locator("button").click();
-  }
+  // With every step taken the test is what is left, so its row stands open.
+  await page.route(/\/api\/path(\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    for (const { plan } of body.languages) for (const stage of plan?.stages ?? []) for (const skill of stage.skills) skill.done = true;
+    await route.fulfill({ response, json: body });
+  });
+  await page.reload();
+  await page.locator("article details[open] .btn-secondary").waitFor();
   await check("steps_done");
-  await page.locator("[aria-labelledby=path-steps] details[open] .btn-secondary").last().click();
+  await page.locator("article details[open] .btn-secondary").click();
   await page.locator("[role=progressbar]").waitFor();
   return states;
 }
@@ -897,9 +905,10 @@ async function pathWalk(page, shot) {
 /** A skill played from its first line to the end, then the way on: a reload, the next skill, the browser's Back, the Path. */
 async function pathSceneWalk(page, shot) {
   const check = stageChecker(page, shot);
-  const name = await page.locator("[aria-current=step] h4").textContent();
   const title = page.locator("main h1");
-  await page.locator("[aria-current=step] a").click();
+  const skill = (await openPlanRow(page, 0)).locator("li a").nth(2);
+  const name = (await skill.locator("span").first().textContent()).split(" – ")[0];
+  await skill.click();
   await page.waitForURL("**/path/?lang=en&skill=*");
   if ((await title.textContent()) !== name) throw new Error("another skill opened than the one pressed");
   await check("skill");
@@ -927,7 +936,8 @@ async function pathSceneWalk(page, shot) {
   await page.waitForTimeout(700);
   if (!(await ending.evaluate((heading) => document.activeElement === heading))) throw new Error("focus did not go to the end of the scene");
   await check("done");
-  await page.locator("[aria-labelledby=scene-done] .page-action a").click();
+  if ((await page.locator("[aria-labelledby=scene-done] .page-action a").getAttribute("href")) !== "/path/") throw new Error("with the day done the way on is not the plan");
+  await page.locator("[aria-labelledby=scene-done] a[href*='skill=']").click();
   if ((await title.textContent()) === name) throw new Error("the next scene is the one just played");
   // The menu leads out of a scene too, though the page is the same.
   const menu = page.locator("aside a[href='/path/']");
@@ -975,7 +985,7 @@ async function pathStageWalk(page, shot) {
   await pathBarClear(page, "the words");
   await shot("words");
   const counted = page.waitForRequest((request) => request.method() === "GET" && new URL(request.url()).pathname === "/api/path", { timeout: 3000 });
-  await page.locator("main .block-action .btn-secondary").click();
+  await page.locator("main section[aria-live] > .btn-primary").click();
   await counted;
   // Learning new words is the same page with other cards: only words never recalled.
   const unlearnt = page.waitForRequest((request) => request.url().includes("/api/review/next?unlearnt=1"), { timeout: 5000 });
@@ -996,6 +1006,114 @@ async function pathStageWalk(page, shot) {
   await page.waitForURL("**/review/?path=en.review");
   await bar.waitFor();
   return states;
+}
+
+/**
+ * A whole day of the Ascent by the one button of each screen: the old words, the new ones saved and learnt, the scene. Left
+ * half-way in the cards and among the new words, it goes on from there.
+ */
+async function pathDayWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const answers = (id) => new URL(id, page.url()).href;
+  const { languages } = await page.evaluate(() => fetch("/api/path").then((response) => response.json()));
+  const { card } = await page.evaluate(() => fetch("/api/review/next").then((response) => response.json()));
+  const day = { review: 0, words: 0, learn: 0 };
+  const TARGET = 2;
+  const path = () => {
+    const plan = { ...languages[0].plan, started: true };
+    plan.tasks = [...Object.entries(day).map(([id, count]) => ({ id, count, target: TARGET, done: count >= TARGET })), { id: "practice", count: 0, target: 1, done: false }];
+    return { languages: [{ ...languages[0], plan }] };
+  };
+  const decks = { learnt: [1, 2, 3], unlearnt: [11, 12, 13] };
+  const deal = (deck, seen, limit = 2) => {
+    const id = seen.length < limit ? decks[deck].find((one) => !seen.includes(one)) : undefined;
+    return { card: id ? { ...card, entryId: id, front: { ...card.front, headword: `${deck}-${id}` } } : null, dueCount: 3 };
+  };
+  const asked = [];
+  let sets = 0;
+  await page.route(/\/api\/path(\?|$)/, (route) => route.fulfill({ json: path() }));
+  await page.route(/\/api\/review\/next/, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    asked.push(query.get("seen") ?? "");
+    return route.fulfill({ json: deal(query.has("learnt") ? "learnt" : "unlearnt", (query.get("seen") ?? "").split(",").filter(Boolean).map(Number)) });
+  });
+  await page.route(/\/api\/review\/\d+$/, (route) => {
+    const { rating, seen, learnt } = route.request().postDataJSON();
+    const id = Number(route.request().url().split("/").at(-1));
+    const deck = learnt ? "learnt" : "unlearnt";
+    if (learnt || rating !== "again") {
+      day[learnt ? "review" : "learn"]++;
+      decks[deck] = decks[deck].filter((one) => one !== id);
+    }
+    return route.fulfill({ json: { ...deal(deck, seen), stageUp: null } });
+  });
+  await page.route(/\/api\/word-picker\/sets/, (route) => {
+    sets++;
+    return route.fallback();
+  });
+  await page.route(/\/api\/word-picker\/runs\/.*save-all/, (route) => {
+    day.words = TARGET;
+    return route.fulfill({ json: { entries: [] } });
+  });
+  const bar = page.locator(".path-bar");
+  const word = page.locator("article.card h2").first();
+  const answer = async (grade) => {
+    const before = await word.textContent();
+    await page.locator("article.card .btn-primary").first().click();
+    await page.waitForTimeout(450);
+    await page.locator(".rating-grades button").nth(grade).click();
+    await page.waitForFunction((was) => document.querySelector("article.card h2")?.textContent !== was, before);
+  };
+  const end = page.locator("main .card h2[tabindex='-1']");
+  const on = page.locator("main .card .page-action a.btn-primary");
+
+  await page.reload();
+  await page.locator(".page-action .btn-primary").click();
+  await page.waitForURL("**/review/?path=en.review");
+  await word.waitFor();
+  await check("review");
+  await answer(0);
+  await page.goto(answers("/dictionary/"));
+  await bar.getByText("1").first().waitFor();
+  await check("elsewhere");
+  await bar.locator("a").click();
+  await page.waitForURL("**/review/?path=en.review");
+  await word.waitFor();
+  if (asked.at(-1) !== "1") throw new Error("coming back to the cards, the learner gets those just answered");
+  await answer(2);
+  await on.waitFor();
+  if (!(await end.evaluate((heading) => document.activeElement === heading))) throw new Error("focus did not go to the end of the stage");
+  if (await bar.count()) throw new Error("two ways on at the end of a stage");
+  await check("review_done");
+  await on.click();
+
+  await page.waitForURL("**/learn/pick/?path=en.words");
+  await page.locator("main ul button.card").first().click();
+  await page.locator("section[aria-live] li").first().waitFor();
+  await page.goto(answers("/dictionary/"));
+  await bar.locator("a").click();
+  await page.locator("section[aria-live] li").first().waitFor();
+  if (sets !== 1) throw new Error("coming back, the words were picked anew");
+  await check("words");
+  await page.locator("main section[aria-live] > .btn-primary").click();
+  await bar.locator(".btn-primary").waitFor();
+  await check("words_done");
+  await bar.locator(".btn-primary").click();
+
+  await page.waitForURL("**/review/?path=en.learn");
+  await word.waitFor();
+  // Two in a deal, one of them not known: the stage goes on by itself until two are.
+  await answer(0);
+  await answer(2);
+  if (await on.count()) throw new Error("the stage ended before its words were learnt");
+  await check("learn");
+  await answer(2);
+  await on.waitFor();
+  await check("learn_done");
+  await on.click();
+  await page.waitForURL("**/path/?lang=en&skill=*");
+  await page.locator("#scene-aims").waitFor();
+  return check.stages;
 }
 
 /** The list with all topics open; the way back from a topic to the list, and to another page when it was opened from there. */
@@ -1946,6 +2064,7 @@ async function audit() {
           path: pathWalk,
           pathScene: pathSceneWalk,
           pathStage: pathStageWalk,
+          pathDay: pathDayWalk,
           rules: rulesWalk,
           rulesLesson: lessonWalk,
           memes: memesWalk,

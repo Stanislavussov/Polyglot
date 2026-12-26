@@ -2,20 +2,24 @@
  * Spec — the Path leads from one page to the next:
  * 1. Every stage of the day has an address of its own, and the page it opens knows from it which stage this is.
  * 2. An address nobody made here is no stage.
- * 3. The next stage is the first one after this that is still to do; after the last there is none, back to the Path.
+ * 3. The next stage is the first one after this that is still to do; after the last come those passed over; with none left, back to the Path.
+ *    Coming back, the learner goes on with the stage they left, and with the scene they began, as long as it is not done.
  * 4. Practice opens the first skill still to do, by an address of its own on the Path; with every skill done, one of them again.
  * 5. After a scene comes what the advice puts first, then the next open skill, then those passed over; the one just played is never offered as the next.
- * 6. A page of the plan opened from the menu is its stage too; the plan followed is of the language last looked at.
+ * 6. Picking words from the menu is its stage too; Review from the menu is not, for its cards are others than the plan counts. The plan followed is of the language last looked at.
+ *    The learner sees at most three parts of a day: saving new words and learning them are one, done when both are.
  * 7. Nothing leads over the Path itself, the account, paying or a game.
  */
 import { describe, expect, it } from "vitest";
 import {
+  dayParts,
   isGuided,
   nextStage,
   pathStageIn,
   planInUse,
   skillAfter,
   skillOfDay,
+  stageDue,
   stageHref,
   stageOfPage,
 } from "./path-stage";
@@ -57,7 +61,7 @@ describe("the address of a stage", () => {
     const learnt = { ...plan(), stages: [stage("B1.1", { "B1.1.1": true })] };
     expect(stageHref("en", learnt, "practice")).toBe("/path/?lang=en&skill=B1.1.1");
     const two = { ...plan(), stages: [stage("B1.1", { "B1.1.1": true, "B1.1.2": true })] };
-    const days = [1, 2].map((day) => skillOfDay(two, new Date(2026, 11, day))?.id);
+    const days = [1, 2].map((day) => skillOfDay(two, undefined, new Date(2026, 11, day))?.id);
     expect(days).toEqual(["B1.1.2", "B1.1.1"]);
   });
 
@@ -81,12 +85,53 @@ describe("what comes next", () => {
   });
 
   it("is nothing after the last one", () => {
-    expect(nextStage(plan(), "practice")).toBeNull();
-    expect(nextStage(plan([], ["review", "words"]), "words")).toBeNull();
+    expect(nextStage(plan(["review", "words"]), "practice")).toBeNull();
+    expect(nextStage(plan(["review"], ["review", "words"]), "words")).toBeNull();
+  });
+
+  it("is what was passed over, once the last one is behind", () => {
+    expect(nextStage(plan(["words"]), "practice")?.id).toBe("review");
+    expect(nextStage(plan(["review", "practice"]), "practice")?.id).toBe("words");
   });
 
   it("starts from the first when this one has left the day's list", () => {
     expect(nextStage(plan([], ["words", "practice"]), "review")?.id).toBe("words");
+  });
+});
+
+describe("the parts of a day", () => {
+  const parts = (done: string[], tasks?: Parameters<typeof plan>[1]) =>
+    dayParts(plan(done, tasks)).map(({ id, task, done: over }) => [id, task.id, over]);
+
+  it("has the new words as one, first to save and then to learn", () => {
+    const all = ["review", "words", "learn", "practice"] as const;
+    expect(parts([], [...all])).toEqual([
+      ["review", "review", false],
+      ["new", "words", false],
+      ["practice", "practice", false],
+    ]);
+    expect(parts(["words"], [...all])[1]).toEqual(["new", "learn", false]);
+    expect(parts(["words", "learn"], [...all])[1]).toEqual(["new", "learn", true]);
+  });
+
+  it("leaves out what the day does not ask for", () => {
+    expect(parts([], ["learn"])).toEqual([["new", "learn", false]]);
+  });
+});
+
+describe("coming back to the day", () => {
+  it("goes on with the stage left, then from there", () => {
+    expect(stageDue(plan(), null)?.id).toBe("review");
+    expect(stageDue(plan(), { task: "words" })?.id).toBe("words");
+    expect(stageDue(plan(["words"]), { task: "words" })?.id).toBe("practice");
+    expect(stageDue(plan(["words", "practice"]), { task: "practice" })?.id).toBe("review");
+    expect(stageDue(plan(["review", "words", "practice"]), { task: "words" })).toBeNull();
+  });
+
+  it("goes on with the scene begun, unless it is done or gone", () => {
+    expect(stageHref("en", plan(), "practice", "B1.2.1")).toBe("/path/?lang=en&skill=B1.2.1");
+    expect(stageHref("en", plan(), "practice", "B1.1.1")).toBe("/path/?lang=en&skill=B1.1.2");
+    expect(stageHref("en", plan(), "practice", "C2.9.9")).toBe("/path/?lang=en&skill=B1.1.2");
   });
 });
 
@@ -111,9 +156,9 @@ describe("the skill after a scene", () => {
 
 describe("which stage a page is", () => {
   it("knows a stage by its page", () => {
-    expect(stageOfPage(plan(), "review")).toBe("review");
     expect(stageOfPage(plan(), "pick")).toBe("words");
-    expect(stageOfPage(plan([], ["words", "practice"]), "review")).toBeNull();
+    expect(stageOfPage(plan([], ["review", "practice"]), "pick")).toBeNull();
+    expect(stageOfPage(plan(), "review")).toBeNull();
     expect(stageOfPage(plan(), "translate")).toBeNull();
   });
 

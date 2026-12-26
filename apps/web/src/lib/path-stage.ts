@@ -2,7 +2,7 @@ import { currentSkill, skillsInTurn } from "@polyglot/core/current-skill";
 import { isGamesPage } from "./learn-modes";
 import type { PageName, PathLanguage, PathPlan, PathSkill } from "./types";
 
-type PathTask = PathPlan["tasks"][number];
+export type PathTask = PathPlan["tasks"][number];
 
 /** The parts of a day done away from the Path. A scene is played on the Path itself. */
 type AwayTask = Exclude<PathTask["id"], "practice">;
@@ -11,6 +11,33 @@ type AwayTask = Exclude<PathTask["id"], "practice">;
 export interface DayStage {
   lang: string;
   task: AwayTask;
+}
+
+/** Where the learner is on the day's plan. `skill`: of a scene under way. */
+export interface PathPlace {
+  lang: string;
+  task: PathTask["id"];
+  skill?: string;
+}
+
+/** What the learner sees of a day: saving new words and learning them are one part of it, not two. */
+export interface DayPart {
+  id: "review" | "new" | "practice";
+  /** The stage of it to do next; with all done, its last one. */
+  task: PathTask;
+  done: boolean;
+}
+
+export function partOf(task: PathTask["id"]): DayPart["id"] {
+  return task === "words" || task === "learn" ? "new" : task;
+}
+
+export function dayParts(plan: PathPlan): DayPart[] {
+  return (["review", "new", "practice"] as const).flatMap((id) => {
+    const tasks = plan.tasks.filter((task) => partOf(task.id) === id);
+    const task = tasks.find(({ done }) => !done) ?? tasks.at(-1);
+    return task ? [{ id, task, done: task.done }] : [];
+  });
 }
 
 /** Which language's plan this device looked at last. */
@@ -31,10 +58,11 @@ export function pathSkills(plan: PathPlan): PathSkill[] {
   return plan.stages.flatMap(({ skills }) => skills);
 }
 
-/** The skill of the day's scene. With every one ticked it is one of them again, another each day: the day still has a scene. */
-export function skillOfDay(plan: PathPlan, now = new Date()): PathSkill | null {
+/** The skill of the day's scene: the one begun (`begun`) and not finished, else the current one. With every one ticked it is one of them again, another each day: the day still has a scene. */
+export function skillOfDay(plan: PathPlan, begun?: string, now = new Date()): PathSkill | null {
   const all = pathSkills(plan);
-  return currentSkill(plan) ?? all[now.getDate() % all.length] ?? null;
+  const left = all.find(({ id, done }) => id === begun && !done);
+  return left ?? currentSkill(plan) ?? all[now.getDate() % all.length] ?? null;
 }
 
 /** After this one: what the advice puts first, then the next still open, then one passed over on the way; null when none is left. */
@@ -53,16 +81,23 @@ export function skillHref(lang: string, id: string): string {
 
 const AWAY_PAGE: Readonly<Record<AwayTask, string>> = { review: "/review/", words: "/learn/pick/", learn: "/review/" };
 
-export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"]): string {
+export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"], begun?: string): string {
   if (task !== "practice") return inStage(AWAY_PAGE[task], { lang, task });
-  const skill = skillOfDay(plan);
+  const skill = skillOfDay(plan, begun);
   return skill ? skillHref(lang, skill.id) : "/path/";
 }
 
-/** Null after the last one: what was skipped on the way waits on the Path itself. */
+/** After the last one come those skipped on the way; null when nothing but this one may be left. */
 export function nextStage(plan: PathPlan, current: PathTask["id"]): PathTask | null {
   const here = plan.tasks.findIndex(({ id }) => id === current);
-  return plan.tasks.slice(here + 1).find(({ done }) => !done) ?? null;
+  return [...plan.tasks.slice(here + 1), ...plan.tasks.slice(0, Math.max(here, 0))].find(({ done }) => !done) ?? null;
+}
+
+/** What to do now: the stage left half-way, else the next one after it, else the first still open; null when the day is done. */
+export function stageDue(plan: PathPlan, place: Pick<PathPlace, "task"> | null): PathTask | null {
+  const left = plan.tasks.find(({ id, done }) => id === place?.task && !done);
+  if (left) return left;
+  return place ? nextStage(plan, place.task) : (plan.tasks.find(({ done }) => !done) ?? null);
 }
 
 /** The plan followed away from the Path: of the language last looked at there, else the first that has one. */
@@ -71,10 +106,12 @@ export function planInUse(languages: PathLanguage[], chosen: string | null): { l
   return planned.find(({ lang }) => lang === chosen) ?? planned[0] ?? null;
 }
 
-/** The stage a page serves when it was opened past the Path, from the menu. */
+/**
+ * The stage a page serves when it was opened past the Path, from the menu. Not Review: its deck there mixes in words never
+ * recalled, which "repeat words" does not count, and ten cards later the bar would still say nought of ten.
+ */
 export function stageOfPage(plan: PathPlan, page: PageName): AwayTask | null {
-  const id = page === "review" ? "review" : page === "pick" ? "words" : null;
-  return plan.tasks.some((task) => task.id === id) ? id : null;
+  return page === "pick" && plan.tasks.some(({ id }) => id === "words") ? "words" : null;
 }
 
 const UNGUIDED: readonly PageName[] = ["welcome", "path", "progress", "settings", "plan", "promo", "extension", "kids"];

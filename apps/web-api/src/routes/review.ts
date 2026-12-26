@@ -23,6 +23,7 @@ const rateSchema = z.object({
   seen: seenSchema,
   dictionary: dictionarySchema,
   unlearnt: z.boolean().optional(),
+  learnt: z.boolean().optional(),
 });
 const nextQuerySchema = z.object({
   seen: z
@@ -32,6 +33,8 @@ const nextQuerySchema = z.object({
   dictionary: dictionarySchema,
   /** Only words never answered right yet: the learning of a day on the Path. */
   unlearnt: z.literal("1").optional(),
+  /** Only due words answered right before: the repeating of a day on the Path counts no others. */
+  learnt: z.literal("1").optional(),
 });
 /** Enough rows to fill a session past words shown in several languages, as the bot's overshoot. */
 const CANDIDATES_PER_CARD = 4;
@@ -100,16 +103,19 @@ async function nextCard(
   services: WebServices,
   user: User,
   seen: readonly number[],
-  { dictionary: dictionaryId, unlearnt }: { dictionary?: number; unlearnt?: boolean } = {},
+  { dictionary: dictionaryId, unlearnt, learnt }: { dictionary?: number; unlearnt?: boolean; learnt?: boolean } = {},
 ) {
   const now = new Date();
   const { flashcardLimit } = await services.settings.getDictionaryConfig();
   const candidates = (flashcardLimit + seen.length) * CANDIDATES_PER_CARD;
+  const words = () => {
+    if (unlearnt) return services.vocabularyRepository.findUnlearnt(user.id, candidates);
+    if (learnt) return services.vocabularyRepository.findDueLearnt(user.id, now, candidates);
+    return services.vocabularyRepository.findDueForSrs(user.id, now, candidates, dictionaryId);
+  };
   const [due, ahead, dueCount, dictionary] = await Promise.all([
-    unlearnt
-      ? services.vocabularyRepository.findUnlearnt(user.id, candidates)
-      : services.vocabularyRepository.findDueForSrs(user.id, now, candidates, dictionaryId),
-    unlearnt ? [] : services.vocabularyRepository.findAheadForSrs(user.id, now, candidates, dictionaryId),
+    words(),
+    unlearnt || learnt ? [] : services.vocabularyRepository.findAheadForSrs(user.id, now, candidates, dictionaryId),
     services.vocabularyRepository.countDueForSrs(user.id, now, dictionaryId),
     dictionaryId ? services.vocabularyDictionaryRepository.findOwnedById(user.id, dictionaryId) : null,
   ]);
@@ -129,6 +135,7 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
     return nextCard(services, request.learner, seen.data, {
       dictionary: query.data?.dictionary,
       unlearnt: query.data?.unlearnt === "1",
+      learnt: query.data?.learnt === "1",
     });
   });
 

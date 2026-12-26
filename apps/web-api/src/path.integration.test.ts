@@ -12,12 +12,21 @@
  * - the learner chooses the Path or studies without it, and can change their mind: without it no level is asked;
  * - the learner says what they want to get better at, in our words or their own, and any device knows it;
  * - a saved word is still to be learnt: the day counts it once it is recalled, and its cards come from what is unlearnt;
+ * - the cards of "repeat words" are the words that task counts: every answer moves it on, a new word that is due as well is not dealt;
  * - now and then the model looks at how it goes, once a week however often it is asked, and what it puts first comes
  *   first; when it fails the plan stands, and it is not asked again the same day;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
-import { learningPathRepository, momentumRepository, placementRepository, userRepository } from "@polyglot/adapter-db";
+import {
+  getDb,
+  learningPathRepository,
+  momentumRepository,
+  placementRepository,
+  userRepository,
+  vocabularyRepository,
+  wordReviewLog,
+} from "@polyglot/adapter-db";
 import { type AIPort, adviceSchema, placementSummary, sceneTurnSchema } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
@@ -235,6 +244,48 @@ describe("web level test", () => {
     expect(await tasks()).toMatchObject({ learn: 1 });
     expect(await tasks()).not.toHaveProperty("review");
     expect((await next()).card).toBeNull();
+  });
+
+  it("repeats only the words the day counts as repeated", async () => {
+    const { call, userId } = await setUp("tester", { ai: deterministicTranslateAi() });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    const save = async (text: string) =>
+      ((await call("POST", "/api/path/words", { lang: "en", text })).body as { entryId: number }).entryId;
+    const [fresh, known] = [await save("hello"), await save("house")];
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    // The new word has waited longer, so the plain deck deals it first.
+    for (const [entryId, late] of [
+      [fresh, 2],
+      [known, 1],
+    ] as const) {
+      for (const { translationId } of await vocabularyRepository.findEntrySrsRows(userId, entryId)) {
+        const dueDate = new Date(yesterday.getTime() - late * 60_000);
+        await vocabularyRepository.updateSrsState(translationId, {
+          easeFactor: 2.5,
+          interval: 1,
+          reviewCount: 1,
+          dueDate,
+        });
+      }
+    }
+    await getDb()
+      .insert(wordReviewLog)
+      .values({ userId, entryId: known, sessionType: "web", rating: "good", reviewedAt: new Date(0) });
+    const review = async () => {
+      const { languages } = (await call("GET", "/api/path")).body as {
+        languages: { plan: { tasks: { id: string }[] } }[];
+      };
+      return languages[0]?.plan.tasks.find(({ id }) => id === "review");
+    };
+    const dealt = async (deck: string) =>
+      ((await call("GET", `/api/review/next${deck}`)).body as { card: { entryId: number } | null }).card?.entryId;
+
+    expect(await review()).toMatchObject({ count: 0, target: 1, done: false });
+    expect(await dealt("")).toBe(fresh);
+    expect(await dealt("?learnt=1")).toBe(known);
+    const rated = await call("POST", `/api/review/${known}`, { rating: "again", seen: [known], learnt: true });
+    expect(rated.body).toMatchObject({ card: null });
+    expect(await review()).toMatchObject({ count: 1, target: 1, done: true });
   });
 
   it("is looked over by the model once a week, and what it puts first comes first", async () => {

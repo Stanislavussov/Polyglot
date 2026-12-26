@@ -9,7 +9,7 @@
 
     <!-- Only good news interrupts the deck; the visit's tally waits for the end of the round. -->
     <div role="status">
-      <p v-if="lastStageUp" class="mt-4 flex items-start gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-base font-semibold text-primary-soft-fg">
+      <p v-if="lastStageUp && !stage" class="mt-4 flex items-start gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-base font-semibold text-primary-soft-fg">
         <TrendingUp class="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <span class="min-w-0 break-words">{{ t("web.review.stageUp", { word: lastStageUp.word, stage: t(`web.progress.stage.${lastStageUp.stage}`) }) }}</span>
       </p>
@@ -28,10 +28,23 @@
     </div>
     <div v-else-if="!state" class="card mt-6"><MonsterLoader :label="t('web.common.loading')" /></div>
     <!-- Nothing shown yet and nothing to show: the learner has no words, so the way forward is saving one. -->
-    <div v-else-if="!card && seen.length === 0" class="card mt-6 space-y-4">
+    <div v-else-if="!card && seen.length === 0 && stage?.task !== 'review'" class="card mt-6 space-y-4">
       <p class="text-base text-ink-muted">{{ t(learning ? "web.review.learnEmpty" : "web.review.empty") }}</p>
       <a v-if="learning" class="btn-primary" :href="inStage('/learn/pick/', { lang: learning.lang, task: 'words' })">{{ t("web.learn.hub.pick.title") }}</a>
       <a v-else class="btn-primary" href="/translate/">{{ t("web.review.emptyAction") }}</a>
+    </div>
+    <!-- On the day's plan the end of a deck is a step up the Ascent: one way on, and no figures about how it went. -->
+    <div v-else-if="!card && (stage || pathNext)" class="card mt-6 space-y-4">
+      <h2 ref="ending" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t(stage ? "web.common.done" : "web.review.done") }}</h2>
+      <p class="min-h-7 text-base font-semibold" aria-live="polite">
+        <template v-if="pathNext?.settled"><span v-if="pathNext.href !== '/path/'" class="block text-sm font-normal text-ink-muted">{{ t("web.rules.next") }}</span>{{ pathNext.title }}</template>
+      </p>
+      <div class="page-action flex flex-wrap gap-2">
+        <button v-if="!stage" type="button" class="btn-secondary" :disabled="busy" @click="anotherRound">{{ t("web.review.doneMore") }}</button>
+        <!-- Held until the last answer is counted: it would lead to one thing and a moment later to another. -->
+        <button v-if="pathNext && !pathNext.settled" type="button" class="btn-primary" disabled>{{ t("web.rules.next") }}</button>
+        <a v-else class="btn-primary" :href="pathNext?.href ?? '/path/'">{{ pathNext?.label ?? t("web.path.open") }}</a>
+      </div>
     </div>
     <div v-else-if="!card" class="card mt-6 space-y-4" role="status">
       <p class="text-xl font-semibold">{{ t("web.review.done") }}</p>
@@ -165,10 +178,12 @@ import SynonymList from "./word/SynonymList.vue";
 import LangBadge from "./LangBadge.vue";
 import { Eye, Lightbulb, Settings2, Trash2, TrendingUp, Undo2 } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError, api, type ReviewDeck } from "../lib/api";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
+import { keptToday } from "../lib/kept-today";
+import { nextOnPage, pathNext } from "../lib/path-place";
 import { inStage, pathStageIn } from "../lib/path-stage";
 import { practiceStep } from "../lib/practice-log";
 import { splitAnswer } from "../lib/card-order";
@@ -198,7 +213,7 @@ const dictionaryId = Number(new URLSearchParams(window.location.search).get("dic
 const stage = pathStageIn(window.location.search);
 /** Opened as the learning of the day: words saved and not recalled yet, before the ones that are due. */
 const learning = stage?.task === "learn" ? stage : null;
-const deck: ReviewDeck = { dictionary: dictionaryId, unlearnt: learning ? true : undefined };
+const deck: ReviewDeck = { dictionary: dictionaryId, unlearnt: learning ? true : undefined, learnt: stage?.task === "review" || undefined };
 const state = ref<ReviewState | null>(null);
 const card = computed(() => state.value?.card ?? null);
 const split = computed(() =>
@@ -230,6 +245,46 @@ const seen = ref<number[]>([]);
 function markSeen(entryId: number): void {
   if (!seen.value.includes(entryId)) seen.value = [...seen.value, entryId];
 }
+
+// Left and opened again, a stage of the day goes on with the next card, not with those just answered.
+const shownToday = keptToday<{ task: string; seen: number[] }>("web.path.cards");
+if (stage) {
+  const kept = shownToday.read();
+  if (kept?.task === stage.task) seen.value = kept.seen;
+  watch(seen, (now) => shownToday.write({ task: stage.task, seen: now }));
+}
+
+// A stage has no rounds: it goes on until the plan has its words. How many it wants is known once, then counted here,
+// so that the last answer ends it at once and not a request later.
+const wanted = ref<number | null>(null);
+let counted = 0;
+watch(
+  pathNext,
+  (now) => {
+    if (stage && wanted.value === null && now?.settled && now.after === stage.task) wanted.value = now.left + counted;
+  },
+  { immediate: true },
+);
+const enough = (): boolean => wanted.value !== null && wanted.value > 0 && counted >= wanted.value;
+
+/** The deck of a stage: closed once the plan has its words, dealt anew when it runs out before that. */
+async function onStage(next: ReviewState): Promise<ReviewState> {
+  if (!stage) return next;
+  if (enough()) return { ...next, card: null };
+  if (next.card || seen.value.length === 0 || wanted.value === 0) return next;
+  seen.value = [];
+  return api.reviewNext([], deck);
+}
+
+const ending = ref<HTMLElement | null>(null);
+const ended = computed(() => state.value !== null && !failed.value && !card.value && pathNext.value !== null && (seen.value.length > 0 || stage?.task === "review"));
+watch(ended, async (now) => {
+  nextOnPage.value = now;
+  if (!now) return;
+  await nextTick();
+  // The grade pressed last is gone.
+  ending.value?.focus({ preventScroll: true });
+});
 
 // The bot's card-settings toggles, on the card itself: a change redraws this card's front in place.
 const frontFieldKeys = ["hint", "synonyms", "example"] as const satisfies readonly (keyof CardFrontFields)[];
@@ -291,7 +346,7 @@ function showNotice(key: string): void {
 async function show(next: Promise<ReviewState>): Promise<void> {
   failed.value = false;
   try {
-    state.value = await next;
+    state.value = await onStage(await next);
     revealed.value = false;
     notice.value = null;
     cardSeq.value += 1;
@@ -329,7 +384,6 @@ async function rate(rating: Rating): Promise<void> {
       api.rate(current.entryId, rating, seenWith(current.entryId), deck).then(
         (next) => {
           tally(current.front.headword, rating, next.stageUp ?? null);
-          if (!next.card) practiceStep("cards", "finished");
           return next;
         },
         (error: unknown) => {
@@ -339,6 +393,7 @@ async function rate(rating: Rating): Promise<void> {
         },
       ),
     );
+    if (!failed.value && !card.value) practiceStep("cards", "finished");
   } finally {
     busy.value = false;
   }
@@ -347,6 +402,8 @@ async function rate(rating: Rating): Promise<void> {
 function tally(word: string, rating: Rating, stageUp: WordStage | null): void {
   if (session.value.cards === 0) practiceStep("cards", "started");
   const recalled = rating === "good" || rating === "easy";
+  // As the plan counts them: an old word is repeated by any answer, a new one is learnt once it is known.
+  if (!learning || rating !== "again") counted++;
   session.value = {
     cards: session.value.cards + 1,
     recalled: session.value.recalled + (recalled ? 1 : 0),
@@ -447,7 +504,10 @@ function onKey(event: KeyboardEvent): void {
   }
 }
 
-onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKey);
+  nextOnPage.value = false;
+});
 
 onMounted(async () => {
   window.addEventListener("keydown", onKey);

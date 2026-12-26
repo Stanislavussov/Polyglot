@@ -243,6 +243,8 @@ export interface VocabularyRepository {
   countAddedBetween(userId: number, from: Date, to: Date): Promise<number>;
   /** Words never answered right yet, in cards or in a game, the newest first. */
   findUnlearnt(userId: number, limit: number): Promise<SrsDueVocabularyCard[]>;
+  /** The rest of `findDueForSrs`: due and answered right before, as `countForDay` counts `due`. */
+  findDueLearnt(userId: number, now: Date, limit: number): Promise<SrsDueVocabularyCard[]>;
   countForDay(userId: number, now: Date, stretch: { start: Date; end: Date }): Promise<DayWordCounts>;
   updateSrsState(translationId: number, state: UpdateSrsStateInput): Promise<void>;
   /** Live SRS rows of one owned entry — a rating grades the word, so every language row is rescheduled. */

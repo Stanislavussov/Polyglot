@@ -1,8 +1,8 @@
 <template>
   <section class="space-y-4">
     <template v-if="!inSheet">
-      <BackLink href="/learn/" :label="t('web.nav.learn')" />
-      <h1 class="page-title">{{ t("web.learn.pick") }}</h1>
+      <BackLink :href="stage ? '/path/' : '/learn/'" :label="t(stage ? 'web.learn.hub.path.title' : 'web.nav.learn')" />
+      <h1 class="page-title">{{ t(stage ? "web.review.learnTitle" : "web.learn.pick") }}</h1>
     </template>
 
     <MonsterLoader v-if="loading" compact :label="t('web.common.loading')" />
@@ -12,7 +12,7 @@
     <template v-else-if="!set && !busy">
       <p class="text-base text-ink-muted">{{ empty ? t("web.learn.pick.nothingNew") : t("web.learn.pick.intro") }}</p>
       <!-- The language comes first and stays in view: asked after the tap, it opened below the list, off-screen on a phone. -->
-      <div v-if="langs.length > 1">
+      <div v-if="langs.length > 1 && !stage">
         <label class="mb-1 block text-sm font-medium" for="pick-lang">{{ t("web.learn.pick.chooseLang") }}</label>
         <AppSelect id="pick-lang" v-model="lang" :options="langs.map((option) => ({ value: option.code, label: option.name, lang: option.code }))" />
       </div>
@@ -26,9 +26,10 @@
             </button>
           </li>
         </ul>
-        <h2 class="pt-3 text-xl font-bold">{{ t("web.learn.pick.otherTopics") }}</h2>
+        <h2 v-if="allTopics" class="pt-3 text-xl font-bold">{{ t("web.learn.pick.otherTopics") }}</h2>
       </section>
-      <ul class="grid gap-3 sm:grid-cols-2">
+      <button v-if="!allTopics" type="button" class="btn-secondary max-md:w-full" @click="othersAsked = true">{{ t("web.learn.pick.otherTopics") }}</button>
+      <ul v-if="allTopics" class="grid gap-3 sm:grid-cols-2">
         <li v-for="preset in offered" :key="preset.id" class="grid">
           <!-- Room for two lines, so a deal of longer titles does not move the button below. -->
           <button type="button" class="card flex min-h-24 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="generate({ presetId: preset.id })">
@@ -36,7 +37,7 @@
           </button>
         </li>
       </ul>
-      <button v-if="shownPresets.length > TOPICS_AT_ONCE" type="button" class="btn-secondary max-md:w-full" @click="dealTopics">
+      <button v-if="allTopics && shownPresets.length > TOPICS_AT_ONCE" type="button" class="btn-secondary max-md:w-full" @click="dealTopics">
         <RefreshCw class="size-5" aria-hidden="true" />{{ t("web.learn.pick.otherTopics") }}
       </button>
     </template>
@@ -47,6 +48,7 @@
 
     <section v-if="set && !busy" class="space-y-4" aria-live="polite">
       <h2 class="flex items-center gap-3 text-2xl font-semibold"><TopicIcon :slug="openedSlug" />{{ set.run.title }}</h2>
+      <button v-if="stage" type="button" class="btn-primary max-md:w-full" :disabled="allSaved" @click="saveAll">{{ t("web.learn.pick.saveAll") }}</button>
       <ul class="space-y-3">
         <li v-for="item in set.items" :key="item.id">
           <PickItemCard
@@ -63,11 +65,16 @@
           />
         </li>
       </ul>
+      <!-- On the day's plan nothing here floats: the bar of the plan does, and it leads on. -->
+      <div v-if="stage" class="flex flex-wrap gap-2">
+        <button type="button" class="btn-secondary" @click="leaveSet">{{ t("web.learn.pick.otherTopics") }}</button>
+        <button type="button" class="btn-secondary" @click="opened && generate(opened)">{{ t("web.learn.pick.more") }}</button>
+      </div>
       <!-- Right-handed thumb zone: the main action, more words, sits last on the right. -->
-      <div class="flex justify-end gap-2 max-md:contents">
+      <div v-else class="flex justify-end gap-2 max-md:contents">
         <button type="button" class="btn-secondary max-md:mt-4 max-md:w-full" @click="leaveSet">{{ t("web.learn.pick.otherTopics") }}</button>
         <div class="block-action flex justify-end gap-2 max-md:mt-4">
-          <button type="button" class="btn-secondary" :disabled="set.items.every((item) => saveState(item) === 'saved')" @click="saveAll">
+          <button type="button" class="btn-secondary" :disabled="allSaved" @click="saveAll">
             {{ t("web.learn.pick.saveAll") }}
           </button>
           <button type="button" class="btn-primary" @click="opened && generate(opened)">{{ t("web.learn.pick.more") }}</button>
@@ -85,6 +92,7 @@ import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { markStep } from "../lib/first-steps";
 import { loadMe } from "../lib/me-store";
+import { keptToday } from "../lib/kept-today";
 import { pathStageIn } from "../lib/path-stage";
 import { topicName, topicsFrom } from "../lib/path-topics";
 import { practiceStep } from "../lib/practice-log";
@@ -100,13 +108,15 @@ import PickItemCard from "./PickItemCard.vue";
 import TopicIcon from "./TopicIcon.vue";
 
 /** `inSheet`: one of the first steps, over the page the learner is on; the sheet has the title and the way back. */
-defineProps<{ inSheet?: boolean }>();
+const props = defineProps<{ inSheet?: boolean }>();
+
+/** Opened as a stage of the day: the words are for the language of that plan. */
+const stage = props.inSheet ? null : pathStageIn(window.location.search);
 
 const loading = ref(true);
 const noLanguage = ref(false);
 const presets = ref<PickPreset[]>([]);
-/** Opened as a stage of the day: the words are for the language of that plan. */
-const lang = ref<string | undefined>(pathStageIn(window.location.search)?.lang);
+const lang = ref<string | undefined>(stage?.lang);
 const set = ref<PickedSet | null>(null);
 const busy = ref(false);
 const empty = ref(false);
@@ -137,6 +147,9 @@ const openedSlug = computed(() => {
 /** Nothing new was left in these a moment ago: asked again, they would cost a try and give the same. */
 const usedUp = ref<string[]>([]);
 const ownTopics = computed(() => topicsFrom().filter((topic) => !usedUp.value.includes(topic)));
+const othersAsked = ref(false);
+/** On the day's plan the learner's own topics come alone, the rest at a tap: one thing to choose from, not two. */
+const allTopics = computed(() => !stage || othersAsked.value || ownTopics.value.length === 0);
 watch(lang, () => {
   deal.value = 0;
 });
@@ -192,6 +205,8 @@ function saveState(item: PickItem): SaveState {
   if (removedIds.value.has(item.id)) return "removed";
   return item.saved ? "saved" : "unsaved";
 }
+
+const allSaved = computed(() => set.value?.items.every((item) => saveState(item) === "saved") ?? false);
 
 function toggled(ids: Set<number>, id: number, on: boolean): Set<number> {
   const next = new Set(ids);
@@ -256,6 +271,28 @@ async function saveAll(): Promise<void> {
   } catch {
     errorKey.value = "web.learn.pick.stale";
   }
+}
+
+// Left half-way, the stage opens on the same words: to pick them anew would cost another try.
+interface Picked {
+  lang: string;
+  set: PickedSet;
+  opened: PickSource | null;
+  removed: number[];
+}
+if (stage) {
+  const pickedToday = keptToday<Picked>("web.path.picked");
+  const kept = pickedToday.read();
+  if (kept?.lang === stage.lang) {
+    set.value = kept.set;
+    opened.value = kept.opened;
+    removedIds.value = new Set(kept.removed);
+  }
+  watch(
+    [set, removedIds],
+    () => pickedToday.write(set.value && { lang: stage.lang, set: set.value, opened: opened.value, removed: [...removedIds.value] }),
+    { deep: true },
+  );
 }
 
 onMounted(async () => {

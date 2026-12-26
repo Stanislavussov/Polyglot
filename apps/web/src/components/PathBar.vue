@@ -1,13 +1,15 @@
 <template>
   <!-- The day's plan over the whole site: it says which stage is due or asked here, and leads on to the next one. -->
-  <nav v-if="stage || (plan?.started && due)" ref="bar" :aria-label="t('web.learn.hub.path.title')" class="path-bar" :style="{ '--path-bar-bottom': `${dockHeight + GAP}px` }">
+  <nav v-if="shown && !nextOnPage" ref="bar" :aria-label="t('web.learn.hub.path.title')" class="path-bar" :style="{ '--path-bar-bottom': `${dockHeight + GAP}px` }">
     <div v-if="!languages && !failed" class="flex min-h-11 flex-1 items-center" role="status" :aria-label="t('web.common.loading')">
       <div class="skeleton h-5 w-48 rounded-lg" />
     </div>
     <template v-else>
-      <component :is="here?.done ? CircleCheck : FlagTriangleRight" class="size-6 shrink-0 max-[359px]:hidden" aria-hidden="true" />
-      <p class="min-w-0 flex-1 text-sm font-semibold md:text-base" aria-live="polite">{{ text }}<span v-if="here?.done" class="sr-only"> – {{ t("web.path.done") }}</span><span v-if="topic" class="block truncate text-sm font-normal">{{ t("web.path.topics.today", { topic: topicName(topic) }) }}</span></p>
-      <a :href="next.href" :class="[here?.done ? 'btn-primary' : 'btn-secondary', 'shrink-0 !px-4']" :aria-label="`${next.label}: ${next.title}`" @click="open">
+      <CircleCheck v-if="here?.done" class="size-6 shrink-0 max-[359px]:hidden" aria-hidden="true" />
+      <p class="min-w-0 flex-1 text-sm font-semibold md:text-base" aria-live="polite"><span v-if="parts.length > 1" class="mb-1 flex max-w-24 gap-1" aria-hidden="true"><span v-for="part in parts" :key="part.id" :class="['h-1 flex-1 rounded-full bg-current', part.done || part.id === herePart ? '' : 'opacity-30']" /></span>{{ text }}<span v-if="here?.done" class="sr-only"> – {{ t("web.path.done") }}</span><span v-if="topic" class="block truncate text-sm font-normal">{{ t("web.path.topics.today", { topic: topicName(topic) }) }}</span></p>
+      <!-- Half-way through a stage the way on is a skip and says so: "Next" would read as the way to go on with it. -->
+      <a v-if="at && plan && !here?.done && nextTask" :href="next.href" class="state-layer flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold" @click="open">{{ t("web.rules.skip") }}</a>
+      <a v-else-if="!at || !plan || here?.done" :href="next.href" :class="[here?.done ? 'btn-primary' : 'btn-secondary', 'shrink-0 !px-4']" :aria-label="`${next.label}: ${next.title}`" @click="open">
         {{ next.label }}<ChevronRight class="size-5" aria-hidden="true" />
       </a>
       <button v-if="!at" type="button" class="state-layer -ml-2 grid size-11 shrink-0 place-items-center rounded-full" :aria-label="t('web.push.noticeClose')" @click="putAway">
@@ -18,13 +20,15 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronRight, CircleCheck, FlagTriangleRight, X } from "lucide-vue-next";
-import { computed, onBeforeUnmount, useTemplateRef, watch } from "vue";
+import { ChevronRight, CircleCheck, X } from "lucide-vue-next";
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch, watchEffect } from "vue";
 import { t } from "../lib/i18n";
 import { markStep } from "../lib/first-steps";
 import { dockHeight, pathBarHeight } from "../lib/mobile-dock";
 import { isPlainClick } from "../lib/navigation";
-import { type DayStage, nextStage, PATH_LANG_KEY, planInUse, stageHref, stageOfPage } from "../lib/path-stage";
+import { keptToday } from "../lib/kept-today";
+import { nextOnPage, pathNext, placeIn, rememberPlace } from "../lib/path-place";
+import { type DayStage, dayParts, nextStage, PATH_LANG_KEY, partOf, planInUse, stageDue, stageHref, stageOfPage } from "../lib/path-stage";
 import { topicName, topicsFrom } from "../lib/path-topics";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { toast } from "../lib/toast";
@@ -40,30 +44,15 @@ const emit = defineEmits<{ go: [href: string] }>();
 
 // The bar of a day under way stands from the first frame: coming with the answer, it would push the page's own buttons up.
 // Under a new name when the shape of the plan changes: the old one would not draw.
-const KNOWN_KEY = "web.pathBar.known.2";
-const today = new Date().toDateString();
-function known(): PathLanguage[] | null {
-  try {
-    const kept = JSON.parse(localStorage.getItem(KNOWN_KEY) ?? "null") as { day: string; languages: PathLanguage[] } | null;
-    return kept?.day === today ? kept.languages : null;
-  } catch {
-    return null;
-  }
-}
-
-const { languages, failed, load, refresh, save } = usePath(known());
-watch(languages, (now) => {
-  try {
-    if (now?.some(({ plan: day }) => day?.started)) localStorage.setItem(KNOWN_KEY, JSON.stringify({ day: today, languages: now }));
-    else localStorage.removeItem(KNOWN_KEY);
-  } catch {
-    // Storage off: the bar comes with the server's answer.
-  }
-});
+const known = keptToday<PathLanguage[]>("web.pathBar.known.3");
+const { languages, failed, load, refresh, save } = usePath(known.read());
+watch(languages, (now) => known.write(now?.some(({ plan: day }) => day?.started) ? now : null));
 const used = computed(() => languages.value && planInUse(languages.value, props.stage?.lang ?? localStorage.getItem(PATH_LANG_KEY)));
 const lang = computed(() => props.stage?.lang ?? used.value?.lang ?? "");
 const plan = computed(() => (used.value?.lang === lang.value ? used.value.plan : null));
-const due = computed(() => plan.value?.tasks.find(({ done }) => !done) ?? null);
+const place = computed(() => placeIn(lang.value));
+const due = computed(() => plan.value && stageDue(plan.value, place.value));
+const shown = computed(() => props.stage !== null || Boolean(plan.value?.started && due.value));
 /** The stage this page is; null on a page that is none of the plan. */
 const at = computed(() => props.stage?.task ?? (plan.value && stageOfPage(plan.value, props.page)));
 const here = computed(() => (at.value ? (plan.value?.tasks.find(({ id }) => id === at.value) ?? null) : due.value));
@@ -75,11 +64,15 @@ const text = computed(() => (here.value ? taskText(here.value) : t("web.learn.hu
 /** The new words are about the topic of the day; the cards to repeat are not. */
 const topic = computed(() => (at.value === "words" ? (topicsFrom()[0] ?? null) : null));
 
+const parts = computed(() => (plan.value ? dayParts(plan.value) : []));
+const herePart = computed(() => here.value && partOf(here.value.id));
+
+const nextTask = computed(() => plan.value && (at.value ? nextStage(plan.value, at.value) : due.value));
 const next = computed(() => {
-  const task = plan.value && (at.value ? nextStage(plan.value, at.value) : due.value);
-  if (plan.value && task)
-    return { href: stageHref(lang.value, plan.value, task.id), label: t("web.rules.next"), title: taskText(task) };
-  return { href: PATH, label: t("web.learn.hub.path.title"), title: t("web.path.open") };
+  const task = nextTask.value;
+  if (!plan.value || !task) return { href: PATH, label: t("web.path.open"), title: t("web.path.todayDone") };
+  const href = stageHref(lang.value, plan.value, task.id, place.value?.skill);
+  return { href, label: t(at.value ? "web.rules.next" : "web.rules.goOn"), title: taskText(task) };
 });
 
 function open(event: MouseEvent): void {
@@ -94,7 +87,17 @@ function putAway(): void {
 }
 
 // Read anew at every page: what was done on the way changes what is left.
-watch(() => [props.page, props.stage?.task], load, { immediate: true });
+const read = ref(false);
+watch(
+  () => [props.page, props.stage?.task],
+  async () => {
+    if (props.stage) rememberPlace({ lang: props.stage.lang, task: props.stage.task });
+    read.value = false;
+    await load();
+    read.value = true;
+  },
+  { immediate: true },
+);
 
 // A stage opened from the Path sets the day going. Told once: a save that failed would otherwise be tried without end.
 let told = false;
@@ -104,7 +107,20 @@ watch(plan, (now) => {
   markStep("planBegun");
   void save({ lang: props.stage.lang, started: true });
 });
-refreshAfterWrites(refresh);
+const behind = refreshAfterWrites(refresh);
+
+watchEffect(() => {
+  const day = plan.value;
+  // Not read yet is no reason to say there is no plan: the page waits for it.
+  if (!shown.value || (!day && read.value)) pathNext.value = null;
+  else
+    pathNext.value = {
+      after: at.value,
+      ...next.value,
+      left: here.value ? here.value.target - here.value.count : 0,
+      settled: day !== null && read.value && !behind.value,
+    };
+});
 
 // What floats or sticks at the foot of the page moves up by this much (AppShell).
 const bar = useTemplateRef<HTMLElement>("bar");
@@ -126,5 +142,6 @@ watch(
 onBeforeUnmount(() => {
   observer.disconnect();
   pathBarHeight.value = 0;
+  pathNext.value = null;
 });
 </script>
