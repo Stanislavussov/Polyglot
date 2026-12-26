@@ -470,6 +470,18 @@ describe("review deck notifications", () => {
   });
 });
 
+/** The pauses between retries are seconds long: skipped, not sat through against the test's own time limit. */
+async function skippingRetryPauses<T>(run: () => Promise<T>): Promise<T> {
+  vi.useFakeTimers({ toFake: ["setTimeout"] });
+  try {
+    const running = run();
+    await vi.runAllTimersAsync();
+    return await running;
+  } finally {
+    vi.useRealTimers();
+  }
+}
+
 describe("checkAndSend", () => {
   let mockSendFn: SendFn;
 
@@ -516,7 +528,7 @@ describe("checkAndSend", () => {
     expect(result.errors).toBe(0);
   });
 
-  it("logs and continues on send error", { timeout: 15000 }, async () => {
+  it("logs and continues on send error", async () => {
     const failSend = vi.fn().mockRejectedValue(new Error("Telegram API error"));
     const user2: NotificationUser = {
       ...mockUser,
@@ -529,24 +541,24 @@ describe("checkAndSend", () => {
       getUsersForWindow: vi.fn().mockResolvedValue([mockUser, user2]),
     });
 
-    const result = await checkAndSend(failSend, deps);
+    const result = await skippingRetryPauses(() => checkAndSend(failSend, deps));
 
     expect(result.errors).toBe(2);
     expect(result.sent).toBe(0);
     expect(mockLogger.error).toHaveBeenCalled();
   });
 
-  it("retries failed sends up to 3 times before giving up", { timeout: 15000 }, async () => {
+  it("retries failed sends up to 3 times before giving up", async () => {
     const failSend = vi.fn().mockRejectedValue(new Error("Telegram API error"));
     const deps = buildSchedulerDeps();
 
-    await checkAndSend(failSend, deps);
+    await skippingRetryPauses(() => checkAndSend(failSend, deps));
 
     expect(failSend).toHaveBeenCalledTimes(3);
     expect(mockLogger.warn).toHaveBeenCalledTimes(2);
   });
 
-  it("succeeds on retry when transient error resolves", { timeout: 15000 }, async () => {
+  it("succeeds on retry when transient error resolves", async () => {
     let callCount = 0;
     const transientFailSend = vi.fn().mockImplementation(async () => {
       callCount++;
@@ -556,7 +568,7 @@ describe("checkAndSend", () => {
     });
     const deps = buildSchedulerDeps();
 
-    const result = await checkAndSend(transientFailSend, deps);
+    const result = await skippingRetryPauses(() => checkAndSend(transientFailSend, deps));
 
     expect(transientFailSend).toHaveBeenCalledTimes(3);
     expect(result.sent).toBe(1);
@@ -597,7 +609,7 @@ describe("checkAndSend", () => {
       getUsersForWindow: vi.fn().mockRejectedValue(new Error("DB down")),
     });
 
-    const result = await checkAndSend(mockSendFn, deps);
+    const result = await skippingRetryPauses(() => checkAndSend(mockSendFn, deps));
 
     expect(result.errors).toBe(1);
     expect(result.sent).toBe(0);
@@ -851,7 +863,7 @@ describe("processLapsedUsers", () => {
     const deps = lapsedDeps();
     const failSend = vi.fn().mockRejectedValue(new Error("Telegram error"));
 
-    const result = await processLapsedUsers(failSend, mockReEngagementSend, deps);
+    const result = await skippingRetryPauses(() => processLapsedUsers(failSend, mockReEngagementSend, deps));
 
     expect(deps.recordReEngagement).not.toHaveBeenCalled();
     expect(deps.disableNotifications).not.toHaveBeenCalled();

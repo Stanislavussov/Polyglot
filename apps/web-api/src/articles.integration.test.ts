@@ -81,14 +81,12 @@ async function arrange() {
 }
 
 async function waitForCompleted(web: Awaited<ReturnType<typeof arrange>>["web"], cookie: string, id: number) {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
+  return vi.waitFor(async () => {
     const res = await web.call(cookie, "GET", `/api/articles/${id}`);
     const body = res.body as { article: { status: string }; phrases: { id: number; phrase: string }[] };
-    if (body.article.status === "completed") return body;
-    if (body.article.status === "failed") throw new Error("article run failed");
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
-  throw new Error(`article ${id} never completed`);
+    expect(body.article.status).toBe("completed");
+    return body;
+  });
 }
 
 beforeEach(() => {
