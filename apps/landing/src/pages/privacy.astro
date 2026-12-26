@@ -66,7 +66,7 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
     <p class="text-ink-muted">We do not sell data and show no advertising. These services process it for us:</p>
     <ul class={`${list} mt-3`}>
       <li>OpenRouter, and the AI companies it passes a request to (Google, OpenAI, ElevenLabs and xAI), receive what the answer needs: the word with its sentence, your text or question, the photo, your voice, the sound of a conversation or lesson, or the text to read aloud. We do not send them your name or account, but they receive what you say, write or show yourself.</li>
-      <li>YouTube (Google) shows the videos and their pictures, and receives your IP address when a page has them. Google also delivers the fonts of our pages.</li>
+      <li>YouTube (Google) delivers the pictures of videos and channels, and receives your IP address when a page has them. Videos themselves open on YouTube, under its own rules.</li>
       <li>Telegram carries the messages between you and the bot.</li>
       <li>The company that makes your browser, such as Google, Apple or Mozilla, delivers browser notifications if you switch them on.</li>
       <li>Wikipedia receives the word or the name of an article from our server when you ask what something is. It does not receive the sentence, your account or your IP address.</li>
@@ -76,15 +76,34 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
       <li>Telegram or Google confirms who you are when you sign in with them.</li>
       <li>Comgate, a Czech payment company, takes card payments on our website, never in the extension. On its own page it receives your card details and email; from us it receives the plan, the price, your language and your account number. It tells us whether the payment went through, together with that email, which we do not keep. If your plan renews, Comgate keeps what it needs to charge the card again each month; when you turn the renewal off on our website, we stop asking for that charge.</li>
     </ul>
-    <p class="text-ink-muted mt-3">Some of these companies may process data outside your country. We may also disclose data when the law requires it.</p>
+    <p class="text-ink-muted mt-3">
+      Telegram, Google when you sign in with it, YouTube and Comgate decide for themselves how they use what they receive, and have their own privacy policies.
+      The others may use the data only to do their work for us. We may also disclose data when the law requires it.
+    </p>
+    <p class="text-ink-muted mt-3">
+      <strong>Outside the European Union:</strong> some of these companies, or the servers they use, are in other countries, above all in the United States.
+      EU law allows this when the European Commission has decided that the country, or a company on its list, protects data well enough,
+      or when the company has signed the standard contractual clauses of the Commission. Write to us to learn which of the two applies to a company, and to get a copy of the clauses.
+    </p>
 
     <h2 class={h2}>Why we may use the data</h2>
     <ul class={list}>
       <li><strong>To give you the service you asked for</strong> under our <a href="/terms/" class="text-link">terms</a>: your account, dictionary, answers, practice, friends and payments.</li>
       <li><strong>Because we have a fair reason</strong> that does not harm you: keeping the service safe, finding faults, counting limits and understanding which features are used.</li>
-      <li><strong>Because you agreed:</strong> notifications, the microphone, the camera, and keeping words from the extension. You can switch each of them off at any time.</li>
+      <li><strong>Because you agreed:</strong> notifications, the microphone, the camera, and keeping words from the extension. You can switch each of them off at any time; what was done before that stays lawful.</li>
       <li><strong>Because the law requires it:</strong> records of payments for accounting. These stay as long as the law says, even after the account is deleted.</li>
     </ul>
+    <p class="text-ink-muted mt-3">
+      Nobody makes you give us data. Without an identifier to sign in with there can be no account, and without the text of a question there can be no answer; the rest is up to you.
+      The program chooses by itself which words you repeat and estimates your level, but it takes no decision about you that has legal effect or affects you as strongly.
+    </p>
+
+    <h2 class={h2}>Cookies</h2>
+    <p class="text-ink-muted">
+      We use no advertising or tracking cookies, so there is nothing to ask you about. The web app keeps only what it needs to work: a cookie that remembers that you are signed in,
+      and in the browser's own storage your settings, recent translations and mentor chats, progress in games and kids mode, and pages saved for use without internet.
+      Clearing the site's data in your browser deletes them. On the sign-in page Telegram's button is loaded from Telegram, which may use its own cookies.
+    </p>
 
     <h2 class={h2}>Children</h2>
     <p class="text-ink-muted">
@@ -104,9 +123,9 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
     <h2 class={h2}>Your choices</h2>
     <p class="text-ink-muted">
       You can delete saved words and disconnect a browser on the website at any time. To get a copy of your data, correct it,
-      object to its use, limit it, move it to another service or delete your account with everything in it, write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>.
-      If you think we handle your data wrongly, you can also complain to the data protection authority of your country; in the Czech Republic it is the Office for Personal Data Protection.
+      object to its use, limit it, move it to another service or delete your account with everything in it, write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>. It is free, and we answer within a month. This also goes for you if somebody recorded you or put your data here.
+      If you think we handle your data wrongly, you can also complain to the data protection authority of your country; in the Czech Republic it is the Office for Personal Data Protection, <a href="https://uoou.gov.cz/" class="text-link">uoou.gov.cz</a>.
     </p>
-    <p class="text-ink-muted mt-3">When this policy changes, the new text and date appear on this page.</p>
+    <p class="text-ink-muted mt-3">When this policy changes, the new text and date appear on this page. We tell you about an important change in the service or by message.</p>
   </article>
 </SiteLayout>

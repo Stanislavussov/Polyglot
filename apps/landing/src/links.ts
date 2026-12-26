@@ -10,5 +10,7 @@ export const SELLER = {
   name: "BOOKCAMP s.r.o.",
   address: "Rybná 716/24, Staré Město, 110 00 Praha 1, Czech Republic",
   companyNumber: "06176615",
+  addressCs: "Rybná 716/24, Staré Město, 110 00 Praha 1",
   register: "Commercial Register kept by the Municipal Court in Prague, file no. C 277532",
+  registerCs: "zapsaná v obchodním rejstříku vedeném Městským soudem v Praze, spisová značka C 277532",
 };

@@ -1053,6 +1053,7 @@
   "web.plan.trialKept": "Kupte teď a bezplatné dny vám zůstanou: placený měsíc začne {date}.",
   "web.plan.buyHint": "Karta, Apple Pay nebo Google Pay. Obnovuje se každý měsíc za plnou cenu, dokud obnovení nevypnete.",
   "web.plan.buyOnceHint": "Karta, Apple Pay nebo Google Pay. Platíte za jeden měsíc, sám se neobnoví.",
+  "web.plan.withdrawHint": "Tarif se otevře hned po zaplacení. Do 14 dnů můžete od smlouvy odstoupit a vrátíme vám celou částku.",
   "web.plan.terms": "Zaplacením přijímáte obchodní podmínky a pravidla vrácení peněz",
   "web.plan.paid": "Platba proběhla. Váš tarif je aktivní.",
   "web.plan.paymentPending": "Čekáme, až banka platbu potvrdí. Stránka se sama aktualizuje.",

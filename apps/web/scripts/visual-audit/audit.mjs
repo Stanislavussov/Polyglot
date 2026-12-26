@@ -45,7 +45,7 @@ const ME = /\/api\/me(\?|$)/;
 
 // The type scale of @docs/agents/web-design.md; 12px is the phone navigation bar's label only.
 const TYPE_SCALE = new Set(["12px", "15px", "17px", "20px", "24px", "30px"]);
-const FONT_FAMILIES = new Set(["DM Sans", "Manrope"]);
+const FONT_FAMILIES = new Set(["DM Sans Variable", "Manrope Variable"]);
 
 export const PAGES = {
   translate: "/translate/",

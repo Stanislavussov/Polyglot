@@ -1,22 +1,26 @@
 ---
+import "@fontsource-variable/dm-sans/wght.css";
+import "@fontsource-variable/dm-sans/wght-italic.css";
+import "@fontsource-variable/manrope/wght.css";
 import "../styles/global.css";
 import MonsterMark from "../../../web/src/components/MonsterMark.vue";
-import { SITE_URL, SUPPORT_EMAIL, TELEGRAM_URL, WEB_APP_URL } from "../links";
+import { SELLER, SITE_URL, SUPPORT_EMAIL, TELEGRAM_URL, WEB_APP_URL } from "../links";
 
 interface Props {
   title: string;
   description: string;
   path?: string;
+  lang?: string;
 }
 
-const { title, description, path = "" } = Astro.props;
+const { title, description, path = "", lang = "en" } = Astro.props;
 const url = SITE_URL + path;
 const image = `${SITE_URL}images/share.png`;
 ---
 
 <!doctype html>
 <!-- One theme on purpose: the app's dark one, whatever the visitor's system prefers. -->
-<html lang="en" data-theme="dark">
+<html lang={lang} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,12 +28,6 @@ const image = `${SITE_URL}images/share.png`;
     <link rel="icon" type="image/png" sizes="180x180" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <meta name="theme-color" content="#0a0b0c" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@600;700;800&display=swap"
-    />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="robots" content="index, follow" />
@@ -69,7 +67,8 @@ const image = `${SITE_URL}images/share.png`;
 
     <footer class="relative border-t border-line bg-canvas">
       <div class="wrap flex flex-wrap items-center gap-x-7 gap-y-1 py-6 text-sm text-ink-muted">
-        <p class="mr-auto py-3">Polyglot Monster</p>
+        <!-- Czech law (Civil Code § 435, Corporations Act § 7) asks for the company on its website, not only in the terms. -->
+        <p class="mr-auto py-3">Polyglot Monster · {SELLER.name}, IČO {SELLER.companyNumber}, {SELLER.address}</p>
         <a class="py-3 hover:text-ink" href={WEB_APP_URL}>Web app</a>
         <a class="py-3 hover:text-ink" href={TELEGRAM_URL}>Telegram bot</a>
         <a class="py-3 hover:text-ink" href="/terms/">Terms of service and refunds</a>

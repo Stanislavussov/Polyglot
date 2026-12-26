@@ -149,7 +149,8 @@ Behavioral invariants, not API surface — read source for signatures.
 - **Per-channel providers, shared rules.** Telegram ToS: digital goods inside the bot are
   sold for Stars only, and the bot must never link out to the web checkout. The web sells
   by card through Comgate (Czech PSP: no reverse-charge VAT on its fees, so a Czech
-  non-VAT-payer stays outside the "identifikovaná osoba" regime). Both reach core through
+  non-VAT-payer stays outside the "identifikovaná osoba" regime for the payment service; other foreign suppliers can still
+  bring it in, see `@docs/decisions/2026-12-26-terms-of-service.md`). Both reach core through
   ports; neither app decides prices, upgrades or grants.
 - `decidePurchase` / `purchasableLadder` are the only upgrade rules; `grantPaidPeriod` is the
   only way a paid month opens.

@@ -110,9 +110,10 @@
       <LockKeyhole class="size-4 shrink-0" aria-hidden="true" />
       {{ t(hintKey(info)) }}
     </p>
+    <p v-if="info?.checkout" class="mt-2 text-sm text-ink-muted">{{ t("web.plan.withdrawHint") }}</p>
     <a
       v-if="info?.checkout"
-      :href="TERMS_URL"
+      :href="termsUrl(lang)"
       target="_blank"
       rel="noopener"
       class="mt-2 inline-flex min-h-11 items-center text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
@@ -164,8 +165,8 @@ import { Check, CircleAlert, CircleCheck, Gift, LockKeyhole } from "lucide-vue-n
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { pollLoop } from "../lib/poll-loop";
-import { t } from "../lib/i18n";
-import { TERMS_URL } from "../lib/legal";
+import { lang, t } from "../lib/i18n";
+import { termsUrl } from "../lib/legal";
 import { longDate } from "../lib/long-date";
 import { me, refreshMe } from "../lib/me-store";
 import { openedIn, PAID_FEATURES, PLAN_ROWS } from "../lib/paid-features";

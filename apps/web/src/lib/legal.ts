@@ -1,7 +1,13 @@
 import type { PageName } from "./types";
 
-export const TERMS_URL = "https://polyglot.monster/terms/";
-export const PRIVACY_URL = "https://polyglot.monster/privacy/";
+const SITE = "https://polyglot.monster/";
+
+/** Czech law asks a Czech seller to give these in Czech too; every other language reads the English page. */
+export function termsUrl(lang: string): string {
+  return `${SITE}${lang === "cs" ? "cs/" : ""}terms/`;
+}
+
+export const PRIVACY_URL = `${SITE}privacy/`;
 
 /**
  * Pages whose answers a model writes while the learner waits. Each says so: the EU AI Act (Article 50) asks that people

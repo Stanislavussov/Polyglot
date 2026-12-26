@@ -1,0 +1,299 @@
+---
+// Czech law asks for Czech: the Consumer Protection Act (634/1992), § 11, names what a seller must give in Czech when it
+// is given in writing. Keep this page and ../terms.astro saying the same thing, section by section.
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { SELLER, SUPPORT_EMAIL } from "../../links";
+
+const h2 = "mt-10 mb-3 scroll-mt-6 text-2xl font-bold";
+const h3 = "mt-6 mb-2 text-lg font-bold";
+const p = "text-ink-muted";
+const next = "text-ink-muted mt-3";
+const list = "mt-3 list-disc space-y-2 pl-5 text-ink-muted";
+
+const SECTIONS = [
+  ["who", "Kdo jsme"],
+  ["service", "Co je naše služba"],
+  ["ai", "Odpovědi umělé inteligence"],
+  ["account", "Váš účet a věk"],
+  ["rules", "Pravidla používání"],
+  ["content", "Co přidáváte a sdílíte"],
+  ["third-party", "Obsah a služby jiných firem"],
+  ["plans", "Tarify a limity"],
+  ["payment", "Cena, placení a obnovování"],
+  ["changing-plan", "Změna tarifu"],
+  ["refunds", "Vrácení peněz a odstoupení od smlouvy"],
+  ["faults", "Když něco nefunguje (reklamace)"],
+  ["liability", "Za co odpovídáme"],
+  ["ending", "Odchod, blokování a ukončení"],
+  ["ownership", "Komu co patří"],
+  ["changes", "Změny služby a těchto podmínek"],
+  ["law", "Právo a spory"],
+] as const;
+const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0], string>;
+---
+
+<SiteLayout
+  lang="cs"
+  title="Podmínky služby a vrácení peněz — Polyglot Monster"
+  description="Jak Polyglot Monster funguje, co jsou odpovědi umělé inteligence, pravidla, tarify, měsíční obnovování, reklamace a vrácení peněz."
+  path="cs/terms/"
+>
+  <article class="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8 sm:py-20">
+    <h1 class="text-3xl font-extrabold sm:text-5xl sm:leading-[1.1]">Podmínky služby a vrácení peněz</h1>
+    <p class="text-ink-muted mt-4">
+      Tyto podmínky jsou dohodou mezi vámi a námi o službě Polyglot Monster: o webu, aplikaci, kterou si z něj nainstalujete,
+      botovi v Telegramu a rozšíření do prohlížeče. Přijímáte je tím, že se přihlásíte nebo začnete službu používat. Pokud s nimi
+      nesouhlasíte, službu prosím nepoužívejte. Poslední změna: 26. prosince 2026.
+    </p>
+    <p class="text-ink-muted mt-3"><a href="/terms/" hreflang="en" lang="en" class="text-link inline-block py-1.5">English version</a></p>
+
+    <div class="card mt-8 p-6">
+      <h2 class="text-xl font-bold">Ve zkratce</h2>
+      <ul class={list}>
+        <li>Polyglot Monster vám pomáhá učit se jazyky. Většinu odpovědí píše umělá inteligence (AI) a <strong>ta se může mýlit</strong>. Vše důležité si ověřte u člověka, který tomu rozumí.</li>
+        <li>Službu můžete používat zdarma. Placený tarif se obnovuje každý měsíc, dokud obnovování nevypnete.</li>
+        <li>Rozmysleli jste si to? Napište nám do 14 dnů od nákupu a vrátíme vám celou částku.</li>
+        <li>Neporušujte se službou zákon, neškoďte jiným lidem a nikoho nenahrávejte bez jeho souhlasu.</li>
+      </ul>
+      <p class="text-ink-muted mt-3">Tento přehled slouží jen k orientaci. Platí úplné znění níže.</p>
+    </div>
+
+    <nav class="mt-8" aria-label="Obsah">
+      <ol class="grid list-decimal gap-x-8 pl-6 sm:grid-cols-2">
+        {SECTIONS.map(([id, name]) => <li><a href={`#${id}`} class="text-link inline-block py-1.5">{name}</a></li>)}
+      </ol>
+    </nav>
+
+    <h2 id="who" class={h2}>{title.who}</h2>
+    <p class={p}>
+      Polyglot Monster provozuje a jeho tarify prodává společnost {SELLER.name}, se sídlem {SELLER.addressCs}, IČO {SELLER.companyNumber},
+      {SELLER.registerCs}. Slovo „my“ v těchto podmínkách znamená tuto společnost.
+    </p>
+    <p class={next}>
+      Kontakt pro všechno, včetně reklamací, hlášení nezákonného obsahu a dotazů úřadů:
+      <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>, nebo dopis na výše uvedenou adresu. Psát můžete česky nebo anglicky a odpoví vám člověk.
+    </p>
+
+    <h2 id="service" class={h2}>{title.service}</h2>
+    <p class={p}>
+      Polyglot Monster je online služba pro učení jazyků a porozumění textům. Je to pomůcka k učení. Není to jazyková škola,
+      úřední překladatelská služba ani zkušební centrum a nevydává žádné úřední certifikáty.
+    </p>
+
+    <h3 class={h3}>Kde službu používáte</h3>
+    <ul class={list}>
+      <li><strong>Web a aplikace:</strong> learn.polyglot.monster, také s možností instalace do telefonu nebo počítače.</li>
+      <li><strong>Bot v Telegramu:</strong> překlad, slovník a procvičování v chatu.</li>
+      <li><strong>Rozšíření do prohlížeče:</strong> překlad slova, které na stránce označíte.</li>
+    </ul>
+    <p class={next}>Jeden účet může fungovat na všech třech místech. Některé funkce jsou jen na jednom z nich.</p>
+
+    <h3 class={h3}>Co služba umí</h3>
+    <ul class={list}>
+      <li><strong>Překládá a vysvětluje</strong> slova, fráze, věty a fotografie textu: významy, příklady, odstíny a původ slova.</li>
+      <li><strong>Odpovídá na otázky a kontroluje, co píšete:</strong> chat s AI mentorem a kontrola gramatiky.</li>
+      <li><strong>Čte a poslouchá:</strong> předčítá slova hlasem vytvořeným počítačem a převádí vaši řeč na text.</li>
+      <li><strong>Hledá slova k učení</strong> ve videích, článcích a na fotografiích, v hotových tématech a ve výrazech.</li>
+      <li><strong>Vede váš slovník</strong> a včas vám slova vrací k opakování: kartičky, hry a lekce gramatiky.</li>
+      <li><strong>Ukazuje vaši cestu:</strong> test úrovně, studijní cesta, pokrok, úspěchy a vlastní příšera. Uvedená úroveň je odhad, ne výsledek zkoušky.</li>
+      <li><strong>Spojuje vás s přáteli:</strong> pozvánky, slova, která si posíláte, reakce a sdílené slovníky.</li>
+      <li><strong>Připomíná vám</strong> procvičování přes Telegram nebo oznámení v prohlížeči, pokud to povolíte.</li>
+      <li><strong>Má dětský režim</strong> s obrázky, namluvenými slovy a jednoduchými hrami.</li>
+      <li><strong>Nechá vás mluvit:</strong> živý rozhovor s AI partnerem a nahrávka vaší vlastní lekce s poznámkami k ní. Tyto dvě funkce se zkoušejí a mohou být otevřené jen některým účtům.</li>
+    </ul>
+    <p class={next}>
+      Služba je v beta testování. Funkce se mohou měnit a některé mohou být dostupné jen v určitých tarifech, jazycích nebo
+      účtech. Potřebujete připojení k internetu a aktuální prohlížeč. Co dnes otevírá váš tarif, ukazuje stránka Tarify.
+    </p>
+
+    <h2 id="ai" class={h2}>{title.ai}</h2>
+    <p class={p}>
+      Většinu odpovědí píše umělá inteligence ve chvíli, kdy se zeptáte. Týká se to překladů, vysvětlení, příkladů, původu slov,
+      odpovědí mentora, oprav gramatiky, sad slov, výrazů, slov vybraných z videí, článků a fotografií, rozhovorů, poznámek
+      k lekcím a komentářů k vašim odpovědím. <strong>Když mluvíte s mentorem, partnerem pro rozhovor nebo příšerou, mluvíte
+      s programem, ne s člověkem.</strong> Také hlasy, které předčítají slova, vytváří počítač.
+    </p>
+    <ul class={list}>
+      <li><strong>AI dělá chyby.</strong> Odpověď může být nesprávná, neúplná, zastaralá nebo vymyšlená, a přesto znít jistě. Na stejnou otázku můžete příště dostat jinou odpověď.</li>
+      <li><strong>Důležité věci si ověřte.</strong> Nespoléhejte jen na odpověď, jde-li o zdraví, právo, peníze, bezpečnost, pobyt v cizině, smlouvy, zkoušky nebo úřední listiny. Obraťte se na kvalifikovaného překladatele nebo jiného odborníka.</li>
+      <li><strong>Není to poradenství.</strong> Nic z toho, co tu najdete, není lékařská, právní, finanční ani jiná odborná rada, ať se zeptáte na cokoli.</li>
+      <li><strong>Může to být nepříjemné.</strong> AI i skutečný jazyk, který vysvětluje, mohou obsahovat hrubá nebo urážlivá slova. Pokud je odpověď škodlivá, dejte nám vědět.</li>
+      <li><strong>Nemluví za nás.</strong> Co AI napíše, není náš názor, a nemůže vám naším jménem nic slíbit, například cenu nebo vrácení peněz.</li>
+      <li><strong>Nesvěřujte jí tajemství.</strong> Neposílejte hesla, čísla karet, doklady, údaje o zdraví ani soukromé údaje jiných lidí.</li>
+      <li><strong>Pokud odpověď zveřejníte,</strong> nejprve ji zkontrolujte a uveďte, že ji vytvořila AI, kde to zákon vyžaduje.</li>
+    </ul>
+    <p class={next}>
+      Na požadavky odpovídají modely jiných firem, které jsou uvedeny v <a href="/privacy/" hreflang="en" class="text-link">zásadách ochrany osobních údajů</a> (anglicky).
+      Žádné rozhodnutí s právními účinky pro vás nečiní AI sama.
+    </p>
+
+    <h2 id="account" class={h2}>{title.account}</h2>
+    <ul class={list}>
+      <li>Přihlašujete se přes Telegram, Google nebo jiným způsobem uvedeným na přihlašovací stránce. Přístup k němu chraňte: co se stane ve vašem účtu, považujeme za vaše jednání, dokud nám neřeknete, že se do něj dostal někdo jiný.</li>
+      <li>Účet je pro jednu osobu. Neprodávejte ho, nepronajímejte ani nesdílejte, abyste obešli limity.</li>
+      <li><strong>Je-li vám méně než 18 let,</strong> používejte službu jen tehdy, když s těmito podmínkami souhlasí váš rodič nebo opatrovník. Tarify kupují oni, ne vy.</li>
+      <li><strong>Dětský režim</strong> je pro děti, ale běží v účtu dospělého. Dospělý ho otevírá, je nablízku a odpovídá za to, jak dítě zařízení používá.</li>
+    </ul>
+
+    <h2 id="rules" class={h2}>{title.rules}</h2>
+    <p class={p}>Prosíme, abyste:</p>
+    <ul class={list}>
+      <li>neporušovali zákon ani práva jiných lidí a nepoužívali službu k vyhrožování, urážkám, podvodům nebo obtěžování;</li>
+      <li>nepřidávali sexuální obsah s dětmi, výzvy k násilí, nenávist ani nic jiného, co je nezákonné;</li>
+      <li><strong>nenahrávali a nevkládali cizí hlas, fotografii nebo soukromý text bez svolení dotyčného.</strong> Než začnete nahrávat lekci, zeptejte se učitele a všech, kdo budou slyšet. V mnoha zemích je nahrávání bez souhlasu protiprávní. Za to, že souhlas máte, odpovídáte vy;</li>
+      <li>nevkládali texty, fotografie nebo odkazy, na které nemáte právo;</li>
+      <li>nepoužívali roboty ani skripty, nekopírovali náš obsah ve velkém, neprodávali přístup dál a nestavěli na našich odpovědích konkurenční produkt ani na nich netrénovali model AI;</li>
+      <li>neobcházeli limity, tarify nebo platby, například pomocí mnoha účtů;</li>
+      <li>službu nenarušovali, nepřetěžovali, nezkoušeli její zabezpečení a nehledali cestu k cizím údajům. Najdete-li slabinu, napište nám;</li>
+      <li>nenutili AI vytvářet škodlivý obsah a nevydávali její odpovědi za úřední nebo ověřený překlad.</li>
+    </ul>
+
+    <h2 id="content" class={h2}>{title.content}</h2>
+    <p class={p}>
+      Vaše slova, texty, fotografie, nahrávky, přezdívka a zprávy zůstávají vaše. Dovolujete nám je ukládat, zpracovávat,
+      překládat a zobrazovat, a to jen v rozsahu, který služba potřebuje, aby fungovala vám a lidem, se kterými je sdílíte. Toto svolení je
+      bezplatné, platí ve všech zemích, kde služba funguje, a končí smazáním obsahu, s výjimkou záloh a toho, co musíme uchovávat ze zákona.
+    </p>
+    <ul class={list}>
+      <li><strong>Přátelé</strong> vidí vaši přezdívku, vaši příšeru a slova a reakce, které jim pošlete.</li>
+      <li><strong>Lidé ve sdíleném slovníku</strong> vidí jeho slova a kdo se ho účastní.</li>
+      <li><strong>Videokanál, který doporučíte,</strong> se po automatické kontrole může zobrazit všem, kdo se učí daný jazyk. Vaše jméno se nezobrazuje.</li>
+      <li><strong>Zpětná vazba:</strong> vaše nápady můžeme využít, aniž bychom za ně platili.</li>
+    </ul>
+    <p class={next}>
+      Obsah předem nekontrolujeme. Uvidíte-li něco nezákonného nebo v rozporu s těmito podmínkami, napište na
+      <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>, co to je, kde to je a proč je to špatně.
+      Přijetí hlášení potvrdíme a každé čte člověk. Můžeme obsah odstranit, omezit funkci nebo zablokovat účet a dotčeným lidem
+      sdělíme, co jsme udělali a proč, pokud to zákon nezakazuje. Myslíte-li si, že jsme se zmýlili, odpovězte na tuto zprávu a posoudíme to znovu.
+      Přítele můžete kdykoli odebrat a sdílený slovník opustit sami.
+    </p>
+
+    <h2 id="third-party" class={h2}>{title["third-party"]}</h2>
+    <p class={p}>
+      Videa se otevírají na YouTube; my ukazujeme jejich náhledy a slova, která v nich najdeme. Články patří webům, ze kterých pocházejí, a fakta o slově
+      mohou pocházet z Wikipedie a Wikislovníku podle jejich vlastních licencí. Telegram, Google a Comgate mají vlastní podmínky,
+      které platí, když je používáte. Tyto firmy neřídíme: jejich obsah může být nesprávný, změnit se nebo zmizet a odkaz na něj neznamená, že s ním souhlasíme.
+      Když nám dáte odkaz na video nebo článek, žádáte nás, abychom ho přečetli pro vaše vlastní studium.
+    </p>
+
+    <h2 id="plans" class={h2}>{title.plans}</h2>
+    <ul class={list}>
+      <li><strong>Tarif Zdarma:</strong> službu můžete používat bez placení, s méně funkcemi a nižšími limity.</li>
+      <li><strong>Týden zdarma:</strong> nový účet může jednou dostat týden placeného tarifu zdarma, bez karty. Na konci se nic nestrhne: přejdete na tarif Zdarma. Koupíte-li tarif dříve, dny zdarma vám zůstanou a placený měsíc začne až po nich.</li>
+      <li><strong>Placené tarify:</strong> každý otevírá na jeden měsíc více funkcí a vyšší limity. Co obsahuje a kolik stojí, ukazuje stránka Tarify ještě před zaplacením.</li>
+      <li><strong>Promo kódy a dárky</strong> otevírají to, co je u nich uvedeno, do uvedeného data. Nelze je vyměnit za peníze.</li>
+      <li><strong>Limity:</strong> některé funkce mají denní nebo měsíční limit. Denní limity se obnovují o půlnoci ve vašem časovém pásmu.</li>
+      <li><strong>Přiměřené používání:</strong> „neomezeně“ znamená, že běžné osobní studium nepočítáme. Aby služba fungovala všem, může být velmi intenzivní používání, například skriptem, v kterémkoli tarifu zpomaleno nebo do dalšího dne pozastaveno.</li>
+    </ul>
+
+    <h2 id="payment" class={h2}>{title.payment}</h2>
+    <ul class={list}>
+      <li><strong>Cena:</strong> je v eurech a konečná. Prodávající není plátcem DPH a nepřidáváme žádné poplatky. Je-li vaše karta v jiné měně, částku přepočítá vaše banka a může si za to něco účtovat.</li>
+      <li><strong>Placení:</strong> na stránce české platební společnosti Comgate, kartou, přes Apple Pay nebo Google Pay. Číslo vaší karty nikdy nevidíme. Smlouva je uzavřena potvrzením platby. Uzavírá se česky, pokud službu používáte v češtině, jinak anglicky, a záznam o nákupu uchováváme.</li>
+      <li><strong>Začátek:</strong> zaplacením nás žádáte, abychom tarif otevřeli hned a nečekali, až uplyne 14 dnů, ve kterých můžete odstoupit od smlouvy. Právo odstoupit vám zůstává, a pokud ho využijete, používání tarifu v této době vás nic nestojí.</li>
+      <li><strong>Nejkratší doba:</strong> jeden měsíc. Delší závazek, záloha ani poplatek za odchod neexistují.</li>
+      <li><strong>Obnovování:</strong> když koupíte obnovovaný tarif, souhlasíte, že se ze stejné karty jednou měsíčně strhne platba, a to v den, kdy končí zaplacené období, dokud obnovování nevypnete. Datum a částku další platby vždy ukazuje stránka Tarify. Pokud se váš nákup neobnovuje, stránka to řekne před zaplacením.</li>
+      <li><strong>Částka</strong> při obnovení je plná měsíční cena vašeho tarifu v době nákupu. Změníme-li ceny, tarif, který už platíte, si svou cenu ponechá, dokud se bez přerušení obnovuje.</li>
+      <li><strong>Vypnutí:</strong> na stránce Tarify kdykoli stiskněte „Vypnout obnovování“. Tarif bude fungovat do konce zaplaceného měsíce a nic dalšího se nestrhne.</li>
+      <li><strong>Když banka platbu odmítne,</strong> zkusíme to znovu v dalších nocích, celkem nejvýše pětkrát, a tarif mezitím zůstává otevřený. Pokud žádný pokus nevyjde, účet přejde na tarif Zdarma. Uložená slova vám zůstanou.</li>
+    </ul>
+
+    <h2 id="changing-plan" class={h2}>{title["changing-plan"]}</h2>
+    <ul class={list}>
+      <li><strong>Na dražší tarif:</strong> platíte jen rozdíl. Zaplacené a nevyužité dny započteme do první ceny: každý má hodnotu svého podílu na vaší měsíční ceně a započatý den se počítá celý. Částku ukáže stránka Tarify před zaplacením. Nový tarif se otevře hned na měsíc a další obnovení stojí jeho plnou cenu.</li>
+      <li>Vždy se účtuje alespoň 1 €. Mají-li vaše zaplacené dny větší hodnotu, než kolik lze z ceny odečíst, zbytek se přidá k novému tarifu jako čas navíc.</li>
+      <li>Dny se znovu spočítají, když platba dorazí. Pokud se jejich hodnota změnila o víc než jeden den, například protože jste zaplatili mnohem později, upraví se podle toho délka prvního období.</li>
+      <li><strong>Na levnější tarif:</strong> vypněte obnovování a druhý tarif si kupte, až zaplacený měsíc skončí.</li>
+      <li><strong>Přes podporu:</strong> na vaši žádost vás můžeme převést na jiný tarif. Od dalšího obnovení pak platíte jeho aktuální cenu. Před touto platbou vám napíšeme, kolik a kdy to bude, a stránka Tarify to ukáže hned. Pokud jste o změnu nežádali, napište nám: vrátíme ji zpět a případný rozdíl vám vyplatíme.</li>
+    </ul>
+
+    <h2 id="refunds" class={h2}>{title.refunds}</h2>
+    <ul class={list}>
+      <li><strong>Do 14 dnů od nákupu tarifu máte právo odstoupit od smlouvy</strong> bez udání důvodu. Lhůta se počítá ode dne následujícího po nákupu a stačí odstoupení odeslat před jejím koncem. Vrátíme celou částku, i když jste tarif používali.</li>
+      <li><strong>Jak:</strong> napište na <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> nebo pošlete dopis na naši adresu. Stačí jakékoli jednoznačné prohlášení; můžete použít formulář níže, ale není to vaše povinnost. Přijetí vám bez zbytečného odkladu potvrdíme e-mailem.</li>
+      <li>Peníze vrátíme do 14 dnů od vaší zprávy na kartu, kterou jste platili, a nic vás to nestojí. Tarif skončí, jakmile tak učiníme.</li>
+      <li>Odstoupíte-li po přechodu na dražší tarif, vrátíme, co jste za přechod zaplatili, a obnovíme vám dřívější tarif na dny, které byly započteny do ceny.</li>
+      <li>Strhla se vám platba za obnovení, které jste nechtěli? Napište nám také a najdeme spravedlivé řešení.</li>
+    </ul>
+
+    <h3 class={h3}>Formulář pro odstoupení od smlouvy</h3>
+    <p class={p}>Vyplňte tento formulář a pošlete jej zpět pouze v případě, že chcete odstoupit od smlouvy.</p>
+    <div class="card text-ink-muted mt-3 space-y-2 p-6">
+      <p>Adresát: {SELLER.name}, {SELLER.addressCs}, {SUPPORT_EMAIL}</p>
+      <p>Oznamuji, že tímto odstupuji od smlouvy o poskytnutí této služby: Polyglot Monster, tarif (Plus nebo Pro).</p>
+      <p>Datum objednání:</p>
+      <p>Jméno a příjmení:</p>
+      <p>Adresa:</p>
+      <p>Účet (přezdívka, e-mail nebo jméno v Telegramu), abychom nákup našli:</p>
+      <p>Datum:</p>
+      <p>Podpis (pouze pokud formulář zasíláte na listině):</p>
+    </div>
+
+    <h2 id="faults" class={h2}>{title.faults}</h2>
+    <p class={p}>
+      Jste-li spotřebitel, máte práva z vadného plnění, která vám u digitální služby dává zákon: placený tarif musí umět to, co popisujeme,
+      a to, co lze od takové služby rozumně očekávat, po celou dobu, kdy za něj platíte. Že služba byla v pořádku, prokazujeme my, ne vy opak.
+    </p>
+    <ul class={list}>
+      <li><strong>Kde reklamovat:</strong> napište na <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> nebo na naši adresu. Uveďte, co je špatně, kdy se to stalo a jaké řešení žádáte.</li>
+      <li><strong>Písemně vám potvrdíme,</strong> kdy jsme reklamaci přijali, co je jejím obsahem a co žádáte.</li>
+      <li><strong>Vadu bezplatně odstraníme</strong> v přiměřené době, nejpozději do 30 dnů, pokud se nedohodneme na delší lhůtě, a napíšeme vám, co jsme udělali, nebo proč jsme reklamaci zamítli.</li>
+      <li><strong>Pokud to v této době nezvládneme,</strong> nemůžeme nebo odmítneme, nebo se vada vrátí, můžete žádat přiměřenou slevu, a není-li vada nevýznamná, od smlouvy odstoupit.</li>
+      <li><strong>Chyby AI:</strong> že jednotlivá odpověď může být nesprávná, je známá vlastnost takové služby popsaná výše, a ne vada sama o sobě. Funkce, která nefunguje nebo se mýlí znovu a znovu, vadou je.</li>
+    </ul>
+
+    <h2 id="liability" class={h2}>{title.liability}</h2>
+    <ul class={list}>
+      <li>Službu provozujeme s náležitou péčí, ale neslibujeme, že se nikdy nezastaví, že bude každá odpověď správná ani že dosáhnete určité úrovně, složíte zkoušku nebo získáte práci či vízum.</li>
+      <li>V rozsahu, který zákon dovoluje, neodpovídáme za újmu, která vznikne tím, že se spolehnete na odpověď AI bez ověření, používáním v rozporu s těmito podmínkami, obsahem jiných lidí nebo firem nebo událostmi mimo naši moc, jako je výpadek internetu, Telegramu, banky nebo poskytovatele AI.</li>
+      <li>Vše, o co nemůžete přijít, si uložte i jinam.</li>
+      <li>Používáte-li službu k podnikání, je naše celková odpovědnost omezena částkou, kterou jste nám zaplatili za 12 měsíců před vznikem újmy, a ušlý zisk nehradíme.</li>
+      <li><strong>Nic z toho neubírá, co zákon ubrat nedovoluje:</strong> naši odpovědnost za újmu způsobenou úmyslně nebo z hrubé nedbalosti, za újmu na životě, zdraví nebo důstojnosti a vaše práva spotřebitele, včetně náhrady újmy, kterou jsme způsobili.</li>
+      <li>Porušíte-li tyto podmínky úmyslně nebo z nedbalosti a někdo po nás kvůli tomu bude chtít peníze, uhradíte způsobenou škodu podle zákona.</li>
+    </ul>
+
+    <h2 id="ending" class={h2}>{title.ending}</h2>
+    <ul class={list}>
+      <li><strong>Odejít můžete kdykoli.</strong> Vypněte obnovování a přestaňte službu používat. Chcete-li smazat účet se vším, co v něm je, napište na <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>. Požádáte-li o to předem, pošleme vám zdarma vaše slova a další obsah, který jste tu vytvořili, v běžném formátu.</li>
+      <li><strong>Účet můžeme omezit nebo zablokovat,</strong> pokud závažně nebo opakovaně porušuje tyto podmínky, ohrožuje ostatní nebo neplatí. Můžeme-li, nejprve vás upozorníme a dáme vám čas na nápravu. Důvod vám sdělíme a můžete se proti němu ohradit. Bylo-li blokování naší chybou, ztracené dny vám vrátíme.</li>
+      <li><strong>Pokud službu ukončíme</strong> nebo zrušíme váš placený tarif, aniž byste něco porušili, řekneme vám to nejméně 30 dnů předem, nevyžaduje-li zákon nebo bezpečnost rychlejší postup, a vrátíme peníze za dny, které jste nedostali.</li>
+    </ul>
+
+    <h2 id="ownership" class={h2}>{title.ownership}</h2>
+    <p class={p}>
+      Software, design, příšery, lekce, hry, zvuky a název Polyglot Monster patří nám nebo těm, kdo nám je licencovali. Dáváme vám
+      osobní právo používat je pro vlastní učení, dokud platí tyto podmínky; nelze ho převést na jiného. Odpovědi, které dostanete, můžete používat, jak chcete,
+      v mezích těchto podmínek a zákona. Žádná práva k nim si nečiníme, stejnou odpověď ale mohou dostat i jiní a neslibujeme, že se na ni nevztahují něčí práva.
+    </p>
+
+    <h2 id="changes" class={h2}>{title.changes}</h2>
+    <p class={p}>
+      Službu stále zlepšujeme. Funkce můžeme přidat, změnit nebo odebrat, máme-li k tomu dobrý důvod: novou technologii, bezpečnost, zákon,
+      cenu nebo konec služby, na které závisíme, nebo to, jak lidé funkci používají. Nic navíc vás to nestojí. Pokud změna váš placený tarif
+      zjevně zhorší, předem vám napíšeme a do 30 dnů od této zprávy nebo od změny, podle toho, co nastane později, můžete odejít a dostat zpět peníze za nevyužité dny.
+    </p>
+    <p class={next}>
+      Z takových důvodů můžeme změnit i tyto podmínky. Nové znění s datem se objeví na této stránce. O důležité změně vám řekneme
+      ve službě nebo zprávou nejméně 14 dnů předtím, než začne platit. Nesouhlasíte-li, můžete do té doby odejít.
+      Pro nákup platí podmínky, které byly zobrazeny, když jste ho udělali.
+    </p>
+
+    <h2 id="law" class={h2}>{title.law}</h2>
+    <p class={p}>
+      Platí české právo. Jste-li spotřebitel, zůstávají vám i všechna práva, která vám dává zákon země, kde žijete, a která smlouva nemůže odebrat,
+      a můžete se obrátit na soudy této země. Nejste-li spotřebitel, rozhodují soudy v Praze.
+    </p>
+    <p class={next}>
+      Nejprve nám prosím napište: většina potíží se vyřeší jednou zprávou. Pokud se nedohodneme, může spotřebitel požádat o bezplatné mimosoudní
+      řešení sporu Českou obchodní inspekci, a to do jednoho roku od chvíle, kdy se na nás ve věci poprvé obrátil:
+      <a href="https://coi.gov.cz/informace-o-adr/" class="text-link">coi.gov.cz</a>. Stejný úřad dohlíží na prodávající a přijímá stížnosti na ně.
+      Na to, jak nakládáme s osobními údaji, dohlíží Úřad pro ochranu osobních údajů: <a href="https://uoou.gov.cz/" class="text-link">uoou.gov.cz</a>.
+    </p>
+    <p class={next}>
+      Je-li některá část těchto podmínek neplatná, zbytek platí dál. Jak nakládáme s vašimi údaji, popisují
+      <a href="/privacy/" hreflang="en" class="text-link">zásady ochrany osobních údajů</a> (anglicky). Tyto podmínky existují česky a <a href="/terms/" hreflang="en" class="text-link">anglicky</a>.
+      Používáte-li službu v češtině, platí pro vás české znění; jinak platí anglické, ledaže zákon vaší země stanoví něco jiného. Lze-li pravidlo vyložit dvěma způsoby,
+      platí pro spotřebitele ten výhodnější. Google ani Telegram nejsou stranou těchto podmínek a nic zde neprodávají.
+    </p>
+  </article>
+</SiteLayout>

@@ -37,7 +37,8 @@ import { buildDemoKeyboard, buildLearningKeyboard, buildNativeKeyboard } from ".
 import { guessNativeLangFromLocale, type OnboardingState } from "./onboarding-state.js";
 import { ONBOARDING_STEPS, type OnboardingStep, recordOnboardingStep } from "./onboarding-steps.js";
 
-const TERMS_URL = "https://polyglot.monster/terms/";
+/** The terms exist in English and, as Czech law asks of a Czech seller, in Czech. */
+const termsUrl = (lang: string): string => `https://polyglot.monster/${lang === "cs" ? "cs/" : ""}terms/`;
 const NO_PREVIEW = { is_disabled: true };
 
 /** Send or edit-in-place, depending on whether the current update is a button tap. */
@@ -55,7 +56,9 @@ async function present(ctx: BotContext, text: string, keyboard: InlineKeyboard):
 /** Screen 0 — the promise, then the native language in one tap. */
 export async function showNativeScreen(ctx: BotContext, state: OnboardingState): Promise<void> {
   const lang = state.interfaceLang;
-  const text = [t("onbIntro", lang), t("onbTerms", lang, { url: TERMS_URL }), t("onbNativePrompt", lang)].join("\n\n");
+  const text = [t("onbIntro", lang), t("onbTerms", lang, { url: termsUrl(lang) }), t("onbNativePrompt", lang)].join(
+    "\n\n",
+  );
 
   await enterStep(ctx, state, ONBOARDING_STEPS.native);
   await present(ctx, text, buildNativeKeyboard(ctx, lang, guessNativeLangFromLocale(ctx)));

@@ -43,6 +43,7 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
       the Telegram bot and the browser extension. You accept them when you sign in or start using the service. If you do
       not agree with them, please do not use it. Last changed: 26 December 2026.
     </p>
+    <p class="text-ink-muted mt-3"><a href="/cs/terms/" hreflang="cs" lang="cs" class="text-link inline-block py-1.5">Česká verze</a></p>
 
     <div class="card mt-8 p-6">
       <h2 class="text-xl font-bold">In short</h2>
@@ -68,7 +69,7 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
     </p>
     <p class={next}>
       Contact for everything, including complaints, reports of illegal content and questions from authorities:
-      <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>. You can write in English or Czech.
+      <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>, or a letter to the address above. You can write in English or Czech, and a person answers.
     </p>
 
     <h2 id="service" class={h2}>{title.service}</h2>
@@ -160,14 +161,14 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
     <p class={next}>
       We do not check everything in advance. If you see something illegal or against these terms, write to
       <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> and say what it is, where it is and why it
-      is wrong. A person reads each report. We may remove the content, limit a feature or block the account, and we tell
+      is wrong. We confirm that we have your report, and a person reads it. We may remove the content, limit a feature or block the account, and we tell
       the people concerned what we did and why, unless the law forbids it. If you think we were wrong, answer that message and we look at it again.
       You can remove a friend or leave a shared dictionary yourself at any time.
     </p>
 
     <h2 id="third-party" class={h2}>{title["third-party"]}</h2>
     <p class={p}>
-      Videos are played from YouTube. Articles belong to the sites they come from, and facts about a word may come from
+      Videos open on YouTube; we show their pictures and the words found in them. Articles belong to the sites they come from, and facts about a word may come from
       Wikipedia and Wiktionary, under their own licences. Telegram, Google and Comgate have their own terms, which apply
       when you use them. We do not control these companies: their content may be wrong, change or disappear, and a link to it does not mean that we agree with it.
       When you give us a link to a video or an article, you ask us to read it for your own study.
@@ -177,7 +178,7 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
     <ul class={list}>
       <li><strong>Free plan:</strong> you can use the service without paying, with fewer features and lower limits.</li>
       <li><strong>Free week:</strong> a new account may get a free week of a paid plan, once, without a card. Nothing is charged when it ends: you move to Free. If you buy a plan earlier, your free days are kept and the paid month starts after them.</li>
-      <li><strong>Paid plans:</strong> each opens more features and higher limits for one month. The Plans page shows what is included and the price before you pay. The plan opens as soon as the payment is confirmed.</li>
+      <li><strong>Paid plans:</strong> each opens more features and higher limits for one month. The Plans page shows what is included and the price before you pay.</li>
       <li><strong>Promo codes and gifts</strong> open what they say until the date they say. They cannot be exchanged for money.</li>
       <li><strong>Limits:</strong> some features have a daily or monthly limit. Daily limits come back at midnight in your time zone.</li>
       <li><strong>Fair use:</strong> “unlimited” means that ordinary personal study is not counted. To keep the service working for everyone, very heavy use, such as by a script, may be slowed down or paused until the next day, on every plan.</li>
@@ -186,7 +187,9 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
     <h2 id="payment" class={h2}>{title.payment}</h2>
     <ul class={list}>
       <li><strong>Price:</strong> in euros and final. The seller is not a VAT payer, and we add no fees. If your card uses another currency, your bank converts the amount and may charge for it.</li>
-      <li><strong>Payment:</strong> on the page of Comgate, a Czech payment company, by card, Apple Pay or Google Pay. We never see your card number. The contract is made when the payment is confirmed; it is made in English, and we keep a record of the purchase in your account.</li>
+      <li><strong>Payment:</strong> on the page of Comgate, a Czech payment company, by card, Apple Pay or Google Pay. We never see your card number. The contract is made when the payment is confirmed. It is made in English, or in Czech if you use the service in Czech, and we keep a record of the purchase.</li>
+      <li><strong>Start:</strong> by paying you ask us to open the plan at once, without waiting for the 14 days in which you may withdraw to pass. You keep the right to withdraw, and using the plan in that time costs you nothing if you do.</li>
+      <li><strong>Shortest term:</strong> one month. There is no longer commitment, no deposit and no fee for leaving.</li>
       <li><strong>Renewal:</strong> when you buy a renewing plan, you agree that the same card is charged once a month, on the day the paid period ends, until you turn the renewal off. The Plans page always shows the date and the amount of the next charge. If your purchase does not renew, the page says so before you pay.</li>
       <li><strong>The amount</strong> of a renewal is the full monthly price of your plan as it was when you bought it. If we change our prices, a plan you already pay for keeps its price as long as it renews without a break.</li>
       <li><strong>Turning it off:</strong> press “Turn off renewal” on the Plans page at any time. Your plan works to the end of the month you paid for, and you are not charged again.</li>
@@ -199,25 +202,43 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
       <li>At least €1 is always charged. If your paid days are worth more than the price allows us to take off, the rest is added to the new plan as extra time.</li>
       <li>The days are counted again when the payment arrives. If their value has changed by more than a day, for example because you paid much later, the length of the first period changes to match it.</li>
       <li><strong>To a cheaper plan:</strong> turn the renewal off, and buy the other plan when the paid month ends.</li>
-      <li><strong>Through support:</strong> we can move you to another plan at your request. From the next renewal you then pay the current price of that plan, and the Plans page shows it at once. If you did not ask for the change, write to us: we put it back and return any difference.</li>
+      <li><strong>Through support:</strong> we can move you to another plan at your request. From the next renewal you then pay the current price of that plan. We write to you before that charge what it will be and when, and the Plans page shows it at once. If you did not ask for the change, write to us: we put it back and return any difference.</li>
     </ul>
 
     <h2 id="refunds" class={h2}>{title.refunds}</h2>
     <ul class={list}>
-      <li><strong>You may withdraw from a purchase within 14 days of buying a plan</strong>, without giving a reason. We return the full amount, even if you have used the plan.</li>
-      <li><strong>How:</strong> write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> before the 14 days end. For example: “I withdraw from the contract for the Plus plan bought on (date). My account: (nickname, email or Telegram name). (Your name)”. Any clear message will do. We confirm by email that we have received it.</li>
+      <li><strong>You may withdraw from a purchase within 14 days of buying a plan</strong>, without giving a reason. The 14 days are counted from the day after the purchase, and it is enough to send your message before they end. We return the full amount, even if you have used the plan.</li>
+      <li><strong>How:</strong> write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> or send a letter to our address. Any clear message will do; you may use the form below, but you do not have to. We confirm by email, without delay, that we have received it.</li>
       <li>We return the money within 14 days of your message, to the card you paid with, at no cost to you. The plan ends when we do.</li>
       <li>If you withdraw after moving to a dearer plan, we return what you paid for the move and give you back the earlier plan for the days that were counted into the price.</li>
       <li>Were you charged for a renewal you did not want? Write to us too, and we will look for a fair solution.</li>
     </ul>
 
+    <h3 class={h3}>Withdrawal form</h3>
+    <p class={p}>Fill it in and send it back only if you want to withdraw from the contract.</p>
+    <div class="card text-ink-muted mt-3 space-y-2 p-6">
+      <p>To: {SELLER.name}, {SELLER.address}, {SUPPORT_EMAIL}</p>
+      <p>I hereby give notice that I withdraw from my contract for the provision of this service: Polyglot Monster, plan (Plus or Pro).</p>
+      <p>Ordered on:</p>
+      <p>Name:</p>
+      <p>Address:</p>
+      <p>Account (nickname, email or Telegram name), so that we can find the purchase:</p>
+      <p>Date:</p>
+      <p>Signature (only if you send this form on paper):</p>
+    </div>
+
     <h2 id="faults" class={h2}>{title.faults}</h2>
     <p class={p}>
       If you are a consumer, you have the rights that the law gives you when a digital service has a fault: a paid plan must do
-      what we describe while you pay for it. Write to us, describe the problem, and we fix it in a reasonable time. If
-      we cannot, you may ask for a fair part of the price back, or leave the contract when the fault is not a small one. We answer a complaint within 30 days at the latest.
-      A single mistake in an AI answer is a known property of such a service and not a fault by itself; a feature that does not work is.
+      what we describe, and what one may reasonably expect of such a service, for as long as you pay for it. It is for us to show that the service was in order, not for you to show that it was not.
     </p>
+    <ul class={list}>
+      <li><strong>Where to complain:</strong> write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> or to our address. Say what is wrong, when it happened and what you want us to do.</li>
+      <li><strong>We confirm in writing</strong> when we received the complaint, what it is about and what you ask for.</li>
+      <li><strong>We put the fault right</strong> free of charge in a reasonable time, 30 days at the latest unless we agree on longer, and write to you what we did, or why we turned the complaint down.</li>
+      <li><strong>If we do not manage</strong> in that time, cannot do it or refuse, or if the fault comes back, you may ask for a fair part of the price back, or leave the contract when the fault is not a small one.</li>
+      <li><strong>Mistakes of AI:</strong> that a single answer can be wrong is a known property of such a service, described above, and not a fault by itself. A feature that does not work, or is wrong again and again, is.</li>
+    </ul>
 
     <h2 id="liability" class={h2}>{title.liability}</h2>
     <ul class={list}>
@@ -231,7 +252,7 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
 
     <h2 id="ending" class={h2}>{title.ending}</h2>
     <ul class={list}>
-      <li><strong>You can leave at any time.</strong> Turn the renewal off and stop using the service. To delete the account with everything in it, write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>.</li>
+      <li><strong>You can leave at any time.</strong> Turn the renewal off and stop using the service. To delete the account with everything in it, write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>. If you ask before that, we send you your words and what else you made here in a common file format, free of charge.</li>
       <li><strong>We can limit or block an account</strong> that breaks these terms seriously or repeatedly, endangers others or does not pay. If we can, we warn you first and give you time to put it right. We tell you the reason, and you can object. If the block was our mistake, we give the lost days back.</li>
       <li><strong>If we close the service</strong> or end your paid plan without a breach on your side, we tell you at least 30 days before, unless the law or safety needs it sooner, and return the money for the days you did not get.</li>
     </ul>
@@ -263,12 +284,14 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
     </p>
     <p class={next}>
       Please write to us first: most problems are solved in one message. If we cannot agree, a consumer can ask the Czech
-      Trade Inspection Authority to settle the dispute out of court, free of charge: <a href="https://coi.gov.cz/en/" class="text-link">coi.gov.cz</a>.
+      Trade Inspection Authority (Česká obchodní inspekce) to settle the dispute out of court, free of charge, within a year of first writing to us
+      about it: <a href="https://coi.gov.cz/en/information-about-adr/" class="text-link">coi.gov.cz</a>. The same authority supervises sellers
+      and takes complaints about them. The Office for Personal Data Protection supervises how we handle data: <a href="https://uoou.gov.cz/" class="text-link">uoou.gov.cz</a>.
     </p>
     <p class={next}>
       If one part of these terms turns out to be invalid, the rest stays in force. How we handle your data is in the
-      <a href="/privacy/" class="text-link">privacy policy</a>. If these terms are translated, the English text is the one that
-      counts, unless the law of your country says otherwise. Google and Telegram are not a party to these terms and sell nothing here.
+      <a href="/privacy/" class="text-link">privacy policy</a>. These terms exist in English and in <a href="/cs/terms/" hreflang="cs" class="text-link">Czech</a>. If you use the service in Czech,
+      the Czech text counts for you; otherwise the English one does, unless the law of your country says otherwise. If a consumer can read a rule in two ways, the way better for the consumer applies. Google and Telegram are not a party to these terms and sell nothing here.
     </p>
   </article>
 </SiteLayout>

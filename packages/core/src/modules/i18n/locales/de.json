@@ -1053,6 +1053,7 @@
   "web.plan.trialKept": "Kauf jetzt und behalte deine Gratistage: Der bezahlte Monat beginnt am {date}.",
   "web.plan.buyHint": "Karte, Apple Pay oder Google Pay. Verlängert sich monatlich zum vollen Preis, bis du die Verlängerung ausschaltest.",
   "web.plan.buyOnceHint": "Karte, Apple Pay oder Google Pay. Du zahlst für einen Monat, er verlängert sich nicht.",
+  "web.plan.withdrawHint": "Der Tarif startet sofort nach der Zahlung. Du kannst innerhalb von 14 Tagen widerrufen und bekommst den vollen Betrag zurück.",
   "web.plan.terms": "Mit der Zahlung akzeptierst du die Nutzungs- und Rückerstattungsbedingungen",
   "web.plan.paid": "Zahlung erhalten. Dein Tarif ist aktiv.",
   "web.plan.paymentPending": "Wir warten auf die Bestätigung der Bank. Die Seite aktualisiert sich von selbst.",

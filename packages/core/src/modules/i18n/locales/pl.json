@@ -1053,6 +1053,7 @@
   "web.plan.trialKept": "Kup teraz i zachowaj darmowe dni: płatny miesiąc zacznie się {date}.",
   "web.plan.buyHint": "Karta, Apple Pay lub Google Pay. Odnawia się co miesiąc w pełnej cenie, dopóki nie wyłączysz odnawiania.",
   "web.plan.buyOnceHint": "Karta, Apple Pay lub Google Pay. Płacisz za jeden miesiąc, bez odnawiania.",
+  "web.plan.withdrawHint": "Plan otworzy się zaraz po zapłaceniu. W ciągu 14 dni możesz się rozmyślić i odzyskać całą kwotę.",
   "web.plan.terms": "Płacąc, akceptujesz warunki usługi i zwrotów",
   "web.plan.paid": "Płatność otrzymana. Twój plan jest aktywny.",
   "web.plan.paymentPending": "Czekamy, aż bank potwierdzi płatność. Strona odświeży się sama.",

@@ -1053,6 +1053,7 @@
   "web.plan.trialKept": "Achetez maintenant et gardez vos jours gratuits : le mois payé commence le {date}.",
   "web.plan.buyHint": "Carte, Apple Pay ou Google Pay. Renouvelé chaque mois au prix complet, jusqu’à ce que vous désactiviez le renouvellement.",
   "web.plan.buyOnceHint": "Carte, Apple Pay ou Google Pay. Vous payez un mois, sans renouvellement.",
+  "web.plan.withdrawHint": "La formule s’ouvre dès le paiement. Vous avez 14 jours pour changer d’avis et être remboursé intégralement.",
   "web.plan.terms": "En payant, vous acceptez les conditions du service et de remboursement",
   "web.plan.paid": "Paiement reçu. Votre formule est active.",
   "web.plan.paymentPending": "Nous attendons la confirmation de ta banque. La page se mettra à jour toute seule.",

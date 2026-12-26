@@ -1,7 +1,7 @@
 <template>
   <nav class="flex flex-wrap items-center gap-x-5" :aria-label="t('web.legal.terms')">
     <a
-      v-for="link in LINKS"
+      v-for="link in links"
       :key="link.href"
       :href="link.href"
       target="_blank"
@@ -14,11 +14,12 @@
 </template>
 
 <script setup lang="ts">
-import { t } from "../lib/i18n";
-import { PRIVACY_URL, TERMS_URL } from "../lib/legal";
+import { computed } from "vue";
+import { lang, t } from "../lib/i18n";
+import { PRIVACY_URL, termsUrl } from "../lib/legal";
 
-const LINKS = [
-  { href: TERMS_URL, label: "web.legal.terms" },
+const links = computed(() => [
+  { href: termsUrl(lang.value), label: "web.legal.terms" },
   { href: PRIVACY_URL, label: "web.legal.privacy" },
-] as const;
+]);
 </script>

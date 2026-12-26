@@ -20,6 +20,8 @@
   },
   "dependencies": {
     "@astrojs/vue": "^7.0.3",
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/manrope": "^6.0.0",
     "@polyglot/core": "workspace:*",
     "@simplewebauthn/browser": "14.2.0",
     "astro": "^7.3.5",

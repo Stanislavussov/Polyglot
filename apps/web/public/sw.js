@@ -9,7 +9,6 @@ const SHELL_PREFIX = "shell-";
 const SHELL = BUILD ? `${SHELL_PREFIX}${BUILD.version}` : null;
 // Content-hashed files (flags, fonts) never change under one URL, so they outlive a version.
 const RUNTIME = "runtime-v1";
-const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 self.addEventListener("install", (event) => {
   if (!SHELL) return;
@@ -79,7 +78,7 @@ async function pruneRuntime() {
 function strategyFor(request) {
   if (!SHELL || request.method !== "GET") return null;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return FONT_HOSTS.includes(url.hostname) ? "runtime" : null;
+  if (url.origin !== self.location.origin) return null;
   if (url.pathname.startsWith("/api/") || url.pathname === "/sw.js") return null;
   if (request.mode === "navigate") return "page";
   if (url.pathname.startsWith("/_astro/")) return "immutable";
@@ -119,7 +118,7 @@ async function immutable(request) {
   return response;
 }
 
-// Serves the saved copy at once and refreshes it behind the scenes (icons, manifest, fonts).
+// Serves the saved copy at once and refreshes it behind the scenes (icons, manifest).
 async function runtime(request, event) {
   const cache = await caches.open(RUNTIME);
   const cached = await cache.match(request);
