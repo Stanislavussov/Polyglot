@@ -96,6 +96,7 @@ function harness(
       extend: vi.fn(async (_id: number, newPeriodEnd: Date) => {
         state.activeSubscription = { ...row, currentPeriodEnd: newPeriodEnd };
       }),
+      changePlan: vi.fn(async () => undefined),
       setRenewalCanceledAt: vi.fn(async () => {}),
       updateStatus: vi.fn(async (_id: number, status: Subscription["status"]) => {
         state.activeSubscription = status === "active" ? state.activeSubscription : null;

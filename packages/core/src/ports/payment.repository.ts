@@ -9,6 +9,8 @@ export interface Payment {
   provider: string;
   chargeId: string;
   amountMinor: number;
+  /** The plan's full monthly price, when paid days of another plan were taken off it; renewals charge this. */
+  monthlyAmountMinor: number | null;
   currency: string;
   status: ChargeStatus;
   /** The period this charge paid for; null until it is granted. */
@@ -25,6 +27,7 @@ export interface CreatePaymentInput {
   provider: string;
   chargeId: string;
   amountMinor: number;
+  monthlyAmountMinor?: number | null;
   currency: string;
   status: ChargeStatus;
   subscriptionId?: number | null;
@@ -48,6 +51,6 @@ export interface PaymentRepository {
   attachSubscription(id: number, subscriptionId: number): Promise<void>;
   /** Every attempt to renew the period that ends at `renewsFrom`, oldest first. */
   findRenewals(subscriptionId: number, renewsFrom: Date): Promise<Payment[]>;
-  /** The newest paid charge for a subscription — the price a renewal repeats. */
+  /** The newest paid charge for a subscription: its price is repeated while the plan stays the same. */
   findLastPaidForSubscription(subscriptionId: number): Promise<Payment | null>;
 }

@@ -62,6 +62,8 @@ export interface SubscriptionRepository {
   /** Moves the end of an active period; a closed one is never reopened. */
   extend(id: number, newPeriodEnd: Date): Promise<void>;
   updateStatus(id: number, status: SubscriptionStatus): Promise<void>;
+  /** Another plan for the rest of the same period. */
+  changePlan(id: number, plan: SubscriptionPlan): Promise<void>;
   /** `null` turns the renewal back on. */
   setRenewalCanceledAt(id: number, at: Date | null): Promise<void>;
 }

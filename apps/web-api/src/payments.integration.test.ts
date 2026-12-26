@@ -11,6 +11,14 @@
  * - Money taken twice for the same plan buys two months. An old, cheaper checkout never replaces a dearer plan.
  * - A purchase is all or nothing: when it fails half-way, the plan the buyer had is untouched and a retry completes it.
  *
+ * Spec — moving to a dearer plan, and free days:
+ * - The paid days left are taken off the price. The page shows the sum the card is charged; renewals cost the full price.
+ * - The same days are never counted twice: a checkout paid when they are gone buys as much time as its money covers.
+ * - Days of the free week still ahead are added to the paid month, whichever plan is bought.
+ *
+ * Spec — a plan changed by an admin:
+ * - The card goes on being charged, at the price of the new plan. A plan with no price ends the charges.
+ *
  * Spec — renewing:
  * - One charge a month at the price paid, on the card saved by the first payment, extending the same period.
  * - A month is never charged twice: not after a lost answer, an unreachable status call or a restart.
@@ -18,7 +26,7 @@
  *   keys never do, and one customer's failure never stops the others.
  */
 import { paymentRepository, subscriptionRepository, userRepository } from "@polyglot/adapter-db";
-import { addOneMonth } from "@polyglot/core";
+import { addOneMonth, grantOnboardingTrial } from "@polyglot/core";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { callbackQueryUpdate } from "../../bot/src/test-helpers/integration/bot-harness.js";
 import { type Buyer, createPaymentStack, type PaymentStack } from "./test-helpers/payment-stack.js";
@@ -182,21 +190,6 @@ describe("buying a plan by card (e2e)", () => {
     expect(await buyer.running()).toMatchObject({ plan: "pro", externalId: pro });
   });
 
-  it("moves Plus to Pro at once, and renews at the price of Pro", async () => {
-    const buyer = await shop.buyer();
-    await buyer.buy("plus");
-    const pro = await buyer.buy("pro");
-    const sub = await buyer.running();
-    expect(sub).toMatchObject({ plan: "pro", externalId: pro });
-
-    expect(await shop.nightAfterEnd(buyer)).toMatchObject({ renewed: 1, expired: 0 });
-
-    expect(await paymentRepository.findLastPaidForSubscription(sub.id)).toMatchObject({
-      plan: "pro",
-      amountMinor: 1000,
-    });
-  });
-
   it("leaves the plan the buyer had when an upgrade fails half-way, and completes it on the next notification", async () => {
     const buyer = await shop.buyer();
     await buyer.buy("plus");
@@ -211,6 +204,180 @@ describe("buying a plan by card (e2e)", () => {
     await shop.notify({ transId: pro });
     expect(await buyer.running()).toMatchObject({ plan: "pro" });
     expect(await buyer.plan()).toBe("pro");
+  });
+});
+
+const offerOf = async (buyer: Buyer, plan: string) =>
+  ((await planPage(buyer)) as { plans: { name: string; upgrade: unknown }[] }).plans.find((one) => one.name === plan);
+const paymentOf = (chargeId: string) => paymentRepository.findByCharge("comgate", chargeId);
+
+describe("moving to a dearer plan (e2e)", () => {
+  it("asks only for the difference right after buying Plus, then renews at the price of Pro", async () => {
+    const buyer = await shop.buyer();
+    expect(await offerOf(buyer, "pro")).toMatchObject({ priceUsdCents: 1000, upgrade: null });
+    await buyer.buy("plus");
+    expect(await offerOf(buyer, "pro")).toMatchObject({ upgrade: { creditCents: 500, payNowCents: 500 } });
+
+    const pro = await buyer.buy("pro");
+
+    expect(await paymentOf(pro)).toMatchObject({ amountMinor: 500, monthlyAmountMinor: 1000, status: "paid" });
+    const sub = await buyer.running();
+    expect(sub).toMatchObject({ plan: "pro", externalId: pro });
+    expectMonths(sub.currentPeriodEnd, 1);
+    expect(await planPage(buyer)).toMatchObject({ current: { renews: true, renewalPriceCents: 1000 } });
+
+    await shop.nightAfterEnd(buyer);
+    expect(await paymentRepository.findLastPaidForSubscription(sub.id)).toMatchObject({
+      plan: "pro",
+      amountMinor: 1000,
+    });
+    expect(shop.taken(pro)).toBe(2);
+  });
+
+  it("counts the days that are left, the one that has begun included", async () => {
+    const buyer = await shop.buyer();
+    await buyer.buy("plus");
+    const end = new Date(Date.now() + 9.5 * DAY_MS);
+    await subscriptionRepository.extend((await buyer.running()).id, end);
+
+    const offer = (await offerOf(buyer, "pro")) as { upgrade: { creditCents: number; payNowCents: number } };
+
+    const monthDays = Math.round((addOneMonth(new Date()).getTime() - Date.now()) / DAY_MS);
+    expect(offer.upgrade.creditCents).toBe(Math.floor((500 * 10) / monthDays));
+    expect((await paymentOf(await buyer.openCheckout("pro")))?.amountMinor).toBe(offer.upgrade.payNowCents);
+    expect(offer.upgrade.payNowCents + offer.upgrade.creditCents).toBe(1000);
+  });
+
+  it("does not count the same days twice when two Pro checkouts are paid", async () => {
+    const buyer = await shop.buyer();
+    await buyer.buy("plus");
+    const [first, second] = [await buyer.openCheckout("pro"), await buyer.openCheckout("pro")];
+
+    await shop.press(first, "paid");
+    const { currentPeriodEnd } = await buyer.running();
+    await shop.press(second, "paid");
+
+    // The second paid half of a month's price, and no Plus days were left to make up the rest.
+    const added = ((await buyer.running()).currentPeriodEnd.getTime() - currentPeriodEnd.getTime()) / DAY_MS;
+    expect(added).toBeGreaterThan(13.5);
+    expect(added).toBeLessThan(16);
+  });
+
+  it("gives the time the money covers when the counted days ran out before the payment", async () => {
+    const buyer = await shop.buyer();
+    await buyer.buy("plus");
+    const late = await buyer.openCheckout("pro");
+    await subscriptionRepository.extend((await buyer.running()).id, new Date(Date.now() - DAY_MS));
+
+    await shop.press(late, "paid");
+
+    const days = ((await buyer.running()).currentPeriodEnd.getTime() - Date.now()) / DAY_MS;
+    expect(await buyer.plan()).toBe("pro");
+    expect(days).toBeGreaterThan(13.5);
+    expect(days).toBeLessThan(16);
+  });
+
+  it("turns paid days worth more than the new plan into a longer first period", async () => {
+    const buyer = await shop.buyer();
+    const tabs = [await buyer.openCheckout("plus"), await buyer.openCheckout("plus"), await buyer.openCheckout("plus")];
+    for (const tab of tabs) await shop.press(tab, "paid");
+
+    const pro = await buyer.buy("pro");
+
+    // Three months of Plus are 15, a month of Pro is 10: 1 is charged, as a card cannot pay nothing, and 6 become time.
+    expect(await paymentOf(pro)).toMatchObject({ amountMinor: 100 });
+    const days = ((await buyer.running()).currentPeriodEnd.getTime() - Date.now()) / DAY_MS;
+    expect(days).toBeGreaterThan(44);
+    expect(days).toBeLessThan(51);
+  });
+
+  it("keeps Pro bought for the difference when an old Plus checkout is paid after it", async () => {
+    const buyer = await shop.buyer();
+    const oldTab = await buyer.openCheckout("plus");
+    await buyer.buy("plus");
+    const pro = await buyer.buy("pro");
+
+    await shop.press(oldTab, "paid");
+
+    expect(await buyer.running()).toMatchObject({ plan: "pro", externalId: pro });
+  });
+});
+
+describe("buying during the free week (e2e)", () => {
+  const FREE_DAYS_MS = 7 * DAY_MS;
+
+  it.each(["plus", "pro"])("adds the free days left to the paid month of %s", async (plan) => {
+    const buyer = await shop.buyer();
+    await grantOnboardingTrial({ subscriptions: subscriptionRepository, users: userRepository }, buyer.userId);
+    const trialEnd = (await buyer.running()).currentPeriodEnd;
+    expect(await offerOf(buyer, plan)).toMatchObject({ buyable: true, upgrade: null });
+
+    await buyer.buy(plan);
+
+    expect(await buyer.plan()).toBe(plan);
+    expect((await buyer.running()).currentPeriodEnd).toEqual(addOneMonth(trialEnd));
+  });
+
+  it("counts only paid days when Plus becomes Pro in the same week, and keeps the free ones", async () => {
+    const buyer = await shop.buyer();
+    await grantOnboardingTrial({ subscriptions: subscriptionRepository, users: userRepository }, buyer.userId);
+    const trialEnd = (await buyer.running()).currentPeriodEnd;
+    expect(trialEnd.getTime() - Date.now()).toBeGreaterThan(FREE_DAYS_MS - 60_000);
+    await buyer.buy("plus");
+
+    const pro = await buyer.buy("pro");
+
+    expect(await paymentOf(pro)).toMatchObject({ amountMinor: 500 });
+    expect((await buyer.running()).currentPeriodEnd).toEqual(addOneMonth(trialEnd));
+  });
+});
+
+describe("a payer's plan changed by an admin (e2e)", () => {
+  it.each([
+    { from: "plus", to: "pro", price: 1000 },
+    { from: "pro", to: "plus", price: 500 },
+  ])("goes on charging the card, at the price of $to instead of $from", async ({ from, to, price }) => {
+    const buyer = await shop.buyer();
+    const card = await buyer.buy(from);
+    const before = await buyer.running();
+
+    expect(await shop.adminSetsPlan(buyer, to)).toBe(200);
+
+    expect(await buyer.plan()).toBe(to);
+    expect(await buyer.running()).toMatchObject({ id: before.id, plan: to, currentPeriodEnd: before.currentPeriodEnd });
+    expect(await planPage(buyer)).toMatchObject({ current: { name: to, renews: true, renewalPriceCents: price } });
+    for (const month of [2, 3]) {
+      await shop.nightAfterEnd(buyer);
+      expect(shop.taken(card)).toBe(month);
+      expect(await paymentRepository.findLastPaidForSubscription(before.id)).toMatchObject({
+        plan: to,
+        amountMinor: price,
+      });
+    }
+    expect(await buyer.plan()).toBe(to);
+  });
+
+  it.each(["free", "unlimited"])("charges nothing more once the plan is %s, which has no price", async (plan) => {
+    const buyer = await shop.buyer();
+    await buyer.buy("plus");
+
+    await shop.adminSetsPlan(buyer, plan);
+
+    expect(await buyer.plan()).toBe(plan);
+    expect(await subscriptionRepository.findActiveByUser(buyer.userId)).toBeNull();
+    expect(await planPage(buyer)).toMatchObject({ current: { name: plan, renews: null, renewalPriceCents: null } });
+  });
+
+  it("does not turn on a renewal the customer switched off", async () => {
+    const buyer = await shop.buyer();
+    const card = await buyer.buy("plus");
+    await buyer.call("POST", "/api/plan/renewal", { on: false });
+
+    await shop.adminSetsPlan(buyer, "pro");
+    await shop.nightAfterEnd(buyer);
+
+    expect(shop.taken(card)).toBe(1);
+    expect(await buyer.plan()).toBe("free");
   });
 });
 

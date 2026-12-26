@@ -160,7 +160,13 @@ Behavioral invariants, not API surface — read source for signatures.
   transaction, one at a time per user. Repositories join it through `getDb()`. No network call inside.
 - **Paid twice is not lost.** The same plan again starts where the paid period ends. An old, cheaper checkout paid
   after a dearer plan keeps the dearer one and logs `payment.refund_due`: a person refunds it.
-- **Renewals repeat the price last paid** and run in the bot's renewal sweep for every
+- **A dearer plan costs the difference.** `quote` takes the paid days left (`paidDaysWorth`, whole days) off the first
+  charge; `payments.monthly_amount_minor` keeps the full price that renewals charge. The days are counted again when the
+  money arrives: if they are worth more or less by then, the first period gets longer or shorter (`monthsBought`).
+- **Free-week days are kept** whatever is bought: the paid month starts where the week ends.
+- **An admin's plan change keeps the charges** (`assignPlan`): the next one is the catalog price of the new plan, shown
+  on `/plan`. A plan without a price closes the paid period.
+- **Renewals repeat the monthly price last paid** and run in the bot's renewal sweep for every
   channel, routed by `subscriptions.provider` (`routeRenewalsByProvider`). The mock renews
   only `provider = "mock"` rows.
 - **One month is charged once.** The attempt is a `payments` row (`renews_from` = the period end it continues) written

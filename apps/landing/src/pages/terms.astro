@@ -2,68 +2,273 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { SELLER, SUPPORT_EMAIL } from "../links";
 
-const h2 = "mt-10 mb-3 text-2xl font-bold";
-const list = "list-disc space-y-2 pl-5 text-ink-muted";
+const h2 = "mt-10 mb-3 scroll-mt-6 text-2xl font-bold";
+const h3 = "mt-6 mb-2 text-lg font-bold";
+const p = "text-ink-muted";
+const next = "text-ink-muted mt-3";
+const list = "mt-3 list-disc space-y-2 pl-5 text-ink-muted";
+
+// Named, not numbered by hand: a section moved or added must not leave "see section 9" pointing at another one.
+const SECTIONS = [
+  ["who", "Who we are"],
+  ["service", "What the service is"],
+  ["ai", "Answers made by AI"],
+  ["account", "Your account and age"],
+  ["rules", "Rules of use"],
+  ["content", "What you add and share"],
+  ["third-party", "Other companies' content and services"],
+  ["plans", "Plans and limits"],
+  ["payment", "Price, payment and renewal"],
+  ["changing-plan", "Changing your plan"],
+  ["refunds", "Refunds and withdrawal"],
+  ["faults", "If something does not work"],
+  ["liability", "What we are responsible for"],
+  ["ending", "Leaving, blocking and closing"],
+  ["ownership", "Who owns what"],
+  ["changes", "Changes to the service and these terms"],
+  ["law", "Law and disputes"],
+] as const;
+const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0], string>;
 ---
 
 <SiteLayout
-  title="Terms of sale and refunds — Polyglot Monster"
-  description="Who sells the Polyglot Monster plans, how payment and monthly renewal work, and how to get your money back."
+  title="Terms of service and refunds — Polyglot Monster"
+  description="How Polyglot Monster works, what its AI answers are, the rules of use, plans, monthly renewal, and how to get your money back."
   path="terms/"
 >
   <article class="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8 sm:py-20">
-    <h1 class="text-3xl font-extrabold sm:text-5xl sm:leading-[1.1]">Terms of sale and refunds</h1>
+    <h1 class="text-3xl font-extrabold sm:text-5xl sm:leading-[1.1]">Terms of service and refunds</h1>
     <p class="text-ink-muted mt-4">
-      These terms apply when you buy a Polyglot Monster plan on our website. Last changed: 23 December 2026.
+      These terms are the agreement between you and us about Polyglot Monster: the website, the app you install from it,
+      the Telegram bot and the browser extension. You accept them when you sign in or start using the service. If you do
+      not agree with them, please do not use it. Last changed: 26 December 2026.
     </p>
 
-    <h2 class={h2}>Who sells the plans</h2>
-    <p class="text-ink-muted">
-      The seller is {SELLER.name}, {SELLER.address}. Company number (IČO): {SELLER.companyNumber}. {SELLER.register}.
-      Contact: <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>.
-      Google sells nothing here, even if you came from our browser extension.
+    <div class="card mt-8 p-6">
+      <h2 class="text-xl font-bold">In short</h2>
+      <ul class={list}>
+        <li>Polyglot Monster helps you learn languages. AI writes most of its answers, and <strong>AI can be wrong</strong>. Check anything important with a person who knows.</li>
+        <li>You can use it for free. A paid plan renews every month until you turn the renewal off.</li>
+        <li>Changed your mind? Write to us within 14 days of buying and you get the full amount back.</li>
+        <li>Do not break the law with it, do not harm other people, and do not record anyone without asking them.</li>
+      </ul>
+      <p class="text-ink-muted mt-3">This summary only helps you find your way. The full text below is what counts.</p>
+    </div>
+
+    <nav class="mt-8" aria-label="Contents">
+      <ol class="grid list-decimal gap-x-8 pl-6 sm:grid-cols-2">
+        {SECTIONS.map(([id, name]) => <li><a href={`#${id}`} class="text-link inline-block py-1.5">{name}</a></li>)}
+      </ol>
+    </nav>
+
+    <h2 id="who" class={h2}>{title.who}</h2>
+    <p class={p}>
+      Polyglot Monster is run, and its plans are sold, by {SELLER.name}, {SELLER.address}. Company number (IČO): {SELLER.companyNumber}.
+      {SELLER.register}. In these terms “we” means this company.
+    </p>
+    <p class={next}>
+      Contact for everything, including complaints, reports of illegal content and questions from authorities:
+      <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>. You can write in English or Czech.
     </p>
 
-    <h2 class={h2}>What you buy</h2>
-    <p class="text-ink-muted">
-      A plan opens extra features and higher limits in your Polyglot Monster account for one month. The Plans page shows
-      what each plan includes and its price before you pay. The plan opens as soon as the payment is confirmed. You can
-      use Polyglot Monster without paying, on the Free plan. The website is in beta testing, so features may still change.
+    <h2 id="service" class={h2}>{title.service}</h2>
+    <p class={p}>
+      Polyglot Monster is an online service for learning languages and understanding texts. It is a learning aid. It is not
+      a language school, a certified translation service or an exam centre, and it gives no official certificates.
     </p>
 
-    <h2 class={h2}>Price and payment</h2>
-    <p class="text-ink-muted">
-      Prices are in euros and final: the seller is not a VAT payer, and we add no fees. If your card uses another currency,
-      your bank converts the amount and may charge for it. You pay on the page of Comgate, a Czech payment company. We never
-      see your card number.
-    </p>
-
-    <h2 class={h2}>Monthly renewal</h2>
+    <h3 class={h3}>Where you use it</h3>
     <ul class={list}>
-      <li>A plan renews every month: the same card is charged the price you last paid, until you turn the renewal off.</li>
-      <li>You can turn it off at any time on the Plans page. Your plan then works until the end of the month you paid for, and you are not charged again.</li>
-      <li>If a renewal payment does not go through, the plan ends and your account moves to Free. Your saved words stay.</li>
+      <li><strong>Website and app:</strong> learn.polyglot.monster, which you can also install on a phone or computer.</li>
+      <li><strong>Telegram bot:</strong> translation, dictionary and practice in a chat.</li>
+      <li><strong>Browser extension:</strong> a translation of the word you select on a page.</li>
+    </ul>
+    <p class={next}>One account can work in all three. Some features exist only in one of them.</p>
+
+    <h3 class={h3}>What it does</h3>
+    <ul class={list}>
+      <li><strong>Translates and explains</strong> words, phrases, sentences and photos of text: meanings, examples, nuances, where a word comes from.</li>
+      <li><strong>Answers questions and checks your writing:</strong> a chat with an AI mentor and a grammar check.</li>
+      <li><strong>Reads and listens:</strong> it reads words aloud in a computer-made voice and turns what you say into text.</li>
+      <li><strong>Finds words to learn</strong> in videos, articles and photos, in ready-made topics and in expressions.</li>
+      <li><strong>Keeps your dictionary</strong> and brings words back for review when it is time, with cards, games and grammar lessons.</li>
+      <li><strong>Shows your way:</strong> a level test, a learning path, progress, achievements and your own monster. The level it names is an estimate, not an exam result.</li>
+      <li><strong>Connects you with friends:</strong> invitations, words sent to each other, reactions and shared dictionaries.</li>
+      <li><strong>Reminds you</strong> to practise, by Telegram or browser notifications, if you allow it.</li>
+      <li><strong>Has a kids mode</strong> with pictures, recorded words and simple games.</li>
+      <li><strong>Lets you speak:</strong> a live conversation with an AI partner, and a recording of your own lesson with notes about it. These two are being tested and may be open only to some accounts.</li>
+    </ul>
+    <p class={next}>
+      The service is in beta testing. Features may change, and some may be open only on certain plans, in certain languages
+      or to some accounts. You need an internet connection and an up-to-date browser. The Plans page shows what your plan opens today.
+    </p>
+
+    <h2 id="ai" class={h2}>{title.ai}</h2>
+    <p class={p}>
+      Most answers are written by artificial intelligence at the moment you ask. This covers translations, explanations,
+      examples, word histories, mentor replies, grammar corrections, word sets, expressions, words picked from videos,
+      articles and photos, conversations, lesson notes and comments on your answers. <strong>When you talk to the
+      mentor, the conversation partner or the monster, you talk to a program, not to a person.</strong> Voices that read words aloud are made by a computer too.
+    </p>
+    <ul class={list}>
+      <li><strong>AI makes mistakes.</strong> An answer can be wrong, incomplete, outdated or invented, and still sound sure. The same question can get a different answer next time.</li>
+      <li><strong>Check what matters.</strong> Do not rely on an answer alone for medicine, law, money, safety, immigration, contracts, exams or official papers. Ask a qualified translator or another specialist.</li>
+      <li><strong>It is not advice.</strong> Nothing here is medical, legal, financial or other professional advice, whatever you ask and whatever it answers.</li>
+      <li><strong>It may be unpleasant.</strong> AI, and the real language it explains, can include rude or offensive words. Tell us if an answer is harmful.</li>
+      <li><strong>It does not speak for us.</strong> What AI writes is not our opinion, and it cannot promise you anything in our name, such as a price or a refund.</li>
+      <li><strong>Do not give it secrets.</strong> Do not send passwords, card numbers, documents, health details or other people's private data.</li>
+      <li><strong>If you publish an answer,</strong> check it first and say that AI made it where the law asks for that.</li>
+    </ul>
+    <p class={next}>
+      The requests are answered by models of other companies, listed in the <a href="/privacy/" class="text-link">privacy policy</a>.
+      No decision with legal effect for you is made by AI alone.
+    </p>
+
+    <h2 id="account" class={h2}>{title.account}</h2>
+    <ul class={list}>
+      <li>You sign in with Telegram, Google or another way shown on the sign-in page. Keep access to it safe: we treat what is done in your account as done by you, unless you tell us that somebody else got in.</li>
+      <li>An account is for one person. Do not sell it, rent it or share it to get around the limits.</li>
+      <li><strong>If you are under 18,</strong> use the service only if your parent or guardian agrees to these terms. They, not you, buy the plans.</li>
+      <li><strong>Kids mode</strong> is for children, but it runs in an adult's account. The adult opens it, stays near and is responsible for how the child uses the device.</li>
     </ul>
 
-    <h2 class={h2}>Refunds</h2>
+    <h2 id="rules" class={h2}>{title.rules}</h2>
+    <p class={p}>Please do not:</p>
     <ul class={list}>
-      <li>Changed your mind? Write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> within 14 days of buying a plan and we return the full amount, even if you have used it. You do not need to give a reason.</li>
-      <li>Tell us which account you use and the date of the payment. We return the money within 14 days of your message, to the card you paid with. The plan ends when we do.</li>
+      <li>break the law or the rights of other people, or use the service to threaten, insult, deceive or harass;</li>
+      <li>add sexual content involving children, calls to violence, hatred, or anything else that is illegal;</li>
+      <li><strong>record or upload another person's voice, photo or private text without their permission.</strong> Before you record a lesson, ask the teacher and everyone who will be heard. In many countries recording without consent is an offence. You are responsible for having that consent;</li>
+      <li>upload texts, photos or links that you have no right to use;</li>
+      <li>use robots or scripts, copy our content in bulk, resell access, or build a competing product or train an AI model on our answers;</li>
+      <li>get around limits, plans or payments, for example with many accounts;</li>
+      <li>break, overload or probe the service, or look for ways into other people's data. If you find a weakness, write to us;</li>
+      <li>make the AI produce harmful material, or pass its answers off as an official or certified translation.</li>
+    </ul>
+
+    <h2 id="content" class={h2}>{title.content}</h2>
+    <p class={p}>
+      Your words, texts, photos, recordings, nickname and messages stay yours. You allow us to store, process, translate
+      and show them, only as far as the service needs it to work for you and for the people you share them with. This
+      permission is free, covers every country where the service works, and ends when the content is deleted, except for backups and what the law makes us keep.
+    </p>
+    <ul class={list}>
+      <li><strong>Friends</strong> see your nickname, your monster and the words and reactions you send them.</li>
+      <li><strong>People in a shared dictionary</strong> see its words and who takes part.</li>
+      <li><strong>A video channel you recommend</strong> may be shown to everyone who learns that language, after an automatic check. Your name is not shown.</li>
+      <li><strong>Feedback:</strong> we may use your ideas without paying for them.</li>
+    </ul>
+    <p class={next}>
+      We do not check everything in advance. If you see something illegal or against these terms, write to
+      <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> and say what it is, where it is and why it
+      is wrong. A person reads each report. We may remove the content, limit a feature or block the account, and we tell
+      the people concerned what we did and why, unless the law forbids it. If you think we were wrong, answer that message and we look at it again.
+      You can remove a friend or leave a shared dictionary yourself at any time.
+    </p>
+
+    <h2 id="third-party" class={h2}>{title["third-party"]}</h2>
+    <p class={p}>
+      Videos are played from YouTube. Articles belong to the sites they come from, and facts about a word may come from
+      Wikipedia and Wiktionary, under their own licences. Telegram, Google and Comgate have their own terms, which apply
+      when you use them. We do not control these companies: their content may be wrong, change or disappear, and a link to it does not mean that we agree with it.
+      When you give us a link to a video or an article, you ask us to read it for your own study.
+    </p>
+
+    <h2 id="plans" class={h2}>{title.plans}</h2>
+    <ul class={list}>
+      <li><strong>Free plan:</strong> you can use the service without paying, with fewer features and lower limits.</li>
+      <li><strong>Free week:</strong> a new account may get a free week of a paid plan, once, without a card. Nothing is charged when it ends: you move to Free. If you buy a plan earlier, your free days are kept and the paid month starts after them.</li>
+      <li><strong>Paid plans:</strong> each opens more features and higher limits for one month. The Plans page shows what is included and the price before you pay. The plan opens as soon as the payment is confirmed.</li>
+      <li><strong>Promo codes and gifts</strong> open what they say until the date they say. They cannot be exchanged for money.</li>
+      <li><strong>Limits:</strong> some features have a daily or monthly limit. Daily limits come back at midnight in your time zone.</li>
+      <li><strong>Fair use:</strong> “unlimited” means that ordinary personal study is not counted. To keep the service working for everyone, very heavy use, such as by a script, may be slowed down or paused until the next day, on every plan.</li>
+    </ul>
+
+    <h2 id="payment" class={h2}>{title.payment}</h2>
+    <ul class={list}>
+      <li><strong>Price:</strong> in euros and final. The seller is not a VAT payer, and we add no fees. If your card uses another currency, your bank converts the amount and may charge for it.</li>
+      <li><strong>Payment:</strong> on the page of Comgate, a Czech payment company, by card, Apple Pay or Google Pay. We never see your card number. The contract is made when the payment is confirmed; it is made in English, and we keep a record of the purchase in your account.</li>
+      <li><strong>Renewal:</strong> when you buy a renewing plan, you agree that the same card is charged once a month, on the day the paid period ends, until you turn the renewal off. The Plans page always shows the date and the amount of the next charge. If your purchase does not renew, the page says so before you pay.</li>
+      <li><strong>The amount</strong> of a renewal is the full monthly price of your plan as it was when you bought it. If we change our prices, a plan you already pay for keeps its price as long as it renews without a break.</li>
+      <li><strong>Turning it off:</strong> press “Turn off renewal” on the Plans page at any time. Your plan works to the end of the month you paid for, and you are not charged again.</li>
+      <li><strong>If the bank refuses the charge,</strong> we try again on the following nights, up to five times in all, and your plan stays open meanwhile. If no attempt works, your account moves to Free. Your saved words stay.</li>
+    </ul>
+
+    <h2 id="changing-plan" class={h2}>{title["changing-plan"]}</h2>
+    <ul class={list}>
+      <li><strong>To a dearer plan:</strong> you pay only the difference. The days you have already paid for and not used are counted into the first price: each of them is worth its share of your monthly price, and the day that has begun counts as whole. The Plans page shows the amount before you pay. The new plan opens at once for a month, and later renewals cost its full price.</li>
+      <li>At least €1 is always charged. If your paid days are worth more than the price allows us to take off, the rest is added to the new plan as extra time.</li>
+      <li>The days are counted again when the payment arrives. If their value has changed by more than a day, for example because you paid much later, the length of the first period changes to match it.</li>
+      <li><strong>To a cheaper plan:</strong> turn the renewal off, and buy the other plan when the paid month ends.</li>
+      <li><strong>Through support:</strong> we can move you to another plan at your request. From the next renewal you then pay the current price of that plan, and the Plans page shows it at once. If you did not ask for the change, write to us: we put it back and return any difference.</li>
+    </ul>
+
+    <h2 id="refunds" class={h2}>{title.refunds}</h2>
+    <ul class={list}>
+      <li><strong>You may withdraw from a purchase within 14 days of buying a plan</strong>, without giving a reason. We return the full amount, even if you have used the plan.</li>
+      <li><strong>How:</strong> write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> before the 14 days end. For example: “I withdraw from the contract for the Plus plan bought on (date). My account: (nickname, email or Telegram name). (Your name)”. Any clear message will do. We confirm by email that we have received it.</li>
+      <li>We return the money within 14 days of your message, to the card you paid with, at no cost to you. The plan ends when we do.</li>
+      <li>If you withdraw after moving to a dearer plan, we return what you paid for the move and give you back the earlier plan for the days that were counted into the price.</li>
       <li>Were you charged for a renewal you did not want? Write to us too, and we will look for a fair solution.</li>
     </ul>
 
-    <h2 class={h2}>If something does not work</h2>
-    <p class="text-ink-muted">
-      Write to us and describe the problem. We answer within 30 days at the latest. If we cannot agree, a consumer can ask
-      the Czech Trade Inspection Authority to settle the dispute out of court:
-      <a href="https://www.coi.cz/en/" class="text-link">coi.cz</a>.
+    <h2 id="faults" class={h2}>{title.faults}</h2>
+    <p class={p}>
+      If you are a consumer, you have the rights that the law gives you when a digital service has a fault: a paid plan must do
+      what we describe while you pay for it. Write to us, describe the problem, and we fix it in a reasonable time. If
+      we cannot, you may ask for a fair part of the price back, or leave the contract when the fault is not a small one. We answer a complaint within 30 days at the latest.
+      A single mistake in an AI answer is a known property of such a service and not a fault by itself; a feature that does not work is.
     </p>
 
-    <h2 class={h2}>Law</h2>
-    <p class="text-ink-muted">
+    <h2 id="liability" class={h2}>{title.liability}</h2>
+    <ul class={list}>
+      <li>We run the service with reasonable care, but we do not promise that it never stops, that every answer is right, or that you reach a certain level, pass an exam or get a job or a visa.</li>
+      <li>As far as the law allows, we are not responsible for harm that comes from relying on an AI answer without checking it, from use against these terms, from content of other people or companies, or from events outside our control, such as a failure of the internet, Telegram, a bank or an AI provider.</li>
+      <li>Keep your own copy of anything you cannot afford to lose.</li>
+      <li>If you use the service for business, our total liability is limited to what you paid us in the 12 months before the harm, and we do not cover lost profit.</li>
+      <li><strong>Nothing here takes away what the law does not allow to take away:</strong> our responsibility for harm caused on purpose or by gross negligence, for harm to life, health or dignity, and your rights as a consumer.</li>
+      <li>If you break these terms on purpose or through carelessness and somebody claims money from us because of it, you cover the harm you caused, as the law provides.</li>
+    </ul>
+
+    <h2 id="ending" class={h2}>{title.ending}</h2>
+    <ul class={list}>
+      <li><strong>You can leave at any time.</strong> Turn the renewal off and stop using the service. To delete the account with everything in it, write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>.</li>
+      <li><strong>We can limit or block an account</strong> that breaks these terms seriously or repeatedly, endangers others or does not pay. If we can, we warn you first and give you time to put it right. We tell you the reason, and you can object. If the block was our mistake, we give the lost days back.</li>
+      <li><strong>If we close the service</strong> or end your paid plan without a breach on your side, we tell you at least 30 days before, unless the law or safety needs it sooner, and return the money for the days you did not get.</li>
+    </ul>
+
+    <h2 id="ownership" class={h2}>{title.ownership}</h2>
+    <p class={p}>
+      The software, design, monsters, lessons, games, sounds and the Polyglot Monster name belong to us or to those who
+      licensed them to us. We give you a personal right to use them for your own learning while these terms apply; it
+      cannot be passed on. You may use the answers you get as you like, within these terms and the law. We claim no rights to
+      them, but other people may receive the same answers, and we do not promise that an answer is free of somebody's rights.
+    </p>
+
+    <h2 id="changes" class={h2}>{title.changes}</h2>
+    <p class={p}>
+      We improve the service all the time. We may add, change or remove features when there is a good reason: new
+      technology, safety, the law, the cost or end of a service we depend on, or how people use the feature. This costs you nothing extra. If a change makes your paid plan
+      clearly worse, we tell you in advance, and within 30 days you may leave and get the money for the unused days back.
+    </p>
+    <p class={next}>
+      We may also change these terms for such reasons. The new text and its date appear on this page. We tell you about an important change
+      in the service or by message at least 14 days before it applies. If you do not agree, you can leave before that day.
+      A purchase keeps the terms that were shown when you made it.
+    </p>
+
+    <h2 id="law" class={h2}>{title.law}</h2>
+    <p class={p}>
       Czech law applies. If you are a consumer, you also keep every right that the law of the country you live in gives you
-      and that a contract cannot take away. How we handle your data is in the
-      <a href="/privacy/" class="text-link">privacy policy</a>. The terms shown when you buy apply to that purchase.
+      and that a contract cannot take away, and you may go to the courts of that country. If you are not a consumer, the courts in Prague decide.
+    </p>
+    <p class={next}>
+      Please write to us first: most problems are solved in one message. If we cannot agree, a consumer can ask the Czech
+      Trade Inspection Authority to settle the dispute out of court, free of charge: <a href="https://www.coi.cz/en/" class="text-link">coi.cz</a>.
+    </p>
+    <p class={next}>
+      If one part of these terms turns out to be invalid, the rest stays in force. How we handle your data is in the
+      <a href="/privacy/" class="text-link">privacy policy</a>. If these terms are translated, the English text is the one that
+      counts, unless the law of your country says otherwise. Google and Telegram are not a party to these terms and sell nothing here.
     </p>
   </article>
 </SiteLayout>

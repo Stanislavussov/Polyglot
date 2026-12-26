@@ -9,7 +9,8 @@
  *   grants nothing; failed marks the payment failed; paid grants one month exactly
  *   once — a duplicate notification is a no-op; a charged amount that differs from
  *   the order, or is missing, grants nothing and waits for a person.
- * - renewal: charges the saved card at the price last paid (no silent repricing);
+ * - renewal: charges the saved card at the monthly price last paid (no silent repricing), or at the catalog's
+ *   price once an admin has moved the customer to another plan;
  *   paid extends one month from the old period end; a refused card gets five nights,
  *   an unanswered charge is not repeated the same night, and an unknown answer throws.
  *   The flows across the ledger are in apps/web-api/src/payments.integration.test.ts.
@@ -35,6 +36,7 @@ function memoryPayments(): PaymentRepository & { rows: Payment[] } {
         ...input,
         subscriptionId: input.subscriptionId ?? null,
         renewsFrom: input.renewsFrom ?? null,
+        monthlyAmountMinor: input.monthlyAmountMinor ?? null,
         createdAt: input.createdAt ?? NOW,
         paidAt: input.status === "paid" ? NOW : null,
       };
@@ -119,6 +121,10 @@ function memorySubscriptions(): SubscriptionRepository & { rows: Subscription[] 
     async updateStatus(id, status) {
       const row = rows.find((r) => r.id === id);
       if (row) row.status = status;
+    },
+    async changePlan(id, plan) {
+      const row = rows.find((r) => r.id === id);
+      if (row) row.plan = plan;
     },
     async setRenewalCanceledAt(id, at) {
       const row = rows.find((r) => r.id === id);

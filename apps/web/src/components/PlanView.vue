@@ -6,7 +6,7 @@
       <p ref="statusLine" tabindex="-1" class="mt-3 min-h-[3.25rem] text-base text-ink-muted lg:min-h-0" aria-live="polite">
         <template v-if="info">
           {{ t("web.plan.currentLine", { plan: info.current.label }) }}<!-- An element of its own: a browser's page translation swaps bare text nodes, and Vue then updates a detached one.
-          --><span v-if="info.current.periodEnd">{{ ` · ${t(periodKey(info.current), { date: longDate(info.current.periodEnd) })}` }}</span>
+          --><span v-if="info.current.periodEnd">{{ ` · ${t(periodKey(info.current), { date: longDate(info.current.periodEnd), price: formatPlanPrice(info.current.renewalPriceCents ?? 0) })}` }}</span>
         </template>
         <template v-else>{{ t("web.plan.subtitle") }}</template>
       </p>
@@ -51,6 +51,14 @@
             <span v-if="plan.priceUsdCents" class="text-sm text-ink-muted">{{ t("web.plan.monthShort") }}</span>
           </p>
 
+          <p v-if="plan.upgrade" class="mt-4 rounded-2xl bg-primary-soft px-4 py-3 text-primary-soft-fg">
+            <span class="block text-xl font-bold">{{ t("web.plan.payNow", { price: formatPlanPrice(plan.upgrade.payNowCents) }) }}</span>
+            <span class="mt-1 block text-sm">{{ t("web.plan.creditNote", { price: formatPlanPrice(plan.upgrade.creditCents), plan: info.current.label }) }}</span>
+          </p>
+          <p v-else-if="plan.buyable && info.checkout && info.current.trial && info.current.periodEnd" class="mt-4 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
+            {{ t("web.plan.trialKept", { date: longDate(info.current.periodEnd) }) }}
+          </p>
+
           <div class="mt-6">
             <!-- Never `disabled` while saving: a disabled button would drop the keyboard focus. -->
             <button
@@ -62,19 +70,18 @@
             >
               {{ t("web.plan.renewalTurnOn") }}
             </button>
-            <!-- A given plan is on sale to whoever holds it: the paid month starts where the gift ends. -->
-            <button v-else-if="plan.current && (info.current.trial || !plan.buyable)" type="button" class="btn-secondary w-full" disabled>
+            <!-- A given plan and the free week are on sale to whoever holds them: the paid month starts where they end. -->
+            <button v-else-if="plan.current && !plan.buyable" type="button" class="btn-secondary w-full" disabled>
               {{ t("web.plan.currentButton") }}
             </button>
-            <button
-              v-else-if="plan.buyable && info.checkout"
-              type="button"
-              class="btn-primary w-full"
-              :disabled="buying !== null"
-              @click="buy(plan.name)"
-            >
-              {{ t("web.plan.buy", { plan: plan.label }) }}
-            </button>
+            <template v-else-if="plan.buyable && info.checkout">
+              <button type="button" class="btn-primary w-full !whitespace-normal text-balance text-center" :disabled="buying !== null" @click="buy(plan.name)">
+                {{ t("web.plan.buy", { plan: plan.label, price: formatPlanPrice(plan.upgrade?.payNowCents ?? plan.priceUsdCents ?? 0) }) }}
+              </button>
+              <p v-if="info.recurring" class="mt-2 text-balance text-center text-sm text-ink-muted">
+                {{ t("web.plan.thenMonthly", { price: formatPlanPrice(plan.priceUsdCents ?? 0) }) }}
+              </p>
+            </template>
             <a v-else-if="plan.buyable" class="btn-primary w-full" :href="info.upgradeUrl" target="_blank" rel="noopener">
               {{ t("web.plan.upgrade") }}
             </a>
@@ -101,11 +108,11 @@
 
     <p v-if="info" class="mt-6 flex items-center gap-2 text-sm text-ink-muted">
       <LockKeyhole class="size-4 shrink-0" aria-hidden="true" />
-      {{ info.checkout ? t("web.plan.buyHint") : t("web.plan.upgradeHint") }}
+      {{ t(hintKey(info)) }}
     </p>
     <a
       v-if="info?.checkout"
-      href="https://polyglot.monster/terms/"
+      :href="TERMS_URL"
       target="_blank"
       rel="noopener"
       class="mt-2 inline-flex min-h-11 items-center text-sm text-ink-muted underline underline-offset-4 hover:text-ink"
@@ -158,6 +165,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { api } from "../lib/api";
 import { pollLoop } from "../lib/poll-loop";
 import { t } from "../lib/i18n";
+import { TERMS_URL } from "../lib/legal";
 import { longDate } from "../lib/long-date";
 import { me, refreshMe } from "../lib/me-store";
 import { openedIn, PAID_FEATURES, PLAN_ROWS } from "../lib/paid-features";
@@ -205,9 +213,15 @@ function priceText(cents: number | null): string {
   return formatPlanPrice(cents);
 }
 
+function hintKey({ checkout, recurring }: PlanInfo): string {
+  if (!checkout) return "web.plan.upgradeHint";
+  return recurring ? "web.plan.buyHint" : "web.plan.buyOnceHint";
+}
+
 function periodKey(current: PlanInfo["current"]): string {
   if (current.trial) return "web.plan.trial";
-  if (current.renews === null) return "web.plan.activeUntil";
+  // No price = nothing left to charge: the plan was taken off sale.
+  if (current.renews === null || current.renewalPriceCents === null) return "web.plan.activeUntil";
   return current.renews ? "web.plan.renewsOn" : "web.plan.renewalOff";
 }
 

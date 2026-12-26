@@ -166,7 +166,7 @@ Charges are in EUR (`PLAN_CURRENCY`, since 2026-12-23: the shop refuses USD) at 
 Before going live: sign Comgate as the s.r.o., set the Result URL in the Comgate portal to
 `https://<web origin>/api/payments/comgate/notify`, set the secrets, and ask Comgate to
 enable recurring payments (then `COMGATE_RECURRING=on`). The customer turns the
-renewal off on `/plan` (`subscriptions.renewal_canceled_at`). Not built yet: refunds (`payment.refund_due` in the log names who is owed one), a reconciliation job, a message to the customer when the bank refuses a renewal, terms/withdrawal-right pages the PSP requires on the site.
+renewal off on `/plan` (`subscriptions.renewal_canceled_at`). Not built yet: refunds (`payment.refund_due` in the log names who is owed one), a reconciliation job, a message to the customer when the bank refuses a renewal or an admin changes the sum, a withdrawal button on the site (withdrawal is by email, see `polyglot.monster/terms/`).
 
 ### Trying the whole flow locally (no Comgate account)
 

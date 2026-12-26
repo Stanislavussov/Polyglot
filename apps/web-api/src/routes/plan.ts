@@ -46,9 +46,12 @@ export function planRoutes(
     const tiers = [...(free ? [free] : []), ...purchasableLadder(catalog)];
     if (current && !tiers.some((plan) => plan.name === current.name)) tiers.push(current);
 
+    const checkout = services.hostedCheckout;
     const plans = await Promise.all(
       tiers.map(async (plan) => {
         const features = await access.listPlanFeatures(plan.name);
+        const buyable = decidePurchase(catalog, user.subscriptionPlan, active, plan.name).ok;
+        const quote = buyable ? await checkout?.quote(user.id, plan.name) : null;
         return {
           name: plan.name,
           label: plan.label,
@@ -59,11 +62,15 @@ export function planRoutes(
           /** Quick translations a day in the browser extension; null = no plan limit. */
           extensionDaily: quickLookup.dailyByPlan[plan.name] === undefined ? 0 : quickLookup.dailyByPlan[plan.name],
           current: plan.name === user.subscriptionPlan,
-          buyable: decidePurchase(catalog, user.subscriptionPlan, active, plan.name).ok,
+          buyable,
+          /** What moving here costs now, when the paid days left on another plan are taken off; null = the full price. */
+          upgrade: quote?.creditMinor ? { creditCents: quote.creditMinor, payNowCents: quote.payNowMinor } : null,
         };
       }),
     );
 
+    const renews = checkout?.renewalOf(active) ?? null;
+    const renewalPrice = renews !== null && active ? await checkout?.renewalPrice(active) : null;
     return {
       current: {
         name: user.subscriptionPlan,
@@ -73,7 +80,8 @@ export function planRoutes(
         periodEnd: active?.currentPeriodEnd.toISOString() ?? null,
         trial: active ? isTrial(active) : false,
         /** null = nothing will be charged, so there is nothing to switch. */
-        renews: services.hostedCheckout?.renewalOf(active) ?? null,
+        renews,
+        renewalPriceCents: renewalPrice?.amountMinor ?? null,
       },
       /** Opened for this person on top of the plan. A given plan is `current` itself, with its end. */
       personal: grants
@@ -84,7 +92,8 @@ export function planRoutes(
           expiresAt: expiresAt?.toISOString() ?? null,
         })),
       plans,
-      checkout: Boolean(services.hostedCheckout),
+      checkout: Boolean(checkout),
+      recurring: checkout?.renews ?? false,
       upgradeUrl: `https://t.me/${config.botUsername}?start=plan`,
     };
   });

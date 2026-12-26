@@ -1,5 +1,6 @@
-import { promoRepository, rateLimitPlanRepository, userRepository } from "@polyglot/adapter-db";
+import { promoRepository, rateLimitPlanRepository, subscriptionRepository, userRepository } from "@polyglot/adapter-db";
 import { audienceGroupSchema, subscriptionPlanSchema } from "@polyglot/admin-contracts";
+import { assignPlan } from "@polyglot/core";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import { requireRole } from "../plugins/auth.js";
@@ -38,7 +39,7 @@ export async function userRoutes(app: FastifyInstance) {
       return reply.status(400).send({ error: "Invalid user id" });
     }
 
-    const updated = await userRepository.updateSubscriptionPlan(userId, body.plan);
+    const updated = await assignPlan({ subscriptions: subscriptionRepository, users: userRepository }, userId, plan);
     if (!updated) {
       return reply.status(404).send({ error: "User not found" });
     }

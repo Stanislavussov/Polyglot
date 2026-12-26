@@ -10,6 +10,7 @@ export const paymentRepository: PaymentRepository = {
       .values({
         ...input,
         subscriptionId: input.subscriptionId ?? null,
+        monthlyAmountMinor: input.monthlyAmountMinor ?? null,
         paidAt: input.status === "paid" ? new Date() : null,
       })
       .returning();

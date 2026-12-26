@@ -221,6 +221,8 @@ export interface PlanOffer {
   current: boolean;
   /** False for the current plan and anything cheaper: buying it would replace a dearer one. */
   buyable: boolean;
+  /** Moving here costs less now: the paid days left on the current plan are taken off. Null = the full price. */
+  upgrade: { creditCents: number; payNowCents: number } | null;
 }
 
 export type SettleOutcome = "granted" | "already" | "pending" | "failed" | "unknown";
@@ -235,12 +237,16 @@ export interface PlanInfo {
     trial: boolean;
     /** The card is charged again at `periodEnd`; false = switched off, null = nothing to switch. */
     renews: boolean | null;
+    /** What that charge will be. Known even when it is switched off, for when it is turned on again. */
+    renewalPriceCents: number | null;
   };
   /** Opened for this learner on top of the plan. */
   personal: { features: string[]; limits: Record<string, { count: number }> | null; expiresAt: string | null }[];
   plans: PlanOffer[];
   /** The site sells by card; false = buying happens in the bot via `upgradeUrl`. */
   checkout: boolean;
+  /** A bought plan is charged again every month until switched off; false = it is bought for one month. */
+  recurring: boolean;
   upgradeUrl: string;
 }
 

@@ -1,5 +1,10 @@
 import { subscriptionRepository, userRepository } from "@polyglot/adapter-db";
-import { createSubscriptionService, type RenewalSweepResult, type SubscriptionRepository } from "@polyglot/core";
+import {
+  createSubscriptionService,
+  type RenewalSweepResult,
+  type SettingsPort,
+  type SubscriptionRepository,
+} from "@polyglot/core";
 import { renewalPaymentPort } from "../../payment.js";
 
 /**
@@ -8,7 +13,12 @@ import { renewalPaymentPort } from "../../payment.js";
  */
 export async function sweepRenewals(
   userIds: number | readonly number[],
-  { at, env = {}, mock }: { at?: Date; env?: NodeJS.ProcessEnv; mock?: string } = {},
+  {
+    at,
+    env = {},
+    mock,
+    settings,
+  }: { at?: Date; env?: NodeJS.ProcessEnv; mock?: string; settings?: Pick<SettingsPort, "getPlanLimits"> } = {},
 ): Promise<RenewalSweepResult> {
   const mine = new Set(typeof userIds === "number" ? [userIds] : userIds);
   const subscriptions: SubscriptionRepository = Object.assign(
@@ -19,7 +29,7 @@ export async function sweepRenewals(
     },
   );
   return createSubscriptionService({
-    payment: renewalPaymentPort(mock, env),
+    payment: renewalPaymentPort(mock, env, settings),
     subscriptions,
     users: userRepository,
   }).processRenewals(at);

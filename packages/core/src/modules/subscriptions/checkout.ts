@@ -10,6 +10,7 @@ import type { Payment, PaymentRepository } from "../../ports/payment.repository.
 import type { Subscription } from "../../ports/subscription.repository.js";
 import type { SubscriptionPlan } from "../../ports/user.repository.js";
 import { addOneMonth, type GrantDeps, grantPaidPeriod } from "./grant.js";
+import { monthsBought, paidDaysWorth } from "./upgrade-credit.js";
 
 export interface HostedCheckoutDeps extends GrantDeps {
   provider: HostedPaymentProvider;
@@ -29,6 +30,14 @@ export interface StartCheckoutInput {
   lang?: string;
 }
 
+export interface PlanQuote {
+  /** The full monthly price; every renewal costs this. */
+  price: Money;
+  /** Taken off the first charge for the paid days left on another plan. */
+  creditMinor: number;
+  payNowMinor: number;
+}
+
 export type StartCheckoutResult = { ok: true; url: string } | { ok: false };
 
 export type SettleOutcome = "granted" | "already" | "pending" | "failed" | "unknown";
@@ -46,6 +55,8 @@ const RENEWAL_ATTEMPTS = 5;
 /** An attempt with no answer and no notification for this long never reached the bank. Shorter than the nightly gap. */
 const UNANSWERED_MS = 12 * 60 * 60 * 1000;
 const RENEWAL_ORDER = "renewal-";
+/** A card cannot be charged nothing: when paid days are worth the whole price, this is asked and the rest becomes time. */
+const MIN_CHARGE_MINOR = 100;
 
 /**
  * One name per attempt at one period. A renewal row carries it as its charge id until the provider answers, so a
@@ -55,6 +66,7 @@ function renewalOrderId(sub: RenewableSubscription, attempt: number): string {
   return `${RENEWAL_ORDER}${sub.id}-${Math.floor(sub.currentPeriodEnd.getTime() / 1000)}-${attempt}`;
 }
 
+const monthlyOf = (payment: Payment) => payment.monthlyAmountMinor ?? payment.amountMinor;
 const isUnanswered = (payment: Payment) => payment.chargeId.startsWith(RENEWAL_ORDER);
 
 const WAIT: RenewalResult = { paid: false, retry: true };
@@ -93,12 +105,39 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
     return { ...asked, chargeId };
   }
 
+  /** What the next month costs: the price last paid, or the catalog's once an admin has changed the plan. */
+  async function renewalPrice(sub: Pick<Subscription, "id" | "plan">): Promise<Money | null> {
+    const last = await deps.payments.findLastPaidForSubscription(sub.id);
+    if (!last) return null;
+    return last.plan === sub.plan ? { amountMinor: monthlyOf(last), currency: last.currency } : deps.priceOf(sub.plan);
+  }
+
   /** Whether the customer already runs a dearer paid plan, which this money must not replace. */
   async function wouldDowngrade(payment: Payment): Promise<boolean> {
     const running = await deps.subscriptions.findActiveByUser(payment.userId);
     if (!running || running.provider !== provider.name || running.plan === payment.plan) return false;
+    const price = await renewalPrice(running);
+    return price !== null && price.amountMinor > monthlyOf(payment);
+  }
+
+  /** What the days already paid for on another plan are worth now. Free days are not money, so they do not count. */
+  async function paidDaysLeft(userId: number, plan: SubscriptionPlan, currency: string): Promise<number> {
+    const running = await deps.subscriptions.findActiveByUser(userId);
+    if (!running || running.provider !== provider.name || running.plan === plan) return 0;
     const paid = await deps.payments.findLastPaidForSubscription(running.id);
-    return paid !== null && paid.amountMinor > payment.amountMinor;
+    if (!paid || paid.currency !== currency) return 0;
+    const freeUntil = await deps.subscriptions.findUnbilledEnd(userId);
+    const from = new Date(Math.max(now().getTime(), freeUntil?.getTime() ?? 0));
+    return paidDaysWorth(from, running.currentPeriodEnd, monthlyOf(paid));
+  }
+
+  /** The price of a plan for this customer, and how much of it their paid days cover. */
+  async function quote(userId: number, plan: SubscriptionPlan): Promise<PlanQuote | null> {
+    const price = await deps.priceOf(plan);
+    if (!price) return null;
+    const worth = await paidDaysLeft(userId, plan, price.currency);
+    const creditMinor = Math.max(0, Math.min(worth, price.amountMinor - MIN_CHARGE_MINOR));
+    return { price, creditMinor, payNowMinor: price.amountMinor - creditMinor };
   }
 
   /** Turns a claimed payment into the month it paid for. Runs under the plan lock, in the claim's transaction. */
@@ -114,6 +153,8 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
       logEvent("payment.refund_due", { paymentId: payment.id, userId: payment.userId, plan: payment.plan }, "error");
       return;
     }
+    const monthly = monthlyOf(payment);
+    const worthNow = await paidDaysLeft(payment.userId, payment.plan, payment.currency);
     const opened = await grantPaidPeriod(
       deps,
       {
@@ -124,6 +165,7 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
         externalId: sub ? sub.externalId : payment.chargeId,
       },
       now(),
+      monthsBought(monthly, monthly - payment.amountMinor, worthNow),
     );
     if (sub?.renewalCanceledAt) await deps.subscriptions.setRenewalCanceledAt(opened.id, sub.renewalCanceledAt);
     await deps.payments.attachSubscription(payment.id, opened.id);
@@ -178,7 +220,7 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
         await deps.payments.markFailed(last.id);
       }
 
-      const price = await deps.payments.findLastPaidForSubscription(sub.id);
+      const price = await renewalPrice(sub);
       if (!provider.renews || !price || !sub.externalId) return known({ paid: false });
       const attempt = await deps.payments.create({
         userId: sub.userId,
@@ -204,7 +246,10 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
 
   return {
     provider: provider.name,
+    renews: provider.renews,
     renewalOf,
+    renewalPrice,
+    quote,
     settle,
 
     /** The customer's own switch; `false` when they have no renewal to switch. */
@@ -217,8 +262,9 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
     },
 
     async start(input: StartCheckoutInput): Promise<StartCheckoutResult> {
-      const price = await deps.priceOf(input.plan);
-      if (!price) return { ok: false };
+      const quoted = await quote(input.userId, input.plan);
+      if (!quoted) return { ok: false };
+      const price: Money = { amountMinor: quoted.payNowMinor, currency: quoted.price.currency };
       const checkout = await provider.createCheckout({
         orderId: orderId(input.userId, now()),
         label: input.label,
@@ -229,13 +275,14 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
         ...(input.lang && { lang: input.lang }),
       });
       // The price is pinned here, before the customer pays: settle compares the
-      // charged amount to this row, and renewals repeat it.
+      // charged amount to this row, and renewals repeat its monthly price.
       await deps.payments.create({
         userId: input.userId,
         plan: input.plan,
         provider: provider.name,
         chargeId: checkout.chargeId,
         amountMinor: price.amountMinor,
+        monthlyAmountMinor: quoted.creditMinor ? quoted.price.amountMinor : null,
         currency: price.currency,
         status: "pending",
       });

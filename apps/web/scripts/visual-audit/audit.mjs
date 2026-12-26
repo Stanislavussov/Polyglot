@@ -17,6 +17,7 @@
  *
  * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru WORKERS=4 OUT=dir PORT=4399.
  * ACCESS='{"snake":"locked","feed":"off"}' shows features moved to a dearer plan or kept to testers.
+ * TRIAL=1 shows the plan page during the free week.
  * Playwright comes from the environment (pre-installed in cloud sessions; locally `npx playwright install chromium`).
  */
 import fs from "node:fs";
@@ -1578,7 +1579,7 @@ async function audit() {
           icons: iconsWalk,
           words: reactionWalk,
           locked: lockedWalk,
-          plan: renewalOffWalk,
+          plan: process.env.TRIAL ? undefined : renewalOffWalk,
           planlink: planLinkWalk,
           videos: videoWalk,
           articles: articleWalk,

@@ -61,6 +61,7 @@
       <TestAccounts />
       <SettingsRow :icon="MessageSquarePlus" :title="t('web.report.title')" @press="reportOpen = true" />
     </div>
+    <LegalLinks class="mt-4" />
   </section>
 </template>
 
@@ -77,6 +78,7 @@ import { languageName, saveSettings, settings } from "../lib/settings-store";
 import ExtensionConnections from "./ExtensionConnections.vue";
 import GoalLevelSettings from "./GoalLevelSettings.vue";
 import InstallApp from "./InstallApp.vue";
+import LegalLinks from "./LegalLinks.vue";
 import NotificationSettings from "./NotificationSettings.vue";
 import SettingsRow from "./SettingsRow.vue";
 import SignInMethods from "./SignInMethods.vue";

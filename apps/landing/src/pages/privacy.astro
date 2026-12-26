@@ -8,13 +8,13 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
 
 <SiteLayout
   title="Privacy policy — Polyglot Monster"
-  description="What the Polyglot Monster browser extension and account store, why, who receives it and how to have it deleted."
+  description="What the Polyglot Monster website, Telegram bot and browser extension store, why, who receives it and how to have it deleted."
   path="privacy/"
 >
   <article class="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8 sm:py-20">
     <h1 class="text-3xl font-extrabold sm:text-5xl sm:leading-[1.1]">Privacy policy</h1>
     <p class="text-ink-muted mt-4">
-      This policy covers the Polyglot Monster browser extension, the parts of your Polyglot Monster account it uses, and payments and feedback on our website.
+      This policy covers the whole of Polyglot Monster: the website and the app you install from it, the Telegram bot and the browser extension.
       {SELLER.name}, {SELLER.address}, company number {SELLER.companyNumber}, is responsible for the data. Contact: <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>.
       Last changed: 26 December 2026.
     </p>
@@ -39,25 +39,36 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
 
     <h2 class={h2}>What we store on the server</h2>
     <ul class={list}>
-      <li><strong>Your account:</strong> the identifier of the Telegram or Google account you sign in with, your Telegram user name if you have one, your languages, settings and plan. Kept while the account exists.</li>
+      <li><strong>Your account:</strong> the identifier of the Telegram or Google account you sign in with, your Telegram user name if you have one, the first name Google gives us if you sign in with Google, the public key if you sign in with a passkey, your languages, time zone, settings and plan. Kept while the account exists.</li>
       <li><strong>Your dictionary:</strong> the words you save. Kept until you delete them or the account.</li>
       <li><strong>Words from the extension:</strong> only if you switched on “Keep in my account too”: the word, its sentence, the answer, and the address and title of the page, up to 1,000 words. We use them only to show them to you. Kept until you delete them, in the extension or on our website, or the account. Switching it off stops new words; those already saved stay until you delete them.</li>
       <li><strong>Connected browsers:</strong> the browser's name, when it was connected and last used. Kept until you disconnect it.</li>
+      <li><strong>Questions to the mentor:</strong> in the Telegram bot, your questions and the answers, so that a conversation can go on. Deleted after about 90 days. On the website they stay in your browser.</li>
+      <li><strong>Your mistakes:</strong> the mistakes found in what you write and say, with the sentence and the correction, to practise them again. Kept while the account exists.</li>
+      <li><strong>Conversations and lessons you record:</strong> the text of what was said, by you and by everyone who was heard, with the mistakes and advice. The sound itself is turned into text and not stored. Kept while the account exists. Ask the other people for their consent before you record.</li>
+      <li><strong>Photos and voice input:</strong> used once to give the answer and not stored. What you save from them goes to your dictionary.</li>
+      <li><strong>Videos and articles:</strong> the links you open here and the words found in them. A video channel you recommend is shown to other learners without your name. Kept while the account exists.</li>
+      <li><strong>Level test and learning path:</strong> your answers, the level they suggest, your goal and the steps you finish. Kept while the account exists.</li>
+      <li><strong>Friends:</strong> your nickname and monster, who your friends are, the words and reactions you send each other, and shared dictionaries. Friends see your nickname, your monster and what you share with them, and your progress only if you turn that on. Kept until you remove them or the account is deleted.</li>
+      <li><strong>Reminders:</strong> when and where you want them, the address your browser gives us for notifications, and which reminders were sent. The list of sent reminders is deleted after about 90 days.</li>
       <li><strong>Translation requests:</strong> the text of full translations, including words you save, to count your daily limit and find faults. Deleted after about 90 days.</li>
       <li><strong>Quick translations and explanations:</strong> a word and the answer about it, shared between learners and stored without saying who asked. The sentence itself is not stored with them, only a code made from it. Deleted after about 90 days.</li>
       <li><strong>Extension card settings:</strong> what you chose to see on the card. Kept while the account exists.</li>
       <li><strong>Extra features you use:</strong> which one, such as etymology, and when, without the word. Deleted after about 30 days.</li>
       <li><strong>Your practice:</strong> the words you answer in cards and games, whether you were right, what you answered instead, and when, so your mistakes can be repeated and analysed. Also which games and modes you open, start and finish. Kept while the account exists. For kids mode we only count lessons, without the account, the words or the answers.</li>
       <li><strong>Promo codes:</strong> which code you used, what it opened and until when. Kept while the account exists.</li>
-      <li><strong>Payments:</strong> if you buy a plan on our website: the plan, the amount, the date, whether it was paid, the payment's number at Comgate and whether the plan renews. We never see or store your card number. Kept while the account exists.</li>
+      <li><strong>Payments:</strong> if you buy a plan on our website: the plan, the amount, the date, whether it was paid, the payment's number at Comgate and whether the plan renews. We never see or store your card number. Kept while the account exists, and longer where accounting law requires it.</li>
       <li><strong>Messages to us:</strong> what you write in the feedback form on our website, with the screenshot if you attach one. Kept while the account exists; a copy also comes to our mailbox and stays there until we delete it.</li>
-      <li><strong>Technical logs:</strong> the time of a request, your account number, your IP address and errors, to keep the service running and safe.</li>
+      <li><strong>Technical logs:</strong> the time of a request, your account number, your IP address and errors, and in the Telegram bot also the text of your message, to keep the service running and safe. Deleted after about 14 days.</li>
     </ul>
 
     <h2 class={h2}>Who receives data</h2>
     <p class="text-ink-muted">We do not sell data and show no advertising. These services process it for us:</p>
     <ul class={`${list} mt-3`}>
-      <li>OpenRouter, and the AI companies it passes a request to (for example Google), receive the word with its sentence, or the text to read aloud. We do not send them your name or account.</li>
+      <li>OpenRouter, and the AI companies it passes a request to (Google, OpenAI, ElevenLabs and xAI), receive what the answer needs: the word with its sentence, your text or question, the photo, your voice, the sound of a conversation or lesson, or the text to read aloud. We do not send them your name or account, but they receive what you say, write or show yourself.</li>
+      <li>YouTube (Google) shows the videos and their pictures, and receives your IP address when a page has them. Google also delivers the fonts of our pages.</li>
+      <li>Telegram carries the messages between you and the bot.</li>
+      <li>The company that makes your browser, such as Google, Apple or Mozilla, delivers browser notifications if you switch them on.</li>
       <li>Wikipedia receives the word or the name of an article from our server when you ask what something is. It does not receive the sentence, your account or your IP address.</li>
       <li>Neon stores our database.</li>
       <li>Our email providers, WEDOS and Google, carry a message you send through the feedback form or the bot to our mailbox: its text, the screenshot if you attached one, and your account number. We do not send them your name.</li>
@@ -66,6 +77,20 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
       <li>Comgate, a Czech payment company, takes card payments on our website, never in the extension. On its own page it receives your card details and email; from us it receives the plan, the price, your language and your account number. It tells us whether the payment went through, together with that email, which we do not keep. If your plan renews, Comgate keeps what it needs to charge the card again each month; when you turn the renewal off on our website, we stop asking for that charge.</li>
     </ul>
     <p class="text-ink-muted mt-3">Some of these companies may process data outside your country. We may also disclose data when the law requires it.</p>
+
+    <h2 class={h2}>Why we may use the data</h2>
+    <ul class={list}>
+      <li><strong>To give you the service you asked for</strong> under our <a href="/terms/" class="text-link">terms</a>: your account, dictionary, answers, practice, friends and payments.</li>
+      <li><strong>Because we have a fair reason</strong> that does not harm you: keeping the service safe, finding faults, counting limits and understanding which features are used.</li>
+      <li><strong>Because you agreed:</strong> notifications, the microphone, the camera, and keeping words from the extension. You can switch each of them off at any time.</li>
+      <li><strong>Because the law requires it:</strong> records of payments for accounting. These stay as long as the law says, even after the account is deleted.</li>
+    </ul>
+
+    <h2 class={h2}>Children</h2>
+    <p class="text-ink-muted">
+      People under 18 use Polyglot Monster with the agreement of a parent or guardian. Kids mode runs in an adult's account
+      and asks a child for no name, photo or voice; progress in it stays in the browser. If a child has given us data without that agreement, write to us and we delete it.
+    </p>
 
     <h2 class={h2}>Limited Use</h2>
     <p class="text-ink-muted">
@@ -78,9 +103,9 @@ const list = "list-disc space-y-2 pl-5 text-ink-muted";
 
     <h2 class={h2}>Your choices</h2>
     <p class="text-ink-muted">
-      You can delete saved words and disconnect a browser on the website at any time. To get a copy of your data, correct it
-      or delete your account with everything in it, write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>.
-      If you think we handle your data wrongly, you can also complain to the data protection authority of your country.
+      You can delete saved words and disconnect a browser on the website at any time. To get a copy of your data, correct it,
+      object to its use, limit it, move it to another service or delete your account with everything in it, write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>.
+      If you think we handle your data wrongly, you can also complain to the data protection authority of your country; in the Czech Republic it is the Office for Personal Data Protection.
     </p>
     <p class="text-ink-muted mt-3">When this policy changes, the new text and date appear on this page.</p>
   </article>

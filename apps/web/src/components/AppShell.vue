@@ -146,6 +146,7 @@
         <PathBar v-if="pathStage" class="mb-6" :stage="pathStage" @go="follow" />
         <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
         <component :is="content" v-else :key="address" />
+        <p v-if="!closedPage && AI_PAGES.has(page)" class="mt-6 text-sm text-ink-muted">{{ t("web.common.aiNotice") }}</p>
       </div>
     </main>
     <MobileDock v-if="!onboarding" :page="page" @navigate="navigate" />
@@ -173,6 +174,7 @@ import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { navigationStep } from "../lib/navigation";
 import { t } from "../lib/i18n";
+import { AI_PAGES } from "../lib/legal";
 import {
   decideAutoSwitch,
   dismissOffer,

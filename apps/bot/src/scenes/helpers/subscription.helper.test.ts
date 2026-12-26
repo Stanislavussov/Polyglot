@@ -121,6 +121,7 @@ function createCtx(options: {
         findTrialsEndingBetween: vi.fn(async () => []),
         findExpired: vi.fn(async () => []),
         extend: vi.fn(),
+        changePlan: vi.fn(async () => undefined),
         setRenewalCanceledAt: vi.fn(async () => {}),
         updateStatus: vi.fn(),
       },

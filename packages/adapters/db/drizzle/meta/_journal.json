@@ -813,6 +813,13 @@
       "when": 1798240493991,
       "tag": "0115_late_namor",
       "breakpoints": true
+    },
+    {
+      "idx": 116,
+      "version": "7",
+      "when": 1798276924823,
+      "tag": "0116_square_clint_barton",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,8 @@
 # Terms of sale: the seller and the refund rule
 
+The page now covers the whole service: [2026-12-26-terms-of-service.md](2026-12-26-terms-of-service.md). The seller and
+the refund rule below still hold.
+
 **Decision:** The website publishes terms of sale at `polyglot.monster/terms/`. The seller is BOOKCAMP s.r.o.
 A buyer gets the full amount back within 14 days of buying a plan, even if the plan was used.
 

@@ -1,9 +1,19 @@
-import type { PlanLimitConfig } from "../../ports/settings.port.js";
+import type { Money } from "../../ports/payment.port.js";
+import type { PlanLimitConfig, SettingsPort } from "../../ports/settings.port.js";
 import type { Subscription } from "../../ports/subscription.repository.js";
 import type { SubscriptionPlan } from "../../ports/user.repository.js";
+import { PLAN_CURRENCY } from "./plan-price.js";
 import { GIFT_PROVIDER, isTrial } from "./trial.js";
 
 export type PricedPlan = PlanLimitConfig & { priceUsdCents: number };
+
+/** What a plan costs a month: the catalog's price is what the page shows, so it is what the card is charged. */
+export function catalogPrice(settings: Pick<SettingsPort, "getPlanLimits">) {
+  return async (plan: SubscriptionPlan): Promise<Money | null> => {
+    const cents = (await settings.getPlanLimits()).find((row) => row.name === plan)?.priceUsdCents;
+    return cents ? { amountMinor: cents, currency: PLAN_CURRENCY } : null;
+  };
+}
 
 /** The plans on sale, cheapest first — the one ladder every channel sells. */
 export function purchasableLadder(catalog: PlanLimitConfig[]): PricedPlan[] {

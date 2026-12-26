@@ -31,6 +31,7 @@ const mocks = vi.hoisted(() => {
 vi.mock("@polyglot/adapter-db", () => ({
   promoRepository: { listOpenGrantsOf: mocks.listOpenGrantsOf },
   rateLimitPlanRepository: { findByName: mocks.findByName },
+  subscriptionRepository: {},
   userRepository: {
     listAdmin: mocks.listAdmin,
     updatePlan: mocks.updatePlan,

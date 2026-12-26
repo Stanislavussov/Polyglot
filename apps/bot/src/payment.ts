@@ -1,6 +1,12 @@
-import { paymentRepository, subscriptionRepository, userRepository } from "@polyglot/adapter-db";
+import { paymentRepository, settingsAdapter, subscriptionRepository, userRepository } from "@polyglot/adapter-db";
 import { COMGATE_PROVIDER, comgateFromEnv } from "@polyglot/adapter-payments";
-import { createHostedCheckoutService, type PaymentPort, routeRenewalsByProvider } from "@polyglot/core";
+import {
+  catalogPrice,
+  createHostedCheckoutService,
+  type PaymentPort,
+  routeRenewalsByProvider,
+  type SettingsPort,
+} from "@polyglot/core";
 
 /**
  * Mock payment adapter — checkout always succeeds, renewals are always "paid".
@@ -48,7 +54,11 @@ export function purchasePaymentPort(raw = process.env.MOCK_PAYMENTS): PaymentPor
  * subscription bought on the web is charged by the web's provider; closed stops
  * renewing subscriptions the mock granted.
  */
-export function renewalPaymentPort(raw = process.env.MOCK_PAYMENTS, env = process.env): PaymentPort {
+export function renewalPaymentPort(
+  raw = process.env.MOCK_PAYMENTS,
+  env = process.env,
+  settings: Pick<SettingsPort, "getPlanLimits"> = settingsAdapter,
+): PaymentPort {
   // Only a mock-sold row may meet the mock: it answers "paid" to anything it is asked.
   const routes: Record<string, Pick<PaymentPort, "verifyRenewal">> = {
     mock: purchasePaymentPort(raw) ?? closedPaymentAdapter,
@@ -67,8 +77,7 @@ export function renewalPaymentPort(raw = process.env.MOCK_PAYMENTS, env = proces
       payments: paymentRepository,
       subscriptions: subscriptionRepository,
       users: userRepository,
-      // Renewals repeat the price last paid; nothing new is sold through this service.
-      priceOf: async () => null,
+      priceOf: catalogPrice(settings),
     });
   }
   return routeRenewalsByProvider(routes, closedPaymentAdapter);

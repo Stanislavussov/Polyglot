@@ -1,9 +1,9 @@
 import { paymentRepository, subscriptionRepository, userRepository } from "@polyglot/adapter-db";
 import { comgateFromEnv } from "@polyglot/adapter-payments";
 import {
+  catalogPrice,
   createHostedCheckoutService,
   type HostedCheckoutService,
-  PLAN_CURRENCY,
   type SettingsPort,
 } from "@polyglot/core";
 
@@ -19,10 +19,6 @@ export function createWebCheckout(
     payments: paymentRepository,
     subscriptions: subscriptionRepository,
     users: userRepository,
-    // The catalog's price is what the page shows, so it is what the card is charged.
-    priceOf: async (plan) => {
-      const cents = (await settings.getPlanLimits()).find((row) => row.name === plan)?.priceUsdCents;
-      return cents ? { amountMinor: cents, currency: PLAN_CURRENCY } : null;
-    },
+    priceOf: catalogPrice(settings),
   });
 }

@@ -37,22 +37,25 @@ import { buildDemoKeyboard, buildLearningKeyboard, buildNativeKeyboard } from ".
 import { guessNativeLangFromLocale, type OnboardingState } from "./onboarding-state.js";
 import { ONBOARDING_STEPS, type OnboardingStep, recordOnboardingStep } from "./onboarding-steps.js";
 
+const TERMS_URL = "https://polyglot.monster/terms/";
+const NO_PREVIEW = { is_disabled: true };
+
 /** Send or edit-in-place, depending on whether the current update is a button tap. */
 async function present(ctx: BotContext, text: string, keyboard: InlineKeyboard): Promise<void> {
   if (ctx.callbackQuery) {
     // A screen older than Telegram's 48-hour edit window cannot be edited, so the
     // helper sends a fresh message instead. Onboarding is explicitly designed to
     // survive multi-day pauses, so this is a path real users take.
-    await editMessageTextOrReply(ctx, text, { reply_markup: keyboard });
+    await editMessageTextOrReply(ctx, text, { reply_markup: keyboard, link_preview_options: NO_PREVIEW });
     return;
   }
-  await ctx.reply(text, { reply_markup: keyboard });
+  await ctx.reply(text, { reply_markup: keyboard, link_preview_options: NO_PREVIEW });
 }
 
 /** Screen 0 — the promise, then the native language in one tap. */
 export async function showNativeScreen(ctx: BotContext, state: OnboardingState): Promise<void> {
   const lang = state.interfaceLang;
-  const text = `${t("onbIntro", lang)}\n\n${t("onbNativePrompt", lang)}`;
+  const text = [t("onbIntro", lang), t("onbTerms", lang, { url: TERMS_URL }), t("onbNativePrompt", lang)].join("\n\n");
 
   await enterStep(ctx, state, ONBOARDING_STEPS.native);
   await present(ctx, text, buildNativeKeyboard(ctx, lang, guessNativeLangFromLocale(ctx)));

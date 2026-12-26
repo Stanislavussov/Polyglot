@@ -2120,6 +2120,8 @@ export const payments = pgTable(
     provider: varchar("provider", { length: 50 }).notNull(),
     chargeId: text("charge_id").notNull(),
     amountMinor: integer("amount_minor").notNull(),
+    /** The full monthly price, when paid days of another plan were taken off this charge. Null = the charge itself. */
+    monthlyAmountMinor: integer("monthly_amount_minor"),
     currency: varchar("currency", { length: 3 }).notNull(),
     status: text("status").$type<"pending" | "paid" | "failed">().notNull(),
     subscriptionId: integer("subscription_id").references(() => subscriptions.id, { onDelete: "set null" }),

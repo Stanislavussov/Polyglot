@@ -3,6 +3,8 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { settingsAdapter, subscriptionRepository, userRepository } from "@polyglot/adapter-db";
 import { type PlanLimitConfig, SettingsService, type Subscription } from "@polyglot/core";
+import Fastify from "fastify";
+import { userRoutes } from "../../../admin-api/src/routes/users.js";
 import { arrangeOnboardedTranslator } from "../../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../../bot/src/test-helpers/integration/id-factory.js";
 import { sweepRenewals } from "../../../bot/src/test-helpers/integration/renewal-sweep.js";
@@ -37,6 +39,8 @@ export interface PaymentStack {
   press(chargeId: string, button: "paid" | "cancelled"): Promise<{ returnedTo: string }>;
   /** A server-to-server notification, as anybody on the internet could send one. */
   notify(payload: Record<string, string>, form?: boolean): Promise<number>;
+  /** An admin's change of somebody's plan, through the panel's own endpoint; answers its status. */
+  adminSetsPlan(buyer: Buyer, plan: string): Promise<number>;
   /** The bot's nightly renewal, `nights` after the running period ended (0 = the first night). */
   nightAfterEnd(buyers: Buyer | readonly Buyer[], nights?: number, env?: NodeJS.ProcessEnv): Promise<unknown>;
   close(): Promise<void>;
@@ -82,6 +86,13 @@ export async function createPaymentStack(): Promise<PaymentStack> {
   };
   Object.assign(web.services, { hostedCheckout: createWebCheckout(env, web.services.settings) });
   origin.shop = await web.app.listen({ port: 0, host: "127.0.0.1" });
+
+  const admin = Fastify();
+  // The real app signs an admin in; here one is standing in, so that only the route itself is under test.
+  admin.addHook("onRequest", async (request) => {
+    request.adminUser = { adminId: 1, email: "admin@example.com", role: "superadmin" };
+  });
+  await admin.register(userRoutes);
 
   const press: PaymentStack["press"] = async (chargeId, button) => {
     const response = await fetch(`${origin.sandbox}/pay/${chargeId}/${button}`, { method: "POST", redirect: "manual" });
@@ -132,18 +143,22 @@ export async function createPaymentStack(): Promise<PaymentStack> {
       return response.status;
     },
 
+    async adminSetsPlan({ userId }, plan) {
+      return (await admin.inject({ method: "PUT", url: `/users/${userId}/plan`, payload: { plan } })).statusCode;
+    },
+
     async nightAfterEnd(buyers, nights = 0, nightEnv = env) {
       const list = Array.isArray(buyers) ? (buyers as readonly Buyer[]) : [buyers as Buyer];
       const ends = await Promise.all(list.map(async (one) => (await one.running()).currentPeriodEnd.getTime()));
       const at = new Date(Math.max(...ends) + 60_000 + nights * DAY_MS);
       return sweepRenewals(
         list.map((one) => one.userId),
-        { at, env: nightEnv },
+        { at, env: nightEnv, settings: web.services.settings },
       );
     },
 
     async close() {
-      await web.app.close();
+      await Promise.all([web.app.close(), admin.close()]);
       sandbox.closeAllConnections();
       await new Promise((done) => sandbox.close(done));
     },

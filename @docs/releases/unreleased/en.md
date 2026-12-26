@@ -301,3 +301,4 @@
 - Topics in “Pick” now change every day, starting with the ones you have not opened yet. “Other topics” shows the next ones at once, and every topic has its own icon.
 - Six new topics in “Pick”: words with a dark past, words that contradict themselves, phrases that say one thing and mean another, and three more. Which ones you see depends on the language you learn: the dark past is there only for English so far.
 - Before you buy a plan on the website, you can now read who sells it, how the monthly renewal works and how to get your money back within 14 days.
+- Moving from Plus to Pro now costs only the difference: the days you have already paid for are taken off the price. Buying during the free week is worth it too: your free days are kept, and the paid month starts after them. The Plans page also shows how much the next renewal will be.

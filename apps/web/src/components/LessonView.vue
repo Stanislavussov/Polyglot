@@ -41,6 +41,7 @@
         </fieldset>
 
         <ul class="space-y-2 text-base">
+          <li class="flex items-start gap-3"><Users class="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden="true" /><span class="min-w-0">{{ t("web.lesson.askOthers") }}</span></li>
           <li class="flex items-start gap-3"><Info class="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden="true" /><span class="min-w-0">{{ t(`web.lesson.hint.${source}`) }}</span></li>
           <li v-if="source !== 'mic'" class="flex items-start gap-3">
             <Headphones class="mt-0.5 size-5 shrink-0 text-ink-muted" aria-hidden="true" /><span class="min-w-0">{{ t("web.lesson.headphones") }}</span>
@@ -80,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { AppWindow, ChevronRight, CircleDot, Headphones, Info, Mic, PanelTop } from "lucide-vue-next";
+import { AppWindow, ChevronRight, CircleDot, Headphones, Info, Mic, PanelTop, Users } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError } from "../lib/api";
 import { lang, t } from "../lib/i18n";

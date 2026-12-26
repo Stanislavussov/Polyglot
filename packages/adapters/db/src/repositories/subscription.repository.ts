@@ -121,6 +121,10 @@ export const subscriptionRepository = {
     await db.update(subscriptions).set({ status, updatedAt: new Date() }).where(eq(subscriptions.id, id));
   },
 
+  async changePlan(id: number, plan: string): Promise<void> {
+    await getDb().update(subscriptions).set({ plan, updatedAt: new Date() }).where(eq(subscriptions.id, id));
+  },
+
   async setRenewalCanceledAt(id: number, at: Date | null): Promise<void> {
     const db = getDb();
     await db

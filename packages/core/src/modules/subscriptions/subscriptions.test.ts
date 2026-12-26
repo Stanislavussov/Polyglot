@@ -40,6 +40,7 @@ function makeSubscriptionRepo(overrides: Partial<SubscriptionRepository> = {}): 
     findExpired: vi.fn(async () => []),
     extend: vi.fn(async () => {}),
     updateStatus: vi.fn(async () => {}),
+    changePlan: vi.fn(async () => undefined),
     setRenewalCanceledAt: vi.fn(async () => {}),
     ...overrides,
   };

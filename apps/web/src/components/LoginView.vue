@@ -68,6 +68,8 @@
           {{ t("web.login.byPhone") }}
         </button>
       </section>
+      <p class="mt-6 text-balance text-center text-sm text-ink-muted">{{ t("web.legal.accept") }}</p>
+      <LegalLinks class="justify-center" />
     </div>
   </main>
 </template>
@@ -97,6 +99,7 @@ import {
   takeTelegramRedirect,
 } from "../lib/sign-in-widgets";
 import BotSignInWait from "./BotSignInWait.vue";
+import LegalLinks from "./LegalLinks.vue";
 import MonsterMark from "./MonsterMark.vue";
 import PasskeyPanel from "./PasskeyPanel.vue";
 import SignInButtons from "./SignInButtons.vue";

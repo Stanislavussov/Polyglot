@@ -160,8 +160,8 @@ export function fixtures(long, ui = "en") {
     { id: 2, name: W.dict, icon: "✈️", isDefault: false, count: 12345, ...(process.env.REWARDS && { shared: true }) },
   ];
   const plans = [
-    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: [], extensionDaily: 30, current: false, buyable: false },
-    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["photoTranslate", "mentor", "etymology"], extensionDaily: 150, current: true, buyable: false },
+    { name: "free", label: "Free", priceUsdCents: 0, translationLimit: 30, video: false, features: [], extensionDaily: 30, current: false, buyable: false, upgrade: null },
+    { name: "plus", label: "Plus", priceUsdCents: 500, translationLimit: null, video: true, features: ["photoTranslate", "mentor", "etymology"], extensionDaily: 150, current: true, buyable: Boolean(process.env.TRIAL), upgrade: null },
     {
       name: "pro",
       label: long ? "Professional Unlimited Plus" : "Pro",
@@ -172,6 +172,7 @@ export function fixtures(long, ui = "en") {
       extensionDaily: 300,
       current: false,
       buyable: true,
+      upgrade: process.env.TRIAL ? null : { creditCents: 322, payNowCents: long ? 728 : 678 },
     },
   ];
   const path = {
@@ -326,10 +327,11 @@ export function fixtures(long, ui = "en") {
     "POST /template/preview": { ...card, translations: [card.translations[0]] },
     "POST /plan/renewal": { renews: false },
     "GET /plan": {
-      current: { name: "plus", label: "Plus", translationLimit: null, features: ["mentor"], periodEnd: "2027-01-01T00:00:00Z", trial: false, renews: true },
+      current: { name: "plus", label: "Plus", translationLimit: null, features: ["mentor"], periodEnd: "2027-01-01T00:00:00Z", trial: Boolean(process.env.TRIAL), renews: process.env.TRIAL ? null : true, renewalPriceCents: process.env.TRIAL ? null : 500 },
       personal: [{ features: long ? ["etymology", "clarification", "mentor"] : ["extension", "etymology"], limits: { extension: { count: 100, window: "day" } }, expiresAt: "2027-02-21T00:00:00Z" }, ...(long ? [{ features: ["voiceInput"], expiresAt: null }] : [])],
       plans,
       checkout: true,
+      recurring: true,
       upgradeUrl: "https://t.me/bot",
     },
     "GET /dictionaries": { items: dictionaries },

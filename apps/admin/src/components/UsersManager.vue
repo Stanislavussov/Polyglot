@@ -131,6 +131,9 @@
         </p>
         <form class="mt-4 space-y-4" @submit.prevent="savePlan">
           <SelectField id="plan-select" v-model="selectedPlan" label="Plan" name="plan" :options="planOptions" />
+          <p class="text-sm text-gray-500">
+            If this person pays by card, the next monthly charge will be the price of the new plan. A plan without a price stops the charges.
+          </p>
           <AlertMessage v-if="planError">{{ planError }}</AlertMessage>
           <div class="flex justify-end gap-3">
             <AppButton variant="secondary" @click="closePlan">
