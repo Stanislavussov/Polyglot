@@ -94,6 +94,11 @@ calls cost. Both sides are joined by a `ProductFeature` name
   feature lands under "Not attributed". Every app that calls AI wires `setAIRequestMetricSink`.
 - Both are kept for 90 days. The provider names no price for spoken words; the page says so.
 
+The admin's **Who Spends What** page (`/request-stats`) turns the same rows to people: who cost how much, and on what.
+A person opened there shows their limits as they stand now, read by `readLimitUse`
+(`packages/core/src/modules/limit-use`). It takes numbers and windows from the functions the product refuses by; a new
+limit gets its line there, never a second count of its own.
+
 A new feature is not done until it is counted:
 
 1. Add it to `PRODUCT_FEATURES` and name it in `apps/admin/src/lib/feature-table.ts`.

@@ -419,6 +419,7 @@ export {
   type LessonChannel,
   lessonOrder,
 } from "./modules/lesson/lesson-rules.js";
+export { type LimitUse, type LimitUseDeps, readLimitUse } from "./modules/limit-use/limit-use.js";
 export * from "./modules/meme-talk/index.js";
 export {
   type CardMentorContext,

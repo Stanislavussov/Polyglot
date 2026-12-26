@@ -49,7 +49,7 @@ const items = [
   { href: "/promo-codes", label: "Promo codes", icon: "🎁" },
   { href: "/notifications", label: "Notifications", icon: "🔔" },
   { href: "/release-notes", label: "Release notes", icon: "📣" },
-  { href: "/request-stats", label: "Request Stats", icon: "📅" },
+  { href: "/request-stats", label: "Who Spends What", icon: "💸" },
   { href: "/feature-list", label: "All Features", icon: "📋" },
   { href: "/features", label: "Feature Use", icon: "🧩" },
   { href: "/product-metrics", label: "Product Metrics", icon: "💰" },

@@ -1,19 +1,34 @@
 import {
   aiRequestLatencyRepository,
+  conversationRepository,
   DEFAULT_RETENTION_DAYS,
   dictionaryLookupLogRepository,
   emptyFeatureStats,
   featureStatsRepository,
   languageDetectionRepository,
   PRODUCT_EVENT_RETENTION_DAYS,
+  planFeatureAccessRepository,
   practiceStatsRepository,
   productEventRepository,
+  promoRepository,
   requestTimingRepository,
+  settingsAdapter,
   statsRepository,
+  subscriptionRepository,
+  testAccountRepository,
+  translationRequestRepository,
   userRepository,
   userRequestCountRepository,
+  videoVocabularyRepository,
 } from "@polyglot/adapter-db";
-import { FEATURE_CHANNELS, PRODUCT_FEATURES } from "@polyglot/core";
+import {
+  createFeatureAccess,
+  FEATURE_CHANNELS,
+  type LimitUseDeps,
+  PRODUCT_FEATURES,
+  readLimitUse,
+  SettingsService,
+} from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 
@@ -30,6 +45,28 @@ const featureQuerySchema = z.object({
 function featureFilter(query: unknown) {
   const { team, ...filter } = featureQuerySchema.parse(query);
   return { ...filter, includeTeam: team === "1" };
+}
+
+const personParamsSchema = z.object({ id: z.coerce.number().int().positive() });
+
+/** Made per request: the settings service remembers what it read, and a limit changed a minute ago must show. */
+function limitDeps(): LimitUseDeps {
+  const settings = new SettingsService(settingsAdapter);
+  return {
+    settings,
+    userRepository,
+    translationRequestRepository,
+    subscriptionRepository,
+    videoVocabularyRepository,
+    conversationRepository,
+    promoRepository,
+    featureAccess: createFeatureAccess({
+      settings,
+      planFeatureAccess: planFeatureAccessRepository,
+      grants: promoRepository,
+      testAccounts: testAccountRepository,
+    }),
+  };
 }
 
 const daysQuerySchema = z.object({
@@ -110,6 +147,17 @@ export async function statsRoutes(app: FastifyInstance) {
   app.get<{ Params: { feature: string } }>("/stats/features/:feature", async (request) =>
     featureStatsRepository.detail(request.params.feature, featureFilter(request.query)),
   );
+
+  /** Who spends what: everybody of the period, split by feature. */
+  app.get("/stats/people", async (request) => featureStatsRepository.byPerson(featureFilter(request.query)));
+
+  /** One person's counters as they stand now, whatever period the page shows. */
+  app.get("/stats/people/:id/limits", async (request, reply) => {
+    const { id } = personParamsSchema.parse(request.params);
+    const user = await userRepository.findById(id);
+    if (!user) return reply.status(404).send({ error: "User not found" });
+    return readLimitUse(limitDeps(), user);
+  });
 
   /** Every game and learning mode: its funnel, how the words went, and the mistakes. Kept for good, so a year is a fair window. */
   app.get("/stats/practice", async (request) => {

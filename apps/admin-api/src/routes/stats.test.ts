@@ -71,7 +71,14 @@ const mocks = vi.hoisted(() => {
   const featureOverview = vi.fn(() => Promise.resolve({ features: [{ key: "translation", uses: 4 }], byDay: [] }));
   const featureDetail = vi.fn(() => Promise.resolve({ byDay: [] }));
 
+  const peopleSpending = vi.fn(() => Promise.resolve([{ person: { id: 7 }, features: [] }]));
+  const findUser = vi.fn((id: number) =>
+    Promise.resolve(id === 7 ? { id, audienceGroup: "product", subscriptionPlan: "free" } : null),
+  );
+
   return {
+    peopleSpending,
+    findUser,
     featureOverview,
     featureDetail,
     getOnboardingFunnel,
@@ -88,7 +95,11 @@ const mocks = vi.hoisted(() => {
 vi.mock("@polyglot/adapter-db", () => ({
   DEFAULT_RETENTION_DAYS: 90,
   emptyFeatureStats: (key: string) => ({ key, uses: 0 }),
-  featureStatsRepository: { overview: mocks.featureOverview, detail: mocks.featureDetail },
+  featureStatsRepository: {
+    overview: mocks.featureOverview,
+    detail: mocks.featureDetail,
+    byPerson: mocks.peopleSpending,
+  },
   dictionaryLookupLogRepository: {
     getSummary: mocks.getDictionaryLookupSummary,
     listRecent: mocks.listRecentDictionaryLookups,
@@ -106,6 +117,7 @@ vi.mock("@polyglot/adapter-db", () => ({
   },
   userRepository: {
     getOnboardingFunnel: mocks.getOnboardingFunnel,
+    findById: mocks.findUser,
   },
 }));
 
@@ -177,6 +189,22 @@ describe("statsRoutes", () => {
     });
     const tooLong = await app.inject({ method: "GET", url: "/stats/features?days=365" });
     expect(tooLong.statusCode).toBe(400);
+    await app.close();
+  });
+
+  it("lists people for the period asked, the team only when asked for", async () => {
+    const app = await buildApp();
+    const response = await app.inject({ method: "GET", url: "/stats/people?days=1&team=1" });
+    expect(response.json()).toEqual([{ person: { id: 7 }, features: [] }]);
+    expect(mocks.peopleSpending).toHaveBeenCalledWith({ days: 1, includeTeam: true });
+    await app.close();
+  });
+
+  it("answers for the limits of a real person only", async () => {
+    const app = await buildApp();
+    const status = async (id: string) => (await app.inject({ url: `/stats/people/${id}/limits` })).statusCode;
+    expect(await status("8")).toBe(404);
+    expect(await status("everyone")).toBe(400);
     await app.close();
   });
 

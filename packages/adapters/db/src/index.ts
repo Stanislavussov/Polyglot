@@ -49,6 +49,7 @@ export type {
   FeatureStatsOverview,
   FeatureStatsRow,
   FeatureStatsSlices,
+  PersonSpending,
 } from "./repositories/feature-stats.repository.js";
 export { emptyFeatureStats, featureStatsRepository, UNATTRIBUTED } from "./repositories/feature-stats.repository.js";
 export { friendRepository } from "./repositories/friend.repository.js";

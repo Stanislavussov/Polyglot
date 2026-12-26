@@ -5,6 +5,7 @@
  */
 import { logger } from "../../logger.js";
 import type { ServiceContainer } from "../../ports/container.js";
+import type { VideoWindow } from "../../ports/settings.port.js";
 import type { AudienceGroup } from "../../ports/user.repository.js";
 import type { VideoPhrase, VideoProcess } from "../../ports/video-vocabulary.repository.js";
 import { resolveEntitlements } from "../entitlements/entitlements.js";
@@ -40,6 +41,17 @@ function videoTrialStart(): Date {
 function currentYearMonth(): string {
   const now = new Date();
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+/** Videos spent in the plan's window. */
+export function countVideos(
+  { videoVocabularyRepository }: Pick<VideoFlowDeps, "videoVocabularyRepository">,
+  userId: number,
+  window: VideoWindow,
+): Promise<number> {
+  return window === "lifetime"
+    ? videoVocabularyRepository.getLifetimeUsageCount(userId, videoTrialStart())
+    : videoVocabularyRepository.getMonthlyUsageCount(userId, currentYearMonth());
 }
 
 export interface VideoAllowanceSubject {
@@ -79,10 +91,7 @@ export async function checkVideoAllowance(
   if (video.window === "none") return { ok: false };
   if (video.limit === null) return { ok: true, isTrial, remaining: null, limit: null };
 
-  const used =
-    video.window === "lifetime"
-      ? await deps.videoVocabularyRepository.getLifetimeUsageCount(user.id, videoTrialStart())
-      : await deps.videoVocabularyRepository.getMonthlyUsageCount(user.id, currentYearMonth());
+  const used = await countVideos(deps, user.id, video.window);
   if (used >= video.limit) return { ok: false };
   return { ok: true, isTrial, remaining: video.limit - used, limit: video.limit };
 }
