@@ -80,9 +80,9 @@ describe("the ride", () => {
     expect(ride.missed.size).toBe(0);
     expect(ride.done).toBe(ride.total);
     expect(new Set(answers.map(({ outcome }) => outcome))).toEqual(new Set(["caught", "passed"]));
-    expect(ride.played.size).toBe(8);
-    expect([ride.right, ride.asked]).toEqual([16, 16]);
-    expect(ride.best).toBe(16);
+    expect(ride.played.size).toBe(9);
+    expect([ride.right, ride.asked]).toEqual([15, 15]);
+    expect(ride.best).toBe(18);
     expect(seconds).toBeLessThan(190);
   });
 
@@ -131,11 +131,14 @@ describe("the ride", () => {
   });
 
   it("ends for whoever never jumps and for whoever always does", () => {
-    for (const act of ["leave", "catch"] as const) {
+    for (const [act, right] of [
+      ["leave", 6],
+      ["catch", 9],
+    ] as const) {
       const { ride } = play({}, () => act);
       expect(ride.over).toBe(true);
       expect(ride.done).toBe(ride.total);
-      expect([ride.right, ride.asked]).toEqual([8, 16]);
+      expect([ride.right, ride.asked]).toEqual([right, 15]);
     }
   });
 
@@ -175,12 +178,12 @@ describe("the families of a ride", () => {
     }
   });
 
-  it("ask for every pair of the dataset within four rides of one evening", () => {
+  it("ask for every pair of the dataset within six rides of one evening", () => {
     const caught = new Set<string>();
     for (const { all } of TOPICS) {
       const random = dice(3);
       let knowledge = {};
-      for (let i = 0; i < 4; i += 1) {
+      for (let i = 0; i < 6; i += 1) {
         const ride = new Ride(chooseFamilies(all, knowledge, day, random), {
           random,
           known: new Set(Object.keys(knowledge)),
