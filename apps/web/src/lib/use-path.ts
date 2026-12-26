@@ -80,6 +80,13 @@ export function usePath(known: PathLanguage[] | null = null) {
     return saving;
   }
 
+  /** The plan stands meanwhile: the advice comes when it comes, and a failure is nobody's concern but the server's. */
+  async function askAdvice(lang: string): Promise<void> {
+    await saving;
+    const fresh = await api.pathAdvice(lang).catch(() => null);
+    if (fresh && waiting === 0) languages.value = fresh.languages;
+  }
+
   async function beginner(lang: string): Promise<boolean> {
     failed.value = false;
     try {
@@ -98,5 +105,5 @@ export function usePath(known: PathLanguage[] | null = null) {
     await load();
   }
 
-  return { languages, failed, load, refresh, save, beginner, levelFound };
+  return { languages, failed, load, refresh, save, askAdvice, beginner, levelFound };
 }

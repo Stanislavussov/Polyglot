@@ -195,9 +195,18 @@ export function fixtures(long, ui = "en") {
           tasks: [
             { id: "review", done: true, count: 20, target: 20 },
             { id: "words", done: true, count: 5, target: 5 },
+            { id: "learn", done: true, count: 5, target: 5 },
             { id: "practice", done: process.env.PATH_DONE === "1", count: process.env.PATH_DONE === "1" ? 1 : 0, target: 1 },
           ],
           level,
+          advice: {
+            text: long
+              ? `${W.sentence} ${W.sentence} ${W.sentence}`
+              : "You tell stories well. Next, work on asking for advice: it is what your talks lacked.",
+            focus: [],
+            minutes: 10,
+          },
+          adviceDue: false,
           // The real texts: C1 has the longest ones.
           stages: pathStages(level).map((stage, at) => ({
             id: stage.id,

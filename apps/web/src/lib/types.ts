@@ -595,10 +595,14 @@ export interface PathPlan {
   minutes: PathMinutes;
   /** When the goal is reached, for every pace. */
   arrivals: { minutes: PathMinutes; at: string }[];
-  tasks: { id: "review" | "words" | "practice"; done: boolean; count: number; target: number }[];
+  tasks: { id: "review" | "words" | "learn" | "practice"; done: boolean; count: number; target: number }[];
   /** The level the skills lead to. */
   level: GoalLevel;
   stages: PathStage[];
+  /** What the model said last about how it goes; `minutes` is another pace it offers. */
+  advice: { text: string; focus: string[]; minutes: PathMinutes | null } | null;
+  /** The page asks for new advice. */
+  adviceDue: boolean;
 }
 
 export interface PathStage {

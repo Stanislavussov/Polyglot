@@ -15,6 +15,7 @@ import type {
   MistakeSource,
   MomentumEventKind,
   Monster,
+  PathAdvice,
   PlacementLevel,
   ProductEvent,
   ProductFeature,
@@ -1117,6 +1118,7 @@ export const NOTIFICATION_DELIVERY_KINDS = [
   "release_announcement",
   "expression",
   "friend_word",
+  "study_call",
 ] as const;
 
 export type NotificationDeliveryKind = (typeof NOTIFICATION_DELIVERY_KINDS)[number];
@@ -1727,6 +1729,9 @@ export const learningPaths = pgTable(
     practicedOn: text("practiced_on"),
     /** The local day the learner last set out on the plan; while it is today, the site leads through it. */
     startedOn: text("started_on"),
+    /** When the model last looked at how it goes, and what it said (core `advice.ts`). */
+    advisedAt: timestamp("advised_at", { withTimezone: true }),
+    advice: jsonb("advice").$type<PathAdvice>(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lang] })],

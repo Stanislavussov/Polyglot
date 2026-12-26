@@ -7,6 +7,7 @@ import type { GenerateObjectFn, GenerateOptions } from "../../ports/ai.port.js";
 import type { CefrLevel } from "../../shared/cefr.js";
 import { NOT_A_MISTAKE_RULE } from "../grammar-check/not-a-mistake.prompt.js";
 import { getLanguageName } from "../i18n/language-registry.js";
+import { topicBrief } from "../learning-topics/learning-topics.js";
 import { type PathSkill, SKILL_AIM_COUNT } from "./map/types.js";
 
 export interface SceneLine {
@@ -65,6 +66,8 @@ export interface SceneInput {
   lines: readonly SceneLine[];
   /** For each aim, whether it was done earlier; the line that did it may no longer be among `lines`. */
   done?: readonly boolean[];
+  /** What the learner wants to talk about today (`topicOfDay`). */
+  topic?: string | null;
 }
 
 const HOW_TO_SPEAK: Readonly<Record<CefrLevel, string>> = {
@@ -76,7 +79,7 @@ const HOW_TO_SPEAK: Readonly<Record<CefrLevel, string>> = {
   C2: "Speak exactly as you would to another native speaker, with nothing made easier.",
 };
 
-export function buildScenePrompt({ skill, level, lang, interfaceLang, lines, done = [] }: SceneInput): string {
+export function buildScenePrompt({ skill, level, lang, interfaceLang, lines, done = [], topic }: SceneInput): string {
   const language = getLanguageName(lang);
   const own = getLanguageName(interfaceLang);
   const { scene, aims } = skill.text.en;
@@ -87,13 +90,16 @@ export function buildScenePrompt({ skill, level, lang, interfaceLang, lines, don
   const progress = done.includes(true)
     ? `Already done, whatever the lines below show: ${numbers(true).join(", ")}. Still open: ${numbers(false).join(", ") || "none"}.`
     : "";
+  const interest = topic
+    ? `\nThe learner is interested in ${topicBrief(topic)}. Where the scene leaves a detail open (what someone does, reads, sells, talks about), take it from there. Never change the situation, your part or the aims for it.`
+    : "";
   return `You play a character in a short scene, so that a learner can practise ${language} at CEFR level ${level}.
 
 You are: ${skill.partner}
 The scene, as told to the learner: ${scene}
 The learner has three aims:
 ${aims.map((aim, index) => `${index + 1}. ${aim}`).join("\n")}
-${progress}
+${progress}${interest}
 
 reply:
 - Always in ${language}, whatever is quoted in English above. ${HOW_TO_SPEAK[level]}

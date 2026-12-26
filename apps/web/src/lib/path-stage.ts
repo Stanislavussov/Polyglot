@@ -1,3 +1,4 @@
+import { currentSkill, skillsInTurn } from "@polyglot/core/current-skill";
 import { isGamesPage } from "./learn-modes";
 import type { PageName, PathLanguage, PathPlan, PathSkill } from "./types";
 
@@ -15,19 +16,19 @@ export interface DayStage {
 /** Which language's plan this device looked at last. */
 export const PATH_LANG_KEY = "web.path.lang";
 
-const STAGE = /^([a-z]{2,8})\.(review|words)$/;
+const STAGE = /^([a-z]{2,8})\.(review|words|learn)$/;
 
 export function pathStageIn(search: string): DayStage | null {
   const [, lang, task] = STAGE.exec(new URLSearchParams(search).get("path") ?? "") ?? [];
   return lang && task ? { lang, task: task as AwayTask } : null;
 }
 
-export function pathSkills(plan: PathPlan): PathSkill[] {
-  return plan.stages.flatMap(({ skills }) => skills);
+export function inStage(href: string, { lang, task }: DayStage): string {
+  return `${href}?path=${lang}.${task}`;
 }
 
-export function currentSkill(plan: PathPlan): PathSkill | null {
-  return pathSkills(plan).find(({ done }) => !done) ?? null;
+export function pathSkills(plan: PathPlan): PathSkill[] {
+  return plan.stages.flatMap(({ skills }) => skills);
 }
 
 /** The skill of the day's scene. With every one ticked it is one of them again, another each day: the day still has a scene. */
@@ -36,21 +37,24 @@ export function skillOfDay(plan: PathPlan, now = new Date()): PathSkill | null {
   return currentSkill(plan) ?? all[now.getDate() % all.length] ?? null;
 }
 
-/** After this one: the next still open, else one passed over on the way; null when none is left. */
+/** After this one: what the advice puts first, then the next still open, then one passed over on the way; null when none is left. */
 export function skillAfter(plan: PathPlan, id: string): PathSkill | null {
   const all = pathSkills(plan);
   const here = all.findIndex((skill) => skill.id === id);
-  return [...all.slice(here + 1), ...all.slice(0, here)].find(({ done }) => !done) ?? null;
+  const first = skillsInTurn(plan).slice(0, plan.advice?.focus.length ?? 0);
+  return (
+    [...first, ...all.slice(here + 1), ...all.slice(0, here)].find((skill) => !skill.done && skill.id !== id) ?? null
+  );
 }
 
 export function skillHref(lang: string, id: string): string {
   return `/path/?lang=${lang}&skill=${id}`;
 }
 
-const AWAY_PAGE: Readonly<Record<AwayTask, string>> = { review: "/review/", words: "/learn/pick/" };
+const AWAY_PAGE: Readonly<Record<AwayTask, string>> = { review: "/review/", words: "/learn/pick/", learn: "/review/" };
 
 export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"]): string {
-  if (task !== "practice") return `${AWAY_PAGE[task]}?path=${lang}.${task}`;
+  if (task !== "practice") return inStage(AWAY_PAGE[task], { lang, task });
   const skill = skillOfDay(plan);
   return skill ? skillHref(lang, skill.id) : "/path/";
 }

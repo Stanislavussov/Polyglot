@@ -4,7 +4,7 @@
  * 2. An address nobody made here is no stage.
  * 3. The next stage is the first one after this that is still to do; after the last there is none, back to the Path.
  * 4. Practice opens the first skill still to do, by an address of its own on the Path; with every skill done, one of them again.
- * 5. After a scene comes the next open skill, then those passed over; the one just played is never offered as the next.
+ * 5. After a scene comes what the advice puts first, then the next open skill, then those passed over; the one just played is never offered as the next.
  * 6. A page of the plan opened from the menu is its stage too; the plan followed is of the language last looked at.
  * 7. Nothing leads over the Path itself, the account, paying or a game.
  */
@@ -36,6 +36,9 @@ const plan = (
   arrivals: [],
   tasks: tasks.map((id) => ({ id, done: done.includes(id), count: 0, target: 1 })),
   level: "B1",
+  started: false,
+  advice: null,
+  adviceDue: false,
   stages: [stage("B1.1", { "B1.1.1": true, "B1.1.2": false }), stage("B1.2", { "B1.2.1": false })],
 });
 
@@ -43,6 +46,7 @@ describe("the address of a stage", () => {
   it.each([
     ["review", "/review/?path=en.review"],
     ["words", "/learn/pick/?path=en.words"],
+    ["learn", "/review/?path=en.learn"],
   ] as const)("%s opens %s and is read back", (task, href) => {
     expect(stageHref("en", plan(), task)).toBe(href);
     expect(pathStageIn(new URL(href, "https://site").search)).toEqual({ lang: "en", task });
@@ -90,6 +94,13 @@ describe("the skill after a scene", () => {
   it("is the next one open, then one passed over", () => {
     expect(skillAfter(plan(), "B1.1.2")?.id).toBe("B1.2.1");
     expect(skillAfter(plan(), "B1.2.1")?.id).toBe("B1.1.2");
+  });
+
+  it("is first what the advice puts first", () => {
+    const advised = { ...plan(), advice: { text: "", focus: ["B1.2.1"], minutes: null } };
+    expect(skillOfDay(advised)?.id).toBe("B1.2.1");
+    expect(skillAfter(advised, "B1.1.1")?.id).toBe("B1.2.1");
+    expect(skillAfter(advised, "B1.2.1")?.id).toBe("B1.1.2");
   });
 
   it("is never the one just played", () => {

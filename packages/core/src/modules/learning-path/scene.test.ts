@@ -5,6 +5,7 @@
  * 3. A correction is shown only of words in the learner's last message.
  * 4. The model is told which aims were done earlier, even by a line it no longer sees.
  * 5. An empty reply is a failure, not a turn.
+ *    The learner's topic colours the details and changes neither the situation nor the aims.
  * 6. A line in another language is not corrected: how to say it comes back as the first phrase to say.
  */
 import { describe, expect, it } from "vitest";
@@ -42,6 +43,13 @@ describe("the prompt", () => {
     expect(prompt).not.toContain("open it with your first line");
     expect(buildScenePrompt({ ...input, lines: [] })).toContain("open it with your first line");
   });
+});
+
+it("takes the details from what the learner likes", () => {
+  const prompt = buildScenePrompt({ ...input, topic: "chess" });
+  expect(prompt).toContain("chess");
+  expect(prompt).toContain("Never change the situation");
+  expect(buildScenePrompt(input)).not.toContain("The learner is interested in");
 });
 
 describe("what was done earlier", () => {

@@ -21,6 +21,14 @@
     </template>
   </ClimbCard>
 
+  <article v-if="plan.advice" class="card" aria-labelledby="path-advice">
+    <h2 id="path-advice" class="text-xl font-bold">{{ t("web.path.advice.title") }}</h2>
+    <p class="mt-2 max-w-prose text-base">{{ plan.advice.text }}</p>
+    <button v-if="plan.advice.minutes && plan.advice.minutes !== plan.minutes" type="button" class="btn-secondary mt-4" @click="emit('save', { lang, minutes: plan.advice.minutes })">
+      {{ t("web.path.advice.pace", { n: plan.advice.minutes }) }}
+    </button>
+  </article>
+
   <article class="card" aria-labelledby="path-my-topics">
     <h2 id="path-my-topics" class="text-xl font-bold">{{ t("web.path.topics.mine") }}</h2>
     <ul v-if="topic" class="mt-3 flex flex-wrap gap-2">
@@ -68,11 +76,12 @@
 </template>
 
 <script setup lang="ts">
+import { currentSkill } from "@polyglot/core/current-skill";
 import { Check, Circle, CircleCheck, Flag, ListChecks } from "lucide-vue-next";
 import { computed } from "vue";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
-import { currentSkill, skillHref, skillOfDay, stageHref } from "../lib/path-stage";
+import { skillHref, skillOfDay, stageHref } from "../lib/path-stage";
 import { myTopics, topicName, topicsFrom } from "../lib/path-topics";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";

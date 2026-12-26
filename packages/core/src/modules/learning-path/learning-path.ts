@@ -2,6 +2,7 @@
  * What a learner does on the Path once the level is known (Task 100): where it leads, what to do today, and the skills on
  * the way to the next level (`map/`). A skill is ticked when its scene is played, or when the learner says it is theirs.
  */
+import type { DayWordCounts } from "../../ports/vocabulary.repository.js";
 import { CEFR_LEVELS, type CefrLevel } from "../../shared/cefr.js";
 import type { PlacementRange } from "../placement/placement.js";
 
@@ -31,7 +32,7 @@ export function pathArrival({ from }: PlacementRange, goal: CefrLevel, minutes: 
 }
 
 export interface PathTask {
-  id: "review" | "words" | "practice";
+  id: "review" | "words" | "learn" | "practice";
   done: boolean;
   count: number;
   target: number;
@@ -43,22 +44,36 @@ const DAY_PLAN: Readonly<Record<PathMinutes, { cards: number; words: number; pra
   60: { cards: 40, words: 7, practice: true },
 };
 
-/** Up to three things for one day. What the learner cannot do is left out: nothing to review, no scenes in their plan. */
-export function dayTasks(
-  minutes: PathMinutes,
-  today: { due: number; reviewed: number; saved: number; practiced: boolean; scenes: boolean },
-): PathTask[] {
+/** With this many days' worth of saved words still to learn, saving more of them would only pile them up. */
+const ENOUGH_WAITING_DAYS = 3;
+
+export interface PathDay extends DayWordCounts {
+  /** Words that came into the dictionary today. */
+  saved: number;
+  practiced: boolean;
+  /** Whether the learner may play scenes. */
+  scenes: boolean;
+}
+
+/** Up to four things for one day. What the learner cannot do is left out: nothing to repeat, no scenes in their plan. */
+export function dayTasks(minutes: PathMinutes, today: PathDay): PathTask[] {
   const plan = DAY_PLAN[minutes];
-  const cards = Math.min(plan.cards, today.reviewed + today.due);
   const task = (id: PathTask["id"], count: number, target: number): PathTask => ({
     id,
     done: count >= target,
     count: Math.min(count, target),
     target,
   });
+  const cards = Math.min(plan.cards, today.repeated + today.due);
+  // As it stood in the morning, so that neither saving nor learning a word changes what the day asks for.
+  const waiting = today.unlearnt + today.learnt - today.saved;
+  const saves = waiting < plan.words * ENOUGH_WAITING_DAYS;
+  // A saved word is not a known one. After the saving no more is asked than there is to learn: some words have no card.
+  const toLearn = saves && today.saved < plan.words ? plan.words : Math.min(plan.words, today.learnt + today.unlearnt);
   return [
-    ...(cards > 0 ? [task("review", today.reviewed, cards)] : []),
-    task("words", today.saved, plan.words),
+    ...(cards > 0 ? [task("review", today.repeated, cards)] : []),
+    ...(saves ? [task("words", today.saved, plan.words)] : []),
+    ...(toLearn > 0 ? [task("learn", today.learnt, toLearn)] : []),
     ...(plan.practice && today.scenes ? [task("practice", today.practiced ? 1 : 0, 1)] : []),
   ];
 }

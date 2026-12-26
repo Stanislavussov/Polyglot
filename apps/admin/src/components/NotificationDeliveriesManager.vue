@@ -167,6 +167,7 @@ const kindOptions = [
   { value: "release_announcement", label: "Release announcement" },
   { value: "expression", label: "Expression" },
   { value: "friend_word", label: "Word from a friend" },
+  { value: "study_call", label: "Time to study" },
 ] as const satisfies readonly { value: NotificationDeliveryKind; label: string }[];
 
 const totalPages = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)));

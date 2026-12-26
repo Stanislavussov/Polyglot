@@ -1,11 +1,13 @@
-import type { LearningPathRepository } from "../../ports/learning-path.repository.js";
+import type { LearningPathRepository, PathAdvice } from "../../ports/learning-path.repository.js";
 import type { PlacementRepository } from "../../ports/placement.repository.js";
 import type { ProgressRepository } from "../../ports/progress.repository.js";
 import type { UserLearningLanguage } from "../../ports/user.repository.js";
 import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { type CefrLevel, goalLevelOf } from "../../shared/cefr.js";
 import { localDayBounds, localDayKey } from "../momentum/momentum.math.js";
+import { learningDays } from "../momentum/progress-goals.js";
 import type { PlacementRange } from "../placement/placement.js";
+import { ADVICE_WINDOW_MS, freshAdvice, isAdviceDue } from "./advice.js";
 import {
   DEFAULT_PATH_MINUTES,
   dayTasks,
@@ -23,7 +25,7 @@ export interface LearningPathDeps {
   placementRepository: Pick<PlacementRepository, "latest">;
   learningPathRepository: LearningPathRepository;
   progressRepository: Pick<ProgressRepository, "listActivityEvents">;
-  vocabularyRepository: Pick<VocabularyRepository, "countDueForSrs" | "countAddedBetween">;
+  vocabularyRepository: Pick<VocabularyRepository, "countForDay" | "countAddedBetween">;
   userRepository: { getLanguageLevels(userId: number): Promise<UserLearningLanguage[]> };
 }
 
@@ -43,6 +45,9 @@ export interface PathPlan {
   tasks: PathTask[];
   level: CefrLevel;
   stages: PlannedStage[];
+  advice: PathAdvice | null;
+  /** Time to look at how it goes and correct the plan. */
+  adviceDue: boolean;
 }
 
 const isPace = (minutes: number): minutes is PathMinutes => (PATH_MINUTES as readonly number[]).includes(minutes);
@@ -56,15 +61,15 @@ export async function learningPlans(
   const results = await deps.placementRepository.latest(userId);
   if (results.length === 0) return new Map();
   const { start, end } = localDayBounds(timezone, now);
-  const [states, levels, events, due, saved] = await Promise.all([
+  const [states, levels, events, words, saved] = await Promise.all([
     deps.learningPathRepository.list(userId),
     deps.userRepository.getLanguageLevels(userId),
-    deps.progressRepository.listActivityEvents(userId, start, end),
-    deps.vocabularyRepository.countDueForSrs(userId, now),
+    deps.progressRepository.listActivityEvents(userId, new Date(now.getTime() - ADVICE_WINDOW_MS), now),
+    deps.vocabularyRepository.countForDay(userId, now, { start, end }),
     // From the dictionary itself: the journal of efforts knows only the words saved from a translation.
     deps.vocabularyRepository.countAddedBetween(userId, start, end),
   ]);
-  const reviewed = events.filter(({ kind }) => kind === "review").length;
+  const activeDays = learningDays(events, timezone);
   const day = localDayKey(timezone, now);
   const textLang = skillTextLang(interfaceLang);
 
@@ -79,13 +84,15 @@ export async function learningPlans(
       minutes,
       arrivals: PATH_MINUTES.map((pace) => ({ minutes: pace, at: pathArrival(range, goal, pace, now) })),
       started: state?.startedOn === day,
-      tasks: dayTasks(minutes, { due, reviewed, saved, practiced: state?.practicedOn === day, scenes }),
+      tasks: dayTasks(minutes, { ...words, saved, practiced: state?.practicedOn === day, scenes }),
       level,
       stages: pathStages(level).map(({ id, title, skills }) => ({
         id,
         title: title[textLang],
         skills: skills.map((skill) => ({ id: skill.id, ...skill.text[textLang], done: done.has(skill.id) })),
       })),
+      advice: state ? freshAdvice(state, now) : null,
+      adviceDue: isAdviceDue(state?.advisedAt ?? null, activeDays, now),
     };
   };
   return new Map(results.map((result) => [result.lang, plan(result.lang, result)]));

@@ -246,6 +246,12 @@ export function zoneQuery(): string {
   return zone ? `?tz=${encodeURIComponent(zone)}` : "";
 }
 
+/** Which words to review: one dictionary, or those never recalled yet; without either, whatever is due. */
+export interface ReviewDeck {
+  dictionary?: number;
+  unlearnt?: boolean;
+}
+
 export const api = {
   authConfig: () =>
     request<{ botId: number; botLoginUrl: string; devLogin: boolean; googleClientId: string | null; passkey: boolean }>(
@@ -459,6 +465,8 @@ export const api = {
   savePath: (patch: PathPatch) => request<{ languages: PathLanguage[] }>("PUT", `/path${zoneQuery()}`, patch),
   pathScene: (body: { lang: string; skill: string; lines: MentorTurn[]; done: boolean[] }) =>
     request<SceneTurn>("POST", "/path/scene", body),
+  pathAdvice: (language: string) =>
+    request<{ languages: PathLanguage[] }>("POST", `/path/advice${zoneQuery()}`, { lang: language }),
   savePathWord: (language: string, text: string) =>
     request<{ entryId: number }>("POST", "/path/words", { lang: language, text }),
   saveTopics: (topics: string[]) => request<void>("PUT", "/path/topics", { topics }),
@@ -467,13 +475,14 @@ export const api = {
   levelStep: (language: string, answers: string) =>
     request<LevelStep>("POST", "/path/level", { lang: language, answers }),
   // `seen`: the words this session already showed, so the server neither repeats one nor runs forever.
-  reviewNext: (seen: readonly number[], dictionary?: number) => {
+  reviewNext: (seen: readonly number[], deck: ReviewDeck = {}) => {
     const params = new URLSearchParams();
     if (seen.length > 0) params.set("seen", seen.join(","));
-    if (dictionary) params.set("dictionary", String(dictionary));
+    if (deck.dictionary) params.set("dictionary", String(deck.dictionary));
+    if (deck.unlearnt) params.set("unlearnt", "1");
     return request<ReviewState>("GET", `/review/next?${params}`);
   },
   reviewCard: (entryId: number) => request<ReviewState>("GET", `/review/card/${entryId}`),
-  rate: (entryId: number, rating: Rating, seen: readonly number[], dictionary?: number) =>
-    request<ReviewState>("POST", `/review/${entryId}`, { rating, seen, dictionary }),
+  rate: (entryId: number, rating: Rating, seen: readonly number[], deck: ReviewDeck = {}) =>
+    request<ReviewState>("POST", `/review/${entryId}`, { rating, seen, ...deck }),
 };

@@ -102,7 +102,7 @@ import ToggleChip from "./ToggleChip.vue";
 const props = defineProps<{ inSheet?: boolean }>();
 const emit = defineEmits<{ done: [] }>();
 
-const { languages, failed, load, refresh, save, beginner, levelFound } = usePath();
+const { languages, failed, load, refresh, save, askAdvice, beginner, levelFound } = usePath();
 /** The plan is being tried out by a few; what was done is for everyone. */
 const open = computed(() => featureAccess("path") === "ok");
 const free = computed(() => me.value?.learnsByPath === false);
@@ -216,6 +216,18 @@ async function decide(on: boolean): Promise<void> {
 }
 
 refreshAfterWrites(refresh);
+
+// Once an opening: were the answer to say again that it is time, nobody may be asked in a circle.
+const asked = new Set<string>();
+watch(
+  () => (current.value?.plan?.adviceDue && !props.inSheet ? current.value.lang : null),
+  (lang) => {
+    if (!lang || asked.has(lang)) return;
+    asked.add(lang);
+    void askAdvice(lang);
+  },
+  { immediate: true },
+);
 
 /** Chosen, with the level of this language still to be found. */
 const settingOut = computed(() => open.value && !asking.value && current.value !== null && !current.value.plan);

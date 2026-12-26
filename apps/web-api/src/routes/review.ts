@@ -22,6 +22,7 @@ const rateSchema = z.object({
   rating: z.enum(["again", "hard", "good", "easy"]),
   seen: seenSchema,
   dictionary: dictionarySchema,
+  unlearnt: z.boolean().optional(),
 });
 const nextQuerySchema = z.object({
   seen: z
@@ -29,6 +30,8 @@ const nextQuerySchema = z.object({
     .optional()
     .transform((raw) => (raw ? raw.split(",").map(Number) : [])),
   dictionary: dictionarySchema,
+  /** Only words never answered right yet: the learning of a day on the Path. */
+  unlearnt: z.literal("1").optional(),
 });
 /** Enough rows to fill a session past words shown in several languages, as the bot's overshoot. */
 const CANDIDATES_PER_CARD = 4;
@@ -93,13 +96,20 @@ async function toReviewCard(
  * Stateless "next card": due cards first, then practice-ahead ones, skipping the words
  * this session has already shown and ending after one session's worth, as the bot's deck.
  */
-async function nextCard(services: WebServices, user: User, seen: readonly number[], dictionaryId?: number) {
+async function nextCard(
+  services: WebServices,
+  user: User,
+  seen: readonly number[],
+  { dictionary: dictionaryId, unlearnt }: { dictionary?: number; unlearnt?: boolean } = {},
+) {
   const now = new Date();
   const { flashcardLimit } = await services.settings.getDictionaryConfig();
   const candidates = (flashcardLimit + seen.length) * CANDIDATES_PER_CARD;
   const [due, ahead, dueCount, dictionary] = await Promise.all([
-    services.vocabularyRepository.findDueForSrs(user.id, now, candidates, dictionaryId),
-    services.vocabularyRepository.findAheadForSrs(user.id, now, candidates, dictionaryId),
+    unlearnt
+      ? services.vocabularyRepository.findUnlearnt(user.id, candidates)
+      : services.vocabularyRepository.findDueForSrs(user.id, now, candidates, dictionaryId),
+    unlearnt ? [] : services.vocabularyRepository.findAheadForSrs(user.id, now, candidates, dictionaryId),
     services.vocabularyRepository.countDueForSrs(user.id, now, dictionaryId),
     dictionaryId ? services.vocabularyDictionaryRepository.findOwnedById(user.id, dictionaryId) : null,
   ]);
@@ -116,7 +126,10 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
     const query = nextQuerySchema.safeParse(request.query);
     const seen = query.success ? seenSchema.safeParse(query.data.seen) : null;
     if (!seen?.success) return reply.status(400).send({ code: "invalid_seen" });
-    return nextCard(services, request.learner, seen.data, query.data?.dictionary);
+    return nextCard(services, request.learner, seen.data, {
+      dictionary: query.data?.dictionary,
+      unlearnt: query.data?.unlearnt === "1",
+    });
   });
 
   // "Review this word now" from the dictionary: the card the deck would draw for it.
@@ -145,6 +158,6 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
       scheduled: written.size,
       stageUp,
     });
-    return { ...(await nextCard(services, user, body.data.seen, body.data.dictionary)), stageUp };
+    return { ...(await nextCard(services, user, body.data.seen, body.data)), stageUp };
   });
 }

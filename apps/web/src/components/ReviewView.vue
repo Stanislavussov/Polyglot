@@ -1,7 +1,7 @@
 <template>
   <!-- One card to read: a little narrower than the page, so its lines stay easy to follow on a wide screen. -->
   <section class="max-w-4xl">
-    <h1 class="page-title">{{ t("web.review.title") }}</h1>
+    <h1 class="page-title">{{ t(learning ? "web.review.learnTitle" : "web.review.title") }}</h1>
     <!-- Kept from the start when one dictionary was asked for, so the card below does not move. -->
     <p v-if="dictionaryId" class="mt-1 min-h-7 break-words text-xl text-ink-muted">
       <template v-if="state?.dictionary">{{ state.dictionary.icon ? `${state.dictionary.icon} ` : "" }}{{ state.dictionary.name }}</template>
@@ -29,8 +29,9 @@
     <div v-else-if="!state" class="card mt-6"><MonsterLoader :label="t('web.common.loading')" /></div>
     <!-- Nothing shown yet and nothing to show: the learner has no words, so the way forward is saving one. -->
     <div v-else-if="!card && seen.length === 0" class="card mt-6 space-y-4">
-      <p class="text-base text-ink-muted">{{ t("web.review.empty") }}</p>
-      <a class="btn-primary" href="/translate/">{{ t("web.review.emptyAction") }}</a>
+      <p class="text-base text-ink-muted">{{ t(learning ? "web.review.learnEmpty" : "web.review.empty") }}</p>
+      <a v-if="learning" class="btn-primary" :href="inStage('/learn/pick/', { lang: learning.lang, task: 'words' })">{{ t("web.learn.hub.pick.title") }}</a>
+      <a v-else class="btn-primary" href="/translate/">{{ t("web.review.emptyAction") }}</a>
     </div>
     <div v-else-if="!card" class="card mt-6 space-y-4" role="status">
       <p class="text-xl font-semibold">{{ t("web.review.done") }}</p>
@@ -165,9 +166,10 @@ import LangBadge from "./LangBadge.vue";
 import { Eye, Lightbulb, Settings2, Trash2, TrendingUp, Undo2 } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
-import { ApiError, api } from "../lib/api";
+import { ApiError, api, type ReviewDeck } from "../lib/api";
 import { haptic } from "../lib/haptics";
 import { t } from "../lib/i18n";
+import { inStage, pathStageIn } from "../lib/path-stage";
 import { practiceStep } from "../lib/practice-log";
 import { splitAnswer } from "../lib/card-order";
 import { useWordExplore } from "../lib/use-word-explore";
@@ -193,6 +195,10 @@ const ratings = [
 
 // "Review" on a dictionary's page asks for that dictionary's words only.
 const dictionaryId = Number(new URLSearchParams(window.location.search).get("dict")) || undefined;
+const stage = pathStageIn(window.location.search);
+/** Opened as the learning of the day: words saved and not recalled yet, before the ones that are due. */
+const learning = stage?.task === "learn" ? stage : null;
+const deck: ReviewDeck = { dictionary: dictionaryId, unlearnt: learning ? true : undefined };
 const state = ref<ReviewState | null>(null);
 const card = computed(() => state.value?.card ?? null);
 const split = computed(() =>
@@ -320,7 +326,7 @@ async function rate(rating: Rating): Promise<void> {
   haptic("tap");
   try {
     await show(
-      api.rate(current.entryId, rating, seenWith(current.entryId), dictionaryId).then(
+      api.rate(current.entryId, rating, seenWith(current.entryId), deck).then(
         (next) => {
           tally(current.front.headword, rating, next.stageUp ?? null);
           if (!next.card) practiceStep("cards", "finished");
@@ -328,7 +334,7 @@ async function rate(rating: Rating): Promise<void> {
         },
         (error: unknown) => {
           // The word was deleted elsewhere (e.g. in the bot): skip to the next card instead of failing.
-          if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value, dictionaryId);
+          if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value, deck);
           throw error;
         },
       ),
@@ -364,7 +370,7 @@ async function remove(): Promise<void> {
       },
     );
     removed.value = wasRemoved ? { entryId: current.entryId, word: current.front.headword } : null;
-    await show(api.reviewNext(seenWith(current.entryId), dictionaryId));
+    await show(api.reviewNext(seenWith(current.entryId), deck));
   } catch {
     failed.value = true;
   } finally {
@@ -390,9 +396,9 @@ async function undo(): Promise<void> {
 // "Review this word" from the dictionary opens with that card; a deleted or unreviewable word falls back to the deck.
 function requestedCard(): Promise<ReviewState> {
   const entryId = Number(new URLSearchParams(window.location.search).get("entry"));
-  if (!Number.isInteger(entryId) || entryId <= 0) return api.reviewNext(seen.value, dictionaryId);
+  if (!Number.isInteger(entryId) || entryId <= 0) return api.reviewNext(seen.value, deck);
   return api.reviewCard(entryId).catch((error: unknown) => {
-    if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value, dictionaryId);
+    if (error instanceof ApiError && error.status === 404) return api.reviewNext(seen.value, deck);
     throw error;
   });
 }
@@ -406,7 +412,7 @@ async function retry(): Promise<void> {
   if (busy.value) return;
   busy.value = true;
   try {
-    await show(state.value ? api.reviewNext(seen.value, dictionaryId) : requestedCard());
+    await show(state.value ? api.reviewNext(seen.value, deck) : requestedCard());
   } finally {
     busy.value = false;
   }
@@ -417,7 +423,7 @@ async function anotherRound(): Promise<void> {
   seen.value = [];
   busy.value = true;
   try {
-    await show(api.reviewNext([], dictionaryId));
+    await show(api.reviewNext([], deck));
   } finally {
     busy.value = false;
   }

@@ -241,6 +241,13 @@ module.exports = {
       to: { path: ".+" },
     },
     {
+      name: "learning-path-current-skill-imports-nothing",
+      comment: "@polyglot/core/current-skill ships to the browser, so it imports nothing.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/learning-path/current-skill\\.ts$" },
+      to: { path: ".+" },
+    },
+    {
       name: "core-learning-topics-allowlist",
       comment: "learning-topics names a topic in the learner's language (i18n) and changes it on their calendar (momentum)",
       severity: "error",
@@ -555,12 +562,12 @@ module.exports = {
     {
       name: "core-learning-path-allowlist",
       comment:
-        "learning-path starts from the level test (placement) and counts a day on the learner's calendar (momentum); a scene names its languages (i18n) and corrects by the shared rule of what is no mistake (grammar-check)",
+        "learning-path starts from the level test (placement) and counts a day on the learner's calendar (momentum); a scene names its languages (i18n) corrects by the shared rule of what is no mistake (grammar-check), and is about what the learner likes (learning-topics)",
       severity: "error",
       from: { path: "^packages/core/src/modules/learning-path/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(learning-path|placement|momentum|i18n|grammar-check)/",
+        pathNot: "^packages/core/src/modules/(learning-path|placement|momentum|i18n|grammar-check|learning-topics)/",
       },
     },
     {

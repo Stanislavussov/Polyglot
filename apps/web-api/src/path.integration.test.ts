@@ -11,11 +11,14 @@
  * - a word of the scene goes to the dictionary as a card;
  * - the learner chooses the Path or studies without it, and can change their mind: without it no level is asked;
  * - the learner says what they want to get better at, in our words or their own, and any device knows it;
+ * - a saved word is still to be learnt: the day counts it once it is recalled, and its cards come from what is unlearnt;
+ * - now and then the model looks at how it goes, once a week however often it is asked, and what it puts first comes
+ *   first; when it fails the plan stands, and it is not asked again the same day;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
-import { learningPathRepository, placementRepository, userRepository } from "@polyglot/adapter-db";
-import { type AIPort, placementSummary, sceneTurnSchema } from "@polyglot/core";
+import { learningPathRepository, momentumRepository, placementRepository, userRepository } from "@polyglot/adapter-db";
+import { type AIPort, adviceSchema, placementSummary, sceneTurnSchema } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { callbackQueryUpdate, type HarnessOptions } from "../../bot/src/test-helpers/integration/bot-harness.js";
@@ -40,6 +43,7 @@ describe("web level test", () => {
     expect(await call("GET", "/api/path")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
     expect((await call("POST", "/api/path/level", { lang: "en", answers: "new" })).status).toBe(403);
     expect((await call("PUT", "/api/path/choice", { on: true })).status).toBe(403);
+    expect((await call("POST", "/api/path/advice", { lang: "en" })).status).toBe(403);
     expect((await call("POST", "/api/path/scene", { lang: "en", skill: "A1.1.1", lines: [] })).status).toBe(403);
     expect((await call("GET", "/api/me")).body).toMatchObject({ offersLevelTest: false, access: { path: "off" } });
     expect(await placementRepository.latest(userId)).toEqual([]);
@@ -102,6 +106,7 @@ describe("web level test", () => {
       goal: "B1",
       tasks: [
         { id: "words", done: false, target: 5 },
+        { id: "learn", done: false, target: 5 },
         { id: "practice", done: false },
       ],
     });
@@ -118,6 +123,7 @@ describe("web level test", () => {
       minutes: 60,
       tasks: [
         { id: "words", target: 7 },
+        { id: "learn", target: 7 },
         { id: "practice", done: true },
       ],
     });
@@ -203,6 +209,74 @@ describe("web level test", () => {
       body: { entryId: expect.any(Number) },
     });
     expect((await call("POST", "/api/path/words", { lang: "fr", text: "bonjour" })).status).toBe(400);
+  });
+
+  it("asks to learn what was saved, and counts a word once it is recalled", async () => {
+    const { call } = await setUp("tester", { ai: deterministicTranslateAi() });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    const tasks = async () => {
+      const { languages } = (await call("GET", "/api/path")).body as {
+        languages: { plan: { tasks: { id: string; count: number }[] } }[];
+      };
+      return Object.fromEntries((languages[0]?.plan.tasks ?? []).map(({ id, count }) => [id, count]));
+    };
+    await call("POST", "/api/path/words", { lang: "en", text: "hello" });
+    expect(await tasks()).toMatchObject({ words: 1, learn: 0 });
+
+    // Due only tomorrow, so the plain deck holds it as practice ahead; the deck of unlearnt words has it now.
+    const next = async () =>
+      (await call("GET", "/api/review/next?unlearnt=1")).body as { card: { entryId: number } | null };
+    const entryId = (await next()).card?.entryId;
+    expect(entryId).toEqual(expect.any(Number));
+    await call("POST", `/api/review/${entryId}`, { rating: "again", seen: [entryId], unlearnt: true });
+    expect(await tasks()).toMatchObject({ learn: 0 });
+    expect((await next()).card?.entryId).toBe(entryId);
+    await call("POST", `/api/review/${entryId}`, { rating: "good", seen: [entryId], unlearnt: true });
+    expect(await tasks()).toMatchObject({ learn: 1 });
+    expect(await tasks()).not.toHaveProperty("review");
+    expect((await next()).card).toBeNull();
+  });
+
+  it("is looked over by the model once a week, and what it puts first comes first", async () => {
+    let failing = true;
+    const prompts: string[] = [];
+    const generateObject: AIPort["generateObject"] = async (prompt, schema) => {
+      if ((schema as unknown) !== adviceSchema) throw new Error("not asked for here");
+      prompts.push(prompt);
+      if (failing) throw new Error("model down");
+      return schema.parse({ text: "Дальше разговоры о семье.", focus: ["A1.2.1", "Z9"], pace: "shorter" });
+    };
+    const { call, userId } = await setUp("tester", { ai: { ...deterministicTranslateAi(), generateObject } });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    type Advised = { languages: { plan: { adviceDue: boolean; advice: object | null } }[] };
+    const plan = async () => ((await call("GET", "/api/path")).body as Advised).languages[0]?.plan;
+    const ask = () => call("POST", "/api/path/advice", { lang: "en" });
+
+    expect(await plan()).toMatchObject({ adviceDue: false, advice: null });
+    expect((await ask()).status).toBe(200);
+    expect(prompts).toHaveLength(0);
+
+    const day = 24 * 60 * 60 * 1000;
+    for (const ago of [1, 2, 3]) {
+      const occurredAt = new Date(Date.now() - ago * day);
+      await momentumRepository.recordEvent({ userId, kind: "review", weight: 1, occurredAt, dedupeKey: `t:${ago}` });
+    }
+    expect(await plan()).toMatchObject({ adviceDue: true });
+    expect((await ask()).status).toBe(200);
+    expect(await plan()).toMatchObject({ adviceDue: false, advice: null });
+    await ask();
+    expect(prompts).toHaveLength(1);
+
+    failing = false;
+    await learningPathRepository.save(userId, "en", { advisedAt: new Date(Date.now() - 8 * day) });
+    const answers = await Promise.all([ask(), ask()]);
+    expect(answers.map(({ status }) => status)).toEqual([200, 200]);
+    expect(prompts).toHaveLength(2);
+    expect(await plan()).toMatchObject({
+      adviceDue: false,
+      advice: { text: "Дальше разговоры о семье.", focus: ["A1.2.1"], minutes: 10 },
+    });
+    expect((await call("POST", "/api/path/advice", { lang: "fr" })).status).toBe(400);
   });
 
   it("is begun on one device and finished on another", async () => {

@@ -1,5 +1,8 @@
 import {
   AITimeoutError,
+  adviceFacts,
+  adviceRetryMark,
+  adviseOnPath,
   buildAiFailover,
   buildQuotaPorts,
   cleanTopics,
@@ -8,6 +11,7 @@ import {
   findSkill,
   hasPlacementTest,
   isLearningTopicId,
+  lastAdviceBefore,
   learningPlans,
   localDayKey,
   logEvent,
@@ -28,6 +32,8 @@ import {
   TRANSLATION_HARD_TIMEOUT_MS,
   takePlacement,
   tickSkill,
+  topicOfDay,
+  topicsInUse,
   type User,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
@@ -56,6 +62,8 @@ const planBody = z.object({
   practicedToday: z.boolean().optional(),
   started: z.boolean().optional(),
 });
+
+const adviceBody = z.object({ lang: z.string().max(8) });
 
 const wordBody = z.object({
   lang: z.string().max(8),
@@ -148,8 +156,9 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
       if (credits === null) return reply;
       try {
         const { model, fallbackModel } = await resolveMentorModels(services, user.id, user.subscriptionPlan);
+        const day = localDayKey(learnerZone(settings.timezone, request.query), now());
         const turn = await playScene(
-          { ...found, lang: learnt, interfaceLang: lang, lines, done },
+          { ...found, lang: learnt, interfaceLang: lang, lines, done, topic: topicOfDay(topicsInUse(settings), day) },
           (prompt, schema, id, options) => services.ai.generateObject(prompt, schema, id, options),
           model,
           {
@@ -172,6 +181,58 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
         logEvent("path.scene_failed", { userId: user.id, skill: found.skill.id, ...errorFields(err) }, "error");
         return reply.status(err instanceof AITimeoutError ? 504 : 502).send({ code: "mentor_failed" });
       }
+    },
+  );
+
+  // Asked by the page itself when the plan says it is time, once a week at most, so it costs the learner no use of anything.
+  app.post(
+    "/api/path/advice",
+    { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
+    async (request, reply) => {
+      const body = adviceBody.safeParse(request.body);
+      if (!body.success) return reply.status(400).send({ code: "invalid_request" });
+      const user = request.learner;
+      const { lang: learnt } = body.data;
+      const at = now();
+      const { settings, lang } = await learnerSettings(services, user);
+      const zone = learnerZone(settings?.timezone, request.query);
+      const options = { timezone: zone, interfaceLang: lang, scenes: true, now: at };
+      const plan = (await learningPlans(services, user.id, options)).get(learnt);
+      if (!plan || !settings?.learningLangs?.includes(learnt))
+        return reply.status(400).send({ code: "invalid_request" });
+      const paths = services.learningPathRepository;
+      if (!plan.adviceDue || !(await paths.claimAdvice(user.id, learnt, at, lastAdviceBefore(at)))) {
+        return pathOf(user, request.query);
+      }
+      try {
+        const learner = { lang: learnt, interfaceLang: lang, timezone: zone, topics: topicsInUse(settings) };
+        const [facts, { model, fallbackModel }] = await Promise.all([
+          adviceFacts(services, user.id, plan, learner, at),
+          resolveMentorModels(services, user.id, user.subscriptionPlan),
+        ]);
+        const advice = await adviseOnPath(
+          facts,
+          (prompt, schema, id, call) => services.ai.generateObject(prompt, schema, id, call),
+          model,
+          {
+            userId: user.id,
+            budgetMs: TRANSLATION_HARD_TIMEOUT_MS,
+            failover: buildAiFailover(TRANSLATION_HARD_TIMEOUT_MS, fallbackModel),
+          },
+        );
+        await paths.save(user.id, learnt, { advice });
+        logEvent("path.advice", {
+          userId: user.id,
+          lang: learnt,
+          focus: advice.focus,
+          minutes: plan.minutes,
+          offered: advice.minutes,
+        });
+      } catch (err) {
+        await paths.save(user.id, learnt, { advisedAt: adviceRetryMark(at) });
+        logEvent("path.advice_failed", { userId: user.id, lang: learnt, ...errorFields(err) }, "error");
+      }
+      return pathOf(user, request.query);
     },
   );
 

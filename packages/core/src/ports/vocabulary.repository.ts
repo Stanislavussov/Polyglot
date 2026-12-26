@@ -183,6 +183,18 @@ export interface DictionaryListOptions extends DictionaryFilters {
   search?: string;
 }
 
+/** A stretch of the dictionary, a day as a rule. Every answer counts, whether to a card or in a game; `again` is a wrong one. */
+export interface DayWordCounts {
+  /** Learnt before and to be repeated by now. */
+  due: number;
+  /** Answered in it and learnt before. */
+  repeated: number;
+  /** Never answered right yet. */
+  unlearnt: number;
+  /** Answered right for the first time in it. */
+  learnt: number;
+}
+
 export interface VocabularyRepository {
   findById(id: number): Promise<VocabularyEntryWithTranslations | null>;
   findByUser(userId: number, page?: number, pageSize?: number): Promise<VocabularyEntryWithTranslations[]>;
@@ -229,6 +241,9 @@ export interface VocabularyRepository {
   countDueForSrs(userId: number, now: Date, dictionaryId?: number): Promise<number>;
   /** Words that came into the dictionary in this time, from anywhere, and are still there. */
   countAddedBetween(userId: number, from: Date, to: Date): Promise<number>;
+  /** Words never answered right yet, in cards or in a game, the newest first. */
+  findUnlearnt(userId: number, limit: number): Promise<SrsDueVocabularyCard[]>;
+  countForDay(userId: number, now: Date, stretch: { start: Date; end: Date }): Promise<DayWordCounts>;
   updateSrsState(translationId: number, state: UpdateSrsStateInput): Promise<void>;
   /** Live SRS rows of one owned entry — a rating grades the word, so every language row is rescheduled. */
   findEntrySrsRows(userId: number, entryId: number): Promise<EntrySrsRow[]>;

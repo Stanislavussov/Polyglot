@@ -1,0 +1,76 @@
+/**
+ * Spec — whom a reminder calls to study:
+ * 1. Whoever chose the Path, or set out on it before there was a choice; not whoever studies without it.
+ * 2. Only what the day still asks for, and nobody once it is done.
+ * 3. The language studied last, of those still learnt.
+ */
+import { describe, expect, it } from "vitest";
+import type { LearningPathState } from "../../ports/learning-path.repository.js";
+import type { LearningPathDeps } from "./learning-path.service.js";
+import { studyCall } from "./study-call.js";
+
+const NOW = new Date("2026-12-26T10:00:00Z");
+const NOTHING = { due: 0, repeated: 0, unlearnt: 0, learnt: 0 };
+
+function world({
+  states = [],
+  words = NOTHING,
+  saved = 0,
+}: {
+  states?: Partial<LearningPathState>[];
+  words?: typeof NOTHING;
+  saved?: number;
+}) {
+  const full = states.map((state) => ({
+    lang: "en",
+    minutes: 30,
+    steps: [],
+    practicedOn: null,
+    startedOn: null,
+    advisedAt: null,
+    advice: null,
+    ...state,
+  }));
+  return {
+    placementRepository: { latest: async () => ["en", "de"].map((lang) => ({ lang, from: null, to: "A1" })) },
+    learningPathRepository: { list: async () => full },
+    progressRepository: { listActivityEvents: async () => [] },
+    vocabularyRepository: { countForDay: async () => words, countAddedBetween: async () => saved },
+    userRepository: { getLanguageLevels: async () => [] },
+  } as unknown as LearningPathDeps;
+}
+
+const settings = (learnsByPath: boolean | null, learningLangs = ["en", "de"]) => ({
+  timezone: "UTC",
+  interfaceLang: "ru",
+  learningLangs,
+  learnsByPath,
+});
+const call = (deps: LearningPathDeps, by: ReturnType<typeof settings>, scenes = true) =>
+  studyCall(deps, 1, by, { scenes, now: NOW });
+
+describe("the call to study", () => {
+  it("goes to whoever chose the Path or set out on it", async () => {
+    expect(await call(world({}), settings(false))).toBeNull();
+    expect(await call(world({}), settings(null))).toBeNull();
+    expect((await call(world({}), settings(true)))?.lang).toBe("en");
+    expect((await call(world({ states: [{ startedOn: "2026-12-20" }] }), settings(null)))?.lang).toBe("en");
+  });
+
+  it("lists what is left, with the scene of the day", async () => {
+    const found = await call(world({ words: { ...NOTHING, unlearnt: 5, learnt: 0 }, saved: 5 }), settings(true));
+    expect(found?.tasks.map(({ id }) => id)).toEqual(["learn", "practice"]);
+    expect(found?.scene).toEqual(expect.any(String));
+  });
+
+  it("is silent once the day is done", async () => {
+    const done = { words: { ...NOTHING, learnt: 5 }, saved: 5, states: [{ practicedOn: "2026-12-26" }] };
+    expect(await call(world(done), settings(true))).toBeNull();
+  });
+
+  it("speaks of the language studied last, unless it is no longer learnt", async () => {
+    const states = [{ startedOn: "2026-12-20" }, { lang: "de", startedOn: "2026-12-25" }];
+    expect((await call(world({ states }), settings(true)))?.lang).toBe("de");
+    expect((await call(world({ states }), settings(true, ["en"])))?.lang).toBe("en");
+  });
+});
