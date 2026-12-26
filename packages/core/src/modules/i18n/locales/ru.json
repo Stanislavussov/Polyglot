@@ -1990,7 +1990,6 @@
   "web.path.level.mine": "Ваш уровень сейчас",
   "web.path.level.mineHint": "План ведёт на ступень выше. Не уверены в уровне? Пройдите тест.",
   "web.path.level.change": "Изменить уровень или цель",
-  "web.path.goal": "Цель: {level}",
   "web.path.arrival": "В таком темпе — примерно {date}",
   "web.path.change": "Уровень, цель и темп",
   "web.path.changeShort": "Уровень и время в день",

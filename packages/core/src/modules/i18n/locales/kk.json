@@ -1990,7 +1990,6 @@
   "web.path.level.mine": "Қазіргі деңгейіңіз",
   "web.path.level.mineHint": "Жоспар бір саты жоғары апарады. Деңгейіңізге сенімді емессіз бе? Тест тапсырыңыз.",
   "web.path.level.change": "Деңгейді немесе мақсатты өзгерту",
-  "web.path.goal": "Мақсат: {level}",
   "web.path.arrival": "Осы қарқынмен шамамен {date}",
   "web.path.change": "Деңгей, мақсат пен қарқын",
   "web.path.changeShort": "Деңгей және күніне уақыт",

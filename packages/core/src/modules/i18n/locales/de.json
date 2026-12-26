@@ -1990,7 +1990,6 @@
   "web.path.level.mine": "Ihr aktuelles Niveau",
   "web.path.level.mineHint": "Der Plan führt eine Stufe höher. Nicht sicher? Machen Sie den Test.",
   "web.path.level.change": "Niveau oder Ziel ändern",
-  "web.path.goal": "Ziel: {level}",
   "web.path.arrival": "In diesem Tempo etwa {date}",
   "web.path.change": "Niveau, Ziel und Tempo",
   "web.path.changeShort": "Niveau und Zeit pro Tag",

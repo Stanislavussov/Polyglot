@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextPlacementLevel, type PlacementBlock, placementRange } from "./placement.js";
+import { nextPlacementLevel, PLACEMENT_PASS, type PlacementBlock, placementRange } from "./placement.js";
 import { openPlacementQuestion, PLACEMENT_LANGUAGES, PLACEMENT_LEVELS, placementQuestions } from "./questions.js";
 
 /** Takes the whole test as a learner who passes every level up to `knows`. */
@@ -32,10 +32,13 @@ describe("entry test", () => {
 
   it.each(
     PLACEMENT_LANGUAGES.flatMap((lang) => PLACEMENT_LEVELS.map((level) => [lang, level] as const)),
-  )("%s %s: words, a collocation, a phrase and grammar", (lang, level) => {
+  )("%s %s: words, a collocation, a phrase and grammar, more of it at the top", (lang, level) => {
     const questions = placementQuestions(lang, level);
     const kinds = questions.map(({ id }) => id.split("-")[2]).sort();
-    expect(kinds).toEqual(["c1", "g1", "g2", "p1", "w1", "w2"]);
+    const top = level === "B2" || level === "C1";
+    expect(kinds).toEqual(top ? ["c1", "g1", "g2", "g3", "p1", "w1"] : ["c1", "g1", "g2", "p1", "w1", "w2"]);
+    // Words and phrases alone do not make a B2 or a C1.
+    if (top) expect(kinds.filter((kind) => !kind.startsWith("g")).length).toBeLessThan(PLACEMENT_PASS);
     for (const question of questions) {
       expect(question.sentence.split("___")).toHaveLength(2);
       const options = [question.answer, ...question.wrong];
