@@ -102,6 +102,7 @@
       <div class="page-action">
         <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t(phase === "done" ? "web.snake.again" : "web.radio.start") }}</button>
       </div>
+      <GameNext v-if="phase === 'done'" game="radio" language="en" />
     </div>
   </section>
 </template>
@@ -126,6 +127,7 @@ import type { PlayedPhrase } from "../lib/use-game-phrases";
 import { useSaves } from "../lib/use-saves";
 import BackLink from "./BackLink.vue";
 import GameLevel from "./GameLevel.vue";
+import GameNext from "./GameNext.vue";
 import GamePhrases from "./GamePhrases.vue";
 import LimitNotice from "./LimitNotice.vue";
 import MonsterFigure from "./MonsterFigure.vue";

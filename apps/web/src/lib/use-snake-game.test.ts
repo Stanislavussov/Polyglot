@@ -19,11 +19,14 @@
  *     older page, which does not know what is due.
  * 14. A word is said when it is solved or its answer is shown, never after a miss; it is on its way since it came on the
  *     board, and nothing waits for it. The first press wakes the sound, later ones never cut a word short.
+ * 15. Opened with words missed in another game, it deals them in their language, in place of a game left halfway. A deal that
+ *     failed is asked for with them again, the next game without them.
  */
 import { createSnakeSession, type SnakeSession } from "@polyglot/core/word-snake";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 import { ApiError } from "./api";
+import { handOver } from "./missed-words";
 import { settings } from "./settings-store";
 import type { Settings } from "./types";
 
@@ -81,6 +84,7 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", {
     getItem: (key: string) => store.get(key) ?? null,
     setItem: (key: string, value: string) => store.set(key, value),
+    removeItem: (key: string) => store.delete(key),
   });
   server.snakeGame.mockReset().mockImplementation(async () => ({ game: deal(), audio: "ok" }));
   request.mockReset().mockResolvedValue(undefined);
@@ -95,6 +99,25 @@ afterEach(() => {
 });
 
 describe("useSnakeGame", () => {
+  it("deals the words missed in another game, then plays on without them", async () => {
+    const left = visit();
+    await left.open();
+    solve(left);
+    await settle();
+
+    handOver("snake", "cs", [{ entryId: 7 }, { entryId: null, starterId: "tree" }]);
+    server.snakeGame.mockRejectedValueOnce(new Error("offline"));
+    const game = visit();
+    await game.open();
+    expect(game.phase.value).toBe("failed");
+    await game.deal();
+    const asked = { seen: [11], seenStarters: [], again: [7], againStarters: ["tree"], language: "cs" };
+    expect(server.snakeGame.mock.calls.slice(1)).toEqual([[asked], [asked]]);
+
+    await game.deal();
+    expect(server.snakeGame).toHaveBeenLastCalledWith({ seen: [11], seenStarters: [], language: "cs" });
+  });
+
   it("sends each word once with how it went, then shows the result", async () => {
     const game = visit();
     await game.open();

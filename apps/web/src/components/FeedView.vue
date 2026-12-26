@@ -111,6 +111,7 @@
         <button v-if="unsaved.length > 0" type="button" class="btn-secondary max-sm:w-full" :disabled="savingWord" @click="saveAll">{{ t("web.feed.saveAll") }}</button>
       </div>
       <p role="status" :class="['text-sm', { 'text-danger': allFailed, 'sr-only': !allMessage }]">{{ allMessage }}</p>
+      <GameNext game="feed" :language="playedIn" :missed="missed" />
       <FeedWordList v-bind="listProps" :words="played" @open="wordFailed = null" @change="changeWord" />
     </div>
   </section>
@@ -118,6 +119,7 @@
 
 <script setup lang="ts">
 import { FEED_STARS, type FeedItem, feedEaten, feedStars, feedStarsLeft, feedWon } from "@polyglot/core/word-feed";
+import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { Heart, Pause, SkipForward, Star, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
@@ -130,6 +132,7 @@ import FeedLanguages from "./FeedLanguages.vue";
 import FeedMonster from "./FeedMonster.vue";
 import FeedStage from "./FeedStage.vue";
 import FeedWordList from "./FeedWordList.vue";
+import GameNext from "./GameNext.vue";
 import GameVoiceSwitch from "./GameVoiceSwitch.vue";
 import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";
@@ -179,6 +182,16 @@ const left = computed(() => (game.value ? feedStarsLeft(game.value) : 0));
 const won = computed(() => game.value !== null && feedWon(game.value));
 /** Due words named right: these the game has moved on in the learner's own review. */
 const reviewed = computed(() => played.value.filter(({ item, result }) => result === "fed" && item.due).length);
+/** The choice on the end screen is for the next game, so the language is read from the words. */
+const playedIn = computed(() => {
+  const [first, ...others] = new Set(game.value?.items.map((item) => item.lang));
+  return first && others.length === 0 ? first : ALL_LANGUAGES;
+});
+const missed = computed(() =>
+  played.value.flatMap(({ item, result }) =>
+    result === "missed" && item.elsewhere && saveState(item) !== "removed" ? [item] : [],
+  ),
+);
 const listProps = computed(() => ({
   audio: audio.value,
   stateOf: saveState,

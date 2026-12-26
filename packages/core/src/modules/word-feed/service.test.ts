@@ -12,6 +12,7 @@
  *    Nor is a wrong sweet a synonym the card names, or the answer with a word, an article or an accent more or less.
  *    Words not due yet are drawn from the whole dictionary, others on another day.
  * 6. Only a word up for review is marked due.
+ * 7. A word says whether "Word snake" could deal it: only such a one can be offered there after a miss.
  */
 import { describe, expect, it } from "vitest";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
@@ -221,6 +222,42 @@ describe("startWordFeed", () => {
     });
     expect(next?.items[0]?.starterId).toBe(played[4]);
     expect(next?.items.slice(1).some((item) => played.includes(item.starterId ?? ""))).toBe(false);
+  });
+
+  it("deals a missed ready-made word before a dictionary full of the learner's own", async () => {
+    const words = "Baum Tisch Haus Hund Katze Brot Milch Stuhl Lampe Auto Buch Blume Stadt Fisch Vogel Regen Sonne";
+    const ahead = words.split(" ").map((word, i) => card(i + 1, word, `слово ${i}`));
+    const game = await startWordFeed(learner(["de"], { ahead }), 7, NOW, { againStarters: ["bottle"] });
+    expect(game?.items[0]).toMatchObject({ entryId: null, starterId: "bottle" });
+  });
+
+  it("knows which of its words the snake could deal", async () => {
+    // Too long for a beginner's board, a note the snake cannot spell, a clue that is a whole explanation.
+    const explained = "то, на чём сидят за столом и о чём спорят в магазинах";
+    const due = [
+      card(1, "Baum", "дерево"),
+      card(2, "Schmetterling", "бабочка"),
+      card(3, "Tisch (der)", "стол"),
+      { ...card(4, "Stuhl", explained), nativeMeaning: "стул" },
+      card(5, "Kochtopf", "кастрюля"),
+    ];
+    const game = await startWordFeed(learner(["de"], { due }), 7, NOW);
+    const elsewhere = Object.fromEntries(
+      game?.items.map((item) => [item.entryId ?? item.starterId, item.elsewhere]) ?? [],
+    );
+    expect(elsewhere).toMatchObject({ 1: true, 3: false, 4: false, 5: false });
+
+    const seenStarters: string[] = [];
+    const refused = new Set<string>();
+    for (let round = 0; round < 20; round++) {
+      const { items = [] } = (await startWordFeed(learner(["de"]), 7, NOW, { seenStarters })) ?? {};
+      for (const { starterId = "", elsewhere: fits } of items) {
+        seenStarters.push(starterId);
+        if (!fits) refused.add(starterId);
+      }
+    }
+    // Sentences of the ready-made set, which the snake leaves out however short they are.
+    expect(refused).toContain("good night");
   });
 
   it("gives new words game after game to a learner with a small dictionary", async () => {

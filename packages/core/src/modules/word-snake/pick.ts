@@ -25,6 +25,9 @@ export interface SnakeCandidates {
   seen?: readonly number[];
   /** The same for ready-made words. */
   seenStarters?: readonly string[];
+  /** Missed in an earlier game, in whichever: they come before everything else, played or not, the last missed first. */
+  again?: readonly number[];
+  againStarters?: readonly string[];
   /** The learner's choice; ignored unless they study it. Without one, the language with the most words is played. */
   language?: string;
   /** Ready-made words for a language, not in the dictionary: they fill the places the learner's own words leave. */
@@ -44,7 +47,7 @@ export interface SnakePick {
   items: SnakeItem[];
 }
 
-const fitsSnake = (item: SnakeItem, level: string): boolean =>
+export const fitsSnake = (item: SnakeItem, level: string): boolean =>
   isPlayable(item, snakeDifficulty(level)) && Array.from(item.clue).length <= MAX_CLUE_LETTERS;
 
 const NEVER = -1;
@@ -146,11 +149,16 @@ export function pickSnakeItems(source: SnakeCandidates, count = SNAKE_ITEMS_PER_
     .filter((item) => !ownAnswers.has(keyOf(item)) && fits(item, level));
 
   const turnOf = turnsPlayed(source, languageCode);
-  const candidates = [...own, ...readyMade].map((item) => ({ item, turn: turnOf(item) }));
+  const missed: readonly (number | string)[] = [...(source.againStarters ?? []), ...(source.again ?? [])];
+  const missedAt = ({ entryId, starterId }: SnakeItem): number => missed.lastIndexOf(entryId ?? starterId ?? "");
+  const candidates = [...own, ...readyMade].map((item) => ({ item, turn: turnOf(item), missedAt: missedAt(item) }));
+  const isMissed = (c: { missedAt: number }) => c.missedAt !== NEVER;
+  const others = candidates.filter((c) => !isMissed(c));
   const isNew = ({ turn }: { turn: number }) => turn === NEVER;
   const ordered = [
-    ...candidates.filter(isNew),
-    ...candidates.filter((c) => !isNew(c)).sort((a, b) => a.turn - b.turn),
+    ...candidates.filter(isMissed).sort((a, b) => b.missedAt - a.missedAt),
+    ...others.filter(isNew),
+    ...others.filter((c) => !isNew(c)).sort((a, b) => a.turn - b.turn),
   ].map(({ item }) => item);
 
   const usedEntries = new Set<number>();

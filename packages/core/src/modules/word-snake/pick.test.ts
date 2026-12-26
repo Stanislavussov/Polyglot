@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
+import type { StarterWord } from "../starter-words/starter-words.js";
 import { pickSnakeItems, type SnakeCandidates } from "./pick.js";
 
 const LANGS: Record<number, string> = { 1: "en", 2: "ru", 3: "de" };
@@ -68,6 +69,28 @@ describe("pickSnakeItems", () => {
     const ahead = ["train", "money", "house"].map((w) => card(w, "x"));
     const picked = pickSnakeItems(source({ due, ahead }), 4);
     expect(picked?.items.map((i) => i.answer)).toEqual(["bottle", "friend", "quiet", "train"]);
+  });
+
+  it("opens with the words missed in an earlier game, the last missed first, before new ones of the learner's own", () => {
+    const [known, late, fresh] = ["bottle", "friend", "quiet"].map((w) => card(w, "x")) as [
+      SrsDueVocabularyCard,
+      SrsDueVocabularyCard,
+      SrsDueVocabularyCard,
+    ];
+    const starter = (id: string) => ({ id, text: id, translation: "x", kind: "word", pos: "noun" }) as StarterWord;
+    const picked = pickSnakeItems(
+      source({
+        due: [fresh],
+        ahead: [known, late],
+        played: [{ entryId: late.entryId, starterId: null, lang: "en" }],
+        seen: [known.entryId],
+        seenStarters: ["money"],
+        again: [known.entryId, late.entryId],
+        againStarters: ["money"],
+        startersFor: () => [starter("train"), starter("money")],
+      }),
+    );
+    expect(picked?.items.map((i) => i.answer)).toEqual(["friend", "bottle", "money", "quiet", "train"]);
   });
 
   it("lets in only the words that fit the learner's stated level", () => {

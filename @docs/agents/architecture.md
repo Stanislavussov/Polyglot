@@ -224,6 +224,9 @@ Behavioral invariants, not API surface — read source for signatures.
   grade, so the word stays due and would open every game; it rests until 100 other words were played.
   There up to two places of five also go to guests, at random: a ready-made word, and one described at least 25 words ago,
   so the learner can feel they explain it better now.
+- Words missed in one word game can be dealt by another (`again`, `againStarters` in `SnakeRequest` and `FeedRequest`): `pickSnakeItems` puts them
+  before everything else, whatever their schedule, and `due` stays as the schedule has it, so nothing is graded for being asked again. The
+  browser carries them over (`lib/missed-words.ts`); an item says by `elsewhere` whether the other game could deal it, and only such a word is offered there.
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.

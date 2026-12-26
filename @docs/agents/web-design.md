@@ -474,6 +474,8 @@ Help never costs work: a hint keeps the letters that are right, and each further
 Wherever the app shows or suggests a word in a studied language, it can be saved to the dictionary right there, in every part of the app (owner, 2026-12-25).
 After a game every word or phrase that is not in the dictionary has its own Save on its row (`GameSave`), in every game: hidden behind a
 tap on the word, it was not found (owner, 2026-12-24). Pressed, it stays and says "Saved". `GamePhrases` lists what a game with phrases of its own brought.
+Every game ends with one quiet step beside "Play again" (`GameNext`, the rule in `lib/game-next.ts`): back to the day's plan it was opened from, else
+the missed words in another word game, else another game open to the learner. Never an activity, and never more than one.
 Nothing makes the learner wait: a finished or skipped word leaves by itself, sooner on a tap, and stays only while it is open.
 On the board a quick flick up or down scrolls the page; a finger held a moment, or moved sideways, spells
 (`board-gesture.ts`). The board still shrinks until the whole game fits between header and dock.

@@ -485,7 +485,7 @@ export function fixtures(long, ui = "en") {
         ].map(({ traps, ...item }, i) => {
           const options = traps.map(([text, lang, meaning]) => ({ text, lang, meaning }));
           options.splice(i % 3, 0, { text: item.answer, lang: "de", meaning: item.clue });
-          return { ...item, lang: "de", options, right: i % 3 };
+          return { ...item, lang: "de", options, right: i % 3, elsewhere: true };
         }),
       ),
     },
@@ -494,7 +494,7 @@ export function fixtures(long, ui = "en") {
       game: {
         languageCode: "de",
         items: [
-          { entryId: 1, answer: long ? W.word : "das Haus", clue: long ? W.sentence : "дом", kind: "word" },
+          { entryId: 1, answer: long ? W.word : "das Haus", clue: long ? W.sentence : "дом", kind: "word", elsewhere: true },
           { entryId: null, starterId: "bottle", answer: "Flasche", clue: W.tr, kind: "word" },
         ],
         opener: "Das ist etwas, das",

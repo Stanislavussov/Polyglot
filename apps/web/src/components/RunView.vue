@@ -42,6 +42,7 @@
         <div class="page-action">
           <button type="button" class="btn-primary max-sm:w-full" :disabled="topics.length === 0" @click="begin">{{ t("web.run.again") }}</button>
         </div>
+        <GameNext game="run" language="en" />
         <GamePhrases :key="game" game="run" :missed="result.missed.map(shown)" :right="right.map(shown)" @listen="listen" />
       </template>
       <template v-else>
@@ -120,6 +121,7 @@ import type { PlayedPhrase } from "../lib/use-game-phrases";
 import AppChecks from "./AppChecks.vue";
 import BackLink from "./BackLink.vue";
 import GameLevel from "./GameLevel.vue";
+import GameNext from "./GameNext.vue";
 import GamePhrases from "./GamePhrases.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import RunShop from "./RunShop.vue";

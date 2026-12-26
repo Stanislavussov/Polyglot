@@ -3,9 +3,10 @@ import { topicWordsFirst } from "../learning-topics/topic-words.js";
 import { findStarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "../word-snake/board.js";
 import { MAX_CLUE_LETTERS, nativeClues } from "../word-snake/clues.js";
-import { pickSnakeItems } from "../word-snake/pick.js";
+import type { SnakeItem } from "../word-snake/items.js";
+import { fitsSnake, pickSnakeItems } from "../word-snake/pick.js";
 import { playedBefore } from "../word-snake/played.js";
-import type { WordSnakeDeps } from "../word-snake/service.js";
+import { isWordOrPhrase, type WordSnakeDeps } from "../word-snake/service.js";
 import { ALL_LANGUAGES } from "../word-snake/session.js";
 import { takeInTurn } from "../word-snake/turns.js";
 import { type FeedWord, fitsFeed, withOptions, withoutNotes } from "./options.js";
@@ -94,8 +95,6 @@ export async function startWordFeed(
   const learningLangs = asked === ALL_LANGUAGES || !single ? studied : [single];
   const learning = new Set(learningLangs);
 
-  const missed = new Set(again);
-  const missedStarters = new Set(againStarters);
   const saved = [...due, ...ahead];
   const clues = nativeLang ? nativeClues(saved, nativeLang, codeOf, MAX_CLUE_LETTERS) : null;
   const askable = (card: SrsDueVocabularyCard) => !clues || clues.has(card.entryId);
@@ -111,29 +110,30 @@ export async function startWordFeed(
   const perLanguage = learningLangs.map((language): FeedWord[] => {
     const picked = pickSnakeItems(
       {
-        due: [
-          ...cards.filter((card) => missed.has(card.entryId)),
-          ...topicsFirst(due).filter((card) => askable(card) && !missed.has(card.entryId)),
-        ],
-        ahead: anyOrder.filter((card) => askable(card) && !missed.has(card.entryId)),
+        due: topicsFirst(due).filter(askable),
+        ahead: anyOrder.filter(askable),
         nativeLang,
-        played: played.filter(({ starterId }) => !missedStarters.has(starterId ?? "")),
-        seen: seen.filter((id) => !missed.has(id)),
-        seenStarters: seenStarters.filter((id) => !missedStarters.has(id)),
+        played,
+        seen,
+        seenStarters,
+        again,
+        againStarters,
         language,
         learningLangs,
         levels,
         languageCodeOf: codeOf,
         fits: (item) => fitsFeed(withoutNotes(item.answer)),
-        startersFor: (code, level) => {
-          const words = shuffled(starterWords(level, code, nativeLang ?? ""), rng);
-          return words.sort((a, b) => Number(missedStarters.has(b.id)) - Number(missedStarters.has(a.id)));
-        },
+        startersFor: (code, level) => shuffled(starterWords(level, code, nativeLang ?? ""), rng),
       },
       FEED_ITEMS_PER_GAME + SPARE_WORDS,
     );
-    return (picked?.items ?? []).map(({ kind: _kind, ...item }) => ({
+    const inSnake = (item: SnakeItem): boolean => {
+      const starter = item.starterId ? findStarterWord(item.starterId, language, nativeLang ?? "") : null;
+      return fitsSnake(item, picked?.level ?? "") && (!starter || isWordOrPhrase(starter));
+    };
+    return (picked?.items ?? []).map(({ kind, ...item }) => ({
       ...item,
+      elsewhere: inSnake({ ...item, kind }),
       ...(item.entryId !== null && clues?.has(item.entryId)
         ? { clue: clues.get(item.entryId) ?? item.clue, clueLang: nativeLang }
         : {}),

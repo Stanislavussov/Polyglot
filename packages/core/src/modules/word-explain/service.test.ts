@@ -12,6 +12,7 @@
  * 6. The daily allowance comes from settings per plan and is checked before the AI is called; no plan and no role passes
  *    the safety cap. An answered description is recorded with zero credits, a failed one not at all.
  * 7. Only a word of one's own, or a ready-made one, in a studied language can be described.
+ * 8. A word says whether "Feed the monster" could deal it: only such a one can be offered there after a miss.
  */
 import { describe, expect, it, vi } from "vitest";
 import { getSupportedLangs } from "../i18n/i18n.js";
@@ -171,6 +172,29 @@ describe("startWordExplain", () => {
       seen.add(`${ready} ready, ${old} old`);
     }
     expect([...seen].sort()).toEqual(["0 ready, 0 old", "0 ready, 1 old", "1 ready, 0 old", "1 ready, 1 old"]);
+  });
+
+  it("knows which of its words the monster could be fed", async () => {
+    const deps = learner("en", "B1");
+    const card = (entryId: number, original: string, text: string) => ({
+      entryId,
+      original,
+      text,
+      sourceLangId: 2,
+      targetLangId: 1,
+      inputType: "word",
+    });
+    const explained = "собрание людей, которые обсуждают важный для всех вопрос";
+    const due = [
+      card(1, "bottle", "бутылка"),
+      card(2, "congratulations", "поздравления"),
+      card(3, "meeting", explained),
+    ];
+    Object.assign(deps.vocabularyRepository, { findDueForSrs: async () => due });
+    Object.assign(deps.languageCache, { getAllLangs: () => LANGS });
+    const game = await startWordExplain(deps, 7, NOW, {}, () => 0);
+    const elsewhere = Object.fromEntries(game?.items.map((item) => [item.entryId ?? "new", item.elsewhere]) ?? []);
+    expect(elsewhere).toEqual({ 1: true, 2: false, 3: false, new: true });
   });
 
   it("brings words not played yet first", async () => {
