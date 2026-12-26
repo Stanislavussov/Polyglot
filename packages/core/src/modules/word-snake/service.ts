@@ -4,6 +4,7 @@ import type { VocabularyRepository } from "../../ports/vocabulary.repository.js"
 import type { WordReviewRepository } from "../../ports/word-review.repository.js";
 import { type StarterWord, starterWords } from "../starter-words/starter-words.js";
 import { seededRandom, shuffled } from "./board.js";
+import type { SnakeItem } from "./items.js";
 import { pickSnakeItems, SNAKE_ITEMS_PER_GAME, type SnakeCandidates } from "./pick.js";
 import { playedBefore } from "./played.js";
 import { ALL_LANGUAGES, createSnakeSession, type SnakeSession } from "./session.js";
@@ -60,6 +61,9 @@ export async function startWordSnake(
     (code) => code !== settings?.nativeLang,
   );
   const seed = `${userId}:${now.toISOString().slice(0, 10)}`;
+  const dueEntries = new Set(due.map((card) => card.entryId));
+  const dealt = (items: readonly SnakeItem[]): SnakeItem[] =>
+    easeIn(items).map((item) => ({ ...item, due: item.entryId !== null && dueEntries.has(item.entryId) }));
   const candidates: SnakeCandidates = {
     due,
     ahead,
@@ -81,10 +85,10 @@ export async function startWordSnake(
     );
     const [main] = picks;
     return main
-      ? createSnakeSession({ items: easeIn(items), seed, languageCode: ALL_LANGUAGES, level: main.level })
+      ? createSnakeSession({ items: dealt(items), seed, languageCode: ALL_LANGUAGES, level: main.level })
       : null;
   }
   const picked = pickSnakeItems({ ...candidates, language });
   if (!picked) return null;
-  return createSnakeSession({ ...picked, items: easeIn(picked.items), seed });
+  return createSnakeSession({ ...picked, items: dealt(picked.items), seed });
 }

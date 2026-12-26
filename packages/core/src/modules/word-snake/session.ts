@@ -24,6 +24,8 @@ export interface SnakeSession {
   hint: number | null;
   misses: number;
   hinted: boolean;
+  /** Whether a hint was asked for by the button; absent in a game kept from an older page. */
+  asked?: boolean;
   results: SnakeResult[];
   score: number;
   /** Items solved in a row with no miss and no hint. */
@@ -33,9 +35,9 @@ export interface SnakeSession {
 export type SnakeAction = ChainMove | { type: "release" } | { type: "clear" } | { type: "hint" } | { type: "skip" };
 
 export type SnakeEvent =
-  | { type: "solved"; item: SnakeItem; result: SnakeResult; points: number; path: number[] }
+  | { type: "solved"; item: SnakeItem; result: SnakeResult; practice: boolean; points: number; path: number[] }
   | { type: "missed"; autoHint: boolean }
-  | { type: "skipped"; item: SnakeItem; path: number[] }
+  | { type: "skipped"; item: SnakeItem; practice: boolean; path: number[] }
   | { type: "finished" };
 
 export const POINTS_PER_ITEM = 10;
@@ -49,6 +51,13 @@ export interface CreateSnakeSessionInput {
 
 export const snakeItemLang = (game: Pick<SnakeSession, "languageCode">, item: SnakeItem): string =>
   item.lang ?? game.languageCode;
+
+/**
+ * Ahead of its time a word is not marked down for a skip, nor for a hint that came by itself: weeks of interval would go
+ * for a word the schedule had not asked about. An unknown `due` counts as not due: a due word left alone only stays due.
+ */
+const onlyPractice = (item: SnakeItem, result: SnakeResult, asked = false): boolean =>
+  !item.due && (result === "skipped" || (result === "helped" && !asked));
 
 const difficultyOf = (game: Pick<SnakeSession, "level">, item: SnakeItem) => snakeDifficulty(item.level ?? game.level);
 
@@ -99,6 +108,7 @@ function advance(session: SnakeSession, result: SnakeResult, events: SnakeEvent[
     hint: null,
     misses: 0,
     hinted: false,
+    asked: false,
     results: [...session.results, result],
   };
 }
@@ -113,7 +123,8 @@ function settle(session: SnakeSession, released: "drag" | "tap", events: SnakeEv
     const streak = clean ? session.streak + 1 : 0;
     const points = POINTS_PER_ITEM * Math.max(1, streak);
     const result: SnakeResult = session.hinted ? "helped" : "solved";
-    events.push({ type: "solved", item, result, points, path: [...session.chain] });
+    const practice = onlyPractice(item, result, session.asked);
+    events.push({ type: "solved", item, result, practice, points, path: [...session.chain] });
     return advance({ ...session, streak, score: session.score + points }, result, events);
   }
   if (verdict === "missed") {
@@ -150,7 +161,7 @@ export function playSnake(session: SnakeSession, action: SnakeAction): { session
     case "hint": {
       const answer = snakeTokens(item);
       const shown = hintCell(board, session.chain, answer);
-      const helped = { ...session, chain: shown.chain, hint: shown.cell, hinted: true, streak: 0 };
+      const helped = { ...session, chain: shown.chain, hint: shown.cell, hinted: true, asked: true, streak: 0 };
       const alreadyShown = session.hint === shown.cell && session.chain.length === shown.chain.length;
       if (!alreadyShown) return { session: helped, events };
       // Asked again with the tile already shown: it takes its place, so every press helps further.
@@ -159,7 +170,7 @@ export function playSnake(session: SnakeSession, action: SnakeAction): { session
       return { session: { ...helped, chain, hint: hintCell(board, chain, answer).cell }, events };
     }
     case "skip": {
-      events.push({ type: "skipped", item, path: [...board.path] });
+      events.push({ type: "skipped", item, practice: onlyPractice(item, "skipped"), path: [...board.path] });
       return { session: advance({ ...session, streak: 0 }, "skipped", events), events };
     }
   }

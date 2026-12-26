@@ -15,10 +15,14 @@
  * 10. The hint's message goes away together with the hint.
  * 11. A game in one language lists only the finished words of that language; a mixed one lists all, each in its own.
  * 12. A kept game with a language no longer studied, or a clue not in the native one, makes way for a new deal.
+ * 13. A skip, or a hint that came by itself, on a word not due yet is sent as practice; so is one in a game kept by an
+ *     older page, which does not know what is due.
+ * 14. A word is said when it is solved or its answer is shown, never after a miss; it is on its way since it came on the
+ *     board, and nothing waits for it. The first press wakes the sound, later ones never cut a word short.
  */
 import { createSnakeSession, type SnakeSession } from "@polyglot/core/word-snake";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { effectScope } from "vue";
+import { effectScope, nextTick } from "vue";
 import { ApiError } from "./api";
 import { settings } from "./settings-store";
 import type { Settings } from "./types";
@@ -28,6 +32,8 @@ const request = vi.hoisted(() => vi.fn());
 const dictionary = vi.hoisted(() => ({ removeEntry: vi.fn(), restoreEntry: vi.fn() }));
 vi.mock("./learn-api", () => ({ learnApi: server }));
 vi.mock("./api", async (original) => ({ ...(await original<typeof import("./api")>()), api: dictionary, request }));
+const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(), stop: vi.fn() }));
+vi.mock("./game-voice", () => ({ useGameVoice: () => voice }));
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
 
 const { useSnakeGame } = await import("./use-snake-game");
@@ -78,6 +84,7 @@ beforeEach(() => {
   });
   server.snakeGame.mockReset().mockImplementation(async () => ({ game: deal(), audio: "ok" }));
   request.mockReset().mockResolvedValue(undefined);
+  for (const call of Object.values(voice)) call.mockReset();
 });
 
 afterEach(() => {
@@ -98,12 +105,73 @@ describe("useSnakeGame", () => {
     await settle();
 
     expect(sent()).toEqual([
-      ["words/11", { result: "solved", misses: 0, lang: "en" }],
-      ["words/12", { result: "helped", misses: 0, lang: "en" }],
+      ["words/11", { result: "solved", practice: false, misses: 0, lang: "en" }],
+      ["words/12", { result: "helped", practice: false, misses: 0, lang: "en" }],
     ]);
     expect(sent("/practice/steps").map(([, { step }]) => step)).toEqual(["started", "finished"]);
     expect(game.finished.value).toBe(true);
     expect(game.summary.value).toMatchObject({ total: 2, solved: 1, helped: 1 });
+  });
+
+  /** Lets go of a full-length wrong word, as many times as it takes for the hint to come by itself. */
+  function missUntilHinted(game: Visit): void {
+    while (!game.game.value?.hinted) {
+      for (const cell of [...(game.view.value?.board.path ?? [])].reverse()) game.act({ type: "tap", cell });
+      vi.advanceTimersByTime(500);
+    }
+    game.act({ type: "clear" });
+  }
+
+  it.each([
+    { due: true, practice: false },
+    { due: false, practice: true },
+    { due: undefined, practice: true },
+  ])("sends an automatic hint and a skip as practice = $practice when due = $due", async ({ due, practice }) => {
+    server.snakeGame.mockResolvedValue({
+      game: { ...deal(), items: deal().items.map((item) => ({ ...item, due })) },
+      audio: "ok",
+    });
+    const game = visit();
+    await game.open();
+    missUntilHinted(game);
+    solve(game);
+    await settle();
+    game.act({ type: "skip" });
+    await settle();
+    expect(sent()).toEqual([
+      ["words/11", expect.objectContaining({ result: "helped", practice })],
+      ["words/12", expect.objectContaining({ result: "skipped", practice })],
+    ]);
+  });
+
+  it("says a solved word and a shown answer, each fetched while it is played, and nothing on a miss", async () => {
+    const said = (entryId: number) => ({ entryId, starterId: undefined, lang: "en" });
+    const game = visit();
+    await game.open();
+    await nextTick();
+    expect(voice.prepare).toHaveBeenLastCalledWith(said(11));
+    for (const cell of [...(game.view.value?.board.path ?? [])].reverse()) game.act({ type: "tap", cell });
+    expect(game.view.value?.tone).toBe("missed");
+    expect(voice.say).not.toHaveBeenCalled();
+
+    solve(game);
+    expect(voice.say.mock.calls).toEqual([[said(11)]]);
+    await nextTick();
+    expect(voice.prepare).toHaveBeenLastCalledWith(said(12));
+    game.next();
+    game.act({ type: "skip" });
+    expect(voice.say.mock.calls).toEqual([[said(11)], [said(12)]]);
+  });
+
+  it("wakes the sound with one press, as soon as it is on", async () => {
+    server.snakeGame.mockResolvedValue({ game: deal(), audio: "ok" });
+    const game = visit();
+    game.wakeVoice();
+    expect(voice.unlock).not.toHaveBeenCalled();
+    await game.open();
+    game.wakeVoice();
+    game.wakeVoice();
+    expect(voice.unlock).toHaveBeenCalledTimes(1);
   });
 
   it("holds the finished word for a moment, then deals the next one by itself", async () => {
@@ -362,7 +430,9 @@ describe("useSnakeGame", () => {
     await game.open();
     solve(game);
     await vi.advanceTimersByTimeAsync(0);
-    expect(sent()).toEqual([["starters/played", { result: "solved", misses: 0, id: "give up", language: "en" }]]);
+    expect(sent()).toEqual([
+      ["starters/played", { result: "solved", practice: false, misses: 0, id: "give up", language: "en" }],
+    ]);
     expect(game.saveState(word())).toBe("unsaved");
 
     expect(await game.saveWord(word(), "en")).toBe(true);

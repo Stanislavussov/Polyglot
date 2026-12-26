@@ -19,10 +19,15 @@
       <a class="btn-primary" href="/translate/">{{ t("web.review.emptyAction") }}</a>
     </div>
 
-    <div v-else-if="view && game" ref="table" class="card scroll-mt-16 space-y-3 md:scroll-mt-4">
+    <!-- Before the press is played (capture), so it can already end in a spoken word; a click alone is a key or a screen reader. -->
+    <div v-else-if="view && game" ref="table" class="card scroll-mt-16 space-y-3 md:scroll-mt-4" @pointerup.capture="wakeVoice" @click.capture="wakeVoice">
       <div class="flex items-center justify-between gap-x-4">
-        <StepProgress :current="view.index + 1" :total="game.items.length" />
-        <GameLanguage compact :code="game.languageCode" @pick="playInLanguage" />
+        <!-- A shorter bar on a phone: beside the two buttons "Schritt 10 von 10" would wrap and push the board down. -->
+        <StepProgress class="max-sm:[&>div]:w-16 max-sm:[&>div]:gap-0.5" :current="view.index + 1" :total="game.items.length" />
+        <div class="flex shrink-0 items-center gap-3">
+          <GameVoiceSwitch :access="audio" />
+          <GameLanguage compact :code="game.languageCode" @pick="playInLanguage" />
+        </div>
       </div>
       <div>
         <div class="flex min-h-6 items-center justify-between gap-3">
@@ -86,6 +91,7 @@ import type { HistoryWord } from "../lib/snake-store";
 import BackLink from "./BackLink.vue";
 import GameHistory from "./GameHistory.vue";
 import GameLanguage from "./GameLanguage.vue";
+import GameVoiceSwitch from "./GameVoiceSwitch.vue";
 import GameWord from "./GameWord.vue";
 import GameWordList from "./GameWordList.vue";
 import LangBadge from "./LangBadge.vue";
@@ -128,6 +134,7 @@ const {
   status,
   summary,
   view,
+  wakeVoice,
 } = useSnakeGame();
 const wordFailed = ref<string | null>(null);
 const keyOf = ({ item: { answer }, language: code }: GameWordRef) => `${code}:${answer}`;

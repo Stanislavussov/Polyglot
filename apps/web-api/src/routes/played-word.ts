@@ -32,7 +32,7 @@ const starterFields = { id: z.string().min(1).max(60), language: z.string().min(
 const resultOf = (ratings: Readonly<Record<string, SrsRating>>) =>
   z.string().refine((result) => Object.hasOwn(ratings, result));
 
-/** A dictionary word as it was played: a review, or only a record when it was too easy to count as one (`practice`). */
+/** A dictionary word as it was played: a review, or only a record when it is too weak a sign to count as one (`practice`). */
 export function playedWordRoute(
   app: FastifyInstance,
   services: WebServices,

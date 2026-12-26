@@ -8,7 +8,8 @@ import {
   snakeItemLang,
   snakeSummary,
 } from "@polyglot/core/word-snake";
-import { computed, onScopeDispose, ref, shallowRef } from "vue";
+import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
+import { useGameVoice } from "./game-voice";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
 import { answersStuck, flushOutbox } from "./outbox";
@@ -17,6 +18,7 @@ import { settings } from "./settings-store";
 import { type HistoryWord, historyOf, loadSnake, saveSnake, today } from "./snake-store";
 import type { AudioAccess } from "./types";
 import { useGameWords } from "./use-game-words";
+import { gameVoiceOn } from "./word-game-settings";
 
 /** Long enough to enjoy the finished word, short enough to keep the pace. */
 const SOLVED_MS = 1100;
@@ -77,6 +79,9 @@ export function useSnakeGame() {
   let timer: ReturnType<typeof setTimeout> | undefined;
   /** The last wrong try at the word being played. */
   let wrongTry: string | undefined;
+  const voice = useGameVoice(() => audio.value);
+  const spoken = ({ entryId, starterId }: SnakeItem, lang: string) => ({ entryId, starterId, lang });
+  let voiceAwake = false;
   const words = useGameWords(
     "snake",
     (starterId, lang, entryId) => {
@@ -112,6 +117,20 @@ export function useSnakeGame() {
   });
   const finished = computed(() => phase.value === "ready" && view.value === null);
   const summary = computed(() => (game.value ? snakeSummary(game.value) : null));
+
+  // Every word brings a new board. The next one is fetched while the finished one is still on show.
+  watch([() => game.value?.board, audio, gameVoiceOn], () => {
+    const current = game.value;
+    const item = current?.items[current.index];
+    if (current && item) voice.prepare(spoken(item, snakeItemLang(current, item)));
+  });
+
+  /** For the first touch or key press with the sound on. Once is enough, and once more would cut the word being said. */
+  function wakeVoice(): void {
+    if (voiceAwake || !gameVoiceOn.value || audio.value !== "ok") return;
+    voiceAwake = true;
+    voice.unlock();
+  }
 
   function remember(): void {
     if (!game.value) return;
@@ -150,11 +169,12 @@ export function useSnakeGame() {
     const { entryId, starterId } = event.item;
     const result = event.type === "solved" ? event.result : "skipped";
     const word = { item: event.item, language: game.value ? snakeItemLang(game.value, event.item) : "", result };
+    void voice.say(spoken(event.item, word.language));
     history.value = [word, ...history.value.filter((other) => !sameWord(word, other))].slice(0, MAX_HISTORY);
     if (starterId) seenStarters = [...seenStarters.filter((id) => id !== starterId), starterId].slice(-MAX_SEEN);
     practiceAnswer(
       { entryId, starterId, lang: word.language },
-      { game: "snake", result, misses, ...(wrongTry ? { given: wrongTry } : {}) },
+      { game: "snake", result, practice: event.practice, misses, ...(wrongTry ? { given: wrongTry } : {}) },
     );
     wrongTry = undefined;
     if (entryId === null) return;
@@ -285,5 +305,6 @@ export function useSnakeGame() {
     status,
     summary,
     view,
+    wakeVoice,
   };
 }

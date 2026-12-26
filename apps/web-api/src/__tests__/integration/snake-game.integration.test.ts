@@ -9,11 +9,13 @@
  * - The learner chooses which of their languages to play: no word or clue in another studied one gets in.
  *   Only a mix, when asked for, brings all of them.
  * - Each word played moves its review schedule as a flashcard would: solved later, skipped back to tomorrow.
+ * - A word dealt ahead of its time is not marked down for a skip, nor for a hint that came by itself: both are kept only
+ *   as answers. A hint the learner asked for does bring it sooner, as "hard" does to a flashcard met early.
  * - Playing again brings the words not played yet first, on any day and device, whichever word game they were met in.
  * - Nobody can play, or grade, another learner's words; no session, no game.
  */
-import { languageRepository, vocabularyRepository } from "@polyglot/adapter-db";
-import { playSnake, type SnakeSession } from "@polyglot/core";
+import { languageRepository, vocabularyRepository, wordReviewRepository } from "@polyglot/adapter-db";
+import { playSnake, type SnakeAction, type SnakeEvent, type SnakeSession } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { uniqueTelegramId } from "../../test-helpers/integration/id-factory.js";
 import { arrangeWebLearner, createWebHarness, type WebResponse } from "../../test-helpers/integration/web-harness.js";
@@ -28,8 +30,8 @@ async function langId(code: string): Promise<number> {
   return lang.id;
 }
 
-/** A word reviewed twice before and due yesterday, saved with a Russian translation. */
-async function seedDueWord(userId: number, original: string, text: string): Promise<number> {
+/** A word reviewed twice before, saved with a Russian translation; due yesterday unless said otherwise. */
+async function seedWord(userId: number, original: string, text: string, { dueIn = -1, interval = 6 } = {}) {
   const entry = await vocabularyRepository.create(userId, {
     original,
     sourceLangId: await langId("de"),
@@ -39,8 +41,8 @@ async function seedDueWord(userId: number, original: string, text: string): Prom
   for (const translation of entry.translations) {
     await vocabularyRepository.updateSrsState(translation.id, {
       easeFactor: 2.5,
-      interval: 6,
-      dueDate: new Date(Date.now() - DAY_MS),
+      interval,
+      dueDate: new Date(Date.now() + dueIn * DAY_MS),
       reviewCount: 2,
     });
   }
@@ -80,15 +82,15 @@ describe("web word game (integration)", () => {
   it("deals the learner's words and reschedules each one by how it was played", async () => {
     const harness = await createWebHarness();
     const userId = await arrangeWebLearner(uniqueTelegramId());
-    const house = await seedDueWord(userId, "das Haus", "дом");
-    const tree = await seedDueWord(userId, "Baum", "дерево");
+    const house = await seedWord(userId, "das Haus", "дом");
+    const tree = await seedWord(userId, "Baum", "дерево");
     const browser = harness.as(userId);
 
     const game = gameOf(await browser.post("/api/games/snake"));
     expect(game?.languageCode).toBe("de");
     expect(game?.items.slice(0, 2)).toEqual([
-      { entryId: house, answer: "das Haus", clue: "дом", clueLang: "ru", kind: "expression" },
-      { entryId: tree, answer: "Baum", clue: "дерево", clueLang: "ru", kind: "word" },
+      { entryId: house, answer: "das Haus", clue: "дом", clueLang: "ru", kind: "expression", due: true },
+      { entryId: tree, answer: "Baum", clue: "дерево", clueLang: "ru", kind: "word", due: true },
     ]);
     expect(game?.items.filter((item) => item.entryId === null)).toHaveLength(8);
 
@@ -102,6 +104,67 @@ describe("web word game (integration)", () => {
     expect((await browser.post(`/api/games/snake/words/${tree}`, { result: "skipped" })).status).toBe(204);
     expect(await dueInDays(userId, house)).toBeGreaterThan(6);
     expect(await dueInDays(userId, tree)).toBe(1);
+  });
+
+  // @business Skipping a word in a game a month before its review must not throw that month away.
+  it("leaves the schedule of a word not due yet alone after a skip or an automatic hint, and only then", async () => {
+    const harness = await createWebHarness();
+    const userId = await arrangeWebLearner(uniqueTelegramId());
+    const browser = harness.as(userId);
+    const ahead = { dueIn: 38, interval: 40 };
+    const words = {
+      dueSkipped: await seedWord(userId, "Baum", "дерево"),
+      skipped: await seedWord(userId, "Tisch", "стол", ahead),
+      autoHinted: await seedWord(userId, "Katze", "кошка", ahead),
+      asked: await seedWord(userId, "Hund", "собака", ahead),
+      unaided: await seedWord(userId, "Brot", "хлеб", ahead),
+    };
+    const stateOf = async (entryId: number) => {
+      const card = await vocabularyRepository.findEntrySrsCard(userId, entryId);
+      return [card?.srsInterval, card?.srsEaseFactor, card?.srsDueDate?.getTime(), card?.srsReviewCount];
+    };
+    const before = new Map<number, unknown>();
+    for (const id of Object.values(words)) before.set(id, await stateOf(id));
+
+    let session = gameOf(await browser.post("/api/games/snake")) as SnakeSession;
+    expect(session.items.filter((item) => item.due).map((item) => item.entryId)).toEqual([words.dueSkipped]);
+
+    // Played the way the browser plays it, each event sent as the browser sends it.
+    const play = (action: SnakeAction): SnakeEvent | undefined => {
+      const step = playSnake(session, action);
+      session = step.session;
+      return step.events[0];
+    };
+    const build = () => (session.board?.path ?? []).map((cell) => play({ type: "tap", cell })).at(-1);
+    const miss = () => {
+      // The answer backwards: as long as the answer, and wrong.
+      for (const cell of [...(session.board?.path ?? [])].reverse()) play({ type: "tap", cell });
+    };
+    const playWord = (entryId: number | null): SnakeEvent | undefined => {
+      if (entryId === words.dueSkipped || entryId === words.skipped) return play({ type: "skip" });
+      if (entryId === words.asked) play({ type: "hint" });
+      while (entryId === words.autoHinted && !session.hinted) miss();
+      if (entryId === words.autoHinted) play({ type: "clear" });
+      return build();
+    };
+    while (session.board) {
+      const { entryId } = session.items[session.index] ?? { entryId: null };
+      const event = playWord(entryId);
+      if (event?.type !== "solved" && event?.type !== "skipped") throw new Error("Expected a finished word");
+      if (entryId === null) continue;
+      const result = event.type === "solved" ? event.result : "skipped";
+      const body = { result, practice: event.practice };
+      expect((await browser.post(`/api/games/snake/words/${entryId}`, body)).status).toBe(204);
+    }
+
+    expect(await stateOf(words.skipped)).toEqual(before.get(words.skipped));
+    expect(await stateOf(words.autoHinted)).toEqual(before.get(words.autoHinted));
+    expect(await dueInDays(userId, words.dueSkipped)).toBe(1);
+    expect(await dueInDays(userId, words.asked)).toBeLessThan(ahead.dueIn);
+    // A right answer ahead of time moves nothing in any mode: it is no proof of the whole interval.
+    expect(await stateOf(words.unaided)).toEqual(before.get(words.unaided));
+    const logged = (await wordReviewRepository.findPlayedWords(userId, ["snake"], 20)).map(({ entryId }) => entryId);
+    expect(logged.sort()).toEqual(Object.values(words).sort());
   });
 
   // @business Learning two languages, a learner can practise one without the other getting in the way.
@@ -136,8 +199,8 @@ describe("web word game (integration)", () => {
   it("brings the words not played yet first in the next game", async () => {
     const harness = await createWebHarness();
     const userId = await arrangeWebLearner(uniqueTelegramId());
-    const first = await seedDueWord(userId, "Baum", "дерево");
-    const second = await seedDueWord(userId, "Tisch", "стол");
+    const first = await seedWord(userId, "Baum", "дерево");
+    const second = await seedWord(userId, "Tisch", "стол");
 
     const again = gameOf(await harness.as(userId).post("/api/games/snake", { seen: [first] }));
     expect(again?.items[0]?.entryId).toBe(second);
@@ -171,7 +234,7 @@ describe("web word game (integration)", () => {
     const harness = await createWebHarness();
     const owner = await arrangeWebLearner(uniqueTelegramId());
     const stranger = await arrangeWebLearner(uniqueTelegramId());
-    const word = await seedDueWord(owner, "Baum", "дерево");
+    const word = await seedWord(owner, "Baum", "дерево");
     const path = `/api/games/snake/words/${word}`;
 
     expect((await harness.as(stranger).post(path, { result: "solved" })).status).toBe(404);

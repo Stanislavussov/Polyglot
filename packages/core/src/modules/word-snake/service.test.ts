@@ -6,6 +6,7 @@
  * 3. A chosen language is the only one in the game: its words, clues in the native language, tiles of its own words.
  *    `ALL_LANGUAGES` mixes every studied one, each word once and at its language's level; with one language it is that one.
  * 4. The game opens with short single words; sentences, saved or ready-made, never get in, however many come first.
+ * 5. Every word says whether it is due: only a word from the due cards is, a ready-made one never.
  */
 import { describe, expect, it } from "vitest";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
@@ -126,6 +127,15 @@ describe("startWordSnake for a learner of several languages", () => {
     expect(new Set(game?.items.map((item) => `${item.lang} ${item.level}`))).toEqual(new Set(["en C1", "cs A1"]));
     expect(game?.items.filter((item) => item.entryId === 1)).toHaveLength(1);
     expect(game?.items.every((item) => item.clueLang === "ru")).toBe(true);
+  });
+
+  it.each(["en", ALL_LANGUAGES])("tells due words from the ones dealt ahead of time, playing %s", async (language) => {
+    const deps = learnerOf(["en", "cs"], [card(1, "weather", "en", "погода", "ru")]);
+    deps.vocabularyRepository.findAheadForSrs = async () => [card(2, "bottle", "en", "бутылка", "ru")];
+    const game = await startWordSnake(deps, 7, NOW, { language });
+    const due = (id: number) => game?.items.find((item) => item.entryId === id)?.due;
+    expect([due(1), due(2)]).toEqual([true, false]);
+    expect(game?.items.some((item) => item.starterId && item.due)).toBe(false);
   });
 
   it("plays the only studied language when a mix is asked for", async () => {
