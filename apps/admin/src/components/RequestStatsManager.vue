@@ -15,7 +15,7 @@
     <p v-else-if="loading" class="text-sm text-gray-400">Loading...</p>
     <p v-else-if="!data || data.users.length === 0" class="text-sm text-gray-400">No requests in this period</p>
     <div v-else class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-      <table class="min-w-max divide-y divide-gray-200">
+      <table class="phone-cards phone-numbers divide-y [--phone-columns:6] divide-gray-200">
         <thead class="bg-gray-50">
           <tr>
             <th
@@ -40,7 +40,7 @@
         </thead>
         <tbody class="divide-y divide-gray-100">
           <tr v-for="user in data.users" :key="user.userId" class="transition-colors hover:bg-gray-50">
-            <td class="sticky left-0 z-10 bg-white px-4 py-3 text-sm font-medium text-gray-900 whitespace-nowrap">
+            <td data-card="title" class="sticky left-0 z-10 bg-white px-4 py-3 text-sm font-medium text-gray-900 whitespace-nowrap">
               <div class="flex items-center gap-2">
                 <span>{{ userLabel(user) }}</span>
                 <span
@@ -54,13 +54,15 @@
             <td
               v-for="day in data.days"
               :key="day"
+              :data-label="countFor(user, day) === 0 ? undefined : formatDayHeader(day)"
+              :data-card="countFor(user, day) === 0 ? 'skip' : undefined"
               class="px-3 py-3 text-center text-sm whitespace-nowrap tabular-nums"
               :class="cellClass(countFor(user, day))"
             >
               {{ countFor(user, day) }}
             </td>
-            <td class="px-4 py-3 text-right text-sm font-bold text-gray-900 whitespace-nowrap tabular-nums">
-              {{ user.total }}
+            <td data-card="wide" class="px-4 py-3 text-right text-sm font-bold text-gray-900 whitespace-nowrap tabular-nums">
+              <span class="font-normal text-gray-600 lg:hidden">Total </span>{{ user.total }}
             </td>
           </tr>
         </tbody>

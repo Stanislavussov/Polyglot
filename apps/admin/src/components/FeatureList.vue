@@ -47,7 +47,7 @@
       <section v-for="category in categories" :key="category.name" class="mt-8">
         <h2 class="text-lg font-semibold text-gray-900">{{ category.name }}</h2>
         <div v-for="section in category.sections" :key="section.name" class="mt-3 overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-          <table class="w-full min-w-[44rem] table-fixed text-sm">
+          <table class="phone-cards phone-numbers w-full table-fixed text-sm [--phone-columns:6] lg:min-w-[44rem]">
             <caption class="border-b border-gray-200 bg-gray-50 px-4 py-2 text-left font-semibold text-gray-700">{{ section.name }}</caption>
             <thead>
               <tr class="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-600">
@@ -66,14 +66,14 @@
                 class="scroll-mt-24 border-b border-gray-100 align-top last:border-0 focus:outline-none"
                 :class="pointed === featureAnchor(row.item.name) && 'bg-indigo-50'"
               >
-                <th scope="row" class="px-4 py-3 text-left font-normal" :class="row.part && 'pl-10'">
+                <th scope="row" data-card="title" class="px-4 py-3 text-left font-normal" :class="row.part && 'pl-10'">
                   <span class="block font-medium text-gray-900">{{ row.item.name }}</span>
-                  <span class="block text-gray-600">{{ row.item.about }}</span>
+                  <span class="block text-sm text-gray-600">{{ row.item.about }}</span>
                   <ul v-if="row.item.modes.length" class="mt-1.5 flex flex-wrap gap-1" :aria-label="`${row.item.name}: modes`">
                     <li v-for="mode in row.item.modes" :key="mode" class="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-700">{{ mode }}</li>
                   </ul>
                 </th>
-                <td class="px-4 py-3">
+                <td data-label="State" class="max-lg:col-span-3 px-4 py-3">
                   <button
                     v-if="row.item.switchable"
                     type="button"
@@ -91,19 +91,19 @@
                   </button>
                   <span v-else class="text-gray-600">{{ !row.item.on ? "Off" : row.part ? "On" : "Always on" }}</span>
                 </td>
-                <td class="px-4 py-3">
+                <td data-label="Starts with" class="max-lg:col-span-3 px-4 py-3">
                   <span class="inline-block rounded-full px-2 py-0.5 text-xs font-medium" :class="badge(row.item.group.label)">{{ row.item.group.label }}</span>
                   <button
                     v-if="row.item.movable || row.item.limits"
                     type="button"
-                    class="mt-1 block min-h-8 rounded text-sm font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                    class="ml-3 min-h-8 rounded lg:ml-0 lg:mt-1 lg:block text-sm font-medium text-indigo-600 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                     :aria-label="`Change ${row.item.name}`"
                     @click="editing = row.item"
                   >
                     Change
                   </button>
                 </td>
-                <td v-for="plan in list.plans" :key="plan.name" class="px-4 py-3" :class="row.item.on && row.item.plans[plan.name] ? 'text-gray-900' : 'text-gray-500'">
+                <td v-for="plan in list.plans" :key="plan.name" :data-label="plan.label" class="px-4 py-3 max-lg:col-span-2" :class="row.item.on && row.item.plans[plan.name] ? 'text-gray-900' : 'text-gray-500'">
                   {{ row.item.on ? answerText(row.item.plans[plan.name] ?? null) : "Off" }}
                 </td>
               </tr>

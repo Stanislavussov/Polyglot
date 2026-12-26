@@ -9,7 +9,7 @@
       <p v-if="loading" class="text-sm text-gray-400">Loading...</p>
       <p v-else-if="codes.length === 0" class="text-sm text-gray-400">No promo codes yet</p>
       <div v-else class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-        <table class="min-w-max divide-y divide-gray-200 sm:min-w-full">
+        <table class="phone-cards divide-y divide-gray-200 lg:min-w-full">
           <thead class="bg-gray-50">
             <tr>
               <th
@@ -24,18 +24,18 @@
           </thead>
           <tbody class="divide-y divide-gray-100">
             <tr v-for="promo in codes" :key="promo.code" class="transition-colors hover:bg-gray-50">
-              <td class="whitespace-nowrap px-3 py-3 font-mono text-sm font-medium text-gray-900">{{ promo.code }}</td>
-              <td class="px-3 py-3 text-sm text-gray-700">{{ givenList(promo) }}</td>
-              <td class="whitespace-nowrap px-3 py-3 text-sm text-gray-700">{{ promo.days ?? "Forever" }}</td>
-              <td class="whitespace-nowrap px-3 py-3 text-sm text-gray-700">
+              <td data-card="title" class="whitespace-nowrap px-3 py-3 font-mono text-sm font-medium text-gray-900">{{ promo.code }}</td>
+              <td data-label="Opens" class="px-3 py-3 text-sm text-gray-700">{{ givenList(promo) }}</td>
+              <td data-label="Days" class="whitespace-nowrap px-3 py-3 text-sm text-gray-700">{{ promo.days ?? "Forever" }}</td>
+              <td data-label="Activated" class="whitespace-nowrap px-3 py-3 text-sm text-gray-700">
                 {{ promo.activations }}{{ promo.maxActivations === null ? "" : ` / ${promo.maxActivations}` }}
               </td>
-              <td class="whitespace-nowrap px-3 py-3 text-sm text-gray-700">{{ promo.validUntil?.slice(0, 10) ?? "—" }}</td>
-              <td class="whitespace-nowrap px-3 py-3 text-sm text-gray-700">
+              <td data-label="Valid until" class="whitespace-nowrap px-3 py-3 text-sm text-gray-700">{{ promo.validUntil?.slice(0, 10) ?? "—" }}</td>
+              <td data-label="Studying 2 weeks after" class="whitespace-nowrap px-3 py-3 text-sm text-gray-700">
                 {{ promo.endedLongAgo === 0 ? "—" : `${promo.stillStudying} of ${promo.endedLongAgo}` }}
               </td>
-              <td class="whitespace-nowrap px-3 py-3 text-sm text-gray-700">{{ promo.bought }}</td>
-              <td class="whitespace-nowrap px-3 py-3 text-sm">
+              <td data-label="Bought" class="whitespace-nowrap px-3 py-3 text-sm text-gray-700">{{ promo.bought }}</td>
+              <td data-label="Status" class="whitespace-nowrap px-3 py-3 text-sm">
                 <span
                   class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
                   :class="promo.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-800'"
@@ -43,7 +43,7 @@
                   {{ promo.isActive ? "On" : "Off" }}
                 </span>
               </td>
-              <td class="space-x-2 whitespace-nowrap px-3 py-3 text-right text-sm">
+              <td data-card="actions" class="space-x-2 whitespace-nowrap px-3 py-3 text-right text-sm">
                 <AppButton v-if="promo.links.web" variant="link" @click="copy(promo.links.web)">
                   {{ copied === promo.links.web ? "Copied" : "Site link" }}
                 </AppButton>

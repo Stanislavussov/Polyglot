@@ -2,7 +2,7 @@
   <div>
     <button
       type="button"
-      class="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 md:min-h-9"
+      class="flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-sm text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 lg:min-h-9"
       @click="signOut"
     >
       <LogOut class="size-4 shrink-0 text-gray-500" aria-hidden="true" />

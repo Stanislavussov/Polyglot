@@ -2,7 +2,7 @@
   <a
     :href="page.href"
     :aria-current="page.href === current ? 'page' : undefined"
-    class="flex min-h-11 scroll-my-4 items-center gap-3 rounded-md px-3 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 md:min-h-7"
+    class="flex min-h-11 scroll-my-4 items-center gap-2.5 rounded-md px-3 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 lg:min-h-7 lg:[@media(pointer:coarse)]:min-h-11"
     :class="
       page.href === current
         ? 'bg-indigo-50 font-medium text-indigo-700'

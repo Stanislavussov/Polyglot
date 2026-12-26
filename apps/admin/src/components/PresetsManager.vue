@@ -14,7 +14,7 @@
       <p v-else-if="loading" class="text-sm text-gray-400">Loading...</p>
       <p v-else-if="items.length === 0" class="text-sm text-gray-400">No presets configured</p>
       <div v-else class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-        <table class="min-w-max divide-y divide-gray-200 sm:min-w-full">
+        <table class="phone-cards divide-y divide-gray-200 lg:min-w-full">
           <thead class="bg-gray-50">
             <tr>
               <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Name</th>
@@ -26,9 +26,9 @@
           </thead>
           <tbody class="divide-y divide-gray-100">
             <tr v-for="preset in items" :key="preset.name" class="transition-colors hover:bg-gray-50">
-              <td class="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900">{{ preset.name }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ preset.label }}</td>
-              <td class="px-4 py-3 text-sm text-gray-700">
+              <td data-card="title" class="whitespace-nowrap px-4 py-3 text-sm font-medium text-gray-900">{{ preset.name }}</td>
+              <td data-label="Label" class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ preset.label }}</td>
+              <td data-label="Fields" class="px-4 py-3 text-sm text-gray-700">
                 <div class="flex flex-wrap gap-1">
                   <span
                     v-for="label in configLabels(preset)"
@@ -40,7 +40,7 @@
                   <span v-if="configLabels(preset).length === 0" class="text-gray-400">None</span>
                 </div>
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-sm">
+              <td data-label="Status" class="whitespace-nowrap px-4 py-3 text-sm">
                 <span
                   class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
                   :class="preset.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-800'"
@@ -48,7 +48,7 @@
                   {{ preset.isActive ? "Active" : "Inactive" }}
                 </span>
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-right text-sm space-x-2">
+              <td data-card="actions" class="whitespace-nowrap px-4 py-3 text-right text-sm space-x-2">
                 <AppButton variant="link" class="text-gray-600 hover:text-gray-800" @click="openEdit(preset)">Edit</AppButton>
                 <AppButton variant="link" class="text-red-600 hover:text-red-800" @click="deletingName = preset.name">
                   Delete

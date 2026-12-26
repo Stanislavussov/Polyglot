@@ -15,15 +15,15 @@ const title = "Sign in";
     <link rel="apple-touch-icon" href="/favicon.png" />
     <title>{title} — Polyglot Admin</title>
   </head>
-  <body class="flex h-screen items-center justify-center bg-gray-50">
-    <div class="w-full max-w-sm">
-      <div class="rounded-2xl border border-gray-200 bg-white p-8 shadow-lg">
+  <body class="flex min-h-dvh items-center justify-center bg-gray-50 p-4">
+    <main class="w-full max-w-sm">
+      <div class="rounded-2xl border border-gray-200 bg-white p-6 shadow-lg sm:p-8">
         <div class="mb-6 text-center">
           <h1 class="text-2xl font-bold text-gray-900">Polyglot</h1>
           <p class="mt-1 text-sm text-gray-500">Admin panel sign in</p>
         </div>
         <LoginForm client:idle />
       </div>
-    </div>
+    </main>
   </body>
 </html>

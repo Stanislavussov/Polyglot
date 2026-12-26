@@ -1,6 +1,7 @@
 <template>
   <div class="mt-6 gap-10 lg:grid lg:grid-cols-[13rem_1fr]">
-    <nav class="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 lg:flex-col lg:flex-nowrap" aria-label="Settings">
+    <SelectField id="settings-tab" class="sm:hidden" label="Settings of" :model-value="active.key" :options="tabOptions" @update:model-value="openTab" />
+    <nav class="hidden flex-wrap gap-1 sm:flex lg:flex-col lg:flex-nowrap" aria-label="Settings">
       <a
         v-for="tab in SETTINGS_TABS"
         :key="tab.key"
@@ -67,7 +68,7 @@
 
         <AlertMessage v-if="saveError" role="alert">{{ saveError }}</AlertMessage>
         <AlertMessage v-if="success" tone="success" role="status">Saved</AlertMessage>
-        <AppButton type="submit">Save</AppButton>
+        <AppButton type="submit" class="w-full sm:w-auto">Save</AppButton>
       </form>
     </section>
   </div>
@@ -89,6 +90,7 @@ import SttSettingsForm from "./SttSettingsForm.vue";
 import TtsSettingsForm from "./TtsSettingsForm.vue";
 import AlertMessage from "./ui/AlertMessage.vue";
 import AppButton from "./ui/AppButton.vue";
+import SelectField from "./ui/SelectField.vue";
 
 type SettingsValue = string | number | boolean;
 type SettingsRecord = Record<string, SettingsValue>;
@@ -98,6 +100,12 @@ const INPUT =
   "mt-2 w-full max-w-md rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 
 const active = ref<SettingsTab>(SETTINGS_TABS[0] as SettingsTab);
+const tabOptions = SETTINGS_TABS.map(({ key, label }) => ({ value: key, label }));
+
+function openTab(key: string): void {
+  const tab = SETTINGS_TABS.find((candidate) => candidate.key === key);
+  if (tab) location.assign(settingsHref(tab));
+}
 const form = reactive<SettingsRecord>({});
 const original = ref<SettingsRecord>({});
 const loading = ref(false);

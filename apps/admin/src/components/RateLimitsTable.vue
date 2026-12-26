@@ -48,6 +48,7 @@
         >
           Default
         </span>
+        <span v-else class="text-gray-500">—</span>
       </template>
       <template #cell-isActive="{ value }">
         <span
@@ -124,7 +125,7 @@
           <span class="mb-1 block text-sm font-medium text-gray-700">Video window</span>
           <select
             v-model="form.videoWindow"
-            class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+            class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
           >
             <option value="none">none (disabled)</option>
             <option value="lifetime">lifetime</option>

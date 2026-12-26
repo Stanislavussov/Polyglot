@@ -1,9 +1,9 @@
 <template>
-  <label class="flex items-center gap-2 text-sm text-gray-700">
+  <label class="flex min-h-11 items-center gap-3 lg:min-h-0 lg:gap-2 text-sm text-gray-700">
     <input
       :checked="modelValue"
       type="checkbox"
-      class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+      class="size-5 shrink-0 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 lg:size-4"
       @change="emitValue"
     />
     {{ label }}

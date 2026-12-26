@@ -15,7 +15,7 @@
     <p v-else-if="loading" class="text-sm text-gray-400">Loading...</p>
 
     <template v-else-if="data">
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
           <p class="text-xs font-semibold tracking-wide text-gray-500 uppercase">Lookups</p>
           <p class="mt-2 text-2xl font-bold text-gray-900 tabular-nums">{{ data.summary.totalLookups }}</p>
@@ -36,7 +36,7 @@
 
       <p v-if="data.logs.length === 0" class="text-sm text-gray-400">No dictionary lookups recorded yet</p>
       <div v-else class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-        <table class="min-w-full divide-y divide-gray-200">
+        <table class="phone-cards phone-numbers [--phone-columns:2] min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50">
             <tr>
               <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Time</th>
@@ -49,13 +49,13 @@
           </thead>
           <tbody class="divide-y divide-gray-100">
             <tr v-for="log in data.logs" :key="log.id" class="transition-colors hover:bg-gray-50">
-              <td class="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">{{ formatDate(log.createdAt) }}</td>
-              <td class="px-4 py-3 text-sm">
+              <td data-label="Time" class="px-4 py-3 text-sm text-gray-500 whitespace-nowrap">{{ formatDate(log.createdAt) }}</td>
+              <td data-card="title" class="px-4 py-3 text-sm">
                 <div class="font-medium text-gray-900">{{ log.lookupInput }}</div>
                 <div class="text-xs text-gray-500">{{ log.normalizedInput }}</div>
               </td>
-              <td class="px-4 py-3 text-sm font-medium text-gray-700 whitespace-nowrap">{{ log.langCode }}</td>
-              <td class="px-4 py-3 text-sm whitespace-nowrap">
+              <td data-label="Lang" class="px-4 py-3 text-sm font-medium text-gray-700 whitespace-nowrap">{{ log.langCode }}</td>
+              <td data-label="Status" class="px-4 py-3 text-sm whitespace-nowrap">
                 <span
                   class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
                   :class="statusClass(log)"
@@ -63,14 +63,14 @@
                   {{ statusLabel(log) }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-sm text-gray-900">
+              <td data-label="Matched value" class="px-4 py-3 text-sm text-gray-900">
                 <div v-if="log.matchedWord" class="font-medium">{{ log.matchedWord }}</div>
                 <div v-if="log.matchType || log.matchedPos" class="text-xs text-gray-500">
                   {{ [log.matchType, log.matchedPos].filter(Boolean).join(" / ") }}
                 </div>
                 <div v-if="log.error" class="max-w-xs text-xs text-rose-700">{{ log.error }}</div>
               </td>
-              <td class="max-w-md px-4 py-3 text-sm text-gray-600">
+              <td data-label="Glosses" class="max-lg:col-span-2 max-w-md px-4 py-3 text-sm text-gray-600">
                 {{ formatGlosses(log.matchedGlosses) }}
               </td>
             </tr>

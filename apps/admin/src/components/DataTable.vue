@@ -1,6 +1,6 @@
 <template>
   <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-    <table class="min-w-max divide-y divide-gray-200 sm:min-w-full">
+    <table class="phone-cards divide-y divide-gray-200 lg:min-w-full">
       <thead class="bg-gray-50">
         <tr>
           <th
@@ -29,15 +29,17 @@
           class="transition-colors hover:bg-gray-50"
         >
           <td
-            v-for="col in columns"
+            v-for="(col, index) in columns"
             :key="col.key"
+            :data-label="cardPart(col, index) ? undefined : col.label"
+            :data-card="cardPart(col, index)"
             class="whitespace-nowrap px-4 py-3 text-sm text-gray-700"
           >
             <slot :name="`cell-${col.key}`" :row="row" :value="row[col.key]">
               {{ row[col.key] }}
             </slot>
           </td>
-          <td v-if="$slots.actions" class="whitespace-nowrap px-4 py-3 text-right text-sm">
+          <td v-if="$slots.actions" data-card="actions" class="whitespace-nowrap px-4 py-3 text-right text-sm">
             <slot name="actions" :row="row" />
           </td>
         </tr>
@@ -69,6 +71,12 @@ const props = defineProps<{
 
 const sortKey = ref("");
 const sortOrder = ref<"asc" | "desc">("asc");
+
+/** What a cell is on a phone, where a row is a card; the rest are values with their names. */
+function cardPart(column: Column, index: number): "title" | "actions" | undefined {
+  if (index === 0) return "title";
+  return column.key === "actions" ? "actions" : undefined;
+}
 
 function sortBy(key: string) {
   if (sortKey.value === key) {

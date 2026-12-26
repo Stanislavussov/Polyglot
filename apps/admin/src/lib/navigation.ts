@@ -223,6 +223,19 @@ export const SECTIONS: readonly PanelSection[] = [
   },
 ];
 
+/** What stays under the thumb on a phone, beside the search and the whole menu. The labels are short to fit five in a row. */
+export const PHONE_TABS: readonly { page: PanelPage; label: string }[] = [
+  { page: OVERVIEW, label: "Overview" },
+  { page: pageAt("/users"), label: "Users" },
+  { page: pageAt("/feature-list"), label: "Features" },
+];
+
+function pageAt(href: string): PanelPage {
+  const place = placeOf(href);
+  if (!place) throw new Error(`No page at ${href} in the panel's map`);
+  return place.page;
+}
+
 export function placeOf(path: string): { page: PanelPage; section: PanelSection | null } | null {
   const href = path.length > 1 ? path.replace(/\/+$/, "") : path;
   if (href === OVERVIEW.href) return { page: OVERVIEW, section: null };

@@ -1,5 +1,5 @@
 <template>
-  <section class="mt-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+  <section class="mt-8 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
     <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 class="text-lg font-semibold text-gray-900">Request Timing Breakdown</h2>
@@ -22,7 +22,7 @@
     <div v-if="byModel.length > 0" class="mt-6">
       <h3 class="text-sm font-medium text-gray-700">By Model</h3>
       <div class="mt-2 overflow-x-auto">
-        <table class="min-w-full text-sm">
+        <table class="phone-cards phone-numbers phone-flush min-w-full text-sm">
           <thead>
             <tr class="border-b border-gray-200">
               <th class="pb-2 text-left font-medium text-gray-500">Model</th>
@@ -36,13 +36,13 @@
           </thead>
           <tbody>
             <tr v-for="row in byModel" :key="row.modelId" class="border-b border-gray-100">
-              <td class="py-2 font-mono text-xs">{{ row.modelId }}</td>
-              <td class="py-2 text-right tabular-nums">{{ row.requestCount }}</td>
-              <td class="py-2 text-right tabular-nums">{{ row.avgPreflightMs }}ms</td>
-              <td class="py-2 text-right tabular-nums">{{ row.avgDbLookupMs }}ms</td>
-              <td class="py-2 text-right tabular-nums">{{ row.avgAiRequestMs }}ms</td>
-              <td class="py-2 text-right tabular-nums font-medium">{{ row.avgTotalMs }}ms</td>
-              <td class="py-2 text-right tabular-nums">{{ (row.successRate * 100).toFixed(1) }}%</td>
+              <td data-card="title" class="py-2 font-mono text-xs">{{ row.modelId }}</td>
+              <td data-label="Requests" class="py-2 text-right tabular-nums">{{ row.requestCount }}</td>
+              <td data-label="Preflight" class="py-2 text-right tabular-nums">{{ row.avgPreflightMs }}ms</td>
+              <td data-label="DB Lookup" class="py-2 text-right tabular-nums">{{ row.avgDbLookupMs }}ms</td>
+              <td data-label="AI Request" class="py-2 text-right tabular-nums">{{ row.avgAiRequestMs }}ms</td>
+              <td data-label="Total" class="py-2 text-right tabular-nums font-medium">{{ row.avgTotalMs }}ms</td>
+              <td data-label="Success" class="py-2 text-right tabular-nums">{{ (row.successRate * 100).toFixed(1) }}%</td>
             </tr>
           </tbody>
         </table>
