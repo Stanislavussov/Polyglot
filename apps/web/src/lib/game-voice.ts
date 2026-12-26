@@ -1,0 +1,84 @@
+import { onScopeDispose } from "vue";
+import { api } from "./api";
+import type { AudioAccess } from "./types";
+import { gameVoiceOn } from "./word-game-settings";
+
+export interface SpokenWord {
+  entryId: number | null;
+  starterId?: string;
+  lang: string;
+}
+
+export interface GameVoice {
+  /** Call inside a tap: iOS plays sound later only from an element first started by a finger. */
+  unlock(): void;
+  /** On its way while the word is played, so it is heard the moment the word is answered. */
+  prepare(word: SpokenWord): void;
+  /** Says the word now instead of whatever is being said. Never rejects: every game plays in full without sound. */
+  say(word: SpokenWord): Promise<void>;
+  stop(): void;
+}
+
+// The shortest valid WAV: playing it inside the tap unlocks the element for the words that follow.
+const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+
+const keyOf = ({ entryId, starterId, lang }: SpokenWord) => `${entryId ?? starterId}:${lang}`;
+
+function fetchWord({ entryId, starterId, lang }: SpokenWord): Promise<Blob> {
+  if (entryId !== null) return api.audio(entryId, lang);
+  if (starterId) return api.starterAudio(starterId, lang);
+  return Promise.reject(new Error("A spoken word needs entryId or starterId"));
+}
+
+/** Says a word after it was answered. Silent when the learner turned it off or the plan has no pronunciation. */
+export function createGameVoice(access: () => AudioAccess): GameVoice {
+  const audio = new Audio();
+  const urls = new Map<string, Promise<string | null>>();
+  let turn = 0;
+
+  const allowed = () => gameVoiceOn.value && access() === "ok";
+  const load = (word: SpokenWord): Promise<string | null> => {
+    const key = keyOf(word);
+    const known = urls.get(key);
+    if (known) return known;
+    const loading = fetchWord(word)
+      .then((blob) => URL.createObjectURL(blob))
+      .catch(() => {
+        urls.delete(key);
+        return null;
+      });
+    urls.set(key, loading);
+    return loading;
+  };
+
+  return {
+    unlock() {
+      if (!allowed()) return;
+      audio.src = SILENCE;
+      audio.play().catch(() => undefined);
+    },
+    prepare(word) {
+      if (allowed()) void load(word);
+    },
+    async say(word) {
+      if (!allowed()) return;
+      turn += 1;
+      const mine = turn;
+      const url = await load(word);
+      // Another word was answered, or the sound was turned off, while this one was on its way.
+      if (!url || turn !== mine || !allowed()) return;
+      audio.src = url;
+      await audio.play().catch(() => undefined);
+    },
+    stop() {
+      turn += 1;
+      audio.pause();
+    },
+  };
+}
+
+export function useGameVoice(access: () => AudioAccess): GameVoice {
+  const voice = createGameVoice(access);
+  onScopeDispose(() => voice.stop());
+  return voice;
+}

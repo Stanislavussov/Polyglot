@@ -1,23 +1,28 @@
-import { ref, watch } from "vue";
+import { type Ref, ref, watch } from "vue";
 
-const KEY = "web.gameTranslation";
-
-function read(): boolean {
-  try {
-    return localStorage.getItem(KEY) !== "off";
-  } catch {
-    return true;
-  }
+/** A switch kept on this device, like the theme; on until the learner turns it off. */
+function deviceSwitch(key: string): Ref<boolean> {
+  const read = (): boolean => {
+    try {
+      return localStorage.getItem(key) !== "off";
+    } catch {
+      return true;
+    }
+  };
+  const on = ref(read());
+  watch(on, (value) => {
+    try {
+      if (value) localStorage.removeItem(key);
+      else localStorage.setItem(key, "off");
+    } catch {
+      // Private mode may refuse storage: the choice still holds for this visit.
+    }
+  });
+  return on;
 }
 
-/** Whether a word opened in a game shows its translation at once, or only when asked. Kept on this device, like the theme. */
-export const showGameTranslation = ref(read());
+/** Whether a word opened in a game shows its translation at once, or only when asked. */
+export const showGameTranslation = deviceSwitch("web.gameTranslation");
 
-watch(showGameTranslation, (shown) => {
-  try {
-    if (shown) localStorage.removeItem(KEY);
-    else localStorage.setItem(KEY, "off");
-  } catch {
-    // Private mode may refuse storage: the choice still holds for this visit.
-  }
-});
+/** Whether a word game says each word aloud once it is answered. One choice for all word games. */
+export const gameVoiceOn = deviceSwitch("web.gameVoice");

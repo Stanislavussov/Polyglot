@@ -1,0 +1,89 @@
+/**
+ * Spec — saying a word after it was answered in a word game:
+ *
+ * 1. The word is said once it is loaded; a word prepared or said before is not asked for again.
+ * 2. Only the latest word is heard: one still on its way when the next is answered stays silent.
+ * 3. Nothing is asked for or heard with the sound off, or on a plan without pronunciation.
+ * 4. A word that fails to load is silent, breaks nothing and is tried again next time.
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { audio, starterAudio, heard } = vi.hoisted(() => ({
+  audio: vi.fn(),
+  starterAudio: vi.fn(),
+  heard: [] as string[],
+}));
+vi.mock("./api", () => ({ api: { audio, starterAudio } }));
+
+import { createGameVoice } from "./game-voice";
+import type { AudioAccess } from "./types";
+import { gameVoiceOn } from "./word-game-settings";
+
+class FakeAudio {
+  src = "";
+  async play() {
+    heard.push(this.src);
+  }
+  pause() {}
+}
+
+const blob = (name: string) => ({ name }) as unknown as Blob;
+const word = (entryId: number) => ({ entryId, lang: "de" });
+const voice = (access: AudioAccess = "ok") => createGameVoice(() => access);
+
+beforeEach(() => {
+  heard.length = 0;
+  gameVoiceOn.value = true;
+  vi.stubGlobal("Audio", FakeAudio);
+  vi.spyOn(URL, "createObjectURL").mockImplementation((made) => (made as unknown as { name: string }).name);
+  audio.mockReset().mockImplementation(async (id: number) => blob(`entry-${id}`));
+  starterAudio.mockReset().mockImplementation(async (id: string) => blob(`starter-${id}`));
+});
+
+describe("game voice", () => {
+  it("says a saved and a ready-made word, asking for each once", async () => {
+    const game = voice();
+    game.prepare(word(1));
+    await game.say(word(1));
+    await game.say({ entryId: null, starterId: "tree", lang: "de" });
+    await game.say(word(1));
+    expect(heard).toEqual(["entry-1", "starter-tree", "entry-1"]);
+    expect(audio).toHaveBeenCalledTimes(1);
+  });
+
+  it("says only the latest word when an earlier one is still on its way", async () => {
+    let arrive: (made: Blob) => void = () => undefined;
+    audio.mockImplementationOnce(() => new Promise<Blob>((resolve) => (arrive = resolve)));
+    const game = voice();
+    const slow = game.say(word(1));
+    await game.say(word(2));
+    arrive(blob("entry-1"));
+    await slow;
+    expect(heard).toEqual(["entry-2"]);
+  });
+
+  it.each(["locked", "off"] as const)("asks for nothing when pronunciation is %s", async (access) => {
+    const game = voice(access);
+    game.unlock();
+    game.prepare(word(1));
+    await game.say(word(1));
+    expect(audio).not.toHaveBeenCalled();
+    expect(heard).toEqual([]);
+  });
+
+  it("is silent once turned off", async () => {
+    const game = voice();
+    gameVoiceOn.value = false;
+    await game.say(word(1));
+    expect(audio).not.toHaveBeenCalled();
+  });
+
+  it("stays silent when a word fails to load and tries it again later", async () => {
+    audio.mockRejectedValueOnce(new Error("offline"));
+    const game = voice();
+    await game.say(word(1));
+    expect(heard).toEqual([]);
+    await game.say(word(1));
+    expect(heard).toEqual(["entry-1"]);
+  });
+});

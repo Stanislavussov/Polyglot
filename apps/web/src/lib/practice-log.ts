@@ -19,10 +19,9 @@ export interface PlayedWord {
   lang: string;
 }
 
-export type PracticeAnswer = (
-  | { game: "snake"; result: SnakeResult }
-  | { game: "feed"; result: FeedResult; practice: boolean }
-) & {
+export type PracticeAnswer = ({ game: "snake"; result: SnakeResult } | { game: "feed"; result: FeedResult }) & {
+  /** Only a record: the answer is too weak a sign to move the word's schedule. */
+  practice?: boolean;
   misses?: number;
   /** What was answered instead. */
   given?: string;
