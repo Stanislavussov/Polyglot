@@ -81,6 +81,8 @@ export interface ChargeState {
   price?: Money;
   /** Our reference from the request, when the provider echoes it. */
   orderId?: string;
+  /** What the payer typed on the provider's page. */
+  email?: string;
 }
 
 export interface HostedPaymentProvider {
@@ -99,4 +101,6 @@ export interface HostedPaymentProvider {
    * An accepted charge is not a paid one: its state still comes from `fetchCharge`. Any other failure throws.
    */
   chargeRenewal(initialChargeId: string, request: HostedChargeRequest): Promise<{ chargeId: string } | null>;
+  /** Returns the whole charge to the card. Throws unless the provider accepted it. */
+  refund(chargeId: string, price: Money): Promise<void>;
 }

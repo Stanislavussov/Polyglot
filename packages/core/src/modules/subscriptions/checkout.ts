@@ -18,6 +18,8 @@ export interface HostedCheckoutDeps extends GrantDeps {
   /** What a plan costs on this channel; null = not for sale. */
   priceOf(plan: SubscriptionPlan): Promise<Money | null>;
   now?: () => Date;
+  /** Told once about every charge that opened or extended a period, after the ledger holds it. Must not throw. */
+  onPaid?(paymentId: number): void;
 }
 
 export interface StartCheckoutInput {
@@ -140,18 +142,19 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
     return { price, creditMinor, payNowMinor: price.amountMinor - creditMinor };
   }
 
-  /** Turns a claimed payment into the month it paid for. Runs under the plan lock, in the claim's transaction. */
-  async function openPaidMonth(payment: Payment): Promise<void> {
+  /** Turns a claimed payment into the month it paid for; `false` when it opened none. Runs under the plan lock, in the claim's transaction. */
+  async function openPaidMonth(payment: Payment): Promise<boolean> {
     const renewed = payment.renewsFrom && payment.subscriptionId ? payment.subscriptionId : null;
     const sub = renewed === null ? null : await deps.subscriptions.findById(renewed);
     if (sub?.status === "active" && payment.renewsFrom) {
       const end = addOneMonth(payment.renewsFrom);
       if (sub.currentPeriodEnd < end) await deps.subscriptions.extend(sub.id, end);
-      return;
+      return true;
     }
-    if (await wouldDowngrade(payment)) {
+    // A bank may confirm a renewal after the customer withdrew: that money must not reopen the contract.
+    if (sub?.status === "withdrawn" || (await wouldDowngrade(payment))) {
       logEvent("payment.refund_due", { paymentId: payment.id, userId: payment.userId, plan: payment.plan }, "error");
-      return;
+      return false;
     }
     const monthly = monthlyOf(payment);
     const worthNow = await paidDaysLeft(payment.userId, payment.plan, payment.currency);
@@ -169,6 +172,7 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
     );
     if (sub?.renewalCanceledAt) await deps.subscriptions.setRenewalCanceledAt(opened.id, sub.renewalCanceledAt);
     await deps.payments.attachSubscription(payment.id, opened.id);
+    return true;
   }
 
   /** Called for every notification and every return to the site; safe to repeat. */
@@ -192,11 +196,11 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
     }
 
     const claimed = await deps.subscriptions.withPlanLock(payment.userId, async () => {
-      if (!(await deps.payments.claimPaid(payment.id, now()))) return false;
-      await openPaidMonth(payment);
-      return true;
+      if (!(await deps.payments.claimPaid(payment.id, now(), charge.email))) return null;
+      return { opened: await openPaidMonth(payment) };
     });
     if (!claimed) return "already";
+    if (claimed.opened) deps.onPaid?.(payment.id);
     logEvent("payment.granted", { paymentId: payment.id, userId: payment.userId, plan: payment.plan });
     return "granted";
   }
@@ -221,6 +225,7 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
       }
 
       const price = await renewalPrice(sub);
+      const email = (await deps.payments.findLastPaidForSubscription(sub.id))?.email ?? null;
       if (!provider.renews || !price || !sub.externalId) return known({ paid: false });
       const attempt = await deps.payments.create({
         userId: sub.userId,
@@ -232,6 +237,7 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
         status: "pending",
         subscriptionId: sub.id,
         renewsFrom: sub.currentPeriodEnd,
+        email,
         createdAt: at,
       });
       return { kind: "charge", attempt, externalId: sub.externalId, refusals };

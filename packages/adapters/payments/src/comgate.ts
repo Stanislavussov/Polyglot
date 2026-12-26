@@ -37,6 +37,7 @@ interface ComgateReply {
   refId?: string;
   price?: string | number;
   curr?: string;
+  email?: string;
 }
 
 /** Comgate answered, with a non-zero code — a refusal, unlike a network failure. */
@@ -76,6 +77,8 @@ export function createComgateProvider(config: ComgateConfig): HostedPaymentProvi
       headers: { authorization: auth, accept: "application/json", "content-type": "application/json" },
       ...(body && { body: JSON.stringify(body) }),
     });
+    // A refund is answered with an empty 204.
+    if (response.status === 204) return { code: 0 };
     const reply = (await response.json()) as ComgateReply;
     if (reply.code !== 0) throw new ComgateError(path, reply.code, reply.message);
     return reply;
@@ -88,6 +91,7 @@ export function createComgateProvider(config: ComgateConfig): HostedPaymentProvi
       ...(reply.price !== undefined &&
         reply.curr && { price: { amountMinor: Number(reply.price), currency: reply.curr } }),
       ...(reply.refId && { orderId: reply.refId }),
+      ...(reply.email?.includes("@") && { email: reply.email }),
     };
   }
 
@@ -134,6 +138,10 @@ export function createComgateProvider(config: ComgateConfig): HostedPaymentProvi
         if (error instanceof ComgateError && REFUSED_RENEWAL.has(error.code)) return null;
         throw error;
       }
+    },
+
+    async refund(chargeId, price) {
+      await call("POST", "/refund.json", { transId: chargeId, amount: price.amountMinor, test: config.test });
     },
   };
 }

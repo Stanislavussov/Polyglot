@@ -50,6 +50,7 @@ function trialRow(overrides: Partial<Subscription> = {}): Subscription {
     // Two hours left — inside the warning window.
     currentPeriodEnd: new Date("2026-09-18T12:20:00Z"),
     renewalCanceledAt: null,
+    replacesId: null,
     createdAt: new Date("2026-09-11T12:20:00Z"),
     updatedAt: new Date(),
     ...overrides,
@@ -93,6 +94,7 @@ function harness(
       findUnbilledEnd: vi.fn(async () => null),
       findTrialsEndingBetween: vi.fn(async () => [row]),
       findExpired: vi.fn(async () => []),
+      findReplacements: vi.fn(async () => []),
       extend: vi.fn(async (_id: number, newPeriodEnd: Date) => {
         state.activeSubscription = { ...row, currentPeriodEnd: newPeriodEnd };
       }),

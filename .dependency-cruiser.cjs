@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|product-features|placement|learning-path|grammar-track)/",
+          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|product-features|placement|learning-path|grammar-track|subscriptions|issue-reports)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -277,6 +277,26 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(promo|entitlements|subscriptions)/",
+      },
+    },
+    {
+      name: "core-subscriptions-allowlist",
+      comment: "subscriptions may import only i18n: the letters to buyers and the statement of a withdrawal are texts",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/subscriptions/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(subscriptions|i18n)/",
+      },
+    },
+    {
+      name: "core-issue-reports-allowlist",
+      comment: "issue-reports may import only the public support address, which the letters to buyers use too",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/issue-reports/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(issue-reports/|subscriptions/seller\\.ts$)",
       },
     },
     {

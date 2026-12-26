@@ -15,6 +15,11 @@ const FREE_PLAN = "free";
 
 const checkoutBody = z.object({ plan: z.string().min(1).max(50) });
 const renewalBody = z.object({ on: z.boolean() });
+const withdrawBody = z.object({
+  paymentId: z.number().int().positive(),
+  name: z.string().trim().min(1).max(200),
+  email: z.string().trim().max(254).pipe(z.email()),
+});
 const settleBody = z.object({ chargeId: z.string().min(1).max(100) });
 const notifyBody = z.object({ transId: z.string().min(1).max(100), refId: z.string().min(1).max(100).optional() });
 
@@ -69,6 +74,7 @@ export function planRoutes(
       }),
     );
 
+    const withdrawable = (await checkout?.withdrawable(user.id)) ?? [];
     const renews = checkout?.renewalOf(active) ?? null;
     const renewalPrice = renews !== null && active ? await checkout?.renewalPrice(active) : null;
     return {
@@ -92,6 +98,16 @@ export function planRoutes(
           expiresAt: expiresAt?.toISOString() ?? null,
         })),
       plans,
+      /** Purchases of the last 14 days: the law wants the way out offered here for as long as it is open. */
+      withdrawable: withdrawable.map((offer) => ({
+        paymentId: offer.paymentId,
+        planLabel: catalog.find((plan) => plan.name === offer.plan)?.label ?? offer.plan,
+        amountMinor: offer.amountMinor,
+        order: offer.chargeId,
+        paidAt: offer.paidAt.toISOString(),
+        until: offer.until.toISOString(),
+        email: offer.email,
+      })),
       checkout: Boolean(checkout),
       recurring: checkout?.renews ?? false,
       upgradeUrl: `https://t.me/${config.botUsername}?start=plan`,
@@ -134,6 +150,19 @@ export function planRoutes(
     const switched = await checkout.setRenewal(request.learner.id, parsed.data.on);
     if (!switched) return reply.status(409).send({ code: "no_renewal" });
     return { renews: parsed.data.on };
+  });
+
+  // The second, confirming button of a withdrawal. The page builds the same sentence the letter quotes.
+  app.post("/api/plan/withdraw", async (request, reply) => {
+    const checkout = services.hostedCheckout;
+    if (!checkout) return reply.status(503).send({ code: "checkout_closed" });
+    const parsed = withdrawBody.safeParse(request.body);
+    if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
+    const userId = request.learner.id;
+    const settings = await services.userRepository.getSettings(userId);
+    const withdrawal = await checkout.withdraw({ userId, ...parsed.data, lang: settings?.interfaceLang ?? "en" });
+    if (!withdrawal) return reply.status(409).send({ code: "not_withdrawable" });
+    return { receivedAt: withdrawal.createdAt.toISOString() };
   });
 
   // The return from the checkout page. The notification usually arrives first;

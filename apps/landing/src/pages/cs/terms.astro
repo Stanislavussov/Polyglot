@@ -2,7 +2,7 @@
 // Czech law asks for Czech: the Consumer Protection Act (634/1992), § 11, names what a seller must give in Czech when it
 // is given in writing. Keep this page and ../terms.astro saying the same thing, section by section.
 import SiteLayout from "../../layouts/SiteLayout.astro";
-import { SELLER, SUPPORT_EMAIL } from "../../links";
+import { SELLER, SUPPORT_EMAIL, WEB_APP_URL } from "../../links";
 
 const h2 = "mt-10 mb-3 scroll-mt-6 text-2xl font-bold";
 const h3 = "mt-6 mb-2 text-lg font-bold";
@@ -52,7 +52,7 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
       <ul class={list}>
         <li>Polyglot Monster vám pomáhá učit se jazyky. Většinu odpovědí píše umělá inteligence (AI) a <strong>ta se může mýlit</strong>. Vše důležité si ověřte u člověka, který tomu rozumí.</li>
         <li>Službu můžete používat zdarma. Placený tarif se obnovuje každý měsíc, dokud obnovování nevypnete.</li>
-        <li>Rozmysleli jste si to? Napište nám do 14 dnů od nákupu a vrátíme vám celou částku.</li>
+        <li>Rozmysleli jste si to? Do 14 dnů od nákupu stiskněte „Odstoupit od smlouvy“ na stránce Tarify nebo nám napište a vrátíme vám celou částku.</li>
         <li>Neporušujte se službou zákon, neškoďte jiným lidem a nikoho nenahrávejte bez jeho souhlasu.</li>
       </ul>
       <p class="text-ink-muted mt-3">Tento přehled slouží jen k orientaci. Platí úplné znění níže.</p>
@@ -72,6 +72,7 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
     <p class={next}>
       Kontakt pro všechno, včetně reklamací, hlášení nezákonného obsahu a dotazů úřadů:
       <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>, nebo dopis na výše uvedenou adresu. Psát můžete česky nebo anglicky a odpoví vám člověk.
+      {SELLER.phone && <>Telefon: <a href={`tel:${SELLER.phone.replace(/\s/g, "")}`} class="text-link">{SELLER.phone}</a>.</>}
     </p>
 
     <h2 id="service" class={h2}>{title.service}</h2>
@@ -189,7 +190,7 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
     <h2 id="payment" class={h2}>{title.payment}</h2>
     <ul class={list}>
       <li><strong>Cena:</strong> je v eurech a konečná. Prodávající není plátcem DPH a nepřidáváme žádné poplatky. Je-li vaše karta v jiné měně, částku přepočítá vaše banka a může si za to něco účtovat.</li>
-      <li><strong>Placení:</strong> na stránce české platební společnosti Comgate, kartou, přes Apple Pay nebo Google Pay. Číslo vaší karty nikdy nevidíme. Smlouva je uzavřena potvrzením platby. Uzavírá se česky, pokud službu používáte v češtině, jinak anglicky, a záznam o nákupu uchováváme.</li>
+      <li><strong>Placení:</strong> na stránce české platební společnosti Comgate, kartou, přes Apple Pay nebo Google Pay. Číslo vaší karty nikdy nevidíme. Smlouva je uzavřena potvrzením platby. Uzavírá se česky, pokud službu používáte v češtině, jinak anglicky, a záznam o nákupu uchováváme. Každý nákup potvrdíme e-mailem s těmito podmínkami v příloze a po každém obnovení pošleme potvrzení o platbě, a to na adresu, kterou uvedete na platební stránce.</li>
       <li><strong>Začátek:</strong> zaplacením nás žádáte, abychom tarif otevřeli hned a nečekali, až uplyne 14 dnů, ve kterých můžete odstoupit od smlouvy. Právo odstoupit vám zůstává, a pokud ho využijete, používání tarifu v této době vás nic nestojí.</li>
       <li><strong>Nejkratší doba:</strong> jeden měsíc. Delší závazek, záloha ani poplatek za odchod neexistují.</li>
       <li><strong>Obnovování:</strong> když koupíte obnovovaný tarif, souhlasíte, že se ze stejné karty jednou měsíčně strhne platba, a to v den, kdy končí zaplacené období, dokud obnovování nevypnete. Datum a částku další platby vždy ukazuje stránka Tarify. Pokud se váš nákup neobnovuje, stránka to řekne před zaplacením.</li>
@@ -210,9 +211,10 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
     <h2 id="refunds" class={h2}>{title.refunds}</h2>
     <ul class={list}>
       <li><strong>Do 14 dnů od nákupu tarifu máte právo odstoupit od smlouvy</strong> bez udání důvodu. Lhůta se počítá ode dne následujícího po nákupu a stačí odstoupení odeslat před jejím koncem. Vrátíme celou částku, i když jste tarif používali.</li>
-      <li><strong>Jak:</strong> napište na <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> nebo pošlete dopis na naši adresu. Stačí jakékoli jednoznačné prohlášení; můžete použít formulář níže, ale není to vaše povinnost. Přijetí vám bez zbytečného odkladu potvrdíme e-mailem.</li>
-      <li>Peníze vrátíme do 14 dnů od vaší zprávy na kartu, kterou jste platili, a nic vás to nestojí. Tarif skončí, jakmile tak učiníme.</li>
-      <li>Odstoupíte-li po přechodu na dražší tarif, vrátíme, co jste za přechod zaplatili, a obnovíme vám dřívější tarif na dny, které byly započteny do ceny.</li>
+      <li><strong>Online:</strong> stiskněte „Odstoupit od smlouvy“ na <a href={`${WEB_APP_URL}plan/`} class="text-link">stránce Tarify</a>. Tlačítko tam najdete od nákupu až do konce 14denní lhůty. Uveďte své jméno a e-mail a stiskněte „Potvrdit odstoupení od smlouvy“. Přijetí vám bez zbytečného odkladu potvrdíme e-mailem včetně obsahu, data a času.</li>
+      <li><strong>Nebo vlastními slovy:</strong> napište na <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> nebo pošlete dopis na naši adresu. Stačí jakékoli jednoznačné prohlášení; můžete použít formulář níže, ale není to vaše povinnost. I to vám potvrdíme e-mailem.</li>
+      <li>Peníze vrátíme do 14 dnů od vaší zprávy na kartu, kterou jste platili, a nic vás to nestojí. Tarif skončí, jakmile odstoupení potvrdíte na stránce Tarify, nebo jakmile dostaneme vaši zprávu.</li>
+      <li>Odstoupíte-li po přechodu na dražší tarif, vrátíme, co jste za přechod zaplatili, a obnovíme vám dřívější tarif na dny, které byly započteny do ceny. Pokud ještě neuplynulo jeho vlastních 14 dnů, můžete potom odstoupit i od jeho nákupu.</li>
       <li>Strhla se vám platba za obnovení, které jste nechtěli? Napište nám také a najdeme spravedlivé řešení.</li>
     </ul>
 

@@ -302,3 +302,6 @@
 - Six new topics in “Pick”: words with a dark past, words that contradict themselves, phrases that say one thing and mean another, and three more. Which ones you see depends on the language you learn: the dark past is there only for English so far.
 - Before you buy a plan on the website, you can now read who sells it, how the monthly renewal works and how to get your money back within 14 days.
 - Moving from Plus to Pro now costs only the difference: the days you have already paid for are taken off the price. Buying during the free week is worth it too: your free days are kept, and the paid month starts after them. The Plans page also shows how much the next renewal will be.
+- Changed your mind about a plan? For 14 days after you buy it, the Plans page has a “Withdraw from the contract” button: you get all the money back, and the plan you had before returns.
+- Buying a plan on the website now sends you an email with your order and the terms, and a receipt after every monthly payment.
+- You can turn off product news in Telegram: press the button under the news, or use the notification settings in the bot and on the website.

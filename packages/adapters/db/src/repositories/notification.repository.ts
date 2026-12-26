@@ -231,6 +231,7 @@ export const notificationRepository = {
       notificationContext?: string | null;
       notificationBatchSize?: number;
       notificationChannel?: NotificationChannel;
+      newsEnabled?: boolean;
     },
   ): Promise<void> {
     const db = getDb();
@@ -241,6 +242,7 @@ export const notificationRepository = {
     if (prefs.notificationContext !== undefined) set.notificationContext = prefs.notificationContext;
     if (prefs.notificationBatchSize !== undefined) set.notificationBatchSize = prefs.notificationBatchSize;
     if (prefs.notificationChannel !== undefined) set.notificationChannel = prefs.notificationChannel;
+    if (prefs.newsEnabled !== undefined) set.newsEnabled = prefs.newsEnabled;
     set.updatedAt = new Date();
 
     await db.update(userLanguageSettings).set(set).where(eq(userLanguageSettings.userId, userId));

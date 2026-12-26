@@ -69,7 +69,7 @@ export type {
 export type { LearningPathRepository, LearningPathState } from "./ports/learning-path.repository.js";
 export type { LoginVerifier, VerifiedLogin } from "./ports/login-verifier.port.js";
 export type { LookupSectionsRepository, StoredLookupSection } from "./ports/lookup-sections.repository.js";
-export type { MailMessage, MailPort } from "./ports/mail.port.js";
+export type { LegalDocumentsPort, MailMessage, MailPort } from "./ports/mail.port.js";
 export type {
   MentorHistoryMessage,
   MentorMessageRepository,
@@ -259,6 +259,7 @@ export type {
   VocabularyDictionaryWithCount,
 } from "./ports/vocabulary-dictionary.repository.js";
 export type { WebLoginRepository } from "./ports/web-login.repository.js";
+export type { CreateWithdrawalInput, Withdrawal, WithdrawalRepository } from "./ports/withdrawal.repository.js";
 export type {
   ActiveWordPackItem,
   PublishWordPackInput,
@@ -535,10 +536,12 @@ export { saveStarterWord } from "./modules/starter-words/save-starter-word.js";
 export { findStarterWord, type StarterWord, starterWords } from "./modules/starter-words/starter-words.js";
 export * from "./modules/subscriptions/assign-plan.js";
 export * from "./modules/subscriptions/checkout.js";
+export * from "./modules/subscriptions/hosted-sales.js";
 export * from "./modules/subscriptions/index.js";
 export * from "./modules/subscriptions/plan-price.js";
 export * from "./modules/subscriptions/purchase.js";
 export * from "./modules/subscriptions/trial.js";
+export * from "./modules/subscriptions/withdrawal.js";
 export * from "./modules/topics/index.js";
 export * from "./modules/translate-flow/index.js";
 export * from "./modules/translation/index.js";

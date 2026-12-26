@@ -106,6 +106,16 @@
       </template>
     </div>
 
+    <!-- The law wants this way out prominent for as long as it is open (Civil Code § 1830a), so it is not a quiet link. -->
+    <div v-for="offer in info?.withdrawable" :key="offer.paymentId" class="card mt-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <p class="min-w-0 text-base">
+        {{ t("web.plan.withdraw.offer", { plan: offer.planLabel, date: longDate(offer.paidAt), price: formatPlanPrice(offer.amountMinor), until: longDate(offer.until) }) }}
+      </p>
+      <button type="button" class="btn-secondary shrink-0 !whitespace-normal text-center" @click="askWithdrawal(offer)">
+        {{ t("web.plan.withdraw.button") }}
+      </button>
+    </div>
+
     <p v-if="info" class="mt-6 flex items-center gap-2 text-sm text-ink-muted">
       <LockKeyhole class="size-4 shrink-0" aria-hidden="true" />
       {{ t(hintKey(info)) }}
@@ -155,6 +165,15 @@
       @switched="(renews) => info && (info.current.renews = renews)"
       @close-auto-focus="onSheetClosed"
     />
+    <WithdrawalSheet
+      v-if="withdrawing"
+      :key="withdrawing.paymentId"
+      :open="withdrawalOpen"
+      :offer="withdrawing"
+      @close="withdrawalOpen = false"
+      @withdrawn="onWithdrawn"
+      @close-auto-focus="onWithdrawalClosed"
+    />
   </section>
 </template>
 
@@ -171,8 +190,9 @@ import { longDate } from "../lib/long-date";
 import { me, refreshMe } from "../lib/me-store";
 import { openedIn, PAID_FEATURES, PLAN_ROWS } from "../lib/paid-features";
 import { giftNames } from "../lib/promo";
-import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
+import type { PlanInfo, PlanOffer, SettleOutcome, WithdrawalOffer } from "../lib/types";
 import RenewalOffSheet from "./RenewalOffSheet.vue";
+import WithdrawalSheet from "./WithdrawalSheet.vue";
 
 const TAGLINES = new Set(["free", "plus", "pro"]);
 const RECHECK_MS = 3000;
@@ -185,6 +205,8 @@ const buying = ref<string | null>(null);
 const switching = ref(false);
 const leaving = ref(false);
 const statusLine = ref<HTMLElement | null>(null);
+const withdrawing = ref<WithdrawalOffer | null>(null);
+const withdrawalOpen = ref(false);
 
 const OUTCOME_NOTICE: Record<SettleOutcome, { key: string; tone: "ok" | "bad" }> = {
   granted: { key: "web.plan.paid", tone: "ok" },
@@ -229,6 +251,35 @@ function periodKey(current: PlanInfo["current"]): string {
 // Either switch takes its own button away, so focus goes to the line that says what is set now.
 function onSheetClosed(event: Event): void {
   if (info.value?.current.renews) return;
+  event.preventDefault();
+  statusLine.value?.focus();
+}
+
+function askWithdrawal(offer: WithdrawalOffer): void {
+  withdrawing.value = offer;
+  withdrawalOpen.value = true;
+}
+
+let withdrawn = false;
+
+function onWithdrawn(email: string): void {
+  const offer = withdrawing.value;
+  if (!offer || !info.value) return;
+  withdrawn = true;
+  withdrawalOpen.value = false;
+  notice.value = {
+    text: t("web.plan.withdraw.done", { email, price: formatPlanPrice(offer.amountMinor) }),
+    tone: "ok",
+  };
+  info.value.withdrawable = info.value.withdrawable.filter(({ paymentId }) => paymentId !== offer.paymentId);
+  void loadPlan();
+  void refreshMe();
+}
+
+// The button that opened the sheet is gone after a withdrawal, and the answer stands at the top of a long page.
+function onWithdrawalClosed(event: Event): void {
+  if (!withdrawn) return;
+  withdrawn = false;
   event.preventDefault();
   statusLine.value?.focus();
 }

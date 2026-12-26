@@ -29,6 +29,7 @@ import type {
 } from "@polyglot/core";
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   customType,
@@ -298,6 +299,8 @@ export const userLanguageSettings = pgTable("user_language_settings", {
    * to 'bot' the moment the last one is gone, so a user is never left unreachable.
    */
   notificationChannel: varchar("notification_channel", { length: 8 }).$type<"bot" | "web">().default("bot").notNull(),
+  /** Messages about what is new in the product. Apart from the reminders: refusing one must not refuse the other. */
+  newsEnabled: boolean("news_enabled").default(true).notNull(),
   /** Last bot interaction timestamp — used for 14-day inactivity pause */
   lastInteractionAt: timestamp("last_interaction_at", { withTimezone: true }),
   /**
@@ -2082,8 +2085,8 @@ export const subscriptions = pgTable(
     plan: varchar("plan", { length: 50 })
       .notNull()
       .references(() => rateLimitPlans.name),
-    /** 'active' | 'past_due' | 'canceled' | 'expired' */
-    status: text("status").$type<"active" | "past_due" | "canceled" | "expired">().default("active").notNull(),
+    /** 'withdrawn' = the customer withdrew from the contract and gets everything paid for it back. */
+    status: text("status").$type<SubscriptionStatus>().default("active").notNull(),
     /** Payment provider: "mock" now, "mollie" later */
     provider: varchar("provider", { length: 50 }).default("mock").notNull(),
     /** Provider-side subscription id (null for mock) */
@@ -2092,6 +2095,8 @@ export const subscriptions = pgTable(
     currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }).notNull(),
     /** Set when the customer turned the monthly charge off; the sweep then lets the period run out. */
     renewalCanceledAt: timestamp("renewal_canceled_at", { withTimezone: true }),
+    /** The running period this purchase closed; it comes back when the customer withdraws from the purchase. */
+    replacesId: integer("replaces_id").references((): AnyPgColumn => subscriptions.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
@@ -2102,7 +2107,7 @@ export const subscriptions = pgTable(
 );
 
 export type Subscription = typeof subscriptions.$inferSelect;
-export type SubscriptionStatus = "active" | "past_due" | "canceled" | "expired";
+export type SubscriptionStatus = "active" | "past_due" | "canceled" | "expired" | "withdrawn";
 
 // Payments — one row per charge from any channel (web card gateway, later Stars).
 // `(provider, charge_id)` is unique: the exactly-once anchor a repeated provider
@@ -2127,6 +2132,13 @@ export const payments = pgTable(
     subscriptionId: integer("subscription_id").references(() => subscriptions.id, { onDelete: "set null" }),
     /** On a renewal: the end of the period it continues, so that one month is never charged twice. Null on a purchase. */
     renewsFrom: timestamp("renews_from", { withTimezone: true }),
+    /** Where the payer asked the provider to write to; our confirmation of the order goes there. */
+    email: text("email"),
+    /** When the confirmation of this charge was mailed. */
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    /** Set when the customer withdrew from the purchase: the whole charge is owed back until `refundedAt`. */
+    withdrawalId: integer("withdrawal_id").references((): AnyPgColumn => withdrawals.id, { onDelete: "set null" }),
+    refundedAt: timestamp("refunded_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     paidAt: timestamp("paid_at", { withTimezone: true }),
   },
@@ -2135,6 +2147,29 @@ export const payments = pgTable(
     index("payments_subscription_idx").on(t.subscriptionId),
     index("payments_user_idx").on(t.userId),
   ],
+);
+
+/** A customer's withdrawal from a purchase (Civil Code § 1830a): what they sent, kept as the proof of it. */
+export const withdrawals = pgTable(
+  "withdrawals",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    paymentId: integer("payment_id")
+      .references((): AnyPgColumn => payments.id, { onDelete: "cascade" })
+      .notNull()
+      .unique(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    /** The sentence the customer confirmed, in their language. */
+    statement: text("statement").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    /** When the confirmation of receipt was mailed. */
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+  },
+  (t) => [index("withdrawals_user_idx").on(t.userId)],
 );
 
 // ─────────────────────────────────────────────

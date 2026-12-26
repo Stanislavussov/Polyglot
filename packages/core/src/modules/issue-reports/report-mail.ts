@@ -5,9 +5,8 @@ import type {
   ReportedIssue,
   ReportedIssueRepository,
 } from "../../ports/reported-issue.repository.js";
+import { SUPPORT_MAILBOX } from "../subscriptions/seller.js";
 
-/** The public support address; the domain's registrar forwards it to the team's inbox. */
-const SUPPORT_MAILBOX = "support@polyglot.monster";
 // Not the support address itself: a mailbox that receives mail from its own address may file it as spoofed.
 const REPORT_SENDER = "Polyglot reports <reports@polyglot.monster>";
 

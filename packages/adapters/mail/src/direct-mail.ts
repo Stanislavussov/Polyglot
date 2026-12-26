@@ -1,6 +1,7 @@
 import { resolveMx } from "node:dns/promises";
 import type { MailMessage, MailPort } from "@polyglot/core";
 import { createTransport } from "nodemailer";
+import { toAttachments } from "./attachments.js";
 
 const SMTP_PORT = 25;
 const TIMEOUT_MS = 20_000;
@@ -35,14 +36,7 @@ export function createDirectMail({ heloName, port = SMTP_PORT, mailServers = mxH
       // the host name itself comes from unsigned DNS, and many mail servers have a mismatched one.
       tls: { rejectUnauthorized: false },
     });
-    await transport.sendMail({
-      ...message,
-      attachments: attachments?.map(({ filename, mime, bytes }) => ({
-        filename,
-        contentType: mime,
-        content: Buffer.from(bytes),
-      })),
-    });
+    await transport.sendMail({ ...message, attachments: toAttachments(attachments) });
   };
 
   return {

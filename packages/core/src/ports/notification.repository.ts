@@ -67,6 +67,7 @@ export interface NotificationRepository {
       notificationContext?: string | null;
       notificationBatchSize?: number;
       notificationChannel?: NotificationChannel;
+      newsEnabled?: boolean;
     },
   ): Promise<void>;
 }

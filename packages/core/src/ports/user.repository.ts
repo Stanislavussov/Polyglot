@@ -47,6 +47,8 @@ export interface UserLanguageSettings {
   notificationBatchSize: number;
   /** Absent only in hand-built fixtures; every stored row has one ('bot' by default). */
   notificationChannel?: NotificationChannel;
+  /** Whether messages about what is new may be sent. Absent only in hand-built fixtures. */
+  newsEnabled?: boolean;
   lastInteractionAt: Date | null;
   /** Last re-engagement ping of the current lapse episode; NULL once the user returns. */
   lastReengagementAt: Date | null;

@@ -175,6 +175,13 @@ Behavioral invariants, not API surface — read source for signatures.
   by our order id in the notification; with no notification either, the charge is made again a day later.
 - **Only a refused card ends a plan, after five nights** (Comgate's own advice, code 1500). An outage, any other code
   or missing keys throw: that row is logged as `subscription.renewal_failed`, stays, and the sweep goes on.
+- **A purchase can be undone for 14 days** (Civil Code § 1830a): `withdraw` ends the plan at once under the plan lock,
+  marks every charge of that subscription and gives back the period it replaced (`subscriptions.replaces_id`). Only the
+  newest purchase of a chain is offered; a renewal is the same contract and is not. The refund runs outside the lock.
+- **What a request leaves undone, the bot finishes.** Refunds Comgate did not accept (`payment.refund_failed`) and letters
+  that did not leave (`purchase_mail.failed`) are repeated by `finishOpenWork` while the database is awake.
+- **Letters go only from `createHostedSales`**: the order with the published terms, a receipt after a renewal, the receipt
+  of a withdrawal. The seller's name in them is compared with the website's by `seller.test.ts`.
 - **The whole flow is tested over HTTP** in `apps/web-api/src/payments.integration.test.ts`: the sandbox, the web
   server, Postgres and the bot's sweep. A new way to pay or to break gets a scenario there.
 - **The customer owns the renewal.** `subscriptions.renewal_canceled_at` set = the sweep never asks the provider;

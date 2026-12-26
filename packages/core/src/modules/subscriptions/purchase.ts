@@ -15,6 +15,12 @@ export function catalogPrice(settings: Pick<SettingsPort, "getPlanLimits">) {
   };
 }
 
+/** What a plan is called for people; its own id while the catalog does not know it. */
+export function planLabels(settings: Pick<SettingsPort, "getPlanLimits">) {
+  return async (plan: SubscriptionPlan): Promise<string> =>
+    (await settings.getPlanLimits()).find((row) => row.name === plan)?.label ?? plan;
+}
+
 /** The plans on sale, cheapest first — the one ladder every channel sells. */
 export function purchasableLadder(catalog: PlanLimitConfig[]): PricedPlan[] {
   return catalog

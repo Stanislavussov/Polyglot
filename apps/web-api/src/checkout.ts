@@ -1,9 +1,12 @@
-import { paymentRepository, subscriptionRepository, userRepository } from "@polyglot/adapter-db";
+import { paymentRepository, subscriptionRepository, userRepository, withdrawalRepository } from "@polyglot/adapter-db";
+import { createPublishedTerms, mailboxMailFromEnv } from "@polyglot/adapter-mail";
 import { comgateFromEnv } from "@polyglot/adapter-payments";
 import {
   catalogPrice,
-  createHostedCheckoutService,
-  type HostedCheckoutService,
+  createHostedSales,
+  type HostedSales,
+  type HostedSalesDeps,
+  planLabels,
   type SettingsPort,
 } from "@polyglot/core";
 
@@ -11,14 +14,22 @@ import {
 export function createWebCheckout(
   env: NodeJS.ProcessEnv,
   settings: Pick<SettingsPort, "getPlanLimits">,
-): HostedCheckoutService | undefined {
+  post: Partial<Pick<HostedSalesDeps, "mail" | "documents">> = {},
+): HostedSales | undefined {
   const provider = comgateFromEnv(env);
   if (!provider) return undefined;
-  return createHostedCheckoutService({
+  return createHostedSales({
     provider,
     payments: paymentRepository,
     subscriptions: subscriptionRepository,
+    withdrawals: withdrawalRepository,
     users: userRepository,
     priceOf: catalogPrice(settings),
+    labelOf: planLabels(settings),
+    langOf: async (userId) => (await userRepository.getSettings(userId))?.interfaceLang,
+    planUrl: `${env.WEB_APP_ORIGIN ?? ""}/plan/`,
+    mail: mailboxMailFromEnv(env),
+    documents: createPublishedTerms(),
+    ...post,
   });
 }

@@ -56,6 +56,7 @@ export const ROUTE_FEATURES: Record<string, RouteFeature | null> = {
   "POST /api/plan/checkout": null,
   "POST /api/plan/renewal": null,
   "POST /api/plan/settle": null,
+  "POST /api/plan/withdraw": null,
   "POST /api/payments/comgate/notify": null,
   "POST /api/report": null,
   "GET /api/loader/:kind": null,

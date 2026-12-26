@@ -171,6 +171,8 @@ export interface NotificationSettings {
   timezone: string;
   context: string | null;
   channel: NotificationChannel;
+  /** News about the product in Telegram; null (or absent in an old cached copy) = no Telegram. */
+  news?: boolean | null;
   /** VAPID key for this device's subscription; null = the server has Web Push off. */
   pushPublicKey: string | null;
   options: { types: NotificationType[]; batchSizes: number[]; maxTimes: number };
@@ -179,7 +181,7 @@ export interface NotificationSettings {
 export type NotificationChannel = "bot" | "web";
 
 export type NotificationPatch = Partial<
-  Pick<NotificationSettings, "enabled" | "times" | "type" | "batchSize" | "timezone" | "context" | "channel">
+  Pick<NotificationSettings, "enabled" | "times" | "type" | "batchSize" | "timezone" | "context" | "channel" | "news">
 >;
 
 export interface PushSubscriptionBody {
@@ -227,6 +229,18 @@ export interface PlanOffer {
 
 export type SettleOutcome = "granted" | "already" | "pending" | "failed" | "unknown";
 
+export interface WithdrawalOffer {
+  paymentId: number;
+  planLabel: string;
+  amountMinor: number;
+  order: string;
+  paidAt: string;
+  /** The last day to withdraw. */
+  until: string;
+  /** Known from the payment; null when the payment page did not tell. */
+  email: string | null;
+}
+
 export interface PlanInfo {
   current: {
     name: string;
@@ -243,6 +257,8 @@ export interface PlanInfo {
   /** Opened for this learner on top of the plan. */
   personal: { features: string[]; limits: Record<string, { count: number }> | null; expiresAt: string | null }[];
   plans: PlanOffer[];
+  /** Purchases that can still be withdrawn from, newest first. */
+  withdrawable: WithdrawalOffer[];
   /** The site sells by card; false = buying happens in the bot via `upgradeUrl`. */
   checkout: boolean;
   /** A bought plan is charged again every month until switched off; false = it is bought for one month. */

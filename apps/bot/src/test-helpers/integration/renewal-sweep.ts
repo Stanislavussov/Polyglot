@@ -1,6 +1,7 @@
 import { subscriptionRepository, userRepository } from "@polyglot/adapter-db";
 import {
   createSubscriptionService,
+  type HostedSalesDeps,
   type RenewalSweepResult,
   type SettingsPort,
   type SubscriptionRepository,
@@ -18,7 +19,14 @@ export async function sweepRenewals(
     env = {},
     mock,
     settings,
-  }: { at?: Date; env?: NodeJS.ProcessEnv; mock?: string; settings?: Pick<SettingsPort, "getPlanLimits"> } = {},
+    post,
+  }: {
+    at?: Date;
+    env?: NodeJS.ProcessEnv;
+    mock?: string;
+    settings?: Pick<SettingsPort, "getPlanLimits">;
+    post?: Pick<HostedSalesDeps, "mail" | "documents">;
+  } = {},
 ): Promise<RenewalSweepResult> {
   const mine = new Set(typeof userIds === "number" ? [userIds] : userIds);
   const subscriptions: SubscriptionRepository = Object.assign(
@@ -29,7 +37,7 @@ export async function sweepRenewals(
     },
   );
   return createSubscriptionService({
-    payment: renewalPaymentPort(mock, env, settings),
+    payment: renewalPaymentPort(mock, env, settings, post),
     subscriptions,
     users: userRepository,
   }).processRenewals(at);

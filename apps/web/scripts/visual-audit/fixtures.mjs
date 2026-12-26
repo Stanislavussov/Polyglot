@@ -86,6 +86,7 @@ export function fixtures(long, ui = "en") {
       timezone: "Europe/Prague",
       context: long ? W.sentence : null,
       channel: "bot",
+      news: true,
       pushPublicKey: null,
       options: { types: ["suggested", "srs", "contextual", "expressions"], batchSizes: [3, 5, 10], maxTimes: 4 },
     },
@@ -326,7 +327,9 @@ export function fixtures(long, ui = "en") {
     "GET /template": { fields: { synonyms: true, examples: true, alternatives: false, equivalentNote: true, connotationWarning: true }, custom: long },
     "POST /template/preview": { ...card, translations: [card.translations[0]] },
     "POST /plan/renewal": { renews: false },
+    "POST /plan/withdraw": { receivedAt: "2026-12-26T10:00:00Z" },
     "GET /plan": {
+      withdrawable: process.env.TRIAL ? [] : [{ paymentId: 1, planLabel: "Plus", amountMinor: 500, order: "AB12-CD34-EF56", paidAt: "2026-12-20T10:00:00Z", until: "2027-01-04T10:00:00Z", email: long ? "an.extremely.long.address.of.a.payer@mail.example-company.com" : "payer@example.com" }],
       current: { name: "plus", label: "Plus", translationLimit: null, features: ["mentor"], periodEnd: "2027-01-01T00:00:00Z", trial: Boolean(process.env.TRIAL), renews: process.env.TRIAL ? null : true, renewalPriceCents: process.env.TRIAL ? null : 500 },
       personal: [{ features: long ? ["etymology", "clarification", "mentor"] : ["extension", "etymology"], limits: { extension: { count: 100, window: "day" } }, expiresAt: "2027-02-21T00:00:00Z" }, ...(long ? [{ features: ["voiceInput"], expiresAt: null }] : [])],
       plans,

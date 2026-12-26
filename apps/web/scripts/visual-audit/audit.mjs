@@ -1327,6 +1327,37 @@ async function planLinkWalk(page, shot) {
   return { plans };
 }
 
+/** Withdrawing from a purchase: the statement, Escape back to the button, then the page that says it was received. */
+async function withdrawalWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const button = page.locator(".card:not(li):not(section) > button.btn-secondary").first();
+  const sheet = page.locator("[role=dialog]:has(#withdrawal-form)");
+  await button.click();
+  await sheet.waitFor();
+  await page.waitForTimeout(500);
+  check.stages.statement = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
+  await shot("statement", false);
+  await page.keyboard.press("Escape");
+  await sheet.waitFor({ state: "detached" });
+  if (!(await button.evaluate((element) => element === document.activeElement))) throw new Error("focus did not return to the withdrawal button");
+  await button.click();
+  await sheet.locator("#withdrawal-name").fill("Jana Nováková");
+  const sent = page.waitForRequest((request) => request.url().endsWith("/api/plan/withdraw"));
+  await sheet.locator("button[type=submit]").click();
+  const { name, email } = (await sent).postDataJSON();
+  if (name !== "Jana Nováková" || !email.includes("@")) throw new Error("the statement was sent without a name or an address");
+  await sheet.waitFor({ state: "detached" });
+  if (!(await page.evaluate(() => document.activeElement?.matches("header p")))) throw new Error("focus was lost after the withdrawal");
+  await check("withdrawn");
+  return check.stages;
+}
+
+/** Both ways out on the plan page, one after the other. */
+async function planWalk(page, shot) {
+  const renewal = await renewalOffWalk(page, shot);
+  return { ...renewal, ...(await withdrawalWalk(page, shot)) };
+}
+
 /** Turning the renewal off: the question, Escape back to the button, then the page that says it is off. */
 async function renewalOffWalk(page, shot) {
   const check = stageChecker(page, shot);
@@ -1579,7 +1610,7 @@ async function audit() {
           icons: iconsWalk,
           words: reactionWalk,
           locked: lockedWalk,
-          plan: process.env.TRIAL ? undefined : renewalOffWalk,
+          plan: process.env.TRIAL ? undefined : planWalk,
           planlink: planLinkWalk,
           videos: videoWalk,
           articles: articleWalk,

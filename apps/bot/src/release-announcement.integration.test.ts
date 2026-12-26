@@ -18,7 +18,9 @@ import {
 } from "@polyglot/adapter-db";
 import { noteId } from "@polyglot/core";
 import { describe, expect, it, vi } from "vitest";
+import { NEWS_OFF_CALLBACK } from "./release-announcement.js";
 import { runPendingAnnouncements } from "./release-announcement.wiring.js";
+import { callbackQueryUpdate, createBotHarness } from "./test-helpers/integration/bot-harness.js";
 import { uniqueTelegramId } from "./test-helpers/integration/id-factory.js";
 
 const FIRST = "First change.";
@@ -140,6 +142,44 @@ describe("release announcement worker", () => {
     expect(finished?.status).toBe("sent");
     expect(finished?.result?.delivered).toBe(0);
     expect(Number(finished?.result?.failed)).toBeGreaterThanOrEqual(1);
+  });
+
+  it("stops writing after the button under the news, until the reader turns the news on in the settings", async () => {
+    // Arrange — a reader with one announcement in the chat.
+    const { userId, telegramId } = await seedTester("en");
+    const messenger = makeMessenger();
+    await enqueue();
+    await runPendingAnnouncements(messenger);
+    expect(callsTo(messenger, telegramId)).toHaveLength(1);
+    const harness = await createBotHarness();
+    const tap = (data: string) =>
+      harness.dispatch(callbackQueryUpdate({ chatId: telegramId, fromId: telegramId, messageId: 4242, data }));
+
+    // Act — the button, tapped by somebody who has not finished the introduction yet.
+    harness.sent.length = 0;
+    await tap(NEWS_OFF_CALLBACK);
+
+    // Assert — answered, the button gone, stored; the next news does not come.
+    expect(harness.sent.find(({ method }) => method === "answerCallbackQuery")?.payload.text).toBe(
+      "Product news — off",
+    );
+    expect(harness.sent.map(({ method }) => method)).toContain("editMessageReplyMarkup");
+    expect((await userRepository.getSettings(userId))?.newsEnabled).toBe(false);
+    const NEXT = `Third change for ${telegramId}.`;
+    const next = { notes: [{ id: noteId(NEXT), texts: { en: NEXT } }], audienceGroups: ["tester" as const] };
+    await releaseAnnouncementJobRepository.enqueue({ ...next, createdBy: "editor@polyglot.test" });
+    await runPendingAnnouncements(messenger);
+    expect(callsTo(messenger, telegramId)).toHaveLength(1);
+
+    // Act — on again in the notification settings, which open after the introduction.
+    await userRepository.markOnboarded(userId);
+    await tap("set:notif:news");
+
+    // Assert — what was missed comes with the next send.
+    expect((await userRepository.getSettings(userId))?.newsEnabled).toBe(true);
+    await releaseAnnouncementJobRepository.enqueue({ ...next, createdBy: "editor@polyglot.test" });
+    await runPendingAnnouncements(messenger);
+    expect(callsTo(messenger, telegramId)[1]).toContain(NEXT);
   });
 
   it("claims a job once, so two ticks never send the same announcement twice", async () => {

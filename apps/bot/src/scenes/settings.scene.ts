@@ -197,6 +197,7 @@ export function buildNotifSubText(
   notifContext: string | null,
   batchSize: number = DEFAULT_NOTIFICATION_BATCH_SIZE,
   channel: NotificationChannel = "bot",
+  newsEnabled = true,
 ): string {
   const statusLine = notifEnabled ? t("settingsNotifStatusOn", lang) : t("settingsNotifStatusOff", lang);
 
@@ -221,6 +222,7 @@ export function buildNotifSubText(
     );
   }
 
+  lines.push(t(newsEnabled ? "settingsNewsOn" : "settingsNewsOff", lang));
   return lines.join("\n");
 }
 
@@ -253,6 +255,8 @@ export function buildNotifSubKeyboard(
     }
     kb.text(t("settingsNotifChooseTemplate", lang), `set:card${CARD_TEMPLATE_FROM_NOTIFICATIONS}`).row();
   }
+  // Outside the reminders' switch: news can be refused, or wanted, whatever is chosen there.
+  kb.text(t("settingsNewsToggle", lang), "set:notif:news").row();
   kb.text(`⬅️ ${t("back", lang)}`, "set:notif:back").row();
   return kb;
 }

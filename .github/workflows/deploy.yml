@@ -289,6 +289,8 @@ jobs:
           echo "RELEASE_ID=${{ github.sha }}" >> .env
           echo "RELEASE_AUDIENCE_GROUPS=admin,tester" >> .env
           echo "MOCK_PAYMENTS=${{ env.DEPLOY_ENV == 'production' && 'off' || 'on' }}" >> .env
+          # Letters to customers. Production only: dev runs on a copy of the production database and would write to real people.
+          echo "SMTP_URL=${{ env.DEPLOY_ENV == 'production' && secrets.SMTP_URL || '' }}" >> .env
           # Mails feedback reports to support@polyglot.monster; needs no account or key.
           echo "REPORT_MAIL=${{ env.DEPLOY_ENV == 'production' && 'on' || 'off' }}" >> .env
 

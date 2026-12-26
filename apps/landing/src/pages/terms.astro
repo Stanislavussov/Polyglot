@@ -1,6 +1,6 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
-import { SELLER, SUPPORT_EMAIL } from "../links";
+import { SELLER, SUPPORT_EMAIL, WEB_APP_URL } from "../links";
 
 const h2 = "mt-10 mb-3 scroll-mt-6 text-2xl font-bold";
 const h3 = "mt-6 mb-2 text-lg font-bold";
@@ -50,7 +50,7 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
       <ul class={list}>
         <li>Polyglot Monster helps you learn languages. AI writes most of its answers, and <strong>AI can be wrong</strong>. Check anything important with a person who knows.</li>
         <li>You can use it for free. A paid plan renews every month until you turn the renewal off.</li>
-        <li>Changed your mind? Write to us within 14 days of buying and you get the full amount back.</li>
+        <li>Changed your mind? Press “Withdraw from the contract” on the Plans page or write to us within 14 days of buying, and you get the full amount back.</li>
         <li>Do not break the law with it, do not harm other people, and do not record anyone without asking them.</li>
       </ul>
       <p class="text-ink-muted mt-3">This summary only helps you find your way. The full text below is what counts.</p>
@@ -70,6 +70,7 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
     <p class={next}>
       Contact for everything, including complaints, reports of illegal content and questions from authorities:
       <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a>, or a letter to the address above. You can write in English or Czech, and a person answers.
+      {SELLER.phone && <>Phone: <a href={`tel:${SELLER.phone.replace(/\s/g, "")}`} class="text-link">{SELLER.phone}</a>.</>}
     </p>
 
     <h2 id="service" class={h2}>{title.service}</h2>
@@ -187,7 +188,7 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
     <h2 id="payment" class={h2}>{title.payment}</h2>
     <ul class={list}>
       <li><strong>Price:</strong> in euros and final. The seller is not a VAT payer, and we add no fees. If your card uses another currency, your bank converts the amount and may charge for it.</li>
-      <li><strong>Payment:</strong> on the page of Comgate, a Czech payment company, by card, Apple Pay or Google Pay. We never see your card number. The contract is made when the payment is confirmed. It is made in English, or in Czech if you use the service in Czech, and we keep a record of the purchase.</li>
+      <li><strong>Payment:</strong> on the page of Comgate, a Czech payment company, by card, Apple Pay or Google Pay. We never see your card number. The contract is made when the payment is confirmed. It is made in English, or in Czech if you use the service in Czech, and we keep a record of the purchase. We confirm every purchase by email, with these terms attached, and send a receipt after every renewal, to the address you give on the payment page.</li>
       <li><strong>Start:</strong> by paying you ask us to open the plan at once, without waiting for the 14 days in which you may withdraw to pass. You keep the right to withdraw, and using the plan in that time costs you nothing if you do.</li>
       <li><strong>Shortest term:</strong> one month. There is no longer commitment, no deposit and no fee for leaving.</li>
       <li><strong>Renewal:</strong> when you buy a renewing plan, you agree that the same card is charged once a month, on the day the paid period ends, until you turn the renewal off. The Plans page always shows the date and the amount of the next charge. If your purchase does not renew, the page says so before you pay.</li>
@@ -208,9 +209,10 @@ const title = Object.fromEntries(SECTIONS) as Record<(typeof SECTIONS)[number][0
     <h2 id="refunds" class={h2}>{title.refunds}</h2>
     <ul class={list}>
       <li><strong>You may withdraw from a purchase within 14 days of buying a plan</strong>, without giving a reason. The 14 days are counted from the day after the purchase, and it is enough to send your message before they end. We return the full amount, even if you have used the plan.</li>
-      <li><strong>How:</strong> write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> or send a letter to our address. Any clear message will do; you may use the form below, but you do not have to. We confirm by email, without delay, that we have received it.</li>
-      <li>We return the money within 14 days of your message, to the card you paid with, at no cost to you. The plan ends when we do.</li>
-      <li>If you withdraw after moving to a dearer plan, we return what you paid for the move and give you back the earlier plan for the days that were counted into the price.</li>
+      <li><strong>Online:</strong> press “Withdraw from the contract” on the <a href={`${WEB_APP_URL}plan/`} class="text-link">Plans page</a>. The button is there from the purchase to the end of the 14 days. Give your name and an email address, and press “Confirm the withdrawal”. We confirm by email, without delay, that we have received it, with its content, date and time.</li>
+      <li><strong>Or in your own words:</strong> write to <a href={`mailto:${SUPPORT_EMAIL}`} class="text-link">{SUPPORT_EMAIL}</a> or send a letter to our address. Any clear message will do; you may use the form below, but you do not have to. We confirm this by email too.</li>
+      <li>We return the money within 14 days of your message, to the card you paid with, at no cost to you. The plan ends when you confirm the withdrawal on the Plans page, or when we receive your message.</li>
+      <li>If you withdraw after moving to a dearer plan, we return what you paid for the move and give you back the earlier plan for the days that were counted into the price. You may then withdraw from the purchase of that plan as well, if its own 14 days are not over.</li>
       <li>Were you charged for a renewal you did not want? Write to us too, and we will look for a fair solution.</li>
     </ul>
 

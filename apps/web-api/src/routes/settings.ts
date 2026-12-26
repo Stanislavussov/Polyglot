@@ -46,6 +46,8 @@ const notificationPatchSchema = z
     timezone: z.string().min(1).max(64).optional(),
     context: z.string().trim().max(500).nullable().optional(),
     channel: z.enum(["bot", "web"] as const satisfies readonly NotificationChannel[]).optional(),
+    /** Messages about what is new in the product, which the bot sends to Telegram. */
+    news: z.boolean().optional(),
   })
   .strict();
 
@@ -94,6 +96,8 @@ export async function readSettings(services: WebServices, userId: number, vapidP
       timezone: settings?.timezone || "UTC",
       context: settings?.notificationContext ?? null,
       channel: settings?.notificationChannel ?? "bot",
+      /** null = no Telegram, so nothing to refuse. */
+      news: telegramId === null ? null : (settings?.newsEnabled ?? true),
       pushPublicKey: vapidPublicKey,
       options: { types: NOTIFICATION_TYPES, batchSizes: NOTIFICATION_BATCH_SIZES, maxTimes: MAX_NOTIFICATION_TIMES },
     },
@@ -193,8 +197,10 @@ export function settingsRoutes(app: FastifyInstance, services: WebServices, vapi
       ...(patch.batchSize !== undefined ? { notificationBatchSize: patch.batchSize } : {}),
       ...(patch.context !== undefined ? { notificationContext: patch.context || null } : {}),
       ...(patch.channel !== undefined ? { notificationChannel: patch.channel } : {}),
+      ...(patch.news !== undefined ? { newsEnabled: patch.news } : {}),
     };
     if (Object.keys(prefs).length > 0) await services.notificationRepository.updatePrefs(userId, prefs);
+    if (patch.news !== undefined) logEvent("settings.news_toggled", { to: patch.news, via: "web" });
     if (patch.timezone !== undefined) {
       await services.userRepository.updateSettings(userId, {
         interfaceLang: current?.interfaceLang ?? "en",

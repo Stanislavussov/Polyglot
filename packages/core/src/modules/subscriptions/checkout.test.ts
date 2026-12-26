@@ -37,6 +37,10 @@ function memoryPayments(): PaymentRepository & { rows: Payment[] } {
         subscriptionId: input.subscriptionId ?? null,
         renewsFrom: input.renewsFrom ?? null,
         monthlyAmountMinor: input.monthlyAmountMinor ?? null,
+        email: input.email ?? null,
+        confirmedAt: null,
+        withdrawalId: null,
+        refundedAt: null,
         createdAt: input.createdAt ?? NOW,
         paidAt: input.status === "paid" ? NOW : null,
       };
@@ -72,6 +76,16 @@ function memoryPayments(): PaymentRepository & { rows: Payment[] } {
     async findLastPaidForSubscription(subscriptionId) {
       return rows.filter((r) => r.subscriptionId === subscriptionId && r.status === "paid").at(-1) ?? null;
     },
+    async findById(id) {
+      return rows.find((r) => r.id === id) ?? null;
+    },
+    // Withdrawals and letters are covered over the real ledger, in apps/web-api/src/payments.integration.test.ts.
+    findPaidByUser: async () => [],
+    markWithdrawn: async () => [],
+    findRefundsDue: async () => [],
+    markRefunded: async () => undefined,
+    findUnconfirmed: async () => [],
+    markConfirmed: async () => undefined,
   };
 }
 
@@ -93,6 +107,7 @@ function memorySubscriptions(): SubscriptionRepository & { rows: Subscription[] 
         externalId: input.externalId ?? null,
         currentPeriodEnd: input.currentPeriodEnd,
         renewalCanceledAt: null,
+        replacesId: input.replacesId ?? null,
         createdAt: NOW,
         updatedAt: NOW,
       };
@@ -113,6 +128,9 @@ function memorySubscriptions(): SubscriptionRepository & { rows: Subscription[] 
     },
     async findExpired() {
       return [];
+    },
+    async findReplacements(id) {
+      return rows.filter((r) => r.replacesId === id);
     },
     async extend(id, end) {
       const row = rows.find((r) => r.id === id);
@@ -142,6 +160,7 @@ function fakeProvider(charge: ChargeState = { status: "paid", price: { amountMin
     createCheckout: vi.fn(async () => ({ chargeId: "ch-1", redirectUrl: "https://pay.example/ch-1" })),
     fetchCharge: vi.fn(async () => state.charge),
     chargeRenewal: vi.fn(async () => state.renewal),
+    refund: vi.fn(async () => undefined),
   };
   return provider;
 }

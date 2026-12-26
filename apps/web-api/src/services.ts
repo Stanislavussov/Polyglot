@@ -4,7 +4,7 @@ import type {
   EncyclopediaPort,
   ExtensionConnectionRepository,
   FriendRepository,
-  HostedCheckoutService,
+  HostedSales,
   LearnerProfileRepository,
   LoginVerifier,
   LookupHistoryRepository,
@@ -98,7 +98,7 @@ export type WebServices = Pick<
   /** Web-only until the bot gets articles. */
   articleVocabularyRepository: ArticleVocabularyRepository;
   /** Web-only card checkout; absent while the shop has no provider credentials — the page then links to the bot. */
-  hostedCheckout?: HostedCheckoutService;
+  hostedCheckout?: HostedSales;
   /** Web-only "Sign in with Google"; absent without GOOGLE_CLIENT_ID. */
   googleLogin?: LoginVerifier;
   /** Web-only: Face ID, fingerprint or device PIN. */

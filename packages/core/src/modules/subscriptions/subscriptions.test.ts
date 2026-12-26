@@ -30,6 +30,7 @@ function makeSubscriptionRepo(overrides: Partial<SubscriptionRepository> = {}): 
       externalId: input.externalId ?? null,
       currentPeriodEnd: input.currentPeriodEnd,
       renewalCanceledAt: null,
+      replacesId: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     })),
@@ -37,6 +38,7 @@ function makeSubscriptionRepo(overrides: Partial<SubscriptionRepository> = {}): 
     findTrialByUser: vi.fn(async () => null),
     findUnbilledEnd: vi.fn(async () => null),
     findTrialsEndingBetween: vi.fn(async () => []),
+    findReplacements: vi.fn(async () => []),
     findExpired: vi.fn(async () => []),
     extend: vi.fn(async () => {}),
     updateStatus: vi.fn(async () => {}),
@@ -80,6 +82,7 @@ describe("subscription service — activate", () => {
       externalId: null,
       currentPeriodEnd: new Date("2026-09-01T00:00:00Z"),
       renewalCanceledAt: null,
+      replacesId: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -103,6 +106,7 @@ describe("subscription service — activate", () => {
       externalId: null,
       currentPeriodEnd: new Date("2026-07-20T00:00:00Z"),
       renewalCanceledAt: null,
+      replacesId: null,
       createdAt: new Date("2026-06-20T00:00:00Z"),
       updatedAt: new Date("2026-06-20T00:00:00Z"),
     };
@@ -145,6 +149,7 @@ function dueSubscription(id: number): Subscription {
     externalId: "card",
     currentPeriodEnd: new Date("2026-07-01T00:00:00Z"),
     renewalCanceledAt: null,
+    replacesId: null,
     createdAt: new Date("2026-06-01T00:00:00Z"),
     updatedAt: new Date("2026-06-01T00:00:00Z"),
   };
@@ -176,6 +181,7 @@ describe("subscription service — processRenewals", () => {
     externalId: null,
     currentPeriodEnd: new Date("2026-07-01T00:00:00Z"),
     renewalCanceledAt: null,
+    replacesId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -355,6 +361,7 @@ describe("onboarding trial — grant", () => {
       externalId: null,
       currentPeriodEnd: new Date("2026-08-01T00:00:00Z"),
       renewalCanceledAt: null,
+      replacesId: null,
       createdAt: new Date("2026-07-25T00:00:00Z"),
       updatedAt: new Date(),
     };
@@ -378,6 +385,7 @@ describe("onboarding trial — grant", () => {
       externalId: null,
       currentPeriodEnd: new Date("2026-10-01T00:00:00Z"),
       renewalCanceledAt: null,
+      replacesId: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     };
@@ -402,6 +410,7 @@ describe("onboarding trial — processRenewals never bills it", () => {
     externalId: null,
     currentPeriodEnd: new Date("2026-09-18T12:00:00Z"),
     renewalCanceledAt: null,
+    replacesId: null,
     createdAt: new Date("2026-09-11T12:00:00Z"),
     updatedAt: new Date(),
   };

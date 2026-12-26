@@ -87,7 +87,17 @@ async function buildNotifSubScreen(ctx: BotContext): Promise<{ text: string; key
   const channel = settings?.notificationChannel ?? "bot";
 
   return {
-    text: buildNotifSubText(lang, notifEnabled, notifTimes, notifType, timezone, notifContext, batchSize, channel),
+    text: buildNotifSubText(
+      lang,
+      notifEnabled,
+      notifTimes,
+      notifType,
+      timezone,
+      notifContext,
+      batchSize,
+      channel,
+      settings?.newsEnabled,
+    ),
     keyboard: buildNotifSubKeyboard(lang, notifEnabled, notifType, channel),
   };
 }
@@ -628,6 +638,25 @@ export async function handleSetNotifChannelBotCallback(ctx: BotContext): Promise
   const lang = await getLang(ctx);
   await ctx.answerCallbackQuery({ text: t("settingsNotifChannelToBot", lang) });
   await showNotifSubMenu(ctx);
+}
+
+async function setNews(ctx: BotContext, newsEnabled: boolean): Promise<void> {
+  await ctx.services.notificationRepository.updatePrefs(ctx.user.id, { newsEnabled });
+  logEvent("settings.news_toggled", { to: newsEnabled, via: "bot" });
+  await ctx.answerCallbackQuery({ text: t(newsEnabled ? "settingsNewsOn" : "settingsNewsOff", await getLang(ctx)) });
+}
+
+/** set:notif:news — product news on or off */
+export async function handleSetNewsToggleCallback(ctx: BotContext): Promise<void> {
+  const settings = await ctx.services.userRepository.getSettings(ctx.user.id);
+  await setNews(ctx, settings?.newsEnabled === false);
+  await showNotifSubMenu(ctx);
+}
+
+/** news:off — the button under every announcement. The news stays readable; only the button goes, as the answer. */
+export async function handleNewsOffCallback(ctx: BotContext): Promise<void> {
+  await setNews(ctx, false);
+  await editMessageReplyMarkupOrIgnore(ctx);
 }
 
 /** set:notif:back — return to settings main menu from notif sub-menu */

@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { noteId, type User } from "@polyglot/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  type ReaderLangs,
+  type AnnouncementReader,
+  NEWS_OFF_CALLBACK,
   type ReleaseAnnouncementRepository,
   sendReleaseAnnouncement,
   type TelegramMessenger,
@@ -50,7 +51,7 @@ function makeRepository(
   options: {
     deliveredKeys?: Record<number, readonly string[]>;
     externalIds?: Record<number, string>;
-    langs?: Record<number, ReaderLangs>;
+    langs?: Record<number, AnnouncementReader>;
   } = {},
 ): ReleaseAnnouncementRepository {
   const { deliveredKeys = {}, externalIds = { 1: "111", 2: "222", 3: "333" }, langs = {} } = options;
@@ -71,7 +72,7 @@ function makeRepository(
     recordNotificationDelivery: vi.fn<ReleaseAnnouncementRepository["recordNotificationDelivery"]>(() =>
       Promise.resolve(),
     ),
-    getReaderLangs: vi.fn<ReleaseAnnouncementRepository["getReaderLangs"]>((userId) =>
+    getReader: vi.fn<ReleaseAnnouncementRepository["getReader"]>((userId) =>
       Promise.resolve(langs[userId] ?? { interfaceLang: "en", nativeLang: "en" }),
     ),
   };
@@ -128,8 +129,41 @@ describe("sendReleaseAnnouncement", () => {
     expect(messenger.sendMessage).toHaveBeenCalledWith(111, expect.stringContaining(`• ${EN_FIRST}`), {
       parse_mode: "HTML",
       disable_web_page_preview: true,
+      reply_markup: expect.anything(),
     });
     expect(messenger.sendMessage).not.toHaveBeenCalledWith(333, expect.any(String), expect.anything());
+  });
+
+  it("says who writes and offers a way to refuse the news, in every announcement", async () => {
+    const messenger = makeMessenger();
+
+    await sendReleaseAnnouncement(
+      { RELEASE_ID: "release-1", RELEASE_AUDIENCE_GROUPS: "tester", RELEASE_NOTES_DIR: notesDir() },
+      messenger,
+      makeRepository([makeUser({ id: 2, audienceGroup: "tester" })]),
+    );
+
+    const [, text, options] = vi.mocked(messenger.sendMessage).mock.calls[0] ?? [];
+    expect(text).toMatch(/<i>This is news from Polyglot Monster\.<\/i>$/);
+    expect(options?.reply_markup.inline_keyboard).toEqual([
+      [{ text: "🔕 No more news", callback_data: NEWS_OFF_CALLBACK }],
+    ]);
+  });
+
+  it("skips a reader who refused the news, and records nothing as read", async () => {
+    const repository = makeRepository([makeUser({ id: 2, audienceGroup: "tester" })], {
+      langs: { 2: { interfaceLang: "en", nativeLang: "en", newsEnabled: false } },
+    });
+    const messenger = makeMessenger();
+
+    await sendReleaseAnnouncement(
+      { RELEASE_ID: "release-1", RELEASE_AUDIENCE_GROUPS: "tester", RELEASE_NOTES_DIR: notesDir() },
+      messenger,
+      repository,
+    );
+
+    expect(messenger.sendMessage).not.toHaveBeenCalled();
+    expect(repository.recordReleaseAnnouncementDelivery).not.toHaveBeenCalled();
   });
 
   it("writes one delivery row per note, and journals which notes went", async () => {

@@ -72,6 +72,7 @@ describe("comgate sandbox", () => {
       status: "paid",
       price: { amountMinor: 500, currency: "USD" },
       orderId: "u7-1",
+      email: "payer@example.com",
     });
 
     const renewal = await provider.chargeRenewal(checkout.chargeId, { ...order, orderId: "u7-2" });

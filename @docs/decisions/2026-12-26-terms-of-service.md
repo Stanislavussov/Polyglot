@@ -37,13 +37,19 @@ within a month; an answer about which safeguard covers a company outside the EU.
 A new feature works in a way the page does not describe, or a new company receives data: update the terms and the
 privacy policy in the same change, on both terms pages, English and Czech.
 
+## Built later the same day
+
+- **The withdrawal button** (§ 1830a, in force from 2027-01-01): on the Plans page, for 14 days after a purchase. The plan
+  ends at once, the money goes back through Comgate, and a plan the purchase replaced comes back.
+- **Letters** after a purchase (§ 1824a, § 1827), after every renewal (Comgate asks for it) and after a withdrawal.
+  They need a mailbox: until `SMTP_URL` is set none leaves.
+- **A way to refuse product news in Telegram** (480/2004 § 7): under every announcement, in the bot's settings and on the site.
+
 ## Still missing against the law
 
-- **A phone number** on the terms page (§ 1811 and § 1820 ask for one; we have none to print).
-- **The withdrawal button** (§ 1830a, in force from 2027-01-01, no transition period; fine up to 5 million CZK).
-- **The email after a purchase** with the order and the terms (§ 1824a, § 1827; fine up to 5 million CZK). Comgate also
-  asks for a confirmation after each repeated charge.
-- **A way to refuse product news in Telegram** (480/2004 § 7): release announcements go to every active user and offer none.
+The working list is `@docs/tasks/103-before-payments-go-live.md`.
+
+- **A phone number** on the terms page (§ 1811 and § 1820 ask for one; the owner gives it later; `SELLER.phone` prints it).
 - **VAT:** buying services from foreign companies (OpenRouter, Neon) makes a Czech company an *identifikovaná osoba*
   (235/2004 § 6h), registration within 15 days (§ 97). Choosing Comgate does not prevent it. For the accountant, together
   with sales to consumers in other countries (§ 10i, 10,000 EUR a year in the EU).

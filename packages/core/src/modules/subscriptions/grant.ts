@@ -53,5 +53,9 @@ export async function grantPaidPeriod(
   );
   const month = addOneMonth(start).getTime() - start.getTime();
   await deps.users.updateSubscriptionPlan(period.userId, period.plan);
-  return deps.subscriptions.create({ ...period, currentPeriodEnd: new Date(start.getTime() + month * months) });
+  return deps.subscriptions.create({
+    ...period,
+    replacesId: existing?.id ?? null,
+    currentPeriodEnd: new Date(start.getTime() + month * months),
+  });
 }

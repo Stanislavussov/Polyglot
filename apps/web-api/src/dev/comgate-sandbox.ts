@@ -22,6 +22,10 @@ export interface SandboxFaults {
   onlyCard?: string;
   /** The status call answers 503 without a Comgate code. */
   statusDown?: boolean;
+  /** Refunds are refused, as when the shop's balance is too low. */
+  refunds?: "refused";
+  /** What the payer types on the payment page; empty = the page asks for no address. */
+  payerEmail?: string;
   /** Notifications never arrive, or arrive as a form, the way older shops get them. */
   pushes?: "lost" | "form";
 }
@@ -40,6 +44,8 @@ export interface SandboxConfig {
 export type ComgateSandbox = Server & {
   /** Charges paid with the card that this payment saved, itself included. */
   paidCharges(initialTransId: string): number;
+  /** What was returned of one charge, in cents. */
+  refunded(transId: string): number;
 };
 
 type Status = "PENDING" | "PAID" | "CANCELLED";
@@ -54,6 +60,7 @@ interface Transaction {
   status: Status;
   initRecurring: boolean;
   recurringOf: string | null;
+  refunded: number;
   urlPaid: string | null;
   urlCancelled: string | null;
   createdAt: Date;
@@ -159,6 +166,7 @@ export function createComgateSandbox(config: SandboxConfig): ComgateSandbox {
       status: "PENDING",
       initRecurring: input.initRecurring === true,
       recurringOf: null,
+      refunded: 0,
       urlPaid: typeof input.url_paid === "string" ? input.url_paid : null,
       urlCancelled: typeof input.url_cancelled === "string" ? input.url_cancelled : null,
       createdAt: new Date(),
@@ -186,12 +194,25 @@ export function createComgateSandbox(config: SandboxConfig): ComgateSandbox {
       status: fault === "pending" ? "PENDING" : "PAID",
       initRecurring: false,
       recurringOf: initial.transId,
+      refunded: 0,
       createdAt: new Date(),
     };
     transactions.set(tx.transId, tx);
     log(`recurring ${tx.transId} on ${initial.transId} ${tx.status} ${money(tx)}`);
     if (fault === "unanswered") return { code: 0, message: "unanswered", transId: tx.transId };
     return { code: 0, message: "OK", transId: tx.transId };
+  }
+
+  function refund(input: Record<string, unknown>): { code: number; message: string } {
+    const tx = typeof input.transId === "string" ? transactions.get(input.transId) : undefined;
+    if (tx?.status !== "PAID") return { code: 1400, message: "Payment not found" };
+    if (faults.refunds === "refused") return { code: 1399, message: "Not enough funds" };
+    if (typeof input.amount !== "number" || input.amount <= 0 || tx.refunded + input.amount > tx.price) {
+      return { code: 1309, message: "Invalid amount" };
+    }
+    tx.refunded += input.amount;
+    log(`refund of ${tx.transId} ${input.amount}`);
+    return { code: 0, message: "OK" };
   }
 
   function checkoutPage(tx: Transaction): string {
@@ -213,7 +234,7 @@ ${button("paid", "Pay by card", "pay")}${button("paid", "Apple Pay")}${button("p
       .reverse()
       .map(
         (tx) =>
-          `<tr><td>${tx.transId}</td><td>${tx.recurringOf ? `renewal of ${tx.recurringOf}` : escapeHtml(tx.label)}</td><td>${money(tx)}</td><td>${tx.status}</td></tr>`,
+          `<tr><td>${tx.transId}</td><td>${tx.recurringOf ? `renewal of ${tx.recurringOf}` : escapeHtml(tx.label)}</td><td>${money(tx)}</td><td>${tx.refunded ? "REFUNDED" : tx.status}</td></tr>`,
       )
       .join("");
     return `<h1>Comgate sandbox</h1>
@@ -257,6 +278,9 @@ ${button("paid", "Pay by card", "pay")}${button("paid", "Apple Pay")}${button("p
           }
           return json(response, 200, charged);
         }
+        if (request.method === "POST" && path === "/v2.0/refund.json") {
+          return json(response, 200, refund(JSON.parse((await readBody(request)) || "{}")));
+        }
         return json(response, 404, { code: 1100, message: "Unknown endpoint" });
       }
 
@@ -266,6 +290,7 @@ ${button("paid", "Pay by card", "pay")}${button("paid", "Apple Pay")}${button("p
       if (tx && request.method === "GET" && !pay?.[2]) return html(response, checkoutPage(tx));
       if (tx && request.method === "POST" && pay?.[2] && tx.status === "PENDING") {
         tx.status = pay[2] === "paid" ? "PAID" : "CANCELLED";
+        tx.email ||= faults.payerEmail ?? "payer@example.com";
         log(`checkout ${tx.transId} → ${tx.status}`);
         // Comgate pushes before the customer's browser is back on the shop.
         await push(tx);
@@ -288,6 +313,7 @@ ${button("paid", "Pay by card", "pay")}${button("paid", "Apple Pay")}${button("p
   });
 
   return Object.assign(server, {
+    refunded: (id: string) => transactions.get(id)?.refunded ?? 0,
     paidCharges: (initialTransId: string) =>
       [...transactions.values()].filter(
         (tx) => tx.status === "PAID" && (tx.transId === initialTransId || tx.recurringOf === initialTransId),

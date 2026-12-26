@@ -52,6 +52,7 @@ import {
   ONBOARDING_CALLBACK_PATTERN,
   onboardingTextMiddleware,
 } from "./onboarding/onboarding-handlers.js";
+import { NEWS_OFF_CALLBACK } from "./release-announcement.js";
 import { handleDictionaryCommand } from "./scenes/dictionary.scene.js";
 import { handleFlashcardCommand } from "./scenes/flashcard.scene.js";
 import { handleGrammarCheckCommand } from "./scenes/grammar-check.scene.js";
@@ -133,6 +134,7 @@ import { handleRetryCallback } from "./scenes/helpers/retry.helper.js";
 import {
   CARD_TEMPLATE_PATTERN,
   CARD_TOGGLE_PATTERN,
+  handleNewsOffCallback,
   handleNotifSettingsCallback,
   handleSetBackCallback,
   handleSetCardCallback,
@@ -147,6 +149,7 @@ import {
   handleSetLearnToggleCallback,
   handleSetNativeCallback,
   handleSetNativeSelectCallback,
+  handleSetNewsToggleCallback,
   handleSetNotifBackCallback,
   handleSetNotifBatchCallback,
   handleSetNotifBatchSelectCallback,
@@ -534,6 +537,8 @@ export function createPolyglotBot(options: CreatePolyglotBotOptions): Bot<BotCon
   onCallback("set:notif:context:cancel", handleSetNotifContextCancelCallback);
   onCallback("set:notif:back", handleSetNotifBackCallback);
   onCallback("set:notif:channel:bot", handleSetNotifChannelBotCallback);
+  onCallback("set:notif:news", handleSetNewsToggleCallback);
+  onCallback(NEWS_OFF_CALLBACK, handleNewsOffCallback);
   onCallback("set:tpls", handleSetTemplatesCallback);
   onCallback("set:tpl", handleSetTemplateCallback);
   onCallback(CARD_TEMPLATE_PATTERN, handleSetCardCallback);

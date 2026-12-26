@@ -95,6 +95,11 @@
       </div>
     </template>
 
+    <label v-if="typeof notif.news === 'boolean'" class="flex min-h-11 cursor-pointer items-center gap-3 border-t border-line pt-4 text-sm font-medium">
+      <input type="checkbox" role="switch" class="switch" :checked="notif.news" @change="save({ news: !notif.news })" />
+      {{ t("web.notif.news") }}
+    </label>
+
     <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(failed) }}</p>
     <p v-else-if="saved" role="status" class="text-sm text-primary-soft-fg">{{ t("web.common.saved") }}</p>
   </div>

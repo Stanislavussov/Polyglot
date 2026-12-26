@@ -25,6 +25,8 @@ services:
       - COMGATE_SECRET=${COMGATE_SECRET:-}
       - COMGATE_TEST=${COMGATE_TEST:-off}
       - COMGATE_RECURRING=${COMGATE_RECURRING:-off}
+      # Mailbox for letters to customers (orders, receipts, withdrawals); empty sends none.
+      - SMTP_URL=${SMTP_URL:-}
       # "on" mails feedback reports to support; otherwise they are only in the admin panel.
       - REPORT_MAIL=${REPORT_MAIL:-off}
       # Web Push (VAPID). Empty = notifications stay in Telegram only.
@@ -141,6 +143,8 @@ services:
       - COMGATE_SECRET=${COMGATE_SECRET:-}
       - COMGATE_TEST=${COMGATE_TEST:-off}
       - COMGATE_RECURRING=${COMGATE_RECURRING:-off}
+      # Mailbox for letters to customers (orders, receipts, withdrawals); empty sends none.
+      - SMTP_URL=${SMTP_URL:-}
       # "on" mails feedback reports to support; otherwise they are only in the admin panel.
       - REPORT_MAIL=${REPORT_MAIL:-off}
       - WEB_API_PORT=3002

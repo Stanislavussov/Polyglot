@@ -1,6 +1,6 @@
 import type { SubscriptionPlan } from "./user.repository.js";
 
-export type SubscriptionStatus = "active" | "past_due" | "canceled" | "expired";
+export type SubscriptionStatus = "active" | "past_due" | "canceled" | "expired" | "withdrawn";
 
 export interface Subscription {
   id: number;
@@ -12,6 +12,8 @@ export interface Subscription {
   currentPeriodEnd: Date;
   /** The customer turned the monthly charge off: the paid period still runs to its end. */
   renewalCanceledAt: Date | null;
+  /** The running period this one closed when it was opened. */
+  replacesId: number | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -22,6 +24,7 @@ export interface CreateSubscriptionInput {
   currentPeriodEnd: Date;
   provider?: string;
   externalId?: string | null;
+  replacesId?: number | null;
   /**
    * Creation instant, when the caller needs it to come from the same clock as
    * `currentPeriodEnd`. Omitted, the database stamps `now()` — fine for a bought
@@ -59,6 +62,8 @@ export interface SubscriptionRepository {
   findTrialsEndingBetween(since: Date, cutoff: Date): Promise<Subscription[]>;
   /** Active subscriptions whose paid period has ended by `now` — the cron sweep set. */
   findExpired(now: Date): Promise<Subscription[]>;
+  /** Every period that closed `id` when it was opened, whatever became of it since. */
+  findReplacements(id: number): Promise<Subscription[]>;
   /** Moves the end of an active period; a closed one is never reopened. */
   extend(id: number, newPeriodEnd: Date): Promise<void>;
   updateStatus(id: number, status: SubscriptionStatus): Promise<void>;

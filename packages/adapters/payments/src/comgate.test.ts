@@ -111,6 +111,28 @@ describe("comgate provider", () => {
     expect(await provider.chargeRenewal("AB12", ORDER)).toBeNull();
   });
 
+  it("reads the payer's address from the payment, and nothing from an empty one", async () => {
+    const http = fakeFetch({
+      "/payment/transId/P1.json": { code: 0, status: "PAID", email: "payer@example.com" },
+      "/payment/transId/P2.json": { code: 0, status: "PAID", email: "" },
+    });
+    const provider = createComgateProvider({ ...CONFIG, fetch: http });
+
+    expect((await provider.fetchCharge("P1")).email).toBe("payer@example.com");
+    expect(await provider.fetchCharge("P2")).not.toHaveProperty("email");
+  });
+
+  it("returns a whole charge, and throws when the gateway does not accept it", async () => {
+    const accepted = vi.fn(async () => new Response(null, { status: 204 }));
+    await createComgateProvider({ ...CONFIG, fetch: accepted }).refund("P1", { amountMinor: 500, currency: "EUR" });
+    const [url, request] = accepted.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain("/refund.json");
+    expect(JSON.parse(String(request.body))).toMatchObject({ transId: "P1", amount: 500 });
+
+    const refused = createComgateProvider({ ...CONFIG, fetch: fakeFetch({ "/refund.json": { code: 1399 } }) });
+    await expect(refused.refund("P1", { amountMinor: 500, currency: "EUR" })).rejects.toThrow("comgate /refund.json");
+  });
+
   it("stays off without credentials", () => {
     expect(comgateFromEnv({})).toBeNull();
     expect(comgateFromEnv({ COMGATE_MERCHANT: "1", COMGATE_SECRET: "x" })?.name).toBe("comgate");

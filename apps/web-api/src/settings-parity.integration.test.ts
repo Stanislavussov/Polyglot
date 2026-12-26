@@ -84,6 +84,22 @@ describe("web notification settings", () => {
     }
   });
 
+  it("turns the product news in Telegram off and on, apart from the reminders", async () => {
+    const { web, cookie, userId } = await arrange();
+    const patch = async (news: boolean) => {
+      const { body } = await web.call(cookie, "PATCH", "/api/settings/notifications", { news });
+      return (body as { notifications: { news: boolean | null; enabled: boolean } }).notifications;
+    };
+    const before = await web.bot.services.userRepository.getSettings(userId);
+
+    expect((await patch(false)).news).toBe(false);
+    expect(await web.bot.services.userRepository.getSettings(userId)).toMatchObject({
+      newsEnabled: false,
+      notificationEnabled: before?.notificationEnabled,
+    });
+    expect((await patch(true)).news).toBe(true);
+  });
+
   it("seeds the admin default time when notifications are turned on with no schedule", async () => {
     const { web, cookie, userId } = await arrange();
     await web.bot.services.notificationRepository.updatePrefs(userId, {

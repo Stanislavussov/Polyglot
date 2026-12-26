@@ -12,6 +12,7 @@ export interface CreateSubscriptionInput {
   currentPeriodEnd: Date;
   provider?: string;
   externalId?: string | null;
+  replacesId?: number | null;
   /** Supplied when it must share a clock with `currentPeriodEnd`; otherwise `now()`. */
   createdAt?: Date;
 }
@@ -40,6 +41,7 @@ export const subscriptionRepository = {
         currentPeriodEnd: input.currentPeriodEnd,
         provider: input.provider ?? "mock",
         externalId: input.externalId ?? null,
+        replacesId: input.replacesId ?? null,
         status: "active",
         ...(input.createdAt && { createdAt: input.createdAt }),
       })
@@ -106,6 +108,10 @@ export const subscriptionRepository = {
       .select()
       .from(subscriptions)
       .where(and(eq(subscriptions.status, "active"), lte(subscriptions.currentPeriodEnd, now)));
+  },
+
+  async findReplacements(id: number): Promise<Subscription[]> {
+    return getDb().select().from(subscriptions).where(eq(subscriptions.replacesId, id));
   },
 
   async extend(id: number, newPeriodEnd: Date): Promise<void> {

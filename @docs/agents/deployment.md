@@ -109,6 +109,8 @@ Live one-offs and when they die:
   needs a field in the item and a line in the workflow's `Load secrets from 1Password` step.
 - Dev (paused) still reads the GitHub environment `development`: `gh secret set <NAME> --env
   development` with the value on stdin, or `scripts/sync-dev-secrets.sh` for the whole set.
+- `SMTP_URL` (GitHub secret, `production` only): the mailbox that writes to buyers,
+  `smtps://user:password@host:465` with `@ : /` percent-encoded. Empty sends nothing and logs `purchase_mail.failed`.
 - Ansible reads plain values from `.env.prod`, never from GitHub: `VPS_HOST`, `VPS_USER`,
   `VPS_SSH_PORT`, `VPS_SSH_KEY` (a path; `DEPLOY_USER_SSH_KEY` defaults to its `.pub`),
   `ACME_EMAIL`, `ADMIN_PANEL_DOMAIN`, `ADMIN_API_DOMAIN`, `GRAFANA_DOMAIN`, `LANDING_DOMAIN`,

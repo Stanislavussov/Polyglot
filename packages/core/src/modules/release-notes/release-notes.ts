@@ -188,9 +188,11 @@ function truncateEscaped(escaped: string, budget: number): string {
 export function buildAnnouncementText(
   header: string,
   notes: readonly ReleaseNote[],
+  footer = "",
 ): { text: string; included: ReleaseNote[] } {
   const prefix = `<b>${escapeHtml(header)}</b>\n\n`;
-  const budget = TELEGRAM_MAX_MESSAGE_CHARS - prefix.length;
+  const suffix = footer && `\n\n<i>${escapeHtml(footer)}</i>`;
+  const budget = TELEGRAM_MAX_MESSAGE_CHARS - prefix.length - suffix.length;
 
   const included: ReleaseNote[] = [];
   const lines: string[] = [];
@@ -215,5 +217,5 @@ export function buildAnnouncementText(
     used += cost;
   }
 
-  return { text: `${prefix}${lines.join("\n")}`, included };
+  return { text: `${prefix}${lines.join("\n")}${suffix}`, included };
 }

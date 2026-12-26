@@ -2,8 +2,9 @@ import { once } from "node:events";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { settingsAdapter, subscriptionRepository, userRepository } from "@polyglot/adapter-db";
-import { type PlanLimitConfig, SettingsService, type Subscription } from "@polyglot/core";
+import { type MailMessage, type PlanLimitConfig, SettingsService, type Subscription } from "@polyglot/core";
 import Fastify from "fastify";
+import { vi } from "vitest";
 import { userRoutes } from "../../../admin-api/src/routes/users.js";
 import { arrangeOnboardedTranslator } from "../../../bot/src/test-helpers/integration/arrange.js";
 import { uniqueTelegramId } from "../../../bot/src/test-helpers/integration/id-factory.js";
@@ -34,6 +35,16 @@ export interface PaymentStack {
   faults: SandboxFaults;
   /** Every charge the sandbox holds for one saved card, renewals included. */
   taken(initialChargeId: string): number;
+  /** Cents the sandbox returned of one charge. */
+  returned(chargeId: string): number;
+  /** Letters that left for this address, the web server's and the bot's. */
+  letters(to: string): MailMessage[];
+  /** How many letters for this address were refused while the mail was down. */
+  refusedLetters(to: string): number;
+  /** While true, no letter leaves. */
+  mailDown(down: boolean): void;
+  /** The follow-up that the bot runs while the database is awake, `minutes` later. */
+  followUp(minutes: number): Promise<void>;
   buyer(): Promise<Buyer>;
   /** The customer's click on the payment page; the sandbox then notifies the web server. */
   press(chargeId: string, button: "paid" | "cancelled"): Promise<{ returnedTo: string }>;
@@ -83,8 +94,31 @@ export async function createPaymentStack(): Promise<PaymentStack> {
     COMGATE_TEST: "on",
     COMGATE_RECURRING: "on",
     COMGATE_BASE_URL: `${origin.sandbox}/v2.0`,
+    WEB_APP_ORIGIN: "https://learn.test",
   };
-  Object.assign(web.services, { hostedCheckout: createWebCheckout(env, web.services.settings) });
+  const outbox: MailMessage[] = [];
+  const refused: string[] = [];
+  const mailbox = { down: false };
+  const post = {
+    mail: {
+      async send(message: MailMessage) {
+        if (mailbox.down) {
+          refused.push(message.to);
+          throw new Error("mail server is down");
+        }
+        outbox.push(message);
+      },
+    },
+    documents: {
+      terms: async (lang: "en" | "cs") => ({
+        filename: `terms-${lang}.txt`,
+        mime: "text/plain",
+        bytes: new TextEncoder().encode("terms"),
+      }),
+    },
+  };
+  const hostedCheckout = createWebCheckout(env, web.services.settings, post);
+  Object.assign(web.services, { hostedCheckout });
   origin.shop = await web.app.listen({ port: 0, host: "127.0.0.1" });
 
   const admin = Fastify();
@@ -104,6 +138,20 @@ export async function createPaymentStack(): Promise<PaymentStack> {
     faults,
     press,
     taken: (initialChargeId) => sandbox.paidCharges(initialChargeId),
+    returned: (chargeId) => sandbox.refunded(chargeId),
+    letters: (to) => outbox.filter((message) => message.to === to),
+    refusedLetters: (to) => refused.filter((address) => address === to).length,
+    mailDown: (down) => {
+      mailbox.down = down;
+    },
+    followUp: async (minutes) => {
+      vi.useFakeTimers({ now: Date.now() + minutes * 60_000, toFake: ["Date"] });
+      try {
+        await hostedCheckout?.finishOpenWork();
+      } finally {
+        vi.useRealTimers();
+      }
+    },
 
     async buyer() {
       const telegramId = uniqueTelegramId();
@@ -153,7 +201,7 @@ export async function createPaymentStack(): Promise<PaymentStack> {
       const at = new Date(Math.max(...ends) + 60_000 + nights * DAY_MS);
       return sweepRenewals(
         list.map((one) => one.userId),
-        { at, env: nightEnv, settings: web.services.settings },
+        { at, env: nightEnv, settings: web.services.settings, post },
       );
     },
 

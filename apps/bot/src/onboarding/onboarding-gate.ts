@@ -12,6 +12,7 @@
 import { logEvent } from "@polyglot/core";
 import type { NextFunction } from "grammy";
 import { WEB_LOGIN_PATTERN } from "../commands/web-login.js";
+import { NEWS_OFF_CALLBACK } from "../release-announcement.js";
 import type { BotContext } from "../types.js";
 import {
   LEGACY_ONBOARDING_CALLBACK_PATTERN,
@@ -27,6 +28,8 @@ export async function onboardingGateMiddleware(ctx: BotContext, next: NextFuncti
     const data = ctx.callbackQuery.data ?? "";
     // A new learner who chose the website signs in first and is onboarded there.
     if (WEB_LOGIN_PATTERN.test(data)) return next();
+    // Refusing the news must work for everybody who gets them, whatever they have not finished yet.
+    if (data === NEWS_OFF_CALLBACK) return next();
     if (ONBOARDING_CALLBACK_PATTERN.test(data) || LEGACY_ONBOARDING_CALLBACK_PATTERN.test(data)) {
       return next();
     }

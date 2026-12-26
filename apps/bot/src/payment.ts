@@ -1,9 +1,21 @@
-import { paymentRepository, settingsAdapter, subscriptionRepository, userRepository } from "@polyglot/adapter-db";
+import {
+  paymentRepository,
+  settingsAdapter,
+  subscriptionRepository,
+  userRepository,
+  withdrawalRepository,
+} from "@polyglot/adapter-db";
+import { createPublishedTerms, mailboxMailFromEnv } from "@polyglot/adapter-mail";
 import { COMGATE_PROVIDER, comgateFromEnv } from "@polyglot/adapter-payments";
 import {
   catalogPrice,
-  createHostedCheckoutService,
+  createHostedSales,
+  errorFields,
+  type HostedSales,
+  type HostedSalesDeps,
+  logEvent,
   type PaymentPort,
+  planLabels,
   routeRenewalsByProvider,
   type SettingsPort,
 } from "@polyglot/core";
@@ -49,6 +61,42 @@ export function purchasePaymentPort(raw = process.env.MOCK_PAYMENTS): PaymentPor
   return isMockPaymentsEnabled(raw) ? mockPaymentAdapter : undefined;
 }
 
+/** Card sales as the sweeps need them: the renewals, their receipts, and what the web server left undone. */
+function cardSales(
+  env: NodeJS.ProcessEnv,
+  settings: Pick<SettingsPort, "getPlanLimits">,
+  post: Partial<Pick<HostedSalesDeps, "mail" | "documents">> = {},
+): HostedSales | null {
+  const provider = comgateFromEnv(env);
+  if (!provider) return null;
+  return createHostedSales({
+    provider,
+    payments: paymentRepository,
+    subscriptions: subscriptionRepository,
+    withdrawals: withdrawalRepository,
+    users: userRepository,
+    priceOf: catalogPrice(settings),
+    labelOf: planLabels(settings),
+    langOf: async (userId) => (await userRepository.getSettings(userId))?.interfaceLang,
+    planUrl: `${env.WEB_APP_ORIGIN ?? ""}/plan/`,
+    mail: mailboxMailFromEnv(env),
+    documents: createPublishedTerms(),
+    ...post,
+  });
+}
+
+/** Refunds the gateway did not accept and letters that did not go out, tried again whenever the database is awake. */
+export function createSalesFollowUp(env = process.env): () => Promise<void> {
+  const sales = cardSales(env, settingsAdapter);
+  return async () => {
+    try {
+      await sales?.finishOpenWork();
+    } catch (error) {
+      logEvent("payment.follow_up_failed", errorFields(error), "error");
+    }
+  };
+}
+
 /**
  * What the renewal sweep asks. The sweep runs here for every channel, so a card
  * subscription bought on the web is charged by the web's provider; closed stops
@@ -58,13 +106,14 @@ export function renewalPaymentPort(
   raw = process.env.MOCK_PAYMENTS,
   env = process.env,
   settings: Pick<SettingsPort, "getPlanLimits"> = settingsAdapter,
+  post: Partial<Pick<HostedSalesDeps, "mail" | "documents">> = {},
 ): PaymentPort {
   // Only a mock-sold row may meet the mock: it answers "paid" to anything it is asked.
   const routes: Record<string, Pick<PaymentPort, "verifyRenewal">> = {
     mock: purchasePaymentPort(raw) ?? closedPaymentAdapter,
   };
-  const provider = comgateFromEnv(env);
-  if (!provider) {
+  const sales = cardSales(env, settings, post);
+  if (!sales) {
     // Someone paid by card and this process cannot charge it: a lost key is our fault, so it must not end their plan.
     routes[COMGATE_PROVIDER] = {
       verifyRenewal: async () => {
@@ -72,13 +121,7 @@ export function renewalPaymentPort(
       },
     };
   } else {
-    routes[provider.name] = createHostedCheckoutService({
-      provider,
-      payments: paymentRepository,
-      subscriptions: subscriptionRepository,
-      users: userRepository,
-      priceOf: catalogPrice(settings),
-    });
+    routes[sales.provider] = sales;
   }
   return routeRenewalsByProvider(routes, closedPaymentAdapter);
 }
