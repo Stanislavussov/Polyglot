@@ -53,6 +53,23 @@ export function skyAt(now: Date, zone = zoneHere()): { light: Light; season: Sea
   return { season, light: lightAt(now.getHours(), HOURS[season]) };
 }
 
+/** The top of a hill, with how steeply it falls to the left and to the right. */
+export type Top = readonly [x: number, y: number, left: number, right: number];
+
+const SNOW: Record<Season, number> = { winter: 14, spring: 7, summer: 0, autumn: 0 };
+
+/** Deep in winter, what is left of it in spring. */
+export function snowOn(tops: readonly Top[], season: Season): string {
+  const deep = SNOW[season];
+  if (deep === 0) return "";
+  return tops
+    .map(([x, y, left, right]) => {
+      const [from, to] = [x - deep / left, x + deep / right];
+      return `M${x} ${y}L${from} ${y + deep}L${(from + x) / 2} ${y + deep * 0.8}L${x} ${y + deep * 1.15}L${(x + to) / 2} ${y + deep * 0.8}L${to} ${y + deep}z`;
+    })
+    .join("");
+}
+
 /** Looked at again on coming back to the page: it can stay open from morning to night. */
 export function useSky() {
   const sky = ref(skyAt(new Date()));

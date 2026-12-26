@@ -2,7 +2,8 @@
   <!-- The first card of every screen of the Ascent: the way up, and with it the one thing to do now. -->
   <article class="card climb-card !p-0">
     <div class="climb-view relative overflow-hidden">
-      <ClimbPicture :plan="plan" :camp="camp" :climbers="climbers" class="size-full" />
+      <ShortPicture v-if="short" :route="short" :camp="camp" class="size-full" />
+      <ClimbPicture v-else :plan="plan" :camp="camp" :climbers="climbers" class="size-full" />
       <slot name="over" />
     </div>
     <div class="climb-body min-w-0 p-4 sm:p-6"><slot /></div>
@@ -10,11 +11,15 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from "vue";
 import type { Climber } from "../lib/climb-together";
-import type { PathPlan } from "../lib/types";
+import type { PathPlan, ShortRoute } from "../lib/types";
 import ClimbPicture from "./ClimbPicture.vue";
+import ShortPicture from "./ShortPicture.vue";
 
-defineProps<{ plan?: PathPlan | null; camp?: boolean; climbers?: Climber[] }>();
+/** `route`: a short route not begun yet; the one under way comes with the plan. */
+const props = defineProps<{ plan?: PathPlan | null; route?: Omit<ShortRoute, "practised">; camp?: boolean; climbers?: Climber[] }>();
+const short = computed(() => props.route ?? props.plan?.short);
 </script>
 
 <style scoped>

@@ -1,10 +1,16 @@
-import type { LearningPathRepository, PathAdvice, SummarySpan } from "../../ports/learning-path.repository.js";
+import type {
+  LearningPathRepository,
+  LearningPathState,
+  PathAdvice,
+  SummarySpan,
+} from "../../ports/learning-path.repository.js";
+import type { PathDeedKept, PathJournalRepository } from "../../ports/path-journal.repository.js";
 import type { PlacementRepository, PlacementResult } from "../../ports/placement.repository.js";
 import type { ProgressRepository } from "../../ports/progress.repository.js";
 import type { UserLearningLanguage } from "../../ports/user.repository.js";
 import type { DayWordCounts, VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { type CefrLevel, goalLevelOf } from "../../shared/cefr.js";
-import { localDayBounds, localDayKey } from "../momentum/momentum.math.js";
+import { localDayBounds, localDayKey, localDayOf } from "../momentum/momentum.math.js";
 import { learningDays } from "../momentum/progress-goals.js";
 import { freshSummary, isSummaryDue, STUDY_WINDOW_MS, SUMMARY_SPANS } from "./advice.js";
 import {
@@ -17,14 +23,16 @@ import {
   pathArrival,
   pathGoal,
 } from "./learning-path.js";
-import { doneSkills, pathStages, skillTextLang } from "./map/map.js";
+import { doneSkills, findSkill, pathStages, skillTextLang } from "./map/map.js";
 import type { SkillText } from "./map/types.js";
+import { isShortPlan, type ShortPlanDay, type ShortPlanDays, shortPlanDay } from "./short-plan.js";
 
 export interface LearningPathDeps {
   placementRepository: Pick<PlacementRepository, "latest">;
   learningPathRepository: LearningPathRepository;
   progressRepository: Pick<ProgressRepository, "listActivityEvents">;
-  vocabularyRepository: Pick<VocabularyRepository, "countForDay" | "countAddedBetween">;
+  vocabularyRepository: Pick<VocabularyRepository, "countForDay" | "countAddedBetween" | "listStudied">;
+  pathJournalRepository: Pick<PathJournalRepository, "between">;
   userRepository: { getLanguageLevels(userId: number): Promise<UserLearningLanguage[]> };
 }
 
@@ -32,6 +40,12 @@ export interface PlannedStage {
   id: string;
   title: string;
   skills: (SkillText & { id: string; done: boolean })[];
+}
+
+export interface ShortRoute extends ShortPlanDay {
+  days: ShortPlanDays;
+  /** The skills practised on it, titled in the interface language. */
+  practised: { id: string; title: string }[];
 }
 
 export interface PathPlan {
@@ -52,6 +66,8 @@ export interface PathPlan {
   month: string | null;
   /** What the learner wrote to themselves. The page opens it only when asked. */
   note: string | null;
+  /** The short route under way or just walked; null on the Ascent itself. */
+  short: ShortRoute | null;
   /** What it is time to sum up. */
   summariesDue: SummarySpan[];
 }
@@ -84,6 +100,7 @@ export async function learningPlans(
   ]);
   const day = localDayKey(timezone, now);
   const textLang = skillTextLang(interfaceLang);
+  const walked = await shortRoutesWalked(deps, userId, states, timezone, now);
 
   const plan = (range: PlacementResult, words: DayWordCounts & { saved: number }): PathPlan => {
     const { lang, takenAt: plannedAt } = range;
@@ -98,6 +115,22 @@ export async function learningPlans(
         events.filter(({ occurredAt }) => occurredAt >= from),
         timezone,
       );
+    const tasks = dayTasks(minutes, today);
+    const short = (): ShortRoute | null => {
+      const route = walked.get(lang);
+      if (!route) return null;
+      const { days, from, studied, deeds } = route;
+      const skills = deeds.flatMap(({ deed }) => ("skill" in deed && done.has(deed.skill) ? [deed.skill] : []));
+      const todayDone = tasks.length > 0 && tasks.every((task) => task.done);
+      return {
+        days,
+        ...shortPlanDay(days, { from, today: day, studied, todayDone }),
+        practised: [...new Set(skills)].flatMap((id) => {
+          const found = findSkill(id);
+          return found ? [{ id, title: found.skill.text[textLang].title }] : [];
+        }),
+      };
+    };
     const saidAt = { week: state?.advisedAt ?? null, month: state?.monthAt ?? null };
     return {
       plannedAt,
@@ -109,7 +142,7 @@ export async function learningPlans(
         tasks: dayTasks(pace, today),
       })),
       started: state?.startedOn === day,
-      tasks: dayTasks(minutes, today),
+      tasks,
       level,
       stages: pathStages(level).map(({ id, title, skills }) => ({
         id,
@@ -119,6 +152,7 @@ export async function learningPlans(
       advice: freshSummary("week", { said: state?.advice ?? null, saidAt: saidAt.week }, plannedAt, now),
       month: freshSummary("month", { said: state?.month ?? null, saidAt: saidAt.month }, plannedAt, now)?.text ?? null,
       note: state?.note ?? null,
+      short: short(),
       summariesDue: SUMMARY_SPANS.filter((span) =>
         isSummaryDue(span, { plannedAt, saidAt: saidAt[span], studiedSince }, now),
       ),
@@ -130,6 +164,40 @@ export async function learningPlans(
       return words ? [[result.lang, plan(result, words)]] : [];
     }),
   );
+}
+
+interface RouteWalked {
+  days: ShortPlanDays;
+  from: string;
+  studied: string[];
+  deeds: PathDeedKept[];
+}
+
+/** By language, what was done since each short route began. Its days are those of its own language: words of it, or a scene in it. */
+async function shortRoutesWalked(
+  { vocabularyRepository, pathJournalRepository }: LearningPathDeps,
+  userId: number,
+  states: readonly LearningPathState[],
+  timezone: string,
+  now: Date,
+): Promise<Map<string, RouteWalked>> {
+  const walk = async ({
+    lang,
+    shortDays: days,
+    shortFrom: from,
+  }: LearningPathState): Promise<[string, RouteWalked][]> => {
+    if (!isShortPlan(days) || !from) return [];
+    const { start } = localDayOf(timezone, from);
+    const [words, all] = await Promise.all([
+      vocabularyRepository.listStudied(userId, { start, end: now }, lang),
+      pathJournalRepository.between(userId, start, now),
+    ]);
+    const deeds = all.filter((kept) => kept.lang === lang);
+    const scenes = deeds.filter(({ deed }) => deed.kind === "scene");
+    const studied = [...words.saved, ...words.answered, ...scenes].map(({ at }) => localDayKey(timezone, at));
+    return [[lang, { days, from, studied, deeds }]];
+  };
+  return new Map((await Promise.all(states.map(walk))).flat());
 }
 
 /** One tick at a time: a list sent whole would drop what was ticked on another level or device. */

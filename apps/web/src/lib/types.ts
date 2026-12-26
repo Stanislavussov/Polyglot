@@ -1,4 +1,4 @@
-import type { PathMinutes } from "@polyglot/core";
+import type { PathMinutes, ShortPlanDays } from "@polyglot/core";
 import type { Monster } from "@polyglot/core/learner-profile";
 import type { FeatureState } from "@polyglot/core/paid-features";
 import type { RewardId } from "@polyglot/core/rewards";
@@ -647,8 +647,19 @@ export interface PathPlan {
   month: string | null;
   /** The learner's words to themselves, behind the picture of the climb. */
   note: string | null;
+  /** The short route under way or just walked to its end; null on the Ascent itself. */
+  short: ShortRoute | null;
   /** What it is time to sum up: the page asks for it. */
   summariesDue: ("week" | "month")[];
+}
+
+export interface ShortRoute {
+  days: ShortPlanDays;
+  /** Which day of study today is, from 1. */
+  day: number;
+  over: boolean;
+  /** The skills practised on it. */
+  practised: { id: string; title: string }[];
 }
 
 export interface PathStage {
@@ -735,6 +746,8 @@ export interface PathPatch {
   started?: boolean;
   /** Empty takes it away. */
   note?: string;
+  /** Sets out on a short route; null: back to the Ascent itself. */
+  short?: ShortPlanDays | null;
 }
 
 export interface LevelQuestion {

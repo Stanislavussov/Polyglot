@@ -142,8 +142,8 @@
           </div>
         </Transition>
         <!-- One invitation at a time: the first steps come first. -->
-        <LevelOffer v-if="!stepsLeft.length && page === 'translate' && levelOffered" class="mb-6" @open="setOut" @hide="hideLevelOffer" />
-        <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
+        <LevelOffer v-if="!stepsLeft.length && page === 'translate' && levelOffered" class="mb-6" @open="navigate('path')" @hide="hideLevelOffer" />
+        <LockedPage v-if="closedPage" :id="closedPage" :title="t(pageTitle(page))" />
         <component :is="content" v-else :key="`${address}#${visit}`" />
         <PathBar v-if="(pathStage && !isGamesPage(page)) || ((!me || followsPath) && isGuided(page))" :stage="pathStage" :page="page" @go="follow" />
       </div>
@@ -173,7 +173,7 @@ import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 import { arrive, openAddress } from "../lib/came-from";
 import { navigationStep } from "../lib/navigation";
-import { PAGE_PATH, PAGE_TITLE, pageAt } from "../lib/pages";
+import { PAGE_PATH, pageAt } from "../lib/pages";
 import { t } from "../lib/i18n";
 import {
   decideAutoSwitch,
@@ -209,7 +209,7 @@ import { loadSettings, reminders, restoreSettings, settings } from "../lib/setti
 import { restoreTriedOut } from "../lib/tried-out";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
-import { choosePath, followsPath } from "../lib/path-choice";
+import { followsPath, hasPlan, pageTitle, pathTitle } from "../lib/path-choice";
 import { isGamesPage } from "../lib/learn-modes";
 import { isGuided, pathStageIn } from "../lib/path-stage";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
@@ -240,7 +240,7 @@ import NotificationSheet from "./NotificationSheet.vue";
 import MobileDock from "./MobileDock.vue";
 import MonsterView from "./MonsterView.vue";
 import PaidFeatureSheet from "./PaidFeatureSheet.vue";
-import { featureAccess, planRowIn, plansFor, showPlansFor } from "../lib/paid-features";
+import { featureAccess, needsPlan, planRowIn, plansFor, showPlansFor } from "../lib/paid-features";
 import PathBar from "./PathBar.vue";
 import PathHistoryView from "./PathHistoryView.vue";
 import PathView from "./PathView.vue";
@@ -323,8 +323,10 @@ const views = {
 } as const;
 
 function setTitle(target: PageName): void {
-  document.title = `${t(PAGE_TITLE[target])} — Polyglot Monster`;
+  document.title = `${t(pageTitle(target))} — Polyglot Monster`;
 }
+// What the plan is called is known with the account, which may come after the page.
+watch(pathTitle, () => ready.value && setTitle(page.value));
 
 // Each page is its own Astro document; switching views in place keeps the menu from re-rendering on every click.
 const page = ref<PageName>(props.page);
@@ -337,7 +339,12 @@ const visit = ref(0);
 const content = computed(() => views[page.value]);
 // Opened by its address, or closed in the admin panel while the page stood open. Not before the server has answered.
 const closedPage = computed(() => {
-  const id = page.value === "pathHistory" ? "path" : page.value;
+  // Two features lead to the plan's page: either opens it, and where neither does, the one that can be bought is named.
+  if (page.value === "path" || page.value === "pathHistory") {
+    if (!me.value || hasPlan.value) return null;
+    return needsPlan("shortRoute") ? "shortRoute" : "path";
+  }
+  const id = page.value;
   return me.value && isGroupedFeatureId(id) && featureAccess(id) !== "ok" ? id : null;
 });
 // Which stage of the Path this page was opened for: it stands in the address, so a reload and Back keep it.
@@ -350,12 +357,6 @@ function show(target: PageName): void {
   address.value = addressNow();
   setTitle(target);
   drawerOpen.value = false;
-}
-
-/** The invitation's button is the choice itself, so the page opens on what comes after it. */
-function setOut(): void {
-  if (!me.value?.learnsByPath) void choosePath(true);
-  navigate("path");
 }
 
 function navigate(target: PageName): void {

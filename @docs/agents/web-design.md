@@ -621,7 +621,7 @@ The steps are what we do not know yet, not a tour (owner, 2026-12-25): the skipp
 `path` is open), the reminders with the time zone (`NotificationSheet`, for a learner with Telegram), a set of words, the
 monster. How to study is one step that runs from the choice to the plan: studying freely ticks it at once, the Ascent
 with the level found. Without the Path nothing asks for the level test and the menu has Progress, where the way back to the Path stands; the plan itself has
-"Study freely" under its goal and pace.
+"Study another way" under its goal and pace, which opens the same choice again.
 
 Every step opens over the page the learner is on, in a sheet (`FirstStepSheet`), so closing it brings them back (owner,
 2026-12-25); none leads to another page. The sheet shows the step's own page with `in-sheet`, which leaves out what the sheet
@@ -632,15 +632,25 @@ Saving the monster closes the sheet; every step is ticked the moment it is done.
 
 One question a screen, and what is known already is not asked again: how to study (`PathChoice`), where are you now
 (`PathStart`: the test, or "just starting"), the level found with the goal and the pace (`PathResult`), what to talk
-about (`PathTopics`), the plan (`PathPlan`). Every one of them is a `ClimbCard`: the same picture of the ridge (`ClimbPicture`, `lib/climb.ts`), then the
+about (`PathTopics`), the plan (`PathPlan`). A short route asks less: how to study, where are you now, for how many days
+(`PathShort`), the plan. Every one of them is a `ClimbCard`: the same picture of the ridge (`ClimbPicture`, `lib/climb.ts`), then the
 question or the day, then one floating button.
 
+- **A short route is a stretch of the Ascent with an end in sight** (`PathShort`, core `short-plan.ts`; owner, 2026-12-26):
+  7, 14 or 30 days over the same steps, words, games and scenes, so nothing done on it is lost. Each length says which parts
+  of the level it reaches and the first day by name: something for a beginner to hold on to. The day's words are those of its step
+  (`{ skill }` in the word picker), offered alone. It counts days of study, never days in a row: no streak, no flame,
+  nothing to lose. Its picture is a near hill (`ShortPicture`, `lib/short-route.ts`): a stone a day, a hut on top. The heading says "Day 3 of 7";
+  goal and arrival date are not asked. At its end (`PathShortOver`) stand the steps practised by name, and one button to the Ascent.
+- **Everyone has the short route, testers alone the Ascent** (owner, 2026-12-26): without it the page, the menu, the bar and the tab say
+  "Short route" (`pathTitle`), the Ascent is named nowhere, and the main button at the end is another route. Until such a learner sets out,
+  the menu says Progress and no bar stands over the site. A new text about the plan is read as both of them would: `ACCESS='{"path":"off"}'` in the audit.
 - **The picture says where the learner is:** marks for the levels, the flag on the goal, a light between two marks that
   climbs with every step ticked and passes a mark only by the test. With the day done a tent is lit. Its
   colours are those of the other pictures (`styles/picture.css`); all it says stands in words beside it.
   The sky and the slopes are the learner's own (owner, 2026-12-26; `lib/sky.ts`): the sun by day, low at dawn and dusk, the
   moon at night; snow in winter, green in spring and summer, ochre in autumn, turned round south of the equator. The slope
-  under the names of the levels stays dark in all of them. See each with `NOW=` in the audit.
+  under the names of the levels stays dark in all of them. The hill of a short route has the same sky (`ClimbSky`). See each with `NOW=` in the audit.
 - **One set of words:** the Ascent is the whole, the *level* where the learner is, the *goal* the level they choose, a
   *step* one "I can", the *plan* what to do today. No "programme", "training" or "path" on the screen.
 - **The page is very simple** (owner, 2026-12-26: "clear, with no needless texts and elements"): the day with its one button,

@@ -82,7 +82,14 @@ export function pathSkills(plan: PathPlan): PathSkill[] {
 export function skillOfDay(plan: PathPlan, begun?: string, now = new Date()): PathSkill | null {
   const all = pathSkills(plan);
   const left = all.find(({ id, done }) => id === begun && !done);
-  return left ?? currentSkill(plan) ?? all[now.getDate() % all.length] ?? null;
+  return left ?? stepByDay(plan) ?? currentSkill(plan) ?? all[now.getDate() % all.length] ?? null;
+}
+
+/** A short route without scenes: nothing there ticks a step, so the days themselves lead from one to the next. */
+function stepByDay(plan: PathPlan): PathSkill | null {
+  if (!plan.short || plan.tasks.some(({ id }) => id === "practice")) return null;
+  const open = skillsInTurn(plan).filter(({ done }) => !done);
+  return open[Math.max(0, plan.short.day - 1 - plan.short.practised.length) % open.length] ?? null;
 }
 
 /** After this one: what the advice puts first, then the next still open, then one passed over on the way; null when none is left. */

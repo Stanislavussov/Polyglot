@@ -32,6 +32,7 @@ const FEATURE_NAMES: Record<string, string> = {
   memes: "English in memes",
   rules: "Grammar lessons",
   path: "Ascent",
+  shortRoute: "Short route",
   kids: "Kids mode",
   pick: "Word picker",
   expressions: "Expressions",

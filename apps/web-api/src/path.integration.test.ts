@@ -1,6 +1,8 @@
 /**
  * The level test on the site (Task 100), through the real routes against Postgres:
- * - the Path is kept to testers and the admin: for anyone else every route is refused and the start page offers nothing;
+ * - the Ascent is kept to testers and the admin; everyone has the short routes: the level, the plan of a route, its day and
+ *   its history, counted as a feature of their own, while the summaries, the climb with friends and the way back to the
+ *   Ascent are refused; with the short routes switched off as well every route is refused and the start page offers nothing;
  * - the server never says which option is right; the last answer stores the result, and sent again stores nothing more;
  * - the real level is its own fact: the goal level in the settings stays as it was;
  * - the learner may name their own level instead, any day: the plan follows it, the goal stays, the test stays open;
@@ -25,6 +27,10 @@
  * - the learner's words to themselves are kept by language, cut to a few lines, and taken away when emptied;
  * - the history of the climb keeps what was done, day by day: the level found, the words by name, a scene with the learner's
  *   own words and its talk, a tick made by hand while it stands, the summaries; nobody else's, and nothing for a wrong month;
+ * - a short route of 7, 14 or 30 days goes over the steps of the Ascent: a day missed takes nothing away, another length
+ *   half-way keeps the days walked, it ends with its last day done and tells what was practised, and what was ticked stays
+ *   when the learner goes on to the Ascent; its days are those of its own language; whoever is only starting takes it
+ *   without a test;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
@@ -33,7 +39,10 @@ import {
   languageRepository,
   learningPathRepository,
   momentumRepository,
+  pathJournal,
   placementRepository,
+  planFeatureAccessRepository,
+  productEvents,
   userRepository,
   vocabularyRepository,
   wordReviewLog,
@@ -42,21 +51,36 @@ import {
 import {
   type AIPort,
   adviceSchema,
+  createFeatureAccess,
   type FeedSession,
   monthSchema,
   type PathHistory,
   placementSummary,
   sceneTurnSchema,
+  withSwitches,
 } from "@polyglot/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { callbackQueryUpdate, type HarnessOptions } from "../../bot/src/test-helpers/integration/bot-harness.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { deterministicTranslateAi } from "../../bot/src/test-helpers/integration/translate-ai-mock.js";
 import { createWebHarness } from "./test-helpers/web-harness.js";
 
+/** Stubbed: a real row would close them for every other test on this database. */
+const withoutShortRoutes = (): HarnessOptions => ({
+  settings: { getFeatureGroups: async () => withSwitches({}, { shortRoute: false }) },
+});
+
 async function setUp(audience: "admin" | "tester" | "product", options: HarnessOptions = {}) {
   const web = await createWebHarness(options);
+  if (options.settings) {
+    web.services.featureAccess = createFeatureAccess({
+      settings: web.services.settings,
+      planFeatureAccess: planFeatureAccessRepository,
+      grants: { listOpenGrants: async () => [] },
+      testAccounts: { isTestAccount: async () => false },
+    });
+  }
   const telegramId = uniqueTelegramId();
   const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "ru", learningLangs: ["en", "de"] });
   await userRepository.updateAudienceGroup(userId, audience);
@@ -89,16 +113,60 @@ async function seedKnownWord(userId: number, original: string, days: number, tex
 }
 
 describe("web level test", () => {
-  it("is closed to a learner", async () => {
-    const { call, userId } = await setUp("product");
+  it("is closed to a learner once the short routes are switched off", async () => {
+    const { call, userId } = await setUp("product", withoutShortRoutes());
     expect(await call("GET", "/api/path")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
     expect((await call("POST", "/api/path/level", { lang: "en", answers: "new" })).status).toBe(403);
     expect((await call("PUT", "/api/path/choice", { on: true })).status).toBe(403);
     expect((await call("POST", "/api/path/advice", { lang: "en" })).status).toBe(403);
     expect((await call("POST", "/api/path/scene", { lang: "en", skill: "A1.1.1", lines: [] })).status).toBe(403);
     expect((await call("GET", "/api/path/history")).status).toBe(403);
-    expect((await call("GET", "/api/me")).body).toMatchObject({ offersLevelTest: false, access: { path: "off" } });
+    expect((await call("GET", "/api/me")).body).toMatchObject({
+      offersLevelTest: false,
+      firstSteps: { levelTested: null, planBegun: null },
+      access: { path: "off", shortRoute: "off" },
+    });
     expect(await placementRepository.latest(userId)).toEqual([]);
+  });
+
+  it("opens a short route to everyone, and nothing of the Ascent beside it", async () => {
+    const { call, userId } = await setUp("product");
+    const me = async () => (await call("GET", "/api/me")).body;
+    expect(await me()).toMatchObject({ offersLevelTest: true, access: { path: "off", shortRoute: "ok" } });
+
+    expect((await call("PUT", "/api/path/choice", { on: true })).status).toBe(204);
+    expect((await call("POST", "/api/path/level", { lang: "en", answers: "new" })).status).toBe(200);
+    const walked = await call("PUT", "/api/path", { lang: "en", short: 7 });
+    expect(walked).toMatchObject({
+      status: 200,
+      body: { languages: [{ lang: "en", plan: { level: "A1", short: { days: 7, day: 1, over: false } } }, {}] },
+    });
+    expect(await me()).toMatchObject({ offersLevelTest: false, learnsByPath: true });
+
+    // Long enough on the way for the model to be asked, were this the Ascent.
+    for (let ago = 1; ago < 10; ago++) {
+      const occurredAt = new Date(Date.now() - ago * DAY_MS);
+      await momentumRepository.recordEvent({ userId, kind: "review", weight: 1, occurredAt, dedupeKey: `s:${ago}` });
+    }
+    await getDb()
+      .$client`update placement_results set created_at = now() - make_interval(days => 16) where user_id = ${userId}`;
+    const due = async () =>
+      ((await call("GET", "/api/path")).body as { languages: { plan: { summariesDue: string[] } }[] }).languages[0]!
+        .plan.summariesDue;
+    expect(await due()).toEqual([]);
+    const locked = { status: 403, body: { code: "feature_locked", feature: "path" } };
+    expect(await call("POST", "/api/path/advice", { lang: "en" })).toMatchObject(locked);
+    expect(await call("GET", "/api/path/together")).toMatchObject(locked);
+    expect(await call("PUT", "/api/path", { lang: "en", short: null })).toMatchObject(locked);
+    expect((await call("GET", "/api/path/history")).status).toBe(200);
+    const uses = async () =>
+      (await getDb().select().from(productEvents))
+        .filter((row) => row.userId === userId && row.event === "feature.run")
+        .map(({ context }) => context);
+    await vi.waitFor(async () => expect(await uses()).toEqual(["shortRoute"]));
+
+    await userRepository.updateAudienceGroup(userId, "tester");
+    expect(await due()).toContain("week");
   });
 
   it.each(["tester", "admin"] as const)("is taken by a %s, and its result is the same in the bot", async (audience) => {
@@ -709,6 +777,69 @@ describe("web level test", () => {
     expect(await choose("yes")).toBe(400);
   });
 
+  it("leads a beginner along a short route and on to the Ascent", async () => {
+    const { call, userId } = await setUp("tester");
+    type Route = { days: number; day: number; over: boolean; practised: { id: string }[] };
+    type Routed = {
+      languages: {
+        plan: { level: string; short: Route | null; stages: { skills: { id: string; done: boolean }[] }[] };
+      }[];
+    };
+    const planOf = ({ body }: { body: unknown }) => (body as Routed).languages[0]!.plan;
+    const plan = async () => planOf(await call("GET", "/api/path"));
+    const walk = async (short: number | null) => planOf(await call("PUT", "/api/path", { lang: "en", short })).short;
+    const dayKey = (ago: number) => new Date(Date.now() - ago * DAY_MS).toISOString().slice(0, 10);
+
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    expect(await plan()).toMatchObject({ level: "A1", short: null });
+    expect((await call("PUT", "/api/path", { lang: "en", short: 8 })).status).toBe(400);
+    expect(await walk(7)).toEqual({ days: 7, day: 1, over: false, practised: [] });
+
+    // Begun twelve days ago and studied on five of them: four with words, one with a scene alone.
+    await learningPathRepository.save(userId, "en", { shortFrom: dayKey(12) });
+    const [english, german] = await Promise.all(
+      ["en", "de"].map(async (code) => {
+        const lang = await languageRepository.findByCode(code);
+        if (!lang) throw new Error("Expected the seeded languages");
+        return vocabularyRepository.create(userId, {
+          original: `route-${code}`,
+          sourceLangId: lang.id,
+          inputType: "word",
+          translations: [],
+        });
+      }),
+    );
+    const answered = async (entry: { id: number } | undefined, days: number[]) => {
+      for (const ago of days) {
+        const at = new Date(Date.now() - ago * DAY_MS);
+        await wordReviewRepository.logReview(userId, entry!.id, "web", { rating: "good", at });
+      }
+    };
+    await answered(english, [20, 12, 9, 5, 2]);
+    // Days of another language are days of another route.
+    await answered(german, [4, 3]);
+    await getDb()
+      .insert(pathJournal)
+      .values({
+        userId,
+        lang: "en",
+        at: new Date(Date.now() - 7 * DAY_MS),
+        deed: { kind: "scene", skill: "A1.1.1", said: ["Hi", "Ann", "Bye"], better: [] },
+      });
+    await learningPathRepository.save(userId, "en", { steps: ["A1.1.1"] });
+    expect((await plan()).short).toMatchObject({ days: 7, day: 6, over: false, practised: [{ id: "A1.1.1" }] });
+    expect(await walk(14)).toMatchObject({ days: 14, day: 6, over: false });
+
+    await answered(english, [4, 3]);
+    expect(await walk(7)).toMatchObject({ days: 7, day: 7, over: true });
+    // After the end a new route begins today.
+    expect(await walk(7)).toMatchObject({ day: 1, over: false, practised: [] });
+
+    expect(await walk(null)).toBeNull();
+    const steps = (await plan()).stages.flatMap(({ skills }) => skills.filter(({ done }) => done).map(({ id }) => id));
+    expect(steps).toEqual(["A1.1.1"]);
+  });
+
   it("keeps the topics the learner named, for any device", async () => {
     const { call } = await setUp("tester");
     const topics = async () => ((await call("GET", "/api/me")).body as { learningTopics: string[] }).learningTopics;
@@ -720,7 +851,7 @@ describe("web level test", () => {
     expect((await call("PUT", "/api/path/topics", { topics: [] })).status).toBe(204);
     expect(await topics()).toEqual([]);
 
-    const stranger = await setUp("product");
+    const stranger = await setUp("product", withoutShortRoutes());
     expect((await stranger.call("PUT", "/api/path/topics", { topics: ["it"] })).status).toBe(403);
   });
 

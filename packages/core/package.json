@@ -54,6 +54,11 @@
       "types": "./dist/modules/learning-path/current-skill.d.ts",
       "import": "./dist/modules/learning-path/current-skill.js"
     },
+    "./short-plan": {
+      "source": "./src/modules/learning-path/short-plan.ts",
+      "types": "./dist/modules/learning-path/short-plan.d.ts",
+      "import": "./dist/modules/learning-path/short-plan.js"
+    },
     "./learning-topics": {
       "source": "./src/modules/learning-topics/learning-topics.ts",
       "types": "./dist/modules/learning-topics/learning-topics.d.ts",

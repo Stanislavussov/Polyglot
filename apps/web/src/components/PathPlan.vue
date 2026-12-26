@@ -2,7 +2,7 @@
   <!-- Today first, with one button; under it the way it is a part of. -->
   <ClimbCard :plan="plan" :camp="!nextTask" :climbers="climbersOn(lang, companions ?? [])" aria-labelledby="path-today">
     <template #over><PathNote :note="plan.note" @save="(note) => emit('save', { lang, note })" /></template>
-    <h2 id="path-today" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.path.today") }}</h2>
+    <h2 id="path-today" tabindex="-1" class="text-2xl font-semibold outline-none">{{ plan.short ? t("web.short.day", { day: plan.short.day, days: plan.short.days }) : t("web.path.today") }}</h2>
     <!-- What is still to do can be begun from its own line, in any order. Nothing says so but the
          button's own action: arrows and joining lines were noise beside it. -->
     <ol class="mt-2">
@@ -37,8 +37,8 @@
   <article class="card !py-2">
     <PathSummary :plan="plan" @pace="(minutes) => emit('save', { lang, minutes })" />
     <CardFold id="plan-steps" class="py-1" plain :icon="Mountain" :label="t('web.path.program', { level: plan.level })" :open="!current">
-      <p class="text-base text-ink-muted">{{ level.title }}. {{ t("web.path.goal", { level: plan.goal }) }}</p>
-      <button type="button" class="inline-flex min-h-11 items-center text-left text-base text-ink-muted underline underline-offset-4 hover:text-ink" @click="openLevel">{{ t("web.path.level.change") }}</button>
+      <p class="text-base text-ink-muted">{{ level.title }}.<template v-if="!plan.short"> {{ t("web.path.goal", { level: plan.goal }) }}</template></p>
+      <button type="button" class="inline-flex min-h-11 items-center text-left text-base text-ink-muted underline underline-offset-4 hover:text-ink" @click="openLevel">{{ t(plan.short ? "web.path.changeShort" : "web.path.level.change") }}</button>
       <template v-if="!current">
         <p role="status" class="mt-3 text-base font-semibold">{{ t("web.path.stepsDone") }}</p>
         <PathTestAgain class="mt-3" :tested="tested" :opens-at="opensAt" @test="emit('test')" />
@@ -50,7 +50,7 @@
         </ul>
       </section>
     </CardFold>
-    <PathTogether :lang="lang" />
+    <PathTogether v-if="hasAscent" :lang="lang" />
     <div class="py-1">
       <a href="/path/history/" class="state-layer -mx-2 flex min-h-12 items-center gap-3 rounded-xl px-2 text-base font-medium">
         <History class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
@@ -60,10 +60,10 @@
     </div>
     <CardFold id="plan-settings" v-model:open="settingsOpen" class="py-1" plain :icon="SlidersHorizontal" :label="t('web.path.settings')">
       <div class="ml-2 divide-y divide-line border-l border-line pl-4">
-        <CardFold id="plan-pace" v-model:open="paceOpen" class="py-1" plain :icon="Flag" :label="t('web.path.change')">
+        <CardFold id="plan-pace" v-model:open="paceOpen" class="py-1" plain :icon="Flag" :label="t(plan.short ? 'web.path.changeShort' : 'web.path.change')">
           <PathLevel class="pt-2" :level="level" :tested="tested" :opens-at="opensAt" @choose="(from) => emit('save', { lang, level: from })" @test="emit('test')" />
           <PathPace class="mt-6" :lang="lang" :plan="plan" @save="emit('save', $event)" @reload="emit('reload')" />
-          <button type="button" class="btn-secondary mt-5" @click="emit('leave')">{{ t("web.path.choice.free") }}</button>
+          <button type="button" class="btn-secondary mt-5" @click="emit('leave')">{{ t("web.path.other") }}</button>
         </CardFold>
         <CardFold id="plan-topics" class="py-1" plain :icon="Tags" :label="t('web.path.topics.mine')">
           <ul v-if="myTopics.length > 0" class="text-base">
@@ -86,6 +86,7 @@ import { Bell, ChevronRight, Flag, History, Mountain, SlidersHorizontal, Tags } 
 import { computed, nextTick, ref } from "vue";
 import { climbersOn, companions } from "../lib/climb-together";
 import { t } from "../lib/i18n";
+import { hasAscent } from "../lib/path-choice";
 import { TASK_ICON } from "../lib/path-icons";
 import { placeIn } from "../lib/path-place";
 import { type DayPart, dayParts, PART_NAME, partOf, skillOfDay, stageDue, stageHref, TASK_ACTION } from "../lib/path-stage";

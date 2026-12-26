@@ -19,3 +19,5 @@ choice, not something done.
 bot the level can be found by the test, not named.
 
 **Breaks if:** Learners name a level far above their own and find the scenes and words too hard.
+
+**On a short route too:** the level is named in the same place, under "Level and time a day"; a goal is not spoken of there.

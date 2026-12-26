@@ -35,6 +35,7 @@ import {
   playScene,
   recordAiUsage,
   resolveMentorModels,
+  SHORT_PLAN_DAYS,
   SKILL_AIM_COUNT,
   type SummarySpan,
   type SupportedLang,
@@ -50,7 +51,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { hasFeature, learnerSettings, learnerZone } from "./learn-shared.js";
+import { featureLocked, hasFeature, learnerSettings, learnerZone } from "./learn-shared.js";
 import { openMentorCall } from "./mentor-chat.js";
 import { saveWordAsCard } from "./save-word.js";
 
@@ -99,6 +100,8 @@ const planBody = z.object({
   started: z.boolean().optional(),
   /** Empty takes it away. The page stops at the same length, so a longer one is cut, not refused. */
   note: z.string().max(5_000).optional(),
+  /** Sets out on a short route from today, or back to the Ascent itself. */
+  short: z.literal(SHORT_PLAN_DAYS).nullable().optional(),
 });
 
 const historyQuery = z.object({ month: z.string().refine(isMonthKey).optional() });
@@ -144,19 +147,22 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const at = now();
     const { settings, lang } = await learnerSettings(services, user);
     const zone = learnerZone(settings?.timezone, query);
-    const [results, scenes] = await Promise.all([
+    const [results, scenes, ascent] = await Promise.all([
       services.placementRepository.all(user.id),
       hasFeature(services, user, FEATURE_KEYS.mentor),
+      hasFeature(services, user, FEATURE_KEYS.path),
     ]);
     const plans = await learningPlans(services, user.id, { timezone: zone, interfaceLang: lang, scenes, now: at });
     const languages = (settings?.learningLangs ?? []).filter(hasPlacementTest).map((code) => {
       const { last, test } = placementOf(results, code);
+      const plan = plans.get(code) ?? null;
       return {
         lang: code,
         level: last ? { ...placementSummary(last, lang), from: last.from } : null,
         tested: test !== undefined,
         opensAt: placementOpensAt(test, user, at)?.toISOString() ?? null,
-        plan: plans.get(code) ?? null,
+        // The summaries are a part of the Ascent, written by the model: a short route alone asks for none.
+        plan: plan && (ascent ? plan : { ...plan, summariesDue: [] }),
       };
     });
     return { languages };
@@ -176,22 +182,31 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const body = planBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    const { lang, practicedToday, started, minutes, skill, note, scene, level } = body.data;
+    const { lang, practicedToday, started, minutes, skill, note, scene, level, short } = body.data;
     const { settings } = await learnerSettings(services, user);
     if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
+    if (short !== undefined) {
+      const needed = short === null ? FEATURE_KEYS.path : FEATURE_KEYS.shortRoute;
+      if (!(await hasFeature(services, user, needed))) return featureLocked(reply, needed);
+    }
     if (level !== undefined) {
       const named = await nameOwnLevel(services.placementRepository, { userId: user.id, lang, from: level });
       if (!named) return reply.status(400).send({ code: "invalid_request" });
       logEvent("path.level_named", { userId: user.id, lang, from: level });
     }
     const day = localDayKey(learnerZone(settings.timezone, request.query), now());
+    // Another length half-way keeps the days walked; after the end a new route begins today.
+    const walking = short ? (await pathOf(user, request.query)).languages.find((item) => item.lang === lang) : null;
+    const goesOn = walking?.plan?.short?.over === false;
     await services.learningPathRepository.save(user.id, lang, {
       ...(minutes === undefined ? {} : { minutes }),
       ...(skill ? { steps: await tickSkill(services.learningPathRepository, user.id, lang, skill) } : {}),
       ...(practicedToday === undefined ? {} : { practicedOn: practicedToday ? day : null }),
       ...(started === undefined ? {} : { startedOn: started ? day : null }),
       ...(note === undefined ? {} : { note: note.trim().slice(0, PATH_NOTE_LENGTH) || null }),
+      ...(short === undefined ? {} : { shortDays: short, ...(goesOn ? {} : { shortFrom: short && day }) }),
     });
+    if (short !== undefined) logEvent("path.short_chosen", { userId: user.id, lang, days: short });
     if (skill?.done) {
       const deed: PathDeed = scene ? { kind: "scene", skill: skill.id, ...scene } : { kind: "step", skill: skill.id };
       await services.pathJournalRepository.add(user.id, lang, deed);

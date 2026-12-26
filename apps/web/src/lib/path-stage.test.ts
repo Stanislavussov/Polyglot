@@ -6,6 +6,7 @@
  * 3. The next stage is the first one after this that is still to do; after the last come those passed over; with none left, back to the Path.
  *    Coming back, the learner goes on with the stage they left, and with the scene they began, as long as it is not done.
  * 4. Practice opens the first skill still to do, by an address of its own on the Path; with every skill done, one of them again.
+ *    A short route without scenes takes up the next step each day; with them the one played ticks itself.
  * 5. After a scene comes what the advice puts first, then the next open skill, then those passed over; the one just played is never offered as the next.
  * 6. Picking words from the menu is its stage too; Review from the menu is not, for its cards are others than the plan counts. The plan followed is of the language last looked at.
  *    The learner sees at most three parts of a day: saving new words and learning them are one, done when both are.
@@ -44,6 +45,7 @@ const plan = (
   started: false,
   advice: null,
   note: null,
+  short: null,
   month: null,
   summariesDue: [],
   stages: [stage("B1.1", { "B1.1.1": true, "B1.1.2": false }), stage("B1.2", { "B1.2.1": false })],
@@ -66,6 +68,19 @@ describe("the address of a stage", () => {
     const two = { ...plan(), stages: [stage("B1.1", { "B1.1.1": true, "B1.1.2": true })] };
     const days = [1, 2].map((day) => skillOfDay(two, undefined, new Date(2026, 11, day))?.id);
     expect(days).toEqual(["B1.1.2", "B1.1.1"]);
+  });
+
+  it("a short route without scenes goes on to another step each day", () => {
+    const onDay = (
+      day: number,
+      tasks?: PathPlan["tasks"][number]["id"][],
+      practised: { id: string; title: string }[] = [],
+    ) => skillOfDay({ ...plan([], tasks), short: { days: 7, day, over: false, practised } })?.id;
+    const words: PathPlan["tasks"][number]["id"][] = ["words", "learn"];
+    expect([1, 2, 3].map((day) => onDay(day, words))).toEqual(["B1.1.2", "B1.2.1", "B1.1.2"]);
+    // One ticked by hand has left the open ones already.
+    expect(onDay(2, words, [{ id: "B1.1.1", title: "" }])).toBe("B1.1.2");
+    expect([1, 2].map((day) => onDay(day))).toEqual(["B1.1.2", "B1.1.2"]);
   });
 
   it.each([

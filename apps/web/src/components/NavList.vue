@@ -60,7 +60,7 @@ import { HUE_ICON, HUE_SOFT } from "../lib/hues";
 import { t } from "../lib/i18n";
 import { me, planName } from "../lib/me-store";
 import { isInMenuItem, MENU_GROUP_DIVIDER, menuGroups } from "../lib/nav-menu";
-import { featureAccess } from "../lib/paid-features";
+import { followsPath, hasPlan, pathTitle } from "../lib/path-choice";
 import { isPlainClick } from "../lib/navigation";
 import type { PageName } from "../lib/types";
 import NewsBadge from "./NewsBadge.vue";
@@ -77,7 +77,7 @@ const MENU_LINE_IDLE = "text-sidebar-fg hover:bg-sidebar-hover";
 const groups = computed(() => {
   const progress = me.value?.features.progress !== false;
   // Without the Path the line is Progress; where that is off, the Path stays, or there would be no way back to it.
-  return menuGroups({ progress, path: featureAccess("path") !== "off" && (me.value?.learnsByPath !== false || !progress) });
+  return menuGroups({ progress, path: followsPath.value || (hasPlan.value && !progress), pathLabel: pathTitle.value });
 });
 const menuId = useId();
 

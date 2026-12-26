@@ -6,6 +6,7 @@
  * 4. The page opened next reads the plan only after a save made on the page before it, failed or not.
  * 5. A quiet refresh brings what changed elsewhere; one that fails or meets a newer tap leaves the page as it is.
  *    Another time a day is another day's plan, at once as well: the tasks are those of the new pace, with what is done counted.
+ *    A short route begins at its first day at once; another length half-way keeps the days walked.
  * 6. Another level is shown as chosen at once; its steps come with the answer, and a failure brings the old level back.
  * 7. Advice comes into the plan that is on the page; without an answer, or with a newer tap on its way, nothing changes.
  */
@@ -15,7 +16,7 @@ const api = vi.hoisted(() => ({ path: vi.fn(), savePath: vi.fn(), levelStep: vi.
 vi.mock("./api", () => ({ api }));
 
 import type { PathLanguage } from "./types";
-import { usePath } from "./use-path";
+import { patchedPlan, usePath } from "./use-path";
 
 const language = (learnt: string[] = []): PathLanguage => ({
   lang: "en",
@@ -41,6 +42,7 @@ const language = (learnt: string[] = []): PathLanguage => ({
     started: false,
     advice: null,
     note: null,
+    short: null,
     month: null,
     summariesDue: [],
     stages: [
@@ -59,6 +61,20 @@ const done = (path: ReturnType<typeof usePath>) =>
 beforeEach(() => vi.resetAllMocks());
 
 describe("the plan on the page", () => {
+  it("shows a short route at once, and another length keeps the days walked", async () => {
+    const plan = language().plan!;
+    const walked = { days: 7, day: 5, over: false, practised: [{ id: "B1.1.1", title: "" }] } as const;
+    const short = (now: Partial<typeof plan>, days: 7 | 14 | null) =>
+      patchedPlan({ ...plan, ...now }, { lang: "en", short: days }).short;
+    expect(short({}, 7)).toEqual({ days: 7, day: 1, over: false, practised: [] });
+    expect(short({ short: { ...walked, practised: [...walked.practised] } }, 14)).toEqual({ ...walked, days: 14 });
+    expect(short({ short: { ...walked, over: true, practised: [] } }, 14)).toMatchObject({ day: 1, practised: [] });
+    expect(short({ short: { ...walked, practised: [] } }, null)).toBeNull();
+    expect(patchedPlan({ ...plan, short: { ...walked, practised: [] } }, { lang: "en", minutes: 10 }).short?.day).toBe(
+      5,
+    );
+  });
+
   it("shows quick taps at once and keeps the last", async () => {
     api.path.mockResolvedValue({ languages: [language()] });
     api.savePath.mockImplementation(async ({ skill }) => ({

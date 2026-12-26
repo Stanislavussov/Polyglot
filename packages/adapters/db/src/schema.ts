@@ -1736,6 +1736,9 @@ export const learningPaths = pgTable(
     month: jsonb("month").$type<PathMonth>(),
     /** The learner's words to themselves; nobody else reads them. */
     note: text("note"),
+    /** The short route under way: 7, 14 or 30 days of study (core `short-plan.ts`), from this local day. */
+    shortDays: integer("short_days"),
+    shortFrom: text("short_from"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lang] })],

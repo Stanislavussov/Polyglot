@@ -333,6 +333,17 @@ One month of the climb by the learner's own days, over all their languages. `pat
 by the rules of the day's plan (`listStudied`, beside `countForDay`), level tests from `placement_results`. A new kind of
 task on the Path writes its result there too, or the history has a hole.
 
+### Short routes — `packages/core/src/modules/learning-path/short-plan.ts`
+
+7, 14 or 30 days over the same steps as the Ascent: two columns of `learning_paths` (`short_days`, `short_from`) and no tasks of
+their own, so the bot and the web read one plan. The day is counted, never stored: the days since `short_from` with
+a word of its language saved or answered (`listStudied`) or a scene in it (`path_journal`), as a day of the Ascent is of one language. Another
+length half-way keeps `short_from`; once the route is over the reminder (`study-call.ts`) is silent.
+
+Open to everyone as `shortRoute`, a feature apart from the Ascent's `path`. An API route both need carries `or: "shortRoute"` in
+`route-features.ts`; what stays `within("path")` is the Ascent's alone (summaries, climbing together), as is `short: null`.
+On the site `lib/path-choice.ts` answers `hasAscent`, `hasPlan`, `followsPath` and what the page is called: ask it, not `featureAccess("path")`.
+
 ### Climbing together — `packages/core/src/modules/climb-together`
 
 Two friends see each other's place on the Ascent once both have said yes (`climb_companions`: one row for each answer).
