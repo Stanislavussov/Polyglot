@@ -53,8 +53,8 @@ const ALL_VIEWS =
 // The account is asked with the time zone in its address, which a plain "**/api/me" does not match.
 const ME = /\/api\/me(\?|$)/;
 
-// The type scale of @docs/agents/web-design.md; 13px is the phone navigation bar's label only.
-const TYPE_SCALE = new Set(["13px", "17px", "19px", "22px", "26px", "32px"]);
+// The type scale of @docs/agents/web-design.md; 12px is the phone navigation bar's label only.
+const TYPE_SCALE = new Set(["12px", "16px", "18px", "20px", "24px", "30px"]);
 // Text on the screen of a game being played (.game-type).
 const GAME_TYPE_SCALE = new Set(["15px", "17px", "20px", "24px", "30px"].map((size) => `${size} in a game`));
 const FONT_FAMILIES = new Set(["DM Sans", "Manrope"]);
@@ -236,6 +236,15 @@ function pageChecks() {
       return box.width > 0 && (box.left < row.left - 1 || box.right > row.right + 1);
     })
     .map((button) => button.textContent.trim());
+  // Words of the interface that end in "…"; the learner's own (.own-line) may. Also what a screen reader is not read: the bar of the plan once lost its name that way.
+  const cut = [...document.querySelectorAll("body :not(.own-line)")]
+    .filter((el) => {
+      const style = getComputedStyle(el);
+      if (style.textOverflow !== "ellipsis" && style.webkitLineClamp === "none") return false;
+      if (!el.textContent.trim() || !el.checkVisibility() || el.clientWidth < 2) return false;
+      return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+    })
+    .map((el) => el.textContent.trim());
   // One explicit action on a screen: the filled buttons seen at once. A sheet is a screen of its own.
   const actions = [...document.querySelectorAll("main .btn-primary")]
     .filter((button) => {
@@ -247,6 +256,7 @@ function pageChecks() {
     bars,
     actions,
     spilled: [...new Set(spilled)],
+    cut: [...new Set(cut)],
     overflowX: root.scrollWidth > root.clientWidth + 1 ? root.scrollWidth - root.clientWidth : 0,
     sizes: [...sizes].sort(),
     fonts: [...fonts],
@@ -970,22 +980,39 @@ async function radioWalk(page, shot) {
 
 /** Up to the limit, the last one in the learner's own words; full, no other can be pressed. */
 async function chooseOwnTopic(place) {
-  const pressed = place.locator("[aria-labelledby=path-topics] .filter-chip[aria-pressed=true]");
+  const pressed = place.locator("[role=group][aria-labelledby=path-topics-text] .filter-chip[aria-pressed=true]");
   while ((await pressed.count()) > 0) await pressed.first().click();
-  for (const n of [1, 3, 5, 7]) await place.locator("[aria-labelledby=path-topics] .filter-chip").nth(n).click();
+  for (const n of [1, 3, 5, 7]) await place.locator("[role=group][aria-labelledby=path-topics-text] .filter-chip").nth(n).click();
   await place.locator("#path-own-topic").fill("Gemeinschaftsproduktionsgesellschaften");
   await place.locator("#path-own-topic").press("Enter");
   if ((await pressed.count()) !== 5) throw new Error("the learner's own topic was not added");
-  if (!(await place.locator("[aria-labelledby=path-topics] .filter-chip[aria-pressed=false]").first().isDisabled())) throw new Error("a sixth topic can be chosen");
+  if (!(await place.locator("[role=group][aria-labelledby=path-topics-text] .filter-chip[aria-pressed=false]").first().isDisabled())) throw new Error("a sixth topic can be chosen");
 }
 
-/** A row of the plan that is folded away, opened, with the row it lies in. */
+/** A row of the plan that is folded away, opened. */
 async function openPlanRow(page, id) {
   const row = page.locator(`#plan-${id}`);
   await row.waitFor({ state: "attached" });
-  if (["pace", "topics", "reminders"].includes(id)) await openPlanRow(page, "settings");
   if ((await row.getAttribute("open")) === null) await row.locator("> summary").click();
   return row;
+}
+
+/** One of the plan's settings, in its sheet over the list of them. */
+async function openPlanSetting(page, id) {
+  if (!(await page.locator(`#plan-${id}`).count())) await page.locator("#plan-settings > button").click();
+  await page.locator(`#plan-${id} > button`).click();
+  const sheet = page.locator("[role=dialog]").last();
+  await sheet.locator(".btn-primary").waitFor();
+  return sheet;
+}
+
+/** Closes the top sheet alone; the focus goes back to what opened it. */
+async function closeTopSheet(page, opener, press) {
+  const sheets = page.locator("[role=dialog]");
+  const before = await sheets.count();
+  await press();
+  await page.waitForFunction((count) => document.querySelectorAll("[role=dialog]").length === count, before - 1, { timeout: 2000 });
+  await page.waitForFunction((selector) => document.activeElement?.matches(selector), opener, { timeout: 2000 });
 }
 
 /** The page of the Ascent says what to do today and no more (owner, 2026-12-26: "very simple"): the day, then one card of short rows. */
@@ -1057,7 +1084,8 @@ async function pathWalk(page, shot) {
   const check = async (state) => {
     await page.waitForTimeout(400);
     states[state] = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
-    await shot(state);
+    // A shot of the whole page resizes the window, and a sheet plays its way in again.
+    await shot(state, (await page.locator("[role=dialog]").count()) === 0);
   };
   await staysSimple(page);
   await check("today");
@@ -1079,14 +1107,11 @@ async function pathWalk(page, shot) {
   await page.keyboard.press("Escape");
   await page.locator("[role=dialog]").waitFor({ state: "detached" });
   await climbTogetherWalk(page, check);
-  // The way from the steps to the level and the goal: two folds open and the choice is on the screen, with the focus.
+  // The way from the steps to the level and the goal is one sheet, without the list of settings under it.
+  const place = () => page.evaluate(() => [document.documentElement.scrollHeight, scrollY]);
   await (await openPlanRow(page, "steps")).locator("> div > button").click();
   const level = page.locator("#path-own-level");
   await level.waitFor();
-  if (!(await level.evaluate((field) => field === document.activeElement))) throw new Error("the choice of the level did not take the focus");
-  const main = page.locator(".page-action .btn-primary");
-  const [box, bar] = [await level.boundingBox(), (await main.count()) > 0 && (await main.first().boundingBox())];
-  if (box.y < 0 || box.y + box.height > page.viewportSize().height || (bar && box.y < bar.y + bar.height && bar.y < box.y + box.height)) throw new Error("the choice of the level is off the screen or under the button");
   await check("level");
   const [named] = await Promise.all([
     page.waitForRequest((request) => request.method() === "PUT" && new URL(request.url()).pathname === "/api/path", { timeout: 5000 }),
@@ -1096,33 +1121,49 @@ async function pathWalk(page, shot) {
     })(),
   ]);
   if (named.postDataJSON().level !== null) throw new Error("the level chosen was not sent");
+  await closeTopSheet(page, "#plan-steps > div > button", () => page.keyboard.press("Escape"));
+  await page.locator("#plan-steps > summary").click();
+  // The settings are sheets over the page: nothing on it moves (owner, 2026-12-26: open in the page they were bulky).
+  await page.locator("#plan-settings > button").scrollIntoViewIfNeeded();
+  const before = await place();
+  await page.locator("#plan-settings > button").click();
+  await page.locator("#plan-pace").waitFor();
+  await check("settings");
   // Another time a day plans the day anew, at the tap and right under it.
+  await openPlanSetting(page, "pace");
+  if (`${await place()}` !== `${before}`) throw new Error("the page moved under its settings");
   const pace = page.locator("[aria-labelledby=path-minutes]");
   const planned = pace.locator("xpath=following-sibling::div").locator("li").first();
   await pace.locator("button").last().click();
   if (!(await planned.textContent()).includes("40")) throw new Error("the day was not planned anew for the new time");
+  await noFalseButtons(page);
+  // A refused save is told over the sheet, which hides the page's own message.
+  await page.route(/\/api\/path(\?|$)/, (route) => (route.request().method() === "PUT" ? route.fulfill({ status: 500, json: {} }) : route.fallback()));
+  await pace.locator("button").first().click();
+  await page.locator("[role=status] .lucide-circle-alert").waitFor({ timeout: 3000 });
+  await page.unroute(/\/api\/path(\?|$)/);
+  await closeTopSheet(page, "#plan-pace > button", () => page.locator("[role=dialog]").last().locator(".btn-primary").click());
   // The reminders of the day's plan are set here too; which words come at the other times is not asked.
-  const reminders = await openPlanRow(page, "reminders");
+  const reminders = await openPlanSetting(page, "reminders");
   const enabled = reminders.locator("[role=switch]");
   await enabled.waitFor();
   if (await page.locator("#notif-type").count()) throw new Error("the Ascent asks which words to send");
   await check("reminders");
   await enabled.click();
   await page.locator("#study-tz").waitFor({ state: "detached", timeout: 1000 });
-  await reminders.locator("> summary").click();
-  const topics = await openPlanRow(page, "topics");
-  await noFalseButtons(page);
-  await check("plan");
-  await topics.locator("button").click();
-  await page.locator("#path-topics").waitFor();
-  if (!(await page.locator("#path-topics").evaluate((heading) => heading === document.activeElement))) throw new Error("the topics did not take the focus");
-  await chooseOwnTopic(page);
+  await closeTopSheet(page, "#plan-reminders > button", () => page.keyboard.press("Escape"));
+  const topics = await openPlanSetting(page, "topics");
+  await chooseOwnTopic(topics);
   await check("topics");
-  await page.locator(".page-action .btn-primary").click();
-  await page.locator("#path-today").waitFor();
-  if ((await (await openPlanRow(page, "topics")).locator("li").count()) !== 5) throw new Error("the topics chosen are not on the plan");
-  await noFalseButtons(page);
-  await check("topics_chosen");
+  // Words typed and not added are kept, even when the sheet is left by Escape.
+  const chosen = topics.locator(".filter-chip[aria-pressed=true]");
+  await chosen.last().click();
+  await page.locator("#path-own-topic").fill("Chess");
+  await closeTopSheet(page, "#plan-topics > button", () => page.keyboard.press("Escape"));
+  await openPlanSetting(page, "topics");
+  if (!(await chosen.allTextContents()).some((name) => name.trim() === "Chess") || (await chosen.count()) !== 5) throw new Error("the topic typed was lost with the sheet");
+  await closeTopSheet(page, "#plan-topics > button", () => page.keyboard.press("Escape"));
+  await closeTopSheet(page, "#plan-settings > button", () => page.keyboard.press("Escape"));
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
   await page.locator(".filter-chip").nth(1).click();
   await page.locator("#path-where").waitFor();
@@ -1337,11 +1378,11 @@ async function pathShortWalk(page, shot) {
   if (saved.at(-1)?.short !== 30) throw new Error("the length chosen was not saved");
   await staysSimple(page);
   await check("day");
-  await openPlanRow(page, "pace");
-  if (await page.locator("#plan-pace [role=combobox]:not(#path-own-level)").count()) throw new Error("a short route asks for a goal");
+  const settings = await openPlanSetting(page, "pace");
+  if (await settings.locator("[role=combobox]:not(#path-own-level)").count()) throw new Error("a short route asks for a goal");
   await check("pace");
   // To think again and stay is no change.
-  await page.locator("#plan-pace button.btn-secondary").last().click();
+  await settings.locator("button.btn-secondary").last().click();
   await focused("path-choice");
   await check("change");
   await page.locator("main section > a[href='/path/']").click();
@@ -2891,6 +2932,7 @@ function summarize(report, failures) {
     const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.shop, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       for (const label of check.spilled) problems.push(`${entry.tag}: the button "${label}" leaves its row`);
+      for (const text of check.cut) problems.push(`${entry.tag}: cut off with "…": ${text}`);
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       for (const problem of new Set(check.bars ?? [])) problems.push(`${entry.tag}: the floating bar, ${problem}`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size) && !GAME_TYPE_SCALE.has(size));

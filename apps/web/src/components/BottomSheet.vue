@@ -41,7 +41,7 @@
         </div>
         <div class="shrink-0 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
           <slot name="footer">
-            <DialogClose class="btn-secondary w-full py-3 sm:w-auto sm:py-2">{{ t("web.dictionary.close") }}</DialogClose>
+            <DialogClose :class="[done ? 'btn-primary' : 'btn-secondary', 'w-full py-3 sm:w-auto sm:py-2']">{{ t(done ? "web.common.done" : "web.dictionary.close") }}</DialogClose>
           </slot>
         </div>
       </DialogContent>
@@ -57,7 +57,8 @@ import { t } from "../lib/i18n";
 import { atTop, type DragSource, dragAllowed } from "../lib/sheet-drag";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
 
-const props = defineProps<{ open: boolean; panelClass?: string }>();
+/** `done`: what is changed inside is saved as it is made. "Close" left people unsure whether it was. */
+const props = defineProps<{ open: boolean; panelClass?: string; done?: boolean }>();
 /** `closeAutoFocus`: focus is about to return to what opened the sheet; prevent it when that is gone. */
 const emit = defineEmits<{ close: []; closeAutoFocus: [event: Event] }>();
 

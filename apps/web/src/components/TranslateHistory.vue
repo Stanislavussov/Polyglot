@@ -1,7 +1,7 @@
 <template>
   <div>
     <div v-if="titled || items.length > 0" :class="['flex items-center gap-3', titled ? 'justify-between' : 'justify-end']">
-      <h2 v-if="titled" class="min-w-0 truncate text-sm font-bold">{{ t("web.translate.recent") }}</h2>
+      <h2 v-if="titled" class="min-w-0 break-words text-sm font-bold">{{ t("web.translate.recent") }}</h2>
       <button
         v-if="items.length > 0"
         type="button"
@@ -15,9 +15,9 @@
     <ul v-else class="mt-2 divide-y divide-line">
       <li v-for="item in items" :key="keyOf(item)" class="flex items-center gap-2">
         <button type="button" class="flex min-h-11 min-w-0 flex-1 flex-col justify-center py-2 text-left hover:text-primary" @click="emit('open', item)">
-          <span class="w-full truncate font-medium"><span v-if="item.emoji" class="mr-2" aria-hidden="true">{{ item.emoji }}</span>{{ item.original }}</span>
+          <span class="own-line w-full font-medium"><span v-if="item.emoji" class="mr-2" aria-hidden="true">{{ item.emoji }}</span>{{ item.original }}</span>
           <!-- The answer under the word: a list of bare words did not say which one was "that word for X". -->
-          <span v-if="mainTranslation(item)" class="w-full truncate text-sm text-ink-muted">{{ mainTranslation(item) }}</span>
+          <span v-if="mainTranslation(item)" class="own-line w-full text-sm text-ink-muted">{{ mainTranslation(item) }}</span>
         </button>
         <button
           type="button"

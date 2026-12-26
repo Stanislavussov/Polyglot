@@ -5,12 +5,14 @@
       <div class="skeleton h-5 w-48 rounded-lg" />
     </div>
     <template v-else>
-      <!-- One line whatever the language: the page's own title says it whole, and so does the text for a screen reader. -->
-      <p class="flex min-w-0 flex-1 gap-1.5 text-sm font-semibold" aria-live="polite">
+      <p class="flex min-w-0 flex-1 items-center gap-1.5 py-1 text-sm font-semibold" aria-live="polite">
         <span class="sr-only">{{ text }}<template v-if="here?.done"> – {{ t("web.path.done") }}</template></span>
         <Check v-if="here?.done" class="size-5 shrink-0" aria-hidden="true" />
-        <span class="truncate" aria-hidden="true">{{ here ? t(PART_NAME[partOf(here.id)]) : text }}</span>
-        <span v-if="here && here.id !== 'practice'" class="shrink-0 font-normal tabular-nums" aria-hidden="true">{{ here.count }} / {{ here.target }}</span>
+        <!-- Too long for one line, the count goes under the name: nothing is cut and no word is torn. -->
+        <span class="flex min-w-0 flex-wrap gap-x-1.5 leading-5" aria-hidden="true">
+          <span class="max-w-full hyphens-auto break-words">{{ here ? t(PART_NAME[partOf(here.id)]) : text }}</span>
+          <span v-if="here && here.id !== 'practice' && !here.done" :class="['shrink-0 font-normal tabular-nums', !at && 'max-[359px]:hidden']">{{ here.count }} / {{ here.target }}</span>
+        </span>
       </p>
       <a v-if="here?.done" :href="next.href" class="btn-primary shrink-0 !px-4 !py-0" :aria-label="`${next.label}: ${next.title}`" @click="open">
         {{ next.label }}<ChevronRight class="size-5" aria-hidden="true" />

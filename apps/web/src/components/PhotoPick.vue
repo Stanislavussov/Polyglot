@@ -6,10 +6,10 @@
     <!-- A row of their own: beside the words they moved to a new line, and the panel jumped, with every word added. -->
     <div v-if="before || after" class="flex justify-between gap-2 pt-1">
       <button v-if="before" type="button" :class="NEIGHBOUR" :aria-label="t('web.photo.addWord', { word: before })" @click="add('before')">
-        <Plus class="size-4 shrink-0" aria-hidden="true" /><span class="min-w-0 truncate">{{ before }}</span>
+        <Plus class="size-4 shrink-0" aria-hidden="true" /><span class="own-line min-w-0">{{ before }}</span>
       </button>
       <button v-if="after" type="button" class="ml-auto" :class="NEIGHBOUR" :aria-label="t('web.photo.addWord', { word: after })" @click="add('after')">
-        <span class="min-w-0 truncate">{{ after }}</span><Plus class="size-4 shrink-0" aria-hidden="true" />
+        <span class="own-line min-w-0">{{ after }}</span><Plus class="size-4 shrink-0" aria-hidden="true" />
       </button>
     </div>
   </div>

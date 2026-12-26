@@ -20,7 +20,7 @@
               <component :is="item.icon" :class="['size-[22px]', HUE_ICON[item.hue]]" aria-hidden="true" />
               <NewsBadge v-if="collapsed && newsOf(item.page)" class="-top-2" />
             </span>
-            <span class="sb-label min-w-0 truncate text-sidebar-fg">{{ t(item.label) }}</span>
+            <span class="sb-label min-w-0 break-words text-sidebar-fg">{{ t(item.label) }}</span>
             <span v-if="item.page === 'plan' && planName" class="sb-label ml-auto shrink-0 font-medium text-sidebar-muted">{{ planName }}</span>
             <span
               v-if="newsOf(item.page)"
@@ -42,7 +42,7 @@
             :class="[MENU_LINE, MENU_LINE_IDLE]"
           >
             <ShieldUser :class="['mx-px size-[22px] shrink-0', HUE_ICON.violet]" aria-hidden="true" />
-            <span class="sb-label min-w-0 truncate">{{ t("web.nav.admin") }}</span>
+            <span class="sb-label min-w-0 break-words">{{ t("web.nav.admin") }}</span>
             <ExternalLink class="sb-label ml-auto size-4 shrink-0" aria-hidden="true" />
           </a>
         </SidebarTip>
