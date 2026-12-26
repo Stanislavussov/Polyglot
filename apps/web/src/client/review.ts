@@ -20,6 +20,7 @@ const DOUBLE_TAP_MS = 400;
 /** The words a stage of the day showed already. */
 const SHOWN_KEY = "web.path.cards";
 interface Shown {
+  lang?: string;
   task: string;
   seen: readonly number[];
 }
@@ -44,6 +45,10 @@ export interface ReviewOptions {
   entry?: number;
   /** Opened as a stage of the day's plan. `learn`: words saved and not recalled yet, before the ones that are due. */
   task?: string;
+  /** Of the plan the stage or the day is of. */
+  lang?: string;
+  /** A day gone by on the Path, gone through again from its history: "2026-12-24". */
+  day?: string;
 }
 
 export interface ReviewScreenState {
@@ -72,14 +77,17 @@ export interface ReviewScreenState {
 
 export type ReviewScreen = "failed" | "loading" | "empty" | "stageEnd" | "done" | "card";
 
-/** Which of its pictures the screen shows. `onPlan`: a day's plan is under way, so the end of a deck leads on to it. */
-export function reviewScreen(state: ReviewScreenState, task: string | undefined, onPlan: boolean): ReviewScreen {
+/** Which of its pictures the screen shows. `onPlan`: a day's plan is under way, so the end of a deck leads on to it. `ofDay`: a day gone by is gone through. */
+export function reviewScreen(
+  state: ReviewScreenState,
+  { task, onPlan, ofDay }: { task?: string; onPlan: boolean; ofDay: boolean },
+): ReviewScreen {
   if (state.failed) return "failed";
   if (!state.dealt) return "loading";
   if (state.dealt.card) return "card";
   // Nothing shown yet and nothing to show: the learner has no words, so the way forward is saving one.
-  if (state.seen.length === 0 && task !== "review") return "empty";
-  return task || onPlan ? "stageEnd" : "done";
+  if (state.seen.length === 0 && task !== "review" && !ofDay) return "empty";
+  return !ofDay && (task || onPlan) ? "stageEnd" : "done";
 }
 
 /** An aid this word does not have would change nothing on the card. */
@@ -110,13 +118,15 @@ export interface Review extends Store<ReviewScreenState> {
 
 const isGone = (error: unknown): boolean => isApiError(error) && error.status === 404;
 
-export function createReview(ports: ReviewPorts, { dictionary, entry, task }: ReviewOptions = {}): Review {
+export function createReview(ports: ReviewPorts, { dictionary, entry, task, lang, day }: ReviewOptions = {}): Review {
   const { api, haptics, practice, clock, today } = ports;
   const learning = task === "learn";
   const deck: ReviewDeck = {
     dictionary,
     unlearnt: learning || undefined,
     learnt: task === "review" || undefined,
+    lang,
+    day,
   };
 
   // Left and opened again, a stage of the day goes on with the next card, not with those just answered.
@@ -132,7 +142,7 @@ export function createReview(ports: ReviewPorts, { dictionary, entry, task }: Re
     session: { cards: 0, recalled: 0, up: 0 },
     lastStageUp: null,
     removed: null,
-    seen: kept && kept.task === task ? kept.seen : [],
+    seen: kept && kept.task === task && kept.lang === lang ? kept.seen : [],
     frontOpen: false,
     frontFields: null,
   });
@@ -149,7 +159,7 @@ export function createReview(ports: ReviewPorts, { dictionary, entry, task }: Re
 
   function setSeen(seen: readonly number[]): void {
     set({ seen });
-    if (task) today.write<Shown>(SHOWN_KEY, { task, seen });
+    if (task) today.write<Shown>(SHOWN_KEY, { lang, task, seen });
   }
 
   function seenWith(entryId: number): readonly number[] {

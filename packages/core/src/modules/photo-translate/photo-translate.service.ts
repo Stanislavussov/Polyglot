@@ -1,5 +1,6 @@
 import { logEvent as defaultLogEvent } from "../../observability/events.js";
 import type { AIImage, AIPort } from "../../ports/ai.port.js";
+import type { PhotoTranslateConfig } from "../../ports/settings.port.js";
 import type { UserRepository } from "../../ports/user.repository.js";
 import { resolveDefaultAIModel } from "../../shared/ai-model.js";
 import { learnerDay } from "../entitlements/learner-day.js";
@@ -22,6 +23,11 @@ export type PhotoTranslateOutcome =
   | { status: "own_language" }
   | { status: "limit"; resetAt: Date };
 
+/** How many photos this learner may have translated per day. A plan missing from the table gets 0. */
+export function photoTranslateLimit(user: QuotaSubject, config: Pick<PhotoTranslateConfig, "dailyByPlan">): number {
+  return dailyAllowance(user, config.dailyByPlan, PHOTO_TRANSLATE_DAILY_CEILING);
+}
+
 /**
  * A photo of any text into the learner's native language, each piece with its place on the photo. The language on
  * the photo may be any at all, not only those we teach: this is for reading a menu abroad, not for learning.
@@ -39,7 +45,7 @@ export async function runPhotoTranslate(
   const config = await deps.settings.getPhotoTranslateConfig();
   const day = learnerDay(settings);
   const used = await deps.translationRequests.countRequestsInWindow(user.id, "[photoTranslate]", day.start);
-  if (used >= dailyAllowance(user, config.dailyByPlan, PHOTO_TRANSLATE_DAILY_CEILING)) {
+  if (used >= photoTranslateLimit(user, config)) {
     log("limit.reached", { userId: user.id, reason: "photo_translate", channel: "web" });
     return { status: "limit", resetAt: day.end };
   }

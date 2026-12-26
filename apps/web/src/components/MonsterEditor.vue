@@ -148,7 +148,7 @@ button {
 /* A folder tab: the open one grows out of the panel below it. As wide as its word needs: equal tabs broke the longer
    ones mid-word on small phones ("Обличчя", "Cheveux"). */
 .group-tab {
-  @apply min-h-12 flex-auto whitespace-nowrap rounded-t-2xl px-0.5 text-sm font-semibold text-ink-muted transition-colors sm:text-base;
+  @apply min-h-12 flex-auto whitespace-nowrap rounded-t-2xl px-0.5 text-sm font-semibold text-ink-muted transition-colors max-[359px]:px-0 max-[359px]:tracking-tighter sm:text-base;
 }
 
 .group-tab[aria-pressed="true"] {

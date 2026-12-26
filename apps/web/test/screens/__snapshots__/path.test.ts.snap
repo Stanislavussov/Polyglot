@@ -1,14 +1,13 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`asks for fresh advice once, and says the plan could not be read 1`] = `
+exports[`asks for the summary that is due once, and says the plan could not be read 1`] = `
 "
 == open /path/
 > GET /settings
 > GET /me
+> GET /path/together
 > GET /path
-> GET /progress
 > POST /path/advice {"lang":"en"}
-> GET /rewards
 button "web.beta.labelweb.beta.help"
 # web.learn.hub.path.title
 button "English" [pressed=true]
@@ -17,13 +16,16 @@ button "web.path.note.title"
 ## web.path.today
 web.review.title – web.path.done
 web.review.learnTitle – web.path.done
-web.path.task.practiceShow how one decision changed the rest
-link "web.rules.goOn" [/path/?lang=en&skill=B2.1.3]
-## web.path.advice.title
-You tell stories well. Next, work on asking for advice: it is what your talks lacked.
+link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+button "web.path.summary.week"
+You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
 button "web.path.advice.pace(n=10)"
+### web.path.summary.month
+This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
 button "web.path.program(level=B2)"
-You are between A2 and B1. web.path.goal(level=B2)
+You are between A2 and B1.web.path.goal(level=B2)
+button "web.path.level.change"
 ### Telling it well
 link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
 link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
@@ -52,10 +54,25 @@ link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
 link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
 link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
 link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
-button "web.path.topics.mine"
-web.path.topics.invite
-button "web.path.topics.choose"
+button "web.climb.title"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
+link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+button "web.dictionary.more" [expanded=false]
+link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+button "web.dictionary.more" [expanded=false]
+link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+button "web.dictionary.more" [expanded=false]
+button "web.climb.invite"
+link "web.path.history.title" [/path/history/]
+button "web.path.settings"
 button "web.path.change"
+web.path.level.mine
+combobox "B1 · web.level.B1" [expanded=false]
+web.path.level.mineHint
+button "web.path.level.again"
 web.level.question
 combobox "B2 · web.level.B2" [expanded=false]
 web.path.minutes
@@ -68,113 +85,50 @@ web.path.task.review(count=20, target=20) – web.path.done
 web.path.task.words(count=5, target=5) – web.path.done
 web.path.task.learn(count=5, target=5) – web.path.done
 web.path.task.practice
-button "web.path.choice.free"
-button "web.path.testAbout"
-web.path.level.scope
-button "web.path.level.again"
-web.progress.stage.known
-38
-web.progress.stage.learning
-50
-web.progress.stat.active
-14
-## web.rewards.study
-web.rewards.studyIntro
-web.rewards.item.study_torchweb.rewards.days(n=3)
-web.rewards.item.study_compassweb.rewards.days(n=7)
-web.rewards.item.study_summitweb.rewards.days(n=14)
-web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-web.rewards.item.study_crownweb.rewards.days(n=60)
-button "web.rewards.friends"
-web.rewards.intro
-web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-web.rewards.today
-link "web.friends.title" [/friends/]
-web.rewards.item.foxweb.rewards.days(n=5)
-web.rewards.item.owlweb.rewards.days(n=7)
-web.rewards.item.wolfweb.rewards.days(n=10)
-web.rewards.item.bearweb.rewards.days(n=14)
-web.rewards.item.lionweb.rewards.days(n=21)
-web.rewards.item.dragonweb.rewards.days(n=30)
-### web.rewards.team
-web.rewards.teamIntro
-web.rewards.item.team_squadweb.rewards.days(n=5)
-web.rewards.item.team_crewweb.rewards.days(n=14)
-web.rewards.item.team_legionweb.rewards.days(n=30)
+button "web.path.other"
+button "web.path.topics.mine"
+web.path.topics.invite
+button "web.path.topics.choose"
+button "web.path.reminders"
 
 == wait 500 ms
 "
 `;
 
-exports[`asks for fresh advice once, and says the plan could not be read 2`] = `
+exports[`asks for the summary that is due once, and says the plan could not be read 2`] = `
 "
 == open /path/
 > GET /settings
 > GET /me
+> GET /path/together
 > GET /path
-> GET /progress
-> GET /rewards
 button "web.beta.labelweb.beta.help"
 # web.learn.hub.path.title
 alert ""
 web.common.error
 button "web.common.retry"
-web.progress.stage.known
-38
-web.progress.stage.learning
-50
-web.progress.stat.active
-14
-## web.rewards.study
-web.rewards.studyIntro
-web.rewards.item.study_torchweb.rewards.days(n=3)
-web.rewards.item.study_compassweb.rewards.days(n=7)
-web.rewards.item.study_summitweb.rewards.days(n=14)
-web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-web.rewards.item.study_crownweb.rewards.days(n=60)
-button "web.rewards.friends"
-web.rewards.intro
-web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-web.rewards.today
-link "web.friends.title" [/friends/]
-web.rewards.item.foxweb.rewards.days(n=5)
-web.rewards.item.owlweb.rewards.days(n=7)
-web.rewards.item.wolfweb.rewards.days(n=10)
-web.rewards.item.bearweb.rewards.days(n=14)
-web.rewards.item.lionweb.rewards.days(n=21)
-web.rewards.item.dragonweb.rewards.days(n=30)
-### web.rewards.team
-web.rewards.teamIntro
-web.rewards.item.team_squadweb.rewards.days(n=5)
-web.rewards.item.team_crewweb.rewards.days(n=14)
-web.rewards.item.team_legionweb.rewards.days(n=30)
 
 == press web.common.retry
 > GET /path
-> GET /progress
-> GET /rewards
 - alert ""
 - web.common.error
 - button "web.common.retry"
-- web.progress.stage.known
-- 38
-- web.progress.stage.learning
-- 50
-- web.progress.stat.active
-- 14
 + button "English" [pressed=true]
 + button "Deutsch" [pressed=false]
 + button "web.path.note.title"
 + ## web.path.today
 + web.review.title – web.path.done
 + web.review.learnTitle – web.path.done
-+ web.path.task.practiceShow how one decision changed the rest
-+ link "web.rules.goOn" [/path/?lang=en&skill=B2.1.3]
-+ ## web.path.advice.title
-+ You tell stories well. Next, work on asking for advice: it is what your talks lacked.
++ link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
++ button "web.path.summary.week"
++ You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
 + button "web.path.advice.pace(n=10)"
++ ### web.path.summary.month
++ This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
 + button "web.path.program(level=B2)"
-+ You are between A2 and B1. web.path.goal(level=B2)
++ You are between A2 and B1.web.path.goal(level=B2)
++ button "web.path.level.change"
 + ### Telling it well
 + link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
 + link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
@@ -203,10 +157,25 @@ web.rewards.item.team_legionweb.rewards.days(n=30)
 + link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
 + link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
 + link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
-+ button "web.path.topics.mine"
-+ web.path.topics.invite
-+ button "web.path.topics.choose"
++ button "web.climb.title"
++ web.climb.from(name=Brave Crab)
++ web.climb.sees
++ button "web.friends.decline: Brave Crab"
++ button "web.climb.join: Brave Crab"
++ link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
++ button "web.dictionary.more" [expanded=false]
++ link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
++ button "web.dictionary.more" [expanded=false]
++ link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
++ button "web.dictionary.more" [expanded=false]
++ button "web.climb.invite"
++ link "web.path.history.title" [/path/history/]
++ button "web.path.settings"
 + button "web.path.change"
++ web.path.level.mine
++ combobox "B1 · web.level.B1" [expanded=false]
++ web.path.level.mineHint
++ button "web.path.level.again"
 + web.level.question
 + combobox "B2 · web.level.B2" [expanded=false]
 + web.path.minutes
@@ -219,59 +188,35 @@ web.rewards.item.team_legionweb.rewards.days(n=30)
 + web.path.task.words(count=5, target=5) – web.path.done
 + web.path.task.learn(count=5, target=5) – web.path.done
 + web.path.task.practice
-+ button "web.path.choice.free"
-+ button "web.path.testAbout"
-+ web.path.level.scope
-+ button "web.path.level.again"
++ button "web.path.other"
++ button "web.path.topics.mine"
++ web.path.topics.invite
++ button "web.path.topics.choose"
++ button "web.path.reminders"
 focus lost
 "
 `;
 
-exports[`asks for fresh advice once, and says the plan could not be read 3`] = `
+exports[`asks for the summary that is due once, and says the plan could not be read 3`] = `
 "
 == open /path/
 > GET /settings
 > GET /me
+> GET /path/together
 > GET /path
-> GET /progress
-> GET /rewards
 button "web.beta.labelweb.beta.help"
 # web.learn.hub.path.title
 web.path.level.none
-## web.rewards.study
-web.rewards.studyIntro
-web.rewards.item.study_torchweb.rewards.days(n=3)
-web.rewards.item.study_compassweb.rewards.days(n=7)
-web.rewards.item.study_summitweb.rewards.days(n=14)
-web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-web.rewards.item.study_crownweb.rewards.days(n=60)
-button "web.rewards.friends"
-web.rewards.intro
-web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-web.rewards.today
-link "web.friends.title" [/friends/]
-web.rewards.item.foxweb.rewards.days(n=5)
-web.rewards.item.owlweb.rewards.days(n=7)
-web.rewards.item.wolfweb.rewards.days(n=10)
-web.rewards.item.bearweb.rewards.days(n=14)
-web.rewards.item.lionweb.rewards.days(n=21)
-web.rewards.item.dragonweb.rewards.days(n=30)
-### web.rewards.team
-web.rewards.teamIntro
-web.rewards.item.team_squadweb.rewards.days(n=5)
-web.rewards.item.team_crewweb.rewards.days(n=14)
-web.rewards.item.team_legionweb.rewards.days(n=30)
 "
 `;
 
-exports[`asks for fresh advice once, and says the plan could not be read 4`] = `
+exports[`asks for the summary that is due once, and says the plan could not be read 4`] = `
 "
 == open /path/
 > GET /settings
 > GET /me
+> GET /path/together
 > GET /path
-> GET /progress
-> GET /rewards
 button "web.beta.labelweb.beta.help"
 # web.learn.hub.path.title
 button "English" [pressed=true]
@@ -282,12 +227,15 @@ web.review.title – web.path.done
 web.review.learnTitle – web.path.done
 web.path.task.practice – web.path.done
 web.path.todayDone
-link "web.path.more" [/path/?lang=en&skill=B2.1.3]
-## web.path.advice.title
-You tell stories well. Next, work on asking for advice: it is what your talks lacked.
+link "web.path.random" [/learn/run/]
+button "web.path.summary.week"
+You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
 button "web.path.advice.pace(n=10)"
+### web.path.summary.month
+This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
 button "web.path.program(level=B2)"
-You are between A2 and B1. web.path.goal(level=B2)
+You are between A2 and B1.web.path.goal(level=B2)
+button "web.path.level.change"
 ### Telling it well
 link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
 link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
@@ -316,10 +264,25 @@ link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
 link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
 link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
 link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
-button "web.path.topics.mine"
-web.path.topics.invite
-button "web.path.topics.choose"
+button "web.climb.title"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
+link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+button "web.dictionary.more" [expanded=false]
+link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+button "web.dictionary.more" [expanded=false]
+link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+button "web.dictionary.more" [expanded=false]
+button "web.climb.invite"
+link "web.path.history.title" [/path/history/]
+button "web.path.settings"
 button "web.path.change"
+web.path.level.mine
+combobox "B1 · web.level.B1" [expanded=false]
+web.path.level.mineHint
+button "web.path.level.again"
 web.level.question
 combobox "B2 · web.level.B2" [expanded=false]
 web.path.minutes
@@ -332,43 +295,15 @@ web.path.task.review(count=20, target=20) – web.path.done
 web.path.task.words(count=5, target=5) – web.path.done
 web.path.task.learn(count=5, target=5) – web.path.done
 web.path.task.practice – web.path.done
-button "web.path.choice.free"
-button "web.path.testAbout"
-web.path.level.scope
-button "web.path.level.again"
-web.progress.stage.known
-38
-web.progress.stage.learning
-50
-web.progress.stat.active
-14
-## web.rewards.study
-web.rewards.studyIntro
-web.rewards.item.study_torchweb.rewards.days(n=3)
-web.rewards.item.study_compassweb.rewards.days(n=7)
-web.rewards.item.study_summitweb.rewards.days(n=14)
-web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-web.rewards.item.study_crownweb.rewards.days(n=60)
-button "web.rewards.friends"
-web.rewards.intro
-web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-web.rewards.today
-link "web.friends.title" [/friends/]
-web.rewards.item.foxweb.rewards.days(n=5)
-web.rewards.item.owlweb.rewards.days(n=7)
-web.rewards.item.wolfweb.rewards.days(n=10)
-web.rewards.item.bearweb.rewards.days(n=14)
-web.rewards.item.lionweb.rewards.days(n=21)
-web.rewards.item.dragonweb.rewards.days(n=30)
-### web.rewards.team
-web.rewards.teamIntro
-web.rewards.item.team_squadweb.rewards.days(n=5)
-web.rewards.item.team_crewweb.rewards.days(n=14)
-web.rewards.item.team_legionweb.rewards.days(n=30)
+button "web.path.other"
+button "web.path.topics.mine"
+web.path.topics.invite
+button "web.path.topics.choose"
+button "web.path.reminders"
 "
 `;
 
-exports[`asks for fresh advice once, and says the plan could not be read 5`] = `
+exports[`asks for the summary that is due once, and says the plan could not be read 5`] = `
 "
 == open /progress/
 > GET /settings
@@ -376,6 +311,7 @@ exports[`asks for fresh advice once, and says the plan could not be read 5`] = `
 > GET /progress
 > GET /rewards
 button "web.beta.labelweb.beta.help"
+link "web.short.title" [/path/]
 # web.nav.progress
 web.progress.stage.known
 38
@@ -419,20 +355,1049 @@ focus lost
 "
 `;
 
+exports[`climbs together with friends 1`] = `
+"
+== open /path/
+> GET /settings
+> GET /me
+> GET /path/together
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.path.title
+button "English" [pressed=true]
+button "Deutsch" [pressed=false]
+button "web.path.note.title"
+## web.path.today
+web.review.title – web.path.done
+web.review.learnTitle – web.path.done
+link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+button "web.path.summary.week"
+You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
+button "web.path.advice.pace(n=10)"
+### web.path.summary.month
+This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
+button "web.path.program(level=B2)"
+You are between A2 and B1.web.path.goal(level=B2)
+button "web.path.level.change"
+### Telling it well
+link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
+link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
+link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
+link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
+link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
+### Getting things done
+link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
+link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
+link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
+link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
+link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
+link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
+### Arguing and explaining
+link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
+link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
+link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
+link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
+link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
+link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
+### Speaking freely
+link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
+link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
+link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
+link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
+link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
+link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
+button "web.climb.title"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
+link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+button "web.dictionary.more" [expanded=false]
+link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+button "web.dictionary.more" [expanded=false]
+link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+button "web.dictionary.more" [expanded=false]
+button "web.climb.invite"
+link "web.path.history.title" [/path/history/]
+button "web.path.settings"
+button "web.path.change"
+web.path.level.mine
+combobox "B1 · web.level.B1" [expanded=false]
+web.path.level.mineHint
+button "web.path.level.again"
+web.level.question
+combobox "B2 · web.level.B2" [expanded=false]
+web.path.minutes
+button "web.path.minutesOption(n=10)" [pressed=false]
+button "web.path.minutesOption(n=30)" [pressed=true]
+button "web.path.minutesOption(n=60)" [pressed=false]
+web.path.arrival(date=March 2029)
+web.path.today
+web.path.task.review(count=20, target=20) – web.path.done
+web.path.task.words(count=5, target=5) – web.path.done
+web.path.task.learn(count=5, target=5) – web.path.done
+web.path.task.practice
+button "web.path.other"
+button "web.path.topics.mine"
+web.path.topics.invite
+button "web.path.topics.choose"
+button "web.path.reminders"
+
+== press web.climb.join: Brave Crab
+> PUT /path/together/2 {"yes":true}
+> GET /path/together
++ web.climb.full
+
+== wait 3000 ms
+- web.climb.full
+
+== press web.climb.join: Brave Crab
+> PUT /path/together/2 {"yes":true}
+- web.climb.from(name=Brave Crab)
+- web.climb.sees
+- button "web.friends.decline: Brave Crab"
+- button "web.climb.join: Brave Crab"
++ link "Brave CrabEnglish, B1. web.climb.today" [/friends/profile/?with=2]
++ button "web.dictionary.more" [expanded=false]
+focus web.climb.title
+
+== press web.climb.invite
+> GET /path/together/friends
+> POST /path/together/link
+- button "web.beta.labelweb.beta.help"
+- # web.learn.hub.path.title
+- button "English" [pressed=true]
+- button "Deutsch" [pressed=false]
+- button "web.path.note.title"
+- ## web.path.today
+- web.review.title – web.path.done
+- web.review.learnTitle – web.path.done
+- link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+- button "web.path.summary.week"
+- You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
+- button "web.path.advice.pace(n=10)"
+- ### web.path.summary.month
+- This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
+- button "web.path.program(level=B2)"
+- You are between A2 and B1.web.path.goal(level=B2)
+- button "web.path.level.change"
+- ### Telling it well
+- link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
+- link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
+- link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
+- link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
+- link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
+- ### Getting things done
+- link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
+- link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
+- link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
+- link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
+- link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
+- link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
+- ### Arguing and explaining
+- link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
+- link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
+- link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
+- link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
+- link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
+- link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
+- ### Speaking freely
+- link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
+- link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
+- link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
+- link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
+- link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
+- link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
+- button "web.climb.title"
+- link "Brave CrabEnglish, B1. web.climb.today" [/friends/profile/?with=2]
+- button "web.dictionary.more" [expanded=false]
+- link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+- button "web.dictionary.more" [expanded=false]
+- link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+- button "web.dictionary.more" [expanded=false]
+- link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+- button "web.dictionary.more" [expanded=false]
+- button "web.climb.invite"
+- link "web.path.history.title" [/path/history/]
+- button "web.path.settings"
+- button "web.path.change"
+- web.path.level.mine
+- combobox "B1 · web.level.B1" [expanded=false]
+- web.path.level.mineHint
+- button "web.path.level.again"
+- web.level.question
+- combobox "B2 · web.level.B2" [expanded=false]
+- web.path.minutes
+- button "web.path.minutesOption(n=10)" [pressed=false]
+- button "web.path.minutesOption(n=30)" [pressed=true]
+- button "web.path.minutesOption(n=60)" [pressed=false]
+- button "web.path.other"
+- button "web.path.topics.mine"
+- web.path.topics.invite
+- button "web.path.topics.choose"
+- button "web.path.reminders"
++ dialog ""
++ ## web.climb.invite
++ button "web.dictionary.close"
++ web.climb.sees
++ Calm Bear
++ button "web.climb.ask: Calm Bear" [disabled=false]
++ web.climb.linkText
++ link "Telegram" [https://t.me/share/url?url=https%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Dc.audit&text=web.climb.message]
++ link "web.friends.email" [mailto:?subject=web.climb.message&body=web.climb.message%0A%0Ahttps%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Dc.audit]
++ button "web.friends.copyLink"
++ button "web.dictionary.close"
+focus web.dictionary.close
+
+== press web.climb.ask: Calm Bear
+> PUT /path/together/7 {"yes":true}
+- button "web.climb.ask: Calm Bear" [disabled=false]
++ button "web.friends.sent: Calm Bear" [disabled=true]
+
+== press web.dictionary.close
++ button "web.beta.labelweb.beta.help"
++ # web.learn.hub.path.title
++ button "English" [pressed=true]
++ button "Deutsch" [pressed=false]
++ button "web.path.note.title"
++ ## web.path.today
++ web.review.title – web.path.done
++ web.review.learnTitle – web.path.done
++ link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
++ button "web.path.summary.week"
++ You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
++ button "web.path.advice.pace(n=10)"
++ ### web.path.summary.month
++ This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
++ button "web.path.program(level=B2)"
++ You are between A2 and B1.web.path.goal(level=B2)
++ button "web.path.level.change"
++ ### Telling it well
++ link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
++ link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
++ link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
++ link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
++ link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
++ ### Getting things done
++ link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
++ link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
++ link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
++ link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
++ link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
++ link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
++ ### Arguing and explaining
++ link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
++ link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
++ link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
++ link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
++ link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
++ link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
++ ### Speaking freely
++ link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
++ link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
++ link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
++ link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
++ link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
++ link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
++ button "web.climb.title"
++ link "Calm Bearweb.climb.waiting" [/friends/profile/?with=7]
++ button "web.dictionary.more" [expanded=false]
++ button "web.climb.invite"
++ link "web.path.history.title" [/path/history/]
++ button "web.path.settings"
++ button "web.path.change"
++ web.path.level.mine
++ combobox "B1 · web.level.B1" [expanded=false]
++ web.path.level.mineHint
++ button "web.path.level.again"
++ web.level.question
++ combobox "B2 · web.level.B2" [expanded=false]
++ web.path.minutes
++ button "web.path.minutesOption(n=10)" [pressed=false]
++ button "web.path.minutesOption(n=30)" [pressed=true]
++ button "web.path.minutesOption(n=60)" [pressed=false]
+- dialog ""
+- ## web.climb.invite
+- button "web.dictionary.close"
+- web.climb.sees
+- Calm Bear
+- button "web.friends.sent: Calm Bear" [disabled=true]
+- web.climb.linkText
+- link "Telegram" [https://t.me/share/url?url=https%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Dc.audit&text=web.climb.message]
+- link "web.friends.email" [mailto:?subject=web.climb.message&body=web.climb.message%0A%0Ahttps%3A%2F%2Fpolyglot.test%2Ffriends%2F%3Finvite%3Dc.audit]
+- button "web.friends.copyLink"
+- button "web.dictionary.close"
++ button "web.path.other"
++ button "web.path.topics.mine"
++ web.path.topics.invite
++ button "web.path.topics.choose"
++ button "web.path.reminders"
+focus web.climb.invite
+
+== wait 500 ms
+"
+`;
+
+exports[`climbs together with friends 2`] = `
+"
+== open /path/
+> GET /settings
+> GET /me
+> GET /path/together
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.path.title
+button "English" [pressed=true]
+button "Deutsch" [pressed=false]
+button "web.path.note.title"
+## web.path.today
+web.review.title – web.path.done
+web.review.learnTitle – web.path.done
+link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+button "web.path.summary.week"
+You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
+button "web.path.advice.pace(n=10)"
+### web.path.summary.month
+This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
+button "web.path.program(level=B2)"
+You are between A2 and B1.web.path.goal(level=B2)
+button "web.path.level.change"
+### Telling it well
+link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
+link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
+link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
+link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
+link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
+### Getting things done
+link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
+link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
+link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
+link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
+link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
+link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
+### Arguing and explaining
+link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
+link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
+link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
+link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
+link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
+link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
+### Speaking freely
+link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
+link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
+link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
+link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
+link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
+link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
+link "web.path.history.title" [/path/history/]
+button "web.path.settings"
+button "web.path.change"
+web.path.level.mine
+combobox "B1 · web.level.B1" [expanded=false]
+web.path.level.mineHint
+button "web.path.level.again"
+web.level.question
+combobox "B2 · web.level.B2" [expanded=false]
+web.path.minutes
+button "web.path.minutesOption(n=10)" [pressed=false]
+button "web.path.minutesOption(n=30)" [pressed=true]
+button "web.path.minutesOption(n=60)" [pressed=false]
+web.path.arrival(date=March 2029)
+web.path.today
+web.path.task.review(count=20, target=20) – web.path.done
+web.path.task.words(count=5, target=5) – web.path.done
+web.path.task.learn(count=5, target=5) – web.path.done
+web.path.task.practice
+button "web.path.other"
+button "web.path.topics.mine"
+web.path.topics.invite
+button "web.path.topics.choose"
+button "web.path.reminders"
+"
+`;
+
+exports[`climbs together with friends 3`] = `
+"
+== open /path/
+> GET /settings
+> GET /me
+> GET /path/together
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.path.title
+button "English" [pressed=true]
+button "Deutsch" [pressed=false]
+button "web.path.note.title"
+## web.path.today
+web.review.title – web.path.done
+web.review.learnTitle – web.path.done
+link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+button "web.path.summary.week"
+You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
+button "web.path.advice.pace(n=10)"
+### web.path.summary.month
+This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
+button "web.path.program(level=B2)"
+You are between A2 and B1.web.path.goal(level=B2)
+button "web.path.level.change"
+### Telling it well
+link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
+link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
+link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
+link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
+link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
+### Getting things done
+link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
+link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
+link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
+link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
+link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
+link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
+### Arguing and explaining
+link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
+link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
+link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
+link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
+link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
+link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
+### Speaking freely
+link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
+link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
+link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
+link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
+link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
+link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
+button "web.climb.title"
+web.climb.text
+button "web.climb.invite"
+link "web.path.history.title" [/path/history/]
+button "web.path.settings"
+button "web.path.change"
+web.path.level.mine
+combobox "B1 · web.level.B1" [expanded=false]
+web.path.level.mineHint
+button "web.path.level.again"
+web.level.question
+combobox "B2 · web.level.B2" [expanded=false]
+web.path.minutes
+button "web.path.minutesOption(n=10)" [pressed=false]
+button "web.path.minutesOption(n=30)" [pressed=true]
+button "web.path.minutesOption(n=60)" [pressed=false]
+web.path.arrival(date=March 2029)
+web.path.today
+web.path.task.review(count=20, target=20) – web.path.done
+web.path.task.words(count=5, target=5) – web.path.done
+web.path.task.learn(count=5, target=5) – web.path.done
+web.path.task.practice
+button "web.path.other"
+button "web.path.topics.mine"
+web.path.topics.invite
+button "web.path.topics.choose"
+button "web.path.reminders"
+
+== press web.climb.title
+
+== press web.climb.invite
+> GET /path/together/friends
+> POST /path/together/link
+- button "web.beta.labelweb.beta.help"
+- # web.learn.hub.path.title
+- button "English" [pressed=true]
+- button "Deutsch" [pressed=false]
+- button "web.path.note.title"
+- ## web.path.today
+- web.review.title – web.path.done
+- web.review.learnTitle – web.path.done
+- link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+- button "web.path.summary.week"
+- You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
+- button "web.path.advice.pace(n=10)"
+- ### web.path.summary.month
+- This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
+- button "web.path.program(level=B2)"
+- You are between A2 and B1.web.path.goal(level=B2)
+- button "web.path.level.change"
+- ### Telling it well
+- link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
+- link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
+- link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
+- link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
+- link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
+- ### Getting things done
+- link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
+- link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
+- link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
+- link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
+- link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
+- link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
+- ### Arguing and explaining
+- link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
+- link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
+- link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
+- link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
+- link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
+- link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
+- ### Speaking freely
+- link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
+- link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
+- link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
+- link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
+- link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
+- link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
+- button "web.climb.title"
+- web.climb.text
+- button "web.climb.invite"
+- link "web.path.history.title" [/path/history/]
+- button "web.path.settings"
+- button "web.path.change"
+- web.path.level.mine
+- combobox "B1 · web.level.B1" [expanded=false]
+- web.path.level.mineHint
+- button "web.path.level.again"
+- web.level.question
+- combobox "B2 · web.level.B2" [expanded=false]
+- web.path.minutes
+- button "web.path.minutesOption(n=10)" [pressed=false]
+- button "web.path.minutesOption(n=30)" [pressed=true]
+- button "web.path.minutesOption(n=60)" [pressed=false]
+- button "web.path.other"
+- button "web.path.topics.mine"
+- web.path.topics.invite
+- button "web.path.topics.choose"
+- button "web.path.reminders"
++ dialog ""
++ ## web.climb.invite
++ button "web.dictionary.close"
++ web.climb.sees
++ alert ""
++ web.common.error
++ button "web.dictionary.close"
+focus web.dictionary.close
+"
+`;
+
+exports[`climbs together with friends 4`] = `
+"
+== open /path/
+> GET /settings
+> GET /me
+> GET /path/together
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.path.title
+button "English" [pressed=true]
+button "Deutsch" [pressed=false]
+button "web.path.note.title"
+## web.path.today
+web.review.title – web.path.done
+web.review.learnTitle – web.path.done
+link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+button "web.path.summary.week"
+You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
+button "web.path.advice.pace(n=10)"
+### web.path.summary.month
+This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
+button "web.path.program(level=B2)"
+You are between A2 and B1.web.path.goal(level=B2)
+button "web.path.level.change"
+### Telling it well
+link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
+link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
+link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
+link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
+link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
+### Getting things done
+link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
+link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
+link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
+link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
+link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
+link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
+### Arguing and explaining
+link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
+link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
+link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
+link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
+link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
+link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
+### Speaking freely
+link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
+link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
+link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
+link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
+link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
+link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
+button "web.climb.title"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
+link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+button "web.dictionary.more" [expanded=false]
+link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+button "web.dictionary.more" [expanded=false]
+link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+button "web.dictionary.more" [expanded=false]
+button "web.climb.invite"
+link "web.path.history.title" [/path/history/]
+button "web.path.settings"
+button "web.path.change"
+web.path.level.mine
+combobox "B1 · web.level.B1" [expanded=false]
+web.path.level.mineHint
+button "web.path.level.again"
+web.level.question
+combobox "B2 · web.level.B2" [expanded=false]
+web.path.minutes
+button "web.path.minutesOption(n=10)" [pressed=false]
+button "web.path.minutesOption(n=30)" [pressed=true]
+button "web.path.minutesOption(n=60)" [pressed=false]
+web.path.arrival(date=March 2029)
+web.path.today
+web.path.task.review(count=20, target=20) – web.path.done
+web.path.task.words(count=5, target=5) – web.path.done
+web.path.task.learn(count=5, target=5) – web.path.done
+web.path.task.practice
+button "web.path.other"
+button "web.path.topics.mine"
+web.path.topics.invite
+button "web.path.topics.choose"
+button "web.path.reminders"
+
+== press web.friends.decline: Brave Crab
+> PUT /path/together/2 {"yes":false}
+- web.climb.from(name=Brave Crab)
+- web.climb.sees
+- button "web.friends.decline: Brave Crab"
+- button "web.climb.join: Brave Crab"
+focus web.climb.title
+"
+`;
+
+exports[`goes a short route: its length, its day, and what is chosen after it 1`] = `
+"
+== open /path/
+> GET /settings
+> GET /me
+> GET /path/together
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.path.title
+button "English" [pressed=true]
+button "Deutsch" [pressed=false]
+button "web.path.note.title"
+## web.path.today
+web.review.title – web.path.done
+web.review.learnTitle – web.path.done
+link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+button "web.path.summary.week"
+You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
+button "web.path.advice.pace(n=10)"
+### web.path.summary.month
+This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
+button "web.path.program(level=B2)"
+You are between A2 and B1.web.path.goal(level=B2)
+button "web.path.level.change"
+### Telling it well
+link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
+link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
+link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
+link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
+link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
+### Getting things done
+link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
+link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
+link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
+link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
+link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
+link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
+### Arguing and explaining
+link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
+link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
+link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
+link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
+link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
+link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
+### Speaking freely
+link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
+link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
+link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
+link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
+link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
+link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
+button "web.climb.title"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
+link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+button "web.dictionary.more" [expanded=false]
+link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+button "web.dictionary.more" [expanded=false]
+link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+button "web.dictionary.more" [expanded=false]
+button "web.climb.invite"
+link "web.path.history.title" [/path/history/]
+button "web.path.settings"
+button "web.path.change"
+web.path.level.mine
+combobox "B1 · web.level.B1" [expanded=false]
+web.path.level.mineHint
+button "web.path.level.again"
+web.level.question
+combobox "B2 · web.level.B2" [expanded=false]
+web.path.minutes
+button "web.path.minutesOption(n=10)" [pressed=false]
+button "web.path.minutesOption(n=30)" [pressed=true]
+button "web.path.minutesOption(n=60)" [pressed=false]
+web.path.arrival(date=March 2029)
+web.path.today
+web.path.task.review(count=20, target=20) – web.path.done
+web.path.task.words(count=5, target=5) – web.path.done
+web.path.task.learn(count=5, target=5) – web.path.done
+web.path.task.practice
+button "web.path.other"
+button "web.path.topics.mine"
+web.path.topics.invite
+button "web.path.topics.choose"
+button "web.path.reminders"
+
+== press web.path.level.change
+> scrolls to B1 · web.level.B1
+focus B1 · web.level.B1
+
+== press web.path.other
+> scrolls to web.learn.hub.path.title web.learn.hub.p
+- button "English" [pressed=true]
+- button "Deutsch" [pressed=false]
+- button "web.path.note.title"
+- ## web.path.today
+- web.review.title – web.path.done
+- web.review.learnTitle – web.path.done
+- link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+- button "web.path.summary.week"
+- You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
+- button "web.path.advice.pace(n=10)"
+- ### web.path.summary.month
+- This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
+- button "web.path.program(level=B2)"
+- You are between A2 and B1.web.path.goal(level=B2)
+- button "web.path.level.change"
+- ### Telling it well
+- link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
+- link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
+- link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
+- link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
+- link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
+- ### Getting things done
+- link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
+- link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
+- link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
+- link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
+- link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
+- link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
+- ### Arguing and explaining
+- link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
+- link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
+- link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
+- link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
+- link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
+- link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
+- ### Speaking freely
+- link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
+- link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
+- link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
+- link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
+- link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
+- link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
+- button "web.climb.title"
+- web.climb.from(name=Brave Crab)
+- web.climb.sees
+- button "web.friends.decline: Brave Crab"
+- button "web.climb.join: Brave Crab"
+- link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+- button "web.dictionary.more" [expanded=false]
+- link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+- button "web.dictionary.more" [expanded=false]
+- link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+- button "web.dictionary.more" [expanded=false]
+- button "web.climb.invite"
+- link "web.path.history.title" [/path/history/]
+- button "web.path.settings"
+- button "web.path.change"
+- web.path.level.mine
+- combobox "B1 · web.level.B1" [expanded=false]
+- web.path.level.mineHint
+- button "web.path.level.again"
+- web.level.question
+- combobox "B2 · web.level.B2" [expanded=false]
+- web.path.minutes
+- button "web.path.minutesOption(n=10)" [pressed=false]
+- button "web.path.minutesOption(n=30)" [pressed=true]
+- button "web.path.minutesOption(n=60)" [pressed=false]
+- web.path.arrival(date=March 2029)
+- web.path.today
+- web.path.task.review(count=20, target=20) – web.path.done
+- web.path.task.words(count=5, target=5) – web.path.done
+- web.path.task.learn(count=5, target=5) – web.path.done
+- web.path.task.practice
+- button "web.path.other"
+- button "web.path.topics.mine"
+- web.path.topics.invite
+- button "web.path.topics.choose"
+- button "web.path.reminders"
++ link "web.learn.hub.path.title" [/path/]
++ ## web.path.choice.title
++ button "web.learn.hub.path.titleweb.learn.hub.path.desc"
++ button "web.short.titleweb.short.text"
++ button "web.path.choice.freeweb.path.choice.freeText"
+focus web.path.choice.title
+
+== press web.short.title
+> PUT /path/choice {"on":true}
+> scrolls to web.learn.hub.path.title web.path.choice
+> GET /me
+- link "web.learn.hub.path.title" [/path/]
+- ## web.path.choice.title
+- button "web.learn.hub.path.titleweb.learn.hub.path.desc"
+- button "web.short.titleweb.short.text"
+- button "web.path.choice.freeweb.path.choice.freeText"
++ link "web.path.choice.title" [/path/]
++ ## web.short.howLong
++ web.short.rule
++ radio "web.short.days(n=7)web.short.for7Telling it well · Getting things done" [checked]
++ web.short.days(n=7)web.short.for7Telling it well · Getting things done
++ radio "web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining" [unchecked]
++ web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining
++ radio "web.short.days(n=30)web.short.for30web.short.all(level=B2)" [unchecked]
++ web.short.days(n=30)web.short.for30web.short.all(level=B2)
++ web.short.first(title=Show how one decision changed the rest)
++ button "web.path.result.next"
+focus web.short.howLong
+
+== press web.short.days(n=14)
+- radio "web.short.days(n=7)web.short.for7Telling it well · Getting things done" [checked]
++ radio "web.short.days(n=7)web.short.for7Telling it well · Getting things done" [unchecked]
+- radio "web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining" [unchecked]
++ radio "web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining" [checked]
+
+== press web.path.result.next
+> PUT /path {"lang":"en","short":14}
+> scrolls to web.learn.hub.path.title English Deutsch
+- link "web.path.choice.title" [/path/]
+- ## web.short.howLong
+- web.short.rule
+- radio "web.short.days(n=7)web.short.for7Telling it well · Getting things done" [unchecked]
+- web.short.days(n=7)web.short.for7Telling it well · Getting things done
+- radio "web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining" [checked]
+- web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining
+- radio "web.short.days(n=30)web.short.for30web.short.all(level=B2)" [unchecked]
+- web.short.days(n=30)web.short.for30web.short.all(level=B2)
+- web.short.first(title=Show how one decision changed the rest)
+- button "web.path.result.next"
++ button "English" [pressed=true]
++ button "Deutsch" [pressed=false]
++ button "web.path.note.title"
++ ## web.short.day(day=1, days=14)
++ web.review.title – web.path.done
++ web.review.learnTitle – web.path.done
++ link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
++ button "web.path.summary.week"
++ You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
++ button "web.path.advice.pace(n=10)"
++ ### web.path.summary.month
++ This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
++ button "web.path.program(level=B2)"
++ You are between A2 and B1.
++ button "web.path.changeShort"
++ ### Telling it well
++ link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
++ link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
++ link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
++ link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
++ link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
++ ### Getting things done
++ link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
++ link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
++ link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
++ link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
++ link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
++ link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
++ ### Arguing and explaining
++ link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
++ link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
++ link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
++ link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
++ link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
++ link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
++ ### Speaking freely
++ link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
++ link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
++ link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
++ link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
++ link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
++ link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
++ button "web.climb.title"
++ web.climb.from(name=Brave Crab)
++ web.climb.sees
++ button "web.friends.decline: Brave Crab"
++ button "web.climb.join: Brave Crab"
++ link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
++ button "web.dictionary.more" [expanded=false]
++ link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
++ button "web.dictionary.more" [expanded=false]
++ link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
++ button "web.dictionary.more" [expanded=false]
++ button "web.climb.invite"
++ link "web.path.history.title" [/path/history/]
++ button "web.path.settings"
++ button "web.path.changeShort"
++ web.path.level.mine
++ combobox "B1 · web.level.B1" [expanded=false]
++ web.path.level.mineHint
++ button "web.path.level.again"
++ web.path.minutes
++ button "web.path.minutesOption(n=10)" [pressed=false]
++ button "web.path.minutesOption(n=30)" [pressed=true]
++ button "web.path.minutesOption(n=60)" [pressed=false]
++ web.path.today
++ web.path.task.review(count=20, target=20) – web.path.done
++ web.path.task.words(count=5, target=5) – web.path.done
++ web.path.task.learn(count=5, target=5) – web.path.done
++ web.path.task.practice
++ button "web.path.other"
++ button "web.path.topics.mine"
++ web.path.topics.invite
++ button "web.path.topics.choose"
++ button "web.path.reminders"
+focus web.short.day(day=1, days=14)
+
+== wait 500 ms
+"
+`;
+
+exports[`goes a short route: its length, its day, and what is chosen after it 2`] = `
+"
+== open /path/
+> GET /settings
+> GET /me
+> GET /path/together
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.path.title
+button "English" [pressed=true]
+button "Deutsch" [pressed=false]
+## web.short.over
+web.short.overText
+Make a polite request and clarify
+Take a message by phone
+link "web.path.history.title" [/path/history/]
+button "web.short.again"
+button "web.short.goOn"
+
+== press web.short.again
+> scrolls to web.learn.hub.path.title web.path.choice
+- button "English" [pressed=true]
+- button "Deutsch" [pressed=false]
+- ## web.short.over
+- web.short.overText
+- Make a polite request and clarify
+- Take a message by phone
+- link "web.path.history.title" [/path/history/]
+- button "web.short.again"
+- button "web.short.goOn"
++ link "web.path.choice.title" [/path/]
++ ## web.short.howLong
++ web.short.rule
++ radio "web.short.days(n=7)web.short.for7Telling it well · Getting things done" [checked]
++ web.short.days(n=7)web.short.for7Telling it well · Getting things done
++ radio "web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining" [unchecked]
++ web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining
++ radio "web.short.days(n=30)web.short.for30web.short.all(level=B2)" [unchecked]
++ web.short.days(n=30)web.short.for30web.short.all(level=B2)
++ web.short.first(title=Show how one decision changed the rest)
++ button "web.path.result.next"
+focus web.short.howLong
+
+== press web.path.choice.title
+> scrolls to web.learn.hub.path.title web.learn.hub.p
+- link "web.path.choice.title" [/path/]
+- ## web.short.howLong
+- web.short.rule
+- radio "web.short.days(n=7)web.short.for7Telling it well · Getting things done" [checked]
+- web.short.days(n=7)web.short.for7Telling it well · Getting things done
+- radio "web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining" [unchecked]
+- web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining
+- radio "web.short.days(n=30)web.short.for30web.short.all(level=B2)" [unchecked]
+- web.short.days(n=30)web.short.for30web.short.all(level=B2)
+- web.short.first(title=Show how one decision changed the rest)
+- button "web.path.result.next"
++ link "web.learn.hub.path.title" [/path/]
++ ## web.path.choice.title
++ button "web.learn.hub.path.titleweb.learn.hub.path.desc"
++ button "web.short.titleweb.short.text"
++ button "web.path.choice.freeweb.path.choice.freeText"
+focus web.path.choice.title
+
+== press web.learn.hub.path.title
+> scrolls to web.learn.hub.path.title English Deutsch
+- link "web.learn.hub.path.title" [/path/]
+- ## web.path.choice.title
+- button "web.learn.hub.path.titleweb.learn.hub.path.desc"
+- button "web.short.titleweb.short.text"
+- button "web.path.choice.freeweb.path.choice.freeText"
++ button "English" [pressed=true]
++ button "Deutsch" [pressed=false]
++ ## web.short.over
++ web.short.overText
++ Make a polite request and clarify
++ Take a message by phone
++ link "web.path.history.title" [/path/history/]
++ button "web.short.again"
++ button "web.short.goOn"
+focus web.learn.hub.path.title English Deutsch web.short.over web.
+
+== wait 500 ms
+"
+`;
+
 exports[`goes on with a level test that broke off 1`] = `
 "
 == open /path/
 > GET /settings
 > GET /me
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.learn.hub.path.title
+link "web.path.choice.title" [/path/]
 ## web.path.where.title
 button "web.path.level.titleweb.path.level.intro"
 button "web.path.level.beginnerweb.path.where.beginner"
 
 == press web.path.level.title
 > POST /path/level {"lang":"de","answers":""}
+- link "web.path.choice.title" [/path/]
 - ## web.path.where.title
 - button "web.path.level.titleweb.path.level.intro"
 - button "web.path.level.beginnerweb.path.where.beginner"
@@ -483,12 +1448,14 @@ focus Gestern (web.path.level.gap) ich ins Kino gegangen.
 - button "habe"
 - button "werde"
 - button "web.path.level.dontKnow"
++ link "web.path.choice.title" [/path/]
 + ## web.path.where.title
 + button "web.path.level.titleweb.path.level.intro"
 + button "web.path.level.beginnerweb.path.where.beginner"
 focus lost
 
 == press web.path.level.title
+- link "web.path.choice.title" [/path/]
 - ## web.path.where.title
 - button "web.path.level.titleweb.path.level.intro"
 - button "web.path.level.beginnerweb.path.where.beginner"
@@ -510,8 +1477,9 @@ exports[`goes on with the scene left before, and tells what was finished without
 == open /path/?lang=en&skill=B2.2.1
 > GET /settings
 > GET /me
+> GET /path/together
 > GET /path
-> PUT /path {"lang":"en","skill":{"id":"B2.2.1","done":true},"practicedToday":true}
+> PUT /path {"lang":"en","skill":{"id":"B2.2.1","done":true},"practicedToday":true,"scene":{"said":["Hi","Hi","Hi"],"better":[],"lines":[{"role":"assistant","content":"Hello","meaning":"Привет"},{"role":"user","content":"Hi","better":null,"got":[0,1,2]}]}}
 button "web.beta.labelweb.beta.help"
 link "web.learn.hub.path.title" [/path/]
 # Make a polite request and clarify
@@ -552,100 +1520,238 @@ focus lost
 "
 `;
 
-exports[`leads a newcomer from the choice to the first plan 1`] = `
+exports[`knows nothing of the Ascent where only a short route is open 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [current=page /translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [/learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.nav.progress" [/progress/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [/plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+## web.short.hook
+web.short.hookText
+link "web.path.start" [/path/]
+button "web.push.noticeClose"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [current=page /translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [expanded=false]
+focus web.translate.placeholder
+
+== press web.path.start
+> GET /path
+- link "web.nav.translate" [current=page /translate/]
++ link "web.nav.translate" [/translate/]
+- link "web.nav.progress" [/progress/]
++ link "web.nav.progress" [current=page /progress/]
+- ## web.short.hook
+- web.short.hookText
+- link "web.path.start" [/path/]
+- button "web.push.noticeClose"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
++ button "web.beta.labelweb.beta.help"
++ # web.short.title
++ link "web.path.choice.title" [/path/]
++ ## web.short.howLong
++ web.short.rule
++ radio "web.short.days(n=7)web.short.for7Telling it well · Getting things done" [checked]
++ web.short.days(n=7)web.short.for7Telling it well · Getting things done
++ radio "web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining" [unchecked]
++ web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining
++ radio "web.short.days(n=30)web.short.for30web.short.all(level=B2)" [unchecked]
++ web.short.days(n=30)web.short.for30web.short.all(level=B2)
++ web.short.first(title=Show how one decision changed the rest)
++ button "web.path.result.next"
+- link "web.nav.translate" [current=page /translate/]
++ link "web.nav.translate" [/translate/]
+focus lost
+
+== wait 500 ms
+
+== press web.path.result.next
+> PUT /path/choice {"on":true}
+> PUT /path {"lang":"en","short":7}
+> scrolls to web.short.title English Deutsch web.shor
+> GET /me
+- link "web.nav.progress" [current=page /progress/]
++ link "web.short.title" [current=page /path/]
+- link "web.path.choice.title" [/path/]
+- ## web.short.howLong
+- web.short.rule
+- radio "web.short.days(n=7)web.short.for7Telling it well · Getting things done" [checked]
+- web.short.days(n=7)web.short.for7Telling it well · Getting things done
+- radio "web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining" [unchecked]
+- web.short.days(n=14)web.short.for14Telling it well · Getting things done · Arguing and explaining
+- radio "web.short.days(n=30)web.short.for30web.short.all(level=B2)" [unchecked]
+- web.short.days(n=30)web.short.for30web.short.all(level=B2)
+- web.short.first(title=Show how one decision changed the rest)
+- button "web.path.result.next"
++ button "English" [pressed=true]
++ button "Deutsch" [pressed=false]
++ button "web.path.note.title"
++ ## web.short.day(day=1, days=7)
++ web.review.title – web.path.done
++ web.review.learnTitle – web.path.done
++ link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
++ button "web.path.summary.week"
++ You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
++ button "web.path.advice.pace(n=10)"
++ ### web.path.summary.month
++ This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
++ button "web.path.program(level=B2)"
++ You are between A2 and B1.
++ button "web.path.changeShort"
++ ### Telling it well
++ link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
++ link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
++ link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
++ link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
++ link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
++ ### Getting things done
++ link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
++ link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
++ link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
++ link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
++ link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
++ link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
++ ### Arguing and explaining
++ link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
++ link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
++ link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
++ link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
++ link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
++ link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
++ ### Speaking freely
++ link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
++ link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
++ link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
++ link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
++ link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
++ link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
++ link "web.path.history.title" [/path/history/]
++ button "web.path.settings"
++ button "web.path.changeShort"
++ web.path.level.mine
++ combobox "B1 · web.level.B1" [expanded=false]
++ web.path.level.mineHint
++ button "web.path.level.again"
++ web.path.minutes
++ button "web.path.minutesOption(n=10)" [pressed=false]
++ button "web.path.minutesOption(n=30)" [pressed=true]
++ button "web.path.minutesOption(n=60)" [pressed=false]
++ web.path.today
++ web.path.task.review(count=20, target=20) – web.path.done
++ web.path.task.words(count=5, target=5) – web.path.done
++ web.path.task.learn(count=5, target=5) – web.path.done
++ web.path.task.practice
++ button "web.path.other"
++ button "web.path.topics.mine"
++ web.path.topics.invite
++ button "web.path.topics.choose"
++ button "web.path.reminders"
+focus web.short.day(day=1, days=7)
+"
+`;
+
+exports[`knows nothing of the Ascent where only a short route is open 2`] = `
 "
 == open /path/
 > GET /settings
 > GET /me
 > GET /path
+button "web.beta.labelweb.beta.help"
+# web.short.title
+button "English" [pressed=true]
+button "Deutsch" [pressed=false]
+## web.short.over
+link "web.path.history.title" [/path/history/]
+button "web.path.choice.free"
+button "web.short.again"
+
+== press web.path.choice.free
 > GET /progress
+> PUT /path/choice {"on":false}
+> scrolls to web.nav.progress web.path.choice.title w
 > GET /rewards
+> GET /me
+focus web.short.title English Deutsch web.short.over web.path.hist
+"
+`;
+
+exports[`leads a newcomer from the choice to the first plan 1`] = `
+"
+== open /path/
+> GET /settings
+> GET /me
+> GET /path/together
+> GET /path
 button "web.beta.labelweb.beta.help"
 # web.learn.hub.path.title
 ## web.path.choice.title
-web.path.choice.level
-web.path.choice.goal
-web.path.choice.day
-web.path.choice.text
-button "web.path.choice.free"
-button "web.path.choice.follow"
-web.progress.stage.known
-38
-web.progress.stage.learning
-50
-web.progress.stat.active
-14
-## web.rewards.study
-web.rewards.studyIntro
-web.rewards.item.study_torchweb.rewards.days(n=3)
-web.rewards.item.study_compassweb.rewards.days(n=7)
-web.rewards.item.study_summitweb.rewards.days(n=14)
-web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-web.rewards.item.study_crownweb.rewards.days(n=60)
-button "web.rewards.friends"
-web.rewards.intro
-web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-web.rewards.today
-link "web.friends.title" [/friends/]
-web.rewards.item.foxweb.rewards.days(n=5)
-web.rewards.item.owlweb.rewards.days(n=7)
-web.rewards.item.wolfweb.rewards.days(n=10)
-web.rewards.item.bearweb.rewards.days(n=14)
-web.rewards.item.lionweb.rewards.days(n=21)
-web.rewards.item.dragonweb.rewards.days(n=30)
-### web.rewards.team
-web.rewards.teamIntro
-web.rewards.item.team_squadweb.rewards.days(n=5)
-web.rewards.item.team_crewweb.rewards.days(n=14)
-web.rewards.item.team_legionweb.rewards.days(n=30)
+button "web.learn.hub.path.titleweb.learn.hub.path.desc"
+button "web.short.titleweb.short.text"
+button "web.path.choice.freeweb.path.choice.freeText"
 
-== press web.path.choice.follow
+== press web.learn.hub.path.title
+> GET /path/together
 > PUT /path/choice {"on":true}
-> scrolls to web.learn.hub.path.title web.path.where.
+> scrolls to web.learn.hub.path.title web.path.choice
 > GET /me
 - ## web.path.choice.title
-- web.path.choice.level
-- web.path.choice.goal
-- web.path.choice.day
-- web.path.choice.text
-- button "web.path.choice.free"
-- button "web.path.choice.follow"
-- web.progress.stage.known
-- 38
-- web.progress.stage.learning
-- 50
-- web.progress.stat.active
-- 14
-- ## web.rewards.study
-- web.rewards.studyIntro
-- web.rewards.item.study_torchweb.rewards.days(n=3)
-- web.rewards.item.study_compassweb.rewards.days(n=7)
-- web.rewards.item.study_summitweb.rewards.days(n=14)
-- web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-- web.rewards.item.study_crownweb.rewards.days(n=60)
-- button "web.rewards.friends"
-- web.rewards.intro
-- web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-- web.rewards.today
-- link "web.friends.title" [/friends/]
-- web.rewards.item.foxweb.rewards.days(n=5)
-- web.rewards.item.owlweb.rewards.days(n=7)
-- web.rewards.item.wolfweb.rewards.days(n=10)
-- web.rewards.item.bearweb.rewards.days(n=14)
-- web.rewards.item.lionweb.rewards.days(n=21)
-- web.rewards.item.dragonweb.rewards.days(n=30)
-- ### web.rewards.team
-- web.rewards.teamIntro
-- web.rewards.item.team_squadweb.rewards.days(n=5)
-- web.rewards.item.team_crewweb.rewards.days(n=14)
-- web.rewards.item.team_legionweb.rewards.days(n=30)
+- button "web.learn.hub.path.titleweb.learn.hub.path.desc"
+- button "web.short.titleweb.short.text"
+- button "web.path.choice.freeweb.path.choice.freeText"
++ link "web.path.choice.title" [/path/]
 + ## web.path.where.title
 + button "web.path.level.titleweb.path.level.intro"
 + button "web.path.level.beginnerweb.path.where.beginner"
-focus web.learn.hub.path.title web.path.where.title web.path.level
+focus web.learn.hub.path.title web.path.choice.title web.path.wher
 
 == press web.path.level.title
 > POST /path/level {"lang":"de","answers":""}
+- link "web.path.choice.title" [/path/]
 - ## web.path.where.title
 - button "web.path.level.titleweb.path.level.intro"
 - button "web.path.level.beginnerweb.path.where.beginner"
@@ -814,9 +1920,7 @@ focus web.path.topics.title
 == wait 500 ms
 
 == press web.path.result.next
-> GET /progress
 > scrolls to web.learn.hub.path.title web.path.today 
-> GET /rewards
 - ## web.path.topics.title
 - web.path.topics.text
 - button "web.path.topic.everyday" [pressed=false]
@@ -839,13 +1943,16 @@ focus web.path.topics.title
 + ## web.path.today
 + web.review.title – web.path.done
 + web.review.learnTitle – web.path.done
-+ web.path.task.practiceShow how one decision changed the rest
-+ link "web.rules.goOn" [/path/?lang=de&skill=B2.1.3]
-+ ## web.path.advice.title
-+ You tell stories well. Next, work on asking for advice: it is what your talks lacked.
++ link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=de&skill=B2.1.3]
++ link "web.path.task.practice" [/path/?lang=de&skill=B2.1.3]
++ button "web.path.summary.week"
++ You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
 + button "web.path.advice.pace(n=10)"
++ ### web.path.summary.month
++ This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
 + button "web.path.program(level=B2)"
-+ You are between A2 and B1. web.path.goal(level=B2)
++ You are between A2 and B1.web.path.goal(level=B2)
++ button "web.path.level.change"
 + ### Telling it well
 + link "Tell a story from your life – web.path.done" [/path/?lang=de&skill=B2.1.1]
 + link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=de&skill=B2.1.2]
@@ -874,10 +1981,25 @@ focus web.path.topics.title
 + link "Understand fast everyday speech and pass it on" [/path/?lang=de&skill=B2.4.4]
 + link "Clear up a cultural misunderstanding" [/path/?lang=de&skill=B2.4.5]
 + link "Give a short talk and take questions" [/path/?lang=de&skill=B2.4.6]
-+ button "web.path.topics.mine"
-+ web.path.topic.business
-+ button "web.path.topics.change"
++ button "web.climb.title"
++ web.climb.from(name=Brave Crab)
++ web.climb.sees
++ button "web.friends.decline: Brave Crab"
++ button "web.climb.join: Brave Crab"
++ link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
++ button "web.dictionary.more" [expanded=false]
++ link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
++ button "web.dictionary.more" [expanded=false]
++ link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
++ button "web.dictionary.more" [expanded=false]
++ button "web.climb.invite"
++ link "web.path.history.title" [/path/history/]
++ button "web.path.settings"
 + button "web.path.change"
++ web.path.level.mine
++ combobox "B1 · web.level.B1" [expanded=false]
++ web.path.level.mineHint
++ button "web.path.level.again"
 + web.level.question
 + combobox "B2 · web.level.B2" [expanded=false]
 + web.path.minutes
@@ -890,39 +2012,11 @@ focus web.path.topics.title
 + web.path.task.words(count=5, target=5) – web.path.done
 + web.path.task.learn(count=5, target=5) – web.path.done
 + web.path.task.practice
-+ button "web.path.choice.free"
-+ button "web.path.testAbout"
-+ web.path.level.scope
-+ button "web.path.level.again"
-+ web.progress.stage.known
-+ 38
-+ web.progress.stage.learning
-+ 50
-+ web.progress.stat.active
-+ 14
-+ ## web.rewards.study
-+ web.rewards.studyIntro
-+ web.rewards.item.study_torchweb.rewards.days(n=3)
-+ web.rewards.item.study_compassweb.rewards.days(n=7)
-+ web.rewards.item.study_summitweb.rewards.days(n=14)
-+ web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-+ web.rewards.item.study_crownweb.rewards.days(n=60)
-+ button "web.rewards.friends"
-+ web.rewards.intro
-+ web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-+ web.rewards.today
-+ link "web.friends.title" [/friends/]
-+ web.rewards.item.foxweb.rewards.days(n=5)
-+ web.rewards.item.owlweb.rewards.days(n=7)
-+ web.rewards.item.wolfweb.rewards.days(n=10)
-+ web.rewards.item.bearweb.rewards.days(n=14)
-+ web.rewards.item.lionweb.rewards.days(n=21)
-+ web.rewards.item.dragonweb.rewards.days(n=30)
-+ ### web.rewards.team
-+ web.rewards.teamIntro
-+ web.rewards.item.team_squadweb.rewards.days(n=5)
-+ web.rewards.item.team_crewweb.rewards.days(n=14)
-+ web.rewards.item.team_legionweb.rewards.days(n=30)
++ button "web.path.other"
++ button "web.path.topics.mine"
++ web.path.topic.business
++ button "web.path.topics.change"
++ button "web.path.reminders"
 focus web.path.today
 "
 `;
@@ -932,7 +2026,7 @@ exports[`leads through the day over another page 1`] = `
 == open /review/?path=en.review
 > GET /settings
 > GET /me
-> GET /review/next?learnt=1
+> GET /review/next?learnt=1&lang=en
 > POST /practice/steps {"mode":"cards","step":"opened","at":"2026-12-05T10:00:00.000Z"}
 > GET /path
 > PUT /path {"lang":"en","started":true}
@@ -1171,7 +2265,6 @@ exports[`offers the first steps on the start page 1`] = `
 > GET /word-of-day
 > GET /dictionaries
 > GET /path
-button "web.beta.labelweb.beta.help"
 button "web.firstSteps.title – web.firstSteps.left(count=4)"
 # web.translate.title
 button "web.wordOfDay.titleder Regenbogen"
@@ -1187,7 +2280,6 @@ web.translate.recentEmpty
 focus web.translate.placeholder
 
 == press web.firstSteps.title
-- button "web.beta.labelweb.beta.help"
 - button "web.firstSteps.title – web.firstSteps.left(count=4)"
 - # web.translate.title
 - button "web.wordOfDay.titleder Regenbogen"
@@ -1221,12 +2313,9 @@ focus web.dictionary.close
 - button "web.firstSteps.monster"
 - button "web.install.never"
 + ## web.path.choice.title
-+ web.path.choice.level
-+ web.path.choice.goal
-+ web.path.choice.day
-+ web.path.choice.text
-+ button "web.path.choice.free"
-+ button "web.path.choice.follow"
++ button "web.learn.hub.path.titleweb.learn.hub.path.desc"
++ button "web.short.titleweb.short.text"
++ button "web.path.choice.freeweb.path.choice.freeText"
 focus web.dictionary.close
 
 == press web.path.choice.free
@@ -1237,13 +2326,9 @@ focus web.dictionary.close
 - ## web.learn.hub.path.title
 - button "web.dictionary.close"
 - ## web.path.choice.title
-- web.path.choice.level
-- web.path.choice.goal
-- web.path.choice.day
-- web.path.choice.text
-- button "web.path.choice.free"
-- button "web.path.choice.follow"
-+ button "web.beta.labelweb.beta.help"
+- button "web.learn.hub.path.titleweb.learn.hub.path.desc"
+- button "web.short.titleweb.short.text"
+- button "web.path.choice.freeweb.path.choice.freeText"
 + button "web.firstSteps.title – web.firstSteps.left(count=4)"
 + # web.translate.title
 + button "web.wordOfDay.titleder Regenbogen"
@@ -1259,7 +2344,6 @@ focus web.dictionary.close
 focus web.firstSteps.title – web.firstSteps.left(count=4)
 
 == press web.firstSteps.title
-- button "web.beta.labelweb.beta.help"
 - button "web.firstSteps.title – web.firstSteps.left(count=4)"
 - # web.translate.title
 - button "web.wordOfDay.titleder Regenbogen"
@@ -1305,7 +2389,7 @@ focus web.dictionary.close
 + web.translate.hint
 + ## web.translate.recent
 + web.translate.recentEmpty
-focus lost
+focus web.beta.labelweb.beta.help web.translate.title web.wordOfDa
 "
 `;
 
@@ -1318,11 +2402,10 @@ exports[`offers the first steps on the start page 2`] = `
 > GET /word-of-day
 > GET /dictionaries
 > GET /path
-button "web.beta.labelweb.beta.help"
-## web.learn.hub.path.title
+## web.path.choice.title
+web.path.choice.offer
+link "web.firstSteps.plan" [/path/]
 button "web.push.noticeClose"
-web.learn.hub.path.desc
-link "web.path.choice.follow" [/path/]
 # web.translate.title
 button "web.wordOfDay.titleder Regenbogen"
 web.translate.greet.what
@@ -1337,10 +2420,90 @@ web.translate.recentEmpty
 focus web.translate.placeholder
 
 == press web.push.noticeClose
-- ## web.learn.hub.path.title
+- ## web.path.choice.title
+- web.path.choice.offer
+- link "web.firstSteps.plan" [/path/]
 - button "web.push.noticeClose"
-- web.learn.hub.path.desc
-- link "web.path.choice.follow" [/path/]
++ button "web.beta.labelweb.beta.help"
+focus web.beta.labelweb.beta.help web.translate.title web.wordOfDa
+"
+`;
+
+exports[`offers the first steps on the start page 3`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+## web.path.choice.title
+web.path.choice.offer
+link "web.firstSteps.plan" [/path/]
+button "web.push.noticeClose"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== press web.firstSteps.plan
+> GET /progress
+> GET /rewards
++ button "web.beta.labelweb.beta.help"
++ # web.nav.progress
+- web.path.choice.offer
+- link "web.firstSteps.plan" [/path/]
+- button "web.push.noticeClose"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
++ button "web.learn.hub.path.titleweb.learn.hub.path.desc"
++ button "web.short.titleweb.short.text"
++ web.progress.stage.known
++ 38
++ web.progress.stage.learning
++ 50
++ web.progress.stat.active
++ 14
++ ## web.rewards.study
++ web.rewards.studyIntro
++ web.rewards.item.study_torchweb.rewards.days(n=3)
++ web.rewards.item.study_compassweb.rewards.days(n=7)
++ web.rewards.item.study_summitweb.rewards.days(n=14)
++ web.rewards.item.study_lighthouseweb.rewards.days(n=30)
++ web.rewards.item.study_crownweb.rewards.days(n=60)
++ button "web.rewards.friends"
++ web.rewards.intro
++ web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
++ web.rewards.today
++ link "web.friends.title" [/friends/]
++ web.rewards.item.foxweb.rewards.days(n=5)
++ web.rewards.item.owlweb.rewards.days(n=7)
++ web.rewards.item.wolfweb.rewards.days(n=10)
++ web.rewards.item.bearweb.rewards.days(n=14)
++ web.rewards.item.lionweb.rewards.days(n=21)
++ web.rewards.item.dragonweb.rewards.days(n=30)
++ ### web.rewards.team
++ web.rewards.teamIntro
++ web.rewards.item.team_squadweb.rewards.days(n=5)
++ web.rewards.item.team_crewweb.rewards.days(n=14)
++ web.rewards.item.team_legionweb.rewards.days(n=30)
 focus lost
 "
 `;
@@ -1350,6 +2513,7 @@ exports[`plays a skill as a scene 1`] = `
 == open /path/?lang=en&skill=B2.2.1
 > GET /settings
 > GET /me
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 link "web.learn.hub.path.title" [/path/]
@@ -1488,7 +2652,7 @@ focus lost
 
 == press web.explore.send
 > POST /path/scene {"lang":"en","skill":"B2.2.1","lines":[{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?"},{"role":"user","content":"The heating is not work"},{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?"},{"role":"user","content":"Can I move?"},{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?"},{"role":"user","content":"Thank you"}],"done":[true,true,false]}
-> PUT /path {"lang":"en","skill":{"id":"B2.2.1","done":true},"practicedToday":true}
+> PUT /path {"lang":"en","skill":{"id":"B2.2.1","done":true},"practicedToday":true,"scene":{"said":["The heating is not work","Can I move?","Thank you"],"better":[{"said":"is not work","say":"isn't working"}],"lines":[{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?","meaning":"Мне очень жаль. Что именно не так с вашим номером?"},{"role":"user","content":"The heating is not work","better":{"said":"is not work","say":"isn't working"},"got":[0]},{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?","meaning":"Мне очень жаль. Что именно не так с вашим номером?"},{"role":"user","content":"Can I move?","better":null,"got":[1]},{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?","meaning":"Мне очень жаль. Что именно не так с вашим номером?"},{"role":"user","content":"Thank you","better":null,"got":[2]},{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?","meaning":"Мне очень жаль. Что именно не так с вашим номером?"}]}}
 > scrolls to web.path.scene.done
 - Ask again when the answer is unclear
 - button "web.path.stepDone" [pressed=false]
@@ -1526,6 +2690,7 @@ exports[`plays a skill as a scene 2`] = `
 == open /path/?lang=en&skill=B2.2.1
 > GET /settings
 > GET /me
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 link "web.learn.hub.path.title" [/path/]
@@ -1664,7 +2829,7 @@ focus lost
 
 == press web.explore.send
 > POST /path/scene {"lang":"en","skill":"B2.2.1","lines":[{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?"},{"role":"user","content":"The heating is not work"},{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?"},{"role":"user","content":"Can I move?"},{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?"},{"role":"user","content":"Thank you"}],"done":[true,true,false]}
-> PUT /path {"lang":"en","skill":{"id":"B2.2.1","done":true},"practicedToday":true}
+> PUT /path {"lang":"en","skill":{"id":"B2.2.1","done":true},"practicedToday":true,"scene":{"said":["The heating is not work","Can I move?","Thank you"],"better":[{"said":"is not work","say":"isn't working"}],"lines":[{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?","meaning":"Мне очень жаль. Что именно не так с вашим номером?"},{"role":"user","content":"The heating is not work","better":{"said":"is not work","say":"isn't working"},"got":[0]},{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?","meaning":"Мне очень жаль. Что именно не так с вашим номером?"},{"role":"user","content":"Can I move?","better":null,"got":[1]},{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?","meaning":"Мне очень жаль. Что именно не так с вашим номером?"},{"role":"user","content":"Thank you","better":null,"got":[2]},{"role":"assistant","content":"I'm sorry to hear that. What exactly is wrong with your room?","meaning":"Мне очень жаль. Что именно не так с вашим номером?"}]}}
 > scrolls to web.path.scene.done
 - Ask again when the answer is unclear
 - button "web.path.stepDone" [pressed=false]
@@ -1750,14 +2915,116 @@ focus web.learn.hub.path.title Take a message by phone Someone is
 "
 `;
 
+exports[`shows every day of the climb, month by month 1`] = `
+"
+== open /path/history/
+> GET /settings
+> GET /me
+> GET /path
+> GET /path/history
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.path.title" [/path/]
+# web.path.history.title
+link "web.nav.progress" [/progress/]
+## December 2026
+### Saturday, December 26
+button "web.path.history.repeated(n=4)"
+English
+собака · Hund · Hund · собака
+button "web.path.history.saved(n=4)"
+English
+собака · Hund · Hund · собака
+button "web.path.history.learnt(n=4)"
+Čeština
+собака · Hund · Hund · собака
+button "Рассказать историю из своей жизни"
+English
+So, what happened?
+button "web.games.reveal"
+web.talk.you:
+I have went there last summer
+web.memes.better:
+I have went
+→ I went
+link "web.path.scene.again" [/path/?lang=en&skill=B2.1.1]
+Описать вещь так, чтобы её узналиČeština · web.path.stepDone
+button "web.path.summary.week"
+English
+Der Hund schläft.
+link "web.path.history.again · English" [/review/?day=2026-12-26&lang=en]
+link "web.path.history.again · Čeština" [/review/?day=2026-12-26&lang=cs]
+### Thursday, December 24
+button "web.path.history.repeated(n=1)"
+English
+Hund
+button "web.path.summary.month"
+English
+Der Hund schläft.
+link "web.path.history.again · English" [/review/?day=2026-12-24&lang=en]
+button "web.path.history.earlier"
+
+== press web.path.history.repeated(n=4)
+
+== press web.path.summary.month
+
+== press web.path.history.earlier
+> GET /path/history?month=2026-11
+- button "web.path.history.earlier"
++ ## November 2026
++ ### Monday, November 30
++ button "You are between A2 and B1"
++ English
++ Der Hund schläft.
+focus November 2026
+"
+`;
+
+exports[`shows every day of the climb, month by month 2`] = `
+"
+== open /path/history/
+> GET /settings
+> GET /me
+> GET /path
+> GET /path/history
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.path.title" [/path/]
+# web.path.history.title
+link "web.nav.progress" [/progress/]
+alert ""
+web.common.error
+button "web.common.retry"
+
+== press web.common.retry
+> GET /path/history
+- alert ""
+- web.common.error
+- button "web.common.retry"
++ ## December 2026
++ web.path.history.empty
+focus lost
+"
+`;
+
+exports[`shows every day of the climb, month by month 3`] = `
+"
+== open /path/history/
+> GET /settings
+> GET /me
+button "web.beta.labelweb.beta.help"
+link "web.nav.learn" [/learn/]
+# web.path.history.titleweb.explore.locked
+web.short.text
+button "web.limit.seePlans"
+"
+`;
+
 exports[`shows the plan of the day and keeps what is changed in it 1`] = `
 "
 == open /path/
 > GET /settings
 > GET /me
+> GET /path/together
 > GET /path
-> GET /progress
-> GET /rewards
 button "web.beta.labelweb.beta.help"
 # web.learn.hub.path.title
 button "English" [pressed=true]
@@ -1766,13 +3033,16 @@ button "web.path.note.title"
 ## web.path.today
 web.review.title – web.path.done
 web.review.learnTitle – web.path.done
-web.path.task.practiceShow how one decision changed the rest
-link "web.rules.goOn" [/path/?lang=en&skill=B2.1.3]
-## web.path.advice.title
-You tell stories well. Next, work on asking for advice: it is what your talks lacked.
+link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+button "web.path.summary.week"
+You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
 button "web.path.advice.pace(n=10)"
+### web.path.summary.month
+This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
 button "web.path.program(level=B2)"
-You are between A2 and B1. web.path.goal(level=B2)
+You are between A2 and B1.web.path.goal(level=B2)
+button "web.path.level.change"
 ### Telling it well
 link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
 link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
@@ -1801,10 +3071,25 @@ link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
 link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
 link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
 link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
-button "web.path.topics.mine"
-web.path.topics.invite
-button "web.path.topics.choose"
+button "web.climb.title"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
+link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+button "web.dictionary.more" [expanded=false]
+link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+button "web.dictionary.more" [expanded=false]
+link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+button "web.dictionary.more" [expanded=false]
+button "web.climb.invite"
+link "web.path.history.title" [/path/history/]
+button "web.path.settings"
 button "web.path.change"
+web.path.level.mine
+combobox "B1 · web.level.B1" [expanded=false]
+web.path.level.mineHint
+button "web.path.level.again"
 web.level.question
 combobox "B2 · web.level.B2" [expanded=false]
 web.path.minutes
@@ -1817,50 +3102,21 @@ web.path.task.review(count=20, target=20) – web.path.done
 web.path.task.words(count=5, target=5) – web.path.done
 web.path.task.learn(count=5, target=5) – web.path.done
 web.path.task.practice
-button "web.path.choice.free"
-button "web.path.testAbout"
-web.path.level.scope
-button "web.path.level.again"
-web.progress.stage.known
-38
-web.progress.stage.learning
-50
-web.progress.stat.active
-14
-## web.rewards.study
-web.rewards.studyIntro
-web.rewards.item.study_torchweb.rewards.days(n=3)
-web.rewards.item.study_compassweb.rewards.days(n=7)
-web.rewards.item.study_summitweb.rewards.days(n=14)
-web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-web.rewards.item.study_crownweb.rewards.days(n=60)
-button "web.rewards.friends"
-web.rewards.intro
-web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-web.rewards.today
-link "web.friends.title" [/friends/]
-web.rewards.item.foxweb.rewards.days(n=5)
-web.rewards.item.owlweb.rewards.days(n=7)
-web.rewards.item.wolfweb.rewards.days(n=10)
-web.rewards.item.bearweb.rewards.days(n=14)
-web.rewards.item.lionweb.rewards.days(n=21)
-web.rewards.item.dragonweb.rewards.days(n=30)
-### web.rewards.team
-web.rewards.teamIntro
-web.rewards.item.team_squadweb.rewards.days(n=5)
-web.rewards.item.team_crewweb.rewards.days(n=14)
-web.rewards.item.team_legionweb.rewards.days(n=30)
+button "web.path.other"
+button "web.path.topics.mine"
+web.path.topics.invite
+button "web.path.topics.choose"
+button "web.path.reminders"
 
 == press web.path.advice.pace(n=10)
 > PUT /path {"lang":"en","minutes":10}
 - web.review.title – web.path.done
 - web.review.learnTitle – web.path.done
-- web.path.task.practiceShow how one decision changed the rest
-- link "web.rules.goOn" [/path/?lang=en&skill=B2.1.3]
-+ web.review.titleweb.path.task.review(count=0, target=10)
-+ web.review.learnTitle
-+ link "web.path.start" [/review/?path=en.review]
-+ link "web.path.inGame(game=web.learn.hub.snake.title)" [/learn/snake/?path=en.review]
+- link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
++ link "web.review.titleweb.path.left(n=10)" [/review/?path=en.review]
++ link "web.review.learnTitle" [/learn/pick/?path=en.words]
++ link "web.path.do.review" [/review/?path=en.review]
 - button "web.path.advice.pace(n=10)"
 - button "web.path.minutesOption(n=10)" [pressed=false]
 - button "web.path.minutesOption(n=30)" [pressed=true]
@@ -1879,21 +3135,22 @@ focus lost
 
 == press web.path.program(level=B2)
 
-== press web.path.change
+== press web.path.level.change
+> scrolls to B1 · web.level.B1
+focus B1 · web.level.B1
 
 == press web.path.minutesOption(n=60)
 > PUT /path {"lang":"en","minutes":60}
 > GET /path
 + alert ""
 + web.common.error
-- web.review.titleweb.path.task.review(count=0, target=10)
-- web.review.learnTitle
-- link "web.path.start" [/review/?path=en.review]
-- link "web.path.inGame(game=web.learn.hub.snake.title)" [/learn/snake/?path=en.review]
+- link "web.review.titleweb.path.left(n=10)" [/review/?path=en.review]
+- link "web.review.learnTitle" [/learn/pick/?path=en.words]
+- link "web.path.do.review" [/review/?path=en.review]
 + web.review.title – web.path.done
 + web.review.learnTitle – web.path.done
-+ web.path.task.practiceShow how one decision changed the rest
-+ link "web.rules.goOn" [/path/?lang=en&skill=B2.1.3]
++ link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
 + button "web.path.advice.pace(n=10)"
 - button "web.path.minutesOption(n=10)" [pressed=true]
 - button "web.path.minutesOption(n=30)" [pressed=false]
@@ -1919,13 +3176,16 @@ focus lost
 - ## web.path.today
 - web.review.title – web.path.done
 - web.review.learnTitle – web.path.done
-- web.path.task.practiceShow how one decision changed the rest
-- link "web.rules.goOn" [/path/?lang=en&skill=B2.1.3]
-- ## web.path.advice.title
-- You tell stories well. Next, work on asking for advice: it is what your talks lacked.
+- link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+- button "web.path.summary.week"
+- You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
 - button "web.path.advice.pace(n=10)"
+- ### web.path.summary.month
+- This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
 - button "web.path.program(level=B2)"
-- You are between A2 and B1. web.path.goal(level=B2)
+- You are between A2 and B1.web.path.goal(level=B2)
+- button "web.path.level.change"
 - ### Telling it well
 - link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
 - link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
@@ -1954,10 +3214,25 @@ focus lost
 - link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
 - link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
 - link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
-- button "web.path.topics.mine"
-- web.path.topics.invite
-- button "web.path.topics.choose"
+- button "web.climb.title"
+- web.climb.from(name=Brave Crab)
+- web.climb.sees
+- button "web.friends.decline: Brave Crab"
+- button "web.climb.join: Brave Crab"
+- link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+- button "web.dictionary.more" [expanded=false]
+- link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+- button "web.dictionary.more" [expanded=false]
+- link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+- button "web.dictionary.more" [expanded=false]
+- button "web.climb.invite"
+- link "web.path.history.title" [/path/history/]
+- button "web.path.settings"
 - button "web.path.change"
+- web.path.level.mine
+- combobox "B1 · web.level.B1" [expanded=false]
+- web.path.level.mineHint
+- button "web.path.level.again"
 - web.level.question
 - combobox "B2 · web.level.B2" [expanded=false]
 - web.path.minutes
@@ -1970,39 +3245,11 @@ focus lost
 - web.path.task.words(count=5, target=5) – web.path.done
 - web.path.task.learn(count=5, target=5) – web.path.done
 - web.path.task.practice
-- button "web.path.choice.free"
-- button "web.path.testAbout"
-- web.path.level.scope
-- button "web.path.level.again"
-- web.progress.stage.known
-- 38
-- web.progress.stage.learning
-- 50
-- web.progress.stat.active
-- 14
-- ## web.rewards.study
-- web.rewards.studyIntro
-- web.rewards.item.study_torchweb.rewards.days(n=3)
-- web.rewards.item.study_compassweb.rewards.days(n=7)
-- web.rewards.item.study_summitweb.rewards.days(n=14)
-- web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-- web.rewards.item.study_crownweb.rewards.days(n=60)
-- button "web.rewards.friends"
-- web.rewards.intro
-- web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-- web.rewards.today
-- link "web.friends.title" [/friends/]
-- web.rewards.item.foxweb.rewards.days(n=5)
-- web.rewards.item.owlweb.rewards.days(n=7)
-- web.rewards.item.wolfweb.rewards.days(n=10)
-- web.rewards.item.bearweb.rewards.days(n=14)
-- web.rewards.item.lionweb.rewards.days(n=21)
-- web.rewards.item.dragonweb.rewards.days(n=30)
-- ### web.rewards.team
-- web.rewards.teamIntro
-- web.rewards.item.team_squadweb.rewards.days(n=5)
-- web.rewards.item.team_crewweb.rewards.days(n=14)
-- web.rewards.item.team_legionweb.rewards.days(n=30)
+- button "web.path.other"
+- button "web.path.topics.mine"
+- web.path.topics.invite
+- button "web.path.topics.choose"
+- button "web.path.reminders"
 + ## web.path.topics.title
 + web.path.topics.text
 + button "web.path.topic.everyday" [pressed=false]
@@ -2024,9 +3271,7 @@ focus lost
 focus web.path.topics.title
 
 == press web.common.done
-> GET /progress
 > scrolls to web.learn.hub.path.title web.common.erro
-> GET /rewards
 - ## web.path.topics.title
 - web.path.topics.text
 - button "web.path.topic.everyday" [pressed=false]
@@ -2051,13 +3296,16 @@ focus web.path.topics.title
 + ## web.path.today
 + web.review.title – web.path.done
 + web.review.learnTitle – web.path.done
-+ web.path.task.practiceShow how one decision changed the rest
-+ link "web.rules.goOn" [/path/?lang=en&skill=B2.1.3]
-+ ## web.path.advice.title
-+ You tell stories well. Next, work on asking for advice: it is what your talks lacked.
++ link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
++ button "web.path.summary.week"
++ You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
 + button "web.path.advice.pace(n=10)"
++ ### web.path.summary.month
++ This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
 + button "web.path.program(level=B2)"
-+ You are between A2 and B1. web.path.goal(level=B2)
++ You are between A2 and B1.web.path.goal(level=B2)
++ button "web.path.level.change"
 + ### Telling it well
 + link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
 + link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
@@ -2086,10 +3334,25 @@ focus web.path.topics.title
 + link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
 + link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
 + link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
-+ button "web.path.topics.mine"
-+ web.path.topics.invite
-+ button "web.path.topics.choose"
++ button "web.climb.title"
++ web.climb.from(name=Brave Crab)
++ web.climb.sees
++ button "web.friends.decline: Brave Crab"
++ button "web.climb.join: Brave Crab"
++ link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
++ button "web.dictionary.more" [expanded=false]
++ link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
++ button "web.dictionary.more" [expanded=false]
++ link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
++ button "web.dictionary.more" [expanded=false]
++ button "web.climb.invite"
++ link "web.path.history.title" [/path/history/]
++ button "web.path.settings"
 + button "web.path.change"
++ web.path.level.mine
++ combobox "B1 · web.level.B1" [expanded=false]
++ web.path.level.mineHint
++ button "web.path.level.again"
 + web.level.question
 + combobox "B2 · web.level.B2" [expanded=false]
 + web.path.minutes
@@ -2102,39 +3365,11 @@ focus web.path.topics.title
 + web.path.task.words(count=5, target=5) – web.path.done
 + web.path.task.learn(count=5, target=5) – web.path.done
 + web.path.task.practice
-+ button "web.path.choice.free"
-+ button "web.path.testAbout"
-+ web.path.level.scope
-+ button "web.path.level.again"
-+ web.progress.stage.known
-+ 38
-+ web.progress.stage.learning
-+ 50
-+ web.progress.stat.active
-+ 14
-+ ## web.rewards.study
-+ web.rewards.studyIntro
-+ web.rewards.item.study_torchweb.rewards.days(n=3)
-+ web.rewards.item.study_compassweb.rewards.days(n=7)
-+ web.rewards.item.study_summitweb.rewards.days(n=14)
-+ web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-+ web.rewards.item.study_crownweb.rewards.days(n=60)
-+ button "web.rewards.friends"
-+ web.rewards.intro
-+ web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-+ web.rewards.today
-+ link "web.friends.title" [/friends/]
-+ web.rewards.item.foxweb.rewards.days(n=5)
-+ web.rewards.item.owlweb.rewards.days(n=7)
-+ web.rewards.item.wolfweb.rewards.days(n=10)
-+ web.rewards.item.bearweb.rewards.days(n=14)
-+ web.rewards.item.lionweb.rewards.days(n=21)
-+ web.rewards.item.dragonweb.rewards.days(n=30)
-+ ### web.rewards.team
-+ web.rewards.teamIntro
-+ web.rewards.item.team_squadweb.rewards.days(n=5)
-+ web.rewards.item.team_crewweb.rewards.days(n=14)
-+ web.rewards.item.team_legionweb.rewards.days(n=30)
++ button "web.path.other"
++ button "web.path.topics.mine"
++ web.path.topics.invite
++ button "web.path.topics.choose"
++ button "web.path.reminders"
 focus web.path.today
 
 == press Deutsch
@@ -2144,13 +3379,16 @@ focus web.path.today
 - ## web.path.today
 - web.review.title – web.path.done
 - web.review.learnTitle – web.path.done
-- web.path.task.practiceShow how one decision changed the rest
-- link "web.rules.goOn" [/path/?lang=en&skill=B2.1.3]
-- ## web.path.advice.title
-- You tell stories well. Next, work on asking for advice: it is what your talks lacked.
+- link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+- button "web.path.summary.week"
+- You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
 - button "web.path.advice.pace(n=10)"
+- ### web.path.summary.month
+- This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
 - button "web.path.program(level=B2)"
-- You are between A2 and B1. web.path.goal(level=B2)
+- You are between A2 and B1.web.path.goal(level=B2)
+- button "web.path.level.change"
 - ### Telling it well
 - link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
 - link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
@@ -2179,10 +3417,25 @@ focus web.path.today
 - link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
 - link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
 - link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
-- button "web.path.topics.mine"
-- web.path.topics.invite
-- button "web.path.topics.choose"
+- button "web.climb.title"
+- web.climb.from(name=Brave Crab)
+- web.climb.sees
+- button "web.friends.decline: Brave Crab"
+- button "web.climb.join: Brave Crab"
+- link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+- button "web.dictionary.more" [expanded=false]
+- link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+- button "web.dictionary.more" [expanded=false]
+- link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+- button "web.dictionary.more" [expanded=false]
+- button "web.climb.invite"
+- link "web.path.history.title" [/path/history/]
+- button "web.path.settings"
 - button "web.path.change"
+- web.path.level.mine
+- combobox "B1 · web.level.B1" [expanded=false]
+- web.path.level.mineHint
+- button "web.path.level.again"
 - web.level.question
 - combobox "B2 · web.level.B2" [expanded=false]
 - web.path.minutes
@@ -2195,50 +3448,22 @@ focus web.path.today
 - web.path.task.words(count=5, target=5) – web.path.done
 - web.path.task.learn(count=5, target=5) – web.path.done
 - web.path.task.practice
-- button "web.path.choice.free"
-- button "web.path.testAbout"
-- web.path.level.scope
-- button "web.path.level.again"
-- web.progress.stage.known
-- 38
-- web.progress.stage.learning
-- 50
-- web.progress.stat.active
-- 14
-- ## web.rewards.study
-- web.rewards.studyIntro
-- web.rewards.item.study_torchweb.rewards.days(n=3)
-- web.rewards.item.study_compassweb.rewards.days(n=7)
-- web.rewards.item.study_summitweb.rewards.days(n=14)
-- web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-- web.rewards.item.study_crownweb.rewards.days(n=60)
-- button "web.rewards.friends"
-- web.rewards.intro
-- web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-- web.rewards.today
-- link "web.friends.title" [/friends/]
-- web.rewards.item.foxweb.rewards.days(n=5)
-- web.rewards.item.owlweb.rewards.days(n=7)
-- web.rewards.item.wolfweb.rewards.days(n=10)
-- web.rewards.item.bearweb.rewards.days(n=14)
-- web.rewards.item.lionweb.rewards.days(n=21)
-- web.rewards.item.dragonweb.rewards.days(n=30)
-- ### web.rewards.team
-- web.rewards.teamIntro
-- web.rewards.item.team_squadweb.rewards.days(n=5)
-- web.rewards.item.team_crewweb.rewards.days(n=14)
-- web.rewards.item.team_legionweb.rewards.days(n=30)
+- button "web.path.other"
+- button "web.path.topics.mine"
+- web.path.topics.invite
+- button "web.path.topics.choose"
+- button "web.path.reminders"
 + button "English" [pressed=false]
 + button "Deutsch" [pressed=true]
++ link "web.path.choice.title" [/path/]
 + ## web.path.where.title
 + button "web.path.level.titleweb.path.level.intro"
 + button "web.path.level.beginnerweb.path.where.beginner"
 
 == press English
-> GET /progress
-> GET /rewards
 - button "English" [pressed=false]
 - button "Deutsch" [pressed=true]
+- link "web.path.choice.title" [/path/]
 - ## web.path.where.title
 - button "web.path.level.titleweb.path.level.intro"
 - button "web.path.level.beginnerweb.path.where.beginner"
@@ -2248,13 +3473,16 @@ focus web.path.today
 + ## web.path.today
 + web.review.title – web.path.done
 + web.review.learnTitle – web.path.done
-+ web.path.task.practiceShow how one decision changed the rest
-+ link "web.rules.goOn" [/path/?lang=en&skill=B2.1.3]
-+ ## web.path.advice.title
-+ You tell stories well. Next, work on asking for advice: it is what your talks lacked.
++ link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
++ button "web.path.summary.week"
++ You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
 + button "web.path.advice.pace(n=10)"
++ ### web.path.summary.month
++ This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
 + button "web.path.program(level=B2)"
-+ You are between A2 and B1. web.path.goal(level=B2)
++ You are between A2 and B1.web.path.goal(level=B2)
++ button "web.path.level.change"
 + ### Telling it well
 + link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
 + link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
@@ -2283,10 +3511,25 @@ focus web.path.today
 + link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
 + link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
 + link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
-+ button "web.path.topics.mine"
-+ web.path.topics.invite
-+ button "web.path.topics.choose"
++ button "web.climb.title"
++ web.climb.from(name=Brave Crab)
++ web.climb.sees
++ button "web.friends.decline: Brave Crab"
++ button "web.climb.join: Brave Crab"
++ link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
++ button "web.dictionary.more" [expanded=false]
++ link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
++ button "web.dictionary.more" [expanded=false]
++ link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
++ button "web.dictionary.more" [expanded=false]
++ button "web.climb.invite"
++ link "web.path.history.title" [/path/history/]
++ button "web.path.settings"
 + button "web.path.change"
++ web.path.level.mine
++ combobox "B1 · web.level.B1" [expanded=false]
++ web.path.level.mineHint
++ button "web.path.level.again"
 + web.level.question
 + combobox "B2 · web.level.B2" [expanded=false]
 + web.path.minutes
@@ -2299,41 +3542,11 @@ focus web.path.today
 + web.path.task.words(count=5, target=5) – web.path.done
 + web.path.task.learn(count=5, target=5) – web.path.done
 + web.path.task.practice
-+ button "web.path.choice.free"
-+ button "web.path.testAbout"
-+ web.path.level.scope
-+ button "web.path.level.again"
-+ web.progress.stage.known
-+ 38
-+ web.progress.stage.learning
-+ 50
-+ web.progress.stat.active
-+ 14
-+ ## web.rewards.study
-+ web.rewards.studyIntro
-+ web.rewards.item.study_torchweb.rewards.days(n=3)
-+ web.rewards.item.study_compassweb.rewards.days(n=7)
-+ web.rewards.item.study_summitweb.rewards.days(n=14)
-+ web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-+ web.rewards.item.study_crownweb.rewards.days(n=60)
-+ button "web.rewards.friends"
-+ web.rewards.intro
-+ web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-+ web.rewards.today
-+ link "web.friends.title" [/friends/]
-+ web.rewards.item.foxweb.rewards.days(n=5)
-+ web.rewards.item.owlweb.rewards.days(n=7)
-+ web.rewards.item.wolfweb.rewards.days(n=10)
-+ web.rewards.item.bearweb.rewards.days(n=14)
-+ web.rewards.item.lionweb.rewards.days(n=21)
-+ web.rewards.item.dragonweb.rewards.days(n=30)
-+ ### web.rewards.team
-+ web.rewards.teamIntro
-+ web.rewards.item.team_squadweb.rewards.days(n=5)
-+ web.rewards.item.team_crewweb.rewards.days(n=14)
-+ web.rewards.item.team_legionweb.rewards.days(n=30)
-
-== press web.path.testAbout
++ button "web.path.other"
++ button "web.path.topics.mine"
++ web.path.topics.invite
++ button "web.path.topics.choose"
++ button "web.path.reminders"
 
 == press web.path.level.again
 > POST /path/level {"lang":"en","answers":""}
@@ -2345,13 +3558,16 @@ focus web.path.today
 - ## web.path.today
 - web.review.title – web.path.done
 - web.review.learnTitle – web.path.done
-- web.path.task.practiceShow how one decision changed the rest
-- link "web.rules.goOn" [/path/?lang=en&skill=B2.1.3]
-- ## web.path.advice.title
-- You tell stories well. Next, work on asking for advice: it is what your talks lacked.
+- link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+- button "web.path.summary.week"
+- You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
 - button "web.path.advice.pace(n=10)"
+- ### web.path.summary.month
+- This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
 - button "web.path.program(level=B2)"
-- You are between A2 and B1. web.path.goal(level=B2)
+- You are between A2 and B1.web.path.goal(level=B2)
+- button "web.path.level.change"
 - ### Telling it well
 - link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
 - link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
@@ -2380,10 +3596,25 @@ focus web.path.today
 - link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
 - link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
 - link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
-- button "web.path.topics.mine"
-- web.path.topics.invite
-- button "web.path.topics.choose"
+- button "web.climb.title"
+- web.climb.from(name=Brave Crab)
+- web.climb.sees
+- button "web.friends.decline: Brave Crab"
+- button "web.climb.join: Brave Crab"
+- link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+- button "web.dictionary.more" [expanded=false]
+- link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+- button "web.dictionary.more" [expanded=false]
+- link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+- button "web.dictionary.more" [expanded=false]
+- button "web.climb.invite"
+- link "web.path.history.title" [/path/history/]
+- button "web.path.settings"
 - button "web.path.change"
+- web.path.level.mine
+- combobox "B1 · web.level.B1" [expanded=false]
+- web.path.level.mineHint
+- button "web.path.level.again"
 - web.level.question
 - combobox "B2 · web.level.B2" [expanded=false]
 - web.path.minutes
@@ -2396,39 +3627,11 @@ focus web.path.today
 - web.path.task.words(count=5, target=5) – web.path.done
 - web.path.task.learn(count=5, target=5) – web.path.done
 - web.path.task.practice
-- button "web.path.choice.free"
-- button "web.path.testAbout"
-- web.path.level.scope
-- button "web.path.level.again"
-- web.progress.stage.known
-- 38
-- web.progress.stage.learning
-- 50
-- web.progress.stat.active
-- 14
-- ## web.rewards.study
-- web.rewards.studyIntro
-- web.rewards.item.study_torchweb.rewards.days(n=3)
-- web.rewards.item.study_compassweb.rewards.days(n=7)
-- web.rewards.item.study_summitweb.rewards.days(n=14)
-- web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-- web.rewards.item.study_crownweb.rewards.days(n=60)
-- button "web.rewards.friends"
-- web.rewards.intro
-- web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-- web.rewards.today
-- link "web.friends.title" [/friends/]
-- web.rewards.item.foxweb.rewards.days(n=5)
-- web.rewards.item.owlweb.rewards.days(n=7)
-- web.rewards.item.wolfweb.rewards.days(n=10)
-- web.rewards.item.bearweb.rewards.days(n=14)
-- web.rewards.item.lionweb.rewards.days(n=21)
-- web.rewards.item.dragonweb.rewards.days(n=30)
-- ### web.rewards.team
-- web.rewards.teamIntro
-- web.rewards.item.team_squadweb.rewards.days(n=5)
-- web.rewards.item.team_crewweb.rewards.days(n=14)
-- web.rewards.item.team_legionweb.rewards.days(n=30)
+- button "web.path.other"
+- button "web.path.topics.mine"
+- web.path.topics.invite
+- button "web.path.topics.choose"
+- button "web.path.reminders"
 + English
 + progressbar "web.path.level.progress" [valuenow=0]
 + button "web.push.noticeClose"
@@ -2441,8 +3644,6 @@ focus web.path.today
 focus Gestern (web.path.level.gap) ich ins Kino gegangen.
 
 == press web.push.noticeClose
-> GET /progress
-> GET /rewards
 - English
 - progressbar "web.path.level.progress" [valuenow=0]
 - button "web.push.noticeClose"
@@ -2460,13 +3661,16 @@ focus Gestern (web.path.level.gap) ich ins Kino gegangen.
 + ## web.path.today
 + web.review.title – web.path.done
 + web.review.learnTitle – web.path.done
-+ web.path.task.practiceShow how one decision changed the rest
-+ link "web.rules.goOn" [/path/?lang=en&skill=B2.1.3]
-+ ## web.path.advice.title
-+ You tell stories well. Next, work on asking for advice: it is what your talks lacked.
++ link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
++ button "web.path.summary.week"
++ You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
 + button "web.path.advice.pace(n=10)"
++ ### web.path.summary.month
++ This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
 + button "web.path.program(level=B2)"
-+ You are between A2 and B1. web.path.goal(level=B2)
++ You are between A2 and B1.web.path.goal(level=B2)
++ button "web.path.level.change"
 + ### Telling it well
 + link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
 + link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
@@ -2495,10 +3699,25 @@ focus Gestern (web.path.level.gap) ich ins Kino gegangen.
 + link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
 + link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
 + link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
-+ button "web.path.topics.mine"
-+ web.path.topics.invite
-+ button "web.path.topics.choose"
++ button "web.climb.title"
++ web.climb.from(name=Brave Crab)
++ web.climb.sees
++ button "web.friends.decline: Brave Crab"
++ button "web.climb.join: Brave Crab"
++ link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
++ button "web.dictionary.more" [expanded=false]
++ link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
++ button "web.dictionary.more" [expanded=false]
++ link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
++ button "web.dictionary.more" [expanded=false]
++ button "web.climb.invite"
++ link "web.path.history.title" [/path/history/]
++ button "web.path.settings"
 + button "web.path.change"
++ web.path.level.mine
++ combobox "B1 · web.level.B1" [expanded=false]
++ web.path.level.mineHint
++ button "web.path.level.again"
 + web.level.question
 + combobox "B2 · web.level.B2" [expanded=false]
 + web.path.minutes
@@ -2511,47 +3730,198 @@ focus Gestern (web.path.level.gap) ich ins Kino gegangen.
 + web.path.task.words(count=5, target=5) – web.path.done
 + web.path.task.learn(count=5, target=5) – web.path.done
 + web.path.task.practice
-+ button "web.path.choice.free"
-+ button "web.path.testAbout"
-+ web.path.level.scope
-+ button "web.path.level.again"
-+ web.progress.stage.known
-+ 38
-+ web.progress.stage.learning
-+ 50
-+ web.progress.stat.active
-+ 14
-+ ## web.rewards.study
-+ web.rewards.studyIntro
-+ web.rewards.item.study_torchweb.rewards.days(n=3)
-+ web.rewards.item.study_compassweb.rewards.days(n=7)
-+ web.rewards.item.study_summitweb.rewards.days(n=14)
-+ web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-+ web.rewards.item.study_crownweb.rewards.days(n=60)
-+ button "web.rewards.friends"
-+ web.rewards.intro
-+ web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-+ web.rewards.today
-+ link "web.friends.title" [/friends/]
-+ web.rewards.item.foxweb.rewards.days(n=5)
-+ web.rewards.item.owlweb.rewards.days(n=7)
-+ web.rewards.item.wolfweb.rewards.days(n=10)
-+ web.rewards.item.bearweb.rewards.days(n=14)
-+ web.rewards.item.lionweb.rewards.days(n=21)
-+ web.rewards.item.dragonweb.rewards.days(n=30)
-+ ### web.rewards.team
-+ web.rewards.teamIntro
-+ web.rewards.item.team_squadweb.rewards.days(n=5)
-+ web.rewards.item.team_crewweb.rewards.days(n=14)
-+ web.rewards.item.team_legionweb.rewards.days(n=30)
++ button "web.path.other"
++ button "web.path.topics.mine"
++ web.path.topics.invite
++ button "web.path.topics.choose"
++ button "web.path.reminders"
 focus lost
 
-== press web.path.change
+== press web.path.other
+> scrolls to web.learn.hub.path.title web.learn.hub.p
+- alert ""
+- web.common.error
+- button "English" [pressed=true]
+- button "Deutsch" [pressed=false]
+- button "web.path.note.title"
+- ## web.path.today
+- web.review.title – web.path.done
+- web.review.learnTitle – web.path.done
+- link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+- button "web.path.summary.week"
+- You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
+- button "web.path.advice.pace(n=10)"
+- ### web.path.summary.month
+- This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
+- button "web.path.program(level=B2)"
+- You are between A2 and B1.web.path.goal(level=B2)
+- button "web.path.level.change"
+- ### Telling it well
+- link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
+- link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
+- link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
+- link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
+- link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
+- link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
+- ### Getting things done
+- link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
+- link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
+- link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
+- link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
+- link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
+- link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
+- ### Arguing and explaining
+- link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
+- link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
+- link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
+- link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
+- link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
+- link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
+- ### Speaking freely
+- link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
+- link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
+- link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
+- link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
+- link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
+- link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
+- button "web.climb.title"
+- web.climb.from(name=Brave Crab)
+- web.climb.sees
+- button "web.friends.decline: Brave Crab"
+- button "web.climb.join: Brave Crab"
+- link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
+- button "web.dictionary.more" [expanded=false]
+- link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
+- button "web.dictionary.more" [expanded=false]
+- link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
+- button "web.dictionary.more" [expanded=false]
+- button "web.climb.invite"
+- link "web.path.history.title" [/path/history/]
+- button "web.path.settings"
+- button "web.path.change"
+- web.path.level.mine
+- combobox "B1 · web.level.B1" [expanded=false]
+- web.path.level.mineHint
+- button "web.path.level.again"
+- web.level.question
+- combobox "B2 · web.level.B2" [expanded=false]
+- web.path.minutes
+- button "web.path.minutesOption(n=10)" [pressed=false]
+- button "web.path.minutesOption(n=30)" [pressed=true]
+- button "web.path.minutesOption(n=60)" [pressed=false]
+- web.path.arrival(date=March 2029)
+- web.path.today
+- web.path.task.review(count=20, target=20) – web.path.done
+- web.path.task.words(count=5, target=5) – web.path.done
+- web.path.task.learn(count=5, target=5) – web.path.done
+- web.path.task.practice
+- button "web.path.other"
+- button "web.path.topics.mine"
+- web.path.topics.invite
+- button "web.path.topics.choose"
+- button "web.path.reminders"
++ link "web.learn.hub.path.title" [/path/]
++ ## web.path.choice.title
++ button "web.learn.hub.path.titleweb.learn.hub.path.desc"
++ button "web.short.titleweb.short.text"
++ button "web.path.choice.freeweb.path.choice.freeText"
+focus web.path.choice.title
 
 == press web.path.choice.free
+> GET /progress
 > PUT /path/choice {"on":false}
 > scrolls to web.nav.progress web.path.choice.title w
+> GET /rewards
 > GET /me
+> GET /path/together
+- link "web.learn.hub.path.title" [/path/]
+- ## web.path.choice.title
+- button "web.learn.hub.path.titleweb.learn.hub.path.desc"
+- button "web.short.titleweb.short.text"
+- button "web.path.choice.freeweb.path.choice.freeText"
++ alert ""
++ web.common.error
++ button "English" [pressed=true]
++ button "Deutsch" [pressed=false]
++ button "web.path.note.title"
++ ## web.path.today
++ web.review.title – web.path.done
++ web.review.learnTitle – web.path.done
++ link "web.path.task.practiceShow how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
++ button "web.path.summary.week"
++ You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.
++ button "web.path.advice.pace(n=10)"
++ ### web.path.summary.month
++ This month you practised telling stories and explaining the way. The past tense came back more than once: “I went yesterday”.
++ button "web.path.program(level=B2)"
++ You are between A2 and B1.web.path.goal(level=B2)
++ button "web.path.level.change"
++ ### Telling it well
++ link "Tell a story from your life – web.path.done" [/path/?lang=en&skill=B2.1.1]
++ link "Describe a thing so that it is recognised – web.path.done" [/path/?lang=en&skill=B2.1.2]
++ link "Show how one decision changed the rest" [/path/?lang=en&skill=B2.1.3]
++ link "Explain how something works" [/path/?lang=en&skill=B2.1.4]
++ link "Retell what someone else said" [/path/?lang=en&skill=B2.1.5]
++ link "Sum up a long article or programme" [/path/?lang=en&skill=B2.1.6]
++ ### Getting things done
++ link "Make a polite request and clarify" [/path/?lang=en&skill=B2.2.1]
++ link "Take a message by phone" [/path/?lang=en&skill=B2.2.2]
++ link "Write a letter that gets an answer" [/path/?lang=en&skill=B2.2.3]
++ link "Complain and get a solution" [/path/?lang=en&skill=B2.2.4]
++ link "Agree on conditions and deadlines" [/path/?lang=en&skill=B2.2.5]
++ link "Answer awkward questions about your experience" [/path/?lang=en&skill=B2.2.6]
++ ### Arguing and explaining
++ link "Give an opinion and back it up" [/path/?lang=en&skill=B2.3.1]
++ link "Compare options, for and against" [/path/?lang=en&skill=B2.3.2]
++ link "Disagree politely" [/path/?lang=en&skill=B2.3.3]
++ link "Follow an argument and see who thinks what" [/path/?lang=en&skill=B2.3.4]
++ link "Take a problem apart: causes, effects, a way out" [/path/?lang=en&skill=B2.3.5]
++ link "Help people come to an agreement" [/path/?lang=en&skill=B2.3.6]
++ ### Speaking freely
++ link "Keep a conversation going and steer it back" [/path/?lang=en&skill=B2.4.1]
++ link "Talk about feelings and shades of them" [/path/?lang=en&skill=B2.4.2]
++ link "Talk about what might have been" [/path/?lang=en&skill=B2.4.3]
++ link "Understand fast everyday speech and pass it on" [/path/?lang=en&skill=B2.4.4]
++ link "Clear up a cultural misunderstanding" [/path/?lang=en&skill=B2.4.5]
++ link "Give a short talk and take questions" [/path/?lang=en&skill=B2.4.6]
++ button "web.climb.title"
++ web.climb.from(name=Brave Crab)
++ web.climb.sees
++ button "web.friends.decline: Brave Crab"
++ button "web.climb.join: Brave Crab"
++ link "Quiet FoxEnglish, B1. web.climb.today" [/friends/profile/?with=3]
++ button "web.dictionary.more" [expanded=false]
++ link "Old OwlDeutsch, B1" [/friends/profile/?with=4]
++ button "web.dictionary.more" [expanded=false]
++ link "Red Lynxweb.climb.waiting" [/friends/profile/?with=5]
++ button "web.dictionary.more" [expanded=false]
++ button "web.climb.invite"
++ link "web.path.history.title" [/path/history/]
++ button "web.path.settings"
++ button "web.path.change"
++ web.path.level.mine
++ combobox "B1 · web.level.B1" [expanded=false]
++ web.path.level.mineHint
++ button "web.path.level.again"
++ web.level.question
++ combobox "B2 · web.level.B2" [expanded=false]
++ web.path.minutes
++ button "web.path.minutesOption(n=10)" [pressed=false]
++ button "web.path.minutesOption(n=30)" [pressed=true]
++ button "web.path.minutesOption(n=60)" [pressed=false]
++ web.path.arrival(date=March 2029)
++ web.path.today
++ web.path.task.review(count=20, target=20) – web.path.done
++ web.path.task.words(count=5, target=5) – web.path.done
++ web.path.task.learn(count=5, target=5) – web.path.done
++ web.path.task.practice
++ button "web.path.other"
++ button "web.path.topics.mine"
++ web.path.topics.invite
++ button "web.path.topics.choose"
++ button "web.path.reminders"
 focus web.learn.hub.path.title web.common.error English Deutsch we
 "
 `;
@@ -2561,9 +3931,11 @@ exports[`starts from nothing, and says when it could not 1`] = `
 == open /path/
 > GET /settings
 > GET /me
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.learn.hub.path.title
+link "web.path.choice.title" [/path/]
 ## web.path.where.title
 button "web.path.level.titleweb.path.level.intro"
 button "web.path.level.beginnerweb.path.where.beginner"
@@ -2576,10 +3948,10 @@ button "web.path.level.beginnerweb.path.where.beginner"
 == press web.path.level.beginner
 > POST /path/level {"lang":"de","answers":"new"}
 > GET /path
-> GET /progress
 > scrolls to web.learn.hub.path.title You are between
 - alert ""
 - web.common.error
+- link "web.path.choice.title" [/path/]
 - ## web.path.where.title
 - button "web.path.level.titleweb.path.level.intro"
 - button "web.path.level.beginnerweb.path.where.beginner"
@@ -2609,72 +3981,108 @@ exports[`takes a refused choice back, and studies freely when asked 1`] = `
 == open /path/
 > GET /settings
 > GET /me
+> GET /path/together
 > GET /path
-> GET /progress
-> GET /rewards
 button "web.beta.labelweb.beta.help"
 # web.learn.hub.path.title
 ## web.path.choice.title
-web.path.choice.level
-web.path.choice.goal
-web.path.choice.day
-web.path.choice.text
-button "web.path.choice.free"
-button "web.path.choice.follow"
-web.progress.stage.known
-38
-web.progress.stage.learning
-50
-web.progress.stat.active
-14
-## web.rewards.study
-web.rewards.studyIntro
-web.rewards.item.study_torchweb.rewards.days(n=3)
-web.rewards.item.study_compassweb.rewards.days(n=7)
-web.rewards.item.study_summitweb.rewards.days(n=14)
-web.rewards.item.study_lighthouseweb.rewards.days(n=30)
-web.rewards.item.study_crownweb.rewards.days(n=60)
-button "web.rewards.friends"
-web.rewards.intro
-web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
-web.rewards.today
-link "web.friends.title" [/friends/]
-web.rewards.item.foxweb.rewards.days(n=5)
-web.rewards.item.owlweb.rewards.days(n=7)
-web.rewards.item.wolfweb.rewards.days(n=10)
-web.rewards.item.bearweb.rewards.days(n=14)
-web.rewards.item.lionweb.rewards.days(n=21)
-web.rewards.item.dragonweb.rewards.days(n=30)
-### web.rewards.team
-web.rewards.teamIntro
-web.rewards.item.team_squadweb.rewards.days(n=5)
-web.rewards.item.team_crewweb.rewards.days(n=14)
-web.rewards.item.team_legionweb.rewards.days(n=30)
+button "web.learn.hub.path.titleweb.learn.hub.path.desc"
+button "web.short.titleweb.short.text"
+button "web.path.choice.freeweb.path.choice.freeText"
 
 == press web.path.choice.free
+> GET /progress
 > PUT /path/choice {"on":false}
 > scrolls to web.nav.progress web.path.choice.title w
+> GET /rewards
 + web.common.error
-focus web.learn.hub.path.title web.path.choice.title web.path.choi
+focus web.learn.hub.path.title web.path.choice.title web.learn.hub
 
 == wait 500 ms
 
 == press web.path.choice.free
+> GET /progress
 > PUT /path/choice {"on":false}
 > scrolls to web.nav.progress web.path.choice.title w
+> GET /rewards
 > GET /me
 - # web.learn.hub.path.title
 + # web.nav.progress
-- web.path.choice.text
-- button "web.path.choice.free"
-focus web.nav.progress web.path.choice.title web.path.choice.level
+- button "web.path.choice.freeweb.path.choice.freeText"
++ web.progress.stage.known
++ 38
++ web.progress.stage.learning
++ 50
++ web.progress.stat.active
++ 14
++ ## web.rewards.study
++ web.rewards.studyIntro
++ web.rewards.item.study_torchweb.rewards.days(n=3)
++ web.rewards.item.study_compassweb.rewards.days(n=7)
++ web.rewards.item.study_summitweb.rewards.days(n=14)
++ web.rewards.item.study_lighthouseweb.rewards.days(n=30)
++ web.rewards.item.study_crownweb.rewards.days(n=60)
++ button "web.rewards.friends"
++ web.rewards.intro
++ web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
++ web.rewards.today
++ link "web.friends.title" [/friends/]
++ web.rewards.item.foxweb.rewards.days(n=5)
++ web.rewards.item.owlweb.rewards.days(n=7)
++ web.rewards.item.wolfweb.rewards.days(n=10)
++ web.rewards.item.bearweb.rewards.days(n=14)
++ web.rewards.item.lionweb.rewards.days(n=21)
++ web.rewards.item.dragonweb.rewards.days(n=30)
++ ### web.rewards.team
++ web.rewards.teamIntro
++ web.rewards.item.team_squadweb.rewards.days(n=5)
++ web.rewards.item.team_crewweb.rewards.days(n=14)
++ web.rewards.item.team_legionweb.rewards.days(n=30)
+focus web.nav.progress web.path.choice.title web.learn.hub.path.ti
 
-== press web.path.choice.follow
+== press web.learn.hub.path.title
+> GET /path/together
 > PUT /path/choice {"on":true}
-> scrolls to web.learn.hub.path.title web.path.where.
+> scrolls to web.learn.hub.path.title web.path.choice
 > GET /me
-> GET /progress
-> GET /rewards
-focus web.nav.progress web.path.choice.title web.path.choice.level
+- # web.nav.progress
+- ## web.path.choice.title
+- button "web.learn.hub.path.titleweb.learn.hub.path.desc"
+- button "web.short.titleweb.short.text"
+- web.progress.stage.known
+- 38
+- web.progress.stage.learning
+- 50
+- web.progress.stat.active
+- 14
+- ## web.rewards.study
+- web.rewards.studyIntro
+- web.rewards.item.study_torchweb.rewards.days(n=3)
+- web.rewards.item.study_compassweb.rewards.days(n=7)
+- web.rewards.item.study_summitweb.rewards.days(n=14)
+- web.rewards.item.study_lighthouseweb.rewards.days(n=30)
+- web.rewards.item.study_crownweb.rewards.days(n=60)
+- button "web.rewards.friends"
+- web.rewards.intro
+- web.rewards.next(name=web.rewards.item.wolf, n=8, total=10)
+- web.rewards.today
+- link "web.friends.title" [/friends/]
+- web.rewards.item.foxweb.rewards.days(n=5)
+- web.rewards.item.owlweb.rewards.days(n=7)
+- web.rewards.item.wolfweb.rewards.days(n=10)
+- web.rewards.item.bearweb.rewards.days(n=14)
+- web.rewards.item.lionweb.rewards.days(n=21)
+- web.rewards.item.dragonweb.rewards.days(n=30)
+- ### web.rewards.team
+- web.rewards.teamIntro
+- web.rewards.item.team_squadweb.rewards.days(n=5)
+- web.rewards.item.team_crewweb.rewards.days(n=14)
+- web.rewards.item.team_legionweb.rewards.days(n=30)
++ # web.learn.hub.path.title
++ link "web.path.choice.title" [/path/]
++ ## web.path.where.title
++ button "web.path.level.titleweb.path.level.intro"
++ button "web.path.level.beginnerweb.path.where.beginner"
+focus web.learn.hub.path.title web.path.choice.title web.path.wher
 "
 `;

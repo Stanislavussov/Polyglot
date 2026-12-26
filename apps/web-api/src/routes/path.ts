@@ -1,7 +1,7 @@
 import {
+  type AIPort,
   AITimeoutError,
   adviceFacts,
-  adviceRetryMark,
   adviseOnPath,
   buildAiFailover,
   buildQuotaPorts,
@@ -11,25 +11,36 @@ import {
   findSkill,
   hasPlacementTest,
   isLearningTopicId,
-  lastAdviceBefore,
+  isMonthKey,
+  lastSummaryBefore,
   learningPlans,
   localDayKey,
   logEvent,
   MAX_QUICK_LOOKUP_LENGTH,
   MAX_SCENE_LINES,
   MENTOR_MAX_INPUT_LENGTH,
+  nameOwnLevel,
   PATH_MINUTES,
   PATH_NOTE_LENGTH,
   PATH_SKILL_IDS,
+  type PathDeed,
+  type PathPlan,
+  PLACEMENT_LEVELS,
   type PlacementStep,
+  pathHistory,
+  placementOf,
   placementOpensAt,
   placementOptions,
   placementSummary,
   playScene,
   recordAiUsage,
   resolveMentorModels,
+  SHORT_PLAN_DAYS,
   SKILL_AIM_COUNT,
+  type SummarySpan,
   type SupportedLang,
+  summaryRetryMark,
+  sumUpMonth,
   TRANSLATION_HARD_TIMEOUT_MS,
   takePlacement,
   tickSkill,
@@ -40,7 +51,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
-import { hasFeature, learnerSettings, learnerZone } from "./learn-shared.js";
+import { featureLocked, hasFeature, learnerSettings, learnerZone } from "./learn-shared.js";
 import { openMentorCall } from "./mentor-chat.js";
 import { saveWordAsCard } from "./save-word.js";
 
@@ -53,18 +64,47 @@ const skillId = z.string().refine((id) => PATH_SKILL_IDS.includes(id));
 /** Longer lists and words are cut to what is kept, not refused: the page cuts them by the same rule. */
 const topicsBody = z.object({ topics: z.array(z.string().max(500)).max(50) });
 
+/** Kept for the history: a very long line is cut, not refused, or the tick beside it would be lost. */
+const heard = z.string().transform((text) => text.trim().slice(0, 500));
+
 const planBody = z.object({
   lang: z.string().max(8),
+  /** The level the learner says they have; null: only starting. */
+  level: z.enum(PLACEMENT_LEVELS).nullable().optional(),
   minutes: z
     .number()
     .refine((value) => (PATH_MINUTES as readonly number[]).includes(value))
     .optional(),
   skill: z.object({ id: skillId, done: z.boolean() }).optional(),
   practicedToday: z.boolean().optional(),
+  /** The scene of `skill`, played to its end: the learner's words for each aim, and what is better said another way. */
+  scene: z
+    .object({
+      said: z.array(heard).length(SKILL_AIM_COUNT),
+      better: z.array(z.object({ said: heard, say: heard })).max(MAX_SCENE_LINES),
+      /** The talk itself, to be read again in the history. */
+      lines: z
+        .array(
+          z.object({
+            role: z.enum(["user", "assistant"]),
+            content: z.string().max(4_000),
+            meaning: z.string().max(4_000).optional(),
+            better: z.object({ said: heard, say: heard }).nullish(),
+            got: z.array(z.number().int().min(0).max(SKILL_AIM_COUNT)).max(SKILL_AIM_COUNT).optional(),
+          }),
+        )
+        .max(MAX_SCENE_LINES)
+        .optional(),
+    })
+    .optional(),
   started: z.boolean().optional(),
   /** Empty takes it away. The page stops at the same length, so a longer one is cut, not refused. */
   note: z.string().max(5_000).optional(),
+  /** Sets out on a short route from today, or back to the Ascent itself. */
+  short: z.literal(SHORT_PLAN_DAYS).nullable().optional(),
 });
+
+const historyQuery = z.object({ month: z.string().refine(isMonthKey).optional() });
 
 const adviceBody = z.object({ lang: z.string().max(8) });
 
@@ -107,18 +147,22 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const at = now();
     const { settings, lang } = await learnerSettings(services, user);
     const zone = learnerZone(settings?.timezone, query);
-    const [results, scenes] = await Promise.all([
-      services.placementRepository.latest(user.id),
+    const [results, scenes, ascent] = await Promise.all([
+      services.placementRepository.all(user.id),
       hasFeature(services, user, FEATURE_KEYS.mentor),
+      hasFeature(services, user, FEATURE_KEYS.path),
     ]);
     const plans = await learningPlans(services, user.id, { timezone: zone, interfaceLang: lang, scenes, now: at });
     const languages = (settings?.learningLangs ?? []).filter(hasPlacementTest).map((code) => {
-      const last = results.find((result) => result.lang === code);
+      const { last, test } = placementOf(results, code);
+      const plan = plans.get(code) ?? null;
       return {
         lang: code,
-        level: last ? placementSummary(last, lang) : null,
-        opensAt: placementOpensAt(last, user, at)?.toISOString() ?? null,
-        plan: plans.get(code) ?? null,
+        level: last ? { ...placementSummary(last, lang), from: last.from } : null,
+        tested: test !== undefined,
+        opensAt: placementOpensAt(test, user, at)?.toISOString() ?? null,
+        // The summaries are a part of the Ascent, written by the model: a short route alone asks for none.
+        plan: plan && (ascent ? plan : { ...plan, summariesDue: [] }),
       };
     });
     return { languages };
@@ -126,21 +170,47 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
 
   app.get("/api/path", async (request) => pathOf(request.learner, request.query));
 
+  app.get("/api/path/history", async (request, reply) => {
+    const query = historyQuery.safeParse(request.query);
+    if (!query.success) return reply.status(400).send({ code: "invalid_request" });
+    const { settings, lang } = await learnerSettings(services, request.learner);
+    const timezone = learnerZone(settings?.timezone, request.query);
+    return pathHistory(services, request.learner.id, { timezone, interfaceLang: lang, now: now(), ...query.data });
+  });
+
   app.put("/api/path", async (request, reply) => {
     const body = planBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    const { lang, practicedToday, started, minutes, skill, note } = body.data;
+    const { lang, practicedToday, started, minutes, skill, note, scene, level, short } = body.data;
     const { settings } = await learnerSettings(services, user);
     if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
+    if (short !== undefined) {
+      const needed = short === null ? FEATURE_KEYS.path : FEATURE_KEYS.shortRoute;
+      if (!(await hasFeature(services, user, needed))) return featureLocked(reply, needed);
+    }
+    if (level !== undefined) {
+      const named = await nameOwnLevel(services.placementRepository, { userId: user.id, lang, from: level });
+      if (!named) return reply.status(400).send({ code: "invalid_request" });
+      logEvent("path.level_named", { userId: user.id, lang, from: level });
+    }
     const day = localDayKey(learnerZone(settings.timezone, request.query), now());
+    // Another length half-way keeps the days walked; after the end a new route begins today.
+    const walking = short ? (await pathOf(user, request.query)).languages.find((item) => item.lang === lang) : null;
+    const goesOn = walking?.plan?.short?.over === false;
     await services.learningPathRepository.save(user.id, lang, {
       ...(minutes === undefined ? {} : { minutes }),
       ...(skill ? { steps: await tickSkill(services.learningPathRepository, user.id, lang, skill) } : {}),
       ...(practicedToday === undefined ? {} : { practicedOn: practicedToday ? day : null }),
       ...(started === undefined ? {} : { startedOn: started ? day : null }),
       ...(note === undefined ? {} : { note: note.trim().slice(0, PATH_NOTE_LENGTH) || null }),
+      ...(short === undefined ? {} : { shortDays: short, ...(goesOn ? {} : { shortFrom: short && day }) }),
     });
+    if (short !== undefined) logEvent("path.short_chosen", { userId: user.id, lang, days: short });
+    if (skill?.done) {
+      const deed: PathDeed = scene ? { kind: "scene", skill: skill.id, ...scene } : { kind: "step", skill: skill.id };
+      await services.pathJournalRepository.add(user.id, lang, deed);
+    }
     return pathOf(user, request.query);
   });
 
@@ -188,7 +258,7 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     },
   );
 
-  // Asked by the page itself when the plan says it is time, once a week at most, so it costs the learner no use of anything.
+  // Asked by the page itself when the plan says it is time, once a week and once a month at most, so it costs the learner no use of anything.
   app.post(
     "/api/path/advice",
     { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
@@ -205,37 +275,51 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
       if (!plan || !settings?.learningLangs?.includes(learnt))
         return reply.status(400).send({ code: "invalid_request" });
       const paths = services.learningPathRepository;
-      if (!plan.adviceDue || !(await paths.claimAdvice(user.id, learnt, at, lastAdviceBefore(at)))) {
-        return pathOf(user, request.query);
-      }
-      try {
-        const learner = { lang: learnt, interfaceLang: lang, timezone: zone, topics: topicsInUse(settings) };
-        const [facts, { model, fallbackModel }] = await Promise.all([
-          adviceFacts(services, user.id, plan, learner, at),
-          resolveMentorModels(services, user.id, user.subscriptionPlan),
-        ]);
-        const advice = await adviseOnPath(
-          facts,
-          (prompt, schema, id, call) => services.ai.generateObject(prompt, schema, id, call),
-          model,
-          {
+      const learner = { lang: learnt, interfaceLang: lang, timezone: zone, topics: topicsInUse(settings) };
+      const steps = plan.stages.flatMap(({ skills }) => skills.filter(({ done }) => done).map(({ id }) => id));
+
+      async function sumUp(user: User, plan: PathPlan, span: SummarySpan): Promise<void> {
+        if (!(await paths.claimSummary(user.id, learnt, span, at, lastSummaryBefore(span, at)))) return;
+        try {
+          const [facts, { model, fallbackModel }] = await Promise.all([
+            adviceFacts(services, user.id, span, plan, learner, at),
+            resolveMentorModels(services, user.id, user.subscriptionPlan),
+          ]);
+          const generateObject: AIPort["generateObject"] = (...call) => services.ai.generateObject(...call);
+          const options = {
             userId: user.id,
             budgetMs: TRANSLATION_HARD_TIMEOUT_MS,
             failover: buildAiFailover(TRANSLATION_HARD_TIMEOUT_MS, fallbackModel),
-          },
-        );
-        await paths.save(user.id, learnt, { advice });
-        logEvent("path.advice", {
-          userId: user.id,
-          lang: learnt,
-          focus: advice.focus,
-          minutes: plan.minutes,
-          offered: advice.minutes,
-        });
-      } catch (err) {
-        await paths.save(user.id, learnt, { advisedAt: adviceRetryMark(at) });
-        logEvent("path.advice_failed", { userId: user.id, lang: learnt, ...errorFields(err) }, "error");
+          };
+          if (span === "month") {
+            const text = await sumUpMonth(facts, generateObject, model, options);
+            await paths.save(user.id, learnt, { month: { text, steps } });
+            await services.pathJournalRepository.add(user.id, learnt, { kind: "month", text });
+            logEvent("path.month", { userId: user.id, lang: learnt });
+            return;
+          }
+          const advice = await adviseOnPath(facts, generateObject, model, options);
+          await paths.save(user.id, learnt, { advice: { ...advice, steps } });
+          await services.pathJournalRepository.add(user.id, learnt, { kind: "week", text: advice.text });
+          logEvent("path.advice", {
+            userId: user.id,
+            lang: learnt,
+            focus: advice.focus,
+            minutes: plan.minutes,
+            offered: advice.minutes,
+          });
+        } catch (err) {
+          const mark = summaryRetryMark(span, at);
+          // The new date must not bring back words that were no longer shown, or were said too early to be.
+          const kept =
+            span === "week"
+              ? { advisedAt: mark, advice: plan.advice }
+              : { monthAt: mark, ...(plan.month ? {} : { month: null }) };
+          await paths.save(user.id, learnt, kept);
+          logEvent("path.advice_failed", { userId: user.id, lang: learnt, span, ...errorFields(err) }, "error");
+        }
       }
+      await Promise.all(plan.summariesDue.map((span) => sumUp(user, plan, span)));
       return pathOf(user, request.query);
     },
   );

@@ -50,7 +50,7 @@ export interface PickPreset {
 }
 
 /** A topic from the list, or one of the learner's own. */
-export type PickSource = { presetId: number } | { topic: string };
+export type PickSource = { presetId: number } | { topic: string } | { skill: string };
 
 export interface PickItem {
   id: number;

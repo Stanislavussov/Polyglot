@@ -3,7 +3,7 @@ import { formatPlanPrice } from "@polyglot/core/plan-price";
 import { isCounted, openedIn, PLAN_ROWS, type PlanRowId, planGives, planRows } from "../lib/plan-rows";
 import { pollLoop } from "../lib/poll-loop";
 import { type RenewalOffReason, renewalOffReport } from "../lib/renewal-off";
-import type { PlanInfo, PlanOffer, SettleOutcome } from "../lib/types";
+import type { PlanInfo, PlanOffer, SettleOutcome, WelcomeOffer } from "../lib/types";
 import type { Api } from "./api";
 import type { Language } from "./language";
 import type { Learner } from "./learner";
@@ -11,6 +11,7 @@ import type { Offers } from "./offers";
 import type { Pages } from "./ports";
 import { createStore, type Store } from "./store";
 import type { Toasts } from "./toasts";
+import { isOfferEnded, offerButton, offerDeadline } from "./welcome-offer";
 
 const TAGLINES = new Set(["free", "plus", "pro"]);
 const RECHECK_MS = 3000;
@@ -47,7 +48,11 @@ export function periodKey({ trial, renews }: PlanInfo["current"]): string {
 
 export interface Plans extends Store<PlansState> {
   open: () => Promise<void>;
-  buy: (plan: string) => Promise<void>;
+  /** `offer`: at the price of the first offer, as long as it holds. */
+  buy: (plan: string, offer?: boolean) => Promise<void>;
+  offerOf: (plan: PlanOffer) => WelcomeOffer | null;
+  deadlineOf: (offer: WelcomeOffer) => string;
+  buttonOf: (offer: WelcomeOffer) => string;
   /** True when it is on again. */
   turnRenewalOn: () => Promise<boolean>;
   renewalIs: (renews: boolean) => void;
@@ -63,7 +68,7 @@ export function createPlans(
     api: Pick<Api, "checkout" | "plan" | "setRenewal" | "settlePayment">;
     learner: Pick<Learner, "get" | "refresh" | "subscribe">;
     pages: Pick<Pages, "go">;
-    language: Pick<Language, "t">;
+    language: Pick<Language, "code" | "t">;
   },
   chargeId: string | null,
 ): Plans {
@@ -137,12 +142,21 @@ export function createPlans(
       }
       await load();
     },
-    async buy(plan) {
+    offerOf({ name }) {
+      const offer = get().info?.offer;
+      return offer?.plan === name ? offer : null;
+    },
+    deadlineOf: ({ endsAt }) => offerDeadline(language, endsAt),
+    buttonOf: (offer) => offerButton(language, offer),
+    async buy(plan, offer = false) {
       set({ buying: plan });
       try {
-        pages.go((await api.checkout(plan)).url);
-      } catch {
-        set({ buying: null, notice: { key: "web.plan.checkoutFailed", tone: "bad" } });
+        pages.go((await api.checkout(plan, offer)).url);
+      } catch (error) {
+        const ended = isOfferEnded(error);
+        set({ buying: null, notice: { key: ended ? "web.offer.ended" : "web.plan.checkoutFailed", tone: "bad" } });
+        // The page now shows the price that will be charged.
+        if (ended) void load();
       }
     },
     async turnRenewalOn() {

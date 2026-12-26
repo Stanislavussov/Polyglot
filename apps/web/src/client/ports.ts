@@ -30,6 +30,10 @@ export interface ReviewDeck {
   dictionary?: number;
   unlearnt?: boolean;
   learnt?: boolean;
+  /** Of the day's plan: its words are of one language. */
+  lang?: string;
+  /** A day gone by on the Path, `YYYY-MM-DD`, in `lang`. */
+  day?: string;
 }
 
 export interface StreamOptions {
@@ -96,6 +100,8 @@ export interface Texts {
   speaks: (code: string) => void;
   /** The language of the learner's device: a guess, for whoever is not known yet. */
   ofDevice: () => string;
+  /** All of them, the one the learner likes most first. */
+  allOfDevice: () => readonly string[];
   /** What the emoji are called; null for a language that has no such list. */
   emojiWords: (code: string) => Promise<EmojiWords | null>;
 }

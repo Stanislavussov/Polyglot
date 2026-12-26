@@ -11,24 +11,27 @@
       <SegmentedControl v-model="roleFilter" label="Show role" :options="roleFilters" />
     </div>
 
-    <dl class="mb-4 space-y-1 text-sm text-gray-500">
-      <div v-for="role in ROLES" :key="role.value">
-        <dt class="inline font-medium text-gray-700">{{ role.label }}:</dt>
-        <dd class="ml-1 inline">{{ role.about }}</dd>
-      </div>
-      <div>
-        <dt class="inline font-medium text-gray-700">Free extension:</dt>
-        <dd class="ml-1 inline">
-          The browser extension free up to a number of words a day, word origins and audio included. One click gives {{ EXTENSION_DEFAULT_DAILY }} a day; "Access" sets another number or an end date. Everything else stays as in the plan.
-        </dd>
-      </div>
-    </dl>
+    <details class="mb-4 text-sm text-gray-600">
+      <summary class="w-fit cursor-pointer rounded font-medium text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">What the roles give</summary>
+      <dl class="mt-1 space-y-1">
+        <div v-for="role in ROLES" :key="role.value">
+          <dt class="inline font-medium text-gray-700">{{ role.label }}:</dt>
+          <dd class="ml-1 inline">{{ role.about }}</dd>
+        </div>
+        <div>
+          <dt class="inline font-medium text-gray-700">Free extension:</dt>
+          <dd class="ml-1 inline">
+            The browser extension free up to a number of words a day, word origins and audio included. One click gives {{ EXTENSION_DEFAULT_DAILY }} a day; "Access" sets another number or an end date. Everything else stays as in the plan.
+          </dd>
+        </div>
+      </dl>
+    </details>
 
     <AlertMessage v-if="error" class="mb-4">{{ error }}</AlertMessage>
     <p v-if="loading && list.length === 0" class="text-sm text-gray-400">Loading...</p>
     <p v-else-if="!error && list.length === 0" class="text-sm text-gray-400">No users found</p>
     <div v-else-if="list.length > 0" class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-      <table class="min-w-max divide-y divide-gray-200 sm:min-w-full">
+      <table class="phone-cards divide-y divide-gray-200 lg:min-w-full">
         <thead class="bg-gray-50">
           <tr>
             <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">User</th>
@@ -42,11 +45,11 @@
         </thead>
         <tbody class="divide-y divide-gray-100">
           <tr v-for="user in list" :key="user.id" class="transition-colors hover:bg-gray-50">
-            <td class="px-4 py-3 text-sm">
+            <td data-card="title" class="px-4 py-3 text-sm">
               <span class="block max-w-48 break-words font-medium text-gray-900">{{ userLabel(user) }}</span>
               <span class="block text-xs text-gray-500">{{ user.telegramId ? `Telegram ${user.telegramId}` : "No Telegram" }}</span>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
+            <td data-card="wide" class="whitespace-nowrap px-4 py-3 text-sm">
               <SegmentedControl
                 :label="`Role of ${userLabel(user)}`"
                 :model-value="user.audienceGroup"
@@ -55,7 +58,7 @@
                 @update:model-value="changeRole(user, $event)"
               />
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
+            <td data-label="Free extension" class="whitespace-nowrap px-4 py-3 text-sm">
               <span v-if="hasRoleAccess(user)" class="text-gray-500">By role</span>
               <button
                 v-else
@@ -70,7 +73,7 @@
                 {{ extensionState(user) }}
               </button>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
+            <td data-label="Plan" class="whitespace-nowrap px-4 py-3 text-sm">
               <span
                 class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize"
                 :class="planClass(user.subscriptionPlan)"
@@ -80,11 +83,11 @@
               <span v-if="planEnd(user)" class="mt-1 block text-xs text-gray-500">Given until {{ planEnd(user) }}</span>
               <span v-if="otherAccess(user)" class="mt-1 block max-w-40 whitespace-normal text-xs text-gray-500">+ {{ otherAccess(user) }}</span>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ languageLabel(user) }}</td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
+            <td data-label="Languages" class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">{{ languageLabel(user) }}</td>
+            <td data-label="Joined" class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
               {{ new Date(user.createdAt).toLocaleDateString() }}
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-right">
+            <td data-card="actions" class="whitespace-nowrap px-4 py-3 text-right">
               <a
                 :href="`/notifications?userId=${user.id}`"
                 class="mr-2 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-700"

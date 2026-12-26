@@ -8,8 +8,10 @@ import { ApiError, type ErrorBody } from "../lib/api-error";
 import { browserZone } from "../lib/browser-zone";
 import type {
   AskFriendOutcome,
+  AudioAccess,
   CardDetailsPart,
   CardFrontFields,
+  Companion,
   Dictionary,
   DictionaryFilterState,
   DictionaryInvitation,
@@ -19,6 +21,7 @@ import type {
   EntryDetail,
   ExtensionConnection,
   ExtensionHistoryPage,
+  FirstWords,
   FriendCard,
   FriendInList,
   FriendInviteAnswer,
@@ -32,6 +35,7 @@ import type {
   Me,
   MentorTurn,
   NotificationPatch,
+  PathHistory,
   PathLanguage,
   PathPatch,
   PhotoTranslation,
@@ -54,6 +58,7 @@ import type {
   TestAccount,
   TranslateAnswer,
   TranslateResult,
+  WelcomeEnding,
   WordHistory,
   WordOfDay,
 } from "../lib/types";
@@ -125,10 +130,9 @@ export function createApi(server: Server) {
     rewardsSeen: () => server.request<void>("POST", "/rewards/seen"),
     friends: () => server.request<{ items: FriendInList[] }>("GET", "/friends"),
     friendCounts: () =>
-      server.request<Pick<Me, "friendRequests" | "newWords" | "newReactions" | "dictionaryInvites" | "newRewards">>(
-        "GET",
-        "/friends/counts",
-      ),
+      server.request<
+        Pick<Me, "friendRequests" | "newWords" | "newReactions" | "dictionaryInvites" | "climbAsks" | "newRewards">
+      >("GET", "/friends/counts"),
     askFriend: (nickname: string) =>
       server.request<{ outcome: AskFriendOutcome; items: FriendInList[] }>("POST", "/friends", { nickname }),
     answerFriend: (id: number, accept: boolean) =>
@@ -168,7 +172,9 @@ export function createApi(server: Server) {
     previewTemplate: (fields: TemplateFields) =>
       server.request<TranslateResult>("POST", "/template/preview", { fields }),
     plan: () => server.request<PlanInfo>("GET", "/plan"),
-    checkout: (plan: string) => server.request<{ url: string }>("POST", "/plan/checkout", { plan }),
+    /** `offer`: for the lower price that was shown; refused once it is over. */
+    checkout: (plan: string, offer = false) =>
+      server.request<{ url: string }>("POST", "/plan/checkout", { plan, offer }),
     setRenewal: (on: boolean) => server.request<{ renews: boolean }>("POST", "/plan/renewal", { on }),
     settlePayment: (chargeId: string) =>
       server.request<{ outcome: SettleOutcome }>("POST", "/plan/settle", { chargeId }),
@@ -308,23 +314,13 @@ export function createApi(server: Server) {
     translateAudio: (token: string, lang: string): Promise<Blob> => server.sound("/translate/audio", { token, lang }),
     /** An expression from the feed, which is stored nowhere; the signed token names its text. */
     expressionAudio: (token: string): Promise<Blob> => server.sound("/expressions/audio", { token }),
-    onboarding: () =>
-      server.request<{
-        onboarded: boolean;
-        step: number;
-        hookWords: Record<string, string[]>;
-        demoCards: TranslateResult[];
-      }>("GET", "/onboarding"),
+    onboarding: () => server.request<{ onboarded: boolean; step: number }>("GET", "/onboarding"),
+    firstWords: () => server.request<{ words: FirstWords | null; audio: AudioAccess }>("GET", "/onboarding/words"),
+    saveFirstWord: (id: string, language: string) =>
+      server.request<{ entryId: number }>("POST", "/onboarding/words", { id, language }),
     onboardingStep: (step: "native" | "languages" | "demo") =>
       server.request<void>("POST", "/onboarding/step", { step }),
-    completeOnboarding: (quick = false) =>
-      server.request<{ trial: { days: number; words: number; extraDays: number } | null }>(
-        "POST",
-        "/onboarding/complete",
-        {
-          quick,
-        },
-      ),
+    completeOnboarding: (quick = false) => server.request<WelcomeEnding>("POST", "/onboarding/complete", { quick }),
     /** The bot's voice message: the server transcribes a WAV recording with the same model and gate. */
     transcribe: async (audio: Blob): Promise<{ text: string }> => {
       const { text } = await server.upload<{ text?: string }>("/voice/transcribe", "audio/wav", audio);
@@ -339,6 +335,19 @@ export function createApi(server: Server) {
       server.request<SceneTurn>("POST", "/path/scene", body),
     pathAdvice: (language: string) =>
       server.request<{ languages: PathLanguage[] }>("POST", `/path/advice${zoneQuery()}`, { lang: language }),
+    pathHistory: (month?: string) => {
+      const query = new URLSearchParams(zoneQuery());
+      if (month) query.set("month", month);
+      return server.request<PathHistory>("GET", `/path/history?${query}`);
+    },
+    climbTogether: () => server.request<{ companions: Companion[] }>("GET", "/path/together"),
+    friendsToClimb: () =>
+      server.request<{ friends: (LearnerProfile & { id: number })[] }>("GET", "/path/together/friends"),
+    answerClimb: (friendId: number, yes: boolean) =>
+      server.request<{ companions: Companion[] }>("PUT", `/path/together/${friendId}`, { yes }),
+    climbAlone: (friendId: number) =>
+      server.request<{ companions: Companion[] }>("DELETE", `/path/together/${friendId}`),
+    climbLink: () => server.request<{ token: string }>("POST", "/path/together/link"),
     savePathWord: (language: string, text: string) =>
       server.request<{ entryId: number }>("POST", "/path/words", { lang: language, text }),
     saveTopics: (topics: string[]) => server.request<void>("PUT", "/path/topics", { topics }),
@@ -348,16 +357,18 @@ export function createApi(server: Server) {
       server.request<LevelStep>("POST", "/path/level", { lang: language, answers }),
     // `seen`: the words this session already showed, so the server neither repeats one nor runs forever.
     reviewNext: (seen: readonly number[], deck: ReviewDeck = {}) => {
-      const params = new URLSearchParams();
+      const params = new URLSearchParams(zoneQuery());
       if (seen.length > 0) params.set("seen", seen.join(","));
       if (deck.dictionary) params.set("dictionary", String(deck.dictionary));
       if (deck.unlearnt) params.set("unlearnt", "1");
       if (deck.learnt) params.set("learnt", "1");
+      if (deck.lang) params.set("lang", deck.lang);
+      if (deck.day) params.set("day", deck.day);
       return server.request<ReviewState>("GET", `/review/next?${params}`);
     },
     reviewCard: (entryId: number) => server.request<ReviewState>("GET", `/review/card/${entryId}`),
     rate: (entryId: number, rating: Rating, seen: readonly number[], deck: ReviewDeck = {}) =>
-      server.request<ReviewState>("POST", `/review/${entryId}`, { rating, seen, ...deck }),
+      server.request<ReviewState>("POST", `/review/${entryId}${zoneQuery()}`, { rating, seen, ...deck }),
   };
 }
 

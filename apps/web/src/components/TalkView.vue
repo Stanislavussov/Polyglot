@@ -38,8 +38,8 @@
           </button>
         </div>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <button type="button" class="btn-secondary" @click="settingsOpen = true">
-            <Settings class="size-4" aria-hidden="true" />{{ t("web.talk.settings") }}
+          <button type="button" class="btn-secondary max-w-full whitespace-normal text-center" @click="settingsOpen = true">
+            <Settings class="size-4 shrink-0" aria-hidden="true" />{{ t("web.talk.settings") }}
           </button>
           <p v-if="summary" class="min-w-0 break-words text-sm text-ink-muted">{{ summary }}</p>
         </div>

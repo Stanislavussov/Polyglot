@@ -51,7 +51,7 @@ import type { SnakeAction } from "@polyglot/core/word-snake";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { boardGesture, HOLD_MS } from "../lib/board-gesture";
 import { t } from "../vue/i18n";
-import type { BoardTone, BoardView } from "../client/snake-game";
+import type { BoardTone, BoardView } from "../client/snake-board";
 
 const props = defineProps<{
   board: BoardView["board"];
@@ -117,7 +117,10 @@ function letGo(): void {
 
 // The browser scrolls unless it is told otherwise on the very move that decides it.
 function onTouchMove(event: TouchEvent): void {
-  if (drawing && event.cancelable) event.preventDefault();
+  if (!drawing) return;
+  // A sheet around the board is pulled shut by the same move.
+  event.stopPropagation();
+  if (event.cancelable) event.preventDefault();
 }
 
 onBeforeUnmount(() => clearTimeout(holdTimer));

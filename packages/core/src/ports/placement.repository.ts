@@ -18,4 +18,6 @@ export interface PlacementRepository {
   add(result: NewPlacementResult): Promise<void>;
   /** The newest result of every language tested. */
   latest(userId: number): Promise<PlacementResult[]>;
+  /** Every result, the oldest first. */
+  all(userId: number): Promise<PlacementResult[]>;
 }

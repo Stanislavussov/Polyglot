@@ -16,6 +16,8 @@ import type {
   MomentumEventKind,
   Monster,
   PathAdvice,
+  PathDeed,
+  PathMonth,
   PlacementLevel,
   ProductEvent,
   ProductFeature,
@@ -584,8 +586,8 @@ export const onboardingDemoCards = pgTable(
 export type OnboardingDemoCard = typeof onboardingDemoCards.$inferSelect;
 export type NewOnboardingDemoCard = typeof onboardingDemoCards.$inferInsert;
 
-// The web onboarding's demo words, each with its whole card in every language we support, filled by a migration. Apart
-// from `onboarding_demo_cards`: the bot serves those for one native language, picked and reviewed on their own.
+// Read by nothing since the web onboarding plays games instead of showing a card (2026-12-26), only by the web-api that
+// runs while that release rolls out. Drop it in a later release, with `onboarding_demo_translations`.
 export const onboardingDemoWords = pgTable(
   "onboarding_demo_words",
   {
@@ -895,8 +897,26 @@ export const friendInvites = pgTable("friend_invites", {
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   token: text("token").notNull().unique(),
+  /** They have shared it as a call to climb together: without this a guest could make it one by the address alone. */
+  climb: boolean("climb").default(false).notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
+
+/** What a learner answered about climbing with a friend; the two see each other once both rows say yes. */
+export const climbCompanions = pgTable(
+  "climb_companions",
+  {
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    friendId: integer("friend_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    yes: boolean("yes").notNull(),
+    answeredAt: timestamp("answered_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.friendId] }), index("climb_companions_friend_idx").on(t.friendId)],
+);
 
 /** A link that brings one word, for a person who is not a friend yet; taking the word makes them friends. */
 export const wordLinks = pgTable(
@@ -1648,27 +1668,6 @@ export const featureGrants = pgTable(
 );
 
 // ─────────────────────────────────────────────
-// Translation output presets — admin-configurable
-// ─────────────────────────────────────────────
-export const translationPresets = pgTable("translation_presets", {
-  name: varchar("name", { length: 100 }).primaryKey(),
-  label: varchar("label", { length: 255 }).notNull(),
-  config: jsonb("config")
-    .$type<{
-      synonyms: boolean;
-      examples: boolean;
-      alternatives: boolean;
-      equivalentNote: boolean;
-      connotationWarning: boolean;
-    }>()
-    .notNull(),
-  isActive: boolean("is_active").default(true).notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
-});
-
-export type TranslationPreset = typeof translationPresets.$inferSelect;
-
-// ─────────────────────────────────────────────
 // User learning languages — per-language proficiency level
 // Extends the text[] learningLangs in userLanguageSettings with per-language metadata
 // ─────────────────────────────────────────────
@@ -1729,14 +1728,35 @@ export const learningPaths = pgTable(
     practicedOn: text("practiced_on"),
     /** The local day the learner last set out on the plan; while it is today, the site leads through it. */
     startedOn: text("started_on"),
-    /** When the model last looked at how it goes, and what it said (core `advice.ts`). */
+    /** When the model last summed up the week, and what it said (core `advice.ts`). */
     advisedAt: timestamp("advised_at", { withTimezone: true }),
     advice: jsonb("advice").$type<PathAdvice>(),
+    /** The same for the month. */
+    monthAt: timestamp("month_at", { withTimezone: true }),
+    month: jsonb("month").$type<PathMonth>(),
     /** The learner's words to themselves; nobody else reads them. */
     note: text("note"),
+    /** The short route under way: 7, 14 or 30 days of study (core `short-plan.ts`), from this local day. */
+    shortDays: integer("short_days"),
+    shortFrom: text("short_from"),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.lang] })],
+);
+
+/** What was done on the Path and nothing else keeps: scenes, ticks, summaries. Rows are only added. */
+export const pathJournal = pgTable(
+  "path_journal",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id")
+      .references(() => users.id, { onDelete: "cascade" })
+      .notNull(),
+    lang: text("lang").notNull(),
+    deed: jsonb("deed").$type<PathDeed>().notNull(),
+    at: timestamp("at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("path_journal_user_idx").on(t.userId, t.at)],
 );
 
 /** Lessons written beforehand (Task 102). Rows come by migration alone; `retired_at` takes one away, nothing is deleted. */
@@ -2134,6 +2154,8 @@ export const payments = pgTable(
     chargeId: text("charge_id").notNull(),
     amountMinor: integer("amount_minor").notNull(),
     currency: varchar("currency", { length: 3 }).notNull(),
+    /** What the next month costs when this one was sold for less; null = the same again. */
+    renewalAmountMinor: integer("renewal_amount_minor"),
     status: text("status").$type<"pending" | "paid" | "failed">().notNull(),
     subscriptionId: integer("subscription_id").references(() => subscriptions.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

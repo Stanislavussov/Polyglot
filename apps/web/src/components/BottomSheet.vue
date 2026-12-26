@@ -6,7 +6,7 @@
       <DialogContent
         :style="sheetStyle"
         :class="[{ 'sheet-dragged-out': dismissing }, panelClass]"
-        class="sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col overflow-hidden rounded-t-3xl bg-surface-overlay shadow-level3 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:max-h-[75dvh] sm:rounded-3xl"
+        class="sheet fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-var(--sheet-gap))] flex-col overflow-hidden rounded-t-3xl bg-surface-overlay shadow-level3 sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl"
         :aria-describedby="undefined"
         @close-auto-focus="(event) => emit('closeAutoFocus', event)"
       >
@@ -145,6 +145,8 @@ watch(
 /* Not scoped: the dialog is portalled to <body>. Open/close are driven by reka-ui's data-state,
    which keeps the element mounted until the exit animation ends. */
 .sheet {
+  /* What the tallest sheet leaves of the screen. */
+  --sheet-gap: 15dvh;
   transition: transform 280ms cubic-bezier(0.05, 0.7, 0.1, 1);
 }
 .sheet[data-state="open"] {
@@ -187,6 +189,9 @@ watch(
 
 /* From sm up the panel is centered by translate(-50%, -50%): fade and lift instead of sliding. */
 @media (min-width: 640px) {
+  .sheet {
+    --sheet-gap: 25dvh;
+  }
   .sheet[data-state="open"] {
     animation: panel-in 200ms ease-out;
   }
@@ -200,6 +205,23 @@ watch(
   @keyframes panel-out {
     from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     to { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
+  }
+}
+
+/* A whole page in a sheet (`FirstStepSheet`): as long as its content, up to a rim of the page behind. Installed on a phone,
+   it stays clear of the status bar. */
+.sheet.sheet-tall {
+  --sheet-gap: max(2.5rem, calc(env(safe-area-inset-top) + 1rem));
+}
+@media (min-width: 640px) {
+  .sheet.sheet-tall {
+    --sheet-gap: 3rem;
+  }
+}
+/* A phone on its side has no height to spare. */
+@media (max-height: 480px) {
+  .sheet.sheet-tall {
+    --sheet-gap: 1rem;
   }
 }
 

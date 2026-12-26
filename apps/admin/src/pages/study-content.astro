@@ -1,8 +1,8 @@
 ---
-import AdminLayout from "../layouts/AdminLayout.astro";
 import StudyContentManager from "../components/StudyContentManager.vue";
+import AdminLayout from "../layouts/AdminLayout.astro";
 ---
 
-<AdminLayout title="Grammar lessons">
+<AdminLayout>
   <StudyContentManager client:idle />
 </AdminLayout>

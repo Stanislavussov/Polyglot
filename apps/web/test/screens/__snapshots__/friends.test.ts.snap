@@ -7,6 +7,7 @@ exports[`accepts, declines, removes and takes back 1`] = `
 > GET /me
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.friends.title
@@ -15,6 +16,10 @@ input "web.friends.nickname" [value="" invalid=false]
 button "web.friends.add" [disabled]
 web.friends.hint
 button "web.friends.invite"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
 ## web.friends.incoming
 Friend 2
 button "web.friends.decline: Friend 2"
@@ -83,6 +88,7 @@ exports[`accepts, declines, removes and takes back 2`] = `
 > GET /me
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.friends.title
@@ -91,6 +97,10 @@ input "web.friends.nickname" [value="" invalid=false]
 button "web.friends.add" [disabled]
 web.friends.hint
 button "web.friends.invite"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
 web.shared.from(name=Brave Crab)
 🍳 Kitchen
 web.shared.words(n=12)
@@ -110,6 +120,10 @@ web.friends.showProgressHint
 - input "web.friends.nickname" [value="" invalid=false]
 - button "web.friends.add" [disabled]
 - button "web.friends.invite"
+- web.climb.from(name=Brave Crab)
+- web.climb.sees
+- button "web.friends.decline: Brave Crab"
+- button "web.climb.join: Brave Crab"
 - ## web.friends.title
 - link "Friend 3web.friends.profile" [/friends/profile/?with=3]
 - button "web.dictionary.more" [expanded=false]
@@ -129,6 +143,10 @@ focus DIV
 + input "web.friends.nickname" [value="" invalid=false]
 + button "web.friends.add" [disabled]
 + button "web.friends.invite"
++ web.climb.from(name=Brave Crab)
++ web.climb.sees
++ button "web.friends.decline: Brave Crab"
++ button "web.climb.join: Brave Crab"
 - menu ""
 - menuitem "web.friends.profile" [/friends/profile/?with=3]
 - menuitem "web.friends.remove"
@@ -147,6 +165,7 @@ exports[`answers invitations to dictionaries 1`] = `
 > GET /me
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.friends.title
@@ -155,6 +174,10 @@ input "web.friends.nickname" [value="" invalid=false]
 button "web.friends.add" [disabled]
 web.friends.hint
 button "web.friends.invite"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
 web.shared.from(name=Friend 3)
 Shared 1
 web.shared.words(n=12)
@@ -234,6 +257,7 @@ exports[`asks by nickname, answers and parts 1`] = `
 > GET /me
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.friends.title
@@ -242,6 +266,10 @@ input "web.friends.nickname" [value="" invalid=false]
 button "web.friends.add" [disabled]
 web.friends.hint
 button "web.friends.invite"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
 ## web.friends.incoming
 Friend 2
 button "web.friends.decline: Friend 2"
@@ -315,6 +343,7 @@ exports[`counts one invitation less once it is answered 1`] = `
 > GET /me
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 link "Polyglot Monster. web.nav.translate" [/translate/]
 button "web.nav.collapseMenu" [expanded=true]
@@ -326,14 +355,14 @@ link "web.learn.hub.group.play" [/learn/games/]
 link "web.nav.learn" [/learn/]
 ## web.nav.group.you
 link "web.monster.title" [/monster/]
-link "web.friends.title. web.friends.news(n=5)" [current=page /friends/]
+link "web.friends.title. web.friends.news(n=6)" [current=page /friends/]
 link "web.learn.hub.path.title" [/path/]
 ## web.nav.group.account
 link "web.nav.settings" [/settings/]
 link "web.nav.plan" [/plan/]
 button "anna. Free. web.nav.more" [expanded=false]
 link "Polyglot Monster. web.nav.translate" [/translate/]
-button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.nav.openMenu. web.friends.news(n=6)"
 button "web.beta.labelweb.beta.help"
 # web.friends.title
 web.friends.nickname
@@ -341,6 +370,10 @@ input "web.friends.nickname" [value="" invalid=false]
 button "web.friends.add" [disabled]
 web.friends.hint
 button "web.friends.invite"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
 web.shared.from(name=Brave Crab)
 🍳 Kitchen
 web.shared.words(n=12)
@@ -369,10 +402,10 @@ button "web.nav.learn" [expanded=false]
 
 == press web.friends.decline
 > POST /dictionary-invitations/1 {"accept":false}
-- link "web.friends.title. web.friends.news(n=5)" [current=page /friends/]
-+ link "web.friends.title. web.friends.news(n=4)" [current=page /friends/]
-- button "web.nav.openMenu. web.friends.news(n=5)"
-+ button "web.nav.openMenu. web.friends.news(n=4)"
+- link "web.friends.title. web.friends.news(n=6)" [current=page /friends/]
++ link "web.friends.title. web.friends.news(n=5)" [current=page /friends/]
+- button "web.nav.openMenu. web.friends.news(n=6)"
++ button "web.nav.openMenu. web.friends.news(n=5)"
 - web.shared.from(name=Brave Crab)
 - 🍳 Kitchen
 - web.shared.words(n=12)
@@ -664,6 +697,7 @@ exports[`opens a friend's link 1`] = `
 > POST /friends/invite/open {"token":"abc"}
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.friends.title
@@ -675,6 +709,10 @@ input "web.friends.nickname" [value="" invalid=false]
 button "web.friends.add" [disabled]
 web.friends.hint
 button "web.friends.invite"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
 web.shared.from(name=Brave Crab)
 🍳 Kitchen
 web.shared.words(n=12)
@@ -698,6 +736,7 @@ focus lost
 > POST /friends/invite/accept {"token":"abc"}
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 - web.friends.from(name=Friend 3)
 - button "web.friends.join"
 + web.friends.nowFriends(name=Friend 3)
@@ -717,6 +756,7 @@ exports[`opens a friend's link 2`] = `
 > POST /friends/invite/open {"token":"w.abc"}
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.friends.title
@@ -730,6 +770,10 @@ input "web.friends.nickname" [value="" invalid=false]
 button "web.friends.add" [disabled]
 web.friends.hint
 button "web.friends.invite"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
 web.shared.from(name=Brave Crab)
 🍳 Kitchen
 web.shared.words(n=12)
@@ -756,6 +800,7 @@ exports[`opens a friend's link 3`] = `
 > POST /friends/invite/open {"token":"abc"}
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.friends.title
@@ -765,6 +810,10 @@ input "web.friends.nickname" [value="" invalid=false]
 button "web.friends.add" [disabled]
 web.friends.hint
 button "web.friends.invite"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
 web.shared.from(name=Brave Crab)
 🍳 Kitchen
 web.shared.words(n=12)
@@ -785,6 +834,7 @@ exports[`opens a friend's link 4`] = `
 > POST /friends/invite/open {"token":"abc"}
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.friends.title
@@ -794,6 +844,10 @@ input "web.friends.nickname" [value="" invalid=false]
 button "web.friends.add" [disabled]
 web.friends.hint
 button "web.friends.invite"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
 web.shared.from(name=Brave Crab)
 🍳 Kitchen
 web.shared.words(n=12)
@@ -1408,6 +1462,7 @@ exports[`shows how the learner is doing only if they wish, and hands out a link 
 > GET /me
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.friends.title
@@ -1416,6 +1471,10 @@ input "web.friends.nickname" [value="" invalid=false]
 button "web.friends.add" [disabled]
 web.friends.hint
 button "web.friends.invite"
+web.climb.from(name=Brave Crab)
+web.climb.sees
+button "web.friends.decline: Brave Crab"
+button "web.climb.join: Brave Crab"
 web.shared.from(name=Brave Crab)
 🍳 Kitchen
 web.shared.words(n=12)
@@ -1439,6 +1498,10 @@ web.friends.showProgressHint
 - input "web.friends.nickname" [value="" invalid=false]
 - button "web.friends.add" [disabled]
 - button "web.friends.invite"
+- web.climb.from(name=Brave Crab)
+- web.climb.sees
+- button "web.friends.decline: Brave Crab"
+- button "web.climb.join: Brave Crab"
 - web.friends.empty
 - switch "web.friends.showProgress" [unchecked]
 - web.friends.showProgress
@@ -1465,6 +1528,10 @@ focus web.dictionary.close
 + input "web.friends.nickname" [value="" invalid=false]
 + button "web.friends.add" [disabled]
 + button "web.friends.invite"
++ web.climb.from(name=Brave Crab)
++ web.climb.sees
++ button "web.friends.decline: Brave Crab"
++ button "web.climb.join: Brave Crab"
 - dialog ""
 - ## web.friends.invite
 - button "web.dictionary.close"
@@ -1489,6 +1556,10 @@ focus web.friends.invite
 - input "web.friends.nickname" [value="" invalid=false]
 - button "web.friends.add" [disabled]
 - button "web.friends.invite"
+- web.climb.from(name=Brave Crab)
+- web.climb.sees
+- button "web.friends.decline: Brave Crab"
+- button "web.climb.join: Brave Crab"
 - web.friends.empty
 - switch "web.friends.showProgress" [unchecked]
 - web.friends.showProgress
@@ -1511,6 +1582,7 @@ exports[`waits, fails and is asked again 1`] = `
 > GET /me
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.friends.title
@@ -1536,6 +1608,7 @@ exports[`waits, fails and is asked again 2`] = `
 > GET /me
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 > GET /path
 button "web.beta.labelweb.beta.help"
 # web.friends.title
@@ -1551,9 +1624,14 @@ button "web.common.retry"
 == press web.common.retry
 > GET /friends
 > GET /dictionary-invitations
+> GET /path/together
 - alert ""
 - web.common.error
 - button "web.common.retry"
++ web.climb.from(name=Brave Crab)
++ web.climb.sees
++ button "web.friends.decline: Brave Crab"
++ button "web.climb.join: Brave Crab"
 + web.shared.from(name=Brave Crab)
 + 🍳 Kitchen
 + web.shared.words(n=12)

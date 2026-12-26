@@ -100,20 +100,19 @@ describe("the offer to install the app", () => {
     expect(other.installOfferDue()).toBe(false);
   });
 
-  it("comes on the visit after the last step", () => {
+  it("is due once the last step is done", () => {
     const last = visit();
     last.arrive({ firstSteps: { ...all, picked: false }, profile: ownProfile, installOfferDue: true });
     last.mark("picked");
     expect(last.open()).toEqual([]);
-    expect(last.installOfferDue()).toBe(false);
-    expect(visit().installOfferDue()).toBe(true);
+    expect(last.installOfferDue()).toBe(true);
   });
 
-  it("comes on the visit after the list was put away, without the level test in its place", () => {
+  it("is due once the list is put away, and the level test is not asked for in its place", () => {
     const closing = visit();
     closing.arrive({ firstSteps: { ...none }, offersLevelTest: true, installOfferDue: true });
     closing.hide();
-    expect(closing.installOfferDue()).toBe(false);
+    expect(closing.installOfferDue()).toBe(true);
     const next = visit();
     next.arrive({ firstSteps: { ...none }, offersLevelTest: true, installOfferDue: true });
     expect(next.open()).toEqual([]);

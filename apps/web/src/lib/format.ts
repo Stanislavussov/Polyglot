@@ -23,12 +23,31 @@ export function formatDue(dueAt: string, lang: string, now: number = Date.now())
   return { due: false, time: formatter.format(Math.ceil(diff / DAY_MS), "day") };
 }
 
+// Chrome has no month names for Kazakh and writes "2026 M12 26"; the figures alone, "26.12.2026", are read by everyone.
+const NO_MONTH_NAMES = /\bM\d{2}\b/;
+const FIGURES: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric" };
+
+function written(
+  date: Date,
+  lang: string,
+  options: Intl.DateTimeFormatOptions,
+  figures: Intl.DateTimeFormatOptions = FIGURES,
+): string {
+  const text = date.toLocaleDateString(lang, options);
+  return NO_MONTH_NAMES.test(text) ? date.toLocaleDateString("de", figures) : text;
+}
+
 /** "February 2027": for an estimate, where a day would promise too much. */
 export function monthAndYear(value: string, lang: string): string {
-  return new Date(value).toLocaleDateString(lang, { month: "long", year: "numeric" });
+  return written(new Date(value), lang, { month: "long", year: "numeric" }, { month: "2-digit", year: "numeric" });
+}
+
+/** "Saturday, 26 December" for a day of the calendar, `YYYY-MM-DD`: read as noon here, or it would be the day before west of Greenwich. */
+export function weekdayAndDate(day: string, lang: string): string {
+  return written(new Date(`${day}T12:00`), lang, { weekday: "long", day: "numeric", month: "long" });
 }
 
 /** "21 February 2027" in the page's language. */
 export function longDate(value: string | Date, lang: string): string {
-  return new Date(value).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+  return written(new Date(value), lang, { day: "numeric", month: "long", year: "numeric" });
 }

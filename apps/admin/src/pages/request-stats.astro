@@ -1,17 +1,12 @@
 ---
-import AdminLayout from "../layouts/AdminLayout.astro";
-import OnboardingFunnelChart from "../components/OnboardingFunnelChart.vue";
+import PeopleSpending from "../components/PeopleSpending.vue";
 import RequestStatsManager from "../components/RequestStatsManager.vue";
+import AdminLayout from "../layouts/AdminLayout.astro";
 ---
 
-<AdminLayout title="Request Stats">
-  <div class="flex items-center justify-between">
-    <div>
-      <h1 class="text-2xl font-bold text-gray-900">Request Stats</h1>
-      <p class="mt-1 text-sm text-gray-500">Per-user request counts by day</p>
-    </div>
-  </div>
+<AdminLayout>
+  <PeopleSpending client:load />
 
+  <h2 class="mt-10 text-lg font-semibold text-gray-900">Requests by day</h2>
   <RequestStatsManager client:load />
-  <OnboardingFunnelChart client:load />
 </AdminLayout>

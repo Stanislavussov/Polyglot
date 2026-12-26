@@ -1,7 +1,9 @@
-import type { PathMinutes } from "@polyglot/core";
+import type { PathMinutes, ShortPlanDays } from "@polyglot/core";
 import type { Monster } from "@polyglot/core/learner-profile";
-import type { AccessId, FeatureState } from "@polyglot/core/paid-features";
+import type { AccessId, FeatureState, PaidFeatureId } from "@polyglot/core/paid-features";
 import type { RewardId } from "@polyglot/core/rewards";
+import type { FeedSession } from "@polyglot/core/word-feed";
+import type { SnakeSession } from "@polyglot/core/word-snake";
 import type { GOAL_LEVELS } from "./learning-langs";
 
 export interface Me {
@@ -34,6 +36,8 @@ export interface Me {
   newReactions: number;
   /** Shared dictionaries that wait for this learner's yes. */
   dictionaryInvites: number;
+  /** Friends who ask to climb together. */
+  climbAsks: number;
   /** Rewards the learner has not been told about. */
   newRewards: RewardId[];
   /** What the shell may offer this learner. */
@@ -116,8 +120,17 @@ export type LinkWord = Pick<HistoryWord, "original" | "sourceLang" | "emoji" | "
 
 /** What a friend's link opens, before and after the learner accepts it. */
 export type FriendInviteAnswer =
-  | { status: "open" | "own"; inviter: LearnerProfile; word: LinkWord | null }
-  | { status: "friends"; friendId: number; inviter: LearnerProfile; word: LinkWord | null }
+  | { status: "open" | "own"; inviter: LearnerProfile; word: LinkWord | null; climb: boolean }
+  | {
+      status: "friends";
+      friendId: number;
+      inviter: LearnerProfile;
+      word: LinkWord | null;
+      /** The link calls to climb together. */
+      climb: boolean;
+      /** Only after the yes: whether they do; false when one of the two has no room left. */
+      climbs?: boolean;
+    }
   | { status: "expired" };
 
 /** Words looked up in the extension, kept in the account by choice. Newest first. */
@@ -229,6 +242,29 @@ export interface PlanOffer {
 
 export type SettleOutcome = "granted" | "already" | "pending" | "failed" | "unknown";
 
+/** The first month for less, until the day onboarding was finished is over. */
+export interface WelcomeOffer {
+  plan: string;
+  label: string;
+  firstMonthCents: number;
+  fullPriceCents: number;
+  endsAt: string;
+  features: PaidFeatureId[];
+  /** false = the shop cannot charge the card again: the month simply ends. */
+  renews: boolean;
+}
+
+/** The two short games of onboarding, over the same words. */
+export interface FirstWords {
+  feed: FeedSession;
+  snake: SnakeSession;
+}
+
+export interface WelcomeEnding {
+  trial: { days: number; words: number; extraDays: number } | null;
+  offer: WelcomeOffer | null;
+}
+
 export interface PlanInfo {
   current: {
     name: string;
@@ -245,6 +281,7 @@ export interface PlanInfo {
   plans: PlanOffer[];
   /** The site sells by card; false = buying happens in the bot via `upgradeUrl`. */
   checkout: boolean;
+  offer: WelcomeOffer | null;
   upgradeUrl: string;
 }
 
@@ -555,6 +592,7 @@ export type PageName =
   | "friend"
   | "words"
   | "path"
+  | "pathHistory"
   | LearnPageName;
 
 /** A browser whose extension may translate and save for this learner. */
@@ -580,13 +618,35 @@ export interface LevelSummary {
   text: string;
 }
 
+/** The levels the test can find, and a learner can say they have. */
+export type OwnLevel = Exclude<GoalLevel, "C2">;
+
 export interface PathLanguage {
   lang: string;
-  level: LevelSummary | null;
+  /** `from`: the level reached; null: only starting. */
+  level: (LevelSummary & { from: OwnLevel | null }) | null;
+  /** The test itself was taken, not only a level named. */
+  tested: boolean;
   /** When the test may be taken again; null: now. */
   opensAt: string | null;
   /** Null until the level is known. */
   plan: PathPlan | null;
+}
+
+/** Where a friend stands on the climb of one language. */
+export interface ClimbPlace {
+  lang: string;
+  level: GoalLevel;
+  stepsDone: number;
+  steps: number;
+}
+
+export interface Companion extends LearnerProfile {
+  id: number;
+  /** "asks" waits for this learner, "asked" for the friend. */
+  state: "together" | "asks" | "asked";
+  /** Null until both have said yes. */
+  climb: { places: ClimbPlace[]; studiedToday: boolean } | null;
 }
 
 export interface PathTask {
@@ -607,12 +667,25 @@ export interface PathPlan {
   /** The level the skills lead to. */
   level: GoalLevel;
   stages: PathStage[];
-  /** What the model said last about how it goes; `minutes` is another pace it offers. */
+  /** The summary of the week; `minutes` is another pace it offers. */
   advice: { text: string; focus: string[]; minutes: PathMinutes | null } | null;
+  /** The summary of the month. */
+  month: string | null;
   /** The learner's words to themselves, behind the picture of the climb. */
   note: string | null;
-  /** The page asks for new advice. */
-  adviceDue: boolean;
+  /** The short route under way or just walked to its end; null on the Ascent itself. */
+  short: ShortRoute | null;
+  /** What it is time to sum up: the page asks for it. */
+  summariesDue: ("week" | "month")[];
+}
+
+export interface ShortRoute {
+  days: ShortPlanDays;
+  /** Which day of study today is, from 1. */
+  day: number;
+  over: boolean;
+  /** The skills practised on it. */
+  practised: { id: string; title: string }[];
 }
 
 export interface PathStage {
@@ -646,15 +719,61 @@ export interface SceneTurn {
   words: Phrase[];
 }
 
+export interface SceneLine {
+  role: "user" | "assistant";
+  content: string;
+  /** Of the other person's line: its translation. */
+  meaning?: string;
+  /** Of the learner's line: what to say better in it, and the aims it got done, by number. */
+  better?: SceneTurn["better"];
+  got?: number[];
+}
+
+/** A scene at its end: the learner's words for each aim, and what is better said another way. */
+export interface ScenePlayed {
+  said: string[];
+  better: { said: string; say: string }[];
+  lines: SceneLine[];
+}
+
+export type PathHistoryItem =
+  | { kind: "level"; lang: string; title: string; text: string }
+  | { kind: "repeated" | "learnt" | "saved"; lang: string; words: string[] }
+  | {
+      kind: "scene";
+      lang: string;
+      skill: string;
+      title: string;
+      aims: { aim: string; said: string }[];
+      better: ScenePlayed["better"];
+      lines: SceneLine[];
+    }
+  | { kind: "step"; lang: string; skill: string; title: string }
+  | { kind: "week" | "month"; lang: string; text: string };
+
+/** What was done on the climb in one month, the newest day first. */
+export interface PathHistory {
+  month: string;
+  /** The month before, if the climb had begun by then. */
+  earlier: string | null;
+  days: { day: string; items: PathHistoryItem[] }[];
+}
+
 export interface PathPatch {
   lang: string;
+  /** The level the learner says they have; null: only starting. */
+  level?: OwnLevel | null;
   minutes?: PathMinutes;
   skill?: { id: string; done: boolean };
   practicedToday?: boolean;
+  /** `skill` was played to its end: what the learner said, for the history. */
+  scene?: ScenePlayed;
   /** Set out on the day's plan, or put it away. */
   started?: boolean;
   /** Empty takes it away. */
   note?: string;
+  /** Sets out on a short route; null: back to the Ascent itself. */
+  short?: ShortPlanDays | null;
 }
 
 export interface LevelQuestion {

@@ -15,13 +15,14 @@ const send = async (screen: Screen, text: string) => {
   await screen.press("web.explain.send");
 };
 
-it("describes, skips, keeps the words and begins another round", async () => {
+it("describes, asks what one means, keeps the words and begins another round", async () => {
   const screen = await open();
   await send(screen, "Кот смотрит");
   await send(screen, "  The animal look tired  ");
   await screen.press("web.translate.save: fed up");
   await screen.press("web.memes.next");
-  await screen.press("web.snake.skip");
+  await screen.press("web.memes.meaning");
+  await screen.press("web.memes.next");
   expect(seen()).toMatchSnapshot("seen in the middle");
   await send(screen, "It is late");
   await screen.press("web.memes.next");

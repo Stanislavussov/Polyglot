@@ -174,7 +174,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|meme-talk|product-features|placement|learning-path|learning-topics|mentor|grammar-track)/",
+          "^packages/core/src/modules/(friends|climb-together|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|meme-talk|product-features|placement|learning-path|learning-topics|mentor|grammar-track|limit-use|onboarding|subscriptions)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -282,10 +282,10 @@ module.exports = {
       to: { path: ".+" },
     },
     {
-      name: "learning-path-current-skill-imports-nothing",
-      comment: "@polyglot/core/current-skill ships to the browser, so it imports nothing.",
+      name: "learning-path-browser-files-import-nothing",
+      comment: "@polyglot/core/current-skill and /short-plan ship to the browser, so they import nothing.",
       severity: "error",
-      from: { path: "^packages/core/src/modules/learning-path/current-skill\\.ts$" },
+      from: { path: "^packages/core/src/modules/learning-path/(current-skill|short-plan)\\.ts$" },
       to: { path: ".+" },
     },
     {
@@ -320,6 +320,28 @@ module.exports = {
       },
     },
     {
+      name: "core-onboarding-allowlist",
+      comment:
+        "onboarding plays its first words through the real games (word-feed, word-snake) and takes them from starter-words",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/onboarding/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(onboarding|word-feed|word-snake|starter-words)/",
+      },
+    },
+    {
+      name: "core-subscriptions-allowlist",
+      comment:
+        "subscriptions may import only entitlements (who already has everything) and momentum (when the learner's day ends), for the welcome offer",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/subscriptions/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(subscriptions|entitlements|momentum)/",
+      },
+    },
+    {
       name: "core-friends-allowlist",
       comment: "friends may import learner-profile (what counts as the same nickname) and srs (which words count as learned)",
       severity: "error",
@@ -327,6 +349,17 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(friends|learner-profile|srs)/",
+      },
+    },
+    {
+      name: "core-climb-together-allowlist",
+      comment:
+        "climb-together shows friends (friends) where each other stands on the climb (learning-path) and whether they studied today (momentum)",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/climb-together/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(climb-together|friends|learning-path|momentum)/",
       },
     },
     {
@@ -525,6 +558,19 @@ module.exports = {
       },
     },
     {
+      name: "core-limit-use-allowlist",
+      comment:
+        "limit-use shows what a person has left of every limit, so it reads the numbers from each module that refuses by one. " +
+        "Nothing in core imports it back.",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/limit-use/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot:
+          "^packages/core/src/modules/(limit-use|entitlements|rate-limit|quick-lookup|photo-words|photo-translate|word-explain|meme-talk|video-vocabulary|conversation|lesson)/",
+      },
+    },
+    {
       name: "core-word-explain-allowlist",
       comment:
         "word-explain deals words as the other word games do (word-snake's picker, starter-words), needs language names " +
@@ -540,12 +586,12 @@ module.exports = {
     {
       name: "core-learn-flows-allowlist",
       comment:
-        "word-picker and video-vocabulary are channel-neutral use cases (bot + web): they meter through entitlements and save through vocabulary; a set may be on a topic of the learner's own (learning-topics)",
+        "word-picker and video-vocabulary are channel-neutral use cases (bot + web): they meter through entitlements and save through vocabulary; a set may be on a topic of the learner's own (learning-topics) or for a scene of the Ascent (its map)",
       severity: "error",
       from: { path: "^packages/core/src/modules/(word-picker|video-vocabulary)/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/($1|entitlements|vocabulary|learning-topics)/",
+        pathNot: "^packages/core/src/modules/($1|entitlements|vocabulary|learning-topics|learning-path/map)/",
       },
     },
     {

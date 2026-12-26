@@ -12,6 +12,7 @@ export {
   presetTitle,
   type SavePickedItemOptions,
   savePickedItem,
+  sceneAngle,
   topicAngle,
   type WordPickAngle,
   type WordPickDeps,

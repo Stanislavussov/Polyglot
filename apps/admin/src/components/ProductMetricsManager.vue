@@ -5,19 +5,7 @@
         Last {{ data?.days ?? days }} days.
         <span v-if="data">Rows are deleted after {{ data.retentionDays }} days.</span>
       </p>
-      <div class="flex gap-2">
-        <button
-          v-for="option in dayOptions"
-          :key="option"
-          :class="[
-            'rounded-md px-3 py-1 text-sm font-medium transition-colors',
-            days === option ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700',
-          ]"
-          @click="load(option)"
-        >
-          {{ option }}d
-        </button>
-      </div>
+      <SegmentedControl label="Period" :model-value="String(days)" :options="PERIODS" @update:model-value="load(Number($event))" />
     </div>
 
     <p v-if="loading" class="rounded-xl border border-gray-200 bg-white px-6 py-10 text-center text-sm text-gray-500">
@@ -32,13 +20,13 @@
     </p>
 
     <template v-else>
-      <section class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <section class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
         <h2 class="text-lg font-semibold text-gray-900">Purchase funnel</h2>
         <p class="text-sm text-gray-500">
           Each step counts distinct people, so a user who opened the price list ten times counts once.
         </p>
 
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <div v-for="step in funnel" :key="step.event" class="rounded-lg border border-gray-200 px-4 py-3">
             <p class="text-xs font-medium text-gray-500">{{ step.label }}</p>
             <p class="mt-1 text-2xl font-semibold" :class="step.tone">{{ step.users.toLocaleString() }}</p>
@@ -55,7 +43,7 @@
         </p>
       </section>
 
-      <section v-if="byDay.length > 0" class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <section v-if="byDay.length > 0" class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
         <h2 class="text-lg font-semibold text-gray-900">Funnel by day</h2>
         <div class="mt-6 h-80">
           <Bar :data="chartData" :options="chartOptions" />
@@ -65,12 +53,12 @@
       <section
         v-for="table in breakdownTables"
         :key="table.title"
-        class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+        class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6"
       >
         <h2 class="text-lg font-semibold text-gray-900">{{ table.title }}</h2>
         <p class="text-sm text-gray-500">{{ table.hint }}</p>
         <p v-if="table.rows.length === 0" class="mt-6 text-sm text-gray-500">Nothing recorded in this window.</p>
-        <table v-else class="mt-6 w-full text-sm">
+        <table v-else class="phone-cards phone-numbers phone-flush mt-6 w-full text-sm">
           <thead>
             <tr class="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
               <th class="pb-2 font-medium">{{ table.columnLabel }}</th>
@@ -81,8 +69,8 @@
           </thead>
           <tbody>
             <tr v-for="row in table.rows" :key="row.context" class="border-b border-gray-100 last:border-0">
-              <td class="py-2 font-medium text-gray-900">{{ row.context }}</td>
-              <td v-for="column in table.columns" :key="column.event" class="py-2 text-right text-gray-700">
+              <td data-card="title" class="py-2 font-medium text-gray-900">{{ row.context }}</td>
+              <td v-for="column in table.columns" :key="column.event" :data-label="column.label" class="py-2 text-right text-gray-700">
                 <span v-if="row.cells[column.event]">
                   {{ row.cells[column.event]?.users.toLocaleString() }}
                   <span class="text-xs text-gray-400">({{ row.cells[column.event]?.count.toLocaleString() }})</span>
@@ -111,10 +99,11 @@ import {
 import { computed, onMounted, ref } from "vue";
 import { Bar } from "vue-chartjs";
 import { productMetrics, type ProductMetricsResponse } from "../lib/api";
+import SegmentedControl from "./ui/SegmentedControl.vue";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip, Legend);
 
-const dayOptions = [7, 14, 30];
+const PERIODS = [7, 14, 30].map((value) => ({ value: String(value), label: `${value} days` }));
 const days = ref(30);
 const data = ref<ProductMetricsResponse | null>(null);
 const loading = ref(true);

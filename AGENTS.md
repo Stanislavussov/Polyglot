@@ -93,10 +93,12 @@ A request about the UI ("menu", "page", "sidebar", "site") targets `apps/web` �
 web app. Touch `apps/admin` only when the request names the admin panel; its design is not a
 priority.
 
-Every new or changed screen in `apps/web` meets six checks before it is done
-(`@docs/agents/web-design.md` → Every screen and platform, Scenarios to try on every UI change,
+Every new or changed screen in `apps/web` meets seven checks before it is done
+(`@docs/agents/web-design.md` → Principles, Every screen and platform, Scenarios to try on every UI change,
 Accessibility, Long and short text, Reuse before you build):
 
+- **One explicit action, no noise:** one filled button on a screen, named by what it does; no second way beside it, and
+  no line, icon, caption or counter that would not be missed. The audit counts the buttons; the rest is judged by eye.
 - **Every screen and platform:** phones and tablets, upright and on their side, split view and
   desktop; Safari's engine as well as Chrome's. Run the visual audit with `VIEWS=all` in both
   engines, look at the shots, and name in the reply what was not checked on a real device.

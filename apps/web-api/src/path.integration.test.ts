@@ -1,8 +1,11 @@
 /**
  * The level test on the site (Task 100), through the real routes against Postgres:
- * - the Path is kept to testers and the admin: for anyone else every route is refused and the start page offers nothing;
+ * - the Ascent is kept to testers and the admin; everyone has the short routes: the level, the plan of a route, its day and
+ *   its history, counted as a feature of their own, while the summaries, the climb with friends and the way back to the
+ *   Ascent are refused; with the short routes switched off as well every route is refused and the start page offers nothing;
  * - the server never says which option is right; the last answer stores the result, and sent again stores nothing more;
  * - the real level is its own fact: the goal level in the settings stays as it was;
+ * - the learner may name their own level instead, any day: the plan follows it, the goal stays, the test stays open;
  * - a language the learner does not learn, and answers that fit no test, are refused;
  * - after the test there is a plan: a goal, things for today and the skills of the level by stage, in the interface
  *   language; a skill ticked is kept beside those of other levels, and the steps ticked before the skills still count;
@@ -12,14 +15,22 @@
  * - the learner chooses the Path or studies without it, and can change their mind: without it no level is asked;
  * - the learner says what they want to get better at, in our words or their own, and any device knows it;
  * - a saved word is still to be learnt: the day counts it once it is recalled, and its cards come from what is unlearnt;
+ * - the words of a day are those of its plan's language: its cards, its games and its counts leave the others out;
  * - the cards of "repeat words" are the words that task counts: every answer moves it on, a new word that is due as well is not dealt;
  * - the word games move the same day as the cards: a word of the learner's own answered in one is repeated or learnt, a
  *   miss of a word to repeat included, a miss of a word to learn not; a ready-made word is neither. A description the
  *   monster did not guess repeats nothing: that word is still due. Opened to learn, the game about recognising a word
  *   ("Feed the monster") deals what is unlearnt first, however large the dictionary is;
- * - now and then the model looks at how it goes, once a week however often it is asked, and what it puts first comes
- *   first; when it fails the plan stands, and it is not asked again the same day;
+ * - now and then the model looks at how it goes, not before seven days of study by the plan, then once a week however often it
+ *   is asked, and what it puts first comes first; what was said too early is not shown; when it fails the plan stands,
+ *   and it is not asked again the same day; once a month it sums up the month beside it;
  * - the learner's words to themselves are kept by language, cut to a few lines, and taken away when emptied;
+ * - the history of the climb keeps what was done, day by day: the level found, the words by name, a scene with the learner's
+ *   own words and its talk, a tick made by hand while it stands, the summaries; nobody else's, and nothing for a wrong month;
+ * - a short route of 7, 14 or 30 days goes over the steps of the Ascent: a day missed takes nothing away, another length
+ *   half-way keeps the days walked, it ends with its last day done and tells what was practised, and what was ticked stays
+ *   when the learner goes on to the Ascent; its days are those of its own language; whoever is only starting takes it
+ *   without a test;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
@@ -28,22 +39,48 @@ import {
   languageRepository,
   learningPathRepository,
   momentumRepository,
+  pathJournal,
   placementRepository,
+  planFeatureAccessRepository,
+  productEvents,
   userRepository,
   vocabularyRepository,
   wordReviewLog,
   wordReviewRepository,
 } from "@polyglot/adapter-db";
-import { type AIPort, adviceSchema, type FeedSession, placementSummary, sceneTurnSchema } from "@polyglot/core";
-import { describe, expect, it } from "vitest";
+import {
+  type AIPort,
+  adviceSchema,
+  createFeatureAccess,
+  type FeedSession,
+  monthSchema,
+  type PathHistory,
+  placementSummary,
+  sceneTurnSchema,
+  withSwitches,
+} from "@polyglot/core";
+import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { callbackQueryUpdate, type HarnessOptions } from "../../bot/src/test-helpers/integration/bot-harness.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { deterministicTranslateAi } from "../../bot/src/test-helpers/integration/translate-ai-mock.js";
 import { createWebHarness } from "./test-helpers/web-harness.js";
 
+/** Stubbed: a real row would close them for every other test on this database. */
+const withoutShortRoutes = (): HarnessOptions => ({
+  settings: { getFeatureGroups: async () => withSwitches({}, { shortRoute: false }) },
+});
+
 async function setUp(audience: "admin" | "tester" | "product", options: HarnessOptions = {}) {
   const web = await createWebHarness(options);
+  if (options.settings) {
+    web.services.featureAccess = createFeatureAccess({
+      settings: web.services.settings,
+      planFeatureAccess: planFeatureAccessRepository,
+      grants: { listOpenGrants: async () => [] },
+      testAccounts: { isTestAccount: async () => false },
+    });
+  }
   const telegramId = uniqueTelegramId();
   const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "ru", learningLangs: ["en", "de"] });
   await userRepository.updateAudienceGroup(userId, audience);
@@ -76,15 +113,60 @@ async function seedKnownWord(userId: number, original: string, days: number, tex
 }
 
 describe("web level test", () => {
-  it("is closed to a learner", async () => {
-    const { call, userId } = await setUp("product");
+  it("is closed to a learner once the short routes are switched off", async () => {
+    const { call, userId } = await setUp("product", withoutShortRoutes());
     expect(await call("GET", "/api/path")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
     expect((await call("POST", "/api/path/level", { lang: "en", answers: "new" })).status).toBe(403);
     expect((await call("PUT", "/api/path/choice", { on: true })).status).toBe(403);
     expect((await call("POST", "/api/path/advice", { lang: "en" })).status).toBe(403);
     expect((await call("POST", "/api/path/scene", { lang: "en", skill: "A1.1.1", lines: [] })).status).toBe(403);
-    expect((await call("GET", "/api/me")).body).toMatchObject({ offersLevelTest: false, access: { path: "off" } });
+    expect((await call("GET", "/api/path/history")).status).toBe(403);
+    expect((await call("GET", "/api/me")).body).toMatchObject({
+      offersLevelTest: false,
+      firstSteps: { levelTested: null, planBegun: null },
+      access: { path: "off", shortRoute: "off" },
+    });
     expect(await placementRepository.latest(userId)).toEqual([]);
+  });
+
+  it("opens a short route to everyone, and nothing of the Ascent beside it", async () => {
+    const { call, userId } = await setUp("product");
+    const me = async () => (await call("GET", "/api/me")).body;
+    expect(await me()).toMatchObject({ offersLevelTest: true, access: { path: "off", shortRoute: "ok" } });
+
+    expect((await call("PUT", "/api/path/choice", { on: true })).status).toBe(204);
+    expect((await call("POST", "/api/path/level", { lang: "en", answers: "new" })).status).toBe(200);
+    const walked = await call("PUT", "/api/path", { lang: "en", short: 7 });
+    expect(walked).toMatchObject({
+      status: 200,
+      body: { languages: [{ lang: "en", plan: { level: "A1", short: { days: 7, day: 1, over: false } } }, {}] },
+    });
+    expect(await me()).toMatchObject({ offersLevelTest: false, learnsByPath: true });
+
+    // Long enough on the way for the model to be asked, were this the Ascent.
+    for (let ago = 1; ago < 10; ago++) {
+      const occurredAt = new Date(Date.now() - ago * DAY_MS);
+      await momentumRepository.recordEvent({ userId, kind: "review", weight: 1, occurredAt, dedupeKey: `s:${ago}` });
+    }
+    await getDb()
+      .$client`update placement_results set created_at = now() - make_interval(days => 16) where user_id = ${userId}`;
+    const due = async () =>
+      ((await call("GET", "/api/path")).body as { languages: { plan: { summariesDue: string[] } }[] }).languages[0]!
+        .plan.summariesDue;
+    expect(await due()).toEqual([]);
+    const locked = { status: 403, body: { code: "feature_locked", feature: "path" } };
+    expect(await call("POST", "/api/path/advice", { lang: "en" })).toMatchObject(locked);
+    expect(await call("GET", "/api/path/together")).toMatchObject(locked);
+    expect(await call("PUT", "/api/path", { lang: "en", short: null })).toMatchObject(locked);
+    expect((await call("GET", "/api/path/history")).status).toBe(200);
+    const uses = async () =>
+      (await getDb().select().from(productEvents))
+        .filter((row) => row.userId === userId && row.event === "feature.run")
+        .map(({ context }) => context);
+    await vi.waitFor(async () => expect(await uses()).toEqual(["shortRoute"]));
+
+    await userRepository.updateAudienceGroup(userId, "tester");
+    expect(await due()).toContain("week");
   });
 
   it.each(["tester", "admin"] as const)("is taken by a %s, and its result is the same in the bot", async (audience) => {
@@ -321,6 +403,32 @@ describe("web level test", () => {
     expect(await review()).toMatchObject({ count: 1, target: 1, done: true });
   });
 
+  // @business Whoever skipped the test is not held at A1: they name their level and their goal, and may still take the test.
+  it("lets the learner name their level, and plans from it", async () => {
+    const { call, userId } = await setUp("tester");
+    type Path = {
+      languages: { level: { from: string | null }; tested: boolean; plan: { level: string; goal: string } }[];
+    };
+    const now = async () => ((await call("GET", "/api/path")).body as Path).languages[0];
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    await userRepository.setLanguageLevel(userId, "en", "C1");
+    expect(await now()).toMatchObject({ level: { from: null }, tested: false, plan: { level: "A1", goal: "C1" } });
+
+    const named = await call("PUT", "/api/path", { lang: "en", level: "B2" });
+    expect((named.body as Path).languages[0]).toMatchObject({
+      level: { from: "B2" },
+      tested: false,
+      plan: { level: "C1", goal: "C1" },
+    });
+    expect((await call("PUT", "/api/path", { lang: "en", level: "C2" })).status).toBe(400);
+    expect((await call("GET", "/api/me")).body).toMatchObject({ offersLevelTest: false });
+
+    await call("POST", "/api/path/level", { lang: "en", answers: "xxxxxxxxxxxx" });
+    expect(await now()).toMatchObject({ level: { from: null }, tested: true, plan: { level: "A1", goal: "C1" } });
+    await call("PUT", "/api/path", { lang: "en", level: null });
+    expect(await placementRepository.all(userId)).toHaveLength(3);
+  });
+
   it("keeps the learner's words to themselves, and to nobody else", async () => {
     const { call, userId } = await setUp("tester");
     for (const lang of ["en", "de"]) await call("POST", "/api/path/level", { lang, answers: "new" });
@@ -388,6 +496,89 @@ describe("web level test", () => {
     expect(await tasks()).toMatchObject({ review: "4/4", learn: "1/1" });
   });
 
+  it("deals and counts only the words of the language the plan is for", async () => {
+    const { call, userId } = await setUp("tester", { ai: deterministicTranslateAi() });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    await call("POST", "/api/path/level", { lang: "de", answers: "new" });
+    const seed = async (original: string, from: string, to: string, recalled: boolean) => {
+      const [source, target, ru] = await Promise.all(
+        [from, to, "ru"].map((code) => languageRepository.findByCode(code)),
+      );
+      if (!source || !target || !ru) throw new Error("Expected the seeded languages");
+      const entry = await vocabularyRepository.create(userId, {
+        original,
+        sourceLangId: source.id,
+        inputType: "word",
+        translations: [
+          { targetLangId: ru.id, text: `слово ${original}`, details: { synonyms: [], examples: [] } },
+          { targetLangId: target.id, text: `${original}x`, details: { synonyms: [], examples: [] } },
+        ],
+      });
+      const dueDate = new Date(Date.now() - DAY_MS);
+      for (const { id } of entry.translations)
+        await vocabularyRepository.updateSrsState(id, { easeFactor: 2.5, interval: 1, dueDate, reviewCount: 1 });
+      if (recalled)
+        await wordReviewRepository.logReview(userId, entry.id, "web", {
+          rating: "good",
+          at: new Date(Date.now() - 2 * DAY_MS),
+        });
+      return entry.id;
+    };
+    // English first: older, it would lead every deck that forgot the language.
+    const [oldEnglish, oldGerman] = [await seed("bridge", "en", "de", true), await seed("Brot", "de", "en", true)];
+    const [newGerman, newEnglish] = [await seed("Stuhl", "de", "en", false), await seed("window", "en", "de", false)];
+
+    const deck = async (query: string) => {
+      const { body } = await call("GET", `/api/review/next?${query}`);
+      return (body as { card: { entryId: number } | null }).card?.entryId ?? null;
+    };
+    expect(await deck("unlearnt=1&lang=de")).toBe(newGerman);
+    expect(await deck(`unlearnt=1&lang=de&seen=${newGerman}`)).toBeNull();
+    expect(await deck("unlearnt=1&lang=en")).toBe(newEnglish);
+    expect(await deck("learnt=1&lang=de")).toBe(oldGerman);
+    expect(await deck(`learnt=1&lang=de&seen=${oldGerman}`)).toBeNull();
+    expect(await deck("learnt=1&lang=en")).toBe(oldEnglish);
+
+    const first = async (game: "feed" | "snake", part: object) => {
+      const { body } = await call("POST", `/api/games/${game}`, {
+        language: "de",
+        seen: [],
+        seenStarters: [],
+        ...part,
+      });
+      return (body as { game: FeedSession }).game.items[0];
+    };
+    expect(await first("feed", { unlearnt: true })).toMatchObject({ entryId: newGerman });
+    expect(await first("feed", { learnt: true })).toMatchObject({ entryId: oldGerman, due: true });
+    expect(await first("snake", { learnt: true })).toMatchObject({ entryId: oldGerman, due: true });
+
+    const tasks = async () => {
+      const { languages } = (await call("GET", "/api/path")).body as {
+        languages: { lang: string; plan: { tasks: { id: string; count: number; target: number }[] } }[];
+      };
+      return Object.fromEntries(
+        languages.map(({ lang, plan }) => [
+          lang,
+          Object.fromEntries(plan.tasks.map(({ id, count, target }) => [id, `${count}/${target}`])),
+        ]),
+      );
+    };
+    expect(await tasks()).toMatchObject({ en: { review: "0/1", words: "2/5" }, de: { review: "0/1", words: "2/5" } });
+    // The next card after an answer is of the same language.
+    const rated = await call("POST", `/api/review/${newGerman}`, {
+      rating: "good",
+      seen: [newGerman],
+      unlearnt: true,
+      lang: "de",
+    });
+    expect(rated.body).toMatchObject({ card: null });
+    await call("POST", `/api/review/${oldGerman}`, { rating: "good", seen: [], learnt: true, lang: "de" });
+    expect(await tasks()).toMatchObject({
+      en: { review: "0/1", learn: "0/5" },
+      de: { review: "1/1", learn: "1/5" },
+    });
+  });
+
   it("deals the unlearnt words first in the game opened to learn them", async () => {
     const { call, userId } = await setUp("tester", { ai: deterministicTranslateAi() });
     for (let i = 0; i < 30; i++) {
@@ -405,10 +596,79 @@ describe("web level test", () => {
     expect((await first({ unlearnt: true }))?.entryId).not.toBe(entryId);
   });
 
+  it("keeps the history of what was done", async () => {
+    const { call, userId } = await setUp("tester", { ai: deterministicTranslateAi() });
+    const history = async (query = "") => (await call("GET", `/api/path/history${query}`)).body as PathHistory;
+    expect(await history()).toMatchObject({ earlier: null, days: [] });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    const known = await seedKnownWord(userId, "ridge", -1);
+    const fresh = await seedKnownWord(userId, "summit", -1);
+    await getDb().$client`delete from word_review_log where entry_id = ${fresh}`;
+    for (const id of [known, fresh]) await wordReviewRepository.logReview(userId, id, "web", { rating: "good" });
+
+    const lines = [
+      { role: "assistant", content: "Hi! Who are you?", meaning: "Привет! Кто вы?" },
+      { role: "user", content: "I are Ann", better: { said: "I are", say: "I am" }, got: [1] },
+    ];
+    const played = { said: ["Hello!", "I am Ann", "Bye"], better: [{ said: "I are", say: "I am" }], lines };
+    const put = (body: object) => call("PUT", "/api/path", { lang: "en", ...body });
+    expect((await put({ skill: { id: "A1.1.1", done: true }, practicedToday: true, scene: played })).status).toBe(200);
+    await put({ skill: { id: "A1.1.2", done: true } });
+    await put({ skill: { id: "A1.1.3", done: true } });
+    await put({ skill: { id: "A1.1.3", done: false } });
+    expect((await put({ skill: { id: "A1.1.4", done: true }, scene: { said: ["One"], better: [] } })).status).toBe(400);
+
+    const { days, earlier } = await history();
+    expect(earlier).toBeNull();
+    expect(days).toHaveLength(1);
+    expect(days[0]?.items).toEqual([
+      expect.objectContaining({ kind: "level", lang: "en" }),
+      { kind: "repeated", lang: "en", words: ["ridge"] },
+      { kind: "saved", lang: "en", words: ["ridge", "summit"] },
+      { kind: "learnt", lang: "en", words: ["summit"] },
+      expect.objectContaining({
+        kind: "scene",
+        skill: "A1.1.1",
+        aims: played.said.map((said) => ({ said, aim: expect.any(String) })),
+        better: played.better,
+        lines,
+      }),
+      expect.objectContaining({ kind: "step", skill: "A1.1.2" }),
+    ]);
+
+    // The day gone through again: its words and no others, each once, then the end.
+    const day = `day=${days[0]?.day}&lang=en`;
+    type Dealt = { card: { entryId: number } | null };
+    const deal = async (seen: number[]) =>
+      ((await call("GET", `/api/review/next?${day}&seen=${seen.join(",")}`)).body as Dealt).card?.entryId;
+    const first = await deal([]);
+    const rated = await call("POST", `/api/review/${first}`, {
+      rating: "good",
+      seen: [first],
+      lang: "en",
+      day: days[0]?.day,
+    });
+    const second = (rated.body as Dealt).card?.entryId;
+    expect([first, second].sort()).toEqual([known, fresh].sort());
+    expect(await deal([known, fresh])).toBeUndefined();
+    expect((await call("GET", "/api/review/next?day=2020-01-01&lang=en")).body).toMatchObject({ card: null });
+    expect((await call("GET", `/api/review/next?day=${days[0]?.day}&lang=de`)).body).toMatchObject({ card: null });
+    expect((await call("GET", "/api/review/next?day=2020-13-01&lang=en")).status).toBe(400);
+    expect(await history("?month=2020-01")).toEqual({ month: "2020-01", earlier: null, days: [] });
+    expect((await call("GET", "/api/path/history?month=2026-13")).status).toBe(400);
+
+    const other = await setUp("tester");
+    await other.call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    expect((await other.call("GET", "/api/path/history")).body).toMatchObject({
+      days: [{ items: [{ kind: "level" }] }],
+    });
+  });
+
   it("is looked over by the model once a week, and what it puts first comes first", async () => {
     let failing = true;
     const prompts: string[] = [];
     const generateObject: AIPort["generateObject"] = async (prompt, schema) => {
+      if ((schema as unknown) === monthSchema) return schema.parse({ text: "За месяц вы повторяли слова." });
       if ((schema as unknown) !== adviceSchema) throw new Error("not asked for here");
       prompts.push(prompt);
       if (failing) throw new Error("model down");
@@ -416,22 +676,35 @@ describe("web level test", () => {
     };
     const { call, userId } = await setUp("tester", { ai: { ...deterministicTranslateAi(), generateObject } });
     await call("POST", "/api/path/level", { lang: "en", answers: "new" });
-    type Advised = { languages: { plan: { adviceDue: boolean; advice: object | null } }[] };
+    type Advised = { languages: { plan: { summariesDue: string[]; advice: object | null } }[] };
     const plan = async () => ((await call("GET", "/api/path")).body as Advised).languages[0]?.plan;
     const ask = () => call("POST", "/api/path/advice", { lang: "en" });
 
-    expect(await plan()).toMatchObject({ adviceDue: false, advice: null });
+    expect(await plan()).toMatchObject({ summariesDue: [], advice: null });
     expect((await ask()).status).toBe(200);
     expect(prompts).toHaveLength(0);
 
     const day = 24 * 60 * 60 * 1000;
-    for (const ago of [1, 2, 3]) {
+    for (const ago of [1, 2, 3, 4, 5, 6, 7]) {
       const occurredAt = new Date(Date.now() - ago * day);
       await momentumRepository.recordEvent({ userId, kind: "review", weight: 1, occurredAt, dedupeKey: `t:${ago}` });
     }
-    expect(await plan()).toMatchObject({ adviceDue: true });
+    const early = { text: "Вы уже уверенно говорите.", focus: ["A1.2.1"], minutes: null };
+    await learningPathRepository.save(userId, "en", { advice: early, advisedAt: new Date(Date.now() - 8 * day) });
+    expect(await plan()).toMatchObject({ summariesDue: [], advice: null });
+    await ask();
+    expect(prompts).toHaveLength(0);
+
+    const plannedDaysAgo = (days: number) =>
+      getDb()
+        .$client`update placement_results set created_at = now() - make_interval(days => ${days}) where user_id = ${userId}`;
+    await plannedDaysAgo(6);
+    expect(await plan()).toMatchObject({ summariesDue: [] });
+    await plannedDaysAgo(16);
+    await learningPathRepository.save(userId, "en", { advisedAt: new Date(Date.now() - 15 * day) });
+    expect(await plan()).toMatchObject({ summariesDue: ["week"], advice: null });
     expect((await ask()).status).toBe(200);
-    expect(await plan()).toMatchObject({ adviceDue: false, advice: null });
+    expect(await plan()).toMatchObject({ summariesDue: [], advice: null });
     await ask();
     expect(prompts).toHaveLength(1);
 
@@ -441,10 +714,25 @@ describe("web level test", () => {
     expect(answers.map(({ status }) => status)).toEqual([200, 200]);
     expect(prompts).toHaveLength(2);
     expect(await plan()).toMatchObject({
-      adviceDue: false,
+      summariesDue: [],
       advice: { text: "Дальше разговоры о семье.", focus: ["A1.2.1"], minutes: 10 },
     });
     expect((await call("POST", "/api/path/advice", { lang: "fr" })).status).toBe(400);
+
+    for (const ago of [8, 9, 10, 11, 12]) {
+      const occurredAt = new Date(Date.now() - ago * day);
+      await momentumRepository.recordEvent({ userId, kind: "review", weight: 1, occurredAt, dedupeKey: `t:${ago}` });
+    }
+    await plannedDaysAgo(31);
+    expect(await plan()).toMatchObject({ summariesDue: ["month"], month: null });
+    await ask();
+    expect(await plan()).toMatchObject({ summariesDue: [], month: "За месяц вы повторяли слова." });
+    expect(prompts).toHaveLength(2);
+    const { days } = (await call("GET", "/api/path/history")).body as PathHistory;
+    expect(days[0]?.items.slice(-2)).toEqual([
+      { kind: "week", lang: "en", text: "Дальше разговоры о семье." },
+      { kind: "month", lang: "en", text: "За месяц вы повторяли слова." },
+    ]);
   });
 
   it("is begun on one device and finished on another", async () => {
@@ -489,6 +777,69 @@ describe("web level test", () => {
     expect(await choose("yes")).toBe(400);
   });
 
+  it("leads a beginner along a short route and on to the Ascent", async () => {
+    const { call, userId } = await setUp("tester");
+    type Route = { days: number; day: number; over: boolean; practised: { id: string }[] };
+    type Routed = {
+      languages: {
+        plan: { level: string; short: Route | null; stages: { skills: { id: string; done: boolean }[] }[] };
+      }[];
+    };
+    const planOf = ({ body }: { body: unknown }) => (body as Routed).languages[0]!.plan;
+    const plan = async () => planOf(await call("GET", "/api/path"));
+    const walk = async (short: number | null) => planOf(await call("PUT", "/api/path", { lang: "en", short })).short;
+    const dayKey = (ago: number) => new Date(Date.now() - ago * DAY_MS).toISOString().slice(0, 10);
+
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    expect(await plan()).toMatchObject({ level: "A1", short: null });
+    expect((await call("PUT", "/api/path", { lang: "en", short: 8 })).status).toBe(400);
+    expect(await walk(7)).toEqual({ days: 7, day: 1, over: false, practised: [] });
+
+    // Begun twelve days ago and studied on five of them: four with words, one with a scene alone.
+    await learningPathRepository.save(userId, "en", { shortFrom: dayKey(12) });
+    const [english, german] = await Promise.all(
+      ["en", "de"].map(async (code) => {
+        const lang = await languageRepository.findByCode(code);
+        if (!lang) throw new Error("Expected the seeded languages");
+        return vocabularyRepository.create(userId, {
+          original: `route-${code}`,
+          sourceLangId: lang.id,
+          inputType: "word",
+          translations: [],
+        });
+      }),
+    );
+    const answered = async (entry: { id: number } | undefined, days: number[]) => {
+      for (const ago of days) {
+        const at = new Date(Date.now() - ago * DAY_MS);
+        await wordReviewRepository.logReview(userId, entry!.id, "web", { rating: "good", at });
+      }
+    };
+    await answered(english, [20, 12, 9, 5, 2]);
+    // Days of another language are days of another route.
+    await answered(german, [4, 3]);
+    await getDb()
+      .insert(pathJournal)
+      .values({
+        userId,
+        lang: "en",
+        at: new Date(Date.now() - 7 * DAY_MS),
+        deed: { kind: "scene", skill: "A1.1.1", said: ["Hi", "Ann", "Bye"], better: [] },
+      });
+    await learningPathRepository.save(userId, "en", { steps: ["A1.1.1"] });
+    expect((await plan()).short).toMatchObject({ days: 7, day: 6, over: false, practised: [{ id: "A1.1.1" }] });
+    expect(await walk(14)).toMatchObject({ days: 14, day: 6, over: false });
+
+    await answered(english, [4, 3]);
+    expect(await walk(7)).toMatchObject({ days: 7, day: 7, over: true });
+    // After the end a new route begins today.
+    expect(await walk(7)).toMatchObject({ day: 1, over: false, practised: [] });
+
+    expect(await walk(null)).toBeNull();
+    const steps = (await plan()).stages.flatMap(({ skills }) => skills.filter(({ done }) => done).map(({ id }) => id));
+    expect(steps).toEqual(["A1.1.1"]);
+  });
+
   it("keeps the topics the learner named, for any device", async () => {
     const { call } = await setUp("tester");
     const topics = async () => ((await call("GET", "/api/me")).body as { learningTopics: string[] }).learningTopics;
@@ -500,7 +851,7 @@ describe("web level test", () => {
     expect((await call("PUT", "/api/path/topics", { topics: [] })).status).toBe(204);
     expect(await topics()).toEqual([]);
 
-    const stranger = await setUp("product");
+    const stranger = await setUp("product", withoutShortRoutes());
     expect((await stranger.call("PUT", "/api/path/topics", { topics: ["it"] })).status).toBe(403);
   });
 

@@ -9,7 +9,7 @@
       <button type="button" class="btn-primary" @click="game.retry">{{ t("web.common.retry") }}</button>
     </div>
 
-    <div v-else-if="phase === 'playing' && lock" class="card game space-y-4">
+    <div v-else-if="phase === 'playing' && lock" class="game-type card game space-y-4">
       <div class="flex items-center justify-between gap-x-4">
         <StepProgress :current="index + 1" :total="LOCKS_PER_GAME" />
         <GameLanguage compact :code="language" @pick="playInLanguage" />
@@ -125,7 +125,7 @@
         <div class="flex flex-wrap gap-2">
           <ToggleChip v-for="option in LOCK_LEVELS" :key="option" :pressed="level === option" @click="game.choose(option)">{{ t(`web.lock.level.${option}`) }}</ToggleChip>
         </div>
-        <p class="min-h-12 text-base text-ink-muted" aria-live="polite">{{ t(`web.lock.about.${level}`) }}</p>
+        <p class="min-h-14 text-base text-ink-muted" aria-live="polite">{{ t(`web.lock.about.${level}`) }}</p>
       </div>
       <div class="page-action">
         <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t(phase === "done" ? "web.snake.again" : "web.feed.start") }}</button>

@@ -1,7 +1,7 @@
 <template>
   <!-- The top row of a game drawn in a stage: the way out, how far it is, what the game counts, sound and pause. -->
   <div class="flex items-center gap-2">
-    <button type="button" class="game-plate btn-icon" :aria-label="t('web.feed.leave')" :title="t('web.feed.leave')" @click="emit('leave')"><X class="size-5" aria-hidden="true" /></button>
+    <button v-if="!noLeave" type="button" class="game-plate btn-icon" :aria-label="t('web.feed.leave')" :title="t('web.feed.leave')" @click="emit('leave')"><X class="size-5" aria-hidden="true" /></button>
     <div class="bar h-3 min-w-0 flex-1 overflow-hidden rounded-full bg-surface" role="img" :aria-label="t('web.run.progress', { done, total })">
       <div class="h-full rounded-full bg-hue-green transition-[width]" :style="{ width: `${(done / total) * 100}%` }" />
     </div>
@@ -15,7 +15,7 @@
 import { Pause, Volume2, VolumeX, X } from "lucide-vue-next";
 import { t } from "../vue/i18n";
 
-defineProps<{ done: number; total: number; soundOn: boolean }>();
+defineProps<{ done: number; total: number; soundOn: boolean; noLeave?: boolean }>();
 const emit = defineEmits<{ leave: []; pause: []; sound: [event: MouseEvent] }>();
 </script>
 

@@ -1,6 +1,6 @@
 # Task 99 — An admin panel that answers, and metrics as a domain of their own
 
-Status: **plan, waiting for the owner's answers** (see Open questions) · 2026-12-25
+Status: **plan, waiting for the owner's answers** (see Open questions) · 2026-12-25. Step 4 is done (2026-12-26), see below.
 
 ## Goal (owner)
 
@@ -89,7 +89,7 @@ Six sections instead of 18 items. No function is dropped before the owner agrees
 | **Overview** | period, summary, the areas above, what is broken now | Dashboard, parts of Product Metrics and Request Stats |
 | **People** | users, access, promo codes, reports | Users, Promo codes, Reports |
 | **Product** | details behind the overview: features, games, funnel, lookups, notifications sent | Features, Games and Modes, Product Metrics, Request Stats, Dictionary Lookups, Notifications |
-| **Content** | what learners see | Demo Cards, Presets, Word Picker, Release notes |
+| **Content** | what learners see | Demo Cards, Word Picker, Release notes |
 | **Plans and AI** | limits, models, prices, speed, keys | Rate Limits, AI Models, charts from the Dashboard |
 | **System** | settings, architecture | Settings, Architecture |
 
@@ -109,7 +109,20 @@ Each step is a task of its own, ships alone and leaves the panel working.
    - The privacy text is checked against the new data.
 2. **Metrics domain:** the list of numbers, periods, comparison, Postgres adapter, tests on real Postgres. Corrects "Active Today".
 3. **Overview page** with the numbers, no AI yet. Useful by itself.
-4. **Regroup the menu** into the six sections; old addresses redirect.
+4. **Regroup the menu** into the six sections. **Done 2026-12-26**, with a search over the whole panel (⌘K, Ctrl K or `/`).
+   - The sections are Overview, People, Features and plans, Statistics, Content, AI and system: what is changed stands apart
+     from what is only read. No address changed and no page was dropped.
+   - `apps/admin/src/lib/navigation.ts` is the one map: the menu, the headings, the overview and the search are made from it.
+     A test fails on a page that is not in it.
+   - The technical charts and the key moved from the dashboard to **AI speed and key** (`/ai-health`), and the onboarding
+     funnel to **Sales funnel** (`/product-metrics`).
+   - "Active Today" is called "In the bot, last 24 hours" until step 2 counts the website too.
+   - The panel is made for a phone first (the owner, 2026-12-26). Below 1024 px the main pages, the search and the menu are
+     in a bar at the bottom, windows open from the bottom, and a table is a list of cards: `phone-cards` in
+     `apps/admin/src/styles/tailwind.css`. A test fails on a table without it, or on a cell that does not say what it is.
+   - Taken out on 2026-12-26, because nothing in the product read them: the page **Translation presets**, the **Review
+     schedule** settings, three of the notification settings (default kind, days until inactive, most times a day) and
+     "Videos a month". The table `translation_presets` went a release later, the same day.
 5. **Insights:** prompt, schema, saved summaries, the button.
 6. **Health and keys:** the Loki adapter, credit forecast, provider failures.
 7. **Clean up:** merge the duplicate statistics pages, remove what the owner agreed to remove.
@@ -125,11 +138,12 @@ Steps 2–3 can go in parallel with 4. Step 5 needs 2. Step 6 needs 2.
    Proposal: doing something; openings are counted separately.
 4. **Installed.** Is a person who has not opened the app for 30 days still "installed"? Proposal: show "ever" and "last 30 days".
 5. **Summary by itself?** Only on request, as asked, or also once a week to Telegram?
-6. **Language** of the summary and of the panel: Russian, or English as the panel is now?
+6. **Language** of the summary and of the panel: Russian, or English as the panel is now? **Answered
+   2026-12-26 for the panel:** it stays English. Open for the summary.
 7. **Price.** What may one summary cost, and is a limit per day needed?
-8. **Which pages are never opened?** They are the first candidates for removal: Dictionary Lookups, Architecture, Presets,
+8. **Which pages are never opened?** They are the first candidates for removal: Dictionary Lookups, Architecture,
    Word Picker?
 9. **Rewrite or regroup.** Proposal: keep Astro and Vue and replace page by page. A rewrite from zero stops everything else
    and gives the same pages later.
-10. **Phone.** Will the panel be read on a phone? Then the overview is designed for it first.
+10. **Phone.** Will the panel be read on a phone? **Answered 2026-12-26:** yes, every page is designed for a phone first.
 11. **Children.** Kids mode is counted with no account. Proposal: it stays out of everything about a person.

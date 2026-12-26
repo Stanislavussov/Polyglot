@@ -18,6 +18,15 @@ function openedLimit(grants: readonly Pick<FeatureGrant, "features" | "limits">[
   return Math.min(Math.max(0, ...numbers), QUICK_LOOKUP_DAILY_CEILING);
 }
 
+/** The plan's number or the one opened personally, whichever is larger. */
+export function extensionLimit(
+  user: QuotaSubject,
+  config: Pick<QuickLookupConfig, "dailyByPlan">,
+  grants: readonly Pick<FeatureGrant, "features" | "limits">[],
+): number {
+  return Math.max(quickLookupLimit(user, config), openedLimit(grants));
+}
+
 /**
  * Null while an AI answer is left today. Translations and sections draw on the same number.
  * With `opened`, whoever had the extension opened for them goes on to that number when it is the larger one;
@@ -34,6 +43,6 @@ export async function spentAllowance(
   const used = await translationRequests.countRequestsInWindow(user.id, "[quickLookup]", day.start);
   if (used < inPlan) return null;
   const grants = opened && inPlan < QUICK_LOOKUP_DAILY_CEILING ? await opened.listOpenGrants(user.id, new Date()) : [];
-  const limit = Math.max(inPlan, openedLimit(grants));
+  const limit = extensionLimit(user, config, grants);
   return used < limit ? null : { status: "limit", limit, resetAt: day.end };
 }

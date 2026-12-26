@@ -1,5 +1,5 @@
 import { currentSkill, skillsInTurn } from "@polyglot/core/current-skill";
-import { type GamePage, isGamesPage } from "./learn-modes";
+import { isGamesPage } from "./learn-modes";
 import type { PageName, PathLanguage, PathPlan, PathSkill } from "./types";
 
 export type PathTask = PathPlan["tasks"][number];
@@ -34,6 +34,14 @@ export interface DayPart {
 export const PART_NAME: Readonly<Record<DayPart["id"], string>> = {
   review: "web.review.title",
   new: "web.review.learnTitle",
+  practice: "web.path.task.practice",
+};
+
+/** What the button of a stage does, in words: "Continue" did not say with what. */
+export const TASK_ACTION: Readonly<Record<PathTask["id"], string>> = {
+  review: "web.path.do.review",
+  words: "web.path.do.words",
+  learn: "web.path.do.learn",
   practice: "web.path.task.practice",
 };
 
@@ -74,7 +82,14 @@ export function pathSkills(plan: PathPlan): PathSkill[] {
 export function skillOfDay(plan: PathPlan, begun?: string, now = new Date()): PathSkill | null {
   const all = pathSkills(plan);
   const left = all.find(({ id, done }) => id === begun && !done);
-  return left ?? currentSkill(plan) ?? all[now.getDate() % all.length] ?? null;
+  return left ?? stepByDay(plan) ?? currentSkill(plan) ?? all[now.getDate() % all.length] ?? null;
+}
+
+/** A short route without scenes: nothing there ticks a step, so the days themselves lead from one to the next. */
+function stepByDay(plan: PathPlan): PathSkill | null {
+  if (!plan.short || plan.tasks.some(({ id }) => id === "practice")) return null;
+  const open = skillsInTurn(plan).filter(({ done }) => !done);
+  return open[Math.max(0, plan.short.day - 1 - plan.short.practised.length) % open.length] ?? null;
 }
 
 /** After this one: what the advice puts first, then the next still open, then one passed over on the way; null when none is left. */
@@ -97,27 +112,6 @@ export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"], be
   if (task !== "practice") return inStage(AWAY_PAGE[task], { lang, task });
   const skill = skillOfDay(plan, begun);
   return skill ? skillHref(lang, skill.id) : "/path/";
-}
-
-/**
- * Where the words of a stage can be played instead. To repeat is to spell a word from memory; a new one is only recognised
- * at first. The snake is no choice for `learn`: only the other game deals the words never recalled yet.
- */
-const STAGE_GAMES: Readonly<Record<PathTask["id"], readonly GamePage[]>> = {
-  review: ["snake", "feed"],
-  learn: ["feed"],
-  words: [],
-  practice: [],
-};
-
-/** Null when this part of the day has no game, or this learner may open none of them. */
-export function gameOf(
-  lang: string,
-  task: PathTask["id"],
-  opens: (game: GamePage) => boolean,
-): { page: GamePage; href: string } | null {
-  const page = STAGE_GAMES[task].find(opens);
-  return page && task !== "practice" ? { page, href: inStage(`/learn/${page}/`, { lang, task }) } : null;
 }
 
 /** After the last one come those skipped on the way; null when nothing but this one may be left. */

@@ -6,10 +6,13 @@
  * 4. The page opened next reads the plan only after a save made on the page before it, failed or not.
  * 5. A quiet refresh brings what changed elsewhere; one that fails or meets a newer tap leaves the page as it is.
  *    Another time a day is another day's plan, at once as well: the tasks are those of the new pace, with what is done counted.
- * 6. Advice comes into the plan that is on the page; without an answer, or with a newer tap on its way, nothing changes.
+ *    A short route begins at its first day at once; another length half-way keeps the days walked.
+ * 6. Another level is shown as chosen at once; its steps come with the answer, and a failure brings the old level back.
+ * 7. Advice comes into the plan that is on the page; without an answer, or with a newer tap on its way, nothing changes.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { patchedPlan } from "../lib/patched-plan";
 import type { PathLanguage } from "../lib/types";
 import { createPlans, type Plans } from "./plans";
 import { createQueue } from "./queue";
@@ -26,7 +29,8 @@ const open = () =>
 
 const language = (learnt: string[] = []): PathLanguage => ({
   lang: "en",
-  level: { title: "Between A2 and B1", text: "…" },
+  level: { title: "Between A2 and B1", text: "…", from: "A2" },
+  tested: true,
   opensAt: null,
   plan: {
     goal: "B1",
@@ -47,7 +51,9 @@ const language = (learnt: string[] = []): PathLanguage => ({
     started: false,
     advice: null,
     note: null,
-    adviceDue: false,
+    short: null,
+    month: null,
+    summariesDue: [],
     stages: [
       {
         id: "B1.1",
@@ -70,6 +76,20 @@ beforeEach(() => {
 });
 
 describe("the plan on the page", () => {
+  it("shows a short route at once, and another length keeps the days walked", async () => {
+    const plan = language().plan!;
+    const walked = { days: 7, day: 5, over: false, practised: [{ id: "B1.1.1", title: "" }] } as const;
+    const short = (now: Partial<typeof plan>, days: 7 | 14 | null) =>
+      patchedPlan({ ...plan, ...now }, { lang: "en", short: days }).short;
+    expect(short({}, 7)).toEqual({ days: 7, day: 1, over: false, practised: [] });
+    expect(short({ short: { ...walked, practised: [...walked.practised] } }, 14)).toEqual({ ...walked, days: 14 });
+    expect(short({ short: { ...walked, over: true, practised: [] } }, 14)).toMatchObject({ day: 1, practised: [] });
+    expect(short({ short: { ...walked, practised: [] } }, null)).toBeNull();
+    expect(patchedPlan({ ...plan, short: { ...walked, practised: [] } }, { lang: "en", minutes: 10 }).short?.day).toBe(
+      5,
+    );
+  });
+
   it("shows quick taps at once and keeps the last", async () => {
     api.path.mockResolvedValue({ languages: [language()] });
     api.savePath.mockImplementation(async ({ skill }) => ({
@@ -134,6 +154,22 @@ describe("the plan on the page", () => {
     expect(note()).toBe("Films");
     const other = path.save({ lang: "en", minutes: 10 });
     expect(note()).toBe("Films");
+    await other;
+  });
+
+  it("shows another level as chosen at once, and the old one again when it was not stored", async () => {
+    api.path.mockResolvedValue({ languages: [language()] });
+    api.savePath.mockRejectedValue(new Error("offline"));
+    const path = open();
+    await path.load();
+    const from = () => path.get().languages?.[0]?.level?.from;
+    const saved = path.save({ lang: "en", level: null });
+    expect(from()).toBeNull();
+    await saved;
+    expect(from()).toBe("A2");
+    expect(path.get().failed).toBe(true);
+    const other = path.save({ lang: "en", minutes: 10 });
+    expect(from()).toBe("A2");
     await other;
   });
 

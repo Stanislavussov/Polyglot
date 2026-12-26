@@ -5,16 +5,21 @@
  * 2. A text in another language, or one that could not be judged, stays in the box to be mended or sent again.
  * 3. The allowance used up is told with the time it comes back.
  * 4. An answer about a meme already left does not land on the next one.
- * 5. The words of every review are kept for the end of the round, each once. Skipped memes count as seen.
- * 6. What was seen is kept on the device, once each; a broken storage only means starting afresh.
+ * 5. The words of every review are kept for the end of the round, each once.
+ * 6. Instead of describing a meme the learner may ask what it means: nothing is typed or sent, it is told at once in their
+ *    language, also with the day's allowance used up, and the meme counts as seen.
+ * 7. What was seen is kept on the device, once each; a broken storage only means starting afresh.
  */
 import { MEMES } from "@polyglot/core/memes";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { clientOf, keptIn } from "../../test/client-of";
 import { ApiError } from "../lib/api-error";
+import type { Settings } from "../lib/types";
 import { createMemeTalk, loadSeenMemes, markMemeSeen } from "./meme-talk";
 
 const describeMeme = vi.fn();
+const memeMeanings = async (lang: string) =>
+  lang === "ru" ? Object.fromEntries(MEMES.map(({ id }) => [id, { joke: `шутка ${id}` }])) : {};
 const kept = new Map<string, string>();
 const storage = keptIn(kept);
 
@@ -30,9 +35,10 @@ async function visit() {
   const client = clientOf({
     learnApi: { describeMeme },
     api: { practiceStep: async () => undefined },
-    gameBooks: { memes: async () => MEMES },
+    gameBooks: { memes: async () => MEMES, memeMeanings },
     storage,
   });
+  client.settings.change({ interfaceLang: "ru", learningLangs: ["en"] } as unknown as Settings);
   const talk = client.open(createMemeTalk);
   await talk.deal();
   return talk;
@@ -58,6 +64,7 @@ describe("a round of memes to describe", () => {
 
     talk.next();
     expect([talk.meme()?.id, talk.review(), talk.get().text]).toEqual([second, null, ""]);
+    talk.explain();
     talk.next();
     describeMeme.mockResolvedValue(review("beg", "fed up"));
     talk.write("A dog");
@@ -66,6 +73,32 @@ describe("a round of memes to describe", () => {
     expect(talk.meme()).toBeUndefined();
     expect(talk.get().words.map(({ text }) => text)).toEqual(["beg", "fed up"]);
     expect(loadSeenMemes(storage)).toEqual([first, second, third]);
+  });
+
+  it("tells what a meme means without a word typed", async () => {
+    const talk = await visit();
+    describeMeme.mockRejectedValueOnce(new ApiError(429, { code: "limit" }));
+    talk.write("A cat");
+    await talk.tell();
+    describeMeme.mockClear();
+
+    talk.explain();
+    expect(talk.get().meaning).toEqual({ joke: `шутка ${talk.meme()?.id}` });
+    expect(describeMeme).not.toHaveBeenCalled();
+    expect(loadSeenMemes(storage)).toEqual([talk.meme()?.id]);
+    talk.next();
+    expect(talk.get()).toMatchObject({ index: 1, meaning: null });
+  });
+
+  it("does not tell the meaning over a review, or while one is on its way", async () => {
+    const talk = await visit();
+    talk.write("A cat");
+    const sent = talk.tell();
+    talk.explain();
+    expect(talk.get().meaning).toBeNull();
+    await sent;
+    talk.explain();
+    expect(talk.get().meaning).toBeNull();
   });
 
   it("leaves in the box what was not judged", async () => {

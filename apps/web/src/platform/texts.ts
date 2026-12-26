@@ -20,5 +20,6 @@ export const texts: Texts = {
     document.documentElement.lang = code;
   },
   ofDevice: () => navigator.language,
+  allOfDevice: () => navigator.languages,
   emojiWords: async (code) => (await emojiWords[`../emoji/emoji-words.${code}.json`]?.()) ?? null,
 };

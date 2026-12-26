@@ -25,6 +25,8 @@ const LESSONS = ["jjj", "sss", "TTT"] as const;
 
 export const LIVES = 3;
 const PHRASES_PER_STEP = 4;
+/** One for each movement the first run teaches. */
+export const SHORT_RUN = 3;
 /** Half of a stretch: a run after a hard one still brings something new. */
 const MISSED_PER_STEP = 2;
 export const STACK = 9;
@@ -126,6 +128,8 @@ export interface RunOptions {
   /** Slower, for whoever wants time to read. */
   calm?: boolean;
   teach?: boolean;
+  /** Three phrases of the first stretch, each once: a first look at the game, not a round of it. */
+  short?: boolean;
   /** Phrases finished in earlier runs, the longest ago first: the others come before them. */
   met?: readonly string[];
   /** Those of them that were missed and not right the first time since, the longest ago first. */
@@ -215,12 +219,14 @@ export class Run {
   private wantedFor = 0;
   private readonly calm: boolean;
   private readonly teach: boolean;
+  private readonly short: boolean;
   private readonly random: () => number;
   private readonly on: (event: RunEvent) => void;
 
   constructor(phrases: readonly RunPhrase[], options: RunOptions = {}) {
     this.calm = options.calm ?? false;
     this.teach = options.teach ?? false;
+    this.short = options.short ?? false;
     this.random = options.random ?? Math.random;
     this.on = options.on ?? (() => undefined);
     this.lives = options.threeLives ? LIVES : Number.POSITIVE_INFINITY;
@@ -232,14 +238,15 @@ export class Run {
       [...missed, ...(options.met ?? []).filter((id) => !missed.has(id))].map((id, turn) => [id, turn]),
     );
     const turnOf = ({ id }: RunPhrase): number => turns.get(id) ?? -1;
-    this.stretches = STEPS.map((_, step) => {
+    const perStep = this.short ? SHORT_RUN : PHRASES_PER_STEP;
+    this.stretches = STEPS.slice(0, this.short ? 1 : undefined).map((_, step) => {
       const waiting = shuffled(
         phrases.filter((phrase) => phrase.step === step),
         this.random,
       ).sort((a, b) => turnOf(a) - turnOf(b));
       const again = waiting.filter(({ id }) => missed.has(id)).slice(0, MISSED_PER_STEP);
       const others = waiting.filter((phrase) => !again.includes(phrase));
-      return shuffled([...again, ...others].slice(0, PHRASES_PER_STEP), this.random);
+      return shuffled([...again, ...others].slice(0, perStep), this.random);
     });
     this.phrases = this.stretches.flat();
     this.queue = [...(this.stretches[0] ?? [])];
@@ -625,7 +632,7 @@ export class Run {
   private finishPhrase(good: boolean): void {
     const { phrase, clean } = this;
     // A missed phrase comes back once, two phrases later.
-    const back = !clean && !this.returned.has(phrase.id) && this.lives > 0;
+    const back = !this.short && !clean && !this.returned.has(phrase.id) && this.lives > 0;
     if (back) {
       this.returned.add(phrase.id);
       this.queue.splice(Math.min(2, this.queue.length), 0, phrase);
@@ -644,7 +651,7 @@ export class Run {
       this.streak = 0;
       this.on({ type: "life" });
     }
-    if (this.queue.length === 0 && this.step < STEPS.length - 1) {
+    if (this.queue.length === 0 && this.step < this.stretches.length - 1) {
       if (this.step === 0) this.hunt = this.huntFor();
       this.step += 1;
       this.queue = [...(this.stretches[this.step] ?? [])];

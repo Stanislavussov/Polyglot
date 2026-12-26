@@ -1,5 +1,6 @@
 import type { Meme, MemeAnswer, MemeWord } from "@polyglot/core/meme-talk";
 import { type UsedUp, usedUp } from "../lib/api-error";
+import { type MemeMeaning, type MemeMeanings, meaningOf } from "../lib/meme-meanings";
 import { dealMemes } from "../lib/memes";
 import type { GameBooks } from "./game-ports";
 import { keep, readKept } from "./kept";
@@ -29,6 +30,8 @@ export interface MemeTalkState {
   /** What was sent: it stays beside its review. */
   told: string;
   answer: MemeAnswer | null;
+  /** Asked for instead of describing. */
+  meaning: MemeMeaning | null;
   /** The words of every review of this round. */
   words: readonly MemeWord[];
   busy: boolean;
@@ -50,20 +53,21 @@ export interface MemeTalk extends Store<MemeTalkState> {
   write: (text: string) => void;
   /** True: the answer is there. */
   tell: () => Promise<boolean>;
+  explain: () => void;
   next: () => void;
   save: (word: string) => Promise<void>;
 }
 
-/** One visit to "English in memes": a few pictures, each described once and then answered with help. */
+/** One visit to "English in memes": a few pictures, each described once and then answered with help, or just explained. */
 export function createMemeTalk(ports: {
-  gameBooks: Pick<GameBooks, "memes">;
+  gameBooks: Pick<GameBooks, "memeMeanings" | "memes">;
   learnApi: Pick<LearnApi, "describeMeme" | "saveMemeWord">;
   practice: Pick<Practice, "step">;
   settings: Pick<SettingsScreen, "get">;
   storage: DeviceStorage;
 }): MemeTalk {
   const { gameBooks, learnApi, practice, settings, storage } = ports;
-  const NEW_MEME = { text: "", told: "", answer: null, busy: false, failed: false } as const;
+  const NEW_MEME = { text: "", told: "", answer: null, meaning: null, busy: false, failed: false } as const;
   const { get, set, subscribe } = createStore<MemeTalkState>({
     ...NEW_MEME,
     round: [],
@@ -75,6 +79,7 @@ export function createMemeTalk(ports: {
   const saves = createSaves({}, { atOnce: true });
   // An answer about a meme already left must not land on the next one.
   let turn = 0;
+  let meanings: MemeMeanings = {};
 
   const meme = () => get().round[get().index];
   function review(): MemeReview | null {
@@ -96,7 +101,12 @@ export function createMemeTalk(ports: {
     async deal() {
       set({ dealFailed: false });
       try {
-        set({ round: dealMemes(await gameBooks.memes(), loadSeenMemes(storage), Math.random), words: [] });
+        const [memes, explained] = await Promise.all([
+          gameBooks.memes(),
+          gameBooks.memeMeanings(settings.get().settings?.interfaceLang ?? "en"),
+        ]);
+        meanings = explained;
+        set({ round: dealMemes(memes, loadSeenMemes(storage), Math.random), words: [] });
         show(0);
         practice.step("memes", "started");
       } catch {
@@ -128,10 +138,13 @@ export function createMemeTalk(ports: {
         return false;
       }
     },
+    explain() {
+      const current = meme();
+      if (!current || get().busy || review()) return;
+      set({ meaning: meaningOf(current, meanings) });
+      markMemeSeen(storage, current.id);
+    },
     next() {
-      const left = meme();
-      // Skipped ones count as seen too, or the same picture would open every round.
-      if (left) markMemeSeen(storage, left.id);
       show(get().index + 1);
       if (!meme()) practice.step("memes", "finished");
     },

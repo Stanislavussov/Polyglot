@@ -7,7 +7,7 @@
         <span class="block min-w-0 p-5 sm:p-6">
           <span class="flex items-center gap-2 text-xl font-semibold"><span class="min-w-0">{{ t(`web.learn.hub.${mode.page}.title`) }}</span><PaidBadge v-if="needsPlan(mode.page)" /></span>
           <span class="mt-1 block text-base text-ink-muted">{{ t(`web.learn.hub.${mode.page}.desc`) }}</span>
-          <span v-if="notes[mode.page] !== undefined" class="mt-2 block min-h-6 text-base font-semibold">{{ notes[mode.page] }}</span>
+          <span v-if="notes[mode.page] !== undefined" class="mt-2 block min-h-7 text-base font-semibold">{{ notes[mode.page] }}</span>
         </span>
       </a>
     </li>

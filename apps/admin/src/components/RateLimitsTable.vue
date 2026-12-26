@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <div class="mb-4 flex justify-end">
+  <div class="mt-6">
+    <div class="mb-4 flex sm:justify-end">
       <AppButton @click="openCreate">Add Plan</AppButton>
     </div>
 
@@ -48,6 +48,7 @@
         >
           Default
         </span>
+        <span v-else class="text-gray-500">—</span>
       </template>
       <template #cell-isActive="{ value }">
         <span
@@ -124,7 +125,7 @@
           <span class="mb-1 block text-sm font-medium text-gray-700">Video window</span>
           <select
             v-model="form.videoWindow"
-            class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+            class="block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
           >
             <option value="none">none (disabled)</option>
             <option value="lifetime">lifetime</option>
@@ -135,7 +136,7 @@
           <legend class="mb-1 block text-sm font-medium text-gray-700">Unlocks</legend>
           <p class="mb-2 text-xs text-gray-600">
             Games and activities follow the price. To move a feature between plans, use
-            <a href="/feature-list" class="font-medium text-indigo-600 hover:text-indigo-700">All Features</a>.
+            <a href="/feature-list" class="font-medium text-indigo-600 hover:text-indigo-700">All features</a>.
           </p>
           <div class="grid grid-cols-2 gap-x-4 gap-y-1">
             <CheckboxField

@@ -7,6 +7,8 @@
       <template v-if="state.dealt?.dictionary">{{ state.dealt.dictionary.icon ? `${state.dealt.dictionary.icon} ` : "" }}{{ state.dealt.dictionary.name }}</template>
     </p>
 
+    <p v-if="day" class="mt-1 min-h-7 text-xl text-ink-muted first-letter:uppercase">{{ weekdayAndDate(day, lang) }}</p>
+
     <!-- Only good news interrupts the deck; the visit's tally waits for the end of the round. -->
     <div role="status">
       <p v-if="state.lastStageUp && !stage" class="mt-4 flex items-start gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-base font-semibold text-primary-soft-fg">
@@ -47,11 +49,12 @@
       </div>
     </div>
     <div v-else-if="screen === 'done'" class="card mt-6 space-y-4" role="status">
-      <p class="text-xl font-semibold">{{ t("web.review.done") }}</p>
+      <p class="text-xl font-semibold">{{ t(day ? "web.common.done" : "web.review.done") }}</p>
       <p v-if="state.session.cards > 0" class="text-base text-ink-muted">{{ t("web.review.session", state.session) }}</p>
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-primary" :disabled="state.busy" @click="review.anotherRound">{{ t("web.review.doneMore") }}</button>
-        <a class="btn-secondary" :href="dictionaryId ? `/dictionary/?dict=${dictionaryId}` : '/dictionary/'">{{ t("web.review.doneDictionary") }}</a>
+        <a v-if="day" class="btn-secondary" href="/path/history/">{{ t("web.path.history.title") }}</a>
+        <a v-else class="btn-secondary" :href="dictionaryId ? `/dictionary/?dict=${dictionaryId}` : '/dictionary/'">{{ t("web.review.doneDictionary") }}</a>
       </div>
     </div>
 
@@ -180,7 +183,8 @@ import { Eye, Lightbulb, Settings2, Trash2, TrendingUp, Undo2 } from "lucide-vue
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { createReview, FRONT_FIELDS, frontHas, REVIEW_RATINGS, reviewScreen, speaks } from "../client/review";
-import { t } from "../vue/i18n";
+import { weekdayAndDate } from "../lib/format";
+import { lang, t } from "../vue/i18n";
 import { inStage, pathStageIn } from "../lib/path-stage";
 import { splitAnswer } from "../lib/card-order";
 import { client } from "../vue/client";
@@ -203,6 +207,9 @@ const params = new URLSearchParams(window.location.search);
 const dictionaryId = Number(params.get("dict")) || undefined;
 const entry = Number(params.get("entry"));
 const stage = pathStageIn(window.location.search);
+/** A day gone by on the Path, gone through again from its history: `?day=2026-12-24&lang=en`. */
+const day = /[?&]day=(\d{4}-\d{2}-\d{2})(&|$)/.exec(window.location.search)?.[1];
+const dayLang = (day && new URLSearchParams(window.location.search).get("lang")) || undefined;
 /** Opened as the learning of the day. */
 const learning = stage?.task === "learn" ? stage : null;
 
@@ -210,12 +217,14 @@ const review = useScreen(createReview, {
   dictionary: dictionaryId,
   entry: Number.isInteger(entry) && entry > 0 ? entry : undefined,
   task: stage?.task,
+  lang: stage?.lang ?? dayLang,
+  day,
 });
 const state = useStore(review);
 const card = computed(() => state.value.dealt?.card ?? null);
 const revealed = computed(() => state.value.revealed);
 const pathNext = computed(() => client.dayPlace.get().next);
-const screen = computed(() => reviewScreen(state.value, stage?.task, pathNext.value !== null));
+const screen = computed(() => reviewScreen(state.value, { task: stage?.task, onPlan: pathNext.value !== null, ofDay: Boolean(day) }));
 const split = computed(() =>
   splitAnswer(card.value?.detail.details ?? [], settings.value?.nativeLang, settings.value?.learningLangs),
 );

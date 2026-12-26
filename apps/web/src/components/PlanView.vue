@@ -2,8 +2,8 @@
   <section>
     <header>
       <h1 class="page-title">{{ t("web.plan.title") }}</h1>
-      <!-- Two lines of room below desktop width: the line that replaces the subtitle may be shorter, and the plans must not jump up. -->
-      <p ref="statusLine" tabindex="-1" class="mt-3 min-h-[3.25rem] text-base text-ink-muted lg:min-h-0" aria-live="polite">
+      <!-- Two lines of room below desktop width, three on the narrowest phones: the line that replaces the subtitle may be shorter, and the plans must not jump up. -->
+      <p ref="statusLine" tabindex="-1" class="mt-3 min-h-12 text-sm text-ink-muted max-[359px]:min-h-[4.5rem] lg:min-h-0" aria-live="polite">
         <template v-if="info">
           {{ t("web.plan.currentLine", { plan: info.current.label }) }}<!-- An element of its own: a browser's page translation swaps bare text nodes, and Vue then updates a detached one.
           --><span v-if="info.current.periodEnd">{{ ` · ${t(periodKey(info.current), { date: longDate(info.current.periodEnd, lang) })}` }}</span>
@@ -46,7 +46,11 @@
           </div>
           <p class="mt-1 min-h-6 text-sm text-ink-muted">{{ screen.tagline(plan.name) }}</p>
 
-          <p class="mt-6 flex items-baseline gap-2">
+          <template v-if="screen.offerOf(plan)">
+            <p class="mt-6 text-sm font-semibold text-primary">{{ screen.deadlineOf(screen.offerOf(plan)!) }}</p>
+            <OfferPrice class="mt-1" :offer="screen.offerOf(plan)!" :trial="info.current.trial" />
+          </template>
+          <p v-else class="mt-6 flex items-baseline gap-2">
             <span class="text-3xl font-extrabold">{{ screen.priceOf(plan) }}</span>
             <span v-if="plan.priceUsdCents" class="text-sm text-ink-muted">{{ t("web.plan.monthShort") }}</span>
           </p>
@@ -61,6 +65,9 @@
               @click="turnRenewalOn"
             >
               {{ t("web.plan.renewalTurnOn") }}
+            </button>
+            <button v-else-if="screen.offerOf(plan)" type="button" class="btn-primary w-full" :disabled="buying !== null" @click="screen.buy(plan.name, true)">
+              {{ screen.buttonOf(screen.offerOf(plan)!) }}
             </button>
             <!-- A given plan is on sale to whoever holds it: the paid month starts where the gift ends. -->
             <button v-else-if="plan.current && (info.current.trial || !plan.buyable)" type="button" class="btn-secondary w-full" disabled>
@@ -149,6 +156,7 @@ import { longDate } from "../lib/format";
 import { giftNames } from "../lib/promo";
 import { lang, t } from "../vue/i18n";
 import { fieldsOf, useScreen } from "../vue/use-screen";
+import OfferPrice from "./OfferPrice.vue";
 import RenewalOffSheet from "./RenewalOffSheet.vue";
 
 /** Back from the payment page: `?charge=<id>`. It leaves the address, so a reload does not settle it again. */

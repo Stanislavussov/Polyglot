@@ -1,7 +1,7 @@
 <template>
   <!-- A first step over the page the learner is on, so closing it brings them back (owner, 2026-12-25). The reminders have their own sheet. -->
-  <BottomSheet :open="step !== null" :panel-class="PANEL[shown]" @close="emit('close')" @close-auto-focus="returnToFirstSteps">
-    <template #title>{{ t(shown === 'path' ? 'web.learn.hub.path.title' : STEP_LABEL[shown]) }}</template>
+  <BottomSheet :open="step !== null" :panel-class="shown === 'monster' ? 'sheet-tall lg:max-w-4xl' : 'sheet-tall'" @close="emit('close')" @close-auto-focus="returnToFirstSteps">
+    <template #title>{{ t(shown === 'path' ? pathTitle : STEP_LABEL[shown]) }}</template>
     <WelcomeView v-if="shown === 'setup'" in-sheet @done="emit('close')" />
     <PathView v-else-if="shown === 'path'" in-sheet @done="emit('close')" />
     <WordPickerView v-else-if="shown === 'pick'" in-sheet />
@@ -16,6 +16,7 @@ import { ref, watch } from "vue";
 import type { FirstStepId } from "../client/first-steps";
 import { returnToFirstSteps, STEP_LABEL } from "../vue/first-steps";
 import { t } from "../vue/i18n";
+import { pathTitle } from "../vue/study-way";
 import BottomSheet from "./BottomSheet.vue";
 import MonsterEditor from "./MonsterEditor.vue";
 import PathView from "./PathView.vue";
@@ -23,8 +24,6 @@ import WelcomeView from "./WelcomeView.vue";
 import WordPickerView from "./WordPickerView.vue";
 
 type SheetStep = Exclude<FirstStepId, "reminders">;
-
-const PANEL: Partial<Record<SheetStep, string>> = { monster: "lg:max-w-4xl" };
 
 const props = defineProps<{ step: SheetStep | null }>();
 const emit = defineEmits<{ close: [] }>();

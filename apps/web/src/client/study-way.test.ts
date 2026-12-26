@@ -5,7 +5,11 @@
  * 3. Of two quick choices the last one stays, and the first one's answer does not undo it.
  * 4. The topic of the day comes first, and another day brings another one. Studying freely, the learner is not followed
  *    by topics.
+ * 5. The short route is open to everyone, so without the Ascent nobody studies by a plan before they chose one, and the
+ *    page bears the route's name.
+ * 6. That a short route was chosen is kept for the day, until its length is chosen too.
  */
+import type { FeatureState } from "@polyglot/core/paid-features";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Me } from "../lib/types";
 import { createStudyWay, type StudyWay } from "./study-way";
@@ -15,6 +19,8 @@ const toasts = { done: vi.fn() };
 const refresh = vi.fn();
 let me: Me | null;
 let way: StudyWay;
+let access: Record<string, FeatureState>;
+let kept: unknown;
 
 const learner = (over: Partial<Me> = {}) =>
   ({
@@ -28,11 +34,19 @@ const learner = (over: Partial<Me> = {}) =>
 beforeEach(() => {
   vi.resetAllMocks();
   me = learner();
+  access = { path: "ok", shortRoute: "ok" };
+  kept = null;
   way = createStudyWay({
     api,
     toasts,
-    access: { of: () => "ok" },
+    access: { of: (id) => access[id ?? ""] ?? "off" },
     language: { t: (key) => key },
+    today: {
+      read: <T>() => kept as T | null,
+      write: (_, value) => {
+        kept = value;
+      },
+    },
     learner: {
       refresh,
       get: () => ({ me }),
@@ -44,6 +58,26 @@ beforeEach(() => {
 });
 
 describe("the choice of the Path", () => {
+  it.each([
+    [null, "ok", "ok", true, true, "web.learn.hub.path.title"],
+    [null, "off", "ok", true, false, "web.short.title"],
+    [true, "off", "ok", true, true, "web.short.title"],
+    [false, "off", "ok", true, false, "web.short.title"],
+    [true, "off", "off", false, false, "web.short.title"],
+  ] as const)("chosen %s, Ascent %s, short route %s", (learnsByPath, path, shortRoute, open, follows, title) => {
+    me = learner({ learnsByPath });
+    access = { path, shortRoute };
+    expect([way.hasPlan(), way.followsPath(), way.pageTitle("path")]).toEqual([open, follows, title]);
+  });
+
+  it("remembers a short route begun until its length is chosen", () => {
+    expect(way.shortBegun()).toBe(false);
+    way.keepShort(true);
+    expect(way.shortBegun()).toBe(true);
+    way.keepShort(false);
+    expect(way.shortBegun()).toBe(false);
+  });
+
   it("shows at once, and without the Path no level is asked", async () => {
     expect(way.followsPath()).toBe(true);
     const saved = way.choosePath(false);

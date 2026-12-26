@@ -1,7 +1,7 @@
 <template>
-  <!-- When and what reminders come: in Settings, and over the page as one of the first steps. -->
+  <!-- When and what reminders come: in Settings, over the page as one of the first steps, and on the Ascent. -->
   <div v-if="notif" class="space-y-6">
-    <p class="text-sm text-ink-muted">{{ t("web.notif.hint") }}</p>
+    <p class="text-sm text-ink-muted">{{ t(study ? "web.path.remindersHint" : "web.notif.hint") }}</p>
 
     <label class="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
       <input type="checkbox" role="switch" class="switch" :checked="notif.enabled" @change="save({ enabled: !notif.enabled })" />
@@ -47,7 +47,7 @@
         </ul>
         <div v-if="notif.times.length < notif.options.maxTimes" class="mt-3 max-w-xs">
           <AppSelect
-            id="notif-add-time"
+            :id="`${prefix}-add-time`"
             :model-value="undefined"
             :options="freeSlots"
             :placeholder="t('web.notif.addTime')"
@@ -56,19 +56,19 @@
         </div>
       </fieldset>
 
-      <div>
+      <div v-if="!study">
         <label class="mb-1 block text-sm font-medium" for="notif-type">{{ t("web.notif.type") }}</label>
         <AppSelect id="notif-type" :model-value="notif.type" :options="typeOptions" @update:model-value="(value) => save({ type: value as NotificationType })" />
       </div>
 
-      <div v-if="sendsDeck(notif)">
+      <div v-if="!study && sendsDeck(notif)">
         <label class="mb-1 block text-sm font-medium" for="notif-batch">{{ t("web.notif.batch") }}</label>
         <AppSelect id="notif-batch" :model-value="String(notif.batchSize)" :options="batchOptions" @update:model-value="(value) => save({ batchSize: Number(value) })" />
       </div>
 
       <div>
-        <label class="mb-1 block text-sm font-medium" for="notif-tz">{{ t("web.notif.timezone") }}</label>
-        <AppSelect id="notif-tz" :model-value="notif.timezone" :options="timezoneOptions" @update:model-value="(value) => save({ timezone: value })" />
+        <label class="mb-1 block text-sm font-medium" :for="`${prefix}-tz`">{{ t("web.notif.timezone") }}</label>
+        <AppSelect :id="`${prefix}-tz`" :model-value="notif.timezone" :options="timezoneOptions" @update:model-value="(value) => save({ timezone: value })" />
         <!-- Reminders kept arriving at UTC hours for learners who never opened this list. -->
         <button
           v-if="deviceZone && notif.timezone !== deviceZone"
@@ -80,7 +80,7 @@
         </button>
       </div>
 
-      <div v-if="notif.type === 'contextual'">
+      <div v-if="!study && notif.type === 'contextual'">
         <label class="mb-1 block text-sm font-medium" for="notif-context">{{ t("web.notif.context") }}</label>
         <p id="notif-context-hint" class="mb-2 text-sm text-ink-muted">{{ t("web.notif.contextHint") }}</p>
         <textarea
@@ -109,6 +109,11 @@ import { t } from "../vue/i18n";
 import { reminders as notif } from "../vue/settings";
 import { fieldsOf, useScreen } from "../vue/use-screen";
 import AppSelect from "./AppSelect.vue";
+
+/** `study`: on the Ascent, where the reminder is of the day's plan; which words come at the other times is left to Settings. */
+const props = defineProps<{ study?: boolean }>();
+/** The sheet can open over the page that has the form in it, and a label must not name the other one's field. */
+const prefix = props.study ? "study" : "notif";
 
 const CHANNELS: NotificationChannel[] = ["bot", "web"];
 

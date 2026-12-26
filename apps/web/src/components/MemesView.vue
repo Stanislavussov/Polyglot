@@ -20,31 +20,37 @@
         <div class="min-w-0 space-y-4">
           <h2 ref="heading" tabindex="-1" class="scroll-mt-20 text-xl font-semibold outline-none [overflow-wrap:anywhere]">{{ t("web.memes.task") }}</h2>
 
-          <div v-if="review" ref="reply" class="scroll-mt-20 space-y-4 md:scroll-mt-6">
-            <TalkTranscript lang="en" :lines="[toldLine]" :show-mistakes="false" />
+          <div v-if="review || meaning" ref="reply" class="scroll-mt-20 space-y-4 md:scroll-mt-6">
+            <TalkTranscript v-if="review" lang="en" :lines="[toldLine]" :show-mistakes="false" />
             <div class="flex items-start gap-3">
               <MonsterFigure class="size-14 shrink-0 max-sm:hidden" face="happy" />
               <div role="status" class="min-w-0 flex-1 space-y-4 rounded-2xl bg-surface-muted px-4 py-3 sm:rounded-tl-md">
-                <p class="text-base [overflow-wrap:anywhere]">{{ review.comment }}</p>
-                <div v-if="review.fixes.length > 0" class="space-y-2">
-                  <h3 class="text-sm text-ink-muted">{{ t("web.memes.better") }}</h3>
-                  <ul class="space-y-2">
-                    <li v-for="fix in review.fixes" :key="fix.said" class="text-base [overflow-wrap:anywhere]">
-                      <span lang="en"><s>{{ fix.said }}</s> → <b>{{ fix.better }}</b></span>
-                      <span class="block text-sm">{{ fix.why }}</span>
-                    </li>
-                  </ul>
-                </div>
-                <div class="space-y-1">
-                  <h3 class="text-sm text-ink-muted">{{ t("web.memes.natural") }}</h3>
-                  <p lang="en" class="text-base [overflow-wrap:anywhere]">{{ review.natural }}</p>
-                </div>
-                <div v-if="review.words.length > 0">
-                  <h3 class="text-sm text-ink-muted">{{ t("web.explain.helpers") }}</h3>
-                  <ul class="mt-1 space-y-2">
-                    <SuggestedWord v-for="word in review.words" :key="word.text" v-bind="suggested(word.text)" @save="save(word.text)">{{ word.meaning }}</SuggestedWord>
-                  </ul>
-                </div>
+                <template v-if="review">
+                  <p class="text-base [overflow-wrap:anywhere]">{{ review.comment }}</p>
+                  <div v-if="review.fixes.length > 0" class="space-y-2">
+                    <h3 class="text-sm text-ink-muted">{{ t("web.memes.better") }}</h3>
+                    <ul class="space-y-2">
+                      <li v-for="fix in review.fixes" :key="fix.said" class="text-base [overflow-wrap:anywhere]">
+                        <span lang="en"><s>{{ fix.said }}</s> → <b>{{ fix.better }}</b></span>
+                        <span class="block text-sm">{{ fix.why }}</span>
+                      </li>
+                    </ul>
+                  </div>
+                  <div class="space-y-1">
+                    <h3 class="text-sm text-ink-muted">{{ t("web.memes.natural") }}</h3>
+                    <p lang="en" class="text-base [overflow-wrap:anywhere]">{{ review.natural }}</p>
+                  </div>
+                  <div v-if="review.words.length > 0">
+                    <h3 class="text-sm text-ink-muted">{{ t("web.explain.helpers") }}</h3>
+                    <ul class="mt-1 space-y-2">
+                      <SuggestedWord v-for="word in review.words" :key="word.text" v-bind="suggested(word.text)" @save="save(word.text)">{{ word.meaning }}</SuggestedWord>
+                    </ul>
+                  </div>
+                </template>
+                <template v-else-if="meaning">
+                  <p v-if="meaning.says" class="text-base font-semibold [overflow-wrap:anywhere]">{{ meaning.says }}</p>
+                  <p class="text-base [overflow-wrap:anywhere]">{{ meaning.joke }}</p>
+                </template>
               </div>
             </div>
             <div class="page-action">
@@ -71,7 +77,7 @@
                 <p v-else-if="answer?.status === 'other_language'" role="status" class="rounded-2xl bg-surface-muted px-4 py-3 text-base">{{ t("web.explain.otherLanguage", { language: languageName("en") }) }}</p>
               </template>
             </ComposerCard>
-            <button type="button" class="btn-secondary" :disabled="busy" @click="goOn"><SkipForward class="size-4 shrink-0" aria-hidden="true" />{{ t("web.snake.skip") }}</button>
+            <button type="button" class="btn-secondary max-w-full whitespace-normal text-center" :disabled="busy" @click="tellMeaning"><Lightbulb class="size-4 shrink-0" aria-hidden="true" />{{ t("web.memes.meaning") }}</button>
           </template>
         </div>
       </div>
@@ -99,7 +105,7 @@
 
 <script setup lang="ts">
 import { MAX_MEME_DESCRIPTION_LENGTH } from "@polyglot/core/meme-talk";
-import { SkipForward } from "lucide-vue-next";
+import { Lightbulb } from "lucide-vue-next";
 import { computed, nextTick, useTemplateRef, watch } from "vue";
 import { createMemeTalk } from "../client/meme-talk";
 import type { TalkLine } from "../lib/talk-transcript";
@@ -117,7 +123,7 @@ import SuggestedWord from "./SuggestedWord.vue";
 import TalkTranscript from "./TalkTranscript.vue";
 
 const talk = useScreen(createMemeTalk);
-const { answer, busy, dealFailed, failed, index, limit, round, told, words } = fieldsOf(talk);
+const { answer, busy, dealFailed, failed, index, limit, meaning, round, told, words } = fieldsOf(talk);
 const { save } = talk;
 const text = computed({ get: () => talk.get().text, set: talk.write });
 const meme = computed(talk.meme);
@@ -139,6 +145,13 @@ async function send(): Promise<void> {
   nextButton.value?.focus({ preventScroll: true });
   // On a phone the picture fills the screen: without this the answer lands below what is seen.
   reply.value?.scrollIntoView({ block: "start" });
+}
+
+async function tellMeaning(): Promise<void> {
+  talk.explain();
+  await nextTick();
+  nextButton.value?.focus({ preventScroll: true });
+  reply.value?.scrollIntoView({ block: "nearest" });
 }
 
 async function goOn(): Promise<void> {

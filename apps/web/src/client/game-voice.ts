@@ -1,7 +1,8 @@
 import type { AudioAccess } from "../lib/types";
 import type { Api } from "./api";
-import type { GameSwitches } from "./game-switches";
+import type { GameSwitchesState } from "./game-switches";
 import type { Speakers } from "./ports";
+import type { Store } from "./store";
 
 export interface SpokenWord {
   entryId: number | null;
@@ -11,7 +12,8 @@ export interface SpokenWord {
 
 export interface GameVoicePorts {
   api: Pick<Api, "audio" | "starterAudio">;
-  gameSwitches: GameSwitches;
+  /** The one all word games share, unless the place has a switch of its own. */
+  gameSwitches: Store<Pick<GameSwitchesState, "voice">>;
   speakers: Speakers;
 }
 

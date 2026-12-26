@@ -20,7 +20,7 @@
               @locked="showPlansFor"
               @notice="notice = $event"
             />
-            <SaveToggle :state="state" :pending="words.get().saving" @save="change('save')" @remove="change('remove')" @restore="change('restore')" />
+            <SaveToggle :state="state" :pending="words.busy()" @save="change('save')" @remove="change('remove')" @restore="change('restore')" />
           </div>
         </div>
         <WordHeadline :text="item.answer" :lang="lang" />
@@ -37,7 +37,7 @@ import type { SnakeItem } from "@polyglot/core/word-snake";
 import { Eye } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, ref } from "vue";
-import type { GameWords, WordChange } from "../client/game-words";
+import type { WordsInList, WordChange } from "../client/game-words";
 import { t } from "../vue/i18n";
 import { settings } from "../vue/settings";
 import type { AudioAccess } from "../lib/types";
@@ -50,11 +50,11 @@ import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
 type PlayedWord = Pick<SnakeItem, "entryId" | "starterId" | "answer" | "clue" | "clueLang">;
-const props = defineProps<{ item: PlayedWord; lang: string; audio: AudioAccess; words: GameWords }>();
+const props = defineProps<{ item: PlayedWord; lang: string; audio: AudioAccess; words: WordsInList }>();
 const emit = defineEmits<{ open: [open: boolean] }>();
 
 const named = computed(() => ({ ...props.item, lang: props.lang }));
-const state = computed(() => props.words.stateOf(props.item));
+const state = computed(() => props.words.stateOf(named.value));
 const failed = computed(() => props.words.hasFailed(named.value));
 const change = (how: WordChange) => props.words.change(named.value, how);
 const translated = ref(showGameTranslation.value);

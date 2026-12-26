@@ -1,7 +1,7 @@
 <template>
   <section ref="page" tabindex="-1" class="scroll-mt-24 space-y-4 outline-none">
     <template v-if="scene">
-      <BackLink inside href="/path/" :label="t('web.learn.hub.path.title')" @click="go($event, null)" />
+      <BackLink inside href="/path/" :label="t(pathTitle)" @click="go($event, null)" />
       <h1 class="page-title">{{ scene.skill.title }}</h1>
       <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
       <PathScene
@@ -17,25 +17,33 @@
       />
     </template>
     <template v-else>
-      <h1 v-if="!inSheet" class="page-title">{{ t(path.offered() && !path.free() ? "web.learn.hub.path.title" : "web.nav.progress") }}</h1>
+      <h1 v-if="!inSheet" class="page-title">{{ t(path.offered() && (!path.free() || shortOpen) ? pathTitle : "web.nav.progress") }}</h1>
 
       <LevelTest v-if="testing" :key="testing" :lang="testing" :in-sheet="inSheet" @done="path.tested" @close="path.leaveTest" />
       <template v-else>
-        <PathChoice v-if="path.asking()" :declined="path.free()" @choose="path.decide" />
+        <template v-if="path.asking() || changing">
+          <BackLink v-if="!path.asking()" inside href="/path/" :label="t(pathTitle)" @click.prevent="path.stay" />
+          <PathChoice :declined="path.free()" @choose="path.decide" />
+        </template>
         <template v-else-if="path.offered()">
           <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
           <button v-if="failed && !languages" type="button" class="btn-secondary" @click="path.plans.load">{{ t("web.common.retry") }}</button>
-          <div v-else-if="!languages" class="space-y-4" role="status" :aria-label="t('web.common.loading')">
+          <div v-else-if="!languages || !path.friendsKnown()" class="space-y-4" role="status" :aria-label="t('web.common.loading')">
             <div v-for="height in ['h-24', 'h-40', 'h-64']" :key="height" class="card"><div :class="['skeleton rounded-xl', height]" /></div>
           </div>
           <p v-else-if="!current" class="card text-base text-ink-muted">{{ t("web.path.level.none") }}</p>
           <template v-else>
-            <div v-if="languages.length > 1 && !arrived && !topicsOpen" class="flex flex-wrap gap-2">
+            <div v-if="languages.length > 1 && !arrived && !topicsOpen && !shortOpen" class="flex flex-wrap gap-2">
               <ToggleChip v-for="item in languages" :key="item.lang" :pressed="item.lang === current.lang" @click="path.choose(item.lang)">
                 <LangFlag :code="item.lang" />{{ languageName(item.lang) }}
               </ToggleChip>
             </div>
             <PathTopics v-if="topicsOpen" :setting-out="arrived" @next="path.openPlan" />
+            <template v-else-if="path.pickingShort() && current.plan">
+              <BackLink inside href="/path/" :label="t('web.path.choice.title')" @click.prevent="path.chooseWay" />
+              <PathShort :key="current.lang" :plan="current.plan" @choose="path.walk" />
+            </template>
+            <PathShortOver v-else-if="current.plan?.short?.over" :plan="current.plan" @ascent="path.decide('ascent')" @again="path.openShort" @free="path.decide('free')" />
             <PathResult
               v-else-if="arrived && current.level && current.plan"
               :in-sheet="inSheet"
@@ -52,20 +60,23 @@
               :lang="current.lang"
               :level="current.level"
               :plan="current.plan"
+              :tested="current.tested"
               :opens-at="current.opensAt"
               @save="path.save"
               @reload="path.plans.load"
               @test="path.test"
               @topics="path.openTopics"
-              @leave="path.decide(false)"
-              @play="path.setOut"
+              @leave="path.chooseWay"
               @open="go"
             />
-            <PathStart v-else :busy="saving" @test="path.test" @beginner="path.begin" />
+            <template v-else>
+              <BackLink inside href="/path/" :label="t('web.path.choice.title')" @click.prevent="path.chooseWay" />
+              <PathStart :busy="saving" @test="path.test" @beginner="path.begin" />
+            </template>
           </template>
         </template>
-        <!-- Under the plan, so it comes after it: otherwise the plan would push it down. Not beside a question of the way in. -->
-        <DoneSoFar v-if="path.settled() && !inSheet && !(path.settingOut() || arrived || topicsOpen)" />
+        <!-- For whoever has no plan here; with one, the figures and rewards are a page away and the day stands alone. -->
+        <DoneSoFar v-if="path.showsDone()" />
       </template>
     </template>
   </section>
@@ -79,6 +90,7 @@ import { t } from "../vue/i18n";
 import { isPlainClick } from "../lib/navigation";
 import { skillHref } from "../lib/path-stage";
 import { languageName } from "../vue/settings";
+import { pathTitle } from "../vue/study-way";
 import { fieldsOf, useScreen } from "../vue/use-screen";
 import BackLink from "./BackLink.vue";
 import DoneSoFar from "./DoneSoFar.vue";
@@ -88,13 +100,15 @@ import PathChoice from "./PathChoice.vue";
 import PathPlan from "./PathPlan.vue";
 import PathResult from "./PathResult.vue";
 import PathScene from "./PathScene.vue";
+import PathShort from "./PathShort.vue";
+import PathShortOver from "./PathShortOver.vue";
 import PathStart from "./PathStart.vue";
 import PathTopics from "./PathTopics.vue";
 import ToggleChip from "./ToggleChip.vue";
 
 /**
- * The way in is one: how to study, where the learner stands, the level found with the goal and the pace, the topics, the plan. What
- * is known already is not asked again.
+ * The way in is one: how to study, where the learner stands, the level found with the goal and the pace, the topics, the plan. A short
+ * route asks less: how to study, where the learner stands, for how many days. What is known already is not asked again.
  * `inSheet`: one of the first steps, over the page the learner is on; the sheet has the title.
  */
 const props = defineProps<{ inSheet?: boolean }>();
@@ -102,7 +116,7 @@ const emit = defineEmits<{ done: [] }>();
 
 const page = ref<HTMLElement | null>(null);
 const path = useScreen(createPath, { inSheet: props.inSheet, onTurn: turnTo, onDone: () => emit("done") });
-const { testing, arrived, topicsOpen, saving } = fieldsOf(path);
+const { testing, arrived, changing, saving, shortOpen, topicsOpen } = fieldsOf(path);
 const { languages, failed } = fieldsOf(path.plans);
 const current = computed(path.current);
 const scene = computed(path.scene);

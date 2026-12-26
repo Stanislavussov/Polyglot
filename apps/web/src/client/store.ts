@@ -49,6 +49,17 @@ export function createStore<S extends object>(initial: S): OwnStore<S> {
   };
 }
 
+/** Runs `act` each time what `read` says of the store becomes true. Goes on until the returned function is called. */
+export function onTurn(store: Pick<Store<unknown>, "subscribe">, read: () => boolean, act: () => void): () => void {
+  let was = read();
+  return store.subscribe(() => {
+    const is = read();
+    const turned = is && !was;
+    was = is;
+    if (turned) act();
+  });
+}
+
 /** Made when first asked for, and then always the same one. */
 export function once<T>(make: () => T): () => T {
   let made: { it: T } | null = null;

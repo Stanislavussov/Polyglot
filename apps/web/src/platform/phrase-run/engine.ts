@@ -71,9 +71,9 @@ class RunEngine implements DrawnRun {
     private readonly hero: Hero,
     private readonly world: World,
   ) {
-    const { phrases, calm, teach, threeLives, stackTips, dashTips, spare, shield, start, met, missed, canvas } =
+    const { phrases, calm, teach, short, threeLives, stackTips, dashTips, spare, shield, start, met, missed, canvas } =
       options;
-    const rules = { calm, teach, threeLives, met, missed, spare, shield };
+    const rules = { calm, teach, short, threeLives, met, missed, spare, shield };
     this.run = new Run(phrases, { ...rules, on: (event) => this.on(event) });
     this.lessonsLeft = teach ? LESSONS : 0;
     this.stackTips = stackTips;

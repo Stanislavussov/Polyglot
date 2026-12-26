@@ -1,6 +1,7 @@
+import type { ShortPlanDays } from "@polyglot/core/short-plan";
 import { nextStage, PATH_LANG_KEY, pathSkills, skillAfter, stageHref } from "../lib/path-stage";
-import type { PathLanguage, PathPatch, PathPlan, PathSkill } from "../lib/types";
-import type { Access } from "./access";
+import type { PathLanguage, PathPatch, PathPlan, PathSkill, ScenePlayed } from "../lib/types";
+import type { ClimbTogether } from "./climb-together";
 import type { DayPlace } from "./day-place";
 import type { FirstSteps } from "./first-steps";
 import type { Freshness } from "./freshness";
@@ -9,7 +10,7 @@ import type { Learner } from "./learner";
 import { createPlans, type Plans, type PlansPorts } from "./plans";
 import type { DeviceStorage } from "./ports";
 import { createStore, type Store } from "./store";
-import type { StudyWay } from "./study-way";
+import type { StudyWay, Way } from "./study-way";
 
 /** The skill whose scene is open, as the address says it. */
 interface ScenePlace {
@@ -33,9 +34,14 @@ export interface PathState {
   /** The level was found a moment ago. */
   arrived: boolean;
   topicsOpen: boolean;
+  /** The learner thinks again how to study. */
+  changing: boolean;
+  /** A short route was chosen and its length was not. */
+  shortOpen: boolean;
   saving: boolean;
   chosen: string | null;
   opened: ScenePlace | null;
+  friendsRead: boolean;
 }
 
 export interface PathOptions {
@@ -46,29 +52,34 @@ export interface PathOptions {
   onDone: () => void;
 }
 
+/**
+ * The way in is one: how to study, where the learner stands, the level found with the goal and the pace, the topics, the
+ * plan. A short route asks less: how to study, where the learner stands, for how many days. What is known already is not
+ * asked again.
+ */
 export interface PathScreen extends Store<PathState> {
   plans: Plans;
-  /** The plan is being tried out by a few; what was done is for everyone. */
+  /** A plan of one kind or the other is open here; what was done is for everyone. */
   offered: () => boolean;
   free: () => boolean;
   /** Whoever studies freely finds the way back here; the others are asked once. A plan in use is an answer too. */
   asking: () => boolean;
   current: () => PathLanguage | null;
+  /** The length of a short route is asked. Without the Ascent there is no plan but a route, so a language that has none is asked too. */
+  pickingShort: () => boolean;
+  /** The figures and rewards are here for whoever has no plan; with one they are a page away and the day stands alone. */
+  showsDone: () => boolean;
+  /** The friends' card stands in the middle of the plan: coming after it, it would push the rest down. */
+  friendsKnown: () => boolean;
   /** Null for an address with no such skill in it: that is the Path itself. */
   scene: () => OpenScene | null;
-  /** Chosen, with the level of this language still to be found. */
-  settingOut: () => boolean;
-  /** Who the learner is may come after the page; until then nobody knows whether there is a plan above the figures. */
-  settled: () => boolean;
   stop: () => void;
   choose: (lang: string) => void;
   open: (place: ScenePlace | null) => void;
   /** The learner says that the skill is theirs, or takes that back. */
   tick: (done: boolean) => void;
   begun: () => void;
-  played: () => void;
-  /** A game is a part of the day like the others and sets its plan going. */
-  setOut: () => void;
+  played: (result: ScenePlayed) => void;
   test: () => void;
   leaveTest: () => void;
   tested: () => Promise<void>;
@@ -77,39 +88,47 @@ export interface PathScreen extends Store<PathState> {
   /** After the level: the topics when there are none yet, else the plan. */
   goOn: () => void;
   openPlan: () => void;
-  decide: (on: boolean) => void;
+  decide: (way: Way) => void;
+  chooseWay: () => void;
+  /** With the way they have. */
+  stay: () => void;
+  openShort: () => void;
+  walk: (days: ShortPlanDays) => void;
   save: (patch: PathPatch) => void;
 }
 
 export function createPath(
   ports: PlansPorts & {
-    access: Pick<Access, "of">;
+    climbTogether: Pick<ClimbTogether, "get" | "load" | "subscribe">;
     dayPlace: Pick<DayPlace, "remember">;
     firstSteps: Pick<FirstSteps, "mark">;
     freshness: Freshness;
     language: Pick<Language, "t">;
     learner: Pick<Learner, "get" | "subscribe" | "change">;
     storage: DeviceStorage;
-    studyWay: Pick<StudyWay, "choosePath" | "topics">;
+    studyWay: Pick<StudyWay, "choosePath" | "hasAscent" | "hasPlan" | "keepShort" | "shortBegun" | "topics">;
   },
   { inSheet = false, onTurn, onDone }: PathOptions,
 ): PathScreen {
-  const { access, dayPlace, firstSteps, freshness, language, learner, storage, studyWay } = ports;
+  const { climbTogether, dayPlace, firstSteps, freshness, language, learner, storage, studyWay } = ports;
   const plans = createPlans(ports);
   const { get, set, subscribe } = createStore<PathState>({
     testing: null,
     arrived: false,
     topicsOpen: false,
+    changing: false,
+    shortOpen: studyWay.shortBegun(),
     saving: false,
     chosen: storage.get(PATH_LANG_KEY),
     opened: null,
+    friendsRead: inSheet || climbTogether.get().companions !== null,
   });
 
-  const offered = () => access.of("path") === "ok";
+  const { hasAscent, hasPlan: offered } = studyWay;
   const free = () => learner.get().me?.learnsByPath === false;
   function asking(): boolean {
     const { me } = learner.get();
-    if (!offered() || !me) return false;
+    if (!offered() || !me || get().shortOpen) return false;
     if (typeof me.learnsByPath === "boolean") return free();
     if (inSheet && me.firstSteps?.planBegun === false) return true;
     const { languages } = plans.get();
@@ -120,6 +139,8 @@ export function createPath(
     const { chosen } = get();
     return languages?.find(({ lang }) => lang === chosen) ?? languages?.[0] ?? null;
   }
+
+  const pickingShort = () => get().shortOpen || (!hasAscent() && current()?.plan?.short === null);
 
   function scene(): OpenScene | null {
     const { opened } = get();
@@ -149,8 +170,9 @@ export function createPath(
   async function show(lang: string): Promise<void> {
     await plans.levelFound();
     choose(lang);
-    set({ testing: null, arrived: true });
-    await onTurn("path-level");
+    const short = pickingShort();
+    set({ testing: null, arrived: !short });
+    await onTurn(short ? "path-short" : "path-level");
   }
 
   function openTopics(): void {
@@ -165,14 +187,21 @@ export function createPath(
   // Once an opening: were the answer to say again that it is time, nobody may be asked in a circle.
   const advised = new Set<string>();
   let wanted = false;
+  let climbing = false;
   function follow(): void {
     const now = offered() && !asking();
     if (now !== wanted) {
       wanted = now;
       if (now && !plans.get().languages) void plans.load();
     }
+    // Friends climb the Ascent alone. Whether it is open may be known only after the plan has come.
+    const climbs = hasAscent() && !asking() && !inSheet;
+    if (climbs !== climbing) {
+      climbing = climbs;
+      if (climbs) void climbTogether.load().then(() => set({ friendsRead: true }));
+    }
     const day = current();
-    if (!day?.plan?.adviceDue || inSheet || advised.has(day.lang)) return;
+    if (!day?.plan?.summariesDue.length || inSheet || advised.has(day.lang)) return;
     advised.add(day.lang);
     void plans.askAdvice(day.lang);
   }
@@ -189,11 +218,9 @@ export function createPath(
     asking,
     current,
     scene,
-    settingOut: () => offered() && !asking() && current() !== null && !current()?.plan,
-    settled() {
-      const { languages, failed } = plans.get();
-      return learner.get().me !== null && (!offered() || asking() || languages !== null || failed);
-    },
+    pickingShort,
+    showsDone: () => learner.get().me !== null && !inSheet && (!offered() || (free() && !get().shortOpen)),
+    friendsKnown: () => get().friendsRead || !hasAscent(),
     stop() {
       for (const end of ends) end();
     },
@@ -213,11 +240,16 @@ export function createPath(
       dayPlace.remember({ lang: now.lang, task: "practice", skill: now.skill.id });
       setOut(now);
     },
-    played() {
+    played(result) {
       const now = scene();
-      if (now) void plans.save({ lang: now.lang, skill: { id: now.skill.id, done: true }, practicedToday: true });
+      if (!now) return;
+      void plans.save({
+        lang: now.lang,
+        skill: { id: now.skill.id, done: true },
+        practicedToday: true,
+        scene: result,
+      });
     },
-    setOut: () => setOut(current()),
     test: () => set({ testing: current()?.lang ?? null }),
     leaveTest: () => set({ testing: null }),
     async tested() {
@@ -234,10 +266,39 @@ export function createPath(
     openTopics,
     goOn: () => (studyWay.topics().length > 0 ? openPlan() : openTopics()),
     openPlan,
-    decide(on) {
-      void studyWay.choosePath(on);
-      if (!on && inSheet) onDone();
-      else void onTurn();
+    decide(way) {
+      void studyWay.choosePath(way !== "free");
+      const now = current();
+      set({ changing: false, shortOpen: way === "short" });
+      studyWay.keepShort(way === "short" && !now?.plan);
+      if (way === "free" && inSheet) return onDone();
+      // From a short route to the Ascent: its goal and pace were never asked.
+      if (way === "ascent" && now?.plan?.short) {
+        void plans.save({ lang: now.lang, short: null });
+        set({ arrived: true });
+      }
+      void onTurn(way === "short" ? "path-short" : get().arrived ? "path-level" : undefined);
+    },
+    chooseWay() {
+      set({ shortOpen: false, changing: true });
+      void onTurn("path-choice");
+    },
+    stay() {
+      set({ changing: false });
+      void onTurn("path-today");
+    },
+    openShort() {
+      set({ shortOpen: true });
+      void onTurn("path-short");
+    },
+    walk(days) {
+      // The route may be the first answer to how they study: a level found earlier skips the question.
+      if (learner.get().me?.learnsByPath !== true) void studyWay.choosePath(true);
+      const now = current();
+      if (now) void plans.save({ lang: now.lang, short: days });
+      set({ shortOpen: false });
+      studyWay.keepShort(false);
+      openPlan();
     },
     save: (patch) => void plans.save(patch),
   };

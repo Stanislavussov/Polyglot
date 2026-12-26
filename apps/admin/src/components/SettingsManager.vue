@@ -1,129 +1,100 @@
 <template>
-  <div class="mt-6">
-    <div class="border-b border-gray-200">
-      <nav class="-mb-px flex space-x-6 overflow-x-auto" aria-label="Settings categories">
-        <button
-          v-for="tab in tabs"
-          :key="tab.key"
-          class="border-b-2 px-1 py-3 text-sm font-medium whitespace-nowrap"
-          :class="
-            activeTab === tab.key
-              ? 'border-indigo-500 text-indigo-600'
-              : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
-          "
-          @click="activeTab = tab.key"
-        >
-          {{ tab.label }}
-        </button>
-      </nav>
-    </div>
+  <div class="mt-6 gap-10 lg:grid lg:grid-cols-[13rem_1fr]">
+    <SelectField id="settings-tab" class="sm:hidden" label="Settings of" :model-value="active.key" :options="tabOptions" @update:model-value="openTab" />
+    <nav class="hidden flex-wrap gap-1 sm:flex lg:flex-col lg:flex-nowrap" aria-label="Settings">
+      <a
+        v-for="tab in SETTINGS_TABS"
+        :key="tab.key"
+        :href="settingsHref(tab)"
+        :aria-current="tab.key === active.key ? 'true' : undefined"
+        class="flex min-h-11 shrink-0 items-center rounded-md px-3 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 lg:min-h-9"
+        :class="tab.key === active.key ? 'bg-indigo-50 font-medium text-indigo-700' : 'text-gray-700 hover:bg-gray-100'"
+      >
+        {{ tab.label }}
+      </a>
+    </nav>
 
-    <div class="mt-6">
-      <!-- TTS needs a live model picker and a synthesis probe, neither of which the
-           generic key/value renderer can express, so it brings its own form. -->
-      <TtsSettingsForm v-if="activeTab === 'tts'" />
-      <!-- STT needs the same live model picker as TTS, so it also brings its own form. -->
-      <SttSettingsForm v-else-if="activeTab === 'stt'" />
-      <!-- Mentor needs the chat-model picker, so it also brings its own form. -->
-      <MentorSettingsForm v-else-if="activeTab === 'mentor'" />
-      <p v-else-if="loading" class="text-sm text-gray-400">Loading...</p>
-      <p v-else-if="loadError" class="text-sm text-red-600">{{ loadError }}</p>
-      <form v-else class="space-y-4" @submit.prevent="save">
-        <p class="text-sm text-gray-500">{{ activeTabDescription }}</p>
-        <div v-for="field in fields" :key="field.key" class="grid gap-2 sm:grid-cols-[180px_1fr] sm:items-start sm:gap-4">
-          <div class="flex items-start gap-1.5 pt-2">
-            <label :for="`s-${field.key}`" class="text-sm font-medium text-gray-700 capitalize">
-              {{ formatLabel(field.key) }}
-            </label>
-            <button
-              type="button"
-              class="group relative inline-flex rounded-full text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-              :aria-label="`${formatLabel(field.key)} description`"
-              :title="field.description"
-            >
-              <Info
-                class="mt-0.5 h-4 w-4 text-gray-400"
-                aria-hidden="true"
-              />
-              <span
-                role="tooltip"
-                class="pointer-events-none absolute left-1/2 top-6 z-10 hidden w-72 -translate-x-1/2 rounded-md bg-gray-900 px-3 py-2 text-xs font-normal leading-5 text-white shadow-lg group-hover:block group-focus-within:block"
-              >
-                {{ field.description }}
-              </span>
-            </button>
-          </div>
-          <div v-if="typeof field.value === 'boolean'" class="flex items-center gap-2">
+    <section class="mt-6 max-w-2xl lg:mt-0">
+      <h2 class="text-lg font-semibold text-gray-900">{{ active.label }}</h2>
+      <p class="mb-6 mt-1 text-sm text-gray-600">{{ active.about }}</p>
+
+      <!-- These three choose from a live list of models, which the plain form cannot show. -->
+      <TtsSettingsForm v-if="active.key === 'tts'" />
+      <SttSettingsForm v-else-if="active.key === 'stt'" />
+      <MentorSettingsForm v-else-if="active.key === 'mentor'" />
+      <p v-else-if="loading" class="text-sm text-gray-600">Loading...</p>
+      <AlertMessage v-else-if="loadError" role="alert">{{ loadError }}</AlertMessage>
+      <form v-else class="space-y-6" @submit.prevent="save">
+        <div v-for="field in fields" :key="field.key">
+          <div v-if="typeof field.value === 'boolean'" class="flex items-start gap-3">
             <input
               :id="`s-${field.key}`"
               v-model="form[field.key]"
               :name="field.key"
               type="checkbox"
-              class="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+              :aria-describedby="`about-${field.key}`"
+              class="mt-0.5 size-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
             />
+            <div>
+              <label :for="`s-${field.key}`" class="block text-sm font-medium text-gray-900">{{ field.label }}</label>
+              <p :id="`about-${field.key}`" class="text-sm text-gray-600">{{ field.about }}</p>
+            </div>
           </div>
-          <input
-            v-else
-            :id="`s-${field.key}`"
-            v-model="form[field.key]"
-            :name="field.key"
-            :type="typeof field.value === 'number' ? 'number' : 'text'"
-            class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-          />
+          <template v-else>
+            <label :for="`s-${field.key}`" class="block text-sm font-medium text-gray-900">{{ field.label }}</label>
+            <p :id="`about-${field.key}`" class="text-sm text-gray-600">{{ field.about }}</p>
+            <input
+              :id="`s-${field.key}`"
+              v-model="form[field.key]"
+              :name="field.key"
+              :type="typeof field.value === 'number' ? 'number' : 'text'"
+              step="any"
+              :aria-describedby="`about-${field.key}`"
+              :class="INPUT"
+            />
+          </template>
         </div>
 
-        <div v-if="saveError" class="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{{ saveError }}</div>
-        <div v-if="success" class="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-          Settings saved successfully
-        </div>
-        <div class="flex justify-end pt-2">
-          <button
-            type="submit"
-            class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-          >
-            Save Changes
-          </button>
-        </div>
+        <AlertMessage v-if="saveError" role="alert">{{ saveError }}</AlertMessage>
+        <AlertMessage v-if="success" tone="success" role="status">Saved</AlertMessage>
+        <AppButton type="submit" class="w-full sm:w-auto">Save</AppButton>
       </form>
-    </div>
+    </section>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Info } from "lucide-vue-next";
-import { computed, onMounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { settings } from "../lib/api";
+import {
+  SETTINGS_TABS,
+  type SettingsField,
+  type SettingsGroup,
+  type SettingsTab,
+  settingsHref,
+  settingsPlace,
+} from "../lib/settings-catalog";
 import MentorSettingsForm from "./MentorSettingsForm.vue";
 import SttSettingsForm from "./SttSettingsForm.vue";
 import TtsSettingsForm from "./TtsSettingsForm.vue";
+import AlertMessage from "./ui/AlertMessage.vue";
+import AppButton from "./ui/AppButton.vue";
+import SelectField from "./ui/SelectField.vue";
 
 type SettingsValue = string | number | boolean;
 type SettingsRecord = Record<string, SettingsValue>;
-type SettingsGroup =
-  | "ai-defaults"
-  | "notifications"
-  | "srs"
-  | "dictionary"
-  | "video-vocabulary"
-  | "tts"
-  | "stt"
-  | "mentor"
-  | "motivation";
-type FieldDescriptionMap = Record<SettingsGroup, Record<string, string>>;
+type ShownField = SettingsField & { value: SettingsValue };
 
-const tabs: Array<{ key: SettingsGroup; label: string }> = [
-  { key: "ai-defaults", label: "AI Defaults" },
-  { key: "notifications", label: "Notifications" },
-  { key: "srs", label: "SRS" },
-  { key: "dictionary", label: "Dictionary" },
-  { key: "video-vocabulary", label: "Video Vocabulary" },
-  { key: "tts", label: "Pronunciation" },
-  { key: "stt", label: "Voice input" },
-  { key: "mentor", label: "Mentor" },
-  { key: "motivation", label: "Motivation" },
-];
+const INPUT =
+  "mt-2 w-full max-w-md rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 
-const activeTab = ref<SettingsGroup>("ai-defaults");
+const active = ref<SettingsTab>(SETTINGS_TABS[0] as SettingsTab);
+const tabOptions = SETTINGS_TABS.map(({ key, label }) => ({ value: key, label }));
+
+function openTab(key: string): void {
+  const tab = SETTINGS_TABS.find((candidate) => candidate.key === key);
+  if (tab) location.assign(settingsHref(tab));
+}
 const form = reactive<SettingsRecord>({});
 const original = ref<SettingsRecord>({});
 const loading = ref(false);
@@ -131,69 +102,13 @@ const loadError = ref("");
 const saveError = ref("");
 const success = ref(false);
 
-const fieldDescriptions: FieldDescriptionMap = {
-  "ai-defaults": {
-    maxTokens: "Maximum number of tokens the AI may generate in one response. Higher values allow longer answers but cost more and take longer.",
-    temperature: "Controls randomness in AI output from 0 to 2. Lower values are more consistent; higher values are more creative.",
-    frequencyPenalty: "Reduces repeated words and phrases in AI output. Use higher values when responses become repetitive.",
-    maxRetries: "How many times Polyglot retries an AI request after validation or provider failures before returning an error.",
-    requestTimeoutMs: "Wall-clock budget in milliseconds for a single AI call (including retries) before it is aborted and the user sees a 'taking longer' message. Keep below 90000 (the bot's loader timeout) so the request is truly cancelled instead of abandoned.",
-  },
-  notifications: {
-    defaultTime:
-      "Local time seeded into a user's schedule the first time they enable notifications without having picked a time. Existing users keep the time they already have — changing this value does not move anyone, and has no observable effect at all until the next user opts in. 24-hour HH:MM format.",
-    defaultType: "Default notification source for users who have not chosen one: suggested words, SRS reviews, contextual prompts, or expressions (idioms, quotes, references).",
-    inactivityDays: "Number of inactive days after which notification handling treats a user as inactive.",
-  },
-  srs: {
-    minEaseFactor: "Lowest allowed SRS ease factor. This prevents difficult cards from becoming too aggressively scheduled.",
-    defaultEaseFactor: "Starting SRS ease factor for new cards before the user has review history.",
-  },
-  dictionary: {
-    flashcardLimit: "Cards in one review session: due cards first, then practice-ahead cards to fill it.",
-  },
-  tts: {},
-  stt: {},
-  mentor: {},
-  motivation: {
-    recordingEnabled: "Write momentum events — leave on; turning it off creates an unrecoverable gap in the journal.",
-    enabled: "/progress screen and the weekly line in notifications.",
-    praiseEnabled: "Milestone praise line on translation cards and session end.",
-    recoveryEnabled: "Welcome-back line after a 7+ day gap.",
-    progressGoalsEnabled: "Goal ladder on /progress: today's cards, the rhythm week and word milestones.",
-    progressDayTaskReviews: "Cards reviewed in a day to complete the day task.",
-    progressRhythmDays: "Learning days out of the last seven that make a rhythm week.",
-  },
-  "video-vocabulary": {
-    monthlyLimit: "Maximum number of videos a user can process per calendar month.",
-    minPhrases: "Floor for the per-video phrase target. Short videos generate at least this many phrases.",
-    maxPhrases: "Ceiling for the per-video phrase target. Long videos generate at most this many phrases.",
-    extractionModelId: "OpenRouter model ID used to extract vocabulary from video transcripts.",
-  },
-};
-
-const tabDescriptions: Record<SettingsGroup, string> = {
-  "ai-defaults": "Defaults applied to AI generation when a more specific model or workflow setting does not override them.",
-  notifications: "Defaults for scheduled notification timing, source selection, and inactivity handling.",
-  srs: "Scheduling parameters for spaced repetition cards and review intervals.",
-  dictionary: "Caps used when dictionary entries are selected for flashcards, notifications, and daily suggestions.",
-  "video-vocabulary": "Limits and AI model used when extracting vocabulary phrases from YouTube videos. Phrase count scales with video length between the min and max.",
-  tts: "Speech model, voice, and length cap for the pronunciation button on translation cards.",
-  stt: "Transcription model and length cap for voice messages sent to the bot.",
-  mentor: "Chat model and answer-length cap for the AI mentor mode. Empty model = follow the plan-default chain.",
-  motivation:
-    "Momentum recording and the praise / progress / recovery surfaces. Recording stays on; the three display switches ship off until calibration.",
-};
-
-const fields = computed(() =>
+const fields = computed<ShownField[]>(() =>
   Object.entries(original.value).map(([key, value]) => ({
-    key,
+    // A setting the API gained first is still shown and saved, under its own key.
+    ...(active.value.fields.find((field) => field.key === key) ?? { key, label: key, about: "" }),
     value,
-    description: descriptionFor(activeTab.value, key),
   })),
 );
-
-const activeTabDescription = computed(() => tabDescriptions[activeTab.value]);
 
 function toRecord(value: object): SettingsRecord {
   const record: SettingsRecord = {};
@@ -214,18 +129,6 @@ function syncForm(data: SettingsRecord): void {
   }
 }
 
-function formatLabel(key: string): string {
-  return key.replace(/([A-Z])/g, " $1").replace(/_/g, " ").trim();
-}
-
-function descriptionFor(group: SettingsGroup, key: string): string {
-  return fieldDescriptions[group][key] ?? `${formatLabel(key)} setting for the ${tabLabel(group)} configuration group.`;
-}
-
-function tabLabel(group: SettingsGroup): string {
-  return tabs.find((tab) => tab.key === group)?.label ?? group;
-}
-
 async function loadTab(group: SettingsGroup): Promise<void> {
   // TtsSettingsForm/SttSettingsForm load and save themselves; running the generic
   // loader for them would fetch a shape this component cannot render.
@@ -238,16 +141,18 @@ async function loadTab(group: SettingsGroup): Promise<void> {
     let data: SettingsRecord;
     if (group === "ai-defaults") data = toRecord(await settings.aiDefaults.get());
     else if (group === "notifications") data = toRecord(await settings.notifications.get());
-    else if (group === "srs") data = toRecord(await settings.srs.get());
     else if (group === "dictionary") data = toRecord(await settings.dictionary.get());
     else if (group === "motivation") data = toRecord(await settings.motivation.get());
     else data = toRecord(await settings.videoVocabulary.get());
 
+    // The answer for a tab that was left must not land in the form of the next one.
+    if (group !== active.value.key) return;
     original.value = data;
     syncForm(data);
+    loading.value = false;
   } catch {
-    loadError.value = "Failed to load settings";
-  } finally {
+    if (group !== active.value.key) return;
+    loadError.value = "The settings did not load";
     loading.value = false;
   }
 }
@@ -276,9 +181,10 @@ async function save(): Promise<void> {
   saveError.value = "";
   success.value = false;
   const payload = currentPayload();
+  const { key } = active.value;
 
   try {
-    if (activeTab.value === "ai-defaults") {
+    if (key === "ai-defaults") {
       await settings.aiDefaults.update({
         maxTokens: Number(payload.maxTokens),
         temperature: Number(payload.temperature),
@@ -286,20 +192,11 @@ async function save(): Promise<void> {
         maxRetries: Number(payload.maxRetries),
         requestTimeoutMs: Number(payload.requestTimeoutMs),
       });
-    } else if (activeTab.value === "notifications") {
-      await settings.notifications.update({
-        defaultTime: String(payload.defaultTime),
-        defaultType: String(payload.defaultType),
-        inactivityDays: Number(payload.inactivityDays),
-      });
-    } else if (activeTab.value === "srs") {
-      await settings.srs.update({
-        minEaseFactor: Number(payload.minEaseFactor),
-        defaultEaseFactor: Number(payload.defaultEaseFactor),
-      });
-    } else if (activeTab.value === "dictionary") {
+    } else if (key === "notifications") {
+      await settings.notifications.update({ defaultTime: String(payload.defaultTime) });
+    } else if (key === "dictionary") {
       await settings.dictionary.update(payload);
-    } else if (activeTab.value === "motivation") {
+    } else if (key === "motivation") {
       await settings.motivation.update({
         recordingEnabled: Boolean(payload.recordingEnabled),
         enabled: Boolean(payload.enabled),
@@ -311,27 +208,33 @@ async function save(): Promise<void> {
       });
     } else {
       await settings.videoVocabulary.update({
-        monthlyLimit: Number(payload.monthlyLimit),
         minPhrases: Number(payload.minPhrases),
         maxPhrases: Number(payload.maxPhrases),
         extractionModelId: String(payload.extractionModelId),
       });
     }
+    if (key !== active.value.key) return;
     original.value = payload;
     success.value = true;
   } catch (err) {
+    if (key !== active.value.key) return;
     saveError.value = err instanceof Error ? err.message : "Failed to save";
   }
 }
 
-watch(activeTab, (tab) => {
-  void loadTab(tab);
-});
+/** The address says what is open, so a setting can be linked to and "back" works. The server renders without the hash. */
+async function openFromAddress(): Promise<void> {
+  const place = settingsPlace(location.hash);
+  active.value = place?.tab ?? (SETTINGS_TABS[0] as SettingsTab);
+  await loadTab(active.value.key);
+  if (!place?.field) return;
+  await nextTick();
+  document.getElementById(`s-${place.field}`)?.focus();
+}
 
 onMounted(() => {
-  // `/settings#tts` opens a tab directly, for links from other pages. Read here: the server renders without the hash.
-  const linkedTab = tabs.find((tab) => `#${tab.key}` === location.hash);
-  if (linkedTab) activeTab.value = linkedTab.key;
-  void loadTab(activeTab.value);
+  window.addEventListener("hashchange", openFromAddress);
+  void openFromAddress();
 });
+onBeforeUnmount(() => window.removeEventListener("hashchange", openFromAddress));
 </script>

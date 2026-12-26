@@ -187,7 +187,8 @@ export function fixtures(long, ui = "en") {
     languages: [
       {
         lang: "en",
-        level: { title: long ? W.sentence : "You are between A2 and B1", text: long ? W.sentence : "Simple conversations are yours. Next: telling and explaining." },
+        level: { title: long ? W.sentence : "You are between A2 and B1", text: long ? W.sentence : "Simple conversations are yours. Next: telling and explaining.", from: long ? "B2" : "B1" },
+        tested: true,
         opensAt: null,
         plan: {
           goal: "B2",
@@ -203,12 +204,14 @@ export function fixtures(long, ui = "en") {
           advice: {
             text: long
               ? `${W.sentence} ${W.sentence} ${W.sentence}`
-              : "You tell stories well. Next, work on asking for advice: it is what your talks lacked.",
+              : "You studied almost every day and practised telling stories. Next, take up asking for advice: it is what your talks lacked.",
             focus: [],
             minutes: 10,
           },
           note: process.env.PATH_NOTE ? (long ? `${W.sentence} ${W.sentence}` : "I want to watch films without subtitles.") : null,
-          adviceDue: false,
+          month: long ? `${W.sentence} ${W.sentence} ${W.sentence}` : "This month you practised telling stories and explaining the way. The past tense came back more than once: \u201cI went yesterday\u201d.",
+          summariesDue: [],
+          short: null,
           // The real texts: C1 has the longest ones.
           stages: pathStages(level).map((stage, at) => ({
             id: stage.id,
@@ -217,7 +220,7 @@ export function fixtures(long, ui = "en") {
           })),
         },
       },
-      { lang: "de", level: null, opensAt: null, plan: null },
+      { lang: "de", level: null, tested: false, opensAt: null, plan: null },
     ],
   };
   const video = { id: 1, videoId: "dQw4w9WgXcQ", channel: long ? "Easy Languages Channel Official" : "Easy German", title: long ? W.sentence : "Morning routine", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", durationSeconds: 754, language: "de", status: "completed", createdAt: "2026-12-01T10:00:00Z" };
@@ -285,7 +288,7 @@ export function fixtures(long, ui = "en") {
       ],
       mistakes: [{ id: 5, turnId: 2, fragment: "habe", correction: "bin", category: "tense", explanation: W.sentence, example: "Ich bin gegangen." }],
     },
-    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false, picked: false, levelTested: false, planBegun: false, ...(process.env.FIRST_STEPS === "1" ? {} : JSON.parse(process.env.FIRST_STEPS)) } : null, installOfferDue: true, username: W.user, plan: "free", planLabel: "Free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), learnsByPath: process.env.PATH_CHOICE === "free" ? false : null, learningTopics: !process.env.TOPICS ? [] : long ? ["interview", "Gemeinschaftsproduktionsgesellschaften", "moving", "business", "it"] : ["it", "biology"], access: { radio: "ok", memes: "ok", rules: "ok", path: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
+    "GET /me": { id: 1, firstSteps: process.env.FIRST_STEPS ? { setupDone: false, picked: false, levelTested: false, planBegun: false, ...(process.env.FIRST_STEPS === "1" ? {} : JSON.parse(process.env.FIRST_STEPS)) } : null, installOfferDue: true, username: W.user, plan: "free", planLabel: "Free", onboarded: true, interfaceLang: ui, friendRequests: 1, newWords: 2, newReactions: 1, dictionaryInvites: 1, newRewards: process.env.REWARDS ? ["fox", "team_squad"] : [], showsProgress: true, features: { progress: true }, offersLevelTest: Boolean(process.env.LEVEL), learnsByPath: process.env.PATH_CHOICE === "free" ? false : null, learningTopics: !process.env.TOPICS ? [] : long ? ["interview", "Gemeinschaftsproduktionsgesellschaften", "moving", "business", "it"] : ["it", "biology"], access: { radio: "ok", memes: "ok", rules: "ok", path: "ok", shortRoute: "ok", lesson: "ok", mistakes: "ok", talk: "ok", video: "ok", clarification: "ok", pronunciation: "ok", voiceInput: "ok", photoTranslate: "ok", mentor: "ok", etymology: "ok", ...(process.env.ACCESS ? JSON.parse(process.env.ACCESS) : {}) }, profile: process.env.MONSTER === "own" ? { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Bublik", monster: BUILT_MONSTER } : null },
     "GET /friends": { items: ["incoming", "friend", "friend", "outgoing"].map((state, i) => ({ id: i + 2, state, newWords: i === 1 ? 2 : 0, newReactions: i === 2 ? 3 : 0, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Bagel", "Brave Crab", "Bodrý Krab", "Fluffy Bagel"][i], monster: ["pear", "ghost", "round", "cube"].map((body) => ({ ...BUILT_MONSTER, body }))[i] })) },
     "GET /dictionary-invitations": { items: [{ sharedId: 1, name: long ? "W".repeat(32) : "Kitchen", icon: "🍳", words: long ? 500 : 12, admin: { nickname: long ? "W".repeat(20) : "Brave Crab", monster: BUILT_MONSTER } }] },
     "GET /rewards": { days: long ? 3 : 8, addedToday: !long, earned: long ? [] : ["fox", "owl", "team_squad", "study_torch", "study_compass"] },
@@ -308,9 +311,52 @@ export function fixtures(long, ui = "en") {
     },
     "POST /friends/3/words/seen": { newWords: 0, newReactions: 0 },
     "POST /friends/invite": { token: "audit" },
+    "GET /path/history": (_, query) => {
+      const lang = long ? "de" : "en";
+      const talk = [
+        { role: "assistant", content: long ? W.sentence : "So, what happened?", meaning: W.tr },
+        { role: "user", content: long ? W.sentence : "I have went there last summer", better: { said: "I have went", say: long ? W.sentence : "I went" } },
+      ];
+      const words = Array.from({ length: long ? 40 : 4 }, (_, i) => (i % 3 ? W.word : W.tr));
+      const scene = (kind = "scene") => ({
+        kind, lang, skill: "B2.1.1", title: long ? W.sentence : "Рассказать историю из своей жизни",
+        aims: [1, 2, 3].map((n) => ({ aim: long ? W.sentence : `Aim ${n}`, said: long ? W.sentence : "It happened last summer" })),
+        better: [{ said: "I have went", say: long ? W.sentence : "I went" }],
+        lines: talk,
+      });
+      const level = { kind: "level", lang, title: long ? W.sentence : "You are between A2 and B1", text: W.sentence };
+      return query.get("month")
+        ? { month: "2026-11", earlier: null, days: [{ day: "2026-11-30", items: [level] }] }
+        : {
+            month: "2026-12", earlier: "2026-11",
+            days: [
+              { day: "2026-12-26", items: [{ kind: "repeated", lang, words }, { kind: "saved", lang, words }, { kind: "learnt", lang: "cs", words }, scene(), { kind: "step", lang: "cs", skill: "B2.1.2", title: long ? W.sentence : "Описать вещь так, чтобы её узнали" }, { kind: "week", lang, text: W.sentence }] },
+              { day: "2026-12-24", items: [{ kind: "repeated", lang, words: [W.word] }, { kind: "month", lang, text: W.sentence }] },
+            ],
+          };
+    },
+    "GET /path/together": {
+      companions: ["asks", "together", "together", "asked"].map((state, i) => ({
+        id: i + 2,
+        state,
+        nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : ["Brave Crab", "Quiet Fox", "Old Owl", "Red Lynx"][i],
+        monster: { ...BUILT_MONSTER, ...(i % 2 ? { body: "ghost" } : {}) },
+        climb: state === "together" ? { studiedToday: i === 1, places: [{ lang: i === 1 ? "en" : "de", level: "B1", stepsDone: i * 2, steps: 18 }] } : null,
+      })),
+    },
+    "PUT /path/together/7": {
+      companions: [{ id: 7, state: "asked", nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Calm Bear", monster: BUILT_MONSTER, climb: null }],
+    },
+    "DELETE /path/together/7": { companions: [] },
+    "GET /path/together/friends": { friends: [{ id: 7, nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Calm Bear", monster: BUILT_MONSTER }] },
+    "POST /path/together/link": { token: "c.audit" },
     "POST /friends/invite/word": { token: "w.audit", word: { original: W.word, sourceLang: "de", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }] } },
-    // One canned answer per address, so the link with a word stands for both.
-    "POST /friends/invite/open": { status: "open", inviter: { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } }, word: { original: W.word, sourceLang: "de", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }, { lang: "cs", text: W.word }] } },
+    "POST /friends/invite/open": ({ token }) => ({
+      status: "open",
+      inviter: { nickname: long ? "WWWWWWWWWWWWWWWWWWWW" : "Brave Crab", monster: { ...BUILT_MONSTER, body: "ghost" } },
+      climb: token.startsWith("c."),
+      word: token.startsWith("c.") ? null : { original: W.word, sourceLang: "de", emoji: "🏰", meanings: [{ lang: "ru", text: W.tr }, { lang: "cs", text: W.word }] },
+    }),
     "POST /promo/check": { status: "open", features: long ? ["etymology", "clarification", "pronunciation", "voiceInput", "mentor"] : ["etymology"], days: 60 },
     "POST /promo/activate": { status: "granted", features: ["etymology"], expiresAt: "2027-02-21T00:00:00Z" },
     "GET /settings": settings,
@@ -370,12 +416,13 @@ export function fixtures(long, ui = "en") {
     "POST /translate/etymology": { etymology: W.sentence },
     ...grammarFixtures(long, ui),
     "GET /path": path,
-    "PUT /path": ({ skill, minutes, practicedToday, note }) => ({
+    "PUT /path": ({ skill, minutes, practicedToday, note, short, level: from }) => ({
       languages: path.languages.map((item) => {
         if (!item.plan) return item;
         const tasks = (minutes ? dayAt(minutes) : item.plan.tasks).map((task) => (task.id === "practice" && practicedToday ? { ...task, done: true, count: 1 } : task));
         const stages = item.plan.stages.map((stage) => ({ ...stage, skills: stage.skills.map((one) => (one.id === skill?.id ? { ...one, done: skill.done } : one)) }));
-        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, note: note ?? item.plan.note, tasks, stages } };
+        const named = from === undefined ? item.level : { ...item.level, from };
+        return { ...item, level: named, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, note: note ?? item.plan.note, short: short ? { days: short, day: 1, over: false, practised: [] } : null, tasks, stages } };
       }),
     }),
     // Every line of the learner gets one more aim done.
@@ -527,23 +574,39 @@ export function fixtures(long, ui = "en") {
       definition: long ? W.sentence : "ein Gebäude, in dem Menschen wohnen",
       example: long ? W.sentence : "Das Haus hat einen kleinen Garten.",
     }),
-    // The first two words have their whole card ready, "Katze" goes to the live translator.
-    "GET /onboarding": {
-      onboarded: false,
-      step: 0,
-      hookWords: { de: [W.word, "Feierabend", "Katze"] },
-      demoCards: [
-        { ...card, audio: { langs: ["de", "en"], access: "ok" } },
-        {
-          ...card,
-          original: "Feierabend",
-          emoji: "🍻",
-          sourceUsage: { ...card.sourceUsage, headword: "der Feierabend", synonyms: ["Dienstschluss"] },
-          senses: null,
-        },
-      ],
+    "GET /onboarding": { onboarded: false, step: 0 },
+    "GET /onboarding/words": {
+      audio: "ok",
+      words: (() => {
+        const met = [
+          { starterId: "bottle", answer: "Flasche", clue: long ? W.tr2 : "бутылка" },
+          { starterId: "tree", answer: "Baum", clue: long ? W.tr2 : "дерево" },
+          { starterId: "house", answer: "Haus", clue: "дом" },
+        ].map((item) => ({ entryId: null, ...item, lang: "de", due: false }));
+        const feed = createFeedSession(
+          met.map((item, i) => {
+            const options = [{ text: long ? "das Schwimmbad" : "Hund", lang: "de", meaning: "собака" }, { text: "Katze", lang: "de", meaning: "кошка" }];
+            options.splice(i, 0, { text: item.answer, lang: "de", meaning: item.clue });
+            return { ...item, options, right: i };
+          }),
+        );
+        const items = met.slice(1).map((item) => ({ ...item, kind: "word", level: "A1" }));
+        return { feed: { ...feed, goal: met.length }, snake: createSnakeSession({ seed: "audit", languageCode: "de", level: "A1", items }) };
+      })(),
     },
-    "POST /onboarding/complete": { trial: { days: 7, words: 100, extraDays: 7 } },
+    "POST /onboarding/words": ({ id }) => ({ entryId: { bottle: 910, tree: 911, house: 912 }[id] }),
+    "POST /onboarding/complete": {
+      trial: { days: 7, words: 100, extraDays: 7 },
+      offer: {
+        plan: "pro",
+        label: long ? "Professional" : "Pro",
+        firstMonthCents: long ? 525 : 500,
+        fullPriceCents: long ? 1050 : 1000,
+        endsAt: new Date(Math.ceil(Date.now() / 86400000) * 86400000).toISOString(),
+        features: ["clarification", "pronunciation", "voiceInput", "photoTranslate", "mentor", "etymology"],
+        renews: true,
+      },
+    },
     "POST /translate/save": { entryId: 1 },
     "GET /word-picker/presets": {
       presets: ["dark-past", "self-contradicting", "said-vs-meant", "hidden-sting", "beyond-very", "born-online", "false-friends", "added-in-admin"].map((slug, i) => ({

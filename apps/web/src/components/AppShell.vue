@@ -79,71 +79,14 @@
     <main tabindex="-1" class="relative flex min-w-0 flex-1 flex-col outline-none">
       <!-- In onboarding too: walking it is what a test account is for. -->
       <TestAccountBar />
-      <!-- No way to close it while the site is in beta. Not in onboarding, which has one thing to finish. -->
-      <BetaBar v-if="!onboarding" />
-      <!-- Silent by default: a reward just earned shows once, the install offer only on the start page, never over a task. -->
-      <Transition name="collapse">
-        <div v-if="stripNews" class="collapse-box">
-          <div>
-            <TopStrip
-              v-if="stripNews === 'second-way'"
-              :text="t('web.passkey.strip')"
-              href="/settings/"
-              :hide-label="t('web.push.noticeClose')"
-              @open="openSecondWay"
-              @hide="client.secondWay.end"
-            />
-            <TopStrip
-              v-else-if="stripNews === 'reward'"
-              :text="t('web.rewards.new', { name: rewardNames(t, shell.newRewards()) })"
-              href="/progress/"
-              :hide-label="t('web.push.noticeClose')"
-              @open="navigate('progress')"
-              @hide="client.open(markRewardsSeen)"
-            />
-            <InstallBanner v-else @install="client.install.accept" @later="client.install.answer('later')" />
-          </div>
-        </div>
-      </Transition>
-      <div v-if="updateReady || offline" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
-        <div v-if="updateReady" class="flex flex-wrap items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
-          <RefreshCw class="size-5 shrink-0" aria-hidden="true" />
-          <span class="min-w-0 flex-1">{{ t("web.pwa.updateText") }}</span>
-          <button type="button" class="btn-primary" @click="client.updates.apply">{{ t("web.pwa.updateButton") }}</button>
-        </div>
-        <p v-else role="status" class="flex items-center gap-2 rounded-2xl bg-surface-muted px-4 py-3 text-sm text-ink-muted">
-          <WifiOff class="size-5 shrink-0" aria-hidden="true" />
-          <span class="min-w-0 flex-1">{{ t("web.pwa.offline") }}</span>
-        </p>
-      </div>
-      <div v-if="pushOffer || pushSwitched" class="mx-auto max-w-6xl px-4 pt-3 sm:px-6 md:px-8">
-        <div v-if="pushOffer" class="flex flex-wrap items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
-          <span class="min-w-0 flex-1">{{ t("web.push.bannerText") }}</span>
-          <button type="button" class="btn-primary" @click="pushes.accept">{{ t("web.push.bannerEnable") }}</button>
-          <button type="button" class="btn-secondary" @click="pushes.decline">{{ t("web.push.bannerDismiss") }}</button>
-        </div>
-        <p v-else role="status" class="flex items-center gap-2 rounded-2xl bg-primary-soft px-4 py-3 text-sm text-primary-soft-fg">
-          <span class="min-w-0 flex-1">{{ t("web.push.switched") }}</span>
-          <button type="button" class="-my-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface" :aria-label="t('web.push.noticeClose')" @click="pushes.noticeRead">
-            <X class="size-4" aria-hidden="true" />
-          </button>
-        </p>
-      </div>
+      <SiteBanner :page="page" :address="address" @navigate="navigate" @start="startStep" />
       <!-- Phones: room under the page for the quick buttons. A flex column that fills the screen, so a chat page can
            set its question box at the foot of the screen even when the conversation is short. -->
       <div
         class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-[calc(var(--dock-h)+var(--bar-room,0px)+1.5rem)] pt-6 sm:px-6 md:px-8 md:py-10"
         :style="{ '--dock-h': `${dockHeight + pathBarHeight}px`, '--bar-gap': pathBarHeight ? '0.5rem' : undefined }"
       >
-        <!-- Folds away: the last step may be done right under it. -->
-        <Transition name="collapse">
-          <div v-if="stepsLeft.length" class="collapse-box">
-            <div><FirstSteps class="mb-6" :steps="stepsLeft" @start="startStep" @hide="client.firstSteps.hide" /></div>
-          </div>
-        </Transition>
-        <!-- One invitation at a time: the first steps come first. -->
-        <LevelOffer v-if="shell.levelOffered(page)" class="mb-6" @open="setOut" @hide="client.firstSteps.hideLevelOffer" />
-        <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
+        <LockedPage v-if="closedPage" :id="closedPage" :title="t(pageTitle(page))" />
         <component :is="content" v-else :key="`${address}#${visit}`" />
         <PathBar v-if="pathBar" :stage="pathBar.stage" :page="page" @go="follow" />
       </div>
@@ -161,29 +104,26 @@
 
 <script setup lang="ts">
 import { DialogClose, DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from "reka-ui";
-import { Menu, PanelLeft, RefreshCw, WifiOff, X } from "lucide-vue-next";
+import { Menu, PanelLeft, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { markRewardsSeen, rewardNames } from "../client/progress";
 import { createShell } from "../client/shell";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../vue/touch-scroll-lock";
 import { arrive, openAddress } from "../dom/came-from";
 import { navigationStep } from "../lib/navigation";
 import { client } from "../vue/client";
-import { PAGE_PATH, PAGE_TITLE, pageAt } from "../lib/pages";
+import { PAGE_PATH, pageAt } from "../lib/pages";
 import { t } from "../vue/i18n";
 import type { FirstStepId } from "../client/first-steps";
 import { returnToFirstSteps } from "../vue/first-steps";
-import { inviteTokenIn } from "../lib/invite-link";
 import { friendNews } from "../vue/friend-news";
 import { ownMonster } from "../vue/own-monster";
+import { pageTitle, pathTitle } from "../vue/study-way";
 import { fieldsOf, useScreen } from "../vue/use-screen";
 import { showTabIcon } from "../dom/tab-icon";
 import type { PageName } from "../lib/types";
 import { welcomeUrl } from "../lib/return-path";
 import { dockHeight, pathBarHeight } from "../vue/mobile-dock";
-import BetaBar from "./BetaBar.vue";
-import FirstSteps from "./FirstSteps.vue";
 import FirstStepSheet from "./FirstStepSheet.vue";
 import ConnectExtensionView from "./ConnectExtensionView.vue";
 import DictionaryView from "./DictionaryView.vue";
@@ -192,7 +132,6 @@ import GrammarCheckView from "./GrammarCheckView.vue";
 import HomeLink from "./HomeLink.vue";
 import GamesView from "./GamesView.vue";
 import LearnView from "./LearnView.vue";
-import LevelOffer from "./LevelOffer.vue";
 import LessonView from "./LessonView.vue";
 import MistakesView from "./MistakesView.vue";
 import TalkView from "./TalkView.vue";
@@ -208,7 +147,9 @@ import PaidFeatureSheet from "./PaidFeatureSheet.vue";
 import { planRowIn } from "../lib/plan-rows";
 import { closePlans, plansFor, showPlansFor } from "../vue/paid-features";
 import PathBar from "./PathBar.vue";
+import PathHistoryView from "./PathHistoryView.vue";
 import PathView from "./PathView.vue";
+import ProgressView from "./ProgressView.vue";
 import PlanView from "./PlanView.vue";
 import PromoView from "./PromoView.vue";
 import ReportSheet from "./ReportSheet.vue";
@@ -216,12 +157,11 @@ import ReviewView from "./ReviewView.vue";
 import SettingsView from "./SettingsView.vue";
 import { captureEarlyInput, rememberTitle } from "../vue/early-input";
 import AppToast from "./AppToast.vue";
-import InstallBanner from "./InstallBanner.vue";
 import InstallGuide from "./InstallGuide.vue";
 import ShareWordSheet from "./ShareWordSheet.vue";
 import ShellSkeleton from "./ShellSkeleton.vue";
+import SiteBanner from "./SiteBanner.vue";
 import TestAccountBar from "./TestAccountBar.vue";
-import TopStrip from "./TopStrip.vue";
 import TranslateView from "./TranslateView.vue";
 import ArticlesView from "./ArticlesView.vue";
 import VideosView from "./VideosView.vue";
@@ -248,16 +188,12 @@ const props = defineProps<{ page: PageName }>();
 
 const shell = useScreen(createShell);
 const { ready } = fieldsOf(shell);
-const { pushes } = client;
-const { offered: pushOffer, switched: pushSwitched } = fieldsOf(pushes);
-const { ready: updateReady } = fieldsOf(client.updates);
-const { offline } = fieldsOf(client.connection);
 
 const views = {
   translate: TranslateView,
   dictionary: DictionaryView,
   review: ReviewView,
-  progress: PathView,
+  progress: ProgressView,
   welcome: WelcomeView,
   settings: SettingsView,
   plan: PlanView,
@@ -290,11 +226,14 @@ const views = {
   friend: FriendView,
   words: FriendWordsView,
   path: PathView,
+  pathHistory: PathHistoryView,
 } as const;
 
 function setTitle(target: PageName): void {
-  document.title = `${t(PAGE_TITLE[target])} — Polyglot Monster`;
+  document.title = `${t(pageTitle(target))} — Polyglot Monster`;
 }
+// What the plan is called is known with the account, which may come after the page.
+watch(pathTitle, () => ready.value && setTitle(page.value));
 
 // Each page is its own Astro document; switching views in place keeps the menu from re-rendering on every click.
 const page = ref<PageName>(props.page);
@@ -314,11 +253,6 @@ function show(target: PageName): void {
   address.value = addressNow();
   setTitle(target);
   drawerOpen.value = false;
-}
-
-function setOut(): void {
-  shell.setOut();
-  navigate("path");
 }
 
 function navigate(target: PageName): void {
@@ -374,9 +308,6 @@ onMounted(async () => {
   showPlansFor(askedFor);
 });
 
-const stepsLeft = computed(() =>
-  shell.stepsLeft(page.value, inviteTokenIn(window.location.pathname + window.location.search) !== null),
-);
 
 const stepOpen = ref<FirstStepId | null>(null);
 
@@ -384,8 +315,6 @@ function startStep(id: FirstStepId): void {
   stepOpen.value = id;
   shell.startStep(id);
 }
-
-const stripNews = computed(() => shell.strip(page.value));
 
 // Each page's title, for the next visit's loader (switches happen in place, so watch the page too).
 watch([ready, page], ([isReady]) => {
@@ -395,11 +324,6 @@ watch([ready, page], ([isReady]) => {
 watch([ready, page], ([isReady, current]) => {
   if (isReady) shell.shows(current);
 });
-
-function openSecondWay(): void {
-  client.secondWay.accept();
-  navigate("settings");
-}
 
 let swipeStart: SwipePoint | null = null;
 

@@ -46,6 +46,7 @@ export const PLAN_ROW_ICON: Record<PlanRowId, Component> = {
   extension: Puzzle,
   photo: Camera,
   path: FlagTriangleRight,
+  shortRoute: FlagTriangleRight,
 };
 
 export const featureAccess = client.access.of;

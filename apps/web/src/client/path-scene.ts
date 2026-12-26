@@ -1,4 +1,4 @@
-import type { PathSkill, Phrase, SceneTurn } from "../lib/types";
+import type { PathSkill, Phrase, SceneLine, ScenePlayed, SceneTurn } from "../lib/types";
 import type { Api } from "./api";
 import type { Language } from "./language";
 import { type MentorLimit, mentorRefusal } from "./mentor-refusal";
@@ -6,16 +6,6 @@ import type { Offers } from "./offers";
 import type { DeviceStorage, Haptics } from "./ports";
 import { createSaves, type Saves } from "./saves";
 import { createStore, type Store } from "./store";
-
-export interface SceneLine {
-  role: "user" | "assistant";
-  content: string;
-  /** Of the other person's line: its translation. */
-  meaning?: string;
-  /** Of the learner's line: what to say better in it, and the aims it got done, by number. */
-  better?: SceneTurn["better"];
-  got?: number[];
-}
 
 interface Played {
   lines: SceneLine[];
@@ -34,8 +24,6 @@ export interface PathSceneState extends Played {
   limit: MentorLimit | null;
   errorText: string | null;
   answer: string;
-  /** The lines whose translation is open. */
-  translated: ReadonlySet<number>;
 }
 
 export interface PathScene extends Store<PathSceneState> {
@@ -48,7 +36,6 @@ export interface PathScene extends Store<PathSceneState> {
   write: (answer: string) => void;
   /** The line shows at once; false: it did not get through and is taken back into the box. */
   say: () => Promise<boolean>;
-  translate: (line: number) => void;
   saveWord: (word: string) => void;
 }
 
@@ -69,7 +56,7 @@ export function createPathScene(
     offers: Pick<Offers, "show">;
     storage: DeviceStorage;
   },
-  { lang, skill, onDone }: { lang: string; skill: PathSkill; onDone: () => void },
+  { lang, skill, onDone }: { lang: string; skill: PathSkill; onDone: (played: ScenePlayed) => void },
 ): PathScene {
   const { api, haptics, language, offers, storage } = ports;
   const of = `${lang}/${skill.id}`;
@@ -91,7 +78,6 @@ export function createPathScene(
     limit: null,
     errorText: null,
     answer: "",
-    translated: new Set(),
   });
   const saves = createSaves({}, { atOnce: true });
   let untold = before?.untold ?? false;
@@ -110,7 +96,12 @@ export function createPathScene(
     if (!untold || gone) return;
     untold = false;
     keep();
-    onDone();
+    const { aims, lines } = get();
+    onDone({
+      said: aims.map((aim) => aim ?? ""),
+      better: lines.flatMap(({ better }) => better ?? []),
+      lines: lines.slice(-MAX_LINES),
+    });
   }
 
   function take(turn: SceneTurn): void {
@@ -167,7 +158,7 @@ export function createPathScene(
     },
     async begin() {
       const earlier = played();
-      set({ ...fresh(), answer: "", translated: new Set() });
+      set({ ...fresh(), answer: "" });
       if (await ask("web.common.error")) return true;
       set(earlier);
       return false;
@@ -184,7 +175,6 @@ export function createPathScene(
       set({ lines, answer: get().answer || answer });
       return false;
     },
-    translate: (line) => set({ translated: new Set([...get().translated, line]) }),
     saveWord: (word) => void saves.save(word, () => api.savePathWord(lang, word)),
   };
 }

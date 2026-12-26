@@ -132,7 +132,12 @@ it("moves the reminders to the installed app", async () => {
   const moved = { ...pushed, notifications: { ...pushed.notifications, channel: "web" } };
   const answers = { "GET /settings": pushed, [subscribe]: moved };
   const visit = (options: object, more: Answers = {}, kept = {}) =>
-    open("plan", "/plan/", { ...answers, ...more }, { kept, before: () => device({ installed: true, ...options }) });
+    open(
+      "translate",
+      "/translate/",
+      { ...answers, ...more },
+      { kept, before: () => device({ installed: true, ...options }) },
+    );
   const silent = await visit({ permission: "granted" });
   await silent.press("web.push.noticeClose");
   expectStory(silent);

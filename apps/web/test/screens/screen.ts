@@ -284,6 +284,15 @@ export interface OpenOptions {
   whole?: boolean;
 }
 
+/** The audit's answers read the query alone, those of a scenario the whole address. */
+const canned = (): Answers =>
+  Object.fromEntries(
+    Object.entries(withLazyDetails(fixtures(false, "en")) as Answers).map(([key, answer]) => [
+      key,
+      typeof answer === "function" ? (body: never, { searchParams }: URL) => answer(body, searchParams) : answer,
+    ]),
+  );
+
 /** One page at a time, as in one tab. */
 let leave: () => void = () => undefined;
 
@@ -292,7 +301,7 @@ export async function openScreen(page: string, address: string, options: OpenOpt
   leave();
   const log: string[] = [];
   const steps: string[] = [];
-  const answers: Answers = { ...withLazyDetails(fixtures(false, "en")), "GET /friends/live": null, ...options.answers };
+  const answers: Answers = { ...canned(), "GET /friends/live": null, ...options.answers };
   document.body.innerHTML = '<div id="app"></div>';
   localStorage.clear();
   sessionStorage.clear();

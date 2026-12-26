@@ -56,7 +56,7 @@
       </div>
     </template>
 
-    <div v-else-if="view && game" ref="table" class="playing card scroll-mt-16 space-y-3 md:scroll-mt-4">
+    <div v-else-if="view && game" ref="table" class="game-type playing card scroll-mt-16 space-y-3 md:scroll-mt-4">
       <div class="status flex min-h-11 items-center gap-2 sm:gap-3">
         <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.leave')" :title="t('web.feed.leave')" @click="feed.open"><X class="size-5" aria-hidden="true" /></button>
         <div class="fullness min-w-0 flex-1">
@@ -67,7 +67,7 @@
         <p class="left flex shrink-0 gap-0.5" role="img" :aria-label="t(game.threeLives ? 'web.feed.lives' : 'web.feed.starsLeft', { count: left })">
           <component :is="game.threeLives ? Heart : Star" v-for="n in FEED_STARS" :key="n" :class="['size-5', n > left ? 'text-control-line' : game.threeLives ? 'fill-current text-hue-red' : 'earned']" aria-hidden="true" />
         </p>
-        <GameVoiceSwitch :access="audio" />
+        <GameVoiceSwitch v-model="gameVoiceOn" :access="audio" />
         <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.pause')" :title="t('web.feed.pause')" :disabled="view.tone !== 'play'" @click="feed.pause"><Pause class="size-4" aria-hidden="true" /></button>
       </div>
       <!-- The language stands in the order itself: apart from it, it was missed and a word in another language was fed. -->
@@ -75,7 +75,7 @@
         <h2 ref="clue" tabindex="-1" class="outline-none">
           <span class="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted"><span class="wants">{{ wants }}</span> <LangBadge :code="view.item.lang" /></span>
           <!-- Never clamped, and a new element for every order: an iPhone painted a clamped word cut in mid-letter with room to spare. -->
-          <span v-if="!view.item.byEar" :key="view.index" :class="['clue block break-words font-semibold', clueSize]">{{ view.item.clue }}</span>
+          <span v-if="!view.item.byEar" :key="view.index" :class="['clue block break-words font-semibold', clueSize(view.item.clue)]">{{ view.item.clue }}</span>
         </h2>
         <!-- The height is held for a word with its meaning, so the stage stays put when they come. -->
         <div v-if="view.item.byEar" class="flex min-h-12 items-center gap-3">
@@ -136,6 +136,7 @@ import { FEED_STARS, feedEaten, feedStars, feedStarsLeft, feedWon } from "@polyg
 import { Heart, LoaderCircle, Pause, SkipForward, Star, Volume2, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { createFeedGame } from "../client/feed-game";
+import { clueSize } from "../vue/game-text";
 import { pathStageIn } from "../lib/path-stage";
 import { client } from "../vue/client";
 import { t } from "../vue/i18n";
@@ -143,6 +144,7 @@ import { answersStuck, flushOutbox } from "../vue/outbox";
 import { showPlansFor } from "../vue/paid-features";
 import { languageName } from "../vue/settings";
 import { fieldsOf, useScreen } from "../vue/use-screen";
+import { gameVoiceOn } from "../vue/word-game-settings";
 import BackLink from "./BackLink.vue";
 import FeedLanguages from "./FeedLanguages.vue";
 import FeedMonster from "./FeedMonster.vue";
@@ -175,13 +177,6 @@ const clue = ref<HTMLElement | null>(null);
 const nextButton = ref<HTMLElement | null>(null);
 const resumeButton = ref<HTMLElement | null>(null);
 const doneTitle = ref<HTMLElement | null>(null);
-
-/** A long order takes smaller type, so it stays within two lines and the stage keeps its height. */
-const clueSize = computed(() => {
-  const letters = Array.from(view.value?.item.clue ?? "").length;
-  if (letters <= 20) return "text-2xl";
-  return letters <= 32 ? "text-xl" : "text-base";
-});
 
 async function toClue(): Promise<void> {
   await nextTick();

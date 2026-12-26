@@ -11,6 +11,7 @@
  *   the order grants nothing; a grant that throws releases the claim for a retry.
  * - renewal: charges the saved card at the price last paid (no silent repricing);
  *   paid extends one month from the old period end, anything else lets it run out.
+ * - a cheaper first month: the card is charged that much once, and the full price from the next month on.
  * - switching the renewal: the customer turns it off and on; only a subscription this
  *   provider sold and can charge again has a renewal to switch.
  * - routing: the renewal sweep asks the provider that sold each subscription.
@@ -33,6 +34,7 @@ function memoryPayments(): PaymentRepository & { rows: Payment[] } {
         subscriptionId: null,
         createdAt: NOW,
         paidAt: input.status === "paid" ? NOW : null,
+        renewalAmountMinor: null,
         ...input,
       };
       rows.push(row);
@@ -268,6 +270,24 @@ describe("hosted checkout — renewal", () => {
     );
     expect(result).toEqual({ paid: true, periodEnd: new Date("2027-01-15T10:00:00.000Z") });
     expect(payments.rows.at(-1)).toMatchObject({ chargeId: "renew-1", status: "paid", subscriptionId: sub.id });
+  });
+
+  it("charges a cheaper first month once, and the full price every month after it", async () => {
+    const provider = fakeProvider({ status: "paid", price: { amountMinor: 250, currency: "EUR" } });
+    const { service, payments, subscriptions } = arrange(provider);
+    await service.start({ ...START, firstMonthMinor: 250 });
+    expect(await service.settle("ch-1")).toBe("granted");
+    const [sub] = subscriptions.rows;
+    if (!sub) throw new Error("no subscription");
+
+    await service.verifyRenewal(sub);
+    await service.verifyRenewal(sub);
+
+    expect(payments.rows.map(({ amountMinor }) => amountMinor)).toEqual([250, 500, 500]);
+    expect(provider.chargeRenewal).toHaveBeenLastCalledWith(
+      "ch-1",
+      expect.objectContaining({ price: { amountMinor: 500, currency: "EUR" } }),
+    );
   });
 
   it("lets the period run out when the renewal charge is declined", async () => {

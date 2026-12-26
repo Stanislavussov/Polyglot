@@ -6,6 +6,7 @@
  * 4. What no plan gives says which role has it, whatever a plan's settings claim.
  * 6. Any game, activity or sold feature can start with any plan or role, there and back; a dearer plan keeps it.
  * 7. A number is written where the product reads it. A move that a zero would undo is refused, with the reason.
+ * 8. Every feature says what it is, and the panel's search can find it in Russian.
  * 5. The columns are Free and the plans on sale, cheapest first.
  */
 import {
@@ -62,6 +63,15 @@ describe("the full list of features", () => {
     const keys = new Set<string>(items.flatMap((item) => keyOf(item) ?? []));
     expect(ALL_FEATURES.filter((key) => !keys.has(key)).sort()).toEqual([...RETIRED, ...PERSONAL].sort());
     expect(new Set(items.map(({ name }) => name)).size).toBe(items.length);
+  });
+
+  it("says what each one is, and carries its Russian words for the search", () => {
+    for (const { name, about, keywords } of items) {
+      expect(about.length, name).toBeGreaterThan(15);
+      expect(keywords, name).toMatch(/^[а-яё]+( [а-яё]+)*$/);
+    }
+    expect(find("Word audio")).toMatchObject({ about: "Hear how a word sounds" });
+    expect(find("Word audio").keywords).toContain("озвучка");
   });
 
   it("shows Free and the plans on sale, cheapest first", () => {

@@ -2,7 +2,7 @@
  * Spec — a skill of the Path played as a scene:
  * 1. The other person speaks first; the learner's line shows at once, with what to say better once the answer is there.
  * 2. An aim once done stays done, and the line that did it is marked with it.
- * 3. With all three aims done the scene is over, and that is told once; played again, it starts empty.
+ * 3. With all three aims done the scene is over, and that is told once, with what was said and what is better said; played again, it starts empty.
  * 4. A line that did not get through is taken back and the reason is said; nothing done before is lost.
  * 5. A reload finds the scene where it was; another skill does not see it.
  * 6. The server gets the last lines only, however long the scene runs, and which aims were done before them.
@@ -71,7 +71,8 @@ describe("a scene of the Path", () => {
   it("ends once all three aims are done, whatever the model thinks of the earlier ones later", async () => {
     const scene = play();
     await scene.begin();
-    api.pathScene.mockResolvedValueOnce(turn({ aims: ["Hi", "I'm Ann", null] }));
+    const better = { said: "I'm Ann", say: "I am Ann" };
+    api.pathScene.mockResolvedValueOnce(turn({ aims: ["Hi", "I'm Ann", null], better }));
     await say(scene, "Hi, I'm Ann");
     api.pathScene.mockResolvedValue(turn({ aims: [null, "Ann", "And you?"] }));
     await say(scene, "And you?");
@@ -80,6 +81,11 @@ describe("a scene of the Path", () => {
     expect(isSceneDone(scene.get())).toBe(true);
     await say(scene, "Bye");
     expect(onDone).toHaveBeenCalledTimes(1);
+    expect(onDone).toHaveBeenCalledWith({
+      said: ["Hi", "I'm Ann", "And you?"],
+      better: [better],
+      lines: scene.get().lines.slice(0, 5),
+    });
 
     api.pathScene.mockResolvedValue(turn());
     await scene.begin();

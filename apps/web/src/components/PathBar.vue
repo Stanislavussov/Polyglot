@@ -1,6 +1,6 @@
 <template>
   <!-- The day's plan over the whole site: it says which stage is due or asked here, and leads on to the next one. -->
-  <nav v-if="day.shown() && !client.dayPlace.get().onPage" ref="bar" :aria-label="t('web.learn.hub.path.title')" class="path-bar" :style="{ '--path-bar-bottom': `${dockHeight + GAP}px` }">
+  <nav v-if="day.shown() && !client.dayPlace.get().onPage" ref="bar" :aria-label="t(pathTitle)" class="path-bar" :style="{ '--path-bar-bottom': `${dockHeight + GAP}px` }">
     <div v-if="!languages && !failed" class="flex min-h-11 flex-1 items-center" role="status" :aria-label="t('web.common.loading')">
       <div class="skeleton h-5 w-48 rounded-lg" />
     </div>
@@ -15,7 +15,7 @@
       <!-- One line whatever the language: the page's own title says it whole, and so does the text for a screen reader. -->
       <p class="flex min-w-0 flex-1 gap-1.5 text-sm font-semibold" aria-live="polite">
         <span class="sr-only">{{ text }}<template v-if="here?.done"> – {{ t("web.path.done") }}</template></span>
-        <CircleCheck v-if="here?.done" class="size-5 shrink-0" aria-hidden="true" />
+        <Check v-if="here?.done" class="size-5 shrink-0" aria-hidden="true" />
         <span class="truncate" aria-hidden="true">{{ here ? t(PART_NAME[partOf(here.id)]) : text }}</span>
         <span v-if="here && here.id !== 'practice'" class="shrink-0 font-normal tabular-nums" aria-hidden="true">{{ here.count }} / {{ here.target }}</span>
       </p>
@@ -33,7 +33,7 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronRight, CircleCheck, X } from "lucide-vue-next";
+import { Check, ChevronRight, X } from "lucide-vue-next";
 import { computed, onBeforeUnmount, useTemplateRef, watch } from "vue";
 import { createPathBar } from "../client/path-bar";
 import { client } from "../vue/client";
@@ -42,6 +42,7 @@ import { dockHeight, pathBarHeight } from "../vue/mobile-dock";
 import { isPlainClick } from "../lib/navigation";
 import { type DayStage, PART_NAME, partOf } from "../lib/path-stage";
 import type { PageName } from "../lib/types";
+import { pathTitle } from "../vue/study-way";
 import { fieldsOf, useScreen } from "../vue/use-screen";
 
 const GAP = 8;

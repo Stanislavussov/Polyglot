@@ -69,7 +69,7 @@ async function arrange() {
     settings: {
       getVideoVocabularyConfig: vi
         .fn()
-        .mockResolvedValue({ monthlyLimit: 10, minPhrases: 2, maxPhrases: 5, extractionModelId: "test/extract" }),
+        .mockResolvedValue({ minPhrases: 2, maxPhrases: 5, extractionModelId: "test/extract" }),
     },
   });
   const telegramId = uniqueTelegramId();

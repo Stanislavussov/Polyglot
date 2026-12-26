@@ -55,7 +55,7 @@ function memoryFriends(names: Record<number, string>): FriendRepository {
     },
     findInviter: async (token, now) => {
       const found = [...invites].find(([, invite]) => invite.token === token && invite.expiresAt > now);
-      return found ? { ...profile(found[0]), wordLink: null } : null;
+      return found ? { ...profile(found[0]), wordLink: null, climb: false } : null;
     },
     dropInvites: async (userId) => void invites.delete(userId),
   };

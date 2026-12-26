@@ -1,7 +1,7 @@
 <template>
-  <!-- Where to and how fast. A choice is saved at once. -->
+  <!-- Where to and how fast; on a short route only how fast. A choice is saved at once. -->
   <div class="space-y-5">
-    <GoalLevels v-model:saving="goalSaving" :only="lang" :from="plan.level" />
+    <GoalLevels v-if="!plan.short" v-model:saving="goalSaving" :only="lang" :from="plan.level" />
     <div>
       <p id="path-minutes" class="mb-2 text-sm font-medium">{{ t("web.path.minutes") }}</p>
       <div class="flex flex-wrap gap-2" role="group" aria-labelledby="path-minutes">
@@ -10,12 +10,12 @@
         </ToggleChip>
       </div>
       <div class="mt-3" aria-live="polite">
-        <p class="text-sm text-ink-muted">{{ t("web.path.arrival", { date: arrival }) }}</p>
+        <p v-if="!plan.short" class="text-sm text-ink-muted">{{ t("web.path.arrival", { date: arrival }) }}</p>
         <!-- What the choice changes, right under it: the day itself may be a screen away. -->
         <p class="mt-3 text-sm font-medium">{{ t("web.path.today") }}</p>
         <ul class="mt-1 space-y-1">
           <li v-for="task in plan.tasks" :key="task.id" class="flex items-start gap-2 text-base">
-            <component :is="task.done ? CircleCheck : Circle" :class="['mt-0.5 size-5 shrink-0', task.done ? 'text-primary' : 'text-control-line']" aria-hidden="true" />
+            <ListMark :icon="TASK_ICON[task.id]" :done="task.done" />
             <span class="min-w-0"><span :class="task.done && 'text-ink-muted line-through'">{{ t(`web.path.task.${task.id}`, { count: task.count, target: task.target }) }}</span><span v-if="task.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
           </li>
         </ul>
@@ -25,12 +25,13 @@
 </template>
 
 <script setup lang="ts">
-import { Circle, CircleCheck } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { lang as spoken, t } from "../vue/i18n";
+import { TASK_ICON } from "../vue/path-icons";
 import { monthAndYear } from "../lib/format";
 import type { PathPatch, PathPlan } from "../lib/types";
 import GoalLevels from "./GoalLevels.vue";
+import ListMark from "./ListMark.vue";
 import ToggleChip from "./ToggleChip.vue";
 
 const props = defineProps<{ lang: string; plan: PathPlan }>();

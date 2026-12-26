@@ -1,5 +1,5 @@
 <template>
-  <section class="space-y-6">
+  <section class="space-y-6 max-[379px]:space-y-4">
     <BackLink href="/learn/" :label="t('web.nav.learn')" />
     <h1 class="page-title">{{ t("web.lesson.title") }}</h1>
 
@@ -12,7 +12,7 @@
     <TalkReview v-else-if="stage === 'review' && detail" :detail="detail" kind="lesson" @again="lesson.toSetup" />
 
     <template v-else>
-      <p class="text-base text-ink-muted">{{ t("web.lesson.intro") }}</p>
+      <p class="text-sm text-ink-muted">{{ t("web.lesson.intro") }}</p>
       <p v-if="noticeKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t(noticeKey) }}</p>
       <div v-if="history.lessonsLeft === 0" role="status" class="flex flex-wrap items-center gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
         <span class="min-w-0 flex-1">{{ t(history.lessonLimit === 0 ? "web.lesson.planOnly" : "web.lesson.limitReached") }}</span>

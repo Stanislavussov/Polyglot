@@ -2,6 +2,7 @@ import { type Access, createAccess } from "./access";
 import { type Account, createAccount } from "./account";
 import { type AccountData, createAccountData } from "./account-data";
 import { type Appearance, createAppearance } from "./appearance";
+import { type ClimbTogether, createClimbTogether } from "./climb-together";
 import { createDayPlace, type DayPlace } from "./day-place";
 import type { Connection, Updates } from "./device-ports";
 import { createFirstSteps, type FirstSteps } from "./first-steps";
@@ -53,6 +54,7 @@ interface Shared {
   readonly microphone: Microphone;
   readonly wordSaves: WordSaves;
   readonly studyWay: StudyWay;
+  readonly climbTogether: ClimbTogether;
   readonly firstSteps: FirstSteps;
   readonly dayPlace: DayPlace;
   /** The changes of the learner's plans: see `PlansPorts`. */
@@ -111,6 +113,9 @@ export function createClient(ports: Ports): Client {
   );
   const studyWay = once(() =>
     createStudyWay({ ...ports, access: access(), learner: learner(), language: language(), toasts: toasts() }),
+  );
+  const climbTogether = once(() =>
+    createClimbTogether({ ...ports, learner: learner(), language: language(), toasts: toasts() }),
   );
   const firstSteps = once(() => createFirstSteps({ ...ports, learner: learner(), settings: settings() }));
   const dayPlace = once(() => createDayPlace(ports));
@@ -195,6 +200,9 @@ export function createClient(ports: Ports): Client {
     },
     get studyWay() {
       return studyWay();
+    },
+    get climbTogether() {
+      return climbTogether();
     },
     get firstSteps() {
       return firstSteps();

@@ -1,3 +1,4 @@
+import type { ClimbCompanionRepository } from "../../ports/climb-companion.repository.js";
 import type { FriendRepository, Friendship } from "../../ports/friend.repository.js";
 import type { FriendNewsPort } from "../../ports/friend-news.port.js";
 import type { RewardRepository } from "../../ports/reward.repository.js";
@@ -10,6 +11,7 @@ interface SocialRepositories {
   sharedWordRepository: SharedWordRepository;
   sharedDictionaryRepository: SharedDictionaryRepository;
   rewardRepository: RewardRepository;
+  climbCompanionRepository: ClimbCompanionRepository;
 }
 
 /**
@@ -17,7 +19,13 @@ interface SocialRepositories {
  * including ones not written yet.
  */
 export function withFriendNews(repositories: SocialRepositories, news: FriendNewsPort): SocialRepositories {
-  const { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository } = repositories;
+  const {
+    friendRepository,
+    sharedWordRepository,
+    sharedDictionaryRepository,
+    rewardRepository,
+    climbCompanionRepository,
+  } = repositories;
 
   return {
     friendRepository: {
@@ -87,6 +95,18 @@ export function withFriendNews(repositories: SocialRepositories, news: FriendNew
         const fresh = await rewardRepository.grant(userId, rewards);
         if (fresh.length > 0) news.changed(userId);
         return fresh;
+      },
+    },
+    climbCompanionRepository: {
+      ...climbCompanionRepository,
+      async answer(userId, friendId, yes) {
+        await climbCompanionRepository.answer(userId, friendId, yes);
+        // A no is kept quiet here too.
+        if (yes) news.changed(friendId);
+      },
+      async forget(userId, friendId) {
+        await climbCompanionRepository.forget(userId, friendId);
+        news.changed(friendId);
       },
     },
   };

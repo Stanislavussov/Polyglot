@@ -1,5 +1,5 @@
 <template>
-  <section class="mt-8 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+  <section class="mt-8 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
     <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 class="text-lg font-semibold text-gray-900">Onboarding Funnel</h2>
@@ -19,7 +19,7 @@
     <p v-else-if="totalUsers === 0" class="mt-6 text-sm text-gray-400">No users yet</p>
 
     <div v-else class="mt-6 overflow-x-auto">
-      <table class="min-w-max divide-y divide-gray-200">
+      <table class="phone-cards phone-numbers phone-flush divide-y divide-gray-200">
         <thead class="bg-gray-50">
           <tr>
             <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Step</th>
@@ -33,21 +33,21 @@
         </thead>
         <tbody class="divide-y divide-gray-100">
           <tr v-for="row in steps" :key="row.step" class="transition-colors hover:bg-gray-50">
-            <td class="px-4 py-3 text-sm font-medium whitespace-nowrap text-gray-900">
+            <td data-card="title" class="px-4 py-3 text-sm font-medium whitespace-nowrap text-gray-900">
               <span class="tabular-nums text-gray-400">{{ row.step }}</span>
               <span class="ml-2">{{ row.label }}</span>
             </td>
-            <td class="px-4 py-3 text-right text-sm font-bold whitespace-nowrap text-gray-900 tabular-nums">
+            <td data-label="Users" class="px-4 py-3 text-right text-sm font-bold whitespace-nowrap text-gray-900 tabular-nums">
               {{ row.total.toLocaleString() }}
             </td>
-            <td class="px-4 py-3 text-right text-sm whitespace-nowrap text-emerald-600 tabular-nums">
+            <td data-label="Onboarded" class="px-4 py-3 text-right text-sm whitespace-nowrap text-emerald-600 tabular-nums">
               {{ row.onboarded.toLocaleString() }}
             </td>
-            <td class="px-4 py-3 text-right text-sm whitespace-nowrap text-amber-600 tabular-nums">
+            <td data-label="Not onboarded" class="px-4 py-3 text-right text-sm whitespace-nowrap text-amber-600 tabular-nums">
               {{ row.notOnboarded.toLocaleString() }}
             </td>
-            <td class="px-4 py-3">
-              <div class="flex h-3 w-56 overflow-hidden rounded-full bg-gray-100" :title="shareTitle(row)">
+            <td data-card="wide" class="px-4 py-3">
+              <div class="flex h-3 w-full lg:w-56 overflow-hidden rounded-full bg-gray-100" :title="shareTitle(row)">
                 <div class="bg-emerald-400" :style="{ width: `${percentOfAll(row.onboarded)}%` }"></div>
                 <div class="bg-amber-400" :style="{ width: `${percentOfAll(row.notOnboarded)}%` }"></div>
               </div>

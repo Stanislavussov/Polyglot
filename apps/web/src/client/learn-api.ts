@@ -53,6 +53,7 @@ export function createLearnApi(server: Server) {
       again?: number[];
       againStarters?: string[];
       language?: string;
+      learnt?: boolean;
     }) => server.request<{ game: SnakeSession | null; audio: AudioAccess }>("POST", "/games/snake", body),
     snakeSaveStarter: (id: string, language: string) =>
       server.request<{ entryId: number }>("POST", "/games/snake/starters", { id, language }),
@@ -69,6 +70,7 @@ export function createLearnApi(server: Server) {
       againStarters: string[];
       language?: string;
       unlearnt?: boolean;
+      learnt?: boolean;
       byEar?: boolean;
     }) => server.request<{ game: FeedSession | null; audio: AudioAccess }>("POST", "/games/feed", body),
     explainGame: (body: { seen: number[]; seenStarters: string[]; language?: string }) =>

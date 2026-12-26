@@ -1,7 +1,7 @@
 <template>
   <!-- What a friend's link opens: who invites, the word it brings, and one button. A tap, not the visit itself, makes them friends.
        The height is held while the answer is on its way, so the page below does not jump. -->
-  <div :class="['card mt-6 flex flex-col items-center text-center', isWordToken(token) ? 'min-h-[30rem]' : 'min-h-72']" aria-live="polite">
+  <div :class="['card mt-6 flex flex-col items-center text-center', isWordToken(token) ? 'min-h-[30rem]' : isClimbToken(token) ? 'min-h-96' : 'min-h-72']" aria-live="polite">
     <MonsterLoader v-if="busy && !answer" compact :label="t('web.common.loading')" />
     <template v-else-if="answer && answer.status !== 'expired'">
       <MonsterFigure :monster="answer.inviter.monster" :face="answer.status === 'friends' && !offered ? 'happy' : 'smile'" class="size-32" />
@@ -11,11 +11,12 @@
         <TranslationLines v-if="answer.word.meanings.length" class="mt-3" :lines="answer.word.meanings" />
       </div>
       <template v-if="offered">
-        <p v-if="answer.word && answer.status === 'open'" class="mt-4 max-w-full break-words text-base text-ink-muted">
+        <p v-if="answer.climb" class="mt-4 max-w-md text-base text-ink-muted">{{ t("web.climb.sees") }}</p>
+        <p v-else-if="answer.word && answer.status === 'open'" class="mt-4 max-w-full break-words text-base text-ink-muted">
           {{ t("web.friends.takeWordHint", { name: answer.inviter.nickname }) }}
         </p>
         <button type="button" class="btn-primary mt-4" :disabled="busy" @click="accept">
-          {{ t(answer.word ? "web.friends.takeWord" : "web.friends.join") }}
+          {{ t(answer.climb ? "web.climb.join" : answer.word ? "web.friends.takeWord" : "web.friends.join") }}
         </button>
       </template>
     </template>
@@ -26,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { isWordToken } from "@polyglot/core/word-link";
+import { isClimbToken, isWordToken } from "@polyglot/core/word-link";
 import { computed, nextTick, onMounted, ref } from "vue";
 import { createFriendInvite, isOffered } from "../client/friends";
 import { t } from "../vue/i18n";

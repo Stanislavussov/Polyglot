@@ -64,7 +64,7 @@ function arrange(aiResult: unknown, overrides: Partial<ArticleVocabularyReposito
     settings: {
       getVideoVocabularyConfig: vi
         .fn()
-        .mockResolvedValue({ monthlyLimit: 5, minPhrases: 1, maxPhrases: 3, extractionModelId: "test/extract" }),
+        .mockResolvedValue({ minPhrases: 1, maxPhrases: 3, extractionModelId: "test/extract" }),
     },
     languageCache: {
       getLang: vi.fn().mockReturnValue({ id: 1 }),

@@ -25,6 +25,7 @@ export type {
 } from "./ports/article-vocabulary.repository.js";
 export { BOT_SIGNALS, type BotSignal, type BotSignalPort, botSignalPath } from "./ports/bot-signal.port.js";
 export type { CardTemplateRepository } from "./ports/card-template.repository.js";
+export type { ClimbCompanionRepository, ClimbConsent } from "./ports/climb-companion.repository.js";
 export type { ServiceContainer } from "./ports/container.js";
 export type {
   ConversationKind,
@@ -66,7 +67,13 @@ export type {
   MistakeSrsState,
   NewLearningMistake,
 } from "./ports/learning-mistake.repository.js";
-export type { LearningPathRepository, LearningPathState, PathAdvice } from "./ports/learning-path.repository.js";
+export type {
+  LearningPathRepository,
+  LearningPathState,
+  PathAdvice,
+  PathMonth,
+  SummarySpan,
+} from "./ports/learning-path.repository.js";
 export type { LoginVerifier, VerifiedLogin } from "./ports/login-verifier.port.js";
 export type { LookupSectionsRepository, StoredLookupSection } from "./ports/lookup-sections.repository.js";
 export type { MailMessage, MailPort } from "./ports/mail.port.js";
@@ -87,6 +94,7 @@ export type {
 export type { NotificationTemplateRepository } from "./ports/notification-template.repository.js";
 export type { PasskeyAnswer, PasskeyVerifier } from "./ports/passkey.port.js";
 export type { PasskeyRepository } from "./ports/passkey.repository.js";
+export type { PathDeed, PathDeedKept, PathJournalRepository } from "./ports/path-journal.repository.js";
 export type {
   ChargeState,
   ChargeStatus,
@@ -158,9 +166,7 @@ export type {
   PlanLimitConfig,
   QuickLookupConfig,
   SettingsPort,
-  SrsConfig,
   SttConfig,
-  TranslationPresetConfig,
   TtsConfig,
   VideoVocabularyConfig,
   WordExplainConfig,
@@ -246,6 +252,7 @@ export type {
   EntrySrsLevel,
   EntrySrsRow,
   SrsDueVocabularyCard,
+  StudiedWords,
   UpdateSrsStateInput,
   UpdateTranslationData,
   VocabDifficulty,
@@ -307,6 +314,7 @@ export {
   saveAllArticlePhrases,
   saveArticlePhrase,
 } from "./modules/article-vocabulary/index.js";
+export * from "./modules/climb-together/service.js";
 export * from "./modules/context-enrichment/index.js";
 export {
   answerLastTurn,
@@ -419,6 +427,7 @@ export {
   type LessonChannel,
   lessonOrder,
 } from "./modules/lesson/lesson-rules.js";
+export { type LimitUse, type LimitUseDeps, readLimitUse } from "./modules/limit-use/limit-use.js";
 export * from "./modules/meme-talk/index.js";
 export {
   type CardMentorContext,
@@ -442,6 +451,7 @@ export {
   decay,
   localDayBounds,
   localDayKey,
+  localDayOf,
   resolveBand,
 } from "./modules/momentum/momentum.math.js";
 export { creditEffort, recordMatureIfCrossed, withReviewRecording } from "./modules/momentum/momentum.recording.js";
@@ -501,8 +511,8 @@ export {
   safeTimezone,
 } from "./modules/momentum/progress-goals.js";
 export * from "./modules/notifications/index.js";
-export { demoWordCard } from "./modules/onboarding/demo-word-card.js";
 export { firstStepsFor, installOfferDue, SETUP_DONE_STEP, SETUP_LEFT_STEP } from "./modules/onboarding/first-steps.js";
+export { dealFirstWords, type FirstWords } from "./modules/onboarding/first-words.js";
 export type { HookWord, HookWordCategory } from "./modules/onboarding/hook-words.js";
 export { getHookWordLanguages, getHookWords, HOOK_WORDS } from "./modules/onboarding/hook-words.js";
 export type { ResolvedVideoSuggestion, VideoSuggestion } from "./modules/onboarding/video-suggestions.js";
@@ -538,7 +548,7 @@ export * from "./modules/shared-dictionaries/study-rewards.js";
 export * from "./modules/shared-dictionaries/words.js";
 export { wordOfEntry } from "./modules/shared-words/for-learner.js";
 export * from "./modules/shared-words/link.js";
-export { isWordToken, newWordToken } from "./modules/shared-words/link-token.js";
+export { climbToken, inviteOf, isClimbToken, isWordToken, newWordToken } from "./modules/shared-words/link-token.js";
 export * from "./modules/shared-words/service.js";
 export * from "./modules/shared-words/telling.js";
 export * from "./modules/srs/index.js";
@@ -550,6 +560,7 @@ export * from "./modules/subscriptions/plan-price.js";
 export * from "./modules/subscriptions/purchase.js";
 export * from "./modules/subscriptions/start-on-plan.js";
 export * from "./modules/subscriptions/trial.js";
+export { type WelcomeOffer, welcomeOffer } from "./modules/subscriptions/welcome-offer.js";
 export * from "./modules/topics/index.js";
 export * from "./modules/translate-flow/index.js";
 export * from "./modules/translation/index.js";
@@ -659,6 +670,7 @@ export {
   presetTitle,
   rotateTopics,
   savePickedItem,
+  sceneAngle,
   topicAngle,
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";

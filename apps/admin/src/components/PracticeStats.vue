@@ -1,19 +1,6 @@
 <template>
   <div class="mt-6 space-y-8">
-    <div class="flex gap-2">
-      <button
-        v-for="option in DAYS"
-        :key="option"
-        :class="[
-          'rounded-md px-3 py-1 text-sm font-medium transition-colors',
-          days === option ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700',
-        ]"
-        :aria-pressed="days === option"
-        @click="load(option)"
-      >
-        {{ option }}d
-      </button>
-    </div>
+    <SegmentedControl label="Period" :model-value="String(days)" :options="PERIODS" @update:model-value="load(Number($event))" />
 
     <p v-if="loading" class="rounded-xl border border-gray-200 bg-white px-6 py-10 text-center text-sm text-gray-500">
       Loading...
@@ -24,12 +11,12 @@
       <section
         v-for="table in tables"
         :key="table.title"
-        class="overflow-x-auto rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+        class="overflow-x-auto rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6"
       >
         <h2 class="text-lg font-semibold text-gray-900">{{ table.title }}</h2>
         <p class="text-sm text-gray-500">{{ table.hint }}</p>
         <p v-if="table.rows.length === 0" class="mt-6 text-sm text-gray-500">Nothing recorded in this window.</p>
-        <table v-else class="mt-6 w-full text-sm">
+        <table v-else class="phone-cards phone-numbers phone-flush mt-6 w-full text-sm">
           <thead>
             <tr class="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
               <th
@@ -47,6 +34,8 @@
               <td
                 v-for="(cell, index) in row"
                 :key="index"
+                :data-label="index > 0 ? table.columns[index] : undefined"
+                :data-card="index > 0 ? undefined : 'title'"
                 class="py-2 pr-4 [overflow-wrap:anywhere] last:pr-0"
                 :class="index > 0 ? 'text-right text-gray-700' : 'font-medium text-gray-900'"
               >
@@ -63,8 +52,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from "vue";
 import { type PracticeStatsResponse, practiceStats } from "../lib/api";
+import SegmentedControl from "./ui/SegmentedControl.vue";
 
-const DAYS = [7, 30, 90, 365];
+const PERIODS = [7, 30, 90, 365].map((value) => ({ value: String(value), label: `${value} days` }));
 const STEPS = ["opened", "started", "finished", "saved"] as const;
 // `word_review_log.session_type`: cards kept the names they had before there were games.
 const WHERE: Record<string, string> = { web: "cards", flashcard: "bot.cards" };
@@ -94,7 +84,7 @@ const modes = computed(() =>
 const tables = computed(() => [
   {
     title: "Funnel",
-    hint: "People, with times in brackets. Finished means the end of a game, or the result a mode gives. Kids mode is counted without people. In the bot, opening is counted as commands on Product Metrics.",
+    hint: "People, with times in brackets. Finished means the end of a game, or the result a mode gives. Kids mode is counted without people. In the bot, opening is counted as commands on Sales funnel.",
     columns: ["Mode", "Opened", "Started", "Finished", "Finished of started", "Saved a word"],
     rows: modes.value.map((mode) => [
       mode,

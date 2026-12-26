@@ -48,6 +48,12 @@ const { title } = Astro.props;
         const theme = localStorage.getItem("web.theme");
         if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
       } catch {}
+      // The banner of the last visit to this page, so nothing moves when it comes. Key mirrors client/banner.ts.
+      try {
+        const banner = JSON.parse(localStorage.getItem("bannerHeight:" + location.pathname) || "null");
+        if (banner) document.documentElement.style.setProperty("--banner-h", banner.height + "px");
+        if (banner && !banner.line) document.documentElement.style.setProperty("--banner-bg", "transparent");
+      } catch {}
       // Key mirrors lib/own-monster.ts: the loading page's monster is the app's, so it stays hidden from someone with their own.
       try {
         if (localStorage.getItem("web.monster")) document.documentElement.classList.add("own-monster");

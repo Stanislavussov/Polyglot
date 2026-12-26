@@ -9,20 +9,21 @@ import { createShell, modeOfPage } from "./shell";
 let done: string[];
 let me: Partial<Me> | null;
 let restored: boolean;
+let sold: "shortRoute" | null;
+let planned: boolean;
+let follows: boolean;
 const note = (what: string) => void done.push(what);
 
 function shell() {
   return createShell({
-    access: { of: () => "ok" },
+    access: { of: () => "ok", needsPlan: (id) => (id === sold ? id : null) },
     connection: { onReturn: () => () => note("connection let go") },
-    firstSteps: { levelOffered: () => true, open: () => [] },
     friendNews: {
       follow() {
         note("news followed");
         return () => note("news let go");
       },
     },
-    install: { offered: () => false },
     learner: {
       get: () => ({ me }) as never,
       async load() {
@@ -33,13 +34,11 @@ function shell() {
     outbox: { flush: async () => note("answers sent") },
     ownMonster: { restore: () => note("own monster") },
     practice: { step: (mode, step) => note(`${mode} ${step}`) },
-    pushes: { autoSwitch: async () => note("reminders") },
-    secondWay: { get: () => ({ offered: false }) },
     settings: {
       restore: async () => restored,
       load: (async () => note("settings asked")) as never,
     },
-    studyWay: { choosePath: (async () => note("path chosen")) as never, followsPath: () => true },
+    studyWay: { followsPath: () => follows, hasPlan: () => planned },
     triedOut: { restore: () => note("tried out") },
     updates: { watch: (async () => note("updates")) as never },
     wordSaves: { resume: () => note("saves resumed") },
@@ -50,6 +49,9 @@ beforeEach(() => {
   done = [];
   me = { id: 7, onboarded: true };
   restored = false;
+  sold = null;
+  planned = true;
+  follows = true;
 });
 
 describe("the shell", () => {
@@ -66,7 +68,6 @@ describe("the shell", () => {
       "saves resumed",
       "updates",
       "answers sent",
-      "reminders",
     ]);
     expect(opened.get().ready).toBe(true);
 
@@ -90,14 +91,20 @@ describe("the shell", () => {
     expect(done).not.toContain("news followed");
   });
 
-  it("chooses the Path for whoever sets out on it, but not over again", () => {
-    me = { learnsByPath: true };
-    shell().setOut();
-    expect(done).not.toContain("path chosen");
+  it("closes the plan's page only when neither the Ascent nor a short route is open, and names what can be bought", () => {
+    expect(shell().closed("path")).toBeNull();
+    planned = false;
+    expect(shell().closed("path")).toBe("path");
+    sold = "shortRoute";
+    expect(shell().closed("pathHistory")).toBe("shortRoute");
+    me = null;
+    expect(shell().closed("path")).toBeNull();
+  });
 
-    me = { learnsByPath: false };
-    shell().setOut();
-    expect(done).toContain("path chosen");
+  it("leads through the day only whoever studies by a plan", () => {
+    expect(shell().pathBar("review", "?path=en.review")).toEqual({ stage: { lang: "en", task: "review" } });
+    follows = false;
+    expect(shell().pathBar("review", "?path=en.review")).toBeNull();
   });
 });
 

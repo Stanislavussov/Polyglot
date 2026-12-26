@@ -1,8 +1,9 @@
 <template>
-  <!-- touch-none: a swipe steers instead of scrolling; stopping touchstart keeps it from pulling the phone menu open. -->
+  <!-- touch-none: a swipe steers instead of scrolling; stopping touchstart keeps it from pulling the phone menu open,
+       and touchmove the sheet it may lie in from being pulled shut. -->
   <div
     ref="root"
-    class="stage game-stage relative mx-auto w-full touch-none select-none overflow-hidden rounded-2xl bg-scene-sky-low"
+    class="game-type stage game-stage relative mx-auto w-full touch-none select-none overflow-hidden rounded-2xl bg-scene-sky-low"
     role="group"
     :aria-label="t('web.run.title')"
     @pointerdown="onDown"
@@ -11,11 +12,12 @@
     @pointercancel="swipe = null"
     @contextmenu.prevent
     @touchstart.stop.passive
+    @touchmove.stop.passive
   >
     <canvas ref="canvas" class="absolute inset-0 size-full font-display" aria-hidden="true" />
 
     <div v-if="hud" class="hud absolute inset-x-0 top-0 mx-auto flex max-w-2xl flex-col gap-2 p-2 sm:p-3" :inert="paused">
-      <GameStatus class="status" :done="hud.done" :total="hud.total" :sound-on="saved.sound" @leave="run.leave" @sound="onSound" @pause="run.pause">
+      <GameStatus class="status" :done="hud.done" :total="hud.total" :sound-on="run.soundOn()" :no-leave="!run.leave" @leave="run.leave" @sound="onSound" @pause="run.pause">
         <p v-if="hud.lives !== null" class="lives game-plate flex h-9 shrink-0 items-center gap-0.5 rounded-full px-2.5" role="img" :aria-label="t('web.feed.lives', { count: hud.lives })">
           <Heart v-for="n in LIVES" :key="n" :class="['size-5', n <= hud.lives ? 'fill-current text-hue-red' : 'text-control-line']" aria-hidden="true" />
         </p>
@@ -77,14 +79,14 @@
     </p>
 
     <div v-if="!hud" class="absolute inset-0 grid place-content-center bg-surface-muted p-4"><MonsterLoader :label="t('web.common.loading')" compact /></div>
-    <GamePaused v-if="paused" @resume="resume" @leave="run.leave" />
+    <GamePaused v-if="paused" :no-leave="!run.leave" @resume="resume" @leave="run.leave" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { Coins, Heart, HeartPlus, Lightbulb, Magnet, Shield } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
-import type { RunGame } from "../client/run-game";
+import type { StagedRun } from "../client/run-field";
 import type { RunMove } from "../lib/phrase-run/hud";
 import { HUNT_COINS, LIVES } from "../lib/phrase-run/run";
 import { t } from "../vue/i18n";
@@ -94,7 +96,7 @@ import GamePaused from "./GamePaused.vue";
 import GameStatus from "./GameStatus.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 
-const { run } = defineProps<{ run: RunGame }>();
+const { run } = defineProps<{ run: StagedRun }>();
 
 /** Shorter than this a finger's travel is a tap. */
 const SWIPE = 16;
@@ -104,9 +106,9 @@ const SECOND_SWIPE = 90;
 const root = ref<HTMLElement | null>(null);
 const canvas = ref<HTMLCanvasElement | null>(null);
 const phrase = ref<HTMLElement | null>(null);
-const { hud, paused, saved } = fieldsOf(run);
+const { hud, paused } = fieldsOf(run);
 /** Hints left in the bag. */
-const hints = computed(() => saved.value.bag.hint);
+const hints = computed(run.hints);
 
 const hint = computed(() => hud.value?.phrase.hints[run.hintLang()]);
 const huntShown = computed(() => {
@@ -143,7 +145,7 @@ function onKey(event: KeyboardEvent): void {
     return;
   }
   if (event.code === "KeyM") {
-    if (!event.repeat) run.turnSound(!saved.value.sound);
+    if (!event.repeat) run.turnSound(!run.soundOn());
     return;
   }
   if (event.code === "KeyH") {
@@ -196,7 +198,7 @@ function onHint(event: MouseEvent): void {
   if (event.detail > 0) focusPhrase();
 }
 function onSound(event: MouseEvent): void {
-  run.turnSound(!saved.value.sound);
+  run.turnSound(!run.soundOn());
   // After a click with the mouse the space bar must jump again, not press this button once more.
   if (event.detail > 0) focusPhrase();
 }
@@ -247,6 +249,15 @@ onBeforeUnmount(() => {
   color: var(--color-primary-fg);
   outline: 3px solid var(--color-surface);
   outline-offset: -6px;
+}
+/* The smallest phones: three lines of a long language must leave half of the way in sight. */
+@media (max-height: 600px) {
+  .hud {
+    gap: 0.25rem;
+  }
+  .phrase {
+    padding-block: 0.25rem;
+  }
 }
 /* On a low screen the way itself must stay in sight: the phrase shares a row with the hearts, and the bar gives way. */
 @media (max-height: 480px) and (min-width: 560px) {

@@ -313,15 +313,18 @@ describe("which picture the screen shows", () => {
   const at = (change: object) => ({ ...setup().review.get(), ...change });
 
   it.each([
-    ["loading", at({}), undefined, false],
-    ["failed", at({ failed: true, dealt: dealt(1) }), undefined, false],
-    ["card", at({ dealt: dealt(1) }), undefined, true],
-    ["empty", at({ dealt: dealt(null) }), undefined, true],
-    ["empty", at({ dealt: dealt(null) }), "learn", false],
-    ["stageEnd", at({ dealt: dealt(null) }), "review", false],
-    ["stageEnd", at({ dealt: dealt(null), seen: [1] }), undefined, true],
-    ["done", at({ dealt: dealt(null), seen: [1] }), undefined, false],
-  ] as const)("%s", (screen, state, task, onPlan) => {
-    expect(reviewScreen(state, task, onPlan)).toBe(screen);
+    ["loading", at({}), undefined, false, false],
+    ["failed", at({ failed: true, dealt: dealt(1) }), undefined, false, false],
+    ["card", at({ dealt: dealt(1) }), undefined, true, false],
+    ["empty", at({ dealt: dealt(null) }), undefined, true, false],
+    ["empty", at({ dealt: dealt(null) }), "learn", false, false],
+    ["stageEnd", at({ dealt: dealt(null) }), "review", false, false],
+    ["stageEnd", at({ dealt: dealt(null), seen: [1] }), undefined, true, false],
+    ["done", at({ dealt: dealt(null), seen: [1] }), undefined, false, false],
+    // A day gone by is gone through for its own sake: it leads neither to picking words nor on with the plan.
+    ["done", at({ dealt: dealt(null) }), undefined, true, true],
+    ["done", at({ dealt: dealt(null), seen: [1] }), undefined, true, true],
+  ] as const)("%s", (screen, state, task, onPlan, ofDay) => {
+    expect(reviewScreen(state, { task, onPlan, ofDay })).toBe(screen);
   });
 });

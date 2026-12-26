@@ -6,7 +6,7 @@
         <MonsterMark class="mx-auto size-14" />
         <h1 id="login-title" ref="title" tabindex="-1" class="outline-none mt-6 text-balance text-2xl font-bold tracking-tight">{{ t("web.login.title") }}</h1>
         <p v-if="promoCode" class="mt-3 text-base">{{ t("web.promo.loginHint") }}</p>
-        <p v-else-if="invite" class="mt-3 text-base">{{ t(isWordToken(invite) ? "web.friends.loginWordHint" : "web.friends.loginHint") }}</p>
+        <p v-else-if="invite" class="mt-3 text-base">{{ t(isWordToken(invite) ? "web.friends.loginWordHint" : isClimbToken(invite) ? "web.climb.loginHint" : "web.friends.loginHint") }}</p>
 
         <div class="mt-8">
           <button v-if="devLogin" type="button" class="btn-primary w-full" @click="login.enterAsDeveloper">
@@ -73,7 +73,7 @@
 </template>
 
 <script setup lang="ts">
-import { isWordToken } from "@polyglot/core/word-link";
+import { isClimbToken, isWordToken } from "@polyglot/core/word-link";
 import { LoaderCircle } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
 import { createLogin, noticeText } from "../client/sign-in";

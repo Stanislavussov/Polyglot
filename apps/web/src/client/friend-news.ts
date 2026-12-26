@@ -4,7 +4,7 @@ import { createNewsStream } from "./news-stream";
 import type { FriendStream, Presence } from "./ports";
 
 export interface FriendNews {
-  /** Friend requests, unseen words and reactions, and dictionary invitations: all of them wait on the Friends page. */
+  /** Friend requests, unseen words and reactions, invitations to a dictionary or a climb: all of them wait on the Friends page. */
   count: () => number;
   /** Something between friends has changed, so ask again. */
   subscribe: (listener: () => void) => () => void;
@@ -33,7 +33,13 @@ export function createFriendNews(ports: {
   return {
     count() {
       const { me } = learner.get();
-      return (me?.friendRequests ?? 0) + (me?.newWords ?? 0) + (me?.newReactions ?? 0) + (me?.dictionaryInvites ?? 0);
+      return (
+        (me?.friendRequests ?? 0) +
+        (me?.newWords ?? 0) +
+        (me?.newReactions ?? 0) +
+        (me?.dictionaryInvites ?? 0) +
+        (me?.climbAsks ?? 0)
+      );
     },
     subscribe(listener) {
       listeners.add(listener);

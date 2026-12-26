@@ -10,7 +10,8 @@ import { ChevronLeft } from "lucide-vue-next";
 import { cameFrom, goBack } from "../dom/came-from";
 import { t } from "../vue/i18n";
 import { isPlainClick } from "../lib/navigation";
-import { PAGE_TITLE, pageAt } from "../lib/pages";
+import { pageAt } from "../lib/pages";
+import { pageTitle } from "../vue/study-way";
 import type { PageName } from "../lib/types";
 
 const props = defineProps<{
@@ -28,7 +29,7 @@ function origin(): { href: string; label: string | null } | null {
   if (!place || !page) return null;
   // The page knows its own section better: a friend by name, not just "Friends". That name may come later.
   const isSection = path === props.href.split("?")[0];
-  return { href: place.href, label: isSection ? null : t(BACK_LABEL[page] ?? PAGE_TITLE[page]) };
+  return { href: place.href, label: isSection ? null : t(BACK_LABEL[page] ?? pageTitle(page)) };
 }
 
 // Both pages about friends are titled "Friends" until the friend is known.

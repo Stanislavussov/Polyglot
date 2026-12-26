@@ -36,7 +36,7 @@ it("leads a newcomer from the choice to the first plan", async () => {
     "GET /path": { languages: [untested] },
   });
   screen.answer({ "GET /me": learner() });
-  await screen.press("web.path.choice.follow");
+  await screen.press("web.learn.hub.path.title");
   await screen.press("web.path.level.title");
   await answerTest(screen, 3);
   await screen.press("web.welcome.back");
@@ -61,7 +61,8 @@ it("takes a refused choice back, and studies freely when asked", async () => {
   await screen.wait(500);
   screen.answer({ "PUT /path/choice": {}, "GET /me": learner({ learnsByPath: false }) });
   await screen.press("web.path.choice.free");
-  await screen.press("web.path.choice.follow");
+  screen.answer({ "GET /me": learner() });
+  await screen.press("web.learn.hub.path.title");
   expectStory(screen);
 });
 
@@ -93,26 +94,114 @@ it("shows the plan of the day and keeps what is changed in it", async () => {
   const screen = await open();
   await screen.press("web.path.advice.pace(n=10)");
   await screen.press("web.path.program(level=B2)");
+  await screen.press("web.path.level.change");
   screen.answer({ "PUT /path": new Refusal(500) });
-  await screen.press("web.path.change");
   await screen.press("web.path.minutesOption(n=60)");
   await screen.press("web.path.topics.mine");
   await screen.press("web.path.topics.choose");
   await screen.press("web.common.done");
   await screen.press("Deutsch");
   await screen.press("English");
-  await screen.press("web.path.testAbout");
   await screen.press("web.path.level.again");
   await screen.press("web.push.noticeClose");
-  await screen.press("web.path.change");
+  await screen.press("web.path.other");
   await screen.press("web.path.choice.free");
   expectStory(screen);
 });
 
-it("asks for fresh advice once, and says the plan could not be read", async () => {
+const SHORT = { days: 7, day: 1, over: false, practised: [] };
+
+it("goes a short route: its length, its day, and what is chosen after it", async () => {
+  const screen = await open();
+  await screen.press("web.path.level.change");
+  await screen.press("web.path.other");
+  await screen.press("web.short.title");
+  await screen.press("web.short.days(n=14)");
+  await screen.press("web.path.result.next");
+  await screen.wait(500);
+  expectStory(screen);
+  const practised = plan.stages[1].skills
+    .slice(0, 2)
+    .map(({ id, title }: { id: string; title: string }) => ({ id, title }));
+  const over = await open({ "GET /path": withPlan({ short: { ...SHORT, day: 7, over: true, practised } }) });
+  await over.press("web.short.again");
+  await over.press("web.path.choice.title");
+  await over.press("web.learn.hub.path.title");
+  await over.wait(500);
+  expectStory(over);
+});
+
+it("knows nothing of the Ascent where only a short route is open", async () => {
+  const only = { ...plain["GET /me"].access, path: "off" };
+  const steps = { "GET /me": learner({ access: only, learnsByPath: null, offersLevelTest: true }) };
+  const screen = await openScreen("translate", "/", { answers: steps, whole: true });
+  screen.answer({ "GET /me": learner({ access: only }) });
+  await screen.press("web.path.start");
+  await screen.wait(500);
+  await screen.press("web.path.result.next");
+  expectStory(screen);
+  const over = await open({
+    "GET /me": learner({ access: only }),
+    "GET /path": withPlan({ short: { ...SHORT, day: 7, over: true } }),
+  });
+  await over.press("web.path.choice.free");
+  expectStory(over);
+});
+
+it("shows every day of the climb, month by month", async () => {
+  const history = (answers: Answers = {}) =>
+    openScreen("pathHistory", "/path/history/", { answers: { "GET /me": learner(), ...answers } });
+  const screen = await history();
+  await screen.press("web.path.history.repeated(n=4)");
+  await screen.press("web.path.summary.month");
+  await screen.press("web.path.history.earlier");
+  expectStory(screen);
+  const failing = await history({ "GET /path/history": new Refusal(500) });
+  failing.answer({ "GET /path/history": { month: "2026-12", earlier: null, days: [] } });
+  await failing.press("web.common.retry");
+  expectStory(failing);
+  const locked = { ...plain["GET /me"].access, path: "locked", shortRoute: "locked" };
+  expectStory(await history({ "GET /me": learner({ access: locked }) }));
+});
+
+it("climbs together with friends", async () => {
+  const screen = await open();
+  const [asks, ...others] = plain["GET /path/together"].companions;
+  screen.answer({ "PUT /path/together/2": new Refusal(409) });
+  await screen.press("web.climb.join: Brave Crab");
+  await screen.wait(3000);
+  const joined = { ...asks, state: "together", climb: others[0].climb };
+  screen.answer({ "PUT /path/together/2": { companions: [joined, ...others] } });
+  await screen.press("web.climb.join: Brave Crab");
+  await screen.press("web.climb.invite");
+  await screen.press("web.climb.ask: Calm Bear");
+  await screen.press("web.dictionary.close");
+  await screen.wait(500);
+  expectStory(screen);
+  const quiet = await open({
+    "GET /path/together": new Refusal(500),
+    "GET /path/together/friends": new Refusal(500),
+    "POST /path/together/link": new Refusal(500),
+  });
+  expectStory(quiet);
+  const alone = await open({
+    "GET /path/together": { companions: [] },
+    "GET /path/together/friends": new Refusal(500),
+    "POST /path/together/link": new Refusal(500),
+  });
+  await alone.press("web.climb.title");
+  await alone.press("web.climb.invite");
+  expectStory(alone);
+  const declined = await open();
+  declined.answer({ "PUT /path/together/2": { companions: others } });
+  await declined.press("web.friends.decline: Brave Crab");
+  expectStory(declined);
+});
+
+it("asks for the summary that is due once, and says the plan could not be read", async () => {
   const advised = await open({
-    "GET /path": withPlan({ adviceDue: true, advice: null }),
-    "POST /path/advice": withPlan({ adviceDue: true }),
+    "GET /path": withPlan({ summariesDue: ["week"], advice: null }),
+    "POST /path/advice": withPlan({ summariesDue: ["week"] }),
   });
   await advised.wait(500);
   expectStory(advised);
@@ -217,4 +306,9 @@ it("offers the first steps on the start page", async () => {
   });
   await offered.press("web.push.noticeClose");
   expectStory(offered);
+  const accepted = await openScreen("translate", "/", {
+    answers: { "GET /me": learner({ offersLevelTest: true, learnsByPath: false }) },
+  });
+  await accepted.press("web.firstSteps.plan");
+  expectStory(accepted);
 });

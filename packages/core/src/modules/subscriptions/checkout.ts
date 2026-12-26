@@ -25,6 +25,8 @@ export interface StartCheckoutInput {
   /** Shown on the provider's page and the bank statement. */
   label: string;
   returnUrl: string;
+  /** A first month sold for less than the plan costs; every next one is charged in full. */
+  firstMonthMinor?: number;
   email?: string;
   lang?: string;
 }
@@ -57,6 +59,8 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
 
   return {
     provider: provider.name,
+    /** Whether a plan bought now is charged again every month. */
+    renews: provider.renews,
     renewalOf,
 
     /** The customer's own switch; `false` when they have no renewal to switch. */
@@ -69,8 +73,9 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
     },
 
     async start(input: StartCheckoutInput): Promise<StartCheckoutResult> {
-      const price = await deps.priceOf(input.plan);
-      if (!price) return { ok: false };
+      const full = await deps.priceOf(input.plan);
+      if (!full) return { ok: false };
+      const price = { ...full, amountMinor: input.firstMonthMinor ?? full.amountMinor };
       const checkout = await provider.createCheckout({
         orderId: orderId(input.userId, now()),
         label: input.label,
@@ -81,7 +86,7 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
         ...(input.lang && { lang: input.lang }),
       });
       // The price is pinned here, before the customer pays: settle compares the
-      // charged amount to this row, and renewals repeat it.
+      // charged amount to this row, and renewals follow it.
       await deps.payments.create({
         userId: input.userId,
         plan: input.plan,
@@ -89,6 +94,7 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
         chargeId: checkout.chargeId,
         amountMinor: price.amountMinor,
         currency: price.currency,
+        renewalAmountMinor: price.amountMinor === full.amountMinor ? null : full.amountMinor,
         status: "pending",
       });
       return { ok: true, url: checkout.redirectUrl };
@@ -134,7 +140,7 @@ export function createHostedCheckoutService(deps: HostedCheckoutDeps) {
     async verifyRenewal(sub: RenewableSubscription): Promise<RenewalResult> {
       const last = await deps.payments.findLastPaidForSubscription(sub.id);
       if (!last || !sub.externalId) return { paid: false };
-      const price = { amountMinor: last.amountMinor, currency: last.currency };
+      const price = { amountMinor: last.renewalAmountMinor ?? last.amountMinor, currency: last.currency };
       const charge = await provider.chargeRenewal(sub.externalId, {
         orderId: orderId(last.userId, now()),
         label: `Polyglot ${sub.plan}`,

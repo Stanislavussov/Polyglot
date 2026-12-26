@@ -209,29 +209,6 @@ export const rateLimitPlanSchema = z.object({
   features: z.array(featureKeySchema).optional(),
 });
 
-// ── Translation presets ───────────────────────────────────────────────────────
-
-export const presetConfigSchema = z.object({
-  synonyms: z.boolean(),
-  examples: z.boolean(),
-  alternatives: z.boolean(),
-  equivalentNote: z.boolean(),
-  connotationWarning: z.boolean(),
-});
-
-export const presetCreateSchema = z.object({
-  name: z.string().min(1, "Name is required").max(100, "Name is too long"),
-  label: z.string().min(1, "Label is required").max(255, "Label is too long"),
-  config: presetConfigSchema,
-  isActive: z.boolean().default(true),
-});
-
-export const presetUpdateSchema = z.object({
-  label: z.string().min(1, "Label is required").max(255, "Label is too long").optional(),
-  config: presetConfigSchema.optional(),
-  isActive: z.boolean().optional(),
-});
-
 // ── Word-picker presets ───────────────────────────────────────────────────────
 
 /**
@@ -316,21 +293,6 @@ export const aiDefaultsSchema = z.object({
 
 export const notificationSettingsSchema = z.object({
   defaultTime: z.string().regex(/^\d{2}:\d{2}$/, "Use HH:MM format"),
-  defaultType: z.enum(["suggested", "srs", "contextual", "expressions"]),
-  inactivityDays: z.coerce.number().int("Inactivity days must be an integer").min(1),
-  notificationTimesLimit: z.coerce
-    .number()
-    .int("Notification times limit must be an integer")
-    .min(1)
-    .max(48)
-    .default(12),
-});
-
-// ── Settings: SRS ──────────────────────────────────────────────────────────────
-
-export const srsSettingsSchema = z.object({
-  minEaseFactor: z.coerce.number().min(1, "Minimum ease factor must be at least 1").max(3),
-  defaultEaseFactor: z.coerce.number().min(1, "Default ease factor must be at least 1").max(5),
 });
 
 // ── Settings: dictionary ───────────────────────────────────────────────────────
@@ -404,7 +366,6 @@ export const motivationSettingsSchema = z.object({
 
 export const videoVocabularySettingsSchema = z
   .object({
-    monthlyLimit: z.coerce.number().int("Monthly limit must be an integer").min(1),
     minPhrases: z.coerce.number().int("Minimum phrases must be an integer").min(1),
     maxPhrases: z.coerce.number().int("Maximum phrases must be an integer").min(1),
     extractionModelId: z.string().min(1, "Extraction model is required"),

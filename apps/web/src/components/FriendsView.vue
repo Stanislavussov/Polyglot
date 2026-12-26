@@ -20,15 +20,15 @@
             :aria-invalid="answer?.bad ?? false"
             aria-describedby="friend-answer"
           />
-          <button type="submit" class="btn-primary" :disabled="busy || !nickname.trim()">{{ t("web.friends.add") }}</button>
+          <button type="submit" :class="asked ? 'btn-secondary' : 'btn-primary'" :disabled="busy || !nickname.trim()">{{ t("web.friends.add") }}</button>
         </div>
         <!-- Two lines are kept for the answer, so the button below stays where it was. -->
         <p id="friend-answer" class="mt-2 min-h-12 break-words text-sm" :class="answer?.bad ? 'text-danger' : 'text-ink-muted'" aria-live="polite">
           {{ answer?.text ?? t("web.friends.hint") }}
         </p>
       </form>
-      <button type="button" class="btn-secondary mt-2" @click="inviting = true">
-        <Link2 class="size-5" aria-hidden="true" />{{ t("web.friends.invite") }}
+      <button type="button" class="btn-secondary mt-2 max-w-full whitespace-normal text-center" @click="inviting = true">
+        <Link2 class="size-5 shrink-0" aria-hidden="true" />{{ t("web.friends.invite") }}
       </button>
     </div>
 
@@ -38,6 +38,7 @@
       <button type="button" class="btn-secondary mt-3" @click="screen.load">{{ t("web.common.retry") }}</button>
     </div>
     <template v-else>
+      <div v-if="climbing" class="card mt-4"><ClimbAsks @answered="(yes) => yes && openAddress('/path/')" /></div>
       <DictionaryInvitations :waiting="invitations" />
       <p v-if="people.length === 0" class="mt-6 text-base text-ink-muted">{{ t("web.friends.empty") }}</p>
 
@@ -100,6 +101,7 @@
 import { Link2, UserMinus, UserRound } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
 import { createFriends, hasNews, inState } from "../client/friends";
+import { openAddress } from "../dom/came-from";
 import { inviteTokenIn } from "../lib/invite-link";
 import type { Friend } from "../lib/types";
 import type { BarAction } from "../vue/action-bar";
@@ -107,6 +109,7 @@ import { t } from "../vue/i18n";
 import { me } from "../vue/me";
 import { fieldsOf, useScreen } from "../vue/use-screen";
 import ActionMenu from "./ActionMenu.vue";
+import ClimbAsks from "./ClimbAsks.vue";
 import DictionaryInvitations from "./DictionaryInvitations.vue";
 import FriendInviteCard from "./FriendInviteCard.vue";
 import InviteSheet from "./InviteSheet.vue";
@@ -123,6 +126,10 @@ const outgoing = computed(() => inState(screen.get(), "outgoing"));
 const inviting = ref(false);
 const field = ref<HTMLInputElement | null>(null);
 const friendsTitle = ref<HTMLElement | null>(null);
+
+const climbing = computed(screen.climbing);
+/** Someone waits for an answer: that is then the one main action of the page, not adding one more. */
+const asked = computed(() => token !== null || climbing.value || incoming.value.length > 0);
 
 function joined(): void {
   // The link has done its work: a reload or a bookmark opens the plain page.

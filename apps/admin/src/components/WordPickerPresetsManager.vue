@@ -1,12 +1,6 @@
 <template>
   <div>
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900">Word Picker</h1>
-        <p class="mt-1 text-sm text-gray-500">
-          Angles offered under “✨ Pick words” in the bot. The prompt is what the model is told to look for.
-        </p>
-      </div>
+    <div class="mt-6 flex sm:justify-end">
       <button
         class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-indigo-700"
         @click="openAdd"
@@ -20,7 +14,7 @@
       <p v-else-if="loading" class="text-sm text-gray-400">Loading...</p>
       <p v-else-if="items.length === 0" class="text-sm text-gray-400">No angles configured</p>
       <div v-else class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-        <table class="min-w-max divide-y divide-gray-200 sm:min-w-full">
+        <table class="phone-cards divide-y divide-gray-200 lg:min-w-full">
           <thead class="bg-gray-50">
             <tr>
               <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">Order</th>
@@ -34,21 +28,21 @@
           </thead>
           <tbody class="divide-y divide-gray-100">
             <tr v-for="preset in items" :key="preset.id" class="transition-colors hover:bg-gray-50">
-              <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">{{ preset.sortOrder }}</td>
-              <td class="px-4 py-3 text-sm">
+              <td data-label="Order" class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">{{ preset.sortOrder }}</td>
+              <td data-card="title" class="px-4 py-3 text-sm">
                 <div class="font-medium text-gray-900">{{ preset.emoji }} {{ preset.title }}</div>
                 <div class="mt-0.5 max-w-md truncate text-xs text-gray-500">{{ preset.prompt }}</div>
               </td>
-              <td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-gray-600">{{ preset.slug }}</td>
-              <td class="px-4 py-3 text-sm text-gray-700">
+              <td data-label="Slug" class="whitespace-nowrap px-4 py-3 font-mono text-xs text-gray-600">{{ preset.slug }}</td>
+              <td data-label="Languages" class="px-4 py-3 text-sm text-gray-700">
                 <span v-if="preset.learningLangs.length === 0" class="text-gray-400">All</span>
                 <span v-else>{{ preset.learningLangs.join(", ") }}</span>
               </td>
-              <td class="px-4 py-3 text-sm text-gray-700">
+              <td data-label="Titles" class="px-4 py-3 text-sm text-gray-700">
                 <span v-if="translatedCodes(preset).length === 0" class="text-gray-400">—</span>
                 <span v-else class="text-xs">{{ translatedCodes(preset).join(", ") }}</span>
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-sm">
+              <td data-label="Status" class="whitespace-nowrap px-4 py-3 text-sm">
                 <span
                   class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
                   :class="preset.isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-800'"
@@ -56,7 +50,7 @@
                   {{ preset.isActive ? "Active" : "Inactive" }}
                 </span>
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-right text-sm space-x-2">
+              <td data-card="actions" class="whitespace-nowrap px-4 py-3 text-right text-sm space-x-2">
                 <AppButton variant="link" class="text-gray-600 hover:text-gray-800" @click="openEdit(preset)">Edit</AppButton>
                 <AppButton variant="link" class="text-red-600 hover:text-red-800" @click="deletingId = preset.id">
                   Delete

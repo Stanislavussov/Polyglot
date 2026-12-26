@@ -1,13 +1,10 @@
 import {
   ALL_LANGUAGES,
-  playSnake,
   type SnakeAction,
-  type SnakeEvent,
   type SnakeItem,
   type SnakeSession,
   snakeItemLang,
   snakeSummary,
-  spelledText,
 } from "@polyglot/core/word-snake";
 import type { DayStage } from "../lib/path-stage";
 import type { AudioAccess } from "../lib/types";
@@ -21,14 +18,17 @@ import type { Outbox } from "./outbox";
 import type { DeviceStorage, Haptics } from "./ports";
 import type { Practice } from "./practice";
 import type { SettingsScreen } from "./settings";
+import {
+  type BoardView,
+  builtWord,
+  createSnakeBoard,
+  type PlayedEvent,
+  type SnakeStatus,
+  snakeMessage,
+} from "./snake-board";
 import { type HistoryWord, historyOf, loadSnake, type SavedSnake, SNAKE_KEY } from "./snake-store";
 import { createStore, type Store } from "./store";
 
-/** Long enough to enjoy the finished word, short enough to keep the pace. */
-const SOLVED_MS = 1100;
-const MISSED_MS = 450;
-/** Time to read a skipped word; "Next" cuts it short, opening the word stops it. */
-const ANSWER_MS = 2500;
 /** The server takes at most this many. */
 const MAX_SEEN = 200;
 const MAX_HISTORY = 200;
@@ -36,30 +36,9 @@ const MAX_HISTORY = 200;
 const sameWord = (a: HistoryWord, b: HistoryWord) =>
   a.language === b.language && a.item.answer.toLowerCase() === b.item.answer.toLowerCase();
 
-export type BoardTone = "play" | "solved" | "missed" | "answer";
-
-export interface BoardView {
-  item: SnakeItem;
-  index: number;
-  board: NonNullable<SnakeSession["board"]>;
-  chain: number[];
-  hint: number | null;
-  tone: BoardTone;
-}
-
-type SnakeStatus =
-  | { kind: "intro" }
-  | { kind: "missed"; hint: string | null }
-  | { kind: "hint"; hint: string }
-  | { kind: "solved"; streak: number }
-  | { kind: "answer"; answer: string };
-
 export interface SnakeState {
   phase: "loading" | "failed" | "empty" | "ready";
   game: SnakeSession | null;
-  /** The board just played stays on screen for a moment while the engine is already on the next word. */
-  frozen: BoardView | null;
-  status: SnakeStatus;
   audio: AudioAccess;
   /** The one the learner picked, in this visit or an earlier one. */
   language: string | undefined;
@@ -91,6 +70,7 @@ export interface SnakeGame extends Store<SnakeState> {
   /** For the first touch or key press with the sound on. */
   wakeVoice: () => void;
   view: () => BoardView | null;
+  status: () => SnakeStatus;
   /** Of the word on the board. */
   itemLang: () => string;
   /** What the snake spells so far. */
@@ -117,13 +97,11 @@ export const summaryOf = ({ game }: SnakeState) => (game ? snakeSummary(game) : 
  * their own choice stays as it was.
  */
 export function createSnakeGame(ports: SnakePorts, stage: DayStage | null = null): SnakeGame {
-  const { haptics, language, learnApi, outbox, practice, settings, storage } = ports;
+  const { language, learnApi, outbox, practice, settings, storage } = ports;
   const { t } = language;
   const { get, set, subscribe } = createStore<SnakeState>({
     phase: "loading",
     game: null,
-    frozen: null,
-    status: { kind: "intro" },
     audio: "off",
     language: undefined,
     history: [],
@@ -131,11 +109,8 @@ export function createSnakeGame(ports: SnakePorts, stage: DayStage | null = null
   let ofPlan = stage?.lang;
   let seen: number[] = [];
   let seenStarters: string[] = [];
-  let timer: ReturnType<typeof setTimeout> | undefined;
   /** Words missed in another game, until they are dealt. */
   let missedElsewhere: MissedWords | null = null;
-  /** The last wrong try at the word being played. */
-  let wrongTry: string | undefined;
   let voiceAwake = false;
   const voice = createGameVoice(ports, () => get().audio, prepareVoice);
 
@@ -157,14 +132,16 @@ export function createSnakeGame(ports: SnakePorts, stage: DayStage | null = null
 
   const spoken = ({ entryId, starterId }: SnakeItem, lang: string) => ({ entryId, starterId, lang });
 
-  function view(): BoardView | null {
-    const { frozen, game } = get();
-    // The item is read from the game: saving the word on screen gives it a dictionary entry.
-    if (frozen) return { ...frozen, item: game?.items[frozen.index] ?? frozen.item };
-    const item = game?.items[game.index];
-    if (!game?.board || !item) return null;
-    return { item, index: game.index, board: game.board, chain: game.chain, hint: game.hint, tone: "play" };
-  }
+  const board = createSnakeBoard(ports, {
+    game: () => get().game,
+    play: (game) => set({ game }),
+    onStarted: () => practice.step("snake", "started"),
+    onAnswered: record,
+    onFinished: () => practice.step("snake", "finished"),
+    onChanged: remember,
+  });
+  const { view } = board;
+  const built = () => builtWord(view());
 
   /** The word of the next board is fetched while the finished one is still on show. */
   function prepareVoice(): void {
@@ -188,20 +165,7 @@ export function createSnakeGame(ports: SnakePorts, stage: DayStage | null = null
     } satisfies SavedSnake);
   }
 
-  function hold(next: BoardView, ms: number): void {
-    clearTimeout(timer);
-    set({ frozen: next });
-    timer = setTimeout(release, ms);
-  }
-
-  function release(): void {
-    clearTimeout(timer);
-    // A miss keeps its word, so its message stays until the learner moves on.
-    if (get().frozen?.tone !== "missed") set({ status: { kind: "intro" } });
-    set({ frozen: null });
-  }
-
-  function record(event: Extract<SnakeEvent, { type: "solved" | "skipped" }>, misses: number): void {
+  function record(event: PlayedEvent, misses: number, wrongTry: string | undefined): void {
     const { game, history } = get();
     const { entryId, starterId } = event.item;
     const result = event.type === "solved" ? event.result : "skipped";
@@ -213,67 +177,19 @@ export function createSnakeGame(ports: SnakePorts, stage: DayStage | null = null
       { entryId, starterId, lang: word.language },
       { game: "snake", result, practice: event.practice, misses, ...(wrongTry ? { given: wrongTry } : {}) },
     );
-    wrongTry = undefined;
     if (entryId === null) return;
     seen = [...seen.filter((id) => id !== entryId), entryId].slice(-MAX_SEEN);
   }
 
   function act(action: SnakeAction): void {
-    const { frozen } = get();
-    if (frozen?.tone === "missed") {
-      // A new try begins at once: a swallowed "start" would leave the drag without its first letter, another miss.
-      release();
-    } else if (frozen) {
-      if (action.type === "tap" || action.type === "skip") release();
-      return;
-    }
-    const before = view();
-    const current = get().game;
-    if (!before || !current) return;
-    const played = playSnake(current, action);
-    set({ game: played.session });
-    const { chain, hint } = played.session;
-    const moved = chain.length !== current.chain.length || chain.some((cell, i) => cell !== current.chain[i]);
-    const event = played.events[0];
-    const valueAt = (cell: number | null) => (cell === null ? null : (before.board.cells[cell]?.value ?? null));
-
-    if (!event) {
-      if (action.type === "hint") {
-        set({ status: { kind: "hint", hint: valueAt(hint) ?? "" } });
-        remember();
-      } else if (moved || hint !== current.hint) {
-        if (moved) haptics.play("tick");
-        // The hint or the miss it answered is behind the learner now.
-        set({ status: { kind: "intro" } });
-      }
-      return;
-    }
-    if (current.results.length === 0 && current.misses === 0) practice.step("snake", "started");
-    if (played.events.some(({ type }) => type === "finished")) practice.step("snake", "finished");
-    if (event.type === "missed") {
-      haptics.play("error");
-      const tried = action.type === "tap" ? [...current.chain, action.cell] : current.chain;
-      wrongTry = tried.map(valueAt).join("");
-      set({ status: { kind: "missed", hint: valueAt(hint) } });
-      hold({ ...before, chain: tried, hint: null, tone: "missed" }, MISSED_MS);
-    } else if (event.type === "solved") {
-      haptics.play("success");
-      set({ status: { kind: "solved", streak: played.session.streak } });
-      hold({ ...before, chain: event.path, hint: null, tone: "solved" }, SOLVED_MS);
-      record(event, current.misses);
-    } else if (event.type === "skipped") {
-      set({ status: { kind: "answer", answer: event.item.answer } });
-      hold({ ...before, chain: event.path, hint: null, tone: "answer" }, ANSWER_MS);
-      record(event, current.misses);
-    }
-    remember();
-    if (played.session.board !== current.board) prepareVoice();
+    const before = get().game?.board;
+    board.act(action);
+    if (get().game?.board !== before) prepareVoice();
   }
 
   async function deal(): Promise<void> {
     set({ phase: "loading" });
-    release();
-    wrongTry = undefined;
+    board.clear();
     // Sent first: the server picks the next words by the schedule these results change.
     await outbox.flush();
     try {
@@ -286,6 +202,7 @@ export function createSnakeGame(ports: SnakePorts, stage: DayStage | null = null
         seenStarters,
         ...again,
         language: ofPlan ?? get().language,
+        ...(stage?.task === "review" ? { learnt: true } : {}),
       });
       missedElsewhere = null;
       set({ game, audio, phase: game ? "ready" : "empty" });
@@ -332,15 +249,6 @@ export function createSnakeGame(ports: SnakePorts, stage: DayStage | null = null
     return game && shown ? snakeItemLang(game, shown.item) : "";
   }
 
-  function built(): string {
-    const shown = view();
-    if (!shown) return "";
-    return spelledText(
-      shown.item,
-      shown.chain.flatMap((cell) => shown.board.cells[cell] ?? []),
-    );
-  }
-
   function results(): HistoryWord[] {
     const { game } = get();
     if (!game) return [];
@@ -369,11 +277,8 @@ export function createSnakeGame(ports: SnakePorts, stage: DayStage | null = null
       await deal();
     },
     act,
-    next: release,
-    pause() {
-      const { frozen } = get();
-      if (frozen && frozen.tone !== "missed") clearTimeout(timer);
-    },
+    next: board.release,
+    pause: board.pause,
     wakeVoice() {
       // Once is enough, and once more would cut the word being said.
       if (voiceAwake || !ports.gameSwitches.get().voice || get().audio !== "ok") return;
@@ -381,6 +286,7 @@ export function createSnakeGame(ports: SnakePorts, stage: DayStage | null = null
       voice.unlock();
     },
     view,
+    status: () => board.get().status,
     itemLang,
     built,
     kind() {
@@ -395,21 +301,7 @@ export function createSnakeGame(ports: SnakePorts, stage: DayStage | null = null
         .filter(Boolean)
         .join(" · ");
     },
-    message() {
-      const { status } = get();
-      switch (status.kind) {
-        case "intro":
-          return built() ? "" : t("web.snake.intro");
-        case "missed":
-          return status.hint ? t("web.snake.missedHint", { next: status.hint }) : t("web.snake.missed");
-        case "hint":
-          return t("web.snake.nextTile", { next: status.hint });
-        case "solved":
-          return status.streak > 1 ? t("web.snake.solvedStreak", { count: status.streak }) : t("web.snake.solved");
-        case "answer":
-          return t("web.snake.answer", { answer: status.answer });
-      }
-    },
+    message: () => snakeMessage(language, board.get().status, built()),
     history() {
       const { game, history } = get();
       const playing = game?.languageCode;
@@ -421,7 +313,7 @@ export function createSnakeGame(ports: SnakePorts, stage: DayStage | null = null
       results().flatMap(({ item, result }) => (result !== "solved" && words.stateOf(item) !== "removed" ? [item] : [])),
     emptyLanguage: () => get().language ?? settings.get().settings?.learningLangs[0],
     stop() {
-      clearTimeout(timer);
+      board.stop();
       voice.close();
     },
   };

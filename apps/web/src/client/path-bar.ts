@@ -18,12 +18,13 @@ import type { Language } from "./language";
 import { createPlans, type Plans, type PlansPorts } from "./plans";
 import type { DeviceStorage, TodayStorage } from "./ports";
 import { createStore, type Store } from "./store";
+import type { StudyWay } from "./study-way";
 import type { Toasts } from "./toasts";
 
 const PATH = "/path/";
 // The bar of a day under way stands from the first frame: coming with the answer, it would push the page's own buttons up.
 // Under a new name when the shape of the plan changes: the old one would not draw.
-const KNOWN_KEY = "web.pathBar.known.3";
+const KNOWN_KEY = "web.pathBar.known.4";
 
 /** `stage`: the address says the page was opened as a stage. Without it the bar goes by the page and by what is still to do. */
 export interface BarPlace {
@@ -58,12 +59,13 @@ export function createPathBar(
     freshness: Freshness;
     language: Pick<Language, "t">;
     storage: DeviceStorage;
+    studyWay: Pick<StudyWay, "pathTitle">;
     toasts: Pick<Toasts, "done">;
     today: TodayStorage;
   },
   place: BarPlace,
 ): PathBar {
-  const { dayPlace, firstSteps, freshness, language, storage, toasts, today } = ports;
+  const { dayPlace, firstSteps, freshness, language, storage, studyWay, toasts, today } = ports;
   const { t } = language;
   const plans = createPlans(ports, today.read<PathLanguage[]>(KNOWN_KEY));
   const { get, set, subscribe } = createStore({ ...place, read: false });
@@ -164,7 +166,7 @@ export function createPathBar(
     here,
     text() {
       const task = here();
-      return task ? taskText(task) : t("web.learn.hub.path.title");
+      return task ? taskText(task) : t(studyWay.pathTitle());
     },
     parts() {
       const day = plan();

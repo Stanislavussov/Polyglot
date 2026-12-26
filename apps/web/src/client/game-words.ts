@@ -25,16 +25,22 @@ export interface GameWordsState {
   failed: string | null;
 }
 
-/** Keeping, removing and putting back the words met in a game, the same in every game. */
-export interface GameWords extends Store<GameWordsState> {
-  stateOf: (word: GameWordRef) => SaveState;
+/** What a list of words with their buttons needs, whoever keeps the words. */
+export interface WordsInList {
+  stateOf: (word: GameWordIn) => SaveState;
   hasFailed: (word: GameWordIn) => boolean;
   change: (word: GameWordIn, change: WordChange) => Promise<void>;
   /** The one button beside a word in a list: saves it, or puts back a removed one. */
   keep: (word: GameWordIn) => Promise<void>;
+  forgetFailure: () => void;
+  busy: () => boolean;
+}
+
+/** Keeping, removing and putting back the words met in a game, the same in every game. */
+export interface GameWords extends Store<GameWordsState>, WordsInList {
+  stateOf: (word: GameWordRef) => SaveState;
   /** In turn, so what was saved before a failure stays saved and only the rest is offered again. */
   save: (words: readonly GameWordIn[]) => Promise<boolean>;
-  forgetFailure: () => void;
   /** Taken up from an earlier visit. */
   resume: (removed: readonly number[]) => void;
 }
@@ -45,12 +51,15 @@ export const gameWordKey = ({ lang, starterId, entryId }: GameWordIn): string =>
 export function createGameWords(
   { api, learnApi, practice }: GameWordsPorts,
   options: {
-    game: "snake" | "feed" | "explain";
+    /** Null in onboarding, which is no use of a game. */
+    game: "snake" | "feed" | "explain" | null;
+    /** Where it saves by a route of its own. */
+    saveStarter?: (starterId: string, lang: string) => Promise<{ entryId: number }>;
     onSaved: (starterId: string, lang: string, entryId: number) => void;
     remember: () => void;
   },
 ): GameWords {
-  const { game, onSaved, remember } = options;
+  const { game, onSaved, remember, saveStarter = learnApi.snakeSaveStarter } = options;
   const { get, set, subscribe } = createStore<GameWordsState>({ removed: [], saving: false, failed: null });
   let waiting = 0;
   let last: Promise<unknown> = Promise.resolve();
@@ -89,8 +98,8 @@ export function createGameWords(
     });
     const kept = await inTurn(async () => {
       for (const { starterId, lang } of fresh) {
-        onSaved(starterId, lang, (await learnApi.snakeSaveStarter(starterId, lang)).entryId);
-        practice.step(game, "saved");
+        onSaved(starterId, lang, (await saveStarter(starterId, lang)).entryId);
+        if (game) practice.step(game, "saved");
       }
     });
     for (const { key } of fresh) asked.delete(key);
@@ -125,6 +134,7 @@ export function createGameWords(
 
   return {
     get,
+    busy: () => get().saving,
     subscribe,
     stateOf,
     hasFailed: (word) => get().failed === gameWordKey(word),

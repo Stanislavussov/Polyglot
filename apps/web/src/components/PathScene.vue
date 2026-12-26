@@ -5,8 +5,8 @@
       <p class="text-base">{{ skill.scene }}</p>
       <h2 id="scene-aims" class="mt-5 text-xl font-bold">{{ t("web.path.scene.aims") }}</h2>
       <ul class="mt-2 space-y-1" aria-labelledby="scene-aims">
-        <li v-for="(aim, index) in skill.aims" :key="aim" class="flex min-h-11 items-center gap-3 text-base">
-          <component :is="scene.aims[index] ? CircleCheck : Circle" :class="['size-6 shrink-0', scene.aims[index] ? 'text-primary' : 'text-control-line']" aria-hidden="true" />
+        <li v-for="(aim, index) in skill.aims" :key="aim" class="flex min-h-11 items-start gap-3 py-2.5 text-base">
+          <ListMark :icon="AIM_ICONS[index]" :done="Boolean(scene.aims[index])" />
           <span class="min-w-0"><span :class="scene.aims[index] && 'text-ink-muted line-through'">{{ aim }}</span><span v-if="scene.aims[index]" class="sr-only"> – {{ t("web.path.done") }}</span></span>
         </li>
       </ul>
@@ -26,23 +26,9 @@
       </div>
     </article>
 
-    <ul v-if="begun" class="space-y-3" aria-live="polite">
-      <li v-for="(line, index) in scene.lines" :key="index" :class="['flex flex-col gap-2', line.role === 'user' ? 'items-end' : 'items-start']">
-        <div :class="['max-w-[85%] min-w-0 rounded-2xl px-4 py-3 text-base [overflow-wrap:anywhere]', line.role === 'user' ? 'bg-primary-soft text-primary-soft-fg' : 'bg-surface-muted']">
-          <span v-if="line.role === 'user'" class="sr-only">{{ t("web.talk.you") }}: </span>
-          <p class="whitespace-pre-line" :lang="lang">{{ line.content }}</p>
-          <p v-if="line.meaning && scene.translated.has(index)" class="mt-2 border-t border-line pt-2">{{ line.meaning }}</p>
-        </div>
-        <button v-if="line.meaning && !scene.translated.has(index)" type="button" class="filter-reset -my-1 min-h-11" @click="talk.translate(index)">{{ t("web.games.reveal") }}</button>
-        <p v-if="line.better" class="max-w-[85%] text-base [overflow-wrap:anywhere]">
-          <span class="text-sm text-ink-muted">{{ t("web.memes.better") }}: </span><span :lang="lang"><s>{{ line.better.said }}</s> → <b>{{ line.better.say }}</b></span>
-        </p>
-        <p v-for="aim in line.got ?? []" :key="aim" class="flex max-w-[85%] items-center gap-2 text-sm font-semibold">
-          <CircleCheck class="size-5 shrink-0 text-primary" aria-hidden="true" />{{ skill.aims[aim] }}
-        </p>
-      </li>
+    <SceneTalk v-if="begun" :key="round" :lines="scene.lines" :lang="lang" :aims="skill.aims" aria-live="polite">
       <li v-if="scene.busy" class="px-4" role="status"><ThinkingPulse :label="t('web.explore.thinking')" /></li>
-    </ul>
+    </SceneTalk>
 
     <article v-if="begun && done" class="card" aria-labelledby="scene-done">
       <h2 id="scene-done" ref="ending" tabindex="-1" class="scroll-mt-20 text-2xl font-semibold outline-none">{{ t("web.path.scene.done") }}</h2>
@@ -99,24 +85,29 @@
 </template>
 
 <script setup lang="ts">
-import { Circle, CircleCheck, Lightbulb, RotateCcw } from "lucide-vue-next";
-import { computed, nextTick, onMounted, useTemplateRef } from "vue";
+import { Lightbulb, MessageCircle, MessageCircleMore, MessageCircleReply, RotateCcw } from "lucide-vue-next";
+import { computed, nextTick, onMounted, ref, useTemplateRef } from "vue";
 import { MAX_MENTOR_QUESTION } from "../client/mentor-refusal";
 import { createPathScene, isSceneBegun, isSceneDone } from "../client/path-scene";
 import { t } from "../vue/i18n";
 import { featureAccess, showPlansFor, usePaidFeature } from "../vue/paid-features";
 import { skillHref } from "../lib/path-stage";
 import { languageName } from "../vue/settings";
-import type { PathSkill } from "../lib/types";
+import type { PathSkill, ScenePlayed } from "../lib/types";
 import { useScreen } from "../vue/use-screen";
 import { useStore } from "../vue/use-store";
 import CardFold from "./CardFold.vue";
 import ComposerCard from "./ComposerCard.vue";
+import ListMark from "./ListMark.vue";
 import MentorNotice from "./MentorNotice.vue";
 import PaidBadge from "./PaidBadge.vue";
+import SceneTalk from "./SceneTalk.vue";
 import SuggestedWord from "./SuggestedWord.vue";
 import ThinkingPulse from "./ThinkingPulse.vue";
 import ToggleChip from "./ToggleChip.vue";
+
+/** Three things to say, in any order. */
+const AIM_ICONS = [MessageCircle, MessageCircleMore, MessageCircleReply];
 
 /**
  * `next`: the skill to go on to; null: this was the last one still open. `left`: what the day still asks for besides a scene;
@@ -128,23 +119,26 @@ const emit = defineEmits<{
   tick: [done: boolean];
   begun: [];
   /** All three things are done. */
-  played: [];
+  played: [result: ScenePlayed];
   /** Null: the Path itself. */
   open: [event: MouseEvent, id: string | null];
 }>();
 
-const talk = useScreen(createPathScene, { lang: props.lang, skill: props.skill, onDone: () => emit("played") });
+const talk = useScreen(createPathScene, { lang: props.lang, skill: props.skill, onDone: (result: ScenePlayed) => emit("played", result) });
 onMounted(talk.tell);
 const scene = useStore(talk);
 const begun = computed(() => isSceneBegun(scene.value));
 const done = computed(() => isSceneDone(scene.value));
 const answer = computed({ get: () => scene.value.answer, set: talk.write });
 const { gate, nameOf, press } = usePaidFeature("mentor", () => featureAccess("mentor"), showPlansFor);
+/** Played again, the talk starts with no line translated. */
+const round = ref(0);
 const box = useTemplateRef<HTMLElement>("box");
 const ending = useTemplateRef<HTMLElement>("ending");
 const composer = useTemplateRef<InstanceType<typeof ComposerCard>>("composer");
 
 async function start(): Promise<void> {
+  round.value++;
   const opened = talk.begin();
   emit("begun");
   // The button pressed is gone with what it stood in.

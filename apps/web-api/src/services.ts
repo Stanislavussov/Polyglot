@@ -1,6 +1,7 @@
 import type {
   ArticleVocabularyRepository,
   BotSignalPort,
+  ClimbCompanionRepository,
   EncyclopediaPort,
   ExtensionConnectionRepository,
   FriendRepository,
@@ -9,8 +10,8 @@ import type {
   LoginVerifier,
   LookupHistoryRepository,
   LookupSectionsRepository,
-  OnboardingDemoWordRepository,
   PasskeyRepository,
+  PathJournalRepository,
   PushSubscriptionRepository,
   QuickDetailRepository,
   QuickTranslationRepository,
@@ -79,6 +80,10 @@ export type WebServices = Pick<
   learnerProfileRepository: LearnerProfileRepository;
   /** Web-only until the bot shows shared words: who a learner shares words with. */
   friendRepository: FriendRepository;
+  /** Web-only: what was done on the Path, for its history. */
+  pathJournalRepository: PathJournalRepository;
+  /** Web-only: which friends climb together. */
+  climbCompanionRepository: ClimbCompanionRepository;
   /** Web-only until the bot shows shared words: the words friends sent each other. */
   sharedWordRepository: SharedWordRepository;
   /** Web-only: whether friends did something since an open page last asked. */
@@ -86,7 +91,6 @@ export type WebServices = Pick<
   /** Web-only: the prepared words shown above the translate box. */
   wordOfDayRepository: WordOfDayRepository;
   /** Web-only: the onboarding's demo words, translated ahead of time. */
-  onboardingDemoWordRepository: OnboardingDemoWordRepository;
   /** Web-only: how a learner arranged the extension's card. */
   lookupSectionsRepository: LookupSectionsRepository;
   /** Web-only: words looked up in the extension, for learners who keep them in their account. */

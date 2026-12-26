@@ -20,12 +20,12 @@
     </div>
 
     <!-- Before the press is played (capture), so it can already end in a spoken word; a click alone is a key or a screen reader. -->
-    <div v-else-if="view && game" ref="table" class="card scroll-mt-16 space-y-3 md:scroll-mt-4" @pointerup.capture="snake.wakeVoice" @click.capture="snake.wakeVoice">
+    <div v-else-if="view && game" ref="table" class="game-type card scroll-mt-16 space-y-3 md:scroll-mt-4" @pointerup.capture="snake.wakeVoice" @click.capture="snake.wakeVoice">
       <div class="flex items-center justify-between gap-x-4">
         <!-- A shorter bar on a phone: beside the two buttons "Schritt 10 von 10" would wrap and push the board down. -->
         <StepProgress class="max-sm:[&>div]:w-16 max-sm:[&>div]:gap-0.5" :current="view.index + 1" :total="game.items.length" />
         <div class="flex shrink-0 items-center gap-3">
-          <GameVoiceSwitch :access="audio" />
+          <GameVoiceSwitch v-model="gameVoiceOn" :access="audio" />
           <GameLanguage compact :code="game.languageCode" @pick="playInLanguage" />
         </div>
       </div>
@@ -85,11 +85,13 @@
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { type BoardTone, createSnakeGame, summaryOf } from "../client/snake-game";
+import { createSnakeGame, summaryOf } from "../client/snake-game";
 import { pathStageIn } from "../lib/path-stage";
+import { WORD_TONE } from "../vue/game-text";
 import { t } from "../vue/i18n";
 import { answersStuck, flushOutbox } from "../vue/outbox";
 import { fieldsOf, useScreen } from "../vue/use-screen";
+import { gameVoiceOn } from "../vue/word-game-settings";
 import BackLink from "./BackLink.vue";
 import GameHistory from "./GameHistory.vue";
 import GameLanguage from "./GameLanguage.vue";
@@ -102,15 +104,9 @@ import MonsterLoader from "./MonsterLoader.vue";
 import SnakeBoard from "./SnakeBoard.vue";
 import StepProgress from "./StepProgress.vue";
 
-const WORD_TONE: Record<BoardTone, string> = {
-  play: "text-primary",
-  answer: "text-primary",
-  solved: "text-hue-green",
-  missed: "text-danger",
-};
-
 const snake = useScreen(createSnakeGame, pathStageIn(window.location.search));
-const { audio, game, phase, status } = fieldsOf(snake);
+const { audio, game, phase } = fieldsOf(snake);
+const status = computed(snake.status);
 const view = computed(snake.view);
 const finished = computed(snake.finished);
 const history = computed(snake.history);

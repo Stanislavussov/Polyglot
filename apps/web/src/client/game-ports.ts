@@ -3,6 +3,7 @@ import type { Meme } from "@polyglot/core/meme-talk";
 import type { RunPhrase } from "@polyglot/core/run-phrases";
 import type { WordPair } from "@polyglot/core/slope-pairs";
 import type { KidsTune } from "../lib/kids-sounds";
+import type { MemeMeanings } from "../lib/meme-meanings";
 import type { RunHud, RunMove, RunResult } from "../lib/phrase-run/hud";
 import type { BagItem } from "../lib/phrase-run/shop";
 import type { Room, SlopeHud, SlopeResult } from "../lib/slope/hud";
@@ -60,6 +61,8 @@ export interface RunOptions {
   calm: boolean;
   /** The first run: one lesson per movement, and time waits for each. */
   teach: boolean;
+  /** Three phrases, a first look at the game. */
+  short?: boolean;
   threeLives: boolean;
   /** How many more times to say that a stack can be jumped on. */
   stackTips: number;
@@ -122,6 +125,8 @@ export interface GameBooks {
   phrases: () => Promise<readonly RunPhrase[]>;
   pairs: () => Promise<readonly WordPair[]>;
   memes: () => Promise<readonly Meme[]>;
+  /** What they mean, by the id of the meme; empty for a language without such texts and for English. */
+  memeMeanings: (lang: string) => Promise<MemeMeanings>;
 }
 
 /** The noise of the air and the voice in it. False from whatever speaks: there was nothing to hear. */

@@ -100,7 +100,11 @@ function openScreen(world: World, { api, signal, now, stored }: Outside): Screen
     see() {
       const { dealt, ...rest } = review.get();
       const shown = dealt?.card ? { id: dealt.card.entryId, ahead: dealt.card.ahead } : null;
-      return { screen: reviewScreen(review.get(), world.task, world.onPlan ?? false), card: shown, ...rest };
+      return {
+        screen: reviewScreen(review.get(), { task: world.task, onPlan: world.onPlan ?? false, ofDay: false }),
+        card: shown,
+        ...rest,
+      };
     },
     start: review.start,
     reveal: review.reveal,

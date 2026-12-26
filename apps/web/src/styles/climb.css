@@ -1,0 +1,98 @@
+/* What the two pictures of the Ascent share: the ridge with the levels, and the near hill of a short route. */
+.climb {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(var(--sky), var(--low));
+}
+/* The light of the hour: the sky above, the sky over the ridge, and how much of it the slopes take on (--tone). */
+.dawn {
+  --sky: color-mix(in srgb, var(--color-kids-blue) 30%, var(--color-monster-graphite));
+  --low: color-mix(in srgb, var(--clay) 60%, var(--gold));
+  --tone: color-mix(in srgb, var(--clay) 45%, var(--slate));
+}
+.day {
+  --sky: color-mix(in srgb, var(--color-kids-blue) 52%, var(--color-monster-graphite));
+  --low: color-mix(in srgb, var(--color-kids-blue) 34%, var(--paper));
+  --tone: color-mix(in srgb, var(--color-kids-blue) 34%, var(--color-monster-graphite));
+}
+.dusk {
+  --sky: color-mix(in srgb, var(--slate) 62%, var(--ink));
+  --low: color-mix(in srgb, var(--color-monster-ginger) 62%, var(--color-monster-graphite));
+  --tone: color-mix(in srgb, var(--clay) 50%, var(--ink));
+}
+.night {
+  --sky: color-mix(in srgb, var(--color-kids-blue) 14%, var(--ink));
+  --low: color-mix(in srgb, var(--color-kids-blue) 30%, var(--ink));
+  --tone: color-mix(in srgb, var(--color-kids-blue) 26%, var(--ink));
+}
+.winter {
+  --land: color-mix(in srgb, var(--color-kids-blue) 20%, color-mix(in srgb, var(--color-monster-silver) 60%, var(--color-monster-graphite)));
+}
+.spring {
+  --land: color-mix(in srgb, var(--color-monster-green) 62%, var(--color-monster-yellow));
+}
+.summer {
+  --land: color-mix(in srgb, var(--color-monster-green) 74%, var(--color-monster-ginger));
+}
+.autumn {
+  --land: color-mix(in srgb, var(--color-monster-ginger) 70%, var(--color-monster-yellow));
+}
+.far {
+  fill: color-mix(in srgb, var(--tone) 72%, var(--low));
+}
+.snow {
+  fill: color-mix(in srgb, var(--light) 72%, var(--tone));
+}
+.mid {
+  fill: color-mix(in srgb, var(--land) 40%, var(--tone));
+}
+/* Dark in every light and season: the names of the levels stand on it. */
+.near {
+  fill: color-mix(in srgb, color-mix(in srgb, var(--land) 60%, var(--tone)) 42%, var(--ink));
+}
+.shade {
+  fill: var(--ink);
+  opacity: 0.35;
+}
+.route {
+  fill: none;
+  stroke: var(--light);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.1 6;
+}
+.route.passed {
+  stroke: var(--gold);
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+.mark {
+  fill: color-mix(in srgb, var(--tone) 34%, var(--ink));
+  stroke: var(--light);
+  stroke-width: 1.8;
+}
+.mark.passed {
+  fill: var(--gold);
+  stroke: var(--gold);
+}
+.pole {
+  stroke: var(--light);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.cloth,
+.you,
+.lamp {
+  fill: var(--gold);
+}
+.you {
+  stroke: var(--light);
+  stroke-width: 2;
+}
+.halo {
+  fill: color-mix(in srgb, var(--gold) 35%, transparent);
+}
+.tent {
+  fill: var(--clay);
+}

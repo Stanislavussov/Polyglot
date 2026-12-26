@@ -2,7 +2,7 @@
   <!-- touch-none: a quick tap must jump, not scroll; stopping touchstart keeps it from pulling the phone menu open. -->
   <div
     ref="root"
-    class="stage game-stage relative mx-auto w-full touch-none select-none overflow-hidden rounded-2xl bg-surface-muted"
+    class="game-type stage game-stage relative mx-auto w-full touch-none select-none overflow-hidden rounded-2xl bg-surface-muted"
     role="group"
     :aria-label="t('web.slope.title')"
     @pointerdown="onPointer"

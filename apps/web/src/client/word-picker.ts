@@ -1,7 +1,9 @@
 import { isApiError, type UsedUp, usedUp } from "../lib/api-error";
 import type { LangOption, PickedSet, PickItem, PickPreset, PickSource } from "../lib/learn-types";
+import { skillOfDay } from "../lib/path-stage";
 import type { SaveState } from "../lib/save-button";
 import { dealt } from "../lib/topic-deal";
+import type { PathSkill } from "../lib/types";
 import type { Api } from "./api";
 import type { DayPlace } from "./day-place";
 import type { FirstSteps } from "./first-steps";
@@ -10,6 +12,8 @@ import type { LearnApi } from "./learn-api";
 import type { Learner } from "./learner";
 import type { TodayStorage } from "./ports";
 import type { Practice } from "./practice";
+import type { Queue } from "./queue";
+import type { SettingsScreen } from "./settings";
 import { createStore, type Store } from "./store";
 import type { StudyWay } from "./study-way";
 import type { Toasts } from "./toasts";
@@ -30,6 +34,8 @@ export interface WordPickerState {
   /** Which handful of topics is on the table. */
   deal: number;
   opened: PickSource | null;
+  /** On a short route the words are those of the day's step: said in its scene the same day, they stay. */
+  daySkill: PathSkill | null;
   /** Nothing new was left in these a moment ago: asked again, they would cost a try and give the same. */
   usedUp: readonly string[];
   othersAsked: boolean;
@@ -45,7 +51,7 @@ export const presetsShown = ({ presets, lang }: WordPickerState) =>
   presets.filter((preset) => preset.langs.some(({ code }) => code === lang));
 export const presetsOffered = (state: WordPickerState) => dealt(presetsShown(state), state.deal);
 export function openedSlug({ opened, presets }: WordPickerState): string | undefined {
-  if (!opened) return undefined;
+  if (!opened || "skill" in opened) return undefined;
   return "topic" in opened ? opened.topic : presets.find(({ id }) => id === opened.presetId)?.slug;
 }
 export function pickSaveState({ removedIds }: WordPickerState, item: PickItem): SaveState {
@@ -59,6 +65,8 @@ export interface WordPicker extends Store<WordPickerState> {
   start: () => Promise<void>;
   /** The learner's own topics, the one of the day first. */
   ownTopics: () => string[];
+  /** The step of the day, while it still has words. */
+  ofToday: () => PathSkill | null;
   /** On the day's plan the learner's own topics come alone, the rest at a tap: one thing to choose from, not two. */
   allTopics: () => boolean;
   /** What the button of the day's stage does now. The plan counts the words, so it also says when there are enough. */
@@ -88,20 +96,35 @@ const KEPT_KEY = "web.path.picked";
 /** Words by topic. `stage`: opened as a stage of the day, for the language of that plan. */
 export function createWordPicker(
   ports: {
-    api: Pick<Api, "removeEntry" | "restoreEntry">;
-    dayPlace: Pick<DayPlace, "get">;
+    api: Pick<Api, "path" | "removeEntry" | "restoreEntry">;
+    dayPlace: Pick<DayPlace, "get" | "of">;
     firstSteps: Pick<FirstSteps, "mark">;
     language: Pick<Language, "t">;
     learnApi: Pick<LearnApi, "pickPresets" | "pickSet" | "pickSave" | "pickSaveAll">;
     learner: Pick<Learner, "load">;
+    planQueue: Pick<Queue, "settled">;
     practice: Pick<Practice, "step">;
+    settings: Pick<SettingsScreen, "get">;
     studyWay: Pick<StudyWay, "topicsFrom">;
     toasts: Pick<Toasts, "done">;
     today: TodayStorage;
   },
   { stage }: { stage: { lang: string } | null },
 ): WordPicker {
-  const { api, dayPlace, firstSteps, language, learnApi, learner, practice, studyWay, toasts, today } = ports;
+  const {
+    api,
+    dayPlace,
+    firstSteps,
+    language,
+    learnApi,
+    learner,
+    planQueue,
+    practice,
+    settings,
+    studyWay,
+    toasts,
+    today,
+  } = ports;
   const before = stage && today.read<Kept>(KEPT_KEY);
   const kept = before?.lang === stage?.lang ? before : null;
   const { get, set, subscribe } = createStore<WordPickerState>({
@@ -118,6 +141,7 @@ export function createWordPicker(
     errorKey: null,
     deal: 0,
     opened: kept?.opened ?? null,
+    daySkill: null,
     usedUp: [],
     othersAsked: false,
   });
@@ -133,11 +157,17 @@ export function createWordPicker(
   }
 
   const ownTopics = () => studyWay.topicsFrom().filter((topic) => !get().usedUp.includes(topic));
+  function ofToday(): PathSkill | null {
+    const { daySkill, usedUp } = get();
+    return daySkill && !usedUp.includes(daySkill.id) ? daySkill : null;
+  }
 
   function chooseLang(lang: string | undefined): void {
     if (lang !== get().lang) set({ lang, deal: 0 });
   }
   function keepLangValid(): void {
+    // Another language than the plan's would be worse than no ready-made topics in this one.
+    if (stage && settings.get().settings?.learningLangs.includes(stage.lang)) return;
     const langs = pickLanguages(get());
     if (!langs.some(({ code }) => code === get().lang)) chooseLang(langs[0]?.code);
   }
@@ -152,7 +182,7 @@ export function createWordPicker(
       const outcome = await learnApi.pickSet(about, code);
       if (outcome.status === "empty") {
         const { usedUp } = get();
-        const emptied = "topic" in about ? [...usedUp, about.topic] : usedUp;
+        const emptied = "presetId" in about ? usedUp : [...usedUp, "topic" in about ? about.topic : about.skill];
         set({ empty: true, usedUp: emptied, set: null, presets: outcome.others, deal: 0 });
         keepLangValid();
         return;
@@ -207,14 +237,28 @@ export function createWordPicker(
     });
   }
 
+  /** Null on the Ascent itself, and when the plan cannot be read: the topics are offered then. */
+  async function stepOfDay(lang: string): Promise<PathSkill | null> {
+    await planQueue.settled();
+    const plan = await api.path().then(
+      ({ languages }) => languages.find((item) => item.lang === lang)?.plan,
+      () => null,
+    );
+    return plan?.short ? skillOfDay(plan, dayPlace.of(lang)?.skill) : null;
+  }
+
   return {
     get,
     subscribe,
     async start() {
       try {
         // With the learner's own topics, which stand above: arriving later, they would push the list down.
-        const [listing] = await Promise.all([learnApi.pickPresets(), learner.load()]);
-        set({ presets: listing.presets, noLanguage: listing.noLanguage });
+        const [listing, daySkill] = await Promise.all([
+          learnApi.pickPresets(),
+          stage && stepOfDay(stage.lang),
+          learner.load(),
+        ]);
+        set({ daySkill, presets: listing.presets, noLanguage: listing.noLanguage });
         keepLangValid();
       } catch {
         set({ errorKey: "web.common.error" });
@@ -223,7 +267,8 @@ export function createWordPicker(
       }
     },
     ownTopics,
-    allTopics: () => !stage || get().othersAsked || ownTopics().length === 0,
+    ofToday,
+    allTopics: () => !stage || get().othersAsked || (!ofToday() && ownTopics().length === 0),
     step() {
       const { next } = dayPlace.get();
       const plan = next?.after === "words" ? next : null;

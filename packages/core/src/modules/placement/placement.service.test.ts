@@ -4,12 +4,14 @@
  * 2. "I don't know" counts as wrong. The options of a question always stand in the same order.
  * 3. The last answer stores the result once: sent again it gives the same result and stores nothing.
  * 4. The test opens again after 30 days; at once for a tester or an admin, and for who only said "I am starting".
- * 5. The result is told in words, with no figure but the levels.
+ * 5. A learner may name their own level any day, over a test too. The plan is not begun anew by naming the same one, and
+ *    a test taken this month stays closed.
+ * 6. The result is told in words, with no figure but the levels.
  */
 import { describe, expect, it } from "vitest";
 import type { PlacementRepository, PlacementResult } from "../../ports/placement.repository.js";
 import { placementOptions, playPlacement } from "./placement.js";
-import { PLACEMENT_BEGINNER, placementSummary, takePlacement } from "./placement.service.js";
+import { nameOwnLevel, PLACEMENT_BEGINNER, placementSummary, takePlacement } from "./placement.service.js";
 import { PLACEMENT_LANGUAGES, PLACEMENT_LEVELS, placementQuestions } from "./questions.js";
 
 const NOW = new Date("2026-12-25T10:00:00Z");
@@ -19,9 +21,10 @@ function memory() {
   const rows: PlacementResult[] = [];
   let at = NOW;
   const repo: PlacementRepository = {
-    add: async (result) => void rows.unshift({ ...result, takenAt: at }),
+    add: async (result) => void rows.push({ ...result, takenAt: at }),
     latest: async (userId) =>
-      rows.filter((row, i) => row.userId === userId && rows.findIndex((r) => r.lang === row.lang) === i),
+      rows.filter((row, i) => row.userId === userId && !rows.slice(i + 1).some((r) => r.lang === row.lang)),
+    all: async () => rows,
   };
   const take = (
     answers: string,
@@ -35,7 +38,8 @@ function memory() {
       now: at,
     });
   };
-  return { rows, take };
+  const name = (from: "B2" | "C1" | null, lang = "en") => nameOwnLevel(repo, { userId: 1, lang, from });
+  return { rows, take, name };
 }
 
 /** Answers the whole test right up to a level and says "I don't know" above it. */
@@ -120,6 +124,37 @@ describe("taking the test", () => {
 
   it("refuses a language without a test", async () => {
     expect(await memory().take(PLACEMENT_BEGINNER, { lang: "xx" })).toBeNull();
+  });
+});
+
+describe("naming one's own level", () => {
+  it("counts from then on, whatever was found before, and only once", async () => {
+    const { rows, take, name } = memory();
+    await take(PLACEMENT_BEGINNER);
+    expect(await name("B2")).toBe(true);
+    expect(rows.at(-1)).toMatchObject({ from: "B2", to: "C1", missed: [] });
+    await name("B2");
+    expect(rows).toHaveLength(2);
+    await name("C1");
+    expect(rows.at(-1)).toMatchObject({ from: "C1", to: null });
+    await name(null);
+    expect(rows.at(-1)).toMatchObject({ from: null, to: "A1" });
+  });
+
+  it("opens the test to who never took it, and to nobody a month early", async () => {
+    const untested = memory();
+    await untested.name("B2");
+    expect(await untested.take("")).toMatchObject({ status: "ask" });
+    const tested = memory();
+    await tested.take(answersUpTo("A2"));
+    await tested.name("B2");
+    expect(await tested.take("", { now: daysLater(1) })).toEqual({ status: "wait", until: daysLater(30) });
+  });
+
+  it("refuses a language without a test", async () => {
+    const { rows, name } = memory();
+    expect(await name("B2", "xx")).toBe(false);
+    expect(rows).toEqual([]);
   });
 });
 

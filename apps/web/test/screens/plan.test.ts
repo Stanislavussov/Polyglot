@@ -23,6 +23,22 @@ it("shows the plans, and buys one", async () => {
   expectStory(await open({ "GET /plan": OFFLINE }));
 });
 
+it("sells the first month at half price while the offer holds", async () => {
+  const offer = {
+    plan: "pro",
+    label: "Pro",
+    firstMonthCents: 500,
+    fullPriceCents: 1000,
+    endsAt: "2026-12-06T00:00:00Z",
+    features: ["mentor"],
+    renews: true,
+  };
+  const screen = await open({ "GET /plan": current({}, { offer }) });
+  screen.answer({ "POST /plan/checkout": new Refusal(409, { code: "offer_ended" }), "GET /plan": plan });
+  await screen.press("web.offer.buy(price=€5)");
+  expectStory(screen);
+});
+
 it("words every kind of plan", async () => {
   const forever = [{ features: ["etymology"], limits: null, expiresAt: null }];
   expectStory(await open({ "GET /plan": current({ trial: true }, { personal: forever }) }));

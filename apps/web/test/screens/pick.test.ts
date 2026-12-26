@@ -107,3 +107,15 @@ it("is the words of the day, until there are enough", async () => {
   const again = await open({ "GET /path": day(3) }, address, { ...localStorage });
   expectStory(again);
 });
+
+it("offers the step of a short route first", async () => {
+  const short = { days: 7, day: 2, over: false, practised: [] };
+  const tasks = plan.tasks.filter(({ id }: { id: string }) => id !== "practice");
+  const route = { languages: [{ ...language, plan: { ...plan, short, tasks } }, untested] };
+  const screen = await open({ "GET /path": route }, "/learn/pick/?path=en.words");
+  await screen.press("web.learn.pick.otherTopics", 0);
+  expectStory(screen);
+  const again = await open({ "GET /path": route }, "/learn/pick/?path=en.words");
+  await again.act("the step", () => (document.querySelector("main button.card") as HTMLElement).click());
+  expectStory(again);
+});

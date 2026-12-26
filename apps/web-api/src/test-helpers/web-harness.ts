@@ -1,13 +1,14 @@
 import { createHash, createHmac } from "node:crypto";
 import {
   articleVocabularyRepository,
+  climbCompanionRepository,
   extensionConnectionRepository,
   friendRepository,
   learnerProfileRepository,
   lookupHistoryRepository,
   lookupSectionsRepository,
-  onboardingDemoWordRepository,
   passkeyRepository,
+  pathJournalRepository,
   pushSubscriptionRepository,
   quickDetailRepository,
   quickTranslationRepository,
@@ -86,7 +87,7 @@ export async function createWebHarness(
   };
   const friendNews = createFriendNews();
   const social = withFriendNews(
-    { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository },
+    { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository, climbCompanionRepository },
     friendNews,
   );
   // The same object, not a spread copy: tests swap services on `web.bot.services` after start.
@@ -94,6 +95,7 @@ export async function createWebHarness(
     pushSubscriptionRepository,
     articleVocabularyRepository,
     extensionConnectionRepository,
+    pathJournalRepository,
     quickTranslationRepository,
     quickDetailRepository,
     videoFeedbackRepository,
@@ -110,7 +112,6 @@ export async function createWebHarness(
     lookupHistoryRepository,
     lookupSectionsRepository,
     wordOfDayRepository,
-    onboardingDemoWordRepository,
     // No test reaches the real encyclopedia; one that needs an article swaps this.
     encyclopedia: { find: async () => null } as EncyclopediaPort,
   });

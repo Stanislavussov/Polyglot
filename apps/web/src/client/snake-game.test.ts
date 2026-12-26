@@ -98,6 +98,8 @@ describe("the word game", () => {
     await planned.open();
     expect(learnApi.snakeGame).toHaveBeenCalledTimes(2);
     expect(asked()).toBe("de");
+    // The words the day counts as repeated come first; away from the plan nothing asks for them.
+    expect(learnApi.snakeGame.mock.calls.map(([body]) => body.learnt)).toEqual([undefined, true]);
     await planned.deal();
     expect(asked()).toBe("de");
     const later = visit();
@@ -239,7 +241,7 @@ describe("the word game", () => {
     game.act({ type: "skip" });
     await settle();
     expect(game.view()).toMatchObject({ index: 0, tone: "answer" });
-    expect(game.get().status).toEqual({ kind: "answer", answer: "give up" });
+    expect(game.status()).toEqual({ kind: "answer", answer: "give up" });
     await settle();
     expect(game.view()).toMatchObject({ index: 1, tone: "play" });
   });
@@ -279,14 +281,14 @@ describe("the word game", () => {
     game.act({ type: "hint" });
     game.act({ type: "clear" });
     expect(game.view()?.hint).toBeNull();
-    expect(game.get().status).toEqual({ kind: "intro" });
+    expect(game.status()).toEqual({ kind: "intro" });
 
     game.act({ type: "hint" });
     game.act({ type: "hint" });
     // As long as before, but another chain.
     game.act({ type: "tap", cell: game.view()?.board.path[3] ?? other });
     expect(game.view()?.hint).toBeNull();
-    expect(game.get().status).toEqual({ kind: "intro" });
+    expect(game.status()).toEqual({ kind: "intro" });
   });
 
   it("keeps a result the server did not take and sends it again on retry", async () => {

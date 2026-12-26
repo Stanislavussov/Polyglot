@@ -28,6 +28,11 @@ const FEATURE_NAMES: Record<string, string> = {
   run: "Game: run",
   lock: "Game: crack the code",
   radio: "Game: radio intercept",
+  slope: "Game: word slope",
+  memes: "English in memes",
+  rules: "Grammar lessons",
+  path: "Ascent",
+  shortRoute: "Short route",
   kids: "Kids mode",
   pick: "Word picker",
   expressions: "Expressions",
@@ -55,6 +60,12 @@ export function money(value: number | null): string {
   if (value >= 0.01) return `$${value.toFixed(2)}`;
   // Below a millionth `toPrecision` turns to "5e-8".
   return value < 0.000001 ? "< $0.000001" : `$${Number(value.toPrecision(2))}`;
+}
+
+/** An unpriced part makes the sum a lower bound, and it says so. */
+export function costText(row: FeatureStatsRow): string {
+  if (row.unpricedCalls > 0) return row.costUsd > 0 ? `at least ${money(row.costUsd)}` : "Price not known";
+  return row.aiCalls === 0 ? "No AI" : money(row.costUsd);
 }
 
 export const tokens = (row: FeatureStatsRow): number => row.inputTokens + row.outputTokens;

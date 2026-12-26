@@ -26,11 +26,14 @@ export interface Gate {
 
 export interface CatalogItem {
   name: string;
-  /** The name it is counted under on the Features page. */
+  /** The name it is counted under on the Feature use page. */
   feature?: ProductFeature;
   /** A way to sign in: only on or off, as nobody is known before they are in. */
   signIn?: SignInSwitch;
-  about?: string;
+  /** What it is, for whoever has never opened it; then what is special about it here. */
+  about: string;
+  /** What it is called in Russian: the panel's search finds it by these, and nobody sees them. */
+  keywords: string;
   /** Absent: no number and no key, so its group alone decides, or it is free for everyone. */
   gate?: Gate;
   /** Ways to use it that come with it. */
@@ -56,7 +59,6 @@ const RUN_TOPIC_NAMES: Record<RunTopic, string> = {
   grammar: "Grammar",
 };
 const PAIR_KIND_NAMES: Record<PairKind, string> = { phrasal: "Phrasal verbs", collocation: "Collocations" };
-const ENGLISH_ONLY = "Shown to those who learn English";
 const levels = (names: readonly string[]) => names.map((name) => `Level ${name}`);
 
 /** Everything a person can do, in the order of the admin's list. Who gets it is worked out from the plans, not written here. */
@@ -67,19 +69,30 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     items: [
       {
         name: "Translation card",
+        about:
+          "A word or phrase with its translations, meaning and examples. Its number is also the day's shared credits",
+        keywords: "перевод карточка перевести слово фраза кредиты",
         feature: "translation",
-        about: "The same number is the day's shared credits",
         gate: { limit: "translations" },
       },
       {
         name: "Clarify, other meaning",
-        feature: "clarification",
         about: "Translate again with a hint, or in another sense",
+        keywords: "уточнить другое значение смысл контекст",
+        feature: "clarification",
         gate: { key: "clarification" },
       },
-      { name: "Etymology", feature: "etymology", about: "Where the word comes from", gate: { key: "etymology" } },
+      {
+        name: "Etymology",
+        about: "Where the word comes from",
+        keywords: "этимология происхождение слова",
+        feature: "etymology",
+        gate: { key: "etymology" },
+      },
       {
         name: "Word audio",
+        about: "Hear how a word sounds",
+        keywords: "озвучка произношение аудио звук послушать голос",
         feature: "pronunciation",
         gate: { key: "pronunciation" },
         modes: [
@@ -95,31 +108,61 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
       },
       {
         name: "Voice input",
+        about: "Say it out loud instead of typing",
+        keywords: "голосовой ввод голосовые сообщения микрофон диктовка",
         feature: "voiceInput",
         gate: { key: "voiceInput" },
         modes: ["Translation", "Mentor", "Grammar check", "Explain it to the monster"],
       },
-      { name: "Words from a photo", feature: "photo", gate: { limit: "photo" } },
+      {
+        name: "Words from a photo",
+        about: "Take a photo of a page and save words from it",
+        keywords: "слова с фото фотография снимок картинка",
+        feature: "photo",
+        gate: { limit: "photo" },
+      },
       {
         name: "Photo translation",
-        feature: "photoTranslate",
         about: "The whole text, translated on the photo itself. Its number is never shown to people",
+        keywords: "перевод фото фотография меню вывеска картинка",
+        feature: "photoTranslate",
         gate: { key: "photoTranslate", limit: "photoTranslate" },
       },
-      { name: "Card template", feature: "cardTemplate", about: "What a card shows, and in which order" },
+      {
+        name: "Card template",
+        about: "What a card shows, and in which order",
+        keywords: "вид карточки шаблон поля порядок",
+        feature: "cardTemplate",
+      },
     ],
   },
   {
     category: "Translation and dictionary",
     name: "Dictionary",
     items: [
-      { name: "Own dictionaries", feature: "dictionary" },
-      { name: "Translate while adding a word (bot)", gate: { pool: "dictionaryTranslate" } },
-      { name: "Shared dictionaries", feature: "sharedDictionaries" },
+      {
+        name: "Own dictionaries",
+        about: "Saved words, sorted into dictionaries",
+        keywords: "словарь словари сохранённые слова папки",
+        feature: "dictionary",
+      },
+      {
+        name: "Translate while adding a word (bot)",
+        about: "A word typed into a dictionary in the bot gets its translation by itself",
+        keywords: "добавить слово в словарь бот",
+        gate: { pool: "dictionaryTranslate" },
+      },
+      {
+        name: "Shared dictionaries",
+        about: "One dictionary for several friends, each in the languages they learn",
+        keywords: "общие словари совместный словарь с друзьями",
+        feature: "sharedDictionaries",
+      },
       {
         name: "Word packs",
-        feature: "wordPacks",
         about: "Publishing a dictionary for others",
+        keywords: "наборы слов подборки публикация словаря",
+        feature: "wordPacks",
         gate: { adminOnly: true },
       },
     ],
@@ -130,8 +173,10 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     items: [
       {
         name: "Quick translation on a page",
+        about:
+          "The browser extension translates a word on any page. Words added from a photo are translated from the same number. More can be opened for one person",
+        keywords: "расширение для браузера быстрый перевод страница сайт",
         feature: "extension",
-        about: "Words added from a photo are translated from the same number. More can be opened for one person",
         gate: { limit: "extension" },
         modes: ["Translation", "Meaning", "About the word", "Synonyms", "Examples", "Usage"],
       },
@@ -141,15 +186,42 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     category: "Games",
     name: "Word games",
     items: [
-      { name: "Word snake", feature: "snake", modes: ["Own words", "New words", "Phrases and phrasal verbs"] },
-      { name: "Feed the monster", feature: "feed", modes: ["One language", "All languages mixed", "No hurry"] },
+      {
+        name: "Word snake",
+        about: "Swipe through the letters and build words",
+        keywords: "змейка слов игра буквы",
+        feature: "snake",
+        modes: ["Own words", "New words", "Phrases and phrasal verbs"],
+      },
+      {
+        name: "Feed the monster",
+        about: "Catch falling sweets with the right word before they land",
+        keywords: "накорми монстра игра конфеты",
+        feature: "feed",
+        modes: ["One language", "All languages mixed", "No hurry"],
+      },
       {
         name: "Explain it to the monster",
+        about: "Describe a word in your own words, and the monster guesses it",
+        keywords: "объясни монстру игра описать слово",
         feature: "explain",
         gate: { limit: "explain" },
-        parts: [{ name: "Describe by voice", gate: { key: "voiceInput", limit: "explain" } }],
+        parts: [
+          {
+            name: "Describe by voice",
+            about: "Say the description out loud instead of typing",
+            keywords: "описать голосом объясни монстру микрофон",
+            gate: { key: "voiceInput", limit: "explain" },
+          },
+        ],
       },
-      { name: "Crack the code", feature: "lock", modes: ["Easy", "Medium", "Hard"] },
+      {
+        name: "Crack the code",
+        about: "Read the clues, find the only answer and open the lock",
+        keywords: "отгадай шифр замок код игра загадка",
+        feature: "lock",
+        modes: ["Easy", "Medium", "Hard"],
+      },
     ],
   },
   {
@@ -158,20 +230,23 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     items: [
       {
         name: "Run by the phrase",
+        about: "Run into the word that continues the phrase, and jump over barriers. Shown to those who learn English",
+        keywords: "беги по фразе бег раннер игра",
         feature: "run",
-        about: ENGLISH_ONLY,
         modes: [...RUN_TOPICS.map((topic) => RUN_TOPIC_NAMES[topic]), ...levels(RUN_LEVELS)],
       },
       {
         name: "Word slope",
+        about: "Ride down the slope and learn phrasal verbs and collocations. Shown to those who learn English",
+        keywords: "словесный спуск лыжи склон игра коллокации",
         feature: "slope",
-        about: ENGLISH_ONLY,
         modes: [...PAIR_KINDS.map((kind) => PAIR_KIND_NAMES[kind]), ...levels(PAIR_LEVELS)],
       },
       {
         name: "Radio intercept",
+        about: "Catch a voice through the noise and put together the phrase. Shown to those who learn English",
+        keywords: "радиоперехват радио слушать аудирование игра",
         feature: "radio",
-        about: ENGLISH_ONLY,
         modes: ["With sound", "Without sound", ...levels(RUN_LEVELS)],
       },
     ],
@@ -182,8 +257,9 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     items: [
       {
         name: "Kids mode",
-        feature: "kids",
         about: "English from the first words, harder step by step",
+        keywords: "детский режим дети ребёнок",
+        feature: "kids",
         modes: [
           "Level 1: pictures",
           "Level 2: written words",
@@ -200,34 +276,96 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     category: "Activities",
     name: "Find new words",
     items: [
-      { name: "Word picks", feature: "pick", about: "Words on a chosen topic", gate: { pool: "wordPick" } },
-      { name: "Expressions", feature: "expressions", about: "Idioms and sayings", gate: { pool: "expression" } },
+      {
+        name: "Word picks",
+        about: "Fresh words on a chosen topic",
+        keywords: "подбор слов новые слова тема",
+        feature: "pick",
+        gate: { pool: "wordPick" },
+      },
+      {
+        name: "Expressions",
+        about: "Idioms and sayings native speakers use",
+        keywords: "выражения идиомы поговорки цитаты",
+        feature: "expressions",
+        gate: { pool: "expression" },
+      },
       {
         name: "Words from videos",
+        about: "Useful phrases from a YouTube video. Whoever has no videos in the plan may try one starter video",
+        keywords: "слова из видео ютуб ролик субтитры",
         feature: "videos",
-        about: "Whoever has no videos in the plan may try one starter video",
         gate: { limit: "videos" },
         modes: ["YouTube link", "Popular creators", "Search"],
       },
-      { name: "Words from articles", feature: "articles", gate: { pool: "article" } },
+      {
+        name: "Words from articles",
+        about: "Words worth learning from any article online",
+        keywords: "слова из статей статья ссылка чтение",
+        feature: "articles",
+        gate: { pool: "article" },
+      },
     ],
   },
   {
     category: "Activities",
     name: "Practise",
     items: [
-      { name: "Review (cards)", feature: "cards", modes: ["Due words", "Ahead of time", "Card front settings"] },
-      { name: "Grammar lessons", feature: "rules", about: "Topics with a rule and exercises, English first" },
-      { name: "Grammar check", feature: "grammar", gate: { limit: "grammar" } },
-      { name: "My mistakes", feature: "mistakes" },
+      {
+        name: "Review (cards)",
+        about: "Saved words come back as cards when it is time to remember them",
+        keywords: "повторение карточки интервальное слова",
+        feature: "cards",
+        modes: ["Due words", "Ahead of time", "Card front settings"],
+      },
+      {
+        name: "Grammar lessons",
+        about: "Topics with a rule and exercises, English first",
+        keywords: "грамматика уроки правила упражнения",
+        feature: "rules",
+      },
+      {
+        name: "Grammar check",
+        about: "Write a sentence and see its mistakes fixed",
+        keywords: "проверка грамматики ошибки исправить текст",
+        feature: "grammar",
+        gate: { limit: "grammar" },
+      },
+      {
+        name: "My mistakes",
+        about: "Mistakes from every section, until each one is fixed",
+        keywords: "мои ошибки работа над ошибками",
+        feature: "mistakes",
+      },
       {
         name: "English in memes",
-        feature: "memes",
         about: "Real memes to describe in English",
+        keywords: "английский по мемам мемы картинки",
+        feature: "memes",
         gate: { limit: "memes" },
-        parts: [{ name: "Describe a meme by voice", gate: { key: "voiceInput", limit: "memes" } }],
+        parts: [
+          {
+            name: "Describe a meme by voice",
+            about: "Say what is on the meme out loud instead of typing",
+            keywords: "описать мем голосом микрофон",
+            gate: { key: "voiceInput", limit: "memes" },
+          },
+        ],
       },
-      { name: "Path", feature: "path", about: "The level test for now", modes: ["Level test"] },
+      {
+        name: "Ascent",
+        about: "Level by level up to the goal, with a plan for every day",
+        keywords: "восхождение путь план на день цель уровень тест",
+        feature: "path",
+        modes: ["Level test", "Plan for the day"],
+      },
+      {
+        name: "Short route",
+        about: "7, 14 or 30 days over the steps of the Ascent, open without the Ascent itself",
+        keywords: "короткий маршрут короткие планы неделя месяц дни новичок",
+        feature: "shortRoute",
+        modes: ["Level test", "Plan for the day"],
+      },
     ],
   },
   {
@@ -236,21 +374,25 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     items: [
       {
         name: "Mentor",
+        about: "Ask about a word, grammar or anything in the language",
+        keywords: "ментор наставник чат вопрос ии помощник",
         feature: "mentor",
         gate: { key: "mentor", limit: "mentor" },
         modes: ["Chat with topics", "Question about a word", "Reply to a card (bot)"],
       },
       {
         name: "Lesson with a teacher",
+        about: "Records a lesson on Preply, Zoom or Telegram and reviews it",
+        keywords: "урок с преподавателем учитель запись разбор",
         feature: "lesson",
-        about: "Records a lesson and reviews it",
         gate: { limit: "lessons" },
         modes: ["Browser tab", "App on the computer", "Another device"],
       },
       {
         name: "Conversation with the tutor",
+        about: "Live voice talk, counted in minutes. In no menu: opens by its address",
+        keywords: "разговор живой голосовой репетитор наставник минуты",
         feature: "talk",
-        about: "Live voice talk, minutes. In no menu: opens by its address",
         gate: { limit: "talk" },
       },
     ],
@@ -259,27 +401,61 @@ export const FEATURE_CATALOG: readonly CatalogSection[] = [
     category: "Every day and friends",
     name: "Every day",
     items: [
-      { name: "Word of the day", feature: "wordOfDay" },
+      {
+        name: "Word of the day",
+        about: "One new word a day, by the learner's level",
+        keywords: "слово дня ежедневное",
+        feature: "wordOfDay",
+      },
       {
         name: "Notifications",
+        about: "Words and reminders at the time a person chose",
+        keywords: "уведомления напоминания рассылка пуш",
         feature: "notifications",
         modes: ["Suggested words", "Words to review", "Words in context", "Expressions"],
       },
-      { name: "Progress, goals and rewards", feature: "progress" },
+      {
+        name: "Progress, goals and rewards",
+        about: "What was learned, goals for the day and the week, and rewards",
+        keywords: "прогресс цели награды статистика серия",
+        feature: "progress",
+      },
     ],
   },
   {
     category: "Every day and friends",
     name: "Friends",
-    items: [{ name: "Friends", feature: "friends", modes: ["Invitations", "Sending words", "Friend's dictionary"] }],
+    items: [
+      {
+        name: "Friends",
+        about: "Find each other, send words and see how it goes",
+        keywords: "друзья приглашения отправить слово",
+        feature: "friends",
+        modes: ["Invitations", "Sending words", "Friend's dictionary"],
+      },
+    ],
   },
   {
     category: "Account",
     name: "Signing in (website)",
     items: [
-      { name: "Telegram", about: "Always on, so that nobody is left without a way in" },
-      { name: "Google", signIn: "google" },
-      { name: "Face ID, fingerprint or PIN", signIn: "passkey", about: "Passkeys" },
+      {
+        name: "Telegram",
+        about: "Always on, so that nobody is left without a way in",
+        keywords: "вход телеграм войти авторизация",
+      },
+      {
+        name: "Google",
+        about: "Signing in with a Google account",
+        keywords: "вход гугл войти авторизация почта",
+        signIn: "google",
+      },
+      {
+        name: "Face ID, fingerprint or PIN",
+        about: "Passkeys: signing in without a password",
+        keywords: "вход отпечаток пальца лицо ключ доступа",
+        signIn: "passkey",
+      },
     ],
   },
 ];

@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`describes, skips, keeps the words and begins another round > seen 1`] = `
+exports[`describes, asks what one means, keeps the words and begins another round > seen 1`] = `
 [
   "honest-work",
   "sea-lion",
@@ -8,14 +8,14 @@ exports[`describes, skips, keeps the words and begins another round > seen 1`] =
 ]
 `;
 
-exports[`describes, skips, keeps the words and begins another round > seen in the middle 1`] = `
+exports[`describes, asks what one means, keeps the words and begins another round > seen in the middle 1`] = `
 [
   "honest-work",
   "sea-lion",
 ]
 `;
 
-exports[`describes, skips, keeps the words and begins another round 1`] = `
+exports[`describes, asks what one means, keeps the words and begins another round 1`] = `
 "
 == open /learn/memes/
 > GET /settings
@@ -34,7 +34,7 @@ link "USDA, Cakelot1" [https://commons.wikimedia.org/wiki/File:Farmer_meme_with_
 web.memes.placeholder
 input "web.memes.placeholder" [value=""]
 button "web.explain.send" [disabled]
-button "web.snake.skip"
+button "web.memes.meaning"
 
 == type "Кот смотрит" into web.memes.placeholder
 - input "web.memes.placeholder" [value=""]
@@ -59,7 +59,7 @@ button "web.snake.skip"
 - button "web.translate.clear"
 - button "web.explain.send"
 - web.explain.otherLanguage(language=English)
-- button "web.snake.skip"
+- button "web.memes.meaning"
 + web.talk.you: The animal look tired
 + Вы хорошо описали картинку. Добавьте, почему это смешно.
 + ### web.memes.better
@@ -111,11 +111,21 @@ focus web.memes.next
 + web.memes.placeholder
 + input "web.memes.placeholder" [value=""]
 + button "web.explain.send" [disabled]
-+ button "web.snake.skip"
++ button "web.memes.meaning"
 focus web.memes.task
 
-== press web.snake.skip
+== press web.memes.meaning
+> scrolls to It is about people online who keep askin
 > GET /path
+- web.memes.placeholder
+- input "web.memes.placeholder" [value=""]
+- button "web.explain.send" [disabled]
+- button "web.memes.meaning"
++ It is about people online who keep asking polite questions until you go mad. Here such a person is a real sea lion.
++ button "web.memes.next"
+focus web.memes.next
+
+== press web.memes.next
 - web.welcome.step(current=2, total=3)
 - img "A sea lion on a rock looks up at a man with a bucket of fish. The sea lion says: "I would like to have a civil debate about your political views. Do you have evidence to back up your opinions?" The man says: "Dude, leave me alone"."
 - link "Pudelek, Di (they-them)" [https://commons.wikimedia.org/wiki/File:Sealioning.png]
@@ -124,6 +134,12 @@ focus web.memes.task
 + link "Paulo Ordoveza" [https://commons.wikimedia.org/wiki/File:CatLolCatExample.jpg]
 - link "CC BY 3.0" [https://creativecommons.org/licenses/by/3.0]
 + link "CC BY 2.0" [https://creativecommons.org/licenses/by/2.0]
+- It is about people online who keep asking polite questions until you go mad. Here such a person is a real sea lion.
+- button "web.memes.next"
++ web.memes.placeholder
++ input "web.memes.placeholder" [value=""]
++ button "web.explain.send" [disabled]
++ button "web.memes.meaning"
 focus web.memes.task
 
 == type "It is late" into web.memes.placeholder
@@ -140,7 +156,7 @@ focus web.memes.task
 - input "web.memes.placeholder" [value="It is late"]
 - button "web.translate.clear"
 - button "web.explain.send"
-- button "web.snake.skip"
+- button "web.memes.meaning"
 + web.talk.you: It is late
 + Вы хорошо описали картинку. Добавьте, почему это смешно.
 + ### web.memes.better
@@ -159,7 +175,7 @@ focus web.memes.task
 focus web.memes.next
 
 == press web.memes.next
-> POST /practice/steps {"mode":"memes","step":"finished","at":"2026-12-05T10:00:01.000Z"}
+> POST /practice/steps {"mode":"memes","step":"finished","at":"2026-12-05T10:00:01.100Z"}
 - web.welcome.step(current=3, total=3)
 - img "A fat white cat sits on a pile of business books and looks down at us with a strict face. Caption: "I are serious cat. Please you step into my office now"."
 - link "Paulo Ordoveza" [https://commons.wikimedia.org/wiki/File:CatLolCatExample.jpg]
@@ -182,12 +198,12 @@ focus web.memes.done
 
 == press web.translate.save: exactly
 > POST /games/memes/words {"text":"exactly"}
-> POST /practice/steps {"mode":"memes","step":"saved","at":"2026-12-05T10:00:01.100Z"}
+> POST /practice/steps {"mode":"memes","step":"saved","at":"2026-12-05T10:00:01.200Z"}
 - button "web.translate.save: exactly"
 + button "web.translate.saved: exactly" [disabled=true]
 
 == press web.memes.again
-> POST /practice/steps {"mode":"memes","step":"started","at":"2026-12-05T10:00:01.200Z"}
+> POST /practice/steps {"mode":"memes","step":"started","at":"2026-12-05T10:00:01.300Z"}
 - ## web.memes.done
 - ### web.memes.words
 - fed up
@@ -206,7 +222,7 @@ focus web.memes.done
 + web.memes.placeholder
 + input "web.memes.placeholder" [value=""]
 + button "web.explain.send" [disabled]
-+ button "web.snake.skip"
++ button "web.memes.meaning"
 focus web.memes.task
 "
 `;
@@ -230,7 +246,7 @@ link "USDA, Cakelot1" [https://commons.wikimedia.org/wiki/File:Farmer_meme_with_
 web.memes.placeholder
 input "web.memes.placeholder" [value=""]
 button "web.explain.send" [disabled]
-button "web.snake.skip"
+button "web.memes.meaning"
 
 == type "The animal looks tired" into web.memes.placeholder
 - input "web.memes.placeholder" [value=""]
@@ -242,10 +258,10 @@ button "web.snake.skip"
 == press web.explain.send
 > POST /games/memes/descriptions {"id":"honest-work","description":"The animal looks tired"}
 - button "web.explain.send"
-- button "web.snake.skip"
+- button "web.memes.meaning"
 + button "web.translate.working" [disabled]
 + web.explain.thinking
-+ button "web.snake.skip" [disabled]
++ button "web.memes.meaning" [disabled]
 
 == the answer comes
 > scrolls to web.talk.you: The animal looks tired Вы 
@@ -254,7 +270,7 @@ button "web.snake.skip"
 - button "web.translate.clear"
 - button "web.translate.working" [disabled]
 - web.explain.thinking
-- button "web.snake.skip" [disabled]
+- button "web.memes.meaning" [disabled]
 + web.talk.you: The animal looks tired
 + Вы хорошо описали картинку. Добавьте, почему это смешно.
 + ### web.memes.better
@@ -308,7 +324,7 @@ link "USDA, Cakelot1" [https://commons.wikimedia.org/wiki/File:Farmer_meme_with_
 web.memes.placeholder
 input "web.memes.placeholder" [value=""]
 button "web.explain.send" [disabled]
-button "web.snake.skip"
+button "web.memes.meaning"
 
 == type "The animal looks tired" into web.memes.placeholder
 - input "web.memes.placeholder" [value=""]
@@ -339,7 +355,7 @@ button "web.snake.skip"
 - alert ""
 - web.limit.plan(time=in 14 hours)
 - link "web.limit.seePlans" [/plan/]
-- button "web.snake.skip"
+- button "web.memes.meaning"
 + web.talk.you: The animal looks tired
 + Вы хорошо описали картинку. Добавьте, почему это смешно.
 + ### web.memes.better

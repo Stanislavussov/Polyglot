@@ -13,6 +13,8 @@ import type { DayStage } from "../lib/path-stage";
 import type { AudioAccess } from "../lib/types";
 import type { Access } from "./access";
 import { FEED_KEY, loadFeed, type SavedFeed } from "./feed-store";
+import { feedMessage } from "./feed-text";
+import type { GameSwitches } from "./game-switches";
 import { createGameVoice, type GameVoicePorts } from "./game-voice";
 import { createGameWords, type GameWords, type GameWordsPorts } from "./game-words";
 import { dayKey, keep } from "./kept";
@@ -88,6 +90,7 @@ interface FeedPorts extends GameVoicePorts, GameWordsPorts {
   learnApi: Pick<LearnApi, "feedGame" | "snakeSaveStarter">;
   access: Pick<Access, "current">;
   clock: Clock;
+  gameSwitches: GameSwitches;
   haptics: Haptics;
   language: Pick<Language, "t">;
   outbox: Pick<Outbox, "flush">;
@@ -385,6 +388,7 @@ export function createFeedGame(ports: FeedPorts, stage: DayStage | null = null):
         againStarters,
         ...(dealtFor ? { language: dealtFor } : {}),
         ...(stage?.task === "learn" ? { unlearnt: true } : {}),
+        ...(stage?.task === "review" ? { learnt: true } : {}),
         byEar: get().pickedEar,
       });
       graded = new Set();
@@ -488,23 +492,7 @@ export function createFeedGame(ports: FeedPorts, stage: DayStage | null = null):
       const now = view();
       return now?.item.byEar && (get().written || now.tone !== "play") ? now.item.answer : "";
     },
-    message() {
-      const now = view();
-      if (!now || now.tone === "play") return "";
-      if (now.tone === "fed") {
-        const count = get().game?.streak ?? 0;
-        return count > 1 ? t("web.feed.fedStreak", { count }) : t("web.feed.fed");
-      }
-      const { byEar: isHeard, lang, options, right } = now.item;
-      const answer = options[right]?.text ?? now.item.answer;
-      const given = now.choice === null ? undefined : options[now.choice];
-      if (!given) return t("web.feed.late", { answer });
-      // The word that was heard stands above with its meaning.
-      if (isHeard) return t("web.feed.ear.wrong", { given: given.text, word: given.meaning });
-      return given.lang === lang
-        ? t("web.feed.wrong", { meaning: given.meaning, answer })
-        : t("web.feed.wrongLang", { language: settings.languageName(given.lang), answer });
-    },
+    message: () => feedMessage(ports, view(), get().game?.streak ?? 0),
     played,
     reviewed: () => played().filter(({ item, result }) => result === "fed" && item.due).length,
     playedIn() {

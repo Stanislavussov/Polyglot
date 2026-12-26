@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <template v-if="!inSheet">
-      <BackLink :href="stage ? '/path/' : '/learn/'" :label="t(stage ? 'web.learn.hub.path.title' : 'web.nav.learn')" />
+      <BackLink :href="stage ? '/path/' : '/learn/'" :label="t(stage ? pathTitle : 'web.nav.learn')" />
       <h1 class="page-title">{{ t(stage ? "web.review.learnTitle" : "web.learn.pick") }}</h1>
     </template>
 
@@ -10,13 +10,17 @@
     <p v-else-if="presets.length === 0 && !set" class="card text-base">{{ t("web.learn.pick.noPresets") }}</p>
 
     <template v-else-if="!set && !busy">
-      <p class="text-base text-ink-muted">{{ empty ? t("web.learn.pick.nothingNew") : t("web.learn.pick.intro") }}</p>
+      <p v-if="empty || !ofToday" class="text-base text-ink-muted">{{ empty ? t("web.learn.pick.nothingNew") : t("web.learn.pick.intro") }}</p>
       <!-- The language comes first and stays in view: asked after the tap, it opened below the list, off-screen on a phone. -->
       <div v-if="languages.length > 1 && !stage">
         <label class="mb-1 block text-sm font-medium" for="pick-lang">{{ t("web.learn.pick.chooseLang") }}</label>
         <AppSelect id="pick-lang" :model-value="lang" @update:model-value="picker.chooseLang" :options="languages.map((option) => ({ value: option.code, label: option.name, lang: option.code }))" />
       </div>
-      <section v-if="ownTopics.length > 0" class="space-y-3" aria-labelledby="pick-own">
+      <button v-if="ofToday" type="button" class="card flex min-h-24 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="picker.pick({ skill: ofToday.id })">
+        <TopicIcon :slug="undefined" />
+        <span class="min-w-0"><span class="block text-sm font-medium text-primary">{{ t("web.short.step") }}</span>{{ ofToday.title }}</span>
+      </button>
+      <section v-if="ownTopics.length > 0 && (!ofToday || othersAsked)" class="space-y-3" aria-labelledby="pick-own">
         <h2 id="pick-own" class="text-xl font-bold">{{ t("web.path.topics.mine") }}</h2>
         <ul class="grid gap-3 sm:grid-cols-2">
           <li v-for="(topic, index) in ownTopics" :key="topic" class="grid">
@@ -100,6 +104,7 @@ import { pathStageIn } from "../lib/path-stage";
 import { settings } from "../vue/settings";
 import { toast } from "../vue/toast";
 import { TOPICS_AT_ONCE } from "../lib/topic-deal";
+import { pathTitle } from "../vue/study-way";
 import { fieldsOf, useScreen } from "../vue/use-screen";
 import { useStore } from "../vue/use-store";
 import AppSelect from "./AppSelect.vue";
@@ -116,9 +121,10 @@ const stage = props.inSheet ? null : pathStageIn(window.location.search);
 
 const picker = useScreen(createWordPicker, { stage });
 const state = useStore(picker);
-const { loading, noLanguage, presets, lang, set, busy, empty, savingIds, limit, errorKey } = fieldsOf(picker);
+const { loading, noLanguage, presets, lang, set, busy, empty, savingIds, limit, errorKey, othersAsked } = fieldsOf(picker);
 const languages = computed(() => pickLanguages(state.value));
 const allSaved = computed(() => allPicksSaved(state.value));
+const ofToday = computed(picker.ofToday);
 const ownTopics = computed(picker.ownTopics);
 const allTopics = computed(picker.allTopics);
 const step = computed(picker.step);

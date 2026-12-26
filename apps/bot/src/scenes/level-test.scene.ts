@@ -14,6 +14,7 @@ import {
   logEvent,
   PLACEMENT_BEGINNER,
   PLACEMENT_SKIP,
+  placementOf,
   placementOpensAt,
   placementOptions,
   placementSummary,
@@ -67,7 +68,7 @@ function addPlanButton(ctx: BotContext, keyboard: InlineKeyboard, lang: Supporte
 
 /** What is known of one language: its result, or what the test is, and the way in. */
 async function languageScreen(ctx: BotContext, code: string, lang: SupportedLang): Promise<Screen> {
-  const last = (await ctx.services.placementRepository.latest(ctx.user.id)).find((result) => result.lang === code);
+  const { last, test } = placementOf(await ctx.services.placementRepository.all(ctx.user.id), code);
   const head = esc(getLangDisplay(code));
   const keyboard = new InlineKeyboard();
   if (!last) {
@@ -77,7 +78,7 @@ async function languageScreen(ctx: BotContext, code: string, lang: SupportedLang
       .text(t("web.path.level.beginner", lang), `lvt:${code}:${PLACEMENT_BEGINNER}`);
     return { text: `${head}\n\n${esc(t("web.path.level.intro", lang))}`, keyboard };
   }
-  const until = placementOpensAt(last, ctx.user, new Date());
+  const until = placementOpensAt(test, ctx.user, new Date());
   addPlanButton(ctx, keyboard, lang);
   if (!until) keyboard.text(t("web.path.level.again", lang), `lvt:${code}:`);
   const lines = [head, summaryText(placementSummary(last, lang)), ...(until ? [esc(waitText(until, lang))] : [])];

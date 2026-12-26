@@ -1,7 +1,9 @@
 import { inviteLink } from "../lib/invite-link";
 import { oneAtATime } from "../lib/one-at-a-time";
 import type { AskFriendOutcome, DictionaryInvitation, Friend, FriendInList, FriendInviteAnswer } from "../lib/types";
+import type { Access } from "./access";
 import type { Api } from "./api";
+import type { ClimbTogether } from "./climb-together";
 import type { FriendNews } from "./friend-news";
 import type { Language } from "./language";
 import type { Learner } from "./learner";
@@ -45,18 +47,22 @@ export interface Friends extends Store<FriendsState> {
   remove: (person: Friend) => Promise<boolean>;
   /** Whether friends see how the learner is doing. */
   showProgress: (shown: boolean) => Promise<void>;
+  /** A friend waits for an answer about climbing together. */
+  climbing: () => boolean;
   noteOf: (person: FriendInList) => string;
   stop: () => void;
 }
 
 export function createFriends(ports: {
+  access: Pick<Access, "of">;
   api: Pick<Api, "answerFriend" | "askFriend" | "dictionaryInvitations" | "friends" | "removeFriend" | "showProgress">;
+  climbTogether: Pick<ClimbTogether, "get" | "load">;
   learner: Pick<Learner, "change" | "get">;
   friendNews: Pick<FriendNews, "subscribe">;
   toasts: Pick<Toasts, "done">;
   language: Pick<Language, "t">;
 }): Friends {
-  const { api, learner, friendNews, toasts, language } = ports;
+  const { access, api, climbTogether, learner, friendNews, toasts, language } = ports;
   const { t } = language;
   const { get, set, subscribe } = createStore<FriendsState>({
     people: null,
@@ -80,6 +86,7 @@ export function createFriends(ports: {
       const [friends, waiting] = await Promise.all([
         api.friends(),
         api.dictionaryInvitations().catch(() => ({ items: [] })),
+        access.of("path") === "ok" && climbTogether.load(),
       ]);
       set({ invitations: waiting.items });
       show(friends.items);
@@ -145,6 +152,7 @@ export function createFriends(ports: {
         set({ switching: false });
       }
     },
+    climbing: () => (climbTogether.get().companions ?? []).some(({ state }) => state === "asks"),
     noteOf({ newWords, newReactions }) {
       if (newWords) return t("web.friends.newWords", { n: newWords });
       return newReactions ? t("web.friends.newReactions", { n: newReactions }) : t("web.friends.profile");
@@ -159,9 +167,10 @@ export interface FriendInviteState {
   failed: boolean;
 }
 
-/** A word waits even for someone who is a friend already. */
+/** A word or a climb waits even for someone who is a friend already. */
 export const isOffered = ({ answer }: FriendInviteState): boolean =>
-  answer?.status === "open" || (answer?.status === "friends" && answer.word !== null);
+  answer?.status === "open" ||
+  (answer?.status === "friends" && (answer.word !== null || (answer.climb && answer.climbs === undefined)));
 
 export interface FriendInvite extends Store<FriendInviteState> {
   open: () => Promise<void>;
@@ -203,6 +212,10 @@ export function createFriendInvite(
           pages.replace(`/friends/words/?with=${answer.friendId}`);
           return false;
         }
+        if (answer.status === "friends" && answer.climbs) {
+          pages.replace("/path/");
+          return false;
+        }
         set({ answer, busy: false });
         return true;
       } catch {
@@ -216,6 +229,8 @@ export function createFriendInvite(
       if (answer.status === "own") return t("web.friends.ownLink");
       const name = answer.inviter.nickname;
       if (answer.word) return t("web.friends.wordFrom", { name });
+      if (answer.status === "friends" && answer.climbs === false) return t("web.climb.full");
+      if (answer.climb) return t("web.climb.from", { name });
       return t(answer.status === "friends" ? "web.friends.nowFriends" : "web.friends.from", { name });
     },
   };

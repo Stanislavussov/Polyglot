@@ -49,8 +49,7 @@ What a **brand-new empty database** needs before a user can use the bot
 | `rate_limit_plans` + default `free` | `pnpm admin:seed` | `getPlanLimit()` → null; entitlements have no plan to enforce |
 | `plan_feature_access` | `pnpm admin:seed` | premium features silently disabled for paid plans |
 | `ai_models` | admin panel (optional) | falls back to hardcoded `FALLBACK_AI_MODEL` |
-| `system_settings` (`ai.defaults`, `srs`, …) | admin panel (optional) | hardcoded code defaults |
-| `translation_presets` | admin panel (optional) | empty list |
+| `system_settings` (`ai.defaults`, …) | admin panel (optional) | hardcoded code defaults |
 
 ### Migration-chain repair (found by this lane)
 

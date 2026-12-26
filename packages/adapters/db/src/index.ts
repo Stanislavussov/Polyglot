@@ -35,6 +35,7 @@ export { articleVocabularyRepository } from "./repositories/article-vocabulary.r
 export type { StoredBotSession } from "./repositories/bot-session.repository.js";
 export { BOT_SESSION_VERSION, botSessionRepository } from "./repositories/bot-session.repository.js";
 export { cardTemplateRepository } from "./repositories/card-template.repository.js";
+export { climbCompanionRepository } from "./repositories/climb-companion.repository.js";
 export { conversationRepository } from "./repositories/conversation.repository.js";
 export type {
   DictionaryLookupLogList,
@@ -49,6 +50,7 @@ export type {
   FeatureStatsOverview,
   FeatureStatsRow,
   FeatureStatsSlices,
+  PersonSpending,
 } from "./repositories/feature-stats.repository.js";
 export { emptyFeatureStats, featureStatsRepository, UNATTRIBUTED } from "./repositories/feature-stats.repository.js";
 export { friendRepository } from "./repositories/friend.repository.js";
@@ -106,8 +108,8 @@ export type {
   UpsertOnboardingDemoCardInput,
 } from "./repositories/onboarding-demo-card.repository.js";
 export { onboardingDemoCardRepository } from "./repositories/onboarding-demo-card.repository.js";
-export { onboardingDemoWordRepository } from "./repositories/onboarding-demo-word.repository.js";
 export { passkeyRepository } from "./repositories/passkey.repository.js";
+export { pathJournalRepository } from "./repositories/path-journal.repository.js";
 export { paymentRepository } from "./repositories/payment.repository.js";
 export { placementRepository } from "./repositories/placement.repository.js";
 export { planFeatureAccessRepository } from "./repositories/plan-feature-access.repository.js";
@@ -161,8 +163,6 @@ export type {
   TopicTranslation,
 } from "./repositories/topic.repository.js";
 export { topicRepository } from "./repositories/topic.repository.js";
-export type { PresetConfig, TranslationPreset } from "./repositories/translation-preset.repository.js";
-export { translationPresetRepository } from "./repositories/translation-preset.repository.js";
 export type { TranslationRequest } from "./repositories/translation-request.repository.js";
 export { translationRequestRepository } from "./repositories/translation-request.repository.js";
 export type { SavedTranslationTemplate } from "./repositories/translation-template.repository.js";

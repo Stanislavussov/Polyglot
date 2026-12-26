@@ -57,8 +57,6 @@ export interface FirstSteps
     /** Put away on this device. */
     hidden: boolean;
     offerHidden: boolean;
-    /** The visit that ends the list, done or put away, does not put another request in its place. */
-    listSeen: boolean;
   }> {
   open: () => readonly FirstStep[];
   /** The app is offered to someone who already uses the site: some days in, and with the first steps behind them. */
@@ -80,7 +78,6 @@ export function createFirstSteps(ports: {
   const { get, set, subscribe } = createStore({
     hidden: storage.get(HIDDEN_KEY) !== null,
     offerHidden: storage.get(OFFER_HIDDEN_KEY) !== null,
-    listSeen: false,
   });
 
   // A repeat visit draws the page before the account arrives: what was last known keeps the page from moving then.
@@ -107,7 +104,6 @@ export function createFirstSteps(ports: {
       storage.set(CACHE_KEY, JSON.stringify(known()));
       storage.set(OFFER_CACHE_KEY, me.offersLevelTest === true ? "1" : "0");
     }
-    if (!get().listSeen && open().length > 0) set({ listSeen: true });
   }
   learner.subscribe(follow);
   settings.subscribe(follow);
@@ -122,7 +118,7 @@ export function createFirstSteps(ports: {
     get,
     subscribe,
     open,
-    installOfferDue: () => !get().listSeen && known()?.installDue === true,
+    installOfferDue: () => known()?.installDue === true && open().length === 0,
     levelOffered() {
       const { me } = learner.get();
       return !get().offerHidden && (me ? me.offersLevelTest === true : offeredBefore);

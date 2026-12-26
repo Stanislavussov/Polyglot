@@ -24,7 +24,7 @@
     <p v-else-if="!loading && list.length === 0" class="text-sm text-gray-400">No reports found</p>
     <p v-else-if="loading" class="text-sm text-gray-400">Loading...</p>
     <div v-else class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-      <table class="min-w-max divide-y divide-gray-200 sm:min-w-full">
+      <table class="phone-cards divide-y divide-gray-200 lg:min-w-full">
         <thead class="bg-gray-50">
           <tr>
             <th class="px-4 py-3 text-left text-xs font-semibold tracking-wide text-gray-600 uppercase">ID</th>
@@ -38,7 +38,7 @@
         </thead>
         <tbody class="divide-y divide-gray-100">
           <tr v-for="issue in list" :key="issue.id" class="transition-colors hover:bg-gray-50">
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
+            <td data-label="ID" class="whitespace-nowrap px-4 py-3 text-sm">
               <button
                 type="button"
                 class="rounded font-mono text-sm text-gray-700 transition-colors hover:text-indigo-600"
@@ -48,20 +48,20 @@
                 #{{ issue.id }}
               </button>
             </td>
-            <td class="max-w-xl px-4 py-3 text-sm text-gray-900">
+            <td data-card="title" class="max-w-xl px-4 py-3 text-sm text-gray-900">
               <p class="line-clamp-3 whitespace-normal break-words">{{ issue.description }}</p>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
+            <td data-label="User" class="whitespace-nowrap px-4 py-3 text-sm text-gray-700">
               <div class="font-medium text-gray-900">{{ userLabel(issue) }}</div>
               <div class="text-xs text-gray-500">{{ issue.user.telegramId }}</div>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
+            <td data-label="Type" class="whitespace-nowrap px-4 py-3 text-sm">
               <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize" :class="typeClass(issue.type)">
                 {{ typeLabel(issue.type) }}
               </span>
               <div v-if="issue.area" class="mt-1 text-xs text-gray-500">{{ issue.area }}</div>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
+            <td data-label="Status" class="whitespace-nowrap px-4 py-3 text-sm">
               <select
                 :value="issue.status"
                 :disabled="updatingId === issue.id"
@@ -74,16 +74,11 @@
                 <option value="rejected">Rejected</option>
               </select>
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
+            <td data-label="Created" class="whitespace-nowrap px-4 py-3 text-sm text-gray-500">
               {{ formatDate(issue.createdAt) }}
             </td>
-            <td class="whitespace-nowrap px-4 py-3 text-sm">
-              <button
-                class="rounded-md px-3 py-1.5 text-sm font-medium text-indigo-600 transition-colors hover:bg-indigo-50 hover:text-indigo-700"
-                @click="openIssueDetail(issue)"
-              >
-                View
-              </button>
+            <td data-card="actions" class="whitespace-nowrap px-4 py-3 text-sm">
+              <AppButton variant="link" @click="openIssueDetail(issue)">View</AppButton>
             </td>
           </tr>
         </tbody>
@@ -203,6 +198,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { type IssueStatus, type IssueType, type ReportedIssue, reportedIssues } from "../lib/api";
 import AlertMessage from "./ui/AlertMessage.vue";
+import AppButton from "./ui/AppButton.vue";
 import AppModal from "./ui/AppModal.vue";
 
 const list = ref<ReportedIssue[]>([]);

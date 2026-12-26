@@ -54,11 +54,17 @@ const COUNTED: Record<CountedFeatureId, RowWords & { of: (plan: PlanOffer) => nu
 
 const isOpenedFeature = (id: GroupedFeatureId): id is OpenedFeatureId => id !== "videos";
 
+/** Those with no tile among the games and activities. */
+const ABOUT: Partial<Record<OpenedFeatureId, string>> = {
+  photo: "web.paid.about.photo",
+  shortRoute: "web.short.text",
+};
+
 /** Games and activities are called as their tiles are. */
 const OPENED = Object.fromEntries(
   GROUPED_FEATURE_IDS.filter(isOpenedFeature).map((id) => {
     const label = groupedFeatureLabel(id);
-    const about = id === "photo" ? "web.paid.about.photo" : `web.learn.hub.${id}.desc`;
+    const about = ABOUT[id] ?? `web.learn.hub.${id}.desc`;
     return [id, { label, short: label, about }];
   }),
 ) as Record<OpenedFeatureId, RowWords>;

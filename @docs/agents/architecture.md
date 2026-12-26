@@ -161,7 +161,12 @@ Behavioral invariants, not API surface — read source for signatures.
 - **Only a re-fetched charge grants.** A provider notification is a hint (Comgate pushes
   are unsigned): `settle` re-reads the charge, compares the amount to the pending row, and
   claims `pending → paid` once. A grant that throws releases the claim.
-- **Renewals repeat the price last paid** and run in the bot's renewal sweep for every
+- **A discount is one month long.** `welcomeOffer` (half of Pro's first month until the day onboarding was finished is
+  over) is the only judge of who gets it, on the last welcome screen, on `/plan` and in the checkout alike; the client
+  only says that it showed the price (`offer: true`) and gets `offer_ended` when that is no longer so. The full price
+  goes into `payments.renewal_amount_minor`, so no renewal can repeat the discount.
+- **A trial bought out keeps its days**: `grantPaidPeriod` starts the month of the same plan where the trial ends.
+- **Renewals repeat the price last paid**, or `renewal_amount_minor` where that is set, and run in the bot's renewal sweep for every
   channel, routed by `subscriptions.provider` (`routeRenewalsByProvider`). The mock renews
   only `provider = "mock"` rows. A network error rethrows — an outage never expires a payer.
 - **The customer owns the renewal.** `subscriptions.renewal_canceled_at` set = the sweep never asks the provider;
@@ -269,7 +274,7 @@ Six folders, each knowing only what stands above it; `pnpm lint:deps` breaks the
   so the learner can feel they explain it better now.
 - Words missed in one word game can be dealt by another (`again`, `againStarters` in `SnakeRequest` and `FeedRequest`): `pickSnakeItems` puts them
   before everything else, whatever their schedule, and `due` stays as the schedule has it, so nothing is graded for being asked again. The
-  browser carries them over (`lib/missed-words.ts`); an item says by `elsewhere` whether the other game could deal it, and only such a word is offered there.
+  browser carries them over (`client/missed-words.ts`); an item says by `elsewhere` whether the other game could deal it, and only such a word is offered there.
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
@@ -282,6 +287,7 @@ Six folders, each knowing only what stands above it; `pnpm lint:deps` breaks the
   anything that sounds the same (`soundKey`, coarse on purpose); the route deals it only when the learner's pronunciation is open. Grades are the same: either way it is one of three. A right pick of three, or none in time, grades only a due word (`FeedItem.due`); a wrong pick always does, once a game. A missed word is
   asked again after the dealt ones (`FeedItem.returned`), so six right in ten usually fill the monster; it still opens the next game.
   Opened from the day's plan to learn new words (`unlearnt`), it deals the ones never recalled yet before all others.
+  Opened to repeat, both this game and the snake deal the words that day counts first (`learnt`: due, recalled before, of the language asked for).
   Words not due are drawn at random from the dictionary.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
@@ -315,7 +321,9 @@ Six folders, each knowing only what stands above it; `pnpm lint:deps` breaks the
   with that: no model looks at the picture. The pictures are `apps/web/public/memes/<id>.webp`, kept on our own server. **Only a picture
   whose licence allows it** (public domain, CC0, CC BY, CC BY-SA) may be added, with its author, licence and source, which `MemePicture`
   shows beside it: most famous templates are somebody's photo or film still and are not free (owner, 2026-12-26). The allowance is its own
-  (`meme_talk` setting, zero credits). Which memes were seen is kept on the device (`client/meme-talk.ts`); those marked `famous` come first.
+  (`meme_talk` setting, zero credits). Who would rather not write taps "What does the meme mean?": the caption and the joke are shown in
+  the interface language from `apps/web/src/memes/meme-meanings.<lang>.json`, prepared beforehand, so it costs nothing and works with the
+  allowance used up; for English it is `joke` itself. A new meme needs its text in all ten files (a test asks for it). Which memes were seen is kept on the device (`client/meme-talk.ts`); those marked `famous` come first.
 - What is still being tried out is not shown until the server says who may open it; whoever had it on the last visit sees it at once
   (`apps/web/src/client/tried-out.ts`), or its tile would push the page down on every visit.
 - "Radio intercept" (for testers until it is opened in the admin panel) is a listening game: turn a knob until a voice comes through the noise,
@@ -364,6 +372,35 @@ Six folders, each knowing only what stands above it; `pnpm lint:deps` breaks the
   scheduler wakes the database, which catches a lost signal and brings what waited out the night.
 - **A reaction never writes to Telegram** (owner, 2026-12-25): it only adds to the count on the menu and the friend's row,
   until the word's sender opens the history (`shared_words.reaction_new_at`).
+
+### History of the Ascent — `packages/core/src/modules/learning-path/path-history.ts`
+
+One month of the climb by the learner's own days, over all their languages. `path_journal` keeps only what nothing else does
+(scenes, ticks made by hand, summaries); rows are added, never changed. Words come from the dictionary and `word_review_log`
+by the rules of the day's plan (`listStudied`, beside `countForDay`), level tests from `placement_results`. A new kind of
+task on the Path writes its result there too, or the history has a hole.
+
+### Short routes — `packages/core/src/modules/learning-path/short-plan.ts`
+
+7, 14 or 30 days over the same steps as the Ascent: two columns of `learning_paths` (`short_days`, `short_from`) and no tasks of
+their own, so the bot and the web read one plan. The day is counted, never stored: the days since `short_from` with
+a word of its language saved or answered (`listStudied`) or a scene in it (`path_journal`), as a day of the Ascent is of one language. Another
+length half-way keeps `short_from`; once the route is over the reminder (`study-call.ts`) is silent.
+
+Open to everyone as `shortRoute`, a feature apart from the Ascent's `path`. An API route both need carries `or: "shortRoute"` in
+`route-features.ts`; what stays `within("path")` is the Ascent's alone (summaries, climbing together), as is `short: null`.
+On the site `client/study-way.ts` answers `hasAscent`, `hasPlan`, `followsPath` and what the page is called: ask it, not `featureAccess("path")`.
+
+### Climbing together — `packages/core/src/modules/climb-together`
+
+Two friends see each other's place on the Ascent once both have said yes (`climb_companions`: one row for each answer).
+
+- `companionState` is the only rule of who sees what; a place is read only for "together". A no looks like no answer yet.
+- The end of the friendship deletes both answers in the same transaction (`friendRepository.change`), so becoming friends
+  anew does not bring the climb back.
+- A link is the learner's ordinary invite under the prefix `c.`. It counts as its owner's yes only if they did make such a
+  link (`friend_invites.climb`): the address alone proves nothing. The guest's yes is the button, never the visit.
+- Only a friend with the feature `path` can be asked; without it the link is an invitation to be friends.
 
 ### Words between friends — `packages/core/src/modules/shared-words`
 
@@ -525,10 +562,13 @@ Six folders, each knowing only what stands above it; `pnpm lint:deps` breaks the
   with its CEFR level.
 - Callback data uses the `onb:` prefix as one handler group; anything an onboarded user can
   tap uses a different prefix.
-- The web's demo words come ready from `onboarding_demo_words`: one row a word with its whole card in every language,
-  filled by a migration, apart from the bot's `hook-words.ts`. `demoWordCard` turns a row into the `TranslateOutput` the
-  translator would give, and the learner gets the same signed card with the same actions. No row, and the word waits for
-  the AI.
+- **The web walks languages → level → two short games → the end** (`use-welcome.ts`, `use-first-words.ts`) over the same
+  saved steps; its "demo" is the games. `dealFirstWords` picks the words from the ready-made ones by level, the same for
+  a learner after a reload, and never asks the AI. The games are the real engines and boards, but nothing goes to the
+  review schedule: a word seen seconds ago says nothing about knowing it.
+- `/api/onboarding/words` deals and saves for whoever is in onboarding, whichever games the admin panel left open.
+- `onboarding_demo_words` and `onboarding_demo_translations` are read by nothing since 2026-12-26; drop both in a later
+  release.
 - Generating demo cards never publishes — only the explicit `setActive` review does;
   unreviewed rows are invisible to reads. The demo tap never calls an AI adapter; a cache
   miss falls back to the production translate flow.

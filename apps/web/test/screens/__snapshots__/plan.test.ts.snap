@@ -177,6 +177,67 @@ link "web.welcome.start" [/translate/]
 "
 `;
 
+exports[`sells the first month at half price while the offer holds 1`] = `
+"
+== open /plan/
+> GET /settings
+> GET /me
+> GET /plan
+button "web.beta.labelweb.beta.help"
+# web.plan.title
+web.plan.currentLine(plan=Plus) · web.plan.renewsOn(date=January 1, 2027)
+## Free
+web.plan.tagline.free
+web.plan.free
+web.plan.includedInYours
+### web.plan.whatsIncluded
+web.plan.translations(count=30)
+## Plus
+web.plan.yourPlan
+web.plan.tagline.plus
+€5web.plan.monthShort
+button "web.plan.currentButton" [disabled]
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+## Pro
+web.plan.tagline.pro
+web.offer.today(time=11:59 PM)
+€5web.offer.firstMonth
+web.offer.then(price=€10)
+button "web.offer.buy(price=€5)"
+### web.plan.whatsIncluded
+web.plan.translationsUnlimited
+web.plan.video
+web.plan.feature.clarification
+web.plan.feature.pronunciation
+web.plan.feature.voiceInput
+web.plan.feature.photoTranslate
+web.plan.feature.mentor
+web.plan.feature.etymology
+web.plan.buyHint
+## web.promo.yours
+web.promo.openUntil(date=February 21, 2027, features=web.plan.perDay(feature=web.plan.feature.extension, count=100), web.plan.feature.etymology)
+link "web.promo.haveCode" [/promo/]
+button "web.plan.renewalTurnOff"
+
+== press web.offer.buy(price=€5)
+> POST /plan/checkout {"plan":"pro","offer":true}
+> GET /plan
++ web.offer.ended
+- web.offer.today(time=11:59 PM)
+- €5web.offer.firstMonth
+- web.offer.then(price=€10)
+- button "web.offer.buy(price=€5)"
++ €10web.plan.monthShort
++ button "web.plan.buy(plan=Pro)"
+focus lost
+"
+`;
+
 exports[`settles a payment on the way back from the bank 1`] = `
 "
 == open /plan/?charge=c1
@@ -715,11 +776,11 @@ web.plan.subtitle
 + button "web.plan.renewalTurnOff"
 
 == press web.plan.buy(plan=Pro)
-> POST /plan/checkout {"plan":"pro"}
+> POST /plan/checkout {"plan":"pro","offer":false}
 + web.plan.checkoutFailed
 
 == press web.plan.buy(plan=Pro)
-> POST /plan/checkout {"plan":"pro"}
+> POST /plan/checkout {"plan":"pro","offer":false}
 > leaves for https://pay.test/1
 - button "web.plan.buy(plan=Pro)"
 + button "web.plan.buy(plan=Pro)" [disabled]

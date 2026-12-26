@@ -8,6 +8,7 @@ exports[`is the words of the day, until there are enough 1`] = `
 > GET /word-picker/presets
 > POST /practice/steps {"mode":"pick","step":"opened","at":"2026-12-05T10:00:00.000Z"}
 > GET /path
+> GET /path
 link "Polyglot Monster. web.nav.translate" [/translate/]
 button "web.nav.collapseMenu" [expanded=true]
 ## web.nav.group.study
@@ -165,6 +166,7 @@ exports[`is the words of the day, until there are enough 2`] = `
 > GET /word-picker/presets
 > GET /me
 > GET /path
+> GET /path
 link "Polyglot Monster. web.nav.translate" [/translate/]
 button "web.nav.collapseMenu" [expanded=true]
 ## web.nav.group.study
@@ -224,6 +226,145 @@ link "web.nav.dictionary" [/dictionary/]
 link "web.nav.translate" [/translate/]
 link "web.learn.hub.group.play" [/learn/games/]
 button "web.nav.learn" [current=true expanded=false]
+"
+`;
+
+exports[`offers the step of a short route first 1`] = `
+"
+== open /learn/pick/?path=en.words
+> GET /settings
+> GET /me
+> GET /word-picker/presets
+> POST /practice/steps {"mode":"pick","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /path
+> PUT /path {"lang":"en","started":true}
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [current=page /learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [/plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.path.title" [/path/]
+# web.review.learnTitle
+button "web.short.stepExplain how something works"
+button "web.learn.pick.otherTopics"
+web.path.task.words(count=5, target=5) – web.path.done
+link "web.rules.next: web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [current=true expanded=false]
+
+== press web.learn.pick.otherTopics
++ ## web.path.topics.mine
++ button "web.path.topic.itweb.path.topics.day"
++ button "web.path.topic.biology"
++ ## web.learn.pick.otherTopics
++ button "Untranslatable"
++ button "False friends"
++ button "Untranslatable"
++ button "False friends"
++ button "Untranslatable"
++ button "False friends"
+focus lost
+"
+`;
+
+exports[`offers the step of a short route first 2`] = `
+"
+== open /learn/pick/?path=en.words
+> GET /settings
+> GET /me
+> GET /word-picker/presets
+> POST /practice/steps {"mode":"pick","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> GET /path
+> GET /path
+> PUT /path {"lang":"en","started":true}
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.collapseMenu" [expanded=true]
+## web.nav.group.study
+link "web.nav.translate" [/translate/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.review" [/review/]
+link "web.learn.hub.group.play" [/learn/games/]
+link "web.nav.learn" [current=page /learn/]
+## web.nav.group.you
+link "web.monster.title" [/monster/]
+link "web.friends.title. web.friends.news(n=5)" [/friends/]
+link "web.learn.hub.path.title" [/path/]
+## web.nav.group.account
+link "web.nav.settings" [/settings/]
+link "web.nav.plan" [/plan/]
+button "anna. Free. web.nav.more" [expanded=false]
+link "Polyglot Monster. web.nav.translate" [/translate/]
+button "web.nav.openMenu. web.friends.news(n=5)"
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.path.title" [/path/]
+# web.review.learnTitle
+button "web.short.stepExplain how something works"
+button "web.learn.pick.otherTopics"
+web.path.task.words(count=5, target=5) – web.path.done
+link "web.rules.next: web.path.task.practice" [/path/?lang=en&skill=B2.1.3]
+link "web.nav.review" [/review/]
+link "web.nav.dictionary" [/dictionary/]
+link "web.nav.translate" [/translate/]
+link "web.learn.hub.group.play" [/learn/games/]
+button "web.nav.learn" [current=true expanded=false]
+
+== the step
+> POST /practice/steps {"mode":"pick","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> POST /word-picker/sets {"skill":"B2.1.4","lang":"en"}
+> POST /practice/steps {"mode":"pick","step":"finished","at":"2026-12-05T10:00:00.100Z"}
+- button "web.short.stepExplain how something works"
+- button "web.learn.pick.otherTopics"
+- web.path.task.words(count=5, target=5) – web.path.done
++ ## Untranslatable
++ button "web.learn.pick.saveAll"
++ Deutsch
++ button "web.audio.listenLabel(text=Hund)" [busy=false]
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ собака
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.audio.listenLabel(text=Zug)" [busy=false]
++ button "web.translate.removeFromDictionary"
++ button "web.explore.word" [expanded=false]
++ ### Zug
++ собака
++ Der Hund schläft.
++ собака
++ button "web.dictionary.askEtymology"
++ Deutsch
++ button "web.audio.listenLabel(text=Hund)" [busy=false]
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ### Hund
++ собака
++ Der Hund schläft.
++ собака
++ button "web.dictionary.askEtymology"
++ button "web.learn.pick.otherTopics"
++ button "web.learn.pick.more"
+focus web.rules.next: web.path.task.practice
 "
 `;
 

@@ -3,7 +3,9 @@ import { setTimeout } from "node:timers/promises";
 import {
   answerFriend,
   askFriend,
+  climbByLink,
   createSharedDictionary,
+  FEATURE_KEYS,
   listFriends,
   logEvent,
   openFriendCard,
@@ -16,6 +18,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { nameSchema } from "./dictionary.js";
+import { hasFeature } from "./learn-shared.js";
 
 const askBody = z.object({ nickname: z.string().max(100) });
 const answerBody = z.object({ accept: z.boolean() });
@@ -102,7 +105,10 @@ export function friendRoutes(app: FastifyInstance, services: WebServices): void 
   app.post("/api/friends/invite/open", perMinute, async (request, reply) => {
     const parsed = inviteBody.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ code: "bad_request" });
-    return openLink(services, request.learner.id, parsed.data.token, new Date());
+    const answer = await openLink(services, request.learner.id, parsed.data.token, new Date());
+    // Without the Ascent the link is an invitation to be friends, and says no more than that.
+    if (answer.status === "expired" || !answer.climb) return answer;
+    return { ...answer, climb: await hasFeature(services, request.learner, FEATURE_KEYS.path) };
   });
 
   app.post("/api/friends/invite/accept", perMinute, async (request, reply) => {
@@ -116,6 +122,10 @@ export function friendRoutes(app: FastifyInstance, services: WebServices): void 
       });
       await Promise.race([translated, setTimeout(MAX_TRANSLATION_WAIT_MS, undefined, { ref: false })]);
     }
-    return answer;
+    if (answer.status !== "friends" || !answer.climb) return answer;
+    if (!(await hasFeature(services, request.learner, FEATURE_KEYS.path))) return { ...answer, climb: false };
+    const outcome = await climbByLink(services, request.learner.id, answer.friendId);
+    logEvent("path.together", { userId: request.learner.id, outcome, byLink: true });
+    return { ...answer, climbs: outcome === "together" };
   });
 }

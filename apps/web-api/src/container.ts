@@ -14,6 +14,7 @@ import {
   aiRequestLatencyRepository,
   articleVocabularyRepository,
   cardTemplateRepository,
+  climbCompanionRepository,
   conversationRepository,
   createContextLookup,
   createWordLanguageSweep,
@@ -39,8 +40,8 @@ import {
   momentumRepository,
   normalizeToIso1,
   notificationRepository,
-  onboardingDemoWordRepository,
   passkeyRepository,
+  pathJournalRepository,
   paymentRepository,
   placementRepository,
   planFeatureAccessRepository,
@@ -127,7 +128,7 @@ export function createWebServices(): WebServices {
   const botSignals = createBotSignals(process.env.BOT_INTERNAL_URL);
   const friendNews = createFriendNews();
   const social = withFriendNews(
-    { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository },
+    { friendRepository, sharedWordRepository, sharedDictionaryRepository, rewardRepository, climbCompanionRepository },
     friendNews,
   );
 
@@ -169,7 +170,6 @@ export function createWebServices(): WebServices {
     learnerProfileRepository,
     lookupSectionsRepository,
     wordOfDayRepository,
-    onboardingDemoWordRepository,
     encyclopedia: wikipedia,
     articleVocabularyRepository,
     reportedIssueRepository: withReportMail(reportedIssueRepository, directMailFromEnv(process.env)),
@@ -180,6 +180,7 @@ export function createWebServices(): WebServices {
     learningPathRepository,
     progressRepository,
     studyDayRepository,
+    pathJournalRepository,
     placementRepository,
     videoFeedbackRepository,
     videoVocabularyRepository,

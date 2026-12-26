@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import type { FeedItem, FeedResult } from "@polyglot/core/word-feed";
 import { Check, X } from "lucide-vue-next";
-import { type GameWords, gameWordKey } from "../client/game-words";
+import { type WordsInList, gameWordKey } from "../client/game-words";
 import { t } from "../vue/i18n";
 import { languageName } from "../vue/settings";
 import type { AudioAccess } from "../lib/types";
@@ -32,5 +32,5 @@ import GameSave from "./GameSave.vue";
 import GameWord from "./GameWord.vue";
 import LangFlag from "./LangFlag.vue";
 
-defineProps<{ list: readonly { item: FeedItem; result?: FeedResult }[]; audio: AudioAccess; words: GameWords }>();
+defineProps<{ list: readonly { item: FeedItem; result?: FeedResult }[]; audio: AudioAccess; words: WordsInList }>();
 </script>
