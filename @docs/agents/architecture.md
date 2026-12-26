@@ -332,6 +332,13 @@ One month of the climb by the learner's own days, over all their languages. `pat
 by the rules of the day's plan (`listStudied`, beside `countForDay`), level tests from `placement_results`. A new kind of
 task on the Path writes its result there too, or the history has a hole.
 
+### Short routes — `packages/core/src/modules/learning-path/short-plan.ts`
+
+7, 14 or 30 days over the same steps as the Ascent: two columns of `learning_paths` (`short_days`, `short_from`) and no tasks of
+their own, so the bot and the web read one plan. The day is counted, never stored: the days studied since `short_from`, from
+`study_days`, the activity events and the scenes in `path_journal`. The journal of efforts alone would miss a day of scenes. Another
+length half-way keeps `short_from`; once the route is over the reminder (`study-call.ts`) is silent.
+
 ### Climbing together — `packages/core/src/modules/climb-together`
 
 Two friends see each other's place on the Ascent once both have said yes (`climb_companions`: one row for each answer).

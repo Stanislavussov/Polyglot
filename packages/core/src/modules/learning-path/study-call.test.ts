@@ -3,6 +3,7 @@
  * 1. Whoever chose the Path, or set out on it before there was a choice; not whoever studies without it.
  * 2. Only what the day still asks for, and nobody once it is done.
  * 3. The language studied last, of those still learnt.
+ * 4. A short route calls as the Ascent does, until it is walked to its end.
  */
 import { describe, expect, it } from "vitest";
 import type { LearningPathState } from "../../ports/learning-path.repository.js";
@@ -16,10 +17,12 @@ function world({
   states = [],
   words = NOTHING,
   saved = 0,
+  studied = [],
 }: {
   states?: Partial<LearningPathState>[];
   words?: typeof NOTHING;
   saved?: number;
+  studied?: string[];
 }) {
   const full = states.map((state) => ({
     lang: "en",
@@ -38,6 +41,8 @@ function world({
     learningPathRepository: { list: async () => full },
     progressRepository: { listActivityEvents: async () => [] },
     vocabularyRepository: { countForDay: async () => words, countAddedBetween: async () => saved },
+    studyDayRepository: { since: async () => studied },
+    pathJournalRepository: { between: async () => [] },
     userRepository: { getLanguageLevels: async () => [] },
   } as unknown as LearningPathDeps;
 }
@@ -68,6 +73,13 @@ describe("the call to study", () => {
   it("is silent once the day is done", async () => {
     const done = { words: { ...NOTHING, learnt: 5 }, saved: 5, states: [{ practicedOn: "2026-12-26" }] };
     expect(await call(world(done), settings(true))).toBeNull();
+  });
+
+  it("goes on through a short route and stops at its end", async () => {
+    const states = [{ shortDays: 7, shortFrom: "2026-12-10" }];
+    const studied = ["10", "11", "12", "15", "16", "17", "18"].map((day) => `2026-12-${day}`);
+    expect(await call(world({ states, studied: studied.slice(1) }), settings(true))).not.toBeNull();
+    expect(await call(world({ states, studied }), settings(true))).toBeNull();
   });
 
   it("speaks of the language studied last, unless it is no longer learnt", async () => {

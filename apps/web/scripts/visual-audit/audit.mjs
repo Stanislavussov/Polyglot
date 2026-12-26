@@ -66,6 +66,8 @@ export const PAGES = {
   pathStage: "/review/?path=en.review",
   // A day of the Path from its first button to the scene.
   pathDay: "/path/",
+  // A short route from the choice to its end, by a newcomer to the language.
+  pathShort: "/path/",
   settings: "/settings/",
   plan: "/plan/",
   // Where the browser extension sends someone: the plans open by themselves at the line it names.
@@ -1217,6 +1219,102 @@ async function pathHistoryWalk(page, shot) {
   return check.stages;
 }
 
+/** A newcomer to the language takes a short route: no test, the length, the day, its words, the end, and on to the Ascent. */
+async function pathShortWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const { languages } = await page.evaluate(() => fetch("/api/path").then((response) => response.json()));
+  const [known] = languages;
+  let plan = null;
+  let chosen = null;
+  const saved = [];
+  await page.route(/\/api\/path(\?|$)/, async (route) => {
+    if (route.request().method() === "PUT") {
+      const patch = route.request().postDataJSON();
+      saved.push(patch);
+      if ("short" in patch) plan = { ...plan, short: patch.short && { days: patch.short, day: 1, over: false, practised: [] } };
+    }
+    await route.fulfill({ json: { languages: [{ ...known, level: plan && known.level, plan }] } });
+  });
+  await page.route("**/api/path/choice", (route) => {
+    chosen = route.request().postDataJSON().on;
+    return route.fulfill({ status: 204 });
+  });
+  await page.route("**/api/path/level", (route) => {
+    plan = known.plan;
+    return route.fulfill({ json: { status: "done", ...known.level } });
+  });
+  await page.route(ME, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), learnsByPath: chosen } });
+  });
+  const focused = async (id) => {
+    await page.locator(`#${id}`).waitFor();
+    await page.waitForFunction((heading) => document.activeElement?.id === heading, id, { timeout: 1000 });
+  };
+  const wayOf = (n) => page.locator("[aria-labelledby=path-choice] .choice").nth(n);
+  await page.reload();
+  await wayOf(2).waitFor();
+  await check("choice");
+  await wayOf(1).click();
+  await page.locator("#path-where").waitFor();
+  // The way chosen is kept while the level is found, whatever happens to the page.
+  await page.reload();
+  // Whoever answered already can think again before the level is known.
+  await page.locator("main section > a[href='/path/']").click();
+  await focused("path-choice");
+  await wayOf(1).click();
+  await page.locator("[aria-labelledby=path-where] .choice").nth(1).click();
+  await focused("path-short");
+  await check("length");
+  await page.locator("[name=short-days]").first().focus();
+  await page.keyboard.press("ArrowDown");
+  if (!(await page.locator("[name=short-days]").nth(1).isChecked())) throw new Error("the arrows do not choose the length");
+  await page.locator("[name=short-days]").nth(2).check();
+  await check("length_30");
+  await page.locator(".page-action .btn-primary").click();
+  await focused("path-today");
+  if (saved.at(-1)?.short !== 30) throw new Error("the length chosen was not saved");
+  await staysSimple(page);
+  await check("day");
+  await openPlanRow(page, "pace");
+  if (await page.locator("#plan-pace").getByRole("combobox").count()) throw new Error("a short route asks for a goal");
+  await check("pace");
+  // To think again and stay is no change.
+  await page.locator("#plan-pace button.btn-secondary").click();
+  await focused("path-choice");
+  await check("change");
+  await page.locator("main section > a[href='/path/']").click();
+  await focused("path-today");
+  // The words of the day are those of its step, offered alone.
+  const asked = page.waitForRequest("**/api/word-picker/sets");
+  await page.goto(new URL("/learn/pick/?path=en.words", page.url()).href);
+  const step = page.locator("main section > button.card");
+  await step.waitFor();
+  if (await page.locator("#pick-own, main section > ul button.card").count()) throw new Error("more than the day's step is offered");
+  await check("words");
+  await step.click();
+  if (!(await asked).postDataJSON().skill) throw new Error("the words are not those of the day's step");
+  const practised = plan.stages.flatMap(({ skills }) => skills).slice(0, 7).map(({ id, title }) => ({ id, title }));
+  const tasks = plan.tasks.map((task) => ({ ...task, done: true, count: task.target }));
+  plan = { ...plan, tasks, short: { days: 7, day: 4, over: false, practised } };
+  await page.goto(new URL("/path/", page.url()).href);
+  await page.locator("#path-today").waitFor();
+  await check("half_way");
+  plan = { ...plan, short: { days: 7, day: 7, over: true, practised } };
+  await page.reload();
+  await page.locator("#path-over").waitFor();
+  await noFalseButtons(page);
+  await check("over");
+  await page.locator("[aria-labelledby=path-over] .btn-secondary").click();
+  await focused("path-short");
+  await page.reload();
+  await page.locator("[aria-labelledby=path-over] .page-action .btn-primary").click();
+  await focused("path-level");
+  if (saved.at(-1)?.short !== null) throw new Error("the Ascent did not end the short route");
+  await check("ascent");
+  return check.stages;
+}
+
 /** From one stage of the Path to the next by the bar alone, then back to the Path; the back link returns to the stage before. */
 async function pathStageWalk(page, shot) {
   const states = {};
@@ -1744,7 +1842,7 @@ async function stepsWalk(page, shot) {
   await openStep(1);
   await sheet.locator("#path-choice").waitFor();
   await check("choice");
-  await sheet.locator("[aria-labelledby=path-choice] .btn-primary").click();
+  await sheet.locator("[aria-labelledby=path-choice] .choice").first().click();
   await sheet.locator("#path-where").waitFor();
   await check("where");
   await sheet.locator(".choice").first().click();
@@ -2329,6 +2427,7 @@ async function audit() {
           pathHistory: pathHistoryWalk,
           pathStage: pathStageWalk,
           pathDay: pathDayWalk,
+          pathShort: pathShortWalk,
           rules: rulesWalk,
           rulesLesson: lessonWalk,
           memes: memesWalk,

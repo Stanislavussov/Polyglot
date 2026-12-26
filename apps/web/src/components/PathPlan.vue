@@ -2,7 +2,7 @@
   <!-- Today first, with one button; under it the way it is a part of. -->
   <ClimbCard :plan="plan" :night="!nextTask" :climbers="climbersOn(lang, companions ?? [])" aria-labelledby="path-today">
     <template #over><PathNote :note="plan.note" @save="(note) => emit('save', { lang, note })" /></template>
-    <h2 id="path-today" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.path.today") }}</h2>
+    <h2 id="path-today" tabindex="-1" class="text-2xl font-semibold outline-none">{{ plan.short ? t("web.short.day", { day: plan.short.day, days: plan.short.days }) : t("web.path.today") }}</h2>
     <ol class="trail mt-4 space-y-6 [--gap:1.5rem] [--mark:0.75rem]">
       <li v-for="part in parts" :key="part.id" :data-done="part.done || undefined" class="flex items-start gap-3 text-base" :aria-current="part.id === nowPart ? 'step' : undefined">
         <ListMark :icon="TASK_ICON[part.task.id]" :done="part.done" :now="part.id === nowPart" />
@@ -29,7 +29,7 @@
   <article class="card divide-y divide-line !py-2">
     <PathSummary :plan="plan" @pace="(minutes) => emit('save', { lang, minutes })" />
     <CardFold id="plan-steps" class="py-1" plain :icon="Mountain" :label="t('web.path.program', { level: plan.level })" :open="!current">
-      <p class="text-base text-ink-muted">{{ level.title }}. {{ t("web.path.goal", { level: plan.goal }) }}</p>
+      <p class="text-base text-ink-muted">{{ level.title }}.<template v-if="!plan.short"> {{ t("web.path.goal", { level: plan.goal }) }}</template></p>
       <template v-if="!current">
         <p role="status" class="mt-3 text-base font-semibold">{{ t("web.path.stepsDone") }}</p>
         <PathTestAgain class="mt-3" :opens-at="opensAt" @test="emit('test')" />
@@ -52,9 +52,9 @@
     </div>
     <CardFold id="plan-settings" class="py-1" plain :icon="SlidersHorizontal" :label="t('web.path.settings')">
       <div class="ml-2 divide-y divide-line border-l border-line pl-4">
-        <CardFold id="plan-pace" class="py-1" plain :icon="Flag" :label="t('web.path.change')">
+        <CardFold id="plan-pace" class="py-1" plain :icon="Flag" :label="t(plan.short ? 'web.path.minutes' : 'web.path.change')">
           <PathPace class="pt-2" :lang="lang" :plan="plan" @save="emit('save', $event)" @reload="emit('reload')" />
-          <button type="button" class="btn-secondary mt-5" @click="emit('leave')">{{ t("web.path.choice.free") }}</button>
+          <button type="button" class="btn-secondary mt-5" @click="emit('leave')">{{ t("web.path.other") }}</button>
         </CardFold>
         <CardFold id="plan-topics" class="py-1" plain :icon="Tags" :label="t('web.path.topics.mine')">
           <ul v-if="myTopics.length > 0" class="text-base">

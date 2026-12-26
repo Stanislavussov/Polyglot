@@ -142,7 +142,7 @@
           </div>
         </Transition>
         <!-- One invitation at a time: the first steps come first. -->
-        <LevelOffer v-if="!stepsLeft.length && page === 'translate' && levelOffered" class="mb-6" @open="setOut" @hide="hideLevelOffer" />
+        <LevelOffer v-if="!stepsLeft.length && page === 'translate' && levelOffered" class="mb-6" @open="navigate('path')" @hide="hideLevelOffer" />
         <LockedPage v-if="closedPage" :id="closedPage" :title="t(PAGE_TITLE[page])" />
         <component :is="content" v-else :key="`${address}#${visit}`" />
         <PathBar v-if="(pathStage && !isGamesPage(page)) || ((!me || followsPath) && isGuided(page))" :stage="pathStage" :page="page" @go="follow" />
@@ -209,7 +209,7 @@ import { loadSettings, reminders, restoreSettings, settings } from "../lib/setti
 import { restoreTriedOut } from "../lib/tried-out";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../lib/outbox";
-import { choosePath, followsPath } from "../lib/path-choice";
+import { followsPath } from "../lib/path-choice";
 import { isGamesPage } from "../lib/learn-modes";
 import { isGuided, pathStageIn } from "../lib/path-stage";
 import { modeOfPage, practiceStep } from "../lib/practice-log";
@@ -350,12 +350,6 @@ function show(target: PageName): void {
   address.value = addressNow();
   setTitle(target);
   drawerOpen.value = false;
-}
-
-/** The invitation's button is the choice itself, so the page opens on what comes after it. */
-function setOut(): void {
-  if (!me.value?.learnsByPath) void choosePath(true);
-  navigate("path");
 }
 
 function navigate(target: PageName): void {

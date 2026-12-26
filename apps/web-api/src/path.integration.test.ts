@@ -23,6 +23,9 @@
  * - the learner's words to themselves are kept by language, cut to a few lines, and taken away when emptied;
  * - the history of the climb keeps what was done, day by day: the level found, the words by name, a scene with the learner's
  *   own words, a tick made by hand while it stands, the summaries; nobody else's, and nothing for a wrong month;
+ * - a short route of 7, 14 or 30 days goes over the steps of the Ascent: a day missed takes nothing away, another length
+ *   half-way keeps the days walked, it ends with its last day done and tells what was practised, and what was ticked stays
+ *   when the learner goes on to the Ascent; whoever is only starting takes it without a test;
  * - a day begun on one device goes on and ends on another, and is put away on both;
  * - the bot shows the result taken on the site: one set of rules, one result.
  */
@@ -31,7 +34,9 @@ import {
   languageRepository,
   learningPathRepository,
   momentumRepository,
+  pathJournal,
   placementRepository,
+  studyDayRepository,
   userRepository,
   vocabularyRepository,
   wordReviewLog,
@@ -572,6 +577,53 @@ describe("web level test", () => {
     await choose(true);
     expect(await me()).toMatchObject({ learnsByPath: true, firstSteps: { levelTested: true, planBegun: true } });
     expect(await choose("yes")).toBe(400);
+  });
+
+  it("leads a beginner along a short route and on to the Ascent", async () => {
+    const { call, userId } = await setUp("tester");
+    type Route = { days: number; day: number; over: boolean; practised: { id: string }[] };
+    type Routed = {
+      languages: {
+        plan: { level: string; short: Route | null; stages: { skills: { id: string; done: boolean }[] }[] };
+      }[];
+    };
+    const planOf = ({ body }: { body: unknown }) => (body as Routed).languages[0]!.plan;
+    const plan = async () => planOf(await call("GET", "/api/path"));
+    const walk = async (short: number | null) => planOf(await call("PUT", "/api/path", { lang: "en", short })).short;
+    const dayKey = (ago: number) => new Date(Date.now() - ago * DAY_MS).toISOString().slice(0, 10);
+
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    expect(await plan()).toMatchObject({ level: "A1", short: null });
+    expect((await call("PUT", "/api/path", { lang: "en", short: 8 })).status).toBe(400);
+    expect(await walk(7)).toEqual({ days: 7, day: 1, over: false, practised: [] });
+
+    // Begun twelve days ago and studied on five of them: two in the journal of efforts, two kept for good, one by a scene alone.
+    await learningPathRepository.save(userId, "en", { shortFrom: dayKey(12) });
+    for (const ago of [2, 5]) {
+      const occurredAt = new Date(Date.now() - ago * DAY_MS);
+      await momentumRepository.recordEvent({ userId, kind: "review", weight: 1, occurredAt, dedupeKey: `s:${ago}` });
+    }
+    await studyDayRepository.add(userId, [dayKey(20), dayKey(12), dayKey(9), dayKey(5)]);
+    await getDb()
+      .insert(pathJournal)
+      .values({
+        userId,
+        lang: "en",
+        at: new Date(Date.now() - 7 * DAY_MS),
+        deed: { kind: "scene", skill: "A1.1.1", said: ["Hi", "Ann", "Bye"], better: [] },
+      });
+    await learningPathRepository.save(userId, "en", { steps: ["A1.1.1"] });
+    expect((await plan()).short).toMatchObject({ days: 7, day: 6, over: false, practised: [{ id: "A1.1.1" }] });
+    expect(await walk(14)).toMatchObject({ days: 14, day: 6, over: false });
+
+    await studyDayRepository.add(userId, [dayKey(3), dayKey(4)]);
+    expect(await walk(7)).toMatchObject({ days: 7, day: 7, over: true });
+    // After the end a new route begins today.
+    expect(await walk(7)).toMatchObject({ day: 1, over: false, practised: [] });
+
+    expect(await walk(null)).toBeNull();
+    const steps = (await plan()).stages.flatMap(({ skills }) => skills.filter(({ done }) => done).map(({ id }) => id));
+    expect(steps).toEqual(["A1.1.1"]);
   });
 
   it("keeps the topics the learner named, for any device", async () => {

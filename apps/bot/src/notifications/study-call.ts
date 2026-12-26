@@ -1,8 +1,10 @@
 import {
   learningPathRepository,
   notificationDeliveryRepository,
+  pathJournalRepository,
   placementRepository,
   progressRepository,
+  studyDayRepository,
   userRepository,
   vocabularyRepository,
 } from "@polyglot/adapter-db";
@@ -74,7 +76,15 @@ export async function findStudyCall(
   }
   const lang = isSupported(settings.interfaceLang) ? settings.interfaceLang : "en";
   const call = await studyCall(
-    { learningPathRepository, placementRepository, progressRepository, userRepository, vocabularyRepository },
+    {
+      learningPathRepository,
+      pathJournalRepository,
+      placementRepository,
+      progressRepository,
+      studyDayRepository,
+      userRepository,
+      vocabularyRepository,
+    },
     userId,
     { ...settings, timezone, interfaceLang: lang },
     { scenes: features.has(FEATURE_KEYS.mentor), now },

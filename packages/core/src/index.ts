@@ -670,6 +670,7 @@ export {
   presetTitle,
   rotateTopics,
   savePickedItem,
+  sceneAngle,
   topicAngle,
 } from "./modules/word-picker/index.js";
 export * from "./modules/word-snake/index.js";

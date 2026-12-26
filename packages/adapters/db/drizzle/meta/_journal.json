@@ -862,6 +862,13 @@
       "when": 1798298873934,
       "tag": "0122_shocking_mole_man",
       "breakpoints": true
+    },
+    {
+      "idx": 123,
+      "version": "7",
+      "when": 1798300518400,
+      "tag": "0123_clever_kang",
+      "breakpoints": true
     }
   ]
 }

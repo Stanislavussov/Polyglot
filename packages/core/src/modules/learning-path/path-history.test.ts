@@ -53,6 +53,8 @@ function read({ levels = [level(at("2026-11-10T09:00"))], deeds = [], words = {}
             monthAt: null,
             month: null,
             note: null,
+            shortDays: null,
+            shortFrom: null,
           },
         ],
       },

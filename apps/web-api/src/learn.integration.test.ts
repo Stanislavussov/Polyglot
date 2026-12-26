@@ -475,6 +475,21 @@ describe("web word picker", () => {
     expect(presets.map((p) => p.id)).toContain(fresh);
   });
 
+  it("picks the words for the scene of a step of the Path, at the level of that step", async () => {
+    const { web, cookie, userId, prompts } = await arrange("plus");
+    await userRepository.updateAudienceGroup(userId, "tester");
+    await userRepository.setLanguageLevel(userId, "cs", "C1");
+    const pick = (skill: string) => web.call(cookie, "POST", "/api/word-picker/sets", { skill, lang: "cs" });
+    const title = "Say hello, introduce yourself and say goodbye";
+    expect(await pick("A1.1.1")).toMatchObject({
+      status: 200,
+      body: { status: "generated", run: { presetId: null, title } },
+    });
+    expect(prompts.at(-1)).toContain("Say your name and ask theirs");
+    expect(prompts.at(-1)).toContain("A1-level");
+    expect(await pick("Z9.1.1")).toMatchObject({ status: 404 });
+  });
+
   it("follows the learner's own topics of the Path: words, games, phrases and the mentor", async () => {
     const { web, cookie, userId, prompts, generateChat, billed } = await arrange("plus");
     await userRepository.updateAudienceGroup(userId, "tester");

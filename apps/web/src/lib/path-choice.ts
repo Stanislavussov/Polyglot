@@ -5,6 +5,9 @@ import { me, refreshMe } from "./me-store";
 import { featureAccess } from "./paid-features";
 import { toast } from "./toast";
 
+/** Up to the goal, a few days with an end in sight, or no plan at all. A short route is a stretch of the Ascent, kept with its plan. */
+export type StudyWay = "ascent" | "short" | "free";
+
 /** The Path is open to this learner, and they did not choose to study without it. */
 export const followsPath = computed(() => featureAccess("path") === "ok" && me.value?.learnsByPath !== false);
 

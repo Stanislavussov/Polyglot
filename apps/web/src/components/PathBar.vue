@@ -56,7 +56,7 @@ const emit = defineEmits<{ go: [href: string] }>();
 
 // The bar of a day under way stands from the first frame: coming with the answer, it would push the page's own buttons up.
 // Under a new name when the shape of the plan changes: the old one would not draw.
-const known = keptToday<PathLanguage[]>("web.pathBar.known.3");
+const known = keptToday<PathLanguage[]>("web.pathBar.known.4");
 const { languages, failed, load, refresh, save } = usePath(known.read());
 watch(languages, (now) => known.write(now?.some(({ plan: day }) => day?.started) ? now : null));
 const used = computed(() => languages.value && planInUse(languages.value, props.stage?.lang ?? localStorage.getItem(PATH_LANG_KEY)));

@@ -10,7 +10,7 @@ const JOURNAL_MS = 90 * 24 * 60 * 60 * 1000;
 
 export interface StudyRewardDeps {
   progressRepository: Pick<ProgressRepository, "listActivityEvents">;
-  studyDayRepository: StudyDayRepository;
+  studyDayRepository: Pick<StudyDayRepository, "summary" | "add">;
   rewardRepository: Pick<RewardRepository, "grant">;
 }
 

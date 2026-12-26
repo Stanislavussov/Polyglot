@@ -10,13 +10,17 @@
     <p v-else-if="presets.length === 0 && !set" class="card text-base">{{ t("web.learn.pick.noPresets") }}</p>
 
     <template v-else-if="!set && !busy">
-      <p class="text-base text-ink-muted">{{ empty ? t("web.learn.pick.nothingNew") : t("web.learn.pick.intro") }}</p>
+      <p v-if="empty || !ofToday" class="text-base text-ink-muted">{{ empty ? t("web.learn.pick.nothingNew") : t("web.learn.pick.intro") }}</p>
       <!-- The language comes first and stays in view: asked after the tap, it opened below the list, off-screen on a phone. -->
       <div v-if="langs.length > 1 && !stage">
         <label class="mb-1 block text-sm font-medium" for="pick-lang">{{ t("web.learn.pick.chooseLang") }}</label>
         <AppSelect id="pick-lang" v-model="lang" :options="langs.map((option) => ({ value: option.code, label: option.name, lang: option.code }))" />
       </div>
-      <section v-if="ownTopics.length > 0" class="space-y-3" aria-labelledby="pick-own">
+      <button v-if="ofToday" type="button" class="card flex min-h-24 w-full items-center gap-4 text-left text-xl font-semibold state-layer" @click="generate({ skill: ofToday.id })">
+        <TopicIcon :slug="undefined" />
+        <span class="min-w-0"><span class="block text-sm font-medium text-primary">{{ t("web.short.step") }}</span>{{ ofToday.title }}</span>
+      </button>
+      <section v-if="ownTopics.length > 0 && (!ofToday || othersAsked)" class="space-y-3" aria-labelledby="pick-own">
         <h2 id="pick-own" class="text-xl font-bold">{{ t("web.path.topics.mine") }}</h2>
         <ul class="grid gap-3 sm:grid-cols-2">
           <li v-for="(topic, index) in ownTopics" :key="topic" class="grid">
@@ -98,14 +102,16 @@ import { t } from "../lib/i18n";
 import { markStep } from "../lib/first-steps";
 import { loadMe } from "../lib/me-store";
 import { keptToday } from "../lib/kept-today";
-import { nextOnPage, pathNext } from "../lib/path-place";
-import { pathStageIn } from "../lib/path-stage";
+import { nextOnPage, pathNext, placeIn } from "../lib/path-place";
+import { pathStageIn, skillOfDay } from "../lib/path-stage";
 import { topicName, topicsFrom } from "../lib/path-topics";
 import { practiceStep } from "../lib/practice-log";
 import { type LangOption, learnApi, type PickedSet, type PickItem, type PickPreset, type PickSource } from "../lib/learn-api";
 import type { SaveState } from "../lib/save-button";
 import { settings } from "../lib/settings-store";
+import type { PathSkill } from "../lib/types";
 import { toast } from "../lib/toast";
+import { pathSaved } from "../lib/use-path";
 import { dealt, TOPICS_AT_ONCE } from "../lib/topic-deal";
 import AppSelect from "./AppSelect.vue";
 import LimitNotice from "./LimitNotice.vue";
@@ -147,15 +153,18 @@ const offered = computed(() => dealt(shownPresets.value, deal.value));
 const opened = ref<PickSource | null>(null);
 const openedSlug = computed(() => {
   const about = opened.value;
-  if (!about) return undefined;
+  if (!about || "skill" in about) return undefined;
   return "topic" in about ? about.topic : presets.value.find((preset) => preset.id === about.presetId)?.slug;
 });
+/** On a short route the words are those of the day's step: said in its scene the same day, they stay. */
+const daySkill = ref<PathSkill | null>(null);
 /** Nothing new was left in these a moment ago: asked again, they would cost a try and give the same. */
 const usedUp = ref<string[]>([]);
 const ownTopics = computed(() => topicsFrom().filter((topic) => !usedUp.value.includes(topic)));
+const ofToday = computed(() => (daySkill.value && !usedUp.value.includes(daySkill.value.id) ? daySkill.value : null));
 const othersAsked = ref(false);
 /** On the day's plan the learner's own topics come alone, the rest at a tap: one thing to choose from, not two. */
-const allTopics = computed(() => !stage || othersAsked.value || ownTopics.value.length === 0);
+const allTopics = computed(() => !stage || othersAsked.value || (!ofToday.value && ownTopics.value.length === 0));
 watch(lang, () => {
   deal.value = 0;
 });
@@ -186,7 +195,7 @@ async function generate(about: PickSource): Promise<void> {
     const outcome = await learnApi.pickSet(about, code);
     if (outcome.status === "empty") {
       empty.value = true;
-      if ("topic" in about) usedUp.value = [...usedUp.value, about.topic];
+      if (!("presetId" in about)) usedUp.value = [...usedUp.value, "topic" in about ? about.topic : about.skill];
       set.value = null;
       presets.value = outcome.others;
       deal.value = 0;
@@ -319,10 +328,21 @@ if (stage) {
   );
 }
 
+/** Null on the Ascent itself, and when the plan cannot be read: the topics are offered then. */
+async function stepOfDay(code: string): Promise<PathSkill | null> {
+  await pathSaved();
+  const plan = await api.path().then(
+    ({ languages }) => languages.find((item) => item.lang === code)?.plan,
+    () => null,
+  );
+  return plan?.short ? skillOfDay(plan, placeIn(code)?.skill) : null;
+}
+
 onMounted(async () => {
   try {
     // With the learner's own topics, which stand above: arriving later, they would push the list down.
-    const [listing] = await Promise.all([learnApi.pickPresets(), loadMe()]);
+    const [listing, step] = await Promise.all([learnApi.pickPresets(), stage && stepOfDay(stage.lang), loadMe()]);
+    daySkill.value = step;
     presets.value = listing.presets;
     noLanguage.value = listing.noLanguage;
     keepLangValid();
