@@ -22,3 +22,13 @@ export function formatDue(dueAt: string, lang: string, now: number = Date.now())
   if (diff < DAY_MS) return { due: false, time: formatter.format(Math.ceil(diff / HOUR_MS), "hour") };
   return { due: false, time: formatter.format(Math.ceil(diff / DAY_MS), "day") };
 }
+
+/** "February 2027": for an estimate, where a day would promise too much. */
+export function monthAndYear(value: string, lang: string): string {
+  return new Date(value).toLocaleDateString(lang, { month: "long", year: "numeric" });
+}
+
+/** "21 February 2027" in the page's language. */
+export function longDate(value: string | Date, lang: string): string {
+  return new Date(value).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" });
+}

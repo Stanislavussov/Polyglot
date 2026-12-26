@@ -87,6 +87,8 @@ export interface Pages {
   origin: () => string;
   /** In place of this one, so that Back does not lead here again. */
   replace: (href: string) => void;
+  /** Away from this one, also to somebody else's site. */
+  go: (href: string) => void;
 }
 
 /** Reading and writing fail when the learner's device does not allow it. */

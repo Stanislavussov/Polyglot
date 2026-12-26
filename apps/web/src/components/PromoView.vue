@@ -8,7 +8,7 @@
 
       <template v-else-if="answer?.status === 'open'">
         <p class="text-base">
-          {{ answer.days === null ? t("web.promo.offerForever") : t("web.promo.offerUntil", { date: longDate(endOf(answer.days)) }) }}
+          {{ screen.offer() }}
         </p>
         <h2 v-if="answer.plan" class="mt-3 text-xl font-semibold">{{ answer.plan }}</h2>
         <ul class="mt-3 space-y-3">
@@ -28,7 +28,7 @@
         <a href="/translate/" class="btn-primary mt-6">{{ t("web.welcome.start") }}</a>
       </template>
 
-      <form v-else @submit.prevent="check(typed)">
+      <form v-else @submit.prevent="screen.check">
         <label for="promo-code" class="text-base font-medium">{{ t("web.promo.field") }}</label>
         <input
           id="promo-code"
@@ -53,76 +53,27 @@
 <script setup lang="ts">
 import { Check, Gift } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
-import { api } from "../platform/api";
+import { createPromo } from "../client/promo";
+import { promoCodeIn } from "../lib/promo";
 import { t } from "../vue/i18n";
-import { refreshMe } from "../vue/me";
-import { longDate } from "../lib/long-date";
-import { featureNames, promoCodeIn } from "../lib/promo";
-import type { PromoAnswer } from "../lib/types";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BackLink from "./BackLink.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const REFUSALS: Record<string, string> = {
-  unknown: "web.promo.unknown",
-  expired: "web.promo.expired",
-  used_up: "web.promo.usedUp",
-};
-
-const typed = ref(promoCodeIn(window.location.pathname + window.location.search) ?? "");
-const answer = ref<PromoAnswer | null>(null);
-const checking = ref(typed.value !== "");
-const busy = ref(false);
-const failed = ref(false);
+const screen = useScreen(createPromo, promoCodeIn(window.location.pathname + window.location.search) ?? "");
+const { answer, checking, busy, failed } = fieldsOf(screen);
+const typed = computed({ get: () => screen.get().code, set: screen.write });
+const refusal = computed(screen.refusal);
+const success = computed(screen.success);
 const result = ref<HTMLElement | null>(null);
 
-const refusal = computed(() => {
-  if (answer.value?.status === "has_plan") return t("web.promo.hasPlan", { plan: answer.value.plan });
-  const key = answer.value && REFUSALS[answer.value.status];
-  return key ? t(key) : null;
-});
-
-const success = computed(() => {
-  const current = answer.value;
-  if (current?.status === "included") return t("web.promo.included", { features: current.plan ?? featureNames(current.features) });
-  if (current?.status !== "granted" && current?.status !== "already") return null;
-  const { expiresAt, status } = current;
-  const features = current.plan ?? featureNames(current.features);
-  const open = expiresAt
-    ? t("web.promo.openUntil", { date: longDate(expiresAt), features })
-    : t("web.promo.openForever", { features });
-  if (status === "granted") return open;
-  const used = t("web.promo.alreadyUsed");
-  return expiresAt && Date.parse(expiresAt) <= Date.now() ? used : `${used} ${open}`;
-});
-
-const endOf = (days: number) => new Date(Date.now() + days * DAY_MS);
-
-async function ask(request: () => Promise<PromoAnswer>): Promise<void> {
-  failed.value = false;
-  try {
-    answer.value = await request();
-  } catch {
-    failed.value = true;
-  }
-}
-
-async function check(code: string): Promise<void> {
-  checking.value = true;
-  await ask(() => api.checkPromo(code));
-  checking.value = false;
-}
-
 async function activate(): Promise<void> {
-  busy.value = true;
-  await ask(() => api.activatePromo(typed.value));
-  if (answer.value?.status === "granted") void refreshMe();
-  busy.value = false;
+  await screen.activate();
   await nextTick();
   result.value?.focus();
 }
 
 onMounted(() => {
-  if (typed.value) void check(typed.value);
+  if (typed.value) void screen.check();
 });
 </script>

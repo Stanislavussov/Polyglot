@@ -108,7 +108,7 @@ export function createDictionaryPeople(
 }
 
 export interface InvitationsState {
-  invitations: DictionaryInvitation[];
+  invitations: readonly DictionaryInvitation[];
   /** Accepted on this visit, with the dictionary each one became. */
   joined: ReadonlyMap<number, number>;
   busy: boolean;
@@ -116,7 +116,7 @@ export interface InvitationsState {
 
 export interface Invitations extends Store<InvitationsState> {
   /** News while the page is open: the accepted ones are no longer waiting, and keep their link. */
-  renew: (waiting: DictionaryInvitation[]) => void;
+  renew: (waiting: readonly DictionaryInvitation[]) => void;
   /** True when a dictionary was joined. */
   answer: (invitation: DictionaryInvitation, accept: boolean) => Promise<boolean>;
 }
@@ -134,7 +134,7 @@ export function createInvitations(
     toasts: Pick<Toasts, "done">;
     learner: Learner;
   },
-  waiting: DictionaryInvitation[],
+  waiting: readonly DictionaryInvitation[],
 ): Invitations {
   const { get, set, subscribe } = createStore<InvitationsState>({
     // An answered one leaves the list, or stays with the link to open it.

@@ -8,8 +8,7 @@
  * 6. Every id has an icon of its own, so two features never look the same.
  * 8. A game or an activity put above Free is locked like any paid feature and joins the plans' table; one that every plan
  *    has does not. What is still being tried out is not shown before the server has answered.
- * 7. A lock kept on an old card gives way once the learner has the feature, never the other way round. Pressed before the
- *    page knew, the plans ask again who the learner is, and say so instead of showing plans that are not needed.
+ * 7. A lock kept on an old card gives way once the learner has the feature, never the other way round.
  */
 
 import { type FeatureState, PAID_FEATURE_IDS } from "@polyglot/core/paid-features";
@@ -17,20 +16,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ref } from "vue";
 import { ApiError } from "../lib/api-error";
 import { lockedFeature } from "../lib/locked-feature";
-import type { Me, PlanInfo, PlanOffer } from "../lib/types";
-import { api } from "../platform/api";
+import { openedIn, planGives, planRowIn, planRows } from "../lib/plan-rows";
+import type { Me, PlanOffer } from "../lib/types";
 import { me } from "./me";
 import {
   closePlans,
   currentState,
   featureAccess,
   needsPlan,
-  openedIn,
-  openedMeanwhile,
-  PAID_FEATURES,
-  planGives,
-  planRowIn,
-  planRows,
+  PLAN_ROW_ICON,
   plansFor,
   showPlansFor,
   usePaidFeature,
@@ -42,8 +36,6 @@ afterEach(() => {
 });
 
 describe("a lock that is out of date", () => {
-  const planWith = (features: string[]) => ({ current: { features } }) as unknown as PlanInfo;
-
   it("gives way to what the learner has now", () => {
     expect(currentState("etymology", "locked")).toBe("locked");
     me.value = { access: { etymology: "ok", mentor: "locked", pronunciation: "off" } } as Me;
@@ -51,21 +43,6 @@ describe("a lock that is out of date", () => {
     expect(currentState("mentor", "locked")).toBe("locked");
     expect(currentState("mentor", "ok")).toBe("ok");
     expect(currentState("pronunciation", "locked")).toBe("off");
-  });
-
-  it("is found out by asking the server again, once the plan has the feature", async () => {
-    const asked = vi.spyOn(api, "me").mockResolvedValue({ access: { etymology: "ok" } } as Me);
-    me.value = { access: { etymology: "locked" } } as Me;
-    expect(await openedMeanwhile("etymology", planWith(["mentor"]))).toBe(false);
-    expect(asked).not.toHaveBeenCalled();
-    expect(await openedMeanwhile("etymology", planWith(["etymology"]))).toBe(true);
-    expect(featureAccess("etymology")).toBe("ok");
-  });
-
-  it("leaves the plans on screen when the server could not be asked", async () => {
-    vi.spyOn(api, "me").mockRejectedValue(new Error("offline"));
-    me.value = { access: { etymology: "locked" } } as Me;
-    expect(await openedMeanwhile("etymology", planWith(["etymology"]))).toBe(false);
   });
 });
 
@@ -167,6 +144,6 @@ describe("paid features", () => {
   });
 
   it("gives every feature its own icon", () => {
-    expect(new Set(PAID_FEATURE_IDS.map((id) => PAID_FEATURES[id].icon)).size).toBe(PAID_FEATURE_IDS.length);
+    expect(new Set(PAID_FEATURE_IDS.map((id) => PLAN_ROW_ICON[id])).size).toBe(PAID_FEATURE_IDS.length);
   });
 });

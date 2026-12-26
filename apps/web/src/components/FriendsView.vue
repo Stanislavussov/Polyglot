@@ -19,7 +19,6 @@
             maxlength="40"
             :aria-invalid="answer?.bad ?? false"
             aria-describedby="friend-answer"
-            @input="answer = null"
           />
           <button type="submit" class="btn-primary" :disabled="busy || !nickname.trim()">{{ t("web.friends.add") }}</button>
         </div>
@@ -36,7 +35,7 @@
     <MonsterLoader v-if="!people && !failed" :label="t('web.common.loading')" />
     <div v-else-if="!people" class="card mt-4">
       <p role="alert" class="text-base">{{ t("web.common.error") }}</p>
-      <button type="button" class="btn-secondary mt-3" @click="load">{{ t("web.common.retry") }}</button>
+      <button type="button" class="btn-secondary mt-3" @click="screen.load">{{ t("web.common.retry") }}</button>
     </div>
     <template v-else>
       <DictionaryInvitations :waiting="invitations" />
@@ -46,7 +45,7 @@
         <h2 class="text-xl font-bold">{{ t("web.friends.incoming") }}</h2>
         <ul class="mt-2">
           <PersonRow v-for="person in incoming" :key="person.id" :nickname="person.nickname" :monster="person.monster">
-            <button type="button" class="btn-secondary" :disabled="busy" :aria-label="`${t('web.friends.decline')}: ${person.nickname}`" @click="change(() => api.answerFriend(person.id, false))">
+            <button type="button" class="btn-secondary" :disabled="busy" :aria-label="`${t('web.friends.decline')}: ${person.nickname}`" @click="screen.decline(person)">
               {{ t("web.friends.decline") }}
             </button>
             <button type="button" class="btn-primary" :disabled="busy" :aria-label="`${t('web.friends.accept')}: ${person.nickname}`" @click="accept(person)">
@@ -65,7 +64,7 @@
             :nickname="person.nickname"
             :monster="person.monster"
             :href="hasNews(person) ? `/friends/words/?with=${person.id}` : profileOf(person)"
-            :note="noteOf(person)"
+            :note="screen.noteOf(person)"
             :fresh="hasNews(person)"
           >
             <ActionMenu :actions="[profile(person), removal(person)]" />
@@ -77,7 +76,7 @@
         <h2 class="text-xl font-bold">{{ t("web.friends.outgoing") }}</h2>
         <ul class="mt-2">
           <PersonRow v-for="person in outgoing" :key="person.id" :nickname="person.nickname" :monster="person.monster">
-            <button type="button" class="btn-secondary" :disabled="busy" :aria-label="`${t('web.friends.cancel')}: ${person.nickname}`" @click="change(() => api.removeFriend(person.id))">
+            <button type="button" class="btn-secondary" :disabled="busy" :aria-label="`${t('web.friends.cancel')}: ${person.nickname}`" @click="screen.remove(person)">
               {{ t("web.friends.cancel") }}
             </button>
           </PersonRow>
@@ -86,7 +85,7 @@
 
       <div v-if="me?.features.progress" class="card mt-4">
         <label class="flex min-h-11 cursor-pointer items-center gap-3 text-base font-medium">
-          <input type="checkbox" role="switch" class="switch" :checked="me.showsProgress" :disabled="switching" aria-describedby="shows-progress-hint" @change="showProgress(!me.showsProgress)" />
+          <input type="checkbox" role="switch" class="switch" :checked="me.showsProgress" :disabled="switching" aria-describedby="shows-progress-hint" @change="screen.showProgress(!me.showsProgress)" />
           {{ t("web.friends.showProgress") }}
         </label>
         <p id="shows-progress-hint" class="mt-1 text-sm text-ink-muted">{{ t("web.friends.showProgressHint") }}</p>
@@ -100,15 +99,13 @@
 <script setup lang="ts">
 import { Link2, UserMinus, UserRound } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
-import type { BarAction } from "../vue/action-bar";
-import { api } from "../platform/api";
-import { t } from "../vue/i18n";
+import { createFriends, hasNews, inState } from "../client/friends";
 import { inviteTokenIn } from "../lib/invite-link";
+import type { Friend } from "../lib/types";
+import type { BarAction } from "../vue/action-bar";
+import { t } from "../vue/i18n";
 import { me } from "../vue/me";
-import { oneAtATime } from "../lib/one-at-a-time";
-import { useFriendNews } from "../vue/friend-news";
-import { toast } from "../vue/toast";
-import type { AskFriendOutcome, DictionaryInvitation, Friend, FriendInList } from "../lib/types";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import ActionMenu from "./ActionMenu.vue";
 import DictionaryInvitations from "./DictionaryInvitations.vue";
 import FriendInviteCard from "./FriendInviteCard.vue";
@@ -116,118 +113,35 @@ import InviteSheet from "./InviteSheet.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import PersonRow from "./PersonRow.vue";
 
-const REPLIES: Record<AskFriendOutcome, { key: string; bad: boolean }> = {
-  asked: { key: "web.friends.asked", bad: false },
-  friends: { key: "web.friends.nowFriends", bad: false },
-  already: { key: "web.friends.already", bad: false },
-  unknown: { key: "web.friends.unknown", bad: true },
-  self: { key: "web.friends.self", bad: true },
-  too_many: { key: "web.friends.tooMany", bad: true },
-};
-
 const token = inviteTokenIn(window.location.pathname + window.location.search);
-const people = ref<FriendInList[] | null>(null);
-const failed = ref(false);
-const nickname = ref("");
-const answer = ref<{ text: string; bad: boolean } | null>(null);
-const busy = ref(false);
+const screen = useScreen(createFriends);
+const { people, invitations, failed, answer, busy, switching } = fieldsOf(screen);
+const nickname = computed({ get: () => screen.get().nickname, set: screen.write });
+const incoming = computed(() => inState(screen.get(), "incoming"));
+const friends = computed(() => inState(screen.get(), "friend"));
+const outgoing = computed(() => inState(screen.get(), "outgoing"));
 const inviting = ref(false);
-const switching = ref(false);
-const invitations = ref<DictionaryInvitation[]>([]);
 const field = ref<HTMLInputElement | null>(null);
 const friendsTitle = ref<HTMLElement | null>(null);
-
-const inState = (state: Friend["state"]) => computed(() => (people.value ?? []).filter((person) => person.state === state));
-const incoming = inState("incoming");
-const friends = inState("friend");
-const outgoing = inState("outgoing");
-
-function show(items: FriendInList[]): void {
-  people.value = items;
-  if (me.value) me.value = { ...me.value, friendRequests: incoming.value.length };
-}
-
-const load = oneAtATime(async () => {
-  failed.value = false;
-  try {
-    // Together, so nothing moves down when the second answer comes; without the invitations the page still works.
-    const [friends, waiting] = await Promise.all([api.friends(), api.dictionaryInvitations().catch(() => ({ items: [] }))]);
-    invitations.value = waiting.items;
-    show(friends.items);
-  } catch {
-    // A list already shown stays when a refresh fails.
-    failed.value = people.value === null;
-  }
-});
 
 function joined(): void {
   // The link has done its work: a reload or a bookmark opens the plain page.
   window.history.replaceState(window.history.state, "", window.location.pathname);
-  void load();
+  void screen.load();
 }
 
 async function ask(): Promise<void> {
-  const name = nickname.value.trim();
-  busy.value = true;
-  try {
-    const { outcome, items } = await api.askFriend(name);
-    show(items);
-    const reply = REPLIES[outcome];
-    answer.value = { text: t(reply.key, { name }), bad: reply.bad };
-    if (!reply.bad) nickname.value = "";
-  } catch {
-    answer.value = { text: t("web.common.error"), bad: true };
-  } finally {
-    busy.value = false;
-  }
-  if (answer.value?.bad) field.value?.focus();
-}
-
-async function change(request: () => Promise<{ items: FriendInList[] }>): Promise<boolean> {
-  busy.value = true;
-  try {
-    show((await request()).items);
-    return true;
-  } catch {
-    toast(t("web.common.error"));
-    return false;
-  } finally {
-    busy.value = false;
-  }
-}
-
-async function showProgress(shown: boolean): Promise<void> {
-  if (!me.value) return;
-  const before = me.value.showsProgress;
-  // The switch has moved under the finger already; the state follows it, or takes it back.
-  me.value = { ...me.value, showsProgress: shown };
-  switching.value = true;
-  try {
-    await api.showProgress(shown);
-  } catch {
-    me.value = { ...me.value, showsProgress: before };
-    toast(t("web.common.error"));
-  } finally {
-    switching.value = false;
-  }
+  if (!(await screen.ask())) field.value?.focus();
 }
 
 async function accept(person: Friend): Promise<void> {
-  if (!(await change(() => api.answerFriend(person.id, true)))) return;
-  toast(t("web.friends.nowFriends", { name: person.nickname }));
+  if (!(await screen.accept(person))) return;
   // The pressed button is gone: focus goes to the list the person moved to.
   await nextTick();
   friendsTitle.value?.focus();
 }
 
 const profileOf = (person: Friend): string => `/friends/profile/?with=${person.id}`;
-
-const hasNews = (person: FriendInList): boolean => person.newWords + person.newReactions > 0;
-
-function noteOf({ newWords, newReactions }: FriendInList): string {
-  if (newWords) return t("web.friends.newWords", { n: newWords });
-  return newReactions ? t("web.friends.newReactions", { n: newReactions }) : t("web.friends.profile");
-}
 
 const profile = (person: Friend): BarAction => ({
   key: "profile",
@@ -241,9 +155,8 @@ const removal = (person: Friend): BarAction => ({
   label: t("web.friends.remove"),
   icon: UserMinus,
   danger: true,
-  onSelect: () => void change(() => api.removeFriend(person.id)),
+  onSelect: () => void screen.remove(person),
 });
 
-onMounted(load);
-useFriendNews(() => void load());
+onMounted(screen.load);
 </script>

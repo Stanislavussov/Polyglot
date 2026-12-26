@@ -1,4 +1,5 @@
 import { type AccessId, FEATURE_GATES, type FeatureState, type PaidFeatureId } from "@polyglot/core/paid-features";
+import type { PlanRowId } from "../lib/plan-rows";
 import type { Learner } from "./learner";
 import { isTriedOut, type TriedOut } from "./tried-out";
 
@@ -17,12 +18,15 @@ export interface Access {
   current: (id: PaidFeatureId, kept: FeatureState) => FeatureState;
   /** Pressed, it shows the plans instead of opening. */
   opensPlans: (id: AccessId) => boolean;
+  /** For lists of many entries (menus, tiles): the feature to buy before this entry opens, or null when it opens. */
+  needsPlan: (id: AccessId | undefined) => PlanRowId | null;
 }
 
 export function createAccess({ learner, triedOut }: { learner: Learner; triedOut: TriedOut }): Access {
   const said = (id: AccessId): FeatureState | undefined => learner.get().me?.access?.[id];
   const of = (id: AccessId): FeatureState =>
     said(id) ?? (isTriedOut(id) && !triedOut.get().offered.has(id) ? "off" : "ok");
+  const opensPlans = (id: AccessId) => FEATURE_GATES[of(id)].opensPlans;
   return {
     of,
     current(id, kept) {
@@ -30,6 +34,10 @@ export function createAccess({ learner, triedOut }: { learner: Learner; triedOut
       const now = said(id);
       return kept === "locked" && (now === "ok" || now === "off") ? now : kept;
     },
-    opensPlans: (id) => FEATURE_GATES[of(id)].opensPlans,
+    opensPlans,
+    needsPlan(id) {
+      if (!id || !opensPlans(id)) return null;
+      return id === "videos" ? "video" : id;
+    },
   };
 }

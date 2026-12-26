@@ -1,13 +1,4 @@
-import {
-  type AccessId,
-  FEATURE_GATES,
-  type FeatureState,
-  GROUPED_FEATURE_IDS,
-  type GroupedFeatureId,
-  groupedFeatureLabel,
-  type PaidFeatureId,
-  planIncludes,
-} from "@polyglot/core/paid-features";
+import { FEATURE_GATES, type FeatureState, type PaidFeatureId } from "@polyglot/core/paid-features";
 import {
   Camera,
   Crosshair,
@@ -21,18 +12,16 @@ import {
   Volume2,
 } from "lucide-vue-next";
 import { type Component, computed } from "vue";
-import type { CountedFeatureId, OpenedFeatureId, PlanRowId } from "../lib/plan-rows";
-import type { PlanInfo, PlanOffer } from "../lib/types";
+import type { PlanRowId } from "../lib/plan-rows";
 import { client } from "./client";
 import { t } from "./i18n";
 import { MODE_ICON } from "./learn-icons";
-import { me, refreshMe } from "./me";
 
 // What decides how a paid button behaves, so that no component does:
 // - which plan includes which feature is data, edited in the admin panel (`plan_feature_access`; Free is a plan like the
 //   others). The server turns it, the person's role and what was opened for them into one state per feature;
 // - `FEATURE_GATES` in core says what each state looks like and does, here and in the browser extension;
-// - `PAID_FEATURES` says how each feature is drawn and called.
+// - `PLAN_ROWS` in `lib/plan-rows.ts` says how each feature is called, `PLAN_ROW_ICON` here how it is drawn.
 
 /**
  * The contract of every component that is a paid feature: it is told its state and, pressed while locked, it tells the
@@ -43,126 +32,25 @@ export interface PaidFeatureProps {
 }
 export type PaidFeatureEmits = { locked: [id: PaidFeatureId] };
 
-interface FeatureLook {
-  icon: Component;
-  label: string;
-  short: string;
-  about: string;
-}
-
-/** How each feature looks and is called wherever it is listed: the icon is the one on its own button. */
-export const PAID_FEATURES: Record<PaidFeatureId, FeatureLook> = {
-  video: { icon: MonitorPlay, label: "web.plan.video", short: "web.paid.short.video", about: "web.paid.about.video" },
-  clarification: {
-    icon: Crosshair,
-    label: "web.plan.feature.clarification",
-    short: "web.paid.short.clarification",
-    about: "web.paid.about.clarification",
-  },
-  pronunciation: {
-    icon: Volume2,
-    label: "web.plan.feature.pronunciation",
-    short: "web.paid.short.pronunciation",
-    about: "web.paid.about.pronunciation",
-  },
-  voiceInput: {
-    icon: Mic,
-    label: "web.plan.feature.voiceInput",
-    short: "web.paid.short.voiceInput",
-    about: "web.paid.about.voiceInput",
-  },
-  photoTranslate: {
-    icon: Camera,
-    label: "web.plan.feature.photoTranslate",
-    short: "web.paid.short.photoTranslate",
-    about: "web.paid.about.photoTranslate",
-  },
-  mentor: {
-    icon: MessageCircleQuestion,
-    label: "web.plan.feature.mentor",
-    short: "web.paid.short.mentor",
-    about: "web.paid.about.mentor",
-  },
-  etymology: {
-    icon: History,
-    label: "web.plan.feature.etymology",
-    short: "web.paid.short.etymology",
-    about: "web.paid.about.etymology",
-  },
+/** The picture of each line of the plans: a feature wears the one on its own button, a game the one on its tile. */
+export const PLAN_ROW_ICON: Record<PlanRowId, Component> = {
+  ...MODE_ICON,
+  video: MonitorPlay,
+  clarification: Crosshair,
+  pronunciation: Volume2,
+  voiceInput: Mic,
+  photoTranslate: Camera,
+  mentor: MessageCircleQuestion,
+  etymology: History,
+  translations: Languages,
+  extension: Puzzle,
+  photo: Camera,
+  path: FlagTriangleRight,
 };
-
-export const COUNTED_FEATURES: Record<CountedFeatureId, FeatureLook & { of: (plan: PlanOffer) => number | null }> = {
-  translations: {
-    icon: Languages,
-    label: "web.paid.short.translations",
-    short: "web.paid.short.translations",
-    about: "web.paid.about.translations",
-    of: (plan) => plan.translationLimit,
-  },
-  extension: {
-    icon: Puzzle,
-    label: "web.plan.feature.extension",
-    short: "web.paid.short.extension",
-    about: "web.paid.about.extension",
-    of: (plan) => plan.extensionDaily,
-  },
-};
-
-const isOpenedFeature = (id: GroupedFeatureId): id is OpenedFeatureId => id !== "videos";
-const OPENED_FEATURE_IDS = GROUPED_FEATURE_IDS.filter(isOpenedFeature);
-
-const PAGE_ICONS: Readonly<Partial<Record<string, Component>>> = MODE_ICON;
-
-/** Games and activities look and are called as their tiles do. */
-const OPENED_FEATURES = Object.fromEntries(
-  OPENED_FEATURE_IDS.map((id) => {
-    const label = groupedFeatureLabel(id);
-    const about = id === "photo" ? "web.paid.about.photo" : `web.learn.hub.${id}.desc`;
-    return [id, { icon: PAGE_ICONS[id] ?? (id === "path" ? FlagTriangleRight : Camera), label, short: label, about }];
-  }),
-) as Record<OpenedFeatureId, FeatureLook>;
-
-export const PLAN_ROWS: Record<PlanRowId, FeatureLook> = { ...PAID_FEATURES, ...COUNTED_FEATURES, ...OPENED_FEATURES };
-
-const isOpened = (id: PlanRowId): id is OpenedFeatureId => id in OPENED_FEATURES;
-
-/** The lines worth reading: a game that every plan has, or none, says nothing about what to buy. */
-export function planRows(plans: readonly PlanOffer[]): PlanRowId[] {
-  const differs = (id: PlanRowId) => new Set(plans.map((plan) => plan.features.includes(id))).size > 1;
-  return (Object.keys(PLAN_ROWS) as PlanRowId[]).filter((id) => !isOpened(id) || differs(id));
-}
-
-export const isCounted = (id: PlanRowId): id is CountedFeatureId => id in COUNTED_FEATURES;
-
-/** The games and activities a plan has while some other does not. */
-export function openedIn(plan: PlanOffer, plans: readonly PlanOffer[]): PlanRowId[] {
-  return planRows(plans).filter((id) => isOpened(id) && plan.features.includes(id));
-}
-
-/** What a plan gives of it: yes or no, or a number (null = no limit). */
-export function planGives(plan: PlanOffer, id: PlanRowId): boolean | number | null {
-  if (isCounted(id)) return COUNTED_FEATURES[id].of(plan);
-  return isOpened(id) ? plan.features.includes(id) : planIncludes(plan, id);
-}
 
 export const featureAccess = client.access.of;
 export const currentState = client.access.current;
-
-/**
- * True when a feature pressed as locked is in fact open: bought in the bot, or by a code, while this page stood open. Every
- * lock on the page follows. The page used to reload here instead, which took the card away and looked like a freeze.
- */
-export async function openedMeanwhile(id: PlanRowId, plan: PlanInfo): Promise<boolean> {
-  if (isCounted(id) || !plan.current.features.includes(id)) return false;
-  await refreshMe();
-  return me.value?.access?.[id] === "ok";
-}
-
-/** For lists of many entries (menus, tiles): the feature to buy before this entry opens, or null when it opens. */
-export function needsPlan(id: AccessId | undefined): PlanRowId | null {
-  if (!id || !FEATURE_GATES[featureAccess(id)].opensPlans) return null;
-  return id === "videos" ? "video" : id;
-}
+export const needsPlan = client.access.needsPlan;
 
 /** For a component that is one paid feature: it draws `gate`, and every press goes through `press`. */
 export function usePaidFeature(id: PaidFeatureId, access: () => FeatureState, onLocked: (id: PaidFeatureId) => void) {
@@ -181,9 +69,3 @@ export function usePaidFeature(id: PaidFeatureId, access: () => FeatureState, on
 export const plansFor = computed(() => client.offers.get().feature);
 export const showPlansFor = client.offers.show;
 export const closePlans = client.offers.close;
-
-/** A link from outside the page, the browser extension's, names the feature it is about: `/plan/?feature=etymology`. */
-export function planRowIn(search: string): PlanRowId | null {
-  const id = new URLSearchParams(search).get("feature");
-  return id !== null && Object.hasOwn(PLAN_ROWS, id) ? (id as PlanRowId) : null;
-}

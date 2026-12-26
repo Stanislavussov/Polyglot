@@ -1,14 +1,18 @@
-import { t } from "../vue/i18n";
 import type { PlanInfo } from "./types";
+
+type Translate = (key: string, params?: Record<string, string | number>) => string;
 
 const PROMO_PAGE = "/promo/";
 
-export function featureNames(features: readonly string[]): string {
+export function featureNames(t: Translate, features: readonly string[]): string {
   return features.map((feature) => t(`web.plan.feature.${feature}`)).join(", ");
 }
 
 /** What a gift opens, with its daily number where it has one. */
-export function giftNames({ features, limits }: Pick<PlanInfo["personal"][number], "features" | "limits">): string {
+export function giftNames(
+  t: Translate,
+  { features, limits }: Pick<PlanInfo["personal"][number], "features" | "limits">,
+): string {
   return features
     .map((id) => {
       const feature = t(`web.plan.feature.${id}`);

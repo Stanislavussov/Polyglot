@@ -27,8 +27,8 @@
 <script setup lang="ts">
 import { Circle, CircleCheck } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
-import { t } from "../vue/i18n";
-import { monthAndYear } from "../lib/long-date";
+import { lang as spoken, t } from "../vue/i18n";
+import { monthAndYear } from "../lib/format";
 import type { PathPatch, PathPlan } from "../lib/types";
 import GoalLevels from "./GoalLevels.vue";
 import ToggleChip from "./ToggleChip.vue";
@@ -38,7 +38,7 @@ const emit = defineEmits<{ save: [patch: PathPatch]; reload: [] }>();
 
 const arrival = computed(() => {
   const pace = props.plan.arrivals.find(({ minutes }) => minutes === props.plan.minutes);
-  return pace ? monthAndYear(pace.at) : "";
+  return pace ? monthAndYear(pace.at, spoken.value) : "";
 });
 
 // The goal belongs to the settings: once it is stored there, the date here is out of date.

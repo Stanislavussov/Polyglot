@@ -10,7 +10,7 @@
 
     <div v-if="problem" class="card mt-6">
       <p role="alert" class="text-base">{{ t(problem) }}</p>
-      <button v-if="problem === 'web.common.error'" type="button" class="btn-secondary mt-3" @click="load">{{ t("web.common.retry") }}</button>
+      <button v-if="problem === 'web.common.error'" type="button" class="btn-secondary mt-3" @click="screen.load">{{ t("web.common.retry") }}</button>
     </div>
     <MonsterLoader v-else-if="!friend || !card" :label="t('web.common.loading')" />
     <template v-else>
@@ -87,19 +87,14 @@
 </template>
 
 <script setup lang="ts">
-import { ApiError } from "../lib/api-error";
 import { LEARNER_REWARDS, TEAM_REWARDS } from "@polyglot/core/rewards";
 import { ChevronRight, Plus, Send } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref } from "vue";
-import type { BarAction } from "../vue/action-bar";
-import { api } from "../platform/api";
-import { useFriendNews } from "../vue/friend-news";
-import { t } from "../vue/i18n";
-import { loadMe, me } from "../vue/me";
-import { oneAtATime } from "../lib/one-at-a-time";
+import { createFriendPage } from "../client/friend";
 import { chooseWordUrl } from "../lib/send-to-friend";
-import { toast } from "../vue/toast";
-import type { DictionaryInvitation, Friend, FriendCard, HistoryWord, LearnerProfile } from "../lib/types";
+import type { BarAction } from "../vue/action-bar";
+import { t } from "../vue/i18n";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import ActionMenu from "./ActionMenu.vue";
 import BackLink from "./BackLink.vue";
 import DictionaryInvitations from "./DictionaryInvitations.vue";
@@ -113,47 +108,15 @@ const STATS = {
   mature: "web.progress.stat.mature",
   activeDays: "web.progress.stat.active",
 } as const;
-const LATEST_WORDS = 3;
 
-const friendId = Number(new URLSearchParams(window.location.search).get("with"));
-
-const friend = ref<Friend | null>(null);
-const card = ref<FriendCard | null>(null);
-/** Newest first. */
-const words = ref<HistoryWord[]>([]);
-/** Dictionaries this friend offers and the learner has not answered. */
-const invitations = ref<DictionaryInvitation[]>([]);
+const screen = useScreen(createFriendPage, Number(new URLSearchParams(window.location.search).get("with")));
+const { friend, card, words, invitations, problem } = fieldsOf(screen);
+const { senderOf } = screen;
 const earned = computed(() =>
   [...LEARNER_REWARDS, ...TEAM_REWARDS].filter(({ id }) => card.value?.progress?.rewards.includes(id)),
 );
 const creating = ref(false);
 const dictionariesTitle = ref<HTMLElement | null>(null);
-const problem = ref<string | null>(null);
-
-const senderOf = (word: HistoryWord): LearnerProfile | null => (word.mine ? (me.value?.profile ?? null) : friend.value);
-
-const load = oneAtATime(async () => {
-  problem.value = null;
-  try {
-    // The words are not marked as seen here: the learner has not opened them yet.
-    const [shown, history, waiting] = await Promise.all([
-      api.friendCard(friendId),
-      api.friendWords(friendId),
-      api.dictionaryInvitations().catch(() => ({ items: [] })),
-      loadMe(),
-    ]);
-    card.value = shown;
-    friend.value = history.friend;
-    words.value = history.words.slice(0, LATEST_WORDS);
-    // A nickname is unique, so it tells whose invitation it is.
-    invitations.value = waiting.items.filter(({ admin }) => admin.nickname === history.friend.nickname);
-  } catch (error) {
-    const gone = error instanceof ApiError && (error.status === 404 || error.status === 400);
-    // A failed refresh leaves the page that is already on the screen.
-    if (gone) problem.value = "web.friends.gone";
-    else if (!card.value) problem.value = "web.common.error";
-  }
-});
 
 const another: BarAction = {
   key: "create",
@@ -166,13 +129,11 @@ const another: BarAction = {
 
 async function created(): Promise<void> {
   creating.value = false;
-  toast(t("web.shared.invited"));
-  await load();
+  await screen.created();
   // The first dictionary takes the button away: focus goes to the list that replaced it.
   await nextTick();
   dictionariesTitle.value?.focus();
 }
 
-onMounted(load);
-useFriendNews(() => void load());
+onMounted(screen.load);
 </script>

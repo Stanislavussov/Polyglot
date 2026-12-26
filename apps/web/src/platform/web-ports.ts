@@ -93,7 +93,11 @@ export const webPorts: Ports = {
     },
     ofDevice: () => navigator.language,
   },
-  pages: { origin: () => window.location.origin, replace: replacePage },
+  pages: {
+    origin: () => window.location.origin,
+    replace: replacePage,
+    go: (href) => window.location.assign(href),
+  },
   clipboard: {
     write: (text) => navigator.clipboard.writeText(text),
     // Reading needs a secure page and a browser that offers it; without it the long-press menu still pastes.

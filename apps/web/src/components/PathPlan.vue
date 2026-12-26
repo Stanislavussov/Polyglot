@@ -60,7 +60,7 @@
     </CardFold>
     <CardFold class="py-1" plain :icon="ListChecks" :label="t('web.path.testAbout')" :open="!current">
       <p class="text-base text-ink-muted">{{ t("web.path.level.scope") }}</p>
-      <p v-if="opensAt" class="mt-2 text-base text-ink-muted">{{ t("web.path.level.wait", { date: longDate(opensAt) }) }}</p>
+      <p v-if="opensAt" class="mt-2 text-base text-ink-muted">{{ t("web.path.level.wait", { date: longDate(opensAt, spoken) }) }}</p>
       <button v-else type="button" class="btn-secondary mt-3" @click="emit('test')">{{ t("web.path.level.again") }}</button>
     </CardFold>
   </article>
@@ -70,8 +70,8 @@
 import { currentSkill } from "@polyglot/core/current-skill";
 import { CircleCheck, Flag, ListChecks, Mountain, Tags } from "lucide-vue-next";
 import { computed } from "vue";
-import { t } from "../vue/i18n";
-import { longDate } from "../lib/long-date";
+import { lang as spoken, t } from "../vue/i18n";
+import { longDate } from "../lib/format";
 import { featureAccess } from "../vue/paid-features";
 import { client } from "../vue/client";
 import { dayParts, gameOf, PART_NAME, partOf, skillOfDay, stageDue, stageHref } from "../lib/path-stage";

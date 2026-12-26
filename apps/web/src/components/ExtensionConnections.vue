@@ -12,7 +12,7 @@
         <li v-for="item in items" :key="item.id" class="flex min-h-11 flex-wrap items-center justify-between gap-3">
           <span class="min-w-0">
             <span class="block text-base">{{ item.browser }}</span>
-            <span class="block text-sm text-ink-muted">{{ t("web.extension.lastUsed", { date: longDate(item.lastUsedAt) }) }}</span>
+            <span class="block text-sm text-ink-muted">{{ t("web.extension.lastUsed", { date: longDate(item.lastUsedAt, lang) }) }}</span>
           </span>
           <button
             type="button"
@@ -36,8 +36,8 @@ import { ApiError } from "../lib/api-error";
 import { Puzzle } from "lucide-vue-next";
 import { onMounted, ref } from "vue";
 import { api } from "../platform/api";
-import { t } from "../vue/i18n";
-import { longDate } from "../lib/long-date";
+import { lang, t } from "../vue/i18n";
+import { longDate } from "../lib/format";
 import type { ExtensionConnection } from "../lib/types";
 import SettingsRow from "./SettingsRow.vue";
 

@@ -3,7 +3,7 @@
     <template #title>
       <span v-if="shown" class="flex items-center gap-3">
         <span class="grid size-11 shrink-0 place-items-center rounded-full bg-primary-soft text-primary-soft-fg">
-          <component :is="PLAN_ROWS[shown].icon" class="size-5" aria-hidden="true" />
+          <component :is="PLAN_ROW_ICON[shown]" class="size-5" aria-hidden="true" />
         </span>
         <span class="min-w-0">{{ t(PLAN_ROWS[shown].label) }}</span>
       </span>
@@ -33,10 +33,10 @@
         <tbody>
           <tr v-for="(id, index) in rows" :key="id" :class="id === shown ? 'bg-primary-soft text-primary-soft-fg' : ''" :aria-current="id === shown || undefined">
             <th scope="row" :class="[CELL, 'rounded-l-2xl pl-3 text-base', id === shown ? 'font-semibold' : 'font-normal']">
-              <PaidFeatureName :icon="PLAN_ROWS[id].icon" :short="PLAN_ROWS[id].short" :about="PLAN_ROWS[id].about" />
+              <PaidFeatureName :icon="PLAN_ROW_ICON[id]" :short="PLAN_ROWS[id].short" :about="PLAN_ROWS[id].about" />
             </th>
             <td
-              v-for="{ plan, gives } in cells(id)"
+              v-for="{ plan, gives } in cellsOf(screen.get(), id)"
               :key="plan.name"
               :class="[COLUMN, CELL, 'text-base last:rounded-r-2xl', plan.current && id !== shown && 'bg-surface-muted', plan.current && index === rows.length - 1 && 'rounded-b-2xl']"
             >
@@ -61,15 +61,14 @@
 </template>
 
 <script setup lang="ts">
-import { type PlanRowId } from "../lib/plan-rows";
 import { formatPlanPrice } from "@polyglot/core/plan-price";
 import { Check, Infinity as InfinityIcon, Minus } from "lucide-vue-next";
-import { computed, ref, watch } from "vue";
-import { api } from "../platform/api";
+import { computed, watch } from "vue";
+import { cellsOf, createPlanTable, planNameOf, rowsOf, sellersOf } from "../client/plan";
+import { PLAN_ROWS, type PlanRowId } from "../lib/plan-rows";
 import { t } from "../vue/i18n";
-import { isCounted, openedMeanwhile, PLAN_ROWS, planGives, planRows } from "../vue/paid-features";
-import { toast } from "../vue/toast";
-import type { PlanInfo } from "../lib/types";
+import { PLAN_ROW_ICON } from "../vue/paid-features";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BottomSheet from "./BottomSheet.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import PaidFeatureName from "./PaidFeatureName.vue";
@@ -81,35 +80,16 @@ const emit = defineEmits<{ close: [] }>();
 const COLUMN = "w-[3.25rem] px-0.5 max-[359px]:w-11 max-[359px]:px-0 text-center sm:w-24";
 const CELL = "py-1 align-middle";
 
-// Kept after closing: the sheet must not empty while it slides away.
-const shown = ref<PlanRowId | null>(null);
-const info = ref<PlanInfo | null>(null);
-const failed = ref(false);
-
-// What was pressed comes first, where the eye lands; the rest keep the plans' own order.
-const rows = computed(() => (shown.value === null ? [] : [...new Set([shown.value, ...planRows(info.value?.plans ?? [])])]).sort((a, b) => Number(b === shown.value) - Number(a === shown.value)));
-const cells = (id: PlanRowId) => (info.value?.plans ?? []).map((plan) => ({ plan, gives: planGives(plan, id) }));
-const current = computed(() => info.value?.plans.find((plan) => plan.current)?.label);
-const sellers = computed(() => {
-  const id = shown.value;
-  return (info.value?.plans ?? []).flatMap((plan) => (id && !isCounted(id) && planGives(plan, id) ? [plan.label] : [])).join(", ");
-});
+const screen = useScreen(createPlanTable);
+const { shown, info, failed } = fieldsOf(screen);
+const rows = computed(() => rowsOf(screen.get()));
+const current = computed(() => planNameOf(screen.get()));
+const sellers = computed(() => sellersOf(screen.get()));
 
 watch(
   () => props.feature,
-  async (feature) => {
-    if (!feature) return;
-    shown.value = feature;
-    failed.value = false;
-    try {
-      const plan = await api.plan();
-      if (await openedMeanwhile(feature, plan)) {
-        toast(t("web.paid.nowOpen"));
-        emit("close");
-      } else info.value = plan;
-    } catch {
-      failed.value = true;
-    }
+  (feature) => {
+    if (feature) void screen.show(feature);
   },
 );
 </script>

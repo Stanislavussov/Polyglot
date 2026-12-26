@@ -31,11 +31,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from "vue";
-import { api } from "../platform/api";
+import { computed, watch } from "vue";
+import { createRenewalOff } from "../client/plan";
+import { RENEWAL_OFF_REASONS } from "../lib/renewal-off";
 import { t } from "../vue/i18n";
-import { RENEWAL_OFF_REASONS, type RenewalOffReason, renewalOffReport } from "../lib/renewal-off";
-import { toast } from "../vue/toast";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BottomSheet from "./BottomSheet.vue";
 
 const MAX_COMMENT_LENGTH = 2000;
@@ -43,44 +43,22 @@ const MAX_COMMENT_LENGTH = 2000;
 const props = defineProps<{ open: boolean; plan: string; until: string }>();
 const emit = defineEmits<{ close: []; switched: [renews: boolean]; closeAutoFocus: [event: Event] }>();
 
-const reason = ref<RenewalOffReason | null>(null);
-const comment = ref("");
-const sending = ref(false);
-const failed = ref(false);
+const screen = useScreen(createRenewalOff);
+const { sending, failed } = fieldsOf(screen);
+const reason = computed({ get: () => screen.get().reason, set: (picked) => screen.write({ reason: picked }) });
+const comment = computed({ get: () => screen.get().comment, set: (text) => screen.write({ comment: text }) });
 
 watch(
   () => props.open,
   (open) => {
-    if (open) failed.value = false;
+    if (open) screen.begin();
   },
 );
 
 async function turnOff(): Promise<void> {
-  if (sending.value) return;
-  sending.value = true;
-  failed.value = false;
-  try {
-    emit("switched", (await api.setRenewal(false)).renews);
-    void sendFeedback();
-    emit("close");
-  } catch {
-    failed.value = true;
-  } finally {
-    sending.value = false;
-  }
-}
-
-// After the switch and apart from it: leaving must never depend on the answer being delivered.
-async function sendFeedback(): Promise<void> {
-  const report = renewalOffReport(props.plan, reason.value, comment.value);
-  if (!report) return;
-  reason.value = null;
-  comment.value = "";
-  try {
-    await api.report(report);
-    toast(t("web.report.sent"));
-  } catch {
-    // The renewal is off, which is what was asked for; an error here would read as if it were not.
-  }
+  const renews = await screen.turnOff(props.plan);
+  if (renews === null) return;
+  emit("switched", renews);
+  emit("close");
 }
 </script>

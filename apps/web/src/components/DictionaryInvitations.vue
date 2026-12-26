@@ -32,7 +32,7 @@ import { t } from "../vue/i18n";
 import { fieldsOf, useScreen } from "../vue/use-screen";
 import MonsterFigure from "./MonsterFigure.vue";
 
-const props = defineProps<{ waiting: DictionaryInvitation[] }>();
+const props = defineProps<{ waiting: readonly DictionaryInvitation[] }>();
 
 const list = useScreen(createInvitations, props.waiting);
 const { invitations, joined, busy } = fieldsOf(list);
