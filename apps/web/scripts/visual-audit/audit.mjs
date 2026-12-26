@@ -750,6 +750,8 @@ async function slopeWalk(page, shot, { theme, view }) {
     await shot(state, false);
   };
   if (theme === "dark") await page.locator(".choice").nth(1).click();
+  // The hardest level has the longest words, and they must fit on a lantern.
+  await page.locator("section .filter-chip").last().click();
   await page.locator("section .btn-primary").first().click();
   await page.locator(".stage .question .text-2xl").waitFor({ timeout: 30_000 });
   await check("head");

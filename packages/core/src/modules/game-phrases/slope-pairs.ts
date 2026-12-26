@@ -1,5 +1,5 @@
-export type PairLevel = "A1" | "A2" | "B1" | "B2";
-export const PAIR_LEVELS: readonly PairLevel[] = ["A1", "A2", "B1", "B2"];
+export type PairLevel = "A1" | "A2" | "B1" | "B2" | "C1";
+export const PAIR_LEVELS: readonly PairLevel[] = ["A1", "A2", "B1", "B2", "C1"];
 
 /** What a ride trains: a particle and the verbs it goes with, or a word and its partners. */
 export const PAIR_KINDS = ["phrasal", "collocation"] as const;
