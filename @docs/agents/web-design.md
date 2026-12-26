@@ -396,6 +396,9 @@ frame in `TranslateView`: an action row (`min-h-11`: history on phones, "New top
 then on desktop the greeting while the mode is empty, then the box. So the box never moves when the
 mode changes; the visual audit checks this.
 
+The page ends with one muted line saying that answers come from AI and may be wrong (owner, 2026-12-26: there, but not
+prominent), at the foot of the screen when the page is short, in all three modes. The bot says the same in `/menu`. It stays out of cards and other pages.
+
 The row above the box holds the word of the day on its left (`WordOfDay`, translate mode only): one quiet line in a height that
 is always held, so it can arrive late. A tap opens a `BottomSheet` with the word, its
 translations, meaning, an example and Save.
