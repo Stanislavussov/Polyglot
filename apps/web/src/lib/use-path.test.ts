@@ -178,9 +178,7 @@ describe("the advice", () => {
     api.path.mockResolvedValue({ languages: [language()] });
     let answer = (_: object) => {};
     api.pathAdvice.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    let answer = (_: unknown): void => {};
-    api.savePath.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
-    api.savePath.mockResolvedValue({ languages: [language()] });
+    api.savePath.mockReturnValue(new Promise(() => {}));
     const path = usePath();
     await path.load();
     const asked = path.askAdvice("en");
