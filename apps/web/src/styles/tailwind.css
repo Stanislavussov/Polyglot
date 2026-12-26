@@ -265,7 +265,7 @@
     @apply flex flex-col gap-3 rounded-2xl bg-primary-soft p-4 text-center;
   }
 
-  /* Holds the grades right under the answer's word: scrolling to it shows the word clear of the dock and the bar. */
+  /* Holds the grades right under the answer: scrolling to it shows the word and its synonyms clear of the dock and the bar. */
   .rating-anchor {
     scroll-margin-bottom: calc(var(--dock-h, 0px) + var(--bar-room, 0px) + 1rem);
   }

@@ -116,50 +116,58 @@
       <p v-if="notice" role="status" class="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">{{ t(notice) }}</p>
 
       <template v-if="revealed">
-        <!-- Rating sits right under the answer's word: below its synonyms and examples it fell off the screen. On a phone it floats. -->
-        <TranslationBlock v-for="(translation, index) in split.answer" :key="translation.lang" :translation="translation">
-          <template #speak>
-            <SpeakButton
-              v-if="speaks(translation.lang)"
-              :entry-id="card.entryId"
-              :lang="translation.lang"
-              :text="translation.text"
-              :access="card.audio.access"
-              @locked="showPlansFor"
-              @notice="showNotice"
-            />
-          </template>
-          <template v-if="index === 0" #underWord>
-            <div ref="gradesAnchor" class="rating-anchor">
-              <ReviewRating class="mt-4" :ratings="ratings" :busy="busy" @rate="rateByTap" />
-            </div>
-          </template>
-        </TranslationBlock>
+        <!-- Rating sits right under the answer, the word with its synonyms: below the notes and examples it fell off the screen. On a phone it floats. -->
+        <div v-if="split.answer.length > 0" class="divide-y divide-line rounded-2xl bg-surface-muted px-4">
+          <TranslationBlock v-for="(translation, index) in split.answer" :key="translation.lang" class="py-4" :translation="translation">
+            <template #speak>
+              <SpeakButton
+                v-if="speaks(translation.lang)"
+                :entry-id="card.entryId"
+                :lang="translation.lang"
+                :text="translation.text"
+                :access="card.audio.access"
+                @locked="showPlansFor"
+                @notice="showNotice"
+              />
+            </template>
+            <template v-if="index === 0" #underAnswer>
+              <div ref="gradesAnchor" class="rating-anchor">
+                <ReviewRating class="mt-4" :ratings="ratings" :busy="busy" @rate="rateByTap" />
+              </div>
+            </template>
+          </TranslationBlock>
+        </div>
 
         <!-- A card saved without translations still has to be rated, or the deck would stop on it. -->
         <ReviewRating v-if="split.answer.length === 0" :ratings="ratings" :busy="busy" @rate="rateByTap" />
 
-        <NativeMeaningBlock :meaning="card.detail.nativeMeaning" :usage="card.detail.sourceUsage" />
-        <WordEtymology :explore="explore" />
-
-        <TranslationBlock v-for="translation in split.rest" :key="translation.lang" :translation="translation">
-          <template #speak>
-            <SpeakButton
-              v-if="speaks(translation.lang)"
-              :entry-id="card.entryId"
-              :lang="translation.lang"
-              :text="translation.text"
-              :access="card.audio.access"
-              @locked="showPlansFor"
-              @notice="showNotice"
-            />
-          </template>
-        </TranslationBlock>
+        <!-- The answer ends here: the rest waits in rows named by what they hold. -->
+        <div class="space-y-2">
+          <NativeMeaningBlock :meaning="card.detail.nativeMeaning" :usage="card.detail.sourceUsage" />
+          <WordEtymology :explore="explore" />
+          <CardFold v-if="split.rest.length > 0" :label="t('web.review.otherLanguages')" :icon="Languages">
+            <div class="-my-4 divide-y divide-line">
+              <TranslationBlock v-for="translation in split.rest" :key="translation.lang" class="py-4" :translation="translation">
+                <template #speak>
+                  <SpeakButton
+                    v-if="speaks(translation.lang)"
+                    :entry-id="card.entryId"
+                    :lang="translation.lang"
+                    :text="translation.text"
+                    :access="card.audio.access"
+                    @locked="showPlansFor"
+                    @notice="showNotice"
+                  />
+                </template>
+              </TranslationBlock>
+            </div>
+          </CardFold>
+        </div>
 
         <WordExplorePanel :explore="explore" />
       </template>
       <div v-else class="page-action text-center">
-        <button type="button" class="btn-primary w-full sm:w-auto" @click="reveal">
+        <button type="button" class="btn-primary w-full sm:w-auto" @click="revealByTap">
           {{ t("web.review.reveal") }}
           <span class="btn-chip" aria-hidden="true"><Eye class="size-4" /></span>
         </button>
@@ -179,7 +187,7 @@
 import WordHeadline from "./word/WordHeadline.vue";
 import SynonymList from "./word/SynonymList.vue";
 import LangBadge from "./LangBadge.vue";
-import { Eye, Lightbulb, Settings2, Trash2, TrendingUp, Undo2 } from "lucide-vue-next";
+import { Eye, Languages, Lightbulb, Settings2, Trash2, TrendingUp, Undo2 } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { ApiError, api, type ReviewDeck } from "../lib/api";
@@ -194,6 +202,7 @@ import { splitAnswer } from "../lib/card-order";
 import { useWordExplore } from "../lib/use-word-explore";
 import { settings } from "../lib/settings-store";
 import type { CardFrontFields, Rating, ReviewState, WordStage } from "../lib/types";
+import CardFold from "./CardFold.vue";
 import MenuCheck from "./MenuCheck.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import NativeMeaningBlock from "./NativeMeaningBlock.vue";
@@ -230,9 +239,11 @@ const split = computed(() =>
 // Bumped per card so the next card opens folded, with fresh speaker buttons.
 const cardSeq = ref(0);
 const revealed = ref(false);
-// On a phone the grades appear under the finger that pressed "Show answer": a double tap must not grade the word unread.
+// On a phone the grades and "Show answer" take each other's place under the finger: the second tap of a double tap must
+// neither grade a word unread nor open the next answer before the word is seen.
 const DOUBLE_TAP_MS = 400;
-let revealedAt = 0;
+let swappedAt = Number.NEGATIVE_INFINITY;
+const secondTap = (): boolean => performance.now() - swappedAt < DOUBLE_TAP_MS;
 const cardBox = ref<HTMLElement | null>(null);
 // An array: it sits inside the v-for over the answers.
 const gradesAnchor = ref<HTMLElement[]>([]);
@@ -354,7 +365,10 @@ function showNotice(key: string): void {
 async function show(next: Promise<ReviewState>): Promise<void> {
   failed.value = false;
   try {
-    state.value = await onStage(await next);
+    const dealt = await onStage(await next);
+    // The first card of a visit takes no button's place.
+    if (state.value) swappedAt = performance.now();
+    state.value = dealt;
     revealed.value = false;
     notice.value = null;
     cardSeq.value += 1;
@@ -369,7 +383,7 @@ async function show(next: Promise<ReviewState>): Promise<void> {
 
 async function reveal(): Promise<void> {
   revealed.value = true;
-  revealedAt = performance.now();
+  swappedAt = performance.now();
   await nextTick();
   // A long front pushes the answer off the screen or under the phone's floating grades: it must be seen to be graded.
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -377,7 +391,11 @@ async function reveal(): Promise<void> {
 }
 
 function rateByTap(rating: Rating): void {
-  if (performance.now() - revealedAt >= DOUBLE_TAP_MS) void rate(rating);
+  if (!secondTap()) void rate(rating);
+}
+
+function revealByTap(): void {
+  if (!secondTap()) void reveal();
 }
 
 async function rate(rating: Rating): Promise<void> {
