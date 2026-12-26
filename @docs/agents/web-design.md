@@ -145,7 +145,9 @@ moves under the word.
 
 - No horizontal scroll at any width. Which screens to check: "Every screen and platform" below.
 - Tap targets at least 44px high (`min-h-11`) on phones.
-- Phone sheets open to at most `75dvh` so the close control stays in thumb reach.
+- A sheet is as long as its content, up to `85dvh` on phones and `75dvh` from `sm` up, so the close control stays in thumb reach.
+  One that holds a whole page (`FirstStepSheet`) takes `sheet-tall`: it grows until only a rim of the page behind is left.
+  What inside a sheet depends on its height counts from `--sheet-gap`, never from a copy of these numbers.
 - One width for every page (owner, 2026-12-23): `AppShell` sets it and centres it. A page's own `<section>` never narrows it
   with `max-w-*`: the page then stands crooked, to the left of the others.
 - Page content aligns left like every other page; do not center one page alone.
@@ -236,6 +238,7 @@ checked is named in the reply. A bug the owner finds on a device becomes a row h
 | Phone on its side, 320px phone | The list inside scrolls and its first item can be tapped | `pickerScenarios` with `VIEWS=all` |
 | Search or filter inside it | The field does not move while the results change | `pickerScenarios` |
 | Pick an item; press Escape | It closes and the choice shows; Escape leaves the sheet under it open | `iconsWalk` |
+| Open each first step on a phone and a computer | Nothing is cut off while the screen beside the sheet is free (`sheet-tall`) | `stepsWalk` |
 | Drag something down inside the sheet (a sweet, a line over letters) | Only that moves; the sheet is not pulled shut | `stepsWalk` |
 
 The emoji picker passes them in both its places: `VIEWS=all PAGES=icons,words pnpm --filter @polyglot/web visual`.

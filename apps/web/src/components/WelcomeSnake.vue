@@ -42,11 +42,11 @@ const built = computed(() => builtWord(props.view));
 }
 /* A sheet is lower than the page and has a title: 26rem is everything around the board there. */
 :global(.sheet .snake-game .board-slot) {
-  max-width: clamp(15.25rem, calc(85svh - 26rem), 28rem);
+  max-width: clamp(15.25rem, calc(100svh - var(--sheet-gap) - 26rem), 28rem);
 }
 @media (min-width: 640px) {
   :global(.sheet .snake-game .board-slot) {
-    max-width: clamp(15.25rem, calc(75svh - 27rem), 28rem);
+    max-width: clamp(15.25rem, calc(100svh - var(--sheet-gap) - 27rem), 28rem);
   }
 }
 /* On its side: the question on the left, the letters on the right. */

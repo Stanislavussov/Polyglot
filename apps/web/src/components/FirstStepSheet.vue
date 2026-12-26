@@ -1,6 +1,6 @@
 <template>
   <!-- A first step over the page the learner is on, so closing it brings them back (owner, 2026-12-25). The reminders have their own sheet. -->
-  <BottomSheet :open="step !== null" :panel-class="PANEL[shown]" @close="emit('close')" @close-auto-focus="returnToFirstSteps">
+  <BottomSheet :open="step !== null" :panel-class="shown === 'monster' ? 'sheet-tall lg:max-w-4xl' : 'sheet-tall'" @close="emit('close')" @close-auto-focus="returnToFirstSteps">
     <template #title>{{ t(shown === 'path' ? pathTitle : STEP_LABEL[shown]) }}</template>
     <WelcomeView v-if="shown === 'setup'" in-sheet @done="emit('close')" />
     <PathView v-else-if="shown === 'path'" in-sheet @done="emit('close')" />
@@ -23,12 +23,6 @@ import WelcomeView from "./WelcomeView.vue";
 import WordPickerView from "./WordPickerView.vue";
 
 type SheetStep = Exclude<FirstStepId, "reminders">;
-
-const PANEL: Partial<Record<SheetStep, string>> = {
-  monster: "lg:max-w-4xl",
-  // A phone on its side: the games need the height that the page behind would show.
-  setup: "[@media(max-height:480px)]:sm:!max-h-[96dvh]",
-};
 
 const props = defineProps<{ step: SheetStep | null }>();
 const emit = defineEmits<{ close: [] }>();

@@ -1903,11 +1903,22 @@ async function bannersWalk(page, shot) {
   return check.stages;
 }
 
+/** The stages of `stepsWalk` in the sheet of a step, which is as long as its content while the screen has room. */
+const STEP_SHEETS = new Set(["sheet", "pick", "choice", "where", "level", "level_done", "topics", "length", "plan", "setup", "setup_snake", "setup_done"]);
+
 /** Every step opens in a sheet over the page: closing it brings the learner back, and what was done is ticked. */
 async function stepsWalk(page, shot) {
-  const check = stageChecker(page, (name) => shot(name, false));
   const steps = page.locator("#first-steps");
   const sheet = page.locator("[role=dialog]");
+  const check = stageChecker(page, async (name) => {
+    await shot(name, false);
+    if (!STEP_SHEETS.has(name)) return;
+    const { hidden, spare } = await sheet.evaluate((panel) => {
+      const body = panel.querySelector(".overflow-y-auto");
+      return { hidden: body.scrollHeight - body.clientHeight, spare: innerHeight - panel.offsetHeight };
+    });
+    if (hidden > 1 && spare > 64) throw new Error(`steps: ${hidden}px of "${name}" are cut off in the sheet with ${spare}px of the screen free`);
+  });
   const open = async () => {
     await steps.click();
     await sheet.locator("li button").last().click();
