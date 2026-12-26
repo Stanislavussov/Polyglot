@@ -7,7 +7,7 @@
       <ul class="mt-2 space-y-1" aria-labelledby="scene-aims">
         <li v-for="(aim, index) in skill.aims" :key="aim" class="flex min-h-11 items-center gap-3 text-base">
           <component :is="scene.aims.value[index] ? CircleCheck : Circle" :class="['size-6 shrink-0', scene.aims.value[index] ? 'text-primary' : 'text-control-line']" aria-hidden="true" />
-          <span class="min-w-0">{{ aim }}<span v-if="scene.aims.value[index]" class="sr-only"> – {{ t("web.path.done") }}</span></span>
+          <span class="min-w-0"><span :class="scene.aims.value[index] && 'text-ink-muted line-through'">{{ aim }}</span><span v-if="scene.aims.value[index]" class="sr-only"> – {{ t("web.path.done") }}</span></span>
         </li>
       </ul>
       <template v-if="!begun">

@@ -8,15 +8,18 @@
           <CircleCheck v-if="part.done" class="size-6" /><template v-else>{{ index + 1 }}</template>
         </span>
         <span class="min-w-0 pt-1">
-          <span :class="part.done ? 'text-ink-muted' : part.id === nowPart && 'font-semibold'">{{ t(PART_NAME[part.id]) }}<span v-if="part.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
+          <span :class="part.done ? 'text-ink-muted' : part.id === nowPart && 'font-semibold'"><span :class="part.done && 'line-through'">{{ t(PART_NAME[part.id]) }}</span><span v-if="part.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
           <!-- Only of the one to do now: four counts at once said nothing about where to begin. -->
           <span v-if="part.id === nowPart && nextTask" class="block break-words text-sm text-ink-muted">{{ part.id === "practice" ? ofDay?.title : t(`web.path.task.${nextTask.id}`, { count: nextTask.count, target: nextTask.target }) }}</span>
         </span>
       </li>
     </ol>
-    <div v-if="nextTask" class="page-action mt-6 flex">
-      <a :href="stageHref(lang, plan, nextTask.id, place?.skill)" class="btn-primary" @click="nextTask.id === 'practice' && openScene($event)">{{ t(underWay ? "web.rules.goOn" : "web.path.start") }}</a>
-    </div>
+    <template v-if="nextTask">
+      <div class="page-action mt-6 flex">
+        <a :href="stageHref(lang, plan, nextTask.id, place?.skill)" class="btn-primary" @click="nextTask.id === 'practice' && openScene($event)">{{ t(underWay ? "web.rules.goOn" : "web.path.start") }}</a>
+      </div>
+      <a v-if="game" :href="game.href" class="mt-2 inline-flex min-h-11 items-center text-base text-ink-muted underline underline-offset-4 hover:text-ink" @click="emit('play')">{{ t("web.path.inGame", { game: game.name }) }}</a>
+    </template>
     <template v-else>
       <p role="status" class="mt-4 text-base font-semibold">{{ t("web.path.todayDone") }}</p>
       <a :href="stageHref(lang, plan, more)" class="btn-secondary mt-4" @click="more === 'practice' && openScene($event)">{{ t("web.path.more") }}</a>
@@ -68,8 +71,9 @@ import { CircleCheck, Flag, ListChecks, Mountain, Tags } from "lucide-vue-next";
 import { computed } from "vue";
 import { t } from "../lib/i18n";
 import { longDate } from "../lib/long-date";
+import { featureAccess } from "../lib/paid-features";
 import { placeIn } from "../lib/path-place";
-import { type DayPart, dayParts, partOf, skillOfDay, stageDue, stageHref } from "../lib/path-stage";
+import { dayParts, gameOf, PART_NAME, partOf, skillOfDay, stageDue, stageHref } from "../lib/path-stage";
 import { myTopics, topicName } from "../lib/path-topics";
 import type { LevelSummary, PathPatch, PathPlan } from "../lib/types";
 import CardFold from "./CardFold.vue";
@@ -78,13 +82,7 @@ import PathPace from "./PathPace.vue";
 import PathSkillRow from "./PathSkillRow.vue";
 
 const props = defineProps<{ lang: string; level: LevelSummary; plan: PathPlan; opensAt: string | null }>();
-const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; topics: []; leave: []; open: [event: MouseEvent, id: string] }>();
-
-const PART_NAME: Readonly<Record<DayPart["id"], string>> = {
-  review: "web.review.title",
-  new: "web.review.learnTitle",
-  practice: "web.path.task.practice",
-};
+const emit = defineEmits<{ save: [patch: PathPatch]; reload: []; test: []; topics: []; leave: []; open: [event: MouseEvent, id: string]; play: [] }>();
 
 const place = computed(() => placeIn(props.lang));
 const parts = computed(() => dayParts(props.plan));
@@ -92,6 +90,11 @@ const parts = computed(() => dayParts(props.plan));
 const nextTask = computed(() => stageDue(props.plan, place.value));
 const nowPart = computed(() => nextTask.value && partOf(nextTask.value.id));
 const underWay = computed(() => props.plan.started || props.plan.tasks.some(({ done }) => done));
+/** The same words another way: the button above stays the one to press. */
+const game = computed(() => {
+  const found = nextTask.value && gameOf(props.lang, nextTask.value.id, (id) => featureAccess(id) === "ok");
+  return found && { href: found.href, name: t(`web.learn.hub.${found.page}.title`) };
+});
 const current = computed(() => currentSkill(props.plan));
 const ofDay = computed(() => skillOfDay(props.plan, place.value?.skill));
 /** A day without a scene is the day of someone whose plan has none to play. */

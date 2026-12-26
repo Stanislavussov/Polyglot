@@ -5,6 +5,7 @@
  * 3. A save that fails is taken back, and the page says so.
  * 4. The page opened next reads the plan only after a save made on the page before it, failed or not.
  * 5. A quiet refresh brings what changed elsewhere; one that fails or meets a newer tap leaves the page as it is.
+ *    Another time a day is another day's plan, at once as well: the tasks are those of the new pace, with what is done counted.
  * 6. Advice comes into the plan that is on the page; without an answer, or with a newer tap on its way, nothing changes.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -22,7 +23,17 @@ const language = (learnt: string[] = []): PathLanguage => ({
   plan: {
     goal: "B1",
     minutes: 30,
-    arrivals: [{ minutes: 30, at: "2028-01-01T00:00:00Z" }],
+    arrivals: [
+      { minutes: 10, at: "2030-01-01T00:00:00Z", tasks: [{ id: "review", done: true, count: 10, target: 10 }] },
+      {
+        minutes: 30,
+        at: "2028-01-01T00:00:00Z",
+        tasks: [
+          { id: "review", done: false, count: 12, target: 20 },
+          { id: "practice", done: false, count: 0, target: 1 },
+        ],
+      },
+    ],
     tasks: [{ id: "practice", done: false, count: 0, target: 1 }],
     level: "B1",
     started: false,
@@ -70,6 +81,27 @@ describe("the plan on the page", () => {
     await saved;
     expect(path.languages.value?.[0]?.plan?.tasks[0]?.done).toBe(false);
     expect(path.failed.value).toBe(true);
+  });
+
+  it("plans the day anew when the time changes, before the server answers", async () => {
+    api.path.mockResolvedValue({ languages: [language()] });
+    let answer = (_: unknown): void => {};
+    api.savePath.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    api.savePath.mockResolvedValue({ languages: [language()] });
+    const path = usePath();
+    await path.load();
+    const day = () => path.languages.value?.[0]?.plan?.tasks.map(({ id, done: over }) => [id, over]);
+    void path.save({ lang: "en", practicedToday: true });
+    void path.save({ lang: "en", minutes: 10 });
+    expect(day()).toEqual([["review", true]]);
+    const last = path.save({ lang: "en", minutes: 30 });
+    expect(day()).toEqual([
+      ["review", false],
+      ["practice", true],
+    ]);
+    // The queue is one for the whole site: nothing may be left waiting in it.
+    answer({ languages: [language()] });
+    await last;
   });
 
   it("refreshes without a word, and never over a newer tap", async () => {
@@ -146,7 +178,9 @@ describe("the advice", () => {
     api.path.mockResolvedValue({ languages: [language()] });
     let answer = (_: object) => {};
     api.pathAdvice.mockReturnValue(new Promise((resolve) => (answer = resolve)));
-    api.savePath.mockReturnValue(new Promise(() => {}));
+    let answer = (_: unknown): void => {};
+    api.savePath.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    api.savePath.mockResolvedValue({ languages: [language()] });
     const path = usePath();
     await path.load();
     const asked = path.askAdvice("en");

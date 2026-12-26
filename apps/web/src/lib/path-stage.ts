@@ -1,5 +1,5 @@
 import { currentSkill, skillsInTurn } from "@polyglot/core/current-skill";
-import { isGamesPage } from "./learn-modes";
+import { type GamePage, isGamesPage } from "./learn-modes";
 import type { PageName, PathLanguage, PathPlan, PathSkill } from "./types";
 
 export type PathTask = PathPlan["tasks"][number];
@@ -26,7 +26,16 @@ export interface DayPart {
   /** The stage of it to do next; with all done, its last one. */
   task: PathTask;
   done: boolean;
+  /** How much of it is done, from 0 to 1. Its stages weigh the same: ten words saved are half of ten new words. */
+  share: number;
 }
+
+/** The short names of the parts, one line on a phone in any language. */
+export const PART_NAME: Readonly<Record<DayPart["id"], string>> = {
+  review: "web.review.title",
+  new: "web.review.learnTitle",
+  practice: "web.path.task.practice",
+};
 
 export function partOf(task: PathTask["id"]): DayPart["id"] {
   return task === "words" || task === "learn" ? "new" : task;
@@ -36,7 +45,10 @@ export function dayParts(plan: PathPlan): DayPart[] {
   return (["review", "new", "practice"] as const).flatMap((id) => {
     const tasks = plan.tasks.filter((task) => partOf(task.id) === id);
     const task = tasks.find(({ done }) => !done) ?? tasks.at(-1);
-    return task ? [{ id, task, done: task.done }] : [];
+    const share = (one: PathTask) => (one.done ? 1 : Math.min(1, one.count / Math.max(1, one.target)));
+    return task
+      ? [{ id, task, done: task.done, share: tasks.reduce((sum, one) => sum + share(one), 0) / tasks.length }]
+      : [];
   });
 }
 
@@ -85,6 +97,27 @@ export function stageHref(lang: string, plan: PathPlan, task: PathTask["id"], be
   if (task !== "practice") return inStage(AWAY_PAGE[task], { lang, task });
   const skill = skillOfDay(plan, begun);
   return skill ? skillHref(lang, skill.id) : "/path/";
+}
+
+/**
+ * Where the words of a stage can be played instead. To repeat is to spell a word from memory; a new one is only recognised
+ * at first. The snake is no choice for `learn`: only the other game deals the words never recalled yet.
+ */
+const STAGE_GAMES: Readonly<Record<PathTask["id"], readonly GamePage[]>> = {
+  review: ["snake", "feed"],
+  learn: ["feed"],
+  words: [],
+  practice: [],
+};
+
+/** Null when this part of the day has no game, or this learner may open none of them. */
+export function gameOf(
+  lang: string,
+  task: PathTask["id"],
+  opens: (game: GamePage) => boolean,
+): { page: GamePage; href: string } | null {
+  const page = STAGE_GAMES[task].find(opens);
+  return page && task !== "practice" ? { page, href: inStage(`/learn/${page}/`, { lang, task }) } : null;
 }
 
 /** After the last one come those skipped on the way; null when nothing but this one may be left. */

@@ -48,7 +48,13 @@
 
     <section v-if="set && !busy" class="space-y-4" aria-live="polite">
       <h2 class="flex items-center gap-3 text-2xl font-semibold"><TopicIcon :slug="openedSlug" />{{ set.run.title }}</h2>
-      <button v-if="stage" type="button" class="btn-primary max-md:w-full" :disabled="allSaved" @click="saveAll">{{ t("web.learn.pick.saveAll") }}</button>
+      <!-- On the day's plan one button in one place: save, more words while the plan wants them, then on to the next task. -->
+      <div v-if="stage" class="page-action flex gap-2">
+        <button v-if="step === 'next' && !allSaved" type="button" class="btn-secondary" @click="saveAll">{{ t("web.learn.pick.saveAll") }}</button>
+        <a v-if="step === 'next'" ref="onward" class="btn-primary" :href="pathNext?.href" :aria-label="`${pathNext?.label}: ${pathNext?.title}`">{{ pathNext?.label }}</a>
+        <button v-else-if="step === 'more'" type="button" class="btn-primary" @click="opened && generate(opened)">{{ t("web.learn.pick.more") }}</button>
+        <button v-else type="button" class="btn-primary" :disabled="allSaved" @click="saveAll">{{ t("web.learn.pick.saveAll") }}</button>
+      </div>
       <ul class="space-y-3">
         <li v-for="item in set.items" :key="item.id">
           <PickItemCard
@@ -65,10 +71,9 @@
           />
         </li>
       </ul>
-      <!-- On the day's plan nothing here floats: the bar of the plan does, and it leads on. -->
       <div v-if="stage" class="flex flex-wrap gap-2">
         <button type="button" class="btn-secondary" @click="leaveSet">{{ t("web.learn.pick.otherTopics") }}</button>
-        <button type="button" class="btn-secondary" @click="opened && generate(opened)">{{ t("web.learn.pick.more") }}</button>
+        <button v-if="step !== 'more'" type="button" class="btn-secondary" @click="opened && generate(opened)">{{ t("web.learn.pick.more") }}</button>
       </div>
       <!-- Right-handed thumb zone: the main action, more words, sits last on the right. -->
       <div v-else class="flex justify-end gap-2 max-md:contents">
@@ -87,12 +92,13 @@
 <script setup lang="ts">
 import { RefreshCw } from "lucide-vue-next";
 import BackLink from "./BackLink.vue";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { ApiError, api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { markStep } from "../lib/first-steps";
 import { loadMe } from "../lib/me-store";
 import { keptToday } from "../lib/kept-today";
+import { nextOnPage, pathNext } from "../lib/path-place";
 import { pathStageIn } from "../lib/path-stage";
 import { topicName, topicsFrom } from "../lib/path-topics";
 import { practiceStep } from "../lib/practice-log";
@@ -207,6 +213,24 @@ function saveState(item: PickItem): SaveState {
 }
 
 const allSaved = computed(() => set.value?.items.every((item) => saveState(item) === "saved") ?? false);
+
+/** What the button of the day's stage does now. The plan counts the words, so it also says when there are enough. */
+const step = computed(() => {
+  const plan = pathNext.value?.after === "words" ? pathNext.value : null;
+  if (plan && plan.left <= 0) return "next";
+  return allSaved.value && plan?.settled ? "more" : "save";
+});
+const onward = useTemplateRef<HTMLElement>("onward");
+const leadsOn = computed(() => stage !== null && set.value !== null && !busy.value && step.value === "next");
+watch(leadsOn, async (now) => {
+  nextOnPage.value = now;
+  await nextTick();
+  // The button that was pressed has gone, and the focus with it.
+  if (now && document.activeElement === document.body) onward.value?.focus({ preventScroll: true });
+});
+onBeforeUnmount(() => {
+  nextOnPage.value = false;
+});
 
 function toggled(ids: Set<number>, id: number, on: boolean): Set<number> {
   const next = new Set(ids);

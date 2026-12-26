@@ -7,19 +7,25 @@
  *    Asked for all of them, it takes every studied language, one word once, with the same word in another as a trap.
  * 4. Own words come before ready-made ones; words missed earlier come first of all; words already played come last,
  *    after ready-made ones not played yet: a small dictionary does not repeat itself game after game.
+ *    Opened to learn the new words, it deals the ones never recalled before even those, whatever has been played.
  * 5. The order is always in the learner's own language, and no wrong sweet reads like the order; a word with no native
  *    meaning at hand is not asked. Notes in brackets stay off the sweets.
  *    Nor is a wrong sweet a synonym the card names, or the answer with a word, an article or an accent more or less.
  *    Words not due yet are drawn from the whole dictionary, others on another day.
  * 6. Only a word up for review is marked due.
+ * 7. A word says whether "Word snake" could deal it: only such a one can be offered there after a miss.
+ * 8. By ear the word itself is asked and the sweets are meanings in the learner's own language: the right one and those
+ *    of two other words of the same language, in a mixed game too. Never two right ones: no trap means the word, a
+ *    synonym of it or anything that sounds the same. A word whose meaning does not fit a sweet is not asked.
  */
 import { describe, expect, it } from "vitest";
 import type { SrsDueVocabularyCard } from "../../ports/vocabulary.repository.js";
 import { getSupportedLangs } from "../i18n/i18n.js";
 import { ALL_LANGUAGES } from "../word-snake/session.js";
-import { type FeedWord, lookAlike, sameMeaning, withOptions } from "./options.js";
+import { type FeedWord, fitsFeed, lookAlike, sameMeaning, withOptions } from "./options.js";
 import { FEED_ITEMS_PER_GAME, startWordFeed, type WordFeedDeps } from "./service.js";
 import type { FeedSession } from "./session.js";
+import { soundKey } from "./sounds.js";
 
 const NOW = new Date("2026-12-23T10:00:00Z");
 const LANG_ID: Record<string, number> = { ru: 1, de: 2, cs: 3 };
@@ -30,10 +36,15 @@ function learner(
     level = "A1",
     due = [],
     ahead = [],
-  }: { level?: string; due?: SrsDueVocabularyCard[]; ahead?: SrsDueVocabularyCard[] } = {},
+    unlearnt = [],
+  }: Partial<Record<"due" | "ahead" | "unlearnt", SrsDueVocabularyCard[]>> & { level?: string } = {},
 ): WordFeedDeps {
   return {
-    vocabularyRepository: { findDueForSrs: async () => due, findAheadForSrs: async () => ahead },
+    vocabularyRepository: {
+      findDueForSrs: async () => due,
+      findAheadForSrs: async () => ahead,
+      findUnlearnt: async () => unlearnt,
+    },
     userRepository: {
       getSettings: async () => ({ nativeLang: learningLangs.includes("ru") ? "en" : "ru", learningLangs }),
       getLanguageLevels: async () => learningLangs.map((languageCode) => ({ languageCode, proficiencyLevel: level })),
@@ -223,6 +234,61 @@ describe("startWordFeed", () => {
     expect(next?.items.slice(1).some((item) => played.includes(item.starterId ?? ""))).toBe(false);
   });
 
+  it("opens with the words never recalled yet when it is there to learn them", async () => {
+    const deps = learner(["de"], {
+      due: [card(1, "Baum", "дерево"), card(2, "Tisch", "стол")],
+      ahead: [card(3, "Haus", "дом")],
+      unlearnt: [card(4, "Fenster", "окно"), card(2, "Tisch", "стол")],
+    });
+    const dealt = async (unlearnt: boolean) =>
+      (await startWordFeed(deps, 7, NOW, { seen: [4], again: [3], unlearnt }))?.items
+        .slice(0, 4)
+        .map(({ entryId, due }) => [entryId, due]);
+    expect(await dealt(true)).toEqual([
+      [2, true],
+      [4, false],
+      [3, false],
+      [1, true],
+    ]);
+    expect((await dealt(false))?.map(([entryId]) => entryId)).toEqual([3, 1, 2, null]);
+  });
+
+  it("deals a missed ready-made word before a dictionary full of the learner's own", async () => {
+    const words = "Baum Tisch Haus Hund Katze Brot Milch Stuhl Lampe Auto Buch Blume Stadt Fisch Vogel Regen Sonne";
+    const ahead = words.split(" ").map((word, i) => card(i + 1, word, `слово ${i}`));
+    const game = await startWordFeed(learner(["de"], { ahead }), 7, NOW, { againStarters: ["bottle"] });
+    expect(game?.items[0]).toMatchObject({ entryId: null, starterId: "bottle" });
+  });
+
+  it("knows which of its words the snake could deal", async () => {
+    // Too long for a beginner's board, a note the snake cannot spell, a clue that is a whole explanation.
+    const explained = "то, на чём сидят за столом и о чём спорят в магазинах";
+    const due = [
+      card(1, "Baum", "дерево"),
+      card(2, "Schmetterling", "бабочка"),
+      card(3, "Tisch (der)", "стол"),
+      { ...card(4, "Stuhl", explained), nativeMeaning: "стул" },
+      card(5, "Kochtopf", "кастрюля"),
+    ];
+    const game = await startWordFeed(learner(["de"], { due }), 7, NOW);
+    const elsewhere = Object.fromEntries(
+      game?.items.map((item) => [item.entryId ?? item.starterId, item.elsewhere]) ?? [],
+    );
+    expect(elsewhere).toMatchObject({ 1: true, 3: false, 4: false, 5: false });
+
+    const seenStarters: string[] = [];
+    const refused = new Set<string>();
+    for (let round = 0; round < 20; round++) {
+      const { items = [] } = (await startWordFeed(learner(["de"]), 7, NOW, { seenStarters })) ?? {};
+      for (const { starterId = "", elsewhere: fits } of items) {
+        seenStarters.push(starterId);
+        if (!fits) refused.add(starterId);
+      }
+    }
+    // Sentences of the ready-made set, which the snake leaves out however short they are.
+    expect(refused).toContain("good night");
+  });
+
   it("gives new words game after game to a learner with a small dictionary", async () => {
     const deps = learner(["de"], { ahead: [card(1, "Baum", "дерево"), card(2, "Tisch", "стол")] });
     const seen: number[] = [];
@@ -240,6 +306,89 @@ describe("startWordFeed", () => {
 
   it("has no game for a learner with no language to play in", async () => {
     expect(await startWordFeed(learner([]), 7, NOW)).toBeNull();
+  });
+});
+
+describe("a game by ear", () => {
+  const EAR = { byEar: true };
+  const trapsOf = (game: FeedSession | null, entryId: number) => {
+    const item = game?.items.find((found) => found.entryId === entryId);
+    return item?.options.filter((_, i) => i !== item.right).map((option) => option.text);
+  };
+
+  it.each(["A1", "B1", "C2"])("deals a full, fair game at %s in every language", async (level) => {
+    for (const lang of getSupportedLangs()) {
+      const native = lang === "ru" ? "en" : "ru";
+      const game = await startWordFeed(learner([lang], { level }), 7, NOW, EAR);
+      expect(game?.items, lang).toHaveLength(FEED_ITEMS_PER_GAME);
+      for (const { options, right, answer, clue, byEar } of game?.items ?? []) {
+        expect(byEar).toBe(true);
+        expect(options).toHaveLength(3);
+        expect(options.every((option) => option.lang === native && fitsFeed(option.text))).toBe(true);
+        expect(options[right]?.meaning).toBe(answer);
+        for (const [i, { text, meaning }] of options.entries()) {
+          expect(sameMeaning(text, clue), `${answer}: ${text}`).toBe(i === right);
+          if (i !== right) expect(soundKey(meaning, lang), `${answer} / ${meaning}`).not.toBe(soundKey(answer, lang));
+        }
+      }
+    }
+  });
+
+  it("asks for own words first, with one short meaning on the sweet and the whole one kept", async () => {
+    const due = [card(1, "groß", "большой, крупный (о размере)"), card(2, "Baum", "дерево")];
+    const game = await startWordFeed(learner(["de"], { due }), 7, NOW, EAR);
+    expect(game?.items.slice(0, 2).map((item) => [item.entryId, item.due])).toEqual([
+      [1, true],
+      [2, true],
+    ]);
+    const [first] = game?.items ?? [];
+    expect(first).toMatchObject({ answer: "groß", clue: "большой, крупный (о размере)" });
+    expect(first?.options[first.right]).toEqual({ text: "большой", meaning: "groß", lang: "ru" });
+  });
+
+  it("lays only meanings of the language that is heard in a mixed game", async () => {
+    const due = [card(1, "Baum", "дерево"), card(1, "Baum", "strom", "cs"), card(2, "Tisch", "стол")];
+    const game = await startWordFeed(learner(["de", "cs"], { due }), 7, NOW, { ...ALL, ...EAR });
+    expect(new Set(game?.items.map((item) => item.lang))).toEqual(new Set(["de", "cs"]));
+    const german = await startWordFeed(learner(["de"], { due }), 7, NOW, EAR);
+    const words = new Set(german?.items.flatMap((item) => item.options.map((option) => option.meaning)));
+    for (const { lang, options } of game?.items ?? [])
+      if (lang === "cs") expect(options.some((option) => words.has(option.meaning))).toBe(false);
+  });
+
+  it("lays no meaning that is right as well: of a homophone, of another sense, or of a synonym", async () => {
+    const synonyms = [{ text: "das Schloss" }];
+    const due = [
+      card(1, "das Meer", "море"),
+      card(2, "mehr", "больше"),
+      card(3, "Bank", "банк"),
+      card(4, "die Bank", "скамья"),
+      card(5, "die Sitzbank", "лавка, скамья"),
+      { ...card(6, "die Burg", "крепость"), sourceUsage: { explanation: "", synonyms } } as SrsDueVocabularyCard,
+      card(7, "das Schloss", "замок"),
+    ];
+    for (let day = 0; day < 8; day++) {
+      const now = new Date(NOW.getTime() + day * 86_400_000);
+      const game = await startWordFeed(learner(["de"], { due }), 7, now, EAR);
+      expect(trapsOf(game, 1)).not.toContain("больше");
+      expect(trapsOf(game, 2)).not.toContain("море");
+      expect(trapsOf(game, 3)).not.toContain("лавка");
+      expect(trapsOf(game, 6)).not.toContain("замок");
+      expect(trapsOf(game, 7)).not.toContain("крепость");
+    }
+  });
+
+  it("does not ask for a word whose meaning does not fit a sweet or is not in the native language", async () => {
+    const due = [
+      card(1, "umsichtig", "предусмотрительный"),
+      card(2, "Bruchzahl", "zlomek", "cs"),
+      card(3, "Baum", "дерево"),
+    ];
+    const game = await startWordFeed(learner(["de", "cs"], { due }), 7, NOW, EAR);
+    const asked = game?.items.map((item) => item.entryId);
+    expect(asked).toContain(3);
+    expect(asked).not.toContain(1);
+    expect(asked).not.toContain(2);
   });
 });
 

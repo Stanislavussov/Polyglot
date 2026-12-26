@@ -190,8 +190,13 @@ export const learnApi = {
       "POST",
       `/word-picker/runs/${runId}/save-all`,
     ),
-  snakeGame: (body: { seen: number[]; seenStarters: string[]; language?: string }) =>
-    request<{ game: SnakeSession | null; audio: AudioAccess }>("POST", "/games/snake", body),
+  snakeGame: (body: {
+    seen: number[];
+    seenStarters: string[];
+    again?: number[];
+    againStarters?: string[];
+    language?: string;
+  }) => request<{ game: SnakeSession | null; audio: AudioAccess }>("POST", "/games/snake", body),
   snakeSaveStarter: (id: string, language: string) =>
     request<{ entryId: number }>("POST", "/games/snake/starters", { id, language }),
   savedGamePhrases: (game: PhraseGame, ids: readonly string[]) =>
@@ -205,6 +210,8 @@ export const learnApi = {
     again: number[];
     againStarters: string[];
     language?: string;
+    unlearnt?: boolean;
+    byEar?: boolean;
   }) => request<{ game: FeedSession | null; audio: AudioAccess }>("POST", "/games/feed", body),
   explainGame: (body: { seen: number[]; seenStarters: string[]; language?: string }) =>
     request<{ game: ExplainGame | null; audio: AudioAccess }>("POST", "/games/explain", body),

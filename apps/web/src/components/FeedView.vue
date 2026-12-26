@@ -28,8 +28,9 @@
             <span v-if="stars > 0" class="flex items-center gap-1 text-base text-ink-muted" role="img" :aria-label="t('web.feed.stars', { count: stars })"><Star class="earned size-5" aria-hidden="true" />{{ stars }}</span>
           </h2>
         </div>
-        <p class="text-base">{{ t("web.feed.intro") }}</p>
+        <p class="text-base">{{ t(byEar ? "web.feed.ear.intro" : "web.feed.intro") }}</p>
         <FeedLanguages :model-value="language" @update:model-value="pickLanguage" />
+        <FeedWay :by-ear="byEar" :access="audio" @pick="pickWay" @locked="showPlansFor" />
         <SceneTime />
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
           <span class="min-w-0 text-base">{{ t("web.feed.calm") }}</span>
@@ -70,13 +71,26 @@
         <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.pause')" :title="t('web.feed.pause')" :disabled="view.tone !== 'play'" @click="pause"><Pause class="size-4" aria-hidden="true" /></button>
       </div>
       <!-- The language stands in the order itself: apart from it, it was missed and a word in another language was fed. -->
-      <h2 ref="clue" tabindex="-1" class="min-w-0 outline-none">
-        <span class="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted"><span class="wants">{{ t("web.feed.wants") }}</span> <LangBadge :code="view.item.lang" /></span>
-        <!-- Never clamped, and a new element for every order: an iPhone painted a clamped word cut in mid-letter with room to spare. -->
-        <span :key="view.index" :class="['clue block break-words font-semibold', clueSize]">{{ view.item.clue }}</span>
-      </h2>
+      <div class="min-w-0">
+        <h2 ref="clue" tabindex="-1" class="outline-none">
+          <span class="flex flex-wrap items-center gap-x-2 text-sm text-ink-muted"><span class="wants">{{ wants }}</span> <LangBadge :code="view.item.lang" /></span>
+          <!-- Never clamped, and a new element for every order: an iPhone painted a clamped word cut in mid-letter with room to spare. -->
+          <span v-if="!view.item.byEar" :key="view.index" :class="['clue block break-words font-semibold', clueSize]">{{ view.item.clue }}</span>
+        </h2>
+        <!-- The height is held for a word with its meaning, so the stage stays put when they come. -->
+        <div v-if="view.item.byEar" class="flex min-h-12 items-center gap-3">
+          <button type="button" :class="['shrink-0', shownWord ? 'btn-icon' : 'btn-secondary']" :aria-label="t('web.feed.ear.again')" :title="t('web.feed.ear.again')" :aria-busy="speech === 'coming'" @click="repeat">
+            <component :is="speech === 'coming' ? LoaderCircle : Volume2" :class="['size-5', { 'animate-spin': speech === 'coming' }]" aria-hidden="true" />
+            <template v-if="!shownWord">{{ t("web.feed.ear.again") }}</template>
+          </button>
+          <p role="status" class="min-w-0 break-words leading-tight">
+            <span v-if="shownWord" :lang="view.item.lang" class="block text-xl font-semibold leading-tight">{{ shownWord }}</span>
+            <span v-if="view.tone !== 'play'" class="block text-sm">{{ view.item.clue }}</span>
+          </p>
+        </div>
+      </div>
       <div class="stage-slot relative text-ink max-sm:-mx-2" :data-theme="sceneTime">
-        <FeedStage :view="view" :label="`${t('web.feed.wants')}: ${view.item.clue}, ${languageName(view.item.lang)}`" :seconds="seconds" :fullness="eaten / game.goal" :paused="paused" :calm="calm" @play="play" />
+        <FeedStage :view="view" :label="[wants, view.item.byEar ? shownWord : view.item.clue, languageName(view.item.lang)].filter(Boolean).join(', ')" :seconds="seconds" :fullness="eaten / game.goal" :paused="paused || (speech === 'coming' && !written)" :calm="calm" :speaking="speech === 'speaking'" @play="play" />
         <div v-if="paused" class="absolute inset-0 grid place-content-center gap-4 rounded-2xl bg-surface-muted text-center">
           <p class="text-2xl font-semibold">{{ t("web.feed.paused") }}</p>
           <button ref="resumeButton" type="button" class="btn-primary" @click="resume">{{ t("web.feed.resume") }}</button>
@@ -111,6 +125,7 @@
         <button v-if="unsaved.length > 0" type="button" class="btn-secondary max-sm:w-full" :disabled="savingWord" @click="saveAll">{{ t("web.feed.saveAll") }}</button>
       </div>
       <p role="status" :class="['text-sm', { 'text-danger': allFailed, 'sr-only': !allMessage }]">{{ allMessage }}</p>
+      <GameNext game="feed" :language="playedIn" :missed="missed" />
       <FeedWordList v-bind="listProps" :words="played" @open="wordFailed = null" @change="changeWord" />
     </div>
   </section>
@@ -118,10 +133,13 @@
 
 <script setup lang="ts">
 import { FEED_STARS, type FeedItem, feedEaten, feedStars, feedStarsLeft, feedWon } from "@polyglot/core/word-feed";
-import { Heart, Pause, SkipForward, Star, X } from "lucide-vue-next";
+import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
+import { Heart, LoaderCircle, Pause, SkipForward, Star, Volume2, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { feedWordKey } from "../lib/feed-store";
+import { showPlansFor } from "../lib/paid-features";
+import { pathStageIn } from "../lib/path-stage";
 import { sceneTime } from "../lib/scene-time";
 import { languageName } from "../lib/settings-store";
 import { useFeedGame } from "../lib/use-feed-game";
@@ -129,7 +147,9 @@ import BackLink from "./BackLink.vue";
 import FeedLanguages from "./FeedLanguages.vue";
 import FeedMonster from "./FeedMonster.vue";
 import FeedStage from "./FeedStage.vue";
+import FeedWay from "./FeedWay.vue";
 import FeedWordList from "./FeedWordList.vue";
+import GameNext from "./GameNext.vue";
 import GameVoiceSwitch from "./GameVoiceSwitch.vue";
 import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";
@@ -138,6 +158,7 @@ import SceneTime from "./SceneTime.vue";
 const {
   again,
   audio,
+  byEar,
   calm,
   fresh,
   game,
@@ -148,9 +169,11 @@ const {
   paused,
   phase,
   pickLanguage,
+  pickWay,
   play,
   played,
   removeWord,
+  repeat,
   restoreWord,
   saveFailed,
   saveState,
@@ -158,12 +181,14 @@ const {
   savingWord,
   seconds,
   send,
+  speech,
   stars,
   start,
   threeLives,
   unsaved,
   view,
-} = useFeedGame();
+  written,
+} = useFeedGame(pathStageIn(window.location.search));
 
 const table = ref<HTMLElement | null>(null);
 const clue = ref<HTMLElement | null>(null);
@@ -179,6 +204,16 @@ const left = computed(() => (game.value ? feedStarsLeft(game.value) : 0));
 const won = computed(() => game.value !== null && feedWon(game.value));
 /** Due words named right: these the game has moved on in the learner's own review. */
 const reviewed = computed(() => played.value.filter(({ item, result }) => result === "fed" && item.due).length);
+/** The choice on the end screen is for the next game, so the language is read from the words. */
+const playedIn = computed(() => {
+  const [first, ...others] = new Set(game.value?.items.map((item) => item.lang));
+  return first && others.length === 0 ? first : ALL_LANGUAGES;
+});
+const missed = computed(() =>
+  played.value.flatMap(({ item, result }) =>
+    result === "missed" && item.elsewhere && saveState(item) !== "removed" ? [item] : [],
+  ),
+);
 const listProps = computed(() => ({
   audio: audio.value,
   stateOf: saveState,
@@ -189,6 +224,16 @@ const allMessage = computed(() =>
   allFailed.value ? t("web.common.error") : allSaved.value ? t("web.feed.savedAll") : "",
 );
 
+const wants = computed(() => {
+  if (!view.value?.item.byEar) return t("web.feed.wants");
+  return t(written.value ? "web.feed.ear.written" : "web.feed.ear.says");
+});
+/** By ear the word is seen once it was answered, or when it could not be heard. */
+const shownWord = computed(() => {
+  const now = view.value;
+  return now?.item.byEar && (written.value || now.tone !== "play") ? now.item.answer : "";
+});
+
 const message = computed(() => {
   const now = view.value;
   if (!now || now.tone === "play") return "";
@@ -196,9 +241,12 @@ const message = computed(() => {
     const count = game.value?.streak ?? 0;
     return count > 1 ? t("web.feed.fedStreak", { count }) : t("web.feed.fed");
   }
-  const { answer, lang, options } = now.item;
+  const { byEar: heard, lang, options, right } = now.item;
+  const answer = options[right]?.text ?? now.item.answer;
   const given = now.choice === null ? undefined : options[now.choice];
   if (!given) return t("web.feed.late", { answer });
+  // The word that was heard stands above with its meaning.
+  if (heard) return t("web.feed.ear.wrong", { given: given.text, word: given.meaning });
   return given.lang === lang
     ? t("web.feed.wrong", { meaning: given.meaning, answer })
     : t("web.feed.wrongLang", { language: languageName(given.lang), answer });

@@ -57,6 +57,7 @@
               @test="testing = current.lang"
               @topics="openTopics"
               @leave="decide(false)"
+              @play="setOut(current)"
               @open="go"
             />
             <PathStart v-else :busy="saving" @test="testing = current.lang" @beginner="begin(current.lang)" />
@@ -83,6 +84,7 @@ import { rememberPlace } from "../lib/path-place";
 import { nextStage, PATH_LANG_KEY, pathSkills, skillAfter, skillHref, stageHref } from "../lib/path-stage";
 import { myTopics } from "../lib/path-topics";
 import { languageName } from "../lib/settings-store";
+import type { PathLanguage } from "../lib/types";
 import { usePath } from "../lib/use-path";
 import BackLink from "./BackLink.vue";
 import DoneSoFar from "./DoneSoFar.vue";
@@ -165,13 +167,18 @@ function tick(done: boolean): void {
   if (scene.value) void save({ lang: scene.value.lang, skill: { id: scene.value.skill.id, done } });
 }
 
-/** The scene is a part of the day like the others: it sets the day's plan going. */
+/** Coming back leads to the scene that was begun, not to the first open one. */
 function begun(): void {
   if (!scene.value) return;
   rememberPlace({ lang: scene.value.lang, task: "practice", skill: scene.value.skill.id });
-  if (scene.value.plan.started) return;
+  setOut(scene.value);
+}
+
+/** The scene and a game are parts of the day like the others and set its plan going. Over other pages the bar does it. */
+function setOut(day: Pick<PathLanguage, "lang" | "plan"> | null): void {
+  if (!day?.plan || day.plan.started) return;
   markStep("planBegun");
-  void save({ lang: scene.value.lang, started: true });
+  void save({ lang: day.lang, started: true });
 }
 
 function played(): void {

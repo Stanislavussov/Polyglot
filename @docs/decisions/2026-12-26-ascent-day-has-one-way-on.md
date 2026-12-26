@@ -8,6 +8,9 @@ the day goes on from the same place on that device. On the plan everything but t
 the deck had dealt words never recalled, which that part does not count, and nothing said what to do next. They asked for
 navigation that leads on in a row, returns to the same place, and for the steps to be thought through again and made simpler.
 
+Later the same day, from a screenshot: the bar of three lines was too fat, so it is one line; a task done is struck through;
+another time a day must plan the day anew; "lead the learner, with navigation light enough that they get the tasks done".
+
 **Based on:** The owner's screenshot and a walk through every screen of the day. Not tried with other learners yet.
 
 **Rejected:** Counting every card as repeated: new words would then count twice, as repeated and as learnt. Opening the place

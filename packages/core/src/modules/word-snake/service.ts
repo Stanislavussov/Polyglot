@@ -24,9 +24,11 @@ export interface WordSnakeDeps extends TopicWordsDeps {
  * which it leaves out, come first in the schedule.
  */
 const CANDIDATE_ROWS = 200;
+/** "Feed the monster" looks this far at most (its rows and the words seen that day), so a word missed there is found here too. */
+const ROWS_WITH_MISSED = 500;
 
 /** The ready-made set keeps sentences too: "how are you" as a phrase of no part of speech, "I don't know" as a verb. */
-const isWordOrPhrase = (word: StarterWord): boolean =>
+export const isWordOrPhrase = (word: StarterWord): boolean =>
   word.kind === "word" || (word.pos !== "other" && !word.id.startsWith("I "));
 
 export interface SnakeRequest {
@@ -34,6 +36,9 @@ export interface SnakeRequest {
   seen?: readonly number[];
   /** The same for ready-made words. */
   seenStarters?: readonly string[];
+  /** Missed in another word game: they come first, whatever their schedule. */
+  again?: readonly number[];
+  againStarters?: readonly string[];
   /** One studied language, or `ALL_LANGUAGES`. Without it, the one with the most words. */
   language?: string;
 }
@@ -47,9 +52,10 @@ export async function startWordSnake(
   deps: WordSnakeDeps,
   userId: number,
   now: Date,
-  { seen = [], seenStarters = [], language }: SnakeRequest = {},
+  { seen = [], seenStarters = [], again = [], againStarters = [], language }: SnakeRequest = {},
 ): Promise<SnakeSession | null> {
-  const rows = CANDIDATE_ROWS + seen.length;
+  const missed = new Set<number | string>([...again, ...againStarters]);
+  const rows = (missed.size > 0 ? ROWS_WITH_MISSED : CANDIDATE_ROWS) + seen.length;
   const [settings, levels, due, ahead, played] = await Promise.all([
     deps.userRepository.getSettings(userId),
     deps.userRepository.getLanguageLevels(userId),
@@ -73,6 +79,8 @@ export async function startWordSnake(
     played,
     seen,
     seenStarters,
+    again,
+    againStarters,
     startersFor: (code, level) =>
       shuffled(starterWords(level, code, settings?.nativeLang ?? "").filter(isWordOrPhrase), seededRandom(seed)),
     learningLangs,
@@ -81,10 +89,18 @@ export async function startWordSnake(
   };
   if (language === ALL_LANGUAGES && learningLangs.length > 1) {
     const picks = learningLangs.flatMap((code) => pickSnakeItems({ ...candidates, language: code }) ?? []);
-    const items = takeInTurn(
-      picks.map((pick) => pick.items.map((item) => ({ ...item, lang: pick.languageCode, level: pick.level }))),
-      SNAKE_ITEMS_PER_GAME,
-    );
+    const inTurn = (wanted: boolean, count: number): SnakeItem[] =>
+      takeInTurn(
+        picks.map(({ items, languageCode, level }) =>
+          items
+            .filter(({ entryId, starterId }) => missed.has(entryId ?? starterId ?? "") === wanted)
+            .map((item) => ({ ...item, lang: languageCode, level })),
+        ),
+        count,
+      );
+    // Missed words of one language would not all fit into its turns.
+    const returning = inTurn(true, SNAKE_ITEMS_PER_GAME);
+    const items = [...returning, ...inTurn(false, SNAKE_ITEMS_PER_GAME - returning.length)];
     const [main] = picks;
     return main
       ? createSnakeSession({ items: dealt(items), seed, languageCode: ALL_LANGUAGES, level: main.level })

@@ -36,6 +36,7 @@
         <div class="page-action">
           <button type="button" class="btn-primary max-sm:w-full" @click="begin">{{ t("web.slope.again") }}</button>
         </div>
+        <GameNext game="slope" language="en" />
         <GamePhrases :key="game" game="slope" :missed="result.missed.map(shown)" :right="right.map(shown)" @listen="sound?.sayNow($event)" />
       </template>
       <template v-else>
@@ -91,6 +92,7 @@ import { loadSlope, rememberRide, type SlopeSettings, saveSlope } from "../lib/s
 import type { PlayedPhrase } from "../lib/use-game-phrases";
 import BackLink from "./BackLink.vue";
 import GameLevel from "./GameLevel.vue";
+import GameNext from "./GameNext.vue";
 import GamePhrases from "./GamePhrases.vue";
 import MonsterFigure from "./MonsterFigure.vue";
 import SlopeStage from "./SlopeStage.vue";

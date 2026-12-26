@@ -1,6 +1,7 @@
 {
   "home": {
     "intro": "Někdo doma schoval jednu věc. Kdo to byl, co schoval a kam?",
+    "ending": "Byla to jen hra a zítra si zahrají znovu.",
     "dials": [
       {
         "name": "Kdo?",
@@ -80,6 +81,7 @@
   },
   "station": {
     "intro": "Někdo se vydává na cestu. Kdo to je, kam jede a čím?",
+    "ending": "Kufr je sbalený a cesta může začít.",
     "dials": [
       {
         "name": "Kdo?",
@@ -159,6 +161,7 @@
   },
   "doctor": {
     "intro": "Pacient přišel k lékaři. Co ho bolí, odkdy a co mu pomůže?",
+    "ending": "Za týden je pacient zase zdravý.",
     "dials": [
       {
         "name": "Co bolí?",
@@ -238,6 +241,7 @@
   },
   "work": {
     "intro": "Tento týden je důležitá schůzka. S kým, kdy a kde?",
+    "ending": "Nakonec schůzka trvá jen deset minut.",
     "dials": [
       {
         "name": "S kým?",
@@ -313,6 +317,646 @@
       "Šéf nepracuje v pátek, a už vůbec ne v neděli.",
       "Kolega se sejde kdekoli, jen ne online.",
       "Kdo chce do kavárny, měl by vědět, že v neděli a v pondělí je zavřená."
+    ]
+  },
+  "hotel": {
+    "intro": "V hotelu je svatba a jedna věc se ztratila. Kdo ji ztratil, co to je a kde je teď?",
+    "ending": "Svatba pokračuje a všichni tančí až do rána.",
+    "dials": [
+      {
+        "name": "Kdo?",
+        "words": [
+          "nevěsta",
+          "ženich",
+          "fotograf",
+          "číšník"
+        ],
+        "dictionary": [
+          "nevěsta",
+          "ženich",
+          "fotograf",
+          "číšník"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Co?",
+        "words": [
+          "prsten",
+          "pas",
+          "telefon",
+          "deštník"
+        ],
+        "dictionary": [
+          "prsten",
+          "pas",
+          "telefon",
+          "deštník"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Kde?",
+        "words": [
+          "ve výtahu",
+          "na schodech",
+          "na recepci",
+          "u bazénu"
+        ],
+        "dictionary": [
+          "výtah",
+          "schody",
+          "recepce",
+          "bazén"
+        ],
+        "not": "Ta věc není {x}."
+      }
+    ],
+    "clues": [
+      "Tento člověk má dnes svatbu.",
+      "Tento člověk je tu v práci.",
+      "Tento člověk má na sobě bílé šaty.",
+      "Tento člověk nosí hostům jídlo.",
+      "Je to ze zlata.",
+      "Je to doklad.",
+      "Dá se tím zavolat domů.",
+      "Nepotřebuje to elektřinu.",
+      "Dá se tudy dostat nahoru k pokojům.",
+      "Hosté tam dostávají klíče.",
+      "Lidé tam plavou.",
+      "Zmáčkne se tam tlačítko a jede se nahoru nebo dolů.",
+      "Je to buď prsten, nebo deštník.",
+      "Ta věc není ani ve výtahu, ani na recepci.",
+      "Číšník přišel, až když už byla ta věc pryč, takže to nebyl on.",
+      "Nevěsta si dnes nechala telefon doma.",
+      "Pas může být jen na recepci, protože ho hosté ukazují tam.",
+      "K bazénu si nikdo nebere deštník.",
+      "Pokud to byl ženich, ztratil tu věc ve výtahu.",
+      "Fotograf by k bazénu nikdy nešel, protože se bojí vody.",
+      "Ten, kdo šel po schodech, ztratil deštník.",
+      "Pokud se tou věcí dá někomu zavolat, nepatří ani nevěstě, ani ženichovi.",
+      "Pokud se ztratil prsten, nemá smysl hledat u bazénu.",
+      "Číšník u sebe neměl ani prsten, ani telefon, protože to má v práci zakázané."
+    ]
+  },
+  "parcel": {
+    "intro": "Když Anna nebyla doma, přišel balík. Kdo ho poslal, co je uvnitř a kde je teď?",
+    "ending": "Anna zavolá, aby poděkovala, a hovor trvá dvě hodiny.",
+    "dials": [
+      {
+        "name": "Kdo?",
+        "words": [
+          "teta",
+          "strýc",
+          "sestra",
+          "bratr"
+        ],
+        "dictionary": [
+          "teta",
+          "strýc",
+          "sestra",
+          "bratr"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Co?",
+        "words": [
+          "zrcadlo",
+          "váza",
+          "deka",
+          "čokoláda"
+        ],
+        "dictionary": [
+          "zrcadlo",
+          "váza",
+          "deka",
+          "čokoláda"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Kde?",
+        "words": [
+          "u souseda",
+          "na poště",
+          "v supermarketu",
+          "přede dveřmi"
+        ],
+        "dictionary": [
+          "soused",
+          "pošta",
+          "supermarket",
+          "dveře"
+        ],
+        "not": "Balík není {x}."
+      }
+    ],
+    "clues": [
+      "Balík poslala žena.",
+      "Balík poslal muž.",
+      "Anna a tento člověk mají stejné rodiče.",
+      "Snadno se to rozbije.",
+      "Chutná to sladce.",
+      "Je to měkké a teplé.",
+      "Dávají se do toho květiny.",
+      "Anna v tom může vidět svůj obličej.",
+      "Balík je v domě, kde Anna bydlí.",
+      "Dá se tam koupit chleba a mléko.",
+      "Dá se odtamtud poslat dopis.",
+      "Nikdo tam balík nehlídá.",
+      "Balík je buď od strýce, nebo od sestry.",
+      "Balík není ani přede dveřmi, ani v supermarketu.",
+      "Anna už má pět váz, takže jí nikdo další neposílá.",
+      "Strýc posílá jen čokoládu.",
+      "Na poště mají jen věci, které se snadno rozbijí.",
+      "Soused nikdy nebere balíky od strýce.",
+      "Pokud je balík od sestry, je v něm deka.",
+      "Kurýr by nikdy nenechal přede dveřmi něco, co se snadno rozbije.",
+      "Ten, kdo posílá zrcadlo, prosí kurýra, aby ho nechal u souseda.",
+      "Kurýr nosí balík do supermarketu, jen když je od tety.",
+      "Bratr nemohl poslat čokoládu, protože by ji snědl sám.",
+      "Čokoládu nikdo nenechává přede dveřmi, protože by ji snědl sousedův pes."
+    ]
+  },
+  "flat": {
+    "intro": "Emma si prohlíží byt. Co je poblízku, co je rozbité a kdy se může nastěhovat?",
+    "ending": "Emma podepíše smlouvu a koupí si obrovskou rostlinu.",
+    "dials": [
+      {
+        "name": "Co je poblízku?",
+        "words": [
+          "řeka",
+          "nemocnice",
+          "trh",
+          "stadion"
+        ],
+        "dictionary": [
+          "řeka",
+          "nemocnice",
+          "trh",
+          "stadion"
+        ],
+        "not": "Poblízku není {x}."
+      },
+      {
+        "name": "Co je rozbité?",
+        "words": [
+          "sprcha",
+          "topení",
+          "lednička",
+          "okno"
+        ],
+        "dictionary": [
+          "sprcha",
+          "topení",
+          "lednička",
+          "okno"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Kdy?",
+        "words": [
+          "na jaře",
+          "v létě",
+          "na podzim",
+          "v zimě"
+        ],
+        "dictionary": [
+          "jaro",
+          "léto",
+          "podzim",
+          "zima"
+        ],
+        "not": "Emma se nenastěhuje {x}."
+      }
+    ],
+    "clues": [
+      "Z balkonu jsou vidět lodě.",
+      "Ve dne v noci tudy jezdí sanitky.",
+      "Dá se tam koupit čerstvá zelenina.",
+      "Když se hraje zápas, je tam velký hluk.",
+      "Neteče z toho voda.",
+      "Kvůli tomu je v bytě zima.",
+      "Emma se tam může každý den sprchovat.",
+      "Jídlo se tam rychle kazí.",
+      "V té době padá ze stromů listí.",
+      "Je to nejteplejší období v roce.",
+      "V té době není velké horko ani velká zima.",
+      "Potom se otepluje.",
+      "Poblízku je buď nemocnice, nebo stadion.",
+      "Není to ani lednička, ani okno.",
+      "Emma je celé jaro v zahraničí, takže se v té době nenastěhuje.",
+      "Byt u řeky má nová okna.",
+      "V zimě se nikdo nestěhuje do bytu bez topení.",
+      "Do bytu u trhu se dá nastěhovat jen na jaře.",
+      "Pokud je poblízku stadion, je rozbitá lednička.",
+      "Ten, kdo chce bydlet u nemocnice, se může nastěhovat jen na podzim.",
+      "Pokud je rozbité okno, může se Emma nastěhovat jen v létě, protože tehdy přivezou nové.",
+      "Do bytu u řeky se na jaře nedá nastěhovat, protože voda je tehdy moc vysoko.",
+      "Byt s rozbitým topením si Emma vezme, jen pokud je u řeky.",
+      "V bytě u trhu funguje lednička dobře, i když je hodně stará."
+    ]
+  },
+  "interview": {
+    "intro": "Tom má novou práci. Kde je, co mu ji pomohlo získat a jak tam jezdí?",
+    "ending": "První den Tom přinese dort pro všechny.",
+    "dials": [
+      {
+        "name": "Kde?",
+        "words": [
+          "v knihovně",
+          "v pekárně",
+          "v bance",
+          "v muzeu"
+        ],
+        "dictionary": [
+          "knihovna",
+          "pekárna",
+          "banka",
+          "muzeum"
+        ],
+        "not": "Tom nepracuje {x}."
+      },
+      {
+        "name": "Co pomohlo?",
+        "words": [
+          "praxe",
+          "řidičský průkaz",
+          "trpělivost",
+          "smysl pro humor"
+        ],
+        "dictionary": [
+          "praxe",
+          "řidičský průkaz",
+          "trpělivost",
+          "smysl pro humor"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Jak?",
+        "words": [
+          "tramvají",
+          "metrem",
+          "na kole",
+          "na koloběžce"
+        ],
+        "dictionary": [
+          "tramvaj",
+          "metro",
+          "kolo",
+          "koloběžka"
+        ],
+        "not": "Tom tam nejezdí {x}."
+      }
+    ],
+    "clues": [
+      "Musí tam být ticho.",
+      "Voní to tam čerstvým chlebem.",
+      "Je tam hodně peněz.",
+      "Na stěnách tam visí staré obrazy.",
+      "Tom to může doložit papíry.",
+      "Tom rozesmál šéfa.",
+      "Tom musel dvě hodiny čekat, ale zůstal milý.",
+      "Tom kvůli tomu musel složit zkoušku.",
+      "Na cestu Tom potřebuje jízdenku.",
+      "Cestou má Tom na hlavě helmu.",
+      "Tom jezdí pod zemí.",
+      "Cestou Tom vidí město.",
+      "Dají se tam půjčit buď knihy, nebo peníze.",
+      "Nepomohla ani praxe, ani smysl pro humor.",
+      "Tomovo kolo je rozbité, takže na něm nemůže jezdit.",
+      "Pekárna hledala jen někoho, kdo umí řídit auto.",
+      "K muzeu metro nejezdí.",
+      "V bance nikdo nemá rád vtipy.",
+      "Pokud pomohla praxe, pracuje teď Tom tam, kde musí být ticho.",
+      "V pekárně začíná práce tak brzy, že ještě nejezdí ani tramvaje, ani metro.",
+      "Trpělivého člověka hledalo jen muzeum, protože tam každý den chodí školní třídy.",
+      "I když knihovna není daleko, Tom by tam jezdil jen tramvají.",
+      "Do banky by Tom nikdy nejel na koloběžce, protože tam musí nosit oblek.",
+      "Pokud Tom získal práci díky řidičskému průkazu, určitě tam nejezdí tramvají."
+    ]
+  },
+  "repair": {
+    "intro": "O víkendu se doma něco rozbilo. Co to bylo, kdo to opravil a čím?",
+    "ending": "Teď je zase všechno v pořádku, aspoň do příštího víkendu.",
+    "dials": [
+      {
+        "name": "Co?",
+        "words": [
+          "pračka",
+          "kohoutek",
+          "lampa",
+          "židle"
+        ],
+        "dictionary": [
+          "pračka",
+          "kohoutek",
+          "lampa",
+          "židle"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Kdo?",
+        "words": [
+          "máma",
+          "táta",
+          "elektrikář",
+          "instalatér"
+        ],
+        "dictionary": [
+          "máma",
+          "táta",
+          "elektrikář",
+          "instalatér"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Čím?",
+        "words": [
+          "kladivem",
+          "šroubovákem",
+          "lepidlem",
+          "provazem"
+        ],
+        "dictionary": [
+          "kladivo",
+          "šroubovák",
+          "lepidlo",
+          "provaz"
+        ],
+        "not": "Neopravilo se to {x}."
+      }
+    ],
+    "clues": [
+      "Potřebuje to elektřinu.",
+      "Nikdo nemohl zavřít vodu.",
+      "Nikdo už na tom nemohl sedět.",
+      "V pokoji byla najednou tma.",
+      "Tento člověk tu taky bydlí.",
+      "Tento člověk potom poslal účet.",
+      "Tento člověk se vyzná ve vodovodních trubkách.",
+      "Ten nástroj je z kovu.",
+      "Dá se tím zatlouct hřebík do zdi.",
+      "Tento člověk měl potom lepkavé prsty.",
+      "Dá se tím i zavázat balík.",
+      "V koupelně ležela hromada špinavého prádla.",
+      "Je to buď kohoutek, nebo židle.",
+      "Nebylo potřeba ani kladivo, ani provaz.",
+      "Táta byl celý víkend pryč, takže to nebyl on.",
+      "Nikdo v rodině neumí opravovat pračky.",
+      "Provazem se dá opravit jen židle.",
+      "Elektrikář nikdy nepracuje s lepidlem.",
+      "Pokud to byla lampa, opravil ji elektrikář.",
+      "Máma opravuje všechno lepidlem, i když má lepší nástroj.",
+      "Instalatér by nikdy nepřišel jen kvůli židli nebo lampě.",
+      "Ten, kdo vzal kladivo, se nedotkl ničeho elektrického.",
+      "Kohoutek nikdo nemohl opravit lepidlem, protože lepidlo na mokrém nedrží.",
+      "I když táta své kladivo miluje, už několik týdnů ho nemůže najít."
+    ]
+  },
+  "film": {
+    "intro": "Kamarádi plánují filmový večer. Na co se budou dívat, kde a co budou jíst?",
+    "ending": "V polovině filmu už všichni spí.",
+    "dials": [
+      {
+        "name": "Jaký film?",
+        "words": [
+          "komedie",
+          "detektivka",
+          "kreslený film",
+          "dokument"
+        ],
+        "dictionary": [
+          "komedie",
+          "detektivka",
+          "kreslený film",
+          "dokument"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Kde?",
+        "words": [
+          "v kině",
+          "na terase",
+          "v obývacím pokoji",
+          "na pláži"
+        ],
+        "dictionary": [
+          "kino",
+          "terasa",
+          "obývací pokoj",
+          "pláž"
+        ],
+        "not": "Kamarádi se nesejdou {x}."
+      },
+      {
+        "name": "Co budou jíst?",
+        "words": [
+          "pizzu",
+          "zmrzlinu",
+          "ořechy",
+          "palačinky"
+        ],
+        "dictionary": [
+          "pizza",
+          "zmrzlina",
+          "ořech",
+          "palačinka"
+        ],
+        "not": "Nebudou jíst {x}."
+      }
+    ],
+    "clues": [
+      "V tom filmu hrají známí herci.",
+      "V tom filmu je všechno nakreslené.",
+      "Ten film ukazuje skutečný život, bez herců.",
+      "Až do konce nikdo neví, kdo to udělal.",
+      "Kamarádi se budou dívat na film venku.",
+      "Musí se tam koupit lístek.",
+      "Stojí tam pohovka.",
+      "Je tam slyšet moře.",
+      "Nejlepší je to horké.",
+      "Musí se to sníst rychle, jinak to roztaje.",
+      "Roste to na stromech.",
+      "Navrchu je sýr a rajče.",
+      "Kamarádi se budou dívat buď na detektivku, nebo na dokument.",
+      "Kamarádi se nesejdou ani v obývacím pokoji, ani na pláži.",
+      "Došla vejce, takže palačinky nebudou.",
+      "V kině se neprodává nic horkého.",
+      "Kreslený film dávají jen v kině.",
+      "Na pláži se nikdo nechce dívat na dokument.",
+      "Pokud si kamarádi vyberou detektivku, zůstanou v obývacím pokoji.",
+      "Ten, kdo přijde na terasu, dostane palačinky.",
+      "Venku zmrzlina nebude, protože by moc rychle roztála.",
+      "Když se kamarádi dívají na dokument, jedí jen ořechy.",
+      "U komedie zmrzlina nebude, protože lidem při smíchu padá z ruky.",
+      "Na pláž nikdo pizzu nepřiveze, i kdyby kamarádi zaplatili dvakrát tolik."
+    ]
+  },
+  "hike": {
+    "intro": "Kamarádi strávili noc v horách. Co zapomněli, co jim vadilo a kde spali?",
+    "ending": "Příští rok chtějí kamarádi jet do hotelu.",
+    "dials": [
+      {
+        "name": "Co zapomněli?",
+        "words": [
+          "mapu",
+          "kompas",
+          "baterku",
+          "nůž"
+        ],
+        "dictionary": [
+          "mapa",
+          "kompas",
+          "baterka",
+          "nůž"
+        ],
+        "not": "Nezapomněli {x}."
+      },
+      {
+        "name": "Co jim vadilo?",
+        "words": [
+          "déšť",
+          "sníh",
+          "vítr",
+          "mlha"
+        ],
+        "dictionary": [
+          "déšť",
+          "sníh",
+          "vítr",
+          "mlha"
+        ],
+        "not": "Není to {x}."
+      },
+      {
+        "name": "Kde?",
+        "words": [
+          "ve stanu",
+          "v chatě",
+          "na farmě",
+          "v jeskyni"
+        ],
+        "dictionary": [
+          "stan",
+          "chata",
+          "farma",
+          "jeskyně"
+        ],
+        "not": "Nespali {x}."
+      }
+    ],
+    "clues": [
+      "Pomáhá to najít cestu.",
+      "Bez toho byla večer velká tma.",
+      "Kamarádi si nemohli nakrájet chleba.",
+      "Je to z papíru.",
+      "Něco padalo z nebe.",
+      "Nebylo vidět na deset kroků.",
+      "Kamarádům by se hodily lyže.",
+      "Někomu uletěl klobouk.",
+      "Byly tam dveře a okno.",
+      "Kamarádi si to přinesli s sebou v batohu.",
+      "Brzy ráno je vzbudil kohout.",
+      "To místo nikdo nepostavil.",
+      "Zapomněli buď kompas, nebo nůž.",
+      "Nebyl tam ani sníh, ani vítr.",
+      "Na farmě už nebylo místo, takže tam nespali.",
+      "Na sněhu nikdo nestaví stan.",
+      "Bez baterky se do jeskyně nechodí.",
+      "Na farmě nikdy není mlha.",
+      "Pokud neměli mapu, zabloudili v mlze.",
+      "Když je silný vítr, je bezpečno jen v chatě.",
+      "Bez kompasu by chatu nikdy nenašli.",
+      "Pokud zapomněli nůž, spali na farmě, protože si ho tam mohli půjčit.",
+      "Když prší, nedá se v jeskyni spát, protože tam zatéká voda.",
+      "Když sněží, nikdo nezapomene baterku, i když balí ve spěchu."
+    ]
+  },
+  "cat": {
+    "intro": "Kočka každý den mizí. Kdy odchází, kde sedí a co tam dostává?",
+    "ending": "Teď je jasné, proč kočka doma tak málo jí.",
+    "dials": [
+      {
+        "name": "Kdy?",
+        "words": [
+          "ráno",
+          "v poledne",
+          "večer",
+          "v noci"
+        ],
+        "dictionary": [
+          "ráno",
+          "poledne",
+          "večer",
+          "noc"
+        ],
+        "not": "Kočka nemizí {x}."
+      },
+      {
+        "name": "Kde?",
+        "words": [
+          "na střeše",
+          "ve sklepě",
+          "ve skříni",
+          "na stromě"
+        ],
+        "dictionary": [
+          "střecha",
+          "sklep",
+          "skříň",
+          "strom"
+        ],
+        "not": "Kočka nesedí {x}."
+      },
+      {
+        "name": "Co dostává?",
+        "words": [
+          "rybu",
+          "mléko",
+          "sýr",
+          "klobásu"
+        ],
+        "dictionary": [
+          "ryba",
+          "mléko",
+          "sýr",
+          "klobása"
+        ],
+        "not": "Kočka nedostává {x}."
+      }
+    ],
+    "clues": [
+      "V tu dobu právě vychází slunce.",
+      "V tu dobu je slunce nejvýš.",
+      "V tu dobu všichni spí.",
+      "V tu dobu jsou sousedé vzhůru.",
+      "Kočka tam sedí vysoko.",
+      "To místo je pod domem.",
+      "Visí tam kabáty a šaty.",
+      "Všude jsou tam zelené listy.",
+      "Není v tom ani ryba, ani maso.",
+      "Kočka to nejí, ale pije.",
+      "Ještě včera to plavalo v řece.",
+      "Je to z masa.",
+      "Kočka mizí buď v poledne, nebo v noci.",
+      "Kočka není ani na střeše, ani ve sklepě.",
+      "Sýr je pořád v ledničce, takže ho kočka nedostala.",
+      "Ve sklepě je pro kočku jen mléko.",
+      "V noci kočka nikdy neleze na strom.",
+      "Ryba je jen ráno.",
+      "Pokud kočka sedí na stromě, někdo jí dal klobásu.",
+      "V poledne je střecha tak horká, že tam kočka nechodí.",
+      "Ten, kdo chce najít kočku ve skříni, musí hledat večer.",
+      "Večer kočka nedostává sýr, protože po něm špatně spí.",
+      "Nikdo nenosí mléko na střechu ani na strom, i když o něj kočka hlasitě prosí.",
+      "I když kočka klobásu miluje, na střeše jí ji nikdo nedává."
     ]
   }
 }

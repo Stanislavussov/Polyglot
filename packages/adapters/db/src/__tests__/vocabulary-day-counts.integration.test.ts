@@ -3,6 +3,7 @@
  * - a word is unlearnt until an answer that shows it is known; `again` is none, nor is a description not
  *   understood; an answer older than the grades is one;
  * - learnt in the stretch that holds its first such answer, repeated in any later one;
+ * - a description not understood repeats nothing either: the word is still due, and must not be counted twice;
  * - several answers, or several languages of one word, count once;
  * - only a word learnt before is due to be repeated; somebody else's words are not counted;
  * - the cards dealt for repeating are the words counted as due, not the unlearnt ones that are due as well.
@@ -77,7 +78,10 @@ it("tells the words to learn, learnt, repeated and due apart", async () => {
     [YESTERDAY, null],
     [THIS_MORNING, "good"],
   ]);
-  const due = await seed(userId, "fällig", YESTERDAY, [[YESTERDAY, "good"]]);
+  const due = await seed(userId, "fällig", YESTERDAY, [
+    [YESTERDAY, "good"],
+    [THIS_MORNING, null, "explain"],
+  ]);
   await seed(stranger, "fremd", YESTERDAY, [[THIS_MORNING, "good"]]);
 
   expect(await vocabularyRepository.countForDay(userId, NOW, TODAY)).toEqual({

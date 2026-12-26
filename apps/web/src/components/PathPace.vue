@@ -9,12 +9,23 @@
           {{ t("web.path.minutesOption", { n: pace.minutes }) }}
         </ToggleChip>
       </div>
-      <p class="mt-2 text-sm text-ink-muted" aria-live="polite">{{ t("web.path.arrival", { date: arrival }) }}</p>
+      <div class="mt-3" aria-live="polite">
+        <p class="text-sm text-ink-muted">{{ t("web.path.arrival", { date: arrival }) }}</p>
+        <!-- What the choice changes, right under it: the day itself may be a screen away. -->
+        <p class="mt-3 text-sm font-medium">{{ t("web.path.today") }}</p>
+        <ul class="mt-1 space-y-1">
+          <li v-for="task in plan.tasks" :key="task.id" class="flex items-start gap-2 text-base">
+            <component :is="task.done ? CircleCheck : Circle" :class="['mt-0.5 size-5 shrink-0', task.done ? 'text-primary' : 'text-control-line']" aria-hidden="true" />
+            <span class="min-w-0"><span :class="task.done && 'text-ink-muted line-through'">{{ t(`web.path.task.${task.id}`, { count: task.count, target: task.target }) }}</span><span v-if="task.done" class="sr-only"> – {{ t("web.path.done") }}</span></span>
+          </li>
+        </ul>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { Circle, CircleCheck } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { t } from "../lib/i18n";
 import { monthAndYear } from "../lib/long-date";

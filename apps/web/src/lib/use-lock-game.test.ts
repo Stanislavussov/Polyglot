@@ -1,8 +1,8 @@
 /**
  * Spec — one visit to "Crack the code":
  *
- * 1. A game is one lock of every theme in the chosen language; "all mixed" takes the studied languages in turn. A language no longer
- *    studied, or one the game cannot speak, gives way to one it can.
+ * 1. A game is four riddles and a lock with digits in the chosen language; "all mixed" takes the studied languages in turn. A language no
+ *    longer studied, or one the game cannot speak, gives way to one it can.
  * 2. The right code opens the lock. A wrong one changes nothing but points at a clue it goes against, until a dial turns.
  * 3. Tries are not limited. A lock counts as clean only when opened at once and without a translation.
  * 4. The learner may ask for the code; the lock then does not count as opened.
@@ -12,10 +12,13 @@
  * 8. A game waits for its stories; when they do not come it says so, and trying again brings the same game back.
  * 9. A lock with words cannot be tried before a word is chosen on every dial. Asking for its words is help too.
  * 10. After the game the words of every story are offered once, those of the locks that needed help first. Digits have no words.
+ * 11. The device remembers which riddles the learner reached, in any language: none of them comes again while others are left, then those
+ *     told longest ago do. A riddle of a game left before it is still new.
  */
+import { STORIES } from "@polyglot/core/lock-books";
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fits } from "./code-lock/puzzle";
+import { fits, LOCKS_PER_GAME } from "./code-lock/puzzle";
 
 const steps = vi.hoisted(() => vi.fn());
 vi.mock("./practice-log", () => ({ practiceStep: steps }));
@@ -23,7 +26,7 @@ const loadBooks = vi.hoisted(() => vi.fn());
 vi.mock("./code-lock/books", () => ({ loadBooks }));
 vi.mock("./haptics", () => ({ haptic: () => undefined }));
 
-const { LOCKS_PER_GAME, useLockGame, WORDS } = await import("./use-lock-game");
+const { useLockGame, WORDS } = await import("./use-lock-game");
 type Game = ReturnType<typeof useLockGame>;
 
 const visit = (studied: string[] = ["de"]): Game =>
@@ -198,12 +201,41 @@ describe("useLockGame", () => {
       '{"level":"x","locks":[{"lang":"xx"}],"index":3}',
       '{"locks":7}',
       '{"locks":[{"lang":"de","theme":"x"}]}',
+      '{"told":7}',
+      '{"told":["x",null]}',
     ]) {
       kept.set("polyglot.lock", broken);
       const game = visit();
       expect(game.phase.value).toBe("intro");
       expect(game.level.value).toBe("easy");
+      await game.start();
+      expect(game.phase.value).toBe("playing");
     }
+  });
+
+  /** Plays on to the last lock, or to the given number of locks, and names the riddles met. */
+  function riddles(game: Game, locks = LOCKS_PER_GAME): string[] {
+    return Array.from({ length: locks }, (_, i) => {
+      if (i > 0) {
+        open(game);
+        game.next();
+      }
+      return game.lock.value?.theme ?? "";
+    }).filter((theme) => theme !== "numbers");
+  }
+
+  it("tells every riddle before one comes again, then those told longest ago, after a reload too", async () => {
+    const first = riddles(await started());
+    const second = riddles(await started(["cs"]));
+    const third = riddles(await started());
+    expect(new Set([...first, ...second, ...third])).toEqual(new Set(STORIES));
+    expect(riddles(await started()).sort()).toEqual(first.sort());
+  });
+
+  it("keeps a riddle new when the game was left before it", async () => {
+    const met = riddles(await started(), 2);
+    const rest = [...riddles(await started()), ...riddles(await started())];
+    expect(rest.filter((story) => met.includes(story))).toEqual([]);
   });
 
   it("deals new locks when the language changes mid-game", async () => {

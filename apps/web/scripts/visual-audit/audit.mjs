@@ -17,7 +17,7 @@
  *
  * PATH_STARTED=1 has the day's plan under way, so its bar leads over every page.
  * TOPICS=1 has the learner's topics chosen.
- * PATH_DONE=1 has everything of the day's plan done.
+ * PATH_DONE=1 has everything of the day's plan done. PATH_NEXT=review (or words, learn) has everything before it done.
  * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru WORKERS=4 OUT=dir PORT=4399.
  * ACCESS='{"snake":"locked","feed":"off"}' shows features moved to a dearer plan or kept to testers.
  * Playwright comes from the environment (pre-installed in cloud sessions; locally `npx playwright install chromium`).
@@ -519,11 +519,11 @@ function feedStageChecks() {
   return problems;
 }
 
-/** Starts "Feed the monster", then answers wrong, which brings the longest message and the button that goes on. */
+/** Starts "Feed the monster", then answers wrong, which brings the longest message and the button that goes on; then the same by ear. */
 async function feedWalk(page, shot) {
   const problems = [];
-  const check = async (state) => {
-    for (const problem of await page.evaluate(feedStageChecks)) problems.push(`${state}: ${problem}`);
+  const check = async (state, playing = true) => {
+    for (const problem of playing ? await page.evaluate(feedStageChecks) : []) problems.push(`${state}: ${problem}`);
     await shot(state, false);
   };
   await page.locator("section .btn-primary").first().click();
@@ -535,7 +535,116 @@ async function feedWalk(page, shot) {
   await page.locator(".playing .next").waitFor();
   await page.waitForTimeout(400);
   await check("missed");
+  await page.locator(".playing .status button").first().click();
+  problems.push(...(await feedByEar(page, check)));
   return problems;
+}
+
+/**
+ * The end of a word game: focus on its heading, and one link to the game that deals the words just missed. Followed, that
+ * game asks the server for them.
+ */
+async function missedWordsWalk(page, check, to) {
+  await check("done");
+  if (!(await page.evaluate(() => document.activeElement?.matches("h2")))) throw new Error("the end of the game has no focus on its heading");
+  const link = page.locator(`section a.btn-secondary[href="/learn/${to}/"][aria-describedby]`);
+  const dealt = page.waitForRequest((request) => request.url().endsWith(`/api/games/${to}`));
+  await link.click();
+  const asked = (await dealt).postDataJSON();
+  if (asked.again.length + asked.againStarters.length === 0) throw new Error("the next game was not asked for the missed words");
+}
+
+/** "Word snake" opened from the day's plan leads back to it; opened by itself, with every word skipped, on to the monster. */
+async function snakeWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const skipAll = async () => {
+    for (let left = 3; left > 0; left--) {
+      await page.locator("section .card .btn-secondary").last().click();
+      await page.locator("section .card .btn-primary").click();
+    }
+    await page.locator("section .page-action .btn-primary").waitFor();
+  };
+  await page.goto(`http://localhost:${PORT}${PAGES.snake}?path=de.review`);
+  await page.locator("[role=grid], .card h2").first().waitFor();
+  await skipAll();
+  if ((await page.locator("section a.btn-secondary").getAttribute("href")) !== "/path/") throw new Error("no way back to the plan the game was opened from");
+  await check("plan");
+  await page.goto(`http://localhost:${PORT}${PAGES.snake}`);
+  await page.locator(".card h2").first().waitFor();
+  await skipAll();
+  await missedWordsWalk(page, check, "feed");
+  return check.stages;
+}
+
+/** On from the first miss of `feedWalk`: every order gets the same sweet until the game is over. */
+async function feedEndWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const stage = page.locator(".playing");
+  while ((await stage.count()) > 0) {
+    const next = page.locator(".playing .next");
+    if (await next.isVisible()) await next.click();
+    else await page.keyboard.press("Digit1");
+    await page.waitForTimeout(400);
+  }
+  await missedWordsWalk(page, check, "snake");
+  return check.stages;
+}
+
+/** The same game by ear: the first word sounds, the second cannot be loaded and is shown in writing. */
+async function feedByEar(page, check) {
+  const problems = [];
+  let asked = 0;
+  await page.route(/\/audio/, (route) =>
+    asked++ === 0 ? route.fulfill({ contentType: "audio/wav", body: silence(1.5) }) : route.fulfill({ status: 502, body: "{}" }),
+  );
+  const ways = page.locator("section .filter-chip:has(svg.lucide-headphones)");
+  await ways.waitFor();
+  await ways.click();
+  if ((await ways.getAttribute("aria-pressed")) !== "true") problems.push("by ear: the choice is not shown as made");
+  await check("way", false);
+  await page.locator("section .btn-primary").first().click();
+  await page.locator(".playing .sweet").first().waitFor();
+  const height = () => page.locator(".playing .sweet").first().evaluate((el) => el.getBoundingClientRect().top);
+  await page.waitForTimeout(500);
+  const start = await height();
+  await check("ear");
+  const answer = await page.locator(".playing [lang=de]").count();
+  if (answer > 0) problems.push("by ear: the word is in writing before it was answered");
+  if (Math.abs((await height()) - start) > 1) problems.push("by ear: the sweets fall while the word is being said");
+  await page.waitForTimeout(2500);
+  // A low stage with long words has no way down to speak of.
+  const room = await page.locator(".playing .stage").evaluate((el) => el.clientHeight);
+  if (room >= 290 && (await height()) - start < 1) problems.push("by ear: the sweets do not fall after the word was said");
+  await page.keyboard.press("Digit2");
+  await page.locator(".playing .next").waitFor();
+  await page.waitForTimeout(400);
+  await check("ear-missed");
+  await page.keyboard.press("Enter");
+  await page.locator(".playing [lang=de]").waitFor();
+  await page.waitForTimeout(400);
+  await check("ear-written");
+  await page.keyboard.press("Tab");
+  if (!(await page.evaluate(() => document.activeElement.matches(".playing button[aria-busy]")))) problems.push("by ear: Tab does not lead from the order to the button that repeats it");
+  return problems;
+}
+
+/** So many seconds of a WAV with nothing in it. */
+function silence(seconds) {
+  const rate = 8000;
+  const wav = Buffer.alloc(44 + rate * seconds, 128);
+  wav.write("RIFF", 0);
+  wav.writeUInt32LE(36 + rate * seconds, 4);
+  wav.write("WAVEfmt ", 8);
+  wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20);
+  wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(rate, 24);
+  wav.writeUInt32LE(rate, 28);
+  wav.writeUInt16LE(1, 32);
+  wav.writeUInt16LE(8, 34);
+  wav.write("data", 36);
+  wav.writeUInt32LE(rate * seconds, 40);
+  return wav;
 }
 
 /** The run's stage in the page: it fits between header and dock, and no word on it is cut off. */
@@ -698,6 +807,12 @@ async function lockWalk(page, shot) {
       } else for (const _ of [0, 1, 2]) await page.locator(".arrow").nth(1).click();
       await next.click();
       await check(`${kind}-tried`);
+      if (kind === "words" && (await page.locator(".game .btn-secondary").count()) > 0) {
+        const { locks, index } = await page.evaluate(() => JSON.parse(localStorage.getItem("polyglot.lock")));
+        for (const [dial, word] of locks[index].code.entries()) await page.locator(".game fieldset").nth(dial).locator("label").nth(word).click();
+        await next.click();
+        await check("words-solved");
+      }
     }
     // The last words may have been the right ones.
     const show = page.locator(".game .btn-secondary").last();
@@ -842,6 +957,22 @@ async function openPlanRow(page, index) {
   return row;
 }
 
+/** The words of the day in a game: the link sets the day going, the game is in the plan's language, its way back leads to the day. */
+async function playForTheDay(page) {
+  const { PATH_NEXT: task } = process.env;
+  const game = task === "learn" ? "feed" : "snake";
+  const asked = (method, path) => page.waitForRequest((request) => request.method() === method && new URL(request.url()).pathname === path, { timeout: 5000 });
+  const [started, dealt] = await Promise.all([
+    asked("PUT", "/api/path"),
+    asked("POST", `/api/games/${game}`),
+    page.locator(`.climb-body > a[href="/learn/${game}/?path=en.${task}"]`).click(),
+  ]);
+  if (started.postDataJSON().started !== true) throw new Error("the link into a game did not set the day going");
+  if (game === "snake" && dealt.postDataJSON().language !== "en") throw new Error("the game is not in the language of the plan");
+  await backLink(page, "/path/").click();
+  await page.locator("#path-today").waitFor();
+}
+
 /** The plan (every row of it open), the topics, then the level test: a double tap must answer only one, back, the end. */
 async function pathWalk(page, shot) {
   const states = {};
@@ -851,9 +982,14 @@ async function pathWalk(page, shot) {
     await shot(state);
   };
   await check("today");
+  if (["review", "learn"].includes(process.env.PATH_NEXT)) await playForTheDay(page);
   await openPlanRow(page, 0);
   await openPlanRow(page, 2);
-  await page.locator("[aria-labelledby=path-minutes] button").last().click();
+  // Another time a day plans the day anew, at the tap and right under it.
+  const pace = page.locator("[aria-labelledby=path-minutes]");
+  const planned = pace.locator("xpath=following-sibling::div").locator("li").first();
+  await pace.locator("button").last().click();
+  if (!(await planned.textContent()).includes("40")) throw new Error("the day was not planned anew for the new time");
   const topics = await openPlanRow(page, 1);
   await check("plan");
   await topics.locator("button").click();
@@ -982,10 +1118,12 @@ async function pathStageWalk(page, shot) {
   await page.goto(new URL("/learn/pick/?path=en.words", page.url()).href);
   await page.locator("main ul button.card").first().click();
   await page.locator("section[aria-live] li").first().waitFor();
-  await pathBarClear(page, "the words");
+  // The plan has its words already: the page itself leads on, and what is left can still be saved beside it.
+  await page.locator("main section[aria-live] .page-action a.btn-primary").waitFor();
+  if (await page.locator(".path-bar").count()) throw new Error("two ways on once the plan has its words");
   await shot("words");
   const counted = page.waitForRequest((request) => request.method() === "GET" && new URL(request.url()).pathname === "/api/path", { timeout: 3000 });
-  await page.locator("main section[aria-live] > .btn-primary").click();
+  await page.locator("main section[aria-live] .page-action button").click();
   await counted;
   // Learning new words is the same page with other cards: only words never recalled.
   const unlearnt = page.waitForRequest((request) => request.url().includes("/api/review/next?unlearnt=1"), { timeout: 5000 });
@@ -1095,10 +1233,13 @@ async function pathDayWalk(page, shot) {
   await page.locator("section[aria-live] li").first().waitFor();
   if (sets !== 1) throw new Error("coming back, the words were picked anew");
   await check("words");
-  await page.locator("main section[aria-live] > .btn-primary").click();
-  await bar.locator(".btn-primary").waitFor();
+  await page.locator("main section[aria-live] .page-action .btn-primary").click();
+  // The same button now leads on, and it is the only one that does.
+  const onward = page.locator("main section[aria-live] .page-action a.btn-primary");
+  await onward.waitFor();
+  if (await bar.count()) throw new Error("two ways on once the words are saved");
   await check("words_done");
-  await bar.locator(".btn-primary").click();
+  await onward.click();
 
   await page.waitForURL("**/review/?path=en.learn");
   await word.waitFor();
@@ -1884,7 +2025,7 @@ async function explainWalk(page, shot) {
   await page.locator("[role=status] li button").first().click();
   await check("guessed");
   await page.locator(".card .btn-primary").click();
-  await check("done");
+  await missedWordsWalk(page, check, "feed");
   return stages;
 }
 
@@ -2039,7 +2180,11 @@ async function audit() {
           entry.contrast.push(...Object.values(entry.walk).flatMap((stage) => stage.contrast));
         }
         if (name === "kids") entry.stage = await kidsWalk(page, shot);
-        if (name === "feed") entry.feed = await feedWalk(page, shot);
+        if (name === "feed") {
+          entry.feed = await feedWalk(page, shot);
+          entry.walk = await feedEndWalk(page, shot);
+          entry.contrast.push(...entry.walk.done.contrast);
+        }
         if (name === "run") {
           entry.run = await runWalk(page, shot);
           entry.contrast.push(...entry.run.contrast);
@@ -2051,6 +2196,7 @@ async function audit() {
         const walks = {
           photo: photoWalk,
           lock: lockWalk,
+          snake: snakeWalk,
           radio: radioWalk,
           share: shareWalk,
           icons: iconsWalk,

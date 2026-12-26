@@ -1,11 +1,14 @@
 export interface FeedOption {
   text: string;
-  /** What this option means, in the learner's native language: said when it was the wrong one. */
+  /**
+   * What this option means, in the learner's native language: said when it was the wrong one. Asked by ear, the sweet
+   * itself is in that language, and this is the word it belongs to.
+   */
   meaning: string;
   lang: string;
 }
 
-/** One order of the monster: feed it `clue` said in `lang`. */
+/** One order of the monster: feed it `clue` said in `lang`, or, `byEar`, what `answer` means when it is heard. */
 export interface FeedItem {
   /** The dictionary entry the word came from; null for a ready-made word that is not saved. */
   entryId: number | null;
@@ -19,6 +22,10 @@ export interface FeedItem {
   due: boolean;
   /** Missed earlier in this game and asked once more, never as due: its schedule has already had its answer. */
   returned?: boolean;
+  /** "Word snake" could deal it too: a miss may be offered there. Absent in a game dealt by an older server. */
+  elsewhere?: boolean;
+  /** The word is said and the options are meanings, instead of the other way round. */
+  byEar?: boolean;
   options: FeedOption[];
   /** Index of the right option. */
   right: number;

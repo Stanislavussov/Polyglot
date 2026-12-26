@@ -225,6 +225,9 @@ Behavioral invariants, not API surface — read source for signatures.
   grade, so the word stays due and would open every game; it rests until 100 other words were played.
   There up to two places of five also go to guests, at random: a ready-made word, and one described at least 25 words ago,
   so the learner can feel they explain it better now.
+- Words missed in one word game can be dealt by another (`again`, `againStarters` in `SnakeRequest` and `FeedRequest`): `pickSnakeItems` puts them
+  before everything else, whatever their schedule, and `due` stays as the schedule has it, so nothing is graded for being asked again. The
+  browser carries them over (`lib/missed-words.ts`); an item says by `elsewhere` whether the other game could deal it, and only such a word is offered there.
 - `apps/web` imports the engine through the `@polyglot/core/word-snake` entry (`session.ts`) and nothing else at runtime
   from core: the main entry pulls in Node-only code. The `word-snake-engine-browser-safe` rule keeps what that entry
   reaches free of any other import.
@@ -232,8 +235,11 @@ Behavioral invariants, not API surface — read source for signatures.
 - `packages/core/src/modules/word-feed` ("Feed the monster") works the same way: `startWordFeed` deals one studied
   language, or every one with `language: "all"`, with `pickSnakeItems` and its own `fits`, and lays two traps per word (in a mixed game the same word in another studied language
   first; never a synonym of the answer nor a sweet that reads like the order). The order is always in the native language,
-  from another card of the entry or its `nativeMeaning`; a word with neither is not asked. A right pick of three, or none in time, grades only a due word (`FeedItem.due`); a wrong pick always does, once a game. A missed word is
+  from another card of the entry or its `nativeMeaning`; a word with neither is not asked. `byEar` turns it round
+  (`withMeanings`): the word is said and the sweets are native meanings of words of its language, never of a synonym or of
+  anything that sounds the same (`soundKey`, coarse on purpose); the route deals it only when the learner's pronunciation is open. Grades are the same: either way it is one of three. A right pick of three, or none in time, grades only a due word (`FeedItem.due`); a wrong pick always does, once a game. A missed word is
   asked again after the dealt ones (`FeedItem.returned`), so six right in ten usually fill the monster; it still opens the next game.
+  Opened from the day's plan to learn new words (`unlearnt`), it deals the ones never recalled yet before all others.
   Words not due are drawn at random from the dictionary.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
@@ -284,6 +290,7 @@ Behavioral invariants, not API surface — read source for signatures.
   answer: true clues are added until one answer is left, then the needless ones are taken out. Digits: `clues.ts` holds the meaning,
   `sayings.ts` and `numbers.ts` the sentences. Riddles: `stories.ts` holds the meaning of every sentence (`RULES`) and
   `packages/core/src/modules/game-phrases/datasets/lock-books/<lang>.json` the sentence itself **in the same order**, so a sentence is changed in all 11 books and in `RULES` together.
+  `ending` is said when the riddle is solved: it must be true whatever the answer was, and it has no id, so nothing speaks it.
   A book is loaded only for the studied and the native language. A clue's translation is the same clue in the other book. The clues are not
   the learner's words, so nothing is graded; only `started`, `finished` and `saved` are reported. A dial shows a word as its sentence needs it
   ("mit dem Zug"); `dictionary` beside it holds what is saved ("der Zug"), after the pattern of the starter words. The ids a word or a

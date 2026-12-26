@@ -4,7 +4,20 @@ export type LockLang = (typeof LOCK_LANGS)[number];
 export const isLockLang = (code: string): code is LockLang => (LOCK_LANGS as readonly string[]).includes(code);
 
 /** A small riddle told in sentences: three dials of four words, and one combination that fits everything said. */
-export const STORIES = ["home", "station", "doctor", "work"] as const;
+export const STORIES = [
+  "home",
+  "station",
+  "doctor",
+  "work",
+  "hotel",
+  "parcel",
+  "flat",
+  "interview",
+  "repair",
+  "film",
+  "hike",
+  "cat",
+] as const;
 export type Story = (typeof STORIES)[number];
 
 export const STORY_DIALS = [0, 1, 2] as const;
@@ -24,6 +37,8 @@ export interface StoryDial {
 
 export interface StoryText {
   intro: string;
+  /** How the story ends, said when its lock opens; true whatever the answer was. */
+  ending: string;
   dials: readonly StoryDial[];
   /** One sentence for every rule in the game's `RULES`, in the same order. */
   clues: readonly string[];

@@ -13,6 +13,10 @@
  * - the learner says what they want to get better at, in our words or their own, and any device knows it;
  * - a saved word is still to be learnt: the day counts it once it is recalled, and its cards come from what is unlearnt;
  * - the cards of "repeat words" are the words that task counts: every answer moves it on, a new word that is due as well is not dealt;
+ * - the word games move the same day as the cards: a word of the learner's own answered in one is repeated or learnt, a
+ *   miss of a word to repeat included, a miss of a word to learn not; a ready-made word is neither. A description the
+ *   monster did not guess repeats nothing: that word is still due. Opened to learn, the game about recognising a word
+ *   ("Feed the monster") deals what is unlearnt first, however large the dictionary is;
  * - now and then the model looks at how it goes, once a week however often it is asked, and what it puts first comes
  *   first; when it fails the plan stands, and it is not asked again the same day;
  * - a day begun on one device goes on and ends on another, and is put away on both;
@@ -20,14 +24,16 @@
  */
 import {
   getDb,
+  languageRepository,
   learningPathRepository,
   momentumRepository,
   placementRepository,
   userRepository,
   vocabularyRepository,
   wordReviewLog,
+  wordReviewRepository,
 } from "@polyglot/adapter-db";
-import { type AIPort, adviceSchema, placementSummary, sceneTurnSchema } from "@polyglot/core";
+import { type AIPort, adviceSchema, type FeedSession, placementSummary, sceneTurnSchema } from "@polyglot/core";
 import { describe, expect, it } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { callbackQueryUpdate, type HarnessOptions } from "../../bot/src/test-helpers/integration/bot-harness.js";
@@ -44,6 +50,28 @@ async function setUp(audience: "admin" | "tester" | "product", options: HarnessO
   const call = (method: "GET" | "POST" | "PUT", url: string, payload?: unknown) =>
     web.call(cookie, method, url, payload);
   return { web, telegramId, userId, call };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Recalled two days ago, due in `days`. */
+async function seedKnownWord(userId: number, original: string, days: number, text = `слово ${original}`) {
+  const [en, ru] = await Promise.all(["en", "ru"].map((code) => languageRepository.findByCode(code)));
+  if (!en || !ru) throw new Error("Expected the seeded languages");
+  const entry = await vocabularyRepository.create(userId, {
+    original,
+    sourceLangId: en.id,
+    inputType: "word",
+    translations: [{ targetLangId: ru.id, text, details: { synonyms: [], examples: [] } }],
+  });
+  const dueDate = new Date(Date.now() + days * DAY_MS);
+  for (const { id } of entry.translations)
+    await vocabularyRepository.updateSrsState(id, { easeFactor: 2.5, interval: 6, dueDate, reviewCount: 2 });
+  await wordReviewRepository.logReview(userId, entry.id, "web", {
+    rating: "good",
+    at: new Date(Date.now() - 2 * DAY_MS),
+  });
+  return entry.id;
 }
 
 describe("web level test", () => {
@@ -106,6 +134,7 @@ describe("web level test", () => {
           goal: string;
           minutes: number;
           tasks: object[];
+          arrivals: { minutes: number; tasks: object[] }[];
           stages: { id: string; skills: { id: string; title: string; done: boolean }[] }[];
         } | null;
       }[];
@@ -126,8 +155,11 @@ describe("web level test", () => {
       practicedToday: true,
     });
     expect(saved.status).toBe(200);
+    // What each time a day would ask for comes along, so the page plans anew at the tap.
+    const promised = (await plan())?.arrivals.find(({ minutes }) => minutes === 60)?.tasks;
     await call("PUT", "/api/path?tz=Europe/Prague", { lang: "en", minutes: 60 });
     const after = await plan();
+    expect(after?.tasks).toEqual(promised);
     expect(after).toMatchObject({
       minutes: 60,
       tasks: [
@@ -286,6 +318,70 @@ describe("web level test", () => {
     const rated = await call("POST", `/api/review/${known}`, { rating: "again", seen: [known], learnt: true });
     expect(rated.body).toMatchObject({ card: null });
     expect(await review()).toMatchObject({ count: 1, target: 1, done: true });
+  });
+
+  // @business A learner may do the day's words in a game: it counts the same as the cards.
+  it("moves with the words answered in the games", async () => {
+    const { call, userId } = await setUp("tester", { ai: deterministicTranslateAi() });
+    await call("POST", "/api/path/level", { lang: "en", answers: "new" });
+    const tasks = async () => {
+      const { languages } = (await call("GET", "/api/path")).body as {
+        languages: { plan: { tasks: { id: string; count: number; target: number }[] } }[];
+      };
+      return Object.fromEntries(
+        (languages[0]?.plan.tasks ?? []).map(({ id, count, target }) => [id, `${count}/${target}`]),
+      );
+    };
+    const play = async (game: "snake" | "feed", entryId: number, result: string, practice = false) =>
+      (await call("POST", `/api/games/${game}/words/${entryId}`, { result, practice, lang: "en" })).status;
+
+    const byHand = await seedKnownWord(userId, "tree", -1);
+    const missed = await seedKnownWord(userId, "table", -1);
+    const described = await seedKnownWord(userId, "chair", -1);
+    const ahead = await seedKnownWord(userId, "house", 5);
+    expect((await tasks()).review).toBe("0/3");
+
+    expect(await play("snake", byHand, "solved")).toBe(204);
+    expect((await tasks()).review).toBe("1/3");
+    expect(await play("feed", missed, "missed")).toBe(204);
+    expect((await tasks()).review).toBe("2/3");
+    // As the explain route writes a miss: no grade, and the word stays due.
+    await wordReviewRepository.logPractice(userId, { entryId: described }, "explain", { lang: "en" });
+    expect((await tasks()).review).toBe("2/3");
+    // Not due and only written down: more than the day asked for, never a step back.
+    expect(await play("snake", ahead, "skipped", true)).toBe(204);
+    expect((await tasks()).review).toBe("3/4");
+    expect(await play("snake", described, "helped")).toBe(204);
+    expect((await tasks()).review).toBe("4/4");
+
+    const starter = { id: "bottle", language: "en", result: "fed" };
+    expect((await call("POST", "/api/games/feed/starters/played", starter)).status).toBe(204);
+    const saved = await call("POST", "/api/path/words", { lang: "en", text: "hello" });
+    const { entryId: fresh } = saved.body as { entryId: number };
+    expect(await tasks()).toMatchObject({ review: "4/4", learn: "0/1" });
+    expect(await play("snake", fresh, "skipped", true)).toBe(204);
+    expect(await play("feed", fresh, "missed", true)).toBe(204);
+    expect(await tasks()).toMatchObject({ review: "4/4", learn: "0/1" });
+    expect(await play("feed", fresh, "fed", true)).toBe(204);
+    expect(await play("snake", fresh, "solved")).toBe(204);
+    expect(await tasks()).toMatchObject({ review: "4/4", learn: "1/1" });
+  });
+
+  it("deals the unlearnt words first in the game opened to learn them", async () => {
+    const { call, userId } = await setUp("tester", { ai: deterministicTranslateAi() });
+    for (let i = 0; i < 30; i++) {
+      const letters = String.fromCharCode(97 + (i % 26), 97 + Math.floor(i / 26));
+      await seedKnownWord(userId, `word${letters}`, 5, `слово${letters}`);
+    }
+    const { body } = await call("POST", "/api/path/words", { lang: "en", text: "hello" });
+    const { entryId } = body as { entryId: number };
+    const first = async (request: object) => {
+      const answer = await call("POST", "/api/games/feed", { language: "en", ...request });
+      return (answer.body as { game: FeedSession }).game.items[0];
+    };
+    expect(await first({ unlearnt: true })).toMatchObject({ entryId, due: false });
+    await call("POST", `/api/games/feed/words/${entryId}`, { result: "fed", practice: true, lang: "en" });
+    expect((await first({ unlearnt: true }))?.entryId).not.toBe(entryId);
   });
 
   it("is looked over by the model once a week, and what it puts first comes first", async () => {

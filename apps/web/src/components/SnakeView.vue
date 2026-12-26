@@ -75,6 +75,7 @@
       <div class="page-action">
         <button type="button" class="btn-primary w-full sm:w-auto" @click="deal">{{ t("web.snake.again") }}</button>
       </div>
+      <GameNext game="snake" :language="game.languageCode" :missed="missed" />
       <GameHistory v-if="history.length > 0" :words="history" :props-of="wordProps" @open="onWordOpen" @change="changeWord" />
     </div>
   </section>
@@ -85,12 +86,14 @@ import { ALL_LANGUAGES, type SnakeItem, snakeItemLang, spelledText } from "@poly
 import { Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
+import { pathStageIn } from "../lib/path-stage";
 import { settings } from "../lib/settings-store";
 import { type BoardTone, useSnakeGame } from "../lib/use-snake-game";
 import type { HistoryWord } from "../lib/snake-store";
 import BackLink from "./BackLink.vue";
 import GameHistory from "./GameHistory.vue";
 import GameLanguage from "./GameLanguage.vue";
+import GameNext from "./GameNext.vue";
 import GameVoiceSwitch from "./GameVoiceSwitch.vue";
 import GameWord from "./GameWord.vue";
 import GameWordList from "./GameWordList.vue";
@@ -135,7 +138,7 @@ const {
   summary,
   view,
   wakeVoice,
-} = useSnakeGame();
+} = useSnakeGame(pathStageIn(window.location.search));
 const wordFailed = ref<string | null>(null);
 const keyOf = ({ item: { answer }, language: code }: GameWordRef) => `${code}:${answer}`;
 const table = ref<HTMLElement | null>(null);
@@ -160,6 +163,11 @@ const results = computed<HistoryWord[]>(() => {
   if (!played) return [];
   return played.items.map((item, i) => ({ item, language: snakeItemLang(played, item), result: played.results[i] ?? "skipped" }));
 });
+
+/** Not built without help, as the count above says it. */
+const missed = computed(() =>
+  results.value.flatMap(({ item, result }) => (result !== "solved" && saveState(item) !== "removed" ? [item] : [])),
+);
 
 type GameWordRef = Pick<HistoryWord, "item" | "language">;
 

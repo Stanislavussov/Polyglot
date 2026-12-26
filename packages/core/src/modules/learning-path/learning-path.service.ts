@@ -39,7 +39,7 @@ export interface PathPlan {
   goal: CefrLevel;
   minutes: PathMinutes;
   /** For every pace, so a learner sees what another one would change. */
-  arrivals: { minutes: PathMinutes; at: Date }[];
+  arrivals: { minutes: PathMinutes; at: Date; tasks: PathTask[] }[];
   /** Set out on today and not put away: on any device the site leads through what is left. */
   started: boolean;
   tasks: PathTask[];
@@ -79,12 +79,17 @@ export async function learningPlans(
     const goal = pathGoal(range, goalLevelOf(levels, lang));
     const level = nextLevel(range);
     const done = doneSkills(state?.steps ?? []);
+    const today = { ...words, saved, practiced: state?.practicedOn === day, scenes };
     return {
       goal,
       minutes,
-      arrivals: PATH_MINUTES.map((pace) => ({ minutes: pace, at: pathArrival(range, goal, pace, now) })),
+      arrivals: PATH_MINUTES.map((pace) => ({
+        minutes: pace,
+        at: pathArrival(range, goal, pace, now),
+        tasks: dayTasks(pace, today),
+      })),
       started: state?.startedOn === day,
-      tasks: dayTasks(minutes, { ...words, saved, practiced: state?.practicedOn === day, scenes }),
+      tasks: dayTasks(minutes, today),
       level,
       stages: pathStages(level).map(({ id, title, skills }) => ({
         id,

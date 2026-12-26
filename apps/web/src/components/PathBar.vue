@@ -5,14 +5,27 @@
       <div class="skeleton h-5 w-48 rounded-lg" />
     </div>
     <template v-else>
-      <CircleCheck v-if="here?.done" class="size-6 shrink-0 max-[359px]:hidden" aria-hidden="true" />
-      <p class="min-w-0 flex-1 text-sm font-semibold md:text-base" aria-live="polite"><span v-if="parts.length > 1" class="mb-1 flex max-w-24 gap-1" aria-hidden="true"><span v-for="part in parts" :key="part.id" :class="['h-1 flex-1 rounded-full bg-current', part.done || part.id === herePart ? '' : 'opacity-30']" /></span>{{ text }}<span v-if="here?.done" class="sr-only"> – {{ t("web.path.done") }}</span><span v-if="topic" class="block truncate text-sm font-normal">{{ t("web.path.topics.today", { topic: topicName(topic) }) }}</span></p>
-      <!-- Half-way through a stage the way on is a skip and says so: "Next" would read as the way to go on with it. -->
-      <a v-if="at && plan && !here?.done && nextTask" :href="next.href" class="state-layer flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold" @click="open">{{ t("web.rules.skip") }}</a>
-      <a v-else-if="!at || !plan || here?.done" :href="next.href" :class="[here?.done ? 'btn-primary' : 'btn-secondary', 'shrink-0 !px-4']" :aria-label="`${next.label}: ${next.title}`" @click="open">
+      <!-- How far the day is: a part fills up as it goes; new words are half-way once they are saved. -->
+      <span v-if="parts.length > 1" :class="['flex w-16 shrink-0 gap-1 max-[359px]:hidden', (!at || here?.done) && 'max-sm:hidden']" aria-hidden="true">
+        <span v-for="part in parts" :key="part.id" class="relative h-1 flex-1 overflow-hidden rounded-full">
+          <span class="absolute inset-0 bg-current opacity-25" />
+          <span class="absolute inset-y-0 left-0 rounded-full bg-current transition-[width]" :style="{ width: `${part.share * 100}%` }" />
+        </span>
+      </span>
+      <!-- One line whatever the language: the page's own title says it whole, and so does the text for a screen reader. -->
+      <p class="flex min-w-0 flex-1 gap-1.5 text-sm font-semibold" aria-live="polite">
+        <span class="sr-only">{{ text }}<template v-if="here?.done"> – {{ t("web.path.done") }}</template></span>
+        <CircleCheck v-if="here?.done" class="size-5 shrink-0" aria-hidden="true" />
+        <span class="truncate" aria-hidden="true">{{ here ? t(PART_NAME[partOf(here.id)]) : text }}</span>
+        <span v-if="here && here.id !== 'practice'" class="shrink-0 font-normal tabular-nums" aria-hidden="true">{{ here.count }} / {{ here.target }}</span>
+      </p>
+      <a v-if="here?.done" :href="next.href" class="btn-primary shrink-0 !px-4 !py-0" :aria-label="`${next.label}: ${next.title}`" @click="open">
         {{ next.label }}<ChevronRight class="size-5" aria-hidden="true" />
       </a>
-      <button v-if="!at" type="button" class="state-layer -ml-2 grid size-11 shrink-0 place-items-center rounded-full" :aria-label="t('web.push.noticeClose')" @click="putAway">
+      <!-- Half-way through a stage the way on is a skip and says so: "Next" would read as the way to go on with it. -->
+      <a v-else-if="at && plan && nextTask" :href="next.href" class="state-layer flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm" @click="open">{{ t("web.rules.skip") }}</a>
+      <a v-else-if="!at || !plan" :href="next.href" class="state-layer flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-semibold" :aria-label="`${next.label}: ${next.title}`" @click="open">{{ next.label }}</a>
+      <button v-if="!at" type="button" class="state-layer -ml-3 grid size-11 shrink-0 place-items-center rounded-full" :aria-label="t('web.push.noticeClose')" @click="putAway">
         <X class="size-5" aria-hidden="true" />
       </button>
     </template>
@@ -28,8 +41,7 @@ import { dockHeight, pathBarHeight } from "../lib/mobile-dock";
 import { isPlainClick } from "../lib/navigation";
 import { keptToday } from "../lib/kept-today";
 import { nextOnPage, pathNext, placeIn, rememberPlace } from "../lib/path-place";
-import { type DayStage, dayParts, nextStage, PATH_LANG_KEY, partOf, planInUse, stageDue, stageHref, stageOfPage } from "../lib/path-stage";
-import { topicName, topicsFrom } from "../lib/path-topics";
+import { type DayStage, dayParts, nextStage, PART_NAME, PATH_LANG_KEY, partOf, planInUse, stageDue, stageHref, stageOfPage } from "../lib/path-stage";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { toast } from "../lib/toast";
 import type { PageName, PathLanguage, PathPlan } from "../lib/types";
@@ -61,11 +73,7 @@ const taskText = (task: PathPlan["tasks"][number]) => t(`web.path.task.${task.id
 
 const text = computed(() => (here.value ? taskText(here.value) : t("web.learn.hub.path.title")));
 
-/** The new words are about the topic of the day; the cards to repeat are not. */
-const topic = computed(() => (at.value === "words" ? (topicsFrom()[0] ?? null) : null));
-
 const parts = computed(() => (plan.value ? dayParts(plan.value) : []));
-const herePart = computed(() => here.value && partOf(here.value.id));
 
 const nextTask = computed(() => plan.value && (at.value ? nextStage(plan.value, at.value) : due.value));
 const next = computed(() => {

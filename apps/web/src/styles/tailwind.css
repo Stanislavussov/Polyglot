@@ -323,9 +323,9 @@
   }
 
   /* Leads through the day's plan, always in sight at the foot of the screen: on a phone right above the dock. What else
-     floats or sticks there stands on top of it (`--dock-h` includes it). */
+     floats or sticks there stands on top of it (`--dock-h` includes it). One line, no taller than its button. */
   .path-bar {
-    @apply sticky z-20 mt-6 flex min-h-14 items-center gap-3 rounded-3xl bg-primary-soft p-2 pl-4 text-primary-soft-fg shadow-level2;
+    @apply sticky z-20 mt-6 flex min-h-11 items-center gap-3 rounded-full bg-primary-soft pl-4 text-primary-soft-fg shadow-level2;
     bottom: var(--path-bar-bottom);
   }
   @media (max-width: 767.98px) {
@@ -333,10 +333,11 @@
       @apply fixed inset-x-4 mt-0 sm:inset-x-6;
     }
   }
-  /* No height to spare: it stands in the page, and first, where a page still loading does not push it about. */
+  /* No height to spare: it stands in the page, and first, where a page still loading does not push it about. Nothing passes
+     under it there, so it is a plain line and not one more bubble. */
   @media (max-height: 599.98px) {
     .path-bar {
-      @apply static -order-1 mb-6 mt-0;
+      @apply static -order-1 mb-4 mt-0 bg-transparent pl-0 text-ink-muted shadow-none;
     }
   }
 

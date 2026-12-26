@@ -14,7 +14,10 @@ import { loadFeed, saveFeed } from "./feed-store";
 import { useGameVoice } from "./game-voice";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
+import { takeMissed } from "./missed-words";
 import { answersStuck, flushOutbox } from "./outbox";
+import { currentState } from "./paid-features";
+import type { DayStage } from "./path-stage";
 import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
 import { settings } from "./settings-store";
 import { today } from "./snake-store";
@@ -24,10 +27,17 @@ import { gameVoiceOn } from "./word-game-settings";
 
 /** Long enough to see the monster eat; a miss waits for the learner instead. */
 const FED_MS = 950;
+/** By ear this is the only time the word is seen with its meaning. */
+const FED_BY_EAR_MS = 1800;
+/** A word that takes longer to load is shown in writing: a slow network must not stop the game. */
+const SLOW_MS = 5000;
 /** The server takes at most this many. */
 const MAX_SEEN = 200;
 
 export type FeedTone = "play" | FeedResult;
+
+/** Asked by ear, a word is first on its way, then it sounds, then it was said. */
+export type FeedSpeech = "coming" | "speaking" | "said";
 
 export interface FeedView {
   item: FeedItem;
@@ -41,9 +51,13 @@ const sameWord = (a: FeedItem, b: FeedItem) => a.starterId === b.starterId && a.
 const append = <T>(list: readonly T[], value: T) =>
   [...list.filter((known) => known !== value), value].slice(-MAX_SEEN);
 
-/** One visit to "Feed the monster": the rules run here through the core engine, the server deals and takes results. */
-export function useFeedGame() {
+/**
+ * One visit to "Feed the monster": the rules run here through the core engine, the server deals and takes results.
+ * `stage`: opened from the day's plan, in its language, until the learner picks another; their own choice stays as it was.
+ */
+export function useFeedGame(stage: DayStage | null = null) {
   const saved = loadFeed();
+  const missedElsewhere = takeMissed("feed");
   const phase = ref<"loading" | "failed" | "empty" | "intro" | "playing" | "done">("loading");
   const game = shallowRef<FeedSession | null>(null);
   // The word just played stays on screen for a moment while the engine is already on the next one.
@@ -55,10 +69,14 @@ export function useFeedGame() {
   const calm = ref(saved.calm);
   const threeLives = ref(saved.threeLives);
   const paused = ref(false);
-  const picked = ref(saved.language);
+  const picked = ref(missedElsewhere?.language ?? saved.language);
+  const ofPlan = ref(stage?.lang);
+  const pickedEar = ref(saved.byEar);
+  const byEar = computed(() => pickedEar.value && currentState("pronunciation", audio.value) === "ok");
   // A language dropped in Settings since then falls back to the main one.
   const language = computed(() => {
     const studied = settings.value?.learningLangs ?? [];
+    if (ofPlan.value && studied.includes(ofPlan.value)) return ofPlan.value;
     const known = picked.value === ALL_LANGUAGES ? studied.length > 1 : studied.includes(picked.value);
     return known ? picked.value : (studied[0] ?? "");
   });
@@ -67,8 +85,12 @@ export function useFeedGame() {
   const sameDay = saved.day === today();
   let seen = sameDay ? saved.seen : [];
   let seenStarters = sameDay ? saved.seenStarters : [];
-  let again = saved.again;
-  let againStarters = saved.againStarters;
+  // The last missed are asked for first, so the words of the other game are all dealt however many wait from earlier ones.
+  let again = (missedElsewhere?.again ?? []).reduce<number[]>((list, id) => append(list, id), saved.again);
+  let againStarters = (missedElsewhere?.againStarters ?? []).reduce<string[]>(
+    (list, id) => append(list, id),
+    saved.againStarters,
+  );
   /** Own words this game has already graded: missed again on its return, a word must not fall twice. */
   let graded = new Set<number>();
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -83,17 +105,16 @@ export function useFeedGame() {
       fresh: fresh.value.filter((item) => item.entryId === null),
       level: level.value,
       stars: stars.value,
+      byEar: pickedEar.value,
       calm: calm.value,
       threeLives: threeLives.value,
       language: picked.value,
     });
   }
-  watch([calm, threeLives, picked], remember);
+  watch([calm, threeLives, picked, pickedEar], remember);
 
-  if (saved.unsent?.length) {
-    adoptUnsent("feed", saved.unsent);
-    remember();
-  }
+  if (saved.unsent?.length) adoptUnsent("feed", saved.unsent);
+  if (saved.unsent?.length || missedElsewhere) remember();
   const { removeWord, restoreWord, saveState, saveWords, savingWord } = useGameWords(
     "feed",
     (starterId, lang, entryId) => {
@@ -117,6 +138,61 @@ export function useFeedGame() {
     if (view.value?.tone === "play") voice.prepare(view.value.item);
   };
   watch([view, gameVoiceOn], prepareWord);
+
+  const speech = ref<FeedSpeech>("said");
+  /** The asked word is shown, because it could not be heard. */
+  const written = ref(false);
+  let telling = 0;
+  const hush = () => {
+    telling += 1;
+    speech.value = "said";
+  };
+  async function tell(): Promise<void> {
+    hush();
+    const current = view.value;
+    if (!current?.item.byEar || current.tone !== "play" || paused.value) return;
+    if (!gameVoiceOn.value) {
+      written.value = true;
+      return;
+    }
+    const mine = telling;
+    const inWriting = () => {
+      if (telling !== mine) return;
+      written.value = true;
+      speech.value = "said";
+    };
+    speech.value = "coming";
+    const slow = setTimeout(inWriting, SLOW_MS);
+    const heard = await voice.hear(current.item, () => {
+      clearTimeout(slow);
+      if (telling === mine) speech.value = "speaking";
+    });
+    clearTimeout(slow);
+    if (!heard) inWriting();
+    else if (telling === mine) speech.value = "said";
+  }
+  const askedIndex = computed(() => (view.value?.tone === "play" ? view.value.index : null));
+  watch(askedIndex, (index) => {
+    if (index === null) return hush();
+    written.value = false;
+    void tell();
+    const next = game.value?.items[index + 1];
+    if (next?.byEar) voice.prepare(next);
+  });
+  watch(gameVoiceOn, tell);
+  watch(paused, (now) => {
+    if (now && view.value?.item.byEar) voice.stop();
+    void tell();
+  });
+  function repeat(): void {
+    const current = view.value;
+    if (!current) return;
+    const wasOff = !gameVoiceOn.value;
+    gameVoiceOn.value = true;
+    if (current.tone !== "play") void voice.say(current.item);
+    else if (!wasOff) void tell();
+  }
+
   const seconds = computed(() => (game.value ? feedFallSeconds(game.value) : 0));
   /** The words of this game that were played, with how it went the first time. */
   const played = computed(() =>
@@ -138,7 +214,9 @@ export function useFeedGame() {
       game: "feed",
       result,
       practice,
-      ...(result === "missed" && choice !== null ? { given: item.options[choice]?.text } : {}),
+      ...(result === "missed" && choice !== null
+        ? { given: item.options[choice]?.[item.byEar ? "meaning" : "text"] }
+        : {}),
     });
     // Fed only on its return, a minute after the answer was shown, a word still opens the next game.
     const missed = result === "missed" || item.returned === true;
@@ -156,11 +234,15 @@ export function useFeedGame() {
   function play(choice: number | null): void {
     const before = view.value;
     if (!game.value || before?.tone !== "play" || paused.value) return;
+    // A guess before the word was heard says nothing about knowing it.
+    if (speech.value === "coming" && !written.value) return;
     const next = playFeed(game.value, choice);
     if (!next.event) return;
     game.value = next.session;
     frozen.value = { ...before, tone: next.event.type, choice };
-    void voice.say(next.event.item);
+    const { item } = next.event;
+    // Heard a moment ago, a right answer to it needs no repeat; after a miss it is heard next to its spelling.
+    if (!item.byEar || next.event.type === "missed") void voice.say(item);
     haptic(next.event.type === "fed" ? "success" : "error");
     // Kept at once: closing the app on the last bite must not take the level back.
     const earned = feedStars(next.session);
@@ -171,7 +253,7 @@ export function useFeedGame() {
     record(next.event.item, next.event.type, choice);
     if (feedFinished(next.session)) practiceStep("feed", "finished");
     remember();
-    if (next.event.type === "fed") timer = setTimeout(goOn, FED_MS);
+    if (next.event.type === "fed") timer = setTimeout(goOn, item.byEar ? FED_BY_EAR_MS : FED_MS);
   }
 
   function goOn(): void {
@@ -195,6 +277,8 @@ export function useFeedGame() {
         again,
         againStarters,
         ...(dealtFor ? { language: dealtFor } : {}),
+        ...(stage?.task === "learn" ? { unlearnt: true } : {}),
+        byEar: pickedEar.value,
       });
       game.value = dealt.game && createFeedSession(dealt.game.items, level.value, threeLives.value);
       graded = new Set();
@@ -210,7 +294,8 @@ export function useFeedGame() {
   /** The words offered from the last game make way for the ones met in this one. */
   async function start(): Promise<void> {
     voice.unlock();
-    if (language.value !== dealtFor) return deal("playing");
+    const dealtByEar = game.value?.items.some((item) => item.byEar) ?? false;
+    if (language.value !== dealtFor || byEar.value !== dealtByEar) return deal("playing");
     fresh.value = [];
     // Dealt before the learner chose how to play.
     if (game.value) game.value = { ...game.value, threeLives: threeLives.value };
@@ -227,6 +312,7 @@ export function useFeedGame() {
       return deal("playing");
     },
     audio,
+    byEar,
     calm,
     fresh,
     game,
@@ -241,10 +327,17 @@ export function useFeedGame() {
     phase,
     pickLanguage: (code: string) => {
       picked.value = code;
+      ofPlan.value = undefined;
+    },
+    pickWay: (ear: boolean) => {
+      pickedEar.value = ear;
+      // Picked after the sound was turned off in some other game, it would be a silent one.
+      if (ear) gameVoiceOn.value = true;
     },
     play,
     played,
     removeWord,
+    repeat,
     restoreWord,
     saveFailed: answersStuck,
     saveState,
@@ -252,10 +345,12 @@ export function useFeedGame() {
     savingWord,
     seconds,
     send: flushOutbox,
+    speech,
     stars,
     start,
     threeLives,
     unsaved,
     view,
+    written,
   };
 }

@@ -589,14 +589,21 @@ export interface PathLanguage {
   plan: PathPlan | null;
 }
 
+export interface PathTask {
+  id: "review" | "words" | "learn" | "practice";
+  done: boolean;
+  count: number;
+  target: number;
+}
+
 export interface PathPlan {
   /** Under way today, on this device or another. */
   started?: boolean;
   goal: GoalLevel;
   minutes: PathMinutes;
-  /** When the goal is reached, for every pace. */
-  arrivals: { minutes: PathMinutes; at: string }[];
-  tasks: { id: "review" | "words" | "learn" | "practice"; done: boolean; count: number; target: number }[];
+  /** For every pace: when the goal is reached, and what today asks for. */
+  arrivals: { minutes: PathMinutes; at: string; tasks: PathTask[] }[];
+  tasks: PathTask[];
   /** The level the skills lead to. */
   level: GoalLevel;
   stages: PathStage[];

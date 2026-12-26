@@ -466,7 +466,8 @@ News from friends (`lib/friend-news.ts`: friend requests, unseen words, dictiona
 
 ## Word games (`SnakeView`, `SnakeBoard`, `FeedView`, `FeedStage`, `RunView`, `RunStage`, `SlopeView`, `SlopeStage`, `LockView`, `WordLock`, `CodeLock`, `RadioView`, `RadioSet`)
 
-Games live on their own page (`GamesView`). They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
+Games live on their own page (`GamesView`). On the tiles of the games that play the learner's own words (snake, feed, explain) one line says how
+many wait for review, or whose words they are when none do (`lib/own-words.ts`); its place is kept until it is known. They wear the app's own parts — `.card`, `StepProgress`, `LangBadge`,
 the buttons — and outlined tiles like every other pickable thing. The snake's body lies *under* the tiles and shows only
 in the gaps, so it never covers a letter; its eyes sit on the top edge of the last tile. The built word and every
 message share one fixed-height row above the board, where the playing hand does not hide them.
@@ -475,6 +476,8 @@ Help never costs work: a hint keeps the letters that are right, and each further
 Wherever the app shows or suggests a word in a studied language, it can be saved to the dictionary right there, in every part of the app (owner, 2026-12-25).
 After a game every word or phrase that is not in the dictionary has its own Save on its row (`GameSave`), in every game: hidden behind a
 tap on the word, it was not found (owner, 2026-12-24). Pressed, it stays and says "Saved". `GamePhrases` lists what a game with phrases of its own brought.
+Every game ends with one quiet step beside "Play again" (`GameNext`, the rule in `lib/game-next.ts`): back to the day's plan it was opened from, else
+the missed words in another word game, else another game open to the learner. Never an activity, and never more than one.
 Nothing makes the learner wait: a finished or skipped word leaves by itself, sooner on a tap, and stays only while it is open.
 On the board a quick flick up or down scrolls the page; a finger held a moment, or moved sideways, spells
 (`board-gesture.ts`). The board still shrinks until the whole game fits between header and dock.
@@ -488,7 +491,12 @@ A race against time always has a way out: "No hurry" and `prefers-reduced-motion
 game is played inside its card on every screen, never full screen (owner, 2026-12-24: only kids mode covers the screen);
 the stage takes the height left between header and dock. A level is passed when the monster is full (`goal` in the
 engine); a miss costs a star, never the game, unless the learner turned "Three lives" on before it: then hearts stand in place of the stars.
-The asked word is said after every answer, right or missed, and nothing waits for it. Level and stars are kept on the device. The timer never runs in a hidden tab or behind an open menu.
+The asked word is said after every answer, right or missed, and nothing waits for it.
+Before a game `FeedWay` offers "Read" or "Listen". By ear the monster says the word and the sweets are meanings: no answer is taken
+before the word sounds, no time runs until it is over, and the button that repeats it stays all the game. A word that cannot be heard (sound off, a load that
+failed or took five seconds) is shown in writing. After an answer the word stands there with its meaning; only a miss repeats it. Without
+pronunciation in the plan "Listen" wears the gem and opens the plans, and the game is read.
+Level and stars are kept on the device. The timer never runs in a hidden tab or behind an open menu.
 Every other game shares `GameLanguage` (the language badge opens the choice), `GameWord` (a played word opens its card: sound,
 translation, save), `GameHistory` (a fold under the game with every word played on this device, up to 200) and `WordGameSettings` (whether that card shows the translation at once).
 "Explain it to the monster" (`ExplainView`) is an ordinary card: the word, the monster with its speech bubble (the only status
@@ -515,8 +523,8 @@ shrinks, and a jump pressed at any moment of it reaches the word. In `slope-pair
 not merely sound worse: a family's strangers are taken only from them.
 A game drawn in a stage takes its frame from `.game-stage`, `.game-plate`, `GameStatus`, `GamePaused` and `useGamePause`.
 "Crack the code" (`LockView`, `WordLock`, `CodeLock`) trains what no other game does: understanding connected sentences and what
-follows from them. A game is five locks, one of every theme: four small riddles (home, station, doctor, work: who, what, where) and
-one with digits. On a riddle's lock all the words stay in sight, because it is solved by ruling them out; digits turn on dials by
+follows from them. A game is five locks: four of the twelve small riddles (who, what, where) and
+one with digits. A riddle does not come again while others are left; the device remembers which were told. One that was solved ends with a sentence of its own. On a riddle's lock all the words stay in sight, because it is solved by ruling them out; digits turn on dials by
 arrows, a finger, the arrow keys or a typed digit. Both are the same steel padlock (`LockBody`). Tries are not limited: a wrong code
 points at the first clue it breaks. Translations open one by one, the words on the lock by a button of their own; asking for
 either is help, and those locks come back at the end as clues to remember. Every clue of a riddle has a `SpeakButton`; its place is taken from
@@ -624,11 +632,19 @@ question or the day, then one floating button.
 - **Today comes first,** and all else is one card of folded rows: the steps to the next level, the topics, the goal and
   the pace, the test. The day has at most three parts (`dayParts`): repeating, new words (saving them, then learning them),
   the scene of the current step (`PathScene`). Only the one to do now has its count beside it. So there is no list of modes.
+  Under the button one quiet link does the words to repeat or to learn in a game instead (`gameOf` in `lib/path-stage.ts`):
+  the snake to repeat, "Feed the monster" to learn, in the language of the plan and under the same `?path=`.
 - **One button leads through the day** (owner, 2026-12-26: "after a round it is not clear what to do next"). A stage has no
   rounds: it deals cards until the plan has its words, only the words the plan counts (`/review/next?learnt=1`,
   `?unlearnt=1`), then says "Done", what comes next, and has "Next"; no figures of how it went. After the last stage come
   those skipped, then the plan. Half-way, the way on in `PathBar` is called "Skip", never "Next". At the end of a stage the
   page has the button and the bar steps aside (`nextOnPage`).
+  Every stage has its one button in the same place: among the new words it saves them, gets more while the plan wants more,
+  then leads on. A task that is done is ticked and struck through (owner, 2026-12-26).
+  The bar is one line in every language, no taller than its button (owner, 2026-12-26: a bubble of three lines was too fat):
+  the short name of the part, the count, the way on. Where it stands in the page and floats over nothing it has no fill.
+- **Another time a day plans the day anew** (owner, 2026-12-26), at the tap: the tasks for every pace come with the plan
+  (`arrivals`), and the new day stands right under the choice (`PathPace`). What was done today counts in it.
 - **Left half-way, it goes on from there.** The device remembers for the day the stage and the scene (`lib/path-place.ts`),
   the cards shown and the words picked (`lib/kept-today.ts`); "Continue" in the bar and on the plan leads back to them.
   On another device the day goes on from its first open stage.
@@ -636,7 +652,7 @@ question or the day, then one floating button.
   goes, puts up to three steps first and may offer another pace on a button. No figure, no mark, no message while it is
   thinking or when it fails. Two weeks later the words are gone from the page.
 - **The learner's topics run through all of it** (`lib/path-topics.ts`, core `learning-topics`): up to five, from the list or
-  in their own words. One is the topic of the day; the plan and the bar name it. New words, phrases, the mentor, a talk and
+  in their own words. One is the topic of the day; the new words of the day begin with it. New words, phrases, the mentor, a talk and
   the games on the dictionary (snake, feed, explain) follow them. Games and lessons written beforehand do not, and no
   screen says they do. Studying freely, the learner is not followed by them; they are kept for the way back.
 

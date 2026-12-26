@@ -1,4 +1,4 @@
-import { isLockLang, type LockLang, type Story } from "@polyglot/core/lock-books";
+import { isLockLang, type LockLang, STORIES, type Story } from "@polyglot/core/lock-books";
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { computed, ref, watch } from "vue";
 import { loadBooks } from "./code-lock/books";
@@ -7,7 +7,6 @@ import { fits, LOCK_LEVELS, type Lock, type LockClue, type LockLevel, makeGame, 
 import { haptic } from "./haptics";
 import { practiceStep } from "./practice-log";
 
-export const LOCKS_PER_GAME = THEMES.length;
 /** In `translated`: not a clue but the words on the lock. */
 export const WORDS = -1;
 /** On a dial of words before the first choice. */
@@ -50,10 +49,16 @@ interface Saved {
   language?: string;
   locks: PlayedLock[];
   index: number;
+  /** The riddles met in earlier games, the latest last. */
+  told: Story[];
 }
 
+/** The game's riddles the learner got to: those of a game left halfway are still new. */
+const met = ({ locks, index }: Saved): Story[] =>
+  locks.slice(0, index + 1).flatMap(({ theme }) => (theme === "numbers" ? [] : [theme]));
+
 function load(): Saved {
-  const first: Saved = { level: "easy", locks: [], index: 0 };
+  const first: Saved = { level: "easy", locks: [], index: 0, told: [] };
   try {
     const saved = { ...first, ...(JSON.parse(localStorage.getItem(KEY) ?? "{}") as Partial<Saved>) };
     const known =
@@ -62,6 +67,7 @@ function load(): Saved {
       ...saved,
       level: LOCK_LEVELS.find((level) => level === saved.level) ?? first.level,
       ...(known ? {} : { locks: [], index: 0 }),
+      told: Array.isArray(saved.told) ? saved.told.filter((story) => STORIES.includes(story)) : [],
     };
   } catch {
     return first;
@@ -69,7 +75,7 @@ function load(): Saved {
 }
 
 /**
- * "Crack the code": a lock of every theme, each with a few sentences in the studied language that leave one answer. Nothing here is
+ * "Crack the code": four riddles and a lock with digits, each a few sentences in the studied language that leave one answer. Nothing here is
  * the learner's own word, so nothing is graded; the browser makes the locks itself and needs no server.
  */
 export function useLockGame(studied: () => readonly string[], native: () => LockLang) {
@@ -142,7 +148,9 @@ export function useLockGame(studied: () => readonly string[], native: () => Lock
     if (!(await read(langs))) return;
     // Mixed languages take turns from a random one, so five locks never fall to a single language.
     const from = Math.floor(Math.random() * langs.length);
-    saved.value.locks = makeGame(saved.value.level).map((made, i) => ({
+    const before = met(saved.value);
+    saved.value.told = [...saved.value.told.filter((story) => !before.includes(story)), ...before];
+    saved.value.locks = makeGame(saved.value.level, saved.value.told).map((made, i) => ({
       ...made,
       lang: langs[(from + i) % langs.length] ?? FALLBACK,
       dials: Array.from({ length: CODE_LENGTH }, () => (made.theme === "numbers" ? 0 : UNSET)),

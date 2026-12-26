@@ -1,8 +1,8 @@
 import { topicWordsFirst } from "../learning-topics/topic-words.js";
 import { starterWords } from "../starter-words/starter-words.js";
-import { withoutNotes } from "../word-feed/options.js";
+import { fitsFeed, withoutNotes } from "../word-feed/options.js";
 import { shuffled } from "../word-snake/board.js";
-import { nativeClues } from "../word-snake/clues.js";
+import { MAX_CLUE_LETTERS, nativeClues } from "../word-snake/clues.js";
 import type { SnakeItem } from "../word-snake/items.js";
 import { pickSnakeItems } from "../word-snake/pick.js";
 import { playedBefore } from "../word-snake/played.js";
@@ -102,12 +102,17 @@ export async function startWordExplain(
       .filter(({ entryId, lang }) => entryId !== null || lang === picked.languageCode)
       .flatMap(({ entryId, starterId }) => entryId ?? starterId ?? []),
   );
-  const clues = nativeLang ? nativeClues([...due, ...ahead], nativeLang, (id) => codes.get(id)) : null;
+  const cluesUpTo = (letters: number) =>
+    nativeLang ? nativeClues([...due, ...ahead], nativeLang, (id) => codes.get(id), letters) : null;
+  const clues = cluesUpTo(Number.POSITIVE_INFINITY);
+  const shortClues = cluesUpTo(MAX_CLUE_LETTERS);
   return {
     languageCode: picked.languageCode,
     items: withGuests(picked.items, old, random).map((item) => {
       const native = item.entryId === null || item.clueLang === nativeLang ? null : clues?.get(item.entryId);
-      return { ...item, answer: withoutNotes(item.answer), ...(native && { clue: native, clueLang: nativeLang }) };
+      const answer = withoutNotes(item.answer);
+      const elsewhere = fitsFeed(answer) && (item.entryId === null || shortClues?.has(item.entryId) !== false);
+      return { ...item, answer, elsewhere, ...(native && { clue: native, clueLang: nativeLang }) };
     }),
     opener: EXPLAIN_OPENER[picked.languageCode] ?? null,
   };

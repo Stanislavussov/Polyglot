@@ -2,6 +2,7 @@
  * Spec — the Path leads from one page to the next:
  * 1. Every stage of the day has an address of its own, and the page it opens knows from it which stage this is.
  * 2. An address nobody made here is no stage.
+ *    The words to repeat and to learn have a game too, one the learner may open, under the same stage.
  * 3. The next stage is the first one after this that is still to do; after the last come those passed over; with none left, back to the Path.
  *    Coming back, the learner goes on with the stage they left, and with the scene they began, as long as it is not done.
  * 4. Practice opens the first skill still to do, by an address of its own on the Path; with every skill done, one of them again.
@@ -13,6 +14,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dayParts,
+  gameOf,
   isGuided,
   nextStage,
   pathStageIn,
@@ -78,6 +80,30 @@ describe("the address of a stage", () => {
   });
 });
 
+describe("the game of a stage", () => {
+  const all = () => true;
+
+  it("spells the words to repeat and recognises the new ones", () => {
+    expect(gameOf("de", "review", all)).toEqual({ page: "snake", href: "/learn/snake/?path=de.review" });
+    expect(gameOf("de", "learn", all)).toEqual({ page: "feed", href: "/learn/feed/?path=de.learn" });
+    expect(pathStageIn("?path=de.learn")).toEqual({ lang: "de", task: "learn" });
+  });
+
+  it("is one this learner may open, or none", () => {
+    expect(gameOf("de", "review", (game) => game === "feed")).toEqual({
+      page: "feed",
+      href: "/learn/feed/?path=de.review",
+    });
+    expect(gameOf("de", "learn", (game) => game === "snake")).toBeNull();
+    expect(gameOf("de", "review", () => false)).toBeNull();
+  });
+
+  it("is not there for saving words and for the scene", () => {
+    expect(gameOf("de", "words", all)).toBeNull();
+    expect(gameOf("de", "practice", all)).toBeNull();
+  });
+});
+
 describe("what comes next", () => {
   it("is the first stage after this one that is still to do", () => {
     expect(nextStage(plan(), "review")?.id).toBe("words");
@@ -112,6 +138,14 @@ describe("the parts of a day", () => {
     ]);
     expect(parts(["words"], [...all])[1]).toEqual(["new", "learn", false]);
     expect(parts(["words", "learn"], [...all])[1]).toEqual(["new", "learn", true]);
+  });
+
+  it("is half-way through the new words once they are saved", () => {
+    const shares = (done: string[]) =>
+      dayParts(plan(done, ["review", "words", "learn", "practice"])).map(({ share }) => share);
+    expect(shares([])).toEqual([0, 0, 0]);
+    expect(shares(["review", "words"])).toEqual([1, 0.5, 0]);
+    expect(shares(["words", "learn"])).toEqual([0, 1, 0]);
   });
 
   it("leaves out what the day does not ask for", () => {

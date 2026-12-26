@@ -30,6 +30,7 @@ import {
   gte,
   ilike,
   inArray,
+  isNotNull,
   isNull,
   lt,
   lte,
@@ -235,6 +236,9 @@ const isRecall = or(
   ne(wordReviewLog.rating, "again"),
   and(isNull(wordReviewLog.rating), ne(wordReviewLog.sessionType, "explain")),
 );
+
+/** A description the monster did not guess is no answer: the word stays due, and counted here it would stand in the day twice. */
+const isAnswer = or(isNotNull(wordReviewLog.rating), ne(wordReviewLog.sessionType, "explain"));
 
 /** Without an answer that shows the word is known, up to `before` when it is given. */
 function neverRecalled(before?: Date): SQL {
@@ -748,7 +752,7 @@ export const vocabularyRepository = {
         );
     const [due, repeated, unlearnt, learnt] = await Promise.all([
       words(and(dueForSrsFilter(userId, now), not(neverRecalled()))),
-      answered(not(neverRecalled(start))),
+      answered(and(isAnswer, not(neverRecalled(start)))),
       words(and(reviewableTranslationsOf(userId), neverRecalled())),
       answered(and(isRecall, neverRecalled(start))),
     ]);

@@ -465,7 +465,9 @@ export const api = {
   },
   progress: () => request<Progress>("GET", "/progress"),
   path: () => request<{ languages: PathLanguage[] }>("GET", `/path${zoneQuery()}`),
-  savePath: (patch: PathPatch) => request<{ languages: PathLanguage[] }>("PUT", `/path${zoneQuery()}`, patch),
+  // Kept alive: the link into a game sets the day going and leaves the page.
+  savePath: (patch: PathPatch) =>
+    request<{ languages: PathLanguage[] }>("PUT", `/path${zoneQuery()}`, patch, { keepalive: true }),
   pathScene: (body: { lang: string; skill: string; lines: MentorTurn[]; done: boolean[] }) =>
     request<SceneTurn>("POST", "/path/scene", body),
   pathAdvice: (language: string) =>

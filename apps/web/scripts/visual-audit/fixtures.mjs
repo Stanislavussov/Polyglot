@@ -177,6 +177,12 @@ export function fixtures(long, ui = "en") {
   ];
   const level = long ? "C1" : "B2";
   const texts = skillTextLang(ui);
+  const dayAt = (minutes) => {
+    const [cards, words] = { 10: [10, 3], 30: [20, 5], 60: [40, 7] }[minutes];
+    const all = Object.entries({ review: cards, words, learn: words, ...(minutes > 10 && { practice: 1 }) });
+    const next = process.env.PATH_DONE === "1" ? all.length : all.findIndex(([id]) => id === (process.env.PATH_NEXT ?? "practice"));
+    return all.map(([id, target], i) => ({ id, target, done: i < next, count: i < next ? target : 0 }));
+  };
   const path = {
     languages: [
       {
@@ -188,16 +194,11 @@ export function fixtures(long, ui = "en") {
           started: process.env.PATH_STARTED === "1",
           minutes: 30,
           arrivals: [
-            { minutes: 10, at: "2033-07-23T00:00:00Z" },
-            { minutes: 30, at: "2029-03-04T00:00:00Z" },
-            { minutes: 60, at: "2028-01-29T00:00:00Z" },
+            { minutes: 10, tasks: dayAt(10), at: "2033-07-23T00:00:00Z" },
+            { minutes: 30, tasks: dayAt(30), at: "2029-03-04T00:00:00Z" },
+            { minutes: 60, tasks: dayAt(60), at: "2028-01-29T00:00:00Z" },
           ],
-          tasks: [
-            { id: "review", done: true, count: 20, target: 20 },
-            { id: "words", done: true, count: 5, target: 5 },
-            { id: "learn", done: true, count: 5, target: 5 },
-            { id: "practice", done: process.env.PATH_DONE === "1", count: process.env.PATH_DONE === "1" ? 1 : 0, target: 1 },
-          ],
+          tasks: dayAt(30),
           level,
           advice: {
             text: long
@@ -371,7 +372,7 @@ export function fixtures(long, ui = "en") {
     "PUT /path": ({ skill, minutes, practicedToday }) => ({
       languages: path.languages.map((item) => {
         if (!item.plan) return item;
-        const tasks = item.plan.tasks.map((task) => (task.id === "practice" && practicedToday ? { ...task, done: true, count: 1 } : task));
+        const tasks = (minutes ? dayAt(minutes) : item.plan.tasks).map((task) => (task.id === "practice" && practicedToday ? { ...task, done: true, count: 1 } : task));
         const stages = item.plan.stages.map((stage) => ({ ...stage, skills: stage.skills.map((one) => (one.id === skill?.id ? { ...one, done: skill.done } : one)) }));
         return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, tasks, stages } };
       }),
@@ -473,7 +474,8 @@ export function fixtures(long, ui = "en") {
               ? [W.word, W.tr2, `${W.word} 2`, `${W.tr2} 2`].map((text) => ({ text, meaning: W.sentence }))
               : [{ text: "fed up", meaning: "сыт по горло" }, { text: "exactly", meaning: "именно" }],
           },
-    "POST /games/feed": {
+    // By ear the options are what the words mean, the same words in another language left out.
+    "POST /games/feed": ({ byEar }) => ({
       audio: "ok",
       game: createFeedSession(
         [
@@ -485,16 +487,21 @@ export function fixtures(long, ui = "en") {
         ].map(({ traps, ...item }, i) => {
           const options = traps.map(([text, lang, meaning]) => ({ text, lang, meaning }));
           options.splice(i % 3, 0, { text: item.answer, lang: "de", meaning: item.clue });
-          return { ...item, lang: "de", options, right: i % 3 };
+          if (!byEar) return { ...item, lang: "de", options, right: i % 3, elsewhere: true };
+          // A sweet holds at most 24 letters, no word of them over 11.
+          const others = [["окно", "das Fenster"], ["бабушка", "die Großmutter"], ["дом", "das Haus"]];
+          const texts = long ? ["неприятный", "добрый вечер, коллега", "расписание"] : others.map(([text], n) => (n === i % 3 ? item.clue : text));
+          const meanings = texts.map((text, n) => ({ text, meaning: n === i % 3 ? item.answer : others[n][1], lang: "ru" }));
+          return { ...item, lang: "de", byEar, options: meanings, right: i % 3, elsewhere: true };
         }),
       ),
-    },
+    }),
     "POST /games/explain": {
       audio: "ok",
       game: {
         languageCode: "de",
         items: [
-          { entryId: 1, answer: long ? W.word : "das Haus", clue: long ? W.sentence : "дом", kind: "word" },
+          { entryId: 1, answer: long ? W.word : "das Haus", clue: long ? W.sentence : "дом", kind: "word", elsewhere: true },
           { entryId: null, starterId: "bottle", answer: "Flasche", clue: W.tr, kind: "word" },
         ],
         opener: "Das ist etwas, das",

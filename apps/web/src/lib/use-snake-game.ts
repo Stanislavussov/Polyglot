@@ -12,7 +12,9 @@ import { computed, onScopeDispose, ref, shallowRef, watch } from "vue";
 import { useGameVoice } from "./game-voice";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
+import { type MissedWords, takeMissed } from "./missed-words";
 import { answersStuck, flushOutbox } from "./outbox";
+import type { DayStage } from "./path-stage";
 import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
 import { settings } from "./settings-store";
 import { type HistoryWord, historyOf, loadSnake, saveSnake, today } from "./snake-store";
@@ -63,9 +65,11 @@ export type SnakeStatus =
 
 /**
  * One visit to the word game. The rules run here, in the browser, through the core engine; the
- * server deals the words and takes each result as a review.
+ * server deals the words and takes each result as a review. `stage`: opened from the day's plan, in its language, until
+ * the learner picks another; their own choice stays as it was.
  */
-export function useSnakeGame() {
+export function useSnakeGame(stage: DayStage | null = null) {
+  let ofPlan = stage?.lang;
   const game = shallowRef<SnakeSession | null>(null);
   const phase = ref<"loading" | "failed" | "empty" | "ready">("loading");
   // The board just played stays on screen for a moment while the engine is already on the next word.
@@ -77,6 +81,8 @@ export function useSnakeGame() {
   let seen: number[] = [];
   let seenStarters: string[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** Words missed in another game, until they are dealt. */
+  let missed: MissedWords | null = null;
   /** The last wrong try at the word being played. */
   let wrongTry: string | undefined;
   const voice = useGameVoice(() => audio.value);
@@ -235,6 +241,7 @@ export function useSnakeGame() {
 
   async function playIn(code: string): Promise<void> {
     language.value = code;
+    ofPlan = undefined;
     await deal();
   }
 
@@ -245,7 +252,9 @@ export function useSnakeGame() {
     // Sent first: the server picks the next words by the schedule these results change.
     await flushOutbox();
     try {
-      const dealt = await learnApi.snakeGame({ seen, seenStarters, language: language.value });
+      const again = missed && { again: missed.again, againStarters: missed.againStarters };
+      const dealt = await learnApi.snakeGame({ seen, seenStarters, ...again, language: ofPlan ?? language.value });
+      missed = null;
       game.value = dealt.game;
       audio.value = dealt.audio;
       phase.value = dealt.game ? "ready" : "empty";
@@ -257,6 +266,7 @@ export function useSnakeGame() {
 
   async function open(): Promise<void> {
     const saved = loadSnake();
+    missed = takeMissed("snake");
     if (saved) {
       if (saved.unsent?.length) {
         adoptUnsent("snake", saved.unsent);
@@ -269,7 +279,7 @@ export function useSnakeGame() {
       if (saved.day === today()) {
         seen = saved.seen;
         seenStarters = saved.seenStarters ?? [];
-        if (saved.game.board && stillFits(saved.game)) {
+        if (!missed && saved.game.board && stillFits(saved.game) && (!ofPlan || saved.game.languageCode === ofPlan)) {
           game.value = saved.game;
           phase.value = "ready";
           void flushOutbox();
@@ -277,6 +287,7 @@ export function useSnakeGame() {
         }
       }
     }
+    if (missed) language.value = missed.language;
     await deal();
   }
 
