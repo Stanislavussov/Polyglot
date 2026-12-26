@@ -29,6 +29,10 @@ describe("precacheEntries", () => {
     expect(precacheEntries(["_astro/emoji-words.ru.CnTO3ehk.js"])).toEqual([]);
   });
 
+  it("leaves what the memes mean to be cached when the game is first opened", () => {
+    expect(precacheEntries(["_astro/meme-meanings.ru.CnTO3ehk.js"])).toEqual([]);
+  });
+
   it("caches the app's icons and manifest, never the worker itself", () => {
     expect(precacheEntries(["sw.js", "manifest.webmanifest", "favicon.svg", "icon-192.png"])).toEqual([
       "/favicon.svg",

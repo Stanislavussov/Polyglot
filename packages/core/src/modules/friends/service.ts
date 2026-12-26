@@ -106,8 +106,14 @@ export async function removeFriend(friends: FriendRepository, userId: number, ot
 }
 
 /** One link per learner, for any number of friends; each time they take it, it lives {@link INVITE_DAYS} more days. */
-export function shareInvite(friends: FriendRepository, userId: number, newToken: string, now: Date): Promise<string> {
-  return friends.keepInvite(userId, newToken, new Date(now.getTime() + INVITE_DAYS * DAY_MS), now);
+export function shareInvite(
+  friends: FriendRepository,
+  userId: number,
+  newToken: string,
+  now: Date,
+  climb = false,
+): Promise<string> {
+  return friends.keepInvite(userId, newToken, new Date(now.getTime() + INVITE_DAYS * DAY_MS), now, climb);
 }
 
 export async function openInvite(

@@ -17,10 +17,10 @@ export interface LinkWord {
   meanings: WordMeaning[];
 }
 
-/** What a friend's link opens. The inviter's id is told to their friends only. */
+/** What a friend's link opens. The inviter's id is told to their friends only. `climb`: it calls to climb together. */
 export type LinkAnswer =
-  | { status: "open" | "own"; inviter: LearnerProfile; word: LinkWord | null }
-  | { status: "friends"; friendId: number; inviter: LearnerProfile; word: LinkWord | null }
+  | { status: "open" | "own"; inviter: LearnerProfile; word: LinkWord | null; climb: boolean }
+  | { status: "friends"; friendId: number; inviter: LearnerProfile; word: LinkWord | null; climb: boolean }
   | { status: "expired" };
 
 async function seenBy(users: Users, userId: number, word: WordToShare): Promise<LinkWord> {
@@ -30,8 +30,12 @@ async function seenBy(users: Users, userId: number, word: WordToShare): Promise<
 
 async function answerFor(users: Users, userId: number, invite: InviteAnswer): Promise<LinkAnswer> {
   if (invite.status === "expired") return invite;
-  const { nickname, monster, userId: friendId, wordLink }: Inviter = invite.inviter;
-  const shown = { inviter: { nickname, monster }, word: wordLink && (await seenBy(users, userId, wordLink.word)) };
+  const { nickname, monster, userId: friendId, wordLink, climb }: Inviter = invite.inviter;
+  const shown = {
+    inviter: { nickname, monster },
+    word: wordLink && (await seenBy(users, userId, wordLink.word)),
+    climb,
+  };
   return invite.status === "friends" ? { status: "friends", friendId, ...shown } : { status: invite.status, ...shown };
 }
 

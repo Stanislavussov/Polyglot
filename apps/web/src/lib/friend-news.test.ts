@@ -16,6 +16,7 @@ const learner = (news: Partial<Me> = {}): Me => ({
   newWords: 0,
   newReactions: 0,
   dictionaryInvites: 0,
+  climbAsks: 0,
   features: { progress: true },
   ...news,
 });

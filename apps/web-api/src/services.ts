@@ -1,6 +1,7 @@
 import type {
   ArticleVocabularyRepository,
   BotSignalPort,
+  ClimbCompanionRepository,
   EncyclopediaPort,
   ExtensionConnectionRepository,
   FriendRepository,
@@ -79,6 +80,8 @@ export type WebServices = Pick<
   learnerProfileRepository: LearnerProfileRepository;
   /** Web-only until the bot shows shared words: who a learner shares words with. */
   friendRepository: FriendRepository;
+  /** Web-only: which friends climb together. */
+  climbCompanionRepository: ClimbCompanionRepository;
   /** Web-only until the bot shows shared words: the words friends sent each other. */
   sharedWordRepository: SharedWordRepository;
   /** Web-only: whether friends did something since an open page last asked. */

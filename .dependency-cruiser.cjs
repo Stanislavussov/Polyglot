@@ -172,7 +172,7 @@ module.exports = {
         path: "^packages/core/src/modules/([^/]+)/",
         // Modules with an explicit allow rule below are exempt from the default.
         pathNot:
-          "^packages/core/src/modules/(friends|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|meme-talk|product-features|placement|learning-path|learning-topics|mentor|grammar-track|limit-use)/",
+          "^packages/core/src/modules/(friends|climb-together|shared-words|shared-dictionaries|validation|translation|context-enrichment|notifications|expressions|tts|grammar-check|entitlements|translate-flow|word-picker|video-vocabulary|article-vocabulary|vocabulary|momentum|word-packs|conversation|lesson|quick-lookup|word-snake|word-feed|word-of-day|starter-words|game-phrases|promo|photo-words|photo-translate|word-explain|meme-talk|product-features|placement|learning-path|learning-topics|mentor|grammar-track|limit-use)/",
       },
       to: {
         path: "^packages/core/src/modules/",
@@ -286,6 +286,17 @@ module.exports = {
       to: {
         path: "^packages/core/src/modules/",
         pathNot: "^packages/core/src/modules/(friends|learner-profile|srs)/",
+      },
+    },
+    {
+      name: "core-climb-together-allowlist",
+      comment:
+        "climb-together shows friends (friends) where each other stands on the climb (learning-path) and whether they studied today (momentum)",
+      severity: "error",
+      from: { path: "^packages/core/src/modules/climb-together/" },
+      to: {
+        path: "^packages/core/src/modules/",
+        pathNot: "^packages/core/src/modules/(climb-together|friends|learning-path|momentum)/",
       },
     },
     {

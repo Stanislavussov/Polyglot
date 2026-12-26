@@ -25,6 +25,7 @@ export type {
 } from "./ports/article-vocabulary.repository.js";
 export { BOT_SIGNALS, type BotSignal, type BotSignalPort, botSignalPath } from "./ports/bot-signal.port.js";
 export type { CardTemplateRepository } from "./ports/card-template.repository.js";
+export type { ClimbCompanionRepository, ClimbConsent } from "./ports/climb-companion.repository.js";
 export type { ServiceContainer } from "./ports/container.js";
 export type {
   ConversationKind,
@@ -66,7 +67,13 @@ export type {
   MistakeSrsState,
   NewLearningMistake,
 } from "./ports/learning-mistake.repository.js";
-export type { LearningPathRepository, LearningPathState, PathAdvice } from "./ports/learning-path.repository.js";
+export type {
+  LearningPathRepository,
+  LearningPathState,
+  PathAdvice,
+  PathMonth,
+  SummarySpan,
+} from "./ports/learning-path.repository.js";
 export type { LoginVerifier, VerifiedLogin } from "./ports/login-verifier.port.js";
 export type { LookupSectionsRepository, StoredLookupSection } from "./ports/lookup-sections.repository.js";
 export type { MailMessage, MailPort } from "./ports/mail.port.js";
@@ -307,6 +314,7 @@ export {
   saveAllArticlePhrases,
   saveArticlePhrase,
 } from "./modules/article-vocabulary/index.js";
+export * from "./modules/climb-together/service.js";
 export * from "./modules/context-enrichment/index.js";
 export {
   answerLastTurn,
@@ -539,7 +547,7 @@ export * from "./modules/shared-dictionaries/study-rewards.js";
 export * from "./modules/shared-dictionaries/words.js";
 export { wordOfEntry } from "./modules/shared-words/for-learner.js";
 export * from "./modules/shared-words/link.js";
-export { isWordToken, newWordToken } from "./modules/shared-words/link-token.js";
+export { climbToken, inviteOf, isClimbToken, isWordToken, newWordToken } from "./modules/shared-words/link-token.js";
 export * from "./modules/shared-words/service.js";
 export * from "./modules/shared-words/telling.js";
 export * from "./modules/srs/index.js";

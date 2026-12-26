@@ -1,7 +1,14 @@
-import { type FriendRepository, type Friendship, isWordToken, readMonster } from "@polyglot/core";
+import {
+  type FriendRepository,
+  type Friendship,
+  inviteOf,
+  isClimbToken,
+  isWordToken,
+  readMonster,
+} from "@polyglot/core";
 import { and, count, desc, eq, gt, inArray, ne, or, sql } from "drizzle-orm";
 import { getDb } from "../connection.js";
-import { friendInvites, friendships, learnerProfiles, users, wordLinks } from "../schema.js";
+import { climbCompanions, friendInvites, friendships, learnerProfiles, users, wordLinks } from "../schema.js";
 
 const inPair = (userId: number) => or(eq(friendships.lowUserId, userId), eq(friendships.highUserId, userId));
 
@@ -64,6 +71,17 @@ export const friendRepository: FriendRepository = {
       const current: Friendship | null = row ? { requestedBy: row.requestedBy, status: row.status } : null;
       const next = decide(current, asked?.value ?? 0);
       if (next === current) return;
+      // Neither climbs beside a person who is no longer a friend, nor would after becoming friends anew.
+      if (current?.status === "friends" && next?.status !== "friends") {
+        await tx
+          .delete(climbCompanions)
+          .where(
+            and(
+              inArray(climbCompanions.userId, [userId, otherId]),
+              inArray(climbCompanions.friendId, [userId, otherId]),
+            ),
+          );
+      }
       if (!next) {
         await tx.delete(friendships).where(samePair);
         return;
@@ -76,15 +94,17 @@ export const friendRepository: FriendRepository = {
     });
   },
 
-  async keepInvite(userId, newToken, expiresAt, now) {
+  async keepInvite(userId, newToken, expiresAt, now, climb = false) {
+    const works = sql`${friendInvites.expiresAt} > ${now.toISOString()}::timestamptz`;
     // One statement, so two taps at once end with one link.
     const rows = await getDb()
       .insert(friendInvites)
-      .values({ userId, token: newToken, expiresAt })
+      .values({ userId, token: newToken, expiresAt, climb })
       .onConflictDoUpdate({
         target: friendInvites.userId,
         set: {
-          token: sql`case when ${friendInvites.expiresAt} > ${now.toISOString()}::timestamptz then ${friendInvites.token} else ${newToken} end`,
+          token: sql`case when ${works} then ${friendInvites.token} else ${newToken} end`,
+          climb: sql`(${works} and ${friendInvites.climb}) or ${climb}`,
           expiresAt,
         },
       })
@@ -104,17 +124,19 @@ export const friendRepository: FriendRepository = {
         .limit(1);
       if (!row) return null;
       const { linkId, word, monster, ...rest } = row;
-      return { ...rest, monster: readMonster(monster), wordLink: { id: linkId, word } };
+      return { ...rest, monster: readMonster(monster), wordLink: { id: linkId, word }, climb: false };
     }
     const rows = await getDb()
-      .select(person)
+      .select({ ...person, climb: friendInvites.climb })
       .from(friendInvites)
       .innerJoin(users, and(eq(users.id, friendInvites.userId), eq(users.isActive, true)))
       .innerJoin(learnerProfiles, eq(learnerProfiles.userId, users.id))
-      .where(and(eq(friendInvites.token, token), gt(friendInvites.expiresAt, now)))
+      .where(and(eq(friendInvites.token, inviteOf(token)), gt(friendInvites.expiresAt, now)))
       .limit(1);
     const row = rows[0];
-    return row ? { ...row, monster: readMonster(row.monster), wordLink: null } : null;
+    return row
+      ? { ...row, monster: readMonster(row.monster), wordLink: null, climb: row.climb && isClimbToken(token) }
+      : null;
   },
 
   async dropInvites(userId) {

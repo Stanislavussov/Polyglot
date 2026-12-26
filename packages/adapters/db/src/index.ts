@@ -35,6 +35,7 @@ export { articleVocabularyRepository } from "./repositories/article-vocabulary.r
 export type { StoredBotSession } from "./repositories/bot-session.repository.js";
 export { BOT_SESSION_VERSION, botSessionRepository } from "./repositories/bot-session.repository.js";
 export { cardTemplateRepository } from "./repositories/card-template.repository.js";
+export { climbCompanionRepository } from "./repositories/climb-companion.repository.js";
 export { conversationRepository } from "./repositories/conversation.repository.js";
 export type {
   DictionaryLookupLogList,
