@@ -1,6 +1,6 @@
 /* A wrapped sweet of "Feed the monster": on its stage and in its picture among the games. Its colour comes as --candy. */
 .sweet {
-  height: 64px;
+  height: var(--sweet-height, 64px);
   padding: 0 11px;
   line-height: 1.15;
   color: var(--color-candy-ink);
@@ -10,9 +10,9 @@
 .sweet::after {
   content: "";
   position: absolute;
-  top: 10px;
+  top: 16%;
   width: 19px;
-  height: 44px;
+  height: 69%;
   background: repeating-linear-gradient(
     0deg,
     color-mix(in srgb, var(--candy) 72%, var(--color-scrim)) 0 4px,
@@ -36,7 +36,7 @@
   height: 100%;
   place-items: center;
   overflow: hidden;
-  border-radius: 26px;
+  border-radius: calc(var(--sweet-height, 64px) * 0.4);
   padding: 0 4px;
   text-align: center;
   background: linear-gradient(
