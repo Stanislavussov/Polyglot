@@ -86,7 +86,7 @@ import { DEFAULT_MONSTER } from "@polyglot/core/learner-profile";
 import { Coins, Heart, HeartPlus, Lightbulb, Magnet, Shield } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { t } from "../vue/i18n";
-import { loadPart } from "../lib/load-part";
+import { loadPart } from "../platform/load-part";
 import { ownMonster } from "../vue/own-monster";
 import type { RunEngine, RunEngineOptions, RunHud, RunMove, RunResult } from "../lib/phrase-run/engine";
 import type { RunPhrase } from "@polyglot/core/run-phrases";

@@ -25,7 +25,7 @@ import type { CountedFeatureId, OpenedFeatureId, PlanRowId } from "../lib/plan-r
 import type { PlanInfo, PlanOffer } from "../lib/types";
 import { client } from "./client";
 import { t } from "./i18n";
-import { ACTIVITY_GROUPS, GAMES } from "./learn-modes";
+import { MODE_ICON } from "./learn-icons";
 import { me, refreshMe } from "./me";
 
 // What decides how a paid button behaves, so that no component does:
@@ -111,19 +111,14 @@ export const COUNTED_FEATURES: Record<CountedFeatureId, FeatureLook & { of: (pla
 const isOpenedFeature = (id: GroupedFeatureId): id is OpenedFeatureId => id !== "videos";
 const OPENED_FEATURE_IDS = GROUPED_FEATURE_IDS.filter(isOpenedFeature);
 
-const PAGE_ICONS = new Map<string, Component>(
-  [...GAMES, ...ACTIVITY_GROUPS.flatMap(({ modes }) => modes)].map(({ page, icon }) => [page, icon]),
-);
+const PAGE_ICONS: Readonly<Partial<Record<string, Component>>> = MODE_ICON;
 
 /** Games and activities look and are called as their tiles do. */
 const OPENED_FEATURES = Object.fromEntries(
   OPENED_FEATURE_IDS.map((id) => {
     const label = groupedFeatureLabel(id);
     const about = id === "photo" ? "web.paid.about.photo" : `web.learn.hub.${id}.desc`;
-    return [
-      id,
-      { icon: PAGE_ICONS.get(id) ?? (id === "path" ? FlagTriangleRight : Camera), label, short: label, about },
-    ];
+    return [id, { icon: PAGE_ICONS[id] ?? (id === "path" ? FlagTriangleRight : Camera), label, short: label, about }];
   }),
 ) as Record<OpenedFeatureId, FeatureLook>;
 

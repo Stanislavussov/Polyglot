@@ -1,10 +1,10 @@
 <template>
   <div v-if="missed.length > 0" class="space-y-2">
     <h3 class="text-xl font-semibold">{{ t(titles.missed) }}</h3>
-    <GamePhraseList :phrases="missed" :saved="saved" :failed="failed" :audio="audio" :short="short" @listen="emit('listen', $event)" @save="save" />
+    <GamePhraseList :phrases="missed" :saved="saved" :failed="failed" :audio="audio" :short="short" @listen="emit('listen', $event)" @save="phrases.save" />
   </div>
   <CardFold v-if="right.length > 0" :label="t(titles.right, { count: right.length })">
-    <GamePhraseList :phrases="right" :saved="saved" :failed="failed" :audio="audio" :short="short" @listen="emit('listen', $event)" @save="save" />
+    <GamePhraseList :phrases="right" :saved="saved" :failed="failed" :audio="audio" :short="short" @listen="emit('listen', $event)" @save="phrases.save" />
   </CardFold>
 </template>
 
@@ -12,8 +12,9 @@
 import type { FeatureState } from "@polyglot/core/paid-features";
 import { onMounted } from "vue";
 import { t } from "../vue/i18n";
-import type { PhraseGame } from "../lib/learn-types";
-import { type PlayedPhrase, useGamePhrases } from "../lib/use-game-phrases";
+import { createGamePhrases } from "../client/game-phrases";
+import type { PhraseGame, PlayedPhrase } from "../lib/learn-types";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import CardFold from "./CardFold.vue";
 import GamePhraseList from "./GamePhraseList.vue";
 
@@ -32,6 +33,7 @@ const props = withDefaults(
 );
 const emit = defineEmits<{ listen: [id: string] }>();
 
-const { failed, lookUp, save, saved } = useGamePhrases(props.game);
-onMounted(() => lookUp([...props.missed, ...props.right].map(({ id }) => id)));
+const phrases = useScreen(createGamePhrases, { game: props.game, phrases: [...props.missed, ...props.right] });
+const { failed, saved } = fieldsOf(phrases);
+onMounted(phrases.lookUp);
 </script>

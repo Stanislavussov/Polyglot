@@ -209,7 +209,7 @@ import { loadSettings, reminders, restoreSettings, settings } from "../vue/setti
 import { restoreTriedOut } from "../vue/tried-out";
 import type { PageName } from "../lib/types";
 import { flushOutbox } from "../vue/outbox";
-import { isGamesPage } from "../vue/learn-modes";
+import { isGamesPage } from "../lib/learn-modes";
 import { isGuided, pathStageIn } from "../lib/path-stage";
 import { modeOfPage, practiceStep } from "../vue/practice-log";
 import { askForSignInSheet, endSecondWayOffer, secondWayOffer } from "../lib/second-way";

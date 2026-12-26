@@ -1,3 +1,4 @@
+import type { LockBook, LockLang } from "@polyglot/core/lock-books";
 import type { Picture } from "../lib/photo-image";
 import type { PlacedWord } from "../lib/photo-selection";
 import type { Api } from "./api";
@@ -111,6 +112,35 @@ export interface Player {
   play: (sound: Blob) => Promise<void>;
 }
 
+/** One sound after another from the same place, which a phone lets sound once a tap has. */
+export interface Speaker {
+  /** Inside a tap, and silent: iOS plays later only what a finger first started. */
+  unlock: () => void;
+  /** Resolves when it begins to sound, rejects when it may not. `onOver`: its end, however it came. */
+  play: (sound: Blob, onOver: () => void) => Promise<void>;
+  stop: () => void;
+}
+
+export interface Speakers {
+  open: () => Speaker;
+}
+
+/** "system": as the device has it. */
+export type ThemeChoice = "system" | "light" | "dark";
+
+/** The look of the whole app on this device. */
+export interface Look {
+  theme: () => ThemeChoice;
+  /** Puts it on, and keeps it. */
+  wear: (theme: ThemeChoice) => void;
+  deviceIsDark: () => boolean;
+}
+
+/** The riddles of "Crack the code", a book for each language: too large to come with the app at once. */
+export interface LockLibrary {
+  read: (lang: LockLang) => Promise<LockBook>;
+}
+
 /** A photo upright, no larger than it has to be, and without the place and device a camera writes into it. */
 export interface Photo extends Picture {
   jpeg: Blob;
@@ -181,6 +211,9 @@ export interface Ports {
   clipboard: Clipboard;
   recorder: Recorder;
   player: Player;
+  speakers: Speakers;
+  look: Look;
+  lockLibrary: LockLibrary;
   photos: Photos;
   serverPlan: ServerPlan;
   serverWrites: ServerWrites;

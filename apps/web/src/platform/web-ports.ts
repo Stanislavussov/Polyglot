@@ -6,6 +6,7 @@ import { haptic } from "./haptics";
 import { keptToday } from "./kept-today";
 import { learnApi } from "./learn-api";
 import { lessonApi } from "./lesson-api";
+import { lockLibrary } from "./lock-books";
 import { photos } from "./photos";
 import { player } from "./player";
 import { presence } from "./presence";
@@ -14,7 +15,9 @@ import { release } from "./required-update";
 import { request } from "./server";
 import { onServerPlan } from "./server-plan";
 import { onServerWrite } from "./server-writes";
+import { speakers } from "./speakers";
 import { talkApi } from "./talk-api";
+import { look } from "./theme";
 
 type Messages = Record<string, string>;
 // Lazy per-language chunks: a learner downloads only English and their own language.
@@ -88,6 +91,9 @@ export const webPorts: Ports = {
   },
   recorder,
   player,
+  speakers,
+  look,
+  lockLibrary,
   photos,
   serverPlan: { follow: (listener) => onServerPlan(listener) },
   serverWrites: { follow: (listener) => onServerWrite(listener) },

@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { t } from "../vue/i18n";
-import { activityGroups } from "../vue/learn-modes";
+import { activityGroups } from "../lib/learn-modes";
 import { useLearnFeatures } from "../vue/use-learn-features";
 import LearnTiles from "./LearnTiles.vue";
 

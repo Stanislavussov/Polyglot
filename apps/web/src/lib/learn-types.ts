@@ -173,3 +173,15 @@ export interface SaveResult {
   saved: number;
   alreadySaved: boolean;
 }
+
+/** A phrase met in a game that brings its own. */
+export interface PlayedPhrase {
+  id: string;
+  /** Absent for English, the one language most games with phrases of their own have. */
+  lang?: string;
+  text: string;
+  meaning?: { lang: string; text: string };
+  example?: string;
+  /** False without a meaning in the learner's own language: there is nothing to put on the card. */
+  savable: boolean;
+}

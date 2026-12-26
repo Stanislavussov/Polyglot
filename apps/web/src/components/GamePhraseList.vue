@@ -21,7 +21,7 @@ import type { FeatureState } from "@polyglot/core/paid-features";
 import { shallowRef } from "vue";
 import { t } from "../vue/i18n";
 import { showPlansFor } from "../vue/paid-features";
-import type { PlayedPhrase } from "../lib/use-game-phrases";
+import type { PlayedPhrase } from "../lib/learn-types";
 import GameSave from "./GameSave.vue";
 import SpeakButton from "./SpeakButton.vue";
 

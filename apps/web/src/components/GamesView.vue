@@ -8,15 +8,16 @@
 <script setup lang="ts">
 import { computed, onMounted } from "vue";
 import { t } from "../vue/i18n";
-import { games } from "../vue/learn-modes";
-import { useOwnWords } from "../lib/own-words";
+import { games } from "../lib/learn-modes";
+import { createOwnWords } from "../client/own-words";
 import { useLearnFeatures } from "../vue/use-learn-features";
+import { useScreen } from "../vue/use-screen";
 import LearnTiles from "./LearnTiles.vue";
 
 const features = useLearnFeatures();
 const modes = computed(() => games(features.value));
-const { line, load } = useOwnWords();
+const own = useScreen(createOwnWords);
 /** The others have phrases of their own. */
-const notes = computed(() => ({ snake: line.value, feed: line.value, explain: line.value }));
-onMounted(load);
+const notes = computed(() => ({ snake: own.line(), feed: own.line(), explain: own.line() }));
+onMounted(own.load);
 </script>

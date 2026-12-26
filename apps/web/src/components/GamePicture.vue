@@ -70,7 +70,7 @@
 
 <script setup lang="ts">
 import { useId } from "vue";
-import type { GamePage } from "../vue/learn-modes";
+import type { GamePage } from "../lib/learn-modes";
 import FeedMonster from "./FeedMonster.vue";
 import FeedScene from "./FeedScene.vue";
 import MonsterBody from "./MonsterBody.vue";

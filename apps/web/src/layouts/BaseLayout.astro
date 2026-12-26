@@ -43,7 +43,7 @@ const { title } = Astro.props;
         if (typeof s.width === "number") root.style.setProperty("--sidebar-w", Math.min(420, Math.max(220, s.width)) + "px");
         if (s.collapsed === true) root.classList.add("sidebar-collapsed");
       } catch {}
-      // The chosen theme before first paint, so a dark choice never flashes light. Key mirrors lib/theme.ts.
+      // The chosen theme before first paint, so a dark choice never flashes light. Key mirrors platform/theme.ts.
       try {
         const theme = localStorage.getItem("web.theme");
         if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;

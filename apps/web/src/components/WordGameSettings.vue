@@ -13,6 +13,6 @@
 <script setup lang="ts">
 import { Gamepad2 } from "lucide-vue-next";
 import { t } from "../vue/i18n";
-import { showGameTranslation } from "../lib/word-game-settings";
+import { showGameTranslation } from "../vue/word-game-settings";
 import SettingsRow from "./SettingsRow.vue";
 </script>

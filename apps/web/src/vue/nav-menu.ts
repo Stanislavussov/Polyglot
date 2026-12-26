@@ -13,8 +13,8 @@ import {
 } from "lucide-vue-next";
 import type { Component } from "vue";
 import type { Hue } from "../lib/hues";
+import { isGamesPage, isLearnPage } from "../lib/learn-modes";
 import type { PageName } from "../lib/types";
-import { isGamesPage, isLearnPage } from "./learn-modes";
 
 interface MenuItem {
   page: PageName;

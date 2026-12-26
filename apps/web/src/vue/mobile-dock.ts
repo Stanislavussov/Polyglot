@@ -1,6 +1,6 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
+import { isGamesPage, isLearnPage } from "../lib/learn-modes";
 import type { PageName } from "../lib/types";
-import { isGamesPage, isLearnPage } from "./learn-modes";
 
 // Phones keep the quick buttons in a panel at the bottom; the shell pads the page by its height so nothing hides behind it.
 // The text box lives at the top of the page, as in DeepL: a box docked over the keyboard needed the keyboard's height,

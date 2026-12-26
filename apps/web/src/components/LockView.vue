@@ -6,7 +6,7 @@
     <div v-if="phase === 'loading'" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
     <div v-else-if="phase === 'failed'" role="alert" class="card space-y-4">
       <p class="text-base">{{ t("web.common.error") }}</p>
-      <button type="button" class="btn-primary" @click="retry">{{ t("web.common.retry") }}</button>
+      <button type="button" class="btn-primary" @click="game.retry">{{ t("web.common.retry") }}</button>
     </div>
 
     <div v-else-if="phase === 'playing' && lock" class="card game space-y-4">
@@ -21,12 +21,12 @@
           <h2 ref="heading" tabindex="-1" class="sr-only">{{ t("web.lock.clues") }}</h2>
           <LangBadge v-if="language === ALL_LANGUAGES" :code="lock.lang" />
           <div v-if="story" class="space-y-1">
-            <p :lang="lock.lang" class="break-words text-xl font-semibold">{{ story.intro }}</p>
-            <p v-if="ownStory" :lang="into" class="break-words text-sm text-ink-muted">{{ ownStory.intro }}</p>
+            <p :lang="lock.lang" class="break-words text-xl font-semibold">{{ story.text.intro }}</p>
+            <p v-if="story.own" :lang="into" class="break-words text-sm text-ink-muted">{{ story.own.intro }}</p>
           </div>
           <ol class="space-y-2">
             <li
-              v-for="(clue, i) in lock.clues"
+              v-for="({ clue, ...said }, i) in clues"
               :key="i"
               ref="clueRows"
               tabindex="-1"
@@ -41,16 +41,16 @@
                 :key="lockSentenceId(lock.lang, clue.story, clue.id)"
                 :lock-text-id="lockSentenceId(lock.lang, clue.story, clue.id)"
                 :lang="lock.lang"
-                :text="sayClue(clue, lock.lang)"
-                :access="speech(lock.lang)"
+                :text="said.text"
+                :access="game.speech(lock.lang)"
                 @locked="showPlansFor"
                 @notice="unheard = { clue: i, key: $event }"
               />
               <div class="min-w-0 flex-1">
-                <ClueText :clue="clue" :lang="lock.lang" :into="into" :translated="isTranslated(i)" />
+                <ClueText :clue="said" :into="into" :translated="game.isTranslated(i)" />
                 <p v-if="unheard?.clue === i" role="status" class="text-sm text-ink-muted">{{ t(unheard.key) }}</p>
               </div>
-              <button v-if="!isTranslated(i)" type="button" class="btn-icon" :aria-label="t('web.lock.translate', { n: i + 1 })" :title="t('web.games.reveal')" @click="showTranslation(i)">
+              <button v-if="!game.isTranslated(i)" type="button" class="btn-icon" :aria-label="t('web.lock.translate', { n: i + 1 })" :title="t('web.games.reveal')" @click="showTranslation(i)">
                 <Languages class="size-4" aria-hidden="true" />
               </button>
             </li>
@@ -61,36 +61,36 @@
           <WordLock
             v-if="story"
             :key="`words-${index}`"
-            :text="story"
+            :text="story.text"
             :lang="lock.lang"
-            :translation="ownStory"
+            :translation="story.own"
             :into="into"
             :chosen="lock.dials"
             :open="lock.outcome !== null"
             :shut="against !== null"
             :label="t('web.lock.title')"
-            @turn="turn"
+            @turn="game.turn"
             @submit="open"
           />
-          <CodeLock v-else :key="`digits-${index}`" :dials="lock.dials" :open="lock.outcome !== null" :shut="against !== null" :label="t('web.lock.title')" @turn="turn" @submit="open" />
+          <CodeLock v-else :key="`digits-${index}`" :dials="lock.dials" :open="lock.outcome !== null" :shut="against !== null" :label="t('web.lock.title')" @turn="game.turn" @submit="open" />
           <!-- The height of two lines is held, so the buttons stay where the finger left them. -->
           <div role="status" class="grid min-h-12 place-items-center text-center text-base">
             <p v-if="lock.outcome" class="break-words">
               <b v-if="lock.outcome === 'opened'">{{ t("web.lock.opened") }}{{ " " }}</b>
               <!-- The words of the answer stand chosen on the dials above; a riddle that was solved gets its last line instead. -->
               <template v-if="lock.outcome === 'opened' && story">
-                <span :lang="lock.lang">{{ story.ending }}</span>
-                <span v-if="ownStory" :lang="into" class="block text-sm text-ink-muted">{{ ownStory.ending }}</span>
+                <span :lang="lock.lang">{{ story.text.ending }}</span>
+                <span v-if="story.own" :lang="into" class="block text-sm text-ink-muted">{{ story.own.ending }}</span>
               </template>
-              <template v-else>{{ t("web.lock.code", { code: sayAnswer(lock.theme, lock.code, lock.lang) }) }}</template>
+              <template v-else>{{ t("web.lock.code", { code: game.answer() }) }}</template>
             </p>
             <p v-else-if="against !== null" class="text-danger">{{ t("web.lock.against", { n: against + 1 }) }}</p>
           </div>
           <div class="flex flex-wrap justify-center gap-2">
-            <button v-if="lock.outcome" ref="nextButton" type="button" class="btn-primary flex-1" @click="goOn">{{ t(isLast ? "web.welcome.finish" : "web.lock.next") }}</button>
+            <button v-if="lock.outcome" ref="nextButton" type="button" class="btn-primary flex-1" @click="goOn">{{ t(game.isLast() ? "web.welcome.finish" : "web.lock.next") }}</button>
             <template v-else>
-              <button type="button" class="btn-primary flex-1" :disabled="!isSet" @click="open">{{ t("web.lock.open") }}</button>
-              <button v-if="story && !ownStory" type="button" class="btn-secondary" @click="translate(WORDS)"><Languages class="size-4 shrink-0" aria-hidden="true" />{{ t("web.lock.words") }}</button>
+              <button type="button" class="btn-primary flex-1" :disabled="!game.isSet()" @click="open">{{ t("web.lock.open") }}</button>
+              <button v-if="story && !story.own" type="button" class="btn-secondary" @click="game.translate(WORDS)"><Languages class="size-4 shrink-0" aria-hidden="true" />{{ t("web.lock.words") }}</button>
               <button type="button" class="btn-secondary" @click="giveUp">{{ t("web.lock.show") }}</button>
             </template>
           </div>
@@ -104,13 +104,13 @@
           <MonsterFigure class="h-20 shrink-0" :monster="ownMonster" face="happy" />
           <div class="min-w-0 space-y-1">
             <h2 ref="heading" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t("web.snake.done") }}</h2>
-            <p class="text-base text-ink-muted">{{ t("web.lock.result", { clean, total: LOCKS_PER_GAME }) }}</p>
+            <p class="text-base text-ink-muted">{{ t("web.lock.result", { clean: game.clean(), total: LOCKS_PER_GAME }) }}</p>
           </div>
         </div>
         <div v-if="toRemember.length > 0" class="space-y-2">
           <h3 class="text-xl font-semibold">{{ t("web.lock.remember") }}</h3>
           <ul class="divide-y divide-line">
-            <li v-for="({ clue, lang }, i) in toRemember" :key="i" class="py-3"><ClueText :clue="clue" :lang="lang" :into="into" translated /></li>
+            <li v-for="(clue, i) in toRemember" :key="i" class="py-3"><ClueText :clue="clue" :into="into" translated /></li>
           </ul>
         </div>
       </template>
@@ -119,11 +119,11 @@
         <p class="min-w-0 text-base">{{ t("web.lock.intro") }}</p>
       </div>
 
-      <FeedLanguages :model-value="language" @update:model-value="playIn" />
+      <FeedLanguages :model-value="language" @update:model-value="game.playIn" />
       <div role="group" aria-labelledby="lock-level" class="space-y-2">
         <p id="lock-level" class="text-base font-medium">{{ t("web.lock.level") }}</p>
         <div class="flex flex-wrap gap-2">
-          <ToggleChip v-for="option in LOCK_LEVELS" :key="option" :pressed="level === option" @click="choose(option)">{{ t(`web.lock.level.${option}`) }}</ToggleChip>
+          <ToggleChip v-for="option in LOCK_LEVELS" :key="option" :pressed="level === option" @click="game.choose(option)">{{ t(`web.lock.level.${option}`) }}</ToggleChip>
         </div>
         <p class="min-h-12 text-base text-ink-muted" aria-live="polite">{{ t(`web.lock.about.${level}`) }}</p>
       </div>
@@ -132,25 +132,22 @@
       </div>
       <GameNext v-if="phase === 'done'" game="lock" :language="language" />
       <!-- Last, because there may be forty-eight: above the choices they would hide them. -->
-      <GamePhrases v-if="phase === 'done'" short game="lock" :titles="WORD_TITLES" :missed="wordsOf(stories.helped)" :right="wordsOf(stories.clean)" :audio="speech(playedLang)" />
+      <GamePhrases v-if="phase === 'done'" short game="lock" :titles="WORD_TITLES" :missed="words.helped" :right="words.clean" :audio="game.speech(game.playedLang())" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { isLockLang, type LockLang, lockSentenceId } from "@polyglot/core/lock-books";
-import type { FeatureState } from "@polyglot/core/paid-features";
+import { lockSentenceId } from "@polyglot/core/lock-books";
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { Languages, X } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
-import { lockWords, sayAnswer, sayClue, storyText } from "../lib/code-lock/books";
+import { createLockGame, WORDS } from "../client/lock-game";
 import { LOCK_LEVELS, LOCKS_PER_GAME } from "../lib/code-lock/puzzle";
-import { lang as siteLang, t } from "../vue/i18n";
+import { t } from "../vue/i18n";
 import { ownMonster } from "../vue/own-monster";
-import { featureAccess, showPlansFor } from "../vue/paid-features";
-import { settings } from "../vue/settings";
-import { type PlayedStory, useLockGame, WORDS } from "../lib/use-lock-game";
-import type { PlayedPhrase } from "../lib/use-game-phrases";
+import { showPlansFor } from "../vue/paid-features";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BackLink from "./BackLink.vue";
 import ClueText from "./ClueText.vue";
 import CodeLock from "./CodeLock.vue";
@@ -166,71 +163,33 @@ import StepProgress from "./StepProgress.vue";
 import ToggleChip from "./ToggleChip.vue";
 import WordLock from "./WordLock.vue";
 
-/** What clues are translated into; the site's language stands in for one the game does not speak. */
-const into = computed<LockLang>(
-  () => [settings.value?.nativeLang ?? "", siteLang.value].find(isLockLang) ?? "en",
-);
-
-const {
-  against,
-  choose,
-  clean,
-  index,
-  isSet,
-  language,
-  level,
-  lock,
-  next,
-  phase,
-  playIn,
-  resume,
-  retry,
-  showCode,
-  start,
-  stories,
-  toRemember,
-  translate,
-  tryCode,
-  turn,
-} = useLockGame(
-  () => settings.value?.learningLangs ?? [],
-  () => into.value,
-);
-onMounted(resume);
+const game = useScreen(createLockGame);
+const { against } = fieldsOf(game);
+const phase = computed(game.phase);
+const lock = computed(game.lock);
+const language = computed(game.language);
+const into = computed(game.into);
+const story = computed(game.story);
+const clues = computed(game.clues);
+const words = computed(game.words);
+const toRemember = computed(game.toRemember);
+const level = computed(() => game.get().saved.level);
+const index = computed(() => game.get().saved.index);
+onMounted(game.resume);
 
 const heading = useTemplateRef<HTMLElement>("heading");
 const clueRows = useTemplateRef<HTMLElement[]>("clueRows");
 const nextButton = useTemplateRef<HTMLElement>("nextButton");
-const isLast = computed(() => index.value === LOCKS_PER_GAME - 1);
+const WORD_TITLES = { missed: "web.lock.wordsHelped", right: "web.lock.wordsClean" };
 
-const story = computed(() => (lock.value ? storyText(lock.value.theme, lock.value.lang) : null));
-/** The story in the learner's own language, once they asked for its words. */
-const ownStory = computed(() =>
-  lock.value?.translated.includes(WORDS) ? storyText(lock.value.theme, into.value) : null,
-);
-
-// Someone who studies none of the game's languages plays in English; the server speaks and saves only a studied one.
-const studies = (lang: string): boolean => settings.value?.learningLangs.includes(lang) === true;
-const speech = (lang: string): FeatureState => (studies(lang) ? featureAccess("pronunciation") : "off");
 /** The clue whose sound did not come, and why. */
 const unheard = ref<{ clue: number; key: string } | null>(null);
-
-const WORD_TITLES = { missed: "web.lock.wordsHelped", right: "web.lock.wordsClean" };
-const wordsOf = (played: readonly PlayedStory[]): PlayedPhrase[] =>
-  played.flatMap(({ story, lang }) =>
-    lockWords(story, lang, into.value, studies(lang) && settings.value?.nativeLang === into.value && lang !== into.value),
-  );
-
-const playedLang = computed(() => [...stories.value.helped, ...stories.value.clean][0]?.lang ?? "");
-
-/** Translations opened after the lock: free to look at, and not all at once, since they would push the lock down. */
-const lookedUp = ref<number[]>([]);
-const isTranslated = (clue: number): boolean =>
-  lock.value?.translated.includes(clue) === true || lookedUp.value.includes(clue);
-watch(lock, () => {
-  lookedUp.value = [];
-  unheard.value = null;
-});
+watch(
+  () => lock.value?.clues,
+  () => {
+    unheard.value = null;
+  },
+);
 
 // Every press here takes its own button away, so focus goes to what took its place.
 async function focusHeading(): Promise<void> {
@@ -239,23 +198,22 @@ async function focusHeading(): Promise<void> {
 }
 
 async function begin(): Promise<void> {
-  await start();
+  await game.start();
   await focusHeading();
 }
 
 async function goOn(): Promise<void> {
-  next();
+  game.next();
   await focusHeading();
 }
 
 async function playInLanguage(code: string): Promise<void> {
-  await playIn(code);
+  await game.playIn(code);
   await focusHeading();
 }
 
 async function showTranslation(clue: number): Promise<void> {
-  if (lock.value?.outcome) lookedUp.value = [...lookedUp.value, clue];
-  else translate(clue);
+  game.translate(clue);
   await nextTick();
   clueRows.value?.[clue]?.focus({ preventScroll: true });
 }
@@ -267,12 +225,12 @@ async function focusNext(): Promise<void> {
 }
 
 async function open(): Promise<void> {
-  tryCode();
+  game.tryCode();
   await focusNext();
 }
 
 async function giveUp(): Promise<void> {
-  showCode();
+  game.showCode();
   await focusNext();
 }
 </script>

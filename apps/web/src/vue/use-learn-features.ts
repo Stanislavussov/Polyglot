@@ -1,5 +1,5 @@
 import { computed, onMounted, type Ref } from "vue";
-import type { LearnFeatures } from "./learn-modes";
+import type { LearnFeatures } from "../lib/learn-modes";
 import { loadMe } from "./me";
 import { featureAccess } from "./paid-features";
 import { settings } from "./settings";

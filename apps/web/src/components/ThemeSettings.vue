@@ -13,9 +13,10 @@
 
 <script setup lang="ts">
 import { Monitor, Moon, Palette, Sun } from "lucide-vue-next";
-import { ref, watch } from "vue";
+import { computed } from "vue";
+import type { ThemeChoice } from "../client/ports";
+import { client } from "../vue/client";
 import { t } from "../vue/i18n";
-import { applyThemeChoice, readThemeChoice, type ThemeChoice } from "../lib/theme";
 import SettingsRow from "./SettingsRow.vue";
 
 const OPTIONS: { value: ThemeChoice; icon: typeof Sun }[] = [
@@ -24,7 +25,6 @@ const OPTIONS: { value: ThemeChoice; icon: typeof Sun }[] = [
   { value: "dark", icon: Moon },
 ];
 
-// A device preference, not an account setting: it applies at once and stays on this device.
-const choice = ref<ThemeChoice>(readThemeChoice());
-watch(choice, applyThemeChoice);
+const { appearance } = client;
+const choice = computed<ThemeChoice>({ get: () => appearance.get().theme, set: appearance.pickTheme });
 </script>

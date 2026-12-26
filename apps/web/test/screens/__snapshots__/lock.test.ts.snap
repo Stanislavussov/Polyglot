@@ -1,0 +1,1302 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`is played in another language, or in all of them 1`] = `
+"
+== open /learn/lock/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"lock","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.lock.title
+web.lock.intro
+button "Deutsch" [pressed=true]
+button "English" [pressed=false]
+button "web.feed.allLangs" [pressed=false]
+web.lock.level
+button "web.lock.level.easy" [pressed=true]
+button "web.lock.level.medium" [pressed=false]
+button "web.lock.level.hard" [pressed=false]
+web.lock.about.easy
+button "web.feed.start"
+
+== press web.feed.allLangs
+- button "Deutsch" [pressed=true]
++ button "Deutsch" [pressed=false]
+- button "web.feed.allLangs" [pressed=false]
++ button "web.feed.allLangs" [pressed=true]
+
+== press web.feed.start
+> POST /practice/steps {"mode":"lock","step":"started","at":"2026-12-05T10:00:00.250Z"}
+- web.lock.intro
+- button "Deutsch" [pressed=false]
+- button "English" [pressed=false]
+- button "web.feed.allLangs" [pressed=true]
+- web.lock.level
+- button "web.lock.level.easy" [pressed=true]
+- button "web.lock.level.medium" [pressed=false]
+- button "web.lock.level.hard" [pressed=false]
+- web.lock.about.easy
+- button "web.feed.start"
++ web.welcome.step(current=1, total=5)
++ button "web.games.language: web.feed.allLangs" [expanded=false]
++ ## web.lock.clues
++ Deutsch
++ Tom hat eine neue Stelle. Wo ist sie, was hat ihm dabei geholfen und wie kommt er dorthin?
++ button "web.audio.listenLabel(text=Tom fährt unter der Erde.)" [busy=false]
++ Tom fährt unter der Erde.
++ button "web.lock.translate(n=1)"
++ button "web.audio.listenLabel(text=Dort gibt es viel Geld.)" [busy=false]
++ Dort gibt es viel Geld.
++ button "web.lock.translate(n=2)"
++ button "web.audio.listenLabel(text=Das kann Tom mit Papieren beweisen.)" [busy=false]
++ Das kann Tom mit Papieren beweisen.
++ button "web.lock.translate(n=3)"
++ button "web.audio.listenLabel(text=Geholfen hat nicht der Führerschein.)" [busy=false]
++ Geholfen hat nicht der Führerschein.
++ button "web.lock.translate(n=4)"
++ Wo?
++ radio "in der Bibliothek" [unchecked]
++ in der Bibliothek
++ radio "in der Bäckerei" [unchecked]
++ in der Bäckerei
++ radio "in der Bank" [unchecked]
++ in der Bank
++ radio "im Museum" [unchecked]
++ im Museum
++ Was hat geholfen?
++ radio "die Erfahrung" [unchecked]
++ die Erfahrung
++ radio "der Führerschein" [unchecked]
++ der Führerschein
++ radio "die Geduld" [unchecked]
++ die Geduld
++ radio "der Humor" [unchecked]
++ der Humor
++ Wie?
++ radio "mit der Straßenbahn" [unchecked]
++ mit der Straßenbahn
++ radio "mit der U-Bahn" [unchecked]
++ mit der U-Bahn
++ radio "mit dem Fahrrad" [unchecked]
++ mit dem Fahrrad
++ radio "mit dem Roller" [unchecked]
++ mit dem Roller
++ button "web.lock.open" [disabled]
++ button "web.lock.words"
++ button "web.lock.show"
+focus web.lock.clues
+
+== press web.games.language
+- button "web.games.language: web.feed.allLangs" [expanded=false]
++ button "web.games.language: web.feed.allLangs" [expanded=true]
++ menu ""
++ menuitemradio "Deutsch" [checked=false]
++ menuitemradio "English" [checked=false]
++ menuitemradio "web.feed.allLangs" [checked=true]
+focus web.feed.allLangs
+
+== press Deutsch
+> POST /practice/steps {"mode":"lock","step":"started","at":"2026-12-05T10:00:00.400Z"}
+- button "web.games.language: web.feed.allLangs" [expanded=true]
++ button "web.games.language: Deutsch" [expanded=false]
+- Deutsch
+- Tom hat eine neue Stelle. Wo ist sie, was hat ihm dabei geholfen und wie kommt er dorthin?
+- button "web.audio.listenLabel(text=Tom fährt unter der Erde.)" [busy=false]
+- Tom fährt unter der Erde.
++ Die Katze verschwindet jeden Tag. Wann geht sie, wo sitzt sie und was bekommt sie dort?
++ button "web.audio.listenLabel(text=Dann schlafen alle.)" [busy=false]
++ Dann schlafen alle.
+- button "web.audio.listenLabel(text=Dort gibt es viel Geld.)" [busy=false]
+- Dort gibt es viel Geld.
++ button "web.audio.listenLabel(text=Es ist aus Fleisch.)" [busy=false]
++ Es ist aus Fleisch.
+- button "web.audio.listenLabel(text=Das kann Tom mit Papieren beweisen.)" [busy=false]
+- Das kann Tom mit Papieren beweisen.
++ button "web.audio.listenLabel(text=Dieser Ort ist unter dem Haus.)" [busy=false]
++ Dieser Ort ist unter dem Haus.
+- button "web.audio.listenLabel(text=Geholfen hat nicht der Führerschein.)" [busy=false]
+- Geholfen hat nicht der Führerschein.
+- button "web.lock.translate(n=4)"
++ Wann?
++ radio "am Morgen" [unchecked]
++ am Morgen
++ radio "am Mittag" [unchecked]
++ am Mittag
++ radio "am Abend" [unchecked]
++ am Abend
++ radio "in der Nacht" [unchecked]
++ in der Nacht
+- radio "in der Bibliothek" [unchecked]
+- in der Bibliothek
+- radio "in der Bäckerei" [unchecked]
+- in der Bäckerei
+- radio "in der Bank" [unchecked]
+- in der Bank
+- radio "im Museum" [unchecked]
+- im Museum
+- Was hat geholfen?
+- radio "die Erfahrung" [unchecked]
+- die Erfahrung
+- radio "der Führerschein" [unchecked]
+- der Führerschein
+- radio "die Geduld" [unchecked]
+- die Geduld
+- radio "der Humor" [unchecked]
+- der Humor
+- Wie?
+- radio "mit der Straßenbahn" [unchecked]
+- mit der Straßenbahn
+- radio "mit der U-Bahn" [unchecked]
+- mit der U-Bahn
+- radio "mit dem Fahrrad" [unchecked]
+- mit dem Fahrrad
+- radio "mit dem Roller" [unchecked]
+- mit dem Roller
++ radio "auf dem Dach" [unchecked]
++ auf dem Dach
++ radio "im Keller" [unchecked]
++ im Keller
++ radio "im Schrank" [unchecked]
++ im Schrank
++ radio "auf dem Baum" [unchecked]
++ auf dem Baum
++ Was bekommt sie?
++ radio "Fisch" [unchecked]
++ Fisch
++ radio "Milch" [unchecked]
++ Milch
++ radio "Käse" [unchecked]
++ Käse
++ radio "Wurst" [unchecked]
++ Wurst
+- menu ""
+- menuitemradio "Deutsch" [checked=false]
+- menuitemradio "English" [checked=false]
+- menuitemradio "web.feed.allLangs" [checked=true]
+focus web.lock.clues
+"
+`;
+
+exports[`opens five locks, with a wrong code, a translation and a code shown > kept 1`] = `
+{
+  "index": 1,
+  "level": "medium",
+  "locks": [
+    {
+      "broken": [
+        0,
+      ],
+      "clues": [
+        {
+          "id": 1,
+          "kind": "story",
+          "story": "interview",
+        },
+        {
+          "id": 14,
+          "kind": "story",
+          "story": "interview",
+        },
+        {
+          "id": 35,
+          "kind": "story",
+          "story": "interview",
+        },
+        {
+          "id": 11,
+          "kind": "story",
+          "story": "interview",
+        },
+        {
+          "id": 15,
+          "kind": "story",
+          "story": "interview",
+        },
+      ],
+      "code": [
+        1,
+        1,
+        0,
+      ],
+      "dials": [
+        1,
+        1,
+        0,
+      ],
+      "lang": "de",
+      "misses": 1,
+      "outcome": "opened",
+      "theme": "interview",
+      "translated": [
+        0,
+        -1,
+      ],
+    },
+    {
+      "broken": [],
+      "clues": [
+        {
+          "id": 14,
+          "kind": "story",
+          "story": "doctor",
+        },
+        {
+          "id": 13,
+          "kind": "story",
+          "story": "doctor",
+        },
+        {
+          "id": 0,
+          "kind": "story",
+          "story": "doctor",
+        },
+        {
+          "id": 25,
+          "kind": "story",
+          "story": "doctor",
+        },
+        {
+          "id": 17,
+          "kind": "story",
+          "story": "doctor",
+        },
+      ],
+      "code": [
+        3,
+        3,
+        2,
+      ],
+      "dials": [
+        3,
+        3,
+        2,
+      ],
+      "lang": "de",
+      "misses": 0,
+      "outcome": "shown",
+      "theme": "doctor",
+      "translated": [],
+    },
+    {
+      "broken": [],
+      "clues": [
+        {
+          "id": 6,
+          "kind": "story",
+          "story": "parcel",
+        },
+        {
+          "id": 12,
+          "kind": "story",
+          "story": "parcel",
+        },
+        {
+          "id": 13,
+          "kind": "story",
+          "story": "parcel",
+        },
+        {
+          "id": 33,
+          "kind": "story",
+          "story": "parcel",
+        },
+        {
+          "id": 17,
+          "kind": "story",
+          "story": "parcel",
+        },
+      ],
+      "code": [
+        2,
+        1,
+        0,
+      ],
+      "dials": [
+        -1,
+        -1,
+        -1,
+      ],
+      "lang": "de",
+      "misses": 0,
+      "outcome": null,
+      "theme": "parcel",
+      "translated": [],
+    },
+    {
+      "broken": [],
+      "clues": [
+        {
+          "id": 3,
+          "kind": "story",
+          "story": "flat",
+        },
+        {
+          "id": 5,
+          "kind": "story",
+          "story": "flat",
+        },
+        {
+          "id": 13,
+          "kind": "story",
+          "story": "flat",
+        },
+        {
+          "id": 11,
+          "kind": "story",
+          "story": "flat",
+        },
+        {
+          "id": 16,
+          "kind": "story",
+          "story": "flat",
+        },
+      ],
+      "code": [
+        3,
+        1,
+        0,
+      ],
+      "dials": [
+        -1,
+        -1,
+        -1,
+      ],
+      "lang": "de",
+      "misses": 0,
+      "outcome": null,
+      "theme": "flat",
+      "translated": [],
+    },
+    {
+      "broken": [],
+      "clues": [
+        {
+          "end": "first",
+          "kind": "pair",
+          "value": 47,
+        },
+        {
+          "kind": "twice",
+          "place": 0,
+          "than": 2,
+        },
+      ],
+      "code": [
+        4,
+        7,
+        2,
+      ],
+      "dials": [
+        0,
+        0,
+        0,
+      ],
+      "lang": "de",
+      "misses": 0,
+      "outcome": null,
+      "theme": "numbers",
+      "translated": [],
+    },
+  ],
+  "told": [],
+}
+`;
+
+exports[`opens five locks, with a wrong code, a translation and a code shown 1`] = `
+"
+== open /learn/lock/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"lock","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.lock.title
+web.lock.intro
+button "Deutsch" [pressed=true]
+button "English" [pressed=false]
+button "web.feed.allLangs" [pressed=false]
+web.lock.level
+button "web.lock.level.easy" [pressed=true]
+button "web.lock.level.medium" [pressed=false]
+button "web.lock.level.hard" [pressed=false]
+web.lock.about.easy
+button "web.feed.start"
+
+== press web.lock.level.medium
+- button "web.lock.level.easy" [pressed=true]
+- button "web.lock.level.medium" [pressed=false]
++ button "web.lock.level.easy" [pressed=false]
++ button "web.lock.level.medium" [pressed=true]
+- web.lock.about.easy
++ web.lock.about.medium
+
+== press web.feed.start
+> POST /practice/steps {"mode":"lock","step":"started","at":"2026-12-05T10:00:00.250Z"}
+- web.lock.intro
+- button "Deutsch" [pressed=true]
+- button "English" [pressed=false]
+- button "web.feed.allLangs" [pressed=false]
+- web.lock.level
+- button "web.lock.level.easy" [pressed=false]
+- button "web.lock.level.medium" [pressed=true]
+- button "web.lock.level.hard" [pressed=false]
+- web.lock.about.medium
+- button "web.feed.start"
++ web.welcome.step(current=1, total=5)
++ button "web.games.language: Deutsch" [expanded=false]
++ ## web.lock.clues
++ Tom hat eine neue Stelle. Wo ist sie, was hat ihm dabei geholfen und wie kommt er dorthin?
++ button "web.audio.listenLabel(text=Dort riecht es nach frischem Brot.)" [busy=false]
++ Dort riecht es nach frischem Brot.
++ button "web.lock.translate(n=1)"
++ button "web.audio.listenLabel(text=Toms Fahrrad ist kaputt, also kann er es nicht nehmen.)" [busy=false]
++ Toms Fahrrad ist kaputt, also kann er es nicht nehmen.
++ button "web.lock.translate(n=2)"
++ button "web.audio.listenLabel(text=Tom fährt nicht mit dem Roller.)" [busy=false]
++ Tom fährt nicht mit dem Roller.
++ button "web.lock.translate(n=3)"
++ button "web.audio.listenLabel(text=Unterwegs sieht Tom die Stadt.)" [busy=false]
++ Unterwegs sieht Tom die Stadt.
++ button "web.lock.translate(n=4)"
++ button "web.audio.listenLabel(text=Die Bäckerei hat nur jemanden gesucht, der Auto fahren kann.)" [busy=false]
++ Die Bäckerei hat nur jemanden gesucht, der Auto fahren kann.
++ button "web.lock.translate(n=5)"
++ Wo?
++ radio "in der Bibliothek" [unchecked]
++ in der Bibliothek
++ radio "in der Bäckerei" [unchecked]
++ in der Bäckerei
++ radio "in der Bank" [unchecked]
++ in der Bank
++ radio "im Museum" [unchecked]
++ im Museum
++ Was hat geholfen?
++ radio "die Erfahrung" [unchecked]
++ die Erfahrung
++ radio "der Führerschein" [unchecked]
++ der Führerschein
++ radio "die Geduld" [unchecked]
++ die Geduld
++ radio "der Humor" [unchecked]
++ der Humor
++ Wie?
++ radio "mit der Straßenbahn" [unchecked]
++ mit der Straßenbahn
++ radio "mit der U-Bahn" [unchecked]
++ mit der U-Bahn
++ radio "mit dem Fahrrad" [unchecked]
++ mit dem Fahrrad
++ radio "mit dem Roller" [unchecked]
++ mit dem Roller
++ button "web.lock.open" [disabled]
++ button "web.lock.words"
++ button "web.lock.show"
+focus web.lock.clues
+
+== sets a wrong code
+- radio "in der Bank" [unchecked]
++ radio "in der Bank" [checked]
+- radio "die Geduld" [unchecked]
++ radio "die Geduld" [checked]
+- radio "mit der U-Bahn" [unchecked]
++ radio "mit der U-Bahn" [checked]
+- button "web.lock.open" [disabled]
++ button "web.lock.open"
+
+== press web.lock.open
++ web.lock.against(n=1)
+
+== press web.lock.translate
+- Dort riecht es nach frischem Brot.
+- button "web.lock.translate(n=1)"
++ Dort riecht es nach frischem Brot.Там пахнет свежим хлебом.
+focus Dort riecht es nach frischem Brot.Там пахнет свежим хлебом.
+
+== press web.lock.words
++ У Тома новая работа. Где она, что помогло её получить и на чём Том туда ездит?
+- Wo?
+- radio "in der Bibliothek" [unchecked]
+- in der Bibliothek
+- radio "in der Bäckerei" [unchecked]
+- in der Bäckerei
+- radio "in der Bank" [checked]
+- in der Bank
+- radio "im Museum" [unchecked]
+- im Museum
+- Was hat geholfen?
+- radio "die Erfahrung" [unchecked]
+- die Erfahrung
+- radio "der Führerschein" [unchecked]
+- der Führerschein
+- radio "die Geduld" [checked]
+- die Geduld
+- radio "der Humor" [unchecked]
+- der Humor
+- Wie?
+- radio "mit der Straßenbahn" [unchecked]
+- mit der Straßenbahn
+- radio "mit der U-Bahn" [checked]
+- mit der U-Bahn
+- radio "mit dem Fahrrad" [unchecked]
+- mit dem Fahrrad
+- radio "mit dem Roller" [unchecked]
+- mit dem Roller
++ Wo?Где?
++ radio "in der Bibliothekв библиотеке" [unchecked]
++ in der Bibliothekв библиотеке
++ radio "in der Bäckereiв пекарне" [unchecked]
++ in der Bäckereiв пекарне
++ radio "in der Bankв банке" [checked]
++ in der Bankв банке
++ radio "im Museumв музее" [unchecked]
++ im Museumв музее
++ Was hat geholfen?Что помогло?
++ radio "die Erfahrungопыт" [unchecked]
++ die Erfahrungопыт
++ radio "der Führerscheinводительские права" [unchecked]
++ der Führerscheinводительские права
++ radio "die Geduldтерпение" [checked]
++ die Geduldтерпение
++ radio "der Humorчувство юмора" [unchecked]
++ der Humorчувство юмора
++ Wie?На чём?
++ radio "mit der Straßenbahnна трамвае" [unchecked]
++ mit der Straßenbahnна трамвае
++ radio "mit der U-Bahnна метро" [checked]
++ mit der U-Bahnна метро
++ radio "mit dem Fahrradна велосипеде" [unchecked]
++ mit dem Fahrradна велосипеде
++ radio "mit dem Rollerна самокате" [unchecked]
++ mit dem Rollerна самокате
+- button "web.lock.words"
+focus lost
+
+== sets the code
+- radio "in der Bäckereiв пекарне" [unchecked]
++ radio "in der Bäckereiв пекарне" [checked]
+- radio "in der Bankв банке" [checked]
++ radio "in der Bankв банке" [unchecked]
+- radio "der Führerscheinводительские права" [unchecked]
++ radio "der Führerscheinводительские права" [checked]
+- radio "die Geduldтерпение" [checked]
++ radio "die Geduldтерпение" [unchecked]
+- radio "mit der Straßenbahnна трамвае" [unchecked]
++ radio "mit der Straßenbahnна трамвае" [checked]
+- radio "mit der U-Bahnна метро" [checked]
++ radio "mit der U-Bahnна метро" [unchecked]
+- web.lock.against(n=1)
+
+== press web.lock.open
+- button "web.lock.open"
+- button "web.lock.show"
++ web.lock.opened Am ersten Tag bringt Tom einen Kuchen für alle mit.В первый день Том приносит торт для всех.
++ button "web.lock.next"
+focus web.lock.next
+
+== press web.lock.next
+- web.welcome.step(current=1, total=5)
++ web.welcome.step(current=2, total=5)
+- Tom hat eine neue Stelle. Wo ist sie, was hat ihm dabei geholfen und wie kommt er dorthin?
+- У Тома новая работа. Где она, что помогло её получить и на чём Том туда ездит?
+- button "web.audio.listenLabel(text=Dort riecht es nach frischem Brot.)" [busy=false]
+- Dort riecht es nach frischem Brot.Там пахнет свежим хлебом.
+- button "web.audio.listenLabel(text=Toms Fahrrad ist kaputt, also kann er es nicht nehmen.)" [busy=false]
+- Toms Fahrrad ist kaputt, also kann er es nicht nehmen.
++ Ein Patient ist beim Arzt. Was tut ihm weh, seit wann und was hilft ihm?
++ button "web.audio.listenLabel(text=Die Schmerzen dauern schon länger als eine Woche.)" [busy=false]
++ Die Schmerzen dauern schon länger als eine Woche.
++ button "web.lock.translate(n=1)"
++ button "web.audio.listenLabel(text=Weder Tee noch Tabletten helfen.)" [busy=false]
++ Weder Tee noch Tabletten helfen.
+- button "web.audio.listenLabel(text=Tom fährt nicht mit dem Roller.)" [busy=false]
+- Tom fährt nicht mit dem Roller.
++ button "web.audio.listenLabel(text=Dem Patienten fällt das Gehen schwer.)" [busy=false]
++ Dem Patienten fällt das Gehen schwer.
+- button "web.audio.listenLabel(text=Unterwegs sieht Tom die Stadt.)" [busy=false]
+- Unterwegs sieht Tom die Stadt.
++ button "web.audio.listenLabel(text=Es ist nicht der Rücken.)" [busy=false]
++ Es ist nicht der Rücken.
+- button "web.audio.listenLabel(text=Die Bäckerei hat nur jemanden gesucht, der Auto fahren kann.)" [busy=false]
+- Die Bäckerei hat nur jemanden gesucht, der Auto fahren kann.
++ button "web.audio.listenLabel(text=Mit einem kranken Bein darf man keine Gymnastik machen.)" [busy=false]
++ Mit einem kranken Bein darf man keine Gymnastik machen.
+- Wo?Где?
+- radio "in der Bibliothekв библиотеке" [unchecked]
+- in der Bibliothekв библиотеке
+- radio "in der Bäckereiв пекарне" [checked]
+- in der Bäckereiв пекарне
+- radio "in der Bankв банке" [unchecked]
+- in der Bankв банке
+- radio "im Museumв музее" [unchecked]
+- im Museumв музее
+- Was hat geholfen?Что помогло?
+- radio "die Erfahrungопыт" [unchecked]
+- die Erfahrungопыт
+- radio "der Führerscheinводительские права" [checked]
+- der Führerscheinводительские права
+- radio "die Geduldтерпение" [unchecked]
+- die Geduldтерпение
+- radio "der Humorчувство юмора" [unchecked]
+- der Humorчувство юмора
+- Wie?На чём?
+- radio "mit der Straßenbahnна трамвае" [checked]
+- mit der Straßenbahnна трамвае
+- radio "mit der U-Bahnна метро" [unchecked]
+- mit der U-Bahnна метро
+- radio "mit dem Fahrradна велосипеде" [unchecked]
+- mit dem Fahrradна велосипеде
+- radio "mit dem Rollerна самокате" [unchecked]
+- mit dem Rollerна самокате
+- web.lock.opened Am ersten Tag bringt Tom einen Kuchen für alle mit.В первый день Том приносит торт для всех.
+- button "web.lock.next"
++ Was tut weh?
++ radio "der Zahn" [unchecked]
++ der Zahn
++ radio "der Rücken" [unchecked]
++ der Rücken
++ radio "der Hals" [unchecked]
++ der Hals
++ radio "das Bein" [unchecked]
++ das Bein
++ Seit wann?
++ radio "heute Morgen" [unchecked]
++ heute Morgen
++ radio "gestern" [unchecked]
++ gestern
++ radio "vor einer Woche" [unchecked]
++ vor einer Woche
++ radio "vor einem Monat" [unchecked]
++ vor einem Monat
++ Was hilft?
++ radio "Tee" [unchecked]
++ Tee
++ radio "Tabletten" [unchecked]
++ Tabletten
++ radio "Schlaf" [unchecked]
++ Schlaf
++ radio "Gymnastik" [unchecked]
++ Gymnastik
++ button "web.lock.open" [disabled]
++ button "web.lock.words"
++ button "web.lock.show"
+focus web.lock.clues
+
+== press web.lock.show
+- radio "das Bein" [unchecked]
++ radio "das Bein" [checked]
+- radio "vor einem Monat" [unchecked]
++ radio "vor einem Monat" [checked]
+- radio "Schlaf" [unchecked]
++ radio "Schlaf" [checked]
+- button "web.lock.open" [disabled]
+- button "web.lock.words"
+- button "web.lock.show"
++ web.lock.code(code=das Bein · vor einem Monat · Schlaf)
++ button "web.lock.next"
+focus web.lock.next
+
+== press web.lock.translate (2)
+- Weder Tee noch Tabletten helfen.
+- button "web.lock.translate(n=2)"
++ Weder Tee noch Tabletten helfen.Не помогут ни чай, ни таблетки.
+focus Weder Tee noch Tabletten helfen.Не помогут ни чай, ни таблет
+"
+`;
+
+exports[`opens five locks, with a wrong code, a translation and a code shown 2`] = `
+"
+== open /learn/lock/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"lock","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.lock.title
+web.welcome.step(current=2, total=5)
+button "web.games.language: Deutsch" [expanded=false]
+## web.lock.clues
+Ein Patient ist beim Arzt. Was tut ihm weh, seit wann und was hilft ihm?
+button "web.audio.listenLabel(text=Die Schmerzen dauern schon länger als eine Woche.)" [busy=false]
+Die Schmerzen dauern schon länger als eine Woche.
+button "web.lock.translate(n=1)"
+button "web.audio.listenLabel(text=Weder Tee noch Tabletten helfen.)" [busy=false]
+Weder Tee noch Tabletten helfen.
+button "web.lock.translate(n=2)"
+button "web.audio.listenLabel(text=Dem Patienten fällt das Gehen schwer.)" [busy=false]
+Dem Patienten fällt das Gehen schwer.
+button "web.lock.translate(n=3)"
+button "web.audio.listenLabel(text=Es ist nicht der Rücken.)" [busy=false]
+Es ist nicht der Rücken.
+button "web.lock.translate(n=4)"
+button "web.audio.listenLabel(text=Mit einem kranken Bein darf man keine Gymnastik machen.)" [busy=false]
+Mit einem kranken Bein darf man keine Gymnastik machen.
+button "web.lock.translate(n=5)"
+Was tut weh?
+radio "der Zahn" [unchecked]
+der Zahn
+radio "der Rücken" [unchecked]
+der Rücken
+radio "der Hals" [unchecked]
+der Hals
+radio "das Bein" [checked]
+das Bein
+Seit wann?
+radio "heute Morgen" [unchecked]
+heute Morgen
+radio "gestern" [unchecked]
+gestern
+radio "vor einer Woche" [unchecked]
+vor einer Woche
+radio "vor einem Monat" [checked]
+vor einem Monat
+Was hilft?
+radio "Tee" [unchecked]
+Tee
+radio "Tabletten" [unchecked]
+Tabletten
+radio "Schlaf" [checked]
+Schlaf
+radio "Gymnastik" [unchecked]
+Gymnastik
+web.lock.code(code=das Bein · vor einem Monat · Schlaf)
+button "web.lock.next"
+
+== press web.lock.next
+- web.welcome.step(current=2, total=5)
++ web.welcome.step(current=3, total=5)
+- Ein Patient ist beim Arzt. Was tut ihm weh, seit wann und was hilft ihm?
+- button "web.audio.listenLabel(text=Die Schmerzen dauern schon länger als eine Woche.)" [busy=false]
+- Die Schmerzen dauern schon länger als eine Woche.
++ Für Anna kam ein Paket, als sie weg war. Wer hat es geschickt, was ist darin und wo ist es?
++ button "web.audio.listenLabel(text=Man stellt Blumen hinein.)" [busy=false]
++ Man stellt Blumen hinein.
+- button "web.audio.listenLabel(text=Weder Tee noch Tabletten helfen.)" [busy=false]
+- Weder Tee noch Tabletten helfen.
++ button "web.audio.listenLabel(text=Das Paket ist entweder vom Onkel oder von der Schwester.)" [busy=false]
++ Das Paket ist entweder vom Onkel oder von der Schwester.
+- button "web.audio.listenLabel(text=Dem Patienten fällt das Gehen schwer.)" [busy=false]
+- Dem Patienten fällt das Gehen schwer.
++ button "web.audio.listenLabel(text=Das Paket ist weder vor der Tür noch im Supermarkt.)" [busy=false]
++ Das Paket ist weder vor der Tür noch im Supermarkt.
+- button "web.audio.listenLabel(text=Es ist nicht der Rücken.)" [busy=false]
+- Es ist nicht der Rücken.
++ button "web.audio.listenLabel(text=Das Paket ist nicht auf der Post.)" [busy=false]
++ Das Paket ist nicht auf der Post.
+- button "web.audio.listenLabel(text=Mit einem kranken Bein darf man keine Gymnastik machen.)" [busy=false]
+- Mit einem kranken Bein darf man keine Gymnastik machen.
++ button "web.audio.listenLabel(text=Der Nachbar nimmt nie Pakete vom Onkel an.)" [busy=false]
++ Der Nachbar nimmt nie Pakete vom Onkel an.
+- Was tut weh?
+- radio "der Zahn" [unchecked]
+- der Zahn
+- radio "der Rücken" [unchecked]
+- der Rücken
+- radio "der Hals" [unchecked]
+- der Hals
+- radio "das Bein" [checked]
+- das Bein
+- Seit wann?
+- radio "heute Morgen" [unchecked]
+- heute Morgen
+- radio "gestern" [unchecked]
+- gestern
+- radio "vor einer Woche" [unchecked]
+- vor einer Woche
+- radio "vor einem Monat" [checked]
+- vor einem Monat
+- Was hilft?
+- radio "Tee" [unchecked]
+- Tee
+- radio "Tabletten" [unchecked]
+- Tabletten
+- radio "Schlaf" [checked]
+- Schlaf
+- radio "Gymnastik" [unchecked]
+- Gymnastik
+- web.lock.code(code=das Bein · vor einem Monat · Schlaf)
+- button "web.lock.next"
++ Wer?
++ radio "die Tante" [unchecked]
++ die Tante
++ radio "der Onkel" [unchecked]
++ der Onkel
++ radio "die Schwester" [unchecked]
++ die Schwester
++ radio "der Bruder" [unchecked]
++ der Bruder
++ Was?
++ radio "der Spiegel" [unchecked]
++ der Spiegel
++ radio "die Vase" [unchecked]
++ die Vase
++ radio "die Decke" [unchecked]
++ die Decke
++ radio "die Schokolade" [unchecked]
++ die Schokolade
++ Wo?
++ radio "beim Nachbarn" [unchecked]
++ beim Nachbarn
++ radio "auf der Post" [unchecked]
++ auf der Post
++ radio "im Supermarkt" [unchecked]
++ im Supermarkt
++ radio "vor der Tür" [unchecked]
++ vor der Tür
++ button "web.lock.open" [disabled]
++ button "web.lock.words"
++ button "web.lock.show"
+focus web.lock.clues
+
+== sets the code
+- radio "die Schwester" [unchecked]
++ radio "die Schwester" [checked]
+- radio "die Vase" [unchecked]
++ radio "die Vase" [checked]
+- radio "beim Nachbarn" [unchecked]
++ radio "beim Nachbarn" [checked]
+- button "web.lock.open" [disabled]
++ button "web.lock.open"
+
+== press web.lock.open
+- button "web.lock.open"
+- button "web.lock.words"
+- button "web.lock.show"
++ web.lock.opened Anna ruft an und bedankt sich, zwei Stunden lang.
++ button "web.lock.next"
+focus web.lock.next
+
+== press web.lock.next
+- web.welcome.step(current=3, total=5)
++ web.welcome.step(current=4, total=5)
+- Für Anna kam ein Paket, als sie weg war. Wer hat es geschickt, was ist darin und wo ist es?
+- button "web.audio.listenLabel(text=Man stellt Blumen hinein.)" [busy=false]
+- Man stellt Blumen hinein.
++ Emma sieht sich eine Wohnung an. Was ist in der Nähe, was ist kaputt und wann kann sie einziehen?
++ button "web.audio.listenLabel(text=Wenn ein Spiel ist, wird es dort sehr laut.)" [busy=false]
++ Wenn ein Spiel ist, wird es dort sehr laut.
+- button "web.audio.listenLabel(text=Das Paket ist entweder vom Onkel oder von der Schwester.)" [busy=false]
+- Das Paket ist entweder vom Onkel oder von der Schwester.
++ button "web.audio.listenLabel(text=Deshalb ist es in der Wohnung kalt.)" [busy=false]
++ Deshalb ist es in der Wohnung kalt.
+- button "web.audio.listenLabel(text=Das Paket ist weder vor der Tür noch im Supermarkt.)" [busy=false]
+- Das Paket ist weder vor der Tür noch im Supermarkt.
++ button "web.audio.listenLabel(text=Kaputt ist weder der Kühlschrank noch das Fenster.)" [busy=false]
++ Kaputt ist weder der Kühlschrank noch das Fenster.
+- button "web.audio.listenLabel(text=Das Paket ist nicht auf der Post.)" [busy=false]
+- Das Paket ist nicht auf der Post.
++ button "web.audio.listenLabel(text=Danach wird es wärmer.)" [busy=false]
++ Danach wird es wärmer.
+- button "web.audio.listenLabel(text=Der Nachbar nimmt nie Pakete vom Onkel an.)" [busy=false]
+- Der Nachbar nimmt nie Pakete vom Onkel an.
++ button "web.audio.listenLabel(text=Im Winter zieht niemand in eine Wohnung ohne Heizung.)" [busy=false]
++ Im Winter zieht niemand in eine Wohnung ohne Heizung.
+- Wer?
+- radio "die Tante" [unchecked]
+- die Tante
+- radio "der Onkel" [unchecked]
+- der Onkel
+- radio "die Schwester" [checked]
+- die Schwester
+- radio "der Bruder" [unchecked]
+- der Bruder
+- Was?
+- radio "der Spiegel" [unchecked]
+- der Spiegel
+- radio "die Vase" [checked]
+- die Vase
+- radio "die Decke" [unchecked]
+- die Decke
+- radio "die Schokolade" [unchecked]
+- die Schokolade
+- Wo?
+- radio "beim Nachbarn" [checked]
+- beim Nachbarn
+- radio "auf der Post" [unchecked]
+- auf der Post
+- radio "im Supermarkt" [unchecked]
+- im Supermarkt
+- radio "vor der Tür" [unchecked]
+- vor der Tür
+- web.lock.opened Anna ruft an und bedankt sich, zwei Stunden lang.
+- button "web.lock.next"
++ Was ist in der Nähe?
++ radio "der Fluss" [unchecked]
++ der Fluss
++ radio "das Krankenhaus" [unchecked]
++ das Krankenhaus
++ radio "der Markt" [unchecked]
++ der Markt
++ radio "das Stadion" [unchecked]
++ das Stadion
++ Was ist kaputt?
++ radio "die Dusche" [unchecked]
++ die Dusche
++ radio "die Heizung" [unchecked]
++ die Heizung
++ radio "der Kühlschrank" [unchecked]
++ der Kühlschrank
++ radio "das Fenster" [unchecked]
++ das Fenster
++ Wann?
++ radio "im Frühling" [unchecked]
++ im Frühling
++ radio "im Sommer" [unchecked]
++ im Sommer
++ radio "im Herbst" [unchecked]
++ im Herbst
++ radio "im Winter" [unchecked]
++ im Winter
++ button "web.lock.open" [disabled]
++ button "web.lock.words"
++ button "web.lock.show"
+focus web.lock.clues
+
+== sets the code
+- radio "das Stadion" [unchecked]
++ radio "das Stadion" [checked]
+- radio "die Heizung" [unchecked]
++ radio "die Heizung" [checked]
+- radio "im Frühling" [unchecked]
++ radio "im Frühling" [checked]
+- button "web.lock.open" [disabled]
++ button "web.lock.open"
+
+== press web.lock.open
+- button "web.lock.open"
+- button "web.lock.words"
+- button "web.lock.show"
++ web.lock.opened Emma unterschreibt den Vertrag und kauft eine riesige Pflanze.
++ button "web.lock.next"
+focus web.lock.next
+
+== press web.lock.next
+- web.welcome.step(current=4, total=5)
++ web.welcome.step(current=5, total=5)
+- Emma sieht sich eine Wohnung an. Was ist in der Nähe, was ist kaputt und wann kann sie einziehen?
+- button "web.audio.listenLabel(text=Wenn ein Spiel ist, wird es dort sehr laut.)" [busy=false]
+- Wenn ein Spiel ist, wird es dort sehr laut.
++ Die ersten zwei Ziffern bilden die Zahl siebenundvierzig.
+- button "web.audio.listenLabel(text=Deshalb ist es in der Wohnung kalt.)" [busy=false]
+- Deshalb ist es in der Wohnung kalt.
++ Die erste Ziffer ist doppelt so groß wie die dritte.
+- button "web.audio.listenLabel(text=Kaputt ist weder der Kühlschrank noch das Fenster.)" [busy=false]
+- Kaputt ist weder der Kühlschrank noch das Fenster.
+- button "web.lock.translate(n=3)"
+- button "web.audio.listenLabel(text=Danach wird es wärmer.)" [busy=false]
+- Danach wird es wärmer.
+- button "web.lock.translate(n=4)"
+- button "web.audio.listenLabel(text=Im Winter zieht niemand in eine Wohnung ohne Heizung.)" [busy=false]
+- Im Winter zieht niemand in eine Wohnung ohne Heizung.
+- button "web.lock.translate(n=5)"
+- Was ist in der Nähe?
+- radio "der Fluss" [unchecked]
+- der Fluss
+- radio "das Krankenhaus" [unchecked]
+- das Krankenhaus
+- radio "der Markt" [unchecked]
+- der Markt
+- radio "das Stadion" [checked]
+- das Stadion
+- Was ist kaputt?
+- radio "die Dusche" [unchecked]
+- die Dusche
+- radio "die Heizung" [checked]
+- die Heizung
+- radio "der Kühlschrank" [unchecked]
+- der Kühlschrank
+- radio "das Fenster" [unchecked]
+- das Fenster
+- Wann?
+- radio "im Frühling" [checked]
+- im Frühling
+- radio "im Sommer" [unchecked]
+- im Sommer
+- radio "im Herbst" [unchecked]
+- im Herbst
+- radio "im Winter" [unchecked]
+- im Winter
+- web.lock.opened Emma unterschreibt den Vertrag und kauft eine riesige Pflanze.
+- button "web.lock.next"
++ button "web.lock.up(n=1)"
++ 0
++ button "web.lock.down(n=1)"
++ button "web.lock.up(n=2)"
++ 0
++ button "web.lock.down(n=2)"
++ button "web.lock.up(n=3)"
++ 0
++ button "web.lock.down(n=3)"
++ button "web.lock.open"
++ button "web.lock.show"
+focus web.lock.clues
+
+== sets the code
+- 0
++ 4
+- 0
++ 7
+- 0
++ 2
+focus web.lock.dial(n=3)
+
+== press web.lock.open
+- button "web.lock.up(n=1)"
++ button "web.lock.up(n=1)" [disabled]
+- button "web.lock.down(n=1)"
+- button "web.lock.up(n=2)"
++ button "web.lock.down(n=1)" [disabled]
++ button "web.lock.up(n=2)" [disabled]
+- button "web.lock.down(n=2)"
+- button "web.lock.up(n=3)"
++ button "web.lock.down(n=2)" [disabled]
++ button "web.lock.up(n=3)" [disabled]
+- button "web.lock.down(n=3)"
+- button "web.lock.open"
+- button "web.lock.show"
++ button "web.lock.down(n=3)" [disabled]
++ web.lock.opened web.lock.code(code=vier, sieben, zwei)
++ button "web.welcome.finish"
+focus web.welcome.finish
+
+== press web.welcome.finish
+> POST /practice/steps {"mode":"lock","step":"finished","at":"2026-12-05T10:00:01.000Z"}
+> POST /games/lock/phrases/saved {"ids":["de-interview-0-0","de-interview-0-1","de-interview-0-2","de-interview-0-3","de-interview-1-0","de-interview-1-1","de-interview-1-2","de-interview-1-3","de-interview-2-0","de-interview-2-1","de-interview-2-2","de-interview-2-3","de-doctor-0-0","de-doctor-0-1","de-doctor-0-2","de-doctor-0-3","de-doctor-1-0","de-doctor-1-1","de-doctor-1-2","de-doctor-1-3","de-doctor-2-0","de-doctor-2-1","de-doctor-2-2","de-doctor-2-3","de-parcel-0-0","de-parcel-0-1","de-parcel-0-2","de-parcel-0-3","de-parcel-1-0","de-parcel-1-1","de-parcel-1-2","de-parcel-1-3","de-parcel-2-0","de-parcel-2-1","de-parcel-2-2","de-parcel-2-3","de-flat-0-0","de-flat-0-1","de-flat-0-2","de-flat-0-3","de-flat-1-0","de-flat-1-1","de-flat-1-2","de-flat-1-3","de-flat-2-0","de-flat-2-1","de-flat-2-2","de-flat-2-3"]}
+- web.welcome.step(current=5, total=5)
+- button "web.games.language: Deutsch" [expanded=false]
+- ## web.lock.clues
+- Die ersten zwei Ziffern bilden die Zahl siebenundvierzig.
+- button "web.lock.translate(n=1)"
+- Die erste Ziffer ist doppelt so groß wie die dritte.
+- button "web.lock.translate(n=2)"
+- button "web.lock.up(n=1)" [disabled]
+- 4
+- button "web.lock.down(n=1)" [disabled]
+- button "web.lock.up(n=2)" [disabled]
+- 7
+- button "web.lock.down(n=2)" [disabled]
+- button "web.lock.up(n=3)" [disabled]
+- 2
+- button "web.lock.down(n=3)" [disabled]
+- web.lock.opened web.lock.code(code=vier, sieben, zwei)
+- button "web.welcome.finish"
++ ## web.snake.done
++ web.lock.result(clean=3, total=5)
++ ### web.lock.remember
++ Dort riecht es nach frischem Brot.Там пахнет свежим хлебом.
++ button "Deutsch" [pressed=true]
++ button "English" [pressed=false]
++ button "web.feed.allLangs" [pressed=false]
++ web.lock.level
++ button "web.lock.level.easy" [pressed=false]
++ button "web.lock.level.medium" [pressed=true]
++ button "web.lock.level.hard" [pressed=false]
++ web.lock.about.medium
++ button "web.snake.again"
++ web.games.next.other
++ link "web.learn.hub.snake.title" [/learn/snake/]
++ ### web.lock.wordsHelped
++ die Bibliothek
++ библиотека
++ button "web.audio.listenLabel(text=die Bibliothek)" [busy=false]
++ button "web.translate.saved: die Bibliothek" [disabled=true]
++ die Bäckerei
++ пекарня
++ button "web.audio.listenLabel(text=die Bäckerei)" [busy=false]
++ button "web.translate.save: die Bäckerei"
++ die Bank
++ банк
++ button "web.audio.listenLabel(text=die Bank)" [busy=false]
++ button "web.translate.save: die Bank"
++ das Museum
++ музей
++ button "web.audio.listenLabel(text=das Museum)" [busy=false]
++ button "web.translate.save: das Museum"
++ die Erfahrung
++ опыт
++ button "web.audio.listenLabel(text=die Erfahrung)" [busy=false]
++ button "web.translate.save: die Erfahrung"
++ der Führerschein
++ водительские права
++ button "web.audio.listenLabel(text=der Führerschein)" [busy=false]
++ button "web.translate.save: der Führerschein"
++ die Geduld
++ терпение
++ button "web.audio.listenLabel(text=die Geduld)" [busy=false]
++ button "web.translate.save: die Geduld"
++ der Humor
++ чувство юмора
++ button "web.audio.listenLabel(text=der Humor)" [busy=false]
++ button "web.translate.save: der Humor"
++ die Straßenbahn
++ трамвай
++ button "web.audio.listenLabel(text=die Straßenbahn)" [busy=false]
++ button "web.translate.save: die Straßenbahn"
++ die U-Bahn
++ метро
++ button "web.audio.listenLabel(text=die U-Bahn)" [busy=false]
++ button "web.translate.save: die U-Bahn"
++ das Fahrrad
++ велосипед
++ button "web.audio.listenLabel(text=das Fahrrad)" [busy=false]
++ button "web.translate.save: das Fahrrad"
++ der Roller
++ самокат
++ button "web.audio.listenLabel(text=der Roller)" [busy=false]
++ button "web.translate.save: der Roller"
++ der Zahn
++ зуб
++ button "web.audio.listenLabel(text=der Zahn)" [busy=false]
++ button "web.translate.save: der Zahn"
++ der Rücken
++ спина
++ button "web.audio.listenLabel(text=der Rücken)" [busy=false]
++ button "web.translate.save: der Rücken"
++ der Hals
++ горло
++ button "web.audio.listenLabel(text=der Hals)" [busy=false]
++ button "web.translate.save: der Hals"
++ das Bein
++ нога
++ button "web.audio.listenLabel(text=das Bein)" [busy=false]
++ button "web.translate.save: das Bein"
++ heute Morgen
++ сегодня утром
++ button "web.audio.listenLabel(text=heute Morgen)" [busy=false]
++ button "web.translate.save: heute Morgen"
++ gestern
++ вчера
++ button "web.audio.listenLabel(text=gestern)" [busy=false]
++ button "web.translate.save: gestern"
++ vor einer Woche
++ неделю назад
++ button "web.audio.listenLabel(text=vor einer Woche)" [busy=false]
++ button "web.translate.save: vor einer Woche"
++ vor einem Monat
++ месяц назад
++ button "web.audio.listenLabel(text=vor einem Monat)" [busy=false]
++ button "web.translate.save: vor einem Monat"
++ der Tee
++ чай
++ button "web.audio.listenLabel(text=der Tee)" [busy=false]
++ button "web.translate.save: der Tee"
++ die Tablette
++ таблетка
++ button "web.audio.listenLabel(text=die Tablette)" [busy=false]
++ button "web.translate.save: die Tablette"
++ der Schlaf
++ сон
++ button "web.audio.listenLabel(text=der Schlaf)" [busy=false]
++ button "web.translate.save: der Schlaf"
++ die Gymnastik
++ зарядка
++ button "web.audio.listenLabel(text=die Gymnastik)" [busy=false]
++ button "web.translate.save: die Gymnastik"
++ button "web.lock.wordsClean(count=24)"
++ die Tante
++ тётя
++ button "web.audio.listenLabel(text=die Tante)" [busy=false]
++ button "web.translate.save: die Tante"
++ der Onkel
++ дядя
++ button "web.audio.listenLabel(text=der Onkel)" [busy=false]
++ button "web.translate.save: der Onkel"
++ die Schwester
++ сестра
++ button "web.audio.listenLabel(text=die Schwester)" [busy=false]
++ button "web.translate.save: die Schwester"
++ der Bruder
++ брат
++ button "web.audio.listenLabel(text=der Bruder)" [busy=false]
++ button "web.translate.save: der Bruder"
++ der Spiegel
++ зеркало
++ button "web.audio.listenLabel(text=der Spiegel)" [busy=false]
++ button "web.translate.save: der Spiegel"
++ die Vase
++ ваза
++ button "web.audio.listenLabel(text=die Vase)" [busy=false]
++ button "web.translate.save: die Vase"
++ die Decke
++ одеяло
++ button "web.audio.listenLabel(text=die Decke)" [busy=false]
++ button "web.translate.save: die Decke"
++ die Schokolade
++ шоколад
++ button "web.audio.listenLabel(text=die Schokolade)" [busy=false]
++ button "web.translate.save: die Schokolade"
++ der Nachbar
++ сосед
++ button "web.audio.listenLabel(text=der Nachbar)" [busy=false]
++ button "web.translate.save: der Nachbar"
++ die Post
++ почта
++ button "web.audio.listenLabel(text=die Post)" [busy=false]
++ button "web.translate.save: die Post"
++ der Supermarkt
++ супермаркет
++ button "web.audio.listenLabel(text=der Supermarkt)" [busy=false]
++ button "web.translate.save: der Supermarkt"
++ die Tür
++ дверь
++ button "web.audio.listenLabel(text=die Tür)" [busy=false]
++ button "web.translate.save: die Tür"
++ der Fluss
++ река
++ button "web.audio.listenLabel(text=der Fluss)" [busy=false]
++ button "web.translate.save: der Fluss"
++ das Krankenhaus
++ больница
++ button "web.audio.listenLabel(text=das Krankenhaus)" [busy=false]
++ button "web.translate.save: das Krankenhaus"
++ der Markt
++ рынок
++ button "web.audio.listenLabel(text=der Markt)" [busy=false]
++ button "web.translate.save: der Markt"
++ das Stadion
++ стадион
++ button "web.audio.listenLabel(text=das Stadion)" [busy=false]
++ button "web.translate.save: das Stadion"
++ die Dusche
++ душ
++ button "web.audio.listenLabel(text=die Dusche)" [busy=false]
++ button "web.translate.save: die Dusche"
++ die Heizung
++ отопление
++ button "web.audio.listenLabel(text=die Heizung)" [busy=false]
++ button "web.translate.save: die Heizung"
++ der Kühlschrank
++ холодильник
++ button "web.audio.listenLabel(text=der Kühlschrank)" [busy=false]
++ button "web.translate.save: der Kühlschrank"
++ das Fenster
++ окно
++ button "web.audio.listenLabel(text=das Fenster)" [busy=false]
++ button "web.translate.save: das Fenster"
++ der Frühling
++ весна
++ button "web.audio.listenLabel(text=der Frühling)" [busy=false]
++ button "web.translate.save: der Frühling"
++ der Sommer
++ лето
++ button "web.audio.listenLabel(text=der Sommer)" [busy=false]
++ button "web.translate.save: der Sommer"
++ der Herbst
++ осень
++ button "web.audio.listenLabel(text=der Herbst)" [busy=false]
++ button "web.translate.save: der Herbst"
++ der Winter
++ зима
++ button "web.audio.listenLabel(text=der Winter)" [busy=false]
++ button "web.translate.save: der Winter"
+focus web.snake.done
+
+== press web.translate.save (2)
+> POST /games/lock/phrases {"id":"de-interview-0-1"}
+> POST /practice/steps {"mode":"lock","step":"saved","at":"2026-12-05T10:00:01.100Z"}
+- button "web.translate.save: die Bäckerei"
++ button "web.translate.saved: die Bäckerei" [disabled=true]
+
+== press web.translate.save (2)
+"
+`;

@@ -25,6 +25,8 @@ export type PracticeAnswer = ({ game: "snake"; result: SnakeResult } | { game: "
 export interface Practice {
   step: (mode: PracticeMode, step: PracticeStep) => void;
   answer: (word: PlayedWord, answer: PracticeAnswer) => void;
+  /** Sends the answers a page from before the outbox kept with its own game. */
+  adopt: (game: "snake" | "feed", unsent: readonly { entryId: number; result: string }[]) => void;
 }
 
 export function createPractice({ outbox, ids }: { outbox: Pick<Outbox, "post">; ids: Ids }): Practice {
@@ -36,6 +38,9 @@ export function createPractice({ outbox, ids }: { outbox: Pick<Outbox, "post">; 
       if (word.entryId !== null) outbox.post(`/games/${game}/words/${word.entryId}`, { ...body, lang: word.lang });
       else if (word.starterId)
         outbox.post(`/games/${game}/starters/played`, { ...body, id: word.starterId, language: word.lang });
+    },
+    adopt(game, unsent) {
+      for (const { entryId, result } of unsent) outbox.post(`/games/${game}/words/${entryId}`, { result });
     },
   };
 }

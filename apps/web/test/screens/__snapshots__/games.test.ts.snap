@@ -1,0 +1,2095 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`explains words to the monster > kept 1`] = `"{"day":"2026-12-5","game":{"languageCode":"de","items":[{"entryId":1,"answer":"das Haus","clue":"дом","kind":"word","elsewhere":true},{"entryId":null,"starterId":"bottle","answer":"Flasche","clue":"собака","kind":"word"}],"opener":"Das ist etwas, das"},"results":["skipped"],"helped":false,"draft":"","seen":[1],"seenStarters":["bottle"],"audio":"ok","removed":[1]}"`;
+
+exports[`explains words to the monster 1`] = `
+"
+== open /learn/explain/
+> GET /settings
+> GET /me
+> POST /games/explain {"seen":[],"seenStarters":[]}
+> POST /practice/steps {"mode":"explain","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> POST /practice/steps {"mode":"explain","step":"started","at":"2026-12-05T10:00:00.000Z"}
+> GET /dictionary/1/audio/de
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.explain.title
+web.welcome.step(current=1, total=2)
+switch "web.run.sound" [checked=true]
+button "web.games.language: Deutsch" [expanded=false]
+## das Haus
+button "web.audio.listenLabel(text=das Haus)" [busy=false]
+button "web.games.reveal"
+web.explain.task
+web.explain.answerIn Deutsch
+web.explain.placeholder
+input "web.explain.placeholder" [value=""]
+button "web.explain.send" [disabled]
+button "web.snake.skip"
+
+== press web.games.reveal
+- button "web.games.reveal"
++ дом
+focus дом
+
+== type "Man schläft dort" into web.explain.placeholder
+- input "web.explain.placeholder" [value=""]
+- button "web.explain.send" [disabled]
++ input "web.explain.placeholder" [value="Man schläft dort"]
++ button "web.translate.clear"
++ button "web.explain.send"
+
+== press web.explain.send
+> sound
+> sound
+> POST /games/explain/descriptions {"word":{"entryId":1},"language":"de","description":"Man schläft dort","helped":true}
+> sound
+> scrolls to web.talk.you: Man schläft dort web.expla
++ button "web.translate.removeFromDictionary"
+- web.explain.task
+- web.explain.answerIn Deutsch
+- web.explain.placeholder
+- input "web.explain.placeholder" [value="Man schläft dort"]
+- button "web.translate.clear"
+- button "web.explain.send"
+- button "web.snake.skip"
++ web.talk.you: Man schläft dort
++ web.explain.missed(guess=Hotel)
++ web.explain.instead(said=dort)
++ in Räumen
++ button "web.translate.save: in Räumen"
++ in rooms
++ web.explain.dictionary
++ ein Gebäude, in dem Menschen wohnen
++ web.review.front.example
++ Das Haus hat einen kleinen Garten.
++ web.explain.helpers
++ das Gebäude
++ button "web.translate.save: das Gebäude"
++ building
++ wohnen
++ button "web.translate.save: wohnen"
++ to live somewhere
++ button "web.snake.next"
+focus web.snake.next
+
+== press web.translate.save: wohnen
+> POST /games/explain/words {"text":"wohnen","language":"de"}
+> POST /practice/steps {"mode":"explain","step":"saved","at":"2026-12-05T10:00:00.400Z"}
+- button "web.translate.save: wohnen"
++ button "web.translate.saved: wohnen" [disabled=true]
+
+== press web.translate.save: das Gebäude
+> POST /games/explain/words {"text":"das Gebäude","language":"de"}
++ alert ""
++ web.limit.plan(time=in 14 hours)
++ link "web.limit.seePlans" [/plan/]
+
+== press web.translate.removeFromDictionary
+> DELETE /dictionary/1
+- button "web.translate.removeFromDictionary"
++ button "web.translate.save"
+focus lost
+
+== press web.snake.next
+> GET /games/snake/starters/audio?id=bottle&language=de
+- web.welcome.step(current=1, total=2)
++ web.welcome.step(current=2, total=2)
+- ## das Haus
+- button "web.audio.listenLabel(text=das Haus)" [busy=false]
+- button "web.translate.save"
+- дом
+- web.talk.you: Man schläft dort
+- web.explain.missed(guess=Hotel)
+- web.explain.instead(said=dort)
+- in Räumen
+- button "web.translate.save: in Räumen"
+- in rooms
+- web.explain.dictionary
+- ein Gebäude, in dem Menschen wohnen
+- web.review.front.example
+- Das Haus hat einen kleinen Garten.
+- web.explain.helpers
+- das Gebäude
+- button "web.translate.save: das Gebäude"
+- building
+- alert ""
+- web.limit.plan(time=in 14 hours)
+- link "web.limit.seePlans" [/plan/]
+- wohnen
+- button "web.translate.saved: wohnen" [disabled=true]
+- to live somewhere
+- button "web.snake.next"
++ ## Flasche
++ button "web.audio.listenLabel(text=Flasche)" [busy=false]
++ button "web.games.reveal"
++ web.explain.task
++ web.explain.answerIn Deutsch
++ web.explain.placeholder
++ input "web.explain.placeholder" [value=""]
++ button "web.explain.send" [disabled]
++ button "web.snake.skip"
+focus Flasche
+
+== type "Es hat ein Dach" into web.explain.placeholder
+- input "web.explain.placeholder" [value=""]
+- button "web.explain.send" [disabled]
++ input "web.explain.placeholder" [value="Es hat ein Dach"]
++ button "web.translate.clear"
++ button "web.explain.send"
+
+== press web.explain.send
+> sound
+> sound
+> POST /games/explain/descriptions {"word":{"starterId":"bottle"},"language":"de","description":"Es hat ein Dach","helped":false}
+> POST /practice/steps {"mode":"explain","step":"finished","at":"2026-12-05T10:00:00.900Z"}
+> sound
+> scrolls to web.talk.you: Es hat ein Dach web.explai
+- button "web.games.reveal"
+- web.explain.task
+- web.explain.answerIn Deutsch
+- web.explain.placeholder
+- input "web.explain.placeholder" [value="Es hat ein Dach"]
+- button "web.translate.clear"
+- button "web.explain.send"
+- button "web.snake.skip"
++ button "web.translate.save"
++ собака
++ web.talk.you: Es hat ein Dach
++ web.explain.guessed(word=Haus)
++ web.explain.dictionary
++ ein Gebäude, in dem Menschen wohnen
++ web.review.front.example
++ Das Haus hat einen kleinen Garten.
++ web.explain.helpers
++ das Gebäude
++ button "web.translate.save: das Gebäude"
++ building
++ alert ""
++ web.limit.plan(time=in 14 hours)
++ link "web.limit.seePlans" [/plan/]
++ wohnen
++ button "web.translate.saved: wohnen" [disabled=true]
++ to live somewhere
++ button "web.snake.next"
+focus web.snake.next
+
+== press web.snake.next
+- web.welcome.step(current=2, total=2)
+- switch "web.run.sound" [checked=true]
++ ## web.snake.done
+- ## Flasche
+- button "web.audio.listenLabel(text=Flasche)" [busy=false]
+- button "web.translate.save"
++ web.explain.doneText(guessed=1, total=2)
++ button "web.games.openWord(word=das Haus)" [expanded=false]
++ дом
++ web.explain.result.missed
++ button "web.translate.save: das Haus"
++ button "web.games.openWord(word=Flasche)" [expanded=false]
+- web.talk.you: Es hat ein Dach
+- web.explain.guessed(word=Haus)
+- web.explain.dictionary
+- ein Gebäude, in dem Menschen wohnen
+- web.review.front.example
+- Das Haus hat einen kleinen Garten.
+- web.explain.helpers
+- das Gebäude
+- button "web.translate.save: das Gebäude"
+- building
+- alert ""
+- web.limit.plan(time=in 14 hours)
+- link "web.limit.seePlans" [/plan/]
+- wohnen
+- button "web.translate.saved: wohnen" [disabled=true]
+- to live somewhere
+- button "web.snake.next"
++ web.games.newWord
++ web.snake.result.solved
++ button "web.translate.save: Flasche"
++ button "web.snake.again"
++ web.games.next.other
++ link "web.learn.hub.snake.title" [/learn/snake/]
+focus web.snake.done
+
+== press web.translate.save: Flasche
+> POST /games/snake/starters {"id":"bottle","language":"de"}
+> POST /practice/steps {"mode":"explain","step":"saved","at":"2026-12-05T10:00:01.100Z"}
+- web.games.newWord
+- button "web.translate.save: Flasche"
++ button "web.translate.saved: Flasche" [disabled=true]
+
+== press web.snake.again
+> POST /games/explain {"seen":[1],"seenStarters":["bottle"]}
+> POST /practice/steps {"mode":"explain","step":"started","at":"2026-12-05T10:00:01.200Z"}
+- ## web.snake.done
++ web.welcome.step(current=1, total=2)
++ switch "web.run.sound" [checked=true]
+- web.explain.doneText(guessed=1, total=2)
+- button "web.games.openWord(word=das Haus)" [expanded=false]
+- дом
+- web.explain.result.missed
+- button "web.translate.save: das Haus"
+- button "web.games.openWord(word=Flasche)" [expanded=false]
+- собака
+- web.snake.result.solved
+- button "web.translate.saved: Flasche" [disabled=true]
+- button "web.snake.again"
+- web.games.next.other
+- link "web.learn.hub.snake.title" [/learn/snake/]
++ ## das Haus
++ button "web.audio.listenLabel(text=das Haus)" [busy=false]
++ button "web.games.reveal"
++ web.explain.task
++ web.explain.answerIn Deutsch
++ web.explain.placeholder
++ input "web.explain.placeholder" [value=""]
++ button "web.explain.send" [disabled]
++ button "web.snake.skip"
+focus lost
+
+== press web.snake.skip
+- web.welcome.step(current=1, total=2)
++ web.welcome.step(current=2, total=2)
+- ## das Haus
+- button "web.audio.listenLabel(text=das Haus)" [busy=false]
++ ## Flasche
++ button "web.audio.listenLabel(text=Flasche)" [busy=false]
+focus Flasche
+"
+`;
+
+exports[`feeds by ear, and writes the word that cannot be heard 1`] = `
+"
+== open /learn/feed/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"feed","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> POST /games/feed {"seen":[],"seenStarters":[],"again":[],"againStarters":[],"language":"de","byEar":false}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.feed.title
+## web.feed.level(level=1)
+web.feed.intro
+button "Deutsch" [pressed=true]
+button "English" [pressed=false]
+button "web.feed.allLangs" [pressed=false]
+button "web.feed.way.read" [pressed=true]
+button "web.feed.way.ear" [pressed=false]
+button "web.scene.day" [pressed=true]
+button "web.scene.night" [pressed=false]
+web.feed.calm
+switch "web.feed.calm" [unchecked]
+web.games.threeLivesweb.games.threeLivesHint
+switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+button "web.feed.start"
+
+== press web.feed.way.ear
+- web.feed.intro
++ web.feed.ear.intro
+- button "web.feed.way.read" [pressed=true]
+- button "web.feed.way.ear" [pressed=false]
++ button "web.feed.way.read" [pressed=false]
++ button "web.feed.way.ear" [pressed=true]
+
+== press web.feed.start
+> sound
+> POST /games/feed {"seen":[],"seenStarters":[],"again":[],"againStarters":[],"language":"de","byEar":true}
+> POST /practice/steps {"mode":"feed","step":"started","at":"2026-12-05T10:00:00.200Z"}
+> GET /dictionary/1/audio/de
+> GET /games/snake/starters/audio?id=bottle&language=de
+> scrolls to web.feed.level(level=1)web.feed.eaten(fe
+> sound
+- ## web.feed.level(level=1)
+- web.feed.ear.intro
+- button "Deutsch" [pressed=true]
+- button "English" [pressed=false]
+- button "web.feed.allLangs" [pressed=false]
+- button "web.feed.way.read" [pressed=false]
+- button "web.feed.way.ear" [pressed=true]
+- button "web.scene.day" [pressed=true]
+- button "web.scene.night" [pressed=false]
+- web.feed.calm
+- switch "web.feed.calm" [unchecked]
+- web.games.threeLivesweb.games.threeLivesHint
+- switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+- button "web.feed.start"
++ button "web.feed.leave"
++ web.feed.level(level=1)web.feed.eaten(fed=0, goal=2)
++ img "web.feed.starsLeft(count=3)"
++ switch "web.run.sound" [checked=true]
++ button "web.feed.pause"
++ ## web.feed.ear.says Deutsch
++ button "web.feed.ear.again" [busy=false]
++ button "кошка" [disabled=false]
++ button "бабушка" [disabled=false]
++ button "дом" [disabled=false]
+focus web.feed.ear.says Deutsch
+
+== press web.feed.ear.again
+> sound
+
+== feeds sweet 1
+> POST /games/feed/words/1 {"result":"fed","practice":false,"answerId":"00000000-0000-0000-0000-000000000003","at":"2026-12-05T10:00:00.400Z","lang":"de"}
+- web.feed.level(level=1)web.feed.eaten(fed=0, goal=2)
++ web.feed.level(level=1)web.feed.eaten(fed=1, goal=2)
+- button "web.feed.pause"
++ button "web.feed.pause" [disabled]
+- button "кошка" [disabled=false]
+- button "бабушка" [disabled=false]
+- button "дом" [disabled=false]
++ die Katzeкошка
++ button "кошка" [disabled=true]
++ button "бабушка" [disabled=true]
++ button "дом" [disabled=true]
++ web.feed.fed
+
+== wait 2000 ms
+> GET /games/snake/starters/audio?id=tree&language=de
+> sound
+- button "web.feed.pause" [disabled]
++ button "web.feed.pause"
+- die Katzeкошка
+- button "кошка" [disabled=true]
+- button "бабушка" [disabled=true]
+- button "дом" [disabled=true]
+- web.feed.fed
++ button "окно" [disabled=false]
++ button "собака" [disabled=false]
++ button "дом" [disabled=false]
+
+== press web.run.sound
+- switch "web.run.sound" [checked=true]
++ switch "web.run.sound" [checked=false]
+- ## web.feed.ear.says Deutsch
++ ## web.feed.ear.written Deutsch
++ Flasche
+
+== feeds sweet 3
+> POST /games/feed/starters/played {"result":"missed","practice":false,"given":"das Haus","answerId":"00000000-0000-0000-0000-000000000005","at":"2026-12-05T10:00:02.700Z","id":"bottle","language":"de"}
+- img "web.feed.starsLeft(count=3)"
++ img "web.feed.starsLeft(count=2)"
+- button "web.feed.pause"
++ button "web.feed.pause" [disabled]
+- Flasche
+- button "окно" [disabled=false]
+- button "собака" [disabled=false]
+- button "дом" [disabled=false]
++ Flascheсобака
++ button "окно" [disabled=true]
++ button "собака" [disabled=true]
++ button "дом" [disabled=true]
++ web.feed.ear.wrong(given=дом, word=das Haus)
++ button "web.snake.next"
+focus web.snake.next
+
+== wait 400 ms
+
+== press web.feed.ear.again
+> sound
+> sound
+- switch "web.run.sound" [checked=false]
++ switch "web.run.sound" [checked=true]
+
+== press web.snake.next
+> GET /games/snake/starters/audio?id=tree&language=de
+> GET /dictionary/4/audio/de
+- button "web.feed.pause" [disabled]
++ button "web.feed.pause"
+- Flascheсобака
+- button "окно" [disabled=true]
+- button "собака" [disabled=true]
+- button "дом" [disabled=true]
+- web.feed.ear.wrong(given=дом, word=das Haus)
+- button "web.snake.next"
++ der Baum
++ button "окно" [disabled=false]
++ button "бабушка" [disabled=false]
++ button "дерево" [disabled=false]
+focus web.feed.ear.written Deutsch
+"
+`;
+
+exports[`feeds the monster to the end of a level > kept 1`] = `"{"day":"2026-12-5","seen":[1],"seenStarters":["bottle","tree"],"again":[],"againStarters":["bottle"],"fresh":[],"level":2,"stars":2,"byEar":false,"calm":true,"threeLives":false,"language":""}"`;
+
+exports[`feeds the monster to the end of a level 1`] = `
+"
+== open /learn/feed/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"feed","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> POST /games/feed {"seen":[],"seenStarters":[],"again":[],"againStarters":[],"language":"de","byEar":false}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.feed.title
+## web.feed.level(level=1)
+web.feed.intro
+button "Deutsch" [pressed=true]
+button "English" [pressed=false]
+button "web.feed.allLangs" [pressed=false]
+button "web.feed.way.read" [pressed=true]
+button "web.feed.way.ear" [pressed=false]
+button "web.scene.day" [pressed=true]
+button "web.scene.night" [pressed=false]
+web.feed.calm
+switch "web.feed.calm" [unchecked]
+web.games.threeLivesweb.games.threeLivesHint
+switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+button "web.feed.start"
+
+== press web.feed.calm
+- switch "web.feed.calm" [unchecked]
++ switch "web.feed.calm" [checked]
+
+== press web.feed.start
+> sound
+> POST /practice/steps {"mode":"feed","step":"started","at":"2026-12-05T10:00:00.200Z"}
+> GET /dictionary/1/audio/de
+> scrolls to web.feed.level(level=1)web.feed.eaten(fe
+- ## web.feed.level(level=1)
+- web.feed.intro
+- button "Deutsch" [pressed=true]
+- button "English" [pressed=false]
+- button "web.feed.allLangs" [pressed=false]
+- button "web.feed.way.read" [pressed=true]
+- button "web.feed.way.ear" [pressed=false]
+- button "web.scene.day" [pressed=true]
+- button "web.scene.night" [pressed=false]
+- web.feed.calm
+- switch "web.feed.calm" [checked]
+- web.games.threeLivesweb.games.threeLivesHint
+- switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+- button "web.feed.start"
++ button "web.feed.leave"
++ web.feed.level(level=1)web.feed.eaten(fed=0, goal=2)
++ img "web.feed.starsLeft(count=3)"
++ switch "web.run.sound" [checked=true]
++ button "web.feed.pause"
++ ## web.feed.wants Deutschкошка
++ button "die Katze" [disabled=false]
++ button "kočka" [disabled=false]
++ button "der Hund" [disabled=false]
+focus web.feed.wants Deutschкошка
+
+== feeds sweet 1
+> POST /games/feed/words/1 {"result":"fed","practice":false,"answerId":"00000000-0000-0000-0000-000000000003","at":"2026-12-05T10:00:00.300Z","lang":"de"}
+> sound
+- web.feed.level(level=1)web.feed.eaten(fed=0, goal=2)
++ web.feed.level(level=1)web.feed.eaten(fed=1, goal=2)
+- button "web.feed.pause"
++ button "web.feed.pause" [disabled]
+- button "die Katze" [disabled=false]
+- button "kočka" [disabled=false]
+- button "der Hund" [disabled=false]
++ button "die Katze" [disabled=true]
++ button "kočka" [disabled=true]
++ button "der Hund" [disabled=true]
++ web.feed.fed
+
+== wait 1000 ms
+> GET /games/snake/starters/audio?id=bottle&language=de
+- button "web.feed.pause" [disabled]
+- ## web.feed.wants Deutschкошка
+- button "die Katze" [disabled=true]
+- button "kočka" [disabled=true]
+- button "der Hund" [disabled=true]
+- web.feed.fed
++ button "web.feed.pause"
++ ## web.feed.wants Deutschсобака
++ button "láhev" [disabled=false]
++ button "Flasche" [disabled=false]
++ button "die Großmutter" [disabled=false]
+
+== feeds sweet 1
+> POST /games/feed/starters/played {"result":"missed","practice":false,"given":"láhev","answerId":"00000000-0000-0000-0000-000000000005","at":"2026-12-05T10:00:01.500Z","id":"bottle","language":"de"}
+> sound
+- img "web.feed.starsLeft(count=3)"
++ img "web.feed.starsLeft(count=2)"
+- button "web.feed.pause"
++ button "web.feed.pause" [disabled]
+- button "láhev" [disabled=false]
+- button "Flasche" [disabled=false]
+- button "die Großmutter" [disabled=false]
++ button "láhev" [disabled=true]
++ button "Flasche" [disabled=true]
++ button "die Großmutter" [disabled=true]
++ web.feed.wrongLang(language=Čeština, answer=Flasche)
++ button "web.snake.next"
+focus web.snake.next
+
+== press web.feed.pause
+focus web.snake.next
+
+== wait 400 ms
+
+== press web.snake.next
+> GET /games/snake/starters/audio?id=tree&language=de
+- button "web.feed.pause" [disabled]
+- ## web.feed.wants Deutschсобака
+- button "láhev" [disabled=true]
+- button "Flasche" [disabled=true]
+- button "die Großmutter" [disabled=true]
+- web.feed.wrongLang(language=Čeština, answer=Flasche)
+- button "web.snake.next"
++ button "web.feed.pause"
++ ## web.feed.wants Deutschдерево
++ button "strom" [disabled=false]
++ button "das Haus" [disabled=false]
++ button "der Baum" [disabled=false]
+focus web.feed.wants Deutschдерево
+
+== feeds sweet 3
+> POST /games/feed/starters/played {"result":"fed","practice":false,"answerId":"00000000-0000-0000-0000-000000000007","at":"2026-12-05T10:00:02.300Z","id":"tree","language":"de"}
+> sound
+> POST /practice/steps {"mode":"feed","step":"finished","at":"2026-12-05T10:00:02.300Z"}
+- web.feed.level(level=1)web.feed.eaten(fed=1, goal=2)
++ web.feed.level(level=1)web.feed.eaten(fed=2, goal=2)
+- button "web.feed.pause"
++ button "web.feed.pause" [disabled]
+- button "strom" [disabled=false]
+- button "das Haus" [disabled=false]
+- button "der Baum" [disabled=false]
++ button "strom" [disabled=true]
++ button "das Haus" [disabled=true]
++ button "der Baum" [disabled=true]
++ web.feed.fed
+
+== wait 1000 ms
+- button "web.feed.leave"
+- web.feed.level(level=1)web.feed.eaten(fed=2, goal=2)
+- img "web.feed.starsLeft(count=2)"
+- switch "web.run.sound" [checked=true]
+- button "web.feed.pause" [disabled]
+- ## web.feed.wants Deutschдерево
+- button "strom" [disabled=true]
+- button "das Haus" [disabled=true]
+- button "der Baum" [disabled=true]
+- web.feed.fed
++ ## web.feed.won
++ img "web.feed.stars(count=2)"
++ web.feed.wonText(level=1) web.feed.reviewed(count=1)
++ button "Deutsch" [pressed=true]
++ button "English" [pressed=false]
++ button "web.feed.allLangs" [pressed=false]
++ button "web.feed.nextLevel(level=2)"
++ button "web.feed.saveAll"
++ web.games.next.words
++ link "web.learn.hub.snake.title" [/learn/snake/]
++ Deutsch
++ button "web.games.openWord(word=die Katze)" [expanded=false]
++ кошка
++ web.feed.result.fed
++ Deutsch
++ button "web.games.openWord(word=Flasche)" [expanded=false]
++ собака
++ web.games.newWord
++ web.feed.result.missed
++ button "web.translate.save: Flasche"
++ Deutsch
++ button "web.games.openWord(word=der Baum)" [expanded=false]
++ дерево
++ web.games.newWord
++ web.feed.result.fed
++ button "web.translate.save: der Baum"
+focus web.feed.won
+
+== press web.translate.save: Flasche
+> POST /games/snake/starters {"id":"bottle","language":"de"}
+> POST /practice/steps {"mode":"feed","step":"saved","at":"2026-12-05T10:00:03.500Z"}
+- web.games.newWord
+- button "web.translate.save: Flasche"
++ button "web.translate.saved: Flasche" [disabled=true]
+
+== press web.translate.save: der Baum
+> POST /games/snake/starters {"id":"tree","language":"de"}
++ alert ""
++ web.common.error
+
+== press web.feed.saveAll
+> POST /games/snake/starters {"id":"tree","language":"de"}
++ web.common.error
+
+== press web.feed.saveAll
+> POST /games/snake/starters {"id":"tree","language":"de"}
+> POST /practice/steps {"mode":"feed","step":"saved","at":"2026-12-05T10:00:03.800Z"}
+- button "web.feed.saveAll"
+- web.common.error
++ web.feed.savedAll
+- web.games.newWord
+- button "web.translate.save: der Baum"
++ button "web.translate.saved: der Baum" [disabled=true]
+focus lost
+
+== press web.feed.nextLevel
+> sound
+> POST /games/feed {"seen":[1],"seenStarters":["bottle","tree"],"again":[],"againStarters":["bottle"],"language":"de","byEar":false}
+> POST /practice/steps {"mode":"feed","step":"started","at":"2026-12-05T10:00:03.900Z"}
+> scrolls to web.feed.level(level=2)web.feed.eaten(fe
+- ## web.feed.won
+- img "web.feed.stars(count=2)"
+- web.feed.wonText(level=1) web.feed.reviewed(count=1)
+- button "Deutsch" [pressed=true]
+- button "English" [pressed=false]
+- button "web.feed.allLangs" [pressed=false]
+- button "web.feed.nextLevel(level=2)"
+- web.feed.savedAll
+- web.games.next.words
+- link "web.learn.hub.snake.title" [/learn/snake/]
+- Deutsch
+- button "web.games.openWord(word=die Katze)" [expanded=false]
+- кошка
+- web.feed.result.fed
+- Deutsch
+- button "web.games.openWord(word=Flasche)" [expanded=false]
+- собака
+- web.feed.result.missed
+- button "web.translate.saved: Flasche" [disabled=true]
+- Deutsch
+- button "web.games.openWord(word=der Baum)" [expanded=false]
+- дерево
+- alert ""
+- web.common.error
+- web.feed.result.fed
+- button "web.translate.saved: der Baum" [disabled=true]
++ button "web.feed.leave"
++ web.feed.level(level=2)web.feed.eaten(fed=0, goal=2)
++ img "web.feed.starsLeft(count=3)"
++ switch "web.run.sound" [checked=true]
++ button "web.feed.pause"
++ ## web.feed.wants Deutschкошка
++ button "die Katze" [disabled=false]
++ button "kočka" [disabled=false]
++ button "der Hund" [disabled=false]
+focus web.feed.wants Deutschкошка
+"
+`;
+
+exports[`feeds words of the day's plan, in its language, and says what went wrong 1`] = `
+"
+== open /learn/feed/?path=de.learn
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"feed","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> POST /games/feed {"seen":[],"seenStarters":[],"again":[],"againStarters":[],"language":"de","unlearnt":true,"byEar":false}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.feed.title
+## web.feed.level(level=1)
+web.feed.intro
+button "Deutsch" [pressed=true]
+button "English" [pressed=false]
+button "web.feed.allLangs" [pressed=false]
+button "web.feed.way.read" [pressed=true]
+button "web.feed.way.ear" [pressed=false]
+button "web.scene.day" [pressed=true]
+button "web.scene.night" [pressed=false]
+web.feed.calm
+switch "web.feed.calm" [unchecked]
+web.games.threeLivesweb.games.threeLivesHint
+switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+button "web.feed.start"
+
+== press web.feed.allLangs
+- button "Deutsch" [pressed=true]
++ button "Deutsch" [pressed=false]
+- button "web.feed.allLangs" [pressed=false]
++ button "web.feed.allLangs" [pressed=true]
+
+== press web.feed.start
+> sound
+> POST /games/feed {"seen":[],"seenStarters":[],"again":[],"againStarters":[],"language":"all","unlearnt":true,"byEar":false}
+- ## web.feed.level(level=1)
+- web.feed.intro
+- button "Deutsch" [pressed=false]
+- button "English" [pressed=false]
+- button "web.feed.allLangs" [pressed=true]
+- button "web.feed.way.read" [pressed=true]
+- button "web.feed.way.ear" [pressed=false]
+- button "web.scene.day" [pressed=true]
+- button "web.scene.night" [pressed=false]
+- web.feed.calm
+- switch "web.feed.calm" [unchecked]
+- web.games.threeLivesweb.games.threeLivesHint
+- switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+- button "web.feed.start"
++ alert ""
++ web.common.error
++ button "web.common.retry"
+focus lost
+
+== press web.common.retry
+> POST /games/feed {"seen":[],"seenStarters":[],"again":[],"againStarters":[],"language":"all","unlearnt":true,"byEar":false}
+- alert ""
+- web.common.error
+- button "web.common.retry"
++ web.snake.empty
++ link "web.review.emptyAction" [/translate/]
+focus lost
+"
+`;
+
+exports[`feeds words of the day's plan, in its language, and says what went wrong 2`] = `
+"
+== open /learn/feed/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"feed","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> POST /games/feed {"seen":[],"seenStarters":[],"again":[],"againStarters":[],"language":"de","byEar":false}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.feed.title
+## web.feed.level(level=1)
+web.feed.intro
+button "Deutsch" [pressed=true]
+button "English" [pressed=false]
+button "web.feed.allLangs" [pressed=false]
+button "web.feed.way.read" [pressed=true]
+button "web.feed.way.ear" [pressed=false]
+button "web.scene.day" [pressed=true]
+button "web.scene.night" [pressed=false]
+web.feed.calm
+switch "web.feed.calm" [unchecked]
+web.games.threeLivesweb.games.threeLivesHint
+switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+button "web.feed.start"
+
+== press web.feed.start
+> sound
+> POST /practice/steps {"mode":"feed","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> GET /dictionary/1/audio/de
+> scrolls to web.feed.level(level=1)web.feed.eaten(fe
+- ## web.feed.level(level=1)
+- web.feed.intro
+- button "Deutsch" [pressed=true]
+- button "English" [pressed=false]
+- button "web.feed.allLangs" [pressed=false]
+- button "web.feed.way.read" [pressed=true]
+- button "web.feed.way.ear" [pressed=false]
+- button "web.scene.day" [pressed=true]
+- button "web.scene.night" [pressed=false]
+- web.feed.calm
+- switch "web.feed.calm" [unchecked]
+- web.games.threeLivesweb.games.threeLivesHint
+- switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+- button "web.feed.start"
++ button "web.feed.leave"
++ web.feed.level(level=1)web.feed.eaten(fed=0, goal=2)
++ img "web.feed.starsLeft(count=3)"
++ switch "web.run.sound" [checked=true]
++ button "web.feed.pause"
++ ## web.feed.wants Deutschкошка
++ button "die Katze" [disabled=false]
++ button "kočka" [disabled=false]
++ button "der Hund" [disabled=false]
+focus web.feed.wants Deutschкошка
+
+== feeds sweet 1
+> POST /games/feed/words/1 {"result":"fed","practice":false,"answerId":"00000000-0000-0000-0000-000000000003","at":"2026-12-05T10:00:00.200Z","lang":"de"}
+> sound
++ alert ""
++ web.snake.notSaved
++ button "web.common.retry"
+- web.feed.level(level=1)web.feed.eaten(fed=0, goal=2)
++ web.feed.level(level=1)web.feed.eaten(fed=1, goal=2)
+- button "web.feed.pause"
++ button "web.feed.pause" [disabled]
+- button "die Katze" [disabled=false]
+- button "kočka" [disabled=false]
+- button "der Hund" [disabled=false]
++ button "die Katze" [disabled=true]
++ button "kočka" [disabled=true]
++ button "der Hund" [disabled=true]
++ web.feed.fed
+
+== press web.common.retry
+> POST /games/feed/words/1 {"result":"fed","practice":false,"answerId":"00000000-0000-0000-0000-000000000003","at":"2026-12-05T10:00:00.200Z","lang":"de"}
+- alert ""
+- web.snake.notSaved
+- button "web.common.retry"
+focus lost
+"
+`;
+
+exports[`gives a description back that was not judged 1`] = `
+"
+== open /learn/explain/
+> GET /settings
+> GET /me
+> POST /games/explain {"seen":[],"seenStarters":[]}
+> POST /practice/steps {"mode":"explain","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> POST /practice/steps {"mode":"explain","step":"started","at":"2026-12-05T10:00:00.000Z"}
+> GET /dictionary/1/audio/de
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.explain.title
+web.welcome.step(current=1, total=2)
+switch "web.run.sound" [checked=true]
+button "web.games.language: Deutsch" [expanded=false]
+## das Haus
+button "web.audio.listenLabel(text=das Haus)" [busy=false]
+button "web.games.reveal"
+web.explain.task
+web.explain.answerIn Deutsch
+web.explain.placeholder
+input "web.explain.placeholder" [value=""]
+button "web.explain.send" [disabled]
+button "web.snake.skip"
+
+== type "Ein Haus" into web.explain.placeholder
+- input "web.explain.placeholder" [value=""]
+- button "web.explain.send" [disabled]
++ input "web.explain.placeholder" [value="Ein Haus"]
++ button "web.translate.clear"
++ button "web.explain.send"
+
+== press web.explain.send
+> sound
+> sound
+> POST /games/explain/descriptions {"word":{"entryId":1},"language":"de","description":"Ein Haus","helped":false}
+> scrolls to web.talk.you: Ein Haus web.explain.named
+- web.explain.task
+- web.explain.answerIn Deutsch
++ web.talk.you: Ein Haus
++ web.explain.named(word=Haus)
+
+== press web.explain.send
+> sound
+> sound
+> POST /games/explain/descriptions {"word":{"entryId":1},"language":"de","description":"Ein Haus","helped":false}
+> scrolls to web.talk.you: Ein Haus web.explain.other
+- web.explain.named(word=Haus)
++ web.explain.otherLanguage(language=Deutsch)
+
+== press web.explain.send
+> sound
+> sound
+> POST /games/explain/descriptions {"word":{"entryId":1},"language":"de","description":"Ein Haus","helped":false}
+- web.talk.you: Ein Haus
+- web.explain.otherLanguage(language=Deutsch)
++ web.explain.task
++ web.explain.answerIn Deutsch
++ alert ""
++ web.common.error
+
+== press web.explain.send
+> sound
+> sound
+> POST /games/explain/descriptions {"word":{"entryId":1},"language":"de","description":"Ein Haus","helped":false}
+- web.common.error
++ web.limit.plan(time=in 14 hours)
++ link "web.limit.seePlans" [/plan/]
+
+== press web.explain.send
+> sound
+> sound
+> POST /games/explain/descriptions {"word":{"entryId":1},"language":"de","description":"Ein Haus","helped":false}
+> POST /games/explain {"seen":[],"seenStarters":[]}
+> POST /practice/steps {"mode":"explain","step":"started","at":"2026-12-05T10:00:00.600Z"}
+- input "web.explain.placeholder" [value="Ein Haus"]
+- button "web.translate.clear"
+- button "web.explain.send"
+- alert ""
+- web.limit.plan(time=in 14 hours)
+- link "web.limit.seePlans" [/plan/]
++ input "web.explain.placeholder" [value=""]
++ button "web.explain.send" [disabled]
+focus lost
+"
+`;
+
+exports[`gives a description back that was not judged 2`] = `
+"
+== open /learn/explain/
+> GET /settings
+> GET /me
+> GET /dictionary/1/audio/de
+> POST /practice/steps {"mode":"explain","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.explain.title
+web.welcome.step(current=1, total=2)
+switch "web.run.sound" [checked=true]
+button "web.games.language: Deutsch" [expanded=false]
+## das Haus
+button "web.audio.listenLabel(text=das Haus)" [busy=false]
+button "web.games.reveal"
+web.explain.task
+web.explain.answerIn Deutsch
+web.explain.placeholder
+input "web.explain.placeholder" [value="Ein Haus"]
+button "web.translate.clear"
+button "web.explain.send"
+button "web.snake.skip"
+
+== press web.games.language
+- button "web.beta.labelweb.beta.help"
+- link "web.learn.hub.group.play" [/learn/games/]
+- # web.explain.title
+- web.welcome.step(current=1, total=2)
+- switch "web.run.sound" [checked=true]
+- button "web.games.language: Deutsch" [expanded=false]
+- ## das Haus
+- button "web.audio.listenLabel(text=das Haus)" [busy=false]
+- button "web.games.reveal"
+- web.explain.task
+- web.explain.answerIn Deutsch
+- web.explain.placeholder
+- input "web.explain.placeholder" [value="Ein Haus"]
+- button "web.translate.clear"
+- button "web.explain.send"
+- button "web.snake.skip"
++ menu ""
++ menuitemradio "Deutsch" [checked=true]
++ menuitemradio "English" [checked=false]
++ menuitemradio "web.feed.allLangs" [checked=false]
+focus Deutsch
+
+== press web.feed.allLangs
+> POST /games/explain {"seen":[],"seenStarters":[],"language":"all"}
+> POST /practice/steps {"mode":"explain","step":"started","at":"2026-12-05T10:00:00.200Z"}
+- menu ""
+- menuitemradio "Deutsch" [checked=true]
+- menuitemradio "English" [checked=false]
+- menuitemradio "web.feed.allLangs" [checked=false]
++ button "web.beta.labelweb.beta.help"
++ link "web.learn.hub.group.play" [/learn/games/]
++ # web.explain.title
++ web.welcome.step(current=1, total=2)
++ switch "web.run.sound" [checked=true]
++ button "web.games.language: Deutsch" [expanded=false]
++ ## das Haus
++ button "web.audio.listenLabel(text=das Haus)" [busy=false]
++ button "web.games.reveal"
++ web.explain.task
++ web.explain.answerIn Deutsch
++ web.explain.placeholder
++ input "web.explain.placeholder" [value=""]
++ button "web.explain.send" [disabled]
++ button "web.snake.skip"
+focus das Haus
+"
+`;
+
+exports[`gives a description back that was not judged 3`] = `
+"
+== open /learn/explain/
+> GET /settings
+> GET /me
+> POST /games/explain {"seen":[],"seenStarters":[]}
+> POST /practice/steps {"mode":"explain","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.explain.title
+button "web.games.language: Deutsch" [expanded=false]
+web.snake.empty
+link "web.review.emptyAction" [/translate/]
+"
+`;
+
+exports[`goes on with the snake left today, in another language on request 1`] = `
+"
+== open /learn/snake/
+> GET /settings
+> GET /me
+> GET /games/snake/starters/audio?id=bottle&language=de
+> POST /practice/steps {"mode":"snake","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> scrolls to web.welcome.step(current=2, total=3) Deu
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.snake.title
+web.welcome.step(current=2, total=3)
+switch "web.run.sound" [checked=true]
+button "web.games.language: Deutsch" [expanded=false]
+web.games.newWord
+web.snake.score(score=0)
+## яйцо
+web.snake.intro
+button "E" [pressed=false]
+button "U" [pressed=false]
+button "H" [pressed=false]
+button "E" [pressed=false]
+button "T" [pressed=false]
+button "S" [pressed=false]
+button "E" [pressed=false]
+button "E" [pressed=false]
+button "I" [pressed=false]
+button "U" [pressed=false]
+button "I" [pressed=false]
+button "I" [pressed=false]
+button "T" [pressed=false]
+button "I" [pressed=false]
+button "S" [pressed=false]
+button "H" [pressed=false]
+button "H" [pressed=false]
+button "E" [pressed=false]
+button "E" [pressed=false]
+button "H" [pressed=false]
+button "E" [pressed=false]
+button "U" [pressed=false]
+button "E" [pressed=false]
+button "A" [pressed=false]
+button "U" [pressed=false]
+button "web.snake.hint"
+button "web.snake.skip"
+button "web.games.history(count=1)"
+button "web.games.openWord(word=Haus)" [expanded=false]
+дом
+web.snake.result.skipped
+
+== press web.games.language
+> sound
+- button "web.games.language: Deutsch" [expanded=false]
++ button "web.games.language: Deutsch" [expanded=true]
++ menu ""
++ menuitemradio "Deutsch" [checked=true]
++ menuitemradio "English" [checked=false]
++ menuitemradio "web.feed.allLangs" [checked=false]
+focus Deutsch
+
+== press web.feed.allLangs
+> POST /games/snake {"seen":[1],"seenStarters":[],"language":"all"}
+> GET /dictionary/1/audio/de
+> scrolls to web.welcome.step(current=1, total=3) Deu
+- web.welcome.step(current=2, total=3)
++ web.welcome.step(current=1, total=3)
+- button "web.games.language: Deutsch" [expanded=true]
+- web.games.newWord
++ button "web.games.language: Deutsch" [expanded=false]
+- ## яйцо
++ ## дом
+- button "E" [pressed=false]
+- button "U" [pressed=false]
+- button "H" [pressed=false]
++ button "T" [pressed=false]
++ button "A" [pressed=false]
+- button "E" [pressed=false]
+- button "I" [pressed=false]
+- button "U" [pressed=false]
+- button "I" [pressed=false]
+- button "I" [pressed=false]
+- button "I" [pressed=false]
+- button "S" [pressed=false]
+- button "H" [pressed=false]
++ button "A" [pressed=false]
+- button "E" [pressed=false]
++ button "H" [pressed=false]
++ button "A" [pressed=false]
++ button "A" [pressed=false]
++ button "H" [pressed=false]
++ button "A" [pressed=false]
++ button "E" [pressed=false]
++ button "H" [pressed=false]
++ button "E" [pressed=false]
++ button "S" [pressed=false]
+- menu ""
+- menuitemradio "Deutsch" [checked=true]
+- menuitemradio "English" [checked=false]
+- menuitemradio "web.feed.allLangs" [checked=false]
+focus дом
+
+== press web.games.language
+- button "web.games.language: Deutsch" [expanded=false]
++ button "web.games.language: Deutsch" [expanded=true]
++ menu ""
++ menuitemradio "Deutsch" [checked=true]
++ menuitemradio "English" [checked=false]
++ menuitemradio "web.feed.allLangs" [checked=false]
+focus Deutsch
+
+== key ArrowDown
+focus Deutsch
+"
+`;
+
+exports[`goes on with the snake left today, in another language on request 2`] = `
+"
+== open /learn/snake/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"snake","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> POST /games/snake {"seen":[],"seenStarters":[]}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.snake.title
+button "web.games.language: Deutsch" [expanded=false]
+web.snake.empty
+link "web.review.emptyAction" [/translate/]
+"
+`;
+
+exports[`goes on with the snake left today, in another language on request 3`] = `
+"
+== open /learn/snake/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"snake","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> POST /games/snake {"seen":[],"seenStarters":[]}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.snake.title
+alert ""
+web.common.error
+button "web.common.retry"
+
+== press web.common.retry
+> POST /games/snake {"seen":[],"seenStarters":[]}
+> GET /dictionary/1/audio/de
+> scrolls to web.welcome.step(current=1, total=3) Deu
+- alert ""
+- web.common.error
+- button "web.common.retry"
++ web.welcome.step(current=1, total=3)
++ switch "web.run.sound" [checked=true]
++ button "web.games.language: Deutsch" [expanded=false]
++ web.snake.score(score=0)
++ ## дом
++ web.snake.intro
++ button "T" [pressed=false]
++ button "E" [pressed=false]
++ button "T" [pressed=false]
++ button "A" [pressed=false]
++ button "S" [pressed=false]
++ button "E" [pressed=false]
++ button "T" [pressed=false]
++ button "H" [pressed=false]
++ button "H" [pressed=false]
++ button "E" [pressed=false]
++ button "E" [pressed=false]
++ button "E" [pressed=false]
++ button "A" [pressed=false]
++ button "U" [pressed=false]
++ button "H" [pressed=false]
++ button "A" [pressed=false]
++ button "A" [pressed=false]
++ button "A" [pressed=false]
++ button "H" [pressed=false]
++ button "A" [pressed=false]
++ button "E" [pressed=false]
++ button "H" [pressed=false]
++ button "E" [pressed=false]
++ button "S" [pressed=false]
++ button "U" [pressed=false]
++ button "web.snake.hint"
++ button "web.snake.skip"
+focus lost
+"
+`;
+
+exports[`lets the sweets fall, pauses, and ends on the third life 1`] = `
+"
+== open /learn/feed/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"feed","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> POST /games/feed {"seen":[],"seenStarters":[],"again":[],"againStarters":[],"language":"de","byEar":false}
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.feed.title
+## web.feed.level(level=1)
+web.feed.intro
+button "Deutsch" [pressed=true]
+button "English" [pressed=false]
+button "web.feed.allLangs" [pressed=false]
+button "web.feed.way.read" [pressed=true]
+button "web.feed.way.ear" [pressed=false]
+button "web.scene.day" [pressed=true]
+button "web.scene.night" [pressed=false]
+web.feed.calm
+switch "web.feed.calm" [unchecked]
+web.games.threeLivesweb.games.threeLivesHint
+switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
+button "web.feed.start"
+
+== press web.games.threeLives
+- switch "web.games.threeLivesweb.games.threeLivesHint" [unchecked]
++ switch "web.games.threeLivesweb.games.threeLivesHint" [checked]
+
+== press web.scene.night
+- button "web.scene.day" [pressed=true]
+- button "web.scene.night" [pressed=false]
++ button "web.scene.day" [pressed=false]
++ button "web.scene.night" [pressed=true]
+
+== press web.feed.start
+> sound
+> POST /practice/steps {"mode":"feed","step":"started","at":"2026-12-05T10:00:00.300Z"}
+> GET /dictionary/1/audio/de
+> scrolls to web.feed.level(level=1)web.feed.eaten(fe
+- ## web.feed.level(level=1)
+- web.feed.intro
+- button "Deutsch" [pressed=true]
+- button "English" [pressed=false]
+- button "web.feed.allLangs" [pressed=false]
+- button "web.feed.way.read" [pressed=true]
+- button "web.feed.way.ear" [pressed=false]
+- button "web.scene.day" [pressed=false]
+- button "web.scene.night" [pressed=true]
+- web.feed.calm
+- switch "web.feed.calm" [unchecked]
+- web.games.threeLivesweb.games.threeLivesHint
+- switch "web.games.threeLivesweb.games.threeLivesHint" [checked]
+- button "web.feed.start"
++ button "web.feed.leave"
++ web.feed.level(level=1)web.feed.eaten(fed=0, goal=2)
++ img "web.feed.lives(count=3)"
++ switch "web.run.sound" [checked=true]
++ button "web.feed.pause"
++ ## web.feed.wants Deutschкошка
++ button "die Katze" [disabled=false]
++ button "kočka" [disabled=false]
++ button "der Hund" [disabled=false]
+focus web.feed.wants Deutschкошка
+
+== press web.feed.pause
++ web.feed.paused
++ button "web.feed.resume"
+focus web.feed.resume
+
+== wait 30000 ms
+
+== press web.feed.resume
+- web.feed.paused
+- button "web.feed.resume"
+focus web.feed.wants Deutschкошка
+
+== wait 30000 ms
+> POST /games/feed/words/1 {"result":"missed","practice":false,"answerId":"00000000-0000-0000-0000-000000000003","at":"2026-12-05T10:00:40.496Z","lang":"de"}
+> sound
+- img "web.feed.lives(count=3)"
++ img "web.feed.lives(count=2)"
+- button "web.feed.pause"
++ button "web.feed.pause" [disabled]
+- button "die Katze" [disabled=false]
+- button "kočka" [disabled=false]
+- button "der Hund" [disabled=false]
++ button "die Katze" [disabled=true]
++ button "kočka" [disabled=true]
++ button "der Hund" [disabled=true]
++ web.feed.late(answer=die Katze)
++ button "web.snake.next"
+focus web.snake.next
+
+== press web.snake.next
+> GET /games/snake/starters/audio?id=bottle&language=de
+- button "web.feed.pause" [disabled]
+- ## web.feed.wants Deutschкошка
+- button "die Katze" [disabled=true]
+- button "kočka" [disabled=true]
+- button "der Hund" [disabled=true]
+- web.feed.late(answer=die Katze)
+- button "web.snake.next"
++ button "web.feed.pause"
++ ## web.feed.wants Deutschсобака
++ button "láhev" [disabled=false]
++ button "Flasche" [disabled=false]
++ button "die Großmutter" [disabled=false]
+focus web.feed.wants Deutschсобака
+
+== wait 30000 ms
+> POST /games/feed/starters/played {"result":"missed","practice":false,"answerId":"00000000-0000-0000-0000-000000000005","at":"2026-12-05T10:01:10.800Z","id":"bottle","language":"de"}
+> sound
+- img "web.feed.lives(count=2)"
++ img "web.feed.lives(count=1)"
+- button "web.feed.pause"
++ button "web.feed.pause" [disabled]
+- button "láhev" [disabled=false]
+- button "Flasche" [disabled=false]
+- button "die Großmutter" [disabled=false]
++ button "láhev" [disabled=true]
++ button "Flasche" [disabled=true]
++ button "die Großmutter" [disabled=true]
++ web.feed.late(answer=Flasche)
++ button "web.snake.next"
+focus web.snake.next
+
+== press web.snake.next
+> GET /games/snake/starters/audio?id=tree&language=de
+- button "web.feed.pause" [disabled]
+- ## web.feed.wants Deutschсобака
+- button "láhev" [disabled=true]
+- button "Flasche" [disabled=true]
+- button "die Großmutter" [disabled=true]
+- web.feed.late(answer=Flasche)
+- button "web.snake.next"
++ button "web.feed.pause"
++ ## web.feed.wants Deutschдерево
++ button "strom" [disabled=false]
++ button "das Haus" [disabled=false]
++ button "der Baum" [disabled=false]
+focus web.feed.wants Deutschдерево
+
+== wait 30000 ms
+> POST /games/feed/starters/played {"result":"missed","practice":false,"answerId":"00000000-0000-0000-0000-000000000007","at":"2026-12-05T10:01:40.992Z","id":"tree","language":"de"}
+> sound
+> POST /practice/steps {"mode":"feed","step":"finished","at":"2026-12-05T10:01:40.992Z"}
+- img "web.feed.lives(count=1)"
++ img "web.feed.lives(count=0)"
+- button "web.feed.pause"
++ button "web.feed.pause" [disabled]
+- button "strom" [disabled=false]
+- button "das Haus" [disabled=false]
+- button "der Baum" [disabled=false]
++ button "strom" [disabled=true]
++ button "das Haus" [disabled=true]
++ button "der Baum" [disabled=true]
++ web.feed.late(answer=der Baum)
++ button "web.snake.next"
+focus web.snake.next
+
+== press web.snake.next
+- button "web.feed.leave"
+- web.feed.level(level=1)web.feed.eaten(fed=0, goal=2)
+- img "web.feed.lives(count=0)"
+- switch "web.run.sound" [checked=true]
+- button "web.feed.pause" [disabled]
+- ## web.feed.wants Deutschдерево
+- button "strom" [disabled=true]
+- button "das Haus" [disabled=true]
+- button "der Baum" [disabled=true]
+- web.feed.late(answer=der Baum)
+- button "web.snake.next"
++ ## web.feed.lost
++ web.feed.lostText(fed=0, goal=2)
++ button "Deutsch" [pressed=true]
++ button "English" [pressed=false]
++ button "web.feed.allLangs" [pressed=false]
++ button "web.feed.retry"
++ button "web.feed.saveAll"
++ web.games.next.words
++ link "web.learn.hub.snake.title" [/learn/snake/]
++ Deutsch
++ button "web.games.openWord(word=die Katze)" [expanded=false]
++ кошка
++ web.feed.result.missed
++ Deutsch
++ button "web.games.openWord(word=Flasche)" [expanded=false]
++ собака
++ web.games.newWord
++ web.feed.result.missed
++ button "web.translate.save: Flasche"
++ Deutsch
++ button "web.games.openWord(word=der Baum)" [expanded=false]
++ дерево
++ web.games.newWord
++ web.feed.result.missed
++ button "web.translate.save: der Baum"
+focus web.feed.lost
+
+== press web.feed.retry
+> sound
+> POST /games/feed {"seen":[1],"seenStarters":["bottle","tree"],"again":[1],"againStarters":["bottle","tree"],"language":"de","byEar":false}
+> POST /practice/steps {"mode":"feed","step":"started","at":"2026-12-05T10:02:01.300Z"}
+> scrolls to web.feed.level(level=1)web.feed.eaten(fe
+- ## web.feed.lost
+- web.feed.lostText(fed=0, goal=2)
+- button "Deutsch" [pressed=true]
+- button "English" [pressed=false]
+- button "web.feed.allLangs" [pressed=false]
+- button "web.feed.retry"
+- button "web.feed.saveAll"
+- web.games.next.words
+- link "web.learn.hub.snake.title" [/learn/snake/]
+- Deutsch
+- button "web.games.openWord(word=die Katze)" [expanded=false]
+- кошка
+- web.feed.result.missed
+- Deutsch
+- button "web.games.openWord(word=Flasche)" [expanded=false]
+- собака
+- web.games.newWord
+- web.feed.result.missed
+- button "web.translate.save: Flasche"
+- Deutsch
+- button "web.games.openWord(word=der Baum)" [expanded=false]
+- дерево
+- web.games.newWord
+- web.feed.result.missed
+- button "web.translate.save: der Baum"
++ button "web.feed.leave"
++ web.feed.level(level=1)web.feed.eaten(fed=0, goal=2)
++ img "web.feed.lives(count=3)"
++ switch "web.run.sound" [checked=true]
++ button "web.feed.pause"
++ ## web.feed.wants Deutschкошка
++ button "die Katze" [disabled=false]
++ button "kočka" [disabled=false]
++ button "der Hund" [disabled=false]
+focus web.feed.wants Deutschкошка
+
+== press web.feed.leave
+> POST /games/feed {"seen":[1],"seenStarters":["bottle","tree"],"again":[1],"againStarters":["bottle","tree"],"language":"de","byEar":false}
+- button "web.feed.leave"
+- web.feed.level(level=1)web.feed.eaten(fed=0, goal=2)
+- img "web.feed.lives(count=3)"
+- switch "web.run.sound" [checked=true]
+- button "web.feed.pause"
+- ## web.feed.wants Deutschкошка
+- button "die Katze" [disabled=false]
+- button "kočka" [disabled=false]
+- button "der Hund" [disabled=false]
++ ## web.feed.level(level=1)
++ web.feed.intro
++ button "Deutsch" [pressed=true]
++ button "English" [pressed=false]
++ button "web.feed.allLangs" [pressed=false]
++ button "web.feed.way.read" [pressed=true]
++ button "web.feed.way.ear" [pressed=false]
++ button "web.scene.day" [pressed=false]
++ button "web.scene.night" [pressed=true]
++ web.feed.calm
++ switch "web.feed.calm" [unchecked]
++ web.games.threeLivesweb.games.threeLivesHint
++ switch "web.games.threeLivesweb.games.threeLivesHint" [checked]
++ button "web.feed.start"
+focus lost
+"
+`;
+
+exports[`lists the games, with a word about the learner's own 1`] = `
+"
+== open /learn/games/
+> GET /settings
+> GET /me
+> GET /review/next
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.group.play
+link "web.learn.hub.run.titleweb.learn.hub.run.desc" [/learn/run/]
+link "web.learn.hub.snake.titleweb.learn.hub.snake.descweb.games.own.due(count=5)" [/learn/snake/]
+link "web.learn.hub.feed.titleweb.learn.hub.feed.descweb.games.own.due(count=5)" [/learn/feed/]
+link "web.learn.hub.explain.titleweb.learn.hub.explain.descweb.games.own.due(count=5)" [/learn/explain/]
+link "web.learn.hub.slope.titleweb.learn.hub.slope.desc" [/learn/slope/]
+link "web.learn.hub.lock.titleweb.learn.hub.lock.desc" [/learn/lock/]
+link "web.learn.hub.radio.titleweb.learn.hub.radio.desc" [/learn/radio/]
+"
+`;
+
+exports[`lists the games, with a word about the learner's own 2`] = `
+"
+== open /learn/games/
+> GET /settings
+> GET /me
+> GET /review/next
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.group.play
+link "web.learn.hub.run.titleweb.learn.hub.run.desc" [/learn/run/]
+link "web.learn.hub.snake.titleweb.learn.hub.snake.descweb.games.own.starter" [/learn/snake/]
+link "web.learn.hub.feed.titleweb.learn.hub.feed.descweb.games.own.starter" [/learn/feed/]
+link "web.learn.hub.explain.titleweb.learn.hub.explain.descweb.games.own.starter" [/learn/explain/]
+link "web.learn.hub.slope.titleweb.learn.hub.slope.desc" [/learn/slope/]
+link "web.learn.hub.lock.titleweb.learn.hub.lock.desc" [/learn/lock/]
+link "web.learn.hub.radio.titleweb.learn.hub.radio.desc" [/learn/radio/]
+"
+`;
+
+exports[`lists the games, with a word about the learner's own 3`] = `
+"
+== open /learn/games/
+> GET /settings
+> GET /me
+> GET /review/next
+button "web.beta.labelweb.beta.help"
+# web.learn.hub.group.play
+link "web.learn.hub.run.titleweb.learn.hub.run.desc" [/learn/run/]
+link "web.learn.hub.snake.titleweb.learn.hub.snake.descweb.games.own.saved" [/learn/snake/]
+link "web.learn.hub.feed.titleweb.learn.hub.feed.descweb.games.own.saved" [/learn/feed/]
+link "web.learn.hub.explain.titleweb.learn.hub.explain.descweb.games.own.saved" [/learn/explain/]
+link "web.learn.hub.slope.titleweb.learn.hub.slope.desc" [/learn/slope/]
+link "web.learn.hub.lock.titleweb.learn.hub.lock.desc" [/learn/lock/]
+link "web.learn.hub.radio.titleweb.learn.hub.radio.desc" [/learn/radio/]
+"
+`;
+
+exports[`spells the words of the snake, with a miss, a hint and a skip > kept 1`] = `"{"day":"2026-12-5","game":{"seed":"pin","languageCode":"de","level":"B1","items":[{"entryId":1,"answer":"Haus","clue":"дом","kind":"word"},{"entryId":900,"starterId":"bottle","answer":"Ei","clue":"яйцо","kind":"word"},{"entryId":3,"answer":"Tee","clue":"чай","kind":"word","elsewhere":true}],"index":3,"board":null,"chain":[],"hint":null,"misses":0,"hinted":false,"results":["helped","skipped","skipped"],"score":10,"streak":0,"asked":false},"seen":[1,3],"seenStarters":["bottle"],"audio":"ok","removed":[900],"history":[{"item":{"entryId":3,"answer":"Tee","clue":"чай","kind":"word","elsewhere":true},"language":"de","result":"skipped"},{"item":{"entryId":900,"starterId":"bottle","answer":"Ei","clue":"яйцо","kind":"word"},"language":"de","result":"skipped"},{"item":{"entryId":1,"answer":"Haus","clue":"дом","kind":"word"},"language":"de","result":"helped"}]}"`;
+
+exports[`spells the words of the snake, with a miss, a hint and a skip 1`] = `
+"
+== open /learn/snake/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"snake","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> POST /games/snake {"seen":[],"seenStarters":[]}
+> GET /dictionary/1/audio/de
+> scrolls to web.welcome.step(current=1, total=3) Deu
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.snake.title
+web.welcome.step(current=1, total=3)
+switch "web.run.sound" [checked=true]
+button "web.games.language: Deutsch" [expanded=false]
+web.snake.score(score=0)
+## дом
+web.snake.intro
+button "T" [pressed=false]
+button "E" [pressed=false]
+button "T" [pressed=false]
+button "A" [pressed=false]
+button "S" [pressed=false]
+button "E" [pressed=false]
+button "T" [pressed=false]
+button "H" [pressed=false]
+button "H" [pressed=false]
+button "E" [pressed=false]
+button "E" [pressed=false]
+button "E" [pressed=false]
+button "A" [pressed=false]
+button "U" [pressed=false]
+button "H" [pressed=false]
+button "A" [pressed=false]
+button "A" [pressed=false]
+button "A" [pressed=false]
+button "H" [pressed=false]
+button "A" [pressed=false]
+button "E" [pressed=false]
+button "H" [pressed=false]
+button "E" [pressed=false]
+button "S" [pressed=false]
+button "U" [pressed=false]
+button "web.snake.hint"
+button "web.snake.skip"
+
+== tile 18
+> sound
+- web.snake.intro
++ H
++ button "web.snake.reset"
+- button "H" [pressed=false]
++ button "H" [pressed=true]
+
+== tile 17
+- H
++ Ha
+- button "A" [pressed=false]
++ button "A" [pressed=true]
+
+== press web.snake.hint
+- Ha
++ H
++ web.snake.nextTile(next=A)
+- button "A" [pressed=true]
++ button "A" [pressed=false]
+
+== spells Ha
+- H
+- web.snake.nextTile(next=A)
++ A
+- button "H" [pressed=true]
+- button "A" [pressed=false]
++ button "H" [pressed=false]
++ button "A" [pressed=true]
+
+== press web.snake.reset
+- A
+- button "web.snake.reset"
++ web.snake.intro
+- button "A" [pressed=true]
++ button "A" [pressed=false]
+focus дом
+
+== spells Haus
+> POST /practice/steps {"mode":"snake","step":"started","at":"2026-12-05T10:00:00.600Z"}
+> GET /games/snake/starters/audio?id=bottle&language=de
+> sound
+> POST /games/snake/words/1 {"result":"helped","practice":false,"misses":0,"answerId":"00000000-0000-0000-0000-000000000003","at":"2026-12-05T10:00:00.600Z","lang":"de"}
+- web.snake.score(score=0)
++ web.snake.score(score=10)
+- web.snake.intro
++ button "web.games.openWord(word=Haus)" [expanded=false]
++ web.snake.solved
+- button "H" [pressed=false]
+- button "A" [pressed=false]
++ button "H" [pressed=true]
++ button "A" [pressed=true]
+- button "S" [pressed=false]
+- button "U" [pressed=false]
++ button "S" [pressed=true]
++ button "U" [pressed=true]
++ button "web.games.history(count=1)"
++ button "web.games.openWord(word=Haus)" [expanded=false]
++ web.snake.result.helped
+
+== wait 1200 ms
+- web.welcome.step(current=1, total=3)
++ web.welcome.step(current=2, total=3)
++ web.games.newWord
+- ## дом
+- button "web.games.openWord(word=Haus)" [expanded=false]
+- web.snake.solved
+- button "T" [pressed=false]
++ ## яйцо
++ web.snake.intro
++ button "U" [pressed=false]
++ button "H" [pressed=false]
++ button "E" [pressed=false]
+- button "A" [pressed=false]
++ button "E" [pressed=false]
++ button "I" [pressed=false]
++ button "U" [pressed=false]
++ button "I" [pressed=false]
++ button "I" [pressed=false]
++ button "I" [pressed=false]
++ button "S" [pressed=false]
+- button "E" [pressed=false]
+- button "A" [pressed=false]
+- button "U" [pressed=false]
+- button "A" [pressed=false]
+- button "A" [pressed=false]
+- button "A" [pressed=false]
+- button "H" [pressed=true]
+- button "A" [pressed=true]
+- button "H" [pressed=false]
++ button "U" [pressed=false]
+- button "S" [pressed=true]
+- button "U" [pressed=true]
++ button "A" [pressed=false]
++ button "U" [pressed=false]
+
+== press web.snake.skip
+> POST /games/snake/starters/played {"result":"skipped","practice":true,"misses":0,"answerId":"00000000-0000-0000-0000-000000000005","at":"2026-12-05T10:00:02.000Z","id":"bottle","language":"de"}
+> GET /dictionary/3/audio/de
+> sound
+- web.snake.intro
++ button "web.games.openWord(word=Ei)" [expanded=false]
++ web.snake.answer(answer=Ei)
+- button "E" [pressed=false]
++ button "E" [pressed=true]
+- button "I" [pressed=false]
++ button "I" [pressed=true]
+- button "web.snake.hint"
+- button "web.snake.skip"
+- button "web.games.history(count=1)"
++ button "web.snake.next"
++ button "web.games.history(count=2)"
++ button "web.games.openWord(word=Ei)" [expanded=false]
++ web.games.newWord
++ web.snake.result.skipped
++ button "web.translate.save: Ei"
+focus web.snake.next
+
+== press web.games.openWord
+- button "web.games.openWord(word=Ei)" [expanded=false]
++ button "web.games.openWord(word=Ei)" [expanded=true]
++ dialog "Ei"
++ Deutsch
++ button "web.audio.listenLabel(text=Ei)" [busy=false]
++ button "web.translate.save"
++ Ei
++ button "web.games.reveal"
+focus web.audio.listenLabel(text=Ei)
+
+== press web.games.reveal
+- button "web.games.reveal"
++ яйцо
+focus lost
+
+== press web.translate.save
+> POST /games/snake/starters {"id":"bottle","language":"de"}
+> POST /practice/steps {"mode":"snake","step":"saved","at":"2026-12-05T10:00:02.300Z"}
+- web.games.newWord
+- web.games.newWord
+- button "web.translate.save: Ei"
++ button "web.translate.saved: Ei" [disabled=true]
+- button "web.translate.save"
++ button "web.translate.removeFromDictionary"
+focus lost
+
+== press web.translate.removeFromDictionary
+> DELETE /dictionary/900
+- button "web.translate.saved: Ei" [disabled=true]
++ button "web.translate.save: Ei"
+- button "web.audio.listenLabel(text=Ei)" [busy=false]
+- button "web.translate.removeFromDictionary"
++ button "web.translate.save"
+focus lost
+
+== press web.translate.save
+> POST /dictionary/900/restore
++ alert ""
++ web.common.error
++ web.common.error
+
+== wait 5000 ms
+
+== key Escape
+- button "web.games.openWord(word=Ei)" [expanded=true]
++ button "web.games.openWord(word=Ei)" [expanded=false]
+- alert ""
+- web.common.error
+- dialog "Ei"
+- Deutsch
+- button "web.translate.save"
+- Ei
+- яйцо
+- web.common.error
+focus web.games.openWord(word=Ei)
+
+== press web.snake.next
+- web.welcome.step(current=2, total=3)
++ web.welcome.step(current=3, total=3)
+- ## яйцо
+- button "web.games.openWord(word=Ei)" [expanded=false]
+- web.snake.answer(answer=Ei)
++ ## чай
++ web.snake.intro
++ button "I" [pressed=false]
+- button "U" [pressed=false]
+- button "H" [pressed=false]
+- button "E" [pressed=true]
+- button "T" [pressed=false]
+- button "S" [pressed=false]
+- button "I" [pressed=true]
+- button "U" [pressed=false]
+- button "I" [pressed=false]
++ button "E" [pressed=false]
++ button "U" [pressed=false]
+- button "I" [pressed=false]
+- button "S" [pressed=false]
++ button "A" [pressed=false]
++ button "I" [pressed=false]
++ button "T" [pressed=false]
++ button "T" [pressed=false]
++ button "S" [pressed=false]
+- button "H" [pressed=false]
+- button "U" [pressed=false]
++ button "S" [pressed=false]
+- button "A" [pressed=false]
+- button "U" [pressed=false]
+- button "web.snake.next"
++ button "T" [pressed=false]
++ button "E" [pressed=false]
++ button "E" [pressed=false]
++ button "H" [pressed=false]
++ button "T" [pressed=false]
++ button "web.snake.hint"
++ button "web.snake.skip"
+focus чай
+
+== press web.snake.skip
+> POST /practice/steps {"mode":"snake","step":"finished","at":"2026-12-05T10:00:07.900Z"}
+> sound
+> POST /games/snake/words/3 {"result":"skipped","practice":true,"misses":0,"answerId":"00000000-0000-0000-0000-000000000009","at":"2026-12-05T10:00:07.900Z","lang":"de"}
+- web.snake.intro
++ button "web.games.openWord(word=Tee)" [expanded=false]
++ web.snake.answer(answer=Tee)
+- button "E" [pressed=false]
++ button "E" [pressed=true]
+- button "T" [pressed=false]
+- button "E" [pressed=false]
++ button "T" [pressed=true]
++ button "E" [pressed=true]
+- button "web.snake.hint"
+- button "web.snake.skip"
+- button "web.games.history(count=2)"
++ button "web.snake.next"
++ button "web.games.history(count=3)"
++ button "web.games.openWord(word=Tee)" [expanded=false]
++ web.snake.result.skipped
+focus web.snake.next
+
+== wait 3000 ms
+- web.welcome.step(current=3, total=3)
+- switch "web.run.sound" [checked=true]
++ ## web.snake.done
+- web.snake.score(score=10)
+- ## чай
++ web.snake.doneText(solved=0, total=3, score=10)
++ button "web.games.openWord(word=Haus)" [expanded=false]
++ web.snake.result.helped
++ button "web.games.openWord(word=Ei)" [expanded=false]
++ web.snake.result.skipped
++ button "web.translate.save: Ei"
+- web.snake.answer(answer=Tee)
+- button "I" [pressed=false]
+- button "E" [pressed=false]
+- button "E" [pressed=false]
+- button "E" [pressed=false]
+- button "E" [pressed=false]
+- button "I" [pressed=false]
+- button "U" [pressed=false]
+- button "T" [pressed=false]
+- button "A" [pressed=false]
+- button "H" [pressed=false]
+- button "I" [pressed=false]
+- button "H" [pressed=false]
+- button "E" [pressed=false]
+- button "T" [pressed=false]
+- button "T" [pressed=false]
+- button "S" [pressed=false]
+- button "E" [pressed=true]
+- button "E" [pressed=false]
+- button "S" [pressed=false]
+- button "E" [pressed=false]
+- button "T" [pressed=true]
+- button "E" [pressed=true]
+- button "E" [pressed=false]
+- button "H" [pressed=false]
+- button "T" [pressed=false]
+- button "web.snake.next"
++ web.snake.result.skipped
++ button "web.snake.again"
++ web.games.next.words
++ link "web.learn.hub.feed.title" [/learn/feed/]
+focus web.snake.done
+
+== press web.games.history
+"
+`;
+
+exports[`takes the words missed in one game to the other > handed over 1`] = `
+[
+  "{"to":"feed","at":1796464800700,"language":"de","again":[1,3],"againStarters":["bottle"]}",
+  "["snake"]",
+]
+`;
+
+exports[`takes the words missed in one game to the other 1`] = `
+"
+== open /learn/snake/
+> GET /settings
+> GET /me
+> POST /practice/steps {"mode":"snake","step":"opened","at":"2026-12-05T10:00:00.000Z"}
+> POST /games/snake {"seen":[],"seenStarters":[],"again":[1],"againStarters":["bottle"],"language":"de"}
+> GET /dictionary/1/audio/de
+> scrolls to web.welcome.step(current=1, total=3) Deu
+button "web.beta.labelweb.beta.help"
+link "web.learn.hub.group.play" [/learn/games/]
+# web.snake.title
+web.welcome.step(current=1, total=3)
+switch "web.run.sound" [checked=true]
+button "web.games.language: Deutsch" [expanded=false]
+web.snake.score(score=0)
+## дом
+web.snake.intro
+button "T" [pressed=false]
+button "E" [pressed=false]
+button "T" [pressed=false]
+button "A" [pressed=false]
+button "S" [pressed=false]
+button "E" [pressed=false]
+button "T" [pressed=false]
+button "H" [pressed=false]
+button "H" [pressed=false]
+button "E" [pressed=false]
+button "E" [pressed=false]
+button "E" [pressed=false]
+button "A" [pressed=false]
+button "U" [pressed=false]
+button "H" [pressed=false]
+button "A" [pressed=false]
+button "A" [pressed=false]
+button "A" [pressed=false]
+button "H" [pressed=false]
+button "A" [pressed=false]
+button "E" [pressed=false]
+button "H" [pressed=false]
+button "E" [pressed=false]
+button "S" [pressed=false]
+button "U" [pressed=false]
+button "web.snake.hint"
+button "web.snake.skip"
+
+== press web.snake.skip
+> sound
+> POST /practice/steps {"mode":"snake","step":"started","at":"2026-12-05T10:00:00.100Z"}
+> GET /games/snake/starters/audio?id=bottle&language=de
+> sound
+> POST /games/snake/words/1 {"result":"skipped","practice":true,"misses":0,"answerId":"00000000-0000-0000-0000-000000000003","at":"2026-12-05T10:00:00.100Z","lang":"de"}
+- web.snake.intro
++ button "web.games.openWord(word=Haus)" [expanded=false]
++ web.snake.answer(answer=Haus)
+- button "H" [pressed=false]
+- button "A" [pressed=false]
++ button "H" [pressed=true]
++ button "A" [pressed=true]
+- button "S" [pressed=false]
+- button "U" [pressed=false]
+- button "web.snake.hint"
+- button "web.snake.skip"
++ button "S" [pressed=true]
++ button "U" [pressed=true]
++ button "web.snake.next"
++ button "web.games.history(count=1)"
++ button "web.games.openWord(word=Haus)" [expanded=false]
++ дом
++ web.snake.result.skipped
+focus web.snake.next
+
+== press web.snake.next
+- web.welcome.step(current=1, total=3)
++ web.welcome.step(current=2, total=3)
++ web.games.newWord
+- ## дом
+- button "web.games.openWord(word=Haus)" [expanded=false]
+- web.snake.answer(answer=Haus)
+- button "T" [pressed=false]
++ ## яйцо
++ web.snake.intro
++ button "U" [pressed=false]
++ button "H" [pressed=false]
++ button "E" [pressed=false]
+- button "A" [pressed=false]
++ button "E" [pressed=false]
++ button "I" [pressed=false]
++ button "U" [pressed=false]
++ button "I" [pressed=false]
++ button "I" [pressed=false]
++ button "I" [pressed=false]
++ button "S" [pressed=false]
+- button "E" [pressed=false]
+- button "A" [pressed=false]
+- button "U" [pressed=false]
+- button "A" [pressed=false]
+- button "A" [pressed=false]
+- button "A" [pressed=false]
+- button "H" [pressed=true]
+- button "A" [pressed=true]
+- button "H" [pressed=false]
++ button "U" [pressed=false]
+- button "S" [pressed=true]
+- button "U" [pressed=true]
+- button "web.snake.next"
++ button "A" [pressed=false]
++ button "U" [pressed=false]
++ button "web.snake.hint"
++ button "web.snake.skip"
+focus яйцо
+
+== press web.snake.skip
+> POST /games/snake/starters/played {"result":"skipped","practice":true,"misses":0,"answerId":"00000000-0000-0000-0000-000000000005","at":"2026-12-05T10:00:00.300Z","id":"bottle","language":"de"}
+> GET /dictionary/3/audio/de
+> sound
+- web.snake.intro
++ button "web.games.openWord(word=Ei)" [expanded=false]
++ web.snake.answer(answer=Ei)
+- button "E" [pressed=false]
++ button "E" [pressed=true]
+- button "I" [pressed=false]
++ button "I" [pressed=true]
+- button "web.snake.hint"
+- button "web.snake.skip"
+- button "web.games.history(count=1)"
++ button "web.snake.next"
++ button "web.games.history(count=2)"
++ button "web.games.openWord(word=Ei)" [expanded=false]
++ яйцо
++ web.games.newWord
++ web.snake.result.skipped
++ button "web.translate.save: Ei"
+focus web.snake.next
+
+== press web.snake.next
+- web.welcome.step(current=2, total=3)
++ web.welcome.step(current=3, total=3)
+- web.games.newWord
+- ## яйцо
+- button "web.games.openWord(word=Ei)" [expanded=false]
+- web.snake.answer(answer=Ei)
++ ## чай
++ web.snake.intro
++ button "I" [pressed=false]
+- button "U" [pressed=false]
+- button "H" [pressed=false]
+- button "E" [pressed=true]
+- button "T" [pressed=false]
+- button "S" [pressed=false]
+- button "I" [pressed=true]
+- button "U" [pressed=false]
+- button "I" [pressed=false]
++ button "E" [pressed=false]
++ button "U" [pressed=false]
+- button "I" [pressed=false]
+- button "S" [pressed=false]
++ button "A" [pressed=false]
++ button "I" [pressed=false]
++ button "T" [pressed=false]
++ button "T" [pressed=false]
++ button "S" [pressed=false]
+- button "H" [pressed=false]
+- button "U" [pressed=false]
++ button "S" [pressed=false]
+- button "A" [pressed=false]
+- button "U" [pressed=false]
+- button "web.snake.next"
++ button "T" [pressed=false]
++ button "E" [pressed=false]
++ button "E" [pressed=false]
++ button "H" [pressed=false]
++ button "T" [pressed=false]
++ button "web.snake.hint"
++ button "web.snake.skip"
+focus чай
+
+== press web.snake.skip
+> POST /practice/steps {"mode":"snake","step":"finished","at":"2026-12-05T10:00:00.500Z"}
+> sound
+> POST /games/snake/words/3 {"result":"skipped","practice":true,"misses":0,"answerId":"00000000-0000-0000-0000-000000000008","at":"2026-12-05T10:00:00.500Z","lang":"de"}
+- web.snake.intro
++ button "web.games.openWord(word=Tee)" [expanded=false]
++ web.snake.answer(answer=Tee)
+- button "E" [pressed=false]
++ button "E" [pressed=true]
+- button "T" [pressed=false]
+- button "E" [pressed=false]
++ button "T" [pressed=true]
++ button "E" [pressed=true]
+- button "web.snake.hint"
+- button "web.snake.skip"
+- button "web.games.history(count=2)"
++ button "web.snake.next"
++ button "web.games.history(count=3)"
++ button "web.games.openWord(word=Tee)" [expanded=false]
++ чай
++ web.snake.result.skipped
+focus web.snake.next
+
+== press web.snake.next
+- web.welcome.step(current=3, total=3)
+- switch "web.run.sound" [checked=true]
++ ## web.snake.done
+- web.snake.score(score=0)
+- ## чай
++ web.snake.doneText(solved=0, total=3, score=0)
++ button "web.games.openWord(word=Haus)" [expanded=false]
++ дом
++ web.snake.result.skipped
++ button "web.games.openWord(word=Ei)" [expanded=false]
++ яйцо
++ web.games.newWord
++ web.snake.result.skipped
++ button "web.translate.save: Ei"
+- web.snake.answer(answer=Tee)
+- button "I" [pressed=false]
+- button "E" [pressed=false]
+- button "E" [pressed=false]
+- button "E" [pressed=false]
+- button "E" [pressed=false]
+- button "I" [pressed=false]
+- button "U" [pressed=false]
+- button "T" [pressed=false]
+- button "A" [pressed=false]
+- button "H" [pressed=false]
+- button "I" [pressed=false]
+- button "H" [pressed=false]
+- button "E" [pressed=false]
+- button "T" [pressed=false]
+- button "T" [pressed=false]
+- button "S" [pressed=false]
+- button "E" [pressed=true]
+- button "E" [pressed=false]
+- button "S" [pressed=false]
+- button "E" [pressed=false]
+- button "T" [pressed=true]
+- button "E" [pressed=true]
+- button "E" [pressed=false]
+- button "H" [pressed=false]
+- button "T" [pressed=false]
+- button "web.snake.next"
++ чай
++ web.snake.result.skipped
++ button "web.snake.again"
++ web.games.next.words
++ link "web.learn.hub.feed.title" [/learn/feed/]
+focus web.snake.done
+
+== to the other game
+"
+`;

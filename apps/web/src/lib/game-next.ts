@@ -1,6 +1,8 @@
 import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
-import { type GamePage, games, isGame, type LearnFeatures, type LearnMode } from "../vue/learn-modes";
-import type { MissedWordsGame } from "./missed-words";
+import { type GamePage, games, type LearnFeatures, type LearnMode } from "./learn-modes";
+
+/** The two games that deal words missed in another. */
+export type MissedWordsGame = "snake" | "feed";
 
 /** The one thing offered beside "Play again" when a game is over. */
 export type GameNext =
@@ -36,26 +38,4 @@ export function gameNext({ game, language, fromPlan, missed, features, finished 
   const turn = ({ page }: LearnMode) => finished.findIndex((played) => played === page);
   const [other] = open.filter(({ needs }) => !needs || inEnglish).sort((a, b) => turn(a) - turn(b));
   return other ? { kind: "other", href: other.href, mode: other } : null;
-}
-
-const KEY = "polyglot.gamesFinished";
-
-function finishedBefore(): GamePage[] {
-  try {
-    const kept: unknown = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    return Array.isArray(kept) ? kept.filter(isGame) : [];
-  } catch {
-    return [];
-  }
-}
-
-/** Every game finished on this device, this one now the latest. */
-export function noteFinished(game: GamePage): GamePage[] {
-  const finished = [...finishedBefore().filter((page) => page !== game), game];
-  try {
-    localStorage.setItem(KEY, JSON.stringify(finished));
-  } catch {
-    // Storage off: the first game of the list is offered each time.
-  }
-  return finished;
 }

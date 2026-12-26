@@ -16,7 +16,7 @@
 
 <script setup lang="ts">
 import { t } from "../vue/i18n";
-import { isGame, type LearnMode } from "../vue/learn-modes";
+import { isGame, type LearnMode } from "../lib/learn-modes";
 import { isPlainClick } from "../lib/navigation";
 import { needsPlan, showPlansFor } from "../vue/paid-features";
 import ActivityPicture from "./ActivityPicture.vue";

@@ -41,7 +41,7 @@
 import { Check, X } from "lucide-vue-next";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { haptic } from "../vue/haptics";
-import type { FeedView } from "../lib/use-feed-game";
+import type { FeedView } from "../client/feed-game";
 import FeedMonster from "./FeedMonster.vue";
 import FeedScene from "./FeedScene.vue";
 

@@ -9,7 +9,7 @@
 import { Volume2, VolumeX } from "lucide-vue-next";
 import { t } from "../vue/i18n";
 import type { AudioAccess } from "../lib/types";
-import { gameVoiceOn } from "../lib/word-game-settings";
+import { gameVoiceOn } from "../vue/word-game-settings";
 
 defineProps<{ access: AudioAccess }>();
 </script>

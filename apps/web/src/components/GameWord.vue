@@ -20,7 +20,7 @@
               @locked="showPlansFor"
               @notice="notice = $event"
             />
-            <SaveToggle :state="state" :pending="pending" @save="emit('change', 'save')" @remove="emit('change', 'remove')" @restore="emit('change', 'restore')" />
+            <SaveToggle :state="state" :pending="words.get().saving" @save="change('save')" @remove="change('remove')" @restore="change('restore')" />
           </div>
         </div>
         <WordHeadline :text="item.answer" :lang="lang" />
@@ -36,12 +36,12 @@
 import type { SnakeItem } from "@polyglot/core/word-snake";
 import { Eye } from "lucide-vue-next";
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from "reka-ui";
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import type { GameWords, WordChange } from "../client/game-words";
 import { t } from "../vue/i18n";
-import type { SaveState } from "../lib/save-button";
 import { settings } from "../vue/settings";
 import type { AudioAccess } from "../lib/types";
-import { showGameTranslation } from "../lib/word-game-settings";
+import { showGameTranslation } from "../vue/word-game-settings";
 import LangBadge from "./LangBadge.vue";
 import { showPlansFor } from "../vue/paid-features";
 import SpeakButton from "./SpeakButton.vue";
@@ -50,9 +50,13 @@ import TranslationLines from "./word/TranslationLines.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
 type PlayedWord = Pick<SnakeItem, "entryId" | "starterId" | "answer" | "clue" | "clueLang">;
-defineProps<{ item: PlayedWord; lang: string; audio: AudioAccess; state: SaveState; pending: boolean; failed: boolean }>();
-const emit = defineEmits<{ open: [open: boolean]; change: [change: "save" | "remove" | "restore"] }>();
+const props = defineProps<{ item: PlayedWord; lang: string; audio: AudioAccess; words: GameWords }>();
+const emit = defineEmits<{ open: [open: boolean] }>();
 
+const named = computed(() => ({ ...props.item, lang: props.lang }));
+const state = computed(() => props.words.stateOf(props.item));
+const failed = computed(() => props.words.hasFailed(named.value));
+const change = (how: WordChange) => props.words.change(named.value, how);
 const translated = ref(showGameTranslation.value);
 const notice = ref<string | null>(null);
 
@@ -61,6 +65,7 @@ function onOpen(open: boolean): void {
     translated.value = showGameTranslation.value;
     notice.value = null;
   }
+  props.words.forgetFailure();
   emit("open", open);
 }
 </script>

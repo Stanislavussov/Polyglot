@@ -1,8 +1,10 @@
 import { type Access, createAccess } from "./access";
+import { type Appearance, createAppearance } from "./appearance";
 import { createDayPlace, type DayPlace } from "./day-place";
 import { createFirstSteps, type FirstSteps } from "./first-steps";
 import { createFreshness, type Freshness } from "./freshness";
 import { createFriendNews, type FriendNews } from "./friend-news";
+import { createGameSwitches, type GameSwitches } from "./game-switches";
 import { createLanguage, type Language } from "./language";
 import { createLearner, type Learner } from "./learner";
 import { createLevelTests, type LevelTests } from "./level-test";
@@ -45,6 +47,8 @@ interface Shared {
   /** The changes of the learner's plans: see `PlansPorts`. */
   readonly planQueue: Queue;
   readonly levelTests: LevelTests;
+  readonly appearance: Appearance;
+  readonly gameSwitches: GameSwitches;
 }
 
 /** What a screen may ask for: it names the few things it needs, and gets them here. */
@@ -93,6 +97,8 @@ export function createClient(ports: Ports): Client {
   const dayPlace = once(() => createDayPlace(ports));
   const planQueue = once(createQueue);
   const levelTests = once(() => createLevelTests(ports));
+  const gameSwitches = once(() => createGameSwitches(ports));
+  const appearance = once(() => createAppearance(ports));
   const freshness = once(() => createFreshness(ports));
   const friendNews = once(() => createFriendNews({ ...ports, learner: learner() }));
 
@@ -159,6 +165,12 @@ export function createClient(ports: Ports): Client {
     },
     get levelTests() {
       return levelTests();
+    },
+    get appearance() {
+      return appearance();
+    },
+    get gameSwitches() {
+      return gameSwitches();
     },
   };
   // The ports stand behind the shared things, not copied beside them: a copy would make all of them at once.

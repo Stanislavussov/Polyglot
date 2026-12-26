@@ -13,7 +13,7 @@
 import type { GroupedFeatureId } from "@polyglot/core/paid-features";
 import { computed } from "vue";
 import { t } from "../vue/i18n";
-import { isGamesPage } from "../vue/learn-modes";
+import { isGamesPage } from "../lib/learn-modes";
 import { needsPlan, PLAN_ROWS, showPlansFor } from "../vue/paid-features";
 import BackLink from "./BackLink.vue";
 import PaidBadge from "./PaidBadge.vue";

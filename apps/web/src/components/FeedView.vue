@@ -3,15 +3,15 @@
     <BackLink href="/learn/games/" :label="t('web.learn.hub.group.play')" />
     <h1 class="page-title">{{ t("web.feed.title") }}</h1>
 
-    <div v-if="saveFailed" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
+    <div v-if="answersStuck" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
       <span class="min-w-0">{{ t("web.snake.notSaved") }}</span>
-      <button type="button" class="btn-secondary" @click="send">{{ t("web.common.retry") }}</button>
+      <button type="button" class="btn-secondary" @click="flushOutbox">{{ t("web.common.retry") }}</button>
     </div>
 
     <div v-if="phase === 'loading'" class="card"><MonsterLoader :label="t('web.common.loading')" /></div>
     <div v-else-if="phase === 'failed'" role="alert" class="card space-y-4">
       <p class="text-base">{{ t("web.common.error") }}</p>
-      <button type="button" class="btn-primary" @click="open">{{ t("web.common.retry") }}</button>
+      <button type="button" class="btn-primary" @click="feed.open">{{ t("web.common.retry") }}</button>
     </div>
     <div v-else-if="phase === 'empty'" class="card space-y-4">
       <p class="text-base text-ink-muted">{{ t("web.snake.empty") }}</p>
@@ -29,8 +29,8 @@
           </h2>
         </div>
         <p class="text-base">{{ t(byEar ? "web.feed.ear.intro" : "web.feed.intro") }}</p>
-        <FeedLanguages :model-value="language" @update:model-value="pickLanguage" />
-        <FeedWay :by-ear="byEar" :access="audio" @pick="pickWay" @locked="showPlansFor" />
+        <FeedLanguages :model-value="language" @update:model-value="feed.pickLanguage" />
+        <FeedWay :by-ear="byEar" :access="audio" @pick="feed.pickWay" @locked="showPlansFor" />
         <SceneTime />
         <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
           <span class="min-w-0 text-base">{{ t("web.feed.calm") }}</span>
@@ -44,21 +44,21 @@
           <input v-model="threeLives" type="checkbox" role="switch" class="switch" />
         </label>
         <div class="page-action">
-          <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t("web.feed.start") }}</button>
+          <button type="button" class="btn-primary w-full sm:w-auto" @click="feed.start">{{ t("web.feed.start") }}</button>
         </div>
       </div>
       <!-- Words met last time and not kept: this is their second chance before the new game brings others. -->
       <div v-if="fresh.length > 0" class="card space-y-3">
         <h2 class="text-2xl font-semibold">{{ t("web.feed.lastWords") }}</h2>
-        <FeedWordList v-bind="listProps" :words="fresh.map((item) => ({ item }))" @open="wordFailed = null" @change="changeWord" />
-        <button v-if="unsaved.length > 0" type="button" class="btn-secondary w-full sm:w-auto" :disabled="savingWord" @click="saveAll">{{ t("web.feed.saveAll") }}</button>
-        <p role="status" :class="['text-sm', { 'text-danger': allFailed, 'sr-only': !allMessage }]">{{ allMessage }}</p>
+        <FeedWordList :list="fresh.map((item) => ({ item }))" :audio="audio" :words="feed.words" />
+        <button v-if="unsaved.length > 0" type="button" class="btn-secondary w-full sm:w-auto" :disabled="feed.words.get().saving" @click="feed.saveAll">{{ t("web.feed.saveAll") }}</button>
+        <p role="status" :class="['text-sm', { 'text-danger': savedAll === 'failed', 'sr-only': !savedAll }]">{{ savedAll ? t(savedAll === "done" ? "web.feed.savedAll" : "web.common.error") : "" }}</p>
       </div>
     </template>
 
     <div v-else-if="view && game" ref="table" class="playing card scroll-mt-16 space-y-3 md:scroll-mt-4">
       <div class="status flex min-h-11 items-center gap-2 sm:gap-3">
-        <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.leave')" :title="t('web.feed.leave')" @click="open"><X class="size-5" aria-hidden="true" /></button>
+        <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.leave')" :title="t('web.feed.leave')" @click="feed.open"><X class="size-5" aria-hidden="true" /></button>
         <div class="fullness min-w-0 flex-1">
           <p class="counts flex justify-between gap-2 text-sm text-ink-muted"><span class="level truncate max-sm:sr-only">{{ t("web.feed.level", { level: game.level }) }}</span><span class="shrink-0">{{ t("web.feed.eaten", { fed: eaten, goal: game.goal }) }}</span></p>
           <div class="mt-1 h-2 overflow-hidden rounded-full bg-line" aria-hidden="true"><div class="h-full rounded-full bg-hue-green transition-[width]" :style="{ width: `${(eaten / game.goal) * 100}%` }" /></div>
@@ -68,7 +68,7 @@
           <component :is="game.threeLives ? Heart : Star" v-for="n in FEED_STARS" :key="n" :class="['size-5', n > left ? 'text-control-line' : game.threeLives ? 'fill-current text-hue-red' : 'earned']" aria-hidden="true" />
         </p>
         <GameVoiceSwitch :access="audio" />
-        <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.pause')" :title="t('web.feed.pause')" :disabled="view.tone !== 'play'" @click="pause"><Pause class="size-4" aria-hidden="true" /></button>
+        <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.pause')" :title="t('web.feed.pause')" :disabled="view.tone !== 'play'" @click="feed.pause"><Pause class="size-4" aria-hidden="true" /></button>
       </div>
       <!-- The language stands in the order itself: apart from it, it was missed and a word in another language was fed. -->
       <div class="min-w-0">
@@ -79,7 +79,7 @@
         </h2>
         <!-- The height is held for a word with its meaning, so the stage stays put when they come. -->
         <div v-if="view.item.byEar" class="flex min-h-12 items-center gap-3">
-          <button type="button" :class="['shrink-0', shownWord ? 'btn-icon' : 'btn-secondary']" :aria-label="t('web.feed.ear.again')" :title="t('web.feed.ear.again')" :aria-busy="speech === 'coming'" @click="repeat">
+          <button type="button" :class="['shrink-0', shownWord ? 'btn-icon' : 'btn-secondary']" :aria-label="t('web.feed.ear.again')" :title="t('web.feed.ear.again')" :aria-busy="speech === 'coming'" @click="feed.repeat">
             <component :is="speech === 'coming' ? LoaderCircle : Volume2" :class="['size-5', { 'animate-spin': speech === 'coming' }]" aria-hidden="true" />
             <template v-if="!shownWord">{{ t("web.feed.ear.again") }}</template>
           </button>
@@ -89,8 +89,8 @@
           </p>
         </div>
       </div>
-      <div class="stage-slot relative text-ink max-sm:-mx-2" :data-theme="sceneTime">
-        <FeedStage :view="view" :label="[wants, view.item.byEar ? shownWord : view.item.clue, languageName(view.item.lang)].filter(Boolean).join(', ')" :seconds="seconds" :fullness="eaten / game.goal" :paused="paused || (speech === 'coming' && !written)" :calm="calm" :speaking="speech === 'speaking'" @play="play" />
+      <div class="stage-slot relative text-ink max-sm:-mx-2" :data-theme="client.appearance.get().scene">
+        <FeedStage :view="view" :label="[wants, view.item.byEar ? shownWord : view.item.clue, languageName(view.item.lang)].filter(Boolean).join(', ')" :seconds="feed.seconds()" :fullness="eaten / game.goal" :paused="paused || (speech === 'coming' && !written)" :calm="calm" :speaking="speech === 'speaking'" @play="feed.play" />
         <div v-if="paused" class="absolute inset-0 grid place-content-center gap-4 rounded-2xl bg-surface-muted text-center">
           <p class="text-2xl font-semibold">{{ t("web.feed.paused") }}</p>
           <button ref="resumeButton" type="button" class="btn-primary" @click="resume">{{ t("web.feed.resume") }}</button>
@@ -98,7 +98,7 @@
       </div>
       <!-- The height is held, so the stage stays put while messages change. The button is here, not on the picture: there it pushed the monster aside. -->
       <div class="answer flex min-h-[4.25rem] items-center justify-between gap-3">
-        <p role="status" class="min-w-0 break-words text-sm font-semibold">{{ message }}</p>
+        <p role="status" class="min-w-0 break-words text-sm font-semibold">{{ feed.message() }}</p>
         <button v-if="view.tone === 'missed'" ref="nextButton" type="button" class="next btn-primary shrink-0 whitespace-nowrap" :title="t('web.snake.next')" @click="next"><SkipForward class="next-icon hidden size-5" aria-hidden="true" /><span class="next-label">{{ t("web.snake.next") }}</span></button>
       </div>
     </div>
@@ -117,32 +117,32 @@
         {{ won ? t("web.feed.wonText", { level: game.level }) : t("web.feed.lostText", { fed: eaten, goal: game.goal }) }}
         <template v-if="reviewed > 0">{{ t("web.feed.reviewed", { count: reviewed }) }}</template>
       </p>
-      <FeedLanguages :model-value="language" @update:model-value="pickLanguage" />
+      <FeedLanguages :model-value="language" @update:model-value="feed.pickLanguage" />
       <div class="flex flex-wrap gap-2">
         <div class="page-action max-sm:w-full">
-          <button type="button" class="btn-primary max-sm:w-full" @click="playAgain">{{ won ? t("web.feed.nextLevel", { level }) : t("web.feed.retry") }}</button>
+          <button type="button" class="btn-primary max-sm:w-full" @click="feed.again">{{ won ? t("web.feed.nextLevel", { level }) : t("web.feed.retry") }}</button>
         </div>
-        <button v-if="unsaved.length > 0" type="button" class="btn-secondary max-sm:w-full" :disabled="savingWord" @click="saveAll">{{ t("web.feed.saveAll") }}</button>
+        <button v-if="unsaved.length > 0" type="button" class="btn-secondary max-sm:w-full" :disabled="feed.words.get().saving" @click="feed.saveAll">{{ t("web.feed.saveAll") }}</button>
       </div>
-      <p role="status" :class="['text-sm', { 'text-danger': allFailed, 'sr-only': !allMessage }]">{{ allMessage }}</p>
-      <GameNext game="feed" :language="playedIn" :missed="missed" />
-      <FeedWordList v-bind="listProps" :words="played" @open="wordFailed = null" @change="changeWord" />
+      <p role="status" :class="['text-sm', { 'text-danger': savedAll === 'failed', 'sr-only': !savedAll }]">{{ savedAll ? t(savedAll === "done" ? "web.feed.savedAll" : "web.common.error") : "" }}</p>
+      <GameNext game="feed" :language="feed.playedIn()" :missed="feed.missed()" />
+      <FeedWordList :list="feed.played()" :audio="audio" :words="feed.words" />
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
-import { FEED_STARS, type FeedItem, feedEaten, feedStars, feedStarsLeft, feedWon } from "@polyglot/core/word-feed";
-import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
+import { FEED_STARS, feedEaten, feedStars, feedStarsLeft, feedWon } from "@polyglot/core/word-feed";
 import { Heart, LoaderCircle, Pause, SkipForward, Star, Volume2, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { t } from "../vue/i18n";
-import { feedWordKey } from "../lib/feed-store";
-import { showPlansFor } from "../vue/paid-features";
+import { createFeedGame } from "../client/feed-game";
 import { pathStageIn } from "../lib/path-stage";
-import { sceneTime } from "../lib/scene-time";
+import { client } from "../vue/client";
+import { t } from "../vue/i18n";
+import { answersStuck, flushOutbox } from "../vue/outbox";
+import { showPlansFor } from "../vue/paid-features";
 import { languageName } from "../vue/settings";
-import { useFeedGame } from "../lib/use-feed-game";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import BackLink from "./BackLink.vue";
 import FeedLanguages from "./FeedLanguages.vue";
 import FeedMonster from "./FeedMonster.vue";
@@ -155,130 +155,26 @@ import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SceneTime from "./SceneTime.vue";
 
-const {
-  again,
-  audio,
-  byEar,
-  calm,
-  fresh,
-  game,
-  goOn,
-  language,
-  level,
-  open,
-  paused,
-  phase,
-  pickLanguage,
-  pickWay,
-  play,
-  played,
-  removeWord,
-  repeat,
-  restoreWord,
-  saveFailed,
-  saveState,
-  saveWords,
-  savingWord,
-  seconds,
-  send,
-  speech,
-  stars,
-  start,
-  threeLives,
-  unsaved,
-  view,
-  written,
-} = useFeedGame(pathStageIn(window.location.search));
+const feed = useScreen(createFeedGame, pathStageIn(window.location.search));
+const { audio, fresh, game, level, paused, phase, savedAll, speech, stars, written } = fieldsOf(feed);
+const calm = computed({ get: () => feed.get().calm, set: feed.setCalm });
+const threeLives = computed({ get: () => feed.get().threeLives, set: feed.setThreeLives });
+const view = computed(feed.view);
+const byEar = computed(feed.byEar);
+const language = computed(feed.language);
+const wants = computed(feed.wants);
+const shownWord = computed(feed.shownWord);
+const unsaved = computed(feed.unsaved);
+const reviewed = computed(feed.reviewed);
+const eaten = computed(() => (game.value ? feedEaten(game.value) : 0));
+const left = computed(() => (game.value ? feedStarsLeft(game.value) : 0));
+const won = computed(() => game.value !== null && feedWon(game.value));
 
 const table = ref<HTMLElement | null>(null);
 const clue = ref<HTMLElement | null>(null);
 const nextButton = ref<HTMLElement | null>(null);
 const resumeButton = ref<HTMLElement | null>(null);
 const doneTitle = ref<HTMLElement | null>(null);
-const wordFailed = ref<string | null>(null);
-const allFailed = ref(false);
-const allSaved = ref(false);
-
-const eaten = computed(() => (game.value ? feedEaten(game.value) : 0));
-const left = computed(() => (game.value ? feedStarsLeft(game.value) : 0));
-const won = computed(() => game.value !== null && feedWon(game.value));
-/** Due words named right: these the game has moved on in the learner's own review. */
-const reviewed = computed(() => played.value.filter(({ item, result }) => result === "fed" && item.due).length);
-/** The choice on the end screen is for the next game, so the language is read from the words. */
-const playedIn = computed(() => {
-  const [first, ...others] = new Set(game.value?.items.map((item) => item.lang));
-  return first && others.length === 0 ? first : ALL_LANGUAGES;
-});
-const missed = computed(() =>
-  played.value.flatMap(({ item, result }) =>
-    result === "missed" && item.elsewhere && saveState(item) !== "removed" ? [item] : [],
-  ),
-);
-const listProps = computed(() => ({
-  audio: audio.value,
-  stateOf: saveState,
-  pending: savingWord.value,
-  failed: wordFailed.value,
-}));
-const allMessage = computed(() =>
-  allFailed.value ? t("web.common.error") : allSaved.value ? t("web.feed.savedAll") : "",
-);
-
-const wants = computed(() => {
-  if (!view.value?.item.byEar) return t("web.feed.wants");
-  return t(written.value ? "web.feed.ear.written" : "web.feed.ear.says");
-});
-/** By ear the word is seen once it was answered, or when it could not be heard. */
-const shownWord = computed(() => {
-  const now = view.value;
-  return now?.item.byEar && (written.value || now.tone !== "play") ? now.item.answer : "";
-});
-
-const message = computed(() => {
-  const now = view.value;
-  if (!now || now.tone === "play") return "";
-  if (now.tone === "fed") {
-    const count = game.value?.streak ?? 0;
-    return count > 1 ? t("web.feed.fedStreak", { count }) : t("web.feed.fed");
-  }
-  const { byEar: heard, lang, options, right } = now.item;
-  const answer = options[right]?.text ?? now.item.answer;
-  const given = now.choice === null ? undefined : options[now.choice];
-  if (!given) return t("web.feed.late", { answer });
-  // The word that was heard stands above with its meaning.
-  if (heard) return t("web.feed.ear.wrong", { given: given.text, word: given.meaning });
-  return given.lang === lang
-    ? t("web.feed.wrong", { meaning: given.meaning, answer })
-    : t("web.feed.wrongLang", { language: languageName(given.lang), answer });
-});
-
-async function changeWord(item: FeedItem, change: "save" | "remove" | "restore"): Promise<void> {
-  const run = { save: (word: FeedItem) => saveWords([word]), remove: removeWord, restore: restoreWord }[change];
-  const key = feedWordKey(item);
-  if (!(await run(item))) wordFailed.value = key;
-  else if (wordFailed.value === key) wordFailed.value = null;
-}
-
-async function saveAll(): Promise<void> {
-  allFailed.value = !(await saveWords(unsaved.value));
-  allSaved.value = !allFailed.value;
-}
-
-function begin(): void {
-  allSaved.value = false;
-  allFailed.value = false;
-  void start();
-}
-
-async function playAgain(): Promise<void> {
-  allSaved.value = false;
-  allFailed.value = false;
-  await again();
-}
-
-function pause(): void {
-  if (view.value?.tone === "play") paused.value = true;
-}
 
 /** A long order takes smaller type, so it stays within two lines and the stage keeps its height. */
 const clueSize = computed(() => {
@@ -294,16 +190,11 @@ async function toClue(): Promise<void> {
 
 // The pressed button is gone afterwards, so focus goes back to what the monster wants.
 function resume(): void {
-  paused.value = false;
+  feed.resume();
   void toClue();
 }
-// The button comes up under the finger that has just fed the wrong sweet; the same press must not skip the answer.
-const MISS_GUARD_MS = 350;
-let missedAt = 0;
 function next(): void {
-  if (performance.now() - missedAt < MISS_GUARD_MS) return;
-  goOn();
-  void toClue();
+  if (feed.next()) void toClue();
 }
 
 const isOutside = (target: EventTarget | null) =>
@@ -318,7 +209,6 @@ watch(
   () => view.value?.tone,
   async (tone) => {
     if (tone !== "missed") return;
-    missedAt = performance.now();
     await nextTick();
     nextButton.value?.focus({ preventScroll: true });
   },
@@ -335,22 +225,15 @@ watch(phase, async (now) => {
   }
 });
 
-// Nobody watches a game in a hidden tab, or behind the menu that stays in reach while playing.
-const onHidden = () => {
-  if (document.hidden) pause();
-};
+// Nobody watches a game behind the menu that stays in reach while playing.
 const onFocus = (event: FocusEvent) => {
-  if (isOutside(event.target)) pause();
+  if (isOutside(event.target)) feed.pause();
 };
 onMounted(() => {
-  document.addEventListener("visibilitychange", onHidden);
   document.addEventListener("focusin", onFocus);
-  void open();
+  void feed.open();
 });
-onBeforeUnmount(() => {
-  document.removeEventListener("visibilitychange", onHidden);
-  document.removeEventListener("focusin", onFocus);
-});
+onBeforeUnmount(() => document.removeEventListener("focusin", onFocus));
 </script>
 
 <style scoped>

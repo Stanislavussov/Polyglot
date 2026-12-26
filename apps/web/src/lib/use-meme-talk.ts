@@ -1,9 +1,9 @@
 import type { Meme, MemeAnswer, MemeWord } from "@polyglot/core/meme-talk";
 import { computed, ref, shallowRef } from "vue";
 import { learnApi } from "../platform/learn-api";
+import { loadPart } from "../platform/load-part";
 import { practiceStep } from "../vue/practice-log";
 import { ApiError } from "./api-error";
-import { loadPart } from "./load-part";
 import { dealMemes, loadSeenMemes, markMemeSeen } from "./memes";
 
 /** One visit to "English in memes": a few pictures, each described once and then answered with help. */
