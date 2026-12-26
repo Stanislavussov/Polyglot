@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 
 const AT_ONCE = 6;
-// The voice the rest of the product speaks with (FALLBACK_TTS in core). Kids mode has the monster's, made by `kids-lines.py`.
+// Paid for once, so it is a dearer voice than the one for words on demand (FALLBACK_TTS in core). Kids mode has the monster's, made by `kids-lines.py`.
 const TEACHER = { model: "elevenlabs/eleven-v4", voice: "sarah", response_format: "mp3" };
 // Each clip comes at its own loudness. Silence is not trimmed: that also cut off quiet ends, "scarf" became "scar".
 const EVEN = "loudnorm=I=-19:TP=-1.5";

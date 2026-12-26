@@ -1,1 +1,0 @@
-ALTER TABLE "payments" ADD COLUMN "monthly_amount_minor" integer;

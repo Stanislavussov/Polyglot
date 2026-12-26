@@ -97,4 +97,4 @@ Listening to a word needs the paid Pro plan; on the free plan the speaker button
 ## After approval
 
 Put the store link into `apps/web/src/lib/extension-store.ts`; the website then shows the menu item and
-the install page.
+the install page, and the landing page an "Add to Chrome" button in place of "Coming soon".
