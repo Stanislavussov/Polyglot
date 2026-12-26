@@ -19,8 +19,8 @@
       <div :class="['table gap-6', { seeking: stage === 'seek' }]">
         <RadioSet ref="radio" :at="at" :near="near" :status="status" :tuning="stage === 'seek'" @tune="tune">
           <template v-if="!mute" #default><div class="flex flex-wrap justify-center gap-2">
-            <button type="button" class="btn-secondary flex-1" @click="hear()"><Volume2 class="size-4 shrink-0" aria-hidden="true" />{{ t("web.audio.listen") }}</button>
-            <button type="button" class="btn-secondary flex-1" @click="hear(true)"><Turtle class="size-4 shrink-0" aria-hidden="true" />{{ t("web.radio.slow") }}</button>
+            <button type="button" class="btn-secondary flex-1 !px-3" @click="hear()"><Volume2 class="size-4 shrink-0" aria-hidden="true" />{{ t("web.audio.listen") }}</button>
+            <button type="button" class="btn-secondary flex-1 !px-3" @click="hear(true)"><Turtle class="size-4 shrink-0" aria-hidden="true" />{{ t("web.radio.slow") }}</button>
           </div></template>
         </RadioSet>
 
@@ -45,9 +45,14 @@
         </form>
 
         <div v-else class="min-w-0 space-y-4">
-          <div class="space-y-1">
-            <p class="text-base text-ink-muted">{{ t(shown ? "web.radio.shown" : "web.snake.solved") }}</p>
-            <h2 ref="heading" tabindex="-1" lang="en" class="scroll-mt-20 break-words text-2xl font-semibold outline-none">{{ said }}</h2>
+          <!-- A caught phrase is seen at a glance: colour, tick and size together. An opened answer stays plain. -->
+          <div :class="['space-y-2 rounded-3xl p-4', shown ? 'bg-surface-muted' : 'solved bg-hue-green-soft']">
+            <p v-if="shown" class="text-base text-ink-muted">{{ t("web.radio.shown") }}</p>
+            <p v-else class="flex items-center gap-3 text-2xl font-bold text-hue-green">
+              <span class="tick grid size-11 shrink-0 place-items-center rounded-full bg-hue-green text-hue-green-soft"><Check class="size-7" :stroke-width="3" aria-hidden="true" /></span>
+              {{ t("web.snake.solved") }}
+            </p>
+            <h2 ref="heading" tabindex="-1" lang="en" class="scroll-mt-40 break-words text-2xl font-semibold outline-none">{{ said }}</h2>
             <p v-if="meaning" :lang="meaning.lang" class="break-words text-base">{{ meaning.text }}</p>
           </div>
           <div class="space-y-2">
@@ -342,6 +347,25 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .solved {
+    animation: arrive 0.3s ease-out;
+  }
+  .tick {
+    animation: pop 0.5s 0.1s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
 .game {
   container-type: inline-size;
 }

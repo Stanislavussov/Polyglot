@@ -520,6 +520,7 @@ one known word, and numbers in a clue are always words.
 buttons beside it, and each of them alone catches every wave; there is no hurry and no fail. It plays in full without sound: the bar shows
 the way and the phrase is put together from its translation, also when one recording did not load. A wrong word is struck out, never
 counted; the end names no score, only the phrases to remember. Every word of a caught phrase saves on a tap (the chip's own mark says so).
+A right answer turns its panel green with a large tick; an opened answer stays grey (owner, 2026-12-26: success was not seen).
 On a phone a caught wave leaves only "Listen" and "Slowly" of the receiver, or the words would not fit the screen.
 A sentence put together from words is `SentenceTiles` everywhere (the lessons use it too).
 The rules come from `@polyglot/core/word-snake` and `@polyglot/core/word-feed`, the engines the web may import (`architecture.md`).
