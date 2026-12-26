@@ -79,10 +79,8 @@ export function createGameVoice(access: () => AudioAccess): GameVoice {
 
 export function useGameVoice(access: () => AudioAccess): GameVoice {
   const voice = createGameVoice(access);
-  // Turned off in the middle of a word, it falls silent at once.
-  watch(gameVoiceOn, (on) => {
-    if (!on) voice.stop();
-  });
+  // At once, still inside the press: later iOS would not let the words after it sound.
+  watch(gameVoiceOn, (on) => (on ? voice.unlock() : voice.stop()), { flush: "sync" });
   onScopeDispose(() => voice.stop());
   return voice;
 }

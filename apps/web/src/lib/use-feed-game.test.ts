@@ -16,7 +16,7 @@
  * 10. Three misses end nothing until the learner turns three lives on; the choice is kept, and what a device saved
  *     before there was one still works.
  * 11. The asked word is prepared when its order comes and said once answered, right or missed, never the wrong option.
- *     Sound is unlocked inside the tap that starts the game, and stops on leaving and when it is turned off.
+ *     Sound is unlocked inside the tap that starts the game, and stops on leaving.
  */
 import { createFeedSession, type FeedItem } from "@polyglot/core/word-feed";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -351,14 +351,14 @@ describe("useFeedGame", () => {
     expect(voice.stop).toHaveBeenCalledTimes(1);
   });
 
-  it("falls silent the moment sound is turned off, and unlocks it in the press that turns it on", async () => {
+  it("fetches the word on screen when the sound is turned on in the middle of it", async () => {
     const game = await visit();
-    game.start();
-    voice.stop.mockClear();
     gameVoiceOn.value = false;
-    expect(voice.stop).toHaveBeenCalledTimes(1);
+    game.start();
+    await nextTick();
+    voice.prepare.mockClear();
     gameVoiceOn.value = true;
-    expect(voice.unlock).toHaveBeenCalledTimes(2);
+    await nextTick();
     expect(voice.prepare).toHaveBeenLastCalledWith(expect.objectContaining({ entryId: 11 }));
   });
 });

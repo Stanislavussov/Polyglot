@@ -116,17 +116,7 @@ export function useFeedGame() {
   const prepareWord = () => {
     if (view.value?.tone === "play") voice.prepare(view.value.item);
   };
-  watch(view, prepareWord);
-  // At once, still inside the press: later iOS would not let the words after it sound.
-  watch(
-    gameVoiceOn,
-    (on) => {
-      if (!on) return voice.stop();
-      voice.unlock();
-      prepareWord();
-    },
-    { flush: "sync" },
-  );
+  watch([view, gameVoiceOn], prepareWord);
   const seconds = computed(() => (game.value ? feedFallSeconds(game.value) : 0));
   /** The words of this game that were played, with how it went the first time. */
   const played = computed(() =>
