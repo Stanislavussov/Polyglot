@@ -53,8 +53,8 @@ const ALL_VIEWS =
 // The account is asked with the time zone in its address, which a plain "**/api/me" does not match.
 const ME = /\/api\/me(\?|$)/;
 
-// The type scale of @docs/agents/web-design.md; 13px is the phone navigation bar's label only.
-const TYPE_SCALE = new Set(["13px", "17px", "19px", "22px", "26px", "32px"]);
+// The type scale of @docs/agents/web-design.md; 12 and 13px are the phone navigation bar's label only.
+const TYPE_SCALE = new Set(["12px", "13px", "17px", "19px", "22px", "26px", "32px"]);
 // Text on the screen of a game being played (.game-type).
 const GAME_TYPE_SCALE = new Set(["15px", "17px", "20px", "24px", "30px"].map((size) => `${size} in a game`));
 const FONT_FAMILIES = new Set(["DM Sans", "Manrope"]);
@@ -234,6 +234,15 @@ function pageChecks() {
       return box.width > 0 && (box.left < row.left - 1 || box.right > row.right + 1);
     })
     .map((button) => button.textContent.trim());
+  // Words of the interface that end in "…"; the learner's own (.own-line) may. Also what a screen reader is not read: the bar of the plan once lost its name that way.
+  const cut = [...document.querySelectorAll("body :not(.own-line)")]
+    .filter((el) => {
+      const style = getComputedStyle(el);
+      if (style.textOverflow !== "ellipsis" && style.webkitLineClamp === "none") return false;
+      if (!el.textContent.trim() || !el.checkVisibility() || el.clientWidth < 2) return false;
+      return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+    })
+    .map((el) => el.textContent.trim());
   // One explicit action on a screen: the filled buttons seen at once. A sheet is a screen of its own.
   const actions = [...document.querySelectorAll("main .btn-primary")]
     .filter((button) => {
@@ -245,6 +254,7 @@ function pageChecks() {
     bars,
     actions,
     spilled: [...new Set(spilled)],
+    cut: [...new Set(cut)],
     overflowX: root.scrollWidth > root.clientWidth + 1 ? root.scrollWidth - root.clientWidth : 0,
     sizes: [...sizes].sort(),
     fonts: [...fonts],
@@ -2789,6 +2799,7 @@ function summarize(report, failures) {
     const checks = [entry, entry.card, entry.open, entry.run?.menu, entry.run?.shop, entry.run?.checks, entry.slope?.checks, ...Object.values(entry.walk ?? {})].filter(Boolean);
     for (const check of checks) {
       for (const label of check.spilled) problems.push(`${entry.tag}: the button "${label}" leaves its row`);
+      for (const text of check.cut) problems.push(`${entry.tag}: cut off with "…": ${text}`);
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       for (const problem of new Set(check.bars ?? [])) problems.push(`${entry.tag}: the floating bar, ${problem}`);
       const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size) && !GAME_TYPE_SCALE.has(size));

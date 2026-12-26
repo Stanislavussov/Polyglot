@@ -58,7 +58,7 @@
             >
               <LangFlag :code="item.lang" class="shrink-0" />
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-base font-semibold">{{ item.topic ? topicLabel(item.topic) : formatDate(item.startedAt) }}</span>
+                <span class="block break-words text-base font-semibold">{{ item.topic ? topicLabel(item.topic) : formatDate(item.startedAt) }}</span>
                 <span v-if="historyDetail(item)" class="block text-sm text-ink-muted">{{ historyDetail(item) }}</span>
               </span>
               <ChevronRight class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />

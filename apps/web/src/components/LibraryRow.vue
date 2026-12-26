@@ -6,7 +6,7 @@
       <X v-else-if="status === 'failed'" class="size-4 shrink-0 text-danger" aria-hidden="true" />
       <Loader2 v-else-if="status === 'processing'" class="size-4 shrink-0 animate-spin" aria-hidden="true" />
       <Pause v-else class="size-4 shrink-0 text-ink-muted" aria-hidden="true" />
-      <span class="truncate">{{ title }}</span>
+      <span class="own-line">{{ title }}</span>
       <span v-if="status !== 'completed'" class="shrink-0 text-ink-muted">· {{ t(`web.learn.status.${status}`) }}</span>
       <span v-else-if="meta" class="hidden shrink-0 text-ink-muted sm:inline">· {{ meta }}</span>
     </span>

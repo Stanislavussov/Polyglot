@@ -11,9 +11,9 @@ const config: Config = {
       textColor: { primary: { DEFAULT: "var(--color-primary-text)" } },
       // The whole type scale: 17 captions, 19 body, 22 titles, 26/32 display; lg is deliberately unused.
       // The sizes are variables of src/styles/tailwind.css, because a game being played has a smaller set (.game-type).
-      // xs is the navigation bar label (13, one up from M3's 12: five of them share a phone's width) and nothing else.
+      // xs is the navigation bar label (13, and M3's 12 on a narrow phone: five of them share its width) and nothing else.
       fontSize: {
-        xs: ["0.8125rem", { lineHeight: "1rem" }],
+        xs: ["var(--text-xs)", { lineHeight: "1rem" }],
         sm: ["var(--text-sm)", { lineHeight: "var(--leading-sm)" }],
         base: ["var(--text-base)", { lineHeight: "var(--leading-base)" }],
         xl: ["var(--text-xl)", { lineHeight: "1.75rem" }],

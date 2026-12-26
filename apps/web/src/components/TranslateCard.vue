@@ -39,7 +39,7 @@
                     @select="saving.save(dictionary)"
                   >
                     <span class="w-6 text-center text-xl" aria-hidden="true">{{ dictionary.icon ?? "📘" }}</span>
-                    <span class="min-w-0 flex-1 truncate">{{ dictionary.name }}</span>
+                    <span class="min-w-0 flex-1 break-words">{{ dictionary.name }}</span>
                     <span class="text-sm text-ink-muted">{{ dictionary.count }}</span>
                   </DropdownMenuItem>
                 </DropdownMenuContent>

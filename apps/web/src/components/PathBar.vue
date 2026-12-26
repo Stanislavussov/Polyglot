@@ -5,19 +5,22 @@
       <div class="skeleton h-5 w-48 rounded-lg" />
     </div>
     <template v-else>
-      <!-- How far the day is: a part fills up as it goes; new words are half-way once they are saved. -->
-      <span v-if="parts.length > 1" :class="['flex w-16 shrink-0 gap-1 max-[359px]:hidden', (!at || here?.done) && 'max-sm:hidden']" aria-hidden="true">
+      <!-- How far the day is: a part fills up as it goes; new words are half-way once they are saved.
+           Not on a phone: it took the room of the stage's name, and the count beside the name says the same. -->
+      <span v-if="parts.length > 1" class="flex w-16 shrink-0 gap-1 max-sm:hidden" aria-hidden="true">
         <span v-for="part in parts" :key="part.id" class="relative h-1 flex-1 overflow-hidden rounded-full">
           <span class="absolute inset-0 bg-current opacity-25" />
           <span class="absolute inset-y-0 left-0 rounded-full bg-current transition-[width]" :style="{ width: `${part.share * 100}%` }" />
         </span>
       </span>
-      <!-- One line whatever the language: the page's own title says it whole, and so does the text for a screen reader. -->
-      <p class="flex min-w-0 flex-1 gap-1.5 text-sm font-semibold" aria-live="polite">
+      <p class="flex min-w-0 flex-1 items-center gap-1.5 py-1 text-sm font-semibold" aria-live="polite">
         <span class="sr-only">{{ text }}<template v-if="here?.done"> – {{ t("web.path.done") }}</template></span>
         <Check v-if="here?.done" class="size-5 shrink-0" aria-hidden="true" />
-        <span class="truncate" aria-hidden="true">{{ here ? t(PART_NAME[partOf(here.id)]) : text }}</span>
-        <span v-if="here && here.id !== 'practice'" class="shrink-0 font-normal tabular-nums" aria-hidden="true">{{ here.count }} / {{ here.target }}</span>
+        <!-- Too long for one line, the count goes under the name: nothing is cut and no word is torn. -->
+        <span class="flex min-w-0 flex-wrap gap-x-1.5 leading-5" aria-hidden="true">
+          <span class="max-w-full hyphens-auto break-words">{{ here ? t(PART_NAME[partOf(here.id)]) : text }}</span>
+          <span v-if="here && here.id !== 'practice' && !here.done" :class="['shrink-0 font-normal tabular-nums', !at && 'max-[359px]:hidden']">{{ here.count }} / {{ here.target }}</span>
+        </span>
       </p>
       <a v-if="here?.done" :href="next.href" class="btn-primary shrink-0 !px-4 !py-0" :aria-label="`${next.label}: ${next.title}`" @click="open">
         {{ next.label }}<ChevronRight class="size-5" aria-hidden="true" />

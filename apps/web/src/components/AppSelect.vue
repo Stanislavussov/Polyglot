@@ -6,7 +6,7 @@
     >
       <span class="flex min-w-0 items-center gap-2.5">
         <LangFlag v-if="selected?.lang" :code="selected.lang" />
-        <span class="truncate">{{ selected?.label ?? placeholder }}</span>
+        <span class="min-w-0 break-words">{{ selected?.label ?? placeholder }}</span>
       </span>
       <ChevronDown class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
     </SelectTrigger>
@@ -25,7 +25,7 @@
             class="menu-item !text-base data-[state=checked]:bg-primary-soft data-[state=checked]:text-primary-soft-fg"
           >
             <LangFlag v-if="option.lang" :code="option.lang" />
-            <SelectItemText class="min-w-0 flex-1 truncate">{{ option.label }}</SelectItemText>
+            <SelectItemText class="min-w-0 flex-1 break-words">{{ option.label }}</SelectItemText>
             <SelectItemIndicator><Check class="size-4" aria-hidden="true" /></SelectItemIndicator>
           </SelectItem>
         </SelectViewport>

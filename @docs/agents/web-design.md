@@ -139,7 +139,7 @@ pictures, so a picture that loads a new file from `public/` needs a link to it i
 The screen of a game being played carries `.game-type`: the same classes give 15 / 17 / 20 / 24 / 30 there, so the text
 leaves the room to the game (owner, 2026-12-26). A game's menu, results and word lists keep the sizes above.
 
-`text-xs` (13px) is the navigation bar label and appears nowhere but `QuickNav` and the count on the menu button (`NewsBadge`). `text-lg` is not used. Extra sizes create the "every line a different size" look.
+`text-xs` (13px, and 12px under 380px) is the navigation bar label and appears nowhere but `QuickNav` and the count on the menu button (`NewsBadge`). `text-lg` is not used. Extra sizes create the "every line a different size" look.
 Never add arbitrary sizes like `text-[13px]`.
 A headline never shrinks to fit: when its last word and button need more than a line, the button
 moves under the word.
@@ -299,9 +299,10 @@ only for the English string is broken.
 - **Nothing overflows or overlaps.** No horizontal scroll, no text under an icon or a button,
   no button pushed off the card. Rows that hold text use `min-w-0` on the text and
   `shrink-0` on icons.
-- **Wrap first, cut last.** Body text and buttons wrap. Truncate (`truncate`) only a label
-  whose full text is reachable elsewhere (a title, the next screen); never truncate a
-  translation, an error or a button's only label.
+- **Wrap, never cut.** The words of the interface wrap; they never end in "…". When a row has no room,
+  first drop what says nothing new (the marks of the day's bar beside its count), then let the text take
+  a second line. Only the learner's or an author's own text may be cut to one line, with `own-line`, and only
+  where a press opens it whole. The audit reports any other text that is cut.
 - **Short text keeps the shape.** A one-word value must not collapse a card or make a
   button row jump; reserve space for content that arrives later.
 - Screenshot the changed screen at 390px and 1440px before calling it done.
