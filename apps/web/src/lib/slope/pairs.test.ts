@@ -1,6 +1,6 @@
 import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { fullPair, meaningOf, partnerOf, type WordPair } from "@polyglot/core/slope-pairs";
+import { fullPair, meaningOf, PAIR_KINDS, PAIR_LEVELS, partnerOf, type WordPair } from "@polyglot/core/slope-pairs";
 import pairsJson from "@polyglot/core/slope-pairs.json";
 import { describe, expect, it } from "vitest";
 
@@ -19,6 +19,24 @@ describe("the pairs of the slope", () => {
       for (const code of LANGUAGES) expect(meanings[code]?.trim(), `${id} ${code}`).toBeTruthy();
       expect(existsSync(`${AUDIO}${id}.mp3`), id).toBe(true);
     }
+  });
+
+  it("has thirty pairs of each kind at each level, so that rides stay new for longer", () => {
+    for (const kind of PAIR_KINDS)
+      for (const level of PAIR_LEVELS)
+        expect(
+          PAIRS.filter((pair) => pair.kind === kind && pair.level === level).length,
+          `${kind} ${level}`,
+        ).toBeGreaterThanOrEqual(30);
+  });
+
+  it("teaches no pair twice and calls none of them wrong elsewhere, at another level neither", () => {
+    const said = (pair: WordPair, word: string) => `${pair.kind}: ${partnerOf(pair)} + ${word}`;
+    const right = new Set(PAIRS.map((pair) => said(pair, pair.words[0])));
+    expect(right.size).toBe(PAIRS.length);
+    expect(
+      PAIRS.flatMap((pair) => pair.words.slice(1).map((word) => said(pair, word))).filter((pair) => right.has(pair)),
+    ).toEqual([]);
   });
 
   it("puts the pair together and explains it in English to whoever speaks another language", () => {
