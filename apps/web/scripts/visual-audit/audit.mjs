@@ -17,7 +17,7 @@
  *
  * PATH_STARTED=1 has the day's plan under way, so its bar leads over every page.
  * TOPICS=1 has the learner's topics chosen.
- * PATH_DONE=1 has everything of the day's plan done.
+ * PATH_DONE=1 has everything of the day's plan done. PATH_NEXT=review (or words, learn) has everything before it done.
  * Narrow it with env: PAGES=translate,review VIEWS=390x844 THEMES=dark LENS=phrasal UI=ru WORKERS=4 OUT=dir PORT=4399.
  * ACCESS='{"snake":"locked","feed":"off"}' shows features moved to a dearer plan or kept to testers.
  * Playwright comes from the environment (pre-installed in cloud sessions; locally `npx playwright install chromium`).
@@ -833,6 +833,22 @@ async function chooseOwnTopic(place) {
   if (!(await place.locator("[aria-labelledby=path-topics] .filter-chip[aria-pressed=false]").first().isDisabled())) throw new Error("a sixth topic can be chosen");
 }
 
+/** The words of the day in a game: the link sets the day going, the game is in the plan's language, its way back leads to the day. */
+async function playForTheDay(page) {
+  const { PATH_NEXT: task } = process.env;
+  const game = task === "learn" ? "feed" : "snake";
+  const asked = (method, path) => page.waitForRequest((request) => request.method() === method && new URL(request.url()).pathname === path, { timeout: 5000 });
+  const [started, dealt] = await Promise.all([
+    asked("PUT", "/api/path"),
+    asked("POST", `/api/games/${game}`),
+    page.locator(`.climb-body > a[href="/learn/${game}/?path=en.${task}"]`).click(),
+  ]);
+  if (started.postDataJSON().started !== true) throw new Error("the link into a game did not set the day going");
+  if (game === "snake" && dealt.postDataJSON().language !== "en") throw new Error("the game is not in the language of the plan");
+  await backLink(page, "/path/").click();
+  await page.locator("#path-today").waitFor();
+}
+
 /** The plan (goal and time open, a skill ticked), the topics, then the level test: a double tap must answer only one, back, the end. */
 async function pathWalk(page, shot) {
   const states = {};
@@ -842,6 +858,7 @@ async function pathWalk(page, shot) {
     await shot(state);
   };
   await check("today");
+  if (["review", "learn"].includes(process.env.PATH_NEXT)) await playForTheDay(page);
   await page.locator("[aria-labelledby=path-steps] details summary").nth(-2).click();
   await page.locator("[aria-labelledby=path-minutes] button").last().click();
   const current = page.locator("[aria-current=step] h4");

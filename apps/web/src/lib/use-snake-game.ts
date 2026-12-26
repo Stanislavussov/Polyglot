@@ -13,6 +13,7 @@ import { useGameVoice } from "./game-voice";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
 import { answersStuck, flushOutbox } from "./outbox";
+import type { DayStage } from "./path-stage";
 import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
 import { settings } from "./settings-store";
 import { type HistoryWord, historyOf, loadSnake, saveSnake, today } from "./snake-store";
@@ -63,9 +64,11 @@ export type SnakeStatus =
 
 /**
  * One visit to the word game. The rules run here, in the browser, through the core engine; the
- * server deals the words and takes each result as a review.
+ * server deals the words and takes each result as a review. `stage`: opened from the day's plan, in its language, until
+ * the learner picks another; their own choice stays as it was.
  */
-export function useSnakeGame() {
+export function useSnakeGame(stage: DayStage | null = null) {
+  let ofPlan = stage?.lang;
   const game = shallowRef<SnakeSession | null>(null);
   const phase = ref<"loading" | "failed" | "empty" | "ready">("loading");
   // The board just played stays on screen for a moment while the engine is already on the next word.
@@ -235,6 +238,7 @@ export function useSnakeGame() {
 
   async function playIn(code: string): Promise<void> {
     language.value = code;
+    ofPlan = undefined;
     await deal();
   }
 
@@ -245,7 +249,7 @@ export function useSnakeGame() {
     // Sent first: the server picks the next words by the schedule these results change.
     await flushOutbox();
     try {
-      const dealt = await learnApi.snakeGame({ seen, seenStarters, language: language.value });
+      const dealt = await learnApi.snakeGame({ seen, seenStarters, language: ofPlan ?? language.value });
       game.value = dealt.game;
       audio.value = dealt.audio;
       phase.value = dealt.game ? "ready" : "empty";
@@ -269,7 +273,7 @@ export function useSnakeGame() {
       if (saved.day === today()) {
         seen = saved.seen;
         seenStarters = saved.seenStarters ?? [];
-        if (saved.game.board && stillFits(saved.game)) {
+        if (saved.game.board && stillFits(saved.game) && (!ofPlan || saved.game.languageCode === ofPlan)) {
           game.value = saved.game;
           phase.value = "ready";
           void flushOutbox();

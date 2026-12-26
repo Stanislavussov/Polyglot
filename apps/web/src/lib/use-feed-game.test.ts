@@ -17,6 +17,8 @@
  *     before there was one still works.
  * 11. The asked word is prepared when its order comes and said once answered, right or missed, never the wrong option.
  *     Sound is unlocked inside the tap that starts the game, and stops on leaving.
+ * 12. Opened from the day's plan it is played in the plan's language, and to learn the new words it asks for those never
+ *     recalled yet. A language picked there wins, and one picked earlier is not forgotten.
  */
 import { createFeedSession, type FeedItem } from "@polyglot/core/word-feed";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -30,6 +32,7 @@ vi.mock("./haptics", () => ({ haptic: () => undefined }));
 const voice = vi.hoisted(() => ({ unlock: vi.fn(), prepare: vi.fn(), say: vi.fn(), stop: vi.fn() }));
 vi.mock("./game-voice", () => ({ useGameVoice: () => voice }));
 
+type DayStage = import("./path-stage").DayStage;
 const { settings } = await import("./settings-store");
 const { useFeedGame } = await import("./use-feed-game");
 const { gameVoiceOn } = await import("./word-game-settings");
@@ -54,10 +57,10 @@ const deal = () =>
   ]);
 
 const scopes: ReturnType<typeof effectScope>[] = [];
-async function visit() {
+async function visit(stage?: DayStage) {
   const scope = effectScope();
   scopes.push(scope);
-  const game = scope.run(useFeedGame);
+  const game = scope.run(() => useFeedGame(stage));
   if (!game) throw new Error("no scope");
   await game.open();
   return game;
@@ -99,6 +102,29 @@ afterEach(() => {
 });
 
 describe("useFeedGame", () => {
+  it("is played in the language of the plan it was opened from, with the new words when it is for learning", async () => {
+    const asked = () => server.feedGame.mock.calls.at(-1)?.[0];
+    (await visit()).pickLanguage("all");
+    await nextTick();
+    const planned = await visit({ lang: "cs", task: "learn" });
+    expect(planned.language.value).toBe("cs");
+    expect(asked()).toMatchObject({ language: "cs", unlearnt: true });
+    await planned.start();
+    await win(planned);
+    expect((await visit()).language.value).toBe("all");
+    expect(asked()).not.toHaveProperty("unlearnt");
+
+    await visit({ lang: "cs", task: "review" });
+    expect(asked()).toMatchObject({ language: "cs" });
+    expect(asked()).not.toHaveProperty("unlearnt");
+
+    planned.pickLanguage("de");
+    await planned.again();
+    expect(asked()).toMatchObject({ language: "de" });
+    // A plan in a language dropped in Settings since then.
+    expect((await visit({ lang: "fr", task: "learn" })).language.value).toBe("de");
+  });
+
   it("starts on Play, moves on after a right word and waits after a missed one", async () => {
     const game = await visit();
     expect(game.phase.value).toBe("intro");

@@ -7,6 +7,7 @@
  *    Asked for all of them, it takes every studied language, one word once, with the same word in another as a trap.
  * 4. Own words come before ready-made ones; words missed earlier come first of all; words already played come last,
  *    after ready-made ones not played yet: a small dictionary does not repeat itself game after game.
+ *    Opened to learn the new words, it deals the ones never recalled before even those, whatever has been played.
  * 5. The order is always in the learner's own language, and no wrong sweet reads like the order; a word with no native
  *    meaning at hand is not asked. Notes in brackets stay off the sweets.
  *    Nor is a wrong sweet a synonym the card names, or the answer with a word, an article or an accent more or less.
@@ -30,10 +31,15 @@ function learner(
     level = "A1",
     due = [],
     ahead = [],
-  }: { level?: string; due?: SrsDueVocabularyCard[]; ahead?: SrsDueVocabularyCard[] } = {},
+    unlearnt = [],
+  }: Partial<Record<"due" | "ahead" | "unlearnt", SrsDueVocabularyCard[]>> & { level?: string } = {},
 ): WordFeedDeps {
   return {
-    vocabularyRepository: { findDueForSrs: async () => due, findAheadForSrs: async () => ahead },
+    vocabularyRepository: {
+      findDueForSrs: async () => due,
+      findAheadForSrs: async () => ahead,
+      findUnlearnt: async () => unlearnt,
+    },
     userRepository: {
       getSettings: async () => ({ nativeLang: learningLangs.includes("ru") ? "en" : "ru", learningLangs }),
       getLanguageLevels: async () => learningLangs.map((languageCode) => ({ languageCode, proficiencyLevel: level })),
@@ -221,6 +227,25 @@ describe("startWordFeed", () => {
     });
     expect(next?.items[0]?.starterId).toBe(played[4]);
     expect(next?.items.slice(1).some((item) => played.includes(item.starterId ?? ""))).toBe(false);
+  });
+
+  it("opens with the words never recalled yet when it is there to learn them", async () => {
+    const deps = learner(["de"], {
+      due: [card(1, "Baum", "дерево"), card(2, "Tisch", "стол")],
+      ahead: [card(3, "Haus", "дом")],
+      unlearnt: [card(4, "Fenster", "окно"), card(2, "Tisch", "стол")],
+    });
+    const dealt = async (unlearnt: boolean) =>
+      (await startWordFeed(deps, 7, NOW, { seen: [4], again: [3], unlearnt }))?.items
+        .slice(0, 4)
+        .map(({ entryId, due }) => [entryId, due]);
+    expect(await dealt(true)).toEqual([
+      [2, true],
+      [4, false],
+      [3, false],
+      [1, true],
+    ]);
+    expect((await dealt(false))?.map(([entryId]) => entryId)).toEqual([3, 1, 2, null]);
   });
 
   it("gives new words game after game to a learner with a small dictionary", async () => {

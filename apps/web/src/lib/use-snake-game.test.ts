@@ -19,11 +19,14 @@
  *     older page, which does not know what is due.
  * 14. A word is said when it is solved or its answer is shown, never after a miss; it is on its way since it came on the
  *     board, and nothing waits for it. The first press wakes the sound, later ones never cut a word short.
+ * 15. Opened from the day's plan it is played in the plan's language: a kept game in another one makes way. A language
+ *     picked there wins, and one picked earlier is not forgotten.
  */
 import { createSnakeSession, type SnakeSession } from "@polyglot/core/word-snake";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { effectScope, nextTick } from "vue";
 import { ApiError } from "./api";
+import type { DayStage } from "./path-stage";
 import { settings } from "./settings-store";
 import type { Settings } from "./types";
 
@@ -52,10 +55,10 @@ const deal = (): SnakeSession =>
 type Visit = ReturnType<typeof useSnakeGame>;
 const scopes: ReturnType<typeof effectScope>[] = [];
 
-function visit(): Visit {
+function visit(stage?: DayStage): Visit {
   const scope = effectScope();
   scopes.push(scope);
-  return scope.run(useSnakeGame) as Visit;
+  return scope.run(() => useSnakeGame(stage)) as Visit;
 }
 
 function solve(game: Visit): void {
@@ -95,6 +98,30 @@ afterEach(() => {
 });
 
 describe("useSnakeGame", () => {
+  it("is played in the language of the plan it was opened from, and keeps the learner's own choice", async () => {
+    const asked = () => server.snakeGame.mock.calls.at(-1)?.[0].language;
+    await visit().playIn("all");
+    const planned = visit({ lang: "de", task: "review" });
+    await planned.open();
+    expect(server.snakeGame).toHaveBeenCalledTimes(2);
+    expect(asked()).toBe("de");
+    await planned.deal();
+    expect(asked()).toBe("de");
+    const later = visit();
+    await later.open();
+    await later.deal();
+    expect(asked()).toBe("all");
+
+    await planned.playIn("cs");
+    await planned.deal();
+    expect(asked()).toBe("cs");
+
+    // The fixture deals an English game: one kept in the plan's own language goes on.
+    server.snakeGame.mockClear();
+    await visit({ lang: "en", task: "review" }).open();
+    expect(server.snakeGame).not.toHaveBeenCalled();
+  });
+
   it("sends each word once with how it went, then shows the result", async () => {
     const game = visit();
     await game.open();

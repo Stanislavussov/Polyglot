@@ -15,6 +15,7 @@ import { useGameVoice } from "./game-voice";
 import { haptic } from "./haptics";
 import { learnApi } from "./learn-api";
 import { answersStuck, flushOutbox } from "./outbox";
+import type { DayStage } from "./path-stage";
 import { adoptUnsent, practiceAnswer, practiceStep } from "./practice-log";
 import { settings } from "./settings-store";
 import { today } from "./snake-store";
@@ -41,8 +42,11 @@ const sameWord = (a: FeedItem, b: FeedItem) => a.starterId === b.starterId && a.
 const append = <T>(list: readonly T[], value: T) =>
   [...list.filter((known) => known !== value), value].slice(-MAX_SEEN);
 
-/** One visit to "Feed the monster": the rules run here through the core engine, the server deals and takes results. */
-export function useFeedGame() {
+/**
+ * One visit to "Feed the monster": the rules run here through the core engine, the server deals and takes results.
+ * `stage`: opened from the day's plan, in its language, until the learner picks another; their own choice stays as it was.
+ */
+export function useFeedGame(stage: DayStage | null = null) {
   const saved = loadFeed();
   const phase = ref<"loading" | "failed" | "empty" | "intro" | "playing" | "done">("loading");
   const game = shallowRef<FeedSession | null>(null);
@@ -56,9 +60,11 @@ export function useFeedGame() {
   const threeLives = ref(saved.threeLives);
   const paused = ref(false);
   const picked = ref(saved.language);
+  const ofPlan = ref(stage?.lang);
   // A language dropped in Settings since then falls back to the main one.
   const language = computed(() => {
     const studied = settings.value?.learningLangs ?? [];
+    if (ofPlan.value && studied.includes(ofPlan.value)) return ofPlan.value;
     const known = picked.value === ALL_LANGUAGES ? studied.length > 1 : studied.includes(picked.value);
     return known ? picked.value : (studied[0] ?? "");
   });
@@ -195,6 +201,7 @@ export function useFeedGame() {
         again,
         againStarters,
         ...(dealtFor ? { language: dealtFor } : {}),
+        ...(stage?.task === "learn" ? { unlearnt: true } : {}),
       });
       game.value = dealt.game && createFeedSession(dealt.game.items, level.value, threeLives.value);
       graded = new Set();
@@ -241,6 +248,7 @@ export function useFeedGame() {
     phase,
     pickLanguage: (code: string) => {
       picked.value = code;
+      ofPlan.value = undefined;
     },
     play,
     played,

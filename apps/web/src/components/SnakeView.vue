@@ -85,6 +85,7 @@ import { ALL_LANGUAGES, type SnakeItem, snakeItemLang, spelledText } from "@poly
 import { Lightbulb, RotateCcw, SkipForward } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
+import { pathStageIn } from "../lib/path-stage";
 import { settings } from "../lib/settings-store";
 import { type BoardTone, useSnakeGame } from "../lib/use-snake-game";
 import type { HistoryWord } from "../lib/snake-store";
@@ -135,7 +136,7 @@ const {
   summary,
   view,
   wakeVoice,
-} = useSnakeGame();
+} = useSnakeGame(pathStageIn(window.location.search));
 const wordFailed = ref<string | null>(null);
 const keyOf = ({ item: { answer }, language: code }: GameWordRef) => `${code}:${answer}`;
 const table = ref<HTMLElement | null>(null);

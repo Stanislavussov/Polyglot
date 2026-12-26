@@ -2,6 +2,7 @@
  * Spec — the Path leads from one page to the next:
  * 1. Every stage of the day has an address of its own, and the page it opens knows from it which stage this is.
  * 2. An address nobody made here is no stage.
+ *    The words to repeat and to learn have a game too, one the learner may open, under the same stage.
  * 3. The next stage is the first one after this that is still to do; after the last there is none, back to the Path.
  * 4. Practice opens the first skill still to do, by an address of its own on the Path; with every skill done, one of them again.
  * 5. After a scene comes what the advice puts first, then the next open skill, then those passed over; the one just played is never offered as the next.
@@ -10,6 +11,7 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  gameOf,
   isGuided,
   nextStage,
   pathStageIn,
@@ -71,6 +73,30 @@ describe("the address of a stage", () => {
     "?path=//evil.review",
   ])("%j is no stage", (search) => {
     expect(pathStageIn(search)).toBeNull();
+  });
+});
+
+describe("the game of a stage", () => {
+  const all = () => true;
+
+  it("spells the words to repeat and recognises the new ones", () => {
+    expect(gameOf("de", "review", all)).toEqual({ page: "snake", href: "/learn/snake/?path=de.review" });
+    expect(gameOf("de", "learn", all)).toEqual({ page: "feed", href: "/learn/feed/?path=de.learn" });
+    expect(pathStageIn("?path=de.learn")).toEqual({ lang: "de", task: "learn" });
+  });
+
+  it("is one this learner may open, or none", () => {
+    expect(gameOf("de", "review", (game) => game === "feed")).toEqual({
+      page: "feed",
+      href: "/learn/feed/?path=de.review",
+    });
+    expect(gameOf("de", "learn", (game) => game === "snake")).toBeNull();
+    expect(gameOf("de", "review", () => false)).toBeNull();
+  });
+
+  it("is not there for saving words and for the scene", () => {
+    expect(gameOf("de", "words", all)).toBeNull();
+    expect(gameOf("de", "practice", all)).toBeNull();
   });
 });
 

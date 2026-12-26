@@ -12,6 +12,7 @@ const startSchema = z.object({
   seenStarters: starters,
   again: entries,
   againStarters: starters,
+  unlearnt: z.boolean().optional(),
   language: z.string().min(2).max(8).optional(),
 });
 

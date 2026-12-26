@@ -193,11 +193,14 @@ export function fixtures(long, ui = "en") {
             { minutes: 60, at: "2028-01-29T00:00:00Z" },
           ],
           tasks: [
-            { id: "review", done: true, count: 20, target: 20 },
-            { id: "words", done: true, count: 5, target: 5 },
-            { id: "learn", done: true, count: 5, target: 5 },
-            { id: "practice", done: process.env.PATH_DONE === "1", count: process.env.PATH_DONE === "1" ? 1 : 0, target: 1 },
-          ],
+            { id: "review", target: 20 },
+            { id: "words", target: 5 },
+            { id: "learn", target: 5 },
+            { id: "practice", target: 1 },
+          ].map((task, i, all) => {
+            const next = process.env.PATH_DONE === "1" ? all.length : all.findIndex(({ id }) => id === (process.env.PATH_NEXT ?? "practice"));
+            return { ...task, done: i < next, count: i < next ? task.target : 0 };
+          }),
           level,
           advice: {
             text: long
