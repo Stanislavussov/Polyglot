@@ -48,102 +48,65 @@
         class="xl:col-start-1 xl:row-start-1"
         :placeholder="t('web.translate.placeholder')"
         :submit-label="t('web.translate.submit')"
-        :max-length="MAX_LENGTH"
-        :busy="busy || retranslating"
+        :max-length="MAX_TEXT"
+        :busy="busy || explore.retranslating.value"
         :cancellable="busy"
-        @submit="submit()"
-        @cancel="cancelTranslation"
+        @submit="screen.submit()"
+        @cancel="screen.cancel"
       >
         <template #tools="{ voiceBusy }">
           <ModeMenu :model-value="mode" :disabled="busy || voiceBusy" @update:model-value="setMode" @chosen="focusInput()" />
           <PhotoSheet :disabled="busy || voiceBusy" />
         </template>
         <template #notice>
-          <LimitNotice v-if="limit" :reason="limit.reason" :reset-at="limit.resetAt" />
-          <div v-else-if="clarification" class="card space-y-4" role="alert">
-            <p class="text-sm">{{ clarification.view.message }}</p>
-            <div v-if="languageChoices.length > 0" class="flex flex-wrap gap-2">
-              <button
-                v-for="code in languageChoices"
-                :key="code"
-                type="button"
-                class="btn-secondary"
-                @click="answer(clarification.text, { sourceLang: code })"
-              >
-                <LangFlag :code="code" />{{ languageName(code) }}
-              </button>
-            </div>
+          <LimitNotice v-if="notice?.kind === 'limit'" :reason="notice.reason" :reset-at="notice.resetAt" />
+          <div v-else-if="notice?.kind === 'clarification'" class="card space-y-4" role="alert">
+            <p class="text-sm">{{ notice.view.message }}</p>
+            <LanguageButtons :codes="languageChoices(notice.view)" @pick="answerIn" />
             <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <button
-                v-for="option in answerOptions"
+                v-for="option in answerOptions(notice.view)"
                 :key="option.kind + option.value"
                 type="button"
                 :class="option.kind === 'typo_correction' ? 'btn-primary' : 'btn-secondary'"
-                @click="pick(option)"
+                @click="screen.choose(option)"
               >
                 {{ option.kind === "translate_as_written" ? t("web.translate.asWritten") : option.label }}
               </button>
             </div>
           </div>
-          <div v-else-if="languageQuestion" class="card space-y-4" role="alert">
+          <div v-else-if="notice?.kind === 'language'" class="card space-y-4" role="alert">
             <p class="text-sm">
-              {{ t(languageQuestion.kind === "ambiguous" ? "web.translate.whichLanguage" : "web.translate.unknownLanguage", { word: languageQuestion.text }) }}
+              {{ t(notice.ambiguous ? "web.translate.whichLanguage" : "web.translate.unknownLanguage", { word: notice.text }) }}
             </p>
-            <div class="flex flex-wrap gap-2">
-              <button
-                v-for="code in languageQuestion.languages"
-                :key="code"
-                type="button"
-                class="btn-secondary"
-                @click="answer(languageQuestion.text, { sourceLang: code })"
-              >
-                <LangFlag :code="code" />{{ languageName(code) }}
-              </button>
-            </div>
+            <LanguageButtons :codes="notice.languages" @pick="answerIn" />
           </div>
-          <div v-else-if="otherLanguage" role="alert" class="space-y-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+          <div v-else-if="notice?.kind === 'otherLanguage'" role="alert" class="space-y-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
             <p>
-              <LangFlag :code="otherLanguage.lang" />
-              {{ t(otherLanguage.supported ? "web.translate.addLanguage" : "web.translate.languageUnsupported", { lang: languageName(otherLanguage.lang) }) }}
+              <LangFlag :code="notice.lang" />
+              {{ t(notice.supported ? "web.translate.addLanguage" : "web.translate.languageUnsupported", { lang: languageName(notice.lang) }) }}
             </p>
-            <template v-if="!otherLanguage.supported && otherLanguage.languages.length > 0">
+            <template v-if="!notice.supported && notice.languages.length > 0">
               <p>{{ t("web.translate.pickOwnLanguage") }}</p>
-              <div class="flex flex-wrap gap-2">
-                <button
-                  v-for="code in otherLanguage.languages"
-                  :key="code"
-                  type="button"
-                  class="btn-secondary"
-                  @click="answer(otherLanguage.text, { sourceLang: code })"
-                >
-                  <LangFlag :code="code" />{{ languageName(code) }}
-                </button>
-              </div>
+              <LanguageButtons :codes="notice.languages" @pick="answerIn" />
             </template>
-            <button
-              v-if="otherLanguage.supported"
-              type="button"
-              class="btn-primary"
-              @click="answer(otherLanguage.text, { addLanguage: otherLanguage.lang })"
-            >
-              {{ t("web.translate.addAndTranslate", { lang: languageName(otherLanguage.lang) }) }}
-            </button>
-            <button
-              v-if="otherLanguage.supported"
-              type="button"
-              class="btn-secondary"
-              @click="translateOnce(otherLanguage.text, otherLanguage.lang)"
-            >
-              {{ t("web.translate.translateOnce") }}
-            </button>
+            <!-- The question offers to add the language; "once" means once, with no second question after. -->
+            <template v-if="notice.supported">
+              <button type="button" class="btn-primary" @click="screen.answer(notice.text, { addLanguage: notice.lang })">
+                {{ t("web.translate.addAndTranslate", { lang: languageName(notice.lang) }) }}
+              </button>
+              <button type="button" class="btn-secondary" @click="screen.answer(notice.text, { sourceLang: notice.lang, once: true })">
+                {{ t("web.translate.translateOnce") }}
+              </button>
+            </template>
           </div>
           <!-- A card from history too old to save: one tap makes it again, fresh and saveable. -->
-          <div v-else-if="staleSave" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
+          <div v-else-if="notice?.kind === 'stale'" role="alert" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning-fg">
             <span>{{ t("web.translate.saveExpired") }}</span>
-            <button type="button" class="btn-secondary" @click="translateAgain">{{ t("web.translate.translateAgain") }}</button>
+            <button type="button" class="btn-secondary" @click="screen.again">{{ t("web.translate.translateAgain") }}</button>
           </div>
-          <p v-else-if="errorKey" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
-            {{ t(errorKey, errorParams) }}
+          <p v-else-if="notice" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
+            {{ t(notice.key, notice.params) }}
           </p>
         </template>
         <!-- Touch keyboards have no Shift+Enter, so the hint only misleads there. -->
@@ -156,16 +119,16 @@
         <TranslateCard
           v-if="card || busy"
           :card="card"
-          :seq="resultSeq"
+          :seq="seq"
           :busy="busy"
-          :stale="stale"
+          :stale="screen.stale()"
           :asked="asked"
-          :wait-text="loaderText"
+          :wait-text="screen.loader.get().text"
           :explore="explore"
-          :details="details"
-          :saving="saving"
-          @pick-word="searchSynonym"
-          @pick-sense="pickSense"
+          :details="screen.details"
+          :saving="screen.saving"
+          @pick-word="screen.search"
+          @pick-sense="screen.pickSense"
           @customize="openTemplate"
         />
         <TranslateGreeting v-else-if="phone" />
@@ -175,70 +138,94 @@
         v-if="!phone"
         class="card xl:col-start-2 xl:row-span-2 xl:row-start-1"
         titled
-        :items="history"
+        :items="history.get().items"
         :key-of="wordKey"
         @open="openHistory"
-        @forget="forget"
-        @clear="clearHistory"
+        @forget="history.forget"
+        @clear="history.clear"
       />
     </div>
 
-    <CardTemplateSheet :open="templateOpen" :template="template" @close="templateOpen = false" @again="translateWithNewParts" />
+    <CardTemplateSheet :open="templateOpen" :template="screen.template" @close="templateOpen = false" @again="translateWithNewParts" />
     <BottomSheet :open="historyOpen" @close="historyOpen = false">
       <template #title>{{ t("web.translate.recent") }}</template>
-      <TranslateHistory :items="history" :key-of="wordKey" @open="openFromSheet" @forget="forget" @clear="clearHistory" />
+      <TranslateHistory :items="history.get().items" :key-of="wordKey" @open="openFromSheet" @forget="history.forget" @clear="history.clear" />
     </BottomSheet>
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import { ApiError } from "../lib/api-error";
-import { lockedFeature } from "../lib/locked-feature";
-import LangFlag from "./LangFlag.vue";
 import { History } from "lucide-vue-next";
-import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { usePhoneLayout } from "../vue/mobile-dock";
-import { haptic } from "../platform/haptics";
-import { useLoaderText } from "../lib/use-loader-text";
+import { computed, nextTick, onMounted, ref } from "vue";
+import { answerOptions, createTranslate, languageChoices, MAX_TEXT } from "../client/translate";
+import { wordKey } from "../client/card-save";
+import { sharedText } from "../lib/pwa";
+import type { TranslateResult } from "../lib/types";
+import type { ComposerMode } from "../vue/composer-modes";
 import { captureEarlyInput, earlyFocused, earlyText } from "../vue/early-input";
-import { useMainInput } from "../vue/use-main-input";
-import { api } from "../platform/api";
 import { t } from "../vue/i18n";
-import { isOwnLanguage, languageName, settings } from "../vue/settings";
-import { cardOnScreen, cardPieces, showsTranslation } from "../lib/card-reveal";
-import type { Clarification, ClarificationOption, TranslateAnswer, TranslateResult } from "../lib/types";
-import { withoutHiddenFields } from "../lib/card-template";
-import { useCardTemplate } from "../lib/use-card-template";
-import { useCardDetails } from "../lib/use-card-details";
-import { useCardSave, wordKey } from "../lib/use-card-save";
+import { usePhoneLayout } from "../vue/mobile-dock";
+import { featureAccess, showPlansFor } from "../vue/paid-features";
+import { languageName } from "../vue/settings";
+import { useMainInput } from "../vue/use-main-input";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import { useWordExplore } from "../vue/word-explore";
+import BottomSheet from "./BottomSheet.vue";
 import CardTemplateSheet from "./CardTemplateSheet.vue";
 import ComposerCard from "./ComposerCard.vue";
-import LimitNotice from "./LimitNotice.vue";
-import TranslateGreeting from "./TranslateGreeting.vue";
-import { featureAccess, showPlansFor } from "../vue/paid-features";
-import TranslateCard from "./TranslateCard.vue";
-import TranslateHistory from "./TranslateHistory.vue";
-import BottomSheet from "./BottomSheet.vue";
-import MentorChat from "./MentorChat.vue";
 import GrammarCheck from "./GrammarCheck.vue";
+import LangFlag from "./LangFlag.vue";
+import LanguageButtons from "./LanguageButtons.vue";
+import LimitNotice from "./LimitNotice.vue";
+import MentorChat from "./MentorChat.vue";
 import MentorNewTopic from "./MentorNewTopic.vue";
 import ModeMenu from "./ModeMenu.vue";
-import WordOfDay from "./WordOfDay.vue";
 import PhotoSheet from "./PhotoSheet.vue";
-import type { ComposerMode } from "../vue/composer-modes";
-import { sharedText } from "../lib/pwa";
-
-const MAX_LENGTH = 500;
-const HISTORY_SIZE = 10;
-const HISTORY_KEY = "polyglot.translate.history";
+import TranslateCard from "./TranslateCard.vue";
+import TranslateGreeting from "./TranslateGreeting.vue";
+import TranslateHistory from "./TranslateHistory.vue";
+import WordOfDay from "./WordOfDay.vue";
 
 const composer = ref<InstanceType<typeof ComposerCard> | null>(null);
 const mentorChat = ref<InstanceType<typeof MentorChat> | null>(null);
 const grammarCheck = ref<InstanceType<typeof GrammarCheck> | null>(null);
+const cardArea = ref<HTMLElement | null>(null);
+const historyOpen = ref(false);
+const templateOpen = ref(false);
+const phone = usePhoneLayout();
 // Every visit opens as a translator: the other modes are one tap away, and a remembered mode surprised learners.
 const mode = ref<ComposerMode>("translate");
+
+// Text typed into the loading page's early input carries over, caret and all.
+captureEarlyInput();
+const screen = useScreen(createTranslate, {
+  text: earlyText.value,
+  // One move, as the word is sent: the phone brings the card up and lets the keyboard go (it covers the answer, a
+  // question back or an error); a computer opens the page at its top, where the box and the card's first line are.
+  onSent: () => (phone.value ? revealCard() : scrollToTop()),
+  // Focusing the box again would raise the phone's keyboard over whatever came back; a tap on the box brings it.
+  onSettled: () => {
+    if (!phone.value) focusInput();
+  },
+});
+const { history } = screen;
+const { asked, busy, notice, seq, text: typed } = fieldsOf(screen);
+const text = computed({ get: () => typed.value, set: screen.setText });
+const card = computed(screen.card);
+// The key keeps the word's history and the mentor's answers while a row opened on the card brings its text.
+const explore = useWordExplore(screen.subject, { onReplace: screen.replace });
+const waiting = computed(() => busy.value || explore.retranslating.value);
+
+const { focus: focusInput } = useMainInput(() => {
+  const box = { translate: composer, mentor: mentorChat, grammar: grammarCheck }[mode.value];
+  return box.value?.el ?? null;
+});
+const modeEmpty = computed(() => {
+  if (mode.value === "mentor") return mentorChat.value?.empty ?? true;
+  if (mode.value === "grammar") return grammarCheck.value?.empty ?? true;
+  return !card.value && !busy.value;
+});
 
 async function setMode(next: ComposerMode): Promise<void> {
   mode.value = next;
@@ -246,179 +233,29 @@ async function setMode(next: ComposerMode): Promise<void> {
   focusInput();
 }
 
-const historyOpen = ref(false);
-const modeEmpty = computed(() => {
-  if (mode.value === "mentor") return mentorChat.value?.empty ?? true;
-  if (mode.value === "grammar") return grammarCheck.value?.empty ?? true;
-  return !card.value && !busy.value;
-});
-const phone = usePhoneLayout();
-// Text typed into the loading page's early input carries over, caret and all.
-captureEarlyInput();
-const text = ref(earlyText.value);
-const { focus: focusInput } = useMainInput(() => {
-  const box = { translate: composer, mentor: mentorChat, grammar: grammarCheck }[mode.value];
-  return box.value?.el ?? null;
-});
-const busy = ref(false);
-let inFlight: AbortController | null = null;
-// Past the server's own model timeout: a stalled connection otherwise left the loader spinning for good.
-const CLIENT_TIMEOUT_MS = 90_000;
-const loaderText = useLoaderText(busy);
-const result = ref<TranslateResult | null>(null);
-// The card as it settles during a request; `card` is what the page shows.
-const preview = ref<TranslateResult | null>(null);
-// Each new wait phrase ("looking in the dictionary…") is a step of the search: a light tick says it is still going.
-// Once the translation shows, the streamed pieces tick instead.
-watch(loaderText, (phrase) => {
-  if (phrase && busy.value && !(preview.value && showsTranslation(preview.value))) haptic("tick");
-});
-const onScreen = computed(() => (busy.value ? cardOnScreen(result.value, preview.value) : { card: result.value, stale: false }));
-const template = useCardTemplate();
-const templateOpen = ref(false);
-// `result` stays whole, so a part turned off and on again comes back without a new translation.
-const card = computed(() => {
-  const shown = onScreen.value.card;
-  return shown && template.fields.value ? withoutHiddenFields(shown, template.fields.value) : shown;
-});
-// The previous word, held dimmed under the waiting monster until the new card has something to show.
-const stale = computed(() => onScreen.value.stale);
-// Bumped per shown result so each card opens folded, even when the same word is shown again.
-const resultSeq = ref(0);
-// The card being typed out is not checked yet: its actions wait for the final one. The key keeps the word's history
-// and the mentor's answers while a row opened on the card brings its text.
-const explore = useWordExplore(() => (card.value && !busy.value ? { kind: "card", card: card.value, key: `shown:${resultSeq.value}` } : null), { onReplace });
-const details = useCardDetails({
-  current: () => (busy.value ? null : result.value),
-  cardKey: () => resultSeq.value,
-  onLoaded: (loaded) => {
-    result.value = loaded;
-    updateHistory(loaded, () => loaded);
-  },
-  onExpired: () => {
-    staleSave.value = true;
-  },
-});
-const retranslating = explore.retranslating;
-const waiting = computed(() => busy.value || retranslating.value);
-const asked = ref("");
-const errorKey = ref<string | null>(null);
-const errorParams = ref<Record<string, string | number>>({});
-const languageQuestion = ref<{ text: string; kind: "ambiguous" | "unrecognized"; languages: string[] } | null>(null);
-const otherLanguage = ref<{ lang: string; supported: boolean; text: string; languages: string[] } | null>(null);
-const staleSave = ref(false);
-const clarification = ref<{ text: string; view: Clarification } | null>(null);
-const languageChoices = computed(() => {
-  const view = clarification.value?.view;
-  if (!view) return [];
-  const offered = view.options.flatMap((option) => (option.kind === "source_language" && option.langCode ? [option.langCode] : []));
-  return offered.length > 0 ? offered : view.languages;
-});
-const answerOptions = computed(() =>
-  (clarification.value?.view.options ?? []).filter((option) => !(option.kind === "source_language" && option.langCode)),
-);
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
-const history = ref<TranslateResult[]>([]);
-
-// History holds copies: keep their saved mark in step, or a reopened word shows a stale button.
-const saving = useCardSave({
-  current: () => result.value,
-  onChanged: (saved, entryId) => updateHistory(saved, (item) => ({ ...item, savedEntryId: entryId })),
-  onExpired: () => {
-    staleSave.value = true;
-  },
-});
-
-function isStoredResult(value: unknown): value is TranslateResult {
-  if (typeof value !== "object" || value === null) return false;
-  const candidate = value as Partial<TranslateResult>;
-  return typeof candidate.original === "string" && Array.isArray(candidate.translations) && Array.isArray(candidate.targetLangs);
+/** The word the notice asks about, tried in this language. */
+function answerIn(sourceLang: string): void {
+  if (notice.value && "text" in notice.value) void screen.answer(notice.value.text, { sourceLang });
 }
 
-function loadHistory(): TranslateResult[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]");
-    return Array.isArray(parsed) ? parsed.filter(isStoredResult).slice(0, HISTORY_SIZE) : [];
-  } catch {
-    return [];
-  }
-}
-
-function persistHistory(): void {
-  try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(history.value));
-  } catch {
-    // Storage can be blocked or full; history then lasts for this page only.
-  }
-}
-
-function remember(entry: TranslateResult): void {
-  const key = wordKey(entry);
-  // The signed card stays, so a word reopened from history can still be saved.
-  history.value = [{ ...entry }, ...history.value.filter((item) => wordKey(item) !== key)].slice(0, HISTORY_SIZE);
-  persistHistory();
-}
-
-function forget(entry: TranslateResult): void {
-  const key = wordKey(entry);
-  history.value = history.value.filter((item) => wordKey(item) !== key);
-  persistHistory();
-}
-
-function clearHistory(): void {
-  history.value = [];
-  persistHistory();
-}
-
-// `sameCard`: the final version of the card the preview already showed. Keeping its keys lets the blocks
-// carry on typing where they are; a new key remounted every block and flashed the whole card.
-function show(entry: TranslateResult, sameCard = false): void {
-  result.value = entry;
-  saving.reset(entry);
-  if (!sameCard) resultSeq.value += 1;
-}
-
-// A clarified card that arrives after the learner moved on to another word must not replace it.
-function onReplace(fresh: TranslateResult): void {
-  const current = result.value;
-  if (busy.value || !current || wordKey(current) !== wordKey(fresh)) return;
-  show(fresh);
-  remember(fresh);
-}
-
-const REJECT_KEYS: Record<string, string> = {
-  empty: "web.translate.rejected.empty",
-  needs_text: "web.translate.rejected.needsText",
-  emoji: "web.translate.rejected.emoji",
-  command: "web.translate.rejected.command",
-  digits: "web.translate.rejected.digits",
-  tooLong: "web.translate.rejected.tooLong",
-};
-
-function resetNotices(): void {
-  errorKey.value = null;
-  errorParams.value = {};
-  clarification.value = null;
-  languageQuestion.value = null;
-  otherLanguage.value = null;
-  staleSave.value = false;
-  limit.value = null;
-}
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
 // A new card always opens at its first line, like a fresh answer in a chat app; the phone's text box stays
 // unfocused after a history pick, or Android's keyboard would cover the word straight away.
 function scrollToTop(): void {
-  void nextTick(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-  });
+  void nextTick(() => window.scrollTo({ top: 0, behavior: scrollBehavior() }));
+}
+
+// On a phone the box fills the screen and the card starts below it: the card comes up once, as the word is sent, with
+// every place already held; scrolling again when the translation landed was a second jump under the reader's eyes.
+function revealCard(): void {
+  composer.value?.el?.blur();
+  void nextTick(() => cardArea.value?.scrollIntoView({ block: "start", behavior: scrollBehavior() }));
 }
 
 function openHistory(entry: TranslateResult): void {
-  inFlight?.abort("replaced");
-  resetNotices();
-  show(entry);
-  template.cardShown(false);
+  screen.open(entry);
   scrollToTop();
   if (!phone.value) focusInput();
 }
@@ -428,191 +265,18 @@ function openFromSheet(entry: TranslateResult): void {
   openHistory(entry);
 }
 
-// A synonym is a word of its own: its card, in the language it was shown in. The box shows the word, so a failed
-// search can be retried or edited, as one typed in.
-function searchSynonym(word: string, lang: string): void {
-  text.value = word;
-  void answer(word, { sourceLang: lang, ...(isOwnLanguage(lang) ? {} : { once: true }) });
-}
-
-function translateAgain(): void {
-  const current = result.value;
-  if (!current) return;
-  const once = isOwnLanguage(current.sourceLang) ? {} : { once: true };
-  void answer(current.original, { sourceLang: current.sourceLang, ...(current.context ? { context: current.context } : {}), ...once });
-}
-
 function openTemplate(): void {
   templateOpen.value = true;
-  void template.load();
+  void screen.template.load();
 }
 
 function translateWithNewParts(): void {
   templateOpen.value = false;
-  translateAgain();
-}
-
-function updateHistory(entry: TranslateResult, change: (item: TranslateResult) => TranslateResult): void {
-  const key = wordKey(entry);
-  history.value = history.value.map((item) => (wordKey(item) === key ? change(item) : item));
-  persistHistory();
-}
-
-// The question above already offered to add the language; "once" means once, with no second question after.
-async function translateOnce(value: string, lang: string): Promise<void> {
-  await answer(value, { sourceLang: lang, once: true });
-}
-
-async function submit(): Promise<void> {
-  await answer(text.value.trim(), {});
-}
-
-/** Mirrors the bot's clarify buttons: each answer re-runs the translation with what the user chose. */
-function pick(option: ClarificationOption): void {
-  const pending = clarification.value;
-  if (!pending) return;
-  const sourceLang = option.langCode ?? pending.view.sourceLang;
-  if (option.kind === "typo_correction" && option.correctedText) {
-    text.value = option.correctedText;
-    void answer(option.correctedText, { sourceLang, asWritten: true });
-  } else if (option.kind === "translate_as_written") {
-    void answer(pending.text, { sourceLang, asWritten: true });
-  } else {
-    void answer(pending.text, { sourceLang, context: `${option.label ?? option.value}: ${option.value}` });
-  }
-}
-
-/** A meaning picked on the card: the same word again, made for that sense, in the language the card was in. */
-function pickSense(anchor: string): void {
-  const current = result.value;
-  if (!current) return;
-  // A card translated once, from a language the learner did not save, re-runs once too.
-  const once = isOwnLanguage(current.sourceLang) ? {} : { once: true };
-  void answer(current.original, { sourceLang: current.sourceLang, ...once, sense: anchor });
-}
-
-const cardArea = ref<HTMLElement | null>(null);
-
-// On a phone the box fills the screen and the card starts below it: the card comes up once, as the word is sent, with
-// every place already held; scrolling again when the translation landed was a second jump under the reader's eyes.
-function revealCard(): void {
-  composer.value?.el?.blur();
-  void nextTick(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    cardArea.value?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
-  });
-}
-
-function cancelTranslation(): void {
-  inFlight?.abort("cancelled");
-}
-
-async function answer(value: string, choice: TranslateAnswer): Promise<void> {
-  if (busy.value || value === "") return;
-  busy.value = true;
-  asked.value = value;
-  // One move, as the word is sent: the phone brings the card up and lets the keyboard go (it covers the answer, a
-  // question back or an error); a computer opens the page at its top, where the box and the card's first line are.
-  if (phone.value) revealCard();
-  else scrollToTop();
-  const controller = new AbortController();
-  inFlight = controller;
-  const timer = setTimeout(() => controller.abort("timeout"), CLIENT_TIMEOUT_MS);
-  // The card on screen stays while a word fails for a passing reason; only a question about the word replaces it.
-  const previous = result.value;
-  preview.value = null;
-  resetNotices();
-  haptic("tap");
-  // A new word starts with fresh blocks, so no state (an open "more", a copied tick) carries over: now, or when it
-  // takes the place of the word held on screen.
-  if (!stale.value) resultSeq.value += 1;
-  // A preview can repeat the card unchanged; only a piece that is new on screen ticks.
-  let pieces = 0;
-  try {
-    const fresh = await api.translateProgressive(value, choice, (partial) => {
-      const held = stale.value;
-      preview.value = partial;
-      if (held && !stale.value) resultSeq.value += 1;
-      const landed = cardPieces(partial);
-      if (landed > pieces) haptic("tick");
-      pieces = landed;
-    }, controller.signal);
-    // A history pick made while this was in flight already owns the screen.
-    if (controller.signal.aborted) return;
-    show(fresh, !stale.value);
-    template.cardShown(true);
-    haptic("success");
-    remember(fresh);
-    // Only on success: a failed or clarifying answer keeps the text so the user can retry or edit it.
-    text.value = "";
-  } catch (error) {
-    const refused = lockedFeature(error);
-    if (controller.signal.reason === "replaced") return;
-    result.value = previous;
-    if (controller.signal.aborted) {
-      if (controller.signal.reason === "timeout") errorKey.value = "web.translate.timeout";
-    } else if (error instanceof ApiError && error.status === 429 && error.code === "limit") {
-      result.value = null;
-      limit.value = { reason: error.body.reason === "daily_ceiling" ? "daily_ceiling" : "plan", resetAt: error.body.resetAt };
-    } else if (error instanceof ApiError && error.code === "needs_language" && error.body.languages?.length) {
-      result.value = null;
-      languageQuestion.value = {
-        text: error.body.text ?? value,
-        kind: error.body.kind ?? "ambiguous",
-        languages: error.body.languages,
-      };
-    } else if (error instanceof ApiError && error.code === "add_language" && error.body.lang) {
-      result.value = null;
-      otherLanguage.value = {
-        lang: error.body.lang,
-        supported: error.body.supported === true,
-        text: error.body.text ?? value,
-        languages: error.body.languages ?? [],
-      };
-    } else if (error instanceof ApiError && error.code === "max_languages") {
-      errorKey.value = "web.translate.maxLanguages";
-      errorParams.value = { max: error.body.limit ?? 0 };
-    } else if (error instanceof ApiError && error.code === "rejected") {
-      errorKey.value = REJECT_KEYS[error.body.reason ?? ""] ?? "web.common.error";
-      errorParams.value = { max: error.body.maxLength ?? MAX_LENGTH };
-    } else if (error instanceof ApiError && error.code === "no_languages") {
-      errorKey.value = "web.translate.noLanguages";
-    } else if (error instanceof ApiError && error.code === "needs_clarification" && error.body.message) {
-      result.value = null;
-      clarification.value = {
-        text: value,
-        view: {
-          message: error.body.message,
-          sourceLang: error.body.sourceLang ?? "",
-          options: error.body.options ?? [],
-          languages: error.body.languages ?? [],
-        },
-      };
-    } else if (error instanceof ApiError && error.code === "needs_clarification") {
-      errorKey.value = "web.translate.clarify";
-    } else if (error instanceof ApiError && error.code === "timeout") {
-      errorKey.value = "web.translate.timeout";
-    } else if (error instanceof ApiError && error.code === "no_more_meanings") {
-      errorKey.value = "web.explore.noMoreMeanings";
-    } else if (refused) {
-      showPlansFor(refused);
-    } else {
-      errorKey.value = "web.common.error";
-    }
-    // A question back (which language, which meaning) is a turn of the talk, not a failure: only a dead end buzzes.
-    if (errorKey.value || limit.value) haptic("error");
-  } finally {
-    clearTimeout(timer);
-    if (inFlight === controller) inFlight = null;
-    busy.value = false;
-    preview.value = null;
-    // Focusing the box again would raise the phone's keyboard over whatever came back; a tap on the box brings it.
-    if (!phone.value) focusInput();
-  }
+  screen.again();
 }
 
 onMounted(() => {
-  history.value = loadHistory();
+  screen.start();
   // A Learn page hands a phrase over as ?q= (the expression's "to dictionary"), as the bot's notif:tr translates it.
   if (earlyFocused.value) {
     focusInput();
@@ -624,7 +288,7 @@ onMounted(() => {
     // Off the address bar, or a reload or a shared link would translate the same text again.
     window.history.replaceState(window.history.state, "", window.location.pathname);
     text.value = handed;
-    void submit();
+    void screen.submit();
   }
 });
 </script>

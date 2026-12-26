@@ -3,6 +3,7 @@ import { createFreshness, type Freshness } from "./freshness";
 import { createFriendNews, type FriendNews } from "./friend-news";
 import { createLanguage, type Language } from "./language";
 import { createLearner, type Learner } from "./learner";
+import { createMicrophone, type Microphone } from "./microphone";
 import { createOffers, type Offers } from "./offers";
 import { createOutbox, type Outbox } from "./outbox";
 import { createOwnMonster, type OwnMonster } from "./own-monster";
@@ -13,6 +14,7 @@ import { createSharing, type Sharing } from "./sharing";
 import { once } from "./store";
 import { createToasts, type Toasts } from "./toasts";
 import { createTriedOut, type TriedOut } from "./tried-out";
+import { createWordSaves, type WordSaves } from "./word-saves";
 
 /** One of each for the whole app, whoever asks. */
 interface Shared {
@@ -30,6 +32,8 @@ interface Shared {
   readonly sharing: Sharing;
   readonly triedOut: TriedOut;
   readonly ownMonster: OwnMonster;
+  readonly microphone: Microphone;
+  readonly wordSaves: WordSaves;
 }
 
 /** What a screen may ask for: it names the few things it needs, and gets them here. */
@@ -67,6 +71,10 @@ export function createClient(ports: Ports): Client {
     }),
   );
   const access = once(() => createAccess({ learner: learner(), triedOut: triedOut() }));
+  const microphone = once(() => createMicrophone(ports));
+  const wordSaves = once(() =>
+    createWordSaves({ ...ports, learner: learner(), language: language(), toasts: toasts() }),
+  );
   const freshness = once(() => createFreshness(ports));
   const friendNews = once(() => createFriendNews({ ...ports, learner: learner() }));
 
@@ -112,6 +120,12 @@ export function createClient(ports: Ports): Client {
     },
     get ownMonster() {
       return ownMonster();
+    },
+    get microphone() {
+      return microphone();
+    },
+    get wordSaves() {
+      return wordSaves();
     },
   };
   // The ports stand behind the shared things, not copied beside them: a copy would make all of them at once.

@@ -10,35 +10,43 @@
  * 5. The phone taps when a question goes out, double-taps when the answer lands, buzzes on a failure.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "./api-error";
+import { ApiError } from "../lib/api-error";
+import { createMentorChat, earlierThreads } from "./mentor-chat";
 
 const mentorChat = vi.fn();
-vi.mock("../platform/learn-api", () => ({ learnApi: { mentorChat: (...args: unknown[]) => mentorChat(...args) } }));
-vi.mock("../vue/i18n", () => ({ t: (key: string) => key }));
-const haptic = vi.fn();
-vi.mock("../platform/haptics", () => ({ haptic: (...args: unknown[]) => haptic(...args) }));
-
-const { useMentorChat } = await import("./use-mentor-chat");
-
+const play = vi.fn();
 const onLocked = vi.fn();
+let threads = 0;
+const open = () =>
+  createMentorChat(
+    {
+      learnApi: { mentorChat },
+      haptics: { play },
+      ids: { next: () => `thread ${++threads}` },
+      language: { t: (key) => key },
+      practice: { step: vi.fn() },
+      storage: { get: () => null, set: () => true },
+    },
+    onLocked,
+  );
 
 beforeEach(() => {
   onLocked.mockReset();
   mentorChat.mockReset();
-  haptic.mockReset();
+  play.mockReset();
 });
 
-describe("useMentorChat", () => {
+describe("createMentorChat", () => {
   it("adds the question and the answer to the thread and keeps it as a topic", async () => {
     mentorChat.mockResolvedValue({ question: "q", answer: "Because." });
-    const chat = useMentorChat(onLocked);
+    const chat = open();
     expect(await chat.ask("Why ser?")).toBe(true);
-    expect(chat.current.value.turns).toEqual([
+    expect(chat.get().current.turns).toEqual([
       { role: "user", content: "Why ser?" },
       { role: "assistant", content: "Because." },
     ]);
-    expect(chat.current.value.title).toBe("Why ser?");
-    expect(chat.threads.value[0]?.id).toBe(chat.current.value.id);
+    expect(chat.get().current.title).toBe("Why ser?");
+    expect(chat.get().threads[0]?.id).toBe(chat.get().current.id);
 
     mentorChat.mockResolvedValue({ question: "q", answer: "Sure." });
     await chat.ask("And estar?");
@@ -57,49 +65,49 @@ describe("useMentorChat", () => {
     mentorChat.mockImplementation(async () => {
       throw error();
     });
-    const chat = useMentorChat(onLocked);
+    const chat = open();
     expect(await chat.ask("Why?")).toBe(false);
-    expect(chat.current.value.turns).toEqual([]);
-    expect(chat[notice].value).toBeTruthy();
+    expect(chat.get().current.turns).toEqual([]);
+    expect(chat.get()[notice]).toBeTruthy();
   });
 
   it("hands a refused mentor's id to the place and keeps the thread", async () => {
     mentorChat.mockRejectedValue(new ApiError(403, { code: "feature_locked", feature: "mentor" }));
-    const chat = useMentorChat(onLocked);
+    const chat = open();
     expect(await chat.ask("Why?")).toBe(false);
     expect(onLocked).toHaveBeenCalledWith("mentor");
-    expect(chat.current.value.turns).toEqual([]);
-    expect(chat.errorText.value).toBeNull();
+    expect(chat.get().current.turns).toEqual([]);
+    expect(chat.get().errorText).toBeNull();
   });
 
   it("taps on send and double-taps on the answer", async () => {
     mentorChat.mockResolvedValue({ question: "q", answer: "A." });
-    await useMentorChat(onLocked).ask("Why?");
-    expect(haptic.mock.calls).toEqual([["tap"], ["success"]]);
+    await open().ask("Why?");
+    expect(play.mock.calls).toEqual([["tap"], ["success"]]);
   });
 
   it("buzzes when the question fails", async () => {
     mentorChat.mockRejectedValue(new Error("boom"));
-    await useMentorChat(onLocked).ask("Why?");
-    expect(haptic.mock.calls).toEqual([["tap"], ["error"]]);
+    await open().ask("Why?");
+    expect(play.mock.calls).toEqual([["tap"], ["error"]]);
   });
 
   it("starts a new topic and resumes an earlier one", async () => {
     mentorChat.mockResolvedValue({ question: "q", answer: "A." });
-    const chat = useMentorChat(onLocked);
+    const chat = open();
     await chat.ask("First");
-    const first = chat.current.value;
+    const first = chat.get().current;
     chat.startNew();
-    expect(chat.current.value.turns).toEqual([]);
-    expect(chat.earlier.value.map((thread) => thread.id)).toContain(first.id);
+    expect(chat.get().current.turns).toEqual([]);
+    expect(earlierThreads(chat.get()).map((thread) => thread.id)).toContain(first.id);
     chat.resume(first);
-    expect(chat.current.value.turns).toHaveLength(2);
+    expect(chat.get().current.turns).toHaveLength(2);
   });
 
   it("sends nothing blank or while busy", async () => {
     let finish: (value: unknown) => void = () => {};
     mentorChat.mockReturnValue(new Promise((resolve) => (finish = resolve)));
-    const chat = useMentorChat(onLocked);
+    const chat = open();
     expect(await chat.ask("   ")).toBe(false);
     const first = chat.ask("One");
     expect(await chat.ask("Two")).toBe(false);

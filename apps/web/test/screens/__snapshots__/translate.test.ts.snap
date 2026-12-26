@@ -1,0 +1,2727 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`asks the mentor from the same box 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== press web.composer.mode
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- button "web.translate.recent"
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
++ menu ""
++ menuitemradio "web.nav.translate" [checked=true]
++ menuitemradio "web.learn.mentor" [checked=false]
++ menuitemradio "web.learn.grammar" [checked=false]
+focus DIV
+
+== press web.learn.mentor
+- web.translate.greet.what
+- menu ""
+- menuitemradio "web.nav.translate" [checked=true]
+- menuitemradio "web.learn.mentor" [checked=false]
+- menuitemradio "web.learn.grammar" [checked=false]
++ button "web.beta.labelweb.beta.help"
++ # web.translate.title
++ button "web.learn.mentor.newTopic"
++ web.explore.questionPlaceholder
++ input "web.explore.questionPlaceholder" [value=""]
++ button "web.composer.mode: web.learn.mentor" [expanded=false]
++ button "web.explore.send" [disabled]
++ web.learn.mentor.intro
+focus web.explore.questionPlaceholder
+
+== wait 300 ms
+
+== type "Why der?" into web.explore.questionPlaceholder
+- input "web.explore.questionPlaceholder" [value=""]
++ input "web.explore.questionPlaceholder" [value="Why der?"]
++ button "web.translate.clear"
+- button "web.explore.send" [disabled]
++ button "web.explore.send"
+
+== press web.explore.send
+> POST /practice/steps {"mode":"mentor","step":"started","at":"2026-12-05T10:00:00.800Z"}
+> POST /mentor/chat {"question":"Why der?","history":[]}
+> POST /practice/steps {"mode":"mentor","step":"finished","at":"2026-12-05T10:00:00.800Z"}
+> scrolls to web.explore.questionPlaceholder
++ Why der?
++ <p>Hello!</p>
+- input "web.explore.questionPlaceholder" [value="Why der?"]
+- button "web.translate.clear"
++ input "web.explore.questionPlaceholder" [value=""]
+- button "web.explore.send"
+- web.learn.mentor.intro
++ button "web.explore.send" [disabled]
+
+== type "And das?" into web.explore.questionPlaceholder
+- input "web.explore.questionPlaceholder" [value=""]
++ input "web.explore.questionPlaceholder" [value="And das?"]
++ button "web.translate.clear"
+- button "web.explore.send" [disabled]
++ button "web.explore.send"
+
+== press web.explore.send
+> POST /mentor/chat {"question":"And das?","history":[{"role":"user","content":"Why der?"},{"role":"assistant","content":"<p>Hello!</p>"}]}
+> GET /path
++ alert ""
++ web.learn.mentor.limit(limit=5)
+
+== press web.explore.send
+> POST /mentor/chat {"question":"And das?","history":[{"role":"user","content":"Why der?"},{"role":"assistant","content":"<p>Hello!</p>"}]}
+> GET /plan
+> GET /me
+- alert ""
+- web.learn.mentor.limit(limit=5)
++ web.paid.nowOpen
+
+== key Escape
+
+== wait 500 ms
+
+== press web.learn.mentor.newTopic
+- Why der?
+- <p>Hello!</p>
++ web.learn.mentor.intro
++ ## web.learn.mentor.history
++ button "Why der?"
++ button "web.learn.mentor.forgetTopic(topic=Why der?)"
+
+== press Why der?
++ Why der?
++ <p>Hello!</p>
+- web.learn.mentor.intro
+- ## web.learn.mentor.history
+- button "Why der?"
+- button "web.learn.mentor.forgetTopic(topic=Why der?)"
+focus lost
+
+== press web.learn.mentor.newTopic
+- Why der?
+- <p>Hello!</p>
++ web.learn.mentor.intro
++ ## web.learn.mentor.history
++ button "Why der?"
++ button "web.learn.mentor.forgetTopic(topic=Why der?)"
+
+== press web.learn.mentor.forgetTopic(topic=Why der?)
+- ## web.learn.mentor.history
+- button "Why der?"
+- button "web.learn.mentor.forgetTopic(topic=Why der?)"
+focus lost
+"
+`;
+
+exports[`asks which language it is 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== type "rad" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="rad"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"rad","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- web.translate.greet.what
++ alert ""
++ web.translate.whichLanguage(word=rad)
++ button "Čeština"
++ button "Deutsch"
++ web.translate.greet.heard
+focus lost
+
+== press Deutsch
+> POST /translate {"text":"rad","sourceLang":"de","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- web.translate.whichLanguage(word=rad)
++ web.translate.unknownLanguage(word=rad)
+- button "Deutsch"
+- web.translate.greet.heard
++ web.translate.greet.what
+focus lost
+
+== press Čeština
+> POST /translate {"text":"rad","sourceLang":"cs","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- web.translate.unknownLanguage(word=rad)
+- button "Čeština"
+- web.translate.greet.what
++ web.translate.addLanguage(lang=French)
++ button "web.translate.addAndTranslate(lang=French)"
++ button "web.translate.translateOnce"
++ web.translate.greet.coffee
+focus lost
+
+== press web.translate.translateOnce
+> POST /translate {"text":"roue","sourceLang":"fr","once":true,"lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- input "web.translate.placeholder" [value="rad"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
+- alert ""
+- web.translate.addLanguage(lang=French)
+- button "web.translate.addAndTranslate(lang=French)"
+- button "web.translate.translateOnce"
+- web.translate.greet.coffee
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## roue
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ Der Hund schläft.
++ Der Hund schläft.
++ Собака спит.
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ button "web.template.customize"
+focus lost
+"
+`;
+
+exports[`asks which word was meant 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== type "Schlos" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="Schlos"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"Schlos","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- web.translate.greet.what
++ alert ""
++ Which one?
++ button "Čeština"
++ button "Schloss"
++ button "web.translate.asWritten"
++ button "building"
++ web.translate.greet.heard
+focus lost
+
+== press web.translate.asWritten
+> POST /translate {"text":"Schlos","sourceLang":"de","asWritten":true,"lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- web.translate.greet.heard
++ web.translate.greet.what
+focus lost
+
+== press building
+> POST /translate {"text":"Schlos","sourceLang":"de","context":"building: castle","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- web.translate.greet.what
++ web.translate.greet.coffee
+focus lost
+
+== press Čeština
+> POST /translate {"text":"Schlos","sourceLang":"cs","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+focus lost
+
+== press Schloss
+> POST /translate {"text":"Schloss","sourceLang":"de","asWritten":true,"lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- input "web.translate.placeholder" [value="Schlos"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
+- alert ""
+- Which one?
+- button "Čeština"
+- button "Schloss"
+- button "web.translate.asWritten"
+- button "building"
+- web.translate.greet.coffee
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## Schloss
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ Der Hund schläft.
++ Der Hund schläft.
++ Собака спит.
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ button "web.template.customize"
+focus lost
+"
+`;
+
+exports[`asks which word was meant 2`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== type "x" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="x"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"x","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- web.translate.greet.what
++ alert ""
++ Which?
++ button "Deutsch"
++ web.translate.greet.heard
+focus lost
+
+== press Deutsch
+> POST /translate {"text":"x","sourceLang":"de","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- Which?
+- button "Deutsch"
+- web.translate.greet.heard
++ web.translate.clarify
++ web.translate.greet.what
+focus lost
+"
+`;
+
+exports[`changes what a card shows 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== type "Schloss" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="Schloss"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"Schloss","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- input "web.translate.placeholder" [value="Schloss"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
+- web.translate.greet.what
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## Hund
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ web.common.loading
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ web.common.loading
++ button "web.template.customize"
+focus lost
+
+== press web.template.customize
+> GET /template
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- button "web.translate.recent"
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ### web.translate.alternatives
+- пёс
++ dialog ""
++ ## web.template.title
++ button "web.dictionary.close"
++ web.template.hint
++ checkbox "web.template.field.synonyms" [checked]
++ web.template.field.synonyms
++ checkbox "web.template.field.examples" [checked]
++ web.template.field.examples
++ checkbox "web.template.field.alternatives" [unchecked]
++ web.template.field.alternatives
++ checkbox "web.template.field.equivalentNote" [checked]
++ web.template.field.equivalentNote
++ checkbox "web.template.field.connotationWarning" [checked]
++ web.template.field.connotationWarning
++ button "web.dictionary.close"
+focus web.dictionary.close
+
+== press web.template.field.synonyms
+> PUT /template {"fields":{"synonyms":false,"examples":true,"alternatives":false,"equivalentNote":true,"connotationWarning":true}}
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=Köter)"
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- checkbox "web.template.field.synonyms" [checked]
++ checkbox "web.template.field.synonyms" [unchecked]
++ alert ""
++ web.common.error
+
+== press web.template.field.alternatives
+> PUT /template {"fields":{"synonyms":false,"examples":true,"alternatives":true,"equivalentNote":true,"connotationWarning":true}}
++ ### web.translate.alternatives
++ пёс
+- checkbox "web.template.field.alternatives" [unchecked]
++ checkbox "web.template.field.alternatives" [checked]
++ web.template.nextCards
++ button "web.translate.translateAgain"
+
+== press web.template.field.examples
+> PUT /template {"fields":{"synonyms":false,"examples":false,"alternatives":true,"equivalentNote":true,"connotationWarning":true}}
+- Der Hund schläft.
+- Собака спит.
+- Der Hund schläft.
+- Собака спит.
+- checkbox "web.template.field.examples" [checked]
++ checkbox "web.template.field.examples" [unchecked]
+
+== press web.translate.translateAgain
+> POST /translate {"text":"Hund","sourceLang":"de","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+> GET /path
++ button "web.beta.labelweb.beta.help"
++ # web.translate.title
++ button "web.wordOfDay.titleder Regenbogen"
++ button "web.translate.recent"
++ web.translate.placeholder
++ input "web.translate.placeholder" [value=""]
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit" [disabled]
++ web.translate.hint
+- dialog ""
+- ## web.template.title
+- button "web.dictionary.close"
+- web.template.hint
+- checkbox "web.template.field.synonyms" [unchecked]
+- web.template.field.synonyms
+- checkbox "web.template.field.examples" [unchecked]
+- web.template.field.examples
+- checkbox "web.template.field.alternatives" [checked]
+- web.template.field.alternatives
+- checkbox "web.template.field.equivalentNote" [checked]
+- web.template.field.equivalentNote
+- checkbox "web.template.field.connotationWarning" [checked]
+- web.template.field.connotationWarning
+- alert ""
+- web.common.error
+- web.template.nextCards
+- button "web.translate.translateAgain"
+- button "web.dictionary.close"
+focus lost
+"
+`;
+
+exports[`checks grammar from the same box 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== press web.composer.mode
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- button "web.translate.recent"
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
++ menu ""
++ menuitemradio "web.nav.translate" [checked=true]
++ menuitemradio "web.learn.mentor" [checked=false]
++ menuitemradio "web.learn.grammar" [checked=false]
+focus DIV
+
+== press web.learn.grammar
+- web.translate.greet.what
+- menu ""
+- menuitemradio "web.nav.translate" [checked=true]
+- menuitemradio "web.learn.mentor" [checked=false]
+- menuitemradio "web.learn.grammar" [checked=false]
++ button "web.beta.labelweb.beta.help"
++ # web.translate.title
++ web.learn.grammar.placeholder
++ input "web.learn.grammar.placeholder" [value=""]
++ button "web.composer.mode: web.learn.grammar" [expanded=false]
++ button "web.learn.grammar" [disabled]
+focus web.learn.grammar.placeholder
+
+== wait 300 ms
+
+== type "Ich habe gegangen" into web.learn.grammar.placeholder
+- input "web.learn.grammar.placeholder" [value=""]
++ input "web.learn.grammar.placeholder" [value="Ich habe gegangen"]
++ button "web.translate.clear"
+- button "web.learn.grammar" [disabled]
++ button "web.learn.grammar"
+
+== press web.learn.grammar
+> POST /practice/steps {"mode":"grammar","step":"started","at":"2026-12-05T10:00:00.800Z"}
+> POST /grammar-check {"text":"Ich habe gegangen"}
+> POST /practice/steps {"mode":"grammar","step":"finished","at":"2026-12-05T10:00:00.800Z"}
++ ## web.learn.grammar.issues
++ 1.
++ Hund
++ → Hund
++ Spelling
++ web.learn.grammar.why Der Hund schläft.
++ web.learn.grammar.example Der Hund schläft.
++ web.learn.grammar.corrected Der Hund schläft.
+
+== press web.learn.grammar
+> POST /practice/steps {"mode":"grammar","step":"started","at":"2026-12-05T10:00:00.900Z"}
+> POST /grammar-check {"text":"Ich habe gegangen"}
+- ## web.learn.grammar.issues
+- 1.
+- Hund
+- → Hund
+- Spelling
+- web.learn.grammar.why Der Hund schläft.
+- web.learn.grammar.example Der Hund schläft.
+- web.learn.grammar.corrected Der Hund schläft.
++ alert ""
++ web.learn.grammar.limit(limit=3)
+
+== press web.learn.grammar
+> POST /practice/steps {"mode":"grammar","step":"started","at":"2026-12-05T10:00:01.000Z"}
+> POST /grammar-check {"text":"Ich habe gegangen"}
+- web.learn.grammar.limit(limit=3)
++ web.learn.grammar.notInPlan
+
+== press web.learn.grammar
+> POST /practice/steps {"mode":"grammar","step":"started","at":"2026-12-05T10:00:01.100Z"}
+> POST /grammar-check {"text":"Ich habe gegangen"}
+- web.learn.grammar.notInPlan
++ web.limit.plan(time=in 14 hours)
++ link "web.limit.seePlans" [/plan/]
+
+== press web.learn.grammar
+> POST /practice/steps {"mode":"grammar","step":"started","at":"2026-12-05T10:00:01.200Z"}
+> POST /grammar-check {"text":"Ich habe gegangen"}
+- web.limit.plan(time=in 14 hours)
+- link "web.limit.seePlans" [/plan/]
++ web.learn.grammar.tooLong(max=1000)
+
+== press web.learn.grammar
+> POST /practice/steps {"mode":"grammar","step":"started","at":"2026-12-05T10:00:01.300Z"}
+> POST /grammar-check {"text":"Ich habe gegangen"}
+- web.learn.grammar.tooLong(max=1000)
++ web.learn.grammar.error
+
+== press web.learn.grammar
+> POST /practice/steps {"mode":"grammar","step":"started","at":"2026-12-05T10:00:01.400Z"}
+> POST /grammar-check {"text":"Ich habe gegangen"}
+- alert ""
+- web.learn.grammar.error
++ web.learn.grammar.unsupported(languages=de, cs)
+"
+`;
+
+exports[`goes on with the word: its story, the mentor, another meaning 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== type "Schloss" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="Schloss"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"Schloss","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- input "web.translate.placeholder" [value="Schloss"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
+- web.translate.greet.what
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## Hund
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ web.common.loading
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ web.common.loading
++ button "web.template.customize"
+focus lost
+
+== press web.explore.word
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- button "web.translate.recent"
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- button "web.explore.word" [expanded=false]
++ button "web.explore.word" [expanded=true]
++ menu ""
++ menuitem "web.explore.clarify"
++ menuitem "web.explore.mentor"
++ menuitem "web.explore.etymology"
++ menuitem "web.friends.share"
+focus DIV
+
+== press web.explore.etymology
+> POST /translate/etymology {"original":"Hund","sourceLang":"de","inputType":"word"}
++ button "web.beta.labelweb.beta.help"
++ # web.translate.title
++ button "web.wordOfDay.titleder Regenbogen"
++ button "web.translate.recent"
++ web.translate.placeholder
++ input "web.translate.placeholder" [value=""]
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit" [disabled]
++ web.translate.hint
+- button "web.explore.word" [expanded=true]
++ button "web.explore.word" [expanded=false]
++ Der Hund schläft.
+- menu ""
+- menuitem "web.explore.clarify"
+- menuitem "web.explore.mentor"
+- menuitem "web.explore.etymology"
+- menuitem "web.friends.share"
+focus lost
+
+== wait 300 ms
+> scrolls to web.dictionary.askEtymology Der Hund sch
+> scrolls to web.dictionary.askEtymology Der Hund sch
+> GET /path
+focus web.dictionary.askEtymology
+
+== press web.explore.word
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- button "web.translate.recent"
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- button "web.explore.word" [expanded=false]
++ button "web.explore.word" [expanded=true]
++ menu ""
++ menuitem "web.explore.clarify"
++ menuitem "web.explore.mentor"
++ menuitem "web.explore.etymology"
++ menuitem "web.friends.share"
+focus DIV
+
+== press web.explore.clarify
++ button "web.beta.labelweb.beta.help"
++ # web.translate.title
++ button "web.wordOfDay.titleder Regenbogen"
++ button "web.translate.recent"
++ web.translate.placeholder
++ input "web.translate.placeholder" [value=""]
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit" [disabled]
++ web.translate.hint
+- button "web.explore.word" [expanded=true]
++ button "web.explore.word" [expanded=false]
++ web.explore.clarifyPrompt
++ input "web.explore.clarifyPrompt" [value=""]
++ button "web.explore.clarifySubmit" [disabled]
++ button "web.explore.cancel"
+- menu ""
+- menuitem "web.explore.clarify"
+- menuitem "web.explore.mentor"
+- menuitem "web.explore.etymology"
+- menuitem "web.friends.share"
+focus lost
+
+== wait 300 ms
+> scrolls to web.explore.clarifyPrompt
+focus web.explore.clarifyPrompt
+
+== type "a building" into web.explore.clarifyPrompt
+- input "web.explore.clarifyPrompt" [value=""]
+- button "web.explore.clarifySubmit" [disabled]
++ input "web.explore.clarifyPrompt" [value="a building"]
++ button "web.explore.clarifySubmit"
+
+== press web.explore.clarifySubmit
+> POST /translate {"text":"Hund","sourceLang":"de","context":"a building","clarify":true,"lazyDetails":true}
+- Der Hund schläft.
+- web.explore.clarifyPrompt
+- input "web.explore.clarifyPrompt" [value="a building"]
+- button "web.explore.clarifySubmit"
+- button "web.explore.cancel"
+focus lost
+
+== press web.explore.word
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- button "web.translate.recent"
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- button "web.explore.word" [expanded=false]
++ button "web.explore.word" [expanded=true]
++ menu ""
++ menuitem "web.explore.clarify"
++ menuitem "web.explore.mentor"
++ menuitem "web.explore.etymology"
++ menuitem "web.friends.share"
+focus DIV
+
+== press web.explore.mentor
+> GET /path
++ button "web.beta.labelweb.beta.help"
++ # web.translate.title
++ button "web.wordOfDay.titleder Regenbogen"
++ button "web.translate.recent"
++ web.translate.placeholder
++ input "web.translate.placeholder" [value=""]
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit" [disabled]
++ web.translate.hint
+- button "web.explore.word" [expanded=true]
++ button "web.explore.word" [expanded=false]
++ web.explore.mentorPrompt(text=Hund)
++ web.explore.questionPlaceholder
++ input "web.explore.questionPlaceholder" [value=""]
++ button "web.explore.send" [disabled]
++ button "web.explore.explain"
+- menu ""
+- menuitem "web.explore.clarify"
+- menuitem "web.explore.mentor"
+- menuitem "web.explore.etymology"
+- menuitem "web.friends.share"
+focus lost
+
+== wait 300 ms
+> scrolls to web.explore.questionPlaceholder
+focus web.explore.questionPlaceholder
+
+== press web.explore.explain
+> POST /mentor {"card":{"original":"Hund","sourceLang":"de","targetLangs":["ru","en"],"sentence":false,"emoji":"🐕","nativeMeaning":"собака","unverified":false,"correction":null,"sourceUsage":{"headword":"Hund","explanation":"","synonyms":["Köter"],"examples":[]},"translations":[{"lang":"ru","text":"собака","expressionType":"literal","equivalentNote":null,"usageNote":"Common word.","connotationWarning":null,"alternatives":["пёс"],"synonyms":["пёс","собачка"],"examples":[{"context":"Der Hund schläft.","target":"Der Hund schläft.","native":"Собака спит."},{"context":"Der Hund schläft.","target":"Der Hund schläft.","native":"Собака спит."}]},{"lang":"en","text":"dog","expressionType":"literal","equivalentNote":null,"usageNote":null,"connotationWarning":null,"alternatives":[],"synonyms":["пёс","собачка"],"examples":[]}],"senses":null,"savedEntryId":null,"saveToken":"tok","inputType":"word","context":null,"etymologyEligible":true,"features":{"clarification":true,"mentor":true,"etymology":true},"deferredDetails":["source","en"]},"explain":true,"history":[]}
++ alert ""
++ web.common.error
+"
+`;
+
+exports[`keeps the word on screen until the next one has something to show, and can be stopped 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== type "Schloss" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="Schloss"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"Schloss","lazyDetails":true}
+- web.translate.greet.what
+- input "web.translate.placeholder" [value="Schloss"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## Hund
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ web.common.loading
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ web.common.loading
++ button "web.template.customize"
+- web.translate.recentEmpty
++ button "web.translate.clearHistory"
++ button "Hundсобака"
++ button "web.translate.removeFromHistory(word=Hund)"
+focus web.translate.placeholder
+
+== type "Burg" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="Burg"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"Burg","lazyDetails":true}
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit"
++ button "web.composer.mode: web.nav.translate" [disabled expanded=false]
++ button "web.photo.open" [disabled]
++ button "web.composer.stop"
+- button "web.translate.save"
+- button "web.explore.word" [expanded=false]
++ button "web.audio.listen" [disabled]
++ button "web.translate.save" [disabled]
++ button "web.explore.word" [disabled]
+- button "web.translate.searchSynonym(text=Köter)"
++ Köter
+- button "web.translate.aboutSource"
+- web.common.loading
+- button "web.dictionary.askEtymology"
++ button "web.translate.aboutSource" [disabled=true]
++ button "web.dictionary.askEtymology" [disabled=true]
++ button "web.audio.listen" [disabled]
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
++ пёс
++ собачка
++ button "web.audio.listen" [disabled]
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- button "web.dictionary.details"
+- web.common.loading
+- button "web.template.customize"
++ пёс
++ собачка
++ button "web.dictionary.details" [disabled=true]
++ button "web.template.customize" [disabled]
+focus lost
+
+== wait 4000 ms
+
+== press web.composer.stop
+
+== the answer comes after all
+- button "web.composer.mode: web.nav.translate" [disabled expanded=false]
+- button "web.photo.open" [disabled]
+- button "web.composer.stop"
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit"
+- button "web.audio.listen" [disabled]
+- button "web.translate.save" [disabled]
+- button "web.explore.word" [disabled]
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
+- Köter
++ button "web.translate.searchSynonym(text=Köter)"
+- button "web.translate.aboutSource" [disabled=true]
+- button "web.dictionary.askEtymology" [disabled=true]
++ button "web.translate.aboutSource"
++ web.common.loading
++ button "web.dictionary.askEtymology"
+- button "web.audio.listen" [disabled]
+- пёс
+- собачка
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
+- button "web.audio.listen" [disabled]
+- пёс
+- собачка
+- button "web.dictionary.details" [disabled=true]
+- button "web.template.customize" [disabled]
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ web.common.loading
++ button "web.template.customize"
+focus web.translate.placeholder
+
+== press web.translate.submit
+> POST /translate {"text":"Burg","lazyDetails":true}
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit"
++ button "web.composer.mode: web.nav.translate" [disabled expanded=false]
++ button "web.photo.open" [disabled]
++ button "web.composer.stop"
+- button "web.translate.save"
+- button "web.explore.word" [expanded=false]
++ button "web.audio.listen" [disabled]
++ button "web.translate.save" [disabled]
++ button "web.explore.word" [disabled]
+- button "web.translate.searchSynonym(text=Köter)"
++ Köter
+- button "web.translate.aboutSource"
+- web.common.loading
+- button "web.dictionary.askEtymology"
++ button "web.translate.aboutSource" [disabled=true]
++ button "web.dictionary.askEtymology" [disabled=true]
++ button "web.audio.listen" [disabled]
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
++ пёс
++ собачка
++ button "web.audio.listen" [disabled]
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- button "web.dictionary.details"
+- web.common.loading
+- button "web.template.customize"
++ пёс
++ собачка
++ button "web.dictionary.details" [disabled=true]
++ button "web.template.customize" [disabled]
+focus lost
+
+== wait 95000 ms
+"
+`;
+
+exports[`makes a card, saves it, takes it out and back 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== type "Schloss" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="Schloss"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"Schloss","lazyDetails":true}
+- web.translate.greet.what
+- input "web.translate.placeholder" [value="Schloss"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## Hund
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ web.common.loading
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ web.common.loading
++ button "web.template.customize"
+- web.translate.recentEmpty
++ button "web.translate.clearHistory"
++ button "Hundсобака"
++ button "web.translate.removeFromHistory(word=Hund)"
+focus web.translate.placeholder
+
+== press web.translate.save
+> POST /translate/save {"token":"tok"}
+- button "web.translate.save"
++ button "web.translate.removeFromDictionary"
++ web.translate.savedToDictionary
+focus lost
+
+== wait 3000 ms
+> GET /path
+- web.translate.savedToDictionary
+
+== press web.translate.removeFromDictionary
+> DELETE /dictionary/1
+- button "web.translate.removeFromDictionary"
++ button "web.translate.save"
++ web.translate.removed
+focus lost
+
+== wait 3000 ms
+> GET /path
+- web.translate.removed
+
+== press web.translate.save
+> POST /dictionary/1/restore
+- button "web.translate.save"
++ button "web.translate.removeFromDictionary"
++ web.translate.savedToDictionary
+focus lost
+
+== wait 3000 ms
+> GET /path
+- web.translate.savedToDictionary
+
+== press web.translate.removeFromDictionary
+> DELETE /dictionary/1
++ web.common.error
+focus lost
+
+== wait 8000 ms
+- web.common.error
+"
+`;
+
+exports[`offers to add a language, or to pick one of the learner's own 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== type "roue" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="roue"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"roue","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- web.translate.greet.what
++ alert ""
++ web.translate.addLanguage(lang=French)
++ button "web.translate.addAndTranslate(lang=French)"
++ button "web.translate.translateOnce"
++ web.translate.greet.heard
+focus lost
+
+== press web.translate.addAndTranslate
+> POST /translate {"text":"roue","addLanguage":"fr","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- web.translate.addLanguage(lang=French)
+- button "web.translate.addAndTranslate(lang=French)"
+- button "web.translate.translateOnce"
+- web.translate.greet.heard
++ web.translate.languageUnsupported(lang=Latin)
++ web.translate.pickOwnLanguage
++ button "Deutsch"
++ web.translate.greet.what
+focus lost
+
+== press Deutsch
+> POST /translate {"text":"roue","sourceLang":"de","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- input "web.translate.placeholder" [value="roue"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
+- alert ""
+- web.translate.languageUnsupported(lang=Latin)
+- web.translate.pickOwnLanguage
+- button "Deutsch"
+- web.translate.greet.what
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## rota
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ Der Hund schläft.
++ Der Hund schläft.
++ Собака спит.
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ button "web.template.customize"
+focus lost
+"
+`;
+
+exports[`opens the history it kept, on a phone too 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+button "web.translate.clearHistory"
+button "altсобака"
+button "web.translate.removeFromHistory(word=alt)"
+button "neuсобака"
+button "web.translate.removeFromHistory(word=neu)"
+focus web.translate.placeholder
+
+== press alt
+- web.translate.greet.what
++ Deutsch
++ button "web.translate.removeFromDictionary"
++ button "web.explore.word" [expanded=false]
++ ## alt
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ Der Hund schläft.
++ Der Hund schläft.
++ Собака спит.
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ button "web.template.customize"
+focus web.translate.placeholder
+
+== press web.translate.removeFromDictionary
+> DELETE /dictionary/9
+- button "web.translate.removeFromDictionary"
++ button "web.translate.save"
++ web.translate.removed
+focus lost
+"
+`;
+
+exports[`opens the history it kept, on a phone too 2`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== press web.translate.recent
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- button "web.translate.recent"
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
++ dialog ""
++ ## web.translate.recent
++ button "web.dictionary.close"
++ button "web.translate.clearHistory"
++ button "altсобака"
++ button "web.translate.removeFromHistory(word=alt)"
++ button "neuсобака"
++ button "web.translate.removeFromHistory(word=neu)"
++ button "web.dictionary.close"
+focus web.dictionary.close
+
+== press neu
+- web.translate.greet.what
+- dialog ""
+- ## web.translate.recent
+- button "web.dictionary.close"
+- button "web.translate.clearHistory"
+- button "altсобака"
+- button "web.translate.removeFromHistory(word=alt)"
+- button "neuсобака"
+- button "web.translate.removeFromHistory(word=neu)"
+- button "web.dictionary.close"
++ button "web.beta.labelweb.beta.help"
++ # web.translate.title
++ button "web.wordOfDay.titleder Regenbogen"
++ button "web.translate.recent"
++ web.translate.placeholder
++ input "web.translate.placeholder" [value=""]
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit" [disabled]
++ web.translate.hint
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## neu
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ Der Hund schläft.
++ Der Hund schläft.
++ Собака спит.
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ button "web.template.customize"
+focus web.translate.recent
+
+== wait 500 ms
+
+== type "Handy" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="Handy"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"Handy","lazyDetails":true}
+> scrolls to Deutsch web.translate.save neu web.trans
+- input "web.translate.placeholder" [value="Handy"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
+- ## neu
++ ## Hund
+- Der Hund schläft.
+- Der Hund schläft.
+- Собака спит.
++ web.common.loading
+- Common word.
+- ### web.translate.alternatives
+- пёс
+- Der Hund schläft.
+- Собака спит.
+- Der Hund schläft.
+- Собака спит.
++ web.common.loading
+focus lost
+"
+`;
+
+exports[`opens the history it kept, on a phone too 3`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+"
+`;
+
+exports[`opens the parts of a card one by one 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== type "Schloss" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="Schloss"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"Schloss","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- input "web.translate.placeholder" [value="Schloss"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
+- web.translate.greet.what
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## Hund
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ web.common.loading
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ web.common.loading
++ button "web.template.customize"
+focus lost
+
+== press web.translate.aboutSource
+> POST /translate/details {"token":"tok","part":"source"}
+- web.common.loading
++ alert ""
++ web.translate.timeout
+
+== press web.translate.aboutSource
+
+== press web.translate.aboutSource
+> POST /translate/details {"token":"tok","part":"source"}
++ alert ""
++ web.translate.saveExpired
++ button "web.translate.translateAgain"
+- web.translate.timeout
++ web.common.error
+"
+`;
+
+exports[`opens the parts of a card one by one 2`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== type "Schloss" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="Schloss"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"Schloss","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- input "web.translate.placeholder" [value="Schloss"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
+- web.translate.greet.what
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## Hund
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ web.common.loading
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ web.common.loading
++ button "web.template.customize"
+focus lost
+
+== press web.translate.searchSynonym(text=Köter)
+> POST /translate {"text":"Köter","sourceLang":"de","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+focus lost
+
+== press web.dictionary.details (2)
+> POST /translate/details {"token":"tok","part":"en"}
+- web.common.loading
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
+"
+`;
+
+exports[`remembers the last words 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== type "eins" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="eins"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"eins","lazyDetails":true}
+- web.translate.greet.what
+- input "web.translate.placeholder" [value="eins"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## eins
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ Der Hund schläft.
++ Der Hund schläft.
++ Собака спит.
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ button "web.template.customize"
+- web.translate.recentEmpty
++ button "web.translate.clearHistory"
++ button "einsсобака"
++ button "web.translate.removeFromHistory(word=eins)"
+focus web.translate.placeholder
+
+== type "zwei" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="zwei"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"zwei","lazyDetails":true}
+- input "web.translate.placeholder" [value="zwei"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
+- ## eins
++ ## zwei
++ button "zweiсобака"
++ button "web.translate.removeFromHistory(word=zwei)"
+focus web.translate.placeholder
+
+== type "eins" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="eins"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"eins","lazyDetails":true}
+- input "web.translate.placeholder" [value="eins"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
+- ## zwei
++ ## eins
+- button "zweiсобака"
+- button "web.translate.removeFromHistory(word=zwei)"
++ button "zweiсобака"
++ button "web.translate.removeFromHistory(word=zwei)"
+focus web.translate.placeholder
+
+== press zwei
+- ## eins
++ ## zwei
+focus web.translate.placeholder
+
+== press web.translate.removeFromHistory(word=eins)
+- button "einsсобака"
+- button "web.translate.removeFromHistory(word=eins)"
+focus lost
+
+== type "drei" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="drei"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"drei","lazyDetails":true}
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit"
++ button "web.composer.mode: web.nav.translate" [disabled expanded=false]
++ button "web.photo.open" [disabled]
++ button "web.composer.stop"
+- button "web.translate.save"
+- button "web.explore.word" [expanded=false]
++ button "web.audio.listen" [disabled]
++ button "web.translate.save" [disabled]
++ button "web.explore.word" [disabled]
+- button "web.translate.searchSynonym(text=Köter)"
++ Köter
+- button "web.dictionary.askEtymology"
++ button "web.dictionary.askEtymology" [disabled=true]
++ button "web.audio.listen" [disabled]
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
++ пёс
++ собачка
++ button "web.audio.listen" [disabled]
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
++ пёс
++ собачка
+- button "web.template.customize"
++ button "web.template.customize" [disabled]
+focus lost
+
+== press zwei
+focus web.translate.placeholder
+
+== the late answer
+- button "web.composer.mode: web.nav.translate" [disabled expanded=false]
+- button "web.photo.open" [disabled]
+- button "web.composer.stop"
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit"
+- button "web.audio.listen" [disabled]
+- button "web.translate.save" [disabled]
+- button "web.explore.word" [disabled]
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
+- Köter
++ button "web.translate.searchSynonym(text=Köter)"
+- button "web.dictionary.askEtymology" [disabled=true]
++ button "web.dictionary.askEtymology"
+- button "web.audio.listen" [disabled]
+- пёс
+- собачка
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
+- button "web.audio.listen" [disabled]
+- пёс
+- собачка
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
+- button "web.template.customize" [disabled]
++ button "web.template.customize"
+
+== press web.translate.clearHistory
+- button "web.translate.clearHistory"
+- button "zweiсобака"
+- button "web.translate.removeFromHistory(word=zwei)"
++ web.translate.recentEmpty
+focus lost
+"
+`;
+
+exports[`saves to a chosen dictionary and says when the card is too old 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== type "Schloss" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="Schloss"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"Schloss","lazyDetails":true}
+- web.translate.greet.what
+- input "web.translate.placeholder" [value="Schloss"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
++ Deutsch
++ button "web.translate.save" [expanded=false]
++ button "web.explore.word" [expanded=false]
++ ## Hund
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ web.common.loading
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ web.common.loading
++ button "web.template.customize"
+- web.translate.recentEmpty
++ button "web.translate.clearHistory"
++ button "Hundсобака"
++ button "web.translate.removeFromHistory(word=Hund)"
+focus web.translate.placeholder
+
+== press web.translate.save
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- button "web.translate.save" [expanded=false]
++ button "web.translate.save" [expanded=true]
+- ## web.translate.recent
+- button "web.translate.clearHistory"
+- button "Hundсобака"
+- button "web.translate.removeFromHistory(word=Hund)"
++ menu ""
++ web.translate.saveTo
++ menuitem "Main5"
++ menuitem "Travel2"
+focus web.translate.save
+
+== press Travel
+> POST /translate/save {"token":"tok"}
++ button "web.beta.labelweb.beta.help"
++ # web.translate.title
++ button "web.wordOfDay.titleder Regenbogen"
++ web.translate.placeholder
++ input "web.translate.placeholder" [value=""]
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit" [disabled]
++ web.translate.hint
++ alert ""
++ web.translate.saveExpired
++ button "web.translate.translateAgain"
+- button "web.translate.save" [expanded=true]
++ button "web.translate.save" [expanded=false]
+- menu ""
+- web.translate.saveTo
+- menuitem "Main5"
+- menuitem "Travel2"
++ ## web.translate.recent
++ button "web.translate.clearHistory"
++ button "Hundсобака"
++ button "web.translate.removeFromHistory(word=Hund)"
++ web.photo.notSaved(words=Hund)
+focus lost
+
+== wait 8000 ms
+- web.photo.notSaved(words=Hund)
+
+== press web.translate.translateAgain
+> POST /translate {"text":"Hund","sourceLang":"de","lazyDetails":true}
+- alert ""
+- web.translate.saveExpired
+- button "web.translate.translateAgain"
+focus web.translate.placeholder
+
+== press web.translate.save
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- button "web.translate.save" [expanded=false]
++ button "web.translate.save" [expanded=true]
+- ## web.translate.recent
+- button "web.translate.clearHistory"
+- button "Hundсобака"
+- button "web.translate.removeFromHistory(word=Hund)"
++ menu ""
++ web.translate.saveTo
++ menuitem "Main5"
++ menuitem "Travel2"
+focus web.translate.save
+
+== press Travel
+> POST /translate/save {"token":"tok"}
+> POST /dictionary/4/dictionaries {"to":2}
++ button "web.beta.labelweb.beta.help"
++ # web.translate.title
++ button "web.wordOfDay.titleder Regenbogen"
++ web.translate.placeholder
++ input "web.translate.placeholder" [value=""]
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit" [disabled]
++ web.translate.hint
+- button "web.translate.save" [expanded=true]
++ button "web.translate.removeFromDictionary"
+- menu ""
+- web.translate.saveTo
+- menuitem "Main5"
+- menuitem "Travel2"
++ ## web.translate.recent
++ button "web.translate.clearHistory"
++ button "Hundсобака"
++ button "web.translate.removeFromHistory(word=Hund)"
++ web.translate.savedToDictionary
+focus lost
+"
+`;
+
+exports[`says what went wrong and keeps the card that was there 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== type "Schloss" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="Schloss"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"Schloss","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- input "web.translate.placeholder" [value="Schloss"]
+- button "web.translate.clear"
++ input "web.translate.placeholder" [value=""]
+- button "web.translate.submit"
++ button "web.translate.submit" [disabled]
+- web.translate.greet.what
++ Deutsch
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
++ ## Hund
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ web.common.loading
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ web.common.loading
++ button "web.template.customize"
+focus lost
+
+== type "again" into web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
++ input "web.translate.placeholder" [value="again"]
++ button "web.translate.clear"
+- button "web.translate.submit" [disabled]
++ button "web.translate.submit"
+
+== press web.translate.submit
+> POST /translate {"text":"again","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
++ alert ""
++ web.translate.maxLanguages(max=3)
+focus lost
+
+== wait 500 ms
+
+== press web.translate.submit
+> POST /translate {"text":"again","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+- web.translate.maxLanguages(max=3)
++ web.translate.rejected.digits
+focus lost
+
+== wait 500 ms
+
+== press web.translate.submit
+> POST /translate {"text":"again","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+- web.translate.rejected.digits
++ web.translate.rejected.tooLong(max=300)
+focus lost
+
+== wait 500 ms
+
+== press web.translate.submit
+> POST /translate {"text":"again","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+- web.translate.rejected.tooLong(max=300)
++ web.common.error
+focus lost
+
+== wait 500 ms
+
+== press web.translate.submit
+> POST /translate {"text":"again","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+- web.common.error
++ web.translate.noLanguages
+focus lost
+
+== wait 500 ms
+
+== press web.translate.submit
+> POST /translate {"text":"again","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+- web.translate.noLanguages
++ web.translate.timeout
+focus lost
+
+== wait 500 ms
+
+== press web.translate.submit
+> POST /translate {"text":"again","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+- web.translate.timeout
++ web.explore.noMoreMeanings
+focus lost
+
+== wait 500 ms
+
+== press web.translate.submit
+> POST /translate {"text":"again","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+- web.explore.noMoreMeanings
++ web.common.error
+focus lost
+
+== wait 500 ms
+
+== press web.translate.submit
+> POST /translate {"text":"again","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+> GET /plan
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- button "web.translate.recent"
+- web.translate.placeholder
+- input "web.translate.placeholder" [value="again"]
+- button "web.translate.clear"
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit"
+- web.translate.hint
+- alert ""
+- web.common.error
++ dialog ""
++ ## web.plan.feature.clarification
++ button "web.dictionary.close"
++ web.paid.includedIn(plans=Pro)
++ web.plan.current(plan=Plus)
++ Free€0
++ Plus€5web.plan.yourPlan
++ Pro€10
++ button "web.paid.short.clarification" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.video" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.pronunciation" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.voiceInput" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.photoTranslate" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.mentor" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.etymology" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.translations" [expanded=false]
++ 30
++ web.paid.unlimited
++ web.paid.unlimited
++ button "web.paid.short.extension" [expanded=false]
++ 30
++ 150
++ 300
++ button "web.dictionary.close"
++ link "web.limit.seePlans" [/plan/]
+focus web.dictionary.close
+
+== key Escape
++ button "web.beta.labelweb.beta.help"
++ # web.translate.title
++ button "web.wordOfDay.titleder Regenbogen"
++ button "web.translate.recent"
++ web.translate.placeholder
++ input "web.translate.placeholder" [value="again"]
++ button "web.translate.clear"
++ button "web.composer.mode: web.nav.translate" [expanded=false]
++ button "web.photo.open"
++ button "web.translate.submit"
++ web.translate.hint
+- dialog ""
+- ## web.plan.feature.clarification
+- button "web.dictionary.close"
+- web.paid.includedIn(plans=Pro)
+- web.plan.current(plan=Plus)
+- Free€0
+- Plus€5web.plan.yourPlan
+- Pro€10
+- button "web.paid.short.clarification" [expanded=false]
+- web.paid.no
+- web.paid.no
+- web.paid.yes
+- button "web.paid.short.video" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.pronunciation" [expanded=false]
+- web.paid.no
+- web.paid.no
+- web.paid.yes
+- button "web.paid.short.voiceInput" [expanded=false]
+- web.paid.no
+- web.paid.no
+- web.paid.yes
+- button "web.paid.short.photoTranslate" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.mentor" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.etymology" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.translations" [expanded=false]
+- 30
+- web.paid.unlimited
+- web.paid.unlimited
+- button "web.paid.short.extension" [expanded=false]
+- 30
+- 150
+- 300
+- button "web.dictionary.close"
+- link "web.limit.seePlans" [/plan/]
+focus lost
+
+== wait 500 ms
+
+== press web.translate.submit
+> POST /translate {"text":"again","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+- Deutsch
+- button "web.translate.save"
+- button "web.explore.word" [expanded=false]
+- ## Hund
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=Köter)"
+- web.translate.nativeMeaning: собака
+- button "web.translate.aboutSource"
+- web.common.loading
+- button "web.dictionary.askEtymology"
+- Русский
+- button "web.translate.copyLabel(text=собака)"
+- собака
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- button "web.dictionary.details"
+- Common word.
+- ### web.translate.alternatives
+- пёс
+- Der Hund schläft.
+- Собака спит.
+- Der Hund schläft.
+- Собака спит.
+- English
+- button "web.translate.copyLabel(text=dog)"
+- dog
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- button "web.dictionary.details"
+- web.common.loading
+- button "web.template.customize"
++ alert ""
++ web.limit.daily(time=in 14 hours)
++ web.translate.greet.coffee
+focus lost
+
+== wait 500 ms
+
+== press web.translate.submit
+> POST /translate {"text":"again","lazyDetails":true}
+> scrolls to web.translate.save web.translate.aboutSo
+- web.limit.daily(time=in 14 hours)
+- web.translate.greet.coffee
++ web.common.error
++ web.translate.greet.morning
+focus lost
+"
+`;
+
+exports[`shows the word of the day and saves it 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+
+== press web.wordOfDay.title
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- button "web.translate.recent"
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
++ dialog ""
++ ## web.wordOfDay.title
++ button "web.dictionary.close"
++ Deutsch
++ button "web.audio.listenLabel(text=der Regenbogen)" [busy=false]
++ ### der Regenbogen
++ радуга
++ rainbow
++ web.translate.nativeMeaning: разноцветная дуга на небе после дождя
++ Nach dem Regen sahen wir einen Regenbogen.
++ После дождя мы увидели радугу.
++ button "web.translate.save"
+focus web.dictionary.close
+
+== press web.translate.save
+> POST /word-of-day/1/save {"language":"de"}
++ alert ""
++ web.common.error
+
+== press web.translate.save
+> POST /word-of-day/1/save {"language":"de"}
+- alert ""
+- web.common.error
+- button "web.translate.save"
++ button "web.translate.removeFromDictionary"
++ web.translate.savedToDictionary
+focus web.wordOfDay.title
+
+== press web.translate.removeFromDictionary
+> DELETE /dictionary/7
+- button "web.translate.removeFromDictionary"
+- web.translate.savedToDictionary
++ button "web.translate.save"
++ web.translate.removed
+focus web.wordOfDay.title
+
+== press web.translate.save
+> POST /dictionary/7/restore
+- button "web.translate.save"
+- web.translate.removed
++ button "web.translate.removeFromDictionary"
++ web.translate.savedToDictionary
+focus web.wordOfDay.title
+"
+`;
+
+exports[`shows the word of the day and saves it 2`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+web.translate.greet.what
+focus web.translate.placeholder
+"
+`;
+
+exports[`translates what another page or app hands over 1`] = `
+"
+== open /?q=Haus
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> POST /translate {"text":"Haus","lazyDetails":true}
+> GET /path
+> scrolls to web.translate.save web.translate.aboutSo
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+button "web.translate.recent"
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+Deutsch
+button "web.translate.save"
+button "web.explore.word" [expanded=false]
+## Hund
+web.translate.synonyms
+button "web.translate.searchSynonym(text=Köter)"
+web.translate.nativeMeaning: собака
+button "web.translate.aboutSource"
+web.common.loading
+button "web.dictionary.askEtymology"
+Русский
+button "web.translate.copyLabel(text=собака)"
+собака
+web.translate.synonyms
+button "web.translate.searchSynonym(text=пёс)"
+button "web.translate.searchSynonym(text=собачка)"
+button "web.dictionary.details"
+Common word.
+### web.translate.alternatives
+пёс
+Der Hund schläft.
+Собака спит.
+Der Hund schläft.
+Собака спит.
+English
+button "web.translate.copyLabel(text=dog)"
+dog
+web.translate.synonyms
+button "web.translate.searchSynonym(text=пёс)"
+button "web.translate.searchSynonym(text=собачка)"
+button "web.dictionary.details"
+web.common.loading
+button "web.template.customize"
+focus web.translate.placeholder
+
+== address
+"
+`;

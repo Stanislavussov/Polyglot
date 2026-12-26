@@ -142,6 +142,11 @@ function prepareBrowser(answers: Answers, log: string[]): void {
   vi.spyOn(crypto, "randomUUID").mockImplementation(() => `00000000-0000-0000-0000-${String(++ids).padStart(12, "0")}`);
   vi.stubGlobal("fetch", fakeServer(answers, log));
   vi.stubGlobal("Audio", FakeAudio);
+  // As in a browser: without its name Vue takes it for a plain object, and wraps it.
+  Object.defineProperty(AbortController.prototype, Symbol.toStringTag, {
+    configurable: true,
+    value: "AbortController",
+  });
   vi.stubGlobal(
     "EventSource",
     class extends EventTarget {

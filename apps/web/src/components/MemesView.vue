@@ -107,7 +107,7 @@ import { practiceStep } from "../vue/practice-log";
 import { languageName, settings } from "../vue/settings";
 import type { TalkLine } from "../lib/talk-transcript";
 import { useMemeTalk } from "../lib/use-meme-talk";
-import { useSaves } from "../lib/use-saves";
+import { useSaves } from "../vue/use-saves";
 import BackLink from "./BackLink.vue";
 import ComposerCard from "./ComposerCard.vue";
 import LimitNotice from "./LimitNotice.vue";

@@ -1,4 +1,4 @@
-import type { Ports } from "../client/ports";
+import type { DeviceStorage, Ports } from "../client/ports";
 import { replacePage } from "../lib/came-from";
 import { api } from "./api";
 import { openFriendStream } from "./friend-stream";
@@ -6,7 +6,10 @@ import { haptic } from "./haptics";
 import { keptToday } from "./kept-today";
 import { learnApi } from "./learn-api";
 import { lessonApi } from "./lesson-api";
+import { photos } from "./photos";
+import { player } from "./player";
 import { presence } from "./presence";
+import { recorder } from "./recorder";
 import { release } from "./required-update";
 import { request } from "./server";
 import { onServerPlan } from "./server-plan";
@@ -20,6 +23,28 @@ const loaders = import.meta.glob<Messages>(["../i18n/generated/*.json", "!../i18
 });
 // English ships in the main bundle so the page still reads as text when settings fail to load.
 const bundledEnglish = import.meta.glob<Messages>("../i18n/generated/en.json", { import: "default", eager: true });
+
+/** Even naming the storage throws where the browser has it off. */
+function keptIn(storage: () => Storage): DeviceStorage {
+  return {
+    get(key) {
+      try {
+        return storage().getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    set(key, value) {
+      try {
+        if (value === null) storage().removeItem(key);
+        else storage().setItem(key, value);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}
 
 /** How the site does what `client/` asks for. A phone app has a file of its own like this one. */
 export const webPorts: Ports = {
@@ -43,24 +68,8 @@ export const webPorts: Ports = {
     read: <T>(key: string) => keptToday<T>(key).read(),
     write: <T>(key: string, value: T | null) => keptToday<T>(key).write(value),
   },
-  storage: {
-    get(key) {
-      try {
-        return localStorage.getItem(key);
-      } catch {
-        return null;
-      }
-    },
-    set(key, value) {
-      try {
-        if (value === null) localStorage.removeItem(key);
-        else localStorage.setItem(key, value);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-  },
+  storage: keptIn(() => localStorage),
+  visit: keptIn(() => sessionStorage),
   texts: {
     english: bundledEnglish["../i18n/generated/en.json"] ?? {},
     async load(code) {
@@ -71,7 +80,15 @@ export const webPorts: Ports = {
     },
   },
   pages: { origin: () => window.location.origin, replace: replacePage },
-  clipboard: { write: (text) => navigator.clipboard.writeText(text) },
+  clipboard: {
+    write: (text) => navigator.clipboard.writeText(text),
+    // Reading needs a secure page and a browser that offers it; without it the long-press menu still pastes.
+    readable: () => typeof navigator !== "undefined" && typeof navigator.clipboard?.readText === "function",
+    read: () => navigator.clipboard.readText(),
+  },
+  recorder,
+  player,
+  photos,
   serverPlan: { follow: (listener) => onServerPlan(listener) },
   serverWrites: { follow: (listener) => onServerWrite(listener) },
   presence,

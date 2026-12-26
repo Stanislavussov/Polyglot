@@ -145,7 +145,7 @@ import type { TalkLine } from "../lib/talk-transcript";
 import { learnApi } from "../platform/learn-api";
 import { practiceStep } from "../vue/practice-log";
 import { useExplainGame } from "../lib/use-explain-game";
-import { useSaves } from "../lib/use-saves";
+import { useSaves } from "../vue/use-saves";
 import BackLink from "./BackLink.vue";
 import ComposerCard from "./ComposerCard.vue";
 import GameLanguage from "./GameLanguage.vue";

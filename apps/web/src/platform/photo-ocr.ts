@@ -1,7 +1,7 @@
 import type { Worker } from "tesseract.js";
-import { OCR_LANGS, OCR_VERSION } from "./ocr-files";
-import { readingOrder } from "./photo-layout";
-import type { PlacedWord } from "./photo-selection";
+import { OCR_LANGS, OCR_VERSION } from "../lib/ocr-files";
+import { readingOrder } from "../lib/photo-layout";
+import type { PlacedWord } from "../lib/photo-selection";
 
 const PATH = `/ocr/${OCR_VERSION}`;
 const LSTM_ONLY = 1;

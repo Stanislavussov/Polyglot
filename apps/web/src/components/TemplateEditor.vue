@@ -6,10 +6,10 @@
       <!-- The card comes last, or its changing height would move the switches under the finger. -->
       <div v-if="fields" class="space-y-3">
         <div>
-          <TemplateChoices :fields="fields" @change="set" />
+          <TemplateChoices :fields="fields" @change="template.change" />
           <!-- The row keeps its height: "Saved" and Reset come and go without moving the card below. -->
           <div class="mt-3 flex min-h-12 flex-wrap items-center gap-3">
-            <button v-if="custom" type="button" class="btn-secondary" :disabled="saving" @click="reset">{{ t("web.template.reset") }}</button>
+            <button v-if="custom" type="button" class="btn-secondary" :disabled="saving" @click="template.reset">{{ t("web.template.reset") }}</button>
             <span role="status" class="text-sm text-primary-soft-fg">{{ saved ? t("web.common.saved") : "" }}</span>
           </div>
         </div>
@@ -31,41 +31,20 @@
 <script setup lang="ts">
 import { LayoutList } from "lucide-vue-next";
 import { onMounted, ref, watch } from "vue";
-import { api } from "../platform/api";
+import { createTemplateEditor } from "../client/card-template";
 import { t } from "../vue/i18n";
-import { settings } from "../vue/settings";
-import type { TranslateResult } from "../lib/types";
-import { useCardTemplate } from "../lib/use-card-template";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import LangBadge from "./LangBadge.vue";
 import SettingsRow from "./SettingsRow.vue";
 import TemplateChoices from "./TemplateChoices.vue";
 import TranslationBlock from "./TranslationBlock.vue";
 import WordHeadline from "./word/WordHeadline.vue";
 
-const { fields, custom, failed, saving, load, set, reset } = useCardTemplate();
-const preview = ref<TranslateResult | null>(null);
-const previewFailed = ref(false);
-const saved = ref(false);
+const editor = useScreen(createTemplateEditor);
+const { template } = editor;
+const { fields, custom, failed, saving } = fieldsOf(template);
+const { preview, previewFailed, saved } = fieldsOf(editor);
 const open = ref(false);
-// "Saved" belongs to the visit that saved.
-watch(open, () => (saved.value = false));
-watch(saving, (busy) => (saved.value = !busy && !failed.value));
-
-// Quick taps overlap: only the answer to the latest one may draw the card.
-let previewSeq = 0;
-async function refreshPreview(): Promise<void> {
-  if (!fields.value) return;
-  const seq = ++previewSeq;
-  previewFailed.value = false;
-  try {
-    const next = await api.previewTemplate({ ...fields.value });
-    if (seq === previewSeq) preview.value = next;
-  } catch {
-    if (seq === previewSeq) previewFailed.value = true;
-  }
-}
-
-// Also when a failed save puts the stored choice back. The sample is written in the interface language, which Settings can change.
-watch([fields, () => settings.value?.interfaceLang], refreshPreview);
-onMounted(load);
+watch(open, editor.opened);
+onMounted(template.load);
 </script>

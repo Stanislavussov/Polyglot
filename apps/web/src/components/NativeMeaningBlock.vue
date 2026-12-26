@@ -54,7 +54,7 @@ import { computed } from "vue";
 import { nativeFold } from "../lib/card-order";
 import { t } from "../vue/i18n";
 import type { EntryDetail } from "../lib/types";
-import type { FoldState } from "../lib/use-card-details";
+import type { FoldState } from "../client/card-details";
 import CardFold from "./CardFold.vue";
 import LazyFold from "./LazyFold.vue";
 import ExampleList from "./ExampleList.vue";

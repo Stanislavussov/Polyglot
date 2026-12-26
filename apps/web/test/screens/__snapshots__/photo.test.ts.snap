@@ -1,0 +1,1883 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`drops the answer about the photo before 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
++ dialog ""
++ ## web.photo.open
++ button "web.photo.language: web.photo.language" [expanded=false]
++ button "web.photo.modeTranslate" [pressed=true]
++ button "web.photo.modeWords" [pressed=false]
++ button "web.dictionary.close"
++ web.photo.translating
++ img "web.photo.alt"
++ button "web.photo.zoomIn"
++ button "web.photo.another" [disabled]
+focus web.photo.modeTranslate
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- web.photo.translating
++ alert ""
++ web.photo.nothing
++ button "web.photo.otherLanguage"
+- button "web.photo.another" [disabled]
++ button "web.photo.another"
+
+== the first answer
+"
+`;
+
+exports[`gives back what could not be saved, and what is no word 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
++ dialog ""
++ ## web.photo.open
++ button "web.photo.language: Turkish" [expanded=false]
++ button "web.photo.modeTranslate" [pressed=true]
++ button "web.photo.modeWords" [pressed=false]
++ button "web.dictionary.close"
++ web.photo.isIt(lang=Turkish)
++ button "web.photo.yes"
++ button "web.photo.otherLanguage"
++ img "web.photo.alt"
++ button "web.photo.zoomIn"
++ Анатолийский стол
++ Anadolu Sofrası
++ Чечевичный суп
++ Mercimek çorbası
++ Сибас на гриле с салатом из рукколы
++ Izgara levrek, roka salatası ile
++ Если с вами ребёнок, держите его за руку.
++ Yanınızda çocuk varsa lütfen elini bırakmayınız.
++ Выход
++ Çıkış
++ button "web.photo.another"
+focus web.photo.modeTranslate
+
+== press web.photo.modeWords
+> POST /photo/words <image/jpeg>
+- button "web.photo.language: Turkish" [expanded=false]
+- button "web.photo.modeTranslate" [pressed=true]
+- button "web.photo.modeWords" [pressed=false]
++ Deutsch
++ button "web.photo.modeTranslate" [pressed=false]
++ button "web.photo.modeWords" [pressed=true]
+- web.photo.isIt(lang=Turkish)
+- button "web.photo.yes"
+- button "web.photo.otherLanguage"
+- Анатолийский стол
+- Anadolu Sofrası
+- Чечевичный суп
+- Mercimek çorbası
+- Сибас на гриле с салатом из рукколы
+- Izgara levrek, roka salatası ile
+- Если с вами ребёнок, держите его за руку.
+- Yanınızda çocuk varsa lütfen elini bırakmayınız.
+- Выход
+- Çıkış
++ web.photo.hint web.photo.hintPhrase
++ button "Schweinebraten жаркое" [pressed=false]
++ button "Forelle форель" [pressed=false]
++ button "Blattsalat салат" [pressed=false]
++ button "web.photo.save(count=0)" [disabled]
+
+== tap the photo at 100, 430
+> POST /photo/lookup {"text":"Der","sourceLang":"de"}
++ alert ""
++ web.photo.unknownWord
+
+== wait 1000 ms
+
+== press Forelle
+- web.photo.hint web.photo.hintPhrase
++ Forelle
++ форель
+- button "Forelle форель" [pressed=false]
++ button "Forelle форель" [pressed=true]
+- button "web.photo.save(count=0)" [disabled]
++ button "web.photo.save(count=1)"
+
+== press web.photo.save
+> POST /photo/save {"text":"Forelle","sourceLang":"de"}
+- web.photo.unknownWord
+- Forelle
+- форель
++ web.photo.saveFailed
++ web.photo.hint web.photo.hintPhrase
++ web.photo.notSaved(words=Forelle)
+
+== wait 8000 ms
+- web.photo.notSaved(words=Forelle)
+
+== press Blattsalat
+- web.photo.hint web.photo.hintPhrase
++ Blattsalat
++ салат
+- button "Blattsalat салат" [pressed=false]
++ button "Blattsalat салат" [pressed=true]
+- button "web.photo.save(count=1)"
++ button "web.photo.save(count=2)"
+
+== press web.photo.save
+> POST /photo/save {"text":"Forelle","sourceLang":"de"}
+> POST /photo/save {"text":"Blattsalat","sourceLang":"de"}
+- web.photo.saveFailed
+- Blattsalat
+- салат
++ web.limit.plan(time=in 14 hours)
++ link "web.limit.seePlans" [/plan/]
++ web.photo.hint web.photo.hintPhrase
++ web.photo.notSaved(words=Forelle, Blattsalat). web.limit.plan(time=in 14 hours)
+
+== wait 8000 ms
+- web.photo.notSaved(words=Forelle, Blattsalat). web.limit.plan(time=in 14 hours)
+
+== press web.photo.save
+> POST /photo/save {"text":"Forelle","sourceLang":"de"}
+> POST /photo/save {"text":"Blattsalat","sourceLang":"de"}
+- alert ""
+- web.limit.plan(time=in 14 hours)
+- link "web.limit.seePlans" [/plan/]
+- button "Forelle форель" [pressed=true]
+- button "Blattsalat салат" [pressed=true]
++ button "Forelle форель" [disabled pressed=true]
++ button "Blattsalat салат" [disabled pressed=true]
+- button "web.photo.save(count=2)"
++ button "web.photo.save(count=0)" [disabled]
++ web.photo.saved(count=2)
+
+== wait 8000 ms
+> POST /photo/save {"text":"Forelle","sourceLang":"de"}
+> POST /photo/save {"text":"Blattsalat","sourceLang":"de"}
+> GET /path
+- web.photo.saved(count=2)
+"
+`;
+
+exports[`opens the next photo on the tab the last one was left on 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
++ dialog ""
++ ## web.photo.open
++ button "web.photo.language: Turkish" [expanded=false]
++ button "web.photo.modeTranslate" [pressed=true]
++ button "web.photo.modeWords" [pressed=false]
++ button "web.dictionary.close"
++ web.photo.isIt(lang=Turkish)
++ button "web.photo.yes"
++ button "web.photo.otherLanguage"
++ img "web.photo.alt"
++ button "web.photo.zoomIn"
++ Анатолийский стол
++ Anadolu Sofrası
++ Чечевичный суп
++ Mercimek çorbası
++ Сибас на гриле с салатом из рукколы
++ Izgara levrek, roka salatası ile
++ Если с вами ребёнок, держите его за руку.
++ Yanınızda çocuk varsa lütfen elini bırakmayınız.
++ Выход
++ Çıkış
++ button "web.photo.another"
+focus web.photo.modeTranslate
+
+== press web.photo.modeWords
+> POST /photo/words <image/jpeg>
+- button "web.photo.language: Turkish" [expanded=false]
+- button "web.photo.modeTranslate" [pressed=true]
+- button "web.photo.modeWords" [pressed=false]
++ Deutsch
++ button "web.photo.modeTranslate" [pressed=false]
++ button "web.photo.modeWords" [pressed=true]
+- web.photo.isIt(lang=Turkish)
+- button "web.photo.yes"
+- button "web.photo.otherLanguage"
+- Анатолийский стол
+- Anadolu Sofrası
+- Чечевичный суп
+- Mercimek çorbası
+- Сибас на гриле с салатом из рукколы
+- Izgara levrek, roka salatası ile
+- Если с вами ребёнок, держите его за руку.
+- Yanınızda çocuk varsa lütfen elini bırakmayınız.
+- Выход
+- Çıkış
++ web.photo.hint web.photo.hintPhrase
++ button "Schweinebraten жаркое" [pressed=false]
++ button "Forelle форель" [pressed=false]
++ button "Blattsalat салат" [pressed=false]
++ button "web.photo.save(count=0)" [disabled]
+
+== choose a photo
+> POST /photo/words <image/jpeg>
+"
+`;
+
+exports[`says why a photo could not be translated 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== choose a photo
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
++ dialog ""
++ ## web.photo.open
++ button "web.photo.language: web.photo.language" [disabled expanded=false]
++ button "web.photo.modeTranslate" [pressed=true]
++ button "web.photo.modeWords" [pressed=false]
++ button "web.dictionary.close"
++ alert ""
++ web.photo.badFile
++ button "web.photo.another"
+focus web.photo.modeTranslate
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- button "web.photo.language: web.photo.language" [disabled expanded=false]
++ button "web.photo.language: web.photo.language" [expanded=false]
+- web.photo.badFile
++ web.photo.nothing
++ button "web.photo.otherLanguage"
++ img "web.photo.alt"
++ button "web.photo.zoomIn"
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- web.photo.nothing
++ web.photo.ownLanguage
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- web.photo.ownLanguage
++ web.common.error
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- web.common.error
+- button "web.photo.otherLanguage"
++ web.limit.daily(time=in 14 hours)
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- web.limit.daily(time=in 14 hours)
++ web.common.error
++ button "web.photo.otherLanguage"
+
+== press web.photo.otherLanguage
+- button "web.photo.language: web.photo.language" [expanded=false]
++ button "web.photo.language: web.photo.language" [expanded=true]
+- alert ""
+- web.common.error
+- button "web.photo.otherLanguage"
+- img "web.photo.alt"
+- button "web.photo.zoomIn"
++ web.photo.searchLanguage
++ input "web.photo.searchLanguage" [value=""]
++ button "web.photo.detect"
++ ### web.photo.yourLanguages
++ button "Deutsch"
++ button "English"
++ ### web.photo.allLanguages
++ button "Abkhazian"
++ button "Afar"
++ button "Afrikaans"
++ button "Akan"
++ button "Albanian"
++ button "Amharic"
++ button "Arabic"
++ button "Aragonese"
++ button "Armenian"
++ button "Assamese"
++ button "Asturian"
++ button "Avaric"
++ button "Aymara"
++ button "Azerbaijani"
++ button "Bambara"
++ button "Bangla"
++ button "Bashkir"
++ button "Basque"
++ button "Belarusian"
++ button "Bhojpuri"
++ button "Bislama"
++ button "Bosnian"
++ button "Breton"
++ button "Bulgarian"
++ button "Burmese"
++ button "Cantonese"
++ button "Catalan"
++ button "Cebuano"
++ button "Central Kurdish"
++ button "Čeština"
++ button "Chamorro"
++ button "Chechen"
++ button "Chinese"
++ button "Chuvash"
++ button "Cornish"
++ button "Corsican"
++ button "Croatian"
++ button "Danish"
++ button "Divehi"
++ button "Dutch"
++ button "Dzongkha"
++ button "Esperanto"
++ button "Estonian"
++ button "Ewe"
++ button "Faroese"
++ button "Fijian"
++ button "Filipino"
++ button "Finnish"
++ button "French"
++ button "Fula"
++ button "Galician"
++ button "Ganda"
++ button "Georgian"
++ button "Greek"
++ button "Guarani"
++ button "Gujarati"
++ button "Haitian Creole"
++ button "Hausa"
++ button "Hawaiian"
++ button "Hebrew"
++ button "Herero"
++ button "Hindi"
++ button "Hiri Motu"
++ button "Hmong"
++ button "Hungarian"
++ button "Icelandic"
++ button "Igbo"
++ button "Iloko"
++ button "Indonesian"
++ button "Inuktitut"
++ button "Inupiaq"
++ button "Irish"
++ button "Italian"
++ button "Japanese"
++ button "Javanese"
++ button "Kalaallisut"
++ button "Kannada"
++ button "Kanuri"
++ button "Kashmiri"
++ button "Khmer"
++ button "Kikuyu"
++ button "Kinyarwanda"
++ button "Komi"
++ button "Kongo"
++ button "Konkani"
++ button "Korean"
++ button "Krio"
++ button "Kuanyama"
++ button "Kurdish"
++ button "Kyrgyz"
++ button "Lao"
++ button "Latin"
++ button "Latvian"
++ button "Limburgish"
++ button "Lingala"
++ button "Lithuanian"
++ button "Low German"
++ button "Luba-Katanga"
++ button "Luxembourgish"
++ button "Macedonian"
++ button "Maithili"
++ button "Malagasy"
++ button "Malay"
++ button "Malayalam"
++ button "Maltese"
++ button "Manipuri"
++ button "Manx"
++ button "Māori"
++ button "Marathi"
++ button "Marshallese"
++ button "Minangkabau"
++ button "Mongolian"
++ button "Nauru"
++ button "Navajo"
++ button "Ndonga"
++ button "Nepali"
++ button "North Ndebele"
++ button "Northern Sami"
++ button "Northern Sotho"
++ button "Norwegian"
++ button "Nyanja"
++ button "Occitan"
++ button "Odia"
++ button "Ojibwa"
++ button "Oromo"
++ button "Ossetic"
++ button "Pashto"
++ button "Persian"
++ button "Polish"
++ button "Portuguese"
++ button "Punjabi"
++ button "Quechua"
++ button "Romanian"
++ button "Romansh"
++ button "Rundi"
++ button "Samoan"
++ button "Sango"
++ button "Sanskrit"
++ button "Santali"
++ button "Sardinian"
++ button "Scottish Gaelic"
++ button "Serbian"
++ button "Shona"
++ button "Sichuan Yi"
++ button "Sicilian"
++ button "Sindhi"
++ button "Sinhala"
++ button "Slovak"
++ button "Slovenian"
++ button "Somali"
++ button "South Ndebele"
++ button "Southern Sotho"
++ button "Spanish"
++ button "Sundanese"
++ button "Swahili"
++ button "Swati"
++ button "Swedish"
++ button "Tahitian"
++ button "Tajik"
++ button "Tamil"
++ button "Tatar"
++ button "Telugu"
++ button "Thai"
++ button "Tibetan"
++ button "Tigrinya"
++ button "Tok Pisin"
++ button "Tongan"
++ button "Tsonga"
++ button "Tswana"
++ button "Turkish"
++ button "Turkmen"
++ button "Ukrainian"
++ button "Urdu"
++ button "Uyghur"
++ button "Uzbek"
++ button "Venda"
++ button "Vietnamese"
++ button "Walloon"
++ button "Welsh"
++ button "Western Frisian"
++ button "Wolof"
++ button "Xhosa"
++ button "Yakut"
++ button "Yiddish"
++ button "Yoruba"
++ button "Zhuang"
++ button "Zulu"
++ button "Қазақ тілі"
++ button "Русский"
+focus web.photo.searchLanguage
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+> POST /photo/words <image/jpeg>
+> GET /plan
+- ## web.photo.open
+- button "web.photo.language: web.photo.language" [expanded=true]
+- button "web.photo.modeTranslate" [pressed=true]
+- button "web.photo.modeWords" [pressed=false]
++ ## web.plan.feature.photoTranslate
+- web.photo.searchLanguage
+- input "web.photo.searchLanguage" [value=""]
+- button "web.photo.detect"
+- ### web.photo.yourLanguages
+- button "Deutsch"
+- button "English"
+- ### web.photo.allLanguages
+- button "Abkhazian"
+- button "Afar"
+- button "Afrikaans"
+- button "Akan"
+- button "Albanian"
+- button "Amharic"
+- button "Arabic"
+- button "Aragonese"
+- button "Armenian"
+- button "Assamese"
+- button "Asturian"
+- button "Avaric"
+- button "Aymara"
+- button "Azerbaijani"
+- button "Bambara"
+- button "Bangla"
+- button "Bashkir"
+- button "Basque"
+- button "Belarusian"
+- button "Bhojpuri"
+- button "Bislama"
+- button "Bosnian"
+- button "Breton"
+- button "Bulgarian"
+- button "Burmese"
+- button "Cantonese"
+- button "Catalan"
+- button "Cebuano"
+- button "Central Kurdish"
+- button "Čeština"
+- button "Chamorro"
+- button "Chechen"
+- button "Chinese"
+- button "Chuvash"
+- button "Cornish"
+- button "Corsican"
+- button "Croatian"
+- button "Danish"
+- button "Divehi"
+- button "Dutch"
+- button "Dzongkha"
+- button "Esperanto"
+- button "Estonian"
+- button "Ewe"
+- button "Faroese"
+- button "Fijian"
+- button "Filipino"
+- button "Finnish"
+- button "French"
+- button "Fula"
+- button "Galician"
+- button "Ganda"
+- button "Georgian"
+- button "Greek"
+- button "Guarani"
+- button "Gujarati"
+- button "Haitian Creole"
+- button "Hausa"
+- button "Hawaiian"
+- button "Hebrew"
+- button "Herero"
+- button "Hindi"
+- button "Hiri Motu"
+- button "Hmong"
+- button "Hungarian"
+- button "Icelandic"
+- button "Igbo"
+- button "Iloko"
+- button "Indonesian"
+- button "Inuktitut"
+- button "Inupiaq"
+- button "Irish"
+- button "Italian"
+- button "Japanese"
+- button "Javanese"
+- button "Kalaallisut"
+- button "Kannada"
+- button "Kanuri"
+- button "Kashmiri"
+- button "Khmer"
+- button "Kikuyu"
+- button "Kinyarwanda"
+- button "Komi"
+- button "Kongo"
+- button "Konkani"
+- button "Korean"
+- button "Krio"
+- button "Kuanyama"
+- button "Kurdish"
+- button "Kyrgyz"
+- button "Lao"
+- button "Latin"
+- button "Latvian"
+- button "Limburgish"
+- button "Lingala"
+- button "Lithuanian"
+- button "Low German"
+- button "Luba-Katanga"
+- button "Luxembourgish"
+- button "Macedonian"
+- button "Maithili"
+- button "Malagasy"
+- button "Malay"
+- button "Malayalam"
+- button "Maltese"
+- button "Manipuri"
+- button "Manx"
+- button "Māori"
+- button "Marathi"
+- button "Marshallese"
+- button "Minangkabau"
+- button "Mongolian"
+- button "Nauru"
+- button "Navajo"
+- button "Ndonga"
+- button "Nepali"
+- button "North Ndebele"
+- button "Northern Sami"
+- button "Northern Sotho"
+- button "Norwegian"
+- button "Nyanja"
+- button "Occitan"
+- button "Odia"
+- button "Ojibwa"
+- button "Oromo"
+- button "Ossetic"
+- button "Pashto"
+- button "Persian"
+- button "Polish"
+- button "Portuguese"
+- button "Punjabi"
+- button "Quechua"
+- button "Romanian"
+- button "Romansh"
+- button "Rundi"
+- button "Samoan"
+- button "Sango"
+- button "Sanskrit"
+- button "Santali"
+- button "Sardinian"
+- button "Scottish Gaelic"
+- button "Serbian"
+- button "Shona"
+- button "Sichuan Yi"
+- button "Sicilian"
+- button "Sindhi"
+- button "Sinhala"
+- button "Slovak"
+- button "Slovenian"
+- button "Somali"
+- button "South Ndebele"
+- button "Southern Sotho"
+- button "Spanish"
+- button "Sundanese"
+- button "Swahili"
+- button "Swati"
+- button "Swedish"
+- button "Tahitian"
+- button "Tajik"
+- button "Tamil"
+- button "Tatar"
+- button "Telugu"
+- button "Thai"
+- button "Tibetan"
+- button "Tigrinya"
+- button "Tok Pisin"
+- button "Tongan"
+- button "Tsonga"
+- button "Tswana"
+- button "Turkish"
+- button "Turkmen"
+- button "Ukrainian"
+- button "Urdu"
+- button "Uyghur"
+- button "Uzbek"
+- button "Venda"
+- button "Vietnamese"
+- button "Walloon"
+- button "Welsh"
+- button "Western Frisian"
+- button "Wolof"
+- button "Xhosa"
+- button "Yakut"
+- button "Yiddish"
+- button "Yoruba"
+- button "Zhuang"
+- button "Zulu"
+- button "Қазақ тілі"
+- button "Русский"
+- button "web.photo.another"
++ web.paid.includedIn(plans=Plus, Pro)
++ web.plan.current(plan=Plus)
++ Free€0
++ Plus€5web.plan.yourPlan
++ Pro€10
++ button "web.paid.short.photoTranslate" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.video" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.clarification" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.pronunciation" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.voiceInput" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.mentor" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.etymology" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.translations" [expanded=false]
++ 30
++ web.paid.unlimited
++ web.paid.unlimited
++ button "web.paid.short.extension" [expanded=false]
++ 30
++ 150
++ 300
++ button "web.dictionary.close"
++ link "web.limit.seePlans" [/plan/]
+focus web.dictionary.close
+"
+`;
+
+exports[`says why there are no words, and takes up saves the last page did not hear of 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
++ dialog ""
++ ## web.photo.open
++ button "web.photo.language: Turkish" [expanded=false]
++ button "web.photo.modeTranslate" [pressed=true]
++ button "web.photo.modeWords" [pressed=false]
++ button "web.dictionary.close"
++ web.photo.isIt(lang=Turkish)
++ button "web.photo.yes"
++ button "web.photo.otherLanguage"
++ img "web.photo.alt"
++ button "web.photo.zoomIn"
++ Анатолийский стол
++ Anadolu Sofrası
++ Чечевичный суп
++ Mercimek çorbası
++ Сибас на гриле с салатом из рукколы
++ Izgara levrek, roka salatası ile
++ Если с вами ребёнок, держите его за руку.
++ Yanınızda çocuk varsa lütfen elini bırakmayınız.
++ Выход
++ Çıkış
++ button "web.photo.another"
+focus web.photo.modeTranslate
+
+== press web.photo.modeWords
+> POST /photo/words <image/jpeg>
+- button "web.photo.language: Turkish" [expanded=false]
+- button "web.photo.modeTranslate" [pressed=true]
+- button "web.photo.modeWords" [pressed=false]
++ button "web.photo.modeTranslate" [pressed=false]
++ button "web.photo.modeWords" [pressed=true]
+- web.photo.isIt(lang=Turkish)
+- button "web.photo.yes"
+- button "web.photo.otherLanguage"
+- Анатолийский стол
+- Anadolu Sofrası
+- Чечевичный суп
+- Mercimek çorbası
+- Сибас на гриле с салатом из рукколы
+- Izgara levrek, roka salatası ile
+- Если с вами ребёнок, держите его за руку.
+- Yanınızda çocuk varsa lütfen elini bırakmayınız.
+- Выход
+- Çıkış
++ alert ""
++ web.photo.noText
+"
+`;
+
+exports[`says why there are no words, and takes up saves the last page did not hear of 2`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
++ dialog ""
++ ## web.photo.open
++ button "web.photo.language: Turkish" [expanded=false]
++ button "web.photo.modeTranslate" [pressed=true]
++ button "web.photo.modeWords" [pressed=false]
++ button "web.dictionary.close"
++ web.photo.isIt(lang=Turkish)
++ button "web.photo.yes"
++ button "web.photo.otherLanguage"
++ img "web.photo.alt"
++ button "web.photo.zoomIn"
++ Анатолийский стол
++ Anadolu Sofrası
++ Чечевичный суп
++ Mercimek çorbası
++ Сибас на гриле с салатом из рукколы
++ Izgara levrek, roka salatası ile
++ Если с вами ребёнок, держите его за руку.
++ Yanınızda çocuk varsa lütfen elini bırakmayınız.
++ Выход
++ Çıkış
++ button "web.photo.another"
+focus web.photo.modeTranslate
+
+== press web.photo.modeWords
+> POST /photo/words <image/jpeg>
+- button "web.photo.language: Turkish" [expanded=false]
+- button "web.photo.modeTranslate" [pressed=true]
+- button "web.photo.modeWords" [pressed=false]
++ Deutsch
++ button "web.photo.modeTranslate" [pressed=false]
++ button "web.photo.modeWords" [pressed=true]
+- web.photo.isIt(lang=Turkish)
+- button "web.photo.yes"
+- button "web.photo.otherLanguage"
+- Анатолийский стол
+- Anadolu Sofrası
+- Чечевичный суп
+- Mercimek çorbası
+- Сибас на гриле с салатом из рукколы
+- Izgara levrek, roka salatası ile
+- Если с вами ребёнок, держите его за руку.
+- Yanınızda çocuk varsa lütfen elini bırakmayınız.
+- Выход
+- Çıkış
++ web.photo.hint web.photo.hintPhrase
++ button "Forelle trout" [disabled pressed=false]
++ web.photo.cannotSave
+"
+`;
+
+exports[`says why there are no words, and takes up saves the last page did not hear of 3`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
++ dialog ""
++ ## web.photo.open
++ button "web.photo.language: Turkish" [expanded=false]
++ button "web.photo.modeTranslate" [pressed=true]
++ button "web.photo.modeWords" [pressed=false]
++ button "web.dictionary.close"
++ web.photo.isIt(lang=Turkish)
++ button "web.photo.yes"
++ button "web.photo.otherLanguage"
++ img "web.photo.alt"
++ button "web.photo.zoomIn"
++ Анатолийский стол
++ Anadolu Sofrası
++ Чечевичный суп
++ Mercimek çorbası
++ Сибас на гриле с салатом из рукколы
++ Izgara levrek, roka salatası ile
++ Если с вами ребёнок, держите его за руку.
++ Yanınızda çocuk varsa lütfen elini bırakmayınız.
++ Выход
++ Çıkış
++ button "web.photo.another"
+focus web.photo.modeTranslate
+
+== press web.photo.modeWords
+> POST /photo/words <image/jpeg>
+> GET /plan
+> GET /me
+- button "web.photo.language: Turkish" [expanded=false]
+- button "web.photo.modeTranslate" [pressed=true]
+- button "web.photo.modeWords" [pressed=false]
+- web.photo.isIt(lang=Turkish)
+- button "web.photo.yes"
+- button "web.photo.otherLanguage"
+- img "web.photo.alt"
+- button "web.photo.zoomIn"
+- Анатолийский стол
+- Anadolu Sofrası
+- Чечевичный суп
+- Mercimek çorbası
+- Сибас на гриле с салатом из рукколы
+- Izgara levrek, roka salatası ile
+- Если с вами ребёнок, держите его за руку.
+- Yanınızda çocuk varsa lütfen elini bırakmayınız.
+- Выход
+- Çıkış
+- button "web.photo.another"
++ web.plan.current(plan=Plus)
++ Free€0
++ Plus€5web.plan.yourPlan
++ Pro€10
++ button "web.photo.open" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.no
++ button "web.paid.short.video" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.clarification" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.pronunciation" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.voiceInput" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.photoTranslate" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.mentor" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.etymology" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.translations" [expanded=false]
++ 30
++ web.paid.unlimited
++ web.paid.unlimited
++ button "web.paid.short.extension" [expanded=false]
++ 30
++ 150
++ 300
++ button "web.dictionary.close"
++ link "web.limit.seePlans" [/plan/]
+focus web.dictionary.close
+"
+`;
+
+exports[`says why there are no words, and takes up saves the last page did not hear of 4`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> POST /photo/save {"text":"Forelle","sourceLang":"de"}
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== nothing is left waiting
+"
+`;
+
+exports[`takes words from the list and from the photo, and saves them 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
++ dialog ""
++ ## web.photo.open
++ button "web.photo.language: Turkish" [expanded=false]
++ button "web.photo.modeTranslate" [pressed=true]
++ button "web.photo.modeWords" [pressed=false]
++ button "web.dictionary.close"
++ web.photo.isIt(lang=Turkish)
++ button "web.photo.yes"
++ button "web.photo.otherLanguage"
++ img "web.photo.alt"
++ button "web.photo.zoomIn"
++ Анатолийский стол
++ Anadolu Sofrası
++ Чечевичный суп
++ Mercimek çorbası
++ Сибас на гриле с салатом из рукколы
++ Izgara levrek, roka salatası ile
++ Если с вами ребёнок, держите его за руку.
++ Yanınızda çocuk varsa lütfen elini bırakmayınız.
++ Выход
++ Çıkış
++ button "web.photo.another"
+focus web.photo.modeTranslate
+
+== press web.photo.modeWords
+> POST /photo/words <image/jpeg>
+- button "web.photo.language: Turkish" [expanded=false]
+- button "web.photo.modeTranslate" [pressed=true]
+- button "web.photo.modeWords" [pressed=false]
++ Deutsch
++ button "web.photo.modeTranslate" [pressed=false]
++ button "web.photo.modeWords" [pressed=true]
+- web.photo.isIt(lang=Turkish)
+- button "web.photo.yes"
+- button "web.photo.otherLanguage"
+- Анатолийский стол
+- Anadolu Sofrası
+- Чечевичный суп
+- Mercimek çorbası
+- Сибас на гриле с салатом из рукколы
+- Izgara levrek, roka salatası ile
+- Если с вами ребёнок, держите его за руку.
+- Yanınızda çocuk varsa lütfen elini bırakmayınız.
+- Выход
+- Çıkış
++ web.photo.hint web.photo.hintPhrase
++ button "Schweinebraten жаркое" [pressed=false]
++ button "Forelle форель" [pressed=false]
++ button "Blattsalat салат" [pressed=false]
++ button "web.photo.save(count=0)" [disabled]
+
+== press Forelle
+- web.photo.hint web.photo.hintPhrase
++ Forelle
++ форель
+- button "Forelle форель" [pressed=false]
++ button "Forelle форель" [pressed=true]
+- button "web.photo.save(count=0)" [disabled]
++ button "web.photo.save(count=1)"
+
+== press Blattsalat
+- Forelle
+- форель
++ Blattsalat
++ салат
+- button "Blattsalat салат" [pressed=false]
++ button "Blattsalat салат" [pressed=true]
+- button "web.photo.save(count=1)"
++ button "web.photo.save(count=2)"
+
+== press Blattsalat
+- Blattsalat
+- салат
++ web.photo.hint web.photo.hintPhrase
+- button "Blattsalat салат" [pressed=true]
++ button "Blattsalat салат" [pressed=false]
+- button "web.photo.save(count=2)"
++ button "web.photo.save(count=1)"
+
+== tap the photo at 300, 430
+- web.photo.hint web.photo.hintPhrase
+- button "Schweinebraten жаркое" [pressed=false]
++ Schweinebraten
++ жаркое
++ button "web.photo.addWord(word=Der)"
++ button "web.photo.addWord(word=ist)"
++ button "Schweinebraten жаркое" [pressed=true]
+- button "web.photo.save(count=1)"
++ button "web.photo.save(count=2)"
+
+== wait 1000 ms
+
+== press web.photo.addWord(word=ist)
+- Schweinebraten
+- жаркое
++ Schweinebraten ist
++ web.photo.translatingWord
+- button "web.photo.addWord(word=ist)"
+- button "Schweinebraten жаркое" [pressed=true]
++ button "web.photo.addWord(word=fertig)"
++ button "Schweinebraten жаркое" [pressed=false]
++ button "Schweinebraten ist" [pressed=true]
+
+== wait 1000 ms
+> POST /photo/lookup {"text":"Schweinebraten ist","sourceLang":"de"}
+> GET /path
+- web.photo.translatingWord
++ <Schweinebraten ist>
+- button "Schweinebraten ist" [pressed=true]
++ button "Schweinebraten ist <Schweinebraten ist>" [pressed=true]
+
+== sweep the photo from 100 to 700
+> POST /photo/lookup {"text":"Der Schweinebraten ist fertig","sourceLang":"de"}
+- Schweinebraten ist
+- <Schweinebraten ist>
+- button "web.photo.addWord(word=Der)"
+- button "web.photo.addWord(word=fertig)"
++ Der Schweinebraten ist fertig
++ <Der Schweinebraten ist fertig>
++ button "web.photo.addWord(word=42)"
+- button "Schweinebraten ist <Schweinebraten ist>" [pressed=true]
++ button "Der Schweinebraten ist fertig <Der Schweinebraten ist fertig>" [pressed=true]
+
+== wait 1000 ms
+> GET /path
+
+== tap the photo at 100, 430
+- Der Schweinebraten ist fertig
+- <Der Schweinebraten ist fertig>
+- button "web.photo.addWord(word=42)"
++ web.photo.hint web.photo.hintPhrase
+- button "Der Schweinebraten ist fertig <Der Schweinebraten ist fertig>" [pressed=true]
++ button "Der Schweinebraten ist fertig <Der Schweinebraten ist fertig>" [pressed=false]
+- button "web.photo.save(count=2)"
++ button "web.photo.save(count=1)"
+focus web.photo.open
+
+== wait 1000 ms
+
+== tap the photo at 900, 430
+
+== wait 1000 ms
+
+== tap the photo at 500, 900
+
+== press web.photo.save
+> POST /photo/save {"text":"Forelle","sourceLang":"de"}
+- button "Forelle форель" [pressed=true]
++ button "Forelle форель" [disabled pressed=true]
+- button "web.photo.save(count=1)"
++ button "web.photo.save(count=0)" [disabled]
++ web.photo.saved(count=1)
+
+== wait 3000 ms
+> GET /path
+- web.photo.saved(count=1)
+"
+`;
+
+exports[`translates a photo and settles its language 1`] = `
+"
+== open /
+> GET /settings
+> GET /me
+> GET /loader/translate
+> GET /word-of-day
+> GET /dictionaries
+> GET /path
+button "web.beta.labelweb.beta.help"
+# web.translate.title
+button "web.wordOfDay.titleder Regenbogen"
+web.translate.greet.what
+web.translate.placeholder
+input "web.translate.placeholder" [value=""]
+button "web.composer.mode: web.nav.translate" [expanded=false]
+button "web.photo.open"
+button "web.translate.submit" [disabled]
+web.translate.hint
+## web.translate.recent
+web.translate.recentEmpty
+focus web.translate.placeholder
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- button "web.beta.labelweb.beta.help"
+- # web.translate.title
+- button "web.wordOfDay.titleder Regenbogen"
+- web.translate.greet.what
+- web.translate.placeholder
+- input "web.translate.placeholder" [value=""]
+- button "web.composer.mode: web.nav.translate" [expanded=false]
+- button "web.photo.open"
+- button "web.translate.submit" [disabled]
+- web.translate.hint
+- ## web.translate.recent
+- web.translate.recentEmpty
++ dialog ""
++ ## web.photo.open
++ button "web.photo.language: Turkish" [expanded=false]
++ button "web.photo.modeTranslate" [pressed=true]
++ button "web.photo.modeWords" [pressed=false]
++ button "web.dictionary.close"
++ web.photo.isIt(lang=Turkish)
++ button "web.photo.yes"
++ button "Azerbaijani"
++ button "web.photo.otherLanguage"
++ img "web.photo.alt"
++ button "web.photo.zoomIn"
++ Exit
++ Çıkış
++ button "web.photo.another"
+focus web.photo.modeTranslate
+
+== press web.photo.yes
+- web.photo.isIt(lang=Turkish)
+- button "web.photo.yes"
+- button "Azerbaijani"
+- button "web.photo.otherLanguage"
+focus web.photo.language: Turkish
+
+== press web.photo.language
+- button "web.photo.language: Turkish" [expanded=false]
++ button "web.photo.language: Turkish" [expanded=true]
+- img "web.photo.alt"
+- button "web.photo.zoomIn"
+- Exit
+- Çıkış
++ web.photo.searchLanguage
++ input "web.photo.searchLanguage" [value=""]
++ button "web.photo.detect"
++ ### web.photo.yourLanguages
++ button "Deutsch"
++ button "English"
++ ### web.photo.allLanguages
++ button "Abkhazian"
++ button "Afar"
++ button "Afrikaans"
++ button "Akan"
++ button "Albanian"
++ button "Amharic"
++ button "Arabic"
++ button "Aragonese"
++ button "Armenian"
++ button "Assamese"
++ button "Asturian"
++ button "Avaric"
++ button "Aymara"
++ button "Azerbaijani"
++ button "Bambara"
++ button "Bangla"
++ button "Bashkir"
++ button "Basque"
++ button "Belarusian"
++ button "Bhojpuri"
++ button "Bislama"
++ button "Bosnian"
++ button "Breton"
++ button "Bulgarian"
++ button "Burmese"
++ button "Cantonese"
++ button "Catalan"
++ button "Cebuano"
++ button "Central Kurdish"
++ button "Čeština"
++ button "Chamorro"
++ button "Chechen"
++ button "Chinese"
++ button "Chuvash"
++ button "Cornish"
++ button "Corsican"
++ button "Croatian"
++ button "Danish"
++ button "Divehi"
++ button "Dutch"
++ button "Dzongkha"
++ button "Esperanto"
++ button "Estonian"
++ button "Ewe"
++ button "Faroese"
++ button "Fijian"
++ button "Filipino"
++ button "Finnish"
++ button "French"
++ button "Fula"
++ button "Galician"
++ button "Ganda"
++ button "Georgian"
++ button "Greek"
++ button "Guarani"
++ button "Gujarati"
++ button "Haitian Creole"
++ button "Hausa"
++ button "Hawaiian"
++ button "Hebrew"
++ button "Herero"
++ button "Hindi"
++ button "Hiri Motu"
++ button "Hmong"
++ button "Hungarian"
++ button "Icelandic"
++ button "Igbo"
++ button "Iloko"
++ button "Indonesian"
++ button "Inuktitut"
++ button "Inupiaq"
++ button "Irish"
++ button "Italian"
++ button "Japanese"
++ button "Javanese"
++ button "Kalaallisut"
++ button "Kannada"
++ button "Kanuri"
++ button "Kashmiri"
++ button "Khmer"
++ button "Kikuyu"
++ button "Kinyarwanda"
++ button "Komi"
++ button "Kongo"
++ button "Konkani"
++ button "Korean"
++ button "Krio"
++ button "Kuanyama"
++ button "Kurdish"
++ button "Kyrgyz"
++ button "Lao"
++ button "Latin"
++ button "Latvian"
++ button "Limburgish"
++ button "Lingala"
++ button "Lithuanian"
++ button "Low German"
++ button "Luba-Katanga"
++ button "Luxembourgish"
++ button "Macedonian"
++ button "Maithili"
++ button "Malagasy"
++ button "Malay"
++ button "Malayalam"
++ button "Maltese"
++ button "Manipuri"
++ button "Manx"
++ button "Māori"
++ button "Marathi"
++ button "Marshallese"
++ button "Minangkabau"
++ button "Mongolian"
++ button "Nauru"
++ button "Navajo"
++ button "Ndonga"
++ button "Nepali"
++ button "North Ndebele"
++ button "Northern Sami"
++ button "Northern Sotho"
++ button "Norwegian"
++ button "Nyanja"
++ button "Occitan"
++ button "Odia"
++ button "Ojibwa"
++ button "Oromo"
++ button "Ossetic"
++ button "Pashto"
++ button "Persian"
++ button "Polish"
++ button "Portuguese"
++ button "Punjabi"
++ button "Quechua"
++ button "Romanian"
++ button "Romansh"
++ button "Rundi"
++ button "Samoan"
++ button "Sango"
++ button "Sanskrit"
++ button "Santali"
++ button "Sardinian"
++ button "Scottish Gaelic"
++ button "Serbian"
++ button "Shona"
++ button "Sichuan Yi"
++ button "Sicilian"
++ button "Sindhi"
++ button "Sinhala"
++ button "Slovak"
++ button "Slovenian"
++ button "Somali"
++ button "South Ndebele"
++ button "Southern Sotho"
++ button "Spanish"
++ button "Sundanese"
++ button "Swahili"
++ button "Swati"
++ button "Swedish"
++ button "Tahitian"
++ button "Tajik"
++ button "Tamil"
++ button "Tatar"
++ button "Telugu"
++ button "Thai"
++ button "Tibetan"
++ button "Tigrinya"
++ button "Tok Pisin"
++ button "Tongan"
++ button "Tsonga"
++ button "Tswana"
++ button "Turkish" [current=true]
++ button "Turkmen"
++ button "Ukrainian"
++ button "Urdu"
++ button "Uyghur"
++ button "Uzbek"
++ button "Venda"
++ button "Vietnamese"
++ button "Walloon"
++ button "Welsh"
++ button "Western Frisian"
++ button "Wolof"
++ button "Xhosa"
++ button "Yakut"
++ button "Yiddish"
++ button "Yoruba"
++ button "Zhuang"
++ button "Zulu"
++ button "Қазақ тілі"
++ button "Русский"
+focus web.photo.searchLanguage
+
+== press web.photo.language
+- button "web.photo.language: Turkish" [expanded=true]
++ button "web.photo.language: Turkish" [expanded=false]
+- web.photo.searchLanguage
+- input "web.photo.searchLanguage" [value=""]
+- button "web.photo.detect"
+- ### web.photo.yourLanguages
+- button "Deutsch"
+- button "English"
+- ### web.photo.allLanguages
+- button "Abkhazian"
+- button "Afar"
+- button "Afrikaans"
+- button "Akan"
+- button "Albanian"
+- button "Amharic"
+- button "Arabic"
+- button "Aragonese"
+- button "Armenian"
+- button "Assamese"
+- button "Asturian"
+- button "Avaric"
+- button "Aymara"
+- button "Azerbaijani"
+- button "Bambara"
+- button "Bangla"
+- button "Bashkir"
+- button "Basque"
+- button "Belarusian"
+- button "Bhojpuri"
+- button "Bislama"
+- button "Bosnian"
+- button "Breton"
+- button "Bulgarian"
+- button "Burmese"
+- button "Cantonese"
+- button "Catalan"
+- button "Cebuano"
+- button "Central Kurdish"
+- button "Čeština"
+- button "Chamorro"
+- button "Chechen"
+- button "Chinese"
+- button "Chuvash"
+- button "Cornish"
+- button "Corsican"
+- button "Croatian"
+- button "Danish"
+- button "Divehi"
+- button "Dutch"
+- button "Dzongkha"
+- button "Esperanto"
+- button "Estonian"
+- button "Ewe"
+- button "Faroese"
+- button "Fijian"
+- button "Filipino"
+- button "Finnish"
+- button "French"
+- button "Fula"
+- button "Galician"
+- button "Ganda"
+- button "Georgian"
+- button "Greek"
+- button "Guarani"
+- button "Gujarati"
+- button "Haitian Creole"
+- button "Hausa"
+- button "Hawaiian"
+- button "Hebrew"
+- button "Herero"
+- button "Hindi"
+- button "Hiri Motu"
+- button "Hmong"
+- button "Hungarian"
+- button "Icelandic"
+- button "Igbo"
+- button "Iloko"
+- button "Indonesian"
+- button "Inuktitut"
+- button "Inupiaq"
+- button "Irish"
+- button "Italian"
+- button "Japanese"
+- button "Javanese"
+- button "Kalaallisut"
+- button "Kannada"
+- button "Kanuri"
+- button "Kashmiri"
+- button "Khmer"
+- button "Kikuyu"
+- button "Kinyarwanda"
+- button "Komi"
+- button "Kongo"
+- button "Konkani"
+- button "Korean"
+- button "Krio"
+- button "Kuanyama"
+- button "Kurdish"
+- button "Kyrgyz"
+- button "Lao"
+- button "Latin"
+- button "Latvian"
+- button "Limburgish"
+- button "Lingala"
+- button "Lithuanian"
+- button "Low German"
+- button "Luba-Katanga"
+- button "Luxembourgish"
+- button "Macedonian"
+- button "Maithili"
+- button "Malagasy"
+- button "Malay"
+- button "Malayalam"
+- button "Maltese"
+- button "Manipuri"
+- button "Manx"
+- button "Māori"
+- button "Marathi"
+- button "Marshallese"
+- button "Minangkabau"
+- button "Mongolian"
+- button "Nauru"
+- button "Navajo"
+- button "Ndonga"
+- button "Nepali"
+- button "North Ndebele"
+- button "Northern Sami"
+- button "Northern Sotho"
+- button "Norwegian"
+- button "Nyanja"
+- button "Occitan"
+- button "Odia"
+- button "Ojibwa"
+- button "Oromo"
+- button "Ossetic"
+- button "Pashto"
+- button "Persian"
+- button "Polish"
+- button "Portuguese"
+- button "Punjabi"
+- button "Quechua"
+- button "Romanian"
+- button "Romansh"
+- button "Rundi"
+- button "Samoan"
+- button "Sango"
+- button "Sanskrit"
+- button "Santali"
+- button "Sardinian"
+- button "Scottish Gaelic"
+- button "Serbian"
+- button "Shona"
+- button "Sichuan Yi"
+- button "Sicilian"
+- button "Sindhi"
+- button "Sinhala"
+- button "Slovak"
+- button "Slovenian"
+- button "Somali"
+- button "South Ndebele"
+- button "Southern Sotho"
+- button "Spanish"
+- button "Sundanese"
+- button "Swahili"
+- button "Swati"
+- button "Swedish"
+- button "Tahitian"
+- button "Tajik"
+- button "Tamil"
+- button "Tatar"
+- button "Telugu"
+- button "Thai"
+- button "Tibetan"
+- button "Tigrinya"
+- button "Tok Pisin"
+- button "Tongan"
+- button "Tsonga"
+- button "Tswana"
+- button "Turkish" [current=true]
+- button "Turkmen"
+- button "Ukrainian"
+- button "Urdu"
+- button "Uyghur"
+- button "Uzbek"
+- button "Venda"
+- button "Vietnamese"
+- button "Walloon"
+- button "Welsh"
+- button "Western Frisian"
+- button "Wolof"
+- button "Xhosa"
+- button "Yakut"
+- button "Yiddish"
+- button "Yoruba"
+- button "Zhuang"
+- button "Zulu"
+- button "Қазақ тілі"
+- button "Русский"
++ img "web.photo.alt"
++ button "web.photo.zoomIn"
++ Exit
++ Çıkış
+
+== press web.photo.another
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
++ web.photo.isIt(lang=Turkish)
++ button "web.photo.yes"
++ button "Azerbaijani"
++ button "web.photo.otherLanguage"
+
+== press Azerbaijani
+> POST /photo/translate?from=az <image/jpeg>
+- button "web.photo.language: Turkish" [expanded=false]
++ button "web.photo.language: Azerbaijani" [expanded=false]
+- web.photo.isIt(lang=Turkish)
+- button "web.photo.yes"
+- button "Azerbaijani"
+- button "web.photo.otherLanguage"
+focus web.photo.language: Azerbaijani
+
+== choose a photo
+> POST /photo/translate <image/jpeg>
+- button "web.photo.language: Azerbaijani" [expanded=false]
++ button "web.photo.language: Turkish" [expanded=false]
+"
+`;

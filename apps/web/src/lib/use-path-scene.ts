@@ -1,8 +1,9 @@
 import { computed, getCurrentScope, onScopeDispose, ref } from "vue";
+import { type MentorLimit, mentorRefusal } from "../client/mentor-refusal";
 import { api } from "../platform/api";
 import { haptic } from "../platform/haptics";
+import { t } from "../vue/i18n";
 import type { PaidFeatureEmits } from "../vue/paid-features";
-import { type MentorLimit, mentorRefusal } from "./mentor-refusal";
 import type { PathSkill, Phrase, SceneTurn } from "./types";
 
 export interface SceneLine {
@@ -109,7 +110,7 @@ export function usePathScene(
       return true;
     } catch (err) {
       haptic("error");
-      const refusal = mentorRefusal(err, failed);
+      const refusal = mentorRefusal(t, err, failed);
       if (refusal.locked) onLocked(refusal.locked);
       limit.value = refusal.limit;
       errorText.value = refusal.text;

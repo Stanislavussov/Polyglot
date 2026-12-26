@@ -124,7 +124,7 @@ import { RadioSound } from "../lib/radio/sound";
 import { loadRadio, type RadioSettings, saveRadio } from "../lib/radio/store";
 import { settings } from "../vue/settings";
 import type { PlayedPhrase } from "../lib/use-game-phrases";
-import { useSaves } from "../lib/use-saves";
+import { useSaves } from "../vue/use-saves";
 import BackLink from "./BackLink.vue";
 import GameLevel from "./GameLevel.vue";
 import GameNext from "./GameNext.vue";

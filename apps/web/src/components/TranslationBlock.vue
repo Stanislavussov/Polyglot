@@ -73,7 +73,7 @@ import { haptic } from "../platform/haptics";
 import { t } from "../vue/i18n";
 import { toast } from "../vue/toast";
 import type { TranslateTarget } from "../lib/types";
-import type { FoldState } from "../lib/use-card-details";
+import type { FoldState } from "../client/card-details";
 import CardFold from "./CardFold.vue";
 import LazyFold from "./LazyFold.vue";
 import ExampleList from "./ExampleList.vue";

@@ -9,14 +9,14 @@
     >
       <label class="sr-only" :for="id">{{ label ?? placeholder }}</label>
       <!-- While a voice note is recorded or read, the wave takes the text's place; the box keeps its height. -->
-      <div v-if="voice.recording.value || voice.transcribing.value" class="flex min-h-32 items-center px-2 py-2 md:min-h-20">
+      <div v-if="voice" class="flex min-h-32 items-center px-2 py-2 md:min-h-20">
         <VoiceWave
-          :level="voice.level"
-          :processing="voice.transcribing.value"
-          :label="voice.transcribing.value ? t('web.voice.processing') : t('web.voice.listening')"
+          :level="composer.level"
+          :processing="voice === 'reading'"
+          :label="t(voice === 'reading' ? 'web.voice.processing' : 'web.voice.listening')"
         />
       </div>
-      <div v-show="!voice.recording.value && !voice.transcribing.value" class="relative">
+      <div v-show="!voice" class="relative">
         <textarea
           :id="id"
           :class="{ 'pr-12': canPaste || modelValue !== '' }"
@@ -57,14 +57,14 @@
         </button>
       </div>
       <div class="flex items-center gap-1 sm:gap-2">
-        <slot name="tools" :voice-busy="voice.recording.value || voice.transcribing.value" />
+        <slot name="tools" :voice-busy="voice !== null" />
         <!-- Idle: the mic. Recording: Stop puts the words into the box to check first; the send button sends at once. -->
         <VoiceButton
-          v-if="voiceAvailable"
+          v-if="client.microphone.get().available"
           :access="featureAccess('voiceInput')"
-          :recording="voice.recording.value"
-          :disabled="busy || voice.transcribing.value"
-          @start="voice.start()"
+          :recording="voice === 'recording'"
+          :disabled="busy || voice === 'reading'"
+          @start="composer.record()"
           @stop="finishVoice(false)"
           @locked="showPlansFor"
         />
@@ -100,8 +100,8 @@
     <slot />
     <!-- Errors and questions about what was typed sit right by the box. -->
     <div class="mt-4 space-y-2 empty:hidden" aria-live="polite">
-      <p v-if="voice.errorKey.value" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
-        {{ t(voice.errorKey.value, voice.errorParams.value) }}
+      <p v-if="error" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
+        {{ t(error.key, error.params) }}
       </p>
       <slot name="notice" />
     </div>
@@ -110,11 +110,12 @@
 
 <script setup lang="ts">
 import { ArrowUp, ClipboardPaste, LoaderCircle, X } from "lucide-vue-next";
-import { pastedText } from "../lib/clipboard-paste";
-import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, useTemplateRef, watch } from "vue";
+import { createComposer, joinSpoken } from "../client/composer";
+import { client } from "../vue/client";
 import { t } from "../vue/i18n";
-import { joinSpoken, useVoiceInput, voiceAvailable } from "../lib/use-voice-input";
 import { featureAccess, showPlansFor } from "../vue/paid-features";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import VoiceButton from "./VoiceButton.vue";
 import VoiceWave from "./VoiceWave.vue";
 
@@ -135,21 +136,20 @@ const emit = defineEmits<{ "update:modelValue": [value: string]; submit: []; can
 const el = useTemplateRef<HTMLTextAreaElement>("el");
 defineExpose({ el });
 
+const composer = useScreen(createComposer);
+const { voice, error } = fieldsOf(composer);
 
-const voice = useVoiceInput(showPlansFor);
-onBeforeUnmount(voice.cancel);
-
-const working = computed(() => props.busy || voice.transcribing.value);
-const canSend = computed(() => voice.recording.value || (!working.value && props.modelValue.trim() !== ""));
+const working = computed(() => props.busy || voice.value === "reading");
+const canSend = computed(() => voice.value === "recording" || (!working.value && props.modelValue.trim() !== ""));
 
 function send(): void {
-  if (voice.recording.value) void finishVoice(true);
+  if (voice.value === "recording") void finishVoice(true);
   else if (canSend.value) emit("submit");
 }
 
 // The words join what was typed, so a misheard word can be fixed before sending; the send button skips that step.
 async function finishVoice(sendNow: boolean): Promise<void> {
-  const spoken = await voice.finish();
+  const spoken = await composer.finish();
   if (spoken === null) return;
   emit("update:modelValue", joinSpoken(props.modelValue, spoken, props.maxLength));
   // A tick first: a parent holding the text through its own v-model sees the words only after the next render.
@@ -164,16 +164,11 @@ function clear(): void {
   el.value?.focus();
 }
 
-// Clipboard reading needs a secure page and a browser that offers it; without it the long-press menu still pastes.
-const canPaste = typeof navigator !== "undefined" && typeof navigator.clipboard?.readText === "function";
+const canPaste = composer.canPaste();
 
 async function paste(): Promise<void> {
-  try {
-    const text = pastedText(await navigator.clipboard.readText(), props.maxLength);
-    if (text !== "") emit("update:modelValue", text);
-  } catch {
-    // Permission refused: nothing to paste, the box just takes focus for a manual paste.
-  }
+  const text = await composer.paste(props.maxLength);
+  if (text !== "") emit("update:modelValue", text);
   el.value?.focus();
 }
 

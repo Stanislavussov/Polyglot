@@ -7,9 +7,9 @@
       v-model="text"
       :placeholder="t('web.learn.grammar.placeholder')"
       :submit-label="t('web.learn.grammar')"
-      :max-length="MAX_TEXT"
+      :max-length="MAX_GRAMMAR_TEXT"
       :busy="busy"
-      @submit="check"
+      @submit="grammar.check(text)"
     >
       <template #tools="{ voiceBusy }"><slot name="tools" :busy="busy || voiceBusy" /></template>
       <template #notice>
@@ -51,50 +51,18 @@
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { ApiError } from "../lib/api-error";
+import { createGrammarCheck, MAX_GRAMMAR_TEXT } from "../client/grammar";
 import { t } from "../vue/i18n";
-import { practiceStep } from "../vue/practice-log";
-import type { GrammarResult } from "../lib/learn-types";
-import { learnApi } from "../platform/learn-api";
+import { fieldsOf, useScreen } from "../vue/use-screen";
 import ComposerCard from "./ComposerCard.vue";
 import LimitNotice from "./LimitNotice.vue";
-
-const MAX_TEXT = 1000;
 
 defineProps<{ id: string }>();
 const text = defineModel<string>("text", { default: "" });
 const composer = ref<InstanceType<typeof ComposerCard> | null>(null);
 const el = computed(() => composer.value?.el ?? null);
-const busy = ref(false);
-const result = ref<GrammarResult | null>(null);
+const grammar = useScreen(createGrammarCheck);
+const { busy, result, limit, errorText } = fieldsOf(grammar);
 const empty = computed(() => !busy.value && result.value === null);
 defineExpose({ el, empty });
-const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
-const errorText = ref<string | null>(null);
-
-async function check(): Promise<void> {
-  if (busy.value || text.value.trim() === "") return;
-  busy.value = true;
-  limit.value = null;
-  errorText.value = null;
-  practiceStep("grammar", "started");
-  try {
-    result.value = await learnApi.grammarCheck(text.value.trim());
-    if (result.value.status === "checked") practiceStep("grammar", "finished");
-  } catch (err) {
-    result.value = null;
-    if (err instanceof ApiError && err.code === "grammar_limit") {
-      const max = err.body.limit ?? 0;
-      errorText.value = max > 0 ? t("web.learn.grammar.limit", { limit: max }) : t("web.learn.grammar.notInPlan");
-    } else if (err instanceof ApiError && err.code === "limit") {
-      limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };
-    } else if (err instanceof ApiError && err.code === "too_long") {
-      errorText.value = t("web.learn.grammar.tooLong", { max: MAX_TEXT });
-    } else {
-      errorText.value = t("web.learn.grammar.error");
-    }
-  } finally {
-    busy.value = false;
-  }
-}
 </script>

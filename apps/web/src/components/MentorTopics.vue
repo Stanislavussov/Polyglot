@@ -23,7 +23,7 @@
 <script setup lang="ts">
 import { Trash2 } from "lucide-vue-next";
 import { t } from "../vue/i18n";
-import type { MentorThread } from "../lib/mentor-threads";
+import type { MentorThread } from "../client/mentor-threads";
 
 defineProps<{ threads: MentorThread[] }>();
 const emit = defineEmits<{ open: [thread: MentorThread]; forget: [thread: MentorThread] }>();

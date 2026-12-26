@@ -1,0 +1,657 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`goes from the native language to the demo 1`] = `
+"
+== open /welcome/
+> GET /settings
+> GET /onboarding
+> GET /me
+> POST /onboarding/step {"step":"native"}
+# web.welcome.title
+web.welcome.step(current=1, total=4)
+## web.welcome.native
+button "English" [pressed=false]
+button "Русский" [pressed=true]
+button "Deutsch" [pressed=false]
+button "Čeština" [pressed=false]
+button "Қазақ тілі" [pressed=false]
+
+== press English
+> PATCH /settings {"nativeLang":"en","interfaceLang":"en","timezone":"UTC"}
+> POST /onboarding/step {"step":"languages"}
+- web.welcome.step(current=1, total=4)
+- ## web.welcome.native
+- button "English" [pressed=false]
+- button "Русский" [pressed=true]
+- button "Deutsch" [pressed=false]
++ web.welcome.step(current=2, total=4)
++ ## web.welcome.learning
++ button "Русский" [pressed=false]
++ button "Deutsch" [pressed=true]
++ button "web.welcome.back"
++ button "web.welcome.next"
+focus web.welcome.learning
+
+== press Čeština
+- button "Čeština" [pressed=false]
++ button "Čeština" [pressed=true]
+
+== press web.welcome.next
+> PATCH /settings {"learningLangs":["de","cs"]}
+- web.welcome.step(current=2, total=4)
+- ## web.welcome.learning
+- button "Русский" [pressed=false]
+- button "Deutsch" [pressed=true]
+- button "Čeština" [pressed=true]
+- button "Қазақ тілі" [pressed=false]
++ web.welcome.step(current=3, total=4)
++ ## web.level.question
++ web.level.hint
++ Deutsch
++ combobox "B2 · web.level.B2" [expanded=false]
++ Čeština
++ combobox "B1 · web.level.B1" [expanded=false]
+focus web.level.question
+
+== press web.welcome.next
+> POST /onboarding/step {"step":"demo"}
+> GET /onboarding
+> GET /dictionaries
+- web.welcome.step(current=3, total=4)
+- ## web.level.question
+- web.level.hint
++ web.welcome.step(current=4, total=4)
++ ## web.welcome.demo
++ button "Hund" [pressed=true]
++ button "pes" [pressed=false]
++ button "Katze" [pressed=false]
+- combobox "B2 · web.level.B2" [expanded=false]
+- Čeština
+- combobox "B1 · web.level.B1" [expanded=false]
++ button "web.translate.save" [expanded=false]
++ button "web.explore.word" [expanded=false]
++ ## Hund
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ Der Hund schläft.
++ Der Hund schläft.
++ Собака спит.
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ button "web.template.customize"
+- button "web.welcome.next"
++ button "web.welcome.finish"
+focus web.welcome.demo
+
+== press web.welcome.back
+- web.welcome.step(current=4, total=4)
+- ## web.welcome.demo
+- button "Hund" [pressed=true]
+- button "pes" [pressed=false]
+- button "Katze" [pressed=false]
++ web.welcome.step(current=3, total=4)
++ ## web.level.question
++ web.level.hint
+- button "web.translate.save" [expanded=false]
+- button "web.explore.word" [expanded=false]
+- ## Hund
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=Köter)"
+- web.translate.nativeMeaning: собака
+- button "web.translate.aboutSource"
+- Der Hund schläft.
+- Der Hund schläft.
+- Собака спит.
+- button "web.dictionary.askEtymology"
+- Русский
+- button "web.translate.copyLabel(text=собака)"
+- собака
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- button "web.dictionary.details"
+- Common word.
+- ### web.translate.alternatives
+- пёс
+- Der Hund schläft.
+- Собака спит.
+- Der Hund schläft.
+- Собака спит.
+- English
+- button "web.translate.copyLabel(text=dog)"
+- dog
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- button "web.dictionary.details"
+- Common word.
+- ### web.translate.alternatives
+- пёс
+- Der Hund schläft.
+- Собака спит.
+- Der Hund schläft.
+- Собака спит.
+- button "web.template.customize"
++ combobox "B2 · web.level.B2" [expanded=false]
++ Čeština
++ combobox "B1 · web.level.B1" [expanded=false]
+- button "web.welcome.finish"
++ button "web.welcome.next"
+focus web.level.question
+
+== press web.welcome.next
+> POST /onboarding/step {"step":"demo"}
+> GET /onboarding
+> GET /dictionaries
+- web.welcome.step(current=3, total=4)
+- ## web.level.question
+- web.level.hint
++ web.welcome.step(current=4, total=4)
++ ## web.welcome.demo
++ button "Hund" [pressed=true]
++ button "pes" [pressed=false]
++ button "Katze" [pressed=false]
+- combobox "B2 · web.level.B2" [expanded=false]
+- Čeština
+- combobox "B1 · web.level.B1" [expanded=false]
++ button "web.translate.save" [expanded=false]
++ button "web.explore.word" [expanded=false]
++ ## Hund
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=Köter)"
++ web.translate.nativeMeaning: собака
++ button "web.translate.aboutSource"
++ Der Hund schläft.
++ Der Hund schläft.
++ Собака спит.
++ button "web.dictionary.askEtymology"
++ Русский
++ button "web.translate.copyLabel(text=собака)"
++ собака
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ English
++ button "web.translate.copyLabel(text=dog)"
++ dog
++ web.translate.synonyms
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
++ button "web.dictionary.details"
++ Common word.
++ ### web.translate.alternatives
++ пёс
++ Der Hund schläft.
++ Собака спит.
++ Der Hund schläft.
++ Собака спит.
++ button "web.template.customize"
+- button "web.welcome.next"
++ button "web.welcome.finish"
+focus web.welcome.demo
+
+== press web.welcome.finish
+> POST /onboarding/complete {"quick":false}
+- ## web.welcome.demo
+- button "Hund" [pressed=true]
+- button "pes" [pressed=false]
+- button "Katze" [pressed=false]
+- Deutsch
+- button "web.translate.save" [expanded=false]
+- button "web.explore.word" [expanded=false]
+- ## Hund
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=Köter)"
+- web.translate.nativeMeaning: собака
+- button "web.translate.aboutSource"
+- Der Hund schläft.
+- Der Hund schläft.
+- Собака спит.
+- button "web.dictionary.askEtymology"
+- Русский
+- button "web.translate.copyLabel(text=собака)"
+- собака
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- button "web.dictionary.details"
+- Common word.
+- ### web.translate.alternatives
+- пёс
+- Der Hund schläft.
+- Собака спит.
+- Der Hund schläft.
+- Собака спит.
+- English
+- button "web.translate.copyLabel(text=dog)"
+- dog
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- button "web.dictionary.details"
+- Common word.
+- ### web.translate.alternatives
+- пёс
+- Der Hund schläft.
+- Собака спит.
+- Der Hund schläft.
+- Собака спит.
+- button "web.template.customize"
+- button "web.welcome.back"
+- button "web.welcome.finish"
++ web.welcome.done
++ web.welcome.trial(days=7, words=100, extraDays=7)
++ link "web.welcome.start" [/translate/]
+focus web.welcome.done
+"
+`;
+
+exports[`lets a newcomer try words on the real card 1`] = `
+"
+== open /welcome/
+> GET /settings
+> GET /onboarding
+> GET /me
+> GET /dictionaries
+# web.welcome.title
+web.welcome.step(current=4, total=4)
+## web.welcome.demo
+button "Hund" [pressed=true]
+button "pes" [pressed=false]
+button "Katze" [pressed=false]
+Deutsch
+button "web.translate.save" [expanded=false]
+button "web.explore.word" [expanded=false]
+## Hund
+web.translate.synonyms
+button "web.translate.searchSynonym(text=Köter)"
+web.translate.nativeMeaning: собака
+button "web.translate.aboutSource"
+Der Hund schläft.
+Der Hund schläft.
+Собака спит.
+button "web.dictionary.askEtymology"
+Русский
+button "web.translate.copyLabel(text=собака)"
+собака
+web.translate.synonyms
+button "web.translate.searchSynonym(text=пёс)"
+button "web.translate.searchSynonym(text=собачка)"
+button "web.dictionary.details"
+Common word.
+### web.translate.alternatives
+пёс
+Der Hund schläft.
+Собака спит.
+Der Hund schläft.
+Собака спит.
+English
+button "web.translate.copyLabel(text=dog)"
+dog
+web.translate.synonyms
+button "web.translate.searchSynonym(text=пёс)"
+button "web.translate.searchSynonym(text=собачка)"
+button "web.dictionary.details"
+Common word.
+### web.translate.alternatives
+пёс
+Der Hund schläft.
+Собака спит.
+Der Hund schläft.
+Собака спит.
+button "web.template.customize"
+button "web.welcome.back"
+button "web.welcome.finish"
+focus web.welcome.demo
+
+== press web.translate.save
+- # web.welcome.title
+- web.welcome.step(current=4, total=4)
+- ## web.welcome.demo
+- button "Hund" [pressed=true]
+- button "pes" [pressed=false]
+- button "Katze" [pressed=false]
+- button "web.translate.save" [expanded=false]
++ button "web.translate.save" [expanded=true]
+- button "web.welcome.back"
+- button "web.welcome.finish"
++ menu ""
++ web.translate.saveTo
++ menuitem "Main128"
++ menuitem "Travel12345"
+focus web.translate.save
+
+== press Travel
+> POST /translate/save {"token":"tok"}
+> POST /dictionary/1/dictionaries {"to":2}
++ # web.welcome.title
++ web.welcome.step(current=4, total=4)
++ ## web.welcome.demo
++ button "Hund" [pressed=true]
++ button "pes" [pressed=false]
++ button "Katze" [pressed=false]
+- button "web.translate.save" [expanded=true]
++ button "web.translate.removeFromDictionary"
+- menu ""
+- web.translate.saveTo
+- menuitem "Main128"
+- menuitem "Travel12345"
++ button "web.welcome.back"
++ button "web.welcome.finish"
++ web.translate.savedToDictionary
+focus lost
+
+== press Katze
+> POST /translate {"text":"Katze","sourceLang":"de","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+- button "Hund" [pressed=true]
++ button "Hund" [pressed=false]
+- button "Katze" [pressed=false]
++ button "Katze" [pressed=true]
+- button "web.translate.removeFromDictionary"
++ button "web.translate.save" [expanded=false]
+- ## Hund
++ ## Katze
+
+== press Hund
+- button "Hund" [pressed=false]
++ button "Hund" [pressed=true]
+- button "Katze" [pressed=true]
++ button "Katze" [pressed=false]
+- button "web.translate.save" [expanded=false]
++ button "web.translate.removeFromDictionary"
+- ## Katze
++ ## Hund
+
+== press web.translate.aboutSource
+
+== press web.translate.aboutSource
+
+== press web.translate.removeFromDictionary
+> DELETE /dictionary/1
+- button "web.translate.removeFromDictionary"
++ button "web.translate.save"
+- web.translate.savedToDictionary
++ web.translate.removed
+focus lost
+
+== press pes
+> POST /translate {"text":"pes","sourceLang":"cs","once":true,"lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+- button "Hund" [pressed=true]
+- button "pes" [pressed=false]
++ button "Hund" [pressed=false]
++ button "pes" [pressed=true]
+- button "web.translate.save"
+- button "web.explore.word" [expanded=false]
++ button "web.audio.listen" [disabled]
++ button "web.translate.save" [disabled]
++ button "web.explore.word" [disabled]
+- button "web.translate.searchSynonym(text=Köter)"
++ Köter
+- button "web.dictionary.askEtymology"
++ button "web.dictionary.askEtymology" [disabled=true]
++ button "web.audio.listen" [disabled]
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
++ пёс
++ собачка
++ button "web.audio.listen" [disabled]
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
++ пёс
++ собачка
+- button "web.template.customize"
++ button "web.template.customize" [disabled]
+
+== press Hund
+- button "Hund" [pressed=false]
+- button "pes" [pressed=true]
++ button "Hund" [pressed=true]
++ button "pes" [pressed=false]
+- button "web.audio.listen" [disabled]
+- button "web.translate.save" [disabled]
+- button "web.explore.word" [disabled]
++ button "web.translate.save"
++ button "web.explore.word" [expanded=false]
+- Köter
++ button "web.translate.searchSynonym(text=Köter)"
+- button "web.dictionary.askEtymology" [disabled=true]
++ button "web.dictionary.askEtymology"
+- button "web.audio.listen" [disabled]
+- пёс
+- собачка
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
+- button "web.audio.listen" [disabled]
+- пёс
+- собачка
++ button "web.translate.searchSynonym(text=пёс)"
++ button "web.translate.searchSynonym(text=собачка)"
+- button "web.template.customize" [disabled]
++ button "web.template.customize"
+
+== the late answer
+
+== press pes
+> POST /translate {"text":"pes","sourceLang":"cs","once":true,"lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
++ alert ""
++ web.translate.timeout
+
+== press pes
+> POST /translate {"text":"pes","sourceLang":"cs","once":true,"lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+> GET /plan
+- # web.welcome.title
+- web.welcome.step(current=4, total=4)
+- ## web.welcome.demo
+- button "Hund" [pressed=true]
+- button "pes" [pressed=false]
+- button "Katze" [pressed=false]
+- alert ""
+- web.translate.timeout
+- button "web.welcome.back"
+- button "web.welcome.finish"
++ dialog ""
++ ## web.plan.feature.clarification
++ button "web.dictionary.close"
++ web.paid.includedIn(plans=Pro)
++ web.plan.current(plan=Plus)
++ Free€0
++ Plus€5web.plan.yourPlan
++ Pro€10
++ button "web.paid.short.clarification" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.video" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.pronunciation" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.voiceInput" [expanded=false]
++ web.paid.no
++ web.paid.no
++ web.paid.yes
++ button "web.paid.short.photoTranslate" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.mentor" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.etymology" [expanded=false]
++ web.paid.no
++ web.paid.yes
++ web.paid.yes
++ button "web.paid.short.translations" [expanded=false]
++ 30
++ web.paid.unlimited
++ web.paid.unlimited
++ button "web.paid.short.extension" [expanded=false]
++ 30
++ 150
++ 300
++ button "web.dictionary.close"
++ link "web.limit.seePlans" [/plan/]
+focus web.dictionary.close
+
+== key Escape
++ # web.welcome.title
++ web.welcome.step(current=4, total=4)
++ ## web.welcome.demo
++ button "Hund" [pressed=true]
++ button "pes" [pressed=false]
++ button "Katze" [pressed=false]
+- dialog ""
+- ## web.plan.feature.clarification
+- button "web.dictionary.close"
+- web.paid.includedIn(plans=Pro)
+- web.plan.current(plan=Plus)
+- Free€0
+- Plus€5web.plan.yourPlan
+- Pro€10
+- button "web.paid.short.clarification" [expanded=false]
+- web.paid.no
+- web.paid.no
+- web.paid.yes
+- button "web.paid.short.video" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.pronunciation" [expanded=false]
+- web.paid.no
+- web.paid.no
+- web.paid.yes
+- button "web.paid.short.voiceInput" [expanded=false]
+- web.paid.no
+- web.paid.no
+- web.paid.yes
+- button "web.paid.short.photoTranslate" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.mentor" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.etymology" [expanded=false]
+- web.paid.no
+- web.paid.yes
+- web.paid.yes
+- button "web.paid.short.translations" [expanded=false]
+- 30
+- web.paid.unlimited
+- web.paid.unlimited
+- button "web.paid.short.extension" [expanded=false]
+- 30
+- 150
+- 300
+- button "web.dictionary.close"
+- link "web.limit.seePlans" [/plan/]
++ button "web.welcome.back"
++ button "web.welcome.finish"
+focus pes
+
+== wait 500 ms
+
+== press web.translate.searchSynonym(text=Köter)
+> POST /translate {"text":"Köter","sourceLang":"de","lazyDetails":true}
+> scrolls to Deutsch web.translate.save Hund web.tran
+- button "Hund" [pressed=true]
++ button "Hund" [pressed=false]
+- button "web.translate.save"
++ button "web.translate.save" [expanded=false]
+- ## Hund
++ ## Köter
+focus lost
+
+== press web.template.customize
+> GET /template
+- # web.welcome.title
+- web.welcome.step(current=4, total=4)
+- ## web.welcome.demo
+- button "Hund" [pressed=false]
+- button "pes" [pressed=false]
+- button "Katze" [pressed=false]
+- ### web.translate.alternatives
+- пёс
+- ### web.translate.alternatives
+- пёс
+- button "web.welcome.back"
+- button "web.welcome.finish"
++ dialog ""
++ ## web.template.title
++ button "web.dictionary.close"
++ web.template.hint
++ checkbox "web.template.field.synonyms" [checked]
++ web.template.field.synonyms
++ checkbox "web.template.field.examples" [checked]
++ web.template.field.examples
++ checkbox "web.template.field.alternatives" [unchecked]
++ web.template.field.alternatives
++ checkbox "web.template.field.equivalentNote" [checked]
++ web.template.field.equivalentNote
++ checkbox "web.template.field.connotationWarning" [checked]
++ web.template.field.connotationWarning
++ button "web.dictionary.close"
+focus web.dictionary.close
+
+== press web.template.field.synonyms
+> PUT /template {"fields":{"synonyms":false,"examples":true,"alternatives":false,"equivalentNote":true,"connotationWarning":true}}
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=Köter)"
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- web.translate.synonyms
+- button "web.translate.searchSynonym(text=пёс)"
+- button "web.translate.searchSynonym(text=собачка)"
+- checkbox "web.template.field.synonyms" [checked]
++ checkbox "web.template.field.synonyms" [unchecked]
++ alert ""
++ web.common.error
+"
+`;

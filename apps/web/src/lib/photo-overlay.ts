@@ -49,6 +49,13 @@ export function fitText(text: string, box: { width: number; height: number }, me
   return { ...(flat ?? { fontSize: MIN_FONT, lines: [text] }), turned: false };
 }
 
+/** RGBA, row by row, as a canvas gives it. */
+export interface Pixels {
+  data: Uint8ClampedArray;
+  width: number;
+  height: number;
+}
+
 export type Rgb = readonly [number, number, number];
 
 export interface Ink {
@@ -137,7 +144,7 @@ export interface Room {
  * The space a translation may take around its original, read from the photo itself: the model names only the texts it
  * translates, so a price beside a dish is known to nobody but the pixels.
  */
-export function roomAround(image: Pick<ImageData, "data" | "width" | "height">, box: Box, paper: Rgb): Room {
+export function roomAround(image: Pixels, box: Box, paper: Rgb): Room {
   const { data, width, height } = image;
   const [x0, x1] = [Math.floor(box.x * width), Math.min(width, Math.ceil((box.x + box.width) * width))];
   const [y0, y1] = [Math.floor(box.y * height), Math.min(height, Math.ceil((box.y + box.height) * height))];

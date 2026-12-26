@@ -9,84 +9,101 @@
  * 5. The words join what was already typed, never replace it, and never pass the box's limit.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError } from "./api-error";
+import { ApiError } from "../lib/api-error";
+import { createComposer, joinSpoken } from "./composer";
 
 const transcribe = vi.fn();
-vi.mock("../platform/api", async (original) => ({
-  ...(await original<typeof import("../platform/api")>()),
-  api: { transcribe: (...args: unknown[]) => transcribe(...args) },
-}));
-const startWavRecording = vi.fn();
-vi.mock("./wav-recorder", () => ({ startWavRecording: () => startWavRecording() }));
-
-const { joinSpoken, useVoiceInput, voiceAvailable } = await import("./use-voice-input");
-
+const start = vi.fn();
+const read = vi.fn();
 const onLocked = vi.fn();
+const off = vi.fn();
+const open = () =>
+  createComposer({
+    api: { transcribe },
+    clipboard: { read, readable: () => true, write: vi.fn() },
+    microphone: { off },
+    offers: { show: onLocked },
+    recorder: { available: () => true, start },
+  });
 
 function fakeRecording() {
   return { stop: vi.fn().mockResolvedValue(new Blob()), cancel: vi.fn(), level: () => 0.5 };
 }
 
 beforeEach(() => {
-  transcribe.mockReset();
-  startWavRecording.mockReset();
-  onLocked.mockReset();
-  voiceAvailable.value = true;
+  for (const mock of [transcribe, start, read, onLocked, off]) mock.mockReset();
 });
 
-describe("useVoiceInput", () => {
+describe("createComposer", () => {
   it("records, then returns the words it read", async () => {
-    startWavRecording.mockResolvedValue(fakeRecording());
+    start.mockResolvedValue(fakeRecording());
     transcribe.mockResolvedValue({ text: "hola" });
-    const voice = useVoiceInput(onLocked);
-    await voice.start();
-    expect(voice.recording.value).toBe(true);
+    const voice = open();
+    await voice.record();
+    expect(voice.get().voice).toBe("recording");
     expect(voice.level()).toBe(0.5);
 
     const pending = voice.finish();
-    expect(voice.recording.value).toBe(false);
-    expect(voice.transcribing.value).toBe(true);
+    expect(voice.get().voice).toBe("reading");
     expect(await pending).toBe("hola");
-    expect(voice.transcribing.value).toBe(false);
+    expect(voice.get().voice).toBeNull();
   });
 
   it("says the microphone was refused", async () => {
-    startWavRecording.mockRejectedValue(new Error("denied"));
-    const voice = useVoiceInput(onLocked);
-    await voice.start();
-    expect(voice.recording.value).toBe(false);
-    expect(voice.errorKey.value).toBe("web.voice.denied");
+    start.mockRejectedValue(new Error("denied"));
+    const voice = open();
+    await voice.record();
+    expect(voice.get().voice).toBeNull();
+    expect(voice.get().error?.key).toBe("web.voice.denied");
   });
 
   it.each([
     [new ApiError(422, { code: "voice_too_long", max: 60 }), "web.voice.tooLong"],
     [new Error("network"), "web.voice.failed"],
   ])("says why reading failed (%s)", async (error, key) => {
-    startWavRecording.mockResolvedValue(fakeRecording());
+    start.mockResolvedValue(fakeRecording());
     transcribe.mockRejectedValue(error);
-    const voice = useVoiceInput(onLocked);
-    await voice.start();
+    const voice = open();
+    await voice.record();
     expect(await voice.finish()).toBeNull();
-    expect(voice.errorKey.value).toBe(key);
+    expect(voice.get().error?.key).toBe(key);
   });
 
   it("hands a refused feature's id to the place, not an error", async () => {
-    startWavRecording.mockResolvedValue(fakeRecording());
+    start.mockResolvedValue(fakeRecording());
     transcribe.mockRejectedValue(new ApiError(403, { code: "feature_locked", feature: "voiceInput" }));
-    const voice = useVoiceInput(onLocked);
-    await voice.start();
+    const voice = open();
+    await voice.record();
     expect(await voice.finish()).toBeNull();
     expect(onLocked).toHaveBeenCalledWith("voiceInput");
-    expect(voice.errorKey.value).toBeNull();
+    expect(voice.get().error).toBeNull();
+  });
+
+  it("lets the microphone go when the box closed while the learner was asked for it", async () => {
+    const recording = fakeRecording();
+    start.mockResolvedValue(recording);
+    const voice = open();
+    const started = voice.record();
+    voice.stop();
+    await started;
+    expect(recording.cancel).toHaveBeenCalledOnce();
+    expect(voice.get().voice).toBeNull();
+  });
+
+  it("pastes within the limit, and nothing when the clipboard is refused", async () => {
+    read.mockResolvedValueOnce(" hola amigo ");
+    expect(await open().paste(4)).toBe("hola");
+    read.mockRejectedValueOnce(new Error("denied"));
+    expect(await open().paste(4)).toBe("");
   });
 
   it("hides the mic everywhere when voice is off", async () => {
-    startWavRecording.mockResolvedValue(fakeRecording());
+    start.mockResolvedValue(fakeRecording());
     transcribe.mockRejectedValue(new ApiError(404, { code: "voice_off" }));
-    const voice = useVoiceInput(onLocked);
-    await voice.start();
+    const voice = open();
+    await voice.record();
     await voice.finish();
-    expect(voiceAvailable.value).toBe(false);
+    expect(off).toHaveBeenCalledOnce();
   });
 });
 

@@ -1,7 +1,7 @@
 import type { PaidFeatureId } from "@polyglot/core/paid-features";
-import { t } from "../vue/i18n";
-import { ApiError } from "./api-error";
-import { lockedFeature } from "./locked-feature";
+import { isApiError } from "../lib/api-error";
+import { lockedFeature } from "../lib/locked-feature";
+import type { Language } from "./language";
 
 export const MAX_MENTOR_QUESTION = 1000;
 
@@ -12,12 +12,13 @@ export interface MentorLimit {
 
 /** Why the mentor did not answer, said in one of three ways. `failed`: what to say when nothing better is known. */
 export function mentorRefusal(
-  err: unknown,
+  t: Language["t"],
+  error: unknown,
   failed: string,
 ): { locked: PaidFeatureId | null; limit: MentorLimit | null; text: string | null } {
-  const locked = lockedFeature(err);
+  const locked = lockedFeature(error);
   if (locked) return { locked, limit: null, text: null };
-  const { code, body } = err instanceof ApiError ? err : { code: undefined, body: {} as ApiError["body"] };
+  const { code, body } = isApiError(error) ? error : { code: undefined, body: {} };
   if (code === "limit") {
     return { locked: null, limit: { reason: body.reason as MentorLimit["reason"], resetAt: body.resetAt }, text: null };
   }

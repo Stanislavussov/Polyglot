@@ -8,11 +8,9 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { api } from "../platform/api";
-import { settings } from "../vue/settings";
-import { ApiError } from "./api-error";
-import type { PhotoTranslation, Settings } from "./types";
-import { usePhotoTranslation } from "./use-photo-translation";
+import { ApiError } from "../lib/api-error";
+import type { PhotoTranslation } from "../lib/types";
+import { createPhotoTranslation, languageQuestion, photoLanguage } from "./photo-translation";
 
 const jpeg = new Blob();
 const photo = (sourceLang: string, otherLangs: string[] = []): PhotoTranslation => ({
@@ -20,55 +18,59 @@ const photo = (sourceLang: string, otherLangs: string[] = []): PhotoTranslation 
   otherLangs,
   blocks: [],
 });
-const send = vi.spyOn(api, "photoTranslate");
-const store = new Map<string, string>();
+const send = vi.fn<(jpeg: Blob, from: string | null) => Promise<PhotoTranslation>>();
+const kept = new Map<string, string>();
+const open = (onLocked = vi.fn()) =>
+  createPhotoTranslation(
+    {
+      api: { photoTranslate: send },
+      settings: { isOwnLanguage: (code) => code === "cs" || code === "ru" },
+      storage: { get: (key) => kept.get(key) ?? null, set: (key, value) => !!kept.set(key, value ?? "") },
+    },
+    onLocked,
+  );
 
 beforeEach(() => {
   send.mockReset();
-  store.clear();
-  vi.stubGlobal("localStorage", {
-    getItem: (key: string) => store.get(key) ?? null,
-    setItem: (key: string, value: string) => store.set(key, value),
-  });
-  settings.value = { nativeLang: "ru", learningLangs: ["cs"], languages: [] } as unknown as Settings;
+  kept.clear();
 });
 
-describe("usePhotoTranslation", () => {
+describe("createPhotoTranslation", () => {
   it("asks about a new language once, and never about the learner's own", async () => {
-    const photos = usePhotoTranslation(vi.fn());
+    const photos = open();
     send.mockResolvedValue(photo("cs"));
     await photos.translate(jpeg);
-    expect(photos.question.value).toEqual([]);
+    expect(languageQuestion(photos.get())).toEqual([]);
 
     send.mockResolvedValue(photo("tr"));
     await photos.translate(jpeg);
-    expect(photos.question.value).toEqual(["tr"]);
+    expect(languageQuestion(photos.get())).toEqual(["tr"]);
     photos.confirm();
-    expect(photos.question.value).toEqual([]);
+    expect(languageQuestion(photos.get())).toEqual([]);
     await photos.translate(jpeg);
-    expect(photos.question.value).toEqual([]);
+    expect(languageQuestion(photos.get())).toEqual([]);
   });
 
   it("asks every time when the text could be in several languages", async () => {
-    const photos = usePhotoTranslation(vi.fn());
+    const photos = open();
     send.mockResolvedValue(photo("hr", ["sr", "sl"]));
     await photos.translate(jpeg);
     photos.confirm();
     await photos.translate(jpeg);
-    expect(photos.question.value).toEqual(["hr", "sr", "sl"]);
+    expect(languageQuestion(photos.get())).toEqual(["hr", "sr", "sl"]);
   });
 
   it("reads the photo again as the language the learner named", async () => {
-    const photos = usePhotoTranslation(vi.fn());
+    const photos = open();
     send.mockResolvedValue(photo("sl"));
     await photos.translate(jpeg, "sl");
     expect(send).toHaveBeenCalledWith(jpeg, "sl");
-    expect(photos.language.value).toBe("sl");
-    expect(photos.question.value).toEqual([]);
+    expect(photoLanguage(photos.get())).toBe("sl");
+    expect(languageQuestion(photos.get())).toEqual([]);
   });
 
   it("drops a late answer about the photo before", async () => {
-    const photos = usePhotoTranslation(vi.fn());
+    const photos = open();
     let answer: (value: PhotoTranslation) => void = () => undefined;
     send.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
     const first = photos.translate(jpeg);
@@ -76,25 +78,25 @@ describe("usePhotoTranslation", () => {
     await photos.translate(jpeg);
     answer(photo("el"));
     await first;
-    expect(photos.language.value).toBe("tr");
-    expect(photos.busy.value).toBe(false);
+    expect(photoLanguage(photos.get())).toBe("tr");
+    expect(photos.get().busy).toBe(false);
   });
 
   it("tells a locked plan, a spent day and an unreadable photo apart", async () => {
     const onLocked = vi.fn();
-    const photos = usePhotoTranslation(onLocked);
+    const photos = open(onLocked);
     send.mockRejectedValueOnce(new ApiError(403, { code: "feature_locked", feature: "photoTranslate" }));
     await photos.translate(jpeg);
     expect(onLocked).toHaveBeenCalledWith("photoTranslate");
-    expect(photos.errorKey.value).toBeNull();
+    expect(photos.get().errorKey).toBeNull();
 
     send.mockRejectedValueOnce(new ApiError(429, { code: "limit", resetAt: "2026-12-26T00:00:00Z" }));
     await photos.translate(jpeg);
-    expect(photos.limit.value).toEqual({ resetAt: "2026-12-26T00:00:00Z" });
+    expect(photos.get().limit).toEqual({ resetAt: "2026-12-26T00:00:00Z" });
 
     send.mockRejectedValueOnce(new ApiError(422, { code: "no_text" }));
     await photos.translate(jpeg);
-    expect(photos.limit.value).toBeNull();
-    expect(photos.errorKey.value).toBe("web.photo.nothing");
+    expect(photos.get().limit).toBeNull();
+    expect(photos.get().errorKey).toBe("web.photo.nothing");
   });
 });

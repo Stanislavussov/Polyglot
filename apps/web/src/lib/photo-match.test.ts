@@ -8,8 +8,8 @@
  *    another translation or another marked word; with no room at all it is left out.
  */
 import { describe, expect, it } from "vitest";
+import { fitWithin } from "../platform/photo-prepare";
 import { type Box, findPrinted, type PrintedWord, placeLabels, wordAt } from "./photo-match";
-import { fitWithin } from "./photo-prepare";
 
 const at = (x: number, y: number, width = 0.1, height = 0.05): Box => ({ x, y, width, height });
 const word = (text: string, x = 0, y = 0): PrintedWord => ({ text, box: at(x, y) });

@@ -1,3 +1,5 @@
+import type { Picture } from "../lib/photo-image";
+import type { PlacedWord } from "../lib/photo-selection";
 import type { Api } from "./api";
 import type { LearnApi } from "./learn-api";
 import type { LessonApi } from "./lesson-api";
@@ -82,9 +84,45 @@ export interface Pages {
   replace: (href: string) => void;
 }
 
-/** Fails when the learner's device does not allow it. */
+/** Reading and writing fail when the learner's device does not allow it. */
 export interface Clipboard {
   write: (text: string) => Promise<void>;
+  /** There is a way to read it at all. */
+  readable: () => boolean;
+  read: () => Promise<string>;
+}
+
+export interface Recording {
+  /** What was said, as a WAV. */
+  stop: () => Promise<Blob>;
+  cancel: () => void;
+  /** How loud it is now, 0 (silence) to 1. */
+  level: () => number;
+}
+
+/** The learner's voice. `start` fails without their leave. */
+export interface Recorder {
+  available: () => boolean;
+  start: () => Promise<Recording>;
+}
+
+export interface Player {
+  /** Resolves when it begins to sound. */
+  play: (sound: Blob) => Promise<void>;
+}
+
+/** A photo upright, no larger than it has to be, and without the place and device a camera writes into it. */
+export interface Photo extends Picture {
+  jpeg: Blob;
+  /** To show it by. */
+  url: string;
+  /** Every printed word and where it is, read on the learner's device. */
+  printed: (lang: string) => Promise<PlacedWord[]>;
+}
+
+export interface Photos {
+  /** Fails for a file that is no photo. */
+  open: (file: Blob) => Promise<Photo>;
 }
 
 /** The plan the server names with every answer. */
@@ -136,9 +174,14 @@ export interface Ports {
   clock: Clock;
   today: TodayStorage;
   storage: DeviceStorage;
+  /** The same, but only until the learner closes the app. */
+  visit: DeviceStorage;
   texts: Texts;
   pages: Pages;
   clipboard: Clipboard;
+  recorder: Recorder;
+  player: Player;
+  photos: Photos;
   serverPlan: ServerPlan;
   serverWrites: ServerWrites;
   presence: Presence;

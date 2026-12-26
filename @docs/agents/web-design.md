@@ -231,7 +231,7 @@ once and the request follows by itself. No greyed-out list, no "Saving…".
   signing in and deleting what cannot be brought back.
 
 `saveNotifications` in `vue/settings.ts` does this for settings: changes go one after another, and a refused one is taken
-back alone. `lib/background-saves.ts` does it for the words of a photo; what a page did not hear the end of is asked again on the next.
+back alone. `client/word-saves.ts` does it for the words of a photo; what a page did not hear the end of is asked again on the next.
 
 ## Accessibility
 
