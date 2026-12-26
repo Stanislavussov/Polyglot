@@ -1493,6 +1493,8 @@ async function pathDayWalk(page, shot) {
   const word = page.locator("article.card h2").first();
   const answer = async (grade) => {
     const before = await word.textContent();
+    // A tap right after a grade is taken for the second of a double tap.
+    await page.waitForTimeout(450);
     await page.locator("article.card .btn-primary").first().click();
     await page.waitForTimeout(450);
     await page.locator(".rating-grades button").nth(grade).click();
@@ -2757,18 +2759,42 @@ async function audit() {
           await page.locator("article.card .btn-primary").dblclick();
           await page.locator(".rating-grades").waitFor();
           if (graded > 0) throw new Error("a double tap on Show answer graded the word");
-          // However long the front, the answer's word ends up above the floating grades (or, on a wide screen, the grades in view).
+          // However long the front, the answer (its word and synonyms) ends up above the floating grades (or, on a wide screen, the grades in view).
           await page.waitForFunction(() => {
             const anchor = document.querySelector(".rating-anchor").getBoundingClientRect();
             const bar = document.querySelector(".rating-bar");
             const floats = getComputedStyle(bar).position === "fixed";
             return anchor.top > 0 && anchor.bottom <= (floats ? bar.getBoundingClientRect().top : innerHeight);
           }, undefined, { timeout: 3000 });
+          // The answer is the translation and its synonyms; everything else waits folded in its row.
+          const spilled = await page.locator("article.card details[open]").count();
+          if (spilled > 0 || !(await page.locator("article.card .rating-anchor").locator("xpath=..").locator(".word-chip").first().isVisible())) throw new Error("the answer is not just the translation and its synonyms");
           await shot("answer");
           await openFolds(page);
           entry.open = await page.evaluate(pageChecks);
           entry.contrast.push(...(await page.evaluate(contrastChecks)));
           await shot("open");
+          // The other way round: the next card's "Show answer" takes the grades' place, and the second tap must not open it.
+          await page.route(/\/api\/review\/\d+(\?|$)/, async (route) => {
+            const next = await page.evaluate(() => fetch("/api/review/next").then((response) => response.json()));
+            await route.fulfill({ json: { ...next, stageUp: null } });
+          });
+          await page.evaluate(() => {
+            const show = "article.card .page-action > .btn-primary";
+            new MutationObserver((_, observer) => {
+              const button = document.querySelector(show);
+              if (!button) return;
+              observer.disconnect();
+              button.click();
+              document.body.dataset.secondTap = "1";
+            }).observe(document.body, { childList: true, subtree: true });
+          });
+          await page.locator(".rating-grades button").nth(2).click();
+          await page.locator("body[data-second-tap]").waitFor();
+          await page.waitForTimeout(450);
+          if (await page.locator(".rating-grades").count()) throw new Error("a double tap on a grade opened the next answer");
+          await page.locator("article.card .page-action > .btn-primary").click();
+          await page.locator(".rating-grades").waitFor();
         }
         report.push(entry);
       } catch (error) {

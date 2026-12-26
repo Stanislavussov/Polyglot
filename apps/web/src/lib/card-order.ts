@@ -40,15 +40,8 @@ export function splitLead<T extends { lang: string; text: string }>(
   return { lead, rest: lead ? items.filter((item) => item !== lead) : items };
 }
 
-/**
- * The review answer's native block folds like a studied language's: the meaning stays in view and the longer note
- * about the word waits in a fold. Without a meaning the note's explanation leads and only its examples fold.
- */
-export function nativeFold(
-  meaning: string | null,
-  usage: { explanation: string; examples: readonly unknown[] } | null,
-): { lead: "meaning" | "usage" | null; hasMore: boolean } {
-  if (meaning) return { lead: "meaning", hasMore: usage !== null };
-  if (usage) return { lead: "usage", hasMore: usage.examples.length > 0 };
-  return { lead: null, hasMore: false };
+/** What the translate card says about the word in view: its meaning, or the note about it when there is no meaning. */
+export function nativeLead(meaning: string | null, explanation: string | undefined): "meaning" | "usage" | null {
+  if (meaning) return "meaning";
+  return explanation ? "usage" : null;
 }
