@@ -1,7 +1,7 @@
 <template>
   <section ref="page" tabindex="-1" class="scroll-mt-24 space-y-4 outline-none">
     <template v-if="scene">
-      <BackLink inside href="/path/" :label="t('web.learn.hub.path.title')" @click="go($event, null)" />
+      <BackLink inside href="/path/" :label="t(pathTitle)" @click="go($event, null)" />
       <h1 class="page-title">{{ scene.skill.title }}</h1>
       <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
       <PathScene
@@ -17,12 +17,12 @@
       />
     </template>
     <template v-else>
-      <h1 v-if="!inSheet" class="page-title">{{ t(open && !free ? "web.learn.hub.path.title" : "web.nav.progress") }}</h1>
+      <h1 v-if="!inSheet" class="page-title">{{ t(open && !free ? pathTitle : "web.nav.progress") }}</h1>
 
       <LevelTest v-if="testing" :key="testing" :lang="testing" :in-sheet="inSheet" @done="show(testing)" @close="testing = null" />
       <template v-else>
         <template v-if="asking || changing">
-          <BackLink v-if="!asking" inside href="/path/" :label="t('web.learn.hub.path.title')" @click.prevent="stay" />
+          <BackLink v-if="!asking" inside href="/path/" :label="t(pathTitle)" @click.prevent="stay" />
           <PathChoice :declined="free" @choose="decide" />
         </template>
         <template v-else-if="open">
@@ -39,11 +39,11 @@
               </ToggleChip>
             </div>
             <PathTopics v-if="topicsOpen" :setting-out="arrived" @next="openPlan" />
-            <template v-else-if="shortOpen && current.plan">
+            <template v-else-if="pickingShort && current.plan">
               <BackLink inside href="/path/" :label="t('web.path.choice.title')" @click.prevent="chooseWay" />
               <PathShort :key="current.lang" :plan="current.plan" @choose="walk" />
             </template>
-            <PathShortOver v-else-if="current.plan?.short?.over" :plan="current.plan" @ascent="decide('ascent')" @again="openShort" />
+            <PathShortOver v-else-if="current.plan?.short?.over" :plan="current.plan" @ascent="decide('ascent')" @again="openShort" @free="decide('free')" />
             <PathResult
               v-else-if="arrived && current.level && current.plan"
               :in-sheet="inSheet"
@@ -92,9 +92,8 @@ import { t } from "../lib/i18n";
 import { keptToday } from "../lib/kept-today";
 import { me } from "../lib/me-store";
 import { isPlainClick } from "../lib/navigation";
-import { featureAccess } from "../lib/paid-features";
 import { refreshAfterWrites } from "../lib/server-writes";
-import { choosePath, type StudyWay } from "../lib/path-choice";
+import { choosePath, hasAscent, hasPlan as open, pathTitle, type StudyWay } from "../lib/path-choice";
 import { rememberPlace } from "../lib/path-place";
 import { nextStage, PATH_LANG_KEY, pathSkills, skillAfter, skillHref, stageHref } from "../lib/path-stage";
 import { myTopics } from "../lib/path-topics";
@@ -124,8 +123,6 @@ const props = defineProps<{ inSheet?: boolean }>();
 const emit = defineEmits<{ done: [] }>();
 
 const { languages, failed, load, refresh, save, askAdvice, beginner, levelFound } = usePath();
-/** The plan is being tried out by a few; what was done is for everyone. */
-const open = computed(() => featureAccess("path") === "ok");
 const free = computed(() => me.value?.learnsByPath === false);
 /** Whoever studies freely finds the way back here; the others are asked once. A plan in use is an answer too. */
 const asking = computed(() => {
@@ -147,6 +144,8 @@ const shortOpen = ref(shortKept.read() === true);
 const saving = ref(false);
 const chosen = ref(localStorage.getItem(PATH_LANG_KEY));
 const current = computed(() => languages.value?.find(({ lang }) => lang === chosen.value) ?? languages.value?.[0] ?? null);
+/** Without the Ascent there is no plan but a route, so a language that has none is asked for its length. */
+const pickingShort = computed(() => shortOpen.value || (!hasAscent.value && current.value?.plan?.short === null));
 
 function choose(lang: string): void {
   chosen.value = lang;
@@ -218,8 +217,8 @@ async function show(lang: string): Promise<void> {
   await levelFound();
   choose(lang);
   testing.value = null;
-  arrived.value = !shortOpen.value;
-  await turnTo(shortOpen.value ? "path-short" : "path-level");
+  arrived.value = !pickingShort.value;
+  await turnTo(pickingShort.value ? "path-short" : "path-level");
 }
 
 function openTopics(): Promise<void> {
@@ -277,6 +276,8 @@ function openShort(): Promise<void> {
 }
 
 function walk(days: ShortPlanDays): Promise<void> {
+  // The route may be the first answer to how they study: a level found earlier skips the question.
+  if (me.value?.learnsByPath !== true) void choosePath(true);
   if (current.value) void save({ lang: current.value.lang, short: days });
   shortOpen.value = false;
   shortKept.write(null);
@@ -298,10 +299,16 @@ watch(
 );
 
 /** Their card stands in the middle of the plan: coming after it, it would push the rest down. */
-const friendsKnown = ref(props.inSheet || companions.value !== null);
+const friendsRead = ref(props.inSheet || companions.value !== null);
+const friendsKnown = computed(() => friendsRead.value || !hasAscent.value);
 async function loadAll(): Promise<void> {
-  if (!props.inSheet) void loadCompanions().then(() => (friendsKnown.value = true));
   if (!languages.value) await load();
 }
 watch(() => open.value && !asking.value, (now) => now && loadAll(), { immediate: true });
+// Friends climb the Ascent alone. Whether it is open may be known only after the plan has come.
+watch(
+  () => hasAscent.value && !asking.value && !props.inSheet,
+  (now) => now && loadCompanions().then(() => (friendsRead.value = true)),
+  { immediate: true },
+);
 </script>

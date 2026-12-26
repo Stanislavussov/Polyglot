@@ -1,6 +1,8 @@
 /**
  * The level test on the site (Task 100), through the real routes against Postgres:
- * - the Path is kept to testers and the admin: for anyone else every route is refused and the start page offers nothing;
+ * - the Ascent is kept to testers and the admin; everyone has the short routes: the level, the plan of a route, its day and
+ *   its history, counted as a feature of their own, while the summaries, the climb with friends and the way back to the
+ *   Ascent are refused; with the short routes switched off as well every route is refused and the start page offers nothing;
  * - the server never says which option is right; the last answer stores the result, and sent again stores nothing more;
  * - the real level is its own fact: the goal level in the settings stays as it was;
  * - a language the learner does not learn, and answers that fit no test, are refused;
@@ -38,6 +40,8 @@ import {
   momentumRepository,
   pathJournal,
   placementRepository,
+  planFeatureAccessRepository,
+  productEvents,
   userRepository,
   vocabularyRepository,
   wordReviewLog,
@@ -46,21 +50,36 @@ import {
 import {
   type AIPort,
   adviceSchema,
+  createFeatureAccess,
   type FeedSession,
   monthSchema,
   type PathHistory,
   placementSummary,
   sceneTurnSchema,
+  withSwitches,
 } from "@polyglot/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { arrangeOnboardedTranslator } from "../../bot/src/test-helpers/integration/arrange.js";
 import { callbackQueryUpdate, type HarnessOptions } from "../../bot/src/test-helpers/integration/bot-harness.js";
 import { uniqueTelegramId } from "../../bot/src/test-helpers/integration/id-factory.js";
 import { deterministicTranslateAi } from "../../bot/src/test-helpers/integration/translate-ai-mock.js";
 import { createWebHarness } from "./test-helpers/web-harness.js";
 
+/** Stubbed: a real row would close them for every other test on this database. */
+const withoutShortRoutes = (): HarnessOptions => ({
+  settings: { getFeatureGroups: async () => withSwitches({}, { shortRoute: false }) },
+});
+
 async function setUp(audience: "admin" | "tester" | "product", options: HarnessOptions = {}) {
   const web = await createWebHarness(options);
+  if (options.settings) {
+    web.services.featureAccess = createFeatureAccess({
+      settings: web.services.settings,
+      planFeatureAccess: planFeatureAccessRepository,
+      grants: { listOpenGrants: async () => [] },
+      testAccounts: { isTestAccount: async () => false },
+    });
+  }
   const telegramId = uniqueTelegramId();
   const userId = await arrangeOnboardedTranslator(telegramId, { nativeLang: "ru", learningLangs: ["en", "de"] });
   await userRepository.updateAudienceGroup(userId, audience);
@@ -93,16 +112,60 @@ async function seedKnownWord(userId: number, original: string, days: number, tex
 }
 
 describe("web level test", () => {
-  it("is closed to a learner", async () => {
-    const { call, userId } = await setUp("product");
+  it("is closed to a learner once the short routes are switched off", async () => {
+    const { call, userId } = await setUp("product", withoutShortRoutes());
     expect(await call("GET", "/api/path")).toMatchObject({ status: 403, body: { code: "feature_locked" } });
     expect((await call("POST", "/api/path/level", { lang: "en", answers: "new" })).status).toBe(403);
     expect((await call("PUT", "/api/path/choice", { on: true })).status).toBe(403);
     expect((await call("POST", "/api/path/advice", { lang: "en" })).status).toBe(403);
     expect((await call("POST", "/api/path/scene", { lang: "en", skill: "A1.1.1", lines: [] })).status).toBe(403);
     expect((await call("GET", "/api/path/history")).status).toBe(403);
-    expect((await call("GET", "/api/me")).body).toMatchObject({ offersLevelTest: false, access: { path: "off" } });
+    expect((await call("GET", "/api/me")).body).toMatchObject({
+      offersLevelTest: false,
+      firstSteps: { levelTested: null, planBegun: null },
+      access: { path: "off", shortRoute: "off" },
+    });
     expect(await placementRepository.latest(userId)).toEqual([]);
+  });
+
+  it("opens a short route to everyone, and nothing of the Ascent beside it", async () => {
+    const { call, userId } = await setUp("product");
+    const me = async () => (await call("GET", "/api/me")).body;
+    expect(await me()).toMatchObject({ offersLevelTest: true, access: { path: "off", shortRoute: "ok" } });
+
+    expect((await call("PUT", "/api/path/choice", { on: true })).status).toBe(204);
+    expect((await call("POST", "/api/path/level", { lang: "en", answers: "new" })).status).toBe(200);
+    const walked = await call("PUT", "/api/path", { lang: "en", short: 7 });
+    expect(walked).toMatchObject({
+      status: 200,
+      body: { languages: [{ lang: "en", plan: { level: "A1", short: { days: 7, day: 1, over: false } } }, {}] },
+    });
+    expect(await me()).toMatchObject({ offersLevelTest: false, learnsByPath: true });
+
+    // Long enough on the way for the model to be asked, were this the Ascent.
+    for (let ago = 1; ago < 10; ago++) {
+      const occurredAt = new Date(Date.now() - ago * DAY_MS);
+      await momentumRepository.recordEvent({ userId, kind: "review", weight: 1, occurredAt, dedupeKey: `s:${ago}` });
+    }
+    await getDb()
+      .$client`update placement_results set created_at = now() - make_interval(days => 16) where user_id = ${userId}`;
+    const due = async () =>
+      ((await call("GET", "/api/path")).body as { languages: { plan: { summariesDue: string[] } }[] }).languages[0]!
+        .plan.summariesDue;
+    expect(await due()).toEqual([]);
+    const locked = { status: 403, body: { code: "feature_locked", feature: "path" } };
+    expect(await call("POST", "/api/path/advice", { lang: "en" })).toMatchObject(locked);
+    expect(await call("GET", "/api/path/together")).toMatchObject(locked);
+    expect(await call("PUT", "/api/path", { lang: "en", short: null })).toMatchObject(locked);
+    expect((await call("GET", "/api/path/history")).status).toBe(200);
+    const uses = async () =>
+      (await getDb().select().from(productEvents))
+        .filter((row) => row.userId === userId && row.event === "feature.run")
+        .map(({ context }) => context);
+    await vi.waitFor(async () => expect(await uses()).toEqual(["shortRoute"]));
+
+    await userRepository.updateAudienceGroup(userId, "tester");
+    expect(await due()).toContain("week");
   });
 
   it.each(["tester", "admin"] as const)("is taken by a %s, and its result is the same in the bot", async (audience) => {
@@ -761,7 +824,7 @@ describe("web level test", () => {
     expect((await call("PUT", "/api/path/topics", { topics: [] })).status).toBe(204);
     expect(await topics()).toEqual([]);
 
-    const stranger = await setUp("product");
+    const stranger = await setUp("product", withoutShortRoutes());
     expect((await stranger.call("PUT", "/api/path/topics", { topics: ["it"] })).status).toBe(403);
   });
 

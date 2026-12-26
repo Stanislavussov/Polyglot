@@ -1,6 +1,6 @@
 <template>
   <!-- The day's plan over the whole site: it says which stage is due or asked here, and leads on to the next one. -->
-  <nav v-if="shown && !nextOnPage" ref="bar" :aria-label="t('web.learn.hub.path.title')" class="path-bar" :style="{ '--path-bar-bottom': `${dockHeight + GAP}px` }">
+  <nav v-if="shown && !nextOnPage" ref="bar" :aria-label="t(pathTitle)" class="path-bar" :style="{ '--path-bar-bottom': `${dockHeight + GAP}px` }">
     <div v-if="!languages && !failed" class="flex min-h-11 flex-1 items-center" role="status" :aria-label="t('web.common.loading')">
       <div class="skeleton h-5 w-48 rounded-lg" />
     </div>
@@ -41,6 +41,7 @@ import { dockHeight, pathBarHeight } from "../lib/mobile-dock";
 import { isPlainClick } from "../lib/navigation";
 import { keptToday } from "../lib/kept-today";
 import { nextOnPage, pathNext, placeIn, rememberPlace } from "../lib/path-place";
+import { pathTitle } from "../lib/path-choice";
 import { type DayStage, dayParts, nextStage, PART_NAME, PATH_LANG_KEY, partOf, planInUse, stageDue, stageHref, stageOfPage } from "../lib/path-stage";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { toast } from "../lib/toast";
@@ -71,7 +72,7 @@ const here = computed(() => (at.value ? (plan.value?.tasks.find(({ id }) => id =
 
 const taskText = (task: PathPlan["tasks"][number]) => t(`web.path.task.${task.id}`, { count: task.count, target: task.target });
 
-const text = computed(() => (here.value ? taskText(here.value) : t("web.learn.hub.path.title")));
+const text = computed(() => (here.value ? taskText(here.value) : t(pathTitle.value)));
 
 const parts = computed(() => (plan.value ? dayParts(plan.value) : []));
 

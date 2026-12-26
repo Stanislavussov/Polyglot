@@ -62,6 +62,8 @@ export const FEATURE_KEYS = {
   kids: "kids",
   /** The way to a goal level: the level test, later the goal and the daily session (Task 100). */
   path: "path",
+  /** 7, 14 or 30 days over the steps of the Ascent, for whoever does not have the Ascent itself too. */
+  shortRoute: "shortRoute",
   /** The browser extension without its paid limits, and nothing outside it: see `extensionAccess`. */
   extension: "extension",
 } as const;

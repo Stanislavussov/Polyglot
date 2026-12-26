@@ -2,6 +2,7 @@
  * The call to study, from the scheduler's tick to the message (real Postgres, fake Telegram and push service):
  * - a learner on the Ascent gets today's plan with a link to it in place of the word, once a day; the next slot is a word;
  * - on the website's channel it is a push that opens the plan;
+ * - a learner without the Ascent gets it on a short route of their own;
  * - nobody else gets it: studying without the Ascent, without access to it, or done for today; they get their word.
  */
 import {
@@ -110,6 +111,15 @@ describe("the call to study (integration)", () => {
     const [word] = await slot();
     expect(String(word?.payload.text)).toContain(headword);
     expect(await journal()).toEqual(["word_card"]);
+  });
+
+  it("calls to a short route whoever does not have the Ascent", async () => {
+    const { userId, slot, journal } = await arrange({ audience: "product" });
+    const shortFrom = new Date().toISOString().slice(0, 10);
+    await learningPathRepository.save(userId, "cs", { shortDays: 7, shortFrom });
+    const [call] = await slot();
+    expect(String(call?.payload.text)).toContain(t("studyCallTitle", "en"));
+    expect(await journal()).toEqual(["study_call"]);
   });
 
   it("leaves the word to whoever has neither chosen the Ascent nor set out on it", async () => {

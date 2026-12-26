@@ -42,7 +42,7 @@
       </section>
       <PathTestAgain v-if="current" class="mt-4" :opens-at="opensAt" @test="emit('test')" />
     </CardFold>
-    <PathTogether :lang="lang" />
+    <PathTogether v-if="hasAscent" :lang="lang" />
     <div class="py-1">
       <a href="/path/history/" class="state-layer -mx-2 flex min-h-12 items-center gap-3 rounded-xl px-2 text-base font-medium">
         <History class="size-5 shrink-0 text-ink-muted" aria-hidden="true" />
@@ -78,6 +78,7 @@ import { computed, ref } from "vue";
 import { climbersOn, companions } from "../lib/climb-together";
 import { t } from "../lib/i18n";
 import { featureAccess } from "../lib/paid-features";
+import { hasAscent } from "../lib/path-choice";
 import { TASK_ICON } from "../lib/path-icons";
 import { placeIn } from "../lib/path-place";
 import { dayParts, gameOf, PART_NAME, partOf, skillOfDay, stageDue, stageHref } from "../lib/path-stage";

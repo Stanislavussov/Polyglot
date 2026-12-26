@@ -2,14 +2,31 @@ import { computed } from "vue";
 import { api } from "./api";
 import { t } from "./i18n";
 import { me, refreshMe } from "./me-store";
+import { PAGE_TITLE } from "./pages";
 import { featureAccess } from "./paid-features";
 import { toast } from "./toast";
+import type { PageName } from "./types";
 
 /** Up to the goal, a few days with an end in sight, or no plan at all. A short route is a stretch of the Ascent, kept with its plan. */
 export type StudyWay = "ascent" | "short" | "free";
 
-/** The Path is open to this learner, and they did not choose to study without it. */
-export const followsPath = computed(() => featureAccess("path") === "ok" && me.value?.learnsByPath !== false);
+/** The whole Ascent is open to this learner; a few try it out. */
+export const hasAscent = computed(() => featureAccess("path") === "ok");
+export const hasShortRoute = computed(() => featureAccess("shortRoute") === "ok");
+/** One way or the other there is a plan to study by. */
+export const hasPlan = computed(() => hasAscent.value || hasShortRoute.value);
+
+/**
+ * They study by a plan. Whoever has the Ascent does until they choose otherwise; a short route alone is for everyone, so
+ * nobody is taken along before they set out on one.
+ */
+export const followsPath = computed(() =>
+  hasAscent.value ? me.value?.learnsByPath !== false : hasShortRoute.value && me.value?.learnsByPath === true,
+);
+
+/** What the plan's page is called: a learner without the Ascent never reads of it. */
+export const pathTitle = computed(() => (hasAscent.value ? "web.learn.hub.path.title" : "web.short.title"));
+export const pageTitle = (page: PageName): string => (page === "path" ? pathTitle.value : PAGE_TITLE[page]);
 
 let sending: Promise<unknown> = Promise.resolve();
 let latest = 0;

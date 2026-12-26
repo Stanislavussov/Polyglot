@@ -141,6 +141,12 @@ describe("createFeatureAccess", () => {
     expect((await access.listPlanFeatures("free")).has("path")).toBe(false);
   });
 
+  it("opens the short routes to everyone, the Ascent they walk over still to testers alone", async () => {
+    const { access } = makeAccess();
+    const features = await access.listFeatures({ id: 7, audienceGroup: "product", subscriptionPlan: "free" });
+    expect(["shortRoute", "path"].map((id) => features.has(id))).toEqual([true, false]);
+  });
+
   it("does not count personal access as part of the plan itself", async () => {
     const { access, listOpenGrants } = makeAccess([{ features: ["etymology"] }]);
     expect(sold(await access.listPlanFeatures("free"))).toEqual([]);

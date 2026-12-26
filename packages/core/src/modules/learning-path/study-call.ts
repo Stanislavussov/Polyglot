@@ -11,12 +11,12 @@ export interface StudyCall {
   scene: string | null;
 }
 
-/** For whoever is on the Path and has not finished today; null: there is nothing to call them to. */
+/** For whoever is on the Path and has not finished today; null: there is nothing to call them to. `ascent`: without it only a short route calls. */
 export async function studyCall(
   deps: LearningPathDeps,
   userId: number,
   settings: Pick<UserLanguageSettings, "timezone" | "interfaceLang" | "learningLangs" | "learnsByPath">,
-  { scenes, now }: { scenes: boolean; now: Date },
+  { scenes, ascent = true, now }: { scenes: boolean; ascent?: boolean; now: Date },
 ): Promise<StudyCall | null> {
   if (settings.learnsByPath === false) return null;
   const states = await deps.learningPathRepository.list(userId);
@@ -29,7 +29,7 @@ export async function studyCall(
   const plans = await learningPlans(deps, userId, { timezone, interfaceLang, scenes, now });
   // The language studied last, else the first of theirs with a plan.
   const lang = [...setOut.map((state) => state.lang), ...learningLangs].find(
-    (code) => learningLangs.includes(code) && plans.has(code),
+    (code) => learningLangs.includes(code) && (ascent ? plans.has(code) : plans.get(code)?.short),
   );
   const plan = lang && plans.get(lang);
   // A short route walked to its end asks for nothing more until the learner says what comes next.
