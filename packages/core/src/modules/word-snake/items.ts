@@ -15,6 +15,8 @@ export interface SnakeItem {
   /** Set only in a game of several languages; otherwise the game's own language and level hold for every word. */
   lang?: string;
   level?: string;
+  /** Whether its review is due now. Absent in a game kept from an older page, and in games that do not ask. */
+  due?: boolean;
 }
 
 export interface SnakeDifficulty {
@@ -25,7 +27,8 @@ export interface SnakeDifficulty {
   autoHintAfterMisses: number;
 }
 
-const BEGINNER: SnakeDifficulty = { minLetters: 3, maxLetters: 6, decoys: 1, autoHintAfterMisses: 1 };
+// Never after the first miss, even for a beginner: it may be a stray swipe, and a hint makes the word "helped".
+const BEGINNER: SnakeDifficulty = { minLetters: 3, maxLetters: 6, decoys: 1, autoHintAfterMisses: 2 };
 const INTERMEDIATE: SnakeDifficulty = { minLetters: 3, maxLetters: 8, decoys: 2, autoHintAfterMisses: 2 };
 const ADVANCED: SnakeDifficulty = { minLetters: 4, maxLetters: 10, decoys: 3, autoHintAfterMisses: 3 };
 

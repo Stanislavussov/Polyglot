@@ -1,3 +1,12 @@
+/**
+ * Spec — what a played word may do to its review schedule (the rest of the rules are named by their tests):
+ *
+ * 1. A due word is graded however it was played.
+ * 2. A word not due yet is graded only when it was built unaided or with a hint the learner asked for. A skip, or a hint
+ *    that came by itself, is practice: the answer is kept, the schedule stays.
+ * 3. A game kept from before `due` was dealt counts its words as not due: a due one only stays due.
+ * 4. One miss may be a stray swipe, so at no level does it bring a hint: the word still counts as built unaided.
+ */
 import { describe, expect, it } from "vitest";
 import { type SnakeToken, snakeTokens } from "./items.js";
 import {
@@ -167,7 +176,8 @@ describe("a game of Snake", () => {
   it("keeps the right letters when a miss brings the hint by itself", () => {
     const game = newGame("A2");
     const { path } = board(game);
-    const { session } = run(game, wrongEnding(game));
+    const once = run(game, wrongEnding(game)).session;
+    const { session } = run(once, wrongEnding(once));
     expect(session.chain).toEqual(path.slice(0, -1));
     expect(session.hint).toBe(path[path.length - 1]);
   });
@@ -179,13 +189,13 @@ describe("a game of Snake", () => {
   });
 
   it("shows a hint by itself sooner for a beginner than for an advanced learner", () => {
-    const missOnce = (level: string) => {
-      const game = newGame(level);
-      return run(game, wrongEnding(game));
+    const missTwice = (level: string) => {
+      const once = run(newGame(level), wrongEnding(newGame(level))).session;
+      return run(once, wrongEnding(once));
     };
-    expect(missOnce("A2").events).toEqual([{ type: "missed", autoHint: true }]);
-    expect(missOnce("A2").session.hint).not.toBeNull();
-    expect(missOnce("C1").events).toEqual([{ type: "missed", autoHint: false }]);
+    expect(missTwice("A2").events).toEqual([{ type: "missed", autoHint: true }]);
+    expect(missTwice("A2").session.hint).not.toBeNull();
+    expect(missTwice("C1").events).toEqual([{ type: "missed", autoHint: false }]);
 
     let advanced = newGame("C1");
     for (let i = 0; i < 3; i++) advanced = run(advanced, wrongEnding(advanced)).session;
@@ -198,9 +208,54 @@ describe("a game of Snake", () => {
     game = run(game, drag(game)).session;
     const path = board(game).path;
     const { session, events } = run(game, [{ type: "skip" }]);
-    expect(events).toEqual([{ type: "skipped", item: ITEMS[1], path }]);
+    expect(events).toEqual([{ type: "skipped", item: ITEMS[1], practice: true, path }]);
     expect(session.results).toEqual(["solved", "skipped"]);
     expect(session.streak).toBe(0);
+  });
+
+  it.each(["A1", "B1", "C1"])("takes one stray swipe at %s for no evidence at all", (level) => {
+    const game = newGame(level);
+    const { session, events } = run(game, wrongEnding(game));
+    expect(events).toEqual([{ type: "missed", autoHint: false }]);
+    expect(run(session, drag(session)).events[0]).toMatchObject({ type: "solved", result: "solved" });
+  });
+
+  describe("and the review schedule", () => {
+    const dealt = (due: boolean | undefined): SnakeSession => {
+      const game = newGame("A2");
+      return { ...game, items: game.items.map((item) => ({ ...item, due })) };
+    };
+    const outcome = (s: SnakeSession, actions: (s: SnakeSession) => SnakeAction[]) => run(s, actions(s)).events[0];
+    const autoHinted = (s: SnakeSession) => {
+      const once = run(s, wrongEnding(s)).session;
+      return run(once, wrongEnding(once)).session;
+    };
+    const askedFor = (s: SnakeSession) => run(s, [{ type: "hint" }]).session;
+    const skip = (): SnakeAction[] => [{ type: "skip" }];
+
+    it.each([
+      { due: true, unaided: false, asked: false, auto: false, skipped: false },
+      { due: false, unaided: false, asked: false, auto: true, skipped: true },
+      { due: undefined, unaided: false, asked: false, auto: true, skipped: true },
+    ])("says what is only practice for a word with due = $due", ({ due, unaided, asked, auto, skipped }) => {
+      const game = dealt(due);
+      expect(outcome(game, drag)).toMatchObject({ result: "solved", practice: unaided });
+      expect(outcome(askedFor(game), drag)).toMatchObject({ result: "helped", practice: asked });
+      expect(outcome(autoHinted(game), drag)).toMatchObject({ result: "helped", practice: auto });
+      expect(outcome(game, skip)).toMatchObject({ type: "skipped", practice: skipped });
+    });
+
+    it("counts a press of the button after a hint that came by itself, even one that ends the word", () => {
+      const shown = autoHinted(dealt(false));
+      expect(shown.chain).toHaveLength(board(shown).path.length - 1);
+      expect(outcome(shown, () => [{ type: "hint" }])).toMatchObject({ result: "helped", practice: false });
+    });
+
+    it("forgets the hint asked for with the word it was asked for", () => {
+      const first = askedFor(dealt(false));
+      const next = run(first, drag(first)).session;
+      expect(outcome(autoHinted(next), drag)).toMatchObject({ result: "helped", practice: true });
+    });
   });
 
   it("ends after the last item, sums up, and ignores any further move", () => {

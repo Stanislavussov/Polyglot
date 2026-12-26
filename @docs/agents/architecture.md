@@ -213,7 +213,8 @@ Behavioral invariants, not API surface — read source for signatures.
 
 - The server deals (`startWordSnake`: the learner's own words, due first, fitting their level, then starter
   words up to a full game); the browser plays, since a finger cannot wait for a request; each own word played comes back
-  as one review (`SNAKE_REVIEW_RATING`). No sentences: a phrase has at most three words, since `inputType` calls up to six
+  as one review (`SNAKE_REVIEW_RATING`), or, for a word not due yet (`SnakeItem.due`) that was skipped or got a hint it did not ask for,
+  only as a record (`practice`). No sentences: a phrase has at most three words, since `inputType` calls up to six
   a phrase. The first `WARM_UP_WORDS` boards are short single words with no diagonal step and no wrong tile.
 - All word games share one memory of played words, on the account (`playedBefore` reads `word_review_log`): new words
   first, ready-made ones included, then played ones, the longest ago first. A due word is dealt whatever was played, except in "Explain it to the monster": a miss there is no
