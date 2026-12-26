@@ -7,12 +7,11 @@ import type {
 import type { PathDeedKept, PathJournalRepository } from "../../ports/path-journal.repository.js";
 import type { PlacementRepository, PlacementResult } from "../../ports/placement.repository.js";
 import type { ProgressRepository } from "../../ports/progress.repository.js";
-import type { StudyDayRepository } from "../../ports/study-day.repository.js";
 import type { UserLearningLanguage } from "../../ports/user.repository.js";
-import type { VocabularyRepository } from "../../ports/vocabulary.repository.js";
+import type { DayWordCounts, VocabularyRepository } from "../../ports/vocabulary.repository.js";
 import { type CefrLevel, goalLevelOf } from "../../shared/cefr.js";
-import { localDayBounds, localDayKey, localMidnight } from "../momentum/momentum.math.js";
-import { isActiveDayKind, learningDays } from "../momentum/progress-goals.js";
+import { localDayBounds, localDayKey, localDayOf } from "../momentum/momentum.math.js";
+import { learningDays } from "../momentum/progress-goals.js";
 import { freshSummary, isSummaryDue, STUDY_WINDOW_MS, SUMMARY_SPANS } from "./advice.js";
 import {
   DEFAULT_PATH_MINUTES,
@@ -32,8 +31,7 @@ export interface LearningPathDeps {
   placementRepository: Pick<PlacementRepository, "latest">;
   learningPathRepository: LearningPathRepository;
   progressRepository: Pick<ProgressRepository, "listActivityEvents">;
-  vocabularyRepository: Pick<VocabularyRepository, "countForDay" | "countAddedBetween">;
-  studyDayRepository: Pick<StudyDayRepository, "since">;
+  vocabularyRepository: Pick<VocabularyRepository, "countForDay" | "countAddedBetween" | "listStudied">;
   pathJournalRepository: Pick<PathJournalRepository, "between">;
   userRepository: { getLanguageLevels(userId: number): Promise<UserLearningLanguage[]> };
 }
@@ -76,7 +74,7 @@ export interface PathPlan {
 
 const isPace = (minutes: number): minutes is PathMinutes => (PATH_MINUTES as readonly number[]).includes(minutes);
 
-/** `scenes`: whether this learner may play them. The plan for each language whose level is known. Words and cards are counted over all languages, as reviewing is. */
+/** `scenes`: whether this learner may play them. The plan for each language whose level is known, counting only the words of that language. */
 export async function learningPlans(
   deps: LearningPathDeps,
   userId: number,
@@ -85,26 +83,33 @@ export async function learningPlans(
   const results = await deps.placementRepository.latest(userId);
   if (results.length === 0) return new Map();
   const { start, end } = localDayBounds(timezone, now);
-  const [states, levels, events, words, saved] = await Promise.all([
+  const [states, levels, events, counts] = await Promise.all([
     deps.learningPathRepository.list(userId),
     deps.userRepository.getLanguageLevels(userId),
     deps.progressRepository.listActivityEvents(userId, new Date(now.getTime() - STUDY_WINDOW_MS), now),
-    deps.vocabularyRepository.countForDay(userId, now, { start, end }),
-    // From the dictionary itself: the journal of efforts knows only the words saved from a translation.
-    deps.vocabularyRepository.countAddedBetween(userId, start, end),
+    Promise.all(
+      results.map(async ({ lang }) => {
+        const [words, saved] = await Promise.all([
+          deps.vocabularyRepository.countForDay(userId, now, { start, end }, lang),
+          // From the dictionary itself: the journal of efforts knows only the words saved from a translation.
+          deps.vocabularyRepository.countAddedBetween(userId, start, end, lang),
+        ]);
+        return { ...words, saved };
+      }),
+    ),
   ]);
   const day = localDayKey(timezone, now);
   const textLang = skillTextLang(interfaceLang);
-  const walked = await shortRouteDeeds(deps, userId, states, timezone, now);
+  const walked = await shortRoutesWalked(deps, userId, states, timezone, now);
 
-  const plan = (range: PlacementResult): PathPlan => {
+  const plan = (range: PlacementResult, words: DayWordCounts & { saved: number }): PathPlan => {
     const { lang, takenAt: plannedAt } = range;
     const state = states.find((item) => item.lang === lang);
     const minutes = state && isPace(state.minutes) ? state.minutes : DEFAULT_PATH_MINUTES;
     const goal = pathGoal(range, goalLevelOf(levels, lang));
     const level = nextLevel(range);
     const done = doneSkills(state?.steps ?? []);
-    const today = { ...words, saved, practiced: state?.practicedOn === day, scenes };
+    const today = { ...words, practiced: state?.practicedOn === day, scenes };
     const studiedSince = (from: Date) =>
       learningDays(
         events.filter(({ occurredAt }) => occurredAt >= from),
@@ -112,16 +117,10 @@ export async function learningPlans(
       );
     const tasks = dayTasks(minutes, today);
     const short = (): ShortRoute | null => {
-      if (!isShortPlan(state?.shortDays) || !state.shortFrom) return null;
-      const { shortDays: days, shortFrom: from } = state;
-      const deeds = walked.deeds.filter((one) => one.lang === lang && localDayKey(timezone, one.at) >= from);
+      const route = walked.get(lang);
+      if (!route) return null;
+      const { days, from, studied, deeds } = route;
       const skills = deeds.flatMap(({ deed }) => ("skill" in deed && done.has(deed.skill) ? [deed.skill] : []));
-      const studied = [
-        ...walked.days,
-        ...events.filter(({ kind }) => isActiveDayKind(kind)).map((event) => localDayKey(timezone, event.occurredAt)),
-        // A scene is study too, and the journal of efforts does not know it.
-        ...deeds.filter(({ deed }) => deed.kind === "scene").map(({ at }) => localDayKey(timezone, at)),
-      ];
       const todayDone = tasks.length > 0 && tasks.every((task) => task.done);
       return {
         days,
@@ -159,25 +158,46 @@ export async function learningPlans(
       ),
     };
   };
-  return new Map(results.map((result) => [result.lang, plan(result)]));
+  return new Map(
+    results.flatMap((result, index) => {
+      const words = counts[index];
+      return words ? [[result.lang, plan(result, words)]] : [];
+    }),
+  );
 }
 
-/** What the short routes of all languages are counted from. Read only while there is one. */
-async function shortRouteDeeds(
-  { studyDayRepository, pathJournalRepository }: Pick<LearningPathDeps, "studyDayRepository" | "pathJournalRepository">,
+interface RouteWalked {
+  days: ShortPlanDays;
+  from: string;
+  studied: string[];
+  deeds: PathDeedKept[];
+}
+
+/** By language, what was done since each short route began. Its days are those of its own language: words of it, or a scene in it. */
+async function shortRoutesWalked(
+  { vocabularyRepository, pathJournalRepository }: LearningPathDeps,
   userId: number,
   states: readonly LearningPathState[],
   timezone: string,
   now: Date,
-): Promise<{ days: string[]; deeds: PathDeedKept[] }> {
-  const [first] = states.flatMap(({ shortDays, shortFrom }) => (shortDays && shortFrom ? [shortFrom] : [])).sort();
-  if (!first) return { days: [], deeds: [] };
-  const [year = 0, month = 1, date = 1] = first.split("-").map(Number);
-  const [days, deeds] = await Promise.all([
-    studyDayRepository.since(userId, first),
-    pathJournalRepository.between(userId, localMidnight(timezone, year, month, date), now),
-  ]);
-  return { days, deeds };
+): Promise<Map<string, RouteWalked>> {
+  const walk = async ({
+    lang,
+    shortDays: days,
+    shortFrom: from,
+  }: LearningPathState): Promise<[string, RouteWalked][]> => {
+    if (!isShortPlan(days) || !from) return [];
+    const { start } = localDayOf(timezone, from);
+    const [words, all] = await Promise.all([
+      vocabularyRepository.listStudied(userId, { start, end: now }, lang),
+      pathJournalRepository.between(userId, start, now),
+    ]);
+    const deeds = all.filter((kept) => kept.lang === lang);
+    const scenes = deeds.filter(({ deed }) => deed.kind === "scene");
+    const studied = [...words.saved, ...words.answered, ...scenes].map(({ at }) => localDayKey(timezone, at));
+    return [[lang, { days, from, studied, deeds }]];
+  };
+  return new Map((await Promise.all(states.map(walk))).flat());
 }
 
 /** One tick at a time: a list sent whole would drop what was ticked on another level or device. */

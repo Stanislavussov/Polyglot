@@ -408,15 +408,19 @@ describe("web word picker", () => {
       body: { saved: 1, alreadySaved: false, entries: [{ itemId: picked.items[1]!.id, entryId: second!.id }] },
     });
 
-    // The day's plan on the Path sends the learner here for new words, so it counts them.
+    // The day's plan on the Path sends the learner here for new words, so it counts them: in their own language.
     await userRepository.updateAudienceGroup(userId, "tester");
     await userRepository.updateLearningLangs(userId, ["cs", "en"]);
-    await placementRepository.add({ userId, lang: "en", from: null, to: "A1", answers: "new", missed: [] });
+    for (const lang of ["cs", "en"]) {
+      await placementRepository.add({ userId, lang, from: null, to: "A1", answers: "new", missed: [] });
+    }
     const path = (await web.call(cookie, "GET", "/api/path")).body as {
       languages: { lang: string; plan: { tasks: { id: string }[] } | null }[];
     };
-    const tasks = path.languages.find(({ lang }) => lang === "en")?.plan?.tasks;
-    expect(tasks?.find(({ id }) => id === "words")).toMatchObject({ count: 2, done: false });
+    const wordsOf = (code: string) =>
+      path.languages.find(({ lang }) => lang === code)?.plan?.tasks.find(({ id }) => id === "words");
+    expect(wordsOf("en")).toMatchObject({ count: 0 });
+    expect(wordsOf("cs")).toMatchObject({ count: 2, done: false });
 
     const stranger = await arrange();
     expect(

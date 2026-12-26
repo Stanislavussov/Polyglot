@@ -2006,6 +2006,7 @@
   "web.path.history.learnt": "Жатталған сөздер: {n}",
   "web.path.history.empty": "Бұл айда сабақ болған жоқ.",
   "web.path.history.earlier": "Ертерегін көрсету",
+  "web.path.history.again": "Сөздерді қайталау",
   "web.path.settings": "Жоспар баптаулары",
   "web.path.reminders": "Сабақ туралы еске салу",
   "web.path.remindersHint": "Алғашқы уақытта бүгінгі жоспар, басқа уақытта сөздер келеді. Бұл баптаулардағы еске салғыштардың өзі.",

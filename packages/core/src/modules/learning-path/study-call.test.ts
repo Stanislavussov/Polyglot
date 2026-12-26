@@ -40,8 +40,14 @@ function world({
     },
     learningPathRepository: { list: async () => full },
     progressRepository: { listActivityEvents: async () => [] },
-    vocabularyRepository: { countForDay: async () => words, countAddedBetween: async () => saved },
-    studyDayRepository: { since: async () => studied },
+    vocabularyRepository: {
+      countForDay: async () => words,
+      countAddedBetween: async () => saved,
+      listStudied: async (_: number, __: object, lang: string) => ({
+        saved: lang === "en" ? studied.map((day) => ({ word: "ridge", at: new Date(`${day}T09:00:00Z`) })) : [],
+        answered: [],
+      }),
+    },
     pathJournalRepository: { between: async () => [] },
     userRepository: { getLanguageLevels: async () => [] },
   } as unknown as LearningPathDeps;
@@ -80,6 +86,9 @@ describe("the call to study", () => {
     const studied = ["10", "11", "12", "15", "16", "17", "18"].map((day) => `2026-12-${day}`);
     expect(await call(world({ states, studied: studied.slice(1) }), settings(true))).not.toBeNull();
     expect(await call(world({ states, studied }), settings(true))).toBeNull();
+    // Days of one language do not walk the route of another.
+    const german = states.map((state) => ({ ...state, lang: "de" }));
+    expect((await call(world({ states: german, studied }), settings(true, ["de"])))?.lang).toBe("de");
   });
 
   it("speaks of the language studied last, unless it is no longer learnt", async () => {

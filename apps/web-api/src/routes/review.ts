@@ -1,6 +1,7 @@
 import {
   type CardFrontFields,
   entryStageUp,
+  localDayOf,
   logEvent,
   nextSessionCard,
   orderRecordEntries,
@@ -12,18 +13,26 @@ import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { cardAudio, languageOrder } from "./card-audio.js";
 import { toDictionaryDetail } from "./dictionary.js";
+import { learnerSettings, learnerZone } from "./learn-shared.js";
 import { rateWord } from "./rate-word.js";
 
 // The entries this browser session has shown: the server keeps no deck between requests.
-const seenSchema = z.array(z.number().int().positive()).max(200).default([]);
+const MAX_SEEN = 200;
+const seenSchema = z.array(z.number().int().positive()).max(MAX_SEEN).default([]);
 // Reviews only this dictionary's words; without it, every word.
 const dictionarySchema = z.coerce.number().int().positive().max(2_147_483_647).optional();
+/** Of the day's plan: goes with `unlearnt` or `learnt`. */
+const deckLang = z.string().min(2).max(8).optional();
+/** A day gone by on the Path, gone through again: goes with `lang`. */
+const deckDay = z.iso.date().optional();
 const rateSchema = z.object({
   rating: z.enum(["again", "hard", "good", "easy"]),
   seen: seenSchema,
   dictionary: dictionarySchema,
   unlearnt: z.boolean().optional(),
   learnt: z.boolean().optional(),
+  lang: deckLang,
+  day: deckDay,
 });
 const nextQuerySchema = z.object({
   seen: z
@@ -35,7 +44,17 @@ const nextQuerySchema = z.object({
   unlearnt: z.literal("1").optional(),
   /** Only due words answered right before: the repeating of a day on the Path counts no others. */
   learnt: z.literal("1").optional(),
+  lang: deckLang,
+  day: deckDay,
 });
+/** Which words to deal: of one dictionary, or those of a day on the Path, in the language of its plan. */
+interface Deck {
+  dictionary?: number;
+  unlearnt?: boolean;
+  learnt?: boolean;
+  lang?: string;
+  day?: { key: string; zone: string };
+}
 /** Enough rows to fill a session past words shown in several languages, as the bot's overshoot. */
 const CANDIDATES_PER_CARD = 4;
 const paramsSchema = z.object({ entryId: z.coerce.number().int().positive() });
@@ -103,14 +122,26 @@ async function nextCard(
   services: WebServices,
   user: User,
   seen: readonly number[],
-  { dictionary: dictionaryId, unlearnt, learnt }: { dictionary?: number; unlearnt?: boolean; learnt?: boolean } = {},
+  { dictionary: dictionaryId, unlearnt, learnt, lang, day }: Deck,
 ) {
   const now = new Date();
+  if (day && lang) {
+    const cards = await services.vocabularyRepository.findStudiedCards(user.id, localDayOf(day.zone, day.key), lang);
+    const isDue = ({ srsDueDate }: SrsDueVocabularyCard) => srsDueDate !== null && srsDueDate <= now;
+    // The whole day, not a session of a set length: it ends when its words do.
+    const rest = cards.filter((card) => !isDue(card));
+    const head = nextSessionCard(cards.filter(isDue), rest, seen, MAX_SEEN);
+    return {
+      card: head ? await toReviewCard(services, user, head, head.ahead) : null,
+      dueCount: await services.vocabularyRepository.countDueForSrs(user.id, now),
+      dictionary: null,
+    };
+  }
   const { flashcardLimit } = await services.settings.getDictionaryConfig();
   const candidates = (flashcardLimit + seen.length) * CANDIDATES_PER_CARD;
   const words = () => {
-    if (unlearnt) return services.vocabularyRepository.findUnlearnt(user.id, candidates);
-    if (learnt) return services.vocabularyRepository.findDueLearnt(user.id, now, candidates);
+    if (unlearnt) return services.vocabularyRepository.findUnlearnt(user.id, candidates, lang);
+    if (learnt) return services.vocabularyRepository.findDueLearnt(user.id, now, candidates, lang);
     return services.vocabularyRepository.findDueForSrs(user.id, now, candidates, dictionaryId);
   };
   const [due, ahead, dueCount, dictionary] = await Promise.all([
@@ -128,6 +159,12 @@ async function nextCard(
 }
 
 export function reviewRoutes(app: FastifyInstance, services: WebServices): void {
+  async function dayAsked(user: User, key: string | undefined, query: unknown): Promise<Deck["day"]> {
+    if (!key) return undefined;
+    const { settings } = await learnerSettings(services, user);
+    return { key, zone: learnerZone(settings?.timezone, query) };
+  }
+
   app.get("/api/review/next", async (request, reply) => {
     const query = nextQuerySchema.safeParse(request.query);
     const seen = query.success ? seenSchema.safeParse(query.data.seen) : null;
@@ -136,6 +173,8 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
       dictionary: query.data?.dictionary,
       unlearnt: query.data?.unlearnt === "1",
       learnt: query.data?.learnt === "1",
+      lang: query.data?.lang,
+      day: await dayAsked(request.learner, query.data?.day, request.query),
     });
   });
 
@@ -158,6 +197,7 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
 
     const written = await rateWord(services, user.id, params.data.entryId, body.data.rating, "web");
     if (!written) return reply.status(404).send({ code: "not_found" });
+    const day = await dayAsked(user, body.data.day, request.query);
     const stageUp = entryStageUp(body.data.rating, written.values());
     logEvent("web.card_rated", {
       entryId: params.data.entryId,
@@ -165,6 +205,6 @@ export function reviewRoutes(app: FastifyInstance, services: WebServices): void 
       scheduled: written.size,
       stageUp,
     });
-    return { ...(await nextCard(services, user, body.data.seen, body.data)), stageUp };
+    return { ...(await nextCard(services, user, body.data.seen, { ...body.data, day })), stageUp };
   });
 }

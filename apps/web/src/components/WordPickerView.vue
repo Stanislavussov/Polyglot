@@ -180,6 +180,8 @@ function leaveSet(): void {
 }
 
 function keepLangValid(): void {
+  // Another language than the plan's would be worse than no ready-made topics in this one.
+  if (stage && settings.value?.learningLangs.includes(stage.lang)) return;
   if (!langs.value.some((option) => option.code === lang.value)) lang.value = langs.value[0]?.code;
 }
 

@@ -1,5 +1,5 @@
 {
-  "id": "6248bf79-6032-4978-8a9c-5775b82f3c10",
+  "id": "2f37700f-a368-4e1c-8eca-d6b436696d81",
   "prevId": "7ce74d2d-52ee-4c06-b097-8be540c6fd49",
   "version": "7",
   "dialect": "postgresql",
@@ -2462,18 +2462,6 @@
         },
         "note": {
           "name": "note",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "short_days": {
-          "name": "short_days",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "short_from": {
-          "name": "short_from",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -6649,51 +6637,6 @@
           "with": {}
         }
       },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.translation_presets": {
-      "name": "translation_presets",
-      "schema": "",
-      "columns": {
-        "name": {
-          "name": "name",
-          "type": "varchar(100)",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "label": {
-          "name": "label",
-          "type": "varchar(255)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "config": {
-          "name": "config",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "is_active": {
-          "name": "is_active",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},

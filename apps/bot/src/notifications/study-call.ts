@@ -4,7 +4,6 @@ import {
   pathJournalRepository,
   placementRepository,
   progressRepository,
-  studyDayRepository,
   userRepository,
   vocabularyRepository,
 } from "@polyglot/adapter-db";
@@ -81,7 +80,6 @@ export async function findStudyCall(
       pathJournalRepository,
       placementRepository,
       progressRepository,
-      studyDayRepository,
       userRepository,
       vocabularyRepository,
     },

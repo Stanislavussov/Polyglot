@@ -63,6 +63,7 @@ export const PAGES = {
   // One skill of the Path; with LENS=long the page has the texts of C1.
   pathScene: "/path/",
   pathHistory: "/path/history/",
+  pathPastDay: "/review/?day=2026-12-24&lang=de",
   pathStage: "/review/?path=en.review",
   // A day of the Path from its first button to the scene.
   pathDay: "/path/",
@@ -1001,7 +1002,8 @@ async function noFalseButtons(page) {
       .filter((part) => {
         if (!part.checkVisibility()) return false;
         if (part.matches(".lucide-circle, .lucide-circle-check")) return true;
-        if (part.closest("a, button, label, summary")) return false;
+        // Said by someone, not offered: the bubbles of a talk.
+        if (part.closest("a, button, label, summary, [data-talk]")) return false;
         const { backgroundColor, borderTopLeftRadius } = getComputedStyle(part);
         return part.textContent.trim() !== "" && backgroundColor !== "rgba(0, 0, 0, 0)" && Number.parseFloat(borderTopLeftRadius) > 8;
       })
@@ -1336,7 +1338,7 @@ async function pathStageWalk(page, shot) {
   await page.locator("main section[aria-live] .page-action button").click();
   await counted;
   // Learning new words is the same page with other cards: only words never recalled.
-  const unlearnt = page.waitForRequest((request) => request.url().includes("/api/review/next?unlearnt=1"), { timeout: 5000 });
+  const unlearnt = page.waitForRequest((request) => /\/api\/review\/next\?(.*&)?unlearnt=1/.test(request.url()), { timeout: 5000 });
   await page.goto(new URL("/review/?path=en.learn", page.url()).href);
   await unlearnt;
   await page.locator("article.card .btn-primary").first().waitFor();
@@ -1378,16 +1380,19 @@ async function pathDayWalk(page, shot) {
     return { card: id ? { ...card, entryId: id, front: { ...card.front, headword: `${deck}-${id}` } } : null, dueCount: 3 };
   };
   const asked = [];
+  const langs = new Set();
   let sets = 0;
   await page.route(/\/api\/path(\?|$)/, (route) => route.fulfill({ json: path() }));
   await page.route(/\/api\/review\/next/, (route) => {
     const query = new URL(route.request().url()).searchParams;
     asked.push(query.get("seen") ?? "");
+    langs.add(query.get("lang"));
     return route.fulfill({ json: deal(query.has("learnt") ? "learnt" : "unlearnt", (query.get("seen") ?? "").split(",").filter(Boolean).map(Number)) });
   });
-  await page.route(/\/api\/review\/\d+$/, (route) => {
-    const { rating, seen, learnt } = route.request().postDataJSON();
-    const id = Number(route.request().url().split("/").at(-1));
+  await page.route(/\/api\/review\/\d+(\?|$)/, (route) => {
+    const { rating, seen, learnt, lang } = route.request().postDataJSON();
+    langs.add(lang);
+    const id = Number(new URL(route.request().url()).pathname.split("/").at(-1));
     const deck = learnt ? "learnt" : "unlearnt";
     if (learnt || rating !== "again") {
       day[learnt ? "review" : "learn"]++;
@@ -1464,6 +1469,7 @@ async function pathDayWalk(page, shot) {
   await on.click();
   await page.waitForURL("**/path/?lang=en&skill=*");
   await page.locator("#scene-aims").waitFor();
+  if ([...langs].join() !== "en") throw new Error(`the cards of the day were asked for in ${[...langs].join()}, not in the language of the plan`);
   return check.stages;
 }
 

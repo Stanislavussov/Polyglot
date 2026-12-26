@@ -2006,6 +2006,7 @@
   "web.path.history.learnt": "Gelernte Wörter: {n}",
   "web.path.history.empty": "In diesem Monat wurde nicht gelernt.",
   "web.path.history.earlier": "Früheres anzeigen",
+  "web.path.history.again": "Wörter wiederholen",
   "web.path.settings": "Plan einstellen",
   "web.path.reminders": "Lernerinnerungen",
   "web.path.remindersHint": "Zur ersten Zeit kommt der Plan für heute, zu den anderen Wörter. Es sind dieselben Erinnerungen wie in den Einstellungen.",

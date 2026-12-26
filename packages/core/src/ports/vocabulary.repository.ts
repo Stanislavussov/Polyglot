@@ -245,15 +245,22 @@ export interface VocabularyRepository {
   countEntriesBySrsLevel(userId: number): Promise<EntrySrsLevel[]>;
   /** Words (entries) with at least one row matching `findDueForSrs`'s predicate. */
   countDueForSrs(userId: number, now: Date, dictionaryId?: number): Promise<number>;
-  /** Words that came into the dictionary in this time, from anywhere, and are still there. */
-  countAddedBetween(userId: number, from: Date, to: Date): Promise<number>;
-  /** Words never answered right yet, in cards or in a game, the newest first. */
-  findUnlearnt(userId: number, limit: number): Promise<SrsDueVocabularyCard[]>;
+  /**
+   * Here and in the ones below that take `lang`, a word is of a language when it was saved in it, or in the learner's own language with a
+   * translation into it. One saved in another studied language is not, though its card has a translation too.
+   *
+   * Words that came into the dictionary in this time, from anywhere, and are still there.
+   */
+  countAddedBetween(userId: number, from: Date, to: Date, lang: string): Promise<number>;
+  /** Words never answered right yet, in cards or in a game, the newest first; without `lang`, of every language. */
+  findUnlearnt(userId: number, limit: number, lang?: string): Promise<SrsDueVocabularyCard[]>;
   /** The rest of `findDueForSrs`: due and answered right before, as `countForDay` counts `due`. */
-  findDueLearnt(userId: number, now: Date, limit: number): Promise<SrsDueVocabularyCard[]>;
-  countForDay(userId: number, now: Date, stretch: { start: Date; end: Date }): Promise<DayWordCounts>;
+  findDueLearnt(userId: number, now: Date, limit: number, lang?: string): Promise<SrsDueVocabularyCard[]>;
+  countForDay(userId: number, now: Date, stretch: { start: Date; end: Date }, lang: string): Promise<DayWordCounts>;
   /** The words themselves behind the counts of `countForDay` and `countAddedBetween`, over a longer stretch. */
-  listStudied(userId: number, stretch: { start: Date; end: Date }): Promise<StudiedWords>;
+  listStudied(userId: number, stretch: { start: Date; end: Date }, lang: string): Promise<StudiedWords>;
+  /** The same words as cards, each once: what was saved or answered in the stretch and is still in the dictionary. */
+  findStudiedCards(userId: number, stretch: { start: Date; end: Date }, lang: string): Promise<SrsDueVocabularyCard[]>;
   updateSrsState(translationId: number, state: UpdateSrsStateInput): Promise<void>;
   /** Live SRS rows of one owned entry — a rating grades the word, so every language row is rescheduled. */
   findEntrySrsRows(userId: number, entryId: number): Promise<EntrySrsRow[]>;

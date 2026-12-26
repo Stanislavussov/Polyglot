@@ -2,7 +2,7 @@
 
 **Decision:** "How will you study?" has three answers: the Ascent, a short route, freely. A short route is 7, 14 or 30 days
 over the same steps of the Ascent (`learning_paths.short_days`, `short_from`). Its day is the day of the plan; the new words
-are those of the day's step, said in its scene the same day. It counts days of study, in a row or not. At the end the
+are those of the day's step, said in its scene the same day. It counts days of study in its own language, in a row or not. At the end the
 learner sees what they practised and goes on to the Ascent, where all of it counts, or takes another route.
 
 **Why:** The owner (2026-12-26), with a screenshot of another app offering goals of 7, 14 and 30 days: "besides the Ascent offer

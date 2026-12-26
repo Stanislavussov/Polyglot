@@ -648,7 +648,7 @@ question or the day, then one floating button.
   the snake to repeat, "Feed the monster" to learn, in the language of the plan and under the same `?path=`.
 - **One button leads through the day** (owner, 2026-12-26: "after a round it is not clear what to do next"). A stage has no
   rounds: it deals cards until the plan has its words, only the words the plan counts (`/review/next?learnt=1`,
-  `?unlearnt=1`), then says "Done", what comes next, and has "Next"; no figures of how it went. After the last stage come
+  `?unlearnt=1`, always with the plan's `lang`), then says "Done", what comes next, and has "Next"; no figures of how it went. After the last stage come
   those skipped, then the plan. Half-way, the way on in `PathBar` is called "Skip", never "Next". At the end of a stage the
   page has the button and the bar steps aside (`nextOnPage`).
   Every stage has its one button in the same place: among the new words it saves them, gets more while the plan wants more,
@@ -656,7 +656,11 @@ question or the day, then one floating button.
   The bar is one line in every language, no taller than its button (owner, 2026-12-26: a bubble of three lines was too fat):
   the short name of the part, the count, the way on. Where it stands in the page and floats over nothing it has no fill.
 - **The history is a diary, not a report** (owner, 2026-12-26: "the results of everything done"): a card a day, a folded row for
-  each thing done, its result inside. No totals and no charts. A row with nothing inside has no chevron (`PathHistoryRow`).
+  each thing done, its result inside, a scene with its whole talk (`SceneTalk`). A past day can be gone through again (owner: "restore the lesson,
+  a snapshot of it"): its words as cards, its scene from the start. No totals and no charts. A row with nothing inside has no chevron (`PathHistoryRow`).
+- **A day is of one language** (owner, 2026-12-26: "it offers me saved words in another language than the one I chose").
+  Its cards, its games and its counts take the words of the plan's language alone: saved in it, or saved in the learner's
+  own language with a translation into it. Review opened from the menu still deals every language.
 - **Another time a day plans the day anew** (owner, 2026-12-26), at the tap: the tasks for every pace come with the plan
   (`arrivals`), and the new day stands right under the choice (`PathPace`). What was done today counts in it.
 - **A word to oneself is behind the picture** (`PathNote`; owner, 2026-12-26: "but not so much that they avoid the app"). A tap on

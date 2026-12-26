@@ -240,6 +240,7 @@ Behavioral invariants, not API surface — read source for signatures.
   anything that sounds the same (`soundKey`, coarse on purpose); the route deals it only when the learner's pronunciation is open. Grades are the same: either way it is one of three. A right pick of three, or none in time, grades only a due word (`FeedItem.due`); a wrong pick always does, once a game. A missed word is
   asked again after the dealt ones (`FeedItem.returned`), so six right in ten usually fill the monster; it still opens the next game.
   Opened from the day's plan to learn new words (`unlearnt`), it deals the ones never recalled yet before all others.
+  Opened to repeat, both this game and the snake deal the words that day counts first (`learnt`: due, recalled before, of the language asked for).
   Words not due are drawn at random from the dictionary.
   Its browser entry is `@polyglot/core/word-feed` (`session.ts`).
 - `packages/core/src/modules/word-explain` ("Explain it to the monster") has no browser engine: `explainWord` judges each
@@ -335,8 +336,8 @@ task on the Path writes its result there too, or the history has a hole.
 ### Short routes — `packages/core/src/modules/learning-path/short-plan.ts`
 
 7, 14 or 30 days over the same steps as the Ascent: two columns of `learning_paths` (`short_days`, `short_from`) and no tasks of
-their own, so the bot and the web read one plan. The day is counted, never stored: the days studied since `short_from`, from
-`study_days`, the activity events and the scenes in `path_journal`. The journal of efforts alone would miss a day of scenes. Another
+their own, so the bot and the web read one plan. The day is counted, never stored: the days since `short_from` with
+a word of its language saved or answered (`listStudied`) or a scene in it (`path_journal`), as a day of the Ascent is of one language. Another
 length half-way keeps `short_from`; once the route is over the reminder (`study-call.ts`) is silent.
 
 ### Climbing together — `packages/core/src/modules/climb-together`

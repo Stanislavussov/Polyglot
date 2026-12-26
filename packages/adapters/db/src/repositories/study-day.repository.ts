@@ -1,5 +1,5 @@
 import type { StudyDayRepository } from "@polyglot/core";
-import { and, count, eq, gte, max } from "drizzle-orm";
+import { count, eq, max } from "drizzle-orm";
 import { getDb } from "../connection.js";
 import { studyDays } from "../schema.js";
 
@@ -10,14 +10,6 @@ export const studyDayRepository: StudyDayRepository = {
       .from(studyDays)
       .where(eq(studyDays.userId, userId));
     return { count: row?.count ?? 0, last: row?.last ?? null };
-  },
-
-  async since(userId, day) {
-    const rows = await getDb()
-      .select({ day: studyDays.day })
-      .from(studyDays)
-      .where(and(eq(studyDays.userId, userId), gte(studyDays.day, day)));
-    return rows.map((row) => row.day);
   },
 
   async add(userId, days) {
