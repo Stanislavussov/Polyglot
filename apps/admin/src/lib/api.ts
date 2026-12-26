@@ -1013,12 +1013,14 @@ export interface TestAccount {
 
 export interface TestAccountsOverview {
   owners: TestAccountOwner[];
+  plans: { name: string; label: string }[];
   items: TestAccount[];
 }
 
 export const testAccounts = {
   list: () => get<TestAccountsOverview>("/api/test-accounts"),
-  create: (ownerId: number) => post<TestAccountsOverview>("/api/test-accounts", { ownerId }),
+  /** Without a plan: a newcomer, who gets the trial week. */
+  create: (ownerId: number, plan?: string) => post<TestAccountsOverview>("/api/test-accounts", { ownerId, plan }),
   newLink: (id: number) => post<TestAccountsOverview>(`/api/test-accounts/${id}/link`, {}),
   remove: (id: number) => del<TestAccountsOverview>(`/api/test-accounts/${id}`),
   removeAll: () => del<TestAccountsOverview>("/api/test-accounts"),

@@ -114,7 +114,8 @@ Behavioral invariants, not API surface — read source for signatures.
   `resolveEntitlements`), so that what is being tried out can be walked through as a newcomer. Switching re-signs the session with an `owner` claim, the only way back. They go by hand
   or with the nightly sweep (`retention.wiring.ts`) once a day old, except one that holds a payment.
   The admin panel (Users) makes them too, each with a one-time link for any device: `<WEB_APP_ORIGIN>/test/#<token>`,
-  one live link per account, an hour long. The panel has no bot token: the bot writes the link to the owner on the
+  one live link per account, an hour long. A plan chosen there (`startOnPlan`) comes with a period of its own, or
+  the trial week given in onboarding would replace it. The panel has no bot token: the bot writes the link to the owner on the
   `test-account-link` signal. Pressing "Sign in" on the page uses the link up, not opening it, because messengers open
   links for a preview. The way back appears only in a browser where an admin was signed in.
 - `users.telegram_id` is null for an account made with Google or a passkey until Telegram is linked; linking

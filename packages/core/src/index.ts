@@ -205,6 +205,7 @@ export type {
   TestAccountLink,
   TestAccountOwner,
   TestAccountRepository,
+  TestAccountStart,
 } from "./ports/test-account.repository.js";
 export type {
   TranslationRequest,
@@ -547,6 +548,7 @@ export * from "./modules/subscriptions/checkout.js";
 export * from "./modules/subscriptions/index.js";
 export * from "./modules/subscriptions/plan-price.js";
 export * from "./modules/subscriptions/purchase.js";
+export * from "./modules/subscriptions/start-on-plan.js";
 export * from "./modules/subscriptions/trial.js";
 export * from "./modules/topics/index.js";
 export * from "./modules/translate-flow/index.js";

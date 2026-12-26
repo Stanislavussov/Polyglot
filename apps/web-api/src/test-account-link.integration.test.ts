@@ -14,6 +14,7 @@ import { createWebHarness, WEB_ORIGIN } from "./test-helpers/web-harness.js";
 
 interface Item {
   id: number;
+  plan: string;
   onboarded: boolean;
   owner: { id: number };
   link: { url: string } | null;
@@ -39,8 +40,8 @@ async function arrange({ panelRole = "superadmin" } = {}) {
     const items = ((res.json() as { items?: Item[] }).items ?? []).filter(({ owner }) => owner.id === ownerId);
     return { status: res.statusCode, items };
   };
-  const create = async () => {
-    const { items } = await ask("POST", "/test-accounts", { ownerId });
+  const create = async (plan?: string) => {
+    const { items } = await ask("POST", "/test-accounts", { ownerId, plan });
     const [item] = items;
     if (!item?.link) throw new Error("no link");
     return { id: item.id, url: item.link.url, token: item.link.url.split("#")[1] ?? "" };
@@ -90,6 +91,42 @@ describe("a test user from the admin panel", () => {
 
     expect((await open(made.token)).status).toBe(404);
     expect((await ask("GET", "/test-accounts")).items).toMatchObject([{ id: made.id, link: null }]);
+  });
+
+  const onboard = async (web: Awaited<ReturnType<typeof arrange>>["web"], cookie: string, id: number) => {
+    await userRepository.updateSettings(id, { interfaceLang: "ru", nativeLang: "ru", learningLangs: ["en"] });
+    // Where a newcomer is given the trial week.
+    expect((await web.call(cookie, "POST", "/api/onboarding/step", { step: "demo" })).status).toBe(204);
+    return (await web.call(cookie, "POST", "/api/onboarding/complete", {})).body;
+  };
+
+  it.each(["free", "plus", "pro"])("is on the chosen plan %s from the first page and stays on it", async (plan) => {
+    const { web, create, open, ask } = await arrange();
+    const made = await create(plan);
+    expect((await ask("GET", "/test-accounts")).items).toMatchObject([{ id: made.id, plan }]);
+
+    const { cookie } = await open(made.token);
+    expect((await web.call(cookie, "GET", "/api/me")).body).toMatchObject({ plan, onboarded: false });
+
+    expect(await onboard(web, cookie, made.id)).toEqual({ trial: null });
+    expect((await web.call(cookie, "GET", "/api/me")).body).toMatchObject({ plan, onboarded: true });
+    expect((await web.call(cookie, "GET", "/api/plan")).body).toMatchObject({
+      current: { name: plan, trial: false, renews: null, periodEnd: plan === "free" ? null : expect.any(String) },
+    });
+  });
+
+  it("gets the trial week like any newcomer when no plan was chosen", async () => {
+    const { web, create, open } = await arrange();
+    const made = await create();
+    const { cookie } = await open(made.token);
+    expect(await onboard(web, cookie, made.id)).toMatchObject({ trial: { days: 7 } });
+    expect((await web.call(cookie, "GET", "/api/plan")).body).toMatchObject({ current: { name: "pro", trial: true } });
+  });
+
+  it("is not made on a plan that does not exist", async () => {
+    const { ask, ownerId } = await arrange();
+    expect((await ask("POST", "/test-accounts", { ownerId, plan: "no-such-plan" })).status).toBe(400);
+    expect(await testAccountRepository.listForOwner(ownerId)).toEqual([]);
   });
 
   it("lets an admin signed in here return, also after going from one test user to another", async () => {
