@@ -1,7 +1,7 @@
 <template>
   <!-- A modal dialog, so the menu behind cannot be reached by a finger, a key or a screen reader. The app opens its
        drawer on a swipe, so touches end here. Focus starts on the dialog itself: Safari would ring the way out. -->
-  <dialog ref="dialog" autofocus tabindex="-1" class="stage" :data-theme="sleepy ? 'dark' : sceneTime" :aria-label="t('web.kids.title')" @cancel.prevent="hinted = true" @close="emit('leave')" @touchstart.stop.passive @touchend.stop.passive @contextmenu.prevent>
+  <dialog ref="dialog" autofocus tabindex="-1" class="game-type stage" :data-theme="sleepy ? 'dark' : sceneTime" :aria-label="t('web.kids.title')" @cancel.prevent="hinted = true" @close="emit('leave')" @touchstart.stop.passive @touchend.stop.passive @contextmenu.prevent>
     <FeedScene />
     <div class="relative flex h-full flex-col">
       <div class="flex items-center gap-4">

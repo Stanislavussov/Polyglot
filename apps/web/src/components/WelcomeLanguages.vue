@@ -5,11 +5,11 @@
 
     <div class="mt-6" role="group" aria-labelledby="welcome-learning">
       <h2 id="welcome-learning" data-heading tabindex="-1" class="text-xl font-bold outline-none">{{ t("web.welcome.learning") }}</h2>
-      <ul class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+      <ul class="mt-4 grid grid-cols-2 gap-2 max-[359px]:grid-cols-1 sm:grid-cols-3">
         <li v-for="{ code, name } in learnable" :key="code">
           <button
             type="button"
-            :class="['choice min-h-12 w-full gap-2.5 pl-3 pr-2 text-base font-medium', learning.includes(code) && 'choice-on']"
+            :class="['choice min-h-12 w-full gap-2.5 pl-3 pr-2 text-base font-medium max-[429px]:text-sm', learning.includes(code) && 'choice-on']"
             :aria-pressed="learning.includes(code)"
             @click="emit('toggle', code)"
           >

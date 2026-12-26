@@ -1,6 +1,6 @@
 <template>
   <!-- Before the press is played (capture), so it can already end in a spoken word. -->
-  <div class="feed-game card" @pointerup.capture="emit('touch')" @click.capture="emit('touch')">
+  <div class="game-type feed-game card" @pointerup.capture="emit('touch')" @click.capture="emit('touch')">
     <div class="ask min-w-0">
       <h2 data-heading tabindex="-1" class="text-base text-ink-muted outline-none">{{ t("web.feed.intro") }}</h2>
       <p ref="clue" tabindex="-1" class="mt-1 flex flex-wrap items-center gap-x-3 outline-none">

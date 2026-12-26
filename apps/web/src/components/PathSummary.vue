@@ -4,7 +4,7 @@
     <div class="max-w-prose break-words text-base">
       <template v-if="plan.advice">
         <p>{{ plan.advice.text }}</p>
-        <button v-if="pace" type="button" class="btn-secondary mt-4" @click="emit('pace', pace)">{{ t("web.path.advice.pace", { n: pace }) }}</button>
+        <button v-if="pace" type="button" class="btn-secondary mt-4 max-w-full whitespace-normal text-center" @click="emit('pace', pace)">{{ t("web.path.advice.pace", { n: pace }) }}</button>
         <h3 v-if="plan.month" class="mt-4 font-semibold">{{ t("web.path.summary.month") }}</h3>
       </template>
       <p v-if="plan.month">{{ plan.month }}</p>

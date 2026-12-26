@@ -17,7 +17,7 @@
           <PathHistoryRow v-for="(item, index) in items" :key="index" :item="item" :names-language="severalLanguages" />
         </ul>
         <div v-if="langsOf(items).length > 0" class="mb-2 mt-2 flex flex-wrap gap-2">
-          <a v-for="lang in langsOf(items)" :key="lang" :href="`/review/?day=${day}&lang=${lang}`" class="btn-secondary">
+          <a v-for="lang in langsOf(items)" :key="lang" :href="`/review/?day=${day}&lang=${lang}`" class="btn-secondary max-w-full whitespace-normal text-center">
             {{ t("web.path.history.again") }}{{ severalLanguages ? ` · ${languageName(lang)}` : "" }}
           </a>
         </div>

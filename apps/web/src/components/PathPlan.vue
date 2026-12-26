@@ -63,14 +63,14 @@
         <CardFold id="plan-pace" v-model:open="paceOpen" class="py-1" plain :icon="Flag" :label="t(plan.short ? 'web.path.changeShort' : 'web.path.change')">
           <PathLevel class="pt-2" :level="level" :tested="tested" :opens-at="opensAt" @choose="(from) => emit('save', { lang, level: from })" @test="emit('test')" />
           <PathPace class="mt-6" :lang="lang" :plan="plan" @save="emit('save', $event)" @reload="emit('reload')" />
-          <button type="button" class="btn-secondary mt-5" @click="emit('leave')">{{ t("web.path.other") }}</button>
+          <button type="button" class="btn-secondary mt-5 max-w-full whitespace-normal text-center" @click="emit('leave')">{{ t("web.path.other") }}</button>
         </CardFold>
         <CardFold id="plan-topics" class="py-1" plain :icon="Tags" :label="t('web.path.topics.mine')">
           <ul v-if="myTopics.length > 0" class="text-base">
             <li v-for="item in myTopics" :key="item" class="inline break-words [&:not(:last-child)]:after:content-['_·_']">{{ topicName(item) }}</li>
           </ul>
           <p v-else class="text-base text-ink-muted">{{ t("web.path.topics.invite") }}</p>
-          <button type="button" class="btn-secondary mt-4" @click="emit('topics')">{{ t(myTopics.length > 0 ? "web.path.topics.change" : "web.path.topics.choose") }}</button>
+          <button type="button" class="btn-secondary mt-4 max-w-full whitespace-normal text-center" @click="emit('topics')">{{ t(myTopics.length > 0 ? "web.path.topics.change" : "web.path.topics.choose") }}</button>
         </CardFold>
         <CardFold v-if="reminders" id="plan-reminders" v-model:open="remindersOpen" class="py-1" plain :icon="Bell" :label="t('web.path.reminders')">
           <NotificationForm v-if="remindersOpen" study class="pt-1" />

@@ -4,6 +4,16 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --text-sm: 1.0625rem;
+    --leading-sm: 1.5rem;
+    --text-base: 1.1875rem;
+    --leading-base: 1.75rem;
+    --text-xl: 1.375rem;
+    --text-2xl: 1.625rem;
+    --text-3xl: 2rem;
+  }
+
   /* Classic scrollbars (macOS with a mouse, Windows) come and go as a card loads; without a reserved
      gutter the page width jumps, everything re-centres by a half pixel and the input's focus ring flickers. */
   html {
@@ -303,7 +313,7 @@
     .block-action > :is(a, button) {
       flex: 1 1 auto;
       /* Two German buttons share one row of a 320px phone. */
-      @apply px-3;
+      @apply px-3 max-[359px]:px-2;
     }
 
     /* Room for the bar under the page, so its last lines can be scrolled clear of it (AppShell). */
@@ -326,7 +336,7 @@
 
     .rating-bar.page-action .rating-grades > button {
       flex: 1 1 auto;
-      @apply whitespace-normal px-1.5 leading-tight [overflow-wrap:normal];
+      @apply whitespace-normal px-1.5 leading-tight [overflow-wrap:normal] max-[359px]:px-1 max-[359px]:tracking-tighter;
     }
 
     /* The question and the grades, with the question on two lines (French). */
@@ -357,6 +367,18 @@
     .path-bar {
       @apply static -order-1 mb-4 mt-0 bg-transparent pl-0 text-ink-muted shadow-none;
     }
+  }
+
+  /* The screen of a game being played: text a step smaller than on the pages, so it leaves the room to the game. */
+  .game-type {
+    --text-sm: 0.9375rem;
+    --leading-sm: 1.375rem;
+    --text-base: 1.0625rem;
+    --leading-base: 1.625rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+    @apply text-base;
   }
 
   /* A game painted in a canvas. A finger on it never scrolls the page, so the whole game fits what the header and the dock

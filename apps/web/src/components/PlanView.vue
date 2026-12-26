@@ -2,8 +2,8 @@
   <section>
     <header>
       <h1 class="page-title">{{ t("web.plan.title") }}</h1>
-      <!-- Two lines of room below desktop width: the line that replaces the subtitle may be shorter, and the plans must not jump up. -->
-      <p ref="statusLine" tabindex="-1" class="mt-3 min-h-[3.25rem] text-base text-ink-muted lg:min-h-0" aria-live="polite">
+      <!-- Two lines of room below desktop width, three on the narrowest phones: the line that replaces the subtitle may be shorter, and the plans must not jump up. -->
+      <p ref="statusLine" tabindex="-1" class="mt-3 min-h-12 text-sm text-ink-muted max-[359px]:min-h-[4.5rem] lg:min-h-0" aria-live="polite">
         <template v-if="info">
           {{ t("web.plan.currentLine", { plan: info.current.label }) }}<!-- An element of its own: a browser's page translation swaps bare text nodes, and Vue then updates a detached one.
           --><span v-if="info.current.periodEnd">{{ ` · ${t(periodKey(info.current), { date: longDate(info.current.periodEnd) })}` }}</span>

@@ -20,7 +20,7 @@
     </div>
 
     <!-- Before the press is played (capture), so it can already end in a spoken word; a click alone is a key or a screen reader. -->
-    <div v-else-if="view && game" ref="table" class="card scroll-mt-16 space-y-3 md:scroll-mt-4" @pointerup.capture="wakeVoice" @click.capture="wakeVoice">
+    <div v-else-if="view && game" ref="table" class="game-type card scroll-mt-16 space-y-3 md:scroll-mt-4" @pointerup.capture="wakeVoice" @click.capture="wakeVoice">
       <div class="flex items-center justify-between gap-x-4">
         <!-- A shorter bar on a phone: beside the two buttons "Schritt 10 von 10" would wrap and push the board down. -->
         <StepProgress class="max-sm:[&>div]:w-16 max-sm:[&>div]:gap-0.5" :current="view.index + 1" :total="game.items.length" />

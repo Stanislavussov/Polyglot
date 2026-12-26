@@ -56,7 +56,7 @@
       </div>
     </template>
 
-    <div v-else-if="view && game" ref="table" class="playing card scroll-mt-16 space-y-3 md:scroll-mt-4">
+    <div v-else-if="view && game" ref="table" class="game-type playing card scroll-mt-16 space-y-3 md:scroll-mt-4">
       <div class="status flex min-h-11 items-center gap-2 sm:gap-3">
         <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.leave')" :title="t('web.feed.leave')" @click="open"><X class="size-5" aria-hidden="true" /></button>
         <div class="fullness min-w-0 flex-1">

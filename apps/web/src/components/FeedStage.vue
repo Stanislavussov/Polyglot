@@ -63,7 +63,11 @@ const emit = defineEmits<{ play: [choice: number | null] }>();
 
 const CANDIES = ["yellow", "green", "violet", "red"];
 
-const HEIGHT = 64;
+const FULL_HEIGHT = 64;
+/** Still a whole finger wide, and three of them leave the monster in sight on the lowest stage. */
+const LOW_HEIGHT = 48;
+/** Room on both sides of a word that has the space. */
+const AIR = 16;
 const EDGE = 4;
 /** Room above the highest sweet for its tick or cross. */
 const TOP = 12;
@@ -84,6 +88,8 @@ interface Sweet {
   el: HTMLElement | null;
   x: number;
   width: number;
+  /** The width of its words on one line, with some air. */
+  whole: number;
   /** Extra height above the others, so the three never fall as one line. */
   lift: number;
   /** Where the finger moved it from its place in the fall. */
@@ -115,6 +121,8 @@ let bornAt = 0;
 let last = 0;
 let frame = 0;
 let height = 0;
+/** How high a sweet is on this stage. */
+let sweetHeight = FULL_HEIGHT;
 /** The lift of the lowest sweet: it is the one that must stop at the ground. */
 let deepest = 0;
 let sizes: ResizeObserver | undefined;
@@ -135,10 +143,10 @@ function state(i: number): string {
 function setSweet(i: number, el: unknown): void {
   const sweet = sweets[i];
   if (sweet) sweet.el = el instanceof HTMLElement ? el : null;
-  else if (el instanceof HTMLElement) sweets[i] = { el, x: 0, width: 0, lift: 0, dx: 0, dy: 0 };
+  else if (el instanceof HTMLElement) sweets[i] = { el, x: 0, width: 0, whole: 0, lift: 0, dx: 0, dy: 0 };
 }
 
-const ground = () => height * 0.72 - HEIGHT;
+const ground = () => height * 0.72 - sweetHeight;
 const top = (sweet: Sweet) => TOP + sweet.lift + progress * (ground() - TOP - deepest);
 const liftStep = () => Math.min(26, height * 0.07);
 const y = (sweet: Sweet) => top(sweet) + sweet.dy;
@@ -148,10 +156,13 @@ function place(sweet: Sweet): void {
 }
 
 /** The width a sweet needs so that its longest word stays whole. */
-function neededWidth({ el }: Sweet): number {
+function neededWidth(sweet: Sweet): number {
+  const { el } = sweet;
   if (!el) return 0;
-  el.style.width = "min-content";
   el.toggleAttribute("data-measuring", true);
+  el.style.width = "max-content";
+  sweet.whole = el.offsetWidth + AIR;
+  el.style.width = "min-content";
   const width = el.offsetWidth;
   el.toggleAttribute("data-measuring", false);
   return Math.max(MIN_WIDTH, width);
@@ -163,7 +174,7 @@ function setSize({ el }: Sweet, step: number): void {
   // Not a class: Vue rewrites those with every answer.
   el?.setAttribute("data-size", SIZES[step] ?? "sm");
 }
-const spills = ({ el }: Sweet) => (el?.querySelector<HTMLElement>(".pill > span")?.offsetHeight ?? 0) > HEIGHT - 8;
+const spills = ({ el }: Sweet) => (el?.querySelector<HTMLElement>(".pill > span")?.offsetHeight ?? 0) > sweetHeight - 8;
 
 const sum = (widths: readonly number[]) => widths.reduce((all, width) => all + width, 0);
 
@@ -181,7 +192,7 @@ function trim(widths: readonly number[], room: number): number[] {
   return widths.map((width) => Math.min(width, cap));
 }
 
-/** Places sweets side by side: each gets what its word needs and an equal share of what is left. */
+/** Places sweets side by side in equal shares of the room left: each as wide as its words, not as its share. */
 function layRow(row: readonly Sweet[], widths: readonly number[], across: number): void {
   const room = across - EDGE * (row.length + 1);
   const given = trim(widths, room);
@@ -189,7 +200,7 @@ function layRow(row: readonly Sweet[], widths: readonly number[], across: number
   let left = EDGE;
   row.forEach((sweet, i) => {
     const lane = (given[i] ?? 0) + spare;
-    sweet.width = Math.min(lane, MAX_WIDTH);
+    sweet.width = Math.min(lane, MAX_WIDTH, Math.max(MIN_WIDTH, sweet.whole));
     sweet.x = left + (lane - sweet.width) / 2;
     left += lane + EDGE;
   });
@@ -201,6 +212,8 @@ function layRow(row: readonly Sweet[], widths: readonly number[], across: number
  */
 function fit(rows: readonly (readonly Sweet[])[], across: number): boolean {
   for (const [step] of SIZES.entries()) {
+    // The largest type fills a low sweet to its edges.
+    if (step === 0 && sweetHeight < FULL_HEIGHT) continue;
     for (const sweet of sweets) {
       setSize(sweet, step);
       sweet.el?.removeAttribute("data-hyphens");
@@ -220,6 +233,11 @@ function fit(rows: readonly (readonly Sweet[])[], across: number): boolean {
   return false;
 }
 
+function setHeight(px: number): void {
+  sweetHeight = px;
+  root.value?.style.setProperty("--sweet-height", `${px}px`);
+}
+
 /**
  * A narrow stage hangs the middle sweet a row away from its neighbours, which gives each of them half the width.
  * A low one has little room left to fall then, so there it is done only for words that would be cut in one row.
@@ -231,12 +249,21 @@ function measure(): void {
   height = box.clientHeight;
   const across = box.clientWidth;
   const tall = height >= STEPPED_FROM_HEIGHT;
-  const stepped = across < STEPPED_BELOW && (tall || !fit([sweets], across));
-  fit(stepped ? [[first, last], [middle]] : [sweets], across);
+  const arrange = () => {
+    const stepped = across < STEPPED_BELOW && (tall || !fit([sweets], across));
+    return { stepped, whole: fit(stepped ? [[first, last], [middle]] : [sweets], across) };
+  };
+  setHeight(Math.round(Math.min(FULL_HEIGHT, Math.max(LOW_HEIGHT, height * 0.19))));
+  let { stepped, whole } = arrange();
+  // Long phrases take three lines: better a sweet over the monster than a word cut off.
+  if (!whole && sweetHeight < FULL_HEIGHT) {
+    setHeight(FULL_HEIGHT);
+    ({ stepped, whole } = arrange());
+  }
   // Which one hangs lowest follows the order number, never the answer.
   sweets.forEach((sweet, i) => {
     const low = (i === 1) === (props.view.index % 2 === 0);
-    sweet.lift = stepped ? (low ? HEIGHT + 14 : 0) : ((i * 2 + props.view.index) % 3) * liftStep();
+    sweet.lift = stepped ? (low ? sweetHeight + 12 : 0) : ((i * 2 + props.view.index) % 3) * liftStep();
     place(sweet);
   });
   deepest = Math.max(...sweets.map((sweet) => sweet.lift));
@@ -293,7 +320,7 @@ function sweetAt(clientX: number, clientY: number): number | null {
   sweets.forEach((sweet, i) => {
     const left = sweet.x + sweet.dx;
     const above = y(sweet);
-    const away = Math.hypot(Math.max(left - px, 0, px - left - sweet.width), Math.max(above - py, 0, py - above - HEIGHT));
+    const away = Math.hypot(Math.max(left - px, 0, px - left - sweet.width), Math.max(above - py, 0, py - above - sweetHeight));
     if (away <= nearest) {
       nearest = away;
       best = i;
@@ -375,7 +402,7 @@ function swallow(sweet: Sweet): void {
   if (!sweet.el || !box) return;
   // Hidden for good at the end, not only see-through: nothing of it may stay on the monster.
   sweet.el.style.transition = "transform 0.28s ease-in, opacity 0.1s 0.24s, visibility 0s 0.34s";
-  sweet.el.style.transform = `translate(${(box.clientWidth - sweet.width) / 2}px, ${height * 0.86 - HEIGHT / 2}px) scale(0.15)`;
+  sweet.el.style.transform = `translate(${(box.clientWidth - sweet.width) / 2}px, ${height * 0.86 - sweetHeight / 2}px) scale(0.15)`;
 }
 
 // A held sweet is let go when the game stops under it, and a wrong answer shows every sweet back in its place.
