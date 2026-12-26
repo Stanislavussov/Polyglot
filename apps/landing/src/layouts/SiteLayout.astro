@@ -55,8 +55,10 @@ const image = `${SITE_URL}images/share.png`;
           <span class="max-[359px]:sr-only">Polyglot Monster</span>
         </a>
         <nav class="ml-auto hidden items-center gap-7 text-sm font-medium text-ink-muted md:flex" aria-label="Main">
-          <a class="py-3 hover:text-ink" href="/#how">How it works</a>
-          <a class="py-3 hover:text-ink" href="/#inside">What's inside</a>
+          <a class="py-3 hover:text-ink max-lg:hidden" href="/#how">How it works</a>
+          <a class="py-3 hover:text-ink" href="/#extension">Extension</a>
+          <a class="py-3 hover:text-ink max-lg:hidden" href="/#inside">What's inside</a>
+          <a class="py-3 hover:text-ink" href="/#games">Games</a>
           <a class="py-3 hover:text-ink" href="/#languages">Languages</a>
         </nav>
         <a href={WEB_APP_URL} class="btn-primary shrink-0 max-md:ml-auto">Try it free</a>

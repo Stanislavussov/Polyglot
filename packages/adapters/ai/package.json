@@ -19,6 +19,7 @@
     "@openrouter/ai-sdk-provider": "^2.3.1",
     "@polyglot/core": "workspace:*",
     "ai": "^6.0.116",
+    "wasm-media-encoders": "0.7.0",
     "zod": "^4.3.6"
   }
 }

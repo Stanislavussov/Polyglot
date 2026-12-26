@@ -184,7 +184,9 @@
           </div>
         </dl>
         <p class="text-sm text-gray-500">
-          A new model is added to the catalog only. Assign it to a plan in Model routing above.
+          A new model is added to the catalog only. Assign it to a plan in Model routing above. Voices are not in this
+          list: choose one in
+          <a href="/settings#tts" class="font-medium text-indigo-600 hover:text-indigo-800">Settings → Pronunciation</a>.
         </p>
 
         <div class="flex justify-end gap-3 pt-2">

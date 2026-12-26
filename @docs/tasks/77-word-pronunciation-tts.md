@@ -1,6 +1,6 @@
 # Task 77 — Word Pronunciation (TTS) on the Translation Card
 
-**Status:** ✅ Done — enabled by default. Since 2026-12-25 the model is `elevenlabs/eleven-v4`, voice `sarah` (reasons: `FALLBACK_TTS` in core); the choice of `x-ai/grok-voice-tts-1.0` below is history
+**Status:** ✅ Done — enabled by default. Since 2026-12-26 the model is `google/gemini-3.8-flash-lite-tts`, voice `Aoede`, encoded to mp3 by the AI adapter (reasons: `FALLBACK_TTS` in core); the choice of `x-ai/grok-voice-tts-1.0` below is history
 **Category:** Feature / Learning aids
 **Priority:** 🟠 High
 **Created:** 2026-08-21

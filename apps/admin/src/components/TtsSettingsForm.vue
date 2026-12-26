@@ -2,8 +2,7 @@
   <div class="space-y-5">
     <p class="text-sm text-gray-500">
       Text-to-speech for the pronunciation button on translation cards. The model and voice are picked from
-      OpenRouter's live speech catalogue; use Test voice before saving — a model can accept the request and still
-      return a format Telegram cannot play.
+      OpenRouter's live speech catalogue; the sound format is taken from the model itself. Use Test voice before saving.
     </p>
 
     <p v-if="loading" class="text-sm text-gray-400">Loading...</p>
@@ -99,7 +98,10 @@ const selectedModel = computed(() => models.value.find((m) => m.id === form.mode
  * reset a working configuration to whatever sorts first.
  */
 const modelOptions = computed(() => {
-  const options = models.value.map((m) => ({ value: m.id, label: `${m.name} (${m.id})` }));
+  const options = models.value.map((m) => ({
+    value: m.id,
+    label: `${m.recommendedVoice ? "Recommended: " : ""}${m.name} (${m.id})`,
+  }));
   if (form.modelId && !options.some((o) => o.value === form.modelId)) {
     options.unshift({ value: form.modelId, label: `${form.modelId} (not in catalogue)` });
   }
@@ -118,7 +120,7 @@ const probeSummary = computed(() => {
 });
 
 function formatPrice(pricePerMillionChars: number): string {
-  return pricePerMillionChars > 0 ? `$${pricePerMillionChars.toFixed(2)} / 1M characters` : "no per-character price";
+  return pricePerMillionChars > 0 ? `About $${pricePerMillionChars.toFixed(2)} / 1M characters` : "no per-character price";
 }
 
 // Switching models invalidates both the chosen voice and the previous verdict.
@@ -128,7 +130,7 @@ watch(
     probeResult.value = null;
     const voices = selectedModel.value?.voices ?? [];
     if (voices.length > 0 && !voices.includes(form.voice)) {
-      form.voice = voices[0]!;
+      form.voice = selectedModel.value?.recommendedVoice ?? voices[0]!;
     }
   },
 );

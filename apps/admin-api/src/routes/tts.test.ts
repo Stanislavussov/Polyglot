@@ -26,11 +26,20 @@ function mp3Response(bytes = new Uint8Array([0xff, 0xfb, 0x00, 0x00])): Response
 }
 
 const fetchMock = vi.fn();
+/** The formats the model's metadata names. */
+let offered: string[] = [];
 
 beforeEach(() => {
   mocks.get.mockResolvedValue(null);
   mocks.set.mockResolvedValue(undefined);
-  vi.stubGlobal("fetch", fetchMock);
+  offered = ["mp3", "pcm"];
+  vi.stubGlobal("fetch", async (url: string, init?: RequestInit) =>
+    String(url).includes("/speech/models/")
+      ? Response.json({
+          output_modalities: [{ type: "speech", supported_parameters: { response_format: { values: offered } } }],
+        })
+      : fetchMock(url, init),
+  );
 });
 
 afterEach(() => {
@@ -87,6 +96,21 @@ describe("PUT /tts", () => {
 });
 
 describe("GET /tts/models", () => {
+  it("puts the model the product ships with first, with its voice", async () => {
+    const models = ["a/early", FALLBACK_TTS.modelId].map((id) => ({
+      id,
+      name: id,
+      supported_voices: ["george", "sarah"],
+    }));
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ data: models }), { status: 200 }));
+    const app = await buildApp();
+
+    const body = (await app.inject({ method: "GET", url: "/tts/models" })).json();
+
+    expect(body[0]).toMatchObject({ id: FALLBACK_TTS.modelId, recommendedVoice: FALLBACK_TTS.voice });
+    expect(body[1]).toMatchObject({ id: "a/early", recommendedVoice: null });
+  });
+
   it("returns speech models with voices and a per-million-character price", async () => {
     fetchMock.mockResolvedValue(
       new Response(
@@ -105,8 +129,8 @@ describe("GET /tts/models", () => {
 
     expect(fetchMock.mock.calls[0]![0]).toContain("output_modalities=speech");
     expect(body).toEqual([
-      { id: "a/early", name: "Alpha", voices: [], pricePerMillionChars: 0.62 },
-      { id: "z/late", name: "Zeta", voices: ["eve"], pricePerMillionChars: 15 },
+      { id: "a/early", name: "Alpha", voices: [], pricePerMillionChars: 0.62, recommendedVoice: null },
+      { id: "z/late", name: "Zeta", voices: ["eve"], pricePerMillionChars: 15, recommendedVoice: null },
     ]);
   });
 });
@@ -135,21 +159,30 @@ describe("POST /tts/probe", () => {
   });
 
   it("surfaces the provider's own rejection instead of throwing", async () => {
-    // The real case this exists for: Gemini TTS accepts the model but not mp3.
-    fetchMock.mockResolvedValue(
-      new Response('{"error":{"message":"Gemini TTS only supports response_format=\\"pcm\\"."}}', { status: 400 }),
-    );
+    fetchMock.mockResolvedValue(new Response('{"error":{"message":"No such voice: Kore"}}', { status: 400 }));
     const app = await buildApp();
 
     const res = await app.inject({
       method: "POST",
       url: "/tts/probe",
-      payload: { modelId: "google/x", voice: "Kore" },
+      payload: { modelId: "other/x", voice: "Kore" },
     });
 
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ ok: false, status: 400 });
-    expect(res.json().error).toContain("pcm");
+    expect(res.json().error).toContain("No such voice");
+  });
+
+  it("accepts raw sound from a model without mp3, which the AI adapter encodes to mp3", async () => {
+    offered = ["pcm", "wav"];
+    fetchMock.mockResolvedValue(new Response(new Uint8Array([0, 1]), { headers: { "content-type": "audio/pcm" } }));
+    const app = await buildApp();
+
+    const payload = { modelId: "google/gemini-3.8-flash-lite-tts", voice: "Aoede" };
+    const body = (await app.inject({ method: "POST", url: "/tts/probe", payload })).json();
+
+    expect(body.ok).toBe(true);
+    expect(JSON.parse(String(fetchMock.mock.calls[0]![1].body)).response_format).toBe("pcm");
   });
 
   it("fails a 200 that is not mp3 — those bytes cannot reach Telegram", async () => {
