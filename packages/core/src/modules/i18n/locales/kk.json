@@ -1527,6 +1527,7 @@
   "web.feed.wrongLang": "Бұл басқа тіл: {language}. Дұрысы: {answer}",
   "web.feed.late": "Үлгермедіңіз. Дұрысы: {answer}",
   "web.feed.lives": "Қалған өмір: {count}",
+  "web.feed.starsLeft": "Әлі алуға болатын жұлдыздар: {count}",
   "web.feed.pause": "Кідірту",
   "web.feed.paused": "Кідіртілді",
   "web.feed.resume": "Жалғастыру",

@@ -35,6 +35,13 @@
           <span class="min-w-0 text-base">{{ t("web.feed.calm") }}</span>
           <input v-model="calm" type="checkbox" role="switch" class="switch" />
         </label>
+        <label class="flex min-h-11 cursor-pointer items-center justify-between gap-4">
+          <span class="min-w-0">
+            <span class="block text-base">{{ t("web.games.threeLives") }}</span>
+            <span class="mt-1 block text-sm text-ink-muted">{{ t("web.games.threeLivesHint") }}</span>
+          </span>
+          <input v-model="threeLives" type="checkbox" role="switch" class="switch" />
+        </label>
         <div class="page-action">
           <button type="button" class="btn-primary w-full sm:w-auto" @click="begin">{{ t("web.feed.start") }}</button>
         </div>
@@ -49,15 +56,17 @@
     </template>
 
     <div v-else-if="view && game" ref="table" class="playing card scroll-mt-16 space-y-3 md:scroll-mt-4">
-      <div class="status flex min-h-11 items-center gap-3">
+      <div class="status flex min-h-11 items-center gap-2 sm:gap-3">
         <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.leave')" :title="t('web.feed.leave')" @click="open"><X class="size-5" aria-hidden="true" /></button>
         <div class="fullness min-w-0 flex-1">
-          <p class="counts flex justify-between gap-2 text-sm text-ink-muted"><span class="truncate">{{ t("web.feed.level", { level: game.level }) }}</span><span class="shrink-0">{{ t("web.feed.eaten", { fed: eaten, goal: game.goal }) }}</span></p>
+          <p class="counts flex justify-between gap-2 text-sm text-ink-muted"><span class="level truncate max-sm:sr-only">{{ t("web.feed.level", { level: game.level }) }}</span><span class="shrink-0">{{ t("web.feed.eaten", { fed: eaten, goal: game.goal }) }}</span></p>
           <div class="mt-1 h-2 overflow-hidden rounded-full bg-line" aria-hidden="true"><div class="h-full rounded-full bg-hue-green transition-[width]" :style="{ width: `${(eaten / game.goal) * 100}%` }" /></div>
         </div>
-        <p class="flex shrink-0 gap-0.5" role="img" :aria-label="t('web.feed.lives', { count: game.lives })">
-          <Heart v-for="n in FEED_LIVES" :key="n" :class="['size-5', n <= game.lives ? 'fill-current text-hue-red' : 'text-control-line']" aria-hidden="true" />
+        <!-- What the misses really cost: a star, or a life where the learner chose to play with three. -->
+        <p class="left flex shrink-0 gap-0.5" role="img" :aria-label="t(game.threeLives ? 'web.feed.lives' : 'web.feed.starsLeft', { count: left })">
+          <component :is="game.threeLives ? Heart : Star" v-for="n in FEED_STARS" :key="n" :class="['size-5', n > left ? 'text-control-line' : game.threeLives ? 'fill-current text-hue-red' : 'earned']" aria-hidden="true" />
         </p>
+        <GameVoiceSwitch :access="audio" />
         <button type="button" class="btn-icon shrink-0" :aria-label="t('web.feed.pause')" :title="t('web.feed.pause')" :disabled="view.tone !== 'play'" @click="pause"><Pause class="size-4" aria-hidden="true" /></button>
       </div>
       <!-- The language stands in the order itself: apart from it, it was missed and a word in another language was fed. -->
@@ -86,7 +95,7 @@
         <div class="min-w-0 space-y-1">
           <h2 ref="doneTitle" tabindex="-1" class="text-2xl font-semibold outline-none">{{ t(won ? "web.feed.won" : "web.feed.lost") }}</h2>
           <p v-if="won" class="flex gap-1" role="img" :aria-label="t('web.feed.stars', { count: feedStars(game) })">
-            <Star v-for="n in FEED_LIVES" :key="n" :class="['size-7', n <= feedStars(game) ? 'earned' : 'text-control-line']" aria-hidden="true" />
+            <Star v-for="n in FEED_STARS" :key="n" :class="['size-7', n <= feedStars(game) ? 'earned' : 'text-control-line']" aria-hidden="true" />
           </p>
         </div>
       </div>
@@ -108,7 +117,7 @@
 </template>
 
 <script setup lang="ts">
-import { FEED_LIVES, type FeedItem, feedEaten, feedStars, feedWon } from "@polyglot/core/word-feed";
+import { FEED_STARS, type FeedItem, feedEaten, feedStars, feedStarsLeft, feedWon } from "@polyglot/core/word-feed";
 import { Heart, Pause, SkipForward, Star, X } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { t } from "../lib/i18n";
@@ -121,6 +130,7 @@ import FeedLanguages from "./FeedLanguages.vue";
 import FeedMonster from "./FeedMonster.vue";
 import FeedStage from "./FeedStage.vue";
 import FeedWordList from "./FeedWordList.vue";
+import GameVoiceSwitch from "./GameVoiceSwitch.vue";
 import LangBadge from "./LangBadge.vue";
 import MonsterLoader from "./MonsterLoader.vue";
 import SceneTime from "./SceneTime.vue";
@@ -150,6 +160,7 @@ const {
   send,
   stars,
   start,
+  threeLives,
   unsaved,
   view,
 } = useFeedGame();
@@ -164,6 +175,7 @@ const allFailed = ref(false);
 const allSaved = ref(false);
 
 const eaten = computed(() => (game.value ? feedEaten(game.value) : 0));
+const left = computed(() => (game.value ? feedStarsLeft(game.value) : 0));
 const won = computed(() => game.value !== null && feedWon(game.value));
 /** Due words named right: these the game has moved on in the learner's own review. */
 const reviewed = computed(() => played.value.filter(({ item, result }) => result === "fed" && item.due).length);
@@ -335,9 +347,16 @@ onBeforeUnmount(() => {
     flex-wrap: wrap;
     justify-content: space-between;
   }
+  /* The buttons on one row, what they stand for on the next: side by side they do not fit this column. */
+  .left,
   .fullness {
     order: 1;
-    flex-basis: 100%;
+  }
+  .fullness {
+    flex-basis: calc(100% - 5rem);
+  }
+  .level {
+    @apply sr-only;
   }
 }
 /* With the header and the dock on a screen this low, only the word, its language and the bar are shown; the rest is read aloud. */
@@ -351,12 +370,15 @@ onBeforeUnmount(() => {
   .clue {
     line-height: 1.25;
   }
+  /* Beside three buttons and the stars nothing would be left of the bar. */
   .status {
-    flex-wrap: nowrap;
+    row-gap: 0;
+  }
+  .left {
+    order: 0;
   }
   .fullness {
-    order: 0;
-    flex-basis: 0;
+    flex-basis: 100%;
   }
   .counts,
   .wants {

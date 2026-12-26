@@ -498,6 +498,7 @@ function feedStageChecks() {
   if (card.top < top - 1) problems.push(`${Math.round(top - card.top)}px of the game is under the header`);
   if (card.bottom > bottom + 1) problems.push(`${Math.round(card.bottom - bottom)}px of the game is under the dock or off the screen`);
   if (document.querySelector(".playing").scrollWidth > card.width + 1) problems.push("the game is wider than its card");
+  if (document.querySelector(".playing .fullness").clientWidth < 40) problems.push("the bar of how full the monster is has no room");
   const monster = document.querySelector(".playing .monster").getBoundingClientRect();
   if (Math.abs(monster.left + monster.right - stage.left - stage.right) > 2) problems.push("the monster is not in the middle");
   const next = document.querySelector(".playing .next")?.getBoundingClientRect();

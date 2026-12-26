@@ -1527,6 +1527,7 @@
   "web.feed.wrongLang": "Eso es otro idioma: {language}. La correcta: {answer}",
   "web.feed.late": "Demasiado tarde. La correcta: {answer}",
   "web.feed.lives": "Vidas restantes: {count}",
+  "web.feed.starsLeft": "Estrellas que aún puedes conseguir: {count}",
   "web.feed.pause": "Pausa",
   "web.feed.paused": "En pausa",
   "web.feed.resume": "Continuar",
