@@ -8,7 +8,7 @@
       <a href="/settings/" class="btn-primary w-full sm:w-auto">{{ t("web.nav.settings") }}</a>
     </div>
 
-    <div v-else-if="wave" class="card game space-y-4">
+    <div v-else-if="wave" class="game-type card game space-y-4">
       <div class="flex items-center justify-between gap-4">
         <StepProgress :current="index + 1" :total="waves.length" />
         <button type="button" role="switch" :aria-checked="saved.sound" class="btn-icon shrink-0" :aria-label="t('web.run.sound')" :title="t('web.run.sound')" @click="turnSound(!saved.sound)">

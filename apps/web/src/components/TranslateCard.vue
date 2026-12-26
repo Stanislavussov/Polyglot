@@ -112,8 +112,8 @@
         </div>
         <div v-else-if="waiting && !sentenceLike && rows.length === 0" class="collapse-box !mt-0" aria-hidden="true">
           <div><div class="pt-3">
-            <div class="mb-1.5 flex h-[1.375rem] items-center"><div class="skeleton h-3.5 w-20 rounded-full" /></div>
-            <div class="flex h-[2.125rem] gap-2">
+            <div class="mb-1.5 flex h-6 items-center"><div class="skeleton h-3.5 w-20 rounded-full" /></div>
+            <div class="flex h-9 gap-2">
               <div class="skeleton h-full w-16 rounded-lg" />
               <div class="skeleton h-full w-20 rounded-lg" />
             </div>

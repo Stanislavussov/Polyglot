@@ -28,8 +28,8 @@
           {{ answer?.text ?? t("web.friends.hint") }}
         </p>
       </form>
-      <button type="button" class="btn-secondary mt-2" @click="inviting = true">
-        <Link2 class="size-5" aria-hidden="true" />{{ t("web.friends.invite") }}
+      <button type="button" class="btn-secondary mt-2 max-w-full whitespace-normal text-center" @click="inviting = true">
+        <Link2 class="size-5 shrink-0" aria-hidden="true" />{{ t("web.friends.invite") }}
       </button>
     </div>
 

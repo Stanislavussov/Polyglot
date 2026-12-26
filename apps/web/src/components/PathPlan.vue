@@ -61,7 +61,7 @@
             <li v-for="item in myTopics" :key="item" class="inline break-words [&:not(:last-child)]:after:content-['_·_']">{{ topicName(item) }}</li>
           </ul>
           <p v-else class="text-base text-ink-muted">{{ t("web.path.topics.invite") }}</p>
-          <button type="button" class="btn-secondary mt-4" @click="emit('topics')">{{ t(myTopics.length > 0 ? "web.path.topics.change" : "web.path.topics.choose") }}</button>
+          <button type="button" class="btn-secondary mt-4 max-w-full whitespace-normal text-center" @click="emit('topics')">{{ t(myTopics.length > 0 ? "web.path.topics.change" : "web.path.topics.choose") }}</button>
         </CardFold>
         <CardFold v-if="reminders" id="plan-reminders" v-model:open="remindersOpen" class="py-1" plain :icon="Bell" :label="t('web.path.reminders')">
           <NotificationForm v-if="remindersOpen" study class="pt-1" />

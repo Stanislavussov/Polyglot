@@ -47,8 +47,10 @@ const ALL_VIEWS =
 // The account is asked with the time zone in its address, which a plain "**/api/me" does not match.
 const ME = /\/api\/me(\?|$)/;
 
-// The type scale of @docs/agents/web-design.md; 12px is the phone navigation bar's label only.
-const TYPE_SCALE = new Set(["12px", "15px", "17px", "20px", "24px", "30px"]);
+// The type scale of @docs/agents/web-design.md; 13px is the phone navigation bar's label only.
+const TYPE_SCALE = new Set(["13px", "17px", "19px", "22px", "26px", "32px"]);
+// Text on the screen of a game being played (.game-type).
+const GAME_TYPE_SCALE = new Set(["15px", "17px", "20px", "24px", "30px"].map((size) => `${size} in a game`));
 const FONT_FAMILIES = new Set(["DM Sans", "Manrope"]);
 
 export const PAGES = {
@@ -193,7 +195,7 @@ function pageChecks() {
     if (el.closest("[aria-hidden=true], .sr-only, svg") || el.children.length > 0 || !el.textContent.trim()) continue;
     const style = getComputedStyle(el);
     if (style.display === "none" || style.visibility === "hidden") continue;
-    sizes.add(style.fontSize);
+    sizes.add(el.closest(".game-type") ? `${style.fontSize} in a game` : style.fontSize);
     fonts.add(style.fontFamily.split(",")[0].replaceAll('"', "").trim());
   }
   // The floating bar of a phone: whole above the dock, nothing in it cut off, and the page's last lines can be scrolled clear of it.
@@ -2392,7 +2394,7 @@ function summarize(report, failures) {
       for (const label of check.spilled) problems.push(`${entry.tag}: the button "${label}" leaves its row`);
       if (check.overflowX) problems.push(`${entry.tag}: horizontal scroll by ${check.overflowX}px`);
       for (const problem of new Set(check.bars ?? [])) problems.push(`${entry.tag}: the floating bar, ${problem}`);
-      const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size));
+      const offScale = check.sizes.filter((size) => !TYPE_SCALE.has(size) && !GAME_TYPE_SCALE.has(size));
       if (offScale.length) problems.push(`${entry.tag}: font sizes off the scale ${offScale.join(" ")}`);
       const otherFonts = check.fonts.filter((font) => !FONT_FAMILIES.has(font));
       if (otherFonts.length) problems.push(`${entry.tag}: other fonts ${otherFonts.join(", ")}`);

@@ -92,7 +92,7 @@
         </Transition>
       </div>
     </div>
-    <div v-else-if="label !== undefined" class="relative min-h-[2.75rem] min-w-0 flex-1" role="status">
+    <div v-else-if="label !== undefined" class="relative min-h-12 min-w-0 flex-1" role="status">
       <Transition name="phrase">
         <p :key="label" class="absolute inset-x-0 top-1/2 line-clamp-2 -translate-y-1/2 text-sm text-ink-muted">{{ label }}</p>
       </Transition>

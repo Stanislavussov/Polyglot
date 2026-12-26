@@ -2,7 +2,7 @@
   <!-- touch-none: a swipe steers instead of scrolling; stopping touchstart keeps it from pulling the phone menu open. -->
   <div
     ref="root"
-    class="stage game-stage relative mx-auto w-full touch-none select-none overflow-hidden rounded-2xl bg-scene-sky-low"
+    class="game-type stage game-stage relative mx-auto w-full touch-none select-none overflow-hidden rounded-2xl bg-scene-sky-low"
     role="group"
     :aria-label="t('web.run.title')"
     @pointerdown="onDown"
