@@ -1,7 +1,7 @@
 /**
  * Spec — which memes a learner gets:
  *
- * 1. A round is three different memes, new ones first and in a new order each time.
+ * 1. A round is three different memes, new ones first and in a new order each time; the famous come before the rest.
  * 2. Once all have been seen a round is still full: those seen longest ago come first.
  * 3. What was seen is kept on the device; a broken storage only means starting afresh.
  */
@@ -17,6 +17,13 @@ describe("a round of memes", () => {
     expect(new Set(dealt([])).size).toBe(3);
     const fresh = ids.at(-1) ?? "";
     expect(dealt(ids.slice(0, -1))).toEqual([fresh, ids[0], ids[1]]);
+  });
+
+  it("starts with the memes everybody knows", () => {
+    const famous = new Set(MEMES.filter((meme) => meme.famous).map(({ id }) => id));
+    expect(famous.size).toBeGreaterThan(10);
+    expect(dealt([]).every((id) => famous.has(id))).toBe(true);
+    expect(dealt([...famous]).some((id) => famous.has(id))).toBe(false);
   });
 
   it("does not begin with the same meme for everybody", () => {

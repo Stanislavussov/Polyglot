@@ -15,6 +15,8 @@ export interface Meme {
   license: string;
   licenseUrl?: string;
   source: string;
+  /** One that everybody on the internet has met: these come first (owner, 2026-12-26). */
+  famous?: true;
 }
 
 /** A place where the learner's words were wrong or not what one says. */

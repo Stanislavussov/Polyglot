@@ -257,7 +257,7 @@ Behavioral invariants, not API surface — read source for signatures.
   with that: no model looks at the picture. The pictures are `apps/web/public/memes/<id>.webp`, kept on our own server. **Only a picture
   whose licence allows it** (public domain, CC0, CC BY, CC BY-SA) may be added, with its author, licence and source, which `MemePicture`
   shows beside it: most famous templates are somebody's photo or film still and are not free (owner, 2026-12-26). The allowance is its own
-  (`meme_talk` setting, zero credits). Which memes were seen is kept on the device (`lib/memes.ts`).
+  (`meme_talk` setting, zero credits). Which memes were seen is kept on the device (`lib/memes.ts`); those marked `famous` come first.
 - What is still being tried out is not shown until the server says who may open it; whoever had it on the last visit sees it at once
   (`apps/web/src/lib/tried-out.ts`), or its tile would push the page down on every visit.
 - The phrases of the run and the slope live in `packages/core/src/modules/game-phrases`, because both sides read them: the browser plays them

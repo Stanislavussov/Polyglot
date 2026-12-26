@@ -1,7 +1,7 @@
 import type { Meme } from "./types.js";
 
 // Only freely licensed pictures get in, checked one by one on Wikimedia Commons: most famous templates are somebody's
-// photo or film still, and showing those on a paid site is not ours to decide. The words over old paintings are ours.
+// photo or film still, which a paid site may not show without a licence. The words over old paintings are ours.
 // Every picture was looked at before "shows" was written: the judge takes it for the truth.
 export const MEMES: readonly Meme[] = [
   {
@@ -14,6 +14,7 @@ export const MEMES: readonly Meme[] = [
     author: "USDA, Cakelot1",
     license: "Public domain",
     source: "https://commons.wikimedia.org/wiki/File:Farmer_meme_with_apostrophe.jpg",
+    famous: true,
   },
   {
     id: "grumpy-cat",
@@ -26,6 +27,33 @@ export const MEMES: readonly Meme[] = [
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
     source: "https://commons.wikimedia.org/wiki/File:Grumpy_Cat_meme_example.jpg",
+    famous: true,
+  },
+  {
+    id: "doge",
+    width: 500,
+    height: 589,
+    shows:
+      'A ginger Shiba Inu dog with its tongue out smiles at the camera. Colourful words float around it: "wow", "many readers", "such knowledge".',
+    joke: 'This is the Doge style: a happy dog thinks in two-word phrases with wrong grammar, such as "such knowledge" and "many readers".',
+    author: "Roberto Vasarri",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Doge_meme.png",
+    famous: true,
+  },
+  {
+    id: "cheezburger",
+    width: 480,
+    height: 375,
+    shows:
+      'A striped cat sits on the road and looks up at us with big hopeful eyes. Caption: "I can has cheezburger?", which means "Can I have a cheeseburger?"',
+    joke: "One of the first and most famous cat memes. The cat asks for fast food very politely and in very bad English.",
+    author: "Or Hiltch",
+    license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+    source: "https://commons.wikimedia.org/wiki/File:I_can_has_cheezburger.jpg",
+    famous: true,
   },
   {
     id: "o-rly",
@@ -36,6 +64,7 @@ export const MEMES: readonly Meme[] = [
     author: "SPUI",
     license: "Public domain",
     source: "https://commons.wikimedia.org/wiki/File:O_RLY.jpg",
+    famous: true,
   },
   {
     id: "not-impressed",
@@ -47,6 +76,19 @@ export const MEMES: readonly Meme[] = [
     author: "Pete Souza",
     license: "Public domain",
     source: "https://commons.wikimedia.org/wiki/File:Barack_Obama_with_artistic_gymnastic_McKayla_Maroney.jpg",
+    famous: true,
+  },
+  {
+    id: "rickroll",
+    width: 900,
+    height: 506,
+    shows: "A close-up of the singer Rick Astley on a dark stage. He wears a dark suit and sings into a microphone.",
+    joke: 'He is the star of the "Rickroll": somebody sends you an interesting link, you click on it, and instead you get his 1987 song "Never Gonna Give You Up".',
+    author: "Michael Alø-Nielsen",
+    license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+    source: "https://commons.wikimedia.org/wiki/File:Rick_Astley_Tivoli_Gardens.jpg",
+    famous: true,
   },
   {
     id: "soviet-goat",
@@ -59,6 +101,7 @@ export const MEMES: readonly Meme[] = [
     license: "CC BY-SA 3.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0",
     source: "https://commons.wikimedia.org/wiki/File:In_Soviet_Russia,_goat_moves_car.jpg",
+    famous: true,
   },
   {
     id: "ducreux",
@@ -70,6 +113,7 @@ export const MEMES: readonly Meme[] = [
     author: "Joseph Ducreux",
     license: "Public domain",
     source: "https://commons.wikimedia.org/wiki/File:Ducreux1.jpg",
+    famous: true,
   },
   {
     id: "internet-dog",
@@ -82,6 +126,130 @@ export const MEMES: readonly Meme[] = [
     license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
     source: "https://commons.wikimedia.org/wiki/File:Dog_meme.jpg",
+    famous: true,
+  },
+  {
+    id: "ceiling-cat",
+    width: 900,
+    height: 592,
+    shows: "A cat looks down at us with green eyes through a square hole in a white ceiling.",
+    joke: "Ceiling Cat is an old meme about a cat that watches everything you do at home from above. Here artists have made it real.",
+    author: "Eva & Franco Mattes, photo by Katherine Du Tiel",
+    license: "CC0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    source: "https://commons.wikimedia.org/wiki/File:Eva_and_Franco_Mattes,_Ceiling_Cat.jpg",
+    famous: true,
+  },
+  {
+    id: "monkey-selfie",
+    width: 650,
+    height: 900,
+    shows:
+      "A black monkey with orange eyes looks into the camera very close and smiles with all its teeth, like a person who takes a selfie.",
+    joke: "It is a real selfie: the monkey pressed the button on a photographer's camera. It even smiles better than most people.",
+    author: "The macaque herself",
+    license: "Public domain",
+    source: "https://commons.wikimedia.org/wiki/File:Macaca_nigra_self-portrait_large.jpg",
+    famous: true,
+  },
+  {
+    id: "shark-roof",
+    width: 330,
+    height: 443,
+    shows:
+      'A huge shark sticks out of the roof of an ordinary brick house, head down, as if it had fallen from the sky. Caption: "There is a shark in my roof. Your argument is invalid".',
+    joke: "When somebody has a shark in the roof, no logic can win against them. The house is real: it stands in Oxford in England.",
+    author: "SGBailey, the wub",
+    license: "Public domain",
+    source: "https://commons.wikimedia.org/wiki/File:Your_argument_is_invalid.jpg",
+    famous: true,
+  },
+  {
+    id: "serious-cat",
+    width: 675,
+    height: 900,
+    shows:
+      'A fat white cat sits on a pile of business books and looks down at us with a strict face. Caption: "I are serious cat. Please you step into my office now".',
+    joke: "The cat looks like an angry boss, and memes give cats funny broken English.",
+    author: "Paulo Ordoveza",
+    license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0",
+    source: "https://commons.wikimedia.org/wiki/File:CatLolCatExample.jpg",
+    famous: true,
+  },
+  {
+    id: "touch-grass",
+    width: 678,
+    height: 900,
+    shows: "A man's hand lies flat on green grass.",
+    joke: '"Go touch grass" is what people tell somebody who spends too much time online. Here somebody has done exactly that.',
+    author: "MiracleMiles",
+    license: "CC BY 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Touch_Grass.jpg",
+    famous: true,
+  },
+  {
+    id: "poker-dogs",
+    width: 900,
+    height: 645,
+    shows:
+      "A painting of seven dogs that sit round a table under a lamp and play poker. A bulldog secretly passes an ace to its neighbour under the table.",
+    joke: "The dogs behave exactly like men in a club: they drink, smoke, look serious and cheat.",
+    author: "Cassius Marcellus Coolidge",
+    license: "Public domain",
+    source: "https://commons.wikimedia.org/wiki/File:A_Friend_in_Need_1903_C.M.Coolidge.jpg",
+    famous: true,
+  },
+  {
+    id: "real-doge",
+    width: 663,
+    height: 900,
+    shows:
+      "A woman stands at a microphone and holds a light brown Shiba Inu dog in her arms. The dog tilts its head and seems to smile at us.",
+    joke: 'This is Kabosu, the real dog from the Doge meme ("much wow, very dog"), with her owner. The biggest star of the internet hangs in her arms like an ordinary sleepy pet.',
+    author: "Asanagi",
+    license: "CC0",
+    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    source: "https://commons.wikimedia.org/wiki/File:Kabosu_and_Atsuko_Sato_2023-11-02_(2).jpg",
+    famous: true,
+  },
+  {
+    id: "sea-lion",
+    width: 900,
+    height: 675,
+    shows:
+      'A sea lion on a rock looks up at a man with a bucket of fish. The sea lion says: "I would like to have a civil debate about your political views. Do you have evidence to back up your opinions?" The man says: "Dude, leave me alone".',
+    joke: "It is about people online who keep asking polite questions until you go mad. Here such a person is a real sea lion.",
+    author: "Pudelek, Di (they-them)",
+    license: "CC BY 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/3.0",
+    source: "https://commons.wikimedia.org/wiki/File:Sealioning.png",
+    famous: true,
+  },
+  {
+    id: "sorry-for-not-responding",
+    width: 900,
+    height: 596,
+    shows:
+      "A sad ginger cat with a very long text over it: \"I am so sorry for not responding to you, I know how frustrating that can be, and I just want you to know that I saw your message and I wasn't trying to ghost you or anything; it's just that life has been really hard for me lately and I haven't had the energy to reply even though I wanted to. Please don't hate me, I really appreciate our friendship\".",
+    joke: 'People send it when they have not answered for weeks: it is easier to post a sad cat than to explain. "To ghost" somebody is to stop answering them.',
+    author: "Yitzilitt",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Sorry_for_not_responding_text_on_picture_of_sad_cat.png",
+  },
+  {
+    id: "serious-business",
+    width: 900,
+    height: 632,
+    shows:
+      'A poster with a dark blue frame: a man in a white shirt and a headset types at a computer in a control room and looks very serious. Caption: "Internet: serious business".',
+    joke: "It copies the posters that hang in offices to motivate people, and laughs at those who treat every online argument like a space mission.",
+    author: "NASA",
+    license: "Public domain",
+    source: "https://commons.wikimedia.org/wiki/File:The_Internet_is_Serious_Business.jpg",
+    famous: true,
   },
   {
     id: "scared-kitty",
@@ -117,18 +285,6 @@ export const MEMES: readonly Meme[] = [
     license: "CC BY 2.0",
     licenseUrl: "https://creativecommons.org/licenses/by/2.0",
     source: "https://commons.wikimedia.org/wiki/File:Lolcat_-_I%27ll_get_you_for_this.png",
-  },
-  {
-    id: "serious-cat",
-    width: 675,
-    height: 900,
-    shows:
-      'A fat white cat sits on a pile of business books and looks down at us with a strict face. Caption: "I are serious cat. Please you step into my office now".',
-    joke: "The cat looks like an angry boss, and memes give cats funny broken English.",
-    author: "Paulo Ordoveza",
-    license: "CC BY 2.0",
-    licenseUrl: "https://creativecommons.org/licenses/by/2.0",
-    source: "https://commons.wikimedia.org/wiki/File:CatLolCatExample.jpg",
   },
   {
     id: "gimme-that",
@@ -339,17 +495,6 @@ export const MEMES: readonly Meme[] = [
     source: "https://commons.wikimedia.org/wiki/File:Apollo_with_dodgeball.png",
   },
   {
-    id: "touch-grass",
-    width: 678,
-    height: 900,
-    shows: "A man's hand lies flat on green grass.",
-    joke: '"Go touch grass" is what people tell somebody who spends too much time online. Here somebody has done exactly that.',
-    author: "MiracleMiles",
-    license: "CC BY 4.0",
-    licenseUrl: "https://creativecommons.org/licenses/by/4.0",
-    source: "https://commons.wikimedia.org/wiki/File:Touch_Grass.jpg",
-  },
-  {
     id: "bye-buddy",
     width: 900,
     height: 506,
@@ -381,29 +526,6 @@ export const MEMES: readonly Meme[] = [
     author: "NASA Mars/JPL-Caltech",
     license: "Public domain",
     source: "https://commons.wikimedia.org/wiki/File:Ingenuity_memes_03.jpg",
-  },
-  {
-    id: "real-doge",
-    width: 663,
-    height: 900,
-    shows:
-      "A woman stands at a microphone and holds a light brown Shiba Inu dog in her arms. The dog tilts its head and seems to smile at us.",
-    joke: 'This is Kabosu, the real dog from the Doge meme ("much wow, very dog"), with her owner. The biggest star of the internet hangs in her arms like an ordinary sleepy pet.',
-    author: "Asanagi",
-    license: "CC0",
-    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    source: "https://commons.wikimedia.org/wiki/File:Kabosu_and_Atsuko_Sato_2023-11-02_(2).jpg",
-  },
-  {
-    id: "poker-dogs",
-    width: 900,
-    height: 645,
-    shows:
-      "A painting of seven dogs that sit round a table under a lamp and play poker. A bulldog secretly passes an ace to its neighbour under the table.",
-    joke: "The dogs behave exactly like men in a club: they drink, smoke, look serious and cheat.",
-    author: "Cassius Marcellus Coolidge",
-    license: "Public domain",
-    source: "https://commons.wikimedia.org/wiki/File:A_Friend_in_Need_1903_C.M.Coolidge.jpg",
   },
   {
     id: "still-waiting",
@@ -573,29 +695,6 @@ export const MEMES: readonly Meme[] = [
     source: "https://commons.wikimedia.org/wiki/File:Arcimboldo_Librarian_Stokholm.jpg",
   },
   {
-    id: "cheezburger",
-    width: 480,
-    height: 375,
-    shows:
-      'A striped cat sits on the road and looks up at us with big hopeful eyes. Caption: "I can has cheezburger?", which means "Can I have a cheeseburger?"',
-    joke: "One of the first and most famous cat memes. The cat asks for fast food very politely and in very bad English.",
-    author: "Or Hiltch",
-    license: "CC BY 2.0",
-    licenseUrl: "https://creativecommons.org/licenses/by/2.0",
-    source: "https://commons.wikimedia.org/wiki/File:I_can_has_cheezburger.jpg",
-  },
-  {
-    id: "monkey-selfie",
-    width: 650,
-    height: 900,
-    shows:
-      "A black monkey with orange eyes looks into the camera very close and smiles with all its teeth, like a person who takes a selfie.",
-    joke: "It is a real selfie: the monkey pressed the button on a photographer's camera. It even smiles better than most people.",
-    author: "The macaque herself",
-    license: "Public domain",
-    source: "https://commons.wikimedia.org/wiki/File:Macaca_nigra_self-portrait_large.jpg",
-  },
-  {
     id: "not-broken",
     width: 500,
     height: 375,
@@ -679,18 +778,6 @@ export const MEMES: readonly Meme[] = [
     source: "https://commons.wikimedia.org/wiki/File:Lolcat_-_calm_down.jpg",
   },
   {
-    id: "sea-lion",
-    width: 900,
-    height: 675,
-    shows:
-      'A sea lion on a rock looks up at a man with a bucket of fish. The sea lion says: "I would like to have a civil debate about your political views. Do you have evidence to back up your opinions?" The man says: "Dude, leave me alone".',
-    joke: "It is about people online who keep asking polite questions until you go mad. Here such a person is a real sea lion.",
-    author: "Pudelek, Di (they-them)",
-    license: "CC BY 3.0",
-    licenseUrl: "https://creativecommons.org/licenses/by/3.0",
-    source: "https://commons.wikimedia.org/wiki/File:Sealioning.png",
-  },
-  {
     id: "shopping-help",
     width: 900,
     height: 668,
@@ -770,18 +857,6 @@ export const MEMES: readonly Meme[] = [
     author: "Harry Whittier Frees",
     license: "Public domain",
     source: "https://commons.wikimedia.org/wiki/File:The_acrobats_LCCN2013648278.jpg",
-  },
-  {
-    id: "sorry-for-not-responding",
-    width: 900,
-    height: 596,
-    shows:
-      "A sad ginger cat with a very long text over it: \"I am so sorry for not responding to you, I know how frustrating that can be, and I just want you to know that I saw your message and I wasn't trying to ghost you or anything; it's just that life has been really hard for me lately and I haven't had the energy to reply even though I wanted to. Please don't hate me, I really appreciate our friendship\".",
-    joke: 'People send it when they have not answered for weeks: it is easier to post a sad cat than to explain. "To ghost" somebody is to stop answering them.',
-    author: "Yitzilitt",
-    license: "CC BY-SA 4.0",
-    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
-    source: "https://commons.wikimedia.org/wiki/File:Sorry_for_not_responding_text_on_picture_of_sad_cat.png",
   },
   {
     id: "scream",
@@ -886,40 +961,6 @@ export const MEMES: readonly Meme[] = [
     source: "https://commons.wikimedia.org/wiki/File:Quentin_Matsys_-_A_Grotesque_old_woman.jpg",
   },
   {
-    id: "doge",
-    width: 500,
-    height: 589,
-    shows:
-      'A ginger Shiba Inu dog with its tongue out smiles at the camera. Colourful words float around it: "wow", "many readers", "such knowledge".',
-    joke: 'This is the Doge style: a happy dog thinks in two-word phrases with wrong grammar, such as "such knowledge" and "many readers".',
-    author: "Roberto Vasarri",
-    license: "CC BY-SA 4.0",
-    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
-    source: "https://commons.wikimedia.org/wiki/File:Doge_meme.png",
-  },
-  {
-    id: "ceiling-cat",
-    width: 900,
-    height: 592,
-    shows: "A cat looks down at us with green eyes through a square hole in a white ceiling.",
-    joke: "Ceiling Cat is an old meme about a cat that watches everything you do at home from above. Here artists have made it real.",
-    author: "Eva & Franco Mattes, photo by Katherine Du Tiel",
-    license: "CC0",
-    licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-    source: "https://commons.wikimedia.org/wiki/File:Eva_and_Franco_Mattes,_Ceiling_Cat.jpg",
-  },
-  {
-    id: "shark-roof",
-    width: 330,
-    height: 443,
-    shows:
-      'A huge shark sticks out of the roof of an ordinary brick house, head down, as if it had fallen from the sky. Caption: "There is a shark in my roof. Your argument is invalid".',
-    joke: "When somebody has a shark in the roof, no logic can win against them. The house is real: it stands in Oxford in England.",
-    author: "SGBailey, the wub",
-    license: "Public domain",
-    source: "https://commons.wikimedia.org/wiki/File:Your_argument_is_invalid.jpg",
-  },
-  {
     id: "realise-monday",
     width: 900,
     height: 600,
@@ -956,17 +997,6 @@ export const MEMES: readonly Meme[] = [
     source: "https://commons.wikimedia.org/wiki/File:Bad_cat_hides_lolcat.png",
   },
   {
-    id: "serious-business",
-    width: 900,
-    height: 632,
-    shows:
-      'A poster with a dark blue frame: a man in a white shirt and a headset types at a computer in a control room and looks very serious. Caption: "Internet: serious business".',
-    joke: "It copies the posters that hang in offices to motivate people, and laughs at those who treat every online argument like a space mission.",
-    author: "NASA",
-    license: "Public domain",
-    source: "https://commons.wikimedia.org/wiki/File:The_Internet_is_Serious_Business.jpg",
-  },
-  {
     id: "five-minutes-late",
     width: 746,
     height: 1049,
@@ -998,5 +1028,17 @@ export const MEMES: readonly Meme[] = [
     author: "Frans Hals",
     license: "Public domain",
     source: "https://commons.wikimedia.org/wiki/File:Cavalier_soldier_Hals-1624x.jpg",
+  },
+  {
+    id: "doge-monument",
+    width: 900,
+    height: 600,
+    shows:
+      "A bronze statue of a Shiba Inu dog with a real pink scarf round its neck. It lies on a stone sofa in a garden.",
+    joke: "This is a real monument in Japan to Kabosu, the dog from the Doge meme. Usually kings and poets get statues, and here an internet joke has got one.",
+    author: "Fred Cherrygarden",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Kabosu_the_Doge_Monument,_Sakura.jpg",
   },
 ];
