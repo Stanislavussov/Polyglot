@@ -38,7 +38,8 @@ simple, minimal, large — "broad strokes", sized like the Google Store
    detail folds under a `CardFold` (the Path). The Path and Progress are one page (`PathView`): the plan (`PathPlan`)
    only for whom `path` is open, what was done (`DoneSoFar`: three figures, achievements) for everyone. Once the learner has set out on the
    day's plan, `PathBar` goes with them over the site (`lib/path-stage.ts`; not over the Path itself, the account, paying
-   and the games) until the day is done or they put it away. No monster beside page titles.
+   and the games) until the day is done or they put it away. A skill of the Path is a screen of the same page
+   (`/path/?lang=en&skill=B2.2.1`, `PathScene`): the scene and its three aims, then the talk under them. No monster beside page titles.
 8. **The strip above the page is silent by default.** It shows only news, decided by `lib/top-strip.ts`:
    a reward just earned (`TopStrip`, any page, once), once after signing up with a passkey the advice
    to add a second way to sign in (`lib/second-way.ts`, Translate only), or the install offer (`InstallBanner`, Translate only). No standing goals or progress there.

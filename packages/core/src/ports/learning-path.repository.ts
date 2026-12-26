@@ -2,7 +2,7 @@
 export interface LearningPathState {
   lang: string;
   minutes: number;
-  /** Ids of `pathSteps`, of every level the learner has been through. */
+  /** Ids of the skills ticked, of every level; before 2026-12-26 of four broad steps a level (`doneSkills` reads both). */
   steps: string[];
   /** The learner's local day of the last practice they ticked. */
   practicedOn: string | null;

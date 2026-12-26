@@ -1719,7 +1719,7 @@ export const learningPaths = pgTable(
     lang: text("lang").notNull(),
     /** Minutes a day the learner wants to give. */
     minutes: integer("minutes").default(30).notNull(),
-    /** Step ids of core `pathSteps`. */
+    /** Skill ids of core `pathStages`; read through `doneSkills`. */
     steps: text("steps").array().default([]).notNull(),
     /** `YYYY-MM-DD` on the learner's calendar. */
     practicedOn: text("practiced_on"),

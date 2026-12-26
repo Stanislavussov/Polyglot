@@ -1,63 +1,9 @@
 /**
- * What a learner does on the Path once the level is known (Task 100): where it leads, what to do today, and the steps to
- * the next level. The learner says when a step is theirs: "I can ..." statements are made to be judged by oneself.
+ * What a learner does on the Path once the level is known (Task 100): where it leads, what to do today, and the skills on
+ * the way to the next level (`map/`). A skill is ticked when its scene is played, or when the learner says it is theirs.
  */
 import { CEFR_LEVELS, type CefrLevel } from "../../shared/cefr.js";
 import type { PlacementRange } from "../placement/placement.js";
-
-/** Activities of the app a step can be trained with. */
-export type PathPractice = "pick" | "expressions" | "videos" | "articles" | "grammar" | "mentor";
-
-export interface PathStep {
-  /** `B1-2`: stored with a learner and part of the message key, so never renumbered. */
-  id: string;
-  practice: readonly [PathPractice, PathPractice];
-}
-
-const PRACTICE: Readonly<Record<CefrLevel, readonly PathStep["practice"][]>> = {
-  A1: [
-    ["expressions", "mentor"],
-    ["expressions", "pick"],
-    ["pick", "mentor"],
-    ["pick", "mentor"],
-  ],
-  A2: [
-    ["mentor", "grammar"],
-    ["expressions", "mentor"],
-    ["expressions", "pick"],
-    ["grammar", "mentor"],
-  ],
-  B1: [
-    ["mentor", "grammar"],
-    ["expressions", "mentor"],
-    ["grammar", "mentor"],
-    ["articles", "videos"],
-  ],
-  B2: [
-    ["mentor", "grammar"],
-    ["expressions", "mentor"],
-    ["mentor", "grammar"],
-    ["videos", "articles"],
-  ],
-  C1: [
-    ["expressions", "mentor"],
-    ["grammar", "mentor"],
-    ["expressions", "videos"],
-    ["articles", "pick"],
-  ],
-  C2: [
-    ["mentor", "expressions"],
-    ["articles", "grammar"],
-    ["grammar", "mentor"],
-    ["videos", "expressions"],
-  ],
-};
-
-export function pathSteps(level: CefrLevel): PathStep[] {
-  return PRACTICE[level].map((practice, index) => ({ id: `${level}-${index + 1}`, practice }));
-}
-
-export const PATH_STEP_IDS: readonly string[] = CEFR_LEVELS.flatMap((level) => pathSteps(level).map(({ id }) => id));
 
 /** The level the learner works towards now: the one right above theirs. */
 export function nextLevel({ to }: PlacementRange): CefrLevel {

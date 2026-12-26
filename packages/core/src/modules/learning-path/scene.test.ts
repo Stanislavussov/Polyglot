@@ -1,0 +1,96 @@
+/**
+ * Spec — a skill played as a scene:
+ * 1. The model gets the character, the three aims, both languages and what has been said; with nothing said it opens.
+ * 2. An aim is done only when the words the model quotes were really said by the learner.
+ * 3. A correction is shown only of words in the learner's last message.
+ * 4. A line in another language is not corrected: how to say it comes back as the first phrase to say.
+ */
+import { describe, expect, it } from "vitest";
+import type { GenerateObjectFn } from "../../ports/ai.port.js";
+import { findSkill } from "./map/map.js";
+import { buildScenePrompt, playScene, provenAims, type SceneInput, type SceneLine, type SceneTurn } from "./scene.js";
+
+const found = findSkill("A1.3.1");
+if (!found) throw new Error("no such skill");
+
+const lines: SceneLine[] = [
+  { role: "assistant", content: "Good evening! What would you like?" },
+  { role: "user", content: "Hello! I want a soup and tea, please. Without nuts!" },
+];
+const input: SceneInput = { ...found, lang: "de", interfaceLang: "ru", lines };
+
+const answers =
+  (turn: SceneTurn, inOwnWords: string | null = null): GenerateObjectFn =>
+  async (_prompt, schema) =>
+    schema.parse({ ...turn, inOwnWords });
+const turn: SceneTurn = {
+  reply: " Gern! ",
+  meaning: "Охотно!",
+  aims: [null, null, null],
+  better: null,
+  hints: [],
+  words: [],
+};
+
+describe("the prompt", () => {
+  it("carries the character, the aims, the languages and the talk so far", () => {
+    const prompt = buildScenePrompt(input);
+    for (const part of [found.skill.partner, ...found.skill.text.en.aims, "German", "Russian", "A1", "Without nuts!"])
+      expect(prompt).toContain(part);
+    expect(prompt).not.toContain("open it with your first line");
+    expect(buildScenePrompt({ ...input, lines: [] })).toContain("open it with your first line");
+  });
+});
+
+describe("an aim", () => {
+  it("is done by the learner's own words, whatever their case and punctuation", () => {
+    expect(provenAims(["i want a soup and tea please", "without nuts", null], lines)).toEqual([
+      "i want a soup and tea please",
+      "without nuts",
+      null,
+    ]);
+  });
+
+  it("is not done by words nobody said, by the character's or by a part of a word", () => {
+    expect(provenAims(["The bill, please", "What would you like?", "out nuts"], lines)).toEqual([null, null, null]);
+    expect(provenAims(["…", ""], lines)).toEqual([null, null, null]);
+  });
+});
+
+describe("a turn", () => {
+  it("shows a correction only of what the learner has just said", async () => {
+    const better = { said: "a soup", say: "soup" };
+    const play = (fix: SceneTurn["better"]) => playScene(input, answers({ ...turn, better: fix }), "model");
+    expect(await play(better)).toMatchObject({ reply: "Gern!", better });
+    expect((await play({ said: "an soup", say: "soup" })).better).toBeNull();
+    expect((await play({ said: "tea", say: "tea" })).better).toBeNull();
+  });
+
+  it("tells how to say what was said in another language", async () => {
+    const said = "Как попросить счёт?";
+    const asked = { ...input, lines: [...lines, { role: "user" as const, content: said }] };
+    const hints = ["a", "b"].map((text) => ({ text, meaning: text }));
+    const answer = { ...turn, hints, better: { said, say: "Die Rechnung, bitte." } };
+    expect(await playScene(asked, answers(answer, "Die Rechnung, bitte."), "model")).toMatchObject({
+      better: null,
+      hints: [
+        { text: "Die Rechnung, bitte.", meaning: said },
+        { text: "a", meaning: "a" },
+      ],
+    });
+  });
+
+  it("keeps the correction when the model takes a line in the language for another one", async () => {
+    const better = { said: "a soup", say: "soup" };
+    const rewritten = "Hello! I want soup and tea, please. Without nuts!";
+    expect(await playScene(input, answers({ ...turn, better }, rewritten), "model")).toMatchObject({
+      better,
+      hints: [],
+    });
+  });
+
+  it("offers two phrases at most", async () => {
+    const hints = ["a", "b", "c"].map((text) => ({ text, meaning: text }));
+    expect((await playScene(input, answers({ ...turn, hints }), "model")).hints).toHaveLength(2);
+  });
+});

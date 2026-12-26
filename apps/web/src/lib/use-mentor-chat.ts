@@ -1,13 +1,11 @@
 import { computed, ref } from "vue";
-import { ApiError } from "./api";
 import { haptic } from "./haptics";
-import { t } from "./i18n";
 import { learnApi } from "./learn-api";
+import { MAX_MENTOR_QUESTION, type MentorLimit, mentorRefusal } from "./mentor-refusal";
 import { forgetThread, loadThreads, type MentorThread, newThread, saveThread } from "./mentor-threads";
-import { lockedFeature, type PaidFeatureEmits } from "./paid-features";
+import type { PaidFeatureEmits } from "./paid-features";
 import { practiceStep } from "./practice-log";
 
-export const MAX_MENTOR_QUESTION = 1000;
 // The bot's mentor window; the server trims to it too, this keeps the request small.
 const MAX_WINDOW = 20;
 
@@ -15,7 +13,7 @@ export function useMentorChat(onLocked: (...args: PaidFeatureEmits["locked"]) =>
   const threads = ref<MentorThread[]>(loadThreads());
   const current = ref<MentorThread>(newThread(""));
   const busy = ref(false);
-  const limit = ref<{ reason?: "plan" | "daily_ceiling"; resetAt?: string } | null>(null);
+  const limit = ref<MentorLimit | null>(null);
   const errorText = ref<string | null>(null);
   const earlier = computed(() => threads.value.filter((thread) => thread.id !== current.value.id));
 
@@ -62,15 +60,10 @@ export function useMentorChat(onLocked: (...args: PaidFeatureEmits["locked"]) =>
       return true;
     } catch (err) {
       haptic("error");
-      const locked = lockedFeature(err);
-      if (locked) onLocked(locked);
-      else if (err instanceof ApiError && err.code === "mentor_limit")
-        errorText.value = t("web.learn.mentor.limit", { limit: err.body.limit ?? "" });
-      else if (err instanceof ApiError && err.code === "limit")
-        limit.value = { reason: err.body.reason as "plan" | "daily_ceiling", resetAt: err.body.resetAt };
-      else if (err instanceof ApiError && err.code === "too_long")
-        errorText.value = t("web.learn.mentor.tooLong", { max: MAX_MENTOR_QUESTION });
-      else errorText.value = t("web.learn.mentor.error");
+      const refusal = mentorRefusal(err, "web.learn.mentor.error");
+      if (refusal.locked) onLocked(refusal.locked);
+      limit.value = refusal.limit;
+      errorText.value = refusal.text;
       return false;
     } finally {
       busy.value = false;

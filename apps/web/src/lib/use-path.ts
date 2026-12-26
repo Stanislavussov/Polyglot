@@ -10,7 +10,12 @@ export function patchedPlan(plan: PathPlan, patch: PathPatch): PathPlan {
     ...plan,
     minutes: patch.minutes ?? plan.minutes,
     started: patch.started ?? plan.started,
-    steps: plan.steps.map((step) => ({ ...step, done: patch.steps?.includes(step.id) ?? step.done })),
+    stages: plan.stages.map((stage) => ({
+      ...stage,
+      skills: stage.skills.map((skill) =>
+        skill.id === patch.skill?.id ? { ...skill, done: patch.skill.done } : skill,
+      ),
+    })),
     tasks: plan.tasks.map((task) =>
       task.id === "practice" && patch.practicedToday !== undefined
         ? { ...task, done: patch.practicedToday, count: patch.practicedToday ? 1 : 0 }

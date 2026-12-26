@@ -4,6 +4,7 @@
  * Keys are "METHOD /path" without the /api prefix; a page that calls something missing gets a 404 and the
  * audit prints MISSING, so add the answer here when a page grows a new request.
  */
+import { pathStages, skillTextLang } from "@polyglot/core";
 import { createFeedSession } from "@polyglot/core/word-feed";
 import { createSnakeSession } from "@polyglot/core/word-snake";
 import fs from "node:fs";
@@ -174,6 +175,8 @@ export function fixtures(long, ui = "en") {
       buyable: true,
     },
   ];
+  const level = long ? "C1" : "B2";
+  const texts = skillTextLang(ui);
   const path = {
     languages: [
       {
@@ -194,13 +197,13 @@ export function fixtures(long, ui = "en") {
             { id: "words", done: true, count: 5, target: 5 },
             { id: "practice", done: false, count: 0, target: 1 },
           ],
-          level: "B1",
-          steps: [
-            { id: "B1-1", done: true, practice: ["mentor", "grammar"] },
-            { id: "B1-2", done: false, practice: ["expressions", "mentor"] },
-            { id: "B1-3", done: false, practice: ["grammar", "mentor"] },
-            { id: "B1-4", done: false, practice: ["articles", "videos"] },
-          ],
+          level,
+          // The real texts: C1 has the longest ones.
+          stages: pathStages(level).map((stage, at) => ({
+            id: stage.id,
+            title: stage.title[texts],
+            skills: stage.skills.map(({ id, text }, index) => ({ id, ...text[texts], done: at === 0 && index < 2 })),
+          })),
         },
       },
       { lang: "de", level: null, opensAt: null, plan: null },
@@ -356,14 +359,33 @@ export function fixtures(long, ui = "en") {
     "POST /translate/etymology": { etymology: W.sentence },
     ...grammarFixtures(long, ui),
     "GET /path": path,
-    "PUT /path": ({ steps, minutes, practicedToday }) => ({
+    "PUT /path": ({ skill, minutes, practicedToday }) => ({
       languages: path.languages.map((item) => {
         if (!item.plan) return item;
         const tasks = item.plan.tasks.map((task) => (task.id === "practice" && practicedToday ? { ...task, done: true, count: 1 } : task));
-        const ticked = item.plan.steps.map((step) => ({ ...step, done: steps?.includes(step.id) ?? step.done }));
-        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, tasks, steps: ticked } };
+        const stages = item.plan.stages.map((stage) => ({ ...stage, skills: stage.skills.map((one) => (one.id === skill?.id ? { ...one, done: skill.done } : one)) }));
+        return { ...item, plan: { ...item.plan, minutes: minutes ?? item.plan.minutes, tasks, stages } };
       }),
     }),
+    // Every line of the learner gets one more aim done.
+    "POST /path/scene": ({ lines }) => {
+      const said = lines.filter(({ role }) => role === "user").map(({ content }) => content);
+      return {
+        reply: long ? W.sentence : "I'm sorry to hear that. What exactly is wrong with your room?",
+        meaning: long ? W.sentence : "Мне очень жаль. Что именно не так с вашим номером?",
+        aims: [0, 1, 2].map((index) => said[index] ?? null),
+        better: said.length === 1 ? { said: long ? W.sentence : "is not work", say: long ? W.sentence : "isn't working" } : null,
+        hints: [
+          { text: long ? W.sentence : "The heating isn't working.", meaning: long ? W.sentence : "Отопление не работает." },
+          { text: long ? W.sentence : "Could I have another room?", meaning: long ? W.sentence : "Можно мне другой номер?" },
+        ],
+        words: [
+          { text: long ? W.word : "heating", meaning: long ? W.tr : "отопление" },
+          { text: long ? W.tr2 : "to move to another room", meaning: long ? W.tr2 : "переехать в другой номер" },
+        ],
+      };
+    },
+    "POST /path/words": { entryId: 1 },
     "PUT /path/choice": {},
     "POST /path/level": ({ answers }) =>
       answers.length >= 6

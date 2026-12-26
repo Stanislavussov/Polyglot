@@ -12,12 +12,12 @@ import {
   nextLevel,
   PATH_MINUTES,
   type PathMinutes,
-  type PathStep,
   type PathTask,
   pathArrival,
   pathGoal,
-  pathSteps,
 } from "./learning-path.js";
+import { doneSkills, pathStages, skillTextLang } from "./map/map.js";
+import type { SkillText } from "./map/types.js";
 
 export interface LearningPathDeps {
   placementRepository: Pick<PlacementRepository, "latest">;
@@ -25,6 +25,12 @@ export interface LearningPathDeps {
   progressRepository: Pick<ProgressRepository, "listActivityEvents">;
   vocabularyRepository: Pick<VocabularyRepository, "countDueForSrs" | "countAddedBetween">;
   userRepository: { getLanguageLevels(userId: number): Promise<UserLearningLanguage[]> };
+}
+
+export interface PlannedStage {
+  id: string;
+  title: string;
+  skills: (SkillText & { id: string; done: boolean })[];
 }
 
 export interface PathPlan {
@@ -36,7 +42,7 @@ export interface PathPlan {
   started: boolean;
   tasks: PathTask[];
   level: CefrLevel;
-  steps: (PathStep & { done: boolean })[];
+  stages: PlannedStage[];
 }
 
 const isPace = (minutes: number): minutes is PathMinutes => (PATH_MINUTES as readonly number[]).includes(minutes);
@@ -46,6 +52,7 @@ export async function learningPlans(
   deps: LearningPathDeps,
   userId: number,
   timezone: string,
+  interfaceLang: string,
   now: Date,
 ): Promise<Map<string, PathPlan>> {
   const results = await deps.placementRepository.latest(userId);
@@ -61,12 +68,14 @@ export async function learningPlans(
   ]);
   const reviewed = events.filter(({ kind }) => kind === "review").length;
   const day = localDayKey(timezone, now);
+  const textLang = skillTextLang(interfaceLang);
 
   const plan = (lang: string, range: PlacementRange): PathPlan => {
     const state = states.find((item) => item.lang === lang);
     const minutes = state && isPace(state.minutes) ? state.minutes : DEFAULT_PATH_MINUTES;
     const goal = pathGoal(range, goalLevelOf(levels, lang));
     const level = nextLevel(range);
+    const done = doneSkills(state?.steps ?? []);
     return {
       goal,
       minutes,
@@ -74,8 +83,26 @@ export async function learningPlans(
       started: state?.startedOn === day,
       tasks: dayTasks(minutes, { due, reviewed, saved, practiced: state?.practicedOn === day }),
       level,
-      steps: pathSteps(level).map((step) => ({ ...step, done: state?.steps.includes(step.id) ?? false })),
+      stages: pathStages(level).map(({ id, title, skills }) => ({
+        id,
+        title: title[textLang],
+        skills: skills.map((skill) => ({ id: skill.id, ...skill.text[textLang], done: done.has(skill.id) })),
+      })),
     };
   };
   return new Map(results.map((result) => [result.lang, plan(result.lang, result)]));
+}
+
+/** One tick at a time: a list sent whole would drop what was ticked on another level or device. */
+export async function tickSkill(
+  repository: LearningPathRepository,
+  userId: number,
+  lang: string,
+  { id, done }: { id: string; done: boolean },
+): Promise<string[]> {
+  const state = (await repository.list(userId)).find((item) => item.lang === lang);
+  const skills = doneSkills(state?.steps ?? []);
+  if (done) skills.add(id);
+  else skills.delete(id);
+  return [...skills];
 }

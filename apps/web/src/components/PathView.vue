@@ -1,66 +1,89 @@
 <template>
   <section ref="page" tabindex="-1" class="space-y-4 outline-none">
-    <h1 v-if="!inSheet" class="page-title">{{ t(open && !asking ? "web.learn.hub.path.title" : "web.nav.progress") }}</h1>
-
-    <LevelTest v-if="testing" :key="testing" :lang="testing" :in-sheet="inSheet" @done="show(testing)" @close="testing = null" />
+    <template v-if="scene">
+      <BackLink inside href="/path/" :label="t('web.learn.hub.path.title')" @click="go($event, null)" />
+      <h1 class="page-title">{{ scene.skill.title }}</h1>
+      <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+      <PathScene
+        :key="`${scene.lang}/${scene.skill.id}`"
+        :lang="scene.lang"
+        :skill="scene.skill"
+        :next="scene.next"
+        @tick="tick"
+        @begun="begun"
+        @played="played"
+        @open="go"
+      />
+    </template>
     <template v-else>
-      <PathChoice v-if="asking" :declined="me?.learnsByPath === false" @choose="decide" />
-      <template v-else-if="open">
-        <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
-        <button v-if="failed && !languages" type="button" class="btn-secondary" @click="load">{{ t("web.common.retry") }}</button>
-        <div v-else-if="!languages" class="space-y-4" role="status" :aria-label="t('web.common.loading')">
-          <div v-for="height in ['h-24', 'h-40', 'h-64']" :key="height" class="card"><div :class="['skeleton rounded-xl', height]" /></div>
-        </div>
-        <p v-else-if="!current" class="card text-base text-ink-muted">{{ t("web.path.level.none") }}</p>
-        <template v-else>
-          <div v-if="languages.length > 1" class="flex flex-wrap gap-2">
-            <ToggleChip v-for="item in languages" :key="item.lang" :pressed="item.lang === current.lang" @click="choose(item.lang)">
-              <LangFlag :code="item.lang" />{{ languageName(item.lang) }}
-            </ToggleChip>
+      <h1 v-if="!inSheet" class="page-title">{{ t(open && !asking ? "web.learn.hub.path.title" : "web.nav.progress") }}</h1>
+
+      <LevelTest v-if="testing" :key="testing" :lang="testing" :in-sheet="inSheet" @done="show(testing)" @close="testing = null" />
+      <template v-else>
+        <PathChoice v-if="asking" :declined="me?.learnsByPath === false" @choose="decide" />
+        <template v-else-if="open">
+          <p v-if="failed" role="alert" class="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{{ t("web.common.error") }}</p>
+          <button v-if="failed && !languages" type="button" class="btn-secondary" @click="load">{{ t("web.common.retry") }}</button>
+          <div v-else-if="!languages" class="space-y-4" role="status" :aria-label="t('web.common.loading')">
+            <div v-for="height in ['h-24', 'h-40', 'h-64']" :key="height" class="card"><div :class="['skeleton rounded-xl', height]" /></div>
           </div>
-          <PathPlan
-            v-if="current.level && current.plan"
-            :key="current.lang"
-            :lang="current.lang"
-            :level="current.level"
-            :plan="current.plan"
-            :opens-at="current.opensAt"
-            @save="save"
-            @reload="load"
-            @test="testing = current.lang"
-            @leave="decide(false)"
-          />
-          <article v-else class="card space-y-4">
-            <h2 class="text-2xl font-semibold">{{ t("web.path.level.title") }}</h2>
-            <p class="text-base text-ink-muted">{{ t("web.path.level.intro") }}</p>
-            <div class="flex flex-wrap gap-3">
-              <button type="button" class="btn-primary" :disabled="saving" @click="testing = current.lang">{{ t("web.path.level.start") }}</button>
-              <button type="button" class="btn-secondary" :disabled="saving" @click="begin(current.lang)">{{ t("web.path.level.beginner") }}</button>
+          <p v-else-if="!current" class="card text-base text-ink-muted">{{ t("web.path.level.none") }}</p>
+          <template v-else>
+            <div v-if="languages.length > 1" class="flex flex-wrap gap-2">
+              <ToggleChip v-for="item in languages" :key="item.lang" :pressed="item.lang === current.lang" @click="choose(item.lang)">
+                <LangFlag :code="item.lang" />{{ languageName(item.lang) }}
+              </ToggleChip>
             </div>
-          </article>
+            <PathPlan
+              v-if="current.level && current.plan"
+              :key="current.lang"
+              :lang="current.lang"
+              :level="current.level"
+              :plan="current.plan"
+              :opens-at="current.opensAt"
+              @save="save"
+              @reload="load"
+              @test="testing = current.lang"
+              @leave="decide(false)"
+              @open="go"
+            />
+            <article v-else class="card space-y-4">
+              <h2 class="text-2xl font-semibold">{{ t("web.path.level.title") }}</h2>
+              <p class="text-base text-ink-muted">{{ t("web.path.level.intro") }}</p>
+              <div class="flex flex-wrap gap-3">
+                <button type="button" class="btn-primary" :disabled="saving" @click="testing = current.lang">{{ t("web.path.level.start") }}</button>
+                <button type="button" class="btn-secondary" :disabled="saving" @click="begin(current.lang)">{{ t("web.path.level.beginner") }}</button>
+              </div>
+            </article>
+          </template>
         </template>
+        <!-- Under the plan, so it comes after it: otherwise the plan would push it down. -->
+        <DoneSoFar v-if="settled && !inSheet" />
       </template>
-      <!-- Under the plan, so it comes after it: otherwise the plan would push it down. -->
-      <DoneSoFar v-if="settled && !inSheet" />
     </template>
   </section>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { openAddress } from "../lib/came-from";
 import { t } from "../lib/i18n";
+import { markStep } from "../lib/first-steps";
 import { me } from "../lib/me-store";
+import { isPlainClick } from "../lib/navigation";
 import { featureAccess } from "../lib/paid-features";
 import { refreshAfterWrites } from "../lib/server-writes";
 import { choosePath } from "../lib/path-choice";
-import { PATH_LANG_KEY } from "../lib/path-stage";
+import { PATH_LANG_KEY, pathSkills, skillAfter, skillHref } from "../lib/path-stage";
 import { languageName } from "../lib/settings-store";
 import { usePath } from "../lib/use-path";
+import BackLink from "./BackLink.vue";
 import DoneSoFar from "./DoneSoFar.vue";
 import LangFlag from "./LangFlag.vue";
 import LevelTest from "./LevelTest.vue";
 import PathChoice from "./PathChoice.vue";
 import PathPlan from "./PathPlan.vue";
+import PathScene from "./PathScene.vue";
 import ToggleChip from "./ToggleChip.vue";
 
 /**
@@ -87,6 +110,55 @@ function choose(lang: string): void {
   chosen.value = lang;
   localStorage.setItem(PATH_LANG_KEY, lang);
 }
+
+/** The skill whose scene is open: `/path/?lang=en&skill=B2.2.1`. An address with no such skill in it is the Path itself. */
+const opened = ref<{ lang: string; id: string } | null>(null);
+const scene = computed(() => {
+  const plan = open.value && languages.value?.find(({ lang }) => lang === opened.value?.lang)?.plan;
+  const skill = plan && pathSkills(plan).find(({ id }) => id === opened.value?.id);
+  return plan && skill && opened.value ? { lang: opened.value.lang, plan, skill, next: skillAfter(plan, skill.id) } : null;
+});
+
+function readPlace(): void {
+  if (props.inSheet || window.location.pathname !== "/path/") return;
+  const query = new URLSearchParams(window.location.search);
+  const [lang, id] = [query.get("lang"), query.get("skill")];
+  opened.value = lang && id ? { lang, id } : null;
+  if (opened.value) choose(opened.value.lang);
+}
+
+/** From the sheet over another page the link simply leads to the Path. */
+async function go(event: MouseEvent, id: string | null): Promise<void> {
+  const lang = scene.value?.lang ?? current.value?.lang;
+  if (props.inSheet || !lang || !isPlainClick(event)) return;
+  event.preventDefault();
+  openAddress(id ? skillHref(lang, id) : "/path/");
+  readPlace();
+  window.scrollTo({ top: 0 });
+  await nextTick();
+  page.value?.focus({ preventScroll: true });
+}
+
+function tick(done: boolean): void {
+  if (scene.value) void save({ lang: scene.value.lang, skill: { id: scene.value.skill.id, done } });
+}
+
+/** The scene is a part of the day like the others: it sets the day's plan going. */
+function begun(): void {
+  if (!scene.value || scene.value.plan.started) return;
+  markStep("planBegun");
+  void save({ lang: scene.value.lang, started: true });
+}
+
+function played(): void {
+  if (scene.value) void save({ lang: scene.value.lang, skill: { id: scene.value.skill.id, done: true }, practicedToday: true });
+}
+
+onMounted(() => {
+  window.addEventListener("popstate", readPlace);
+  readPlace();
+});
+onUnmounted(() => window.removeEventListener("popstate", readPlace));
 
 /** Read first, then swap: the old card must not flash between the last question and the result. */
 async function show(lang: string): Promise<void> {

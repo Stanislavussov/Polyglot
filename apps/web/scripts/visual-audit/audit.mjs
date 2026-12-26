@@ -56,6 +56,8 @@ export const PAGES = {
   review: "/review/",
   progress: "/progress/",
   path: "/path/",
+  // One skill of the Path; with LENS=long the page has the texts of C1.
+  pathScene: "/path/",
   pathStage: "/review/?path=en.review",
   settings: "/settings/",
   plan: "/plan/",
@@ -691,8 +693,11 @@ async function pathWalk(page, shot) {
   };
   await page.locator("details summary").first().click();
   await page.locator("[aria-labelledby=path-minutes] button").last().click();
+  const current = page.locator("[aria-current=step] h3");
+  const before = await current.textContent();
   await page.locator("[aria-current=step] button").click();
-  if ((await page.locator("li > button[aria-pressed=true]").count()) !== 2) throw new Error("a ticked step did not show as done");
+  if ((await current.textContent()) === before) throw new Error("a ticked skill stayed the one to do");
+  await page.locator("[aria-labelledby=path-steps] details summary").first().click();
   await check("plan");
   const done = () => page.locator("[role=progressbar]").getAttribute("aria-valuenow");
   await page.locator(".filter-chip").nth(1).click();
@@ -711,6 +716,48 @@ async function pathWalk(page, shot) {
   await page.locator("[role=progressbar]").waitFor({ state: "detached" });
   await check("done");
   return states;
+}
+
+/** A skill played from its first line to the end, then the way on: a reload, the next skill, the browser's Back, the Path. */
+async function pathSceneWalk(page, shot) {
+  const check = stageChecker(page, shot);
+  const name = await page.locator("[aria-current=step] h3").textContent();
+  const title = page.locator("main h1");
+  await page.locator("[aria-current=step] a").click();
+  await page.waitForURL("**/path/?lang=en&skill=*");
+  if ((await title.textContent()) !== name) throw new Error("another skill opened than the one pressed");
+  await check("skill");
+  await page.locator(".page-action .btn-primary").click();
+  const lines = page.locator("ul[aria-live] > li");
+  await lines.locator("[lang=en]").first().waitFor();
+  await lines.locator("button").first().click();
+  await page.locator("section details > summary").first().click();
+  await check("begun");
+  const box = page.locator("#scene-answer");
+  for (const [index, line] of ["The heating is not work", "Could I have another room?", "Then I want my money back"].entries()) {
+    await box.fill(line);
+    await box.press("Enter");
+    await lines.nth(index * 2 + 2).locator("[lang=en]").first().waitFor();
+    if (index > 0) continue;
+    await page.waitForTimeout(700);
+    if (await box.evaluate((field) => field.getBoundingClientRect().top > innerHeight)) throw new Error("the answer box is out of sight after an answer");
+    await check("answered");
+    await page.reload();
+    await box.waitFor();
+    if ((await lines.count()) !== 3) throw new Error("a reload lost the scene");
+  }
+  const ending = page.locator("#scene-done");
+  await ending.waitFor();
+  await page.waitForTimeout(700);
+  if (!(await ending.evaluate((heading) => document.activeElement === heading))) throw new Error("focus did not go to the end of the scene");
+  await check("done");
+  await page.locator("[aria-labelledby=scene-done] .page-action a").click();
+  if ((await title.textContent()) === name) throw new Error("the next scene is the one just played");
+  await page.goBack();
+  await ending.waitFor();
+  await page.locator("main section > a[href='/path/']").click();
+  await page.locator("#path-today").waitFor();
+  return check.stages;
 }
 
 /** The Path's bar is in sight, and nothing that floats lies over it. */
@@ -749,22 +796,14 @@ async function pathStageWalk(page, shot) {
   await page.goto(new URL("/review/?path=en.review", page.url()).href);
   const bar = page.locator("main nav a[href*='path']");
   await bar.click();
-  await page.waitForURL("**/learn/expressions/?path=en.practice");
+  // The scene is played on the Path itself, so there is no bar over it.
+  await page.waitForURL("**/path/?lang=en&skill=*");
   if (!(await page.evaluate(() => document.activeElement?.tagName === "MAIN"))) throw new Error("focus stayed on the stage left behind");
-  const practiced = page.locator("main nav button");
-  await practiced.waitFor();
-  await pathBarClear(page, "the practice");
-  await page.waitForTimeout(400);
-  states.practice = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
-  await shot("practice");
-  await backLink(page, "/review/?path=en.review").click();
+  await page.locator("#scene-aims").waitFor();
+  if (await page.locator("main .path-bar").count()) throw new Error("the bar followed to the Path itself");
+  await page.goBack();
   await page.waitForURL("**/review/?path=en.review");
   await bar.waitFor();
-  await page.goForward();
-  await practiced.click();
-  await page.waitForURL("**/path/");
-  await page.locator("#path-today").waitFor();
-  if (await page.locator("main .path-bar").count()) throw new Error("the bar followed to the Path itself");
   return states;
 }
 
@@ -1700,6 +1739,7 @@ async function audit() {
           articles: articleWalk,
           pick: pickWalk,
           path: pathWalk,
+          pathScene: pathSceneWalk,
           pathStage: pathStageWalk,
           rules: rulesWalk,
           rulesLesson: lessonWalk,

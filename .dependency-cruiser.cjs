@@ -525,12 +525,13 @@ module.exports = {
     },
     {
       name: "core-learning-path-allowlist",
-      comment: "learning-path starts from the level test (placement) and counts a day on the learner's calendar (momentum)",
+      comment:
+        "learning-path starts from the level test (placement) and counts a day on the learner's calendar (momentum); a scene names its languages (i18n) and corrects by the shared rule of what is no mistake (grammar-check)",
       severity: "error",
       from: { path: "^packages/core/src/modules/learning-path/" },
       to: {
         path: "^packages/core/src/modules/",
-        pathNot: "^packages/core/src/modules/(learning-path|placement|momentum)/",
+        pathNot: "^packages/core/src/modules/(learning-path|placement|momentum|i18n|grammar-check)/",
       },
     },
     {

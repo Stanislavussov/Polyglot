@@ -1,26 +1,43 @@
 import {
+  AITimeoutError,
+  buildAiFailover,
+  buildQuotaPorts,
+  errorFields,
+  findSkill,
   hasPlacementTest,
   learningPlans,
   localDayKey,
   logEvent,
+  MAX_QUICK_LOOKUP_LENGTH,
+  MAX_SCENE_LINES,
+  MENTOR_MAX_INPUT_LENGTH,
   PATH_MINUTES,
-  PATH_STEP_IDS,
+  PATH_SKILL_IDS,
   type PlacementStep,
   placementOpensAt,
   placementOptions,
   placementSummary,
+  playScene,
+  recordAiUsage,
+  resolveMentorModels,
   type SupportedLang,
+  TRANSLATION_HARD_TIMEOUT_MS,
   takePlacement,
+  tickSkill,
   type User,
 } from "@polyglot/core";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import type { WebServices } from "../services.js";
 import { learnerSettings, learnerZone } from "./learn-shared.js";
+import { openMentorCall } from "./mentor-chat.js";
+import { saveWordAsCard } from "./save-word.js";
 
 const levelBody = z.object({ lang: z.string().max(8), answers: z.string().max(32) });
 
 const choiceBody = z.object({ on: z.boolean() });
+
+const skillId = z.string().refine((id) => PATH_SKILL_IDS.includes(id));
 
 const planBody = z.object({
   lang: z.string().max(8),
@@ -28,13 +45,29 @@ const planBody = z.object({
     .number()
     .refine((value) => (PATH_MINUTES as readonly number[]).includes(value))
     .optional(),
-  /** Every step ticked, of all levels: the whole list, so two quick taps cannot undo each other. */
-  steps: z
-    .array(z.string().refine((id) => PATH_STEP_IDS.includes(id)))
-    .max(PATH_STEP_IDS.length)
-    .optional(),
+  skill: z.object({ id: skillId, done: z.boolean() }).optional(),
   practicedToday: z.boolean().optional(),
   started: z.boolean().optional(),
+});
+
+const wordBody = z.object({
+  lang: z.string().max(8),
+  text: z.string().trim().min(1).max(MAX_QUICK_LOOKUP_LENGTH),
+});
+
+const sceneBody = z.object({
+  lang: z.string().max(8),
+  skill: skillId,
+  lines: z
+    .array(
+      z.discriminatedUnion("role", [
+        z.object({ role: z.literal("user"), content: z.string().trim().min(1).max(MENTOR_MAX_INPUT_LENGTH) }),
+        // The character's own lines come back from the browser: capped, since they are read by the model again.
+        z.object({ role: z.literal("assistant"), content: z.string().min(1).max(4_000) }),
+      ]),
+    )
+    .max(MAX_SCENE_LINES)
+    .refine((lines) => lines.at(-1)?.role !== "assistant"),
 });
 
 function toStep(step: PlacementStep, lang: SupportedLang) {
@@ -57,7 +90,7 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const zone = learnerZone(settings?.timezone, query);
     const [results, plans] = await Promise.all([
       services.placementRepository.latest(user.id),
-      learningPlans(services, user.id, zone, at),
+      learningPlans(services, user.id, zone, lang, at),
     ]);
     const languages = (settings?.learningLangs ?? []).filter(hasPlacementTest).map((code) => {
       const last = results.find((result) => result.lang === code);
@@ -77,17 +110,70 @@ export function pathRoutes(app: FastifyInstance, services: WebServices, now: () 
     const body = planBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: "invalid_request" });
     const user = request.learner;
-    const { lang, practicedToday, started, ...patch } = body.data;
+    const { lang, practicedToday, started, minutes, skill } = body.data;
     const { settings } = await learnerSettings(services, user);
     if (!settings?.learningLangs?.includes(lang)) return reply.status(400).send({ code: "invalid_request" });
     const day = localDayKey(learnerZone(settings.timezone, request.query), now());
     await services.learningPathRepository.save(user.id, lang, {
-      ...patch,
+      ...(minutes === undefined ? {} : { minutes }),
+      ...(skill ? { steps: await tickSkill(services.learningPathRepository, user.id, lang, skill) } : {}),
       ...(practicedToday === undefined ? {} : { practicedOn: practicedToday ? day : null }),
       ...(started === undefined ? {} : { startedOn: started ? day : null }),
     });
     return pathOf(user, request.query);
   });
+
+  // Metered as the mentor is: the same model plays the other person. The scene itself lives in the browser.
+  app.post(
+    "/api/path/scene",
+    { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } },
+    async (request, reply) => {
+      const body = sceneBody.safeParse(request.body);
+      const found = body.success ? findSkill(body.data.skill) : null;
+      if (!body.success || !found) return reply.status(400).send({ code: "invalid_request" });
+      const user = request.learner;
+      const { lang: learnt, lines } = body.data;
+      const { settings, lang } = await learnerSettings(services, user);
+      if (!settings?.learningLangs?.includes(learnt)) return reply.status(400).send({ code: "invalid_request" });
+      const credits = await openMentorCall(services, user, reply);
+      if (credits === null) return reply;
+      try {
+        const { model, fallbackModel } = await resolveMentorModels(services, user.id, user.subscriptionPlan);
+        const turn = await playScene(
+          { ...found, lang: learnt, interfaceLang: lang, lines },
+          (prompt, schema, id, options) => services.ai.generateObject(prompt, schema, id, options),
+          model,
+          {
+            userId: user.id,
+            budgetMs: TRANSLATION_HARD_TIMEOUT_MS,
+            failover: buildAiFailover(TRANSLATION_HARD_TIMEOUT_MS, fallbackModel),
+          },
+        );
+        await recordAiUsage(buildQuotaPorts(services), user.id, "mentor", credits);
+        const done = turn.aims.every((aim) => aim !== null);
+        logEvent("path.scene", { userId: user.id, skill: found.skill.id, lang: learnt, lines: lines.length, done });
+        return turn;
+      } catch (err) {
+        logEvent("path.scene_failed", { userId: user.id, skill: found.skill.id, ...errorFields(err) }, "error");
+        return reply.status(err instanceof AITimeoutError ? 504 : 502).send({ code: "mentor_failed" });
+      }
+    },
+  );
+
+  // A word of a scene is only text: it becomes a card the way a word from a photo does, as one translation.
+  app.post(
+    "/api/path/words",
+    { config: { rateLimit: { max: 60, timeWindow: "1 minute" } } },
+    async (request, reply) => {
+      const body = wordBody.safeParse(request.body);
+      const { settings } = await learnerSettings(services, request.learner);
+      if (!body.success || !settings?.learningLangs?.includes(body.data.lang)) {
+        return reply.status(400).send({ code: "invalid_request" });
+      }
+      const { lang, text } = body.data;
+      return saveWordAsCard(services, request.learner, reply, { text, sourceLang: lang }, "web");
+    },
+  );
 
   app.put("/api/path/choice", async (request, reply) => {
     const body = choiceBody.safeParse(request.body);

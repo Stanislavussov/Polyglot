@@ -47,6 +47,7 @@ import type {
   Rating,
   ReviewState,
   Rewards,
+  SceneTurn,
   Settings,
   SettingsPatch,
   SettleOutcome,
@@ -456,6 +457,10 @@ export const api = {
   progress: () => request<Progress>("GET", "/progress"),
   path: () => request<{ languages: PathLanguage[] }>("GET", `/path${zoneQuery()}`),
   savePath: (patch: PathPatch) => request<{ languages: PathLanguage[] }>("PUT", `/path${zoneQuery()}`, patch),
+  pathScene: (body: { lang: string; skill: string; lines: MentorTurn[] }) =>
+    request<SceneTurn>("POST", "/path/scene", body),
+  savePathWord: (language: string, text: string) =>
+    request<{ entryId: number }>("POST", "/path/words", { lang: language, text }),
   choosePath: (on: boolean) => request<void>("PUT", "/path/choice", { on }),
   /** `answers`: one character for each question so far, or "new" from someone who only begins. */
   levelStep: (language: string, answers: string) =>
