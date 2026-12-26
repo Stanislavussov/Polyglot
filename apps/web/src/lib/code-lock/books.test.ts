@@ -4,15 +4,23 @@ import { loadBooks, lockWords, sayAnswer, sayClue, storyText } from "./books";
 
 beforeAll(() => loadBooks(LOCK_LANGS));
 
+it("has twelve riddles", () => {
+  expect(STORIES).toHaveLength(12);
+});
+
 describe.each(LOCK_LANGS)("the book in %s", (lang) => {
   it.each(STORIES)("tells the whole of %s", (story) => {
     const text = storyText(story, lang);
     expect(text?.intro).toMatch(/\?$/);
+    expect(text?.ending).toMatch(/^\p{Lu}[^\d{}]+\.$/u);
     expect(text?.clues).toHaveLength(CLUES_PER_STORY);
     expect(text?.dials).toHaveLength(3);
-    for (const { name, words, not } of text?.dials ?? []) {
+    for (const { name, words, dictionary, not } of text?.dials ?? []) {
       expect(name).toMatch(/^[¿\p{Lu}].*\?$/u);
-      expect(new Set(words).size).toBe(STORY_OPTIONS);
+      for (const list of [words, dictionary]) {
+        expect(list).toHaveLength(STORY_OPTIONS);
+        expect(new Set(list.filter((word) => word.trim() !== "")).size).toBe(STORY_OPTIONS);
+      }
       expect(not).toMatch(/\{x\}/);
     }
     const said = Array.from({ length: CLUES_PER_STORY + DENIALS }, (_, id) =>

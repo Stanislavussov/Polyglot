@@ -283,6 +283,7 @@ Behavioral invariants, not API surface — read source for signatures.
   answer: true clues are added until one answer is left, then the needless ones are taken out. Digits: `clues.ts` holds the meaning,
   `sayings.ts` and `numbers.ts` the sentences. Riddles: `stories.ts` holds the meaning of every sentence (`RULES`) and
   `packages/core/src/modules/game-phrases/datasets/lock-books/<lang>.json` the sentence itself **in the same order**, so a sentence is changed in all 11 books and in `RULES` together.
+  `ending` is said when the riddle is solved: it must be true whatever the answer was, and it has no id, so nothing speaks it.
   A book is loaded only for the studied and the native language. A clue's translation is the same clue in the other book. The clues are not
   the learner's words, so nothing is graded; only `started`, `finished` and `saved` are reported. A dial shows a word as its sentence needs it
   ("mit dem Zug"); `dictionary` beside it holds what is saved ("der Zug"), after the pattern of the starter words. The ids a word or a

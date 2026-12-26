@@ -76,8 +76,13 @@
           <!-- The height of two lines is held, so the buttons stay where the finger left them. -->
           <div role="status" class="grid min-h-12 place-items-center text-center text-base">
             <p v-if="lock.outcome" class="break-words">
-              <b v-if="lock.outcome === 'opened'">{{ t("web.lock.opened") }}</b>
-              {{ t("web.lock.code", { code: sayAnswer(lock.theme, lock.code, lock.lang) }) }}
+              <b v-if="lock.outcome === 'opened'">{{ t("web.lock.opened") }}{{ " " }}</b>
+              <!-- The words of the answer stand chosen on the dials above; a riddle that was solved gets its last line instead. -->
+              <template v-if="lock.outcome === 'opened' && story">
+                <span :lang="lock.lang">{{ story.ending }}</span>
+                <span v-if="ownStory" :lang="into" class="block text-sm text-ink-muted">{{ ownStory.ending }}</span>
+              </template>
+              <template v-else>{{ t("web.lock.code", { code: sayAnswer(lock.theme, lock.code, lock.lang) }) }}</template>
             </p>
             <p v-else-if="against !== null" class="text-danger">{{ t("web.lock.against", { n: against + 1 }) }}</p>
           </div>
@@ -138,12 +143,12 @@ import { ALL_LANGUAGES } from "@polyglot/core/word-snake";
 import { Languages, X } from "lucide-vue-next";
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import { lockWords, sayAnswer, sayClue, storyText } from "../lib/code-lock/books";
-import { LOCK_LEVELS } from "../lib/code-lock/puzzle";
+import { LOCK_LEVELS, LOCKS_PER_GAME } from "../lib/code-lock/puzzle";
 import { lang as siteLang, t } from "../lib/i18n";
 import { ownMonster } from "../lib/own-monster";
 import { featureAccess, showPlansFor } from "../lib/paid-features";
 import { settings } from "../lib/settings-store";
-import { LOCKS_PER_GAME, type PlayedStory, useLockGame, WORDS } from "../lib/use-lock-game";
+import { type PlayedStory, useLockGame, WORDS } from "../lib/use-lock-game";
 import type { PlayedPhrase } from "../lib/use-game-phrases";
 import BackLink from "./BackLink.vue";
 import ClueText from "./ClueText.vue";

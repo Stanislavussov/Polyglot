@@ -74,6 +74,7 @@ describe("the sound of a lock (integration)", () => {
       // The first of the sentences that rule out a word of the lock.
       ["de-home-24", "Es war nicht die Großmutter."],
       [KITCHEN, "die Küche"],
+      ["de-cat-9", "Die Katze frisst es nicht, sie trinkt es."],
     ] as const) {
       const response = await browser.get(audio(id));
       expect(response.headers["content-type"]).toBe("audio/mpeg");
@@ -81,7 +82,7 @@ describe("the sound of a lock (integration)", () => {
     }
     for (const id of ["de-home-36", "fr-home-0", "Guten%20Tag"])
       expect((await browser.get(audio(id))).status, id).toBe(404);
-    expect(generateSpeech).toHaveBeenCalledTimes(3);
+    expect(generateSpeech).toHaveBeenCalledTimes(4);
   });
 
   it("stays locked without pronunciation in the plan", async () => {

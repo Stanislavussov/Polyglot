@@ -1,6 +1,7 @@
 {
   "home": {
     "intro": "Jemand hat zu Hause etwas versteckt. Wer war es, was hat er versteckt und wo?",
+    "ending": "Es war nur ein Spiel, und morgen spielen alle wieder.",
     "dials": [
       {
         "name": "Wer?",
@@ -80,6 +81,7 @@
   },
   "station": {
     "intro": "Jemand geht auf Reisen. Wer ist es, wohin geht die Reise und womit?",
+    "ending": "Der Koffer ist gepackt, und die Reise kann beginnen.",
     "dials": [
       {
         "name": "Wer?",
@@ -159,6 +161,7 @@
   },
   "doctor": {
     "intro": "Ein Patient ist beim Arzt. Was tut ihm weh, seit wann und was hilft ihm?",
+    "ending": "Eine Woche später geht es dem Patienten wieder gut.",
     "dials": [
       {
         "name": "Was tut weh?",
@@ -238,6 +241,7 @@
   },
   "work": {
     "intro": "Diese Woche gibt es ein wichtiges Treffen. Mit wem, wann und wo?",
+    "ending": "Am Ende dauert das Treffen nur zehn Minuten.",
     "dials": [
       {
         "name": "Mit wem?",
@@ -313,6 +317,646 @@
       "Der Chef arbeitet freitags nicht und sonntags erst recht nicht.",
       "Der Kollege trifft sich überall, nur nicht online.",
       "Wer ins Café will, sollte wissen, dass es am Sonntag und am Montag geschlossen ist."
+    ]
+  },
+  "hotel": {
+    "intro": "Im Hotel ist eine Hochzeit, und etwas ist weg. Wer hat es verloren, was ist es und wo ist es?",
+    "ending": "Die Hochzeit geht weiter, und alle tanzen bis zum Morgen.",
+    "dials": [
+      {
+        "name": "Wer?",
+        "words": [
+          "die Braut",
+          "der Bräutigam",
+          "der Fotograf",
+          "der Kellner"
+        ],
+        "dictionary": [
+          "die Braut",
+          "der Bräutigam",
+          "der Fotograf",
+          "der Kellner"
+        ],
+        "not": "Es war nicht {x}."
+      },
+      {
+        "name": "Was?",
+        "words": [
+          "der Ring",
+          "der Pass",
+          "das Handy",
+          "der Regenschirm"
+        ],
+        "dictionary": [
+          "der Ring",
+          "der Pass",
+          "das Handy",
+          "der Regenschirm"
+        ],
+        "not": "Es ist nicht {x}."
+      },
+      {
+        "name": "Wo?",
+        "words": [
+          "im Aufzug",
+          "auf der Treppe",
+          "an der Rezeption",
+          "am Pool"
+        ],
+        "dictionary": [
+          "der Aufzug",
+          "die Treppe",
+          "die Rezeption",
+          "der Pool"
+        ],
+        "not": "Die Sache ist nicht {x}."
+      }
+    ],
+    "clues": [
+      "Diese Person heiratet heute.",
+      "Diese Person ist zum Arbeiten hier.",
+      "Diese Person trägt ein weißes Kleid.",
+      "Diese Person bringt den Gästen das Essen.",
+      "Es ist aus Gold.",
+      "Es ist ein Dokument.",
+      "Damit kann man zu Hause anrufen.",
+      "Es braucht keinen Strom.",
+      "Dort geht es hinauf zu den Zimmern.",
+      "Dort bekommen die Gäste ihre Schlüssel.",
+      "Dort kann man schwimmen.",
+      "Dort drückt man auf einen Knopf und fährt nach oben oder nach unten.",
+      "Es ist entweder der Ring oder der Regenschirm.",
+      "Die Sache ist weder im Aufzug noch an der Rezeption.",
+      "Der Kellner kam erst, als die Sache schon weg war, also war er es nicht.",
+      "Die Braut hat ihr Handy heute zu Hause gelassen.",
+      "Der Pass kann nur an der Rezeption sein, weil ihn die Gäste dort zeigen.",
+      "Niemand nimmt einen Regenschirm mit an den Pool.",
+      "Wenn es der Bräutigam war, dann hat er die Sache im Aufzug verloren.",
+      "Der Fotograf würde nie zum Pool gehen, weil er Angst vor Wasser hat.",
+      "Wer die Treppe genommen hat, hat einen Regenschirm verloren.",
+      "Wenn man mit der Sache telefonieren kann, gehört sie weder der Braut noch dem Bräutigam.",
+      "Wenn der Ring weg ist, braucht man am Pool nicht zu suchen.",
+      "Der Kellner hatte weder Ring noch Handy dabei, weil das bei der Arbeit verboten ist."
+    ]
+  },
+  "parcel": {
+    "intro": "Für Anna kam ein Paket, als sie weg war. Wer hat es geschickt, was ist darin und wo ist es?",
+    "ending": "Anna ruft an und bedankt sich, zwei Stunden lang.",
+    "dials": [
+      {
+        "name": "Wer?",
+        "words": [
+          "die Tante",
+          "der Onkel",
+          "die Schwester",
+          "der Bruder"
+        ],
+        "dictionary": [
+          "die Tante",
+          "der Onkel",
+          "die Schwester",
+          "der Bruder"
+        ],
+        "not": "Es war nicht {x}."
+      },
+      {
+        "name": "Was?",
+        "words": [
+          "der Spiegel",
+          "die Vase",
+          "die Decke",
+          "die Schokolade"
+        ],
+        "dictionary": [
+          "der Spiegel",
+          "die Vase",
+          "die Decke",
+          "die Schokolade"
+        ],
+        "not": "Es ist nicht {x}."
+      },
+      {
+        "name": "Wo?",
+        "words": [
+          "beim Nachbarn",
+          "auf der Post",
+          "im Supermarkt",
+          "vor der Tür"
+        ],
+        "dictionary": [
+          "der Nachbar",
+          "die Post",
+          "der Supermarkt",
+          "die Tür"
+        ],
+        "not": "Das Paket ist nicht {x}."
+      }
+    ],
+    "clues": [
+      "Eine Frau hat das Paket geschickt.",
+      "Ein Mann hat das Paket geschickt.",
+      "Anna und diese Person haben dieselben Eltern.",
+      "Es geht leicht kaputt.",
+      "Es schmeckt süß.",
+      "Es ist weich und warm.",
+      "Man stellt Blumen hinein.",
+      "Anna kann darin ihr eigenes Gesicht sehen.",
+      "Das Paket ist in dem Haus, in dem Anna wohnt.",
+      "Dort kann man Brot und Milch kaufen.",
+      "Von dort kann man Briefe verschicken.",
+      "Dort passt niemand auf das Paket auf.",
+      "Das Paket ist entweder vom Onkel oder von der Schwester.",
+      "Das Paket ist weder vor der Tür noch im Supermarkt.",
+      "Anna hat schon fünf Vasen, also schickt ihr niemand noch eine.",
+      "Der Onkel schickt nur Schokolade.",
+      "Auf der Post liegen nur Sachen, die leicht kaputtgehen.",
+      "Der Nachbar nimmt nie Pakete vom Onkel an.",
+      "Wenn das Paket von der Schwester ist, ist eine Decke darin.",
+      "Der Paketbote würde nie etwas vor die Tür stellen, was leicht kaputtgeht.",
+      "Wer einen Spiegel schickt, bittet den Paketboten, ihn beim Nachbarn abzugeben.",
+      "In den Supermarkt bringt der Paketbote ein Paket nur, wenn es von der Tante ist.",
+      "Der Bruder kann keine Schokolade geschickt haben, weil er sie selbst gegessen hätte.",
+      "Schokolade stellt niemand vor die Tür, weil der Hund des Nachbarn sie fressen würde."
+    ]
+  },
+  "flat": {
+    "intro": "Emma sieht sich eine Wohnung an. Was ist in der Nähe, was ist kaputt und wann kann sie einziehen?",
+    "ending": "Emma unterschreibt den Vertrag und kauft eine riesige Pflanze.",
+    "dials": [
+      {
+        "name": "Was ist in der Nähe?",
+        "words": [
+          "der Fluss",
+          "das Krankenhaus",
+          "der Markt",
+          "das Stadion"
+        ],
+        "dictionary": [
+          "der Fluss",
+          "das Krankenhaus",
+          "der Markt",
+          "das Stadion"
+        ],
+        "not": "In der Nähe ist nicht {x}."
+      },
+      {
+        "name": "Was ist kaputt?",
+        "words": [
+          "die Dusche",
+          "die Heizung",
+          "der Kühlschrank",
+          "das Fenster"
+        ],
+        "dictionary": [
+          "die Dusche",
+          "die Heizung",
+          "der Kühlschrank",
+          "das Fenster"
+        ],
+        "not": "Kaputt ist nicht {x}."
+      },
+      {
+        "name": "Wann?",
+        "words": [
+          "im Frühling",
+          "im Sommer",
+          "im Herbst",
+          "im Winter"
+        ],
+        "dictionary": [
+          "der Frühling",
+          "der Sommer",
+          "der Herbst",
+          "der Winter"
+        ],
+        "not": "Emma zieht nicht {x} ein."
+      }
+    ],
+    "clues": [
+      "Vom Balkon aus sieht man Boote.",
+      "Tag und Nacht fahren dort Krankenwagen vorbei.",
+      "Dort kann man frisches Gemüse kaufen.",
+      "Wenn ein Spiel ist, wird es dort sehr laut.",
+      "Es kommt kein Wasser heraus.",
+      "Deshalb ist es in der Wohnung kalt.",
+      "Emma kann dort jeden Tag duschen.",
+      "Das Essen wird darin schnell schlecht.",
+      "Dann fallen die Blätter von den Bäumen.",
+      "Das ist die heißeste Zeit des Jahres.",
+      "Dann ist es nicht sehr heiß und nicht sehr kalt.",
+      "Danach wird es wärmer.",
+      "In der Nähe ist entweder das Krankenhaus oder das Stadion.",
+      "Kaputt ist weder der Kühlschrank noch das Fenster.",
+      "Emma ist den ganzen Frühling im Ausland, also zieht sie dann nicht ein.",
+      "Die Wohnung am Fluss hat neue Fenster.",
+      "Im Winter zieht niemand in eine Wohnung ohne Heizung.",
+      "In die Wohnung am Markt kann man nur im Frühling einziehen.",
+      "Wenn das Stadion in der Nähe ist, ist der Kühlschrank kaputt.",
+      "Wer beim Krankenhaus wohnen will, kann nur im Herbst einziehen.",
+      "Wenn das Fenster kaputt ist, kann Emma nur im Sommer einziehen, weil dann das neue kommt.",
+      "In die Wohnung am Fluss zieht im Frühling niemand, weil das Wasser dann zu hoch steht.",
+      "Eine Wohnung mit kaputter Heizung nimmt Emma nur, wenn sie am Fluss liegt.",
+      "In der Wohnung am Markt funktioniert der Kühlschrank gut, obwohl er sehr alt ist."
+    ]
+  },
+  "interview": {
+    "intro": "Tom hat eine neue Stelle. Wo ist sie, was hat ihm dabei geholfen und wie kommt er dorthin?",
+    "ending": "Am ersten Tag bringt Tom einen Kuchen für alle mit.",
+    "dials": [
+      {
+        "name": "Wo?",
+        "words": [
+          "in der Bibliothek",
+          "in der Bäckerei",
+          "in der Bank",
+          "im Museum"
+        ],
+        "dictionary": [
+          "die Bibliothek",
+          "die Bäckerei",
+          "die Bank",
+          "das Museum"
+        ],
+        "not": "Tom arbeitet nicht {x}."
+      },
+      {
+        "name": "Was hat geholfen?",
+        "words": [
+          "die Erfahrung",
+          "der Führerschein",
+          "die Geduld",
+          "der Humor"
+        ],
+        "dictionary": [
+          "die Erfahrung",
+          "der Führerschein",
+          "die Geduld",
+          "der Humor"
+        ],
+        "not": "Geholfen hat nicht {x}."
+      },
+      {
+        "name": "Wie?",
+        "words": [
+          "mit der Straßenbahn",
+          "mit der U-Bahn",
+          "mit dem Fahrrad",
+          "mit dem Roller"
+        ],
+        "dictionary": [
+          "die Straßenbahn",
+          "die U-Bahn",
+          "das Fahrrad",
+          "der Roller"
+        ],
+        "not": "Tom fährt nicht {x}."
+      }
+    ],
+    "clues": [
+      "Dort muss man leise sein.",
+      "Dort riecht es nach frischem Brot.",
+      "Dort gibt es viel Geld.",
+      "Dort hängen alte Bilder an den Wänden.",
+      "Das kann Tom mit Papieren beweisen.",
+      "Tom hat den Chef zum Lachen gebracht.",
+      "Tom musste zwei Stunden warten, blieb aber freundlich.",
+      "Dafür musste Tom eine Prüfung bestehen.",
+      "Für die Fahrt braucht Tom eine Fahrkarte.",
+      "Unterwegs trägt Tom einen Helm.",
+      "Tom fährt unter der Erde.",
+      "Unterwegs sieht Tom die Stadt.",
+      "Dort kann man sich etwas leihen, entweder Bücher oder Geld.",
+      "Weder die Erfahrung noch der Humor hat ihm geholfen.",
+      "Toms Fahrrad ist kaputt, also kann er es nicht nehmen.",
+      "Die Bäckerei hat nur jemanden gesucht, der Auto fahren kann.",
+      "Zum Museum fährt keine U-Bahn.",
+      "In der Bank mag niemand Witze.",
+      "Wenn die Erfahrung geholfen hat, dann arbeitet Tom jetzt dort, wo man leise sein muss.",
+      "In der Bäckerei beginnt die Arbeit so früh, dass noch keine Straßenbahn oder U-Bahn fährt.",
+      "Nur das Museum hat einen geduldigen Menschen gesucht, weil jeden Tag Schulklassen kommen.",
+      "Obwohl die Bibliothek nicht weit weg ist, würde Tom nur mit der Straßenbahn dorthin fahren.",
+      "Zur Bank würde Tom nie mit dem Roller fahren, weil er dort einen Anzug tragen muss.",
+      "Wenn der Führerschein geholfen hat, fährt Tom sicher nicht mit der Straßenbahn."
+    ]
+  },
+  "repair": {
+    "intro": "Am Wochenende ist zu Hause etwas kaputtgegangen. Was war es, wer hat es repariert und womit?",
+    "ending": "Alles ist wieder gut, bis zum nächsten Wochenende.",
+    "dials": [
+      {
+        "name": "Was?",
+        "words": [
+          "die Waschmaschine",
+          "der Wasserhahn",
+          "die Lampe",
+          "der Stuhl"
+        ],
+        "dictionary": [
+          "die Waschmaschine",
+          "der Wasserhahn",
+          "die Lampe",
+          "der Stuhl"
+        ],
+        "not": "Es war nicht {x}."
+      },
+      {
+        "name": "Wer?",
+        "words": [
+          "die Mutter",
+          "der Vater",
+          "der Elektriker",
+          "der Klempner"
+        ],
+        "dictionary": [
+          "die Mutter",
+          "der Vater",
+          "der Elektriker",
+          "der Klempner"
+        ],
+        "not": "Es war nicht {x}."
+      },
+      {
+        "name": "Womit?",
+        "words": [
+          "mit dem Hammer",
+          "mit dem Schraubenzieher",
+          "mit dem Kleber",
+          "mit dem Seil"
+        ],
+        "dictionary": [
+          "der Hammer",
+          "der Schraubenzieher",
+          "der Kleber",
+          "das Seil"
+        ],
+        "not": "Es wurde nicht {x} repariert."
+      }
+    ],
+    "clues": [
+      "Es braucht Strom.",
+      "Niemand konnte das Wasser abdrehen.",
+      "Niemand konnte mehr darauf sitzen.",
+      "Plötzlich war es dunkel im Zimmer.",
+      "Diese Person wohnt auch hier.",
+      "Diese Person hat danach eine Rechnung geschickt.",
+      "Diese Person kennt sich mit Wasserrohren aus.",
+      "Das Werkzeug ist aus Metall.",
+      "Damit kann man einen Nagel in die Wand schlagen.",
+      "Diese Person hatte danach klebrige Finger.",
+      "Damit kann man auch ein Paket zubinden.",
+      "Im Bad lag ein Berg schmutziger Wäsche.",
+      "Es war entweder der Wasserhahn oder der Stuhl.",
+      "Man brauchte weder den Hammer noch das Seil.",
+      "Der Vater war das ganze Wochenende weg, also war er es nicht.",
+      "In der Familie kann niemand Waschmaschinen reparieren.",
+      "Mit einem Seil kann man nur einen Stuhl reparieren.",
+      "Der Elektriker arbeitet nie mit Kleber.",
+      "Wenn es die Lampe war, dann hat sie der Elektriker repariert.",
+      "Die Mutter repariert alles mit Kleber, auch wenn es ein besseres Werkzeug gibt.",
+      "Der Klempner würde nie nur wegen eines Stuhls oder einer Lampe kommen.",
+      "Wer den Hammer genommen hat, hat nichts Elektrisches angefasst.",
+      "Den Wasserhahn hat niemand mit Kleber repariert, weil Kleber auf nassen Sachen nicht hält.",
+      "Obwohl der Vater seinen Hammer liebt, kann er ihn seit Wochen nicht finden."
+    ]
+  },
+  "film": {
+    "intro": "Freunde planen einen Filmabend. Was sehen sie, wo treffen sie sich und was essen sie?",
+    "ending": "In der Mitte des Films schlafen schon alle.",
+    "dials": [
+      {
+        "name": "Welcher Film?",
+        "words": [
+          "die Komödie",
+          "der Krimi",
+          "der Zeichentrickfilm",
+          "der Dokumentarfilm"
+        ],
+        "dictionary": [
+          "die Komödie",
+          "der Krimi",
+          "der Zeichentrickfilm",
+          "der Dokumentarfilm"
+        ],
+        "not": "Es ist nicht {x}."
+      },
+      {
+        "name": "Wo?",
+        "words": [
+          "im Kino",
+          "auf der Terrasse",
+          "im Wohnzimmer",
+          "am Strand"
+        ],
+        "dictionary": [
+          "das Kino",
+          "die Terrasse",
+          "das Wohnzimmer",
+          "der Strand"
+        ],
+        "not": "Die Freunde treffen sich nicht {x}."
+      },
+      {
+        "name": "Was essen sie?",
+        "words": [
+          "Pizza",
+          "Eis",
+          "Nüsse",
+          "Pfannkuchen"
+        ],
+        "dictionary": [
+          "die Pizza",
+          "das Eis",
+          "die Nuss",
+          "der Pfannkuchen"
+        ],
+        "not": "{x} gibt es nicht."
+      }
+    ],
+    "clues": [
+      "Darin sieht man bekannte Schauspieler.",
+      "In diesem Film ist alles gezeichnet.",
+      "Der Film zeigt das echte Leben, ohne Schauspieler.",
+      "Bis zum Ende weiß niemand, wer es war.",
+      "Die Freunde sehen den Film im Freien.",
+      "Dort muss man eine Eintrittskarte kaufen.",
+      "Dort steht ein Sofa.",
+      "Dort hört man das Meer.",
+      "Es schmeckt heiß am besten.",
+      "Man muss es schnell essen, sonst schmilzt es.",
+      "Es wächst auf Bäumen.",
+      "Darauf sind Käse und Tomaten.",
+      "Die Freunde sehen entweder den Krimi oder den Dokumentarfilm.",
+      "Die Freunde treffen sich weder im Wohnzimmer noch am Strand.",
+      "Es sind keine Eier mehr da, also gibt es keine Pfannkuchen.",
+      "Im Kino wird nichts Heißes verkauft.",
+      "Der Zeichentrickfilm läuft nur im Kino.",
+      "Am Strand will niemand einen Dokumentarfilm sehen.",
+      "Wenn die Freunde den Krimi wählen, bleiben sie im Wohnzimmer.",
+      "Wer auf die Terrasse kommt, bekommt Pfannkuchen.",
+      "Im Freien gibt es kein Eis, weil es zu schnell schmelzen würde.",
+      "Wenn die Freunde einen Dokumentarfilm sehen, essen sie nur Nüsse.",
+      "Zur Komödie gibt es kein Eis, weil es beim Lachen herunterfallen würde.",
+      "An den Strand bringt niemand die Pizza, auch wenn die Freunde das Doppelte bezahlen."
+    ]
+  },
+  "hike": {
+    "intro": "Eine Nacht in den Bergen. Was haben die Freunde vergessen, was war das Problem und wo schliefen sie?",
+    "ending": "Nächstes Jahr wollen die Freunde in ein Hotel.",
+    "dials": [
+      {
+        "name": "Was haben sie vergessen?",
+        "words": [
+          "die Karte",
+          "den Kompass",
+          "die Taschenlampe",
+          "das Messer"
+        ],
+        "dictionary": [
+          "die Karte",
+          "der Kompass",
+          "die Taschenlampe",
+          "das Messer"
+        ],
+        "not": "Sie haben nicht {x} vergessen."
+      },
+      {
+        "name": "Was war das Problem?",
+        "words": [
+          "der Regen",
+          "der Schnee",
+          "der Wind",
+          "der Nebel"
+        ],
+        "dictionary": [
+          "der Regen",
+          "der Schnee",
+          "der Wind",
+          "der Nebel"
+        ],
+        "not": "Das Problem war nicht {x}."
+      },
+      {
+        "name": "Wo?",
+        "words": [
+          "im Zelt",
+          "in der Hütte",
+          "auf dem Bauernhof",
+          "in der Höhle"
+        ],
+        "dictionary": [
+          "das Zelt",
+          "die Hütte",
+          "der Bauernhof",
+          "die Höhle"
+        ],
+        "not": "Sie haben nicht {x} geschlafen."
+      }
+    ],
+    "clues": [
+      "Damit findet man den Weg.",
+      "Ohne das war es am Abend sehr dunkel.",
+      "Die Freunde konnten das Brot nicht schneiden.",
+      "Es ist aus Papier.",
+      "Etwas fiel vom Himmel.",
+      "Man konnte keine zehn Schritte weit sehen.",
+      "Die Freunde hätten Skier gebraucht.",
+      "Jemandem ist der Hut weggeflogen.",
+      "Dort gab es eine Tür und ein Fenster.",
+      "Die Freunde haben es im Rucksack mitgebracht.",
+      "Ein Hahn hat sie früh am Morgen geweckt.",
+      "Diesen Ort hat niemand gebaut.",
+      "Sie haben entweder den Kompass oder das Messer vergessen.",
+      "Es gab weder Schnee noch Wind.",
+      "Auf dem Bauernhof war kein Platz mehr, also haben sie dort nicht geschlafen.",
+      "Im Schnee baut niemand ein Zelt auf.",
+      "Ohne Taschenlampe geht man nicht in eine Höhle.",
+      "Auf dem Bauernhof gibt es nie Nebel.",
+      "Wenn sie keine Karte dabeihatten, dann haben sie sich im Nebel verlaufen.",
+      "Wenn der Wind stark ist, ist man nur in der Hütte sicher.",
+      "Ohne Kompass hätten sie die Hütte nie gefunden.",
+      "Wenn sie das Messer vergessen haben, schliefen sie auf dem Bauernhof, weil es dort eins gab.",
+      "Wenn es regnet, kann man nicht in der Höhle schlafen, weil Wasser hineinläuft.",
+      "Wenn es schneit, vergisst niemand die Taschenlampe, auch wenn man in Eile packt."
+    ]
+  },
+  "cat": {
+    "intro": "Die Katze verschwindet jeden Tag. Wann geht sie, wo sitzt sie und was bekommt sie dort?",
+    "ending": "Jetzt ist klar, warum die Katze zu Hause so wenig frisst.",
+    "dials": [
+      {
+        "name": "Wann?",
+        "words": [
+          "am Morgen",
+          "am Mittag",
+          "am Abend",
+          "in der Nacht"
+        ],
+        "dictionary": [
+          "der Morgen",
+          "der Mittag",
+          "der Abend",
+          "die Nacht"
+        ],
+        "not": "Die Katze verschwindet nicht {x}."
+      },
+      {
+        "name": "Wo?",
+        "words": [
+          "auf dem Dach",
+          "im Keller",
+          "im Schrank",
+          "auf dem Baum"
+        ],
+        "dictionary": [
+          "das Dach",
+          "der Keller",
+          "der Schrank",
+          "der Baum"
+        ],
+        "not": "Die Katze sitzt nicht {x}."
+      },
+      {
+        "name": "Was bekommt sie?",
+        "words": [
+          "Fisch",
+          "Milch",
+          "Käse",
+          "Wurst"
+        ],
+        "dictionary": [
+          "der Fisch",
+          "die Milch",
+          "der Käse",
+          "die Wurst"
+        ],
+        "not": "{x} bekommt die Katze nicht."
+      }
+    ],
+    "clues": [
+      "Dann geht gerade die Sonne auf.",
+      "Dann steht die Sonne am höchsten.",
+      "Dann schlafen alle.",
+      "Dann sind die Nachbarn wach.",
+      "Dort sitzt die Katze hoch oben.",
+      "Dieser Ort ist unter dem Haus.",
+      "Dort hängen Mäntel und Kleider.",
+      "Dort sind überall grüne Blätter.",
+      "Darin ist kein Fisch und kein Fleisch.",
+      "Die Katze frisst es nicht, sie trinkt es.",
+      "Gestern ist es noch im Fluss geschwommen.",
+      "Es ist aus Fleisch.",
+      "Die Katze verschwindet entweder am Mittag oder in der Nacht.",
+      "Die Katze ist weder auf dem Dach noch im Keller.",
+      "Der Käse ist noch im Kühlschrank, also hat ihn die Katze nicht bekommen.",
+      "Im Keller gibt es für die Katze nur Milch.",
+      "In der Nacht klettert die Katze nie auf den Baum.",
+      "Fisch gibt es nur am Morgen.",
+      "Wenn die Katze auf dem Baum sitzt, hat ihr jemand Wurst gegeben.",
+      "Am Mittag ist das Dach so heiß, dass die Katze nicht dorthin geht.",
+      "Wer die Katze im Schrank finden will, muss am Abend suchen.",
+      "Am Abend bekommt die Katze keinen Käse, weil sie danach schlecht schläft.",
+      "Niemand bringt Milch aufs Dach oder auf den Baum, auch wenn die Katze laut darum bittet.",
+      "Obwohl die Katze Wurst liebt, gibt ihr auf dem Dach niemand welche."
     ]
   }
 }

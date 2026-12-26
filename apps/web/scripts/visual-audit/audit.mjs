@@ -696,6 +696,12 @@ async function lockWalk(page, shot) {
       } else for (const _ of [0, 1, 2]) await page.locator(".arrow").nth(1).click();
       await next.click();
       await check(`${kind}-tried`);
+      if (kind === "words" && (await page.locator(".game .btn-secondary").count()) > 0) {
+        const { locks, index } = await page.evaluate(() => JSON.parse(localStorage.getItem("polyglot.lock")));
+        for (const [dial, word] of locks[index].code.entries()) await page.locator(".game fieldset").nth(dial).locator("label").nth(word).click();
+        await next.click();
+        await check("words-solved");
+      }
     }
     // The last words may have been the right ones.
     const show = page.locator(".game .btn-secondary").last();

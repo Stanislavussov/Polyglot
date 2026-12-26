@@ -1,23 +1,14 @@
 import { CLUES_PER_STORY, denied, STORIES, type Story } from "@polyglot/core/lock-books";
 import { describe, expect, it } from "vitest";
 import { type Clue, type ClueKind, holds } from "./clues";
-import {
-  codesFor,
-  LEVEL_KINDS,
-  LOCK_LEVELS,
-  type LockLevel,
-  MAX_CLUES,
-  MIN_CLUES,
-  makeGame,
-  makeLock,
-  THEMES,
-} from "./puzzle";
+import { codesFor, LEVEL_KINDS, LOCK_LEVELS, type LockLevel, MAX_CLUES, MIN_CLUES, makeGame, makeLock } from "./puzzle";
 import { LEVEL_STARTS, RULES } from "./stories";
 
 function seeded(seed: number): () => number {
   let state = seed;
   return () => {
-    state = (state * 1_103_515_245 + 12_345) % 2_147_483_648;
+    // `Math.imul`, because the plain product is too long for a number: rounded, it soon goes round in a small circle.
+    state = (Math.imul(state, 1_103_515_245) + 12_345) & 0x7fff_ffff;
     return state / 2_147_483_648;
   };
 }
@@ -68,12 +59,24 @@ describe("a story", () => {
   });
 });
 
-it("deals one lock of every theme", () => {
-  expect(
-    makeGame("easy", seeded(5))
-      .map(({ theme }) => theme)
-      .sort(),
-  ).toEqual([...THEMES].sort());
+describe("a game", () => {
+  const riddles = (told: readonly Story[], seed: number): Story[] =>
+    makeGame("easy", told, seeded(seed)).flatMap(({ theme }) => (theme === "numbers" ? [] : [theme]));
+
+  it("is four different riddles and one lock with digits", () => {
+    const themes = makeGame("easy", [], seeded(5)).map(({ theme }) => theme);
+    expect(themes).toHaveLength(5);
+    expect(new Set(themes).size).toBe(5);
+    expect(themes).toContain("numbers");
+    expect(new Set([1, 2, 3].map((seed) => riddles([], seed).sort().join())).size).toBe(3);
+  });
+
+  it("tells what was not told yet, then what was told longest ago", () => {
+    const told = [...STORIES].reverse();
+    expect(riddles(told.slice(0, 8), 5).sort()).toEqual(told.slice(8).sort());
+    expect(riddles(told.slice(0, 10), 5).sort()).toEqual([...told.slice(10), ...told.slice(0, 2)].sort());
+    expect(riddles(told, 5).sort()).toEqual(told.slice(0, 4).sort());
+  });
 });
 
 describe("holds", () => {
