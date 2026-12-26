@@ -99,6 +99,7 @@ describe("explain it to the monster (integration)", () => {
       clue: "дерево",
       clueLang: "ru",
       kind: "expression",
+      elsewhere: true,
     });
 
     const missed = await browser.post(PATH, about(tree, "Es ist groß."));
