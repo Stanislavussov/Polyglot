@@ -71,6 +71,8 @@ export async function cardAudio(
 // The bot's tts_cache stores Telegram file_ids, useless to a browser. A small
 // in-process cache keeps a replayed word from paying for synthesis twice.
 const AUDIO_CACHE_SIZE = 200;
+/** After this the browser asks whether its copy is still the current voice. As long as the settings cache lives. */
+const FRESH_SEC = 60;
 const audioCache = new Map<string, Uint8Array>();
 
 function remember(key: string, bytes: Uint8Array): void {
@@ -97,6 +99,12 @@ export async function speak(
   if (text.length > config.maxChars) return reply.status(422).send({ code: "too_long" });
 
   const key = hashTtsText([lang, config.modelId, config.voice, text].join("\n"));
+  // The key names the model and the voice, so a browser that kept the sound of an old voice is told to take the new one,
+  // and one that has the current sound gets it without a second synthesis.
+  const etag = `"${key}"`;
+  reply.header("etag", etag).header("cache-control", `private, max-age=${FRESH_SEC}`);
+  if (reply.request.headers["if-none-match"] === etag) return reply.status(304).send();
+
   let bytes = audioCache.get(key);
   const cached = bytes !== undefined;
   if (!bytes) {
@@ -110,16 +118,13 @@ export async function speak(
       bytes = speech.bytes;
     } catch {
       logEvent("card.tts_failed", { lang, reason: "synthesis_failed", channel }, "error");
-      return reply.status(502).send({ code: "tts_failed" });
+      return reply.removeHeader("etag").header("cache-control", "no-store").status(502).send({ code: "tts_failed" });
     }
   }
   remember(key, bytes);
   countFeatureUse(services, user, FEATURE_KEYS.pronunciation);
   logEvent("card.tts_played", { lang, cached, chars: text.length, channel });
-  return reply
-    .header("content-type", "audio/mpeg")
-    .header("cache-control", "private, max-age=604800")
-    .send(Buffer.from(bytes));
+  return reply.header("content-type", "audio/mpeg").send(Buffer.from(bytes));
 }
 
 const params = z.object({ entryId: z.coerce.number().int().positive(), lang: z.string().min(2).max(8) });

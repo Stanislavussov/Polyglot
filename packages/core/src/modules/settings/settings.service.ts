@@ -163,14 +163,14 @@ const FALLBACK_NOTIFICATIONS: NotificationDefaults = {
 /**
  * The one TTS default: the db adapter reads it for a missing `tts` row, and this service when the port is unreachable.
  *
- * Eleven v4 replaced Grok Voice, which the owner found less pleasant (2026-12-25). Probed live that day: it returns mp3,
- * which Telegram `sendVoice` takes without ffmpeg (Gemini 3.8 TTS still refuses mp3), and one voice speaks all 11 learning
- * languages, Kazakh included. It costs $80 per 1M characters against Grok's $15.
+ * Gemini 3.8 Flash Lite, chosen by the owner's wish for a voice that is newer than Grok's and far cheaper than Eleven v4
+ * ($80 per 1M characters). Probed live on 2026-12-26 in all 11 learning languages: understood as well as Grok, better than
+ * the other models at Grok's price. It bills seconds of sound: about $12 per 1M characters, about $25 from 2027-01-01.
  */
 const FALLBACK_TTS: TtsConfig = {
   enabled: true,
-  modelId: "elevenlabs/eleven-v4",
-  voice: "sarah",
+  modelId: "google/gemini-3.8-flash-lite-tts",
+  voice: "Aoede",
   maxChars: 200,
 };
 

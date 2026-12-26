@@ -20,11 +20,11 @@ describe("shipped TTS default", () => {
     expect(FALLBACK_TTS.voice).not.toBe("");
   });
 
-  it("keeps the model verified against the live API on 2026-12-25", () => {
-    // Pinned deliberately: a model that refuses mp3 or lacks one of the 11 languages fails on every tap. Changing this
+  it("keeps the model verified against the live API on 2026-12-26", () => {
+    // Pinned deliberately: a model that sends neither mp3 nor Gemini's raw sound, or lacks one of the 11 languages fails on every tap. Changing this
     // line means re-probing the API.
-    expect(FALLBACK_TTS.modelId).toBe("elevenlabs/eleven-v4");
-    expect(FALLBACK_TTS.voice).toBe("sarah");
+    expect(FALLBACK_TTS.modelId).toBe("google/gemini-3.8-flash-lite-tts");
+    expect(FALLBACK_TTS.voice).toBe("Aoede");
   });
 
   it("caps synthesis length so a long card body can never be sent for billing", () => {

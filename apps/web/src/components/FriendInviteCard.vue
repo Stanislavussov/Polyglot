@@ -29,6 +29,7 @@
 import { isWordToken } from "@polyglot/core/word-link";
 import { computed, nextTick, onMounted, ref } from "vue";
 import { api } from "../lib/api";
+import { replacePage } from "../lib/came-from";
 import { t } from "../lib/i18n";
 import type { FriendInviteAnswer } from "../lib/types";
 import { headlineSizeFor } from "../lib/word-card";
@@ -66,7 +67,7 @@ async function ask(request: (token: string) => Promise<FriendInviteAnswer>): Pro
     if (joining && next.status === "friends" && next.word) {
       // The word is in the history with this friend, where it can be saved and answered. Back does not return to the link.
       leaving = true;
-      window.location.replace(`/friends/words/?with=${next.friendId}`);
+      replacePage(`/friends/words/?with=${next.friendId}`);
       return;
     }
     answer.value = next;

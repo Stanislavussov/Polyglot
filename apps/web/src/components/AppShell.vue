@@ -171,7 +171,9 @@ import { loadMe, me } from "../lib/me-store";
 import { markRewardsSeen, rewardNames } from "../lib/rewards";
 import { drawerSwipeAction, type SwipePoint } from "../lib/drawer-swipe";
 import { useTouchScrollLock } from "../lib/touch-scroll-lock";
+import { arrive, openAddress } from "../lib/came-from";
 import { navigationStep } from "../lib/navigation";
+import { PAGE_PATH, PAGE_TITLE, pageAt } from "../lib/pages";
 import { t } from "../lib/i18n";
 import {
   decideAutoSwitch,
@@ -313,82 +315,6 @@ const views = {
   path: PathView,
 } as const;
 
-const PAGE_PATH: Record<PageName, string> = {
-  translate: "/translate/",
-  dictionary: "/dictionary/",
-  review: "/review/",
-  progress: "/progress/",
-  settings: "/settings/",
-  welcome: "/welcome/",
-  plan: "/plan/",
-  learn: "/learn/",
-  games: "/learn/games/",
-  mentor: "/learn/mentor/",
-  rules: "/learn/rules/",
-  grammar: "/learn/grammar/",
-  expressions: "/learn/expressions/",
-  memes: "/learn/memes/",
-  pick: "/learn/pick/",
-  videos: "/learn/videos/",
-  articles: "/learn/articles/",
-  talk: "/learn/talk/",
-  lesson: "/learn/lesson/",
-  mistakes: "/learn/mistakes/",
-  snake: "/learn/snake/",
-  feed: "/learn/feed/",
-  explain: "/learn/explain/",
-  run: "/learn/run/",
-  lock: "/learn/lock/",
-  slope: "/learn/slope/",
-  kids: "/learn/kids/",
-  ask: "/dictionary/ask/",
-  extension: "/extension/",
-  promo: "/promo/",
-  monster: "/monster/",
-  friends: "/friends/",
-  friend: "/friends/profile/",
-  words: "/friends/words/",
-  path: "/path/",
-};
-// Message keys: a tab title in English sat next to a page in the learner's language.
-const PAGE_TITLE: Record<PageName, string> = {
-  translate: "web.nav.translate",
-  dictionary: "web.nav.dictionary",
-  review: "web.nav.review",
-  progress: "web.nav.progress",
-  settings: "web.nav.settings",
-  welcome: "web.welcome.title",
-  plan: "web.plan.title",
-  learn: "web.nav.learn",
-  games: "web.learn.hub.group.play",
-  mentor: "web.learn.mentor",
-  rules: "web.learn.hub.rules.title",
-  grammar: "web.learn.grammar",
-  expressions: "web.learn.expressions",
-  memes: "web.learn.hub.memes.title",
-  pick: "web.learn.pick",
-  videos: "web.learn.videos",
-  articles: "web.learn.articles",
-  talk: "web.talk.title",
-  lesson: "web.lesson.title",
-  mistakes: "web.mistakes.title",
-  snake: "web.snake.title",
-  feed: "web.feed.title",
-  explain: "web.explain.title",
-  run: "web.run.title",
-  lock: "web.lock.title",
-  slope: "web.slope.title",
-  kids: "web.kids.title",
-  ask: "web.nav.dictionary",
-  extension: "web.extension.title",
-  promo: "web.promo.title",
-  monster: "web.monster.title",
-  friends: "web.friends.title",
-  friend: "web.friends.profile",
-  words: "web.friends.title",
-  path: "web.learn.hub.path.title",
-};
-
 function setTitle(target: PageName): void {
   document.title = `${t(PAGE_TITLE[target])} — Polyglot Monster`;
 }
@@ -424,24 +350,30 @@ function navigate(target: PageName): void {
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     return;
   }
-  window.history.pushState({ page: target }, "", PAGE_PATH[target]);
+  openAddress(PAGE_PATH[target]);
   show(target);
 }
 
 /** To an address with more in it than the page: the next stage of the Path. */
 function follow(href: string): void {
-  window.history.pushState(null, "", href);
+  openAddress(href);
   onPopState();
   window.scrollTo({ top: 0 });
-  // What was pressed is gone or says something else now.
-  document.querySelector("main")?.focus({ preventScroll: true });
 }
 
 function onPopState(): void {
-  const target = (Object.keys(PAGE_PATH) as PageName[]).find((name) => PAGE_PATH[name] === window.location.pathname);
-  if (target) show(target);
-  else window.location.reload();
+  const target = pageAt(window.location.pathname);
+  if (!target) {
+    window.location.reload();
+    return;
+  }
+  const left = address.value;
+  show(target);
+  // What was pressed is gone or says something else now.
+  if (address.value !== left) document.querySelector("main")?.focus({ preventScroll: true });
 }
+// Before any page draws its way back.
+arrive();
 // Before the first render replaces the static fallback, which may already hold typed text.
 captureEarlyInput();
 restoreOwnMonster();

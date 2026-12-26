@@ -677,7 +677,10 @@ async function pathWalk(page, shot) {
   return states;
 }
 
-/** From one stage of the Path to the next by the bar alone, then back to the Path; Back returns to the stage before. */
+/** The link above the title, once it leads to this address. */
+const backLink = (page, href) => page.locator(`main section a[href="${href}"]:has(svg)`).first();
+
+/** From one stage of the Path to the next by the bar alone, then back to the Path; the back link returns to the stage before. */
 async function pathStageWalk(page, shot) {
   const states = {};
   const bar = page.locator("main nav a[href*='path']");
@@ -689,7 +692,7 @@ async function pathStageWalk(page, shot) {
   await page.waitForTimeout(400);
   states.practice = { ...(await page.evaluate(pageChecks)), contrast: await page.evaluate(contrastChecks) };
   await shot("practice");
-  await page.goBack();
+  await backLink(page, "/review/?path=en.review").click();
   await page.waitForURL("**/review/?path=en.review");
   await bar.waitFor();
   await page.goForward();
@@ -700,7 +703,7 @@ async function pathStageWalk(page, shot) {
   return states;
 }
 
-/** The list with all topics open; and the way back from a topic. */
+/** The list with all topics open; the way back from a topic to the list, and to another page when it was opened from there. */
 async function rulesWalk(page, shot) {
   await page.locator("details summary").click();
   await page.waitForTimeout(300);
@@ -710,6 +713,16 @@ async function rulesWalk(page, shot) {
   await page.locator("table").waitFor();
   await page.goBack();
   await page.locator("details summary").waitFor();
+  // Opened directly: the section above. Two steps inside the page later it still is.
+  await backLink(page, "/learn/").waitFor();
+  await page.goto(new URL("/dictionary/?sort=alpha", page.url()).href);
+  await page.locator("h1.page-title").waitFor();
+  await page.evaluate((to) => window.location.assign(to), PAGES.rulesTopic);
+  await page.locator("table").waitFor();
+  await shot("from-dictionary");
+  await page.reload();
+  await backLink(page, "/dictionary/?sort=alpha").click();
+  await page.waitForURL("**/dictionary/?sort=alpha");
   return states;
 }
 

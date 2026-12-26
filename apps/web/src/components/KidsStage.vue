@@ -112,6 +112,7 @@
 <script setup lang="ts">
 import { Music, PawPrint, Play, Volume2 } from "lucide-vue-next";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { openAddress } from "../lib/came-from";
 import { t } from "../lib/i18n";
 import { KIDS_COLORS, KIDS_TREATS, type KidsColor, kidsItem } from "../lib/kids-content";
 import type { KidsStep } from "../lib/kids-lesson";
@@ -210,7 +211,7 @@ watch(
 );
 
 // A swipe back is a child's most common accident: it uses up this spare history entry, not the page.
-const guard = (): void => window.history.pushState(window.history.state, "", window.location.href);
+const guard = (): void => openAddress(window.location.href);
 onMounted(() => {
   // Fetched ahead, or the first party would begin without its pictures.
   for (const name of KIDS_TREATS) new Image().src = `/kids/pictures/${name}.svg`;

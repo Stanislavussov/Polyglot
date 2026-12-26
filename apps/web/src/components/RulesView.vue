@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-6">
     <template v-if="!isRun">
-      <BackLink v-if="topic" href="/learn/rules/" :label="t('web.learn.hub.rules.title')" @click="go($event, {})" />
+      <BackLink v-if="topic && !fromOutside" inside href="/learn/rules/" :label="t('web.learn.hub.rules.title')" @click="go($event, {})" />
       <BackLink v-else href="/learn/" :label="t('web.nav.learn')" />
       <h1 class="page-title">{{ topic?.title ?? t("web.learn.hub.rules.title") }}</h1>
     </template>
@@ -69,6 +69,7 @@
 <script setup lang="ts">
 import { Check, ChevronRight } from "lucide-vue-next";
 import { computed, onMounted, onUnmounted, ref } from "vue";
+import { cameFrom, openAddress } from "../lib/came-from";
 import { t } from "../lib/i18n";
 import { isPlainClick } from "../lib/navigation";
 import { flushOutbox } from "../lib/outbox";
@@ -97,6 +98,8 @@ const failed = ref(false);
 const runKey = ref(0);
 const lang = ref<string>();
 const place = ref<Place>({});
+/** Opened from another page: back leads there, not to the list the learner has not seen. */
+const fromOutside = ref(false);
 
 const isRun = computed(() => Boolean(place.value.lesson ?? place.value.back));
 const langOfRun = computed(() => (place.value.lesson ?? place.value.back ?? "").slice(0, 2));
@@ -118,6 +121,7 @@ function address(to: Place): string {
 function readPlace(): void {
   const query = new URLSearchParams(window.location.search);
   place.value = { lesson: query.get("lesson") ?? undefined, back: query.get("back") ?? undefined, topic: query.get("topic") ?? undefined };
+  fromOutside.value = cameFrom()?.steps === 1;
 }
 
 let asked = 0;
@@ -151,7 +155,7 @@ async function load(): Promise<void> {
 }
 
 function open(to: Place): void {
-  window.history.pushState({ page: "rules" }, "", address(to));
+  openAddress(address(to));
   readPlace();
   window.scrollTo({ top: 0 });
   void load();
