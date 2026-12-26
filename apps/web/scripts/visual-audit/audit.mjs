@@ -2166,6 +2166,7 @@ async function stepsWalk(page, shot) {
   await sheet.locator(".page-action .btn-primary").click();
   await sheet.locator("#path-today").waitFor();
   if (!(await sheet.locator("#path-today").evaluate((heading) => heading === document.activeElement))) throw new Error("the plan did not take the focus");
+  if (await sheet.locator("[aria-haspopup=dialog], #plan-together, #plan-steps").count()) throw new Error("the plan in a sheet can open a sheet over it");
   await check("plan");
   await back(null, "the plan");
 
